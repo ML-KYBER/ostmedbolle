@@ -135,7 +135,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .track i{grid-area:1/1/3/2;display:grid;place-items:center;width:2.6rem;height:2.6rem;background:var(--orange);border:2px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink)}
 .track i::before{content:"";width:.8rem;height:.9rem;margin-left:.2rem;background:var(--ink);clip-path:polygon(0 0,50% 25%,50% 75%,0 100%,0 0,50% 25%,100% 50%,100% 50%,50% 75%,50% 25%);transition:clip-path .2s,margin .2s}
 .track[aria-pressed=true] i::before{margin-left:0;clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%,65% 0)}
-.track b{grid-area:1/2;align-self:end;font:400 1.55rem/1 'Caveat Brush',cursive}
+.track b{grid-area:1/2;align-self:end;font:400 clamp(1.35rem,7vw,1.55rem)/1 'Caveat Brush',cursive}
 .track small{grid-area:2/2;align-self:start;font-size:.85rem;color:var(--ink-soft)}
 .track span{grid-area:1/3/3/4;font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
 .track::after{content:"";position:absolute;left:.6rem;right:.6rem;bottom:.25rem;height:3px;border-radius:2px;background:var(--ink);transform:scaleX(var(--t));transform-origin:left;opacity:0;transition:opacity .2s}
@@ -203,7 +203,7 @@ Bolleplaylisten
 <h2 id="plist-h">Bolleplaylisten</h2>
 <p class="plist-sub">En sang til hver årstid</p>
 <ol>
-<li><button class="track" type="button" data-src="assets/sig-ost.mp3" aria-pressed="false"><i aria-hidden="true"></i><b>Sig ost</b><small>Sommer</small><span>2:16</span></button></li>
+<li><button class="track" type="button" data-src="assets/solen-gaar-ned.mp3" aria-pressed="false"><i aria-hidden="true"></i><b>Solen går ned</b><small>Sommer</small><span>4:23</span></button></li>
 </ol>
 <p class="plist-more">Flere sange er i ovnen</p>
 </div>
