@@ -652,7 +652,7 @@
     const n = Math.round(6 + 34 * c), gr = 1600, dur = 1.6, steps = 16;
     for (let i = 0; i < n; i++) {
       const img = document.createElement('img'), w = R(40, 90);
-      img.src = `assets/bun-${1 + (Math.random() * 6 | 0)}.svg`;
+      img.src = `assets/bolle-${1 + (Math.random() * 6 | 0)}.webp`;
       img.alt = '';
       img.style.cssText = `left:${cx}px;top:${cy}px;width:${w}px;margin:${-w * AR / 2}px 0 0 ${-w / 2}px`;
       boomBox.append(img);
@@ -767,7 +767,7 @@
   console.log('%cHej udvikler.', 'font:700 18px system-ui,sans-serif;color:#2B1D14');
   console.log('%cDu har fundet bagdøren til bageriet. Skriv det hemmelige ord på siden for en overraskelse: tre bogstaver, du kender dem allerede.\nPå mobilen: tryk ti gange hurtigt på logoet.\nOg highscoren? Serveren tjekker hver eneste score, så snyd med måde.', 'font:13px/1.6 system-ui,sans-serif;color:#6B5A4C');
 
-  Promise.all([1, 2, 3, 4, 5, 6].map(i => load(`assets/bun-${i}.svg`))).then(imgs => {
+  Promise.all([1, 2, 3, 4, 5, 6].map(i => load(`assets/bolle-${i}.webp`))).then(imgs => {
     for (const img of imgs) {
       sprites.push(bake(img));
       burnt.push(bake(img, 'rgba(40,20,8,.62)'));
