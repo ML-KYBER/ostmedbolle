@@ -744,12 +744,14 @@
   });
 
   const songBtn = $('.song'), songLabel = songBtn.querySelector('span');
-  let song = null;
+  const songs = ['bolle-med-ost', 'sig-ost', 'bolle-med-ost-lounge'];
+  let song = null, songN = 0;
   const setSong = on => { songBtn.setAttribute('aria-pressed', String(on)); songBtn.classList.toggle('on', on); songLabel.textContent = on ? 'Stop sangen' : 'Hør sangen'; };
   songBtn.addEventListener('click', () => {
-    if (!song) { song = new Audio('assets/sig-ost.mp3'); song.addEventListener('ended', () => setSong(false)); }
-    if (song.paused) song.play().then(() => setSong(true)).catch(() => setSong(false));
-    else { song.pause(); setSong(false); }
+    if (song && !song.paused) { song.pause(); setSong(false); return; }
+    if (!song) { song = new Audio(); song.addEventListener('ended', () => setSong(false)); }
+    song.src = 'assets/' + songs[songN++ % songs.length] + '.mp3';
+    song.play().then(() => setSong(true)).catch(() => setSong(false));
   });
 
   playBtn.addEventListener('click', start);
