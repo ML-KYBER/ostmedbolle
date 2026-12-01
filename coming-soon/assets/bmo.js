@@ -111,7 +111,19 @@
       gold() { if (ok()) [784, 988, 1175, 1568].forEach((f, i) => tone('triangle', f, f * 1.01, 0.18, 0.22, i * 0.06)); },
       combo() { if (ok()) [660, 880].forEach((f, i) => tone('square', f, f, 0.09, 0.08, i * 0.07)); },
       over() { if (ok()) [523, 392, 262].forEach((f, i) => tone('triangle', f, f * 0.98, 0.3, 0.2, i * 0.16)); },
-      storm() { if (ok()) { hiss(1.4, 300, 0.5, 0.4, 0, 'lowpass'); [523, 659, 784, 1047, 1319].forEach((f, i) => tone('triangle', f, f, 0.2, 0.18, i * 0.07)); } }
+      storm() { if (ok()) { hiss(1.4, 300, 0.5, 0.4, 0, 'lowpass'); [523, 659, 784, 1047, 1319].forEach((f, i) => tone('triangle', f, f, 0.2, 0.18, i * 0.07)); } },
+      boom(c) { if (ok()) { hiss(0.6 + c * 0.6, 260, 0.6, 0.5 + c * 0.3, 0, 'lowpass'); tone('sine', 160, 40, 0.5, 0.5); for (let i = 0; i < 3; i++) hiss(0.08, R(1800, 3200), 1.2, 0.4, 0.05 + i * 0.04); } },
+      charge() {
+        if (!ok()) return () => {};
+        const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(180, t);
+        o.frequency.exponentialRampToValueAtTime(950, t + 1.5);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.12, t + 0.15);
+        o.connect(g); g.connect(master); o.start(t);
+        return () => { const e = ac.currentTime; g.gain.cancelScheduledValues(e); g.gain.setValueAtTime(g.gain.value, e); g.gain.exponentialRampToValueAtTime(0.0001, e + 0.06); o.stop(e + 0.08); };
+      }
     };
   })();
 
@@ -619,25 +631,115 @@
     logo.style.setProperty('--rx', `${-y * 22}deg`);
   });
   logo.addEventListener('pointerleave', () => { logo.style.removeProperty('--rx'); logo.style.removeProperty('--ry'); });
+  const logoCrumbs = (x0, y0, n, spread) => {
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('i');
+      c.className = 'crumb'; c.style.background = pick(BREAD); c.style.left = `${x0}px`; c.style.top = `${y0}px`;
+      logo.append(c);
+      const a = R(-Math.PI * 0.95, -Math.PI * 0.05), v = R(50, 120) * spread, dx = Math.cos(a) * v, dy = Math.sin(a) * v;
+      c.animate([
+        { transform: 'translate(-50%,-50%) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${dx}px,${dy}px) rotate(${R(-360, 360)}deg)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${dx * 1.4}px,${dy + 140}px) rotate(${R(-720, 720)}deg)`, opacity: 0 }
+      ], { duration: R(700, 1000), easing: 'cubic-bezier(.2,.6,.4,1)' }).onfinish = () => c.remove();
+    }
+  };
+  const squish = () => { logo.classList.remove('squish'); void logo.offsetWidth; logo.classList.add('squish'); };
+
+  const boomBox = $('.boom');
+  function explode(c) {
+    const l = logo.getBoundingClientRect(), cx = l.left + l.width / 2, cy = l.top + l.height / 2;
+    const n = Math.round(6 + 34 * c), gr = 1600, dur = 1.6, steps = 16;
+    for (let i = 0; i < n; i++) {
+      const img = document.createElement('img'), w = R(40, 90);
+      img.src = `assets/bun-${1 + (Math.random() * 6 | 0)}.svg`;
+      img.alt = '';
+      img.style.cssText = `left:${cx}px;top:${cy}px;width:${w}px;margin:${-w * AR / 2}px 0 0 ${-w / 2}px`;
+      boomBox.append(img);
+      const a = R(-Math.PI, 0) + R(-0.4, 0.4), v = R(400, 700 + 600 * c), vx = Math.cos(a) * v, vy = Math.sin(a) * v - 150, vr = R(-720, 720), f = Math.random() < 0.5 ? -1 : 1;
+      const frames = [];
+      for (let k = 0; k <= steps; k++) {
+        const t = dur * k / steps;
+        frames.push({ transform: `translate(${vx * t}px,${vy * t + 0.5 * gr * t * t}px) rotate(${vr * t}deg) scale(${f * (0.4 + Math.min(1, k / 3) * 0.6)},${0.4 + Math.min(1, k / 3) * 0.6})` });
+      }
+      img.animate(frames, { duration: dur * 1000, easing: 'linear' }).onfinish = () => img.remove();
+    }
+    logoCrumbs(l.width / 2, l.height / 2, 30, 2);
+    squish();
+    snd.boom(c);
+  }
+
+  const charge = { on: false, t0: 0, c: 0, raf: 0, stop: null, skipClick: false, id: null };
+  const chargeTick = t => {
+    const held = t - charge.t0;
+    if (held > 220) {
+      if (!charge.on) { charge.on = true; logo.classList.add('charging'); charge.stop = snd.charge(); }
+      charge.c = clamp((held - 220) / 1300, 0, 1);
+      const j = charge.c * 6;
+      logo.style.setProperty('--s', String(1 + charge.c * 0.25));
+      logo.style.setProperty('--c', String(charge.c));
+      logo.style.setProperty('--tx', `${R(-j, j)}px`);
+      logo.style.setProperty('--ty', `${R(-j, j)}px`);
+    }
+    charge.raf = requestAnimationFrame(chargeTick);
+  };
+  const chargeEnd = fire => {
+    if (charge.id === null) return;
+    cancelAnimationFrame(charge.raf);
+    charge.id = null;
+    if (charge.stop) { charge.stop(); charge.stop = null; }
+    for (const k of ['--s', '--c', '--tx', '--ty']) logo.style.removeProperty(k);
+    logo.classList.remove('charging');
+    if (charge.on) { charge.skipClick = true; if (fire) explode(charge.c); }
+    charge.on = false; charge.c = 0;
+  };
+  logo.addEventListener('pointerdown', e => {
+    if (still || charge.id !== null) return;
+    charge.id = e.pointerId; charge.t0 = performance.now(); charge.skipClick = false;
+    try { logo.setPointerCapture(e.pointerId); } catch (err) {}
+    charge.raf = requestAnimationFrame(chargeTick);
+  });
+  logo.addEventListener('pointerup', e => { if (e.pointerId === charge.id) chargeEnd(true); });
+  logo.addEventListener('pointercancel', e => { if (e.pointerId === charge.id) chargeEnd(false); });
+  logo.addEventListener('contextmenu', e => e.preventDefault());
+
   logo.addEventListener('click', e => {
+    if (charge.skipClick) { charge.skipClick = false; return; }
     const tnow = performance.now();
     taps = tnow - tapT > 1200 ? 1 : taps + 1;
     tapT = tnow;
     if (taps >= 10) { taps = 0; startStorm(); }
     snd.plop(0.3);
     if (still) return;
-    logo.classList.remove('squish'); void logo.offsetWidth; logo.classList.add('squish');
-    const r = logo.getBoundingClientRect(), x0 = e.clientX - r.left, y0 = e.clientY - r.top;
-    for (let i = 0; i < 14; i++) {
-      const c = document.createElement('i');
-      c.className = 'crumb'; c.style.background = pick(BREAD); c.style.left = `${x0}px`; c.style.top = `${y0}px`;
-      logo.append(c);
-      const a = R(-Math.PI * 0.95, -Math.PI * 0.05), v = R(50, 120), dx = Math.cos(a) * v, dy = Math.sin(a) * v;
-      c.animate([
-        { transform: 'translate(-50%,-50%) rotate(0deg)', opacity: 1 },
-        { transform: `translate(${dx}px,${dy}px) rotate(${R(-360, 360)}deg)`, opacity: 1, offset: 0.45 },
-        { transform: `translate(${dx * 1.4}px,${dy + 140}px) rotate(${R(-720, 720)}deg)`, opacity: 0 }
-      ], { duration: R(700, 1000), easing: 'cubic-bezier(.2,.6,.4,1)' }).onfinish = () => c.remove();
+    squish();
+    const r = logo.getBoundingClientRect();
+    logoCrumbs(e.clientX - r.left, e.clientY - r.top, 14, 1);
+  });
+
+  const title0 = document.title, icon = document.querySelector('link[rel="icon"]'), icon0 = icon ? icon.href : '';
+  let sadIcon = '', welcomeT = 0;
+  const makeSad = () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    g.drawImage(sprites[0], 0, 12, 64, 64 * AR);
+    g.fillStyle = INK; g.strokeStyle = INK; g.lineWidth = 3; g.lineCap = 'round';
+    for (const x of [24, 40]) { g.beginPath(); g.arc(x, 22, 3.2, 0, Math.PI * 2); g.fill(); }
+    g.beginPath(); g.moveTo(18, 17); g.lineTo(26, 14); g.moveTo(46, 17); g.lineTo(38, 14); g.stroke();
+    g.beginPath(); g.arc(32, 33, 6, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+    g.fillStyle = '#5BB8E8';
+    g.beginPath(); g.moveTo(21, 25); g.quadraticCurveTo(16, 32, 21, 35); g.quadraticCurveTo(26, 32, 21, 25); g.fill();
+    return c.toDataURL('image/png');
+  };
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(welcomeT);
+    if (document.hidden) {
+      document.title = 'Kom tilbage, bollen bliver kold';
+      if (icon && sprites.length) icon.href = sadIcon || (sadIcon = makeSad());
+    } else {
+      document.title = 'Velkommen tilbage!';
+      if (icon) icon.href = icon0;
+      welcomeT = setTimeout(() => { document.title = title0; }, 2500);
     }
   });
 
