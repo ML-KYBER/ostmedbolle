@@ -745,7 +745,7 @@
 
   const songBtn = $('.song'), songLabel = songBtn.querySelector('span');
   let song = null;
-  const setSong = on => { songBtn.setAttribute('aria-pressed', String(on)); songBtn.classList.toggle('on', on); songLabel.textContent = on ? 'Stop sangen' : 'Hør sangen'; };
+  const setSong = on => { songBtn.setAttribute('aria-pressed', String(on)); songBtn.classList.toggle('on', on); songLabel.textContent = on ? 'Stop sangen' : 'Bollesangen'; };
   songBtn.addEventListener('click', () => {
     if (!song) { song = new Audio('assets/sig-ost.mp3'); song.addEventListener('ended', () => setSong(false)); }
     if (song.paused) song.play().then(() => setSong(true)).catch(() => setSong(false));
