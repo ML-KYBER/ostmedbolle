@@ -50,7 +50,7 @@ input{-webkit-user-select:text;user-select:text}
 .playing{overflow:hidden;touch-action:none}
 .playing main,.playing footer{opacity:0;visibility:hidden}
 body{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:1fr auto;padding:max(1.5rem,env(safe-area-inset-top)) 1.5rem max(1.25rem,env(safe-area-inset-bottom))}
-main{display:grid;justify-items:center;align-content:center;text-align:center;gap:clamp(1.25rem,3.5svh,2.25rem);max-width:34rem;margin:0 auto}
+main{display:grid;justify-items:center;align-content:center;text-align:center;gap:clamp(1.25rem,3.5svh,2.25rem);max-width:36rem;margin:0 auto}
 main .actions{margin-top:clamp(.5rem,2.5svh,1.5rem)}
 .logo{--rx:0deg;--ry:0deg;--s:1;position:relative;width:clamp(11rem,56vw,18rem);aspect-ratio:1;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:perspective(800px) translate(var(--tx,0px),var(--ty,0px)) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));transition:transform .25s ease-out;touch-action:none}
 .logo.charging{transition:transform .06s linear}
@@ -78,7 +78,7 @@ p{color:var(--ink-soft);max-width:26rem}
 .btn svg{width:1.25rem;height:1.25rem}
 footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2rem}
 .hud{position:fixed;inset:0 0 auto;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.75rem;padding:max(1rem,env(safe-area-inset-top)) 1.25rem 0}
-.x,.snd{width:2.75rem;height:2.75rem;border-radius:50%;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:400 1.6rem/1 'DM Sans',system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;padding:0}
+.x,.snd,.shut{width:2.75rem;height:2.75rem;border-radius:50%;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:400 1.6rem/1 'DM Sans',system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;padding:0}
 .snd{position:fixed;top:max(1rem,env(safe-area-inset-top));right:1.25rem;z-index:4}
 :root:not(.playing) .snd{display:none}
 .playing .snd{right:auto;left:4.6rem;top:calc(max(1rem,env(safe-area-inset-top)) + .125rem)}
@@ -117,6 +117,31 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .board .ss{font-weight:700;color:var(--orange-dark)}
 .board li.me{background:var(--cheese);border-radius:.5rem}
 .board li.empty{display:block;padding:.8rem 0;text-align:center;color:var(--ink-soft)}
+.plist{width:min(22rem,100% - 2.5rem);max-width:none;max-height:none;margin:auto;padding:0;border:0;background:none;color:inherit;overflow:visible;opacity:0;transform:translateY(.75rem) scale(.94);transition:opacity .15s,transform .15s ease-in,display .15s allow-discrete,overlay .15s allow-discrete}
+.plist[open]{opacity:1;transform:none;transition:opacity .2s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+@starting-style{.plist[open]{opacity:0;transform:translateY(.75rem) scale(.94)}}
+.plist::backdrop{background:rgba(249,243,232,.55);opacity:0;transition:opacity .2s,display .2s allow-discrete,overlay .2s allow-discrete}
+.plist[open]::backdrop{opacity:1}
+@starting-style{.plist[open]::backdrop{opacity:0}}
+.plist .card{padding:1.35rem 1.25rem 1.1rem}
+.plist h2{font:400 2.3rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
+.plist-sub{margin:.35rem auto 0;font-size:.9rem}
+.plist ol{list-style:none;padding:0;margin:1rem 0 .9rem;text-align:left;border-top:2px dashed rgba(43,29,20,.2)}
+.plist li{padding:.3rem 0;border-bottom:2px dashed rgba(43,29,20,.2)}
+.track{--t:0;position:relative;display:grid;grid-template-columns:auto 1fr auto;column-gap:.85rem;align-items:center;width:100%;padding:.5rem .6rem .6rem;font:inherit;color:var(--ink);text-align:left;background:none;border:0;border-radius:.75rem;cursor:pointer;transition:background .15s}
+@media (hover:hover){.track:hover{background:rgba(255,180,63,.35)}}
+.track[aria-pressed=true]{background:var(--cheese)}
+.track:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.track i{grid-area:1/1/3/2;display:grid;place-items:center;width:2.6rem;height:2.6rem;background:var(--orange);border:2px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink)}
+.track i::before{content:"";width:.8rem;height:.9rem;margin-left:.2rem;background:var(--ink);clip-path:polygon(0 0,50% 25%,50% 75%,0 100%,0 0,50% 25%,100% 50%,100% 50%,50% 75%,50% 25%);transition:clip-path .2s,margin .2s}
+.track[aria-pressed=true] i::before{margin-left:0;clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%,65% 0)}
+.track b{grid-area:1/2;align-self:end;font:400 1.55rem/1 'Caveat Brush',cursive}
+.track small{grid-area:2/2;align-self:start;font-size:.85rem;color:var(--ink-soft)}
+.track span{grid-area:1/3/3/4;font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.track::after{content:"";position:absolute;left:.6rem;right:.6rem;bottom:.25rem;height:3px;border-radius:2px;background:var(--ink);transform:scaleX(var(--t));transform-origin:left;opacity:0;transition:opacity .2s}
+.track[aria-pressed=true]::after{opacity:1}
+.plist-more{margin:0 auto;font:400 1.3rem/1.1 'Caveat Brush',cursive}
+.shut{position:absolute;top:-.9rem;right:-.9rem;z-index:1}
 .intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:hidden;animation:intro-safe 0s 5s forwards}
 .intro-hole{position:absolute;left:var(--ix,50%);top:var(--iy,50%);width:0;height:0;border-radius:50%;box-shadow:0 0 0 200vmax var(--orange);transform:translate(-50%,-50%)}
 .intro.out .intro-hole{width:300vmax;height:300vmax;transition:width .7s cubic-bezier(.65,0,.35,1),height .7s cubic-bezier(.65,0,.35,1)}
@@ -135,7 +160,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 @keyframes hint{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (min-width:48rem){body{padding:2.5rem}main{gap:clamp(1.5rem,4svh,2.5rem)}.sticker{font-size:1.6rem}}
-@media (prefers-reduced-motion:reduce){.intro{display:none}.logo img{animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.intro{display:none}.logo img{animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}.plist,.plist::backdrop{transition:none}}
 @view-transition{navigation:auto}
 .from-deck .intro{display:none}
 .logo img{view-transition-name:bmo-logo}
@@ -166,13 +191,24 @@ Om bollen
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6h10a4.5 4.5 0 0 1 4.4 3.6l.9 5.1a2.8 2.8 0 0 1-4.9 2.3L15.6 15H8.4l-1.8 2a2.8 2.8 0 0 1-4.9-2.3l.9-5.1A4.5 4.5 0 0 1 7 6z"/><path d="M8 9v3M6.5 10.5h3"/><circle cx="15.5" cy="9.6" r=".6" fill="currentColor"/><circle cx="17.6" cy="11.6" r=".6" fill="currentColor"/></svg>
 Fang bollen
 </button>
-<button class="btn alt song" type="button" aria-pressed="false">
+<button class="btn alt song" type="button" aria-haspopup="dialog">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>
-<span>Bollesangen</span>
+Bolleplaylisten
 </button>
 </div>
 </main>
 <footer>Studieprojekt på EK for Bolle med Ost</footer>
+<dialog class="plist" aria-labelledby="plist-h">
+<div class="card">
+<h2 id="plist-h">Bolleplaylisten</h2>
+<p class="plist-sub">En sang til hver årstid</p>
+<ol>
+<li><button class="track" type="button" data-src="assets/sig-ost.mp3" aria-pressed="false"><i aria-hidden="true"></i><b>Sig ost</b><small>Sommer</small><span>2:16</span></button></li>
+</ol>
+<p class="plist-more">Flere sange er i ovnen</p>
+</div>
+<button class="shut" type="button" aria-label="Luk">&times;</button>
+</dialog>
 <button class="snd" type="button" aria-label="Lyd" aria-pressed="true">
 <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -209,6 +245,6 @@ Fang bollen
 </div>
 </div>
 </div>
-<script src="assets/bmo.js?v=6" defer></script>
+<script src="assets/bmo.js?v=7" defer></script>
 </body>
 </html>

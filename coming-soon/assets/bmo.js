@@ -576,7 +576,7 @@
 
   addEventListener('pointerdown', e => {
     snd.init();
-    if (e.target.closest('a, button, input, .over, .logo, .intro')) return;
+    if (e.target.closest('a, button, input, .over, .plist, .logo, .intro')) return;
     const x = e.clientX, y = e.clientY;
     if (mode === 'idle') {
       for (let i = amb.length - 1; i >= 0; i--) if (!amb[i].die && hit(amb[i], x, y, 1.1)) return bite(amb[i], x, y);
@@ -743,14 +743,21 @@
     }
   });
 
-  const songBtn = $('.song'), songLabel = songBtn.querySelector('span');
-  let song = null;
-  const setSong = on => { songBtn.setAttribute('aria-pressed', String(on)); songBtn.classList.toggle('on', on); songLabel.textContent = on ? 'Stop sangen' : 'Bollesangen'; };
-  songBtn.addEventListener('click', () => {
-    if (!song) { song = new Audio('assets/sig-ost.mp3'); song.addEventListener('ended', () => setSong(false)); }
-    if (song.paused) song.play().then(() => setSong(true)).catch(() => setSong(false));
-    else { song.pause(); setSong(false); }
-  });
+  const songBtn = $('.song'), shelf = $('.plist'), tracks = [...shelf.querySelectorAll('.track')], tune = new Audio();
+  let track = null;
+  const mark = () => { songBtn.classList.toggle('on', !tune.paused); tracks.forEach(t => t.setAttribute('aria-pressed', String(t === track && !tune.paused))); };
+  const cue = t => {
+    if (t === track && !tune.paused) return tune.pause();
+    if (t !== track) { if (track) track.style.removeProperty('--t'); track = t; tune.src = t.dataset.src; }
+    tune.play().catch(mark);
+  };
+  tracks.forEach(t => t.addEventListener('click', () => cue(t)));
+  tune.addEventListener('play', mark);
+  tune.addEventListener('pause', mark);
+  tune.addEventListener('timeupdate', () => track.style.setProperty('--t', tune.currentTime / tune.duration || 0));
+  tune.addEventListener('ended', () => { track.style.removeProperty('--t'); const next = tracks[tracks.indexOf(track) + 1]; if (next) cue(next); });
+  songBtn.addEventListener('click', () => shelf.showModal());
+  shelf.addEventListener('click', e => { if (e.target === shelf || e.target.closest('.shut')) shelf.close(); });
 
   playBtn.addEventListener('click', start);
   $('.again').addEventListener('click', start);
