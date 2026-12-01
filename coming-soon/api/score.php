@@ -1,0 +1,160 @@
+<?php
+declare(strict_types=1);
+
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+date_default_timezone_set('Europe/Copenhagen');
+
+const BLOCK = ['FUK', 'FCK', 'FUC', 'SEX', 'ASS', 'NAZ', 'KKK', 'FAG', 'DIK', 'CUM', 'PIK', 'LUD', 'HOR', 'RØV', 'KUK', 'NIG', 'NGR', 'TIT', 'XXX'];
+const RATE = 8;
+const SLACK = 30;
+
+function data_dir(): string
+{
+    $d = getenv('BMO_DATA') ?: dirname(__DIR__, 2) . '/data';
+    if (!is_dir($d)) {
+        mkdir($d, 0700, true);
+    }
+    return $d;
+}
+
+function reply(int $code, array $body): never
+{
+    http_response_code($code);
+    echo json_encode($body, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+function secret(): string
+{
+    static $s = null;
+    if ($s !== null) {
+        return $s;
+    }
+    $f = data_dir() . '/secret.key';
+    if (!is_file($f) && ($h = @fopen($f, 'x'))) {
+        fwrite($h, bin2hex(random_bytes(32)));
+        fclose($h);
+        chmod($f, 0600);
+    }
+    $s = trim((string) @file_get_contents($f));
+    if (strlen($s) < 32) {
+        reply(500, ['error' => 'server']);
+    }
+    return $s;
+}
+
+function boards(array $entries, string $today): array
+{
+    usort($entries, fn($a, $b) => [$b['s'], $a['t']] <=> [$a['s'], $b['t']]);
+    $day = [];
+    $all = [];
+    foreach ($entries as $r) {
+        $all[$r['n']] ??= ['n' => $r['n'], 's' => $r['s']];
+        if ($r['d'] === $today) {
+            $day[$r['n']] ??= ['n' => $r['n'], 's' => $r['s']];
+        }
+    }
+    return [array_values($day), array_values($all)];
+}
+
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if ($method !== 'GET' && $method !== 'POST') {
+    reply(405, ['error' => 'method']);
+}
+
+$h = fopen(data_dir() . '/scores.json', 'c+');
+if (!$h) {
+    reply(500, ['error' => 'server']);
+}
+flock($h, $method === 'POST' ? LOCK_EX : LOCK_SH);
+$db = json_decode((string) stream_get_contents($h), true);
+$db = (is_array($db) ? $db : []) + ['e' => [], 'used' => [], 'rl' => []];
+$now = time();
+$today = date('Y-m-d', $now);
+
+if ($method === 'GET') {
+    [$day, $all] = boards($db['e'], $today);
+    reply(200, ['day' => array_slice($day, 0, 10), 'all' => array_slice($all, 0, 10)]);
+}
+
+$in = json_decode((string) file_get_contents('php://input', false, null, 0, 4096), true);
+if (!is_array($in)) {
+    reply(400, ['error' => 'input']);
+}
+$action = $in['action'] ?? '';
+
+if ($action === 'start') {
+    $p = bin2hex(random_bytes(8)) . '.' . $now;
+    reply(200, ['token' => $p . '.' . hash_hmac('sha256', $p, secret())]);
+}
+if ($action !== 'submit') {
+    reply(400, ['error' => 'input']);
+}
+
+$ip = substr(hash_hmac('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), secret()), 0, 16);
+foreach ($db['rl'] as $k => $ts) {
+    $ts = array_values(array_filter($ts, fn($t) => $t > $now - 600));
+    if ($ts) {
+        $db['rl'][$k] = $ts;
+    } else {
+        unset($db['rl'][$k]);
+    }
+}
+if (count($db['rl'][$ip] ?? []) >= 120) {
+    reply(429, ['error' => 'rate']);
+}
+
+$parts = explode('.', (string) ($in['token'] ?? ''));
+if (count($parts) !== 3 || !hash_equals(hash_hmac('sha256', $parts[0] . '.' . $parts[1], secret()), $parts[2])) {
+    reply(400, ['error' => 'token']);
+}
+$elapsed = $now - (int) $parts[1];
+if ($elapsed < 0 || $elapsed > 3600) {
+    reply(400, ['error' => 'token']);
+}
+foreach ($db['used'] as $k => $t) {
+    if ($t < $now - 7200) {
+        unset($db['used'][$k]);
+    }
+}
+if (isset($db['used'][$parts[0]])) {
+    reply(400, ['error' => 'token']);
+}
+
+$name = mb_strtoupper(trim((string) ($in['name'] ?? '')), 'UTF-8');
+if (!preg_match('/^[A-ZÆØÅ]{3}$/u', $name) || in_array($name, BLOCK, true)) {
+    reply(400, ['error' => 'name']);
+}
+$score = $in['score'] ?? null;
+if (!is_int($score) || $score < 1 || $score > RATE * max(1, $elapsed) + SLACK) {
+    reply(400, ['error' => 'score']);
+}
+
+$db['used'][$parts[0]] = $now;
+$db['rl'][$ip][] = $now;
+$db['e'][] = ['n' => $name, 's' => $score, 'd' => $today, 't' => $now];
+usort($db['e'], fn($a, $b) => [$b['s'], $a['t']] <=> [$a['s'], $b['t']]);
+$keep = [];
+foreach ($db['e'] as $i => $r) {
+    if ($i < 200 || $r['d'] === $today) {
+        $keep[] = $r;
+    }
+}
+$db['e'] = array_slice($keep, 0, 3000);
+
+ftruncate($h, 0);
+rewind($h);
+fwrite($h, json_encode($db, JSON_UNESCAPED_UNICODE));
+fflush($h);
+
+[$day, $all] = boards($db['e'], $today);
+$rank = null;
+foreach ($day as $i => $r) {
+    if ($r['n'] === $name) {
+        $rank = $i + 1;
+        break;
+    }
+}
+reply(200, ['day' => array_slice($day, 0, 10), 'all' => array_slice($all, 0, 10), 'rank' => $rank]);

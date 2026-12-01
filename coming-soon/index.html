@@ -43,7 +43,9 @@
 html{background:var(--cream);color:var(--ink);font:400 1.0625rem/1.55 'DM Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .rain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 main,footer{position:relative;z-index:1;transition:opacity .35s,visibility .35s}
-main::before{content:"";position:absolute;inset:-2rem -1.5rem;background:radial-gradient(closest-side,rgba(249,243,232,.94) 62%,rgba(249,243,232,0));z-index:-1;pointer-events:none}
+main::before{content:"";position:absolute;inset:-2rem -1.5rem;background:radial-gradient(closest-side,rgba(249,243,232,.94) 62%,rgba(249,243,232,0));z-index:-1;pointer-events:none;transition:opacity .6s}
+.storm main::before{opacity:0}
+input{-webkit-user-select:text;user-select:text}
 .playing{overflow:hidden;touch-action:none}
 .playing main,.playing footer{opacity:0;visibility:hidden}
 body{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:1fr auto;padding:max(1.5rem,env(safe-area-inset-top)) 1.5rem max(1.25rem,env(safe-area-inset-bottom))}
@@ -67,19 +69,45 @@ p{color:var(--ink-soft);max-width:26rem}
 .btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 .btn svg{width:1.25rem;height:1.25rem}
 footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2rem}
-.hud{position:fixed;inset:0 0 auto;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:max(1rem,env(safe-area-inset-top)) 1.25rem 0}
-.x{width:2.75rem;height:2.75rem;border-radius:50%;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:400 1.6rem/1 'DM Sans',system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.hud{position:fixed;inset:0 0 auto;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.75rem;padding:max(1rem,env(safe-area-inset-top)) 1.25rem 0}
+.x,.snd{width:2.75rem;height:2.75rem;border-radius:50%;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:400 1.6rem/1 'DM Sans',system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;padding:0}
+.snd{position:fixed;top:max(1rem,env(safe-area-inset-top));right:1.25rem;z-index:4}
+.playing .snd{right:auto;left:4.6rem;top:calc(max(1rem,env(safe-area-inset-top)) + .125rem)}
+.snd svg{width:1.3rem;height:1.3rem}
+.snd .i-off,.snd.off .i-on{display:none}
+.snd.off .i-off{display:block}
+.sc{display:flex;align-items:center}
 .score{font:400 3rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
-.lives{display:flex;gap:.35rem}
+.combo{margin-left:.45rem;padding:.2rem .45rem .1rem;font:400 1.6rem/1 'Caveat Brush',cursive;color:var(--ink);background:var(--cheese);border:2px solid var(--ink);border-radius:.5rem;box-shadow:2px 2px 0 var(--ink);transform:rotate(-6deg)}
+.lives{display:flex;gap:.35rem;justify-self:end}
 .lives i{width:2.2rem;aspect-ratio:200/142;background:url(assets/bun-1.svg) center/contain no-repeat;transition:filter .3s,opacity .3s}
 .lives i.lost{filter:grayscale(1);opacity:.3}
 .lives.hit{animation:shake .4s}
 .hint{position:fixed;left:50%;top:42%;z-index:2;width:min(90vw,26rem);transform:translate(-50%,-50%);text-align:center;font:400 clamp(1.7rem,6.5vw,2.5rem)/1.1 'Caveat Brush',cursive;color:var(--ink);pointer-events:none;opacity:0;animation:hint 3.2s forwards}
 .over{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:1.5rem;background:rgba(249,243,232,.55)}
-.card{width:100%;max-width:22rem;padding:1.75rem 1.5rem;text-align:center;background:var(--paper);border:2px solid var(--ink);border-radius:1.25rem;box-shadow:6px 6px 0 var(--ink);transform:rotate(-1.5deg)}
+.card{width:100%;max-width:22rem;max-height:calc(100svh - 2rem);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:1.5rem 1.25rem;text-align:center;background:var(--paper);border:2px solid var(--ink);border-radius:1.25rem;box-shadow:6px 6px 0 var(--ink);transform:rotate(-1.5deg)}
 .card .lead{color:var(--ink-soft);margin:0 auto}
 .res{font:400 3rem/1 'Caveat Brush',cursive;color:var(--orange-dark);margin:.35rem 0}
-.best{margin:0 auto 1.25rem;color:var(--ink);font-weight:700}
+.best{margin:0 auto 1rem;color:var(--ink);font-weight:700}
+.save label{display:block;margin-bottom:.5rem;font-size:.95rem;font-weight:700;color:var(--ink)}
+.save .row{display:flex;gap:.6rem;justify-content:center;align-items:center}
+.nm{width:5.4em;padding:.35rem .2rem .25rem .5rem;font:400 2rem/1 'Caveat Brush',cursive;letter-spacing:.25em;text-align:center;text-transform:uppercase;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:.7rem}
+.nm:focus{outline:3px solid var(--cheese);outline-offset:2px}
+.nm::placeholder{color:rgba(43,29,20,.25)}
+.save .btn{padding:.7rem 1.15rem}
+.save .btn:disabled{opacity:.5;cursor:wait}
+.saved{margin:.75rem auto 0;font-weight:700;color:var(--ink)}
+.board{margin:1rem 0 1.25rem;text-align:left}
+.tabs{display:flex;gap:.4rem;justify-content:center;margin-bottom:.6rem}
+.tab{padding:.45rem .95rem;font:700 .9rem/1 'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:999px;cursor:pointer}
+.tab[aria-selected=true]{color:var(--paper);background:var(--ink)}
+.board ol{list-style:none;padding:0;margin:0;border-top:2px dashed rgba(43,29,20,.2)}
+.board li{display:grid;grid-template-columns:2.2rem 1fr auto;align-items:baseline;padding:.3rem .55rem;border-bottom:2px dashed rgba(43,29,20,.2)}
+.board .rk{font-weight:700;color:var(--ink-soft)}
+.board .nn{font:400 1.45rem/1.1 'Caveat Brush',cursive;letter-spacing:.12em;color:var(--ink)}
+.board .ss{font-weight:700;color:var(--orange-dark)}
+.board li.me{background:var(--cheese);border-radius:.5rem}
+.board li.empty{display:block;padding:.8rem 0;text-align:center;color:var(--ink-soft)}
 @keyframes wobble{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-.4rem)}}
 @keyframes squish{0%{scale:1}25%{scale:1.13 .86}50%{scale:.93 1.07}75%{scale:1.03 .98}100%{scale:1}}
 @keyframes hint{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
@@ -108,17 +136,36 @@ Fang bollen
 </div>
 </main>
 <footer>Studieprojekt på EK for Bolle med Ost</footer>
+<button class="snd" type="button" aria-label="Lyd" aria-pressed="true">
+<svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+<svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+</button>
 <div class="hud" hidden>
-<button class="x" type="button" aria-label="Afslut spillet">&times;</button>
-<output class="score">0</output>
+<div><button class="x" type="button" aria-label="Afslut spillet">&times;</button></div>
+<div class="sc"><output class="score">0</output><span class="combo" hidden>×2</span></div>
 <div class="lives" aria-label="3 liv tilbage"><i></i><i></i><i></i></div>
 </div>
-<p class="hint" hidden>Fang bollerne på tallerkenen.<br>Tryk de brændte væk.</p>
+<p class="hint" hidden>Fang bollerne på tallerkenen.<br>Tryk de brændte væk.<br>Guld giver +5.</p>
 <div class="over" role="dialog" aria-modal="true" aria-label="Spillet er slut" hidden>
 <div class="card">
 <p class="lead">Du fangede</p>
 <p class="res" aria-live="polite"></p>
 <p class="best"></p>
+<form class="save" hidden>
+<label for="nm">Sæt dine initialer på listen</label>
+<div class="row">
+<input id="nm" class="nm" name="nm" maxlength="3" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ABC">
+<button class="btn play" type="submit">Gem</button>
+</div>
+</form>
+<p class="saved" role="status" hidden></p>
+<div class="board">
+<div class="tabs" role="tablist" aria-label="Highscore">
+<button class="tab" type="button" role="tab" data-tab="day" aria-selected="true">I dag</button>
+<button class="tab" type="button" role="tab" data-tab="all" aria-selected="false">Altid</button>
+</div>
+<ol></ol>
+</div>
 <div class="actions">
 <button class="btn play again" type="button">Spil igen</button>
 <button class="btn alt back" type="button">Tilbage</button>
