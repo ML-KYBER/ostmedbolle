@@ -23,6 +23,40 @@
   const storm = { on: false, drain: false, t: 0, acc: 0, rate: 0, left: 0, col: 8, buns: [], heap: null };
   const lb = { tab: 'day', data: null, err: false, mine: null };
 
+  const intro = $('.intro');
+  if (intro && still) intro.remove();
+  else if (intro) {
+    const word = $('.intro-word'), hole = $('.intro-hole');
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      intro.remove();
+      logo.classList.remove('squish'); void logo.offsetWidth; logo.classList.add('squish');
+    };
+    const move = () => {
+      const l = logo.getBoundingClientRect(), w = word.getBoundingClientRect();
+      const cx = l.left + l.width / 2, cy = l.top + l.height / 2;
+      intro.style.setProperty('--ix', `${cx}px`);
+      intro.style.setProperty('--iy', `${cy}px`);
+      word.style.transform = `translate(${cx - (w.left + w.width / 2)}px, ${cy - (w.top + w.height / 2)}px) scale(${(l.width * 0.6) / w.width})`;
+    };
+    const open = fast => {
+      if (intro.classList.contains('out')) return;
+      if (fast) { move(); hole.style.transitionDuration = '.35s'; }
+      intro.classList.add('out');
+      setTimeout(finish, fast ? 380 : 750);
+    };
+    const fonts = document.fonts ? Promise.race([document.fonts.load('400 100px "Caveat Brush"'), new Promise(r => setTimeout(r, 700))]) : Promise.resolve();
+    fonts.then(() => {
+      if (done) return;
+      intro.classList.add('go');
+      setTimeout(() => { if (!intro.classList.contains('out')) move(); }, 650);
+      setTimeout(() => open(false), 1050);
+    });
+    intro.addEventListener('pointerdown', () => open(true));
+  }
+
   const snd = (() => {
     let ac = null, master = null, noise = null, on = store.get('bmo-lyd') !== '0';
     const init = () => {
@@ -530,7 +564,7 @@
 
   addEventListener('pointerdown', e => {
     snd.init();
-    if (e.target.closest('a, button, input, .over, .logo')) return;
+    if (e.target.closest('a, button, input, .over, .logo, .intro')) return;
     const x = e.clientX, y = e.clientY;
     if (mode === 'idle') {
       for (let i = amb.length - 1; i >= 0; i--) if (!amb[i].die && hit(amb[i], x, y, 1.1)) return bite(amb[i], x, y);

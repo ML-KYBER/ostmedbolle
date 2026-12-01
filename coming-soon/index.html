@@ -109,15 +109,29 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .board .ss{font-weight:700;color:var(--orange-dark)}
 .board li.me{background:var(--cheese);border-radius:.5rem}
 .board li.empty{display:block;padding:.8rem 0;text-align:center;color:var(--ink-soft)}
+.intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:hidden;animation:intro-safe 0s 5s forwards}
+.intro-hole{position:absolute;left:var(--ix,50%);top:var(--iy,50%);width:0;height:0;border-radius:50%;box-shadow:0 0 0 200vmax var(--orange);transform:translate(-50%,-50%)}
+.intro.out .intro-hole{width:300vmax;height:300vmax;transition:width .7s cubic-bezier(.65,0,.35,1),height .7s cubic-bezier(.65,0,.35,1)}
+.intro-word{position:relative;display:flex;font:400 clamp(6rem,30vw,12rem)/1 'Caveat Brush',cursive;color:var(--cream);transition:transform .5s cubic-bezier(.65,0,.35,1),opacity .25s;will-change:transform}
+.intro.out .intro-word{opacity:0}
+.intro-word span{--rot:-6deg;display:inline-block;opacity:0;transform:translateY(45%) scale(.4) rotate(calc(var(--rot) * 3))}
+.intro-word span:nth-child(2){--rot:4deg}
+.intro-word span:nth-child(3){--rot:-3deg}
+.intro.go .intro-word span{animation:intro-pop .45s cubic-bezier(.3,1.6,.5,1) forwards}
+.intro.go .intro-word span:nth-child(2){animation-delay:.08s}
+.intro.go .intro-word span:nth-child(3){animation-delay:.16s}
+@keyframes intro-pop{to{opacity:1;transform:rotate(var(--rot))}}
+@keyframes intro-safe{to{visibility:hidden}}
 @keyframes wobble{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-.4rem)}}
 @keyframes squish{0%{scale:1}25%{scale:1.13 .86}50%{scale:.93 1.07}75%{scale:1.03 .98}100%{scale:1}}
 @keyframes hint{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (min-width:48rem){body{padding:2.5rem}main{gap:1.5rem}.sticker{font-size:1.6rem}}
-@media (prefers-reduced-motion:reduce){.logo img{animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.intro{display:none}.logo img{animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}}
 </style>
 </head>
 <body>
+<div class="intro" aria-hidden="true"><div class="intro-hole"></div><div class="intro-word"><span>B</span><span>M</span><span>O</span></div></div>
 <canvas class="rain" aria-hidden="true"></canvas>
 <main>
 <div class="logo">
