@@ -1,6 +1,6 @@
 window.bmoSpil.brud = k => {
   const { ctx, snd, R, clamp, INK } = k;
-  const FW = 400, FH = 600, PY = 560, BR = 9;
+  const BR = 9;
   const LEVELS = [
     ['11111111', '11111111', '22222222', '11111111', '11111111'],
     ['...22...', '..2112..', '.211112.', '21111112', '22222222'],
@@ -15,20 +15,21 @@ window.bmoSpil.brud = k => {
 
   const view = () => {
     const top = k.top + 8, ah = k.H - top - 14, aw = k.W - 16;
-    S.sc = Math.min(aw / FW, ah / FH);
-    S.fx = (k.W - FW * S.sc) / 2;
-    S.fy = top + (ah - FH * S.sc) / 2;
+    S.sc = Math.min(aw / S.fw, ah / S.fh);
+    S.fx = (k.W - S.fw * S.sc) / 2;
+    S.fy = top + (ah - S.fh * S.sc) / 2;
   };
+  const shape = () => (k.W - 16) / (k.H - k.top - 22) > 1.15 ? [600, 420] : [400, 600];
   const X = x => S.fx + x * S.sc, Y = y => S.fy + y * S.sc;
   const speed = () => S.base * (S.slow > 0 ? 0.7 : 1) * (1 + Math.min(0.35, S.hits * 0.012));
 
   const reset = () => {
-    S.balls = [{ x: S.pad.x, y: PY - 6 - BR, vx: 0, vy: 0, stuck: true, spin: 0, s: R(0, 6) | 0 }];
+    S.balls = [{ x: S.pad.x, y: S.py - 6 - BR, vx: 0, vy: 0, stuck: true, spin: 0, s: R(0, 6) | 0 }];
     S.wide = 0; S.slow = 0; S.pows = []; S.chain = 0;
   };
 
   const level = () => {
-    const rows = LEVELS[S.lv % LEVELS.length], cols = rows[0].length, gap = 4, bw = (FW - 28 - gap * (cols - 1)) / cols, bh = cols > 10 ? 14 : 17;
+    const rows = LEVELS[S.lv % LEVELS.length], cols = rows[0].length, gap = 4, bw = (S.fw - 28 - gap * (cols - 1)) / cols, bh = cols > 10 ? 14 : 17;
     S.bricks = [];
     rows.forEach((row, j) => [...row].forEach((ch, i) => {
       if (ch === '.') return;
@@ -36,10 +37,10 @@ window.bmoSpil.brud = k => {
       S.bricks.push({ x: 14 + i * (bw + gap), y: 64 + j * (bh + gap), w: bw, h: bh, t, hp: KIND[t].hp, hit: 0, dead: false });
     }));
     S.left = S.bricks.filter(b => b.t !== 3).length;
-    S.base = Math.min(520, 300 + S.lv * 28);
+    S.base = Math.min(520, 300 + S.lv * 28) * S.fh / 600;
     S.hits = 0;
     reset();
-    if (S.lv) k.pop(k.W / 2, Y(FH * 0.5), `Bane ${S.lv + 1}`);
+    if (S.lv) k.pop(k.W / 2, Y(S.fh * 0.5), `Bane ${S.lv + 1}`);
   };
 
   const launch = () => {
@@ -53,7 +54,7 @@ window.bmoSpil.brud = k => {
   };
 
   const grant = (t, x) => {
-    const px = X(x), py = Y(PY) - 34;
+    const px = X(x), py = Y(S.py) - 34;
     if (t === 'bred') { S.wide = 12; k.pop(px, py, 'Bred tallerken!', '#C98A00'); }
     else if (t === 'ro') { S.slow = 10; k.pop(px, py, 'Ro på!', '#C98A00'); }
     else if (t === 'liv') { S.lives = Math.min(5, S.lives + 1); k.lives(S.lives); k.pop(px, py, '+1 liv', '#C98A00'); }
@@ -73,8 +74,8 @@ window.bmoSpil.brud = k => {
     const bonus = 100 * (S.lv + 1);
     S.score += bonus;
     k.score(S.score);
-    k.pop(k.W / 2, Y(FH * 0.45), `Bane klaret! +${bonus}`);
-    k.burst(k.W / 2, Y(FH * 0.45), 30, ['#FFD54A', '#FFB43F', '#FF632C', '#FFF1B8'], 1.4);
+    k.pop(k.W / 2, Y(S.fh * 0.45), `Bane klaret! +${bonus}`);
+    k.burst(k.W / 2, Y(S.fh * 0.45), 30, ['#FFD54A', '#FFB43F', '#FF632C', '#FFF1B8'], 1.4);
     snd.combo();
     S.wait = 1.5;
   };
@@ -99,12 +100,12 @@ window.bmoSpil.brud = k => {
 
   const collide = b => {
     if (b.x < BR) { b.x = BR; b.vx = Math.abs(b.vx); }
-    else if (b.x > FW - BR) { b.x = FW - BR; b.vx = -Math.abs(b.vx); }
+    else if (b.x > S.fw - BR) { b.x = S.fw - BR; b.vx = -Math.abs(b.vx); }
     if (b.y < BR) { b.y = BR; b.vy = Math.abs(b.vy); }
     const p = S.pad;
-    if (b.vy > 0 && b.y + BR >= PY - 6 && b.y + BR <= PY + 10 && Math.abs(b.x - p.x) <= p.w / 2 + BR * 0.7) {
+    if (b.vy > 0 && b.y + BR >= S.py - 6 && b.y + BR <= S.py + 10 && Math.abs(b.x - p.x) <= p.w / 2 + BR * 0.7) {
       const a = clamp((b.x - p.x) / (p.w / 2), -1, 1) * 1.05, sp = speed();
-      b.vx = Math.sin(a) * sp; b.vy = -Math.cos(a) * sp; b.y = PY - 6 - BR;
+      b.vx = Math.sin(a) * sp; b.vy = -Math.cos(a) * sp; b.y = S.py - 6 - BR;
       S.hits++; S.chain = 0; p.bump = 1;
       snd.plop(0.35);
       return;
@@ -126,7 +127,7 @@ window.bmoSpil.brud = k => {
     k.lives(S.lives);
     k.hit();
     snd.av();
-    k.pop(X(S.pad.x), Y(PY) - 40, 'Øv!');
+    k.pop(X(S.pad.x), Y(S.py) - 40, 'Øv!');
     if (S.lives <= 0) { S.dead = 0.001; S.pows = []; return; }
     reset();
   };
@@ -137,16 +138,16 @@ window.bmoSpil.brud = k => {
     p.bump = Math.max(0, p.bump - dt * 5);
     S.wide = Math.max(0, S.wide - dt);
     S.slow = Math.max(0, S.slow - dt);
-    p.w += ((S.wide > 0 ? 114 : 76) - p.w) * Math.min(1, dt * 8);
+    p.w += ((S.wide > 0 ? 1.5 : 1) * S.pw - p.w) * Math.min(1, dt * 8);
     S.t += dt;
     for (const br of S.bricks) br.hit = Math.max(0, br.hit - dt * 4);
     if (S.dead) { S.dead += dt; if (S.dead > 0.9 && !S.done) { S.done = true; k.end(); } return; }
     if (S.wait > 0) { S.wait -= dt; if (S.wait <= 0) { S.lv++; level(); } return; }
     const dir = (k.keys.ArrowRight || k.keys.d ? 1 : 0) - (k.keys.ArrowLeft || k.keys.a ? 1 : 0);
-    p.x = clamp(p.x + dir * 520 * dt, p.w / 2 + 4, FW - p.w / 2 - 4);
+    p.x = clamp(p.x + dir * 1.3 * S.fw * dt, p.w / 2 + 4, S.fw - p.w / 2 - 4);
     const sp = speed();
     for (const b of S.balls) {
-      if (b.stuck) { b.x = p.x; b.y = PY - 6 - BR; continue; }
+      if (b.stuck) { b.x = p.x; b.y = S.py - 6 - BR; continue; }
       const m = Math.hypot(b.vx, b.vy) || 1;
       b.vx *= sp / m; b.vy *= sp / m;
       if (Math.abs(b.vy) < sp * 0.28) { b.vy = (b.vy < 0 ? -1 : 1) * sp * 0.28; b.vx = (b.vx < 0 ? -1 : 1) * Math.sqrt(sp * sp - b.vy * b.vy); }
@@ -154,22 +155,22 @@ window.bmoSpil.brud = k => {
       for (let i = 0; i < n && !b.out && !(S.wait > 0); i++) {
         b.x += b.vx * dt / n; b.y += b.vy * dt / n;
         collide(b);
-        if (b.y - BR > FH) b.out = true;
+        if (b.y - BR > S.fh) b.out = true;
       }
       b.spin += b.vx * dt * 0.02;
     }
     S.balls = S.balls.filter(b => !b.out);
     for (const pw of S.pows) {
       pw.y += 120 * dt; pw.r += dt * 3;
-      if (pw.y + 11 >= PY - 8 && pw.y - 11 <= PY + 8 && Math.abs(pw.x - p.x) <= p.w / 2 + 10) { pw.got = true; grant(pw.t, pw.x); }
-      else if (pw.y > FH + 20) pw.got = true;
+      if (pw.y + 14 >= S.py - 8 && pw.y - 14 <= S.py + 8 && Math.abs(pw.x - p.x) <= p.w / 2 + 12) { pw.got = true; grant(pw.t, pw.x); }
+      else if (pw.y > S.fh + 20) pw.got = true;
     }
     S.pows = S.pows.filter(q => !q.got);
     if (!S.balls.length && !(S.wait > 0)) lose();
   };
 
   const field = () => {
-    const x = X(0), y = Y(0), w = FW * S.sc, h = FH * S.sc, rr = 16;
+    const x = X(0), y = Y(0), w = S.fw * S.sc, h = S.fh * S.sc, rr = 16;
     ctx.fillStyle = INK;
     ctx.beginPath(); ctx.roundRect(x + 5, y + 5, w, h, rr); ctx.fill();
     ctx.fillStyle = '#FFF9EE';
@@ -183,7 +184,7 @@ window.bmoSpil.brud = k => {
     ctx.beginPath(); ctx.roundRect(x, y, w, h, rr); ctx.stroke();
     ctx.save();
     ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(224,80,29,.45)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(x + 12, Y(FH - 10)); ctx.lineTo(x + w - 12, Y(FH - 10)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 12, Y(S.fh - 10)); ctx.lineTo(x + w - 12, Y(S.fh - 10)); ctx.stroke();
     ctx.restore();
   };
 
@@ -211,7 +212,7 @@ window.bmoSpil.brud = k => {
   const plate = () => {
     const p = S.pad, w = p.w * S.sc, h = w * 0.2, s = 1 + p.bump * 0.06;
     ctx.save();
-    ctx.translate(X(p.x), Y(PY));
+    ctx.translate(X(p.x), Y(S.py));
     ctx.scale(s, 1 / s);
     ctx.lineWidth = 2.2; ctx.strokeStyle = INK;
     for (const [dy, rx, ry, col, line] of [[h * 0.2, w / 2, h / 2, '#E3D6BD', true], [0, w / 2, h / 2, '#FFF9EE', true], [0, w * 0.32, h * 0.28, '#EFE5D2', false]]) {
@@ -221,7 +222,7 @@ window.bmoSpil.brud = k => {
   };
 
   const badge = pw => {
-    const r = 11 * S.sc;
+    const r = 14 * S.sc;
     ctx.save();
     ctx.translate(X(pw.x), Y(pw.y));
     ctx.rotate(Math.sin(pw.r) * 0.2);
@@ -262,7 +263,7 @@ window.bmoSpil.brud = k => {
       ctx.font = `400 ${Math.round(24 * Math.max(0.8, S.sc))}px "Caveat Brush", cursive`;
       ctx.textAlign = 'center'; ctx.lineJoin = 'round';
       ctx.globalAlpha = 0.65 + Math.sin(S.t * 5) * 0.35;
-      const tx = X(S.pad.x), ty = Y(PY - 52);
+      const tx = X(S.pad.x), ty = Y(S.py - 52);
       ctx.lineWidth = 5; ctx.strokeStyle = '#F9F3E8'; ctx.strokeText(k.fine ? 'Klik!' : 'Tryk!', tx, ty);
       ctx.fillStyle = '#E0501D'; ctx.fillText(k.fine ? 'Klik!' : 'Tryk!', tx, ty);
       ctx.restore();
@@ -271,7 +272,8 @@ window.bmoSpil.brud = k => {
 
   return {
     start() {
-      S = { lv: 0, lives: 3, score: 0, pad: { x: FW / 2, w: 76, bump: 0 }, balls: [], bricks: [], pows: [], hits: 0, chain: 0, wide: 0, slow: 0, wait: 0, dead: 0, done: false, sc: 1, fx: 0, fy: 0, t: 0, base: 300, left: 0 };
+      const [fw, fh] = shape();
+      S = { fw, fh, py: fh - 40, pw: 76 * fw / 400, lv: 0, lives: 3, score: 0, pad: { x: fw / 2, w: 76 * fw / 400, bump: 0 }, balls: [], bricks: [], pows: [], hits: 0, chain: 0, wide: 0, slow: 0, wait: 0, dead: 0, done: false, sc: 1, fx: 0, fy: 0, t: 0, base: 300, left: 0 };
       view();
       level();
       k.lives(3);
@@ -287,9 +289,9 @@ window.bmoSpil.brud = k => {
     move(e) {
       if (!S) return;
       const p = S.pad;
-      if (e.pointerType === 'mouse') { p.x = clamp((e.clientX - S.fx) / S.sc, p.w / 2 + 4, FW - p.w / 2 - 4); return; }
+      if (e.pointerType === 'mouse') { p.x = clamp((e.clientX - S.fx) / S.sc, p.w / 2 + 4, S.fw - p.w / 2 - 4); return; }
       if (!drag || drag.id !== e.pointerId) return;
-      p.x = clamp(p.x + (e.clientX - drag.x) / S.sc * 1.3, p.w / 2 + 4, FW - p.w / 2 - 4);
+      p.x = clamp(p.x + (e.clientX - drag.x) / S.sc * 1.3, p.w / 2 + 4, S.fw - p.w / 2 - 4);
       drag.x = e.clientX;
     },
     up(e) {

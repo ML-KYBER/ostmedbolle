@@ -34,7 +34,7 @@ window.bmoSpil.vende = k => {
     + '@keyframes vk-no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}'
     + '.vs-pop,.vs-msg{position:absolute;margin:0;pointer-events:none;font-family:"Caveat Brush",cursive;color:#E0501D;text-shadow:0 0 4px #F9F3E8,0 0 4px #F9F3E8,0 0 2px #F9F3E8;white-space:nowrap}'
     + '.vs-pop{font-size:2rem;transform:translate(-50%,-50%);animation:vs-pop .8s ease-out forwards}'
-    + '.vs-msg{left:50%;max-width:none;font-size:clamp(2.4rem,9vw,3.6rem);transform:translate(-50%,-50%);animation:vs-msg 1.4s ease-out forwards}'
+    + '.vs-msg{left:50%;max-width:none;padding:.12em .55em .02em;font-size:clamp(2rem,8vw,3.2rem);line-height:1.1;text-shadow:none;background:#FFF9EE;border:2px solid #2B1D14;border-radius:999px;box-shadow:3px 3px 0 #2B1D14;transform:translate(-50%,-50%);animation:vs-msg 1.4s ease-out forwards}'
     + '@keyframes vs-pop{to{transform:translate(-50%,-150%);opacity:0}}'
     + '@keyframes vs-msg{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}'
     + '@media (prefers-reduced-motion:reduce){.vk-in,.vk-b,.vk-f{transition:none}.vk.ok,.vk.no{animation:none}}';

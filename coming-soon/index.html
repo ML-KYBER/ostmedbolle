@@ -90,6 +90,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .stage{position:fixed;inset:0;z-index:1}
 .pause .res{margin:0 0 1.2rem}
 .snd .i-off,.snd.off .i-on{display:none}
+:root:has(.over:not([hidden])) .snd{display:none}
 .snd.off .i-off{display:block}
 .sc{display:flex;align-items:center}
 .score{font:400 3rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
@@ -98,7 +99,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .lives i{width:2.2rem;aspect-ratio:200/142;background:url(assets/bun-1.svg) center/contain no-repeat;transition:filter .3s,opacity .3s}
 .lives i.lost{filter:grayscale(1);opacity:.3}
 .lives.hit{animation:shake .4s}
-.hint{position:fixed;left:50%;top:42%;z-index:2;width:min(90vw,26rem);transform:translate(-50%,-50%);text-align:center;font:400 clamp(1.7rem,6.5vw,2.5rem)/1.1 'Caveat Brush',cursive;color:var(--ink);pointer-events:none;opacity:0;animation:hint 3.2s forwards}
+.hint{position:fixed;left:50%;top:42%;z-index:2;width:min(90vw,26rem);transform:translate(-50%,-50%);text-align:center;font:400 clamp(1.4rem,6.5vw,2.5rem)/1.1 'Caveat Brush',cursive;color:var(--ink);pointer-events:none;opacity:0;animation:hint 3.2s forwards}
 .over,.pause{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:1.5rem;background:rgba(249,243,232,.55)}
 .card{width:100%;max-width:22rem;max-height:calc(100svh - 2rem);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:1.5rem 1.25rem;text-align:center;background:var(--paper);border:2px solid var(--ink);border-radius:1.25rem;box-shadow:6px 6px 0 var(--ink);transform:rotate(-1.5deg)}
 .card .lead{color:var(--ink-soft);margin:0 auto}
@@ -114,13 +115,13 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .saved{margin:.75rem auto 0;font-weight:700;color:var(--ink)}
 .board{margin:1rem 0 1.25rem;text-align:left}
 .tabs{display:flex;gap:.4rem;justify-content:center;margin-bottom:.6rem}
-.tab{padding:.45rem .95rem;font:700 .9rem/1 'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:999px;cursor:pointer}
+.tab{min-height:2.6rem;padding:.45rem .95rem;font:700 .9rem/1 'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:999px;cursor:pointer}
 .tab[aria-selected=true]{color:var(--paper);background:var(--ink)}
 .board ol{list-style:none;padding:0;margin:0;border-top:2px dashed rgba(43,29,20,.2)}
 .board li{display:grid;grid-template-columns:2.2rem 1fr auto;align-items:baseline;padding:.3rem .55rem;border-bottom:2px dashed rgba(43,29,20,.2)}
 .board .rk{font-weight:700;color:var(--ink-soft)}
 .board .nn{font:400 1.45rem/1.1 'Caveat Brush',cursive;letter-spacing:.12em;color:var(--ink)}
-.board .ss{font-weight:700;color:var(--orange-dark)}
+.board .ss{font-weight:700;color:var(--ink)}
 .board li.me{background:var(--cheese);border-radius:.5rem}
 .board li.empty{display:block;padding:.8rem 0;text-align:center;color:var(--ink-soft)}
 .plist{width:min(22rem,100% - 2.5rem);max-width:none;max-height:none;margin:auto;padding:0;border:0;background:none;color:inherit;overflow:visible;opacity:0;transform:translateY(.75rem) scale(.94);transition:opacity .15s,transform .15s ease-in,display .15s allow-discrete,overlay .15s allow-discrete}
@@ -172,6 +173,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 @keyframes squish{0%{scale:1}25%{scale:1.13 .86}50%{scale:.93 1.07}75%{scale:1.03 .98}100%{scale:1}}
 @keyframes hint{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (max-width:30rem){main .actions{flex-direction:column;align-items:center}main .actions .btn{width:min(100%,17rem);justify-content:center}}
 @media (min-width:48rem){body{padding:2.5rem}main{gap:clamp(1.5rem,4svh,2.5rem)}.sticker{font-size:1.6rem}}
 @media (prefers-reduced-motion:reduce){.intro{display:none}.logo img{animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}.plist,.plist::backdrop{transition:none}}
 @view-transition{navigation:auto}

@@ -301,7 +301,7 @@
     livesEl.hidden = id !== 'fang' && id !== 'brud';
     setLives(3); setCombo();
     hint.innerHTML = GAMES[id].hint;
-    hint.style.top = id === 'slange' ? '27%' : '';
+    hint.style.top = id === 'slange' ? '27%' : id === 'brud' ? '60%' : '';
     hint.hidden = true; void hint.offsetWidth; hint.hidden = !GAMES[id].hint;
     if (mod) mod.start();
   }
