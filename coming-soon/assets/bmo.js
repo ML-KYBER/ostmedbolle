@@ -283,7 +283,7 @@
   }
 
   addEventListener('pointerdown', e => {
-    if (e.target.closest('a, button, .over')) return;
+    if (e.target.closest('a, button, .over, .logo')) return;
     const x = e.clientX, y = e.clientY;
     if (mode === 'idle') {
       for (let i = amb.length - 1; i >= 0; i--) if (!amb[i].die && hit(amb[i], x, y, 1.1)) return bite(amb[i], x, y);
@@ -322,6 +322,31 @@
   addEventListener('keyup', e => { delete keys[e.key.length === 1 ? e.key.toLowerCase() : e.key]; });
   addEventListener('blur', () => { for (const k in keys) delete keys[k]; });
   addEventListener('resize', resize);
+
+  const logo = $('.logo');
+  logo.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || still) return;
+    const r = logo.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    logo.style.setProperty('--ry', `${x * 22}deg`);
+    logo.style.setProperty('--rx', `${-y * 22}deg`);
+  });
+  logo.addEventListener('pointerleave', () => { logo.style.removeProperty('--rx'); logo.style.removeProperty('--ry'); });
+  logo.addEventListener('click', e => {
+    if (still) return;
+    logo.classList.remove('squish'); void logo.offsetWidth; logo.classList.add('squish');
+    const r = logo.getBoundingClientRect(), x0 = e.clientX - r.left, y0 = e.clientY - r.top;
+    for (let i = 0; i < 14; i++) {
+      const c = document.createElement('i');
+      c.className = 'crumb'; c.style.background = pick(BREAD); c.style.left = `${x0}px`; c.style.top = `${y0}px`;
+      logo.append(c);
+      const a = R(-Math.PI * 0.95, -Math.PI * 0.05), v = R(50, 120), dx = Math.cos(a) * v, dy = Math.sin(a) * v;
+      c.animate([
+        { transform: 'translate(-50%,-50%) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${dx}px,${dy}px) rotate(${R(-360, 360)}deg)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${dx * 1.4}px,${dy + 140}px) rotate(${R(-720, 720)}deg)`, opacity: 0 }
+      ], { duration: R(700, 1000), easing: 'cubic-bezier(.2,.6,.4,1)' }).onfinish = () => c.remove();
+    }
+  });
 
   playBtn.addEventListener('click', start);
   $('.again').addEventListener('click', start);
