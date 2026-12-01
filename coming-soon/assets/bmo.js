@@ -24,7 +24,7 @@
   const lb = { tab: 'day', data: null, err: false, mine: null };
 
   const intro = $('.intro');
-  if (intro && still) intro.remove();
+  if (intro && (still || document.documentElement.classList.contains('from-deck'))) intro.remove();
   else if (intro) {
     const word = $('.intro-word'), hole = $('.intro-hole');
     let done = false;
