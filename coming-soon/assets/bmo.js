@@ -2,8 +2,8 @@
   const $ = s => document.querySelector(s);
   const root = document.documentElement;
   const cv = $('.rain'), ctx = cv.getContext('2d');
-  const hud = $('.hud'), scoreEl = $('.score'), comboEl = $('.combo'), livesEl = $('.lives'), hint = $('.hint');
-  const over = $('.over'), resEl = $('.res'), bestEl = $('.best'), playBtn = $('.play'), logo = $('.logo');
+  const hud = $('.hud'), scoreEl = $('.score'), comboEl = $('.combo'), livesEl = $('.lives'), hint = $('.hint'), statEl = $('.stat'), stage = $('.stage'), pauseEl = $('.pause');
+  const over = $('.over'), leadEl = $('.over .lead'), resEl = $('.res'), bestEl = $('.best'), playBtn = $('.play'), logo = $('.logo');
   const form = $('.save'), nameIn = $('.nm'), saveBtn = $('.save button'), saved = $('.saved'), list = $('.board ol');
   const tabs = [...document.querySelectorAll('.tab')], sndBtn = $('.snd');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22,6 +22,16 @@
   const plate = { x: 0, y: 0, w: 140, bump: 0, shake: 0 };
   const storm = { on: false, drain: false, t: 0, acc: 0, rate: 0, left: 0, col: 8, buns: [], heap: null };
   const lb = { tab: 'day', data: null, err: false, mine: null };
+  const V = (document.currentScript && new URL(document.currentScript.src).searchParams.get('v')) || '1';
+  const GAMES = {
+    fang: { lead: 'Du fangede', one: 'bolle', many: 'boller', hint: 'Fang bollerne på tallerkenen.<br>Tryk de brændte væk.<br>Guld giver +5.' },
+    slange: { lead: 'Slangen spiste', one: 'ost', many: 'oste', hint: (fine ? 'Styr med piletasterne.' : 'Swipe for at styre.') + '<br>Spis osten, guld giver +5.<br>Undgå kanten og de brændte.' },
+    ost: { lead: 'Du stablede', one: 'skive', many: 'skiver', hint: 'Tryk for at lægge skiven.<br>Det, der stikker ud, falder af.<br>Ramt plet giver +2.' },
+    vende: { lead: 'Du fik', one: 'point', many: 'point', hint: 'Find parrene.<br>Tre runder, og uret tæller ned.' },
+    brud: { lead: 'Du fik', one: 'point', many: 'point', hint: (fine ? 'Styr tallerkenen med musen.<br>Klik for at sende bollen.' : 'Træk for at styre tallerkenen.<br>Tryk for at sende bollen.') + '<br>Knus alle osteklodser.' }
+  };
+  const mods = {};
+  let cur = 'fang', mod = null, paused = false;
 
   const intro = $('.intro');
   if (intro && (still || document.documentElement.classList.contains('from-deck'))) intro.remove();
@@ -113,6 +123,8 @@
       over() { if (ok()) [523, 392, 262].forEach((f, i) => tone('triangle', f, f * 0.98, 0.3, 0.2, i * 0.16)); },
       storm() { if (ok()) { hiss(1.4, 300, 0.5, 0.4, 0, 'lowpass'); [523, 659, 784, 1047, 1319].forEach((f, i) => tone('triangle', f, f, 0.2, 0.18, i * 0.07)); } },
       boom(c) { if (ok()) { hiss(0.6 + c * 0.6, 260, 0.6, 0.5 + c * 0.3, 0, 'lowpass'); tone('sine', 160, 40, 0.5, 0.5); for (let i = 0; i < 3; i++) hiss(0.08, R(1800, 3200), 1.2, 0.4, 0.05 + i * 0.04); } },
+      tone(...a) { if (ok()) tone(...a); },
+      hiss(...a) { if (ok()) hiss(...a); },
       charge() {
         if (!ok()) return () => {};
         const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
@@ -262,42 +274,64 @@
     plate.x = clamp(plate.x || W / 2, plate.w / 2, W - plate.w / 2);
     if (sprites.length) ambFill();
     if (storm.on && storm.heap) { storm.drain = true; for (const b of storm.buns) b.land = false; }
+    if (mod && mod.resize) mod.resize();
   }
 
-  function setLives() {
-    [...livesEl.children].forEach((el, i) => el.classList.toggle('lost', i >= G.lives));
-    livesEl.setAttribute('aria-label', `${G.lives} liv tilbage`);
+  function setLives(n) {
+    const m = Math.max(3, n);
+    while (livesEl.children.length < m) livesEl.append(document.createElement('i'));
+    while (livesEl.children.length > m) livesEl.lastElementChild.remove();
+    [...livesEl.children].forEach((el, i) => el.classList.toggle('lost', i >= n));
+    livesEl.setAttribute('aria-label', `${n} liv tilbage`);
   }
 
   function setCombo() { comboEl.hidden = !G || G.streak < 10; }
 
-  function start() {
+  function start(id) {
     snd.init();
-    mode = 'play';
-    const game = G = { t: 0, next: 0.7, score: 0, lives: 3, streak: 0, slow: 0, buns: [], token: null };
-    api({ action: 'start' }).then(d => { game.token = d.token; }).catch(() => {});
+    if (mod) mod.stop();
+    cur = id; mod = mods[id] || null; mode = 'play'; paused = false;
+    const game = G = { id, t: 0, next: 0.7, score: 0, lives: 3, streak: 0, slow: 0, buns: [], token: null };
+    api({ action: 'start', game: id }).then(d => { game.token = d.token; }).catch(() => {});
     plate.x = W / 2; plate.bump = 0; plate.shake = 0;
     if (storm.on) { storm.drain = true; for (const b of storm.buns) b.land = false; }
     root.classList.add('playing');
-    over.hidden = true; hud.hidden = false;
-    scoreEl.textContent = '0'; setLives(); setCombo();
+    over.hidden = true; pauseEl.hidden = true; hud.hidden = false;
+    scoreEl.textContent = '0'; statEl.hidden = true; statEl.classList.remove('warn');
+    livesEl.hidden = id !== 'fang' && id !== 'brud';
+    setLives(3); setCombo();
+    hint.innerHTML = GAMES[id].hint;
     hint.hidden = true; void hint.offsetWidth; hint.hidden = false;
+    if (mod) mod.start();
   }
 
   function back() {
-    mode = 'idle'; G = null; drag = null;
+    if (mod) mod.stop();
+    mode = 'idle'; G = null; mod = null; drag = null; paused = false;
     root.classList.remove('playing');
-    hud.hidden = true; over.hidden = true; hint.hidden = true;
+    hud.hidden = true; over.hidden = true; hint.hidden = true; pauseEl.hidden = true; stage.hidden = true;
+    stage.replaceChildren();
     amb.forEach(b => ambSpawn(b, false));
-    playBtn.focus({ preventScroll: true });
+    openArcade(cur);
+  }
+
+  function pause(on) {
+    if (mode !== 'play' || paused === on) return;
+    paused = on;
+    pauseEl.hidden = !on;
+    for (const k in keys) delete keys[k];
+    if (on) $('.go-on').focus({ preventScroll: true });
   }
 
   function gameOver() {
+    if (mode !== 'play') return;
     mode = 'over';
     snd.over();
-    const best = +store.get('bmo-fang-rekord') || 0, rec = G.score > best;
-    if (rec) store.set('bmo-fang-rekord', G.score);
-    resEl.textContent = `${G.score} ${G.score === 1 ? 'bolle' : 'boller'}`;
+    const meta = GAMES[cur], key = `bmo-${cur}-rekord`;
+    const best = +store.get(key) || 0, rec = G.score > best;
+    if (rec) store.set(key, G.score);
+    leadEl.textContent = meta.lead;
+    resEl.textContent = `${G.score} ${G.score === 1 ? meta.one : meta.many}`;
     bestEl.textContent = rec && G.score > 0 ? 'Ny rekord!' : `Din rekord: ${Math.max(best, G.score)}`;
     form.hidden = G.score < 1;
     saved.hidden = true;
@@ -313,7 +347,7 @@
   }
 
   function lose() {
-    G.lives--; G.streak = 0; setLives(); setCombo();
+    G.lives--; G.streak = 0; setLives(G.lives); setCombo();
     snd.av();
     livesEl.classList.remove('hit'); void livesEl.offsetWidth; livesEl.classList.add('hit');
     if (G.lives <= 0) gameOver();
@@ -462,7 +496,8 @@
       if (b.y - b.w > H) ambSpawn(b, true);
     }
     if (storm.on) updateStorm(dt);
-    if (G) updateGame(dt);
+    if (G && !mod && !paused) updateGame(dt);
+    if (mod && !paused) mod.update(dt);
     for (const c of crumbs) { c.t += dt; c.vy += 900 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.vr * dt; }
     for (let i = crumbs.length - 1; i >= 0; i--) if (crumbs[i].t > crumbs[i].l) crumbs.splice(i, 1);
     for (const p of pops) p.t += dt;
@@ -475,7 +510,7 @@
       drawBun(b, (1 - 0.1 * b.pop) * (0.6 + 0.4 * k), ambA * k);
     }
     for (const b of storm.buns) drawBun(b, 1, 1);
-    if (G) {
+    if (G && !mod) {
       if (G.slow > 0) {
         const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75);
         g.addColorStop(0, 'rgba(255,196,40,0)');
@@ -490,6 +525,7 @@
         if (b.kind === 2 && b.st === 0) sparkle(b);
       }
     }
+    if (mod && mod.draw) mod.draw();
     for (const c of crumbs) {
       ctx.save();
       ctx.globalAlpha = 1 - c.t / c.l;
@@ -510,7 +546,7 @@
   }
 
   async function api(body) {
-    const r = await fetch(API, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+    const r = await fetch(body ? API : `${API}?g=${cur}`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(d.error || 'fejl'); e.code = d.error; throw e; }
     return d;
@@ -556,7 +592,7 @@
     if (!G || !G.token) { say('Scoren kunne ikke gemmes. Prøv igen.'); return; }
     const game = G;
     saveBtn.disabled = true;
-    api({ action: 'submit', token: game.token, name: n, score: game.score }).then(d => {
+    api({ action: 'submit', game: game.id, token: game.token, name: n, score: game.score }).then(d => {
       store.set('bmo-navn', n);
       game.token = null;
       lb.mine = { n, s: game.score };
@@ -576,13 +612,14 @@
 
   addEventListener('pointerdown', e => {
     snd.init();
-    if (e.target.closest('a, button, input, .over, .plist, .logo, .intro')) return;
+    if (e.target.closest('a, button, input, .over, .pause, .plist, .logo, .intro')) return;
     const x = e.clientX, y = e.clientY;
     if (mode === 'idle') {
       for (let i = amb.length - 1; i >= 0; i--) if (!amb[i].die && hit(amb[i], x, y, 1.1)) return bite(amb[i], x, y);
       return;
     }
-    if (mode !== 'play') return;
+    if (mode !== 'play' || paused) return;
+    if (mod) { if (mod.down) mod.down(e); return; }
     const k = e.pointerType === 'mouse' ? 1.15 : 1.5;
     for (let i = G.buns.length - 1; i >= 0; i--) {
       const b = G.buns[i];
@@ -593,16 +630,17 @@
 
   addEventListener('pointermove', e => {
     const x = e.clientX, y = e.clientY;
-    if (mode === 'play') {
-      if (e.pointerType === 'mouse') plate.x = x;
+    if (mode === 'play' && !paused) {
+      if (mod) { if (mod.move) mod.move(e); }
+      else if (e.pointerType === 'mouse') plate.x = x;
       else if (drag && drag.id === e.pointerId) { plate.x += (x - drag.x) * 1.3; drag.x = x; }
     }
     if (e.pointerType !== 'mouse') return;
-    const hot = mode === 'idle' ? amb.some(b => !b.die && hit(b, x, y, 1.1)) : mode === 'play' && G.buns.some(b => b.kind === 1 && b.st === 0 && hit(b, x, y, 1.15));
+    const hot = mode === 'idle' ? amb.some(b => !b.die && hit(b, x, y, 1.1)) : mode === 'play' && !mod && G.buns.some(b => b.kind === 1 && b.st === 0 && hit(b, x, y, 1.15));
     root.style.cursor = hot ? 'pointer' : '';
   });
 
-  const endDrag = e => { if (drag && drag.id === e.pointerId) drag = null; };
+  const endDrag = e => { if (drag && drag.id === e.pointerId) drag = null; if (mod && mod.up) mod.up(e); };
   addEventListener('pointerup', endDrag);
   addEventListener('pointercancel', endDrag);
 
@@ -615,10 +653,13 @@
       }
       return;
     }
-    if (e.key === 'Escape') return back();
+    if (e.key === 'Escape') { e.preventDefault(); return mode === 'play' ? pause(!paused) : back(); }
     if (mode !== 'play') return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(k)) { keys[k] = true; e.preventDefault(); }
+    if (k === 'p') return pause(!paused);
+    if (paused) return;
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'a', 'd', 'w', 's', ' '].includes(k)) { keys[k] = true; e.preventDefault(); }
+    if (mod && mod.key && !e.repeat) mod.key(k);
   });
   addEventListener('keyup', e => { delete keys[e.key.length === 1 ? e.key.toLowerCase() : e.key]; });
   addEventListener('blur', () => { for (const k in keys) delete keys[k]; });
@@ -734,6 +775,7 @@
   document.addEventListener('visibilitychange', () => {
     clearTimeout(welcomeT);
     if (document.hidden) {
+      pause(true);
       document.title = 'Kom tilbage, bollen bliver kold';
       if (icon && sprites.length) icon.href = sadIcon || (sadIcon = makeSad());
     } else {
@@ -743,7 +785,7 @@
     }
   });
 
-  const songBtn = $('.song'), shelf = $('.plist'), tracks = [...shelf.querySelectorAll('.track')], tune = new Audio();
+  const songBtn = $('.song'), shelf = $('#sange'), tracks = [...shelf.querySelectorAll('.track')], tune = new Audio();
   let track = null;
   const mark = () => { songBtn.classList.toggle('on', !tune.paused); tracks.forEach(t => t.setAttribute('aria-pressed', String(t === track && !tune.paused))); };
   const cue = t => {
@@ -759,10 +801,47 @@
   songBtn.addEventListener('click', () => shelf.showModal());
   shelf.addEventListener('click', e => { if (e.target === shelf || e.target.closest('.shut')) shelf.close(); });
 
-  playBtn.addEventListener('click', start);
-  $('.again').addEventListener('click', start);
+  const kit = {
+    ctx, snd, stage, keys, still, fine, store, sprites, burnt, golden, AR, INK, BREAD, ASH, GOLD, R, pick, clamp, burst, pop, drawBun,
+    get W() { return W; }, get H() { return H; }, get now() { return now; },
+    get top() { return hud.getBoundingClientRect().bottom; },
+    score(n) { if (G) { G.score = n; scoreEl.textContent = n; } },
+    lives(n) { setLives(n); },
+    hit() { livesEl.classList.remove('hit'); void livesEl.offsetWidth; livesEl.classList.add('hit'); },
+    stat(t, warn) { statEl.hidden = !t; statEl.textContent = t || ''; statEl.classList.toggle('warn', !!warn); },
+    end() { gameOver(); }
+  };
+  window.bmoSpil = {};
+  const need = id => id === 'fang' || mods[id] ? Promise.resolve() : new Promise((ok, no) => {
+    const el = document.createElement('script');
+    el.src = `assets/spil/${id}.js?v=${V}`;
+    el.onload = () => { const f = window.bmoSpil[id]; if (f) { mods[id] = f(kit); ok(); } else no(); };
+    el.onerror = no;
+    document.head.append(el);
+  });
+  const arcade = $('#spil'), gameRows = [...arcade.querySelectorAll('.gm')];
+  function openArcade(id) {
+    for (const b of gameRows) {
+      const best = +store.get(`bmo-${b.dataset.spil}-rekord`) || 0;
+      b.querySelector('span').textContent = best ? `Rekord ${best}` : '';
+    }
+    if (!arcade.open) arcade.showModal();
+    const row = gameRows.find(b => b.dataset.spil === id);
+    if (row) row.focus({ preventScroll: true });
+  }
+  arcade.addEventListener('click', e => { if (e.target === arcade || e.target.closest('.shut')) arcade.close(); });
+  gameRows.forEach(b => b.addEventListener('click', () => {
+    if (b.disabled) return;
+    b.disabled = true;
+    need(b.dataset.spil).then(() => { arcade.close(); start(b.dataset.spil); }).catch(() => {}).finally(() => { b.disabled = false; });
+  }));
+
+  playBtn.addEventListener('click', () => openArcade());
+  $('.again').addEventListener('click', () => start(cur));
   $('.back').addEventListener('click', back);
-  $('.x').addEventListener('click', back);
+  $('.x').addEventListener('click', () => pause(true));
+  $('.go-on').addEventListener('click', () => pause(false));
+  $('.quit').addEventListener('click', back);
 
   console.log('%c' + String.raw`
  ____   __  __    ___

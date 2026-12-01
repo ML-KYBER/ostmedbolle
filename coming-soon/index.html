@@ -83,6 +83,12 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 :root:not(.playing) .snd{display:none}
 .playing .snd{right:auto;left:4.6rem;top:calc(max(1rem,env(safe-area-inset-top)) + .125rem)}
 .snd svg{width:1.3rem;height:1.3rem}
+.x svg{width:1.15rem;height:1.15rem}
+.side{justify-self:end;display:flex;align-items:center;gap:.6rem}
+.stat{font:400 1.8rem/1 'Caveat Brush',cursive;color:var(--ink);white-space:nowrap}
+.stat.warn{color:var(--orange-dark)}
+.stage{position:fixed;inset:0;z-index:1}
+.pause .res{margin:0 0 1.2rem}
 .snd .i-off,.snd.off .i-on{display:none}
 .snd.off .i-off{display:block}
 .sc{display:flex;align-items:center}
@@ -93,7 +99,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .lives i.lost{filter:grayscale(1);opacity:.3}
 .lives.hit{animation:shake .4s}
 .hint{position:fixed;left:50%;top:42%;z-index:2;width:min(90vw,26rem);transform:translate(-50%,-50%);text-align:center;font:400 clamp(1.7rem,6.5vw,2.5rem)/1.1 'Caveat Brush',cursive;color:var(--ink);pointer-events:none;opacity:0;animation:hint 3.2s forwards}
-.over{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:1.5rem;background:rgba(249,243,232,.55)}
+.over,.pause{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:1.5rem;background:rgba(249,243,232,.55)}
 .card{width:100%;max-width:22rem;max-height:calc(100svh - 2rem);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:1.5rem 1.25rem;text-align:center;background:var(--paper);border:2px solid var(--ink);border-radius:1.25rem;box-shadow:6px 6px 0 var(--ink);transform:rotate(-1.5deg)}
 .card .lead{color:var(--ink-soft);margin:0 auto}
 .res{font:400 3rem/1 'Caveat Brush',cursive;color:var(--orange-dark);margin:.35rem 0}
@@ -138,6 +144,15 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .track span{font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
 .track::after{content:"";position:absolute;left:.6rem;right:.6rem;bottom:.25rem;height:3px;border-radius:2px;background:var(--ink);transform:scaleX(var(--t));transform-origin:left;opacity:0;transition:opacity .2s}
 .track[aria-pressed=true]::after{opacity:1}
+.gm{display:grid;grid-template-columns:auto 1fr auto;column-gap:.85rem;align-items:center;width:100%;padding:.5rem .6rem;font:inherit;color:var(--ink);text-align:left;background:none;border:0;border-radius:.75rem;cursor:pointer;transition:background .15s}
+@media (hover:hover){.gm:hover{background:rgba(255,180,63,.35)}}
+.gm:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.gm:disabled{cursor:wait;opacity:.6}
+.gm i{grid-area:1/1/3/2;display:grid;place-items:center;width:2.6rem;height:2.6rem;background:var(--cheese);border:2px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink)}
+.gm svg{width:1.3rem;height:1.3rem}
+.gm b{grid-area:1/2;align-self:end;font:400 1.5rem/1 'Caveat Brush',cursive}
+.gm small{grid-area:2/2;align-self:start;font-size:.8rem;line-height:1.35;color:var(--ink-soft)}
+.gm span{grid-area:1/3/3/4;font-size:.8rem;font-weight:700;line-height:1.2;color:var(--ink-soft);text-align:right}
 .plist-more{margin:0 auto;font:400 1.3rem/1.1 'Caveat Brush',cursive}
 .shut{position:absolute;top:-.9rem;right:-.9rem;z-index:1}
 .intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:hidden;animation:intro-safe 0s 5s forwards}
@@ -185,9 +200,9 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg>
 Om bollen
 </a>
-<button class="btn play" type="button">
+<button class="btn play" type="button" aria-haspopup="dialog">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6h10a4.5 4.5 0 0 1 4.4 3.6l.9 5.1a2.8 2.8 0 0 1-4.9 2.3L15.6 15H8.4l-1.8 2a2.8 2.8 0 0 1-4.9-2.3l.9-5.1A4.5 4.5 0 0 1 7 6z"/><path d="M8 9v3M6.5 10.5h3"/><circle cx="15.5" cy="9.6" r=".6" fill="currentColor"/><circle cx="17.6" cy="11.6" r=".6" fill="currentColor"/></svg>
-Fang bollen
+Spil bollen
 </button>
 <button class="btn alt song" type="button" aria-haspopup="dialog">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>
@@ -196,7 +211,7 @@ Bolleplaylisten
 </div>
 </main>
 <footer>Studieprojekt på EK for Bolle med Ost</footer>
-<dialog class="plist" aria-labelledby="plist-h">
+<dialog class="plist" id="sange" aria-labelledby="plist-h">
 <div class="card">
 <h2 id="plist-h">Bolleplaylisten</h2>
 <ol>
@@ -209,14 +224,27 @@ Bolleplaylisten
 </div>
 <button class="shut" type="button" aria-label="Luk">&times;</button>
 </dialog>
+<dialog class="plist" id="spil" aria-labelledby="spil-h">
+<div class="card">
+<h2 id="spil-h">Spil bollen</h2>
+<ol>
+<li><button class="gm" type="button" data-spil="fang"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M4 15h16M6.5 15a5.5 3 0 0 0 11 0"/></svg></i><b>Fang bollen</b><small>Fang bollerne og pas på de brændte</small><span></span></button></li>
+<li><button class="gm" type="button" data-spil="slange"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h9"/><circle cx="18" cy="6" r=".8" fill="currentColor"/></svg></i><b>Bolleslangen</b><small>Spis osten og bliv længere og længere</small><span></span></button></li>
+<li><button class="gm" type="button" data-spil="ost"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="16" width="12" height="3" rx="1"/><rect x="4" y="11" width="13" height="3" rx="1"/><rect x="7" y="6" width="11" height="3" rx="1"/></svg></i><b>Ost på ost</b><small>Stabl osteskiverne så højt du kan</small><span></span></button></li>
+<li><button class="gm" type="button" data-spil="vende"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="8" height="12" rx="1.5"/><rect x="13" y="7" width="8" height="12" rx="1.5"/></svg></i><b>Vendespil</b><small>Find parrene, før tiden løber ud</small><span></span></button></li>
+<li><button class="gm" type="button" data-spil="brud"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="4" rx="1"/><rect x="13" y="4" width="8" height="4" rx="1"/><circle cx="12" cy="14" r="2.5"/><path d="M7 20h10"/></svg></i><b>Bollebrud</b><small>Send bollen op og knus osteklodserne</small><span></span></button></li>
+</ol>
+</div>
+<button class="shut" type="button" aria-label="Luk">&times;</button>
+</dialog>
 <button class="snd" type="button" aria-label="Lyd" aria-pressed="true">
 <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 </button>
 <div class="hud" hidden>
-<div><button class="x" type="button" aria-label="Afslut spillet">&times;</button></div>
+<div><button class="x" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
 <div class="sc"><output class="score">0</output><span class="combo" hidden>×2</span></div>
-<div class="lives" aria-label="3 liv tilbage"><i></i><i></i><i></i></div>
+<div class="side"><span class="stat" hidden></span><div class="lives" aria-label="3 liv tilbage"><i></i><i></i><i></i></div></div>
 </div>
 <p class="hint" hidden>Fang bollerne på tallerkenen.<br>Tryk de brændte væk.<br>Guld giver +5.</p>
 <div class="over" role="dialog" aria-modal="true" aria-label="Spillet er slut" hidden>
@@ -245,6 +273,16 @@ Bolleplaylisten
 </div>
 </div>
 </div>
-<script src="assets/bmo.js?v=7" defer></script>
+<div class="pause" role="dialog" aria-modal="true" aria-label="Pause" hidden>
+<div class="card">
+<p class="res">Pause</p>
+<div class="actions">
+<button class="btn play go-on" type="button">Fortsæt</button>
+<button class="btn alt quit" type="button">Afslut</button>
+</div>
+</div>
+</div>
+<div class="stage" hidden></div>
+<script src="assets/bmo.js?v=8" defer></script>
 </body>
 </html>

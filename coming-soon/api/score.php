@@ -7,8 +7,7 @@ header('X-Content-Type-Options: nosniff');
 date_default_timezone_set('Europe/Copenhagen');
 
 const BLOCK = ['FUK', 'FCK', 'FUC', 'SEX', 'ASS', 'NAZ', 'KKK', 'FAG', 'DIK', 'CUM', 'PIK', 'LUD', 'HOR', 'RØV', 'KUK', 'NIG', 'NGR', 'TIT', 'XXX'];
-const RATE = 8;
-const SLACK = 30;
+const GAMES = ['fang' => [8, 30], 'slange' => [6, 30], 'ost' => [7, 20], 'vende' => [40, 200], 'brud' => [60, 300]];
 
 function data_dir(): string
 {
@@ -45,6 +44,11 @@ function secret(): string
     return $s;
 }
 
+function signed(string $p, string $game): string
+{
+    return hash_hmac('sha256', $game === 'fang' ? $p : $p . '.' . $game, secret());
+}
+
 function boards(array $entries, string $today): array
 {
     usort($entries, fn($a, $b) => [$b['s'], $a['t']] <=> [$a['s'], $b['t']]);
@@ -75,7 +79,11 @@ $now = time();
 $today = date('Y-m-d', $now);
 
 if ($method === 'GET') {
-    [$day, $all] = boards($db['e'], $today);
+    $game = (string) ($_GET['g'] ?? 'fang');
+    if (!isset(GAMES[$game])) {
+        reply(400, ['error' => 'input']);
+    }
+    [$day, $all] = boards($db[$game === 'fang' ? 'e' : 'e_' . $game] ?? [], $today);
     reply(200, ['day' => array_slice($day, 0, 10), 'all' => array_slice($all, 0, 10)]);
 }
 
@@ -84,10 +92,16 @@ if (!is_array($in)) {
     reply(400, ['error' => 'input']);
 }
 $action = $in['action'] ?? '';
+$game = (string) ($in['game'] ?? 'fang');
+if (!isset(GAMES[$game])) {
+    reply(400, ['error' => 'input']);
+}
+$key = $game === 'fang' ? 'e' : 'e_' . $game;
+$db[$key] ??= [];
 
 if ($action === 'start') {
     $p = bin2hex(random_bytes(8)) . '.' . $now;
-    reply(200, ['token' => $p . '.' . hash_hmac('sha256', $p, secret())]);
+    reply(200, ['token' => $p . '.' . signed($p, $game)]);
 }
 if ($action !== 'submit') {
     reply(400, ['error' => 'input']);
@@ -107,7 +121,7 @@ if (count($db['rl'][$ip] ?? []) >= 120) {
 }
 
 $parts = explode('.', (string) ($in['token'] ?? ''));
-if (count($parts) !== 3 || !hash_equals(hash_hmac('sha256', $parts[0] . '.' . $parts[1], secret()), $parts[2])) {
+if (count($parts) !== 3 || !hash_equals(signed($parts[0] . '.' . $parts[1], $game), $parts[2])) {
     reply(400, ['error' => 'token']);
 }
 $elapsed = $now - (int) $parts[1];
@@ -128,28 +142,29 @@ if (!preg_match('/^[A-ZÆØÅ]{3}$/u', $name) || in_array($name, BLOCK, true)) {
     reply(400, ['error' => 'name']);
 }
 $score = $in['score'] ?? null;
-if (!is_int($score) || $score < 1 || $score > RATE * max(1, $elapsed) + SLACK) {
+[$rate, $slack] = GAMES[$game];
+if (!is_int($score) || $score < 1 || $score > $rate * max(1, $elapsed) + $slack) {
     reply(400, ['error' => 'score']);
 }
 
 $db['used'][$parts[0]] = $now;
 $db['rl'][$ip][] = $now;
-$db['e'][] = ['n' => $name, 's' => $score, 'd' => $today, 't' => $now];
-usort($db['e'], fn($a, $b) => [$b['s'], $a['t']] <=> [$a['s'], $b['t']]);
+$db[$key][] = ['n' => $name, 's' => $score, 'd' => $today, 't' => $now];
+usort($db[$key], fn($a, $b) => [$b['s'], $a['t']] <=> [$a['s'], $b['t']]);
 $keep = [];
-foreach ($db['e'] as $i => $r) {
+foreach ($db[$key] as $i => $r) {
     if ($i < 200 || $r['d'] === $today) {
         $keep[] = $r;
     }
 }
-$db['e'] = array_slice($keep, 0, 3000);
+$db[$key] = array_slice($keep, 0, 3000);
 
 ftruncate($h, 0);
 rewind($h);
 fwrite($h, json_encode($db, JSON_UNESCAPED_UNICODE));
 fflush($h);
 
-[$day, $all] = boards($db['e'], $today);
+[$day, $all] = boards($db[$key], $today);
 $rank = null;
 foreach ($day as $i => $r) {
     if ($r['n'] === $name) {
