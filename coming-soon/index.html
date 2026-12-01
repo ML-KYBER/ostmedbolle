@@ -72,6 +72,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .hud{position:fixed;inset:0 0 auto;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.75rem;padding:max(1rem,env(safe-area-inset-top)) 1.25rem 0}
 .x,.snd{width:2.75rem;height:2.75rem;border-radius:50%;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:400 1.6rem/1 'DM Sans',system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;padding:0}
 .snd{position:fixed;top:max(1rem,env(safe-area-inset-top));right:1.25rem;z-index:4}
+:root:not(.playing) .snd{display:none}
 .playing .snd{right:auto;left:4.6rem;top:calc(max(1rem,env(safe-area-inset-top)) + .125rem)}
 .snd svg{width:1.3rem;height:1.3rem}
 .snd .i-off,.snd.off .i-on{display:none}
