@@ -7,7 +7,7 @@ window.bmoSpil.ost = k => {
 
   const view = () => {
     S.sc = clamp(Math.min(k.W / 480, (k.H - k.top) / 640), 0.55, 1.6);
-    S.base = k.H - Math.max(56, k.H * 0.1);
+    S.base = k.H - Math.max(84, k.H * 0.13);
   };
   const sx = x => k.W / 2 + x * S.sc * S.z;
   const sy = y => S.base - (y - S.cam) * S.sc * S.z;
@@ -124,14 +124,14 @@ window.bmoSpil.ost = k => {
   const marks = n => {
     ctx.save();
     ctx.font = `400 ${Math.round(22 * Math.max(0.8, S.sc * S.z))}px "Caveat Brush", cursive`;
-    ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.lineWidth = 2;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 2;
     for (let m = 10; m <= n + 10; m += 10) {
       const y = sy(m * SH);
       if (y < -20 || y > k.H + 20) continue;
       ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(43,29,20,.2)';
       ctx.beginPath(); ctx.moveTo(sx(-BW * 1.1), y); ctx.lineTo(sx(BW * 1.1), y); ctx.stroke();
       ctx.setLineDash([]); ctx.fillStyle = 'rgba(43,29,20,.45)';
-      ctx.fillText(String(m), sx(-BW * 1.1) - 8, y);
+      ctx.fillText(String(m), Math.max(10, sx(-BW * 1.1)), y - 4);
     }
     ctx.restore();
   };

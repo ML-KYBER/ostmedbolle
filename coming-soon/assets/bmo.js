@@ -27,7 +27,7 @@
     fang: { lead: 'Du fangede', one: 'bolle', many: 'boller', hint: 'Fang bollerne på tallerkenen.<br>Tryk de brændte væk.<br>Guld giver +5.' },
     slange: { lead: 'Slangen spiste', one: 'ost', many: 'oste', hint: (fine ? 'Styr med piletasterne.' : 'Swipe for at styre.') + '<br>Spis osten, guld giver +5.<br>Undgå kanten og de brændte.' },
     ost: { lead: 'Du stablede', one: 'skive', many: 'skiver', hint: 'Tryk for at lægge skiven.<br>Det, der stikker ud, falder af.<br>Ramt plet giver +2.' },
-    vende: { lead: 'Du fik', one: 'point', many: 'point', hint: 'Find parrene.<br>Tre runder, og uret tæller ned.' },
+    vende: { lead: 'Du fik', one: 'point', many: 'point', hint: '' },
     brud: { lead: 'Du fik', one: 'point', many: 'point', hint: (fine ? 'Styr tallerkenen med musen.<br>Klik for at sende bollen.' : 'Træk for at styre tallerkenen.<br>Tryk for at sende bollen.') + '<br>Knus alle osteklodser.' }
   };
   const mods = {};
@@ -301,7 +301,8 @@
     livesEl.hidden = id !== 'fang' && id !== 'brud';
     setLives(3); setCombo();
     hint.innerHTML = GAMES[id].hint;
-    hint.hidden = true; void hint.offsetWidth; hint.hidden = false;
+    hint.style.top = id === 'slange' ? '27%' : '';
+    hint.hidden = true; void hint.offsetWidth; hint.hidden = !GAMES[id].hint;
     if (mod) mod.start();
   }
 

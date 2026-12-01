@@ -18,9 +18,11 @@ window.bmoSpil.vende = k => {
     + '.vk{position:relative;width:var(--s);height:var(--s);padding:0;border:0;background:none;cursor:pointer;perspective:600px;-webkit-tap-highlight-color:transparent}'
     + '.vk-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.3,1.35,.5,1)}'
     + '.vk.up .vk-in,.vk.ok .vk-in{transform:rotateY(180deg)}'
-    + '.vk-b,.vk-f{position:absolute;inset:0;display:grid;place-items:center;border:2px solid #2B1D14;border-radius:16%;box-shadow:3px 3px 0 #2B1D14;-webkit-backface-visibility:hidden;backface-visibility:hidden}'
+    + '.vk-b,.vk-f{position:absolute;inset:0;display:grid;place-items:center;border:2px solid #2B1D14;border-radius:16%;box-shadow:3px 3px 0 #2B1D14;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:visibility 0s .18s}'
     + '.vk-b{background:radial-gradient(circle,rgba(255,249,238,.55) 17%,transparent 20%) 0 0/25% 25%,#FF632C}'
-    + '.vk-f{background:#FFF9EE;transform:rotateY(180deg)}'
+    + '.vk-f{background:#FFF9EE;transform:rotateY(180deg);visibility:hidden}'
+    + '.vk.up .vk-f,.vk.ok .vk-f{visibility:visible}'
+    + '.vk.up .vk-b,.vk.ok .vk-b{visibility:hidden}'
     + '.vk-f svg,.vk-f img{width:74%;height:74%;object-fit:contain}'
     + '.vk-f .vk-logo{border-radius:50%}'
     + '.vk.ok .vk-f{background:#FFE7A0}'
@@ -35,7 +37,7 @@ window.bmoSpil.vende = k => {
     + '.vs-msg{left:50%;max-width:none;font-size:clamp(2.4rem,9vw,3.6rem);transform:translate(-50%,-50%);animation:vs-msg 1.4s ease-out forwards}'
     + '@keyframes vs-pop{to{transform:translate(-50%,-150%);opacity:0}}'
     + '@keyframes vs-msg{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}'
-    + '@media (prefers-reduced-motion:reduce){.vk-in{transition:none}.vk.ok,.vk.no{animation:none}}';
+    + '@media (prefers-reduced-motion:reduce){.vk-in,.vk-b,.vk-f{transition:none}.vk.ok,.vk.no{animation:none}}';
   let S = null, css = null;
 
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -142,7 +144,7 @@ window.bmoSpil.vende = k => {
     S.grid.replaceChildren(...S.cards);
     S.left = pairs; S.time = secs; S.shown = -1; S.open = []; S.bad = null; S.streak = 0; S.wait = false;
     fit();
-    msg(`Runde ${S.round + 1}`);
+    msg(`Runde ${S.round + 1} af ${ROUNDS.length}`);
     if (k.fine) S.cards[0].focus({ preventScroll: true });
   };
 

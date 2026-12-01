@@ -39,7 +39,7 @@ window.bmoSpil.brud = k => {
     S.base = Math.min(520, 300 + S.lv * 28);
     S.hits = 0;
     reset();
-    k.stat(`Bane ${S.lv + 1}`);
+    if (S.lv) k.pop(k.W / 2, Y(FH * 0.5), `Bane ${S.lv + 1}`);
   };
 
   const launch = () => {
