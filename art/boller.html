@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Boller</title>
+<style>
+body{margin:0;padding:10px;background:transparent}
+svg{display:block;margin:0 0 10px}
+</style>
+</head>
+<body>
+<script>
+const VARIANTS = [
+  { seed: 3, side: 1, over: 24, flour: 1.0, tone: 0, slices: 2 },
+  { seed: 11, side: -1, over: 22, flour: 0.8, tone: -0.04, slices: 2 },
+  { seed: 19, side: 1, over: 27, flour: 1.3, tone: 0.04, slices: 1 },
+  { seed: 27, side: 1, over: 21, flour: 0.9, tone: -0.08, slices: 2 },
+  { seed: 35, side: -1, over: 25, flour: 1.5, tone: 0.02, slices: 2 },
+  { seed: 43, side: 1, over: 23, flour: 0.6, tone: -0.02, slices: 2 }
+];
+const a = 79, b = 57, cy = 9, N = 2.25;
+
+const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const f = v => (Math.round(v * 10) / 10).toString();
+const sup = (t, n) => { const c = Math.cos(t), s = Math.sin(t); return [Math.sign(c) * Math.abs(c) ** (2 / n), Math.sign(s) * Math.abs(s) ** (2 / n)]; };
+const smooth = (p, closed = true) => {
+  const n = p.length;
+  let d = `M${f(p[0][0])},${f(p[0][1])}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n];
+    const a0 = closed || i > 0 ? p0 : p1, a3 = closed || i + 2 < n ? p3 : p2;
+    d += `C${f(p1[0] + (p2[0] - a0[0]) / 6)},${f(p1[1] + (p2[1] - a0[1]) / 6)} ${f(p2[0] - (a3[0] - p1[0]) / 6)},${f(p2[1] - (a3[1] - p1[1]) / 6)} ${f(p2[0])},${f(p2[1])}`;
+  }
+  return d + (closed ? 'Z' : '');
+};
+const poly = p => 'M' + p.map(([x, y]) => `${f(x)},${f(y)}`).join('L') + 'Z';
+
+function outline(r) {
+  const ph = [r() * 6.3, r() * 6.3, r() * 6.3, r() * 6.3], p = [];
+  for (let i = 0; i < 64; i++) {
+    const t = 2 * Math.PI * i / 64, [cx, sy] = sup(t, N);
+    const up = Math.max(0, Math.sin(t));
+    const n = (0.022 * Math.sin(t * 5 + ph[0]) + 0.014 * Math.sin(t * 11 + ph[1]) + 0.008 * Math.sin(t * 23 + ph[2])) * (0.35 + up) + 0.006 * Math.sin(t * 3 + ph[3]);
+    p.push([a * cx * (1 + n), cy - b * sy * (1 + n) * (sy > 0 ? 1.04 : 0.92)]);
+  }
+  return p;
+}
+
+function tint(hex, t) {
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * (1 + t)))));
+  return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+function bun(v, i) {
+  const r = rng(v.seed * 7919 + 13), s = v.side, id = k => `${k}${i}`, shift = -12 * s;
+  const cut = x => cy + 3 - 0.12 * x * s - 2.6 * (1 - (x / a) ** 2);
+  const O = smooth(outline(r));
+  const lid = poly([[-110, -70], [110, -70], ...Array.from({ length: 23 }, (_, k) => { const x = 110 - 10 * k; return [x, cut(x)]; })]);
+  const top = ['#F5CF90', '#DEA35E', '#B97A3C', '#86501F'].map(c => tint(c, v.tone));
+  const bot = ['#EDBB79', '#D09450', '#A3652B'].map(c => tint(c, v.tone));
+  const w = x => 3.4 + 4.6 * Math.max(0, Math.min(1, (x * s + a) / (2 * a)));
+  const xs = Array.from({ length: 12 }, (_, k) => -s * a * 0.9 + s * (a * 0.9 + a * 0.97) * k / 11);
+  const edgeX = s * a * 0.97;
+  const band = (dy, extra, over) => {
+    const tx = s * (a + over);
+    const topE = xs.map(x => [x, cut(x) + dy]).concat([[(edgeX + tx) / 2, cut((edgeX + tx) / 2) + dy - 1], [tx - s * 2.5, cut(tx) + dy - 2.2]]);
+    const tipP = [tx, cut(tx) + dy - 0.6];
+    const botE = [[tx - s * 7, cut(tx - s * 7) + dy + w(edgeX) * 0.55 + extra], [(edgeX + tx) / 2, cut((edgeX + tx) / 2) + dy + w(edgeX) * 0.9 + extra]].concat(xs.slice().reverse().map(x => [x, cut(x) + dy + w(x) + extra]));
+    return topE.concat([tipP], botE);
+  };
+  const slices = v.slices === 2 ? [band(2.2, 1.2, v.over - 7), band(0.2, 0, v.over)] : [band(0.2, 0.6, v.over)];
+  const nt = xs.length + 2;
+  const cheese = slices.map((pts, k) => {
+    const last = k === slices.length - 1, d = poly(pts);
+    const topEdge = 'M' + pts.slice(0, nt).map(([x, y]) => `${f(x)},${f(y + 0.55)}`).join('L');
+    const edge = 'M' + pts.slice(nt + 1).map(([x, y]) => `${f(x)},${f(y - 0.6)}`).join('L');
+    return `<path d="${d}" fill="url(#${id(last ? 'ch1' : 'ch2')})"/>
+<path d="${topEdge}" fill="none" stroke="#FFFAE2" stroke-width=".8" stroke-linecap="round" opacity=".9"/>
+<path d="${edge}" fill="none" stroke="#CFB262" stroke-width="1" stroke-linecap="round" opacity=".9"/>
+<path d="${d}" fill="none" stroke="#B89A4A" stroke-width=".45" stroke-linejoin="round" opacity=".8"/>`;
+  }).join('');
+  const lidShade = poly(Array.from({ length: 21 }, (_, k) => { const x = -a - 5 + (2 * a + 10) * k / 20; return [x, cut(x) - 15]; }).concat(Array.from({ length: 21 }, (_, k) => { const x = a + 5 - (2 * a + 10) * k / 20; return [x, cut(x) + 1]; })));
+  const under = poly(xs.map(x => [x, cut(x) - 0.5]).concat(xs.slice().reverse().map(x => [x, cut(x) + w(x) + 5])));
+  const cutLine = 'M' + Array.from({ length: 21 }, (_, k) => { const x = -a + 2 * a * k / 20; return `${f(x)},${f(cut(x) + 0.2)}`; }).join('L');
+  const blobs = Array.from({ length: Math.round(2 + 3 * v.flour) }, () => {
+    const x = (r() - 0.5) * 100, y = cy - b + 10 + r() * 22;
+    return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(8 + r() * 11)}" ry="${f(3.5 + r() * 4)}" fill="#FFFCF4" opacity="${f(0.3 + r() * 0.25)}"/>`;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -62 200 142" width="200" height="142" id="${id('b')}"><g transform="translate(${shift} 0)">
+<defs>
+<path id="${id('O')}" d="${O}"/>
+<clipPath id="${id('ko')}"><use href="#${id('O')}"/></clipPath>
+<clipPath id="${id('kc')}"><use href="#${id('O')}" transform="translate(0 -1.5) scale(1.04 1.01)"/></clipPath>
+<clipPath id="${id('kl')}"><path d="${lid}"/></clipPath>
+<radialGradient id="${id('gt')}" cx="${-24 * s}" cy="${cy - b + 12}" r="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${top[0]}"/><stop offset=".4" stop-color="${top[1]}"/><stop offset=".76" stop-color="${top[2]}"/><stop offset="1" stop-color="${top[3]}"/></radialGradient>
+<radialGradient id="${id('gb')}" cx="${-20 * s}" cy="${cy + 10}" r="86" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${bot[0]}"/><stop offset=".62" stop-color="${bot[1]}"/><stop offset="1" stop-color="${bot[2]}"/></radialGradient>
+<radialGradient id="${id('ao')}" cx="${-10 * s}" cy="${cy - 6}" r="92" gradientUnits="userSpaceOnUse"><stop offset=".62" stop-color="#2E1606" stop-opacity="0"/><stop offset="1" stop-color="#2E1606" stop-opacity=".6"/></radialGradient>
+<linearGradient id="${id('ch1')}" x1="0" y1="-10" x2="0" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FCF2C4"/><stop offset=".5" stop-color="#F6E8A9"/><stop offset="1" stop-color="#EEDB93"/></linearGradient>
+<linearGradient id="${id('ch2')}" x1="0" y1="-10" x2="0" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F2E2A1"/><stop offset="1" stop-color="#E4CC82"/></linearGradient>
+<linearGradient id="${id('fm')}" x1="0" y1="${cy - b}" x2="0" y2="${cy - 8}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="${id('fmask')}"><rect x="-100" y="-62" width="200" height="142" fill="url(#${id('fm')})"/></mask>
+<filter id="${id('crust')}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.03 0.045" numOctaves="3" seed="${v.seed}" result="n"/>
+<feDiffuseLighting in="n" surfaceScale="4.2" diffuseConstant="1" lighting-color="#fff" result="l"><feDistantLight azimuth="${s > 0 ? 235 : 305}" elevation="48"/></feDiffuseLighting>
+<feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1=".78" k2=".38" k3="0" k4="0" result="lit"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.18 0.24" numOctaves="2" seed="${v.seed + 1}" result="g"/>
+<feDiffuseLighting in="g" surfaceScale="1.2" diffuseConstant="1" lighting-color="#fff" result="gl"><feDistantLight azimuth="${s > 0 ? 235 : 305}" elevation="60"/></feDiffuseLighting>
+<feComposite in="lit" in2="gl" operator="arithmetic" k1=".4" k2=".68" k3="0" k4="0" result="lit2"/>
+<feTurbulence type="turbulence" baseFrequency="0.06 0.09" numOctaves="3" seed="${v.seed + 5}" result="t"/>
+<feColorMatrix in="t" type="matrix" values="0 0 0 0 .3 0 0 0 0 .14 0 0 0 0 .04 -20 0 0 0 1.55" result="cr"/>
+<feColorMatrix in="t" type="matrix" values="0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .7 -20 0 0 0 1.55" result="lip"/>
+<feOffset in="lip" dx="${f(0.6 * s)}" dy=".9" result="lip2"/>
+<feComponentTransfer in="lip2" result="lip3"><feFuncA type="linear" slope=".55"/></feComponentTransfer>
+<feComponentTransfer in="cr" result="cr2"><feFuncA type="linear" slope=".78"/></feComponentTransfer>
+<feMerge><feMergeNode in="lit2"/><feMergeNode in="lip3"/><feMergeNode in="cr2"/></feMerge>
+</filter>
+<filter id="${id('flour')}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="${v.seed + 9}" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1 0 0 0 0 .99 0 0 0 0 .96 24 0 0 0 -14.6" result="sp"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="${v.seed + 4}" result="m"/>
+<feColorMatrix in="m" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 ${f(7 + v.flour)} 0 0 0 ${f(-3.5 + 0.4 * v.flour)}" result="patch"/>
+<feComposite in="sp" in2="patch" operator="in" result="sp2"/>
+<feColorMatrix in="patch" type="matrix" values="0 0 0 0 1 0 0 0 0 .99 0 0 0 0 .96 0 0 0 .3 0" result="haze"/>
+<feGaussianBlur in="haze" stdDeviation="1.4" result="haze2"/>
+<feMerge><feMergeNode in="haze2"/><feMergeNode in="sp2"/></feMerge>
+</filter>
+<filter id="${id('soft')}" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter>
+<filter id="${id('blur')}" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="${id('line')}" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation=".55"/></filter>
+</defs>
+<g clip-path="url(#${id('ko')})">
+<rect x="-100" y="-62" width="200" height="142" fill="url(#${id('gb')})" filter="url(#${id('crust')})"/>
+<rect x="-100" y="-62" width="200" height="142" fill="#FFFDF7" filter="url(#${id('flour')})" opacity=".22"/>
+<ellipse cx="${-34 * s}" cy="${cy + 26}" rx="26" ry="10" fill="#FFF3DC" opacity=".22" filter="url(#${id('blur')})"/>
+<rect x="-100" y="-62" width="200" height="142" fill="url(#${id('ao')})"/>
+<path d="${under}" fill="#2B1405" opacity=".55" filter="url(#${id('soft')})"/>
+</g>
+${cheese}
+<g clip-path="url(#${id('kc')})"><g clip-path="url(#${id('kl')})">
+<rect x="-100" y="-62" width="200" height="142" fill="url(#${id('gt')})" filter="url(#${id('crust')})"/>
+<g filter="url(#${id('blur')})">${blobs}</g>
+<rect x="-100" y="-62" width="200" height="142" fill="#FFFDF7" filter="url(#${id('flour')})" mask="url(#${id('fmask')})"/>
+<rect x="-100" y="-62" width="200" height="142" fill="url(#${id('ao')})"/>
+<path d="${lidShade}" fill="#2E1606" opacity=".38" filter="url(#${id('blur')})"/>
+<ellipse cx="${-28 * s}" cy="${cy - b + 18}" rx="34" ry="13" fill="#FFF5E0" opacity=".32" filter="url(#${id('blur')})"/>
+<ellipse cx="${-40 * s}" cy="${cy - b + 22}" rx="12" ry="5" fill="#FFFAEE" opacity=".35" filter="url(#${id('soft')})"/>
+</g>
+<path d="${cutLine}" fill="none" stroke="#2A1305" stroke-width="1.6" opacity=".75" filter="url(#${id('line')})"/>
+</g>
+</g></svg>`;
+}
+
+document.body.innerHTML = VARIANTS.map(bun).join('');
+</script>
+</body>
+</html>
