@@ -743,6 +743,15 @@
     }
   });
 
+  const songBtn = $('.song'), songLabel = songBtn.querySelector('span');
+  let song = null;
+  const setSong = on => { songBtn.setAttribute('aria-pressed', String(on)); songBtn.classList.toggle('on', on); songLabel.textContent = on ? 'Stop sangen' : 'Hør sangen'; };
+  songBtn.addEventListener('click', () => {
+    if (!song) { song = new Audio('assets/bmo-sangen.mp3'); song.addEventListener('ended', () => setSong(false)); }
+    if (song.paused) song.play().then(() => setSong(true)).catch(() => setSong(false));
+    else { song.pause(); setSong(false); }
+  });
+
   playBtn.addEventListener('click', start);
   $('.again').addEventListener('click', start);
   $('.back').addEventListener('click', back);
