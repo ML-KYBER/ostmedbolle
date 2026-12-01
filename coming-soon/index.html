@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snart klar: Bolle med Ost</title>
+<meta name="description" content="En ny side om Danmarks bedste boller med ost er på vej.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F9F3E8">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Caveat Brush';src:url(assets/caveat-brush-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'DM Sans';src:url(assets/dm-sans.woff2) format('woff2');font-weight:400 700;font-display:swap}
+:root{--orange:#FF632C;--orange-dark:#E0501D;--cream:#F9F3E8;--paper:#FFF9EE;--cheese:#FFB43F;--ink:#2B1D14;--ink-soft:#6B5A4C}
+*{box-sizing:border-box;margin:0}
+html{background:var(--cream);color:var(--ink);font:400 1.0625rem/1.55 'DM Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:1fr auto;padding:max(1.5rem,env(safe-area-inset-top)) 1.5rem max(1.25rem,env(safe-area-inset-bottom))}
+main{display:grid;justify-items:center;align-content:center;text-align:center;gap:1.25rem;max-width:34rem;margin:0 auto}
+.logo{position:relative;width:clamp(11rem,56vw,18rem);aspect-ratio:1}
+.logo img{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 1.25rem 2.5rem -1.25rem rgba(43,29,20,.35);animation:wobble 7s ease-in-out infinite}
+.sticker{position:absolute;right:-.5rem;bottom:.75rem;background:var(--cheese);color:var(--ink);font:400 1.35rem/1 'Caveat Brush',cursive;padding:.45rem .8rem .35rem;border:2px solid var(--ink);border-radius:.6rem;transform:rotate(-8deg);box-shadow:3px 3px 0 var(--ink)}
+h1{font:400 clamp(3rem,14vw,5.5rem)/.95 'Caveat Brush',cursive;color:var(--orange-dark);letter-spacing:.01em;margin-top:.5rem}
+p{color:var(--ink-soft);max-width:26rem}
+.btn{display:inline-flex;align-items:center;gap:.6rem;margin-top:.5rem;padding:.85rem 1.4rem;background:var(--orange);color:var(--ink);font-weight:700;font-size:1.0625rem;text-decoration:none;border:2px solid var(--ink);border-radius:999px;box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.btn svg{width:1.25rem;height:1.25rem}
+footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2rem}
+@keyframes wobble{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-.4rem)}}
+@media (min-width:48rem){body{padding:2.5rem}main{gap:1.5rem}.sticker{font-size:1.6rem}}
+@media (prefers-reduced-motion:reduce){.logo img{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="logo">
+<img src="assets/bmo-logo.webp" width="640" height="640" alt="Bolle med Ost">
+<span class="sticker">Snart klar</span>
+</div>
+<h1>Bollen er i ovnen</h1>
+<p>Vi bager på en ny side med kort, karakterer og plads til jeres egne bud på den bedste bolle med ost. Indtil da finder du os på Instagram.</p>
+<a class="btn" href="https://www.instagram.com/bolle.med.ost/" rel="noopener">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+@bolle.med.ost
+</a>
+</main>
+<footer>Studieprojekt på EK for Bolle med Ost</footer>
+</body>
+</html>
