@@ -73,7 +73,7 @@ if ($method === 'POST') {
     $origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
     $site = (string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '');
     $type = (string) ($_SERVER['CONTENT_TYPE'] ?? '');
-    if (($origin !== '' && $origin !== 'https://' . ($_SERVER['HTTP_HOST'] ?? '')) || ($site !== '' && $site !== 'same-origin') || stripos($type, 'application/json') !== 0) {
+    if (($origin !== '' && $origin !== ((($_SERVER['HTTPS'] ?? 'off') !== 'off' && ($_SERVER['HTTPS'] ?? '') !== '') ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '')) || ($site !== '' && $site !== 'same-origin') || stripos($type, 'application/json') !== 0) {
         reply(403, ['error' => 'origin']);
     }
     $in = json_decode((string) file_get_contents('php://input', false, null, 0, 4096), true, 4);
