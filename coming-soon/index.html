@@ -129,6 +129,12 @@ p{color:var(--ink-soft);max-width:26rem}
 .btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 .btn svg{width:1.25rem;height:1.25rem}
 footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2rem}
+.quote{display:grid;justify-items:center;gap:.3rem;margin:0}
+.quote blockquote{max-width:21rem;margin:0;font:400 1.15rem/1.2 'Caveat Brush',cursive;color:var(--ink);text-wrap:balance}
+.quote blockquote::before{content:"»";margin-right:.12em;color:var(--orange)}
+.quote blockquote::after{content:"«";margin-left:.12em;color:var(--orange)}
+.quote figcaption{display:flex;align-items:center;gap:.5rem;font-size:.625rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.quote figcaption::before,.quote figcaption::after{content:"";width:.9rem;height:2px;border-radius:1px;background:var(--line)}
 .mini{display:flex;justify-content:center;gap:.4rem;margin-top:.55rem}
 .mode{display:grid;place-items:center;width:1.75rem;height:1.75rem;padding:0;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
 .mode:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
@@ -400,7 +406,7 @@ Bolleplaylisten
 </button>
 </div>
 </main>
-<footer>Studieprojekt på EK for Bolle med Ost
+<footer><figure class="quote"><blockquote>Der er ting, der er så alvorlige, at man kun kan spøge med dem</blockquote><figcaption>Niels Bohr</figcaption></figure>
 <nav class="mini" aria-label="Indstillinger"><button class="mode" type="button" aria-pressed="false" aria-label="Mørk tilstand"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4"/></g><path class="moon" d="M19.6 14.7A8 8 0 1 1 9.3 4.4a6.4 6.4 0 0 0 10.3 10.3z"/></svg></button></nav>
 </footer>
 <div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" tabindex="-1"><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">Jeg vil gå uendeligt langt for dig, min BMO</span><span class="typed" aria-hidden="true"></span></p><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div></div>
