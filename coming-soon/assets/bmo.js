@@ -662,6 +662,7 @@
     now = t;
     const dt = Math.min(0.05, (t - last) / 1000 || 0);
     last = t;
+    if (spaceFull) { requestAnimationFrame(frame); return; }
     ambA += ((mode === 'idle' ? 1 : 0) - ambA) * Math.min(1, dt * 6);
     for (const b of amb) {
       b.pop = Math.max(0, b.pop - dt * 5);
@@ -788,7 +789,7 @@
 
   addEventListener('pointerdown', e => {
     snd.init();
-    if (e.target.closest('a, button, input, .over, .pause, .plist, .logo, .intro')) return;
+    if (e.target.closest('a, button, input, .over, .pause, .plist, .logo, .intro, .space')) return;
     const x = e.clientX, y = e.clientY;
     if (mode === 'idle') {
       for (let i = amb.length - 1; i >= 0; i--) if (!amb[i].die && hit(amb[i], x, y, 1.1)) return bite(amb[i], x, y);
@@ -822,6 +823,10 @@
 
   addEventListener('keydown', e => {
     snd.init();
+    if (spaceOn) {
+      if (e.key === 'Escape') { e.preventDefault(); closeSpace(false); }
+      return;
+    }
     if (mode === 'idle') {
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         typed = (typed + e.key.toLowerCase()).slice(-3);
@@ -1094,6 +1099,58 @@
   $('.x').addEventListener('click', () => pause(true));
   $('.go-on').addEventListener('click', () => pause(false));
   $('.quit').addEventListener('click', back);
+
+  const naut = $('.naut'), space = $('.space'), spaceGl = $('.space canvas'), spaceX = $('.space-x'), footEl = $('footer');
+  let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0;
+  const loadSpace = () => spaceMod || (spaceMod = import(new URL(`assets/bollenaut.js?v=${V}`, location.href).href).catch(err => { spaceMod = null; throw err; }));
+  const openSpace = () => {
+    if (spaceOn || mode !== 'idle') return;
+    spaceOn = true;
+    discoOff();
+    clearTimeout(spaceT);
+    const r = naut.getBoundingClientRect();
+    space.style.setProperty('--cx', `${Math.round(r.left + r.width / 2)}px`);
+    space.style.setProperty('--cy', `${Math.round(r.top + r.height / 2)}px`);
+    space.classList.remove('shutting');
+    space.hidden = false;
+    void space.offsetWidth;
+    space.classList.add('open');
+    crew.main.inert = true;
+    footEl.inert = true;
+    root.classList.add('in-space');
+    history.pushState({ bollenaut: 1 }, '');
+    spaceT = setTimeout(() => { spaceFull = true; }, still ? 0 : 950);
+    loadSpace().then(m => {
+      if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb');
+      if (!spaceOn) return;
+      spaceApp.start();
+      space.classList.add('ready');
+    }).catch(() => {});
+    spaceX.focus({ preventScroll: true });
+  };
+  const closeSpace = popped => {
+    if (!spaceOn) return;
+    spaceOn = false;
+    spaceFull = false;
+    clearTimeout(spaceT);
+    space.classList.remove('open');
+    space.classList.add('shutting');
+    crew.main.inert = false;
+    footEl.inert = false;
+    spaceT = setTimeout(() => {
+      space.hidden = true;
+      space.classList.remove('shutting', 'ready');
+      if (spaceApp) spaceApp.stop();
+      root.classList.remove('in-space');
+    }, still ? 0 : 760);
+    if (!popped && history.state && history.state.bollenaut) history.back();
+    naut.focus({ preventScroll: true });
+  };
+  if (history.state && history.state.bollenaut) history.replaceState(null, '');
+  for (const ev of ['pointerenter', 'focus', 'touchstart']) naut.addEventListener(ev, () => { loadSpace().catch(() => {}); }, { passive: true });
+  naut.addEventListener('click', openSpace);
+  spaceX.addEventListener('click', () => closeSpace(false));
+  addEventListener('popstate', () => closeSpace(true));
 
   console.log('%c' + String.raw`
  ____   __  __    ___
