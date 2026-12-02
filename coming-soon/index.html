@@ -182,12 +182,12 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .board li.empty{display:block;padding:.8rem 0;text-align:center;color:var(--ink-soft)}
 .plist{--fx:0px;--fy:40px;width:min(22rem,100% - 2.5rem);max-width:none;max-height:none;margin:auto;padding:0;border:0;background:none;color:inherit;overflow:visible}
 .plist::backdrop{background:rgba(249,243,232,.6);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-.plist[open]{animation:pl-in .85s cubic-bezier(.16,1,.3,1) both,pl-fade .3s ease-out both}
-.plist[open]::backdrop{animation:pl-bd .6s ease-out both}
-.plist[open] .card{animation:pl-land .8s .14s cubic-bezier(.16,1,.3,1) both}
-.plist[open] h2{animation:pl-write .75s .3s cubic-bezier(.33,1,.68,1) backwards}
-.plist[open] li,.plist[open] .plist-more{animation:pl-row .65s calc(.4s + var(--n,0) * 75ms) cubic-bezier(.16,1,.3,1) both}
-.plist[open] .shut{animation:pl-x .6s .7s cubic-bezier(.16,1,.3,1) both}
+.plist:modal{animation:pl-in .85s cubic-bezier(.16,1,.3,1) both,pl-fade .3s ease-out both}
+.plist:modal::backdrop{animation:pl-bd .6s ease-out both}
+.plist:modal .card{animation:pl-land .8s .14s cubic-bezier(.16,1,.3,1) both}
+.plist:modal h2{animation:pl-write .75s .3s cubic-bezier(.33,1,.68,1) backwards}
+.plist:modal li,.plist:modal .plist-more{animation:pl-row .65s calc(.4s + var(--n,0) * 75ms) cubic-bezier(.16,1,.3,1) both}
+.plist:modal .shut{animation:pl-x .6s .7s cubic-bezier(.16,1,.3,1) both}
 .plist.closing{animation:pl-out .55s cubic-bezier(.64,0,.78,0) both,pl-fade-out .55s ease-in both}
 .plist.closing .card{animation:pl-lift .3s ease-in both}
 .plist.closing::backdrop,.plist.going::backdrop{animation:pl-bd-out .5s ease-in both}
@@ -253,6 +253,32 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 @keyframes vt-back-out{to{transform:translateX(100%)}}
 @keyframes vt-back-in{from{transform:translateX(-22%);filter:brightness(.86)}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+.plist:not(:modal){position:relative;inset:auto;width:min(26rem,100%);margin:0}
+.plist:not(:modal) .card{max-width:none;max-height:none;overflow:visible;padding:0;background:none;border:0;border-radius:0;box-shadow:none;transform:none}
+.plist:not(:modal) h2{font-size:3.4rem;animation:pl-write .7s .12s cubic-bezier(.33,1,.68,1) backwards}
+.plist:not(:modal) ol{animation:pl-fade .45s .22s both}
+.plist:not(:modal) li,.plist:not(:modal) .plist-more{animation:pl-row .6s calc(.28s + var(--n,0) * 60ms) cubic-bezier(.16,1,.3,1) both}
+.plist:not(:modal) .shut{top:.4rem;right:0;width:2.4rem;height:2.4rem;font-size:1.35rem;animation:pl-x .55s .45s cubic-bezier(.16,1,.3,1) both}
+.tabbed main{gap:1.25rem}
+.tabbed .logo{width:7rem}
+.tabbed .sticker,.tabbed main h1{display:none}
+.btn[aria-expanded=true]{background:var(--orange);transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.morph h1 .ch{view-transition-name:var(--vn)}
+.morph .sticker{view-transition-name:bs}
+.morph main .actions{view-transition-name:ba}
+.morph #spil{view-transition-name:spil}
+.morph #sange{view-transition-name:sange}
+.morph::view-transition-old(root){animation:none;opacity:0}
+.morph::view-transition-new(root){animation:none}
+.morph::view-transition-group(ba){animation-duration:.65s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+.morph::view-transition-old(ba){animation:none;opacity:0}
+.morph::view-transition-new(ba){animation:none}
+.morph::view-transition-new(spil),.morph::view-transition-new(sange){animation:none}
+.morph::view-transition-old(spil),.morph::view-transition-old(sange){animation:vt-off .24s cubic-bezier(.5,0,.75,0) both}
+.morph::view-transition-old(bs){animation:vt-pop .25s ease-in both}
+.morph::view-transition-new(bs){animation:stamp .5s .4s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes vt-off{to{opacity:0;transform:translateY(1.25rem) scale(.97)}}
+@keyframes vt-pop{to{opacity:0;transform:scale(.4) rotate(-20deg)}}
 .vs{position:absolute;display:grid;gap:var(--g);grid-template-columns:repeat(var(--n),var(--s))}.vk{position:relative;width:var(--s);height:var(--s);padding:0;border:0;background:none;cursor:pointer;perspective:600px;-webkit-tap-highlight-color:transparent}.vk-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.3,1.35,.5,1)}.vk.up .vk-in,.vk.ok .vk-in{transform:rotateY(180deg)}.vk-b,.vk-f{position:absolute;inset:0;display:grid;place-items:center;border:2px solid #2B1D14;border-radius:16%;box-shadow:3px 3px 0 #2B1D14;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:visibility 0s .18s}.vk-b{background:radial-gradient(circle,rgba(255,249,238,.55) 17%,transparent 20%) 0 0/25% 25%,#FF632C}.vk-f{background:#FFF9EE;transform:rotateY(180deg);visibility:hidden}.vk.up .vk-f,.vk.ok .vk-f{visibility:visible}.vk.up .vk-b,.vk.ok .vk-b{visibility:hidden}.vk-f svg,.vk-f img{width:74%;height:74%;object-fit:contain}.vk-f .vk-logo{border-radius:50%}.vk.ok .vk-f{background:#FFE7A0}.vk.ok{animation:vk-ok .5s ease-out}.vk.no{animation:vk-no .35s .35s}.vk:focus-visible{outline:3px solid #2B1D14;outline-offset:4px;border-radius:16%}@media (hover:hover){.vk:not(.up):not(.ok):hover .vk-in{transform:rotateY(16deg)}}@keyframes vk-ok{40%{transform:scale(1.1) rotate(-3deg)}}@keyframes vk-no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.vs-pop,.vs-msg{position:absolute;margin:0;pointer-events:none;font-family:"Caveat Brush",cursive;color:#E0501D;text-shadow:0 0 4px #F9F3E8,0 0 4px #F9F3E8,0 0 2px #F9F3E8;white-space:nowrap}.vs-pop{font-size:2rem;transform:translate(-50%,-50%);animation:vs-pop .8s ease-out forwards}.vs-msg{left:50%;max-width:none;padding:.12em .55em .02em;font-size:clamp(2rem,8vw,3.2rem);line-height:1.1;text-shadow:none;background:#FFF9EE;border:2px solid #2B1D14;border-radius:999px;box-shadow:3px 3px 0 #2B1D14;transform:translate(-50%,-50%);animation:vs-msg 1.4s ease-out forwards}@keyframes vs-pop{to{transform:translate(-50%,-150%);opacity:0}}@keyframes vs-msg{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}@media (prefers-reduced-motion:reduce){.vk-in,.vk-b,.vk-f{transition:none}.vk.ok,.vk.no{animation:none}}
 </style>
 </head>
@@ -266,23 +292,6 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 <span class="sticker">Snart klar</span>
 </div>
 <h1>Bollen er i ovnen</h1>
-<div class="actions">
-<a class="btn" href="pitch/" hidden>
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg>
-Om bollen
-</a>
-<button class="btn play" type="button" aria-haspopup="dialog">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6h10a4.5 4.5 0 0 1 4.4 3.6l.9 5.1a2.8 2.8 0 0 1-4.9 2.3L15.6 15H8.4l-1.8 2a2.8 2.8 0 0 1-4.9-2.3l.9-5.1A4.5 4.5 0 0 1 7 6z"/><path d="M8 9v3M6.5 10.5h3"/><circle cx="15.5" cy="9.6" r=".6" fill="currentColor"/><circle cx="17.6" cy="11.6" r=".6" fill="currentColor"/></svg>
-Spil bollen
-</button>
-<button class="btn alt song" type="button" aria-haspopup="dialog">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>
-Bolleplaylisten
-</button>
-</div>
-</main>
-<footer>Studieprojekt på EK for Bolle med Ost</footer>
-<div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" tabindex="-1"><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">Jeg vil gå uendeligt langt for dig, min BMO</span><span class="typed" aria-hidden="true"></span></p><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div></div>
 <dialog class="plist" id="sange" aria-labelledby="plist-h">
 <div class="card">
 <h2 id="plist-h">Bolleplaylisten</h2>
@@ -308,6 +317,23 @@ Bolleplaylisten
 </div>
 <button class="shut" type="button" aria-label="Luk">&times;</button>
 </dialog>
+<div class="actions">
+<a class="btn" href="pitch/" hidden>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg>
+Om bollen
+</a>
+<button class="btn play" type="button" aria-haspopup="dialog">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6h10a4.5 4.5 0 0 1 4.4 3.6l.9 5.1a2.8 2.8 0 0 1-4.9 2.3L15.6 15H8.4l-1.8 2a2.8 2.8 0 0 1-4.9-2.3l.9-5.1A4.5 4.5 0 0 1 7 6z"/><path d="M8 9v3M6.5 10.5h3"/><circle cx="15.5" cy="9.6" r=".6" fill="currentColor"/><circle cx="17.6" cy="11.6" r=".6" fill="currentColor"/></svg>
+Spil bollen
+</button>
+<button class="btn alt song" type="button" aria-haspopup="dialog">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>
+Bolleplaylisten
+</button>
+</div>
+</main>
+<footer>Studieprojekt på EK for Bolle med Ost</footer>
+<div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" tabindex="-1"><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">Jeg vil gå uendeligt langt for dig, min BMO</span><span class="typed" aria-hidden="true"></span></p><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div></div>
 <button class="snd" type="button" aria-label="Lyd" aria-pressed="true">
 <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -354,6 +380,6 @@ Bolleplaylisten
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=30" defer></script>
+<script src="assets/bmo.js?v=31" defer></script>
 </body>
 </html>

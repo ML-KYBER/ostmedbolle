@@ -285,7 +285,7 @@
       const w = document.createElement('span');
       w.className = 'w';
       w.setAttribute('aria-hidden', 'true');
-      for (const ch of word) { const c = document.createElement('span'); c.className = 'ch'; c.textContent = ch; w.append(c); out.push(c); }
+      for (const ch of word) { const c = document.createElement('span'); c.className = 'ch'; c.textContent = ch; c.style.setProperty('--vn', `c${out.length}`); w.append(c); out.push(c); }
       h.append(w);
     });
     return out;
@@ -882,6 +882,7 @@
     snd.init();
     if (spaceOn) { snd.init().then(breathe); return; }
     if (mode === 'idle') {
+      if (e.key === 'Escape' && inl) { kbd = true; tab(null); return; }
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         typed = (typed + e.key.toLowerCase()).slice(-3);
         if (typed === 'bmo') { typed = ''; startDisco(); }
@@ -1020,6 +1021,47 @@
     }
   });
 
+  const wide = matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine)');
+  let inl = null, morphN = 0, kbd = false;
+  const fly = out => {
+    const fs = parseFloat(getComputedStyle(crew.h1).fontSize);
+    letters.forEach((c, i) => {
+      const r = Math.random() * 50 - 25;
+      try {
+        root.animate(out ? [
+          { transform: 'none', opacity: 1, easing: 'cubic-bezier(.2,.7,.4,1)' },
+          { transform: `translateY(${-fs * 0.25}px) rotate(${r * 0.3}deg)`, opacity: 1, offset: 0.3, easing: 'cubic-bezier(.5,0,.9,.6)' },
+          { transform: `translateY(${fs * 1.2}px) rotate(${r}deg) scale(.6)`, opacity: 0 }
+        ] : [
+          { transform: `translateY(${-fs * 0.8}px) rotate(${r}deg)`, opacity: 0, easing: 'cubic-bezier(.5,0,.9,.6)' },
+          { opacity: 1, offset: 0.3 },
+          { transform: 'translateY(0) scale(1.14,.84)', offset: 0.55, easing: 'cubic-bezier(.3,.7,.4,1)' },
+          { transform: `translateY(${-fs * 0.06}px) scale(.97,1.03)`, offset: 0.78 },
+          { transform: 'none', opacity: 1 }
+        ], { duration: out ? 460 : 700, delay: out ? i * 18 : 120 + i * 34, fill: 'both', pseudoElement: `::view-transition-${out ? 'old' : 'new'}(c${i})` });
+      } catch (err) {}
+    });
+  };
+  const tab = dlg => {
+    if (dlg === inl) return;
+    const was = inl, put = () => {
+      if (was && was.contains(document.activeElement)) (was === shelf ? songBtn : playBtn).focus({ preventScroll: true });
+      if (was) was.close();
+      inl = dlg;
+      if (dlg) dlg.show();
+      if (dlg && !kbd && dlg.contains(document.activeElement)) document.activeElement.blur();
+      root.classList.toggle('tabbed', !!dlg);
+      playBtn.setAttribute('aria-expanded', String(dlg === arcade));
+      songBtn.setAttribute('aria-expanded', String(dlg === shelf));
+    };
+    if (still || !document.startViewTransition || document.hidden) return put();
+    const n = ++morphN;
+    root.classList.add('morph');
+    const vt = document.startViewTransition(put);
+    if (!was || !dlg) vt.ready.then(() => fly(!was)).catch(() => {});
+    vt.finished.finally(() => { if (n === morphN) root.classList.remove('morph'); });
+  };
+  wide.addEventListener('change', () => { if (inl && !wide.matches) tab(null); });
   const aim = (dlg, btn) => {
     const r = btn ? btn.getBoundingClientRect() : null, ok = r && r.width;
     dlg.style.setProperty('--fx', `${ok ? Math.round(r.left + r.width / 2 - innerWidth / 2) : 0}px`);
@@ -1027,11 +1069,13 @@
   };
   const openDlg = (dlg, btn) => {
     if (dlg.open) return;
+    if (wide.matches) return tab(dlg);
     dlg.classList.remove('closing', 'going');
     aim(dlg, btn);
     dlg.showModal();
   };
   const shutDlg = (dlg, btn, go) => {
+    if (dlg === inl) { if (!go) tab(null); return; }
     if (!dlg.open || dlg.classList.contains('closing') || dlg.classList.contains('going')) return;
     if (still) { dlg.close(); return; }
     aim(dlg, btn);
@@ -1106,7 +1150,7 @@
   tune.addEventListener('timeupdate', showT);
   tune.addEventListener('durationchange', showT);
   tune.addEventListener('ended', () => { const next = tracks[tracks.indexOf(track) + 1]; if (next) cue(next); });
-  songBtn.addEventListener('click', () => openDlg(shelf, songBtn));
+  songBtn.addEventListener('click', e => (kbd = !e.detail, inl === shelf) ? tab(null) : openDlg(shelf, songBtn));
   shelf.addEventListener('click', e => { if (e.target === shelf || e.target.closest('.shut')) shutDlg(shelf, songBtn); });
   shelf.addEventListener('cancel', e => { e.preventDefault(); shutDlg(shelf, songBtn); });
 
@@ -1148,7 +1192,7 @@
     need(b.dataset.spil).then(() => { shutDlg(arcade, playBtn, true); start(b.dataset.spil); }).catch(() => {}).finally(() => { b.disabled = false; });
   }));
 
-  playBtn.addEventListener('click', () => openArcade());
+  playBtn.addEventListener('click', e => (kbd = !e.detail, inl === arcade) ? tab(null) : openArcade());
   $('.again').addEventListener('click', () => start(cur));
   $('.back').addEventListener('click', back);
   $('.x').addEventListener('click', () => pause(true));
