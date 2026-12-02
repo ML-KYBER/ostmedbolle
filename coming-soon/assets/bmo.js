@@ -1119,7 +1119,7 @@
   $('.go-on').addEventListener('click', () => pause(false));
   $('.quit').addEventListener('click', back);
 
-  const naut = $('.naut'), space = $('.space'), spaceGl = $('.space canvas'), footEl = $('footer');
+  const naut = $('.naut'), sky = $('.sky'), lens = $('.lens'), space = $('.space'), spaceGl = $('.space canvas'), footEl = $('footer');
   let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceTs = [], glbPre = null;
   const sayBox = $('.space-say'), sayEl = $('.space-say .typed');
   for (const ch of $('.space-say .sr').textContent) { const c = document.createElement('span'); c.textContent = ch; sayEl.append(c); }
@@ -1151,6 +1151,7 @@
   };
   const snapHome = () => {
     deep(false);
+    sky.hidden = lens.hidden = true;
     root.classList.add('cut');
     root.classList.remove('lift', 'cine', 'pan', 'land');
     void root.offsetWidth;
@@ -1175,7 +1176,7 @@
     footEl.inert = true;
     history.pushState({ bollenaut: 1 }, '');
     inkMark();
-    if (!still) { root.classList.add('lift', 'cine'); snd.lift(); }
+    if (!still) { sky.hidden = lens.hidden = false; void lens.offsetWidth; root.classList.add('lift', 'cine'); snd.lift(); }
     loadSpace().then(m => {
       if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace, launch: () => { clearTimeout(sayT); sayBox.classList.add('gone'); } });
       if (!spaceOn) return;
@@ -1190,8 +1191,8 @@
     else spaceTs = [
       setTimeout(go, 750),
       setTimeout(typeSay, 1550),
-      setTimeout(() => { spaceFull = true; deep(true); }, 2450),
-      setTimeout(() => root.classList.remove('cine'), 2800)
+      setTimeout(() => { spaceFull = true; deep(true); root.classList.remove('cine'); sky.hidden = true; }, 2450),
+      setTimeout(() => { lens.hidden = true; }, 3300)
     ];
     space.focus({ preventScroll: true });
   };
@@ -1204,6 +1205,9 @@
     spaceTs = [];
     clearTimeout(sayT);
     deep(false);
+    lens.hidden = true;
+    sky.hidden = still;
+    void sky.offsetWidth;
     root.classList.add('land');
     root.classList.remove('lift', 'cine', 'pan');
     space.classList.remove('open');
@@ -1215,6 +1219,7 @@
       unsay();
       if (spaceApp) spaceApp.stop();
       root.classList.remove('in-space', 'land');
+      sky.hidden = true;
       crew.main.style.transformOrigin = '';
     }, still ? 0 : 1100);
     if (!popped && history.state && history.state.bollenaut) history.back();
