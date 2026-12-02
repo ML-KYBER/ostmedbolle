@@ -1102,6 +1102,29 @@
 
   const naut = $('.naut'), space = $('.space'), spaceGl = $('.space canvas'), spaceX = $('.space-x'), footEl = $('footer');
   let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceBoom = [];
+  const sayBox = $('.space-say'), sayEl = $('.space-say .typed');
+  for (const ch of $('.space-say .sr').textContent) { const c = document.createElement('span'); c.textContent = ch; sayEl.append(c); }
+  const sayChars = [...sayEl.children];
+  let sayT = 0;
+  const unsay = () => {
+    clearTimeout(sayT);
+    sayBox.classList.remove('gone', 'done');
+    for (const c of sayChars) c.classList.remove('on', 'last');
+  };
+  const typeSay = () => {
+    unsay();
+    if (still) { for (const c of sayChars) c.classList.add('on'); sayChars[sayChars.length - 1].classList.add('last'); sayBox.classList.add('done'); return; }
+    let i = 0;
+    const next = () => {
+      if (!spaceOn) return;
+      if (i) sayChars[i - 1].classList.remove('last');
+      const c = sayChars[i++];
+      c.classList.add('on', 'last');
+      if (i >= sayChars.length) { sayBox.classList.add('done'); return; }
+      sayT = setTimeout(next, c.textContent === ',' ? 420 : c.textContent === ' ' ? 90 : 45 + Math.random() * 45);
+    };
+    sayT = setTimeout(next, 1700);
+  };
   const loadSpace = () => spaceMod || (spaceMod = import(new URL(`assets/bollenaut.js?v=${V}`, location.href).href).catch(err => { spaceMod = null; throw err; }));
   const openSpace = () => {
     if (spaceOn || mode !== 'idle') return;
@@ -1121,8 +1144,9 @@
     history.pushState({ bollenaut: 1 }, '');
     spaceT = setTimeout(() => { spaceFull = true; }, still ? 0 : 1250);
     inkMark();
+    typeSay();
     loadSpace().then(m => {
-      if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace });
+      if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace, launch: () => { clearTimeout(sayT); sayBox.classList.add('gone'); } });
       if (!spaceOn) return;
       spaceApp.start();
       space.classList.add('ready');
@@ -1136,6 +1160,7 @@
     clearTimeout(spaceT);
     spaceBoom.forEach(clearTimeout);
     spaceBoom = [];
+    clearTimeout(sayT);
     space.classList.remove('open');
     space.classList.add('shutting');
     crew.main.inert = false;
@@ -1143,6 +1168,7 @@
     spaceT = setTimeout(() => {
       space.hidden = true;
       space.classList.remove('shutting', 'ready', 'boom', 'calm', 'fade', 'marked', 'swap');
+      unsay();
       if (spaceApp) spaceApp.stop();
       root.classList.remove('in-space');
     }, still ? 0 : 900);
@@ -1158,6 +1184,7 @@
     spaceBoom = [];
     space.hidden = true;
     space.classList.remove('open', 'shutting', 'ready', 'boom', 'calm', 'fade', 'marked', 'swap');
+    unsay();
     if (spaceApp) spaceApp.stop();
     root.classList.remove('in-space');
     crew.main.inert = false;

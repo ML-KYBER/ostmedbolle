@@ -85,6 +85,16 @@ p{color:var(--ink-soft);max-width:26rem}
 .space.open .space-x{opacity:1}
 @media (hover:hover){.space-x:hover{background:rgba(255,255,255,.18)}}
 .space-x:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.space-say{position:absolute;left:50%;bottom:max(12vh,5rem);z-index:1;width:min(90vw,34rem);margin:0;transform:translateX(-50%);text-align:center;font:400 clamp(1.9rem,4.6vw,3.2rem)/1.1 'Caveat Brush',cursive;color:var(--cream);text-shadow:0 0 18px rgba(255,180,63,.35),0 2px 0 rgba(0,0,0,.35);pointer-events:none;transition:opacity .9s ease,filter .9s ease,transform .9s ease}
+.space-say.gone{opacity:0;filter:blur(6px);transform:translate(-50%,-10px)}
+.space-say .typed span{opacity:0}
+.space-say .typed span.on{opacity:1;animation:say-in .28s ease-out}
+@keyframes say-in{from{opacity:0;filter:blur(4px)}}
+.space-say .typed span.last{position:relative}
+.space-say .typed span.last::after{content:"";position:absolute;left:100%;top:.12em;width:.07em;height:.82em;margin-left:.05em;background:var(--cheese);border-radius:2px}
+.space-say.done .typed span.last::after{animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.space-say .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .space-fire{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--bx,50%) var(--by,30%),#FFF3C4 0,#FFB43F 9%,#FF632C 32%,#E0501D 75%,#C8461A 100%);clip-path:circle(0 at var(--bx,50%) var(--by,30%));transition:clip-path 1.4s .15s cubic-bezier(.25,0,.2,1)}
 .space.boom .space-fire{clip-path:circle(150vmax at var(--bx,50%) var(--by,30%))}
 .space-fire::before{content:"";position:absolute;inset:-10%;background:radial-gradient(circle at var(--bx,50%) var(--by,30%),rgba(255,243,196,.55) 0,rgba(255,180,63,.25) 22%,rgba(255,99,44,0) 55%);animation:fire-breathe 2.6s ease-in-out infinite alternate}
@@ -99,7 +109,7 @@ p{color:var(--ink-soft);max-width:26rem}
 .space.swap .space-mark .real{opacity:1}
 .space.calm .space-fire::after{opacity:1}
 .space.fade{opacity:0;transition:opacity .8s}
-@media (prefers-reduced-motion:reduce){.space,.space canvas,.space-x,.space-fire,.space-mark{transition:none}.space-fire::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.space,.space canvas,.space-x,.space-fire,.space-mark,.space-say{transition:none}.space-fire::before,.space-say .typed span.on,.space-say.done .typed span.last::after{animation:none}}
 .song.on svg{animation:bob .45s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-3px) rotate(-8deg)}}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
@@ -273,7 +283,7 @@ Bollenaut
 </div>
 </main>
 <footer>Studieprojekt på EK for Bolle med Ost</footer>
-<div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" hidden><canvas aria-hidden="true"></canvas><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div><button class="space-x" type="button" aria-label="Luk">&times;</button></div>
+<div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" hidden><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">Jeg vil gå uendeligt langt for dig, min BMO</span><span class="typed" aria-hidden="true"></span></p><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div><button class="space-x" type="button" aria-label="Luk">&times;</button></div>
 <dialog class="plist" id="sange" aria-labelledby="plist-h">
 <div class="card">
 <h2 id="plist-h">Bolleplaylisten</h2>
@@ -345,6 +355,6 @@ Bollenaut
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=15" defer></script>
+<script src="assets/bmo.js?v=16" defer></script>
 </body>
 </html>

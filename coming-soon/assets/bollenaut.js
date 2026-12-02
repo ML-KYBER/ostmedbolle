@@ -156,6 +156,7 @@ export function create(canvas, still, url, hooks = {}) {
     rock.position.copy(from);
     rock.scale.setScalar(0.3);
     rock.visible = true;
+    if (hooks.launch) hooks.launch();
   };
   const boom = () => {
     const toCam = camera.position.clone().sub(sunPos).normalize();
@@ -256,7 +257,7 @@ export function create(canvas, still, url, hooks = {}) {
     dust.rotation.y += dt * 0.012;
     dust.rotation.x += dt * 0.005;
     if (seq < 2) corona.scale.setScalar(11 * (1 + 0.04 * Math.sin(t * 0.8)));
-    if (!seq && born > 0 && now - born > 3500 && run > 6.5) { seq = 1; seqAt = run; launch(); }
+    if (!seq && born > 0 && now - born > 3500 && run > 7.5) { seq = 1; seqAt = run; launch(); }
     if (seq === 1) {
       const u = Math.min(1, (run - seqAt) / 3.8);
       rock.position.lerpVectors(from, sunPos, Math.pow(u, 1.7));
