@@ -1163,7 +1163,10 @@
     unsay();
     if (spaceApp) spaceApp.stop();
     deep(false);
-    root.classList.remove('in-space');
+    root.classList.remove('in-space', 'veil');
+    if (!root.classList.contains('enter')) root.classList.remove('pre');
+    root.classList.add('landed');
+    setTimeout(() => root.classList.remove('pre', 'enter', 'landed'), 1500);
     crew.main.inert = false;
     footEl.inert = false;
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
@@ -1174,11 +1177,11 @@
     spaceFull = true;
     crew.main.inert = true;
     footEl.inert = true;
-    root.classList.add('in-space');
+    root.classList.add('in-space', 'pre', 'veil');
     deep(true);
     inkMark();
     hdrInit();
-    const bail = () => { if (spaceOn && !space.classList.contains('fade')) { space.classList.add('fade'); spaceTs.push(setTimeout(landHome, 850)); } };
+    const bail = () => { if (spaceOn && !space.classList.contains('fade')) { deep(false); spaceFull = false; root.classList.remove('pre', 'veil'); space.classList.add('fade'); spaceTs.push(setTimeout(landHome, 850)); } };
     spaceTs.push(setTimeout(bail, 45000));
     import(new URL(`assets/bollenaut.js?v=${V}`, location.href).href).then(m => {
       if (!spaceOn) return;
@@ -1284,7 +1287,7 @@
   };
   function boomSpace(x, y) {
     if (!spaceOn) return;
-    if (still) { deep(false); space.classList.add('fade'); spaceTs = [setTimeout(landHome, 850)]; return; }
+    if (still) { deep(false); spaceFull = false; root.classList.remove('pre', 'veil'); space.classList.add('fade'); spaceTs = [setTimeout(landHome, 850)]; return; }
     snd.boom(1);
     space.style.setProperty('--bx', `${Math.round(x)}px`);
     space.style.setProperty('--by', `${Math.round(y)}px`);
@@ -1295,13 +1298,15 @@
       setTimeout(() => space.classList.add('marked'), 1300),
       setTimeout(() => {
         deep(false);
+        spaceFull = false;
         const m = $('.space-mark').getBoundingClientRect(), l = $('.logo img').getBoundingClientRect();
         space.style.setProperty('--sx', `${Math.round(l.left + l.width / 2 - innerWidth / 2)}px`);
         space.style.setProperty('--sy', `${Math.round(l.top + l.height / 2 - innerHeight / 2)}px`);
         space.style.setProperty('--ss', (l.width / (m.width || 1)).toFixed(4));
         space.classList.add('swap', 'calm');
       }, 3500),
-      setTimeout(landHome, 5150)
+      setTimeout(() => root.classList.add('enter'), 4300),
+      setTimeout(landHome, 5050)
     ];
   }
   if (root.classList.contains('from-deck')) space.hidden = true;
