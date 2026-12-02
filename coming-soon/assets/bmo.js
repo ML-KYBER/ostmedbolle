@@ -983,23 +983,15 @@
     logo.style.setProperty('--ry', `${x * 22}deg`);
     logo.style.setProperty('--rx', `${-y * 22}deg`);
   });
-  const spin = { a: 0, v: 0, on: false, t0: 0, last: 0, raf: 0 };
+  const spin = { a: 0, t0: 0, raf: 0 };
   const spinStep = now => {
-    const dt = Math.min((now - spin.last) / 1000, 0.05), burst = spin.on && now - spin.t0 < 350, tgt = spin.on ? (burst ? 200 : 36) : 0;
-    spin.last = now;
-    spin.v += (tgt - spin.v) * (1 - Math.exp(-dt * (burst ? 6 : spin.on ? 2.5 : 1.6)));
-    spin.a = (spin.a + spin.v * dt) % 360;
-    crew.ring.style.setProperty('--spin', `${spin.a.toFixed(2)}deg`);
-    spin.raf = spin.on || spin.v > 0.5 ? requestAnimationFrame(spinStep) : 0;
+    const k = Math.min(Math.max((now - spin.t0) / 3400, 0), 1), e = k < 0.25 ? k * k / 0.25 : 1 - (1 - k) ** 2 / 0.75;
+    crew.ring.style.setProperty('--spin', `${((spin.a + 120 * e) % 360).toFixed(2)}deg`);
+    if (k < 1) spin.raf = requestAnimationFrame(spinStep);
+    else { spin.a = (spin.a + 120) % 360; spin.raf = 0; }
   };
-  const spinGo = on => {
-    if (still || spin.on === on) return;
-    spin.on = on;
-    if (on) spin.t0 = performance.now();
-    if (!spin.raf) { spin.last = performance.now(); spin.raf = requestAnimationFrame(spinStep); }
-  };
-  logo.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') spinGo(true); });
-  logo.addEventListener('pointerleave', () => { logo.style.removeProperty('--rx'); logo.style.removeProperty('--ry'); spinGo(false); });
+  logo.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !still && !spin.raf) { spin.t0 = performance.now(); spin.raf = requestAnimationFrame(spinStep); } });
+  logo.addEventListener('pointerleave', () => { logo.style.removeProperty('--rx'); logo.style.removeProperty('--ry'); });
   const logoCrumbs = (x0, y0, n, spread) => {
     for (let i = 0; i < n; i++) {
       const c = document.createElement('i');
