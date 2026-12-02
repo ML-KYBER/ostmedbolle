@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -67,6 +68,13 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($method !== 'GET' && $method !== 'POST') {
     reply(405, ['error' => 'method']);
 }
+if ($method === 'POST') {
+    $origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
+    $type = (string) ($_SERVER['CONTENT_TYPE'] ?? '');
+    if (($origin !== '' && preg_replace('#^https?://#', '', $origin) !== ($_SERVER['HTTP_HOST'] ?? '')) || stripos($type, 'application/json') !== 0) {
+        reply(403, ['error' => 'origin']);
+    }
+}
 
 $h = fopen(data_dir() . '/scores.json', 'c+');
 if (!$h) {
@@ -79,8 +87,8 @@ $now = time();
 $today = date('Y-m-d', $now);
 
 if ($method === 'GET') {
-    $game = (string) ($_GET['g'] ?? 'fang');
-    if (!isset(GAMES[$game])) {
+    $game = $_GET['g'] ?? 'fang';
+    if (!is_string($game) || !isset(GAMES[$game])) {
         reply(400, ['error' => 'input']);
     }
     [$day, $all] = boards($db[$game === 'fang' ? 'e' : 'e_' . $game] ?? [], $today);
@@ -92,8 +100,8 @@ if (!is_array($in)) {
     reply(400, ['error' => 'input']);
 }
 $action = $in['action'] ?? '';
-$game = (string) ($in['game'] ?? 'fang');
-if (!isset(GAMES[$game])) {
+$game = $in['game'] ?? 'fang';
+if (!is_string($game) || !isset(GAMES[$game])) {
     reply(400, ['error' => 'input']);
 }
 $key = $game === 'fang' ? 'e' : 'e_' . $game;
@@ -120,7 +128,8 @@ if (count($db['rl'][$ip] ?? []) >= 120) {
     reply(429, ['error' => 'rate']);
 }
 
-$parts = explode('.', (string) ($in['token'] ?? ''));
+$token = $in['token'] ?? '';
+$parts = explode('.', is_string($token) ? $token : '');
 if (count($parts) !== 3 || !hash_equals(signed($parts[0] . '.' . $parts[1], $game), $parts[2])) {
     reply(400, ['error' => 'token']);
 }
@@ -137,7 +146,8 @@ if (isset($db['used'][$parts[0]])) {
     reply(400, ['error' => 'token']);
 }
 
-$name = mb_strtoupper(trim((string) ($in['name'] ?? '')), 'UTF-8');
+$name = $in['name'] ?? '';
+$name = is_string($name) ? mb_strtoupper(trim($name), 'UTF-8') : '';
 if (!preg_match('/^[A-ZÆØÅ]{3}$/u', $name) || in_array($name, BLOCK, true)) {
     reply(400, ['error' => 'name']);
 }
