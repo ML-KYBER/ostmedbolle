@@ -152,17 +152,24 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .plist h2{font:400 2.3rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .plist ol{list-style:none;padding:0;margin:1rem 0 .9rem;text-align:left;border-top:2px dashed rgba(43,29,20,.2)}
 .plist li{padding:.3rem 0;border-bottom:2px dashed rgba(43,29,20,.2)}
-.track{--t:0;position:relative;display:grid;grid-template-columns:auto 1fr auto;column-gap:.85rem;align-items:center;width:100%;padding:.5rem .6rem .6rem;font:inherit;color:var(--ink);text-align:left;background:none;border:0;border-radius:.75rem;cursor:pointer;transition:background .15s}
+.track{position:relative;display:grid;grid-template-columns:auto 1fr auto;column-gap:.85rem;align-items:center;width:100%;padding:.5rem .6rem .6rem;font:inherit;color:var(--ink);text-align:left;background:none;border:0;border-radius:.75rem;cursor:pointer;transition:background .15s}
 @media (hover:hover){.track:hover{background:rgba(255,180,63,.35)}}
-.track[aria-pressed=true]{background:var(--cheese)}
+.plist li.cur{background:var(--cheese);border-radius:.75rem;border-bottom-color:transparent}
+.plist li.cur .track{background:none}
 .track:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .track i{display:grid;place-items:center;width:2.6rem;height:2.6rem;background:var(--orange);border:2px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink)}
 .track i::before{content:"";width:.8rem;height:.9rem;margin-left:.2rem;background:var(--ink);clip-path:polygon(0 0,50% 25%,50% 75%,0 100%,0 0,50% 25%,100% 50%,100% 50%,50% 75%,50% 25%);transition:clip-path .2s,margin .2s}
 .track[aria-pressed=true] i::before{margin-left:0;clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%,65% 0)}
 .track b{font:400 clamp(1.35rem,7vw,1.55rem)/1 'Caveat Brush',cursive}
 .track span{font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
-.track::after{content:"";position:absolute;left:.6rem;right:.6rem;bottom:.25rem;height:3px;border-radius:2px;background:var(--ink);transform:scaleX(var(--t));transform-origin:left;opacity:0;transition:opacity .2s}
-.track[aria-pressed=true]::after{opacity:1}
+.seek{--t:0;position:relative;height:2.2rem;margin:-.55rem .6rem 0 4.05rem;touch-action:none;cursor:pointer;outline:0}
+.seek::before{content:"";position:absolute;inset:50% 0 auto;height:4px;margin-top:-2px;border-radius:2px;background:rgba(43,29,20,.2)}
+.seek i{position:absolute;left:0;top:50%;width:calc(var(--t) * 100%);height:4px;margin-top:-2px;border-radius:2px;background:var(--ink)}
+.seek i::after{content:"";position:absolute;right:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);transition:transform .15s}
+@media (hover:hover){.seek:hover i::after{transform:scale(1.15)}}
+.seek.drag i::after{transform:scale(1.3)}
+.seek:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:.5rem}
+.times{display:flex;justify-content:space-between;margin:-.4rem .6rem .35rem 4.05rem;font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
 .gm{display:grid;grid-template-columns:auto 1fr auto;column-gap:.85rem;align-items:center;width:100%;padding:.5rem .6rem;font:inherit;color:var(--ink);text-align:left;background:none;border:0;border-radius:.75rem;cursor:pointer;transition:background .15s}
 @media (hover:hover){.gm:hover{background:rgba(255,180,63,.35)}}
 .gm:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -302,6 +309,6 @@ Bolleplaylisten
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=10" defer></script>
+<script src="assets/bmo.js?v=11" defer></script>
 </body>
 </html>

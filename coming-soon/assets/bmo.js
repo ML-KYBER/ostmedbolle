@@ -805,18 +805,72 @@
     setTimeout(() => { dlg.classList.remove('closing', 'going'); dlg.close(); }, go ? 470 : 570);
   };
   const songBtn = $('.song'), shelf = $('#sange'), tracks = [...shelf.querySelectorAll('.track')], tune = new Audio();
-  let track = null;
+  const seekEl = document.createElement('div'), times = document.createElement('div');
+  seekEl.className = 'seek';
+  seekEl.tabIndex = 0;
+  seekEl.setAttribute('role', 'slider');
+  seekEl.setAttribute('aria-label', 'Spol i sangen');
+  seekEl.setAttribute('aria-valuemin', '0');
+  seekEl.append(document.createElement('i'));
+  times.className = 'times';
+  times.setAttribute('aria-hidden', 'true');
+  times.append(document.createElement('span'), document.createElement('span'));
+  let track = null, scrub = null;
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const showT = () => {
+    const d = tune.duration || 0, c = Math.min(d, scrub ? scrub.t : tune.currentTime || 0);
+    seekEl.style.setProperty('--t', d ? c / d : 0);
+    times.firstChild.textContent = fmt(c);
+    times.lastChild.textContent = d ? `−${fmt(d - c)}` : '';
+    seekEl.setAttribute('aria-valuemax', String(Math.round(d)));
+    seekEl.setAttribute('aria-valuenow', String(Math.round(c)));
+    seekEl.setAttribute('aria-valuetext', `${fmt(c)} af ${fmt(d)}`);
+  };
+  const seekAt = e => { const r = seekEl.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1) * tune.duration; };
+  const unscrub = (e, keep) => {
+    if (!scrub || scrub.id !== e.pointerId) return;
+    if (keep) tune.currentTime = scrub.t;
+    scrub = null;
+    seekEl.classList.remove('drag');
+    showT();
+  };
+  seekEl.addEventListener('pointerdown', e => {
+    if (!tune.duration) return;
+    e.preventDefault();
+    try { seekEl.setPointerCapture(e.pointerId); } catch (err) {}
+    scrub = { id: e.pointerId, t: seekAt(e) };
+    seekEl.classList.add('drag');
+    showT();
+  });
+  seekEl.addEventListener('pointermove', e => { if (scrub && scrub.id === e.pointerId) { scrub.t = seekAt(e); showT(); } });
+  seekEl.addEventListener('pointerup', e => unscrub(e, true));
+  seekEl.addEventListener('pointercancel', e => unscrub(e, false));
+  seekEl.addEventListener('keydown', e => {
+    const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -15, PageUp: 15 }[e.key];
+    if (!tune.duration || (step === undefined && e.key !== 'Home' && e.key !== 'End')) return;
+    e.preventDefault();
+    tune.currentTime = e.key === 'Home' ? 0 : e.key === 'End' ? tune.duration - 0.5 : clamp(tune.currentTime + step, 0, tune.duration - 0.25);
+    showT();
+  });
   const mark = () => { songBtn.classList.toggle('on', !tune.paused); tracks.forEach(t => t.setAttribute('aria-pressed', String(t === track && !tune.paused))); };
   const cue = t => {
     if (t === track && !tune.paused) return tune.pause();
-    if (t !== track) { if (track) track.style.removeProperty('--t'); track = t; tune.src = t.dataset.src; }
+    if (t !== track) {
+      track = t;
+      tune.src = t.dataset.src;
+      for (const li of shelf.querySelectorAll('li.cur')) li.classList.remove('cur');
+      t.parentElement.classList.add('cur');
+      t.parentElement.append(seekEl, times);
+      showT();
+    }
     tune.play().catch(mark);
   };
   tracks.forEach(t => t.addEventListener('click', () => cue(t)));
   tune.addEventListener('play', mark);
   tune.addEventListener('pause', mark);
-  tune.addEventListener('timeupdate', () => track.style.setProperty('--t', tune.currentTime / tune.duration || 0));
-  tune.addEventListener('ended', () => { track.style.removeProperty('--t'); const next = tracks[tracks.indexOf(track) + 1]; if (next) cue(next); });
+  tune.addEventListener('timeupdate', showT);
+  tune.addEventListener('durationchange', showT);
+  tune.addEventListener('ended', () => { const next = tracks[tracks.indexOf(track) + 1]; if (next) cue(next); });
   songBtn.addEventListener('click', () => openDlg(shelf, songBtn));
   shelf.addEventListener('click', e => { if (e.target === shelf || e.target.closest('.shut')) shutDlg(shelf, songBtn); });
   shelf.addEventListener('cancel', e => { e.preventDefault(); shutDlg(shelf, songBtn); });
