@@ -275,7 +275,7 @@
     if (b.bites >= 3) { b.die = 0.001; burst(b.x, b.y, 22, BREAD, 1.2); }
   }
 
-  const crew = { main: $('main'), h1: $('h1'), img: $('.logo img'), sticker: $('.sticker'), btns: [...document.querySelectorAll('main .btn')] };
+  const crew = { main: $('main'), h1: $('h1'), img: $('.logo img'), ring: $('.ring'), btns: [...document.querySelectorAll('main .btn')] };
   const letters = (() => {
     const h = crew.h1, txt = h.textContent.trim(), out = [];
     h.setAttribute('aria-label', txt);
@@ -346,7 +346,7 @@
     disco.on = false; disco.env = 0;
     root.classList.remove('disco');
     lights.hidden = true;
-    for (const el of [crew.main, crew.h1, crew.img, crew.sticker, ...crew.btns]) for (const p of ['scale', 'rotate', 'translate', 'filter', 'color', 'textShadow']) el.style[p] = '';
+    for (const el of [crew.main, crew.h1, crew.img, crew.ring, ...crew.btns]) for (const p of ['scale', 'rotate', 'translate', 'filter', 'color', 'textShadow']) el.style[p] = '';
     if (theme) theme.content = theme0;
   }
 
@@ -375,10 +375,9 @@
   function dance() {
     const b = disco.beat, e = disco.env, q = Math.sin(Math.PI * b), p = (1 - (b % 1)) ** 3 * e;
     crew.main.style.scale = (1 + 0.03 * p).toFixed(4);
-    crew.img.style.rotate = `${(q * 9 * e).toFixed(2)}deg`;
+    crew.img.style.rotate = crew.ring.style.rotate = `${(q * 9 * e).toFixed(2)}deg`;
     crew.h1.style.rotate = `${(-q * 4 * e).toFixed(2)}deg`;
     crew.h1.style.translate = `0 ${(-Math.abs(q) * 8 * e).toFixed(1)}px`;
-    crew.sticker.style.rotate = `${(Math.sin(Math.PI * 2 * b) * 14 * e).toFixed(2)}deg`;
     crew.btns.forEach((el, i) => {
       const w = Math.sin(Math.PI * (b - i / 3));
       el.style.translate = `0 ${(-Math.abs(w) * 10 * e).toFixed(1)}px`;
@@ -907,7 +906,23 @@
     logo.style.setProperty('--ry', `${x * 22}deg`);
     logo.style.setProperty('--rx', `${-y * 22}deg`);
   });
-  logo.addEventListener('pointerleave', () => { logo.style.removeProperty('--rx'); logo.style.removeProperty('--ry'); });
+  const spin = { a: 0, v: 0, on: false, t0: 0, last: 0, raf: 0 };
+  const spinStep = now => {
+    const dt = Math.min((now - spin.last) / 1000, 0.05), burst = spin.on && now - spin.t0 < 350, tgt = spin.on ? (burst ? 200 : 36) : 0;
+    spin.last = now;
+    spin.v += (tgt - spin.v) * (1 - Math.exp(-dt * (burst ? 6 : spin.on ? 2.5 : 1.6)));
+    spin.a = (spin.a + spin.v * dt) % 360;
+    crew.ring.style.setProperty('--spin', `${spin.a.toFixed(2)}deg`);
+    spin.raf = spin.on || spin.v > 0.5 ? requestAnimationFrame(spinStep) : 0;
+  };
+  const spinGo = on => {
+    if (still || spin.on === on) return;
+    spin.on = on;
+    if (on) spin.t0 = performance.now();
+    if (!spin.raf) { spin.last = performance.now(); spin.raf = requestAnimationFrame(spinStep); }
+  };
+  logo.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') spinGo(true); });
+  logo.addEventListener('pointerleave', () => { logo.style.removeProperty('--rx'); logo.style.removeProperty('--ry'); spinGo(false); });
   const logoCrumbs = (x0, y0, n, spread) => {
     for (let i = 0; i < n; i++) {
       const c = document.createElement('i');
@@ -1040,7 +1055,7 @@
         { transform: 'translateY(0px) scale(1.12,.86)', opacity: 1, filter: 'blur(0px)', offset: 0.5, easing: 'cubic-bezier(.3,.7,.4,1)' },
         { transform: `translateY(${-fs * 0.05}px) scale(.97,1.03)`, opacity: 1, filter: 'blur(0px)', offset: 0.75 },
         { transform: 'none', opacity: 1, filter: 'blur(0px)' }
-      ], { duration: out ? 560 : 700, delay: out ? d * 24 : 300 + d * 34, fill: out ? 'forwards' : 'backwards' });
+      ], { duration: out ? 560 : 820, delay: out ? d * 24 : 480 + d * 40, fill: out ? 'forwards' : 'backwards' });
     });
     if (out) Promise.all(flyA.map(a => a.finished)).then(() => { if (inl) crew.h1.style.visibility = 'hidden'; }).catch(() => {});
   };
@@ -1064,7 +1079,7 @@
       root.classList.add(dlg ? 'tab-in' : 'tab-out');
       root.classList.toggle('tabbed', !!dlg);
       fly(!!dlg);
-      phaseT = setTimeout(() => root.classList.remove('tab-in', 'tab-out'), 1400);
+      phaseT = setTimeout(() => root.classList.remove('tab-in', 'tab-out'), 1700);
     }
     const shut = () => { for (const d of [shelf, arcade]) if (d !== inl) { if (d.open) d.close(); d.classList.remove('out'); } };
     if (still) shut(); else tabT = setTimeout(shut, 580);
@@ -1255,8 +1270,7 @@
     deep(false);
     root.classList.remove('in-space', 'veil');
     if (!root.classList.contains('enter')) root.classList.remove('pre');
-    root.classList.add('landed');
-    setTimeout(() => root.classList.remove('pre', 'enter', 'landed'), 1500);
+    setTimeout(() => root.classList.remove('pre', 'enter'), 1500);
     crew.main.inert = false;
     footEl.inert = false;
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();

@@ -66,10 +66,11 @@ main .actions{margin-top:clamp(.5rem,2.5svh,1.5rem)}
 .boom img{position:absolute;display:block}
 .logo:hover{--s:1.04}
 .logo img{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 1.25rem 2.5rem -1.25rem rgba(43,29,20,.35);animation:wobble 7s ease-in-out infinite;transition:box-shadow .25s,filter .25s;-webkit-user-drag:none;-webkit-touch-callout:none}
+.ring{position:absolute;inset:0;border-radius:50%;pointer-events:none;animation:wobble 7s ease-in-out infinite}
+.ring::before{content:"";position:absolute;inset:0;background:url(assets/bmo-logo.webp) center/100% 100%;mask:radial-gradient(closest-side,#0000 70%,#000 71.5%,#000 95.5%,#0000 96.5%);rotate:var(--spin,0deg)}
+.logo:hover .ring,.logo.charging .ring{animation-play-state:paused}
 .logo:hover img{animation-play-state:paused;box-shadow:0 2rem 3rem -1.25rem rgba(43,29,20,.45)}
 .logo.squish{animation:squish .55s ease-out}
-.sticker{position:absolute;right:-.5rem;bottom:.75rem;background:var(--cheese);color:var(--ink);font:400 1.35rem/1 'Caveat Brush',cursive;padding:.45rem .8rem .35rem;border:2px solid var(--ink);border-radius:.6rem;transform:rotate(-8deg);box-shadow:3px 3px 0 var(--ink);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
-.logo:hover .sticker{transform:rotate(-15deg) scale(1.1)}
 .crumb{position:absolute;left:0;top:0;width:6px;height:5px;border-radius:2px;pointer-events:none;z-index:2}
 h1{font:400 clamp(3rem,14vw,5.5rem)/.95 'Caveat Brush',cursive;color:var(--orange-dark);letter-spacing:.01em;margin-top:clamp(.5rem,3svh,1.75rem);transition:color .25s,text-shadow .25s}
 h1 .w{display:inline-block;white-space:nowrap}
@@ -109,8 +110,7 @@ p{color:var(--ink-soft);max-width:26rem}
 .space.calm canvas{visibility:hidden}
 .space.calm .space-fire{opacity:0;transition:opacity 1.4s .25s ease-in-out}
 .space.swap .space-mark .real{box-shadow:0 calc(1.25rem / var(--ss,1)) calc(2.5rem / var(--ss,1)) calc(-1.25rem / var(--ss,1)) rgba(43,29,20,.35)}
-.veil .logo img{opacity:0;animation:none}
-.veil .sticker{opacity:0}
+.veil .logo :is(img,.ring){opacity:0;animation:none}
 .pre h1,.pre .actions .btn,.pre footer{opacity:0;translate:0 1.2rem}
 .pre .rain{opacity:0}
 .pre.enter h1,.pre.enter .actions .btn,.pre.enter footer{opacity:1;translate:none;transition:opacity .7s ease,translate .9s cubic-bezier(.2,.8,.2,1)}
@@ -118,10 +118,8 @@ p{color:var(--ink-soft);max-width:26rem}
 .pre.enter .actions .btn:nth-child(3){transition-delay:.22s}
 .pre.enter footer{transition-delay:.35s}
 .pre.enter .rain{opacity:1;transition:opacity 1.2s ease}
-.landed .sticker{animation:stamp .5s cubic-bezier(.3,1.6,.5,1) .12s backwards}
-@keyframes stamp{0%{opacity:0;scale:2.2}55%{opacity:1;scale:.9}100%{opacity:1;scale:1}}
 .space.fade{opacity:0;transition:opacity .8s}
-@media (prefers-reduced-motion:reduce){h1 .ch.hop{animation:none}.space,.space canvas,.space-fire,.space-mark,.space-say,.pre.enter :is(h1,.btn,footer,.rain){transition:none}.landed .sticker{animation:none}.space-fire::before,.space-say .typed span.on{animation:none}}
+@media (prefers-reduced-motion:reduce){h1 .ch.hop{animation:none}.space,.space canvas,.space-fire,.space-mark,.space-say,.pre.enter :is(h1,.btn,footer,.rain){transition:none}.space-fire::before,.space-say .typed span.on{animation:none}}
 .song.on svg{animation:bob .45s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-3px) rotate(-8deg)}}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
@@ -238,11 +236,11 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 @keyframes hint{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (max-width:30rem){main .actions{flex-direction:column;align-items:center}main .actions .btn{width:min(100%,17rem);justify-content:center}}
-@media (min-width:48rem){body{padding:2.5rem}main{gap:clamp(1.5rem,4svh,2.5rem)}.sticker{font-size:1.6rem}}
-@media (prefers-reduced-motion:reduce){.logo img{animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}.plist,.plist *,.plist::backdrop{animation:none!important}}
+@media (min-width:48rem){body{padding:2.5rem}main{gap:clamp(1.5rem,4svh,2.5rem)}}
+@media (prefers-reduced-motion:reduce){.logo :is(img,.ring){animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}.plist,.plist *,.plist::backdrop{animation:none!important}}
 @view-transition{navigation:auto}
 .from-deck .space{display:none}
-.logo img{view-transition-name:bmo-logo}
+.logo{view-transition-name:bmo-logo}
 ::view-transition-group(bmo-logo){animation-duration:.65s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-old(root){z-index:1;animation:vt-back-out .6s cubic-bezier(.2,.8,.2,1) both;box-shadow:-24px 0 60px rgba(43,29,20,.2)}
 ::view-transition-new(root){animation:vt-back-in .6s cubic-bezier(.2,.8,.2,1) both}
@@ -252,10 +250,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .slot{position:relative;display:grid;justify-items:center}
 .tabbed .logo{--k:.3889;--up:6.25rem}
 .tab-in .logo{transition:transform .95s cubic-bezier(.6,-.22,.2,1)}
-.tab-out .logo{transition:transform .9s .14s cubic-bezier(.3,1.3,.45,1)}
-.tabbed .sticker{opacity:0;scale:.3}
-.tab-in .sticker{transition:transform .25s,opacity .2s,scale .25s ease-in}
-.tab-out .sticker{transition:transform .25s,opacity .25s .7s,scale .55s .7s cubic-bezier(.3,1.6,.5,1)}
+.tab-out .logo{transition:transform 1.15s .3s cubic-bezier(.3,1.25,.45,1)}
 .btn[aria-expanded=true]{background:var(--orange);transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 .plist:not(:modal){position:absolute;top:-11rem;bottom:0;left:50%;right:auto;z-index:1;width:min(60rem,100vw - 5rem);height:auto;max-height:none;margin:0 0 0 calc(min(60rem,100vw - 5rem) / -2)}
 .plist[open]:not(:modal){display:grid;grid-template-rows:1fr auto 1fr}
@@ -299,7 +294,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 <main>
 <div class="logo">
 <img src="assets/bmo-logo.webp" width="640" height="640" alt="Bolle med Ost" draggable="false">
-<span class="sticker">Snart klar</span>
+<i class="ring" aria-hidden="true"></i>
 </div>
 <div class="slot">
 <h1>Bollen er i ovnen</h1>
@@ -392,6 +387,6 @@ Bolleplaylisten
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=34" defer></script>
+<script src="assets/bmo.js?v=35" defer></script>
 </body>
 </html>
