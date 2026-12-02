@@ -1120,7 +1120,7 @@
   $('.quit').addEventListener('click', back);
 
   const naut = $('.naut'), sky = $('.sky'), lens = $('.lens'), space = $('.space'), spaceGl = $('.space canvas'), footEl = $('footer');
-  let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceTs = [], glbPre = null;
+  let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceTs = [], glbPre = null, spaceKey = false;
   const sayBox = $('.space-say'), sayEl = $('.space-say .typed');
   for (const ch of $('.space-say .sr').textContent) { const c = document.createElement('span'); c.textContent = ch; sayEl.append(c); }
   const sayChars = [...sayEl.children];
@@ -1158,9 +1158,11 @@
     root.classList.remove('cut');
     crew.main.style.transformOrigin = '';
   };
-  const openSpace = () => {
+  const homeFocus = () => { if (spaceKey) naut.focus({ preventScroll: true }); else if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); };
+  const openSpace = e => {
     if (spaceOn || mode !== 'idle') return;
     spaceOn = true;
+    spaceKey = !!e && e.detail === 0;
     discoOff();
     clearTimeout(spaceT);
     const r = naut.getBoundingClientRect(), m = crew.main.getBoundingClientRect(), h = innerHeight;
@@ -1223,7 +1225,7 @@
       crew.main.style.transformOrigin = '';
     }, still ? 0 : 1100);
     if (!popped && history.state && history.state.bollenaut) history.back();
-    naut.focus({ preventScroll: true });
+    homeFocus();
   };
   const landHome = () => {
     if (!spaceOn) return;
@@ -1241,7 +1243,7 @@
     crew.main.inert = false;
     footEl.inert = false;
     if (history.state && history.state.bollenaut) history.back();
-    naut.focus({ preventScroll: true });
+    homeFocus();
     if (!still) squish();
   };
   let inked = false;
