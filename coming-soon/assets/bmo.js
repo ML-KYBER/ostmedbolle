@@ -786,6 +786,24 @@
     }
   });
 
+  const aim = (dlg, btn) => {
+    const r = btn ? btn.getBoundingClientRect() : null, ok = r && r.width;
+    dlg.style.setProperty('--fx', `${ok ? Math.round(r.left + r.width / 2 - innerWidth / 2) : 0}px`);
+    dlg.style.setProperty('--fy', `${ok ? Math.round(r.top + r.height / 2 - innerHeight / 2) : 40}px`);
+  };
+  const openDlg = (dlg, btn) => {
+    if (dlg.open) return;
+    dlg.classList.remove('closing', 'going');
+    aim(dlg, btn);
+    dlg.showModal();
+  };
+  const shutDlg = (dlg, btn, go) => {
+    if (!dlg.open || dlg.classList.contains('closing') || dlg.classList.contains('going')) return;
+    if (still) { dlg.close(); return; }
+    aim(dlg, btn);
+    dlg.classList.add(go ? 'going' : 'closing');
+    setTimeout(() => { dlg.classList.remove('closing', 'going'); dlg.close(); }, go ? 470 : 570);
+  };
   const songBtn = $('.song'), shelf = $('#sange'), tracks = [...shelf.querySelectorAll('.track')], tune = new Audio();
   let track = null;
   const mark = () => { songBtn.classList.toggle('on', !tune.paused); tracks.forEach(t => t.setAttribute('aria-pressed', String(t === track && !tune.paused))); };
@@ -799,8 +817,9 @@
   tune.addEventListener('pause', mark);
   tune.addEventListener('timeupdate', () => track.style.setProperty('--t', tune.currentTime / tune.duration || 0));
   tune.addEventListener('ended', () => { track.style.removeProperty('--t'); const next = tracks[tracks.indexOf(track) + 1]; if (next) cue(next); });
-  songBtn.addEventListener('click', () => shelf.showModal());
-  shelf.addEventListener('click', e => { if (e.target === shelf || e.target.closest('.shut')) shelf.close(); });
+  songBtn.addEventListener('click', () => openDlg(shelf, songBtn));
+  shelf.addEventListener('click', e => { if (e.target === shelf || e.target.closest('.shut')) shutDlg(shelf, songBtn); });
+  shelf.addEventListener('cancel', e => { e.preventDefault(); shutDlg(shelf, songBtn); });
 
   const kit = {
     ctx, snd, stage, keys, still, fine, store, sprites, burnt, golden, AR, INK, BREAD, ASH, GOLD, R, pick, clamp, burst, pop, drawBun,
@@ -826,15 +845,17 @@
       const best = +store.get(`bmo-${b.dataset.spil}-rekord`) || 0;
       b.querySelector('span').textContent = best ? `Rekord ${best}` : '';
     }
-    if (!arcade.open) arcade.showModal();
+    openDlg(arcade, playBtn);
     const row = gameRows.find(b => b.dataset.spil === id);
     if (row) row.focus({ preventScroll: true });
   }
-  arcade.addEventListener('click', e => { if (e.target === arcade || e.target.closest('.shut')) arcade.close(); });
+  for (const d of [shelf, arcade]) d.querySelectorAll('li, .plist-more').forEach((el, i) => el.style.setProperty('--n', i));
+  arcade.addEventListener('click', e => { if (e.target === arcade || e.target.closest('.shut')) shutDlg(arcade, playBtn); });
+  arcade.addEventListener('cancel', e => { e.preventDefault(); shutDlg(arcade, playBtn); });
   gameRows.forEach(b => b.addEventListener('click', () => {
     if (b.disabled) return;
     b.disabled = true;
-    need(b.dataset.spil).then(() => { arcade.close(); start(b.dataset.spil); }).catch(() => {}).finally(() => { b.disabled = false; });
+    need(b.dataset.spil).then(() => { shutDlg(arcade, playBtn, true); start(b.dataset.spil); }).catch(() => {}).finally(() => { b.disabled = false; });
   }));
 
   playBtn.addEventListener('click', () => openArcade());

@@ -124,12 +124,30 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .board .ss{font-weight:700;color:var(--ink)}
 .board li.me{background:var(--cheese);border-radius:.5rem}
 .board li.empty{display:block;padding:.8rem 0;text-align:center;color:var(--ink-soft)}
-.plist{width:min(22rem,100% - 2.5rem);max-width:none;max-height:none;margin:auto;padding:0;border:0;background:none;color:inherit;overflow:visible;opacity:0;transform:translateY(.75rem) scale(.94);transition:opacity .15s,transform .15s ease-in,display .15s allow-discrete,overlay .15s allow-discrete}
-.plist[open]{opacity:1;transform:none;transition:opacity .2s,transform .35s cubic-bezier(.3,1.6,.5,1)}
-@starting-style{.plist[open]{opacity:0;transform:translateY(.75rem) scale(.94)}}
-.plist::backdrop{background:rgba(249,243,232,.55);opacity:0;transition:opacity .2s,display .2s allow-discrete,overlay .2s allow-discrete}
-.plist[open]::backdrop{opacity:1}
-@starting-style{.plist[open]::backdrop{opacity:0}}
+.plist{--fx:0px;--fy:40px;width:min(22rem,100% - 2.5rem);max-width:none;max-height:none;margin:auto;padding:0;border:0;background:none;color:inherit;overflow:visible}
+.plist::backdrop{background:rgba(249,243,232,.6);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.plist[open]{animation:pl-in .85s cubic-bezier(.16,1,.3,1) both,pl-fade .3s ease-out both}
+.plist[open]::backdrop{animation:pl-bd .6s ease-out both}
+.plist[open] .card{animation:pl-land .8s .14s cubic-bezier(.16,1,.3,1) both}
+.plist[open] h2{animation:pl-write .75s .3s cubic-bezier(.33,1,.68,1) backwards}
+.plist[open] li,.plist[open] .plist-more{animation:pl-row .65s calc(.4s + var(--n,0) * 75ms) cubic-bezier(.16,1,.3,1) both}
+.plist[open] .shut{animation:pl-x .6s .7s cubic-bezier(.16,1,.3,1) both}
+.plist.closing{animation:pl-out .55s cubic-bezier(.64,0,.78,0) both,pl-fade-out .55s ease-in both}
+.plist.closing .card{animation:pl-lift .3s ease-in both}
+.plist.closing::backdrop,.plist.going::backdrop{animation:pl-bd-out .5s ease-in both}
+.plist.going{animation:pl-go .45s cubic-bezier(.4,0,.2,1) both}
+@keyframes pl-in{from{transform:translate(var(--fx),var(--fy)) scale(.22) rotate(-10deg)}}
+@keyframes pl-fade{from{opacity:0}}
+@keyframes pl-land{from{box-shadow:0 26px 50px -18px rgba(43,29,20,.45),0 0 0 var(--ink)}to{box-shadow:0 0 0 0 rgba(43,29,20,0),6px 6px 0 var(--ink)}}
+@keyframes pl-write{from{clip-path:inset(-25% 100% -25% -5%)}to{clip-path:inset(-25% -5% -25% -5%)}}
+@keyframes pl-row{from{opacity:0;transform:translateY(12px)}}
+@keyframes pl-x{from{opacity:0;transform:scale(.4) rotate(-60deg)}}
+@keyframes pl-bd{from{background-color:rgba(249,243,232,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
+@keyframes pl-out{to{transform:translate(var(--fx),var(--fy)) scale(.22) rotate(-10deg)}}
+@keyframes pl-fade-out{0%,55%{opacity:1}to{opacity:0}}
+@keyframes pl-lift{to{box-shadow:0 26px 50px -18px rgba(43,29,20,.45),0 0 0 var(--ink)}}
+@keyframes pl-bd-out{to{background-color:rgba(249,243,232,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
+@keyframes pl-go{to{opacity:0;transform:scale(1.08)}}
 .plist .card{padding:1.35rem 1.25rem 1.1rem}
 .plist h2{font:400 2.3rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .plist ol{list-style:none;padding:0;margin:1rem 0 .9rem;text-align:left;border-top:2px dashed rgba(43,29,20,.2)}
@@ -175,7 +193,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (max-width:30rem){main .actions{flex-direction:column;align-items:center}main .actions .btn{width:min(100%,17rem);justify-content:center}}
 @media (min-width:48rem){body{padding:2.5rem}main{gap:clamp(1.5rem,4svh,2.5rem)}.sticker{font-size:1.6rem}}
-@media (prefers-reduced-motion:reduce){.intro{display:none}.logo img{animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}.plist,.plist::backdrop{transition:none}}
+@media (prefers-reduced-motion:reduce){.intro{display:none}.logo img{animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}.plist,.plist *,.plist::backdrop{animation:none!important}}
 @view-transition{navigation:auto}
 .from-deck .intro{display:none}
 .logo img{view-transition-name:bmo-logo}
@@ -284,6 +302,6 @@ Bolleplaylisten
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=9" defer></script>
+<script src="assets/bmo.js?v=10" defer></script>
 </body>
 </html>
