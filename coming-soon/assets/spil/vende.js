@@ -1,5 +1,5 @@
 window.bmoSpil.vende = k => {
-  const { snd, stage, clamp } = k;
+  const { snd, stage, clamp, html } = k;
   const svg = d => `<svg viewBox="0 0 64 64" fill="none" stroke="#2B1D14" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
   const MOT = [
     ['Bolle', '<img src="assets/bun-1.svg" alt="">'],
@@ -14,31 +14,7 @@ window.bmoSpil.vende = k => {
     ['BMO-logoet', '<img src="assets/bmo-logo.webp" alt="" class="vk-logo">']
   ];
   const ROUNDS = [[6, 50], [8, 70], [10, 90]];
-  const CSS = '.vs{position:absolute;display:grid;gap:var(--g);grid-template-columns:repeat(var(--n),var(--s))}'
-    + '.vk{position:relative;width:var(--s);height:var(--s);padding:0;border:0;background:none;cursor:pointer;perspective:600px;-webkit-tap-highlight-color:transparent}'
-    + '.vk-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.3,1.35,.5,1)}'
-    + '.vk.up .vk-in,.vk.ok .vk-in{transform:rotateY(180deg)}'
-    + '.vk-b,.vk-f{position:absolute;inset:0;display:grid;place-items:center;border:2px solid #2B1D14;border-radius:16%;box-shadow:3px 3px 0 #2B1D14;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:visibility 0s .18s}'
-    + '.vk-b{background:radial-gradient(circle,rgba(255,249,238,.55) 17%,transparent 20%) 0 0/25% 25%,#FF632C}'
-    + '.vk-f{background:#FFF9EE;transform:rotateY(180deg);visibility:hidden}'
-    + '.vk.up .vk-f,.vk.ok .vk-f{visibility:visible}'
-    + '.vk.up .vk-b,.vk.ok .vk-b{visibility:hidden}'
-    + '.vk-f svg,.vk-f img{width:74%;height:74%;object-fit:contain}'
-    + '.vk-f .vk-logo{border-radius:50%}'
-    + '.vk.ok .vk-f{background:#FFE7A0}'
-    + '.vk.ok{animation:vk-ok .5s ease-out}'
-    + '.vk.no{animation:vk-no .35s .35s}'
-    + '.vk:focus-visible{outline:3px solid #2B1D14;outline-offset:4px;border-radius:16%}'
-    + '@media (hover:hover){.vk:not(.up):not(.ok):hover .vk-in{transform:rotateY(16deg)}}'
-    + '@keyframes vk-ok{40%{transform:scale(1.1) rotate(-3deg)}}'
-    + '@keyframes vk-no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}'
-    + '.vs-pop,.vs-msg{position:absolute;margin:0;pointer-events:none;font-family:"Caveat Brush",cursive;color:#E0501D;text-shadow:0 0 4px #F9F3E8,0 0 4px #F9F3E8,0 0 2px #F9F3E8;white-space:nowrap}'
-    + '.vs-pop{font-size:2rem;transform:translate(-50%,-50%);animation:vs-pop .8s ease-out forwards}'
-    + '.vs-msg{left:50%;max-width:none;padding:.12em .55em .02em;font-size:clamp(2rem,8vw,3.2rem);line-height:1.1;text-shadow:none;background:#FFF9EE;border:2px solid #2B1D14;border-radius:999px;box-shadow:3px 3px 0 #2B1D14;transform:translate(-50%,-50%);animation:vs-msg 1.4s ease-out forwards}'
-    + '@keyframes vs-pop{to{transform:translate(-50%,-150%);opacity:0}}'
-    + '@keyframes vs-msg{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}'
-    + '@media (prefers-reduced-motion:reduce){.vk-in,.vk-b,.vk-f{transition:none}.vk.ok,.vk.no{animation:none}}';
-  let S = null, css = null;
+  let S = null;
 
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -133,7 +109,7 @@ window.bmoSpil.vende = k => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'vk'; b.dataset.m = m;
     b.setAttribute('aria-label', 'Skjult kort');
-    b.innerHTML = `<span class="vk-in"><span class="vk-b"></span><span class="vk-f">${MOT[m][1]}</span></span>`;
+    b.innerHTML = html(`<span class="vk-in"><span class="vk-b"></span><span class="vk-f">${MOT[m][1]}</span></span>`);
     b.addEventListener('click', () => flip(b));
     return b;
   };
@@ -159,7 +135,6 @@ window.bmoSpil.vende = k => {
 
   return {
     start() {
-      if (!css) { css = document.createElement('style'); css.textContent = CSS; document.head.append(css); }
       S = { round: 0, score: 0, grid: document.createElement('div'), cards: [], open: [], bad: null, cols: 3, mid: 0, time: 0, shown: -1 };
       S.grid.className = 'vs';
       stage.replaceChildren(S.grid);

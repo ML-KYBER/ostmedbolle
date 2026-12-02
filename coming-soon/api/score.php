@@ -68,11 +68,25 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($method !== 'GET' && $method !== 'POST') {
     reply(405, ['error' => 'method']);
 }
+$in = null;
 if ($method === 'POST') {
     $origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
+    $site = (string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '');
     $type = (string) ($_SERVER['CONTENT_TYPE'] ?? '');
-    if (($origin !== '' && preg_replace('#^https?://#', '', $origin) !== ($_SERVER['HTTP_HOST'] ?? '')) || stripos($type, 'application/json') !== 0) {
+    if (($origin !== '' && $origin !== 'https://' . ($_SERVER['HTTP_HOST'] ?? '')) || ($site !== '' && $site !== 'same-origin') || stripos($type, 'application/json') !== 0) {
         reply(403, ['error' => 'origin']);
+    }
+    $in = json_decode((string) file_get_contents('php://input', false, null, 0, 4096), true, 4);
+    if (!is_array($in)) {
+        reply(400, ['error' => 'input']);
+    }
+    $game = $in['game'] ?? 'fang';
+    if (!is_string($game) || !isset(GAMES[$game])) {
+        reply(400, ['error' => 'input']);
+    }
+    if (($in['action'] ?? '') === 'start') {
+        $p = bin2hex(random_bytes(8)) . '.' . time();
+        reply(200, ['token' => $p . '.' . signed($p, $game)]);
     }
 }
 
@@ -95,23 +109,10 @@ if ($method === 'GET') {
     reply(200, ['day' => array_slice($day, 0, 10), 'all' => array_slice($all, 0, 10)]);
 }
 
-$in = json_decode((string) file_get_contents('php://input', false, null, 0, 4096), true);
-if (!is_array($in)) {
-    reply(400, ['error' => 'input']);
-}
-$action = $in['action'] ?? '';
-$game = $in['game'] ?? 'fang';
-if (!is_string($game) || !isset(GAMES[$game])) {
-    reply(400, ['error' => 'input']);
-}
 $key = $game === 'fang' ? 'e' : 'e_' . $game;
 $db[$key] ??= [];
 
-if ($action === 'start') {
-    $p = bin2hex(random_bytes(8)) . '.' . $now;
-    reply(200, ['token' => $p . '.' . signed($p, $game)]);
-}
-if ($action !== 'submit') {
+if (($in['action'] ?? '') !== 'submit') {
     reply(400, ['error' => 'input']);
 }
 

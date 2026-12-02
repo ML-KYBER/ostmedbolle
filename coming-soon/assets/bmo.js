@@ -1,5 +1,10 @@
 (() => {
   const $ = s => document.querySelector(s);
+  const tt = window.trustedTypes ? trustedTypes.createPolicy('bmo', {
+    createHTML: s => s,
+    createScriptURL: u => { if (/^assets\/spil\/[a-z]+\.js\?v=\d+$/.test(u)) return u; throw new TypeError('script url'); }
+  }) : null;
+  const html = s => tt ? tt.createHTML(s) : s;
   const root = document.documentElement;
   const cv = $('.rain'), ctx = cv.getContext('2d'), lights = $('.lights'), lc = lights.getContext('2d');
   const hud = $('.hud'), scoreEl = $('.score'), comboEl = $('.combo'), livesEl = $('.lives'), hint = $('.hint'), statEl = $('.stat'), stage = $('.stage'), pauseEl = $('.pause');
@@ -493,7 +498,7 @@
     scoreEl.textContent = '0'; statEl.hidden = true; statEl.classList.remove('warn');
     livesEl.hidden = id !== 'fang' && id !== 'brud';
     setLives(3); setCombo();
-    hint.innerHTML = GAMES[id].hint;
+    hint.innerHTML = html(GAMES[id].hint);
     hint.style.top = id === 'slange' ? '27%' : id === 'brud' ? '60%' : '';
     hint.hidden = true; void hint.offsetWidth; hint.hidden = !GAMES[id].hint;
     if (mod) mod.start();
@@ -1076,7 +1081,7 @@
   shelf.addEventListener('cancel', e => { e.preventDefault(); shutDlg(shelf, songBtn); });
 
   const kit = {
-    ctx, snd, stage, keys, still, fine, store, sprites, burnt, golden, AR, INK, BREAD, ASH, GOLD, R, pick, clamp, burst, pop, drawBun,
+    html, ctx, snd, stage, keys, still, fine, store, sprites, burnt, golden, AR, INK, BREAD, ASH, GOLD, R, pick, clamp, burst, pop, drawBun,
     get W() { return W; }, get H() { return H; }, get now() { return now; },
     get top() { return hud.getBoundingClientRect().bottom; },
     score(n) { if (G) { G.score = n; scoreEl.textContent = n; } },
@@ -1088,7 +1093,8 @@
   window.bmoSpil = {};
   const need = id => id === 'fang' || mods[id] ? Promise.resolve() : new Promise((ok, no) => {
     const el = document.createElement('script');
-    el.src = `assets/spil/${id}.js?v=${V}`;
+    const u = `assets/spil/${id}.js?v=${V}`;
+    el.src = tt ? tt.createScriptURL(u) : u;
     el.onload = () => { const f = window.bmoSpil[id]; if (f) { mods[id] = f(kit); ok(); } else no(); };
     el.onerror = no;
     document.head.append(el);
