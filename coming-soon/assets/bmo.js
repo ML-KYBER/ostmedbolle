@@ -1145,7 +1145,12 @@
     sayT = setTimeout(next, 1700);
   };
   const loadSpace = () => spaceMod || (spaceMod = import(new URL(`assets/bollenaut.js?v=${V}`, location.href).href).catch(err => { spaceMod = null; throw err; }));
+  const deep = on => {
+    root.classList.toggle('deep', on);
+    if (theme) theme.content = on ? '#03040a' : theme0;
+  };
   const snapHome = () => {
+    deep(false);
     root.classList.add('cut');
     root.classList.remove('lift', 'cine', 'pan', 'land');
     void root.offsetWidth;
@@ -1181,11 +1186,11 @@
       space.classList.add('open');
       root.classList.add('pan');
     };
-    if (still) { go(); spaceFull = true; typeSay(); }
+    if (still) { go(); spaceFull = true; deep(true); typeSay(); }
     else spaceTs = [
       setTimeout(go, 750),
       setTimeout(typeSay, 1550),
-      setTimeout(() => { spaceFull = true; }, 2450),
+      setTimeout(() => { spaceFull = true; deep(true); }, 2450),
       setTimeout(() => root.classList.remove('cine'), 2800)
     ];
     space.focus({ preventScroll: true });
@@ -1198,6 +1203,7 @@
     spaceTs.forEach(clearTimeout);
     spaceTs = [];
     clearTimeout(sayT);
+    deep(false);
     root.classList.add('land');
     root.classList.remove('lift', 'cine', 'pan');
     space.classList.remove('open');
