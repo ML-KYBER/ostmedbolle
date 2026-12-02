@@ -1,7 +1,7 @@
 (() => {
   const $ = s => document.querySelector(s);
   const root = document.documentElement;
-  const cv = $('.rain'), ctx = cv.getContext('2d');
+  const cv = $('.rain'), ctx = cv.getContext('2d'), lights = $('.lights'), lc = lights.getContext('2d');
   const hud = $('.hud'), scoreEl = $('.score'), comboEl = $('.combo'), livesEl = $('.lives'), hint = $('.hint'), statEl = $('.stat'), stage = $('.stage'), pauseEl = $('.pause');
   const over = $('.over'), leadEl = $('.over .lead'), resEl = $('.res'), bestEl = $('.best'), playBtn = $('.play'), logo = $('.logo');
   const form = $('.save'), nameIn = $('.nm'), saveBtn = $('.save button'), saved = $('.saved'), list = $('.board ol');
@@ -10,6 +10,7 @@
   const fine = matchMedia('(pointer: fine)').matches;
   const AR = 0.71, SW = 280, SH = Math.round(SW * AR), INK = '#2B1D14', API = 'api/score.php';
   const BREAD = ['#D9A066', '#C98443', '#F3D9A4', '#FFB43F'], ASH = ['#3B2A20', '#5A4636', '#7A6A5C'], GOLD = ['#FFD54A', '#FFB43F', '#FFF1B8', '#E8A21A'];
+  const DISCO = [[255, 62, 165], [46, 230, 255], [182, 255, 59], [255, 213, 74], [155, 92, 255], [255, 138, 31]], DUR = 10;
   const R = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.random() * a.length | 0];
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -17,10 +18,10 @@
     get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
   };
-  let W = 0, H = 0, dpr = 1, last = 0, now = 0, mode = 'idle', ambA = 1, G = null, drag = null, typed = '', taps = 0, tapT = 0, plopT = 0;
+  let W = 0, H = 0, dpr = 1, last = 0, now = 0, mode = 'idle', ambA = 1, G = null, drag = null, typed = '', taps = 0, tapT = 0;
   const sprites = [], burnt = [], golden = [], amb = [], crumbs = [], pops = [], keys = {};
   const plate = { x: 0, y: 0, w: 140, bump: 0, shake: 0 };
-  const storm = { on: false, drain: false, t: 0, acc: 0, rate: 0, left: 0, col: 8, buns: [], heap: null };
+  const disco = { on: false, t0: 0, t: 0, beat: 0, bi: -1, env: 0, by: 60, balls: [], music: null, specks: [] };
   const lb = { tab: 'day', data: null, err: false, mine: null };
   const V = (document.currentScript && new URL(document.currentScript.src).searchParams.get('v')) || '1';
   const GAMES = {
@@ -84,7 +85,7 @@
       if (ac.state === 'suspended') ac.resume();
     };
     const ok = () => ac && on;
-    const tone = (type, f0, f1, dur, vol, delay = 0) => {
+    const tone = (type, f0, f1, dur, vol, delay = 0, out = master) => {
       const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
       o.type = type;
       o.frequency.setValueAtTime(f0, t);
@@ -92,16 +93,16 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(master);
+      o.connect(g); g.connect(out);
       o.start(t); o.stop(t + dur + 0.02);
     };
-    const hiss = (dur, f, q, vol, delay = 0, type = 'bandpass') => {
+    const hiss = (dur, f, q, vol, delay = 0, type = 'bandpass', out = master) => {
       const t = ac.currentTime + delay, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
       s.buffer = noise;
       fl.type = type; fl.frequency.value = f; fl.Q.value = q;
       g.gain.setValueAtTime(vol, t);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      s.connect(fl); fl.connect(g); g.connect(master);
+      s.connect(fl); fl.connect(g); g.connect(out);
       s.start(t, Math.random() * 0.5, dur + 0.05);
     };
     return {
@@ -121,7 +122,37 @@
       gold() { if (ok()) [784, 988, 1175, 1568].forEach((f, i) => tone('triangle', f, f * 1.01, 0.18, 0.22, i * 0.06)); },
       combo() { if (ok()) [660, 880].forEach((f, i) => tone('square', f, f, 0.09, 0.08, i * 0.07)); },
       over() { if (ok()) [523, 392, 262].forEach((f, i) => tone('triangle', f, f * 0.98, 0.3, 0.2, i * 0.16)); },
-      storm() { if (ok()) { hiss(1.4, 300, 0.5, 0.4, 0, 'lowpass'); [523, 659, 784, 1047, 1319].forEach((f, i) => tone('triangle', f, f, 0.2, 0.18, i * 0.07)); } },
+      disco() {
+        if (!ok()) return null;
+        const bus = ac.createGain(), L = 0.06, B = 0.5;
+        const roots = [110, 87.31, 130.81, 98, 110], chords = [[440, 523.25, 659.25], [349.23, 440, 523.25], [392, 523.25, 659.25], [392, 493.88, 587.33], [440, 523.25, 659.25]];
+        bus.connect(master);
+        hiss(1.4, 7000, 0.5, 0.16, L, 'highpass', bus);
+        tone('sawtooth', 220, 880, 0.5, 0.035, L, bus);
+        for (let b = 0; b < 19; b++) {
+          const t = L + b * B, bar = b >> 2, f = roots[bar];
+          tone('sine', 180, 45, 0.3, 0.55, t, bus);
+          hiss(0.02, 2500, 0.8, 0.12, t, 'bandpass', bus);
+          hiss(0.09, 9000, 0.7, 0.11, t + B / 2, 'highpass', bus);
+          for (const d of [0.25, 0.75]) hiss(0.025, 11000, 0.7, 0.045, t + B * d, 'highpass', bus);
+          tone('triangle', f, f, 0.2, 0.22, t, bus);
+          tone('square', f * 2, f * 2, 0.13, 0.045, t + B / 2, bus);
+          if (b % 2) {
+            hiss(0.13, 1500, 1.1, 0.28, t, 'bandpass', bus);
+            hiss(0.05, 1500, 1.1, 0.2, t + 0.014, 'bandpass', bus);
+            for (const n of chords[bar]) tone('square', n, n, 0.13, 0.03, t + B / 2, bus);
+          }
+          if (b % 8 === 7) for (const d of [0.25, 0.375]) tone('sine', 1000, 220, 0.2, 0.18, t + d, bus);
+        }
+        const e = L + 19 * B;
+        tone('sawtooth', 260, 28, 0.55, 0.07, e, bus);
+        tone('sine', 140, 24, 0.6, 0.35, e, bus);
+        hiss(0.45, 800, 0.7, 0.14, e, 'lowpass', bus);
+        return {
+          lead: L + (ac.outputLatency || 0),
+          stop() { const n = ac.currentTime; bus.gain.setValueAtTime(bus.gain.value, n); bus.gain.linearRampToValueAtTime(0, n + 0.08); setTimeout(() => bus.disconnect(), 200); }
+        };
+      },
       boom(c) { if (ok()) { hiss(0.6 + c * 0.6, 260, 0.6, 0.5 + c * 0.3, 0, 'lowpass'); tone('sine', 160, 40, 0.5, 0.5); for (let i = 0; i < 3; i++) hiss(0.08, R(1800, 3200), 1.2, 0.4, 0.05 + i * 0.04); } },
       tone(...a) { if (ok()) tone(...a); },
       hiss(...a) { if (ok()) hiss(...a); },
@@ -222,48 +253,190 @@
     if (b.bites >= 3) { b.die = 0.001; burst(b.x, b.y, 22, BREAD, 1.2); }
   }
 
-  function startStorm() {
-    if (storm.on || mode !== 'idle' || !sprites.length) return;
-    Object.assign(storm, { on: true, drain: false, t: 0, acc: 0, buns: [] });
-    storm.heap = new Float32Array(Math.ceil(W / storm.col) + 2).fill(H);
-    storm.left = Math.round(clamp(W * H / 2500, 120, 320));
-    storm.rate = storm.left / 3.5;
-    root.classList.add('storm');
-    snd.storm();
+  const crew = { main: $('main'), h1: $('h1'), img: $('.logo img'), sticker: $('.sticker'), btns: [...document.querySelectorAll('main .btn')] };
+  const theme = $('meta[name="theme-color"]'), theme0 = theme ? theme.content : '';
+  const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+  const hash = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
+  const backOut = k => 1 + 2.70158 * (k - 1) ** 3 + 1.70158 * (k - 1) ** 2;
+  let speck = null;
+
+  function fitDisco() {
+    const l = logo.getBoundingClientRect(), r = clamp(Math.min(W, H) * 0.075, 26, 54);
+    if (l.top - 10 >= r * 1.2) disco.balls = [[W / 2, Math.max(r + 10, Math.min(l.top - r - 6, H * 0.16)), r]];
+    else {
+      const sr = Math.max(18, Math.min(r, l.left / 2 - 8)), y = sr + Math.max(18, H * 0.05);
+      disco.balls = [[l.left / 2, y, sr], [W - l.left / 2, y, sr]];
+    }
+    disco.by = disco.balls[0][1];
   }
 
-  function updateStorm(dt) {
-    storm.t += dt;
-    const sm = W < 600;
-    if (!storm.drain) {
-      storm.acc += dt * storm.rate;
-      while (storm.acc >= 1 && storm.left > 0) {
-        storm.acc--; storm.left--;
-        storm.buns.push({ s: pick(sprites), w: R(sm ? 34 : 42, sm ? 62 : 84), x: R(0, W), y: -R(40, 260), vy: R(250, 450), r: R(-3, 3), vr: R(-4, 4), f: Math.random() < 0.5 ? -1 : 1, land: false });
-      }
-      if (storm.t > 8) {
-        storm.drain = true;
-        for (const b of storm.buns) { b.land = false; b.vy = R(0, 120); b.vr = R(-2, 2); }
+  function startDisco() {
+    if (disco.on || mode !== 'idle') return;
+    const m = tune.paused ? snd.disco() : null;
+    Object.assign(disco, { on: true, t0: performance.now() + (m ? m.lead * 1000 : 0), t: 0, beat: 0, bi: -1, env: 0, music: m });
+    disco.specks = Array.from({ length: W < 600 ? 70 : 110 }, () => ({ th: R(0, Math.PI * 2), ph: R(-0.3, 1.35), r: R(2.2, 5.5) }));
+    fitDisco();
+    lights.hidden = false;
+    root.classList.add('disco');
+    if (theme) theme.content = '#1B0E2E';
+  }
+
+  function hush() { if (disco.music) { disco.music.stop(); disco.music = null; } }
+
+  function discoOff() {
+    if (!disco.on) return;
+    hush();
+    disco.on = false; disco.env = 0;
+    root.classList.remove('disco');
+    lights.hidden = true;
+    for (const el of [crew.main, crew.h1, crew.img, crew.sticker, ...crew.btns]) for (const p of ['scale', 'rotate', 'translate', 'filter', 'color', 'textShadow']) el.style[p] = '';
+    if (theme) theme.content = theme0;
+  }
+
+  function discoTick(t) {
+    const s = (t - disco.t0) / 1000;
+    if (s >= DUR) return discoOff();
+    const e = clamp(Math.min(s, DUR - s) / 0.5, 0, 1), beat = Math.max(0, s) / 0.5, bi = Math.floor(beat);
+    disco.t = s; disco.beat = beat; disco.env = e * e * (3 - 2 * e);
+    if (s >= DUR - 0.5) root.classList.remove('disco');
+    if (bi !== disco.bi) { disco.bi = bi; beatHit(bi, s >= DUR - 0.5); }
+    if (!still) dance();
+    drawLights();
+  }
+
+  function beatHit(bi, out) {
+    if (out) { crew.h1.style.color = crew.h1.style.textShadow = crew.img.style.filter = ''; return; }
+    const c = DISCO[bi % DISCO.length];
+    if (!still || !bi) {
+      crew.h1.style.color = rgb(c);
+      crew.h1.style.textShadow = `0 0 .3em ${rgb(c, 0.8)}`;
+      crew.img.style.filter = `drop-shadow(0 0 1.1rem ${rgb(c, 0.9)})`;
+    }
+    if (!still && bi && bi % 4 === 0) for (const x of [0.06, 0.94]) burst(W * x, H + 10, 28, DISCO.map(d => rgb(d)), 3);
+  }
+
+  function dance() {
+    const b = disco.beat, e = disco.env, q = Math.sin(Math.PI * b), p = (1 - (b % 1)) ** 3 * e;
+    crew.main.style.scale = (1 + 0.03 * p).toFixed(4);
+    crew.img.style.rotate = `${(q * 9 * e).toFixed(2)}deg`;
+    crew.h1.style.rotate = `${(-q * 4 * e).toFixed(2)}deg`;
+    crew.h1.style.translate = `0 ${(-Math.abs(q) * 8 * e).toFixed(1)}px`;
+    crew.sticker.style.rotate = `${(Math.sin(Math.PI * 2 * b) * 14 * e).toFixed(2)}deg`;
+    crew.btns.forEach((el, i) => {
+      const w = Math.sin(Math.PI * (b - i / 3));
+      el.style.translate = `0 ${(-Math.abs(w) * 10 * e).toFixed(1)}px`;
+      el.style.rotate = `${(w * 3 * e).toFixed(2)}deg`;
+    });
+  }
+
+  function drawLights() {
+    lc.globalCompositeOperation = 'source-over';
+    lc.clearRect(0, 0, W, H);
+    const e = disco.env;
+    if (e < 0.002) return;
+    const b = still ? 0 : disco.beat, s = still ? 0 : disco.t, bar = Math.floor(b / 4), p = still ? 0 : (1 - (b % 1)) ** 2;
+    const cx = W / 2, cy = disco.by, L = Math.hypot(W, H) * 1.1;
+    lc.globalCompositeOperation = 'lighter';
+    const g = lc.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.85);
+    g.addColorStop(0, rgb(DISCO[bar % DISCO.length], e * (0.2 + 0.08 * p)));
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    lc.fillStyle = g;
+    lc.fillRect(0, 0, W, H);
+    [[0.03, -0.02, 0.62, 0.8], [0.97, -0.02, 0.38, 0.8], [0.2, 1.02, 0.62, 0.15], [0.8, 1.02, 0.38, 0.15]].forEach(([ox, oy, tx, ty], i) => {
+      const x = ox * W, y = oy * H, a = Math.atan2(ty * H - y, tx * W - x) + Math.sin(s * (0.9 + i * 0.23) + i * 1.9) * 0.45, w = 0.075, c = DISCO[(i * 2 + bar) % DISCO.length];
+      const bg = lc.createRadialGradient(x, y, 0, x, y, L);
+      bg.addColorStop(0, rgb(c, e * (0.5 + 0.15 * p)));
+      bg.addColorStop(1, rgb(c, 0));
+      lc.fillStyle = bg;
+      lc.beginPath();
+      lc.moveTo(x, y);
+      lc.lineTo(x + Math.cos(a - w) * L, y + Math.sin(a - w) * L);
+      lc.lineTo(x + Math.cos(a + w) * L, y + Math.sin(a + w) * L);
+      lc.closePath();
+      lc.fill();
+    });
+    if (!speck) {
+      speck = document.createElement('canvas');
+      speck.width = speck.height = 32;
+      const sg = speck.getContext('2d'), rg = sg.createRadialGradient(16, 16, 0, 16, 16, 16);
+      rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.35, 'rgba(255,255,255,.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      sg.fillStyle = rg; sg.fillRect(0, 0, 32, 32);
+    }
+    const rot = still ? 0.4 : s * 0.7, RX = Math.max(W, H) * 0.8, RY = H * 0.85;
+    for (const k of disco.specks) {
+      const a = k.th + rot, d = Math.cos(a);
+      if (d < 0.05) continue;
+      const r = k.r * (0.55 + 0.45 * d);
+      lc.globalAlpha = e * Math.min(1, d * 2.5) * (still ? 0.8 : 0.7 + 0.3 * Math.sin(s * 5 + k.th * 7));
+      lc.drawImage(speck, cx + Math.sin(a) * Math.cos(k.ph) * RX - r * 2, cy + Math.sin(k.ph) * RY - r * 2, r * 4, r * 4);
+    }
+    lc.globalAlpha = 1;
+  }
+
+  function drawFloor() {
+    const e = disco.env, b = still ? 0 : disco.beat, bi = Math.floor(b), p = still ? 1 : (1 - (b - bi)) ** 2, pat = Math.floor(bi / 4) % 3;
+    const vy = H * 0.6, yb = H * 1.06, cw = W < 600 ? W / 6 : Math.min(W / 9, 150), Z = [1, 1.4, 1.85, 2.4, 3], C = Math.ceil(1.5 * W / cw) + 1;
+    const X = (i, z) => W / 2 + i * cw / z, Y = z => vy + (yb - vy) / z, k = 0.88;
+    for (let r = 0; r < Z.length - 1; r++) {
+      const y0 = Y(Z[r]), y1 = Y(Z[r + 1]), my = (y0 + y1) / 2;
+      for (let c = -C; c < C; c++) {
+        const a = X(c, Z[r]), a2 = X(c + 1, Z[r]), f2 = X(c + 1, Z[r + 1]), f = X(c, Z[r + 1]);
+        if (Math.max(f, f2) < 0 || Math.min(f, f2) > W) continue;
+        const on = pat === 0 ? hash(c, r, bi) < 0.4 : pat === 1 ? (c + r + bi) % 2 === 0 : ((c - r + bi) % 4 + 4) % 4 === 0;
+        const mx = (a + a2 + f + f2) / 4;
+        ctx.beginPath();
+        ctx.moveTo(mx + (a - mx) * k, my + (y0 - my) * k);
+        ctx.lineTo(mx + (a2 - mx) * k, my + (y0 - my) * k);
+        ctx.lineTo(mx + (f2 - mx) * k, my + (y1 - my) * k);
+        ctx.lineTo(mx + (f - mx) * k, my + (y1 - my) * k);
+        ctx.closePath();
+        ctx.fillStyle = on ? rgb(DISCO[Math.floor(hash(c, r, bi + 50) * DISCO.length)], e * (0.6 + 0.4 * p)) : `rgba(255,255,255,${(0.06 * e).toFixed(3)})`;
+        ctx.fill();
       }
     }
-    const end = storm.heap.length - 1;
-    for (const b of storm.buns) {
-      if (b.land) continue;
-      b.vy += 900 * dt; b.y += b.vy * dt; b.r += b.vr * dt;
-      if (storm.drain) continue;
-      const half = b.w * 0.38, c0 = clamp(Math.floor((b.x - half) / storm.col), 0, end), c1 = clamp(Math.floor((b.x + half) / storm.col), 0, end);
-      let top = H;
-      for (let c = c0; c <= c1; c++) top = Math.min(top, storm.heap[c]);
-      const hb = b.w * AR * 0.42;
-      if (b.y + hb < top) continue;
-      b.y = top - hb; b.land = true;
-      b.r = Math.round(b.r / Math.PI) * Math.PI + R(-0.3, 0.3);
-      const nt = Math.max(H * 0.3, top - b.w * AR * 0.6);
-      for (let c = Math.max(0, c0 - 2); c <= Math.min(end, c1 + 2); c++) storm.heap[c] = Math.min(storm.heap[c], c < c0 || c > c1 ? nt + b.w * AR * 0.5 : nt);
-      if (now - plopT > 90 && Math.random() < 0.3) { plopT = now; snd.plop(0.12); }
+  }
+
+  function drawBall(cx, by, r) {
+    const s = disco.t, bar = Math.floor(disco.beat / 4);
+    let y = by;
+    if (!still && s < 0.8) y = -r * 2 + (by + r * 2) * backOut(clamp(s / 0.8, 0, 1));
+    else if (!still && s > DUR - 0.5) y = by - (by + r * 3) * ((s - DUR + 0.5) / 0.5) ** 2;
+    ctx.save();
+    if (still) ctx.globalAlpha = disco.env;
+    ctx.strokeStyle = 'rgba(249,243,232,.5)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, y - r); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#3A3550'; ctx.fill();
+    ctx.save(); ctx.clip();
+    const rot = still ? 0.5 : s * 1.4, rows = 8, P = (la, lo) => [cx + r * Math.cos(la) * Math.sin(lo), y - r * Math.sin(la)];
+    ctx.strokeStyle = 'rgba(20,12,30,.55)'; ctx.lineWidth = 0.8;
+    for (let i = 0; i < rows; i++) {
+      const a0 = -Math.PI / 2 + Math.PI * i / rows, a1 = a0 + Math.PI / rows, am = (a0 + a1) / 2, n = Math.max(4, Math.round(18 * Math.cos(am))), hw = Math.PI / n;
+      for (let j = 0; j < n; j++) {
+        const m = ((rot + (2 * j + 1) * hw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+        if (Math.abs(m) >= Math.PI / 2) continue;
+        const o0 = Math.max(-Math.PI / 2, m - hw), o1 = Math.min(Math.PI / 2, m + hw), h = hash(i, j, 3);
+        const lit = clamp(-0.45 * Math.cos(am) * Math.sin(m) + 0.55 * Math.sin(am) + 0.7 * Math.cos(am) * Math.cos(m), 0, 1), v = Math.round(70 + 150 * lit + 35 * h);
+        ctx.fillStyle = lit > 0.9 && h > 0.5 ? '#FFFFFF' : h > 0.86 ? rgb(DISCO[(j + bar) % DISCO.length], 0.9) : `rgb(${v},${v},${Math.min(255, v + 18)})`;
+        ctx.beginPath();
+        ctx.moveTo(...P(a0, o0)); ctx.lineTo(...P(a0, o1)); ctx.lineTo(...P(a1, o1)); ctx.lineTo(...P(a1, o0));
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
     }
-    storm.buns = storm.buns.filter(b => b.y - b.w < H + 20);
-    if (storm.drain && !storm.buns.length) { storm.on = false; root.classList.remove('storm'); }
+    ctx.restore();
+    const sh = ctx.createRadialGradient(cx - r * 0.35, y - r * 0.35, r * 0.1, cx, y, r);
+    sh.addColorStop(0, 'rgba(255,255,255,.25)'); sh.addColorStop(0.6, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(10,5,20,.45)');
+    ctx.fillStyle = sh;
+    ctx.beginPath(); ctx.arc(cx, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = '#FFB43F'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(cx - r * 0.2, y - r * 1.18, r * 0.4, r * 0.26, 3); ctx.fill(); ctx.stroke();
+    const gs = r * 0.32 * (still ? 1 : 0.6 + 0.4 * Math.sin(s * 9)), gx = cx - r * 0.45, gy = y - r * 0.5;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const rr = i % 2 ? gs * 0.22 : gs, q = i * Math.PI / 4; ctx.lineTo(gx + Math.cos(q) * rr, gy + Math.sin(q) * rr); }
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
   }
 
   function resize() {
@@ -273,7 +446,8 @@
     plate.y = H - Math.max(70, H * 0.11);
     plate.x = clamp(plate.x || W / 2, plate.w / 2, W - plate.w / 2);
     if (sprites.length) ambFill();
-    if (storm.on && storm.heap) { storm.drain = true; for (const b of storm.buns) b.land = false; }
+    lights.width = W; lights.height = H;
+    if (disco.on) fitDisco();
     if (mod && mod.resize) mod.resize();
   }
 
@@ -294,7 +468,7 @@
     const game = G = { id, t: 0, next: 0.7, score: 0, lives: 3, streak: 0, slow: 0, buns: [], token: null };
     api({ action: 'start', game: id }).then(d => { game.token = d.token; }).catch(() => {});
     plate.x = W / 2; plate.bump = 0; plate.shake = 0;
-    if (storm.on) { storm.drain = true; for (const b of storm.buns) b.land = false; }
+    discoOff();
     root.classList.add('playing');
     over.hidden = true; pauseEl.hidden = true; hud.hidden = false;
     scoreEl.textContent = '0'; statEl.hidden = true; statEl.classList.remove('warn');
@@ -439,10 +613,10 @@
     G.buns = G.buns.filter(b => b.st !== 9);
   }
 
-  function drawBun(b, s, a) {
+  function drawBun(b, s, a, dy = 0, dr = 0) {
     ctx.save();
     ctx.globalAlpha = a;
-    ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.scale(b.f * s, s);
+    ctx.translate(b.x, b.y + dy); ctx.rotate(b.r + dr); ctx.scale(b.f * s, s);
     ctx.drawImage(b.s, -b.w / 2, -b.w * AR / 2, b.w, b.w * AR);
     ctx.restore();
   }
@@ -496,7 +670,7 @@
       if (!still) b.x += Math.sin(t / 1000 * 0.6 + b.ph) * 8 * dt;
       if (b.y - b.w > H) ambSpawn(b, true);
     }
-    if (storm.on) updateStorm(dt);
+    if (disco.on) discoTick(t);
     if (G && !mod && !paused) updateGame(dt);
     if (mod && !paused) mod.update(dt);
     for (const c of crumbs) { c.t += dt; c.vy += 900 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.vr * dt; }
@@ -506,11 +680,12 @@
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    if (disco.on && disco.env > 0.002) { drawFloor(); for (const [x, y, r] of disco.balls) drawBall(x, y, r); }
+    const hop = disco.on && !still ? disco.env : 0;
     if (ambA > 0.01) for (const b of amb) {
-      const k = b.die ? 1 - b.die / 0.25 : 1;
-      drawBun(b, (1 - 0.1 * b.pop) * (0.6 + 0.4 * k), ambA * k);
+      const k = b.die ? 1 - b.die / 0.25 : 1, q = hop * Math.sin(Math.PI * disco.beat) * b.f;
+      drawBun(b, (1 - 0.1 * b.pop) * (0.6 + 0.4 * k), ambA * k, -Math.abs(q) * b.w * 0.15, q * 0.35);
     }
-    for (const b of storm.buns) drawBun(b, 1, 1);
     if (G && !mod) {
       if (G.slow > 0) {
         const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75);
@@ -650,7 +825,7 @@
     if (mode === 'idle') {
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         typed = (typed + e.key.toLowerCase()).slice(-3);
-        if (typed === 'bmo') { typed = ''; startStorm(); }
+        if (typed === 'bmo') { typed = ''; startDisco(); }
       }
       return;
     }
@@ -750,7 +925,7 @@
     const tnow = performance.now();
     taps = tnow - tapT > 1200 ? 1 : taps + 1;
     tapT = tnow;
-    if (taps >= 10) { taps = 0; startStorm(); }
+    if (taps >= 10) { taps = 0; startDisco(); }
     snd.plop(0.3);
     if (still) return;
     squish();
@@ -867,6 +1042,7 @@
   };
   tracks.forEach(t => t.addEventListener('click', () => cue(t)));
   tune.addEventListener('play', mark);
+  tune.addEventListener('play', hush);
   tune.addEventListener('pause', mark);
   tune.addEventListener('timeupdate', showT);
   tune.addEventListener('durationchange', showT);
