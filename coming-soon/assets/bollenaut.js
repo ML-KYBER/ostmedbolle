@@ -162,7 +162,7 @@ export function create(canvas, still, url, hooks = {}) {
     for (const s of shards) {
       s.m.visible = true;
       s.m.position.copy(sunPos);
-      s.v.set(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize().addScaledVector(toCam, 1.3).normalize().multiplyScalar(30 + Math.random() * 40);
+      s.v.set(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize().addScaledVector(toCam, 1.3).normalize().multiplyScalar(20 + Math.random() * 28);
       s.r.set(Math.random() * 6 - 3, Math.random() * 6 - 3, Math.random() * 6 - 3);
       s.m.scale.setScalar(sunR * (0.25 + Math.random() * 0.5));
       s.m.material.opacity = 1;
@@ -251,14 +251,14 @@ export function create(canvas, still, url, hooks = {}) {
     last = now;
     const k = still ? 0.35 : 1, asp = camera.aspect, hw = 6 * Math.tan(THREE.MathUtils.degToRad(21)) * Math.min(asp, 1.8);
     stars.material.uniforms.uTime.value = t;
-    stars.material.uniforms.uFade.value = smooth(run / 1.2);
+    stars.material.uniforms.uFade.value = smooth(run / 1.8);
     dust.material.opacity = 0.32 * smooth(run / 2);
     dust.rotation.y += dt * 0.012;
     dust.rotation.x += dt * 0.005;
     if (seq < 2) corona.scale.setScalar(11 * (1 + 0.04 * Math.sin(t * 0.8)));
-    if (!seq && born > 0 && now - born > 2600 && run > 4.2) { seq = 1; seqAt = run; launch(); }
+    if (!seq && born > 0 && now - born > 3500 && run > 6.5) { seq = 1; seqAt = run; launch(); }
     if (seq === 1) {
-      const u = Math.min(1, (run - seqAt) / 2.6);
+      const u = Math.min(1, (run - seqAt) / 3.8);
       rock.position.lerpVectors(from, sunPos, Math.pow(u, 1.7));
       rock.rotation.x += dt * 2.1;
       rock.rotation.y += dt * 1.4;
@@ -272,22 +272,22 @@ export function create(canvas, still, url, hooks = {}) {
       tSz.needsUpdate = true;
       if (u >= 1) { seq = 2; hitAt = run; rock.visible = false; boom(); }
     } else if (seq === 2) {
-      const b = run - hitAt, e = 1 - Math.pow(1 - Math.min(1, b / 0.7), 3);
+      const b = run - hitAt, e = 1 - Math.pow(1 - Math.min(1, b / 1.1), 3);
       sun.scale.setScalar(sunR * (1 + 2.8 * e));
       halo.scale.setScalar(5.5 * (1 + 5 * e));
       corona.scale.setScalar(11 * (1 + 7 * e));
       corona.material.opacity = 0.55 + 0.45 * e;
-      core.material.color.lerpColors(SUN, WHITE, Math.min(1, b * 3));
+      core.material.color.lerpColors(SUN, WHITE, Math.min(1, b * 2));
       sunLight.intensity = 0.9 + 4 * e;
       ring.quaternion.copy(camera.quaternion);
       ring.scale.setScalar(sunR * (1.2 + 26 * e));
-      ring.material.opacity = Math.max(0, 1 - b / 1.1);
+      ring.material.opacity = Math.max(0, 1 - b / 1.7);
       for (const sh of shards) {
         sh.m.position.addScaledVector(sh.v, dt);
         sh.m.rotation.x += sh.r.x * dt;
         sh.m.rotation.y += sh.r.y * dt;
         sh.m.rotation.z += sh.r.z * dt;
-        sh.m.material.opacity = Math.max(0, 1 - b / 1.6);
+        sh.m.material.opacity = Math.max(0, 1 - b / 2.4);
       }
     }
     for (let i = 0; i < tLife.count; i++) if (tLife.array[i] > 0) tLife.array[i] = Math.max(0, tLife.array[i] - dt / 0.75);
@@ -331,9 +331,9 @@ export function create(canvas, still, url, hooks = {}) {
       if (o >= 1) { solid = true; for (const m of mats) { m.transparent = false; m.needsUpdate = true; } }
     }
 
-    const amp = 0.265 * Math.min(1, asp) * k, az = (Math.sin(t * 0.13) * 0.55 + Math.sin(t * 0.071 + 1.0) * 0.28) * amp, el = Math.sin(t * 0.09 + 0.5) * 0.08 * k, rad = 6 + 4 * (1 - smooth(run / 2.4));
+    const amp = 0.265 * Math.min(1, asp) * k, az = (Math.sin(t * 0.13) * 0.55 + Math.sin(t * 0.071 + 1.0) * 0.28) * amp, el = Math.sin(t * 0.09 + 0.5) * 0.08 * k, rad = 6 + 4 * (1 - smooth(run / 3.2));
     camera.position.set(Math.sin(az) * Math.cos(el) * rad, Math.sin(el) * rad, Math.cos(az) * Math.cos(el) * rad);
-    if (seq === 2 && !still) { const sh = Math.max(0, 1 - (run - hitAt) / 0.8) ** 2 * 0.2; camera.position.x += Math.sin(run * 71) * sh; camera.position.y += Math.cos(run * 83) * sh; }
+    if (seq === 2 && !still) { const sh = Math.max(0, 1 - (run - hitAt) / 1.2) ** 2 * 0.2; camera.position.x += Math.sin(run * 71) * sh; camera.position.y += Math.cos(run * 83) * sh; }
     look.lerp(holder.position.clone().multiplyScalar(0.2), Math.min(1, dt * 1.5));
     camera.lookAt(look);
     renderer.render(scene, camera);

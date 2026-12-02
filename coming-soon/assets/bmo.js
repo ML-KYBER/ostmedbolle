@@ -1119,7 +1119,8 @@
     footEl.inert = true;
     root.classList.add('in-space');
     history.pushState({ bollenaut: 1 }, '');
-    spaceT = setTimeout(() => { spaceFull = true; }, still ? 0 : 950);
+    spaceT = setTimeout(() => { spaceFull = true; }, still ? 0 : 1250);
+    inkMark();
     loadSpace().then(m => {
       if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace });
       if (!spaceOn) return;
@@ -1141,10 +1142,10 @@
     footEl.inert = false;
     spaceT = setTimeout(() => {
       space.hidden = true;
-      space.classList.remove('shutting', 'ready', 'boom', 'calm', 'fade');
+      space.classList.remove('shutting', 'ready', 'boom', 'calm', 'fade', 'marked', 'swap');
       if (spaceApp) spaceApp.stop();
       root.classList.remove('in-space');
-    }, still ? 0 : 760);
+    }, still ? 0 : 900);
     if (!popped && history.state && history.state.bollenaut) history.back();
     naut.focus({ preventScroll: true });
   };
@@ -1156,17 +1157,35 @@
     spaceBoom.forEach(clearTimeout);
     spaceBoom = [];
     space.hidden = true;
-    space.classList.remove('open', 'shutting', 'ready', 'boom', 'calm', 'fade');
+    space.classList.remove('open', 'shutting', 'ready', 'boom', 'calm', 'fade', 'marked', 'swap');
     if (spaceApp) spaceApp.stop();
     root.classList.remove('in-space');
     crew.main.inert = false;
     footEl.inert = false;
     if (history.state && history.state.bollenaut) history.back();
     naut.focus({ preventScroll: true });
-    if (still) return;
-    squish();
-    const r = logo.getBoundingClientRect();
-    logoCrumbs(r.width / 2, r.height / 2, 24, 1.6);
+    if (!still) squish();
+  };
+  let inked = false;
+  const inkMark = () => {
+    if (inked) return;
+    inked = true;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 640;
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0, 640, 640);
+      const d = g.getImageData(0, 0, 640, 640), px = d.data;
+      for (let i = 0; i < px.length; i += 4) {
+        const m = (px[i] - (px[i + 1] + px[i + 2]) / 2) / 255;
+        px[i + 3] = Math.round(clamp((m - 0.18) / 0.35, 0, 1) * px[i + 3]);
+        px[i] = 43; px[i + 1] = 29; px[i + 2] = 20;
+      }
+      g.putImageData(d, 0, 0);
+      $('.space-mark .ink').src = c.toDataURL('image/png');
+    };
+    img.src = 'assets/bmo-logo.webp';
   };
   function boomSpace(x, y) {
     if (!spaceOn) return;
@@ -1175,7 +1194,17 @@
     space.style.setProperty('--bx', `${Math.round(x)}px`);
     space.style.setProperty('--by', `${Math.round(y)}px`);
     space.classList.add('boom');
-    spaceBoom = [setTimeout(() => space.classList.add('calm'), 1050), setTimeout(landHome, 1950)];
+    spaceBoom = [
+      setTimeout(() => space.classList.add('marked'), 1300),
+      setTimeout(() => {
+        const m = $('.space-mark').getBoundingClientRect(), l = $('.logo img').getBoundingClientRect();
+        space.style.setProperty('--sx', `${Math.round(l.left + l.width / 2 - innerWidth / 2)}px`);
+        space.style.setProperty('--sy', `${Math.round(l.top + l.height / 2 - innerHeight / 2)}px`);
+        space.style.setProperty('--ss', (l.width / (m.width || 1)).toFixed(4));
+        space.classList.add('swap', 'calm');
+      }, 3500),
+      setTimeout(landHome, 5150)
+    ];
   }
   if (history.state && history.state.bollenaut) history.replaceState(null, '');
   for (const ev of ['pointerenter', 'focus', 'touchstart']) naut.addEventListener(ev, () => { loadSpace().catch(() => {}); }, { passive: true });
