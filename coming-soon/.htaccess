@@ -5,6 +5,7 @@ RewriteRule ^ https://ostmedbolle.dk%{REQUEST_URI} [L,R=301]
 RewriteRule (^|/)\.(?!well-known/) - [F]
 RewriteRule \.(md|py|sh|bak|old|orig|swp|log|sql|ini|env|lock)$ - [F,NC]
 
+ErrorDocument 404 https://ostmedbolle.dk/
 AddDefaultCharset UTF-8
 
 <IfModule mod_headers.c>
