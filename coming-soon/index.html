@@ -72,7 +72,8 @@ p{color:var(--ink-soft);max-width:26rem}
 .btn{display:inline-flex;align-items:center;gap:.6rem;padding:.85rem 1.4rem;background:var(--orange);color:var(--ink);font-family:inherit;font-weight:700;font-size:1.0625rem;line-height:1.2;text-decoration:none;border:2px solid var(--ink);border-radius:999px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
 .btn.play{background:var(--cheese)}
 .btn.alt{background:var(--paper)}
-.btn.naut{background:#141a33;color:var(--paper)}
+.btn.naut{background:radial-gradient(circle at 14% 28%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 31% 74%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 63% 22%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 86% 66%,#fff 0 .8px,transparent 1.4px),linear-gradient(110deg,#2A1B6B,#6A2BC9 40%,#C2349A 75%,#FF632C);background-size:100% 100%,100% 100%,100% 100%,100% 100%,180% 100%;background-position:0 0,0 0,0 0,0 0,0 0;color:var(--paper);transition:transform .15s,box-shadow .15s,background-position .6s}
+.btn.naut:hover{background-position:0 0,0 0,0 0,0 0,100% 0}
 .btn.naut svg{color:var(--cheese)}
 .in-space{overflow:hidden}
 .space{position:fixed;inset:0;z-index:20;width:100%;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(110% 80% at 22% 18%,rgba(44,62,120,.55),transparent 60%),radial-gradient(90% 70% at 82% 86%,rgba(86,40,110,.45),transparent 62%),radial-gradient(60% 50% at 60% 40%,rgba(20,30,70,.5),transparent 70%),#03040a;clip-path:circle(0 at var(--cx,50%) var(--cy,50%));transition:clip-path 1.25s cubic-bezier(.76,0,.24,1);touch-action:none;-webkit-user-select:none;user-select:none}
@@ -237,7 +238,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (max-width:30rem){main .actions{flex-direction:column;align-items:center}main .actions .btn{width:min(100%,17rem);justify-content:center}}
 @media (min-width:48rem){body{padding:2.5rem}main{gap:clamp(1.5rem,4svh,2.5rem)}.sticker{font-size:1.6rem}}
-@media (prefers-reduced-motion:reduce){.intro{display:none}.logo img{animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}.plist,.plist *,.plist::backdrop{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.intro{display:none}.logo img{animation:none}.logo,.logo.squish{transition:none;animation:none}.btn,.btn.naut{transition:none}.plist,.plist *,.plist::backdrop{animation:none!important}}
 @view-transition{navigation:auto}
 .from-deck .intro{display:none}
 .logo img{view-transition-name:bmo-logo}
