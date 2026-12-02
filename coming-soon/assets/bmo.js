@@ -1040,7 +1040,7 @@
         { transform: 'translateY(0px) scale(1.12,.86)', opacity: 1, filter: 'blur(0px)', offset: 0.5, easing: 'cubic-bezier(.3,.7,.4,1)' },
         { transform: `translateY(${-fs * 0.05}px) scale(.97,1.03)`, opacity: 1, filter: 'blur(0px)', offset: 0.75 },
         { transform: 'none', opacity: 1, filter: 'blur(0px)' }
-      ], { duration: out ? 620 : 760, delay: out ? d * 28 : 380 + d * 40, fill: out ? 'forwards' : 'backwards' });
+      ], { duration: out ? 560 : 700, delay: out ? d * 24 : 300 + d * 34, fill: out ? 'forwards' : 'backwards' });
     });
     if (out) Promise.all(flyA.map(a => a.finished)).then(() => { if (inl) crew.h1.style.visibility = 'hidden'; }).catch(() => {});
   };
