@@ -311,7 +311,7 @@
       letters.forEach((d, j) => hopChar(d, Math.max(0.35, 1 - Math.abs(j - i) * 0.07), Math.abs(j - i) * 45));
     });
   });
-  const theme = $('meta[name="theme-color"]'), modeBtn = $('.mode'), logos = document.querySelectorAll('.logo img, .space-mark .real');
+  const theme = $('meta[name="theme-color"]'), modeBtn = $('.mode'), logos = document.querySelectorAll('.logo img');
   let theme0 = theme ? theme.content : '';
   const setMode = dark => {
     root.classList.toggle('dark', dark);
