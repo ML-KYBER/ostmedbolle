@@ -1215,19 +1215,18 @@
   let sayT = 0;
   const unsay = () => {
     clearTimeout(sayT);
-    sayBox.classList.remove('gone', 'done');
-    for (const c of sayChars) c.classList.remove('on', 'last');
+    sayBox.classList.remove('gone');
+    for (const c of sayChars) c.classList.remove('on');
   };
   const typeSay = () => {
     unsay();
-    if (still) { for (const c of sayChars) c.classList.add('on'); sayChars[sayChars.length - 1].classList.add('last'); sayBox.classList.add('done'); return; }
+    if (still) { for (const c of sayChars) c.classList.add('on'); return; }
     let i = 0;
     const next = () => {
       if (!spaceOn) return;
-      if (i) sayChars[i - 1].classList.remove('last');
       const c = sayChars[i++];
-      c.classList.add('on', 'last');
-      if (i >= sayChars.length) { sayBox.classList.add('done'); return; }
+      c.classList.add('on');
+      if (i >= sayChars.length) return;
       sayT = setTimeout(next, c.textContent === ',' ? 420 : c.textContent === ' ' ? 90 : 45 + Math.random() * 45);
     };
     sayT = setTimeout(next, 1700);
