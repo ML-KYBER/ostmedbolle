@@ -76,9 +76,27 @@ p{color:var(--ink-soft);max-width:26rem}
 .btn.naut:hover{background-position:0 0,0 0,0 0,0 0,100% 0}
 .btn.naut svg{color:var(--cheese)}
 .in-space{overflow:hidden}
-.space{position:fixed;inset:0;z-index:20;width:100%;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(110% 80% at 22% 18%,rgba(44,62,120,.55),transparent 60%),radial-gradient(90% 70% at 82% 86%,rgba(86,40,110,.45),transparent 62%),radial-gradient(60% 50% at 60% 40%,rgba(20,30,70,.5),transparent 70%),#03040a;clip-path:circle(0 at var(--cx,50%) var(--cy,50%));transition:clip-path 1.25s cubic-bezier(.76,0,.24,1);touch-action:none;-webkit-user-select:none;user-select:none}
-.space.open{clip-path:circle(150vmax at var(--cx,50%) var(--cy,50%))}
-.space.shutting{transition-duration:.9s}
+.space{position:fixed;inset:0;z-index:20;width:100%;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(110% 80% at 22% 18%,rgba(44,62,120,.55),transparent 60%),radial-gradient(90% 70% at 82% 86%,rgba(86,40,110,.45),transparent 62%),radial-gradient(60% 50% at 60% 40%,rgba(20,30,70,.5),transparent 70%),#03040a;translate:0 calc(-1 * var(--pan,190vh));transition:translate 1.7s cubic-bezier(.7,0,.25,1);touch-action:none;-webkit-user-select:none;user-select:none}
+.space.open{translate:none}
+.sky{position:fixed;left:0;right:0;top:calc(-1 * var(--sky,90vh));z-index:19;height:var(--sky,90vh);visibility:hidden;pointer-events:none;background:linear-gradient(#03040a,#120a28 16%,#33185a 32%,#7a2a8a 48%,#c93a78 62%,#FF632C 76%,#FFB43F 88%,#F9F3E8)}
+.sky::before{content:"";position:absolute;left:-10%;right:-10%;top:0;bottom:0;background:radial-gradient(38% 6% at 18% 74%,rgba(255,249,238,.9),rgba(255,249,238,0) 70%),radial-gradient(26% 4.5% at 74% 63%,rgba(255,249,238,.7),rgba(255,249,238,0) 70%),radial-gradient(48% 7% at 62% 87%,rgba(255,249,238,.9),rgba(255,249,238,0) 70%),radial-gradient(22% 3.5% at 36% 52%,rgba(255,226,206,.45),rgba(255,226,206,0) 70%)}
+.sky::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 7%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 37% 14%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 58% 4%,#fff 0 1.1px,transparent 1.7px),radial-gradient(circle at 81% 18%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 93% 8%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 26% 25%,rgba(255,255,255,.7) 0 .8px,transparent 1.4px),radial-gradient(circle at 69% 29%,rgba(255,255,255,.6) 0 .8px,transparent 1.4px)}
+.bars{position:fixed;inset:0;z-index:25;visibility:hidden;pointer-events:none}
+.bars::before,.bars::after{content:"";position:absolute;left:0;right:0;height:clamp(2.75rem,11vh,6.5rem);background:#000;transition:translate .8s cubic-bezier(.2,.8,.2,1)}
+.bars::before{top:0;translate:0 -101%}
+.bars::after{bottom:0;translate:0 101%}
+.in-space .sky,.in-space .bars{visibility:visible}
+.cine .bars::before,.cine .bars::after{translate:none}
+.in-space :is(main,footer,.rain){transition:opacity .35s,visibility .35s,translate 1.7s cubic-bezier(.7,0,.25,1),scale 1.1s cubic-bezier(.45,0,.55,1)}
+.in-space .sky,.in-space .sky::before{transition:translate 1.7s cubic-bezier(.7,0,.25,1)}
+.lift main{scale:1.06}
+.lift:not(.pan) :is(main,footer,.rain){animation:rumble .11s linear infinite}
+.pan :is(main,footer,.rain,.sky){translate:0 var(--pan,190vh)}
+.pan .sky::before{translate:0 calc(var(--sky,90vh) * .5)}
+.land :is(main,footer,.rain){transition-duration:.35s,.35s,1.1s,1.1s}
+.land .sky,.land .sky::before,.land .space{transition-duration:1.1s}
+.cut :is(main,footer,.rain,.sky,.space),.cut .sky::before{transition:none!important}
+@keyframes rumble{0%,100%{translate:0 0}20%{translate:-2px 1px}40%{translate:1.5px -1.5px}60%{translate:-1px 2px}80%{translate:2px -.5px}}
 .space canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab;opacity:0;transition:opacity 1.4s .25s}
 .space canvas.grab{cursor:grabbing}
 .space.ready canvas{opacity:1}
@@ -107,7 +125,7 @@ p{color:var(--ink-soft);max-width:26rem}
 .space.swap .space-mark .real{opacity:1}
 .space.calm .space-fire::after{opacity:1}
 .space.fade{opacity:0;transition:opacity .8s}
-@media (prefers-reduced-motion:reduce){.space,.space canvas,.space-fire,.space-mark,.space-say{transition:none}.space-fire::before,.space-say .typed span.on,.space-say.done .typed span.last::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.space,.space canvas,.space-fire,.space-mark,.space-say,.sky,.sky::before,.bars::before,.bars::after,.in-space :is(main,footer,.rain){transition:none}.lift:not(.pan) :is(main,footer,.rain){animation:none}.space-fire::before,.space-say .typed span.on,.space-say.done .typed span.last::after{animation:none}}
 .song.on svg{animation:bob .45s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-3px) rotate(-8deg)}}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
@@ -282,6 +300,8 @@ Bolleplaylisten
 </main>
 <footer>Studieprojekt på EK for Bolle med Ost</footer>
 <div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" tabindex="-1" hidden><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">Jeg vil gå uendeligt langt for dig, min BMO</span><span class="typed" aria-hidden="true"></span></p><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div></div>
+<div class="sky" aria-hidden="true"></div>
+<div class="bars" aria-hidden="true"></div>
 <dialog class="plist" id="sange" aria-labelledby="plist-h">
 <div class="card">
 <h2 id="plist-h">Bolleplaylisten</h2>
@@ -353,6 +373,6 @@ Bolleplaylisten
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=17" defer></script>
+<script src="assets/bmo.js?v=18" defer></script>
 </body>
 </html>

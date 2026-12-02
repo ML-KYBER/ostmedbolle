@@ -153,6 +153,25 @@
           stop() { const n = ac.currentTime; bus.gain.setValueAtTime(bus.gain.value, n); bus.gain.linearRampToValueAtTime(0, n + 0.08); setTimeout(() => bus.disconnect(), 200); }
         };
       },
+      lift() {
+        if (!ok()) return;
+        tone('sine', 52, 34, 2.6, 0.45);
+        hiss(2.4, 140, 0.8, 0.4, 0, 'lowpass');
+        const t = ac.currentTime + 0.6, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+        s.buffer = noise;
+        s.loop = true;
+        fl.type = 'bandpass';
+        fl.Q.value = 0.9;
+        fl.frequency.setValueAtTime(180, t);
+        fl.frequency.exponentialRampToValueAtTime(2600, t + 1.3);
+        fl.frequency.exponentialRampToValueAtTime(900, t + 2.2);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.32, t + 1.1);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 2.3);
+        s.connect(fl); fl.connect(g); g.connect(master);
+        s.start(t);
+        s.stop(t + 2.4);
+      },
       boom(c) { if (ok()) { hiss(0.6 + c * 0.6, 260, 0.6, 0.5 + c * 0.3, 0, 'lowpass'); tone('sine', 160, 40, 0.5, 0.5); for (let i = 0; i < 3; i++) hiss(0.08, R(1800, 3200), 1.2, 0.4, 0.05 + i * 0.04); } },
       tone(...a) { if (ok()) tone(...a); },
       hiss(...a) { if (ok()) hiss(...a); },
@@ -1101,7 +1120,7 @@
   $('.quit').addEventListener('click', back);
 
   const naut = $('.naut'), space = $('.space'), spaceGl = $('.space canvas'), footEl = $('footer');
-  let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceBoom = [];
+  let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceTs = [];
   const sayBox = $('.space-say'), sayEl = $('.space-say .typed');
   for (const ch of $('.space-say .sr').textContent) { const c = document.createElement('span'); c.textContent = ch; sayEl.append(c); }
   const sayChars = [...sayEl.children];
@@ -1126,31 +1145,49 @@
     sayT = setTimeout(next, 1700);
   };
   const loadSpace = () => spaceMod || (spaceMod = import(new URL(`assets/bollenaut.js?v=${V}`, location.href).href).catch(err => { spaceMod = null; throw err; }));
+  const snapHome = () => {
+    root.classList.add('cut');
+    root.classList.remove('lift', 'cine', 'pan', 'land');
+    void root.offsetWidth;
+    root.classList.remove('cut');
+    crew.main.style.transformOrigin = '';
+  };
   const openSpace = () => {
     if (spaceOn || mode !== 'idle') return;
     spaceOn = true;
     discoOff();
     clearTimeout(spaceT);
-    const r = naut.getBoundingClientRect();
-    space.style.setProperty('--cx', `${Math.round(r.left + r.width / 2)}px`);
-    space.style.setProperty('--cy', `${Math.round(r.top + r.height / 2)}px`);
-    space.classList.remove('shutting');
+    const r = naut.getBoundingClientRect(), m = crew.main.getBoundingClientRect(), h = innerHeight;
+    root.style.setProperty('--sky', `${Math.round(h * 0.9)}px`);
+    root.style.setProperty('--pan', `${Math.round(h * 1.9)}px`);
+    crew.main.style.transformOrigin = `${Math.round(r.left + r.width / 2 - m.left)}px ${Math.round(r.top + r.height / 2 - m.top)}px`;
+    root.classList.remove('land');
+    space.classList.remove('open', 'boom', 'calm', 'fade', 'marked', 'swap');
     space.hidden = false;
+    root.classList.add('in-space');
     void space.offsetWidth;
-    space.classList.add('open');
     crew.main.inert = true;
     footEl.inert = true;
-    root.classList.add('in-space');
     history.pushState({ bollenaut: 1 }, '');
-    spaceT = setTimeout(() => { spaceFull = true; }, still ? 0 : 1250);
     inkMark();
-    typeSay();
-    loadSpace().then(m => {
-      if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace, launch: () => { clearTimeout(sayT); sayBox.classList.add('gone'); } });
-      if (!spaceOn) return;
-      spaceApp.start();
-      space.classList.add('ready');
-    }).catch(() => {});
+    if (!still) { root.classList.add('lift', 'cine'); snd.lift(); }
+    const go = () => {
+      space.classList.add('open');
+      root.classList.add('pan');
+      loadSpace().then(m => {
+        if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace, launch: () => { clearTimeout(sayT); sayBox.classList.add('gone'); } });
+        if (!spaceOn) return;
+        spaceApp.start();
+        space.classList.add('ready');
+      }).catch(() => {});
+    };
+    if (still) { go(); spaceFull = true; typeSay(); }
+    else spaceTs = [
+      setTimeout(go, 750),
+      setTimeout(typeSay, 1550),
+      setTimeout(() => { spaceFull = true; }, 2450),
+      setTimeout(() => root.classList.remove('cine'), 2800)
+    ];
     space.focus({ preventScroll: true });
   };
   const closeSpace = popped => {
@@ -1158,20 +1195,22 @@
     spaceOn = false;
     spaceFull = false;
     clearTimeout(spaceT);
-    spaceBoom.forEach(clearTimeout);
-    spaceBoom = [];
+    spaceTs.forEach(clearTimeout);
+    spaceTs = [];
     clearTimeout(sayT);
+    root.classList.add('land');
+    root.classList.remove('lift', 'cine', 'pan');
     space.classList.remove('open');
-    space.classList.add('shutting');
     crew.main.inert = false;
     footEl.inert = false;
     spaceT = setTimeout(() => {
       space.hidden = true;
-      space.classList.remove('shutting', 'ready', 'boom', 'calm', 'fade', 'marked', 'swap');
+      space.classList.remove('ready', 'boom', 'calm', 'fade', 'marked', 'swap');
       unsay();
       if (spaceApp) spaceApp.stop();
-      root.classList.remove('in-space');
-    }, still ? 0 : 900);
+      root.classList.remove('in-space', 'land');
+      crew.main.style.transformOrigin = '';
+    }, still ? 0 : 1100);
     if (!popped && history.state && history.state.bollenaut) history.back();
     naut.focus({ preventScroll: true });
   };
@@ -1180,12 +1219,13 @@
     spaceOn = false;
     spaceFull = false;
     clearTimeout(spaceT);
-    spaceBoom.forEach(clearTimeout);
-    spaceBoom = [];
+    spaceTs.forEach(clearTimeout);
+    spaceTs = [];
     space.hidden = true;
-    space.classList.remove('open', 'shutting', 'ready', 'boom', 'calm', 'fade', 'marked', 'swap');
+    space.classList.remove('open', 'ready', 'boom', 'calm', 'fade', 'marked', 'swap');
     unsay();
     if (spaceApp) spaceApp.stop();
+    snapHome();
     root.classList.remove('in-space');
     crew.main.inert = false;
     footEl.inert = false;
@@ -1216,14 +1256,15 @@
   };
   function boomSpace(x, y) {
     if (!spaceOn) return;
-    if (still) { space.classList.add('fade'); spaceBoom = [setTimeout(landHome, 850)]; return; }
+    if (still) { snapHome(); space.classList.add('fade'); spaceTs = [setTimeout(landHome, 850)]; return; }
     snd.boom(1);
     space.style.setProperty('--bx', `${Math.round(x)}px`);
     space.style.setProperty('--by', `${Math.round(y)}px`);
     space.classList.add('boom');
-    spaceBoom = [
+    spaceTs = [
       setTimeout(() => space.classList.add('marked'), 1300),
       setTimeout(() => {
+        snapHome();
         const m = $('.space-mark').getBoundingClientRect(), l = $('.logo img').getBoundingClientRect();
         space.style.setProperty('--sx', `${Math.round(l.left + l.width / 2 - innerWidth / 2)}px`);
         space.style.setProperty('--sy', `${Math.round(l.top + l.height / 2 - innerHeight / 2)}px`);
