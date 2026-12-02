@@ -331,52 +331,59 @@
   let turning = false;
   const turn = async dark => {
     turning = true;
-    const W = innerWidth, H = innerHeight, o = Math.round(Math.min(Math.max(Math.min(W, H) * 0.3, 110), 230)), tiny = 16 / o, sg = dark ? 1 : -1;
-    const r = modeBtn.getBoundingClientRect(), B = [r.left + r.width / 2, r.top + r.height / 2], P = [W * (dark ? 0.2 : 0.8), Math.max(o * 0.7, H * 0.16)];
-    const C1 = [B[0] + (P[0] - B[0]) * 0.25, P[1] - H * 0.1], C2 = [B[0] + (P[0] - B[0]) * 0.1, P[1] - H * 0.08];
-    const pre = new Image();
-    pre.src = `assets/bmo-logo${dark ? '-night' : ''}.webp`;
     const sky = document.createElement('div');
-    sky.className = dark ? 'sky' : 'sky am';
-    sky.setAttribute('aria-hidden', 'true');
-    sky.style.setProperty('--o', `${o}px`);
-    sky.innerHTML = `<i class="glow"></i><i class="orb">${dark ? MOON : SUN}</i>`;
-    const [glow, orb] = sky.children, art = orb.firstChild, rise = { duration: 1600, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'forwards' }, home = { delay: 3000, duration: 900, easing: 'cubic-bezier(.55,0,.35,1)', fill: 'forwards' };
-    glow.style.translate = `${P[0]}px ${P[1]}px`;
-    document.body.append(sky);
-    root.classList.add(dark ? 'dusk' : 'dawn');
-    modeBtn.classList.add('busy');
-    orb.animate(arc(B, C1, P, t => ({ scale: tiny + (1 - tiny) * Math.min(t * 1.5, 1) })), rise);
-    art.animate({ rotate: [`${200 * sg}deg`, '0deg'] }, rise);
-    glow.animate([{ opacity: 0, scale: 0.3, rotate: '0deg' }, { opacity: 1, scale: 1, offset: 0.35 }, { opacity: 1, offset: 0.7 }, { opacity: 0, scale: 1.15, rotate: '50deg' }], { delay: 900, duration: 2600, easing: 'ease-in-out' });
-    if (dark) {
-      const stars = Array.from({ length: Math.round(Math.min(Math.max(W * H / 50000, 10), 26)) }, () => [Math.random() * W, Math.random() * H * 0.78]);
-      stars.sort((a, b) => Math.hypot(a[0] - P[0], a[1] - P[1]) - Math.hypot(b[0] - P[0], b[1] - P[1])).forEach(([x, y], i) => {
-        const s = document.createElement('i');
-        s.className = 'star';
-        s.style.cssText = `translate:${Math.round(x)}px ${Math.round(y)}px;--z:${Math.round(6 + Math.random() * 12)}px;animation-delay:-${(Math.random() * 1.2).toFixed(2)}s`;
-        sky.append(s);
-        s.animate([{ scale: 0, rotate: '-90deg' }, { scale: 1.35, rotate: '0deg', offset: 0.4 }, { scale: 1, rotate: '0deg' }], { delay: 1150 + i / stars.length * 1100 + Math.random() * 150, duration: 650, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' });
-        s.animate({ scale: [1, 0] }, { delay: 3000 + i * 15, duration: 450, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
-      });
+    try {
+      const W = innerWidth, H = innerHeight, o = Math.round(Math.min(Math.max(Math.min(W, H) * 0.3, 110), 230)), tiny = 16 / o, sg = dark ? 1 : -1;
+      const r = modeBtn.getBoundingClientRect(), B = [r.left + r.width / 2, r.top + r.height / 2], P = [W * (dark ? 0.2 : 0.8), Math.max(o * 0.7, H * 0.16)];
+      const C1 = [B[0] + (P[0] - B[0]) * 0.25, P[1] - H * 0.1], C2 = [B[0] + (P[0] - B[0]) * 0.1, P[1] - H * 0.08];
+      const pre = new Image();
+      pre.src = `assets/bmo-logo${dark ? '-night' : ''}.webp`;
+      sky.className = dark ? 'sky' : 'sky am';
+      sky.setAttribute('aria-hidden', 'true');
+      sky.style.setProperty('--o', `${o}px`);
+      sky.innerHTML = html(`<i class="glow"></i><i class="orb">${dark ? MOON : SUN}</i>`);
+      const [glow, orb] = sky.children, art = orb.firstChild, rise = { duration: 1600, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'forwards' }, home = { delay: 3000, duration: 900, easing: 'cubic-bezier(.55,0,.35,1)', fill: 'forwards' };
+      glow.style.translate = `${P[0]}px ${P[1]}px`;
+      document.body.append(sky);
+      root.classList.add(dark ? 'dusk' : 'dawn');
+      modeBtn.classList.add('busy');
+      orb.animate(arc(B, C1, P, t => ({ scale: tiny + (1 - tiny) * Math.min(t * 1.5, 1) })), rise);
+      art.animate({ rotate: [`${200 * sg}deg`, '0deg'] }, rise);
+      glow.animate([{ opacity: 0, scale: 0.3, rotate: '0deg' }, { opacity: 1, scale: 1, offset: 0.35 }, { opacity: 1, offset: 0.7 }, { opacity: 0, scale: 1.15, rotate: '50deg' }], { delay: 900, duration: 2600, easing: 'ease-in-out' });
+      if (dark) {
+        const stars = Array.from({ length: Math.round(Math.min(Math.max(W * H / 50000, 10), 26)) }, () => [Math.random() * W, Math.random() * H * 0.78]);
+        stars.sort((a, b) => Math.hypot(a[0] - P[0], a[1] - P[1]) - Math.hypot(b[0] - P[0], b[1] - P[1])).forEach(([x, y], i) => {
+          const s = document.createElement('i');
+          s.className = 'star';
+          s.style.cssText = `translate:${Math.round(x)}px ${Math.round(y)}px;--z:${Math.round(6 + Math.random() * 12)}px;animation-delay:-${(Math.random() * 1.2).toFixed(2)}s`;
+          sky.append(s);
+          s.animate([{ scale: 0, rotate: '-90deg' }, { scale: 1.35, rotate: '0deg', offset: 0.4 }, { scale: 1, rotate: '0deg' }], { delay: 1150 + i / stars.length * 1100 + Math.random() * 150, duration: 650, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' });
+          s.animate({ scale: [1, 0] }, { delay: 3000 + i * 15, duration: 450, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+        });
+      }
+      const dock = orb.animate(arc(P, C2, B, t => ({ scale: 1 - (1 - tiny) * t * t })), home);
+      art.animate({ rotate: ['0deg', `${200 * sg}deg`] }, home);
+      setTimeout(() => root.classList.remove('dusk', 'dawn'), 3000);
+      const half = logo.animate({ transform: ['translateY(0) rotateY(0deg)', 'translateY(-1.5rem) rotateY(90deg)'] }, { delay: 1200, duration: 420, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards', composite: 'add' });
+      await half.finished;
+      await Promise.race([pre.decode().catch(() => {}), new Promise(res => setTimeout(res, 250))]);
+      setMode(dark);
+      logo.animate({ transform: ['translateY(-1.5rem) rotateY(-90deg)', 'translateY(0) rotateY(0deg)'] }, { duration: 750, easing: 'cubic-bezier(.25,1.6,.45,1)', composite: 'add' });
+      half.cancel();
+      await dock.finished;
+      modeBtn.classList.remove('busy');
+      modeBtn.animate({ scale: [1, 1.35, 0.9, 1] }, { duration: 600, easing: 'ease-out' });
+    } catch (e) {
+      setMode(dark);
+    } finally {
+      sky.remove();
+      root.classList.remove('dusk', 'dawn');
+      modeBtn.classList.remove('busy');
+      turning = false;
     }
-    const dock = orb.animate(arc(P, C2, B, t => ({ scale: 1 - (1 - tiny) * t * t })), home);
-    art.animate({ rotate: ['0deg', `${200 * sg}deg`] }, home);
-    setTimeout(() => root.classList.remove('dusk', 'dawn'), 3000);
-    const half = logo.animate({ transform: ['translateY(0) rotateY(0deg)', 'translateY(-1.5rem) rotateY(90deg)'] }, { delay: 1200, duration: 420, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards', composite: 'add' });
-    await half.finished;
-    await Promise.race([pre.decode().catch(() => {}), new Promise(res => setTimeout(res, 250))]);
-    setMode(dark);
-    logo.animate({ transform: ['translateY(-1.5rem) rotateY(-90deg)', 'translateY(0) rotateY(0deg)'] }, { duration: 750, easing: 'cubic-bezier(.25,1.6,.45,1)', composite: 'add' });
-    half.cancel();
-    await dock.finished;
-    modeBtn.classList.remove('busy');
-    modeBtn.animate({ scale: [1, 1.35, 0.9, 1] }, { duration: 600, easing: 'ease-out' });
-    sky.remove();
-    turning = false;
   };
   modeBtn.addEventListener('click', () => {
-    if (turning) return;
+    if (turning) return void modeBtn.animate({ rotate: ['0deg', '-16deg', '13deg', '-8deg', '0deg'] }, { duration: 420, easing: 'ease-out' });
     const dark = !root.classList.contains('dark');
     store.set('bmo-mode', dark ? 'dark' : 'light');
     if (still) return setMode(dark);
