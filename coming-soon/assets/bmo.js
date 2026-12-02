@@ -41,20 +41,24 @@
 
   const snd = (() => {
     let ac = null, master = null, noise = null, on = store.get('bmo-lyd') !== '0';
-    const init = () => {
-      if (!ac) {
-        const C = window.AudioContext || window.webkitAudioContext;
-        if (!C) return;
-        ac = new C();
-        master = ac.createGain();
-        master.gain.value = on ? 0.5 : 0;
-        master.connect(ac.destination);
-        noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
-        const d = noise.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      }
-      if (ac.state === 'suspended') ac.resume();
+    const make = () => {
+      if (ac) return;
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      ac = new C();
+      master = ac.createGain();
+      master.gain.value = on ? 0.5 : 0;
+      master.connect(ac.destination);
+      noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     };
+    const init = () => {
+      make();
+      if (!ac) return Promise.resolve();
+      return ac.state === 'running' ? Promise.resolve() : ac.resume().catch(() => {});
+    };
+    make();
     const ok = () => ac && on;
     const tone = (type, f0, f1, dur, vol, delay = 0, out = master) => {
       const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
@@ -79,7 +83,7 @@
     return {
       init,
       get on() { return on; },
-      get live() { return ok(); },
+      get live() { return !!ok() && ac.state === 'running'; },
       toggle() {
         on = !on;
         store.set('bmo-lyd', on ? '1' : '0');
@@ -841,7 +845,7 @@
 
   addEventListener('keydown', e => {
     snd.init();
-    if (spaceOn) { breathe(); return; }
+    if (spaceOn) { snd.init().then(breathe); return; }
     if (mode === 'idle') {
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         typed = (typed + e.key.toLowerCase()).slice(-3);
@@ -1192,7 +1196,7 @@
       spaceTs.push(setTimeout(typeSay, still ? 0 : 2650));
       breathe();
     }).catch(bail);
-    for (const ev of ['pointerdown', 'touchend']) space.addEventListener(ev, () => { snd.init(); breathe(); }, { passive: true });
+    for (const ev of ['pointerdown', 'touchend']) space.addEventListener(ev, () => { snd.init().then(breathe); }, { passive: true });
     space.focus({ preventScroll: true });
   };
   let inked = false;
