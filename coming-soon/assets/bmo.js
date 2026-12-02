@@ -276,6 +276,41 @@
   }
 
   const crew = { main: $('main'), h1: $('h1'), img: $('.logo img'), sticker: $('.sticker'), btns: [...document.querySelectorAll('main .btn')] };
+  const letters = (() => {
+    const h = crew.h1, txt = h.textContent.trim(), out = [];
+    h.setAttribute('aria-label', txt);
+    h.textContent = '';
+    txt.split(' ').forEach((word, wi) => {
+      if (wi) h.append(' ');
+      const w = document.createElement('span');
+      w.className = 'w';
+      w.setAttribute('aria-hidden', 'true');
+      for (const ch of word) { const c = document.createElement('span'); c.className = 'ch'; c.textContent = ch; w.append(c); out.push(c); }
+      h.append(w);
+    });
+    return out;
+  })();
+  const hopChar = (c, a, delay) => setTimeout(() => {
+    if (c.classList.contains('hop') && a < 1) return;
+    c.style.setProperty('--a', a.toFixed(2));
+    c.style.setProperty('--r', `${(Math.random() * 18 - 9).toFixed(1)}deg`);
+    c.classList.remove('hop');
+    void c.offsetWidth;
+    c.classList.add('hop');
+  }, delay);
+  letters.forEach((c, i) => {
+    c.addEventListener('animationend', () => c.classList.remove('hop'));
+    c.addEventListener('pointerenter', e => {
+      if (still || e.pointerType !== 'mouse' || c.classList.contains('hop')) return;
+      hopChar(c, 1, 0);
+      if (letters[i - 1]) hopChar(letters[i - 1], 0.45, 70);
+      if (letters[i + 1]) hopChar(letters[i + 1], 0.45, 70);
+    });
+    c.addEventListener('pointerdown', e => {
+      if (still || e.pointerType === 'mouse') return;
+      letters.forEach((d, j) => hopChar(d, Math.max(0.35, 1 - Math.abs(j - i) * 0.07), Math.abs(j - i) * 45));
+    });
+  });
   const theme = $('meta[name="theme-color"]'), theme0 = theme ? theme.content : '';
   const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
   const hash = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };

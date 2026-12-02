@@ -72,6 +72,10 @@ main .actions{margin-top:clamp(.5rem,2.5svh,1.5rem)}
 .logo:hover .sticker{transform:rotate(-15deg) scale(1.1)}
 .crumb{position:absolute;left:0;top:0;width:6px;height:5px;border-radius:2px;pointer-events:none;z-index:2}
 h1{font:400 clamp(3rem,14vw,5.5rem)/.95 'Caveat Brush',cursive;color:var(--orange-dark);letter-spacing:.01em;margin-top:clamp(.5rem,3svh,1.75rem);transition:color .25s,text-shadow .25s}
+h1 .w{display:inline-block;white-space:nowrap}
+h1 .ch{display:inline-block;transform-origin:50% 85%;cursor:default}
+h1 .ch.hop{animation:hop .66s cubic-bezier(.3,.7,.4,1)}
+@keyframes hop{0%{transform:none}22%{transform:translateY(calc(-.22em * var(--a,1))) rotate(var(--r,0deg)) scale(calc(1 - .1 * var(--a,1)),calc(1 + .16 * var(--a,1)));text-shadow:0 calc(.09em * var(--a,1)) 0 var(--cheese)}48%{transform:translateY(0) scale(calc(1 + .13 * var(--a,1)),calc(1 - .13 * var(--a,1)));text-shadow:0 .03em 0 var(--cheese)}72%{transform:translateY(calc(-.05em * var(--a,1))) scale(.98,1.02)}100%{transform:none}}
 p{color:var(--ink-soft);max-width:26rem}
 .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.85rem;margin-top:.5rem}
 .btn{display:inline-flex;align-items:center;gap:.6rem;padding:.85rem 1.4rem;background:var(--orange);color:var(--ink);font-family:inherit;font-weight:700;font-size:1.0625rem;line-height:1.2;text-decoration:none;border:2px solid var(--ink);border-radius:999px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
@@ -121,7 +125,7 @@ p{color:var(--ink-soft);max-width:26rem}
 .landed .sticker{animation:stamp .5s cubic-bezier(.3,1.6,.5,1) .12s backwards}
 @keyframes stamp{0%{opacity:0;scale:2.2}55%{opacity:1;scale:.9}100%{opacity:1;scale:1}}
 .space.fade{opacity:0;transition:opacity .8s}
-@media (prefers-reduced-motion:reduce){.space,.space canvas,.space-fire,.space-mark,.space-say,.pre.enter :is(h1,.btn,footer,.rain){transition:none}.landed .sticker{animation:none}.space-fire::before,.space-say .typed span.on,.space-say.done .typed span.last::after{animation:none}}
+@media (prefers-reduced-motion:reduce){h1 .ch.hop{animation:none}.space,.space canvas,.space-fire,.space-mark,.space-say,.pre.enter :is(h1,.btn,footer,.rain){transition:none}.landed .sticker{animation:none}.space-fire::before,.space-say .typed span.on,.space-say.done .typed span.last::after{animation:none}}
 .song.on svg{animation:bob .45s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-3px) rotate(-8deg)}}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
@@ -350,6 +354,6 @@ Bolleplaylisten
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=29" defer></script>
+<script src="assets/bmo.js?v=30" defer></script>
 </body>
 </html>
