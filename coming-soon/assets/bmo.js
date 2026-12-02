@@ -158,6 +158,52 @@
           stop() { const n = ac.currentTime; bus.gain.setValueAtTime(bus.gain.value, n); bus.gain.linearRampToValueAtTime(0, n + 0.08); setTimeout(() => bus.disconnect(), 200); }
         };
       },
+      breathe() {
+        if (!ok()) return () => {};
+        const out = ac.createGain(), hum = ac.createOscillator(), hg = ac.createGain();
+        out.gain.setValueAtTime(0.0001, ac.currentTime);
+        out.gain.setTargetAtTime(1, ac.currentTime, 0.8);
+        out.connect(master);
+        hum.type = 'sine';
+        hum.frequency.value = 52;
+        hg.gain.value = 0.05;
+        hum.connect(hg);
+        hg.connect(out);
+        hum.start();
+        let alive = true, at = ac.currentTime + 0.5, tm = 0;
+        const cycle = () => {
+          if (!alive) return;
+          const src = ac.createBufferSource(), f = ac.createBiquadFilter(), e = ac.createGain();
+          src.buffer = noise;
+          src.loop = true;
+          f.type = 'bandpass';
+          f.Q.value = 0.8;
+          f.frequency.setValueAtTime(480, at);
+          f.frequency.linearRampToValueAtTime(900, at + 1.1);
+          f.frequency.linearRampToValueAtTime(360, at + 3.0);
+          e.gain.setValueAtTime(0.0001, at);
+          e.gain.exponentialRampToValueAtTime(0.08, at + 0.9);
+          e.gain.exponentialRampToValueAtTime(0.006, at + 1.35);
+          e.gain.exponentialRampToValueAtTime(0.06, at + 1.9);
+          e.gain.exponentialRampToValueAtTime(0.0001, at + 3.2);
+          src.connect(f); f.connect(e); e.connect(out);
+          src.start(at);
+          src.stop(at + 3.3);
+          at += 4.6;
+          tm = setTimeout(cycle, Math.max(100, (at - ac.currentTime - 1) * 1000));
+        };
+        cycle();
+        return () => {
+          if (!alive) return;
+          alive = false;
+          clearTimeout(tm);
+          const n = ac.currentTime;
+          out.gain.cancelScheduledValues(n);
+          out.gain.setTargetAtTime(0.0001, n, 0.25);
+          hum.stop(n + 1.5);
+          setTimeout(() => out.disconnect(), 1800);
+        };
+      },
       lift() {
         if (!ok()) return;
         tone('sine', 52, 34, 2.6, 0.45);
@@ -1126,7 +1172,7 @@
   $('.quit').addEventListener('click', back);
 
   const naut = $('.naut'), sky = $('.sky'), lens = $('.lens'), space = $('.space'), spaceGl = $('.space canvas'), footEl = $('footer');
-  let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceTs = [], glbPre = null, spaceKey = false;
+  let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceTs = [], glbPre = null, spaceKey = false, hush2 = () => {};
   const sayBox = $('.space-say'), sayEl = $('.space-say .typed');
   for (const ch of $('.space-say .sr').textContent) { const c = document.createElement('span'); c.textContent = ch; sayEl.append(c); }
   const sayChars = [...sayEl.children];
@@ -1197,11 +1243,11 @@
       space.classList.add('open');
       root.classList.add('pan');
     };
-    if (still) { go(); spaceFull = true; deep(true); typeSay(); }
+    if (still) { go(); spaceFull = true; deep(true); typeSay(); hush2 = snd.breathe(); }
     else spaceTs = [
       setTimeout(go, 750),
       setTimeout(typeSay, 1550),
-      setTimeout(() => { spaceFull = true; deep(true); root.classList.remove('cine'); sky.hidden = true; }, 2450),
+      setTimeout(() => { spaceFull = true; deep(true); root.classList.remove('cine'); sky.hidden = true; hush2 = snd.breathe(); }, 2450),
       setTimeout(() => { lens.hidden = true; }, 3300)
     ];
     space.focus({ preventScroll: true });
@@ -1214,6 +1260,7 @@
     spaceTs.forEach(clearTimeout);
     spaceTs = [];
     clearTimeout(sayT);
+    hush2();
     deep(false);
     lens.hidden = true;
     sky.hidden = still;
@@ -1246,6 +1293,7 @@
     space.hidden = true;
     space.classList.remove('open', 'ready', 'boom', 'calm', 'fade', 'marked', 'swap');
     hdrOff();
+    hush2();
     unsay();
     if (spaceApp) spaceApp.stop();
     snapHome();
@@ -1353,6 +1401,7 @@
     space.style.setProperty('--bx', `${Math.round(x)}px`);
     space.style.setProperty('--by', `${Math.round(y)}px`);
     space.classList.add('boom');
+    hush2();
     hdrBoom(x, y);
     spaceTs = [
       setTimeout(() => space.classList.add('marked'), 1300),
