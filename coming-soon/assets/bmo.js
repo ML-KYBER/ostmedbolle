@@ -311,7 +311,25 @@
       letters.forEach((d, j) => hopChar(d, Math.max(0.35, 1 - Math.abs(j - i) * 0.07), Math.abs(j - i) * 45));
     });
   });
-  const theme = $('meta[name="theme-color"]'), theme0 = theme ? theme.content : '';
+  const theme = $('meta[name="theme-color"]'), modeBtn = $('.mode');
+  let theme0 = theme ? theme.content : '';
+  const setMode = dark => {
+    root.classList.toggle('dark', dark);
+    modeBtn.setAttribute('aria-pressed', String(dark));
+    theme0 = dark ? '#141B2F' : '#F9F3E8';
+    if (theme && !root.classList.contains('disco') && !root.classList.contains('deep')) theme.content = theme0;
+    store.set('bmo-mode', dark ? 'dark' : 'light');
+  };
+  modeBtn.setAttribute('aria-pressed', String(root.classList.contains('dark')));
+  modeBtn.addEventListener('click', () => {
+    const dark = !root.classList.contains('dark');
+    if (still || !document.startViewTransition) return setMode(dark);
+    const r = modeBtn.getBoundingClientRect();
+    root.style.setProperty('--mx', `${Math.round(r.left + r.width / 2)}px`);
+    root.style.setProperty('--my', `${Math.round(r.top + r.height / 2)}px`);
+    root.classList.add('flip');
+    document.startViewTransition(() => setMode(dark)).finished.finally(() => root.classList.remove('flip'));
+  });
   const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
   const hash = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
   const backOut = k => 1 + 2.70158 * (k - 1) ** 3 + 1.70158 * (k - 1) ** 2;
