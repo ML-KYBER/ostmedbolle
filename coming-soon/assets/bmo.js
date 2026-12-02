@@ -1174,15 +1174,33 @@
     showT();
   });
   const mark = () => { songBtn.classList.toggle('on', !tune.paused); tracks.forEach(t => t.setAttribute('aria-pressed', String(t === track && !tune.paused))); };
+  const glide = (els, fn) => {
+    const was = still ? [] : els.map(el => el.getBoundingClientRect());
+    fn();
+    if (still) return;
+    els.forEach((el, i) => {
+      const a = was[i], b = el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+      if (Math.abs(dx) + Math.abs(dy) > 0.5) el.animate({ translate: [`${dx}px ${dy}px`, '0px 0px'] }, { duration: 750, easing: 'cubic-bezier(.22,1,.36,1)' });
+    });
+  };
   const cue = t => {
     if (t === track && !tune.paused) return tune.pause();
     if (t !== track) {
+      const li = t.parentElement, cards = !shelf.matches(':modal');
       track = t;
       tune.src = t.dataset.src;
-      for (const li of shelf.querySelectorAll('li.cur')) li.classList.remove('cur');
-      t.parentElement.classList.add('cur');
-      t.parentElement.append(seekEl, times);
-      showT();
+      glide([...shelf.querySelectorAll(cards ? '.track > *' : 'li, .plist-more')], () => {
+        for (const c of shelf.querySelectorAll('li.cur')) c.classList.remove('cur');
+        li.classList.add('cur');
+        li.append(seekEl, times);
+        showT();
+      });
+      if (!still) {
+        if (cards) li.animate([{ scale: '1' }, { scale: '1.05', offset: 0.3 }, { scale: '1' }], { duration: 700, easing: 'cubic-bezier(.3,0,.2,1)' });
+        t.querySelector('i').animate([{ scale: '1' }, { scale: '.82', offset: 0.25 }, { scale: '1.12', offset: 0.6 }, { scale: '1' }], { duration: 550, easing: 'ease-out' });
+        seekEl.animate({ opacity: [0, 1], clipPath: ['inset(-12px 100% -12px -12px)', 'inset(-12px -12px -12px -12px)'] }, { duration: 750, delay: 180, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'backwards' });
+        times.animate({ opacity: [0, 1], translate: ['0 .5rem', '0 0'] }, { duration: 500, delay: 450, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      }
     }
     tune.play().catch(mark);
   };
