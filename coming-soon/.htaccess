@@ -2,6 +2,7 @@ RewriteEngine On
 RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^ https://ostmedbolle.dk%{REQUEST_URI} [L,R=301]
+RewriteRule ^(test-)?pitch(/|$) https://ostmedbolle.dk/ [L,R=302]
 RewriteRule (^|/)\.(?!well-known/) - [F]
 RewriteRule \.(md|py|sh|bak|old|orig|swp|log|sql|ini|env|lock)$ - [F,NC]
 
