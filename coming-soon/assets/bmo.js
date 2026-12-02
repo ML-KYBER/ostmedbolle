@@ -39,40 +39,6 @@
   const mods = {};
   let cur = 'fang', mod = null, paused = false;
 
-  const intro = $('.intro');
-  if (intro && (still || document.documentElement.classList.contains('from-deck'))) intro.remove();
-  else if (intro) {
-    const word = $('.intro-word'), hole = $('.intro-hole');
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      intro.remove();
-      logo.classList.remove('squish'); void logo.offsetWidth; logo.classList.add('squish');
-    };
-    const move = () => {
-      const l = logo.getBoundingClientRect(), w = word.getBoundingClientRect();
-      const cx = l.left + l.width / 2, cy = l.top + l.height / 2;
-      intro.style.setProperty('--ix', `${cx}px`);
-      intro.style.setProperty('--iy', `${cy}px`);
-      word.style.transform = `translate(${cx - (w.left + w.width / 2)}px, ${cy - (w.top + w.height / 2)}px) scale(${(l.width * 0.6) / w.width})`;
-    };
-    const open = fast => {
-      if (intro.classList.contains('out')) return;
-      if (fast) { move(); hole.style.transitionDuration = '.35s'; }
-      intro.classList.add('out');
-      setTimeout(finish, fast ? 380 : 750);
-    };
-    const fonts = document.fonts ? Promise.race([document.fonts.load('400 100px "Caveat Brush"'), new Promise(r => setTimeout(r, 700))]) : Promise.resolve();
-    fonts.then(() => {
-      if (done) return;
-      intro.classList.add('go');
-      setTimeout(() => { if (!intro.classList.contains('out')) move(); }, 650);
-      setTimeout(() => open(false), 1050);
-    });
-    intro.addEventListener('pointerdown', () => open(true));
-  }
-
   const snd = (() => {
     let ac = null, master = null, noise = null, on = store.get('bmo-lyd') !== '0';
     const init = () => {
@@ -113,6 +79,7 @@
     return {
       init,
       get on() { return on; },
+      get live() { return ok(); },
       toggle() {
         on = !on;
         store.set('bmo-lyd', on ? '1' : '0');
@@ -203,35 +170,6 @@
           hum.stop(n + 1.5);
           setTimeout(() => out.disconnect(), 1800);
         };
-      },
-      lift() {
-        if (!ok()) return;
-        [0, 0.42, 0.84].forEach((d, i) => tone('square', i < 2 ? 880 : 1320, i < 2 ? 880 : 1320, 0.09, 0.09, d));
-        const T = ac.currentTime, bus = ac.createGain();
-        bus.gain.setValueAtTime(1, T);
-        bus.gain.setValueAtTime(1, T + 2.55);
-        bus.gain.exponentialRampToValueAtTime(0.0001, T + 2.8);
-        bus.connect(master);
-        tone('sine', 46, 28, 3, 0.5, 0.95, bus);
-        hiss(3, 150, 0.8, 0.45, 0.95, 'lowpass', bus);
-        for (let i = 0; i < 14; i++) hiss(R(0.04, 0.09), R(1500, 4000), 1.4, 0.16, R(1, 2.4), 'bandpass', bus);
-        const t = T + 1.5, src = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
-        src.buffer = noise;
-        src.loop = true;
-        fl.type = 'bandpass';
-        fl.Q.value = 0.9;
-        fl.frequency.setValueAtTime(200, t);
-        fl.frequency.exponentialRampToValueAtTime(2600, t + 0.9);
-        fl.frequency.exponentialRampToValueAtTime(1100, t + 1.2);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.34, t + 0.85);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
-        src.connect(fl); fl.connect(g); g.connect(bus);
-        src.start(t);
-        src.stop(t + 1.4);
-        tone('sine', 85, 34, 0.7, 0.55, 2.6);
-        hiss(0.5, 220, 0.7, 0.35, 2.6, 'lowpass');
-        setTimeout(() => bus.disconnect(), 4000);
       },
       boom(c) { if (ok()) { hiss(0.6 + c * 0.6, 260, 0.6, 0.5 + c * 0.3, 0, 'lowpass'); tone('sine', 160, 40, 0.5, 0.5); for (let i = 0; i < 3; i++) hiss(0.08, R(1800, 3200), 1.2, 0.4, 0.05 + i * 0.04); } },
       tone(...a) { if (ok()) tone(...a); },
@@ -869,7 +807,7 @@
 
   addEventListener('pointerdown', e => {
     snd.init();
-    if (e.target.closest('a, button, input, .over, .pause, .plist, .logo, .intro, .space')) return;
+    if (e.target.closest('a, button, input, .over, .pause, .plist, .logo, .space')) return;
     const x = e.clientX, y = e.clientY;
     if (mode === 'idle') {
       for (let i = amb.length - 1; i >= 0; i--) if (!amb[i].die && hit(amb[i], x, y, 1.1)) return bite(amb[i], x, y);
@@ -903,10 +841,7 @@
 
   addEventListener('keydown', e => {
     snd.init();
-    if (spaceOn) {
-      if (e.key === 'Escape') { e.preventDefault(); closeSpace(false); }
-      return;
-    }
+    if (spaceOn) { breathe(); return; }
     if (mode === 'idle') {
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         typed = (typed + e.key.toLowerCase()).slice(-3);
@@ -1181,8 +1116,8 @@
   $('.go-on').addEventListener('click', () => pause(false));
   $('.quit').addEventListener('click', back);
 
-  const naut = $('.naut'), sky = $('.sky'), lens = $('.lens'), smokeEl = $('.smoke'), fx = [smokeEl, $('.streaks'), $('.shock')], space = $('.space'), spaceGl = $('.space canvas'), footEl = $('footer');
-  let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceTs = [], glbPre = null, spaceKey = false, hush2 = () => {};
+  const space = $('.space'), spaceGl = $('.space canvas'), footEl = $('footer');
+  let spaceOn = false, spaceFull = false, spaceApp = null, spaceTs = [], hush2 = () => {}, breathing = false;
   const sayBox = $('.space-say'), sayEl = $('.space-say .typed');
   for (const ch of $('.space-say .sr').textContent) { const c = document.createElement('span'); c.textContent = ch; sayEl.append(c); }
   const sayChars = [...sayEl.children];
@@ -1206,128 +1141,56 @@
     };
     sayT = setTimeout(next, 1700);
   };
-  const loadSpace = () => spaceMod || (spaceMod = import(new URL(`assets/bollenaut.js?v=${V}`, location.href).href).catch(err => { spaceMod = null; throw err; }));
-  for (let i = 0; i < 16; i++) smokeEl.append(document.createElement('i'));
-  const puffs = () => smokeEl.querySelectorAll('i').forEach((p, i) => {
-    const side = i % 2 ? 1 : -1;
-    p.style.setProperty('--x', `${(50 + side * (4 + Math.random() * 46)).toFixed(1)}%`);
-    p.style.setProperty('--s', `${(22 + Math.random() * 22).toFixed(1)}vmax`);
-    p.style.setProperty('--dx', `${(side * (3 + Math.random() * 10)).toFixed(1)}vmax`);
-    p.style.setProperty('--dy', `${(-5 - Math.random() * 38).toFixed(1)}%`);
-    p.style.setProperty('--d', `${(Math.random() * 0.55).toFixed(2)}s`);
-  });
-  const fxOff = () => { for (const el of fx) el.hidden = true; };
   const deep = on => {
     root.classList.toggle('deep', on);
     if (theme) theme.content = on ? '#03040a' : theme0;
   };
-  const snapHome = () => {
-    deep(false);
-    sky.hidden = lens.hidden = true;
-    fxOff();
-    root.classList.add('cut');
-    root.classList.remove('lift', 'cine', 'pan', 'land', 'ignite', 'high', 'bang');
-    void root.offsetWidth;
-    root.classList.remove('cut');
-    crew.main.style.transformOrigin = '';
-  };
-  const homeFocus = () => { if (spaceKey) naut.focus({ preventScroll: true }); else if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); };
-  const openSpace = e => {
-    if (spaceOn || mode !== 'idle') return;
-    spaceOn = true;
-    spaceKey = !!e && e.detail === 0;
-    discoOff();
-    clearTimeout(spaceT);
-    const r = naut.getBoundingClientRect(), m = crew.main.getBoundingClientRect(), h = innerHeight;
-    root.style.setProperty('--sky', `${Math.round(h * 0.9)}px`);
-    root.style.setProperty('--pan', `${Math.round(h * 1.9)}px`);
-    crew.main.style.transformOrigin = `${Math.round(r.left + r.width / 2 - m.left)}px ${Math.round(r.top + r.height / 2 - m.top)}px`;
-    root.classList.remove('land');
-    space.classList.remove('open', 'boom', 'calm', 'fade', 'marked', 'swap');
-    space.hidden = false;
-    root.classList.add('in-space');
-    void space.offsetWidth;
-    crew.main.inert = true;
-    footEl.inert = true;
-    history.pushState({ bollenaut: 1 }, '');
-    inkMark();
-    hdrOff();
-    hdrInit();
-    root.classList.remove('ignite', 'high', 'bang');
-    if (!still) { sky.hidden = lens.hidden = false; for (const el of fx) el.hidden = false; puffs(); void lens.offsetWidth; root.classList.add('lift', 'cine'); snd.lift(); }
-    loadSpace().then(m => {
-      if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace, launch: () => { clearTimeout(sayT); sayBox.classList.add('gone'); } });
-      if (!spaceOn) return;
-      spaceApp.start();
-      space.classList.add('ready');
-    }).catch(() => {});
-    const go = () => {
-      space.classList.add('open');
-      root.classList.add('pan');
-    };
-    if (still) { go(); spaceFull = true; deep(true); typeSay(); hush2 = snd.breathe(); }
-    else spaceTs = [
-      setTimeout(() => { root.classList.add('ignite'); go(); }, 950),
-      setTimeout(() => root.classList.add('high'), 1750),
-      setTimeout(() => root.classList.add('bang'), 2600),
-      setTimeout(typeSay, 2650),
-      setTimeout(() => { spaceFull = true; deep(true); root.classList.remove('cine'); sky.hidden = true; fxOff(); hush2 = snd.breathe(); }, 3550),
-      setTimeout(() => { lens.hidden = true; }, 4400)
-    ];
-    space.focus({ preventScroll: true });
-  };
-  const closeSpace = popped => {
-    if (!spaceOn) return;
-    spaceOn = false;
-    spaceFull = false;
-    clearTimeout(spaceT);
-    spaceTs.forEach(clearTimeout);
-    spaceTs = [];
-    clearTimeout(sayT);
-    hush2();
-    deep(false);
-    lens.hidden = true;
-    fxOff();
-    sky.hidden = still;
-    void sky.offsetWidth;
-    root.classList.add('land');
-    root.classList.remove('lift', 'cine', 'pan', 'ignite', 'high', 'bang');
-    space.classList.remove('open');
-    crew.main.inert = false;
-    footEl.inert = false;
-    spaceT = setTimeout(() => {
-      space.hidden = true;
-      space.classList.remove('ready', 'boom', 'calm', 'fade', 'marked', 'swap');
-      hdrOff();
-      unsay();
-      if (spaceApp) spaceApp.stop();
-      root.classList.remove('in-space', 'land');
-      sky.hidden = true;
-      crew.main.style.transformOrigin = '';
-    }, still ? 0 : 1100);
-    if (!popped && history.state && history.state.bollenaut) history.back();
-    homeFocus();
+  const breathe = () => {
+    if (breathing || !spaceOn || !snd.live || space.classList.contains('boom')) return;
+    breathing = true;
+    hush2 = snd.breathe();
   };
   const landHome = () => {
     if (!spaceOn) return;
     spaceOn = false;
     spaceFull = false;
-    clearTimeout(spaceT);
     spaceTs.forEach(clearTimeout);
     spaceTs = [];
     space.hidden = true;
-    space.classList.remove('open', 'ready', 'boom', 'calm', 'fade', 'marked', 'swap');
+    space.classList.remove('ready', 'boom', 'calm', 'fade', 'marked', 'swap');
     hdrOff();
     hush2();
     unsay();
     if (spaceApp) spaceApp.stop();
-    snapHome();
+    deep(false);
     root.classList.remove('in-space');
     crew.main.inert = false;
     footEl.inert = false;
-    if (history.state && history.state.bollenaut) history.back();
-    homeFocus();
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     if (!still) squish();
+  };
+  const startSpace = () => {
+    spaceOn = true;
+    spaceFull = true;
+    crew.main.inert = true;
+    footEl.inert = true;
+    root.classList.add('in-space');
+    deep(true);
+    inkMark();
+    hdrInit();
+    const bail = () => { if (spaceOn && !space.classList.contains('fade')) { space.classList.add('fade'); spaceTs.push(setTimeout(landHome, 850)); } };
+    spaceTs.push(setTimeout(bail, 45000));
+    import(new URL(`assets/bollenaut.js?v=${V}`, location.href).href).then(m => {
+      if (!spaceOn) return;
+      spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace, launch: () => { clearTimeout(sayT); sayBox.classList.add('gone'); } });
+      spaceApp.ready.catch(bail);
+      spaceApp.start();
+      space.classList.add('ready');
+      spaceTs.push(setTimeout(typeSay, still ? 0 : 2650));
+      breathe();
+    }).catch(bail);
+    for (const ev of ['pointerdown', 'touchend']) space.addEventListener(ev, () => { snd.init(); breathe(); }, { passive: true });
+    space.focus({ preventScroll: true });
   };
   let inked = false;
   const inkMark = () => {
@@ -1421,7 +1284,7 @@
   };
   function boomSpace(x, y) {
     if (!spaceOn) return;
-    if (still) { snapHome(); space.classList.add('fade'); spaceTs = [setTimeout(landHome, 850)]; return; }
+    if (still) { deep(false); space.classList.add('fade'); spaceTs = [setTimeout(landHome, 850)]; return; }
     snd.boom(1);
     space.style.setProperty('--bx', `${Math.round(x)}px`);
     space.style.setProperty('--by', `${Math.round(y)}px`);
@@ -1431,7 +1294,7 @@
     spaceTs = [
       setTimeout(() => space.classList.add('marked'), 1300),
       setTimeout(() => {
-        snapHome();
+        deep(false);
         const m = $('.space-mark').getBoundingClientRect(), l = $('.logo img').getBoundingClientRect();
         space.style.setProperty('--sx', `${Math.round(l.left + l.width / 2 - innerWidth / 2)}px`);
         space.style.setProperty('--sy', `${Math.round(l.top + l.height / 2 - innerHeight / 2)}px`);
@@ -1441,10 +1304,8 @@
       setTimeout(landHome, 5150)
     ];
   }
-  if (history.state && history.state.bollenaut) history.replaceState(null, '');
-  for (const ev of ['pointerenter', 'focus', 'touchstart']) naut.addEventListener(ev, () => { loadSpace().catch(() => {}); if (!glbPre) glbPre = fetch('assets/bollenaut.glb').catch(() => {}); }, { passive: true });
-  naut.addEventListener('click', openSpace);
-  addEventListener('popstate', () => closeSpace(true));
+  if (root.classList.contains('from-deck')) space.hidden = true;
+  else startSpace();
 
   console.log('%c' + String.raw`
  ____   __  __    ___

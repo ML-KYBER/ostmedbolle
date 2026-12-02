@@ -34,6 +34,10 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="assets/three/three.module.min.js">
+<link rel="modulepreload" href="assets/three/GLTFLoader.js">
+<link rel="preload" href="assets/bollenaut.glb" as="fetch" crossorigin>
+<noscript><style>.space{display:none}</style></noscript>
 <script>if (/\/(test-)?pitch\//.test(document.referrer)) document.documentElement.classList.add('from-deck');</script>
 <style>
 @font-face{font-family:'Caveat Brush';src:url(assets/caveat-brush-400.woff2) format('woff2');font-weight:400;font-display:swap}
@@ -73,62 +77,8 @@ p{color:var(--ink-soft);max-width:26rem}
 .btn{display:inline-flex;align-items:center;gap:.6rem;padding:.85rem 1.4rem;background:var(--orange);color:var(--ink);font-family:inherit;font-weight:700;font-size:1.0625rem;line-height:1.2;text-decoration:none;border:2px solid var(--ink);border-radius:999px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
 .btn.play{background:var(--cheese)}
 .btn.alt{background:var(--paper)}
-.btn.naut{background:radial-gradient(circle at 14% 28%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 31% 74%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 63% 22%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 86% 66%,#fff 0 .8px,transparent 1.4px),linear-gradient(110deg,#2A1B6B,#6A2BC9 40%,#C2349A 75%,#FF632C);background-size:100% 100%,100% 100%,100% 100%,100% 100%,180% 100%;background-position:0 0,0 0,0 0,0 0,0 0;color:var(--paper);transition:transform .15s,box-shadow .15s,background-position .6s}
-.btn.naut:hover{background-position:0 0,0 0,0 0,0 0,100% 0}
-.btn.naut svg{color:var(--cheese)}
 .in-space{overflow:hidden}
-.space{position:fixed;inset:0;z-index:20;width:100%;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(110% 80% at 22% 18%,rgba(44,62,120,.55),transparent 60%),radial-gradient(90% 70% at 82% 86%,rgba(86,40,110,.45),transparent 62%),radial-gradient(60% 50% at 60% 40%,rgba(20,30,70,.5),transparent 70%),#03040a;translate:0 calc(-1 * var(--pan,190vh));transition:translate 2.6s cubic-bezier(.78,0,.22,1);touch-action:none;-webkit-user-select:none;user-select:none}
-.space.open{translate:none}
-.space::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(3,4,10,0) 62%,#03040a);opacity:0;transition:opacity 1.2s}
-.cine .space::after,.land .space::after{opacity:1}
-.land .space::after{transition-duration:0s}
-.sky{position:fixed;left:0;right:0;top:calc(-2px - var(--sky,90vh));z-index:19;height:calc(var(--sky,90vh) + 2px);pointer-events:none;background:linear-gradient(#03040a,#120a28 16%,#33185a 32%,#7a2a8a 48%,#c93a78 62%,#FF632C 76%,#FFB43F 88%,#F9F3E8)}
-.sky::before{content:"";position:absolute;left:-10%;right:-10%;top:0;bottom:0;background:radial-gradient(38% 6% at 18% 74%,rgba(255,249,238,.9),rgba(255,249,238,0) 70%),radial-gradient(26% 4.5% at 74% 63%,rgba(255,249,238,.7),rgba(255,249,238,0) 70%),radial-gradient(48% 7% at 62% 87%,rgba(255,249,238,.9),rgba(255,249,238,0) 70%),radial-gradient(22% 3.5% at 36% 52%,rgba(255,226,206,.45),rgba(255,226,206,0) 70%)}
-.sky::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 7%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 37% 14%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 58% 4%,#fff 0 1.1px,transparent 1.7px),radial-gradient(circle at 81% 18%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 93% 8%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 26% 25%,rgba(255,255,255,.7) 0 .8px,transparent 1.4px),radial-gradient(circle at 69% 29%,rgba(255,255,255,.6) 0 .8px,transparent 1.4px)}
-.lens{position:fixed;inset:0;z-index:25;pointer-events:none}
-.lens::before,.lens::after{content:"";position:absolute;inset:0;opacity:0}
-.lens::before{background:radial-gradient(120% 95% at 50% 50%,rgba(20,12,8,0) 58%,rgba(20,12,8,.42));transition:opacity .8s ease}
-.lens::after{background:radial-gradient(70% 45% at 50% 108%,rgba(255,180,63,.7),rgba(255,99,44,.4) 38%,rgba(255,99,44,0) 72%);transform-origin:50% 100%;scale:1 .6;transition:opacity .5s ease,scale .7s cubic-bezier(.2,.8,.2,1)}
-.cine .lens::before{opacity:1;transition-duration:.6s}
-.lift .lens::after{opacity:.6;scale:1 .8;animation:beat .42s ease-out 3}
-@keyframes beat{0%{opacity:1;scale:1 1.05}100%{opacity:.3;scale:1 .65}}
-.ignite .lens::after{opacity:1;scale:none;animation:ignite .14s ease-in-out infinite alternate}
-.high .lens::after{opacity:0;animation:none;transition-duration:.9s}
-@keyframes ignite{to{filter:brightness(1.18)}}
-.in-space :is(main,footer,.rain){transition:opacity .35s,visibility .35s,translate 2.6s cubic-bezier(.78,0,.22,1),scale 1.1s cubic-bezier(.45,0,.55,1)}
-.in-space .sky,.in-space .sky::before,.in-space .sky i,.in-space .smoke{transition:translate 2.6s cubic-bezier(.78,0,.22,1)}
-.lift main{scale:1.06}
-.lift:not(.ignite) :is(main,footer,.rain){animation:rumble-s .12s linear infinite}
-.ignite:not(.bang) :is(main,footer,.rain,.smoke,.sky,.space){animation:rumble .09s linear infinite}
-.high:not(.bang) :is(main,footer,.rain,.smoke,.sky,.space){animation-name:rumble-s}
-.bang :is(.sky,.space){animation:jolt .4s ease-out}
-.pan :is(main,footer,.rain,.sky,.smoke){translate:0 var(--pan,190vh)}
-.pan .sky::before{translate:0 calc(var(--sky,90vh) * .5)}
-.sky i{position:absolute;left:-15%;right:-15%;top:0;bottom:0;pointer-events:none}
-.sky i:nth-child(1){background:radial-gradient(60% 9% at 30% 66%,rgba(255,236,214,.55),rgba(255,236,214,0) 70%),radial-gradient(50% 7% at 78% 54%,rgba(255,226,206,.4),rgba(255,226,206,0) 70%),radial-gradient(70% 10% at 55% 80%,rgba(255,240,220,.6),rgba(255,240,220,0) 70%)}
-.sky i:nth-child(2){background:radial-gradient(45% 14% at 22% 92%,rgba(255,250,242,.98),rgba(255,250,242,.6) 45%,rgba(255,250,242,0) 72%),radial-gradient(50% 16% at 72% 97%,rgba(255,250,242,.98),rgba(255,250,242,.6) 45%,rgba(255,250,242,0) 72%),radial-gradient(35% 11% at 48% 84%,rgba(255,246,232,.9),rgba(255,246,232,0) 72%)}
-.pan .sky i:nth-child(1){translate:0 calc(var(--sky,90vh) * .25)}
-.pan .sky i:nth-child(2){translate:0 calc(var(--sky,90vh) * 1.1)}
-.smoke{position:fixed;left:-10%;right:-10%;bottom:-6vh;z-index:18;height:55vh;pointer-events:none;filter:blur(6px)}
-.smoke i{position:absolute;bottom:0;left:var(--x,50%);width:var(--s,30vmax);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(251,246,237,.96),rgba(240,231,216,.78) 42%,rgba(228,216,198,.32) 72%,rgba(228,216,198,0));opacity:0;transform:translate(-50%,40%) scale(.25)}
-.ignite .smoke i{animation:puff 1.9s cubic-bezier(.15,.7,.3,1) var(--d,0s) forwards}
-@keyframes puff{0%{opacity:0;transform:translate(-50%,40%) scale(.25)}25%{opacity:1}100%{opacity:.92;transform:translate(calc(-50% + var(--dx,0px)),var(--dy,-8%)) scale(1)}}
-.streaks{position:fixed;inset:0;z-index:21;pointer-events:none;opacity:0;transition:opacity .45s;background-image:linear-gradient(rgba(255,249,238,0) 40%,rgba(255,249,238,.6) 75%,rgba(255,249,238,0)),linear-gradient(rgba(255,249,238,0) 55%,rgba(255,249,238,.45) 80%,rgba(255,249,238,0)),linear-gradient(rgba(255,249,238,0) 35%,rgba(255,249,238,.55) 70%,rgba(255,249,238,0)),linear-gradient(rgba(255,249,238,0) 60%,rgba(255,249,238,.4) 85%,rgba(255,249,238,0)),linear-gradient(rgba(255,249,238,0) 45%,rgba(255,249,238,.5) 75%,rgba(255,249,238,0)),linear-gradient(rgba(255,249,238,0) 50%,rgba(255,249,238,.4) 78%,rgba(255,249,238,0)),linear-gradient(rgba(255,249,238,0) 38%,rgba(255,249,238,.55) 72%,rgba(255,249,238,0)),linear-gradient(rgba(255,249,238,0) 58%,rgba(255,249,238,.45) 82%,rgba(255,249,238,0));background-size:1.5px 50vh,1px 50vh,2px 50vh,1px 50vh,1.5px 50vh,1px 50vh,2px 50vh,1px 50vh;background-repeat:repeat-y;background-position:7% 0,19% 13vh,31% 31vh,46% 7vh,58% 22vh,71% 40vh,84% 16vh,93% 35vh}
-.high:not(.bang) .streaks{opacity:.75;animation:streak .3s linear infinite}
-@keyframes streak{to{background-position:7% 50vh,19% 63vh,31% 81vh,46% 57vh,58% 72vh,71% 90vh,84% 66vh,93% 85vh}}
-.shock{position:fixed;inset:0;z-index:22;pointer-events:none}
-.shock::before{content:"";position:absolute;left:50%;top:50%;width:40vmax;height:40vmax;margin:-20vmax 0 0 -20vmax;border-radius:50%;box-shadow:0 0 0 2px rgba(255,249,238,.75),0 0 40px 10px rgba(255,214,170,.35),inset 0 0 40px 10px rgba(255,214,170,.3);opacity:0;scale:.1}
-.shock::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,249,238,.55),rgba(255,249,238,0) 60%);opacity:0}
-.bang .shock::before{animation:shock .9s cubic-bezier(.2,.7,.3,1) forwards}
-.bang .shock::after{animation:flash .5s ease-out forwards}
-@keyframes shock{0%{opacity:1;scale:.1}100%{opacity:0;scale:3}}
-@keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
-.land :is(main,footer,.rain){transition-duration:.35s,.35s,1.1s,1.1s}
-.land .sky,.land .sky::before,.land .space{transition-duration:1.1s}
-.cut :is(main,footer,.rain,.sky,.space,.smoke,.sky i),.cut .sky::before{transition:none!important}
-@keyframes rumble{0%,100%{transform:none}20%{transform:translate(-3.5px,2px)}40%{transform:translate(3px,-3px)}60%{transform:translate(-2px,3.5px)}80%{transform:translate(3.5px,-1px)}}
-@keyframes rumble-s{0%,100%{transform:none}25%{transform:translate(-1px,.6px)}50%{transform:translate(.8px,-.8px)}75%{transform:translate(-.5px,1px)}}
-@keyframes jolt{0%{transform:translate(0,7px)}30%{transform:translate(-3px,-4px)}60%{transform:translate(2px,2px)}100%{transform:none}}
+.space{position:fixed;inset:0;z-index:20;width:100%;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(110% 80% at 22% 18%,rgba(44,62,120,.55),transparent 60%),radial-gradient(90% 70% at 82% 86%,rgba(86,40,110,.45),transparent 62%),radial-gradient(60% 50% at 60% 40%,rgba(20,30,70,.5),transparent 70%),#03040a;touch-action:none;-webkit-user-select:none;user-select:none}
 .space canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab;opacity:0;transition:opacity 1.4s .25s}
 .space canvas.grab{cursor:grabbing}
 .space.ready canvas{opacity:1}
@@ -158,7 +108,7 @@ p{color:var(--ink-soft);max-width:26rem}
 .space.swap .space-mark .real{opacity:1}
 .space.calm .space-fire::after{opacity:1}
 .space.fade{opacity:0;transition:opacity .8s}
-@media (prefers-reduced-motion:reduce){.space,.space canvas,.space-fire,.space-mark,.space-say,.sky,.sky::before,.sky i,.smoke,.streaks,.lens::before,.lens::after,.in-space :is(main,footer,.rain){transition:none}.lift :is(main,footer,.rain,.smoke,.sky,.space),.smoke i,.streaks,.shock::before,.shock::after,.lens::after{animation:none}.space-fire::before,.space-say .typed span.on,.space-say.done .typed span.last::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.space,.space canvas,.space-fire,.space-mark,.space-say{transition:none}.space-fire::before,.space-say .typed span.on,.space-say.done .typed span.last::after{animation:none}}
 .song.on svg{animation:bob .45s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-3px) rotate(-8deg)}}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
@@ -270,28 +220,15 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .gm span{grid-area:1/3/3/4;font-size:.8rem;font-weight:700;line-height:1.2;color:var(--ink-soft);text-align:right}
 .plist-more{margin:0 auto;font:400 1.3rem/1.1 'Caveat Brush',cursive}
 .shut{position:absolute;top:-.9rem;right:-.9rem;z-index:1}
-.intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:hidden;animation:intro-safe 0s 5s forwards}
-.intro-hole{position:absolute;left:var(--ix,50%);top:var(--iy,50%);width:0;height:0;border-radius:50%;box-shadow:0 0 0 200vmax var(--orange);transform:translate(-50%,-50%)}
-.intro.out .intro-hole{width:300vmax;height:300vmax;transition:width .7s cubic-bezier(.65,0,.35,1),height .7s cubic-bezier(.65,0,.35,1)}
-.intro-word{position:relative;display:flex;font:400 clamp(6rem,30vw,12rem)/1 'Caveat Brush',cursive;color:var(--cream);transition:transform .5s cubic-bezier(.65,0,.35,1),opacity .25s;will-change:transform}
-.intro.out .intro-word{opacity:0}
-.intro-word span{--rot:-6deg;display:inline-block;opacity:0;transform:translateY(45%) scale(.4) rotate(calc(var(--rot) * 3))}
-.intro-word span:nth-child(2){--rot:4deg}
-.intro-word span:nth-child(3){--rot:-3deg}
-.intro.go .intro-word span{animation:intro-pop .45s cubic-bezier(.3,1.6,.5,1) forwards}
-.intro.go .intro-word span:nth-child(2){animation-delay:.08s}
-.intro.go .intro-word span:nth-child(3){animation-delay:.16s}
-@keyframes intro-pop{to{opacity:1;transform:rotate(var(--rot))}}
-@keyframes intro-safe{to{visibility:hidden}}
 @keyframes wobble{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-.4rem)}}
 @keyframes squish{0%{scale:1}25%{scale:1.13 .86}50%{scale:.93 1.07}75%{scale:1.03 .98}100%{scale:1}}
 @keyframes hint{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (max-width:30rem){main .actions{flex-direction:column;align-items:center}main .actions .btn{width:min(100%,17rem);justify-content:center}}
 @media (min-width:48rem){body{padding:2.5rem}main{gap:clamp(1.5rem,4svh,2.5rem)}.sticker{font-size:1.6rem}}
-@media (prefers-reduced-motion:reduce){.intro{display:none}.logo img{animation:none}.logo,.logo.squish{transition:none;animation:none}.btn,.btn.naut{transition:none}.plist,.plist *,.plist::backdrop{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.logo img{animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}.plist,.plist *,.plist::backdrop{animation:none!important}}
 @view-transition{navigation:auto}
-.from-deck .intro{display:none}
+.from-deck .space{display:none}
 .logo img{view-transition-name:bmo-logo}
 ::view-transition-group(bmo-logo){animation-duration:.65s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-old(root){z-index:1;animation:vt-back-out .6s cubic-bezier(.2,.8,.2,1) both;box-shadow:-24px 0 60px rgba(43,29,20,.2)}
@@ -303,7 +240,6 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 </style>
 </head>
 <body>
-<div class="intro" aria-hidden="true"><div class="intro-hole"></div><div class="intro-word"><span>B</span><span>M</span><span>O</span></div></div>
 <canvas class="rain" aria-hidden="true"></canvas>
 <div class="boom" aria-hidden="true"></div>
 <canvas class="lights" aria-hidden="true" hidden></canvas>
@@ -322,10 +258,6 @@ Om bollen
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6h10a4.5 4.5 0 0 1 4.4 3.6l.9 5.1a2.8 2.8 0 0 1-4.9 2.3L15.6 15H8.4l-1.8 2a2.8 2.8 0 0 1-4.9-2.3l.9-5.1A4.5 4.5 0 0 1 7 6z"/><path d="M8 9v3M6.5 10.5h3"/><circle cx="15.5" cy="9.6" r=".6" fill="currentColor"/><circle cx="17.6" cy="11.6" r=".6" fill="currentColor"/></svg>
 Spil bollen
 </button>
-<button class="btn naut" type="button" aria-haspopup="dialog">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="7"/><path d="M8.6 9.4a3.4 2.9 0 0 1 6.8 0v.8a3.4 2.9 0 0 1-6.8 0z"/><path d="M7.5 15.6 6.5 21h11l-1-5.4"/></svg>
-Bollenaut
-</button>
 <button class="btn alt song" type="button" aria-haspopup="dialog">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>
 Bolleplaylisten
@@ -333,12 +265,7 @@ Bolleplaylisten
 </div>
 </main>
 <footer>Studieprojekt på EK for Bolle med Ost</footer>
-<div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" tabindex="-1" hidden><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">Jeg vil gå uendeligt langt for dig, min BMO</span><span class="typed" aria-hidden="true"></span></p><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div></div>
-<div class="sky" aria-hidden="true" hidden><i></i><i></i></div>
-<div class="smoke" aria-hidden="true" hidden></div>
-<div class="streaks" aria-hidden="true" hidden></div>
-<div class="shock" aria-hidden="true" hidden></div>
-<div class="lens" aria-hidden="true" hidden></div>
+<div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" tabindex="-1"><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">Jeg vil gå uendeligt langt for dig, min BMO</span><span class="typed" aria-hidden="true"></span></p><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div></div>
 <dialog class="plist" id="sange" aria-labelledby="plist-h">
 <div class="card">
 <h2 id="plist-h">Bolleplaylisten</h2>
@@ -410,6 +337,6 @@ Bolleplaylisten
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=26" defer></script>
+<script src="assets/bmo.js?v=27" defer></script>
 </body>
 </html>
