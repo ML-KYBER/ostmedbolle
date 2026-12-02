@@ -1100,7 +1100,7 @@
   $('.go-on').addEventListener('click', () => pause(false));
   $('.quit').addEventListener('click', back);
 
-  const naut = $('.naut'), space = $('.space'), spaceGl = $('.space canvas'), spaceX = $('.space-x'), footEl = $('footer');
+  const naut = $('.naut'), space = $('.space'), spaceGl = $('.space canvas'), footEl = $('footer');
   let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceBoom = [];
   const sayBox = $('.space-say'), sayEl = $('.space-say .typed');
   for (const ch of $('.space-say .sr').textContent) { const c = document.createElement('span'); c.textContent = ch; sayEl.append(c); }
@@ -1151,7 +1151,7 @@
       spaceApp.start();
       space.classList.add('ready');
     }).catch(() => {});
-    spaceX.focus({ preventScroll: true });
+    space.focus({ preventScroll: true });
   };
   const closeSpace = popped => {
     if (!spaceOn) return;
@@ -1236,7 +1236,6 @@
   if (history.state && history.state.bollenaut) history.replaceState(null, '');
   for (const ev of ['pointerenter', 'focus', 'touchstart']) naut.addEventListener(ev, () => { loadSpace().catch(() => {}); }, { passive: true });
   naut.addEventListener('click', openSpace);
-  spaceX.addEventListener('click', () => closeSpace(false));
   addEventListener('popstate', () => closeSpace(true));
 
   console.log('%c' + String.raw`

@@ -77,6 +77,24 @@ const glowTex = () => {
   return t;
 };
 
+const nebula = () => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#03040a';
+  g.fillRect(0, 0, 512, 512);
+  for (const [x, y, r, col] of [[0.22, 0.18, 0.62, 'rgba(44,62,120,.55)'], [0.82, 0.86, 0.55, 'rgba(86,40,110,.45)'], [0.6, 0.4, 0.4, 'rgba(20,30,70,.5)']]) {
+    const rg = g.createRadialGradient(x * 512, y * 512, 0, x * 512, y * 512, r * 512);
+    rg.addColorStop(0, col);
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 512, 512);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+};
+
 const makeRock = () => {
   const geo = new THREE.IcosahedronGeometry(1, 1), p = geo.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
@@ -108,10 +126,10 @@ const makeTrail = n => {
 };
 
 export function create(canvas, still, url, hooks = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-  renderer.setClearColor(0x000000, 0);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
+  scene.background = nebula();
   scene.add(new THREE.HemisphereLight(0xbcd2ff, 0x0a0a12, 1.15));
   const key = new THREE.DirectionalLight(0xffffff, 1.7);
   key.position.set(2.5, 4, 4);
