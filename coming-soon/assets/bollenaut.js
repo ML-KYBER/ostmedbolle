@@ -389,7 +389,7 @@ export function create(canvas, still, url, hooks = {}) {
     dust.rotation.y += dt * 0.012;
     dust.rotation.x += dt * 0.005;
     if (seq < 2) corona.scale.setScalar(11 * (1 + 0.04 * Math.sin(t * 0.8)));
-    if (!seq && born > 0 && now - born > 3500 && run > 8.75) { seq = 1; seqAt = run; launch(); }
+    if (!seq && born > 0 && now - born > 3500 && run > 9.5) { seq = 1; seqAt = run; launch(); }
     if (seq === 1) {
       const u = Math.min(1, (run - seqAt) / 3.8);
       rock.position.lerpVectors(from, sunPos, Math.pow(u, 1.7));
@@ -464,7 +464,7 @@ export function create(canvas, still, url, hooks = {}) {
       if (o >= 1) { solid = true; for (const m of mats) { m.transparent = false; m.needsUpdate = true; } }
     }
 
-    const amp = 0.265 * Math.min(1, asp) * k, az = (Math.sin(t * 0.13) * 0.55 + Math.sin(t * 0.071 + 1.0) * 0.28) * amp, el = Math.sin(t * 0.09 + 0.5) * 0.08 * k, rad = 6 + 4 * (1 - smooth(run / 4));
+    const amp = 0.265 * Math.min(1, asp) * k, az = (Math.sin(t * 0.13) * 0.55 + Math.sin(t * 0.071 + 1.0) * 0.28) * amp, el = Math.sin(t * 0.09 + 0.5) * 0.08 * k, rad = 6 + 4 * (1 - smooth(run / 5));
     camera.position.set(Math.sin(az) * Math.cos(el) * rad, Math.sin(el) * rad, Math.cos(az) * Math.cos(el) * rad);
     if (!still) {
       camera.position.x += Math.sin(t * 0.83) * 0.018 + Math.sin(t * 2.1 + 1.0) * 0.006;
@@ -473,7 +473,7 @@ export function create(canvas, still, url, hooks = {}) {
     if (seq === 2 && !still) { const sh = Math.max(0, 1 - (run - hitAt) / 1.2) ** 2 * 0.2; camera.position.x += Math.sin(run * 71) * sh; camera.position.y += Math.cos(run * 83) * sh; }
     look.lerp(holder.position.clone().multiplyScalar(0.2), Math.min(1, dt * 1.5));
     camera.lookAt(look);
-    if (!still) { camera.rotateX(-0.5 * (1 - smooth(run / 3.3))); camera.rotateZ(Math.sin(t * 0.23) * 0.012); }
+    if (!still) { camera.rotateX(-0.5 * (1 - smooth(run / 4.4))); camera.rotateZ(Math.sin(t * 0.23) * 0.012); }
     renderer.render(scene, camera);
   };
 

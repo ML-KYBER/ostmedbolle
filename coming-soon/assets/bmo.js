@@ -206,22 +206,32 @@
       },
       lift() {
         if (!ok()) return;
-        tone('sine', 52, 34, 2.6, 0.45);
-        hiss(2.4, 140, 0.8, 0.4, 0, 'lowpass');
-        const t = ac.currentTime + 0.6, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
-        s.buffer = noise;
-        s.loop = true;
+        [0, 0.42, 0.84].forEach((d, i) => tone('square', i < 2 ? 880 : 1320, i < 2 ? 880 : 1320, 0.09, 0.09, d));
+        const T = ac.currentTime, bus = ac.createGain();
+        bus.gain.setValueAtTime(1, T);
+        bus.gain.setValueAtTime(1, T + 2.55);
+        bus.gain.exponentialRampToValueAtTime(0.0001, T + 2.8);
+        bus.connect(master);
+        tone('sine', 46, 28, 3, 0.5, 0.95, bus);
+        hiss(3, 150, 0.8, 0.45, 0.95, 'lowpass', bus);
+        for (let i = 0; i < 14; i++) hiss(R(0.04, 0.09), R(1500, 4000), 1.4, 0.16, R(1, 2.4), 'bandpass', bus);
+        const t = T + 1.5, src = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+        src.buffer = noise;
+        src.loop = true;
         fl.type = 'bandpass';
         fl.Q.value = 0.9;
-        fl.frequency.setValueAtTime(180, t);
-        fl.frequency.exponentialRampToValueAtTime(2600, t + 1.3);
-        fl.frequency.exponentialRampToValueAtTime(900, t + 2.2);
+        fl.frequency.setValueAtTime(200, t);
+        fl.frequency.exponentialRampToValueAtTime(2600, t + 0.9);
+        fl.frequency.exponentialRampToValueAtTime(1100, t + 1.2);
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.32, t + 1.1);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 2.3);
-        s.connect(fl); fl.connect(g); g.connect(master);
-        s.start(t);
-        s.stop(t + 2.4);
+        g.gain.exponentialRampToValueAtTime(0.34, t + 0.85);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+        src.connect(fl); fl.connect(g); g.connect(bus);
+        src.start(t);
+        src.stop(t + 1.4);
+        tone('sine', 85, 34, 0.7, 0.55, 2.6);
+        hiss(0.5, 220, 0.7, 0.35, 2.6, 'lowpass');
+        setTimeout(() => bus.disconnect(), 4000);
       },
       boom(c) { if (ok()) { hiss(0.6 + c * 0.6, 260, 0.6, 0.5 + c * 0.3, 0, 'lowpass'); tone('sine', 160, 40, 0.5, 0.5); for (let i = 0; i < 3; i++) hiss(0.08, R(1800, 3200), 1.2, 0.4, 0.05 + i * 0.04); } },
       tone(...a) { if (ok()) tone(...a); },
@@ -1171,7 +1181,7 @@
   $('.go-on').addEventListener('click', () => pause(false));
   $('.quit').addEventListener('click', back);
 
-  const naut = $('.naut'), sky = $('.sky'), lens = $('.lens'), space = $('.space'), spaceGl = $('.space canvas'), footEl = $('footer');
+  const naut = $('.naut'), sky = $('.sky'), lens = $('.lens'), smokeEl = $('.smoke'), fx = [smokeEl, $('.streaks'), $('.shock')], space = $('.space'), spaceGl = $('.space canvas'), footEl = $('footer');
   let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceTs = [], glbPre = null, spaceKey = false, hush2 = () => {};
   const sayBox = $('.space-say'), sayEl = $('.space-say .typed');
   for (const ch of $('.space-say .sr').textContent) { const c = document.createElement('span'); c.textContent = ch; sayEl.append(c); }
@@ -1197,6 +1207,16 @@
     sayT = setTimeout(next, 1700);
   };
   const loadSpace = () => spaceMod || (spaceMod = import(new URL(`assets/bollenaut.js?v=${V}`, location.href).href).catch(err => { spaceMod = null; throw err; }));
+  for (let i = 0; i < 16; i++) smokeEl.append(document.createElement('i'));
+  const puffs = () => smokeEl.querySelectorAll('i').forEach((p, i) => {
+    const side = i % 2 ? 1 : -1;
+    p.style.setProperty('--x', `${(50 + side * (4 + Math.random() * 46)).toFixed(1)}%`);
+    p.style.setProperty('--s', `${(22 + Math.random() * 22).toFixed(1)}vmax`);
+    p.style.setProperty('--dx', `${(side * (3 + Math.random() * 10)).toFixed(1)}vmax`);
+    p.style.setProperty('--dy', `${(-5 - Math.random() * 38).toFixed(1)}%`);
+    p.style.setProperty('--d', `${(Math.random() * 0.55).toFixed(2)}s`);
+  });
+  const fxOff = () => { for (const el of fx) el.hidden = true; };
   const deep = on => {
     root.classList.toggle('deep', on);
     if (theme) theme.content = on ? '#03040a' : theme0;
@@ -1204,8 +1224,9 @@
   const snapHome = () => {
     deep(false);
     sky.hidden = lens.hidden = true;
+    fxOff();
     root.classList.add('cut');
-    root.classList.remove('lift', 'cine', 'pan', 'land');
+    root.classList.remove('lift', 'cine', 'pan', 'land', 'ignite', 'high', 'bang');
     void root.offsetWidth;
     root.classList.remove('cut');
     crew.main.style.transformOrigin = '';
@@ -1232,7 +1253,8 @@
     inkMark();
     hdrOff();
     hdrInit();
-    if (!still) { sky.hidden = lens.hidden = false; void lens.offsetWidth; root.classList.add('lift', 'cine'); snd.lift(); }
+    root.classList.remove('ignite', 'high', 'bang');
+    if (!still) { sky.hidden = lens.hidden = false; for (const el of fx) el.hidden = false; puffs(); void lens.offsetWidth; root.classList.add('lift', 'cine'); snd.lift(); }
     loadSpace().then(m => {
       if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace, launch: () => { clearTimeout(sayT); sayBox.classList.add('gone'); } });
       if (!spaceOn) return;
@@ -1245,10 +1267,12 @@
     };
     if (still) { go(); spaceFull = true; deep(true); typeSay(); hush2 = snd.breathe(); }
     else spaceTs = [
-      setTimeout(go, 750),
-      setTimeout(typeSay, 1550),
-      setTimeout(() => { spaceFull = true; deep(true); root.classList.remove('cine'); sky.hidden = true; hush2 = snd.breathe(); }, 2450),
-      setTimeout(() => { lens.hidden = true; }, 3300)
+      setTimeout(() => { root.classList.add('ignite'); go(); }, 950),
+      setTimeout(() => root.classList.add('high'), 1750),
+      setTimeout(() => root.classList.add('bang'), 2600),
+      setTimeout(typeSay, 2650),
+      setTimeout(() => { spaceFull = true; deep(true); root.classList.remove('cine'); sky.hidden = true; fxOff(); hush2 = snd.breathe(); }, 3550),
+      setTimeout(() => { lens.hidden = true; }, 4400)
     ];
     space.focus({ preventScroll: true });
   };
@@ -1263,10 +1287,11 @@
     hush2();
     deep(false);
     lens.hidden = true;
+    fxOff();
     sky.hidden = still;
     void sky.offsetWidth;
     root.classList.add('land');
-    root.classList.remove('lift', 'cine', 'pan');
+    root.classList.remove('lift', 'cine', 'pan', 'ignite', 'high', 'bang');
     space.classList.remove('open');
     crew.main.inert = false;
     footEl.inert = false;
