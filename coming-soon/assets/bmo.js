@@ -1184,6 +1184,8 @@
     footEl.inert = true;
     history.pushState({ bollenaut: 1 }, '');
     inkMark();
+    hdrOff();
+    hdrInit();
     if (!still) { sky.hidden = lens.hidden = false; void lens.offsetWidth; root.classList.add('lift', 'cine'); snd.lift(); }
     loadSpace().then(m => {
       if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace, launch: () => { clearTimeout(sayT); sayBox.classList.add('gone'); } });
@@ -1224,6 +1226,7 @@
     spaceT = setTimeout(() => {
       space.hidden = true;
       space.classList.remove('ready', 'boom', 'calm', 'fade', 'marked', 'swap');
+      hdrOff();
       unsay();
       if (spaceApp) spaceApp.stop();
       root.classList.remove('in-space', 'land');
@@ -1242,6 +1245,7 @@
     spaceTs = [];
     space.hidden = true;
     space.classList.remove('open', 'ready', 'boom', 'calm', 'fade', 'marked', 'swap');
+    hdrOff();
     unsay();
     if (spaceApp) spaceApp.stop();
     snapHome();
@@ -1273,6 +1277,75 @@
     };
     img.src = 'assets/bmo-logo.webp';
   };
+  const HDR_WGSL = `struct U { c: vec2f, res: vec2f, t: f32, a: f32, b: f32, d: f32 };
+@group(0) @binding(0) var<uniform> u: U;
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  var p = array(vec2f(-1, -3), vec2f(-1, 1), vec2f(3, 1));
+  return vec4f(p[i], 0, 1);
+}
+@fragment fn fs(@builtin(position) q: vec4f) -> @location(0) vec4f {
+  let c = u.c;
+  let s = u.res;
+  let far = max(max(length(c), length(c - vec2f(s.x, 0))), max(length(c - vec2f(0, s.y)), length(c - s)));
+  let r = length(q.xy - c) / far;
+  var col = mix(vec3f(1.0, 0.953, 0.769), vec3f(1.0, 0.706, 0.247), clamp(r / 0.09, 0.0, 1.0));
+  col = mix(col, vec3f(1.0, 0.388, 0.173), clamp((r - 0.09) / 0.23, 0.0, 1.0));
+  col = mix(col, vec3f(0.878, 0.314, 0.114), clamp((r - 0.32) / 0.43, 0.0, 1.0));
+  col = mix(col, vec3f(0.784, 0.275, 0.102), clamp((r - 0.75) / 0.25, 0.0, 1.0));
+  let t = max(u.t, 0.0);
+  let k = select(0.0, 1.0, u.t >= 0.0);
+  let w = 0.05 + 0.22 * (1.0 - exp(-t * 2.2));
+  let heat = k * 0.4 * exp(-t * 1.3);
+  let core = k * 1.6 * exp(-t * 1.5) * exp(-(r * r) / (w * w));
+  return vec4f(col * (1.0 + heat) + vec3f(1.0, 0.95, 0.82) * core, 1.0);
+}`;
+  let hdr = null;
+  const hdrInit = () => {
+    if (hdr || still || !navigator.gpu || !matchMedia('(dynamic-range: high)').matches) return;
+    hdr = (async () => {
+      const a = await navigator.gpu.requestAdapter();
+      if (!a) return null;
+      const d = await a.requestDevice();
+      const cv = document.createElement('canvas');
+      cv.className = 'space-hdr';
+      cv.hidden = true;
+      $('.space-fire').append(cv);
+      const ctx = cv.getContext('webgpu');
+      ctx.configure({ device: d, format: 'rgba16float', alphaMode: 'opaque', toneMapping: { mode: 'extended' } });
+      const m = d.createShaderModule({ code: HDR_WGSL });
+      const pipe = d.createRenderPipeline({ layout: 'auto', vertex: { module: m, entryPoint: 'vs' }, fragment: { module: m, entryPoint: 'fs', targets: [{ format: 'rgba16float' }] } });
+      const buf = d.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+      const bind = d.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: buf } }] });
+      const h = { d, cv, ctx, pipe, buf, bind, raf: 0 };
+      d.lost.then(() => { cv.remove(); hdr = null; });
+      return h;
+    })().catch(() => null);
+  };
+  const hdrOff = () => {
+    if (hdr) hdr.then(h => { if (h) { cancelAnimationFrame(h.raf); h.raf = 0; h.cv.hidden = true; } });
+  };
+  const hdrBoom = (x, y) => {
+    if (hdr) hdr.then(h => {
+      if (!h || !spaceOn) return;
+      const s = Math.min(devicePixelRatio || 1, 2) * 0.5, w = Math.max(1, Math.round(innerWidth * s)), ht = Math.max(1, Math.round(innerHeight * s));
+      if (h.cv.width !== w || h.cv.height !== ht) { h.cv.width = w; h.cv.height = ht; }
+      const t0 = performance.now();
+      const draw = now => {
+        const t = (now - t0) / 1000, end = t >= 3;
+        h.d.queue.writeBuffer(h.buf, 0, new Float32Array([x * s, y * s, w, ht, end ? -1 : t, 0, 0, 0]));
+        const e = h.d.createCommandEncoder();
+        const r = e.beginRenderPass({ colorAttachments: [{ view: h.ctx.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }] });
+        r.setPipeline(h.pipe);
+        r.setBindGroup(0, h.bind);
+        r.draw(3);
+        r.end();
+        h.d.queue.submit([e.finish()]);
+        h.cv.hidden = false;
+        h.raf = end ? 0 : requestAnimationFrame(draw);
+      };
+      h.raf = requestAnimationFrame(draw);
+    });
+  };
   function boomSpace(x, y) {
     if (!spaceOn) return;
     if (still) { snapHome(); space.classList.add('fade'); spaceTs = [setTimeout(landHome, 850)]; return; }
@@ -1280,6 +1353,7 @@
     space.style.setProperty('--bx', `${Math.round(x)}px`);
     space.style.setProperty('--by', `${Math.round(y)}px`);
     space.classList.add('boom');
+    hdrBoom(x, y);
     spaceTs = [
       setTimeout(() => space.classList.add('marked'), 1300),
       setTimeout(() => {

@@ -117,6 +117,7 @@ p{color:var(--ink-soft);max-width:26rem}
 @keyframes caret{50%{opacity:0}}
 .space-say .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .space-fire{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--bx,50%) var(--by,30%),#FFF3C4 0,#FFB43F 9%,#FF632C 32%,#E0501D 75%,#C8461A 100%);clip-path:circle(0 at var(--bx,50%) var(--by,30%));transition:clip-path 1.4s .15s cubic-bezier(.25,0,.2,1)}
+.space-hdr{position:absolute;inset:0;width:100%;height:100%}
 .space.boom .space-fire{clip-path:circle(150vmax at var(--bx,50%) var(--by,30%))}
 .space-fire::before{content:"";position:absolute;inset:-10%;background:radial-gradient(circle at var(--bx,50%) var(--by,30%),rgba(255,243,196,.55) 0,rgba(255,180,63,.25) 22%,rgba(255,99,44,0) 55%);animation:fire-breathe 2.6s ease-in-out infinite alternate}
 @keyframes fire-breathe{to{transform:scale(1.08);opacity:.6}}
@@ -379,6 +380,6 @@ Bolleplaylisten
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=22" defer></script>
+<script src="assets/bmo.js?v=23" defer></script>
 </body>
 </html>
