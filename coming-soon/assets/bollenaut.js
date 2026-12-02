@@ -32,7 +32,7 @@ const makeStars = n => {
   for (let i = 0; i < n; i++) {
     const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 60, s = Math.sqrt(1 - u * u), c = Math.random();
     pos.set([Math.cos(a) * s * r, u * r, Math.sin(a) * s * r], i * 3);
-    size[i] = 0.8 + Math.pow(Math.random(), 7) * 3.4;
+    size[i] = 1.3 + Math.pow(Math.random(), 6) * 3.8;
     seed[i] = Math.random() * 100;
     tint.set(c < 0.14 ? [1, 0.86, 0.7] : c < 0.34 ? [0.76, 0.86, 1] : [1, 1, 1], i * 3);
   }
@@ -72,7 +72,7 @@ export function create(canvas, still, url) {
   key.position.set(2.5, 4, 4);
   const rim = new THREE.DirectionalLight(0x8fb4ff, 0.9);
   rim.position.set(-3, 1.5, -4);
-  const holder = new THREE.Group(), stars = makeStars(1700), dust = makeDust(220);
+  const holder = new THREE.Group(), stars = makeStars(2400), dust = makeDust(220);
   scene.add(key, rim, holder, stars, dust);
   const rig = {}, mats = [], look = new THREE.Vector3(), prev = new THREE.Vector3(), vel = new THREE.Vector3();
   let raf = 0, t0 = null, last = null, born = -1, solid = false, yaw = 0, pitch = 0, drag = null, primed = false;
