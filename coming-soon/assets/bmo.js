@@ -1120,7 +1120,7 @@
   $('.quit').addEventListener('click', back);
 
   const naut = $('.naut'), space = $('.space'), spaceGl = $('.space canvas'), footEl = $('footer');
-  let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceTs = [];
+  let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceTs = [], glbPre = null;
   const sayBox = $('.space-say'), sayEl = $('.space-say .typed');
   for (const ch of $('.space-say .sr').textContent) { const c = document.createElement('span'); c.textContent = ch; sayEl.append(c); }
   const sayChars = [...sayEl.children];
@@ -1171,15 +1171,15 @@
     history.pushState({ bollenaut: 1 }, '');
     inkMark();
     if (!still) { root.classList.add('lift', 'cine'); snd.lift(); }
+    loadSpace().then(m => {
+      if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace, launch: () => { clearTimeout(sayT); sayBox.classList.add('gone'); } });
+      if (!spaceOn) return;
+      spaceApp.start();
+      space.classList.add('ready');
+    }).catch(() => {});
     const go = () => {
       space.classList.add('open');
       root.classList.add('pan');
-      loadSpace().then(m => {
-        if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace, launch: () => { clearTimeout(sayT); sayBox.classList.add('gone'); } });
-        if (!spaceOn) return;
-        spaceApp.start();
-        space.classList.add('ready');
-      }).catch(() => {});
     };
     if (still) { go(); spaceFull = true; typeSay(); }
     else spaceTs = [
@@ -1275,7 +1275,7 @@
     ];
   }
   if (history.state && history.state.bollenaut) history.replaceState(null, '');
-  for (const ev of ['pointerenter', 'focus', 'touchstart']) naut.addEventListener(ev, () => { loadSpace().catch(() => {}); }, { passive: true });
+  for (const ev of ['pointerenter', 'focus', 'touchstart']) naut.addEventListener(ev, () => { loadSpace().catch(() => {}); if (!glbPre) glbPre = fetch('assets/bollenaut.glb').catch(() => {}); }, { passive: true });
   naut.addEventListener('click', openSpace);
   addEventListener('popstate', () => closeSpace(true));
 
