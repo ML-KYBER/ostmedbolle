@@ -285,7 +285,7 @@
       const w = document.createElement('span');
       w.className = 'w';
       w.setAttribute('aria-hidden', 'true');
-      for (const ch of word) { const c = document.createElement('span'); c.className = 'ch'; c.textContent = ch; c.style.setProperty('--vn', `c${out.length}`); w.append(c); out.push(c); }
+      for (const ch of word) { const c = document.createElement('span'); c.className = 'ch'; c.textContent = ch; w.append(c); out.push(c); }
       h.append(w);
     });
     return out;
@@ -1021,45 +1021,53 @@
     }
   });
 
-  const wide = matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine)');
-  let inl = null, morphN = 0, kbd = false;
+  const wide = matchMedia('(min-width: 64rem) and (hover: hover) and (pointer: fine)');
+  let inl = null, kbd = false, tabT = 0, phaseT = 0, flyA = [];
   const fly = out => {
-    const fs = parseFloat(getComputedStyle(crew.h1).fontSize);
-    letters.forEach((c, i) => {
-      const r = Math.random() * 50 - 25;
-      try {
-        root.animate(out ? [
-          { transform: 'none', opacity: 1, easing: 'cubic-bezier(.2,.7,.4,1)' },
-          { transform: `translateY(${-fs * 0.25}px) rotate(${r * 0.3}deg)`, opacity: 1, offset: 0.3, easing: 'cubic-bezier(.5,0,.9,.6)' },
-          { transform: `translateY(${fs * 1.2}px) rotate(${r}deg) scale(.6)`, opacity: 0 }
-        ] : [
-          { transform: `translateY(${-fs * 0.8}px) rotate(${r}deg)`, opacity: 0, easing: 'cubic-bezier(.5,0,.9,.6)' },
-          { opacity: 1, offset: 0.3 },
-          { transform: 'translateY(0) scale(1.14,.84)', offset: 0.55, easing: 'cubic-bezier(.3,.7,.4,1)' },
-          { transform: `translateY(${-fs * 0.06}px) scale(.97,1.03)`, offset: 0.78 },
-          { transform: 'none', opacity: 1 }
-        ], { duration: out ? 460 : 700, delay: out ? i * 18 : 120 + i * 34, fill: 'both', pseudoElement: `::view-transition-${out ? 'old' : 'new'}(c${i})` });
-      } catch (err) {}
+    flyA.forEach(a => a.cancel());
+    flyA = [];
+    crew.h1.style.visibility = out && still ? 'hidden' : '';
+    if (still) return;
+    const fs = parseFloat(getComputedStyle(crew.h1).fontSize), mid = (letters.length - 1) / 2;
+    flyA = letters.map((c, i) => {
+      const r = Math.random() * 30 - 15, d = Math.abs(i - mid);
+      return c.animate(out ? [
+        { transform: 'none', opacity: 1, filter: 'blur(0px)', easing: 'cubic-bezier(.3,0,.6,1)' },
+        { transform: `translateY(${fs * 0.05}px) scale(1.06,.9)`, opacity: 1, filter: 'blur(0px)', offset: 0.22, easing: 'cubic-bezier(.5,0,.85,.3)' },
+        { transform: `translateY(${-fs * 0.9}px) rotate(${r}deg) scale(.8)`, opacity: 0, filter: 'blur(8px)' }
+      ] : [
+        { transform: `translateY(${-fs * 0.7}px) rotate(${r}deg) scale(.85)`, opacity: 0, filter: 'blur(8px)', easing: 'cubic-bezier(.4,0,.9,.6)' },
+        { transform: 'translateY(0px) scale(1.12,.86)', opacity: 1, filter: 'blur(0px)', offset: 0.5, easing: 'cubic-bezier(.3,.7,.4,1)' },
+        { transform: `translateY(${-fs * 0.05}px) scale(.97,1.03)`, opacity: 1, filter: 'blur(0px)', offset: 0.75 },
+        { transform: 'none', opacity: 1, filter: 'blur(0px)' }
+      ], { duration: out ? 620 : 760, delay: out ? d * 28 : 380 + d * 40, fill: out ? 'forwards' : 'backwards' });
     });
+    if (out) Promise.all(flyA.map(a => a.finished)).then(() => { if (inl) crew.h1.style.visibility = 'hidden'; }).catch(() => {});
   };
   const tab = dlg => {
     if (dlg === inl) return;
-    const was = inl, put = () => {
-      if (was && was.contains(document.activeElement)) (was === shelf ? songBtn : playBtn).focus({ preventScroll: true });
-      if (was) was.close();
-      inl = dlg;
-      if (dlg) dlg.show();
-      if (dlg && !kbd && dlg.contains(document.activeElement)) document.activeElement.blur();
+    const was = inl;
+    if (was && was.contains(document.activeElement)) (was === shelf ? songBtn : playBtn).focus({ preventScroll: true });
+    inl = dlg;
+    playBtn.setAttribute('aria-expanded', String(dlg === arcade));
+    songBtn.setAttribute('aria-expanded', String(dlg === shelf));
+    clearTimeout(tabT);
+    if (was) was.classList.add('out');
+    if (dlg) {
+      dlg.classList.remove('out');
+      dlg.show();
+      if (!kbd && dlg.contains(document.activeElement)) document.activeElement.blur();
+    }
+    if (!was !== !dlg) {
+      clearTimeout(phaseT);
+      root.classList.remove('tab-in', 'tab-out');
+      root.classList.add(dlg ? 'tab-in' : 'tab-out');
       root.classList.toggle('tabbed', !!dlg);
-      playBtn.setAttribute('aria-expanded', String(dlg === arcade));
-      songBtn.setAttribute('aria-expanded', String(dlg === shelf));
-    };
-    if (still || !document.startViewTransition || document.hidden) return put();
-    const n = ++morphN;
-    root.classList.add('morph');
-    const vt = document.startViewTransition(put);
-    if (!was || !dlg) vt.ready.then(() => fly(!was)).catch(() => {});
-    vt.finished.finally(() => { if (n === morphN) root.classList.remove('morph'); });
+      fly(!!dlg);
+      phaseT = setTimeout(() => root.classList.remove('tab-in', 'tab-out'), 1400);
+    }
+    const shut = () => { for (const d of [shelf, arcade]) if (d !== inl) { if (d.open) d.close(); d.classList.remove('out'); } };
+    if (still) shut(); else tabT = setTimeout(shut, 580);
   };
   wide.addEventListener('change', () => { if (inl && !wide.matches) tab(null); });
   const aim = (dlg, btn) => {
@@ -1068,8 +1076,8 @@
     dlg.style.setProperty('--fy', `${ok ? Math.round(r.top + r.height / 2 - innerHeight / 2) : 40}px`);
   };
   const openDlg = (dlg, btn) => {
-    if (dlg.open) return;
     if (wide.matches) return tab(dlg);
+    if (dlg.open) return;
     dlg.classList.remove('closing', 'going');
     aim(dlg, btn);
     dlg.showModal();
