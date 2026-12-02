@@ -1101,7 +1101,7 @@
   $('.quit').addEventListener('click', back);
 
   const naut = $('.naut'), space = $('.space'), spaceGl = $('.space canvas'), spaceX = $('.space-x'), footEl = $('footer');
-  let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0;
+  let spaceOn = false, spaceFull = false, spaceMod = null, spaceApp = null, spaceT = 0, spaceBoom = [];
   const loadSpace = () => spaceMod || (spaceMod = import(new URL(`assets/bollenaut.js?v=${V}`, location.href).href).catch(err => { spaceMod = null; throw err; }));
   const openSpace = () => {
     if (spaceOn || mode !== 'idle') return;
@@ -1121,7 +1121,7 @@
     history.pushState({ bollenaut: 1 }, '');
     spaceT = setTimeout(() => { spaceFull = true; }, still ? 0 : 950);
     loadSpace().then(m => {
-      if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb');
+      if (!spaceApp) spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace });
       if (!spaceOn) return;
       spaceApp.start();
       space.classList.add('ready');
@@ -1133,19 +1133,50 @@
     spaceOn = false;
     spaceFull = false;
     clearTimeout(spaceT);
+    spaceBoom.forEach(clearTimeout);
+    spaceBoom = [];
     space.classList.remove('open');
     space.classList.add('shutting');
     crew.main.inert = false;
     footEl.inert = false;
     spaceT = setTimeout(() => {
       space.hidden = true;
-      space.classList.remove('shutting', 'ready');
+      space.classList.remove('shutting', 'ready', 'boom', 'calm', 'fade');
       if (spaceApp) spaceApp.stop();
       root.classList.remove('in-space');
     }, still ? 0 : 760);
     if (!popped && history.state && history.state.bollenaut) history.back();
     naut.focus({ preventScroll: true });
   };
+  const landHome = () => {
+    if (!spaceOn) return;
+    spaceOn = false;
+    spaceFull = false;
+    clearTimeout(spaceT);
+    spaceBoom.forEach(clearTimeout);
+    spaceBoom = [];
+    space.hidden = true;
+    space.classList.remove('open', 'shutting', 'ready', 'boom', 'calm', 'fade');
+    if (spaceApp) spaceApp.stop();
+    root.classList.remove('in-space');
+    crew.main.inert = false;
+    footEl.inert = false;
+    if (history.state && history.state.bollenaut) history.back();
+    naut.focus({ preventScroll: true });
+    if (still) return;
+    squish();
+    const r = logo.getBoundingClientRect();
+    logoCrumbs(r.width / 2, r.height / 2, 24, 1.6);
+  };
+  function boomSpace(x, y) {
+    if (!spaceOn) return;
+    if (still) { space.classList.add('fade'); spaceBoom = [setTimeout(landHome, 850)]; return; }
+    snd.boom(1);
+    space.style.setProperty('--bx', `${Math.round(x)}px`);
+    space.style.setProperty('--by', `${Math.round(y)}px`);
+    space.classList.add('boom');
+    spaceBoom = [setTimeout(() => space.classList.add('calm'), 1050), setTimeout(landHome, 1950)];
+  }
   if (history.state && history.state.bollenaut) history.replaceState(null, '');
   for (const ev of ['pointerenter', 'focus', 'touchstart']) naut.addEventListener(ev, () => { loadSpace().catch(() => {}); }, { passive: true });
   naut.addEventListener('click', openSpace);

@@ -85,7 +85,12 @@ p{color:var(--ink-soft);max-width:26rem}
 .space.open .space-x{opacity:1}
 @media (hover:hover){.space-x:hover{background:rgba(255,255,255,.18)}}
 .space-x:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.space,.space canvas,.space-x{transition:none}}
+.space-fire{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--bx,50%) var(--by,30%),#FFF3C4 0,#FFB43F 9%,#FF632C 32%,#E0501D 75%,#C8461A 100%);clip-path:circle(0 at var(--bx,50%) var(--by,30%));transition:clip-path .85s .1s cubic-bezier(.25,0,.2,1)}
+.space.boom .space-fire{clip-path:circle(150vmax at var(--bx,50%) var(--by,30%))}
+.space-fire::after{content:"";position:absolute;inset:0;background:var(--cream);opacity:0;transition:opacity .85s ease-in-out}
+.space.calm .space-fire::after{opacity:1}
+.space.fade{opacity:0;transition:opacity .8s}
+@media (prefers-reduced-motion:reduce){.space,.space canvas,.space-x,.space-fire{transition:none}}
 .song.on svg{animation:bob .45s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-3px) rotate(-8deg)}}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
@@ -259,7 +264,7 @@ Bollenaut
 </div>
 </main>
 <footer>Studieprojekt på EK for Bolle med Ost</footer>
-<div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" hidden><canvas aria-hidden="true"></canvas><button class="space-x" type="button" aria-label="Luk">&times;</button></div>
+<div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" hidden><canvas aria-hidden="true"></canvas><div class="space-fire" aria-hidden="true"></div><button class="space-x" type="button" aria-label="Luk">&times;</button></div>
 <dialog class="plist" id="sange" aria-labelledby="plist-h">
 <div class="card">
 <h2 id="plist-h">Bolleplaylisten</h2>
@@ -331,6 +336,6 @@ Bollenaut
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=13" defer></script>
+<script src="assets/bmo.js?v=14" defer></script>
 </body>
 </html>

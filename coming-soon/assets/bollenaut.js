@@ -62,7 +62,52 @@ const makeDust = n => {
   return new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xbcd0ff, size: 0.05, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
 };
 
-export function create(canvas, still, url) {
+const glowTex = () => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d'), rg = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  rg.addColorStop(0, 'rgba(255,246,214,1)');
+  rg.addColorStop(0.16, 'rgba(255,214,120,.95)');
+  rg.addColorStop(0.42, 'rgba(255,140,50,.42)');
+  rg.addColorStop(1, 'rgba(255,99,44,0)');
+  g.fillStyle = rg;
+  g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+};
+
+const makeRock = () => {
+  const geo = new THREE.IcosahedronGeometry(1, 1), p = geo.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const h = Math.sin(v.x * 12.9898 + v.y * 78.233 + v.z * 37.719) * 43758.5453;
+    v.multiplyScalar(0.72 + 0.5 * (h - Math.floor(h)));
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x7a4a34, emissive: 0x3a1206, emissiveIntensity: 0.6, roughness: 1, metalness: 0, flatShading: true }));
+};
+
+const makeTrail = n => {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  geo.setAttribute('life', new THREE.BufferAttribute(new Float32Array(n), 1));
+  geo.setAttribute('sz', new THREE.BufferAttribute(new Float32Array(n), 1));
+  const pts = new THREE.Points(geo, new THREE.ShaderMaterial({
+    uniforms: { uPx: { value: 1 } },
+    vertexShader: 'attribute float life;attribute float sz;uniform float uPx;varying float vL;'
+      + 'void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;vL=life;gl_PointSize=sz*uPx*life*(220.0/max(0.5,-mv.z));}',
+    fragmentShader: 'varying float vL;void main(){float r=length(gl_PointCoord-0.5);float a=smoothstep(0.5,0.0,r)*vL;gl_FragColor=vec4(mix(vec3(1.0,0.32,0.08),vec3(1.0,0.9,0.62),vL),a);}',
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  }));
+  pts.frustumCulled = false;
+  return pts;
+};
+
+export function create(canvas, still, url, hooks = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -73,9 +118,76 @@ export function create(canvas, still, url) {
   const rim = new THREE.DirectionalLight(0x8fb4ff, 0.9);
   rim.position.set(-3, 1.5, -4);
   const holder = new THREE.Group(), stars = makeStars(2400), dust = makeDust(220);
-  scene.add(key, rim, holder, stars, dust);
+  const tex = glowTex(), sun = new THREE.Group(), core = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20), new THREE.MeshBasicMaterial({ color: 0xffc95c }));
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xff8a3c, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+  sun.add(corona, halo, core);
+  const sunLight = new THREE.DirectionalLight(0xffa860, 0.9), rock = makeRock(), trail = makeTrail(160);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1, 1.22, 72), new THREE.MeshBasicMaterial({ color: 0xffb43f, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const shardGeo = new THREE.TetrahedronGeometry(1), shards = [];
+  for (let i = 0; i < 36; i++) {
+    const m = new THREE.Mesh(shardGeo, new THREE.MeshBasicMaterial({ color: i % 3 ? 0xff8a2c : 0xffd36b, transparent: true, depthWrite: false }));
+    m.visible = false;
+    shards.push({ m, v: new THREE.Vector3(), r: new THREE.Vector3() });
+    scene.add(m);
+  }
+  scene.add(key, rim, sunLight, sun, holder, stars, dust, rock, trail, ring);
   const rig = {}, mats = [], look = new THREE.Vector3(), prev = new THREE.Vector3(), vel = new THREE.Vector3();
+  const sunPos = new THREE.Vector3(), from = new THREE.Vector3(), push = new THREE.Vector3(), pushV = new THREE.Vector3(), SUN = new THREE.Color(0xffc95c), WHITE = new THREE.Color(0xffffff);
+  const tPos = trail.geometry.attributes.position, tLife = trail.geometry.attributes.life, tSz = trail.geometry.attributes.sz;
   let raf = 0, t0 = null, last = null, born = -1, solid = false, yaw = 0, pitch = 0, drag = null, primed = false;
+  let seq = 0, seqAt = 0, hitAt = 0, sunR = 2, spin = 0, kick = 0, head = 0;
+
+  const placeSun = () => {
+    const tv = Math.tan(THREE.MathUtils.degToRad(21)), asp = camera.aspect, wide = asp >= 1, D = 70;
+    sunPos.set((wide ? -0.36 : -0.18) * D * tv * asp, (wide ? 0.42 : 0.5) * D * tv, 6 - D);
+    sunR = D * tv * (wide ? 0.075 : 0.06);
+    sun.position.copy(sunPos);
+    sun.scale.setScalar(sunR);
+    sunLight.position.copy(sunPos);
+  };
+  const launch = () => {
+    camera.updateMatrixWorld();
+    const e = camera.matrixWorld.elements, tv = Math.tan(THREE.MathUtils.degToRad(21)), d = 3.2;
+    from.copy(camera.position)
+      .addScaledVector(new THREE.Vector3(-e[8], -e[9], -e[10]), d)
+      .addScaledVector(new THREE.Vector3(e[0], e[1], e[2]), 1.3 * d * tv * camera.aspect)
+      .addScaledVector(new THREE.Vector3(e[4], e[5], e[6]), -1.05 * d * tv);
+    rock.position.copy(from);
+    rock.scale.setScalar(0.3);
+    rock.visible = true;
+  };
+  const boom = () => {
+    const toCam = camera.position.clone().sub(sunPos).normalize();
+    for (const s of shards) {
+      s.m.visible = true;
+      s.m.position.copy(sunPos);
+      s.v.set(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize().addScaledVector(toCam, 1.3).normalize().multiplyScalar(30 + Math.random() * 40);
+      s.r.set(Math.random() * 6 - 3, Math.random() * 6 - 3, Math.random() * 6 - 3);
+      s.m.scale.setScalar(sunR * (0.25 + Math.random() * 0.5));
+      s.m.material.opacity = 1;
+    }
+    ring.visible = true;
+    ring.position.copy(sunPos);
+    pushV.copy(holder.position).sub(sunPos).normalize().multiplyScalar(2.4);
+    kick = 1;
+    if (hooks.boom) { const p = sunPos.clone().project(camera); hooks.boom((p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight); }
+  };
+  const reset = () => {
+    seq = 0; spin = 0; kick = 0;
+    rock.visible = false;
+    ring.visible = false;
+    for (const s of shards) s.m.visible = false;
+    tLife.array.fill(0);
+    tLife.needsUpdate = true;
+    core.material.color.copy(SUN);
+    halo.scale.setScalar(5.5);
+    corona.scale.setScalar(11);
+    corona.material.opacity = 0.55;
+    sunLight.intensity = 0.9;
+    push.set(0, 0, 0);
+    pushV.set(0, 0, 0);
+  };
 
   const ready = new Promise((ok, no) => new GLTFLoader().load(url, gltf => {
     const obj = gltf.scene, box = new THREE.Box3().setFromObject(obj), size = new THREE.Vector3(), center = new THREE.Vector3();
@@ -128,6 +240,8 @@ export function create(canvas, still, url) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     stars.material.uniforms.uPx.value = px;
+    trail.material.uniforms.uPx.value = px;
+    placeSun();
   };
 
   const tick = now => {
@@ -141,6 +255,43 @@ export function create(canvas, still, url) {
     dust.material.opacity = 0.32 * smooth(run / 2);
     dust.rotation.y += dt * 0.012;
     dust.rotation.x += dt * 0.005;
+    if (seq < 2) corona.scale.setScalar(11 * (1 + 0.04 * Math.sin(t * 0.8)));
+    if (!seq && born > 0 && now - born > 2600 && run > 4.2) { seq = 1; seqAt = run; launch(); }
+    if (seq === 1) {
+      const u = Math.min(1, (run - seqAt) / 2.6);
+      rock.position.lerpVectors(from, sunPos, Math.pow(u, 1.7));
+      rock.rotation.x += dt * 2.1;
+      rock.rotation.y += dt * 1.4;
+      for (let j = 0; j < 3; j++) {
+        head = (head + 1) % tLife.count;
+        tPos.setXYZ(head, rock.position.x + (Math.random() - 0.5) * 0.12, rock.position.y + (Math.random() - 0.5) * 0.12, rock.position.z + (Math.random() - 0.5) * 0.12);
+        tLife.array[head] = 1;
+        tSz.array[head] = 0.6 + Math.random() * 0.6;
+      }
+      tPos.needsUpdate = true;
+      tSz.needsUpdate = true;
+      if (u >= 1) { seq = 2; hitAt = run; rock.visible = false; boom(); }
+    } else if (seq === 2) {
+      const b = run - hitAt, e = 1 - Math.pow(1 - Math.min(1, b / 0.7), 3);
+      sun.scale.setScalar(sunR * (1 + 2.8 * e));
+      halo.scale.setScalar(5.5 * (1 + 5 * e));
+      corona.scale.setScalar(11 * (1 + 7 * e));
+      corona.material.opacity = 0.55 + 0.45 * e;
+      core.material.color.lerpColors(SUN, WHITE, Math.min(1, b * 3));
+      sunLight.intensity = 0.9 + 4 * e;
+      ring.quaternion.copy(camera.quaternion);
+      ring.scale.setScalar(sunR * (1.2 + 26 * e));
+      ring.material.opacity = Math.max(0, 1 - b / 1.1);
+      for (const sh of shards) {
+        sh.m.position.addScaledVector(sh.v, dt);
+        sh.m.rotation.x += sh.r.x * dt;
+        sh.m.rotation.y += sh.r.y * dt;
+        sh.m.rotation.z += sh.r.z * dt;
+        sh.m.material.opacity = Math.max(0, 1 - b / 1.6);
+      }
+    }
+    for (let i = 0; i < tLife.count; i++) if (tLife.array[i] > 0) tLife.array[i] = Math.max(0, tLife.array[i] - dt / 0.75);
+    tLife.needsUpdate = true;
 
     holder.position.set(
       (Math.sin(t * 0.21) * 0.75 + Math.sin(t * 0.13 + 1.2) * 0.25) * hw * 0.55 * k,
@@ -150,12 +301,18 @@ export function create(canvas, still, url) {
     if (primed) vel.lerp(holder.position.clone().sub(prev).divideScalar(dt), Math.min(1, dt * 2));
     prev.copy(holder.position);
     primed = true;
+    push.addScaledVector(pushV, dt);
+    pushV.multiplyScalar(Math.pow(0.35, dt));
+    holder.position.add(push);
+    spin += kick * dt * 2.4;
+    kick *= Math.pow(0.45, dt);
     if (!drag) { yaw += (0 - yaw) * Math.min(1, dt * 0.8); pitch += (0 - pitch) * Math.min(1, dt * 0.8); }
     holder.rotation.set(
       Math.sin(t * 0.12 + 0.7) * 0.16 + Math.cos(t * 0.2) * 0.05 - vel.y * 0.25 + pitch,
       FACE + Math.sin(t * 0.16) * 0.3 + Math.sin(t * 0.093 + 1.3) * 0.12 + vel.x * 0.35 + yaw,
-      Math.sin(t * 0.1 + 2.0) * 0.1 - vel.x * 0.22
+      Math.sin(t * 0.1 + 2.0) * 0.1 - vel.x * 0.22 + spin
     );
+    holder.rotation.x += spin * 0.7;
     holder.scale.setScalar(0.78 * Math.min(1, 0.62 + asp * 0.45));
 
     if (rig.shoulder) {
@@ -174,9 +331,10 @@ export function create(canvas, still, url) {
       if (o >= 1) { solid = true; for (const m of mats) { m.transparent = false; m.needsUpdate = true; } }
     }
 
-    const az = (Math.sin(t * 0.13) * 0.55 + Math.sin(t * 0.071 + 1.0) * 0.28) * k, el = Math.sin(t * 0.09 + 0.5) * 0.16 * k, rad = 6 + 4 * (1 - smooth(run / 2.4));
+    const amp = 0.265 * Math.min(1, asp) * k, az = (Math.sin(t * 0.13) * 0.55 + Math.sin(t * 0.071 + 1.0) * 0.28) * amp, el = Math.sin(t * 0.09 + 0.5) * 0.08 * k, rad = 6 + 4 * (1 - smooth(run / 2.4));
     camera.position.set(Math.sin(az) * Math.cos(el) * rad, Math.sin(el) * rad, Math.cos(az) * Math.cos(el) * rad);
-    look.lerp(holder.position.clone().multiplyScalar(0.35), Math.min(1, dt * 1.5));
+    if (seq === 2 && !still) { const sh = Math.max(0, 1 - (run - hitAt) / 0.8) ** 2 * 0.2; camera.position.x += Math.sin(run * 71) * sh; camera.position.y += Math.cos(run * 83) * sh; }
+    look.lerp(holder.position.clone().multiplyScalar(0.2), Math.min(1, dt * 1.5));
     camera.lookAt(look);
     renderer.render(scene, camera);
   };
@@ -188,6 +346,7 @@ export function create(canvas, still, url) {
     start() {
       if (raf) return;
       t0 = null; last = null; primed = false;
+      reset();
       vel.set(0, 0, 0);
       look.set(0, 0, 0);
       addEventListener('resize', resize);
