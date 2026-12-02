@@ -40,7 +40,7 @@
   let cur = 'fang', mod = null, paused = false;
 
   const snd = (() => {
-    let ac = null, master = null, noise = null, on = store.get('bmo-lyd') !== '0';
+    let ac = null, master = null, noise = null, waking = null, on = store.get('bmo-lyd') !== '0';
     const make = () => {
       if (ac) return;
       const C = window.AudioContext || window.webkitAudioContext;
@@ -56,7 +56,8 @@
     const init = () => {
       make();
       if (!ac) return Promise.resolve();
-      return ac.state === 'running' ? Promise.resolve() : ac.resume().catch(() => {});
+      if (ac.state === 'running') return Promise.resolve();
+      return waking || (waking = ac.resume().catch(() => {}).finally(() => { waking = null; }));
     };
     make();
     const ok = () => ac && on;
