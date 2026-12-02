@@ -24,6 +24,7 @@ const RIGHTLEG = [
 const HEAD = ['group666895494', 'group1307457211', 'group638132290'];
 const JOINTS = { shoulder: [0.06, 0.25, 0.19], elbow: [0.16, 0.12, 0.21], larm: [-0.2, 0.24, -0.1], lleg: [-0.25, -0.2, 0.05], rleg: [0.11, -0.18, 0.12], head: [-0.05, 0.32, -0.02] };
 const FACE = 3.83;
+const BRAND = { mat21: 0xfff6e0, mat15: 0xfbe7c6, mat16: 0xd9a066, mat5: 0xff632c, mat17: 0x2b1d14, mat23: 0x24170f, mat18: 0xffb43f, mat13: 0xe0501d };
 
 const smooth = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
 
@@ -219,7 +220,14 @@ export function create(canvas, still, url, hooks = {}) {
     holder.add(wrap);
     obj.traverse(n => {
       if (!n.isMesh || !n.material) return;
-      for (const m of Array.isArray(n.material) ? n.material : [n.material]) if (!mats.includes(m)) { m.transparent = true; m.opacity = 0; mats.push(m); }
+      for (const m of Array.isArray(n.material) ? n.material : [n.material]) {
+        if (mats.includes(m)) continue;
+        if (BRAND[m.name] !== undefined) m.color.setHex(BRAND[m.name]);
+        if (m.name === 'mat23') { m.roughness = 0.3; m.metalness = 0.1; }
+        m.transparent = true;
+        m.opacity = 0;
+        mats.push(m);
+      }
     });
     obj.updateMatrixWorld(true);
     for (const [name, p] of Object.entries(JOINTS)) { const g = new THREE.Group(); g.position.set(p[0], p[1], p[2]); obj.add(g); rig[name] = g; }
