@@ -1,0 +1,122 @@
+import { map, setCreditsOpen, startCreditsTimer } from './map.js';
+import { PLACE_SLUGS } from './places.js';
+import { actions, state } from './state.js';
+import { createElement, isEmbedded, query, reducedMotion, rootElement } from './helpers.js';
+
+const SAFE_AREA_PROPERTIES = ['--sat', '--sar', '--sab', '--sal'];
+let savedCamera = null;
+
+const placeIndexFromHash = () =>
+  PLACE_SLUGS.indexOf(decodeURIComponent(location.hash.slice(1)).toLowerCase());
+
+const openVoteFromHash = () => {
+  const match = /^#stem(?:\/([^/]+))?$/.exec(location.hash);
+  if (!match) return false;
+  if (match[1]) actions.openCandidate(decodeURIComponent(match[1]).toLowerCase(), 'fly');
+  else if (state.view !== 'stem') actions.openVote();
+  return true;
+};
+
+const isModifiedClick = e => e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+
+export const setupDeepLinks = () => {
+  addEventListener('hashchange', () => {
+    if (location.hash === '#find-din-bolle') {
+      if (state.view !== 'quiz') actions.startQuiz();
+      return;
+    }
+    if (openVoteFromHash()) return;
+    const index = placeIndexFromHash();
+    if (index >= 0) actions.openPlace(index, 'fly');
+  });
+  map.once('load', () => {
+    rootElement.classList.add('klar');
+    const index = isEmbedded ? -1 : placeIndexFromHash();
+    if (index >= 0) actions.openPlace(index, 'fly');
+    else if (!isEmbedded && location.hash === '#find-din-bolle') actions.startQuiz();
+    else if (!isEmbedded) openVoteFromHash();
+    if (isEmbedded) parent.postMessage('kort-klar', location.origin);
+    else startCreditsTimer();
+  });
+};
+
+const diveCamera = direction => {
+  if (direction === 'ned') {
+    if (savedCamera) map.easeTo({ ...savedCamera, duration: 1900, easing: t => 1 - (1 - t) ** 3 });
+    savedCamera = null;
+    return;
+  }
+  if (!savedCamera) savedCamera = { center: map.getCenter(), zoom: map.getZoom() };
+  const overview = { center: savedCamera.center, zoom: Math.max(savedCamera.zoom - 5.5, 1) };
+  map.stop();
+  if (direction === 'hiv') map.easeTo({ ...overview, duration: 1200, easing: t => t * t * t });
+  else map.jumpTo(overview);
+};
+
+export const setupEmbeddedPage = () => {
+  query('.hjem').addEventListener('click', e => {
+    if (isModifiedClick(e)) return;
+    e.preventDefault();
+    parent.postMessage(e.detail ? 'kort-hjem' : 'kort-hjem-tast', location.origin);
+  });
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || e.source !== parent) return;
+    if (Array.isArray(e.data?.kant)) {
+      SAFE_AREA_PROPERTIES.forEach((property, i) =>
+        rootElement.style.setProperty(property, `${Math.max(0, +e.data.kant[i] || 0)}px`),
+      );
+      return;
+    }
+    if (e.data?.dyk) {
+      diveCamera(e.data.dyk);
+      return;
+    }
+    if (e.data?.vis === 'stem') {
+      actions.openVote();
+      return;
+    }
+    if (e.data !== 'kort-vist') return;
+    setCreditsOpen(true);
+    startCreditsTimer();
+  });
+};
+
+export const setupHomePortal = () => {
+  query('.hjem').addEventListener('click', e => {
+    if (isModifiedClick(e)) return;
+    e.preventDefault();
+    if (query('.portal')) return;
+    try {
+      sessionStorage.setItem('bmo-hjem', (e.detail ? 'm' : 'k') + Date.now());
+    } catch {}
+    const url = e.currentTarget.href;
+    if (reducedMotion.matches) {
+      location.href = url;
+      return;
+    }
+    const linkBox = e.currentTarget.getBoundingClientRect(),
+      x = Math.round(linkBox.left + linkBox.width / 2),
+      y = Math.round(linkBox.top + linkBox.height / 2);
+    const radius =
+      Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 2;
+    const portal = createElement('div', 'portal');
+    document.body.append(portal);
+    portal
+      .animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 480, easing: 'cubic-bezier(.25,0,.2,1)', fill: 'forwards' },
+      )
+      .finished.then(() => {
+        location.href = url;
+      });
+  });
+  addEventListener('pageshow', e => {
+    if (e.persisted) query('.portal')?.remove();
+  });
+};
+
+export const forwardTopBarClicks = () => {
+  query('.top').addEventListener('click', e => {
+    if (!e.target.closest('.hjem')) query('.hjem').dispatchEvent(new MouseEvent('click', e));
+  });
+};
