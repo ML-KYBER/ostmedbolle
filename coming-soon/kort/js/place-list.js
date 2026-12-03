@@ -127,16 +127,14 @@ const applyFilters = moveMap => {
   resultCount.textContent = resultCountText(allWords.length || filters.length, count);
   clearFiltersButton.hidden = !activeFilters.size;
   listButton.classList.toggle('filter', count < steder.length);
-  map
-    .getSource('steder')
-    ?.setData(
-      count === steder.length
-        ? punkter
-        : {
-            ...punkter,
-            features: punkter.features.filter(feature => visible.has(feature.properties.i)),
-          },
-    );
+  map.getSource('steder')?.setData(
+    count === steder.length
+      ? punkter
+      : {
+          ...punkter,
+          features: punkter.features.filter(feature => visible.has(feature.properties.i)),
+        },
+  );
   sheetContent.scrollTop = 0;
   if (!moveMap || !count) return;
   const sheetBox = sheet.getBoundingClientRect(),
