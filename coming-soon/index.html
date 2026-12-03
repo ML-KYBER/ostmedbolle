@@ -143,7 +143,6 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .mode .sun,.mode .moon{transform-origin:12px 12px;transition:transform .6s cubic-bezier(.3,1.5,.5,1),opacity .25s}
 .mode .sun,.dark .mode .moon{opacity:0;transform:rotate(-120deg) scale(.3)}
 .dark .mode .sun{opacity:1;transform:none}
-.mode.busy :is(.sun,.moon){opacity:0;transform:rotate(-120deg) scale(.3)}
 .insta circle{fill:var(--paper)}
 .insta .prik{fill:currentColor;stroke:none}
 .dark .mode{color:var(--cheese)}
@@ -201,7 +200,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .plist:modal::backdrop{animation:pl-bd .6s ease-out both}
 .plist:modal .card{animation:pl-land .8s .14s cubic-bezier(.16,1,.3,1) both}
 .plist:modal h2{animation:pl-write .75s .3s cubic-bezier(.33,1,.68,1) backwards}
-.plist:modal li,.plist:modal .plist-more{animation:pl-row .65s calc(.4s + var(--n,0) * 75ms) cubic-bezier(.16,1,.3,1) both}
+.plist:modal li{animation:pl-row .65s calc(.4s + var(--n,0) * 75ms) cubic-bezier(.16,1,.3,1) both}
 .plist:modal .shut{animation:pl-x .6s .7s cubic-bezier(.16,1,.3,1) both}
 .plist.closing{animation:pl-out .55s cubic-bezier(.64,0,.78,0) both,pl-fade-out .55s ease-in both}
 .plist.closing .card{animation:pl-lift .3s ease-in both}
@@ -251,7 +250,6 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .gm b{grid-area:1/2;align-self:end;font:400 1.5rem/1 'Caveat Brush',cursive}
 .gm small{grid-area:2/2;align-self:start;font-size:.8rem;line-height:1.35;color:var(--ink-soft)}
 .gm span{grid-area:1/3/3/4;font-size:.8rem;font-weight:700;line-height:1.2;color:var(--ink-soft);text-align:right}
-.plist-more{margin:0 auto;font:400 1.3rem/1.1 'Caveat Brush',cursive}
 .shut{position:absolute;top:-.9rem;right:-.9rem;z-index:1}
 @keyframes wobble{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-.4rem)}}
 @keyframes squish{0%{scale:1}25%{scale:1.13 .86}50%{scale:.93 1.07}75%{scale:1.03 .98}100%{scale:1}}
@@ -292,12 +290,12 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .plist:not(:modal) h2{font-size:3rem;translate:0 -.6rem;animation:pl-write .7s .38s cubic-bezier(.33,1,.68,1) backwards}
 .plist:not(:modal) .shut{display:none}
 .plist:not(:modal) ol{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1.1rem;margin:1.1rem 0 0;border:0}
-.plist:not(:modal) li,#sange:not(:modal) .plist-more{--tilt:-1deg;display:flex;flex-direction:column;min-height:12.5rem;padding:0;border:2px solid var(--ink);border-radius:1rem;rotate:var(--tilt);transition:translate .2s,rotate .3s,box-shadow .2s,background-color .4s;animation:deal .8s calc(.42s + var(--n,0) * 70ms) cubic-bezier(.2,.9,.25,1) both}
+.plist:not(:modal) li{--tilt:-1deg;display:flex;flex-direction:column;min-height:12.5rem;padding:0;border:2px solid var(--ink);border-radius:1rem;rotate:var(--tilt);transition:translate .2s,rotate .3s,box-shadow .2s,background-color .4s;animation:deal .8s calc(.42s + var(--n,0) * 70ms) cubic-bezier(.2,.9,.25,1) both}
 .plist:not(:modal) li{background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
-.plist:not(:modal) li:nth-child(even),#sange:not(:modal) .plist-more{--tilt:1.2deg}
+.plist:not(:modal) li:nth-child(even){--tilt:1.2deg}
 @media (hover:hover){.plist:not(:modal) li:hover{translate:-2px -2px;rotate:0deg;box-shadow:6px 6px 0 var(--ink)}}
 .plist:not(:modal) li.cur{background:var(--cheese);border-color:var(--ink);border-radius:1rem}
-.plist.out:not(:modal) li,.plist.out:not(:modal) .plist-more{animation:undeal .42s calc(var(--n,0) * 35ms) cubic-bezier(.5,0,.8,.3) both}
+.plist.out:not(:modal) li{animation:undeal .42s calc(var(--n,0) * 35ms) cubic-bezier(.5,0,.8,.3) both}
 .plist.out:not(:modal) h2{animation:fade-up .3s ease-in both}
 .plist:not(:modal) .gm,.plist:not(:modal) .track{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;padding:1rem .8rem;text-align:center;border-radius:.85rem}
 .plist:not(:modal) .gm i,.plist:not(:modal) .track i{width:3.2rem;height:3.2rem;margin-bottom:.2rem}
@@ -315,7 +313,6 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 #sange:not(:modal) .card{display:grid;grid-template-columns:repeat(5,1fr);column-gap:1.1rem}
 #sange:not(:modal) h2{grid-column:1/-1}
 #sange:not(:modal) ol{grid-column:span 4;grid-template-columns:subgrid;grid-auto-flow:row}
-#sange:not(:modal) .plist-more{align-items:center;justify-content:center;margin:1.1rem 0 0;padding:1rem;border:2px dashed rgba(43,29,20,.4);color:var(--ink-soft);font-size:1.6rem;text-align:center}
 .greb,.spiller{display:none}
 @keyframes ark-op{from{translate:0 100%}}
 @keyframes ark-ned{to{translate:0 100%}}
@@ -343,10 +340,10 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 #sange:modal .track[aria-pressed=true] i::before{animation-play-state:running}
 #sange:modal li.cur .track b{color:var(--orange-dark)}
 .dark #sange:modal li.cur>*{--ink:inherit;--ink-soft:inherit;--line:inherit}
-#sange:modal .plist-more{flex:none;margin:.55rem auto 0;font-size:1.15rem;color:var(--ink-soft);animation:none}
-#sange.med-sang:modal .spiller{display:grid;flex:none;grid-template-columns:1fr auto auto auto 1fr;grid-template-areas:"nu nu nu nu nu" "seek seek seek seek seek" "t0 forr pp naeste t1";align-items:center;column-gap:.9rem;margin:.6rem -1.25rem 0;padding:.7rem 1.25rem 0;border-top:2px solid var(--ink)}
+#sange.med-sang:modal .spiller{display:grid;flex:none;grid-template-columns:1fr auto auto auto 1fr;grid-template-areas:"nu nu nu nu nu" "seek seek seek seek seek" "t0 forr pp naeste t1";align-items:center;column-gap:.9rem;margin:.4rem 0 0;padding:.7rem .2rem 0;border-top:2px solid var(--ink)}
+#sange.med-sang:modal li:last-child{border-bottom:0}
 .spiller .nu{grid-area:nu;min-width:0;font:400 1.45rem/1.15 'Caveat Brush',cursive;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.spiller .seek{grid-area:seek;margin:0;height:2rem}
+.spiller .seek{grid-area:seek;margin:0 .5rem;height:2rem}
 .spiller .times{display:contents}
 .spiller .times span:first-child{grid-area:t0;justify-self:start}
 .spiller .times span:last-child{grid-area:t1;justify-self:end}
@@ -376,7 +373,6 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .dark .plist li.cur>*,.dark .board li.me{--ink:var(--on);--ink-soft:#454C6B;--line:rgba(20,27,47,.25)}
 .dark .nm{background:var(--cream)}
 .dark .nm::placeholder{color:rgba(237,239,250,.3)}
-.dark #sange:not(:modal) .plist-more{border-color:rgba(237,239,250,.4)}
 .dark :is(.vk-b,.vk-f,.vs-msg){border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .dark .vs-pop{text-shadow:0 0 4px var(--cream),0 0 4px var(--cream),0 0 2px var(--cream)}
 @property --cream{syntax:'<color>';inherits:true;initial-value:#F9F3E8}
@@ -395,15 +391,16 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 @keyframes dawn{30%{--cream:#2A2550;--paper:#37306A;--ink:#EFE9FA;--ink-soft:#B3A8D8;--line:rgba(239,233,250,.2);--orange:#A884F5;--orange-dark:#CDB4FF;--cheese:#FFD978;--jam:#FF9AC8}52%{--cream:#C9708A;--paper:#D6869C;--ink:#FFF1F4;--ink-soft:#FFD6E0;--line:rgba(255,241,244,.25);--orange:#FF7A59;--orange-dark:#FFB199;--cheese:#FFC970;--jam:#FFC2D8}60%{--ink:#3A1A22;--ink-soft:#6E3C47;--line:rgba(58,26,34,.22)}76%{--cream:#FFD6B0;--paper:#FFE7CE;--ink:#2B1D14;--ink-soft:#6B5A4C;--line:rgba(43,29,20,.2);--orange:#FF6A33;--orange-dark:#E0561F;--cheese:#FFB43F;--jam:#8FD0F0}}
 .sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .sky>*{position:absolute;left:0;top:0}
-.sky .orb{width:var(--o);height:var(--o);margin:calc(var(--o) / -2) 0 0 calc(var(--o) / -2);filter:drop-shadow(.3rem .3rem 0 var(--ink))}
-.sky svg{display:block;width:100%;height:100%;overflow:visible;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.sky .b{transform-box:fill-box;transform-origin:center;animation:sway 2.6s ease-in-out infinite alternate}
-.sky .rays{fill:none;stroke-width:5;transform-box:fill-box;transform-origin:center;animation:rays 9s linear infinite}
-.sky .bun{fill:#F5A43B}
-.sky .shine{fill:none;stroke:#FFD98A;stroke-width:4}
-.sky .seed{fill:#FFF3D6;stroke:none}
-.sky .ost{fill:#FFD978}
-.sky .hole{fill:#EDB54A;stroke-width:1.5}
+.logo .orb{position:absolute;inset:0;z-index:1;filter:drop-shadow(.3rem .3rem 0 var(--ink))}
+.logo .orb~*{visibility:hidden}
+.orb svg{display:block;width:100%;height:100%;overflow:visible;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.orb .b{transform-box:fill-box;transform-origin:center;animation:sway 2.6s ease-in-out infinite alternate}
+.orb .rays{fill:none;stroke-width:5;transform-box:fill-box;transform-origin:center;animation:rays 9s linear infinite}
+.orb .bun{fill:#F5A43B}
+.orb .shine{fill:none;stroke:#FFD98A;stroke-width:4}
+.orb .seed{fill:#FFF3D6;stroke:none}
+.orb .ost{fill:#FFD978}
+.orb .hole{fill:#EDB54A;stroke-width:1.5}
 .sky .glow{width:calc(var(--o) * 3);aspect-ratio:1;margin:calc(var(--o) * -1.5) 0 0 calc(var(--o) * -1.5);border-radius:50%;background:radial-gradient(closest-side,rgba(255,217,120,.4),rgba(255,217,120,0));opacity:0}
 .sky.am .glow{background:repeating-conic-gradient(rgba(255,196,90,.35) 0 7deg,rgba(255,196,90,0) 7deg 22.5deg);mask:radial-gradient(closest-side,#000 25%,#0000)}
 .sky .star{width:var(--z);aspect-ratio:1;margin:calc(var(--z) / -2) 0 0 calc(var(--z) / -2);background:#FFD978;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);scale:0;animation:twinkle 1.2s ease-in-out infinite alternate}
@@ -453,7 +450,6 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 <li><button class="track" type="button" data-src="assets/sig-ost.mp3" aria-pressed="false"><i aria-hidden="true"></i><b>Sig ost</b><span>2:16</span></button></li>
 <li><button class="track" type="button" data-src="assets/bollen-i-min-jakke.mp3" aria-pressed="false"><i aria-hidden="true"></i><b>Bollen i min jakke</b><span>1:47</span></button></li>
 </ol>
-<p class="plist-more">Flere sange er i ovnen</p>
 <div class="spiller"><b class="nu"></b><button class="forr" type="button" aria-label="Forrige sang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button><button class="pp" type="button" aria-label="Afspil" aria-pressed="false"><i aria-hidden="true"></i></button><button class="naeste" type="button" aria-label="Næste sang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button></div>
 </div>
 <button class="shut" type="button" aria-label="Luk">&times;</button>
@@ -564,6 +560,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=55" defer></script>
+<script src="assets/bmo.js?v=56" defer></script>
 </body>
 </html>

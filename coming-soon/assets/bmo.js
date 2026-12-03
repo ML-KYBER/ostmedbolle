@@ -325,32 +325,35 @@
   setMode(root.classList.contains('dark'));
   const SUN = '<svg viewBox="-50 -50 100 100"><g class="b"><path class="rays" d="M0-37v-10M0 37v10M-37 0h-10M37 0h10M26.2-26.2l7.1-7.1M-26.2 26.2l-7.1 7.1M26.2 26.2l7.1 7.1M-26.2-26.2l-7.1-7.1"/><circle class="bun" r="30"/><path class="shine" d="M-19-9a21 21 0 0 1 12-12"/><ellipse class="seed" cx="4" cy="-16" rx="2.8" ry="1.5" transform="rotate(25 4 -16)"/><ellipse class="seed" cx="15" cy="-8" rx="2.8" ry="1.5" transform="rotate(-40 15 -8)"/><ellipse class="seed" cx="-5" cy="-5" rx="2.8" ry="1.5" transform="rotate(70 -5 -5)"/><ellipse class="seed" cx="10" cy="4" rx="2.8" ry="1.5" transform="rotate(5 10 4)"/></g></svg>';
   const MOON = '<svg viewBox="-50 -50 100 100"><g class="b"><circle class="ost" r="44"/><circle class="hole" cx="-15" cy="-15" r="9"/><circle class="hole" cx="16" cy="-6" r="6"/><circle class="hole" cx="-5" cy="17" r="7.5"/><circle class="hole" cx="21" cy="20" r="4"/><circle class="hole" cx="-27" cy="9" r="4.5"/></g></svg>';
-  const arc = (a, c, b, f) => Array.from({ length: 25 }, (_, i) => {
-    const t = i / 24, u = 1 - t;
-    return { translate: `${u * u * a[0] + 2 * u * t * c[0] + t * t * b[0]}px ${u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]}px`, ...f(t) };
-  });
   let turning = false;
   const turn = async dark => {
     turning = true;
-    const sky = document.createElement('div');
+    const sky = document.createElement('div'), orb = document.createElement('i'), t0 = performance.now();
+    const until = ms => new Promise(res => setTimeout(res, ms - (performance.now() - t0)));
+    const flip = async swap => {
+      const half = logo.animate({ transform: ['translateY(0) rotateY(0deg)', 'translateY(-1.5rem) rotateY(90deg)'] }, { duration: 420, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards', composite: 'add' });
+      await half.finished;
+      swap();
+      const back = logo.animate({ transform: ['translateY(-1.5rem) rotateY(-90deg)', 'translateY(0) rotateY(0deg)'] }, { duration: 750, easing: 'cubic-bezier(.25,1.6,.45,1)', composite: 'add' });
+      half.cancel();
+      await back.finished;
+    };
     try {
-      const W = innerWidth, H = innerHeight, o = Math.round(Math.min(Math.max(Math.min(W, H) * 0.3, 110), 230)), tiny = 16 / o, sg = dark ? 1 : -1;
-      const r = modeBtn.getBoundingClientRect(), B = [r.left + r.width / 2, r.top + r.height / 2], P = [W * (dark ? 0.2 : 0.8), Math.max(o * 0.7, H * 0.16)];
-      const C1 = [B[0] + (P[0] - B[0]) * 0.25, P[1] - H * 0.1], C2 = [B[0] + (P[0] - B[0]) * 0.1, P[1] - H * 0.08];
+      const W = innerWidth, H = innerHeight, r = logo.getBoundingClientRect(), P = [r.left + r.width / 2, r.top + r.height / 2];
       const pre = new Image();
       pre.src = `assets/bmo-logo${dark ? '-night' : ''}.webp`;
       sky.className = dark ? 'sky' : 'sky am';
       sky.setAttribute('aria-hidden', 'true');
-      sky.style.setProperty('--o', `${o}px`);
-      sky.innerHTML = html(`<i class="glow"></i><i class="orb">${dark ? MOON : SUN}</i>`);
-      const [glow, orb] = sky.children, art = orb.firstChild, rise = { duration: 1600, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'forwards' }, home = { delay: 3000, duration: 900, easing: 'cubic-bezier(.55,0,.35,1)', fill: 'forwards' };
+      sky.style.setProperty('--o', `${Math.round(r.width)}px`);
+      sky.innerHTML = html('<i class="glow"></i>');
+      orb.className = 'orb';
+      orb.setAttribute('aria-hidden', 'true');
+      orb.innerHTML = html(dark ? MOON : SUN);
+      const glow = sky.firstChild;
       glow.style.translate = `${P[0]}px ${P[1]}px`;
       document.body.append(sky);
       root.classList.add(dark ? 'dusk' : 'dawn');
-      modeBtn.classList.add('busy');
-      orb.animate(arc(B, C1, P, t => ({ scale: tiny + (1 - tiny) * Math.min(t * 1.5, 1) })), rise);
-      art.animate({ rotate: [`${200 * sg}deg`, '0deg'] }, rise);
-      glow.animate([{ opacity: 0, scale: 0.3, rotate: '0deg' }, { opacity: 1, scale: 1, offset: 0.35 }, { opacity: 1, offset: 0.7 }, { opacity: 0, scale: 1.15, rotate: '50deg' }], { delay: 900, duration: 2600, easing: 'ease-in-out' });
+      glow.animate([{ opacity: 0, scale: 0.3, rotate: '0deg' }, { opacity: 1, scale: 1, offset: 0.35 }, { opacity: 1, offset: 0.7 }, { opacity: 0, scale: 1.15, rotate: '50deg' }], { delay: 350, duration: 2700, easing: 'ease-in-out' });
       if (dark) {
         const stars = Array.from({ length: Math.round(Math.min(Math.max(W * H / 50000, 10), 26)) }, () => [Math.random() * W, Math.random() * H * 0.78]);
         stars.sort((a, b) => Math.hypot(a[0] - P[0], a[1] - P[1]) - Math.hypot(b[0] - P[0], b[1] - P[1])).forEach(([x, y], i) => {
@@ -358,28 +361,23 @@
           s.className = 'star';
           s.style.cssText = `translate:${Math.round(x)}px ${Math.round(y)}px;--z:${Math.round(6 + Math.random() * 12)}px;animation-delay:-${(Math.random() * 1.2).toFixed(2)}s`;
           sky.append(s);
-          s.animate([{ scale: 0, rotate: '-90deg' }, { scale: 1.35, rotate: '0deg', offset: 0.4 }, { scale: 1, rotate: '0deg' }], { delay: 1150 + i / stars.length * 1100 + Math.random() * 150, duration: 650, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' });
+          s.animate([{ scale: 0, rotate: '-90deg' }, { scale: 1.35, rotate: '0deg', offset: 0.4 }, { scale: 1, rotate: '0deg' }], { delay: 900 + i / stars.length * 1100 + Math.random() * 150, duration: 650, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' });
           s.animate({ scale: [1, 0] }, { delay: 3000 + i * 15, duration: 450, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
         });
       }
-      const dock = orb.animate(arc(P, C2, B, t => ({ scale: 1 - (1 - tiny) * t * t })), home);
-      art.animate({ rotate: ['0deg', `${200 * sg}deg`] }, home);
       setTimeout(() => root.classList.remove('dusk', 'dawn'), 3000);
-      const half = logo.animate({ transform: ['translateY(0) rotateY(0deg)', 'translateY(-1.5rem) rotateY(90deg)'] }, { delay: 1200, duration: 420, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards', composite: 'add' });
-      await half.finished;
-      await Promise.race([pre.decode().catch(() => {}), new Promise(res => setTimeout(res, 250))]);
+      await flip(() => logo.prepend(orb));
+      await until(1600);
       setMode(dark);
-      logo.animate({ transform: ['translateY(-1.5rem) rotateY(-90deg)', 'translateY(0) rotateY(0deg)'] }, { duration: 750, easing: 'cubic-bezier(.25,1.6,.45,1)', composite: 'add' });
-      half.cancel();
-      await dock.finished;
-      modeBtn.classList.remove('busy');
-      modeBtn.animate({ scale: [1, 1.35, 0.9, 1] }, { duration: 600, easing: 'ease-out' });
+      await until(2600);
+      await Promise.race([pre.decode().catch(() => {}), new Promise(res => setTimeout(res, 250))]);
+      await flip(() => orb.remove());
     } catch (e) {
       setMode(dark);
     } finally {
       sky.remove();
+      orb.remove();
       root.classList.remove('dusk', 'dawn');
-      modeBtn.classList.remove('busy');
       turning = false;
     }
   };
@@ -1258,7 +1256,7 @@
           if (dy > 0.5) shelf.animate({ translate: [`0 ${dy}px`, '0 0'] }, { duration: 500, easing: 'cubic-bezier(.32,.72,0,1)' });
           nu.animate({ opacity: [0, 1], translate: ['.6rem 0', '0 0'] }, { duration: 450, easing: 'cubic-bezier(.22,1,.36,1)' });
         }
-      } else glide([...shelf.querySelectorAll(cards ? '.track > *' : 'li, .plist-more')], () => {
+      } else glide([...shelf.querySelectorAll(cards ? '.track > *' : 'li')], () => {
         shelf.classList.add('med-sang');
         for (const c of shelf.querySelectorAll('li.cur')) c.classList.remove('cur');
         li.classList.add('cur');
@@ -1341,7 +1339,7 @@
     const row = gameRows.find(b => b.dataset.spil === id);
     if (row) row.focus({ preventScroll: true });
   }
-  for (const d of [shelf, arcade]) d.querySelectorAll('li, .plist-more').forEach((el, i) => el.style.setProperty('--n', i));
+  for (const d of [shelf, arcade]) d.querySelectorAll('li').forEach((el, i) => el.style.setProperty('--n', i));
   arcade.addEventListener('click', e => { if (e.target === arcade || e.target.closest('.shut')) shutDlg(arcade, playBtn); });
   arcade.addEventListener('cancel', e => { e.preventDefault(); shutDlg(arcade, playBtn); });
   gameRows.forEach(b => b.addEventListener('click', () => {
