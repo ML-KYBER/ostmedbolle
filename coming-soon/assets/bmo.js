@@ -1313,8 +1313,8 @@
   const space = $('.space'), spaceGl = $('.space canvas'), footEl = $('footer');
   let spaceOn = false, spaceFull = false, spaceApp = null, spaceTs = [], hush2 = () => {}, breathing = false;
   const sayBox = $('.space-say'), sayEl = $('.space-say .typed');
-  for (const ch of $('.space-say .sr').textContent) { const c = document.createElement('span'); c.textContent = ch; sayEl.append(c); }
-  const sayChars = [...sayEl.children];
+  for (const ch of $('.space-say .sr').textContent) { const c = document.createElement(ch === '\n' ? 'br' : 'span'); if (ch !== '\n') c.textContent = ch; sayEl.append(c); }
+  const sayChars = [...sayEl.querySelectorAll('span')];
   let sayT = 0;
   const unsay = () => {
     clearTimeout(sayT);
