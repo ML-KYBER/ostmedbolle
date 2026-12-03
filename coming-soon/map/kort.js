@@ -397,6 +397,15 @@ const velg = (i) => {
   map.setFilter('stationer', ['!=', ['get', 'j'], j]);
 };
 
+const APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+const halv = () => {
+  if (!ark.classList.contains('fuld')) return;
+  ark.style.transition = 'none';
+  ark.classList.remove('fuld');
+  void ark.offsetHeight;
+  ark.style.transition = '';
+};
+
 const aabnArk = () => {
   ark.hidden = false;
   requestAnimationFrame(() => ark.classList.add('ind'));
@@ -406,6 +415,7 @@ const aabnSted = (i, flyt = true, tast = false) => {
   const p = steder[i];
   if (visning === 'liste') { listeTop = indhold.scrollTop; fraListe = true; }
   visning = 'sted';
+  halv();
   aktiv = i;
   velg(i);
   ark.classList.remove('som-liste');
@@ -422,6 +432,11 @@ const aabnSted = (i, flyt = true, tast = false) => {
     st.append(el('span', 'sr', `Nærmeste station, ${og([...s.typer].map((k) => TYPER[k]))}: `), skilt(s.typer), `${s.navn}, ${afst(p.st[1])}`);
     t.append(st);
   }
+  const rute = el('a', 'rute');
+  rute.href = APPLE ? `https://maps.apple.com/?daddr=${p.lat},${p.lon}` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
+  rute.target = '_blank'; rute.rel = 'noopener noreferrer';
+  rute.append(ikon('M5 20v-5a5 5 0 0 1 5-5h9', 'm15 6 4 4-4 4'), 'Vis rute');
+  t.append(rute);
   hoved.append(img, t);
   const dele = [hoved, ...p.besog.map((v, k) => visit(v, k === 0))];
   if (fraListe) {
@@ -452,7 +467,7 @@ const luk = () => {
   if (aktiv >= 0) { aktiv = -1; velg(-1); }
   listeKnap.setAttribute('aria-expanded', 'false');
   ark.classList.remove('ind');
-  const done = () => { if (!visning) ark.hidden = true; };
+  const done = () => { if (!visning) { ark.hidden = true; halv(); } };
   if (ro.matches) done(); else setTimeout(done, 320);
   map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: ro.matches ? 0 : 400 });
 };
@@ -512,6 +527,7 @@ const visListe = (fokus) => {
   if (aktiv >= 0) { aktiv = -1; velg(-1); }
   visning = 'liste';
   fraListe = false;
+  halv();
   ark.classList.add('som-liste');
   indhold.replaceChildren(listeEl);
   indhold.scrollTop = listeTop;
@@ -554,22 +570,30 @@ let start = null;
 const greb = $('#sted .greb');
 greb.addEventListener('pointerdown', (e) => {
   if (!smal.matches) return;
-  start = { y: e.clientY, t: performance.now() };
+  start = { y: e.clientY, t: performance.now(), h: ark.getBoundingClientRect().height, fuld: ark.classList.contains('fuld') };
   greb.setPointerCapture(e.pointerId);
   ark.style.transition = 'none';
 });
 greb.addEventListener('pointermove', (e) => {
   if (!start) return;
-  ark.style.transform = `translateY(${Math.max(0, e.clientY - start.y)}px)`;
+  const dy = e.clientY - start.y;
+  if (dy < 0 || start.fuld) {
+    ark.style.transform = '';
+    ark.style.minHeight = ark.style.maxHeight = `${Math.min(innerHeight, Math.max(0, start.h - dy))}px`;
+  } else ark.style.transform = `translateY(${dy}px)`;
 });
 const slip = (e) => {
   if (!start) return;
-  const dy = e.clientY - start.y, fart = dy / Math.max(1, performance.now() - start.t);
+  const dy = e.clientY - start.y, fart = dy / Math.max(1, performance.now() - start.t), fuld = start.fuld;
   start = null;
-  ark.style.transition = '';
-  ark.style.transform = '';
-  if (dy > 90 || fart > 0.6) luk();
+  ark.style.transition = ark.style.transform = ark.style.minHeight = ark.style.maxHeight = '';
+  if (fuld) { if (dy > 80 || fart > 0.6) ark.classList.remove('fuld'); }
+  else if (dy < -40 || fart < -0.4) ark.classList.add('fuld');
+  else if (dy > 90 || fart > 0.6) luk();
 };
+indhold.addEventListener('touchmove', () => {
+  if (smal.matches && visning && !ark.classList.contains('fuld') && indhold.scrollHeight > indhold.clientHeight + 4) ark.classList.add('fuld');
+}, { passive: true });
 greb.addEventListener('pointerup', slip);
 greb.addEventListener('pointercancel', slip);
 
