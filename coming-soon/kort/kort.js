@@ -250,7 +250,6 @@ const stLag = (tema) => {
 };
 const stil = (tema) => ({
   version: 8,
-  transition: { duration: 1100, delay: 0 },
   glyphs: `${location.origin}/kort/fonts/{fontstack}/{range}.pbf`,
   sources: {
     verden: kilde('verden', 0, 5),
@@ -1324,6 +1323,26 @@ const settTema = (nat) => {
 };
 tema.setAttribute('aria-pressed', String(mork()));
 let snur = false;
+const kryds = async (nat) => {
+  if (!root.classList.contains('klar')) return settTema(nat);
+  const cv = map.getCanvas(), foto = el('canvas', 'foto');
+  await new Promise((ok) => {
+    const tag = () => {
+      foto.width = cv.width;
+      foto.height = cv.height;
+      try { foto.getContext('2d').drawImage(cv, 0, 0); } catch (e) {}
+      ok();
+    };
+    map.once('render', tag);
+    map.triggerRepaint();
+    setTimeout(() => { map.off('render', tag); ok(); }, 400);
+  });
+  if (foto.width) $('#kort').append(foto);
+  settTema(nat);
+  await Promise.race([new Promise((ok) => map.once('idle', ok)), new Promise((ok) => setTimeout(ok, 700))]);
+  await foto.animate({ opacity: [1, 0] }, { duration: 900, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {});
+  foto.remove();
+};
 const vend = async (nat) => {
   snur = true;
   const hjem = $('.hjem'), sky = el('div', nat ? 'sky' : 'sky am'), glow = el('i', 'glow'), orb = $(nat ? '#maane' : '#sol').content.firstElementChild.cloneNode(true), t0 = performance.now();
@@ -1362,13 +1381,15 @@ const vend = async (nat) => {
     setTimeout(() => root.classList.remove('dusk', 'dawn'), 3000);
     await flip(() => hjem.prepend(orb));
     await til(1600);
-    settTema(nat);
+    const skift = kryds(nat);
     await til(2600);
     await Promise.race([pre.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 250))]);
     await flip(() => orb.remove());
+    await skift;
   } catch (e) {
-    settTema(nat);
+    if (mork() !== nat) settTema(nat);
   } finally {
+    $('#kort .foto')?.remove();
     sky.remove();
     orb.remove();
     root.classList.remove('dusk', 'dawn');
