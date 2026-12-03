@@ -15,7 +15,7 @@ const check = (n, c, info = '') => { if (c) ok++; else { fail++; console.log('FA
     await p.goto(B + '/kort/#rondo'); await p.waitForSelector('#sted.ind', { timeout: 20000 });
     await p.waitForTimeout(900);
     const rate = await p.evaluate(async () => { const e = new TextEncoder(); let n = 0; const t = performance.now(); while (performance.now() - t < 1500) { await Promise.all(Array.from({ length: 256 }, (_, k) => crypto.subtle.digest('SHA-256', e.encode('x:' + (n + k))))); n += 256; } return n / ((performance.now() - t) / 1000); });
-    console.log(`${navn}: ${Math.round(rate)} hashes/s, 16 bits needs about ${(65536 / rate).toFixed(2)} s on average`);
+    console.log(`${navn}: ${Math.round(rate)} hashes/s, 18 bits needs about ${(262144 / rate).toFixed(2)} s on average`);
     const folk0 = await p.textContent('#sted .kort-folk, #sted .folk-linje >> visible=true');
     check(navn + ' folk line empty place', folk0.includes('Ingen har bedømt'), folk0);
     await p.click('#sted .bedom-knap >> visible=true');
