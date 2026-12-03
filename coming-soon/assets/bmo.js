@@ -1318,19 +1318,19 @@
   let sayT = 0;
   const unsay = () => {
     clearTimeout(sayT);
-    sayBox.classList.remove('gone');
+    sayBox.classList.remove('gone', 'done');
     for (const c of sayChars) c.classList.remove('on');
   };
   const typeSay = () => {
     unsay();
-    if (still) { for (const c of sayChars) c.classList.add('on'); return; }
+    if (still) { for (const c of sayChars) c.classList.add('on'); sayBox.classList.add('done'); return; }
     let i = 0;
     const next = () => {
       if (!spaceOn) return;
       const c = sayChars[i++];
       c.classList.add('on');
-      if (i >= sayChars.length) return;
-      sayT = setTimeout(next, c.textContent === ',' ? 420 : c.textContent === ' ' ? 90 : 45 + Math.random() * 45);
+      if (i >= sayChars.length) { sayBox.classList.add('done'); return; }
+      sayT = setTimeout(next, c.textContent === ',' ? 300 : c.textContent === ' ' ? 70 : 32 + Math.random() * 30);
     };
     sayT = setTimeout(next, 1700);
   };

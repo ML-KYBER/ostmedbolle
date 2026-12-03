@@ -90,10 +90,13 @@ p{color:var(--ink-soft);max-width:26rem}
 .space canvas.grab{cursor:grabbing}
 .space.ready canvas{opacity:1}
 .space:focus{outline:none}
-.space-say{position:absolute;left:50%;bottom:max(12vh,5rem);z-index:1;width:min(90vw,34rem);margin:0;transform:translateX(-50%);text-align:center;font:400 clamp(1.9rem,4.6vw,3.2rem)/1.1 'Caveat Brush',cursive;color:#F9F3E8;text-shadow:0 0 18px rgba(255,180,63,.35),0 2px 0 rgba(0,0,0,.35);pointer-events:none;transition:opacity .9s ease,filter .9s ease,transform .9s ease}
+.space-say{position:absolute;left:50%;bottom:max(12vh,5rem);z-index:1;width:min(90vw,40rem);margin:0;transform:translateX(-50%);text-align:center;text-wrap:balance;font:400 clamp(1.6rem,3.9vw,2.6rem)/1.15 'Caveat Brush',cursive;color:#F9F3E8;text-shadow:0 0 18px rgba(255,180,63,.35),0 2px 0 rgba(0,0,0,.35);pointer-events:none;transition:opacity .9s ease,filter .9s ease,transform .9s ease}
 .space-say.gone{opacity:0;filter:blur(6px);transform:translate(-50%,-10px)}
 .space-say .typed span{opacity:0}
 .space-say .typed span.on{opacity:1;animation:say-in .28s ease-out}
+.space-say .typed span:is(:first-child,:last-child){color:#FF632C}
+.space-say .who{display:block;margin-top:.6rem;font:700 clamp(.85rem,1.6vw,1rem)/1 'DM Sans',system-ui,sans-serif;opacity:0;transition:opacity .9s ease}
+.space-say.done .who{opacity:.8}
 @keyframes say-in{from{opacity:0;filter:blur(4px)}}
 .space-say .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .space-fire{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--bx,50%) var(--by,30%),#FFF3C4 0,#FFB43F 9%,#FF632C 32%,#E0501D 75%,#C8461A 100%);clip-path:circle(0 at var(--bx,50%) var(--by,30%));transition:clip-path 1.4s .15s cubic-bezier(.25,0,.2,1)}
@@ -121,7 +124,7 @@ p{color:var(--ink-soft);max-width:26rem}
 .pre.enter footer{transition-delay:.35s}
 .pre.enter .rain{opacity:1;transition:opacity 1.2s ease}
 .space.fade{opacity:0;transition:opacity .8s}
-@media (prefers-reduced-motion:reduce){h1 .ch.hop{animation:none}.space,.space canvas,.space-fire,.space-mark,.space-say,.pre.enter :is(h1,.btn,footer,.rain){transition:none}.space-fire::before,.space-say .typed span.on{animation:none}}
+@media (prefers-reduced-motion:reduce){h1 .ch.hop{animation:none}.space,.space canvas,.space-fire,.space-mark,.space-say,.space-say .who,.pre.enter :is(h1,.btn,footer,.rain){transition:none}.space-fire::before,.space-say .typed span.on{animation:none}}
 .song.on svg{animation:bob .45s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-3px) rotate(-8deg)}}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
@@ -129,11 +132,7 @@ p{color:var(--ink-soft);max-width:26rem}
 .btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 .btn svg{width:1.25rem;height:1.25rem}
 footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2rem}
-.quote{display:grid;justify-items:center;gap:.3rem;margin:0}
-.quote blockquote{max-width:21rem;margin:0;font:400 1.15rem/1.2 'Caveat Brush',cursive;color:var(--ink);text-wrap:balance}
-.quote blockquote::before{content:"»";margin-right:.12em;color:var(--orange)}
-.quote blockquote::after{content:"«";margin-left:.12em;color:var(--orange)}
-.quote figcaption{font-size:.75rem;font-weight:700;color:var(--ink-soft)}
+.ek{margin:0}
 .mini{display:flex;justify-content:center;gap:.4rem;margin-top:.55rem}
 .mode{display:grid;place-items:center;width:1.75rem;height:1.75rem;padding:0;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
 .mode:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
@@ -405,10 +404,10 @@ Lyt med
 </button>
 </div>
 </main>
-<footer><figure class="quote"><blockquote>Der er ting, der er så alvorlige, at man kun kan spøge med dem</blockquote><figcaption>Niels Bohr</figcaption></figure>
+<footer><p class="ek">Studieprojekt på EK for Bolle med Ost</p>
 <nav class="mini" aria-label="Indstillinger"><button class="mode" type="button" aria-pressed="false" aria-label="Mørk tilstand"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4"/></g><path class="moon" d="M19.6 14.7A8 8 0 1 1 9.3 4.4a6.4 6.4 0 0 0 10.3 10.3z"/></svg></button></nav>
 </footer>
-<div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" tabindex="-1"><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">Jeg vil gå uendeligt langt for dig, min BMO</span><span class="typed" aria-hidden="true"></span></p><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div></div>
+<div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" tabindex="-1"><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">»Der er ting, der er så alvorlige, at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></span><span class="who">Niels Bohr</span></p><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div></div>
 <button class="snd" type="button" aria-label="Lyd" aria-pressed="true">
 <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -455,6 +454,6 @@ Lyt med
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=43" defer></script>
+<script src="assets/bmo.js?v=44" defer></script>
 </body>
 </html>
