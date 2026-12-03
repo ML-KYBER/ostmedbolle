@@ -10,6 +10,7 @@ COORDS = ROOT / 'kort' / 'steder.json'
 OUT = ROOT / 'kort' / 'web.json'
 NEAR = 80
 SOCIAL = re.compile(r'(instagram|facebook|fb|tiktok|twitter|x|linktr)\.(com|ee|me)', re.I)
+SKIP = {'Sct Peders|Indre by', 'Københavns Bageri|Vesterbro'}
 GENERIC = {'coffee', 'kaffe', 'cafe', 'bakery', 'bageri', 'bager', 'bar', 'the', 'and', 'og', 'co', 'eatery', 'kaffebar', 'roasters', 'koebenhavn', 'copenhagen', 'cph'}
 
 
@@ -55,7 +56,7 @@ def main():
             score = (ref != egen, d)
             if best is None or score < best[0]:
                 best = (score, {'web': web, 'menu': url(t, 'website:menu', 'contact:menu'), 'osm': ref, 'osm_navn': t['name'], 'afstand': round(d)})
-        if best:
+        if best and key not in SKIP:
             out[key] = best[1]
             found += 1
             print(f'{key:45} {best[1]["osm_navn"][:28]:28} {best[1]["afstand"]:3} m  {best[1]["web"]}' + (f'  menu {best[1]["menu"]}' if best[1]['menu'] else ''))

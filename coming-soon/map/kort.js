@@ -1,6 +1,6 @@
 import { Map as Kort, addProtocol, setTrustedTypesPolicy } from './lib/maplibre-gl.mjs';
 import { lag } from './stil.js?v=2';
-import { steder, punkter, stationer } from './steder.js?v=2';
+import { steder, punkter, stationer } from './steder.js?v=3';
 
 const WORKER = '/map/lib/maplibre-gl-worker.mjs';
 if (window.trustedTypes) {

@@ -1,0 +1,345 @@
+{
+ "Albatross og venner|Indre by": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9645439912",
+  "osm_navn": "Albatross og Venner",
+  "web": "https://www.albatrossogvenner.dk/"
+ },
+ "Alice|Amager": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/5125941663",
+  "osm_navn": "Alice",
+  "web": "https://www.alicecph.dk/"
+ },
+ "Andersen Bakery|Amager": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9054733242",
+  "osm_navn": "Andersen Bakery",
+  "web": "https://andersen-bakery-eu.dk"
+ },
+ "Apotek 57|Indre by": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/8087849735",
+  "osm_navn": "Apotek 57",
+  "web": "https://framacph.com/stories/apotek-57"
+ },
+ "Atelier September|Indre by": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/10841574556",
+  "osm_navn": "Atelier September",
+  "web": "https://cafeatelierseptember.com/"
+ },
+ "Atelier Skoven|Sorø": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/10713298846",
+  "osm_navn": "Atelier Skoven",
+  "web": "https://atelierskoven.dk/"
+ },
+ "Bageriet B|Nørrebro": {
+  "afstand": 2,
+  "menu": null,
+  "osm": "node/9105244231",
+  "osm_navn": "Bageriet Blond",
+  "web": "https://www.bagerietb.dk/"
+ },
+ "Bean Machine|Esbjerg": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9897504750",
+  "osm_navn": "Bean Machine Kafferisteri & Cafe",
+  "web": "https://www.beanmachine.dk/"
+ },
+ "Brandt Brød|Silkeborg": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/11880933735",
+  "osm_navn": "Brandt Brød",
+  "web": "https://brandtbroed.dk"
+ },
+ "Bread Station|Charlottenlund": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/5737126791",
+  "osm_navn": "Bread Station",
+  "web": "http://thebreadstation.com"
+ },
+ "Buka|Indre by": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9358663327",
+  "osm_navn": "Buka",
+  "web": "http://buka-bakery.com/"
+ },
+ "Café Kaf|Nørrebro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/4127643189",
+  "osm_navn": "Kaf",
+  "web": "https://cafekaf.com/"
+ },
+ "Collective bakery|Nørrebro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9216533672",
+  "osm_navn": "Collective Bakery",
+  "web": "https://www.collectivebakery.dk/"
+ },
+ "Dallas Coffee|Østerbro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9151044944",
+  "osm_navn": "Dallas Coffee",
+  "web": "https://www.dallascph.dk/"
+ },
+ "Darcys kaffe|Nørrebro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/7752543169",
+  "osm_navn": "Darcys Kaffe",
+  "web": "https://darcyskaffe.dk/"
+ },
+ "Et Cetera|Nørrebro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/10807672192",
+  "osm_navn": "Et Cetera",
+  "web": "https://www.etceteracph.com/"
+ },
+ "Flere Fugle|Nordvest": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9512347002",
+  "osm_navn": "Flere Fugle",
+  "web": "https://flerefugle.dk"
+ },
+ "Fovl|Nordvest": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/4286097029",
+  "osm_navn": "Fovl",
+  "web": "https://www.flerefugle.dk/fovl"
+ },
+ "Fru Lund Bageri|Odense": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9109551245",
+  "osm_navn": "Fru Lund",
+  "web": "https://frulundbageri.dk/"
+ },
+ "Grannys house|Frederiksberg": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9091517110",
+  "osm_navn": "Grannys House",
+  "web": "https://grannyshouse.dk/frederiksberg/"
+ },
+ "H.U.G|Østerbro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/1848911337",
+  "osm_navn": "H.U.G.",
+  "web": "https://hugbageri.dk/"
+ },
+ "Hart|Frederiksberg": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/5961583783",
+  "osm_navn": "Hart Bageri",
+  "web": "https://hartbageri.com/"
+ },
+ "Jumbo Bakery|Aarhus": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9276424154",
+  "osm_navn": "Jumbo Bakery & Eatery",
+  "web": "https://www.jumboaarhus.com/"
+ },
+ "Juno|Østerbro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/5251686148",
+  "osm_navn": "Juno the Bakery",
+  "web": "https://www.junothebakery.com/"
+ },
+ "Kaffedepartementet|Nordvest": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/4818936056",
+  "osm_navn": "Kaffedepartementet",
+  "web": "https://www.kaffedep.com"
+ },
+ "Kala|Nørrebro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/12909125231",
+  "osm_navn": "Kala",
+  "web": "https://kalabar.dk/"
+ },
+ "Kani|Frederiksberg": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/13470539217",
+  "osm_navn": "Kani Bakery",
+  "web": "https://kanibakery.com/"
+ },
+ "Kasada|Amager": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9723696778",
+  "osm_navn": "KASADA",
+  "web": "https://kasada.dk/"
+ },
+ "La Cabra Bakery|Aarhus": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9231942256",
+  "osm_navn": "La Cabra Bakery",
+  "web": "https://www.lacabra.dk/pages/bakery"
+ },
+ "Les Jeunes|Viborg": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/7289845050",
+  "osm_navn": "Les Jeunes",
+  "web": "https://www.lesjeunes.dk"
+ },
+ "Lille bakery|Reffen": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/5792643663",
+  "osm_navn": "Lille Bakery",
+  "web": "https://lillebakery.com/"
+ },
+ "MIB|Aarhus": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/10814532298",
+  "osm_navn": "MIB Restaurant Feast",
+  "web": "https://www.martinib.dk/restauranter/feast/"
+ },
+ "Meyers|Nørrebro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/1210423311",
+  "osm_navn": "Meyers Bageri",
+  "web": "https://meyers.dk/bageri/meyers-bagerier/"
+ },
+ "Mirabelle|Nørrebro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/3659149229",
+  "osm_navn": "Mirabelle",
+  "web": "https://www.mirabelle-bakery.dk/"
+ },
+ "Perron|Sydhavn": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9350829302",
+  "osm_navn": "Perron",
+  "web": "https://www.perroncph.dk/"
+ },
+ "Petit Café|Østerbro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/4310161611",
+  "osm_navn": "Petit Cafe",
+  "web": "https://petitcafe.dk/"
+ },
+ "RUG|Vesterbro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/12862276917",
+  "osm_navn": "Rug Bakery",
+  "web": "https://rugbakery.com"
+ },
+ "Riccos|Nørrebro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/4895451160",
+  "osm_navn": "Riccos Kaffe",
+  "web": "https://www.riccos.dk"
+ },
+ "SOFI the bakery|Berlin": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/860257023",
+  "osm_navn": "Sofi",
+  "web": "https://www.sofiberlin.com/"
+ },
+ "Simpel Surdej|Viborg": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9281449965",
+  "osm_navn": "Simpel Surdej Studio",
+  "web": "https://simpelsurdej.dk"
+ },
+ "Sonny|Indre by": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/4881659271",
+  "osm_navn": "Sonny",
+  "web": "https://www.sonnycph.dk/"
+ },
+ "The Artisan|Østerbro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/9095746151",
+  "osm_navn": "The Artisan",
+  "web": "https://theartisan.dk/"
+ },
+ "The Roe Bar|Indre by": {
+  "afstand": 7,
+  "menu": null,
+  "osm": "node/5964757742",
+  "osm_navn": "Louise Roe",
+  "web": "https://louiseroe.dk/"
+ },
+ "The Sixteen Twelve|Nørrebro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/6700526582",
+  "osm_navn": "The Sixteen Twelve",
+  "web": "https://www.sixteentwelve.dk/"
+ },
+ "Tir|Sjællands Odde": {
+  "afstand": 2,
+  "menu": null,
+  "osm": "node/10093175580",
+  "osm_navn": "Tír Bakery",
+  "web": "https://www.tirbakery.com"
+ },
+ "Vesterport Bageri|Faaborg": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/798791831",
+  "osm_navn": "Vesterport Bageri",
+  "web": "https://www.vesterportbageri.dk/"
+ },
+ "Wild horses|Sydhavn": {
+  "afstand": 0,
+  "menu": "https://wildhorsescph.dk/menu",
+  "osm": "node/10911662405",
+  "osm_navn": "Wild Horses Copenhagen",
+  "web": "https://www.wildhorsescph.dk/"
+ },
+ "Yellow Bird Coffee|Amager": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/7313071771",
+  "osm_navn": "Yellow Bird Coffee",
+  "web": "https://yellowbirdcoffee.dk/"
+ },
+ "Ø12|Østerbro": {
+  "afstand": 0,
+  "menu": null,
+  "osm": "node/6771962804",
+  "osm_navn": "Ø12 Coffee and Eatery",
+  "web": "https://www.12cph.dk/"
+ }
+}
