@@ -189,7 +189,7 @@ const tegnStation = (kode) => {
 const ramme = (liste) => liste.reduce((b, p) => [[Math.min(b[0][0], p.lon), Math.min(b[0][1], p.lat)], [Math.max(b[1][0], p.lon), Math.max(b[1][1], p.lat)]], [[180, 90], [-180, -90]]);
 const KBH = [[12.515, 55.655], [12.61, 55.715]];
 const ALT = ramme(steder);
-const pad = () => (smal.matches ? { top: 90, bottom: 40, left: 30, right: 30 } : { top: 110, bottom: 60, left: 80, right: 100 });
+const pad = () => (smal.matches ? { top: 90, bottom: 110, left: 30, right: 30 } : { top: 110, bottom: 60, left: 80, right: 60 });
 
 const kilde = (navn, min, max) => ({ type: 'vector', tiles: [`pmt://${navn}/{z}/{x}/{y}`], minzoom: min, maxzoom: max });
 const PIN = ['concat', 'p', ['get', 'b'], ':', ['get', 's']];
@@ -475,6 +475,7 @@ const visListe = (fokus) => {
   else if (fokus === 'soeg') soeg.focus({ preventScroll: true });
 };
 listeKnap.addEventListener('click', () => (visning === 'liste' ? luk() : visListe(fin.matches ? 'soeg' : null)));
+$('#find').addEventListener('click', () => visListe('soeg'));
 
 map.on('click', 'boller', (e) => {
   const f = e.features[0];
