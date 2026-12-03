@@ -13,13 +13,12 @@
 <link rel="preload" href="../assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="lib/maplibre-gl.mjs">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="kort.css?v=7">
+<link rel="stylesheet" href="kort.css?v=8">
 <script src="tema.js?v=1"></script>
-<script type="module" src="kort.js?v=9"></script>
+<script type="module" src="kort.js?v=10"></script>
 </head>
 <body>
 <main id="kort" aria-label="Kort over steder med bolle med ost"></main>
-<div class="oppe">
 <header class="top">
 <a class="hjem" href="/" aria-label="Til forsiden"><img src="../assets/bmo-logo.webp" alt="" width="48" height="48"></a>
 <div><h1>Bollekortet</h1><p class="tal">Bager boller</p></div>
@@ -34,7 +33,6 @@
 </div>
 <button id="find" type="button" aria-label="Søg" aria-controls="sted"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z"/><path d="M15.5 15.5 20 20"/></svg></button>
 </nav>
-</div>
 <aside id="sted" role="dialog" aria-modal="false" hidden>
 <div class="greb" aria-hidden="true"><i></i></div>
 <button class="x" type="button" aria-label="Luk">×</button>
