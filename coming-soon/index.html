@@ -265,14 +265,14 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 @media (prefers-reduced-motion:reduce){.logo :is(img,.ring){animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}.plist,.plist *,.plist::backdrop{animation:none!important}}
 @view-transition{navigation:auto}
 .no-space .space{display:none}
-.kortlag{position:fixed;inset:0;z-index:30;background:#F9F3E8;opacity:0;pointer-events:none}
+.kortlag{position:fixed;inset:0;z-index:30;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#F9F3E8;opacity:0;pointer-events:none}
 .dark .kortlag{background:#1B2440}
 .kortlag.vis{opacity:1;pointer-events:auto}
-.kortlag iframe{position:absolute;top:env(safe-area-inset-top);left:env(safe-area-inset-left);display:block;width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0}
-.portal{position:fixed;inset:0;z-index:31;display:grid;place-items:center;color:var(--on,var(--ink));background:var(--orange);clip-path:circle(0 at 50% 50%);visibility:hidden;pointer-events:none}
-.portal.on{visibility:visible}
+.kortlag iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
+.portal{position:fixed;inset:0;z-index:31;display:none;place-items:center;color:var(--on,var(--ink));background:var(--orange);clip-path:circle(0 at 50% 50%);visibility:hidden;pointer-events:none}
+.portal.on{display:grid;visibility:visible}
 .fra-kort .portal svg{visibility:hidden}
-@media (prefers-reduced-motion:no-preference){.fra-kort .portal{visibility:visible;clip-path:none;animation:vaek .4s 4s forwards}}
+@media (prefers-reduced-motion:no-preference){.fra-kort .portal{display:grid;visibility:visible;clip-path:none;animation:vaek .4s 4s forwards}}
 @keyframes vaek{to{opacity:0;visibility:hidden}}
 .portal svg{width:4.5rem;height:4.5rem;animation:vugge .9s ease-in-out infinite alternate}
 @keyframes vugge{from{rotate:-7deg}to{rotate:7deg}}
@@ -567,6 +567,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=53" defer></script>
+<script src="assets/bmo.js?v=54" defer></script>
 </body>
 </html>

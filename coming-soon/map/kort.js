@@ -638,7 +638,9 @@ if (inde) {
     parent.postMessage(e.detail ? 'kort-hjem' : 'kort-hjem-tast', location.origin);
   });
   addEventListener('message', (e) => {
-    if (e.origin !== location.origin || e.source !== parent || e.data !== 'kort-vist') return;
+    if (e.origin !== location.origin || e.source !== parent) return;
+    if (Array.isArray(e.data?.kant)) { ['--sat', '--sar', '--sab', '--sal'].forEach((k, i) => root.style.setProperty(k, `${Math.max(0, +e.data.kant[i] || 0)}px`)); return; }
+    if (e.data !== 'kort-vist') return;
     fold(true);
     tidKredit();
   });

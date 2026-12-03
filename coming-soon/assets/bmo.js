@@ -1635,8 +1635,15 @@
     ramme = document.createElement('iframe');
     ramme.title = 'Bollekortet';
     ramme.src = '/map/';
+    ramme.addEventListener('load', kant);
     kortLag.append(ramme);
   };
+  const kant = () => {
+    if (!ramme?.contentWindow) return;
+    const s = getComputedStyle(kortLag);
+    ramme.contentWindow.postMessage({ kant: [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(parseFloat) }, location.origin);
+  };
+  addEventListener('resize', kant);
   const klarKort = () => new Promise(ok => {
     if (ramme.contentDocument?.documentElement.classList.contains('klar')) return ok();
     kortKlar = ok;
