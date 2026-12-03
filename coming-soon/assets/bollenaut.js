@@ -313,7 +313,7 @@ export function create(canvas, still, url, hooks = {}) {
     pushV.set(0, 0, 0);
   };
 
-  const ready = new Promise((ok, no) => new GLTFLoader().load(url, gltf => {
+  const ready = new Promise((ok, no) => { const L = new GLTFLoader(), got = gltf => {
     const obj = gltf.scene, box = new THREE.Box3().setFromObject(obj), size = new THREE.Vector3(), center = new THREE.Vector3();
     box.getSize(size);
     box.getCenter(center);
@@ -347,7 +347,7 @@ export function create(canvas, still, url, hooks = {}) {
     attach(rig.head, HEAD);
     born = performance.now();
     ok();
-  }, undefined, no));
+  }; Promise.resolve(url).then(u => typeof u === 'string' ? L.load(u, got, undefined, no) : L.parse(u, '', got, no), no); });
 
   canvas.addEventListener('pointerdown', e => {
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY };

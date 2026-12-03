@@ -1486,7 +1486,7 @@
     spaceTs.push(setTimeout(bail, 45000));
     import(new URL(`assets/bollenaut.js?v=${V}`, location.href).href).then(m => {
       if (!spaceOn) return;
-      spaceApp = m.create(spaceGl, still, 'assets/bollenaut.glb', { boom: boomSpace, launch: () => { clearTimeout(sayT); sayBox.classList.add('gone'); } });
+      spaceApp = m.create(spaceGl, still, (window.bmoGlb || Promise.resolve(null)).then(b => b || 'assets/bollenaut.glb'), { boom: boomSpace, launch: () => { clearTimeout(sayT); sayBox.classList.add('gone'); } });
       spaceApp.ready.catch(bail);
       spaceApp.start();
       space.classList.add('ready');

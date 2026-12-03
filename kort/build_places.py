@@ -9,6 +9,7 @@ CSV = ROOT / 'materiale' / 'BMO_data.csv'
 COORDS = ROOT / 'kort' / 'steder.json'
 OUT = ROOT / 'coming-soon' / 'map' / 'steder.js'
 STATIONS = ROOT / 'kort' / 'stationer.json'
+WEB = ROOT / 'kort' / 'web.json'
 DK = [(8.0, 54.55, 12.8, 57.8), (12.8, 55.3, 13.6, 56.3)]
 CPH = (12.30, 55.55, 12.72, 55.85)
 NEAR = 1200
@@ -75,6 +76,7 @@ def stations():
 def main():
     rows = list(csv.DictReader(open(CSV, encoding='utf-8-sig'), delimiter=';'))
     coords = json.load(open(COORDS, encoding='utf-8'))
+    web = json.load(open(WEB, encoding='utf-8')) if WEB.exists() else {}
     places, order, missing = {}, [], []
     for r in rows:
         key = f"{r['Navn']}|{r['By']}"
@@ -92,6 +94,9 @@ def main():
                 continue
             c = coords[key]
             places[key] = {'navn': r['Navn'], 'by': r['By'], 'lat': c['lat'], 'lon': c['lon'], 'besog': []}
+            for f in ('web', 'menu'):
+                if web.get(key, {}).get(f):
+                    places[key][f] = web[key][f]
             order.append(key)
         places[key]['besog'].append(visit)
     groups, used = stations(), {}

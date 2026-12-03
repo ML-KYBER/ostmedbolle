@@ -424,13 +424,16 @@ const aabnSted = (i, flyt = true, tast = false) => {
     st.append(el('span', 'sr', `Nærmeste station, ${og([...s.typer].map((k) => TYPER[k]))}: `), skilt(s.typer), `${s.navn}, ${afst(p.st[1])}`);
     t.append(st);
   }
-  const rute = el('a', 'rute');
-  rute.href = APPLE ? `https://maps.apple.com/?daddr=${p.lat},${p.lon}` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
-  rute.target = '_blank'; rute.rel = 'noopener noreferrer';
-  rute.append(ikon('M5 20v-5a5 5 0 0 1 5-5h9', 'm15 6 4 4-4 4'), 'Vis rute');
-  t.append(rute);
   hoved.append(img, t);
   const dele = [hoved, ...p.besog.map((v, k) => visit(v, k === 0))];
+  const mere = el('div', 'mere');
+  for (const [tekst, href] of [['Vis rute', APPLE ? `https://maps.apple.com/?daddr=${p.lat},${p.lon}` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`], ['Hjemmeside', p.web], ['Se menu', p.menu]]) {
+    if (!href) continue;
+    const a = el('a', 'ig', tekst);
+    a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    mere.append(a);
+  }
+  dele[1].append(mere);
   if (fraListe) {
     const b = el('button', 'tilbage');
     b.type = 'button';
