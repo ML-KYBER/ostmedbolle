@@ -7,7 +7,7 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 date_default_timezone_set('Europe/Copenhagen');
 
-const BITS = 16;
+const BITS = 18;
 const MIN_TID = 4;
 const MAX_TID = 1800;
 const VIS_FRA = 3;
@@ -39,10 +39,12 @@ function secret(): string
         return $s;
     }
     $f = data_dir() . '/secret.key';
-    if (!is_file($f) && ($h = @fopen($f, 'x'))) {
-        fwrite($h, bin2hex(random_bytes(32)));
-        fclose($h);
-        chmod($f, 0600);
+    if (!is_file($f)) {
+        $t = $f . '.' . bin2hex(random_bytes(6));
+        file_put_contents($t, bin2hex(random_bytes(32)));
+        chmod($t, 0600);
+        @link($t, $f);
+        @unlink($t);
     }
     $s = trim((string) @file_get_contents($f));
     if (strlen($s) < 32) {
@@ -63,18 +65,25 @@ function steder(): array
 function db(): PDO
 {
     $f = data_dir() . '/bedom.sqlite';
-    $ny = !is_file($f);
-    $db = new PDO('sqlite:' . $f, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-    if ($ny) {
-        @chmod($f, 0600);
-    }
+    $db = new PDO('sqlite:' . $f, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]);
     $db->exec('PRAGMA busy_timeout = 5000');
-    $db->exec('PRAGMA journal_mode = WAL');
-    $db->exec('CREATE TABLE IF NOT EXISTS bedom (ejer TEXT PRIMARY KEY, sted TEXT NOT NULL, bolle INTEGER NOT NULL, ost INTEGER NOT NULL, smor INTEGER NOT NULL, kaffe INTEGER, sodt INTEGER, pris INTEGER, bmo REAL NOT NULL, kit REAL, dag TEXT NOT NULL)');
-    $db->exec('CREATE INDEX IF NOT EXISTS bedom_sted ON bedom (sted)');
-    $db->exec('CREATE TABLE IF NOT EXISTS brugt (nonce TEXT PRIMARY KEY, t INTEGER NOT NULL)');
-    $db->exec('CREATE TABLE IF NOT EXISTS rl (ip TEXT NOT NULL, sted TEXT NOT NULL, t INTEGER NOT NULL)');
-    $db->exec('CREATE INDEX IF NOT EXISTS rl_ip ON rl (ip, t)');
+    if ((int) $db->query('PRAGMA user_version')->fetchColumn() === 1) {
+        return $db;
+    }
+    $l = fopen(data_dir() . '/bedom.lock', 'c');
+    flock($l, LOCK_EX);
+    if ((int) $db->query('PRAGMA user_version')->fetchColumn() !== 1) {
+        @chmod($f, 0600);
+        $db->exec('PRAGMA journal_mode = WAL');
+        $db->exec('CREATE TABLE IF NOT EXISTS bedom (ejer TEXT PRIMARY KEY, sted TEXT NOT NULL, bolle INTEGER NOT NULL, ost INTEGER NOT NULL, smor INTEGER NOT NULL, kaffe INTEGER, sodt INTEGER, pris INTEGER, bmo REAL NOT NULL, kit REAL, dag TEXT NOT NULL)');
+        $db->exec('CREATE INDEX IF NOT EXISTS bedom_sted ON bedom (sted)');
+        $db->exec('CREATE TABLE IF NOT EXISTS brugt (nonce TEXT PRIMARY KEY, t INTEGER NOT NULL)');
+        $db->exec('CREATE TABLE IF NOT EXISTS rl (ip TEXT NOT NULL, sted TEXT NOT NULL, t INTEGER NOT NULL)');
+        $db->exec('CREATE INDEX IF NOT EXISTS rl_ip ON rl (ip, t)');
+        $db->exec('PRAGMA user_version = 1');
+    }
+    flock($l, LOCK_UN);
+    fclose($l);
     return $db;
 }
 

@@ -654,6 +654,8 @@ const bedom = (i, tast) => {
   const form = el('form', 'bedom');
   form.noValidate = true;
   form.setAttribute('aria-label', `Bedøm bollen hos ${p.navn}`);
+  const live = scoreRad('Din BMO-score');
+  form.append(live.top);
   for (const [k, navn] of RAEKKER) {
     const fs = el('fieldset', 'karakter');
     const lg = el('legend', null, navn);
@@ -676,7 +678,6 @@ const bedom = (i, tast) => {
   Object.assign(pris, { type: 'number', inputMode: 'numeric', min: '5', max: '250', step: '1', placeholder: 'kr.' });
   if (min?.pris) pris.value = String(min.pris);
   prisLab.append(pris);
-  const live = scoreRad('Din BMO-score');
   const send = el('button', 'ig send', min ? 'Opdatér bedømmelse' : 'Send bedømmelse');
   send.type = 'submit';
   const status = el('p', 'status');
@@ -685,7 +686,9 @@ const bedom = (i, tast) => {
   const mere = el('a', null, 'Læs mere');
   mere.href = '/#privatliv'; mere.target = '_top';
   fint.append(mere);
-  form.append(prisLab, live.top, send, status, fint);
+  const bar = el('div', 'send-bar');
+  bar.append(status, send);
+  form.append(prisLab, fint, bar);
   const laes = () => {
     const k = {};
     for (const n of Object.keys(KRAEV)) {
