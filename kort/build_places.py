@@ -12,6 +12,7 @@ OUT = ROOT / 'coming-soon' / 'kort' / 'steder.js'
 API = ROOT / 'coming-soon' / 'api' / 'steder.json'
 STATIONS = ROOT / 'kort' / 'stationer.json'
 WEB = ROOT / 'kort' / 'web.json'
+HOURS = ROOT / 'kort' / 'aabningstider.json'
 DK = [(8.0, 54.55, 12.8, 57.8), (12.8, 55.3, 13.6, 56.3)]
 CPH = (12.30, 55.55, 12.72, 55.85)
 NEAR = 1200
@@ -86,6 +87,7 @@ def main():
     rows = list(csv.DictReader(open(CSV, encoding='utf-8-sig'), delimiter=';'))
     coords = json.load(open(COORDS, encoding='utf-8'))
     web = json.load(open(WEB, encoding='utf-8')) if WEB.exists() else {}
+    hours = json.load(open(HOURS, encoding='utf-8')) if HOURS.exists() else {}
     places, order, missing = {}, [], []
     for r in rows:
         key = f"{r['Navn']}|{r['By']}"
@@ -119,6 +121,8 @@ def main():
             p['st'] = [used.setdefault(g, len(used)), round(d)]
         p['besog'].sort(key=lambda v: v['dato'], reverse=True)
         p['bun'] = i % 6 + 1
+        if not p.get('lukket') and hours.get(p['slug'], {}).get('uge'):
+            p['t'] = hours[p['slug']]['uge']
         info.append(p)
         s = p['besog'][0]['bmo']
         props = {'i': i, 'b': p['bun'], 'n': -1 if p.get('lukket') else s if s is not None else 0, 's': f'{s:.1f}'.replace('.', ',') if s is not None else ''}
@@ -134,7 +138,7 @@ def main():
     API.write_text(json.dumps({p['slug']: 0 if p.get('lukket') else 1 for p in info}, ensure_ascii=False) + '\n', encoding='utf-8')
     OUT.write_text(f'export const steder = {js(info)};\nexport const punkter = {js(geo)};\nexport const stationer = {js(st)};\n', encoding='utf-8')
     print(len(info), 'places,', sum(len(p['besog']) for p in info), 'reviews;', len(missing), 'without coordinates:', ', '.join(missing))
-    print(sum('st' in p for p in info), 'places with a station within', NEAR, 'm,', len(st), 'stations')
+    print(sum('st' in p for p in info), 'places with a station within', NEAR, 'm,', len(st), 'stations;', sum('t' in p for p in info), 'with opening hours')
 
 
 if __name__ == '__main__':
