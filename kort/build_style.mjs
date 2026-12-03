@@ -43,17 +43,17 @@ const NAT = {
 
 const HAAND = {
   dag: {
-    kyst: '#6A9CB5', bolge: ['#9FC8DB', '#AFD1E1'],
-    kant: ['interpolate', ['linear'], ['zoom'], 10, '#E3C48F', 14, '#A87D4E'],
-    kantMotorvej: ['interpolate', ['linear'], ['zoom'], 8, '#DDA25A', 14, '#8F5E2E'],
+    kyst: '#86B2C8', bolge: ['#A8CDDE', '#B2D3E2'],
+    kant: ['interpolate', ['linear'], ['zoom'], 10, '#E6CB9A', 13, '#CDA674', 16, '#A87D4E'],
+    kantMotorvej: ['interpolate', ['linear'], ['zoom'], 8, '#E0AA66', 14, '#A06B36'],
     hus: '#C2A47E', spor: '#A08A6C',
     omrade: '#8E5E3A', vand: '#3E7795', park: '#5F7D3B', parkGlod: '#F9F3E8',
     papir: 'mpapir-dag', skrav: 'mskrav-dag',
   },
   nat: {
-    kyst: '#56629A', bolge: ['#222B50', '#1C2444'],
-    kant: ['interpolate', ['linear'], ['zoom'], 10, '#2C3560', 14, '#5D6699'],
-    kantMotorvej: ['interpolate', ['linear'], ['zoom'], 8, '#3A4180', 14, '#7B7FD6'],
+    kyst: '#4A5689', bolge: ['#202949', '#1A2242'],
+    kant: ['interpolate', ['linear'], ['zoom'], 10, '#262E57', 14, '#434C80', 16, '#525B92'],
+    kantMotorvej: ['interpolate', ['linear'], ['zoom'], 8, '#333A74', 14, '#5F63B2'],
     hus: '#3A4672', spor: '#56618F',
     omrade: '#B8AEFF', vand: '#8D9AD6', park: '#9DBA88', parkGlod: '#1B2440',
     papir: 'mpapir-nat', skrav: 'mskrav-nat',
@@ -68,7 +68,7 @@ const KANT = new Set(['roads_major_casing_late', 'roads_major_casing_early', 'ro
 const KANT_MV = new Set(['roads_highway_casing_late', 'roads_highway_casing_early', 'roads_bridges_highway_casing']);
 const GRON = ['national_park', 'park', 'cemetery', 'protected_area', 'nature_reserve', 'forest', 'golf_course', 'wood', 'garden'];
 const PARKER = ['park', 'garden', 'cemetery', 'nature_reserve', 'forest', 'zoo', 'golf_course', 'national_park'];
-const VAND = ['all', ['==', ['geometry-type'], 'Polygon'], ['!', ['in', ['get', 'kind'], ['literal', ['swimming_pool', 'fountain']]]]];
+const VAND = ['all', ['==', ['geometry-type'], 'Polygon'], ['!', ['in', ['get', 'kind'], ['literal', ['swimming_pool', 'fountain']]]], ['any', ['==', ['get', 'kind'], 'ocean'], ['>=', ['zoom'], 10]]];
 const zoom = (...stop) => ['interpolate', ['linear'], ['zoom'], ...stop];
 
 const FONTS = { regular: 'Noto Sans Regular', bold: 'Noto Sans Medium', italic: 'Noto Sans Italic' };
@@ -89,13 +89,14 @@ const ekstra = (h) => {
   }
   if (DEL.vand) {
     efter.water = [
-      { id: 'bolge2', type: 'line', 'source-layer': 'water', filter: VAND, layout: { 'line-join': 'round' }, paint: { 'line-color': h.bolge[1], 'line-width': 0.8, 'line-offset': zoom(3, 3, 10, 5.5, 14, 7.5, 18, 9.5), 'line-opacity': zoom(3, 0.5, 12, 0.9) } },
-      { id: 'bolge1', type: 'line', 'source-layer': 'water', filter: VAND, layout: { 'line-join': 'round' }, paint: { 'line-color': h.bolge[0], 'line-width': 0.9, 'line-offset': zoom(3, 1.8, 10, 3, 14, 4, 18, 5), 'line-opacity': zoom(3, 0.6, 12, 1) } },
-      { id: 'kyst', type: 'line', 'source-layer': 'water', filter: ['==', ['geometry-type'], 'Polygon'], layout: { 'line-join': 'round' }, paint: { 'line-color': h.kyst, 'line-width': zoom(3, 0.5, 10, 0.8, 14, 1.1, 18, 1.6) } },
+      { id: 'bolge2', type: 'line', 'source-layer': 'water', filter: VAND, layout: { 'line-join': 'round' }, paint: { 'line-color': h.bolge[1], 'line-width': 0.75, 'line-offset': zoom(3, 3, 10, 5, 15, 7, 18, 9), 'line-opacity': zoom(3, 0.5, 9, 0.8, 11, 0, 14.5, 0, 15.5, 0.85) } },
+      { id: 'bolge1', type: 'line', 'source-layer': 'water', filter: VAND, layout: { 'line-join': 'round' }, paint: { 'line-color': h.bolge[0], 'line-width': 0.85, 'line-offset': zoom(3, 1.8, 10, 2.8, 14, 3.4, 18, 4.5), 'line-opacity': zoom(3, 0.6, 12, 1) } },
+      { id: 'kyst', type: 'line', 'source-layer': 'water', filter: ['==', ['geometry-type'], 'Polygon'], layout: { 'line-join': 'round' }, paint: { 'line-color': h.kyst, 'line-width': zoom(3, 0.4, 8, 0.6, 12, 0.8, 14, 1, 18, 1.5) } },
     ];
   }
   if (DEL.veje) {
     efter.roads_rail = [
+      { id: 'spor', type: 'line', 'source-layer': 'roads', filter: ['all', ['==', 'kind', 'rail'], ['!has', 'is_tunnel']], paint: { 'line-color': h.spor, 'line-opacity': 0.85, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 8, 0.3, 12, 0.8, 18, 2] } },
       { id: 'sveller', type: 'line', 'source-layer': 'roads', minzoom: 12.5, filter: ['all', ['==', 'kind', 'rail'], ['!has', 'is_tunnel']], paint: { 'line-color': h.spor, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 12.5, 3, 18, 8], 'line-dasharray': [0.2, 2], 'line-opacity': zoom(12.5, 0, 13.5, 0.7) } },
     ];
   }
@@ -110,20 +111,9 @@ const ekstra = (h) => {
 const fix = (l, h) => {
   const lay = l.layout ? { ...l.layout } : undefined;
   const paint = l.paint ? { ...l.paint } : undefined;
-  if (DEL.skrift && SKRIFT.has(l.id)) {
-    lay['text-font'] = [HAND];
-    lay['text-letter-spacing'] = 0;
-    paint['text-halo-width'] = 1.4;
-    paint['text-halo-blur'] = 0.4;
-  }
   if (DEL.veje && KANT.has(l.id)) paint['line-color'] = h.kant;
   if (DEL.veje && KANT_MV.has(l.id)) paint['line-color'] = h.kantMotorvej;
-  if (DEL.veje && l.id === 'roads_rail') {
-    delete paint['line-dasharray'];
-    paint['line-color'] = h.spor;
-    paint['line-opacity'] = 0.85;
-    paint['line-width'] = ['interpolate', ['exponential', 1.6], ['zoom'], 8, 0.3, 12, 0.8, 18, 2];
-  }
+  if (DEL.veje && l.id === 'roads_rail') l = { ...l, filter: ['all', l.filter, ['has', 'is_tunnel']] };
   if (lay) {
     if ('text-field' in lay) lay['text-field'] = NAME;
     for (const k of Object.keys(lay)) if (k.startsWith('icon-')) delete lay[k];
@@ -138,6 +128,12 @@ const fix = (l, h) => {
       lay['text-transform'] = 'none';
       lay['text-letter-spacing'] = 0;
     }
+  }
+  if (DEL.skrift && SKRIFT.has(l.id)) {
+    lay['text-font'] = [HAND];
+    lay['text-letter-spacing'] = 0;
+    paint['text-halo-width'] = 1.4;
+    paint['text-halo-blur'] = 0.4;
   }
   return { ...l, ...(lay ? { layout: lay } : {}), ...(paint ? { paint } : {}) };
 };
