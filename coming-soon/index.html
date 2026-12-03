@@ -380,7 +380,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .privat .retur{display:flex;width:fit-content;margin:2.25rem auto 0}
 .privat.in h2{animation:pl-write .7s .4s cubic-bezier(.33,1,.68,1) backwards}
 .privat.in .tekst,.privat.in .retur{animation:priv-in .7s .55s cubic-bezier(.2,.8,.2,1) backwards}
-.privat.out{opacity:0;transition:opacity .3s}
+.privat.out{opacity:0;translate:0 3rem;transition:opacity .3s,translate .3s cubic-bezier(.55,0,1,.45)}
 @keyframes priv-in{from{opacity:0;translate:0 1.2rem}}
 .privat-ind .logo{z-index:3}
 .privat-ind main .actions,.privat-ind footer{opacity:0;translate:0 1rem;visibility:hidden;transition:opacity .3s,translate .4s,visibility 0s .4s}
@@ -520,6 +520,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=51" defer></script>
+<script src="assets/bmo.js?v=52" defer></script>
 </body>
 </html>

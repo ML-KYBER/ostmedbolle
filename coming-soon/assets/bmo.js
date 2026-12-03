@@ -1346,9 +1346,11 @@
     clearTimeout(privT);
     polBtn.setAttribute('aria-expanded', 'false');
     const done = () => {
+      const y = scrollY;
       privEl.hidden = true;
       privEl.classList.remove('in', 'out');
       scrollTo(0, 0);
+      if (y && !still) crew.main.animate([{ translate: `0 ${-Math.min(y, innerHeight * 0.6)}px` }, { translate: '0 0' }], { duration: 750, easing: 'cubic-bezier(.2,.75,.3,1)' });
       logo.style.removeProperty('--k');
       logo.style.removeProperty('--up');
       root.classList.remove('privat-ind', 'tab-in');
