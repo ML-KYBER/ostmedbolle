@@ -85,6 +85,7 @@ p{color:var(--ink-soft);max-width:26rem}
 .btn.play{background:var(--cheese)}
 .btn.alt{background:var(--paper)}
 .btn.song{background:var(--jam)}
+.btn.alt.play{background:color-mix(in srgb,var(--orange) 72%,#fff)}
 .in-space{overflow:hidden}
 .space{position:fixed;inset:0;z-index:20;width:100%;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(110% 80% at 22% 18%,rgba(44,62,120,.55),transparent 60%),radial-gradient(90% 70% at 82% 86%,rgba(86,40,110,.45),transparent 62%),radial-gradient(60% 50% at 60% 40%,rgba(20,30,70,.5),transparent 70%),#03040a;touch-action:none;-webkit-user-select:none;user-select:none}
 .space canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity 1.4s .25s}
@@ -386,7 +387,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .dark .logo:hover img{box-shadow:0 2rem 3rem -1.25rem rgba(0,0,0,.85)}
 .dark .ring::before{background-image:url(assets/bmo-logo-night.webp)}
 @media (hover:hover){.dark :is(.track,.gm):hover{background:rgba(255,217,120,.16)}}
-.dark :is(.btn:not(.alt),.btn.song,.combo,.gm i){color:var(--on)}
+.dark :is(.btn:not(.alt),.btn.song,.btn.alt.play,.combo,.gm i){color:var(--on)}
 .dark :is(.track,.pp) i::before{background:var(--on)}
 .dark .plist li.cur>*,.dark .board li.me{--ink:var(--on);--ink-soft:#454C6B;--line:rgba(20,27,47,.25)}
 .dark .nm{background:var(--cream)}
