@@ -11,10 +11,22 @@ a{color:inherit}
 #kort{position:fixed;inset:0;background:var(--cream)}
 #kort .maplibregl-canvas{outline:none}
 #kort .maplibregl-canvas:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
-.top{position:fixed;z-index:5;top:max(.75rem,var(--sat));left:0;right:0;width:fit-content;margin-inline:auto;display:flex;align-items:center;gap:.7rem;padding:.4rem 1.1rem .4rem .4rem;background:var(--paper);border:2px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-1.2deg);opacity:0;translate:0 -.75rem;transition:opacity .5s,translate .6s cubic-bezier(.3,1.4,.5,1)}
+.top{position:fixed;z-index:5;top:max(.75rem,var(--sat));left:0;right:0;width:fit-content;margin-inline:auto;display:flex;align-items:center;gap:.7rem;padding:.4rem 1.1rem .4rem .4rem;background:var(--paper);border:2px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-1.2deg);opacity:0;translate:0 -.75rem;transition:opacity .5s,translate .6s cubic-bezier(.3,1.4,.5,1),box-shadow .2s;cursor:pointer}
 .klar .top{opacity:1;translate:none}
-.hjem{position:relative;display:block;border-radius:50%;transition:transform .2s}
-.hjem:hover{transform:rotate(-8deg) scale(1.06)}
+.hjem{position:relative;display:block;border-radius:50%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.pil{position:absolute;left:-.3rem;bottom:-.25rem;display:grid;place-items:center;width:1.2rem;height:1.2rem;background:var(--cheese);border:1.5px solid var(--ink);border-radius:50%}
+.pil svg{width:.75rem;height:.75rem;fill:none;stroke:var(--on);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){
+.klar .top:hover{translate:-2px -2px;box-shadow:5px 5px 0 var(--ink);transition:opacity .5s,translate .2s,box-shadow .2s}
+.top:hover .hjem{transform:rotate(-8deg) scale(1.08)}
+.top:hover .pil svg{animation:pil .45s ease-in-out infinite alternate}
+}
+.klar .top:active{translate:1px 1px;box-shadow:2px 2px 0 var(--ink);transition:translate .08s,box-shadow .08s}
+@media (hover:hover) and (pointer:fine){
+.top::after{content:"Til forsiden";position:absolute;top:calc(100% + .6rem);left:50%;padding:.3rem .6rem;font-size:.75rem;font-weight:700;line-height:1.2;white-space:nowrap;color:var(--paper);background:var(--ink);border-radius:.5rem;pointer-events:none;opacity:0;translate:-50% -.4rem;scale:.6;transform-origin:50% 0;transition:opacity .15s,translate .3s cubic-bezier(.3,1.6,.5,1),scale .3s cubic-bezier(.3,1.6,.5,1)}
+.top:hover::after{opacity:1;translate:-50% 0;scale:1;transition-delay:.35s}
+}
+@keyframes pil{to{transform:translateX(-3px)}}
 .hjem:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .hjem img{display:block;width:3rem;height:3rem;border-radius:50%}
 .dark .hjem img{content:url(../assets/bmo-logo-night.webp)}
@@ -293,6 +305,7 @@ details.aab small{display:block;font-size:.72rem;font-weight:400}
 @media (max-width:40rem){
 .top{padding:.3rem .9rem .3rem .3rem;gap:.55rem}
 .hjem img{width:2.5rem;height:2.5rem}
+.pil{width:1.05rem;height:1.05rem}
 h1{font-size:1.5rem}
 .tal{font-size:.72rem}
 .dok .zoom{display:none}
@@ -329,8 +342,8 @@ h1{font-size:1.5rem}
 @media (prefers-reduced-motion:reduce){
 .top,.knapper,#sted,#sted.ind,.dok button,.dok [aria-label]::after,.ig,.x,.hjem,.mode .sun,.mode .moon,.kredit,.kredit p,.tilbage,.rad,.chip,.rund,.tal6 span,.q-knap,.quiz-ind,.q-bar i{transition:none}
 #sted.ind .x{animation:none}
-.dok,.dok button::before,.dok svg{transition:none}
-.dok svg,.dok svg *{animation:none!important}
+.dok,.dok button::before,.dok svg,.top::after{transition:none}
+.dok svg,.dok svg *,.pil svg{animation:none!important}
 }
 @property --cream{syntax:'<color>';inherits:true;initial-value:#F9F3E8}
 @property --paper{syntax:'<color>';inherits:true;initial-value:#FFF9EE}

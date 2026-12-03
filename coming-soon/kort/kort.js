@@ -1481,3 +1481,6 @@ if (inde) {
   });
   addEventListener('pageshow', (e) => { if (e.persisted) $('.portal')?.remove(); });
 }
+$('.top').addEventListener('click', (e) => {
+  if (!e.target.closest('.hjem')) $('.hjem').dispatchEvent(new MouseEvent('click', e));
+});
