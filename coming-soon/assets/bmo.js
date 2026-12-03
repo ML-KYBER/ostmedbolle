@@ -1621,19 +1621,22 @@
   };
   const vent = ms => new Promise(ok => setTimeout(ok, ms));
   const dyk = () => !still && !sheet.matches;
-  const SKY = (() => {
-    const d = 'M36 100A25 25 0 0 1 34 52A32 32 0 0 1 90 30A36 36 0 0 1 156 46A29 29 0 0 1 172 100Z', t = document.createElement('template');
-    t.innerHTML = html(`<svg viewBox="6 10 188 98" aria-hidden="true"><path class="s" transform="translate(4 4)" d="${d}"/><path d="${d}"/></svg>`);
-    return t.content.firstChild;
-  })();
+  const tegn = m => { const t = document.createElement('template'); t.innerHTML = html(m); return t.content.firstChild; };
+  const SKYD = 'M36 100A25 25 0 0 1 34 52A32 32 0 0 1 90 30A36 36 0 0 1 156 46A29 29 0 0 1 172 100Z';
+  const SKY = tegn(`<svg viewBox="6 10 188 98" aria-hidden="true"><path class="s" transform="translate(4 4)" d="${SKYD}"/><path d="${SKYD}"/></svg>`);
+  const FLY = tegn('<svg class="fly" viewBox="0 0 130 64" aria-hidden="true"><path class="o" d="M12 30 6 8h14l14 20Z"/><path d="M10 34c0-7 8-10 20-10h62c12 0 22 5 24 11-2 6-12 10-24 10H30c-12 0-20-4-20-11z"/><circle class="c" cx="52" cy="32" r="3.5"/><circle class="c" cx="66" cy="32" r="3.5"/><circle class="c" cx="80" cy="32" r="3.5"/><path class="o" d="M14 36h16l-6 8h-8z"/><path class="o" d="M56 38h26l-10 20H60z"/><path class="k prop" d="M118 19c3 5 3 27 0 32-3-5-3-27 0-32z"/><circle class="k" cx="118" cy="35" r="3"/></svg>');
   const film = () => {
     const f = document.createElement('div');
     f.className = 'dyk';
-    f.append(document.createElement('b'), document.createElement('b'));
     document.body.append(f);
     return f;
   };
-  const bjaelker = (f, ind) => Promise.all([...f.querySelectorAll('b')].map((b, i) => b.animate({ transform: [`translateY(${i ? 100 : -100}%)`, 'none'] }, { duration: 520, easing: 'cubic-bezier(.3,.7,.3,1)', direction: ind ? 'normal' : 'reverse', fill: 'forwards' }).finished));
+  const flyv = (f, ind) => {
+    const p = FLY.cloneNode(true), w = innerWidth, h = innerHeight, m = ind ? 1 : -1, a = ind ? -200 : w + 200, z = ind ? w + 200 : -200;
+    const k = (x, y, r) => ({ transform: `translate(${Math.round(x)}px,${Math.round(y)}px) rotate(${r * m}deg) scaleX(${m})` });
+    f.append(p);
+    p.animate([k(a, h * 0.42, -6), { ...k((a + z) / 2, h * 0.3, -2), offset: 0.5 }, k(z, h * 0.2, -7)], { duration: 2300, easing: 'cubic-bezier(.35,.15,.65,.85)', fill: 'both' });
+  };
   const puf = (f, [x, y], ud) => {
     const s = SKY.cloneNode(true), d = Math.hypot(innerWidth, innerHeight), a = Math.random() * Math.PI * 2, m = Math.random() < 0.5 ? -1 : 1, k = 2.6 + Math.random() * 2;
     const p = (r, sc) => `translate(${Math.round(x + Math.cos(a) * r)}px,${Math.round(y + Math.sin(a) * r * 0.8)}px) translate(-50%,-50%) scale(${m * sc},${sc})`;
@@ -1656,7 +1659,7 @@
   const dykInd = async () => {
     const b = midt(kortBtn), f = film(), klar = ramme.contentDocument?.documentElement.classList.contains('klar');
     tilKort('op');
-    bjaelker(f, true);
+    flyv(f, true);
     const an = skub(b, true);
     await vent(220);
     const stop = skyer(f, b, true);
@@ -1669,8 +1672,7 @@
     tilKort('ned');
     await vent(350);
     stop();
-    await vent(800);
-    await bjaelker(f, false);
+    await vent(1100);
     hjemEl()?.animate({ scale: [1.3, 0.9, 1] }, { duration: 450, easing: 'ease-out' });
     await vent(400);
     f.remove();
@@ -1679,7 +1681,7 @@
   const dykUd = async () => {
     const b = midt(kortBtn), f = film();
     tilKort('hiv');
-    bjaelker(f, true);
+    flyv(f, false);
     await vent(300);
     const stop = skyer(f, b, false);
     await vent(400);
@@ -1693,8 +1695,7 @@
     stop();
     await vent(550);
     kortBtn.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
-    await bjaelker(f, false);
-    await vent(300);
+    await vent(820);
     f.remove();
     ryd(an);
   };

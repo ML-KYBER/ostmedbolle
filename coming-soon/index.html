@@ -276,9 +276,12 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .dyk{position:fixed;inset:0;z-index:32;overflow:hidden;pointer-events:none}
 .dyk svg{position:absolute;left:0;top:0;width:13rem;height:auto;overflow:visible;fill:var(--paper);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;will-change:transform,opacity}
 .dyk .s{fill:var(--ink);stroke:none}
-.dyk b{position:absolute;top:0;left:0;right:0;z-index:1;height:clamp(2.5rem,11vh,6rem);background:#160F0A;transform:translateY(-100%)}
-.dyk b+b{top:auto;bottom:0;transform:translateY(100%)}
-.dark .dyk b{background:#080C1A}
+.dyk .fly{z-index:1;width:10rem;filter:drop-shadow(3px 3px 0 var(--ink))}
+.fly .o{fill:var(--orange)}
+.fly .c{fill:var(--cheese)}
+.fly .k{fill:var(--ink);stroke:none}
+.fly .prop{transform-box:fill-box;transform-origin:center;animation:prop .1s linear infinite alternate}
+@keyframes prop{to{transform:scaleY(.2)}}
 .fra-kort .portal svg{visibility:hidden}
 @media (prefers-reduced-motion:no-preference){.fra-kort .portal{display:grid;visibility:visible;clip-path:none;animation:vaek .4s 4s forwards}}
 @keyframes vaek{to{opacity:0;visibility:hidden}}
@@ -583,6 +586,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=70" defer></script>
+<script src="assets/bmo.js?v=71" defer></script>
 </body>
 </html>
