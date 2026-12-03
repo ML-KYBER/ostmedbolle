@@ -9,9 +9,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'coming-soon/assets/caveat-brush-400.woff2'
-FALLBACK = ROOT / 'coming-soon/map/fonts/Noto Sans Medium'
+FALLBACK = ROOT / 'coming-soon/kort/fonts/Noto Sans Medium'
 NAME = 'Caveat Brush Regular'
-OUT = ROOT / 'coming-soon/map/fonts' / NAME
+OUT = ROOT / 'coming-soon/kort/fonts' / NAME
 
 SCALE = 1.25
 SS = 8

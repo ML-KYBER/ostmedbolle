@@ -8,7 +8,7 @@ from pmt import Reader, cover, fetch, plan, write
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / 'kort' / '.cache'
-OUT = ROOT / 'coming-soon' / 'map' / 'tiles'
+OUT = ROOT / 'coming-soon' / 'kort' / 'tiles'
 CPH = (12.36, 55.58, 12.68, 55.81)
 DK = [(8.0, 54.55, 12.8, 57.8), (12.8, 55.3, 13.6, 56.3)]
 

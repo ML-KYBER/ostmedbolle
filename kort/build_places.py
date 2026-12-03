@@ -7,7 +7,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CSV = ROOT / 'materiale' / 'BMO_data.csv'
 COORDS = ROOT / 'kort' / 'steder.json'
-OUT = ROOT / 'coming-soon' / 'map' / 'steder.js'
+OUT = ROOT / 'coming-soon' / 'kort' / 'steder.js'
 STATIONS = ROOT / 'kort' / 'stationer.json'
 WEB = ROOT / 'kort' / 'web.json'
 DK = [(8.0, 54.55, 12.8, 57.8), (12.8, 55.3, 13.6, 56.3)]

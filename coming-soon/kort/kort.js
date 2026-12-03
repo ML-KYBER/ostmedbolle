@@ -2,7 +2,7 @@ import { Map as Kort, Marker, addProtocol, setTrustedTypesPolicy } from './lib/m
 import { lag } from './stil.js?v=2';
 import { steder, punkter, stationer } from './steder.js?v=4';
 
-const WORKER = '/map/lib/maplibre-gl-worker.mjs';
+const WORKER = '/kort/lib/maplibre-gl-worker.mjs';
 if (window.trustedTypes) {
   setTrustedTypesPolicy(trustedTypes.createPolicy('kort', {
     createScriptURL: (u) => {
@@ -250,7 +250,7 @@ const stLag = (tema) => {
 };
 const stil = (tema) => ({
   version: 8,
-  glyphs: `${location.origin}/map/fonts/{fontstack}/{range}.pbf`,
+  glyphs: `${location.origin}/kort/fonts/{fontstack}/{range}.pbf`,
   sources: {
     verden: kilde('verden', 0, 5),
     region: kilde('region', 6, 10),
@@ -405,7 +405,7 @@ const ud = (cls, tekst, href) => {
 };
 const DEL = ['M12 3.5v11', 'M8 7.5l4-4 4 4', 'M8.5 10.5H6v9.5h12v-9.5h-2.5'];
 const del = async (i, knap) => {
-  const p = steder[i], s = p.besog[0].bmo, url = `${location.origin}/map/#${SLUG[i]}`;
+  const p = steder[i], s = p.besog[0].bmo, url = `${location.origin}/kort/#${SLUG[i]}`;
   if (navigator.share) {
     try { await navigator.share({ title: p.navn, text: `${p.navn}, ${p.by}: ${s != null ? `BMO-score ${tal(s)} på Bollekortet` : 'på Bollekortet'}`, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }

@@ -1,7 +1,7 @@
 import { layers } from '@protomaps/basemaps';
 import { writeFileSync } from 'node:fs';
 
-const OUT = new URL('../coming-soon/map/stil.js', import.meta.url);
+const OUT = new URL('../coming-soon/kort/stil.js', import.meta.url);
 
 const DAG = {
   background: '#F9F3E8', earth: '#F9F3E8',

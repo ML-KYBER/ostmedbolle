@@ -6,6 +6,7 @@ RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|POST)$ [OR]
 RewriteCond %{REQUEST_METHOD}:%{REQUEST_URI} ^POST:(?!/api/score\.php$)
 RewriteRule ^ - [R=405,L]
 RewriteRule ^(test-)?pitch(/|$) https://ostmedbolle.dk/ [L,R=302]
+RewriteRule ^map(?:/(.*))?$ https://ostmedbolle.dk/kort/$1 [L,R=301]
 RewriteRule (^|/)\.(?!well-known/) - [F]
 RewriteRule \.(md|py|sh|bak|old|orig|swp|log|sql|ini|env|lock|zip|tar|gz|tgz|json|yml|yaml|toml|dist|sample)$ - [F,NC]
 RewriteRule (^|/)(error_log|php_errorlog|composer\.(json|lock)|package(-lock)?\.json)$ - [F,NC]

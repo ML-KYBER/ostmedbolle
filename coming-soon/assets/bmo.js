@@ -1592,7 +1592,7 @@
   if (root.classList.contains('no-space')) space.hidden = true;
   else startSpace();
 
-  const kortBtn = $('a[href="map/"]'), kortLag = $('.kortlag'), portal = $('.portal');
+  const kortBtn = $('a[href="kort/"]'), kortLag = $('.kortlag'), portal = $('.portal');
   let ramme = null, kortOn = false, kortKlar = null, tilKnap = false, koe = Promise.resolve();
   const koer = f => { koe = koe.then(f).catch(e => console.error(e)); };
   const midt = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
@@ -1614,7 +1614,7 @@
     ramme = document.createElement('iframe');
     ramme.title = 'Bollekortet';
     ramme.allow = 'geolocation';
-    ramme.src = '/map/';
+    ramme.src = '/kort/';
     ramme.addEventListener('load', kant);
     kortLag.append(ramme);
   };
@@ -1682,7 +1682,7 @@
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (history.state?.kort) return;
-    history.pushState({ kort: 1 }, '', '/map/');
+    history.pushState({ kort: 1 }, '', '/kort/');
     koer(aabnKort);
   });
   addEventListener('popstate', e => koer(e.state?.kort ? aabnKort : lukKort));
