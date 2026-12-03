@@ -1467,7 +1467,17 @@
     import(new URL(`assets/bollenaut.js?v=${V}`, location.href).href).then(m => {
       if (!spaceOn) return;
       spaceApp = m.create(spaceGl, still, (window.bmoGlb || Promise.resolve(null)).then(b => b || 'assets/bollenaut.glb'), { boom: boomSpace, launch: () => { clearTimeout(sayT); sayBox.classList.add('gone'); } });
-      spaceApp.ready.catch(bail);
+      spaceApp.ready.then(() => spaceTs.push(setTimeout(() => {
+        let n = 0;
+        const t = performance.now(), f = () => {
+          if (!spaceOn) return;
+          n++;
+          const e = performance.now() - t;
+          if (e < 1500) requestAnimationFrame(f);
+          else if (n < 18 && e < 2500) bail();
+        };
+        requestAnimationFrame(f);
+      }, 600)), bail);
       spaceApp.start();
       space.classList.add('ready');
       spaceTs.push(setTimeout(typeSay, still ? 0 : 2650));

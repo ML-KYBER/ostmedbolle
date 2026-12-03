@@ -39,7 +39,7 @@
 <link rel="preload" href="assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
 <noscript><style>.space{display:none}</style></noscript>
 <script>if (location.hash === '#privatliv' || /\/(test-)?pitch\//.test(document.referrer)) document.documentElement.classList.add('no-space');
-else try { const h = sessionStorage.getItem('bmo-hjem'); sessionStorage.removeItem('bmo-hjem'); if (h && Date.now() - h.slice(1) < 15000) { const c = document.documentElement.classList; c.add('no-space', 'fra-kort'); if (h[0] === 'k') c.add('fra-tast'); } else { const n = +localStorage.getItem('bmo-rum') || 0; localStorage.setItem('bmo-rum', String(n + 1)); if (n % 4) document.documentElement.classList.add('no-space'); else { for (const f of ['three.module.min.js', 'GLTFLoader.js']) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = '/assets/three/' + f; document.head.append(l); } window.bmoGlb = fetch('/assets/bollenaut.glb').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); } } } catch (e) {}
+else try { const h = sessionStorage.getItem('bmo-hjem'); sessionStorage.removeItem('bmo-hjem'); if (h && Date.now() - h.slice(1) < 15000) { const c = document.documentElement.classList; c.add('no-space', 'fra-kort'); if (h[0] === 'k') c.add('fra-tast'); } else { const n = +localStorage.getItem('bmo-rum') || 0; localStorage.setItem('bmo-rum', String(n + 1)); let gpu = false; if (!(n % 4)) try { const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (g) { let r = String(g.getParameter(g.RENDERER)); if (r === 'WebKit WebGL') { const x = g.getExtension('WEBGL_debug_renderer_info'); if (x) r = String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)); } gpu = !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r); const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); } } catch (e) {} if (!gpu) document.documentElement.classList.add('no-space'); else { for (const f of ['three.module.min.js', 'GLTFLoader.js']) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = '/assets/three/' + f; document.head.append(l); } window.bmoGlb = fetch('/assets/bollenaut.glb').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); } } } catch (e) {}
 try { if (localStorage.getItem('bmo-mode') === 'dark') { document.documentElement.classList.add('dark'); document.querySelector('meta[name="theme-color"]').content = '#141B2F'; } } catch (e) {}</script>
 <style>
 @font-face{font-family:'Caveat Brush';src:url(assets/caveat-brush-400.woff2) format('woff2');font-weight:400;font-display:swap}
@@ -577,6 +577,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=68" defer></script>
+<script src="assets/bmo.js?v=69" defer></script>
 </body>
 </html>
