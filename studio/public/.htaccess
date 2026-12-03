@@ -29,9 +29,14 @@ RewriteRule ^ - [F,L]
 RewriteCond %{REQUEST_URI} ^/assets/.*\.(php[0-9]?|phtml|phar|pht|inc|cgi|pl|py|sh|bak|old|orig|swp|log|sql|ini|env)$ [NC]
 RewriteRule ^ - [F,L]
 
+<IfModule mod_expires.c>
+ExpiresActive Off
+</IfModule>
+
 <IfModule mod_headers.c>
 Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 Header always set Content-Security-Policy "default-src 'none'; script-src 'self' 'sha256-IMPORTMAP_HASH'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types studio"
+Header unset X-Content-Type-Options
 Header always set X-Content-Type-Options "nosniff"
 Header always set X-Frame-Options "DENY"
 Header always set Referrer-Policy "no-referrer"
@@ -41,6 +46,8 @@ Header always set Cross-Origin-Resource-Policy "same-origin"
 Header always set Origin-Agent-Cluster "?1"
 Header always set X-Permitted-Cross-Domain-Policies "none"
 Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+Header unset Cache-Control
+Header unset Expires
 Header always set Cache-Control "no-store"
 Header always set Permissions-Policy "accelerometer=(), autoplay=(), bluetooth=(), browsing-topics=(), camera=(), clipboard-read=(), clipboard-write=(self), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-create=(self), publickey-credentials-get=(self), screen-wake-lock=(), serial=(), usb=(), web-share=(self), xr-spatial-tracking=()"
 Header always unset X-Powered-By

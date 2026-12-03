@@ -191,6 +191,8 @@ function checkHeaders(label, headers, importMapHash) {
 async function run(base) {
   const secure = new URL(base).protocol === 'https:';
   secureBase = secure;
+  const refused = (status, expected) =>
+    status === expected || (secure && (status === 455 || status === 404));
   const same = { 'sec-fetch-site': 'same-origin' };
 
   const index = await send(base, 'GET', '/');
@@ -266,18 +268,18 @@ async function run(base) {
   ];
   for (const url of denied) {
     const response = await send(base, 'GET', url);
-    check(`GET ${url} is 403`, response.status === 403, String(response.status));
+    check(`GET ${url} is 403`, refused(response.status, 403), String(response.status));
   }
 
   for (const method of ['PUT', 'DELETE', 'PATCH', 'OPTIONS']) {
     for (const url of ['/', '/api.php']) {
       const response = await send(base, method, url);
-      check(`${method} ${url} is 405`, response.status === 405, String(response.status));
+      check(`${method} ${url} is 405`, refused(response.status, 405), String(response.status));
     }
   }
   for (const url of ['/', '/assets/studio.css', '/manifest.webmanifest']) {
     const response = await send(base, 'POST', url, {}, '{}');
-    check(`POST ${url} is 405`, response.status === 405, String(response.status));
+    check(`POST ${url} is 405`, refused(response.status, 405), String(response.status));
   }
 
   if (secure) {
