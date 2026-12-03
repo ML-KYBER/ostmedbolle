@@ -449,6 +449,12 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 @media (prefers-reduced-motion:reduce){.privat-ind main .actions,.privat-ind footer,.privat-ud main .actions,.privat-ud footer{transition:none}}
 .pirat-ind{padding:0;font:inherit;color:inherit;background:none;border:0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.15em;cursor:pointer}
 .pirat-ind:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.privat{--mark:color-mix(in srgb,var(--cheese) 60%,transparent)}
+.dark .privat{--mark:color-mix(in srgb,var(--orange) 45%,transparent)}
+.privat a,.privat .pirat-ind{background:linear-gradient(var(--mark),var(--mark)) 0 70%/0 .55em no-repeat;transition:background-size .45s cubic-bezier(.2,.8,.2,1),text-decoration-color .25s}
+.privat a:focus-visible,.privat .pirat-ind:focus-visible{background-size:100% .55em;text-decoration-color:var(--orange-dark)}
+@media (hover:hover){.privat a:hover,.privat .pirat-ind:hover{background-size:100% .55em;text-decoration-color:var(--orange-dark)}}
+@media (prefers-reduced-motion:reduce){.privat a,.privat .pirat-ind{transition:none}}
 .pirat{position:fixed;inset:0;z-index:60;background:#000;opacity:0;transition:opacity .9s ease}
 .pirat.ind{opacity:1}
 .pirat video{display:block;width:100%;height:100%;object-fit:cover}
@@ -570,7 +576,7 @@ Bolleindekset
 <p>Du kan bede om at se, rette eller slette oplysninger om dig og gøre indsigelse mod, at vi bruger dem. Vi bruger oplysningerne, fordi vi har en legitim interesse i en sikker side, en fair highscoreliste og ærlige bedømmelser og afstemninger (databeskyttelsesforordningens artikel 6, stk. 1, litra f). Dine bedømmelser og din stemme kan vi kun finde med koden i din browser, så dem retter og sletter du selv på kortet. Er du utilfreds, kan du klage til <a href="https://www.datatilsynet.dk" target="_blank" rel="noopener noreferrer">Datatilsynet</a>.</p>
 <p class="dato">Opdateret 3. december 2026</p>
 </div>
-<p class="vilkaar">Ved at læse det her accepterer du, at du har læst det her.</p>
+<p class="vilkaar">Ved at læse det her accepterer du, at du har læst det her. :-)</p>
 <button class="btn alt retur" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Tilbage</button>
 </section>
 </main>
