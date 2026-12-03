@@ -1,3 +1,339 @@
+import { h, icon } from './dom.js';
+import { get } from './api-client.js';
+import { state, subscribe, update } from './state.js';
+import { clock, date, longDate, number, since } from './format.js';
+import { listDrafts } from './drafts.js';
+import { grant, pendingGrants } from './e2e-keys.js';
+import { publishNow } from './publish.js';
+import * as signIn from './sign-in.js';
+import { navigate, notify } from './shell.js';
+
+const LINES = {
+  ind: who => [`${who} loggede ind med Face ID`],
+  ud: who => [`${who} loggede ud`],
+  trin: who => [`${who} bekræftede med Face ID`],
+  opret: who => [`${who} oprettede adgang`],
+  ret: (who, d) => [`${who} ${d.ny ? 'oprettede' : 'rettede'} `, h('b', d.navn ?? '')],
+  skjul: (who, d) => [`${who} skjulte `, h('b', d.navn ?? '')],
+  vis: (who, d) => [`${who} viste `, h('b', d.navn ?? '')],
+  slet: (who, d) => [`${who} slettede `, h('b', d.navn ?? '')],
+  gendan: (who, d) => [`${who} gendannede `, h('b', d.navn ?? '')],
+  fortryd: (who, d) => [`${who} fortrød en ændring af `, h('b', d.navn ?? '')],
+  ryd: (who, d) => [h('b', d.navn ?? ''), ' røg ud af Papirkurv'],
+  udgiv: who => [`${who} udgav kortet`],
+  import: (who, d) => [`${number(d.steder ?? 0)} steder blev hentet ind`],
+  noegle: () => ['Nøglerne blev skiftet'],
+  invit: (who, d) => ['Invitation lavet til ', h('b', d.navn ?? '')],
+  fjern: (who, d) => [h('b', d.navn ?? ''), ' blev fjernet'],
+  afvist: () => ['Et forsøg blev afvist'],
+  klon: () => ['En passkey blev afvist som kopi'],
+  backup: () => ['Backup forseglet'],
+};
+
+async function quiet(task) {
+  try {
+    return await task();
+  } catch (error) {
+    return null;
+  }
+}
+
+function unixOf(value) {
+  if (typeof value === 'number') return value;
+  const parsed = Date.parse(String(value));
+  return Number.isNaN(parsed) ? null : parsed / 1000;
+}
+
+function lockLabel() {
+  const checks = state.checks;
+  if (!checks) return 'Sikkerhed';
+  return `Sikkerhed: ${checks.ok} af ${checks.total} tjek er grønne`;
+}
+
+function lockLink() {
+  const link = h('a.rund', { href: '#sikkerhed', 'aria-label': lockLabel() }, icon('laas'));
+  const paint = () => {
+    link.setAttribute('aria-label', lockLabel());
+    link.querySelector('.prik')?.remove();
+    if (!state.checks) return;
+    const green = state.checks.ok === state.checks.total;
+    link.append(h(`span.prik${green ? '' : '.advarsel'}`));
+  };
+  paint();
+  return { link, paint };
+}
+
+function stickers(tal) {
+  const latest = tal.seneste;
+  const average = tal.snit === null || tal.snit === undefined ? '-' : number(tal.snit, 1);
+  const lastLine = latest
+    ? [date(latest.dato), latest.bmo === null ? '' : number(latest.bmo, 1)]
+        .filter(Boolean)
+        .join(', ')
+    : 'Skriv den første';
+  return h(
+    'ul.tal',
+    h(
+      'li.m.ost',
+      h('b', number(tal.anmeldelser)),
+      h('span', tal.anmeldelser === 1 ? 'anmeldelse' : 'anmeldelser'),
+    ),
+    h('li.m', h('b', number(tal.steder)), h('span', tal.steder === 1 ? 'sted' : 'steder')),
+    h('li.m.jam', h('b', average), h('span', 'i snit ud af 6')),
+    h(
+      'li.m.koral',
+      h('small', 'Seneste'),
+      h('span.navn', latest?.navn ?? 'Ingen endnu'),
+      h('span', lastLine),
+    ),
+  );
+}
+
+function bunOf(id) {
+  let sum = 0;
+  for (const char of String(id)) sum += char.charCodeAt(0);
+  return (sum % 6) + 1;
+}
+
+function draftRow(draft, names) {
+  const step = Math.min(4, Math.max(1, Number(draft.trin) || 1));
+  const stamp = typeof draft.aendret === 'number' ? draft.aendret : unixOf(draft.aendret);
+  const name = draft.sted?.ny?.navn ?? names.get(draft.sted?.id) ?? 'Ny anmeldelse';
+  const kind = draft.sted?.ny ? 'Nyt sted' : `Trin ${step} af 4`;
+  return h(
+    'li',
+    h(
+      'a.rad',
+      { href: `#ny/${draft.id}/${step}` },
+      h('img.bolle', {
+        src: `/assets/art/bun-${bunOf(draft.id)}.svg`,
+        alt: '',
+        width: 200,
+        height: 142,
+      }),
+      h(
+        'span.tekst',
+        h('span.navn', name),
+        h('span.sub', stamp ? `${kind}, ${since(stamp)}` : kind),
+      ),
+      h('span.btn.lille.ost', 'Fortsæt'),
+    ),
+  );
+}
+
+function draftsCard(drafts, names) {
+  const empty =
+    drafts === null
+      ? 'Kladder kan ikke vises lige nu.'
+      : 'Ingen kladder. Tryk på plusset for at starte.';
+  return h(
+    'div.kort',
+    h('div.kort-hoved', h('h2', 'Kladder'), h('span.tag.jam', icon('laas', 's'), 'Krypteret')),
+    drafts?.length
+      ? h(
+          'ul.raekker',
+          drafts.map(draft => draftRow(draft, names)),
+        )
+      : h('p.sub', empty),
+  );
+}
+
+function grantRow(item) {
+  const button = h(
+    'button.btn.lille.ost',
+    {
+      type: 'button',
+      onclick: async () => {
+        button.disabled = true;
+        try {
+          await grant(item.passkey ?? item.id);
+          row.remove();
+          notify(`${item.navn} har fået adgang`);
+        } catch (error) {
+          button.disabled = false;
+          notify('Det lykkedes ikke. Prøv igen.');
+        }
+      },
+    },
+    'Giv adgang',
+  );
+  const row = h(
+    'li',
+    h(
+      'div.rad',
+      h('span.ikon.jam', icon('hold')),
+      h(
+        'span.tekst',
+        h('span.navn', item.navn),
+        h('span.sub', `${item.enhed ?? 'Ny enhed'} venter`),
+      ),
+      button,
+    ),
+  );
+  return row;
+}
+
+function grantsCard(list) {
+  if (!list?.length) return null;
+  return h(
+    'div.kort',
+    h('div.kort-hoved', h('h2', 'Giv adgang'), h('span.tag.jam', icon('laas', 's'), 'Ny enhed')),
+    h('ul.raekker', list.map(grantRow)),
+  );
+}
+
+function pendingCard(count, published) {
+  if (count > 0) {
+    const button = h(
+      'button.btn.fuld.ost',
+      {
+        type: 'button',
+        onclick: async () => {
+          button.disabled = true;
+          try {
+            await publishNow();
+            notify('Udgivet');
+            navigate(location.hash);
+          } catch (error) {
+            button.disabled = false;
+            notify('Det lykkedes ikke at udgive. Prøv igen.');
+          }
+        },
+      },
+      icon('face'),
+      'Udgiv nu',
+    );
+    return h(
+      'div.kort',
+      h('div.kort-hoved', h('h2', 'Ændringer venter'), h('span.tag', number(count))),
+      h(
+        'p.sub',
+        `${count === 1 ? '1 ændring er' : `${number(count)} ændringer er`} gemt, men ikke udgivet på kortet endnu.`,
+      ),
+      button,
+    );
+  }
+  const stamp = published ? unixOf(published.tid) : null;
+  const text = stamp
+    ? `Alt er udgivet. Senest ${date(new Date(stamp * 1000))} kl. ${clock(stamp)}.`
+    : 'Intet er udgivet endnu.';
+  return h('div.kort', h('p.hel', h('span.ok.mini', icon('tjek')), text));
+}
+
+function lockedCard() {
+  const button = h(
+    'button.btn.lille.ost',
+    {
+      type: 'button',
+      onclick: async () => {
+        button.disabled = true;
+        try {
+          await signIn.stepUp();
+        } finally {
+          button.disabled = false;
+        }
+      },
+    },
+    icon('face'),
+    'Lås op',
+  );
+  button.hidden = typeof signIn.stepUp !== 'function';
+  const card = h(
+    'div.kort',
+    h('div.kort-hoved', h('h2', 'Telefonen er låst'), h('span.tag.jam', icon('laas', 's'), 'Låst')),
+    h('p.sub', 'Lås op med Face ID for at se kladder og skrive private noter.'),
+    button,
+  );
+  return { card, paint: () => (card.hidden = !state.locked) };
+}
+
+function logText(line) {
+  const who = line.navn ?? 'Nogen';
+  const detail = line.tekst !== null && typeof line.tekst === 'object' ? line.tekst : {};
+  return (LINES[line.art] ?? (() => [`${who} ${line.art}`]))(who, detail);
+}
+
+function logCard(lines) {
+  const items = (lines ?? []).map(line => {
+    const stamp = new Date(line.tid * 1000);
+    const label = since(line.tid) === 'i dag' ? clock(line.tid) : date(stamp);
+    return h('li', h('time', { datetime: stamp.toISOString() }, label), h('span', logText(line)));
+  });
+  return h(
+    'div.kort',
+    h('div.kort-hoved', h('h2', 'Logbog'), h('a.link', { href: '#sikkerhed' }, 'Se alle')),
+    items.length ? h('ol.log', items) : h('p.sub', 'Ingen linjer endnu.'),
+  );
+}
+
+function failureCard() {
+  return h(
+    'div.kort',
+    h('div.kort-hoved', h('h2', 'Hjem kunne ikke hentes')),
+    h('p.sub', 'Tjek forbindelsen og prøv igen.'),
+    h(
+      'button.btn.lille.ost',
+      { type: 'button', onclick: () => navigate(location.hash) },
+      'Prøv igen',
+    ),
+  );
+}
+
+async function placeNames(drafts) {
+  const names = new Map();
+  if (!drafts?.some(draft => draft.sted?.id)) return names;
+  const reply = await quiet(() => get('steder'));
+  for (const place of reply?.steder ?? []) names.set(place.id, place.navn);
+  return names;
+}
+
+async function load(root, alive, stops) {
+  let data;
+  try {
+    data = await get('hjem');
+  } catch (error) {
+    if (error?.status === 401) location.reload();
+    else if (alive()) root.append(failureCard());
+    return;
+  }
+  const [drafts, grants] = await Promise.all([quiet(listDrafts), quiet(pendingGrants)]);
+  const names = await placeNames(drafts);
+  if (!alive()) return;
+  update({ pending: data.venter ?? 0 });
+  const lock = lockedCard();
+  lock.paint();
+  stops.push(subscribe(lock.paint));
+  root.append(
+    stickers(data.tal ?? {}),
+    h(
+      'div.to',
+      h(
+        'div.stak',
+        pendingCard(data.venter ?? 0, data.udgivet),
+        grantsCard(grants),
+        lock.card,
+        draftsCard(drafts, names),
+      ),
+      logCard(data.log),
+    ),
+  );
+}
+
 export function mount(root) {
-  root.textContent = 'Ikke bygget endnu';
+  let live = true;
+  const { link, paint } = lockLink();
+  const name = state.member?.navn ?? '';
+  root.append(
+    h(
+      'header.hilsen',
+      h('div', h('h1', name ? `Hej ${name}` : 'Hej'), h('p.sub', longDate())),
+      link,
+    ),
+  );
+  const stops = [subscribe(paint)];
+  load(root, () => live, stops);
+  return () => {
+    live = false;
+    for (const stop of stops) stop();
+  };
 }

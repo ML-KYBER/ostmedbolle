@@ -1,0 +1,102 @@
+body:not([data-klar]) #login {
+  visibility: hidden;
+}
+.ok.mini.advarsel,
+.rund .prik.advarsel {
+  background: var(--orange);
+}
+.mig .sub {
+  text-align: left;
+}
+body[data-handling] .faner {
+  display: none;
+}
+body[data-handling]::after {
+  content: none;
+}
+[data-skaerm='hjem'] .log li {
+  grid-template-columns: 4.2rem 1fr;
+}
+[data-skaerm='hjem'] .kort-hoved + .btn.fuld {
+  margin-top: 0.8rem;
+}
+.toast:not(:empty) {
+  animation: toast-ind 0.25s ease both;
+}
+.daemper {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+  animation: daemper-ind 0.2s ease both;
+}
+.ark {
+  position: fixed;
+  right: 0.75rem;
+  bottom: calc(var(--sab) + 0.75rem);
+  left: 0.75rem;
+  z-index: 8;
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.2rem 1.1rem 1.1rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1.6rem;
+  box-shadow: 5px 5px 0 var(--ink);
+  animation: ark-ind 0.25s ease both;
+}
+.ark h2 {
+  font-size: 1.25rem;
+}
+.ark .knapper {
+  margin-top: 0.3rem;
+}
+@keyframes toast-ind {
+  from {
+    transform: translateY(-1.2rem);
+    opacity: 0;
+  }
+}
+@keyframes daemper-ind {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ark-ind {
+  from {
+    transform: translateY(1.5rem);
+    opacity: 0;
+  }
+}
+@keyframes ark-midt {
+  from {
+    transform: translate(-50%, calc(-50% + 1.5rem));
+    opacity: 0;
+  }
+}
+@media (min-width: 900px) {
+  .ark {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: min(26rem, calc(100% - 3rem));
+    transform: translate(-50%, -50%);
+    animation-name: ark-midt;
+  }
+  #handling {
+    max-width: none;
+    margin: -2rem 0 0 16.5rem;
+    padding: 0 2.6rem 3rem;
+  }
+  #handling > * {
+    max-width: 34rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .daemper,
+  .ark {
+    animation: none;
+  }
+}

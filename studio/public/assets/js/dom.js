@@ -1,11 +1,101 @@
-export function h() {
-  throw new Error('ikke bygget');
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const SVG_TAGS = new Set(['svg', 'use', 'path', 'circle', 'rect', 'g', 'line', 'text', 'defs']);
+const PROPERTIES = new Set([
+  'value',
+  'checked',
+  'disabled',
+  'hidden',
+  'selected',
+  'indeterminate',
+  'readOnly',
+  'required',
+  'multiple',
+  'tabIndex',
+  'id',
+]);
+const WORKER_PATH = '/assets/map/maplibre-gl-worker.mjs';
+const PART = /([#.])([\w-]+)|\[([\w:-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\]]*)))?\]/g;
+
+const policy = window.trustedTypes?.createPolicy('studio', {
+  createScriptURL(value) {
+    const url = new URL(value, location.href);
+    if (url.origin !== location.origin || url.pathname !== WORKER_PATH) {
+      throw new TypeError('blokeret');
+    }
+    return url.href;
+  },
+});
+
+export function scriptUrl(path) {
+  return policy ? policy.createScriptURL(path) : path;
 }
 
-export function icon() {
-  throw new Error('ikke bygget');
+function plain(value) {
+  return (
+    value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype
+  );
 }
 
-export function clear() {
-  throw new Error('ikke bygget');
+function setProp(element, key, value) {
+  if (value === null || value === undefined) return;
+  if (key === 'class' || key === 'className') {
+    for (const name of String(value).split(/\s+/)) if (name) element.classList.add(name);
+  } else if (key === 'style' && plain(value)) {
+    for (const [name, part] of Object.entries(value)) element.style.setProperty(name, String(part));
+  } else if (key === 'dataset' && plain(value)) {
+    for (const [name, part] of Object.entries(value)) element.dataset[name] = String(part);
+  } else if (key.startsWith('on') && typeof value === 'function') {
+    element.addEventListener(key.slice(2).toLowerCase(), value);
+  } else if (PROPERTIES.has(key) && !(element instanceof SVGElement)) {
+    element[key] = value;
+  } else if (key.startsWith('aria-') && typeof value === 'boolean') {
+    element.setAttribute(key, String(value));
+  } else if (value === true) {
+    element.setAttribute(key, '');
+  } else if (value !== false) {
+    element.setAttribute(key, String(value));
+  }
+}
+
+function addChildren(element, children) {
+  for (const child of children) {
+    if (child === null || child === undefined || typeof child === 'boolean') continue;
+    if (Array.isArray(child)) addChildren(element, child);
+    else if (child instanceof Node) element.append(child);
+    else element.append(document.createTextNode(String(child)));
+  }
+}
+
+export function h(selector, props, ...children) {
+  const head = /^[a-z][a-z0-9]*/i.exec(selector);
+  const tag = head ? head[0].toLowerCase() : 'div';
+  const rest = head ? selector.slice(head[0].length) : selector;
+  const element = SVG_TAGS.has(tag)
+    ? document.createElementNS(SVG_NS, tag)
+    : document.createElement(tag);
+  for (const match of rest.matchAll(PART)) {
+    if (match[1] === '#') element.id = match[2];
+    else if (match[1] === '.') element.classList.add(match[2]);
+    else setProp(element, match[3], match[4] ?? match[5] ?? match[6] ?? true);
+  }
+  if (plain(props)) {
+    for (const [key, value] of Object.entries(props)) setProp(element, key, value);
+  } else {
+    children.unshift(props);
+  }
+  addChildren(element, children);
+  return element;
+}
+
+export function icon(name, size) {
+  return h(
+    `svg.ik${size ? `.${size}` : ''}`,
+    { 'aria-hidden': 'true' },
+    h('use', { href: `#i-${name}` }),
+  );
+}
+
+export function clear(node) {
+  node.replaceChildren();
+  return node;
 }

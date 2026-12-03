@@ -1,0 +1,924 @@
+'use strict';
+
+const { spawn, execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const net = require('node:net');
+const os = require('node:os');
+const path = require('node:path');
+const { chromium, webkit } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const build = path.resolve(process.env.STUDIO_BUILD || path.join(root, 'studio', 'dist'));
+let ok = 0;
+let fail = 0;
+
+function check(name, condition, detail) {
+  if (condition) {
+    ok += 1;
+    return;
+  }
+  fail += 1;
+  console.log(`FAIL ${name}${detail === undefined ? '' : `: ${detail}`}`);
+}
+
+async function step(name, fn) {
+  try {
+    await fn();
+  } catch (error) {
+    fail += 1;
+    console.log(`FAIL ${name}: ${String(error.message).split('\n')[0]}`);
+  }
+}
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+  });
+}
+
+async function startServer() {
+  const port = Number(process.env.STUDIO_PORT) || (await freePort());
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-shell-'));
+  const child = spawn(
+    'php',
+    [
+      '-S',
+      `127.0.0.1:${port}`,
+      '-t',
+      path.join(build, 'public'),
+      path.join(root, 'tests', 'studio_router.php'),
+    ],
+    {
+      env: {
+        ...process.env,
+        STUDIO_DATA: data,
+        STUDIO_PORT: String(port),
+        PHP_CLI_SERVER_WORKERS: '4',
+      },
+      stdio: 'ignore',
+      detached: true,
+    },
+  );
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    const reachable = await new Promise(resolve => {
+      const socket = net.connect(port, '127.0.0.1', () => {
+        socket.destroy();
+        resolve(true);
+      });
+      socket.on('error', () => resolve(false));
+    });
+    if (reachable) break;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  const server = {
+    base: `http://localhost:${port}`,
+    port,
+    data,
+    stop() {
+      process.kill(-child.pid, 'SIGTERM');
+      fs.rmSync(data, { recursive: true, force: true });
+    },
+  };
+  server.token = execFileSync('php', [path.join(root, 'tests', 'studio_session.php'), 'Test A'], {
+    env: {
+      ...process.env,
+      STUDIO_TEST: '1',
+      STUDIO_DATA: data,
+      STUDIO_APP: path.join(build, 'app'),
+    },
+    encoding: 'utf8',
+  }).trim();
+  return server;
+}
+
+async function routeExists(server, handling) {
+  const reply = await fetch(`${server.base}/api.php?h=${handling}`, {
+    headers: { 'Sec-Fetch-Site': 'same-origin', Cookie: `studio=${server.token}` },
+  });
+  return reply.status !== 404;
+}
+
+const NOW = Math.floor(Date.now() / 1000);
+const ME = {
+  ok: true,
+  inde: true,
+  medlem: { id: 'm1', navn: 'Test A' },
+  passkey: { id: 'p1', prf: true },
+  trin: 5,
+  udloeber: NOW + 3600,
+};
+const HOME = {
+  ok: true,
+  tal: {
+    anmeldelser: 121,
+    steder: 119,
+    snit: 4.4,
+    seneste: { navn: 'Kommuna Coffee x Arturel', dato: '2026-10-22', bmo: 3.9 },
+  },
+  venter: 2,
+  udgivet: { nr: 7, tid: '2026-12-03T13:02:00Z' },
+  log: [
+    { nr: 3, tid: NOW - 60, navn: 'Test A', art: 'ind', tekst: null, kaede: 'aaaaaaaaaaaa' },
+    {
+      nr: 2,
+      tid: NOW - 90,
+      navn: 'Test B',
+      art: 'ret',
+      tekst: { tabel: 'sted', raekke: 'aaaaaaaaaaaaaaaa', navn: 'Rondo', ny: 1 },
+      kaede: 'bbbbbbbbbbbb',
+    },
+  ],
+};
+
+function mocks(page, table) {
+  return page.route(
+    url => url.pathname === '/api.php' && table[url.searchParams.get('h')] !== undefined,
+    route => {
+      const handling = new URL(route.request().url()).searchParams.get('h');
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json; charset=utf-8',
+        body: JSON.stringify(table[handling]),
+      });
+    },
+  );
+}
+
+async function open(browser, server, options = {}) {
+  const context = await browser.newContext({ viewport: options.viewport, colorScheme: 'light' });
+  if (options.real) {
+    await context.addCookies([{ name: 'studio', value: server.token, url: server.base }]);
+  }
+  const page = await context.newPage();
+  const issues = [];
+  page.on(
+    'console',
+    message => message.type() === 'error' && issues.push(`console ${message.text()}`),
+  );
+  page.on('pageerror', error => issues.push(`pageerror ${error.message}`));
+  page.on(
+    'requestfailed',
+    request => !options.allowFailed && issues.push(`failed ${request.url()}`),
+  );
+  page.on(
+    'response',
+    response => response.status() >= 400 && issues.push(`http ${response.status()}`),
+  );
+  await page.addInitScript(() => {
+    window.violations = [];
+    document.addEventListener('securitypolicyviolation', event => {
+      window.violations.push(`${event.violatedDirective} ${event.blockedURI}`);
+    });
+  });
+  if (options.table) await mocks(page, options.table);
+  if (options.setup) await options.setup(context, page);
+  await page.goto(`${server.base}/${options.hash || ''}`, { waitUntil: 'load' });
+  return { context, page, issues };
+}
+
+async function finish(label, handle) {
+  const violations = await handle.page.evaluate(() => window.violations).catch(() => []);
+  check(
+    `${label}: no policy or Trusted Types violation`,
+    violations.length === 0,
+    violations.join(' | '),
+  );
+  check(
+    `${label}: no console, page or network error`,
+    handle.issues.length === 0,
+    handle.issues.join(' | '),
+  );
+  await handle.context.close();
+}
+
+const screenIs = (page, name) =>
+  page.waitForSelector(`#indhold > section[data-skaerm="${name}"]`, { timeout: 4000 });
+
+async function current(page) {
+  return page.evaluate(() => ({
+    hash: location.hash,
+    screens: [...document.querySelectorAll('#indhold > [data-skaerm]')].map(
+      node => node.dataset.skaerm,
+    ),
+  }));
+}
+
+async function suite(label, browser, server, viewport, real) {
+  const wideView = viewport.width >= 900;
+  const table = { mig: ME, hjem: HOME };
+
+  await step(`${label}: boot logged out`, async () => {
+    const handle = await open(browser, server, {
+      viewport,
+      table: { mig: { ok: true, inde: false } },
+    });
+    const { page } = handle;
+    await page.waitForSelector('body[data-klar]');
+    check(
+      `${label}: logged out shows login`,
+      (await page.locator('#login').isVisible()) && !(await page.locator('#app').isVisible()),
+    );
+    check(
+      `${label}: data-vis is login`,
+      (await page.evaluate(() => document.body.dataset.vis)) === 'login',
+    );
+    await finish(`${label} logged out`, handle);
+  });
+
+  await step(`${label}: boot logged in and Hjem`, async () => {
+    const handle = await open(browser, server, { viewport, table });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.waitForSelector('[data-skaerm="hjem"] .tal');
+    check(
+      `${label}: data-vis is app`,
+      (await page.evaluate(() => document.body.dataset.vis)) === 'app',
+    );
+    check(
+      `${label}: app shown, login hidden`,
+      (await page.locator('#app').isVisible()) && !(await page.locator('#login').isVisible()),
+    );
+    check(
+      `${label}: greeting`,
+      (await page.locator('[data-skaerm="hjem"] h1').innerText()) === 'Hej Test A',
+    );
+    const text = await page.locator('[data-skaerm="hjem"]').innerText();
+    for (const part of [
+      '121',
+      'anmeldelser',
+      '119',
+      'steder',
+      '4,4',
+      'Kommuna Coffee x Arturel',
+      '22. okt.',
+      '3,9',
+      'Ændringer venter',
+      'Udgiv nu',
+      'Logbog',
+      'Test A loggede ind med Face ID',
+      'Test B oprettede Rondo',
+      'Telefonen er låst',
+    ]) {
+      check(`${label}: Hjem shows "${part}"`, text.includes(part));
+    }
+    check(`${label}: no vote block`, !text.includes('Folkets næste bolle'));
+    check(
+      `${label}: member chip`,
+      (await page.locator('#medlem-chip').textContent()).includes('Test A'),
+    );
+    check(
+      `${label}: status line without checks`,
+      (await page.locator('#side-status').textContent()).includes('Se sikkerheden'),
+    );
+    check(
+      `${label}: state.pending set`,
+      await page.evaluate(async () => (await import('/assets/js/state.js')).state.pending === 2),
+    );
+    await page.evaluate(async () =>
+      (await import('/assets/js/state.js')).update({ checks: { ok: 6, total: 7 } }),
+    );
+    check(
+      `${label}: status line follows checks`,
+      (await page.locator('#side-status').textContent()).includes('6 af 7 tjek er grønne'),
+    );
+    const stepUpExported = await page.evaluate(
+      async () => typeof (await import('/assets/js/sign-in.js')).stepUp === 'function',
+    );
+    check(
+      `${label}: Lås op button follows the stepUp export`,
+      (await page.locator('[data-skaerm="hjem"] button:has-text("Lås op")').isVisible()) ===
+        stepUpExported,
+    );
+    await page.evaluate(async () =>
+      (await import('/assets/js/state.js')).update({ locked: false }),
+    );
+    check(
+      `${label}: locked card leaves when unlocked`,
+      !(await page.locator('[data-skaerm="hjem"]').innerText()).includes('Telefonen er låst'),
+    );
+    await page.evaluate(async () => (await import('/assets/js/state.js')).update({ locked: true }));
+    check(
+      `${label}: locked card returns when locked again`,
+      (await page.locator('[data-skaerm="hjem"]').innerText()).includes('Telefonen er låst'),
+    );
+    await finish(`${label} Hjem`, handle);
+
+    const empty = await open(browser, server, {
+      viewport,
+      table: {
+        mig: ME,
+        hjem: {
+          ...HOME,
+          venter: 0,
+          tal: { anmeldelser: 0, steder: 0, snit: null, seneste: null },
+          log: [],
+        },
+      },
+    });
+    await empty.page.waitForSelector('[data-skaerm="hjem"] .tal');
+    const emptyText = await empty.page.locator('[data-skaerm="hjem"]').innerText();
+    check(
+      `${label}: empty Hjem`,
+      emptyText.includes('Alt er udgivet') &&
+        emptyText.includes('Ingen endnu') &&
+        !emptyText.includes('Udgiv nu'),
+    );
+    await finish(`${label} empty Hjem`, empty);
+  });
+
+  await step(`${label}: ten changes, one navigation`, async () => {
+    const handle = await open(browser, server, { viewport, table });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.evaluate(() => {
+      window.marker = 'same page';
+    });
+    const route = [
+      'steder',
+      'mere',
+      'papirkurv',
+      'sikkerhed',
+      'eksport',
+      'hjem',
+      'steder',
+      'mere',
+      'sikkerhed',
+      'hjem',
+    ];
+    let wrong = [];
+    for (const hash of route) {
+      await page.evaluate(next => {
+        location.hash = next;
+      }, hash);
+      await screenIs(page, hash);
+      const now = await current(page);
+      if (now.screens.length !== 1 || now.hash !== `#${hash}`)
+        wrong.push(`${hash}: ${JSON.stringify(now)}`);
+    }
+    check(`${label}: every change shows exactly its screen`, wrong.length === 0, wrong.join(' | '));
+    const entries = await page.evaluate(() => performance.getEntriesByType('navigation').length);
+    check(`${label}: one navigation entry`, entries === 1, String(entries));
+    check(
+      `${label}: page never reloaded`,
+      (await page.evaluate(() => window.marker)) === 'same page',
+    );
+    await finish(`${label} ten changes`, handle);
+  });
+
+  await step(`${label}: back, forward, deep link, unknown hash`, async () => {
+    const handle = await open(browser, server, { viewport, table });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.evaluate(() => {
+      location.hash = '#steder';
+    });
+    await screenIs(page, 'steder');
+    await page.evaluate(() => {
+      location.hash = '#mere';
+    });
+    await screenIs(page, 'mere');
+    await page.goBack();
+    await screenIs(page, 'steder');
+    check(`${label}: back`, (await current(page)).hash === '#steder');
+    await page.goForward();
+    await screenIs(page, 'mere');
+    check(`${label}: forward`, (await current(page)).hash === '#mere');
+    await page.reload();
+    await screenIs(page, 'mere');
+    check(`${label}: reload lands on the same screen`, (await current(page)).hash === '#mere');
+    await finish(`${label} history`, handle);
+
+    const deep = await open(browser, server, { viewport, table, hash: '#sikkerhed' });
+    await screenIs(deep.page, 'sikkerhed');
+    check(`${label}: deep link`, (await current(deep.page)).hash === '#sikkerhed');
+    await finish(`${label} deep link`, deep);
+
+    for (const bad of ['#findes-ikke', '#sted', '#ny/abc/9', '#constructor', '#hjem/extra']) {
+      const unknown = await open(browser, server, { viewport, table, hash: bad });
+      await screenIs(unknown.page, 'hjem');
+      const now = await current(unknown.page);
+      check(
+        `${label}: unknown hash ${bad} lands on Hjem`,
+        now.hash === '#hjem' && now.screens.length === 1,
+        JSON.stringify(now),
+      );
+      await finish(`${label} unknown ${bad}`, unknown);
+    }
+
+    const ids = await open(browser, server, {
+      viewport,
+      table,
+      hash: '#ny/abcdef0123456789abcdef0123456789/3',
+    });
+    await screenIs(ids.page, 'ny-sted');
+    check(
+      `${label}: draft route keeps its hash`,
+      (await current(ids.page)).hash === '#ny/abcdef0123456789abcdef0123456789/3',
+    );
+    await finish(`${label} draft route`, ids);
+  });
+
+  await step(`${label}: sted beside steder at 1200 px and up`, async () => {
+    const handle = await open(browser, server, { viewport, table, hash: '#steder' });
+    const { page } = handle;
+    await screenIs(page, 'steder');
+    await page.evaluate(() => {
+      document.querySelector('[data-skaerm="steder"]').dataset.mark = 'kept';
+      location.hash = '#sted/abc123';
+    });
+    await screenIs(page, 'sted');
+    const now = await current(page);
+    const both = viewport.width >= 1200;
+    check(
+      `${label}: ${both ? 'both screens' : 'only the place'} on #sted/<id>`,
+      JSON.stringify(now.screens) === JSON.stringify(both ? ['steder', 'sted'] : ['sted']),
+      JSON.stringify(now.screens),
+    );
+    if (both)
+      check(
+        `${label}: the list was kept, not rebuilt`,
+        (await page.locator('[data-skaerm="steder"]').getAttribute('data-mark')) === 'kept',
+      );
+    await page.evaluate(() => {
+      location.hash = '#sted/def456';
+    });
+    await page.waitForFunction(() => location.hash === '#sted/def456');
+    check(
+      `${label}: still one place screen`,
+      (await page.locator('#indhold > [data-skaerm="sted"]').count()) === 1,
+    );
+    await finish(`${label} sted`, handle);
+  });
+
+  await step(`${label}: focus and aria-current`, async () => {
+    const handle = await open(browser, server, { viewport, table });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.waitForFunction(() => document.activeElement?.tagName === 'H1');
+    check(
+      `${label}: focus on the Hjem heading`,
+      (await page.evaluate(() => document.activeElement.textContent)) === 'Hej Test A',
+    );
+    const expected = {
+      hjem: ['hjem', 'hjem'],
+      steder: ['steder', 'steder'],
+      mere: ['mere', 'hold'],
+      sikkerhed: ['mere', 'sikkerhed'],
+      papirkurv: ['mere', 'papirkurv'],
+      eksport: ['mere', 'eksport'],
+      ny: ['ny', null],
+    };
+    for (const [hash, [tab, side]] of Object.entries(expected)) {
+      await page.evaluate(next => {
+        location.hash = `#${next}`;
+      }, hash);
+      await page.waitForFunction(
+        next =>
+          document.querySelector('.faner [aria-current]')?.dataset.til === next ||
+          document.querySelectorAll('.faner [aria-current]').length === 0,
+        tab,
+      );
+      await page.waitForTimeout(40);
+      const seen = await page.evaluate(() => ({
+        tabs: [...document.querySelectorAll('.faner [aria-current]')].map(node => node.dataset.til),
+        side: [...document.querySelectorAll('.side [aria-current]')].map(node => node.dataset.til),
+        fane: document.body.dataset.fane,
+      }));
+      check(
+        `${label}: #${hash} marks ${tab} in the tab bar and ${side} in the column`,
+        JSON.stringify(seen.tabs) === JSON.stringify([tab]) &&
+          JSON.stringify(seen.side) === JSON.stringify(side ? [side] : []) &&
+          seen.fane === tab,
+        JSON.stringify(seen),
+      );
+    }
+    await page.evaluate(() => {
+      location.hash = '#steder';
+    });
+    await page.waitForFunction(() => document.activeElement?.id === 'indhold', null, {
+      timeout: 3000,
+    });
+    check(`${label}: a screen without heading gets focus on the main area`, true);
+    await finish(`${label} focus`, handle);
+  });
+
+  await step(`${label}: theme`, async () => {
+    const handle = await open(browser, server, { viewport, table });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.waitForSelector('[data-tema]', { state: 'attached' });
+    await page.evaluate(() => document.querySelector('[data-tema]').click());
+    check(
+      `${label}: dark after the switch`,
+      await page.evaluate(() => document.documentElement.classList.contains('dark')),
+    );
+    check(
+      `${label}: saved as studio-tema`,
+      (await page.evaluate(() => localStorage.getItem('studio-tema'))) === 'dark',
+    );
+    await page.reload();
+    await screenIs(page, 'hjem');
+    check(
+      `${label}: dark survives a reload`,
+      await page.evaluate(() => document.documentElement.classList.contains('dark')),
+    );
+    await page.waitForSelector('[data-tema]', { state: 'attached' });
+    await page.evaluate(() => document.querySelector('[data-tema]').click());
+    await page.reload();
+    await screenIs(page, 'hjem');
+    check(
+      `${label}: light survives a reload`,
+      !(await page.evaluate(() => document.documentElement.classList.contains('dark'))),
+    );
+    await finish(`${label} theme`, handle);
+  });
+
+  await step(`${label}: toast and undo`, async () => {
+    const handle = await open(browser, server, {
+      viewport,
+      table,
+      setup: (context, page) => page.clock.install(),
+    });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.evaluate(async () => {
+      const shell = await import('/assets/js/shell.js');
+      window.undone = 0;
+      shell.notify('Sted slettet', {
+        undo: () => {
+          window.undone += 1;
+        },
+      });
+    });
+    const toast = page.locator('#toast');
+    check(`${label}: toast text`, (await toast.innerText()).includes('Sted slettet'));
+    check(`${label}: countdown starts at 10`, (await toast.locator('.ned').innerText()) === '10');
+    const box = await toast.boundingBox();
+    if (wideView)
+      check(
+        `${label}: toast at the right on computers`,
+        box.x + box.width > viewport.width - 40 && box.width < 500,
+        JSON.stringify(box),
+      );
+    else
+      check(
+        `${label}: toast from the top at full width on phones`,
+        box.y < 24 && box.width > viewport.width - 30,
+        JSON.stringify(box),
+      );
+    await page.evaluate(() => {
+      const button = document.querySelector('#toast .btn');
+      button.click();
+      button.click();
+    });
+    await page.waitForFunction(() =>
+      document.querySelector('#toast')?.textContent.includes('Fortrudt'),
+    );
+    check(`${label}: undo ran once`, (await page.evaluate(() => window.undone)) === 1);
+    await page.clock.fastForward(5000);
+    check(`${label}: plain toast leaves by itself`, (await toast.innerText()) === '');
+    await page.evaluate(async () => {
+      const shell = await import('/assets/js/shell.js');
+      shell.notify('En ting', {
+        undo: () => {
+          window.undone += 1;
+        },
+      });
+    });
+    await page.clock.fastForward(11000);
+    check(
+      `${label}: undo bar leaves after ten seconds without a call`,
+      (await toast.innerText()) === '' && (await page.evaluate(() => window.undone)) === 1,
+    );
+    await finish(`${label} toast`, handle);
+  });
+
+  await step(`${label}: shortcuts`, async () => {
+    const handle = await open(browser, server, { viewport, table });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.evaluate(() => {
+      const field = document.createElement('input');
+      field.id = 'proeve';
+      document.body.append(field);
+      field.focus();
+    });
+    await page.keyboard.press('n');
+    await page.keyboard.press('/');
+    check(
+      `${label}: N and / are typing inside a field`,
+      !(await current(page)).hash.startsWith('#ny') && (await page.inputValue('#proeve')) === 'n/',
+    );
+    await page.evaluate(() => document.querySelector('#proeve').blur());
+    await page.keyboard.press('/');
+    await screenIs(page, 'steder');
+    check(
+      `${label}: / goes to Steder when no search is there`,
+      (await current(page)).hash === '#steder',
+    );
+    await page.evaluate(() => {
+      const holder = document.createElement('div');
+      holder.className = 'soeg';
+      const field = document.createElement('input');
+      field.id = 'soeg-proeve';
+      holder.append(field);
+      document.querySelector('#indhold > [data-skaerm]').append(holder);
+      field.blur();
+      document.body.focus();
+    });
+    await page.keyboard.press('/');
+    check(
+      `${label}: / focuses the search field`,
+      await page.evaluate(() => document.activeElement.id === 'soeg-proeve'),
+    );
+    await page.evaluate(() => document.activeElement.blur());
+    await page.keyboard.press('N');
+    await page.waitForFunction(() => location.hash.startsWith('#ny'));
+    check(`${label}: N starts a new review`, (await current(page)).hash === '#ny');
+    await page.evaluate(() => {
+      document.querySelector('#ny-knap').click();
+    });
+    check(`${label}: the column button works too`, (await current(page)).hash === '#ny');
+    await finish(`${label} shortcuts`, handle);
+  });
+
+  await step(`${label}: confirm sheet`, async () => {
+    const handle = await open(browser, server, { viewport, table });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.evaluate(() => {
+      const opener = document.createElement('button');
+      opener.id = 'opener';
+      opener.textContent = 'Slet';
+      document.querySelector('#indhold > [data-skaerm]').append(opener);
+      opener.focus();
+      import('/assets/js/shell.js').then(shell => {
+        window.sheet = shell
+          .confirmSheet({
+            title: 'Slet Rondo?',
+            text: 'Den ligger 30 dage i Papirkurv.',
+            action: 'Slet',
+          })
+          .then(value => {
+            window.sheetResult = value;
+          });
+      });
+    });
+    await page.waitForSelector('.ark[role="dialog"]');
+    check(
+      `${label}: sheet is a labelled modal dialog`,
+      await page.evaluate(() => {
+        const sheet = document.querySelector('.ark');
+        return (
+          sheet.getAttribute('aria-modal') === 'true' &&
+          document.getElementById(sheet.getAttribute('aria-labelledby')).textContent ===
+            'Slet Rondo?'
+        );
+      }),
+    );
+    check(
+      `${label}: focus is inside the sheet`,
+      await page.evaluate(() => document.querySelector('.ark').contains(document.activeElement)),
+    );
+    check(
+      `${label}: the page behind is inert`,
+      await page.evaluate(() => document.getElementById('indhold').inert === true),
+    );
+    let stayed = true;
+    for (let index = 0; index < 6; index += 1) {
+      await page.keyboard.press(index % 2 ? 'Shift+Tab' : 'Tab');
+      stayed =
+        stayed &&
+        (await page.evaluate(() =>
+          document.querySelector('.ark').contains(document.activeElement),
+        ));
+    }
+    check(`${label}: Tab stays inside the sheet`, stayed);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.sheetResult !== undefined);
+    check(
+      `${label}: Escape closes and answers no`,
+      (await page.evaluate(() => window.sheetResult)) === false &&
+        (await page.locator('.ark').count()) === 0,
+    );
+    check(
+      `${label}: focus returns to the opener`,
+      await page.evaluate(() => document.activeElement.id === 'opener'),
+    );
+    check(
+      `${label}: the page is live again`,
+      await page.evaluate(() => document.getElementById('indhold').inert === false),
+    );
+    await page.evaluate(() => {
+      window.sheetResult = undefined;
+      import('/assets/js/shell.js').then(shell => {
+        shell.confirmSheet({ title: 'Slet?', action: 'Slet' }).then(value => {
+          window.sheetResult = value;
+        });
+      });
+    });
+    await page.waitForSelector('.ark');
+    await page.locator('.ark .btn.fare').click();
+    await page.waitForFunction(() => window.sheetResult !== undefined);
+    check(
+      `${label}: the action button answers yes`,
+      (await page.evaluate(() => window.sheetResult)) === true,
+    );
+    await page.evaluate(() => {
+      window.sheetResult = undefined;
+      window.attempts = 0;
+      import('/assets/js/shell.js').then(shell => {
+        shell
+          .confirmSheet({
+            title: 'Slet?',
+            action: async () => {
+              window.attempts += 1;
+              if (window.attempts === 1) throw new Error('nej');
+            },
+          })
+          .then(value => {
+            window.sheetResult = value;
+          });
+      });
+    });
+    await page.waitForSelector('.ark');
+    await page.locator('.ark .btn.fare').click();
+    await page.waitForSelector('.ark [role="alert"]:not([hidden])');
+    check(
+      `${label}: a failing action keeps the sheet open with a message`,
+      (await page.locator('.ark').count()) === 1,
+    );
+    await page.locator('.ark .btn.fare').click();
+    await page.waitForFunction(() => window.sheetResult !== undefined);
+    check(
+      `${label}: a second try can succeed`,
+      (await page.evaluate(() => window.sheetResult)) === true,
+    );
+    await page.evaluate(() => {
+      window.sheetResult = undefined;
+      import('/assets/js/shell.js').then(shell => {
+        shell.confirmSheet({ title: 'Slet?', action: 'Slet' }).then(value => {
+          window.sheetResult = value;
+        });
+      });
+    });
+    await page.waitForSelector('.ark');
+    await page.keyboard.press('n');
+    check(
+      `${label}: N does nothing while a sheet is open`,
+      !(await current(page)).hash.startsWith('#ny'),
+    );
+    await page.keyboard.press('Escape');
+    await finish(`${label} sheet`, handle);
+  });
+
+  await step(`${label}: action bar`, async () => {
+    const handle = await open(browser, server, { viewport, table });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.evaluate(async () => {
+      const shell = await import('/assets/js/shell.js');
+      const button = document.createElement('button');
+      button.className = 'btn fuld';
+      button.textContent = 'Videre';
+      shell.setActionBar(button);
+    });
+    check(
+      `${label}: action bar shown`,
+      (await page.locator('#handling').isVisible()) &&
+        (await page.locator('#handling .btn').count()) === 1,
+    );
+    if (!wideView)
+      check(`${label}: tab bar gives way on phones`, !(await page.locator('.faner').isVisible()));
+    await page.evaluate(() => {
+      location.hash = '#mere';
+    });
+    await screenIs(page, 'mere');
+    check(
+      `${label}: action bar cleared by a screen change`,
+      !(await page.locator('#handling').isVisible()) &&
+        (await page.locator('#handling').evaluate(node => node.childElementCount)) === 0,
+    );
+    if (!wideView) check(`${label}: tab bar back`, await page.locator('.faner').isVisible());
+    await finish(`${label} action bar`, handle);
+  });
+
+  await step(`${label}: a screen that throws`, async () => {
+    const throwing = {
+      '**/assets/js/trash.js': "export function mount() { throw new Error('x'); }",
+      '**/assets/js/more.js': "export async function mount() { throw new Error('y'); }",
+    };
+    const setup = async (context, page) => {
+      await page.route('**/', async route => {
+        const response = await route.fetch();
+        const headers = { ...response.headers() };
+        delete headers['content-security-policy'];
+        const body = (await response.text()).replace(
+          /<script type="importmap">.*?<\/script>/s,
+          '<script type="importmap">{}</script>',
+        );
+        await route.fulfill({ response, headers, body });
+      });
+      for (const [pattern, code] of Object.entries(throwing)) {
+        await page.route(pattern, route =>
+          route.fulfill({ contentType: 'text/javascript', body: code }),
+        );
+      }
+      await page.route('**/assets/js/export.js', route => route.abort());
+    };
+    const handle = await open(browser, server, { viewport, table, setup, allowFailed: true });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    for (const hash of ['papirkurv', 'mere', 'eksport']) {
+      await page.evaluate(next => {
+        location.hash = `#${next}`;
+      }, hash);
+      await page.waitForSelector(`#indhold > [data-skaerm="${hash}"] .kort h2`);
+      const text = await page.locator(`#indhold > [data-skaerm="${hash}"]`).innerText();
+      check(`${label}: #${hash} shows an error card`, text.includes('Her gik noget galt'), text);
+      check(
+        `${label}: the shell survives #${hash}`,
+        (await page.locator('#app').isVisible()) &&
+          (await page.locator('#medlem-chip').count()) === 1,
+      );
+    }
+    await page.evaluate(() => {
+      location.hash = '#hjem';
+    });
+    await page.waitForSelector('#indhold > [data-skaerm="hjem"] h1');
+    check(`${label}: Hjem works after the errors`, (await current(page)).screens.length === 1);
+    await handle.context.close();
+  });
+
+  if (real) {
+    await step(`${label}: real routes`, async () => {
+      const handle = await open(browser, server, { viewport, real: true });
+      const { page } = handle;
+      await screenIs(page, 'hjem');
+      await page.waitForSelector('[data-skaerm="hjem"] h1');
+      check(
+        `${label}: real mig and session show the app`,
+        (await page.evaluate(() => document.body.dataset.vis)) === 'app',
+      );
+      check(
+        `${label}: real greeting`,
+        (await page.locator('[data-skaerm="hjem"] h1').innerText()) === 'Hej Test A',
+      );
+      await page
+        .waitForSelector('[data-skaerm="hjem"] .tal, [data-skaerm="hjem"] .kort', { timeout: 5000 })
+        .catch(() => null);
+      await page.reload();
+      await screenIs(page, 'hjem');
+      check(
+        `${label}: real session survives a reload`,
+        (await page.evaluate(() => document.body.dataset.vis)) === 'app',
+      );
+      await finish(`${label} real`, handle);
+      const out = await open(browser, server, { viewport });
+      await out.page.waitForSelector('body[data-klar]');
+      check(
+        `${label}: real mig without a cookie shows login`,
+        (await out.page.evaluate(() => document.body.dataset.vis)) === 'login',
+      );
+      await finish(`${label} real logged out`, out);
+    });
+  }
+}
+
+(async () => {
+  const server = await startServer();
+  const real = { mig: await routeExists(server, 'mig'), hjem: await routeExists(server, 'hjem') };
+  console.log(
+    `routes: mig ${real.mig ? 'real' : 'mocked'}, hjem ${real.hjem ? 'real' : 'mocked'}, other screens: stubs or real as built`,
+  );
+  try {
+    const chrome = await chromium.launch();
+    try {
+      await suite(
+        'chromium 1440',
+        chrome,
+        server,
+        { width: 1440, height: 900 },
+        real.mig && real.hjem,
+      );
+      await suite('chromium 1100', chrome, server, { width: 1100, height: 700 }, false);
+    } finally {
+      await chrome.close();
+    }
+    const safari = await webkit.launch();
+    try {
+      await suite('webkit 390', safari, server, { width: 390, height: 844 }, real.mig && real.hjem);
+    } finally {
+      await safari.close();
+    }
+  } finally {
+    server.stop();
+  }
+  console.log(`ok ${ok}, fail ${fail}`);
+  process.exit(fail === 0 ? 0 : 1);
+})();
