@@ -323,6 +323,10 @@ const map = new Kort({
 });
 map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
+const nulPad = () => {
+  const c = map.getContainer();
+  map.jumpTo({ center: map.unproject([c.clientWidth / 2, c.clientHeight / 2]), padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+};
 
 map.setMissingStyleImageResolver((id) => {
   if (map.hasImage(id)) return;
@@ -931,7 +935,10 @@ const filtrer = (flyt) => {
   if (!flyt || !n) return;
   const r = ark.getBoundingClientRect(), kant = { ...pad(), left: smal.matches ? pad().left : r.width + 48 };
   if (mig && !aktive.length && !ord.length) map.easeTo({ center: [mig.lon, mig.lat], zoom: Math.max(map.getZoom(), 13.5), padding: { top: 0, bottom: 0, left: smal.matches ? 0 : r.width + 24, right: 0 }, duration: ro.matches ? 0 : 900 });
-  else map.fitBounds(ramme([...vis].map((i) => steder[i])), { padding: kant, maxZoom: 15, duration: ro.matches ? 0 : 900 });
+  else {
+    nulPad();
+    map.fitBounds(ramme([...vis].map((i) => steder[i])), { padding: kant, maxZoom: 15, duration: ro.matches ? 0 : 900 });
+  }
 };
 const sorter = () => {
   raekke = mig ? [...rader].sort((a, b) => a.d - b.d) : rader;
@@ -975,6 +982,7 @@ const vaelgChip = (c, knap, knapper) => {
 const lavListe = () => {
   listeEl = el('div', 'liste');
   const top = el('div', 'soeg');
+  new ResizeObserver(() => { if (top.isConnected) indhold.style.setProperty('--kop', `${top.offsetHeight}px`); }).observe(top);
   const felt = el('label', 'felt');
   soeg = el('input');
   Object.assign(soeg, { type: 'search', placeholder: 'Søg sted, bydel eller station', autocomplete: 'off', spellcheck: false, enterKeyHint: 'search' });
@@ -1743,6 +1751,7 @@ const visAlt = () => {
   verden.setAttribute('aria-pressed', String(ude));
   verden.setAttribute('aria-label', ude ? 'København' : 'Hele verden');
   luk();
+  nulPad();
   map.fitBounds(ude ? ALT : KBH, { padding: pad(), duration: ro.matches ? 0 : 1600 });
 };
 verden.addEventListener('click', visAlt);

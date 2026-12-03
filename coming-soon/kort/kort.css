@@ -202,6 +202,7 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .tilbage:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .tilbage svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #sted.som-liste .indhold{padding-top:0}
+#sted.som-liste .indhold::-webkit-scrollbar-track{margin:calc(var(--kop,7.5rem) + .5rem) 0 1rem}
 .soeg{position:sticky;top:0;z-index:1;margin:0 -1.25rem;padding:.45rem 3.4rem .6rem 1.25rem;background:var(--paper);border-bottom:1.5px solid var(--line)}
 .felt{position:relative;display:block}
 .felt svg{position:absolute;left:.85rem;top:50%;width:1.1rem;height:1.1rem;translate:0 -50%;fill:none;stroke:var(--ink-soft);stroke-width:2.2;stroke-linecap:round;pointer-events:none}
