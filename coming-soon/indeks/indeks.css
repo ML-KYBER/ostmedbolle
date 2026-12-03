@@ -50,7 +50,6 @@ h3{margin-top:1.6rem;font:400 1.6rem/1.1 'Caveat Brush',cursive}
 .median.usikker{stroke-dasharray:2 7}
 .ref{fill:none;stroke:var(--c-ref);stroke-width:2;stroke-dasharray:7 5}
 .lbl{font:700 12px 'DM Sans',system-ui,sans-serif;fill:var(--ink)}
-.lbl.lille{font-weight:400;font-size:11px;fill:var(--ink-soft)}
 .lbl.ref-lbl{fill:var(--c-ref)}
 .din-linje{stroke:var(--ink);stroke-width:2;stroke-dasharray:3 4}
 .forklaring{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin-top:.9rem;padding:0;list-style:none;font-size:.85rem;color:var(--ink-soft)}
