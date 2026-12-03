@@ -38,7 +38,8 @@
 <link rel="modulepreload" href="assets/three/GLTFLoader.js">
 <link rel="preload" href="assets/bollenaut.glb" as="fetch" crossorigin>
 <noscript><style>.space{display:none}</style></noscript>
-<script>if (/\/(test-)?pitch\//.test(document.referrer)) document.documentElement.classList.add('from-deck');
+<script>if (/\/(test-)?pitch\//.test(document.referrer)) document.documentElement.classList.add('no-space');
+else try { const n = +localStorage.getItem('bmo-rum') || 0; localStorage.setItem('bmo-rum', String(n + 1)); if (n % 4) document.documentElement.classList.add('no-space'); } catch (e) {}
 try { if (localStorage.getItem('bmo-mode') === 'dark') { document.documentElement.classList.add('dark'); document.querySelector('meta[name="theme-color"]').content = '#141B2F'; } } catch (e) {}</script>
 <style>
 @font-face{font-family:'Caveat Brush';src:url(assets/caveat-brush-400.woff2) format('woff2');font-weight:400;font-display:swap}
@@ -134,7 +135,7 @@ p{color:var(--ink-soft);max-width:26rem}
 .btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 .btn svg{width:1.25rem;height:1.25rem}
 footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2rem}
-.ek{margin:0 auto}
+.motto{margin:0 auto}
 .mini{display:flex;justify-content:center;gap:.4rem;margin-top:.55rem}
 .mode{display:grid;place-items:center;width:1.75rem;height:1.75rem;padding:0;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
 .mode:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
@@ -257,7 +258,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 @media (min-width:48rem){body{padding:2.5rem}main{gap:clamp(1.5rem,4svh,2.5rem)}}
 @media (prefers-reduced-motion:reduce){.logo :is(img,.ring){animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}.plist,.plist *,.plist::backdrop{animation:none!important}}
 @view-transition{navigation:auto}
-.from-deck .space{display:none}
+.no-space .space{display:none}
 .logo{view-transition-name:bmo-logo}
 ::view-transition-group(bmo-logo){animation-duration:.65s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-old(root){z-index:1;animation:vt-back-out .6s cubic-bezier(.2,.8,.2,1) both;box-shadow:-24px 0 60px rgba(43,29,20,.2)}
@@ -404,13 +405,13 @@ Spil med
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>
 Lyt med
 </button>
-<a class="btn" href="map/">
+<a class="btn alt" href="map/">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>
 Se kort
 </a>
 </div>
 </main>
-<footer><p class="ek">Studieprojekt på EK for Bolle med Ost</p>
+<footer><p class="motto">Et projekt lavet i sjov, er aldrig spild af tid</p>
 <nav class="mini" aria-label="Indstillinger"><button class="mode" type="button" aria-pressed="false" aria-label="Mørk tilstand"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4"/></g><path class="moon" d="M19.6 14.7A8 8 0 1 1 9.3 4.4a6.4 6.4 0 0 0 10.3 10.3z"/></svg></button></nav>
 </footer>
 <div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" tabindex="-1"><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">»Der er ting, der er så alvorlige,
@@ -461,6 +462,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=45" defer></script>
+<script src="assets/bmo.js?v=46" defer></script>
 </body>
 </html>

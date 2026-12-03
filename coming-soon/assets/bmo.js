@@ -1501,7 +1501,7 @@
       setTimeout(landHome, 5050)
     ];
   }
-  if (root.classList.contains('from-deck')) space.hidden = true;
+  if (root.classList.contains('no-space')) space.hidden = true;
   else startSpace();
 
   console.log('%c' + String.raw`
