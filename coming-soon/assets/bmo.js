@@ -1620,6 +1620,7 @@
     portal.style.background = '';
   };
   const vent = ms => new Promise(ok => setTimeout(ok, ms));
+  const dyk = () => !still && !sheet.matches;
   const tegn = m => { const t = document.createElement('template'); t.innerHTML = html(m); return t.content.firstChild; };
   const SKYD = 'M36 100A25 25 0 0 1 34 52A32 32 0 0 1 90 30A36 36 0 0 1 156 46A29 29 0 0 1 172 100Z';
   const SKY = tegn(`<svg viewBox="6 10 188 98" aria-hidden="true"><path class="s" transform="translate(4 4)" d="${SKYD}"/><path d="${SKYD}"/></svg>`);
@@ -1699,6 +1700,12 @@
     ryd(an);
   };
   const hjemEl = () => ramme?.contentDocument?.querySelector('.hjem') || null;
+  const hjemPkt = () => {
+    const h = hjemEl();
+    if (!h) return [44, 44];
+    const [x, y] = midt(h), f = ramme.getBoundingClientRect();
+    return [f.left + x, f.top + y];
+  };
   const lavRamme = () => {
     if (ramme) return;
     ramme = document.createElement('iframe');
@@ -1730,17 +1737,46 @@
     if (kortOn) return;
     kortOn = true;
     lavRamme();
-    if (still) lagVis(true); else await dykInd();
+    if (dyk()) {
+      await dykInd();
+      ramme.contentWindow.postMessage('kort-vist', location.origin);
+      ramme.focus();
+      return;
+    }
+    const b = midt(kortBtn);
+    if (!still) {
+      portal.classList.add('on');
+      await daek(ring(0, b), ring(fuld(b), b), 560, 'cubic-bezier(.25,0,.2,1)');
+    }
+    lagVis(true);
+    if (!still) {
+      await klarKort();
+      kortKlar = null;
+      await daek(ring(fuld(b), b), ring(0, hjemPkt()), 700, 'cubic-bezier(.65,0,.35,1)');
+      hjemEl()?.animate({ scale: [1.3, 0.9, 1] }, { duration: 450, easing: 'ease-out' });
+    }
     ramme.contentWindow.postMessage('kort-vist', location.origin);
     ramme.focus();
+    if (!still) await slukPortal(kortLag, () => portal.classList.remove('on'));
   };
   const lukKort = async () => {
     if (!kortOn) return;
-    if (!still) return dykUd();
+    if (dyk()) return dykUd();
+    const l = hjemPkt();
+    if (!still) {
+      portal.classList.add('on');
+      await daek(ring(0, l), ring(fuld(l), l), 480, 'cubic-bezier(.25,0,.2,1)');
+    }
     lagVis(false);
     kortOn = false;
     if (tilKnap) kortBtn.focus({ preventScroll: true });
     tilKnap = false;
+    if (!still) {
+      const b = midt(kortBtn);
+      await daek(ring(fuld(l), l), ring(0, b), 640, 'cubic-bezier(.65,0,.35,1)');
+      kortBtn.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
+      await slukPortal(root, () => portal.classList.remove('on'));
+    }
   };
   kortBtn.addEventListener('pointerenter', lavRamme, { once: true });
   kortBtn.addEventListener('focus', lavRamme, { once: true });
