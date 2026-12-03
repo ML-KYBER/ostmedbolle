@@ -25,7 +25,7 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .dok button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-width:2.75rem;height:2.75rem;padding:0 .9rem 0 .75rem;font-size:.9rem;font-weight:700;white-space:nowrap;background:none;border:0;cursor:pointer;transition:background-color .15s}
 .dok button+button{border-left:1.5px solid var(--line)}
 .dok button:first-child{padding-left:.95rem;border-radius:999px 0 0 999px}
-.dok button:last-child{border-radius:0 999px 999px 0}
+#tema,#find{border-radius:0 999px 999px 0}
 .dok .zoom{padding:0}
 .dok .mode{width:3.1rem;padding:0 .2rem 0 0}
 @media (hover:hover){.dok button:hover{background:var(--cream)}}
@@ -34,11 +34,10 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .dok button:focus-visible{outline:3px solid var(--ink);outline-offset:-5px}
 .knapper svg{flex:none;width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #liste svg,#verden svg{stroke-width:1.8}
+#liste svg.bred{stroke-width:2.2}
 #liste circle{fill:currentColor;stroke:none}
-#find{display:none;place-items:center;width:calc(3rem + 4px);height:calc(3rem + 4px);padding:0;background:var(--paper);border:2px solid var(--ink);border-radius:50%;box-shadow:3px 3px 0 var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
-#find:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-#find:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#find svg{width:1.3rem;height:1.3rem;stroke-width:2.4}
+#liste .smal{display:none}
+#find{display:none}
 @media (hover:hover) and (pointer:fine){
 .dok [aria-label]::after{content:attr(aria-label);position:absolute;bottom:calc(100% + .6rem);left:50%;padding:.3rem .6rem;font-size:.75rem;line-height:1.2;color:var(--paper);background:var(--ink);border-radius:.5rem;pointer-events:none;opacity:0;translate:-50% .2rem;transition:opacity .15s,translate .15s}
 .dok [aria-label]:hover::after,.dok [aria-label]:focus-visible::after{opacity:1;translate:-50% 0;transition-delay:.35s}
@@ -139,8 +138,11 @@ h1{font-size:1.5rem}
 #verden{padding:0}
 #verden span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .dok button{height:3rem;min-width:3rem}
-.dok .mode{width:3.4rem}
-#find{display:grid}
+.dok .mode{width:3rem;padding:0}
+#tema{border-radius:0}
+#find{display:inline-flex;width:3.4rem;padding:0 .2rem 0 0}
+#liste .bred{display:none}
+#liste .smal{display:inline}
 .kredit{bottom:calc(max(.75rem,env(safe-area-inset-bottom)) + 3.6rem + 4px)}
 #sted{left:0;right:0;top:auto;bottom:0;width:auto;max-height:min(72dvh,36rem);border-width:2px 0 0;border-radius:1.6rem 1.6rem 0 0;box-shadow:0 -6px 24px rgba(43,29,20,.18);opacity:1;transform:translateY(calc(100% + 1rem));transition:transform .4s cubic-bezier(.2,.9,.3,1)}
 #sted.ind{transform:none}
@@ -153,5 +155,5 @@ h1{font-size:1.5rem}
 .soeg{margin:0 -1.1rem;padding:0 3.4rem .6rem 1.1rem}
 }
 @media (prefers-reduced-motion:reduce){
-.top,.knapper,#sted,.dok button,.dok [aria-label]::after,#find,.ig,.x,.hjem,.mode .sun,.mode .moon,.kredit,.kredit p,.tilbage,.rad{transition:none}
+.top,.knapper,#sted,.dok button,.dok [aria-label]::after,.ig,.x,.hjem,.mode .sun,.mode .moon,.kredit,.kredit p,.tilbage,.rad{transition:none}
 }
