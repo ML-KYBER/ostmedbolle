@@ -296,7 +296,7 @@ details.aab small{display:block;font-size:.72rem;font-weight:400}
 .konfetti i{position:absolute;width:.55rem;height:.8rem;margin:-.4rem 0 0 -.28rem;border-radius:2px}
 .konfetti .tri{width:.8rem;height:.7rem;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
 @media (min-width:40.01rem){
-.soeg{margin-top:-1.1rem;padding-top:1.1rem}
+.soeg{padding-top:1.1rem}
 #sted:has(.liste) .x{top:1.25rem}
 }
 @media (max-width:59rem){
