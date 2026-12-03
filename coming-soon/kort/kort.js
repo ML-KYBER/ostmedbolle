@@ -402,7 +402,8 @@ const visit = (v, forst) => {
     k.append(el('strong', null, tal(v.kit)), el('small', null, 'med kaffe og sødt'));
     top.append(k);
   }
-  f.append(top);
+  const ven = el('div', 'kol'), hoj = el('div', 'kol');
+  ven.append(top);
   const dl = el('dl', 'karakterer');
   for (const [k, navn] of RAEKKER) {
     if (v[k] == null) continue;
@@ -412,17 +413,18 @@ const visit = (v, forst) => {
     r.append(el('dt', null, navn), dd);
     dl.append(r);
   }
-  f.append(dl);
+  ven.append(dl);
   const fakta = el('ul', 'fakta');
   if (v.pris != null) fakta.append(el('li', null, `Bolle med ost: ${kr(v.pris)}`));
   if (v.prisKit != null) fakta.append(el('li', null, `Med kaffe og sødt: ${kr(v.prisKit)}`));
   if (v.ostetype) fakta.append(el('li', null, `Osten: ${v.ostetype}`));
-  if (fakta.children.length) f.append(fakta);
+  if (fakta.children.length) hoj.append(fakta);
   if (v.link) {
     const a = el('a', 'ig', forst ? 'Se anmeldelsen på Instagram' : 'Se den anmeldelse');
     a.href = v.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    f.append(a);
+    hoj.append(a);
   }
+  f.append(ven, hoj);
   return f;
 };
 
@@ -506,7 +508,7 @@ const aabnSted = (i, flyt = true, tast = false) => {
   for (const [tekst, href] of [['Vis rute', rute], ['Hjemmeside', p.web], ['Se menu', p.menu]]) if (href && !p.lukket) mere.append(ud('ig', tekst, href));
   mere.append(delKnap(i, true));
   if (!p.lukket) mere.prepend(bedomKnap(i));
-  dele[1].append(el('p', 'folk-linje'), mere);
+  dele[1].lastChild.append(el('p', 'folk-linje'), mere);
   const kort = el('div', 'kort');
   const kt = el('div', 'kort-top');
   const score = el('b', 'kort-score');
