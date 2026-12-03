@@ -78,22 +78,6 @@ const glowTex = () => {
   return t;
 };
 
-const waveTex = () => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const g = c.getContext('2d'), rg = g.createRadialGradient(256, 256, 0, 256, 256, 256);
-  rg.addColorStop(0, 'rgba(255,214,150,0)');
-  rg.addColorStop(0.55, 'rgba(255,214,150,.04)');
-  rg.addColorStop(0.86, 'rgba(255,226,180,.22)');
-  rg.addColorStop(0.95, 'rgba(255,248,230,1)');
-  rg.addColorStop(1, 'rgba(255,214,150,0)');
-  g.fillStyle = rg;
-  g.fillRect(0, 0, 512, 512);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-};
-
 const gauss = () => Math.sqrt(-2 * Math.log(Math.random() || 1e-9)) * Math.cos(Math.PI * 2 * Math.random());
 
 const blob = (g, x, y, r, col) => {
@@ -270,14 +254,37 @@ export function create(canvas, still, url, hooks = {}) {
   let seq = 0, seqAt = 0, hitAt = 0, sunR = 2, spin = 0, kick = 0, head = 0, hover = null, hoverAt = 0, wi = 0;
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), fwd = new THREE.Vector3(), hitP = new THREE.Vector3(), away = new THREE.Vector3();
   const shove = new THREE.Vector3(), shoveV = new THREE.Vector3(), twist = new THREE.Vector3(), twistV = new THREE.Vector3();
-  const waveGeo = new THREE.PlaneGeometry(2, 2), waveMap = waveTex(), waves = [], hits = [];
-  for (let i = 0; i < 9; i++) {
-    const m = new THREE.Mesh(waveGeo, new THREE.MeshBasicMaterial({ map: waveMap, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
-    m.visible = false;
-    m.renderOrder = 2;
-    waves.push({ m, at: -1, size: 1 });
-    scene.add(m);
+  const waves = Array.from({ length: 4 }, () => ({ at: -1, x: 0, y: 0, r: 0, s: 0 })), hits = [];
+  const uW = waves.map(() => new THREE.Vector4()), uX = waves.map(() => new THREE.Vector2()), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: Math.min(devicePixelRatio || 1, 2) < 1.5 ? 4 : 0 });
+  const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { tScene: { value: rt.texture }, uAsp: { value: 1 }, uW: { value: uW }, uX: { value: uX } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `uniform sampler2D tScene;
+uniform float uAsp;
+uniform vec4 uW[4];
+uniform vec2 uX[4];
+varying vec2 vUv;
+void main() {
+  vec2 off = vec2(0.0);
+  float glow = 0.0;
+  for (int i = 0; i < 4; i++) {
+    vec4 w = uW[i];
+    if (w.w <= 0.0 && uX[i].y <= 0.0) continue;
+    vec2 d = (vUv - w.xy) * vec2(uAsp, 1.0);
+    float l = length(d), x = (l - w.z) / uX[i].x;
+    off += (l > 0.0001 ? d / l : vec2(0.0)) * x * exp(-x * x) * w.w * uX[i].x * 0.7;
+    glow += exp(-x * x * 3.0) * w.w * 0.06 + exp(-l * l / 0.0016) * uX[i].y;
   }
+  off /= vec2(uAsp, 1.0);
+  vec3 c = vec3(texture2D(tScene, vUv - off * 1.35).r, texture2D(tScene, vUv - off).g, texture2D(tScene, vUv - off * 0.65).b);
+  gl_FragColor = vec4(c + vec3(1.0, 0.72, 0.42) * glow, 1.0);
+  #include <colorspace_fragment>
+}`,
+    depthTest: false,
+    depthWrite: false
+  }));
+  post.frustumCulled = false;
   const WAVE = 1100, span = () => 6 * Math.tan(THREE.MathUtils.degToRad(21)) * Math.min(camera.aspect, 1.8);
 
   const placeSun = () => {
@@ -342,7 +349,7 @@ export function create(canvas, still, url, hooks = {}) {
     shoveV.set(0, 0, 0);
     twist.set(0, 0, 0);
     twistV.set(0, 0, 0);
-    for (const w of waves) { w.at = -1; w.m.visible = false; }
+    for (const w of waves) w.at = -1;
     hits.length = 0;
   };
 
@@ -396,15 +403,13 @@ export function create(canvas, still, url, hooks = {}) {
     aim(x, y);
     camera.getWorldDirection(fwd);
     away.copy(holder.position).sub(ray.ray.origin);
-    hitP.copy(ray.ray.origin).addScaledVector(ray.ray.direction, fwd.dot(away) / fwd.dot(ray.ray.direction));
-    const s = span(), now = performance.now(), R = s * 0.8;
-    for (let j = 0; j < 3; j++) {
+    const D = fwd.dot(away);
+    hitP.copy(ray.ray.origin).addScaledVector(ray.ray.direction, D / fwd.dot(ray.ray.direction));
+    const s = span(), now = performance.now(), R = s * 0.8, rs = R / (2 * Math.max(D, 1) * Math.tan(THREE.MathUtils.degToRad(21)));
+    for (let j = 0; j < 2; j++) {
       const w = waves[wi];
       wi = (wi + 1) % waves.length;
-      w.m.position.copy(hitP);
-      w.m.visible = false;
-      w.at = now + j * 120;
-      w.size = R * (1 - j * 0.2);
+      Object.assign(w, { at: now + j * 140, x: x / innerWidth, y: 1 - y / innerHeight, r: rs * (1 - j * 0.3), s: (still ? 0.5 : 1) * (1 - j * 0.55) });
     }
     away.copy(holder.position).sub(hitP);
     const dist = away.length(), tw = (still ? 0.4 : 1) * Math.max(0.3, 1 - dist / (R * 1.4));
@@ -443,6 +448,8 @@ export function create(canvas, still, url, hooks = {}) {
     const w = innerWidth, h = innerHeight, px = Math.min(devicePixelRatio || 1, 2);
     renderer.setPixelRatio(px);
     renderer.setSize(w, h, false);
+    rt.setSize(Math.round(w * px), Math.round(h * px));
+    post.material.uniforms.uAsp.value = w / h;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     stars.material.uniforms.uPx.value = px;
@@ -556,17 +563,22 @@ export function create(canvas, still, url, hooks = {}) {
     look.lerp(holder.position.clone().multiplyScalar(0.2), Math.min(1, dt * 1.5));
     camera.lookAt(look);
     if (!still) { camera.rotateX(-0.5 * (1 - smooth(run / 4.4))); camera.rotateZ(Math.sin(t * 0.23) * 0.012); }
-    for (const w of waves) {
-      if (w.at < 0 || now < w.at) continue;
-      const a = (now - w.at) / WAVE;
-      if (a >= 1) { w.at = -1; w.m.visible = false; continue; }
-      w.m.visible = true;
-      w.m.quaternion.copy(camera.quaternion);
-      w.m.scale.setScalar(0.05 + w.size * (1 - (1 - a) ** 3));
-      w.m.material.opacity = 0.75 * (1 - a) ** 1.5;
-    }
+    let live = false;
+    waves.forEach((w, i) => {
+      const a = w.at < 0 ? 1 : (now - w.at) / WAVE;
+      if (a >= 1) w.at = -1;
+      const on = w.at >= 0 && a >= 0;
+      uW[i].set(w.x, w.y, w.r * (1 - (1 - Math.max(a, 0)) ** 3), on ? w.s * Math.min(1, a * 8) * (1 - a) ** 1.5 : 0);
+      uX[i].set(0.02 + w.r * 0.15, on ? w.s * 0.8 * Math.max(0, 1 - a * 6) ** 2 : 0);
+      live = live || on;
+    });
     if (hover && !drag && now - hoverAt > 120) { hoverAt = now; canvas.classList.toggle('gribbar', onHim(hover[0], hover[1])); }
-    renderer.render(scene, camera);
+    if (live) {
+      renderer.setRenderTarget(rt);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      renderer.render(post, flat);
+    } else renderer.render(scene, camera);
   };
 
   resize();
