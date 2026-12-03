@@ -276,6 +276,10 @@ async function suite(label, browser, server, viewport, real) {
       (await page.locator('#side-status').textContent()).includes('Se sikkerheden'),
     );
     check(
+      `${label}: no green check in the status line before a check has run`,
+      (await page.locator('#side-status .ok').count()) === 0,
+    );
+    check(
       `${label}: state.pending set`,
       await page.evaluate(async () => (await import('/assets/js/state.js')).state.pending === 2),
     );
@@ -284,8 +288,47 @@ async function suite(label, browser, server, viewport, real) {
     );
     check(
       `${label}: status line follows checks`,
-      (await page.locator('#side-status').textContent()).includes('6 af 7 tjek er grønne'),
+      (await page.locator('#side-status').textContent()).includes('6 af 7 tjek er grønne') &&
+        (await page.locator('#side-status .ok').count()) === 1,
     );
+    const rhythm = await page.evaluate(() => {
+      const card = [...document.querySelectorAll('[data-skaerm="hjem"] .kort')].find(node =>
+        node.textContent.includes('Ændringer venter'),
+      );
+      const text = card.querySelector(':scope > p').getBoundingClientRect();
+      const button = card.querySelector(':scope > .btn').getBoundingClientRect();
+      const locked = [...document.querySelectorAll('[data-skaerm="hjem"] .kort')].find(node =>
+        node.textContent.includes('Telefonen er låst'),
+      );
+      const lockButton = locked.querySelector(':scope > .btn');
+      const lockRect = lockButton.getClientRects().length
+        ? lockButton.getBoundingClientRect()
+        : null;
+      const lockText = locked.querySelector(':scope > p').getBoundingClientRect();
+      return {
+        gap: button.top - text.bottom,
+        lockGap: lockRect ? lockRect.top - lockText.bottom : null,
+        publishWidth: Math.round(button.width),
+        lockWidth: lockRect ? Math.round(lockRect.width) : null,
+        wrap: getComputedStyle(card.querySelector(':scope > p')).textWrapStyle,
+      };
+    });
+    check(
+      `${label}: button sits 12 px or more under the text`,
+      rhythm.gap >= 11.5,
+      String(rhythm.gap),
+    );
+    check(
+      `${label}: Lås op has the same width as Udgiv nu`,
+      rhythm.lockWidth === null || rhythm.lockWidth === rhythm.publishWidth,
+      JSON.stringify(rhythm),
+    );
+    check(
+      `${label}: Lås op sits 12 px or more under its text`,
+      rhythm.lockGap === null || rhythm.lockGap >= 11.5,
+      String(rhythm.lockGap),
+    );
+    check(`${label}: card text balances its lines`, rhythm.wrap === 'balance', rhythm.wrap);
     const stepUpExported = await page.evaluate(
       async () => typeof (await import('/assets/js/sign-in.js')).stepUp === 'function',
     );
@@ -806,6 +849,117 @@ async function suite(label, browser, server, viewport, real) {
     );
     if (!wideView) check(`${label}: tab bar back`, await page.locator('.faner').isVisible());
     await finish(`${label} action bar`, handle);
+  });
+
+  await step(`${label}: tab bar, fade and safe areas`, async () => {
+    if (wideView) return;
+    const handle = await open(browser, server, { viewport, table });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    const bar = await page.evaluate(() => {
+      const box = node => {
+        const rect = node.getBoundingClientRect();
+        return { x: rect.x, w: rect.width, right: rect.right, top: rect.top, bottom: rect.bottom };
+      };
+      const faner = document.querySelector('.faner');
+      const fade = getComputedStyle(document.body, '::after');
+      return {
+        faner: box(faner),
+        plus: box(faner.querySelector('.plus')),
+        hjem: box(faner.querySelector('[data-til="hjem"]')),
+        steder: box(faner.querySelector('[data-til="steder"]')),
+        mere: box(faner.querySelector('[data-til="mere"]')),
+        fadeContent: fade.content,
+        fadeHeight: parseFloat(fade.height),
+        fadeImage: fade.backgroundImage,
+        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+      };
+    });
+    const centre = bar.faner.x + bar.faner.w / 2;
+    check(
+      `${label}: the plus sits dead centre of the bar`,
+      Math.abs(bar.plus.x + bar.plus.w / 2 - centre) < 1.5,
+      `${bar.plus.x + bar.plus.w / 2} vs ${centre}`,
+    );
+    const plusEdge = centre + 2.25 * bar.rem;
+    const innerRight = bar.faner.right - 2 - 0.3 * bar.rem;
+    const mereCentre = bar.mere.x + bar.mere.w / 2;
+    check(
+      `${label}: Mere is centred in the right half`,
+      Math.abs(mereCentre - (plusEdge + innerRight) / 2) < 2,
+      `${mereCentre} vs ${(plusEdge + innerRight) / 2}`,
+    );
+    const left = (bar.hjem.x + bar.hjem.w / 2 + bar.steder.x + bar.steder.w / 2) / 2;
+    check(
+      `${label}: Hjem and Steder fill the left half`,
+      Math.abs(centre - left - (mereCentre - centre)) < 3,
+      `${left} ${mereCentre}`,
+    );
+    check(
+      `${label}: a fade sits above the bar`,
+      bar.fadeContent !== 'none' &&
+        bar.fadeHeight >= 6.5 * bar.rem &&
+        bar.fadeImage.includes('linear-gradient'),
+      JSON.stringify([bar.fadeContent, bar.fadeHeight]),
+    );
+    const insets = await page.evaluate(() => {
+      document.documentElement.style.setProperty('--sab', '34px');
+      const faner = document.querySelector('.faner').getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(document.getElementById('indhold')).paddingBottom);
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      return { gap: innerHeight - faner.bottom, pad, rem };
+    });
+    check(
+      `${label}: the bar clears the home indicator`,
+      insets.gap >= 34 + 0.75 * insets.rem - 1,
+      JSON.stringify(insets),
+    );
+    check(
+      `${label}: the content padding counts the home indicator`,
+      insets.pad >= 34 + 6.8 * insets.rem - 1,
+      JSON.stringify(insets),
+    );
+    await finish(`${label} tab bar`, handle);
+  });
+
+  await step(`${label}: no focus ring at load or after a pointer route change`, async () => {
+    const out = await open(browser, server, {
+      viewport,
+      table: { mig: { ok: true, inde: false } },
+    });
+    await out.page.waitForSelector('body[data-klar]');
+    const ringOut = await out.page.evaluate(() => {
+      const el = document.querySelector(':focus-visible');
+      return el && getComputedStyle(el).outlineStyle !== 'none' ? el.className : null;
+    });
+    check(`${label}: login has no ring at load`, ringOut === null, String(ringOut));
+    await finish(`${label} login ring`, out);
+    const handle = await open(browser, server, { viewport, table });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.waitForFunction(() => document.activeElement?.tagName === 'H1');
+    const ring = () =>
+      page.evaluate(() => {
+        const el = document.querySelector(':focus-visible');
+        return el && getComputedStyle(el).outlineStyle !== 'none' ? el.className : null;
+      });
+    check(`${label}: Hjem has no ring at load`, (await ring()) === null);
+    const link = wideView ? '.side-nav a[data-til="steder"]' : '.faner a[data-til="steder"]';
+    await page.click(link);
+    await screenIs(page, 'steder');
+    await page.waitForTimeout(900);
+    check(`${label}: no ring after a pointer route change`, (await ring()) === null);
+    await page.click(wideView ? '.side-nav a[data-til="hjem"]' : '.faner a[data-til="hjem"]');
+    await screenIs(page, 'hjem');
+    await page.waitForTimeout(100);
+    check(`${label}: no ring after going back to Hjem by pointer`, (await ring()) === null);
+    if (wideView) {
+      const radius = await page.evaluate(
+        () => getComputedStyle(document.querySelector('.side-logo')).borderRadius,
+      );
+      check(`${label}: the logo link has a rounded shape`, parseFloat(radius) >= 16, radius);
+    }
+    await finish(`${label} ring`, handle);
   });
 
   await step(`${label}: a screen that throws`, async () => {

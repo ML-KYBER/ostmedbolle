@@ -348,7 +348,7 @@ function paintStatus() {
   const link = clear(byId('side-status'));
   const checks = state.checks;
   if (!checks) {
-    link.append(h('span.ok.mini', icon('tjek')), 'Se sikkerheden');
+    link.append('Se sikkerheden');
     return;
   }
   const green = checks.ok === checks.total;

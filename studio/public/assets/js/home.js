@@ -222,7 +222,7 @@ function pendingCard(count, published) {
 
 function lockedCard() {
   const button = h(
-    'button.btn.lille.ost',
+    'button.btn.fuld.ost',
     {
       type: 'button',
       onclick: async () => {

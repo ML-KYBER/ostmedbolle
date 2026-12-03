@@ -702,6 +702,13 @@ async function run() {
             await page.waitForTimeout(450);
             const at = (key, texts) =>
               record(screen, engineName, label, state, theme, key, texts.length, texts);
+            const ring = await page.evaluate(() => {
+              const el = document.querySelector(':focus-visible');
+              if (!el || getComputedStyle(el).outlineStyle === 'none') return [];
+              return [`ring at load on ${el.tagName.toLowerCase()}.${el.className || ''}`];
+            });
+            at('focus', ring);
+            await page.evaluate(() => document.activeElement?.blur());
             const found = await page.evaluate(layoutProbe, { touch });
             for (const key of ['side', 'out', 'clip', 'touch', 'field', 'unequal', 'contrast'])
               at(key, found[key]);
@@ -722,6 +729,10 @@ async function run() {
               at('order', keys.order);
               at('sheet', await sheetProbe(page));
             }
+            await page.evaluate(() => {
+              document.activeElement?.blur();
+              window.scrollTo(0, 0);
+            });
             if (state === 'filled' || loggedOut) {
               if (label === PHONE_SHEET && engineName === 'webkit')
                 shots.set(`${screen}|phone|${theme}`, await page.screenshot());

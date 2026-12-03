@@ -24,8 +24,14 @@ body[data-handling]::after {
 [data-skaerm='hjem'] .log li {
   grid-template-columns: 4.2rem 1fr;
 }
-[data-skaerm='hjem'] .kort-hoved + .btn.fuld {
-  margin-top: 0.8rem;
+.kort > p {
+  text-wrap: balance;
+}
+[data-skaerm='hjem'] .kort > p + .btn.fuld {
+  margin-top: 0.75rem;
+}
+.side-logo {
+  border-radius: 2rem;
 }
 .toast:not(:empty) {
   animation: toast-ind 0.25s ease both;
