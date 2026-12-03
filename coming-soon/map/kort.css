@@ -97,6 +97,7 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .info:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .kredit a{text-decoration:none}
 .kredit a:hover{text-decoration:underline}
+.portal{position:fixed;inset:0;z-index:10;background:var(--orange);clip-path:circle(0 at 50% 50%);pointer-events:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .st{display:flex;align-items:center;gap:.45rem;margin-top:.3rem;font-size:.85rem;font-weight:700;line-height:1.25}
 .skilt{display:inline-flex;flex:none}

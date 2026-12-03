@@ -594,4 +594,19 @@ if (inde) {
     fold(true);
     tidKredit();
   });
+} else {
+  $('.hjem').addEventListener('click', (e) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if ($('.portal')) return;
+    try { sessionStorage.setItem('bmo-hjem', (e.detail ? 'm' : 'k') + Date.now()); } catch (x) {}
+    const url = e.currentTarget.href;
+    if (ro.matches) { location.href = url; return; }
+    const r = e.currentTarget.getBoundingClientRect(), x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+    const R = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 2;
+    const d = el('div', 'portal');
+    document.body.append(d);
+    d.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] }, { duration: 480, easing: 'cubic-bezier(.25,0,.2,1)', fill: 'forwards' }).finished.then(() => { location.href = url; });
+  });
+  addEventListener('pageshow', (e) => { if (e.persisted) $('.portal')?.remove(); });
 }

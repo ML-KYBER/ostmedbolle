@@ -1596,6 +1596,19 @@
       if (history.state?.kort) history.back(); else koer(lukKort);
     }
   });
+  if (root.classList.contains('fra-kort')) koer(async () => {
+    const tast = root.classList.contains('fra-tast');
+    root.classList.remove('fra-tast');
+    if (!still) {
+      await Promise.race([document.fonts?.ready, new Promise(ok => setTimeout(ok, 800))]);
+      await new Promise(ok => requestAnimationFrame(ok));
+      const b = midt(kortBtn);
+      await daek(ring(fuld(b), b), ring(0, b), 640, 'cubic-bezier(.65,0,.35,1)');
+    }
+    root.classList.remove('fra-kort');
+    if (tast) kortBtn.focus({ preventScroll: true });
+    if (!still) kortBtn.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
+  });
   addEventListener('storage', e => { if (e.key === 'bmo-mode' && !turning) setMode(e.newValue === 'dark'); });
   addEventListener('pageshow', e => { if (e.persisted && !turning) setMode(store.get('bmo-mode') === 'dark'); });
 

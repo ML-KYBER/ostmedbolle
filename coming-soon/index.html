@@ -40,7 +40,7 @@
 <link rel="preload" href="assets/bollenaut.glb" as="fetch" crossorigin>
 <noscript><style>.space{display:none}</style></noscript>
 <script>if (/\/(test-)?pitch\//.test(document.referrer)) document.documentElement.classList.add('no-space');
-else try { const n = +localStorage.getItem('bmo-rum') || 0; localStorage.setItem('bmo-rum', String(n + 1)); if (n % 4) document.documentElement.classList.add('no-space'); } catch (e) {}
+else try { const h = sessionStorage.getItem('bmo-hjem'); sessionStorage.removeItem('bmo-hjem'); if (h && Date.now() - h.slice(1) < 15000) { const c = document.documentElement.classList; c.add('no-space', 'fra-kort'); if (h[0] === 'k') c.add('fra-tast'); } else { const n = +localStorage.getItem('bmo-rum') || 0; localStorage.setItem('bmo-rum', String(n + 1)); if (n % 4) document.documentElement.classList.add('no-space'); } } catch (e) {}
 try { if (localStorage.getItem('bmo-mode') === 'dark') { document.documentElement.classList.add('dark'); document.querySelector('meta[name="theme-color"]').content = '#141B2F'; } } catch (e) {}</script>
 <style>
 @font-face{font-family:'Caveat Brush';src:url(assets/caveat-brush-400.woff2) format('woff2');font-weight:400;font-display:swap}
@@ -268,6 +268,9 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .kortlag iframe{position:absolute;top:env(safe-area-inset-top);left:env(safe-area-inset-left);display:block;width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0}
 .portal{position:fixed;inset:0;z-index:31;display:grid;place-items:center;color:var(--on,var(--ink));background:var(--orange);clip-path:circle(0 at 50% 50%);visibility:hidden;pointer-events:none}
 .portal.on{visibility:visible}
+.fra-kort .portal svg{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){.fra-kort .portal{visibility:visible;clip-path:none;animation:vaek .4s 4s forwards}}
+@keyframes vaek{to{opacity:0;visibility:hidden}}
 .portal svg{width:4.5rem;height:4.5rem;animation:vugge .9s ease-in-out infinite alternate}
 @keyframes vugge{from{rotate:-7deg}to{rotate:7deg}}
 .logo{view-transition-name:bmo-logo}
@@ -475,6 +478,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=48" defer></script>
+<script src="assets/bmo.js?v=49" defer></script>
 </body>
 </html>
