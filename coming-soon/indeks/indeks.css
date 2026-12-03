@@ -1,7 +1,7 @@
 @font-face{font-family:'Caveat Brush';src:url(../assets/caveat-brush-400.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'DM Sans';src:url(../assets/dm-sans.woff2) format('woff2');font-weight:400 700;font-display:swap}
 :root{--orange:#FF632C;--orange-dark:#E0501D;--cream:#F9F3E8;--paper:#FFF9EE;--cheese:#FFB43F;--ink:#2B1D14;--ink-soft:#6B5A4C;--line:rgba(43,29,20,.18);--on:#2B1D14;--c-bolle:#E0501D;--c-ref:#6B5A4C}
-.dark{--cream:#141B2F;--paper:#1E2843;--ink:#EDEFFA;--ink-soft:#A3ABCF;--orange:#8C8CFF;--orange-dark:#B8AEFF;--cheese:#FFD978;--line:rgba(237,239,250,.18);--on:#141B2F;--c-bolle:#FFD978;--c-ref:#A3ABCF}
+.dark{--cream:#141B2F;--paper:#1E2843;--ink:#EDEFFA;--ink-soft:#A3ABCF;--orange:#8C8CFF;--orange-dark:#B8AEFF;--cheese:#8FE3C6;--line:rgba(237,239,250,.18);--on:#141B2F;--c-bolle:#8FE3C6;--c-ref:#A3ABCF}
 *,*::before,*::after{box-sizing:border-box;margin:0}
 html{background:var(--cream);color:var(--ink);font:400 1rem/1.55 'DM Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{min-height:100vh;padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1.5rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}

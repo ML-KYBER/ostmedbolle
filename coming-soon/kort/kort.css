@@ -2,7 +2,7 @@
 @font-face{font-family:'DM Sans';src:url(../assets/dm-sans.woff2) format('woff2');font-weight:400 700;font-display:swap}
 :root{--sat:env(safe-area-inset-top);--sar:env(safe-area-inset-right);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left)}
 :root{--orange:#FF632C;--orange-dark:#E0501D;--cream:#F9F3E8;--paper:#FFF9EE;--cheese:#FFB43F;--ink:#2B1D14;--ink-soft:#6B5A4C;--line:rgba(43,29,20,.2);--on:#2B1D14;--sky:#BEDDEB}
-.dark{--cream:#141B2F;--paper:#1E2843;--ink:#EDEFFA;--ink-soft:#A3ABCF;--orange:#8C8CFF;--orange-dark:#B8AEFF;--cheese:#FFD978;--line:rgba(237,239,250,.2);--on:#141B2F;--sky:#0F1528}
+.dark{--cream:#141B2F;--paper:#1E2843;--ink:#EDEFFA;--ink-soft:#A3ABCF;--orange:#8C8CFF;--orange-dark:#B8AEFF;--cheese:#8FE3C6;--line:rgba(237,239,250,.2);--on:#141B2F;--sky:#0F1528}
 *,*::before,*::after{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 html{background:var(--cream);color:var(--ink);font:400 1rem/1.5 'DM Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -417,7 +417,7 @@ h1{font-size:1.5rem}
 .dusk{animation:dusk 2.7s linear}
 .dawn{animation:dawn 2.7s linear}
 @keyframes dusk{24%{--cream:#FBDDB0;--paper:#FFEACB;--orange:#FF5A2E;--orange-dark:#D9461C}48%{--cream:#F28C7A;--paper:#F8A592;--ink:#2B1424;--ink-soft:#5E3346;--line:rgba(43,20,36,.22);--orange:#E2477A;--orange-dark:#C23A6A;--cheese:#FFC24F}56%{--ink:#2B1424;--ink-soft:#5E3346;--line:rgba(43,20,36,.22)}64%{--ink:#F4E9F7;--ink-soft:#C9B3DA;--line:rgba(244,233,247,.2)}72%{--cream:#3B2C5E;--paper:#4A3870;--ink:#F4E9F7;--ink-soft:#C9B3DA;--line:rgba(244,233,247,.2);--orange:#9E7BF0;--orange-dark:#C3A6FF;--cheese:#FFD36A}}
-@keyframes dawn{30%{--cream:#2A2550;--paper:#37306A;--ink:#EFE9FA;--ink-soft:#B3A8D8;--line:rgba(239,233,250,.2);--orange:#A884F5;--orange-dark:#CDB4FF;--cheese:#FFD978}52%{--cream:#C9708A;--paper:#D6869C;--ink:#FFF1F4;--ink-soft:#FFD6E0;--line:rgba(255,241,244,.25);--orange:#FF7A59;--orange-dark:#FFB199;--cheese:#FFC970}60%{--ink:#3A1A22;--ink-soft:#6E3C47;--line:rgba(58,26,34,.22)}76%{--cream:#FFD6B0;--paper:#FFE7CE;--ink:#2B1D14;--ink-soft:#6B5A4C;--line:rgba(43,29,20,.2);--orange:#FF6A33;--orange-dark:#E0561F;--cheese:#FFB43F}}
+@keyframes dawn{30%{--cream:#2A2550;--paper:#37306A;--ink:#EFE9FA;--ink-soft:#B3A8D8;--line:rgba(239,233,250,.2);--orange:#A884F5;--orange-dark:#CDB4FF;--cheese:#8FE3C6}52%{--cream:#C9708A;--paper:#D6869C;--ink:#FFF1F4;--ink-soft:#FFD6E0;--line:rgba(255,241,244,.25);--orange:#FF7A59;--orange-dark:#FFB199;--cheese:#FFC970}60%{--ink:#3A1A22;--ink-soft:#6E3C47;--line:rgba(58,26,34,.22)}76%{--cream:#FFD6B0;--paper:#FFE7CE;--ink:#2B1D14;--ink-soft:#6B5A4C;--line:rgba(43,29,20,.2);--orange:#FF6A33;--orange-dark:#E0561F;--cheese:#FFB43F}}
 .sky{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none;animation:skumring 2.7s linear}
 .sky.am{animation-name:daggry}
 @keyframes skumring{24%{background-color:rgba(255,170,90,.2)}48%{background-color:rgba(240,110,110,.28)}64%{background-color:rgba(120,70,150,.28)}85%{background-color:rgba(40,40,110,.12)}}
@@ -436,7 +436,7 @@ h1{font-size:1.5rem}
 .orb .hole{fill:#EDB54A;stroke-width:1.5}
 .sky .glow{width:calc(var(--o) * 3);aspect-ratio:1;margin:calc(var(--o) * -1.5) 0 0 calc(var(--o) * -1.5);border-radius:50%;background:radial-gradient(closest-side,rgba(255,217,120,.4),rgba(255,217,120,0));opacity:0}
 .sky.am .glow{background:repeating-conic-gradient(rgba(255,196,90,.35) 0 7deg,rgba(255,196,90,0) 7deg 22.5deg);mask:radial-gradient(closest-side,#000 25%,#0000)}
-.sky .star{width:var(--z);aspect-ratio:1;margin:calc(var(--z) / -2) 0 0 calc(var(--z) / -2);background:#FFD978;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);scale:0;animation:twinkle 1.2s ease-in-out infinite alternate}
+.sky .star{width:var(--z);aspect-ratio:1;margin:calc(var(--z) / -2) 0 0 calc(var(--z) / -2);background:#8FE3C6;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);scale:0;animation:twinkle 1.2s ease-in-out infinite alternate}
 @keyframes sway{from{rotate:-7deg}to{rotate:7deg}}
 @keyframes rays{to{rotate:1turn}}
 @keyframes twinkle{to{opacity:.4}}
