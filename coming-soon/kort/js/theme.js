@@ -24,6 +24,7 @@ const crossfadeToTheme = async night => {
   if (!rootElement.classList.contains('klar')) return applyTheme(night);
   const mapCanvas = map.getCanvas(),
     snapshot = createElement('canvas', 'foto');
+  let captured = false;
   await new Promise(resolve => {
     const capture = () => {
       snapshot.width = mapCanvas.width;
@@ -31,6 +32,7 @@ const crossfadeToTheme = async night => {
       try {
         snapshot.getContext('2d').drawImage(mapCanvas, 0, 0);
       } catch {}
+      captured = true;
       resolve();
     };
     map.once('render', capture);
@@ -40,7 +42,7 @@ const crossfadeToTheme = async night => {
       resolve();
     }, 400);
   });
-  if (snapshot.width) query('#kort').append(snapshot);
+  if (captured) query('#kort').append(snapshot);
   applyTheme(night);
   await Promise.race([
     new Promise(resolve => map.once('idle', resolve)),

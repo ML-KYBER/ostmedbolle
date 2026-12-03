@@ -77,8 +77,10 @@ export const copenhagenNow = () => {
   return { day: WEEKDAYS.indexOf(parts.weekday), minutes: +parts.hour * 60 + +parts.minute };
 };
 
-const formatClock = minutes =>
-  `${Math.floor(minutes / 60) % 24 || (minutes ? 24 : 0)}.${String(minutes % 60).padStart(2, '0')}`;
+const formatClock = minutes => {
+  const hour = minutes && minutes % 1440 === 0 ? 24 : Math.floor(minutes / 60) % 24;
+  return `${hour}.${String(minutes % 60).padStart(2, '0')}`;
+};
 
 const formatTimeOfDay = minutes =>
   minutes % 1440 === 0 && minutes
