@@ -419,7 +419,7 @@ if (inde) {
   $('.hjem').addEventListener('click', (e) => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    parent.postMessage('kort-hjem', location.origin);
+    parent.postMessage(e.detail ? 'kort-hjem' : 'kort-hjem-tast', location.origin);
   });
   addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.source !== parent || e.data !== 'kort-vist') return;

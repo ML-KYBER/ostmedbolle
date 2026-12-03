@@ -1505,7 +1505,7 @@
   else startSpace();
 
   const kortBtn = $('a[href="map/"]'), kortLag = $('.kortlag'), portal = $('.portal');
-  let ramme = null, kortOn = false, kortKlar = null, koe = Promise.resolve();
+  let ramme = null, kortOn = false, kortKlar = null, tilKnap = false, koe = Promise.resolve();
   const koer = f => { koe = koe.then(f).catch(e => console.error(e)); };
   const midt = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   const fuld = ([x, y]) => Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 2;
@@ -1567,10 +1567,10 @@
       portal.classList.add('on');
       await daek(ring(0, l), ring(fuld(l), l), 480, 'cubic-bezier(.25,0,.2,1)');
     }
-    const ind = document.activeElement === ramme;
     lagVis(false);
     kortOn = false;
-    if (ind) kortBtn.focus({ preventScroll: true });
+    if (tilKnap) kortBtn.focus({ preventScroll: true });
+    tilKnap = false;
     if (!still) {
       const b = midt(kortBtn);
       await daek(ring(fuld(l), l), ring(0, b), 640, 'cubic-bezier(.65,0,.35,1)');
@@ -1591,7 +1591,10 @@
   addEventListener('message', e => {
     if (!ramme || e.source !== ramme.contentWindow || e.origin !== location.origin) return;
     if (e.data === 'kort-klar' && kortKlar) kortKlar();
-    if (e.data === 'kort-hjem') { if (history.state?.kort) history.back(); else koer(lukKort); }
+    if (e.data === 'kort-hjem' || e.data === 'kort-hjem-tast') {
+      tilKnap = e.data === 'kort-hjem-tast';
+      if (history.state?.kort) history.back(); else koer(lukKort);
+    }
   });
   addEventListener('storage', e => { if (e.key === 'bmo-mode' && !turning) setMode(e.newValue === 'dark'); });
   addEventListener('pageshow', e => { if (e.persisted && !turning) setMode(store.get('bmo-mode') === 'dark'); });
