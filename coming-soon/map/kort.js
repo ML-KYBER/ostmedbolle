@@ -384,4 +384,15 @@ tema.addEventListener('click', () => {
 });
 
 $('.tal').textContent = `${steder.length} steder, ${steder.reduce((n, p) => n + p.besog.length, 0)} anmeldelser`;
-map.once('load', () => root.classList.add('klar'));
+const kredit = $('.kredit');
+const info = $('.kredit .info');
+const fold = (aaben) => {
+  kredit.classList.toggle('lukket', !aaben);
+  info.setAttribute('aria-expanded', String(aaben));
+};
+info.addEventListener('click', () => fold(kredit.classList.contains('lukket')));
+map.once('load', () => {
+  root.classList.add('klar');
+  const t = setTimeout(() => fold(false), 5000);
+  map.once('movestart', () => { clearTimeout(t); fold(false); });
+});

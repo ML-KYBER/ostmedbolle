@@ -80,7 +80,13 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .tidl h3{font:400 1.3rem/1.1 'Caveat Brush',cursive;color:var(--ink-soft);margin-bottom:.6rem}
 .tidl .score>b{min-width:3.4rem;height:3.4rem;font-size:1.9rem;background:var(--paper);color:var(--ink)}
 .tidl .ig{background:var(--paper);color:var(--ink)}
-.kredit{position:fixed;z-index:4;right:max(.5rem,env(safe-area-inset-right));bottom:max(.35rem,env(safe-area-inset-bottom));display:flex;gap:.6rem;padding:.15rem .6rem;font-size:.7rem;color:var(--ink-soft);background:color-mix(in srgb,var(--paper) 85%,transparent);border-radius:999px}
+.kredit{position:fixed;z-index:4;right:max(.5rem,env(safe-area-inset-right));bottom:max(.5rem,env(safe-area-inset-bottom));display:flex;align-items:center;padding:.2rem;font-size:.7rem;color:var(--ink-soft);background:color-mix(in srgb,var(--paper) 85%,transparent);border-radius:999px;transition:background-color .3s}
+.kredit p{display:flex;gap:.6rem;max-width:16rem;padding:0 .6rem 0 .4rem;overflow:hidden;white-space:nowrap;transition:max-width .4s,padding .4s,opacity .3s}
+.kredit.lukket{background:transparent}
+.kredit.lukket p{max-width:0;padding:0;opacity:0;visibility:hidden;transition:max-width .4s,padding .4s,opacity .3s,visibility 0s .4s}
+.info{position:relative;flex:none;width:1.6rem;height:1.6rem;display:grid;place-items:center;padding:0;font:700 .8rem/1 'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.info::after{content:"";position:absolute;inset:-.6rem}
+.info:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .kredit a{text-decoration:none}
 .kredit a:hover{text-decoration:underline}
 @media (max-width:40rem){
@@ -100,8 +106,7 @@ h1{font-size:1.5rem}
 .greb i{width:2.6rem;height:.3rem;border-radius:99px;background:var(--line)}
 .x{top:.85rem}
 .indhold{padding:0 1.1rem calc(1.2rem + env(safe-area-inset-bottom))}
-.kredit{bottom:max(.35rem,env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){
-.top,.knapper,#sted,.rund,.pille,.ig,.x,.hjem,.mode .sun,.mode .moon{transition:none}
+.top,.knapper,#sted,.rund,.pille,.ig,.x,.hjem,.mode .sun,.mode .moon,.kredit,.kredit p{transition:none}
 }
