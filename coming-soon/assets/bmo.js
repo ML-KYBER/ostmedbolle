@@ -1350,10 +1350,10 @@
       songBtn.setAttribute('aria-expanded', 'false');
       was.classList.add('out');
       clearTimeout(tabT);
-      tabT = setTimeout(() => { if (was.open) was.close(); was.classList.remove('out'); }, still ? 0 : 580);
+      tabT = setTimeout(() => { for (const d of [shelf, arcade]) { if (d.open) d.close(); d.classList.remove('out'); } }, still ? 0 : 580);
     }
     polBtn.setAttribute('aria-expanded', 'true');
-    if (scrollY) scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    if (scrollY) scrollTo(0, 0);
     privFit();
     privEl.classList.remove('out');
     privEl.classList.toggle('in', !still);

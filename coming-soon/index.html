@@ -201,6 +201,8 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .board li.empty{display:block;padding:.8rem 0;text-align:center;color:var(--ink-soft)}
 .plist{--fx:0px;--fy:40px;width:min(22rem,100% - 2.5rem);max-width:none;max-height:none;margin:auto;padding:0;border:0;background:none;color:inherit;overflow:visible}
 .plist::backdrop{background:rgba(249,243,232,.6);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+:root:has(.plist:modal){overflow:hidden}
+.plist:modal{overscroll-behavior:contain}
 .plist:modal{animation:pl-in .85s cubic-bezier(.16,1,.3,1) both,pl-fade .3s ease-out both}
 .plist:modal::backdrop{animation:pl-bd .6s ease-out both}
 .plist:modal .card{animation:pl-land .8s .14s cubic-bezier(.16,1,.3,1) both}
@@ -503,7 +505,7 @@ Bolleindekset
 <h3>Hvem står bag</h3>
 <p>Ostmedbolle.dk er et skoleprojekt, som gruppe 3 på EK har lavet til Bolle med Ost. Det er os, der er dataansvarlige, ikke Bolle med Ost. Har du spørgsmål, så skriv til <a href="mailto:kontakt@ostmedbolle.dk">kontakt@ostmedbolle.dk</a>.</p>
 <h3>Serverens log</h3>
-<p>Siden ligger på et webhotel i Danmark. Som de fleste webservere skriver deres server en log over hvert besøg: din IP-adresse, tidspunktet, hvad du åbnede, og hvilken browser du brugte. Loggen bruges kun til at holde siden kørende og sikker. Webhotellet passer på den for os som databehandler og sletter den automatisk efter en kort periode.</p>
+<p>Siden ligger på et webhotel i Danmark. Som de fleste webservere skriver serveren en log over hvert besøg: din IP-adresse, tidspunktet, hvad du åbnede, og hvilken browser du brugte. Loggen bruges kun til at holde siden kørende og sikker. Webhotellet passer på den for os som databehandler og sletter den automatisk efter en kort periode.</p>
 <h3>Highscorelisten</h3>
 <p>Når du gemmer en score, gemmer vi dine initialer, din score og tidspunktet. Dagens liste starter forfra hver dag, og kun de 200 bedste scores bliver gemt længere. For at stoppe snyd gemmer vi også en kode, der er regnet ud fra din IP-adresse, men ikke selve adressen. Koden bruges i 10 minutter og slettes ved den første gemte score derefter.</p>
 <h3>Bedømmelser på Bollekortet</h3>
@@ -575,6 +577,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=65" defer></script>
+<script src="assets/bmo.js?v=66" defer></script>
 </body>
 </html>
