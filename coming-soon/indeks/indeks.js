@@ -109,7 +109,7 @@ const tegnTjek = () => {
   const dom = $('tjek-dom');
   if (!lt && !eq) saet(dom, 'Billigere end ', ['b', `alle ${N}`], ' boller, Bolle med Ost har betalt for. Hvor har du fundet den?');
   else if (!gt && !eq) saet(dom, 'Dyrere end ', ['b', `alle ${N}`], ' boller, Bolle med Ost har betalt for. Den må have været god.');
-  else saet(dom, `Af ${N} boller var `, ['b', procent((lt / N) * 100)], ' billigere og ', ['b', procent((gt / N) * 100)], ` dyrere end din${eq ? `, og ${eq} kostede præcis ${kr(v)}` : ''}. ${v <= kvartil(alle, 0.25) ? 'Et godt køb.' : v >= kvartil(alle, 0.75) ? 'Det var en dyr en.' : 'Helt almindeligt.'}`);
+  else saet(dom, `Af ${N} boller var `, ['b', procent((lt / N) * 100)], ' billigere og ', ['b', procent((gt / N) * 100)], ` dyrere end din${eq ? `, og ${eq} kostede præcis ${krTal(v)} kr` : ''}. ${v <= kvartil(alle, 0.25) ? 'Et godt køb.' : v >= kvartil(alle, 0.75) ? 'Det var en dyr en.' : 'Helt almindeligt.'}`);
 };
 prisInput.addEventListener('input', tegnTjek);
 for (const [id, d] of [['minus', -1], ['plus', 1]]) $(id).addEventListener('click', () => { prisInput.value = String(+prisInput.value + d); tegnTjek(); });

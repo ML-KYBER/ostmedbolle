@@ -211,7 +211,7 @@ const SLIDES = [
     return [kort, knapper];
   } },
 ];
-const opsummering = () => [['Boller med ost', heltal(N)], ['Kroner', `${heltal(brugt)} kr.`], ['Bollebydelen', byer[0][0]], ['Bolledagen', stort(DAGE[dag])], ['Yndlingsosten', oste[0][0], true], ['Den bedste bolle', `${og(bedste.map((b) => b.navn))}, ${tal(top)}`, true], ...(type?.typeNavn ? [['Din bolletype', type.typeNavn, true]] : [])];
+const opsummering = () => [['Boller med ost', heltal(N)], ['Kroner', `${heltal(Math.floor(brugt))} kr.`], ['Bollebydelen', byer[0][0]], ['Bolledagen', stort(DAGE[dag])], ['Yndlingsosten', oste[0][0], true], ['Den bedste bolle', `${og(bedste.map((b) => b.navn))}, ${tal(top)}`, true], ...(type?.typeNavn ? [['Din bolletype', type.typeNavn, true]] : [])];
 
 const story = $('story'), slidesEl = $('slides'), barsEl = $('bars'), musik = $('musik'), lydKnap = $('lyd'), pauseKnap = $('pause');
 const meta = document.querySelector('meta[name="theme-color"]');
@@ -262,7 +262,8 @@ const konfetti = () => {
 };
 const vis = (i) => {
   nu = i;
-  const s = SLIDES[i];
+  const s = SLIDES[i], f = document.activeElement;
+  if (f?.closest('.slide') && !noder[i].contains(f)) f.blur();
   root.style.setProperty('--bg', s.bg);
   root.style.setProperty('--fg', s.fg);
   meta.content = s.bg;
