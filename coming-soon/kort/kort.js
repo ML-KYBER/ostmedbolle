@@ -345,6 +345,12 @@ const ark = $('#sted');
 const indhold = $('#sted .indhold');
 const listeKnap = $('#liste');
 const fin = matchMedia('(hover: hover) and (pointer: fine)');
+const stemKnap = $('#stemk'), quizKnap = $('#quizk');
+const markKnap = () => {
+  listeKnap.setAttribute('aria-expanded', String(visning === 'liste'));
+  stemKnap.setAttribute('aria-expanded', String(visning === 'stem' || visning === 'kandidat'));
+  quizKnap.setAttribute('aria-expanded', String(visning === 'quiz'));
+};
 let aktiv = -1, visning = '', fraListe = false, listeTop = 0;
 const kr = (v) => `${Math.round(v)} kr.`;
 const tal = (v) => v.toFixed(1).replace('.', ',');
@@ -490,7 +496,7 @@ const aabnSted = (i, flyt = true, tast = false) => {
   velg(i);
   ryddStem();
   ark.classList.remove('som-liste');
-  listeKnap.setAttribute('aria-expanded', 'false');
+  markKnap();
   const v0 = p.besog[0];
   const hoved = el('header');
   const img = el('img');
@@ -569,7 +575,7 @@ const luk = () => {
   fraListe = false;
   ryddStem();
   if (aktiv >= 0) { aktiv = -1; velg(-1); }
-  listeKnap.setAttribute('aria-expanded', 'false');
+  markKnap();
   adresse(-1);
   ark.classList.remove('ind');
   const done = () => { if (!visning) ark.hidden = true; };
@@ -1057,7 +1063,7 @@ const visListe = (fokus) => {
   indhold.replaceChildren(listeEl);
   indhold.scrollTop = listeTop;
   ark.setAttribute('aria-label', 'Alle steder');
-  listeKnap.setAttribute('aria-expanded', 'true');
+  markKnap();
   adresse(-1);
   aabnArk();
   const r = rader.find((x) => x.i === fokus);
@@ -1065,7 +1071,8 @@ const visListe = (fokus) => {
   else if (fokus === 'soeg') soeg.focus({ preventScroll: true });
 };
 listeKnap.addEventListener('click', () => (visning === 'liste' ? luk() : visListe(fin.matches ? 'soeg' : null)));
-$('#find').addEventListener('click', () => visListe('soeg'));
+stemKnap.addEventListener('click', (e) => (visning === 'stem' ? luk() : aabnStem(e.detail === 0)));
+quizKnap.addEventListener('click', (e) => (visning === 'quiz' ? luk() : quiz(e.detail === 0)));
 let sidst = -1;
 $('#held').addEventListener('click', (e) => {
   const syn = rader.filter((r) => !r.li.hidden).map((r) => r.i);
@@ -1170,7 +1177,7 @@ const quizVisning = () => {
   fraListe = false;
   ryddStem();
   ark.classList.remove('kort-ind', 'som-liste');
-  listeKnap.setAttribute('aria-expanded', 'false');
+  markKnap();
   ark.setAttribute('aria-label', 'Find din bolle');
   if (!inde) history.replaceState(history.state, '', '#find-din-bolle');
 };
@@ -1392,7 +1399,7 @@ const stemVisning = (navn, hash) => {
   if (aktiv >= 0) { aktiv = -1; velg(-1); }
   fraListe = false;
   ark.classList.remove('kort-ind', 'som-liste');
-  listeKnap.setAttribute('aria-expanded', 'false');
+  markKnap();
   ark.setAttribute('aria-label', navn);
   if (!inde) history.replaceState(history.state, '', hash);
 };
@@ -1734,7 +1741,7 @@ const verden = $('#verden');
 const visAlt = () => {
   const ude = verden.getAttribute('aria-pressed') !== 'true';
   verden.setAttribute('aria-pressed', String(ude));
-  verden.querySelector('span').textContent = ude ? 'København' : 'Hele verden';
+  verden.setAttribute('aria-label', ude ? 'København' : 'Hele verden');
   luk();
   map.fitBounds(ude ? ALT : KBH, { padding: pad(), duration: ro.matches ? 0 : 1600 });
 };

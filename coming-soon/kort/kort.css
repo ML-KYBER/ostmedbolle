@@ -38,7 +38,7 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .dok button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-width:2.75rem;height:2.75rem;padding:0 .9rem 0 .75rem;font-size:.9rem;font-weight:700;white-space:nowrap;background:none;border:0;cursor:pointer;transition:background-color .15s}
 .dok button+button{border-left:1.5px solid var(--line)}
 .dok button:first-child{padding-left:.95rem;border-radius:999px 0 0 999px}
-#tema,#find{border-radius:0 999px 999px 0}
+.dok button:last-child{border-radius:0 999px 999px 0}
 .dok .zoom{padding:0}
 .dok .mode{width:3.1rem;padding:0 .2rem 0 0}
 .dok{transition:translate .15s,box-shadow .15s}
@@ -59,6 +59,8 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 #ud:hover svg{animation:mindre .45s cubic-bezier(.3,1.6,.5,1)}
 #ind:hover svg{animation:stoerre .5s cubic-bezier(.3,1.6,.5,1)}
 #tema:hover svg{animation:vip .8s ease-in-out}
+#stemk:hover .papir{animation:stik .6s cubic-bezier(.3,1.4,.5,1)}
+#quizk:hover svg{animation:hop .6s ease-in-out}
 .dark #tema:hover svg{animation:sol .9s cubic-bezier(.3,1.4,.5,1)}
 }
 @keyframes kig{20%{transform:translate(-2px,1px) rotate(-14deg)}50%{transform:translate(2px,-1px) rotate(12deg)}75%{transform:translate(-1px,0) rotate(-6deg)}}
@@ -68,16 +70,19 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 @keyframes stoerre{50%{transform:rotate(90deg) scale(1.3)}to{transform:rotate(180deg)}}
 @keyframes vip{25%{transform:rotate(-22deg)}55%{transform:rotate(14deg)}80%{transform:rotate(-6deg)}}
 @keyframes sol{to{transform:rotate(90deg)}}
-#liste[aria-expanded=true],#verden[aria-pressed=true]{background:var(--cheese);color:var(--on)}
+@keyframes stik{45%{transform:translateY(3.5px)}}
+@keyframes hop{30%{transform:translateY(-3px) rotate(-10deg)}65%{transform:translateY(0) rotate(7deg)}}
+#liste[aria-expanded=true],#stemk[aria-expanded=true],#quizk[aria-expanded=true],#verden[aria-pressed=true]{background:var(--cheese);color:var(--on)}
 .dok button:focus-visible{outline:3px solid var(--ink);outline-offset:-5px}
 .knapper svg{flex:none;width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #liste svg,#verden svg{stroke-width:1.8}
-#held{padding:0}
+#stemk svg,#quizk svg{stroke-width:1.9}
+#held{width:3.1rem;padding:0 .2rem 0 0}
+#verden{width:3.1rem;padding:0 0 0 .2rem}
 .knapper svg .pip{fill:currentColor;stroke:none}
 #liste svg.bred{stroke-width:2.2}
 #liste circle{fill:currentColor;stroke:none}
 #liste .smal{display:none}
-#find{display:none}
 @media (hover:hover) and (pointer:fine){
 .dok [aria-label]::after{content:attr(aria-label);position:absolute;bottom:calc(100% + .6rem);left:50%;padding:.3rem .6rem;font-size:.75rem;line-height:1.2;color:var(--paper);background:var(--ink);border-radius:.5rem;pointer-events:none;opacity:0;translate:-50% .4rem;scale:.6;transform-origin:50% 100%;transition:opacity .15s,translate .3s cubic-bezier(.3,1.6,.5,1),scale .3s cubic-bezier(.3,1.6,.5,1)}
 .dok [aria-label]:hover::after,.dok [aria-label]:focus-visible::after{opacity:1;translate:-50% 0;scale:1;transition-delay:.35s}
@@ -356,12 +361,16 @@ details.aab small{display:block;font-size:.72rem;font-weight:400}
 h1{font-size:1.5rem}
 .tal{font-size:.72rem}
 .dok .zoom{display:none}
-#verden{padding:0}
-#verden span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.knapper{gap:0}
+.dok:first-child{border-right:0;border-radius:999px 0 0 999px}
+.dok+.dok{margin-left:-1px;border-left:0;border-radius:0 999px 999px 0}
 .dok button{height:3rem;min-width:3rem}
-.dok .mode{width:3rem;padding:0}
-#tema{border-radius:0}
-#find{display:inline-flex;width:3.4rem;padding:0 .2rem 0 0}
+.dok+.dok button:first-child{border-left:1.5px solid var(--line);border-radius:0}
+#held,#verden{width:3rem;padding:0;border-radius:0}
+#stemk,#quizk{padding:0}
+#stemk span,#quizk span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dok .mode{width:3.3rem;padding:0 .2rem 0 0}
+.knapper:has(button:active) .dok{translate:1px 1px;box-shadow:2px 2px 0 var(--ink)}
 #liste .bred{display:none}
 #liste .smal{display:inline}
 .kredit{bottom:calc(max(.75rem,var(--sab)) + 3.6rem + 4px)}
@@ -385,6 +394,10 @@ h1{font-size:1.5rem}
 .kort-knapper .detaljer::after{content:none}
 .soeg{padding-right:2.2rem}
 .chips{margin-right:-2.2rem}
+}
+@media (max-width:22rem){
+#liste{width:3.3rem;padding:0 0 0 .2rem}
+#liste span.smal{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 @media (prefers-reduced-motion:reduce){
 .top,.knapper,#sted,#sted.ind,.dok button,.dok [aria-label]::after,.ig,.x,.hjem,.mode .sun,.mode .moon,.kredit,.kredit p,.tilbage,.rad,.chip,.rund,.tal6 span,.q-knap,.quiz-ind,.stem-ind,.q-bar i{transition:none}
