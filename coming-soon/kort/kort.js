@@ -122,12 +122,20 @@ const lærred = (w, h) => {
   return [c, g];
 };
 
-const tegnPin = (b, s) => {
+const tegnPin = (b, s, folket) => {
   const [c, g] = lærred(60, 54);
   g.save();
   g.shadowColor = 'rgba(43,29,20,.35)'; g.shadowOffsetY = 2.5; g.shadowBlur = 3;
   g.drawImage(bunImg[b - 1], 1, 17, 46, 32.6);
   g.restore();
+  if (folket) {
+    g.fillStyle = '#FFB43F'; g.strokeStyle = '#2B1D14'; g.lineWidth = 2;
+    g.beginPath(); g.arc(9, 43, 8, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = '#2B1D14';
+    g.beginPath();
+    for (let k = 0; k < 10; k++) { const r = k % 2 ? 2.2 : 5, a = -Math.PI / 2 + k * Math.PI / 5; g.lineTo(9 + r * Math.cos(a), 43 + r * Math.sin(a)); }
+    g.fill();
+  }
   if (s) {
     g.font = '700 12px "DM Sans", sans-serif';
     const w = Math.max(28, g.measureText(s).width + 14);
@@ -167,9 +175,10 @@ const tegnSpoeg = (b, s, valgt) => {
   g.globalAlpha = valgt ? 0.85 : 0.6;
   g.drawImage(bunImg[b - 1], 1, 17, 46, 32.6);
   g.globalAlpha = 1;
+  g.beginPath(); g.ellipse(24, 33.5, 23, 16.5, 0, 0, Math.PI * 2);
+  g.strokeStyle = '#FFF9EE'; g.lineWidth = 3.4; g.stroke();
   g.setLineDash([3.5, 2.5]);
-  g.strokeStyle = '#2B1D14'; g.lineWidth = 1.6;
-  g.beginPath(); g.ellipse(24, 33.5, 23, 16.5, 0, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = '#2B1D14'; g.lineWidth = 1.6; g.stroke();
   g.setLineDash([]);
   g.font = '700 12px "DM Sans", sans-serif';
   const w = Math.max(24, g.measureText(s).width + 14), x = 57 - w, y = 2;
@@ -260,7 +269,7 @@ const ALT = ramme(steder);
 const pad = () => (smal.matches ? { top: 90, bottom: 110, left: 30, right: 30 } : { top: 110, bottom: 100, left: 60, right: 60 });
 
 const kilde = (navn, min, max) => ({ type: 'vector', tiles: [`pmt://${navn}/{z}/{x}/{y}`], minzoom: min, maxzoom: max });
-const PIN = ['concat', 'p', ['get', 'b'], ':', ['get', 's']];
+const PIN = ['concat', 'p', ['get', 'b'], ':', ['get', 's'], ['case', ['has', 'f'], '*', '']];
 const TOM = { type: 'FeatureCollection', features: [] };
 const stPunkter = { type: 'FeatureCollection', features: stationer.map((s, j) => ({ type: 'Feature', id: j, geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: { j, t: s.typer, navn: s.navn } })) };
 const stLag = (tema) => {
@@ -319,7 +328,7 @@ map.setMissingStyleImageResolver((id) => {
   if (map.hasImage(id)) return;
   if (id[0] === 'p') {
     const [b, s] = id.slice(1).split(':');
-    map.addImage(id, tegnPin(+b, s), { pixelRatio: PR });
+    map.addImage(id, tegnPin(+b, s.replace('*', ''), s.endsWith('*')), { pixelRatio: PR });
   } else if (id[0] === 'c') {
     map.addImage(id, tegnBunke(+id.slice(1)), { pixelRatio: PR });
   } else if (id[0] === 'g') {
@@ -456,6 +465,7 @@ const stLinje = (p) => {
   st.append(el('span', 'sr', `Nærmeste station, ${og([...s.typer].map((k) => TYPER[k]))}: `), skilt(s.typer), `${s.navn}, ${afst(p.st[1])}`);
   return st;
 };
+const folketLinje = (p) => el('p', 'folket-linje', `Folket valgte den i ${mdr(p.folket[0])} ${p.folket[0].slice(0, 4)} med ${stemmer(p.folket[1])}`);
 const fuldt = (paa) => {
   if (!smal.matches || visning !== 'sted' || ark.classList.contains('kort-ind') !== paa) return;
   const a = ark.offsetHeight;
@@ -487,6 +497,7 @@ const aabnSted = (i, flyt = true, tast = false) => {
   if (p.lukket) t.append(el('span', 'lukket-skilt', 'Lukket'));
   t.append(el('h2', null, p.navn), el('p', 'sub', `${p.by}, besøgt ${dato(v0.dato)}`));
   if (p.st) t.append(stLinje(p));
+  if (p.folket) t.append(folketLinje(p));
   if (!p.lukket) t.append(tider(p));
   hoved.append(img, t);
   const dele = [hoved, ...p.besog.map((v, k) => visit(v, k === 0))];
@@ -503,6 +514,7 @@ const aabnSted = (i, flyt = true, tast = false) => {
   const kn = el('div');
   if (p.lukket) kn.append(el('span', 'lukket-skilt', 'Lukket'));
   kn.append(el('h2', null, p.navn), el('p', 'sub', p.by));
+  if (p.folket) kn.append(folketLinje(p));
   if (p.st) kn.append(stLinje(p));
   if (v0.pris != null) kn.append(el('p', 'kort-pris', `Bolle med ost: ${kr(v0.pris)}`));
   const s0 = aabent(p);

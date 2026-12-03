@@ -137,6 +137,9 @@ p{color:var(--ink-soft);max-width:26rem}
 .btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 .btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 .btn svg{width:1.25rem;height:1.25rem}
+.kortknap{position:relative}
+.stemsk{position:absolute;top:-.8rem;right:-.85rem;padding:.25rem .5rem .2rem;font:400 1.05rem/1 'Caveat Brush',cursive;color:var(--on,var(--ink));background:var(--cheese);border:2px solid var(--ink);border-radius:999px;box-shadow:2px 2px 0 var(--ink);rotate:12deg;transition:rotate .3s cubic-bezier(.3,1.6,.5,1),scale .3s cubic-bezier(.3,1.6,.5,1)}
+.stemsk:hover{rotate:-8deg;scale:1.15}
 footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2rem}
 .motto{margin:0 auto}
 .mini{display:flex;justify-content:center;gap:.4rem;margin-top:.55rem}
@@ -264,7 +267,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (max-width:30rem){main .actions{flex-direction:column;align-items:center}main .actions .btn{width:min(100%,17rem);justify-content:center}}
 @media (min-width:48rem){body{padding:2.5rem}main{gap:clamp(1.5rem,4svh,2.5rem)}}
-@media (prefers-reduced-motion:reduce){.logo :is(img,.ring){animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}.plist,.plist *,.plist::backdrop{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.logo :is(img,.ring){animation:none}.logo,.logo.squish{transition:none;animation:none}.btn,.stemsk{transition:none}.plist,.plist *,.plist::backdrop{animation:none!important}}
 @view-transition{navigation:auto}
 .no-space .space{display:none}
 .kortlag{position:fixed;inset:0;z-index:30;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#F9F3E8;opacity:0;pointer-events:none}
@@ -494,9 +497,10 @@ Spil med
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>
 Lyt med
 </button>
-<a class="btn alt" href="kort/">
+<a class="btn alt kortknap" href="kort/">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>
 Se kort
+<span class="stemsk" aria-hidden="true">Stem!</span>
 </a>
 <a class="btn alt" href="wrapped/" hidden>
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9 6h6"/><path d="M10.5 11.5v5l4-2.5z" fill="currentColor"/></svg>
@@ -522,12 +526,15 @@ Bolleindekset
 <p>Din browser laver en tilfældig kode, som bliver hos dig. Vi gemmer kun en kode, der er regnet ud fra den og stedet. Den gør, at hver browser tæller én gang pr. sted, og at du selv kan rette og slette din bedømmelse fra samme browser. Vi kan ikke se, hvilke andre steder den samme browser har bedømt.</p>
 <p>For at stoppe snyd gemmer vi to koder, der er regnet ud fra din IP-adresse, men aldrig selve adressen. Den ene gemmes med stedet og tidspunktet og slettes efter et døgn. Den anden er regnet ud fra adressen og stedet sammen, så den ikke kan kobles til din bedømmelse eller til andre steder. Den slettes efter 30 dage og gør, at der højst kan komme to nye bedømmelser af samme sted fra samme netværk på 30 dage. Et sted kan højst få tolv nye bedømmelser om dagen. Før en bedømmelse sendes, løser din browser en lille regneopgave, som gør det dyrt for robotter at sende mange. Får et sted pludselig mange ens bedømmelser, kan vi fjerne dem. Vi tjekker ikke, om du har købt bollen.</p>
 <p>Folkets score er gennemsnittet af BMO-scorerne og vises, når mindst fem har bedømt et sted. Den højeste og den laveste femtedel tæller ikke med. Bedømmelserne bliver liggende, til du sletter dem, eller siden lukker.</p>
+<h3>Folkets næste bolle</h3>
+<p>Når du stemmer på, hvor BMO skal hen næste gang, gemmer vi stedet, tidspunktet og en kode, der er regnet ud fra den tilfældige kode i din browser og måneden. Koden gør, at hver browser har én stemme om måneden, som du selv kan flytte eller trække tilbage fra samme browser. Den kan ikke kobles til dine bedømmelser eller til, hvad du stemte på i andre måneder.</p>
+<p>For at stoppe snyd gemmer vi en kode, der er regnet ud fra din IP-adresse, med tidspunktet. Den slettes efter et døgn. En anden kode er regnet ud fra adressen og stedet sammen og gør, at der højst kan komme tre stemmer på samme sted fra samme netværk om måneden. Et sted kan højst få 60 nye stemmer om dagen, og din browser løser den samme lille regneopgave som ved bedømmelser. Når afstemningen slutter den sidste dag i måneden kl. 20, sletter vi alle koder og stemmer og gemmer kun, hvor mange stemmer hvert sted fik.</p>
 <h3>I din browser</h3>
-<p>Siden bruger ikke cookies. Nogle få ting gemmes i din egen browser og bliver dér: mørk tilstand, om lyden er slået til, dine rekorder, dine initialer, dine bedømmelser med deres kode, og hvor mange gange du har åbnet forsiden, så rumturen kun kommer første gang og derefter hver fjerde gang. Når du går fra kortet til forsiden, husker browseren det et øjeblik, så overgangen kan spille. Du kan slette det hele ved at rydde dine webstedsdata for ostmedbolle.dk.</p>
+<p>Siden bruger ikke cookies. Nogle få ting gemmes i din egen browser og bliver dér: mørk tilstand, om lyden er slået til, dine rekorder, dine initialer, dine bedømmelser med deres kode, din stemme i Folkets næste bolle, og hvor mange gange du har åbnet forsiden, så rumturen kun kommer første gang og derefter hver fjerde gang. Når du går fra kortet til forsiden, husker browseren det et øjeblik, så overgangen kan spille. Du kan slette det hele ved at rydde dine webstedsdata for ostmedbolle.dk.</p>
 <h3>Ingen andre</h3>
 <p>Alt på siden kommer fra vores egen server, også skrifttyper, kort og musik. Vi bruger ingen statistikværktøjer, annoncer eller knapper fra sociale medier. Links til for eksempel Instagram og OpenStreetMap fører til andre sider med deres egne regler.</p>
 <h3>Dine rettigheder</h3>
-<p>Du kan bede om at se, rette eller slette oplysninger om dig og gøre indsigelse mod, at vi bruger dem. Vi bruger oplysningerne, fordi vi har en legitim interesse i en sikker side, en fair highscoreliste og ærlige bedømmelser (databeskyttelsesforordningens artikel 6, stk. 1, litra f). Dine bedømmelser kan vi kun finde med koden i din browser, så dem retter og sletter du selv på kortet. Er du utilfreds, kan du klage til <a href="https://www.datatilsynet.dk" target="_blank" rel="noopener noreferrer">Datatilsynet</a>.</p>
+<p>Du kan bede om at se, rette eller slette oplysninger om dig og gøre indsigelse mod, at vi bruger dem. Vi bruger oplysningerne, fordi vi har en legitim interesse i en sikker side, en fair highscoreliste og ærlige bedømmelser og afstemninger (databeskyttelsesforordningens artikel 6, stk. 1, litra f). Dine bedømmelser og din stemme kan vi kun finde med koden i din browser, så dem retter og sletter du selv på kortet. Er du utilfreds, kan du klage til <a href="https://www.datatilsynet.dk" target="_blank" rel="noopener noreferrer">Datatilsynet</a>.</p>
 <p class="dato">Opdateret 3. december 2026</p>
 </div>
 <button class="btn alt retur" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Tilbage</button>
@@ -586,6 +593,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=74" defer></script>
+<script src="assets/bmo.js?v=75" defer></script>
 </body>
 </html>

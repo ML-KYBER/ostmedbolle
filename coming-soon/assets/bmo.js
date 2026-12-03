@@ -1786,8 +1786,15 @@
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (history.state?.kort) return;
-    history.pushState({ kort: 1 }, '', '/kort/');
-    koer(aabnKort);
+    const stem = Boolean(e.target.closest('.stemsk'));
+    history.pushState({ kort: 1 }, '', stem ? '/kort/#stem' : '/kort/');
+    koer(async () => {
+      await aabnKort();
+      if (!stem) return;
+      await klarKort();
+      kortKlar = null;
+      ramme.contentWindow.postMessage({ vis: 'stem' }, location.origin);
+    });
   });
   addEventListener('popstate', e => koer(e.state?.kort ? aabnKort : lukKort));
   addEventListener('message', e => {

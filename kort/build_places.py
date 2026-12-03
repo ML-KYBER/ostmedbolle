@@ -13,6 +13,7 @@ API = ROOT / 'coming-soon' / 'api' / 'steder.json'
 STATIONS = ROOT / 'kort' / 'stationer.json'
 WEB = ROOT / 'kort' / 'web.json'
 HOURS = ROOT / 'kort' / 'aabningstider.json'
+FOLKET = ROOT / 'kort' / 'folket.json'
 DK = [(8.0, 54.55, 12.8, 57.8), (12.8, 55.3, 13.6, 56.3)]
 CPH = (12.30, 55.55, 12.72, 55.85)
 NEAR = 1200
@@ -88,6 +89,7 @@ def main():
     coords = json.load(open(COORDS, encoding='utf-8'))
     web = json.load(open(WEB, encoding='utf-8')) if WEB.exists() else {}
     hours = json.load(open(HOURS, encoding='utf-8')) if HOURS.exists() else {}
+    folket = json.load(open(FOLKET, encoding='utf-8')) if FOLKET.exists() else {}
     places, order, missing = {}, [], []
     for r in rows:
         key = f"{r['Navn']}|{r['By']}"
@@ -107,6 +109,8 @@ def main():
             places[key] = {'navn': r['Navn'], 'slug': slug(r['Navn']), 'by': r['By'], 'lat': c['lat'], 'lon': c['lon'], 'besog': []}
             if key in LUKKET:
                 places[key]['lukket'] = 1
+            if key in folket:
+                places[key]['folket'] = [folket[key]['runde'], folket[key]['stemmer']]
             for f in ('web', 'menu'):
                 if web.get(key, {}).get(f):
                     places[key][f] = web[key][f]
@@ -128,6 +132,8 @@ def main():
         props = {'i': i, 'b': p['bun'], 'n': -1 if p.get('lukket') else s if s is not None else 0, 's': f'{s:.1f}'.replace('.', ',') if s is not None else ''}
         if p.get('lukket'):
             props['l'] = 1
+        if p.get('folket'):
+            props['f'] = 1
         feats.append({'type': 'Feature', 'id': i, 'geometry': {'type': 'Point', 'coordinates': [p['lon'], p['lat']]},
                       'properties': props})
     geo = {'type': 'FeatureCollection', 'features': feats}

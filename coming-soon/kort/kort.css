@@ -269,6 +269,7 @@ details.aab small{display:block;font-size:.72rem;font-weight:400}
 .stem-soeg{margin-top:1.1rem}
 .stem-soeg .antal{margin:.55rem 0 .2rem}
 .stem .fint{margin-top:1rem}
+.folket-linje{display:inline-block;margin-top:.35rem;padding:.15rem .55rem;font-size:.75rem;font-weight:700;line-height:1.3;color:var(--on);background:var(--cheese);border:1.5px solid var(--ink);border-radius:999px;transform:rotate(-1.5deg)}
 .kandidat-skilt{display:inline-block;margin-bottom:.3rem;padding:.15rem .55rem;font-size:.72rem;font-weight:700;line-height:1.2;color:var(--on);background:var(--cheese);border:1.5px dashed var(--ink);border-radius:999px;transform:rotate(-2deg)}
 .stem-tal{margin-top:.8rem;font:400 1.6rem/1.1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .stem-knap:disabled{opacity:.6;cursor:progress}
