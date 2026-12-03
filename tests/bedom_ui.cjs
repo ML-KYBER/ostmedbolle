@@ -1,5 +1,6 @@
 const { chromium, webkit, devices } = require('playwright');
 const B = process.argv[2] || 'http://127.0.0.1:8791', SHOTS = process.argv[3];
+const KUN = process.argv[4];
 let ok = 0, fail = 0;
 const check = (n, c, info = '') => { if (c) ok++; else { fail++; console.log('FAIL', n, info); } };
 (async () => {
@@ -11,14 +12,16 @@ const check = (n, c, info = '') => { if (c) ok++; else { fail++; console.log('FA
     const fejl = [];
     p.on('console', (m) => { if (m.type() === 'error') fejl.push(m.text().slice(0, 160)); });
     p.on('pageerror', (e) => fejl.push(e.message.slice(0, 160)));
-    p.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('bedom.php')) fejl.push(r.status() + ' ' + r.url()); });
-    await p.goto(B + '/kort/#rondo'); await p.waitForSelector('#sted.ind', { timeout: 20000 });
+    p.on('response', (r) => { if (r.status() >= 400) fejl.push(r.status() + ' ' + r.url()); });
+    const sted = KUN || 'rondo';
+    await p.goto(`${B}/kort/#${sted}`); await p.waitForSelector('#sted.ind', { timeout: 20000 });
     await p.waitForTimeout(900);
     const rate = await p.evaluate(async () => { const e = new TextEncoder(); let n = 0; const t = performance.now(); while (performance.now() - t < 1500) { await Promise.all(Array.from({ length: 256 }, (_, k) => crypto.subtle.digest('SHA-256', e.encode('x:' + (n + k))))); n += 256; } return n / ((performance.now() - t) / 1000); });
     console.log(`${navn}: ${Math.round(rate)} hashes/s, 18 bits needs about ${(262144 / rate).toFixed(2)} s on average`);
-    const folk0 = await p.textContent('#sted .kort-folk, #sted .folk-linje >> visible=true');
-    check(navn + ' folk line empty place', folk0.includes('Ikke bedømt af community'), folk0);
-    await p.click('#sted .bedom-knap >> visible=true');
+    const folkSel = '#sted .kort-folk:visible, #sted .folk-linje:visible';
+    const folk0 = await p.locator(folkSel).first().textContent();
+    check(navn + ' folk line on empty place', folk0.includes('Ikke bedømt af community'), folk0);
+    await p.locator('#sted .bedom-knap:visible').first().click();
     const t0 = Date.now();
     await p.waitForSelector('form.bedom');
     check(navn + ' send disabled at start', await p.isDisabled('.send'));
@@ -38,10 +41,10 @@ const check = (n, c, info = '') => { if (c) ok++; else { fail++; console.log('FA
     check(navn + ' thanks folk text', (await p.textContent('.fakta')).includes('1 har bedømt'));
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/bedom-tak-${navn.split(' ')[0]}.png` });
     await p.click('text=Tilbage til stedet');
-    await p.waitForTimeout(600);
-    const folk1 = await p.textContent('#sted .kort-folk >> visible=true').catch(() => p.textContent('#sted .folk-linje'));
+    await p.waitForTimeout(700);
+    const folk1 = await p.locator(folkSel).first().textContent();
     check(navn + ' card shows own score', folk1.includes('1 har bedømt') && folk1.includes('Din: 4,2'), folk1);
-    await p.click('#sted .bedom-knap >> visible=true');
+    await p.locator('#sted .bedom-knap:visible').first().click();
     await p.waitForSelector('form.bedom');
     check(navn + ' prefilled', await p.isChecked('input[name=bolle][value="5"]') && (await p.inputValue('.pris-felt input')) === '35' && (await p.textContent('.send')).includes('Opdatér'));
     await p.check('input[name=bolle][value="6"]');
@@ -53,15 +56,17 @@ const check = (n, c, info = '') => { if (c) ok++; else { fail++; console.log('FA
     await p.click('text=Slet min bedømmelse');
     await p.click('text=Tryk igen for at slette');
     await p.locator('#sted .kort-knapper:visible, #sted .mere:visible').first().waitFor({ timeout: 8000 });
-    await p.waitForTimeout(600);
-    const folk2 = await p.textContent('#sted .kort-folk >> visible=true').catch(() => p.textContent('#sted .folk-linje'));
+    await p.waitForTimeout(700);
+    const folk2 = await p.locator(folkSel).first().textContent();
     check(navn + ' deleted', folk2.includes('Ikke bedømt af community'), folk2);
     const ls = await p.evaluate(() => [localStorage.getItem('bmo-enhed'), localStorage.getItem('bmo-bedom')]);
-    check(navn + ' device code stored, rating removed', /^"[0-9a-f]{64}"$/.test(ls[0]) && !ls[1].includes('rondo'), ls);
-    await p.goto(B + '/kort/#il-buco'); await p.waitForSelector('#sted.ind', { timeout: 20000 }); await p.waitForTimeout(500);
-    check(navn + ' closed place has no Bedøm', (await p.$$('#sted .bedom-knap')).length === 0);
-    await p.goto(B + '/#privatliv'); await p.waitForTimeout(2500);
-    check(navn + ' /#privatliv opens policy', await p.isVisible('#privat h3:text("Bedømmelser på Bollekortet")') && !p.url().includes('#'), p.url());
+    check(navn + ' device code stored, rating removed', /^"[0-9a-f]{64}"$/.test(ls[0]) && !ls[1].includes(sted), ls);
+    if (!KUN) {
+      await p.goto(B + '/kort/#il-buco'); await p.waitForSelector('#sted.ind', { timeout: 20000 }); await p.waitForTimeout(500);
+      check(navn + ' closed place has no Bedøm', (await p.$$('#sted .bedom-knap')).length === 0);
+      await p.goto(B + '/#privatliv'); await p.waitForTimeout(2500);
+      check(navn + ' /#privatliv opens policy', await p.isVisible('#privat h3:text("Bedømmelser på Bollekortet")') && !p.url().includes('#'), p.url());
+    }
     check(navn + ' no console errors', !fejl.length, fejl.join(' | '));
     await browser.close();
   }
