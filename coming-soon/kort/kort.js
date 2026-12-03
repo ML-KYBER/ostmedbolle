@@ -250,6 +250,7 @@ const stLag = (tema) => {
 };
 const stil = (tema) => ({
   version: 8,
+  transition: { duration: 1100, delay: 0 },
   glyphs: `${location.origin}/kort/fonts/{fontstack}/{range}.pbf`,
   sources: {
     verden: kilde('verden', 0, 5),
@@ -1322,10 +1323,64 @@ const settTema = (nat) => {
   else map.once('load', () => mal(mork()));
 };
 tema.setAttribute('aria-pressed', String(mork()));
+let snur = false;
+const vend = async (nat) => {
+  snur = true;
+  const hjem = $('.hjem'), sky = el('div', nat ? 'sky' : 'sky am'), glow = el('i', 'glow'), orb = $(nat ? '#maane' : '#sol').content.firstElementChild.cloneNode(true), t0 = performance.now();
+  const til = (ms) => new Promise((ok) => setTimeout(ok, ms - (performance.now() - t0)));
+  const flip = async (skift) => {
+    const half = hjem.animate({ transform: ['perspective(20rem) translateY(0) rotateY(0deg)', 'perspective(20rem) translateY(-.5rem) rotateY(90deg)'] }, { duration: 420, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards', composite: 'add' });
+    await half.finished;
+    skift();
+    const back = hjem.animate({ transform: ['perspective(20rem) translateY(-.5rem) rotateY(-90deg)', 'perspective(20rem) translateY(0) rotateY(0deg)'] }, { duration: 750, easing: 'cubic-bezier(.25,1.6,.45,1)', composite: 'add' });
+    half.cancel();
+    await back.finished;
+  };
+  try {
+    const W = innerWidth, H = innerHeight, r = hjem.getBoundingClientRect(), P = [r.left + r.width / 2, r.top + r.height / 2];
+    const pre = new Image();
+    pre.src = `../assets/bmo-logo${nat ? '-night' : ''}.webp`;
+    sky.setAttribute('aria-hidden', 'true');
+    sky.style.setProperty('--o', `${Math.round(r.width * 4)}px`);
+    glow.style.translate = `${P[0]}px ${P[1]}px`;
+    sky.append(glow);
+    document.body.append(sky);
+    root.classList.add(nat ? 'dusk' : 'dawn');
+    glow.animate([{ opacity: 0, scale: 0.3, rotate: '0deg' }, { opacity: 1, scale: 1, offset: 0.35 }, { opacity: 1, offset: 0.7 }, { opacity: 0, scale: 1.15, rotate: '50deg' }], { delay: 350, duration: 2700, easing: 'ease-in-out' });
+    if (nat) {
+      const stjerner = Array.from({ length: Math.round(Math.min(Math.max(W * H / 50000, 10), 26)) }, () => [Math.random() * W, Math.random() * H]);
+      stjerner.sort((a, b) => Math.hypot(a[0] - P[0], a[1] - P[1]) - Math.hypot(b[0] - P[0], b[1] - P[1])).forEach(([x, y], i) => {
+        const s = el('i', 'star');
+        s.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
+        s.style.setProperty('--z', `${Math.round(6 + Math.random() * 12)}px`);
+        s.style.animationDelay = `-${(Math.random() * 1.2).toFixed(2)}s`;
+        sky.append(s);
+        s.animate([{ scale: 0, rotate: '-90deg' }, { scale: 1.35, rotate: '0deg', offset: 0.4 }, { scale: 1, rotate: '0deg' }], { delay: 900 + i / stjerner.length * 1100 + Math.random() * 150, duration: 650, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' });
+        s.animate({ scale: [1, 0] }, { delay: 3000 + i * 15, duration: 450, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+      });
+    }
+    setTimeout(() => root.classList.remove('dusk', 'dawn'), 3000);
+    await flip(() => hjem.prepend(orb));
+    await til(1600);
+    settTema(nat);
+    await til(2600);
+    await Promise.race([pre.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 250))]);
+    await flip(() => orb.remove());
+  } catch (e) {
+    settTema(nat);
+  } finally {
+    sky.remove();
+    orb.remove();
+    root.classList.remove('dusk', 'dawn');
+    snur = false;
+  }
+};
 tema.addEventListener('click', () => {
+  if (snur) return void tema.animate({ rotate: ['0deg', '-16deg', '13deg', '-8deg', '0deg'] }, { duration: 420, easing: 'ease-out' });
   const nat = !mork();
-  settTema(nat);
   try { localStorage.setItem('bmo-mode', nat ? 'dark' : 'light'); } catch (e) {}
+  if (ro.matches) settTema(nat);
+  else vend(nat);
 });
 const synk = () => {
   let nat = false;
