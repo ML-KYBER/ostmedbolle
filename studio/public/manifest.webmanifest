@@ -1,0 +1,11 @@
+{
+  "name": "BMO Studio",
+  "short_name": "Studio",
+  "lang": "da",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f9f3e8",
+  "theme_color": "#f9f3e8",
+  "icons": [{ "src": "/assets/art/app-180.png", "sizes": "180x180", "type": "image/png" }]
+}

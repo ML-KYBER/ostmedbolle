@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f9f3e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141b2f" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>BMO Studio</title>
+<link rel="icon" type="image/png" href="/assets/art/favicon.png">
+<link rel="apple-touch-icon" href="/assets/art/app-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script src="/assets/js/theme-early.js"></script>
+<link rel="stylesheet" href="/assets/studio.css">
+<link rel="stylesheet" href="/assets/css/home.css">
+<link rel="stylesheet" href="/assets/css/review.css">
+<link rel="stylesheet" href="/assets/css/places.css">
+<link rel="stylesheet" href="/assets/css/instagram.css">
+<link rel="stylesheet" href="/assets/css/security.css">
+<link rel="stylesheet" href="/assets/css/more.css">
+<link rel="stylesheet" href="/assets/css/map.css">
+<script type="importmap">IMPORTMAP_JSON</script>
+<script type="module" src="/assets/app.js"></script>
+</head>
+<body data-vis="login" data-fane="">
+<svg class="sprite" aria-hidden="true">
+<symbol id="i-hjem" viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10 19.5v-5h4v5"/></symbol>
+<symbol id="i-sted" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.3"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-folk" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></symbol>
+<symbol id="i-mere" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></symbol>
+<symbol id="i-laas" viewBox="0 0 24 24"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3M5.5 11h13v9h-13zM12 14.5v2.2"/></symbol>
+<symbol id="i-tjek" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-soeg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+<symbol id="i-tilbage" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+<symbol id="i-frem" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+<symbol id="i-ned" viewBox="0 0 24 24"><path d="M5.5 9.5 12 16l6.5-6.5"/></symbol>
+<symbol id="i-face" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5V11M15 9.5V11M12 9.5V13h-1M9 15.5c1.8 1.4 4.2 1.4 6 0"/></symbol>
+<symbol id="i-skjold" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6l-7-2.5ZM9 12l2.2 2.2L15 10.3"/></symbol>
+<symbol id="i-kopi" viewBox="0 0 24 24"><path d="M9 9h10v11H9zM5 15V4h10"/></symbol>
+<symbol id="i-hent" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+<symbol id="i-skrald" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V4.5h5V7M7 7l1 12.5h8L17 7M10.5 10.5v6M13.5 10.5v6"/></symbol>
+<symbol id="i-skjul" viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6ZM4.5 4.5l15 15"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="i-foto" viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.3" r="3"/></symbol>
+<symbol id="i-hold" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.4-3 2.6-5 5.5-5s5.1 2 5.5 5M16 10.8A2.6 2.6 0 1 0 16 5.6M17 14.2c2 .5 3.3 2.2 3.6 4.8"/></symbol>
+<symbol id="i-eksport" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v5.5h14V14"/></symbol>
+<symbol id="i-hjaelp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9M12 17h.01"/></symbol>
+<symbol id="i-maane" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/></symbol>
+<symbol id="i-ud" viewBox="0 0 24 24"><path d="M14 5h5v14h-5M10 8l-4 4 4 4M6 12h9"/></symbol>
+<symbol id="i-pil" viewBox="0 0 24 24"><path d="M8 16 16 8M9.5 8H16v6.5"/></symbol>
+<symbol id="minikort" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice">
+<rect class="k-land" width="360" height="200"/>
+<path class="k-park" d="M-10 14 62 2l30 58-76 26-26-14Z"/>
+<path class="k-park" d="M236 96l92-30 42 30v114H262Z"/>
+<g class="k-kant" stroke-width="12"><path d="M-10 152 128 112l122-52L370 18"/></g>
+<g class="k-kant" stroke-width="8"><path d="M44-10 92 210M118-10l30 110-10 110M304-10 282 210M-10 58l380 92M176-10 332 210"/></g>
+<g class="k-vej" stroke-width="8"><path d="M-10 152 128 112l122-52L370 18"/></g>
+<g class="k-vej" stroke-width="5"><path d="M44-10 92 210M118-10l30 110-10 110M304-10 282 210M-10 58l380 92M176-10 332 210"/></g>
+<text class="k-tekst" x="18" y="160" transform="rotate(-17 18 160)">Sjællandsgade</text>
+<text class="k-tekst" x="292" y="176">De Gamles By</text>
+</symbol>
+</svg>
+<section id="login" class="login">
+<div class="login-top">
+<img class="logo" src="/assets/art/bmo-logo.webp" alt="Bolle med Ost" width="136" height="136">
+<h1>Studio</h1>
+<p>Kun for holdet bag Bolle med Ost.</p>
+<button id="ind-knap" class="btn stor fuld" type="button"><svg class="ik"><use href="#i-face"/></svg>Log ind med Face ID</button>
+<p class="sub">Ingen adgangskoder. Kun din egen telefon kan låse op.</p>
+<p id="ind-besked" class="besked" role="status"></p>
+<div id="invit" class="kort" hidden>
+<h2 id="invit-navn"></h2>
+<p class="sub">Du er inviteret til Studio. Opret din adgang med Face ID.</p>
+<button id="invit-knap" class="btn stor fuld" type="button"><svg class="ik"><use href="#i-face"/></svg>Opret med Face ID</button>
+</div>
+</div>
+<div class="kort vaern">
+<div class="kort-hoved"><h2><svg class="ik"><use href="#i-skjold"/></svg>Sådan er Studio beskyttet</h2></div>
+<dl class="lag">
+<div><dt>Forbindelse</dt><dd>TLS 1.3 med post-kvante nøgleudveksling, X25519MLKEM768</dd></div>
+<div><dt>Login</dt><dd>Ingen adgangskoder, kun passkeys med Face ID</dd></div>
+<div><dt>Data på serveren</dt><dd>Hvert felt krypteret for sig med XChaCha20-Poly1305</dd></div>
+<div><dt>Ende til ende</dt><dd>Nøglen kommer fra din passkey (WebAuthn PRF), AES-256-GCM, holdnøgle pakket med ML-KEM-1024 og X25519</dd></div>
+<div><dt>Udgivelser</dt><dd>Dobbelt signatur med Ed25519 og ML-DSA-87 over et Merkle-træ</dd></div>
+<div><dt>Logbog</dt><dd>Hver linje låst til den forrige i en hashkæde</dd></div>
+<div><dt>Backup</dt><dd>Forseglet med ML-KEM-1024 og X25519, nøglen ligger ikke på serveren</dd></div>
+</dl>
+<p class="sub">Fundet et hul? Skriv til kontakt@ostmedbolle.dk.</p>
+</div>
+</section>
+<div id="app" hidden>
+<aside class="side">
+<a class="side-logo" href="#hjem"><img class="logo" src="/assets/art/bmo-logo.webp" alt="" width="53" height="53">Studio</a>
+<button id="ny-knap" class="btn fuld" type="button"><svg class="ik"><use href="#i-plus"/></svg>Ny anmeldelse<kbd>N</kbd></button>
+<nav class="side-nav" aria-label="Studio">
+<a href="#hjem" data-til="hjem"><svg class="ik"><use href="#i-hjem"/></svg>Hjem</a>
+<a href="#steder" data-til="steder"><svg class="ik"><use href="#i-sted"/></svg>Steder</a>
+<p class="gruppe">Mere</p>
+<a href="#mere" data-til="hold"><svg class="ik"><use href="#i-hold"/></svg>Medlemmer</a>
+<a href="#sikkerhed" data-til="sikkerhed"><svg class="ik"><use href="#i-skjold"/></svg>Sikkerhed</a>
+<a href="#papirkurv" data-til="papirkurv"><svg class="ik"><use href="#i-skrald"/></svg>Papirkurv</a>
+<a href="#eksport" data-til="eksport"><svg class="ik"><use href="#i-eksport"/></svg>Eksport</a>
+<a href="#mere" data-til="hjaelp"><svg class="ik"><use href="#i-hjaelp"/></svg>Hjælp</a>
+</nav>
+<div class="side-bund">
+<a id="side-status" class="side-status" href="#sikkerhed"><span class="ok mini"><svg class="ik"><use href="#i-tjek"/></svg></span>Se sikkerheden</a>
+<div id="medlem-chip" class="mig"></div>
+</div>
+</aside>
+<main id="indhold" class="indhold" tabindex="-1"></main>
+<nav class="faner" aria-label="Studio">
+<a href="#hjem" data-til="hjem"><i><svg class="ik"><use href="#i-hjem"/></svg></i>Hjem</a>
+<a href="#steder" data-til="steder"><i><svg class="ik"><use href="#i-sted"/></svg></i>Steder</a>
+<a class="plus" href="#ny" data-til="ny" aria-label="Ny anmeldelse"><svg class="ik"><use href="#i-plus"/></svg></a>
+<a href="#mere" data-til="mere"><i><svg class="ik"><use href="#i-mere"/></svg></i>Mere</a>
+</nav>
+<div id="handling" class="handling" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+</body>
+</html>
