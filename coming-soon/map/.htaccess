@@ -1,0 +1,9 @@
+AddType text/javascript .mjs
+AddType application/octet-stream .pmtiles .pbf
+
+<IfModule mod_headers.c>
+Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types kort"
+<FilesMatch "\.(pmtiles|pbf)$">
+Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+</IfModule>

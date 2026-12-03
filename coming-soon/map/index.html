@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F9F3E8">
+<title>Bollekortet</title>
+<meta name="description" content="Alle anmeldte boller med ost på ét kort.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="lib/maplibre-gl.mjs">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="stylesheet" href="kort.css?v=1">
+<script src="tema.js?v=1"></script>
+<script type="module" src="kort.js?v=1"></script>
+</head>
+<body>
+<main id="kort" aria-label="Kort over steder med bolle med ost"></main>
+<header class="top">
+<a class="hjem" href="/" aria-label="Til forsiden"><img src="../assets/bmo-logo.webp" alt="" width="48" height="48"></a>
+<div><h1>Bollekortet</h1><p class="tal">Bager boller</p></div>
+</header>
+<nav class="knapper" aria-label="Kortet">
+<button id="ind" class="rund zoom" type="button" aria-label="Zoom ind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<button id="ud" class="rund zoom" type="button" aria-label="Zoom ud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+<button id="verden" class="pille" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.6 2.4 3.9 5.3 3.9 8.6s-1.3 6.2-3.9 8.6c-2.6-2.4-3.9-5.3-3.9-8.6s1.3-6.2 3.9-8.6z"/></svg><span>Hele verden</span></button>
+<button id="tema" class="rund mode" type="button" aria-pressed="false" aria-label="Mørk tilstand"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4"/></g><path class="moon" d="M19.6 14.7A8 8 0 1 1 9.3 4.4a6.4 6.4 0 0 0 10.3 10.3z"/></svg></button>
+</nav>
+<aside id="sted" role="dialog" aria-modal="false" hidden>
+<div class="greb" aria-hidden="true"><i></i></div>
+<button class="x" type="button" aria-label="Luk">×</button>
+<div class="indhold"></div>
+</aside>
+<p class="kredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> <a href="https://protomaps.com" target="_blank" rel="noopener noreferrer">Protomaps</a> <a href="https://maplibre.org" target="_blank" rel="noopener noreferrer">MapLibre</a></p>
+</body>
+</html>

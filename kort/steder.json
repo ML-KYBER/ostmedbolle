@@ -1,0 +1,716 @@
+{
+ "Rondo|Nørrebro": {
+  "lat": 55.693209,
+  "lon": 12.55229,
+  "kilde": "osm node/8911082006",
+  "sikker": "høj"
+ },
+ "Lille bakery|Reffen": {
+  "lat": 55.690093,
+  "lon": 12.613093,
+  "kilde": "osm node/5792643663",
+  "sikker": "høj"
+ },
+ "Hart|Frederiksberg": {
+  "lat": 55.675376,
+  "lon": 12.545502,
+  "kilde": "osm node/5961583783",
+  "sikker": "høj"
+ },
+ "Kaffedepartementet|Nordvest": {
+  "lat": 55.707724,
+  "lon": 12.525002,
+  "kilde": "osm node/4818936056",
+  "sikker": "høj"
+ },
+ "Collective bakery|Nørrebro": {
+  "lat": 55.696708,
+  "lon": 12.545613,
+  "kilde": "osm node/9216533672",
+  "sikker": "høj"
+ },
+ "Mirabelle|Nørrebro": {
+  "lat": 55.69238,
+  "lon": 12.556263,
+  "kilde": "osm node/3659149229",
+  "sikker": "høj"
+ },
+ "Benji|Nørrebro": {
+  "lat": 55.70391,
+  "lon": 12.541746,
+  "kilde": "osm node/13147164562",
+  "sikker": "høj"
+ },
+ "Lagkagehuset|Kastrup": {
+  "lat": 55.629174,
+  "lon": 12.644749,
+  "kilde": "osm node/9044612594",
+  "sikker": "medium"
+ },
+ "Meyers|Nørrebro": {
+  "lat": 55.691897,
+  "lon": 12.544907,
+  "kilde": "osm node/1210423311",
+  "sikker": "høj"
+ },
+ "Juno|Østerbro": {
+  "lat": 55.706159,
+  "lon": 12.581796,
+  "kilde": "osm node/5251686148",
+  "sikker": "høj"
+ },
+ "Galst|Østerbro": {
+  "lat": 55.697058,
+  "lon": 12.585778,
+  "kilde": "osm node/10699341089",
+  "sikker": "høj"
+ },
+ "Andersen & Maillard|Nørrebro": {
+  "lat": 55.690364,
+  "lon": 12.555086,
+  "kilde": "osm node/5418412773",
+  "sikker": "høj"
+ },
+ "Alice|Amager": {
+  "lat": 55.668418,
+  "lon": 12.597018,
+  "kilde": "osm node/5125941663",
+  "sikker": "medium"
+ },
+ "Andersen Bakery|Amager": {
+  "lat": 55.667231,
+  "lon": 12.578485,
+  "kilde": "osm node/9054733242",
+  "sikker": "høj"
+ },
+ "Original Coffee|Frederiksberg": {
+  "lat": 55.677947,
+  "lon": 12.534294,
+  "kilde": "osm node/7189139602",
+  "sikker": "høj"
+ },
+ "Flere Fugle|Nordvest": {
+  "lat": 55.707318,
+  "lon": 12.524661,
+  "kilde": "osm node/9512347002",
+  "sikker": "høj"
+ },
+ "Albatross og venner|Indre by": {
+  "lat": 55.683649,
+  "lon": 12.569899,
+  "kilde": "osm node/9645439912",
+  "sikker": "høj"
+ },
+ "Grums|Nørrebro": {
+  "lat": 55.694918,
+  "lon": 12.547722,
+  "kilde": "osm node/7704631091",
+  "sikker": "høj"
+ },
+ "Shabaz|Nørrebro": {
+  "lat": 55.685182,
+  "lon": 12.553557,
+  "kilde": "osm node/4387720612",
+  "sikker": "høj"
+ },
+ "Apotek 57|Indre by": {
+  "lat": 55.686933,
+  "lon": 12.58593,
+  "kilde": "osm node/8087849735",
+  "sikker": "høj"
+ },
+ "RUG|Vesterbro": {
+  "lat": 55.671254,
+  "lon": 12.567263,
+  "kilde": "osm node/12862276917",
+  "sikker": "høj"
+ },
+ "Buka|Indre by": {
+  "lat": 55.677008,
+  "lon": 12.570738,
+  "kilde": "osm node/9358663327",
+  "sikker": "høj"
+ },
+ "Cadence|Vesterbro": {
+  "lat": 55.66666,
+  "lon": 12.53896,
+  "kilde": "osm node/9001904348",
+  "sikker": "høj"
+ },
+ "Darcys kaffe|Nørrebro": {
+  "lat": 55.685348,
+  "lon": 12.553212,
+  "kilde": "osm node/7752543169",
+  "sikker": "høj"
+ },
+ "Batting|Charlottenlund": {
+  "lat": 55.760787,
+  "lon": 12.573326,
+  "kilde": "osm node/9168327953",
+  "sikker": "høj"
+ },
+ "Ø12|Østerbro": {
+  "lat": 55.690123,
+  "lon": 12.57523,
+  "kilde": "osm node/6771962804",
+  "sikker": "høj"
+ },
+ "7-eleven|Østerbro": {
+  "lat": 55.704395,
+  "lon": 12.577726,
+  "kilde": "osm node/2624449555",
+  "sikker": "medium"
+ },
+ "Sct Peders|Indre by": {
+  "lat": 55.679128,
+  "lon": 12.569142,
+  "kilde": "osm node/3683386025",
+  "sikker": "høj"
+ },
+ "Perron|Sydhavn": {
+  "lat": 55.658414,
+  "lon": 12.542701,
+  "kilde": "osm node/9350829302",
+  "sikker": "høj"
+ },
+ "The Artisan|Østerbro": {
+  "lat": 55.69202,
+  "lon": 12.568869,
+  "kilde": "osm node/9095746151",
+  "sikker": "høj"
+ },
+ "Riccos|Nørrebro": {
+  "lat": 55.695609,
+  "lon": 12.544158,
+  "kilde": "osm node/4895451160",
+  "sikker": "høj"
+ },
+ "Skipper Bageri|Østerbro": {
+  "lat": 55.709664,
+  "lon": 12.577209,
+  "kilde": "osm node/10247278218",
+  "sikker": "høj"
+ },
+ "H.U.G|Østerbro": {
+  "lat": 55.690901,
+  "lon": 12.57591,
+  "kilde": "osm node/1848911337",
+  "sikker": "høj"
+ },
+ "Fovl|Nordvest": {
+  "lat": 55.703699,
+  "lon": 12.528142,
+  "kilde": "osm node/4286097029",
+  "sikker": "høj"
+ },
+ "Grannys house|Frederiksberg": {
+  "lat": 55.67862,
+  "lon": 12.547171,
+  "kilde": "osm node/9091517110",
+  "sikker": "høj"
+ },
+ "Skruens|Nordvest": {
+  "lat": 55.698647,
+  "lon": 12.523992,
+  "kilde": "osm node/9642693733",
+  "sikker": "høj"
+ },
+ "Ipsen & Co.|Frederiksberg": {
+  "lat": 55.676024,
+  "lon": 12.543824,
+  "kilde": "osm node/4393789050",
+  "sikker": "høj"
+ },
+ "Dallas Coffee|Østerbro": {
+  "lat": 55.698133,
+  "lon": 12.579229,
+  "kilde": "osm node/9151044944",
+  "sikker": "høj"
+ },
+ "Ard|Frederiksberg": {
+  "lat": 55.678452,
+  "lon": 12.50171,
+  "kilde": "osm node/10820251777",
+  "sikker": "høj"
+ },
+ "Daniali & Schiøtz|Frederiksberg": {
+  "lat": 55.681984,
+  "lon": 12.535125,
+  "kilde": "osm node/9528123540",
+  "sikker": "høj"
+ },
+ "Samvær|Valby": {
+  "lat": 55.655044,
+  "lon": 12.506831,
+  "kilde": "osm node/11101530581",
+  "sikker": "høj"
+ },
+ "Prolog|Østerbro": {
+  "lat": 55.705166,
+  "lon": 12.580675,
+  "kilde": "osm node/10703137149",
+  "sikker": "høj"
+ },
+ "Wild horses|Sydhavn": {
+  "lat": 55.652463,
+  "lon": 12.538756,
+  "kilde": "osm node/10911662405",
+  "sikker": "høj"
+ },
+ "Atelier September|Indre by": {
+  "lat": 55.687412,
+  "lon": 12.584984,
+  "kilde": "osm node/10841574556",
+  "sikker": "høj"
+ },
+ "Københavns Bageri|Vesterbro": {
+  "lat": 55.664762,
+  "lon": 12.535498,
+  "kilde": "osm node/10909998419",
+  "sikker": "høj"
+ },
+ "Kala|Nørrebro": {
+  "lat": 55.692077,
+  "lon": 12.566783,
+  "kilde": "osm node/12909125231",
+  "sikker": "høj"
+ },
+ "Parterre|Christianshavn": {
+  "lat": 55.67533,
+  "lon": 12.596153,
+  "kilde": "osm node/4004982522",
+  "sikker": "høj"
+ },
+ "Sneezing Fruits|Amager": {
+  "lat": 55.66272,
+  "lon": 12.575802,
+  "kilde": "osm node/9212856521",
+  "sikker": "høj"
+ },
+ "Bread Station|Charlottenlund": {
+  "lat": 55.751469,
+  "lon": 12.571674,
+  "kilde": "osm node/5737126791",
+  "sikker": "høj"
+ },
+ "Petit Café|Østerbro": {
+  "lat": 55.702179,
+  "lon": 12.582253,
+  "kilde": "osm node/4310161611",
+  "sikker": "høj"
+ },
+ "Orsa Coffee|Vesterbro": {
+  "lat": 55.672473,
+  "lon": 12.55528,
+  "kilde": "osm node/12836275601",
+  "sikker": "høj"
+ },
+ "Sinne Gas|Østerbro": {
+  "lat": 55.694546,
+  "lon": 12.570555,
+  "kilde": "osm node/11160387385",
+  "sikker": "høj"
+ },
+ "Enlil Bageri|Lyngby": {
+  "lat": 55.767636,
+  "lon": 12.501456,
+  "kilde": "osm node/11111102215",
+  "sikker": "høj"
+ },
+ "Sonny|Indre by": {
+  "lat": 55.676933,
+  "lon": 12.574272,
+  "kilde": "osm node/4881659271",
+  "sikker": "høj"
+ },
+ "Et Cetera|Nørrebro": {
+  "lat": 55.703494,
+  "lon": 12.548418,
+  "kilde": "osm node/10807672192",
+  "sikker": "høj"
+ },
+ "HANS Coffee|Indre by": {
+  "lat": 55.681547,
+  "lon": 12.583507,
+  "kilde": "osm node/12920336210",
+  "sikker": "medium"
+ },
+ "Yellow Bird Coffee|Amager": {
+  "lat": 55.661234,
+  "lon": 12.63191,
+  "kilde": "osm node/7313071771",
+  "sikker": "høj"
+ },
+ "Fatter og Havmanden|Nørrebro": {
+  "lat": 55.697245,
+  "lon": 12.555395,
+  "kilde": "osm node/12909125248",
+  "sikker": "høj"
+ },
+ "Kasada|Amager": {
+  "lat": 55.665967,
+  "lon": 12.621379,
+  "kilde": "osm node/9723696778",
+  "sikker": "høj"
+ },
+ "Planet Nusa|Indre by": {
+  "lat": 55.678874,
+  "lon": 12.56751,
+  "kilde": "osm node/12917889939",
+  "sikker": "høj"
+ },
+ "The Sixteen Twelve|Nørrebro": {
+  "lat": 55.692006,
+  "lon": 12.545107,
+  "kilde": "osm node/6700526582",
+  "sikker": "høj"
+ },
+ "Café Kaf|Nørrebro": {
+  "lat": 55.690797,
+  "lon": 12.557943,
+  "kilde": "osm node/4127643189",
+  "sikker": "høj"
+ },
+ "Café Sandø|Christianshavn": {
+  "lat": 55.675817,
+  "lon": 12.592977,
+  "kilde": "osm node/9084281054",
+  "sikker": "høj"
+ },
+ "Den Bette|Amager": {
+  "lat": 55.657586,
+  "lon": 12.612236,
+  "kilde": "osm node/9294133946",
+  "sikker": "høj"
+ },
+ "Riviera|Indre by": {
+  "lat": 55.683595,
+  "lon": 12.565423,
+  "kilde": "osm node/12800658940",
+  "sikker": "høj"
+ },
+ "Norange|Nørrebro": {
+  "lat": 55.69093,
+  "lon": 12.561685,
+  "kilde": "osm node/12798373362",
+  "sikker": "høj"
+ },
+ "Kismet|Indre by": {
+  "lat": 55.68367,
+  "lon": 12.583627,
+  "kilde": "osm node/12920336209",
+  "sikker": "høj"
+ },
+ "Lipa|Frederiksberg": {
+  "lat": 55.690903,
+  "lon": 12.535633,
+  "kilde": "osm node/12923665111",
+  "sikker": "høj"
+ },
+ "BAFI|Nørrebro": {
+  "lat": 55.687133,
+  "lon": 12.548288,
+  "kilde": "osm node/13098274256",
+  "sikker": "høj"
+ },
+ "Goose Deli|Nordvest": {
+  "lat": 55.711046,
+  "lon": 12.52957,
+  "kilde": "osm node/13099796901",
+  "sikker": "høj"
+ },
+ "CPH Coffee Lab|Østerbro": {
+  "lat": 55.711085,
+  "lon": 12.564781,
+  "kilde": "osm node/12952792169",
+  "sikker": "høj"
+ },
+ "Kani|Frederiksberg": {
+  "lat": 55.670751,
+  "lon": 12.533497,
+  "kilde": "osm node/13470539217",
+  "sikker": "høj"
+ },
+ "Lele|Østerbro": {
+  "lat": 55.703822,
+  "lon": 12.590803,
+  "kilde": "nominatim LéLé, Nordre Frihavnsgade, Marmormolen, Østerbro, København, Københavns Kommune,",
+  "sikker": "høj"
+ },
+ "Kong Hans Bageri|Østerbro": {
+  "lat": 55.690715,
+  "lon": 12.57574,
+  "kilde": "nominatim Kong Hans Bakery, Øster Farimagsgade, Østervold, Indre By, København, Københavns",
+  "sikker": "høj"
+ },
+ "Bagt|Østerbro": {
+  "lat": 55.686282,
+  "lon": 12.587613,
+  "kilde": "nominatim Bagt, Hindegade, Nyboder, Indre By, København, Københavns Kommune, Region Hoveds",
+  "sikker": "medium"
+ },
+ "La Cabra Bakery|Aarhus": {
+  "lat": 56.15963,
+  "lon": 10.208938,
+  "kilde": "nominatim La Cabra Bakery, Borggade, Midtbyen, Aarhus Ø, Frederiksbjerg, Aarhus, Aarhus Ko",
+  "sikker": "høj"
+ },
+ "Jumbo Bakery|Aarhus": {
+  "lat": 56.147993,
+  "lon": 10.188794,
+  "kilde": "nominatim Jumbo Bakery & Eatery, Værkmestergade, Midtbyen, Langenæs, Frederiksbjerg, Aarhu",
+  "sikker": "medium"
+ },
+ "Berta|Aarhus": {
+  "lat": 56.146959,
+  "lon": 10.195428,
+  "kilde": "nominatim Berta Bageri, Ole Rømers Gade, Langenæs, Frederiksbjerg, Aarhus, Aarhus Kommune,",
+  "sikker": "høj"
+ },
+ "MIB|Aarhus": {
+  "lat": 56.165365,
+  "lon": 10.228521,
+  "kilde": "nominatim MIB Restaurant Feast, Mariane Thomsens Gade, Pakhusene, Aarhus Ø, Aarhus, Aarhus",
+  "sikker": "medium"
+ },
+ "Nabo Kiosk|Aarhus": {
+  "lat": 56.144974,
+  "lon": 10.199921,
+  "kilde": "nominatim Nabo Kiosk, Odensegade, Langenæs, Frederiksbjerg, Aarhus, Aarhus Kommune, Region",
+  "sikker": "høj"
+ },
+ "Sisorarfiit|Nuuk": {
+  "lat": 64.189896,
+  "lon": -51.655895,
+  "kilde": "nominatim Sisorarfiit Skiliften, Nuuk, Sermersooq Kommune, Grønland",
+  "sikker": "medium"
+ },
+ "Cafe Mikkel|Slagelse": {
+  "lat": 55.403951,
+  "lon": 11.35491,
+  "kilde": "nominatim Cafe Mikkel, Nytorv, Kirkegårdshuse, Slagelse, Slagelse Kommune, Region Sjælland",
+  "sikker": "høj"
+ },
+ "Vesterport Bageri|Faaborg": {
+  "lat": 55.096413,
+  "lon": 10.241032,
+  "kilde": "nominatim Vesterport Bageri, Vestergade, Faaborg, Faaborg-Midtfyn Kommune, Region Syddanma",
+  "sikker": "høj"
+ },
+ "McDonalds|Dunkerque": {
+  "lat": 51.032806,
+  "lon": 2.392942,
+  "kilde": "nominatim McDonald's, Avenue du Stade, Tribut-Corderie, Rosendaël, Dunkerque, Nord, Hauts-",
+  "sikker": "lav"
+ },
+ "SOFI the bakery|Berlin": {
+  "lat": 52.526175,
+  "lon": 13.400849,
+  "kilde": "nominatim Sofi, 21, Sophienstraße, Spandauer Vorstadt, Mitte, Berlin, 10178, Tyskland",
+  "sikker": "høj"
+ },
+ "Petite Île Boulangerie|Paris": {
+  "lat": 48.862352,
+  "lon": 2.36551,
+  "kilde": "nominatim Petite île, Rue des Filles du Calvaire, Quartier des Enfants-Rouges, Paris 3e Ar",
+  "sikker": "høj"
+ },
+ "Fru Lund Bageri|Odense": {
+  "lat": 55.406599,
+  "lon": 10.38443,
+  "kilde": "nominatim Fru Lund, Havnegade, Promenadebyen, City Campus, Odense, Odense Kommune, Region ",
+  "sikker": "høj"
+ },
+ "Les Jeunes|Viborg": {
+  "lat": 56.448021,
+  "lon": 9.39989,
+  "kilde": "nominatim Les Jeunes, Jernbanegade, Søndermarken, Viborg, Viborg Kommune, Region Midtjylla",
+  "sikker": "høj"
+ },
+ "Brandt Brød|Silkeborg": {
+  "lat": 56.171233,
+  "lon": 9.553859,
+  "kilde": "nominatim Brandt Brød, Papirgangen, Århusbakken, Silkeborg, Silkeborg Kommune, Region Midt",
+  "sikker": "høj"
+ },
+ "Simpel Surdej|Viborg": {
+  "lat": 56.448402,
+  "lon": 9.407487,
+  "kilde": "nominatim Simpel Surdej Studio, Fischers Plads, Asmild, Viborg, Viborg Kommune, Region Mid",
+  "sikker": "høj"
+ },
+ "Bean Machine|Esbjerg": {
+  "lat": 55.473795,
+  "lon": 8.447809,
+  "kilde": "nominatim Bean Machine Kafferisteri & Cafe, Kronprinsensgade, Boldesager, Esbjerg, Esbjerg",
+  "sikker": "høj"
+ },
+ "Brokmans|Lemvig": {
+  "lat": 56.550923,
+  "lon": 8.306158,
+  "kilde": "nominatim Brokmans, Havnen, Lemvig, Lemvig Kommune, Region Midtjylland, 7620, Danmark",
+  "sikker": "høj"
+ },
+ "Atelier Skoven|Sorø": {
+  "lat": 55.418977,
+  "lon": 11.586419,
+  "kilde": "nominatim Atelier Skoven, Næstvedvej, Sorø, Sorø Kommune, Region Sjælland, 4180, Danmark",
+  "sikker": "høj"
+ },
+ "Høst Bageri|Ringsted": {
+  "lat": 55.444883,
+  "lon": 11.788467,
+  "kilde": "nominatim Høst Bageri, Ringsted Torv, Ringsted, Ringsted Kommune, Region Sjælland, 4100, D",
+  "sikker": "høj"
+ },
+ "Vores brød|Valby": {
+  "lat": 55.662275,
+  "lon": 12.517791,
+  "kilde": "adresse Toftegårds Plads 6, 2500 Valby",
+  "sikker": "medium"
+ },
+ "Bageriet Brød|Vesterbro": {
+  "lat": 55.666885,
+  "lon": 12.546866,
+  "kilde": "adresse Enghave Plads 7, 1670 København V",
+  "sikker": "høj"
+ },
+ "Amar|Amager": {
+  "lat": 55.666457,
+  "lon": 12.620998,
+  "kilde": "adresse Strandlodsvej 11, 2300 København S",
+  "sikker": "medium"
+ },
+ "Il Buco|Amager": {
+  "lat": 55.666372,
+  "lon": 12.580091,
+  "kilde": "adresse Njalsgade 19C, 2300 København S",
+  "sikker": "høj"
+ },
+ "Basal|Nørrebro": {
+  "lat": 55.698466,
+  "lon": 12.545081,
+  "kilde": "adresse Ægirsgade 19, 2200 København N",
+  "sikker": "medium"
+ },
+ "Depanneur|Nørrebro": {
+  "lat": 55.686835,
+  "lon": 12.549076,
+  "kilde": "adresse Rantzausgade 36, 2200 København N",
+  "sikker": "høj"
+ },
+ "Delambo|Indre by": {
+  "lat": 55.681294,
+  "lon": 12.583036,
+  "kilde": "adresse Grønnegade 27, 1107 København K",
+  "sikker": "høj"
+ },
+ "Café claire|Østerbro": {
+  "lat": 55.705858,
+  "lon": 12.578208,
+  "kilde": "adresse Århusgade 4, 2100 København Ø",
+  "sikker": "medium"
+ },
+ "Andra|Nørrebro": {
+  "lat": 55.695936,
+  "lon": 12.544063,
+  "kilde": "adresse Søllerødgade 44, 2200 København N",
+  "sikker": "medium"
+ },
+ "Petrol|Vesterbro": {
+  "lat": 55.669937,
+  "lon": 12.555432,
+  "kilde": "adresse Istedgade 58, 1650 København V",
+  "sikker": "medium"
+ },
+ "Hiphop café|Vesterbro": {
+  "lat": 55.673685,
+  "lon": 12.54085,
+  "kilde": "adresse Frederiksberg Allé 41, 1820 Frederiksberg",
+  "sikker": "lav"
+ },
+ "Max Von Haps|Hørsholm": {
+  "lat": 55.896448,
+  "lon": 12.489905,
+  "kilde": "adresse Holmetoften 13, 2970 Hørsholm",
+  "sikker": "høj"
+ },
+ "Kommuna Coffee x Arturel|Indre by": {
+  "lat": 55.687027,
+  "lon": 12.592325,
+  "kilde": "adresse Bredgade 73, 1260 København K",
+  "sikker": "høj"
+ },
+ "Aurora|Nørrebro": {
+  "lat": 55.6983,
+  "lon": 12.5431,
+  "kilde": "adresse Nørrebrogade 200, 2200 København N",
+  "sikker": "medium"
+ },
+ "Lille Petra|Indre by": {
+  "lat": 55.68291,
+  "lon": 12.581114,
+  "kilde": "adresse Kronprinsessegade 4, 1306 København K",
+  "sikker": "høj"
+ },
+ "The Roe Bar|Indre by": {
+  "lat": 55.682476,
+  "lon": 12.578146,
+  "kilde": "adresse Vognmagergade 9, 1120 København K",
+  "sikker": "høj"
+ },
+ "Hahnemanns Køkken|Østerbro": {
+  "lat": 55.711047,
+  "lon": 12.564828,
+  "kilde": "adresse Sankt Kjelds Plads 14, 2100 København Ø",
+  "sikker": "høj"
+ },
+ "Bageriet B|Nørrebro": {
+  "lat": 55.703592,
+  "lon": 12.548576,
+  "kilde": "adresse Haraldsgade 5, 2200 København N",
+  "sikker": "medium"
+ },
+ "David Bread Head|Aarhus": {
+  "lat": 56.154808,
+  "lon": 10.203394,
+  "kilde": "adresse J.M. Mørks Gade 7, 8000 Aarhus",
+  "sikker": "høj"
+ },
+ "Cafeteria 37|Aarhus": {
+  "lat": 56.159015,
+  "lon": 10.212114,
+  "kilde": "adresse Mejlgade 37, 8000 Aarhus",
+  "sikker": "medium"
+ },
+ "Marigold|Rom": {
+  "lat": 41.873335,
+  "lon": 12.478732,
+  "kilde": "adresse Via Giovanni da Empoli 37, Roma",
+  "sikker": "høj"
+ },
+ "Tir|Sjællands Odde": {
+  "lat": 55.985262,
+  "lon": 11.301856,
+  "kilde": "adresse Gnibenvej 13, 4583 Sjællands Odde",
+  "sikker": "høj"
+ },
+ "Bodæga|Oaxaca": {
+  "lat": 17.060186,
+  "lon": -96.723236,
+  "kilde": "adresse Miguel Hidalgo 1203, Oaxaca (Atlas Obscura)",
+  "sikker": "høj"
+ },
+ "Arket|Kastrup Lufthavn": {
+  "lat": 55.6288,
+  "lon": 12.644,
+  "kilde": "Københavns Lufthavn Terminal 2, efter sikkerhedskontrollen (anslået)",
+  "sikker": "medium"
+ },
+ "Copenhagen Bakery|Bali": {
+  "lat": -8.640988,
+  "lon": 115.132794,
+  "kilde": "Pererenan, Bali (filial ikke bekræftet)",
+  "sikker": "lav"
+ }
+}
