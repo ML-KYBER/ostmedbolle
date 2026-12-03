@@ -162,6 +162,28 @@ const tegnBunke = (n) => {
   return g.getImageData(0, 0, c.width, c.height);
 };
 
+const tegnSpoeg = (b, s, valgt) => {
+  const [c, g] = lærred(60, 54);
+  g.globalAlpha = valgt ? 0.85 : 0.6;
+  g.drawImage(bunImg[b - 1], 1, 17, 46, 32.6);
+  g.globalAlpha = 1;
+  g.setLineDash([3.5, 2.5]);
+  g.strokeStyle = '#2B1D14'; g.lineWidth = 1.6;
+  g.beginPath(); g.ellipse(24, 33.5, 23, 16.5, 0, 0, Math.PI * 2); g.stroke();
+  g.setLineDash([]);
+  g.font = '700 12px "DM Sans", sans-serif';
+  const w = Math.max(24, g.measureText(s).width + 14), x = 57 - w, y = 2;
+  g.fillStyle = '#2B1D14';
+  g.beginPath(); g.roundRect(x + 2, y + 2, w, 20, 10); g.fill();
+  g.fillStyle = '#FFB43F'; g.strokeStyle = '#2B1D14'; g.lineWidth = 2;
+  g.setLineDash([3, 2]);
+  g.beginPath(); g.roundRect(x, y, w, 20, 10); g.fill(); g.stroke();
+  g.setLineDash([]);
+  g.fillStyle = '#2B1D14'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(s, x + w / 2, y + 10.5);
+  return g.getImageData(0, 0, c.width, c.height);
+};
+
 const TOG = 'M8 4h8a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM5 11h14M8.5 20.5 10 17M15.5 20.5 14 17';
 const togSti = new Path2D(TOG);
 const tegnStation = (kode) => {
@@ -239,6 +261,7 @@ const pad = () => (smal.matches ? { top: 90, bottom: 110, left: 30, right: 30 } 
 
 const kilde = (navn, min, max) => ({ type: 'vector', tiles: [`pmt://${navn}/{z}/{x}/{y}`], minzoom: min, maxzoom: max });
 const PIN = ['concat', 'p', ['get', 'b'], ':', ['get', 's']];
+const TOM = { type: 'FeatureCollection', features: [] };
 const stPunkter = { type: 'FeatureCollection', features: stationer.map((s, j) => ({ type: 'Feature', id: j, geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: { j, t: s.typer, navn: s.navn } })) };
 const stLag = (tema) => {
   const [c, c2, h] = tema === 'nat' ? ['#A3ABCF', '#EDEFFA', '#1B2440'] : ['#6B5A4C', '#2B1D14', '#F9F3E8'];
@@ -257,6 +280,7 @@ const stil = (tema) => ({
     detalje: kilde('detalje', 11, 14),
     steder: { type: 'geojson', data: punkter, cluster: true, clusterRadius: 42, clusterMaxZoom: 13 },
     stationer: { type: 'geojson', data: stPunkter },
+    kandidater: { type: 'geojson', data: TOM },
   },
   layers: [
     ...lag[tema],
@@ -264,6 +288,7 @@ const stil = (tema) => ({
     { id: 'bunker', type: 'symbol', source: 'steder', filter: ['has', 'point_count'], layout: { 'icon-image': ['concat', 'c', ['to-string', ['get', 'point_count']]], 'icon-size': 1, 'icon-allow-overlap': true, 'icon-anchor': 'center' } },
     { id: 'boller', type: 'symbol', source: 'steder', filter: ['!', ['has', 'point_count']], layout: { 'icon-image': PIN, 'icon-size': ['interpolate', ['linear'], ['zoom'], 3, 0.7, 12, 0.9, 16, 1.05], 'icon-allow-overlap': true, 'icon-anchor': 'bottom', 'icon-offset': [6, -2], 'symbol-sort-key': ['get', 'n'] }, paint: { 'icon-opacity': ['case', ['has', 'l'], 0.45, 1] } },
     { id: 'valgt', type: 'symbol', source: 'steder', filter: ['==', ['get', 'i'], -1], layout: { 'icon-image': PIN, 'icon-size': 1.35, 'icon-allow-overlap': true, 'icon-anchor': 'bottom', 'icon-offset': [6, -2] } },
+    { id: 'spoeg', type: 'symbol', source: 'kandidater', layout: { 'icon-image': ['concat', 'g', ['to-string', ['get', 'b']], ':', ['get', 'n'], ['case', ['==', ['get', 'v'], 1], '!', '']], 'icon-size': ['case', ['==', ['get', 'v'], 1], 1.3, 1], 'icon-allow-overlap': true, 'icon-anchor': 'bottom', 'icon-offset': [6, -2], 'symbol-sort-key': ['get', 'v'] } },
   ],
 });
 
@@ -297,6 +322,9 @@ map.setMissingStyleImageResolver((id) => {
     map.addImage(id, tegnPin(+b, s), { pixelRatio: PR });
   } else if (id[0] === 'c') {
     map.addImage(id, tegnBunke(+id.slice(1)), { pixelRatio: PR });
+  } else if (id[0] === 'g') {
+    const [b, s] = id.slice(1).split(':');
+    map.addImage(id, tegnSpoeg(+b, s.replace('!', ''), s.endsWith('!')), { pixelRatio: PR });
   } else if (id[0] === 't') {
     map.addImage(id, tegnStation(id.slice(1)), { pixelRatio: PR });
   } else if (id[0] === 'm') {
@@ -448,6 +476,7 @@ const aabnSted = (i, flyt = true, tast = false) => {
   visning = 'sted';
   aktiv = i;
   velg(i);
+  ryddStem();
   ark.classList.remove('som-liste');
   listeKnap.setAttribute('aria-expanded', 'false');
   const v0 = p.besog[0];
@@ -510,12 +539,13 @@ const aabnSted = (i, flyt = true, tast = false) => {
   adresse(i);
   visFolk(i);
   if (tast && fraListe) dele[0].focus({ preventScroll: true });
-  if (flyt) {
-    const r = ark.getBoundingClientRect();
-    const top = smal.matches ? $('.top').getBoundingClientRect().bottom + 8 : 0;
-    const bund = smal.matches ? Math.min(parseFloat(getComputedStyle(ark).bottom) + ark.offsetHeight + 8, innerHeight - top - 80) : 0;
-    map[flyt === 'fly' ? 'flyTo' : 'easeTo']({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 14.5), padding: { top, bottom: bund, left: smal.matches ? 0 : r.width + 24, right: 0 }, duration: ro.matches ? 0 : flyt === 'fly' ? 1800 : 700 });
-  }
+  if (flyt) flyvTil(p, flyt);
+};
+const flyvTil = (p, flyt) => {
+  const r = ark.getBoundingClientRect();
+  const top = smal.matches ? $('.top').getBoundingClientRect().bottom + 8 : 0;
+  const bund = smal.matches ? Math.min(parseFloat(getComputedStyle(ark).bottom) + ark.offsetHeight + 8, innerHeight - top - 80) : 0;
+  map[flyt === 'fly' ? 'flyTo' : 'easeTo']({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 14.5), padding: { top, bottom: bund, left: smal.matches ? 0 : r.width + 24, right: 0 }, duration: ro.matches ? 0 : flyt === 'fly' ? 1800 : 700 });
 };
 
 const luk = () => {
@@ -523,6 +553,7 @@ const luk = () => {
   if (visning === 'liste') listeTop = indhold.scrollTop;
   visning = '';
   fraListe = false;
+  ryddStem();
   if (aktiv >= 0) { aktiv = -1; velg(-1); }
   listeKnap.setAttribute('aria-expanded', 'false');
   adresse(-1);
@@ -534,7 +565,8 @@ const luk = () => {
 
 const API = '/api/bedom.php';
 const KRAEV = { bolle: true, ost: true, smor: true, kaffe: false, sodt: false };
-let folk = null, folkT = 0, folkFra = 5, opgave = null;
+let folk = null, folkT = 0, folkFra = 5;
+const opgaver = {};
 const lager = (k, v) => {
   try {
     if (v === undefined) return JSON.parse(localStorage.getItem(k));
@@ -583,30 +615,34 @@ const arbejd = async (c, bits) => {
   }
   throw Object.assign(new Error('arbejde'), { kode: 'arbejde' });
 };
-const post = async (body) => {
+const post = async (body, url = API) => {
   let r;
-  try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch (e) { throw Object.assign(new Error('net'), { kode: 'net' }); }
+  try { r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch (e) { throw Object.assign(new Error('net'), { kode: 'net' }); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.error || 'net'), { kode: j.error || 'net' });
   return j;
 };
-const nyOpgave = () => {
-  const t = Date.now();
-  opgave = post({ action: 'start' }).then(async (r) => ({ c: r.c, n: await arbejd(r.c, r.bits), t }));
-  opgave.catch(() => { opgave = null; });
-  return opgave;
+const nyOpgave = (url = API) => {
+  const o = opgaver[url] = post({ action: 'start' }, url).then(async (r) => {
+    const t = Date.now();
+    return { c: r.c, n: await arbejd(r.c, r.bits), t };
+  });
+  o.catch(() => { if (opgaver[url] === o) opgaver[url] = null; });
+  return o;
 };
-const indsend = async (body) => {
+const indsend = async (body, url = API) => {
   for (let f = 0; f < 3; f++) {
-    const o = await (opgave || nyOpgave()).catch(() => nyOpgave());
-    if (Date.now() - o.t > 25 * 60000) { opgave = null; continue; }
+    const o = await (opgaver[url] || nyOpgave(url)).catch(() => nyOpgave(url));
+    if (Date.now() - o.t > 25 * 60000) { opgaver[url] = null; continue; }
+    const vent = 4200 - (Date.now() - o.t);
+    if (vent > 0) await new Promise((r) => setTimeout(r, vent));
     try {
-      const svar = await post({ ...body, c: o.c, n: o.n });
-      opgave = null;
+      const svar = await post({ ...body, c: o.c, n: o.n }, url);
+      opgaver[url] = null;
       return svar;
     } catch (e) {
       if (e.kode === 'tid') { await new Promise((r) => setTimeout(r, 4200 - (Date.now() - o.t) % 4200)); continue; }
-      opgave = null;
+      opgaver[url] = null;
       if (e.kode !== 'token' && e.kode !== 'arbejde') throw e;
     }
   }
@@ -657,7 +693,7 @@ const scoreRad = (titel) => {
 const bedom = (i, tast) => {
   const p = steder[i], min = mine()[p.slug];
   visning = 'bedom';
-  if (!opgave) nyOpgave();
+  if (!opgaver[API]) nyOpgave();
   const h = el('h2', null, 'Bedøm bollen');
   h.tabIndex = -1;
   const form = el('form', 'bedom');
@@ -790,7 +826,7 @@ const tak = (i, svar) => {
 const ren = (s) => s.toLocaleLowerCase('da').normalize('NFD').replace(/\p{M}/gu, '').replace(/æ/g, 'ae').replace(/ø/g, 'o');
 const SLUG = steder.map((p) => p.slug);
 const orden = steder.map((_, i) => i).sort((a, b) => (steder[a].lukket ?? 0) - (steder[b].lukket ?? 0) || (steder[b].besog[0].bmo ?? -1) - (steder[a].besog[0].bmo ?? -1) || steder[a].navn.localeCompare(steder[b].navn, 'da'));
-let listeEl = null, soeg = null, antal = null, ryd = null, alle = null, rader = [], raekke = [], mig = null, prik = null;
+let stemUnder = null, listeEl = null, soeg = null, antal = null, ryd = null, alle = null, rader = [], raekke = [], mig = null, prik = null;
 const meter = (a, b) => {
   const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2;
   return 12742000 * Math.asin(Math.sqrt(h));
@@ -984,13 +1020,24 @@ const lavListe = () => {
   qT.append(el('b', null, 'Find din bolle'), el('small', null, '6 spørgsmål, én bolle til dig'));
   qInd.append(qImg, qT, ikon('M9.5 6l6 6-6 6'));
   qInd.addEventListener('click', (e) => quiz(e.detail === 0));
-  listeEl.append(top, qInd, alle);
+  const sInd = el('button', 'quiz-ind stem-ind');
+  sInd.type = 'button';
+  const sImg = el('img');
+  sImg.src = '../assets/bun-5.svg'; sImg.alt = ''; sImg.width = 44; sImg.height = 31;
+  const sT = el('span', 'nv');
+  stemUnder = el('small', null, 'Stem på, hvor BMO skal hen næste gang');
+  sT.append(el('b', null, 'Folkets næste bolle'), stemUnder);
+  sInd.append(sImg, sT, ikon('M9.5 6l6 6-6 6'));
+  sInd.addEventListener('click', (e) => aabnStem(e.detail === 0));
+  listeEl.append(top, qInd, sInd, alle);
 };
 const visListe = (fokus) => {
   if (!listeEl) lavListe();
   if (aktiv >= 0) { aktiv = -1; velg(-1); }
   visning = 'liste';
   fraListe = false;
+  ryddStem();
+  hentStem().then(() => { if (stemUnder && stemData) stemUnder.textContent = stemData.aaben ? `${mdr(stemData.runde, true)}: ${tilbage()}` : 'Se, hvem folket valgte'; });
   ark.classList.remove('kort-ind');
   ark.classList.add('som-liste');
   indhold.replaceChildren(listeEl);
@@ -1107,6 +1154,7 @@ const quizVisning = () => {
   if (aktiv >= 0) { aktiv = -1; velg(-1); }
   visning = 'quiz';
   fraListe = false;
+  ryddStem();
   ark.classList.remove('kort-ind', 'som-liste');
   listeKnap.setAttribute('aria-expanded', 'false');
   ark.setAttribute('aria-label', 'Find din bolle');
@@ -1270,6 +1318,373 @@ const quiz = (tast) => {
   aabnArk();
 };
 
+const STEM = '/api/stem.php';
+const MDR = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december'];
+const SLAGS = { c: 'Café', b: 'Bageri', k: 'Konditori', r: 'Kaffebar' };
+const STEMBESKED = { rate: 'Du har stemt mange gange på kort tid. Prøv igen senere.', igen: 'Der er allerede stemt mange gange på stedet fra dit netværk denne måned.', travlt: 'Der er kommet usædvanligt mange stemmer i dag. Prøv igen i morgen.', lukket: 'Afstemningen er slut. En ny starter den 1.' };
+const SLUTDAG = new Intl.DateTimeFormat('da-DK', { timeZone: 'Europe/Copenhagen', day: 'numeric', month: 'long' });
+const SOEG_IKON = ['M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z', 'M15.5 15.5 20 20'];
+let K = null, KI = null, stemData = null, stemMap = new Map(), stemT = 0, skaev = 0, stemTimer = 0, kAktiv = null, stemFraListe = false, stemAaben = null;
+let loebEl = null, tomEl = null, urEl = null, talEl = null, stemInput = null;
+const mdr = (r, stort) => { const n = MDR[+r.slice(5) - 1]; return stort ? n[0].toUpperCase() + n.slice(1) : n; };
+const bolleNr = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 6 + 1; };
+const stemmer = (n) => `${n} ${n === 1 ? 'stemme' : 'stemmer'}`;
+const hentK = async () => {
+  if (!K) {
+    const { kandidater } = await import('./kandidater.js?v=1');
+    K = kandidater.map(([slug, navn, by, slags, lat, lon, antal]) => ({ slug, navn, by, slags, lat, lon, antal: antal || 1, tekst: ren(`${navn} ${by}`) }));
+    KI = new Map(K.map((k) => [k.slug, k]));
+  }
+  return K;
+};
+const saetStem = (j) => { stemData = j; stemMap = new Map(j.stemmer); stemT = Date.now(); skaev = j.nu * 1000 - Date.now(); };
+const hentStem = async (frisk) => {
+  if (!frisk && stemData && Date.now() - stemT < 10000) return stemData;
+  try {
+    const r = await fetch(STEM, { cache: 'no-store' });
+    if (r.ok) saetStem(await r.json());
+  } catch (e) {}
+  return stemData;
+};
+const minStemme = () => { const m = lager('bmo-stem'); return m && stemData && m.runde === stemData.runde ? m.sted : null; };
+const tilbage = () => {
+  const m = Math.ceil((stemData.slut * 1000 - Date.now() - skaev) / 60000);
+  if (m <= 0) return 'Afstemningen er slut';
+  const t = Math.floor(m / 60), d = Math.floor(t / 24);
+  return d >= 2 ? `${d} dage tilbage` : t >= 1 ? `${t} t og ${m % 60} min tilbage` : `${m} min tilbage`;
+};
+const resultat = () => {
+  const f = stemData?.forrige;
+  if (!f) return null;
+  const v = f.top[0];
+  return { nu: f.runde === stemData.runde, runde: f.runde, vinder: v && v[1] >= stemData.min ? v : null, top: f.top };
+};
+const aktuelle = () => (!stemData ? [] : stemData.aaben ? stemData.stemmer : resultat()?.nu ? resultat().top : []);
+const spoeg = () => {
+  const src = map.getSource('kandidater');
+  if (!src) return;
+  if (!KI || (visning !== 'stem' && visning !== 'kandidat')) return void src.setData(TOM);
+  const liste = aktuelle(), tal = new Map(liste), vis = new Set(liste.slice(0, 5).map((x) => x[0]));
+  if (kAktiv) vis.add(kAktiv);
+  src.setData({ type: 'FeatureCollection', features: [...vis].filter((s) => KI.has(s)).map((s) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [KI.get(s).lon, KI.get(s).lat] }, properties: { s, b: bolleNr(s), n: String(tal.get(s) || 0), v: s === kAktiv ? 1 : 0 } })) });
+};
+const ryddStem = () => {
+  clearTimeout(stemTimer);
+  kAktiv = null;
+  loebEl = tomEl = urEl = talEl = stemInput = null;
+  spoeg();
+};
+const stemVisning = (navn, hash) => {
+  if (aktiv >= 0) { aktiv = -1; velg(-1); }
+  fraListe = false;
+  ark.classList.remove('kort-ind', 'som-liste');
+  listeKnap.setAttribute('aria-expanded', 'false');
+  ark.setAttribute('aria-label', navn);
+  if (!inde) history.replaceState(history.state, '', hash);
+};
+const tilbageKnap = (tekst, fn) => {
+  const b = el('button', 'tilbage');
+  b.type = 'button';
+  b.append(ikon('M14.5 6 8.5 12l6 6'), tekst);
+  b.addEventListener('click', fn);
+  return b;
+};
+const navnKnap = (slug, tekst) => {
+  const b = el('button', 'navn-knap', tekst);
+  b.type = 'button';
+  b.addEventListener('click', (e) => aabnKandidat(slug, 'fly', e.detail === 0));
+  return b;
+};
+const loebRad = (slug, n, i, maks) => {
+  const k = KI.get(slug), li = el('li'), b = el('button', 'rad');
+  li.dataset.s = slug;
+  b.type = 'button';
+  const nv = el('span', 'nv'), bar = el('i', 'bar'), fyld = el('i');
+  fyld.style.width = `${Math.round(n / maks * 100)}%`;
+  bar.append(fyld);
+  nv.append(el('b', null, k ? k.navn : slug), el('small', null, k ? (k.antal > 1 ? `${k.antal} steder` : k.by) : ''), bar);
+  b.append(el('span', i ? 'plads' : 'plads forst', String(i + 1)), nv, el('span', 'tal-stem', String(n)));
+  b.setAttribute('aria-label', `Nr. ${i + 1}: ${k ? k.navn : slug}, ${stemmer(n)}`);
+  b.addEventListener('click', (e) => aabnKandidat(slug, 'fly', e.detail === 0));
+  li.append(b);
+  return li;
+};
+const tegnLoeb = (ol, liste) => {
+  const foer = new Map([...ol.children].map((li) => [li.dataset.s, [li.getBoundingClientRect().top, li.querySelector('.bar i').style.width]]));
+  const maks = Math.max(1, ...liste.map((x) => x[1]));
+  ol.replaceChildren(...liste.map(([s, n], i) => loebRad(s, n, i, maks)));
+  if (ro.matches) return;
+  [...ol.children].forEach((li, i) => {
+    const f = foer.get(li.dataset.s), fyld = li.querySelector('.bar i');
+    if (!foer.size) return void fyld.animate({ width: ['0%', fyld.style.width] }, { duration: 900, delay: 120 + i * 90, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards' });
+    if (!f) return void li.animate({ opacity: [0, 1], transform: ['translateX(-10px)', 'none'] }, { duration: 450, easing: 'ease-out' });
+    const dy = f[0] - li.getBoundingClientRect().top;
+    if (Math.abs(dy) > 1) li.animate({ transform: [`translateY(${dy}px)`, 'none'] }, { duration: 650, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+    if (f[1] !== fyld.style.width) fyld.animate({ width: [f[1], fyld.style.width] }, { duration: 700, easing: 'cubic-bezier(.2,.9,.3,1)' });
+  });
+};
+const vinderBlok = (r) => {
+  const box = el('div', r.nu ? 'vinder nu' : 'vinder');
+  if (!r.vinder) {
+    box.append(el('small', null, r.nu ? 'Månedens vinder' : `Vinderen i ${mdr(r.runde)}`), el('p', null, `Ingen vinder i ${mdr(r.runde)}. Intet sted nåede ${stemData.min} stemmer.`));
+    return box;
+  }
+  const [slug, n] = r.vinder, k = KI.get(slug), i = steder.findIndex((p) => p.folket?.[0] === r.runde);
+  box.append(el('small', null, r.nu ? 'Månedens vinder' : `Vinderen i ${mdr(r.runde)}`));
+  if (i >= 0) {
+    const b = el('button', 'navn-knap', steder[i].navn);
+    b.type = 'button';
+    b.addEventListener('click', (e) => aabnSted(i, 'fly', e.detail === 0));
+    box.append(b, el('p', null, `${stemmer(n)}. BMO har anmeldt den.`));
+  } else box.append(k ? navnKnap(slug, k.navn) : el('b', null, slug), el('p', null, `${stemmer(n)}. Venter på BMO's besøg.`));
+  return box;
+};
+const oplys = () => {
+  const p = el('p', 'fint', 'Anonymt: intet navn, intet login og ingen cookies. Hver browser har én stemme om måneden, som kan flyttes eller trækkes tilbage, indtil afstemningen slutter. Der kan kun komme få stemmer på samme sted fra samme netværk, og en lille regneopgave i din browser holder robotter ude. Steder fra OpenStreetMap. ');
+  const a = el('a', null, 'Læs mere');
+  a.href = '/#privatliv'; a.target = '_top';
+  p.append(a);
+  return p;
+};
+const kRad = (k) => {
+  const li = el('li'), b = el('button', 'rad');
+  b.type = 'button';
+  const img = el('img');
+  img.src = `../assets/bun-${bolleNr(k.slug)}.svg`; img.alt = ''; img.width = 44; img.height = 31;
+  const nv = el('span', 'nv');
+  nv.append(el('b', null, k.navn), el('small', null, k.antal > 1 ? `${k.antal} steder` : `${SLAGS[k.slags]}, ${k.by}`));
+  b.append(img, nv);
+  const n = stemMap.get(k.slug) || 0;
+  if (n) { const t = el('span', 'tal-stem', String(n)); t.setAttribute('aria-label', stemmer(n)); b.append(t); }
+  b.addEventListener('click', (e) => aabnKandidat(k.slug, 'fly', e.detail === 0));
+  li.append(b);
+  return li;
+};
+const soegBlok = () => {
+  const box = el('div', 'stem-soeg'), felt = el('label', 'felt'), inp = el('input');
+  Object.assign(inp, { type: 'search', placeholder: 'Søg café eller bageri', autocomplete: 'off', spellcheck: false, enterKeyHint: 'search' });
+  inp.setAttribute('aria-label', 'Søg blandt caféer og bagerier, BMO ikke har anmeldt');
+  felt.append(ikon(...SOEG_IKON), inp);
+  const antal = el('p', 'antal'), ul = el('ul', 'alle');
+  antal.setAttribute('aria-live', 'polite');
+  const vis = () => {
+    const ord = ren(inp.value.trim()).split(/\s+/).filter(Boolean);
+    const hits = ord.length ? K.filter((k) => ord.every((w) => k.tekst.includes(w))).sort((a, b) => (stemMap.get(b.slug) || 0) - (stemMap.get(a.slug) || 0) || a.navn.localeCompare(b.navn, 'da')) : [];
+    antal.textContent = !ord.length ? `${K.length} caféer og bagerier i København og på Frederiksberg` : hits.length ? `${hits.length} ${hits.length === 1 ? 'sted' : 'steder'}` : 'Ingen steder passer';
+    ul.replaceChildren(...hits.slice(0, 40).map(kRad));
+  };
+  inp.addEventListener('input', vis);
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') ul.querySelector('button')?.click(); });
+  vis();
+  box.append(felt, antal, ul);
+  stemInput = inp;
+  return box;
+};
+const opdaterUr = () => { if (urEl && stemData) urEl.textContent = `Slutter ${SLUTDAG.format(new Date(stemData.slut * 1000))} kl. 20. ${tilbage()}.`; };
+const fest = (fra) => {
+  if (lager('bmo-stem-fest') === stemData.runde) return;
+  lager('bmo-stem-fest', stemData.runde);
+  requestAnimationFrame(() => konfetti(fra));
+};
+const fortryd = async (knap, status) => {
+  if (!knap.dataset.sikker) { knap.dataset.sikker = '1'; knap.textContent = 'Tryk igen for at fortryde'; return; }
+  knap.disabled = true;
+  try {
+    saetStem(await post({ action: 'fortryd', enhed: enhed() }, STEM));
+    lager('bmo-stem', null);
+    if (visning === 'kandidat' && KI.get(kAktiv)) tegnKandidat(KI.get(kAktiv), false, 'Din stemme er trukket tilbage.');
+    else if (visning === 'stem') tegnStem();
+    spoeg();
+  } catch (err) {
+    status.textContent = STEMBESKED[err.kode] || 'Det gik ikke. Prøv igen om lidt.';
+    knap.disabled = false;
+  }
+};
+const dinBlok = () => {
+  const m = minStemme(), k = m && KI.get(m), box = el('div', 'din-stemme');
+  if (!k) { box.hidden = true; return box; }
+  const status = el('p', 'status');
+  status.setAttribute('aria-live', 'polite');
+  const kn = el('div', 'tak-knapper');
+  const skift = el('button', 'ig alt', 'Skift stemme');
+  skift.type = 'button';
+  skift.addEventListener('click', () => { stemInput?.focus(); stemInput?.scrollIntoView({ block: 'center', behavior: ro.matches ? 'auto' : 'smooth' }); });
+  const fr = el('button', 'ryd', 'Fortryd min stemme');
+  fr.type = 'button';
+  fr.addEventListener('click', () => fortryd(fr, status));
+  kn.append(skift, fr);
+  box.append(el('small', null, 'Din stemme'), navnKnap(k.slug, k.navn), kn, status);
+  return box;
+};
+const tegnStem = (tast, henter) => {
+  const d = stemData, wrap = el('section', 'stem');
+  if (stemFraListe) wrap.append(tilbageKnap('Liste', () => visListe()));
+  const h = el('h2', null, 'Folkets næste bolle');
+  h.tabIndex = -1;
+  const top = el('div', 'q-top');
+  top.append(h, el('p', 'q-trin', d ? mdr(d.runde, true) : ''));
+  wrap.append(top);
+  loebEl = tomEl = urEl = stemInput = null;
+  if (!d || !K) {
+    wrap.append(el('p', 'sub', henter ? 'Henter stemmerne…' : 'Afstemningen kan ikke hentes lige nu. Prøv igen om lidt.'));
+    glid(() => indhold.replaceChildren(wrap));
+    return;
+  }
+  const r = resultat(), liste = aktuelle().slice(0, 5);
+  stemAaben = d.aaben;
+  wrap.append(el('p', 'sub', d.aaben ? 'Hvor skal BMO hen næste gang? Stem på en café eller et bageri, som BMO ikke har anmeldt endnu.' : `Afstemningen for ${mdr(d.runde)} er slut.`));
+  if (d.aaben) { urEl = el('p', 'stem-ur'); wrap.append(urEl); }
+  let vb = null;
+  if (r?.nu) { vb = vinderBlok(r); wrap.append(vb); }
+  loebEl = el('ol', 'loeb');
+  loebEl.hidden = !liste.length;
+  wrap.append(loebEl);
+  if (d.aaben) {
+    tomEl = el('p', 'stem-tom', 'Ingen har stemt endnu. Bliv den første.');
+    tomEl.hidden = Boolean(liste.length);
+    wrap.append(tomEl, dinBlok(), soegBlok());
+  } else wrap.append(el('p', 'sub', `Næste afstemning starter 1. ${MDR[+d.runde.slice(5) % 12]}.`));
+  if (r && !r.nu) wrap.append(vinderBlok(r));
+  wrap.append(oplys());
+  glid(() => indhold.replaceChildren(wrap));
+  tegnLoeb(loebEl, liste);
+  opdaterUr();
+  if (tast) h.focus({ preventScroll: true });
+  if (vb && r.vinder) fest(vb);
+};
+const opdaterTal = () => {
+  if (!talEl || !kAktiv) return;
+  const liste = aktuelle(), n = new Map(liste).get(kAktiv) || 0, i = liste.findIndex((x) => x[0] === kAktiv);
+  talEl.textContent = !n ? 'Ingen stemmer endnu' : `${stemmer(n)}${i >= 0 && i < 5 ? `, nr. ${i + 1}${stemData.aaben ? ' lige nu' : ''}` : ''}`;
+};
+const opdaterStem = () => {
+  if (!stemData) return;
+  if (visning === 'stem') {
+    if (stemData.aaben !== stemAaben || !loebEl) return tegnStem();
+    const liste = aktuelle().slice(0, 5);
+    loebEl.hidden = !liste.length;
+    if (tomEl) tomEl.hidden = Boolean(liste.length);
+    tegnLoeb(loebEl, liste);
+    opdaterUr();
+  } else if (visning === 'kandidat') {
+    if (stemData.aaben !== stemAaben && KI.get(kAktiv)) return tegnKandidat(KI.get(kAktiv));
+    opdaterTal();
+  }
+  spoeg();
+};
+const puls = () => {
+  clearTimeout(stemTimer);
+  stemTimer = setTimeout(async () => {
+    if (visning !== 'stem' && visning !== 'kandidat') return;
+    if (document.visibilityState === 'visible') { await hentStem(true); opdaterStem(); }
+    puls();
+  }, 15000);
+};
+const stemPaa = async (k, knap, status) => {
+  const tekst = knap.textContent, fokus = document.activeElement === knap;
+  knap.disabled = true;
+  knap.textContent = 'Sender…';
+  status.textContent = '';
+  try {
+    const svar = await indsend({ action: 'stem', enhed: enhed(), sted: k.slug }, STEM);
+    saetStem(svar);
+    lager('bmo-stem', { runde: svar.runde, sted: svar.din });
+    if (visning === 'kandidat' && kAktiv === k.slug) {
+      tegnKandidat(k, false, `Tak! Din stemme på ${k.navn} er talt med.`);
+      if (talEl) konfetti(talEl);
+      if (fokus) indhold.querySelector('h2')?.focus({ preventScroll: true });
+    }
+    spoeg();
+  } catch (err) {
+    status.textContent = STEMBESKED[err.kode] || 'Det gik ikke. Prøv igen om lidt.';
+    knap.textContent = tekst;
+    knap.disabled = false;
+  }
+};
+const delStem = (k) => {
+  const b = el('button', 'ig alt del');
+  b.type = 'button';
+  b.append(ikon(...DEL), 'Del');
+  b.addEventListener('click', async () => {
+    const url = `${location.origin}/kort/#stem/${k.slug}`, tekst = `Stem på ${k.navn} som BMO's næste bolle`;
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Folkets næste bolle', text: tekst, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(`${tekst}: ${url}`); } catch (e) { return; }
+    b.classList.add('ok');
+    setTimeout(() => b.classList.remove('ok'), 1800);
+  });
+  return b;
+};
+const tegnKandidat = (k, tast, besked) => {
+  const d = stemData, m = minStemme();
+  stemAaben = d?.aaben ?? null;
+  const wrap = el('section', 'stem kandidat');
+  const hoved = el('header'), img = el('img'), t = el('div'), h = el('h2', null, k.navn);
+  img.src = `../assets/bun-${bolleNr(k.slug)}.svg`; img.alt = ''; img.width = 56; img.height = 56;
+  h.tabIndex = -1;
+  t.append(el('span', 'kandidat-skilt', 'Ikke anmeldt endnu'), h, el('p', 'sub', k.antal > 1 ? `Kæde med ${k.antal} steder i København` : `${SLAGS[k.slags]}, ${k.by}`));
+  hoved.append(img, t);
+  talEl = el('p', 'stem-tal');
+  const status = el('p', 'status', besked || '');
+  status.setAttribute('aria-live', 'polite');
+  const kn = el('div', 'tak-knapper');
+  if (d?.aaben) {
+    if (m === k.slug) {
+      const fr = el('button', 'ryd', 'Fortryd min stemme');
+      fr.type = 'button';
+      fr.addEventListener('click', () => fortryd(fr, status));
+      kn.append(el('span', 'din-maerke', 'Din stemme'), fr);
+    } else {
+      const s = el('button', 'ig stem-knap', m ? 'Flyt min stemme hertil' : `Stem på ${k.navn}`);
+      s.type = 'button';
+      s.addEventListener('click', () => stemPaa(k, s, status));
+      kn.append(s);
+    }
+  }
+  kn.append(delStem(k));
+  if (k.antal === 1) kn.append(ud('ig alt', 'Vis rute', APPLE ? `https://maps.apple.com/?daddr=${k.lat},${k.lon}` : `https://www.google.com/maps/dir/?api=1&destination=${k.lat},${k.lon}`));
+  wrap.append(tilbageKnap('Folkets næste bolle', (e) => aabnStem(e.detail === 0)), hoved, talEl, kn, status);
+  if (d?.aaben) wrap.append(el('p', 'fint', m && m !== k.slug && KI.get(m) ? `Du har stemt på ${KI.get(m).navn}. Én stemme pr. browser om måneden, og du kan flytte den, indtil afstemningen slutter.` : 'Én stemme pr. browser om måneden, og du kan flytte den, indtil afstemningen slutter.'));
+  else if (d) wrap.append(el('p', 'fint', `Afstemningen for ${mdr(d.runde)} er slut. Næste starter 1. ${MDR[+d.runde.slice(5) % 12]}.`));
+  glid(() => indhold.replaceChildren(wrap));
+  opdaterTal();
+  if (tast) h.focus({ preventScroll: true });
+};
+const aabnStem = async (tast) => {
+  if (visning === 'liste') { listeTop = indhold.scrollTop; stemFraListe = true; } else if (visning !== 'kandidat' && visning !== 'stem') stemFraListe = false;
+  visning = 'stem';
+  kAktiv = null;
+  stemVisning('Folkets næste bolle', '#stem');
+  const klar = Boolean(stemData && K);
+  tegnStem(tast && klar, !klar);
+  aabnArk();
+  spoeg();
+  await Promise.all([hentK().catch(() => {}), hentStem(true)]);
+  if (visning !== 'stem') return;
+  if (klar) opdaterStem(); else tegnStem(tast);
+  if (stemData?.aaben && !opgaver[STEM]) nyOpgave(STEM);
+  spoeg();
+  puls();
+};
+const aabnKandidat = async (slug, flyt = false, tast = false) => {
+  await hentK().catch(() => {});
+  const k = KI?.get(slug);
+  if (!k) return void aabnStem(tast);
+  if (visning !== 'stem' && visning !== 'kandidat') stemFraListe = false;
+  visning = 'kandidat';
+  kAktiv = slug;
+  stemVisning(k.navn, `#stem/${slug}`);
+  if (!stemData) await hentStem();
+  if (visning !== 'kandidat' || kAktiv !== slug) return;
+  tegnKandidat(k, tast);
+  aabnArk();
+  spoeg();
+  if (flyt) flyvTil(k, flyt);
+  if (stemData?.aaben && !opgaver[STEM]) nyOpgave(STEM);
+  puls();
+};
+
 map.on('click', 'boller', (e) => {
   const f = e.features[0];
   if (f) aabnSted(f.properties.i);
@@ -1279,10 +1694,14 @@ map.on('click', 'bunker', async (e) => {
   const z = await map.getSource('steder').getClusterExpansionZoom(f.properties.cluster_id);
   map.easeTo({ center: f.geometry.coordinates, zoom: Math.min(z + 0.3, 16), duration: ro.matches ? 0 : 600 });
 });
-map.on('click', (e) => {
-  if (!map.queryRenderedFeatures(e.point, { layers: ['boller', 'bunker', 'valgt'] }).length) luk();
+map.on('click', 'spoeg', (e) => {
+  const f = e.features[0];
+  if (f) aabnKandidat(f.properties.s, 'ease');
 });
-for (const l of ['boller', 'bunker']) {
+map.on('click', (e) => {
+  if (!map.queryRenderedFeatures(e.point, { layers: ['boller', 'bunker', 'valgt', 'spoeg'] }).length) luk();
+});
+for (const l of ['boller', 'bunker', 'spoeg']) {
   map.on('mouseenter', l, () => { map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', l, () => { map.getCanvas().style.cursor = ''; });
 }
@@ -1425,8 +1844,16 @@ const tidKredit = () => {
   map.once('movestart', () => { clearTimeout(t); fold(false); });
 };
 const fraHash = () => SLUG.indexOf(decodeURIComponent(location.hash.slice(1)).toLowerCase());
+const stemHash = () => {
+  const m = /^#stem(?:\/([^/]+))?$/.exec(location.hash);
+  if (!m) return false;
+  if (m[1]) aabnKandidat(decodeURIComponent(m[1]).toLowerCase(), 'fly');
+  else if (visning !== 'stem') aabnStem();
+  return true;
+};
 addEventListener('hashchange', () => {
   if (location.hash === '#find-din-bolle') { if (visning !== 'quiz') quiz(); return; }
+  if (stemHash()) return;
   const i = fraHash();
   if (i >= 0) aabnSted(i, 'fly');
 });
@@ -1435,6 +1862,7 @@ map.once('load', () => {
   const h = inde ? -1 : fraHash();
   if (h >= 0) aabnSted(h, 'fly');
   else if (!inde && location.hash === '#find-din-bolle') quiz();
+  else if (!inde) stemHash();
   if (inde) parent.postMessage('kort-klar', location.origin);
   else tidKredit();
 });
@@ -1461,6 +1889,7 @@ if (inde) {
     if (e.origin !== location.origin || e.source !== parent) return;
     if (Array.isArray(e.data?.kant)) { ['--sat', '--sar', '--sab', '--sal'].forEach((k, i) => root.style.setProperty(k, `${Math.max(0, +e.data.kant[i] || 0)}px`)); return; }
     if (e.data?.dyk) return void dyk(e.data.dyk);
+    if (e.data?.vis === 'stem') return void aabnStem();
     if (e.data !== 'kort-vist') return;
     fold(true);
     tidKredit();

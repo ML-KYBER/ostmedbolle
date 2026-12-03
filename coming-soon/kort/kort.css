@@ -245,6 +245,35 @@ details.aab small{display:block;font-size:.72rem;font-weight:400}
 @media (hover:hover){.quiz-ind:hover{transform:rotate(-.6deg) translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}}
 .quiz-ind:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .quiz-ind:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.stem-ind{margin-top:.55rem;background:var(--orange);transform:rotate(.5deg)}
+@media (hover:hover){.stem-ind:hover{transform:rotate(.5deg) translate(-1px,-1px)}}
+.stem-ur{display:inline-block;margin-top:.6rem;padding:.2rem .65rem;font-size:.8rem;font-weight:700;color:var(--on);background:var(--cheese);border:1.5px solid var(--ink);border-radius:999px;transform:rotate(-1deg)}
+.loeb{list-style:none;padding:0;margin-top:.8rem;display:grid;gap:.1rem}
+.loeb .rad{gap:.65rem}
+.plads{flex:none;display:grid;place-items:center;width:1.9rem;height:1.9rem;font:400 1.2rem/1 'Caveat Brush',cursive;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:50%}
+.plads.forst{color:var(--on);background:var(--cheese);box-shadow:2px 2px 0 var(--ink);transform:rotate(-8deg)}
+.bar{display:block;height:.6rem;margin-top:.35rem;overflow:hidden;background:var(--cream);border:1.5px solid var(--ink);border-radius:999px}
+.bar i{display:block;height:100%;min-width:.45rem;background:var(--orange);border-right:1.5px solid var(--ink);border-radius:999px}
+.loeb li:first-child .bar i{background:var(--cheese)}
+.tal-stem{flex:none;min-width:2rem;font:400 1.45rem/1 'Caveat Brush',cursive;text-align:right;color:var(--orange-dark)}
+.stem-tom{margin-top:.9rem;padding:.7rem .9rem;font-size:.9rem;font-weight:700;background:var(--cream);border:1.5px dashed var(--ink);border-radius:1rem}
+.vinder{margin-top:.9rem;padding:.75rem .95rem;color:var(--on);background:var(--cheese);border:2px solid var(--ink);border-radius:1rem;box-shadow:3px 3px 0 var(--ink);transform:rotate(-.6deg)}
+.vinder small{display:block;font-size:.78rem;font-weight:700}
+.vinder p{font-size:.88rem}
+.vinder:not(.nu){margin-top:1.1rem;color:var(--ink);background:var(--paper);border-style:dashed;box-shadow:none;transform:none}
+.navn-knap{display:block;padding:0;font:400 1.6rem/1.1 'Caveat Brush',cursive;color:inherit;text-align:left;background:none;border:0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer}
+.navn-knap:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:4px}
+.din-stemme{margin-top:1rem;padding:.75rem .95rem;background:var(--cream);border:2px solid var(--ink);border-radius:1rem}
+.din-stemme small,.vinder:not(.nu) small{font-size:.78rem;font-weight:700;color:var(--ink-soft)}
+.din-stemme .tak-knapper{margin-top:.6rem}
+.stem-soeg{margin-top:1.1rem}
+.stem-soeg .antal{margin:.55rem 0 .2rem}
+.stem .fint{margin-top:1rem}
+.kandidat-skilt{display:inline-block;margin-bottom:.3rem;padding:.15rem .55rem;font-size:.72rem;font-weight:700;line-height:1.2;color:var(--on);background:var(--cheese);border:1.5px dashed var(--ink);border-radius:999px;transform:rotate(-2deg)}
+.stem-tal{margin-top:.8rem;font:400 1.6rem/1.1 'Caveat Brush',cursive;color:var(--orange-dark)}
+.stem-knap:disabled{opacity:.6;cursor:progress}
+.din-maerke{display:inline-flex;align-items:center;gap:.35rem;padding:.55rem 1rem;font-weight:700;font-size:.92rem;color:var(--on);background:var(--cheese);border:2px solid var(--ink);border-radius:999px;transform:rotate(-2deg)}
+.din-maerke::before{content:"✓"}
 .quiz{display:grid}
 .q-top{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding-right:2.4rem}
 .indhold .q-top h2{color:var(--orange-dark)}
@@ -340,7 +369,7 @@ h1{font-size:1.5rem}
 .chips{margin-right:-2.2rem}
 }
 @media (prefers-reduced-motion:reduce){
-.top,.knapper,#sted,#sted.ind,.dok button,.dok [aria-label]::after,.ig,.x,.hjem,.mode .sun,.mode .moon,.kredit,.kredit p,.tilbage,.rad,.chip,.rund,.tal6 span,.q-knap,.quiz-ind,.q-bar i{transition:none}
+.top,.knapper,#sted,#sted.ind,.dok button,.dok [aria-label]::after,.ig,.x,.hjem,.mode .sun,.mode .moon,.kredit,.kredit p,.tilbage,.rad,.chip,.rund,.tal6 span,.q-knap,.quiz-ind,.stem-ind,.q-bar i{transition:none}
 #sted.ind .x{animation:none}
 .dok,.dok button::before,.dok svg,.top::after{transition:none}
 .dok svg,.dok svg *,.pil svg{animation:none!important}
