@@ -161,8 +161,8 @@ h1{font-size:1.5rem}
 .indhold .kort h2{font-size:1.75rem}
 .kort .sub{margin-top:.1rem}
 .kort-pris{margin-top:.25rem;font-size:.85rem}
-.kort-knapper{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
-.kort-knapper .ig{margin-top:0}
+.kort-knapper{display:flex;gap:.45rem;margin-top:1rem}
+.kort-knapper .ig{flex:1 1 auto;justify-content:center;gap:.25rem;margin-top:0;padding:.6rem .65rem;font-size:min(.92rem,3.8vw);white-space:nowrap}
 .kort-knapper .alt{background:var(--paper);color:var(--ink)}
 .kort-knapper .detaljer{font-family:inherit;cursor:pointer}
 .kort-knapper .detaljer::after{content:none}
