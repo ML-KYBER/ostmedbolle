@@ -1167,6 +1167,7 @@
     dlg.classList.remove('closing', 'going');
     aim(dlg, btn);
     dlg.showModal();
+    if (!kbd && dlg.contains(document.activeElement)) document.activeElement.blur();
   };
   const shutDlg = (dlg, btn, go) => {
     if (dlg === inl) { if (!go) tab(null); return; }
@@ -1187,7 +1188,11 @@
   times.className = 'times';
   times.setAttribute('aria-hidden', 'true');
   times.append(document.createElement('span'), document.createElement('span'));
-  let track = null, scrub = null;
+  let track = null, scrub = null, pull = null;
+  const sheet = matchMedia('(max-width: 40rem), (max-height: 30rem) and (pointer: coarse)');
+  const bar = shelf.querySelector('.spiller'), nu = bar.querySelector('.nu'), pp = bar.querySelector('.pp');
+  const inBar = () => sheet.matches && !wide.matches;
+  const place = () => { if (track) (inBar() ? bar : track.parentElement).append(seekEl, times); };
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const showT = () => {
     const d = tune.duration || 0, c = Math.min(d, scrub ? scrub.t : tune.currentTime || 0);
@@ -1224,7 +1229,7 @@
     tune.currentTime = e.key === 'Home' ? 0 : e.key === 'End' ? tune.duration - 0.5 : clamp(tune.currentTime + step, 0, tune.duration - 0.25);
     showT();
   });
-  const mark = () => { songBtn.classList.toggle('on', !tune.paused); tracks.forEach(t => t.setAttribute('aria-pressed', String(t === track && !tune.paused))); };
+  const mark = () => { songBtn.classList.toggle('on', !tune.paused); pp.setAttribute('aria-pressed', String(!tune.paused)); tracks.forEach(t => t.setAttribute('aria-pressed', String(t === track && !tune.paused))); };
   const glide = (els, fn) => {
     const was = still ? [] : els.map(el => el.getBoundingClientRect());
     fn();
@@ -1240,13 +1245,27 @@
       const li = t.parentElement, cards = !shelf.matches(':modal');
       track = t;
       tune.src = t.dataset.src;
-      glide([...shelf.querySelectorAll(cards ? '.track > *' : 'li, .plist-more')], () => {
+      nu.textContent = t.querySelector('b').textContent;
+      if (inBar()) {
+        const y0 = shelf.getBoundingClientRect().top;
+        shelf.classList.add('med-sang');
         for (const c of shelf.querySelectorAll('li.cur')) c.classList.remove('cur');
         li.classList.add('cur');
-        li.append(seekEl, times);
+        place();
+        showT();
+        const dy = y0 - shelf.getBoundingClientRect().top;
+        if (!still && shelf.open) {
+          if (dy > 0.5) shelf.animate({ translate: [`0 ${dy}px`, '0 0'] }, { duration: 500, easing: 'cubic-bezier(.32,.72,0,1)' });
+          nu.animate({ opacity: [0, 1], translate: ['.6rem 0', '0 0'] }, { duration: 450, easing: 'cubic-bezier(.22,1,.36,1)' });
+        }
+      } else glide([...shelf.querySelectorAll(cards ? '.track > *' : 'li, .plist-more')], () => {
+        shelf.classList.add('med-sang');
+        for (const c of shelf.querySelectorAll('li.cur')) c.classList.remove('cur');
+        li.classList.add('cur');
+        place();
         showT();
       });
-      if (!still) {
+      if (!still && !inBar()) {
         if (cards) li.animate([{ scale: '1' }, { scale: '1.05', offset: 0.3 }, { scale: '1' }], { duration: 700, easing: 'cubic-bezier(.3,0,.2,1)' });
         t.querySelector('i').animate([{ scale: '1' }, { scale: '.82', offset: 0.25 }, { scale: '1.12', offset: 0.6 }, { scale: '1' }], { duration: 550, easing: 'ease-out' });
         seekEl.animate({ opacity: [0, 1], clipPath: ['inset(-12px 100% -12px -12px)', 'inset(-12px -12px -12px -12px)'] }, { duration: 750, delay: 180, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'backwards' });
@@ -1256,6 +1275,33 @@
     tune.play().catch(mark);
   };
   tracks.forEach(t => t.addEventListener('click', () => cue(t)));
+  pp.addEventListener('click', () => cue(track || tracks[0]));
+  bar.querySelector('.naeste').addEventListener('click', () => cue(tracks[(tracks.indexOf(track) + 1) % tracks.length]));
+  bar.querySelector('.forr').addEventListener('click', () => {
+    const i = tracks.indexOf(track);
+    if (tune.currentTime > 3 || i < 1) { tune.currentTime = 0; showT(); } else cue(tracks[i - 1]);
+  });
+  sheet.addEventListener('change', place);
+  wide.addEventListener('change', place);
+  const drop = (e, ok) => {
+    if (!pull || pull.id !== e.pointerId) return;
+    const { dy, t } = pull;
+    pull = null;
+    if (ok && (dy > 100 || (dy > 24 && dy / Math.max(1, e.timeStamp - t) > 0.5))) return shutDlg(shelf, songBtn);
+    shelf.style.translate = '';
+    if (dy && !still) shelf.animate({ translate: [`0 ${dy}px`, '0 0'] }, { duration: 300, easing: 'cubic-bezier(.32,.72,0,1)' });
+  };
+  for (const el of [shelf.querySelector('.greb'), shelf.querySelector('h2')]) {
+    el.addEventListener('pointerdown', e => {
+      if (!inBar() || shelf.classList.contains('closing')) return;
+      pull = { id: e.pointerId, y: e.clientY, dy: 0, t: e.timeStamp };
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    el.addEventListener('pointermove', e => { if (pull && pull.id === e.pointerId) { pull.dy = Math.max(0, e.clientY - pull.y); shelf.style.translate = `0 ${pull.dy}px`; } });
+    el.addEventListener('pointerup', e => drop(e, true));
+    el.addEventListener('pointercancel', e => drop(e, false));
+  }
+  shelf.addEventListener('close', () => { shelf.style.translate = ''; });
   tune.addEventListener('play', mark);
   tune.addEventListener('play', hush);
   tune.addEventListener('pause', mark);
