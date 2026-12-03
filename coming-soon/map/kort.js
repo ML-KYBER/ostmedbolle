@@ -427,12 +427,12 @@ const lavListe = () => {
   const top = el('div', 'soeg');
   const felt = el('label', 'felt');
   soeg = el('input');
-  Object.assign(soeg, { type: 'search', placeholder: 'Søg efter sted, bydel eller station', autocomplete: 'off', spellcheck: false, enterKeyHint: 'search' });
+  Object.assign(soeg, { type: 'search', placeholder: 'Søg sted, bydel eller station', autocomplete: 'off', spellcheck: false, enterKeyHint: 'search' });
   soeg.setAttribute('aria-label', 'Søg blandt stederne');
   felt.append(ikon('M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z', 'M15.5 15.5 20 20'), soeg);
-  top.append(felt);
   antal = el('p', 'antal', 'Højeste BMO-score først');
   antal.setAttribute('aria-live', 'polite');
+  top.append(felt, antal);
   const ul = el('ul', 'alle');
   rader = orden.map((i) => {
     const p = steder[i];
@@ -457,7 +457,7 @@ const lavListe = () => {
     const r = rader.find((x) => !x.li.hidden);
     if (r) aabnSted(r.i, true, true);
   });
-  listeEl.append(top, antal, ul);
+  listeEl.append(top, ul);
 };
 const visListe = (fokus) => {
   if (!listeEl) lavListe();
