@@ -302,10 +302,10 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .plist.out:not(:modal) li{animation:undeal .42s calc(var(--n,0) * 35ms) cubic-bezier(.5,0,.8,.3) both}
 .plist.out:not(:modal) h2{animation:fade-up .3s ease-in both}
 .plist:not(:modal) .gm,.plist:not(:modal) .track{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;padding:1rem .8rem;text-align:center;border-radius:.85rem}
-#spil:modal li:nth-child(1) .gm i{background:var(--orange)}
-#spil:modal li:nth-child(2) .gm i{background:var(--jam)}
-#spil:modal li:nth-child(4) .gm i{background:#B8AEFF}
-#spil:modal li:nth-child(5) .gm i{background:#9BD88F}
+#spil li:nth-child(1) .gm i{background:var(--orange)}
+#spil li:nth-child(2) .gm i{background:var(--jam)}
+#spil li:nth-child(4) .gm i{background:#B8AEFF}
+#spil li:nth-child(5) .gm i{background:#9BD88F}
 .plist:not(:modal) .gm i,.plist:not(:modal) .track i{width:3.2rem;height:3.2rem;margin-bottom:.2rem}
 .plist:not(:modal) .gm svg{width:1.5rem;height:1.5rem}
 .plist:not(:modal) .track i::before{width:1rem;height:1.15rem}
@@ -318,9 +318,9 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .plist:not(:modal) .times{margin:-.45rem 1rem .6rem}
 .plist:not(:modal) li.cur .track{padding-block:.75rem}
 .plist:not(:modal) li.cur .track span{display:none}
-#sange:not(:modal) .card{display:grid;grid-template-columns:repeat(5,1fr);column-gap:1.1rem}
+#sange:not(:modal) .card{display:grid;grid-template-columns:.5fr repeat(4,1fr) .5fr;column-gap:1.1rem}
 #sange:not(:modal) h2{grid-column:1/-1}
-#sange:not(:modal) ol{grid-column:span 4;grid-template-columns:subgrid;grid-auto-flow:row}
+#sange:not(:modal) ol{grid-column:2/6;grid-template-columns:subgrid;grid-auto-flow:row}
 .spiller{display:none}
 @keyframes eq{0%{background-size:3px 35%,3px 100%,3px 60%}33%{background-size:3px 100%,3px 45%,3px 85%}66%{background-size:3px 55%,3px 75%,3px 30%}to{background-size:3px 80%,3px 30%,3px 100%}}
 @media (max-width:40rem),(max-height:30rem) and (pointer:coarse){
@@ -482,11 +482,11 @@ Lyt med
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>
 Se kort
 </a>
-<a class="btn alt" href="wrapped/">
+<a class="btn alt" href="wrapped/" hidden>
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9 6h6"/><path d="M10.5 11.5v5l4-2.5z" fill="currentColor"/></svg>
 Bolle Wrapped
 </a>
-<a class="btn alt" href="indeks/">
+<a class="btn alt" href="indeks/" hidden>
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-7"/><path d="M15 7h5v5"/></svg>
 Bolleindekset
 </a>
