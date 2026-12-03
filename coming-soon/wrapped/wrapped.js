@@ -349,37 +349,44 @@ const delBillede = async (knap) => {
   try {
     await Promise.all([document.fonts.load('400 120px "Caveat Brush"'), document.fonts.load('700 40px "DM Sans"')]);
     const billede = (src) => new Promise((ok, nej) => { const i = new Image(); i.onload = () => ok(i); i.onerror = nej; i.src = src; });
-    const [logo, b1, b2, b3] = await Promise.all(['../assets/bmo-logo.webp', '../assets/bun-1.svg', '../assets/bun-4.svg', '../assets/bun-2.svg'].map(billede));
+    const [logo, b1, b2] = await Promise.all(['../assets/bmo-logo.webp', '../assets/bun-1.svg', '../assets/bun-4.svg'].map(billede));
     const c = el('canvas'), g = c.getContext('2d');
     c.width = 1080; c.height = 1920;
     g.fillStyle = '#FF632C';
     g.fillRect(0, 0, 1080, 1920);
     const tegnBun = (img, x, y, w, a) => { g.save(); g.translate(x, y); g.rotate(a); g.drawImage(img, -w / 2, -w * 0.355, w, w * 0.71); g.restore(); };
     tegnBun(b1, 900, 190, 360, -0.2);
-    tegnBun(b2, 140, 1760, 380, 0.18);
-    tegnBun(b3, 960, 1720, 260, -0.1);
+    tegnBun(b2, 925, 1790, 300, -0.12);
     g.save(); g.beginPath(); g.arc(160, 200, 90, 0, Math.PI * 2); g.closePath(); g.lineWidth = 8; g.strokeStyle = '#2B1D14'; g.stroke(); g.clip(); g.drawImage(logo, 70, 110, 180, 180); g.restore();
     g.fillStyle = '#2B1D14';
     g.font = '400 190px "Caveat Brush"';
     g.save(); g.translate(80, 520); g.rotate(-0.04); g.fillText('Bolle', 0, 0); g.fillText('Wrapped', 0, 175); g.restore();
     g.font = '700 44px "DM Sans"';
     g.fillText(`${forste} til ${sidste}`, 90, 790);
-    const rk = [90, 860, 900, 820];
+    const rader = [];
+    for (const r of opsummering()) {
+      const sidst = rader.at(-1);
+      if (!r[2] && sidst?.length === 1 && !sidst[0][2]) sidst.push(r); else rader.push([r]);
+    }
+    const rk = [90, 880, 900, 84 + rader.length * 140];
     g.fillStyle = '#2B1D14';
     g.beginPath(); g.roundRect(rk[0] + 18, rk[1] + 18, rk[2], rk[3], 48); g.fill();
     g.fillStyle = '#FFF9EE';
     g.beginPath(); g.roundRect(...rk, 48); g.fill();
     g.lineWidth = 6; g.strokeStyle = '#2B1D14'; g.stroke();
-    let y = rk[1] + 90;
-    for (const [navn, vaerdi] of opsummering()) {
-      g.fillStyle = '#6B5A4C'; g.font = '700 30px "DM Sans"'; g.fillText(navn.toUpperCase(), rk[0] + 56, y);
-      g.fillStyle = '#2B1D14'; g.font = '400 66px "Caveat Brush"';
-      let v = vaerdi;
-      while (g.measureText(v).width > rk[2] - 112 && v.length > 4) v = `${v.slice(0, -2)}…`;
-      g.fillText(v, rk[0] + 56, y + 64);
-      y += 108;
+    let y = rk[1] + 96;
+    for (const rad of rader) {
+      rad.forEach(([navn, vaerdi], k) => {
+        const x = rk[0] + 56 + k * 420, w = rad.length > 1 ? 380 : rk[2] - 112;
+        g.fillStyle = '#6B5A4C'; g.font = '700 30px "DM Sans"'; g.fillText(navn.toUpperCase(), x, y);
+        g.fillStyle = '#2B1D14'; g.font = '400 74px "Caveat Brush"';
+        let v = vaerdi;
+        while (g.measureText(v).width > w && v.length > 4) v = `${v.slice(0, -2)}…`;
+        g.fillText(v, x, y + 72);
+      });
+      y += 140;
     }
-    g.fillStyle = '#2B1D14'; g.font = '700 38px "DM Sans"';
+    g.fillStyle = '#2B1D14'; g.font = '700 40px "DM Sans"';
     g.fillText('ostmedbolle.dk/wrapped', 90, 1800);
     const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
     const fil = new File([blob], 'bolle-wrapped.png', { type: 'image/png' });
