@@ -1186,7 +1186,7 @@
   times.className = 'times';
   times.setAttribute('aria-hidden', 'true');
   times.append(document.createElement('span'), document.createElement('span'));
-  let track = null, scrub = null, pull = null;
+  let track = null, scrub = null;
   const sheet = matchMedia('(max-width: 40rem), (max-height: 30rem) and (pointer: coarse)');
   const bar = shelf.querySelector('.spiller'), nu = bar.querySelector('.nu'), pp = bar.querySelector('.pp');
   const inBar = () => sheet.matches && !wide.matches;
@@ -1281,25 +1281,6 @@
   });
   sheet.addEventListener('change', place);
   wide.addEventListener('change', place);
-  const drop = (e, ok) => {
-    if (!pull || pull.id !== e.pointerId) return;
-    const { dy, t } = pull;
-    pull = null;
-    if (ok && (dy > 100 || (dy > 24 && dy / Math.max(1, e.timeStamp - t) > 0.5))) return shutDlg(shelf, songBtn);
-    shelf.style.translate = '';
-    if (dy && !still) shelf.animate({ translate: [`0 ${dy}px`, '0 0'] }, { duration: 300, easing: 'cubic-bezier(.32,.72,0,1)' });
-  };
-  for (const el of [shelf.querySelector('.greb'), shelf.querySelector('h2')]) {
-    el.addEventListener('pointerdown', e => {
-      if (!inBar() || shelf.classList.contains('closing')) return;
-      pull = { id: e.pointerId, y: e.clientY, dy: 0, t: e.timeStamp };
-      try { el.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-    el.addEventListener('pointermove', e => { if (pull && pull.id === e.pointerId) { pull.dy = Math.max(0, e.clientY - pull.y); shelf.style.translate = `0 ${pull.dy}px`; } });
-    el.addEventListener('pointerup', e => drop(e, true));
-    el.addEventListener('pointercancel', e => drop(e, false));
-  }
-  shelf.addEventListener('close', () => { shelf.style.translate = ''; });
   tune.addEventListener('play', mark);
   tune.addEventListener('play', hush);
   tune.addEventListener('pause', mark);

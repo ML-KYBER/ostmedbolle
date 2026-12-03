@@ -50,7 +50,6 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 #sted{position:fixed;z-index:6;left:max(1rem,var(--sal));top:6.25rem;width:23rem;max-height:calc(100dvh - 11.25rem);display:flex;flex-direction:column;background:var(--paper);border:2px solid var(--ink);border-radius:1.4rem;box-shadow:5px 5px 0 var(--ink);overflow:hidden;opacity:0;transform:translateX(-1.5rem) rotate(-1deg);transition:opacity .25s,transform .45s cubic-bezier(.3,1.3,.5,1)}
 #sted.ind{opacity:1;transform:none}
 #sted[hidden]{display:none}
-.greb{display:none}
 .x{position:absolute;top:.7rem;right:.7rem;z-index:2;width:2.25rem;height:2.25rem;display:grid;place-items:center;padding:0;font:400 1.4rem/1 'DM Sans',system-ui,sans-serif;background:var(--cream);border:2px solid var(--ink);border-radius:50%;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .15s,box-shadow .15s}
 .x:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
 .x:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -149,13 +148,12 @@ h1{font-size:1.5rem}
 #liste .bred{display:none}
 #liste .smal{display:inline}
 .kredit{bottom:calc(max(.75rem,var(--sab)) + 3.6rem + 4px)}
-#sted{left:0;right:0;top:auto;bottom:0;width:auto;max-height:calc(100dvh - var(--sat) - .5rem);border-width:2px 0 0;border-radius:1.6rem 1.6rem 0 0;box-shadow:0 -6px 24px rgba(43,29,20,.18);opacity:1;transform:translateY(calc(100% + 1rem));transition:transform .4s cubic-bezier(.2,.9,.3,1)}
-#sted.ind{transform:none}
-.greb{display:grid;place-items:center;height:1.6rem;flex:none;touch-action:none;cursor:grab}
-.greb i{width:2.6rem;height:.3rem;border-radius:99px;background:var(--line)}
-.x{top:.85rem}
-.indhold{padding:0 1.1rem calc(1.2rem + var(--sab));mask-image:linear-gradient(#000 calc(100% - 1.2rem - var(--sab)),transparent calc(100% - var(--sab)))}
-#sted.som-liste .x{top:1.85rem}
+#sted{left:50%;top:50%;width:min(22rem,100% - 2.5rem);max-height:calc(100dvh - var(--sat) - var(--sab) - 3rem);translate:-50% -50%;overflow:visible;border-radius:1.25rem;box-shadow:6px 6px 0 var(--ink);transform:translateY(40px) scale(.22) rotate(-10deg);transition:transform .55s cubic-bezier(.64,0,.78,0),opacity .25s ease-in .3s}
+#sted.ind{opacity:1;transform:rotate(-1.5deg);transition:transform .85s cubic-bezier(.16,1,.3,1),opacity .3s ease-out}
+.x{top:-.9rem;right:-.9rem;width:2.75rem;height:2.75rem;font-size:1.6rem;background:var(--paper);box-shadow:3px 3px 0 var(--ink)}
+#sted.ind .x{animation:x-ind .6s .45s cubic-bezier(.16,1,.3,1) backwards}
+@keyframes x-ind{from{opacity:0;transform:scale(.4) rotate(-60deg)}}
+.indhold{border-radius:calc(1.25rem - 2px)}
 #sted.kort-ind .indhold>:not(.kort,.tilbage){display:none}
 #sted.kort-ind .kort{display:block}
 .kort-top{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.9rem;padding-right:2.4rem}
@@ -168,8 +166,9 @@ h1{font-size:1.5rem}
 .kort-knapper .alt{background:var(--paper);color:var(--ink)}
 .kort-knapper .detaljer{font-family:inherit;cursor:pointer}
 .kort-knapper .detaljer::after{content:none}
-.soeg{margin:0 -1.1rem;padding:0 3.4rem .6rem 1.1rem}
+.soeg{padding-right:2.2rem}
 }
 @media (prefers-reduced-motion:reduce){
-.top,.knapper,#sted,.dok button,.dok [aria-label]::after,.ig,.x,.hjem,.mode .sun,.mode .moon,.kredit,.kredit p,.tilbage,.rad{transition:none}
+.top,.knapper,#sted,#sted.ind,.dok button,.dok [aria-label]::after,.ig,.x,.hjem,.mode .sun,.mode .moon,.kredit,.kredit p,.tilbage,.rad{transition:none}
+#sted.ind .x{animation:none}
 }

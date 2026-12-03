@@ -411,10 +411,10 @@ const stLinje = (p) => {
 };
 const fuldt = (paa) => {
   if (!smal.matches || visning !== 'sted' || ark.classList.contains('kort-ind') !== paa) return;
-  const a = ark.getBoundingClientRect().height;
+  const a = ark.offsetHeight;
   ark.classList.toggle('kort-ind', !paa);
   indhold.scrollTop = 0;
-  const b = ark.getBoundingClientRect().height;
+  const b = ark.offsetHeight;
   if (!ro.matches && Math.abs(a - b) > 1) ark.animate({ height: [`${a}px`, `${b}px`] }, { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1)' });
 };
 
@@ -478,7 +478,8 @@ const aabnSted = (i, flyt = true, tast = false) => {
   if (flyt) {
     const r = ark.getBoundingClientRect();
     const top = smal.matches ? $('.top').getBoundingClientRect().bottom + 8 : 0;
-    map.easeTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 14.5), padding: { top, bottom: smal.matches ? r.height : 0, left: smal.matches ? 0 : r.width + 24, right: 0 }, duration: ro.matches ? 0 : 700 });
+    const bund = smal.matches ? Math.min((innerHeight + ark.offsetHeight) / 2 + 8, innerHeight - top - 80) : 0;
+    map.easeTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 14.5), padding: { top, bottom: bund, left: smal.matches ? 0 : r.width + 24, right: 0 }, duration: ro.matches ? 0 : 700 });
   }
 };
 
@@ -491,7 +492,7 @@ const luk = () => {
   listeKnap.setAttribute('aria-expanded', 'false');
   ark.classList.remove('ind');
   const done = () => { if (!visning) ark.hidden = true; };
-  if (ro.matches) done(); else setTimeout(done, 320);
+  if (ro.matches) done(); else setTimeout(done, smal.matches ? 560 : 320);
   map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: ro.matches ? 0 : 400 });
 };
 
@@ -587,33 +588,6 @@ addEventListener('keydown', (e) => {
   const fokus = ark.contains(document.activeElement);
   luk();
   if (fokus) listeKnap.focus({ preventScroll: true });
-});
-
-let start = null;
-const greb = $('#sted .greb');
-greb.addEventListener('pointerdown', (e) => {
-  if (!smal.matches) return;
-  start = { y: e.clientY, t: performance.now() };
-  greb.setPointerCapture(e.pointerId);
-  ark.style.transition = 'none';
-});
-greb.addEventListener('pointermove', (e) => {
-  if (!start) return;
-  ark.style.transform = `translateY(${Math.max(0, e.clientY - start.y)}px)`;
-});
-greb.addEventListener('pointerup', (e) => {
-  if (!start) return;
-  const dy = e.clientY - start.y, fart = dy / Math.max(1, performance.now() - start.t), tryk = Math.abs(dy) < 5;
-  start = null;
-  ark.style.transition = ark.style.transform = '';
-  const kort = ark.classList.contains('kort-ind');
-  if (visning === 'sted' && kort && (tryk || dy < -30 || fart < -0.4)) fuldt(true);
-  else if (visning === 'sted' && !kort && (tryk || dy > 70 || fart > 0.6)) fuldt(false);
-  else if (dy > 90 || fart > 0.6) luk();
-});
-greb.addEventListener('pointercancel', () => {
-  start = null;
-  ark.style.transition = ark.style.transform = '';
 });
 
 $('#ind').addEventListener('click', () => map.zoomIn());

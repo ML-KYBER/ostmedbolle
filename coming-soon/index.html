@@ -313,20 +313,10 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 #sange:not(:modal) .card{display:grid;grid-template-columns:repeat(5,1fr);column-gap:1.1rem}
 #sange:not(:modal) h2{grid-column:1/-1}
 #sange:not(:modal) ol{grid-column:span 4;grid-template-columns:subgrid;grid-auto-flow:row}
-.greb,.spiller{display:none}
-@keyframes ark-op{from{translate:0 100%}}
-@keyframes ark-ned{to{translate:0 100%}}
+.spiller{display:none}
 @keyframes eq{0%{background-size:3px 35%,3px 100%,3px 60%}33%{background-size:3px 100%,3px 45%,3px 85%}66%{background-size:3px 55%,3px 75%,3px 30%}to{background-size:3px 80%,3px 30%,3px 100%}}
 @media (max-width:40rem),(max-height:30rem) and (pointer:coarse){
-#sange:modal{display:flex;flex-direction:column;inset:auto 0 0;width:min(100%,32rem);max-height:calc(100svh - max(1.5rem,env(safe-area-inset-top)));margin:0 auto;animation:ark-op .5s cubic-bezier(.32,.72,0,1) backwards}
-#sange.closing:modal{animation:ark-ned .38s cubic-bezier(.4,0,1,1) both}
-#sange:modal .card,#sange.closing:modal .card{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;max-width:none;max-height:none;overflow:hidden;padding:0 1.25rem max(.9rem,env(safe-area-inset-bottom));border-bottom:0;border-radius:1.6rem 1.6rem 0 0;box-shadow:0 -10px 30px -12px rgba(43,29,20,.3);transform:none;animation:none}
-#sange:modal .greb{display:block;flex:none;height:1.5rem;margin:0 -1.25rem;touch-action:none;cursor:grab}
-#sange:modal .greb::before{content:"";display:block;width:2.5rem;height:.3rem;margin:.6rem auto 0;border-radius:1rem;background:var(--ink-soft);opacity:.45}
-#sange:modal h2{flex:none;font-size:2rem;animation:none;touch-action:none}
-#sange:modal .shut{top:.85rem;right:.9rem;width:2.25rem;height:2.25rem;font-size:1.3rem;box-shadow:2px 2px 0 var(--ink);animation:none}
-#sange:modal ol{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:.5rem -1.25rem 0;padding:0 1.25rem;border-top:0}
-#sange:modal li{padding:.15rem 0;animation:none}
+#sange:modal li{padding:.15rem 0}
 #sange:modal li.cur::before{display:none}
 #sange:modal .track{padding:.4rem .2rem;column-gap:.9rem}
 #sange:modal .track:active{background:var(--line)}
@@ -340,7 +330,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 #sange:modal .track[aria-pressed=true] i::before{animation-play-state:running}
 #sange:modal li.cur .track b{color:var(--orange-dark)}
 .dark #sange:modal li.cur>*{--ink:inherit;--ink-soft:inherit;--line:inherit}
-#sange.med-sang:modal .spiller{display:grid;flex:none;grid-template-columns:1fr auto auto auto 1fr;grid-template-areas:"nu nu nu nu nu" "seek seek seek seek seek" "t0 forr pp naeste t1";align-items:center;column-gap:.9rem;margin:.4rem 0 0;padding:.7rem .2rem 0;border-top:2px solid var(--ink)}
+#sange.med-sang:modal .spiller{display:grid;flex:none;grid-template-columns:1fr auto auto auto 1fr;grid-template-areas:"nu nu nu nu nu" "seek seek seek seek seek" "t0 forr pp naeste t1";align-items:center;column-gap:.9rem;padding:.7rem .2rem 0;border-top:2px solid var(--ink)}
 #sange.med-sang:modal li:last-child{border-bottom:0}
 .spiller .nu{grid-area:nu;min-width:0;font:400 1.45rem/1.15 'Caveat Brush',cursive;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spiller .seek{grid-area:seek;margin:0 .5rem;height:2rem}
@@ -442,7 +432,6 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 <h1>Bollen er i ovnen</h1>
 <dialog class="plist" id="sange" aria-labelledby="plist-h">
 <div class="card">
-<span class="greb" aria-hidden="true"></span>
 <h2 id="plist-h">Bolleplaylisten</h2>
 <ol>
 <li><button class="track" type="button" data-src="assets/ti-ud-af-ti.mp3" aria-pressed="false"><i aria-hidden="true"></i><b>Ti ud af ti</b><span>2:48</span></button></li>
