@@ -1289,6 +1289,11 @@
   tune.addEventListener('timeupdate', showT);
   tune.addEventListener('durationchange', showT);
   tune.addEventListener('ended', () => { const next = tracks[tracks.indexOf(track) + 1]; if (next) cue(next); });
+  let piratPause = false;
+  document.addEventListener('pirat', (e) => {
+    if (e.detail) { piratPause = !tune.paused; tune.pause(); }
+    else if (piratPause) { piratPause = false; tune.play().catch(mark); }
+  });
   songBtn.addEventListener('click', e => (kbd = !e.detail, inl === shelf) ? tab(null) : openDlg(shelf, songBtn));
   shelf.addEventListener('click', e => { if (e.target === shelf || e.target.closest('.shut')) shutDlg(shelf, songBtn); });
   shelf.addEventListener('cancel', e => { e.preventDefault(); shutDlg(shelf, songBtn); });
@@ -1845,4 +1850,105 @@
     requestAnimationFrame(t => { last = t; frame(t); });
   }).catch(() => { playBtn.hidden = true; });
   resize();
+})();
+
+(() => {
+  const knap = document.querySelector('.pirat-ind'), lag = document.querySelector('.pirat');
+  if (!knap || !lag) return;
+  const vid = lag.querySelector('video'), logo = lag.querySelector('.pirat-logo'), osd = lag.querySelector('.pirat-osd');
+  const mode = lag.querySelector('.pirat-mode'), fyld = lag.querySelector('.pirat-bar i'), tid = lag.querySelector('.pirat-tid'), lyd = lag.querySelector('.pirat-lyd');
+  const bag = [...document.querySelectorAll('main, footer')];
+  let aktiv = false, maks = 0, spolTil = 0, retning = 0, vagt = 0, fingerY = null, tast = false;
+  const fmt = (s) => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const opdater = () => {
+    const d = vid.duration, t = vid.currentTime;
+    const spoler = performance.now() < spolTil;
+    mode.textContent = spoler ? (retning > 0 ? '▶▶ FF' : '◀◀ REW') : '▶ PLAYING';
+    mode.classList.toggle('blink', !spoler);
+    if (!d) { logo.classList.add('vis'); return; }
+    fyld.style.width = `${Math.min(1, t / d) * 100}%`;
+    tid.textContent = `${fmt(t)}  -${fmt(d - t)}`;
+    logo.classList.toggle('vis', t < 1.8 || t > d - 2);
+    osd.classList.toggle('vaek', t > d - 2);
+  };
+  const varm = () => {
+    if (vid.preload === 'auto') return;
+    vid.preload = 'auto';
+    vid.load();
+  };
+  const slut = () => {
+    if (!aktiv) return;
+    aktiv = false;
+    clearTimeout(vagt);
+    lag.classList.remove('ind');
+    bag.forEach((x) => { x.inert = false; });
+    if (tast) knap.focus({ preventScroll: true });
+    setTimeout(() => {
+      vid.pause();
+      document.dispatchEvent(new CustomEvent('pirat', { detail: false }));
+      lag.hidden = true;
+      osd.classList.remove('vaek');
+      logo.classList.remove('vis');
+    }, 950);
+  };
+  const start = (e) => {
+    if (aktiv) return;
+    aktiv = true;
+    tast = e.detail === 0;
+    maks = 0;
+    spolTil = 0;
+    varm();
+    document.dispatchEvent(new CustomEvent('pirat', { detail: true }));
+    lag.hidden = false;
+    try { vid.currentTime = 0; } catch (e) {}
+    fyld.style.width = '0%';
+    tid.textContent = '0:00  -0:00';
+    opdater();
+    bag.forEach((x) => { x.inert = true; });
+    lyd.focus({ preventScroll: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => lag.classList.add('ind')));
+    const p = vid.play();
+    if (p && p.catch) p.catch(slut);
+    vagt = setTimeout(slut, 60000);
+  };
+  const spol = (delta) => {
+    if (!aktiv || !vid.duration || !delta) return;
+    retning = delta > 0 ? 1 : -1;
+    const skridt = Math.min(Math.abs(delta) * 0.004, 0.55) * (retning > 0 ? 1 : 1.35);
+    const t = Math.max(Math.max(0, maks - 6), Math.min(vid.currentTime + retning * skridt, vid.duration - 0.05));
+    vid.currentTime = t;
+    maks = Math.max(maks, t);
+    spolTil = performance.now() + 650;
+    opdater();
+  };
+  vid.addEventListener('timeupdate', () => {
+    if (!aktiv) return;
+    maks = Math.max(maks, vid.currentTime);
+    opdater();
+    if (vid.duration && vid.currentTime >= vid.duration - 0.85) slut();
+  });
+  vid.addEventListener('ended', slut);
+  addEventListener('wheel', (e) => { if (aktiv) { e.preventDefault(); spol(e.deltaY); } }, { passive: false });
+  addEventListener('touchstart', (e) => { fingerY = aktiv ? e.touches[0].clientY : null; }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (!aktiv || fingerY === null) return;
+    e.preventDefault();
+    const y = e.touches[0].clientY;
+    spol((fingerY - y) * 3);
+    fingerY = y;
+  }, { passive: false });
+  addEventListener('keydown', (e) => {
+    if (!aktiv) return;
+    if (e.key === 'Escape') slut();
+    else if (e.key === 'Tab' || (e.target === lyd && (e.key === 'Enter' || e.key === ' '))) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  lyd.addEventListener('click', () => {
+    vid.muted = !vid.muted;
+    lyd.classList.toggle('fra', vid.muted);
+    lyd.setAttribute('aria-label', vid.muted ? 'Slå lyden til' : 'Slå lyden fra');
+  });
+  knap.addEventListener('pointerenter', varm);
+  knap.addEventListener('click', start);
 })();
