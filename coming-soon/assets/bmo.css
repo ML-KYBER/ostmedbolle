@@ -1493,7 +1493,7 @@ footer {
   pointer-events: none;
 }
 .dark .kortlag {
-  background: #1b2440;
+  background: linear-gradient(#1b2440, #1b2440) #141b2f;
 }
 .kortlag.vis {
   opacity: 1;
@@ -1514,7 +1514,7 @@ footer {
   display: none;
   place-items: center;
   color: var(--on, var(--ink));
-  background: var(--orange);
+  background: linear-gradient(var(--orange), var(--orange)) var(--cream);
   clip-path: circle(0 at 50% 50%);
   visibility: hidden;
   pointer-events: none;

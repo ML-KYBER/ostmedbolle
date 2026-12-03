@@ -479,7 +479,7 @@ h1 {
   fill: currentColor;
   stroke: none;
 }
-#liste .smal {
+.dok .smal {
   display: none;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1167,7 +1167,7 @@ h1 {
   position: fixed;
   inset: 0;
   z-index: 10;
-  background: var(--orange);
+  background: linear-gradient(var(--orange), var(--orange)) var(--cream);
   clip-path: circle(0 at 50% 50%);
   pointer-events: none;
 }
@@ -2243,19 +2243,31 @@ details.aab small {
   }
   .knapper {
     gap: 0;
+    width: min(100% - 1.5rem, 24rem);
   }
   .dok:first-child {
+    flex: 4;
     border-right: 0;
     border-radius: 999px 0 0 999px;
   }
   .dok + .dok {
+    flex: 2;
     margin-left: -1px;
     border-left: 0;
     border-radius: 0 999px 999px 0;
   }
   .dok button {
+    flex: 1;
+    flex-direction: column;
+    gap: 0.2rem;
     height: 3rem;
-    min-width: 3rem;
+    min-width: 0;
+    padding: 0;
+    font-size: 0.66rem;
+    line-height: 1;
+  }
+  .dok button:first-child {
+    padding-left: 0;
   }
   .dok + .dok button:first-child {
     border-left: 1.5px solid var(--line);
@@ -2263,34 +2275,29 @@ details.aab small {
   }
   #held,
   #verden {
-    width: 3rem;
+    width: auto;
     padding: 0;
     border-radius: 0;
   }
-  #stemk,
-  #quizk {
-    padding: 0;
-  }
-  #stemk span,
-  #quizk span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   .dok .mode {
-    width: 3.3rem;
-    padding: 0 0.2rem 0 0;
+    width: auto;
+    padding: 0;
   }
   .knapper:has(button:active) .dok {
     translate: 1px 1px;
     box-shadow: 2px 2px 0 var(--ink);
   }
-  #liste .bred {
+  .dok .bred {
     display: none;
   }
-  #liste .smal {
+  .dok .smal {
+    display: inline;
+  }
+  .dok .dag,
+  .dark .dok .nat {
+    display: none;
+  }
+  .dark .dok .dag {
     display: inline;
   }
   .kredit {
