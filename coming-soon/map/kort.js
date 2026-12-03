@@ -1,4 +1,4 @@
-import { Map as Kort, addProtocol, setTrustedTypesPolicy } from './lib/maplibre-gl.mjs';
+import { Map as Kort, Marker, addProtocol, setTrustedTypesPolicy } from './lib/maplibre-gl.mjs';
 import { lag } from './stil.js?v=2';
 import { steder, punkter, stationer } from './steder.js?v=3';
 
@@ -498,16 +498,81 @@ const luk = () => {
 
 const ren = (s) => s.toLocaleLowerCase('da').normalize('NFD').replace(/\p{M}/gu, '').replace(/æ/g, 'ae').replace(/ø/g, 'o');
 const orden = steder.map((_, i) => i).sort((a, b) => (steder[b].besog[0].bmo ?? -1) - (steder[a].besog[0].bmo ?? -1) || steder[a].navn.localeCompare(steder[b].navn, 'da'));
-let listeEl = null, soeg = null, antal = null, rader = [];
-const filtrer = () => {
+let listeEl = null, soeg = null, antal = null, ryd = null, alle = null, rader = [], raekke = [], mig = null, prik = null;
+const meter = (a, b) => {
+  const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2;
+  return 12742000 * Math.asin(Math.sqrt(h));
+};
+const langt = (m) => (m < 100000 ? afst(m) : `${Math.round(m / 1000).toLocaleString('da')} km`);
+const BYDELE = ['Nørrebro', 'Østerbro', 'Indre by', 'Frederiksberg', 'Amager', 'Vesterbro', 'Nordvest'];
+const omraade = (p) => (BYDELE.includes(p.by) ? p.by : meter(p, { lat: 55.676, lon: 12.568 }) < 15000 ? 'Resten af KBH' : p.by === 'Aarhus' ? 'Aarhus' : p.lat > 54.5 && p.lat < 57.8 && p.lon > 8 && p.lon < 15.2 ? 'Resten af Danmark' : 'Udlandet');
+const NAER = { navn: 'Nær mig' };
+const CHIPS = [
+  NAER,
+  { navn: 'Score 5+', test: (p) => p.besog[0].bmo >= 5 },
+  { navn: 'Under 35 kr.', test: (p) => p.besog[0].pris != null && p.besog[0].pris < 35 },
+  ...[...BYDELE, 'Resten af KBH', 'Aarhus', 'Resten af Danmark', 'Udlandet'].map((n) => ({ navn: n, gruppe: 'sted', test: (p) => omraade(p) === n })),
+  ...[['Vesterhavsost', 'vesterhavsost'], ['Gammel knas', 'gammel knas'], ['Danbo', 'danbo'], ['Comté', 'comte']].map(([n, k]) => ({ navn: n, gruppe: 'ost', test: (p) => p.besog.some((v) => ren(v.ostetype || '').includes(k)) })),
+];
+const valgte = new Set();
+const filtrer = (flyt) => {
   const ord = ren(soeg.value).split(/\s+/).filter(Boolean);
-  let n = 0;
+  const aktive = CHIPS.filter((c) => c.test && valgte.has(c));
+  const vis = new Set();
   for (const r of rader) {
-    r.li.hidden = !ord.every((w) => r.tekst.includes(w));
-    if (!r.li.hidden) n++;
+    const p = steder[r.i];
+    r.li.hidden = !(ord.every((w) => r.tekst.includes(w)) && aktive.every((c) => c.test(p)));
+    if (!r.li.hidden) vis.add(r.i);
   }
-  antal.textContent = !ord.length ? 'Højeste BMO-score først' : n ? `${n} ${n === 1 ? 'sted' : 'steder'}` : 'Ingen steder fundet';
+  const n = vis.size;
+  antal.textContent = !ord.length && !aktive.length ? (mig ? 'Nærmeste først' : 'Højeste BMO-score først') : n ? `${n} ${n === 1 ? 'sted' : 'steder'}` : 'Ingen steder fundet';
+  ryd.hidden = !valgte.size;
+  listeKnap.classList.toggle('filter', n < steder.length);
+  map.getSource('steder')?.setData(n === steder.length ? punkter : { ...punkter, features: punkter.features.filter((f) => vis.has(f.properties.i)) });
   indhold.scrollTop = 0;
+  if (!flyt || !n) return;
+  const r = ark.getBoundingClientRect(), kant = { ...pad(), left: smal.matches ? pad().left : r.width + 48 };
+  if (mig && !aktive.length && !ord.length) map.easeTo({ center: [mig.lon, mig.lat], zoom: Math.max(map.getZoom(), 13.5), padding: { top: 0, bottom: 0, left: smal.matches ? 0 : r.width + 24, right: 0 }, duration: ro.matches ? 0 : 900 });
+  else map.fitBounds(ramme([...vis].map((i) => steder[i])), { padding: kant, maxZoom: 15, duration: ro.matches ? 0 : 900 });
+};
+const sorter = () => {
+  raekke = mig ? [...rader].sort((a, b) => a.d - b.d) : rader;
+  alle.append(...raekke.map((r) => r.li));
+  for (const r of rader) r.sub.textContent = mig ? `${steder[r.i].by}, ${langt(r.d)}` : steder[r.i].by;
+};
+const vaelgChip = (c, knap, knapper) => {
+  if (c !== NAER) {
+    if (valgte.has(c)) valgte.delete(c);
+    else {
+      for (const x of CHIPS) if (c.gruppe && x.gruppe === c.gruppe) valgte.delete(x);
+      valgte.add(c);
+    }
+    knapper.forEach((k, j) => k.setAttribute('aria-pressed', String(valgte.has(CHIPS[j]))));
+    return filtrer(true);
+  }
+  if (valgte.has(NAER)) {
+    valgte.delete(NAER);
+    mig = null;
+    if (prik) prik.remove();
+    knap.setAttribute('aria-pressed', 'false');
+    sorter();
+    return filtrer(false);
+  }
+  knap.classList.add('vent');
+  navigator.geolocation.getCurrentPosition((pos) => {
+    knap.classList.remove('vent');
+    mig = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+    for (const r of rader) r.d = meter(mig, steder[r.i]);
+    valgte.add(NAER);
+    knap.setAttribute('aria-pressed', 'true');
+    if (!prik) prik = new Marker({ element: el('div', 'mig') });
+    prik.setLngLat([mig.lon, mig.lat]).addTo(map);
+    sorter();
+    filtrer(true);
+  }, () => {
+    knap.classList.remove('vent');
+    antal.textContent = 'Din placering kunne ikke findes';
+  }, { maximumAge: 300000, timeout: 12000 });
 };
 const lavListe = () => {
   listeEl = el('div', 'liste');
@@ -517,10 +582,33 @@ const lavListe = () => {
   Object.assign(soeg, { type: 'search', placeholder: 'Søg sted, bydel eller station', autocomplete: 'off', spellcheck: false, enterKeyHint: 'search' });
   soeg.setAttribute('aria-label', 'Søg blandt stederne');
   felt.append(ikon('M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z', 'M15.5 15.5 20 20'), soeg);
+  const chips = el('div', 'chips');
+  chips.setAttribute('role', 'group');
+  chips.setAttribute('aria-label', 'Filtre');
+  const knapper = CHIPS.map((c) => {
+    const k = el('button', 'chip', c.navn);
+    k.type = 'button';
+    k.setAttribute('aria-pressed', 'false');
+    if (c === NAER && !navigator.geolocation) k.hidden = true;
+    k.addEventListener('click', () => vaelgChip(c, k, knapper));
+    return k;
+  });
+  chips.append(...knapper);
+  const linje = el('div', 'linje');
   antal = el('p', 'antal', 'Højeste BMO-score først');
   antal.setAttribute('aria-live', 'polite');
-  top.append(felt, antal);
-  const ul = el('ul', 'alle');
+  ryd = el('button', 'ryd', 'Ryd filtre');
+  ryd.type = 'button';
+  ryd.hidden = true;
+  ryd.addEventListener('click', () => {
+    if (valgte.has(NAER)) vaelgChip(NAER, knapper[0], knapper);
+    valgte.clear();
+    knapper.forEach((k) => k.setAttribute('aria-pressed', 'false'));
+    filtrer(false);
+  });
+  linje.append(antal, ryd);
+  top.append(felt, chips, linje);
+  alle = el('ul', 'alle');
   rader = orden.map((i) => {
     const p = steder[i];
     const li = el('li');
@@ -529,22 +617,24 @@ const lavListe = () => {
     const img = el('img');
     img.src = `../assets/bun-${p.bun}.svg`; img.alt = ''; img.width = 44; img.height = 31;
     const nv = el('span', 'nv');
-    nv.append(el('b', null, p.navn), el('small', null, p.by));
+    const sub = el('small', null, p.by);
+    nv.append(el('b', null, p.navn), sub);
     const s = p.besog[0].bmo;
     knap.append(img, nv, el('span', 'pt', s != null ? tal(s) : '?'));
     knap.addEventListener('click', (e) => aabnSted(i, true, e.detail === 0));
     li.append(knap);
-    ul.append(li);
+    alle.append(li);
     const st = p.st ? stationer[p.st[0]].navn : '';
-    return { i, li, knap, tekst: ren([p.navn, p.by, st, ...p.besog.map((v) => v.ostetype || '')].join(' ')) };
+    return { i, li, knap, sub, d: 0, tekst: ren([p.navn, p.by, st, ...p.besog.map((v) => v.ostetype || '')].join(' ')) };
   });
-  soeg.addEventListener('input', filtrer);
+  raekke = rader;
+  soeg.addEventListener('input', () => filtrer(false));
   soeg.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
-    const r = rader.find((x) => !x.li.hidden);
+    const r = raekke.find((x) => !x.li.hidden);
     if (r) aabnSted(r.i, true, true);
   });
-  listeEl.append(top, ul);
+  listeEl.append(top, alle);
 };
 const visListe = (fokus) => {
   if (!listeEl) lavListe();

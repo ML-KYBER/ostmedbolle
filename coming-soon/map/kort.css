@@ -120,6 +120,20 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .felt input::placeholder{color:var(--ink-soft);opacity:1}
 .felt input:focus-visible{outline:none;border-color:var(--orange)}
 .antal{margin-top:.6rem;font-size:.8rem;font-weight:700;color:var(--ink-soft)}
+.chips{display:flex;gap:.4rem;margin:.6rem -3.4rem 0 -1.25rem;padding:.15rem 1.25rem .3rem;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;mask-image:linear-gradient(90deg,transparent,#000 1rem,#000 calc(100% - 1.5rem),transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:.45rem .8rem;font:700 .8rem/1 'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:999px;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;cursor:pointer;transition:transform .15s,box-shadow .15s,background-color .15s}
+.chip[aria-pressed=true]{background:var(--cheese);color:var(--on)}
+.chip:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.chip:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.chip.vent{opacity:.55;cursor:progress}
+@media (hover:hover){.chip:hover{background:var(--cream)}.chip[aria-pressed=true]:hover{background:var(--cheese)}}
+.linje{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-top:.45rem}
+.linje .antal{margin-top:0}
+.ryd{flex:none;padding:0;font:700 .8rem 'DM Sans',system-ui,sans-serif;color:var(--ink);background:none;border:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.ryd:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:2px}
+.mig{width:1.1rem;height:1.1rem;border-radius:50%;background:#3D8BF2;border:3px solid #fff;box-shadow:0 0 0 2px var(--ink),0 0 0 .65rem rgba(61,139,242,.22)}
+#liste.filter::after{content:"";position:absolute;top:.35rem;right:.4rem;width:.55rem;height:.55rem;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--ink)}
 .alle{list-style:none;padding:0}
 .alle li{border-bottom:1.5px dashed var(--line)}
 .rad{display:flex;align-items:center;gap:.75rem;width:100%;padding:.5rem .55rem;font:inherit;text-align:left;color:inherit;background:none;border:0;border-radius:.9rem;cursor:pointer;transition:background-color .15s}
@@ -167,8 +181,9 @@ h1{font-size:1.5rem}
 .kort-knapper .detaljer{font-family:inherit;cursor:pointer}
 .kort-knapper .detaljer::after{content:none}
 .soeg{padding-right:2.2rem}
+.chips{margin-right:-2.2rem}
 }
 @media (prefers-reduced-motion:reduce){
-.top,.knapper,#sted,#sted.ind,.dok button,.dok [aria-label]::after,.ig,.x,.hjem,.mode .sun,.mode .moon,.kredit,.kredit p,.tilbage,.rad{transition:none}
+.top,.knapper,#sted,#sted.ind,.dok button,.dok [aria-label]::after,.ig,.x,.hjem,.mode .sun,.mode .moon,.kredit,.kredit p,.tilbage,.rad,.chip{transition:none}
 #sted.ind .x{animation:none}
 }

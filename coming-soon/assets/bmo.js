@@ -1613,6 +1613,7 @@
     if (ramme) return;
     ramme = document.createElement('iframe');
     ramme.title = 'Bollekortet';
+    ramme.allow = 'geolocation';
     ramme.src = '/map/';
     ramme.addEventListener('load', kant);
     kortLag.append(ramme);
