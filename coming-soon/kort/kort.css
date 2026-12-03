@@ -336,9 +336,15 @@ details.aab small{display:block;font-size:.72rem;font-weight:400}
 }
 @media (min-width:72rem){
 #sted:has(.besog){width:42rem}
-.besog{display:grid;grid-template-columns:1fr 1fr;gap:0 1.75rem;align-items:start}
-.besog>h3{grid-column:1/-1}
-.kol>:first-child{margin-top:0}
+.besog{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"h3 h3" "score folk" "dots fakta" "dots ig" "mere mere";grid-template-rows:auto auto 1fr auto auto;column-gap:1.75rem;align-items:start}
+.besog>h3{grid-area:h3}
+.kol{display:contents}
+.besog .score{grid-area:score}
+.besog .karakterer{grid-area:dots;align-self:stretch}
+.besog .fakta{grid-area:fakta;align-self:stretch;align-content:start;gap:.35rem;margin-top:1rem;padding:.8rem .9rem;background:var(--cream);border:1.5px solid var(--line);border-radius:1rem}
+.besog .kol>.ig{grid-area:ig;align-self:end;justify-content:center;margin-top:.8rem}
+.besog .folk-linje{grid-area:folk;align-self:center;margin:0;padding:.7rem .9rem;font-size:.85rem;line-height:1.35;border:2px dashed var(--line);border-radius:1rem}
+.besog .mere{grid-area:mere;margin-top:1.2rem}
 }
 @media (max-width:59rem){
 .kredit{left:50%;right:auto;translate:-50% 0;bottom:calc(max(.75rem,var(--sab)) + 3.35rem + 4px)}

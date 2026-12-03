@@ -17,7 +17,7 @@ const check = (n, c, info = '') => { if (c) ok++; else { fail++; console.log('FA
     const rate = await p.evaluate(async () => { const e = new TextEncoder(); let n = 0; const t = performance.now(); while (performance.now() - t < 1500) { await Promise.all(Array.from({ length: 256 }, (_, k) => crypto.subtle.digest('SHA-256', e.encode('x:' + (n + k))))); n += 256; } return n / ((performance.now() - t) / 1000); });
     console.log(`${navn}: ${Math.round(rate)} hashes/s, 18 bits needs about ${(262144 / rate).toFixed(2)} s on average`);
     const folk0 = await p.textContent('#sted .kort-folk, #sted .folk-linje >> visible=true');
-    check(navn + ' folk line empty place', folk0.includes('Ingen har bedømt'), folk0);
+    check(navn + ' folk line empty place', folk0.includes('Ikke bedømt af community'), folk0);
     await p.click('#sted .bedom-knap >> visible=true');
     const t0 = Date.now();
     await p.waitForSelector('form.bedom');
@@ -55,7 +55,7 @@ const check = (n, c, info = '') => { if (c) ok++; else { fail++; console.log('FA
     await p.locator('#sted .kort-knapper:visible, #sted .mere:visible').first().waitFor({ timeout: 8000 });
     await p.waitForTimeout(600);
     const folk2 = await p.textContent('#sted .kort-folk >> visible=true').catch(() => p.textContent('#sted .folk-linje'));
-    check(navn + ' deleted', folk2.includes('Ingen har bedømt'), folk2);
+    check(navn + ' deleted', folk2.includes('Ikke bedømt af community'), folk2);
     const ls = await p.evaluate(() => [localStorage.getItem('bmo-enhed'), localStorage.getItem('bmo-bedom')]);
     check(navn + ' device code stored, rating removed', /^"[0-9a-f]{64}"$/.test(ls[0]) && !ls[1].includes('rondo'), ls);
     await p.goto(B + '/kort/#il-buco'); await p.waitForSelector('#sted.ind', { timeout: 20000 }); await p.waitForTimeout(500);

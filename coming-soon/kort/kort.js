@@ -605,7 +605,7 @@ const hentFolk = async () => {
   } catch (e) {}
   return folk || {};
 };
-const folkTekst = (f, kort) => (!f || !f[0] ? 'Ingen har bedømt den endnu' : f[1] == null ? `${f[0]} har bedømt. Folkets score vises fra ${folkFra}.` : kort ? `Folkets score ${tal(f[1])} (${f[0]})` : `Folkets score ${tal(f[1])} fra ${f[0]} bedømmelser`);
+const folkTekst = (f, kort) => (!f || !f[0] ? 'Ikke bedømt af community' : f[1] == null ? `${f[0]} har bedømt. Folkets score vises fra ${folkFra}.` : kort ? `Folkets score ${tal(f[1])} (${f[0]})` : `Folkets score ${tal(f[1])} fra ${f[0]} bedømmelser`);
 const visFolk = async (i) => {
   const data = await hentFolk();
   if (aktiv !== i) return;
