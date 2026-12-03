@@ -272,21 +272,17 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .kortlag.vis{opacity:1;pointer-events:auto}
 .kortlag iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
 .portal{position:fixed;inset:0;z-index:31;display:none;place-items:center;color:var(--on,var(--ink));background:var(--orange);clip-path:circle(0 at 50% 50%);visibility:hidden;pointer-events:none}
-.portal.on{display:grid;visibility:visible}
 .dyk{position:fixed;inset:0;z-index:32;overflow:hidden;pointer-events:none}
-.dyk svg{position:absolute;left:0;top:0;width:13rem;height:auto;overflow:visible;fill:var(--paper);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;will-change:transform,opacity}
+.dyk svg{position:absolute;left:0;top:0;width:min(13rem,44vw);height:auto;overflow:visible;fill:var(--paper);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;will-change:transform,opacity}
 .dyk .s{fill:var(--ink);stroke:none}
-.dyk .fly{z-index:1;width:10rem;filter:drop-shadow(3px 3px 0 var(--ink))}
+.dyk .fly{z-index:1;width:min(10rem,34vw);filter:drop-shadow(3px 3px 0 var(--ink))}
 .fly .o{fill:var(--orange)}
 .fly .c{fill:var(--cheese)}
 .fly .k{fill:var(--ink);stroke:none}
 .fly .prop{transform-box:fill-box;transform-origin:center;animation:prop .1s linear infinite alternate}
 @keyframes prop{to{transform:scaleY(.2)}}
-.fra-kort .portal svg{visibility:hidden}
 @media (prefers-reduced-motion:no-preference){.fra-kort .portal{display:grid;visibility:visible;clip-path:none;animation:vaek .4s 4s forwards}}
 @keyframes vaek{to{opacity:0;visibility:hidden}}
-.portal svg{width:4.5rem;height:4.5rem;animation:vugge .9s ease-in-out infinite alternate}
-@keyframes vugge{from{rotate:-7deg}to{rotate:7deg}}
 .logo{view-transition-name:bmo-logo}
 ::view-transition-group(bmo-logo){animation-duration:.65s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-old(root){z-index:1;animation:vt-back-out .6s cubic-bezier(.2,.8,.2,1) both;box-shadow:-24px 0 60px rgba(43,29,20,.2)}
@@ -539,7 +535,7 @@ Bolleindekset
 <div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" tabindex="-1"><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">»Der er ting, der er så alvorlige,
 at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></span><span class="who">Niels Bohr</span></p><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div></div>
 <div class="kortlag" role="dialog" aria-modal="true" aria-label="Bollekortet" inert></div>
-<div class="portal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></div>
+<div class="portal" aria-hidden="true"></div>
 <button class="snd" type="button" aria-label="Lyd" aria-pressed="true">
 <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -586,6 +582,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=71" defer></script>
+<script src="assets/bmo.js?v=72" defer></script>
 </body>
 </html>
