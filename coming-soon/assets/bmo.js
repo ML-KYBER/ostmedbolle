@@ -1234,6 +1234,8 @@
     if (still) return;
     els.forEach((el, i) => {
       const a = was[i], b = el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+      if (!b.width) return;
+      if (!a.width) return void el.animate({ opacity: [0, 1], translate: ['0 .4rem', '0 0'] }, { duration: 450, delay: 250, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
       if (Math.abs(dx) + Math.abs(dy) > 0.5) el.animate({ translate: [`${dx}px ${dy}px`, '0px 0px'] }, { duration: 750, easing: 'cubic-bezier(.22,1,.36,1)' });
     });
   };
