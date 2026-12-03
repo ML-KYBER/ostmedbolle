@@ -12,6 +12,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
+<base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Snart klar: Bolle med Ost</title>
 <meta name="description" content="En ny side om Danmarks bedste boller med ost er på vej.">
@@ -259,6 +260,14 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 @media (prefers-reduced-motion:reduce){.logo :is(img,.ring){animation:none}.logo,.logo.squish{transition:none;animation:none}.btn{transition:none}.plist,.plist *,.plist::backdrop{animation:none!important}}
 @view-transition{navigation:auto}
 .no-space .space{display:none}
+.kortlag{position:fixed;inset:0;z-index:30;background:#F9F3E8;opacity:0;pointer-events:none}
+.dark .kortlag{background:#1B2440}
+.kortlag.vis{opacity:1;pointer-events:auto}
+.kortlag iframe{position:absolute;top:env(safe-area-inset-top);left:env(safe-area-inset-left);display:block;width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0}
+.portal{position:fixed;inset:0;z-index:31;display:grid;place-items:center;color:var(--on,var(--ink));background:var(--orange);clip-path:circle(0 at 50% 50%);visibility:hidden;pointer-events:none}
+.portal.on{visibility:visible}
+.portal svg{width:4.5rem;height:4.5rem;animation:vugge .9s ease-in-out infinite alternate}
+@keyframes vugge{from{rotate:-7deg}to{rotate:7deg}}
 .logo{view-transition-name:bmo-logo}
 ::view-transition-group(bmo-logo){animation-duration:.65s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-old(root){z-index:1;animation:vt-back-out .6s cubic-bezier(.2,.8,.2,1) both;box-shadow:-24px 0 60px rgba(43,29,20,.2)}
@@ -416,6 +425,8 @@ Se kort
 </footer>
 <div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" tabindex="-1"><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">»Der er ting, der er så alvorlige,
 at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></span><span class="who">Niels Bohr</span></p><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div></div>
+<div class="kortlag" role="dialog" aria-modal="true" aria-label="Bollekortet" inert></div>
+<div class="portal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></div>
 <button class="snd" type="button" aria-label="Lyd" aria-pressed="true">
 <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9v6h4l5 4V5l-5 4h-4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -462,6 +473,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=46" defer></script>
+<script src="assets/bmo.js?v=47" defer></script>
 </body>
 </html>

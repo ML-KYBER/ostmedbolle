@@ -796,7 +796,7 @@
     now = t;
     const dt = Math.min(0.05, (t - last) / 1000 || 0);
     last = t;
-    if (spaceFull) { requestAnimationFrame(frame); return; }
+    if (spaceFull || root.classList.contains('kort')) { requestAnimationFrame(frame); return; }
     ambA += ((mode === 'idle' ? 1 : 0) - ambA) * Math.min(1, dt * 6);
     for (const b of amb) {
       b.pop = Math.max(0, b.pop - dt * 5);
@@ -1102,7 +1102,7 @@
     } else {
       document.title = 'Velkommen tilbage!';
       if (icon) icon.href = icon0;
-      welcomeT = setTimeout(() => { document.title = title0; }, 2500);
+      welcomeT = setTimeout(() => { document.title = root.classList.contains('kort') ? 'Bollekortet' : title0; }, 2500);
     }
   });
 
@@ -1503,6 +1503,98 @@
   }
   if (root.classList.contains('no-space')) space.hidden = true;
   else startSpace();
+
+  const kortBtn = $('a[href="map/"]'), kortLag = $('.kortlag'), portal = $('.portal');
+  let ramme = null, kortOn = false, kortKlar = null, koe = Promise.resolve();
+  const koer = f => { koe = koe.then(f).catch(e => console.error(e)); };
+  const midt = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const fuld = ([x, y]) => Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 2;
+  const ring = (r, [x, y]) => `circle(${r}px at ${Math.round(x)}px ${Math.round(y)}px)`;
+  const daek = (a, b, ms, ease) => {
+    for (const an of portal.getAnimations()) an.cancel();
+    return portal.animate({ clipPath: [a, b] }, { duration: ms, easing: ease, fill: 'forwards' }).finished;
+  };
+  const hjemEl = () => ramme?.contentDocument?.querySelector('.hjem') || null;
+  const hjemPkt = () => {
+    const h = hjemEl();
+    if (!h) return [44, 44];
+    const [x, y] = midt(h), f = ramme.getBoundingClientRect();
+    return [f.left + x, f.top + y];
+  };
+  const lavRamme = () => {
+    if (ramme) return;
+    ramme = document.createElement('iframe');
+    ramme.title = 'Bollekortet';
+    ramme.src = '/map/';
+    kortLag.append(ramme);
+  };
+  const klarKort = () => new Promise(ok => {
+    if (ramme.contentDocument?.documentElement.classList.contains('klar')) return ok();
+    kortKlar = ok;
+    setTimeout(ok, 6000);
+  });
+  const lagVis = on => {
+    kortLag.classList.toggle('vis', on);
+    kortLag.inert = !on;
+    crew.main.inert = footEl.inert = sndBtn.inert = on;
+    root.classList.toggle('kort', on);
+    document.title = on ? 'Bollekortet' : title0;
+  };
+  const aabnKort = async () => {
+    if (kortOn) return;
+    kortOn = true;
+    lavRamme();
+    const b = midt(kortBtn);
+    if (!still) {
+      portal.classList.add('on');
+      await daek(ring(0, b), ring(fuld(b), b), 560, 'cubic-bezier(.25,0,.2,1)');
+    }
+    lagVis(true);
+    if (!still) {
+      await klarKort();
+      kortKlar = null;
+      await daek(ring(fuld(b), b), ring(0, hjemPkt()), 700, 'cubic-bezier(.65,0,.35,1)');
+      portal.classList.remove('on');
+      hjemEl()?.animate({ scale: [1.3, 0.9, 1] }, { duration: 450, easing: 'ease-out' });
+    }
+    ramme.contentWindow.postMessage('kort-vist', location.origin);
+    ramme.focus();
+  };
+  const lukKort = async () => {
+    if (!kortOn) return;
+    const l = hjemPkt();
+    if (!still) {
+      portal.classList.add('on');
+      await daek(ring(0, l), ring(fuld(l), l), 480, 'cubic-bezier(.25,0,.2,1)');
+    }
+    const ind = document.activeElement === ramme;
+    lagVis(false);
+    kortOn = false;
+    if (ind) kortBtn.focus({ preventScroll: true });
+    if (!still) {
+      const b = midt(kortBtn);
+      await daek(ring(fuld(l), l), ring(0, b), 640, 'cubic-bezier(.65,0,.35,1)');
+      portal.classList.remove('on');
+      kortBtn.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
+    }
+  };
+  kortBtn.addEventListener('pointerenter', lavRamme, { once: true });
+  kortBtn.addEventListener('focus', lavRamme, { once: true });
+  kortBtn.addEventListener('click', e => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (history.state?.kort) return;
+    history.pushState({ kort: 1 }, '', '/map/');
+    koer(aabnKort);
+  });
+  addEventListener('popstate', e => koer(e.state?.kort ? aabnKort : lukKort));
+  addEventListener('message', e => {
+    if (!ramme || e.source !== ramme.contentWindow || e.origin !== location.origin) return;
+    if (e.data === 'kort-klar' && kortKlar) kortKlar();
+    if (e.data === 'kort-hjem') { if (history.state?.kort) history.back(); else koer(lukKort); }
+  });
+  addEventListener('storage', e => { if (e.key === 'bmo-mode' && !turning) setMode(e.newValue === 'dark'); });
+  addEventListener('pageshow', e => { if (e.persisted && !turning) setMode(store.get('bmo-mode') === 'dark'); });
 
   console.log('%c' + String.raw`
  ____   __  __    ___

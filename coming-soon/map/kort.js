@@ -371,17 +371,31 @@ const visAlt = () => {
 verden.addEventListener('click', visAlt);
 
 const tema = $('#tema');
-tema.setAttribute('aria-pressed', String(mork()));
-tema.addEventListener('click', () => {
-  const nat = !mork();
-  root.classList.toggle('dark', nat);
-  tema.setAttribute('aria-pressed', String(nat));
-  document.querySelector('meta[name="theme-color"]').content = nat ? '#141B2F' : '#F9F3E8';
-  try { localStorage.setItem('bmo-mode', nat ? 'dark' : 'light'); } catch (e) {}
+const mal = (nat) => {
   for (const l of lag[nat ? 'nat' : 'dag']) {
     for (const [k, v] of Object.entries(l.paint || {})) map.setPaintProperty(l.id, k, v);
   }
+};
+const settTema = (nat) => {
+  root.classList.toggle('dark', nat);
+  tema.setAttribute('aria-pressed', String(nat));
+  document.querySelector('meta[name="theme-color"]').content = nat ? '#141B2F' : '#F9F3E8';
+  if (root.classList.contains('klar')) mal(nat);
+  else map.once('load', () => mal(mork()));
+};
+tema.setAttribute('aria-pressed', String(mork()));
+tema.addEventListener('click', () => {
+  const nat = !mork();
+  settTema(nat);
+  try { localStorage.setItem('bmo-mode', nat ? 'dark' : 'light'); } catch (e) {}
 });
+const synk = () => {
+  let nat = false;
+  try { nat = localStorage.getItem('bmo-mode') === 'dark'; } catch (e) {}
+  if (nat !== mork()) settTema(nat);
+};
+addEventListener('storage', (e) => { if (e.key === 'bmo-mode') synk(); });
+addEventListener('pageshow', (e) => { if (e.persisted) synk(); });
 
 $('.tal').textContent = `${steder.length} steder, ${steder.reduce((n, p) => n + p.besog.length, 0)} anmeldelser`;
 const kredit = $('.kredit');
@@ -391,8 +405,25 @@ const fold = (aaben) => {
   info.setAttribute('aria-expanded', String(aaben));
 };
 info.addEventListener('click', () => fold(kredit.classList.contains('lukket')));
-map.once('load', () => {
-  root.classList.add('klar');
+const inde = window.parent !== window;
+const tidKredit = () => {
   const t = setTimeout(() => fold(false), 5000);
   map.once('movestart', () => { clearTimeout(t); fold(false); });
+};
+map.once('load', () => {
+  root.classList.add('klar');
+  if (inde) parent.postMessage('kort-klar', location.origin);
+  else tidKredit();
 });
+if (inde) {
+  $('.hjem').addEventListener('click', (e) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    parent.postMessage('kort-hjem', location.origin);
+  });
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== parent || e.data !== 'kort-vist') return;
+    fold(true);
+    tidKredit();
+  });
+}
