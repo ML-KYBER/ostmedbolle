@@ -525,7 +525,7 @@ const luk = () => {
 
 const API = '/api/bedom.php';
 const KRAEV = { bolle: true, ost: true, smor: true, kaffe: false, sodt: false };
-let folk = null, folkT = 0, opgave = null;
+let folk = null, folkT = 0, folkFra = 5, opgave = null;
 const lager = (k, v) => {
   try {
     if (v === undefined) return JSON.parse(localStorage.getItem(k));
@@ -546,11 +546,11 @@ const hentFolk = async () => {
   if (folk && Date.now() - folkT < 60000) return folk;
   try {
     const r = await fetch(API, { cache: 'no-store' });
-    if (r.ok) { folk = (await r.json()).steder || {}; folkT = Date.now(); }
+    if (r.ok) { const j = await r.json(); folk = j.steder || {}; folkFra = j.fra || folkFra; folkT = Date.now(); }
   } catch (e) {}
   return folk || {};
 };
-const folkTekst = (f, kort) => (!f || !f[0] ? 'Ingen har bedømt den endnu' : f[1] == null ? `${f[0]} har bedømt. Folkets score vises fra 3.` : kort ? `Folkets score ${tal(f[1])} (${f[0]})` : `Folkets score ${tal(f[1])} fra ${f[0]} bedømmelser`);
+const folkTekst = (f, kort) => (!f || !f[0] ? 'Ingen har bedømt den endnu' : f[1] == null ? `${f[0]} har bedømt. Folkets score vises fra ${folkFra}.` : kort ? `Folkets score ${tal(f[1])} (${f[0]})` : `Folkets score ${tal(f[1])} fra ${f[0]} bedømmelser`);
 const visFolk = async (i) => {
   const data = await hentFolk();
   if (aktiv !== i) return;
@@ -603,7 +603,7 @@ const indsend = async (body) => {
   }
   throw Object.assign(new Error('net'), { kode: 'net' });
 };
-const BESKED = { rate: 'Du har bedømt mange boller på kort tid. Prøv igen senere.', lukket: 'Stedet er lukket.' };
+const BESKED = { rate: 'Du har bedømt mange boller på kort tid. Prøv igen senere.', igen: 'Stedet er allerede bedømt fra dit netværk for nylig.', travlt: 'Der er kommet usædvanligt mange bedømmelser i dag. Prøv igen i morgen.', lukket: 'Stedet er lukket.' };
 const bmoAf = (k) => {
   const t = [k.bolle, k.ost, k.smor], x = 2 * (3 * k.bolle + 2 * k.ost + k.smor) - (Math.max(...t) - Math.min(...t));
   return Math.floor((10 * x + 6) / 12) / 10;
@@ -682,7 +682,7 @@ const bedom = (i, tast) => {
   send.type = 'submit';
   const status = el('p', 'status');
   status.setAttribute('aria-live', 'polite');
-  const fint = el('p', 'fint', 'Anonymt: intet navn, intet login og ingen cookies. Vi tjekker ikke, om du har købt bollen. Hver browser tæller én gang pr. sted, en ny bedømmelse erstatter den gamle, og en lille regneopgave i din browser holder robotter ude. ');
+  const fint = el('p', 'fint', 'Anonymt: intet navn, intet login og ingen cookies. Vi tjekker ikke, om du har købt bollen. Hver browser tæller én gang pr. sted, en ny bedømmelse erstatter den gamle, og der kan kun komme få nye fra samme netværk. En lille regneopgave i din browser holder robotter ude. ');
   const mere = el('a', null, 'Læs mere');
   mere.href = '/#privatliv'; mere.target = '_top';
   fint.append(mere);

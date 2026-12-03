@@ -1,6 +1,9 @@
-import hashlib, json, sys, threading, time, urllib.request, urllib.error
+import datetime, hashlib, hmac, json, pathlib, sqlite3, sys, threading, time, urllib.request, urllib.error
+from zoneinfo import ZoneInfo
 B = 'http://127.0.0.1:8791/api/bedom.php'
 ORIGIN = 'http://127.0.0.1:8791'
+DATA = pathlib.Path(sys.argv[2])
+STEDER = [k for k, v in json.loads((pathlib.Path(__file__).parent.parent / 'coming-soon/api/steder.json').read_text()).items() if v == 1]
 ok = fail = 0
 def req(method='POST', body=None, raw=None, headers=None):
     h = {'Content-Type': 'application/json', 'Origin': ORIGIN}
@@ -41,10 +44,21 @@ def fresh(count):
     return [(c, solve(c, b)) for c, b in cs]
 def get():
     return req('GET', headers={'Content-Type': None, 'Origin': None})[1]['steder']
+NU = datetime.datetime.now(ZoneInfo('Europe/Copenhagen'))
+DAG, IGAAR = NU.date().isoformat(), (NU.date() - datetime.timedelta(days=1)).isoformat()
+def seed(sted, bmos, dag=DAG):
+    with sqlite3.connect(DATA / 'bedom.sqlite') as db:
+        for b in bmos:
+            db.execute('INSERT INTO bedom VALUES (?, ?, 3, 3, 3, NULL, NULL, NULL, ?, NULL, ?, ?)', (hashlib.sha256(f'seed{time.time_ns()}{b}'.encode()).hexdigest(), sted, b, dag, dag))
+def seed_rl(dag, sted, count):
+    s = (DATA / 'secret.key').read_text().strip().encode()
+    ip = hmac.new(hmac.new(s, f'bedom-ip|{dag}'.encode(), hashlib.sha256).digest(), b'127.0.0.1', hashlib.sha256).hexdigest()[:32]
+    with sqlite3.connect(DATA / 'bedom.sqlite') as db:
+        db.executemany('INSERT INTO rl VALUES (?, ?, ?)', [(ip, sted, int(time.time()) - 60)] * count)
 
 mode = sys.argv[1]
 if mode == 'funktion':
-    s, j = req('GET', headers={'Content-Type': None, 'Origin': None}); check('get empty', s == 200 and j['steder'] == {} and j['fra'] == 3, j)
+    s, j = req('GET', headers={'Content-Type': None, 'Origin': None}); check('get empty, shows from 5', s == 200 and j['steder'] == {} and j['fra'] == 5, j)
     check('put 405', req('PUT', body={})[0] == 405)
     check('wrong content type 403', req(body={'action': 'start'}, headers={'Content-Type': 'text/plain'})[0] == 403)
     check('wrong origin 403', req(body={'action': 'start'}, headers={'Origin': 'https://evil.example'})[0] == 403)
@@ -52,14 +66,14 @@ if mode == 'funktion':
     check('bad json 400', req(raw=b'{nope')[0] == 400)
     check('huge body 400', req(raw=json.dumps({'action': 'start', 'x': 'a' * 5000}).encode())[0] == 400)
     check('unknown action 400', req(body={'action': 'drop'})[0] == 400)
-    c, bits = start(); check('start gives bits 16', bits == 16 and c.count('.') == 4, c)
+    c, bits = start(); check('start gives bits 18', bits == 18 and c.count('.') == 4, c)
     n = solve(c, bits)
     s, j = rate(1, c=c, n=n); check('too fast -> tid', s == 400 and j['error'] == 'tid', (s, j))
     time.sleep(4.3)
     p = c.split('.'); forged = '.'.join(p[:3] + ['1', p[4]])
     check('forged difficulty -> token', rate(1, c=forged, n=0) == (400, {'error': 'token'}))
     check('forged mac -> token', rate(1, c=c[:-4] + 'abcd', n=n)[1].get('error') == 'token')
-    check('wrong pow -> arbejde', rate(1, c=c, n=n + 1)[1].get('error') in ('arbejde',) or hashlib.sha256(f'{c}:{n+1}'.encode()).digest()[:2] == b'\0\0')
+    check('wrong pow -> arbejde', rate(1, c=c, n=n + 1)[1].get('error') == 'arbejde')
     check('pow as string -> arbejde', rate(1, c=c, n=str(n))[1].get('error') == 'arbejde')
     check('negative n -> arbejde', rate(1, c=c, n=-1)[1].get('error') == 'arbejde')
     for name, k in [('zero', {**G, 'bolle': 0}), ('seven', {**G, 'ost': 7}), ('half', {**G, 'smor': 3.5}), ('string', {**G, 'bolle': '5'}), ('missing', {'ost': 5, 'smor': 4}), ('extra key', {**G, 'x': 1}), ('list', [1, 2, 3])]:
@@ -71,31 +85,50 @@ if mode == 'funktion':
     check('bad device 400', req(body={'action': 'bedom', 'enhed': 'abc', 'sted': 'hart', 'k': G, 'c': c, 'n': n})[0] == 400)
     s, j = rate(1, pris=35, c=c, n=n); check('valid -> 200, Hart example 3.1 / 3.6', s == 200 and j['bmo'] == 3.1 and j['kit'] == 3.6 and j['folk'] == [1, None], (s, j))
     check('replay -> token', rate(2, c=c, n=n)[1].get('error') == 'token')
-    (c1, n1), (c2, n2), (c3, n3), (c4, n4), (c5, n5) = fresh(5)
+    (c1, n1), (c2, n2), (c3, n3), (c4, n4), (c5, n5), (c6, n6) = fresh(6)
     s, j = rate(1, k={'bolle': 6, 'ost': 6, 'smor': 6}, c=c1, n=n1); check('same device updates, no kit', s == 200 and j['bmo'] == 6.0 and j['kit'] is None and j['folk'] == [1, None], j)
-    s, j = rate(2, k={'bolle': 3, 'ost': 3, 'smor': 3}, c=c2, n=n2); check('second device', j['folk'] == [2, None], j)
-    s, j = rate(3, k={'bolle': 5, 'ost': 4, 'smor': 3}, c=c3, n=n3); check('third device shows score', j['folk'] == [3, round((6.0 + 3.0 + j['bmo']) / 3, 1)], j)
-    check('formula 5/4/3', j['bmo'] == 4.2, j['bmo'])
-    check('get lists hart', get().get('hart') == j['folk'], get())
-    s, j = req(body={'action': 'slet', 'enhed': DEV(9), 'sted': 'hart'}); check('delete other device -> false', s == 200 and j['slettet'] is False and j['folk'][0] == 3, j)
-    s, j = req(body={'action': 'slet', 'enhed': DEV(2), 'sted': 'hart'}); check('delete own', s == 200 and j['slettet'] is True and j['folk'] == [2, None], j)
-    check('delete without origin header still needs json type', req(body={'action': 'slet', 'enhed': DEV(1), 'sted': 'hart'}, headers={'Content-Type': 'text/plain'})[0] == 403)
-    s, j = rate(4, k={'bolle': 1, 'ost': 1, 'smor': 1}, c=c4, n=n4); check('min grades 1.0', j['bmo'] == 1.0, j)
-    s, j = rate(5, k={'bolle': 6, 'ost': 1, 'smor': 6}, c=c5, n=n5); check('uneven penalty 6/1/6', j['bmo'] == round((18 + 2 + 6) / 6 - 5 / 12 + 1e-9, 1), j)
+    s, j = rate(2, k={'bolle': 3, 'ost': 3, 'smor': 3}, c=c2, n=n2); check('second device same network', j.get('folk') == [2, None], j)
+    check('third new rating from same network -> igen', rate(3, c=c3, n=n3) == (429, {'error': 'igen'}))
+    s, j = rate(1, k={'bolle': 5, 'ost': 4, 'smor': 3}, c=c3, n=n3); check('own update still allowed after igen, formula 5/4/3', s == 200 and j['bmo'] == 4.2 and j['folk'] == [2, None], j)
+    check('get lists hart', get().get('hart') == [2, None], get())
+    s, j = req(body={'action': 'slet', 'enhed': DEV(9), 'sted': 'hart'}); check('delete other device -> false', s == 200 and j['slettet'] is False and j['folk'][0] == 2, j)
+    s, j = req(body={'action': 'slet', 'enhed': DEV(2), 'sted': 'hart'}); check('delete own', s == 200 and j['slettet'] is True and j['folk'] == [1, None], j)
+    check('re-rating after delete counts as new -> igen', rate(2, c=c4, n=n4) == (429, {'error': 'igen'}))
+    check('delete needs json type', req(body={'action': 'slet', 'enhed': DEV(1), 'sted': 'hart'}, headers={'Content-Type': 'text/plain'})[0] == 403)
+    s, j = rate(4, sted='rondo', k={'bolle': 1, 'ost': 1, 'smor': 1}, c=c4, n=n4); check('min grades 1.0', j.get('bmo') == 1.0, j)
+    s, j = rate(5, sted='benji', k={'bolle': 6, 'ost': 1, 'smor': 6}, c=c5, n=n5); check('uneven penalty 6/1/6', j.get('bmo') == round((18 + 2 + 6) / 6 - 5 / 12 + 1e-9, 1), j)
+    seed('marigold', [1.0, 4.0, 4.5, 6.0]); check('4 ratings: no score yet', get().get('marigold') == [4, None], get().get('marigold'))
+    seed('marigold', [5.0]); check('5 ratings: drop top and bottom fifth', get().get('marigold') == [5, 4.5], get().get('marigold'))
+    seed('marigold', [2.0, 2.0, 5.5, 5.5, 3.0]); check('10 ratings: drop 2 each end', get().get('marigold') == [10, round((2.0 + 3.0 + 4.0 + 4.5 + 5.0 + 5.5) / 6, 1)], get().get('marigold'))
+    seed('mirabelle', [4.0] * 11)
+    cs = fresh(2)
+    check('12th new on a place today ok', rate(50, sted='mirabelle', c=cs[0][0], n=cs[0][1])[0] == 200)
+    check('13th new on a place today -> travlt', rate(51, sted='mirabelle', c=cs[1][0], n=cs[1][1]) == (429, {'error': 'travlt'}))
+    seed('juno', [4.0] * 9, dag=IGAAR)
+    check('yesterday does not count for the place cap', rate(52, sted='juno', c=cs[1][0], n=cs[1][1])[0] == 200)
+    with sqlite3.connect(DATA / 'bedom.sqlite') as db: idag = db.execute('SELECT COUNT(*) FROM bedom WHERE oprettet = ?', (DAG,)).fetchone()[0]
+    seed('berta', [4.0] * (199 - idag))
+    cs = fresh(2)
+    check('200th new on the site today ok', rate(53, sted='riviera', c=cs[0][0], n=cs[0][1])[0] == 200)
+    check('201st new on the site today -> travlt', rate(54, sted='skruens', c=cs[1][0], n=cs[1][1]) == (429, {'error': 'travlt'}))
+    seed_rl(IGAAR, 'riviera', 10)
+    check('place action limit counts yesterday key', req(body={'action': 'slet', 'enhed': DEV(53), 'sted': 'riviera'}) == (429, {'error': 'rate'}))
+    check('other place still open', req(body={'action': 'slet', 'enhed': DEV(53), 'sted': 'skruens'})[0] == 200)
+    seed_rl(IGAAR, 'x', 30)
+    check('hour limit counts yesterday key', req(body={'action': 'slet', 'enhed': DEV(53), 'sted': 'skruens'}) == (429, {'error': 'rate'}))
 elif mode == 'last':
     cs = fresh(20)
     res = []
     def w(i):
         c, n = cs[i]
-        res.append(rate(100 + i, sted=['rondo', 'hart', 'benji', 'marigold'][i % 4], c=c, n=n)[0])
+        res.append(rate(100 + i, sted=STEDER[i], c=c, n=n)[0])
     ts = [threading.Thread(target=w, args=(i,)) for i in range(20)]
     [t.start() for t in ts]; [t.join() for t in ts]
     check('20 parallel all 200', res.count(200) == 20, res)
-    g = get(); check('5 each on 4 places', all(g[p][0] == 5 for p in ['rondo', 'hart', 'benji', 'marigold']), g)
-    cs = fresh(6)
-    r = [rate(200 + i, sted='rondo', c=c, n=n)[0] for i, (c, n) in enumerate(cs)]
-    check('place limit: 5 more ok then 429', r == [200] * 5 + [429], r)
-    cs = fresh(6)
-    r = [rate(300 + i, sted='mirabelle', c=c, n=n)[0] for i, (c, n) in enumerate(cs)]
-    check('hour limit: 30 total then 429', r == [200] * 5 + [429], r)
+    g = get(); check('1 each on 20 places', all(g.get(p) == [1, None] for p in STEDER[:20]), g)
+    cs = fresh(10)
+    r = [rate(200 + i, sted=STEDER[20 + i], c=c, n=n)[0] for i, (c, n) in enumerate(cs)]
+    check('10 more on new places ok, 30 actions this hour', r == [200] * 10, r)
+    c, n = fresh(1)[0]
+    check('31st action -> rate', rate(300, sted=STEDER[40], c=c, n=n) == (429, {'error': 'rate'}))
 print(f'{mode}: {ok} passed, {fail} failed')

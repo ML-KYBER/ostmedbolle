@@ -10,10 +10,14 @@ date_default_timezone_set('Europe/Copenhagen');
 const BITS = 18;
 const MIN_TID = 4;
 const MAX_TID = 1800;
-const VIS_FRA = 3;
+const VIS_FRA = 5;
 const PR_TIME = 30;
 const PR_DOEGN = 100;
 const PR_STED = 10;
+const NY_NET = 2;
+const NY_NET_DAGE = 30;
+const NY_STED = 12;
+const NY_ALLE = 200;
 const KARAKTERER = ['bolle' => true, 'ost' => true, 'smor' => true, 'kaffe' => false, 'sodt' => false];
 
 function data_dir(): string
@@ -67,20 +71,28 @@ function db(): PDO
     $f = data_dir() . '/bedom.sqlite';
     $db = new PDO('sqlite:' . $f, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]);
     $db->exec('PRAGMA busy_timeout = 5000');
-    if ((int) $db->query('PRAGMA user_version')->fetchColumn() === 1) {
+    if ((int) $db->query('PRAGMA user_version')->fetchColumn() === 2) {
         return $db;
     }
     $l = fopen(data_dir() . '/bedom.lock', 'c');
     flock($l, LOCK_EX);
-    if ((int) $db->query('PRAGMA user_version')->fetchColumn() !== 1) {
+    $v = (int) $db->query('PRAGMA user_version')->fetchColumn();
+    if ($v !== 2) {
         @chmod($f, 0600);
         $db->exec('PRAGMA journal_mode = WAL');
-        $db->exec('CREATE TABLE IF NOT EXISTS bedom (ejer TEXT PRIMARY KEY, sted TEXT NOT NULL, bolle INTEGER NOT NULL, ost INTEGER NOT NULL, smor INTEGER NOT NULL, kaffe INTEGER, sodt INTEGER, pris INTEGER, bmo REAL NOT NULL, kit REAL, dag TEXT NOT NULL)');
+        $db->exec('CREATE TABLE IF NOT EXISTS bedom (ejer TEXT PRIMARY KEY, sted TEXT NOT NULL, bolle INTEGER NOT NULL, ost INTEGER NOT NULL, smor INTEGER NOT NULL, kaffe INTEGER, sodt INTEGER, pris INTEGER, bmo REAL NOT NULL, kit REAL, dag TEXT NOT NULL, oprettet TEXT NOT NULL)');
+        if ($v === 1) {
+            $db->exec("ALTER TABLE bedom ADD COLUMN oprettet TEXT NOT NULL DEFAULT ''");
+            $db->exec('UPDATE bedom SET oprettet = dag');
+        }
         $db->exec('CREATE INDEX IF NOT EXISTS bedom_sted ON bedom (sted)');
+        $db->exec('CREATE INDEX IF NOT EXISTS bedom_ny ON bedom (oprettet)');
         $db->exec('CREATE TABLE IF NOT EXISTS brugt (nonce TEXT PRIMARY KEY, t INTEGER NOT NULL)');
         $db->exec('CREATE TABLE IF NOT EXISTS rl (ip TEXT NOT NULL, sted TEXT NOT NULL, t INTEGER NOT NULL)');
         $db->exec('CREATE INDEX IF NOT EXISTS rl_ip ON rl (ip, t)');
-        $db->exec('PRAGMA user_version = 1');
+        $db->exec('CREATE TABLE IF NOT EXISTS spor (nogle TEXT NOT NULL, t INTEGER NOT NULL)');
+        $db->exec('CREATE INDEX IF NOT EXISTS spor_nogle ON spor (nogle, t)');
+        $db->exec('PRAGMA user_version = 2');
     }
     flock($l, LOCK_UN);
     fclose($l);
@@ -94,7 +106,7 @@ function folk(array $v): array
         return [$n, null];
     }
     sort($v);
-    $cut = $n >= 10 ? intdiv($n, 10) : 0;
+    $cut = intdiv($n, 5);
     $v = array_slice($v, $cut, $n - 2 * $cut);
     return [$n, round(array_sum($v) / count($v), 1)];
 }
@@ -132,6 +144,23 @@ function tegn(string $p): string
 function ejer(string $enhed, string $sted): string
 {
     return hash_hmac('sha256', 'bedom-ejer|' . $enhed . '|' . $sted, secret());
+}
+
+function net(string $a): string
+{
+    $b = @inet_pton($a);
+    if ($b === false || strlen($b) !== 16) {
+        return $a;
+    }
+    if (substr($b, 0, 12) === str_repeat("\0", 10) . "\xff\xff") {
+        return (string) inet_ntop(substr($b, 12));
+    }
+    return bin2hex(substr($b, 0, 8)) . '::/64';
+}
+
+function ipkode(string $net, string $dag): string
+{
+    return substr(hash_hmac('sha256', $net, hash_hmac('sha256', 'bedom-ip|' . $dag, secret(), true)), 0, 32);
 }
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -213,7 +242,7 @@ if ($action === 'bedom') {
     $c = $in['c'] ?? '';
     $n = $in['n'] ?? null;
     $d = explode('.', is_string($c) ? $c : '');
-    if (count($d) !== 5 || $d[0] !== 'v1' || !hash_equals(tegn(implode('.', array_slice($d, 0, 4))), $d[4])) {
+    if (count($d) !== 5 || $d[0] !== 'v1' || $d[3] !== (string) BITS || !hash_equals(tegn(implode('.', array_slice($d, 0, 4))), $d[4])) {
         reply(400, ['error' => 'token']);
     }
     $alder = $now - (int) $d[2];
@@ -223,26 +252,29 @@ if ($action === 'bedom') {
     if ($alder > MAX_TID) {
         reply(400, ['error' => 'token']);
     }
-    if (!is_int($n) || $n < 0 || $n > 4294967295 || nuller(hash('sha256', $c . ':' . $n, true)) < (int) $d[3]) {
+    if (!is_int($n) || $n < 0 || $n > 4294967295 || nuller(hash('sha256', $c . ':' . $n, true)) < BITS) {
         reply(400, ['error' => 'arbejde']);
     }
 }
 
 $dag = date('Y-m-d', $now);
-$ip = substr(hash_hmac('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), hash_hmac('sha256', 'bedom-ip|' . $dag, secret(), true)), 0, 32);
+$net = net((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+$ip = ipkode($net, $dag);
+$ipr = [$ip, ipkode($net, date('Y-m-d', (int) strtotime('yesterday', $now)))];
 
 try {
     $db = db();
     $db->exec('BEGIN IMMEDIATE');
     $db->prepare('DELETE FROM brugt WHERE t < ?')->execute([$now - MAX_TID - 60]);
     $db->prepare('DELETE FROM rl WHERE t < ?')->execute([$now - 86400]);
-    $q = $db->prepare('SELECT COUNT(*) FROM rl WHERE ip = ? AND t > ?');
-    $q->execute([$ip, $now - 3600]);
+    $db->prepare('DELETE FROM spor WHERE t < ?')->execute([$now - NY_NET_DAGE * 86400]);
+    $q = $db->prepare('SELECT COUNT(*) FROM rl WHERE ip IN (?, ?) AND t > ?');
+    $q->execute([...$ipr, $now - 3600]);
     $time = (int) $q->fetchColumn();
-    $q->execute([$ip, $now - 86400]);
+    $q->execute([...$ipr, $now - 86400]);
     $doegn = (int) $q->fetchColumn();
-    $q = $db->prepare('SELECT COUNT(*) FROM rl WHERE ip = ? AND sted = ? AND t > ?');
-    $q->execute([$ip, $sted, $now - 86400]);
+    $q = $db->prepare('SELECT COUNT(*) FROM rl WHERE ip IN (?, ?) AND sted = ? AND t > ?');
+    $q->execute([...$ipr, $sted, $now - 86400]);
     if ($time >= PR_TIME || $doegn >= PR_DOEGN || (int) $q->fetchColumn() >= PR_STED) {
         $db->exec('ROLLBACK');
         reply(429, ['error' => 'rate']);
@@ -265,6 +297,26 @@ try {
         reply(400, ['error' => 'token']);
     }
 
+    $q = $db->prepare('SELECT 1 FROM bedom WHERE ejer = ?');
+    $q->execute([$mig]);
+    if ($q->fetchColumn() === false) {
+        $q = $db->prepare('SELECT COUNT(*), SUM(sted = ?) FROM bedom WHERE oprettet = ?');
+        $q->execute([$sted, $dag]);
+        [$alle, $her] = array_map('intval', $q->fetch(PDO::FETCH_NUM));
+        if ($alle >= NY_ALLE || $her >= NY_STED) {
+            $db->exec('ROLLBACK');
+            reply(429, ['error' => 'travlt']);
+        }
+        $spor = substr(hash_hmac('sha256', 'bedom-spor|' . $net . '|' . $sted, secret()), 0, 32);
+        $q = $db->prepare('SELECT COUNT(*) FROM spor WHERE nogle = ?');
+        $q->execute([$spor]);
+        if ((int) $q->fetchColumn() >= NY_NET) {
+            $db->exec('ROLLBACK');
+            reply(429, ['error' => 'igen']);
+        }
+        $db->prepare('INSERT INTO spor (nogle, t) VALUES (?, ?)')->execute([$spor, $now]);
+    }
+
     [$b, $o, $s, $kf, $sd] = [$k['bolle'], $k['ost'], $k['smor'], $k['kaffe'], $k['sodt']];
     $tre = [$b, $o, $s];
     $x = 2 * (3 * $b + 2 * $o + $s) - (max($tre) - min($tre));
@@ -276,8 +328,8 @@ try {
         $kit = intdiv(10 * $y + 9, 18) / 10;
     }
 
-    $db->prepare('INSERT INTO bedom (ejer, sted, bolle, ost, smor, kaffe, sodt, pris, bmo, kit, dag) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(ejer) DO UPDATE SET bolle = excluded.bolle, ost = excluded.ost, smor = excluded.smor, kaffe = excluded.kaffe, sodt = excluded.sodt, pris = excluded.pris, bmo = excluded.bmo, kit = excluded.kit, dag = excluded.dag')
-        ->execute([$mig, $sted, $b, $o, $s, $kf, $sd, $pris, $bmo, $kit, $dag]);
+    $db->prepare('INSERT INTO bedom (ejer, sted, bolle, ost, smor, kaffe, sodt, pris, bmo, kit, dag, oprettet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(ejer) DO UPDATE SET bolle = excluded.bolle, ost = excluded.ost, smor = excluded.smor, kaffe = excluded.kaffe, sodt = excluded.sodt, pris = excluded.pris, bmo = excluded.bmo, kit = excluded.kit, dag = excluded.dag')
+        ->execute([$mig, $sted, $b, $o, $s, $kf, $sd, $pris, $bmo, $kit, $dag, $dag]);
     $db->exec('COMMIT');
     reply(200, ['bmo' => $bmo, 'kit' => $kit, 'folk' => folk_for($db, $sted)]);
 } catch (Throwable $e) {
