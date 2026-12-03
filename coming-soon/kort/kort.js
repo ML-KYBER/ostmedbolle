@@ -1,6 +1,6 @@
 import { Map as Kort, Marker, addProtocol, setTrustedTypesPolicy } from './lib/maplibre-gl.mjs';
 import { lag } from './stil.js?v=2';
-import { steder, punkter, stationer } from './steder.js?v=5';
+import { steder, punkter, stationer } from './steder.js?v=6';
 
 const WORKER = '/kort/lib/maplibre-gl-worker.mjs';
 if (window.trustedTypes) {
@@ -443,7 +443,7 @@ const aabnArk = () => {
 };
 
 const aabnSted = (i, flyt = true, tast = false) => {
-  const p = steder[i];
+  const p = steder[i], fraQ = visning === 'quiz';
   if (visning === 'liste') { listeTop = indhold.scrollTop; fraListe = true; }
   visning = 'sted';
   aktiv = i;
@@ -458,6 +458,7 @@ const aabnSted = (i, flyt = true, tast = false) => {
   if (p.lukket) t.append(el('span', 'lukket-skilt', 'Lukket'));
   t.append(el('h2', null, p.navn), el('p', 'sub', `${p.by}, besøgt ${dato(v0.dato)}`));
   if (p.st) t.append(stLinje(p));
+  if (!p.lukket) t.append(tider(p));
   hoved.append(img, t);
   const dele = [hoved, ...p.besog.map((v, k) => visit(v, k === 0))];
   const rute = APPLE ? `https://maps.apple.com/?daddr=${p.lat},${p.lon}` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
@@ -475,6 +476,8 @@ const aabnSted = (i, flyt = true, tast = false) => {
   kn.append(el('h2', null, p.navn), el('p', 'sub', p.by));
   if (p.st) kn.append(stLinje(p));
   if (v0.pris != null) kn.append(el('p', 'kort-pris', `Bolle med ost: ${kr(v0.pris)}`));
+  const s0 = aabent(p);
+  if (s0) kn.append(el('p', `aab ${s0.aaben ? 'ja' : 'nej'}`, aabenTekst(s0)));
   kn.append(el('p', 'kort-folk'));
   kt.append(score, kn, delKnap(i, false));
   const kk = el('div', 'kort-knapper');
@@ -491,6 +494,12 @@ const aabnSted = (i, flyt = true, tast = false) => {
     b.type = 'button';
     b.append(ikon('M14.5 6 8.5 12l6 6'), 'Liste');
     b.addEventListener('click', (e) => visListe(e.detail === 0 ? i : null));
+    dele.unshift(b);
+  } else if (fraQ) {
+    const b = el('button', 'tilbage');
+    b.type = 'button';
+    b.append(ikon('M14.5 6 8.5 12l6 6'), 'Din bolle');
+    b.addEventListener('click', (e) => qRes(qVist, e.detail === 0));
     dele.unshift(b);
   }
   ark.classList.toggle('kort-ind', smal.matches);
@@ -789,9 +798,58 @@ const meter = (a, b) => {
 const langt = (m) => (m < 100000 ? afst(m) : `${Math.round(m / 1000).toLocaleString('da')} km`);
 const BYDELE = ['Nørrebro', 'Østerbro', 'Indre by', 'Frederiksberg', 'Amager', 'Vesterbro', 'Nordvest'];
 const omraade = (p) => (BYDELE.includes(p.by) ? p.by : meter(p, { lat: 55.676, lon: 12.568 }) < 15000 ? 'Resten af KBH' : p.by === 'Aarhus' ? 'Aarhus' : p.lat > 54.5 && p.lat < 57.8 && p.lon > 8 && p.lon < 15.2 ? 'Resten af Danmark' : 'Udlandet');
+const KLOK = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Copenhagen', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
+const UGE = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DAGNAVN = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'];
+const NU_ORD = ['abent', 'aben', 'aaben', 'aabent', 'abne', 'aabne'];
+const nu = () => {
+  const d = Object.fromEntries(KLOK.formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { dag: UGE.indexOf(d.weekday), min: +d.hour * 60 + +d.minute };
+};
+const hm = (m) => `${Math.floor(m / 60) % 24 || (m ? 24 : 0)}.${String(m % 60).padStart(2, '0')}`;
+const kl = (m) => (m % 1440 === 0 && m ? 'midnat' : `kl. ${Math.floor(m / 60) % 24}${m % 60 ? `.${String(m % 60).padStart(2, '0')}` : ''}`);
+const aabent = (p, n = nu()) => {
+  if (p.lukket || !p.t) return null;
+  for (const [d, skub] of [[n.dag, 0], [(n.dag + 6) % 7, 1440]]) for (const [a, b] of p.t[d]) if (n.min + skub >= a && n.min + skub < b) return { aaben: true, til: b };
+  for (let k = 0; k < 7; k++) {
+    const fra = p.t[(n.dag + k) % 7].map((v) => v[0]).filter((a) => k || a > n.min).sort((x, y) => x - y)[0];
+    if (fra != null) return { aaben: false, k, dag: (n.dag + k) % 7, fra };
+  }
+  return { aaben: false };
+};
+const aabenTekst = (s, kort) => {
+  if (kort) return !s ? 'åbningstider ukendt' : s.aaben ? `åbent til ${kl(s.til)}` : 'lukket nu';
+  if (!s) return 'Åbningstider ukendt';
+  if (s.aaben) return `Åbent nu, til ${kl(s.til)}`;
+  if (s.fra == null) return 'Lukket';
+  return `Lukket, åbner ${s.k === 0 ? '' : s.k === 1 ? 'i morgen ' : `${DAGNAVN[s.dag]} `}${kl(s.fra)}`;
+};
+const tider = (p) => {
+  const s = aabent(p);
+  if (!s) return el('p', 'aab', 'Åbningstider ukendt');
+  const d = el('details', 'aab');
+  d.append(el('summary', s.aaben ? 'ja' : 'nej', aabenTekst(s)));
+  const ul = el('ul'), idag = nu().dag;
+  p.t.forEach((iv, k) => {
+    const li = el('li', k === idag ? 'idag' : null);
+    li.append(el('span', null, DAGNAVN[k][0].toUpperCase() + DAGNAVN[k].slice(1)), el('span', null, iv.length ? iv.map(([a, b]) => `${hm(a)}-${hm(b)}`).join(', ') : 'Lukket'));
+    ul.append(li);
+  });
+  d.append(ul, el('small', null, 'Fra OpenStreetMap. Helligdage kan afvige.'));
+  return d;
+};
 const NAER = { navn: 'Nær mig' };
+const AABENT = { navn: 'Åbent nu', test: (p) => !p.lukket && aabent(p)?.aaben !== false };
+const underlinje = (tid) => {
+  const n = nu();
+  for (const r of rader) {
+    const p = steder[r.i];
+    r.sub.textContent = [p.by, p.lukket ? 'lukket' : tid ? aabenTekst(aabent(p, n), true) : '', mig ? langt(r.d) : ''].filter(Boolean).join(', ');
+  }
+};
 const CHIPS = [
   NAER,
+  AABENT,
   { navn: 'Score 5+', test: (p) => p.besog[0].bmo >= 5 },
   { navn: 'Under 35 kr.', test: (p) => p.besog[0].pris != null && p.besog[0].pris < 35 },
   ...[...BYDELE, 'Resten af KBH', 'Aarhus', 'Resten af Danmark', 'Udlandet'].map((n) => ({ navn: n, gruppe: 'sted', test: (p) => omraade(p) === n })),
@@ -799,16 +857,17 @@ const CHIPS = [
 ];
 const valgte = new Set();
 const filtrer = (flyt) => {
-  const ord = ren(soeg.value).split(/\s+/).filter(Boolean);
+  const alleOrd = ren(soeg.value).split(/\s+/).filter(Boolean), nuOrd = alleOrd.some((w) => NU_ORD.includes(w)), ord = alleOrd.filter((w) => !NU_ORD.includes(w) && !(nuOrd && w === 'nu'));
   const aktive = CHIPS.filter((c) => c.test && valgte.has(c));
   const vis = new Set();
   for (const r of rader) {
     const p = steder[r.i];
-    r.li.hidden = !(ord.every((w) => r.tekst.includes(w)) && aktive.every((c) => c.test(p)) && !(mig && p.lukket));
+    r.li.hidden = !(ord.every((w) => r.tekst.includes(w)) && aktive.every((c) => c.test(p)) && !(nuOrd && !AABENT.test(p)) && !(mig && p.lukket));
     if (!r.li.hidden) vis.add(r.i);
   }
   const n = vis.size;
-  antal.textContent = !ord.length && !aktive.length ? (mig ? 'Nærmeste først' : 'Højeste BMO-score først') : n ? `${n} ${n === 1 ? 'sted' : 'steder'}` : 'Ingen steder fundet';
+  underlinje(nuOrd || valgte.has(AABENT));
+  antal.textContent = !alleOrd.length && !aktive.length ? (mig ? 'Nærmeste først' : 'Højeste BMO-score først') : n ? `${n} ${n === 1 ? 'sted' : 'steder'}` : 'Ingen steder fundet';
   ryd.hidden = !valgte.size;
   listeKnap.classList.toggle('filter', n < steder.length);
   map.getSource('steder')?.setData(n === steder.length ? punkter : { ...punkter, features: punkter.features.filter((f) => vis.has(f.properties.i)) });
@@ -821,7 +880,7 @@ const filtrer = (flyt) => {
 const sorter = () => {
   raekke = mig ? [...rader].sort((a, b) => a.d - b.d) : rader;
   alle.append(...raekke.map((r) => r.li));
-  for (const r of rader) r.sub.textContent = [steder[r.i].by, steder[r.i].lukket ? 'lukket' : '', mig ? langt(r.d) : ''].filter(Boolean).join(', ');
+  underlinje(valgte.has(AABENT));
 };
 const vaelgChip = (c, knap, knapper) => {
   if (c !== NAER) {
@@ -917,7 +976,15 @@ const lavListe = () => {
     const r = raekke.find((x) => !x.li.hidden);
     if (r) aabnSted(r.i, true, true);
   });
-  listeEl.append(top, alle);
+  const qInd = el('button', 'quiz-ind');
+  qInd.type = 'button';
+  const qImg = el('img');
+  qImg.src = '../assets/bun-3.svg'; qImg.alt = ''; qImg.width = 44; qImg.height = 31;
+  const qT = el('span', 'nv');
+  qT.append(el('b', null, 'Find din bolle'), el('small', null, '6 spørgsmål, én bolle til dig'));
+  qInd.append(qImg, qT, ikon('M9.5 6l6 6-6 6'));
+  qInd.addEventListener('click', (e) => quiz(e.detail === 0));
+  listeEl.append(top, qInd, alle);
 };
 const visListe = (fokus) => {
   if (!listeEl) lavListe();
@@ -950,6 +1017,258 @@ $('#held').addEventListener('click', (e) => {
   if (!ro.matches) e.currentTarget.querySelector('svg').animate({ transform: ['rotate(0deg) scale(1)', 'rotate(200deg) scale(1.25)', 'rotate(360deg) scale(1)'] }, { duration: 650, easing: 'cubic-bezier(.3,1.3,.5,1)' });
   aabnSted(sidst, 'fly');
 });
+
+const sv = (tag, a = {}) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in a) e.setAttribute(k, a[k]);
+  return e;
+};
+const SPM = [
+  { k: 'bolle', q: 'Hvad skal bollen kunne?', svar: [['perfekt', 'Være perfekt. Den er fundamentet'], ['holde', 'Holde sammen på osten'], ['ligeglad', 'Ingenting, den er bare transport']] },
+  { k: 'smor', q: 'Og smørret?', svar: [['tyk', 'Tykt nok til tandaftryk'], ['tynd', 'Et tyndt, pænt lag'], ['ingen', 'Smør? Det opdager jeg ikke']] },
+  { k: 'ost', q: 'Hvilken ost skal på?', svar: [['lagret', 'Lagret og nøddeagtig, som vesterhavsost'], ['knas', 'Gammel ost med knas'], ['mild', 'Mild og klassisk, som danbo'], ['meget', 'Ligeglad, bare der er meget']] },
+  { k: 'kit', q: 'Skal der noget til?', svar: [['kit', 'Kaffe og noget sødt. Hele kittet'], ['kaffe', 'Bare en kop kaffe'], ['nej', 'Nej tak, kun bollen']] },
+  { k: 'pris', q: 'Hvad må den koste?', svar: [['30', 'Under 30 kr.'], ['40', 'Op til 40 kr.'], ['alt', 'Det må den koste']] },
+  { k: 'hvor', q: 'Hvor skal den spises?', svar: [['her', 'Lige her, nær mig'], ['kbh', 'I København'], ['aarhus', 'I Aarhus'], ['dk', 'Hvor som helst i Danmark']] },
+];
+const VAEGT = { bolle: { perfekt: 3, holde: 1.2, ligeglad: 0.4 }, smor: { tyk: 2.5, tynd: 1, ingen: 0.3 }, ost: { lagret: 2, knas: 2, mild: 2, meget: 3 } };
+const OSTE = { lagret: /vesterhav|comte|fyrtarn|ravost|midsommer|havgus|koryfe|hoost|henrykt|sobo/, knas: /knas|krystal|cheddar/, mild: /danbo|havarti|gouda|klovborg|smorost|emment/ };
+const BOLLETYPER = {
+  purist: ['Bollepuristen', 'Du smager forskel på en god og en fantastisk bolle. Bollen er det hele.'],
+  smor: ['Smørelskeren', 'Kan man ikke se tandaftryk, er der for lidt smør.'],
+  ost: ['Ostehovedet', 'For dig er bollen bare en tallerken til osten.'],
+  kit: ['Kittets mester', 'Bolle, kaffe og noget sødt. Det er et måltid, ikke en snack.'],
+  spar: ['Sparebollen', 'Den bedste bolle er den, der efterlader råd til en bolle mere.'],
+  balance: ['Balancekunstneren', 'Bolle, smør og ost skal spille sammen. Ingen må stjæle showet.'],
+};
+const BUNFARVE = { perfekt: '#D9944F', holde: '#E0AA72', ligeglad: '#EBC896' };
+const OSTFARVE = { lagret: '#F7C548', knas: '#F2A93B', mild: '#FBE38E', meget: '#F7C548' };
+let qSvar = {}, qTrin = 0, qMig = null, qTop = [], qVist = 0, qScene = null;
+const bolletype = (s) => {
+  if (s.kit === 'kit') return 'kit';
+  if (s.pris === '30') return 'spar';
+  const e = [['purist', s.bolle === 'perfekt'], ['smor', s.smor === 'tyk'], ['ost', s.ost === 'meget']].filter((x) => x[1]);
+  return e.length === 1 ? e[0][0] : e.length ? 'balance' : 'ost';
+};
+const tegnBolle = (ny) => {
+  const s = qSvar, lag = [];
+  const g = (k, ...børn) => { const e = sv('g', { 'data-k': k }); e.append(...børn); lag.push(e); return e; };
+  const s2 = (a) => ({ class: 's', ...a });
+  g('skygge', sv('ellipse', { cx: 150, cy: 184, rx: 100, ry: 8, class: 'q-skygge' }));
+  if (!s.bolle) g('tom', sv('path', { d: 'M64 146C66 174 102 180 150 180C198 180 234 174 236 146Z', class: 'q-tom' }), sv('path', { d: 'M60 120C60 58 240 58 240 120', class: 'q-tom' }));
+  else g('bolle', sv('path', s2({ d: 'M64 146C66 174 102 180 150 180C198 180 234 174 236 146Z', fill: BUNFARVE[s.bolle] })));
+  const h = { tyk: 12, tynd: 5, ingen: 0 }[s.smor] ?? 0, y0 = 146 - h;
+  if (s.smor && h) g('smor', sv('path', s2({ d: `M62 146L62 ${y0}Q76 ${y0 - 5} 90 ${y0}T118 ${y0}T146 ${y0}T174 ${y0}T202 ${y0}T238 ${y0}L238 146Z`, fill: '#FFE7A0' })));
+  let top = y0;
+  if (s.ost) {
+    const c = y0 - 9, n = s.ost === 'meget' ? 3 : 1, ost = g('ost');
+    for (let k = n - 1; k >= 0; k--) {
+      const y = c - k * 8, dx = [0, 7, -6][k];
+      ost.append(sv('path', s2({ d: `M${58 + dx} ${y}L${242 + dx} ${y}L${256 + dx} ${y + 20}L${232 + dx} ${y + 9}L${70 + dx} ${y + 9}L${46 + dx} ${y + 22}Z`, fill: OSTFARVE[s.ost] })));
+    }
+    const prik = s.ost === 'mild' ? [[90, 4, 2.6], [128, 5, 2.2], [176, 4, 2.8], [214, 5, 2]] : s.ost === 'knas' ? [[78, 3, 1.6], [96, 6, 1.3], [121, 4, 1.7], [139, 6, 1.2], [163, 3, 1.5], [188, 6, 1.6], [207, 4, 1.3], [226, 5, 1.5]] : [[92, 4, 1.6], [134, 5, 1.4], [181, 3, 1.6], [216, 5, 1.3]];
+    for (const [x, dy, r] of prik) ost.append(sv('circle', { cx: x, cy: c - (n - 1) * 8 + dy, r, class: s.ost === 'mild' ? 'q-hul' : 'q-krystal' }));
+    top = c - (n - 1) * 8;
+  }
+  if (s.kit) {
+    const yb = top - 1, bolle = g('top', sv('path', s2({ d: `M60 ${yb}C60 ${yb - 62} 240 ${yb - 62} 240 ${yb}Z`, fill: BUNFARVE[s.bolle] })), sv('path', { d: `M92 ${yb - 26}Q110 ${yb - 40} 136 ${yb - 43}`, class: 'q-glans' }));
+    if (s.bolle !== 'ligeglad') {
+      for (let k = 0; k < 13; k++) {
+        const x = 84 + k * 11 + (k % 2) * 3, y = yb - 46 * (1 - ((x - 150) / 90) ** 2) + 7 + (k % 3) * 4;
+        bolle.append(s.bolle === 'perfekt' ? sv('circle', { cx: x, cy: y, r: 1.5, class: 'q-birkes' }) : sv('ellipse', { cx: x, cy: y, rx: 2.8, ry: 1.4, transform: `rotate(${(k * 37) % 70 - 35} ${x} ${y})`, class: 'q-sesam' }));
+      }
+    }
+    if (s.kit !== 'nej') g('kop', sv('path', s2({ d: 'M8 150h32v24a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z', fill: 'var(--paper)' })), sv('path', s2({ d: 'M40 156a8 8 0 0 1 0 16', fill: 'none' })), sv('path', { d: 'M18 142q-4-5 0-10t0-10M30 142q-4-5 0-10t0-10', class: 'q-damp' }));
+    if (s.kit === 'kit') g('sodt', sv('circle', s2({ cx: 276, cy: 166, r: 17, fill: '#C98A4B' })), sv('path', { d: 'M276 166m-3 0a3 3 0 1 1 6 0a6 6 0 1 1-12 0a9 9 0 1 1 18 0a12 12 0 1 1-24 0', class: 'q-spiral' }));
+    if (s.pris) {
+      const t = sv('text', { x: 271, y: 52, class: 'q-skrift', 'text-anchor': 'middle' });
+      t.textContent = { 30: '< 30 kr.', 40: '< 40 kr.', alt: '∞ kr.' }[s.pris];
+      g('pris', sv('path', { d: `M247 47Q232 ${yb - 40} 214 ${yb - 24}`, class: 'q-snor' }), sv('path', s2({ d: 'M250 34h40a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4h-40l-10-13z', fill: 'var(--paper)' })), sv('circle', { cx: 248, cy: 47, r: 2.4, class: 'q-oje' }), t);
+    }
+    if (s.hvor) {
+      const t = sv('text', { x: 172, y: 25, class: 'q-skrift lys', 'text-anchor': 'middle' });
+      t.textContent = { her: 'Her!', kbh: 'KBH', aarhus: 'Aarhus', dk: 'DK' }[s.hvor];
+      g('hvor', sv('path', { d: `M150 ${yb - 40}V8`, class: 'q-pind' }), sv('path', s2({ d: 'M150 9h48l-8 10 8 10h-48z', fill: '#FF632C' })), t);
+    }
+  }
+  qScene.replaceChildren(...lag);
+  if (!ny || ro.matches) return;
+  const fald = [{ transform: 'translateY(-110px)', opacity: 0 }, { transform: 'translateY(5px) scaleY(.9)', opacity: 1, offset: 0.72 }, { transform: 'none', opacity: 1 }];
+  const ind = { ost: 'top', kit: 'top', pris: 'pris', hvor: 'hvor', bolle: 'bolle', smor: 'smor' }[ny];
+  qScene.querySelector(`[data-k="${ind}"]`)?.animate(fald, { duration: 560, easing: 'cubic-bezier(.3,.8,.4,1)' });
+  if (ny === 'ost') qScene.querySelector('[data-k="ost"]')?.animate(fald, { duration: 560, easing: 'cubic-bezier(.3,.8,.4,1)' });
+  if (ny === 'kit') {
+    qScene.querySelector('[data-k="kop"]')?.animate([{ transform: 'translateX(-70px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 220, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'backwards' });
+    qScene.querySelector('[data-k="sodt"]')?.animate([{ transform: 'translateX(70px) rotate(90deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: 340, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'backwards' });
+  }
+};
+const quizVisning = () => {
+  if (visning === 'liste') listeTop = indhold.scrollTop;
+  if (aktiv >= 0) { aktiv = -1; velg(-1); }
+  visning = 'quiz';
+  fraListe = false;
+  ark.classList.remove('kort-ind', 'som-liste');
+  listeKnap.setAttribute('aria-expanded', 'false');
+  ark.setAttribute('aria-label', 'Find din bolle');
+  if (!inde) history.replaceState(history.state, '', '#find-din-bolle');
+};
+const qHoved = (trin) => {
+  const top = el('div', 'q-top');
+  top.append(el('h2', null, 'Find din bolle'), el('p', 'q-trin', trin));
+  return top;
+};
+const qVis = (ny, tast) => {
+  const sp = SPM[qTrin], wrap = el('section', 'quiz');
+  const bar = el('div', 'q-bar');
+  for (let k = 0; k < SPM.length; k++) bar.append(el('i', k < qTrin ? 'ok' : k === qTrin ? 'nu' : null));
+  const svar = el('div', 'q-svar');
+  sp.svar.forEach(([v, tekst], k) => {
+    if (v === 'her' && !navigator.geolocation) return;
+    const b = el('button', 'q-knap', tekst);
+    b.type = 'button';
+    b.style.setProperty('--vip', `${[-0.8, 0.6, -0.4, 0.9][k]}deg`);
+    b.addEventListener('click', () => qValg(sp.k, v, b));
+    svar.append(b);
+  });
+  wrap.append(qHoved(`${qTrin + 1} af ${SPM.length}`), bar, qScene, el('h3', 'q-spm', sp.q), svar);
+  if (qTrin) {
+    const t = el('button', 'tilbage q-tilbage');
+    t.type = 'button';
+    t.append(ikon('M14.5 6 8.5 12l6 6'), 'Forrige');
+    t.addEventListener('click', () => { qTrin--; delete qSvar[SPM[qTrin].k]; tegnBolle(); qVis(); });
+    wrap.append(t);
+  }
+  if (ark.hidden) indhold.replaceChildren(wrap); else glid(() => indhold.replaceChildren(wrap));
+  tegnBolle(ny);
+  if (tast) svar.querySelector('button')?.focus({ preventScroll: true });
+};
+const sted = () => new Promise((ok, nej) => navigator.geolocation.getCurrentPosition((p) => ok({ lat: p.coords.latitude, lon: p.coords.longitude }), nej, { maximumAge: 300000, timeout: 12000 }));
+const qValg = async (k, v, b) => {
+  if (v === 'her' && !qMig) {
+    b.classList.add('vent');
+    try { qMig = mig || await sted(); } catch (e) {
+      b.classList.remove('vent');
+      b.textContent = 'Vi kunne ikke finde dig. Vælg et sted';
+      b.disabled = true;
+      return;
+    }
+  }
+  if (v !== 'her' && k === 'hvor') qMig = null;
+  qSvar[k] = v;
+  qTrin++;
+  if (qTrin < SPM.length) qVis(k, b.matches(':focus-visible'));
+  else qFind();
+};
+const qPoint = (p) => {
+  const v = p.besog[0], s = qSvar;
+  if (v.bolle == null || v.ost == null || v.smor == null) return null;
+  const w = { bolle: VAEGT.bolle[s.bolle], smor: VAEGT.smor[s.smor], ost: VAEGT.ost[s.ost] };
+  let sum = w.bolle * v.bolle + w.smor * v.smor + w.ost * v.ost, n = w.bolle + w.smor + w.ost;
+  if (s.kit !== 'nej') { sum += 1.2 * (v.kaffe ?? 3.5); n += 1.2; }
+  if (s.kit === 'kit') { sum += 1.2 * (v.sodt ?? 3.5); n += 1.2; }
+  let x = sum / n;
+  const fam = ren(p.besog.map((b) => b.ostetype || '').join(' '));
+  if (OSTE[s.ost]) x += OSTE[s.ost].test(fam) ? 0.45 : fam.trim() ? -0.25 : 0;
+  const max = { 30: 30, 40: 40 }[s.pris];
+  if (max) x -= v.pris == null ? 0.15 : Math.max(0, v.pris - max) * 0.07;
+  if (qMig) x -= Math.min(meter(qMig, p) / 1000, 12) * 0.1;
+  return x;
+};
+const qFind = () => {
+  const fra = { kbh: (p) => BYDELE.includes(p.by) || omraade(p) === 'Resten af KBH', aarhus: (p) => p.by === 'Aarhus', dk: (p) => omraade(p) !== 'Udlandet', her: (p) => meter(qMig, p) < 25000 }[qSvar.hvor];
+  const aabne = steder.map((_, i) => i).filter((i) => !steder[i].lukket && omraade(steder[i]) !== 'Udlandet');
+  let pulje = aabne.filter((i) => fra(steder[i]));
+  if (pulje.length < 3) pulje = aabne;
+  qTop = pulje.map((i) => ({ i, x: qPoint(steder[i]) })).filter((r) => r.x != null).sort((a, b) => b.x - a.x).slice(0, 3);
+  const wrap = el('section', 'quiz q-leder');
+  wrap.append(qHoved('Et øjeblik'), qScene, el('h3', 'q-spm', `Vi smager os igennem ${pulje.length} boller`));
+  glid(() => indhold.replaceChildren(wrap));
+  tegnBolle('hvor');
+  if (ro.matches) return qRes(0);
+  qScene.animate({ transform: ['rotate(0)', 'rotate(-5deg) scale(1.04)', 'rotate(5deg) scale(1.06)', 'rotate(-4deg) scale(1.04)', 'rotate(3deg)', 'rotate(0)'] }, { duration: 1300, delay: 450, easing: 'ease-in-out' }).finished.then(() => qRes(0));
+};
+const qGrunde = (p) => {
+  const v = p.besog[0], s = qSvar, g = [`BMO-score ${tal(v.bmo)}`];
+  if (s.bolle === 'perfekt') g.push(`Bollen fik ${tal(v.bolle)} af 6`);
+  if (s.smor === 'tyk') g.push(`Smørret fik ${tal(v.smor)} af 6`);
+  const ost = p.besog.find((b) => b.ostetype)?.ostetype;
+  g.push(ost && s.ost !== 'meget' ? `Med ${ost}` : `Osten fik ${tal(v.ost)} af 6`);
+  if (s.kit === 'kit' && v.kit != null) g.push(`Hele kittet fik ${tal(v.kit)}`);
+  if (v.pris != null && s.pris !== 'alt') g.push(`Koster ${kr(v.pris)}`);
+  if (qMig) g.push(`${langt(meter(qMig, p))} fra dig`);
+  return g.slice(0, 4);
+};
+const konfetti = (fra) => {
+  if (ro.matches) return;
+  const r = fra.getBoundingClientRect(), box = el('div', 'konfetti');
+  document.body.append(box);
+  const farver = ['#FFB43F', '#FF632C', '#FFE7A0', '#F7C548', '#2B1D14', '#D9944F'];
+  for (let n = 0; n < 48; n++) {
+    const d = el('i', n % 3 ? null : 'tri');
+    d.style.background = farver[n % farver.length];
+    d.style.left = `${r.left + r.width / 2}px`;
+    d.style.top = `${r.top + r.height / 2}px`;
+    box.append(d);
+    const a = Math.random() * Math.PI * 2, v = 110 + Math.random() * 230;
+    d.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * v}px,${Math.sin(a) * v - 90}px) rotate(${Math.random() * 540}deg)`, opacity: 1, offset: 0.5 }, { transform: `translate(${Math.cos(a) * v * 1.25}px,${Math.sin(a) * v + 280}px) rotate(${Math.random() * 900}deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' });
+  }
+  setTimeout(() => box.remove(), 2400);
+};
+const qRes = (k, tast) => {
+  quizVisning();
+  qVist = k;
+  const r = qTop[k];
+  if (!r) return quiz();
+  const p = steder[r.i], pct = Math.max(41, Math.min(99, Math.round(36 + r.x * 11))), T = BOLLETYPER[bolletype(qSvar)];
+  const wrap = el('section', 'quiz q-res');
+  const scene = el('div', 'q-res-scene');
+  const maerke = el('b', 'q-maerke');
+  maerke.append(el('span', null, `${pct} %`), el('small', null, 'match'));
+  scene.append(qScene, maerke);
+  const navn = el('h2', 'q-navn', p.navn);
+  const hvorfor = el('ul', 'fakta');
+  for (const t of qGrunde(p)) hvorfor.append(el('li', null, t));
+  const type = el('div', 'q-type');
+  type.append(el('small', null, 'Din bolletype'), el('b', null, T[0]), el('p', null, T[1]));
+  const knapper = el('div', 'tak-knapper');
+  const vis = el('button', 'ig', 'Vis på kortet');
+  vis.type = 'button';
+  vis.addEventListener('click', (e) => aabnSted(r.i, 'fly', e.detail === 0));
+  knapper.append(vis);
+  if (qTop.length > 1) {
+    const naeste = el('button', 'ig alt', k < qTop.length - 1 ? 'Næste bud' : 'Første bud');
+    naeste.type = 'button';
+    naeste.addEventListener('click', (e) => qRes((k + 1) % qTop.length, e.detail === 0));
+    knapper.append(naeste);
+  }
+  const del = el('button', 'ig alt', 'Del');
+  del.type = 'button';
+  del.addEventListener('click', async () => {
+    const tekst = `Jeg er ${T[0].toLocaleLowerCase('da')}, og min bolle med ost er ${p.navn}. Find din:`, url = `${location.origin}/kort/#find-din-bolle`;
+    try { if (navigator.share) { await navigator.share({ title: 'Find din bolle', text: tekst, url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(`${tekst} ${url}`); del.textContent = 'Kopieret'; setTimeout(() => { del.textContent = 'Del'; }, 1800); } catch (e) {}
+  });
+  const igen = el('button', 'tilbage q-igen');
+  igen.type = 'button';
+  igen.append(ikon('M4 12a8 8 0 1 0 2.4-5.7', 'M4 4v4.5h4.5'), 'Tag quizzen igen');
+  igen.addEventListener('click', () => quiz(true));
+  knapper.append(del);
+  wrap.append(qHoved(k ? `Bud ${k + 1} af ${qTop.length}` : 'Resultat'), scene, el('p', 'q-kicker', k ? 'Et andet godt bud' : 'Din bolle er'), navn, el('p', 'sub', [p.by, qMig ? `${langt(meter(qMig, p))} væk` : ''].filter(Boolean).join(', ')), hvorfor, type, knapper, igen);
+  glid(() => indhold.replaceChildren(wrap));
+  aabnArk();
+  if (!ro.matches) maerke.animate([{ transform: 'scale(0) rotate(-40deg)' }, { transform: 'scale(1.15) rotate(10deg)', offset: 0.7 }, { transform: 'rotate(8deg)' }], { duration: 650, delay: 150, easing: 'cubic-bezier(.3,1.2,.5,1)', fill: 'backwards' });
+  if (!k) { lager('bmo-bolletype', { type: bolletype(qSvar), typeNavn: T[0], typeTekst: T[1], navn: p.navn, slug: p.slug, pct, dato: new Date().toISOString().slice(0, 10) }); requestAnimationFrame(() => konfetti(navn)); }
+  if (tast) vis.focus({ preventScroll: true });
+};
+const quiz = (tast) => {
+  qSvar = {};
+  qTrin = 0;
+  qMig = null;
+  if (!qScene) qScene = sv('svg', { viewBox: '0 0 300 196', class: 'q-scene', 'aria-hidden': 'true' });
+  quizVisning();
+  qVis(null, tast);
+  aabnArk();
+};
 
 map.on('click', 'boller', (e) => {
   const f = e.features[0];
@@ -1030,11 +1349,16 @@ const tidKredit = () => {
   map.once('movestart', () => { clearTimeout(t); fold(false); });
 };
 const fraHash = () => SLUG.indexOf(decodeURIComponent(location.hash.slice(1)).toLowerCase());
-addEventListener('hashchange', () => { const i = fraHash(); if (i >= 0) aabnSted(i, 'fly'); });
+addEventListener('hashchange', () => {
+  if (location.hash === '#find-din-bolle') { if (visning !== 'quiz') quiz(); return; }
+  const i = fraHash();
+  if (i >= 0) aabnSted(i, 'fly');
+});
 map.once('load', () => {
   root.classList.add('klar');
   const h = inde ? -1 : fraHash();
   if (h >= 0) aabnSted(h, 'fly');
+  else if (!inde && location.hash === '#find-din-bolle') quiz();
   if (inde) parent.postMessage('kort-klar', location.origin);
   else tidKredit();
 });

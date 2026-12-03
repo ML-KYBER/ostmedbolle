@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F9F3E8">
+<title>Bolleindekset: hvad koster en bolle med ost?</title>
+<meta name="description" content="Prisen på en bolle med ost fra 2022 til i dag, målt med Bolle med Osts egne besøg og sammenholdt med Danmarks Statistik.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/app-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BMO">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ostmedbolle.dk/indeks/">
+<meta property="og:site_name" content="Bolle med Ost">
+<meta property="og:locale" content="da_DK">
+<meta property="og:title" content="Bolleindekset">
+<meta property="og:description" content="Hvad koster en bolle med ost, og er den blevet dyrere?">
+<meta property="og:image" content="https://ostmedbolle.dk/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="indeks.css?v=1">
+<script src="../kort/tema.js"></script>
+</head>
+<body>
+<header class="topbar">
+<a class="hjem" href="/" aria-label="Til forsiden"><img src="../assets/bmo-logo.webp" width="48" height="48" alt=""></a>
+<nav aria-label="Mere fra Bolle med Ost"><a href="../kort/">Kortet</a><a href="../wrapped/">Bolle Wrapped</a></nav>
+</header>
+<main>
+<section class="hero">
+<p class="kicker">Bolle med Ost præsenterer</p>
+<h1>Bolleindekset</h1>
+<p class="lead">Hvad koster en bolle med ost, og er den blevet dyrere? Tallene er Bolle med Osts egne besøg i Danmark, holdt op mod Danmarks Statistik.</p>
+<div class="hero-tal">
+<div class="sticker"><b id="typisk"></b><span>typisk pris</span></div>
+<p id="spaend"></p>
+</div>
+</section>
+
+<section class="blok" aria-labelledby="tjek-h">
+<h2 id="tjek-h">Tjek din bolle</h2>
+<p class="forklar">Hvad gav du for din sidste bolle med ost? Træk i bollen, og se hvor den ligger blandt alle de boller, Bolle med Ost har betalt for.</p>
+<div class="tjek">
+<div class="tjek-styr">
+<button class="trin" type="button" id="minus" aria-label="1 kr. mindre">−</button>
+<output id="din-pris" for="pris"></output>
+<button class="trin" type="button" id="plus" aria-label="1 kr. mere">+</button>
+</div>
+<input id="pris" type="range" min="15" max="100" step="1" value="40" aria-label="Din pris i kroner">
+<div class="graf" id="tjek-graf"></div>
+<p class="dom" id="tjek-dom" aria-live="polite"></p>
+</div>
+</section>
+
+<section class="blok" aria-labelledby="tid-h">
+<h2 id="tid-h"></h2>
+<p class="forklar" id="tid-forklar"></p>
+<ul class="forklaring" aria-label="Forklaring">
+<li><i class="f-median"></i>Typisk pris det år</li>
+<li><i class="f-ref"></i>Hvis bollen havde fulgt alle priser</li>
+<li><i class="f-prik"></i>Ét besøg</li>
+</ul>
+<div class="graf" id="tid-graf"></div>
+</section>
+
+<section class="blok" aria-labelledby="ing-h">
+<h2 id="ing-h"></h2>
+<p class="forklar" id="ing-forklar"></p>
+<div class="bjaelker" id="ing"></div>
+<p class="note" id="kit"></p>
+</section>
+
+<section class="blok" aria-labelledby="omr-h">
+<h2 id="omr-h"></h2>
+<p class="forklar">Den typiske pris i hvert område. Hver prik er ét besøg, stregen er den typiske pris.</p>
+<div class="omr" id="omr"></div>
+</section>
+
+<section class="blok" aria-labelledby="vaerdi-h">
+<h2 id="vaerdi-h"></h2>
+<p class="forklar" id="vaerdi-forklar"></p>
+<div class="graf" id="vaerdi-graf"></div>
+<h3>De billigste 5'ere</h3>
+<p class="forklar">Boller med en BMO-score på 5 eller mere, billigste først.</p>
+<ol class="femmere" id="femmere"></ol>
+</section>
+
+<section class="blok metode" aria-labelledby="metode-h">
+<h2 id="metode-h">Sådan har vi regnet</h2>
+<ul>
+<li>Priserne er dem, Bolle med Ost betalte på besøgsdagen. Kun steder i Danmark er med, og kun besøg med en kendt pris.</li>
+<li>Typisk pris er medianen: den midterste pris, når alle er stillet op i rækkefølge. Den lader sig ikke trække af en enkelt meget dyr eller billig bolle.</li>
+<li>Hvert år er det andre bagerier, der er besøgt. Prisudviklingen viser derfor både, at boller bliver dyrere, og hvor Bolle med Ost har spist. Kun to steder er besøgt to gange.</li>
+<li>År med under 10 besøg er usikre og er vist stiplet. Sammenligningen over tid bruger kun år med mindst 10 besøg.</li>
+<li id="kilde"></li>
+</ul>
+<details class="tabel">
+<summary>Se alle tallene</summary>
+<div class="rul"><table id="tabel"></table></div>
+</details>
+</section>
+</main>
+<footer class="fod">
+<p>Et skoleprojekt til Bolle med Ost. <a href="/">Til forsiden</a></p>
+</footer>
+<div class="tip" id="tip" role="status" hidden></div>
+<script type="module" src="indeks.js?v=1"></script>
+</body>
+</html>

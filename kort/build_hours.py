@@ -57,7 +57,7 @@ def parse(oh):
         else:
             iv = []
             for t in re.split(r'\s*,\s*', rest):
-                tm = re.fullmatch(r'(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})', t)
+                tm = re.fullmatch(r'(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})', t)
                 if not tm:
                     return None
                 a, b = int(tm[1]) * 60 + int(tm[2]), int(tm[3]) * 60 + int(tm[4])
