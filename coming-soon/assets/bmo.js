@@ -959,7 +959,7 @@
     snd.init();
     if (spaceOn) { snd.init().then(breathe); return; }
     if (mode === 'idle') {
-      if (e.key === 'Escape' && privOn) { privClose(true); return; }
+      if (e.key === 'Escape' && privOn) { privClose(privKb); return; }
       if (e.key === 'Escape' && inl) { kbd = true; tab(null); return; }
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         typed = (typed + e.key.toLowerCase()).slice(-3);
@@ -1307,7 +1307,7 @@
   playBtn.addEventListener('click', e => (kbd = !e.detail, inl === arcade) ? tab(null) : openArcade());
 
   const polBtn = $('.pol'), privEl = $('#privat'), privH = $('#privat-h');
-  let privOn = false, privT = 0;
+  let privOn = false, privKb = false, privT = 0;
   const privFit = () => {
     const L = logo.offsetHeight, k = 0.3889, m = crew.main.getBoundingClientRect().top + scrollY, pad = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
     logo.style.setProperty('--k', String(k));
@@ -1361,7 +1361,7 @@
     privEl.classList.add('out');
     privT = setTimeout(done, 300);
   };
-  polBtn.addEventListener('click', privOpen);
+  polBtn.addEventListener('click', e => { privKb = !e.detail; privOpen(); });
   $('.retur').addEventListener('click', e => privClose(!e.detail));
   addEventListener('resize', () => { if (privOn) privFit(); });
 

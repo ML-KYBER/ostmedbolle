@@ -149,6 +149,8 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .mode.busy :is(.sun,.moon){opacity:0;transform:rotate(-120deg) scale(.3)}
 .insta circle{fill:var(--paper)}
 .insta .prik{fill:currentColor;stroke:none}
+.dark .mode{color:var(--cheese)}
+.dark .insta .prik{fill:var(--paper)}
 .hud{position:fixed;inset:0 0 auto;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.75rem;padding:max(1rem,env(safe-area-inset-top)) 1.25rem 0}
 .x,.snd,.shut{width:2.75rem;height:2.75rem;border-radius:50%;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:400 1.6rem/1 'DM Sans',system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;padding:0}
 .snd{position:fixed;top:max(1rem,env(safe-area-inset-top));right:1.25rem;z-index:4}
@@ -384,6 +386,7 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 .privat-ind main .actions,.privat-ind footer{opacity:0;translate:0 1rem;visibility:hidden;transition:opacity .3s,translate .4s,visibility 0s .4s}
 .privat-ud main .actions,.privat-ud footer{transition:opacity .6s .55s,translate .8s .55s cubic-bezier(.2,.8,.2,1)}
 .pol .flueben{fill:none}
+.dark .pol .flueben{stroke:var(--paper)}
 @media (prefers-reduced-motion:reduce){.privat-ind main .actions,.privat-ind footer,.privat-ud main .actions,.privat-ud footer{transition:none}}
 </style>
 </head>
@@ -517,6 +520,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=50" defer></script>
+<script src="assets/bmo.js?v=51" defer></script>
 </body>
 </html>

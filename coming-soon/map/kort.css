@@ -128,7 +128,7 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .nv small{font-size:.8rem;color:var(--ink-soft)}
 .pt{flex:none;min-width:2.6rem;padding:.2rem .5rem;font-size:.85rem;font-weight:700;text-align:center;color:var(--on);background:var(--orange);border:2px solid var(--ink);border-radius:999px;box-shadow:2px 2px 0 var(--ink)}
 @media (max-width:59rem){
-.kredit{bottom:calc(max(.75rem,env(safe-area-inset-bottom)) + 3.35rem + 4px)}
+.kredit{left:50%;right:auto;translate:-50% 0;bottom:calc(max(.75rem,env(safe-area-inset-bottom)) + 3.35rem + 4px)}
 }
 @media (max-width:40rem){
 .top{padding:.3rem .9rem .3rem .3rem;gap:.55rem}
