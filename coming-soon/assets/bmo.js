@@ -1605,7 +1605,7 @@
   };
   const slukPortal = async (under, af) => {
     portal.style.background = getComputedStyle(under).backgroundColor;
-    await new Promise(ok => setTimeout(ok, 300));
+    await new Promise(ok => setTimeout(ok, 500));
     af();
     portal.style.background = '';
   };
