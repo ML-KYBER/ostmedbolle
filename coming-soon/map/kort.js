@@ -1,5 +1,5 @@
 import { Map as Kort, addProtocol, setTrustedTypesPolicy } from './lib/maplibre-gl.mjs';
-import { lag } from './stil.js?v=1';
+import { lag } from './stil.js?v=2';
 import { steder, punkter, stationer } from './steder.js?v=2';
 
 const WORKER = '/map/lib/maplibre-gl-worker.mjs';
@@ -186,6 +186,52 @@ const tegnStation = (kode) => {
   return g.getImageData(0, 0, c.width, c.height);
 };
 
+const tilfaeldig = (frø) => () => (frø = (frø * 16807) % 2147483647) / 2147483647;
+const rundt = (S, tegn) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) tegn(dx, dy); };
+const tegnPapir = (nat) => {
+  const S = 256, [c, g] = lærred(S, S), r = tilfaeldig(7);
+  const blæk = nat ? '237,239,250' : '107,90,76';
+  for (let k = 0; k < 7; k++) {
+    const x = r() * S, y = r() * S, rad = 30 + r() * 50, a = (nat ? 0.012 : 0.022) * (0.5 + r());
+    rundt(S, (dx, dy) => {
+      const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, rad);
+      gr.addColorStop(0, `rgba(${blæk},${a})`); gr.addColorStop(1, `rgba(${blæk},0)`);
+      g.fillStyle = gr; g.fillRect(x + dx - rad, y + dy - rad, rad * 2, rad * 2);
+    });
+  }
+  for (let k = 0; k < 2600; k++) {
+    const x = r() * S, y = r() * S, w = 0.4 + r() * 0.8, a = (nat ? 0.025 : 0.04) + r() * (nat ? 0.035 : 0.06);
+    g.fillStyle = `rgba(${blæk},${a})`;
+    rundt(S, (dx, dy) => g.fillRect(x + dx, y + dy, w, w));
+  }
+  g.lineCap = 'round'; g.lineWidth = 0.45;
+  for (let k = 0; k < 40; k++) {
+    const x = r() * S, y = r() * S, v = r() * Math.PI, l = 4 + r() * 9, b = (r() - 0.5) * 4, a = (nat ? 0.04 : 0.07) * (0.6 + r() * 0.8);
+    const ex = Math.cos(v) * l, ey = Math.sin(v) * l;
+    g.strokeStyle = `rgba(${blæk},${a})`;
+    rundt(S, (dx, dy) => {
+      g.beginPath(); g.moveTo(x + dx, y + dy);
+      g.quadraticCurveTo(x + dx + ex / 2 - ey * b / l, y + dy + ey / 2 + ex * b / l, x + dx + ex, y + dy + ey); g.stroke();
+    });
+  }
+  return g.getImageData(0, 0, c.width, c.height);
+};
+const tegnSkrav = (nat) => {
+  const S = 48, [c, g] = lærred(S, S), r = tilfaeldig(11);
+  const blæk = nat ? '157,186,136' : '104,136,64';
+  g.lineCap = 'round';
+  for (let k = 0; k < S; k += 6) {
+    let t = r() * 4;
+    while (t < S) {
+      const l = 7 + r() * 16, e = Math.min(S, t + l), a = (nat ? 0.13 : 0.26) + r() * (nat ? 0.1 : 0.14);
+      g.strokeStyle = `rgba(${blæk},${a})`; g.lineWidth = 0.7 + r() * 0.35;
+      rundt(S, (dx, dy) => { g.beginPath(); g.moveTo(t + dx, t + k + dy); g.lineTo(e + dx, e + k + dy); g.stroke(); });
+      t = e + 1.5 + r() * 3;
+    }
+  }
+  return g.getImageData(0, 0, c.width, c.height);
+};
+
 const ramme = (liste) => liste.reduce((b, p) => [[Math.min(b[0][0], p.lon), Math.min(b[0][1], p.lat)], [Math.max(b[1][0], p.lon), Math.max(b[1][1], p.lat)]], [[180, 90], [-180, -90]]);
 const KBH = [[12.515, 55.655], [12.61, 55.715]];
 const ALT = ramme(steder);
@@ -253,6 +299,8 @@ map.setMissingStyleImageResolver((id) => {
     map.addImage(id, tegnBunke(+id.slice(1)), { pixelRatio: PR });
   } else if (id[0] === 't') {
     map.addImage(id, tegnStation(id.slice(1)), { pixelRatio: PR });
+  } else if (id[0] === 'm') {
+    map.addImage(id, (id.startsWith('mpapir') ? tegnPapir : tegnSkrav)(id.endsWith('nat')), { pixelRatio: PR });
   }
 });
 

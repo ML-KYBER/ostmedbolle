@@ -41,13 +41,89 @@ const NAT = {
   landcover: { barren: '#1E2643', farmland: '#1D2542', forest: '#1F2D45', glacier: '#2A3456', grassland: '#1E2A44', scrub: '#1E2B45', urban_area: '#1F2744' },
 };
 
+const HAAND = {
+  dag: {
+    kyst: '#6A9CB5', bolge: ['#9FC8DB', '#AFD1E1'],
+    kant: ['interpolate', ['linear'], ['zoom'], 10, '#E3C48F', 14, '#A87D4E'],
+    kantMotorvej: ['interpolate', ['linear'], ['zoom'], 8, '#DDA25A', 14, '#8F5E2E'],
+    hus: '#C2A47E', spor: '#A08A6C',
+    omrade: '#8E5E3A', vand: '#3E7795', park: '#5F7D3B', parkGlod: '#F9F3E8',
+    papir: 'mpapir-dag', skrav: 'mskrav-dag',
+  },
+  nat: {
+    kyst: '#56629A', bolge: ['#222B50', '#1C2444'],
+    kant: ['interpolate', ['linear'], ['zoom'], 10, '#2C3560', 14, '#5D6699'],
+    kantMotorvej: ['interpolate', ['linear'], ['zoom'], 8, '#3A4180', 14, '#7B7FD6'],
+    hus: '#3A4672', spor: '#56618F',
+    omrade: '#B8AEFF', vand: '#8D9AD6', park: '#9DBA88', parkGlod: '#1B2440',
+    papir: 'mpapir-nat', skrav: 'mskrav-nat',
+  },
+};
+
+const UDEN = new Set((process.env.UDEN || '').split(',').filter(Boolean));
+const DEL = { skrift: !UDEN.has('skrift'), vand: !UDEN.has('vand'), veje: !UDEN.has('veje'), papir: !UDEN.has('papir') };
+const HAND = 'Caveat Brush Regular';
+const SKRIFT = new Set(['places_subplace', 'places_locality', 'places_region', 'places_country', 'water_label_ocean', 'water_label_lakes', 'water_waterway_label', 'earth_label_islands']);
+const KANT = new Set(['roads_major_casing_late', 'roads_major_casing_early', 'roads_link_casing', 'roads_bridges_major_casing', 'roads_bridges_link_casing']);
+const KANT_MV = new Set(['roads_highway_casing_late', 'roads_highway_casing_early', 'roads_bridges_highway_casing']);
+const GRON = ['national_park', 'park', 'cemetery', 'protected_area', 'nature_reserve', 'forest', 'golf_course', 'wood', 'garden'];
+const PARKER = ['park', 'garden', 'cemetery', 'nature_reserve', 'forest', 'zoo', 'golf_course', 'national_park'];
+const VAND = ['all', ['==', ['geometry-type'], 'Polygon'], ['!', ['in', ['get', 'kind'], ['literal', ['swimming_pool', 'fountain']]]]];
+const zoom = (...stop) => ['interpolate', ['linear'], ['zoom'], ...stop];
+
 const FONTS = { regular: 'Noto Sans Regular', bold: 'Noto Sans Medium', italic: 'Noto Sans Italic' };
 const DROP = new Set(['roads_oneway', 'roads_shields', 'pois', 'address_label']);
 const LITE = new Set(['earth', 'landcover', 'landuse_park', 'landuse_urban_green', 'water', 'water_river', 'roads_minor', 'roads_major', 'roads_highway', 'roads_rail', 'boundaries_country', 'boundaries', 'water_label_ocean', 'earth_label_islands', 'water_label_lakes', 'places_subplace', 'places_region', 'places_locality', 'places_country']);
 const NAME = ['coalesce', ['get', 'name:da'], ['get', 'name:en'], ['get', 'name']];
 
-const fix = (l) => {
+const ekstra = (h) => {
+  const foer = {}, efter = {};
+  if (DEL.papir) {
+    foer.water = [
+      { id: 'papir', type: 'fill', 'source-layer': 'earth', filter: ['==', '$type', 'Polygon'], paint: { 'fill-pattern': h.papir } },
+      { id: 'skravering', type: 'fill', 'source-layer': 'landuse', minzoom: 10, filter: ['in', 'kind', ...GRON], paint: { 'fill-pattern': h.skrav, 'fill-opacity': zoom(10, 0, 12, 1) } },
+    ];
+    efter.buildings = [
+      { id: 'huskant', type: 'line', 'source-layer': 'buildings', minzoom: 14.5, filter: ['in', 'kind', 'building', 'building_part'], layout: { 'line-join': 'round' }, paint: { 'line-color': h.hus, 'line-width': zoom(15, 0.5, 18, 1), 'line-opacity': zoom(14.5, 0, 15.5, 0.85) } },
+    ];
+  }
+  if (DEL.vand) {
+    efter.water = [
+      { id: 'bolge2', type: 'line', 'source-layer': 'water', filter: VAND, layout: { 'line-join': 'round' }, paint: { 'line-color': h.bolge[1], 'line-width': 0.8, 'line-offset': zoom(3, 3, 10, 5.5, 14, 7.5, 18, 9.5), 'line-opacity': zoom(3, 0.5, 12, 0.9) } },
+      { id: 'bolge1', type: 'line', 'source-layer': 'water', filter: VAND, layout: { 'line-join': 'round' }, paint: { 'line-color': h.bolge[0], 'line-width': 0.9, 'line-offset': zoom(3, 1.8, 10, 3, 14, 4, 18, 5), 'line-opacity': zoom(3, 0.6, 12, 1) } },
+      { id: 'kyst', type: 'line', 'source-layer': 'water', filter: ['==', ['geometry-type'], 'Polygon'], layout: { 'line-join': 'round' }, paint: { 'line-color': h.kyst, 'line-width': zoom(3, 0.5, 10, 0.8, 14, 1.1, 18, 1.6) } },
+    ];
+  }
+  if (DEL.veje) {
+    efter.roads_rail = [
+      { id: 'sveller', type: 'line', 'source-layer': 'roads', minzoom: 12.5, filter: ['all', ['==', 'kind', 'rail'], ['!has', 'is_tunnel']], paint: { 'line-color': h.spor, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 12.5, 3, 18, 8], 'line-dasharray': [0.2, 2], 'line-opacity': zoom(12.5, 0, 13.5, 0.7) } },
+    ];
+  }
+  if (DEL.skrift) {
+    efter.water_label_lakes = [
+      { id: 'parknavne', kun: 'detalje', type: 'symbol', 'source-layer': 'pois', minzoom: 13, filter: ['all', ['in', ['get', 'kind'], ['literal', PARKER]], ['>=', ['zoom'], ['coalesce', ['get', 'min_zoom'], 15]]], layout: { 'symbol-sort-key': ['coalesce', ['get', 'min_zoom'], 15], 'text-field': NAME, 'text-font': [HAND], 'text-size': zoom(13, 12, 16, 15), 'text-max-width': 7, 'text-padding': 6 }, paint: { 'text-color': h.park, 'text-halo-color': h.parkGlod, 'text-halo-width': 1.4, 'text-halo-blur': 0.4 } },
+    ];
+  }
+  return { foer, efter };
+};
+
+const fix = (l, h) => {
   const lay = l.layout ? { ...l.layout } : undefined;
+  const paint = l.paint ? { ...l.paint } : undefined;
+  if (DEL.skrift && SKRIFT.has(l.id)) {
+    lay['text-font'] = [HAND];
+    lay['text-letter-spacing'] = 0;
+    paint['text-halo-width'] = 1.4;
+    paint['text-halo-blur'] = 0.4;
+  }
+  if (DEL.veje && KANT.has(l.id)) paint['line-color'] = h.kant;
+  if (DEL.veje && KANT_MV.has(l.id)) paint['line-color'] = h.kantMotorvej;
+  if (DEL.veje && l.id === 'roads_rail') {
+    delete paint['line-dasharray'];
+    paint['line-color'] = h.spor;
+    paint['line-opacity'] = 0.85;
+    paint['line-width'] = ['interpolate', ['exponential', 1.6], ['zoom'], 8, 0.3, 12, 0.8, 18, 2];
+  }
   if (lay) {
     if ('text-field' in lay) lay['text-field'] = NAME;
     for (const k of Object.keys(lay)) if (k.startsWith('icon-')) delete lay[k];
@@ -57,27 +133,34 @@ const fix = (l) => {
       lay['text-font'] = [FONTS.bold];
       lay['text-size'] = ['interpolate', ['linear'], ['zoom'], 11, 12, 14, 15, 16, 17];
     }
-    if (l.id === 'places_locality') lay['text-font'] = [FONTS.bold];
+    if (l.id === 'places_locality' && !DEL.skrift) lay['text-font'] = [FONTS.bold];
     if (['places_country', 'places_region', 'water_label_ocean', 'water_label_lakes', 'earth_label_islands', 'water_waterway_label'].includes(l.id)) {
       lay['text-transform'] = 'none';
       lay['text-letter-spacing'] = 0;
     }
   }
-  return { ...l, ...(lay ? { layout: lay } : {}) };
+  return { ...l, ...(lay ? { layout: lay } : {}), ...(paint ? { paint } : {}) };
 };
 
-const build = (flavor) => {
-  const base = layers('src', { ...flavor, ...FONTS }, { lang: 'da' }).filter((l) => !DROP.has(l.id)).map(fix);
+const build = (flavor, h) => {
+  const farver = DEL.skrift ? { ...flavor, subplace_label: h.omrade, ocean_label: h.vand } : flavor;
+  const base = layers('src', { ...farver, ...FONTS }, { lang: 'da' }).filter((l) => !DROP.has(l.id)).map((l) => fix(l, h));
+  const { foer, efter } = ekstra(h);
   const out = [base.find((l) => l.id === 'background')];
   for (const [src, lite] of [['verden', true], ['region', true], ['detalje', false]]) {
+    const laeg = (liste) => {
+      for (const { kun, ...x } of liste || []) if (!kun || kun === src) out.push({ ...x, id: `${src}-${x.id}`, source: src });
+    };
     for (const l of base) {
       if (l.id === 'background' || (lite && !LITE.has(l.id))) continue;
+      laeg(foer[l.id]);
       out.push({ ...l, id: `${src}-${l.id}`, source: src });
+      laeg(efter[l.id]);
     }
   }
   return out;
 };
 
-const stil = { dag: build(DAG), nat: build(NAT) };
+const stil = { dag: build(DAG, HAAND.dag), nat: build(NAT, HAAND.nat) };
 writeFileSync(OUT, `export const lag = ${JSON.stringify(stil)};\n`);
 console.log(stil.dag.length, 'layers per theme,', Math.round(JSON.stringify(stil).length / 1024), 'KB');
