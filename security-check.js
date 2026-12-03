@@ -22,6 +22,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const errs = [];
     p.on('pageerror', e => errs.push('pageerror ' + e.message));
     p.on('console', m => { if (/security policy|refused|blocked|trusted|TrustedHTML|TrustedScript/i.test(m.text()) || m.type() === 'error') errs.push('console ' + m.text().slice(0, 160)); });
+    const shut = async (id, knap) => p.click((await p.locator(`${id} .shut`).isVisible()) ? `${id} .shut` : knap);
     const vio = async tag => { const v = await p.evaluate(() => window.__csp.splice(0)); if (v.length) errs.push(`${tag}: ${v.join(' | ')}`); };
     await p.goto(URL, { referer: URL + 'pitch/' });
     await wait(1200);
@@ -33,7 +34,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await p.click('main .song'); await p.waitForSelector('#sange[open]'); await wait(1000);
     await p.click('.track >> nth=0'); await wait(1800);
     out.push(`${id} song playing: ${await p.$eval('.track >> nth=0', e => e.getAttribute('aria-pressed'))}`);
-    await p.click('.track >> nth=0'); await p.click('#sange .shut'); await wait(800);
+    await p.click('.track >> nth=0'); await shut('#sange', 'main .song'); await wait(800);
     await vio('front+songs');
     for (const g of ['fang', 'slange', 'ost', 'vende', 'brud']) {
       if (!(await p.$('#spil[open]'))) { await p.click('main .play'); await p.waitForSelector('#spil[open]'); await wait(1000); }
@@ -45,7 +46,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       if (await p.$('.over:not([hidden])')) { await p.click('.back'); continue; }
       await p.click('.hud .x'); await p.waitForSelector('.pause:not([hidden])'); await p.click('.quit'); await p.waitForSelector('#spil[open]');
     }
-    await p.click('#spil .shut'); await wait(800);
+    await shut('#spil', 'main .play'); await wait(800);
     await p.keyboard.type('bmo'); await wait(1500);
     out.push(`${id} disco on: ${await p.evaluate(() => document.documentElement.classList.contains('disco'))}`);
     await vio('disco');
