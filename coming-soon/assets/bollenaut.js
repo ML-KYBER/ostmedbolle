@@ -429,7 +429,7 @@ export function create(canvas, still, url, hooks = {}) {
     drag.x = e.clientX;
     drag.y = e.clientY;
   });
-  canvas.addEventListener('pointerleave', () => { hover = null; canvas.classList.remove('over'); });
+  canvas.addEventListener('pointerleave', () => { hover = null; canvas.classList.remove('gribbar'); });
   const release = e => {
     if (!drag || drag.id !== e.pointerId) return;
     if (e.type === 'pointerup' && !drag.far && e.timeStamp - drag.at < 600) shock(e.clientX, e.clientY);
@@ -565,7 +565,7 @@ export function create(canvas, still, url, hooks = {}) {
       w.m.scale.setScalar(0.05 + w.size * (1 - (1 - a) ** 3));
       w.m.material.opacity = 0.75 * (1 - a) ** 1.5;
     }
-    if (hover && !drag && now - hoverAt > 120) { hoverAt = now; canvas.classList.toggle('over', onHim(hover[0], hover[1])); }
+    if (hover && !drag && now - hoverAt > 120) { hoverAt = now; canvas.classList.toggle('gribbar', onHim(hover[0], hover[1])); }
     renderer.render(scene, camera);
   };
 
