@@ -1438,6 +1438,19 @@ map.once('load', () => {
   if (inde) parent.postMessage('kort-klar', location.origin);
   else tidKredit();
 });
+let gem = null;
+const dyk = (v) => {
+  if (v === 'ned') {
+    if (gem) map.easeTo({ ...gem, duration: 1900, easing: (t) => 1 - (1 - t) ** 3 });
+    gem = null;
+    return;
+  }
+  if (!gem) gem = { center: map.getCenter(), zoom: map.getZoom() };
+  const op = { center: gem.center, zoom: Math.max(gem.zoom - 5.5, 1) };
+  map.stop();
+  if (v === 'hiv') map.easeTo({ ...op, duration: 1200, easing: (t) => t * t * t });
+  else map.jumpTo(op);
+};
 if (inde) {
   $('.hjem').addEventListener('click', (e) => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -1447,6 +1460,7 @@ if (inde) {
   addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.source !== parent) return;
     if (Array.isArray(e.data?.kant)) { ['--sat', '--sar', '--sab', '--sal'].forEach((k, i) => root.style.setProperty(k, `${Math.max(0, +e.data.kant[i] || 0)}px`)); return; }
+    if (e.data?.dyk) return void dyk(e.data.dyk);
     if (e.data !== 'kort-vist') return;
     fold(true);
     tidKredit();

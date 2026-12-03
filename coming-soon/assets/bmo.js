@@ -1619,6 +1619,85 @@
     af();
     portal.style.background = '';
   };
+  const vent = ms => new Promise(ok => setTimeout(ok, ms));
+  const dyk = () => !still && !sheet.matches;
+  const SKY = (() => {
+    const d = 'M36 100A25 25 0 0 1 34 52A32 32 0 0 1 90 30A36 36 0 0 1 156 46A29 29 0 0 1 172 100Z', t = document.createElement('template');
+    t.innerHTML = html(`<svg viewBox="6 10 188 98" aria-hidden="true"><path class="s" transform="translate(4 4)" d="${d}"/><path d="${d}"/></svg>`);
+    return t.content.firstChild;
+  })();
+  const film = () => {
+    const f = document.createElement('div');
+    f.className = 'dyk';
+    f.append(document.createElement('b'), document.createElement('b'));
+    document.body.append(f);
+    return f;
+  };
+  const bjaelker = (f, ind) => Promise.all([...f.querySelectorAll('b')].map((b, i) => b.animate({ transform: [`translateY(${i ? 100 : -100}%)`, 'none'] }, { duration: 520, easing: 'cubic-bezier(.3,.7,.3,1)', direction: ind ? 'normal' : 'reverse', fill: 'forwards' }).finished));
+  const puf = (f, [x, y], ud) => {
+    const s = SKY.cloneNode(true), d = Math.hypot(innerWidth, innerHeight), a = Math.random() * Math.PI * 2, m = Math.random() < 0.5 ? -1 : 1, k = 2.6 + Math.random() * 2;
+    const p = (r, sc) => `translate(${Math.round(x + Math.cos(a) * r)}px,${Math.round(y + Math.sin(a) * r * 0.8)}px) translate(-50%,-50%) scale(${m * sc},${sc})`;
+    f.prepend(s);
+    s.animate([{ transform: p(d * (0.02 + Math.random() * 0.08), 0.12), opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: p(d * (0.75 + Math.random() * 0.4), k), opacity: 1 }], { duration: 950 + Math.random() * 350, easing: 'cubic-bezier(.55,0,.85,.55)', direction: ud ? 'normal' : 'reverse', fill: 'both' }).finished.then(() => s.remove(), () => s.remove());
+  };
+  const skyer = (f, pkt, ud) => {
+    let n = 0, t = 0;
+    const tik = () => { puf(f, pkt, ud); n++; t = setTimeout(tik, n < 10 ? 70 : 160); };
+    tik();
+    return () => clearTimeout(t);
+  };
+  const skub = ([x, y], ind) => [$('.rain'), crew.main, footEl, sndBtn].filter(Boolean).map(e => {
+    const r = e.getBoundingClientRect();
+    e.style.transformOrigin = `${Math.round(x - r.left)}px ${Math.round(y - r.top)}px`;
+    return e.animate([{ scale: '1', filter: 'blur(0)', opacity: 1 }, { scale: '7', filter: 'blur(10px)', opacity: 0 }], { duration: 1000, easing: 'cubic-bezier(.6,0,.9,.5)', direction: ind ? 'normal' : 'reverse', fill: 'forwards' });
+  });
+  const ryd = an => { for (const a of an) { a.cancel(); a.effect.target.style.transformOrigin = ''; } };
+  const tilKort = (v) => ramme?.contentWindow?.postMessage({ dyk: v }, location.origin);
+  const dykInd = async () => {
+    const b = midt(kortBtn), f = film(), klar = ramme.contentDocument?.documentElement.classList.contains('klar');
+    tilKort('op');
+    bjaelker(f, true);
+    const an = skub(b, true);
+    await vent(220);
+    const stop = skyer(f, b, true);
+    await Promise.all([klarKort(), vent(530)]);
+    kortKlar = null;
+    tilKort('op');
+    if (!klar) await vent(500);
+    lagVis(true);
+    kortLag.animate({ opacity: [0, 1] }, { duration: 450, easing: 'ease-out' });
+    tilKort('ned');
+    await vent(350);
+    stop();
+    await vent(800);
+    await bjaelker(f, false);
+    hjemEl()?.animate({ scale: [1.3, 0.9, 1] }, { duration: 450, easing: 'ease-out' });
+    await vent(400);
+    f.remove();
+    ryd(an);
+  };
+  const dykUd = async () => {
+    const b = midt(kortBtn), f = film();
+    tilKort('hiv');
+    bjaelker(f, true);
+    await vent(300);
+    const stop = skyer(f, b, false);
+    await vent(400);
+    const an = skub(b, false);
+    kortLag.animate({ opacity: [1, 0] }, { duration: 450, easing: 'ease-in' });
+    lagVis(false);
+    kortOn = false;
+    if (tilKnap) kortBtn.focus({ preventScroll: true });
+    tilKnap = false;
+    await vent(450);
+    stop();
+    await vent(550);
+    kortBtn.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
+    await bjaelker(f, false);
+    await vent(300);
+    f.remove();
+    ryd(an);
+  };
   const hjemEl = () => ramme?.contentDocument?.querySelector('.hjem') || null;
   const hjemPkt = () => {
     const h = hjemEl();
@@ -1657,6 +1736,12 @@
     if (kortOn) return;
     kortOn = true;
     lavRamme();
+    if (dyk()) {
+      await dykInd();
+      ramme.contentWindow.postMessage('kort-vist', location.origin);
+      ramme.focus();
+      return;
+    }
     const b = midt(kortBtn);
     if (!still) {
       portal.classList.add('on');
@@ -1675,6 +1760,7 @@
   };
   const lukKort = async () => {
     if (!kortOn) return;
+    if (dyk()) return dykUd();
     const l = hjemPkt();
     if (!still) {
       portal.classList.add('on');
