@@ -1638,11 +1638,11 @@
     const s = SKY.cloneNode(true), d = Math.hypot(innerWidth, innerHeight), a = Math.random() * Math.PI * 2, m = Math.random() < 0.5 ? -1 : 1, k = 2.6 + Math.random() * 2;
     const p = (r, sc) => `translate(${Math.round(x + Math.cos(a) * r)}px,${Math.round(y + Math.sin(a) * r * 0.8)}px) translate(-50%,-50%) scale(${m * sc},${sc})`;
     f.prepend(s);
-    s.animate([{ transform: p(d * (0.02 + Math.random() * 0.08), 0.12), opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: p(d * (0.75 + Math.random() * 0.4), k), opacity: 1 }], { duration: 950 + Math.random() * 350, easing: 'cubic-bezier(.55,0,.85,.55)', direction: ud ? 'normal' : 'reverse', fill: 'both' }).finished.then(() => s.remove(), () => s.remove());
+    s.animate([{ transform: p(d * (0.03 + Math.random() * 0.12), 0.3), opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: p(d * (0.75 + Math.random() * 0.4), k), opacity: 1 }], { duration: 950 + Math.random() * 350, easing: 'cubic-bezier(.55,0,.85,.55)', direction: ud ? 'normal' : 'reverse', fill: 'both' }).finished.then(() => s.remove(), () => s.remove());
   };
   const skyer = (f, pkt, ud) => {
     let n = 0, t = 0;
-    const tik = () => { puf(f, pkt, ud); n++; t = setTimeout(tik, n < 10 ? 70 : 160); };
+    const tik = () => { puf(f, pkt, ud); if (n < 8) puf(f, pkt, ud); n++; t = setTimeout(tik, n < 10 ? 70 : 160); };
     tik();
     return () => clearTimeout(t);
   };
