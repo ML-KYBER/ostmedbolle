@@ -923,7 +923,7 @@
 
   addEventListener('pointerdown', e => {
     snd.init();
-    if (e.target.closest('a, button, input, .over, .pause, .plist, .logo, .space')) return;
+    if (e.target.closest('a, button, input, .over, .pause, .plist, .logo, .space, .privat')) return;
     const x = e.clientX, y = e.clientY;
     if (mode === 'idle') {
       for (let i = amb.length - 1; i >= 0; i--) if (!amb[i].die && hit(amb[i], x, y, 1.1)) return bite(amb[i], x, y);
@@ -959,6 +959,7 @@
     snd.init();
     if (spaceOn) { snd.init().then(breathe); return; }
     if (mode === 'idle') {
+      if (e.key === 'Escape' && privOn) { privClose(true); return; }
       if (e.key === 'Escape' && inl) { kbd = true; tab(null); return; }
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         typed = (typed + e.key.toLowerCase()).slice(-3);
@@ -1304,6 +1305,66 @@
   }));
 
   playBtn.addEventListener('click', e => (kbd = !e.detail, inl === arcade) ? tab(null) : openArcade());
+
+  const polBtn = $('.pol'), privEl = $('#privat'), privH = $('#privat-h');
+  let privOn = false, privT = 0;
+  const privFit = () => {
+    const L = logo.offsetHeight, k = 0.3889, m = crew.main.getBoundingClientRect().top + scrollY, pad = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
+    logo.style.setProperty('--k', String(k));
+    logo.style.setProperty('--up', `${Math.max(0, m + logo.offsetTop + L * (1 - k) / 2 - pad)}px`);
+    privEl.style.setProperty('--pt', `${pad - m + L * k + 24}px`);
+  };
+  const privOpen = () => {
+    if (privOn) return;
+    privOn = true;
+    clearTimeout(privT);
+    const was = inl;
+    if (was) {
+      inl = null;
+      playBtn.setAttribute('aria-expanded', 'false');
+      songBtn.setAttribute('aria-expanded', 'false');
+      was.classList.add('out');
+      clearTimeout(tabT);
+      tabT = setTimeout(() => { if (was.open) was.close(); was.classList.remove('out'); }, still ? 0 : 580);
+    }
+    polBtn.setAttribute('aria-expanded', 'true');
+    if (scrollY) scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    privFit();
+    privEl.classList.remove('out');
+    privEl.classList.toggle('in', !still);
+    privEl.hidden = false;
+    clearTimeout(phaseT);
+    root.classList.remove('tab-out', 'tabbed', 'privat-ud');
+    root.classList.add('tab-in', 'privat-ind');
+    if (!was) fly(true);
+    privH.focus({ preventScroll: true });
+    privT = setTimeout(() => { root.classList.remove('tab-in'); crew.h1.style.visibility = 'hidden'; }, still ? 0 : 1700);
+  };
+  const privClose = kb => {
+    if (!privOn) return;
+    privOn = false;
+    clearTimeout(privT);
+    polBtn.setAttribute('aria-expanded', 'false');
+    const done = () => {
+      privEl.hidden = true;
+      privEl.classList.remove('in', 'out');
+      scrollTo(0, 0);
+      logo.style.removeProperty('--k');
+      logo.style.removeProperty('--up');
+      root.classList.remove('privat-ind', 'tab-in');
+      root.classList.add('privat-ud', 'tab-out');
+      fly(false);
+      if (kb) polBtn.focus({ preventScroll: true });
+      privT = setTimeout(() => root.classList.remove('privat-ud', 'tab-out'), still ? 0 : 1800);
+    };
+    if (still) return done();
+    privEl.classList.add('out');
+    privT = setTimeout(done, 300);
+  };
+  polBtn.addEventListener('click', privOpen);
+  $('.retur').addEventListener('click', e => privClose(!e.detail));
+  addEventListener('resize', () => { if (privOn) privFit(); });
+
   $('.again').addEventListener('click', () => start(cur));
   $('.back').addEventListener('click', back);
   $('.x').addEventListener('click', () => pause(true));

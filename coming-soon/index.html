@@ -366,6 +366,25 @@ footer{text-align:center;font-size:.8125rem;color:var(--ink-soft);padding-top:2r
 @keyframes sway{from{rotate:-7deg}to{rotate:7deg}}
 @keyframes rays{to{rotate:1turn}}
 @keyframes twinkle{to{opacity:.4}}
+.privat{position:absolute;top:var(--pt,0px);left:0;right:0;z-index:2;padding-bottom:max(2.5rem,env(safe-area-inset-bottom));text-align:left;-webkit-user-select:text;user-select:text}
+.privat::before{content:"";position:absolute;inset:-1rem -1.25rem 0;z-index:-1;background:color-mix(in srgb,var(--cream) 93%,transparent);border-radius:2rem;box-shadow:0 0 1.5rem 1rem color-mix(in srgb,var(--cream) 93%,transparent);pointer-events:none}
+.privat h2{font:400 clamp(2.4rem,10vw,3rem)/1 'Caveat Brush',cursive;color:var(--orange-dark);text-align:center;outline:none}
+.privat h3{margin:1.6rem 0 .3rem;font-size:1.0625rem;line-height:1.3;color:var(--ink)}
+.privat p{max-width:none;color:var(--ink)}
+.privat .ingress{margin-top:1.1rem;font-weight:700}
+.privat .dato{margin-top:1.6rem;font-size:.85rem;color:var(--ink-soft)}
+.privat a{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:.15em}
+.privat a:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:2px}
+.privat .retur{display:flex;width:fit-content;margin:2.25rem auto 0}
+.privat.in h2{animation:pl-write .7s .4s cubic-bezier(.33,1,.68,1) backwards}
+.privat.in .tekst,.privat.in .retur{animation:priv-in .7s .55s cubic-bezier(.2,.8,.2,1) backwards}
+.privat.out{opacity:0;transition:opacity .3s}
+@keyframes priv-in{from{opacity:0;translate:0 1.2rem}}
+.privat-ind .logo{z-index:3}
+.privat-ind main .actions,.privat-ind footer{opacity:0;translate:0 1rem;visibility:hidden;transition:opacity .3s,translate .4s,visibility 0s .4s}
+.privat-ud main .actions,.privat-ud footer{transition:opacity .6s .55s,translate .8s .55s cubic-bezier(.2,.8,.2,1)}
+.pol .flueben{fill:none}
+@media (prefers-reduced-motion:reduce){.privat-ind main .actions,.privat-ind footer,.privat-ud main .actions,.privat-ud footer{transition:none}}
 </style>
 </head>
 <body>
@@ -424,9 +443,29 @@ Lyt med
 Se kort
 </a>
 </div>
+<section id="privat" class="privat" aria-labelledby="privat-h" hidden>
+<h2 id="privat-h" tabindex="-1">Privatlivspolitik</h2>
+<div class="tekst">
+<p class="ingress">Kort fortalt: ingen cookies, ingen sporing og ingen annoncer. Vi gemmer kun det, siden skal bruge, og vi deler ikke noget med andre.</p>
+<h3>Hvem står bag</h3>
+<p>Ostmedbolle.dk er et skoleprojekt, som gruppe 3 på EK har lavet til Bolle med Ost. Det er os, der er dataansvarlige, ikke Bolle med Ost. Har du spørgsmål, så skriv til <a href="mailto:kontakt@ostmedbolle.dk">kontakt@ostmedbolle.dk</a>.</p>
+<h3>Serverens log</h3>
+<p>Siden ligger på et webhotel i Danmark. Som de fleste webservere skriver deres server en log over hvert besøg: din IP-adresse, tidspunktet, hvad du åbnede, og hvilken browser du brugte. Loggen bruges kun til at holde siden kørende og sikker. Webhotellet passer på den for os som databehandler og sletter den automatisk efter en kort periode.</p>
+<h3>Highscorelisten</h3>
+<p>Når du gemmer en score, gemmer vi dine initialer, din score og tidspunktet. Dagens liste starter forfra hver dag, og kun de 200 bedste scores bliver gemt længere. For at stoppe snyd gemmer vi også en kode, der er regnet ud fra din IP-adresse, men ikke selve adressen. Koden bruges i 10 minutter og slettes ved den første gemte score derefter.</p>
+<h3>I din browser</h3>
+<p>Siden bruger ikke cookies. Nogle få ting gemmes i din egen browser og bliver dér: mørk tilstand, om lyden er slået til, dine rekorder, dine initialer, og hvor mange gange du har åbnet forsiden, så rumturen kun kommer første gang og derefter hver fjerde gang. Når du går fra kortet til forsiden, husker browseren det et øjeblik, så overgangen kan spille. Du kan slette det hele ved at rydde dine webstedsdata for ostmedbolle.dk.</p>
+<h3>Ingen andre</h3>
+<p>Alt på siden kommer fra vores egen server, også skrifttyper, kort og musik. Vi bruger ingen statistikværktøjer, annoncer eller knapper fra sociale medier. Links til for eksempel Instagram og OpenStreetMap fører til andre sider med deres egne regler.</p>
+<h3>Dine rettigheder</h3>
+<p>Du kan bede om at se, rette eller slette oplysninger om dig og gøre indsigelse mod, at vi bruger dem. Vi bruger oplysningerne, fordi vi har en legitim interesse i en sikker side og en fair highscoreliste (databeskyttelsesforordningens artikel 6, stk. 1, litra f). Er du utilfreds, kan du klage til <a href="https://www.datatilsynet.dk" target="_blank" rel="noopener noreferrer">Datatilsynet</a>.</p>
+<p class="dato">Opdateret 3. december 2026</p>
+</div>
+<button class="btn alt retur" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Tilbage</button>
+</section>
 </main>
 <footer><p class="motto">Et projekt lavet i sjov, er aldrig spild af tid</p>
-<nav class="mini" aria-label="Indstillinger"><button class="mode" type="button" aria-pressed="false" aria-label="Mørk tilstand"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4"/></g><path class="moon" d="M19.6 14.7A8 8 0 1 1 9.3 4.4a6.4 6.4 0 0 0 10.3 10.3z"/></svg></button><a class="mode insta" href="https://www.instagram.com/bolle.med.ost/" target="_blank" rel="noopener noreferrer" aria-label="Bolle med Ost på Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle class="prik" cx="17" cy="7" r="1.1"/></svg></a></nav>
+<nav class="mini" aria-label="Indstillinger"><button class="mode" type="button" aria-pressed="false" aria-label="Mørk tilstand"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4"/></g><path class="moon" d="M19.6 14.7A8 8 0 1 1 9.3 4.4a6.4 6.4 0 0 0 10.3 10.3z"/></svg></button><a class="mode insta" href="https://www.instagram.com/bolle.med.ost/" target="_blank" rel="noopener noreferrer" aria-label="Bolle med Ost på Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle class="prik" cx="17" cy="7" r="1.1"/></svg></a><button class="mode pol" type="button" aria-expanded="false" aria-controls="privat" aria-label="Privatlivspolitik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.8 5.8v5.5c0 4.5 3 8 7.2 9.7 4.2-1.7 7.2-5.2 7.2-9.7V5.8z"/><path class="flueben" d="m8.9 12.2 2.2 2.2 4-4.2"/></svg></button></nav>
 </footer>
 <div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" tabindex="-1"><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">»Der er ting, der er så alvorlige,
 at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></span><span class="who">Niels Bohr</span></p><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div></div>
@@ -478,6 +517,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=49" defer></script>
+<script src="assets/bmo.js?v=50" defer></script>
 </body>
 </html>
