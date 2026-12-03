@@ -3,11 +3,13 @@ import json
 import math
 import pathlib
 import re
+import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CSV = ROOT / 'materiale' / 'BMO_data.csv'
 COORDS = ROOT / 'kort' / 'steder.json'
 OUT = ROOT / 'coming-soon' / 'kort' / 'steder.js'
+API = ROOT / 'coming-soon' / 'api' / 'steder.json'
 STATIONS = ROOT / 'kort' / 'stationer.json'
 WEB = ROOT / 'kort' / 'web.json'
 DK = [(8.0, 54.55, 12.8, 57.8), (12.8, 55.3, 13.6, 56.3)]
@@ -16,6 +18,12 @@ NEAR = 1200
 ORDER = 'MSLT'
 TURIST = {'node/7922151152'}
 LUKKET = {'Il Buco|Amager', 'Delambo|Indre by'}
+
+
+def slug(s):
+    s = unicodedata.normalize('NFD', s.lower()).replace('æ', 'ae').replace('ø', 'o')
+    s = ''.join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
 
 
 def num(v):
@@ -94,7 +102,7 @@ def main():
                 missing.append(key)
                 continue
             c = coords[key]
-            places[key] = {'navn': r['Navn'], 'by': r['By'], 'lat': c['lat'], 'lon': c['lon'], 'besog': []}
+            places[key] = {'navn': r['Navn'], 'slug': slug(r['Navn']), 'by': r['By'], 'lat': c['lat'], 'lon': c['lon'], 'besog': []}
             if key in LUKKET:
                 places[key]['lukket'] = 1
             for f in ('web', 'menu'):
@@ -121,6 +129,9 @@ def main():
     geo = {'type': 'FeatureCollection', 'features': feats}
     st = [{'navn': groups[g]['navn'], 'typer': groups[g]['typer'], 'lat': groups[g]['pts'][0]['lat'], 'lon': groups[g]['pts'][0]['lon']} for g in used]
     js = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
+    slugs = [p['slug'] for p in info]
+    assert len(set(slugs)) == len(slugs) and all(slugs), 'slugs must be unique and non-empty'
+    API.write_text(json.dumps({p['slug']: 0 if p.get('lukket') else 1 for p in info}, ensure_ascii=False) + '\n', encoding='utf-8')
     OUT.write_text(f'export const steder = {js(info)};\nexport const punkter = {js(geo)};\nexport const stationer = {js(st)};\n', encoding='utf-8')
     print(len(info), 'places,', sum(len(p['besog']) for p in info), 'reviews;', len(missing), 'without coordinates:', ', '.join(missing))
     print(sum('st' in p for p in info), 'places with a station within', NEAR, 'm,', len(st), 'stations')

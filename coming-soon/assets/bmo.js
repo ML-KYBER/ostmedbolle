@@ -1390,6 +1390,7 @@
   };
   polBtn.addEventListener('click', e => { privKb = !e.detail; privOpen(); });
   $('.retur').addEventListener('click', e => privClose(!e.detail));
+  if (location.hash === '#privatliv') { history.replaceState(history.state, '', location.pathname + location.search); privOpen(); }
   addEventListener('resize', () => { if (privOn) privFit(); });
 
   $('.again').addEventListener('click', () => start(cur));

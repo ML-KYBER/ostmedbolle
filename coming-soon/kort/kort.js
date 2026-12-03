@@ -1,6 +1,6 @@
 import { Map as Kort, Marker, addProtocol, setTrustedTypesPolicy } from './lib/maplibre-gl.mjs';
 import { lag } from './stil.js?v=2';
-import { steder, punkter, stationer } from './steder.js?v=4';
+import { steder, punkter, stationer } from './steder.js?v=5';
 
 const WORKER = '/kort/lib/maplibre-gl-worker.mjs';
 if (window.trustedTypes) {
@@ -464,7 +464,8 @@ const aabnSted = (i, flyt = true, tast = false) => {
   const mere = el('div', 'mere');
   for (const [tekst, href] of [['Vis rute', rute], ['Hjemmeside', p.web], ['Se menu', p.menu]]) if (href && !p.lukket) mere.append(ud('ig', tekst, href));
   mere.append(delKnap(i, true));
-  dele[1].append(mere);
+  if (!p.lukket) mere.prepend(bedomKnap(i));
+  dele[1].append(el('p', 'folk-linje'), mere);
   const kort = el('div', 'kort');
   const kt = el('div', 'kort-top');
   const score = el('b', 'kort-score');
@@ -474,10 +475,11 @@ const aabnSted = (i, flyt = true, tast = false) => {
   kn.append(el('h2', null, p.navn), el('p', 'sub', p.by));
   if (p.st) kn.append(stLinje(p));
   if (v0.pris != null) kn.append(el('p', 'kort-pris', `Bolle med ost: ${kr(v0.pris)}`));
+  kn.append(el('p', 'kort-folk'));
   kt.append(score, kn, delKnap(i, false));
   const kk = el('div', 'kort-knapper');
-  if (!p.lukket) kk.append(ud('ig', 'Vis rute', rute));
-  if (v0.link) kk.append(ud('ig alt', 'Instagram', v0.link));
+  if (!p.lukket) kk.append(bedomKnap(i), ud('ig alt', 'Vis rute', rute));
+  else if (v0.link) kk.append(ud('ig alt', 'Instagram', v0.link));
   const info = el('button', 'ig alt detaljer', 'Info');
   info.type = 'button';
   info.addEventListener('click', () => fuldt(true));
@@ -497,6 +499,7 @@ const aabnSted = (i, flyt = true, tast = false) => {
   aabnArk();
   ark.setAttribute('aria-label', p.navn);
   adresse(i);
+  visFolk(i);
   if (tast && fraListe) dele[0].focus({ preventScroll: true });
   if (flyt) {
     const r = ark.getBoundingClientRect();
@@ -520,8 +523,260 @@ const luk = () => {
   map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: ro.matches ? 0 : 400 });
 };
 
+const API = '/api/bedom.php';
+const KRAEV = { bolle: true, ost: true, smor: true, kaffe: false, sodt: false };
+let folk = null, folkT = 0, opgave = null;
+const lager = (k, v) => {
+  try {
+    if (v === undefined) return JSON.parse(localStorage.getItem(k));
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch (e) {}
+  return null;
+};
+const mine = () => lager('bmo-bedom') || {};
+const enhed = () => {
+  let e = lager('bmo-enhed');
+  if (typeof e !== 'string' || !/^[0-9a-f]{64}$/.test(e)) {
+    e = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    lager('bmo-enhed', e);
+  }
+  return e;
+};
+const hentFolk = async () => {
+  if (folk && Date.now() - folkT < 60000) return folk;
+  try {
+    const r = await fetch(API, { cache: 'no-store' });
+    if (r.ok) { folk = (await r.json()).steder || {}; folkT = Date.now(); }
+  } catch (e) {}
+  return folk || {};
+};
+const folkTekst = (f, kort) => (!f || !f[0] ? 'Ingen har bedømt den endnu' : f[1] == null ? `${f[0]} har bedømt. Folkets score vises fra 3.` : kort ? `Folkets score ${tal(f[1])} (${f[0]})` : `Folkets score ${tal(f[1])} fra ${f[0]} bedømmelser`);
+const visFolk = async (i) => {
+  const data = await hentFolk();
+  if (aktiv !== i) return;
+  const p = steder[i], f = data[p.slug], m = mine()[p.slug];
+  for (const e of indhold.querySelectorAll('.kort-folk, .folk-linje')) {
+    e.hidden = Boolean(p.lukket && !f?.[0]);
+    e.textContent = folkTekst(f, e.classList.contains('kort-folk')) + (m ? `. Din: ${tal(m.bmo)}` : '');
+  }
+};
+const enc = new TextEncoder();
+const nul = (h) => {
+  let z = 0;
+  for (const b of h) { if (b) return z + Math.clz32(b) - 24; z += 8; }
+  return z;
+};
+const arbejd = async (c, bits) => {
+  for (let n = 0; n < 4294967296; n += 256) {
+    const hs = await Promise.all(Array.from({ length: 256 }, (_, k) => crypto.subtle.digest('SHA-256', enc.encode(`${c}:${n + k}`))));
+    const k = hs.findIndex((h) => nul(new Uint8Array(h)) >= bits);
+    if (k >= 0) return n + k;
+  }
+  throw Object.assign(new Error('arbejde'), { kode: 'arbejde' });
+};
+const post = async (body) => {
+  let r;
+  try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch (e) { throw Object.assign(new Error('net'), { kode: 'net' }); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'net'), { kode: j.error || 'net' });
+  return j;
+};
+const nyOpgave = () => {
+  const t = Date.now();
+  opgave = post({ action: 'start' }).then(async (r) => ({ c: r.c, n: await arbejd(r.c, r.bits), t }));
+  opgave.catch(() => { opgave = null; });
+  return opgave;
+};
+const indsend = async (body) => {
+  for (let f = 0; f < 3; f++) {
+    const o = await (opgave || nyOpgave()).catch(() => nyOpgave());
+    if (Date.now() - o.t > 25 * 60000) { opgave = null; continue; }
+    try {
+      const svar = await post({ ...body, c: o.c, n: o.n });
+      opgave = null;
+      return svar;
+    } catch (e) {
+      if (e.kode === 'tid') { await new Promise((r) => setTimeout(r, 4200 - (Date.now() - o.t) % 4200)); continue; }
+      opgave = null;
+      if (e.kode !== 'token' && e.kode !== 'arbejde') throw e;
+    }
+  }
+  throw Object.assign(new Error('net'), { kode: 'net' });
+};
+const BESKED = { rate: 'Du har bedømt mange boller på kort tid. Prøv igen senere.', lukket: 'Stedet er lukket.' };
+const bmoAf = (k) => {
+  const t = [k.bolle, k.ost, k.smor], x = 2 * (3 * k.bolle + 2 * k.ost + k.smor) - (Math.max(...t) - Math.min(...t));
+  return Math.floor((10 * x + 6) / 12) / 10;
+};
+const kitAf = (k) => {
+  if (k.kaffe == null || k.sodt == null) return null;
+  const t = [k.bolle, k.ost, k.smor, k.kaffe, k.sodt], y = 2 * (3 * k.bolle + 2 * k.ost + 2 * k.sodt + k.smor + k.kaffe) - (Math.max(...t) - Math.min(...t));
+  return Math.floor((10 * y + 9) / 18) / 10;
+};
+const glid = (fn) => {
+  const a = smal.matches ? ark.offsetHeight : 0;
+  fn();
+  indhold.scrollTop = 0;
+  if (!smal.matches || ro.matches) return;
+  const b = ark.offsetHeight;
+  if (Math.abs(a - b) > 1) ark.animate({ height: [`${a}px`, `${b}px`] }, { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1)' });
+};
+const tilbageTil = (i) => {
+  const b = el('button', 'tilbage');
+  b.type = 'button';
+  b.append(ikon('M14.5 6 8.5 12l6 6'), steder[i].navn);
+  b.addEventListener('click', () => aabnSted(i, false));
+  return b;
+};
+const bedomKnap = (i) => {
+  const b = el('button', 'ig bedom-knap', 'Bedøm');
+  b.type = 'button';
+  b.addEventListener('click', (e) => bedom(i, e.detail === 0));
+  return b;
+};
+const scoreRad = (titel) => {
+  const top = el('div', 'score din');
+  const stor = el('b', null, '–');
+  const tekst = el('span');
+  const lille = el('small', null, 'Vælg bolle, ost og smør');
+  tekst.append(el('strong', null, titel), lille);
+  const kit = el('span', 'kit');
+  kit.hidden = true;
+  top.append(stor, tekst, kit);
+  return { top, stor, lille, kit };
+};
+const bedom = (i, tast) => {
+  const p = steder[i], min = mine()[p.slug];
+  visning = 'bedom';
+  if (!opgave) nyOpgave();
+  const h = el('h2', null, 'Bedøm bollen');
+  h.tabIndex = -1;
+  const form = el('form', 'bedom');
+  form.noValidate = true;
+  form.setAttribute('aria-label', `Bedøm bollen hos ${p.navn}`);
+  for (const [k, navn] of RAEKKER) {
+    const fs = el('fieldset', 'karakter');
+    const lg = el('legend', null, navn);
+    if (!KRAEV[k]) lg.append(el('small', null, ' (valgfri)'));
+    const r = el('div', 'tal6');
+    for (const v of KRAEV[k] ? [1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6]) {
+      const lab = el('label');
+      const inp = el('input');
+      Object.assign(inp, { type: 'radio', name: k, value: String(v) });
+      if (!v) inp.setAttribute('aria-label', `Ingen karakter for ${navn.toLowerCase()}`);
+      inp.checked = min?.k?.[k] != null ? min.k[k] === v : !v;
+      lab.append(inp, el('span', null, v ? String(v) : '–'));
+      r.append(lab);
+    }
+    fs.append(lg, r);
+    form.append(fs);
+  }
+  const prisLab = el('label', 'pris-felt', 'Hvad kostede den?');
+  const pris = el('input');
+  Object.assign(pris, { type: 'number', inputMode: 'numeric', min: '5', max: '250', step: '1', placeholder: 'kr.' });
+  if (min?.pris) pris.value = String(min.pris);
+  prisLab.append(pris);
+  const live = scoreRad('Din BMO-score');
+  const send = el('button', 'ig send', min ? 'Opdatér bedømmelse' : 'Send bedømmelse');
+  send.type = 'submit';
+  const status = el('p', 'status');
+  status.setAttribute('aria-live', 'polite');
+  const fint = el('p', 'fint', 'Anonymt: intet navn, intet login og ingen cookies. Vi tjekker ikke, om du har købt bollen. Hver browser tæller én gang pr. sted, en ny bedømmelse erstatter den gamle, og en lille regneopgave i din browser holder robotter ude. ');
+  const mere = el('a', null, 'Læs mere');
+  mere.href = '/#privatliv'; mere.target = '_top';
+  fint.append(mere);
+  form.append(prisLab, live.top, send, status, fint);
+  const laes = () => {
+    const k = {};
+    for (const n of Object.keys(KRAEV)) {
+      const v = Number(form.querySelector(`input[name="${n}"]:checked`)?.value || 0);
+      k[n] = v || null;
+    }
+    return k;
+  };
+  const opdater = () => {
+    const k = laes(), klar = Boolean(k.bolle && k.ost && k.smor);
+    send.disabled = !klar;
+    live.stor.textContent = klar ? tal(bmoAf(k)) : '–';
+    live.lille.textContent = klar ? 'ud af 6' : 'Vælg bolle, ost og smør';
+    const kit = klar ? kitAf(k) : null;
+    live.kit.hidden = kit == null;
+    if (kit != null) live.kit.replaceChildren(el('strong', null, tal(kit)), el('small', null, 'med kaffe og sødt'));
+  };
+  form.addEventListener('change', opdater);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const k = laes();
+    if (!k.bolle || !k.ost || !k.smor || send.disabled) return;
+    const kroner = pris.value.trim() ? Math.round(Number(pris.value)) : null;
+    if (kroner != null && !(kroner >= 5 && kroner <= 250)) { status.textContent = 'Skriv en pris mellem 5 og 250 kr.'; pris.focus(); return; }
+    send.disabled = true;
+    send.textContent = 'Sender…';
+    status.textContent = '';
+    try {
+      const svar = await indsend({ action: 'bedom', enhed: enhed(), sted: p.slug, k, pris: kroner });
+      const alle = mine();
+      alle[p.slug] = { k, pris: kroner, bmo: svar.bmo, kit: svar.kit };
+      lager('bmo-bedom', alle);
+      if (folk) folk[p.slug] = svar.folk;
+      if (visning === 'bedom' && aktiv === i) tak(i, svar);
+    } catch (err) {
+      status.textContent = BESKED[err.kode] || 'Det gik ikke. Prøv igen om lidt.';
+      send.textContent = min ? 'Opdatér bedømmelse' : 'Send bedømmelse';
+      send.disabled = false;
+    }
+  });
+  glid(() => {
+    ark.classList.remove('kort-ind', 'som-liste');
+    indhold.replaceChildren(tilbageTil(i), h, el('p', 'sub', `${p.navn}, ${p.by}. Giv hver del 1 til 6.`), form);
+  });
+  opdater();
+  if (tast) h.focus({ preventScroll: true });
+};
+const tak = (i, svar) => {
+  const p = steder[i], v0 = p.besog[0];
+  const h = el('h2', null, 'Tak!');
+  h.tabIndex = -1;
+  const r = scoreRad('Din BMO-score');
+  r.stor.textContent = tal(svar.bmo);
+  r.lille.textContent = 'ud af 6';
+  if (svar.kit != null) { r.kit.hidden = false; r.kit.append(el('strong', null, tal(svar.kit)), el('small', null, 'med kaffe og sødt')); }
+  const fakta = el('ul', 'fakta');
+  if (v0.bmo != null) fakta.append(el('li', null, `Bolle med Ost gav ${tal(v0.bmo)}`));
+  fakta.append(el('li', null, folkTekst(svar.folk, false)));
+  const kn = el('div', 'tak-knapper');
+  const ret = el('button', 'ig', 'Ret');
+  ret.type = 'button';
+  ret.addEventListener('click', (e) => bedom(i, e.detail === 0));
+  const tilbage = el('button', 'ig alt', 'Tilbage til stedet');
+  tilbage.type = 'button';
+  tilbage.addEventListener('click', () => aabnSted(i, false));
+  const slet = el('button', 'ryd', 'Slet min bedømmelse');
+  slet.type = 'button';
+  const status = el('p', 'status');
+  status.setAttribute('aria-live', 'polite');
+  slet.addEventListener('click', async () => {
+    if (!slet.dataset.sikker) { slet.dataset.sikker = '1'; slet.textContent = 'Tryk igen for at slette'; return; }
+    slet.disabled = true;
+    try {
+      const s = await post({ action: 'slet', enhed: enhed(), sted: p.slug });
+      const alle = mine();
+      delete alle[p.slug];
+      lager('bmo-bedom', alle);
+      if (folk) folk[p.slug] = s.folk;
+      aabnSted(i, false);
+    } catch (err) {
+      status.textContent = BESKED[err.kode] || 'Det gik ikke. Prøv igen om lidt.';
+      slet.disabled = false;
+    }
+  });
+  kn.append(ret, tilbage, slet);
+  glid(() => indhold.replaceChildren(tilbageTil(i), h, r.top, fakta, kn, status));
+  h.focus({ preventScroll: true });
+};
+
 const ren = (s) => s.toLocaleLowerCase('da').normalize('NFD').replace(/\p{M}/gu, '').replace(/æ/g, 'ae').replace(/ø/g, 'o');
-const SLUG = steder.map((p) => ren(p.navn).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+const SLUG = steder.map((p) => p.slug);
 const orden = steder.map((_, i) => i).sort((a, b) => (steder[a].lukket ?? 0) - (steder[b].lukket ?? 0) || (steder[b].besog[0].bmo ?? -1) - (steder[a].besog[0].bmo ?? -1) || steder[a].navn.localeCompare(steder[b].navn, 'da'));
 let listeEl = null, soeg = null, antal = null, ryd = null, alle = null, rader = [], raekke = [], mig = null, prik = null;
 const meter = (a, b) => {

@@ -38,7 +38,7 @@
 <meta name="apple-mobile-web-app-title" content="BMO">
 <link rel="preload" href="assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
 <noscript><style>.space{display:none}</style></noscript>
-<script>if (/\/(test-)?pitch\//.test(document.referrer)) document.documentElement.classList.add('no-space');
+<script>if (location.hash === '#privatliv' || /\/(test-)?pitch\//.test(document.referrer)) document.documentElement.classList.add('no-space');
 else try { const h = sessionStorage.getItem('bmo-hjem'); sessionStorage.removeItem('bmo-hjem'); if (h && Date.now() - h.slice(1) < 15000) { const c = document.documentElement.classList; c.add('no-space', 'fra-kort'); if (h[0] === 'k') c.add('fra-tast'); } else { const n = +localStorage.getItem('bmo-rum') || 0; localStorage.setItem('bmo-rum', String(n + 1)); if (n % 4) document.documentElement.classList.add('no-space'); else { for (const f of ['three.module.min.js', 'GLTFLoader.js']) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = '/assets/three/' + f; document.head.append(l); } window.bmoGlb = fetch('/assets/bollenaut.glb').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); } } } catch (e) {}
 try { if (localStorage.getItem('bmo-mode') === 'dark') { document.documentElement.classList.add('dark'); document.querySelector('meta[name="theme-color"]').content = '#141B2F'; } } catch (e) {}</script>
 <style>
@@ -491,12 +491,17 @@ Se kort
 <p>Siden ligger på et webhotel i Danmark. Som de fleste webservere skriver deres server en log over hvert besøg: din IP-adresse, tidspunktet, hvad du åbnede, og hvilken browser du brugte. Loggen bruges kun til at holde siden kørende og sikker. Webhotellet passer på den for os som databehandler og sletter den automatisk efter en kort periode.</p>
 <h3>Highscorelisten</h3>
 <p>Når du gemmer en score, gemmer vi dine initialer, din score og tidspunktet. Dagens liste starter forfra hver dag, og kun de 200 bedste scores bliver gemt længere. For at stoppe snyd gemmer vi også en kode, der er regnet ud fra din IP-adresse, men ikke selve adressen. Koden bruges i 10 minutter og slettes ved den første gemte score derefter.</p>
+<h3>Bedømmelser på Bollekortet</h3>
+<p>Når du bedømmer en bolle med ost, gemmer vi dine karakterer, prisen, hvis du skriver den, stedet og datoen. Du skal ikke logge ind, og vi gemmer intet navn.</p>
+<p>Din browser laver en tilfældig kode, som bliver hos dig. Vi gemmer kun en kode, der er regnet ud fra den og stedet. Den gør, at hver browser tæller én gang pr. sted, og at du selv kan rette og slette din bedømmelse fra samme browser. Vi kan ikke se, hvilke andre steder den samme browser har bedømt.</p>
+<p>For at stoppe snyd gemmer vi en kode, der er regnet ud fra din IP-adresse, men ikke selve adressen, sammen med stedet og tidspunktet. Den slettes efter et døgn. Før en bedømmelse sendes, løser din browser en lille regneopgave, som gør det dyrt for robotter at sende mange. Vi tjekker ikke, om du har købt bollen.</p>
+<p>Folkets score er gennemsnittet af BMO-scorerne og vises, når mindst tre har bedømt et sted. Fra ti bedømmelser tæller den højeste og den laveste tiendedel ikke med. Bedømmelserne bliver liggende, til du sletter dem, eller siden lukker.</p>
 <h3>I din browser</h3>
-<p>Siden bruger ikke cookies. Nogle få ting gemmes i din egen browser og bliver dér: mørk tilstand, om lyden er slået til, dine rekorder, dine initialer, og hvor mange gange du har åbnet forsiden, så rumturen kun kommer første gang og derefter hver fjerde gang. Når du går fra kortet til forsiden, husker browseren det et øjeblik, så overgangen kan spille. Du kan slette det hele ved at rydde dine webstedsdata for ostmedbolle.dk.</p>
+<p>Siden bruger ikke cookies. Nogle få ting gemmes i din egen browser og bliver dér: mørk tilstand, om lyden er slået til, dine rekorder, dine initialer, dine bedømmelser med deres kode, og hvor mange gange du har åbnet forsiden, så rumturen kun kommer første gang og derefter hver fjerde gang. Når du går fra kortet til forsiden, husker browseren det et øjeblik, så overgangen kan spille. Du kan slette det hele ved at rydde dine webstedsdata for ostmedbolle.dk.</p>
 <h3>Ingen andre</h3>
 <p>Alt på siden kommer fra vores egen server, også skrifttyper, kort og musik. Vi bruger ingen statistikværktøjer, annoncer eller knapper fra sociale medier. Links til for eksempel Instagram og OpenStreetMap fører til andre sider med deres egne regler.</p>
 <h3>Dine rettigheder</h3>
-<p>Du kan bede om at se, rette eller slette oplysninger om dig og gøre indsigelse mod, at vi bruger dem. Vi bruger oplysningerne, fordi vi har en legitim interesse i en sikker side og en fair highscoreliste (databeskyttelsesforordningens artikel 6, stk. 1, litra f). Er du utilfreds, kan du klage til <a href="https://www.datatilsynet.dk" target="_blank" rel="noopener noreferrer">Datatilsynet</a>.</p>
+<p>Du kan bede om at se, rette eller slette oplysninger om dig og gøre indsigelse mod, at vi bruger dem. Vi bruger oplysningerne, fordi vi har en legitim interesse i en sikker side, en fair highscoreliste og ærlige bedømmelser (databeskyttelsesforordningens artikel 6, stk. 1, litra f). Dine bedømmelser kan vi kun finde med koden i din browser, så dem retter og sletter du selv på kortet. Er du utilfreds, kan du klage til <a href="https://www.datatilsynet.dk" target="_blank" rel="noopener noreferrer">Datatilsynet</a>.</p>
 <p class="dato">Opdateret 3. december 2026</p>
 </div>
 <button class="btn alt retur" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Tilbage</button>
@@ -555,6 +560,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 </div>
 </div>
 <div class="stage" hidden></div>
-<script src="assets/bmo.js?v=59" defer></script>
+<script src="assets/bmo.js?v=60" defer></script>
 </body>
 </html>
