@@ -35,6 +35,8 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .dok button:focus-visible{outline:3px solid var(--ink);outline-offset:-5px}
 .knapper svg{flex:none;width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #liste svg,#verden svg{stroke-width:1.8}
+#held{padding:0}
+.knapper svg .pip{fill:currentColor;stroke:none}
 #liste svg.bred{stroke-width:2.2}
 #liste circle{fill:currentColor;stroke:none}
 #liste .smal{display:none}
@@ -87,6 +89,16 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .ig:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
 .ig:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .ig:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.del{position:relative;font-family:inherit;cursor:pointer}
+.del::after{content:none}
+.del svg{flex:none;width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.del.ok::before{content:"Link kopieret";position:absolute;bottom:calc(100% + .5rem);left:50%;translate:-50% 0;padding:.3rem .6rem;font-size:.75rem;font-weight:700;line-height:1.2;white-space:nowrap;color:var(--paper);background:var(--ink);border-radius:.5rem;pointer-events:none}
+.rund{display:grid;place-items:center;align-self:end;width:2.6rem;height:2.6rem;padding:0;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+@media (hover:hover){.rund:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}}
+.rund:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.rund:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.lukket-skilt{display:inline-block;margin-bottom:.3rem;padding:.15rem .55rem;font-size:.72rem;font-weight:700;line-height:1.2;color:var(--paper);background:var(--ink);border-radius:999px;transform:rotate(-2deg)}
+.lukket-rad{opacity:.6}
 .tidl{margin-top:1.4rem;padding-top:1.1rem;border-top:2px dashed var(--line)}
 .tidl h3{font:400 1.3rem/1.1 'Caveat Brush',cursive;color:var(--ink-soft);margin-bottom:.6rem}
 .tidl .score>b{min-width:3.4rem;height:3.4rem;font-size:1.9rem;background:var(--paper);color:var(--ink)}
@@ -170,7 +182,7 @@ h1{font-size:1.5rem}
 .indhold{border-radius:calc(1.25rem - 2px)}
 #sted.kort-ind .indhold>:not(.kort,.tilbage){display:none}
 #sted.kort-ind .kort{display:block}
-.kort-top{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.9rem;padding-right:2.4rem}
+.kort-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.9rem}
 .kort-score{display:grid;place-items:center;width:3.7rem;height:3.7rem;font:400 2.05rem/1 'Caveat Brush',cursive;color:var(--on);background:var(--orange);border:2px solid var(--ink);border-radius:50%;box-shadow:3px 3px 0 var(--ink);transform:rotate(-4deg)}
 .indhold .kort h2{font-size:1.75rem}
 .kort .sub{margin-top:.1rem}
@@ -184,6 +196,6 @@ h1{font-size:1.5rem}
 .chips{margin-right:-2.2rem}
 }
 @media (prefers-reduced-motion:reduce){
-.top,.knapper,#sted,#sted.ind,.dok button,.dok [aria-label]::after,.ig,.x,.hjem,.mode .sun,.mode .moon,.kredit,.kredit p,.tilbage,.rad,.chip{transition:none}
+.top,.knapper,#sted,#sted.ind,.dok button,.dok [aria-label]::after,.ig,.x,.hjem,.mode .sun,.mode .moon,.kredit,.kredit p,.tilbage,.rad,.chip,.rund{transition:none}
 #sted.ind .x{animation:none}
 }

@@ -1,6 +1,6 @@
 import { Map as Kort, Marker, addProtocol, setTrustedTypesPolicy } from './lib/maplibre-gl.mjs';
 import { lag } from './stil.js?v=2';
-import { steder, punkter, stationer } from './steder.js?v=3';
+import { steder, punkter, stationer } from './steder.js?v=4';
 
 const WORKER = '/map/lib/maplibre-gl-worker.mjs';
 if (window.trustedTypes) {
@@ -262,7 +262,7 @@ const stil = (tema) => ({
     ...lag[tema],
     ...stLag(tema),
     { id: 'bunker', type: 'symbol', source: 'steder', filter: ['has', 'point_count'], layout: { 'icon-image': ['concat', 'c', ['to-string', ['get', 'point_count']]], 'icon-size': 1, 'icon-allow-overlap': true, 'icon-anchor': 'center' } },
-    { id: 'boller', type: 'symbol', source: 'steder', filter: ['!', ['has', 'point_count']], layout: { 'icon-image': PIN, 'icon-size': ['interpolate', ['linear'], ['zoom'], 3, 0.7, 12, 0.9, 16, 1.05], 'icon-allow-overlap': true, 'icon-anchor': 'bottom', 'icon-offset': [6, -2], 'symbol-sort-key': ['get', 'n'] } },
+    { id: 'boller', type: 'symbol', source: 'steder', filter: ['!', ['has', 'point_count']], layout: { 'icon-image': PIN, 'icon-size': ['interpolate', ['linear'], ['zoom'], 3, 0.7, 12, 0.9, 16, 1.05], 'icon-allow-overlap': true, 'icon-anchor': 'bottom', 'icon-offset': [6, -2], 'symbol-sort-key': ['get', 'n'] }, paint: { 'icon-opacity': ['case', ['has', 'l'], 0.45, 1] } },
     { id: 'valgt', type: 'symbol', source: 'steder', filter: ['==', ['get', 'i'], -1], layout: { 'icon-image': PIN, 'icon-size': 1.35, 'icon-allow-overlap': true, 'icon-anchor': 'bottom', 'icon-offset': [6, -2] } },
   ],
 });
@@ -403,6 +403,25 @@ const ud = (cls, tekst, href) => {
   a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
   return a;
 };
+const DEL = ['M12 3.5v11', 'M8 7.5l4-4 4 4', 'M8.5 10.5H6v9.5h12v-9.5h-2.5'];
+const del = async (i, knap) => {
+  const p = steder[i], s = p.besog[0].bmo, url = `${location.origin}/map/#${SLUG[i]}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: p.navn, text: `${p.navn}, ${p.by}: ${s != null ? `BMO-score ${tal(s)} på Bollekortet` : 'på Bollekortet'}`, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(url); } catch (e) { return; }
+  knap.classList.add('ok');
+  setTimeout(() => knap.classList.remove('ok'), 1800);
+};
+const delKnap = (i, tekst) => {
+  const b = el('button', tekst ? 'ig del' : 'del rund');
+  b.type = 'button';
+  b.append(ikon(...DEL));
+  if (tekst) b.append('Del'); else b.setAttribute('aria-label', 'Del');
+  b.addEventListener('click', () => del(i, b));
+  return b;
+};
+const adresse = (i) => { if (!inde) history.replaceState(history.state, '', i >= 0 ? `#${SLUG[i]}` : location.pathname + location.search); };
 const stLinje = (p) => {
   const s = stationer[p.st[0]];
   const st = el('p', 'st');
@@ -436,25 +455,28 @@ const aabnSted = (i, flyt = true, tast = false) => {
   const img = el('img');
   img.src = `../assets/bun-${p.bun}.svg`; img.alt = ''; img.width = 56; img.height = 56;
   const t = el('div');
+  if (p.lukket) t.append(el('span', 'lukket-skilt', 'Lukket'));
   t.append(el('h2', null, p.navn), el('p', 'sub', `${p.by}, besøgt ${dato(v0.dato)}`));
   if (p.st) t.append(stLinje(p));
   hoved.append(img, t);
   const dele = [hoved, ...p.besog.map((v, k) => visit(v, k === 0))];
   const rute = APPLE ? `https://maps.apple.com/?daddr=${p.lat},${p.lon}` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
   const mere = el('div', 'mere');
-  for (const [tekst, href] of [['Vis rute', rute], ['Hjemmeside', p.web], ['Se menu', p.menu]]) if (href) mere.append(ud('ig', tekst, href));
+  for (const [tekst, href] of [['Vis rute', rute], ['Hjemmeside', p.web], ['Se menu', p.menu]]) if (href && !p.lukket) mere.append(ud('ig', tekst, href));
+  mere.append(delKnap(i, true));
   dele[1].append(mere);
   const kort = el('div', 'kort');
   const kt = el('div', 'kort-top');
   const score = el('b', 'kort-score');
   score.append(el('span', 'sr', 'BMO-score '), v0.bmo != null ? tal(v0.bmo) : '?');
   const kn = el('div');
+  if (p.lukket) kn.append(el('span', 'lukket-skilt', 'Lukket'));
   kn.append(el('h2', null, p.navn), el('p', 'sub', p.by));
   if (p.st) kn.append(stLinje(p));
   if (v0.pris != null) kn.append(el('p', 'kort-pris', `Bolle med ost: ${kr(v0.pris)}`));
-  kt.append(score, kn);
+  kt.append(score, kn, delKnap(i, false));
   const kk = el('div', 'kort-knapper');
-  kk.append(ud('ig', 'Vis rute', rute));
+  if (!p.lukket) kk.append(ud('ig', 'Vis rute', rute));
   if (v0.link) kk.append(ud('ig alt', 'Instagram', v0.link));
   const info = el('button', 'ig alt detaljer', 'Info');
   info.type = 'button';
@@ -474,12 +496,13 @@ const aabnSted = (i, flyt = true, tast = false) => {
   indhold.scrollTop = 0;
   aabnArk();
   ark.setAttribute('aria-label', p.navn);
+  adresse(i);
   if (tast && fraListe) dele[0].focus({ preventScroll: true });
   if (flyt) {
     const r = ark.getBoundingClientRect();
     const top = smal.matches ? $('.top').getBoundingClientRect().bottom + 8 : 0;
     const bund = smal.matches ? Math.min(parseFloat(getComputedStyle(ark).bottom) + ark.offsetHeight + 8, innerHeight - top - 80) : 0;
-    map.easeTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 14.5), padding: { top, bottom: bund, left: smal.matches ? 0 : r.width + 24, right: 0 }, duration: ro.matches ? 0 : 700 });
+    map[flyt === 'fly' ? 'flyTo' : 'easeTo']({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 14.5), padding: { top, bottom: bund, left: smal.matches ? 0 : r.width + 24, right: 0 }, duration: ro.matches ? 0 : flyt === 'fly' ? 1800 : 700 });
   }
 };
 
@@ -490,6 +513,7 @@ const luk = () => {
   fraListe = false;
   if (aktiv >= 0) { aktiv = -1; velg(-1); }
   listeKnap.setAttribute('aria-expanded', 'false');
+  adresse(-1);
   ark.classList.remove('ind');
   const done = () => { if (!visning) ark.hidden = true; };
   if (ro.matches) done(); else setTimeout(done, smal.matches ? 560 : 320);
@@ -497,7 +521,8 @@ const luk = () => {
 };
 
 const ren = (s) => s.toLocaleLowerCase('da').normalize('NFD').replace(/\p{M}/gu, '').replace(/æ/g, 'ae').replace(/ø/g, 'o');
-const orden = steder.map((_, i) => i).sort((a, b) => (steder[b].besog[0].bmo ?? -1) - (steder[a].besog[0].bmo ?? -1) || steder[a].navn.localeCompare(steder[b].navn, 'da'));
+const SLUG = steder.map((p) => ren(p.navn).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+const orden = steder.map((_, i) => i).sort((a, b) => (steder[a].lukket ?? 0) - (steder[b].lukket ?? 0) || (steder[b].besog[0].bmo ?? -1) - (steder[a].besog[0].bmo ?? -1) || steder[a].navn.localeCompare(steder[b].navn, 'da'));
 let listeEl = null, soeg = null, antal = null, ryd = null, alle = null, rader = [], raekke = [], mig = null, prik = null;
 const meter = (a, b) => {
   const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2;
@@ -521,7 +546,7 @@ const filtrer = (flyt) => {
   const vis = new Set();
   for (const r of rader) {
     const p = steder[r.i];
-    r.li.hidden = !(ord.every((w) => r.tekst.includes(w)) && aktive.every((c) => c.test(p)));
+    r.li.hidden = !(ord.every((w) => r.tekst.includes(w)) && aktive.every((c) => c.test(p)) && !(mig && p.lukket));
     if (!r.li.hidden) vis.add(r.i);
   }
   const n = vis.size;
@@ -538,7 +563,7 @@ const filtrer = (flyt) => {
 const sorter = () => {
   raekke = mig ? [...rader].sort((a, b) => a.d - b.d) : rader;
   alle.append(...raekke.map((r) => r.li));
-  for (const r of rader) r.sub.textContent = mig ? `${steder[r.i].by}, ${langt(r.d)}` : steder[r.i].by;
+  for (const r of rader) r.sub.textContent = [steder[r.i].by, steder[r.i].lukket ? 'lukket' : '', mig ? langt(r.d) : ''].filter(Boolean).join(', ');
 };
 const vaelgChip = (c, knap, knapper) => {
   if (c !== NAER) {
@@ -612,12 +637,12 @@ const lavListe = () => {
   rader = orden.map((i) => {
     const p = steder[i];
     const li = el('li');
-    const knap = el('button', 'rad');
+    const knap = el('button', p.lukket ? 'rad lukket-rad' : 'rad');
     knap.type = 'button';
     const img = el('img');
     img.src = `../assets/bun-${p.bun}.svg`; img.alt = ''; img.width = 44; img.height = 31;
     const nv = el('span', 'nv');
-    const sub = el('small', null, p.by);
+    const sub = el('small', null, p.lukket ? `${p.by}, lukket` : p.by);
     nv.append(el('b', null, p.navn), sub);
     const s = p.besog[0].bmo;
     knap.append(img, nv, el('span', 'pt', s != null ? tal(s) : '?'));
@@ -625,7 +650,7 @@ const lavListe = () => {
     li.append(knap);
     alle.append(li);
     const st = p.st ? stationer[p.st[0]].navn : '';
-    return { i, li, knap, sub, d: 0, tekst: ren([p.navn, p.by, st, ...p.besog.map((v) => v.ostetype || '')].join(' ')) };
+    return { i, li, knap, sub, d: 0, tekst: ren([p.navn, p.by, st, p.lukket ? 'lukket' : '', ...p.besog.map((v) => v.ostetype || '')].join(' ')) };
   });
   raekke = rader;
   soeg.addEventListener('input', () => filtrer(false));
@@ -647,6 +672,7 @@ const visListe = (fokus) => {
   indhold.scrollTop = listeTop;
   ark.setAttribute('aria-label', 'Alle steder');
   listeKnap.setAttribute('aria-expanded', 'true');
+  adresse(-1);
   aabnArk();
   const r = rader.find((x) => x.i === fokus);
   if (r && !r.li.hidden) r.knap.focus({ preventScroll: true });
@@ -654,6 +680,18 @@ const visListe = (fokus) => {
 };
 listeKnap.addEventListener('click', () => (visning === 'liste' ? luk() : visListe(fin.matches ? 'soeg' : null)));
 $('#find').addEventListener('click', () => visListe('soeg'));
+let sidst = -1;
+$('#held').addEventListener('click', (e) => {
+  const syn = rader.filter((r) => !r.li.hidden).map((r) => r.i);
+  let pulje = (syn.length ? syn : orden).filter((i) => !steder[i].lukket && i !== sidst);
+  if (mig) { const naer = pulje.filter((i) => meter(mig, steder[i]) < 3000); if (naer.length) pulje = naer; }
+  const gode = pulje.filter((i) => steder[i].besog[0].bmo >= 4.5);
+  if (gode.length) pulje = gode;
+  if (!pulje.length) return;
+  sidst = pulje[Math.floor(Math.random() * pulje.length)];
+  if (!ro.matches) e.currentTarget.querySelector('svg').animate({ transform: ['rotate(0deg) scale(1)', 'rotate(200deg) scale(1.25)', 'rotate(360deg) scale(1)'] }, { duration: 650, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+  aabnSted(sidst, 'fly');
+});
 
 map.on('click', 'boller', (e) => {
   const f = e.features[0];
@@ -733,8 +771,12 @@ const tidKredit = () => {
   const t = setTimeout(() => fold(false), 5000);
   map.once('movestart', () => { clearTimeout(t); fold(false); });
 };
+const fraHash = () => SLUG.indexOf(decodeURIComponent(location.hash.slice(1)).toLowerCase());
+addEventListener('hashchange', () => { const i = fraHash(); if (i >= 0) aabnSted(i, 'fly'); });
 map.once('load', () => {
   root.classList.add('klar');
+  const h = inde ? -1 : fraHash();
+  if (h >= 0) aabnSted(h, 'fly');
   if (inde) parent.postMessage('kort-klar', location.origin);
   else tidKredit();
 });

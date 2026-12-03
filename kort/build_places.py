@@ -15,6 +15,7 @@ CPH = (12.30, 55.55, 12.72, 55.85)
 NEAR = 1200
 ORDER = 'MSLT'
 TURIST = {'node/7922151152'}
+LUKKET = {'Il Buco|Amager', 'Delambo|Indre by'}
 
 
 def num(v):
@@ -94,6 +95,8 @@ def main():
                 continue
             c = coords[key]
             places[key] = {'navn': r['Navn'], 'by': r['By'], 'lat': c['lat'], 'lon': c['lon'], 'besog': []}
+            if key in LUKKET:
+                places[key]['lukket'] = 1
             for f in ('web', 'menu'):
                 if web.get(key, {}).get(f):
                     places[key][f] = web[key][f]
@@ -110,8 +113,11 @@ def main():
         p['bun'] = i % 6 + 1
         info.append(p)
         s = p['besog'][0]['bmo']
+        props = {'i': i, 'b': p['bun'], 'n': -1 if p.get('lukket') else s if s is not None else 0, 's': f'{s:.1f}'.replace('.', ',') if s is not None else ''}
+        if p.get('lukket'):
+            props['l'] = 1
         feats.append({'type': 'Feature', 'id': i, 'geometry': {'type': 'Point', 'coordinates': [p['lon'], p['lat']]},
-                      'properties': {'i': i, 'b': p['bun'], 'n': s if s is not None else 0, 's': f'{s:.1f}'.replace('.', ',') if s is not None else ''}})
+                      'properties': props})
     geo = {'type': 'FeatureCollection', 'features': feats}
     st = [{'navn': groups[g]['navn'], 'typer': groups[g]['typer'], 'lat': groups[g]['pts'][0]['lat'], 'lon': groups[g]['pts'][0]['lon']} for g in used]
     js = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
