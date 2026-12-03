@@ -1603,6 +1603,12 @@
     for (const an of portal.getAnimations()) an.cancel();
     return portal.animate({ clipPath: [a, b] }, { duration: ms, easing: ease, fill: 'forwards' }).finished;
   };
+  const slukPortal = async (under, af) => {
+    portal.style.background = getComputedStyle(under).backgroundColor;
+    await new Promise(ok => setTimeout(ok, 300));
+    af();
+    portal.style.background = '';
+  };
   const hjemEl = () => ramme?.contentDocument?.querySelector('.hjem') || null;
   const hjemPkt = () => {
     const h = hjemEl();
@@ -1643,7 +1649,6 @@
     lavRamme();
     const b = midt(kortBtn);
     if (!still) {
-      portal.style.translate = `0 ${scrollY}px`;
       portal.classList.add('on');
       await daek(ring(0, b), ring(fuld(b), b), 560, 'cubic-bezier(.25,0,.2,1)');
     }
@@ -1652,17 +1657,16 @@
       await klarKort();
       kortKlar = null;
       await daek(ring(fuld(b), b), ring(0, hjemPkt()), 700, 'cubic-bezier(.65,0,.35,1)');
-      portal.classList.remove('on');
       hjemEl()?.animate({ scale: [1.3, 0.9, 1] }, { duration: 450, easing: 'ease-out' });
     }
     ramme.contentWindow.postMessage('kort-vist', location.origin);
     ramme.focus();
+    if (!still) await slukPortal(kortLag, () => portal.classList.remove('on'));
   };
   const lukKort = async () => {
     if (!kortOn) return;
     const l = hjemPkt();
     if (!still) {
-      portal.style.translate = `0 ${scrollY}px`;
       portal.classList.add('on');
       await daek(ring(0, l), ring(fuld(l), l), 480, 'cubic-bezier(.25,0,.2,1)');
     }
@@ -1673,8 +1677,8 @@
     if (!still) {
       const b = midt(kortBtn);
       await daek(ring(fuld(l), l), ring(0, b), 640, 'cubic-bezier(.65,0,.35,1)');
-      portal.classList.remove('on');
       kortBtn.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
+      await slukPortal(root, () => portal.classList.remove('on'));
     }
   };
   kortBtn.addEventListener('pointerenter', lavRamme, { once: true });
@@ -1704,9 +1708,12 @@
       const b = midt(kortBtn);
       await daek(ring(fuld(b), b), ring(0, b), 640, 'cubic-bezier(.65,0,.35,1)');
     }
-    root.classList.remove('fra-kort');
     if (tast) kortBtn.focus({ preventScroll: true });
-    if (!still) kortBtn.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
+    if (still) root.classList.remove('fra-kort');
+    else {
+      kortBtn.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
+      await slukPortal(root, () => root.classList.remove('fra-kort'));
+    }
   });
   addEventListener('storage', e => { if (e.key === 'bmo-mode' && !turning) setMode(e.newValue === 'dark'); });
   addEventListener('pageshow', e => { if (e.persisted && !turning) setMode(store.get('bmo-mode') === 'dark'); });
