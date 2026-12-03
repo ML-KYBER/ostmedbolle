@@ -404,7 +404,7 @@ void main() {
     away.copy(holder.position).sub(ray.ray.origin);
     const D = fwd.dot(away);
     hitP.copy(ray.ray.origin).addScaledVector(ray.ray.direction, D / fwd.dot(ray.ray.direction));
-    const s = span(), now = performance.now(), R = s * 0.8, rs = R / (2 * Math.max(D, 1) * Math.tan(THREE.MathUtils.degToRad(21)));
+    const s = span(), now = performance.now(), R = s * 0.5, rs = R / (2 * Math.max(D, 1) * Math.tan(THREE.MathUtils.degToRad(21)));
     for (let j = 0; j < 2; j++) {
       const w = waves[wi];
       wi = (wi + 1) % waves.length;
