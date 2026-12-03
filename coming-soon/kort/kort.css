@@ -29,7 +29,7 @@ a{color:inherit}
 @keyframes pil{to{transform:translateX(-3px)}}
 .hjem:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .hjem img{display:block;width:3rem;height:3rem;border-radius:50%}
-.dark .hjem img{content:url(../assets/bmo-logo-night.webp)}
+.dark .hjem img{content:url(../assets/bmo-logo-night.webp?v=2)}
 h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .tal{font-size:.8rem;font-weight:700;color:var(--ink-soft);line-height:1.2;margin-top:.15rem}
 .knapper{position:fixed;z-index:5;left:50%;bottom:max(.75rem,var(--sab));translate:-50% 0;display:flex;align-items:center;gap:.6rem;opacity:0;transition:opacity .5s .15s}

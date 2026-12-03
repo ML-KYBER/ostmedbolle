@@ -1807,7 +1807,7 @@ const vend = async (nat) => {
   try {
     const W = innerWidth, H = innerHeight, r = hjem.getBoundingClientRect(), P = [r.left + r.width / 2, r.top + r.height / 2];
     const pre = new Image();
-    pre.src = `../assets/bmo-logo${nat ? '-night' : ''}.webp`;
+    pre.src = `../assets/bmo-logo${nat ? '-night.webp?v=2' : '.webp'}`;
     sky.setAttribute('aria-hidden', 'true');
     sky.style.setProperty('--o', `${Math.round(r.width * 4)}px`);
     glow.style.translate = `${P[0]}px ${P[1]}px`;

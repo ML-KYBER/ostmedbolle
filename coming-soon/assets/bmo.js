@@ -317,7 +317,7 @@
   const setMode = dark => {
     root.classList.toggle('dark', dark);
     modeBtn.setAttribute('aria-pressed', String(dark));
-    const src = `assets/bmo-logo${dark ? '-night' : ''}.webp`;
+    const src = `assets/bmo-logo${dark ? '-night.webp?v=2' : '.webp'}`;
     for (const im of logos) if (im.getAttribute('src') !== src) im.src = src;
     theme0 = dark ? '#141B2F' : '#F9F3E8';
     if (theme && !root.classList.contains('disco') && !root.classList.contains('deep')) theme.content = theme0;
@@ -341,7 +341,7 @@
     try {
       const W = innerWidth, H = innerHeight, r = logo.getBoundingClientRect(), P = [r.left + r.width / 2, r.top + r.height / 2];
       const pre = new Image();
-      pre.src = `assets/bmo-logo${dark ? '-night' : ''}.webp`;
+      pre.src = `assets/bmo-logo${dark ? '-night.webp?v=2' : '.webp'}`;
       sky.className = dark ? 'sky' : 'sky am';
       sky.setAttribute('aria-hidden', 'true');
       sky.style.setProperty('--o', `${Math.round(r.width)}px`);

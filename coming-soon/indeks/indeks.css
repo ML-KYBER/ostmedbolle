@@ -11,7 +11,7 @@ button{font:inherit;color:inherit}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;max-width:46rem;margin:0 auto}
 .hjem{display:block;border-radius:50%;box-shadow:3px 3px 0 var(--ink);transition:transform .2s}
 .hjem img{display:block;width:3rem;height:3rem;border:2px solid var(--ink);border-radius:50%}
-.dark .hjem img{content:url(../assets/bmo-logo-night.webp)}
+.dark .hjem img{content:url(../assets/bmo-logo-night.webp?v=2)}
 .hjem:hover{transform:rotate(-8deg) scale(1.06)}
 .topbar nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem}
 .topbar nav a{padding:.45rem .9rem;font-weight:700;font-size:.88rem;text-decoration:none;background:var(--paper);border:2px solid var(--ink);border-radius:999px;box-shadow:2px 2px 0 var(--ink);transition:transform .15s,box-shadow .15s}
