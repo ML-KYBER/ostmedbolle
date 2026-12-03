@@ -24,4 +24,4 @@ if 'SCRIPT_HASHES' not in s or 'STYLE_HASHES' not in s or not found or not style
 ht.write_text(s.replace('SCRIPT_HASHES', ' '.join(sorted(found))).replace('STYLE_HASHES', ' '.join(sorted(styles))), encoding='utf-8')
 PY
 rsync -a "$tmp/" ostmedbolle:public_html/
-for u in http://ostmedbolle.dk/ https://www.ostmedbolle.dk/ https://ostmedbolle.dk/ https://ostmedbolle.dk/assets/bmo-logo.webp https://ostmedbolle.dk/api/score.php; do curl -s -o /dev/null -w "%{http_code} %{redirect_url} $u\n" "$u"; done
+for u in http://ostmedbolle.dk/ https://www.ostmedbolle.dk/ https://ostmedbolle.dk/ https://ostmedbolle.dk/assets/bmo-logo.webp https://ostmedbolle.dk/api/score.php https://ostmedbolle.dk/robots.txt https://ostmedbolle.dk/findes-ikke https://ostmedbolle.dk/kort/findes-ikke; do curl -s -o /dev/null -w "%{http_code} %{redirect_url} $u\n" "$u"; done
