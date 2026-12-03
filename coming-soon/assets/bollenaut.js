@@ -255,10 +255,10 @@ export function create(canvas, still, url, hooks = {}) {
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), fwd = new THREE.Vector3(), hitP = new THREE.Vector3(), away = new THREE.Vector3();
   const shove = new THREE.Vector3(), shoveV = new THREE.Vector3(), twist = new THREE.Vector3(), twistV = new THREE.Vector3();
   const waves = Array.from({ length: 4 }, () => ({ at: -1, x: 0, y: 0, r: 0, s: 0 })), hits = [];
-  const uW = waves.map(() => new THREE.Vector4()), uX = waves.map(() => new THREE.Vector2()), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: Math.min(devicePixelRatio || 1, 2) < 1.5 ? 4 : 0 });
+  const uW = waves.map(() => new THREE.Vector4()), uX = waves.map(() => new THREE.Vector2()), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), origin = new THREE.Vector2(), buf = new THREE.Vector2();
+  let grab = null;
   const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    uniforms: { tScene: { value: rt.texture }, uAsp: { value: 1 }, uW: { value: uW }, uX: { value: uX } },
+    uniforms: { tScene: { value: null }, uAsp: { value: 1 }, uW: { value: uW }, uX: { value: uX } },
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `uniform sampler2D tScene;
 uniform float uAsp;
@@ -274,12 +274,11 @@ void main() {
     vec2 d = (vUv - w.xy) * vec2(uAsp, 1.0);
     float l = length(d), x = (l - w.z) / uX[i].x;
     off += (l > 0.0001 ? d / l : vec2(0.0)) * x * exp(-x * x) * w.w * uX[i].x * 0.7;
-    glow += exp(-x * x * 3.0) * w.w * 0.06 + exp(-l * l / 0.0016) * uX[i].y;
+    glow += exp(-x * x * 4.0) * w.w * 0.1 + exp(-l * l / 0.0016) * uX[i].y;
   }
   off /= vec2(uAsp, 1.0);
   vec3 c = vec3(texture2D(tScene, vUv - off * 1.35).r, texture2D(tScene, vUv - off).g, texture2D(tScene, vUv - off * 0.65).b);
-  gl_FragColor = vec4(c + vec3(1.0, 0.72, 0.42) * glow, 1.0);
-  #include <colorspace_fragment>
+  gl_FragColor = vec4(c + vec3(1.0, 0.8, 0.55) * glow, 1.0);
 }`,
     depthTest: false,
     depthWrite: false
@@ -448,7 +447,11 @@ void main() {
     const w = innerWidth, h = innerHeight, px = Math.min(devicePixelRatio || 1, 2);
     renderer.setPixelRatio(px);
     renderer.setSize(w, h, false);
-    rt.setSize(Math.round(w * px), Math.round(h * px));
+    renderer.getDrawingBufferSize(buf);
+    if (grab) grab.dispose();
+    grab = new THREE.FramebufferTexture(buf.x, buf.y);
+    grab.minFilter = grab.magFilter = THREE.LinearFilter;
+    post.material.uniforms.tScene.value = grab;
     post.material.uniforms.uAsp.value = w / h;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -573,12 +576,11 @@ void main() {
       live = live || on;
     });
     if (hover && !drag && now - hoverAt > 120) { hoverAt = now; canvas.classList.toggle('gribbar', onHim(hover[0], hover[1])); }
+    renderer.render(scene, camera);
     if (live) {
-      renderer.setRenderTarget(rt);
-      renderer.render(scene, camera);
-      renderer.setRenderTarget(null);
+      renderer.copyFramebufferToTexture(origin, grab);
       renderer.render(post, flat);
-    } else renderer.render(scene, camera);
+    }
   };
 
   resize();
