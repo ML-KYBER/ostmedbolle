@@ -1642,6 +1642,7 @@
     lavRamme();
     const b = midt(kortBtn);
     if (!still) {
+      portal.style.translate = `0 ${scrollY}px`;
       portal.classList.add('on');
       await daek(ring(0, b), ring(fuld(b), b), 560, 'cubic-bezier(.25,0,.2,1)');
     }
@@ -1660,6 +1661,7 @@
     if (!kortOn) return;
     const l = hjemPkt();
     if (!still) {
+      portal.style.translate = `0 ${scrollY}px`;
       portal.classList.add('on');
       await daek(ring(0, l), ring(fuld(l), l), 480, 'cubic-bezier(.25,0,.2,1)');
     }

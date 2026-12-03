@@ -478,7 +478,7 @@ const aabnSted = (i, flyt = true, tast = false) => {
   if (flyt) {
     const r = ark.getBoundingClientRect();
     const top = smal.matches ? $('.top').getBoundingClientRect().bottom + 8 : 0;
-    const bund = smal.matches ? Math.min((innerHeight + ark.offsetHeight) / 2 + 8, innerHeight - top - 80) : 0;
+    const bund = smal.matches ? Math.min(parseFloat(getComputedStyle(ark).bottom) + ark.offsetHeight + 8, innerHeight - top - 80) : 0;
     map.easeTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 14.5), padding: { top, bottom: bund, left: smal.matches ? 0 : r.width + 24, right: 0 }, duration: ro.matches ? 0 : 700 });
   }
 };
