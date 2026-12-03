@@ -1855,7 +1855,7 @@
 (() => {
   const knap = document.querySelector('.pirat-ind'), lag = document.querySelector('.pirat');
   if (!knap || !lag) return;
-  const vid = lag.querySelector('video'), logo = lag.querySelector('.pirat-logo'), osd = lag.querySelector('.pirat-osd');
+  const vid = lag.querySelector('video'), osd = lag.querySelector('.pirat-osd');
   const mode = lag.querySelector('.pirat-mode'), fyld = lag.querySelector('.pirat-bar i'), tid = lag.querySelector('.pirat-tid'), lyd = lag.querySelector('.pirat-lyd');
   const bag = [...document.querySelectorAll('main, footer')];
   let aktiv = false, maks = 0, spolTil = 0, retning = 0, vagt = 0, fingerY = null, tast = false;
@@ -1865,10 +1865,9 @@
     const spoler = performance.now() < spolTil;
     mode.textContent = spoler ? (retning > 0 ? '▶▶ FF' : '◀◀ REW') : '▶ PLAYING';
     mode.classList.toggle('blink', !spoler);
-    if (!d) { logo.classList.add('vis'); return; }
+    if (!d) return;
     fyld.style.width = `${Math.min(1, t / d) * 100}%`;
     tid.textContent = `${fmt(t)}  -${fmt(d - t)}`;
-    logo.classList.toggle('vis', t < 1.8 || t > d - 2);
     osd.classList.toggle('vaek', t > d - 2);
   };
   const varm = () => {
@@ -1880,19 +1879,29 @@
     if (!aktiv) return;
     aktiv = false;
     clearTimeout(vagt);
-    lag.classList.remove('ind');
-    bag.forEach((x) => { x.inert = false; });
-    if (tast) knap.focus({ preventScroll: true });
+    const t0 = performance.now();
+    const daemp = () => {
+      const k = (performance.now() - t0) / 1400;
+      vid.volume = Math.max(0, 1 - k);
+      if (k < 1) requestAnimationFrame(daemp);
+    };
+    daemp();
+    lag.classList.add('ud');
     setTimeout(() => {
       vid.pause();
       document.dispatchEvent(new CustomEvent('pirat', { detail: false }));
-      lag.hidden = true;
-      osd.classList.remove('vaek');
-      logo.classList.remove('vis');
-    }, 950);
+      bag.forEach((x) => { x.inert = false; });
+      if (tast) knap.focus({ preventScroll: true });
+      lag.classList.add('lys');
+      setTimeout(() => {
+        lag.hidden = true;
+        lag.classList.remove('ind', 'ud', 'lys');
+        osd.classList.remove('vaek');
+      }, 1850);
+    }, 1500);
   };
   const start = (e) => {
-    if (aktiv) return;
+    if (aktiv || !lag.hidden) return;
     aktiv = true;
     tast = e.detail === 0;
     maks = 0;
@@ -1901,6 +1910,7 @@
     document.dispatchEvent(new CustomEvent('pirat', { detail: true }));
     lag.hidden = false;
     try { vid.currentTime = 0; } catch (e) {}
+    vid.volume = 1;
     fyld.style.width = '0%';
     tid.textContent = '0:00  -0:00';
     opdater();
@@ -1925,7 +1935,7 @@
     if (!aktiv) return;
     maks = Math.max(maks, vid.currentTime);
     opdater();
-    if (vid.duration && vid.currentTime >= vid.duration - 0.85) slut();
+    if (vid.duration && vid.currentTime >= vid.duration - 1.5) slut();
   });
   vid.addEventListener('ended', slut);
   addEventListener('wheel', (e) => { if (aktiv) { e.preventDefault(); spol(e.deltaY); } }, { passive: false });
