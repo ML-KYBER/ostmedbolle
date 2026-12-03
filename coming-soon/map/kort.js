@@ -456,10 +456,11 @@ const aabnSted = (i, flyt = true, tast = false) => {
   const kk = el('div', 'kort-knapper');
   kk.append(ud('ig', 'Vis rute', rute));
   if (v0.link) kk.append(ud('ig alt', 'Instagram', v0.link));
-  const seMere = el('button', 'se-mere', 'Se mere');
-  seMere.type = 'button';
-  seMere.addEventListener('click', () => fuldt(true));
-  kort.append(kt, kk, seMere);
+  const info = el('button', 'ig alt detaljer', 'Info');
+  info.type = 'button';
+  info.addEventListener('click', () => fuldt(true));
+  kk.append(info);
+  kort.append(kt, kk);
   dele.unshift(kort);
   if (fraListe) {
     const b = el('button', 'tilbage');

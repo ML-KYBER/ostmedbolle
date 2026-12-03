@@ -166,9 +166,8 @@ h1{font-size:1.5rem}
 .kort-knapper{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
 .kort-knapper .ig{margin-top:0}
 .kort-knapper .alt{background:var(--paper);color:var(--ink)}
-.se-mere{display:flex;align-items:center;gap:.4rem;margin:.7rem auto 0;padding:.5rem 1rem;font:700 .85rem/1 'DM Sans',system-ui,sans-serif;color:var(--ink-soft);background:none;border:0;border-radius:999px;cursor:pointer}
-.se-mere::after{content:"";width:.42rem;height:.42rem;margin-top:.25rem;border:solid currentColor;border-width:2px 0 0 2px;rotate:45deg}
-.se-mere:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.kort-knapper .detaljer{font-family:inherit;cursor:pointer}
+.kort-knapper .detaljer::after{content:none}
 .soeg{margin:0 -1.1rem;padding:0 3.4rem .6rem 1.1rem}
 }
 @media (prefers-reduced-motion:reduce){
