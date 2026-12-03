@@ -1,6 +1,6 @@
 import { Map as Kort, addProtocol, setTrustedTypesPolicy } from './lib/maplibre-gl.mjs';
 import { lag } from './stil.js?v=1';
-import { steder, punkter } from './steder.js?v=1';
+import { steder, punkter, stationer } from './steder.js?v=2';
 
 const WORKER = '/map/lib/maplibre-gl-worker.mjs';
 if (window.trustedTypes) {
@@ -162,6 +162,30 @@ const tegnBunke = (n) => {
   return g.getImageData(0, 0, c.width, c.height);
 };
 
+const TOG = 'M8 4h8a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM5 11h14M8.5 20.5 10 17M15.5 20.5 14 17';
+const togSti = new Path2D(TOG);
+const tegnStation = (kode) => {
+  const valgt = kode.endsWith('!'), t = valgt ? kode.slice(0, -1) : kode;
+  const r = 8, trin = 13;
+  const [c, g] = lærred(2 * r + (t.length - 1) * trin + 4, 2 * r + 4);
+  for (let k = 0; k < t.length; k++) {
+    const x = 1 + r + k * trin, y = 1 + r;
+    g.fillStyle = '#2B1D14';
+    g.beginPath(); g.arc(x + 1.5, y + 1.5, r - 0.5, 0, 7); g.fill();
+    g.fillStyle = valgt ? '#FFB43F' : '#FFF9EE'; g.strokeStyle = '#2B1D14'; g.lineWidth = 1.6;
+    g.beginPath(); g.arc(x, y, r - 0.8, 0, 7); g.fill(); g.stroke();
+    if (t[k] === 'T') {
+      g.save(); g.translate(x - 5.4, y - 5.5); g.scale(0.45, 0.45);
+      g.lineWidth = 2.8; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(togSti);
+      g.restore();
+    } else {
+      g.fillStyle = '#2B1D14'; g.font = '700 10px "DM Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(t[k], x, y + 0.6);
+    }
+  }
+  return g.getImageData(0, 0, c.width, c.height);
+};
+
 const ramme = (liste) => liste.reduce((b, p) => [[Math.min(b[0][0], p.lon), Math.min(b[0][1], p.lat)], [Math.max(b[1][0], p.lon), Math.max(b[1][1], p.lat)]], [[180, 90], [-180, -90]]);
 const KBH = [[12.515, 55.655], [12.61, 55.715]];
 const ALT = ramme(steder);
@@ -169,6 +193,15 @@ const pad = () => (smal.matches ? { top: 90, bottom: 40, left: 30, right: 30 } :
 
 const kilde = (navn, min, max) => ({ type: 'vector', tiles: [`pmt://${navn}/{z}/{x}/{y}`], minzoom: min, maxzoom: max });
 const PIN = ['concat', 'p', ['get', 'b'], ':', ['get', 's']];
+const stPunkter = { type: 'FeatureCollection', features: stationer.map((s, j) => ({ type: 'Feature', id: j, geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: { j, t: s.typer, navn: s.navn } })) };
+const stLag = (tema) => {
+  const [c, c2, h] = tema === 'nat' ? ['#A3ABCF', '#EDEFFA', '#1B2440'] : ['#6B5A4C', '#2B1D14', '#F9F3E8'];
+  const tekst = { 'text-font': ['Noto Sans Medium'], 'text-optional': true, 'text-max-width': 8 };
+  return [
+    { id: 'stationer', type: 'symbol', source: 'stationer', minzoom: 14, layout: { ...tekst, 'icon-image': ['concat', 't', ['get', 't']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 14, 0.85, 17, 1.1], 'text-field': ['step', ['zoom'], '', 15, ['get', 'navn']], 'text-size': 11, 'text-anchor': 'top', 'text-offset': [0, 0.95] }, paint: { 'text-color': c, 'text-halo-color': h, 'text-halo-width': 1.4 } },
+    { id: 'valgt-st', type: 'symbol', source: 'stationer', filter: ['==', ['get', 'j'], -1], layout: { ...tekst, 'icon-image': ['concat', 't', ['get', 't'], '!'], 'icon-size': 1.15, 'icon-allow-overlap': true, 'text-field': ['get', 'navn'], 'text-size': 12, 'text-variable-anchor': ['top', 'bottom', 'right', 'left'], 'text-radial-offset': 1.1 }, paint: { 'text-color': c2, 'text-halo-color': h, 'text-halo-width': 1.6 } },
+  ];
+};
 const stil = (tema) => ({
   version: 8,
   glyphs: `${location.origin}/map/fonts/{fontstack}/{range}.pbf`,
@@ -177,9 +210,11 @@ const stil = (tema) => ({
     region: kilde('region', 6, 10),
     detalje: kilde('detalje', 11, 14),
     steder: { type: 'geojson', data: punkter, cluster: true, clusterRadius: 42, clusterMaxZoom: 13 },
+    stationer: { type: 'geojson', data: stPunkter },
   },
   layers: [
     ...lag[tema],
+    ...stLag(tema),
     { id: 'bunker', type: 'symbol', source: 'steder', filter: ['has', 'point_count'], layout: { 'icon-image': ['concat', 'c', ['to-string', ['get', 'point_count']]], 'icon-size': 1, 'icon-allow-overlap': true, 'icon-anchor': 'center' } },
     { id: 'boller', type: 'symbol', source: 'steder', filter: ['!', ['has', 'point_count']], layout: { 'icon-image': PIN, 'icon-size': ['interpolate', ['linear'], ['zoom'], 3, 0.7, 12, 0.9, 16, 1.05], 'icon-allow-overlap': true, 'icon-anchor': 'bottom', 'icon-offset': [6, -2], 'symbol-sort-key': ['get', 'n'] } },
     { id: 'valgt', type: 'symbol', source: 'steder', filter: ['==', ['get', 'i'], -1], layout: { 'icon-image': PIN, 'icon-size': 1.35, 'icon-allow-overlap': true, 'icon-anchor': 'bottom', 'icon-offset': [6, -2] } },
@@ -216,15 +251,44 @@ map.setMissingStyleImageResolver((id) => {
     map.addImage(id, tegnPin(+b, s), { pixelRatio: PR });
   } else if (id[0] === 'c') {
     map.addImage(id, tegnBunke(+id.slice(1)), { pixelRatio: PR });
+  } else if (id[0] === 't') {
+    map.addImage(id, tegnStation(id.slice(1)), { pixelRatio: PR });
   }
 });
 
 const ark = $('#sted');
 const indhold = $('#sted .indhold');
-let aktiv = -1;
+const listeKnap = $('#liste');
+const fin = matchMedia('(hover: hover) and (pointer: fine)');
+let aktiv = -1, visning = '', fraListe = false, listeTop = 0;
 const kr = (v) => `${Math.round(v)} kr.`;
 const tal = (v) => v.toFixed(1).replace('.', ',');
 const dato = (s) => new Date(`${s}T12:00:00`).toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' });
+const NS = 'http://www.w3.org/2000/svg';
+const ikon = (...d) => {
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('aria-hidden', 'true');
+  for (const x of d) {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', x);
+    s.append(p);
+  }
+  return s;
+};
+const TYPER = { M: 'metro', S: 'S-tog', L: 'letbane', T: 'tog' };
+const og = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} og ${a.at(-1)}` : a[0]);
+const afst = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
+const skilt = (typer) => {
+  const w = el('span', 'skilt');
+  w.setAttribute('aria-hidden', 'true');
+  for (const k of typer) {
+    const i = el('i', null, k === 'T' ? null : k);
+    if (k === 'T') i.append(ikon(TOG));
+    w.append(i);
+  }
+  return w;
+};
 
 const prikker = (v) => {
   const w = el('span', 'prikker');
@@ -278,26 +342,52 @@ const visit = (v, forst) => {
 };
 
 const velg = (i) => {
+  const j = i >= 0 && steder[i].st ? steder[i].st[0] : -1;
   map.setFilter('valgt', ['==', ['get', 'i'], i]);
   map.setFilter('boller', ['all', ['!', ['has', 'point_count']], ['!=', ['get', 'i'], i]]);
+  map.setFilter('valgt-st', ['==', ['get', 'j'], j]);
+  map.setFilter('stationer', ['!=', ['get', 'j'], j]);
 };
 
-const aabnSted = (i, flyt = true) => {
+const aabnArk = () => {
+  ark.hidden = false;
+  requestAnimationFrame(() => ark.classList.add('ind'));
+};
+
+const aabnSted = (i, flyt = true, tast = false) => {
   const p = steder[i];
+  if (visning === 'liste') { listeTop = indhold.scrollTop; fraListe = true; }
+  visning = 'sted';
   aktiv = i;
   velg(i);
+  ark.classList.remove('som-liste');
+  listeKnap.setAttribute('aria-expanded', 'false');
   const v0 = p.besog[0];
   const hoved = el('header');
   const img = el('img');
   img.src = `../assets/bun-${p.bun}.svg`; img.alt = ''; img.width = 56; img.height = 56;
   const t = el('div');
   t.append(el('h2', null, p.navn), el('p', 'sub', `${p.by}, besøgt ${dato(v0.dato)}`));
+  if (p.st) {
+    const s = stationer[p.st[0]];
+    const st = el('p', 'st');
+    st.append(el('span', 'sr', `Nærmeste station, ${og([...s.typer].map((k) => TYPER[k]))}: `), skilt(s.typer), `${s.navn}, ${afst(p.st[1])}`);
+    t.append(st);
+  }
   hoved.append(img, t);
-  indhold.replaceChildren(hoved, ...p.besog.map((v, k) => visit(v, k === 0)));
+  const dele = [hoved, ...p.besog.map((v, k) => visit(v, k === 0))];
+  if (fraListe) {
+    const b = el('button', 'tilbage');
+    b.type = 'button';
+    b.append(ikon('M14.5 6 8.5 12l6 6'), 'Liste');
+    b.addEventListener('click', (e) => visListe(e.detail === 0 ? i : null));
+    dele.unshift(b);
+  }
+  indhold.replaceChildren(...dele);
   indhold.scrollTop = 0;
-  ark.hidden = false;
-  requestAnimationFrame(() => ark.classList.add('ind'));
+  aabnArk();
   ark.setAttribute('aria-label', p.navn);
+  if (tast && fraListe) dele[0].focus({ preventScroll: true });
   if (flyt) {
     const h = smal.matches ? ark.getBoundingClientRect().height || innerHeight * 0.5 : 0;
     const w = smal.matches ? 0 : ark.getBoundingClientRect().width + 24;
@@ -306,14 +396,84 @@ const aabnSted = (i, flyt = true) => {
 };
 
 const luk = () => {
-  if (aktiv < 0) return;
-  aktiv = -1;
-  velg(-1);
+  if (!visning) return;
+  if (visning === 'liste') listeTop = indhold.scrollTop;
+  visning = '';
+  fraListe = false;
+  if (aktiv >= 0) { aktiv = -1; velg(-1); }
+  listeKnap.setAttribute('aria-expanded', 'false');
   ark.classList.remove('ind');
-  const done = () => { if (aktiv < 0) ark.hidden = true; };
+  const done = () => { if (!visning) ark.hidden = true; };
   if (ro.matches) done(); else setTimeout(done, 320);
   map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: ro.matches ? 0 : 400 });
 };
+
+const ren = (s) => s.toLocaleLowerCase('da').normalize('NFD').replace(/\p{M}/gu, '').replace(/æ/g, 'ae').replace(/ø/g, 'o');
+const orden = steder.map((_, i) => i).sort((a, b) => (steder[b].besog[0].bmo ?? -1) - (steder[a].besog[0].bmo ?? -1) || steder[a].navn.localeCompare(steder[b].navn, 'da'));
+let listeEl = null, soeg = null, antal = null, rader = [];
+const filtrer = () => {
+  const ord = ren(soeg.value).split(/\s+/).filter(Boolean);
+  let n = 0;
+  for (const r of rader) {
+    r.li.hidden = !ord.every((w) => r.tekst.includes(w));
+    if (!r.li.hidden) n++;
+  }
+  antal.textContent = !ord.length ? 'Højeste BMO-score først' : n ? `${n} ${n === 1 ? 'sted' : 'steder'}` : 'Ingen steder fundet';
+  indhold.scrollTop = 0;
+};
+const lavListe = () => {
+  listeEl = el('div', 'liste');
+  const top = el('div', 'soeg');
+  const felt = el('label', 'felt');
+  soeg = el('input');
+  Object.assign(soeg, { type: 'search', placeholder: 'Søg efter sted, bydel eller station', autocomplete: 'off', spellcheck: false, enterKeyHint: 'search' });
+  soeg.setAttribute('aria-label', 'Søg blandt stederne');
+  felt.append(ikon('M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z', 'M15.5 15.5 20 20'), soeg);
+  top.append(felt);
+  antal = el('p', 'antal', 'Højeste BMO-score først');
+  antal.setAttribute('aria-live', 'polite');
+  const ul = el('ul', 'alle');
+  rader = orden.map((i) => {
+    const p = steder[i];
+    const li = el('li');
+    const knap = el('button', 'rad');
+    knap.type = 'button';
+    const img = el('img');
+    img.src = `../assets/bun-${p.bun}.svg`; img.alt = ''; img.width = 44; img.height = 31;
+    const nv = el('span', 'nv');
+    nv.append(el('b', null, p.navn), el('small', null, p.by));
+    const s = p.besog[0].bmo;
+    knap.append(img, nv, el('span', 'pt', s != null ? tal(s) : '?'));
+    knap.addEventListener('click', (e) => aabnSted(i, true, e.detail === 0));
+    li.append(knap);
+    ul.append(li);
+    const st = p.st ? stationer[p.st[0]].navn : '';
+    return { i, li, knap, tekst: ren([p.navn, p.by, st, ...p.besog.map((v) => v.ostetype || '')].join(' ')) };
+  });
+  soeg.addEventListener('input', filtrer);
+  soeg.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const r = rader.find((x) => !x.li.hidden);
+    if (r) aabnSted(r.i, true, true);
+  });
+  listeEl.append(top, antal, ul);
+};
+const visListe = (fokus) => {
+  if (!listeEl) lavListe();
+  if (aktiv >= 0) { aktiv = -1; velg(-1); }
+  visning = 'liste';
+  fraListe = false;
+  ark.classList.add('som-liste');
+  indhold.replaceChildren(listeEl);
+  indhold.scrollTop = listeTop;
+  ark.setAttribute('aria-label', 'Alle steder');
+  listeKnap.setAttribute('aria-expanded', 'true');
+  aabnArk();
+  const r = rader.find((x) => x.i === fokus);
+  if (r && !r.li.hidden) r.knap.focus({ preventScroll: true });
+  else if (fokus === 'soeg') soeg.focus({ preventScroll: true });
+};
+listeKnap.addEventListener('click', () => (visning === 'liste' ? luk() : visListe(fin.matches ? 'soeg' : null)));
 
 map.on('click', 'boller', (e) => {
   const f = e.features[0];
@@ -333,7 +493,12 @@ for (const l of ['boller', 'bunker']) {
 }
 
 $('#sted .x').addEventListener('click', luk);
-addEventListener('keydown', (e) => { if (e.key === 'Escape') luk(); });
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !visning) return;
+  const fokus = ark.contains(document.activeElement);
+  luk();
+  if (fokus) listeKnap.focus({ preventScroll: true });
+});
 
 let start = null;
 const greb = $('#sted .greb');
@@ -372,7 +537,8 @@ verden.addEventListener('click', visAlt);
 
 const tema = $('#tema');
 const mal = (nat) => {
-  for (const l of lag[nat ? 'nat' : 'dag']) {
+  const t = nat ? 'nat' : 'dag';
+  for (const l of [...lag[t], ...stLag(t)]) {
     for (const [k, v] of Object.entries(l.paint || {})) map.setPaintProperty(l.id, k, v);
   }
 };

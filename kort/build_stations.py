@@ -1,5 +1,7 @@
 import json
+import math
 import pathlib
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -9,7 +11,8 @@ COORDS = ROOT / 'kort' / 'steder.json'
 OUT = ROOT / 'kort' / 'stationer.json'
 CPH = (55.55, 12.30, 55.85, 12.72)
 SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']
-KEEP = ('name', 'railway', 'station', 'public_transport', 'subway', 'train', 'light_rail', 'tram', 'network', 'operator')
+KEEP = ('name', 'railway', 'station', 'public_transport', 'subway', 'train', 'light_rail', 'tram', 'network', 'operator', 'usage', 'service', 'tourism', 'historic', 'railway:preserved')
+LETBANE = '[out:json][timeout:120];rel["route"~"^(light_rail|tram)$"]["name"~"etbane"]({b})->.r;node(r.r)({b});out;'
 
 
 def boxes():
@@ -43,6 +46,15 @@ def fetch(q):
     raise SystemExit('Overpass did not answer')
 
 
+def navn(s):
+    return re.sub(r'\s+(st\.?|station)$', '', s.strip(), flags=re.I).casefold()
+
+
+def afstand(a, b):
+    la = math.radians((a['lat'] + b['lat']) / 2)
+    return math.hypot((a['lat'] - b['lat']) * 111320, (a['lon'] - b['lon']) * 111320 * math.cos(la))
+
+
 def main():
     out = []
     for e in fetch(query())['elements']:
@@ -52,6 +64,14 @@ def main():
         if la is None or not t.get('name'):
             continue
         out.append({'osm': f"{e['type']}/{e['id']}", 'lat': round(la, 6), 'lon': round(lo, 6), **{k: t[k] for k in KEEP if k in t}})
+    lys = [s for s in out if s.get('station') in ('light_rail', 'tram') or s.get('light_rail') == 'yes' or s.get('tram') == 'yes']
+    for m in fetch(LETBANE.format(b=','.join(f'{v:.4f}' for v in CPH)))['elements']:
+        if not m.get('tags', {}).get('name'):
+            continue
+        n = navn(m['tags']['name'])
+        hit = min((s for s in lys if navn(s['name']) == n), key=lambda s: afstand(s, m), default=None)
+        if hit and afstand(hit, m) < 400:
+            hit['letbane'] = 'yes'
     out.sort(key=lambda s: s['osm'])
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(len(out), 'stations and stops')
