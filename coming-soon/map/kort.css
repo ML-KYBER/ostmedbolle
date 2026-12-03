@@ -115,7 +115,7 @@ h1{font:400 1.75rem/1 'Caveat Brush',cursive;color:var(--orange-dark)}
 .alle{list-style:none;padding:0}
 .alle li{border-bottom:1.5px dashed var(--line)}
 .rad{display:flex;align-items:center;gap:.75rem;width:100%;padding:.5rem .55rem;font:inherit;text-align:left;color:inherit;background:none;border:0;border-radius:.9rem;cursor:pointer;transition:background-color .15s}
-.rad:hover{background:var(--cream)}
+@media (hover:hover){.rad:hover{background:var(--cream)}}
 .rad:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 .rad img{flex:none;width:2.75rem;height:auto;filter:drop-shadow(0 1.5px 1.5px rgba(43,29,20,.3))}
 .nv{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
