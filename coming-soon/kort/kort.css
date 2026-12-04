@@ -1694,7 +1694,7 @@ details.aab small {
 .tjek-pris::after {
   content: '';
   position: absolute;
-  inset: -0.5rem -0.25rem;
+  inset: -0.75rem -0.35rem;
 }
 .tjek-pris:focus-visible {
   outline: 3px solid var(--ink);
