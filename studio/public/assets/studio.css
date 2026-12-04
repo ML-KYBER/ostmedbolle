@@ -321,10 +321,10 @@ body[data-vis='app'] #login {
 }
 .rund .prik {
   position: absolute;
-  top: -0.25rem;
-  right: -0.25rem;
-  width: 0.95rem;
-  height: 0.95rem;
+  top: 0;
+  right: 0;
+  width: 0.85rem;
+  height: 0.85rem;
   background: var(--ok);
   border: 2px solid var(--ink);
   border-radius: 50%;

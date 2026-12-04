@@ -6,6 +6,7 @@ import { today } from './score-rule.js';
 const memory = new Map();
 const revisions = new Map();
 const savedAt = new Map();
+const full = new Set();
 let queue = Promise.resolve();
 
 const unix = () => Math.floor(Date.now() / 1000);
@@ -49,7 +50,13 @@ async function write(id, boks) {
       revisions.set(id, reply.rev);
       return;
     } catch (error) {
-      if (attempt > 0 || !(error instanceof ApiError) || error.status !== 409) throw error;
+      if (
+        attempt > 0 ||
+        !(error instanceof ApiError) ||
+        error.status !== 409 ||
+        error.code === 'fuld'
+      )
+        throw error;
       await learnRevision(id);
     }
   }
@@ -61,8 +68,13 @@ async function persist(draft) {
     const when = draft.aendret;
     await write(draft.id, await sealDraft(draft.id, draft));
     savedAt.set(draft.id, when);
+    full.delete(draft.id);
     return 'gemt';
   } catch (error) {
+    if (error instanceof ApiError && error.status === 409 && error.code === 'fuld') {
+      full.add(draft.id);
+      return 'fuld';
+    }
     return 'hukommelse';
   }
 }
@@ -73,6 +85,10 @@ export function saveDraft(draft) {
   const job = queue.then(() => persist(draft));
   queue = job.catch(() => null);
   return job;
+}
+
+export function draftFull(id) {
+  return full.has(id);
 }
 
 export function draftStatus(id) {
@@ -119,6 +135,7 @@ export async function listDrafts() {
 }
 
 export function forgetDraft(id) {
+  full.delete(id);
   memory.delete(id);
   revisions.delete(id);
   savedAt.delete(id);

@@ -404,6 +404,7 @@ export function startShell() {
   byId('app').hidden = false;
   paintMember();
   paintStatus();
+  import('./security-checks.js').then(module => module.loadChecks()).catch(() => {});
   if (started) {
     render(true);
     return;

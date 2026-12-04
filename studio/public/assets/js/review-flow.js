@@ -5,7 +5,7 @@ import { navigate } from './shell.js';
 import { clock } from './format.js';
 import { placeCard } from './place-card.js';
 import { bmoScore, kitScore, normaliseLink, parseDecimal, validateStep } from './score-rule.js';
-import { draftStatus, emptyDraft, loadDraft, newDraftId, saveDraft } from './drafts.js';
+import { draftFull, draftStatus, emptyDraft, loadDraft, newDraftId, saveDraft } from './drafts.js';
 import { placeStep } from './review-place.js';
 import { gradesStep } from './review-grades.js';
 import { detailsStep } from './review-details.js';
@@ -156,12 +156,14 @@ function statusLine(ctx) {
   const line = h('p.gemt', { role: 'status' });
   ctx.paintStatus = () => {
     const saved = draftStatus(ctx.draft.id);
-    const text = saved
-      ? `Krypteret kladde, gemt ${clock(saved)}`
-      : state.locked
-        ? 'Kladden gemmes først, når telefonen er låst op.'
-        : 'Kladden gemmes automatisk.';
-    line.hidden = !saved && state.locked && ctx.step === 3;
+    const text = draftFull(ctx.draft.id)
+      ? 'Du har 100 kladder. Slet en, før du starter en ny.'
+      : saved
+        ? `Krypteret kladde, gemt ${clock(saved)}`
+        : state.locked
+          ? 'Kladden gemmes først, når telefonen er låst op.'
+          : 'Kladden gemmes automatisk.';
+    line.hidden = !saved && state.locked && ctx.step === 3 && !draftFull(ctx.draft.id);
     clear(line).append(icon('laas', 's'), text);
   };
   ctx.paintStatus();

@@ -21,6 +21,10 @@
 .tjek .ok.roed {
   background: var(--orange);
 }
+.aftryk {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .tjek .btn {
   grid-column: 2;
   justify-self: start;

@@ -7,7 +7,7 @@ const http = require('node:http');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const buildName = process.env.STUDIO_BUILD || 'studio/dist';
@@ -811,6 +811,17 @@ async function runApi(port) {
       afterRotation.code === 0,
       afterRotation.out,
     );
+    A = site.renew(memberA);
+    const rowsOf = async () =>
+      Object.fromEntries(
+        ((await api.get('sikkerhed', A)).json?.tjek ?? []).map(row => [row.id, row]),
+      );
+    const beforeRewrite = await rowsOf();
+    check(
+      'sikkerhed: after the rotation the udgivelser and logbog rows are green',
+      beforeRewrite.udgivelser?.ok === true && beforeRewrite.logbog?.ok === true,
+      JSON.stringify([beforeRewrite.udgivelser, beforeRewrite.logbog]),
+    );
     site.php(`
       tx(static function (): void {
         db_run('UPDATE logbog SET tekst = ? WHERE nr = 2', [seal('logbog', 'tekst', '2', json_encode(['omskrevet' => true]))]);
@@ -832,6 +843,15 @@ async function runApi(port) {
     check(
       'rewrite: the rechained Logbog passes logbog tjek on its own',
       site.admin(['logbog', 'tjek']).code === 0,
+    );
+    const afterRewrite = await rowsOf();
+    check(
+      'sikkerhed: a signed head that no longer matches the Logbog turns udgivelser and logbog red',
+      afterRewrite.udgivelser?.ok === false &&
+        /Logbogen passer ikke/.test(afterRewrite.udgivelser.stat) &&
+        afterRewrite.logbog?.ok === false &&
+        /Logbogen passer ikke/.test(afterRewrite.logbog.stat),
+      JSON.stringify([afterRewrite.udgivelser, afterRewrite.logbog]),
     );
     const rewritten = site.admin(['udgivet', 'tjek']);
     check(
@@ -1311,6 +1331,191 @@ async function runBrowser(port, fromApi) {
   }
 }
 
+const RESUME_ACTIONS = `<?php
+declare(strict_types=1);
+return [
+    'test-trin' => ['method' => 'POST', 'needs' => 'session', 'limit' => null, 'run' => static function (array $b, ?array $s): array {
+        tx(static function () use ($s): void {
+            stepup_mark();
+            log_append('trin', $s['medlem'], ['passkey' => $s['passkey']]);
+        });
+        return [];
+    }],
+];
+`;
+
+async function resumeIn(engine, launcher, port) {
+  const site = makeSite(`resume-${engine}`);
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-publish-resume-site-'));
+  for (const part of ['public', 'app']) {
+    fs.cpSync(path.join(build, part), path.join(copy, part), {
+      recursive: true,
+      filter: source => !path.basename(source).startsWith('._'),
+    });
+  }
+  fs.writeFileSync(path.join(copy, 'app/actions/zz-test.php'), RESUME_ACTIONS);
+  check(`resume ${engine}: import of 119 places`, importPlaces(site).code === 0);
+  const server = spawn(
+    'php',
+    [
+      '-S',
+      `127.0.0.1:${port}`,
+      '-t',
+      path.join(copy, 'public'),
+      path.join(root, 'tests/studio_router.php'),
+    ],
+    {
+      env: { ...site.env, STUDIO_PORT: String(port), PHP_CLI_SERVER_WORKERS: '4' },
+      stdio: 'ignore',
+      detached: true,
+    },
+  );
+  for (let attempt = 0; attempt < 100 && !(await portOpen(port)); attempt += 1) await pause(100);
+  const base = `http://localhost:${port}`;
+  const api = client(port);
+  const browser = await launcher.launch();
+  try {
+    const member = site.mint('Test A');
+    const other = site.mint('Test B');
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await context.addCookies([{ name: 'studio', value: member.cookie, url: base }]);
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(`${base}/`);
+    await page.waitForSelector('body[data-vis="app"]', { timeout: 20000 });
+    const unlocked = await page.evaluate(async () => {
+      const keys = await import('/assets/js/e2e-keys.js');
+      const apiClient = await import('/assets/js/api-client.js');
+      window.__steps = 0;
+      apiClient.onStepUp(async () => {
+        await apiClient.post('test-trin');
+        window.__steps += 1;
+        return true;
+      });
+      window.__sheets = 0;
+      new MutationObserver(records => {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (
+              node instanceof Element &&
+              (node.matches('.udgiv-ark') || node.querySelector('.udgiv-ark'))
+            ) {
+              window.__sheets += 1;
+            }
+          }
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+      return keys.unlock(new Uint8Array(32).fill(7));
+    });
+    check(`resume ${engine}: the device unlocks`, unlocked === true);
+    const begin = () =>
+      page.evaluate(() =>
+        import('/assets/js/publish.js').then(module => {
+          window.__done = window.__done ?? [];
+          const index = window.__done.length;
+          window.__done.push(null);
+          module.publishNow().then(
+            value => (window.__done[index] = { ok: true, value }),
+            error => (window.__done[index] = { ok: false, code: error?.code ?? null }),
+          );
+          return index;
+        }),
+      );
+    const confirmSheet = async () => {
+      await page.waitForSelector('.udgiv-ark', { timeout: 30000 });
+      await page.click('.udgiv-ark .knapper .btn:not(.papir)');
+      await page.waitForSelector('.udgiv-ark', { state: 'detached', timeout: 30000 });
+    };
+    const settle = async index => {
+      for (let attempt = 0; attempt < 300; attempt += 1) {
+        const now = await page.evaluate(
+          at => ({
+            done: window.__done[at],
+            sheet: Boolean(document.querySelector('.udgiv-ark')),
+            sheets: window.__sheets,
+            steps: window.__steps,
+          }),
+          index,
+        );
+        if (now.done) return now;
+        if (now.sheet) {
+          await page.click('.udgiv-ark .knapper .btn.papir');
+          await page.waitForSelector('.udgiv-ark', { state: 'detached', timeout: 30000 });
+        }
+        await pause(100);
+      }
+      return { done: null };
+    };
+    const places = ((await api.get('steder', member.cookie)).json?.steder ?? []).filter(
+      place => place.besog > 0,
+    );
+    const edit = async (place, web) => {
+      const fresh = (await api.get(`sted&id=${place.id}`, member.cookie)).json?.sted ?? place;
+      return api.post('sted-gem', { sted: { id: place.id, rev: fresh.rev, web } }, member.cookie);
+    };
+    const first = await begin();
+    await confirmSheet();
+    const firstDone = await settle(first);
+    check(
+      `resume ${engine}: the first publish goes through`,
+      firstDone.done?.ok === true,
+      JSON.stringify(firstDone),
+    );
+
+    const editA = await edit(places[0], 'https://example.com/a');
+    const sheetsA = await page.evaluate(() => window.__sheets);
+    const runA = await begin();
+    await page.waitForSelector('.udgiv-ark', { timeout: 30000 });
+    site.advance(301);
+    await page.click('.udgiv-ark .knapper .btn:not(.papir)');
+    const doneA = await settle(runA);
+    check(
+      `resume ${engine}: start, sheet, Face ID stale at the tap, step-up, slut: published with one tap`,
+      editA.status === 200 &&
+        doneA.done?.ok === true &&
+        doneA.done.value?.nr === 2 &&
+        doneA.sheets - sheetsA === 1 &&
+        doneA.steps === 1 &&
+        JSON.parse(site.read() ?? '{}').nr === 2,
+      JSON.stringify({ edit: editA.status, ...doneA, sheetsA }),
+    );
+
+    const editB = await edit(places[1], 'https://example.com/b');
+    const sheetsB = await page.evaluate(() => window.__sheets);
+    const runB = await begin();
+    await page.waitForSelector('.udgiv-ark', { timeout: 30000 });
+    const lineB = await api.post('ud', {}, other.cookie);
+    await page.click('.udgiv-ark .knapper .btn:not(.papir)');
+    const doneB = await settle(runB);
+    check(
+      `resume ${engine}: a Logbog line from another session while the sheet is open: published with one tap`,
+      editB.status === 200 &&
+        lineB.status === 200 &&
+        doneB.done?.ok === true &&
+        doneB.done.value?.nr === 3 &&
+        doneB.sheets - sheetsB === 1 &&
+        site.admin(['udgivet', 'tjek']).code === 0,
+      JSON.stringify({ edit: editB.status, line: lineB.status, ...doneB, sheetsB }),
+    );
+    check(`resume ${engine}: no page errors`, errors.length === 0, errors.join(' | '));
+    await context.close();
+  } finally {
+    await browser.close();
+    try {
+      process.kill(-server.pid, 'SIGTERM');
+    } catch {}
+    for (let attempt = 0; attempt < 50 && (await portOpen(port)); attempt += 1) await pause(100);
+    if (await portOpen(port)) {
+      try {
+        process.kill(-server.pid, 'SIGKILL');
+      } catch {}
+    }
+    fs.rmSync(copy, { recursive: true, force: true });
+    fs.rmSync(site.data, { recursive: true, force: true });
+  }
+}
+
 async function main() {
   const port =
     Number(process.env.STUDIO_PORT ?? /dist-(\d+)$/.exec(buildName)?.[1] ?? 0) ||
@@ -1335,6 +1540,16 @@ async function main() {
     await runBrowser(port, fromApi);
   } catch (error) {
     check('browser: no exception', false, error?.stack ?? error);
+  }
+  for (const [engine, launcher] of [
+    ['chromium', chromium],
+    ['webkit', webkit],
+  ]) {
+    try {
+      await resumeIn(engine, launcher, port);
+    } catch (error) {
+      check(`resume ${engine}: no exception`, false, error?.stack ?? error);
+    }
   }
   console.log(`ok ${ok}, fail ${fail}`);
   process.exit(fail ? 1 : 0);

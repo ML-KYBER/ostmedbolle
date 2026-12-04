@@ -218,7 +218,7 @@ async function startCandidate() {
   }
 }
 
-async function attemptPublish() {
+async function attemptPublish(approved) {
   const key = signers().key;
   const pinned = pinnedKeys();
   if (!pinned || pinned.nr !== key) throw new LockedError('venter');
@@ -226,21 +226,24 @@ async function attemptPublish() {
   if (start.noegle !== key || !Array.isArray(start.blade)) {
     throw new PublishStopped('noegle', 'Holdets nøgle passer ikke. Intet er udgivet.');
   }
-  const previous = await lastSnapshot(pinned, start.nr);
-  const same =
-    previous.blade.length === start.blade.length &&
-    previous.blade.every((leaf, index) => leaf === start.blade[index]);
-  if (!previous.first && !previous.problem && same) {
-    if (!document.querySelector('#toast button')) notify('Intet nyt at udgive.');
-    return { nr: verified.nr, uaendret: true };
-  }
   const rod = toHex(await treeRoot(await Promise.all(start.blade.map(leafHash))));
-  const changes = describeChanges(previous.blade, start.blade);
-  const count = start.blade.length;
-  if (
-    !(await confirmPublish({ changes, count, first: previous.first, problem: previous.problem }))
-  ) {
-    throw new PublishStopped('afbrudt', 'Udgivelsen blev afbrudt.');
+  if (approved.rod !== rod || approved.nr !== start.nr) {
+    const previous = await lastSnapshot(pinned, start.nr);
+    const same =
+      previous.blade.length === start.blade.length &&
+      previous.blade.every((leaf, index) => leaf === start.blade[index]);
+    if (!previous.first && !previous.problem && same) {
+      if (!document.querySelector('#toast button')) notify('Intet nyt at udgive.');
+      return { nr: verified.nr, uaendret: true };
+    }
+    const changes = describeChanges(previous.blade, start.blade);
+    const count = start.blade.length;
+    if (
+      !(await confirmPublish({ changes, count, first: previous.first, problem: previous.problem }))
+    ) {
+      throw new PublishStopped('afbrudt', 'Udgivelsen blev afbrudt.');
+    }
+    Object.assign(approved, { rod, nr: start.nr });
   }
   const message = messageOf(start.nr, isoTime(start.tid), start.noegle, rod, start.log);
   const { key: signedWith, ed, ml } = await signBoth(message);
@@ -272,9 +275,10 @@ function say(error) {
 async function publishRun() {
   try {
     await ready();
+    const approved = {};
     for (let attempt = 0; ; attempt += 1) {
       try {
-        const done = await attemptPublish();
+        const done = await attemptPublish(approved);
         update({ pending: 0 });
         return done;
       } catch (error) {

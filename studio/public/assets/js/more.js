@@ -1,7 +1,6 @@
 import { h, icon } from './dom.js';
 import { get } from './api-client.js';
 import { number } from './format.js';
-import { loadChecks } from './security-checks.js';
 import { state, subscribe } from './state.js';
 
 const HELP = [
@@ -55,7 +54,6 @@ export function mount(root) {
     },
     () => {},
   );
-  if (!state.checks) loadChecks().catch(() => {});
 
   root.append(
     h('h1', 'Mere'),

@@ -13,6 +13,13 @@ function mark(ok) {
   return h('span.ok.graa', { role: 'img', 'aria-label': 'Grå' }, '?');
 }
 
+const PRINT = /^(.*?)((?:[0-9a-f]{4} ){3}[0-9a-f]{4})$/;
+
+function statNodes(text) {
+  const found = PRINT.exec(text);
+  return found ? [found[1], h('span.aftryk', found[2])] : text;
+}
+
 function failureText(error) {
   if (error instanceof ApiError && error.code === 'net')
     return 'Der er ingen forbindelse. Prøv igen.';
@@ -75,7 +82,7 @@ export function mount(root, params) {
         'div',
         h('b', row.label),
         h('p.algo', row.algo),
-        h('p.stat', checked ? row.stat : 'Tjekker nu'),
+        h('p.stat', checked ? statNodes(row.stat) : 'Tjekker nu'),
         unlock,
       ),
     );

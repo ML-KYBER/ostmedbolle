@@ -3,39 +3,11 @@ import { get } from './api-client.js';
 import { state, subscribe, update } from './state.js';
 import { clock, date, longDate, number, since } from './format.js';
 import { listDrafts } from './drafts.js';
+import { lineParts } from './log-lines.js';
 import { LockedError, grant, lockMessage, pendingGrants } from './e2e-keys.js';
 import { publishNow } from './publish.js';
 import * as signIn from './sign-in.js';
 import { navigate, notify } from './shell.js';
-
-const LINES = {
-  ind: who => [`${who} loggede ind med Face ID`],
-  ud: who => [`${who} loggede ud`],
-  trin: who => [`${who} bekræftede med Face ID`],
-  opret: who => [`${who} oprettede adgang`],
-  ret: (who, d) => [`${who} ${d.ny ? 'oprettede' : 'rettede'} `, h('b', d.navn ?? '')],
-  skjul: (who, d) => [`${who} skjulte `, h('b', d.navn ?? '')],
-  vis: (who, d) => [`${who} viste `, h('b', d.navn ?? '')],
-  slet: (who, d) => [`${who} slettede `, h('b', d.navn ?? '')],
-  gendan: (who, d) => [`${who} gendannede `, h('b', d.navn ?? '')],
-  fortryd: (who, d) => [`${who} fortrød en ændring af `, h('b', d.navn ?? '')],
-  ryd: (who, d) => [h('b', d.navn ?? ''), ' røg ud af Papirkurv'],
-  udgiv: who => [`${who} udgav kortet`],
-  import: (who, d) => [`${number(d.steder ?? 0)} steder blev hentet ind`],
-  noegle: (who, d) => {
-    if (d.foer !== undefined || d.version !== undefined) return ['Nøglerne blev skiftet'];
-    if (d.navn || d.enhed) {
-      const device = d.enhed ? ` (${d.enhed})` : '';
-      return [`${who} gav `, h('b', d.navn ?? 'en enhed'), ` adgang${device}`];
-    }
-    return [`${who} lavede holdets nøgle`];
-  },
-  invit: (who, d) => ['Invitation lavet til ', h('b', d.navn ?? '')],
-  fjern: (who, d) => [h('b', d.navn ?? ''), ' blev fjernet'],
-  afvist: () => ['Et forsøg blev afvist'],
-  klon: () => ['En passkey blev afvist som kopi'],
-  backup: (who, d) => [d.noegle ? 'Backupnøglen blev gemt' : 'Backup forseglet'],
-};
 
 async function quiet(task) {
   try {
@@ -273,22 +245,19 @@ function lockedCard() {
     message.textContent = lockMessage();
     const reason = state.passkey?.prf === false ? 'uden-prf' : (state.lockReason ?? 'laast');
     button.hidden =
-      reason === 'uden-prf' || reason === 'motor' || typeof signIn.stepUp !== 'function';
+      reason === 'uden-prf' ||
+      reason === 'motor' ||
+      reason === 'aftryk' ||
+      typeof signIn.stepUp !== 'function';
   };
   return { card, paint };
-}
-
-function logText(line) {
-  const who = line.navn ?? 'Nogen';
-  const detail = line.tekst !== null && typeof line.tekst === 'object' ? line.tekst : {};
-  return (LINES[line.art] ?? (() => [`${who} ${line.art}`]))(who, detail);
 }
 
 function logCard(lines) {
   const items = (lines ?? []).map(line => {
     const stamp = new Date(line.tid * 1000);
     const label = since(line.tid) === 'i dag' ? clock(line.tid) : date(stamp);
-    return h('li', h('time', { datetime: stamp.toISOString() }, label), h('span', logText(line)));
+    return h('li', h('time', { datetime: stamp.toISOString() }, label), h('span', lineParts(line)));
   });
   return h(
     'div.kort',

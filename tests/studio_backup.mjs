@@ -426,6 +426,46 @@ try {
     'no key file name in the data folder',
     !allFiles(data).some(file => file.endsWith('.key') && !/master-\d+\.key$/.test(file)),
   );
+
+  const forgedSite = path.join(home, 'forfalsket');
+  fs.cpSync(path.join(site, 'app'), path.join(forgedSite, 'app'), { recursive: true });
+  const forgedBackup = path.join(forgedSite, 'app/cli/backup.php');
+  const honest = fs.readFileSync(forgedBackup, 'utf8');
+  for (const field of ['kaede', 'aaben']) {
+    const forgedData = fs.mkdtempSync(path.join(os.tmpdir(), `studio-backup-forged-${field}-`));
+    try {
+      cliIn(forgedData, 'backup', 'noegle', pair.x, pair.k);
+      const forged = honest.replace(
+        "'logbog' => $head,",
+        `'logbog' => ['${field}' => str_repeat('f', 64)] + $head,`,
+      );
+      fs.writeFileSync(forgedBackup, forged);
+      const made = run(
+        'php',
+        [path.join(forgedSite, 'app/studio_admin.php'), 'backup'],
+        forgedData,
+      );
+      const [forgedName] = fs
+        .readdirSync(path.join(forgedData, 'backup'))
+        .filter(name => BACKUP_NAME.test(name));
+      const forgedOpen = tool(
+        openTool,
+        path.join(forgedData, 'backup', forgedName ?? 'mangler'),
+        keyFile,
+        path.join(home, `aaben-forfalsket-${field}`),
+      );
+      check(
+        `backup-open refuses a backup whose manifest ${field} differs from the database copy`,
+        forged !== honest &&
+          made.code === 0 &&
+          forgedOpen.code !== 0 &&
+          /Logbogen i databasen passer ikke/.test(forgedOpen.out),
+        `${made.out} ${forgedOpen.out}`,
+      );
+    } finally {
+      fs.rmSync(forgedData, { recursive: true, force: true });
+    }
+  }
 } catch (error) {
   check('no exception', false, error?.stack ?? error);
 } finally {

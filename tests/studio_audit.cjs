@@ -62,6 +62,31 @@ const ROUTES = {
   sikkerhed: () => '#sikkerhed',
   mere: () => '#mere',
   eksport: () => '#eksport',
+  kort: ids => `#sted/${ids.place}`,
+};
+
+const MAP_VIEWS = {
+  kort: [
+    {
+      name: 'ny',
+      hash: () => '#ny',
+      section: 'ny-',
+      host: '#nyt-form .pin',
+      prepare: async page => {
+        await page.getByRole('button', { name: 'Nyt sted' }).click();
+        await page.fill('#f-lat', '55.7012');
+        await page.fill('#f-lon', '12.5521');
+        await page.locator('#f-lon').blur();
+      },
+    },
+    {
+      name: 'sted',
+      hash: ids => `#sted/${ids.place}`,
+      section: 'sted',
+      host: '.sted-pin',
+      needsPlace: true,
+    },
+  ],
 };
 
 const screens = process.argv.slice(2).length ? process.argv.slice(2) : ['login', 'hjem'];
@@ -168,6 +193,62 @@ async function findIds(server) {
   const longest = list.reduce((a, b) => (b.navn.length > a.navn.length ? b : a));
   const place = (await api(server, 'sted', `&id=${longest.id}`)).sted;
   return { place: longest.id, visit: place?.besog?.[0]?.id ?? NO_ID, longest: longest.navn };
+}
+
+async function openMap(page, view, tap) {
+  await view.prepare?.(page);
+  const offer = page.locator(`${view.host} button`, { hasText: 'Vis kortet' });
+  if (tap) await offer.tap();
+  else await offer.click();
+  await page.locator(`${view.host} .pin-knap`).waitFor({ timeout: 30000 });
+  return page.evaluate(
+    host =>
+      new Promise(resolve => {
+        const node = document.querySelector(`${host} .pinvaelger`);
+        const map = node.map;
+        const deadline = performance.now() + 30000;
+        const issues = [];
+        const check = () => {
+          map.once('render', () => {
+            if (map.loaded()) {
+              const gl = map.getCanvas().getContext('webgl2');
+              const width = gl.drawingBufferWidth;
+              const height = gl.drawingBufferHeight;
+              const pixels = new Uint8Array(width * height * 4);
+              gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+              const counts = new Map();
+              for (let index = 0; index < pixels.length; index += 16) {
+                const key =
+                  ((pixels[index] >> 4) << 8) |
+                  ((pixels[index + 1] >> 4) << 4) |
+                  (pixels[index + 2] >> 4);
+                counts.set(key, (counts.get(key) ?? 0) + 1);
+              }
+              const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
+              if (counts.size >= 8 && Math.max(...counts.values()) / total < 0.93) {
+                const frame = node.querySelector('.kortflade').getBoundingClientRect();
+                const pin = node.querySelector('.pin-knap').getBoundingClientRect();
+                const off = Math.hypot(
+                  pin.left + pin.width / 2 - (frame.left + frame.width / 2),
+                  pin.top + pin.height / 2 - (frame.top + frame.height / 2),
+                );
+                if (off > 3) issues.push(`pin ${Math.round(off)}px off the map centre`);
+                resolve(issues);
+                return;
+              }
+            }
+            if (performance.now() > deadline) {
+              resolve(['map did not draw']);
+              return;
+            }
+            check();
+          });
+          map.triggerRepaint();
+        };
+        check();
+      }),
+    view.host,
+  );
 }
 
 function layoutProbe(options) {
@@ -657,6 +738,13 @@ async function run() {
 
   async function pass(state, engineName, launcher, sizes, only) {
     const browser = await launcher.launch();
+    const targets = only.flatMap(name =>
+      MAP_VIEWS[name]
+        ? MAP_VIEWS[name]
+            .filter(view => !(view.needsPlace && ids.place === NO_ID))
+            .map(view => ({ screen: name, view }))
+        : [{ screen: name, view: null }],
+    );
     try {
       for (const size of sizes) {
         const label = `${size[0]}x${size[1]}`;
@@ -701,8 +789,8 @@ async function run() {
               window.violations.push('no storage');
             }
           }, theme);
-          for (const screen of only) {
-            const hash = ROUTES[screen](ids);
+          for (const { screen, view } of targets) {
+            const hash = view ? view.hash(ids) : ROUTES[screen](ids);
             problems = [];
             unknownId = Boolean(hash && hash.includes(NO_ID));
             const loggedOut = screen === 'login';
@@ -711,7 +799,7 @@ async function run() {
             else await context.clearCookies();
             await page.goto('about:blank');
             await page.goto(`${server.base}/${hash ?? ''}`, { waitUntil: 'load' });
-            const expected = screen.startsWith('ny-') ? 'ny-' : screen;
+            const expected = view?.section ?? (screen.startsWith('ny-') ? 'ny-' : screen);
             await page
               .waitForSelector(
                 loggedOut
@@ -722,8 +810,19 @@ async function run() {
               .catch(() => problems.push(`screen ${screen} did not appear`));
             await page.evaluate(() => document.fonts.ready);
             await page.waitForTimeout(450);
+            if (view)
+              problems.push(...(await openMap(page, view, touch && engineName === 'webkit')));
             const at = (key, texts) =>
-              record(screen, engineName, label, state, theme, key, texts.length, texts);
+              record(
+                screen,
+                engineName,
+                label,
+                view ? `${state} ${view.name}` : state,
+                theme,
+                key,
+                texts.length,
+                texts,
+              );
             const ring = await page.evaluate(() => {
               const el = document.querySelector(':focus-visible');
               if (!el || getComputedStyle(el).outlineStyle === 'none') return [];
@@ -755,11 +854,20 @@ async function run() {
               document.activeElement?.blur();
               window.scrollTo(0, 0);
             });
+            if (view)
+              await page.evaluate(
+                host =>
+                  document
+                    .querySelector(`${host} .pin-knap`)
+                    ?.scrollIntoView({ block: 'center', behavior: 'instant' }),
+                view.host,
+              );
+            const shotKey = view ? `${screen}/${view.name}` : screen;
             if (state === 'filled' || loggedOut) {
               if (label === PHONE_SHEET && engineName === 'webkit')
-                shots.set(`${screen}|phone|${theme}`, await page.screenshot());
+                shots.set(`${shotKey}|phone|${theme}`, await page.screenshot());
               if (label === DESKTOP_SHEET && engineName === 'chromium')
-                shots.set(`${screen}|desktop|${theme}`, await page.screenshot());
+                shots.set(`${shotKey}|desktop|${theme}`, await page.screenshot());
             }
             if (
               theme === 'light' &&
@@ -777,6 +885,7 @@ async function run() {
                 await quiet.addCookies([{ name: 'studio', value: server.token, url: server.base }]);
               await calm.goto(`${server.base}/${hash ?? ''}`, { waitUntil: 'load' });
               await calm.waitForTimeout(60);
+              if (view) at('errors', await openMap(calm, view, touch && engineName === 'webkit'));
               at('motion', await calm.evaluate(motionProbe));
               await quiet.close();
               if (engineName === 'chromium' && !loggedOut) {
@@ -857,18 +966,29 @@ async function writeSheets(shots) {
         ['desktop', 'light'],
         ['desktop', 'dark'],
       ];
-      const images = cells
-        .map(([kind, theme]) => ({ kind, theme, data: shots.get(`${screen}|${kind}|${theme}`) }))
-        .filter(cell => cell.data);
-      if (!images.length) continue;
-      const markup = images
-        .map(
-          cell =>
-            `<figure style="margin:0;font:600 14px sans-serif;color:#fff"><div style="margin-bottom:6px">${screen} ${cell.kind} ${cell.theme}</div><img style="display:block;width:${cell.kind === 'phone' ? 292 : 1080}px" src="data:image/png;base64,${cell.data.toString('base64')}"></figure>`,
-        )
-        .join('');
+      const groups = MAP_VIEWS[screen]
+        ? MAP_VIEWS[screen].map(view => `${screen}/${view.name}`)
+        : [screen];
+      const rows = groups.map(group =>
+        cells
+          .map(([kind, theme]) => ({ kind, theme, data: shots.get(`${group}|${kind}|${theme}`) }))
+          .filter(cell => cell.data)
+          .map(
+            cell =>
+              `<figure style="margin:0;font:600 14px sans-serif;color:#fff"><div style="margin-bottom:6px">${group} ${cell.kind} ${cell.theme}</div><img style="display:block;width:${cell.kind === 'phone' ? 292 : 1080}px" src="data:image/png;base64,${cell.data.toString('base64')}"></figure>`,
+          )
+          .join(''),
+      );
+      if (!rows.some(Boolean)) continue;
+      const markup =
+        groups.length > 1
+          ? rows
+              .map(row => `<div style="display:flex;gap:24px;align-items:flex-start">${row}</div>`)
+              .join('')
+          : rows[0];
+      const direction = groups.length > 1 ? 'flex-direction:column;' : '';
       await page.setContent(
-        `<body style="margin:0;padding:24px;background:#555;display:flex;gap:24px;align-items:flex-start">${markup}</body>`,
+        `<body style="margin:0;padding:24px;background:#555;display:flex;${direction}gap:24px;align-items:flex-start">${markup}</body>`,
       );
       await page.waitForLoadState('load');
       await page.screenshot({ path: path.join(sheetFolder, `${screen}.png`), fullPage: true });

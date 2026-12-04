@@ -12,7 +12,8 @@ const GRACE_MS = 1000;
 const IDLE_LIMIT_MS = 6000;
 const PIN_FAILED = 'Kortet kan ikke vises her. Skriv bredde og længde i stedet.';
 const PREVIEW_FAILED = 'Kortet kan ikke vises her.';
-const PIN_HELP = 'Nål. Træk den, eller brug piletasterne for at flytte stedet.';
+const PIN_HELP =
+  'Nål. Træk den, eller brug piletasterne for at flytte stedet. Plus og minus zoomer.';
 
 let sheet = null;
 let engine = null;
@@ -127,6 +128,7 @@ export function pinPicker({ lat, lon, onChange }) {
   node.getPoint = () => (pin ? pin.point() : wanted);
 
   async function start() {
+    const keepFocus = document.activeElement === opener;
     opener.hidden = true;
     frame.hidden = false;
     try {
@@ -134,10 +136,12 @@ export function pinPicker({ lat, lon, onChange }) {
       if (!(await attached(node))) return;
       const map = await loaded.createMap(surface, { view: { ...wanted, zoom: PIN_ZOOM } });
       node.map = map;
+      map.getCanvas().tabIndex = -1;
       pin = loaded.attachPin(map, button, wanted, point => {
         wanted = point;
         onChange?.({ lat: point.lat, lon: point.lon });
       });
+      if (keepFocus) button.focus({ preventScroll: true });
       dropWhenGone(node, () => {
         pin.remove();
         removeWhenIdle(map);

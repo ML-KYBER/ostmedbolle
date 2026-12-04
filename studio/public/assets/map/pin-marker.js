@@ -6,6 +6,8 @@ const FAST_STEP = 20;
 const REST_MS = 500;
 const EDGE = 28;
 const GLIDE_MS = 450;
+const ZOOM_MS = 250;
+const ZOOMS = { '+': 1, '=': 1, '-': -1, _: -1 };
 const ARROWS = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -83,6 +85,16 @@ export function attachPin(map, button, start, onChange) {
   button.addEventListener('pointerup', release);
   button.addEventListener('pointercancel', release);
   button.addEventListener('keydown', event => {
+    const zoom = ZOOMS[event.key];
+    if (zoom) {
+      event.preventDefault();
+      event.stopPropagation();
+      map.zoomTo(map.getZoom() + zoom, {
+        around: [current.lon, current.lat],
+        duration: reducedMotion() ? 0 : ZOOM_MS,
+      });
+      return;
+    }
     const arrow = ARROWS[event.key];
     if (!arrow) return;
     event.preventDefault();

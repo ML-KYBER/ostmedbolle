@@ -374,6 +374,27 @@ async function pickerSuite(engine, server, browser) {
       }, keyed),
     );
 
+    const zoomed = await page.evaluate(() => window.picker.map.getZoom());
+    await page.keyboard.press('+');
+    check(
+      `${engine}: plus zooms in`,
+      await poll(
+        () => page.evaluate(zoom => window.picker.map.getZoom() > zoom + 0.5, zoomed),
+        5000,
+      ),
+    );
+    await page.keyboard.press('-');
+    check(
+      `${engine}: minus zooms out`,
+      await poll(
+        () => page.evaluate(zoom => window.picker.map.getZoom() < zoom + 0.5, zoomed),
+        5000,
+      ),
+    );
+    check(
+      `${engine}: the map canvas is not a tab stop`,
+      (await page.evaluate(() => window.picker.map.getCanvas().tabIndex)) === -1,
+    );
     const reported = await page.evaluate(() => window.moves.length);
     await page.evaluate(point => window.picker.setPoint(point), FAR);
     const arrived = await poll(async () => near(await centerOf(page), FAR), 5000);

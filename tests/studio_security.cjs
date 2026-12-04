@@ -592,6 +592,63 @@ async function runApi(port) {
       greens(healed),
     );
 
+    const signedHead = site.sql('SELECT log FROM udgivelse WHERE nr = 1')[0]?.log;
+    site.php(
+      'tx(fn () => db_run("UPDATE udgivelse SET log = ? WHERE nr = 1", [str_repeat("1", 64)])); echo 1;',
+    );
+    const headBad = await api.get('sikkerhed', A);
+    const headText = /Logbogen passer ikke med det, udgivelse 1 har underskrevet/;
+    check(
+      'api: a signed Logbog head that no longer matches turns udgivelser red with its text',
+      rowMap(headBad).udgivelser?.ok === false && headText.test(rowMap(headBad).udgivelser.stat),
+      rowMap(headBad).udgivelser?.stat,
+    );
+    check(
+      'api: the same cause turns logbog red with its text',
+      rowMap(headBad).logbog?.ok === false && headText.test(rowMap(headBad).logbog.stat),
+      rowMap(headBad).logbog?.stat,
+    );
+    check('api: the count follows (four green)', greens(headBad) === 4, greens(headBad));
+    site.php(
+      'tx(fn () => db_run("UPDATE udgivelse SET log = ? WHERE nr = 1", [$argv[1]])); echo 1;',
+      [signedHead],
+    );
+    check(
+      'api: the head put back is green and the count is six',
+      greens(await api.get('sikkerhed', A)) === 6,
+    );
+
+    site.php(
+      'tx(fn () => log_append("noegle", $argv[1], ["hold" => 1, "passkey" => "abc", "navn" => "Jens", "enhed" => "iPhone", "retur" => true])); tx(fn () => log_append("noegle", $argv[1], ["passkey" => "abc", "aftryk" => "0123456789abcdef"])); for ($n = 0; $n < 62; $n++) { tx(fn () => log_append("afvist", $argv[1], ["grund" => "ukendt"])); } echo 1;',
+      [who.medlem],
+    );
+    const keyLines = (await api.get('logbog&antal=100&art=noegle', A)).json?.linjer ?? [];
+    const handBack = keyLines.find(line => line.tekst?.retur === true);
+    const deviceKey = keyLines.find(line => line.tekst?.aftryk !== undefined);
+    check(
+      'api: a hand-back line carries retur, navn and enhed and no passkey id',
+      handBack?.tekst.navn === 'Jens' &&
+        handBack.tekst.enhed === 'iPhone' &&
+        !('passkey' in handBack.tekst),
+      JSON.stringify(handBack),
+    );
+    check(
+      'api: a device key line carries the 16 hex fingerprint, the member and no passkey id',
+      deviceKey?.tekst.aftryk === '0123456789abcdef' &&
+        deviceKey.navn === 'Test A' &&
+        !('passkey' in deviceKey.tekst),
+      JSON.stringify(deviceKey),
+    );
+    const refusals = (await api.get('logbog&antal=100&art=afvist', A)).json?.linjer ?? [];
+    const memberCeiling = refusals.find(
+      line => line.tekst?.grund === 'loft' && line.navn === 'Test A',
+    );
+    check(
+      'api: the ceiling line of a member carries the member',
+      memberCeiling?.tekst.loft === 60,
+      JSON.stringify(memberCeiling),
+    );
+
     site.php(
       'for ($n = 0; $n < 64; $n++) { tx(fn () => log_append("afvist", null, ["grund" => "ukendt", "passkey" => "abc", "aendring" => "x"])); } echo 1;',
     );
@@ -767,6 +824,10 @@ async function runBrowser(port) {
     check('ui: the first publish went through', JSON.parse(site.read() ?? '{"nr":0}').nr === 1);
     const memberId = site.sql('SELECT id FROM medlem')[0]?.id;
     site.php(
+      'tx(fn () => log_append("noegle", $argv[1], ["hold" => 1, "passkey" => "x", "navn" => "Jens", "enhed" => "iPhone", "retur" => true])); tx(fn () => log_append("noegle", $argv[1], ["hold" => 1, "passkey" => "x", "navn" => "Test A", "enhed" => "iPad", "retur" => true])); tx(fn () => log_append("noegle", $argv[1], ["passkey" => "x", "aftryk" => "0123456789abcdef"])); for ($n = 0; $n < 62; $n++) { tx(fn () => log_append("afvist", $argv[1], ["grund" => "ukendt"])); } echo 1;',
+      [memberId],
+    );
+    site.php(
       'for ($n = 0; $n < 25; $n++) { tx(fn () => log_append("ind", $argv[1], ["passkey" => "x", "enhed" => "Test"])); } for ($n = 0; $n < 62; $n++) { tx(fn () => log_append("afvist", null, ["grund" => "ukendt"])); } echo 1;',
       [memberId],
     );
@@ -795,6 +856,31 @@ async function runBrowser(port) {
       'ui: Udgivelser is green and says the browser checked again',
       by.Udgivelser.mark === 'Grøn' && /igen i browseren/.test(by.Udgivelser.stat),
       JSON.stringify(by.Udgivelser),
+    );
+    check(
+      'ui: the Ende til ende text ends with the team fingerprint in four groups',
+      /åbnet på denne enhed\. Holdets fingeraftryk: ([0-9a-f]{4} ){3}[0-9a-f]{4}$/.test(
+        by['Ende til ende'].stat,
+      ),
+      by['Ende til ende'].stat,
+    );
+    const printStyle = await page.evaluate(() => {
+      const mark = document.querySelector('[data-skaerm="sikkerhed"] li.tjek:nth-child(4) .aftryk');
+      if (!mark) return null;
+      const own = getComputedStyle(mark);
+      const around = getComputedStyle(mark.closest('.stat'));
+      return {
+        nowrap: own.whiteSpace === 'nowrap',
+        sameFont: own.fontFamily === around.fontFamily && own.fontSize === around.fontSize,
+        sameColor: own.color === around.color,
+        sameWeight: own.fontWeight === around.fontWeight,
+        oneLine: mark.getClientRects().length === 1,
+      };
+    });
+    check(
+      'ui: the fingerprint stays on one line, in the row type and colour (desktop)',
+      printStyle !== null && Object.values(printStyle).every(Boolean),
+      JSON.stringify(printStyle),
     );
     const shared = await page.evaluate(() =>
       import('/assets/js/state.js').then(({ state }) => state.checks),
@@ -855,6 +941,16 @@ async function runBrowser(port) {
       }
       return { side: document.documentElement.scrollWidth - innerWidth, wide: wide.slice(0, 5) };
     });
+    const narrowPrint = await page.evaluate(() => {
+      const mark = document.querySelector('[data-skaerm="sikkerhed"] li.tjek:nth-child(4) .aftryk');
+      const boxes = mark ? [...mark.getClientRects()] : [];
+      return { lines: boxes.length, right: boxes[0]?.right ?? 0, width: innerWidth };
+    });
+    check(
+      'ui: at 320 px the fingerprint stays on one line inside the screen',
+      narrowPrint.lines === 1 && narrowPrint.right <= narrowPrint.width,
+      JSON.stringify(narrowPrint),
+    );
     check(
       'ui: at 320 px the proof and the Logbog stay inside the screen',
       narrow.side <= 0 && narrow.wide.length === 0,
@@ -951,6 +1047,63 @@ async function runBrowser(port) {
       /udgivelse 1, 119 steder/.test(await page.textContent('.logbog .log li')),
     );
 
+    await page.click('.logbog .chip:has-text("Nøgler og adgang")');
+    await page.waitForFunction(() =>
+      /enhedsnøgle/.test(document.querySelector('.logbog .log')?.textContent ?? ''),
+    );
+    const keyTexts = await page.locator('.logbog .log li span').allTextContents();
+    check(
+      'ui: a hand-back reads in plain Danish, with the genitive of a name ending in s',
+      keyTexts.some(text =>
+        text.startsWith("Jens' iPhone gav en nøgle tilbage, som ikke var holdets"),
+      ),
+      keyTexts.join('|'),
+    );
+    check(
+      'ui: a hand-back from a name not ending in s takes an s',
+      keyTexts.some(text =>
+        text.startsWith('Test As iPad gav en nøgle tilbage, som ikke var holdets'),
+      ),
+    );
+    check(
+      'ui: a new device key line names the member and shows the fingerprint in groups',
+      keyTexts.some(text =>
+        text.startsWith('Test A fik en ny enhedsnøgle, fingeraftryk 0123 4567 89ab cdef'),
+      ),
+      keyTexts.join('|'),
+    );
+    const raw = await page.evaluate(async () => {
+      const { lineParts } = await import('/assets/js/log-lines.js');
+      const reply = await (await fetch('/api.php?h=logbog&antal=100&art=afvist')).json();
+      const text = parts =>
+        parts.map(part => (typeof part === 'string' ? part : part.textContent)).join('');
+      const fabricated = [
+        { art: 'noegle', navn: null, tekst: {} },
+        { art: 'noegle', navn: null, tekst: { retur: true } },
+        { art: 'noegle', navn: 'Jens', tekst: { aftryk: 'abcd' } },
+        { art: 'afvist', navn: null, tekst: { grund: 'loft', loft: 60 } },
+        { art: 'afvist', navn: null, tekst: { grund: 'noget nyt' } },
+        { art: 'hvadsomhelst', navn: null, tekst: { a: 1 } },
+        { art: 'ret', navn: null, tekst: null },
+      ];
+      return {
+        member: reply.linjer
+          .map(line => text(lineParts(line)))
+          .find(line => line.startsWith('For mange afvisninger')),
+        all: [...reply.linjer, ...fabricated].map(line => text(lineParts(line))),
+      };
+    });
+    check(
+      'ui: the ceiling line of a member names the member',
+      raw.member === 'For mange afvisninger for Test A i denne time, resten skrives ikke',
+      raw.member,
+    );
+    check(
+      'ui: no line ever shows raw JSON or an empty value',
+      raw.all.every(text => !/[{}\[\]"]|undefined|null|object/.test(text)),
+      raw.all.find(text => /[{}\[\]"]|undefined|null|object/.test(text)),
+    );
+
     await page.evaluate(() => {
       location.hash = '#hjem';
     });
@@ -981,6 +1134,29 @@ async function runBrowser(port) {
       (await page.locator('.bevis .bevis-form').isHidden()) === true,
     );
     fs.writeFileSync(site.file(), goodText, { mode: 0o600 });
+
+    const signedHead = site.sql('SELECT log FROM udgivelse WHERE nr = 1')[0]?.log;
+    site.php(
+      'tx(fn () => db_run("UPDATE udgivelse SET log = ? WHERE nr = 1", [str_repeat("1", 64)])); echo 1;',
+    );
+    await page.goto(`${base}/#sikkerhed`);
+    await page.reload();
+    sheet = await readSheet(page);
+    by = Object.fromEntries(sheet.rows.map(row => [row.label, row]));
+    const headText = /Logbogen passer ikke med det, udgivelse 1 har underskrevet/;
+    check(
+      'ui: a signed Logbog head that no longer matches shows Udgivelser and Logbog red with the text',
+      by.Udgivelser.mark === 'Rød' &&
+        by.Logbog.mark === 'Rød' &&
+        headText.test(by.Udgivelser.stat) &&
+        headText.test(by.Logbog.stat) &&
+        sheet.banner === '2 af 7 tjek er grønne',
+      JSON.stringify([sheet.banner, by.Udgivelser, by.Logbog]),
+    );
+    site.php(
+      'tx(fn () => db_run("UPDATE udgivelse SET log = ? WHERE nr = 1", [$argv[1]])); echo 1;',
+      [signedHead],
+    );
 
     await page.evaluate(() => {
       location.hash = '#mere';

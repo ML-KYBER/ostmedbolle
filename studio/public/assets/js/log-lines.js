@@ -13,6 +13,8 @@ const REFUSED = {
   udfordring: 'Et login blev afvist, fordi det var for gammelt eller allerede brugt',
 };
 
+const owner = name => (/[sxz]$/i.test(name) ? `${name}'` : `${name}s`);
+const print = code => h('span.aftryk', chainCode(code));
 const visit = detail => detail.tabel === 'besoeg';
 const bold = detail => h('b', detail.navn ?? '');
 const target = (detail, place) => (visit(detail) ? ['en anmeldelse af ', place] : [place]);
@@ -47,9 +49,17 @@ const LINES = {
   import: (who, detail) => [
     `${number(detail.steder ?? 0)} steder og ${number(detail.besoeg ?? 0)} anmeldelser blev hentet ind`,
   ],
-  noegle: (who, detail) => {
+  noegle: (who, detail, line) => {
+    const name = detail.navn ?? line.navn;
     if (detail.version !== undefined)
       return [`Nøglen til data blev skiftet til version ${detail.version}`];
+    if (detail.retur) {
+      const gave = ' gav en nøgle tilbage, som ikke var holdets';
+      return name
+        ? [h('b', owner(name)), ` ${detail.enhed ?? 'enhed'}${gave}`]
+        : [`En enhed${detail.enhed ? ` (${detail.enhed})` : ''}${gave}`];
+    }
+    if (detail.aftryk) return [`${who} fik en ny enhedsnøgle, fingeraftryk `, print(detail.aftryk)];
     if (detail.navn || detail.enhed) {
       return [
         `${who} gav `,
@@ -57,21 +67,24 @@ const LINES = {
         ` adgang${detail.enhed ? ` (${detail.enhed})` : ''}`,
       ];
     }
-    return [`${who} lavede holdets nøgle`];
+    return detail.hold === undefined ? ['En nøgle blev ændret'] : [`${who} lavede holdets nøgle`];
   },
   backup: (who, detail) => [
     detail.noegle
       ? 'Backupnøglen blev gemt'
       : `Backup forseglet${detail.stoerrelse ? ` (${number(Math.ceil(detail.stoerrelse / 1024))} kB)` : ''}`,
   ],
-  afvist: (who, detail) => [REFUSED[detail.grund] ?? 'Et forsøg blev afvist'],
+  afvist: (who, detail, line) =>
+    detail.grund === 'loft' && line.navn
+      ? ['For mange afvisninger for ', h('b', line.navn), ' i denne time, resten skrives ikke']
+      : [REFUSED[detail.grund] ?? 'Et forsøg blev afvist'],
 };
 
 export function lineParts(line) {
   const detail = line.tekst !== null && typeof line.tekst === 'object' ? line.tekst : null;
   if (detail === null) return ['Linjen kan ikke læses'];
   const who = line.navn ?? (line.art === 'afvist' ? 'Nogen' : 'Systemet');
-  return (LINES[line.art] ?? (() => ['En hændelse']))(who, detail);
+  return (LINES[line.art] ?? (() => ['En hændelse']))(who, detail, line);
 }
 
 export function chainCode(code) {

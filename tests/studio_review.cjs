@@ -367,6 +367,51 @@ async function stepUpCase() {
       const again = (await call('sted', `&id=${made?.id}`)).sted;
       check('publish: the second visit is saved', again?.besog?.length === 2, again?.besog?.length);
     });
+    await step('a full draft shelf says so and the review goes on', async () => {
+      const full = route =>
+        route.fulfill({
+          status: 409,
+          contentType: 'application/json; charset=utf-8',
+          body: JSON.stringify({ ok: false, fejl: 'fuld' }),
+        });
+      const matches = url =>
+        url.pathname === '/api.php' && url.searchParams.get('h') === 'kladde-gem';
+      await page.route(matches, full);
+      await page.goto(`${server.base}/#ny`);
+      await skaerm(page, 'ny-sted');
+      await page.getByRole('button', { name: 'Nyt sted' }).click();
+      await page.fill('#f-navn', 'Fuld Bageri');
+      await page.fill('#f-by', 'Vesterbro');
+      await page.fill('#f-lat', '55.67');
+      await page.fill('#f-lon', '12.55');
+      await forward(page).click({ force: true });
+      await skaerm(page, 'ny-karakterer');
+      await setGrades(page, { Bollen: 3, Osten: 3, Smørret: 3, Kaffen: 3, 'Det søde': 3 });
+      await forward(page).click({ force: true });
+      await skaerm(page, 'ny-detaljer');
+      await page.waitForSelector('#f-note', { timeout: 10000 });
+      await page.fill('#f-note', 'Skal ikke kunne gemmes');
+      await page.waitForFunction(
+        () => document.querySelector('.flow > .gemt')?.textContent.startsWith('Du har 100 kladder'),
+        null,
+        { timeout: 6000 },
+      );
+      check(
+        'full: a refused save shows the 100 drafts line in the quiet line',
+        (await text(page, '.flow > .gemt')) ===
+          'Du har 100 kladder. Slet en, før du starter en ny.',
+        await text(page, '.flow > .gemt'),
+      );
+      check('full: the quiet line stays visible', await page.locator('.flow > .gemt').isVisible());
+      await forward(page).click({ force: true });
+      await skaerm(page, 'ny-udgiv');
+      check(
+        'full: the review goes on to step 4',
+        (await hashOf(page)).endsWith('/4'),
+        await hashOf(page),
+      );
+      await page.unroute(matches, full);
+    });
     check('step-up: no page errors', problems.length === 0, problems.join(' | '));
     await context.close();
   } finally {

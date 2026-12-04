@@ -125,6 +125,38 @@ const HOME = {
   udgivet: { nr: 7, tid: '2026-12-03T13:02:00Z' },
   log: [
     {
+      nr: 11,
+      tid: NOW - 4,
+      navn: null,
+      art: 'afvist',
+      tekst: { grund: 'loft' },
+      kaede: 'abababababab',
+    },
+    {
+      nr: 10,
+      tid: NOW - 5,
+      navn: 'Test B',
+      art: 'afvist',
+      tekst: { grund: 'loft' },
+      kaede: 'bcbcbcbcbcbc',
+    },
+    {
+      nr: 9,
+      tid: NOW - 6,
+      navn: 'Test A',
+      art: 'noegle',
+      tekst: { passkey: 'p3', aftryk: '0123456789abcdef' },
+      kaede: 'cdcdcdcdcdcd',
+    },
+    {
+      nr: 8,
+      tid: NOW - 8,
+      navn: 'Test B',
+      art: 'noegle',
+      tekst: { hold: 'h1', passkey: 'p2', navn: 'Test B', enhed: 'iPad', retur: true },
+      kaede: 'dededededede',
+    },
+    {
       nr: 7,
       tid: NOW - 10,
       navn: 'Test B',
@@ -148,8 +180,15 @@ const HOME = {
       tekst: { navn: 'Test B' },
       kaede: 'cccccccccccc',
     },
-    { nr: 4, tid: NOW - 45, navn: 'Test A', art: 'noegle', tekst: null, kaede: 'dddddddddddd' },
-    { nr: 3, tid: NOW - 60, navn: 'Test A', art: 'ind', tekst: null, kaede: 'aaaaaaaaaaaa' },
+    {
+      nr: 4,
+      tid: NOW - 45,
+      navn: 'Test A',
+      art: 'noegle',
+      tekst: { hold: 'h1' },
+      kaede: 'dddddddddddd',
+    },
+    { nr: 3, tid: NOW - 60, navn: 'Test A', art: 'ind', tekst: {}, kaede: 'aaaaaaaaaaaa' },
     {
       nr: 2,
       tid: NOW - 90,
@@ -166,6 +205,10 @@ function mocks(page, table) {
     url => url.pathname === '/api.php' && table[url.searchParams.get('h')] !== undefined,
     route => {
       const handling = new URL(route.request().url()).searchParams.get('h');
+      if (typeof table[handling] === 'function') {
+        table[handling](route);
+        return;
+      }
       route.fulfill({
         status: 200,
         contentType: 'application/json; charset=utf-8',
@@ -182,6 +225,19 @@ async function open(browser, server, options = {}) {
   }
   const page = await context.newPage();
   const issues = [];
+  const pending = new Set();
+  const waiters = [];
+  const done = request => {
+    pending.delete(request);
+    if (pending.size === 0) waiters.splice(0).forEach(resolve => resolve());
+  };
+  page.on('request', request => pending.add(request));
+  page.on('requestfinished', done);
+  page.on('requestfailed', done);
+  const idle = async () => {
+    await page.evaluate(() => 0);
+    while (pending.size > 0) await new Promise(resolve => waiters.push(resolve));
+  };
   page.on(
     'console',
     message =>
@@ -208,7 +264,7 @@ async function open(browser, server, options = {}) {
   if (options.table) await mocks(page, options.table);
   if (options.setup) await options.setup(context, page);
   await page.goto(`${server.base}/${options.hash || ''}`, { waitUntil: 'load' });
-  return { context, page, issues };
+  return { context, page, issues, idle };
 }
 
 async function finish(label, handle) {
@@ -261,7 +317,7 @@ async function current(page) {
 
 async function suite(label, browser, server, viewport, real) {
   const wideView = viewport.width >= 900;
-  const table = { mig: ME, hjem: HOME };
+  const table = { mig: ME, hjem: HOME, sikkerhed: { ok: false, fejl: 'server' } };
 
   await step(`${label}: boot logged out`, async () => {
     const handle = await open(browser, server, {
@@ -317,10 +373,20 @@ async function suite(label, browser, server, viewport, real) {
       'Test A lavede holdets nøgle',
       'Backup forseglet',
       'Backupnøglen blev gemt',
+      'Test Bs iPad gav en nøgle tilbage, som ikke var holdets',
+      'Test A fik en ny enhedsnøgle, fingeraftryk 0123 4567 89ab cdef',
+      'For mange afvisninger for Test B i denne time, resten skrives ikke',
+      'Mere end 60 forsøg i timen blev afvist. Flere skrives ikke ned i denne time.',
       'Telefonen er låst',
     ]) {
       check(`${label}: Hjem shows "${part}"`, text.includes(part));
     }
+    const logText = await page.locator('[data-skaerm="hjem"] .log').innerText();
+    check(
+      `${label}: the Logbog shows no raw data`,
+      !/[{}"]|undefined|null|\[object/.test(logText),
+      logText,
+    );
     check(`${label}: no vote block`, !text.includes('Folkets næste bolle'));
     check(
       `${label}: member chip`,
@@ -452,6 +518,8 @@ async function suite(label, browser, server, viewport, real) {
       ['venter', null, 'Bed et andet medlem om at give den adgang på Hjem.', true],
       ['motor', null, 'Denne browser kan ikke låse op endnu.', false],
       ['fejl', null, 'Det lykkedes ikke at låse op. Prøv igen.', true],
+      ['falsk', null, 'er ikke holdets', true],
+      ['aftryk', null, 'passer ikke med dem, denne enhed kender', false],
       ['laast', { id: 'p1', prf: false }, 'kræver en telefon med Face ID', false],
     ];
     for (const [reason, passkey, text, button] of reasons) {
@@ -513,6 +581,92 @@ async function suite(label, browser, server, viewport, real) {
     await finish(`${label} empty Hjem`, empty);
   });
 
+  await step(`${label}: the checks load once the member is signed in`, async () => {
+    let calls = 0;
+    const answer = route => {
+      calls += 1;
+      const tjek = ['forbindelse', 'login', 'data', 'e2e', 'udgivelser', 'logbog', 'backup'].map(
+        (id, index) => ({
+          id,
+          ok: [0, 1, 2, 5].includes(index) ? true : index === 6 ? false : null,
+          stat: 'Tjekket',
+        }),
+      );
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json; charset=utf-8',
+        body: JSON.stringify({ ok: true, tjek, tid: NOW }),
+      });
+    };
+    const handle = await open(browser, server, {
+      viewport,
+      table: {
+        mig: ME,
+        hjem: HOME,
+        sikkerhed: answer,
+        noegler: { ok: true, min: null, hold_nr: 0, signatur: null, mangler: [] },
+      },
+    });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.waitForFunction(
+      () => /4 af 7 tjek er grønne/.test(document.getElementById('side-status').textContent),
+      null,
+      { timeout: 6000 },
+    );
+    check(`${label}: the sidebar count is right on the first screen`, true);
+    const lock = await page.evaluate(() => ({
+      label: document
+        .querySelector('[data-skaerm="hjem"] a.rund[href="#sikkerhed"]')
+        .getAttribute('aria-label'),
+      dot: document.querySelectorAll('[data-skaerm="hjem"] .rund .prik.advarsel').length,
+    }));
+    check(
+      `${label}: Hjem's lock link carries the count and a warning dot`,
+      lock.label === 'Sikkerhed: 4 af 7 tjek er grønne' && lock.dot === 1,
+      JSON.stringify(lock),
+    );
+    check(`${label}: the checks were asked for once`, calls === 1, calls);
+    await finish(`${label} checks after sign-in`, handle);
+  });
+
+  await step(`${label}: a failing check load leaves the first screen alone`, async () => {
+    let calls = 0;
+    const handle = await open(browser, server, {
+      viewport,
+      allowHttp: true,
+      table: {
+        mig: ME,
+        hjem: HOME,
+        sikkerhed: route => {
+          calls += 1;
+          route.fulfill({
+            status: 500,
+            contentType: 'application/json; charset=utf-8',
+            body: '{"ok":false,"fejl":"server"}',
+          });
+        },
+      },
+    });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.waitForSelector('[data-skaerm="hjem"] .tal');
+    for (let attempt = 0; attempt < 50 && calls === 0; attempt += 1) await page.waitForTimeout(100);
+    await page.waitForTimeout(300);
+    check(
+      `${label}: the failed load still shows Hjem and a plain status line`,
+      calls === 1 &&
+        (await page.locator('#side-status').textContent()).includes('Se sikkerheden') &&
+        (await page.locator('[data-skaerm="hjem"] .tal').count()) === 1,
+      calls,
+    );
+    check(
+      `${label}: no page error from the failed load`,
+      handle.issues.every(issue => !issue.startsWith('pageerror')),
+      handle.issues.join(' | '),
+    );
+    await handle.context.close();
+  });
   await step(`${label}: Udgiv nu handles locked, stopped, failed, unchanged and done`, async () => {
     const stub = `
 import { LockedError } from './e2e-keys.js';
@@ -591,6 +745,7 @@ export async function publishNow() {
       JSON.stringify([same.toast, same.card]),
     );
     mine.hjem = { ...HOME };
+    await handle.idle();
     await page.reload();
     await screenIs(page, 'hjem');
     await page.waitForSelector('[data-skaerm="hjem"] button:has-text("Udgiv nu")');
@@ -661,6 +816,8 @@ export async function publishNow() {
     await page.goForward();
     await screenIs(page, 'mere');
     check(`${label}: forward`, (await current(page)).hash === '#mere');
+    await page.waitForSelector('[data-skaerm="mere"] h1');
+    await handle.idle();
     await page.reload();
     await screenIs(page, 'mere');
     check(`${label}: reload lands on the same screen`, (await current(page)).hash === '#mere');
@@ -807,6 +964,7 @@ export async function publishNow() {
       `${label}: saved as studio-tema`,
       (await page.evaluate(() => localStorage.getItem('studio-tema'))) === 'dark',
     );
+    await handle.idle();
     await page.reload();
     await screenIs(page, 'hjem');
     check(
@@ -815,6 +973,7 @@ export async function publishNow() {
     );
     await page.waitForSelector('[data-tema]', { state: 'attached' });
     await page.evaluate(() => document.querySelector('[data-tema]').click());
+    await handle.idle();
     await page.reload();
     await screenIs(page, 'hjem');
     check(
@@ -1457,6 +1616,7 @@ export function mount(root) {
       await page
         .waitForSelector('[data-skaerm="hjem"] .tal, [data-skaerm="hjem"] .kort', { timeout: 5000 })
         .catch(() => null);
+      await handle.idle();
       await page.reload();
       await screenIs(page, 'hjem');
       check(
