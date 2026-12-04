@@ -43,6 +43,79 @@ fwrite(STDOUT, $out);
 
 class Refused extends Error {}
 
+function askHidden(question) {
+  return new Promise((resolve, reject) => {
+    const input = process.stdin;
+    if (!input.isTTY) {
+      reject(new Error('tty'));
+      return;
+    }
+    let text = '';
+    const done = () => {
+      input.setRawMode(false);
+      input.pause();
+      input.off('data', onData);
+      process.stderr.write('\n');
+    };
+    const onData = chunk => {
+      for (const char of chunk) {
+        if (char === '\r' || char === '\n') {
+          done();
+          resolve(text);
+          return;
+        }
+        if (char === '\u0003') {
+          done();
+          reject(new Error('afbrudt'));
+          return;
+        }
+        text = char === '\u007f' || char === '\b' ? text.slice(0, -1) : text + char;
+      }
+    };
+    process.stderr.write(question);
+    input.setRawMode(true);
+    input.setEncoding('utf8');
+    input.on('data', onData);
+    input.resume();
+  });
+}
+
+async function passphrase() {
+  const given = process.env.BMO_BACKUP_PASSPHRASE;
+  if (given !== undefined) return given;
+  const typed = await askHidden('Adgangsfrase til nøglen: ').catch(() => null);
+  if (typed === null) throw new Refused('Adgangsfrasen kan kun skrives i en terminal.');
+  return typed;
+}
+
+function openBundle(value, phrase) {
+  const salt = Buffer.from(String(value.scrypt?.salt ?? ''), 'base64url');
+  const iv = Buffer.from(String(value.iv ?? ''), 'base64url');
+  const sealed = Buffer.from(String(value.privat ?? ''), 'base64url');
+  const { N, r, p } = value.scrypt ?? {};
+  if (
+    salt.length !== 16 ||
+    iv.length !== 12 ||
+    sealed.length !== 96 + 16 ||
+    N !== 131072 ||
+    r !== 8 ||
+    p !== 1
+  ) {
+    throw new Refused('Nøglefilen kan ikke læses.');
+  }
+  const key = crypto.scryptSync(phrase.normalize('NFC'), salt, 32, { N, r, p, maxmem: 268435456 });
+  try {
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+    decipher.setAAD(Buffer.from(`bmo-studio/v1/backup-noegle|${value.x}|${value.k}`));
+    decipher.setAuthTag(sealed.subarray(96));
+    return Buffer.concat([decipher.update(sealed.subarray(0, 96)), decipher.final()]);
+  } catch {
+    throw new Refused('Adgangsfrasen passer ikke til nøglefilen.');
+  } finally {
+    key.fill(0);
+  }
+}
+
 function stop(text, code = 1) {
   console.error(text);
   process.exit(code);
@@ -64,10 +137,10 @@ function insideProject(target) {
   return relative === '' || !(relative === '..' || relative.startsWith(`..${path.sep}`));
 }
 
-function readKey(file) {
+function readKey(file, phrase) {
   const value = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const bundle = Buffer.from(String(value.privat ?? ''), 'base64url');
-  if (value.v !== 1 || bundle.length !== 96) throw new Refused('Nøglefilen kan ikke læses.');
+  if (value.v !== 2) throw new Refused('Nøglefilen kan ikke læses.');
+  const bundle = openBundle(value, phrase);
   const xKey = crypto.createPrivateKey({
     key: Buffer.concat([X25519_PKCS8, bundle.subarray(0, 32)]),
     format: 'der',
@@ -231,7 +304,7 @@ if (!source || !keyFile || !target || process.argv.length > 5) {
 if (insideProject(target)) stop('Den mappe ligger i projektet. Vælg en mappe uden for projektet.');
 if (fs.existsSync(target) && fs.readdirSync(target).length) stop('Mappen er ikke tom.');
 try {
-  const key = readKey(keyFile);
+  const key = readKey(keyFile, await passphrase());
   const { name, box, ad, rest } = parse(fs.readFileSync(source));
   const found = entries(pull(unwrap(box, key, name), ad, rest));
   const manifest = checked(found, name);

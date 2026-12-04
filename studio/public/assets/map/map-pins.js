@@ -1,4 +1,4 @@
-import { PIXEL_RATIO, createCanvas, createTexture } from './map-textures.js';
+import { createCanvas, createTexture } from './map-textures.js';
 
 const INK = '#2B1D14';
 const ORANGE = '#FF632C';
@@ -92,5 +92,3 @@ export function createMarkerImage(id) {
   if (kind === 'm') return createTexture(id);
   return null;
 }
-
-export { PIXEL_RATIO };

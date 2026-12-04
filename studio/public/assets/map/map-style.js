@@ -7,7 +7,7 @@ function tileSource(name, minzoom, maxzoom) {
   return { type: 'vector', tiles: [`pmt://${name}/{z}/{x}/{y}`], minzoom, maxzoom };
 }
 
-export function placePoints(places) {
+function placePoints(places) {
   return {
     type: 'FeatureCollection',
     features: places.map((place, index) => {

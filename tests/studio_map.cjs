@@ -184,40 +184,42 @@ async function open(page, server, hash) {
 
 const mapRequests = seen => seen.requests.filter(url => url.startsWith('/assets/map/'));
 
-async function variety(checker, buffer) {
-  const base64 = buffer.toString('base64');
-  return checker.evaluate(async data => {
-    const image = new Image();
-    image.src = `data:image/png;base64,${data}`;
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = image.width;
-    canvas.height = image.height;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(image, 0, 0);
-    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    const counts = new Map();
-    for (let index = 0; index < pixels.length; index += 16) {
-      const key = ((pixels[index] >> 4) << 8) | ((pixels[index + 1] >> 4) << 4) | (pixels[index + 2] >> 4);
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-    const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
-    return { colours: counts.size, top: Math.max(...counts.values()) / total };
-  }, base64);
-}
-
-async function drawn(page, checker, selector) {
+async function drawn(page, which) {
   let last = null;
   const found = await poll(async () => {
-    last = await variety(checker, await page.locator(selector).screenshot({ caret: 'initial', animations: 'allow' }));
+    last = await page.evaluate(
+      name =>
+        new Promise(resolve => {
+          const map = name === 'picker' ? window.picker.map : window[name].node.map;
+          map.once('render', () => {
+            const gl = map.getCanvas().getContext('webgl2');
+            const width = gl.drawingBufferWidth;
+            const height = gl.drawingBufferHeight;
+            const pixels = new Uint8Array(width * height * 4);
+            gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+            const counts = new Map();
+            for (let index = 0; index < pixels.length; index += 16) {
+              const key =
+                ((pixels[index] >> 4) << 8) |
+                ((pixels[index + 1] >> 4) << 4) |
+                (pixels[index + 2] >> 4);
+              counts.set(key, (counts.get(key) ?? 0) + 1);
+            }
+            const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
+            resolve({ colours: counts.size, top: Math.max(...counts.values()) / total });
+          });
+          map.triggerRepaint();
+        }),
+      which,
+    );
     return last.colours >= 8 && last.top < 0.93;
   });
   return { found, last };
 }
 
-async function mountPicker(page, point, width = 420) {
+async function mountPicker(page, point, opened = true, width = 420) {
   return page.evaluate(
-    async ({ point, width }) => {
+    async ({ point, width, opened }) => {
       const { pinPicker } = await import('/assets/js/studio-map.js');
       window.moves = [];
       const host = document.createElement('div');
@@ -228,10 +230,10 @@ async function mountPicker(page, point, width = 420) {
       const picker = pinPicker({ ...point, onChange: next => window.moves.push(next) });
       window.picker = picker;
       host.append(picker);
-      await picker.ready;
+      if (opened) await picker.open();
       return true;
     },
-    { point, width },
+    { point, width, opened },
   );
 }
 
@@ -243,21 +245,43 @@ const centerOf = page =>
 
 const near = (a, b, eps = 1e-5) => Math.abs(a.lat - b.lat) < eps && Math.abs(a.lon - b.lon) < eps;
 
-async function pickerSuite(engine, server, browser, checker) {
+async function pickerSuite(engine, server, browser) {
   const { page, seen } = await newPage(browser, server);
   await step(`${engine}: no map file on screens without a map`, async () => {
     for (const hash of ['#hjem', '#papirkurv', '#mere', '#eksport']) {
       await open(page, server, hash);
       await page.waitForTimeout(300);
     }
-    check(`${engine}: no map request on screens without a map`, mapRequests(seen).length === 0, mapRequests(seen));
+    check(
+      `${engine}: no map request on screens without a map`,
+      mapRequests(seen).length === 0,
+      mapRequests(seen),
+    );
   });
 
   await step(`${engine}: the pin picker`, async () => {
     await open(page, server, '#hjem');
-    await mountPicker(page, START);
-    check(`${engine}: the map files load after the picker is made`, mapRequests(seen).length > 0);
-    const result = await drawn(page, checker, '#harness .kortflade');
+    await mountPicker(page, START, false);
+    await page.waitForTimeout(400);
+    check(
+      `${engine}: a closed picker asks for no map file`,
+      mapRequests(seen).length === 0,
+      mapRequests(seen),
+    );
+    const opener = page.locator('#harness .pinvaelger button', { hasText: 'Vis kortet' });
+    check(`${engine}: a closed picker offers the map`, await opener.isVisible());
+    await page.evaluate(point => window.picker.setPoint(point), FAR);
+    check(
+      `${engine}: setPoint works on a closed picker`,
+      near(await page.evaluate(() => window.picker.getPoint()), FAR, 1e-9),
+    );
+    await page.evaluate(point => window.picker.setPoint(point), START);
+    await opener.click();
+    await page.locator('#harness .pin-knap').waitFor({ timeout: 15000 });
+    check(`${engine}: the map files load when the map is opened`, mapRequests(seen).length > 0);
+    check(`${engine}: the offer is gone once open`, await opener.isHidden());
+    await poll(() => page.evaluate(() => Boolean(window.picker.map)));
+    const result = await drawn(page, 'picker');
     check(`${engine}: the map draws`, result.found, JSON.stringify(result.last));
     check(
       `${engine}: the worker came from the allowed path`,
@@ -273,7 +297,10 @@ async function pickerSuite(engine, server, browser, checker) {
       seen.statuses.every(line => /^(200|206) /.test(line)),
       seen.statuses.filter(line => !/^(200|206) /.test(line)).slice(0, 5),
     );
-    check(`${engine}: pin node has setPoint`, await page.evaluate(() => typeof window.picker.setPoint === 'function'));
+    check(
+      `${engine}: pin node has setPoint`,
+      await page.evaluate(() => typeof window.picker.setPoint === 'function'),
+    );
 
     const pin = page.locator('#harness .pin-knap');
     check(`${engine}: the pin is on the map`, (await pin.count()) === 1);
@@ -324,7 +351,10 @@ async function pickerSuite(engine, server, browser, checker) {
     await pin.focus();
     for (let press = 0; press < 3; press += 1) await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowUp');
-    const moved = await poll(() => page.evaluate(count => window.moves.length > count, count), 5000);
+    const moved = await poll(
+      () => page.evaluate(count => window.moves.length > count, count),
+      5000,
+    );
     check(`${engine}: the keyboard moves the pin`, moved);
     await page.waitForTimeout(900);
     const settled = await page.evaluate(() => window.moves.length);
@@ -335,10 +365,7 @@ async function pickerSuite(engine, server, browser, checker) {
       keyed.lon > dragged.lon && keyed.lat > dragged.lat,
       JSON.stringify([dragged, keyed]),
     );
-    check(
-      `${engine}: the arrow keys did not pan the map`,
-      near(await centerOf(page), START, 1e-4),
-    );
+    check(`${engine}: the arrow keys did not pan the map`, near(await centerOf(page), START, 1e-4));
     check(
       `${engine}: the node reports the same point`,
       await page.evaluate(point => {
@@ -350,7 +377,11 @@ async function pickerSuite(engine, server, browser, checker) {
     const reported = await page.evaluate(() => window.moves.length);
     await page.evaluate(point => window.picker.setPoint(point), FAR);
     const arrived = await poll(async () => near(await centerOf(page), FAR), 5000);
-    check(`${engine}: setPoint brings the map to the typed point`, arrived, JSON.stringify(await centerOf(page)));
+    check(
+      `${engine}: setPoint brings the map to the typed point`,
+      arrived,
+      JSON.stringify(await centerOf(page)),
+    );
     const fieldsPin = await page.evaluate(() => window.picker.getPoint());
     check(
       `${engine}: setPoint moves the pin`,
@@ -399,10 +430,7 @@ async function motionSuite(engine, server, browser) {
     await open(lively.page, server, '#hjem');
     await mountPicker(lively.page, START);
     await lively.page.evaluate(point => window.picker.setPoint(point), FAR);
-    check(
-      `${engine}: normal motion does not jump`,
-      !near(await centerOf(lively.page), FAR, 1e-6),
-    );
+    check(`${engine}: normal motion does not jump`, !near(await centerOf(lively.page), FAR, 1e-6));
     check(
       `${engine}: normal motion arrives`,
       await poll(async () => near(await centerOf(lively.page), FAR, 1e-6), 5000),
@@ -411,7 +439,7 @@ async function motionSuite(engine, server, browser) {
   await lively.context.close();
 }
 
-async function previewSuite(engine, server, browser, checker, places) {
+async function previewSuite(engine, server, browser, places) {
   const { page, seen } = await newPage(browser, server);
   await step(`${engine}: the preview map`, async () => {
     await open(page, server, '#hjem');
@@ -429,7 +457,7 @@ async function previewSuite(engine, server, browser, checker, places) {
       { texts: places.map(place => JSON.stringify(place)) },
     );
     check(`${engine}: the preview mounts`, shown);
-    const result = await drawn(page, checker, '#preview .kortflade');
+    const result = await drawn(page, 'preview');
     check(`${engine}: the preview draws`, result.found, JSON.stringify(result.last));
     const features = await poll(
       () =>
@@ -440,7 +468,10 @@ async function previewSuite(engine, server, browser, checker, places) {
       10000,
     );
     check(`${engine}: the places show as pins`, features > 0, features);
-    check(`${engine}: no card before a tap`, await page.locator('#preview .forhaandskort-kort').isHidden());
+    check(
+      `${engine}: no card before a tap`,
+      await page.locator('#preview .forhaandskort-kort').isHidden(),
+    );
     await page.evaluate(() => window.preview.remove());
 
     await page.evaluate(
@@ -473,19 +504,30 @@ async function previewSuite(engine, server, browser, checker, places) {
     if (spot) {
       await page.mouse.click(spot.x, spot.y);
       const name = await poll(
-        () => page.locator('#single .forhaandskort-kort h3.o-navn').innerText().catch(() => ''),
+        () =>
+          page
+            .locator('#single .forhaandskort-kort h3.o-navn')
+            .innerText()
+            .catch(() => ''),
         5000,
       );
       check(`${engine}: a tap opens the place card`, name === places[0].navn, name);
       await page.locator('#single .forhaandskort-kort button', { hasText: 'Luk' }).click();
-      check(`${engine}: the card closes`, await page.locator('#single .forhaandskort-kort').isHidden());
+      check(
+        `${engine}: the card closes`,
+        await page.locator('#single .forhaandskort-kort').isHidden(),
+      );
     }
     check(
       `${engine}: the preview raised no violation`,
       (await page.evaluate(() => window.violations)).length === 0,
       JSON.stringify(await page.evaluate(() => window.violations)),
     );
-    check(`${engine}: the preview raised no console error`, seen.problems.length === 0, seen.problems.slice(0, 3));
+    check(
+      `${engine}: the preview raised no console error`,
+      seen.problems.length === 0,
+      seen.problems.slice(0, 3),
+    );
   });
   await page.context().close();
 }
@@ -495,24 +537,45 @@ async function wiredSuite(engine, server, browser) {
   await step(`${engine}: the review flow map`, async () => {
     await open(page, server, '#ny');
     await page.getByRole('button', { name: 'Nyt sted' }).click();
+    const offer = page.locator('#nyt-form .pin button', { hasText: 'Vis kortet' });
+    await offer.waitFor({ timeout: 8000 });
+    check(`${engine}: the new place form offers the map`, true);
+    check(
+      `${engine}: the form asks for no map file before it is opened`,
+      mapRequests(seen).length === 0,
+      mapRequests(seen),
+    );
+    await page.fill('#f-lat', '55.7012');
+    await page.fill('#f-lon', '12.5521');
+    await page.locator('#f-lon').blur();
+    await offer.click();
     await page.locator('#nyt-form .pin .pin-knap').waitFor({ timeout: 15000 });
     check(`${engine}: the new place form holds a map`, true);
     await page.locator('#nyt-form .pin .maplibregl-canvas').waitFor();
     const pinNode = '#nyt-form .pin .pinvaelger';
     await poll(() => page.evaluate(sel => Boolean(document.querySelector(sel)?.map), pinNode));
-    await page.fill('#f-lat', '55.7012');
-    await page.fill('#f-lon', '12.5521');
+    const opened = await page.evaluate(sel => document.querySelector(sel).getPoint(), pinNode);
+    check(
+      `${engine}: the map opens on the typed point`,
+      Math.abs(opened.lat - 55.7012) < 1e-6 && Math.abs(opened.lon - 12.5521) < 1e-6,
+      JSON.stringify(opened),
+    );
+    await page.fill('#f-lat', '55.7112');
+    await page.fill('#f-lon', '12.5421');
     await page.locator('#f-lon').blur();
     const followed = await poll(
       () =>
         page.evaluate(sel => {
           const point = document.querySelector(sel).getPoint();
-          return Math.abs(point.lat - 55.7012) < 1e-6 && Math.abs(point.lon - 12.5521) < 1e-6;
+          return Math.abs(point.lat - 55.7112) < 1e-6 && Math.abs(point.lon - 12.5421) < 1e-6;
         }, pinNode),
       5000,
     );
     check(`${engine}: typed fields move the pin`, followed);
-    const before = await page.evaluate(sel => document.querySelector(sel).map._container.id, pinNode);
+    const before = await page.evaluate(
+      sel => document.querySelector(sel).map._container.id,
+      pinNode,
+    );
     await page.fill('#f-lat', '55.6900');
     await page.locator('#f-lat').blur();
     await poll(() =>
@@ -528,20 +591,35 @@ async function wiredSuite(engine, server, browser) {
     for (let press = 0; press < 5; press += 1) await page.keyboard.press('ArrowRight');
     const lon = await poll(async () => {
       const value = Number(await page.inputValue('#f-lon'));
-      return value > 12.5521 ? value : 0;
+      return value > 12.5421 ? value : 0;
     }, 5000);
-    check(`${engine}: the pin moves the longitude field`, lon > 12.5521, lon);
-    check(`${engine}: the review map raised no violation`, (await page.evaluate(() => window.violations)).length === 0);
+    check(`${engine}: the pin moves the longitude field`, lon > 12.5421, lon);
+    check(
+      `${engine}: the review map raised no violation`,
+      (await page.evaluate(() => window.violations)).length === 0,
+    );
   });
   await step(`${engine}: the place editor map`, async () => {
     const places = (await api(server, 'steder')).steder;
     const rondo = places.find(item => item.slug === 'rondo') ?? places[0];
+    const before = mapRequests(seen).length;
     await open(page, server, `#sted/${rondo.id}`);
+    const editorOffer = page.locator('.sted-pin button', { hasText: 'Vis kortet' });
+    await editorOffer.waitFor({ timeout: 8000 });
+    await page.waitForTimeout(300);
+    check(
+      `${engine}: the editor asks for no map file before it is opened`,
+      mapRequests(seen).length === before,
+      mapRequests(seen).slice(before),
+    );
+    await editorOffer.click();
     await page.locator('.sted-pin .pin-knap').waitFor({ timeout: 15000 });
     const editorNode = '.sted-pin .pinvaelger';
     await poll(() => page.evaluate(sel => Boolean(document.querySelector(sel)?.map), editorNode));
     check(`${engine}: the editor holds a map`, true);
-    const field = page.locator('#indhold > section[data-skaerm="sted"]').getByLabel('Breddegrad', { exact: true });
+    const field = page
+      .locator('#indhold > section[data-skaerm="sted"]')
+      .getByLabel('Breddegrad', { exact: true });
     await field.fill('55,7');
     await field.blur();
     const followed = await poll(
@@ -554,7 +632,11 @@ async function wiredSuite(engine, server, browser) {
       (await page.locator('.sted-pin .maplibregl-canvas').count()) === 1,
     );
   });
-  check(`${engine}: the wired screens raised no console error`, seen.problems.length === 0, seen.problems.slice(0, 3));
+  check(
+    `${engine}: the wired screens raised no console error`,
+    seen.problems.length === 0,
+    seen.problems.slice(0, 3),
+  );
   await page.context().close();
 }
 
@@ -563,12 +645,11 @@ async function engineRun(name, launcher, places) {
     name === 'chromium' ? { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {},
   );
   const server = await startServer();
-  const checker = await (await browser.newContext()).newPage();
   try {
     if (!ONLY || ONLY === 'module') {
-      await pickerSuite(name, server, browser, checker);
+      await pickerSuite(name, server, browser);
       await motionSuite(name, server, browser);
-      await previewSuite(name, server, browser, checker, places);
+      await previewSuite(name, server, browser, places);
     }
     if (!ONLY || ONLY === 'wired') {
       seed(server);
@@ -581,7 +662,9 @@ async function engineRun(name, launcher, places) {
 }
 
 async function run() {
-  const module = await import(pathToFileURL(path.join(root, 'coming-soon', 'kort', 'steder.js')).href);
+  const module = await import(
+    pathToFileURL(path.join(root, 'coming-soon', 'kort', 'steder.js')).href
+  );
   const places = module.steder
     .filter(item => item.lat > 55.62 && item.lat < 55.75 && item.lon > 12.45 && item.lon < 12.65)
     .slice(0, 12);

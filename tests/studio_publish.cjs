@@ -717,7 +717,10 @@ async function runApi(port) {
       staleFlood.every(reply => refused(reply, 403, 'trin')),
       staleFlood.map(reply => reply.status).join(','),
     );
-    site.php("db_run('UPDATE session SET trin = ? WHERE h = ?', [now(), lookup('session', $argv[1])]); echo 1;", [A]);
+    site.php(
+      "db_run('UPDATE session SET trin = ? WHERE h = ?', [now(), lookup('session', $argv[1])]); echo 1;",
+      [A],
+    );
     const third = await publishWith(api, A, team);
     check(
       'api: after the refusals and a fresh Face ID a publish still works with nr 3',
@@ -754,6 +757,38 @@ async function runApi(port) {
       fourth.finish?.status === 200 && (await venter()) === 0,
       fourth.finish?.text,
     );
+    A = site.renew(memberA);
+    site.advance(1);
+    const twinA = await api.post('udgiv-start', {}, A);
+    site.advance(1);
+    const twinB = await api.post('udgiv-start', {}, A);
+    const twinText = message(
+      twinA.json.nr,
+      iso(twinA.json.tid),
+      twinA.json.noegle,
+      rootHex(twinA.json.blade),
+      twinA.json.log,
+    );
+    const twinBody = {
+      nr: twinA.json.nr,
+      rod: rootHex(twinA.json.blade),
+      ed: team.ed(twinText),
+      ml: team.ml(twinText),
+    };
+    const twinFirst = await api.post('udgiv-slut', twinBody, A);
+    const refusalsBefore = site.sql("SELECT COUNT(*) AS n FROM logbog WHERE art = 'afvist'")[0].n;
+    const repeated = await api.post('udgiv-slut', twinBody, A);
+    check(
+      'repeat: two candidates with one nr, the first publish goes through',
+      twinFirst.status === 200 && twinB.json?.nr === twinA.json.nr,
+      twinFirst.text,
+    );
+    check(
+      'repeat: a repeated udgiv-slut is 409 rev and writes no refusal line',
+      refused(repeated, 409, 'rev') &&
+        site.sql("SELECT COUNT(*) AS n FROM logbog WHERE art = 'afvist'")[0].n === refusalsBefore,
+      repeated.text,
+    );
     const rotated = site.admin(['noegler', 'roter']);
     check('rotation: noegler roter runs', rotated.code === 0, rotated.out);
     const signedHead = site.php(`
@@ -771,7 +806,11 @@ async function runApi(port) {
       JSON.stringify(signedHead),
     );
     const afterRotation = site.admin(['udgivet', 'tjek']);
-    check('rotation: udgivet tjek still accepts the file', afterRotation.code === 0, afterRotation.out);
+    check(
+      'rotation: udgivet tjek still accepts the file',
+      afterRotation.code === 0,
+      afterRotation.out,
+    );
     site.php(`
       tx(static function (): void {
         db_run('UPDATE logbog SET tekst = ? WHERE nr = 2', [seal('logbog', 'tekst', '2', json_encode(['omskrevet' => true]))]);
@@ -1232,7 +1271,7 @@ async function runBrowser(port, fromApi) {
       const nodeSigned = await verify(loose, fromApi.file, fromApi.keys);
       check(
         'verifySnapshot: a server-written, Node-signed file verifies where no pin is held',
-        nodeSigned.ok && nodeSigned.nr === 4 && nodeSigned.faldet.length === 0,
+        nodeSigned.ok && nodeSigned.nr === 5 && nodeSigned.faldet.length === 0,
         JSON.stringify({ ...nodeSigned, blade: nodeSigned.blade?.length }),
       );
       await loose.close();

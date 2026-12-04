@@ -7,8 +7,10 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const build = path.resolve(root, process.env.STUDIO_BUILD || 'studio/dist');
-const keyTool = path.join(root, 'studio/backup-key.mjs');
-const openTool = path.join(root, 'studio/backup-open.mjs');
+const tools = process.env.STUDIO_TOOLS || path.join(root, 'studio');
+const keyTool = path.join(tools, 'backup-key.mjs');
+const openTool = path.join(tools, 'backup-open.mjs');
+const PHRASE = 'en lang test-frase til backuppen';
 const BACKUP_NAME = /^studio-\d{4}-\d{2}-\d{2}(-\d+)?\.bmo$/;
 let ok = 0;
 let fail = 0;
@@ -31,6 +33,7 @@ fs.cpSync(path.join(build, 'app'), path.join(site, 'app'), {
 });
 const env = (dir = data) => ({
   ...process.env,
+  BMO_BACKUP_PASSPHRASE: PHRASE,
   STUDIO_TEST: '1',
   STUDIO_DATA: dir,
   STUDIO_NODE: process.execPath,
@@ -123,9 +126,24 @@ function variants(file) {
   ];
 }
 
+function privateBundle(value) {
+  if (value.v !== 2) return Buffer.from(value.privat, 'base64url');
+  const sealed = Buffer.from(value.privat, 'base64url');
+  const key = crypto.scryptSync(PHRASE, Buffer.from(value.scrypt.salt, 'base64url'), 32, {
+    N: value.scrypt.N,
+    r: value.scrypt.r,
+    p: value.scrypt.p,
+    maxmem: 268435456,
+  });
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(value.iv, 'base64url'));
+  decipher.setAAD(Buffer.from(`bmo-studio/v1/backup-noegle|${value.x}|${value.k}`));
+  decipher.setAuthTag(sealed.subarray(96));
+  return Buffer.concat([decipher.update(sealed.subarray(0, 96)), decipher.final()]);
+}
+
 function secretForms(keyFile) {
   const value = JSON.parse(fs.readFileSync(keyFile, 'utf8'));
-  const bundle = Buffer.from(value.privat, 'base64url');
+  const bundle = privateBundle(value);
   const forms = [];
   for (const part of [bundle, bundle.subarray(0, 32), bundle.subarray(32)]) {
     forms.push(part, Buffer.from(part.toString('hex')), Buffer.from(part.toString('base64url')));
@@ -187,6 +205,36 @@ try {
     twice.out,
   );
   const pair = JSON.parse(fs.readFileSync(keyFile, 'utf8'));
+  const keyText = fs.readFileSync(keyFile);
+  const plainInKey = secretForms(keyFile).filter(form => keyText.includes(form));
+  check(
+    'the key file holds the private half only under the passphrase (scrypt, AES-256-GCM)',
+    pair.v === 2 && pair.scrypt?.N === 131072 && plainInKey.length === 0,
+    `v ${pair.v}, ${plainInKey.length} plain forms`,
+  );
+  const shortDir = path.join(home, 'kort-frase');
+  const short = spawnSync(process.execPath, [keyTool, shortDir], {
+    env: { ...process.env, BMO_BACKUP_PASSPHRASE: 'kort' },
+    encoding: 'utf8',
+  });
+  check(
+    'backup-key refuses a short passphrase and makes no file',
+    short.status !== 0 && !fs.existsSync(path.join(shortDir, 'studio-backup.key')),
+    short.stderr,
+  );
+  const quietEnv = { ...process.env };
+  delete quietEnv.BMO_BACKUP_PASSPHRASE;
+  const noTerminalDir = path.join(home, 'uden-terminal');
+  const noTerminal = spawnSync(process.execPath, [keyTool, noTerminalDir], {
+    env: quietEnv,
+    encoding: 'utf8',
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  check(
+    'backup-key without a terminal or the variable asks nothing and makes no file',
+    noTerminal.status !== 0 && !fs.existsSync(path.join(noTerminalDir, 'studio-backup.key')),
+    noTerminal.stderr,
+  );
 
   check('backup noegle with one argument is refused', cli('backup', 'noegle', pair.x).code === 2);
   check(
@@ -224,6 +272,18 @@ try {
     backups().join(),
   );
 
+  const wrongOut = path.join(home, 'aaben-forkert');
+  const wrongPhrase = spawnSync(process.execPath, [openTool, firstFile, keyFile, wrongOut], {
+    env: { ...process.env, BMO_BACKUP_PASSPHRASE: 'en helt anden frase end den rigtige' },
+    encoding: 'utf8',
+  });
+  check(
+    'backup-open refuses a wrong passphrase and writes nothing',
+    wrongPhrase.status !== 0 &&
+      /Adgangsfrasen passer ikke/.test(wrongPhrase.stderr) &&
+      !fs.existsSync(wrongOut),
+    wrongPhrase.stderr,
+  );
   const opened = opens(firstFile, 'en', keyFile);
   check('backup-open opens it with the private key', opened.code === 0, opened.out);
   const names = fs.existsSync(opened.out)

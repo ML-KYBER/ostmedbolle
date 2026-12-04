@@ -1,4 +1,4 @@
-import { h } from './dom.js';
+import { h, icon } from './dom.js';
 import { placeCard } from './place-card.js';
 
 const STYLESHEET = '/assets/map/maplibre-gl.css';
@@ -9,6 +9,7 @@ const COPENHAGEN = [
 ];
 const ATTACH_FRAMES = 240;
 const GRACE_MS = 1000;
+const IDLE_LIMIT_MS = 6000;
 const PIN_FAILED = 'Kortet kan ikke vises her. Skriv bredde og længde i stedet.';
 const PREVIEW_FAILED = 'Kortet kan ikke vises her.';
 const PIN_HELP = 'Nål. Træk den, eller brug piletasterne for at flytte stedet.';
@@ -58,25 +59,51 @@ function dropWhenGone(node, drop) {
   watcher.observe(document.body, { childList: true, subtree: true });
 }
 
+function removeWhenIdle(map) {
+  let timer = null;
+  const done = () => {
+    clearTimeout(timer);
+    map.off('idle', done);
+    map.remove();
+  };
+  if (map.loaded() && !map.isMoving()) {
+    map.remove();
+    return;
+  }
+  map.on('idle', done);
+  timer = setTimeout(done, IDLE_LIMIT_MS);
+}
+
 function credit() {
   return h(
     'p.kortkilde',
     h(
       'a',
-      { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener noreferrer' },
+      {
+        href: 'https://www.openstreetmap.org/copyright',
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      },
       '© OpenStreetMap',
     ),
     ' Protomaps MapLibre',
   );
 }
 
-function frameOf(surface) {
-  return h('div.kortramme', surface, credit());
+function frameOf(surface, hidden = false) {
+  return h('div.kortramme', { hidden }, surface, credit());
 }
 
 export function pinPicker({ lat, lon, onChange }) {
   const surface = h('div.kortflade');
+  const frame = frameOf(surface, true);
   const note = h('p.kortbesked', { role: 'status' });
+  const opener = h(
+    'button.btn.lille',
+    { type: 'button', 'aria-expanded': false },
+    icon('sted', 's'),
+    'Vis kortet',
+  );
   const button = h(
     'button.pin-knap',
     { type: 'button', 'aria-label': PIN_HELP },
@@ -85,12 +112,13 @@ export function pinPicker({ lat, lon, onChange }) {
   const node = h(
     'div.pinvaelger',
     { role: 'group', 'aria-label': 'Kort med nål' },
-    frameOf(surface),
+    opener,
+    frame,
     note,
   );
   let wanted = { lat, lon };
   let pin = null;
-  let map = null;
+  let started = null;
 
   node.setPoint = point => {
     wanted = { lat: point.lat, lon: point.lon };
@@ -99,10 +127,12 @@ export function pinPicker({ lat, lon, onChange }) {
   node.getPoint = () => (pin ? pin.point() : wanted);
 
   async function start() {
+    opener.hidden = true;
+    frame.hidden = false;
     try {
       const loaded = await loadEngine();
       if (!(await attached(node))) return;
-      map = await loaded.createMap(surface, { view: { ...wanted, zoom: PIN_ZOOM } });
+      const map = await loaded.createMap(surface, { view: { ...wanted, zoom: PIN_ZOOM } });
       node.map = map;
       pin = loaded.attachPin(map, button, wanted, point => {
         wanted = point;
@@ -110,16 +140,17 @@ export function pinPicker({ lat, lon, onChange }) {
       });
       dropWhenGone(node, () => {
         pin.remove();
-        map.remove();
+        removeWhenIdle(map);
       });
       await new Promise(resolve => map.once('load', resolve));
     } catch (error) {
-      node.classList.add('uden-kort');
+      frame.hidden = true;
       note.textContent = PIN_FAILED;
     }
   }
 
-  node.ready = start();
+  node.open = () => (started ??= start());
+  opener.addEventListener('click', node.open);
   return node;
 }
 
@@ -177,7 +208,7 @@ export function previewMap(root, places) {
         const hits = map.queryRenderedFeatures(event.point, { layers: ['boller', 'bunker'] });
         if (!hits.length) close();
       });
-      dropWhenGone(node, () => map.remove());
+      dropWhenGone(node, () => removeWhenIdle(map));
       await new Promise(resolve => map.once('load', resolve));
     } catch (error) {
       node.classList.add('uden-kort');
@@ -192,7 +223,7 @@ export function previewMap(root, places) {
     open,
     close,
     remove() {
-      map?.remove();
+      if (map) removeWhenIdle(map);
       node.remove();
     },
   };

@@ -1,6 +1,6 @@
 export const PIXEL_RATIO = 2;
 
-function createCanvas(width, height) {
+export function createCanvas(width, height) {
   const canvas = document.createElement('canvas');
   canvas.width = width * PIXEL_RATIO;
   canvas.height = height * PIXEL_RATIO;
@@ -112,5 +112,3 @@ export function createTexture(id) {
   const night = id.endsWith('nat');
   return id.startsWith('mpapir') ? drawPaperTexture(night) : drawHatchTexture(night);
 }
-
-export { createCanvas };

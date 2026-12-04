@@ -141,6 +141,9 @@ function publish_ml_valid(string $message, string $publicKey, string $signature)
 
 function publish_candidate(int $nr, string $root, string $ed, array $team, string $member): array
 {
+    if ($nr <= publish_last_nr()) {
+        fail(409, 'rev');
+    }
     $rows = db_run('SELECT id, nr, tid, rod, log FROM kandidat WHERE nr = ? AND rod = ? AND udloeber >= ? ORDER BY tid DESC', [$nr, $root, now()])->fetchAll();
     if ($rows === []) {
         fail(409, 'rev');

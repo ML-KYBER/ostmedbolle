@@ -47,6 +47,7 @@ function newPlaceBlock(ctx, collapse) {
   const { draft } = ctx;
   const ny = draft.sted?.ny ?? { navn: '', by: '', lat: '', lon: '', bun: randomBun() };
   let pin = true;
+  let picker = null;
   const pinHost = h('div.pin');
   const lat = textInput(ctx, 'lat', ny, { inputmode: 'decimal', placeholder: '55.69' });
   const lon = textInput(ctx, 'lon', ny, { inputmode: 'decimal', placeholder: '12.55' });
@@ -56,7 +57,7 @@ function newPlaceBlock(ctx, collapse) {
     const b = parseDecimal(ny.lon);
     const valid = Number.isFinite(a) && Number.isFinite(b);
     try {
-      const picker = pinPicker({
+      picker = pinPicker({
         lat: valid ? a : CENTER.lat,
         lon: valid ? b : CENTER.lon,
         onChange: (first, second) => {
@@ -69,8 +70,14 @@ function newPlaceBlock(ctx, collapse) {
       });
       pinHost.replaceChildren(...(picker instanceof Node ? [picker] : []));
     } catch (error) {
+      picker = null;
       pinHost.replaceChildren();
     }
+  }
+
+  function movePin(point) {
+    if (picker?.setPoint) picker.setPoint(point);
+    else mountPin();
   }
 
   function fill(point) {
@@ -81,7 +88,7 @@ function newPlaceBlock(ctx, collapse) {
     clearError(ctx, 'lat');
     clearError(ctx, 'lon');
     changed(ctx);
-    if (pin) mountPin();
+    if (pin) movePin(point);
   }
 
   function read(source) {
@@ -106,7 +113,7 @@ function newPlaceBlock(ctx, collapse) {
         Number.isFinite(parseDecimal(ny.lat)) &&
         Number.isFinite(parseDecimal(ny.lon))
       ) {
-        mountPin();
+        movePin({ lat: parseDecimal(ny.lat), lon: parseDecimal(ny.lon) });
       }
     });
   }

@@ -211,7 +211,10 @@ const sessionRows = () =>
   Number(
     spawnSync(
       'php',
-      ['-r', 'require getenv("STUDIO_APP") . "/start.php"; echo db_run("SELECT COUNT(*) FROM session")->fetchColumn();'],
+      [
+        '-r',
+        'require getenv("STUDIO_APP") . "/start.php"; echo db_run("SELECT COUNT(*) FROM session")->fetchColumn();',
+      ],
       {
         encoding: 'utf8',
         env: { ...process.env, STUDIO_DATA: data, STUDIO_APP: path.join(site, 'app') },
@@ -716,7 +719,8 @@ try {
     writes.filter(status => status !== 200).length,
   );
   check('writes: another session still writes', otherWriter.status === 200, otherWriter.text);
-  for (let i = 0; i < 4; i++) await request('test-trin', { cookie: writer.cookie, body: { tal: i } });
+  for (let i = 0; i < 4; i++)
+    await request('test-trin', { cookie: writer.cookie, body: { tal: i } });
   const sessionsBefore = sessionRows();
   const floodedOut = await request('ud', { cookie: writer.cookie });
   check(

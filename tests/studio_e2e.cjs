@@ -990,7 +990,10 @@ async function run(t) {
     passkeyD,
   );
   await faceId(pA);
-  check('attack a: the device can be granted again', (await regrant) === true);
+  check(
+    'attack a: the device can be granted again',
+    (await regrant.catch(error => error.message)) === true,
+  );
   const unlockD = pD.evaluate(() => import('/assets/js/sign-in.js').then(m => m.stepUp()));
   await faceId(pD);
   await unlockD;
@@ -1004,7 +1007,7 @@ async function run(t) {
       return row ? m.keys.openDraft(id, row.boks) : null;
     },
     draftId,
-  );
+  ).catch(() => null);
   check(
     'attack a: and reads the team draft',
     JSON.stringify(readByD) === JSON.stringify(draftValue),
@@ -1012,7 +1015,7 @@ async function run(t) {
   check('pin: written once, after the first good unlock', sent('D', 'aftryk-gem').length === 1);
   const signaturD = (await call(pD, 'noegler')).body.signatur;
   const printD = ref.teamPrint(buf(signaturD.ed), buf(signaturD.ml)).subarray(0, 8).toString('hex');
-  const shownD = await keys(pD, m => m.keys.pinnedKeys()?.aftryk ?? null);
+  const shownD = await keys(pD, m => m.keys.pinnedKeys?.()?.aftryk ?? null);
   check(
     'pin: 16 hex characters in groups of four, from the public keys',
     shownD === printD.replace(/(.{4})(?=.)/g, '$1 '),

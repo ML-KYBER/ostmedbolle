@@ -57,7 +57,11 @@ async function deviceHalf(row, nr) {
   }
   const pinned = pinnedKeys();
   const print = pinned ? `. Holdets fingeraftryk: ${pinned.aftryk}` : '';
-  return { ...row, stat: `${row.stat}, åbnet på denne enhed${print}`, aftryk: pinned?.aftryk ?? null };
+  return {
+    ...row,
+    stat: `${row.stat}, åbnet på denne enhed${print}`,
+    aftryk: pinned?.aftryk ?? null,
+  };
 }
 
 async function snapshotHalf(row, keys) {

@@ -96,10 +96,11 @@ function basics(ctx) {
 function position(ctx) {
   const pin = h('div.sted-pin');
   let pinAt = null;
+  let picker = null;
   const mountPin = () => {
     pinAt = `${ctx.place.lat},${ctx.place.lon}`;
     try {
-      const picker = pinPicker({
+      picker = pinPicker({
         lat: ctx.place.lat,
         lon: ctx.place.lon,
         onChange: (first, second) => {
@@ -113,11 +114,16 @@ function position(ctx) {
       });
       pin.replaceChildren(...(picker instanceof Node ? [picker] : []));
     } catch (error) {
+      picker = null;
       pin.replaceChildren();
     }
   };
   ctx.painters.push(() => {
-    if (pinAt !== `${ctx.place.lat},${ctx.place.lon}`) mountPin();
+    if (pinAt === `${ctx.place.lat},${ctx.place.lon}`) return;
+    if (picker?.setPoint) {
+      pinAt = `${ctx.place.lat},${ctx.place.lon}`;
+      picker.setPoint({ lat: ctx.place.lat, lon: ctx.place.lon });
+    } else mountPin();
   });
   const axis = (key, label, limit, message) =>
     field(ctx, {
