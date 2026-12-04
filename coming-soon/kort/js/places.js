@@ -106,6 +106,9 @@ export const openingStatus = (place, now = copenhagenNow()) => {
   return { open: false };
 };
 
+const opensText = status =>
+  `${status.daysAhead === 0 ? '' : status.daysAhead === 1 ? 'i morgen ' : `${DAY_NAMES[status.day]} `}${formatTimeOfDay(status.opens)}`;
+
 export const openingStatusText = (status, short) => {
   if (short)
     return !status
@@ -116,13 +119,22 @@ export const openingStatusText = (status, short) => {
   if (!status) return 'Åbningstider ukendt';
   if (status.open) return `Åbent nu, til ${formatTimeOfDay(status.closes)}`;
   if (status.opens == null) return 'Lukket';
-  const when =
-    status.daysAhead === 0
-      ? ''
-      : status.daysAhead === 1
-        ? 'i morgen '
-        : `${DAY_NAMES[status.day]} `;
-  return `Lukket, åbner ${when}${formatTimeOfDay(status.opens)}`;
+  return `Lukket, åbner ${opensText(status)}`;
+};
+
+export const openingSummary = (now = copenhagenNow()) => {
+  let open = 0,
+    first = null;
+  for (const place of steder) {
+    const status = openingStatus(place, now);
+    if (status?.open) open++;
+    else if (
+      status?.opens != null &&
+      (!first || status.daysAhead * 1440 + status.opens < first.daysAhead * 1440 + first.opens)
+    )
+      first = status;
+  }
+  return { open, opens: first && opensText(first) };
 };
 
 export const openingHoursDetails = place => {
