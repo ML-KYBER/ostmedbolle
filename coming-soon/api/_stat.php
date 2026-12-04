@@ -204,7 +204,9 @@ function stat_close(PDO $db, string $pk, int $hour, int $now): int
     }
     $insert = $db->prepare('INSERT INTO time (t, boks) VALUES (?, ?)');
     foreach ($hours as $t => $counts) {
-        $insert->execute([$t, stat_seal($pk, $t, $counts)]);
+        $insert->bindValue(1, $t, PDO::PARAM_INT);
+        $insert->bindValue(2, stat_seal($pk, $t, $counts), PDO::PARAM_LOB);
+        $insert->execute();
     }
     if ($hours !== []) {
         $db->prepare('DELETE FROM taeller WHERE t < ?')->execute([$hour]);

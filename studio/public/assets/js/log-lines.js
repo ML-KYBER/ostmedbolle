@@ -59,6 +59,10 @@ const LINES = {
         ? [h('b', owner(name)), ` ${detail.enhed ?? 'enhed'}${gave}`]
         : [`En enhed${detail.enhed ? ` (${detail.enhed})` : ''}${gave}`];
     }
+    if (detail.statistik) {
+      const verb = detail.statistik === 'skiftet' ? 'skiftede' : 'satte';
+      return [`${who} ${verb} statistikkens nøgle, fingeraftryk `, print(detail.aftryk ?? '')];
+    }
     if (detail.aftryk) return [`${who} fik en ny enhedsnøgle, fingeraftryk `, print(detail.aftryk)];
     if (detail.navn || detail.enhed) {
       return [

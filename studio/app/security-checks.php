@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/publish-check.php';
 require_once __DIR__ . '/security-tls.php';
+require_once __DIR__ . '/stats.php';
 
 const SECURITY_SAMPLE = 20;
 const SECURITY_BACKUP_DAYS = 8;
@@ -250,5 +251,6 @@ function security_checks(array $session): array
         security_guard('udgivelser', 'security_published'),
         security_guard('logbog', 'security_log'),
         security_guard('backup', 'security_backup'),
+        security_guard('statistik', 'security_stats'),
     ];
 }
