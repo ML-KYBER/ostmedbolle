@@ -166,7 +166,7 @@ async function suite(browserType, label, server, phone) {
     }
     await card(page).getByRole('link', { name: 'Læs mere' }).click();
     await page.waitForTimeout(1500);
-    check(`${label}: Læs mere opens the privacy policy`, await page.locator('#privat-statistik').isVisible());
+    check(`${label}: Læs mere opens the policy on the Cookies tab`, (await page.locator('#privat-statistik').isVisible()) && (await page.locator('#fane-cookies').getAttribute('aria-selected')) === 'true');
     check(`${label}: the popup steps aside while the policy is open`, await card(page).evaluate(el => el.classList.contains('vent') && el.inert));
     await page.keyboard.press('Escape');
     await page.waitForTimeout(1500);
@@ -181,20 +181,50 @@ async function suite(browserType, label, server, phone) {
     await page.reload();
     await page.waitForTimeout(3000);
     check(`${label}: no popup after an answer`, !(await visible(page)));
-    await page.locator('.mini .stat').click();
-    await waitCard(page);
-    const settings = await card(page).innerText();
-    check(`${label}: the control shows the current answer`, /Du sagde nej den/.test(settings), settings);
-    check(`${label}: the current answer is marked`, (await card(page).getByRole('button', { name: 'Nej tak' }).getAttribute('aria-pressed')) === 'true');
-    const rings = await card(page).locator('button, a').evaluateAll(list => list.map(item => getComputedStyle(item).outlineStyle).filter(style => style !== 'none'));
-    check(`${label}: no ring on the marked answer or any control after a click`, rings.length === 0, rings.join());
+    check(`${label}: the footer has no separate cookie button`, (await page.locator('.mini .stat, .mini [data-samtykke]').count()) === 0);
+    check(`${label}: the shield is named Privatliv og cookies`, (await page.locator('.mini .pol').getAttribute('aria-label')) === 'Privatliv og cookies');
+    await page.locator('.mini .pol').click();
+    await page.waitForSelector('#privat:not([hidden])', { timeout: 3000 });
+    await page.waitForTimeout(1800);
+    const choice = page.locator('#cookies-valg');
+    const settings = await choice.innerText();
+    check(`${label}: the policy shows the current answer first`, /Cookies og statistik/.test(settings) && /Du sagde nej den/.test(settings), settings);
+    check(`${label}: the current answer is marked`, (await choice.getByRole('button', { name: 'Nej tak' }).getAttribute('aria-pressed')) === 'true' && (await choice.getByRole('button', { name: 'Ja tak' }).getAttribute('aria-pressed')) === 'false');
+    const [pa, pb] = [await choice.getByRole('button', { name: 'Ja tak' }).boundingBox(), await choice.getByRole('button', { name: 'Nej tak' }).boundingBox()];
+    check(`${label}: the policy's answers are the same size`, pa && pb && Math.abs(pa.width - pb.width) < 1 && Math.abs(pa.height - pb.height) < 1 && pa.height >= 44, JSON.stringify([pa, pb]));
+    const top = await choice.boundingBox();
+    check(`${label}: the choice is on the first screen`, top && top.y + top.height <= page.viewportSize().height, JSON.stringify(top));
+    check(`${label}: the policy opens on the Privatliv tab`, (await page.locator('#privat-tekst').isVisible()) && (await page.locator('#cookie-tekst').isHidden()));
     await shot(page, `${label}-valg`);
+    await page.locator('#fane-cookies').click();
+    await page.waitForTimeout(500);
+    check(`${label}: the Cookies tab shows the cookie policy`, (await page.locator('#privat-statistik').isVisible()) && (await page.locator('#privat-tekst').isHidden()) && (await page.locator('#fane-cookies').getAttribute('aria-selected')) === 'true');
+    const rings = await page.locator('#cookies-valg button, .faner button').evaluateAll(list => list.map(item => getComputedStyle(item).outlineStyle).filter(style => style !== 'none'));
+    check(`${label}: no ring on the marked answer or the tabs after a click`, rings.length === 0, rings.join());
+    await shot(page, `${label}-cookies`);
+    if (!phone) {
+      await page.locator('#fane-cookies').focus();
+      await page.keyboard.press('ArrowLeft');
+      check(`${label}: arrow keys move between the tabs`, await page.evaluate(() => document.activeElement?.id === 'fane-privatliv' && document.activeElement.getAttribute('aria-selected') === 'true' && !document.querySelector('#privat-tekst').hidden));
+    }
     await page.keyboard.press('Escape');
-    await card(page).waitFor({ state: 'hidden', timeout: 2000 }).catch(() => {});
-    check(`${label}: Escape closes the settings`, !(await visible(page)));
-    check(`${label}: focus goes back to the control`, await page.evaluate(() => document.activeElement?.matches('.mini .stat')));
+    await page.waitForTimeout(800);
+    check(`${label}: Escape closes the policy`, await page.locator('#privat').isHidden());
     check(`${label}: still nothing sent`, sent.length === 0 && Object.keys(server.counts()).length === 0, JSON.stringify(sent));
     check(`${label}: no page errors after a no`, problems.length === 0, problems.join(' | '));
+    await page.goto('about:blank');
+    await page.goto(`${base}/#cookies`);
+    await page.waitForSelector('#privat:not([hidden])', { timeout: 4000 });
+    await page.waitForTimeout(1500);
+    check(`${label}: /#cookies opens the Cookies tab`, (await page.locator('#fane-cookies').getAttribute('aria-selected')) === 'true');
+    await page.locator('#cookies-valg').getByRole('button', { name: 'Ja tak' }).click();
+    await page.waitForTimeout(1000);
+    check(`${label}: Ja tak in the policy records the yes`, server.records().join() === 'ja|1', server.records().join());
+    check(`${label}: the policy shows the new answer`, /Du sagde ja den/.test(await page.locator('#cookies-valg .valg-status').innerText()) && (await page.locator('#cookies-valg').getByRole('button', { name: 'Ja tak' }).getAttribute('aria-pressed')) === 'true');
+    check(`${label}: the policy stays open after an answer`, await page.locator('#privat').isVisible());
+    await page.locator('#cookies-valg').getByRole('button', { name: 'Nej tak' }).click();
+    await page.waitForTimeout(800);
+    check(`${label}: Nej tak in the policy withdraws it`, server.records().join() === 'ja|1,nej|1', server.records().join());
     await context.close();
 
     server.reset();
@@ -238,10 +268,11 @@ async function suite(browserType, label, server, phone) {
     await page.goto(`${base}/`);
     await page.waitForTimeout(4000);
     check(`${label}: Global Privacy Control means no popup`, !(await visible(page)));
-    await page.locator('.mini .stat').click();
-    await waitCard(page);
-    check(`${label}: the card explains the browser's signal`, /Din browser beder om ikke at blive talt med/.test(await card(page).innerText()));
-    check(`${label}: and offers no answers`, (await card(page).getByRole('button', { name: 'Ja tak' }).isHidden()));
+    await page.locator('.mini .pol').click();
+    await page.waitForSelector('#privat:not([hidden])', { timeout: 3000 });
+    await page.waitForTimeout(1500);
+    check(`${label}: the policy explains the browser's signal`, /Din browser beder om ikke at blive talt med/.test(await page.locator('#cookies-valg').innerText()));
+    check(`${label}: and offers no answers`, await page.locator('#cookies-valg').getByRole('button', { name: 'Ja tak' }).isHidden());
     check(`${label}: Global Privacy Control sends nothing`, sent.length === 0, JSON.stringify(sent));
     await context.close();
 

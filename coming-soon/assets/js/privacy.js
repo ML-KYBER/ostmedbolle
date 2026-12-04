@@ -9,6 +9,23 @@ const privacyButton = query('.pol'),
 
 let privacyTimer = 0;
 
+const tabs = [...privacyPanel.querySelectorAll('[role="tab"]')];
+
+const selectTab = name => {
+  for (const tab of tabs) {
+    const on = tab.dataset.fane === name;
+    tab.setAttribute('aria-selected', String(on));
+    tab.tabIndex = on ? 0 : -1;
+    query(`#${tab.getAttribute('aria-controls')}`).hidden = !on;
+  }
+};
+
+const switchTab = (name, focus = false) => {
+  privacyPanel.classList.remove('in');
+  selectTab(name);
+  if (focus) tabs.find(tab => tab.dataset.fane === name)?.focus();
+};
+
 const fitPrivacy = () => {
   const logoHeight = logo.offsetHeight,
     shrink = 0.3889,
@@ -22,8 +39,9 @@ const fitPrivacy = () => {
   privacyPanel.style.setProperty('--pt', `${padding - mainTop + logoHeight * shrink + 24}px`);
 };
 
-const openPrivacy = () => {
-  if (state.privacyOpen) return;
+const openPrivacy = (tab = 'privatliv') => {
+  if (state.privacyOpen) return switchTab(tab);
+  selectTab(tab);
   state.privacyOpen = true;
   clearTimeout(privacyTimer);
   const previous = state.inlinePanel;
@@ -94,15 +112,37 @@ export const closePrivacy = byKeyboard => {
   privacyTimer = setTimeout(finish, 300);
 };
 
+export const openPolicy = tab => {
+  state.privacyByKeyboard = false;
+  openPrivacy(tab);
+};
+
 export function setupPrivacy() {
   privacyButton.addEventListener('click', e => {
     state.privacyByKeyboard = !e.detail;
     openPrivacy();
   });
   query('.retur').addEventListener('click', e => closePrivacy(!e.detail));
-  if (location.hash === '#privatliv') {
+  for (const tab of tabs) tab.addEventListener('click', () => switchTab(tab.dataset.fane));
+  query('.faner').addEventListener('keydown', e => {
+    const at = tabs.indexOf(e.target);
+    if (at < 0) return;
+    const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    switchTab(tabs[(next + tabs.length) % tabs.length].dataset.fane, true);
+  });
+  privacyPanel.addEventListener('click', e => {
+    const link = e.target.closest('a[data-fane]');
+    if (!link) return;
+    e.preventDefault();
+    switchTab(link.dataset.fane);
+    query('.faner').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  });
+  const start = { '#privatliv': 'privatliv', '#cookies': 'cookies' }[location.hash];
+  if (start) {
     history.replaceState(history.state, '', location.pathname + location.search);
-    openPrivacy();
+    openPrivacy(start);
   }
   addEventListener('resize', () => {
     if (state.privacyOpen) fitPrivacy();

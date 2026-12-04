@@ -9,7 +9,7 @@ import { setupMenus } from './menus.js';
 import { setupSongs } from './songs.js';
 import { setupGameLoader } from './game-loader.js';
 import { setupArcade, setupGameButtons } from './arcade.js';
-import { setupPrivacy } from './privacy.js';
+import { openPolicy, setupPrivacy } from './privacy.js';
 import { setupSpaceIntro } from './space-intro.js';
 import { setupMapLayer } from './map-layer.js';
 import { setupConsoleGreeting } from './console-greeting.js';
@@ -17,7 +17,7 @@ import { startFrameLoop } from './frame-loop.js';
 import { setupPirateVideo } from './pirate-video.js';
 import { setupNewsletter } from './newsletter.js';
 import { setupConsent } from './consent.js';
-import { hero } from './dom.js';
+import { hero, query } from './dom.js';
 import { state } from './state.js';
 
 setupTitleLetters();
@@ -42,6 +42,8 @@ setupPirateVideo();
 setupNewsletter();
 setupConsent({
   page: 'forside',
+  policy: openPolicy,
+  choice: query('#cookies-valg'),
   calm: () =>
     !hero.main.inert &&
     state.mode === 'idle' &&

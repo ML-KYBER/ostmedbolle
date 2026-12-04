@@ -16,13 +16,13 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - [Folkets næste bolle](https://ostmedbolle.dk/stem): short link into the map's monthly vote
 - [Bolleindekset](https://ostmedbolle.dk/indeks/): prices and inflation, computed from the reviews. Not linked from the front page; open by address.
 - [Bolle Wrapped](https://ostmedbolle.dk/wrapped/): five years of Bolle med Ost as a story in 14 slides. Not linked from the front page; open by address.
-- [Privacy policy](https://ostmedbolle.dk/#privatliv): opens the policy panel on the front page
+- [Privacy and cookies](https://ostmedbolle.dk/#privatliv): opens the policy panel on the front page, with the statistics choice at the top and two tabs, Privatliv and Cookies ([#cookies](https://ostmedbolle.dk/#cookies) opens the second)
 - [BMO Studio](https://studio.ostmedbolle.dk/): the private admin app for Bolle med Ost, invite only
 - [404](https://ostmedbolle.dk/findes-ikke): "Bollen er trillet væk", with a rolling bun
 
 ## Front page
 
-- Three main buttons: Bollekortet (the largest, with a "Stem!" sticker that opens the map straight into the vote), Spil med (games) and Lyt med (songs). A mini menu of sticker buttons holds dark mode, Instagram, the newsletter, the privacy policy and a key to BMO Studio.
+- Three main buttons: Bollekortet (the largest, with a "Stem!" sticker that opens the map straight into the vote), Spil med (games) and Lyt med (songs). A mini menu of sticker buttons holds dark mode, Instagram, the newsletter, privacy and cookies (a shield) and a key to BMO Studio.
 - Bun rain: six cartoon buns drift behind the page on a canvas. Tap one to bite it; three bites and it's gone.
 - The headline is split into letters that hop like dough on hover, with their neighbours following 70 ms later. On touch screens a tap sends a wave through the whole line.
 - The logo tilts towards the mouse, its text ring turns once on hover, and a tap squishes it with crumbs.
@@ -33,7 +33,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The way in is a dive: the page pushes into the Bollekortet button, cartoon clouds rush past, a propeller plane crosses and the map descends from high above. Phones get a lighter cut of the same dive (no blur, fewer clouds scheduled on the compositor, a shorter descent, the map preloaded when the page is calm) so it stays smooth. It runs in reverse on the way back, and an iPhone edge swipe closes the map without a second animation.
 - The page and the map frame talk over `postMessage`. The page also passes its safe-area insets into the frame, so on iPhone the map fills the screen behind the notch and the toolbar.
 - The key sticker leads to BMO Studio through a dive into the cheese: the page pushes into the key, cheese slices rush at the camera, and Studio opens through their holes. Navigation is set up before the effect, so a browser that can't animate still goes; the back button plays it too.
-- The privacy policy opens in the page on every screen size: the headline letters fly out, the logo shrinks to the top and the text writes in.
+- "Privatliv og cookies" opens in the page on every screen size: the headline letters fly out, the logo shrinks to the top and the text writes in. A sticker card at the top shows the statistics answer with "Ja tak" and "Nej tak" to change it, and two tabs below split the privacy policy from the cookie policy, with arrow keys between them.
 - Switching tabs sets the title "Kom tilbage, bollen bliver kold" and a sad-bun favicon drawn in code; coming back says "Velkommen tilbage!".
 - Installable as an app: a web app manifest with home-screen and maskable icons, standalone display. There is no service worker, so every visit gets the live version.
 - Link previews use an Open Graph image (1200 × 630), the only file whose resource policy lets other sites load it.
@@ -161,7 +161,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## Visitor statistics (with consent)
 
 - A consent popup on the first visit, built to the 2025 Danish cookie guidance from Datatilsynet and Digitaliseringsstyrelsen: "Ja tak" and "Nej tak" equal in size and colour, nothing sent before a yes, never shown over the space intro or a game, not asked again for 12 months. Global Privacy Control and Do Not Track count as no.
-- A "Cookies og statistik" control on every page opens the same card, so a yes can be withdrawn as easily as it was given. Each yes and withdrawal is recorded with a random code, the time and the popup version, as proof of consent; that code never travels with the statistics.
+- On the front page the choice sits at the top of "Privatliv og cookies"; the map, the index and Wrapped each have a cookie control that opens the card in place. A yes can be withdrawn as easily as it was given. Each yes and withdrawal is recorded with a random code, the time and the popup version, as proof of consent; that code never travels with the statistics.
 - After a yes, the page sends one small message when it is idle (page, whether the visit came from outside, the referring site's host name) and one when it is hidden (what was used: the map, games, songs, the quiz, the disco). Pages stay static files; there is no visitor ID and no IP address in the statistics.
 - The server keeps hourly totals per dimension, never combinations, plus page views per minute for the last hour. When an hour is over, the next request seals it to the team's statistics key (X25519, HKDF-SHA-256, AES-256-GCM, padded to 256 bytes), and from then on the server can't read it.
 - BMO Studio opens the hours in the browser and keeps day summaries sealed with a day key, saved in batches the team signs with Ed25519. The Statistik screen shows page views over the last hour by the minute, 7, 30 and 90 days, visits per day with publish marks, sources, a weekday-by-hour heatmap, pages, landing pages, devices, usage, ratings, votes, signups and yes answers per day, and CSV. Every chart has a table view.

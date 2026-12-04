@@ -22,6 +22,8 @@ let queue = [];
 let viewSent = false;
 let styled = null;
 let closing = 0;
+let policy = null;
+let choice = null;
 
 const dateText = new Intl.DateTimeFormat('da-DK', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -153,7 +155,7 @@ function build() {
   const yes = el('button', { type: 'button', class: 'samtykke-valg', 'data-valg': 'ja' }, 'Ja tak');
   const no = el('button', { type: 'button', class: 'samtykke-valg', 'data-valg': 'nej' }, 'Nej tak');
   buttons.append(yes, no);
-  const more = el('a', { class: 'samtykke-mere', href: '/#privatliv' }, 'Læs mere');
+  const more = el('a', { class: 'samtykke-mere', href: '/#cookies' }, 'Læs mere');
   closer = el('button', { type: 'button', class: 'samtykke-luk', 'aria-label': 'Luk', hidden: '' }, '×');
   const foot = el('div', { class: 'samtykke-fod' });
   foot.append(more);
@@ -166,19 +168,10 @@ function build() {
   no.addEventListener('click', event => choose('nej', event.detail === 0));
   closer.addEventListener('click', event => hide(event.detail === 0));
   more.addEventListener('click', event => {
-    const policy = location.pathname === '/' ? document.querySelector('.mini .pol') : null;
     if (!policy) return;
     event.preventDefault();
     if (!asking) hide();
-    policy.click();
-    setTimeout(
-      () =>
-        document.querySelector('#privat-statistik')?.scrollIntoView({
-          behavior: reduced() ? 'auto' : 'smooth',
-          block: 'start',
-        }),
-      reduced() ? 0 : 900,
-    );
+    policy('cookies');
   });
   card.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !asking) hide(true);
@@ -186,18 +179,35 @@ function build() {
   document.body.prepend(card);
 }
 
-function refresh() {
+function describe() {
   const value = stored();
   const blocked = signal();
   let line = '';
   if (blocked) line = 'Din browser beder om ikke at blive talt med, så vi tæller dig ikke med.';
   else if (value) line = `Du sagde ${value.valg} den ${dateText.format(value.tid)}.`;
+  return { valg: blocked ? null : value?.valg, blocked, line };
+}
+
+function mark(group, valg) {
+  for (const button of group.querySelectorAll('[data-valg]'))
+    button.setAttribute('aria-pressed', String(button.dataset.valg === valg));
+}
+
+function refresh() {
+  const { valg, blocked, line } = describe();
   status.textContent = line;
   status.hidden = asking || !line;
   buttons.hidden = blocked;
   closer.hidden = asking;
-  for (const button of buttons.querySelectorAll('button'))
-    button.setAttribute('aria-pressed', String(!asking && !blocked && value?.valg === button.dataset.valg));
+  mark(buttons, asking ? null : valg);
+}
+
+function refreshChoice() {
+  if (!choice) return;
+  const { valg, blocked, line } = describe();
+  choice.querySelector('.valg-status').textContent = line || 'Du har ikke svaret endnu, så vi tæller dig ikke med.';
+  choice.querySelector('.valg-knapper').hidden = blocked;
+  mark(choice, valg);
 }
 
 async function show(ask, from = null) {
@@ -257,6 +267,7 @@ function choose(valg, keyboard = false) {
     queue = [];
   }
   hide(keyboard);
+  refreshChoice();
 }
 
 export function openConsent(from = null) {
@@ -279,6 +290,11 @@ export function setupConsent(options = {}) {
   page = options.page ?? null;
   framed = Boolean(options.framed);
   if (options.calm) calm = options.calm;
+  policy = options.policy ?? null;
+  choice = options.choice ?? null;
+  for (const button of choice?.querySelectorAll('[data-valg]') ?? [])
+    button.addEventListener('click', () => choose(button.dataset.valg));
+  refreshChoice();
   for (const control of document.querySelectorAll('[data-samtykke]'))
     control.addEventListener('click', event => {
       event.preventDefault();

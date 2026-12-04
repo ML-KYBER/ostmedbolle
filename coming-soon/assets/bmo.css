@@ -2598,12 +2598,174 @@ footer {
 .privat .vilkaar + .retur {
   margin-top: 0.8rem;
 }
+.privat .valg {
+  position: relative;
+  max-width: 26rem;
+  margin: 2.25rem auto 0;
+  padding: 1.5rem 1.2rem 1.25rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1.25rem;
+  box-shadow: 6px 6px 0 var(--ink);
+  rotate: -1deg;
+}
+.valg-maerke {
+  position: absolute;
+  top: -1.1rem;
+  left: 1.1rem;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  color: var(--on, var(--ink));
+  background: var(--cheese);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 2px 2px 0 var(--ink);
+  rotate: -10deg;
+}
+.valg-maerke svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.privat .valg h3 {
+  margin: 0.35rem 0 0.4rem;
+  font:
+    400 1.85rem/1 'Caveat Brush',
+    cursive;
+  color: var(--orange-dark);
+}
+.privat .valg p {
+  margin: 0 0 0.85rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.privat .valg .valg-status {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.valg-knapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.valg-knapper[hidden] {
+  display: none;
+}
+.privat .valg-knap {
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.9rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 1rem;
+  background: var(--cheese);
+  -webkit-tap-highlight-color: transparent;
+}
+.privat .valg-knap[aria-pressed='true'],
+.privat .valg-knap[aria-pressed='true']:hover {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.privat .valg-knap[aria-pressed='true']::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.75rem;
+  margin-top: -0.15rem;
+  border: solid currentColor;
+  border-width: 0 0.18rem 0.18rem 0;
+  rotate: 45deg;
+}
+.privat .faner {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 2.75rem 0 0.25rem;
+}
+.fane {
+  min-width: 7.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.3rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    background-color 0.2s,
+    color 0.2s;
+}
+.fane[aria-selected='true'] {
+  color: var(--paper);
+  background: var(--ink);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+  cursor: default;
+}
+.fane:focus {
+  outline: none;
+}
+.fane:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.privat [role='tabpanel']:focus {
+  outline: none;
+}
+.privat .tekst {
+  animation: priv-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
 .privat.in h2 {
   animation: pl-write 0.7s 0.4s cubic-bezier(0.33, 1, 0.68, 1) backwards;
 }
-.privat.in .tekst,
+.privat.in :is(.ingress, .valg, .faner, .tekst, .dato),
 .privat.in .retur {
   animation: priv-in 0.7s 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.privat.in .valg-maerke {
+  animation: valg-maerke 0.6s 1s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+@media (hover: hover) {
+  .fane[aria-selected='false']:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .privat .valg-knap::before {
+    animation: valg-flueben 0.35s cubic-bezier(0.3, 1.8, 0.5, 1) backwards;
+  }
+}
+@keyframes valg-maerke {
+  from {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -70deg;
+  }
+}
+@keyframes valg-flueben {
+  from {
+    scale: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .privat .tekst,
+  .fane {
+    animation: none;
+    transition: none;
+  }
 }
 .privat.out {
   opacity: 0;
