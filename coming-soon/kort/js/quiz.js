@@ -10,6 +10,7 @@ import {
 } from './panel.js';
 import { resetVote } from './vote-data.js';
 import { BUN_TYPES, QUESTIONS, bunTypeFor, quiz, reasonsFor, scorePlace } from './quiz-data.js';
+import { track } from '../../assets/js/consent.js';
 import { drawQuizBun } from './quiz-drawing.js';
 import { DISTRICTS, areaOf, distanceInMeters } from './places.js';
 import { actions, state } from './state.js';
@@ -124,6 +125,7 @@ const chooseAnswer = async (key, value, button) => {
 };
 
 const findMatches = () => {
+  track('quiz');
   const inArea = AREA_TESTS[quiz.answers.hvor];
   const openPlaces = steder
     .map((_, i) => i)

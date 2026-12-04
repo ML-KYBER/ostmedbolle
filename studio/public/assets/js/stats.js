@@ -30,32 +30,33 @@ const PAGES = {
   indeks: 'Indekset',
   wrapped: 'Wrapped',
 };
-const SHARES = {
-  whatsapp: 'WhatsApp',
-  facebook: 'Facebook, Messenger og iMessage',
-  slack: 'Slack',
-  discord: 'Discord',
-  telegram: 'Telegram',
-  linkedin: 'LinkedIn',
-  x: 'X',
-  andet: 'Andre apps',
+const USES = {
+  kort: 'Kortet åbnet fra forsiden',
+  'spil-fang': 'Fang bollen startet',
+  'spil-slange': 'Bolleslangen startet',
+  'spil-ost': 'Ost på ost startet',
+  'spil-vende': 'Vendespil startet',
+  'spil-brud': 'Bollebrud startet',
+  sang: 'Sange spillet',
+  quiz: 'Find din bolle gennemført',
+  disco: 'Diskoen fundet',
 };
 const ACTIONS = {
   bedom: 'Bedømmelser',
   stemmer: 'Stemmer',
   spil: 'Spil gemt på toplisten',
   tilmeldinger: 'Tilmeldinger til nyhedsbrevet',
+  samtykker: 'Ja til statistik',
 };
 const ABOUT = [
+  'Vi tæller kun dem, der har sagt ja til statistik. Dem, der siger nej eller ikke svarer, og browsere med Global Privacy Control eller Do Not Track, tæller ikke med, så de rigtige tal er højere. Ja til statistik under Det folk gør viser, hvor mange der sagde ja.',
   'Et besøg er, når nogen kommer ind på siden udefra: fra et link, en søgning, en app eller ved at skrive adressen. Kommer den samme person to gange, tæller det som to besøg. Klik rundt inde på siden og en genindlæsning tæller kun som sidevisninger.',
-  'Tallene kommer fra det, browseren alligevel sender, når den beder om en side. Siden lægger ingen cookies, intet script måler noget, og IP-adressen bruges ikke. Der gemmes kun antal per time og for den seneste time per minut, aldrig hvem der gjorde hvad.',
-  'Browsere med Global Privacy Control eller Do Not Track slået til tælles slet ikke. Det gør robotter og forhåndsvisninger heller ikke: robotter står kun som et samlet tal, og forhåndsvisninger, når nogen deler et link, står under Delt i apps.',
-  'Bollekortet tæller kun, når det bliver åbnet som side. Når forsiden henter kortet ind i baggrunden, tæller det ikke, for det sker allerede, når nogen holder musen over knappen.',
+  'Brug er det, folk gør på siden: kortet åbnet fra forsiden, spil startet, sange spillet, quizzen gennemført og diskoen fundet. Bollekortet under Sider er kortet åbnet som side for sig.',
   'Direkte er besøg uden oplysning om, hvor de kom fra: en skrevet adresse, et bogmærke, en QR-kode eller en app, der ikke fortæller det.',
   'iPads tæller som computere, fordi de præsenterer sig som en Mac.',
-  'Spil tælles ud fra toplisterne, som gemmer de 200 bedste per spil. Når listerne er fulde, kan gamle dage vise for lidt.',
-  'Det er med vilje, at der ikke er unikke besøgende, tid på siden eller hvad folk klikker på. Det kræver et script i browseren og dermed samtykke.',
-  'Hver time krypteres til holdets nøgle, når den er slut. Derefter kan serveren ikke læse den, kun jeres telefoner og computere. Den igangværende time ligger læsbart på serveren, som ser de forespørgsler alligevel.',
+  'Spil gemt på toplisten tælles ud fra toplisterne, som gemmer de 200 bedste per spil. Når listerne er fulde, kan gamle dage vise for lidt.',
+  'Der er med vilje ingen unikke besøgende og ingen tid på siden. Det ville kræve en kode, der kender den samme browser igen.',
+  'Hver time krypteres til holdets nøgle, når den er slut. Derefter kan serveren ikke læse den, kun jeres telefoner og computere. Den igangværende time ligger læsbart på serveren.',
 ];
 
 const sum = list => list.reduce((acc, value) => acc + value, 0);
@@ -284,7 +285,6 @@ function moreCard(model, list, counts, period) {
     .slice(0, 10)
     .map(([host, value]) => ({ label: host, value }));
   const moreHosts = counts.andet?.flere ?? 0;
-  const robots = total(counts, 'robot');
   return h(
     'details.kort.flere-tal',
     h('summary', h('h2', 'Flere tal'), icon('ned')),
@@ -300,8 +300,8 @@ function moreCard(model, list, counts, period) {
           'Ingen besøg endnu.',
         ),
       ),
-      h('section', h('h3', 'Delt i apps'), h('p.sub', 'Når nogen deler et link, henter appen siden for at vise et billede.'), numberList(rowsOf(counts.deling, SHARES), 'Ingen delinger i perioden.')),
-      h('section', h('h3', 'Det folk gør'), numberList(rowsOf(actionTotals, ACTIONS), 'Ingen bedømmelser, stemmer, spil eller tilmeldinger i perioden.')),
+      h('section', h('h3', 'Brug'), numberList(rowsOf(counts.brug, USES), 'Ingen brug i perioden.')),
+      h('section', h('h3', 'Det folk gør'), numberList(rowsOf(actionTotals, ACTIONS), 'Ingen bedømmelser, stemmer, spil, tilmeldinger eller ja i perioden.')),
       h('section', h('h3', 'Efter en udgivelse'), h('p.sub', 'Besøg i timerne efter en udgivelse, mod de samme timer ugen før.'), numberList(effectRows(model, period), 'Ingen udgivelser i perioden.')),
       h(
         'section',
@@ -309,7 +309,6 @@ function moreCard(model, list, counts, period) {
         numberList(hosts, 'Ingen andre sider i perioden.'),
         moreHosts ? h('p.sub', `Og ${number(moreHosts)} besøg fra endnu flere sider.`) : null,
       ),
-      h('section', h('h3', 'Robotter'), h('p.sub', robots ? `${number(robots)} besøg fra robotter og søgemaskiner er holdt ude af tallene.` : 'Ingen robotter i perioden.')),
       model.failed
         ? h('p.besked', `${number(model.failed)} ${model.failed === 1 ? 'time' : 'timer'} kunne ikke åbnes med holdets nøgle.`)
         : null,

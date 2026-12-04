@@ -21,6 +21,7 @@ import {
 } from './js/site-links.js';
 import { actions } from './js/state.js';
 import { isEmbedded } from './js/helpers.js';
+import { setupConsent } from '../assets/js/consent.js';
 
 installTrustedTypesPolicy();
 registerPmtilesProtocol();
@@ -50,3 +51,4 @@ setupDeepLinks();
 if (isEmbedded) setupEmbeddedPage();
 else setupHomePortal();
 forwardTopBarClicks();
+setupConsent({ page: 'kort', framed: isEmbedded });

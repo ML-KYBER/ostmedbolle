@@ -1,0 +1,142 @@
+.samtykke {
+  --s-papir: #f9f3e8;
+  --s-blaek: #2b1d14;
+  --s-blid: #6b5a4c;
+  --s-knap: #ffb43f;
+  --s-skygge: #2b1d14;
+  position: fixed;
+  z-index: 900;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  width: min(31rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  translate: -50% 0;
+  padding: 1rem 1.15rem 0.85rem;
+  border: 2px solid var(--s-blaek);
+  border-radius: 1.1rem;
+  background: var(--s-papir);
+  color: var(--s-blaek);
+  box-shadow: 0 0.3rem 0 var(--s-skygge);
+  font: 400 1rem/1.45 'DM Sans', system-ui, sans-serif;
+  text-align: left;
+  transition:
+    opacity 0.3s,
+    translate 0.3s;
+}
+html.dark .samtykke {
+  --s-papir: #1e2843;
+  --s-blaek: #edeffa;
+  --s-blid: #a3abcf;
+  --s-knap: #8c8cff;
+  --s-skygge: #0b1020;
+}
+.samtykke[hidden] {
+  display: none;
+}
+.samtykke:focus {
+  outline: none;
+}
+.samtykke:focus-visible {
+  outline: 3px solid var(--s-knap);
+  outline-offset: 3px;
+}
+.samtykke.vent {
+  opacity: 0;
+  translate: -50% 1.25rem;
+  pointer-events: none;
+}
+.samtykke[data-side='kort'] {
+  bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 4.4rem);
+}
+.samtykke h2 {
+  margin: 0 0 0.3rem;
+  font: 400 1.65rem/1.1 'Caveat Brush', 'DM Sans', cursive;
+  color: inherit;
+  letter-spacing: 0;
+}
+.samtykke p {
+  max-width: none;
+  margin: 0 0 0.8rem;
+  font-size: 0.95rem;
+  color: inherit;
+}
+.samtykke .samtykke-status {
+  color: var(--s-blid);
+}
+.samtykke-knapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.samtykke-knapper[hidden] {
+  display: none;
+}
+.samtykke-valg,
+.samtykke-luk {
+  min-height: 2.9rem;
+  margin: 0;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid var(--s-blaek);
+  border-radius: 0.8rem;
+  background: var(--s-knap);
+  color: #2b1d14;
+  box-shadow: 0 0.2rem 0 var(--s-skygge);
+  font: 700 1rem/1.1 'DM Sans', system-ui, sans-serif;
+  cursor: pointer;
+  transition: translate 0.12s;
+}
+.samtykke-valg[aria-pressed='true'] {
+  outline: 3px solid var(--s-blaek);
+  outline-offset: 2px;
+}
+.samtykke-valg:active,
+.samtykke-luk:active {
+  translate: 0 0.15rem;
+  box-shadow: 0 0.05rem 0 var(--s-skygge);
+}
+.samtykke-valg:focus-visible,
+.samtykke-luk:focus-visible,
+.samtykke-mere:focus-visible {
+  outline: 3px solid var(--s-blaek);
+  outline-offset: 3px;
+}
+.samtykke-fod {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  min-height: 2.75rem;
+}
+.samtykke-mere {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: inherit;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.samtykke-luk {
+  min-height: 2.75rem;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+.samtykke-luk[hidden] {
+  display: none;
+}
+@media (max-width: 22rem) {
+  .samtykke-knapper {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .samtykke,
+  .samtykke-valg,
+  .samtykke-luk {
+    transition: none;
+  }
+}

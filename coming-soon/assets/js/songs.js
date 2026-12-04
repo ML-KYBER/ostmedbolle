@@ -4,6 +4,7 @@ import { clamp } from './utils.js';
 import { stopDiscoMusic } from './disco.js';
 import { state } from './state.js';
 import { closePanel, openPanel, showPanel } from './menus.js';
+import { track } from './consent.js';
 
 const seekBar = document.createElement('div'),
   timeLabels = document.createElement('div');
@@ -83,6 +84,7 @@ const glide = (elements, change) => {
 const playTrack = trackButton => {
   if (trackButton === currentTrack && !songAudio.paused) return songAudio.pause();
   if (trackButton !== currentTrack) {
+    track('sang');
     const item = trackButton.parentElement,
       cardLayout = !songPanel.matches(':modal');
     currentTrack = trackButton;

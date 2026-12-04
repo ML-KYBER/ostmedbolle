@@ -8,7 +8,7 @@ const BATCH = 20;
 const BODY_MAX = 40000;
 const PAD = 256;
 const HOSTS_KEPT = 50;
-const FIELDS = ['side', 'besoeg', 'indgang', 'kilde', 'enhed', 'andet', 'deling', 'robot'];
+const FIELDS = ['side', 'besoeg', 'indgang', 'kilde', 'enhed', 'andet', 'brug'];
 const WEEKDAYS = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -374,7 +374,8 @@ export function isDay(text) {
 
 const CSV_SOURCES = ['instagram', 'facebook', 'tiktok', 'google', 'soeg', 'ai', 'ek', 'linkedin', 'youtube', 'reddit', 'direkte', 'andet'];
 const CSV_PAGES = ['forside', 'kort', 'indeks', 'wrapped'];
-const CSV_ACTIONS = ['bedom', 'stemmer', 'spil', 'tilmeldinger'];
+const CSV_USES = ['kort', 'spil-fang', 'spil-slange', 'spil-ost', 'spil-vende', 'spil-brud', 'sang', 'quiz', 'disco'];
+const CSV_ACTIONS = ['bedom', 'stemmer', 'spil', 'tilmeldinger', 'samtykker'];
 
 const cell = value => {
   const text = String(value);
@@ -393,8 +394,7 @@ export async function statsCsv() {
     'Telefon',
     'Computer',
     ...CSV_PAGES.map(key => `Side_${key}`),
-    'Delinger',
-    'Robotter',
+    ...CSV_USES.map(key => `Brug_${key}`),
     ...CSV_ACTIONS.map(key => `Handling_${key}`),
   ];
   const rows = names.map(dag => {
@@ -409,8 +409,7 @@ export async function statsCsv() {
         counts.enhed?.telefon,
         counts.enhed?.computer,
         ...CSV_PAGES.map(key => counts.side?.[key]),
-        total(counts, 'deling'),
-        total(counts, 'robot'),
+        ...CSV_USES.map(key => counts.brug?.[key]),
         ...CSV_ACTIONS.map(key => actions?.[key]),
       ].map(whole),
     ];

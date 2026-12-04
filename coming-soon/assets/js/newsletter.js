@@ -2,6 +2,7 @@ import { finePointer, reducedMotion } from './config.js';
 import { hero, query } from './dom.js';
 import { state } from './state.js';
 import { storage } from './utils.js';
+import { consentPending } from './consent.js';
 import {
   FALLBACK_ERROR,
   postJson,
@@ -63,6 +64,7 @@ const markSeen = () => {
 };
 
 const calm = () =>
+  !consentPending() &&
   !hero.main.inert &&
   state.mode === 'idle' &&
   !state.privacyOpen &&

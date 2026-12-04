@@ -34,15 +34,11 @@ const AUTHENTICATOR = {
   automaticPresenceSimulation: true,
 };
 
-const VISIT = {
-  REQUEST_METHOD: 'GET',
+const PHONE = {
+  REQUEST_METHOD: 'POST',
   HTTP_HOST: 'ostmedbolle.dk',
   HTTP_USER_AGENT:
     'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0',
-  HTTP_REFERER: 'https://l.instagram.com/',
-  HTTP_SEC_FETCH_SITE: 'cross-site',
-  HTTP_SEC_FETCH_MODE: 'navigate',
-  HTTP_SEC_FETCH_DEST: 'document',
 };
 
 function freePort() {
@@ -154,7 +150,7 @@ async function main() {
       { t, c: counts },
     );
   const count = (side, headers) =>
-    php(`require '${counter}'; ${read} stat_count($in[0], $in[1]);`, [side, headers]);
+    php(`require '${counter}'; ${read} stat_count(stat_ind($in[0]), $in[1]);`, [side, headers]);
   const cli = (...args) => {
     const run = spawnSync('php', [path.join(site, 'app/studio_admin.php'), ...args], {
       encoding: 'utf8',
@@ -432,7 +428,7 @@ async function run(t) {
     indgang: { forside: 3 },
     kilde: { instagram: 2, direkte: 1 },
     enhed: { telefon: 2, computer: 1 },
-    robot: { '': 4 },
+    brug: { kort: 3, 'spil-fang': 1 },
   });
   put(3, 21, {
     side: { forside: 1 },
@@ -448,8 +444,8 @@ async function run(t) {
     kilde: { tiktok: 1 },
     enhed: { telefon: 1 },
   });
-  count('forside', VISIT);
-  count('forside', { ...VISIT, HTTP_CACHE_CONTROL: 'max-age=0' });
+  count({ side: 'forside', ny: true, fra: 'l.instagram.com' }, PHONE);
+  count({ side: 'forside', ny: false, fra: '' }, PHONE);
   remember(D(0), T.hour, {
     side: { forside: 2 },
     besoeg: { '': 1 },
@@ -477,7 +473,7 @@ async function run(t) {
     kilde: { andet: 2 },
     andet: { 'example.org': 2 },
     enhed: { telefon: 2 },
-    deling: { facebook: 1 },
+    brug: { sang: 1 },
   });
   put(1, 23, {
     side: { indeks: 1 },
@@ -739,14 +735,14 @@ async function run(t) {
   );
   const sumOf = (dag, felt) => Object.values(expected[dag].taeller[felt] ?? {}).reduce((sum, n) => sum + n, 0);
   check(
-    'csv: visits, views, Instagram and robots match',
+    'csv: visits, views, Instagram and map opens match',
     [100, 3, 2, 1, 0].every(n => {
       const row = csvDay(n);
       return (
         Number(row?.[col('Besøg')]) === sumOf(D(n), 'besoeg') &&
         Number(row?.[col('Sidevisninger')]) === sumOf(D(n), 'side') &&
         Number(row?.[col('Kilde_instagram')]) === (expected[D(n)].taeller.kilde?.instagram ?? 0) &&
-        Number(row?.[col('Robotter')]) === sumOf(D(n), 'robot')
+        Number(row?.[col('Brug_kort')]) === (expected[D(n)].taeller.brug?.kort ?? 0)
       );
     }),
     csv.text,

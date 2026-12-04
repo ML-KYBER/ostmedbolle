@@ -4,6 +4,7 @@ import { clamp, randomBetween, toRgba } from './utils.js';
 import { sound } from './sound.js';
 import { DISCO_COLORS, DISCO_SECONDS, reducedMotion } from './config.js';
 import { drawLights } from './disco-scene.js';
+import { track } from './consent.js';
 import { burstCrumbs } from './particles.js';
 
 export function fitDiscoBalls() {
@@ -30,6 +31,7 @@ export function fitDiscoBalls() {
 
 export function startDisco() {
   if (disco.on || state.mode !== 'idle') return;
+  track('disco');
   const music = songAudio.paused ? sound.disco() : null;
   Object.assign(disco, {
     on: true,

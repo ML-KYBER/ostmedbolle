@@ -6,7 +6,7 @@ The group's graded work is handed in separately. Every page here is noindex on p
 
 Stack: plain HTML, CSS and JavaScript as ES modules, with no framework and no bundler. MapLibre GL on self-hosted PMTiles for the map, three.js for the space intro, and small PHP 8 endpoints on SQLite. BMO Studio adds PHP 8 with libsodium and OpenSSL on the server, WebCrypto in the browser and a Node helper for the post-quantum steps.
 
-Everything is served from the site's own domain: fonts, map tiles, map glyphs, libraries, music and the 3D model. No cookies, no ads, no trackers and no third-party requests.
+Everything is served from the site's own domain: fonts, map tiles, map glyphs, libraries, music and the 3D model. No cookies, no ads, no third-party trackers and no third-party requests.
 
 ## Pages
 
@@ -139,7 +139,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Publishing is an explicit step on a sheet that lists every change, confirmed with Face ID.
 - Instagram feed (1080 × 1350) and story (1080 × 1920) cards are drawn in the browser from a phone photo. Photos never leave the phone, the JPEG metadata (location, device) is stripped, and there is no upload endpoint at all.
 - Eksport: all reviews as CSV for a spreadsheet, and the signed JSON.
-- Statistik: the site's visitor numbers, decrypted on the team's own devices (see Visitor statistics).
+- Statistik: the site's visitor numbers from visitors who said yes, decrypted on the team's own devices (see Visitor statistics).
 - Sikkerhed: eight protections, each with a live check that turns green, grey or red, and the full Logbog with filters. The login page lists the same eight rows.
 - An admin CLI over SSH handles invites, members and passkeys, key rotation, the data import, sealed backups, a self-test and checks of the Logbog and the published file.
 
@@ -158,6 +158,15 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Headers: a CSP with `default-src 'none'` and no inline code (the import map runs by hash), Subresource Integrity on every script and stylesheet and in the import map, Trusted Types, `base-uri 'none'`, `form-action 'none'`, cross-origin isolation, no-store, no-referrer and noindex.
 - The Permissions-Policy turns off every browser feature except passkeys and clipboard write. An allow list serves only the page, the API and the assets; the PHP code and the data live outside the web root, and a security.txt is published.
 
+## Visitor statistics (with consent)
+
+- A consent popup on the first visit, built to the 2025 Danish cookie guidance from Datatilsynet and Digitaliseringsstyrelsen: "Ja tak" and "Nej tak" equal in size and colour, nothing sent before a yes, never shown over the space intro or a game, not asked again for 12 months. Global Privacy Control and Do Not Track count as no.
+- A "Cookies og statistik" control on every page opens the same card, so a yes can be withdrawn as easily as it was given. Each yes and withdrawal is recorded with a random code, the time and the popup version, as proof of consent; that code never travels with the statistics.
+- After a yes, the page sends one small message when it is idle (page, whether the visit came from outside, the referring site's host name) and one when it is hidden (what was used: the map, games, songs, the quiz, the disco). Pages stay static files; there is no visitor ID and no IP address in the statistics.
+- The server keeps hourly totals per dimension, never combinations, plus page views per minute for the last hour. When an hour is over, the next request seals it to the team's statistics key (X25519, HKDF-SHA-256, AES-256-GCM, padded to 256 bytes), and from then on the server can't read it.
+- BMO Studio opens the hours in the browser and keeps day summaries sealed with a day key, saved in batches the team signs with Ed25519. The Statistik screen shows page views over the last hour by the minute, 7, 30 and 90 days, visits per day with publish marks, sources, a weekday-by-hour heatmap, pages, landing pages, devices, usage, ratings, votes, signups and yes answers per day, and CSV. Every chart has a table view.
+- Retention: sealed hours 400 days, day summaries and consent records 25 months, minute counts 60 minutes.
+
 ## Security
 
 - A strict Content Security Policy (`default-src 'none'`, inline code allowed by hash only) and Trusted Types. The deploy script hashes every inline script and style block and writes the hashes into the policy, so there is no `'unsafe-inline'`, no inline event handler and no style attribute.
@@ -173,6 +182,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## Privacy
 
 - No cookies, no ads and no third-party requests. Fonts, map tiles and every other file come from the site itself.
+- Visitor statistics only after a yes in the consent popup (see Visitor statistics).
 - The browser keeps only settings and your own choices: dark mode, sound, game records, initials, quiz result, an anonymous code for ratings and votes, and whether you signed up for the newsletter.
 - Ratings store the browser code only as an HMAC per place, so one browser counts once per place and its ratings can't be linked across places. Votes are stored per round the same way, and a closed round keeps only its totals.
 - High score lists keep initials, score and time. Newsletter signups keep the address, the time and the consent text version.

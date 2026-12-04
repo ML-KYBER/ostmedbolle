@@ -1,0 +1,299 @@
+'use strict';
+
+const { spawn, execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const net = require('node:net');
+const os = require('node:os');
+const path = require('node:path');
+const { chromium, webkit, devices } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const shots = path.join(root, 'previews', 'samtykke');
+const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
+let ok = 0;
+let fail = 0;
+
+function check(name, condition, detail) {
+  if (condition) {
+    ok += 1;
+    return;
+  }
+  fail += 1;
+  console.log(`FAIL ${name}${detail === undefined ? '' : `: ${detail}`}`);
+}
+
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+  });
+}
+
+async function startServer() {
+  const port = await freePort();
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'samtykke-ui-'));
+  const env = { ...process.env, BMO_DATA: data };
+  execFileSync('php', ['-r', 'require "studio/app/config.php"; require "studio/app/stats.php"; $db = stats_db(true); $s = $db->prepare("INSERT INTO noegle (id, pk, sat) VALUES (1, ?, ?)"); $s->bindValue(1, sodium_crypto_scalarmult_base(random_bytes(32)), PDO::PARAM_LOB); $s->bindValue(2, time()); $s->execute();'], { cwd: root, env });
+  const child = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', path.join(root, 'coming-soon'), path.join(root, 'tests', 'router.php')], {
+    env: { ...env, PHP_CLI_SERVER_WORKERS: '4' },
+    stdio: 'ignore',
+    detached: true,
+  });
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    const reachable = await new Promise(resolve => {
+      const socket = net.connect(port, '127.0.0.1', () => {
+        socket.destroy();
+        resolve(true);
+      });
+      socket.on('error', () => resolve(false));
+    });
+    if (reachable) break;
+    await pause(100);
+  }
+  const query = (file, sql) =>
+    fs.existsSync(path.join(data, file))
+      ? execFileSync('sqlite3', [path.join(data, file), sql], { encoding: 'utf8' }).trim()
+      : '';
+  return {
+    base: `http://127.0.0.1:${port}`,
+    counts: () =>
+      Object.fromEntries(
+        query('stat.sqlite', "SELECT felt || ':' || vaerdi, SUM(n) FROM taeller GROUP BY felt, vaerdi")
+          .split('\n')
+          .filter(Boolean)
+          .map(line => {
+            const [key, n] = line.split('|');
+            return [key, Number(n)];
+          }),
+      ),
+    records: () => query('samtykke.sqlite', 'SELECT valg, version FROM samtykke ORDER BY rowid').split('\n').filter(Boolean),
+    reset: () => {
+      execFileSync('sqlite3', [path.join(data, 'stat.sqlite'), 'DELETE FROM taeller; DELETE FROM minut;']);
+      if (fs.existsSync(path.join(data, 'samtykke.sqlite'))) execFileSync('sqlite3', [path.join(data, 'samtykke.sqlite'), 'DELETE FROM samtykke;']);
+    },
+    stop() {
+      process.kill(-child.pid, 'SIGTERM');
+      fs.rmSync(data, { recursive: true, force: true });
+    },
+  };
+}
+
+async function newPage(browser, options = {}, init = null) {
+  const { gpc, dark, ...rest } = options;
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, userAgent: CHROME, ...rest });
+  await context.addInitScript(
+    ([gpcOn, darkOn]) => {
+      try {
+        if (!localStorage.getItem('bmo-rum')) localStorage.setItem('bmo-rum', '1');
+        if (darkOn) localStorage.setItem('bmo-mode', 'dark');
+      } catch (error) {}
+      if (gpcOn) Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true, configurable: true });
+    },
+    [Boolean(gpc), Boolean(dark)],
+  );
+  if (init) await context.addInitScript(init);
+  const page = await context.newPage();
+  const problems = [];
+  const sent = [];
+  page.on('console', message => message.type() === 'error' && problems.push(message.text()));
+  page.on('pageerror', error => problems.push(`pageerror ${error.message}`));
+  page.on('request', request => {
+    const url = request.url();
+    if (url.includes('/api/stat.php') || url.includes('/api/samtykke.php'))
+      sent.push({ url: new URL(url).pathname, body: request.postData() ?? '', frame: request.frame()?.parentFrame() ? 'ramme' : 'side' });
+  });
+  return { context, page, problems, sent };
+}
+
+const card = page => page.locator('section.samtykke');
+const visible = async page => (await card(page).count()) > 0 && (await card(page).isVisible());
+const shot = (page, name) => page.screenshot({ path: path.join(shots, `${name}.png`) });
+
+async function waitCard(page, timeout = 12000) {
+  try {
+    await page.waitForSelector('section.samtykke:not([hidden]):not(.vent)', { timeout });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function suite(browserType, label, server, phone) {
+  const browser = await browserType.launch();
+  const base = server.base;
+  const opts = phone ? { ...devices['iPhone 13'], userAgent: devices['iPhone 13'].userAgent } : {};
+  try {
+    server.reset();
+    let { context, page, problems, sent } = await newPage(browser, opts);
+    await page.goto(`${base}/`);
+    await page.waitForTimeout(1200);
+    check(`${label}: nothing is sent before an answer`, sent.length === 0, JSON.stringify(sent));
+    check(`${label}: the popup appears on the front page`, await waitCard(page));
+    const yes = card(page).getByRole('button', { name: 'Ja tak' });
+    const no = card(page).getByRole('button', { name: 'Nej tak' });
+    const [a, b] = [await yes.boundingBox(), await no.boundingBox()];
+    check(`${label}: both answers are the same size`, a && b && Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1, JSON.stringify([a, b]));
+    const colours = await Promise.all([yes, no].map(button => button.evaluate(el => getComputedStyle(el).backgroundColor + getComputedStyle(el).color)));
+    check(`${label}: both answers look the same`, colours[0] === colours[1], colours.join(' / '));
+    check(`${label}: both answers are at least 44 px tall`, a && a.height >= 44, a?.height);
+    const text = await card(page).innerText();
+    check(`${label}: the popup says what, who and how to change it`, /hvor mange der kigger forbi/.test(text) && /kun holdet bag siden/.test(text) && /altid ændre dit valg/.test(text) && /Læs mere/.test(text), text);
+    check(`${label}: the popup has no close button that could count as an answer`, (await card(page).getByRole('button').count()) === 2);
+    const box = await card(page).boundingBox();
+    const viewport = page.viewportSize();
+    check(`${label}: the popup fits on screen`, box && box.x >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height, JSON.stringify(box));
+    check(`${label}: no sideways scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await shot(page, `${label}-forside`);
+    await page.keyboard.press('Escape');
+    check(`${label}: Escape is not an answer`, await visible(page));
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.keyboard.press('Tab');
+    const first = await page.evaluate(() => document.activeElement?.textContent ?? '');
+    check(`${label}: the first Tab reaches the popup`, first === 'Ja tak', first);
+    await page.waitForTimeout(8500);
+    check(`${label}: the newsletter card waits while the popup is open`, await page.locator('#nyhed').isHidden());
+    await no.click();
+    await page.waitForTimeout(800);
+    check(`${label}: Nej tak closes the popup`, !(await visible(page)));
+    check(`${label}: Nej tak sends nothing`, sent.length === 0, JSON.stringify(sent));
+    check(`${label}: the answer is remembered`, (await page.evaluate(() => JSON.parse(localStorage.getItem('bmo-samtykke')))).valg === 'nej');
+    await page.reload();
+    await page.waitForTimeout(3000);
+    check(`${label}: no popup after an answer`, !(await visible(page)));
+    await page.locator('.mini .stat').click();
+    await waitCard(page);
+    const settings = await card(page).innerText();
+    check(`${label}: the control shows the current answer`, /Du sagde nej den/.test(settings), settings);
+    check(`${label}: the current answer is marked`, (await card(page).getByRole('button', { name: 'Nej tak' }).getAttribute('aria-pressed')) === 'true');
+    await page.keyboard.press('Escape');
+    check(`${label}: Escape closes the settings`, !(await visible(page)));
+    check(`${label}: focus goes back to the control`, await page.evaluate(() => document.activeElement?.matches('.mini .stat')));
+    check(`${label}: still nothing sent`, sent.length === 0 && Object.keys(server.counts()).length === 0, JSON.stringify(sent));
+    check(`${label}: no page errors after a no`, problems.length === 0, problems.join(' | '));
+    await context.close();
+
+    server.reset();
+    ({ context, page, problems, sent } = await newPage(browser, opts));
+    await page.goto(`${base}/`);
+    await waitCard(page);
+    await card(page).getByRole('button', { name: 'Ja tak' }).click();
+    await page.waitForTimeout(1200);
+    const record = sent.filter(item => item.url === '/api/samtykke.php');
+    const views = sent.filter(item => item.url === '/api/stat.php');
+    check(`${label}: Ja tak stores one consent record`, record.length === 1 && /"valg":"ja"/.test(record[0].body) && server.records().join() === 'ja|1', JSON.stringify(record) + server.records());
+    check(`${label}: the record id is not sent with statistics`, views.every(item => !item.body.includes(JSON.parse(record[0]?.body ?? '{}').id)));
+    check(`${label}: Ja tak counts this page`, views.length === 1 && server.counts()['side:forside'] === 1, JSON.stringify(server.counts()));
+    check(`${label}: a direct visit counts as a visit`, server.counts()['kilde:direkte'] === 1 && server.counts()['besoeg:'] === 1, JSON.stringify(server.counts()));
+    check(`${label}: the device is right`, server.counts()[`enhed:${phone ? 'telefon' : 'computer'}`] === 1, JSON.stringify(server.counts()));
+    if (!phone) {
+      await page.keyboard.type('bmo');
+      await page.waitForTimeout(400);
+    }
+    await page.goto(`${base}/indeks/`);
+    await page.waitForTimeout(2500);
+    const after = server.counts();
+    check(`${label}: the next page counts as a view, not a visit`, after['side:indeks'] === 1 && after['besoeg:'] === 1, JSON.stringify(after));
+    if (!phone) check(`${label}: the disco is sent when the page is left`, after['brug:disco'] === 1, JSON.stringify(after));
+    check(`${label}: no popup on the next page after a yes`, !(await visible(page)));
+    await page.locator('[data-samtykke]').click();
+    await waitCard(page);
+    check(`${label}: the index page control opens the card`, /Du sagde ja den/.test(await card(page).innerText()));
+    await card(page).getByRole('button', { name: 'Nej tak' }).click();
+    await page.waitForTimeout(800);
+    check(`${label}: withdrawing is recorded`, server.records().join() === 'ja|1,nej|1', server.records().join());
+    const before = JSON.stringify(server.counts());
+    await page.goto(`${base}/wrapped/`);
+    await page.waitForTimeout(2500);
+    check(`${label}: after withdrawing nothing more is counted`, JSON.stringify(server.counts()) === before, JSON.stringify(server.counts()));
+    check(`${label}: no page errors after a yes`, problems.length === 0, problems.join(' | '));
+    await context.close();
+
+    server.reset();
+    ({ context, page, problems, sent } = await newPage(browser, { ...opts, gpc: true }));
+    await page.goto(`${base}/`);
+    await page.waitForTimeout(4000);
+    check(`${label}: Global Privacy Control means no popup`, !(await visible(page)));
+    await page.locator('.mini .stat').click();
+    await waitCard(page);
+    check(`${label}: the card explains the browser's signal`, /Din browser beder om ikke at blive talt med/.test(await card(page).innerText()));
+    check(`${label}: and offers no answers`, (await card(page).getByRole('button', { name: 'Ja tak' }).isHidden()));
+    check(`${label}: Global Privacy Control sends nothing`, sent.length === 0, JSON.stringify(sent));
+    await context.close();
+
+    server.reset();
+    ({ context, page, problems, sent } = await newPage(browser, opts));
+    await page.goto(`${base}/kort/`);
+    check(`${label}: the popup appears on the map`, await waitCard(page, 15000));
+    const dock = await page.locator('nav.knapper').boundingBox();
+    const popup = await card(page).boundingBox();
+    check(`${label}: the popup sits above the map's buttons`, dock && popup && popup.y + popup.height <= dock.y + 1, JSON.stringify([popup, dock]));
+    await shot(page, `${label}-kort`);
+    await page.goto(`${base}/indeks/`);
+    await page.waitForTimeout(3000);
+    check(`${label}: an ignored popup does not come back in the same session`, !(await visible(page)));
+    check(`${label}: ignoring sends nothing`, sent.length === 0, JSON.stringify(sent));
+    await page.goto(`${base}/kort/`);
+    await page.locator('#cookies').click();
+    check(`${label}: the map's Cookies button opens the card`, await waitCard(page));
+    await card(page).getByRole('button', { name: 'Ja tak' }).click();
+    await page.waitForTimeout(1200);
+    check(`${label}: a yes on the map counts the map`, server.counts()['side:kort'] === 1, JSON.stringify(server.counts()));
+    check(`${label}: no page errors on the map`, problems.filter(p => !/tiles|pmtiles|Failed to load resource/.test(p)).length === 0, problems.join(' | '));
+    await context.close();
+
+    if (!phone) {
+      server.reset();
+      ({ context, page, problems, sent } = await newPage(browser, opts));
+      await page.goto(`${base}/`);
+      await waitCard(page);
+      await card(page).getByRole('button', { name: 'Ja tak' }).click();
+      await page.waitForTimeout(1000);
+      await page.locator('a[href="kort/"]').first().click();
+      await page.waitForTimeout(6000);
+      const frame = page.frames().find(item => item.url().includes('/kort/') && item !== page.mainFrame());
+      check(`${label}: the map opens in its frame`, Boolean(frame));
+      check(`${label}: no popup inside the map frame`, frame ? (await frame.locator('section.samtykke').count()) === 0 : false);
+      check(`${label}: the map frame sends no page view`, sent.filter(item => item.frame === 'ramme').length === 0 && !server.counts()['side:kort'], JSON.stringify(sent));
+      await page.goto(`${base}/indeks/`);
+      await page.waitForTimeout(2000);
+      check(`${label}: opening the map from the front page counts as use`, server.counts()['brug:kort'] === 1, JSON.stringify(server.counts()));
+      await context.close();
+    }
+
+    ({ context, page } = await newPage(browser, { ...opts, dark: true, ...(phone ? { viewport: { width: 320, height: 568 } } : {}) }));
+    await page.goto(`${base}/`);
+    await waitCard(page);
+    const small = await card(page).boundingBox();
+    const size = page.viewportSize();
+    check(`${label}: dark, ${size.width} px: the popup fits`, small && small.x >= 0 && small.x + small.width <= size.width && small.y >= 0, JSON.stringify(small));
+    check(`${label}: dark: the popup uses the night palette`, (await card(page).evaluate(el => getComputedStyle(el).backgroundColor)) === 'rgb(30, 40, 67)');
+    await shot(page, `${label}-moerk`);
+    await page.goto(`${base}/wrapped/`);
+    await page.locator('[data-samtykke]').click();
+    check(`${label}: the Wrapped control opens the card`, await waitCard(page));
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+}
+
+(async () => {
+  fs.mkdirSync(shots, { recursive: true });
+  const server = await startServer();
+  try {
+    await suite(chromium, 'chromium', server, false);
+    await suite(webkit, 'webkit-iphone', server, true);
+  } catch (error) {
+    check('no exception', false, error?.stack ?? error);
+  } finally {
+    server.stop();
+  }
+  console.log(`samtykke_ui: ok ${ok}, fail ${fail}`);
+  process.exit(fail ? 1 : 0);
+})();

@@ -1,3 +1,4 @@
+import { track } from './consent.js';
 import {
   bestEl,
   comboEl,
@@ -38,6 +39,7 @@ export function updateCombo() {
 }
 
 export function startGame(id) {
+  track(`spil-${id}`);
   sound.init();
   if (state.gameModule) state.gameModule.stop();
   state.gameId = id;

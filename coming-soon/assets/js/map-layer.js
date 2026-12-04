@@ -2,6 +2,7 @@ import { footer, hero, query, root, soundButton } from './dom.js';
 import { compactLayout, reducedMotion } from './config.js';
 import { clearPush, createFilm, flyPlane, pushPage, startClouds } from './map-dive-effects.js';
 import { pageTitle } from './tab-title.js';
+import { track } from './consent.js';
 
 const mapButton = query('a[href="kort/"]'),
   mapLayer = query('.kortlag'),
@@ -220,6 +221,7 @@ export function setupMapLayer() {
     if (history.state?.kort) return;
     const toVote = Boolean(e.target.closest('.stemsk'));
     history.pushState({ kort: 1 }, '', toVote ? '/kort/#stem' : '/kort/');
+    track('kort');
     enqueue(async () => {
       await openMap();
       if (!toVote) return;

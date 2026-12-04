@@ -1,4 +1,7 @@
 import { steder } from '../kort/steder.js?v=6';
+import { setupConsent } from '../assets/js/consent.js';
+
+setupConsent({ page: 'wrapped' });
 
 const NS = 'http://www.w3.org/2000/svg';
 const root = document.documentElement;

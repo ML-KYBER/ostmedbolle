@@ -1,4 +1,7 @@
 import { besog, priser, hentet } from './data.js?v=1';
+import { setupConsent } from '../assets/js/consent.js';
+
+setupConsent({ page: 'indeks' });
 
 document.documentElement.classList.add('js');
 const NS = 'http://www.w3.org/2000/svg';

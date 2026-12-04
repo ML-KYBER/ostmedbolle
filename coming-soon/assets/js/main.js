@@ -16,6 +16,9 @@ import { setupConsoleGreeting } from './console-greeting.js';
 import { startFrameLoop } from './frame-loop.js';
 import { setupPirateVideo } from './pirate-video.js';
 import { setupNewsletter } from './newsletter.js';
+import { setupConsent } from './consent.js';
+import { hero } from './dom.js';
+import { state } from './state.js';
 
 setupTitleLetters();
 setupDarkMode();
@@ -37,3 +40,13 @@ setupConsoleGreeting();
 startFrameLoop();
 setupPirateVideo();
 setupNewsletter();
+setupConsent({
+  page: 'forside',
+  calm: () =>
+    !hero.main.inert &&
+    state.mode === 'idle' &&
+    !state.privacyOpen &&
+    !history.state?.kort &&
+    !document.querySelector('dialog:modal') &&
+    document.visibilityState === 'visible',
+});

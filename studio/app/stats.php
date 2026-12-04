@@ -189,6 +189,17 @@ function stats_actions(string $from): array
         }
     } catch (Throwable) {
     }
+    try {
+        $db = stats_open_store('samtykke.sqlite');
+        if ($db !== null) {
+            $query = $db->prepare("SELECT tid FROM samtykke WHERE valg = 'ja' AND tid >= ?");
+            $query->execute([(int) strtotime($from)]);
+            foreach ($query->fetchAll(PDO::FETCH_COLUMN) as $time) {
+                $add(date('Y-m-d', (int) $time), 'samtykker', 1);
+            }
+        }
+    } catch (Throwable) {
+    }
     $file = stats_dir() . '/scores.json';
     $handle = is_file($file) ? @fopen($file, 'r') : false;
     if ($handle !== false) {
