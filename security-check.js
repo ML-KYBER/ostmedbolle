@@ -113,6 +113,7 @@ async function runBrowser(id, engine, device, out, errors) {
   await page.addLocatorHandler(page.locator('.samtykke-kort'), () =>
     page.click('.samtykke-valg[data-valg="nej"]'),
   );
+  await page.addLocatorHandler(page.locator('#nyhed'), () => page.click('#nyhed .shut'));
   await page.click('main .song');
   await page.waitForSelector('#sange[open]');
   await wait(1000);
