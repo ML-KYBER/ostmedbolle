@@ -1,8 +1,22 @@
 (function () {
   var OTHER = 'https://studio.ostmedbolle.dk';
+  var NS = 'http://www.w3.org/2000/svg';
+  var SLICE =
+    'M12 4H88A8 8 0 0 1 96 12V88A8 8 0 0 1 88 96H12A8 8 0 0 1 4 88V12A8 8 0 0 1 12 4Z' +
+    'M67 50A17 17 0 1 0 33 50A17 17 0 1 0 67 50Z' +
+    'M26 22A6 6 0 1 0 14 22A6 6 0 1 0 26 22Z' +
+    'M85 24A7 7 0 1 0 71 24A7 7 0 1 0 85 24Z' +
+    'M29 78A5 5 0 1 0 19 78A5 5 0 1 0 29 78Z' +
+    'M84 80A4 4 0 1 0 76 80A4 4 0 1 0 84 80Z';
+  var DOTS =
+    'M48.5 84A2.5 2.5 0 1 0 43.5 84A2.5 2.5 0 1 0 48.5 84Z' +
+    'M88 52A2 2 0 1 0 84 52A2 2 0 1 0 88 52Z' +
+    'M16.5 50A2.5 2.5 0 1 0 11.5 50A2.5 2.5 0 1 0 16.5 50Z' +
+    'M56 14A2 2 0 1 0 52 14A2 2 0 1 0 56 14Z';
   var html = document.documentElement;
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   var left = null;
+  var moved = [];
   try {
     left = sessionStorage.getItem('ost-ud');
     sessionStorage.removeItem('ost-ud');
@@ -26,6 +40,80 @@
   html.addEventListener('animationend', function (event) {
     if (event.animationName.indexOf('ost-aabn') === 0) html.classList.remove('ost-ind');
   });
+  var path = function (d, look) {
+    var node = document.createElementNS(NS, 'path');
+    node.setAttribute('d', d);
+    if (look) node.setAttribute('class', look);
+    return node;
+  };
+  var pushPage = function (x, y) {
+    Array.prototype.forEach.call(document.body.children, function (node) {
+      if (/^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(node.tagName) || !node.getClientRects().length) return;
+      var box = node.getBoundingClientRect();
+      node.style.transformOrigin = Math.round(x - box.left) + 'px ' + Math.round(y - box.top) + 'px';
+      moved.push(
+        node.animate(
+          [
+            { scale: '1', filter: 'blur(0)', opacity: 1 },
+            { opacity: 0.9, offset: 0.5 },
+            { scale: '2.6', filter: 'blur(12px)', opacity: 0 },
+          ],
+          { duration: 1200, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' },
+        ),
+      );
+    });
+  };
+  var flySlice = function (x, y, reach, size, delay) {
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('class', 'ost-skive');
+    svg.setAttribute('aria-hidden', 'true');
+    var shadow = path(SLICE, 's');
+    shadow.setAttribute('transform', 'translate(3 3)');
+    svg.append(shadow, path(SLICE, ''), path(DOTS, 'p'));
+    document.body.append(svg);
+    var from = 0.12;
+    var to = (reach / (size * 0.17)) * 1.08;
+    var step = Math.pow(to / from, 1 / 3);
+    var turn = Math.random() * 24 - 12;
+    var spin = Math.random() < 0.5 ? -10 : 10;
+    var at = function (scale, share) {
+      return (
+        'translate(' +
+        Math.round(x - size / 2) +
+        'px,' +
+        Math.round(y - size / 2) +
+        'px) rotate(' +
+        (turn + spin * share).toFixed(1) +
+        'deg) scale(' +
+        scale.toFixed(3) +
+        ')'
+      );
+    };
+    moved.push(
+      svg.animate(
+        [
+          { transform: at(from, 0), opacity: 0 },
+          { transform: at(from * step, 1 / 3), opacity: 1, offset: 1 / 3 },
+          { transform: at(from * step * step, 2 / 3), opacity: 1, offset: 2 / 3 },
+          { transform: at(to, 1), opacity: 0 },
+        ],
+        { duration: 800, delay: delay, easing: 'cubic-bezier(.3,0,.75,1)', fill: 'both' },
+      ),
+    );
+  };
+  var settle = function () {
+    moved.forEach(function (animation) {
+      var node = animation.effect && animation.effect.target;
+      animation.cancel();
+      if (!node) return;
+      if (node.classList.contains('ost-skive')) node.remove();
+      else node.style.transformOrigin = '';
+    });
+    moved = [];
+  };
   window.addEventListener('pageshow', function (event) {
     if (!event.persisted || !html.classList.contains('ost-ud')) return;
     try {
@@ -33,6 +121,7 @@
     } catch (error) {
       left = null;
     }
+    settle();
     html.classList.remove('ost-ud', 'ost-ind');
     void html.offsetWidth;
     html.classList.add('ost-ind');
@@ -78,6 +167,15 @@
     html.addEventListener('animationend', function (end) {
       if (end.animationName === 'ost-luk') go();
     });
-    setTimeout(go, 800);
+    setTimeout(go, 2200);
+    try {
+      pushPage(x, y);
+      var size = Math.round(Math.min(innerWidth, innerHeight) * 0.5);
+      [120, 360, 600].forEach(function (delay) {
+        flySlice(x, y, reach, size, delay);
+      });
+    } catch (error) {
+      settle();
+    }
   });
 })();

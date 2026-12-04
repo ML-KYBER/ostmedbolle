@@ -2905,6 +2905,7 @@ html:is(.ost-ind, .ost-ud)::after {
   inset: 0;
   z-index: 1000;
   pointer-events: none;
+  transform-origin: var(--hx, 50%) var(--hy, 46%);
   background:
     radial-gradient(
       circle at var(--hx, 50%) var(--hy, 46%),
@@ -2947,10 +2948,46 @@ html:is(.ost-ind, .ost-ud)::after {
   mask-composite: intersect;
 }
 html.ost-ud::after {
-  animation: ost-luk 0.5s cubic-bezier(0.55, 0, 0.45, 1) both;
+  animation: ost-luk 0.55s cubic-bezier(0.55, 0, 0.45, 1) 0.85s both;
 }
 html.ost-ind::after {
-  animation: ost-aabn 0.8s cubic-bezier(0.7, 0, 0.2, 1) 0.15s both;
+  animation: ost-aabn 1.2s cubic-bezier(0.7, 0, 0.2, 1) 0.15s both;
+}
+html.ost-ind::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: ost-fokus 1.2s cubic-bezier(0.5, 0, 0.2, 1) 0.15s both;
+}
+.ost-skive {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.ost-skive path {
+  fill: #ffb43f;
+  fill-rule: evenodd;
+  stroke: #2b1d14;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ost-skive .s {
+  fill: #2b1d14;
+  stroke: none;
+}
+.ost-skive .p {
+  fill: #f2a12c;
+  stroke: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .noegle svg {
@@ -2961,8 +2998,11 @@ html.ost-ind::after {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html:is(.ost-ind, .ost-ud)::after {
+  html:is(.ost-ind, .ost-ud)::after,
+  html.ost-ind::before,
+  .ost-skive {
     content: none;
+    display: none;
   }
 }
 @keyframes ost-luk {
@@ -2976,8 +3016,16 @@ html.ost-ind::after {
 @keyframes ost-aabn {
   from {
     --hul: 0px;
+    scale: 1;
   }
   to {
     --hul: var(--fra, 80vmax);
+    scale: 1.5;
+  }
+}
+@keyframes ost-fokus {
+  to {
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
   }
 }

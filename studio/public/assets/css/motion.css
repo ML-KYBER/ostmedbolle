@@ -17,6 +17,7 @@ html:is(.ost-ind, .ost-ud)::after {
   inset: 0;
   z-index: 1000;
   pointer-events: none;
+  transform-origin: var(--hx, 50%) var(--hy, 46%);
   background:
     radial-gradient(
       circle at var(--hx, 50%) var(--hy, 46%),
@@ -59,14 +60,54 @@ html:is(.ost-ind, .ost-ud)::after {
   mask-composite: intersect;
 }
 html.ost-ud::after {
-  animation: ost-luk 0.5s cubic-bezier(0.55, 0, 0.45, 1) both;
+  animation: ost-luk 0.55s cubic-bezier(0.55, 0, 0.45, 1) 0.85s both;
 }
 html.ost-ind::after {
-  animation: ost-aabn 0.8s cubic-bezier(0.7, 0, 0.2, 1) 2.5s both;
+  animation: ost-aabn 1.2s cubic-bezier(0.7, 0, 0.2, 1) 2.5s both;
 }
 html.ost-ind:has(body[data-klar])::after {
   animation-name: ost-aabn-klar;
   animation-delay: 0.05s;
+}
+html.ost-ind::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: ost-fokus 1.2s cubic-bezier(0.5, 0, 0.2, 1) 2.5s both;
+}
+html.ost-ind:has(body[data-klar])::before {
+  animation-name: ost-fokus-klar;
+  animation-delay: 0.05s;
+}
+.ost-skive {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.ost-skive path {
+  fill: #ffb43f;
+  fill-rule: evenodd;
+  stroke: #2b1d14;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ost-skive .s {
+  fill: #2b1d14;
+  stroke: none;
+}
+.ost-skive .p {
+  fill: #f2a12c;
+  stroke: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-skaerm] > *,
@@ -103,6 +144,22 @@ html.ost-ind:has(body[data-klar])::after {
   }
   body[data-klar] .login-top > .logo {
     animation: hop 0.6s var(--fjeder) backwards;
+  }
+  html.ost-ind body[data-klar] .login-top > * {
+    animation-delay: 0.5s;
+  }
+  html.ost-ind body[data-klar] .login-top > :nth-child(2) {
+    animation-delay: 0.56s;
+  }
+  html.ost-ind body[data-klar] .login-top > :nth-child(3) {
+    animation-delay: 0.62s;
+  }
+  html.ost-ind body[data-klar] .login-top > :nth-child(n + 4),
+  html.ost-ind body[data-klar] .vaern-ark:not(:modal) .vaern {
+    animation-delay: 0.68s;
+  }
+  html.ost-ind body[data-klar] .login-top > .logo {
+    animation-delay: 0.42s;
   }
   .m {
     animation: klistre 0.5s var(--fjeder) backwards;
@@ -274,8 +331,11 @@ html.ost-ind:has(body[data-klar])::after {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html:is(.ost-ind, .ost-ud)::after {
+  html:is(.ost-ind, .ost-ud)::after,
+  html.ost-ind::before,
+  .ost-skive {
     content: none;
+    display: none;
   }
 }
 @keyframes fram {
@@ -351,16 +411,32 @@ html.ost-ind:has(body[data-klar])::after {
 @keyframes ost-aabn {
   from {
     --hul: 0px;
+    scale: 1;
   }
   to {
     --hul: var(--fra, 80vmax);
+    scale: 1.5;
   }
 }
 @keyframes ost-aabn-klar {
   from {
     --hul: 0px;
+    scale: 1;
   }
   to {
     --hul: var(--fra, 80vmax);
+    scale: 1.5;
+  }
+}
+@keyframes ost-fokus {
+  to {
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
+}
+@keyframes ost-fokus-klar {
+  to {
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
   }
 }
