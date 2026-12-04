@@ -112,7 +112,7 @@ export function mount(root) {
       exportCard({
         title: 'Statistik',
         text: 'Besøg, kilder, sider og handlinger per dag, som en CSV-fil. Åbnes på denne enhed med holdets nøgle.',
-        label: 'Hent CSV',
+        label: 'Hent statistik',
         run: downloadStats,
       }),
       exportCard({
