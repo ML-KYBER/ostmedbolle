@@ -3,6 +3,8 @@ import { BREAD_COLORS, BUN_ASPECT, reducedMotion } from './config.js';
 import { clamp, pickRandom, randomBetween } from './utils.js';
 import { sound } from './sound.js';
 import { startDisco } from './disco.js';
+import { state } from './state.js';
+import { closePrivacy } from './privacy.js';
 
 let tapCount = 0,
   lastTapTime = 0;
@@ -173,6 +175,7 @@ export function setupLogo() {
       charge.skipClick = false;
       return;
     }
+    if (state.privacyOpen) return closePrivacy(!e.detail);
     const tapTime = performance.now();
     tapCount = tapTime - lastTapTime > 1200 ? 1 : tapCount + 1;
     lastTapTime = tapTime;
