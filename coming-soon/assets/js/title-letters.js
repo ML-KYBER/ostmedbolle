@@ -9,7 +9,7 @@ const titleLetters = (() => {
   heading.textContent = '';
   for (const part of parts) {
     if (part.nodeName === 'BR') {
-      heading.append(part);
+      heading.append(' ', part);
       continue;
     }
     part.textContent
