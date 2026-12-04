@@ -63,7 +63,7 @@ export function openStepUpSheet(attempt) {
         node.inert = inertBefore[index];
       });
       leave(dim);
-      leave(sheet, { ark: 'ark-vaek' });
+      leave(sheet, 'ark-vaek');
       dim.remove();
       sheet.remove();
       if (opener instanceof HTMLElement && opener.isConnected)

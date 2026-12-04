@@ -64,7 +64,7 @@ export function confirmPublish({ changes, count, first, problem }) {
         node.inert = before[index];
       });
       leave(dim);
-      leave(sheet, { ark: 'ark-vaek' });
+      leave(sheet, 'ark-vaek');
       dim.remove();
       sheet.remove();
       if (opener instanceof HTMLElement && opener.isConnected) {

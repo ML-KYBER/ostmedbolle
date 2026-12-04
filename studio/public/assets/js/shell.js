@@ -319,7 +319,7 @@ export function confirmSheet({ title, text, action }) {
       document.removeEventListener('keydown', onKey, true);
       for (const part of guarded) part?.removeAttribute('inert');
       leave(dim);
-      leave(sheet, { ark: 'ark-vaek' });
+      leave(sheet, 'ark-vaek');
       dim.remove();
       sheet.remove();
       openSheet = null;

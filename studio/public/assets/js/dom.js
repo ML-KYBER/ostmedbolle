@@ -102,12 +102,12 @@ export function clear(node) {
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function leave(node, rename = {}) {
+export function leave(node, look) {
   if (calm.matches || !node?.isConnected) return;
   const ghost = node.cloneNode(true);
   for (const part of [ghost, ...ghost.querySelectorAll('[id]')]) part.removeAttribute('id');
   for (const name of ['role', 'aria-live', 'aria-modal', 'aria-labelledby']) ghost.removeAttribute(name);
-  for (const [from, to] of Object.entries(rename)) ghost.classList.replace(from, to);
+  if (look) ghost.className = look;
   ghost.classList.add('vaek');
   ghost.setAttribute('aria-hidden', 'true');
   ghost.inert = true;

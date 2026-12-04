@@ -204,12 +204,41 @@ async function checkLogin(label, browser, base, width, height, scheme) {
         panel.x > top.x + top.width - 1 && Math.abs(panel.y - top.y) < 400,
         JSON.stringify({ top, panel }),
       );
-    else
+    else {
+      check(`${name}: the security card is tucked away`, panel === null, JSON.stringify(panel));
+      const opener = await page.locator('#vaern-knap').boundingBox();
       check(
-        `${name}: one column`,
-        panel.y >= top.y + top.height - 1 && panel.x >= 0 && panel.x + panel.width <= width,
-        JSON.stringify({ top, panel }),
+        `${name}: the security button is a touch target`,
+        opener !== null && opener.height >= 44,
+        JSON.stringify(opener),
       );
+      const scroll = await page.evaluate(
+        () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+      );
+      check(`${name}: login fits the screen without scrolling`, scroll <= 0, String(scroll));
+      await page.locator('#vaern-knap').click();
+      await page.waitForSelector('#vaern:modal', { timeout: 3000 });
+      await page.waitForTimeout(900);
+      const card = await page.locator('.vaern').boundingBox();
+      check(
+        `${name}: the security popup opens inside the screen`,
+        card !== null &&
+          card.x >= 0 &&
+          card.x + card.width <= width &&
+          card.y >= 0 &&
+          card.y + card.height <= height,
+        JSON.stringify(card),
+      );
+      check(
+        `${name}: the popup lists seven layers`,
+        (await page.locator('#vaern dl.lag > div').count()) === 7,
+      );
+      await page.locator('#vaern .shut').click();
+      await page.waitForFunction(() => !document.getElementById('vaern').open, null, {
+        timeout: 3000,
+      });
+      check(`${name}: the popup closes`, !(await page.locator('.vaern').isVisible()));
+    }
     if (height >= 800 && width < 900)
       check(
         `${name}: login button above the fold`,
