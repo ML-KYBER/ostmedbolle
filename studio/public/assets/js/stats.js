@@ -247,7 +247,7 @@ function hoursCard(model, list) {
   return cardWithTable('Hvornår', text, view);
 }
 
-function list(rows, empty) {
+function numberList(rows, empty) {
   if (rows.length === 0) return h('p.sub', empty);
   return h(
     'dl.tal-liste',
@@ -291,23 +291,23 @@ function moreCard(model, list, counts, period) {
     h('summary', h('h2', 'Flere tal'), icon('ned')),
     h(
       'div.stak',
-      h('section', h('h3', 'Sider'), list(rowsOf(counts.side, PAGES), 'Ingen sidevisninger endnu.')),
-      h('section', h('h3', 'Hvor folk lander'), list(rowsOf(counts.indgang, PAGES), 'Ingen besøg endnu.')),
+      h('section', h('h3', 'Sider'), numberList(rowsOf(counts.side, PAGES), 'Ingen sidevisninger endnu.')),
+      h('section', h('h3', 'Hvor folk lander'), numberList(rowsOf(counts.indgang, PAGES), 'Ingen besøg endnu.')),
       h(
         'section',
         h('h3', 'Telefon eller computer'),
-        list(
+        numberList(
           deviceWhole === 0 ? [] : devices.map(row => ({ ...row, note: deviceWhole >= 20 ? percent(row.value, deviceWhole) : '' })),
           'Ingen besøg endnu.',
         ),
       ),
-      h('section', h('h3', 'Delt i apps'), h('p.sub', 'Når nogen deler et link, henter appen siden for at vise et billede.'), list(rowsOf(counts.deling, SHARES), 'Ingen delinger i perioden.')),
-      h('section', h('h3', 'Det folk gør'), list(rowsOf(actionTotals, ACTIONS), 'Ingen bedømmelser, stemmer, spil eller tilmeldinger i perioden.')),
-      h('section', h('h3', 'Efter en udgivelse'), h('p.sub', 'Besøg i timerne efter en udgivelse, mod de samme timer ugen før.'), list(effectRows(model, period), 'Ingen udgivelser i perioden.')),
+      h('section', h('h3', 'Delt i apps'), h('p.sub', 'Når nogen deler et link, henter appen siden for at vise et billede.'), numberList(rowsOf(counts.deling, SHARES), 'Ingen delinger i perioden.')),
+      h('section', h('h3', 'Det folk gør'), numberList(rowsOf(actionTotals, ACTIONS), 'Ingen bedømmelser, stemmer, spil eller tilmeldinger i perioden.')),
+      h('section', h('h3', 'Efter en udgivelse'), h('p.sub', 'Besøg i timerne efter en udgivelse, mod de samme timer ugen før.'), numberList(effectRows(model, period), 'Ingen udgivelser i perioden.')),
       h(
         'section',
         h('h3', 'Andre sider'),
-        list(hosts, 'Ingen andre sider i perioden.'),
+        numberList(hosts, 'Ingen andre sider i perioden.'),
         moreHosts ? h('p.sub', `Og ${number(moreHosts)} besøg fra endnu flere sider.`) : null,
       ),
       h('section', h('h3', 'Robotter'), h('p.sub', robots ? `${number(robots)} besøg fra robotter og søgemaskiner er holdt ude af tallene.` : 'Ingen robotter i perioden.')),

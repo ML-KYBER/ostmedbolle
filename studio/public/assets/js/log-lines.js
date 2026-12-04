@@ -61,7 +61,8 @@ const LINES = {
     }
     if (detail.statistik) {
       const verb = detail.statistik === 'skiftet' ? 'skiftede' : 'satte';
-      return [`${who} ${verb} statistikkens nøgle, fingeraftryk `, print(detail.aftryk ?? '')];
+      const dropped = detail.slettet ? ` og slettede ${number(detail.slettet)} låste timer` : '';
+      return [`${who} ${verb} statistikkens nøgle${dropped}, fingeraftryk `, print(detail.aftryk ?? '')];
     }
     if (detail.aftryk) return [`${who} fik en ny enhedsnøgle, fingeraftryk `, print(detail.aftryk)];
     if (detail.navn || detail.enhed) {

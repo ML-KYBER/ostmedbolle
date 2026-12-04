@@ -14,7 +14,7 @@ const buildName = process.env.STUDIO_BUILD || 'studio/dist';
 const build = path.resolve(root, buildName);
 const appFolder = path.join(build, 'app');
 const NODE = process.execPath;
-const IDS = ['forbindelse', 'login', 'data', 'e2e', 'udgivelser', 'logbog', 'backup'];
+const IDS = ['forbindelse', 'login', 'data', 'e2e', 'udgivelser', 'logbog', 'backup', 'statistik'];
 const LABELS = [
   'Forbindelse',
   'Login',
@@ -23,6 +23,7 @@ const LABELS = [
   'Udgivelser',
   'Logbog',
   'Backup',
+  'Statistik',
 ];
 let ok = 0;
 let fail = 0;
@@ -286,7 +287,7 @@ async function webkitPass(base, cookie, expectedGreen) {
     const byLabel = Object.fromEntries(sheet.rows.map(row => [row.label, row]));
     check(
       'webkit: banner counts the green rows',
-      sheet.banner === `${expectedGreen} af 7 tjek er grønne`,
+      sheet.banner === `${expectedGreen} af 8 tjek er grønne`,
       sheet.banner,
     );
     check(
@@ -348,7 +349,7 @@ async function runApi(port) {
     let reply = await api.get('sikkerhed', A);
     const rows = rowMap(reply);
     check(
-      'api: seven rows in the spec order',
+      'api: eight rows in the spec order',
       JSON.stringify((reply.json?.tjek ?? []).map(row => row.id)) === JSON.stringify(IDS),
       reply.text,
     );
@@ -795,7 +796,7 @@ async function runBrowser(port) {
       [...document.querySelectorAll('#login dl.lag dt')].map(item => item.textContent),
     );
     check(
-      'ui: the login page lists the seven labels',
+      'ui: the login page lists the eight labels',
       JSON.stringify(loginLabels) === JSON.stringify(LABELS),
       JSON.stringify(loginLabels),
     );
@@ -838,10 +839,10 @@ async function runBrowser(port) {
     let sheet = await readSheet(page);
     let by = Object.fromEntries(sheet.rows.map(row => [row.label, row]));
     check(
-      'ui: the screen shows the same seven labels as the login page',
+      'ui: the screen shows the same eight labels as the login page',
       JSON.stringify(sheet.rows.map(row => row.label)) === JSON.stringify(loginLabels),
     );
-    check('ui: five of seven are green', sheet.banner === '5 af 7 tjek er grønne', sheet.banner);
+    check('ui: six of eight are green', sheet.banner === '6 af 8 tjek er grønne', sheet.banner);
     check(
       'ui: Forbindelse and Backup are grey',
       by.Forbindelse.mark === 'Grå' && by.Backup.mark === 'Grå',
@@ -886,13 +887,13 @@ async function runBrowser(port) {
       import('/assets/js/state.js').then(({ state }) => state.checks),
     );
     check(
-      'ui: state.checks is {ok: 5, total: 7}',
-      shared?.ok === 5 && shared.total === 7,
+      'ui: state.checks is {ok: 6, total: 8}',
+      shared?.ok === 6 && shared.total === 8,
       JSON.stringify(shared),
     );
     check(
       'ui: the sidebar shows the same number',
-      /5 af 7 tjek er grønne/.test(await page.textContent('#side-status')),
+      /6 af 8 tjek er grønne/.test(await page.textContent('#side-status')),
       await page.textContent('#side-status'),
     );
     check(
@@ -986,7 +987,7 @@ async function runBrowser(port) {
       'ui: after a reload the locked device turns Ende til ende grey',
       by['Ende til ende'].mark === 'Grå' &&
         by['Ende til ende'].unlock &&
-        sheet.banner === '4 af 7 tjek er grønne',
+        sheet.banner === '4 af 8 tjek er grønne',
       JSON.stringify([sheet.banner, by['Ende til ende']]),
     );
     await page.click('[data-skaerm="sikkerhed"] .tjek button');
@@ -995,7 +996,7 @@ async function runBrowser(port) {
     await page.waitForFunction(
       () =>
         document.querySelector('[data-skaerm="sikkerhed"] .stor-status b')?.textContent ===
-        '5 af 7 tjek er grønne',
+        '6 af 8 tjek er grønne',
       null,
       { timeout: 30000 },
     );
@@ -1110,7 +1111,7 @@ async function runBrowser(port) {
     await page.waitForSelector('[data-skaerm="hjem"] a.rund[href="#sikkerhed"]');
     check(
       'ui: the lock on Hjem carries the same number',
-      /5 af 7 tjek er grønne/.test(
+      /6 af 8 tjek er grønne/.test(
         (await page.getAttribute('[data-skaerm="hjem"] a.rund[href="#sikkerhed"]', 'aria-label')) ??
           '',
       ),
@@ -1126,7 +1127,7 @@ async function runBrowser(port) {
     by = Object.fromEntries(sheet.rows.map(row => [row.label, row]));
     check(
       'ui: a changed snapshot turns Udgivelser red and the count follows',
-      by.Udgivelser.mark === 'Rød' && sheet.banner === '3 af 7 tjek er grønne',
+      by.Udgivelser.mark === 'Rød' && sheet.banner === '3 af 8 tjek er grønne',
       JSON.stringify([sheet.banner, by.Udgivelser]),
     );
     check(
@@ -1150,7 +1151,7 @@ async function runBrowser(port) {
         by.Logbog.mark === 'Rød' &&
         headText.test(by.Udgivelser.stat) &&
         headText.test(by.Logbog.stat) &&
-        sheet.banner === '2 af 7 tjek er grønne',
+        sheet.banner === '2 af 8 tjek er grønne',
       JSON.stringify([sheet.banner, by.Udgivelser, by.Logbog]),
     );
     site.php(
@@ -1174,14 +1175,14 @@ async function runBrowser(port) {
       logout: document.querySelectorAll('[data-skaerm="mere"] a[href="#login"]').length,
     }));
     check(
-      'ui: Mere links to Sikkerhed, Papirkurv and Eksport',
-      JSON.stringify(more.links) === JSON.stringify(['#sikkerhed', '#papirkurv', '#eksport']),
+      'ui: Mere links to Statistik, Sikkerhed, Papirkurv and Eksport',
+      JSON.stringify(more.links) === JSON.stringify(['#statistik', '#sikkerhed', '#papirkurv', '#eksport']),
       JSON.stringify(more.links),
     );
     check(
       'ui: Mere shows the check count on the Sikkerhed row',
-      /tjek er grønne/.test(more.subs[0]),
-      more.subs[0],
+      /tjek er grønne/.test(more.subs[1]),
+      more.subs[1],
     );
     check(
       'ui: Mere has a short Hjælp text, the theme button and Log ud',

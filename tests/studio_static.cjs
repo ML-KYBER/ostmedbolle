@@ -136,11 +136,11 @@ async function checkLogin(label, browser, base, width, height, scheme) {
       violations.join(' | '),
     );
 
-    check(`${name}: seven rows in dl.lag`, (await page.locator('dl.lag > div').count()) === 7);
+    check(`${name}: eight rows in dl.lag`, (await page.locator('dl.lag > div').count()) === 8);
     check(
-      `${name}: seven terms and descriptions`,
-      (await page.locator('dl.lag dt').count()) === 7 &&
-        (await page.locator('dl.lag dd').count()) === 7,
+      `${name}: eight terms and descriptions`,
+      (await page.locator('dl.lag dt').count()) === 8 &&
+        (await page.locator('dl.lag dd').count()) === 8,
     );
     const serverRow = await page
       .locator('dl.lag > div', { hasText: 'Data på serveren' })
@@ -230,8 +230,8 @@ async function checkLogin(label, browser, base, width, height, scheme) {
         JSON.stringify(card),
       );
       check(
-        `${name}: the popup lists seven layers`,
-        (await page.locator('#vaern dl.lag > div').count()) === 7,
+        `${name}: the popup lists eight layers`,
+        (await page.locator('#vaern dl.lag > div').count()) === 8,
       );
       await page.locator('#vaern .shut').click();
       await page.waitForFunction(() => !document.getElementById('vaern').open, null, {

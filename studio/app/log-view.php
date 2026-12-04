@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const LOG_VIEW_FIELDS = ['navn', 'ny', 'tabel', 'grund', 'loft', 'nr', 'antal', 'steder', 'besoeg', 'igen', 'enhed', 'version', 'foer', 'hold', 'retur', 'aftryk', 'stoerrelse', 'invitationer', 'passkeys', 'sessioner'];
+const LOG_VIEW_FIELDS = ['navn', 'ny', 'tabel', 'grund', 'loft', 'nr', 'antal', 'steder', 'besoeg', 'igen', 'enhed', 'version', 'foer', 'hold', 'retur', 'aftryk', 'stoerrelse', 'statistik', 'slettet', 'invitationer', 'passkeys', 'sessioner'];
 
 function log_view_detail(?array $detail): ?array
 {

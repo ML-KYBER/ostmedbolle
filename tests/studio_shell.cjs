@@ -405,11 +405,11 @@ async function suite(label, browser, server, viewport, real) {
       await page.evaluate(async () => (await import('/assets/js/state.js')).state.pending === 2),
     );
     await page.evaluate(async () =>
-      (await import('/assets/js/state.js')).update({ checks: { ok: 6, total: 7 } }),
+      (await import('/assets/js/state.js')).update({ checks: { ok: 6, total: 8 } }),
     );
     check(
       `${label}: status line follows checks`,
-      (await page.locator('#side-status').textContent()).includes('6 af 7 tjek er grønne') &&
+      (await page.locator('#side-status').textContent()).includes('6 af 8 tjek er grønne') &&
         (await page.locator('#side-status .ok').count()) === 1,
     );
     const rhythm = await page.evaluate(() => {
@@ -585,7 +585,7 @@ async function suite(label, browser, server, viewport, real) {
     let calls = 0;
     const answer = route => {
       calls += 1;
-      const tjek = ['forbindelse', 'login', 'data', 'e2e', 'udgivelser', 'logbog', 'backup'].map(
+      const tjek = ['forbindelse', 'login', 'data', 'e2e', 'udgivelser', 'logbog', 'backup', 'statistik'].map(
         (id, index) => ({
           id,
           ok: [0, 1, 2, 5].includes(index) ? true : index === 6 ? false : null,
@@ -610,7 +610,7 @@ async function suite(label, browser, server, viewport, real) {
     const { page } = handle;
     await screenIs(page, 'hjem');
     await page.waitForFunction(
-      () => /4 af 7 tjek er grønne/.test(document.getElementById('side-status').textContent),
+      () => /4 af 8 tjek er grønne/.test(document.getElementById('side-status').textContent),
       null,
       { timeout: 6000 },
     );
@@ -623,7 +623,7 @@ async function suite(label, browser, server, viewport, real) {
     }));
     check(
       `${label}: Hjem's lock link carries the count and a warning dot`,
-      lock.label === 'Sikkerhed: 4 af 7 tjek er grønne' && lock.dot === 1,
+      lock.label === 'Sikkerhed: 4 af 8 tjek er grønne' && lock.dot === 1,
       JSON.stringify(lock),
     );
     check(`${label}: the checks were asked for once`, calls === 1, calls);
