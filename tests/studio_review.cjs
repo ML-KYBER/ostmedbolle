@@ -173,6 +173,25 @@ async function setGrades(page, grades) {
   for (const [label, target] of Object.entries(grades)) await tapTo(page, label, target);
 }
 
+async function walkSteps(view, server, placeId, measure) {
+  await open(view, server, `#ny?sted=${placeId}`);
+  await skaerm(view, 'ny-karakterer');
+  await view.locator('header.top a.rund').click();
+  await skaerm(view, 'ny-sted');
+  const seen = [await measure()];
+  await forward(view).click({ force: true });
+  await skaerm(view, 'ny-karakterer');
+  seen.push(await measure());
+  await setGrades(view, { Bollen: 4, Osten: 4, Smørret: 4, Kaffen: 4, 'Det søde': 4 });
+  await forward(view).click({ force: true });
+  await skaerm(view, 'ny-detaljer');
+  seen.push(await measure());
+  await forward(view).click({ force: true });
+  await skaerm(view, 'ny-udgiv');
+  seen.push(await measure());
+  return seen;
+}
+
 const AUTHENTICATOR = {
   protocol: 'ctap2',
   ctap2Version: 'ctap2_1',
@@ -1033,21 +1052,7 @@ async function run() {
               ),
             };
           });
-        await open(view, server, `#ny?sted=${rondo.id}`);
-        await skaerm(view, 'ny-karakterer');
-        await view.locator('header.top a.rund').click();
-        await skaerm(view, 'ny-sted');
-        const seen = [await where()];
-        await forward(view).click({ force: true });
-        await skaerm(view, 'ny-karakterer');
-        seen.push(await where());
-        await setGrades(view, { Bollen: 4, Osten: 4, Smørret: 4, Kaffen: 4, 'Det søde': 4 });
-        await forward(view).click({ force: true });
-        await skaerm(view, 'ny-detaljer');
-        seen.push(await where());
-        await forward(view).click({ force: true });
-        await skaerm(view, 'ny-udgiv');
-        seen.push(await where());
+        const seen = await walkSteps(view, server, rondo.id, where);
         const cards = seen.map(item => item.card);
         check(
           'grid: the preview card has the same left edge on steps 1 to 4',
@@ -1085,6 +1090,52 @@ async function run() {
         );
       } finally {
         await wide.context.close();
+      }
+    });
+
+    await step('every step starts at the same height at 1440 and 390 px', async () => {
+      for (const [width, height] of [
+        [1440, 900],
+        [390, 844],
+      ]) {
+        const tall = await newPage(chromiumBrowser, server, { viewport: { width, height } });
+        try {
+          const seen = await walkSteps(tall.page, server, rondo.id, () =>
+            tall.page.evaluate(() => {
+              const top = (selector, fixed) => {
+                const box = document.querySelector(selector)?.getBoundingClientRect();
+                return box && box.width > 0 ? box.top + (fixed ? 0 : scrollY) : null;
+              };
+              return {
+                heading: top('.ny-to > div > :first-child'),
+                card: top('aside.live .offentlig'),
+                button: top('#handling .btn', true),
+              };
+            }),
+          );
+          const level = key =>
+            seen.every(item => item[key] !== null && Math.abs(item[key] - seen[0][key]) <= 1);
+          check(
+            `height ${width}: the step heading starts at the same y on steps 1 to 4`,
+            level('heading'),
+            JSON.stringify(seen),
+          );
+          if (width >= 900) {
+            check(
+              `height ${width}: the preview card starts at the same y on steps 1 to 4`,
+              level('card'),
+              JSON.stringify(seen),
+            );
+          } else {
+            check(
+              `height ${width}: the main button sits at the same y on steps 1 to 4`,
+              level('button'),
+              JSON.stringify(seen),
+            );
+          }
+        } finally {
+          await tall.context.close();
+        }
       }
     });
 

@@ -140,7 +140,7 @@ export function publishStep(ctx) {
   );
   gate(ctx, button, 3);
   ctx.enter = () => publish(ctx, button, message);
-  setActionBar([message, button, h('p.sub', 'Signeres to gange og skrives i logbogen.')]);
+  setActionBar([message, h('p.sub', 'Signeres to gange og skrives i logbogen.'), button]);
   return [
     h(
       'div.ny-to',

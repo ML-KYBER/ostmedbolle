@@ -902,7 +902,7 @@ export async function publishNow() {
     const expected = {
       hjem: ['hjem', 'hjem'],
       steder: ['steder', 'steder'],
-      mere: ['mere', 'hold'],
+      mere: ['mere', 'hjaelp'],
       sikkerhed: ['mere', 'sikkerhed'],
       papirkurv: ['mere', 'papirkurv'],
       eksport: ['mere', 'eksport'],
@@ -931,6 +931,33 @@ export async function publishNow() {
           seen.fane === tab,
         JSON.stringify(seen),
       );
+    }
+    if (wideView) {
+      const reached = await page.evaluate(() =>
+        [...document.querySelectorAll('.side-nav a')].map(link => link.textContent.trim()),
+      );
+      check(
+        `${label}: the sidebar lists the screens that exist and no Medlemmer`,
+        JSON.stringify(reached) ===
+          JSON.stringify(['Hjem', 'Steder', 'Sikkerhed', 'Papirkurv', 'Eksport', 'Hjælp']),
+        JSON.stringify(reached),
+      );
+      for (const name of reached) {
+        await page.locator('.side-nav a', { hasText: name }).click();
+        await page.waitForTimeout(120);
+        const marked = await page.evaluate(() => ({
+          hash: location.hash,
+          items: [...document.querySelectorAll('.side-nav [aria-current]')].map(node => ({
+            name: node.textContent.trim(),
+            to: node.getAttribute('href'),
+          })),
+        }));
+        check(
+          `${label}: opening ${name} marks exactly one sidebar item, and it points at the open page`,
+          marked.items.length === 1 && marked.items[0].to === marked.hash,
+          JSON.stringify(marked),
+        );
+      }
     }
     await page.evaluate(() => {
       location.hash = '#steder';

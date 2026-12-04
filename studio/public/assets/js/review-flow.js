@@ -163,7 +163,10 @@ function statusLine(ctx) {
         : state.locked
           ? 'Kladden gemmes først, når telefonen er låst op.'
           : 'Kladden gemmes automatisk.';
-    line.hidden = !saved && state.locked && ctx.step === 3 && !draftFull(ctx.draft.id);
+    line.classList.toggle(
+      'stille',
+      !saved && state.locked && ctx.step === 3 && !draftFull(ctx.draft.id),
+    );
     clear(line).append(icon('laas', 's'), text);
   };
   ctx.paintStatus();

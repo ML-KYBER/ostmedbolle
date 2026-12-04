@@ -5,8 +5,12 @@
   display: flex;
   margin: -0.3rem 0 0.9rem;
 }
-.flow > .gemt[hidden] {
-  display: none;
+.flow > .gemt.stille {
+  visibility: hidden;
+}
+#handling .btn .ik {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 .btn.ufaerdig {
   color: var(--ink-soft);
@@ -126,8 +130,10 @@
   .ny-to > .live {
     height: 0;
   }
-  :is([data-skaerm='ny-sted'], [data-skaerm='ny-detaljer'], [data-skaerm='ny-udgiv']) .live h2 {
-    min-height: 2rem;
+  .ny-to > div > .sp:first-child {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 }
 [data-skaerm='ny-udgiv'] .live {

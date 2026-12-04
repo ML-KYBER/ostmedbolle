@@ -10,7 +10,7 @@ const ROWS = [
   ['papirkurv', 'trash', 'papirkurv', 'mere', 'papirkurv', 'Papirkurv'],
   ['sikkerhed', 'security', 'sikkerhed', 'mere', 'sikkerhed', 'Sikkerhed'],
   ['eksport', 'export', 'eksport', 'mere', 'eksport', 'Eksport'],
-  ['mere', 'more', 'mere', 'mere', 'hold', 'Mere'],
+  ['mere', 'more', 'mere', 'mere', 'hjaelp', 'Mere'],
 ];
 const SCREENS = new Map(
   ROWS.map(([route, file, name, fane, punkt, title]) => [
