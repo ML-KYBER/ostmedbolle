@@ -1,4 +1,4 @@
-import { h, icon, withTransition } from './dom.js';
+import { h, icon, leave } from './dom.js';
 
 const LABELS = {
   ny: ['Ny på kortet', 'tag.groen'],
@@ -63,14 +63,14 @@ export function confirmPublish({ changes, count, first, problem }) {
       behind.forEach((node, index) => {
         node.inert = before[index];
       });
-      withTransition(() => {
-        dim.remove();
-        sheet.remove();
-        if (opener instanceof HTMLElement && opener.isConnected) {
-          opener.focus({ preventScroll: true });
-        }
-        resolve(result);
-      });
+      leave(dim);
+      leave(sheet, { ark: 'ark-vaek' });
+      dim.remove();
+      sheet.remove();
+      if (opener instanceof HTMLElement && opener.isConnected) {
+        opener.focus({ preventScroll: true });
+      }
+      resolve(result);
     };
     const go = h(
       'button.btn',

@@ -43,7 +43,7 @@ body[data-handling]::after {
   background: color-mix(in srgb, var(--ink) 55%, transparent);
   animation: daemper-ind 0.2s ease both;
 }
-.ark {
+:is(.ark, .ark-vaek) {
   position: fixed;
   right: 0.75rem;
   bottom: calc(var(--sab) + 0.75rem);
@@ -58,10 +58,10 @@ body[data-handling]::after {
   box-shadow: 5px 5px 0 var(--ink);
   animation: ark-ind 0.25s ease both;
 }
-.ark h2 {
+:is(.ark, .ark-vaek) h2 {
   font-size: 1.25rem;
 }
-.ark .knapper {
+:is(.ark, .ark-vaek) .knapper {
   margin-top: 0.3rem;
 }
 @keyframes toast-ind {
@@ -92,7 +92,7 @@ body[data-handling]::after {
   html:has(body[data-handling]) {
     scroll-padding-bottom: 2rem;
   }
-  .ark {
+  :is(.ark, .ark-vaek) {
     top: 50%;
     right: auto;
     bottom: auto;
@@ -113,7 +113,7 @@ body[data-handling]::after {
 @media (prefers-reduced-motion: reduce) {
   .toast,
   .daemper,
-  .ark {
+  :is(.ark, .ark-vaek) {
     animation: none;
   }
 }

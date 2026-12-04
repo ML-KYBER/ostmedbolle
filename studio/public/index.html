@@ -16,6 +16,7 @@
 <link rel="apple-touch-icon" href="/assets/art/app-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <script src="/assets/js/theme-early.js"></script>
+<script src="/assets/js/site-transition.js"></script>
 <link rel="stylesheet" href="/assets/studio.css">
 <link rel="stylesheet" href="/assets/css/home.css">
 <link rel="stylesheet" href="/assets/css/review.css">
@@ -24,6 +25,7 @@
 <link rel="stylesheet" href="/assets/css/security.css">
 <link rel="stylesheet" href="/assets/css/more.css">
 <link rel="stylesheet" href="/assets/css/map.css">
+<link rel="stylesheet" href="/assets/css/login.css">
 <link rel="stylesheet" href="/assets/css/motion.css">
 <script type="importmap">IMPORTMAP_JSON</script>
 <script type="module" src="/assets/app.js"></script>
@@ -79,20 +81,25 @@
 <p class="sub">Du er inviteret til Studio. Opret din adgang med Face ID.</p>
 <button id="invit-knap" class="btn stor fuld" type="button"><svg class="ik"><use href="#i-face"/></svg>Opret med Face ID</button>
 </div>
+<button id="vaern-knap" class="btn lille papir" type="button" aria-haspopup="dialog" aria-controls="vaern"><svg class="ik"><use href="#i-skjold"/></svg>Sådan er Studio beskyttet</button>
+<a class="link til-forsiden" href="https://ostmedbolle.dk/"><svg class="ik"><use href="#i-tilbage"/></svg>ostmedbolle.dk</a>
 </div>
+<dialog id="vaern" class="vaern-ark" aria-labelledby="vaern-titel">
 <div class="kort vaern">
-<div class="kort-hoved"><h2><svg class="ik"><use href="#i-skjold"/></svg>Sådan er Studio beskyttet</h2></div>
+<div class="kort-hoved"><h2 id="vaern-titel"><svg class="ik"><use href="#i-skjold"/></svg>Sådan er Studio beskyttet</h2></div>
 <dl class="lag">
-<div><dt>Forbindelse</dt><dd>TLS 1.3 med post-kvante nøgleudveksling, X25519MLKEM768</dd></div>
-<div><dt>Login</dt><dd>Ingen adgangskoder, kun passkeys med Face ID</dd></div>
-<div><dt>Data på serveren</dt><dd>Hvert indholdsfelt krypteret for sig med XChaCha20-Poly1305</dd></div>
-<div><dt>Ende til ende</dt><dd>Nøglen kommer fra din passkey (WebAuthn PRF), AES-256-GCM, holdnøgle pakket med ML-KEM-1024 og X25519</dd></div>
-<div><dt>Udgivelser</dt><dd>Dobbelt signatur med Ed25519 og ML-DSA-87 over et Merkle-træ</dd></div>
-<div><dt>Logbog</dt><dd>Hver linje låst til den forrige i en hashkæde</dd></div>
-<div><dt>Backup</dt><dd>Forseglet med ML-KEM-1024 og X25519, nøglen ligger ikke på serveren</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-laas"/></svg></span>Forbindelse</dt><dd>TLS 1.3 med post-kvante nøgleudveksling, X25519MLKEM768</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-face"/></svg></span>Login</dt><dd>Ingen adgangskoder, kun passkeys med Face ID</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-skjul"/></svg></span>Data på serveren</dt><dd>Hvert indholdsfelt krypteret for sig med XChaCha20-Poly1305</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-hold"/></svg></span>Ende til ende</dt><dd>Nøglen kommer fra din passkey (WebAuthn PRF), AES-256-GCM, holdnøgle pakket med ML-KEM-1024 og X25519</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-tjek"/></svg></span>Udgivelser</dt><dd>Dobbelt signatur med Ed25519 og ML-DSA-87 over et Merkle-træ</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-kopi"/></svg></span>Logbog</dt><dd>Hver linje låst til den forrige i en hashkæde</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-hent"/></svg></span>Backup</dt><dd>Forseglet med ML-KEM-1024 og X25519, nøglen ligger ikke på serveren</dd></div>
 </dl>
 <p class="sub">Knæk osten, hvis du tør. Lykkes det, så skriv til kontakt@ostmedbolle.dk.</p>
 </div>
+<button class="shut" type="button" aria-label="Luk">&times;</button>
+</dialog>
 </section>
 <div id="app" hidden>
 <aside class="side">

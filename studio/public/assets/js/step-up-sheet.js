@@ -1,4 +1,4 @@
-import { withTransition } from './dom.js';
+import { leave } from './dom.js';
 
 const WAITING = 'Venter på Face ID.';
 
@@ -62,13 +62,13 @@ export function openStepUpSheet(attempt) {
       behind.forEach((node, index) => {
         node.inert = inertBefore[index];
       });
-      withTransition(() => {
-        dim.remove();
-        sheet.remove();
-        if (opener instanceof HTMLElement && opener.isConnected)
-          opener.focus({ preventScroll: true });
-        resolve(passed);
-      });
+      leave(dim);
+      leave(sheet, { ark: 'ark-vaek' });
+      dim.remove();
+      sheet.remove();
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
+      resolve(passed);
     };
     const onKey = trapKeys(sheet, finish);
     dim.addEventListener('click', () => finish(false));

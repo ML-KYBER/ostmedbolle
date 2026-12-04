@@ -1,0 +1,247 @@
+.til-forsiden {
+  gap: 0.35rem;
+}
+.til-forsiden .ik {
+  width: 1rem;
+  height: 1rem;
+}
+.vaern-ark {
+  width: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  overflow: visible;
+}
+.vaern-ark:not(:modal) {
+  position: static;
+}
+.vaern-ark:not(:modal) :is(.shut, .ikon) {
+  display: none;
+}
+.vaern-ark:modal {
+  --fx: 0px;
+  --fy: 40px;
+  width: min(23rem, 100% - 2.5rem);
+  margin: auto;
+  overscroll-behavior: contain;
+}
+.vaern-ark::backdrop {
+  background: rgba(249, 243, 232, 0.6);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.dark .vaern-ark::backdrop {
+  background: rgba(20, 27, 47, 0.6);
+}
+:root:has(.vaern-ark:modal) {
+  overflow: hidden;
+}
+.vaern-ark:modal .vaern {
+  max-height: calc(100svh - 3rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.35rem 1.2rem 1.1rem;
+  border-radius: 1.25rem;
+  box-shadow:
+    0 0 0 0 rgba(43, 29, 20, 0),
+    6px 6px 0 var(--ink);
+  transform: rotate(-1.5deg);
+}
+.vaern-ark:modal .kort-hoved {
+  justify-content: center;
+  margin-bottom: 0;
+}
+.vaern-ark:modal h2 {
+  font:
+    400 2.1rem/1.05 'Caveat Brush',
+    cursive;
+  color: var(--orange-dark);
+  text-align: center;
+  text-wrap: balance;
+}
+.vaern-ark:modal h2 .ik {
+  display: none;
+}
+.vaern-ark:modal .lag {
+  margin: 0.9rem 0 0.8rem;
+  border-top: 2px dashed var(--line);
+}
+.vaern-ark:modal .lag > div {
+  position: relative;
+  display: block;
+  min-height: 3.6rem;
+  padding: 0.6rem 0.3rem 0.65rem 3.5rem;
+  border-top: 0;
+  border-bottom: 2px dashed var(--line);
+}
+.vaern-ark:modal .lag dt {
+  font:
+    400 1.4rem/1.05 'Caveat Brush',
+    cursive;
+}
+.vaern-ark:modal .lag dd {
+  margin-top: 0.15rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.vaern-ark:modal .lag .ikon {
+  position: absolute;
+  top: 50%;
+  left: 0.2rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  translate: 0 -50%;
+}
+.vaern-ark:modal .lag .ikon .ik {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.vaern-ark:modal .vaern > .sub {
+  text-align: center;
+}
+.vaern-ark .shut {
+  position: absolute;
+  top: -0.9rem;
+  right: -0.9rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  font:
+    400 1.6rem/1 'DM Sans',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+@media (max-width: 899px) {
+  .login {
+    display: grid;
+    align-content: center;
+    min-height: 100svh;
+  }
+  .login-top {
+    margin-bottom: 0;
+  }
+}
+@media (min-width: 900px) {
+  #vaern-knap {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vaern-ark:modal {
+    animation:
+      vaern-ind 0.85s var(--glid) both,
+      fram 0.3s ease-out both;
+  }
+  .vaern-ark:modal::backdrop {
+    animation: vaern-bd 0.6s ease-out both;
+  }
+  .vaern-ark:modal .vaern {
+    animation: vaern-land 0.8s 0.14s var(--glid) both;
+  }
+  .vaern-ark:modal h2 {
+    animation: vaern-skriv 0.75s 0.3s cubic-bezier(0.33, 1, 0.68, 1) backwards;
+  }
+  .vaern-ark:modal .lag > div {
+    animation: vaern-raekke 0.65s calc(0.4s + var(--n, 0) * 75ms) var(--glid) both;
+  }
+  .vaern-ark:modal .shut {
+    animation: vaern-x 0.6s 0.7s var(--glid) both;
+  }
+  .vaern-ark.lukker {
+    animation:
+      vaern-ud 0.5s var(--vaek) both,
+      vaern-fade-ud 0.5s ease-in both;
+  }
+  .vaern-ark.lukker .vaern {
+    animation: vaern-loeft 0.3s ease-in both;
+  }
+  .vaern-ark.lukker::backdrop {
+    animation: vaern-bd-ud 0.45s ease-in both;
+  }
+}
+@keyframes vaern-ind {
+  from {
+    transform: translate(var(--fx), var(--fy)) scale(0.22) rotate(-10deg);
+  }
+}
+@keyframes vaern-ud {
+  to {
+    transform: translate(var(--fx), var(--fy)) scale(0.22) rotate(-10deg);
+  }
+}
+@keyframes vaern-fade-ud {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vaern-land {
+  from {
+    box-shadow:
+      0 26px 50px -18px rgba(43, 29, 20, 0.45),
+      0 0 0 var(--ink);
+  }
+  to {
+    box-shadow:
+      0 0 0 0 rgba(43, 29, 20, 0),
+      6px 6px 0 var(--ink);
+  }
+}
+@keyframes vaern-loeft {
+  to {
+    box-shadow:
+      0 26px 50px -18px rgba(43, 29, 20, 0.45),
+      0 0 0 var(--ink);
+  }
+}
+@keyframes vaern-skriv {
+  from {
+    clip-path: inset(-25% 100% -25% -5%);
+  }
+  to {
+    clip-path: inset(-25% -5% -25% -5%);
+  }
+}
+@keyframes vaern-raekke {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes vaern-x {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-60deg);
+  }
+}
+@keyframes vaern-bd {
+  from {
+    background-color: transparent;
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
+}
+@keyframes vaern-bd-ud {
+  to {
+    background-color: transparent;
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
+}

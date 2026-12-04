@@ -102,15 +102,17 @@ export function clear(node) {
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function withTransition(update) {
-  if (!document.startViewTransition || calm.matches || document.visibilityState !== 'visible') {
-    return Promise.resolve(update());
-  }
-  let result;
-  const view = document.startViewTransition(() => {
-    result = update();
-  });
-  view.ready.catch(() => {});
-  view.finished.catch(() => {});
-  return view.updateCallbackDone.then(() => result);
+export function leave(node, rename = {}) {
+  if (calm.matches || !node?.isConnected) return;
+  const ghost = node.cloneNode(true);
+  for (const part of [ghost, ...ghost.querySelectorAll('[id]')]) part.removeAttribute('id');
+  for (const name of ['role', 'aria-live', 'aria-modal', 'aria-labelledby']) ghost.removeAttribute(name);
+  for (const [from, to] of Object.entries(rename)) ghost.classList.replace(from, to);
+  ghost.classList.add('vaek');
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  const drop = () => ghost.remove();
+  ghost.addEventListener('animationend', event => event.target === ghost && drop());
+  setTimeout(drop, 700);
+  node.after(ghost);
 }

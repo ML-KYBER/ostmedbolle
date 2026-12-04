@@ -2894,3 +2894,90 @@ footer {
     backdrop-filter: none;
   }
 }
+@property --hul {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+html:is(.ost-ind, .ost-ud)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at var(--hx, 50%) var(--hy, 46%),
+      #2b1d14 calc(var(--hul) + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(
+      circle at 16% 20%,
+      #2b1d14 calc(var(--hul) * 0.62 + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(
+      circle at 84% 16%,
+      #2b1d14 calc(var(--hul) * 0.7 + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(
+      circle at 22% 82%,
+      #2b1d14 calc(var(--hul) * 0.74 + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(
+      circle at 80% 78%,
+      #2b1d14 calc(var(--hul) * 0.66 + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(circle at 66% 62%, #f2a12c 5vmin, transparent 0),
+    radial-gradient(circle at 34% 38%, #f2a12c 3vmin, transparent 0),
+    radial-gradient(circle at 56% 88%, #f2a12c 3.6vmin, transparent 0),
+    radial-gradient(circle at 90% 46%, #f2a12c 2.4vmin, transparent 0),
+    radial-gradient(circle at 8% 56%, #f2a12c 3.4vmin, transparent 0),
+    radial-gradient(circle at 40% 8%, #f2a12c 2vmin, transparent 0),
+    #ffb43f;
+  mask:
+    radial-gradient(circle at var(--hx, 50%) var(--hy, 46%), transparent var(--hul), #000 0),
+    radial-gradient(circle at 16% 20%, transparent calc(var(--hul) * 0.62), #000 0),
+    radial-gradient(circle at 84% 16%, transparent calc(var(--hul) * 0.7), #000 0),
+    radial-gradient(circle at 22% 82%, transparent calc(var(--hul) * 0.74), #000 0),
+    radial-gradient(circle at 80% 78%, transparent calc(var(--hul) * 0.66), #000 0);
+  mask-composite: intersect;
+}
+html.ost-ud::after {
+  animation: ost-luk 0.5s cubic-bezier(0.55, 0, 0.45, 1) both;
+}
+html.ost-ind::after {
+  animation: ost-aabn 0.8s cubic-bezier(0.7, 0, 0.2, 1) 0.15s both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .noegle svg {
+    transition: rotate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  html.ost-ud .noegle svg {
+    rotate: -90deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:is(.ost-ind, .ost-ud)::after {
+    content: none;
+  }
+}
+@keyframes ost-luk {
+  from {
+    --hul: var(--fra, 80vmax);
+  }
+  to {
+    --hul: 0px;
+  }
+}
+@keyframes ost-aabn {
+  from {
+    --hul: 0px;
+  }
+  to {
+    --hul: var(--fra, 80vmax);
+  }
+}

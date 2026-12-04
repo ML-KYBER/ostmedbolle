@@ -1,4 +1,4 @@
-import { h, icon, clear, withTransition } from './dom.js';
+import { h, icon, clear, leave } from './dom.js';
 import { state, subscribe, update } from './state.js';
 
 const ROWS = [
@@ -31,7 +31,6 @@ let mounted = [];
 let toastTimer = 0;
 let toastCount = 0;
 let openSheet = null;
-let swiped = false;
 
 const byId = id => document.getElementById(id);
 
@@ -186,8 +185,7 @@ export function navigate(hash) {
   }
   if (location.hash === target) return render(true);
   location.hash = target;
-  shownHash = location.hash;
-  return withTransition(render);
+  return render();
 }
 
 export function setActionBar(node) {
@@ -204,9 +202,9 @@ function hideToast() {
   clear(byId('toast'));
 }
 
-function fadeToast(mine) {
-  clearInterval(toastTimer);
-  withTransition(() => mine === toastCount && hideToast());
+function fadeToast() {
+  leave(byId('toast'));
+  hideToast();
 }
 
 export function notify(text, { undo } = {}) {
@@ -215,7 +213,7 @@ export function notify(text, { undo } = {}) {
   const toast = byId('toast');
   toast.append(h('span', text));
   if (!undo) {
-    toastTimer = setTimeout(() => mine === toastCount && fadeToast(mine), TOAST_MS);
+    toastTimer = setTimeout(() => mine === toastCount && fadeToast(), TOAST_MS);
     return hideToast;
   }
   const deadline = Date.now() + UNDO_SECONDS * 1000;
@@ -242,7 +240,7 @@ export function notify(text, { undo } = {}) {
   toast.append(button, counter);
   toastTimer = setInterval(() => {
     const left = Math.ceil((deadline - Date.now()) / 1000);
-    if (left <= 0) fadeToast(mine);
+    if (left <= 0) fadeToast();
     else counter.textContent = String(left);
   }, 250);
   return hideToast;
@@ -320,14 +318,14 @@ export function confirmSheet({ title, text, action }) {
     function close(result) {
       document.removeEventListener('keydown', onKey, true);
       for (const part of guarded) part?.removeAttribute('inert');
+      leave(dim);
+      leave(sheet, { ark: 'ark-vaek' });
+      dim.remove();
+      sheet.remove();
       openSheet = null;
-      withTransition(() => {
-        dim.remove();
-        sheet.remove();
-        if (opener instanceof HTMLElement && opener.isConnected)
-          opener.focus({ preventScroll: true });
-        resolve(result);
-      });
+      if (opener instanceof HTMLElement && opener.isConnected)
+        opener.focus({ preventScroll: true });
+      resolve(result);
     }
     openSheet = close;
     for (const part of guarded) part?.setAttribute('inert', '');
@@ -423,17 +421,7 @@ export function startShell() {
     paintMember();
     paintStatus();
   });
-  addEventListener('popstate', event => {
-    swiped = event.hasUAVisualTransition === true;
-  });
-  addEventListener('hashchange', () => {
-    const instant = swiped;
-    swiped = false;
-    if (location.hash === shownHash) return;
-    shownHash = location.hash;
-    if (instant) render();
-    else withTransition(render);
-  });
+  addEventListener('hashchange', () => location.hash !== shownHash && render());
   wide.addEventListener('change', () => render(false, true));
   document.addEventListener('keydown', onKey);
   document.addEventListener('click', onClick);
