@@ -1,0 +1,301 @@
+:root {
+  --fjeder: cubic-bezier(0.3, 1.6, 0.5, 1);
+  --glid: cubic-bezier(0.16, 1, 0.3, 1);
+  --vaek: cubic-bezier(0.64, 0, 0.78, 0);
+}
+.ark,
+.daemper {
+  view-transition-name: match-element;
+}
+.ark {
+  view-transition-class: ark;
+}
+.daemper {
+  view-transition-class: daemper;
+}
+.toast:not(:empty) {
+  view-transition-name: toast;
+}
+::view-transition {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.2s;
+  }
+  ::view-transition-old(*.ark):only-child {
+    animation: ark-ud 0.22s var(--vaek) both;
+  }
+  ::view-transition-old(*.daemper):only-child {
+    animation-duration: 0.22s;
+  }
+  ::view-transition-old(toast):only-child {
+    animation: toast-ud 0.24s var(--vaek) both;
+  }
+  [data-skaerm] > *,
+  body[data-klar] .login-top > *,
+  body[data-klar] .vaern,
+  .handling > * {
+    animation: rejs 0.34s var(--glid) backwards;
+  }
+  [data-skaerm] > :nth-child(2),
+  body[data-klar] .login-top > :nth-child(2),
+  .handling > :nth-child(2) {
+    animation-delay: 0.04s;
+  }
+  [data-skaerm] > :nth-child(3),
+  body[data-klar] .login-top > :nth-child(3) {
+    animation-delay: 0.08s;
+  }
+  [data-skaerm] > :nth-child(n + 4),
+  body[data-klar] .login-top > :nth-child(n + 4),
+  body[data-klar] .vaern {
+    animation-delay: 0.12s;
+  }
+  body[data-klar] .login-top > .logo {
+    animation: hop 0.6s var(--fjeder) backwards;
+  }
+  :is(.raekker, .log) > li,
+  body[data-klar] .lag > div,
+  .tid-raekke,
+  .besog-ret {
+    animation: rejs-lidt 0.3s var(--glid) backwards;
+  }
+  :is(.raekker, .log, .lag) > :nth-child(2) {
+    animation-delay: 0.03s;
+  }
+  :is(.raekker, .log, .lag) > :nth-child(3) {
+    animation-delay: 0.06s;
+  }
+  :is(.raekker, .log, .lag) > :nth-child(4) {
+    animation-delay: 0.09s;
+  }
+  :is(.raekker, .log, .lag) > :nth-child(5) {
+    animation-delay: 0.12s;
+  }
+  :is(.raekker, .log, .lag) > :nth-child(n + 6) {
+    animation-delay: 0.15s;
+  }
+  .m {
+    animation: klistre 0.5s var(--fjeder) backwards;
+  }
+  .m:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  .m:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+  .m:nth-child(n + 4) {
+    animation-delay: 0.15s;
+  }
+  .chip[aria-pressed='true'],
+  .seg [aria-current],
+  .faner [aria-current] i,
+  .side-nav [aria-current] .ik,
+  .trin .nu i,
+  .bollevalg :is(.valgt, [aria-pressed='true']) img,
+  .valg .rad.valgt .bolle,
+  .ok {
+    animation: pop 0.45s var(--fjeder);
+  }
+  .ok.graa {
+    animation-name: pop-graa;
+  }
+  .ok.roed {
+    animation-name: pop-roed;
+  }
+  .naal {
+    animation: stik 0.6s var(--fjeder) 0.15s backwards;
+  }
+  .tom-kort img {
+    animation: hop 0.6s var(--fjeder) 0.1s backwards;
+  }
+  .ark {
+    animation-duration: 0.42s;
+    animation-timing-function: var(--fjeder);
+  }
+  .toast:not(:empty) {
+    animation-duration: 0.45s;
+    animation-timing-function: var(--fjeder);
+  }
+  .btn,
+  .chip,
+  .m,
+  .btn .ik,
+  .side-nav .ik,
+  .side-logo .logo,
+  .faner i,
+  .faner .plus,
+  .faner .plus .ik,
+  .rad :is(.bolle, .ikon),
+  .rad > .ik:last-child,
+  .bollevalg img,
+  .tom-kort img {
+    transition:
+      transform 0.35s var(--fjeder),
+      rotate 0.4s var(--fjeder),
+      scale 0.4s var(--fjeder),
+      translate 0.35s var(--fjeder),
+      box-shadow 0.35s var(--fjeder),
+      background-color 0.2s;
+  }
+  .b img:last-child {
+    transition: clip-path 0.3s var(--glid);
+  }
+  .kontakt {
+    transition: background-color 0.25s;
+  }
+  .kontakt::after {
+    transition: transform 0.4s var(--fjeder);
+  }
+  .felt :is(input, textarea),
+  .vaelg {
+    transition: box-shadow 0.3s var(--fjeder);
+  }
+  .felt :is(input, textarea):focus,
+  .vaelg:focus-visible {
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .soeg {
+    transition:
+      transform 0.3s var(--fjeder),
+      box-shadow 0.3s var(--fjeder);
+  }
+  .soeg:focus-within {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .link {
+    transition:
+      text-underline-offset 0.35s var(--fjeder),
+      text-decoration-color 0.2s;
+  }
+  @media (hover: hover) {
+    .btn:not(:disabled):hover .ik {
+      rotate: -8deg;
+      scale: 1.12;
+    }
+    #ny-knap:hover .ik,
+    .faner .plus:hover .ik {
+      rotate: 90deg;
+    }
+    .faner .plus:hover {
+      rotate: 5deg;
+      scale: 1.05;
+    }
+    .chip:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .side-nav a:hover .ik {
+      rotate: -10deg;
+      scale: 1.12;
+    }
+    .side-logo:hover .logo {
+      rotate: -10deg;
+      scale: 1.06;
+    }
+    :is(a, button).rad:hover :is(.bolle, .ikon) {
+      rotate: -6deg;
+      scale: 1.08;
+    }
+    a.rad:hover > .ik:last-child {
+      translate: 0.25rem 0;
+    }
+    .bollevalg button:hover img {
+      rotate: -8deg;
+      scale: 1.1;
+    }
+    .m:nth-child(odd):hover {
+      rotate: 2.2deg;
+    }
+    .m:nth-child(even):hover {
+      rotate: -2.2deg;
+    }
+    .tom-kort:hover img {
+      rotate: 8deg;
+    }
+    .link:hover {
+      text-underline-offset: 6px;
+      text-decoration-color: var(--orange-dark);
+    }
+  }
+  .btn:active,
+  .chip:active {
+    transition-duration: 0.06s;
+  }
+  .btn:not(:disabled):active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .chip:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+  .faner a:active i,
+  .faner .plus:active,
+  :is(a, button).rad:active :is(.bolle, .ikon),
+  .bollevalg button:active img {
+    scale: 0.88;
+    transition-duration: 0.06s;
+  }
+}
+@keyframes rejs {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+@keyframes rejs-lidt {
+  from {
+    opacity: 0;
+    translate: 0 0.4rem;
+  }
+}
+@keyframes klistre {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+@keyframes pop {
+  from {
+    scale: 0.8;
+  }
+}
+@keyframes pop-graa {
+  from {
+    scale: 0.8;
+  }
+}
+@keyframes pop-roed {
+  from {
+    scale: 0.8;
+  }
+}
+@keyframes hop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    rotate: -14deg;
+  }
+}
+@keyframes stik {
+  from {
+    opacity: 0;
+    translate: 0 -1.6rem;
+  }
+}
+@keyframes ark-ud {
+  to {
+    opacity: 0;
+    translate: 0 1.6rem;
+  }
+}
+@keyframes toast-ud {
+  to {
+    opacity: 0;
+    translate: 0 -1.4rem;
+  }
+}

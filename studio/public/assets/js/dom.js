@@ -99,3 +99,18 @@ export function clear(node) {
   node.replaceChildren();
   return node;
 }
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+export function withTransition(update) {
+  if (!document.startViewTransition || calm.matches || document.visibilityState !== 'visible') {
+    return Promise.resolve(update());
+  }
+  let result;
+  const view = document.startViewTransition(() => {
+    result = update();
+  });
+  view.ready.catch(() => {});
+  view.finished.catch(() => {});
+  return view.updateCallbackDone.then(() => result);
+}
