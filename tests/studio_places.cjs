@@ -122,6 +122,7 @@ function seed(server) {
 async function api(server, handling, query = '', body = null) {
   const init = { headers: { 'Sec-Fetch-Site': 'same-origin', Cookie: `studio=${server.token}` } };
   if (body) {
+    renewSession(server);
     init.method = 'POST';
     init.headers.Origin = server.base;
     init.headers['Content-Type'] = 'application/json';
@@ -157,9 +158,16 @@ async function newPage(browser, server, counters, viewport = { width: 1280, heig
   const context = await browser.newContext({ viewport });
   await context.addCookies([{ name: 'studio', value: server.token, url: server.base }]);
   const page = await context.newPage();
+  page.setDefaultTimeout(6000);
   const problems = [];
   const dialogs = [];
-  page.on('console', message => message.type() === 'error' && problems.push(message.text()));
+  page.on(
+    'console',
+    message =>
+      message.type() === 'error' &&
+      !/status of 40[39]/.test(message.text()) &&
+      problems.push(message.text()),
+  );
   page.on('pageerror', error => problems.push(`pageerror ${error.message}`));
   page.on('requestfailed', request => problems.push(`failed ${request.url()}`));
   page.on('response', response => {
@@ -373,7 +381,10 @@ async function fieldsSuite(engine, server, page, id) {
       await poll(async () => (await byLabel(page, 'Navn').inputValue()) === 'Rondo'),
     );
     await bad('Navn', '   ');
-    await bad('Navn', 'x'.repeat(61));
+    check(
+      'name: the field stops at 60 characters',
+      (await byLabel(page, 'Navn').getAttribute('maxlength')) === '60',
+    );
   });
 
   await step(`${engine}: district`, async () => {
@@ -410,9 +421,12 @@ async function fieldsSuite(engine, server, page, id) {
     check('bun: saved', await poll(async () => (await place(server, id)).bun === 4));
     check(
       'bun: marked pressed',
-      (await editor(page)
-        .getByRole('button', { name: 'Bolle 4', exact: true })
-        .getAttribute('aria-pressed')) === 'true',
+      await poll(
+        async () =>
+          (await editor(page)
+            .getByRole('button', { name: 'Bolle 4', exact: true })
+            .getAttribute('aria-pressed')) === 'true',
+      ),
     );
     check(
       'bun: the card shows it',
@@ -518,6 +532,8 @@ async function fieldsSuite(engine, server, page, id) {
 async function hoursSuite(engine, server, page, id) {
   const day = name => editor(page).getByLabel(name, { exact: true });
   await step(`${engine}: opening hours`, async () => {
+    await open(page, server, `#sted/${id}`);
+    await ready(page, id);
     check('hours: Monday starts closed', (await hoursOf(server, id))[0].length === 0);
     check('hours: three modes', (await editor(page).locator('.tider-ret .chip').count()) === 3);
     await editor(page).getByRole('button', { name: 'Åbn mandag', exact: true }).click();
@@ -627,8 +643,8 @@ async function hoursSuite(engine, server, page, id) {
       'hours: one row of fields for all days',
       (await editor(page).locator('.dag-blok').count()) === 1,
     );
-    await day('Alle dage fra').fill('09.00');
-    await day('Alle dage fra').blur();
+    await day('alle dage fra').fill('09.00');
+    await day('alle dage fra').blur();
     check(
       'hours: editing the shared row changes every day',
       await poll(async () => (await hoursOf(server, id)).every(item => item[0][0] === 540)),
@@ -660,6 +676,502 @@ async function hoursSuite(engine, server, page, id) {
   });
 }
 
+async function visitsSuite(engine, server, page, id) {
+  await step(`${engine}: visits`, async () => {
+    await open(page, server, `#sted/${id}`);
+    await ready(page, id);
+    const rows = editor(page).locator('.besog-liste > li');
+    check('visits: both listed', (await rows.count()) === 2);
+    const first = rows.nth(0);
+    const panel = first.locator('.besog-ret');
+    check('visits: closed at first', !(await panel.isVisible()));
+    await first.locator('button.rad').click();
+    check('visits: a click opens the visit', await panel.isVisible());
+    check(
+      'visits: aria-expanded follows',
+      (await first.locator('button.rad').getAttribute('aria-expanded')) === 'true',
+    );
+    const visit = async () => (await place(server, id)).besog[0];
+    const mark = (label, value) =>
+      step(`${engine}: visit ${label} ${value} is refused`, async () => {
+        const field = panel.getByLabel(label, { exact: true });
+        const before = (await visit()).rev;
+        await field.fill(value);
+        await field.blur();
+        check(
+          `visit ${label} ${value}: marked invalid`,
+          (await field.getAttribute('aria-invalid')) === 'true',
+        );
+        check(`visit ${label} ${value}: nothing saved`, (await visit()).rev === before);
+      });
+    await panel.getByLabel('Dato', { exact: true }).fill('2023-11-28');
+    await panel.getByLabel('Dato', { exact: true }).blur();
+    check('visit: date saved', await poll(async () => (await visit()).dato === '2023-11-28'));
+    await mark('Dato', '2999-01-01');
+    await panel.locator('[role="slider"][aria-label="Bollen"] .b').nth(2).click();
+    check('visit: a grade saved', await poll(async () => (await visit()).bolle === 3));
+    const after = await visit();
+    check(
+      'visit: the row shows the new BMO score',
+      await poll(
+        async () =>
+          (await first.locator('button.rad .pille').innerText()) ===
+          String(after.bmo.toFixed(1)).replace('.', ','),
+      ),
+      `${after.bmo} ${await first.locator('button.rad .pille').innerText()}`,
+    );
+    check(
+      'visit: the score line follows',
+      (await panel.locator('.visit-score').innerText()).includes(
+        String(after.bmo.toFixed(1)).replace('.', ','),
+      ),
+    );
+    await panel.getByLabel('Bolle med ost', { exact: true }).fill('36,5');
+    await panel.getByLabel('Bolle med ost', { exact: true }).blur();
+    check('visit: price saved', await poll(async () => (await visit()).pris === 36.5));
+    await mark('Bolle med ost', 'x');
+    await mark('Bolle med ost', '12,345');
+    await panel.getByLabel('Med kaffe og sødt', { exact: true }).fill('');
+    await panel.getByLabel('Med kaffe og sødt', { exact: true }).blur();
+    check(
+      'visit: price with coffee cleared',
+      await poll(async () => (await visit()).prisKit === null),
+    );
+    await panel.getByLabel('Ostetype', { exact: true }).fill('Gouda');
+    await panel.getByLabel('Ostetype', { exact: true }).blur();
+    check('visit: cheese type saved', await poll(async () => (await visit()).ostetype === 'Gouda'));
+    await mark('Link til Instagram', 'https://example.com/p/abcde');
+    await panel
+      .getByLabel('Link til Instagram', { exact: true })
+      .fill('instagram.com/p/AbCdEf123/?utm=1');
+    await panel.getByLabel('Link til Instagram', { exact: true }).blur();
+    check(
+      'visit: link normalised',
+      await poll(async () => (await visit()).link === 'https://www.instagram.com/p/AbCdEf123/'),
+    );
+    check(
+      'visit: the note is locked without keys',
+      (await panel.locator('.hemmelig .laast').innerText()).includes('Låst'),
+    );
+    check(
+      'visit: a button offers to unlock',
+      (await panel.getByRole('button', { name: 'Lås op' }).count()) === 1,
+    );
+    const cardLater = editor(page).locator('.sted-c .offentlig .tidl');
+    check('visit: the card shows the older visit', (await cardLater.count()) === 1);
+    await panel.getByRole('button', { name: 'Skjul', exact: true }).click();
+    check('visit: hidden', await poll(async () => (await visit()).skjult === 1));
+    check(
+      'visit: the row shows the badge',
+      await poll(async () => await first.locator('button.rad .tag').isVisible()),
+    );
+    check(
+      'visit: the card drops the hidden visit',
+      await poll(async () => (await cardLater.count()) === 0),
+    );
+    await undo(page);
+    check('visit: hide undone', await poll(async () => (await visit()).skjult === 0));
+    check(
+      'visit: the card shows it again',
+      await poll(async () => (await cardLater.count()) === 1),
+    );
+    await panel.getByRole('button', { name: 'Slet', exact: true }).click();
+    const sheet = page.getByRole('dialog');
+    check('visit: delete asks first', await sheet.isVisible());
+    check('visit: the sheet names what goes', (await sheet.innerText()).includes('papirkurven'));
+    await sheet.getByRole('button', { name: 'Slet', exact: true }).click();
+    check('visit: deleted', await poll(async () => (await place(server, id)).besog.length === 1));
+    check(
+      'visit: the row goes',
+      await poll(async () => (await editor(page).locator('.besog-liste > li').count()) === 1),
+    );
+    const bin = (await api(server, 'papirkurv')).ting;
+    check(
+      'visit: it is in the bin',
+      bin.some(item => item.type === 'besoeg'),
+      JSON.stringify(bin),
+    );
+  });
+}
+
+async function scriptSuite(engine, server, page) {
+  await step(`${engine}: a name with markup stays text`, async () => {
+    const name = '<img src=x onerror=alert(1)>';
+    const made = await api(server, 'sted-gem', '', {
+      sted: { navn: name, by: '<b>Test</b>', lat: 55.7, lon: 12.5, bun: 2 },
+    });
+    check('markup: the place was made', Boolean(made.sted?.id), JSON.stringify(made));
+    await api(server, 'besoeg-gem', '', {
+      sted: made.sted.id,
+      besoeg: {
+        dato: '2024-01-02',
+        bolle: 4,
+        smor: 4,
+        ost: 4,
+        kaffe: 4,
+        sodt: 4,
+        ostetype: '<script>alert(2)</script>',
+      },
+    });
+    await open(page, server, '#steder');
+    await list(page).locator(`a.rad[data-id="${made.sted.id}"]`).waitFor();
+    check(
+      'markup: the list shows the text',
+      (await list(page).locator(`a.rad[data-id="${made.sted.id}"] .navn`).innerText()) === name,
+    );
+    check(
+      'markup: the district shows as text',
+      (await list(page).locator(`a.rad[data-id="${made.sted.id}"] .sub`).innerText()).startsWith(
+        '<b>Test</b>',
+      ),
+    );
+    await open(page, server, `#sted/${made.sted.id}`);
+    await ready(page, made.sted.id);
+    check(
+      'markup: the heading shows the text',
+      (await editor(page).locator('h1').innerText()) === name,
+    );
+    check(
+      'markup: the name field holds the text',
+      (await byLabel(page, 'Navn').inputValue()) === name,
+    );
+    check(
+      'markup: the card shows the text',
+      (await editor(page).locator('.o-navn').innerText()) === name,
+    );
+    await editor(page).locator('.besog-liste button.rad').click();
+    check(
+      'markup: the cheese type holds the text',
+      (await editor(page).getByLabel('Ostetype', { exact: true }).inputValue()) ===
+        '<script>alert(2)</script>',
+    );
+    check(
+      'markup: no element was made from it',
+      (await page.locator('img[src="x"], #indhold script, #indhold b:text-is("Test")').count()) ===
+        0,
+    );
+    await editor(page).getByRole('button', { name: 'Slet', exact: true }).last().click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Slet', exact: true }).click();
+    await page.waitForFunction(() => location.hash === '#steder');
+    await open(page, server, '#papirkurv');
+    const row = page.locator('#indhold .raekker .rad .navn', { hasText: 'onerror' });
+    await row.first().waitFor();
+    check('markup: the bin shows the text', (await row.first().innerText()) === name);
+    check(
+      'markup: no element in the bin either',
+      (await page.locator('img[src="x"]').count()) === 0,
+    );
+    const gone = (await api(server, 'papirkurv')).ting.find(item => item.navn === name);
+    await api(server, 'gendan', '', { type: 'sted', id: gone.id });
+    await api(server, 'slet', '', {
+      type: 'sted',
+      id: gone.id,
+      rev: (await place(server, gone.id)).rev,
+    });
+  });
+}
+
+async function deleteSuite(engine, server, page, counters) {
+  const find = async name => (await api(server, 'steder')).steder.find(item => item.navn === name);
+  const remove = async () => {
+    await editor(page).getByRole('button', { name: 'Slet', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Slet', exact: true }).click();
+  };
+  await step(`${engine}: delete with a fresh Face ID`, async () => {
+    const target = await find('Goose Deli');
+    await open(page, server, `#sted/${target.id}`);
+    await ready(page, target.id);
+    const before = counters.renewals;
+    await editor(page).getByRole('button', { name: 'Slet', exact: true }).click();
+    const sheet = page.getByRole('dialog');
+    check(
+      'delete: the sheet asks first',
+      (await sheet.getByRole('heading').innerText()).includes('Goose Deli'),
+    );
+    check('delete: nothing is deleted yet', Boolean(await find('Goose Deli')));
+    await sheet.getByRole('button', { name: 'Annuller', exact: true }).click();
+    check(
+      'delete: cancel keeps the place',
+      Boolean(await find('Goose Deli')) && (await page.getByRole('dialog').count()) === 0,
+    );
+    await remove();
+    check('delete: the place left the list', await poll(async () => !(await find('Goose Deli'))));
+    check(
+      'delete: no Face ID was asked for while fresh',
+      counters.renewals === before,
+      `${counters.renewals} ${before}`,
+    );
+    await page.waitForFunction(() => location.hash === '#steder');
+    check('delete: the member lands on Steder', true);
+    const bin = (await api(server, 'papirkurv')).ting.find(item => item.navn === 'Goose Deli');
+    check(
+      'delete: it is in the bin with 30 days',
+      bin?.type === 'sted' && bin.dage === 30,
+      JSON.stringify(bin),
+    );
+    check(
+      'delete: the list row is gone',
+      await poll(
+        async () => (await list(page).locator(`a.rad[data-id="${target.id}"]`).count()) === 0,
+      ),
+    );
+    check(
+      'delete: the toast says where it went',
+      (await toast(page).innerText()).includes('papirkurven'),
+    );
+    await undo(page);
+    check('delete: undo brings it back', await poll(async () => Boolean(await find('Goose Deli'))));
+    check(
+      'delete: the row is back',
+      await poll(
+        async () => (await list(page).locator(`a.rad[data-id="${target.id}"]`).count()) === 1,
+      ),
+    );
+  });
+  await step(`${engine}: delete with a stale Face ID`, async () => {
+    clockBy(server, 700);
+    const target = await find('Il Buco');
+    await open(page, server, `#sted/${target.id}`);
+    await ready(page, target.id);
+    const before = counters.renewals;
+    await remove();
+    check(
+      'delete stale: the place left the list',
+      await poll(async () => !(await find('Il Buco'))),
+    );
+    check(
+      'delete stale: one Face ID round',
+      counters.renewals === before + 1,
+      `${counters.renewals} ${before}`,
+    );
+  });
+  await step(`${engine}: a save with a stale Face ID`, async () => {
+    clockBy(server, 1400);
+    const target = await find('Rondo');
+    await open(page, server, `#sted/${target.id}`);
+    await ready(page, target.id);
+    const before = counters.renewals;
+    await edit(page, 'Navn', 'Rondo igen');
+    check(
+      'save stale: the save landed',
+      await poll(async () => (await place(server, target.id)).navn === 'Rondo igen'),
+    );
+    check(
+      'save stale: one Face ID round',
+      counters.renewals === before + 1,
+      `${counters.renewals} ${before}`,
+    );
+    await edit(page, 'Navn', 'Rondo');
+    check(
+      'save stale: the next save asks for nothing',
+      (await poll(async () => (await place(server, target.id)).navn === 'Rondo')) &&
+        counters.renewals === before + 1,
+    );
+  });
+}
+
+async function binSuite(engine, server, page) {
+  await step(`${engine}: Papirkurv`, async () => {
+    await open(page, server, '#papirkurv');
+    const rows = page.locator('#indhold [data-skaerm="papirkurv"] .raekker .rad');
+    await rows.first().waitFor();
+    const bin = (await api(server, 'papirkurv')).ting;
+    check(
+      'bin: a row per thing',
+      (await rows.count()) === bin.length,
+      `${await rows.count()} ${bin.length}`,
+    );
+    check(
+      'bin: the badge shows the days left',
+      (await rows.first().locator('.dage b').innerText()) === '30',
+    );
+    check(
+      'bin: a place says how many reviews',
+      (await page.locator('#indhold .raekker .sub', { hasText: 'Sted' }).count()) >= 1,
+    );
+    const visitRow = rows.filter({ hasText: 'Anmeldelse,' });
+    check('bin: the deleted visit is listed', (await visitRow.count()) === 1);
+    await visitRow.getByRole('button', { name: /^Gendan/ }).click();
+    check(
+      'bin: the visit is back on its place',
+      await poll(async () =>
+        (await api(server, 'papirkurv')).ting.every(item => item.type !== 'besoeg'),
+      ),
+    );
+    check(
+      'bin: the row leaves the list',
+      await poll(async () => (await rows.count()) === bin.length - 1),
+    );
+    check(
+      'bin: the toast offers undo',
+      (await page.locator('#toast button', { hasText: 'Fortryd' }).count()) === 1,
+    );
+    await undo(page);
+    check(
+      'bin: undo puts it back',
+      await poll(async () =>
+        (await api(server, 'papirkurv')).ting.some(item => item.type === 'besoeg'),
+      ),
+    );
+    await rows
+      .filter({ hasText: 'Anmeldelse,' })
+      .getByRole('button', { name: /^Gendan/ })
+      .click();
+    await poll(async () =>
+      (await api(server, 'papirkurv')).ting.every(item => item.type !== 'besoeg'),
+    );
+    const left = (await api(server, 'papirkurv')).ting.filter(item => item.type === 'sted');
+    check('bin: places are waiting', left.length >= 1);
+    for (const thing of left) {
+      await rows
+        .filter({ hasText: thing.navn })
+        .getByRole('button', { name: /^Gendan/ })
+        .click();
+      check(
+        'bin: a place is restored',
+        await poll(async () =>
+          (await api(server, 'steder')).steder.some(item => item.id === thing.id),
+        ),
+      );
+    }
+    check(
+      'bin: empty says so',
+      await poll(async () => (await page.locator('#indhold .raekker .tom').count()) === 1),
+    );
+  });
+}
+
+const AUTHENTICATOR = {
+  protocol: 'ctap2',
+  ctap2Version: 'ctap2_1',
+  transport: 'internal',
+  hasResidentKey: true,
+  hasUserVerification: true,
+  isUserVerified: true,
+  hasPrf: true,
+  automaticPresenceSimulation: true,
+};
+
+async function faceIdCase() {
+  const server = await startServer();
+  const browser = await chromium.launch();
+  try {
+    seed(server);
+    const invite = spawnSync(
+      'php',
+      [path.join(build, 'app', 'studio_admin.php'), 'inviter', 'Test B'],
+      {
+        env: server.env,
+        encoding: 'utf8',
+      },
+    );
+    const code = /#invit=([A-Za-z0-9_-]{43})/.exec(invite.stdout)?.[1];
+    check('face id: the invite link is made', Boolean(code), invite.stdout);
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await context.newPage();
+    page.setDefaultTimeout(10000);
+    const problems = [];
+    page.on('pageerror', error => problems.push(`pageerror ${error.message}`));
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('WebAuthn.enable');
+    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: AUTHENTICATOR });
+    await page.goto(`${server.base}/#invit=${code}`);
+    await page.waitForSelector('#invit:not([hidden])', { timeout: 10000 });
+    await page.click('#invit-knap');
+    await page.waitForSelector('body[data-vis="app"]', { timeout: 15000 });
+    await page.waitForSelector('body[data-klar]');
+    const rondo = (await api(server, 'steder')).steder.find(item => item.navn === 'Rondo').id;
+    const sheet = page.locator('.trin-ark');
+    const openVisit = async () => {
+      await page.goto(`${server.base}/#sted/${rondo}`);
+      await ready(page, rondo);
+      await editor(page).locator('.besog-liste > li').first().locator('button.rad').click();
+    };
+
+    await step('face id: a private note is sealed and kept', async () => {
+      await openVisit();
+      const area = editor(page).getByLabel('Privat note', { exact: true });
+      await area.waitFor();
+      check('face id: the note area is open when unlocked', await area.isEnabled());
+      await area.fill('Mit private notat');
+      await area.blur();
+      check(
+        'face id: the note is on the server as a sealed envelope',
+        await poll(async () => {
+          const note = (await place(server, rondo)).besog[0].note;
+          return typeof note === 'string' && note.length > 20 && !note.includes('private');
+        }),
+      );
+      check(
+        'face id: the toast says the note is saved',
+        (await toast(page).innerText()).includes('Noten gemt'),
+      );
+    });
+
+    await step('face id: a stale Face ID opens the sheet, cancel keeps the value', async () => {
+      clockBy(server, 400);
+      await edit(page, 'Navn', 'Rondo Face');
+      await sheet.waitFor();
+      check(
+        'face id: the sheet asks',
+        (await sheet.locator('h2').innerText()) === 'Bekræft med Face ID',
+      );
+      await sheet.getByRole('button', { name: 'Annuller' }).click();
+      check(
+        'face id: the message says it plainly',
+        await poll(async () =>
+          (await toast(page).innerText()).includes('Face ID blev ikke bekræftet'),
+        ),
+        await toast(page).innerText(),
+      );
+      check(
+        'face id: the old value is back in the field',
+        (await byLabel(page, 'Navn').inputValue()) === 'Rondo',
+      );
+      check('face id: nothing was saved', (await place(server, rondo)).navn === 'Rondo');
+      await edit(page, 'Navn', 'Rondo Face');
+      await sheet.waitFor();
+      await sheet.getByRole('button', { name: 'Brug Face ID' }).click();
+      check(
+        'face id: the save lands after the virtual authenticator answers',
+        await poll(async () => (await place(server, rondo)).navn === 'Rondo Face'),
+      );
+      check('face id: the sheet closes', await poll(async () => (await sheet.count()) === 0));
+      await edit(page, 'Navn', 'Rondo');
+      check(
+        'face id: the next save asks for nothing',
+        (await poll(async () => (await place(server, rondo)).navn === 'Rondo')) &&
+          (await sheet.count()) === 0,
+      );
+    });
+
+    await step('face id: after a reload the note is locked until Lås op', async () => {
+      await page.reload();
+      await page.waitForSelector('body[data-klar]');
+      await ready(page, rondo);
+      await editor(page).locator('.besog-liste > li').first().locator('button.rad').click();
+      const locked = editor(page).locator('.hemmelig .laast');
+      await locked.waitFor();
+      check('face id: locked says so', (await locked.innerText()).includes('Låst'));
+      await editor(page).getByRole('button', { name: 'Lås op' }).click();
+      await sheet.waitFor();
+      await sheet.getByRole('button', { name: 'Brug Face ID' }).click();
+      const area = editor(page).getByLabel('Privat note', { exact: true });
+      await area.waitFor();
+      check(
+        'face id: the note reads back after unlocking',
+        await poll(async () => (await area.inputValue()) === 'Mit private notat'),
+        await area.inputValue(),
+      );
+    });
+    check('face id: no page errors', problems.length === 0, problems.join(' | '));
+    await context.close();
+  } finally {
+    await browser.close();
+    server.stop();
+  }
+}
+
 async function engineRun(name, launcher) {
   const server = await startServer();
   const browser = await launcher.launch();
@@ -671,6 +1183,10 @@ async function engineRun(name, launcher) {
     if (!ONLY || ONLY === 'list') await listSuite(name, server, page);
     if (!ONLY || ONLY === 'fields') await fieldsSuite(name, server, page, rondo);
     if (!ONLY || ONLY === 'hours') await hoursSuite(name, server, page, rondo);
+    if (!ONLY || ONLY === 'visits') await visitsSuite(name, server, page, rondo);
+    if (!ONLY || ONLY === 'script') await scriptSuite(name, server, page);
+    if (!ONLY || ONLY === 'delete') await deleteSuite(name, server, page, counters);
+    if (!ONLY || ONLY === 'bin') await binSuite(name, server, page);
     check(`${name}: no page errors`, problems.length === 0, problems.join(' | '));
     check(`${name}: no dialogs`, dialogs.length === 0, dialogs.join(' | '));
     const violations = await page.evaluate(() => window.violations);
@@ -683,14 +1199,17 @@ async function engineRun(name, launcher) {
 }
 
 async function run() {
-  await engineRun('webkit', webkit);
-  await engineRun('chromium', chromium);
+  if (ONLY !== 'faceid') {
+    await engineRun('webkit', webkit);
+    await engineRun('chromium', chromium);
+  }
+  if (!ONLY || ONLY === 'faceid') await faceIdCase();
   console.log(`ok ${ok}, fail ${fail}`);
   process.exit(fail === 0 ? 0 : 1);
 }
 
 run().catch(error => {
-  console.log(`places test failed: ${error.message}`);
+  console.log(`places test failed: ${error.stack}`);
   console.log(`ok ${ok}, fail ${fail + 1}`);
   process.exit(1);
 });

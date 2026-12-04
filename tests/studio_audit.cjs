@@ -460,8 +460,15 @@ async function keyboardProbe(page) {
       for (let node = el; node && !fixed; node = node.parentElement) {
         fixed = getComputedStyle(node).position === 'fixed';
       }
-      const dx = fixed ? 0 : window.scrollX;
-      const dy = fixed ? 0 : window.scrollY;
+      let dx = fixed ? 0 : window.scrollX;
+      let dy = fixed ? 0 : window.scrollY;
+      if (!fixed) {
+        for (let node = el.parentElement; node; node = node.parentElement) {
+          if (node === document.documentElement || node === document.body) continue;
+          dx += node.scrollLeft;
+          dy += node.scrollTop;
+        }
+      }
       const region = el.closest(
         '.side, #indhold, .faner, #handling, #login, [role="dialog"], dialog',
       );
@@ -664,10 +671,12 @@ async function run() {
           });
           const page = await context.newPage();
           let problems = [];
+          let unknownId = false;
           page.on(
             'console',
             message =>
               message.type() === 'error' &&
+              !(unknownId && message.text().startsWith('Failed to load resource')) &&
               problems.push(`console ${message.text().slice(0, 120)}`),
           );
           page.on('pageerror', error => problems.push(`pageerror ${error.message.slice(0, 120)}`));
@@ -678,6 +687,7 @@ async function run() {
             'response',
             response =>
               response.status() >= 400 &&
+              !(unknownId && response.status() === 404) &&
               problems.push(`http ${response.status()} ${response.url().slice(0, 100)}`),
           );
           await page.addInitScript(value => {
@@ -694,6 +704,7 @@ async function run() {
           for (const screen of only) {
             const hash = ROUTES[screen](ids);
             problems = [];
+            unknownId = Boolean(hash && hash.includes(NO_ID));
             const loggedOut = screen === 'login';
             if (!loggedOut)
               await context.addCookies([{ name: 'studio', value: server.token, url: server.base }]);

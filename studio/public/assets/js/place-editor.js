@@ -21,7 +21,7 @@ const GRADES = [
 ];
 const ADDRESS = /^https:\/\/[A-Za-z0-9][A-Za-z0-9._~:/?#[\]@!$&()*+,;=%-]*$/;
 const INSTAGRAM =
-  /^https?:\/\/(?:www\.)?instagram\.com\/(p|reel)\/([A-Za-z0-9_-]{5,30})(?:[/?#].*)?$/i;
+  /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/(p|reel)\/([A-Za-z0-9_-]{5,30})(?:[/?#].*)?$/i;
 const ZONE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Copenhagen' });
 const comma = value =>
   value === null || value === undefined ? '' : String(value).replace('.', ',');
@@ -129,7 +129,7 @@ function saveVisit(ctx, visit, patch, text) {
 }
 
 function field(ctx, { label, value, read, store, show = comma, attrs = {}, live }) {
-  const input = h('input', { type: 'text', autocomplete: 'off', ...attrs });
+  const input = h('input', { type: 'text', autocomplete: 'off', 'aria-label': label, ...attrs });
   const message = h('small.fejl', { role: 'alert', hidden: true });
   const flag = text => {
     message.textContent = text;
