@@ -40,20 +40,28 @@ export const setupDeepLinks = () => {
   });
 };
 
-const diveCamera = direction => {
+const diveCamera = (direction, light) => {
   if (direction === 'ned') {
-    if (savedCamera) map.easeTo({ ...savedCamera, duration: 1900, easing: t => 1 - (1 - t) ** 3 });
+    if (savedCamera) map.easeTo({ ...savedCamera, duration: light ? 1400 : 1900, easing: t => 1 - (1 - t) ** 3 });
     savedCamera = null;
     return;
   }
   if (!savedCamera) savedCamera = { center: map.getCenter(), zoom: map.getZoom() };
-  const overview = { center: savedCamera.center, zoom: Math.max(savedCamera.zoom - 5.5, 1) };
+  const overview = { center: savedCamera.center, zoom: Math.max(savedCamera.zoom - (light ? 3 : 5.5), 1) };
   map.stop();
-  if (direction === 'hiv') map.easeTo({ ...overview, duration: 1200, easing: t => t * t * t });
+  if (direction === 'hiv') map.easeTo({ ...overview, duration: light ? 900 : 1200, easing: t => t * t * t });
   else map.jumpTo(overview);
 };
 
 export const setupEmbeddedPage = () => {
+  addEventListener(
+    'touchstart',
+    e => {
+      const x = e.touches[0]?.clientX ?? innerWidth / 2;
+      if (x < 24 || x > innerWidth - 24) parent.postMessage('kort-kant', location.origin);
+    },
+    { passive: true, capture: true },
+  );
   query('.hjem').addEventListener('click', e => {
     if (isModifiedClick(e)) return;
     e.preventDefault();
@@ -68,7 +76,7 @@ export const setupEmbeddedPage = () => {
       return;
     }
     if (e.data?.dyk) {
-      diveCamera(e.data.dyk);
+      diveCamera(e.data.dyk, e.data.let === true);
       return;
     }
     if (e.data?.vis === 'stem') {

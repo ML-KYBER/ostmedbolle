@@ -12,6 +12,7 @@ let mapFrame = null,
   mapOpen = false,
   resolveMapReady = null,
   focusButtonOnClose = false,
+  edgeTouchAt = -Infinity,
   queue = Promise.resolve();
 
 const enqueue = task => {
@@ -44,29 +45,30 @@ const fadePortalOut = async (under, done) => {
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-const shouldDive = () => !reducedMotion && !compactLayout.matches;
-
-const tellMap = value => mapFrame?.contentWindow?.postMessage({ dyk: value }, location.origin);
+const tellMap = (value, light) =>
+  mapFrame?.contentWindow?.postMessage({ dyk: value, let: light }, location.origin);
 
 const diveIn = async () => {
-  const buttonCenter = centerOf(mapButton),
-    film = createFilm(),
+  const light = compactLayout.matches,
+    buttonCenter = centerOf(mapButton),
+    film = createFilm(light),
     wasReady = mapFrame.contentDocument?.documentElement.classList.contains('klar');
-  tellMap('op');
-  flyPlane(film, true);
-  const animations = pushPage(buttonCenter, true);
-  await wait(220);
-  const stop = startClouds(film, buttonCenter, true);
-  await Promise.all([waitForMap(), wait(530)]);
+  tellMap('op', light);
+  if (light) mapButton.animate({ scale: [1, 0.9, 1.04] }, { duration: 180, easing: 'ease-out' });
+  flyPlane(film, true, light);
+  const animations = pushPage(buttonCenter, true, light);
+  await wait(light ? 150 : 220);
+  const stop = startClouds(film, buttonCenter, true, light);
+  await Promise.all([waitForMap(), wait(light ? 420 : 530)]);
   resolveMapReady = null;
-  tellMap('op');
-  if (!wasReady) await wait(500);
+  tellMap('op', light);
+  if (!wasReady) await wait(light ? 350 : 500);
   showMapLayer(true);
-  mapLayer.animate({ opacity: [0, 1] }, { duration: 450, easing: 'ease-out' });
-  tellMap('ned');
-  await wait(350);
+  mapLayer.animate({ opacity: [0, 1] }, { duration: light ? 350 : 450, easing: 'ease-out' });
+  tellMap('ned', light);
+  await wait(light ? 250 : 350);
   stop();
-  await wait(1100);
+  await wait(light ? 800 : 1100);
   mapHomeButton()?.animate({ scale: [1.3, 0.9, 1] }, { duration: 450, easing: 'ease-out' });
   await wait(400);
   film.remove();
@@ -74,37 +76,30 @@ const diveIn = async () => {
 };
 
 const diveOut = async () => {
-  const buttonCenter = centerOf(mapButton),
-    film = createFilm();
-  tellMap('hiv');
-  flyPlane(film, false);
-  await wait(300);
-  const stop = startClouds(film, buttonCenter, false);
-  await wait(400);
-  const animations = pushPage(buttonCenter, false);
-  mapLayer.animate({ opacity: [1, 0] }, { duration: 450, easing: 'ease-in' });
+  const light = compactLayout.matches,
+    buttonCenter = centerOf(mapButton),
+    film = createFilm(light);
+  tellMap('hiv', light);
+  flyPlane(film, false, light);
+  await wait(light ? 200 : 300);
+  const stop = startClouds(film, buttonCenter, false, light);
+  await wait(light ? 300 : 400);
+  const animations = pushPage(buttonCenter, false, light);
+  mapLayer.animate({ opacity: [1, 0] }, { duration: light ? 350 : 450, easing: 'ease-in' });
   showMapLayer(false);
   mapOpen = false;
   if (focusButtonOnClose) mapButton.focus({ preventScroll: true });
   focusButtonOnClose = false;
-  await wait(450);
+  await wait(light ? 350 : 450);
   stop();
-  await wait(550);
+  await wait(light ? 400 : 550);
   mapButton.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
-  await wait(820);
+  await wait(light ? 600 : 820);
   film.remove();
   clearPush(animations);
 };
 
 const mapHomeButton = () => mapFrame?.contentDocument?.querySelector('.hjem') || null;
-
-const mapHomeCenter = () => {
-  const home = mapHomeButton();
-  if (!home) return [44, 44];
-  const [x, y] = centerOf(home),
-    frameRect = mapFrame.getBoundingClientRect();
-  return [frameRect.left + x, frameRect.top + y];
-};
 
 const createMapFrame = () => {
   if (mapFrame) return;
@@ -144,77 +139,48 @@ const showMapLayer = on => {
   document.title = on ? 'Bollekortet' : pageTitle;
 };
 
-const openMap = async () => {
+const openMap = async (instant = false) => {
   if (mapOpen) return;
   mapOpen = true;
   createMapFrame();
-  if (shouldDive()) {
-    await diveIn();
-    mapFrame.contentWindow.postMessage('kort-vist', location.origin);
-    mapFrame.focus();
-    return;
-  }
-  const buttonCenter = centerOf(mapButton);
-  if (!reducedMotion) {
-    portal.classList.add('on');
-    await animatePortal(
-      circleClip(0, buttonCenter),
-      circleClip(coverRadius(buttonCenter), buttonCenter),
-      560,
-      'cubic-bezier(.25,0,.2,1)',
-    );
-  }
-  showMapLayer(true);
-  if (!reducedMotion) {
-    await waitForMap();
-    resolveMapReady = null;
-    await animatePortal(
-      circleClip(coverRadius(buttonCenter), buttonCenter),
-      circleClip(0, mapHomeCenter()),
-      700,
-      'cubic-bezier(.65,0,.35,1)',
-    );
-    mapHomeButton()?.animate({ scale: [1.3, 0.9, 1] }, { duration: 450, easing: 'ease-out' });
-  }
+  if (!instant && !reducedMotion) await diveIn();
+  else showMapLayer(true);
   mapFrame.contentWindow.postMessage('kort-vist', location.origin);
   mapFrame.focus();
-  if (!reducedMotion) await fadePortalOut(mapLayer, () => portal.classList.remove('on'));
 };
 
-const closeMap = async () => {
+const closeMap = async (instant = false) => {
   if (!mapOpen) return;
-  if (shouldDive()) return diveOut();
-  const homeCenter = mapHomeCenter();
-  if (!reducedMotion) {
-    portal.classList.add('on');
-    await animatePortal(
-      circleClip(0, homeCenter),
-      circleClip(coverRadius(homeCenter), homeCenter),
-      480,
-      'cubic-bezier(.25,0,.2,1)',
-    );
-  }
+  if (!instant && !reducedMotion) return diveOut();
   showMapLayer(false);
   mapOpen = false;
   if (focusButtonOnClose) mapButton.focus({ preventScroll: true });
   focusButtonOnClose = false;
-  if (!reducedMotion) {
-    const buttonCenter = centerOf(mapButton);
-    await animatePortal(
-      circleClip(coverRadius(homeCenter), homeCenter),
-      circleClip(0, buttonCenter),
-      640,
-      'cubic-bezier(.65,0,.35,1)',
-    );
-    mapButton.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
-    await fadePortalOut(root, () => portal.classList.remove('on'));
-  }
+};
+
+const noteEdgeTouch = x => {
+  if (x < 24 || x > innerWidth - 24) edgeTouchAt = performance.now();
+};
+
+const preloadOnPhones = () => {
+  if (!compactLayout.matches || reducedMotion || navigator.connection?.saveData) return;
+  let calmFor = 0;
+  const check = () => {
+    if (mapFrame) return;
+    calmFor = hero.main.inert || document.visibilityState !== 'visible' ? 0 : calmFor + 1000;
+    if (calmFor >= 3000) createMapFrame();
+    else setTimeout(check, 1000);
+  };
+  addEventListener('load', () => setTimeout(check, 1000), { once: true });
 };
 
 export function setupMapLayer() {
+  preloadOnPhones();
   addEventListener('resize', sendMapInsets);
   mapButton.addEventListener('pointerenter', createMapFrame, { once: true });
   mapButton.addEventListener('focus', createMapFrame, { once: true });
+  mapButton.addEventListener('pointerdown', createMapFrame, { once: true });
+  addEventListener('touchstart', e => noteEdgeTouch(e.touches[0]?.clientX ?? 0), { passive: true, capture: true });
   mapButton.addEventListener('click', e => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -230,10 +196,14 @@ export function setupMapLayer() {
       mapFrame.contentWindow.postMessage({ vis: 'stem' }, location.origin);
     });
   });
-  addEventListener('popstate', e => enqueue(e.state?.kort ? openMap : closeMap));
+  addEventListener('popstate', e => {
+    const swiped = performance.now() - edgeTouchAt < 1200;
+    enqueue(() => (e.state?.kort ? openMap(swiped) : closeMap(swiped)));
+  });
   addEventListener('message', e => {
     if (!mapFrame || e.source !== mapFrame.contentWindow || e.origin !== location.origin) return;
     if (e.data === 'kort-klar' && resolveMapReady) resolveMapReady();
+    if (e.data === 'kort-kant') edgeTouchAt = performance.now();
     if (e.data === 'kort-hjem' || e.data === 'kort-hjem-tast') {
       focusButtonOnClose = e.data === 'kort-hjem-tast';
       if (history.state?.kort) history.back();

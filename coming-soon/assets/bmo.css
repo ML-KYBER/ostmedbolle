@@ -1556,6 +1556,13 @@ footer {
   width: 10rem;
   filter: drop-shadow(3px 3px 0 var(--ink));
 }
+.dyk.let svg {
+  width: 8.5rem;
+}
+.dyk.let .fly {
+  width: 6.5rem;
+  filter: none;
+}
 .fly .o {
   fill: var(--orange);
 }
