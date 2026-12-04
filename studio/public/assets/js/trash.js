@@ -1,6 +1,6 @@
 import { h, icon } from './dom.js';
 import { ApiError, get } from './api-client.js';
-import { CHANGED, commit, failureText } from './places.js';
+import { CHANGED, commit, failureText } from './place-data.js';
 import { notify } from './shell.js';
 
 const SOON_DAYS = 7;
@@ -9,6 +9,13 @@ export function mount(root) {
   let alive = true;
   const list = h('ul.raekker');
   const card = h('div.kort', list);
+  const emptyText = h('p', { role: 'status' });
+  const empty = h(
+    'div.kort.tom-kort',
+    { hidden: true },
+    h('img', { src: '/assets/art/bun-4.svg', alt: '', width: 200, height: 142 }),
+    emptyText,
+  );
   const message = h('p.besked', { role: 'alert', hidden: true });
   const retry = h(
     'button.btn.lille.papir',
@@ -17,7 +24,10 @@ export function mount(root) {
   );
 
   function paintEmpty(text) {
-    list.replaceChildren(h('li.tom', h('p.sub', text)));
+    list.replaceChildren();
+    emptyText.textContent = text;
+    card.hidden = true;
+    empty.hidden = false;
   }
 
   function item(thing) {
@@ -68,7 +78,11 @@ export function mount(root) {
       const { ting } = await get('papirkurv');
       if (!alive) return;
       if (ting.length === 0) paintEmpty('Papirkurven er tom.');
-      else list.replaceChildren(...ting.map(item));
+      else {
+        list.replaceChildren(...ting.map(item));
+        card.hidden = false;
+        empty.hidden = true;
+      }
     } catch (error) {
       if (!alive) return;
       paintEmpty('Papirkurven kunne ikke hentes.');
@@ -86,6 +100,7 @@ export function mount(root) {
     h(
       'div.stak.papir-liste',
       card,
+      empty,
       message,
       retry,
       h(

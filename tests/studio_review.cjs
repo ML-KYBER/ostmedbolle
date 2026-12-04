@@ -227,10 +227,10 @@ async function stepUpCase() {
       await page.fill('#f-by', 'Østerbro');
       await page.fill('#f-lat', '55.71');
       await page.fill('#f-lon', '12.58');
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await skaerm(page, 'ny-karakterer');
       await setGrades(page, { Bollen: 4, Osten: 5, Smørret: 4.5, Kaffen: 3, 'Det søde': 5 });
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await skaerm(page, 'ny-detaljer');
       await page.waitForSelector('#f-note', { timeout: 10000 });
       check(
@@ -252,13 +252,13 @@ async function stepUpCase() {
         (await text(page, '.flow > .gemt')).startsWith('Krypteret kladde, gemt'),
         await text(page, '.flow > .gemt'),
       );
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await skaerm(page, 'ny-udgiv');
     });
 
     await step('step-up: a cancelled Face ID keeps everything', async () => {
       advance(400);
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await page.waitForSelector('.trin-ark', { timeout: 5000 });
       check(
         'step-up: the Face ID sheet asks',
@@ -286,12 +286,12 @@ async function stepUpCase() {
         'step-up: the typed note is still there',
         (await page.inputValue('#f-note')) === 'Bager selv om søndagen',
       );
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await skaerm(page, 'ny-udgiv');
     });
 
     await step('step-up: a confirmed Face ID lets the place and the visit land', async () => {
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await page.waitForSelector('.trin-ark', { timeout: 5000 });
       await page.getByRole('button', { name: 'Brug Face ID' }).click();
       await page.waitForSelector('.faerdig', { timeout: 15000 });
@@ -339,6 +339,7 @@ async function run() {
     check('seed: the places are in', places.length === 119, places.length);
     const rondo = places.find(place => place.navn === 'Rondo');
     const sentToApi = [];
+    let cardWidth = 0;
 
     chromiumBrowser = await chromium.launch();
     const desktop = await newPage(chromiumBrowser, server);
@@ -367,12 +368,27 @@ async function run() {
         (await forward(page).innerText()) === 'Videre',
       );
       check(
+        'step 1: Videre looks unfinished with no place, yet stays a live button',
+        (await forward(page).getAttribute('aria-disabled')) === 'true' &&
+          (await forward(page).getAttribute('class')).includes('ufaerdig') &&
+          (await forward(page).evaluate(node => !node.disabled)),
+      );
+      check(
+        'step 1: Videre is at least 260 px wide',
+        (await forward(page).evaluate(node => node.getBoundingClientRect().width)) >= 259,
+      );
+      check(
+        'step 1: the preview pane beside the list shows the empty card',
+        (await text(page, 'aside.live h2')) === 'Sådan ser det ud på kortet' &&
+          (await text(page, 'aside.live .offentlig h3')) === 'Nyt sted',
+      );
+      check(
         'step 1: the tab bar gives way',
         await page.evaluate(
           () => getComputedStyle(document.querySelector('.faner')).display === 'none',
         ),
       );
-      await forward(page).click();
+      await forward(page).click({ force: true });
       const message = page.locator('#sted-fejl');
       check('step 1: no place gives a message on its field', await message.isVisible());
       check(
@@ -399,7 +415,16 @@ async function run() {
         (await rows.first().getAttribute('aria-pressed')) === 'true',
       );
       check('step 1: the message goes away', !(await message.isVisible()));
-      await forward(page).click();
+      check(
+        'step 1: Videre looks ready once a place is chosen',
+        (await forward(page).getAttribute('aria-disabled')) === 'false' &&
+          !(await forward(page).getAttribute('class')).includes('ufaerdig'),
+      );
+      await page.waitForFunction(
+        () => document.querySelector('aside.live .offentlig h3')?.textContent === 'Rondo',
+      );
+      check('step 1: the preview shows the chosen place', true);
+      await forward(page).click({ force: true });
       await skaerm(page, 'ny-karakterer');
       check('step 1: forward goes to step 2', /\/2$/.test(await hashOf(page)), await hashOf(page));
     });
@@ -413,10 +438,35 @@ async function run() {
       );
       check(
         'step 2: the row names the place',
-        (await text(page, 'p.hvor')).includes('Rondo, Nørrebro'),
+        (await text(page, 'p.hvor')).startsWith('Rondo\nNørrebro'),
         await text(page, 'p.hvor'),
       );
-      await forward(page).click();
+      check(
+        'step 2: Videre looks unfinished with no grades',
+        (await forward(page).getAttribute('aria-disabled')) === 'true' &&
+          (await forward(page).getAttribute('class')).includes('ufaerdig'),
+      );
+      check(
+        'step 2: the place line has the name first and the district under it',
+        (await page.locator('p.hvor .navn').innerText()) === 'Rondo' &&
+          (await page.locator('p.hvor .sub').innerText()) === 'Nørrebro',
+      );
+      check(
+        'step 2: the preview heading sits level with the place row',
+        Math.abs(
+          (await page
+            .locator('aside.live h2')
+            .evaluate(
+              node => node.getBoundingClientRect().top + node.getBoundingClientRect().height / 2,
+            )) -
+            (await page
+              .locator('p.hvor')
+              .evaluate(
+                node => node.getBoundingClientRect().top + node.getBoundingClientRect().height / 2,
+              )),
+        ) <= 2,
+      );
+      await forward(page).click({ force: true });
       const shown = await page.locator('.karakter .besked:not([hidden])').count();
       check('step 2: every row shows its message', shown === 5, shown);
       check(
@@ -519,6 +569,19 @@ async function run() {
         'step 2: the preview beside it shows the same card',
         (await text(page, 'aside.live .offentlig .skive')) === '5,3',
       );
+      check(
+        'step 2: Videre looks ready with all five grades',
+        (await forward(page).getAttribute('aria-disabled')) === 'false' &&
+          !(await forward(page).getAttribute('class')).includes('ufaerdig'),
+      );
+      cardWidth = await page
+        .locator('aside.live .offentlig')
+        .evaluate(node => node.getBoundingClientRect().width);
+      check(
+        'step 2: the preview card is no wider than the public card',
+        cardWidth <= 368.5,
+        cardWidth,
+      );
     });
 
     await step('existing place: back and forward keep the values', async () => {
@@ -528,13 +591,13 @@ async function run() {
         'back: the place is still chosen',
         (await page.locator('ul.valg button.rad.valgt').first().innerText()).startsWith('Rondo'),
       );
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await skaerm(page, 'ny-karakterer');
       const set = await Promise.all(
         ['Bollen', 'Osten', 'Smørret', 'Kaffen', 'Det søde'].map(label => value(page, label)),
       );
       check('forward: the grades are kept', set.join(',') === '5.5,5,5.5,4,5', set.join(','));
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await skaerm(page, 'ny-detaljer');
     });
 
@@ -549,8 +612,27 @@ async function run() {
         'step 3: the today chip is pressed',
         (await page.locator('.chip').getAttribute('aria-pressed')) === 'true',
       );
+      check(
+        'step 3: the empty fields show examples',
+        (
+          await page
+            .locator('#f-ostetype, #f-pris, #f-prisKit, #f-link')
+            .evaluateAll(nodes => nodes.map(node => node.placeholder))
+        ).join('|') === 'Vesterhavsost|35|108|instagram.com/p/...',
+      );
+      const gap = await page.evaluate(
+        () =>
+          document.querySelector('.hemmelig').getBoundingClientRect().top -
+          document.querySelector('#f-link').getBoundingClientRect().bottom,
+      );
+      check('step 3: no room is kept under the link before one is typed', gap < 20, gap);
+      check(
+        'step 3: the lock is said once, in the note box',
+        (await page.locator('.flow > .gemt').isHidden()) &&
+          (await text(page, '.hemmelig .laast')).startsWith('Lås telefonen op'),
+      );
       await date.fill('');
-      await forward(page).click();
+      await forward(page).click({ force: true });
       check(
         'step 3: a missing date shows its message',
         await page.locator('#f-dato-fejl').isVisible(),
@@ -558,7 +640,7 @@ async function run() {
       await page.locator('.chip').click();
       check('step 3: the chip sets today again', (await date.inputValue()) === today());
       await page.fill('#f-pris', '2001');
-      await forward(page).click();
+      await forward(page).click({ force: true });
       check(
         'step 3: a price over 2000 shows its message',
         await page.locator('#f-pris-fejl').isVisible(),
@@ -584,7 +666,7 @@ async function run() {
         'step 3: the note waits for the keys',
         (await page.locator('.hemmelig .laast').count()) === 1,
       );
-      await forward(page).click();
+      await forward(page).click({ force: true });
       check(
         'step 3: the corrected messages are gone',
         (await page.locator('.felt .besked:not([hidden])').count()) === 0,
@@ -597,6 +679,16 @@ async function run() {
       check(
         'step 4: the card names the place',
         (await card.locator('.o-navn').innerText()) === 'Rondo',
+      );
+      const finalWidth = await card.evaluate(node => node.getBoundingClientRect().width);
+      check(
+        'step 4: the card is as wide as the preview in step 2',
+        Math.abs(finalWidth - cardWidth) <= 1,
+        `${finalWidth} vs ${cardWidth}`,
+      );
+      check(
+        'step 4: the main button looks ready',
+        (await forward(page).getAttribute('aria-disabled')) === 'false',
       );
       check(
         'step 4: the card shows BMO',
@@ -630,7 +722,7 @@ async function run() {
       );
       const draftId = (await hashOf(page)).split('/')[1];
       sentToApi.length = 0;
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await page.waitForSelector('.faerdig', { timeout: 8000 });
       const title = await text(page, '.faerdig h2');
       check(
@@ -709,7 +801,7 @@ async function run() {
       check('new place: the form starts closed', !(await form.isVisible()));
       await page.getByRole('button', { name: 'Nyt sted' }).click();
       check('new place: the form opens', await form.isVisible());
-      await forward(page).click();
+      await forward(page).click({ force: true });
       const shown = await page.locator('#nyt-form .besked:not([hidden])').count();
       check('new place: all four fields show a message', shown === 4, shown);
       check(
@@ -720,7 +812,7 @@ async function run() {
       await page.fill('#f-by', 'Nørrebro');
       await page.fill('#f-lat', '95');
       await page.fill('#f-lon', '12,55');
-      await forward(page).click();
+      await forward(page).click({ force: true });
       check(
         'new place: a latitude out of range says so',
         (await text(page, '#f-lat-fejl')).startsWith('Bredden skal'),
@@ -743,11 +835,11 @@ async function run() {
           (await page.inputValue('#f-lon')) === '12.55',
         `${await page.inputValue('#f-lat')} ${await page.inputValue('#f-lon')}`,
       );
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await skaerm(page, 'ny-karakterer');
       check(
         'new place: the row names it',
-        (await text(page, 'p.hvor')).includes('Test Bageri, Nørrebro'),
+        (await text(page, 'p.hvor')).startsWith('Test Bageri\nNørrebro'),
       );
       const grades = { Bollen: 3, Osten: 4, Smørret: 2, Kaffen: 3, 'Det søde': 6 };
       await setGrades(page, grades);
@@ -765,9 +857,9 @@ async function run() {
           String(kit).replace('.', ',') + (Number.isInteger(kit) ? ',0' : ''),
         await text(page, '#handling .kit b'),
       );
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await skaerm(page, 'ny-detaljer');
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await skaerm(page, 'ny-udgiv');
       check(
         'new place: the card names it',
@@ -779,7 +871,7 @@ async function run() {
       );
       const draftId = (await hashOf(page)).split('/')[1];
       sentToApi.length = 0;
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await page.waitForSelector('.faerdig', { timeout: 8000 });
       const order = sentToApi.map(item => item.url.split('h=')[1]?.split('&')[0]);
       check(
@@ -828,7 +920,7 @@ async function run() {
       }
       await open(page, server, '#ny/abcdef0123456789abcdef0123456789/4');
       await skaerm(page, 'ny-udgiv');
-      await forward(page).click();
+      await forward(page).click({ force: true });
       await skaerm(page, 'ny-sted');
       check(
         'publish: an empty draft goes back to step 1 with its message',

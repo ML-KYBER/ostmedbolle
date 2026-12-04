@@ -53,14 +53,19 @@ export function detailsStep(ctx) {
     if (ctx.alive)
       suggestions.append(...names.slice(0, 40).map(name => h('option', { value: name })));
   });
-  const cheese = textInput(ctx, 'ostetype', details, { list: 'ostetyper', maxlength: 60 });
-  const price = (key, label) => {
-    const control = textInput(ctx, key, details, { inputmode: 'decimal' });
+  const cheese = textInput(ctx, 'ostetype', details, {
+    list: 'ostetyper',
+    maxlength: 60,
+    placeholder: 'Vesterhavsost',
+  });
+  const price = (key, label, example) => {
+    const control = textInput(ctx, key, details, { inputmode: 'decimal', placeholder: example });
     return labelled(ctx, key, label, control, { wrap: h('span.enhed', control, h('i', 'kr.')) });
   };
   const hint = h('small.fint', { role: 'status' });
   const link = textInput(ctx, 'link', details, {
     inputmode: 'url',
+    placeholder: 'instagram.com/p/...',
     autocapitalize: 'off',
     spellcheck: 'false',
   });
@@ -86,7 +91,10 @@ export function detailsStep(ctx) {
     note = h(
       'div.felt.hemmelig',
       h('span', icon('laas', 's'), 'Privat note'),
-      h('div.laast', 'Lås telefonen op for at skrive en privat note.'),
+      h(
+        'div.laast',
+        'Lås telefonen op for at skrive en privat note. Kladden gemmes først, når telefonen er låst op.',
+      ),
     );
   } else {
     const area = h('textarea', { rows: 2, maxlength: 1500, value: details.note });
@@ -107,7 +115,11 @@ export function detailsStep(ctx) {
       'div.felter',
       labelled(ctx, 'dato', 'Dato', date, { wrap: h('div.med', date, chip) }),
       labelled(ctx, 'ostetype', 'Ostetype', cheese, { after: [suggestions] }),
-      h('div.to-felter', price('pris', 'Bolle med ost'), price('prisKit', 'Med kaffe og sødt')),
+      h(
+        'div.to-felter',
+        price('pris', 'Bolle med ost', '35'),
+        price('prisKit', 'Med kaffe og sødt', '108'),
+      ),
       labelled(ctx, 'link', 'Link til Instagram', link, { after: [hint] }),
       note,
     ),

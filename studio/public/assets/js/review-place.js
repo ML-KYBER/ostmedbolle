@@ -3,8 +3,18 @@ import { get } from './api-client.js';
 import { number } from './format.js';
 import { setActionBar } from './shell.js';
 import { pinPicker } from './studio-map.js';
+import { placeCard } from './place-card.js';
 import { parseDecimal, parsePosition } from './score-rule.js';
-import { changed, clearError, labelled, next, nextButton, textInput } from './review-flow.js';
+import {
+  changed,
+  clearError,
+  labelled,
+  loadPlace,
+  next,
+  nextButton,
+  previewPlace,
+  textInput,
+} from './review-flow.js';
 
 const SHOWN_PLACES = 4;
 const CENTER = { lat: 55.676, lon: 12.568 };
@@ -142,14 +152,15 @@ function newPlaceBlock(ctx, collapse) {
         const open = form.hidden;
         form.hidden = !open;
         toggle.setAttribute('aria-expanded', String(open));
+        ctx.place = null;
         if (open) {
           draft.sted = { ny };
           if (!pinHost.firstChild) mountPin();
-          changed(ctx);
         } else {
           if (draft.sted?.ny) draft.sted = null;
           collapse();
         }
+        changed(ctx);
       },
     },
     icon('plus', 's'),
@@ -188,8 +199,10 @@ export function placeStep(ctx) {
 
   function choose(place) {
     draft.sted = { id: place.id, navn: place.navn, by: place.by };
+    ctx.place = null;
     clearError(ctx, 'sted');
     changed(ctx);
+    loadPlace(ctx);
     paintList();
     block.querySelector('#nyt-form').hidden = true;
     block.querySelector('[aria-controls]').setAttribute('aria-expanded', 'false');
@@ -257,15 +270,28 @@ export function placeStep(ctx) {
     else next(ctx);
   };
   const block = newPlaceBlock(ctx, paintList);
+  const preview = h('div');
+  const paintPreview = () => preview.replaceChildren(placeCard(previewPlace(ctx)));
+  ctx.onPlace = paintPreview;
+  ctx.repaint.push(paintPreview);
+  paintPreview();
   paintList();
+  loadPlace(ctx);
   loadPlaces().then(() => ctx.alive && paintList());
   setActionBar(nextButton(ctx));
   return [
-    h('h3.sp', 'Hvor har I været?'),
-    h('label.soeg', icon('soeg'), search),
-    list,
-    rest,
-    message,
-    block,
+    h(
+      'div.ny-to',
+      h(
+        'div',
+        h('h3.sp', 'Hvor har I været?'),
+        h('label.soeg', icon('soeg'), search),
+        list,
+        rest,
+        message,
+        block,
+      ),
+      h('aside.live', h('h2', 'Sådan ser det ud på kortet'), preview),
+    ),
   ];
 }

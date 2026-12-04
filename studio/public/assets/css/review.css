@@ -5,6 +5,32 @@
   display: flex;
   margin: -0.3rem 0 0.9rem;
 }
+.flow > .gemt[hidden] {
+  display: none;
+}
+.btn.ufaerdig {
+  color: var(--ink-soft);
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  border-color: var(--ink-soft);
+  box-shadow: 3px 3px 0 var(--line);
+}
+.btn.ufaerdig:is(:hover, :active) {
+  transform: none;
+  box-shadow: 3px 3px 0 var(--line);
+}
+.flow .offentlig {
+  max-width: 23rem;
+}
+.flow .hvor .navn {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.flow .hemmelig .laast {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--jam) 20%, var(--paper));
+  border-color: var(--ink-soft);
+}
 .flow .valg {
   min-height: calc(16.4rem + 6px);
 }
@@ -39,8 +65,8 @@
 .enhed input {
   padding-right: 2.8rem;
 }
-.fint {
-  min-height: 1.3rem;
+.felt .fint:empty {
+  display: none;
 }
 .pin:empty {
   display: none;
@@ -89,6 +115,17 @@
   background: var(--c);
   border: 1.5px solid var(--ink);
   border-radius: 2px;
+}
+@media (min-width: 900px) {
+  body:has(.flow) .handling .btn.fuld {
+    min-width: 16.25rem;
+  }
+  .flow .live h2 {
+    min-height: 2.75rem;
+  }
+  [data-skaerm='ny-sted'] .live h2 {
+    min-height: 2rem;
+  }
 }
 @media (max-width: 899px) {
   body:has(.flow) #handling {

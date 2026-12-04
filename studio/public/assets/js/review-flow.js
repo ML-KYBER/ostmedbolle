@@ -3,7 +3,8 @@ import { get } from './api-client.js';
 import { state, subscribe } from './state.js';
 import { navigate } from './shell.js';
 import { clock } from './format.js';
-import { validateStep } from './score-rule.js';
+import { placeCard } from './place-card.js';
+import { bmoScore, kitScore, normaliseLink, parseDecimal, validateStep } from './score-rule.js';
 import { draftStatus, emptyDraft, loadDraft, newDraftId, saveDraft } from './drafts.js';
 import { placeStep } from './review-place.js';
 import { gradesStep } from './review-grades.js';
@@ -21,6 +22,7 @@ const SAVE_DELAY = 800;
 let recheck = null;
 
 export function changed(ctx) {
+  for (const run of ctx.repaint) run();
   clearTimeout(ctx.timer);
   ctx.timer = setTimeout(() => keep(ctx), SAVE_DELAY);
 }
@@ -85,8 +87,19 @@ export function next(ctx) {
   else go(ctx, ctx.step + 1);
 }
 
+export function gate(ctx, button, upTo = ctx.step) {
+  const paint = () => {
+    const open = firstProblem(ctx.draft, upTo) !== null;
+    button.classList.toggle('ufaerdig', open);
+    button.setAttribute('aria-disabled', String(open));
+  };
+  ctx.repaint.push(paint);
+  paint();
+  return button;
+}
+
 export function nextButton(ctx) {
-  return h('button.btn.fuld', { type: 'button', onclick: () => next(ctx) }, 'Videre');
+  return gate(ctx, h('button.btn.fuld', { type: 'button', onclick: () => next(ctx) }, 'Videre'));
 }
 
 export function labelled(ctx, key, label, control, { wrap = control, after = [] } = {}) {
@@ -148,11 +161,67 @@ function statusLine(ctx) {
       : state.locked
         ? 'Kladden gemmes først, når telefonen er låst op.'
         : 'Kladden gemmes automatisk.';
+    line.hidden = !saved && state.locked && ctx.step === 3;
     clear(line).append(icon('laas', 's'), text);
   };
   ctx.paintStatus();
   ctx.stops.push(subscribe(() => ctx.paintStatus()));
   return line;
+}
+
+export function basePlace(draft) {
+  const ny = draft.sted?.ny;
+  return {
+    navn: draft.sted?.navn ?? ny?.navn ?? '',
+    by: draft.sted?.by ?? ny?.by ?? '',
+    bun: ny?.bun ?? 1,
+    lukket: 0,
+    besog: [],
+  };
+}
+
+export function previewPlace(ctx) {
+  const { draft } = ctx;
+  const place = ctx.place ?? basePlace(draft);
+  const { karakterer, detaljer } = draft;
+  const price = text => {
+    const value = parseDecimal(text);
+    return Number.isFinite(value) ? value : null;
+  };
+  const base = ['bolle', 'smor', 'ost'].every(key => typeof karakterer[key] === 'number');
+  const all = base && ['kaffe', 'sodt'].every(key => typeof karakterer[key] === 'number');
+  const visit = {
+    dato: detaljer.dato,
+    ...Object.fromEntries(
+      Object.entries(karakterer).filter(([, value]) => typeof value === 'number'),
+    ),
+    bmo: base ? bmoScore(karakterer) : null,
+    kit: all ? kitScore(karakterer) : null,
+    ostetype: detaljer.ostetype.trim() || null,
+    pris: price(detaljer.pris),
+    prisKit: price(detaljer.prisKit),
+    link: normaliseLink(detaljer.link)?.link ?? null,
+  };
+  const earlier = (place.besog ?? []).filter(item => !item.skjult);
+  return {
+    ...place,
+    navn: place.navn || 'Nyt sted',
+    besog: [visit, ...earlier].sort((a, b) => b.dato.localeCompare(a.dato)),
+  };
+}
+
+export async function loadPlace(ctx) {
+  const id = ctx.draft.sted?.id;
+  if (!id) return;
+  let loaded;
+  try {
+    loaded = (await get('sted', { id })).sted;
+  } catch (error) {
+    return;
+  }
+  if (!ctx.alive || ctx.draft.sted?.id !== id) return;
+  ctx.place = loaded;
+  ctx.onPlace?.();
 }
 
 async function placeFor(id) {
@@ -187,6 +256,7 @@ export async function mount(root, params) {
     timer: 0,
     fields: new Map(),
     stops: [],
+    repaint: [],
     enter: null,
     normalise: null,
     paintStatus: null,

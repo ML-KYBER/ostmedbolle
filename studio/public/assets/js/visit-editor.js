@@ -1,12 +1,12 @@
 import { h, icon } from './dom.js';
-import { date, number, price } from './format.js';
+import { number, price } from './format.js';
 import { confirmSheet, notify } from './shell.js';
 import { state } from './state.js';
 import { bunRating } from './bun-rating.js';
 import { bmoScore, kitScore } from './score-rule.js';
 import { lockMessage, openNote, sealNote } from './e2e-keys.js';
 import { stepUp } from './sign-in.js';
-import { commit, failureText } from './places.js';
+import { commit, failureText } from './place-data.js';
 import {
   comma,
   enqueue,
@@ -29,6 +29,17 @@ const GRADES = [
 ];
 
 const one = value => number(value, 1);
+
+const LONG_DATE = new Intl.DateTimeFormat('da-DK', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+const longDate = iso => {
+  const [year, month, day] = iso.split('-').map(Number);
+  return LONG_DATE.format(new Date(year, month - 1, day));
+};
 
 function noteBlock(ctx, visit) {
   const box = h('div.felt.hemmelig');
@@ -165,7 +176,7 @@ function visitActions(ctx, visit) {
   const remove = async () => {
     const sure = await confirmSheet({
       title: 'Slet anmeldelsen?',
-      text: `Anmeldelsen fra ${date(visit.dato)} ligger i papirkurven i 30 dage. Det kræver Face ID.`,
+      text: `Anmeldelsen fra ${longDate(visit.dato)} ligger i papirkurven i 30 dage. Det kræver Face ID.`,
       action: {
         label: 'Slet',
         run: async () => {
@@ -215,7 +226,7 @@ function visitItem(ctx, visit) {
   };
   toggle.addEventListener('click', () => set(panel.hidden));
   ctx.painters.push(() => {
-    name.textContent = date(visit.dato);
+    name.textContent = longDate(visit.dato);
     sub.textContent =
       [visit.ostetype, visit.pris === null ? null : price(visit.pris)].filter(Boolean).join(', ') ||
       'Ingen detaljer';

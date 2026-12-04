@@ -25,7 +25,7 @@ body[data-handling]::after {
   grid-template-columns: 4.2rem 1fr;
 }
 .kort > p {
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 [data-skaerm='hjem'] .kort > p + .btn.fuld {
   margin-top: 0.75rem;

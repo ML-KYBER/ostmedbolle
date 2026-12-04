@@ -1,12 +1,12 @@
 import { h, icon } from './dom.js';
 import { ApiError, get } from './api-client.js';
-import { number } from './format.js';
+import { clock } from './format.js';
 import { confirmSheet, navigate } from './shell.js';
 import { subscribe } from './state.js';
 import { hoursEditor } from './opening-hours.js';
 import { placeCard } from './place-card.js';
 import { pinPicker } from './studio-map.js';
-import { commit, districts, loadPlaces } from './places.js';
+import { commit, districts, loadPlaces } from './place-data.js';
 import {
   enqueue,
   field,
@@ -31,6 +31,8 @@ function head(ctx) {
       : place.udgivet === null
         ? 'Ikke udgivet'
         : 'På kortet';
+    if (ctx.saved === null) ctx.stamp.replaceChildren();
+    else ctx.stamp.replaceChildren(h('span.ok.mini', icon('tjek')), `Gemt ${clock(ctx.saved)}`);
   });
   const back = h(
     'a.rund',
@@ -91,7 +93,6 @@ function basics(ctx) {
 }
 
 function position(ctx) {
-  const sub = h('span.sub');
   const pin = h('div.sted-pin');
   let pinAt = null;
   const mountPin = () => {
@@ -115,7 +116,6 @@ function position(ctx) {
     }
   };
   ctx.painters.push(() => {
-    sub.textContent = `${number(ctx.place.lat, 4)} N, ${number(ctx.place.lon, 4)} Ø`;
     if (pinAt !== `${ctx.place.lat},${ctx.place.lon}`) mountPin();
   });
   const axis = (key, label, limit, message) =>
@@ -128,7 +128,7 @@ function position(ctx) {
     });
   return h(
     'div.kort',
-    h('div.kort-hoved', h('h2', 'Placering'), sub),
+    h('div.kort-hoved', h('h2', 'Placering')),
     pin,
     h(
       'div.to-felter',
@@ -331,6 +331,7 @@ export function mount(root, params) {
     preview: {},
     notes: new Set(),
     open: null,
+    saved: null,
     reload: () => reload(ctx),
   };
   root.append(h('p.sub', { role: 'status' }, 'Henter stedet'));

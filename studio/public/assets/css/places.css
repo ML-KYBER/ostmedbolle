@@ -5,9 +5,6 @@
 .raekker .tag {
   margin-right: 0.15rem;
 }
-.raekker .tom {
-  padding: 0.9rem 0;
-}
 [data-skaerm='steder'] .tom {
   margin-top: 0.8rem;
 }
@@ -35,9 +32,6 @@
 .slug {
   overflow-wrap: anywhere;
 }
-.bun-kort {
-  container-type: inline-size;
-}
 .bollevalg button {
   display: grid;
   place-items: center;
@@ -46,16 +40,65 @@
   border: 2px solid transparent;
   border-radius: 0.9rem;
 }
+.bun-kort {
+  container-type: inline-size;
+}
+.bun-kort .bollevalg {
+  grid-template-columns: repeat(6, minmax(0, 2.75rem));
+  gap: 0.25rem;
+  justify-content: space-between;
+}
+@container (max-width: 17.7rem) {
+  .bun-kort .bollevalg {
+    grid-template-columns: repeat(3, 2.75rem);
+    gap: 0.6rem;
+  }
+}
 .bollevalg button[aria-pressed='true'] {
   background: color-mix(in srgb, var(--cheese) 40%, transparent);
   border-color: var(--ink);
   box-shadow: 2px 2px 0 var(--ink);
 }
-@container (max-width: 19.5rem) {
-  .bollevalg {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.6rem;
-  }
+[data-skaerm='steder'] .tekst .sub {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+[data-skaerm='sted'] .skift .tekst .sub {
+  overflow: visible;
+  white-space: normal;
+}
+[data-skaerm='steder'] .pille {
+  min-width: 2.75rem;
+  text-align: center;
+}
+[data-skaerm='steder'] .liste-kol .chips {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+}
+[data-skaerm='steder'] .liste-kol .bydele {
+  padding-bottom: 0.6rem;
+}
+.liste-top {
+  padding-bottom: 0.3rem;
+}
+.chips-etiket {
+  flex: none;
+  align-self: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.chips[data-mer] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.6rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.6rem), transparent);
+}
+.vaelg-sted {
+  display: none;
 }
 .tider-ret .tider {
   gap: 0.9rem;
@@ -190,9 +233,82 @@
   body .indhold:has(> [data-skaerm='steder']):has(> [data-skaerm='sted']) > [data-skaerm='steder'] {
     position: sticky;
     top: 1rem;
+    display: flex;
+    flex-direction: column;
     max-height: calc(100svh - 2rem);
-    padding: 0.25rem 0.5rem 0.5rem 0.25rem;
-    margin: -0.25rem -0.5rem 0 -0.25rem;
+  }
+  body
+    .indhold:has(> [data-skaerm='steder']):has(> [data-skaerm='sted'])
+    > [data-skaerm='steder']
+    .liste-kol {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  body
+    .indhold:has(> [data-skaerm='steder']):has(> [data-skaerm='sted'])
+    > [data-skaerm='steder']
+    .liste-rul {
+    flex: 1;
+    min-height: 0;
+    padding: 0 0.6rem 0.5rem;
+    margin: 0 -0.6rem;
     overflow-y: auto;
   }
+  body
+    .indhold:has(> [data-skaerm='steder']):not(:has(> [data-skaerm='sted']))
+    > [data-skaerm='steder'] {
+    display: grid;
+    grid-template-columns: 23rem minmax(0, 1fr);
+    gap: 2.4rem;
+    align-items: start;
+    max-width: none;
+  }
+  body
+    .indhold:has(> [data-skaerm='steder']):not(:has(> [data-skaerm='sted']))
+    > [data-skaerm='steder']
+    .vaelg-sted {
+    position: sticky;
+    top: 1rem;
+    display: grid;
+    gap: 0.4rem;
+    justify-items: center;
+    padding: 2.6rem 1.5rem;
+    text-align: center;
+  }
+  .vaelg-sted img {
+    width: 7rem;
+    height: auto;
+  }
+  .vaelg-sted h2 {
+    justify-content: center;
+    font-size: 1.3rem;
+  }
+}
+[data-skaerm='papirkurv'] > h1 + .sub,
+[data-skaerm='papirkurv'] .note {
+  font-size: 0.875rem;
+}
+[data-skaerm='papirkurv'] .note {
+  text-wrap: pretty;
+}
+.kort.tom-kort {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  padding: 1.8rem 1.2rem;
+  font-size: 1rem;
+  text-align: center;
+  border-radius: 1.5rem;
+}
+.kort.tom-kort[hidden] {
+  display: none;
+}
+.tom-kort img {
+  width: 5.5rem;
+  height: auto;
+}
+.tom-kort p {
+  text-wrap: balance;
 }

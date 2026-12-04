@@ -1,10 +1,7 @@
 import { h, icon } from './dom.js';
-import { ApiError, get, post } from './api-client.js';
 import { number } from './format.js';
-import { notify } from './shell.js';
-import { publishNow } from './publish.js';
+import { CHANGED, known, loadPlaces } from './place-data.js';
 
-export const CHANGED = 'studio-places-changed';
 const CHIPS = [
   ['alle', 'Alle', () => true],
   ['tider', 'Mangler åbningstider', place => !place.tider],
@@ -14,61 +11,6 @@ const CHIPS = [
 ];
 const TOP_DISTRICTS = 8;
 const filters = { q: '', chip: 'alle', by: '' };
-
-let cache = null;
-
-export function announce() {
-  window.dispatchEvent(new CustomEvent(CHANGED));
-}
-
-export async function loadPlaces() {
-  cache = (await get('steder')).steder;
-  return cache;
-}
-
-export function districts() {
-  return [...new Set((cache ?? []).map(place => place.by))].sort((a, b) =>
-    a.localeCompare(b, 'da'),
-  );
-}
-
-export async function publishQuietly() {
-  try {
-    await publishNow();
-  } catch (error) {
-    return;
-  }
-}
-
-export function failureText(error) {
-  if (error instanceof ApiError && error.code === 'net') {
-    return 'Der er ingen forbindelse. Prøv igen.';
-  }
-  if (error instanceof ApiError && error.status === 429) return 'Prøv igen om lidt.';
-  if (error instanceof ApiError && error.code === 'trin') {
-    return 'Face ID blev ikke bekræftet. Ændringen er ikke gemt.';
-  }
-  if (error instanceof ApiError && error.status === 422) {
-    return 'Det kan ikke gemmes sådan. Tjek feltet og prøv igen.';
-  }
-  return 'Det lykkedes ikke. Prøv igen.';
-}
-
-export async function commit(action, body, text, onUndone) {
-  const reply = await post(action, body);
-  const undo = reply.aendring
-    ? async () => {
-        await post('fortryd', { aendring: reply.aendring });
-        announce();
-        await onUndone?.();
-        publishQuietly();
-      }
-    : undefined;
-  notify(text, { undo });
-  announce();
-  publishQuietly();
-  return reply;
-}
 
 function detail(place) {
   const parts = [place.by];
@@ -121,6 +63,8 @@ function matches(place) {
 
 export function mount(root) {
   let alive = true;
+  let cache = known();
+  let centred = false;
   let rows = new Map();
   const count = h('span.tag', { 'aria-live': 'polite' });
   const input = h('input', {
@@ -134,7 +78,12 @@ export function mount(root) {
     'aria-label': 'Søg sted eller bydel',
     value: filters.q,
   });
-  const districtChips = h('div.chips', { role: 'group', 'aria-label': 'Bydele' });
+  const districtChips = h('div.chips.bydele', { role: 'group', 'aria-label': 'Bydele' });
+  const top = h(
+    'div.liste-top',
+    h('header.titel', h('h1', 'Steder'), count),
+    h('label.soeg', icon('soeg'), input),
+  );
   const chips = h(
     'div.chips',
     { role: 'group', 'aria-label': 'Filtre' },
@@ -161,18 +110,20 @@ export function mount(root) {
     { type: 'button', hidden: true, onclick: refresh },
     'Prøv igen',
   );
+  const scroller = h('div.liste-rul', chips, districtChips, list, message, retry);
 
   function paintDistricts(places) {
     const counts = new Map();
     for (const place of places) counts.set(place.by, (counts.get(place.by) ?? 0) + 1);
     if (!counts.has(filters.by)) filters.by = '';
-    const top = [...counts]
+    const shown = [...counts]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'da'))
       .slice(0, TOP_DISTRICTS)
       .map(([by]) => by);
-    if (filters.by !== '' && !top.includes(filters.by)) top.push(filters.by);
+    if (filters.by !== '' && !shown.includes(filters.by)) shown.push(filters.by);
     districtChips.replaceChildren(
-      ...top.map(by =>
+      ...(shown.length === 0 ? [] : [h('span.chips-etiket', { 'aria-hidden': 'true' }, 'Bydel')]),
+      ...shown.map(by =>
         h(
           'button.chip',
           {
@@ -188,6 +139,27 @@ export function mount(root) {
         ),
       ),
     );
+  }
+
+  function fades() {
+    for (const row of [chips, districtChips]) {
+      const spare = row.scrollWidth - row.clientWidth;
+      row.toggleAttribute('data-mer', spare > 1 && row.scrollLeft < spare - 1);
+    }
+  }
+
+  function centreOpen() {
+    const link = list.querySelector('a.rad.aaben');
+    if (!link || scroller.scrollHeight <= scroller.clientHeight + 1) return;
+    if (getComputedStyle(scroller).overflowY !== 'auto') return;
+    const pane = scroller.getBoundingClientRect();
+    const spot = link.getBoundingClientRect();
+    if (spot.top >= pane.top && spot.bottom <= pane.bottom) return;
+    const middle = pane.top + pane.height / 2;
+    scroller.scrollTo({
+      top: scroller.scrollTop + spot.top + spot.height / 2 - middle,
+      behavior: 'instant',
+    });
   }
 
   function markOpen() {
@@ -226,12 +198,17 @@ export function mount(root) {
     rows = new Map(cache.map(place => [place.id, row(place)]));
     paintDistricts(cache);
     paint();
+    fades();
+    if (!centred && list.querySelector('a.rad.aaben')) {
+      centred = true;
+      requestAnimationFrame(() => alive && centreOpen());
+    }
   }
 
   async function refresh() {
     retry.hidden = true;
     try {
-      await loadPlaces();
+      cache = await loadPlaces();
       if (alive) fill();
     } catch (error) {
       if (!alive) return;
@@ -248,16 +225,24 @@ export function mount(root) {
   });
   const onChanged = () => refresh();
   window.addEventListener(CHANGED, onChanged);
-  window.addEventListener('hashchange', markOpen);
+  const onHash = () => {
+    markOpen();
+    requestAnimationFrame(() => alive && centreOpen());
+  };
+  window.addEventListener('hashchange', onHash);
+  for (const row of [chips, districtChips])
+    row.addEventListener('scroll', fades, { passive: true });
+  const watcher = new ResizeObserver(fades);
+  for (const row of [chips, districtChips]) watcher.observe(row);
 
   root.append(
-    h('header.titel', h('h1', 'Steder'), count),
-    h('label.soeg', icon('soeg'), input),
-    chips,
-    districtChips,
-    list,
-    message,
-    retry,
+    h('div.liste-kol', top, scroller),
+    h(
+      'div.kort.vaelg-sted',
+      h('img', { src: '/assets/art/bun-3.svg', alt: '', width: 200, height: 142 }),
+      h('h2', 'Vælg et sted'),
+      h('p.sub', 'Tryk på et sted i listen for at rette det.'),
+    ),
   );
   if (cache) fill();
   else count.textContent = ' ';
@@ -266,6 +251,7 @@ export function mount(root) {
   return () => {
     alive = false;
     window.removeEventListener(CHANGED, onChanged);
-    window.removeEventListener('hashchange', markOpen);
+    window.removeEventListener('hashchange', onHash);
+    watcher.disconnect();
   };
 }

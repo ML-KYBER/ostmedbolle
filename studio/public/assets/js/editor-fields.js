@@ -1,8 +1,7 @@
-import { h, icon } from './dom.js';
+import { h } from './dom.js';
 import { ApiError } from './api-client.js';
-import { clock } from './format.js';
 import { notify } from './shell.js';
-import { commit, failureText } from './places.js';
+import { commit, failureText } from './place-data.js';
 
 const ADDRESS = /^https:\/\/[A-Za-z0-9][A-Za-z0-9._~:/?#[\]@!$&()*+,;=%-]*$/;
 
@@ -68,10 +67,7 @@ export function enqueue(ctx, task) {
     try {
       const done = await task();
       if (done && ctx.alive) {
-        ctx.stamp.replaceChildren(
-          h('span.ok.mini', icon('tjek')),
-          `Gemt ${clock(Date.now() / 1000)}`,
-        );
+        ctx.saved = Date.now() / 1000;
         paintAll(ctx);
       }
       return done;

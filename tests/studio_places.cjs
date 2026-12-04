@@ -1049,7 +1049,210 @@ async function binSuite(engine, server, page) {
     }
     check(
       'bin: empty says so',
-      await poll(async () => (await page.locator('#indhold .raekker .tom').count()) === 1),
+      await poll(async () => await page.locator('#indhold .tom-kort').isVisible()),
+    );
+    check(
+      'bin: the empty card says so',
+      (await page.locator('#indhold .tom-kort').innerText()).includes('Papirkurven er tom'),
+    );
+    check(
+      'bin: the empty card has a 24px radius and centred body text',
+      await page.locator('#indhold .tom-kort').evaluate(node => {
+        const text = getComputedStyle(node.querySelector('p'));
+        return (
+          getComputedStyle(node).borderTopLeftRadius === '24px' &&
+          text.textAlign === 'center' &&
+          text.fontSize === '16px' &&
+          node.querySelector('img') !== null
+        );
+      }),
+    );
+    check(
+      'bin: intro and footnote are 14px',
+      await page.evaluate(() =>
+        ['#indhold h1 + .sub', '#indhold .note'].every(
+          selector => getComputedStyle(document.querySelector(selector)).fontSize === '14px',
+        ),
+      ),
+    );
+    check(
+      'bin: the footnote wraps pretty',
+      await page.evaluate(
+        () =>
+          !CSS.supports('text-wrap', 'pretty') ||
+          getComputedStyle(document.querySelector('#indhold .note')).textWrapStyle === 'pretty',
+      ),
+    );
+  });
+}
+
+async function polishSuite(engine, server, browser, counters, page, id) {
+  await step(`${engine}: list at two-pane width`, async () => {
+    const wide = await newPage(browser, server, counters, { width: 1280, height: 520 });
+    const view = wide.page;
+    await open(view, server, '#steder');
+    await list(view).locator('ul.raekker a.rad').first().waitFor({ timeout: 8000 });
+    const card = list(view).locator('.vaelg-sted');
+    check('polish: an empty card asks for a place', await poll(() => card.isVisible()));
+    check(
+      'polish: the empty card says Vælg et sted',
+      (await card.locator('h2').innerText()) === 'Vælg et sted',
+    );
+    const pills = await list(view)
+      .locator('.pille')
+      .evaluateAll(nodes =>
+        nodes.map(node => [node.getBoundingClientRect().width, getComputedStyle(node).textAlign]),
+      );
+    check(
+      'polish: score pills are 44px wide with centred digits',
+      pills.length > 0 && pills.every(([width, align]) => width >= 43.5 && align === 'center'),
+    );
+    const all = list(view).locator('ul.raekker a.rad');
+    const last = await all.nth(Math.floor((await all.count()) * 0.6)).getAttribute('data-id');
+    await open(view, server, `#sted/${last}`);
+    await ready(view, last);
+    check('polish: the empty card goes when a place opens', !(await card.isVisible()));
+    const seen = () =>
+      view.evaluate(() => {
+        const pane = document.querySelector('[data-skaerm="steder"]');
+        const row = pane.querySelector('a.rad.aaben');
+        if (!row) return false;
+        const scroller = pane.querySelector('.liste-rul');
+        const box = scroller.getBoundingClientRect();
+        const top = pane.querySelector('.liste-top').getBoundingClientRect();
+        const spot = row.getBoundingClientRect();
+        const middle = box.top + box.height / 2;
+        return (
+          scroller.scrollTop > 0 &&
+          spot.top >= box.top - 1 &&
+          spot.bottom <= box.bottom + 1 &&
+          Math.abs(spot.top + spot.height / 2 - middle) <= 3 &&
+          top.bottom <= box.top + 1 &&
+          pane.getBoundingClientRect().top <= top.top + 1
+        );
+      });
+    check('polish: the open row is centred in the list, below the heading', await poll(seen));
+    check(
+      'polish: the open row is marked',
+      await view.evaluate(() => {
+        const row = document.querySelector('[data-skaerm="steder"] a.rad.aaben');
+        return (
+          row.getAttribute('aria-current') === 'true' &&
+          getComputedStyle(row).backgroundColor !== 'rgba(0, 0, 0, 0)'
+        );
+      }),
+    );
+    check(
+      'polish: no page errors at two-pane width',
+      wide.problems.length === 0,
+      wide.problems.join(' | '),
+    );
+    await wide.context.close();
+  });
+  await step(`${engine}: list on a phone`, async () => {
+    const small = await newPage(browser, server, counters, { width: 390, height: 844 });
+    const view = small.page;
+    await open(view, server, '#steder');
+    await list(view).locator('ul.raekker a.rad').first().waitFor({ timeout: 8000 });
+    const rows = list(view).locator('.liste-rul > .chips');
+    check(
+      'polish: a Bydel label leads the district row',
+      (await rows.nth(1).locator('.chips-etiket').innerText()) === 'Bydel',
+    );
+    const gaps = await view.evaluate(() => {
+      const pane = document.querySelector('[data-skaerm="steder"]');
+      const box = selector => pane.querySelector(selector).getBoundingClientRect();
+      const search = box('.soeg');
+      const first = box('.chips[aria-label="Filtre"] .chip');
+      const second = box('.chips[aria-label="Bydele"] .chip');
+      return [first.top - search.bottom, second.top - first.bottom];
+    });
+    check(
+      'polish: equal gaps between search and the chip rows',
+      Math.abs(gaps[0] - gaps[1]) < 1.5 && gaps[1] >= 8,
+      gaps.join(' vs '),
+    );
+    const district = rows.nth(1);
+    check(
+      'polish: a scrolling row fades at the right edge',
+      await poll(() => district.evaluate(node => node.hasAttribute('data-mer'))),
+    );
+    await district.evaluate(node => {
+      node.scrollLeft = node.scrollWidth;
+    });
+    check(
+      'polish: the fade goes at the end of the row',
+      await poll(() => district.evaluate(node => !node.hasAttribute('data-mer'))),
+    );
+    const lines = await list(view)
+      .locator('.tekst .sub')
+      .evaluateAll(nodes =>
+        nodes.every(
+          node =>
+            node.getBoundingClientRect().height <=
+            2 * parseFloat(getComputedStyle(node).lineHeight) + 1,
+        ),
+      );
+    check('polish: list detail lines stay within two lines', lines);
+    check(
+      'polish: no page errors on a phone',
+      small.problems.length === 0,
+      small.problems.join(' | '),
+    );
+    await small.context.close();
+  });
+  await step(`${engine}: editor polish`, async () => {
+    await open(page, server, `#sted/${id}`);
+    await ready(page, id);
+    const stamp = editor(page).locator('.gemt');
+    check(
+      'polish: nothing says Gemt before the first save',
+      (await stamp.innerText()).trim() === '',
+    );
+    check(
+      'polish: the Placering header has no coordinates',
+      (await editor(page).locator('.kort-hoved:has(h2:text-is("Placering")) .sub').count()) === 0,
+    );
+    const buns = await editor(page)
+      .locator('.bollevalg button')
+      .evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect()));
+    check(
+      'polish: six buns in one row, at least 44px',
+      buns.length === 6 &&
+        buns.every(
+          box => Math.abs(box.top - buns[0].top) < 1 && box.width >= 43.5 && box.height >= 43.5,
+        ),
+      JSON.stringify(buns.map(box => [Math.round(box.top), Math.round(box.width)])),
+    );
+    const names = await editor(page).locator('.besog-liste button.rad .navn').allInnerTexts();
+    check(
+      'polish: visit rows show the long date with the year',
+      names.length > 0 && names.every(text => /^\d{1,2}\. [a-zæøå]+ \d{4}$/i.test(text)),
+      names.join(' | '),
+    );
+    const bun = (await place(server, id)).bun;
+    const idle = editor(page).locator('.bollevalg button[aria-pressed="false"]').first();
+    await idle.click();
+    check(
+      'polish: Gemt and the time show after a save',
+      await poll(async () => /^Gemt \d{2}[.:]\d{2}$/.test((await stamp.innerText()).trim())),
+      await stamp.innerText(),
+    );
+    await undo(page);
+    check(
+      'polish: the undo is applied',
+      await poll(async () => (await place(server, id)).bun === bun),
+    );
+    check(
+      'polish: the stamp survives the rebuild after an undo',
+      await poll(
+        async () =>
+          (await editor(page)
+            .locator('.bollevalg button')
+            .nth(bun - 1)
+            .getAttribute('aria-pressed')) === 'true' &&
+          /^Gemt \d{2}[.:]\d{2}$/.test((await editor(page).locator('.gemt').innerText()).trim()),
+      ),
     );
   });
 }
@@ -1117,7 +1320,7 @@ async function faceIdCase() {
       );
       check(
         'face id: the toast says the note is saved',
-        (await toast(page).innerText()).includes('Noten gemt'),
+        await poll(async () => (await toast(page).innerText()).includes('Noten gemt')),
       );
     });
 
@@ -1194,6 +1397,9 @@ async function engineRun(name, launcher) {
     const { context, page, problems, dialogs } = await newPage(browser, server, counters);
     const rondo = (await api(server, 'steder')).steder.find(item => item.navn === 'Rondo').id;
     if (!ONLY || ONLY === 'list') await listSuite(name, server, page);
+    if (!ONLY || ONLY === 'polish') {
+      await polishSuite(name, server, browser, counters, page, rondo);
+    }
     if (!ONLY || ONLY === 'fields') await fieldsSuite(name, server, page, rondo);
     if (!ONLY || ONLY === 'hours') await hoursSuite(name, server, page, rondo);
     if (!ONLY || ONLY === 'visits') await visitsSuite(name, server, page, rondo);

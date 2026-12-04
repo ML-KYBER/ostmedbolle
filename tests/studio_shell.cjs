@@ -343,7 +343,7 @@ async function suite(label, browser, server, viewport, real) {
       rhythm.lockGap === null || rhythm.lockGap >= 11.5,
       String(rhythm.lockGap),
     );
-    check(`${label}: card text balances its lines`, rhythm.wrap === 'balance', rhythm.wrap);
+    check(`${label}: card text avoids a lone last word`, rhythm.wrap === 'pretty', rhythm.wrap);
     const stepUpExported = await page.evaluate(
       async () => typeof (await import('/assets/js/sign-in.js')).stepUp === 'function',
     );
@@ -352,6 +352,37 @@ async function suite(label, browser, server, viewport, real) {
       (await page.locator('[data-skaerm="hjem"] button:has-text("Lås op")').isVisible()) ===
         stepUpExported,
     );
+    const stack = () =>
+      page.evaluate(() => {
+        const nodes = [...document.querySelectorAll('[data-skaerm="hjem"] .stak > .kort')];
+        const shown = nodes.filter(node => !node.hidden);
+        const pending = nodes.find(node => node.textContent.includes('Ændringer venter'));
+        const button = pending.querySelector(':scope > .btn');
+        return {
+          first: shown[0].querySelector('h2')?.textContent,
+          dom: nodes.map(node => node.querySelector('h2')?.textContent ?? ''),
+          buttonClass: button.className,
+          head: pending.querySelector('.kort-hoved').textContent,
+          tags: pending.querySelectorAll('.tag').length,
+        };
+      });
+    const lockedStack = await stack();
+    check(
+      `${label}: locked, the locked card comes first`,
+      lockedStack.first === 'Telefonen er låst' &&
+        lockedStack.dom.indexOf('Telefonen er låst') < lockedStack.dom.indexOf('Ændringer venter'),
+      JSON.stringify(lockedStack.dom),
+    );
+    check(
+      `${label}: locked, Udgiv nu is the quiet button`,
+      lockedStack.buttonClass.includes('papir') && !lockedStack.buttonClass.includes('ost'),
+      lockedStack.buttonClass,
+    );
+    check(
+      `${label}: the pending card has no count badge`,
+      lockedStack.tags === 0 && lockedStack.head === 'Ændringer venter',
+      JSON.stringify([lockedStack.tags, lockedStack.head]),
+    );
     await page.evaluate(async () =>
       (await import('/assets/js/state.js')).update({ locked: false }),
     );
@@ -359,10 +390,22 @@ async function suite(label, browser, server, viewport, real) {
       `${label}: locked card leaves when unlocked`,
       !(await page.locator('[data-skaerm="hjem"]').innerText()).includes('Telefonen er låst'),
     );
+    const openStack = await stack();
+    check(
+      `${label}: unlocked, Ændringer venter comes first with the main button`,
+      openStack.first === 'Ændringer venter' &&
+        openStack.buttonClass.includes('ost') &&
+        !openStack.buttonClass.includes('papir'),
+      JSON.stringify(openStack),
+    );
     await page.evaluate(async () => (await import('/assets/js/state.js')).update({ locked: true }));
     check(
       `${label}: locked card returns when locked again`,
       (await page.locator('[data-skaerm="hjem"]').innerText()).includes('Telefonen er låst'),
+    );
+    check(
+      `${label}: locked again, the locked card is first`,
+      (await stack()).first === 'Telefonen er låst',
     );
     const reasons = [
       ['laast', null, 'Lås op med Face ID først.', true],
@@ -991,6 +1034,96 @@ async function suite(label, browser, server, viewport, real) {
       JSON.stringify(insets),
     );
     await finish(`${label} tab bar`, handle);
+  });
+
+  await step(`${label}: top padding counts the status bar`, async () => {
+    if (wideView) return;
+    const notch = 47;
+    const handle = await open(browser, server, { viewport, table, allowHttp: true });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.evaluate(
+      value => document.documentElement.style.setProperty('--sat', `${value}px`),
+      notch,
+    );
+    const top = () =>
+      page.evaluate(() => {
+        const section = document.querySelector('#indhold > section');
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const tops = [...section.querySelectorAll('*')]
+          .filter(
+            node => node.getClientRects().length && getComputedStyle(node).position !== 'fixed',
+          )
+          .map(node => node.getBoundingClientRect().top);
+        return {
+          screen: section.dataset.skaerm,
+          pad: parseFloat(getComputedStyle(document.getElementById('indhold')).paddingTop),
+          rem,
+          first: Math.min(...tops),
+        };
+      });
+    for (const hash of [
+      '#hjem',
+      '#steder',
+      '#papirkurv',
+      '#sikkerhed',
+      '#eksport',
+      '#mere',
+      '#ny',
+    ]) {
+      await page.evaluate(next => {
+        location.hash = next;
+      }, hash);
+      await page.waitForFunction(
+        name => document.querySelector('#indhold > section')?.dataset.skaerm.startsWith(name),
+        hash.slice(1),
+      );
+      await page.waitForTimeout(150);
+      const found = await top();
+      check(
+        `${label}: ${hash} starts below the status bar`,
+        found.pad >= notch + 1.1 * found.rem - 1 && found.first >= notch - 1,
+        JSON.stringify(found),
+      );
+    }
+    await page.evaluate(async () => {
+      location.hash = '#hjem';
+      (await import('/assets/js/shell.js')).notify('Prøvebesked');
+    });
+    await page.waitForSelector('.toast');
+    await page.waitForTimeout(500);
+    const toast = await page.evaluate(
+      () => document.querySelector('.toast').getBoundingClientRect().top,
+    );
+    check(`${label}: the toast sits below the status bar`, toast >= notch - 1, String(toast));
+    await finish(`${label} top inset`, handle);
+    const out = await open(browser, server, {
+      viewport,
+      table: { mig: { ok: true, inde: false } },
+    });
+    await out.page.waitForSelector('body[data-klar] #login');
+    await out.page.evaluate(
+      value => document.documentElement.style.setProperty('--sat', `${value}px`),
+      notch,
+    );
+    const login = await out.page.evaluate(() => {
+      const root = document.querySelector('#login');
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const tops = [...root.querySelectorAll('*')]
+        .filter(node => node.getClientRects().length)
+        .map(node => node.getBoundingClientRect().top);
+      return {
+        pad: parseFloat(getComputedStyle(root).paddingTop),
+        rem,
+        first: Math.min(...tops),
+      };
+    });
+    check(
+      `${label}: login starts below the status bar`,
+      login.pad >= notch + 1.1 * login.rem - 1 && login.first >= notch - 1,
+      JSON.stringify(login),
+    );
+    await finish(`${label} login top inset`, out);
   });
 
   await step(`${label}: no focus ring at load or after a pointer route change`, async () => {

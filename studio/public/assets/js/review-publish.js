@@ -6,8 +6,7 @@ import { publishNow } from './publish.js';
 import { placeCard } from './place-card.js';
 import { placeBody, visitBody } from './score-rule.js';
 import { forgetDraft, saveDraft } from './drafts.js';
-import { loadPlace, previewPlace } from './review-grades.js';
-import { fail, firstProblem } from './review-flow.js';
+import { fail, firstProblem, gate, loadPlace, previewPlace } from './review-flow.js';
 
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -130,6 +129,7 @@ export function publishStep(ctx) {
     icon('face'),
     'Udgiv med Face ID',
   );
+  gate(ctx, button, 3);
   ctx.enter = () => publish(ctx, button, message);
   setActionBar([message, button, h('p.sub', 'Signeres to gange og skrives i logbogen.')]);
   return [h('div.ny-to', h('div', h('h3.sp', 'Sådan ser det ud på kortet'), holder))];

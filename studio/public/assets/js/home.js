@@ -132,7 +132,7 @@ function draftsCard(drafts, names) {
   const empty =
     drafts === null
       ? 'Kladder kan ikke vises lige nu.'
-      : 'Ingen kladder. Tryk på plusset for at starte.';
+      : 'Ingen kladder endnu. Start en med Ny anmeldelse.';
   return h(
     'div.kort',
     h('div.kort-hoved', h('h2', 'Kladder'), h('span.tag.jam', icon('laas', 's'), 'Krypteret')),
@@ -210,21 +210,26 @@ function pendingCard(count, published) {
       icon('face'),
       'Udgiv nu',
     );
-    return h(
+    const card = h(
       'div.kort',
-      h('div.kort-hoved', h('h2', 'Ændringer venter'), h('span.tag', number(count))),
+      h('div.kort-hoved', h('h2', 'Ændringer venter')),
       h(
         'p.sub',
         `${count === 1 ? '1 ændring er' : `${number(count)} ændringer er`} gemt, men ikke udgivet på kortet endnu.`,
       ),
       button,
     );
+    const paint = locked => {
+      button.classList.toggle('ost', !locked);
+      button.classList.toggle('papir', locked);
+    };
+    return { card, paint };
   }
   const stamp = published ? unixOf(published.tid) : null;
   const text = stamp
     ? `Alt er udgivet. Senest ${date(new Date(stamp * 1000))} kl. ${clock(stamp)}.`
     : 'Intet er udgivet endnu.';
-  return h('div.kort', h('p.hel', h('span.ok.mini', icon('tjek')), text));
+  return { card: h('div.kort', h('p.hel', h('span.ok.mini', icon('tjek')), text)), paint() {} };
 }
 
 function lockedCard() {
@@ -315,22 +320,25 @@ async function load(root, alive, stops) {
   if (!alive()) return;
   update({ pending: data.venter ?? 0 });
   const lock = lockedCard();
-  lock.paint();
-  stops.push(subscribe(lock.paint));
-  root.append(
-    stickers(data.tal ?? {}),
-    h(
-      'div.to',
-      h(
-        'div.stak',
-        pendingCard(data.venter ?? 0, data.udgivet),
-        grantsCard(grants),
-        lock.card,
-        draftsCard(drafts, names),
-      ),
-      logCard(data.log),
-    ),
-  );
+  const pending = pendingCard(data.venter ?? 0, data.udgivet);
+  const others = [grantsCard(grants), draftsCard(drafts, names)];
+  const stack = h('div.stak');
+  const arrange = () => {
+    lock.paint();
+    pending.paint(state.locked);
+    const [grantsNode, draftsNode] = others;
+    const order = state.locked
+      ? [lock.card, pending.card, grantsNode, draftsNode]
+      : [pending.card, grantsNode, lock.card, draftsNode];
+    const nodes = order.filter(Boolean);
+    if (nodes.every((node, index) => stack.children[index] === node)) return;
+    const focused = stack.contains(document.activeElement) ? document.activeElement : null;
+    stack.replaceChildren(...nodes);
+    focused?.focus({ preventScroll: true });
+  };
+  arrange();
+  stops.push(subscribe(arrange));
+  root.append(stickers(data.tal ?? {}), h('div.to', stack, logCard(data.log)));
 }
 
 export function mount(root) {
