@@ -1,33 +1,33 @@
 # ostmedbolle.dk
 
-> A for-fun side project, not an exam delivery. Built from 1 to 4 December 2026 next to a group project at EK for Bolle med Ost, the Instagram profile that reviews Danish cheese buns. The goal was to see how far a fan site could go. It is deliberately overkill.
+> A fan site for Bolle med Ost, the Instagram account that reviews Danish cheese buns. Built in December 2026 as a side project next to a group project at EK, to see how far a fan site can go. It is not the group's exam delivery and not Bolle med Ost's official site, which is bollemedost.dk. The name, reviews and grades belong to Bolle med Ost.
 
-## What this is, and what it is not
+The group's graded work is handed in separately. Every page here is noindex on purpose.
 
-- Not the exam delivery. The group hands in its graded work separately.
-- Not Bolle med Ost's official site. That is bollemedost.dk. The name, reviews and grades belong to Bolle med Ost. This site is made to support them and is kept out of search engines (noindex).
+Stack: plain HTML, CSS and JavaScript with no framework, MapLibre GL on self-hosted PMTiles for the map, and small PHP endpoints. BMO Studio adds PHP 8 with libsodium on the server, WebCrypto in the browser and a Node helper for the post-quantum steps.
 
 ## Pages
 
-- [Front page](https://ostmedbolle.dk/): intro, games, playlist, map entrance, newsletter, privacy policy
-- [Bollekortet](https://ostmedbolle.dk/kort/): the map of every reviewed place, with ratings, a quiz and a monthly vote
-- [Bolleindekset](https://ostmedbolle.dk/indeks/): price and inflation statistics on the reviews
-- [Bolle Wrapped](https://ostmedbolle.dk/wrapped/): five years of Bolle med Ost as a story, Spotify Wrapped style
-- [BMO Studio](https://studio.ostmedbolle.dk/): a private admin tool for Bolle med Ost, invite only (the key sticker on the front page leads there)
-- [404 page](https://ostmedbolle.dk/findes-ikke): "Bollen er trillet væk", with a rolling bun
+- [Front page](https://ostmedbolle.dk/): intro, five games, playlist, map, newsletter, privacy policy
+- [Bollekortet](https://ostmedbolle.dk/kort/): every reviewed place on a hand-drawn map, with ratings, a quiz and a monthly vote
+- [Bolleindekset](https://ostmedbolle.dk/indeks/): prices and inflation, computed from the reviews
+- [Bolle Wrapped](https://ostmedbolle.dk/wrapped/): five years of Bolle med Ost as a story in 14 slides
+- [BMO Studio](https://studio.ostmedbolle.dk/): the private admin app for Bolle med Ost, invite only
+- [404](https://ostmedbolle.dk/findes-ikke): "Bollen er trillet væk", with a rolling bun
 
 ## Front page
 
-- Bollenaut: an intro in space with a 3D bun astronaut (WebGL), on the first visit and every fourth load. Weak devices skip it automatically.
-- Bun rain in the background: tap a bun to take a bite, three bites eat it.
-- Five games with one shared pause and game-over system and a daily and all-time top 10: Fang bollen (catch buns, avoid the burnt ones), Bolleslangen (snake), Ost på ost (stack cheese slices), Vendespil (memory, three rounds) and Bollebrud (brick breaker, five levels, power-ups).
-- Bolleplaylisten: four original songs about cheese buns, with a custom player.
-- All sound effects are generated in code with the Web Audio API. No sound files for effects.
-- Dark mode with its own night palette, not just inverted colours.
-- The map opens as a layer over the page, so a song keeps playing.
-- Newsletter signup with a confirmation email and its own data policy.
-- Installable as an app on a phone's home screen.
-- Responsive from a 320 px phone to a desktop. Motion is reduced for visitors who ask for it.
+- Bollenaut: a WebGL intro in space with a 3D bun astronaut, on the first visit and every fourth load after that. Devices that can't run it smoothly skip it.
+- Bun rain behind the page. Tap a bun to bite it; three bites and it's gone.
+- Five games on one shared engine with pause, game over and a daily and all-time top 10: Fang bollen, Bolleslangen (snake), Ost på ost (stacking), Vendespil (memory, three rounds) and Bollebrud (brick breaker, five levels with power-ups).
+- Bolleplaylisten: four original songs about cheese buns in a custom player.
+- Every sound effect is synthesised with the Web Audio API. There are no effect files.
+- Dark mode with its own night palette.
+- The map opens as a layer over the page, so the music keeps playing. The address bar and the back button still behave like a page change.
+- The key sticker leads to BMO Studio through a dive into the cheese, staged like the map's entrance.
+- Newsletter signup with an unticked consent box, a confirmation email and an unsubscribe link that link-scanning mail filters can't trigger.
+- Installable as an app on the home screen.
+- Works from a 320 px phone to a large desktop. Motion is reduced for visitors who ask for it.
 
 ## Easter eggs (spoilers)
 
@@ -37,44 +37,56 @@
 - Switch tabs: the title begs you to come back before the bun gets cold.
 - Open the developer console for a message in ASCII art.
 
-## Bollekortet (the map)
+## Bollekortet
 
-- A hand-drawn map style built for this site: area names in handwriting, painted water, paper texture. Day and night modes.
+- A map style drawn for this site: handwritten area names, painted water, paper texture. Day and night themes.
 - 119 places from Bolle med Ost's 121 reviews, each with its own share link.
 - List and search across name, district, nearest station and cheese, ignoring Danish accents.
-- Filters: near me, open now (opening hours from OpenStreetMap), and a surprise-me button.
-- Find din bolle: a six-question quiz that builds your bun layer by layer and matches you to a place.
-- Bedøm: anyone can rate a place. The score is computed with Bolle med Ost's own formula, checked against all 121 rows of their data.
-- Folkets næste bolle: a monthly vote on where Bolle med Ost should go next, with 671 candidate cafés and bakeries from OpenStreetMap.
+- Filters: near me, open now (opening hours from OpenStreetMap) and Overrask mig.
+- Find din bolle: six questions build your bun layer by layer and match you to a place.
+- Bedøm: anyone can rate a place. Scores use Bolle med Ost's own formula, verified against all 121 of their reviews.
+- Folkets næste bolle: a monthly vote on where Bolle med Ost reviews next, among 671 cafés and bakeries from OpenStreetMap.
 
-## Bolleindekset (the statistics)
+## Bolleindekset
 
-- Check your bun: is the price you paid fair, against 103 priced visits?
-- The cheese bun against inflation, and against the prices of its ingredients (Statistics Denmark, PRIS01).
-- Differences between districts, and price against score.
+- Tjek din bolle: is the price you paid fair, against 103 priced visits?
+- The cheese bun against inflation and against its ingredients (Statistics Denmark, PRIS01).
+- Districts, price against score, and the cheapest buns that score 5 or more. Method, sources and a data table on the page.
 
-## BMO Studio (built overnight)
+## Bolle Wrapped
 
-- Built overnight from 3 to 4 December 2026 from a written spec, in five waves with a quality gate between each.
-- Passkey login only (Face ID, Touch ID). Places and reviews can be added, edited, hidden and restored from a bin.
-- Publishing is signed twice over a Merkle tree, on a sheet that lists every change. It also makes Instagram cards and exports the data.
-- Tested with 4,256 automated checks and 727 attack attempts, none of which got through. Two independent security reviews found nothing critical or high; every finding was fixed with a test.
-- Not yet connected to the public map. That waits for a decision.
+- A Spotify Wrapped-style story: the first bun, totals, kroner spent, a district podium, best and worst, cheapest against dearest, the farthest trip and year by year.
+- A slide about you, from your quiz result and your own ratings.
+- Ends on a share image (1080 × 1920 PNG). Every number is computed in the browser from the review data.
 
-## Security (main site)
+## BMO Studio
+
+- Passkeys only (Face ID, Touch ID, fingerprint). No passwords anywhere. Members join with a one-time invite link.
+- A review is written in four steps: place, grades, details, preview. Drafts and private notes are encrypted in the browser with a key derived from the passkey (WebAuthn PRF), so the server only stores ciphertext.
+- Every place on the map can be edited. Reviews and places can be hidden, deleted to a 30-day bin and restored.
+- Publishing signs the complete public dataset over a Merkle tree, twice: Ed25519 and ML-DSA-87.
+- Instagram feed and story cards are drawn in the browser, so photos never leave the phone.
+- Statistik: the site's visitor numbers, decrypted on the team's own devices.
+- Sikkerhed: live checks of every protection, and the Logbog, a hash-chained log of every login, change and key event.
+- Eksport: CSV for spreadsheets and the signed JSON.
+- On the server every content field is encrypted on its own (XChaCha20-Poly1305). The team key is wrapped with hybrid post-quantum encryption (ML-KEM-1024 plus X25519), and backups are sealed to a key that is not on the server.
+
+## Security
 
 - A strict Content Security Policy (default-src 'none', inline code allowed by hash only) and Trusted Types.
-- HSTS, X-Frame-Options, a Permissions-Policy that switches off 19 browser features, and cross-origin isolation headers.
-- Source files, configuration and dotfiles are never served. Only GET, HEAD and POST are allowed, and POST only to the three APIs.
-- The high score, rating and vote APIs use signed single-use tokens, origin checks, rate limits and plausibility caps. Rating and voting also need a small proof of work, so they cannot be scripted cheaply.
+- HSTS, X-Frame-Options, cross-origin isolation, and a Permissions-Policy that turns off 18 browser features. Location stays available to the site itself for the map's near-me filter.
+- Source files, configuration and dotfiles are never served. Only GET, HEAD and POST are accepted, and POST only by the four APIs.
+- The high score, rating and vote APIs use signed single-use tokens, origin checks, rate limits and plausibility caps. Rating and voting also need a small proof of work, so they can't be scripted cheaply.
 
 ## Privacy
 
-- No cookies, no analytics, no tracking, no ads and no third-party requests. Fonts, map tiles and every other file are served from the site itself.
+- No cookies, no ads and no third-party requests. Fonts, map tiles and every other file come from the site itself.
+- Visitor statistics without a script, a cookie or a consent banner. The server counts browser page loads from the request headers into hourly totals: page, where the visit came from, phone or computer, and link previews. No IP addresses, no unique visitors, no profiles. Do Not Track and Global Privacy Control are honoured.
+- Every finished hour is encrypted to a key that only the team's devices hold, and is read in BMO Studio.
 - The browser keeps only settings, game records and your own choices (dark mode, sound, quiz result).
-- The high score list keeps initials, score and time. The privacy policy on the front page lists everything.
+- High score lists keep initials, score and time. The full privacy policy is on the front page.
 
 ## Data
 
-- Bolle med Ost's own dataset of 121 reviews (from the project brief).
-- Statistics Denmark (price index PRIS01) and OpenStreetMap (places, stations, opening hours).
+- Bolle med Ost's own dataset of 121 reviews, from the project brief.
+- Statistics Denmark (price index PRIS01) and OpenStreetMap (map data, places, stations, opening hours).
