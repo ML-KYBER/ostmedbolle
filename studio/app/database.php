@@ -115,24 +115,45 @@ function schema_ready(PDO $conn): bool
     if ($blob === false) {
         return false;
     }
+    key_use(schema_key_version($blob));
     if (open_sealed('meta', 'v', 'schema', $blob) !== SCHEMA_VERSION) {
         throw new RuntimeException('skema');
     }
     return true;
 }
 
+function schema_key_version(mixed $blob): int
+{
+    if (!is_string($blob) || strlen($blob) < 2 || $blob[0] !== "\x01") {
+        throw new RuntimeException('skema');
+    }
+    return ord($blob[1]);
+}
+
+function key_sync(): void
+{
+    key_use(schema_key_version(db()->query("SELECT v FROM meta WHERE k = 'schema'")->fetchColumn()));
+}
+
 function schema_create(PDO $conn): void
 {
-    $version = seal('meta', 'v', 'schema', SCHEMA_VERSION);
+    key_use(key_newest());
+    $rows = [
+        'schema' => seal('meta', 'v', 'schema', SCHEMA_VERSION),
+        'logbog' => seal('meta', 'v', 'logbog', ['nr' => 0, 'kaede' => str_repeat('0', 64)]),
+    ];
     $conn->exec('PRAGMA journal_mode = WAL');
     $conn->exec('BEGIN IMMEDIATE');
     try {
         foreach (SCHEMA as $statement) {
             $conn->exec($statement);
         }
-        $insert = $conn->prepare("INSERT INTO meta (k, v) VALUES ('schema', ?)");
-        $insert->bindValue(1, $version, PDO::PARAM_LOB);
-        $insert->execute();
+        $insert = $conn->prepare('INSERT INTO meta (k, v) VALUES (?, ?)');
+        foreach ($rows as $key => $blob) {
+            $insert->bindValue(1, $key);
+            $insert->bindValue(2, $blob, PDO::PARAM_LOB);
+            $insert->execute();
+        }
         $conn->exec('COMMIT');
     } catch (Throwable $e) {
         $conn->exec('ROLLBACK');
@@ -170,6 +191,7 @@ function tx(callable $fn): mixed
     }
     $pdo->exec('BEGIN IMMEDIATE');
     try {
+        key_sync();
         $result = $fn();
         $pdo->exec('COMMIT');
         return $result;

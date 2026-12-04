@@ -1,0 +1,195 @@
+.raekker .sub.mangler,
+[data-skaerm='sted'] :is(.besked, .fejl) {
+  color: color-mix(in srgb, var(--orange-dark) 62%, var(--ink));
+}
+.raekker .tag {
+  margin-right: 0.15rem;
+}
+.raekker .tom {
+  padding: 0.9rem 0;
+}
+[data-skaerm='steder'] .tom {
+  margin-top: 0.8rem;
+}
+[data-skaerm='steder'] .btn {
+  margin-top: 0.6rem;
+}
+[data-skaerm='steder'] .titel .tag {
+  min-width: 4.2rem;
+  justify-content: center;
+}
+.sted-pin:empty {
+  display: none;
+}
+.sted-pin {
+  margin-bottom: 0.8rem;
+}
+.felt small.fejl {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.felt input[aria-invalid='true'],
+.tider-ret input[aria-invalid='true'] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--orange-dark) 62%, var(--ink));
+}
+.slug {
+  overflow-wrap: anywhere;
+}
+.bun-kort {
+  container-type: inline-size;
+}
+.bollevalg button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 0.9rem;
+}
+.bollevalg button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--cheese) 40%, transparent);
+  border-color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+@container (max-width: 19.5rem) {
+  .bollevalg {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+  }
+}
+.tider-ret .tider {
+  gap: 0.9rem;
+}
+.dag-blok {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: start;
+  font-size: 0.9rem;
+}
+.dag-blok > b {
+  font-size: 0.9rem;
+  line-height: 2.75rem;
+}
+.dag-rum {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.tid-raekke {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 2.75rem;
+  gap: 0.6rem;
+  align-items: center;
+}
+.tid-raekke input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  font-size: 1rem;
+  text-align: center;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 0.8rem;
+}
+.tid-lukket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 0 0 0.8rem;
+  color: var(--ink-soft);
+  border: 2px dashed var(--line);
+  border-radius: 0.8rem;
+}
+.tid-lukket .btn {
+  box-shadow: none;
+}
+.fjern .ik {
+  transform: rotate(45deg);
+}
+.tilfoej {
+  justify-self: start;
+}
+.efter {
+  margin-top: 0.2rem;
+}
+.besog-liste .rad {
+  width: 100%;
+  text-align: left;
+}
+.besog-liste .rad[aria-expanded='true'] .ik:last-child {
+  transform: rotate(180deg);
+}
+.besog-ret {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.3rem 0 1rem;
+}
+.besog-ret .knapper {
+  margin: 0.2rem 0 0;
+}
+.skift {
+  width: 100%;
+  text-align: left;
+}
+.hemmelig .laast {
+  display: block;
+}
+.hemmelig .btn {
+  justify-self: start;
+}
+.stak.sted-c > .sub {
+  font-weight: 700;
+}
+@media (max-width: 899px) {
+  [data-skaerm='steder'] .rad {
+    min-height: 3.6rem;
+    gap: 0.65rem;
+  }
+  [data-skaerm='steder'] .rad .bolle {
+    width: 2.5rem;
+  }
+  [data-skaerm='steder'] .pille {
+    box-shadow: none;
+  }
+}
+@container (min-width: 40rem) {
+  [data-skaerm='sted'] .editor {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'a b' 'c b';
+  }
+  [data-skaerm='sted'] .sted-a {
+    grid-area: a;
+  }
+  [data-skaerm='sted'] .sted-b {
+    grid-area: b;
+  }
+  [data-skaerm='sted'] .sted-c {
+    grid-area: c;
+  }
+}
+@container (min-width: 66rem) {
+  [data-skaerm='sted'] .editor {
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto;
+    grid-template-areas: 'a b c';
+  }
+  [data-skaerm='sted'] .sted-c {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+@media (min-width: 1200px) {
+  body .indhold:has(> [data-skaerm='steder']):has(> [data-skaerm='sted']) > [data-skaerm='steder'] {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100svh - 2rem);
+    padding: 0.25rem 0.5rem 0.5rem 0.25rem;
+    margin: -0.25rem -0.5rem 0 -0.25rem;
+    overflow-y: auto;
+  }
+}

@@ -96,10 +96,11 @@ export async function register(options) {
   };
 }
 
-export async function authenticate(options) {
-  const credential = present(
-    await navigator.credentials.get({ publicKey: requestOptions(options) }),
-  );
+export async function authenticate(options, signal) {
+  const request = { publicKey: requestOptions(options) };
+  if (signal) request.signal = signal;
+  const credential = present(await navigator.credentials.get(request));
+  if (signal?.aborted) throw new DOMException('Afbrudt', 'AbortError');
   const answer = credential.response;
   const extensions = results(credential);
   return {

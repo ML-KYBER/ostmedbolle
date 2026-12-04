@@ -3,7 +3,7 @@ import { get } from './api-client.js';
 import { state, subscribe, update } from './state.js';
 import { clock, date, longDate, number, since } from './format.js';
 import { listDrafts } from './drafts.js';
-import { grant, pendingGrants } from './e2e-keys.js';
+import { grant, lockMessage, pendingGrants } from './e2e-keys.js';
 import { publishNow } from './publish.js';
 import * as signIn from './sign-in.js';
 import { navigate, notify } from './shell.js';
@@ -22,7 +22,14 @@ const LINES = {
   ryd: (who, d) => [h('b', d.navn ?? ''), ' røg ud af Papirkurv'],
   udgiv: who => [`${who} udgav kortet`],
   import: (who, d) => [`${number(d.steder ?? 0)} steder blev hentet ind`],
-  noegle: () => ['Nøglerne blev skiftet'],
+  noegle: (who, d) => {
+    if (d.foer !== undefined || d.version !== undefined) return ['Nøglerne blev skiftet'];
+    if (d.navn || d.enhed) {
+      const device = d.enhed ? ` (${d.enhed})` : '';
+      return [`${who} gav `, h('b', d.navn ?? 'en enhed'), ` adgang${device}`];
+    }
+    return [`${who} lavede holdets nøgle`];
+  },
   invit: (who, d) => ['Invitation lavet til ', h('b', d.navn ?? '')],
   fjern: (who, d) => [h('b', d.navn ?? ''), ' blev fjernet'],
   afvist: () => ['Et forsøg blev afvist'],
@@ -237,14 +244,20 @@ function lockedCard() {
     icon('face'),
     'Lås op',
   );
-  button.hidden = typeof signIn.stepUp !== 'function';
+  const message = h('p.sub');
   const card = h(
     'div.kort',
     h('div.kort-hoved', h('h2', 'Telefonen er låst'), h('span.tag.jam', icon('laas', 's'), 'Låst')),
-    h('p.sub', 'Lås op med Face ID for at se kladder og skrive private noter.'),
+    message,
     button,
   );
-  return { card, paint: () => (card.hidden = !state.locked) };
+  const paint = () => {
+    card.hidden = !state.locked;
+    message.textContent = lockMessage();
+    const reason = state.passkey?.prf === false ? 'uden-prf' : (state.lockReason ?? 'laast');
+    button.hidden = reason !== 'laast' || typeof signIn.stepUp !== 'function';
+  };
+  return { card, paint };
 }
 
 function logText(line) {

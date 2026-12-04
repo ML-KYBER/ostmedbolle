@@ -220,6 +220,62 @@ $ops = [
             'forsoeg' => $count('SELECT COUNT(*) FROM forsoeg'),
         ];
     },
+    'halten' => static function (array $in): array {
+        db();
+        lookup('kid', 'holdt');
+        file_put_contents($in['klar'], '1');
+        $deadline = microtime(true) + 20;
+        while (!is_file($in['gaa']) && microtime(true) < $deadline) {
+            usleep(20000);
+        }
+        $place = random_id();
+        $nr = tx(static function () use ($place): int {
+            db_run('INSERT INTO sted (id, slug_h, slug, navn, oprettet, aendret) VALUES (?, ?, ?, ?, ?, ?)', [$place, lookup('slug', 'holdt-' . $place), seal('sted', 'slug', $place, 'holdt-' . $place), seal('sted', 'navn', $place, 'Holdt'), now(), now()]);
+            return log_append('ret', null, ['sted' => 'Holdt']);
+        });
+        $line = db_run('SELECT tekst FROM logbog WHERE nr = ?', [$nr])->fetchColumn();
+        $name = db_run('SELECT navn FROM sted WHERE id = ?', [$place])->fetchColumn();
+        return ['nr' => $nr, 'linje' => ord($line[1]), 'sted' => ord($name[1]), 'aaben' => open_sealed('sted', 'navn', $place, $name)];
+    },
+    'gammel-segl' => static function (array $in): array {
+        $id = 'a1b2c3d4e5f60718';
+        $version = (int) $in['nv'];
+        $nonce = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+        $key = sodium_crypto_kdf_derive_from_key(32, 1, 'bmostudi', hex2bin(trim($in['noegle'])));
+        $aad = 'bmo-studio/v1/felt|sted|navn|' . $id . '|' . $version;
+        $forged = "\x01" . chr($version) . $nonce . sodium_crypto_aead_xchacha20poly1305_ietf_encrypt('"Forfalsket"', $aad, $nonce, $key);
+        return [
+            'afvist' => throws(static fn () => open_sealed('sted', 'navn', $id, $forged)),
+            'nu' => open_sealed('sted', 'navn', $id, seal('sted', 'navn', $id, 'Ægte')) === 'Ægte',
+            'version' => key_version(),
+        ];
+    },
+    'logbog-tom' => static function (array $in): array {
+        $fresh = log_verify();
+        tx(static function (): void {
+            for ($i = 1; $i <= 5; $i++) {
+                log_append('ret', null, ['nr' => $i]);
+            }
+        });
+        $five = log_verify();
+        tx(static function (): void {
+            db_run('DELETE FROM logbog');
+            db_run("DELETE FROM meta WHERE k = 'logbog'");
+        });
+        return ['ny' => $fresh, 'fem' => $five, 'tom' => log_verify()];
+    },
+    'afvist-loft' => static function (array $in): array {
+        $numbers = [];
+        for ($i = 0; $i < $in['antal']; $i++) {
+            $numbers[] = tx(static fn () => log_append('afvist', null, ['grund' => 'test', 'i' => $i]));
+        }
+        return [
+            'linjer' => (int) db_run("SELECT COUNT(*) FROM logbog WHERE art = 'afvist'")->fetchColumn(),
+            'tomme' => count(array_filter($numbers, static fn (int $nr): bool => $nr === 0)),
+            'sidste' => log_lines(null, 1)[0]['tekst'] ?? null,
+            'hel' => log_verify()['hel'],
+        ];
+    },
     'sql' => static fn (array $in): array => ['raekker' => plain_rows(db_run($in['sql'], $in['params'] ?? [])->fetchAll())],
 ];
 

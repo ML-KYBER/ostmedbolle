@@ -52,9 +52,9 @@ const ROUTES = {
   login: () => null,
   hjem: () => '#hjem',
   'ny-sted': () => '#ny',
-  'ny-karakterer': () => `#ny/${DRAFT}/2`,
-  'ny-detaljer': () => `#ny/${DRAFT}/3`,
-  'ny-udgiv': () => `#ny/${DRAFT}/4`,
+  'ny-karakterer': ids => `#ny/${DRAFT}/2?sted=${ids.place}`,
+  'ny-detaljer': ids => `#ny/${DRAFT}/3?sted=${ids.place}`,
+  'ny-udgiv': ids => `#ny/${DRAFT}/4?sted=${ids.place}`,
   steder: () => '#steder',
   sted: ids => `#sted/${ids.place}`,
   instagram: ids => `#instagram/${ids.visit}`,
@@ -456,11 +456,21 @@ async function keyboardProbe(page) {
         hit !== null &&
         (hit === el || el.contains(hit) || hit.contains(el));
       const first = typeof el.className === 'string' ? el.className.trim().split(/\s+/)[0] : '';
+      let fixed = false;
+      for (let node = el; node && !fixed; node = node.parentElement) {
+        fixed = getComputedStyle(node).position === 'fixed';
+      }
+      const dx = fixed ? 0 : window.scrollX;
+      const dy = fixed ? 0 : window.scrollY;
+      const region = el.closest(
+        '.side, #indhold, .faner, #handling, #login, [role="dialog"], dialog',
+      );
       return {
         index: window.tabbable.indexOf(el),
-        left: rect.left,
-        right: rect.right,
-        top: rect.top,
+        left: rect.left + dx,
+        right: rect.right + dx,
+        top: rect.top + dy,
+        region: region ? region.id || String(region.className).split(' ')[0] || region.tagName : '',
         seen,
         name: `${el.tagName.toLowerCase()}${first ? `.${first}` : ''} "${(el.textContent || '').trim().slice(0, 14)}"`,
       };
@@ -497,6 +507,7 @@ async function keyboardProbe(page) {
   for (let i = 1; i < trail.length; i += 1) {
     const previous = trail[i - 1];
     const step = trail[i];
+    if (previous.region !== step.region) continue;
     const sameRow = Math.abs(step.top - previous.top) <= 8;
     const above = step.top < previous.top - 8;
     const newColumn = step.left >= previous.right - 4 || step.left >= previous.left + 40;

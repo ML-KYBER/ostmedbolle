@@ -143,27 +143,54 @@ return [
         },
     ],
     'fjern' => [
-        'help' => 'Fjerner et medlem, dets passkeys og sessioner: fjern "Navn"',
-        'run' => static function (array $args) use ($cleanName, $named, $usage): int {
+        'help' => 'Fjerner et medlem, dets passkeys, sessioner og ventende invitationer: fjern "Navn"',
+        'run' => static function (array $args) use ($cleanName, $named, $waiting, $fold, $usage): int {
             $name = $cleanName($args);
             if ($name === null) {
                 return $usage('fjern "Navn"');
             }
             $found = $named($name);
-            if (count($found) !== 1) {
-                echo $found === [] ? 'Intet medlem hedder ' . $name . ".\n" : 'Flere medlemmer hedder ' . $name . ". Brug fjern-passkey.\n";
+            if (count($found) > 1) {
+                echo 'Flere medlemmer hedder ' . $name . ". Brug fjern-passkey.\n";
                 return 1;
             }
-            [$id, $display] = [$found[0]['id'], $found[0]['navn']];
-            $count = tx(static function () use ($id, $display): int {
+            $member = $found[0] ?? null;
+            $invites = array_values(array_filter($waiting(), static fn (array $row): bool => ($member !== null && $row['medlem'] === $member['id'])
+                || ($row['medlem'] === null && $fold($row['navn']) === $fold($name))));
+            if ($member === null && $invites === []) {
+                echo 'Intet medlem og ingen ventende invitation hedder ' . $name . ".\n";
+                return 1;
+            }
+            $display = $member['navn'] ?? $invites[0]['navn'];
+            [$count, $dropped] = tx(static function () use ($member, $invites, $display): array {
+                $dropped = 0;
+                foreach ($invites as $invite) {
+                    $dropped += db_run('DELETE FROM invitation WHERE id = ? AND brugt IS NULL', [$invite['id']])->rowCount();
+                }
+                if ($member === null) {
+                    log_append('fjern', null, ['navn' => $display, 'invitationer' => $dropped]);
+                    return [0, $dropped];
+                }
+                $id = $member['id'];
                 db_run('UPDATE medlem SET fjernet = ? WHERE id = ? AND fjernet IS NULL', [now(), $id]);
                 $sessions = db_run('DELETE FROM session WHERE medlem = ?', [$id])->rowCount();
                 $removed = db_run('DELETE FROM passkey WHERE medlem = ?', [$id])->rowCount();
                 db_run('DELETE FROM invitation WHERE medlem = ? AND brugt IS NULL', [$id]);
-                log_append('fjern', null, ['navn' => $display, 'passkeys' => $removed, 'sessioner' => $sessions]);
-                return $removed;
+                log_append('fjern', null, ['navn' => $display, 'passkeys' => $removed, 'sessioner' => $sessions, 'invitationer' => $dropped]);
+                return [$removed, $dropped];
             });
+            if ($member === null) {
+                echo $dropped === 1
+                    ? 'Invitationen til ' . $display . " er slettet. Linket virker ikke længere.\n"
+                    : $dropped . ' invitationer til ' . $display . " er slettet. Linkene virker ikke længere.\n";
+                return 0;
+            }
             echo $display . ' er fjernet med ' . $count . ' passkey' . ($count === 1 ? '' : 's') . ". Alle sessioner er lukket.\n";
+            if ($dropped > 0) {
+                echo $dropped === 1
+                    ? 'Den ventende invitation til ' . $display . " er også slettet.\n"
+                    : $dropped . ' ventende invitationer til ' . $display . " er også slettet.\n";
+            }
             return 0;
         },
     ],

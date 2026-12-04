@@ -5,6 +5,8 @@ const SESSION_IDLE = 1800;
 const SESSION_MAX = 43200;
 const SESSION_TOUCH = 60;
 const STEPUP_MAX = 300;
+const SESSION_WRITES = 300;
+const SESSION_WRITES_WINDOW = 300;
 
 function session_cookie(string $value, int $maxAge): string
 {

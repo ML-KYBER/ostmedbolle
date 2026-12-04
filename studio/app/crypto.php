@@ -64,9 +64,46 @@ function master_keys(?array $replace = null): array
     return $keys;
 }
 
-function key_version(): int
+function key_slot(?int $version = null): ?int
+{
+    static $current = null;
+    if ($version !== null) {
+        $current = $version === 0 ? null : $version;
+    }
+    return $current;
+}
+
+function key_previous(?int $version = null): ?int
+{
+    static $previous = null;
+    if ($version !== null) {
+        $previous = $version === 0 ? null : $version;
+    }
+    return $previous;
+}
+
+function key_use(int $version): void
+{
+    if (!isset(master_keys()[$version])) {
+        master_keys([]);
+    }
+    if (!isset(master_keys()[$version])) {
+        throw new RuntimeException('noegle');
+    }
+    key_slot($version);
+}
+
+function key_newest(): int
 {
     return (int) array_key_last(master_keys());
+}
+
+function key_version(): int
+{
+    if (key_slot() === null) {
+        key_sync();
+    }
+    return key_slot() ?? throw new RuntimeException('noegle');
 }
 
 function derived_key(int $id, int $version): string
@@ -112,6 +149,15 @@ function open_sealed(string $table, string $column, string $id, ?string $blob): 
         throw new RuntimeException('segl');
     }
     $version = ord($blob[1]);
+    if ($version !== key_version() && $version !== key_previous()) {
+        if (key_previous() !== null || in_tx()) {
+            throw new RuntimeException('segl');
+        }
+        key_sync();
+        if ($version !== key_version()) {
+            throw new RuntimeException('segl');
+        }
+    }
     if (!isset(master_keys()[$version])) {
         throw new RuntimeException('segl');
     }

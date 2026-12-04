@@ -133,19 +133,19 @@ return [
     ],
     'sted-gem' => [
         'method' => 'POST',
-        'needs' => 'session',
+        'needs' => 'stepup',
         'limit' => null,
         'run' => static fn (array $body, ?array $session): array => place_save($bodyObject($body, 'sted'), $session['medlem']),
     ],
     'besoeg-gem' => [
         'method' => 'POST',
-        'needs' => 'session',
+        'needs' => 'stepup',
         'limit' => null,
         'run' => static fn (array $body, ?array $session): array => visit_save($bodyId($body, 'sted'), $bodyObject($body, 'besoeg'), $session['medlem']),
     ],
     'skjul' => [
         'method' => 'POST',
-        'needs' => 'session',
+        'needs' => 'stepup',
         'limit' => null,
         'run' => static function (array $body, ?array $session) use ($bodyType, $bodyId): array {
             $type = $bodyType($body);
@@ -171,7 +171,7 @@ return [
     ],
     'gendan' => [
         'method' => 'POST',
-        'needs' => 'session',
+        'needs' => 'stepup',
         'limit' => null,
         'run' => static fn (array $body, ?array $session): array => restore($bodyType($body), $bodyId($body, 'id'), $session['medlem']),
     ],
@@ -183,7 +183,7 @@ return [
     ],
     'fortryd' => [
         'method' => 'POST',
-        'needs' => 'session',
+        'needs' => 'stepup',
         'limit' => null,
         'run' => static function (array $body, ?array $session) use ($bodyId): array {
             undo($bodyId($body, 'aendring'), $session['medlem']);

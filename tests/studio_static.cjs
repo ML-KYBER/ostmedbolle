@@ -142,6 +142,15 @@ async function checkLogin(label, browser, base, width, height, scheme) {
       (await page.locator('dl.lag dt').count()) === 7 &&
         (await page.locator('dl.lag dd').count()) === 7,
     );
+    const serverRow = await page
+      .locator('dl.lag > div', { hasText: 'Data på serveren' })
+      .locator('dd')
+      .textContent();
+    check(
+      `${name}: the server row says what is sealed`,
+      serverRow === 'Hvert indholdsfelt krypteret for sig med XChaCha20-Poly1305',
+      serverRow,
+    );
 
     const fonts = await page.evaluate(() =>
       [...document.fonts].map(face => `${face.family.replace(/['"]/g, '')}:${face.status}`),

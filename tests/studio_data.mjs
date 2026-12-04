@@ -1493,6 +1493,60 @@ try {
     csv1.includes('"Komma, ""citat"""') && csv1.includes("'=1+1"),
     csv1.slice(0, 300),
   );
+
+  renew();
+  const faceIdPlace = await post('sted-gem', { sted: { ...base, navn: 'Kun med Face ID' } });
+  const P = faceIdPlace.json?.sted ?? {};
+  const faceIdVisit = await post('besoeg-gem', { sted: P.id, besoeg: visitBase });
+  const faceIdHide = await post('skjul', { type: 'sted', id: P.id, rev: P.rev, skjult: true });
+  const faceIdUndo = await post('fortryd', { aendring: faceIdHide.json?.aendring });
+  const faceIdRev = (await get('sted', `id=${P.id}`)).json?.sted?.rev;
+  await post('slet', { type: 'sted', id: P.id, rev: faceIdRev });
+  const faceIdRestore = await post('gendan', { type: 'sted', id: P.id });
+  check(
+    'step-up: with a fresh Face ID sted-gem, besoeg-gem, skjul, fortryd and gendan work',
+    [faceIdPlace, faceIdVisit, faceIdHide, faceIdUndo, faceIdRestore].every(r => r.status === 200),
+    [faceIdPlace, faceIdVisit, faceIdHide, faceIdUndo, faceIdRestore].map(r => r.text.slice(0, 80)),
+  );
+  setClock(clock + 301);
+  const tally = () => ['sted', 'besoeg', 'aendring', 'logbog'].map(count).join(',');
+  const tallyBefore = tally();
+  const placeRev = (await get('sted', `id=${P.id}`)).json?.sted?.rev;
+  const staleWrites = [
+    ['sted-gem', { sted: { ...base, navn: 'For gammelt Face ID' } }],
+    ['sted-gem', { sted: { id: P.id, rev: placeRev, navn: 'Omdøbt uden Face ID' } }],
+    ['besoeg-gem', { sted: P.id, besoeg: { ...visitBase, dato: '2026-10-02' } }],
+    ['skjul', { type: 'sted', id: P.id, rev: placeRev, skjult: true }],
+    ['gendan', { type: 'sted', id: P.id }],
+    ['fortryd', { aendring: faceIdRestore.json?.aendring }],
+  ];
+  for (const [h, body] of staleWrites) {
+    const r = await post(h, body);
+    check(
+      `step-up: ${h} with Face ID older than 300 seconds is 403 trin`,
+      refused(r, 403, 'trin'),
+      r.text,
+    );
+  }
+  check('step-up: the refused writes changed nothing', tally() === tallyBefore, [
+    tallyBefore,
+    tally(),
+  ]);
+  for (const [h, query] of [
+    ['hjem', ''],
+    ['steder', ''],
+    ['sted', `id=${P.id}`],
+    ['papirkurv', ''],
+    ['eksport', 'format=csv'],
+    ['eksport', 'format=json'],
+  ]) {
+    const r = await get(h, query);
+    check(
+      `step-up: ${h} ${query} still works on a session alone`,
+      r.status === 200 && r.json?.ok === true,
+      r.text.slice(0, 200),
+    );
+  }
   check('server: no error in the log', !/studio:/.test(serverLog), serverLog);
 } finally {
   try {

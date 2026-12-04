@@ -334,6 +334,60 @@ async function main() {
       (await declined) === false && (await page.locator('.trin-ark').count()) === 0,
     );
 
+    advance(301);
+    await page.evaluate(() => {
+      const passkeys = navigator.credentials;
+      const realGet = passkeys.get;
+      window.__studioLate = { signal: false, aborted: false, release: null };
+      passkeys.get = options => {
+        const { signal, ...rest } = options;
+        window.__studioLate.signal = signal instanceof AbortSignal;
+        signal?.addEventListener('abort', () => {
+          window.__studioLate.aborted = true;
+        });
+        return realGet.call(passkeys, rest).then(
+          credential =>
+            new Promise(resolve => {
+              window.__studioLate.release = () => resolve(credential);
+            }),
+        );
+      };
+      window.__studioLate.restore = () => {
+        passkeys.get = realGet;
+      };
+    });
+    const lateSlutBefore = record.bodies.filter(body => body.includes('h=trin-slut')).length;
+    const lateTrinBefore = (await trinOf()).trin;
+    const late = page.evaluate(() =>
+      import('/assets/js/sign-in.js').then(signIn => signIn.stepUp()),
+    );
+    await page.waitForSelector('.trin-ark', { timeout: 10000 });
+    await page.click('.trin-ark .knapper .btn:not(.papir)');
+    await page.waitForFunction(() => window.__studioLate.release !== null, null, {
+      timeout: 10000,
+    });
+    await page.click('.trin-ark .btn.papir');
+    const lateResult = await late;
+    const lateState = await page.evaluate(() => {
+      window.__studioLate.release();
+      return { signal: window.__studioLate.signal, aborted: window.__studioLate.aborted };
+    });
+    await pause(500);
+    await page.evaluate(() => window.__studioLate.restore());
+    check(
+      'step-up: cancel aborts the passkey request',
+      lateResult === false && lateState.signal && lateState.aborted,
+      JSON.stringify({ lateResult, lateState }),
+    );
+    const lateTrinAfter = (await trinOf()).trin;
+    check(
+      'step-up: an answer that arrives after cancel is ignored',
+      record.bodies.filter(body => body.includes('h=trin-slut')).length === lateSlutBefore &&
+        lateTrinBefore >= 301 &&
+        lateTrinAfter >= 301,
+      JSON.stringify({ lateTrinBefore, lateTrinAfter }),
+    );
+
     advance(1801);
     const expired = await page.evaluate(() =>
       import('/assets/js/api-client.js').then(api =>

@@ -123,15 +123,16 @@ function handle_request(): never
     if ($method === 'POST') {
         request_body(read_json_body());
     }
+    $session = $route['needs'] === null ? null : session_require();
+    $key = $session === null ? client_key() : 'session|' . $session['id'];
     if ($route['limit'] !== null) {
-        limit($route['limit'][0], client_key(), $route['limit'][1], $route['limit'][2]);
+        limit($route['limit'][0], $key, $route['limit'][1], $route['limit'][2]);
     }
-    $session = null;
-    if ($route['needs'] !== null) {
-        $session = session_require();
-        if ($route['needs'] === 'stepup') {
-            stepup_require();
-        }
+    if ($session !== null && $method === 'POST') {
+        limit('skriv', $key, SESSION_WRITES, SESSION_WRITES_WINDOW);
+    }
+    if ($route['needs'] === 'stepup') {
+        stepup_require();
     }
     $result = ($route['run'])(body(), $session);
     if (!is_array($result)) {

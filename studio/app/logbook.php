@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 const LOG_KINDS = ['opret', 'ind', 'ud', 'trin', 'afvist', 'invit', 'fjern', 'ret', 'skjul', 'vis', 'slet', 'gendan', 'ryd', 'fortryd', 'udgiv', 'noegle', 'backup', 'import'];
+const LOG_REFUSALS_PER_HOUR = 60;
 
 function log_link(string $previous, int $nr, int $time, ?string $member, string $kind, string $text): string
 {
@@ -19,6 +20,15 @@ function log_append(string $kind, ?string $member, array $detail): int
     }
     if (!in_array($kind, LOG_KINDS, true)) {
         throw new InvalidArgumentException('logbog');
+    }
+    if ($kind === 'afvist') {
+        $count = limit_tally('logbog-afvist', 'alle', 3600)[0];
+        if ($count > LOG_REFUSALS_PER_HOUR + 1) {
+            return 0;
+        }
+        if ($count === LOG_REFUSALS_PER_HOUR + 1) {
+            [$member, $detail] = [null, ['grund' => 'loft', 'loft' => LOG_REFUSALS_PER_HOUR]];
+        }
     }
     $text = json_encode($detail, SEAL_JSON);
     $last = db_run('SELECT nr, kaede FROM logbog ORDER BY nr DESC LIMIT 1')->fetch();
@@ -87,7 +97,7 @@ function log_verify(): array
         return $broken(max(1, $last));
     }
     if ($anchor === null) {
-        return $last === 0 ? ['hel' => true, 'antal' => 0, 'brud' => null] : $broken($last + 1);
+        return $broken($last + 1);
     }
     if ($anchor['nr'] !== $last) {
         return $broken(min($anchor['nr'], $last) + 1);
@@ -143,7 +153,19 @@ function log_rechain(): void
         $previous = hex2bin($chain);
         $last = $row['nr'];
     }
-    if ($last > 0) {
-        log_anchor_save($last, bin2hex($previous));
-    }
+    log_anchor_save($last, bin2hex($previous));
+}
+
+function log_anchor_create(): string
+{
+    return tx(static function (): string {
+        if (db_run('SELECT 1 FROM meta WHERE k = ?', ['logbog'])->fetchColumn() !== false) {
+            return 'findes';
+        }
+        if (db_run('SELECT 1 FROM logbog LIMIT 1')->fetchColumn() !== false || db_run('SELECT 1 FROM medlem LIMIT 1')->fetchColumn() !== false) {
+            return 'brugt';
+        }
+        log_anchor_save(0, str_repeat('0', 64));
+        return 'ny';
+    });
 }

@@ -41,6 +41,7 @@ export function openStepUpSheet(attempt) {
     );
     const inertBefore = behind.map(node => node.inert);
     let settled = false;
+    let controller = null;
     title.id = 'trin-titel';
     note.setAttribute('role', 'status');
     go.type = 'button';
@@ -54,6 +55,7 @@ export function openStepUpSheet(attempt) {
     const finish = passed => {
       if (settled) return;
       settled = true;
+      controller?.abort();
       window.removeEventListener('keydown', onKey, true);
       behind.forEach((node, index) => {
         node.inert = inertBefore[index];
@@ -70,7 +72,9 @@ export function openStepUpSheet(attempt) {
     go.addEventListener('click', async () => {
       go.disabled = true;
       note.textContent = WAITING;
-      const outcome = await attempt();
+      controller = new AbortController();
+      const outcome = await attempt(controller.signal);
+      if (settled) return;
       go.disabled = false;
       if (typeof outcome === 'boolean') finish(outcome);
       else note.textContent = outcome;

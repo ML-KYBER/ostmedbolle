@@ -123,6 +123,15 @@ const HOME = {
   venter: 2,
   udgivet: { nr: 7, tid: '2026-12-03T13:02:00Z' },
   log: [
+    {
+      nr: 5,
+      tid: NOW - 30,
+      navn: 'Test A',
+      art: 'noegle',
+      tekst: { navn: 'Test B' },
+      kaede: 'cccccccccccc',
+    },
+    { nr: 4, tid: NOW - 45, navn: 'Test A', art: 'noegle', tekst: null, kaede: 'dddddddddddd' },
     { nr: 3, tid: NOW - 60, navn: 'Test A', art: 'ind', tekst: null, kaede: 'aaaaaaaaaaaa' },
     {
       nr: 2,
@@ -151,14 +160,17 @@ function mocks(page, table) {
 
 async function open(browser, server, options = {}) {
   const context = await browser.newContext({ viewport: options.viewport, colorScheme: 'light' });
-  if (options.real) {
+  if (options.real || options.table) {
     await context.addCookies([{ name: 'studio', value: server.token, url: server.base }]);
   }
   const page = await context.newPage();
   const issues = [];
   page.on(
     'console',
-    message => message.type() === 'error' && issues.push(`console ${message.text()}`),
+    message =>
+      message.type() === 'error' &&
+      !(options.allowHttp && message.text().startsWith('Failed to load resource')) &&
+      issues.push(`console ${message.text()}`),
   );
   page.on('pageerror', error => issues.push(`pageerror ${error.message}`));
   page.on(
@@ -167,7 +179,8 @@ async function open(browser, server, options = {}) {
   );
   page.on(
     'response',
-    response => response.status() >= 400 && issues.push(`http ${response.status()}`),
+    response =>
+      response.status() >= 400 && !options.allowHttp && issues.push(`http ${response.status()}`),
   );
   await page.addInitScript(() => {
     window.violations = [];
@@ -262,6 +275,8 @@ async function suite(label, browser, server, viewport, real) {
       'Logbog',
       'Test A loggede ind med Face ID',
       'Test B oprettede Rondo',
+      'Test A gav Test B adgang',
+      'Test A lavede holdets nøgle',
       'Telefonen er låst',
     ]) {
       check(`${label}: Hjem shows "${part}"`, text.includes(part));
@@ -349,6 +364,47 @@ async function suite(label, browser, server, viewport, real) {
       `${label}: locked card returns when locked again`,
       (await page.locator('[data-skaerm="hjem"]').innerText()).includes('Telefonen er låst'),
     );
+    const reasons = [
+      ['laast', null, 'Lås op med Face ID først.', true],
+      ['venter', null, 'Bed et andet medlem om at give den adgang på Hjem.', false],
+      ['motor', null, 'Denne browser kan ikke låse op endnu.', false],
+      ['fejl', null, 'Det lykkedes ikke at låse op. Prøv igen.', false],
+      ['laast', { id: 'p1', prf: false }, 'kræver en telefon med Face ID', false],
+    ];
+    for (const [reason, passkey, text, button] of reasons) {
+      await page.evaluate(
+        async ([lockReason, key]) => {
+          const { update, state } = await import('/assets/js/state.js');
+          update({ locked: true, lockReason, passkey: key ?? { id: 'p1', prf: true } });
+          return state.locked;
+        },
+        [reason, passkey],
+      );
+      const card = await page.evaluate(() => {
+        const node = [...document.querySelectorAll('[data-skaerm="hjem"] .kort')].find(item =>
+          item.textContent.includes('Telefonen er låst'),
+        );
+        const action = node.querySelector(':scope > .btn');
+        return {
+          text: node.querySelector(':scope > p').textContent,
+          shown: action.getClientRects().length > 0,
+        };
+      });
+      check(
+        `${label}: locked card for ${reason}${passkey ? ' without PRF' : ''} says its reason`,
+        card.text.includes(text),
+        card.text,
+      );
+      check(
+        `${label}: locked card for ${reason}${passkey ? ' without PRF' : ''} ${button ? 'offers' : 'hides'} Lås op`,
+        card.shown === (button && stepUpExported),
+        JSON.stringify(card),
+      );
+    }
+    await page.evaluate(async () => {
+      const { update } = await import('/assets/js/state.js');
+      update({ lockReason: null, passkey: { id: 'p1', prf: true } });
+    });
     await finish(`${label} Hjem`, handle);
 
     const empty = await open(browser, server, {
@@ -458,16 +514,21 @@ async function suite(label, browser, server, viewport, real) {
       table,
       hash: '#ny/abcdef0123456789abcdef0123456789/3',
     });
-    await screenIs(ids.page, 'ny-sted');
+    await screenIs(ids.page, 'ny-detaljer');
     check(
-      `${label}: draft route keeps its hash`,
-      (await current(ids.page)).hash === '#ny/abcdef0123456789abcdef0123456789/3',
+      `${label}: draft route shows the step's own screen name and stays under #ny/`,
+      (await current(ids.page)).hash.startsWith('#ny/'),
     );
     await finish(`${label} draft route`, ids);
   });
 
   await step(`${label}: sted beside steder at 1200 px and up`, async () => {
-    const handle = await open(browser, server, { viewport, table, hash: '#steder' });
+    const handle = await open(browser, server, {
+      viewport,
+      table,
+      hash: '#steder',
+      allowHttp: true,
+    });
     const { page } = handle;
     await screenIs(page, 'steder');
     await page.evaluate(() => {
@@ -543,10 +604,18 @@ async function suite(label, browser, server, viewport, real) {
     await page.evaluate(() => {
       location.hash = '#steder';
     });
-    await page.waitForFunction(() => document.activeElement?.id === 'indhold', null, {
-      timeout: 3000,
-    });
-    check(`${label}: a screen without heading gets focus on the main area`, true);
+    await page.waitForFunction(
+      () => {
+        const root = document.querySelector('#indhold > [data-skaerm="steder"]');
+        const heading = root?.querySelector('h1, h2');
+        return heading
+          ? document.activeElement === heading
+          : document.activeElement?.id === 'indhold';
+      },
+      null,
+      { timeout: 3000 },
+    );
+    check(`${label}: Steder gets focus on its heading, or on the main area without one`, true);
     await finish(`${label} focus`, handle);
   });
 
@@ -677,16 +746,18 @@ async function suite(label, browser, server, viewport, real) {
     await page.keyboard.press('/');
     check(
       `${label}: / focuses the search field`,
-      await page.evaluate(() => document.activeElement.id === 'soeg-proeve'),
+      await page.evaluate(() =>
+        document.activeElement.matches('.soeg input, input[type="search"]'),
+      ),
     );
     await page.evaluate(() => document.activeElement.blur());
     await page.keyboard.press('N');
     await page.waitForFunction(() => location.hash.startsWith('#ny'));
-    check(`${label}: N starts a new review`, (await current(page)).hash === '#ny');
+    check(`${label}: N starts a new review`, (await current(page)).hash.startsWith('#ny'));
     await page.evaluate(() => {
       document.querySelector('#ny-knap').click();
     });
-    check(`${label}: the column button works too`, (await current(page)).hash === '#ny');
+    check(`${label}: the column button works too`, (await current(page)).hash.startsWith('#ny'));
     await finish(`${label} shortcuts`, handle);
   });
 

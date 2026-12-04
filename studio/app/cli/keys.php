@@ -38,29 +38,67 @@ $rehash = static function () use ($quote): void {
     }
 };
 
-$rotate = static function () use ($reseal, $rehash): array {
-    return setup_lock(static function () use ($reseal, $rehash): array {
-        db();
-        $old = key_version();
-        if ($old >= 255) {
+$stop = static function (string $step): void {
+    if (is_cli_test() && getenv('STUDIO_TEST_STOP') === $step) {
+        if (function_exists('posix_kill')) {
+            posix_kill(getmypid(), 9);
+        }
+        exit(9);
+    }
+};
+
+$retire = static function (int $current): array {
+    $dir = keys_dir() . '/udgaaet';
+    if (!is_dir($dir) && !mkdir($dir, 0700) && !is_dir($dir)) {
+        throw new RuntimeException('noegle');
+    }
+    chmod($dir, 0700);
+    $moved = [];
+    foreach (array_keys(read_master_keys()) as $version) {
+        if ($version === $current) {
+            continue;
+        }
+        $name = 'master-' . $version . '.key';
+        $target = $dir . '/' . $name;
+        if (file_exists($target)) {
+            $target .= '.' . bin2hex(random_bytes(4));
+        }
+        if (!rename(keys_dir() . '/' . $name, $target)) {
             throw new RuntimeException('noegle');
         }
-        $new = $old + 1;
+        $moved[] = $name;
+    }
+    return $moved;
+};
+
+$rotate = static function () use ($reseal, $rehash, $stop, $retire): array {
+    return setup_lock(static function () use ($reseal, $rehash, $stop, $retire): array {
+        key_sync();
+        $stop('locked');
+        $old = key_version();
+        foreach (glob(keys_dir() . '/master-*.key.ny') ?: [] as $stale) {
+            unlink($stale);
+        }
+        $new = max($old, key_newest()) + 1;
+        if ($new > 255) {
+            throw new RuntimeException('noegle');
+        }
         $final = keys_dir() . '/master-' . $new . '.key';
         $pending = $final . '.ny';
-        if (file_exists($final) || file_exists($pending)) {
-            throw new RuntimeException('noegle');
-        }
         $key = random_bytes(32);
         write_key_file($pending, $key);
-        $keys = master_keys();
-        $keys[$new] = $key;
+        $stop('key-written');
         try {
-            $count = tx(static function () use ($keys, $old, $new, $pending, $final, $reseal, $rehash): int {
-                if (!log_verify()['hel']) {
+            $count = tx(static function () use ($old, $new, $key, $pending, $final, $reseal, $rehash, $stop): int {
+                if (key_version() !== $old || !log_verify()['hel']) {
                     throw new RuntimeException('logbog');
                 }
+                $keys = master_keys();
+                $keys[$new] = $key;
+                ksort($keys);
                 master_keys($keys);
+                key_previous($old);
+                key_slot($new);
                 db_run('DELETE FROM udfordring');
                 db_run('DELETE FROM session');
                 db_run('DELETE FROM invitation WHERE brugt IS NULL');
@@ -69,33 +107,42 @@ $rotate = static function () use ($reseal, $rehash): array {
                 $rehash();
                 log_rechain();
                 log_append('noegle', null, ['version' => $new, 'foer' => $old]);
+                $stop('resealed');
                 if (!rename($pending, $final)) {
                     throw new RuntimeException('noegle');
                 }
+                $stop('renamed');
                 return $count;
             });
         } catch (Throwable $error) {
-            master_keys([]);
-            if (is_file($final)) {
-                unlink($final);
-            }
             if (is_file($pending)) {
                 unlink($pending);
             }
             throw $error;
+        } finally {
+            key_previous(0);
+            key_slot(0);
+            master_keys([]);
         }
-        return ['version' => $new, 'foer' => $old, 'vaerdier' => $count];
+        $stop('committed');
+        return ['version' => $new, 'foer' => $old, 'vaerdier' => $count, 'udgaaet' => $retire($new)];
     });
 };
+
+$stamp = static fn (string $file): string => date('Y-m-d H:i', (int) filemtime($file));
 
 return [
     'noegler vis' => [
         'help' => 'Viser nøglefilerne, og hvilken der er i brug',
-        'run' => static function (array $args): int {
+        'run' => static function (array $args) use ($stamp): int {
             $current = key_version();
             foreach (array_keys(master_keys()) as $version) {
                 $file = keys_dir() . '/master-' . $version . '.key';
-                echo 'Nøgle ' . $version . '  ' . basename($file) . '  lavet ' . date('Y-m-d H:i', (int) filemtime($file)) . ($version === $current ? '  i brug' : '') . "\n";
+                echo 'Nøgle ' . $version . '  ' . basename($file) . '  lavet ' . $stamp($file) . ($version === $current ? '  i brug' : '  ikke i brug') . "\n";
+            }
+            foreach (glob(keys_dir() . '/udgaaet/master-*.key*') ?: [] as $file) {
+                $version = (int) substr(basename($file), 7);
+                echo 'Nøgle ' . $version . '  ' . basename($file) . '  lavet ' . $stamp($file) . "  udgået, ligger i noegler/udgaaet/\n";
             }
             return 0;
         },
@@ -106,8 +153,10 @@ return [
             $result = $rotate();
             echo 'Ny nøgle i brug: nøgle ' . $result['version'] . '. ' . $result['vaerdier'] . " værdier er forseglet igen.\n";
             echo "Alle er logget ud og skal logge ind igen.\n";
-            $old = array_map(static fn (int $version): string => 'master-' . $version . '.key', array_slice(array_keys(master_keys()), 0, -1));
-            echo 'De gamle nøglefiler ligger stadig i noegler/: ' . implode(', ', $old) . ".\n";
+            if ($result['udgaaet'] !== []) {
+                echo 'De gamle nøglefiler ligger nu i noegler/udgaaet/: ' . implode(', ', $result['udgaaet']) . ".\n";
+                echo "Studio bruger dem ikke mere, men en backup fra før skiftet kan kun åbnes med dem.\n";
+            }
             return 0;
         },
     ],

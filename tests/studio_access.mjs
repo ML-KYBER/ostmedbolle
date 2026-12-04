@@ -91,7 +91,42 @@ const origin = `http://localhost:${port}`;
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 for (let i = 0; i < 100 && !(await portOpen()); i++) await pause(100);
 
-function request(h, { method = 'POST', body, headers = {}, cookie } = {}) {
+const otherPort = await new Promise(resolve => {
+  const probe = net.createServer().listen(0, '::1', () => {
+    const { port: free } = probe.address();
+    probe.close(() => resolve(free));
+  });
+});
+const otherOpen = () =>
+  new Promise(resolve => {
+    const socket = net.connect(otherPort, '::1', () => resolve(socket.end() && true));
+    socket.on('error', () => resolve(false));
+  });
+const otherServer = spawn(
+  'php',
+  [
+    '-S',
+    `[::1]:${otherPort}`,
+    '-t',
+    path.join(site, 'public'),
+    path.join(root, 'tests/studio_router.php'),
+  ],
+  {
+    env: {
+      ...process.env,
+      STUDIO_DATA: data,
+      STUDIO_PORT: String(port),
+      PHP_CLI_SERVER_WORKERS: '2',
+    },
+    stdio: ['ignore', 'ignore', 'pipe'],
+    detached: true,
+  },
+);
+otherServer.stderr.on('data', chunk => (serverLog = (serverLog + chunk).slice(-4000)));
+for (let i = 0; i < 100 && !(await otherOpen()); i++) await pause(100);
+const otherAddress = { host: '::1', port: otherPort };
+
+function request(h, { method = 'POST', body, headers = {}, cookie, via } = {}) {
   const head = { 'User-Agent': 'bollekort-build/1.0', 'Sec-Fetch-Site': 'same-origin', ...headers };
   if (method === 'POST' && !('Origin' in headers)) head.Origin = origin;
   if (method === 'POST' && !('Content-Type' in headers)) head['Content-Type'] = 'application/json';
@@ -101,7 +136,13 @@ function request(h, { method = 'POST', body, headers = {}, cookie } = {}) {
     method === 'POST' ? (typeof body === 'string' ? body : JSON.stringify(body ?? {})) : undefined;
   return new Promise((resolve, reject) => {
     const req = http.request(
-      { host: '127.0.0.1', port, path: `/api.php?h=${h}`, method, headers: head },
+      {
+        host: via?.host ?? '127.0.0.1',
+        port: via?.port ?? port,
+        path: `/api.php?h=${h}`,
+        method,
+        headers: head,
+      },
       res => {
         const parts = [];
         res.on('data', part => parts.push(part));
@@ -142,13 +183,30 @@ const freshWindow = () => advance(3601);
 
 const secrets = new Set();
 function cli(...args) {
+  return cliWith({}, ...args);
+}
+function cliWith(env, ...args) {
   const run = spawnSync('php', [path.join(site, 'app/studio_admin.php'), ...args], {
     encoding: 'utf8',
     timeout: 30000,
-    env: { ...process.env, STUDIO_DATA: data, STUDIO_TEST: '1' },
+    env: { ...process.env, STUDIO_DATA: data, STUDIO_TEST: '1', ...env },
   });
-  return { code: run.status, out: run.stdout ?? '', err: run.stderr ?? '' };
+  return { code: run.status, signal: run.signal, out: run.stdout ?? '', err: run.stderr ?? '' };
 }
+const refusalLines = () =>
+  Number(
+    spawnSync(
+      'php',
+      [
+        '-r',
+        'require getenv("STUDIO_APP") . "/start.php"; echo db_run("SELECT COUNT(*) FROM logbog WHERE art = \'afvist\'")->fetchColumn();',
+      ],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, STUDIO_DATA: data, STUDIO_APP: path.join(site, 'app') },
+      },
+    ).stdout,
+  );
 function invite(command, name) {
   const run = cli(command, name);
   const match = /#invit=([A-Za-z0-9_-]{43})\n/.exec(run.out);
@@ -564,6 +622,89 @@ try {
   );
   const otherKey = await login(authB);
   check('the passkey limit leaves other passkeys alone', otherKey.status === 200, otherKey.text);
+
+  freshWindow();
+  const junk = [];
+  for (let i = 0; i < 6; i++)
+    junk.push(
+      await request('ind-slut', {
+        body: { svar: { rawId: b64u(authA.credentialId) } },
+        via: otherAddress,
+      }),
+    );
+  check(
+    'passkey limit: credential-id junk from another address is counted there',
+    junk.slice(0, 5).every(item => failure(item, 422, 'ugyldig')) && junk[5].status === 429,
+    junk.map(item => item.status),
+  );
+  const despiteJunk = await login(authA);
+  check(
+    'passkey limit: junk from another address leaves the login of that passkey alone',
+    despiteJunk.status === 200,
+    despiteJunk.text,
+  );
+  const stepDespiteJunk = despiteJunk.cookie
+    ? await stepUp(authA, despiteJunk.cookie)
+    : despiteJunk;
+  check('passkey limit: and its step-up', stepDespiteJunk.status === 200, stepDespiteJunk.text);
+  const anonymousStarts = [];
+  for (let i = 0; i < 11; i++) anonymousStarts.push(await request('trin-start'));
+  check(
+    'trin-start: posts without a cookie are 401 and use no budget',
+    anonymousStarts.every(item => failure(item, 401, 'ind')),
+    anonymousStarts.map(item => item.status),
+  );
+  const ownStarts = [];
+  for (let i = 0; i < 11; i++)
+    ownStarts.push(await request('trin-start', { cookie: despiteJunk.cookie }));
+  check(
+    'trin-start: 10 per 10 minutes per session, not per address',
+    ownStarts.slice(0, 9).every(item => item.status === 200) &&
+      ownStarts[9].status === 429 &&
+      ownStarts[10].status === 429,
+    ownStarts.map(item => item.status),
+  );
+  const secondSession = await login(authB);
+  const secondStart = await request('trin-start', { cookie: secondSession.cookie });
+  check(
+    'trin-start: another session on the same address still starts',
+    secondStart.status === 200,
+    secondStart.text,
+  );
+  freshWindow();
+  const junkSession = await login(authA);
+  const linesBefore = refusalLines();
+  const junkSteps = [];
+  for (let i = 0; i < 12; i++)
+    junkSteps.push(
+      await request('trin-slut', {
+        cookie: junkSession.cookie,
+        body: { svar: { rawId: b64u(randomBytes(16)) } },
+      }),
+    );
+  const linesAfter = refusalLines();
+  check(
+    'trin-slut: 10 per 10 minutes per session',
+    junkSteps.slice(0, 10).every(item => failure(item, 422, 'ugyldig')) &&
+      junkSteps.slice(10).every(item => item.status === 429),
+    junkSteps.map(item => item.status),
+  );
+  check(
+    'trin-slut: junk posts write at most 10 Logbog lines',
+    linesAfter - linesBefore === 10,
+    linesAfter - linesBefore,
+  );
+  const writer = await login(authB);
+  const writes = [];
+  for (let i = 0; i < 301; i++)
+    writes.push((await request('test-trin', { cookie: writer.cookie, body: { tal: i } })).status);
+  const otherWriter = await request('test-trin', { cookie: junkSession.cookie, body: { tal: 1 } });
+  check(
+    'writes: 300 per 5 minutes per session',
+    writes.slice(0, 300).every(status => status === 200) && writes[300] === 429,
+    writes.filter(status => status !== 200).length,
+  );
+  check('writes: another session still writes', otherWriter.status === 200, otherWriter.text);
   freshWindow();
   const invites = [];
   for (let i = 0; i < 11; i++)
@@ -637,8 +778,28 @@ try {
   const droppedLogin = await login(authA2);
   check('a removed passkey cannot log in', failure(droppedLogin, 422, 'ugyldig'));
 
+  const deviceB = invite('inviter-enhed', 'Test B');
   const beforeRemove = await getRoute('test-ind', keepB.cookie);
   const removed = cli('fjern', 'Test B');
+  const deviceBSee = await request('invit-se', { body: { kode: deviceB.code } });
+  check(
+    'cli: fjern also deletes the waiting device invitation and says so',
+    deviceB.exit === 0 &&
+      failure(deviceBSee, 404, 'mangler') &&
+      /Den ventende invitation til Test B er også slettet/.test(removed.out),
+    removed.out,
+  );
+  const waitingC = invite('inviter', 'Test C');
+  const removedC = cli('fjern', 'Test C');
+  const waitingCSee = await request('invit-se', { body: { kode: waitingC.code } });
+  check(
+    'cli: fjern of an unopened invitation deletes it and says so',
+    waitingC.exit === 0 &&
+      removedC.code === 0 &&
+      /Invitationen til Test C er slettet/.test(removedC.out) &&
+      failure(waitingCSee, 404, 'mangler'),
+    removedC.out,
+  );
   const afterRemove = await getRoute('test-ind', keepB.cookie);
   const removedMe = await getRoute('mig', keepB.cookie);
   check(
@@ -697,17 +858,75 @@ try {
     secrets.size > 20 && leaked.length === 0,
     leaked.length,
   );
+
+  const keysDir = path.join(data, 'noegler');
+  const keyFiles = () =>
+    fs
+      .readdirSync(keysDir)
+      .filter(name => !name.startsWith('._'))
+      .sort();
+  const versionNow = Math.max(
+    ...keyFiles()
+      .map(name => /^master-(\d+)\.key$/.exec(name)?.[1])
+      .filter(Boolean)
+      .map(Number),
+  );
+  const leftover = path.join(keysDir, `master-${versionNow + 1}.key`);
+  fs.writeFileSync(leftover, randomBytes(32).toString('hex'), { mode: 0o600 });
+  advance(601);
+  const withLeftover = await login(authA);
+  check(
+    'rotation: a key file left by a rotation that died before its commit leaves login working',
+    withLeftover.status === 200,
+    withLeftover.text,
+  );
+  fs.rmSync(leftover);
+  for (const step of ['locked', 'key-written', 'resealed', 'renamed', 'committed']) {
+    const stopped = cliWith({ STUDIO_TEST_STOP: step }, 'noegler', 'roter');
+    advance(601);
+    const after = await login(authA);
+    const whole = cli('logbog', 'tjek');
+    check(
+      `rotation stopped at ${step}: login works and the Logbog is whole`,
+      stopped.signal === 'SIGKILL' && after.status === 200 && whole.code === 0,
+      [stopped.code, stopped.signal, after.text, whole.out],
+    );
+  }
+  const finished = cli('noegler', 'roter');
+  const finalVersion = /nøgle (\d+)/.exec(finished.out)?.[1];
+  advance(601);
+  const afterFinish = await login(authA);
+  const retired = fs.existsSync(path.join(keysDir, 'udgaaet'))
+    ? fs.readdirSync(path.join(keysDir, 'udgaaet'))
+    : [];
+  check(
+    'rotation: after the stops the next rotation finishes and retires every older key',
+    finished.code === 0 &&
+      afterFinish.status === 200 &&
+      cli('logbog', 'tjek').code === 0 &&
+      keyFiles().join(',') === `master-${finalVersion}.key,udgaaet` &&
+      retired.includes('master-1.key') &&
+      !keyFiles().some(name => name.endsWith('.ny')),
+    [finished.out + finished.err, keyFiles(), retired],
+  );
 } catch (error) {
   check('no exception', false, String(error?.stack ?? error));
 } finally {
-  try {
-    process.kill(-server.pid, 'SIGTERM');
-  } catch {}
-  for (let i = 0; i < 50 && (await portOpen()); i++) await pause(100);
-  if (await portOpen()) {
+  for (const child of [server, otherServer]) {
     try {
-      process.kill(-server.pid, 'SIGKILL');
+      process.kill(-child.pid, 'SIGTERM');
     } catch {}
+  }
+  for (let i = 0; i < 50 && ((await portOpen()) || (await otherOpen())); i++) await pause(100);
+  for (const [child, open] of [
+    [server, portOpen],
+    [otherServer, otherOpen],
+  ]) {
+    if (await open()) {
+      try {
+        process.kill(-child.pid, 'SIGKILL');
+      } catch {}
+    }
   }
   for (const dir of temps) fs.rmSync(dir, { recursive: true, force: true });
 }

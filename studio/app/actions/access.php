@@ -119,7 +119,7 @@ $assertion = static function (array $answer, string $kind, ?array $session) use 
     $rawId = $answer['rawId'] ?? null;
     $kidHash = is_string($rawId) && preg_match('/^[A-Za-z0-9_-]{22,1364}$/D', $rawId) ? lookup('kid', $rawId) : null;
     if ($kidHash !== null) {
-        limit('passkey', $kidHash, 5, 600);
+        limit('passkey', $kidHash . '|' . client_key(), 5, 600);
     }
     $member = $session['medlem'] ?? null;
     $challenge = $challengeTake($answer, $kind, $session['id'] ?? null, null) ?? $refuse(422, 'ugyldig', 'udfordring', $member);
@@ -312,7 +312,7 @@ return [
     'trin-slut' => [
         'method' => 'POST',
         'needs' => 'session',
-        'limit' => null,
+        'limit' => ['trin-slut', 10, 600],
         'run' => static function (array $body, ?array $session) use ($answer, $assertion, $use): array {
             $checked = $assertion($answer($body), 'trin', $session);
             $use($checked, static function () use ($checked): void {

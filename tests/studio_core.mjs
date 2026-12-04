@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distName =
+  process.env.STUDIO_BUILD ??
   process.env.STUDIO_DIST ??
   ['studio/dist', 'studio'].find(name => fs.existsSync(path.join(root, name, 'app/start.php')));
 const dist = path.resolve(root, distName);
@@ -154,6 +155,30 @@ const driver = (folder, op, extra = {}, env = {}) => {
     return { driverFejl: (result.stderr || result.stdout).slice(0, 400) };
   }
 };
+const driverLater = (folder, op, extra = {}) =>
+  new Promise(resolve => {
+    const child = spawn('php', [path.join(root, 'tests/studio_core_run.php')], {
+      env: {
+        ...process.env,
+        STUDIO_NODE: process.execPath,
+        STUDIO_TEST: '1',
+        STUDIO_DATA: folder,
+        STUDIO_APP: path.join(site, 'app'),
+      },
+    });
+    let out = '';
+    let err = '';
+    child.stdout.on('data', chunk => (out += chunk));
+    child.stderr.on('data', chunk => (err += chunk));
+    child.on('close', () => {
+      try {
+        resolve(JSON.parse(out));
+      } catch {
+        resolve({ driverFejl: (err || out).slice(0, 400) });
+      }
+    });
+    child.stdin.end(JSON.stringify({ op, ...extra }));
+  });
 const admin = (folder, args, env = {}) =>
   php(path.join(site, 'app/studio_admin.php'), args, { STUDIO_DATA: folder, ...env });
 const setOffset = seconds =>
@@ -588,6 +613,76 @@ try {
       log[name],
     );
   check('logbog: whole again after restore', log.efter?.hel === true, log.efter);
+  const emptied = driver(tempDir('studio-core-empty-'), 'logbog-tom');
+  check(
+    'logbog: a new database is whole with no lines',
+    emptied.ny?.hel === true && emptied.ny.antal === 0 && emptied.fem?.hel === true,
+    emptied,
+  );
+  check(
+    'logbog: emptied lines and anchor read as broken',
+    emptied.tom?.hel === false && emptied.tom.antal === 0,
+    emptied.tom,
+  );
+  const anchored = tempDir('studio-core-anchor-');
+  const anchorRows = driver(anchored, 'sql', {
+    sql: "SELECT COUNT(*) AS n FROM meta WHERE k = 'logbog'",
+  });
+  const newCheck = admin(anchored, ['logbog', 'tjek']);
+  check(
+    'logbog: a new database gets its anchor when it is made',
+    anchorRows.raekker?.[0]?.n === 1 &&
+      newCheck.status === 0 &&
+      /hel: 0 linjer/.test(newCheck.stdout),
+    [anchorRows, newCheck.stdout],
+  );
+  driver(anchored, 'sql', { sql: "DELETE FROM meta WHERE k = 'logbog'" });
+  const noAnchor = admin(anchored, ['logbog', 'tjek']);
+  check(
+    'cli: logbog tjek calls a missing anchor broken',
+    noAnchor.status === 1 && /mangler sit anker/.test(noAnchor.stdout),
+    noAnchor.stdout,
+  );
+  const anchorMade = admin(anchored, ['logbog', 'anker']);
+  const anchorAgain = admin(anchored, ['logbog', 'anker']);
+  check(
+    'cli: logbog anker anchors an empty database once',
+    anchorMade.status === 0 &&
+      /fået sit anker/.test(anchorMade.stdout) &&
+      admin(anchored, ['logbog', 'tjek']).status === 0 &&
+      anchorAgain.status === 0 &&
+      /allerede/.test(anchorAgain.stdout),
+    anchorMade.stdout + anchorMade.stderr + anchorAgain.stdout,
+  );
+  php(path.join(root, 'tests/studio_session.php'), [], {
+    STUDIO_TEST: '1',
+    STUDIO_DATA: anchored,
+    STUDIO_APP: path.join(site, 'app'),
+  });
+  driver(anchored, 'sql', { sql: "DELETE FROM meta WHERE k = 'logbog'" });
+  const anchorRefused = admin(anchored, ['logbog', 'anker']);
+  check(
+    'cli: logbog anker refuses once a member exists',
+    anchorRefused.status === 1 && admin(anchored, ['logbog', 'tjek']).status === 1,
+    anchorRefused.stdout,
+  );
+  const ceiling = tempDir('studio-core-ceiling-');
+  const flood = driver(ceiling, 'afvist-loft', { antal: 70 });
+  check(
+    'logbog: past 60 refusals an hour one line marks the ceiling and the rest write nothing',
+    flood.linjer === 61 &&
+      flood.tomme === 9 &&
+      flood.sidste?.grund === 'loft' &&
+      flood.hel === true,
+    flood,
+  );
+  fs.writeFileSync(path.join(ceiling, 'test-offset'), '3600', { mode: 0o600 });
+  const nextHour = driver(ceiling, 'afvist-loft', { antal: 5 });
+  check(
+    'logbog: the next hour writes refusals again',
+    nextHour.linjer === 66 && nextHour.tomme === 0 && nextHour.sidste?.grund === 'test',
+    nextHour,
+  );
   const tjek = admin(work, ['logbog', 'tjek']);
   check(
     'cli: logbog tjek',
@@ -644,12 +739,69 @@ try {
     after,
   );
   check(
-    'rotation: old key file kept',
-    fs.existsSync(path.join(turn, 'noegler/master-1.key')) &&
+    'rotation: the old key file moves to noegler/udgaaet/ and is kept',
+    fs.existsSync(path.join(turn, 'noegler/udgaaet/master-1.key')) &&
       fs.existsSync(path.join(turn, 'noegler/master-2.key')) &&
-      fs.readdirSync(path.join(turn, 'noegler')).length === 2,
+      fs.readdirSync(path.join(turn, 'noegler')).sort().join(',') === 'master-2.key,udgaaet' &&
+      (fs.statSync(path.join(turn, 'noegler/udgaaet')).mode & 0o777) === 0o700 &&
+      /noegler\/udgaaet\/: master-1\.key/.test(rotated.stdout),
+    fs.readdirSync(path.join(turn, 'noegler')),
   );
-  check('cli: noegler vis', /Nøgle 1  master-1\.key/.test(admin(turn, ['noegler', 'vis']).stdout));
+  const retiredFile = ['noegler/udgaaet/master-1.key', 'noegler/master-1.key']
+    .map(name => path.join(turn, name))
+    .find(file => fs.existsSync(file));
+  const forged = driver(turn, 'gammel-segl', {
+    noegle: retiredFile ? fs.readFileSync(retiredFile, 'utf8') : '00'.repeat(32),
+    nv: 1,
+  });
+  check(
+    'rotation: a value sealed with the retired key is refused',
+    forged.afvist === true && forged.nu === true && forged.version === 2,
+    forged,
+  );
+  const shown = admin(turn, ['noegler', 'vis']).stdout;
+  check(
+    'cli: noegler vis',
+    /Nøgle 2  master-2\.key  lavet [^\n]*i brug/.test(shown) &&
+      /Nøgle 1  master-1\.key  lavet [^\n]*udgået/.test(shown),
+    shown,
+  );
+
+  const held = tempDir('studio-core-held-');
+  const flags = tempDir('studio-core-flags-');
+  driver(held, 'rotation-forbered');
+  const holding = driverLater(held, 'halten', {
+    klar: path.join(flags, 'klar'),
+    gaa: path.join(flags, 'gaa'),
+  });
+  for (let i = 0; i < 200 && !fs.existsSync(path.join(flags, 'klar')); i++) await pause(50);
+  const heldTurn = admin(held, ['noegler', 'roter']);
+  fs.writeFileSync(path.join(flags, 'gaa'), '1');
+  const heldWrite = await holding;
+  check(
+    'rotation: a request that loaded its keys before seals and chains under the new key',
+    heldTurn.status === 0 &&
+      heldWrite.linje === 2 &&
+      heldWrite.sted === 2 &&
+      heldWrite.aaben === 'Holdt',
+    [heldTurn.stdout + heldTurn.stderr, heldWrite],
+  );
+  const heldCheck = admin(held, ['logbog', 'tjek']);
+  check(
+    'rotation: logbog tjek is whole after a request held across it',
+    heldCheck.status === 0,
+    heldCheck.stdout,
+  );
+  const heldNext = admin(held, ['noegler', 'roter']);
+  check(
+    'rotation: the next rotation runs',
+    heldNext.status === 0 &&
+      /nøgle 3/.test(heldNext.stdout) &&
+      fs.existsSync(path.join(held, 'noegler/udgaaet')) &&
+      fs.readdirSync(path.join(held, 'noegler/udgaaet')).sort().join(',') ===
+        'master-1.key,master-2.key',
+    heldNext.stdout + heldNext.stderr,
+  );
 
   const pq = (request, env) => driver(work, 'pq', { foresp: request }, env);
   const self = pq({ op: 'selvtest' }).svar;

@@ -11,7 +11,22 @@ return [
                 return 0;
             }
             echo 'Logbogen er brudt ved linje ' . $check['brud'] . ' (' . $check['antal'] . " linjer).\n";
+            if (db_run('SELECT 1 FROM meta WHERE k = ?', ['logbog'])->fetchColumn() === false) {
+                echo "Logbogen mangler sit anker.\n";
+            }
             return 1;
+        },
+    ],
+    'logbog anker' => [
+        'help' => 'Giver en ny, tom logbog sit anker, hvis det mangler',
+        'run' => static function (array $args): int {
+            $result = log_anchor_create();
+            echo match ($result) {
+                'ny' => "Logbogen har fået sit anker. Den er tom og hel.\n",
+                'findes' => "Logbogen har allerede sit anker. Intet er ændret.\n",
+                default => "Logbogen har linjer eller medlemmer, men intet anker. Det tyder på, at nogen har slettet i den. Intet er ændret.\n",
+            };
+            return $result === 'brugt' ? 1 : 0;
         },
     ],
     'logbog vis' => [

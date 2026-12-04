@@ -237,13 +237,14 @@ async function onVisible() {
   } catch {}
 }
 
-async function attemptStepUp() {
+async function attemptStepUp(signal) {
   try {
     const { valg } = await post('trin-start');
+    if (signal?.aborted) return false;
     const began = performance.now();
     let result;
     try {
-      result = await authenticate(valg);
+      result = await authenticate(valg, signal);
     } catch (error) {
       return message(refusal(error, performance.now() - began));
     }
