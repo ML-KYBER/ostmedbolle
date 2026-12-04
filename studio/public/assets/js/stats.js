@@ -48,9 +48,9 @@ const ACTIONS = {
 };
 const ABOUT = [
   'Et besøg er, når nogen kommer ind på siden udefra: fra et link, en søgning, en app eller ved at skrive adressen. Kommer den samme person to gange, tæller det som to besøg. Klik rundt inde på siden og en genindlæsning tæller kun som sidevisninger.',
-  'Tallene kommer fra det, alle browsere alligevel sender, når de beder om en side. Siden lægger ingen cookies, intet script måler noget, og IP-adressen bruges ikke. Der gemmes kun summer per time, aldrig hvem der gjorde hvad.',
+  'Tallene kommer fra det, browseren alligevel sender, når den beder om en side. Siden lægger ingen cookies, intet script måler noget, og IP-adressen bruges ikke. Der gemmes kun antal per time og for den seneste time per minut, aldrig hvem der gjorde hvad.',
   'Browsere med Global Privacy Control eller Do Not Track slået til tælles slet ikke. Det gør robotter og forhåndsvisninger heller ikke: robotter står kun som et samlet tal, og forhåndsvisninger, når nogen deler et link, står under Delt i apps.',
-  'Bollekortet hentet på forsiden er, når forsiden henter kortet ind, fordi nogen holder musen over knappen eller åbner det. Det er ikke det samme som at kortet blev brugt.',
+  'Bollekortet tæller kun, når det bliver åbnet som side. Når forsiden henter kortet ind i baggrunden, tæller det ikke, for det sker allerede, når nogen holder musen over knappen.',
   'Direkte er besøg uden oplysning om, hvor de kom fra: en skrevet adresse, et bogmærke, en QR-kode eller en app, der ikke fortæller det.',
   'iPads tæller som computere, fordi de præsenterer sig som en Mac.',
   'Spil tælles ud fra toplisterne, som gemmer de 200 bedste per spil. Når listerne er fulde, kan gamle dage vise for lidt.',
