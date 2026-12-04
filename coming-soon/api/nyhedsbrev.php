@@ -9,6 +9,7 @@ const ALLE_DOEGN = 300;
 const IGEN_EFTER = 86400;
 const SAMTYKKE = '2026-12-04';
 const AFSENDER = 'kontakt@ostmedbolle.dk';
+const POSTHUS = 'smtp.example.com:587';
 const SIDE = 'https://ostmedbolle.dk';
 const EMNE = 'Du står på listen. Nyhedsbrevet er i ovnen.';
 
@@ -79,6 +80,42 @@ function brev(string $kode): array
     return [$tekst, $html];
 }
 
+function smtp(array $konto, string $til, string $besked, string $test): bool
+{
+    [$vaert, $ca] = $test === '' ? [POSTHUS, ''] : explode('|', $test, 2) + [1 => ''];
+    $ssl = ['peer_name' => explode(':', $vaert)[0], 'verify_peer' => true, 'verify_peer_name' => true];
+    if ($ca !== '') {
+        $ssl['cafile'] = $ca;
+    }
+    $s = @stream_socket_client('tcp://' . $vaert, $nr, $fejl, 10, STREAM_CLIENT_CONNECT, stream_context_create(['ssl' => $ssl]));
+    if ($s === false) {
+        return false;
+    }
+    stream_set_timeout($s, 15);
+    $svar = function () use ($s): int {
+        do {
+            $l = fgets($s, 1000);
+        } while ($l !== false && strlen($l) > 3 && $l[3] === '-');
+        return $l === false ? 0 : (int) substr($l, 0, 3);
+    };
+    $sig = fn(string $linje, int $vent): bool => fwrite($s, $linje . "\r\n") !== false && $svar() === $vent;
+    $ok = $svar() === 220
+        && $sig('EHLO ostmedbolle.dk', 250)
+        && $sig('STARTTLS', 220)
+        && @stream_socket_enable_crypto($s, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) === true
+        && $sig('EHLO ostmedbolle.dk', 250)
+        && $sig('AUTH LOGIN', 334)
+        && $sig(base64_encode($konto['bruger']), 334)
+        && $sig(base64_encode($konto['kode']), 235)
+        && $sig('MAIL FROM:<' . AFSENDER . '>', 250)
+        && $sig('RCPT TO:<' . $til . '>', 250)
+        && $sig('DATA', 354)
+        && $sig(preg_replace('/^\./m', '..', $besked) . "\r\n.", 250);
+    @fwrite($s, "QUIT\r\n");
+    fclose($s);
+    return $ok;
+}
+
 function send(string $til, string $kode): bool
 {
     [$tekst, $html] = brev($kode);
@@ -92,15 +129,22 @@ function send(string $til, string $kode): bool
         'Content-Type: multipart/alternative; boundary="' . $graense . '"',
     ]);
     $emne = '=?UTF-8?B?' . base64_encode(EMNE) . '?=';
-    if (PHP_SAPI === 'cli-server') {
+    $besked = 'To: ' . $til . "\r\nSubject: " . $emne . "\r\n" . $hoved . "\r\n\r\n" . $krop;
+    $lokal = PHP_SAPI === 'cli-server';
+    $test = $lokal ? (string) getenv('BMO_SMTP_TEST') : '';
+    if ($lokal && $test === '') {
         $mappe = data_dir() . '/post';
         if (!is_dir($mappe)) {
             mkdir($mappe, 0700);
         }
         return getenv('BMO_POST_NEDE') !== '1'
-            && file_put_contents($mappe . '/' . nu() . '-' . bin2hex(random_bytes(4)) . '.eml', 'To: ' . $til . "\r\nSubject: " . $emne . "\r\n" . $hoved . "\r\n\r\n" . $krop) !== false;
+            && file_put_contents($mappe . '/' . nu() . '-' . bin2hex(random_bytes(4)) . '.eml', $besked) !== false;
     }
-    return mail($til, $emne, $krop, $hoved, '-f' . AFSENDER);
+    $konto = json_decode((string) @file_get_contents(data_dir() . '/smtp.json'), true);
+    if (is_array($konto) && is_string($konto['bruger'] ?? null) && is_string($konto['kode'] ?? null)) {
+        return smtp($konto, $til, 'Date: ' . date(DATE_RFC2822) . "\r\nMessage-ID: <" . bin2hex(random_bytes(16)) . '@ostmedbolle.dk>' . "\r\n" . $besked, $test);
+    }
+    return !$lokal && mail($til, $emne, $krop, $hoved, '-f' . AFSENDER);
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {

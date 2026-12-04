@@ -1,4 +1,4 @@
-import base64, hashlib, json, os, pathlib, re, signal, socket, sqlite3, stat, subprocess, tempfile, time, urllib.error, urllib.request
+import base64, hashlib, json, os, pathlib, re, signal, socket, sqlite3, ssl, stat, subprocess, tempfile, threading, time, urllib.error, urllib.request
 
 ROOT = pathlib.Path(__file__).parent.parent
 EMNE = 'Du står på listen. Nyhedsbrevet er i ovnen.'
@@ -14,14 +14,14 @@ def url():
     return f'http://127.0.0.1:{PORT}/api/nyhedsbrev.php'
 
 
-def op(forskyd, nede=False):
+def op(forskyd, nede=False, smtp=''):
     global server, PORT, FORSKYD
     ned()
     FORSKYD = forskyd
     with socket.socket() as s:
         s.bind(('127.0.0.1', 0))
         PORT = s.getsockname()[1]
-    env = dict(os.environ, BMO_DATA=str(DATA), BMO_FORSKYD=str(int(forskyd)), BMO_POST_NEDE='1' if nede else '0', PHP_CLI_SERVER_WORKERS='4')
+    env = dict(os.environ, BMO_DATA=str(DATA), BMO_FORSKYD=str(int(forskyd)), BMO_POST_NEDE='1' if nede else '0', BMO_SMTP_TEST=smtp, PHP_CLI_SERVER_WORKERS='4')
     server = subprocess.Popen(['php', '-S', f'127.0.0.1:{PORT}', '-t', str(ROOT / 'coming-soon')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     for _ in range(50):
         try:
@@ -111,8 +111,8 @@ def breve():
     return sorted(mappe.glob('*.eml')) if mappe.is_dir() else []
 
 
-def laes(fil):
-    hoved, krop = fil.read_bytes().decode().split('\r\n\r\n', 1)
+def laes(besked):
+    hoved, krop = besked.split('\r\n\r\n', 1)
     felter = dict(l.split(': ', 1) for l in hoved.split('\r\n'))
     graense = re.search(r'boundary="([^"]+)"', felter['Content-Type']).group(1)
     dele = [d for d in krop.split('--' + graense) if d.strip() not in ('', '--')]
@@ -121,6 +121,138 @@ def laes(fil):
         h, b = d.strip('\r\n').split('\r\n\r\n', 1)
         ud[re.search(r'Content-Type: ([^;]+)', h).group(1)] = base64.b64decode(b).decode()
     return felter, ud
+
+
+def cert(mappe, navn):
+    cnf = mappe / f'{navn}.cnf'
+    cnf.write_text('[req]\ndistinguished_name = dn\nx509_extensions = v3\nprompt = no\n[dn]\nCN = 127.0.0.1\n[v3]\nsubjectAltName = IP:127.0.0.1\nbasicConstraints = CA:TRUE\n')
+    subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', str(mappe / f'{navn}.key'), '-out', str(mappe / f'{navn}.pem'), '-days', '2', '-config', str(cnf)], check=True, capture_output=True)
+    return mappe / f'{navn}.pem', mappe / f'{navn}.key'
+
+
+class Posthus(threading.Thread):
+    def __init__(self, pem, key, kode):
+        super().__init__(daemon=True)
+        self.ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        self.ctx.load_cert_chain(pem, key)
+        self.kode = kode
+        self.sock = socket.socket()
+        self.sock.bind(('127.0.0.1', 0))
+        self.sock.listen(5)
+        self.port = self.sock.getsockname()[1]
+        self.set = []
+        self.start()
+
+    def stop(self):
+        self.sock.close()
+
+    def run(self):
+        while True:
+            try:
+                conn, _ = self.sock.accept()
+            except OSError:
+                return
+            s = {'tls': False, 'bruger': None, 'ind': False, 'fra': None, 'til': None, 'data': None}
+            self.set.append(s)
+            try:
+                self.tal(conn, s)
+            except Exception:
+                pass
+
+    def tal(self, conn, s):
+        f = conn.makefile('rwb')
+
+        def sig(tekst):
+            f.write(tekst.encode() + b'\r\n')
+            f.flush()
+
+        sig('220 test ready')
+        while True:
+            linje = f.readline()
+            if not linje:
+                return
+            k = linje.decode().strip()
+            stor = k.upper()
+            if stor.startswith('EHLO'):
+                sig('250-test')
+                sig('250 AUTH PLAIN LOGIN')
+            elif stor == 'STARTTLS':
+                sig('220 go')
+                conn = self.ctx.wrap_socket(conn, server_side=True)
+                f = conn.makefile('rwb')
+                s['tls'] = True
+            elif stor == 'AUTH LOGIN':
+                sig('334 VXNlcm5hbWU6')
+                s['bruger'] = base64.b64decode(f.readline().strip()).decode()
+                sig('334 UGFzc3dvcmQ6')
+                s['ind'] = s['tls'] and base64.b64decode(f.readline().strip()).decode() == self.kode
+                sig('235 ok' if s['ind'] else '535 nej')
+            elif stor.startswith('MAIL FROM:'):
+                s['fra'] = k[10:]
+                sig('250 ok' if s['ind'] else '530 login')
+            elif stor.startswith('RCPT TO:'):
+                s['til'] = k[8:]
+                sig('250 ok')
+            elif stor == 'DATA':
+                sig('354 send')
+                linjer = []
+                while True:
+                    d = f.readline()
+                    if d in (b'.\r\n', b''):
+                        break
+                    linjer.append(d)
+                s['data'] = b''.join(linjer).decode()
+                sig('250 queued')
+            elif stor == 'QUIT':
+                sig('221 bye')
+                conn.close()
+                return
+            else:
+                sig('500 hvad')
+
+
+def posthus_run():
+    with tempfile.TemporaryDirectory() as cm:
+        cm = pathlib.Path(cm)
+        pem, key = cert(cm, 'a')
+        fremmed, _ = cert(cm, 'b')
+        hus = Posthus(pem, key, 'hemmelig')
+        konto = DATA / 'smtp.json'
+        rigtig = json.dumps({'bruger': 'kontakt@ostmedbolle.dk', 'kode': 'hemmelig'})
+        konto.write_text(rigtig)
+        op(200000)
+        fyld(4)
+        op(200010, smtp=f'127.0.0.1:{hus.port}|{pem}')
+        foer = len(breve())
+        s, j = tilmeld('test-e@example.dk')
+        r = [x for x in raekker() if x[0] == 'test-e@example.dk']
+        m = hus.set[-1] if hus.set else {}
+        check('smtp: a signup goes out through the mail server', s == 200 and j == {'ok': True} and m.get('data') is not None, (s, j, m))
+        check('smtp: the login happens inside TLS with the mailbox', m.get('tls') and m.get('ind') and m.get('bruger') == 'kontakt@ostmedbolle.dk', m)
+        check('smtp: the envelope is from the site to the address', m.get('fra') == '<kontakt@ostmedbolle.dk>' and m.get('til') == '<test-e@example.dk>', m)
+        if m.get('data'):
+            felter, dele = laes(m['data'])
+            check('smtp: the message has a date and an id', re.match(r'\w{3}, \d', felter.get('Date', '')) and re.fullmatch(r'<[0-9a-f]{32}@ostmedbolle\.dk>', felter.get('Message-ID', '')), felter)
+            check('smtp: to, from and subject are set', felter.get('To') == 'test-e@example.dk' and felter.get('From') == 'ostmedbolle.dk <kontakt@ostmedbolle.dk>' and base64.b64decode(felter['Subject'][10:-2]).decode() == EMNE, felter)
+            check('smtp: both parts carry this address\'s unsubscribe link', len(r) == 1 and all(f'https://ostmedbolle.dk/#afmeld={r[0][4]}' in d for d in dele.values()) and set(dele) == {'text/plain', 'text/html'}, list(dele))
+        check('smtp: nothing lands in the local test folder', len(breve()) == foer, len(breve()))
+
+        konto.write_text(json.dumps({'bruger': 'kontakt@ostmedbolle.dk', 'kode': 'forkert'}))
+        s, j = tilmeld('test-f@example.dk')
+        r = [x for x in raekker() if x[0] == 'test-f@example.dk']
+        check('smtp: a refused login signs up and says the mail did not go', s == 200 and j == {'ok': True, 'post': False} and hus.set[-1]['data'] is None, (s, j))
+        check('smtp: and marks the address for a new try', len(r) == 1 and r[0][5] == 0, r)
+
+        konto.write_text(rigtig)
+        op(200010, smtp=f'127.0.0.1:{hus.port}|{fremmed}')
+        antal = len(hus.set)
+        s, j = tilmeld('test-g@example.dk')
+        check('smtp: a server with a certificate we do not trust gets no login', s == 200 and j == {'ok': True, 'post': False} and all(x['bruger'] is None for x in hus.set[antal:]), (s, j, hus.set[antal:]))
+
+        hus.stop()
+        op(200010, smtp=f'127.0.0.1:{hus.port}|{pem}')
+        s, j = tilmeld('test-h@example.dk')
+        check('smtp: an unreachable server still signs up and says so', s == 200 and j == {'ok': True, 'post': False}, (s, j))
 
 
 def run():
@@ -172,7 +304,7 @@ def run():
     check('the unsubscribe code is 48 hex', re.fullmatch(r'[0-9a-f]{48}', kode) is not None, kode)
     b = breve()
     check('one mail is written', len(b) == 1, b)
-    felter, dele = laes(b[0])
+    felter, dele = laes(b[0].read_bytes().decode())
     check('the mail goes to the typed address', felter['To'] == 'Test-A@Example.dk', felter['To'])
     check('the sender is the site', felter['From'] == 'ostmedbolle.dk <kontakt@ostmedbolle.dk>' and felter['Reply-To'] == 'kontakt@ostmedbolle.dk', felter)
     check('the subject is one short encoded word', len(felter['Subject']) <= 75 and base64.b64decode(felter['Subject'][10:-2]).decode() == EMNE, felter['Subject'])
@@ -246,6 +378,7 @@ with tempfile.TemporaryDirectory() as mappe:
     DATA = pathlib.Path(mappe)
     try:
         run()
+        posthus_run()
     finally:
         ned()
 print(f'nyhed_api: {ok} passed, {fail} failed')
