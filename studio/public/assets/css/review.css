@@ -1,0 +1,92 @@
+:is(.flow, #handling) .besked {
+  color: color-mix(in srgb, var(--orange-dark) 62%, var(--ink));
+}
+.flow > .gemt {
+  display: flex;
+  margin: -0.3rem 0 0.9rem;
+}
+.flow .valg {
+  min-height: calc(16.4rem + 6px);
+}
+.valg .rad {
+  width: 100%;
+  text-align: left;
+}
+.valg .rad.valgt {
+  width: calc(100% + 1.2rem);
+}
+.valg .leer {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  padding: 1.1rem 0;
+  color: var(--ink-soft);
+}
+.rest {
+  min-height: 1.3rem;
+  margin-top: 0.5rem;
+}
+.felt > label:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.med {
+  gap: 0.65rem;
+}
+.enhed input {
+  padding-right: 2.8rem;
+}
+.fint {
+  min-height: 1.3rem;
+}
+.pin:empty {
+  display: none;
+}
+.boller {
+  align-items: center;
+  min-height: 2.9rem;
+  border-radius: 0.8rem;
+  cursor: pointer;
+}
+.karakter .besked {
+  margin-top: 0.3rem;
+}
+.besog.tidl {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 2px dashed var(--line);
+}
+.tidl-titel {
+  margin-bottom: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.o-top .tag {
+  margin-bottom: 0.35rem;
+}
+.faerdig h2 {
+  font-size: 1.25rem;
+}
+.faerdig .stak {
+  margin-top: 0.9rem;
+}
+.konfetti {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  overflow: hidden;
+  pointer-events: none;
+}
+.konfetti i {
+  position: absolute;
+  top: -1rem;
+  left: var(--x);
+  width: 0.6rem;
+  height: 1rem;
+  background: var(--c);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}

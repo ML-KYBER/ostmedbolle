@@ -1,15 +1,136 @@
+import { ApiError, get, post } from './api-client.js';
+import { state } from './state.js';
+import { openDraft, sealDraft } from './e2e-keys.js';
+import { today } from './score-rule.js';
+
+const memory = new Map();
+const revisions = new Map();
+const savedAt = new Map();
+let queue = Promise.resolve();
+
+const unix = () => Math.floor(Date.now() / 1000);
+
 export function newDraftId() {
-  throw new Error('ikke bygget');
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
-export function listDrafts() {
-  throw new Error('ikke bygget');
+export function emptyDraft(id = newDraftId()) {
+  return {
+    id,
+    trin: 1,
+    sted: null,
+    karakterer: { bolle: null, smor: null, ost: null, kaffe: null, sodt: null },
+    detaljer: { dato: today(), ostetype: '', pris: '', prisKit: '', link: '', note: '' },
+    aendret: unix(),
+  };
 }
 
-export function saveDraft() {
-  throw new Error('ikke bygget');
+function complete(raw, id) {
+  const base = emptyDraft(id);
+  return {
+    ...base,
+    ...raw,
+    id,
+    karakterer: { ...base.karakterer, ...raw?.karakterer },
+    detaljer: { ...base.detaljer, ...raw?.detaljer },
+  };
 }
 
-export function deleteDraft() {
-  throw new Error('ikke bygget');
+async function learnRevision(id) {
+  const rows = (await get('kladder')).kladder ?? [];
+  revisions.set(id, rows.find(row => row.id === id)?.rev ?? 0);
+}
+
+async function write(id, boks) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const reply = await post('kladde-gem', { id, rev: revisions.get(id) ?? 0, boks });
+      revisions.set(id, reply.rev);
+      return;
+    } catch (error) {
+      if (attempt > 0 || !(error instanceof ApiError) || error.status !== 409) throw error;
+      await learnRevision(id);
+    }
+  }
+}
+
+async function persist(draft) {
+  if (state.locked) return 'hukommelse';
+  try {
+    const when = draft.aendret;
+    await write(draft.id, await sealDraft(draft.id, draft));
+    savedAt.set(draft.id, when);
+    return 'gemt';
+  } catch (error) {
+    return 'hukommelse';
+  }
+}
+
+export function saveDraft(draft) {
+  draft.aendret = unix();
+  memory.set(draft.id, draft);
+  const job = queue.then(() => persist(draft));
+  queue = job.catch(() => null);
+  return job;
+}
+
+export function draftStatus(id) {
+  return savedAt.get(id) ?? null;
+}
+
+export async function loadDraft(id) {
+  if (memory.has(id)) return memory.get(id);
+  if (state.locked) return null;
+  try {
+    const row = ((await get('kladder')).kladder ?? []).find(item => item.id === id);
+    if (!row) return null;
+    revisions.set(id, row.rev);
+    const draft = complete(await openDraft(id, row.boks), id);
+    memory.set(id, draft);
+    savedAt.set(id, row.aendret);
+    return draft;
+  } catch (error) {
+    return null;
+  }
+}
+
+export async function listDrafts() {
+  const found = new Map(memory);
+  if (!state.locked) {
+    try {
+      for (const row of (await get('kladder')).kladder ?? []) {
+        revisions.set(row.id, row.rev);
+        if (found.has(row.id)) continue;
+        try {
+          found.set(row.id, complete(await openDraft(row.id, row.boks), row.id));
+        } catch (error) {
+          continue;
+        }
+      }
+    } catch (error) {
+      if (found.size === 0) throw error;
+    }
+  }
+  return [...found.values()]
+    .filter(draft => draft.sted !== null)
+    .sort((a, b) => b.aendret - a.aendret)
+    .map(({ id, trin, sted, aendret }) => ({ id, trin, sted, aendret }));
+}
+
+export function forgetDraft(id) {
+  memory.delete(id);
+  revisions.delete(id);
+  savedAt.delete(id);
+}
+
+export async function deleteDraft(id) {
+  if (!state.locked) {
+    try {
+      await post('kladde-slet', { id });
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.status !== 404) throw error;
+    }
+  }
+  forgetDraft(id);
 }
