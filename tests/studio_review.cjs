@@ -427,9 +427,9 @@ async function run() {
         (await forward(page).evaluate(node => node.getBoundingClientRect().width)) >= 259,
       );
       check(
-        'step 1: the preview pane beside the list shows the empty card',
+        'step 1: the preview pane beside the list asks for a place',
         (await text(page, 'aside.live h2')) === 'Sådan ser det ud på kortet' &&
-          (await text(page, 'aside.live .offentlig h3')) === 'Nyt sted',
+          (await text(page, 'aside.live .offentlig h3')) === 'Vælg et sted',
       );
       check(
         'step 1: the tab bar gives way',
@@ -962,6 +962,76 @@ async function run() {
           visit?.kit === kit,
         JSON.stringify(visit),
       );
+    });
+
+    await step('computer: the preview card keeps its place on all four steps', async () => {
+      const wide = await newPage(chromiumBrowser, server, {
+        viewport: { width: 1440, height: 900 },
+      });
+      const view = wide.page;
+      try {
+        const where = () =>
+          view.evaluate(() => {
+            const left = selector => {
+              const box = document.querySelector(selector)?.getBoundingClientRect();
+              return box ? Math.round(box.left) : null;
+            };
+            return {
+              card: left('aside.live .offentlig'),
+              column: left('.ny-to > div'),
+              button: left('#handling .btn'),
+              width: Math.round(
+                document.querySelector('#handling .btn').getBoundingClientRect().width,
+              ),
+              bottom: Math.round(
+                document.querySelector('#handling .btn').getBoundingClientRect().bottom,
+              ),
+            };
+          });
+        await open(view, server, `#ny?sted=${rondo.id}`);
+        await skaerm(view, 'ny-karakterer');
+        await view.locator('header.top a.rund').click();
+        await skaerm(view, 'ny-sted');
+        const seen = [await where()];
+        await forward(view).click({ force: true });
+        await skaerm(view, 'ny-karakterer');
+        seen.push(await where());
+        await setGrades(view, { Bollen: 4, Osten: 4, Smørret: 4, Kaffen: 4, 'Det søde': 4 });
+        await forward(view).click({ force: true });
+        await skaerm(view, 'ny-detaljer');
+        seen.push(await where());
+        await forward(view).click({ force: true });
+        await skaerm(view, 'ny-udgiv');
+        seen.push(await where());
+        const cards = seen.map(item => item.card);
+        check(
+          'grid: the preview card has the same left edge on steps 1 to 4',
+          cards.every(x => x !== null && Math.abs(x - cards[0]) <= 1),
+          cards.join(','),
+        );
+        check(
+          'grid: the card sits in the right column, clear of the form',
+          seen.every(item => item.card - item.column > 500),
+          JSON.stringify(seen),
+        );
+        check(
+          'grid: the main button lines up with the form column on every step',
+          seen.every(item => Math.abs(item.button - item.column) <= 1),
+          JSON.stringify(seen),
+        );
+        check(
+          'grid: the publish button is in view on step 4 without scrolling',
+          seen[3].bottom <= 900,
+          String(seen[3].bottom),
+        );
+        check(
+          'grid: the publish button is 260 px wide, like Videre',
+          seen.every(item => item.width >= 259),
+          seen.map(item => item.width).join(','),
+        );
+      } finally {
+        await wide.context.close();
+      }
     });
 
     await step('the screens in the audit', async () => {

@@ -205,7 +205,7 @@ export function previewPlace(ctx) {
   const earlier = (place.besog ?? []).filter(item => !item.skjult);
   return {
     ...place,
-    navn: place.navn || 'Nyt sted',
+    navn: place.navn || (draft.sted?.ny ? 'Nyt sted' : 'Vælg et sted'),
     besog: [visit, ...earlier].sort((a, b) => b.dato.localeCompare(a.dato)),
   };
 }
@@ -222,6 +222,16 @@ export async function loadPlace(ctx) {
   if (!ctx.alive || ctx.draft.sted?.id !== id) return;
   ctx.place = loaded;
   ctx.onPlace?.();
+}
+
+export function previewAside(ctx, live = true) {
+  const holder = h('div');
+  const paint = () => holder.replaceChildren(placeCard(previewPlace(ctx)));
+  ctx.onPlace = paint;
+  if (live) ctx.repaint.push(paint);
+  paint();
+  loadPlace(ctx);
+  return h('aside.live', h('h2', 'Sådan ser det ud på kortet'), holder);
 }
 
 async function placeFor(id) {
@@ -263,6 +273,7 @@ export async function mount(root, params) {
     onPlace: null,
   };
   ctx.enter = () => next(ctx);
+  if (place) keep(ctx);
   root.dataset.skaerm = STEPS[step - 1][0];
   root.classList.add('flow');
   const builders = [placeStep, gradesStep, detailsStep, publishStep];

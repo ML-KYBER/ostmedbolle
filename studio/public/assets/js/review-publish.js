@@ -3,10 +3,9 @@ import { ApiError, post } from './api-client.js';
 import { notify, setActionBar } from './shell.js';
 import { LockedError, sealNote } from './e2e-keys.js';
 import { publishNow } from './publish.js';
-import { placeCard } from './place-card.js';
 import { placeBody, visitBody } from './score-rule.js';
 import { forgetDraft, saveDraft } from './drafts.js';
-import { fail, firstProblem, gate, loadPlace, previewPlace } from './review-flow.js';
+import { fail, firstProblem, gate, previewAside } from './review-flow.js';
 
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -131,11 +130,7 @@ async function publish(ctx, button, message) {
 }
 
 export function publishStep(ctx) {
-  const holder = h('div');
-  const paint = () => holder.replaceChildren(placeCard(previewPlace(ctx)));
-  ctx.onPlace = paint;
-  paint();
-  loadPlace(ctx);
+  const aside = previewAside(ctx);
   const message = h('p.besked', { role: 'alert', hidden: true });
   const button = h(
     'button.btn.fuld',
@@ -146,5 +141,18 @@ export function publishStep(ctx) {
   gate(ctx, button, 3);
   ctx.enter = () => publish(ctx, button, message);
   setActionBar([message, button, h('p.sub', 'Signeres to gange og skrives i logbogen.')]);
-  return [h('div.ny-to', h('div', h('h3.sp', 'Sådan ser det ud på kortet'), holder))];
+  return [
+    h(
+      'div.ny-to',
+      h(
+        'div',
+        h('h3.sp', 'Klar til at udgive?'),
+        h(
+          'p.sub',
+          'Tjek kortet. Når du trykker, gemmer vi anmeldelsen, og du signerer udgivelsen med Face ID.',
+        ),
+      ),
+      aside,
+    ),
+  ];
 }

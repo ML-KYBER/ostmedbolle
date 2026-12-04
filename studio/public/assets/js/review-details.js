@@ -3,7 +3,15 @@ import { get } from './api-client.js';
 import { state } from './state.js';
 import { setActionBar } from './shell.js';
 import { normaliseLink, today, tomorrow, validateStep } from './score-rule.js';
-import { changed, clearError, labelled, nextButton, showErrors, textInput } from './review-flow.js';
+import {
+  changed,
+  clearError,
+  labelled,
+  nextButton,
+  previewAside,
+  showErrors,
+  textInput,
+} from './review-flow.js';
 
 let cheeses = null;
 
@@ -41,6 +49,7 @@ export function detailsStep(ctx) {
       onclick: () => {
         date.value = today();
         date.dispatchEvent(new Event('input'));
+        ctx.onPlace?.();
       },
     },
     'I dag',
@@ -109,19 +118,20 @@ export function detailsStep(ctx) {
     note.classList.add('hemmelig');
   }
   setActionBar(nextButton(ctx));
-  return [
-    h('h3.sp', 'Lidt mere om besøget'),
+  const fields = h(
+    'div.felter',
+    labelled(ctx, 'dato', 'Dato', date, { wrap: h('div.med', date, chip) }),
+    labelled(ctx, 'ostetype', 'Ostetype', cheese, { after: [suggestions] }),
     h(
-      'div.felter',
-      labelled(ctx, 'dato', 'Dato', date, { wrap: h('div.med', date, chip) }),
-      labelled(ctx, 'ostetype', 'Ostetype', cheese, { after: [suggestions] }),
-      h(
-        'div.to-felter',
-        price('pris', 'Bolle med ost', '35'),
-        price('prisKit', 'Med kaffe og sødt', '108'),
-      ),
-      labelled(ctx, 'link', 'Link til Instagram', link, { after: [hint] }),
-      note,
+      'div.to-felter',
+      price('pris', 'Bolle med ost', '35'),
+      price('prisKit', 'Med kaffe og sødt', '108'),
     ),
+    labelled(ctx, 'link', 'Link til Instagram', link, { after: [hint] }),
+    note,
+  );
+  fields.addEventListener('change', () => ctx.onPlace?.());
+  return [
+    h('div.ny-to', h('div', h('h3.sp', 'Lidt mere om besøget'), fields), previewAside(ctx, false)),
   ];
 }

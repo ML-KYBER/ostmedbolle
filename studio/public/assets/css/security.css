@@ -1,0 +1,106 @@
+.stor-status.graa {
+  background: var(--cheese);
+}
+.stor-status.roed {
+  background: var(--orange);
+}
+.stor-status .ok {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.tjek .ok {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.tjek .ok.graa {
+  color: var(--ink-soft);
+  background: var(--cream);
+}
+.tjek .ok.roed {
+  background: var(--orange);
+}
+.tjek .btn {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 0.4rem;
+}
+.tag.roed {
+  background: var(--orange);
+}
+[data-skaerm='sikkerhed'] > .besked {
+  margin-bottom: 0.8rem;
+}
+[data-skaerm='sikkerhed'] > .btn {
+  margin-bottom: 1rem;
+}
+[data-skaerm='sikkerhed'] .log li {
+  grid-template-columns: 4.6rem 1fr;
+}
+[data-skaerm='sikkerhed'] .log li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.log time {
+  display: grid;
+  align-content: start;
+  line-height: 1.2;
+}
+.log time small {
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+.logbog .chips {
+  margin-bottom: 0.4rem;
+}
+.logbog > :is(.btn, .besked, .sub) {
+  margin-top: 0.8rem;
+}
+.bevis-form {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 0.7rem;
+}
+.bevis-form .btn {
+  justify-self: start;
+}
+.bevis-svar {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+}
+.bevis-svar:empty {
+  display: none;
+}
+.hel-kode {
+  display: block;
+  padding: 0.55rem 0.7rem;
+  font:
+    400 0.78rem/1.5 ui-monospace,
+    Menlo,
+    monospace;
+  overflow-wrap: anywhere;
+  background: var(--cream);
+  border: 2px dashed var(--line);
+  border-radius: 0.8rem;
+}
+.vej {
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+}
+.vej code {
+  font:
+    400 0.78rem/1.5 ui-monospace,
+    Menlo,
+    monospace;
+  white-space: nowrap;
+}
+.dom {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-weight: 700;
+}

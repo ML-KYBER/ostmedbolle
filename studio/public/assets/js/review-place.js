@@ -3,7 +3,6 @@ import { get } from './api-client.js';
 import { number } from './format.js';
 import { setActionBar } from './shell.js';
 import { pinPicker } from './studio-map.js';
-import { placeCard } from './place-card.js';
 import { parseDecimal, parsePosition } from './score-rule.js';
 import {
   changed,
@@ -12,7 +11,7 @@ import {
   loadPlace,
   next,
   nextButton,
-  previewPlace,
+  previewAside,
   textInput,
 } from './review-flow.js';
 
@@ -270,13 +269,8 @@ export function placeStep(ctx) {
     else next(ctx);
   };
   const block = newPlaceBlock(ctx, paintList);
-  const preview = h('div');
-  const paintPreview = () => preview.replaceChildren(placeCard(previewPlace(ctx)));
-  ctx.onPlace = paintPreview;
-  ctx.repaint.push(paintPreview);
-  paintPreview();
+  const aside = previewAside(ctx);
   paintList();
-  loadPlace(ctx);
   loadPlaces().then(() => ctx.alive && paintList());
   setActionBar(nextButton(ctx));
   return [
@@ -291,7 +285,7 @@ export function placeStep(ctx) {
         message,
         block,
       ),
-      h('aside.live', h('h2', 'Sådan ser det ud på kortet'), preview),
+      aside,
     ),
   ];
 }
