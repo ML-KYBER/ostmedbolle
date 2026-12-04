@@ -1,5 +1,5 @@
 .raekker .sub.mangler,
-[data-skaerm='sted'] :is(.besked, .fejl) {
+[data-skaerm='sted'] :is(.besked, .fejl, .btn.fare) {
   color: color-mix(in srgb, var(--orange-dark) 62%, var(--ink));
 }
 .raekker .tag {
@@ -115,6 +115,9 @@
 }
 .efter {
   margin-top: 0.2rem;
+}
+.kort-hoved:has(+ .besog-liste) {
+  margin-bottom: 0.8rem;
 }
 .besog-liste .rad {
   width: 100%;
