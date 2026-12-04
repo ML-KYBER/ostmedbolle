@@ -11,7 +11,7 @@
   left: max(1.5rem, env(safe-area-inset-left));
   bottom: var(--s-bund);
   box-sizing: border-box;
-  width: min(21rem, 100% - 2.5rem);
+  width: min(19.5rem, 100% - 2.5rem);
   color: var(--s-blaek);
   font: 400 1rem/1.45 'DM Sans', system-ui, sans-serif;
   text-align: left;

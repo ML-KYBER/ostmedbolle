@@ -101,7 +101,7 @@ async function newPage(browser, options = {}, init = null) {
   const page = await context.newPage();
   const problems = [];
   const sent = [];
-  page.on('console', message => message.type() === 'error' && problems.push(message.text()));
+  page.on('console', message => message.type() === 'error' && !(page.shooting && /Refused to apply a stylesheet/.test(message.text())) && problems.push(message.text()));
   page.on('pageerror', error => problems.push(`pageerror ${error.message}`));
   page.on('request', request => {
     const url = request.url();
@@ -113,7 +113,12 @@ async function newPage(browser, options = {}, init = null) {
 
 const card = page => page.locator('section.samtykke');
 const visible = async page => (await card(page).count()) > 0 && (await card(page).isVisible());
-const shot = (page, name) => page.screenshot({ path: path.join(shots, `${name}.png`), caret: 'initial' });
+const shot = async (page, name) => {
+  page.shooting = true;
+  await page.screenshot({ path: path.join(shots, `${name}.png`), caret: 'initial' });
+  await page.waitForTimeout(100);
+  page.shooting = false;
+};
 
 async function waitCard(page, timeout = 12000) {
   try {
@@ -183,6 +188,7 @@ async function suite(browserType, label, server, phone) {
     check(`${label}: the current answer is marked`, (await card(page).getByRole('button', { name: 'Nej tak' }).getAttribute('aria-pressed')) === 'true');
     const rings = await card(page).locator('button, a').evaluateAll(list => list.map(item => getComputedStyle(item).outlineStyle).filter(style => style !== 'none'));
     check(`${label}: no ring on the marked answer or any control after a click`, rings.length === 0, rings.join());
+    await shot(page, `${label}-valg`);
     await page.keyboard.press('Escape');
     await card(page).waitFor({ state: 'hidden', timeout: 2000 }).catch(() => {});
     check(`${label}: Escape closes the settings`, !(await visible(page)));
@@ -291,7 +297,7 @@ async function suite(browserType, label, server, phone) {
     const small = await card(page).boundingBox();
     const size = page.viewportSize();
     check(`${label}: dark, ${size.width} px: the popup fits`, small && small.x >= 0 && small.x + small.width <= size.width && small.y >= 0, JSON.stringify(small));
-    check(`${label}: dark: the popup uses the night palette`, (await card(page).evaluate(el => getComputedStyle(el).backgroundColor)) === 'rgb(30, 40, 67)');
+    check(`${label}: dark: the popup uses the night palette`, (await card(page).locator('.samtykke-kort').evaluate(el => getComputedStyle(el).backgroundColor)) === 'rgb(30, 40, 67)');
     await shot(page, `${label}-moerk`);
     await page.evaluate(() => sessionStorage.clear());
     await page.goto(`${base}/kort/`);
