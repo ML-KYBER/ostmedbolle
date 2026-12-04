@@ -45,6 +45,7 @@
 <script>
 if (
   location.hash === '#privatliv' ||
+  location.hash.startsWith('#afmeld=') ||
   /\/(test-)?pitch\//.test(document.referrer) ||
   /[?&]fra=ost(&|$)/.test(location.search)
 )
@@ -100,6 +101,7 @@ try {
 </script>
 <script src="assets/site-transition.js"></script>
 <link rel="stylesheet" href="assets/bmo.css?v=3">
+<link rel="stylesheet" href="assets/nyhedsbrev.css?v=1">
 </head>
 <body>
 <canvas class="rain" aria-hidden="true"></canvas>
@@ -184,21 +186,47 @@ Bolleindekset
 <h3>Folkets næste bolle</h3>
 <p>Når du stemmer på, hvor BMO skal hen næste gang, gemmer vi stedet, tidspunktet og en kode, der er regnet ud fra den tilfældige kode i din browser og måneden. Koden gør, at hver browser har én stemme om måneden, som du selv kan flytte eller trække tilbage fra samme browser. Den kan ikke kobles til dine bedømmelser eller til, hvad du stemte på i andre måneder.</p>
 <p>For at stoppe snyd gemmer vi en kode, der er regnet ud fra din IP-adresse, med tidspunktet. Den slettes efter et døgn. En anden kode er regnet ud fra adressen og stedet sammen og gør, at der højst kan komme tre stemmer på samme sted fra samme netværk om måneden. Et sted kan højst få 60 nye stemmer om dagen, og din browser løser den samme lille regneopgave som ved bedømmelser. Når afstemningen slutter den sidste dag i måneden kl. 20, sletter vi alle koder og stemmer og gemmer kun, hvor mange stemmer hvert sted fik.</p>
+<h3 id="privat-nyhed">Nyhedsbrevet</h3>
+<p>Skriver du dig op til nyhedsbrevet, gemmer vi din mailadresse, tidspunktet og hvilken tekst du sagde ja til. Vi bruger kun adressen til at sende dig nyhedsbrevet: nyt om anmeldelser, nye steder på Bollekortet og Folkets næste bolle, højst én gang om måneden. Nyhedsbrevet er ikke koblet til endnu. Indtil det går i gang, får du kun én mail, der bekræfter, at du står på listen.</p>
+<p>Vi sender kun til dig, fordi du selv har sagt ja, og du kan trække dit ja tilbage når som helst. Brug linket i mailen, eller skriv til <a href="mailto:kontakt@ostmedbolle.dk">kontakt@ostmedbolle.dk</a>, så sletter vi din adresse med det samme. Ellers bliver den liggende, til du afmelder dig, eller siden lukker. Mailen sendes fra vores egen server gennem webhotellets mailserver, og vi giver ikke adressen til andre.</p>
+<p>For at stoppe misbrug gemmer vi en kode, der er regnet ud fra din IP-adresse, med tidspunktet. Den slettes efter et døgn og gør, at der højst kan komme ti tilmeldinger i timen fra samme netværk. Din browser løser den samme lille regneopgave som ved bedømmelser.</p>
 <h3>I din browser</h3>
-<p>Siden bruger ikke cookies. Nogle få ting gemmes i din egen browser og bliver dér: mørk tilstand, om lyden er slået til, dine rekorder, dine initialer, dine bedømmelser med deres kode, din stemme i Folkets næste bolle, og hvor mange gange du har åbnet forsiden, så rumturen kun kommer første gang og derefter hver fjerde gang. Når du går fra kortet til forsiden, husker browseren det et øjeblik, så overgangen kan spille. Du kan slette det hele ved at rydde dine webstedsdata for ostmedbolle.dk.</p>
+<p>Siden bruger ikke cookies. Nogle få ting gemmes i din egen browser og bliver dér: mørk tilstand, om lyden er slået til, dine rekorder, dine initialer, dine bedømmelser med deres kode, din stemme i Folkets næste bolle, og hvor mange gange du har åbnet forsiden, så rumturen kun kommer første gang og derefter hver fjerde gang. Når du går mellem kortet, forsiden og Studio, husker browseren det et øjeblik, så overgangen kan spille. Browseren husker også, om du har set tilmeldingen til nyhedsbrevet, og om du har skrevet dig op, så den ikke dukker op igen. Selve mailadressen gemmes ikke i browseren. Du kan slette det hele ved at rydde dine webstedsdata for ostmedbolle.dk.</p>
 <h3>Ingen andre</h3>
 <p>Alt på siden kommer fra vores egen server, også skrifttyper, kort og musik. Vi bruger ingen statistikværktøjer, annoncer eller knapper fra sociale medier. Links til for eksempel Instagram og OpenStreetMap fører til andre sider med deres egne regler.</p>
 <h3>Dine rettigheder</h3>
-<p>Du kan bede om at se, rette eller slette oplysninger om dig og gøre indsigelse mod, at vi bruger dem. Vi bruger oplysningerne, fordi vi har en legitim interesse i en sikker side, en fair highscoreliste og ærlige bedømmelser og afstemninger (databeskyttelsesforordningens artikel 6, stk. 1, litra f). Dine bedømmelser og din stemme kan vi kun finde med koden i din browser, så dem retter og sletter du selv på kortet. Er du utilfreds, kan du klage til <a href="https://www.datatilsynet.dk" target="_blank" rel="noopener noreferrer">Datatilsynet</a>.</p>
-<p class="dato">Opdateret 3. december 2026</p>
+<p>Du kan bede om at se, rette eller slette oplysninger om dig og gøre indsigelse mod, at vi bruger dem. Vi bruger oplysningerne, fordi vi har en legitim interesse i en sikker side, en fair highscoreliste og ærlige bedømmelser og afstemninger (databeskyttelsesforordningens artikel 6, stk. 1, litra f). Nyhedsbrevet sender vi kun med dit samtykke (artikel 6, stk. 1, litra a, og markedsføringslovens § 10), og det kan du altid trække tilbage. Dine bedømmelser og din stemme kan vi kun finde med koden i din browser, så dem retter og sletter du selv på kortet. Er du utilfreds, kan du klage til <a href="https://www.datatilsynet.dk" target="_blank" rel="noopener noreferrer">Datatilsynet</a>.</p>
+<p class="dato">Opdateret 4. december 2026</p>
 </div>
 <p class="vilkaar">Ved at læse det her accepterer du, at du har læst det her. :-)</p>
 <button class="btn alt retur" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Tilbage</button>
 </section>
 </main>
 <footer><p class="motto">Prototype - EK 2026 (Uncensored)</p>
-<nav class="mini" aria-label="Indstillinger"><button class="mode" type="button" aria-pressed="false" aria-label="Mørk tilstand"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4"/></g><path class="moon" d="M19.6 14.7A8 8 0 1 1 9.3 4.4a6.4 6.4 0 0 0 10.3 10.3z"/></svg></button><a class="mode insta" href="https://www.instagram.com/bolle.med.ost/" target="_blank" rel="noopener noreferrer" aria-label="Bolle med Ost på Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle class="prik" cx="17" cy="7" r="1.1"/></svg></a><button class="mode pol" type="button" aria-expanded="false" aria-controls="privat" aria-label="Privatlivspolitik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.8 5.8v5.5c0 4.5 3 8 7.2 9.7 4.2-1.7 7.2-5.2 7.2-9.7V5.8z"/><path class="flueben" d="m8.9 12.2 2.2 2.2 4-4.2"/></svg></button><a class="mode noegle" href="https://studio.ostmedbolle.dk/" aria-label="BMO Studio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="3.6"/><circle class="hul" cx="7" cy="12" r="1.3"/><path d="M10.6 12H20M16.5 12v2.4M19 12v3"/></svg></a></nav>
+<nav class="mini" aria-label="Indstillinger"><button class="mode" type="button" aria-pressed="false" aria-label="Mørk tilstand"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4"/></g><path class="moon" d="M19.6 14.7A8 8 0 1 1 9.3 4.4a6.4 6.4 0 0 0 10.3 10.3z"/></svg></button><a class="mode insta" href="https://www.instagram.com/bolle.med.ost/" target="_blank" rel="noopener noreferrer" aria-label="Bolle med Ost på Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle class="prik" cx="17" cy="7" r="1.1"/></svg></a><button class="mode brev" type="button" aria-expanded="false" aria-controls="nyhed" aria-label="Nyhedsbrev"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 8 8 5.5L20 8"/></svg></button><button class="mode pol" type="button" aria-expanded="false" aria-controls="privat" aria-label="Privatlivspolitik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.8 5.8v5.5c0 4.5 3 8 7.2 9.7 4.2-1.7 7.2-5.2 7.2-9.7V5.8z"/><path class="flueben" d="m8.9 12.2 2.2 2.2 4-4.2"/></svg></button><a class="mode noegle" href="https://studio.ostmedbolle.dk/" aria-label="BMO Studio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="3.6"/><circle class="hul" cx="7" cy="12" r="1.3"/><path d="M10.6 12H20M16.5 12v2.4M19 12v3"/></svg></a></nav>
 </footer>
+<aside class="nyhed" id="nyhed" aria-labelledby="nyhed-h" hidden>
+<div class="card">
+<h2 id="nyhed-h" tabindex="-1">Få bollen i indbakken</h2>
+<form class="nyhed-form" novalidate>
+<p class="nyhed-om">Nyhedsbrevet er stadig i ovnen. Skriv dig op, så får du det, når det er klar.</p>
+<label class="nyhed-navn" for="nyhed-mail">Din mailadresse</label>
+<input id="nyhed-mail" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="254" placeholder="dig@eksempel.dk" required>
+<label class="nyhed-ja"><input id="nyhed-ja" name="ja" type="checkbox"><span>Ja tak, send mig nyhedsbrevet fra ostmedbolle.dk på mail: nyt om anmeldelser, Bollekortet og Folkets næste bolle, højst én gang om måneden. Jeg kan altid afmelde mig.</span></label>
+<button class="nyhed-pol" type="button">Sådan passer vi på din mailadresse</button>
+<p class="nyhed-fejl" role="alert" hidden></p>
+<button class="btn nyhed-send" type="submit">Skriv mig op</button>
+</form>
+<div class="nyhed-svar" role="status" hidden><p class="nyhed-om"></p></div>
+<div class="nyhed-af" hidden>
+<p class="nyhed-om">Vil du af listen? Så sletter vi din mailadresse med det samme.</p>
+<p class="nyhed-fejl" role="alert" hidden></p>
+<button class="btn alt nyhed-afmeld" type="button">Afmeld mig</button>
+</div>
+</div>
+<i class="nyhed-maerke" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 8 8 5.5L20 8"/></svg></i>
+<button class="shut" type="button" aria-label="Luk">&times;</button>
+</aside>
 <div class="space" role="dialog" aria-modal="true" aria-label="Bollenaut" tabindex="-1"><canvas aria-hidden="true"></canvas><p class="space-say"><span class="sr">»Der er ting, der er så alvorlige,
 at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></span><span class="who">Niels Bohr</span></p><div class="space-fire" aria-hidden="true"></div><div class="space-mark" aria-hidden="true"><img class="ink" alt=""><img class="real" src="assets/bmo-logo.webp" alt=""></div></div>
 <div class="kortlag" role="dialog" aria-modal="true" aria-label="Bollekortet" inert></div>
@@ -253,6 +281,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 <video playsinline preload="none" src="assets/pirat.mp4" aria-hidden="true"></video>
 <div class="pirat-osd"><span class="pirat-mode" aria-hidden="true">&#9654; PLAYING</span><div class="pirat-spor"><div class="pirat-bar" aria-hidden="true"><i></i></div><button class="pirat-lyd" type="button" aria-label="Slå lyden fra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="boelge" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="kryds" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button></div><span class="pirat-tid" aria-hidden="true">0:00  -0:00</span></div>
 </div>
-<script type="module" src="assets/js/main.js?v=79"></script>
+<script type="module" src="assets/js/main.js?v=80"></script>
 </body>
 </html>

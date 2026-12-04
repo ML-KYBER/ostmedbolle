@@ -1,0 +1,211 @@
+import { finePointer, reducedMotion } from './config.js';
+import { hero, query } from './dom.js';
+import { state } from './state.js';
+import { storage } from './utils.js';
+import {
+  FALLBACK_ERROR,
+  postJson,
+  startChallenge,
+  submitWithProof,
+} from '../../kort/js/community-api.js';
+
+const API = '/api/nyhedsbrev.php',
+  CALM_MS = 7000,
+  TICK_MS = 250,
+  SEEN = 'bmo-nyhed-vist',
+  JOINED = 'bmo-nyhed';
+
+const TITLES = {
+  form: 'Få bollen i indbakken',
+  tak: 'Du står på listen',
+  af: 'Afmeld nyhedsbrevet',
+  vaek: 'Du er afmeldt',
+};
+
+const ERRORS = {
+  input: 'Tjek mailadressen en gang til.',
+  rate: 'Det var mange forsøg. Prøv igen om lidt.',
+  travlt: 'Der er travlt ved ovnen. Prøv igen i morgen.',
+};
+
+const card = query('#nyhed'),
+  heading = query('#nyhed-h'),
+  form = query('.nyhed-form'),
+  emailInput = query('#nyhed-mail'),
+  consentInput = query('#nyhed-ja'),
+  formError = query('.nyhed-form .nyhed-fejl'),
+  sendButton = query('.nyhed-send'),
+  answer = query('.nyhed-svar'),
+  answerText = query('.nyhed-svar p'),
+  leaveBox = query('.nyhed-af'),
+  leaveError = query('.nyhed-af .nyhed-fejl'),
+  leaveButton = query('.nyhed-afmeld'),
+  mailButton = query('.brev'),
+  policyButton = query('.nyhed-pol');
+
+let calmFor = 0,
+  leaveCode = '',
+  closeTimer = 0,
+  autoWanted = false;
+
+const seenThisSession = () => {
+  try {
+    return sessionStorage.getItem(SEEN) === '1';
+  } catch (e) {
+    return true;
+  }
+};
+
+const markSeen = () => {
+  try {
+    sessionStorage.setItem(SEEN, '1');
+  } catch (e) {}
+};
+
+const calm = () =>
+  !hero.main.inert &&
+  state.mode === 'idle' &&
+  !state.privacyOpen &&
+  !document.querySelector('dialog:modal') &&
+  document.visibilityState === 'visible';
+
+const show = view => {
+  heading.textContent = TITLES[view];
+  form.hidden = view !== 'form';
+  answer.hidden = view !== 'tak' && view !== 'vaek';
+  leaveBox.hidden = view !== 'af';
+  formError.hidden = leaveError.hidden = true;
+};
+
+const complain = (target, message, field) => {
+  target.textContent = message;
+  target.hidden = false;
+  if (!reducedMotion) {
+    card.classList.remove('fejl');
+    void card.offsetWidth;
+    card.classList.add('fejl');
+  }
+  if (field) field.focus({ preventScroll: true });
+};
+
+const open = (view, byUser) => {
+  clearTimeout(closeTimer);
+  autoWanted = false;
+  markSeen();
+  show(view);
+  card.classList.remove('ud', 'vent', 'fejl');
+  card.classList.toggle('lille', view === 'form' && !byUser);
+  card.inert = false;
+  card.hidden = false;
+  mailButton.setAttribute('aria-expanded', 'true');
+  if (!byUser) return;
+  if (view === 'form' && finePointer) emailInput.focus({ preventScroll: true });
+  else heading.focus({ preventScroll: true });
+};
+
+const close = () => {
+  if (card.hidden || card.classList.contains('ud')) return;
+  mailButton.setAttribute('aria-expanded', 'false');
+  if (card.contains(document.activeElement)) mailButton.focus({ preventScroll: true });
+  const finish = () => {
+    card.hidden = true;
+    card.classList.remove('ud');
+  };
+  if (reducedMotion) return finish();
+  card.classList.add('ud');
+  closeTimer = setTimeout(finish, 320);
+};
+
+const tick = () => {
+  const quiet = calm();
+  if (!card.hidden) {
+    card.classList.toggle('vent', !quiet);
+    card.inert = !quiet;
+    return;
+  }
+  if (!autoWanted) return;
+  calmFor = quiet ? calmFor + TICK_MS : 0;
+  if (calmFor >= CALM_MS) open('form', false);
+};
+
+const signUp = async () => {
+  if (card.classList.contains('lille')) {
+    card.classList.remove('lille');
+    emailInput.focus({ preventScroll: true });
+    return;
+  }
+  const email = emailInput.value.trim();
+  if (!email || !emailInput.checkValidity())
+    return complain(formError, 'Skriv en mailadresse, vi kan sende til.', emailInput);
+  if (!consentInput.checked)
+    return complain(formError, 'Sæt flueben, hvis du vil have nyhedsbrevet.', consentInput);
+  formError.hidden = true;
+  sendButton.disabled = true;
+  sendButton.textContent = 'Et øjeblik';
+  try {
+    const result = await submitWithProof({ action: 'tilmeld', email, ja: true }, API);
+    storage.set(JOINED, '1');
+    answerText.textContent =
+      result.post === false
+        ? 'Vi kunne ikke sende bekræftelsen lige nu, men du er skrevet op. Du behøver ikke gøre mere.'
+        : `Vi har sendt en bekræftelse til ${email}. Nyhedsbrevet er ikke koblet til endnu, så der kommer først mere, når det er klar.`;
+    form.reset();
+    show('tak');
+    heading.focus({ preventScroll: true });
+  } catch (error) {
+    complain(formError, ERRORS[error.code] || FALLBACK_ERROR);
+  }
+  sendButton.disabled = false;
+  sendButton.textContent = 'Skriv mig op';
+};
+
+const leave = async () => {
+  leaveError.hidden = true;
+  leaveButton.disabled = true;
+  try {
+    await postJson({ action: 'afmeld', kode: leaveCode }, API);
+    storage.set(JOINED, '');
+    answerText.textContent = 'Din mailadresse er slettet. Du kan altid skrive dig op igen.';
+    show('vaek');
+    heading.focus({ preventScroll: true });
+  } catch (error) {
+    complain(leaveError, ERRORS[error.code] || FALLBACK_ERROR);
+  }
+  leaveButton.disabled = false;
+};
+
+export function setupNewsletter() {
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    signUp();
+  });
+  form.addEventListener('focusin', () => startChallenge(API).catch(() => {}), { once: true });
+  leaveButton.addEventListener('click', leave);
+  query('#nyhed .shut').addEventListener('click', close);
+  mailButton.addEventListener('click', () => (card.hidden ? open('form', true) : close()));
+  policyButton.addEventListener('click', () => {
+    query('.pol').click();
+    tick();
+    setTimeout(
+      () =>
+        query('#privat-nyhed').scrollIntoView({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          block: 'start',
+        }),
+      reducedMotion ? 0 : 900,
+    );
+  });
+  card.addEventListener('pointerdown', event => event.stopPropagation());
+  card.addEventListener('keydown', event => {
+    event.stopPropagation();
+    if (event.key === 'Escape') close();
+  });
+  autoWanted = !seenThisSession() && storage.get(JOINED) !== '1';
+  const code = /^#afmeld=([0-9a-f]{48})$/.exec(location.hash);
+  if (code) {
+    leaveCode = code[1];
+    history.replaceState(history.state, '', location.pathname + location.search);
+    open('af', true);
+  }
+  setInterval(tick, TICK_MS);
+}

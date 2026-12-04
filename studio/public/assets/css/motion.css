@@ -69,8 +69,10 @@ html.ost-ind:has(body[data-klar])::after {
   animation-delay: 0.05s;
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-skaerm] > :where(:not(:has(input, textarea, select))),
-  :is(.raekker, .log) > li {
+  [data-skaerm] > *,
+  :is(.raekker, .log) > li,
+  .tid-raekke,
+  .besog-ret {
     animation: fram 0.3s ease-out backwards;
   }
   [data-skaerm] > :nth-child(2),

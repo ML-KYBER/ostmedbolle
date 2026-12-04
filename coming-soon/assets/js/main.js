@@ -15,6 +15,7 @@ import { setupMapLayer } from './map-layer.js';
 import { setupConsoleGreeting } from './console-greeting.js';
 import { startFrameLoop } from './frame-loop.js';
 import { setupPirateVideo } from './pirate-video.js';
+import { setupNewsletter } from './newsletter.js';
 
 setupTitleLetters();
 setupDarkMode();
@@ -35,3 +36,4 @@ setupThemeSync();
 setupConsoleGreeting();
 startFrameLoop();
 setupPirateVideo();
+setupNewsletter();

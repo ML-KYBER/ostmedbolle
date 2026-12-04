@@ -1215,6 +1215,7 @@ async function run() {
         JSON.stringify(view),
       );
       await mobile.locator('#f-navn').focus();
+      await mobile.waitForTimeout(150);
       view = await mobile.evaluate(() => {
         const field = document.activeElement.getBoundingClientRect();
         const bar = document.querySelector('#handling').getBoundingClientRect();
