@@ -350,6 +350,22 @@ export function signers() {
   };
 }
 
+export async function statsKeys() {
+  await queue;
+  const team = need();
+  const base = await hkdfBase(team.secret);
+  const raw = await seed(base, 'statistik');
+  try {
+    const privateKey = await x25519Private(raw);
+    const publicKey = await x25519Public(privateKey);
+    const dayKey = await aesKey(base, 'statistik-dag');
+    need(team);
+    return { nr: team.holdNr, privateKey, publicKey, dayKey };
+  } finally {
+    wipe(raw);
+  }
+}
+
 export async function pendingGrants() {
   await queue;
   if (!held) return [];

@@ -3,6 +3,7 @@ import { ApiError, get } from './api-client.js';
 import { date, number } from './format.js';
 import { formatCsv } from './csv-format.js';
 import { saveFile } from './download-file.js';
+import { statsCsv } from './stats-data.js';
 
 const SAFE_NAME = /^[\w.-]{1,80}$/;
 
@@ -85,6 +86,13 @@ async function downloadSigned() {
   return `Hentet: udgivelse ${nr === null ? '' : `${nr} `}med ${number(countReviews(leaves))} anmeldelser fra ${number(leaves.length)} steder${signed}.`;
 }
 
+async function downloadStats() {
+  const { text, days, first } = await statsCsv();
+  saveFile(`bmo-statistik-${new Date().toISOString().slice(0, 10)}.csv`, new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  if (days === 0) return 'Hentet. Der er ingen tal endnu.';
+  return `Hentet: ${number(days)} ${days === 1 ? 'dag' : 'dage'} fra ${date(first)}.`;
+}
+
 export function mount(root) {
   root.append(
     h('header.top.kun', h('a.rund', { href: '#mere', 'aria-label': 'Tilbage' }, icon('tilbage'))),
@@ -100,6 +108,12 @@ export function mount(root) {
         text: 'Alle anmeldelser, også de skjulte, som en CSV-fil til Excel eller Numbers.',
         label: 'Hent CSV',
         run: downloadCsv,
+      }),
+      exportCard({
+        title: 'Statistik',
+        text: 'Besøg, kilder, sider og handlinger per dag, som en CSV-fil. Åbnes på denne enhed med holdets nøgle.',
+        label: 'Hent CSV',
+        run: downloadStats,
       }),
       exportCard({
         title: 'Underskrevet fil',

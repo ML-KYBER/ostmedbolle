@@ -1,7 +1,9 @@
 import { get } from './api-client.js';
-import { LockedError, openDraft, pinnedKeys, sealDraft, signers } from './e2e-keys.js';
+import { encode } from './base64url.js';
+import { LockedError, openDraft, pinnedKeys, sealDraft, signers, statsKeys } from './e2e-keys.js';
 import { verifySnapshot } from './publish.js';
 import { state, update } from './state.js';
+import { registerKey } from './stats-data.js';
 
 export const ROWS = [
   ['forbindelse', 'Forbindelse', 'TLS 1.3 med X25519MLKEM768'],
@@ -11,6 +13,7 @@ export const ROWS = [
   ['udgivelser', 'Udgivelser', 'Merkle-træ, Ed25519 og ML-DSA-87'],
   ['logbog', 'Logbog', 'Hashkæde med BLAKE2b'],
   ['backup', 'Backup', 'ML-KEM-1024 og X25519, XChaCha20-Poly1305'],
+  ['statistik', 'Statistik', 'X25519, HKDF-SHA-256 og AES-256-GCM'],
 ].map(([id, label, algo]) => ({ id, label, algo }));
 
 const UNLOCKABLE = new Set(['laast', 'fejl']);
@@ -64,6 +67,32 @@ async function deviceHalf(row, nr) {
   };
 }
 
+async function statsHalf(row) {
+  if (row.ok !== true && !row.mangler) return row;
+  const locked = {
+    ...row,
+    ok: null,
+    stat: 'Denne enhed er låst, så den kan ikke tjekkes endnu',
+    unlock: unlockable(),
+  };
+  if (state.locked) return row.mangler ? row : locked;
+  try {
+    const keys = await statsKeys();
+    const mine = encode(keys.publicKey);
+    if (row.mangler) {
+      await registerKey(keys);
+      return { ...row, ok: true, stat: 'Afsluttede timer krypteres nu til holdets nøgle, sat fra denne enhed' };
+    }
+    if (row.noegle !== mine) {
+      return { ...row, ok: false, stat: 'Serveren krypterer tallene til en anden nøgle end holdets' };
+    }
+    return { ...row, stat: `${row.stat}, og nøglen passer med den, denne enhed regner ud` };
+  } catch (error) {
+    if (error instanceof LockedError) return row.mangler ? row : locked;
+    return { ...row, ok: null, stat: 'Kunne ikke tjekkes på denne enhed' };
+  }
+}
+
 async function snapshotHalf(row, keys) {
   if (row.ok !== true) return { row, file: null };
   try {
@@ -111,11 +140,13 @@ export async function loadChecks() {
     ...served.get(spec.id),
   }));
   const at = id => rows.findIndex(row => row.id === id);
-  const [device, snapshot] = await Promise.all([
+  const [device, snapshot, stats] = await Promise.all([
     deviceHalf(rows[at('e2e')], keys ? keys.hold_nr : null),
     snapshotHalf(rows[at('udgivelser')], keys),
+    statsHalf(rows[at('statistik')]),
   ]);
   rows[at('e2e')] = device;
+  rows[at('statistik')] = stats;
   rows[at('udgivelser')] = snapshot.row;
   const ok = rows.filter(row => row.ok === true).length;
   update({ checks: { ok, total: rows.length } });

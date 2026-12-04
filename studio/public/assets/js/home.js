@@ -8,6 +8,7 @@ import { LockedError, grant, lockMessage, pendingGrants } from './e2e-keys.js';
 import { publishNow } from './publish.js';
 import * as signIn from './sign-in.js';
 import { navigate, notify } from './shell.js';
+import { statsCard } from './stats-card.js';
 
 async function quiet(task) {
   try {
@@ -271,11 +272,7 @@ function failureCard() {
     'div.kort',
     h('div.kort-hoved', h('h2', 'Hjem kunne ikke hentes')),
     h('p.sub', 'Tjek forbindelsen og prøv igen.'),
-    h(
-      'button.btn.lille.ost',
-      { type: 'button', onclick: () => navigate(location.hash) },
-      'Prøv igen',
-    ),
+    h('button.btn.lille.ost', { type: 'button', onclick: () => navigate('#hjem') }, 'Prøv igen'),
   );
 }
 
@@ -303,6 +300,7 @@ async function load(root, alive, stops) {
   const lock = lockedCard();
   const pending = pendingCard(data.venter ?? 0, data.udgivet);
   const others = [grantsCard(grants), draftsCard(drafts, names)];
+  const stats = statsCard();
   const stack = h('div.stak');
   const arrange = () => {
     lock.paint();
@@ -310,7 +308,8 @@ async function load(root, alive, stops) {
     const [grantsNode, draftsNode] = others;
     const order = state.locked
       ? [lock.card, pending.card, grantsNode, draftsNode]
-      : [pending.card, grantsNode, lock.card, draftsNode];
+      : [pending.card, stats.card, grantsNode, lock.card, draftsNode];
+    stats.refresh();
     const nodes = order.filter(Boolean);
     if (nodes.every((node, index) => stack.children[index] === node)) return;
     const focused = stack.contains(document.activeElement) ? document.activeElement : null;

@@ -64,6 +64,12 @@ export function mount(root) {
         h(
           'ul.raekker',
           row({
+            href: '#statistik',
+            glyph: 'graf',
+            name: 'Statistik',
+            sub: h('span.sub', 'Besøg, kilder og tidspunkter'),
+          }),
+          row({
             href: '#sikkerhed',
             tone: 'groen',
             glyph: 'skjold',

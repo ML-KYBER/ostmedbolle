@@ -238,11 +238,11 @@ function security_stats(): array
 {
     $db = stats_db();
     if ($db === null) {
-        return security_row('statistik', null, 'Statistikken starter, når et medlem låser op første gang');
+        return security_row('statistik', null, 'Statistikken starter, når et medlem låser op første gang') + ['mangler' => true];
     }
     $pk = stats_seal_closed($db, now());
     if ($pk === null) {
-        return security_row('statistik', null, 'Statistikken har ingen nøgle endnu');
+        return security_row('statistik', null, 'Statistikken har ingen nøgle endnu') + ['mangler' => true];
     }
     return security_row('statistik', true, 'Afsluttede timer er krypteret til holdets nøgle') + ['noegle' => b64u($pk)];
 }
