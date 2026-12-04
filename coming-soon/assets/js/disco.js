@@ -6,6 +6,7 @@ import { DISCO_COLORS, DISCO_SECONDS, reducedMotion } from './config.js';
 import { drawLights } from './disco-scene.js';
 import { track } from './consent.js';
 import { burstCrumbs } from './particles.js';
+import { swingSign } from './sign.js';
 
 export function fitDiscoBalls() {
   const logoRect = logo.getBoundingClientRect(),
@@ -102,6 +103,7 @@ function onBeat(beatIndex, ending) {
     hero.h1.style.textShadow = `0 0 .3em ${toRgba(color, 0.8)}`;
     hero.img.style.filter = `drop-shadow(0 0 1.1rem ${toRgba(color, 0.9)})`;
   }
+  swingSign(beatIndex % 2 ? 14 : -14);
   if (!reducedMotion && beatIndex && beatIndex % 4 === 0)
     for (const x of [0.06, 0.94])
       burstCrumbs(
@@ -120,8 +122,6 @@ function danceHero() {
     pulse = (1 - (beat % 1)) ** 3 * fade;
   hero.main.style.scale = (1 + 0.03 * pulse).toFixed(4);
   hero.img.style.rotate = hero.ring.style.rotate = `${(swing * 9 * fade).toFixed(2)}deg`;
-  hero.h1.style.rotate = `${(-swing * 4 * fade).toFixed(2)}deg`;
-  hero.h1.style.translate = `0 ${(-Math.abs(swing) * 8 * fade).toFixed(1)}px`;
   hero.buttons.forEach((el, i) => {
     const wave = Math.sin(Math.PI * (beat - i / 3));
     el.style.translate = `0 ${(-Math.abs(wave) * 10 * fade).toFixed(1)}px`;

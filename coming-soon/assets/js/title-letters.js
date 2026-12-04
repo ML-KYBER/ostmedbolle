@@ -1,27 +1,35 @@
 import { hero } from './dom.js';
 import { reducedMotion } from './config.js';
-import { state } from './state.js';
 
 const titleLetters = (() => {
   const heading = hero.h1,
-    text = heading.textContent.trim(),
+    parts = [...heading.childNodes],
     spans = [];
-  heading.setAttribute('aria-label', text);
+  heading.setAttribute('aria-label', heading.textContent.replace(/\s+/g, ' ').trim());
   heading.textContent = '';
-  text.split(' ').forEach((word, wordIndex) => {
-    if (wordIndex) heading.append(' ');
-    const wordSpan = document.createElement('span');
-    wordSpan.className = 'w';
-    wordSpan.setAttribute('aria-hidden', 'true');
-    for (const character of word) {
-      const charSpan = document.createElement('span');
-      charSpan.className = 'ch';
-      charSpan.textContent = character;
-      wordSpan.append(charSpan);
-      spans.push(charSpan);
+  for (const part of parts) {
+    if (part.nodeName === 'BR') {
+      heading.append(part);
+      continue;
     }
-    heading.append(wordSpan);
-  });
+    part.textContent
+      .split(/\s+/)
+      .filter(Boolean)
+      .forEach((word, wordIndex) => {
+        if (wordIndex) heading.append(' ');
+        const wordSpan = document.createElement('span');
+        wordSpan.className = 'w';
+        wordSpan.setAttribute('aria-hidden', 'true');
+        for (const character of word) {
+          const charSpan = document.createElement('span');
+          charSpan.className = 'ch';
+          charSpan.textContent = character;
+          wordSpan.append(charSpan);
+          spans.push(charSpan);
+        }
+        heading.append(wordSpan);
+      });
+  }
   return spans;
 })();
 
@@ -34,77 +42,6 @@ const hopLetter = (letter, amount, delay) =>
     void letter.offsetWidth;
     letter.classList.add('hop');
   }, delay);
-
-let titleAnimations = [];
-
-export const flyTitle = leaving => {
-  titleAnimations.forEach(animation => animation.cancel());
-  titleAnimations = [];
-  hero.h1.style.visibility = leaving && reducedMotion ? 'hidden' : '';
-  if (reducedMotion) return;
-  const fontSize = parseFloat(getComputedStyle(hero.h1).fontSize),
-    middle = (titleLetters.length - 1) / 2;
-  titleAnimations = titleLetters.map((letter, i) => {
-    const tilt = Math.random() * 30 - 15,
-      distance = Math.abs(i - middle);
-    return letter.animate(
-      leaving
-        ? [
-            {
-              transform: 'none',
-              opacity: 1,
-              filter: 'blur(0px)',
-              easing: 'cubic-bezier(.3,0,.6,1)',
-            },
-            {
-              transform: `translateY(${fontSize * 0.05}px) scale(1.06,.9)`,
-              opacity: 1,
-              filter: 'blur(0px)',
-              offset: 0.22,
-              easing: 'cubic-bezier(.5,0,.85,.3)',
-            },
-            {
-              transform: `translateY(${-fontSize * 0.9}px) rotate(${tilt}deg) scale(.8)`,
-              opacity: 0,
-              filter: 'blur(8px)',
-            },
-          ]
-        : [
-            {
-              transform: `translateY(${-fontSize * 0.7}px) rotate(${tilt}deg) scale(.85)`,
-              opacity: 0,
-              filter: 'blur(8px)',
-              easing: 'cubic-bezier(.4,0,.9,.6)',
-            },
-            {
-              transform: 'translateY(0px) scale(1.12,.86)',
-              opacity: 1,
-              filter: 'blur(0px)',
-              offset: 0.5,
-              easing: 'cubic-bezier(.3,.7,.4,1)',
-            },
-            {
-              transform: `translateY(${-fontSize * 0.05}px) scale(.97,1.03)`,
-              opacity: 1,
-              filter: 'blur(0px)',
-              offset: 0.75,
-            },
-            { transform: 'none', opacity: 1, filter: 'blur(0px)' },
-          ],
-      {
-        duration: leaving ? 560 : 820,
-        delay: leaving ? distance * 24 : 480 + distance * 40,
-        fill: leaving ? 'forwards' : 'backwards',
-      },
-    );
-  });
-  if (leaving)
-    Promise.all(titleAnimations.map(animation => animation.finished))
-      .then(() => {
-        if (state.inlinePanel) hero.h1.style.visibility = 'hidden';
-      })
-      .catch(() => {});
-};
 
 export function setupTitleLetters() {
   titleLetters.forEach((letter, i) => {

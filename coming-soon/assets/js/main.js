@@ -17,10 +17,14 @@ import { startFrameLoop } from './frame-loop.js';
 import { setupPirateVideo } from './pirate-video.js';
 import { setupNewsletter } from './newsletter.js';
 import { setupConsent } from './consent.js';
+import { setupSign } from './sign.js';
+import { setupOpenNow } from './open-now.js';
 import { hero, query } from './dom.js';
 import { state } from './state.js';
 
 setupTitleLetters();
+setupSign();
+setupOpenNow();
 setupDarkMode();
 setupLeaderboard();
 setupSoundButton();

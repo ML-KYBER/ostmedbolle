@@ -166,6 +166,8 @@ saet(
 
 const prisInput = $('pris'),
   output = $('din-pris');
+const valgtPris = Math.round(new URLSearchParams(location.search).get('pris'));
+if (valgtPris >= +prisInput.min && valgtPris <= +prisInput.max) prisInput.value = String(valgtPris);
 const tegnTjek = () => {
   const v = +prisInput.value,
     box = $('tjek-graf'),

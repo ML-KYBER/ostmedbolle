@@ -1,6 +1,6 @@
 import { state } from './state.js';
 import { gamePanel, playButton, root, songButton, songPanel } from './dom.js';
-import { flyTitle } from './title-letters.js';
+import { flySign } from './sign.js';
 import { reducedMotion, wideLayout } from './config.js';
 
 export const showPanel = panel => {
@@ -24,7 +24,7 @@ export const showPanel = panel => {
     root.classList.remove('tab-in', 'tab-out');
     root.classList.add(panel ? 'tab-in' : 'tab-out');
     root.classList.toggle('tabbed', !!panel);
-    flyTitle(!!panel);
+    flySign(!!panel);
     state.phaseTimer = setTimeout(() => root.classList.remove('tab-in', 'tab-out'), 1700);
   }
   const closeOthers = () => {

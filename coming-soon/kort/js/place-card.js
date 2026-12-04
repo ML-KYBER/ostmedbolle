@@ -13,7 +13,13 @@ import {
 import { RATING_CATEGORIES, ratingButton, showCommunityScore } from './ratings.js';
 import { resetVote } from './vote-data.js';
 import { quiz } from './quiz-data.js';
-import { PLACE_SLUGS, openingHoursDetails, openingStatus, openingStatusText } from './places.js';
+import {
+  PLACE_SLUGS,
+  areaOf,
+  openingHoursDetails,
+  openingStatus,
+  openingStatusText,
+} from './places.js';
 import { actions, state } from './state.js';
 import {
   SHARE_ICON,
@@ -83,7 +89,17 @@ const scoreDots = score => {
   return dots;
 };
 
-const visitSection = (visit, latest) => {
+const priceLine = (tag, className, price, withCheck) => {
+  const line = createElement(tag, className, `Bolle med ost: ${formatPrice(price)}`);
+  if (!withCheck) return line;
+  const link = createElement('a', 'tjek-pris', 'Tjek prisen');
+  link.href = `/indeks/?pris=${Math.round(price)}#tjek`;
+  link.target = '_top';
+  line.append(' ', link);
+  return line;
+};
+
+const visitSection = (visit, latest, priceCheck) => {
   const section = createElement('section', latest ? 'besog' : 'besog tidl');
   if (!latest) section.append(createElement('h3', null, `Også besøgt ${formatDate(visit.dato)}`));
   const scoreRow = createElement('div', 'score');
@@ -118,8 +134,7 @@ const visitSection = (visit, latest) => {
   }
   leftColumn.append(grades);
   const facts = createElement('ul', 'fakta');
-  if (visit.pris != null)
-    facts.append(createElement('li', null, `Bolle med ost: ${formatPrice(visit.pris)}`));
+  if (visit.pris != null) facts.append(priceLine('li', null, visit.pris, latest && priceCheck));
   if (visit.prisKit != null)
     facts.append(createElement('li', null, `Med kaffe og sødt: ${formatPrice(visit.prisKit)}`));
   if (visit.ostetype) facts.append(createElement('li', null, `Osten: ${visit.ostetype}`));
@@ -183,9 +198,7 @@ const compactCard = (place, index, route) => {
   if (place.folket) details.append(peoplesChoiceLine(place));
   if (place.st) details.append(stationLine(place));
   if (latestVisit.pris != null)
-    details.append(
-      createElement('p', 'kort-pris', `Bolle med ost: ${formatPrice(latestVisit.pris)}`),
-    );
+    details.append(priceLine('p', 'kort-pris', latestVisit.pris, areaOf(place) !== 'Udlandet'));
   const status = openingStatus(place);
   if (status)
     details.append(
@@ -220,7 +233,7 @@ export const openPlace = (index, flight = true, fromKeyboard = false) => {
   updateToolbarButtons();
   const sections = [
     fullHeader(place),
-    ...place.besog.map((visit, i) => visitSection(visit, i === 0)),
+    ...place.besog.map((visit, i) => visitSection(visit, i === 0, areaOf(place) !== 'Udlandet')),
   ];
   const route = directionsUrl(place.lat, place.lon);
   const links = createElement('div', 'mere');

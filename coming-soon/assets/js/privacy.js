@@ -1,7 +1,7 @@
 import { gamePanel, hero, logo, playButton, query, root, songButton, songPanel } from './dom.js';
 import { state } from './state.js';
 import { reducedMotion } from './config.js';
-import { flyTitle } from './title-letters.js';
+import { flySign } from './sign.js';
 
 const privacyButton = query('.pol'),
   privacyPanel = query('#privat'),
@@ -70,15 +70,9 @@ const openPrivacy = (tab = 'privatliv') => {
   clearTimeout(state.phaseTimer);
   root.classList.remove('tab-out', 'tabbed', 'privat-ud');
   root.classList.add('tab-in', 'privat-ind');
-  if (!previous) flyTitle(true);
+  if (!previous) flySign(true);
   privacyHeading.focus({ preventScroll: true });
-  privacyTimer = setTimeout(
-    () => {
-      root.classList.remove('tab-in');
-      hero.h1.style.visibility = 'hidden';
-    },
-    reducedMotion ? 0 : 1700,
-  );
+  privacyTimer = setTimeout(() => root.classList.remove('tab-in'), reducedMotion ? 0 : 1700);
 };
 
 export const closePrivacy = byKeyboard => {
@@ -100,7 +94,7 @@ export const closePrivacy = byKeyboard => {
     logo.style.removeProperty('--up');
     root.classList.remove('privat-ind', 'tab-in');
     root.classList.add('privat-ud', 'tab-out');
-    flyTitle(false);
+    flySign(false);
     if (byKeyboard) privacyButton.focus({ preventScroll: true });
     privacyTimer = setTimeout(
       () => root.classList.remove('privat-ud', 'tab-out'),

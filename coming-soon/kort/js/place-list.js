@@ -289,12 +289,13 @@ const createRow = index => {
   return { index, item, button, subtitle, distance: 0, searchText };
 };
 
-const createEntryButton = (className, bunNumber, title, subtitle) => {
-  const button = createButton(className);
+const createEntry = (className, bunNumber, title, subtitle, href) => {
+  const entry = href ? createElement('a', className) : createButton(className);
+  if (href) Object.assign(entry, { href, target: '_top' });
   const text = createElement('span', 'nv');
   text.append(createElement('b', null, title), subtitle);
-  button.append(createBunImage(bunNumber, 44, 31), text, createIcon(FORWARD_ICON));
-  return button;
+  entry.append(createBunImage(bunNumber, 44, 31), text, createIcon(FORWARD_ICON));
+  return entry;
 };
 
 const buildList = () => {
@@ -309,7 +310,7 @@ const buildList = () => {
     const firstVisible = orderedRows.find(row => !row.item.hidden);
     if (firstVisible) actions.openPlace(firstVisible.index, true, true);
   });
-  const quizEntry = createEntryButton(
+  const quizEntry = createEntry(
     'quiz-ind',
     3,
     'Find din bolle',
@@ -317,9 +318,16 @@ const buildList = () => {
   );
   quizEntry.addEventListener('click', e => actions.startQuiz(e.detail === 0));
   voteSubtitle = createElement('small', null, 'Stem på, hvor BMO skal hen næste gang');
-  const voteEntry = createEntryButton('quiz-ind stem-ind', 5, 'Folkets næste bolle', voteSubtitle);
+  const voteEntry = createEntry('quiz-ind stem-ind', 5, 'Folkets næste bolle', voteSubtitle);
   voteEntry.addEventListener('click', e => actions.openVote(e.detail === 0));
-  listElement.append(searchBar, quizEntry, voteEntry, rowList);
+  const indexEntry = createEntry(
+    'quiz-ind indeks-ind',
+    2,
+    'Bolleindekset',
+    createElement('small', null, 'Hvad koster en bolle?'),
+    '/indeks/',
+  );
+  listElement.append(searchBar, quizEntry, voteEntry, indexEntry, rowList);
 };
 
 export const showList = focusTarget => {

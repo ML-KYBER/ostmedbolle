@@ -5,6 +5,7 @@ import { sound } from './sound.js';
 import { startDisco } from './disco.js';
 import { state } from './state.js';
 import { closePrivacy } from './privacy.js';
+import { nudgeSign, swingSign } from './sign.js';
 
 let tapCount = 0,
   lastTapTime = 0;
@@ -93,6 +94,7 @@ function explodeLogo(power) {
   }
   spillLogoCrumbs(logoRect.width / 2, logoRect.height / 2, 30, 2);
   squishLogo();
+  swingSign((Math.random() < 0.5 ? -1 : 1) * (24 + 40 * power));
   sound.boom(power);
 }
 
@@ -186,6 +188,7 @@ export function setupLogo() {
     sound.plop(0.3);
     if (reducedMotion) return;
     squishLogo();
+    nudgeSign(e.clientX, 18);
     const rect = logo.getBoundingClientRect();
     spillLogoCrumbs(e.clientX - rect.left, e.clientY - rect.top, 14, 1);
   });

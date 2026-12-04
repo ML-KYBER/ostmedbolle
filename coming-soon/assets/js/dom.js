@@ -35,6 +35,7 @@ export const boardTabs = [...document.querySelectorAll('.tab')],
 export const hero = {
   main: query('main'),
   h1: query('h1'),
+  sign: query('.skilt'),
   img: query('.logo img'),
   ring: query('.ring'),
   buttons: [...document.querySelectorAll('main .btn')],
