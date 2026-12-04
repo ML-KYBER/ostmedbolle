@@ -1051,6 +1051,10 @@ async function binSuite(engine, server, page) {
       'bin: Udgiv waits in the head after a restore',
       await poll(() => page.locator('#indhold .titel .udgiv-knap').isVisible()),
     );
+    check(
+      'bin: Udgiv is not under the toast',
+      (await toast(page).isVisible()) && (await uncovered(page, '#indhold .titel .udgiv-knap')),
+    );
     check('bin: a restore publishes nothing', (await page.locator('.udgiv-ark').count()) === 0);
     check(
       'bin: empty says so',
@@ -1090,6 +1094,20 @@ async function binSuite(engine, server, page) {
     );
   });
 }
+
+const uncovered = (view, selector) =>
+  view.evaluate(query => {
+    const node = document.querySelector(query);
+    const box = node.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    const toast = document.getElementById('toast').getBoundingClientRect();
+    const apart =
+      box.right <= toast.left ||
+      box.left >= toast.right ||
+      box.bottom <= toast.top ||
+      box.top >= toast.bottom;
+    return (hit === node || node.contains(hit)) && apart;
+  }, selector);
 
 async function polishSuite(engine, server, browser, counters, page, id) {
   await step(`${engine}: list at two-pane width`, async () => {
@@ -1205,6 +1223,36 @@ async function polishSuite(engine, server, browser, counters, page, id) {
       small.problems.join(' | '),
     );
     await small.context.close();
+  });
+  await step(`${engine}: Udgiv clear of the save toast at 1440`, async () => {
+    const wide = await newPage(browser, server, counters, { width: 1440, height: 900 });
+    const view = wide.page;
+    await open(view, server, `#sted/${id}`);
+    await ready(view, id);
+    const bun = (await place(server, id)).bun;
+    await editor(view).locator('.bollevalg button[aria-pressed="false"]').first().click();
+    check('polish: the save toast shows', await poll(() => toast(view).isVisible()));
+    const udgiv = editor(view).locator('.top .udgiv-knap');
+    check('polish: Udgiv shows beside the tag', await poll(() => udgiv.isVisible()));
+    check(
+      'polish: Udgiv is not under the toast',
+      await uncovered(view, '[data-skaerm="sted"] .top .udgiv-knap'),
+    );
+    check(
+      'polish: Udgiv sits left of Gemt',
+      await view.evaluate(() => {
+        const head = document.querySelector('[data-skaerm="sted"] .top');
+        const left = head.querySelector('.udgiv-knap').getBoundingClientRect();
+        const stamp = head.querySelector('.gemt').getBoundingClientRect();
+        return left.right <= stamp.left;
+      }),
+    );
+    await undo(view);
+    check(
+      'polish: the clear check leaves the data as it was',
+      await poll(async () => (await place(server, id)).bun === bun),
+    );
+    await wide.context.close();
   });
   await step(`${engine}: editor polish`, async () => {
     await open(page, server, `#sted/${id}`);

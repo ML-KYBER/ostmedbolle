@@ -83,7 +83,7 @@ export function mount(root) {
   const udgiv = publishButton();
   const top = h(
     'div.liste-top',
-    h('header.titel', h('h1', 'Steder'), h('div.titel-hoejre', count, udgiv.button)),
+    h('header.titel', h('div.titel-venstre', h('h1', 'Steder'), udgiv.button), count),
     h('label.soeg', icon('soeg'), input),
   );
   const chips = h(

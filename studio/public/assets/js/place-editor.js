@@ -40,7 +40,7 @@ function head(ctx) {
     { href: '#steder', 'aria-label': 'Tilbage til steder' },
     icon('tilbage'),
   );
-  return [h('header.top', back, tag, h('span.fri'), ctx.stamp, ctx.udgiv), title];
+  return [h('header.top', back, tag, ctx.udgiv, h('span.fri'), ctx.stamp), title];
 }
 
 function basics(ctx) {
