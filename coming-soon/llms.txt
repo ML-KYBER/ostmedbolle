@@ -10,23 +10,24 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Pages
 
-- [Front page](https://ostmedbolle.dk/): intro, five games, playlist, map, newsletter, privacy policy
+- [Front page](https://ostmedbolle.dk/): intro, a sign with how many places are open right now, five games, playlist, map, newsletter, privacy policy
 - [Bollekortet](https://ostmedbolle.dk/kort/): every reviewed place on a hand-drawn map, with ratings, a quiz and a monthly vote
 - [Find din bolle](https://ostmedbolle.dk/kort/#find-din-bolle): the map's quiz, opened directly
 - [Folkets næste bolle](https://ostmedbolle.dk/stem): short link into the map's monthly vote
-- [Bolleindekset](https://ostmedbolle.dk/indeks/): prices and inflation, computed from the reviews. Not linked from the front page; open by address.
-- [Bolle Wrapped](https://ostmedbolle.dk/wrapped/): five years of Bolle med Ost as a story in 14 slides. Not linked from the front page; open by address.
+- [Bolleindekset](https://ostmedbolle.dk/indeks/): prices and inflation, computed from the reviews. Linked from the map's list and from "Tjek prisen" on each place card; `/indeks/?pris=35#tjek` opens it with that price set.
+- [Bolle Wrapped](https://ostmedbolle.dk/wrapped/): five years of Bolle med Ost as a story in 14 slides. In December a round sticker on the front page's sign links to it; the rest of the year, open by address.
 - [Privacy and cookies](https://ostmedbolle.dk/#privatliv): opens the policy panel on the front page, with the statistics choice at the top and two tabs, Privatliv and Cookies ([#cookies](https://ostmedbolle.dk/#cookies) opens the second)
 - [BMO Studio](https://studio.ostmedbolle.dk/): the private admin app for Bolle med Ost, invite only
 - [404](https://ostmedbolle.dk/findes-ikke): "Bollen er trillet væk", with a rolling bun
 
 ## Front page
 
+- Under the logo hangs a sign on two cords: "Find den bedste bolle med ost" and a live line with how many of the reviewed places are open right now (the map's opening hours, in Copenhagen time), or when the first one opens. It sways with the logo, swings when the logo is tapped or a bun explodes, and flies up and away while a menu or the privacy panel is open.
 - Three main buttons: Bollekortet (the largest, with a "Stem!" sticker that opens the map straight into the vote), Spil med (games) and Lyt med (songs). A mini menu of sticker buttons holds dark mode, Instagram, the newsletter, privacy and cookies (a shield) and a key to BMO Studio.
 - Bun rain: six cartoon buns drift behind the page on a canvas. Tap one to bite it; three bites and it's gone.
 - The headline is split into letters that hop like dough on hover, with their neighbours following 70 ms later. On touch screens a tap sends a wave through the whole line.
 - The logo tilts towards the mouse, its text ring turns once on hover, and a tap squishes it with crumbs.
-- On computers the games and songs open in the page as rows of tilted paper cards: the headline letters rise like steam, the logo lifts out of the way and nothing else moves. On phones the same lists are popup cards (`<dialog>`) that grow out of their button, and the page behind them is locked.
+- On computers the games and songs open in the page as rows of tilted paper cards: the sign flies up and away, the logo lifts out of the way and nothing else moves. On phones the same lists are popup cards (`<dialog>`) that grow out of their button, and the page behind them is locked.
 - Dark mode is a 4-second sequence: the logo flips like a coin into a cheese moon, the palette runs through a sunset and stars pop in. Going light shows a sesame-bun sun at dawn.
 - The palette colours are registered with `@property` so they interpolate. The saved choice is applied by the head script before first paint, theme colour included, and synced live to the map.
 - The map opens as a layer over the page (an iframe made on first hover), so a playing song keeps going. The address bar shows /kort/ through the History API, and back and forward behave like page changes.
@@ -93,6 +94,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Filter chips that combine: Nær mig (sorts by distance; the location never leaves the browser), Åbent nu, Score 5+, Under 35 kr., eleven areas and four cheeses. The pins follow the list.
 - Åbent nu: opening hours from OpenStreetMap for 70 places, evaluated in Copenhagen time. The card shows today's status and a week table; places without known hours stay visible.
 - Overrask mig: a die that picks a random open place among the current filters, preferring scores of 4.5 and up and places within 3 km when location is on, never the same twice in a row.
+- The list links to Bolleindekset ("Hvad koster en bolle?"), and each Danish place card has a "Tjek prisen" chip next to the price that opens the index with that price.
 - Find din bolle: six questions build an SVG bun layer by layer and match you to a place, with a match percentage, one of six bun types, two runners-up and a share button.
 
 ## Bollekortet: community
@@ -106,7 +108,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Bolleindekset
 
-- Tjek din bolle: a slider for the price you paid, placed against 103 priced visits in Denmark.
+- Tjek din bolle: a slider for the price you paid, placed against 103 priced visits in Denmark. A `?pris=` in the address, from the map's price chips, sets the slider.
 - The cheese bun against inflation (yearly medians, only for years with 10 or more visits), and against its ingredients: bread, cheese, butter, coffee and cafés from Statistics Denmark's consumer price index (PRIS01).
 - Districts as price strips with their medians, price against score as a scatter plot with the correlation stated in words, and the cheapest buns that score 5 or more.
 - Method, sources and the full data as a table on the page, with the limits stated: each year is a different set of bakeries, and visits abroad are left out.
