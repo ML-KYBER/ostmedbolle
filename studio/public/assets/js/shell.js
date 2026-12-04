@@ -136,8 +136,8 @@ function focusHeading(root, mine) {
   watch.observe(root, { childList: true, subtree: true });
 }
 
-function render(force = false) {
-  const mine = ++token;
+function render(force = false, resized = false) {
+  const mine = resized ? token : ++token;
   shownHash = location.hash;
   let route = parse(location.hash);
   if (!route) {
@@ -145,7 +145,7 @@ function render(force = false) {
     shownHash = location.hash;
     route = parse('#hjem');
   }
-  setActionBar(null);
+  if (!resized) setActionBar(null);
   const slots = slotsFor(route);
   for (const entry of mounted) {
     if (force || !slots.some(slot => slot.key === entry.key)) dispose(entry);
@@ -168,6 +168,10 @@ function render(force = false) {
   });
   paintNav(route.screen);
   document.title = `${route.screen.title}, BMO Studio`;
+  if (resized) {
+    rendering = Promise.all([rendering, ...fresh]);
+    return rendering;
+  }
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   rendering = Promise.all(fresh).then(() => focusHeading(roots[roots.length - 1], mine));
   return rendering;
@@ -410,7 +414,7 @@ export function startShell() {
     paintStatus();
   });
   addEventListener('hashchange', () => location.hash !== shownHash && render());
-  wide.addEventListener('change', () => render());
+  wide.addEventListener('change', () => render(false, true));
   document.addEventListener('keydown', onKey);
   document.addEventListener('click', onClick);
   byId('ny-knap').addEventListener('click', () => navigate('#ny'));

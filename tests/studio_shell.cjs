@@ -209,6 +209,27 @@ async function finish(label, handle) {
   await handle.context.close();
 }
 
+const stubbing =
+  (files, aborts = []) =>
+  async (context, page) => {
+    await page.route('**/', async route => {
+      const response = await route.fetch();
+      const headers = { ...response.headers() };
+      delete headers['content-security-policy'];
+      const body = (await response.text()).replace(
+        /<script type="importmap">.*?<\/script>/s,
+        '<script type="importmap">{}</script>',
+      );
+      await route.fulfill({ response, headers, body });
+    });
+    for (const [pattern, code] of Object.entries(files)) {
+      await page.route(pattern, route =>
+        route.fulfill({ contentType: 'text/javascript', body: code }),
+      );
+    }
+    for (const pattern of aborts) await page.route(pattern, route => route.abort());
+  };
+
 const screenIs = (page, name) =>
   page.waitForSelector(`#indhold > section[data-skaerm="${name}"]`, { timeout: 4000 });
 
@@ -1166,29 +1187,125 @@ async function suite(label, browser, server, viewport, real) {
     await finish(`${label} ring`, handle);
   });
 
+  await step(`${label}: crossing 1200 px keeps the action bar and the kept screens`, async () => {
+    const stub = `
+import { setActionBar } from './shell.js';
+import { h } from './dom.js';
+export function mount(root) {
+  window.clicks = 0;
+  root.append(h('h1', 'Prøve'), h('div', { style: { height: '3000px' } }));
+  setActionBar(h('button#videre.btn.fuld.ost', { type: 'button', onclick: () => { window.clicks += 1; } }, 'Videre'));
+}
+`;
+    const across =
+      viewport.width >= 1200
+        ? { width: 1100, height: viewport.height }
+        : { width: 1300, height: viewport.height };
+    const handle = await open(browser, server, {
+      viewport,
+      table,
+      setup: stubbing({ '**/assets/js/review-flow.js': stub }),
+      hash: '#ny/abcdef0123456789abcdef0123456789/2',
+    });
+    const { page } = handle;
+    await page.waitForSelector('#handling #videre');
+    await page.evaluate(() => {
+      document.querySelector('#indhold > section').dataset.mark = 'kept';
+      window.scrollTo(0, 400);
+    });
+    const bar = () =>
+      page.evaluate(() => {
+        const box = document.getElementById('handling');
+        const button = box.querySelector('#videre');
+        return {
+          there: button !== null && !box.hidden && getComputedStyle(box).display !== 'none',
+          flag: document.body.hasAttribute('data-handling'),
+          kept: document.querySelector('#indhold > section')?.dataset.mark === 'kept',
+          sections: document.querySelectorAll('#indhold > section').length,
+          scroll: Math.round(scrollY),
+          hash: location.hash,
+        };
+      });
+    const clicks = () => page.evaluate(() => window.clicks);
+    await page.click('#videre');
+    check(`${label}: the step button works before resizing`, (await clicks()) === 1);
+    let expected = 1;
+    for (const [name, size] of [
+      ['across 1200 px', across],
+      ['back again', { width: viewport.width, height: viewport.height }],
+    ]) {
+      await page.setViewportSize(size);
+      await page.waitForTimeout(350);
+      const now = await bar();
+      check(
+        `${label}: ${name}: the action bar is still there`,
+        now.there && now.flag,
+        JSON.stringify(now),
+      );
+      check(
+        `${label}: ${name}: the step stays mounted, scroll and hash kept`,
+        now.kept &&
+          now.sections === 1 &&
+          now.scroll >= 300 &&
+          now.hash === '#ny/abcdef0123456789abcdef0123456789/2',
+        JSON.stringify(now),
+      );
+      await page.click('#videre');
+      expected += 1;
+      check(`${label}: ${name}: the step button still works`, (await clicks()) === expected);
+    }
+    await finish(`${label} crossing`, handle);
+
+    const place = await open(browser, server, {
+      viewport,
+      table,
+      hash: '#sted/abc123',
+      allowHttp: true,
+    });
+    await screenIs(place.page, 'sted');
+    await place.page.evaluate(() => {
+      document.querySelector('[data-skaerm="sted"]').dataset.mark = 'kept';
+    });
+    const panes = () =>
+      place.page.evaluate(() => ({
+        screens: [...document.querySelectorAll('#indhold > [data-skaerm]')].map(
+          node => node.dataset.skaerm,
+        ),
+        kept: document.querySelector('#indhold > [data-skaerm="sted"]')?.dataset.mark === 'kept',
+        hash: location.hash,
+      }));
+    let both = viewport.width >= 1200;
+    for (const [name, size] of [
+      ['across 1200 px', across],
+      ['back again', { width: viewport.width, height: viewport.height }],
+    ]) {
+      await place.page.setViewportSize(size);
+      both = size.width >= 1200;
+      await place.page
+        .waitForFunction(
+          count => document.querySelectorAll('#indhold > [data-skaerm]').length === count,
+          both ? 2 : 1,
+          { timeout: 3000 },
+        )
+        .catch(() => null);
+      const now = await panes();
+      check(
+        `${label}: #sted/<id> ${name}: ${both ? 'the list pane comes' : 'the list pane goes'}`,
+        JSON.stringify(now.screens) === JSON.stringify(both ? ['steder', 'sted'] : ['sted']) &&
+          now.kept &&
+          now.hash === '#sted/abc123',
+        JSON.stringify(now),
+      );
+    }
+    await finish(`${label} panes`, place);
+  });
+
   await step(`${label}: a screen that throws`, async () => {
     const throwing = {
       '**/assets/js/trash.js': "export function mount() { throw new Error('x'); }",
       '**/assets/js/more.js': "export async function mount() { throw new Error('y'); }",
     };
-    const setup = async (context, page) => {
-      await page.route('**/', async route => {
-        const response = await route.fetch();
-        const headers = { ...response.headers() };
-        delete headers['content-security-policy'];
-        const body = (await response.text()).replace(
-          /<script type="importmap">.*?<\/script>/s,
-          '<script type="importmap">{}</script>',
-        );
-        await route.fulfill({ response, headers, body });
-      });
-      for (const [pattern, code] of Object.entries(throwing)) {
-        await page.route(pattern, route =>
-          route.fulfill({ contentType: 'text/javascript', body: code }),
-        );
-      }
-      await page.route('**/assets/js/export.js', route => route.abort());
-    };
+    const setup = stubbing(throwing, ['**/assets/js/export.js']);
     const handle = await open(browser, server, { viewport, table, setup, allowFailed: true });
     const { page } = handle;
     await screenIs(page, 'hjem');
