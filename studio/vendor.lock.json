@@ -1,0 +1,43 @@
+{
+  "packages": {
+    "@noble/post-quantum": {
+      "version": "0.7.1",
+      "resolved": "https://registry.npmjs.org/@noble/post-quantum/-/post-quantum-0.7.1.tgz",
+      "integrity": "sha512-+P9981IiAnVh+rmcubozzVwrEy3XsN/tMhTnvsjV9VDaYpOnNCqWqKo2FLWxbu92YHfjGIlE5XnW175UK+ln+Q=="
+    },
+    "@noble/curves": {
+      "version": "2.4.0",
+      "resolved": "https://registry.npmjs.org/@noble/curves/-/curves-2.4.0.tgz",
+      "integrity": "sha512-P4/62zrgfH33CneE3Dn4WhJVA22YUU0eR51wKIan4NVRvwsA0YnPTwWGpNbpuacSujmSFLvyzpyuR30+fbq2Ew=="
+    },
+    "@noble/hashes": {
+      "version": "2.4.0",
+      "resolved": "https://registry.npmjs.org/@noble/hashes/-/hashes-2.4.0.tgz",
+      "integrity": "sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA=="
+    },
+    "@noble/ciphers": {
+      "version": "2.4.0",
+      "resolved": "https://registry.npmjs.org/@noble/ciphers/-/ciphers-2.4.0.tgz",
+      "integrity": "sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw=="
+    }
+  },
+  "files": {
+    "curves/LICENSE": "sha384-a19tauEwIs1iP+2eFZxRsChHXNFBtRprDPX8zuYyn/tuG+DeZzAzH1Fv/gHlGrk7",
+    "curves/abstract/fft.js": "sha384-VcNP+z8wGdZCCLrRKsb0HTHLl5oeymc07HSDUK4IuDoAq9SZCP6Sf+N5n1icTrRe",
+    "curves/abstract/modular.js": "sha384-N6Yxy1yjjD7jnKaRZRX8KgJcmF4gnswAWXRNZM9ZEjzkmQ5YvyjPuXGCLvgcCR6d",
+    "curves/utils.js": "sha384-pXNlyMZzzQb+Bf4WK91h+nuAq/PbMWwVOknAqW0Xox/6Eld+RF3vzAWEwtGKjiZL",
+    "hashes/LICENSE": "sha384-a19tauEwIs1iP+2eFZxRsChHXNFBtRprDPX8zuYyn/tuG+DeZzAzH1Fv/gHlGrk7",
+    "hashes/_md.js": "sha384-NB7SXBZtU3URJlOAPhjmQ4Jh01GerAZuW3SBnh5rZjNdfAi6hT9SSz/8fz8tdxkx",
+    "hashes/_u64.js": "sha384-SPLtaj6mblQ3NtLCy4eidRByUQWvhD8+J1MpyW8ejRRfwyGrzdElsKxcrcBmGjZY",
+    "hashes/hmac.js": "sha384-T+vGWnGryWubEFH8lQdk8LN00eOX+mpsmHwdXuC6L6KIIn46POY/2hauzVrdjZNH",
+    "hashes/legacy.js": "sha384-0jB24bW9lAVeQ6N+1J5hDmWtio1Pn5vx3+RMWQ8C6TUHpnILHsRDC0RdvP99O52Q",
+    "hashes/sha2.js": "sha384-YXgpTrphhgj/WMtfF9PcPZQOE57vqATkv4wTjdFflOBTMR5ro2T6S/MkCc9vVH5q",
+    "hashes/sha3.js": "sha384-IT/CA0UQxCI3fLDdZcqKlKmr/XVBDPGkB4SxGvCqwmzqdmr35J4qqRxH5WsqYYtB",
+    "hashes/utils.js": "sha384-E8jKbJNERVkYog1Tq3khM2xEyWRlrgy6RhS4iApc3S8pbMgq7HEJP7oiK/yxD6wY",
+    "post-quantum/LICENSE": "sha384-stGrzZvXnRzM6339jRLBa9ZpS1IQALbeopSTakIYmNrnPD03C1oY3YtooL2y5YfN",
+    "post-quantum/_crystals.js": "sha384-E6p0irisUoxry4/fcMrUoB+aVT4o6nUHSiLdzN6YwvG8MMdcUx2Ko5EJr9SEsZ6O",
+    "post-quantum/ml-dsa.js": "sha384-nTnAT1HpRsrRqaaacVw07+azfdcetAInqiAeinz0dsNNAOGOfh4jCowfkYiDSZT7",
+    "post-quantum/ml-kem.js": "sha384-NYStwz2y+jwJ431dVrxzRmoUrb6KJcg5yra8yor7xVV6as23sjrXYU3OWYA+SAvQ",
+    "post-quantum/utils.js": "sha384-eXtW8cWohZs1I60mSkE0TEB+OVyBdpymO+2mAcVX7iF6uZDTqLGuVZ3PD+dHicaT"
+  }
+}

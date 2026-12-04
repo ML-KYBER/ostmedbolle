@@ -1,0 +1,56 @@
+.ig-kort canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.ig-kort canvas:active {
+  cursor: grabbing;
+}
+.ig-plads {
+  pointer-events: none;
+}
+.seg button {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: 999px;
+}
+.ig-del {
+  grid-column: 1 / -1;
+}
+.ig-zoom {
+  display: grid;
+  gap: 0.2rem;
+}
+.ig-zoom span {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.ig-zoom input {
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  background: transparent;
+}
+.ig-zoom input::-webkit-slider-runnable-track {
+  height: 0.7rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+.ig-zoom input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-top: -0.7rem;
+  background: var(--cheese);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 2px 2px 0 var(--ink);
+}
