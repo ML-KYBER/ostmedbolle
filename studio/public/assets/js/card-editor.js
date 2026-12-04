@@ -174,7 +174,14 @@ export function cardEditor(place, visit) {
 
   const node = h(
     'div.ig-to',
-    h('div.stak', h('div.seg', formats.map(([, button]) => button)), card),
+    h(
+      'div.stak',
+      h(
+        'div.seg',
+        formats.map(([, button]) => button),
+      ),
+      card,
+    ),
     h(
       'div.stak',
       h(

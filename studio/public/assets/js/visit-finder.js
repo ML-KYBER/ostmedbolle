@@ -25,10 +25,7 @@ export async function findVisit(visitId, hint, alive) {
   const first = known.get(visitId) ?? hint;
   const direct = await tryFirst(first, visitId);
   if (direct) return direct;
-  const [{ steder }, home] = await Promise.all([
-    get('steder'),
-    get('hjem').catch(() => null),
-  ]);
+  const [{ steder }, home] = await Promise.all([get('steder'), get('hjem').catch(() => null)]);
   const latest = home?.tal?.seneste?.navn ?? null;
   const order = [
     ...steder.filter(place => place.navn === latest),

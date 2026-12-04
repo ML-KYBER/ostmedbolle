@@ -709,6 +709,35 @@ async function runApi(port) {
       third.finish?.text,
     );
     check('cli: udgivet tjek accepts the third file', site.admin(['udgivet', 'tjek']).code === 0);
+    const venter = async () => (await api.get('hjem', A)).json?.venter;
+    check('pending: 0 right after a publish', (await venter()) === 0);
+    const noted = places.find(
+      place => ![toClose.id, toHide.id, someone.id].includes(place.id) && place.besog > 0,
+    );
+    const notedVisit = (await api.get(`sted&id=${noted.id}`, A)).json.sted.besog[0];
+    const noteSave = await api.post(
+      'besoeg-gem',
+      {
+        sted: noted.id,
+        besoeg: { id: notedVisit.id, rev: notedVisit.rev, note: b64u(crypto.randomBytes(60)) },
+      },
+      A,
+    );
+    check('pending: a private note is saved', noteSave.status === 200, noteSave.text);
+    check('pending: a note save leaves the count at 0', (await venter()) === 0);
+    const renamed = (await api.get(`sted&id=${noted.id}`, A)).json.sted;
+    await api.post(
+      'sted-gem',
+      { sted: { id: noted.id, rev: renamed.rev, navn: `${renamed.navn} Ny` } },
+      A,
+    );
+    check('pending: a name change makes it 1', (await venter()) === 1);
+    const fourth = await publishWith(api, A, team);
+    check(
+      'pending: after the publish it is 0',
+      fourth.finish?.status === 200 && (await venter()) === 0,
+      fourth.finish?.text,
+    );
     return { file: site.read(), keys: { nr: 1, ed: team.edPublic, ml: team.mlPublic } };
   } finally {
     await stop();
@@ -901,7 +930,7 @@ async function runBrowser(port, fromApi) {
 
     site.advance(1);
     const places = (await call(pageA, 'steder')).body.steder.filter(place => place.besog > 0);
-    const [placeP, placeQ, placeR] = places;
+    const [placeP, placeQ, placeR, placeS, placeT] = places;
     const editP = await edit(pageA, placeP, { by: 'Testby' });
     check(
       'ui: one place changed through the API',
@@ -968,22 +997,30 @@ async function runBrowser(port, fromApi) {
       doneOne.ok && doneOne.value.nr === 3,
       JSON.stringify(doneOne),
     );
-    const sheetFollow = await sheet(pageA);
-    check(
-      'ui: the follow-up publish runs once after it',
-      sheetFollow.sheets === 1 && /uændret/.test(sheetFollow.text),
-      sheetFollow.text.slice(0, 160),
-    );
-    await confirm(pageA);
     const doneTwo = await outcome(pageA, runTwo);
     const doneThree = await outcome(pageA, runThree);
     check(
-      'ui: the follow-up has the next nr',
-      doneTwo.ok && doneTwo.value.nr === 4 && doneThree.ok && doneThree.value.nr === 4,
+      'ui: the follow-up runs once and stops on an unchanged map without a sheet',
+      doneTwo.ok &&
+        doneTwo.value.uaendret === true &&
+        doneTwo.value.nr === 3 &&
+        doneThree.ok &&
+        doneThree.value.nr === 3 &&
+        fileNr() === 3 &&
+        (await pageA.locator('.udgiv-ark, .trin-ark').count()) === 0,
       JSON.stringify([doneTwo, doneThree]),
+    );
+    const toastSame = await pageA.evaluate(
+      () => document.getElementById('toast')?.textContent ?? '',
+    );
+    check(
+      'ui: an unchanged map says so in a toast',
+      /Intet nyt at udgive/.test(toastSame),
+      toastSame,
     );
 
     site.advance(1);
+    await edit(pageA, placeS, { web: 'https://example.com/s' });
     const runRetry = await begin(pageA);
     await sheet(pageA);
     await edit(pageA, placeR, { web: 'https://example.com/r' });
@@ -998,11 +1035,12 @@ async function runBrowser(port, fromApi) {
     const doneRetry = await outcome(pageA, runRetry);
     check(
       'ui: the retried publish succeeds',
-      doneRetry.ok && doneRetry.value.nr === 5,
+      doneRetry.ok && doneRetry.value.nr === 4,
       JSON.stringify(doneRetry),
     );
-    const fileFive = site.read();
+    const fileFour = site.read();
 
+    await edit(pageA, placeT, { web: 'https://example.com/t' });
     site.advance(250);
     const runStale = await begin(pageA);
     await pageA.waitForSelector('.trin-ark, .udgiv-ark', { timeout: 30000 });
@@ -1016,12 +1054,12 @@ async function runBrowser(port, fromApi) {
     const doneStale = await outcome(pageA, runStale);
     check(
       'ui: the publish after the Face ID succeeds',
-      doneStale.ok && doneStale.value.nr === 6,
+      doneStale.ok && doneStale.value.nr === 5,
       JSON.stringify(doneStale),
     );
 
     const fileSix = site.read();
-    fs.writeFileSync(site.file(), fileFive);
+    fs.writeFileSync(site.file(), fileFour);
     const runRollback = await begin(pageA);
     const sheetRollback = await sheet(pageA);
     check(
@@ -1113,7 +1151,7 @@ async function runBrowser(port, fromApi) {
         'a server-written, Node-signed file verifies',
         fromApi.file,
         fromApi.keys,
-        result => result.ok && result.nr === 3 && result.faldet.length === 0,
+        result => result.ok && result.nr === 4 && result.faldet.length === 0,
       ]);
     }
     for (const [label, text, keys, test] of cases) {
@@ -1145,7 +1183,7 @@ async function runBrowser(port, fromApi) {
     );
     const toastB = await pageB.evaluate(() => document.getElementById('toast')?.textContent ?? '');
     check('ui: and says so', /venter på at blive udgivet/.test(toastB), toastB);
-    check('ui: nothing published from the waiting device', fileNr() === 6);
+    check('ui: nothing published from the waiting device', fileNr() === 5);
 
     const finalCheck = site.admin(['udgivet', 'tjek']);
     check('ui: udgivet tjek accepts the last file', finalCheck.code === 0, finalCheck.out);

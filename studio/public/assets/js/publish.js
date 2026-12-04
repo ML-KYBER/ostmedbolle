@@ -15,7 +15,6 @@ const ML_BYTES = 4627;
 const STEP_UP_MARGIN = 240;
 const UNLOCK_WAIT = 10000;
 const RETRIES = 2;
-const FACE_ID_HELPS = new Set(['laast', 'fejl']);
 
 class PublishStopped extends Error {
   constructor(code, text) {
@@ -186,10 +185,9 @@ async function faceId() {
 async function ready() {
   if (state.locked) await pendingGrants().catch(() => []);
   if (state.locked) {
-    const reason = state.passkey?.prf === false ? 'uden-prf' : (state.lockReason ?? 'laast');
-    if (!FACE_ID_HELPS.has(reason)) throw new LockedError(reason);
-    if (!(await faceId())) throw new LockedError(state.lockReason ?? 'laast');
-    return;
+    throw new LockedError(
+      state.passkey?.prf === false ? 'uden-prf' : (state.lockReason ?? 'laast'),
+    );
   }
   const me = await get('mig');
   if (me.inde && me.trin > STEP_UP_MARGIN) await faceId();
@@ -224,6 +222,13 @@ async function attemptPublish() {
     throw new PublishStopped('noegle', 'Holdets nøgle passer ikke. Intet er udgivet.');
   }
   const previous = await lastSnapshot(pinned, start.nr);
+  const same =
+    previous.blade.length === start.blade.length &&
+    previous.blade.every((leaf, index) => leaf === start.blade[index]);
+  if (!previous.first && !previous.problem && same) {
+    if (!document.querySelector('#toast button')) notify('Intet nyt at udgive.');
+    return { nr: verified.nr, uaendret: true };
+  }
   const rod = toHex(await treeRoot(await Promise.all(start.blade.map(leafHash))));
   const changes = describeChanges(previous.blade, start.blade);
   const count = start.blade.length;

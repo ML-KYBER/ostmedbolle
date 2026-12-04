@@ -3,7 +3,7 @@ import { get } from './api-client.js';
 import { state, subscribe, update } from './state.js';
 import { clock, date, longDate, number, since } from './format.js';
 import { listDrafts } from './drafts.js';
-import { grant, lockMessage, pendingGrants } from './e2e-keys.js';
+import { LockedError, grant, lockMessage, pendingGrants } from './e2e-keys.js';
 import { publishNow } from './publish.js';
 import * as signIn from './sign-in.js';
 import { navigate, notify } from './shell.js';
@@ -34,7 +34,7 @@ const LINES = {
   fjern: (who, d) => [h('b', d.navn ?? ''), ' blev fjernet'],
   afvist: () => ['Et forsøg blev afvist'],
   klon: () => ['En passkey blev afvist som kopi'],
-  backup: () => ['Backup forseglet'],
+  backup: (who, d) => [d.noegle ? 'Backupnøglen blev gemt' : 'Backup forseglet'],
 };
 
 async function quiet(task) {
@@ -191,19 +191,30 @@ function grantsCard(list) {
 
 function pendingCard(count, published) {
   if (count > 0) {
+    const note = h('p.sub.mangler', {
+      hidden: true,
+      role: 'status',
+      style: { 'margin-top': '0.5rem' },
+    });
     const button = h(
       'button.btn.fuld.ost',
       {
         type: 'button',
         onclick: async () => {
           button.disabled = true;
+          note.hidden = true;
           try {
-            await publishNow();
-            notify('Udgivet');
-            navigate(location.hash);
+            const done = await publishNow();
+            if (!done?.uaendret) notify('Udgivet');
+            navigate('#hjem');
           } catch (error) {
             button.disabled = false;
-            notify('Det lykkedes ikke at udgive. Prøv igen.');
+            if (error instanceof LockedError) {
+              note.textContent = error.message;
+              note.hidden = false;
+            } else if (error?.name !== 'PublishStopped') {
+              notify('Det lykkedes ikke at udgive. Prøv igen.');
+            }
           }
         },
       },
@@ -217,6 +228,7 @@ function pendingCard(count, published) {
         'p.sub',
         `${count === 1 ? '1 ændring er' : `${number(count)} ændringer er`} gemt, men ikke udgivet på kortet endnu.`,
       ),
+      note,
       button,
     );
     const paint = locked => {

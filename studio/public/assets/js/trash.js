@@ -2,6 +2,7 @@ import { h, icon } from './dom.js';
 import { ApiError, get } from './api-client.js';
 import { CHANGED, commit, failureText } from './place-data.js';
 import { notify } from './shell.js';
+import { publishButton } from './publish-button.js';
 
 const SOON_DAYS = 7;
 
@@ -90,12 +91,13 @@ export function mount(root) {
     }
   }
 
+  const udgiv = publishButton();
   const onChanged = () => load();
   window.addEventListener(CHANGED, onChanged);
 
   root.append(
     h('header.top.kun', h('a.rund', { href: '#mere', 'aria-label': 'Tilbage' }, icon('tilbage'))),
-    h('h1', 'Papirkurv'),
+    h('header.titel', h('h1', 'Papirkurv'), udgiv.button),
     h('p.sub', 'Slettede ting ligger her i 30 dage. Tallet viser, hvor længe de er her endnu.'),
     h(
       'div.stak.papir-liste',
@@ -115,5 +117,6 @@ export function mount(root) {
   return () => {
     alive = false;
     window.removeEventListener(CHANGED, onChanged);
+    udgiv.stop();
   };
 }

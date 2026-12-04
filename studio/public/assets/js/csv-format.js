@@ -44,7 +44,9 @@ function parse(text) {
 }
 
 function quote(cell, separator) {
-  return /["\r\n]/.test(cell) || cell.includes(separator) ? `"${cell.replaceAll('"', '""')}"` : cell;
+  return /["\r\n]/.test(cell) || cell.includes(separator)
+    ? `"${cell.replaceAll('"', '""')}"`
+    : cell;
 }
 
 export function formatCsv(text, options = CSV) {

@@ -1048,6 +1048,11 @@ async function binSuite(engine, server, page) {
       );
     }
     check(
+      'bin: Udgiv waits in the head after a restore',
+      await poll(() => page.locator('#indhold .titel .udgiv-knap').isVisible()),
+    );
+    check('bin: a restore publishes nothing', (await page.locator('.udgiv-ark').count()) === 0);
+    check(
       'bin: empty says so',
       await poll(async () => await page.locator('#indhold .tom-kort').isVisible()),
     );
@@ -1070,7 +1075,7 @@ async function binSuite(engine, server, page) {
     check(
       'bin: intro and footnote are 14px',
       await page.evaluate(() =>
-        ['#indhold h1 + .sub', '#indhold .note'].every(
+        ['#indhold .titel + .sub', '#indhold .note'].every(
           selector => getComputedStyle(document.querySelector(selector)).fontSize === '14px',
         ),
       ),
@@ -1238,6 +1243,16 @@ async function polishSuite(engine, server, browser, counters, page, id) {
       await poll(async () => /^Gemt \d{2}[.:]\d{2}$/.test((await stamp.innerText()).trim())),
       await stamp.innerText(),
     );
+    const udgiv = editor(page).locator('.top .udgiv-knap');
+    check(
+      'polish: Udgiv waits in the head beside Gemt',
+      (await poll(() => udgiv.isVisible())) && (await udgiv.innerText()) === 'Udgiv',
+    );
+    check(
+      'polish: a save publishes nothing',
+      (await page.locator('.udgiv-ark').count()) === 0 &&
+        (await api(server, 'hjem')).udgivet === null,
+    );
     await undo(page);
     check(
       'polish: the undo is applied',
@@ -1359,6 +1374,42 @@ async function faceIdCase() {
         (await poll(async () => (await place(server, rondo)).navn === 'Rondo')) &&
           (await sheet.count()) === 0,
       );
+    });
+
+    await step('face id: Udgiv opens the sheet, Signer og udgiv publishes', async () => {
+      await page.goto(`${server.base}/#sted/${rondo}`);
+      await ready(page, rondo);
+      const udgiv = editor(page).locator('.top .udgiv-knap');
+      check(
+        'face id: saves alone published nothing',
+        (await api(server, 'hjem')).udgivet === null &&
+          (await page.locator('.udgiv-ark').count()) === 0,
+      );
+      check('face id: Udgiv waits in the head', await poll(() => udgiv.isVisible()));
+      await poll(async () => !(await toast(page).isVisible()), 14000);
+      await udgiv.click();
+      const ark = page.locator('.udgiv-ark');
+      check(
+        'face id: Udgiv opens the signing sheet',
+        await poll(async () => {
+          if (await sheet.count()) {
+            await sheet.getByRole('button', { name: 'Brug Face ID' }).click();
+          }
+          return (await ark.count()) > 0;
+        }, 15000),
+      );
+      check(
+        'face id: the sheet names Rondo',
+        (await ark.innerText()).includes('Rondo'),
+        await ark.innerText(),
+      );
+      await ark.getByRole('button', { name: 'Signer og udgiv' }).click();
+      check(
+        'face id: Signer og udgiv publishes',
+        await poll(async () => (await api(server, 'hjem')).udgivet !== null, 15000),
+        await toast(page).innerText(),
+      );
+      check('face id: the button goes away', await poll(async () => !(await udgiv.isVisible())));
     });
 
     await step('face id: after a reload the note is locked until Lås op', async () => {

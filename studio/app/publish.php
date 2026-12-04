@@ -61,6 +61,35 @@ function publish_read(): ?string
     return is_string($text) ? $text : null;
 }
 
+function publish_leaves_by_slug(array $leaves): array
+{
+    $bySlug = [];
+    foreach ($leaves as $text) {
+        $leaf = json_decode($text, true, 64);
+        if (is_array($leaf) && is_string($leaf['slug'] ?? null)) {
+            $bySlug[$leaf['slug']] = $text;
+        }
+    }
+    return $bySlug;
+}
+
+function publish_signed_leaves(): ?array
+{
+    $text = publish_read();
+    $file = $text === null ? null : json_decode($text, true, 64);
+    if (!is_array($file) || !is_array($file['blade'] ?? null) || !is_array($file['hash'] ?? null)) {
+        return null;
+    }
+    $kept = [];
+    foreach ($file['blade'] as $index => $leaf) {
+        $hash = $file['hash'][$index] ?? null;
+        if (is_string($leaf) && is_string($hash) && hash_equals($hash, bin2hex(merkle_leaf_hash($leaf)))) {
+            $kept[] = $leaf;
+        }
+    }
+    return publish_leaves_by_slug($kept);
+}
+
 function publish_start(string $member): array
 {
     $team = publish_team();

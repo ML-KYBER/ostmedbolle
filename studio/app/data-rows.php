@@ -273,9 +273,21 @@ function data_summary(): array
 
 function pending_count(): int
 {
+    $signed = publish_signed_leaves();
+    $current = publish_leaves_by_slug(public_leaves());
     $published = (int) db_run('SELECT COALESCE(MAX(tid), 0) FROM udgivelse')->fetchColumn();
-    return (int) db_run(
-        'SELECT COUNT(*) FROM (SELECT MAX(s.aendret, COALESCE((SELECT MAX(b.aendret) FROM besoeg b WHERE b.sted = s.id), 0)) AS sidst, s.udgivet AS udgivet, (s.skjult = 0 AND s.slettet IS NULL AND EXISTS (SELECT 1 FROM besoeg b WHERE b.sted = s.id AND b.skjult = 0 AND b.slettet IS NULL)) AS aaben FROM sted s) WHERE sidst > ? AND (aaben = 1 OR udgivet IS NOT NULL)',
-        [$published],
-    )->fetchColumn();
+    if ($signed === null && $published > 0) {
+        return (int) db_run(
+            'SELECT COUNT(*) FROM (SELECT MAX(s.aendret, COALESCE((SELECT MAX(b.aendret) FROM besoeg b WHERE b.sted = s.id), 0)) AS sidst, s.udgivet AS udgivet, (s.skjult = 0 AND s.slettet IS NULL AND EXISTS (SELECT 1 FROM besoeg b WHERE b.sted = s.id AND b.skjult = 0 AND b.slettet IS NULL)) AS aaben FROM sted s) WHERE sidst > ? AND (aaben = 1 OR udgivet IS NOT NULL)',
+            [$published],
+        )->fetchColumn();
+    }
+    if ($signed === null) {
+        return count($current);
+    }
+    $count = count(array_diff_key($signed, $current));
+    foreach ($current as $slug => $text) {
+        $count += ($signed[$slug] ?? null) === $text ? 0 : 1;
+    }
+    return $count;
 }

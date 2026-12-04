@@ -1,6 +1,7 @@
 import { h, icon } from './dom.js';
 import { number } from './format.js';
 import { CHANGED, known, loadPlaces } from './place-data.js';
+import { publishButton } from './publish-button.js';
 
 const CHIPS = [
   ['alle', 'Alle', () => true],
@@ -79,9 +80,10 @@ export function mount(root) {
     value: filters.q,
   });
   const districtChips = h('div.chips.bydele', { role: 'group', 'aria-label': 'Bydele' });
+  const udgiv = publishButton();
   const top = h(
     'div.liste-top',
-    h('header.titel', h('h1', 'Steder'), count),
+    h('header.titel', h('h1', 'Steder'), h('div.titel-hoejre', count, udgiv.button)),
     h('label.soeg', icon('soeg'), input),
   );
   const chips = h(
@@ -253,5 +255,6 @@ export function mount(root) {
     window.removeEventListener(CHANGED, onChanged);
     window.removeEventListener('hashchange', onHash);
     watcher.disconnect();
+    udgiv.stop();
   };
 }

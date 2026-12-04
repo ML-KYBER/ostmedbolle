@@ -16,6 +16,7 @@ import {
   readText,
   save,
 } from './editor-fields.js';
+import { publishButton } from './publish-button.js';
 import { visitsCard } from './visit-editor.js';
 
 function head(ctx) {
@@ -39,7 +40,7 @@ function head(ctx) {
     { href: '#steder', 'aria-label': 'Tilbage til steder' },
     icon('tilbage'),
   );
-  return [h('header.top', back, tag, h('span.fri'), ctx.stamp), title];
+  return [h('header.top', back, tag, h('span.fri'), ctx.stamp, ctx.udgiv), title];
 }
 
 function basics(ctx) {
@@ -334,11 +335,14 @@ export function mount(root, params) {
     saved: null,
     reload: () => reload(ctx),
   };
+  const udgiv = publishButton();
+  ctx.udgiv = udgiv.button;
   root.append(h('p.sub', { role: 'status' }, 'Henter stedet'));
   reload(ctx);
   const stop = subscribe(() => ctx.notes.forEach(paint => paint()));
   return () => {
     ctx.alive = false;
     stop();
+    udgiv.stop();
   };
 }

@@ -1,6 +1,6 @@
 import { ApiError, get, post } from './api-client.js';
 import { notify } from './shell.js';
-import { publishNow } from './publish.js';
+import { update } from './state.js';
 
 export const CHANGED = 'studio-places-changed';
 
@@ -23,9 +23,9 @@ export function districts() {
   );
 }
 
-export async function publishQuietly() {
+export async function syncPending() {
   try {
-    await publishNow();
+    update({ pending: (await get('hjem')).venter ?? 0 });
   } catch (error) {
     return;
   }
@@ -52,11 +52,11 @@ export async function commit(action, body, text, onUndone) {
         await post('fortryd', { aendring: reply.aendring });
         announce();
         await onUndone?.();
-        publishQuietly();
+        syncPending();
       }
     : undefined;
   notify(text, { undo });
   announce();
-  publishQuietly();
+  syncPending();
   return reply;
 }

@@ -1,7 +1,7 @@
 import { h, icon } from './dom.js';
 import { ApiError, post } from './api-client.js';
 import { notify, setActionBar } from './shell.js';
-import { sealNote } from './e2e-keys.js';
+import { LockedError, sealNote } from './e2e-keys.js';
 import { publishNow } from './publish.js';
 import { placeCard } from './place-card.js';
 import { placeBody, visitBody } from './score-rule.js';
@@ -43,7 +43,7 @@ function failureText(error) {
   return 'Det lykkedes ikke. Tjek felterne og prøv igen.';
 }
 
-function finished(ctx, { live, created, visit }) {
+function finished(ctx, { live, created, visit, placeId, why }) {
   setActionBar(null);
   const title = live ? 'Udgivet. Nu er den på kortet.' : 'Gemt. Venter på udgivelse.';
   if (ctx.alive) {
@@ -55,11 +55,17 @@ function finished(ctx, { live, created, visit }) {
           'p.sub',
           live
             ? 'Anmeldelsen er signeret og står i logbogen.'
-            : 'Du kan udgive fra Hjem, når du er klar.',
+            : (why ?? 'Du kan udgive fra Hjem, når du er klar.'),
         ),
         h(
           'div.stak',
-          visit ? h('a.btn.ost', { href: `#instagram/${visit.id}` }, 'Lav Instagram-kort') : null,
+          visit
+            ? h(
+                'a.btn.ost',
+                { href: `#instagram/${visit.id}?sted=${placeId}` },
+                'Lav Instagram-kort',
+              )
+            : null,
           h('a.btn.papir', { href: '#ny' }, 'Ny anmeldelse'),
           h('a.btn.papir', { href: '#hjem' }, 'Til Hjem'),
         ),
@@ -101,12 +107,20 @@ async function publish(ctx, button, message) {
     clearTimeout(ctx.timer);
     forgetDraft(draft.id);
     let live = true;
+    let why = null;
     try {
       await publishNow();
     } catch (error) {
       live = false;
+      if (error instanceof LockedError) why = error.message;
     }
-    finished(ctx, { live, created: draft.oprettet === true, visit });
+    finished(ctx, {
+      live,
+      created: draft.oprettet === true,
+      visit,
+      placeId: draft.sted.id,
+      why,
+    });
   } catch (error) {
     message.textContent = failureText(error);
     message.hidden = false;

@@ -86,6 +86,18 @@
 .liste-top {
   padding-bottom: 0.3rem;
 }
+.titel-hoejre {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+[data-skaerm='sted'] .top {
+  flex-wrap: wrap;
+  row-gap: 0.7rem;
+}
+body .indhold:has(> [data-skaerm='steder']):has(> [data-skaerm='sted']) .liste-top .udgiv-knap {
+  display: none;
+}
 .chips-etiket {
   flex: none;
   align-self: center;
@@ -286,7 +298,10 @@
     font-size: 1.3rem;
   }
 }
-[data-skaerm='papirkurv'] > h1 + .sub,
+[data-skaerm='papirkurv'] > .titel + .sub {
+  margin: -0.7rem 0 1.1rem;
+}
+[data-skaerm='papirkurv'] > .titel + .sub,
 [data-skaerm='papirkurv'] .note {
   font-size: 0.875rem;
 }

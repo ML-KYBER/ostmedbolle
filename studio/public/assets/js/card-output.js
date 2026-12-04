@@ -21,7 +21,9 @@ export async function encodeJpeg(canvas) {
 export function canShareFiles() {
   try {
     const probe = new File([new Blob(['x'])], 'probe.jpg', { type: 'image/jpeg' });
-    return typeof navigator.share === 'function' && navigator.canShare?.({ files: [probe] }) === true;
+    return (
+      typeof navigator.share === 'function' && navigator.canShare?.({ files: [probe] }) === true
+    );
   } catch {
     return false;
   }

@@ -294,7 +294,12 @@ async function stepUpCase() {
       await forward(page).click({ force: true });
       await page.waitForSelector('.trin-ark', { timeout: 5000 });
       await page.getByRole('button', { name: 'Brug Face ID' }).click();
-      await page.waitForSelector('.faerdig', { timeout: 15000 });
+      await page.waitForSelector('.udgiv-ark', { timeout: 15000 });
+      check(
+        'publish: the sheet names the new place',
+        (await text(page, '.udgiv-ark')).includes('Trin Bageri'),
+        await text(page, '.udgiv-ark'),
+      );
       const list = (await call('steder')).steder;
       const made = list.find(place => place.navn === 'Trin Bageri');
       check('step-up: the place landed', Boolean(made) && made.besog === 1, JSON.stringify(made));
@@ -317,6 +322,50 @@ async function stepUpCase() {
       );
       const left = (await call('kladder')).kladder ?? [];
       check('step-up: the draft became the visit', left.length === 0, left.length);
+      await page.getByRole('button', { name: 'Signer og udgiv' }).click();
+      await page.waitForSelector('.faerdig', { timeout: 20000 });
+      check(
+        'publish: a signed publish says it is live',
+        (await text(page, '.faerdig h2')) === 'Udgivet. Nu er den på kortet.',
+        await text(page, '.faerdig h2'),
+      );
+      check('publish: a new place gets confetti', (await page.locator('.konfetti').count()) === 1);
+      check(
+        'publish: the done card links to the cards with the place',
+        (await page.locator('.faerdig a.btn.ost').getAttribute('href')) ===
+          `#instagram/${visit?.id}?sted=${made?.id}`,
+        await page.locator('.faerdig a.btn.ost').getAttribute('href'),
+      );
+      check('publish: nothing is waiting afterwards', (await call('hjem')).venter === 0);
+      check(
+        'publish: the map has the new place',
+        (await call('udgivet')).fil?.includes('Trin Bageri') === true,
+      );
+      await page.waitForSelector('.konfetti', { state: 'detached', timeout: 5000 });
+      await page.evaluate(id => {
+        location.hash = `#ny?sted=${id}`;
+      }, made?.id);
+      await skaerm(page, 'ny-karakterer');
+      await setGrades(page, { Bollen: 3, Osten: 3, Smørret: 3, Kaffen: 3, 'Det søde': 3 });
+      await forward(page).click({ force: true });
+      await skaerm(page, 'ny-detaljer');
+      await forward(page).click({ force: true });
+      await skaerm(page, 'ny-udgiv');
+      await forward(page).click({ force: true });
+      await page.waitForSelector('.udgiv-ark', { timeout: 15000 });
+      await page.locator('.udgiv-ark').getByRole('button', { name: 'Annuller' }).click();
+      await page.waitForSelector('.faerdig', { timeout: 10000 });
+      check(
+        'publish: a cancelled sheet leaves the review saved and waiting',
+        (await text(page, '.faerdig h2')) === 'Gemt. Venter på udgivelse.',
+        await text(page, '.faerdig h2'),
+      );
+      check(
+        'publish: a cancelled sheet makes no confetti',
+        (await page.locator('.konfetti').count()) === 0,
+      );
+      const again = (await call('sted', `&id=${made?.id}`)).sted;
+      check('publish: the second visit is saved', again?.besog?.length === 2, again?.besog?.length);
     });
     check('step-up: no page errors', problems.length === 0, problems.join(' | '));
     await context.close();
@@ -730,6 +779,11 @@ async function run() {
         title === 'Gemt. Venter på udgivelse.',
         title,
       );
+      check(
+        'publish: a locked device is told why in the locked message',
+        (await text(page, '.faerdig .sub')) === 'Lås op med Face ID først.',
+        await text(page, '.faerdig .sub'),
+      );
       const saved = sentToApi.find(item => item.url.includes('h=besoeg-gem'));
       check('publish: besoeg-gem was sent', Boolean(saved));
       const sent = JSON.parse(saved?.body ?? '{}');
@@ -762,8 +816,10 @@ async function run() {
         check(`api: visit ${key}`, latest?.[key] === want, `${latest?.[key]} against ${want}`);
       }
       check(
-        'publish: the done card offers Instagram cards',
-        (await page.locator('.faerdig a[href^="#instagram/"]').count()) === 1,
+        'publish: the done card links to the cards with the place',
+        (await page.locator('.faerdig a.btn.ost').getAttribute('href')) ===
+          `#instagram/${latest?.id}?sted=${rondo.id}`,
+        await page.locator('.faerdig a.btn.ost').getAttribute('href'),
       );
       const drafts = (await api(server, 'kladder')).kladder ?? [];
       check(

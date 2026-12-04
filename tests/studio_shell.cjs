@@ -22,6 +22,7 @@ function check(name, condition, detail) {
 }
 
 async function step(name, fn) {
+  if (process.env.STUDIO_STEP && !name.includes(process.env.STUDIO_STEP)) return;
   try {
     await fn();
   } catch (error) {
@@ -123,6 +124,22 @@ const HOME = {
   venter: 2,
   udgivet: { nr: 7, tid: '2026-12-03T13:02:00Z' },
   log: [
+    {
+      nr: 7,
+      tid: NOW - 10,
+      navn: 'Test B',
+      art: 'backup',
+      tekst: { noegle: 'abcdef012345' },
+      kaede: 'eeeeeeeeeeee',
+    },
+    {
+      nr: 6,
+      tid: NOW - 20,
+      navn: null,
+      art: 'backup',
+      tekst: { fil: 'backup.bin', stoerrelse: 2048 },
+      kaede: 'ffffffffffff',
+    },
     {
       nr: 5,
       tid: NOW - 30,
@@ -298,6 +315,8 @@ async function suite(label, browser, server, viewport, real) {
       'Test B oprettede Rondo',
       'Test A gav Test B adgang',
       'Test A lavede holdets nøgle',
+      'Backup forseglet',
+      'Backupnøglen blev gemt',
       'Telefonen er låst',
     ]) {
       check(`${label}: Hjem shows "${part}"`, text.includes(part));
@@ -492,6 +511,97 @@ async function suite(label, browser, server, viewport, real) {
         !emptyText.includes('Udgiv nu'),
     );
     await finish(`${label} empty Hjem`, empty);
+  });
+
+  await step(`${label}: Udgiv nu handles locked, stopped, failed, unchanged and done`, async () => {
+    const stub = `
+import { LockedError } from './e2e-keys.js';
+export async function publishNow() {
+  window.calls = (window.calls || 0) + 1;
+  const mode = window.mode;
+  if (mode === 'locked') throw new LockedError('venter');
+  if (mode === 'stopped') {
+    const stopped = new Error('Udgivelsen blev afbrudt.');
+    stopped.name = 'PublishStopped';
+    throw stopped;
+  }
+  if (mode === 'net') throw new Error('net');
+  if (mode === 'same') return { nr: 7, uaendret: true };
+  return { nr: 8 };
+}
+`;
+    const mine = { ...table, hjem: { ...HOME } };
+    const handle = await open(browser, server, {
+      viewport,
+      table: mine,
+      setup: stubbing({ '**/assets/js/publish.js': stub }),
+    });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.waitForSelector('[data-skaerm="hjem"] .tal');
+    await page.evaluate(() => {
+      document.querySelector('[data-skaerm="hjem"]').dataset.mark = 'kept';
+    });
+    const press = async mode => {
+      await page.evaluate(next => {
+        window.mode = next;
+        document.getElementById('toast').replaceChildren();
+      }, mode);
+      await page.click('[data-skaerm="hjem"] button:has-text("Udgiv nu")');
+      await page.waitForTimeout(400);
+      return page.evaluate(() => ({
+        toast: document.getElementById('toast').textContent.trim(),
+        note: [...document.querySelectorAll('[data-skaerm="hjem"] .kort p[role="status"]')]
+          .filter(node => !node.hidden)
+          .map(node => node.textContent),
+        calls: window.calls,
+        enabled: !document.querySelector('[data-skaerm="hjem"] .kort > button.btn:not([hidden])')
+          ?.disabled,
+        card: [...document.querySelectorAll('[data-skaerm="hjem"] .kort')].some(node =>
+          node.textContent.includes('Ændringer venter'),
+        ),
+        text: document.querySelector('[data-skaerm="hjem"]').textContent,
+      }));
+    };
+    const locked = await press('locked');
+    check(
+      `${label}: Udgiv nu, locked: the error's own message sits in the card, no toast`,
+      locked.note.length === 1 &&
+        locked.note[0].includes('venter på adgang') &&
+        locked.toast === '',
+      JSON.stringify([locked.note, locked.toast]),
+    );
+    const stopped = await press('stopped');
+    check(
+      `${label}: Udgiv nu, stopped: no extra toast or note, button free again`,
+      stopped.toast === '' && stopped.note.length === 0 && stopped.enabled,
+      JSON.stringify([stopped.toast, stopped.note, stopped.enabled]),
+    );
+    const failed = await press('net');
+    check(
+      `${label}: Udgiv nu, other failure: the general text`,
+      failed.toast.includes('Det lykkedes ikke at udgive') && failed.enabled,
+      failed.toast,
+    );
+    mine.hjem = { ...HOME, venter: 0 };
+    const same = await press('same');
+    check(
+      `${label}: Udgiv nu, nothing new: no toast from Hjem, the card follows venter`,
+      same.toast === '' && !same.card && same.text.includes('Alt er udgivet'),
+      JSON.stringify([same.toast, same.card]),
+    );
+    mine.hjem = { ...HOME };
+    await page.reload();
+    await screenIs(page, 'hjem');
+    await page.waitForSelector('[data-skaerm="hjem"] button:has-text("Udgiv nu")');
+    mine.hjem = { ...HOME, venter: 0 };
+    const done = await press('done');
+    check(
+      `${label}: Udgiv nu, done: one toast "Udgivet", the card follows venter`,
+      done.toast === 'Udgivet' && !done.card && done.calls === 1,
+      JSON.stringify([done.toast, done.card, done.calls]),
+    );
+    await finish(`${label} Udgiv nu`, handle);
   });
 
   await step(`${label}: ten changes, one navigation`, async () => {
