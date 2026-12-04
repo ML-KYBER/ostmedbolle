@@ -231,7 +231,7 @@ def same_as_static():
         for label, extra in [('strong etag', {'If-None-Match': etag}), ('weak etag', {'If-None-Match': 'W/' + etag}), ('date', {'If-Modified-Since': modified}), ('etag in a list', {'If-None-Match': '"nope", ' + etag}), ('any etag', {'If-None-Match': '*'})]:
             a, b = req(page, headers={**ZIP, **extra}), req(static, headers={**ZIP, **extra})
             check(f'{page} 304 by {label} like static', strip(a) == strip(b) and a[0] == 304, (a[0], b[0], set(a[1]) ^ set(b[1])))
-        for label, extra in [('another etag', {'If-None-Match': '"nope"'}), ('an older date', {'If-Modified-Since': 'Mon, 01 Jan 2024 00:00:00 GMT'}), ('a future date', {'If-Modified-Since': 'Fri, 01 Jan 2100 00:00:00 GMT'})]:
+        for label, extra in [('another etag', {'If-None-Match': '"nope"'}), ('an older date', {'If-Modified-Since': 'Mon, 01 Jan 2024 00:00:00 GMT'}), ('a future date', {'If-Modified-Since': 'Fri, 01 Jan 2100 00:00:00 GMT'}), ('a loose date word', {'If-Modified-Since': 'now'}), ('a date without a zone', {'If-Modified-Since': '2026-12-04'})]:
             a, b = req(page, headers={**ZIP, **extra}), req(static, headers={**ZIP, **extra})
             check(f'{page} with {label} gives the page like static', strip(a) == strip(b) and a[0] == b[0], (a[0], b[0]))
         for rng in ['bytes=0-10', 'bytes=-5', 'bytes=5-', 'bytes=999999-']:
@@ -250,7 +250,7 @@ def same_as_static():
     check('no PHP banner', all(head(req(p, headers=ZIP)[1], 'x-powered-by') is None for p, _, _ in PAGES))
     s, h, _ = req('/kort', headers=ZIP)
     check('/kort still redirects to /kort/', s == 301 and (head(h, 'location') or '').endswith('/kort/'), (s, head(h, 'location')))
-    for path in ['/side.php', '/kort/side.php', '/indeks/side.php', '/wrapped/side.php', '/api/_side.php', '/api/_stat.php']:
+    for path in ['/side.php', '/kort/side.php', '/indeks/side.php', '/wrapped/side.php', '/api/_side.php', '/api/_stat.php', '/side.php/x', '/kort/side.php/', '/api/_side.php/x']:
         check(f'{path} is forbidden', req(path, headers=ZIP)[0] == 403)
     check('a missing page is still 404', req('/findes-ikke', headers=ZIP)[0] == 404)
     check('a missing map page is still 404', req('/kort/findes-ikke', headers=ZIP)[0] == 404)
@@ -280,9 +280,13 @@ def counting():
         ('another site keeps only its host', '/', nav('cross-site', ref='https://www.example.org/blog/hemmelig?x=1'), visit('forside', 'andet', andet='example.org')),
         ('a lookalike is not Google', '/', nav('cross-site', ref='https://google.dk.evil.com/'), visit('forside', 'andet', andet='google.dk.evil.com')),
         ('a lookalike is not Instagram', '/', nav('cross-site', ref='https://fakeinstagram.com/'), visit('forside', 'andet', andet='fakeinstagram.com')),
+        ('an IP address is not kept', '/', nav('cross-site', ref='http://192.168.1.20:8080/admin'), visit('forside', 'andet', andet='ukendt')),
+        ('localhost is not kept', '/', nav('cross-site', ref='http://localhost:3000/'), visit('forside', 'andet', andet='ukendt')),
+        ('a host without a dot is not kept', '/', nav('cross-site', ref='https://constructor/'), visit('forside', 'andet', andet='ukendt')),
+        ('a very long host is not kept', '/', nav('cross-site', ref='https://' + 'a' * 60 + '.example.com/'), visit('forside', 'andet', andet='ukendt')),
+        ('a host of 64 characters is kept', '/', nav('cross-site', ref='https://' + 'b' * 52 + '.example.com/'), visit('forside', 'andet', andet='b' * 52 + '.example.com')),
         ('a click inside the site', '/kort/', nav('same-origin', ref=own), view('kort')),
         ('back from Studio', '/', nav('same-site'), view('forside')),
-        ('the map in the front page layer', '/kort/', nav('same-origin', ref=own, dest='iframe'), view('kortlag')),
         ('a reload', '/', nav('none', extra={'Cache-Control': 'max-age=0'}), view('forside')),
         ('a hard reload', '/', nav('none', extra={'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}), view('forside')),
         ('an old browser from Google', '/', nav(None, OLD, 'https://www.google.com/'), visit('forside', 'google')),
@@ -323,6 +327,7 @@ def counting():
         ('a part of the page', '/', nav('none', extra={'Range': 'bytes=0-10'}), 'GET'),
         ('a refused POST', '/', dict(nav('none'), **{'Content-Length': '0'}), 'POST'),
         ('a plain request without compression', '/', {'User-Agent': CHROME}, 'GET'),
+        ('the map frame the front page loads on hover', '/kort/', nav('same-origin', ref='https://ostmedbolle.dk/', dest='iframe'), 'GET'),
     ]:
         reset()
         req(path, method, headers)

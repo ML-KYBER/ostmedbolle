@@ -28,8 +28,12 @@ function side_fresh(string $etag, int $mtime): bool
     if (!is_string($since)) {
         return false;
     }
-    $time = strtotime($since);
-    return $time !== false && $time >= $mtime && $time <= time();
+    $date = DateTimeImmutable::createFromFormat('!D, d M Y H:i:s \G\M\T', $since, new DateTimeZone('UTC'));
+    if ($date === false || $date->format('D, d M Y H:i:s \G\M\T') !== $since) {
+        return false;
+    }
+    $time = $date->getTimestamp();
+    return $time >= $mtime && $time <= time();
 }
 
 function side_finish(): void

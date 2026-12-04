@@ -5,7 +5,10 @@ import { signers, statsKeys } from './e2e-keys.js';
 const VERSION = 1;
 const ZONE = 'Europe/Copenhagen';
 const BATCH = 20;
+const BODY_MAX = 40000;
+const PAD = 256;
 const HOSTS_KEPT = 50;
+const FIELDS = ['side', 'besoeg', 'indgang', 'kilde', 'enhed', 'andet', 'deling', 'robot'];
 const WEEKDAYS = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -54,12 +57,18 @@ function isCounts(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+const blank = () => Object.create(null);
+const own = (object, key) => Object.hasOwn(object, key);
+const whole = n => (Number.isInteger(n) && n > 0 ? n : 0);
+
 export function addCounts(into, from) {
-  for (const [field, values] of Object.entries(isCounts(from) ? from : {})) {
+  if (!isCounts(from)) return into;
+  for (const field of FIELDS) {
+    const values = own(from, field) ? from[field] : null;
     if (!isCounts(values)) continue;
-    const target = (into[field] ??= {});
+    const target = own(into, field) ? into[field] : (into[field] = blank());
     for (const [key, n] of Object.entries(values)) {
-      if (Number.isInteger(n) && n > 0) target[key] = (target[key] ?? 0) + n;
+      if (whole(n) > 0) target[key] = (own(target, key) ? target[key] : 0) + n;
     }
   }
   return into;
@@ -73,8 +82,17 @@ export function emptyDay(dag) {
   return {
     v: VERSION,
     dag,
-    taeller: {},
+    taeller: blank(),
     timer: { besoeg: Array(24).fill(0), side: Array(24).fill(0) },
+  };
+}
+
+function copyDay(source) {
+  return {
+    v: VERSION,
+    dag: source.dag,
+    taeller: addCounts(blank(), source.taeller),
+    timer: { besoeg: source.timer.besoeg.map(whole), side: source.timer.side.map(whole) },
   };
 }
 
@@ -88,9 +106,10 @@ function trimHosts(day) {
   const hosts = Object.entries(day.taeller.andet ?? {});
   if (hosts.length <= HOSTS_KEPT) return day;
   hosts.sort((a, b) => (a[0] === 'flere') - (b[0] === 'flere') || b[1] - a[1]);
-  const kept = Object.fromEntries(hosts.slice(0, HOSTS_KEPT));
+  const kept = blank();
+  for (const [host, n] of hosts.slice(0, HOSTS_KEPT)) kept[host] = n;
   const rest = hosts.slice(HOSTS_KEPT).reduce((sum, [, n]) => sum + n, 0);
-  kept.flere = (kept.flere ?? 0) + rest;
+  kept.flere = (own(kept, 'flere') ? kept.flere : 0) + rest;
   day.taeller.andet = kept;
   return day;
 }
@@ -122,31 +141,46 @@ async function openHour(keys, row) {
   );
   const value = JSON.parse(readText(new Uint8Array(plain)));
   if (value?.v !== VERSION || value.t !== row.t || !isCounts(value.taeller)) throw new Error('boks');
-  return value.taeller;
+  return addCounts(blank(), value.taeller);
 }
 
 async function openHours(keys, rows) {
   const opened = [];
+  const spare = [];
+  const tags = new Set();
   let failed = 0;
   for (const row of rows) {
+    let taeller;
     try {
-      opened.push({ id: row.id, t: row.t, ...localOf(row.t), taeller: await openHour(keys, row) });
+      taeller = await openHour(keys, row);
     } catch {
       failed += 1;
+      continue;
     }
+    const tag = row.boks.slice(0, 44);
+    const hour = { id: row.id, t: row.t, ...localOf(row.t), taeller };
+    if (tags.has(tag)) {
+      spare.push(hour);
+      continue;
+    }
+    tags.add(tag);
+    opened.push(hour);
   }
-  return { opened, failed };
+  return { opened, spare, failed };
 }
 
 const dayAad = (dag, nr) => `bmo-studio/v1/statistik-dag|${dag}|${nr}`;
 
 async function sealDay(keys, value) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
+  const text = utf8(JSON.stringify(value));
+  const padded = new Uint8Array(Math.ceil((text.length + 1) / PAD) * PAD).fill(32);
+  padded.set(text);
   const sealed = new Uint8Array(
     await subtle().encrypt(
       { name: 'AES-GCM', iv, additionalData: utf8(dayAad(value.dag, keys.nr)) },
       keys.dayKey,
-      utf8(JSON.stringify(value)),
+      padded,
     ),
   );
   const box = new Uint8Array(14 + sealed.length);
@@ -177,52 +211,67 @@ async function openDay(keys, row) {
     hours.side.length !== 24
   )
     throw new Error('boks');
-  return value;
+  return copyDay(value);
 }
 
 async function openDays(keys, rows) {
   const days = new Map();
+  const unreadable = new Set();
   let failed = 0;
   for (const row of rows) {
     try {
       days.set(row.dag, { rev: row.rev, value: await openDay(keys, row) });
     } catch {
+      unreadable.add(row.dag);
       failed += 1;
     }
   }
-  return { days, failed };
+  return { days, unreadable, failed };
 }
 
-export async function registerKey(keys) {
+export async function registerKey(keys, behold = []) {
   const pk = encode(keys.publicKey);
   const sig = encode(await signers().ed(`bmo-stat/v1/noegle|${pk}`));
-  return post('statistik-noegle', { pk, sig });
+  return post('statistik-noegle', { pk, sig, behold });
 }
 
-async function saveDays(keys, opened, stored, today) {
+const gemMessage = (dage, timer) =>
+  `bmo-stat/v1/gem|${dage.map(day => `${day.dag}.${day.rev}.${day.boks}`).join(',')}|${timer.join(',')}`;
+
+async function saveDays(keys, found, stored, unreadable, today) {
   const grouped = new Map();
-  for (const hour of opened) {
-    if (hour.dag >= today) continue;
-    const list = grouped.get(hour.dag) ?? [];
-    list.push(hour);
-    grouped.set(hour.dag, list);
+  for (const [hour, counted] of [...found.opened.map(hour => [hour, true]), ...found.spare.map(hour => [hour, false])]) {
+    if (hour.dag >= today || unreadable.has(hour.dag)) continue;
+    if (!grouped.has(hour.dag)) grouped.set(hour.dag, { hours: [], ids: [] });
+    const group = grouped.get(hour.dag);
+    if (counted) group.hours.push(hour);
+    group.ids.push(hour.id);
   }
-  const names = [...grouped.keys()].sort();
-  for (let start = 0; start < names.length; start += BATCH) {
-    const dage = [];
-    const timer = [];
-    for (const dag of names.slice(start, start + BATCH)) {
-      const before = stored.get(dag);
-      const value = before ? structuredClone(before.value) : emptyDay(dag);
-      for (const hour of grouped.get(dag)) {
-        addHour(value, hour.time, hour.taeller);
-        timer.push(hour.id);
-      }
-      dage.push({ dag, rev: before?.rev ?? 0, boks: await sealDay(keys, trimHosts(value)) });
-    }
-    await post('statistik-gem', { dage, timer });
+  let dage = [];
+  let timer = [];
+  let size = 0;
+  const send = async () => {
+    if (dage.length === 0) return;
+    const sig = encode(await signers().ed(gemMessage(dage, timer)));
+    await post('statistik-gem', { dage, timer, sig });
+    dage = [];
+    timer = [];
+    size = 0;
+  };
+  for (const dag of [...grouped.keys()].sort()) {
+    const { hours, ids } = grouped.get(dag);
+    const before = stored.get(dag);
+    const value = before ? copyDay(before.value) : emptyDay(dag);
+    for (const hour of hours) addHour(value, hour.time, hour.taeller);
+    const boks = await sealDay(keys, trimHosts(value));
+    const cost = boks.length + 40 + ids.length * 12;
+    if (dage.length >= BATCH || (dage.length > 0 && size + cost > BODY_MAX)) await send();
+    dage.push({ dag, rev: before?.rev ?? 0, boks });
+    timer.push(...ids);
+    size += cost;
   }
-  return names.length;
+  await send();
+  return grouped.size;
 }
 
 export async function loadStats({ days = 100, scope = 'alle' } = {}) {
@@ -253,12 +302,13 @@ export async function loadStats({ days = 100, scope = 'alle' } = {}) {
   let opened = [];
   let stored = new Map();
   for (let round = 0; ; round += 1) {
-    ({ opened, failed } = await openHours(keys, reply.timer));
+    const found = await openHours(keys, reply.timer);
+    ({ opened, failed } = found);
     const known = await openDays(keys, reply.dage);
     stored = known.days;
     failed += known.failed;
     const today = localOf(reply.tid).dag;
-    const past = opened.filter(hour => hour.dag < today);
+    const past = [...found.opened, ...found.spare].filter(hour => hour.dag < today);
     if (scope !== 'alle' || past.length === 0 || round >= 6) break;
     const oldest = past.reduce((min, hour) => (hour.dag < min ? hour.dag : min), today);
     if (days !== 0 && oldest < shiftDay(today, -days)) {
@@ -267,9 +317,9 @@ export async function loadStats({ days = 100, scope = 'alle' } = {}) {
       continue;
     }
     try {
-      await saveDays(keys, past, stored, today);
+      if ((await saveDays(keys, found, stored, known.unreadable, today)) === 0) break;
     } catch (error) {
-      if (error?.status !== 409) throw error;
+      if (error?.status !== 409) break;
     }
     reply = await get('statistik', { dage: days, timer: scope });
   }
@@ -299,7 +349,9 @@ export async function loadStats({ days = 100, scope = 'alle' } = {}) {
 
 export async function replaceKey() {
   const keys = await statsKeys();
-  return registerKey(keys);
+  const reply = await get('statistik', { dage: 0, timer: 'alle' });
+  const { opened, spare } = await openHours(keys, reply.timer ?? []);
+  return registerKey(keys, [...opened, ...spare].map(hour => hour.id));
 }
 
 export function daysBetween(model, from, to) {
@@ -311,7 +363,7 @@ export function daysBetween(model, from, to) {
 }
 
 export function sumDays(list) {
-  const counts = {};
+  const counts = blank();
   for (const { value } of list) addCounts(counts, value?.taeller);
   return counts;
 }
@@ -321,7 +373,7 @@ export function isDay(text) {
 }
 
 const CSV_SOURCES = ['instagram', 'facebook', 'tiktok', 'google', 'soeg', 'ai', 'ek', 'linkedin', 'youtube', 'reddit', 'direkte', 'andet'];
-const CSV_PAGES = ['forside', 'kort', 'kortlag', 'indeks', 'wrapped'];
+const CSV_PAGES = ['forside', 'kort', 'indeks', 'wrapped'];
 const CSV_ACTIONS = ['bedom', 'stemmer', 'spil', 'tilmeldinger'];
 
 const cell = value => {
@@ -346,19 +398,21 @@ export async function statsCsv() {
     ...CSV_ACTIONS.map(key => `Handling_${key}`),
   ];
   const rows = names.map(dag => {
-    const counts = model.days.get(dag)?.taeller ?? {};
-    const actions = model.actions[dag] ?? {};
+    const counts = model.days.get(dag)?.taeller ?? blank();
+    const actions = own(model.actions, dag) ? model.actions[dag] : {};
     return [
       dag,
-      total(counts, 'besoeg'),
-      total(counts, 'side'),
-      ...CSV_SOURCES.map(key => counts.kilde?.[key] ?? 0),
-      counts.enhed?.telefon ?? 0,
-      counts.enhed?.computer ?? 0,
-      ...CSV_PAGES.map(key => counts.side?.[key] ?? 0),
-      total(counts, 'deling'),
-      total(counts, 'robot'),
-      ...CSV_ACTIONS.map(key => actions[key] ?? 0),
+      ...[
+        total(counts, 'besoeg'),
+        total(counts, 'side'),
+        ...CSV_SOURCES.map(key => counts.kilde?.[key]),
+        counts.enhed?.telefon,
+        counts.enhed?.computer,
+        ...CSV_PAGES.map(key => counts.side?.[key]),
+        total(counts, 'deling'),
+        total(counts, 'robot'),
+        ...CSV_ACTIONS.map(key => actions?.[key]),
+      ].map(whole),
     ];
   });
   return {

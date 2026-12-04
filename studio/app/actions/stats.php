@@ -30,6 +30,26 @@ $raw = static function (mixed $value, string $field, int $min, int $max): string
     return $bytes;
 };
 
+$teamSigned = static function (int $nr, string $message, string $sig): void {
+    $team = db_run('SELECT ed FROM hold WHERE nr = ?', [$nr])->fetchColumn();
+    $ed = $team === false ? null : open_sealed('hold', 'ed', (string) $nr, $team);
+    if (!is_string($ed) || !sodium_crypto_sign_verify_detached($sig, $message, b64u_decode($ed))) {
+        fail(422, 'ugyldig', ['felt' => 'sig']);
+    }
+};
+
+$idList = static function (mixed $ids, string $field): array {
+    if (!is_array($ids) || !array_is_list($ids) || count($ids) > STATS_HOURS_PER_LOAD) {
+        fail(422, 'ugyldig', ['felt' => $field]);
+    }
+    foreach ($ids as $id) {
+        if (!is_int($id) || $id < 1) {
+            fail(422, 'ugyldig', ['felt' => $field]);
+        }
+    }
+    return $ids;
+};
+
 $whole = static function (string $name, int $fallback, int $min, int $max): int {
     $text = param($name);
     if ($text === null) {
@@ -97,25 +117,20 @@ return [
         'method' => 'POST',
         'needs' => 'session',
         'limit' => ['statistik-gem', 120, 600],
-        'run' => static function (array $body, ?array $session) use ($holdsKey, $raw): array {
+        'run' => static function (array $body, ?array $session) use ($holdsKey, $raw, $teamSigned, $idList): array {
             $nr = $holdsKey($session);
-            $ids = $body['timer'] ?? null;
+            $ids = $idList($body['timer'] ?? null, 'timer');
             $days = $body['dage'] ?? null;
-            if (!is_array($ids) || !array_is_list($ids) || count($ids) > STATS_HOURS_PER_LOAD) {
-                fail(422, 'ugyldig', ['felt' => 'timer']);
-            }
-            foreach ($ids as $id) {
-                if (!is_int($id) || $id < 1) {
-                    fail(422, 'ugyldig', ['felt' => 'timer']);
-                }
-            }
+            $sig = $raw($body['sig'] ?? null, 'sig', SODIUM_CRYPTO_SIGN_BYTES, SODIUM_CRYPTO_SIGN_BYTES);
+            $idText = implode(',', $ids);
             $ids = array_values(array_unique($ids));
-            if (!is_array($days) || !array_is_list($days) || count($days) > 40 || ($days === [] && $ids === [])) {
+            if (!is_array($days) || !array_is_list($days) || $days === [] || count($days) > 40) {
                 fail(422, 'ugyldig', ['felt' => 'dage']);
             }
             $now = now();
             $oldest = stats_oldest_day($now);
             $rows = [];
+            $signed = [];
             foreach ($days as $day) {
                 $name = is_array($day) ? ($day['dag'] ?? null) : null;
                 $rev = is_array($day) ? ($day['rev'] ?? null) : null;
@@ -131,7 +146,9 @@ return [
                     fail(422, 'ugyldig', ['felt' => 'boks']);
                 }
                 $rows[$name] = [$rev, $box];
+                $signed[] = $name . '.' . $rev . '.' . $day['boks'];
             }
+            $teamSigned($nr, 'bmo-stat/v1/gem|' . implode(',', $signed) . '|' . $idText, $sig);
             $db = stats_db();
             if ($db === null || stats_key($db) === null) {
                 fail(409, 'ingen-noegle');
@@ -139,10 +156,16 @@ return [
             $outcome = stats_tx($db, static function () use ($db, $ids, $rows, $now, $oldest): string {
                 if ($ids !== []) {
                     $marks = implode(',', array_fill(0, count($ids), '?'));
-                    $found = $db->prepare('SELECT COUNT(*) FROM time WHERE id IN (' . $marks . ')');
+                    $found = $db->prepare('SELECT t FROM time WHERE id IN (' . $marks . ')');
                     $found->execute($ids);
-                    if ((int) $found->fetchColumn() !== count($ids)) {
+                    $times = $found->fetchAll(PDO::FETCH_COLUMN);
+                    if (count($times) !== count($ids)) {
                         return 'optaget';
+                    }
+                    foreach ($times as $t) {
+                        if (!isset($rows[date('Y-m-d', (int) $t)])) {
+                            return 'ugyldig';
+                        }
                     }
                 }
                 $current = $db->prepare('SELECT rev FROM dag WHERE dag = ?');
@@ -167,6 +190,9 @@ return [
                 $db->prepare('DELETE FROM dag WHERE dag < ?')->execute([$oldest]);
                 return 'ok';
             });
+            if ($outcome === 'ugyldig') {
+                fail(422, 'ugyldig', ['felt' => 'timer']);
+            }
             if ($outcome !== 'ok') {
                 fail(409, $outcome);
             }
@@ -177,20 +203,17 @@ return [
         'method' => 'POST',
         'needs' => 'session',
         'limit' => ['statistik-noegle', 20, 600],
-        'run' => static function (array $body, ?array $session) use ($holdsKey, $raw): array {
+        'run' => static function (array $body, ?array $session) use ($holdsKey, $raw, $teamSigned, $idList): array {
             $nr = $holdsKey($session);
             $pk = $raw($body['pk'] ?? null, 'pk', SODIUM_CRYPTO_SCALARMULT_BYTES, SODIUM_CRYPTO_SCALARMULT_BYTES);
             $sig = $raw($body['sig'] ?? null, 'sig', SODIUM_CRYPTO_SIGN_BYTES, SODIUM_CRYPTO_SIGN_BYTES);
+            $keep = array_values(array_unique($idList($body['behold'] ?? [], 'behold')));
             try {
                 sodium_crypto_scalarmult(random_bytes(SODIUM_CRYPTO_SCALARMULT_SCALARBYTES), $pk);
             } catch (Throwable) {
                 fail(422, 'ugyldig', ['felt' => 'pk']);
             }
-            $team = db_run('SELECT ed FROM hold WHERE nr = ?', [$nr])->fetchColumn();
-            $ed = $team === false ? null : open_sealed('hold', 'ed', (string) $nr, $team);
-            if (!is_string($ed) || !sodium_crypto_sign_verify_detached($sig, 'bmo-stat/v1/noegle|' . b64u($pk), b64u_decode($ed))) {
-                fail(422, 'ugyldig', ['felt' => 'sig']);
-            }
+            $teamSigned($nr, 'bmo-stat/v1/noegle|' . b64u($pk), $sig);
             $db = stats_db(true);
             $current = stats_key($db);
             if ($current !== null && hash_equals($current, $pk)) {
@@ -200,12 +223,20 @@ return [
                 stepup_require();
             }
             $now = now();
-            $dropped = stats_tx($db, static function () use ($db, $pk, $now, $current): int {
+            $dropped = stats_tx($db, static function () use ($db, $pk, $now, $current, $keep): int {
                 $set = $db->prepare('INSERT INTO noegle (id, pk, sat) VALUES (1, ?, ?) ON CONFLICT (id) DO UPDATE SET pk = excluded.pk, sat = excluded.sat');
                 $set->bindValue(1, $pk, PDO::PARAM_LOB);
                 $set->bindValue(2, $now, PDO::PARAM_INT);
                 $set->execute();
-                return $current === null ? 0 : $db->exec('DELETE FROM time');
+                if ($current === null) {
+                    return 0;
+                }
+                if ($keep === []) {
+                    return $db->exec('DELETE FROM time');
+                }
+                $drop = $db->prepare('DELETE FROM time WHERE id NOT IN (' . implode(',', array_fill(0, count($keep), '?')) . ')');
+                $drop->execute($keep);
+                return $drop->rowCount();
             });
             tx(static fn () => log_append('noegle', $session['medlem'], [
                 'statistik' => $current === null ? 'sat' : 'skiftet',

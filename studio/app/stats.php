@@ -118,6 +118,7 @@ function stats_close(PDO $db, string $pk, int $now): int
     }
     $db->prepare('DELETE FROM time WHERE t < ?')->execute([$hour - STATS_HOURS_KEPT]);
     $db->prepare('DELETE FROM minut WHERE m < ?')->execute([intdiv($now, 60) - STATS_MINUTES]);
+    $db->prepare('DELETE FROM dag WHERE dag < ?')->execute([stats_oldest_day($now)]);
     return count($hours);
 }
 

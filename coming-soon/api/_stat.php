@@ -4,6 +4,7 @@ declare(strict_types=1);
 const STAT_VERSION = 1;
 const STAT_ANDET = 20;
 const STAT_GEMT = 400 * 86400;
+const STAT_MAANEDER = 25;
 const STAT_MINUTTER = 60;
 const STAT_BLOK = 256;
 
@@ -24,7 +25,6 @@ const STAT_DELINGER = [
     'pinterestbot' => 'andet',
     'redditbot' => 'andet',
     'mastodon' => 'andet',
-    'viber' => 'andet',
     'vkshare' => 'andet',
     'embedly' => 'andet',
     'iframely' => 'andet',
@@ -91,6 +91,14 @@ function stat_host(string $url): string
     return preg_match('/^[a-z0-9][a-z0-9.-]{0,252}$/D', $host) ? $host : 'ukendt';
 }
 
+function stat_andet(string $host): string
+{
+    if (strlen($host) > 64 || preg_match('/^[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)+$/D', $host) !== 1 || preg_match('/^[0-9.]+$/D', $host) === 1) {
+        return 'ukendt';
+    }
+    return $host;
+}
+
 function stat_kilde(string $host): string
 {
     if ($host === '') {
@@ -118,6 +126,9 @@ function stat_hvad(array $server, string $side): array
     if (preg_match('/prefetch|prerender|preview/', $purpose)) {
         return [];
     }
+    if (stat_header($server, 'sec-fetch-dest') === 'iframe') {
+        return [];
+    }
     $ua = stat_header($server, 'user-agent');
     foreach (STAT_DELINGER as $token => $app) {
         if (str_contains($ua, $token)) {
@@ -127,10 +138,6 @@ function stat_hvad(array $server, string $side): array
     if ($ua === '' || !str_contains($ua, 'mozilla/') || preg_match(STAT_ROBOT, $ua)) {
         return [['robot', '']];
     }
-    $dest = stat_header($server, 'sec-fetch-dest');
-    if ($side === 'kort' && $dest === 'iframe') {
-        $side = 'kortlag';
-    }
     $out = [['side', $side]];
     $own = strtolower((string) preg_replace('/:\d+$/', '', (string) ($server['HTTP_HOST'] ?? '')));
     $host = stat_host((string) ($server['HTTP_REFERER'] ?? ''));
@@ -139,7 +146,7 @@ function stat_hvad(array $server, string $side): array
     $mode = stat_header($server, 'sec-fetch-mode');
     $reload = preg_match('/max-age=0|no-cache/', stat_header($server, 'cache-control') . ' ' . stat_header($server, 'pragma')) === 1;
     $entry = $site === '' ? !$internal : ($site === 'cross-site' || $site === 'none');
-    if (!$entry || $reload || $dest === 'iframe' || ($mode !== '' && $mode !== 'navigate')) {
+    if (!$entry || $reload || ($mode !== '' && $mode !== 'navigate')) {
         return $out;
     }
     if ($internal) {
@@ -161,15 +168,15 @@ function stat_hvad(array $server, string $side): array
     $out[] = ['kilde', $kilde];
     $out[] = ['enhed', $phone ? 'telefon' : 'computer'];
     if ($kilde === 'andet') {
-        $out[] = ['andet', $host];
+        $out[] = ['andet', stat_andet($host)];
     }
     return $out;
 }
 
 function stat_db(string $file): PDO
 {
-    $db = new PDO('sqlite:' . $file, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 2]);
-    $db->exec('PRAGMA busy_timeout = 2000');
+    $db = new PDO('sqlite:' . $file, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $db->exec('PRAGMA busy_timeout = 50');
     $db->exec('PRAGMA secure_delete = ON');
     return $db;
 }
@@ -194,7 +201,14 @@ function stat_seal(string $pk, int $t, array $counts): string
     return chr(STAT_VERSION) . $epk . $iv . $box . $tag;
 }
 
-function stat_close(PDO $db, string $pk, int $hour, int $now): int
+function stat_prune(PDO $db, int $hour, int $now): void
+{
+    $db->prepare('DELETE FROM time WHERE t < ?')->execute([$hour - STAT_GEMT]);
+    $db->prepare('DELETE FROM minut WHERE m < ?')->execute([intdiv($now, 60) - STAT_MINUTTER]);
+    $db->prepare('DELETE FROM dag WHERE dag < ?')->execute([date('Y-m-d', (int) strtotime('-' . STAT_MAANEDER . ' months', $now))]);
+}
+
+function stat_close(PDO $db, string $pk, int $hour): int
 {
     $rows = $db->prepare('SELECT t, felt, vaerdi, n FROM taeller WHERE t < ? ORDER BY t');
     $rows->execute([$hour]);
@@ -211,8 +225,6 @@ function stat_close(PDO $db, string $pk, int $hour, int $now): int
     if ($hours !== []) {
         $db->prepare('DELETE FROM taeller WHERE t < ?')->execute([$hour]);
     }
-    $db->prepare('DELETE FROM time WHERE t < ?')->execute([$hour - STAT_GEMT]);
-    $db->prepare('DELETE FROM minut WHERE m < ?')->execute([intdiv($now, 60) - STAT_MINUTTER]);
     return count($hours);
 }
 
@@ -259,10 +271,23 @@ function stat_count(string $side, array $server): void
                 $db->prepare('INSERT INTO minut (m, n) VALUES (?, 1) ON CONFLICT (m) DO UPDATE SET n = n + 1')->execute([intdiv($now, 60)]);
             }
         }
-        stat_close($db, $pk, $hour, $now);
+        stat_prune($db, $hour, $now);
         $db->exec('COMMIT');
     } catch (Throwable $error) {
         $db->exec('ROLLBACK');
         throw $error;
+    }
+    $open = $db->prepare('SELECT 1 FROM taeller WHERE t < ? LIMIT 1');
+    $open->execute([$hour]);
+    if ($open->fetchColumn() === false) {
+        return;
+    }
+    $db->exec('BEGIN IMMEDIATE');
+    try {
+        stat_close($db, $pk, $hour);
+        $db->exec('COMMIT');
+    } catch (Throwable) {
+        $db->exec('ROLLBACK');
+        error_log('bmo-stat: segl');
     }
 }

@@ -4,89 +4,234 @@
 
 The group's graded work is handed in separately. Every page here is noindex on purpose.
 
-Stack: plain HTML, CSS and JavaScript with no framework, MapLibre GL on self-hosted PMTiles for the map, and small PHP endpoints. BMO Studio adds PHP 8 with libsodium on the server, WebCrypto in the browser and a Node helper for the post-quantum steps.
+Stack: plain HTML, CSS and JavaScript as ES modules, with no framework and no bundler. MapLibre GL on self-hosted PMTiles for the map, three.js for the space intro, and small PHP 8 endpoints on SQLite. BMO Studio adds PHP 8 with libsodium and OpenSSL on the server, WebCrypto in the browser and a Node helper for the post-quantum steps.
+
+Everything is served from the site's own domain: fonts, map tiles, map glyphs, libraries, music and the 3D model. No cookies, no ads, no trackers and no third-party requests.
 
 ## Pages
 
 - [Front page](https://ostmedbolle.dk/): intro, five games, playlist, map, newsletter, privacy policy
 - [Bollekortet](https://ostmedbolle.dk/kort/): every reviewed place on a hand-drawn map, with ratings, a quiz and a monthly vote
-- [Bolleindekset](https://ostmedbolle.dk/indeks/): prices and inflation, computed from the reviews
-- [Bolle Wrapped](https://ostmedbolle.dk/wrapped/): five years of Bolle med Ost as a story in 14 slides
+- [Find din bolle](https://ostmedbolle.dk/kort/#find-din-bolle): the map's quiz, opened directly
+- [Folkets næste bolle](https://ostmedbolle.dk/stem): short link into the map's monthly vote
+- [Bolleindekset](https://ostmedbolle.dk/indeks/): prices and inflation, computed from the reviews. Not linked from the front page; open by address.
+- [Bolle Wrapped](https://ostmedbolle.dk/wrapped/): five years of Bolle med Ost as a story in 14 slides. Not linked from the front page; open by address.
+- [Privacy policy](https://ostmedbolle.dk/#privatliv): opens the policy panel on the front page
 - [BMO Studio](https://studio.ostmedbolle.dk/): the private admin app for Bolle med Ost, invite only
 - [404](https://ostmedbolle.dk/findes-ikke): "Bollen er trillet væk", with a rolling bun
 
 ## Front page
 
-- Bollenaut: a WebGL intro in space with a 3D bun astronaut, on the first visit and every fourth load after that. Devices that can't run it smoothly skip it.
-- Bun rain behind the page. Tap a bun to bite it; three bites and it's gone.
-- Five games on one shared engine with pause, game over and a daily and all-time top 10: Fang bollen, Bolleslangen (snake), Ost på ost (stacking), Vendespil (memory, three rounds) and Bollebrud (brick breaker, five levels with power-ups).
-- Bolleplaylisten: four original songs about cheese buns in a custom player.
-- Every sound effect is synthesised with the Web Audio API. There are no effect files.
-- Dark mode with its own night palette.
-- The map opens as a layer over the page, so the music keeps playing. The address bar and the back button still behave like a page change.
-- The key sticker leads to BMO Studio through a dive into the cheese, staged like the map's entrance.
-- Newsletter signup with an unticked consent box, a confirmation email and an unsubscribe link that link-scanning mail filters can't trigger.
-- Installable as an app on the home screen.
-- Works from a 320 px phone to a large desktop. Motion is reduced for visitors who ask for it.
+- Three main buttons: Bollekortet (the largest, with a "Stem!" sticker that opens the map straight into the vote), Spil med (games) and Lyt med (songs). A mini menu of sticker buttons holds dark mode, Instagram, the newsletter, the privacy policy and a key to BMO Studio.
+- Bun rain: six cartoon buns drift behind the page on a canvas. Tap one to bite it; three bites and it's gone.
+- The headline is split into letters that hop like dough on hover, with their neighbours following 70 ms later. On touch screens a tap sends a wave through the whole line.
+- The logo tilts towards the mouse, its text ring turns once on hover, and a tap squishes it with crumbs.
+- On computers the games and songs open in the page as rows of tilted paper cards: the headline letters rise like steam, the logo lifts out of the way and nothing else moves. On phones the same lists are popup cards (`<dialog>`) that grow out of their button, and the page behind them is locked.
+- Dark mode is a 4-second sequence: the logo flips like a coin into a cheese moon, the palette runs through a sunset and stars pop in. Going light shows a sesame-bun sun at dawn.
+- The palette colours are registered with `@property` so they interpolate. The saved choice is applied by the head script before first paint, theme colour included, and synced live to the map.
+- The map opens as a layer over the page (an iframe made on first hover), so a playing song keeps going. The address bar shows /kort/ through the History API, and back and forward behave like page changes.
+- On computers the way in is a dive: the page pushes into the Bollekortet button, cartoon clouds rush past, a propeller plane crosses and the map descends from 5.5 zoom levels up. Phones get an orange portal that grows from the button and shrinks into the map's logo. Both run in reverse on the way back.
+- The page and the map frame talk over `postMessage`. The page also passes its safe-area insets into the frame, so on iPhone the map fills the screen behind the notch and the toolbar.
+- The key sticker leads to BMO Studio through a dive into the cheese: the page pushes into the key, cheese slices rush at the camera, and Studio opens through their holes. Navigation is set up before the effect, so a browser that can't animate still goes; the back button plays it too.
+- The privacy policy opens in the page on every screen size: the headline letters fly out, the logo shrinks to the top and the text writes in.
+- Switching tabs sets the title "Kom tilbage, bollen bliver kold" and a sad-bun favicon drawn in code; coming back says "Velkommen tilbage!".
+- Installable as an app: a web app manifest with home-screen and maskable icons, standalone display. There is no service worker, so every visit gets the live version.
+- Link previews use an Open Graph image (1200 × 630), the only file whose resource policy lets other sites load it.
+- The 404 page answers with a real 404 status at any depth. A random bun rolls in as the zero, and a tap rolls in another.
+
+## Bollenaut (space intro)
+
+- A WebGL intro on the first visit and every fourth front-page load after that: the site opens in space with a 3D bun astronaut and lands on the homepage after about 19 seconds.
+- Before it plays, the head script makes a test WebGL2 context and reads the renderer name. No WebGL2 or a software renderer skips the intro, and the scene fades out if it draws under about 12 frames a second in its first 1.5 s.
+- The astronaut is a glTF model recoloured to the brand in code. The Milky Way, a banded gas giant lit from behind and the environment map that turns the visor into a mirror are all generated in code; near dust gives parallax as the camera drifts.
+- Drag the astronaut to turn him (a raycast decides whether the drag started on him). A click sends a refraction shockwave: the frame is copied to a texture and redrawn through a distortion shader only while the wave runs.
+- A Niels Bohr quote types out, then an asteroid hits an orange sun, which explodes with a flash, debris and camera shake, and fire floods the screen.
+- On HDR screens with WebGPU the fire is a float16 canvas with extended tone mapping: a white-hot core brighter than white that cools into the normal fire colours over about 2 seconds.
+- The BMO lettering is cut out of the logo in a canvas and flies onto the live page's logo, so the homepage takes over without a cut.
+- three.js r160 and the 925 KB model load only on intro loads, through module preloads added by the head script. A watchdog falls back to the homepage if anything fails.
+
+## Games
+
+- Five games on one shared engine: a canvas loop with pause (button, Esc, P or switching tabs), one game-over card, a personal best per game, and daily and all-time top 10 lists. Four of them are separate modules loaded on first pick.
+- Fang bollen: catch buns on a plate by drag, mouse, arrow keys or A/D, and tap burnt ones away. Golden buns give +5 and slow motion, and ten catches in a row double every catch.
+- Bolleslangen: snake on a checkered board, a chain of buns held together by cheese. Swipe, arrows or WASD; golden buns run on a ring timer, burnt buns become obstacles, and the speed rises from 6 to 13 steps a second.
+- Ost på ost: stack cheese slices on a bun. The overhang is cut off and falls, a near-perfect drop grows the slice back, and a miss zooms out to show the whole tower.
+- Vendespil: memory with 10 drawn motifs over three rounds (6, 8 and 10 pairs against the clock), streak bonuses and arrow-key movement between cards.
+- Bollebrud: brick breaker with the plate as paddle and a bun as ball. Five levels (one spells "BMO" in bricks), two-hit bricks, unbreakable crust, chain bonuses and power-ups (wide plate, three balls, slow motion, extra life). The field turns landscape on wide screens.
+
+## Bolleplaylisten
+
+- Four original songs about cheese buns in a custom player: "Ti ud af ti", "Bolle, hvor er du?", "Sig ost" and "Bollen i min jakke".
+- The seek bar is one element moved into the playing row. Tap or drag to jump; it is an ARIA slider with arrow keys (5 s), Page Up and Page Down (15 s), Home and End.
+- Picking a song animates the card into the player (FLIP). The next song starts when one ends, back restarts a song after 3 s, and on phones a player bar sits under the list.
 
 ## Easter eggs (spoilers)
 
-- Tap the logo ten times, or type "bmo": a ten-second disco at 120 BPM with a mirror ball.
-- Hold the logo: it swells, shakes and bursts into buns.
-- The last sentence of the privacy intro, "Le product france.", is a button that plays a short VHS-style film.
+- Tap the logo ten times, or type "bmo": a ten-second disco at 120 BPM. The room goes dark, a mirror ball drops in, beams sweep, a light-up floor changes per beat, confetti fires every bar and the page dances to a beat synthesised live.
+- Hold the logo: it swells, shakes, glows and whines for up to 1.5 s, then bursts into 6 to 40 buns depending on how long it was held.
+- The last sentence of the privacy intro, "Le product france.", is a button that plays a short VHS-style film with a working tape readout. Scrub with the wheel or a finger; a letterboxed outro hands back to the page, and a playing song resumes.
 - Switch tabs: the title begs you to come back before the bun gets cold.
 - Open the developer console for a message in ASCII art.
 
-## Bollekortet
+## Bollekortet: the map
 
-- A map style drawn for this site: handwritten area names, painted water, paper texture. Day and night themes.
-- 119 places from Bolle med Ost's 121 reviews, each with its own share link.
-- List and search across name, district, nearest station and cheese, ignoring Danish accents.
-- Filters: near me, open now (opening hours from OpenStreetMap) and Overrask mig.
-- Find din bolle: six questions build your bun layer by layer and match you to a place.
-- Bedøm: anyone can rate a place. Scores use Bolle med Ost's own formula, verified against all 121 of their reviews.
-- Folkets næste bolle: a monthly vote on where Bolle med Ost reviews next, among 671 cafés and bakeries from OpenStreetMap.
+- 119 places from Bolle med Ost's 121 reviews, on a map of Copenhagen that zooms out to Denmark and the world. Each place has its own share link (/kort/#name), opened through the share sheet or copied.
+- MapLibre GL 6.20 draws OpenStreetMap vector tiles from three self-hosted PMTiles archives: world (zoom 0 to 5), region (6 to 10) and detail (11 to 14). They are read with HTTP range requests through the site's own protocol reader, so a visit fetches only the tiles in view.
+- A map style drawn for this site: handwritten area names in Caveat Brush, ink shorelines with ripple lines on the water, inked road casings, railway ties, paper grain over the land, pencil hatching in parks and sketched building outlines up close.
+- The handwritten labels are signed-distance-field glyphs built from the site's font file by a script. The paper and hatching textures are drawn in a canvas at runtime.
+- Day and night styles. The moon button plays the front page's sunset sequence on the map; a canvas snapshot of the map crossfades over the theme change, so every layer switches at once.
+- Pins are the six bun drawings with an orange score sticker, drawn in a canvas on demand. Nearby buns merge into a pile with a count up to zoom 13.
+- The place card shows the BMO score and the KIT score (with coffee and something sweet), five rows of grade dots, prices, cheese, the Instagram post and earlier visits. On phones a place opens as a short card made for its height, with the full card one tap away.
+- Station stickers (metro, S-train, light rail, train) show from zoom 14 at the stations nearest to a bun. 112 places have one within 1.2 km, and the card names it with the distance.
+- Vis rute opens directions in Apple Maps on Apple devices and Google Maps elsewhere; Hjemmeside and Se menu come from OpenStreetMap. They are plain links, so nothing loads from outside until tapped.
+- Places reported closed are dimmed, drawn under the others and marked "Lukket".
+- Controls: two pills on computers and one labelled dock on phones, each icon with its own small hover animation. The OpenStreetMap credit folds into an (i) button after 5 seconds or the first move.
+
+## Bollekortet: finding a bun
+
+- List and search across name, district, nearest station and cheese, ignoring Danish accents (ø = o, æ = ae, å = a). Enter opens the first hit.
+- Filter chips that combine: Nær mig (sorts by distance; the location never leaves the browser), Åbent nu, Score 5+, Under 35 kr., eleven areas and four cheeses. The pins follow the list.
+- Åbent nu: opening hours from OpenStreetMap for 70 places, evaluated in Copenhagen time. The card shows today's status and a week table; places without known hours stay visible.
+- Overrask mig: a die that picks a random open place among the current filters, preferring scores of 4.5 and up and places within 3 km when location is on, never the same twice in a row.
+- Find din bolle: six questions build an SVG bun layer by layer and match you to a place, with a match percentage, one of six bun types, two runners-up and a share button.
+
+## Bollekortet: community
+
+- Bedøm: anyone can rate a place's bun, cheese and butter (coffee and something sweet optional) from 1 to 6, with an optional price. The form shows your score live, and your rating can be edited or deleted later.
+- Scores use Bolle med Ost's own formula: a weighted mean (bun ×3, cheese ×2, butter ×1) minus a twelfth of the spread between the best and worst grade, rounded half up in integer arithmetic. It reproduces all 121 of their published scores exactly; KIT extends it with coffee and the sweet.
+- Folkets score appears from 5 ratings, as a trimmed mean that leaves out the top and bottom fifth. Scores are computed on the server, never taken from the browser.
+- Folkets næste bolle: a monthly vote on where Bolle med Ost reviews next, among 671 cafés and bakeries in Copenhagen and Frederiksberg from OpenStreetMap. Chains count as one entry, and places already reviewed are left out.
+- Each round closes on the last day of the month at 20:00 Copenhagen time. A live top 5 race (FLIP-animated bars, polled every 15 s while visible) and pale dashed pins on the map show the leaders; a winner needs at least 10 votes.
+- One vote per browser per round, which can be moved or withdrawn until the round closes. Candidates have deep links (/kort/#stem/name) and a share line, and the result view shows the month's winner with confetti once per browser.
 
 ## Bolleindekset
 
-- Tjek din bolle: is the price you paid fair, against 103 priced visits?
-- The cheese bun against inflation and against its ingredients (Statistics Denmark, PRIS01).
-- Districts, price against score, and the cheapest buns that score 5 or more. Method, sources and a data table on the page.
+- Tjek din bolle: a slider for the price you paid, placed against 103 priced visits in Denmark.
+- The cheese bun against inflation (yearly medians, only for years with 10 or more visits), and against its ingredients: bread, cheese, butter, coffee and cafés from Statistics Denmark's consumer price index (PRIS01).
+- Districts as price strips with their medians, price against score as a scatter plot with the correlation stated in words, and the cheapest buns that score 5 or more.
+- Method, sources and the full data as a table on the page, with the limits stated: each year is a different set of bakeries, and visits abroad are left out.
 
 ## Bolle Wrapped
 
-- A Spotify Wrapped-style story: the first bun, totals, kroner spent, a district podium, best and worst, cheapest against dearest, the farthest trip and year by year.
+- A Spotify Wrapped-style story: the first bun, totals, kroner spent, a district podium, the favourite weekday and cheese, best and worst, cheapest against dearest, the farthest trip and year by year.
+- Story controls: progress bars, tap left or right, hold to pause, arrow keys and space. "Ti ud af ti" fades in when sound is on.
 - A slide about you, from your quiz result and your own ratings.
-- Ends on a share image (1080 × 1920 PNG). Every number is computed in the browser from the review data.
+- Ends on a share image (1080 × 1920 PNG) drawn in a canvas and passed to the share sheet, or downloaded. Every number is computed in the browser from the review data.
+
+## Newsletter
+
+- Signup card in the site's sticker look: a mail field, an unticked consent box and a link to the privacy text. The one mail the site sends is the confirmation, with an unsubscribe link.
+- The card comes in as a small teaser after 7 calm seconds (never during the intro, a game, the map or an open menu), once per session and never after a signup. It steps aside for a game or the map and comes back with what was typed.
+- The unsubscribe code sits in the URL fragment, so it never reaches a server log, and the link opens a single "Afmeld mig" button, so link-scanning mail filters can't unsubscribe anyone.
+- The endpoint gives the same answer for a new and a known address, so it can't be used to test who is on the list. A known address gets the mail again at most once per 24 hours.
+- Signups need the same proof of work as ratings and votes, with limits of 10 an hour and 30 a day per network and 300 a day in all. No IP address is stored with an address.
+- Mail goes out over authenticated SMTP with STARTTLS and certificate checking, as plain text and HTML with no images and no tracking. The domain publishes SPF, DKIM and DMARC with p=reject.
 
 ## BMO Studio
 
-- Passkeys only (Face ID, Touch ID, fingerprint). No passwords anywhere. Members join with a one-time invite link.
-- A review is written in four steps: place, grades, details, preview. Drafts and private notes are encrypted in the browser with a key derived from the passkey (WebAuthn PRF), so the server only stores ciphertext.
-- Every place on the map can be edited. Reviews and places can be hidden, deleted to a 30-day bin and restored.
-- Publishing signs the complete public dataset over a Merkle tree, twice: Ed25519 and ML-DSA-87.
-- Instagram feed and story cards are drawn in the browser, so photos never leave the phone.
-- Statistik: the site's visitor numbers, decrypted on the team's own devices.
-- Sikkerhed: live checks of every protection, and the Logbog, a hash-chained log of every login, change and key event.
-- Eksport: CSV for spreadsheets and the signed JSON.
-- On the server every content field is encrypted on its own (XChaCha20-Poly1305). The team key is wrapped with hybrid post-quantum encryption (ML-KEM-1024 plus X25519), and backups are sealed to a key that is not on the server.
+- A private app for Bolle med Ost to write and publish reviews from a phone. It has the site's playful look (paper, stickers, bun art, night palette), a tab bar with a big "+" on phones and a side column with keyboard shortcuts (N, /) on computers.
+- One shell that stays put while screens swap without page loads; motion runs on transform and opacity only. Installable as an app, with safe areas handled.
+- Passkeys only (Face ID, Touch ID, fingerprint). No passwords anywhere. Members join with a one-time invite link: 256-bit token, stored only as a hash, valid 24 hours.
+- A review is written in four steps: place, grades, details, preview. Grades are set on a row of buns in half steps, and the BMO and KIT totals update live by Bolle med Ost's rule.
+- Details: date, cheese, prices, an Instagram link checked to be a post or reel, and a private note. Each step saves as a draft encrypted in the browser.
+- Steder: every place in a searchable, filterable list. The place editor covers name, district, position (drag the pin on a small map in the site's own style, or use the arrow keys), bun art, opening hours per weekday, website, menu link, closed, and every visit.
+- Reviews and places can be hidden at once, or deleted to a 30-day Papirkurv and restored. An undo bar follows every change.
+- Publishing is an explicit step on a sheet that lists every change, confirmed with Face ID.
+- Instagram feed (1080 × 1350) and story (1080 × 1920) cards are drawn in the browser from a phone photo. Photos never leave the phone, the JPEG metadata (location, device) is stripped, and there is no upload endpoint at all.
+- Eksport: all reviews as CSV for a spreadsheet, and the signed JSON.
+- Statistik: the site's visitor numbers, decrypted on the team's own devices (see Visitor statistics).
+- Sikkerhed: eight protections, each with a live check that turns green, grey or red, and the full Logbog with filters. The login page lists the same eight rows.
+- An admin CLI over SSH handles invites, members and passkeys, key rotation, the data import, sealed backups, a self-test and checks of the Logbog and the published file.
+
+## BMO Studio: security engineering
+
+- WebAuthn is verified by hand in PHP, CBOR included: one-use challenges valid for 2 minutes, exact origin, rpId hash, user-present and user-verified flags, ES256 and RS256 through OpenSSL, EdDSA through libsodium, and the signature counter checked against cloned keys.
+- Sessions: a `__Host-` cookie (Secure, HttpOnly, SameSite=Strict) with 256 random bits, only its hash stored, 30 minutes idle and 12 hours at most. Logout sends Clear-Site-Data.
+- Step-up: publishing, deleting and key changes ask for Face ID again, and every content write asks once the last check is 5 minutes old.
+- At rest, every content field is sealed on its own with XChaCha20-Poly1305. The associated data binds each value to its table, column, row and key version, so values can't be swapped between rows; lookups use keyed BLAKE2b hashes.
+- End to end: drafts and private notes are encrypted in the browser with a key derived from the passkey (WebAuthn PRF, HKDF, AES-256-GCM), so the server stores only ciphertext it can't open.
+- The team key is wrapped for each device with hybrid post-quantum encryption: ML-KEM-1024 plus X25519, both secrets combined through HKDF-SHA-512. A new device gets it only after a member approves it by name with Face ID.
+- Publishing signs the complete public dataset over a Merkle tree, twice: Ed25519 and ML-DSA-87, on the member's phone. The server checks both signatures before it writes the file, and the Logbog's head is part of the signed message.
+- Post-quantum steps use the browser's native WebCrypto where it has ML-KEM and ML-DSA, and otherwise a pinned, self-hosted library loaded only when needed. On the server a Node helper with OpenSSL 3.5 does them, and a publish fails closed if it can't run.
+- Logbog: every login, change, publish and key event is appended to a hash chain (keyed BLAKE2b), checked on every load.
+- Backups are sealed with ML-KEM-1024 plus X25519 to a key whose private half is not on the server, so the server can make backups it can't read.
+- Headers: a CSP with `default-src 'none'` and no inline code (the import map runs by hash), Subresource Integrity on every script and stylesheet and in the import map, Trusted Types, `base-uri 'none'`, `form-action 'none'`, cross-origin isolation, no-store, no-referrer and noindex.
+- The Permissions-Policy turns off every browser feature except passkeys and clipboard write. An allow list serves only the page, the API and the assets; the PHP code and the data live outside the web root, and a security.txt is published.
+
+## Visitor statistics
+
+- Counted without a script, a cookie or a consent banner: page loads are routed through a small PHP front that serves the same file, headers and ETags as before, flushes the response, and only then counts from the request headers.
+- Hourly totals per dimension, never combinations: page, landing page, where the visit came from (Instagram, Facebook, TikTok, search engines, direct and others), phone or computer, and which app fetched a link preview. Robots get one total, kept out of the charts. For the last hour there are also page views per minute.
+- Not counted: Do Not Track or Global Privacy Control, prefetch and prerender, the map frame the front page loads in the background, reloads as new visits, HEAD and range requests. No IP addresses, no unique visitors, no profiles.
+- When an hour is over, the next request seals it to the team's statistics key (X25519, HKDF-SHA-256, AES-256-GCM, padded to 256 bytes), and from then on the server can't read it. Studio opens the hours in the browser and stores day summaries sealed with a day key, saved in batches the team signs with Ed25519.
+- The Statistik screen: page views over the last hour by the minute, 7, 30 and 90 days, visits per day with publish marks, sources, a weekday-by-hour heatmap, pages, landing pages, devices, link previews, ratings, votes and signups per day, and CSV. Every chart has a table view.
+- Retention: sealed hours 400 days, day summaries 25 months, the minute counts 60 minutes. Legal basis is legitimate interest, with the balancing and the record of processing written down.
 
 ## Security
 
-- A strict Content Security Policy (default-src 'none', inline code allowed by hash only) and Trusted Types.
-- HSTS, X-Frame-Options, cross-origin isolation, and a Permissions-Policy that turns off 18 browser features. Location stays available to the site itself for the map's near-me filter.
+- A strict Content Security Policy (`default-src 'none'`, inline code allowed by hash only) and Trusted Types. The deploy script hashes every inline script and style block and writes the hashes into the policy, so there is no `'unsafe-inline'`, no inline event handler and no style attribute.
+- Every `innerHTML` and script URL goes through one Trusted Types policy; the map has its own policy that only lets the map's worker URL through and no HTML.
+- HSTS, X-Frame-Options, cross-origin isolation (COOP, COEP, CORP), Origin-Agent-Cluster, a strict Referrer-Policy, and a Permissions-Policy that turns off 18 browser features. Location stays available to the site itself for the map's near-me filter.
 - Source files, configuration and dotfiles are never served. Only GET, HEAD and POST are accepted, and POST only by the four APIs.
-- The high score, rating and vote APIs use signed single-use tokens, origin checks, rate limits and plausibility caps. Rating and voting also need a small proof of work, so they can't be scripted cheaply.
+- The high score API hands out HMAC-signed, single-use tokens bound to the game, valid one hour. Scores are capped per second of play per game, initials are three letters with a block list, and IPs are kept only as keyed hashes.
+- Rating, voting and newsletter signups need a signed challenge and a small proof of work: a SHA-256 hash with 18 leading zero bits, solved in the browser while the form is filled in, so they can't be scripted cheaply.
+- Every API checks an exact Origin, Sec-Fetch-Site, the JSON content type, and caps the body at 4 KB and nesting depth at 4. Queries are prepared statements, and errors reveal nothing.
+- Abuse limits per network use keyed hashes with a key that changes daily (IPv6 counted per /64), plus caps per place and site-wide per day. Admin scripts over SSH report floods and remove them.
+- TLS 1.2 and 1.3 only, DNSSEC, and SPF and DMARC set to reject mail that fails them.
 
 ## Privacy
 
 - No cookies, no ads and no third-party requests. Fonts, map tiles and every other file come from the site itself.
-- Visitor statistics without a script, a cookie or a consent banner. The server counts browser page loads from the request headers into hourly totals: page, where the visit came from, phone or computer, and link previews. No IP addresses, no unique visitors, no profiles. Do Not Track and Global Privacy Control are honoured.
-- Every finished hour is encrypted to a key that only the team's devices hold, and is read in BMO Studio.
-- The browser keeps only settings, game records and your own choices (dark mode, sound, quiz result).
-- High score lists keep initials, score and time. The full privacy policy is on the front page.
+- Visitor statistics are hourly totals from the request headers, sealed to the team (see Visitor statistics). Do Not Track and Global Privacy Control are honoured.
+- The browser keeps only settings and your own choices: dark mode, sound, game records, initials, quiz result, an anonymous code for ratings and votes, and whether you signed up for the newsletter.
+- Ratings store the browser code only as an HMAC per place, so one browser counts once per place and its ratings can't be linked across places. Votes are stored per round the same way, and a closed round keeps only its totals.
+- High score lists keep initials, score and time. Newsletter signups keep the address, the time and the consent text version.
+- The rating form says plainly that purchases are not checked, and both community forms explain their limits against abuse. The full privacy policy is on the front page, with a section for each of these.
+
+## Accessibility
+
+- Reduced motion is honoured everywhere: the space intro ends in a plain fade, menus open at once, the disco keeps still lights, the map jumps instead of flying, and confetti stays off.
+- The disco never flashes more than twice a second.
+- Keyboard: every game plays with keys, the seek bar is a slider, Escape closes every menu, and focus returns to the button that opened a panel after keyboard use. A tap or click leaves no stray focus ring.
+- Screen readers: the letter-split headline keeps its sentence in an `aria-label`, icon buttons are labelled, toggles use `aria-pressed` and `aria-expanded`, results are announced through live regions, and memory cards name their motif. Every page sets its language.
+- Phones: page text is at least 13.6 px, tap targets 44 px and Studio's fields 16 px so iOS doesn't zoom. The audits check text contrast, and Studio's in both themes.
+
+## Performance
+
+- Heavy parts load only when needed: three.js and the model on intro loads, four of the games on first pick, the map frame on first hover, the vote candidates when the vote opens, the film on hover, and the post-quantum library only in browsers without native support.
+- The 3D model was welded and stripped of an unused texture channel. Models and glyphs are served compressed, and the tile archives uncompressed so range requests work.
+- The page canvas stops drawing while the space intro or the map covers it. Menu animations use only transform, opacity and filter.
+- The audio engine is created silently at load and resumed on the first tap, which avoids a stall when the first sound plays.
+- HTML and module folders are sent with no-cache and the entry module carries a version query, so browsers never mix old and new code.
+
+## Sound and motion
+
+- Every sound effect is synthesised with the Web Audio API: crunch, plop, ouch, swat, gold, combo, game over, the disco beat (kick, hats, claps, bass, chord stabs) and the astronaut's breathing and 52 Hz suit hum. There are no effect files.
+- The sound setting is remembered, and the sound button shows only inside the games.
+- Motion is built from CSS keyframes, the Web Animations API and FLIP, with canvas for the bun rain, the disco lights and the games, WebGL for space and WebGPU for HDR.
+
+## How it is built
+
+- Public site: ES modules with one job each and English names, served as written, so the browser's developer tools show readable code. Formatted with Prettier.
+- MapLibre GL 6.20 and three.js r160 are self-hosted, with imports rewritten to local files because the content policy allows only the site's own scripts.
+- Data pipeline in Python: places with a source and confidence for each coordinate, opening hours, stations, websites and vote candidates from OpenStreetMap through Overpass, and prices from Statistics Denmark.
+- The map style is generated in Node from the Protomaps basemap layers, and the tile archives are cut from an OpenStreetMap build by range requests and written by the site's own PMTiles writer.
+- The deploy script lints every PHP and JavaScript file, uploads, fills in the CSP hashes and checks the key addresses and status codes.
+- BMO Studio has its own strict build that writes Subresource Integrity hashes for every file and the import map, and its own deploy. PHP runs with strict types.
+
+## How it is tested
+
+- Browser tests in Playwright, in Chromium and WebKit with desktop and iPhone profiles, for the map, ratings, the vote, the newsletter and every Studio screen.
+- API test suites run against a local server with an empty data folder: every limit, a shifted clock for closing vote rounds, and a fake SMTP server with a test certificate.
+- The statistics suite runs on a real Apache with the site's own rewrite rules and checks that pages, 304 answers, range requests and HEAD behave exactly as the static files did.
+- A security check loads the site, plays the songs, games, disco and intro, and fails on any CSP or Trusted Types violation or page error.
+- Phone sizes: iPhone SE (320 px), iPhone at 375 and 390 px, Pro Max (430 px), Pixel 7 and landscape, checked for text under 13 px, contrast, tap targets under 44 px and overflow.
+- Studio's layout probe opens every screen in every state, light and dark, at eleven sizes from 320 × 568 to 2560 × 1305. It fails on sideways scroll, clipped text, small targets or fields, low contrast, motion under reduced motion and policy violations, and measures layout shifts and long tasks with the CPU slowed four times.
+- Studio's attack tests try replayed and expired challenges, wrong origins, missing user verification, a counter going back, session fixation, cross-site requests, tampered ciphertext, swapped associated data, a changed Logbog line and blocked paths and methods.
+- Passkeys are tested with Chromium's virtual authenticator (PRF included) and a software authenticator in Node; the native and library post-quantum code are checked against each other in both directions.
 
 ## Data
 
 - Bolle med Ost's own dataset of 121 reviews, from the project brief.
-- Statistics Denmark (price index PRIS01) and OpenStreetMap (map data, places, stations, opening hours).
+- Statistics Denmark (price index PRIS01) and OpenStreetMap (map data, places, stations, opening hours, websites, vote candidates), with OpenStreetMap credited under the ODbL.
+- Fonts: Caveat Brush, DM Sans and Noto Sans, all under the Open Font License and self-hosted.

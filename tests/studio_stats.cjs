@@ -230,6 +230,16 @@ async function main() {
       return (${fn.toString()})(m, ${JSON.stringify(arg ?? null)});
     })()`);
   const go = (page, hash) => mods(page, (m, target) => m.shell.navigate(target), hash);
+  const signGem = (page, body) =>
+    mods(
+      page,
+      async (m, payload) => {
+        const text = `bmo-stat/v1/gem|${payload.dage.map(day => `${day.dag}.${day.rev}.${day.boks}`).join(',')}|${payload.timer.join(',')}`;
+        return { ...payload, sig: m.b64.encode(await m.keys.signers().ed(text)) };
+      },
+      body,
+    );
+  const gem = async (page, body) => call(page, 'statistik-gem', await signGem(page, body));
   const sent = (who, h) =>
     record.bodies.filter(
       item => item.who === who && new URL(item.url).searchParams.get('h') === h,
@@ -253,6 +263,9 @@ async function main() {
       call,
       mods,
       go,
+      gem,
+      signGem,
+      open,
       sent,
       record,
     });
@@ -278,7 +291,7 @@ async function main() {
 }
 
 async function run(t) {
-  const { base, dbFile, php, studio, read, sql, insert, count, call, mods, go, sent, record } = t;
+  const { base, dbFile, php, studio, read, sql, insert, count, call, mods, go, gem, signGem, open, sent, record } = t;
 
   const minute = new Date().getMinutes();
   if (minute >= 58) await pause((61 - minute) * 60000);
@@ -547,7 +560,7 @@ async function run(t) {
   const r3 = revOf(D(3));
   const r2 = revOf(D(2));
   const r1 = revOf(D(1));
-  let reply = await call(pA, 'statistik-gem', {
+  let reply = await gem(pA, {
     dage: [
       { dag: D(3), rev: r3, boks: dummy() },
       { dag: D(2), rev: r2 + 5, boks: dummy() },
@@ -556,7 +569,7 @@ async function run(t) {
   });
   check('gem: a stale rev on the second day is 409 optaget', reply.status === 409 && reply.body.fejl === 'optaget', JSON.stringify(reply));
   check('gem: and the first day is not saved either', revOf(D(3)) === r3, revOf(D(3)));
-  reply = await call(pA, 'statistik-gem', { dage: [{ dag: D(1), rev: r1, boks: dummy() }], timer: [999999] });
+  reply = await gem(pA, { dage: [{ dag: D(1), rev: r1, boks: dummy() }], timer: [999999] });
   check('gem: an hour that is gone is 409 optaget', reply.status === 409 && reply.body.fejl === 'optaget', JSON.stringify(reply));
   check('gem: and the day is not saved', revOf(D(1)) === r1);
   const refused = [
@@ -567,13 +580,32 @@ async function run(t) {
     ['another team key', { dage: [{ dag: D(1), rev: r1, boks: dummy(2) }], timer: [] }, 'boks'],
     ['a short box', { dage: [{ dag: D(1), rev: r1, boks: dummy(1, 10) }], timer: [] }, 'boks'],
     ['a negative rev', { dage: [{ dag: D(1), rev: -1, boks: dummy() }], timer: [] }, 'rev'],
-    ['hour id 0', { dage: [], timer: [0] }, 'timer'],
+    ['hour id 0', { dage: [{ dag: D(1), rev: r1, boks: dummy() }], timer: [0] }, 'timer'],
     ['nothing at all', { dage: [], timer: [] }, 'dage'],
+    ['hours without a day', { dage: [], timer: [1] }, 'dage'],
   ];
   for (const [name, body, field] of refused) {
-    reply = await call(pA, 'statistik-gem', body);
+    reply = await gem(pA, body);
     check(`gem: ${name} is 422 ${field}`, reply.status === 422 && reply.body.felt === field, JSON.stringify(reply));
   }
+  const withSig = await signGem(pA, { dage: [{ dag: D(1), rev: r1, boks: dummy() }], timer: [] });
+  reply = await call(pA, 'statistik-gem', { dage: withSig.dage, timer: [] });
+  check('gem: without a signature is 422 sig', reply.status === 422 && reply.body.felt === 'sig', JSON.stringify(reply));
+  reply = await call(pA, 'statistik-gem', { ...withSig, sig: dummy(1, 62) });
+  check('gem: a forged signature is 422 sig', reply.status === 422 && reply.body.felt === 'sig', JSON.stringify(reply));
+  reply = await call(pA, 'statistik-gem', { ...withSig, dage: [{ ...withSig.dage[0], boks: dummy() }] });
+  check('gem: a box swapped after signing is 422 sig', reply.status === 422 && reply.body.felt === 'sig', JSON.stringify(reply));
+  check('gem: and nothing was saved', revOf(D(1)) === r1, revOf(D(1)));
+  const strayHour = Number(
+    php(
+      `${open} ${read} $s = $db->prepare('INSERT INTO time (t, boks) VALUES (?, ?)'); $s->bindValue(1, $in, PDO::PARAM_INT); $s->bindValue(2, "\\x01" . random_bytes(80), PDO::PARAM_LOB); $s->execute(); echo $db->lastInsertId();`,
+      T.t3_10,
+    ),
+  );
+  reply = await gem(pA, { dage: [{ dag: D(1), rev: r1, boks: dummy() }], timer: [strayHour] });
+  check('gem: an hour from another day is 422 timer', reply.status === 422 && reply.body.felt === 'timer', JSON.stringify(reply));
+  check('gem: and the stray hour is kept', sql('SELECT COUNT(*) AS n FROM time WHERE id = ?', [strayHour])[0].n === 1);
+  sql('DELETE FROM time WHERE id = ?', [strayHour]);
   for (const [query, field] of [
     ['&dage=801', 'dage'],
     ['&dage=-1', 'dage'],
@@ -754,6 +786,11 @@ async function run(t) {
   reply = await call(pA, 'statistik-noegle', { pk: Buffer.from(other, 'hex').toString('base64url'), sig: signed.sig });
   check('replace: a signature over another key is 422 sig', reply.status === 422 && reply.body.felt === 'sig', JSON.stringify(reply));
   check('replace: the stored key is unchanged so far', storedKey() === Buffer.from(other, 'hex').toString('base64url'));
+  php(
+    `require '${counter}'; ${open} ${read} $s = $db->prepare('INSERT INTO time (t, boks) VALUES (?, ?)'); $s->bindValue(1, $in['t'], PDO::PARAM_INT); $s->bindValue(2, stat_seal(base64_decode(strtr($in['pk'], '-_', '+/')), $in['t'], ['side' => ['forside' => 4]]), PDO::PARAM_LOB); $s->execute();`,
+    { t: T.t1_10, pk: mine },
+  );
+  remember(D(1), 10, { side: { forside: 4 } });
 
   await go(pA, '#statistik');
   await pA.waitForFunction(() => /Nøglen passer ikke/.test(document.querySelector('[data-skaerm="statistik"]')?.textContent ?? ''), null, { timeout: 15000 });
@@ -767,7 +804,7 @@ async function run(t) {
     { timeout: 20000 },
   );
   check('replace: after Face ID the numbers are back', storedKey() === mine, storedKey());
-  check('replace: hours sealed to the old key are deleted', sql('SELECT COUNT(*) AS n FROM time')[0].n === 0);
+  check('replace: only the hours sealed to the other key are deleted', sql('SELECT COUNT(*) AS n FROM time')[0].n === 1, sql('SELECT COUNT(*) AS n FROM time'));
   const back = await load(pA, { days: 0 });
   check('replace: the stored days still open', wrongDays(back, [100, 3, 2, 1]).length === 0, JSON.stringify(wrongDays(back, [100, 3, 2, 1])));
   lines = await keyLines(pA);

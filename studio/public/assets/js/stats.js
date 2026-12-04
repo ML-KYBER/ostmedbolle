@@ -27,7 +27,6 @@ const SOURCES = {
 const PAGES = {
   forside: 'Forsiden',
   kort: 'Bollekortet',
-  kortlag: 'Bollekortet, hentet på forsiden',
   indeks: 'Indekset',
   wrapped: 'Wrapped',
 };

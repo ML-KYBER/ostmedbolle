@@ -12,7 +12,7 @@ RewriteRule (^|/)\.(?!well-known/) - [F]
 RewriteRule \.(md|py|sh|bak|old|orig|swp|log|sql|ini|env|lock|zip|tar|gz|tgz|json|yml|yaml|toml|dist|sample)$ - [F,NC]
 RewriteRule (^|/)(error_log|php_errorlog|composer\.(json|lock)|package(-lock)?\.json)$ - [F,NC]
 RewriteCond %{REQUEST_URI} !^/api/(score|bedom|stem|nyhedsbrev)\.php$
-RewriteRule \.(php[0-9]?|phtml|phar|pht|inc|cgi|pl)$ - [F,NC]
+RewriteRule \.(php[0-9]?|phtml|phar|pht|inc|cgi|pl)(/|$) - [F,NC]
 RewriteCond %{REQUEST_METHOD} =GET
 RewriteCond %{HTTP:Range} ^$ [NV]
 RewriteCond %{HTTP:Accept-Encoding} \b(gzip|br)\b [NC,NV]
