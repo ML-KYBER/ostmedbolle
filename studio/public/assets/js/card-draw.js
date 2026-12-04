@@ -15,6 +15,9 @@ const GLYPHS = 'ÆØÅæøåé0123456789,.';
 const CHIP_TILT = [-3, 2];
 const BAND_HEIGHT = 27.4;
 const DISC = 20;
+const LOGO_SIZE = 17;
+const PILLS = 3;
+const PILL_HEIGHT = 4.2 * 1.45 + 2.8 + 0.5;
 
 let assets = null;
 
@@ -80,7 +83,21 @@ function fitted(ctx, text, maxWidth, size, minSize, font) {
   return `${text.slice(0, end).trimEnd()}…`;
 }
 
-function background(ctx, size, photo, placement, bun, u) {
+export function cardLayout(format) {
+  const size = FORMATS[format];
+  const u = size.width / 100;
+  const bandTop = size.height - (size.safe + BAND_HEIGHT) * u;
+  const pillsBottom = bandTop - 5.6 * u;
+  return {
+    u,
+    bandTop,
+    pillsBottom,
+    pillsTop: pillsBottom - PILL_HEIGHT * u,
+    logoBottom: (size.safe + 4 + LOGO_SIZE) * u,
+  };
+}
+
+function background(ctx, size, photo, placement, bun, layout) {
   if (photo) {
     const rect = photoRect(photo, size, placement);
     ctx.imageSmoothingQuality = 'high';
@@ -100,41 +117,27 @@ function background(ctx, size, photo, placement, bun, u) {
   gradient.addColorStop(1, '#e98a3c');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, size.width, size.height);
-  const width = 74 * u;
-  const height = (width * bun.naturalHeight) / bun.naturalWidth;
+  const { u } = layout;
+  const top = layout.logoBottom + 2 * u;
+  const bottom = layout.pillsTop - 4 * u;
+  const ratio = bun.naturalHeight / bun.naturalWidth;
+  const width = Math.min(74 * u, (bottom - top - 8 * u) / ratio);
+  const height = width * ratio;
   ctx.save();
-  ctx.translate(size.width / 2, size.height / 2 - 9 * u);
+  ctx.translate(size.width / 2, (top + bottom) / 2);
   ctx.rotate((-5 * Math.PI) / 180);
   ctx.drawImage(bun, -width / 2, -height / 2, width, height);
   ctx.restore();
 }
 
 function logo(ctx, image, u, top) {
-  const diameter = 17 * u;
+  const diameter = LOGO_SIZE * u;
   ctx.save();
   ctx.beginPath();
   ctx.arc(4 * u + diameter / 2, top + diameter / 2, diameter / 2, 0, Math.PI * 2);
   ctx.clip();
   ctx.drawImage(image, 4 * u, top, diameter, diameter);
   ctx.restore();
-}
-
-function chipRows(ctx, scores, u, maxWidth) {
-  ctx.font = `700 ${4.2 * u}px ${BODY}`;
-  const gap = 2 * u;
-  const rows = [[]];
-  let used = 0;
-  scores.forEach((score, index) => {
-    const label = `${score.label} ${number(score.value)}`;
-    const width = ctx.measureText(label).width + 5.6 * u + 0.5 * u;
-    if (rows[rows.length - 1].length > 0 && used + gap + width > maxWidth) {
-      rows.push([]);
-      used = 0;
-    }
-    rows[rows.length - 1].push({ label, width, index });
-    used += (used > 0 ? gap : 0) + width;
-  });
-  return rows;
 }
 
 function chip(ctx, item, u, x, y, height) {
@@ -158,18 +161,16 @@ function chip(ctx, item, u, x, y, height) {
   ctx.restore();
 }
 
-function chips(ctx, scores, u, bottom) {
-  const height = 4.2 * u * 1.45 + 2.8 * u + 0.5 * u;
-  const rows = chipRows(ctx, scores, u, 92 * u);
-  let y = bottom - height;
-  for (let r = rows.length - 1; r >= 0; r -= 1) {
-    let x = 4 * u;
-    for (const item of rows[r]) {
-      chip(ctx, item, u, x, y, height);
-      x += item.width + 2 * u;
-    }
-    y -= height + 2.5 * u;
-  }
+function chips(ctx, scores, layout) {
+  const { u } = layout;
+  ctx.font = `700 ${4.2 * u}px ${BODY}`;
+  let x = 4 * u;
+  scores.slice(0, PILLS).forEach((score, index) => {
+    const label = `${score.label} ${number(score.value)}`;
+    const item = { label, width: ctx.measureText(label).width + 6.1 * u, index };
+    chip(ctx, item, u, x, layout.pillsTop, PILL_HEIGHT * u);
+    x += item.width + 2 * u;
+  });
 }
 
 function band(ctx, facts, size, u, top) {
@@ -218,12 +219,10 @@ export function drawCard(canvas, { format, photo, placement, facts, assets: art 
     canvas.height = size.height;
   }
   const ctx = canvas.getContext('2d');
-  const u = size.width / 100;
-  const inset = size.safe * u;
+  const layout = cardLayout(format);
   ctx.clearRect(0, 0, size.width, size.height);
-  background(ctx, size, photo, placement, art.bun, u);
-  logo(ctx, art.logo, u, 4 * u + inset);
-  const bandTop = size.height - inset - BAND_HEIGHT * u;
-  chips(ctx, facts.scores, u, bandTop - 5.6 * u);
-  band(ctx, facts, size, u, bandTop);
+  background(ctx, size, photo, placement, art.bun, layout);
+  logo(ctx, art.logo, layout.u, 4 * layout.u + size.safe * layout.u);
+  chips(ctx, facts.scores, layout);
+  band(ctx, facts, size, layout.u, layout.bandTop);
 }

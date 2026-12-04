@@ -117,6 +117,10 @@ function security_data(): array
 function security_log(): array
 {
     $verdict = log_verify();
+    $head = $verdict['hel'] === true ? publish_heads(publish_file_head()) : null;
+    if ($head !== null) {
+        return security_row('logbog', false, 'Logbogen passer ikke med det, udgivelse ' . $head . ' har underskrevet');
+    }
     if ($verdict['hel'] === true) {
         return security_row('logbog', true, security_count((int) $verdict['antal'], 'linje', 'linjer') . ', kæden er hel');
     }
@@ -218,6 +222,8 @@ function security_published(): array
         $why = 'Filen er ældre end den seneste udgivelse';
     } elseif ($why === null && !$status['rod_db']) {
         $why = 'Filen passer ikke til udgivelsen i databasen';
+    } elseif ($why === null && $status['hoved'] !== null) {
+        $why = 'Logbogen passer ikke med det, udgivelse ' . $status['hoved'] . ' har underskrevet';
     }
     if ($why !== null) {
         return security_row('udgivelser', false, $why);

@@ -19,6 +19,7 @@ const TEXT = {
   ofte: 'For mange forsøg. Prøv igen om lidt.',
   net: 'Ingen forbindelse. Prøv igen.',
   ude: 'Du er logget ud. Log ind igen for at fortsætte.',
+  'ud-fejl': 'Du er ikke logget ud, for Studio svarede ikke. Genindlæs siden, og log ud igen.',
   'invit-fejl': 'Invitationen virker ikke. Den er brugt eller udløbet. Bed om en ny.',
   'invit-findes': 'Denne enhed har allerede en passkey til Studio. Log ind i stedet.',
 };
@@ -197,11 +198,21 @@ async function signIn() {
 async function signOut() {
   if (signingOut) return;
   signingOut = true;
+  let out = false;
   try {
     await post('ud');
-  } catch {}
+    out = true;
+  } catch (error) {
+    out = error instanceof ApiError && error.status === 401;
+  }
   guarded(lock);
-  location.replace(location.pathname);
+  guarded(update, { member: null, passkey: null, pending: 0, checks: null });
+  if (out) {
+    location.replace(location.pathname);
+    return;
+  }
+  signingOut = false;
+  showLogin('ud-fejl');
 }
 
 function onSignedOut() {

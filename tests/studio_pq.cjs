@@ -611,6 +611,61 @@ function checkImportMap() {
   );
 }
 
+function checkVendor() {
+  const realWork = path.join(root, '.tmp/studio-vendor');
+  if (!fs.existsSync(path.join(realWork, 'package-lock.json'))) {
+    check('vendor: the offline work folder exists', false);
+    return;
+  }
+  const top = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-vendor-test-'));
+  try {
+    const tool = path.join(top, 'studio/vendor.mjs');
+    const lockPath = path.join(top, 'studio/vendor.lock.json');
+    const work = path.join(top, '.tmp/studio-vendor');
+    fs.mkdirSync(path.join(top, 'studio'));
+    fs.copyFileSync(process.env.STUDIO_VENDOR_TOOL || path.join(root, 'studio/vendor.mjs'), tool);
+    fs.cpSync(realWork, work, {
+      recursive: true,
+      filter: source => !path.basename(source).startsWith('._'),
+    });
+    const lockText = fs.readFileSync(path.join(root, 'studio/vendor.lock.json'), 'utf8');
+    const run = () =>
+      spawnSync(process.execPath, [tool], {
+        encoding: 'utf8',
+        env: { ...process.env, npm_config_offline: 'true' },
+      });
+    fs.writeFileSync(lockPath, lockText);
+    const same = run();
+    check(
+      'vendor: a rerun offline gives the same lock',
+      same.status === 0 && fs.readFileSync(lockPath, 'utf8') === lockText,
+      same.stderr,
+    );
+    const changed = lockText.replace(/"sha384-[^"]+"/, `"sha384-${'A'.repeat(64)}"`);
+    fs.writeFileSync(lockPath, changed);
+    const refused = run();
+    check(
+      'vendor: a new lock that differs from the one on disk is refused and nothing is written',
+      refused.status !== 0 && fs.readFileSync(lockPath, 'utf8') === changed,
+      refused.stderr,
+    );
+    fs.writeFileSync(lockPath, lockText);
+    const packageLock = path.join(work, 'package-lock.json');
+    const lock = JSON.parse(fs.readFileSync(packageLock, 'utf8'));
+    lock.packages['node_modules/@noble/curves'].integrity =
+      `sha512-${Buffer.alloc(64).toString('base64')}`;
+    fs.writeFileSync(packageLock, JSON.stringify(lock));
+    const pinned = run();
+    check(
+      'vendor: every package is pinned, a changed curves integrity is refused',
+      pinned.status !== 0 && /curves integrity differs/.test(pinned.stderr),
+      pinned.stderr,
+    );
+  } finally {
+    fs.rmSync(top, { recursive: true, force: true });
+  }
+}
+
 function checkAgreement(results) {
   check(
     'engines: chromium native, webkit noble',
@@ -663,6 +718,7 @@ async function main() {
   };
   try {
     checkImportMap();
+    checkVendor();
     results.node = nodeRound(firstRound('node', results, []));
     await webkitFirst(server, results, report);
     await chromiumRun(server, results, report);

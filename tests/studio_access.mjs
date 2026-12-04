@@ -207,6 +207,17 @@ const refusalLines = () =>
       },
     ).stdout,
   );
+const sessionRows = () =>
+  Number(
+    spawnSync(
+      'php',
+      ['-r', 'require getenv("STUDIO_APP") . "/start.php"; echo db_run("SELECT COUNT(*) FROM session")->fetchColumn();'],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, STUDIO_DATA: data, STUDIO_APP: path.join(site, 'app') },
+      },
+    ).stdout,
+  );
 function invite(command, name) {
   const run = cli(command, name);
   const match = /#invit=([A-Za-z0-9_-]{43})\n/.exec(run.out);
@@ -705,6 +716,21 @@ try {
     writes.filter(status => status !== 200).length,
   );
   check('writes: another session still writes', otherWriter.status === 200, otherWriter.text);
+  for (let i = 0; i < 4; i++) await request('test-trin', { cookie: writer.cookie, body: { tal: i } });
+  const sessionsBefore = sessionRows();
+  const floodedOut = await request('ud', { cookie: writer.cookie });
+  check(
+    'writes: after 305 posts on one session ud answers 200 with Clear-Site-Data',
+    floodedOut.status === 200 &&
+      floodedOut.headers['clear-site-data'] === '"cache", "cookies", "storage"',
+    floodedOut.text,
+  );
+  check(
+    'writes: and the session row is gone',
+    sessionRows() === sessionsBefore - 1 &&
+      (await request('test-ind', { method: 'GET', cookie: writer.cookie })).status === 401,
+    sessionRows(),
+  );
   freshWindow();
   const invites = [];
   for (let i = 0; i < 11; i++)

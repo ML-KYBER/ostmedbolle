@@ -14,7 +14,7 @@ function failureText(error) {
 }
 
 function exportCard({ title, text, label, run }) {
-  const status = h('p.sub', { role: 'status', hidden: true });
+  const status = h('p.eksport-tekst', { role: 'status', hidden: true });
   const message = h('p.besked', { role: 'alert', hidden: true });
   const button = h(
     'button.btn.fuld',
@@ -41,7 +41,7 @@ function exportCard({ title, text, label, run }) {
   return h(
     'div.kort',
     h('div.kort-hoved', h('h2', title)),
-    h('div.stak', h('p.sub', text), button, status, message),
+    h('div.stak', h('p.eksport-tekst', text), h('div.stak', button, status, message)),
   );
 }
 
@@ -90,11 +90,11 @@ export function mount(root) {
     h('header.top.kun', h('a.rund', { href: '#mere', 'aria-label': 'Tilbage' }, icon('tilbage'))),
     h('h1', 'Eksport'),
     h(
-      'p.sub',
+      'p.eksport-tekst',
       'Hent alle anmeldelser til dit regneark eller den underskrevne fil, som kortet bygger på.',
     ),
     h(
-      'div.stak.papir-liste',
+      'div.eksport-liste',
       exportCard({
         title: 'Regneark',
         text: 'Alle anmeldelser, også de skjulte, som en CSV-fil til Excel eller Numbers.',

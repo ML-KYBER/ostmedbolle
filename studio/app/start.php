@@ -124,15 +124,15 @@ function handle_request(): never
         request_body(read_json_body());
     }
     $session = $route['needs'] === null ? null : session_require();
+    if ($route['needs'] === 'stepup') {
+        stepup_require();
+    }
     $key = $session === null ? client_key() : 'session|' . $session['id'];
     if ($route['limit'] !== null) {
         limit($route['limit'][0], $key, $route['limit'][1], $route['limit'][2]);
     }
-    if ($session !== null && $method === 'POST') {
+    if ($session !== null && $method === 'POST' && $name !== 'ud') {
         limit('skriv', $key, SESSION_WRITES, SESSION_WRITES_WINDOW);
-    }
-    if ($route['needs'] === 'stepup') {
-        stepup_require();
     }
     $result = ($route['run'])(body(), $session);
     if (!is_array($result)) {

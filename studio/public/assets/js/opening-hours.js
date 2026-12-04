@@ -237,7 +237,7 @@ export function hoursEditor({ value, onChange }) {
 
   function render() {
     const chips = h(
-      'div.chips',
+      'div.chips.tider-valg',
       MODES.map(([key, label]) =>
         h(
           'button.chip',

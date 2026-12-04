@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 const SCHEMA = [
     'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v BLOB NOT NULL)',
@@ -18,13 +18,19 @@ const SCHEMA = [
     'CREATE TABLE IF NOT EXISTS besoeg (id TEXT PRIMARY KEY, sted TEXT NOT NULL REFERENCES sted (id), uid TEXT NOT NULL UNIQUE, dato BLOB, bolle BLOB, smor BLOB, ost BLOB, kaffe BLOB, sodt BLOB, ostetype BLOB, pris BLOB, pris_kit BLOB, link BLOB, note BLOB, skjult INTEGER NOT NULL DEFAULT 0, slettet INTEGER, rev INTEGER NOT NULL DEFAULT 1, oprettet INTEGER NOT NULL, aendret INTEGER NOT NULL)',
     'CREATE INDEX IF NOT EXISTS besoeg_sted ON besoeg (sted)',
     'CREATE TABLE IF NOT EXISTS kladde (id TEXT PRIMARY KEY, medlem TEXT NOT NULL REFERENCES medlem (id), boks BLOB NOT NULL, rev INTEGER NOT NULL DEFAULT 1, aendret INTEGER NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS e2e (passkey TEXT PRIMARY KEY REFERENCES passkey (id) ON DELETE CASCADE, x BLOB NOT NULL, k BLOB NOT NULL, sk BLOB NOT NULL, hold BLOB, hold_nr INTEGER, oprettet INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS e2e (passkey TEXT PRIMARY KEY REFERENCES passkey (id) ON DELETE CASCADE, x BLOB NOT NULL, k BLOB NOT NULL, sk BLOB NOT NULL, hold BLOB, hold_nr INTEGER, oprettet INTEGER NOT NULL, aftryk BLOB)',
     'CREATE TABLE IF NOT EXISTS hold (nr INTEGER PRIMARY KEY, ed BLOB NOT NULL, ml BLOB NOT NULL, medlem TEXT NOT NULL REFERENCES medlem (id), oprettet INTEGER NOT NULL)',
     'CREATE TABLE IF NOT EXISTS aendring (id TEXT PRIMARY KEY, medlem TEXT NOT NULL REFERENCES medlem (id), tid INTEGER NOT NULL, tabel TEXT NOT NULL, raekke TEXT NOT NULL, foer BLOB, fortrudt INTEGER)',
     'CREATE INDEX IF NOT EXISTS aendring_raekke ON aendring (tabel, raekke)',
     'CREATE TABLE IF NOT EXISTS kandidat (id TEXT PRIMARY KEY, nr INTEGER NOT NULL, tid INTEGER NOT NULL, rod TEXT NOT NULL, log TEXT NOT NULL, udloeber INTEGER NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS udgivelse (nr INTEGER PRIMARY KEY, tid INTEGER NOT NULL, medlem TEXT NOT NULL REFERENCES medlem (id), rod TEXT NOT NULL, noegle INTEGER NOT NULL, antal INTEGER NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS logbog (nr INTEGER PRIMARY KEY, tid INTEGER NOT NULL, medlem TEXT REFERENCES medlem (id), art TEXT NOT NULL, tekst BLOB NOT NULL, kaede TEXT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS udgivelse (nr INTEGER PRIMARY KEY, tid INTEGER NOT NULL, medlem TEXT NOT NULL REFERENCES medlem (id), rod TEXT NOT NULL, noegle INTEGER NOT NULL, antal INTEGER NOT NULL, log TEXT)',
+    'CREATE TABLE IF NOT EXISTS logbog (nr INTEGER PRIMARY KEY, tid INTEGER NOT NULL, medlem TEXT REFERENCES medlem (id), art TEXT NOT NULL, tekst BLOB NOT NULL, kaede TEXT NOT NULL, aaben TEXT)',
+];
+
+const SCHEMA_UPGRADE = [
+    'ALTER TABLE e2e ADD COLUMN aftryk BLOB',
+    'ALTER TABLE udgivelse ADD COLUMN log TEXT',
+    'ALTER TABLE logbog ADD COLUMN aaben TEXT',
 ];
 
 const SEALED_COLUMNS = [
@@ -35,7 +41,7 @@ const SEALED_COLUMNS = [
     'sted' => ['id', ['slug', 'navn', 'by', 'lat', 'lon', 'bun', 't', 'web', 'menu', 'lukket']],
     'besoeg' => ['id', ['dato', 'bolle', 'smor', 'ost', 'kaffe', 'sodt', 'ostetype', 'pris', 'pris_kit', 'link', 'note']],
     'kladde' => ['id', ['boks']],
-    'e2e' => ['passkey', ['x', 'k', 'sk', 'hold']],
+    'e2e' => ['passkey', ['x', 'k', 'sk', 'hold', 'aftryk']],
     'hold' => ['nr', ['ed', 'ml']],
     'aendring' => ['id', ['foer']],
     'logbog' => ['nr', ['tekst']],
@@ -97,7 +103,7 @@ function db(): PDO
     if (!schema_ready($conn)) {
         setup_lock(static function () use ($conn): void {
             if (!schema_ready($conn)) {
-                schema_create($conn);
+                schema_stored($conn) === 1 ? schema_upgrade($conn) : schema_create($conn);
             }
         });
     }
@@ -116,10 +122,57 @@ function schema_ready(PDO $conn): bool
         return false;
     }
     key_use(schema_key_version($blob));
-    if (open_sealed('meta', 'v', 'schema', $blob) !== SCHEMA_VERSION) {
+    $version = open_sealed('meta', 'v', 'schema', $blob);
+    if ($version === 1) {
+        return false;
+    }
+    if ($version !== SCHEMA_VERSION) {
         throw new RuntimeException('skema');
     }
     return true;
+}
+
+function schema_stored(PDO $conn): ?int
+{
+    try {
+        $blob = $conn->query("SELECT v FROM meta WHERE k = 'schema'")->fetchColumn();
+    } catch (PDOException) {
+        return null;
+    }
+    if ($blob === false) {
+        return null;
+    }
+    key_use(schema_key_version($blob));
+    $version = open_sealed('meta', 'v', 'schema', $blob);
+    return is_int($version) ? $version : null;
+}
+
+function schema_upgrade(PDO $conn): void
+{
+    $conn->exec('BEGIN IMMEDIATE');
+    try {
+        foreach (SCHEMA_UPGRADE as $statement) {
+            $conn->exec($statement);
+        }
+        $previous = str_repeat("\0", 32);
+        $update = $conn->prepare('UPDATE logbog SET aaben = ? WHERE nr = ?');
+        foreach ($conn->query('SELECT nr, tid, medlem, art, tekst FROM logbog ORDER BY nr')->fetchAll() as $row) {
+            $text = open_sealed('logbog', 'tekst', (string) $row['nr'], $row['tekst']);
+            if (!is_string($text)) {
+                throw new RuntimeException('skema');
+            }
+            $open = log_open_link($previous, (int) $row['nr'], (int) $row['tid'], $row['medlem'], (string) $row['art'], $text);
+            $update->execute([$open, $row['nr']]);
+            $previous = hex2bin($open);
+        }
+        $schema = $conn->prepare("UPDATE meta SET v = ? WHERE k = 'schema'");
+        $schema->bindValue(1, seal('meta', 'v', 'schema', SCHEMA_VERSION), PDO::PARAM_LOB);
+        $schema->execute();
+        $conn->exec('COMMIT');
+    } catch (Throwable $e) {
+        $conn->exec('ROLLBACK');
+        throw $e;
+    }
 }
 
 function schema_key_version(mixed $blob): int

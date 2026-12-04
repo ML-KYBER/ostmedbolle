@@ -1,0 +1,92 @@
+.pinvaelger,
+.forhaandskort {
+  min-width: 0;
+}
+.kortramme {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+}
+.kortflade {
+  width: 100%;
+  height: clamp(14rem, 68cqi, 26rem);
+}
+.kortkilde {
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.35rem;
+  z-index: 2;
+  margin: 0;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  border-radius: 0.6rem;
+}
+.kortkilde a {
+  color: inherit;
+}
+.kortbesked {
+  margin: 0;
+  font-weight: 700;
+}
+.kortbesked:empty {
+  display: none;
+}
+.uden-kort .kortramme {
+  display: none;
+}
+.pin-knap {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.pin-knap.flytter {
+  cursor: grabbing;
+}
+.pin-knap img {
+  position: absolute;
+  bottom: calc(50% + 0.45rem);
+  left: 50%;
+  width: 2.7rem;
+  height: auto;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px 2px rgb(43 29 20 / 0.35));
+  pointer-events: none;
+}
+.pin-knap::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin: -0.425rem 0 0 -0.425rem;
+  content: '';
+  background: var(--orange);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.pin-knap:focus-visible {
+  outline: none;
+}
+.pin-knap:focus-visible::after {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 5px var(--ink);
+}
+.forhaandskort-kort {
+  margin-top: 0.8rem;
+}
+.forhaandskort-kort .btn {
+  margin-bottom: 0.6rem;
+}

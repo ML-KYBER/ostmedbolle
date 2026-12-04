@@ -13,6 +13,12 @@ const PACKAGES = {
 const EXPECTED = {
   '@noble/post-quantum':
     'sha512-+P9981IiAnVh+rmcubozzVwrEy3XsN/tMhTnvsjV9VDaYpOnNCqWqKo2FLWxbu92YHfjGIlE5XnW175UK+ln+Q==',
+  '@noble/curves':
+    'sha512-P4/62zrgfH33CneE3Dn4WhJVA22YUU0eR51wKIan4NVRvwsA0YnPTwWGpNbpuacSujmSFLvyzpyuR30+fbq2Ew==',
+  '@noble/hashes':
+    'sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==',
+  '@noble/ciphers':
+    'sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw==',
 };
 const ENTRIES = ['@noble/post-quantum/ml-kem.js', '@noble/post-quantum/ml-dsa.js'];
 const LICENCES = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'LICENCE'];
@@ -75,7 +81,7 @@ function lockedPackages() {
     if (!/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(found[name].integrity ?? '')) {
       stop(`${name} has no sha512 integrity in the lockfile`);
     }
-    if (EXPECTED[name] && found[name].integrity !== EXPECTED[name]) {
+    if (found[name].integrity !== EXPECTED[name]) {
       stop(`${name} integrity differs from the pinned value`);
     }
     if (installedVersion(name) !== version) stop(`${name} ${version} is not installed`);
@@ -185,11 +191,10 @@ function licence(name) {
   return file;
 }
 
-function write(file, data, written) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, data);
+function plan(file, data, written, outputs) {
   const relative = path.relative(targetDir, file).split(path.sep).join('/');
   written[relative] = sri(data);
+  outputs.push([file, data]);
 }
 
 function removeStale(written) {
@@ -206,20 +211,32 @@ if (!installed()) install();
 const packages = lockedPackages();
 const reached = walk();
 const written = {};
+const outputs = [];
 const used = new Set();
 for (const [file, entry] of reached) {
   const { out, text } = rewrite(file, entry);
-  write(out, text, written);
+  plan(out, text, written, outputs);
   used.add(packageOf(file).name);
 }
 for (const name of [...used].sort()) {
-  write(
+  plan(
     path.join(targetDir, name.slice('@noble/'.length), 'LICENSE'),
     fs.readFileSync(licence(name)),
     written,
+    outputs,
   );
 }
-removeStale(written);
 const files = Object.fromEntries(Object.entries(written).sort(([a], [b]) => (a < b ? -1 : 1)));
-fs.writeFileSync(lockFile, `${JSON.stringify({ packages, files }, null, 2)}\n`);
+const lockText = `${JSON.stringify({ packages, files }, null, 2)}\n`;
+if (fs.existsSync(lockFile) && fs.readFileSync(lockFile, 'utf8') !== lockText) {
+  stop(
+    'the new lock differs from vendor.lock.json; nothing written. Remove the lock on purpose to accept new files',
+  );
+}
+for (const [file, data] of outputs) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, data);
+}
+removeStale(written);
+fs.writeFileSync(lockFile, lockText);
 console.log(`vendor: ${Object.keys(files).length} files from ${[...used].sort().join(', ')}`);

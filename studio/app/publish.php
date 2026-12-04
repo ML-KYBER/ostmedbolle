@@ -102,7 +102,7 @@ function publish_start(string $member): array
         $leaves = public_leaves();
         $root = bin2hex(merkle_root(array_map('merkle_leaf_hash', $leaves)));
         $nr = publish_last_nr() + 1;
-        $log = log_head();
+        $log = log_open_head();
         db_run('INSERT INTO kandidat (id, nr, tid, rod, log, udloeber) VALUES (?, ?, ?, ?, ?, ?)', [random_id(), $nr, $time, $root, $log, $time + PUBLISH_CANDIDATE_SECONDS]);
         return ['nr' => $nr, 'tid' => $time, 'noegle' => $team['nr'], 'log' => $log, 'blade' => $leaves];
     });
@@ -192,10 +192,10 @@ function publish_finish(array $input, string $member): array
         $leaves = public_leaves();
         $hashes = array_map('merkle_leaf_hash', $leaves);
         $current = publish_team();
-        if (!hash_equals($snapshot['rod'], bin2hex(merkle_root($hashes))) || publish_last_nr() + 1 !== $snapshot['nr'] || $current === null || $current['nr'] !== $snapshot['noegle']) {
+        if (!hash_equals($snapshot['rod'], bin2hex(merkle_root($hashes))) || publish_last_nr() + 1 !== $snapshot['nr'] || $current === null || $current['nr'] !== $snapshot['noegle'] || !hash_equals($snapshot['log'], log_open_head())) {
             fail(409, 'rev');
         }
-        db_run('INSERT INTO udgivelse (nr, tid, medlem, rod, noegle, antal) VALUES (?, ?, ?, ?, ?, ?)', [$snapshot['nr'], $snapshot['tid'], $member, $snapshot['rod'], $snapshot['noegle'], count($leaves)]);
+        db_run('INSERT INTO udgivelse (nr, tid, medlem, rod, noegle, antal, log) VALUES (?, ?, ?, ?, ?, ?, ?)', [$snapshot['nr'], $snapshot['tid'], $member, $snapshot['rod'], $snapshot['noegle'], count($leaves), $snapshot['log']]);
         publish_mark_places($leaves, now());
         log_append('udgiv', $member, ['nr' => $snapshot['nr'], 'antal' => count($leaves), 'rod' => $snapshot['rod']]);
         publish_derived($leaves);

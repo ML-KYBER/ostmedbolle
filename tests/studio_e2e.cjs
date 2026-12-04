@@ -192,6 +192,15 @@ async function main() {
     return { code: run.status, out: run.stdout ?? '' };
   };
   const inviteCode = (...args) => /#invit=([A-Za-z0-9_-]{43})/.exec(cli(...args).out)?.[1];
+  const php = (code, ...args) =>
+    spawnSync(
+      'php',
+      ['-r', 'require getenv("STUDIO_APP") . "/start.php"; ' + code, '--', ...args],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, STUDIO_DATA: data, STUDIO_APP: path.join(site, 'app') },
+      },
+    ).stdout ?? '';
 
   const record = {
     bodies: [],
@@ -287,6 +296,7 @@ async function main() {
       join,
       cli,
       inviteCode,
+      php,
       advance,
       stateOf,
       waitState,
@@ -926,6 +936,206 @@ async function run(t) {
   );
   check('no PRF: never in mangler', (await call(pA, 'noegler')).body.mangler?.length === 0);
 
+  const codeD = t.inviteCode('inviter-enhed', 'Test B');
+  const pD = await t.open('D');
+  await t.join(pD, codeD);
+  const waitingD = await t.waitState(pD, state => state.reason === 'venter');
+  check('attack a: a new device waits', waitingD.reason === 'venter', JSON.stringify(waitingD));
+  const passkeyD = (await call(pD, 'mig')).body.passkey?.id;
+  const thiefStep = pA.evaluate(() => import('/assets/js/sign-in.js').then(m => m.stepUp()));
+  await faceId(pA);
+  await thiefStep;
+  const targetD = (await call(pA, 'noegler')).body.mangler?.find(item => item.passkey === passkeyD);
+  const thiefSecret = randomBytes(32);
+  const thiefWrap = ref.wrap(
+    thiefSecret,
+    { x: buf(targetD?.x ?? ''), k: buf(targetD?.k ?? '') },
+    ref.aad.hold(1, passkeyD),
+  );
+  const thiefGrant = await call(pA, 'hold-pak', {
+    hold_nr: 1,
+    pakker: [{ passkey: passkeyD, hold: thiefWrap.toString('base64url') }],
+  });
+  check('attack a: the thief grants a secret of his own', thiefGrant.status === 200);
+  const fooling = pD.evaluate(() => import('/assets/js/sign-in.js').then(m => m.stepUp()));
+  await faceId(pD);
+  await fooling;
+  const fooledD = await t.waitState(
+    pD,
+    state => state.reason === 'falsk' || state.locked === false,
+  );
+  check(
+    'attack a: the device refuses the false team key and stays locked',
+    fooledD.locked === true && fooledD.reason === 'falsk',
+    JSON.stringify(fooledD),
+  );
+  const sealD = await keys(pD, m =>
+    m.keys.sealDraft('1'.repeat(32), { x: 1 }).then(
+      () => 'sealed',
+      error => `${error.code} ${error.reason}`,
+    ),
+  );
+  check('attack a: no draft is sealed under the false key', sealD === 'laast falsk', sealD);
+  check(
+    'attack a: the device hands the wrap back',
+    sent('D', 'hold-retur').length === 1 && (await call(pD, 'noegler')).body.min?.hold === null,
+  );
+  check(
+    'attack a: and shows up in mangler again',
+    (await call(pA, 'noegler')).body.mangler?.some(item => item.passkey === passkeyD) === true,
+  );
+  check('attack a: the hand-back is a noegle line', /noegle/.test(t.cli('logbog', 'vis', '3').out));
+  const regrant = pA.evaluate(
+    id => import('/assets/js/e2e-keys.js').then(m => m.grant(id)),
+    passkeyD,
+  );
+  await faceId(pA);
+  check('attack a: the device can be granted again', (await regrant) === true);
+  const unlockD = pD.evaluate(() => import('/assets/js/sign-in.js').then(m => m.stepUp()));
+  await faceId(pD);
+  await unlockD;
+  const openedD = await t.waitState(pD, state => state.locked === false);
+  check('attack a: after a true grant the device opens', openedD.locked === false);
+  const readByD = await keys(
+    pD,
+    async (m, id) => {
+      const { kladder } = await m.api.get('kladder');
+      const row = kladder.find(item => item.id === id);
+      return row ? m.keys.openDraft(id, row.boks) : null;
+    },
+    draftId,
+  );
+  check(
+    'attack a: and reads the team draft',
+    JSON.stringify(readByD) === JSON.stringify(draftValue),
+  );
+  check('pin: written once, after the first good unlock', sent('D', 'aftryk-gem').length === 1);
+  const signaturD = (await call(pD, 'noegler')).body.signatur;
+  const printD = ref.teamPrint(buf(signaturD.ed), buf(signaturD.ml)).subarray(0, 8).toString('hex');
+  const shownD = await keys(pD, m => m.keys.pinnedKeys()?.aftryk ?? null);
+  check(
+    'pin: 16 hex characters in groups of four, from the public keys',
+    shownD === printD.replace(/(.{4})(?=.)/g, '$1 '),
+    shownD,
+  );
+  const thiefTeam = ref.teamKeys(thiefSecret);
+  const emptyRoot = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+  const fakeTime = '2026-12-04T00:00:00Z';
+  const fakeMessage = ['bmo-studio/v1/udgivet', '1', fakeTime, '1', emptyRoot, '0'.repeat(64)].join(
+    '\n',
+  );
+  const fakeFile = JSON.stringify({
+    v: 1,
+    nr: 1,
+    tid: fakeTime,
+    noegle: 1,
+    rod: emptyRoot,
+    log: '0'.repeat(64),
+    sig: {
+      ed25519: ref.edSign(thiefTeam.edSeed, fakeMessage).toString('base64url'),
+      mldsa87: ref.dsaSign(thiefTeam.mlSeed, fakeMessage).toString('base64url'),
+    },
+    hash: [],
+    blade: [],
+  });
+  const fakeCheck = await pD.evaluate(
+    ([text, given]) =>
+      import('/assets/js/publish.js')
+        .then(m => m.verifySnapshot(text, given))
+        .then(r => r.fejl ?? 'ok'),
+    [
+      fakeFile,
+      {
+        nr: 1,
+        ed: thiefTeam.edPublic.toString('base64url'),
+        ml: thiefTeam.mlPublic.toString('base64url'),
+      },
+    ],
+  );
+  check(
+    'pin: verifySnapshot refuses keys other than the pinned ones',
+    fakeCheck === 'noegle',
+    fakeCheck,
+  );
+  const originalEd = t.php(
+    'echo base64_encode(db_run("SELECT ed FROM hold WHERE nr = 1")->fetchColumn());',
+  );
+  t.php(
+    'tx(static fn () => db_run("UPDATE hold SET ed = ? WHERE nr = 1", [seal("hold", "ed", "1", $argv[1])]));',
+    thiefTeam.edPublic.toString('base64url'),
+  );
+  await pD.reload();
+  await pD.waitForSelector('body[data-klar]', { timeout: 10000 });
+  const swapUnlock = pD.evaluate(() => import('/assets/js/sign-in.js').then(m => m.stepUp()));
+  await faceId(pD);
+  await swapUnlock;
+  const swappedD = await t.waitState(
+    pD,
+    state => state.reason === 'aftryk' || state.locked === false,
+  );
+  check(
+    'attack b: a swapped public key row makes a pinned device refuse',
+    swappedD.locked === true && swappedD.reason === 'aftryk',
+    JSON.stringify(swappedD),
+  );
+  check('attack b: and it keeps its wrap', sent('D', 'hold-retur').length === 1);
+  t.php(
+    'tx(static fn () => db_run("UPDATE hold SET ed = ? WHERE nr = 1", [base64_decode($argv[1])]));',
+    originalEd,
+  );
+
+  const draftRev = (await call(pA, 'kladder')).body.kladder?.find(item => item.id === draftId)?.rev;
+  t.advance(301);
+  const overOther = await call(pB, 'kladde-gem', { id: draftId, rev: draftRev, boks: saved.boks });
+  check(
+    "drafts: saving over another member's draft with a stale Face ID is 403 trin",
+    overOther.status === 403 && overOther.body.fejl === 'trin',
+    JSON.stringify(overOther),
+  );
+  const memberB = (await call(pB, 'mig')).body.medlem?.id;
+  const ownBefore = (await call(pB, 'kladder')).body.kladder?.filter(
+    item => item.medlem === memberB,
+  ).length;
+  const capIds = Array.from({ length: 101 - (ownBefore ?? 0) }, () =>
+    randomBytes(16).toString('hex'),
+  );
+  const capReplies = await pB.evaluate(
+    async ([ids, boks]) => {
+      const out = [];
+      for (const id of ids) {
+        const reply = await fetch('/api.php?h=kladde-gem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, rev: 0, boks }),
+        });
+        out.push(`${reply.status} ${(await reply.json()).fejl ?? ''}`.trim());
+      }
+      return out;
+    },
+    [capIds, saved.boks],
+  );
+  check(
+    'drafts: 100 per member, the next save is 409 fuld',
+    capReplies.slice(0, -1).every(item => item === '200') && capReplies.at(-1) === '409 fuld',
+    capReplies.slice(-3).join(','),
+  );
+  const freshB = pB.evaluate(() => import('/assets/js/sign-in.js').then(m => m.stepUp()));
+  await faceId(pB);
+  await freshB;
+  const freed = await call(pB, 'kladde-slet', { id: capIds[0] });
+  const afterFree = await call(pB, 'kladde-gem', { id: capIds.at(-1), rev: 0, boks: saved.boks });
+  check(
+    'drafts: a deleted draft frees its place under the cap',
+    freed.status === 200 && afterFree.status === 200,
+    JSON.stringify(afterFree),
+  );
+  const overFresh = await call(pB, 'kladde-gem', { id: draftId, rev: draftRev, boks: saved.boks });
+  check(
+    "drafts: with a fresh Face ID another member's draft can be saved",
+    overFresh.status === 200,
+    JSON.stringify(overFresh),
+  );
+
   await pause(300);
   const leaksFound = leaks(record, ref, [
     secretSeen,
@@ -964,6 +1174,25 @@ async function run(t) {
   if (record.errors.length > mine.length)
     console.log(`note: page errors from other modules: ${record.errors.length - mine.length}`);
   check('logbog: the chain verifies', t.cli('logbog', 'tjek').code === 0);
+  const deviceLines = JSON.parse(
+    t.php(
+      'echo json_encode(array_values(array_filter(log_lines(null, 100), static fn (array $l): bool => $l["art"] === "noegle" && !isset($l["tekst"]["hold"]))));',
+    ) || '[]',
+  );
+  const printA = createHash('sha256')
+    .update(Buffer.concat([buf(noeglerA.x ?? ''), buf(noeglerA.k ?? '')]))
+    .digest('hex')
+    .slice(0, 16);
+  check(
+    'logbog: a new device key is a noegle line with the member, the passkey and its fingerprint',
+    deviceLines.some(
+      line =>
+        line.tekst?.passkey === passkeyA &&
+        line.tekst.aftryk === printA &&
+        line.medlem === meA.medlem?.id,
+    ) && deviceLines.length >= 3,
+    JSON.stringify(deviceLines).slice(0, 300),
+  );
   check(
     'logbog: the team key and the grant are lines',
     (t.cli('logbog', 'vis', '200').out.match(/noegle/g) ?? []).length >= 2,

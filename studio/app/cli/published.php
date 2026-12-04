@@ -60,6 +60,10 @@ return [
                 echo 'Roden er ikke den, databasen har for udgivelse ' . $check['nr'] . ".\n";
                 $good = false;
             }
+            if ($status['hoved'] !== null) {
+                echo 'Logbogen passer ikke med det hoved, udgivelse ' . $status['hoved'] . " har underskrevet. Den er ændret bagefter.\n";
+                $good = false;
+            }
             echo $good ? "Alt passer.\n" : "Filen er ikke i orden.\n";
             return $good ? 0 : 1;
         },

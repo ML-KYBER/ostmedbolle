@@ -54,3 +54,37 @@
   border-radius: 50%;
   box-shadow: 2px 2px 0 var(--ink);
 }
+.ig-to .knapper .btn {
+  min-height: 3.5rem;
+}
+[data-skaerm='eksport'] {
+  container-type: inline-size;
+}
+[data-skaerm='eksport'] > .eksport-tekst {
+  margin-bottom: 1.1rem;
+}
+.eksport-tekst {
+  font-size: 1rem;
+  color: var(--ink);
+}
+.eksport-liste {
+  display: grid;
+  gap: 1.2rem;
+}
+.eksport-liste > * {
+  min-width: 0;
+}
+.eksport-liste .kort {
+  display: flex;
+  flex-direction: column;
+}
+.eksport-liste .kort > .stak {
+  flex: 1;
+  grid-template-rows: 1fr auto;
+}
+@container (min-width: 40rem) {
+  .eksport-liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 64rem;
+  }
+}

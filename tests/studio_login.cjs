@@ -221,17 +221,47 @@ async function main() {
     check('reload: stays logged in', (await page.getAttribute('body', 'data-vis')) === 'app');
 
     const logoutLink = page.locator('#medlem-chip a[href="#login"]');
+    const clickLogout = async () => {
+      if ((await logoutLink.count()) > 0) await logoutLink.click();
+      else {
+        console.log('note: no member chip, logout through a synthetic #login link');
+        await page.evaluate(() => {
+          const link = document.createElement('a');
+          link.href = '#login';
+          document.body.append(link);
+          link.click();
+        });
+      }
+    };
+    const failedOut = url => url.searchParams.get('h') === 'ud';
+    await page.route(failedOut, route =>
+      route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: '{"ok":false,"fejl":"server"}',
+      }),
+    );
+    await clickLogout();
+    const saidSo = await page
+      .waitForSelector('#login[data-tilstand="ud-fejl"]', { timeout: 10000 })
+      .then(() => true)
+      .catch(() => false);
+    check(
+      'logout: a failed ud says so plainly and leaves the app',
+      saidSo &&
+        (await page.getAttribute('body', 'data-vis')) === 'login' &&
+        /ikke logget ud/.test(await page.textContent('#ind-besked')),
+      await page.textContent('#ind-besked'),
+    );
+    await page.unroute(failedOut);
+    await page.reload();
+    await page.waitForSelector('body[data-klar]', { timeout: 10000 });
+    check(
+      'logout: after a failed ud the session is still there, as the message said',
+      (await page.getAttribute('body', 'data-vis')) === 'app',
+    );
     const navigation = page.waitForNavigation({ timeout: 15000 });
-    if ((await logoutLink.count()) > 0) await logoutLink.click();
-    else {
-      console.log('note: no member chip, logout through a synthetic #login link');
-      await page.evaluate(() => {
-        const link = document.createElement('a');
-        link.href = '#login';
-        document.body.append(link);
-        link.click();
-      });
-    }
+    await clickLogout();
     await navigation;
     await page.waitForSelector('body[data-klar]', { timeout: 10000 });
     check(

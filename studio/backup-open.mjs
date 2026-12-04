@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const MAGIC = Buffer.from('BMOS\x01', 'latin1');
 const BOX = 1661;
@@ -190,6 +191,29 @@ function checked(found, name) {
   return manifest;
 }
 
+function headMatches(folder, manifest) {
+  const zero = '0'.repeat(64);
+  let line;
+  try {
+    const file = pathToFileURL(path.join(folder, 'studio.sqlite'));
+    file.searchParams.set('immutable', '1');
+    const db = new DatabaseSync(file, { readOnly: true });
+    try {
+      line = db.prepare('SELECT nr, kaede, aaben FROM logbog ORDER BY nr DESC LIMIT 1').get();
+    } finally {
+      db.close();
+    }
+  } catch {
+    return false;
+  }
+  const head = line ?? { nr: 0, kaede: zero, aaben: zero };
+  return (
+    manifest.logbog?.nr === head.nr &&
+    manifest.logbog.kaede === head.kaede &&
+    manifest.logbog.aaben === head.aaben
+  );
+}
+
 function writeOut(folder, found) {
   fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
   fs.chmodSync(folder, 0o700);
@@ -212,6 +236,11 @@ try {
   const found = entries(pull(unwrap(box, key, name), ad, rest));
   const manifest = checked(found, name);
   writeOut(path.resolve(target), found);
+  if (!headMatches(path.resolve(target), manifest)) {
+    throw new Refused(
+      'Logbogen i databasen passer ikke med backuppens indholdsliste. Stol ikke på kopien.',
+    );
+  }
   const files = [...found.keys()].filter(item => item !== 'manifest.json');
   console.log(`Backuppen er åben: ${name}, lavet ${manifest.tid}.`);
   console.log(

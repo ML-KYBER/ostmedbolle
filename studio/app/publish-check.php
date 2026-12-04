@@ -48,7 +48,7 @@ function publish_verify(string $text, array $team): array
     if (!publish_shape($file)) {
         return ['fejl' => 'format'] + $result;
     }
-    $result = ['nr' => $file['nr'], 'tid' => $file['tid'], 'noegle' => $file['noegle'], 'rod' => $file['rod'], 'antal' => count($file['blade'])] + $result;
+    $result = ['nr' => $file['nr'], 'tid' => $file['tid'], 'noegle' => $file['noegle'], 'rod' => $file['rod'], 'log' => $file['log'], 'antal' => count($file['blade'])] + $result;
     if ($file['noegle'] !== $team['nr']) {
         return ['fejl' => 'noegle'] + $result;
     }
@@ -79,10 +79,44 @@ function publish_verify(string $text, array $team): array
     return $result;
 }
 
+function publish_file_head(): ?array
+{
+    $text = publish_read();
+    $file = $text === null ? null : json_decode($text, true, 64);
+    return publish_shape($file) ? ['nr' => $file['nr'], 'log' => $file['log']] : null;
+}
+
+function publish_heads(?array $file): ?int
+{
+    $lines = [];
+    foreach (db_run("SELECT nr, tekst FROM logbog WHERE art = 'udgiv' ORDER BY nr")->fetchAll() as $row) {
+        $text = log_text($row);
+        $detail = $text === null ? null : json_decode($text, true, 64);
+        if (is_array($detail) && is_int($detail['nr'] ?? null) && !isset($lines[$detail['nr']])) {
+            $lines[$detail['nr']] = (int) $row['nr'];
+        }
+    }
+    foreach (db_run('SELECT nr, log FROM udgivelse ORDER BY nr')->fetchAll() as $row) {
+        $nr = (int) $row['nr'];
+        $signed = [$row['log']];
+        if ($file !== null && $file['nr'] === $nr) {
+            $signed[] = $file['log'];
+        }
+        $line = $lines[$nr] ?? null;
+        $before = $line === null ? false : ($line === 1 ? str_repeat('0', 64) : db_run('SELECT aaben FROM logbog WHERE nr = ?', [$line - 1])->fetchColumn());
+        foreach ($signed as $head) {
+            if (!is_string($before) || !is_string($head) || !hash_equals($before, $head)) {
+                return $nr;
+            }
+        }
+    }
+    return null;
+}
+
 function publish_status(): array
 {
     $latest = db_run('SELECT nr, rod FROM udgivelse ORDER BY nr DESC LIMIT 1')->fetch();
-    $status = ['db' => $latest === false ? 0 : (int) $latest['nr'], 'fil' => false, 'tjek' => null, 'aeldre' => false, 'rod_db' => true];
+    $status = ['db' => $latest === false ? 0 : (int) $latest['nr'], 'fil' => false, 'tjek' => null, 'aeldre' => false, 'rod_db' => true, 'hoved' => publish_heads(null)];
     $text = publish_read();
     if ($text === null) {
         return $status;
@@ -94,6 +128,9 @@ function publish_status(): array
     }
     $check = publish_verify($text, $team);
     $status['tjek'] = $check;
+    if ($check['fejl'] === null) {
+        $status['hoved'] = publish_heads(['nr' => $check['nr'], 'log' => $check['log']]);
+    }
     if ($check['nr'] !== null) {
         $status['aeldre'] = $check['nr'] < $status['db'];
         $row = db_run('SELECT rod FROM udgivelse WHERE nr = ?', [$check['nr']])->fetch();

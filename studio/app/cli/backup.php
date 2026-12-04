@@ -63,9 +63,9 @@ $snapshot = static function (string $copy): array {
     if ($conn->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') {
         throw new RuntimeException('kopi');
     }
-    $head = $conn->query('SELECT nr, kaede FROM logbog ORDER BY nr DESC LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+    $head = $conn->query('SELECT nr, kaede, aaben FROM logbog ORDER BY nr DESC LIMIT 1')->fetch(PDO::FETCH_ASSOC);
     $conn = null;
-    return $head === false ? ['nr' => 0, 'kaede' => str_repeat('0', 64)] : ['nr' => (int) $head['nr'], 'kaede' => (string) $head['kaede']];
+    return $head === false ? ['nr' => 0, 'kaede' => str_repeat('0', 64), 'aaben' => str_repeat('0', 64)] : ['nr' => (int) $head['nr'], 'kaede' => (string) $head['kaede'], 'aaben' => (string) $head['aaben']];
 };
 
 $entries = static function (string $copy): array {

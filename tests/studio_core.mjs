@@ -206,6 +206,20 @@ try {
     schema.raekker?.[0]?.s === 1 && schema.raekker?.[0]?.t === 16,
     schema,
   );
+  const oldData = tempDir('studio-core-skema-');
+  const downgraded = driver(oldData, 'skema-1');
+  const upgraded = driver(oldData, 'skema-op');
+  check(
+    'schema: a version 1 database is brought to version 2 in one step, both chains whole',
+    downgraded.ok === true &&
+      upgraded.skema === 2 &&
+      upgraded.kolonner === true &&
+      upgraded.aabne === 3 &&
+      upgraded.hel === true &&
+      upgraded.ny === 4 &&
+      upgraded.stadig === true,
+    { downgraded, upgraded },
+  );
   const modes = [];
   const walk = dir => {
     modes.push([dir, fs.statSync(dir).mode & 0o777]);
@@ -682,6 +696,20 @@ try {
     'logbog: the next hour writes refusals again',
     nextHour.linjer === 66 && nextHour.tomme === 0 && nextHour.sidste?.grund === 'test',
     nextHour,
+  );
+  const memberCeiling = driver(tempDir('studio-core-afvist-'), 'afvist-medlem');
+  check(
+    'logbog: a full ceiling of anonymous refusals still lets a member refusal write its line',
+    memberCeiling.anonymeTomme === 1 && memberCeiling.foerste === true,
+    memberCeiling,
+  );
+  check(
+    'logbog: a member has a ceiling of its own, marked with the member',
+    memberCeiling.egneTomme === 1 &&
+      memberCeiling.loft === 'loft' &&
+      memberCeiling.loftMedlem === true &&
+      memberCeiling.hel === true,
+    memberCeiling,
   );
   const tjek = admin(work, ['logbog', 'tjek']);
   check(

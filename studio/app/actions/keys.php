@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
-$sizes = ['x' => 32, 'k' => 1568, 'sk' => 125, 'hold' => 1661, 'ed' => 32, 'ml' => 2592];
+$draftCap = 100;
+
+$sizes = ['x' => 32, 'k' => 1568, 'sk' => 125, 'hold' => 1661, 'ed' => 32, 'ml' => 2592, 'aftryk' => 61];
 
 $bytes = static function (mixed $value, string $field, int $min, int $max, bool $versioned): string {
     if (!is_string($value) || strlen($value) > intdiv($max * 4 + 2, 3) || preg_match('/^[A-Za-z0-9_-]+$/D', $value) !== 1) {
@@ -19,7 +21,7 @@ $bytes = static function (mixed $value, string $field, int $min, int $max, bool 
 };
 
 $exact = static function (array $body, string $field) use ($sizes, $bytes): string {
-    return b64u($bytes($body[$field] ?? null, $field, $sizes[$field], $sizes[$field], $field === 'sk' || $field === 'hold'));
+    return b64u($bytes($body[$field] ?? null, $field, $sizes[$field], $sizes[$field], in_array($field, ['sk', 'hold', 'aftryk'], true)));
 };
 
 $draftId = static function (array $body): string {
@@ -83,7 +85,7 @@ return [
             $current = $team();
             $nr = $current === null ? 0 : (int) $current['nr'];
             $self = $session['passkey'];
-            $mine = db_run('SELECT x, k, sk, hold, hold_nr FROM e2e WHERE passkey = ?', [$self])->fetch();
+            $mine = db_run('SELECT x, k, sk, hold, hold_nr, aftryk FROM e2e WHERE passkey = ?', [$self])->fetch();
             return [
                 'min' => $mine === false ? null : [
                     'x' => $opened('x', $self, $mine['x']),
@@ -91,6 +93,7 @@ return [
                     'sk' => $opened('sk', $self, $mine['sk']),
                     'hold' => $opened('hold', $self, $mine['hold']),
                     'hold_nr' => $mine['hold_nr'] === null ? null : (int) $mine['hold_nr'],
+                    'aftryk' => $opened('aftryk', $self, $mine['aftryk']),
                 ],
                 'hold_nr' => $nr,
                 'signatur' => $current === null ? null : [
@@ -111,7 +114,7 @@ return [
             $values = ['x' => $exact($body, 'x'), 'k' => $exact($body, 'k'), 'sk' => $exact($body, 'sk')];
             $self = $session['passkey'];
             $time = now();
-            $stored = tx(static function () use ($values, $self, $time): bool {
+            $stored = tx(static function () use ($values, $self, $time, $session): bool {
                 if (db_run('SELECT 1 FROM e2e WHERE passkey = ?', [$self])->fetchColumn() !== false) {
                     return false;
                 }
@@ -122,6 +125,8 @@ return [
                     seal('e2e', 'sk', $self, $values['sk']),
                     $time,
                 ]);
+                $print = substr(hash('sha256', b64u_decode($values['x']) . b64u_decode($values['k'])), 0, 16);
+                log_append('noegle', $session['medlem'], ['passkey' => $self, 'aftryk' => $print]);
                 return true;
             });
             if (!$stored) {
@@ -225,6 +230,59 @@ return [
             return [];
         },
     ],
+    'hold-retur' => [
+        'method' => 'POST',
+        'needs' => 'stepup',
+        'limit' => null,
+        'run' => static function (array $body, ?array $session) use ($withPrf): array {
+            $withPrf($session);
+            $given = $body['hold_nr'] ?? null;
+            if (!is_int($given)) {
+                fail(422, 'ugyldig', ['felt' => 'hold_nr']);
+            }
+            $self = $session['passkey'];
+            $outcome = tx(static function () use ($given, $self, $session): string {
+                $row = db_run(
+                    'SELECT e.hold_nr, p.enhed, m.id AS medlem, m.navn FROM e2e e JOIN passkey p ON p.id = e.passkey JOIN medlem m ON m.id = p.medlem WHERE e.passkey = ? AND e.hold IS NOT NULL',
+                    [$self],
+                )->fetch();
+                if ($row === false || (int) $row['hold_nr'] !== $given) {
+                    return 'rev';
+                }
+                if (db_run('SELECT 1 FROM e2e WHERE passkey <> ? AND hold IS NOT NULL AND hold_nr = ?', [$self, $given])->fetchColumn() === false) {
+                    return 'optaget';
+                }
+                db_run('UPDATE e2e SET hold = NULL, hold_nr = NULL WHERE passkey = ?', [$self]);
+                log_append('noegle', $session['medlem'], [
+                    'hold' => $given,
+                    'passkey' => $self,
+                    'navn' => open_sealed('medlem', 'navn', $row['medlem'], $row['navn']),
+                    'enhed' => open_sealed('passkey', 'enhed', $self, $row['enhed']),
+                    'retur' => true,
+                ]);
+                return 'ok';
+            });
+            if ($outcome !== 'ok') {
+                fail(409, $outcome);
+            }
+            return [];
+        },
+    ],
+    'aftryk-gem' => [
+        'method' => 'POST',
+        'needs' => 'stepup',
+        'limit' => null,
+        'run' => static function (array $body, ?array $session) use ($holdsKey, $exact): array {
+            $holdsKey($session);
+            $value = $exact($body, 'aftryk');
+            $self = $session['passkey'];
+            $stored = tx(static fn (): bool => db_run('UPDATE e2e SET aftryk = ? WHERE passkey = ? AND aftryk IS NULL', [seal('e2e', 'aftryk', $self, $value), $self])->rowCount() === 1);
+            if (!$stored) {
+                fail(409, 'optaget');
+            }
+            return [];
+        },
+    ],
     'kladder' => [
         'method' => 'GET',
         'needs' => 'session',
@@ -248,7 +306,7 @@ return [
         'method' => 'POST',
         'needs' => 'session',
         'limit' => null,
-        'run' => static function (array $body, ?array $session) use ($holdsKey, $draftId, $bytes): array {
+        'run' => static function (array $body, ?array $session) use ($holdsKey, $draftId, $bytes, $draftCap): array {
             $nr = $holdsKey($session);
             $id = $draftId($body);
             $rev = $body['rev'] ?? null;
@@ -260,8 +318,12 @@ return [
                 fail(422, 'ugyldig', ['felt' => 'boks']);
             }
             $box = b64u($raw);
+            $owner = db_run('SELECT medlem FROM kladde WHERE id = ?', [$id])->fetchColumn();
+            if ($owner !== false && $owner !== $session['medlem']) {
+                stepup_require();
+            }
             $time = now();
-            $outcome = tx(static function () use ($id, $rev, $box, $session, $time): int|string {
+            $outcome = tx(static function () use ($id, $rev, $box, $session, $time, $draftCap): int|string {
                 if (db_run('SELECT 1 FROM besoeg WHERE uid = ?', [$id])->fetchColumn() !== false) {
                     return 'optaget';
                 }
@@ -269,6 +331,9 @@ return [
                 if ($rev === 0) {
                     if ($current !== false) {
                         return 'rev';
+                    }
+                    if ((int) db_run('SELECT COUNT(*) FROM kladde WHERE medlem = ?', [$session['medlem']])->fetchColumn() >= $draftCap) {
+                        return 'fuld';
                     }
                     db_run('INSERT INTO kladde (id, medlem, boks, rev, aendret) VALUES (?, ?, ?, 1, ?)', [$id, $session['medlem'], seal('kladde', 'boks', $id, $box), $time]);
                     return 1;
@@ -279,11 +344,14 @@ return [
                 if ((int) $current !== $rev) {
                     return 'rev';
                 }
+                if (db_run('SELECT medlem FROM kladde WHERE id = ?', [$id])->fetchColumn() !== $session['medlem'] && $session['trin'] < now() - STEPUP_MAX) {
+                    return 'trin';
+                }
                 db_run('UPDATE kladde SET boks = ?, rev = ?, aendret = ? WHERE id = ? AND rev = ?', [seal('kladde', 'boks', $id, $box), $rev + 1, $time, $id, $rev]);
                 return $rev + 1;
             });
             if (is_string($outcome)) {
-                fail($outcome === 'mangler' ? 404 : 409, $outcome);
+                fail(['mangler' => 404, 'trin' => 403][$outcome] ?? 409, $outcome);
             }
             return ['rev' => $outcome];
         },

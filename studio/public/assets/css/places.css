@@ -98,6 +98,24 @@
 body .indhold:has(> [data-skaerm='steder']):has(> [data-skaerm='sted']) .liste-top .udgiv-knap {
   display: none;
 }
+[data-skaerm='steder'] .liste-rul > .chips {
+  flex-wrap: nowrap;
+  padding-right: 0.25rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.chips.tider-valg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.tider-valg .chip {
+  justify-content: center;
+  padding: 0 0.4rem;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}
 .chips-etiket {
   flex: none;
   align-self: center;
@@ -264,9 +282,30 @@ body .indhold:has(> [data-skaerm='steder']):has(> [data-skaerm='sted']) .liste-t
     .liste-rul {
     flex: 1;
     min-height: 0;
-    padding: 0 0.6rem 0.5rem;
+    padding: 0.5rem 0.6rem;
     margin: 0 -0.6rem;
     overflow-y: auto;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 0.5rem,
+      #000 calc(100% - 0.5rem),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 0.5rem,
+      #000 calc(100% - 0.5rem),
+      transparent
+    );
+  }
+  body
+    .indhold:has(> [data-skaerm='steder']):has(> [data-skaerm='sted'])
+    > [data-skaerm='steder']
+    .liste-rul
+    > .chips:first-child {
+    padding-top: 0;
   }
   body
     .indhold:has(> [data-skaerm='steder']):not(:has(> [data-skaerm='sted']))

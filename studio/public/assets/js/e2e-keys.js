@@ -21,6 +21,10 @@ const TEXT = {
   venter: 'Denne enhed venter på adgang. Bed et andet medlem om at give den adgang på Hjem.',
   motor: 'Denne browser kan ikke låse op endnu.',
   fejl: 'Det lykkedes ikke at låse op. Prøv igen.',
+  falsk:
+    'Den nøgle, denne enhed fik, er ikke holdets. Bed et andet medlem om at give den adgang igen på Hjem.',
+  aftryk:
+    'Holdets nøgler på serveren passer ikke med dem, denne enhed kender. Enheden bliver låst. Sig det til de andre.',
 };
 
 export class LockedError extends Error {
@@ -42,6 +46,9 @@ const utf8 = value =>
 const random = size => crypto.getRandomValues(new Uint8Array(size));
 const skAad = passkey => `bmo-studio/v1/enhed-sk|${passkey}`;
 const holdAad = (nr, passkey) => `bmo-studio/v1/hold|${nr}|${passkey}`;
+const pinAad = passkey => `bmo-studio/v1/aftryk|${passkey}`;
+const sameBytes = (a, b) => a.length === b.length && a.every((value, index) => value === b[index]);
+const hex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
 
 function reason() {
   if (state.passkey?.prf === false) return 'uden-prf';
@@ -189,6 +196,33 @@ async function createTeam(bundle, passkey) {
   return get('noegler');
 }
 
+async function teamPrint(ed, ml) {
+  return new Uint8Array(await subtle().digest('SHA-256', concat(ed, ml)));
+}
+
+async function pinMatches(pinKey, passkey, mine, print) {
+  if (!mine.aftryk) return true;
+  try {
+    return sameBytes(await openBytes(pinKey, 1, pinAad(passkey), decode(mine.aftryk)), print);
+  } catch {
+    return false;
+  }
+}
+
+async function teamFromWrap(mine, bundle, nr, passkey, served) {
+  let secret;
+  try {
+    secret = await unwrap(decode(mine.hold), bundle, holdAad(nr, passkey));
+  } catch (error) {
+    if (error?.code === 'motor') throw error;
+    return null;
+  }
+  const team = await teamKeys(secret, nr, true);
+  if (sameBytes(team.publics.ed, served.ed) && sameBytes(team.publics.ml, served.ml)) return team;
+  forget(team);
+  return null;
+}
+
 function finish(ticket, team, why) {
   if (ticket !== generation) {
     forget(team);
@@ -207,13 +241,26 @@ async function open(prf, ticket) {
     const passkey = await passkeyId();
     const base = await hkdfBase(prf);
     wipe(prf);
+    const pinKey = await aesKey(base, 'enhed-aftryk');
     let keys;
     ({ keys, bundle } = await deviceBundle(await aesKey(base, 'enhed'), passkey));
     if (keys.hold_nr === 0) keys = await createTeam(bundle, passkey);
     const mine = keys.min;
     if (!mine?.hold || mine.hold_nr !== keys.hold_nr) return finish(ticket, null, 'venter');
-    const secret = await unwrap(decode(mine.hold), bundle, holdAad(keys.hold_nr, passkey));
-    return finish(ticket, await teamKeys(secret, keys.hold_nr), null);
+    const served = { ed: decode(keys.signatur.ed), ml: decode(keys.signatur.ml) };
+    const print = await teamPrint(served.ed, served.ml);
+    if (!(await pinMatches(pinKey, passkey, mine, print))) return finish(ticket, null, 'aftryk');
+    const team = await teamFromWrap(mine, bundle, keys.hold_nr, passkey, served);
+    if (!team) {
+      await post('hold-retur', { hold_nr: keys.hold_nr }).catch(() => {});
+      return finish(ticket, null, 'falsk');
+    }
+    team.print = print;
+    if (!mine.aftryk) {
+      const aftryk = await sealBytes(pinKey, [VERSION], pinAad(passkey), print);
+      await post('aftryk-gem', { aftryk: encode(aftryk) }).catch(() => {});
+    }
+    return finish(ticket, team, null);
   } catch (error) {
     const why = { motor: 'motor', laast: 'uden-prf' }[error?.code] ?? 'fejl';
     return finish(ticket, null, why);
@@ -272,6 +319,16 @@ export async function openNote(uid, envelope) {
   const text = await openValue('note', uid, envelope);
   if (typeof text !== 'string') throw new Error('boks');
   return text;
+}
+
+export function pinnedKeys() {
+  if (!held?.publics || !held.print) return null;
+  return {
+    nr: held.holdNr,
+    ed: encode(held.publics.ed),
+    ml: encode(held.publics.ml),
+    aftryk: hex(held.print.subarray(0, 8)).replace(/(.{4})(?=.)/g, '$1 '),
+  };
 }
 
 export function signers() {

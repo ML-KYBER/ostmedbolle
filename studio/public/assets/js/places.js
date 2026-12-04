@@ -182,6 +182,8 @@ export function mount(root) {
       chip.setAttribute('aria-pressed', String(chip.dataset.by === filters.by));
     }
     if (!cache) return;
+    chips.hidden = cache.length === 0;
+    districtChips.hidden = cache.length === 0;
     const shown = cache.filter(matches);
     list.replaceChildren(...shown.map(place => rows.get(place.id)));
     count.textContent =
@@ -234,6 +236,26 @@ export function mount(root) {
   window.addEventListener('hashchange', onHash);
   for (const row of [chips, districtChips])
     row.addEventListener('scroll', fades, { passive: true });
+  let tabbed = false;
+  root.addEventListener('keydown', event => {
+    if (event.key === 'Tab') tabbed = true;
+  });
+  root.addEventListener('pointerdown', () => {
+    tabbed = false;
+  });
+  root.addEventListener('focusout', event => {
+    if (!tabbed || root.contains(event.relatedTarget)) return;
+    tabbed = false;
+    requestAnimationFrame(() => alive && centreOpen());
+  });
+  for (const row of [chips, districtChips]) {
+    row.addEventListener('focusout', event => {
+      if (!tabbed || row.contains(event.relatedTarget)) return;
+      const chip = row.querySelector('.chip[aria-pressed="true"]');
+      const left = chip ? chip.getBoundingClientRect().left - row.getBoundingClientRect().left : 0;
+      row.scrollTo({ left: Math.max(0, row.scrollLeft + left - 8), behavior: 'instant' });
+    });
+  }
   const watcher = new ResizeObserver(fades);
   for (const row of [chips, districtChips]) watcher.observe(row);
 

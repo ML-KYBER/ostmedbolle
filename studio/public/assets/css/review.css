@@ -123,6 +123,9 @@
   .flow .live h2 {
     min-height: 2.75rem;
   }
+  .ny-to > .live {
+    height: 0;
+  }
   :is([data-skaerm='ny-sted'], [data-skaerm='ny-detaljer'], [data-skaerm='ny-udgiv']) .live h2 {
     min-height: 2rem;
   }
@@ -130,12 +133,6 @@
 [data-skaerm='ny-udgiv'] .live {
   display: grid;
   gap: 0.8rem;
-}
-@media (min-width: 1400px) {
-  body:has([data-skaerm='ny-udgiv']) .handling {
-    position: sticky;
-    bottom: 1.5rem;
-  }
 }
 @media (max-width: 899px) {
   body:has(.flow) #handling {

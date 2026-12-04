@@ -1,6 +1,6 @@
 import { ApiError, get, post } from './api-client.js';
 import { decode, encode } from './base64url.js';
-import { LockedError, pendingGrants, signers } from './e2e-keys.js';
+import { LockedError, pendingGrants, pinnedKeys, signers } from './e2e-keys.js';
 import { leafHash, treeRoot } from './merkle.js';
 import { dsaVerify } from './post-quantum.js';
 import { confirmPublish } from './publish-sheet.js';
@@ -100,6 +100,11 @@ export async function verifySnapshot(text, keys) {
   Object.assign(result, { nr: file.nr, tid: file.tid, noegle: file.noegle, rod: file.rod });
   result.antal = file.blade.length;
   if (Number.isInteger(keys?.nr) && keys.nr !== file.noegle) return { ...result, fejl: 'noegle' };
+  const pinned = pinnedKeys();
+  const asText = value => (typeof value === 'string' ? value : encode(bytesOf(value ?? [])));
+  if (pinned && (pinned.ed !== asText(keys?.ed) || pinned.ml !== asText(keys?.ml))) {
+    return { ...result, fejl: 'noegle' };
+  }
   const message = messageOf(file.nr, file.tid, file.noegle, file.rod, file.log);
   if (!(await edValid(bytesOf(keys.ed), message, signatureOf(file.sig.ed25519)))) {
     return { ...result, fejl: 'ed' };
@@ -215,7 +220,7 @@ async function startCandidate() {
 
 async function attemptPublish() {
   const key = signers().key;
-  const { signatur: pinned } = await get('noegler');
+  const pinned = pinnedKeys();
   if (!pinned || pinned.nr !== key) throw new LockedError('venter');
   const start = await startCandidate();
   if (start.noegle !== key || !Array.isArray(start.blade)) {

@@ -1224,6 +1224,113 @@ async function polishSuite(engine, server, browser, counters, page, id) {
     );
     await small.context.close();
   });
+  await step(`${engine}: a direct load at 1440`, async () => {
+    const wide = await newPage(browser, server, counters, { width: 1440, height: 900 });
+    const view = wide.page;
+    await open(view, server, '#steder');
+    await list(view).locator('ul.raekker a.rad').first().waitFor({ timeout: 8000 });
+    const district = await list(view)
+      .locator('.chips[aria-label="Bydele"] .chip')
+      .evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top)));
+    check(
+      'direct: the district chips share one row',
+      district.length > 1 && district.every(top => top === district[0]),
+      district.join(','),
+    );
+    check(
+      'direct: the district row fades while it scrolls',
+      await list(view)
+        .locator('.chips[aria-label="Bydele"]')
+        .evaluate(node => node.scrollWidth <= node.clientWidth || node.hasAttribute('data-mer')),
+    );
+    const all = list(view).locator('ul.raekker a.rad');
+    const target = await all.nth(Math.floor((await all.count()) * 0.8)).getAttribute('data-id');
+    await open(view, server, `#sted/${target}`);
+    await ready(view, target);
+    const shown = () =>
+      view.evaluate(() => {
+        const scroller = document.querySelector('[data-skaerm="steder"] .liste-rul');
+        const row = scroller.querySelector('a.rad.aaben');
+        if (!row) return 'no open row';
+        const box = scroller.getBoundingClientRect();
+        const spot = row.getBoundingClientRect();
+        const tint = getComputedStyle(row).backgroundColor;
+        if (scroller.scrollTop === 0) return 'not scrolled';
+        if (spot.top < box.top || spot.bottom > box.bottom) return 'outside the list box';
+        if (tint === 'rgba(0, 0, 0, 0)') return 'no tint';
+        return 'ok';
+      });
+    check(
+      'direct: the open row is visible and tinted',
+      await poll(async () => (await shown()) === 'ok'),
+      await shown(),
+    );
+    await view.evaluate(() => {
+      const scroller = document.querySelector('[data-skaerm="steder"] .liste-rul');
+      const links = scroller.querySelectorAll('a.rad');
+      links[links.length - 1].focus();
+    });
+    check(
+      'direct: focus at the end of the list scrolls it away',
+      await view.evaluate(() => {
+        const scroller = document.querySelector('[data-skaerm="steder"] .liste-rul');
+        const row = scroller.querySelector('a.rad.aaben').getBoundingClientRect();
+        return row.bottom < scroller.getBoundingClientRect().top;
+      }),
+    );
+    await view.keyboard.press('Tab');
+    check(
+      'direct: tabbing out brings the open row back',
+      await poll(async () => (await shown()) === 'ok'),
+      await shown(),
+    );
+    await view.evaluate(() => {
+      document.querySelector('[data-skaerm="steder"] .liste-rul').scrollTop = 0;
+    });
+    const lastChip = list(view).locator('.chips[aria-label="Filtre"] .chip').last();
+    await lastChip.focus();
+    check(
+      'direct: focus on the last status chip scrolls its row',
+      await view.evaluate(
+        () => document.querySelector('.chips[aria-label="Filtre"]').scrollLeft > 0,
+      ),
+    );
+    await view.keyboard.press('Tab');
+    check(
+      'direct: tabbing out of the row brings it back to the start',
+      await poll(() =>
+        view.evaluate(() => document.querySelector('.chips[aria-label="Filtre"]').scrollLeft === 0),
+      ),
+    );
+    const first = await view.evaluate(() => {
+      const scroller = document.querySelector('[data-skaerm="steder"] .liste-rul');
+      scroller.scrollTop = 0;
+      const chip = scroller.querySelector('.chip').getBoundingClientRect();
+      return chip.top - scroller.getBoundingClientRect().top;
+    });
+    check('direct: the first line sits clear of the top fade', first >= 7, String(first));
+    const parts = await view.evaluate(() => {
+      const box = node => node.getBoundingClientRect();
+      const chips = [...document.querySelectorAll('[data-skaerm="sted"] .tider-valg .chip')];
+      return {
+        tops: chips.map(chip => Math.round(box(chip).top)),
+        caption: box(document.querySelector('.sted-c > .sub')).left,
+        card: box(document.querySelector('.sted-c .offentlig')).left,
+      };
+    });
+    check(
+      'direct: the three hours chips share one row',
+      parts.tops.length === 3 && parts.tops.every(top => top === parts.tops[0]),
+      parts.tops.join(','),
+    );
+    check(
+      'direct: the caption starts at the card edge',
+      Math.abs(parts.caption - parts.card) <= 1,
+      `${parts.caption} ${parts.card}`,
+    );
+    check('direct: no page errors', wide.problems.length === 0, wide.problems.join(' | '));
+    await wide.context.close();
+  });
   await step(`${engine}: Udgiv clear of the save toast at 1440`, async () => {
     const wide = await newPage(browser, server, counters, { width: 1440, height: 900 });
     const view = wide.page;

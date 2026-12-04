@@ -702,9 +702,25 @@ async function runApi(port) {
     await stop();
     stop = await startServer(port, site);
     A = site.renew(memberA);
+    site.advance(301);
+    const staleFlood = [];
+    for (let i = 0; i < 32; i++)
+      staleFlood.push(
+        await api.post(
+          'udgiv-slut',
+          { nr: 3, rod: 'ab'.repeat(32), ed: b64u(Buffer.alloc(64)), ml: b64u(Buffer.alloc(4627)) },
+          A,
+        ),
+      );
+    check(
+      'limits: 32 udgiv-slut posts with a stale Face ID all answer 403 trin',
+      staleFlood.every(reply => refused(reply, 403, 'trin')),
+      staleFlood.map(reply => reply.status).join(','),
+    );
+    site.php("db_run('UPDATE session SET trin = ? WHERE h = ?', [now(), lookup('session', $argv[1])]); echo 1;", [A]);
     const third = await publishWith(api, A, team);
     check(
-      'api: after the refusals a publish still works with nr 3',
+      'api: after the refusals and a fresh Face ID a publish still works with nr 3',
       third.finish?.status === 200 && third.finish.json.nr === 3,
       third.finish?.text,
     );
@@ -737,6 +753,52 @@ async function runApi(port) {
       'pending: after the publish it is 0',
       fourth.finish?.status === 200 && (await venter()) === 0,
       fourth.finish?.text,
+    );
+    const rotated = site.admin(['noegler', 'roter']);
+    check('rotation: noegler roter runs', rotated.code === 0, rotated.out);
+    const signedHead = site.php(`
+      $file = json_decode(publish_read(), true);
+      $heads = [];
+      foreach (db_run("SELECT nr, tekst FROM logbog WHERE art = 'udgiv' ORDER BY nr")->fetchAll() as $row) {
+        $before = db_run('SELECT * FROM logbog WHERE nr = ?', [$row['nr'] - 1])->fetch();
+        $heads[json_decode(log_text($row), true)['nr']] = array_values(array_filter([$before['kaede'] ?? null, $before['aaben'] ?? null]));
+      }
+      echo json_encode(['nr' => $file['nr'], 'log' => $file['log'], 'heads' => $heads]);
+    `);
+    check(
+      'rotation: the signed head still equals the chain value of the line before its udgiv line',
+      signedHead.heads?.[signedHead.nr]?.includes(signedHead.log) === true,
+      JSON.stringify(signedHead),
+    );
+    const afterRotation = site.admin(['udgivet', 'tjek']);
+    check('rotation: udgivet tjek still accepts the file', afterRotation.code === 0, afterRotation.out);
+    site.php(`
+      tx(static function (): void {
+        db_run('UPDATE logbog SET tekst = ? WHERE nr = 2', [seal('logbog', 'tekst', '2', json_encode(['omskrevet' => true]))]);
+        log_rechain();
+      });
+      try {
+        tx(static function (): void {
+          $previous = str_repeat("\\0", 32);
+          foreach (db_run('SELECT nr, tid, medlem, art, tekst FROM logbog ORDER BY nr')->fetchAll() as $row) {
+            $open = log_open_link($previous, $row['nr'], (int) $row['tid'], $row['medlem'], (string) $row['art'], log_text($row));
+            db_run('UPDATE logbog SET aaben = ? WHERE nr = ?', [$open, $row['nr']]);
+            $previous = hex2bin($open);
+          }
+        });
+      } catch (Throwable) {
+      }
+      echo json_encode(1);
+    `);
+    check(
+      'rewrite: the rechained Logbog passes logbog tjek on its own',
+      site.admin(['logbog', 'tjek']).code === 0,
+    );
+    const rewritten = site.admin(['udgivet', 'tjek']);
+    check(
+      'rewrite: a rewritten line 2 fails udgivet tjek',
+      rewritten.code === 1 && /Logbogen passer ikke/.test(rewritten.out),
+      rewritten.out,
     );
     return { file: site.read(), keys: { nr: 1, ed: team.edPublic, ml: team.mlPublic } };
   } finally {
@@ -1145,13 +1207,13 @@ async function runBrowser(port, fromApi) {
         'another team key refuses the file',
         sixText,
         fromApi.keys,
-        result => !result.ok && result.fejl === 'ed',
+        result => !result.ok && result.fejl === 'noegle',
       ]);
       cases.push([
-        'a server-written, Node-signed file verifies',
+        'a pinned page refuses a good file under keys other than its own',
         fromApi.file,
         fromApi.keys,
-        result => result.ok && result.nr === 4 && result.faldet.length === 0,
+        result => !result.ok && result.fejl === 'noegle',
       ]);
     }
     for (const [label, text, keys, test] of cases) {
@@ -1161,6 +1223,19 @@ async function runBrowser(port, fromApi) {
         test(result),
         JSON.stringify({ ...result, blade: result.blade?.length }),
       );
+    }
+    if (fromApi) {
+      const looseContext = await browser.newContext();
+      contexts.push(looseContext);
+      const loose = await looseContext.newPage();
+      await loose.goto(base);
+      const nodeSigned = await verify(loose, fromApi.file, fromApi.keys);
+      check(
+        'verifySnapshot: a server-written, Node-signed file verifies where no pin is held',
+        nodeSigned.ok && nodeSigned.nr === 4 && nodeSigned.faldet.length === 0,
+        JSON.stringify({ ...nodeSigned, blade: nodeSigned.blade?.length }),
+      );
+      await loose.close();
     }
 
     const pageB = await open('B');

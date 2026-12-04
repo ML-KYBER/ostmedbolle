@@ -45,7 +45,7 @@ function tamper_log(callable $change): array
     tx(static function () use ($rows): void {
         db_run('DELETE FROM logbog');
         foreach ($rows as $row) {
-            db_run('INSERT INTO logbog (nr, tid, medlem, art, tekst, kaede) VALUES (?, ?, ?, ?, ?, ?)', array_values($row));
+            db_run('INSERT INTO logbog (nr, tid, medlem, art, tekst, kaede, aaben) VALUES (?, ?, ?, ?, ?, ?, ?)', [$row['nr'], $row['tid'], $row['medlem'], $row['art'], $row['tekst'], $row['kaede'], $row['aaben']]);
         }
     });
     return $result;
@@ -274,6 +274,49 @@ $ops = [
             'tomme' => count(array_filter($numbers, static fn (int $nr): bool => $nr === 0)),
             'sidste' => log_lines(null, 1)[0]['tekst'] ?? null,
             'hel' => log_verify()['hel'],
+        ];
+    },
+    'afvist-medlem' => static function (array $in): array {
+        [$member] = make_member('Test A');
+        $anonymous = [];
+        for ($i = 0; $i < 62; $i++) {
+            $anonymous[] = tx(static fn () => log_append('afvist', null, ['grund' => 'test', 'i' => $i]));
+        }
+        $own = [];
+        for ($i = 0; $i < 62; $i++) {
+            $own[] = tx(static fn () => log_append('afvist', $member, ['grund' => 'signatur']));
+        }
+        $lines = log_lines(null, 2);
+        return [
+            'anonymeTomme' => count(array_filter($anonymous, static fn (int $nr): bool => $nr === 0)),
+            'foerste' => $own[0] > 0,
+            'egneTomme' => count(array_filter($own, static fn (int $nr): bool => $nr === 0)),
+            'loft' => $lines[0]['tekst']['grund'] ?? null,
+            'loftMedlem' => $lines[0]['medlem'] === $member,
+            'hel' => log_verify()['hel'],
+        ];
+    },
+    'skema-1' => static function (array $in): array {
+        tx(static function (): void {
+            for ($i = 1; $i <= 3; $i++) {
+                log_append('ret', null, ['nr' => $i]);
+            }
+        });
+        foreach (['ALTER TABLE logbog DROP COLUMN aaben', 'ALTER TABLE e2e DROP COLUMN aftryk', 'ALTER TABLE udgivelse DROP COLUMN log'] as $statement) {
+            db()->exec($statement);
+        }
+        tx(static fn () => db_run("UPDATE meta SET v = ? WHERE k = 'schema'", [seal('meta', 'v', 'schema', 1)]));
+        return ['ok' => true];
+    },
+    'skema-op' => static function (array $in): array {
+        $columns = static fn (string $table): array => array_column(db_run('PRAGMA table_info(' . $table . ')')->fetchAll(), 'name');
+        return [
+            'skema' => open_sealed('meta', 'v', 'schema', db_run("SELECT v FROM meta WHERE k = 'schema'")->fetchColumn()),
+            'kolonner' => in_array('aaben', $columns('logbog'), true) && in_array('aftryk', $columns('e2e'), true) && in_array('log', $columns('udgivelse'), true),
+            'aabne' => (int) db_run('SELECT COUNT(*) FROM logbog WHERE aaben IS NOT NULL')->fetchColumn(),
+            'hel' => log_verify()['hel'],
+            'ny' => tx(static fn () => log_append('ret', null, ['nr' => 4])),
+            'stadig' => log_verify()['hel'],
         ];
     },
     'sql' => static fn (array $in): array => ['raekker' => plain_rows(db_run($in['sql'], $in['params'] ?? [])->fetchAll())],

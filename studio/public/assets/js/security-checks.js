@@ -1,5 +1,5 @@
 import { get } from './api-client.js';
-import { LockedError, openDraft, sealDraft, signers } from './e2e-keys.js';
+import { LockedError, openDraft, pinnedKeys, sealDraft, signers } from './e2e-keys.js';
 import { verifySnapshot } from './publish.js';
 import { state, update } from './state.js';
 
@@ -55,7 +55,9 @@ async function deviceHalf(row, nr) {
     }
     return { ...row, ok: false, stat: 'Holdnøglen virker ikke på denne enhed' };
   }
-  return { ...row, stat: `${row.stat}, åbnet på denne enhed` };
+  const pinned = pinnedKeys();
+  const print = pinned ? `. Holdets fingeraftryk: ${pinned.aftryk}` : '';
+  return { ...row, stat: `${row.stat}, åbnet på denne enhed${print}`, aftryk: pinned?.aftryk ?? null };
 }
 
 async function snapshotHalf(row, keys) {
@@ -63,7 +65,7 @@ async function snapshotHalf(row, keys) {
   try {
     const { fil } = await get('udgivet');
     if (typeof fil !== 'string' || !keys?.signatur) throw new Error('fil');
-    const result = await verifySnapshot(fil, keys.signatur);
+    const result = await verifySnapshot(fil, pinnedKeys() ?? keys.signatur);
     if (!result.ok)
       return {
         row: { ...row, ok: false, stat: NO_SNAPSHOT[result.fejl] ?? NO_SNAPSHOT.format },

@@ -1019,6 +1019,15 @@ async function run() {
           seen.every(item => Math.abs(item.button - item.column) <= 1),
           JSON.stringify(seen),
         );
+        const reach = await view.evaluate(() => {
+          const box = document.querySelector('aside.live .offentlig').getBoundingClientRect();
+          return document.documentElement.scrollHeight - (box.bottom + scrollY);
+        });
+        check(
+          'grid: the page scrolls far enough to show the whole card',
+          reach >= -1,
+          String(reach),
+        );
         check(
           'grid: the publish button is in view on step 4 without scrolling',
           seen[3].bottom <= 900,

@@ -570,6 +570,13 @@ async function mainSuite(engine, server, visit, place, red) {
         `${label}: the zoom slider waits for a photo`,
         !(await page.locator('.ig-zoom input').isVisible()),
       );
+      await heightsCheck(label, page);
+      await pillsCheck(label, page, 'opslag');
+      await page.getByRole('button', { name: 'Story 9:16' }).click();
+      await page.waitForSelector('canvas[data-format="story"]');
+      await pillsCheck(label, page, 'story');
+      await page.getByRole('button', { name: 'Opslag 4:5' }).click();
+      await page.waitForSelector('canvas[data-format="opslag"]');
     });
     await step(`${label}: the photo`, async () => {
       await pickPhoto(page, red);
@@ -716,10 +723,191 @@ async function mainSuite(engine, server, visit, place, red) {
   }
 }
 
+async function pillsCheck(label, page, format) {
+  const found = await page.evaluate(
+    async ([name]) => {
+      const { cardLayout } = await import('/assets/js/card-draw.js');
+      const layout = cardLayout(name);
+      const canvas = document.querySelector('#indhold > section[data-skaerm="instagram"] canvas');
+      const ctx = canvas.getContext('2d');
+      const { u } = layout;
+      const rowsOf = (from, to) => {
+        const top = Math.round(from);
+        const height = Math.max(1, Math.round(to) - top);
+        const data = ctx.getImageData(0, top, canvas.width, height).data;
+        const rows = [];
+        for (let row = 0; row < height; row += 1) {
+          let dark = 0;
+          for (let x = 0; x < canvas.width; x += 1) {
+            const at = (row * canvas.width + x) * 4;
+            if (data[at] < 110 && data[at + 1] < 110 && data[at + 2] < 110 && data[at + 3] === 255)
+              dark += 1;
+          }
+          rows.push(dark);
+        }
+        return { top, rows };
+      };
+      const above = rowsOf(layout.logoBottom + 2 * u, layout.pillsTop - u);
+      let lowest = -1;
+      above.rows.forEach((dark, row) => {
+        if (dark > 0) lowest = row;
+      });
+      const pills = rowsOf(layout.pillsTop + u, layout.pillsBottom - u);
+      const gapZone = rowsOf(layout.pillsTop - 3 * u, layout.pillsTop - u);
+      return {
+        u,
+        format: canvas.dataset.format,
+        bunGap: lowest < 0 ? null : layout.pillsTop - (above.top + lowest),
+        pillPixels: pills.rows.reduce((sum, value) => sum + value, 0),
+        gapPixels: gapZone.rows.reduce((sum, value) => sum + value, 0),
+        bunPixels: above.rows.reduce((sum, value) => sum + value, 0),
+      };
+    },
+    [format],
+  );
+  check(`${label}: ${format} card is drawn in that format`, found.format === format, found.format);
+  check(`${label}: ${format} pills are drawn`, found.pillPixels > 200, found.pillPixels);
+  check(
+    `${label}: ${format} pills sit on one row with nothing above them`,
+    found.gapPixels === 0,
+    found.gapPixels,
+  );
+  check(
+    `${label}: ${format} bun is clear of the pills`,
+    found.bunPixels > 500 && found.bunGap !== null && found.bunGap >= 3 * found.u,
+    JSON.stringify(found),
+  );
+}
+
+async function heightsCheck(label, page) {
+  const names = ['Vælg foto', 'Hent billede', 'Del billedet'];
+  const heights = [];
+  heights.push((await page.locator('.ig-to .seg').boundingBox()).height);
+  for (const name of names) {
+    const button = page.getByRole('button', { name });
+    if ((await button.count()) > 0) heights.push((await button.boundingBox()).height);
+  }
+  check(
+    `${label}: the switch and the buttons have one height`,
+    heights.length >= 3 && Math.max(...heights) - Math.min(...heights) <= 1,
+    heights.join('/'),
+  );
+}
+
+async function nightSuite(server) {
+  const browser = await chromium.launch();
+  try {
+    const { context, page } = await openContext(
+      browser,
+      server,
+      {
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+        colorScheme: 'dark',
+      },
+      { share: false },
+    );
+    await context.addInitScript(() => localStorage.setItem('studio-tema', 'dark'));
+    const label = 'chromium phone at night';
+    await step(`${label}: Eksport text`, async () => {
+      await page.goto(`${server.base}/#eksport`);
+      await page.waitForSelector('section[data-skaerm="eksport"] h1');
+      const found = await page.evaluate(() => {
+        const section = document.querySelector('section[data-skaerm="eksport"]');
+        const style = element => getComputedStyle(element);
+        const body = style(document.body);
+        const lead = section.querySelector(':scope > .eksport-tekst');
+        const cardText = section.querySelector('.kort .eksport-tekst');
+        const h1 = section.querySelector('h1');
+        return {
+          dark: document.documentElement.classList.contains('dark'),
+          bodySize: body.fontSize,
+          bodyColor: body.color,
+          leadSize: style(lead).fontSize,
+          leadColor: style(lead).color,
+          cardSize: style(cardText).fontSize,
+          cardColor: style(cardText).color,
+          gap: lead.getBoundingClientRect().top - h1.getBoundingClientRect().bottom,
+          standard: parseFloat(style(h1).marginBottom),
+          single: section.querySelectorAll('.eksport-liste .kort').length === 2,
+        };
+      });
+      check(`${label}: the night theme is on`, found.dark, JSON.stringify(found));
+      check(
+        `${label}: the lead is in the app's text size and colour`,
+        found.leadSize === found.bodySize && found.leadColor === found.bodyColor,
+        JSON.stringify(found),
+      );
+      check(
+        `${label}: the card text is in the app's text size and colour`,
+        found.cardSize === found.bodySize && found.cardColor === found.bodyColor,
+        JSON.stringify(found),
+      );
+      check(
+        `${label}: the lead has the app's gap under the title`,
+        Math.abs(found.gap - found.standard) <= 1,
+        `${found.gap} vs ${found.standard}`,
+      );
+    });
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+}
+
+async function columnsCheck(label, page, wide) {
+  const boxes = async () => {
+    const cards = page.locator('section[data-skaerm="eksport"] .eksport-liste .kort');
+    await cards.first().waitFor();
+    return [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox()];
+  };
+  for (const width of wide) {
+    await page.setViewportSize({ width, height: 900 });
+    const [a, b] = await poll(async () => {
+      const pair = await boxes();
+      return Math.abs(pair[0].y - pair[1].y) <= 1 ? pair : null;
+    }, 3000).then(pair => pair || boxes());
+    check(
+      `${label}: at ${width} px the two cards sit side by side`,
+      Math.abs(a.y - b.y) <= 1 && b.x >= a.x + a.width && Math.abs(a.height - b.height) <= 1,
+      JSON.stringify([a, b]),
+    );
+    const buttons = [
+      await page.getByRole('button', { name: 'Hent CSV' }).boundingBox(),
+      await page.getByRole('button', { name: 'Hent JSON' }).boundingBox(),
+    ];
+    check(
+      `${label}: at ${width} px the two buttons line up`,
+      Math.abs(buttons[0].y - buttons[1].y) <= 1,
+      JSON.stringify(buttons),
+    );
+    const pane = await page.locator('#indhold').boundingBox();
+    const used = b.x + b.width - pane.x;
+    check(
+      `${label}: at ${width} px the cards fill most of the pane`,
+      used >= Math.min(pane.width, 64 * 16) * 0.85,
+      `${used} of ${pane.width}`,
+    );
+  }
+}
+
 async function exportSuite(label, page, server) {
   await page.goto('about:blank');
   await page.goto(`${server.base}/#eksport`);
   await page.waitForSelector('section[data-skaerm="eksport"] h1');
+  await columnsCheck(label, page, [1200, 1440]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const [one, two] = [
+    await page.locator('.eksport-liste .kort').nth(0).boundingBox(),
+    await page.locator('.eksport-liste .kort').nth(1).boundingBox(),
+  ];
+  check(
+    `${label}: at 390 px the cards stay in one column`,
+    Math.abs(one.x - two.x) <= 1 && two.y >= one.y + one.height,
+    JSON.stringify([one, two]),
+  );
+  await page.setViewportSize({ width: 1280, height: 900 });
   const reply = (await api(server, 'eksport', '&format=csv')).body;
   const rows = reply.indhold.trimEnd().split('\n').length - 1;
   const csv = await downloadOf(page, 'Hent CSV');
@@ -827,6 +1015,7 @@ async function touchSuite(engine, server, visit, red) {
     const label = `${engine} phone`;
     await step(`${label}: touch drag`, async () => {
       await openCard(page, server, `#instagram/${visit.id}`);
+      await heightsCheck(label, page);
       await pickPhoto(page, red);
       const before = await dataOf(page);
       check(
@@ -942,6 +1131,7 @@ async function run() {
     await mainSuite('webkit', server, visit, place, red);
     await touchSuite('chromium', server, visit, red);
     await touchSuite('webkit', server, visit, red);
+    await nightSuite(server);
   } finally {
     server.stop();
   }
