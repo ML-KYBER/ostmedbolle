@@ -695,6 +695,10 @@ footer {
 .insta circle {
   fill: var(--paper);
 }
+.noegle .hul {
+  fill: var(--paper);
+  stroke: none;
+}
 .insta .prik {
   fill: currentColor;
   stroke: none;
