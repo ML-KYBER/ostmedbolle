@@ -110,11 +110,9 @@ async function runBrowser(id, engine, device, out, errors) {
   log(`api start: ${apiStatus}`);
   check(apiStatus === 200, 'api start');
 
-  if (await isVisible(page, '.samtykke-valg[data-valg="nej"]')) {
-    await page.click('.samtykke-valg[data-valg="nej"]');
-    await page.waitForSelector('.samtykke', { state: 'detached' }).catch(() => {});
-  }
-  await violations('samtykke');
+  await page.addLocatorHandler(page.locator('.samtykke-kort'), () =>
+    page.click('.samtykke-valg[data-valg="nej"]'),
+  );
   await page.click('main .song');
   await page.waitForSelector('#sange[open]');
   await wait(1000);
