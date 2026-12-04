@@ -92,6 +92,7 @@ async function newPage(browser, options = {}) {
   await context.addInitScript(() => {
     try {
       if (!localStorage.getItem('bmo-rum')) localStorage.setItem('bmo-rum', '1');
+      if (!localStorage.getItem('bmo-samtykke')) localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
     } catch (error) {}
   });
   const page = await context.newPage();

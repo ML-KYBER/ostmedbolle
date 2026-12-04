@@ -110,16 +110,16 @@ export function mount(root) {
         run: downloadCsv,
       }),
       exportCard({
-        title: 'Statistik',
-        text: 'Besøg, kilder, sider og handlinger per dag, som en CSV-fil. Åbnes på denne enhed med holdets nøgle.',
-        label: 'Hent statistik',
-        run: downloadStats,
-      }),
-      exportCard({
         title: 'Underskrevet fil',
         text: 'Den seneste udgivelse som JSON, med begge underskrifter.',
         label: 'Hent JSON',
         run: downloadSigned,
+      }),
+      exportCard({
+        title: 'Statistik',
+        text: 'Besøg, kilder, sider og handlinger per dag, som en CSV-fil. Åbnes på denne enhed med holdets nøgle.',
+        label: 'Hent statistik',
+        run: downloadStats,
       }),
     ),
   );

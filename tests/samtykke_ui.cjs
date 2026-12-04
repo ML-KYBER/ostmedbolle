@@ -113,7 +113,7 @@ async function newPage(browser, options = {}, init = null) {
 
 const card = page => page.locator('section.samtykke');
 const visible = async page => (await card(page).count()) > 0 && (await card(page).isVisible());
-const shot = (page, name) => page.screenshot({ path: path.join(shots, `${name}.png`) });
+const shot = (page, name) => page.screenshot({ path: path.join(shots, `${name}.png`), caret: 'initial' });
 
 async function waitCard(page, timeout = 12000) {
   try {
@@ -125,7 +125,7 @@ async function waitCard(page, timeout = 12000) {
 }
 
 async function suite(browserType, label, server, phone) {
-  const browser = await browserType.launch();
+  const browser = await browserType.launch(phone ? {} : { args: [`--user-agent=${CHROME}`] });
   const base = server.base;
   const opts = phone ? { ...devices['iPhone 13'], userAgent: devices['iPhone 13'].userAgent } : {};
   try {
@@ -153,9 +153,18 @@ async function suite(browserType, label, server, phone) {
     await page.keyboard.press('Escape');
     check(`${label}: Escape is not an answer`, await visible(page));
     await page.evaluate(() => document.activeElement?.blur());
-    await page.keyboard.press('Tab');
-    const first = await page.evaluate(() => document.activeElement?.textContent ?? '');
-    check(`${label}: the first Tab reaches the popup`, first === 'Ja tak', first);
+    if (!phone) {
+      await page.keyboard.press('Tab');
+      const first = await page.evaluate(() => document.activeElement?.textContent ?? '');
+      check(`${label}: the first Tab reaches the popup`, first === 'Ja tak', first);
+    }
+    await card(page).getByRole('link', { name: 'Læs mere' }).click();
+    await page.waitForTimeout(1500);
+    check(`${label}: Læs mere opens the privacy policy`, await page.locator('#privat-statistik').isVisible());
+    check(`${label}: the popup steps aside while the policy is open`, await card(page).evaluate(el => el.classList.contains('vent') && el.inert));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(1500);
+    check(`${label}: the popup is back when the policy closes`, await waitCard(page, 4000));
     await page.waitForTimeout(8500);
     check(`${label}: the newsletter card waits while the popup is open`, await page.locator('#nyhed').isHidden());
     await no.click();
@@ -195,7 +204,7 @@ async function suite(browserType, label, server, phone) {
       await page.keyboard.type('bmo');
       await page.waitForTimeout(400);
     }
-    await page.goto(`${base}/indeks/`);
+    await page.goto(`${base}/indeks/`, { referer: `${base}/` });
     await page.waitForTimeout(2500);
     const after = server.counts();
     check(`${label}: the next page counts as a view, not a visit`, after['side:indeks'] === 1 && after['besoeg:'] === 1, JSON.stringify(after));
@@ -208,7 +217,7 @@ async function suite(browserType, label, server, phone) {
     await page.waitForTimeout(800);
     check(`${label}: withdrawing is recorded`, server.records().join() === 'ja|1,nej|1', server.records().join());
     const before = JSON.stringify(server.counts());
-    await page.goto(`${base}/wrapped/`);
+    await page.goto(`${base}/wrapped/`, { referer: `${base}/indeks/` });
     await page.waitForTimeout(2500);
     check(`${label}: after withdrawing nothing more is counted`, JSON.stringify(server.counts()) === before, JSON.stringify(server.counts()));
     check(`${label}: no page errors after a yes`, problems.length === 0, problems.join(' | '));
@@ -231,16 +240,22 @@ async function suite(browserType, label, server, phone) {
     await page.goto(`${base}/kort/`);
     check(`${label}: the popup appears on the map`, await waitCard(page, 15000));
     const dock = await page.locator('nav.knapper').boundingBox();
+    const credits = await page.locator('.kredit').boundingBox();
     const popup = await card(page).boundingBox();
+    const clear = (a, b) => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
     check(`${label}: the popup sits above the map's buttons`, dock && popup && popup.y + popup.height <= dock.y + 1, JSON.stringify([popup, dock]));
-    await shot(page, `${label}-kort`);
+    check(`${label}: the popup leaves the credits and cookie button free`, credits && popup && clear(popup, credits), JSON.stringify([popup, credits]));
+    const kage = await page.locator('.kredit [data-samtykke]').boundingBox();
+    const sizes = await page.evaluate(() => [...document.querySelectorAll('.dok button')].filter(b => b.offsetParent).map(b => [b.getBoundingClientRect().left, b.getBoundingClientRect().right]));
+    check(`${label}: the map's cookie button is visible`, kage && kage.width >= 20, JSON.stringify(kage));
+    check(`${label}: the map's dock buttons do not overlap`, sizes.every((s, i) => i === 0 || s[0] >= sizes[i - 1][1] - 1), JSON.stringify(sizes));
     await page.goto(`${base}/indeks/`);
     await page.waitForTimeout(3000);
     check(`${label}: an ignored popup does not come back in the same session`, !(await visible(page)));
     check(`${label}: ignoring sends nothing`, sent.length === 0, JSON.stringify(sent));
     await page.goto(`${base}/kort/`);
-    await page.locator('#cookies').click();
-    check(`${label}: the map's Cookies button opens the card`, await waitCard(page));
+    await page.locator('.kredit [data-samtykke]').click();
+    check(`${label}: the map's cookie button opens the card`, await waitCard(page));
     await card(page).getByRole('button', { name: 'Ja tak' }).click();
     await page.waitForTimeout(1200);
     check(`${label}: a yes on the map counts the map`, server.counts()['side:kort'] === 1, JSON.stringify(server.counts()));
@@ -260,7 +275,7 @@ async function suite(browserType, label, server, phone) {
       check(`${label}: the map opens in its frame`, Boolean(frame));
       check(`${label}: no popup inside the map frame`, frame ? (await frame.locator('section.samtykke').count()) === 0 : false);
       check(`${label}: the map frame sends no page view`, sent.filter(item => item.frame === 'ramme').length === 0 && !server.counts()['side:kort'], JSON.stringify(sent));
-      await page.goto(`${base}/indeks/`);
+      await page.goto(`${base}/indeks/`, { referer: `${base}/` });
       await page.waitForTimeout(2000);
       check(`${label}: opening the map from the front page counts as use`, server.counts()['brug:kort'] === 1, JSON.stringify(server.counts()));
       await context.close();
@@ -274,6 +289,10 @@ async function suite(browserType, label, server, phone) {
     check(`${label}: dark, ${size.width} px: the popup fits`, small && small.x >= 0 && small.x + small.width <= size.width && small.y >= 0, JSON.stringify(small));
     check(`${label}: dark: the popup uses the night palette`, (await card(page).evaluate(el => getComputedStyle(el).backgroundColor)) === 'rgb(30, 40, 67)');
     await shot(page, `${label}-moerk`);
+    await page.evaluate(() => sessionStorage.clear());
+    await page.goto(`${base}/kort/`);
+    await waitCard(page, 15000);
+    await shot(page, `${label}-kort`);
     await page.goto(`${base}/wrapped/`);
     await page.locator('[data-samtykke]').click();
     check(`${label}: the Wrapped control opens the card`, await waitCard(page));

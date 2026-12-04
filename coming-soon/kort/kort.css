@@ -1129,7 +1129,8 @@ h1 {
     opacity 0.3s,
     visibility 0s 0.4s;
 }
-.info {
+.info,
+.kage {
   position: relative;
   flex: none;
   width: 1.6rem;
@@ -1148,12 +1149,26 @@ h1 {
   box-shadow: 2px 2px 0 var(--ink);
   cursor: pointer;
 }
-.info::after {
+.info::after,
+.kage::after {
   content: '';
   position: absolute;
   inset: -0.6rem;
 }
-.info:focus-visible {
+.kage {
+  margin-left: 0.45rem;
+}
+.kage svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.info:focus-visible,
+.kage:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }

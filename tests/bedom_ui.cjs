@@ -7,7 +7,10 @@ const check = (n, c, info = '') => { if (c) ok++; else { fail++; console.log('FA
   for (const [navn, motor, opt] of [['chromium desktop', chromium, { viewport: { width: 1440, height: 900 } }], ['webkit iPhone', webkit, devices['iPhone 13']]]) {
     const browser = await motor.launch();
     const ctx = await browser.newContext(opt);
-    await ctx.addInitScript(() => localStorage.setItem('bmo-rum', '1'));
+    await ctx.addInitScript(() => {
+      localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
+    });
     const p = await ctx.newPage();
     const fejl = [];
     p.on('console', (m) => { if (m.type() === 'error') fejl.push(m.text().slice(0, 160)); });

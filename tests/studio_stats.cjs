@@ -706,7 +706,7 @@ async function run(t) {
   check('screen: the button now says Vis som graf', (await toggle.textContent()) === 'Vis som graf');
   await pA.locator(`${screen} .flere-tal summary`).click();
   const more = await pA.textContent(`${screen} .flere-tal`);
-  check('screen: Flere tal lists the other site and the shares', more.includes('example.org') && /Facebook/.test(more), more.slice(0, 400));
+  check('screen: Flere tal lists the other site and the use', more.includes('example.org') && /Kortet åbnet fra forsiden/.test(more) && /Sange spillet/.test(more) && !/Delt i apps|Robotter/.test(more), more.slice(0, 400));
   await pA.setViewportSize({ width: 390, height: 844 });
   await pA.waitForTimeout(300);
   const overflow = await pA.evaluate(selector => {

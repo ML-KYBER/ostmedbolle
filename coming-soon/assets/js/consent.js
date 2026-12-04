@@ -146,7 +146,7 @@ function build() {
     const policy = location.pathname === '/' ? document.querySelector('.mini .pol') : null;
     if (!policy) return;
     event.preventDefault();
-    hide();
+    if (!asking) hide();
     policy.click();
     setTimeout(
       () =>

@@ -50,6 +50,11 @@ html.dark .samtykke {
 .samtykke[data-side='kort'] {
   bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 4.4rem);
 }
+@media (max-width: 59rem) {
+  .samtykke[data-side='kort'] {
+    bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 6.5rem);
+  }
+}
 .samtykke h2 {
   margin: 0 0 0.3rem;
   font: 400 1.65rem/1.1 'Caveat Brush', 'DM Sans', cursive;
@@ -128,7 +133,23 @@ html.dark .samtykke {
 .samtykke-luk[hidden] {
   display: none;
 }
-@media (max-width: 22rem) {
+@media (max-width: 30rem) {
+  .samtykke {
+    padding: 0.8rem 0.9rem 0.6rem;
+  }
+  .samtykke h2 {
+    font-size: 1.4rem;
+  }
+  .samtykke p {
+    margin-bottom: 0.65rem;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+  .samtykke-fod {
+    margin-top: 0.35rem;
+  }
+}
+@media (max-width: 16rem) {
   .samtykke-knapper {
     grid-template-columns: 1fr;
   }
