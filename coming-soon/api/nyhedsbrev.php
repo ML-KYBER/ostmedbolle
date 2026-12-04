@@ -144,7 +144,7 @@ function send(string $til, string $kode): bool
     if (is_array($konto) && is_string($konto['bruger'] ?? null) && is_string($konto['kode'] ?? null)) {
         return smtp($konto, $til, 'Date: ' . date(DATE_RFC2822) . "\r\nMessage-ID: <" . bin2hex(random_bytes(16)) . '@ostmedbolle.dk>' . "\r\n" . $besked, $test);
     }
-    return !$lokal && mail($til, $emne, $krop, $hoved, '-f' . AFSENDER);
+    return false;
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
