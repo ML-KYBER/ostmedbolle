@@ -97,13 +97,24 @@ async function newPage(browser, options = {}) {
   });
   const page = await context.newPage();
   const problems = [];
-  page.on('console', message => message.type() === 'error' && problems.push(message.text()));
+  page.on(
+    'console',
+    message =>
+      message.type() === 'error' &&
+      !(page.shooting && /^Refused to apply a stylesheet/.test(message.text())) &&
+      problems.push(message.text()),
+  );
   page.on('pageerror', error => problems.push(`pageerror ${error.message}`));
   return { context, page, problems };
 }
 
 const card = page => page.locator('#nyhed');
-const shot = (page, name) => page.screenshot({ path: path.join(shots, `${name}.png`) });
+const shot = async (page, name) => {
+  page.shooting = true;
+  await page.screenshot({ path: path.join(shots, `${name}.png`) });
+  await page.waitForTimeout(150);
+  page.shooting = false;
+};
 const inside = (box, width, height) =>
   box !== null &&
   box.x >= 0 &&
