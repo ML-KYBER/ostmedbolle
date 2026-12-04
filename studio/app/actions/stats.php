@@ -46,7 +46,8 @@ return [
         'method' => 'GET',
         'needs' => 'session',
         'limit' => ['statistik', 300, 600],
-        'run' => static function (array $body, ?array $session) use ($whole): array {
+        'run' => static function (array $body, ?array $session) use ($holdsKey, $whole): array {
+            $holdsKey($session);
             $days = $whole('dage', 70, 0, 800);
             $scope = param('timer') ?? 'alle';
             if ($scope !== 'alle' && $scope !== 'i-dag') {
@@ -145,13 +146,15 @@ return [
                     }
                 }
                 $current = $db->prepare('SELECT rev FROM dag WHERE dag = ?');
-                $save = $db->prepare('INSERT INTO dag (dag, boks, rev, aendret) VALUES (?, ?, ?, ?) ON CONFLICT (dag) DO UPDATE SET boks = excluded.boks, rev = excluded.rev, aendret = excluded.aendret');
-                foreach ($rows as $name => [$rev, $box]) {
+                foreach ($rows as $name => [$rev]) {
                     $current->execute([$name]);
                     $stored = $current->fetchColumn();
                     if (($stored === false ? 0 : (int) $stored) !== $rev) {
                         return 'optaget';
                     }
+                }
+                $save = $db->prepare('INSERT INTO dag (dag, boks, rev, aendret) VALUES (?, ?, ?, ?) ON CONFLICT (dag) DO UPDATE SET boks = excluded.boks, rev = excluded.rev, aendret = excluded.aendret');
+                foreach ($rows as $name => [$rev, $box]) {
                     $save->bindValue(1, $name);
                     $save->bindValue(2, $box, PDO::PARAM_LOB);
                     $save->bindValue(3, $rev + 1, PDO::PARAM_INT);

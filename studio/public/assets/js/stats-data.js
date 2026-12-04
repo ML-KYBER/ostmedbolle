@@ -226,7 +226,15 @@ async function saveDays(keys, opened, stored, today) {
 }
 
 export async function loadStats({ days = 100, scope = 'alle' } = {}) {
-  let reply = await get('statistik', { dage: days, timer: scope });
+  let keys;
+  let reply;
+  try {
+    keys = await statsKeys();
+    reply = await get('statistik', { dage: days, timer: scope });
+  } catch (error) {
+    if (keys && !(error?.status === 403 && error.code === 'laast')) throw error;
+    return { locked: true, error };
+  }
   const base = {
     now: reply.tid,
     today: localOf(reply.tid).dag,
@@ -235,12 +243,6 @@ export async function loadStats({ days = 100, scope = 'alle' } = {}) {
     actions: reply.handlinger ?? {},
     publishes: reply.udgivelser ?? [],
   };
-  let keys;
-  try {
-    keys = await statsKeys();
-  } catch (error) {
-    return { ...base, locked: true, error };
-  }
   const mine = encode(keys.publicKey);
   if (!reply.klar || !reply.noegle) {
     await registerKey(keys);
