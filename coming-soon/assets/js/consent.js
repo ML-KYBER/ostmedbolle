@@ -21,6 +21,7 @@ let opener = null;
 let queue = [];
 let viewSent = false;
 let styled = null;
+let closing = 0;
 
 const dateText = new Intl.DateTimeFormat('da-DK', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -111,9 +112,27 @@ function el(tag, attributes = {}, text = '') {
   return element;
 }
 
+function cookieIcon() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const edge = document.createElementNS(ns, 'path');
+  edge.setAttribute('d', 'M20.4 12.6A8.5 8.5 0 1 1 11.4 3.6a3 3 0 0 0 3.4 3.4 3 3 0 0 0 3.6 3.6 2.4 2.4 0 0 0 2 2z');
+  svg.append(edge);
+  for (const [x, y] of [[8.8, 10.2], [14.6, 14.6], [9.4, 15.6]]) {
+    const dot = document.createElementNS(ns, 'circle');
+    for (const [name, value] of Object.entries({ cx: x, cy: y, r: 1, fill: 'currentColor', stroke: 'none' }))
+      dot.setAttribute(name, value);
+    svg.append(dot);
+  }
+  return svg;
+}
+
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 function loadStyle() {
   styled ??= new Promise(resolve => {
-    const link = el('link', { rel: 'stylesheet', href: '/assets/samtykke.css?v=1' });
+    const link = el('link', { rel: 'stylesheet', href: '/assets/samtykke.css?v=2' });
     link.addEventListener('load', resolve, { once: true });
     link.addEventListener('error', resolve, { once: true });
     document.head.append(link);
@@ -135,13 +154,17 @@ function build() {
   const no = el('button', { type: 'button', class: 'samtykke-valg', 'data-valg': 'nej' }, 'Nej tak');
   buttons.append(yes, no);
   const more = el('a', { class: 'samtykke-mere', href: '/#privatliv' }, 'Læs mere');
-  closer = el('button', { type: 'button', class: 'samtykke-luk', hidden: '' }, 'Luk');
+  closer = el('button', { type: 'button', class: 'samtykke-luk', 'aria-label': 'Luk', hidden: '' }, '×');
   const foot = el('div', { class: 'samtykke-fod' });
-  foot.append(more, closer);
-  card.append(el('h2', { id: 'samtykke-titel' }, 'Må vi tælle med?'), el('p', { class: 'samtykke-tekst' }, TEXT), status, buttons, foot);
-  yes.addEventListener('click', () => choose('ja'));
-  no.addEventListener('click', () => choose('nej'));
-  closer.addEventListener('click', hide);
+  foot.append(more);
+  const sheet = el('div', { class: 'samtykke-kort' });
+  sheet.append(el('h2', { id: 'samtykke-titel' }, 'Må vi tælle med?'), el('p', { class: 'samtykke-tekst' }, TEXT), status, buttons, foot);
+  const badge = el('i', { class: 'samtykke-maerke', 'aria-hidden': 'true' });
+  badge.append(cookieIcon());
+  card.append(sheet, badge, closer);
+  yes.addEventListener('click', event => choose('ja', event.detail === 0));
+  no.addEventListener('click', event => choose('nej', event.detail === 0));
+  closer.addEventListener('click', event => hide(event.detail === 0));
   more.addEventListener('click', event => {
     const policy = location.pathname === '/' ? document.querySelector('.mini .pol') : null;
     if (!policy) return;
@@ -151,14 +174,14 @@ function build() {
     setTimeout(
       () =>
         document.querySelector('#privat-statistik')?.scrollIntoView({
-          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          behavior: reduced() ? 'auto' : 'smooth',
           block: 'start',
         }),
-      matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900,
+      reduced() ? 0 : 900,
     );
   });
   card.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !asking) hide();
+    if (event.key === 'Escape' && !asking) hide(true);
   });
   document.body.prepend(card);
 }
@@ -180,22 +203,32 @@ function refresh() {
 async function show(ask, from = null) {
   await loadStyle();
   if (!card) build();
+  closing++;
   asking = ask;
   opener = from;
   refresh();
-  card.classList.remove('vent');
+  card.classList.remove('vent', 'ud');
   card.inert = false;
   card.hidden = false;
   if (!ask) card.focus({ preventScroll: true });
   if (ask) watchCalm();
 }
 
-function hide() {
-  if (!card || card.hidden) return;
-  card.hidden = true;
+function hide(keyboard = false) {
+  if (!card || card.hidden || card.classList.contains('ud')) return;
   asking = false;
-  if (opener?.isConnected) opener.focus({ preventScroll: true });
+  const back = keyboard && opener?.isConnected ? opener : null;
   opener = null;
+  const token = ++closing;
+  const done = () => {
+    if (token !== closing) return;
+    card.classList.remove('ud');
+    card.hidden = true;
+    back?.focus({ preventScroll: true });
+  };
+  if (reduced()) return done();
+  card.classList.add('ud');
+  setTimeout(done, 340);
 }
 
 function watchCalm() {
@@ -209,7 +242,7 @@ function watchCalm() {
   tick();
 }
 
-function choose(valg) {
+function choose(valg, keyboard = false) {
   const before = stored();
   if (valg === 'ja') {
     if (before?.valg !== 'ja' || !before.id) {
@@ -223,7 +256,7 @@ function choose(valg) {
     if (before?.valg !== 'nej') save({ v: VERSION, valg: 'nej', tid: Date.now() });
     queue = [];
   }
-  hide();
+  hide(keyboard);
 }
 
 export function openConsent(from = null) {

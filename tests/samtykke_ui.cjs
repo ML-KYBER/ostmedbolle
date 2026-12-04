@@ -118,6 +118,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(shots, `${name}.p
 async function waitCard(page, timeout = 12000) {
   try {
     await page.waitForSelector('section.samtykke:not([hidden]):not(.vent)', { timeout });
+    await page.waitForFunction(() => document.querySelector('section.samtykke').getAnimations({ subtree: true }).every(a => a.playState !== 'running'), null, { timeout: 3000 });
     return true;
   } catch {
     return false;
@@ -180,7 +181,10 @@ async function suite(browserType, label, server, phone) {
     const settings = await card(page).innerText();
     check(`${label}: the control shows the current answer`, /Du sagde nej den/.test(settings), settings);
     check(`${label}: the current answer is marked`, (await card(page).getByRole('button', { name: 'Nej tak' }).getAttribute('aria-pressed')) === 'true');
+    const rings = await card(page).locator('button, a').evaluateAll(list => list.map(item => getComputedStyle(item).outlineStyle).filter(style => style !== 'none'));
+    check(`${label}: no ring on the marked answer or any control after a click`, rings.length === 0, rings.join());
     await page.keyboard.press('Escape');
+    await card(page).waitFor({ state: 'hidden', timeout: 2000 }).catch(() => {});
     check(`${label}: Escape closes the settings`, !(await visible(page)));
     check(`${label}: focus goes back to the control`, await page.evaluate(() => document.activeElement?.matches('.mini .stat')));
     check(`${label}: still nothing sent`, sent.length === 0 && Object.keys(server.counts()).length === 0, JSON.stringify(sent));

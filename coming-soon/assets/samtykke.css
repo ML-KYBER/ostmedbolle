@@ -1,36 +1,34 @@
 .samtykke {
-  --s-papir: #f9f3e8;
+  --s-papir: #fff9ee;
   --s-blaek: #2b1d14;
   --s-blid: #6b5a4c;
-  --s-knap: #ffb43f;
-  --s-skygge: #2b1d14;
+  --s-titel: #e0501d;
+  --s-ost: #ffb43f;
+  --s-paa: #2b1d14;
+  --s-bund: max(1.5rem, env(safe-area-inset-bottom));
   position: fixed;
   z-index: 900;
-  left: 50%;
-  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: max(1.5rem, env(safe-area-inset-left));
+  bottom: var(--s-bund);
   box-sizing: border-box;
-  width: min(31rem, calc(100vw - 1.5rem));
-  max-height: calc(100dvh - 2rem);
-  overflow: auto;
-  translate: -50% 0;
-  padding: 1rem 1.15rem 0.85rem;
-  border: 2px solid var(--s-blaek);
-  border-radius: 1.1rem;
-  background: var(--s-papir);
+  width: min(21rem, 100% - 2.5rem);
   color: var(--s-blaek);
-  box-shadow: 0 0.3rem 0 var(--s-skygge);
   font: 400 1rem/1.45 'DM Sans', system-ui, sans-serif;
   text-align: left;
-  transition:
-    opacity 0.3s,
-    translate 0.3s;
+  -webkit-user-select: text;
+  user-select: text;
 }
 html.dark .samtykke {
   --s-papir: #1e2843;
   --s-blaek: #edeffa;
   --s-blid: #a3abcf;
-  --s-knap: #8c8cff;
-  --s-skygge: #0b1020;
+  --s-titel: #b8aeff;
+  --s-ost: #8fe3c6;
+  --s-paa: #141b2f;
+}
+.samtykke *,
+.samtykke *::before {
+  box-sizing: border-box;
 }
 .samtykke[hidden] {
   display: none;
@@ -38,115 +36,198 @@ html.dark .samtykke {
 .samtykke:focus {
   outline: none;
 }
-.samtykke:focus-visible {
-  outline: 3px solid var(--s-knap);
-  outline-offset: 3px;
-}
 .samtykke.vent {
   opacity: 0;
-  translate: -50% 1.25rem;
+  translate: 0 2rem;
   pointer-events: none;
 }
 .samtykke[data-side='kort'] {
-  bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 4.4rem);
+  --s-bund: calc(max(0.75rem, env(safe-area-inset-bottom)) + 4.4rem);
+  right: 0;
+  left: 0;
+  margin-inline: auto;
 }
-@media (max-width: 59rem) {
-  .samtykke[data-side='kort'] {
-    bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 6.5rem);
-  }
+.samtykke-kort {
+  max-height: calc(100svh - var(--s-bund) - 2.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem 1.2rem 0.45rem;
+  background: var(--s-papir);
+  border: 2px solid var(--s-blaek);
+  border-radius: 1.25rem;
+  box-shadow: 6px 6px 0 var(--s-blaek);
+  rotate: -1.5deg;
+}
+.samtykke-maerke {
+  position: absolute;
+  top: -1.1rem;
+  left: 1.1rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  color: var(--s-paa);
+  background: var(--s-ost);
+  border: 2px solid var(--s-blaek);
+  border-radius: 50%;
+  box-shadow: 2px 2px 0 var(--s-blaek);
+  rotate: -10deg;
+}
+.samtykke-maerke svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .samtykke h2 {
-  margin: 0 0 0.3rem;
-  font: 400 1.65rem/1.1 'Caveat Brush', 'DM Sans', cursive;
-  color: inherit;
+  margin: 0.35rem 1.4rem 0.4rem 0;
+  font: 400 2rem/1 'Caveat Brush', cursive;
+  color: var(--s-titel);
   letter-spacing: 0;
+  text-transform: none;
 }
 .samtykke p {
   max-width: none;
-  margin: 0 0 0.8rem;
-  font-size: 0.95rem;
-  color: inherit;
+  margin: 0 0 0.85rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--s-blid);
 }
 .samtykke .samtykke-status {
-  color: var(--s-blid);
+  margin-top: -0.2rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--s-blaek);
 }
 .samtykke-knapper {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
+  gap: 0.75rem;
 }
 .samtykke-knapper[hidden] {
   display: none;
 }
-.samtykke-valg,
-.samtykke-luk {
+.samtykke-valg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   min-height: 2.9rem;
   margin: 0;
-  padding: 0.5rem 0.9rem;
+  padding: 0.6rem 0.9rem;
   border: 2px solid var(--s-blaek);
-  border-radius: 0.8rem;
-  background: var(--s-knap);
-  color: #2b1d14;
-  box-shadow: 0 0.2rem 0 var(--s-skygge);
-  font: 700 1rem/1.1 'DM Sans', system-ui, sans-serif;
+  border-radius: 999px;
+  background: var(--s-ost);
+  color: var(--s-paa);
+  box-shadow: 4px 4px 0 var(--s-blaek);
+  font: 700 1rem/1.2 'DM Sans', system-ui, sans-serif;
   cursor: pointer;
-  transition: translate 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.samtykke-valg:active {
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 var(--s-blaek);
 }
 .samtykke-valg[aria-pressed='true'] {
-  outline: 3px solid var(--s-blaek);
-  outline-offset: 2px;
+  translate: 3px 3px;
+  box-shadow: 1px 1px 0 var(--s-blaek);
 }
-.samtykke-valg:active,
-.samtykke-luk:active {
-  translate: 0 0.15rem;
-  box-shadow: 0 0.05rem 0 var(--s-skygge);
+.samtykke-valg[aria-pressed='true']::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.75rem;
+  margin-top: -0.15rem;
+  border: solid currentColor;
+  border-width: 0 0.18rem 0.18rem 0;
+  rotate: 45deg;
 }
-.samtykke-valg:focus-visible,
-.samtykke-luk:focus-visible,
-.samtykke-mere:focus-visible {
+.samtykke :is(.samtykke-valg, .samtykke-luk, .samtykke-mere):focus {
+  outline: none;
+}
+.samtykke :is(.samtykke-valg, .samtykke-luk):focus-visible {
   outline: 3px solid var(--s-blaek);
-  outline-offset: 3px;
+  outline-offset: 4px;
+}
+.samtykke .samtykke-mere:focus-visible {
+  outline: 3px solid var(--s-blaek);
+  outline-offset: -0.35rem;
+  border-radius: 0.6rem;
 }
 .samtykke-fod {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 0.75rem;
-  min-height: 2.75rem;
+  margin-top: 0.2rem;
 }
 .samtykke-mere {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
+  padding-inline: 0.15rem;
   color: inherit;
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.15em;
 }
 .samtykke-luk {
-  min-height: 2.75rem;
-  background: transparent;
-  color: inherit;
-  box-shadow: none;
+  position: absolute;
+  top: -0.9rem;
+  right: -0.9rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--s-blaek);
+  border-radius: 50%;
+  background: var(--s-papir);
+  color: var(--s-blaek);
+  box-shadow: 3px 3px 0 var(--s-blaek);
+  font: 400 1.6rem/1 'DM Sans', system-ui, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .samtykke-luk[hidden] {
   display: none;
 }
-@media (max-width: 30rem) {
+@media (hover: hover) {
+  .samtykke-valg:not([aria-pressed='true']):hover {
+    translate: -2px -2px;
+    box-shadow: 6px 6px 0 var(--s-blaek);
+  }
+  .samtykke-mere:hover {
+    text-decoration-color: var(--s-titel);
+  }
+}
+@media (max-width: 59rem) {
+  .samtykke[data-side='kort'] {
+    --s-bund: calc(max(0.75rem, env(safe-area-inset-bottom)) + 6.5rem);
+  }
+}
+@media (max-width: 40rem) {
   .samtykke {
-    padding: 0.8rem 0.9rem 0.6rem;
+    right: 0;
+    left: 0;
+    width: min(22rem, 100% - 2.5rem);
+    margin-inline: auto;
+  }
+}
+@media (max-width: 30rem) {
+  .samtykke-kort {
+    padding: 1.35rem 1rem 0.3rem;
   }
   .samtykke h2 {
-    font-size: 1.4rem;
+    font-size: 1.75rem;
   }
   .samtykke p {
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.7rem;
     font-size: 0.85rem;
     line-height: 1.4;
-  }
-  .samtykke-fod {
-    margin-top: 0.35rem;
   }
 }
 @media (max-width: 16rem) {
@@ -154,10 +235,66 @@ html.dark .samtykke {
     grid-template-columns: 1fr;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .samtykke,
-  .samtykke-valg,
+@media (prefers-reduced-motion: no-preference) {
+  .samtykke {
+    transition:
+      translate 0.5s cubic-bezier(0.3, 1.5, 0.5, 1),
+      opacity 0.25s;
+    animation: samtykke-ind 0.75s cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+  }
+  .samtykke.vent {
+    transition:
+      translate 0.3s cubic-bezier(0.64, 0, 0.78, 0),
+      opacity 0.25s;
+  }
+  .samtykke.ud {
+    animation: samtykke-ud 0.32s cubic-bezier(0.64, 0, 0.78, 0) both;
+  }
+  .samtykke-maerke {
+    animation: samtykke-maerke 0.6s 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  }
   .samtykke-luk {
-    transition: none;
+    animation: samtykke-x 0.6s 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .samtykke-valg {
+    transition:
+      translate 0.15s,
+      box-shadow 0.15s;
+  }
+  .samtykke-valg::before {
+    animation: samtykke-flueben 0.35s cubic-bezier(0.3, 1.8, 0.5, 1) backwards;
+  }
+}
+@keyframes samtykke-ind {
+  from {
+    opacity: 0;
+    translate: 0 calc(100% + 3rem);
+    rotate: -7deg;
+  }
+}
+@keyframes samtykke-ud {
+  to {
+    opacity: 0;
+    translate: 0 calc(100% + 3rem);
+    rotate: -5deg;
+  }
+}
+@keyframes samtykke-maerke {
+  from {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -70deg;
+  }
+}
+@keyframes samtykke-x {
+  from {
+    opacity: 0;
+    scale: 0.4;
+    rotate: -90deg;
+  }
+}
+@keyframes samtykke-flueben {
+  from {
+    scale: 0;
   }
 }
