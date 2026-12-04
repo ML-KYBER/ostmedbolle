@@ -804,7 +804,7 @@ async function run(t) {
     { timeout: 20000 },
   );
   check('replace: after Face ID the numbers are back', storedKey() === mine, storedKey());
-  check('replace: only the hours sealed to the other key are deleted', sql('SELECT COUNT(*) AS n FROM time')[0].n === 1, sql('SELECT COUNT(*) AS n FROM time'));
+  check('replace: no sealed hour is left behind', sql('SELECT COUNT(*) AS n FROM time')[0].n === 0, JSON.stringify(sql('SELECT COUNT(*) AS n FROM time')));
   const back = await load(pA, { days: 0 });
   check('replace: the stored days still open', wrongDays(back, [100, 3, 2, 1]).length === 0, JSON.stringify(wrongDays(back, [100, 3, 2, 1])));
   lines = await keyLines(pA);

@@ -158,15 +158,6 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Headers: a CSP with `default-src 'none'` and no inline code (the import map runs by hash), Subresource Integrity on every script and stylesheet and in the import map, Trusted Types, `base-uri 'none'`, `form-action 'none'`, cross-origin isolation, no-store, no-referrer and noindex.
 - The Permissions-Policy turns off every browser feature except passkeys and clipboard write. An allow list serves only the page, the API and the assets; the PHP code and the data live outside the web root, and a security.txt is published.
 
-## Visitor statistics
-
-- Counted without a script, a cookie or a consent banner: page loads are routed through a small PHP front that serves the same file, headers and ETags as before, flushes the response, and only then counts from the request headers.
-- Hourly totals per dimension, never combinations: page, landing page, where the visit came from (Instagram, Facebook, TikTok, search engines, direct and others), phone or computer, and which app fetched a link preview. Robots get one total, kept out of the charts. For the last hour there are also page views per minute.
-- Not counted: Do Not Track or Global Privacy Control, prefetch and prerender, the map frame the front page loads in the background, reloads as new visits, HEAD and range requests. No IP addresses, no unique visitors, no profiles.
-- When an hour is over, the next request seals it to the team's statistics key (X25519, HKDF-SHA-256, AES-256-GCM, padded to 256 bytes), and from then on the server can't read it. Studio opens the hours in the browser and stores day summaries sealed with a day key, saved in batches the team signs with Ed25519.
-- The Statistik screen: page views over the last hour by the minute, 7, 30 and 90 days, visits per day with publish marks, sources, a weekday-by-hour heatmap, pages, landing pages, devices, link previews, ratings, votes and signups per day, and CSV. Every chart has a table view.
-- Retention: sealed hours 400 days, day summaries 25 months, the minute counts 60 minutes. Legal basis is legitimate interest, with the balancing and the record of processing written down.
-
 ## Security
 
 - A strict Content Security Policy (`default-src 'none'`, inline code allowed by hash only) and Trusted Types. The deploy script hashes every inline script and style block and writes the hashes into the policy, so there is no `'unsafe-inline'`, no inline event handler and no style attribute.
@@ -182,7 +173,6 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## Privacy
 
 - No cookies, no ads and no third-party requests. Fonts, map tiles and every other file come from the site itself.
-- Visitor statistics are hourly totals from the request headers, sealed to the team (see Visitor statistics). Do Not Track and Global Privacy Control are honoured.
 - The browser keeps only settings and your own choices: dark mode, sound, game records, initials, quiz result, an anonymous code for ratings and votes, and whether you signed up for the newsletter.
 - Ratings store the browser code only as an HMAC per place, so one browser counts once per place and its ratings can't be linked across places. Votes are stored per round the same way, and a closed round keeps only its totals.
 - High score lists keep initials, score and time. Newsletter signups keep the address, the time and the consent text version.
@@ -223,7 +213,6 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 - Browser tests in Playwright, in Chromium and WebKit with desktop and iPhone profiles, for the map, ratings, the vote, the newsletter and every Studio screen.
 - API test suites run against a local server with an empty data folder: every limit, a shifted clock for closing vote rounds, and a fake SMTP server with a test certificate.
-- The statistics suite runs on a real Apache with the site's own rewrite rules and checks that pages, 304 answers, range requests and HEAD behave exactly as the static files did.
 - A security check loads the site, plays the songs, games, disco and intro, and fails on any CSP or Trusted Types violation or page error.
 - Phone sizes: iPhone SE (320 px), iPhone at 375 and 390 px, Pro Max (430 px), Pixel 7 and landscape, checked for text under 13 px, contrast, tap targets under 44 px and overflow.
 - Studio's layout probe opens every screen in every state, light and dark, at eleven sizes from 320 × 568 to 2560 × 1305. It fails on sideways scroll, clipped text, small targets or fields, low contrast, motion under reduced motion and policy violations, and measures layout shifts and long tasks with the CPU slowed four times.
