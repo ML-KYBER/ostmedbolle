@@ -44,7 +44,7 @@ Header always set X-Permitted-Cross-Domain-Policies "none"
 <FilesMatch "^og\.jpg$">
 Header always set Cross-Origin-Resource-Policy "cross-origin"
 </FilesMatch>
-<FilesMatch "\.html$">
+<FilesMatch "\.(html|css|js)$">
 Header set Cache-Control "no-cache"
 </FilesMatch>
 <FilesMatch "^llms\.txt$">
