@@ -15,7 +15,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - [Find din bolle](https://ostmedbolle.dk/kort/#find-din-bolle): the map's quiz, opened directly
 - [Folkets næste bolle](https://ostmedbolle.dk/stem): short link into the map's monthly vote
 - [Bolleindekset](https://ostmedbolle.dk/indeks/): prices and inflation, computed from the reviews. Linked from the map's list and from "Tjek prisen" on each place card; `/indeks/?pris=35#tjek` opens it with that price set.
-- [Bolle Wrapped](https://ostmedbolle.dk/wrapped/): five years of Bolle med Ost as a story in 14 slides. In December a round sticker on the front page's sign links to it; the rest of the year, open by address.
+- [Bolle Wrapped](https://ostmedbolle.dk/wrapped/): five years of Bolle med Ost as a story in 14 slides. Not linked from the front page; open by address.
 - [Privacy and cookies](https://ostmedbolle.dk/#privatliv): opens the policy panel on the front page, with the statistics choice at the top and two tabs, Privatliv and Cookies ([#cookies](https://ostmedbolle.dk/#cookies) opens the second)
 - [BMO Studio](https://studio.ostmedbolle.dk/): the private admin app for Bolle med Ost, invite only
 - [404](https://ostmedbolle.dk/findes-ikke): "Bollen er trillet væk", with a rolling bun

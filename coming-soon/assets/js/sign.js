@@ -99,7 +99,7 @@ export function setupSign() {
     timeZone: 'Europe/Copenhagen',
     month: 'numeric',
   }).format(new Date());
-  query('.wrapsk').hidden = month !== '12';
+  query('.wrapsk')?.toggleAttribute('hidden', month !== '12');
   sign.addEventListener('pointerenter', e => {
     if (e.pointerType === 'mouse' && !away) nudgeSign(e.clientX, 10);
   });
