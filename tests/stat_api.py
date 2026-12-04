@@ -143,7 +143,7 @@ def head(heads, name):
 
 
 def nav(site=None, ua=CHROME, ref=None, dest='document', mode='navigate', extra=None):
-    h = {'User-Agent': ua, 'Accept': 'text/html'}
+    h = {'User-Agent': ua, 'Accept': 'text/html', **ZIP}
     if site is not None:
         h.update({'Sec-Fetch-Site': site, 'Sec-Fetch-Mode': mode, 'Sec-Fetch-Dest': dest})
     if ref:
@@ -206,44 +206,56 @@ def php(code, *args, env=None):
     return subprocess.run(['php', '-r', code, '--', *args], capture_output=True, text=True, env=dict(os.environ, **(env or {})), cwd=ROOT).stdout
 
 
+ZIP = {'Accept-Encoding': 'gzip, deflate, br, zstd'}
+LENGTH = {'content-length', 'transfer-encoding'}
+
+
+def strip(answer):
+    status, heads, body = answer
+    return status, [h for h in heads if h[0] not in LENGTH], body
+
+
+def via_php(answer):
+    return head(answer[1], 'transfer-encoding') == 'chunked' and head(answer[1], 'content-length') is None
+
+
 def same_as_static():
     for page, static, name in PAGES:
-        a = req(page)
-        b = req(static)
-        check(f'{page} answers like the static file', a == b and a[0] == 200, (page, a[0], b[0], set(a[1]) ^ set(b[1])))
+        a, b = req(page), req(static)
+        check(f'{page} without compression is the static file, length and all', a == b and a[0] == 200 and not via_php(a), (a[0], b[0], set(a[1]) ^ set(b[1])))
+        a, b = req(page, headers=ZIP), req(static, headers=ZIP)
+        check(f'{page} for a browser goes through PHP', via_php(a), a[1])
+        check(f'{page} for a browser is the same page with the same headers', strip(a) == strip(b) and a[0] == 200, (a[0], b[0], set(strip(a)[1]) ^ set(strip(b)[1])))
         etag = head(a[1], 'etag')
         modified = head(a[1], 'last-modified')
-        for label, extra in [('strong etag', {'If-None-Match': etag}), ('weak etag', {'If-None-Match': 'W/' + etag}), ('date', {'If-Modified-Since': modified}), ('etag in a list', {'If-None-Match': '"nope", ' + etag})]:
-            a, b = req(page, headers=extra), req(static, headers=extra)
-            check(f'{page} 304 by {label} like static', a == b and a[0] == 304, (a[0], b[0], set(a[1]) ^ set(b[1])))
-        a, b = req(page, headers={'If-None-Match': '"nope"'}), req(static, headers={'If-None-Match': '"nope"'})
-        check(f'{page} other etag gives the page', a == b and a[0] == 200)
-        for rng in ['bytes=0-10', 'bytes=-5', 'bytes=5-', 'bytes=3-3']:
-            a, b = req(page, headers={'Range': rng}), req(static, headers={'Range': rng})
-            check(f'{page} range {rng} like static', a == b and a[0] == 206, (a[0], b[0], set(a[1]) ^ set(b[1])))
-        a, b = req(page, headers={'Range': 'bytes=999999-'}), req(static, headers={'Range': 'bytes=999999-'})
-        check(f'{page} unsatisfiable range is 416', a[0] == b[0] == 416 and head(a[1], 'content-range') == head(b[1], 'content-range'))
-        a, b = req(page, headers={'Range': 'bytes=0-10', 'If-Range': '"nope"'}), req(static, headers={'Range': 'bytes=0-10', 'If-Range': '"nope"'})
-        check(f'{page} stale If-Range gives the whole page', a == b and a[0] == 200)
-        a, b = req(page, headers={'Range': 'bytes=0-10', 'If-Range': etag}), req(static, headers={'Range': 'bytes=0-10', 'If-Range': etag})
-        check(f'{page} matching If-Range gives the part', a == b and a[0] == 206)
-        a, b = req(page, 'HEAD'), req(static, 'HEAD')
-        check(f'{page} HEAD like static', a == b and a[2] == b'', set(a[1]) ^ set(b[1]))
-        a, b = req(page + '?fra=ost&x=1'), req(static + '?fra=ost&x=1')
-        check(f'{page} with a query like static', a == b and a[0] == 200)
-    kort = req('/kort/')[1]
-    front = req('/')[1]
+        for label, extra in [('strong etag', {'If-None-Match': etag}), ('weak etag', {'If-None-Match': 'W/' + etag}), ('date', {'If-Modified-Since': modified}), ('etag in a list', {'If-None-Match': '"nope", ' + etag}), ('any etag', {'If-None-Match': '*'})]:
+            a, b = req(page, headers={**ZIP, **extra}), req(static, headers={**ZIP, **extra})
+            check(f'{page} 304 by {label} like static', strip(a) == strip(b) and a[0] == 304, (a[0], b[0], set(a[1]) ^ set(b[1])))
+        for label, extra in [('another etag', {'If-None-Match': '"nope"'}), ('an older date', {'If-Modified-Since': 'Mon, 01 Jan 2024 00:00:00 GMT'}), ('a future date', {'If-Modified-Since': 'Fri, 01 Jan 2100 00:00:00 GMT'})]:
+            a, b = req(page, headers={**ZIP, **extra}), req(static, headers={**ZIP, **extra})
+            check(f'{page} with {label} gives the page like static', strip(a) == strip(b) and a[0] == b[0], (a[0], b[0]))
+        for rng in ['bytes=0-10', 'bytes=-5', 'bytes=5-', 'bytes=999999-']:
+            a, b = req(page, headers={**ZIP, 'Range': rng}), req(static, headers={**ZIP, 'Range': rng})
+            check(f'{page} range {rng} is the static file', a == b and a[0] in (206, 416), (a[0], b[0], set(a[1]) ^ set(b[1])))
+        for method in ['HEAD']:
+            a, b = req(page, method, ZIP), req(static, method, ZIP)
+            check(f'{page} {method} is the static file', a == b and a[2] == b'', set(a[1]) ^ set(b[1]))
+        a, b = req(page + '?fra=ost&x=1', headers=ZIP), req(static + '?fra=ost&x=1', headers=ZIP)
+        check(f'{page} with a query is the same page', strip(a) == strip(b) and via_php(a))
+    kort = req('/kort/', headers=ZIP)[1]
+    front = req('/', headers=ZIP)[1]
     check('the map keeps its own frame rule', head(kort, 'x-frame-options') == 'SAMEORIGIN' and "frame-ancestors 'self'" in (head(kort, 'content-security-policy') or ''))
     check('the front page keeps DENY', head(front, 'x-frame-options') == 'DENY')
-    check('pages say no-cache', all(head(req(p)[1], 'cache-control') == 'no-cache' for p, _, _ in PAGES))
-    check('no PHP banner', all(head(req(p)[1], 'x-powered-by') is None for p, _, _ in PAGES))
-    s, h, _ = req('/kort')
+    check('pages say no-cache', all(head(req(p, headers=ZIP)[1], 'cache-control') == 'no-cache' for p, _, _ in PAGES))
+    check('no PHP banner', all(head(req(p, headers=ZIP)[1], 'x-powered-by') is None for p, _, _ in PAGES))
+    s, h, _ = req('/kort', headers=ZIP)
     check('/kort still redirects to /kort/', s == 301 and (head(h, 'location') or '').endswith('/kort/'), (s, head(h, 'location')))
-    for path in ['/side.php', '/kort/side.php', '/indeks/side.php', '/api/_side.php', '/api/_stat.php']:
-        check(f'{path} is forbidden', req(path)[0] == 403)
-    check('a missing page is still 404', req('/findes-ikke')[0] == 404)
-    check('POST to the front page is still 405', req('/', 'POST', {'Content-Length': '0'})[0] == 405)
-    check('index.html is still served as it is', req('/index.html')[0] == 200)
+    for path in ['/side.php', '/kort/side.php', '/indeks/side.php', '/wrapped/side.php', '/api/_side.php', '/api/_stat.php']:
+        check(f'{path} is forbidden', req(path, headers=ZIP)[0] == 403)
+    check('a missing page is still 404', req('/findes-ikke', headers=ZIP)[0] == 404)
+    check('a missing map page is still 404', req('/kort/findes-ikke', headers=ZIP)[0] == 404)
+    check('POST to the front page is still 405', req('/', 'POST', {**ZIP, 'Content-Length': '0'})[0] == 405)
+    check('index.html is still served as it is', req('/index.html', headers=ZIP)[0] == 200 and not via_php(req('/index.html', headers=ZIP)))
 
 
 def counting():
@@ -280,20 +292,20 @@ def counting():
         ('a CUBOT phone is not a robot', '/', nav('none', CUBOT), visit('forside', 'direkte', 'telefon')),
         ('Indeks', '/indeks/', nav('none'), visit('indeks', 'direkte')),
         ('Wrapped', '/wrapped/', nav('none'), visit('wrapped', 'direkte')),
-        ('curl is a robot', '/', {'User-Agent': 'curl/8.7.1'}, {('robot', ''): 1}),
-        ('Googlebot is a robot', '/', {'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'}, {('robot', ''): 1}),
-        ('GPTBot is a robot', '/', {'User-Agent': 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)'}, {('robot', ''): 1}),
+        ('curl is a robot', '/', {'User-Agent': 'curl/8.7.1', **ZIP}, {('robot', ''): 1}),
+        ('Googlebot is a robot', '/', {'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', **ZIP}, {('robot', ''): 1}),
+        ('GPTBot is a robot', '/', {'User-Agent': 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)', **ZIP}, {('robot', ''): 1}),
         ('headless Chrome is a robot', '/', nav('none', CHROME.replace('Chrome/', 'HeadlessChrome/')), {('robot', ''): 1}),
-        ('no user agent is a robot', '/', {}, {('robot', ''): 1}),
-        ('the build check is a robot', '/', {'User-Agent': 'bollekort-build/1.0'}, {('robot', ''): 1}),
-        ('WhatsApp preview', '/', {'User-Agent': 'WhatsApp/2.24.25.78 A'}, {('deling', 'whatsapp'): 1}),
-        ('Facebook and Messenger preview', '/', {'User-Agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'}, {('deling', 'facebook'): 1}),
-        ('iMessage preview', '/', {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/601.2.4 (KHTML, like Gecko) Version/9.0.1 Safari/601.2.4 facebookexternalhit/1.1 Facebot Twitterbot/1.0'}, {('deling', 'facebook'): 1}),
-        ('Slack preview', '/', {'User-Agent': 'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)'}, {('deling', 'slack'): 1}),
-        ('Discord preview', '/', {'User-Agent': 'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)'}, {('deling', 'discord'): 1}),
-        ('Telegram preview', '/', {'User-Agent': 'TelegramBot (like TwitterBot)'}, {('deling', 'telegram'): 1}),
-        ('LinkedIn preview', '/', {'User-Agent': 'LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)'}, {('deling', 'linkedin'): 1}),
-        ('X preview', '/', {'User-Agent': 'Twitterbot/1.0'}, {('deling', 'x'): 1}),
+        ('no user agent is a robot', '/', dict(ZIP), {('robot', ''): 1}),
+        ('the build check is a robot', '/', {'User-Agent': 'bollekort-build/1.0', **ZIP}, {('robot', ''): 1}),
+        ('WhatsApp preview', '/', {'User-Agent': 'WhatsApp/2.24.25.78 A', **ZIP}, {('deling', 'whatsapp'): 1}),
+        ('Facebook and Messenger preview', '/', {'User-Agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', **ZIP}, {('deling', 'facebook'): 1}),
+        ('iMessage preview', '/', {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/601.2.4 (KHTML, like Gecko) Version/9.0.1 Safari/601.2.4 facebookexternalhit/1.1 Facebot Twitterbot/1.0', **ZIP}, {('deling', 'facebook'): 1}),
+        ('Slack preview', '/', {'User-Agent': 'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)', **ZIP}, {('deling', 'slack'): 1}),
+        ('Discord preview', '/', {'User-Agent': 'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)', **ZIP}, {('deling', 'discord'): 1}),
+        ('Telegram preview', '/', {'User-Agent': 'TelegramBot (like TwitterBot)', **ZIP}, {('deling', 'telegram'): 1}),
+        ('LinkedIn preview', '/', {'User-Agent': 'LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)', **ZIP}, {('deling', 'linkedin'): 1}),
+        ('X preview', '/', {'User-Agent': 'Twitterbot/1.0', **ZIP}, {('deling', 'x'): 1}),
     ]
     for name, path, headers, expected in cases:
         reset()
@@ -310,6 +322,7 @@ def counting():
         ('a HEAD request', '/', nav('none'), 'HEAD'),
         ('a part of the page', '/', nav('none', extra={'Range': 'bytes=0-10'}), 'GET'),
         ('a refused POST', '/', dict(nav('none'), **{'Content-Length': '0'}), 'POST'),
+        ('a plain request without compression', '/', {'User-Agent': CHROME}, 'GET'),
     ]:
         reset()
         req(path, method, headers)

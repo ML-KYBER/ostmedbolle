@@ -14,8 +14,8 @@ RewriteRule (^|/)(error_log|php_errorlog|composer\.(json|lock)|package(-lock)?\.
 RewriteCond %{REQUEST_URI} !^/api/(score|bedom|stem|nyhedsbrev)\.php$
 RewriteRule \.(php[0-9]?|phtml|phar|pht|inc|cgi|pl)$ - [F,NC]
 RewriteCond %{REQUEST_METHOD} =GET
-RewriteCond %{HTTP:Range} ^$
-RewriteCond %{HTTP:Accept-Encoding} \b(gzip|br)\b [NC]
+RewriteCond %{HTTP:Range} ^$ [NV]
+RewriteCond %{HTTP:Accept-Encoding} \b(gzip|br)\b [NC,NV]
 RewriteRule ^((?:kort|indeks|wrapped)/)?$ $1side.php [END]
 
 ErrorDocument 404 /404.html
@@ -50,6 +50,9 @@ Header always set Cross-Origin-Resource-Policy "cross-origin"
 </FilesMatch>
 <FilesMatch "\.html$">
 Header set Cache-Control "no-cache"
+</FilesMatch>
+<FilesMatch "^llms\.txt$">
+Header set X-Robots-Tag "noindex"
 </FilesMatch>
 Header always unset X-Powered-By
 </IfModule>
