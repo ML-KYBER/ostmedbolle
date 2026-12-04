@@ -1,165 +1,22 @@
 import { h, icon } from './dom.js';
 import { ApiError, get } from './api-client.js';
-import { clock, date, number, price } from './format.js';
-import { confirmSheet, navigate, notify } from './shell.js';
-import { state, subscribe } from './state.js';
+import { number } from './format.js';
+import { confirmSheet, navigate } from './shell.js';
+import { subscribe } from './state.js';
 import { hoursEditor } from './opening-hours.js';
 import { placeCard } from './place-card.js';
 import { pinPicker } from './studio-map.js';
-import { bunRating } from './bun-rating.js';
-import { bmoScore, kitScore } from './score-rule.js';
-import { lockMessage, openNote, sealNote } from './e2e-keys.js';
-import { stepUp } from './sign-in.js';
-import { commit, districts, failureText, loadPlaces } from './places.js';
-
-const GRADES = [
-  ['bolle', 'Bollen'],
-  ['ost', 'Osten'],
-  ['smor', 'Smørret'],
-  ['kaffe', 'Kaffen'],
-  ['sodt', 'Det søde'],
-];
-const ADDRESS = /^https:\/\/[A-Za-z0-9][A-Za-z0-9._~:/?#[\]@!$&()*+,;=%-]*$/;
-const INSTAGRAM =
-  /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/(p|reel)\/([A-Za-z0-9_-]{5,30})(?:[/?#].*)?$/i;
-const ZONE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Copenhagen' });
-const comma = value =>
-  value === null || value === undefined ? '' : String(value).replace('.', ',');
-const one = value => number(value, 1);
-
-function readText(message, max, optional = false) {
-  return text => {
-    const value = text.trim();
-    if (optional && value === '') return null;
-    const length = [...value].length;
-    if (length < 1 || length > max) throw new Error(message);
-    return value;
-  };
-}
-
-function readNumber(message, min, max, places, optional = false) {
-  return text => {
-    const clean = text.trim().replace(',', '.');
-    if (optional && clean === '') return null;
-    const value = /^-?\d+(\.\d+)?$/.test(clean) ? Number(clean) : Number.NaN;
-    const scaled = value * 10 ** places;
-    const fine = optional ? Math.abs(scaled - Math.round(scaled)) < 1e-6 : true;
-    if (!Number.isFinite(value) || value < min || value > max || !fine) throw new Error(message);
-    return optional ? Math.round(scaled) / 10 ** places : Number(value.toFixed(places));
-  };
-}
-
-function readAddress(text) {
-  let value = text.trim();
-  if (value === '') return null;
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(value)) value = `https://${value}`;
-  if (value.length > 200 || !ADDRESS.test(value)) {
-    throw new Error('Adressen skal være en https-adresse, fx https://eksempel.dk.');
-  }
-  return value;
-}
-
-function readLink(text) {
-  const value = text.trim();
-  if (value === '') return null;
-  const found = INSTAGRAM.exec(value);
-  if (!found) throw new Error('Det skal være et link til et opslag eller en reel på Instagram.');
-  return `https://www.instagram.com/${found[1].toLowerCase()}/${found[2]}/`;
-}
-
-function readDate(text) {
-  const tomorrow = ZONE.format(new Date(Date.now() + 86400000));
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || text < '2015-01-01' || text > tomorrow) {
-    throw new Error('Vælg en dato fra 1. januar 2015 til i morgen.');
-  }
-  return text;
-}
-
-function enqueue(ctx, task) {
-  const run = async () => {
-    try {
-      const done = await task();
-      if (done && ctx.alive) {
-        ctx.stamp.replaceChildren(
-          h('span.ok.mini', icon('tjek')),
-          `Gemt ${clock(Date.now() / 1000)}`,
-        );
-        paintAll(ctx);
-      }
-      return done;
-    } catch (error) {
-      if (ctx.alive) await failure(ctx, error);
-      return false;
-    }
-  };
-  ctx.queue = ctx.queue.then(run);
-  return ctx.queue;
-}
-
-async function failure(ctx, error) {
-  if (error instanceof ApiError && error.status === 409) {
-    notify('Det er ændret af en anden, mens du skrev. Det nyeste er hentet.');
-    await reload(ctx);
-    return;
-  }
-  notify(failureText(error));
-}
-
-function paintAll(ctx) {
-  for (const fn of ctx.painters) fn();
-  for (const field of ctx.fields) field.sync();
-}
-
-function save(ctx, patch, text) {
-  return enqueue(ctx, async () => {
-    const body = { sted: { id: ctx.place.id, rev: ctx.place.rev, ...patch } };
-    const reply = await commit('sted-gem', body, `${text} gemt`, () => reload(ctx));
-    ctx.place = { ...reply.sted, besog: ctx.place.besog };
-    return true;
-  });
-}
-
-function saveVisit(ctx, visit, patch, text) {
-  return enqueue(ctx, async () => {
-    const body = { sted: ctx.place.id, besoeg: { id: visit.id, rev: visit.rev, ...patch } };
-    const reply = await commit('besoeg-gem', body, `${text} gemt`, () => reload(ctx));
-    Object.assign(visit, reply.besoeg);
-    return true;
-  });
-}
-
-function field(ctx, { label, value, read, store, show = comma, attrs = {}, live }) {
-  const input = h('input', { type: 'text', autocomplete: 'off', 'aria-label': label, ...attrs });
-  const message = h('small.fejl', { role: 'alert', hidden: true });
-  const flag = text => {
-    message.textContent = text;
-    message.hidden = text === '';
-    if (text) input.setAttribute('aria-invalid', 'true');
-    else input.removeAttribute('aria-invalid');
-  };
-  const sync = () => {
-    if (document.activeElement !== input) input.value = show(value());
-  };
-  input.value = show(value());
-  input.addEventListener('input', () => live?.(input.value));
-  input.addEventListener('change', async () => {
-    let parsed;
-    try {
-      parsed = read(input.value);
-    } catch (error) {
-      flag(error.message);
-      return;
-    }
-    flag('');
-    live?.(null);
-    if (parsed !== value()) {
-      if (!(await store(parsed))) input.value = show(value());
-    }
-    input.value = show(value());
-  });
-  ctx.fields.push({ sync });
-  return h('label.felt', h('span', label), input, message);
-}
+import { commit, districts, loadPlaces } from './places.js';
+import {
+  enqueue,
+  field,
+  paintAll,
+  readAddress,
+  readNumber,
+  readText,
+  save,
+} from './editor-fields.js';
+import { visitsCard } from './visit-editor.js';
 
 function head(ctx) {
   const tag = h('span.tag');
@@ -338,218 +195,6 @@ function links(ctx) {
   return h('div.kort', h('div.felter', address('web', 'Hjemmeside'), address('menu', 'Menukort')));
 }
 
-function noteBlock(ctx, visit) {
-  const box = h('div.felt.hemmelig');
-  let shown = null;
-  const paint = async () => {
-    if (shown === state.locked) return;
-    shown = state.locked;
-    if (state.locked) {
-      box.replaceChildren(
-        h('span', icon('laas', 's'), 'Privat note'),
-        h('div.laast', `Låst. ${lockMessage()}`),
-        h('button.btn.lille.papir', { type: 'button', onclick: () => stepUp() }, 'Lås op'),
-      );
-      return;
-    }
-    const area = h('textarea', {
-      rows: 3,
-      maxlength: 1500,
-      disabled: true,
-      placeholder: 'Åbner noten',
-      'aria-label': 'Privat note',
-    });
-    const message = h('small.fejl', { role: 'alert', hidden: true });
-    let opened = '';
-    box.replaceChildren(h('span', icon('laas', 's'), 'Privat note'), area, message);
-    try {
-      opened = (await openNote(visit.uid, visit.note)) ?? '';
-      area.value = opened;
-      area.disabled = false;
-      area.placeholder = '';
-    } catch (error) {
-      message.textContent = 'Noten kan ikke åbnes på denne enhed.';
-      message.hidden = false;
-      return;
-    }
-    area.addEventListener('change', async () => {
-      try {
-        const sealed = await sealNote(visit.uid, area.value.trim());
-        if (sealed !== visit.note && !(await saveVisit(ctx, visit, { note: sealed }, 'Noten'))) {
-          area.value = opened;
-          return;
-        }
-        opened = area.value.trim();
-      } catch (error) {
-        notify(error?.code === 'laast' ? error.message : failureText(error));
-        area.value = opened;
-      }
-    });
-  };
-  ctx.notes.add(paint);
-  paint();
-  return box;
-}
-
-function visitForm(ctx, visit, rebuild) {
-  const reset = ok => ok || rebuild();
-  const grades = GRADES.map(([key, label]) =>
-    bunRating({
-      label,
-      value: visit[key],
-      onChange: value => saveVisit(ctx, visit, { [key]: value }, label).then(reset),
-    }),
-  );
-  const line = h('p.sub.visit-score');
-  ctx.painters.push(() => {
-    const bmo = visit.bmo ?? bmoScore(visit);
-    const kit = visit.kit ?? kitScore(visit);
-    line.textContent = `BMO-score ${one(bmo)}, med kaffe og sødt ${one(kit)}.`;
-  });
-  const text = (key, label, read, attrs, show) =>
-    field(ctx, {
-      label,
-      value: () => visit[key],
-      read,
-      store: value => saveVisit(ctx, visit, { [key]: value }, label),
-      show: show ?? (value => value ?? ''),
-      attrs,
-    });
-  const money = key => value => comma(value);
-  const day = text('dato', 'Dato', readDate, {
-    type: 'date',
-    min: '2015-01-01',
-    max: ZONE.format(new Date(Date.now() + 86400000)),
-  });
-  return [
-    h('div.felter', day),
-    ...grades,
-    line,
-    h(
-      'div.felter',
-      h(
-        'div.to-felter',
-        text(
-          'pris',
-          'Bolle med ost',
-          readNumber('Skriv en pris i kroner, højst to decimaler.', 0, 2000, 2, true),
-          { inputmode: 'decimal' },
-          money('pris'),
-        ),
-        text(
-          'prisKit',
-          'Med kaffe og sødt',
-          readNumber('Skriv en pris i kroner, højst to decimaler.', 0, 2000, 2, true),
-          { inputmode: 'decimal' },
-          money('prisKit'),
-        ),
-      ),
-      text('ostetype', 'Ostetype', readText('Højst 60 tegn.', 60, true), { maxlength: 60 }),
-      text('link', 'Link til Instagram', readLink, {
-        inputmode: 'url',
-        autocapitalize: 'off',
-        spellcheck: 'false',
-      }),
-      noteBlock(ctx, visit),
-    ),
-  ];
-}
-
-function visitActions(ctx, visit) {
-  const hide = h('button.btn.papir.lille', { type: 'button' });
-  const flip = () =>
-    enqueue(ctx, async () => {
-      const skjult = !visit.skjult;
-      const body = { type: 'besoeg', id: visit.id, rev: visit.rev, skjult };
-      const text = skjult ? 'Anmeldelsen er skjult' : 'Anmeldelsen er vist igen';
-      const reply = await commit('skjul', body, text, () => reload(ctx));
-      Object.assign(visit, { rev: reply.rev, skjult: skjult ? 1 : 0 });
-      return true;
-    });
-  hide.addEventListener('click', flip);
-  ctx.painters.push(() =>
-    hide.replaceChildren(icon('skjul', 's'), visit.skjult ? 'Vis igen' : 'Skjul'),
-  );
-  const remove = async () => {
-    const sure = await confirmSheet({
-      title: 'Slet anmeldelsen?',
-      text: `Anmeldelsen fra ${date(visit.dato)} ligger i papirkurven i 30 dage. Det kræver Face ID.`,
-      action: {
-        label: 'Slet',
-        run: async () => {
-          await ctx.queue;
-          const body = { type: 'besoeg', id: visit.id, rev: visit.rev };
-          await commit('slet', body, 'Anmeldelsen ligger i papirkurven', () => reload(ctx));
-        },
-      },
-    });
-    if (sure && ctx.alive) await reload(ctx);
-  };
-  return h(
-    'div.knapper',
-    hide,
-    h(
-      'button.btn.fare.lille',
-      { type: 'button', 'aria-haspopup': 'dialog', onclick: remove },
-      icon('skrald', 's'),
-      'Slet',
-    ),
-  );
-}
-
-function visitItem(ctx, visit) {
-  const name = h('span.navn');
-  const sub = h('span.sub');
-  const tag = h('span.tag.moerk', 'Skjult');
-  const pill = h('span.pille');
-  const panel = h('div.besog-ret', { hidden: true });
-  const toggle = h(
-    'button.rad',
-    { type: 'button', 'aria-expanded': 'false' },
-    h('span.tekst', name, sub),
-    tag,
-    pill,
-    icon('ned'),
-  );
-  const fill = () => {
-    panel.replaceChildren(...visitForm(ctx, visit, fill), visitActions(ctx, visit));
-    paintAll(ctx);
-  };
-  const set = open => {
-    if (open && panel.childElementCount === 0) fill();
-    panel.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-    ctx.open = open ? visit.id : null;
-  };
-  toggle.addEventListener('click', () => set(panel.hidden));
-  ctx.painters.push(() => {
-    name.textContent = date(visit.dato);
-    sub.textContent =
-      [visit.ostetype, visit.pris === null ? null : price(visit.pris)].filter(Boolean).join(', ') ||
-      'Ingen detaljer';
-    tag.hidden = !visit.skjult;
-    pill.textContent = visit.bmo === null || visit.bmo === undefined ? '' : one(visit.bmo);
-  });
-  if (ctx.open === visit.id) set(true);
-  return h('li', toggle, panel);
-}
-
-function visits(ctx) {
-  const list = h('ul.raekker.besog-liste');
-  const { besog } = ctx.place;
-  if (besog.length === 0) list.append(h('li.tom', h('p.sub', 'Ingen anmeldelser endnu.')));
-  else list.append(...besog.map(visit => visitItem(ctx, visit)));
-  return h(
-    'div.kort',
-    h(
-      'div.kort-hoved',
-      h('h2', 'Anmeldelser'),
-      h('a.link', { href: `#ny?sted=${ctx.place.id}` }, 'Ny her'),
-    ),
-    list,
-  );
-}
-
 function removal(ctx) {
   const knob = h('span.kontakt');
   const closed = h(
@@ -569,7 +214,7 @@ function removal(ctx) {
       const skjult = !ctx.place.skjult;
       const body = { type: 'sted', id: ctx.place.id, rev: ctx.place.rev, skjult };
       const text = skjult ? 'Stedet er skjult på kortet' : 'Stedet er på kortet igen';
-      const reply = await commit('skjul', body, text, () => reload(ctx));
+      const reply = await commit('skjul', body, text, () => ctx.reload());
       Object.assign(ctx.place, { rev: reply.rev, skjult: skjult ? 1 : 0 });
       return true;
     }),
@@ -639,7 +284,7 @@ function build(ctx) {
   const [top, title] = head(ctx);
   const cardColumn = publicCard(ctx);
   const left = h('div.stak.sted-a', basics(ctx), position(ctx), buns(ctx));
-  const right = h('div.stak.sted-b', hours(ctx), links(ctx), visits(ctx), removal(ctx));
+  const right = h('div.stak.sted-b', hours(ctx), links(ctx), visitsCard(ctx), removal(ctx));
   cardColumn.classList.add('sted-c');
   ctx.root.replaceChildren(top, title, h('div.editor', left, right, cardColumn));
   paintAll(ctx);
@@ -686,6 +331,7 @@ export function mount(root, params) {
     preview: {},
     notes: new Set(),
     open: null,
+    reload: () => reload(ctx),
   };
   root.append(h('p.sub', { role: 'status' }, 'Henter stedet'));
   reload(ctx);

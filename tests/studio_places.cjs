@@ -365,7 +365,7 @@ async function fieldsSuite(engine, server, page, id) {
     );
     check(
       'name: the heading follows',
-      (await editor(page).locator('h1').innerText()) === 'Rondo live',
+      await poll(async () => (await editor(page).locator('h1').innerText()) === 'Rondo live'),
     );
     check(
       'name: the slug stays on a published place',
@@ -395,6 +395,10 @@ async function fieldsSuite(engine, server, page, id) {
     );
     await undo(page);
     check('district: undo', await poll(async () => (await place(server, id)).by === 'Nørrebro'));
+    check(
+      'district: undo restores the field',
+      await poll(async () => (await byLabel(page, 'Bydel').inputValue()) === 'Nørrebro'),
+    );
   });
 
   await step(`${engine}: position`, async () => {
@@ -412,7 +416,7 @@ async function fieldsSuite(engine, server, page, id) {
     );
     check(
       'position: the field shows a comma',
-      (await byLabel(page, 'Længdegrad').inputValue()) === '12,6',
+      await poll(async () => (await byLabel(page, 'Længdegrad').inputValue()) === '12,6'),
     );
   });
 
@@ -444,7 +448,9 @@ async function fieldsSuite(engine, server, page, id) {
     );
     check(
       'web: the field shows it',
-      (await byLabel(page, 'Hjemmeside').inputValue()) === 'https://rondo.dk',
+      await poll(
+        async () => (await byLabel(page, 'Hjemmeside').inputValue()) === 'https://rondo.dk',
+      ),
     );
     await bad('Hjemmeside', 'http://rondo.dk');
     await bad('Menukort', 'ikke en adresse med mellemrum');
@@ -461,10 +467,13 @@ async function fieldsSuite(engine, server, page, id) {
     const closed = editor(page).getByRole('switch');
     await closed.click();
     check('closed: saved', await poll(async () => (await place(server, id)).lukket === 1));
-    check('closed: switch on', (await closed.getAttribute('aria-checked')) === 'true');
+    check(
+      'closed: switch on',
+      await poll(async () => (await closed.getAttribute('aria-checked')) === 'true'),
+    );
     check(
       'closed: the card carries the Lukket sticker',
-      (await editor(page).locator('.o-top .tag').innerText()) === 'Lukket',
+      await poll(async () => (await editor(page).locator('.o-top .tag').innerText()) === 'Lukket'),
     );
     check(
       'closed: the list row is greyed',
@@ -485,7 +494,9 @@ async function fieldsSuite(engine, server, page, id) {
     );
     check(
       'hide: the header says so',
-      (await editor(page).locator('header.top .tag').innerText()) === 'Skjult',
+      await poll(
+        async () => (await editor(page).locator('header.top .tag').innerText()) === 'Skjult',
+      ),
     );
     await undo(page);
     check('hide: undo', await poll(async () => (await place(server, id)).skjult === 0));
@@ -722,8 +733,10 @@ async function visitsSuite(engine, server, page, id) {
     );
     check(
       'visit: the score line follows',
-      (await panel.locator('.visit-score').innerText()).includes(
-        String(after.bmo.toFixed(1)).replace('.', ','),
+      await poll(async () =>
+        (await panel.locator('.visit-score').innerText()).includes(
+          String(after.bmo.toFixed(1)).replace('.', ','),
+        ),
       ),
     );
     await panel.getByLabel('Bolle med ost', { exact: true }).fill('36,5');

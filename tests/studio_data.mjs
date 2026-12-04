@@ -406,7 +406,8 @@ try {
   const rondo = bySlug.rondo;
   check(
     'steder: item shape',
-    Object.keys(rondo).join(',') === 'id,rev,navn,slug,by,lukket,skjult,bmo,besog,tider' &&
+    Object.keys(rondo).join(',') === 'id,rev,navn,slug,by,bun,lukket,skjult,bmo,besog,tider' &&
+      rondo.bun === 1 &&
       rondo.bmo === 5.3 &&
       rondo.besog === 2 &&
       rondo.tider === true &&
@@ -414,6 +415,10 @@ try {
       rondo.skjult === 0 &&
       rondo.lukket === 0,
     rondo,
+  );
+  check(
+    'steder: every row carries the bun that sted returns, as imported',
+    list0.every(p => p.bun === steder.find(x => x.slug === p.slug).bun),
   );
   check(
     'steder: closed places',
@@ -657,6 +662,10 @@ try {
       /^[0-9a-f]{16}$/.test(created.json.aendring) &&
       JSON.stringify(T.t) === JSON.stringify(goodHours),
     created.text,
+  );
+  check(
+    'steder: a new place shows its own bun in the list',
+    (await listPlaces()).find(p => p.id === T.id)?.bun === 3 && T.bun === 3,
   );
   const hoursMin = await post('sted-gem', {
     sted: {

@@ -255,7 +255,8 @@ function lockedCard() {
     card.hidden = !state.locked;
     message.textContent = lockMessage();
     const reason = state.passkey?.prf === false ? 'uden-prf' : (state.lockReason ?? 'laast');
-    button.hidden = reason !== 'laast' || typeof signIn.stepUp !== 'function';
+    button.hidden =
+      reason === 'uden-prf' || reason === 'motor' || typeof signIn.stepUp !== 'function';
   };
   return { card, paint };
 }

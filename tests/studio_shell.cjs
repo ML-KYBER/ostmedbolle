@@ -366,9 +366,9 @@ async function suite(label, browser, server, viewport, real) {
     );
     const reasons = [
       ['laast', null, 'Lås op med Face ID først.', true],
-      ['venter', null, 'Bed et andet medlem om at give den adgang på Hjem.', false],
+      ['venter', null, 'Bed et andet medlem om at give den adgang på Hjem.', true],
       ['motor', null, 'Denne browser kan ikke låse op endnu.', false],
-      ['fejl', null, 'Det lykkedes ikke at låse op. Prøv igen.', false],
+      ['fejl', null, 'Det lykkedes ikke at låse op. Prøv igen.', true],
       ['laast', { id: 'p1', prf: false }, 'kræver en telefon med Face ID', false],
     ];
     for (const [reason, passkey, text, button] of reasons) {

@@ -171,6 +171,7 @@ function place_list(): array
             'navn' => $place['navn'],
             'slug' => $place['slug'],
             'by' => $place['by'],
+            'bun' => $place['bun'],
             'lukket' => (int) $place['lukket'],
             'skjult' => $place['skjult'],
             'bmo' => $seen === [] ? null : score_bmo($seen[0]),
