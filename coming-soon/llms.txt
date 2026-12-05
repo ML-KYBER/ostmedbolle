@@ -63,8 +63,10 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## Bolleplaylisten
 
 - Four original songs about cheese buns in a custom player: "Ti ud af ti", "Bolle, hvor er du?", "Sig ost" and "Bollen i min jakke".
-- The seek bar is one element moved into the playing row. Tap or drag to jump; it is an ARIA slider with arrow keys (5 s), Page Up and Page Down (15 s), Home and End.
-- Picking a song animates the card into the player (FLIP). The next song starts when one ends, back restarts a song after 3 s, and on phones a player bar sits under the list.
+- Each song has its own drawn cover with its own shape and colour: a prize rosette with a 10, a magnifying glass with a bun peeking in, a polaroid of a grinning bun, and a jacket with a bun in the pocket. They are small SVG files drawn by a script, and they float gently while the song plays.
+- On computers the playing card shows the cover, with the title, seek bar, times and pause button under it. On phones and tablets a song opens as its own card, like a music app: big cover, title, seek bar, back, play and next. The × or Escape goes back to all songs, where the covers are the thumbnails and a player bar sits under the list; its title opens the song card again.
+- The seek bars are ARIA sliders with arrow keys (5 s), Page Up and Page Down (15 s), Home and End. Tap or drag to jump.
+- Picking a song animates the card into the player (FLIP). The next song starts when one ends, and back restarts a song after 3 s.
 
 ## Easter eggs (spoilers)
 
