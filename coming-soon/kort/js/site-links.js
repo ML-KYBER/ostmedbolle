@@ -123,6 +123,23 @@ export const setupHomePortal = () => {
   });
 };
 
+export const setupStoryTransition = () => {
+  let toStory = false;
+  addEventListener(
+    'click',
+    e => {
+      toStory = Boolean(e.target.closest?.('a[href="/regnskab/"]'));
+    },
+    true,
+  );
+  addEventListener('pageshow', () => {
+    toStory = false;
+  });
+  addEventListener('pageswap', e => {
+    if (e.viewTransition && !toStory) e.viewTransition.skipTransition();
+  });
+};
+
 export const forwardTopBarClicks = () => {
   query('.top').addEventListener('click', e => {
     if (!e.target.closest('.hjem')) query('.hjem').dispatchEvent(new MouseEvent('click', e));

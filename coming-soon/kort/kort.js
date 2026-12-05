@@ -18,6 +18,7 @@ import {
   setupDeepLinks,
   setupEmbeddedPage,
   setupHomePortal,
+  setupStoryTransition,
 } from './js/site-links.js';
 import { actions } from './js/state.js';
 import { isEmbedded } from './js/helpers.js';
@@ -50,5 +51,6 @@ setupCredits();
 setupDeepLinks();
 if (isEmbedded) setupEmbeddedPage();
 else setupHomePortal();
+setupStoryTransition();
 forwardTopBarClicks();
 setupConsent({ page: 'kort', framed: isEmbedded });

@@ -182,8 +182,8 @@ const SLIDES = [
         pynt(4, -10, 66, 42, 10, 8),
         pynt(5, 72, 74, 28, -8, 7),
         T('p', 'lille', 'Bolle med Ost præsenterer', 0),
-        T('h1', 'stor', 'Bolle', 1, -3),
-        T('p', 'stor', 'Wrapped', 1.4, -3),
+        T('h1', 'stor', 'Bolle-', 1, -3),
+        T('p', 'stor lang', 'regnskabet', 1.4, -3),
         T('p', 'tekst', `5 år med boller med ost, ${forste} til ${sidste}`, 2),
         ind(knap, 3),
         T('p', 'note', 'Med lyd: Ti ud af ti', 3.4),
@@ -510,7 +510,7 @@ const SLIDES = [
         h = el('span');
       logo.src = '../assets/bmo-logo.webp';
       logo.alt = '';
-      h.append(el('b', null, 'Bolle Wrapped'), el('small', null, `${forste} til ${sidste}`));
+      h.append(el('b', null, 'Bolleregnskabet'), el('small', null, `${forste} til ${sidste}`));
       hoved.append(logo, h);
       kort.append(hoved);
       for (const [navn, vaerdi, bred] of opsummering()) {
@@ -524,7 +524,7 @@ const SLIDES = [
       del.type = igen.type = 'button';
       del.addEventListener('click', () => delBillede(del));
       igen.addEventListener('click', () => vis(1));
-      knapper.append(del, igen, linkKnap('Til kortet', '../kort/', true));
+      knapper.append(del, igen, linkKnap('Til kortet', '/kort/', true));
       return [kort, knapper];
     },
   },
@@ -729,11 +729,32 @@ story.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') gaa(1);
   else if (e.key === 'ArrowLeft') gaa(-1);
+  else if (e.key === 'Escape' && (e.target === document.body || e.target.closest('.ramme')))
+    document.querySelector('.knapper a[href="/kort/"]').click();
   else if (e.key === ' ' && !e.target.closest('a,button')) {
     e.preventDefault();
     if (nu === 0) start();
     else saetPause(!pauset);
   }
+});
+const fraKortet = () => {
+  try {
+    const fra = new URL(document.referrer);
+    return fra.origin === location.origin && fra.pathname.startsWith('/kort') && history.length > 1;
+  } catch (e) {
+    return false;
+  }
+};
+document.addEventListener('click', e => {
+  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (!e.target.closest('a[href="/kort/"]') || !fraKortet()) return;
+  e.preventDefault();
+  history.back();
+});
+addEventListener('pagehide', () => {
+  try {
+    sessionStorage.setItem('bmo-historie', String(Date.now()));
+  } catch (e) {}
 });
 document.addEventListener('visibilitychange', () => {
   story.classList.toggle('pauset', document.hidden || pauset || holdt);
@@ -789,8 +810,8 @@ const delBillede = async knap => {
     g.save();
     g.translate(80, 520);
     g.rotate(-0.04);
-    g.fillText('Bolle', 0, 0);
-    g.fillText('Wrapped', 0, 175);
+    g.fillText('Bolle-', 0, 0);
+    g.fillText('regnskabet', 0, 175);
     g.restore();
     g.font = '700 44px "DM Sans"';
     g.fillText(`${forste} til ${sidste}`, 90, 790);
@@ -830,15 +851,15 @@ const delBillede = async knap => {
     }
     g.fillStyle = '#2B1D14';
     g.font = '700 40px "DM Sans"';
-    g.fillText('ostmedbolle.dk/wrapped', 90, 1800);
+    g.fillText('ostmedbolle.dk/regnskab', 90, 1800);
     const blob = await new Promise(ok => c.toBlob(ok, 'image/png'));
-    const fil = new File([blob], 'bolle-wrapped.png', { type: 'image/png' });
+    const fil = new File([blob], 'bolleregnskabet.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [fil] }))
-      await navigator.share({ files: [fil], title: 'Bolle Wrapped' });
+      await navigator.share({ files: [fil], title: 'Bolleregnskabet' });
     else {
       const a = el('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'bolle-wrapped.png';
+      a.download = 'bolleregnskabet.png';
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }

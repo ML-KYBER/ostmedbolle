@@ -227,6 +227,9 @@ a {
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
+.stor.lang {
+  font-size: 18cqw;
+}
 .stor.mellem {
   font-size: 17cqw;
   white-space: normal;
@@ -769,5 +772,35 @@ a {
   }
   .bue .sti {
     stroke-dashoffset: 0;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: historie-bag 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-new(root) {
+  animation: historie-op 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-old(bmo-logo),
+::view-transition-new(bmo-logo) {
+  animation: none;
+  opacity: 0;
+}
+@keyframes historie-op {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes historie-bag {
+  to {
+    transform: scale(0.94);
+    filter: brightness(0.7);
   }
 }

@@ -327,7 +327,14 @@ const buildList = () => {
     createElement('small', null, 'Hvad koster en bolle?'),
     '/indeks/',
   );
-  listElement.append(searchBar, quizEntry, voteEntry, indexEntry, rowList);
+  const storyEntry = createEntry(
+    'quiz-ind regnskab-ind',
+    4,
+    'Bolleregnskabet',
+    createElement('small', null, 'Fem år med boller i tal'),
+    '/regnskab/',
+  );
+  listElement.append(searchBar, quizEntry, voteEntry, indexEntry, storyEntry, rowList);
 };
 
 export const showList = focusTarget => {

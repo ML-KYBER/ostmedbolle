@@ -15,7 +15,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - [Find din bolle](https://ostmedbolle.dk/kort/#find-din-bolle): the map's quiz, opened directly
 - [Folkets næste bolle](https://ostmedbolle.dk/stem): short link into the map's monthly vote
 - [Bolleindekset](https://ostmedbolle.dk/indeks/): prices and inflation, computed from the reviews. Linked from the map's list and from "Tjek prisen" on each place card; `/indeks/?pris=35#tjek` opens it with that price set.
-- [Bolle Wrapped](https://ostmedbolle.dk/wrapped/): five years of Bolle med Ost as a story in 14 slides. Not linked from the front page; open by address.
+- [Bolleregnskabet](https://ostmedbolle.dk/regnskab/): five years of Bolle med Ost as a story in 14 slides. Linked from the map's list, under Bolleindekset; closing it goes back to the map.
 - [Privacy and cookies](https://ostmedbolle.dk/#privatliv): opens the policy panel on the front page, with the statistics choice at the top and two tabs, Privatliv and Cookies ([#cookies](https://ostmedbolle.dk/#cookies) opens the second)
 - [BMO Studio](https://studio.ostmedbolle.dk/): the private admin app for Bolle med Ost, invite only
 - [404](https://ostmedbolle.dk/findes-ikke): "Bollen er trillet væk", with a rolling bun
@@ -115,9 +115,9 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Districts as price strips with their medians, price against score as a scatter plot with the correlation stated in words, and the cheapest buns that score 5 or more.
 - Method, sources and the full data as a table on the page, with the limits stated: each year is a different set of bakeries, and visits abroad are left out.
 
-## Bolle Wrapped
+## Bolleregnskabet
 
-- A Spotify Wrapped-style story: the first bun, totals, kroner spent, a district podium, the favourite weekday and cheese, best and worst, cheapest against dearest, the farthest trip and year by year.
+- A story in 14 slides: the first bun, totals, kroner spent, a district podium, the favourite weekday and cheese, best and worst, cheapest against dearest, the farthest trip and year by year.
 - Story controls: progress bars, tap left or right, hold to pause, arrow keys and space. "Ti ud af ti" fades in when sound is on.
 - A slide about you, from your quiz result and your own ratings.
 - Ends on a share image (1080 × 1920 PNG) drawn in a canvas and passed to the share sheet, or downloaded. Every number is computed in the browser from the review data.
@@ -165,7 +165,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## Visitor statistics (with consent)
 
 - A consent popup on the first visit, built to the 2025 Danish cookie guidance from Datatilsynet and Digitaliseringsstyrelsen: "Ja tak" and "Nej tak" equal in size and colour, nothing sent before a yes, never shown over the space intro or a game, not asked again for 12 months. Global Privacy Control and Do Not Track count as no.
-- On the front page the choice sits at the top of "Privatliv og cookies"; the map, the index and Wrapped each have a cookie control that opens the card in place. A yes can be withdrawn as easily as it was given. Each yes and withdrawal is recorded with a random code, the time and the popup version, as proof of consent; that code never travels with the statistics.
+- On the front page the choice sits at the top of "Privatliv og cookies"; the map, the index and Bolleregnskabet each have a cookie control that opens the card in place. A yes can be withdrawn as easily as it was given. Each yes and withdrawal is recorded with a random code, the time and the popup version, as proof of consent; that code never travels with the statistics.
 - After a yes, the page sends one small message when it is idle (page, whether the visit came from outside, the referring site's host name) and one when it is hidden (what was used: the map, games, songs, the quiz, the disco). Pages stay static files; there is no visitor ID and no IP address in the statistics.
 - The server keeps hourly totals per dimension, never combinations, plus page views per minute for the last hour. When an hour is over, the next request seals it to the team's statistics key (X25519, HKDF-SHA-256, AES-256-GCM, padded to 256 bytes), and from then on the server can't read it.
 - BMO Studio opens the hours in the browser and keeps day summaries sealed with a day key, saved in batches the team signs with Ed25519. The Statistik screen shows page views over the last hour by the minute, 7, 30 and 90 days, visits per day with publish marks, sources, a weekday-by-hour heatmap, pages, landing pages, devices, usage, ratings, votes, signups and yes answers per day, and CSV. Every chart has a table view.

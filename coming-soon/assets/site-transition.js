@@ -23,6 +23,21 @@
   } catch (error) {
     left = null;
   }
+  addEventListener('pagereveal', function (event) {
+    var story = 0;
+    try {
+      story = Number(sessionStorage.getItem('bmo-historie')) || 0;
+      sessionStorage.removeItem('bmo-historie');
+    } catch (error) {
+      story = 0;
+    }
+    if (!event.viewTransition || Date.now() - story > 5000) return;
+    html.classList.add('fra-historie');
+    var done = function () {
+      html.classList.remove('fra-historie');
+    };
+    event.viewTransition.finished.then(done, done);
+  });
   var query = new URLSearchParams(location.search);
   var entry = performance.getEntriesByType('navigation')[0];
   if (query.get('fra') === 'ost') {
