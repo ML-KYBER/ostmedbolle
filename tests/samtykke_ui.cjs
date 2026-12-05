@@ -257,7 +257,7 @@ async function suite(browserType, label, server, phone) {
     await page.waitForTimeout(800);
     check(`${label}: withdrawing is recorded`, server.records().join() === 'ja|1,nej|1', server.records().join());
     const before = JSON.stringify(server.counts());
-    await page.goto(`${base}/wrapped/`, { referer: `${base}/indeks/` });
+    await page.goto(`${base}/regnskab/`, { referer: `${base}/indeks/` });
     await page.waitForTimeout(2500);
     check(`${label}: after withdrawing nothing more is counted`, JSON.stringify(server.counts()) === before, JSON.stringify(server.counts()));
     check(`${label}: no page errors after a yes`, problems.length === 0, problems.join(' | '));
@@ -334,7 +334,7 @@ async function suite(browserType, label, server, phone) {
     await page.goto(`${base}/kort/`);
     await waitCard(page, 15000);
     await shot(page, `${label}-kort`);
-    await page.goto(`${base}/wrapped/`);
+    await page.goto(`${base}/regnskab/`);
     await page.locator('[data-samtykke]').click();
     check(`${label}: the Wrapped control opens the card`, await waitCard(page));
     await context.close();
