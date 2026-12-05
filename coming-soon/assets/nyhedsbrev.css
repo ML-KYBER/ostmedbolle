@@ -3,7 +3,7 @@
   right: max(1.5rem, env(safe-area-inset-right));
   bottom: max(1.5rem, env(safe-area-inset-bottom));
   z-index: 5;
-  width: min(19.5rem, 100% - 2.5rem);
+  width: min(22rem, 100% - 2.5rem);
   -webkit-user-select: text;
   user-select: text;
 }
@@ -184,7 +184,6 @@
   .nyhed {
     right: 0;
     left: 0;
-    width: min(22rem, 100% - 2.5rem);
     margin-inline: auto;
   }
 }

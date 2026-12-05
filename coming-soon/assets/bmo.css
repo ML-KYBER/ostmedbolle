@@ -1430,6 +1430,10 @@ footer {
   border: 2px solid var(--ink);
   border-radius: 50%;
   box-shadow: 2px 2px 0 var(--ink);
+  transition:
+    translate 0.15s,
+    box-shadow 0.15s,
+    background-color 0.3s;
 }
 :is(.track, .pp) i::before {
   content: '';
@@ -2172,6 +2176,16 @@ html.kort .logo {
 #sange:not(:modal) li.cur:nth-child(3) .track i {
   background: var(--orange);
 }
+@media (hover: hover) {
+  .plist:not(:modal) .track:hover i {
+    translate: -2px -2px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+}
+.plist:not(:modal) .track:active i {
+  translate: 1px 1px;
+  box-shadow: 1px 1px 0 var(--ink);
+}
 .plist:not(:modal) .gm > * {
   align-self: center;
 }
@@ -2451,6 +2465,25 @@ html.kort .logo {
 :is(.spiller, .styr) .pp i::before {
   width: 1.05rem;
   height: 1.2rem;
+}
+@media (hover: hover) {
+  :is(.spiller, .styr) .pp:hover i {
+    translate: -2px -2px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+}
+:is(.spiller, .styr) .pp:active i {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--ink);
+}
+#sange:has(li.cur:nth-child(2)) .pp i {
+  background: var(--jam);
+}
+#sange:has(li.cur:nth-child(3)) .pp i {
+  background: var(--cheese);
+}
+#sange:has(li.cur:nth-child(4)) .pp i {
+  background: #b8aeff;
 }
 :is(.spiller, .styr) :is(.nu, .forr, .naeste, .pp):focus-visible {
   outline: 3px solid var(--ink);
