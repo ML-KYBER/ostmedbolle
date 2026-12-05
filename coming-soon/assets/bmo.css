@@ -927,7 +927,8 @@ footer {
 }
 .x,
 .snd,
-.shut {
+.shut,
+.tilbage {
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 50%;
@@ -1498,13 +1499,6 @@ footer {
 #sang[data-nr='4'] .omslag {
   background-color: #b8aeff;
   background-image: url(omslag-bollen-i-min-jakke.svg);
-}
-@keyframes omslag-ind {
-  from {
-    opacity: 0;
-    scale: 0.55;
-    rotate: -16deg;
-  }
 }
 @keyframes svaev {
   50% {
@@ -2462,23 +2456,37 @@ html.kort .logo {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
-#sang .card {
+#sang {
+  display: none;
+}
+#sange:modal #sang {
+  position: absolute;
+  inset: 0;
   display: grid;
   justify-items: center;
+  align-content: center;
   gap: 0.75rem;
   padding: 1.6rem 1.35rem 1.2rem;
+  container-type: size;
+  visibility: hidden;
+}
+#sange.paa-sang:modal :is(#sang, .tilbage) {
+  visibility: visible;
+}
+#sange.paa-sang:modal :is(#plist-h, ol, .spiller) {
+  visibility: hidden;
+}
+#sange.paa-sang:modal .card {
+  overflow: hidden;
 }
 #sang .omslag {
-  width: min(100%, 15rem, 100svh - 19.5rem);
+  width: min(15rem, 100cqw, 100cqh - 12rem);
   margin-bottom: 0.35rem;
   border-width: 3px;
   border-radius: 1.2rem;
   box-shadow: 5px 5px 0 var(--ink);
   rotate: -2deg;
-  animation:
-    omslag-ind 0.7s 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) backwards,
-    svaev 2.6s ease-in-out infinite;
-  animation-play-state: running, paused;
+  animation: svaev 2.6s ease-in-out infinite paused;
 }
 #sang:has(.pp[aria-pressed='true']) .omslag {
   animation-play-state: running;
@@ -2506,19 +2514,37 @@ html.kort .logo {
   width: 3.9rem;
   height: 3.9rem;
 }
+.tilbage {
+  position: absolute;
+  top: -0.9rem;
+  left: -0.9rem;
+  z-index: 1;
+  visibility: hidden;
+}
+.tilbage svg {
+  width: 1.45rem;
+  height: 1.45rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 @media (max-height: 30rem) and (orientation: landscape) {
-  #sang {
+  #sange:modal {
     width: min(34rem, 100% - 2.5rem);
   }
-  #sang .card {
+  #sange:modal .card {
     max-width: none;
+  }
+  #sange:modal #sang {
     grid-template-columns: auto 1fr;
     column-gap: 1.6rem;
     align-items: center;
   }
   #sang .omslag {
     grid-row: span 4;
-    width: min(12.5rem, 100svh - 7rem);
+    width: min(12.5rem, 100cqh);
     margin: 0;
   }
 }

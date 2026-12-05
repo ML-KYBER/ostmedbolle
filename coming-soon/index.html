@@ -102,7 +102,7 @@ try {
 } catch (e) {}
 </script>
 <script src="assets/site-transition.js"></script>
-<link rel="stylesheet" href="assets/bmo.css?v=13">
+<link rel="stylesheet" href="assets/bmo.css?v=14">
 <link rel="stylesheet" href="assets/nyhedsbrev.css?v=2">
 </head>
 <body>
@@ -130,16 +130,14 @@ try {
 <li><button class="track" type="button" data-src="assets/bollen-i-min-jakke.mp3" aria-pressed="false"><span class="omslag" aria-hidden="true"></span><i aria-hidden="true"></i><b>Bollen i min jakke</b><span>1:47</span></button></li>
 </ol>
 <div class="spiller"><button class="nu" type="button"></button><button class="forr" type="button" aria-label="Forrige sang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button><button class="pp" type="button" aria-label="Afspil" aria-pressed="false"><i aria-hidden="true"></i></button><button class="naeste" type="button" aria-label="Næste sang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button></div>
-</div>
-<button class="shut" type="button" aria-label="Luk">&times;</button>
-</dialog>
-<dialog class="plist" id="sang" aria-labelledby="sang-h">
-<div class="card">
+<div id="sang">
 <span class="omslag" aria-hidden="true"></span>
 <h2 id="sang-h"></h2>
-<div class="styr"><button class="forr" type="button" aria-label="Forrige sang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button><button class="pp" type="button" aria-label="Afspil" autofocus aria-pressed="false"><i aria-hidden="true"></i></button><button class="naeste" type="button" aria-label="Næste sang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button></div>
+<div class="styr"><button class="forr" type="button" aria-label="Forrige sang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button><button class="pp" type="button" aria-label="Afspil" aria-pressed="false"><i aria-hidden="true"></i></button><button class="naeste" type="button" aria-label="Næste sang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button></div>
 </div>
-<button class="shut" type="button" aria-label="Tilbage til sangene">&times;</button>
+</div>
+<button class="tilbage" type="button" aria-label="Tilbage til sangene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+<button class="shut" type="button" aria-label="Luk">&times;</button>
 </dialog>
 <dialog class="plist" id="spil" aria-labelledby="spil-h">
 <div class="card">
@@ -308,6 +306,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 <video playsinline preload="none" src="assets/pirat.mp4" aria-hidden="true"></video>
 <div class="pirat-osd"><span class="pirat-mode" aria-hidden="true">&#9654; PLAYING</span><div class="pirat-spor"><div class="pirat-bar" aria-hidden="true"><i></i></div><button class="pirat-lyd" type="button" aria-label="Slå lyden fra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="boelge" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="kryds" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button></div><span class="pirat-tid" aria-hidden="true">0:00  -0:00</span></div>
 </div>
-<script type="module" src="assets/js/main.js?v=86"></script>
+<script type="module" src="assets/js/main.js?v=87"></script>
 </body>
 </html>
