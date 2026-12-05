@@ -23,7 +23,6 @@ if (in_array($tag, $sent, true)) {
     http_response_code(304);
     exit;
 }
-header('Content-Length: ' . strlen($text));
 if ($method === 'HEAD') {
     exit;
 }

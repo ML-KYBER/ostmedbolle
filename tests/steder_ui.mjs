@@ -7,9 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { chromium, webkit, devices } = require(
-  'playwright',
-);
+const { chromium, webkit, devices } = require('playwright');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const work = process.argv[2];
@@ -55,9 +53,7 @@ const publication = (blade, { nr = 1, noegle = 1, hash, rod } = {}) => {
   const rootHex = rod || merkle(hashes.map(item => Buffer.from(item, 'hex'))).toString('hex');
   const tid = '2026-12-05T19:00:00Z';
   const log = sha(Buffer.from('logbog')).toString('hex');
-  const message = Buffer.from(
-    ['bmo-studio/v1/udgivet', nr, tid, noegle, rootHex, log].join('\n'),
-  );
+  const message = Buffer.from(['bmo-studio/v1/udgivet', nr, tid, noegle, rootHex, log].join('\n'));
   return JSON.stringify({
     v: 1,
     nr,
@@ -112,8 +108,20 @@ check(
 
 const candidates = JSON.parse(fs.readFileSync(path.join(root, 'coming-soon/api/kandidater.json')));
 const candidateSlug = Object.keys(candidates)[0];
-const visit = (dato, bmo, pris) =>
-  ({ dato, bolle: 5.0, smor: 5.0, ost: 5.0, kaffe: 4.0, sodt: 4.0, bmo, kit: 4.8, ostetype: null, pris, prisKit: 90.0, link: null });
+const visit = (dato, bmo, pris) => ({
+  dato,
+  bolle: 5.0,
+  smor: 5.0,
+  ost: 5.0,
+  kaffe: 4.0,
+  sodt: 4.0,
+  bmo,
+  kit: 4.8,
+  ostetype: null,
+  pris,
+  prisKit: 90.0,
+  link: null,
+});
 const testLeaf = JSON.stringify({
   navn: 'Testbageriet',
   slug: 'testbageriet',
@@ -176,12 +184,23 @@ check(
   JSON.stringify(referenceTampered),
 );
 
-execFileSync('rsync', ['-a', '--exclude', '._*', '--exclude', '.DS_Store', `${root}/coming-soon/`, `${site}/`]);
+execFileSync('rsync', [
+  '-a',
+  '--exclude',
+  '._*',
+  '--exclude',
+  '.DS_Store',
+  `${root}/coming-soon/`,
+  `${site}/`,
+]);
 const keyFile = path.join(site, 'kort/js/publication.js');
 const keySource = fs.readFileSync(keyFile, 'utf8');
 const keyLine = /export const TEAM_KEYS = \{ 1: '[A-Za-z0-9_-]+' \};/;
 check('staging: the pinned key line is found once', keyLine.test(keySource));
-fs.writeFileSync(keyFile, keySource.replace(keyLine, `export const TEAM_KEYS = { 1: '${edPublic}' };`));
+fs.writeFileSync(
+  keyFile,
+  keySource.replace(keyLine, `export const TEAM_KEYS = { 1: '${edPublic}' };`),
+);
 
 const { verifyPublication } = await import(`${keyFile}?test`);
 const local = await verifyPublication(good, { stationCount: 50 });
@@ -192,8 +211,16 @@ check(
 );
 for (const [name, list, hex] of [
   ['[]', [], 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'],
-  ['["a","b","c"]', ['a', 'b', 'c'], '36642e73c2540ab121e3a6bf9545b0a24982cd830eb13d3cd19de3ce6c021ec1'],
-  ['["a"..."e"]', ['a', 'b', 'c', 'd', 'e'], 'fe14a5426fbd70c0fa73f52342afed0da0bd23c4838662ccf6b88a3070ead97b'],
+  [
+    '["a","b","c"]',
+    ['a', 'b', 'c'],
+    '36642e73c2540ab121e3a6bf9545b0a24982cd830eb13d3cd19de3ce6c021ec1',
+  ],
+  [
+    '["a"..."e"]',
+    ['a', 'b', 'c', 'd', 'e'],
+    'fe14a5426fbd70c0fa73f52342afed0da0bd23c4838662ccf6b88a3070ead97b',
+  ],
   [
     'blad-0...blad-6',
     Array.from({ length: 7 }, (_, i) => `blad-${i}`),
@@ -227,11 +254,15 @@ if (await portOpen()) {
   console.log('FAIL port 8791 is in use');
   process.exit(1);
 }
-const server = spawn('php', ['-S', `127.0.0.1:${PORT}`, '-t', site, path.join(root, 'tests/router.php')], {
-  env: { ...process.env, BMO_DATA: data, PHP_CLI_SERVER_WORKERS: '6' },
-  stdio: 'ignore',
-  detached: true,
-});
+const server = spawn(
+  'php',
+  ['-S', `127.0.0.1:${PORT}`, '-t', site, path.join(root, 'tests/router.php')],
+  {
+    env: { ...process.env, BMO_DATA: data, PHP_CLI_SERVER_WORKERS: '6' },
+    stdio: 'ignore',
+    detached: true,
+  },
+);
 const stopServer = () => {
   try {
     process.kill(-server.pid, 'SIGTERM');
@@ -240,8 +271,10 @@ const stopServer = () => {
 process.on('exit', stopServer);
 for (let i = 0; i < 100 && !(await portOpen()); i += 1) await pause(100);
 
-const request = (method, url, headers = {}, body) =>
-  fetch(`${BASE}${url}`, { method, headers, body });
+const request = async (method, url, headers = {}, body) => {
+  const response = await fetch(`${BASE}${url}`, { method, headers, body });
+  return { status: response.status, headers: response.headers, text: await response.text() };
+};
 
 try {
   setPublication(null);
@@ -254,7 +287,7 @@ try {
   setPublication(good);
   response = await request('GET', '/api/steder.php');
   const tag = response.headers.get('etag');
-  const body = await response.text();
+  const body = response.text;
   check(
     'api: the publication is served as is, json, no-cache, nosniff, with an ETag',
     response.status === 200 &&
@@ -272,10 +305,22 @@ try {
     ['another ETag', '"0123"', 200],
   ]) {
     response = await request('GET', '/api/steder.php', { 'If-None-Match': value });
-    check(`api: If-None-Match with ${label} answers ${status}`, response.status === status, response.status);
+    check(
+      `api: If-None-Match with ${label} answers ${status}`,
+      response.status === status,
+      response.status,
+    );
   }
-  response = await request('HEAD', '/api/steder.php');
-  check('api: HEAD answers 200', response.status === 200, response.status);
+  const head = execFileSync('curl', [
+    '-s',
+    '-I',
+    '-o',
+    '/dev/null',
+    '-w',
+    '%{http_code} %{size_download}',
+    `${BASE}/api/steder.php`,
+  ]).toString();
+  check('api: HEAD answers 200 without a body', head === '200 0', head);
   response = await request('POST', '/api/steder.php', { 'Content-Type': 'application/json' }, '{}');
   check(
     'api: POST answers 405 with Allow',
@@ -290,21 +335,40 @@ try {
       { 'Content-Type': 'application/json', Origin: BASE },
       JSON.stringify(payload),
     );
-    return [answer.status, (await answer.json()).error];
+    return [answer.status, JSON.parse(answer.text).error];
   };
   const device = crypto.createHash('sha256').update('steder-test').digest('hex');
   const grades = { bolle: 4, ost: 5, smor: 4, kaffe: null, sodt: null };
-  const rate = slug => post('/api/bedom.php', { action: 'bedom', enhed: device, sted: slug, k: grades, pris: null });
+  const rate = slug =>
+    post('/api/bedom.php', { action: 'bedom', enhed: device, sted: slug, k: grades, pris: null });
   const voteFor = slug => post('/api/stem.php', { action: 'stem', enhed: device, sted: slug });
   setDerived(null, null);
-  check('bedom: without Studio lists a Studio-only place is unknown', (await rate('testbageriet')).join() === '400,input');
-  check('bedom: without Studio lists a known place passes the place check', (await rate('hart')).join() === '400,token');
-  check('stem: without Studio lists the candidate can be voted on', (await voteFor(candidateSlug)).join() === '400,token');
+  check(
+    'bedom: without Studio lists a Studio-only place is unknown',
+    (await rate('testbageriet')).join() === '400,input',
+  );
+  check(
+    'bedom: without Studio lists a known place passes the place check',
+    (await rate('hart')).join() === '400,token',
+  );
+  check(
+    'stem: without Studio lists the candidate can be voted on',
+    (await voteFor(candidateSlug)).join() === '400,token',
+  );
   setDerived({ testbageriet: 1, hart: 0 }, { testbageriet: 1, [candidateSlug]: 1 });
-  check('bedom: Studio\'s list lets a new place be rated', (await rate('testbageriet')).join() === '400,token');
-  check('bedom: Studio\'s list marks a place closed', (await rate('hart')).join() === '400,lukket');
-  check('bedom: a place left out of Studio\'s list is unknown', (await rate('rondo')).join() === '400,input');
-  check('stem: a candidate BMO has reviewed cannot be voted on', (await voteFor(candidateSlug)).join() === '400,input');
+  check(
+    "bedom: Studio's list lets a new place be rated",
+    (await rate('testbageriet')).join() === '400,token',
+  );
+  check("bedom: Studio's list marks a place closed", (await rate('hart')).join() === '400,lukket');
+  check(
+    "bedom: a place left out of Studio's list is unknown",
+    (await rate('rondo')).join() === '400,input',
+  );
+  check(
+    'stem: a candidate BMO has reviewed cannot be voted on',
+    (await voteFor(candidateSlug)).join() === '400,input',
+  );
   setDerived(null, null);
 
   const placesCount = list => list.length;
@@ -313,14 +377,45 @@ try {
   const scenarios = [
     { name: 'no publication', file: null, fallback: true },
     { name: 'signed publication', file: good, fallback: false, blade: goodBlade },
-    { name: 'a tampered leaf', file: JSON.stringify(tamperedFile), fallback: false, blade: keptBlade },
-    { name: 'an invalid place', file: publication([...leaves, badBunLeaf]), fallback: false, blade: leaves },
-    { name: 'a bad signature', file: JSON.stringify(badSignatureFile), fallback: true, reason: 'ed25519' },
-    { name: 'an unknown key', file: publication(goodBlade, { noegle: 2 }), fallback: true, reason: 'noegle' },
-    { name: 'a wrong root', file: publication(goodBlade, { rod: wrongRoot }), fallback: true, reason: 'rod' },
+    {
+      name: 'a tampered leaf',
+      file: JSON.stringify(tamperedFile),
+      fallback: false,
+      blade: keptBlade,
+    },
+    {
+      name: 'an invalid place',
+      file: publication([...leaves, badBunLeaf]),
+      fallback: false,
+      blade: leaves,
+    },
+    {
+      name: 'a bad signature',
+      file: JSON.stringify(badSignatureFile),
+      fallback: true,
+      reason: 'ed25519',
+    },
+    {
+      name: 'an unknown key',
+      file: publication(goodBlade, { noegle: 2 }),
+      fallback: true,
+      reason: 'noegle',
+    },
+    {
+      name: 'a wrong root',
+      file: publication(goodBlade, { rod: wrongRoot }),
+      fallback: true,
+      reason: 'rod',
+    },
     { name: 'a broken file', file: 'ikke json', fallback: true, reason: 'JSON' },
     { name: 'no Ed25519, signed', file: good, fallback: false, blade: goodBlade, noEd: true },
-    { name: 'no Ed25519, bad signature', file: JSON.stringify(badSignatureFile), fallback: false, blade: goodBlade, noEd: true },
+    {
+      name: 'no Ed25519, bad signature',
+      file: JSON.stringify(badSignatureFile),
+      fallback: false,
+      blade: goodBlade,
+      noEd: true,
+    },
   ];
   const fallbackCounts = [119, 121];
   const init = () => {
@@ -344,7 +439,12 @@ try {
 
   for (const [label, engine, options, wanted] of [
     ['chromium desktop', chromium, { viewport: { width: 1440, height: 900 } }, null],
-    ['webkit iPhone', webkit, (({ defaultBrowserType, ...rest }) => rest)(devices['iPhone 13']), ['no publication', 'signed publication', 'a bad signature', 'no Ed25519, signed']],
+    [
+      'webkit iPhone',
+      webkit,
+      (({ defaultBrowserType, ...rest }) => rest)(devices['iPhone 13']),
+      ['no publication', 'signed publication', 'a bad signature', 'no Ed25519, signed'],
+    ],
   ]) {
     const browser = await engine.launch();
     for (const scenario of scenarios) {
@@ -360,27 +460,46 @@ try {
       page.on('pageerror', error => errors.push(`pageerror ${error.message}`));
       page.on('console', message => {
         if (message.type() === 'error') errors.push(`console ${message.text().slice(0, 160)}`);
-        if (message.type() === 'warning' && message.text().startsWith('Bollekortet')) warnings.push(message.text());
+        if (message.type() === 'warning' && message.text().startsWith('Bollekortet'))
+          warnings.push(message.text());
       });
       page.on('response', answer => {
-        requests.push(`${answer.status()} ${new URL(answer.url()).pathname}${new URL(answer.url()).search}`);
+        requests.push(
+          `${answer.status()} ${new URL(answer.url()).pathname}${new URL(answer.url()).search}`,
+        );
         if (answer.status() >= 400) errors.push(`${answer.status()} ${answer.url()}`);
       });
       const tag = `${label}, ${scenario.name}:`;
       await page.goto(`${BASE}/kort/`);
       await page.waitForSelector('html.klar', { timeout: 30000 });
-      timings[`${label} ${scenario.name}`] = Math.round(await page.evaluate(() => performance.now()));
+      timings[`${label} ${scenario.name}`] = Math.round(
+        await page.evaluate(() => performance.now()),
+      );
       const expected = scenario.fallback
         ? fallbackCounts
         : [placesCount(scenario.blade), visitsCount(scenario.blade)];
       const count = await page.locator('.tal').textContent();
-      check(`${tag} the map counts ${expected[0]} places, ${expected[1]} reviews`, count === `${expected[0]} steder, ${expected[1]} anmeldelser`, count);
+      check(
+        `${tag} the map counts ${expected[0]} places, ${expected[1]} reviews`,
+        count === `${expected[0]} steder, ${expected[1]} anmeldelser`,
+        count,
+      );
       const usedFallback = requests.some(line => line.includes('/kort/steder.js?v=7'));
-      check(`${tag} ${scenario.fallback ? 'falls back to the built-in list' : 'uses the publication'}`, usedFallback === scenario.fallback, requests.filter(line => /steder/.test(line)).join(' | '));
-      check(`${tag} the publication request answers ${scenario.file === null ? 204 : 200}`, requests.includes(`${scenario.file === null ? 204 : 200} /api/steder.php`), requests.filter(line => /api/.test(line)).join(' | '));
+      check(
+        `${tag} ${scenario.fallback ? 'falls back to the built-in list' : 'uses the publication'}`,
+        usedFallback === scenario.fallback,
+        requests.filter(line => /steder/.test(line)).join(' | '),
+      );
+      check(
+        `${tag} the publication request answers ${scenario.file === null ? 204 : 200}`,
+        requests.includes(`${scenario.file === null ? 204 : 200} /api/steder.php`),
+        requests.filter(line => /api/.test(line)).join(' | '),
+      );
       check(
         `${tag} ${scenario.reason ? `one warning naming ${scenario.reason}` : 'no warning'}`,
-        scenario.reason ? warnings.length === 1 && warnings[0].includes(scenario.reason) : warnings.length === 0,
+        scenario.reason
+          ? warnings.length === 1 && warnings[0].includes(scenario.reason)
+          : warnings.length === 0,
         warnings.join(' | '),
       );
       await page.click('#liste');
@@ -392,15 +511,26 @@ try {
         return rows.count();
       };
       const shown = !scenario.fallback && scenario.blade.includes(testLeaf);
-      check(`${tag} Testbageriet ${shown ? 'is' : 'is not'} in the list`, (await search('Testbageriet')) === (shown ? 1 : 0));
-      const rondo = scenario.fallback || scenario.blade.some(leaf => JSON.parse(leaf).slug === 'rondo');
-      check(`${tag} Rondo ${rondo ? 'is' : 'is not'} in the list`, (await search('Rondo')) === (rondo ? 1 : 0));
+      check(
+        `${tag} Testbageriet ${shown ? 'is' : 'is not'} in the list`,
+        (await search('Testbageriet')) === (shown ? 1 : 0),
+      );
+      const rondo =
+        scenario.fallback || scenario.blade.some(leaf => JSON.parse(leaf).slug === 'rondo');
+      check(
+        `${tag} Rondo ${rondo ? 'is' : 'is not'} in the list`,
+        (await search('Rondo')) === (rondo ? 1 : 0),
+      );
       if (shown) {
         await search('Testbageriet');
         await rows.first().click();
         await page.waitForTimeout(700);
         const card = await page.locator('#sted').textContent();
-        check(`${tag} the new place's card opens with its name and score`, card.includes('Testbageriet') && card.includes('5,0'), card.slice(0, 200));
+        check(
+          `${tag} the new place's card opens with its name and score`,
+          card.includes('Testbageriet') && card.includes('5,0'),
+          card.slice(0, 200),
+        );
       }
       const mapCsp = await page.evaluate(() => window.__csp || []);
       check(`${tag} no CSP blocks on the map`, mapCsp.length === 0, mapCsp.join(' | '));
@@ -411,13 +541,21 @@ try {
         const voteCount = page.locator('#sted .antal');
         await voteCount.waitFor({ timeout: 10000 });
         const text = await voteCount.textContent();
-        check(`${tag} the vote lists ${total} candidates`, text === `${total} caféer og bagerier i København og på Frederiksberg`, text);
+        check(
+          `${tag} the vote lists ${total} candidates`,
+          text === `${total} caféer og bagerier i København og på Frederiksberg`,
+          text,
+        );
         await page.goto(`${BASE}/regnskab/`);
         await page.waitForLoadState('load');
         await page.waitForTimeout(1500);
         const story = await page.evaluate(() => document.body.textContent);
         const places = scenario.fallback ? 119 : placesCount(scenario.blade);
-        check(`${tag} Bolleregnskabet counts ${places} places`, story.includes(`På ${places} steder`), story.match(/På \d+ steder[^.]*/)?.[0]);
+        check(
+          `${tag} Bolleregnskabet counts ${places} places`,
+          story.includes(`På ${places} steder`),
+          story.match(/På \d+ steder[^.]*/)?.[0],
+        );
         await page.goto(`${BASE}/indeks/`);
         await page.waitForLoadState('load');
         await page.waitForTimeout(1500);
@@ -427,16 +565,29 @@ try {
           return [pricedVisits(steder).length, document.querySelectorAll('svg .besog').length];
         });
         timings[`${label} ${scenario.name} indeks`] = dots.join('/');
-        check(`${tag} Bolleindekset draws one mark per priced visit`, dots[0] > 90 && dots[1] >= dots[0], dots.join(' '));
+        check(
+          `${tag} Bolleindekset draws one mark per priced visit`,
+          dots[0] > 90 && dots[1] >= dots[0],
+          dots.join(' '),
+        );
         if (label === 'chromium desktop') {
           const before = scenario.fallback ? dots[0] : null;
           if (before !== null) timings.pricedFallback = before;
-          else check(`${tag} Bolleindekset gains the two test visits`, dots[0] === timings.pricedFallback + 2, `${dots[0]} vs ${timings.pricedFallback}`);
+          else
+            check(
+              `${tag} Bolleindekset gains the two test visits`,
+              dots[0] === timings.pricedFallback + 2,
+              `${dots[0]} vs ${timings.pricedFallback}`,
+            );
         }
         await page.goto(`${BASE}/`);
         await page.waitForSelector('.skilt .status.klar', { timeout: 15000 });
         const status = await page.locator('.skilt .status').textContent();
-        check(`${tag} the front page's open-now line is written`, /åbent|Først åbent|bolle/i.test(status), status);
+        check(
+          `${tag} the front page's open-now line is written`,
+          /åbent|Først åbent|bolle/i.test(status),
+          status,
+        );
       }
       check(`${tag} no errors`, errors.length === 0, errors.slice(0, 4).join(' | '));
       await context.close();

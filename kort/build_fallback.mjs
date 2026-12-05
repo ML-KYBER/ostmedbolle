@@ -12,7 +12,12 @@ if (response.status !== 200) {
   console.error(`No publication at ${source} (HTTP ${response.status}); steder.js is unchanged.`);
   process.exit(1);
 }
-const result = await verifyPublication(await response.text(), { stationCount: stationer.length });
+const result = await verifyPublication(await response.text(), {
+  stationCount: stationer.length,
+}).catch(error => {
+  console.error(`Publication rejected (${error.message}); steder.js is unchanged.`);
+  process.exit(1);
+});
 if (!result.signed || result.dropped) {
   console.error(
     `Publication ${result.nr} did not pass every check (signed ${result.signed}, dropped ${result.dropped}); steder.js is unchanged.`,
