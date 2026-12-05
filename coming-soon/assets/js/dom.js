@@ -47,6 +47,7 @@ export const themeMeta = query('meta[name="theme-color"]'),
 
 export const songButton = query('.song'),
   songPanel = query('#sange'),
+  songView = query('#sang'),
   trackButtons = [...songPanel.querySelectorAll('.track')],
   songAudio = new Audio();
 
