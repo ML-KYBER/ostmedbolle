@@ -9,7 +9,8 @@ const ROWS = [
   ['instagram', 'instagram-cards', 'instagram', 'steder', 'steder', 'Instagram'],
   ['papirkurv', 'trash', 'papirkurv', 'mere', 'papirkurv', 'Papirkurv'],
   ['sikkerhed', 'security', 'sikkerhed', 'mere', 'sikkerhed', 'Sikkerhed'],
-  ['statistik', 'stats', 'statistik', 'mere', 'statistik', 'Statistik'],
+  ['statistik', 'stats', 'statistik', 'statistik', 'statistik', 'Statistik'],
+  ['nyhedsbrev', 'newsletter', 'nyhedsbrev', 'mere', 'nyhedsbrev', 'Nyhedsbrev'],
   ['eksport', 'export', 'eksport', 'mere', 'eksport', 'Eksport'],
   ['mere', 'more', 'mere', 'mere', 'hjaelp', 'Mere'],
 ];

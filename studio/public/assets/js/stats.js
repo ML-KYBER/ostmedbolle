@@ -451,7 +451,6 @@ export function mount(root) {
   const timer = setInterval(tick, 60000);
 
   root.append(
-    h('header.top.kun', h('a.rund', { href: '#mere', 'aria-label': 'Tilbage' }, icon('tilbage'))),
     h('h1', 'Statistik'),
     h('p.sub', 'Tal uden cookies og uden script. Kun holdet kan læse dem.'),
     body,

@@ -68,7 +68,7 @@ async function startServer() {
       fs.existsSync(path.join(data, 'nyhed.sqlite'))
         ? execFileSync(
             'sqlite3',
-            [path.join(data, 'nyhed.sqlite'), 'SELECT noegle, kode FROM tilmeldt ORDER BY tid'],
+            [path.join(data, 'nyhed.sqlite'), 'SELECT noegle, kode, navn FROM tilmeldt ORDER BY tid'],
             { encoding: 'utf8' },
           )
             .trim()
@@ -155,11 +155,28 @@ async function desktop(server) {
     await page.locator('.nyhed-send').click();
     await page.waitForTimeout(700);
     check(
-      'desktop: one click opens the form with the cursor in the field',
+      'desktop: one click opens the form with the cursor in the name field',
       (await page.locator('#nyhed-mail').isVisible()) &&
-        (await page.evaluate(() => document.activeElement.id)) === 'nyhed-mail',
+        (await page.evaluate(() => document.activeElement.id)) === 'nyhed-fornavn',
     );
     await shot(page, 'desktop-2-form');
+    await page.locator('.nyhed-send').click();
+    check(
+      'desktop: an empty name gets a plain message',
+      (await page.locator('.nyhed-form .nyhed-fejl').innerText()) === 'Skriv dit fornavn.',
+      await page.locator('.nyhed-form .nyhed-fejl').innerText(),
+    );
+    await page.locator('#nyhed-fornavn').fill('<b>1</b>');
+    await page.locator('#nyhed-fornavn').press('Enter');
+    check(
+      'desktop: a name that is not letters is refused in the form',
+      (await page.locator('.nyhed-form .nyhed-fejl').innerText()) ===
+        'Skriv dit fornavn med bogstaver.' &&
+        (await page.evaluate(() => document.activeElement.id)) === 'nyhed-fornavn',
+      await page.locator('.nyhed-form .nyhed-fejl').innerText(),
+    );
+    await page.locator('#nyhed-fornavn').fill('');
+    await page.locator('#nyhed-fornavn').pressSequentially('  Anne-Sofie ');
     await page.locator('.nyhed-send').click();
     check(
       'desktop: an empty field gets a plain message',
@@ -206,7 +223,8 @@ async function desktop(server) {
     );
     check(
       'policy: back on the front page the card returns with what was typed',
-      (await page.locator('#nyhed-mail').inputValue()) === 'bmo-test-a@example.dk' &&
+      (await page.locator('#nyhed-fornavn').inputValue()) === '  Anne-Sofie ' &&
+        (await page.locator('#nyhed-mail').inputValue()) === 'bmo-test-a@example.dk' &&
         (await page.locator('#nyhed-ja').isChecked()),
     );
     await page.waitForTimeout(2000);
@@ -224,9 +242,10 @@ async function desktop(server) {
       answer,
     );
     check(
-      'signup: the server has the address and wrote one mail',
+      'signup: the server has the trimmed name and the address and wrote one mail',
       server.rows().length === 1 &&
         server.rows()[0][0] === 'bmo-test-a@example.dk' &&
+        server.rows()[0][2] === 'Anne-Sofie' &&
         server.mails().length === 1,
       JSON.stringify(server.rows()),
     );
@@ -338,9 +357,13 @@ async function phone(server) {
       JSON.stringify(await page.locator('#nyhed .card').boundingBox()),
     );
     check(
-      'phone: the field is 16 px or more',
+      'phone: both fields are 16 px or more',
       (await page.evaluate(() =>
-        parseFloat(getComputedStyle(document.getElementById('nyhed-mail')).fontSize),
+        Math.min(
+          ...['nyhed-fornavn', 'nyhed-mail'].map(id =>
+            parseFloat(getComputedStyle(document.getElementById(id)).fontSize),
+          ),
+        ),
       )) >= 16,
     );
     const tick = await page.locator('.nyhed-ja').boundingBox();

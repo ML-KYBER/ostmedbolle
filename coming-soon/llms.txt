@@ -124,7 +124,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Newsletter
 
-- Signup card in the site's sticker look: a mail field, an unticked consent box and a link to the privacy text. The one mail the site sends is the confirmation, with an unsubscribe link.
+- Signup card in the site's sticker look: a first name, a mail field, an unticked consent box and a link to the privacy text. The confirmation mail never repeats the name. The one mail the site sends is the confirmation, with an unsubscribe link.
 - The card comes in as a small teaser after 7 calm seconds (never during the intro, a game, the map or an open menu), once per session and never after a signup. It steps aside for a game or the map and comes back with what was typed.
 - The unsubscribe code sits in the URL fragment, so it never reaches a server log, and the link opens a single "Afmeld mig" button, so link-scanning mail filters can't unsubscribe anyone.
 - The endpoint gives the same answer for a new and a known address, so it can't be used to test who is on the list. A known address gets the mail again at most once per 24 hours.
@@ -144,6 +144,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Instagram feed (1080 × 1350) and story (1080 × 1920) cards are drawn in the browser from a phone photo. Photos never leave the phone, the JPEG metadata (location, device) is stripped, and there is no upload endpoint at all.
 - Eksport: all reviews as CSV for a spreadsheet, and the signed JSON.
 - Statistik: the site's visitor numbers from visitors who said yes, decrypted on the team's own devices (see Visitor statistics).
+- Nyhedsbrev: the newsletter list (time, first name, address), read-only and behind the same login. The unsubscribe codes never leave the server.
 - Sikkerhed: eight protections, each with a live check that turns green, grey or red, and the full Logbog with filters. The login page lists the same eight rows.
 - An admin CLI over SSH handles invites, members and passkeys, key rotation, the data import, sealed backups, a self-test and checks of the Logbog and the published file.
 
@@ -189,7 +190,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Visitor statistics only after a yes in the consent popup (see Visitor statistics).
 - The browser keeps only settings and your own choices: dark mode, sound, game records, initials, quiz result, an anonymous code for ratings and votes, and whether you signed up for the newsletter.
 - Ratings store the browser code only as an HMAC per place, so one browser counts once per place and its ratings can't be linked across places. Votes are stored per round the same way, and a closed round keeps only its totals.
-- High score lists keep initials, score and time. Newsletter signups keep the address, the time and the consent text version.
+- High score lists keep initials, score and time. Newsletter signups keep the first name, the address, the time and the consent text version.
 - The rating form says plainly that purchases are not checked, and both community forms explain their limits against abuse. The full privacy policy is on the front page, with a section for each of these.
 
 ## Accessibility

@@ -103,7 +103,7 @@ try {
 </script>
 <script src="assets/site-transition.js"></script>
 <link rel="stylesheet" href="assets/bmo.css?v=14">
-<link rel="stylesheet" href="assets/nyhedsbrev.css?v=2">
+<link rel="stylesheet" href="assets/nyhedsbrev.css?v=3">
 </head>
 <body>
 <canvas class="rain" aria-hidden="true"></canvas>
@@ -202,8 +202,8 @@ Lyt med
 <p>Når du stemmer på, hvor BMO skal hen næste gang, gemmer vi stedet, tidspunktet og en kode, der er regnet ud fra den tilfældige kode i din browser og måneden. Koden gør, at hver browser har én stemme om måneden, som du selv kan flytte eller trække tilbage fra samme browser. Den kan ikke kobles til dine bedømmelser eller til, hvad du stemte på i andre måneder.</p>
 <p>For at stoppe snyd gemmer vi en kode, der er regnet ud fra din IP-adresse, med tidspunktet. Den slettes efter et døgn. En anden kode er regnet ud fra adressen og stedet sammen og gør, at der højst kan komme tre stemmer på samme sted fra samme netværk om måneden. Et sted kan højst få 60 nye stemmer om dagen, og din browser løser den samme lille regneopgave som ved bedømmelser. Når afstemningen slutter den sidste dag i måneden kl. 20, sletter vi alle koder og stemmer og gemmer kun, hvor mange stemmer hvert sted fik.</p>
 <h3 id="privat-nyhed">Nyhedsbrevet</h3>
-<p>Skriver du dig op til nyhedsbrevet, gemmer vi din mailadresse, tidspunktet og hvilken tekst du sagde ja til. Vi bruger kun adressen til at sende dig nyhedsbrevet: nyt om anmeldelser, nye steder på Bollekortet og Folkets næste bolle, højst én gang om måneden. Nyhedsbrevet er ikke koblet til endnu. Indtil det går i gang, får du kun én mail, der bekræfter, at du står på listen.</p>
-<p>Vi sender kun til dig, fordi du selv har sagt ja, og du kan trække dit ja tilbage når som helst. Brug linket i mailen, eller skriv til <a href="mailto:kontakt@ostmedbolle.dk">kontakt@ostmedbolle.dk</a>, så sletter vi din adresse med det samme. Ellers bliver den liggende, til du afmelder dig, eller siden lukker. Mailen sendes fra vores egen server gennem webhotellets mailserver, og vi giver ikke adressen til andre.</p>
+<p>Skriver du dig op til nyhedsbrevet, gemmer vi dit fornavn, din mailadresse, tidspunktet og hvilken tekst du sagde ja til. Vi bruger kun dit navn og din adresse til nyhedsbrevet: nyt om anmeldelser, nye steder på Bollekortet og Folkets næste bolle, højst én gang om måneden. Nyhedsbrevet er ikke koblet til endnu. Indtil det går i gang, får du kun én mail, der bekræfter, at du står på listen.</p>
+<p>Vi sender kun til dig, fordi du selv har sagt ja, og du kan trække dit ja tilbage når som helst. Brug linket i mailen, eller skriv til <a href="mailto:kontakt@ostmedbolle.dk">kontakt@ostmedbolle.dk</a>, så sletter vi dit navn og din adresse med det samme. Ellers bliver de liggende, til du afmelder dig, eller siden lukker. Listen ligger på vores egen server. Kun vi og Bolle med Ost kan se den, fordi du har sagt ja til det, og det kræver et personligt login. Mailen sendes gennem webhotellets mailserver, og ingen andre får dit navn eller din adresse.</p>
 <p>For at stoppe misbrug gemmer vi en kode, der er regnet ud fra din IP-adresse, med tidspunktet. Den slettes efter et døgn og gør, at der højst kan komme ti tilmeldinger i timen fra samme netværk. Din browser løser den samme lille regneopgave som ved bedømmelser.</p>
 <h3>Ingen andre</h3>
 <p>Alt på siden kommer fra vores egen server, også skrifttyper, kort og musik. Vi bruger ingen statistikværktøjer fra andre, ingen annoncer og ingen knapper fra sociale medier. Vores egen statistik tæller kun, hvis du siger ja, se <a href="#cookies" data-fane="cookies">Cookies og statistik</a>. Links til for eksempel Instagram og OpenStreetMap fører til andre sider med deres egne regler.</p>
@@ -222,7 +222,7 @@ Lyt med
 <h3>I din browser</h3>
 <p>Siden bruger ikke cookies. Nogle få ting gemmes i din egen browser og bliver dér: mørk tilstand, om lyden er slået til, dine rekorder, dine initialer, dine bedømmelser med deres kode, din stemme i Folkets næste bolle, og hvor mange gange du har åbnet forsiden, så rumturen kun kommer første gang og derefter hver fjerde gang. Når du går mellem kortet, forsiden og Studio, husker browseren det et øjeblik, så overgangen kan spille. Browseren husker også, om du har set tilmeldingen til nyhedsbrevet, og om du har skrevet dig op, så den ikke dukker op igen. Selve mailadressen gemmes ikke i browseren. Dit svar på, om vi må tælle med, gemmes også, se Cookies og statistik. Du kan slette det hele ved at rydde dine webstedsdata for ostmedbolle.dk.</p>
 </div>
-<p class="dato">Opdateret 4. december 2026</p>
+<p class="dato">Opdateret 5. december 2026</p>
 <p class="vilkaar">Ved at læse det her accepterer du, at du har læst det her. :-)</p>
 <button class="btn alt retur" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Tilbage</button>
 </section>
@@ -235,9 +235,11 @@ Lyt med
 <h2 id="nyhed-h" tabindex="-1">Få bollen i indbakken</h2>
 <form class="nyhed-form" novalidate>
 <p class="nyhed-om">Nyhedsbrevet er stadig i ovnen. Skriv dig op, så får du det, når det er klar. Du får en bekræftelse på mail med det samme.</p>
+<label class="nyhed-navn" for="nyhed-fornavn">Dit fornavn</label>
+<input id="nyhed-fornavn" name="navn" type="text" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50" required>
 <label class="nyhed-navn" for="nyhed-mail">Din mailadresse</label>
 <input id="nyhed-mail" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="254" placeholder="dig@eksempel.dk" required>
-<label class="nyhed-ja"><input id="nyhed-ja" name="ja" type="checkbox"><span>Ja tak, send mig nyhedsbrevet fra ostmedbolle.dk på mail: nyt om anmeldelser, Bollekortet og Folkets næste bolle, højst én gang om måneden. Jeg kan altid afmelde mig.</span></label>
+<label class="nyhed-ja"><input id="nyhed-ja" name="ja" type="checkbox"><span>Ja tak, send mig nyhedsbrevet fra ostmedbolle.dk på mail: nyt om anmeldelser, Bollekortet og Folkets næste bolle, højst én gang om måneden. Bolle med Ost kan også se mit fornavn og min mailadresse. Jeg kan altid afmelde mig.</span></label>
 <button class="nyhed-pol" type="button">Sådan passer vi på din mailadresse</button>
 <p class="nyhed-fejl" role="alert" hidden></p>
 <button class="btn nyhed-send" type="submit">Skriv mig op</button>
@@ -306,6 +308,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 <video playsinline preload="none" src="assets/pirat.mp4" aria-hidden="true"></video>
 <div class="pirat-osd"><span class="pirat-mode" aria-hidden="true">&#9654; PLAYING</span><div class="pirat-spor"><div class="pirat-bar" aria-hidden="true"><i></i></div><button class="pirat-lyd" type="button" aria-label="Slå lyden fra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="boelge" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="kryds" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button></div><span class="pirat-tid" aria-hidden="true">0:00  -0:00</span></div>
 </div>
-<script type="module" src="assets/js/main.js?v=87"></script>
+<script type="module" src="assets/js/main.js?v=88"></script>
 </body>
 </html>

@@ -64,7 +64,7 @@
   font-size: 0.85rem;
   font-weight: 700;
 }
-.nyhed input[type='email'] {
+.nyhed input:is([type='email'], [type='text']) {
   display: block;
   width: 100%;
   padding: 0.65rem 0.8rem;
@@ -75,11 +75,11 @@
   border: 2px solid var(--ink);
   border-radius: 0.8rem;
 }
-.nyhed input[type='email']::placeholder {
+.nyhed input:is([type='email'], [type='text'])::placeholder {
   color: var(--ink-soft);
   opacity: 0.6;
 }
-.nyhed input[type='email']:focus {
+.nyhed input:is([type='email'], [type='text']):focus {
   outline: 3px solid var(--cheese);
   outline-offset: 2px;
 }
@@ -168,7 +168,7 @@
   opacity: 0.6;
   cursor: wait;
 }
-.nyhed.lille :is(.nyhed-navn, #nyhed-mail, .nyhed-ja, .nyhed-pol) {
+.nyhed.lille :is(.nyhed-navn, #nyhed-fornavn, #nyhed-mail, .nyhed-ja, .nyhed-pol) {
   display: none;
 }
 #privat-nyhed {
@@ -239,7 +239,7 @@
   .nyhed.fejl .card {
     animation: nyhed-ryst 0.4s ease-in-out;
   }
-  .nyhed:not(.lille) :is(.nyhed-navn, #nyhed-mail, .nyhed-ja, .nyhed-pol) {
+  .nyhed:not(.lille) :is(.nyhed-navn, #nyhed-fornavn, #nyhed-mail, .nyhed-ja, .nyhed-pol) {
     animation: nyhed-felt 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
   .nyhed:not(.lille) .nyhed-ja {

@@ -596,9 +596,6 @@ body[data-vis='app'] #login {
   line-height: 1.2;
   text-decoration: none;
 }
-.faner a[data-til='mere'] {
-  grid-column: 4 / span 2;
-}
 .faner i {
   display: grid;
   place-items: center;

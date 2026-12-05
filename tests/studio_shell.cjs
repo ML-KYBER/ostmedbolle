@@ -903,6 +903,8 @@ export async function publishNow() {
       hjem: ['hjem', 'hjem'],
       steder: ['steder', 'steder'],
       mere: ['mere', 'hjaelp'],
+      statistik: ['statistik', 'statistik'],
+      nyhedsbrev: ['mere', 'nyhedsbrev'],
       sikkerhed: ['mere', 'sikkerhed'],
       papirkurv: ['mere', 'papirkurv'],
       eksport: ['mere', 'eksport'],
@@ -939,7 +941,7 @@ export async function publishNow() {
       check(
         `${label}: the sidebar lists the screens that exist and no Medlemmer`,
         JSON.stringify(reached) ===
-          JSON.stringify(['Hjem', 'Steder', 'Sikkerhed', 'Papirkurv', 'Eksport', 'Hjælp']),
+          JSON.stringify(['Hjem', 'Steder', 'Statistik', 'Nyhedsbrev', 'Sikkerhed', 'Papirkurv', 'Eksport', 'Hjælp']),
         JSON.stringify(reached),
       );
       for (const name of reached) {
@@ -1299,6 +1301,7 @@ export async function publishNow() {
         plus: box(faner.querySelector('.plus')),
         hjem: box(faner.querySelector('[data-til="hjem"]')),
         steder: box(faner.querySelector('[data-til="steder"]')),
+        statistik: box(faner.querySelector('[data-til="statistik"]')),
         mere: box(faner.querySelector('[data-til="mere"]')),
         fadeContent: fade.content,
         fadeHeight: parseFloat(fade.height),
@@ -1314,17 +1317,17 @@ export async function publishNow() {
     );
     const plusEdge = centre + 2.25 * bar.rem;
     const innerRight = bar.faner.right - 2 - 0.3 * bar.rem;
-    const mereCentre = bar.mere.x + bar.mere.w / 2;
+    const right = (bar.statistik.x + bar.statistik.w / 2 + bar.mere.x + bar.mere.w / 2) / 2;
     check(
-      `${label}: Mere is centred in the right half`,
-      Math.abs(mereCentre - (plusEdge + innerRight) / 2) < 2,
-      `${mereCentre} vs ${(plusEdge + innerRight) / 2}`,
+      `${label}: Statistik and Mere fill the right half`,
+      Math.abs(right - (plusEdge + innerRight) / 2) < 2 && bar.statistik.right <= bar.mere.x + 0.5,
+      `${right} vs ${(plusEdge + innerRight) / 2}`,
     );
     const left = (bar.hjem.x + bar.hjem.w / 2 + bar.steder.x + bar.steder.w / 2) / 2;
     check(
       `${label}: Hjem and Steder fill the left half`,
-      Math.abs(centre - left - (mereCentre - centre)) < 3,
-      `${left} ${mereCentre}`,
+      Math.abs(centre - left - (right - centre)) < 3,
+      `${left} ${right}`,
     );
     check(
       `${label}: a fade sits above the bar`,

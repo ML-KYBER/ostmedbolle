@@ -10,3 +10,22 @@
   color: var(--ink-soft);
   text-wrap: pretty;
 }
+.nyhed-liste .sub {
+  overflow-wrap: anywhere;
+}
+.nyhed-liste .uden {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.nyhed-liste .tid {
+  display: grid;
+  justify-items: end;
+  flex: none;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.nyhed-liste .tid b {
+  color: var(--ink);
+}

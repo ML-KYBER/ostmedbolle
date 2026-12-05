@@ -7,7 +7,7 @@ const PR_TIME = 10;
 const PR_DOEGN = 30;
 const ALLE_DOEGN = 300;
 const IGEN_EFTER = 86400;
-const SAMTYKKE = '2026-12-04';
+const SAMTYKKE = '2026-12-05';
 const AFSENDER = 'kontakt@ostmedbolle.dk';
 const POSTHUS = 'smtp.example.com:587';
 const SIDE = 'https://ostmedbolle.dk';
@@ -23,19 +23,22 @@ function db(): PDO
     $f = data_dir() . '/nyhed.sqlite';
     $db = new PDO('sqlite:' . $f, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]);
     $db->exec('PRAGMA busy_timeout = 5000');
-    if ((int) $db->query('PRAGMA user_version')->fetchColumn() === 1) {
+    if ((int) $db->query('PRAGMA user_version')->fetchColumn() === 2) {
         return $db;
     }
     $l = fopen(data_dir() . '/nyhed.lock', 'c');
     flock($l, LOCK_EX);
-    if ((int) $db->query('PRAGMA user_version')->fetchColumn() !== 1) {
+    if ((int) $db->query('PRAGMA user_version')->fetchColumn() !== 2) {
         @chmod($f, 0600);
         $db->exec('PRAGMA journal_mode = WAL');
-        $db->exec('CREATE TABLE IF NOT EXISTS tilmeldt (noegle TEXT PRIMARY KEY, email TEXT NOT NULL, tid INTEGER NOT NULL, samtykke TEXT NOT NULL, kode TEXT NOT NULL UNIQUE, sendt INTEGER NOT NULL)');
+        $db->exec('CREATE TABLE IF NOT EXISTS tilmeldt (noegle TEXT PRIMARY KEY, email TEXT NOT NULL, tid INTEGER NOT NULL, samtykke TEXT NOT NULL, kode TEXT NOT NULL UNIQUE, sendt INTEGER NOT NULL, navn TEXT)');
+        if (!in_array('navn', $db->query('PRAGMA table_info(tilmeldt)')->fetchAll(PDO::FETCH_COLUMN, 1), true)) {
+            $db->exec('ALTER TABLE tilmeldt ADD COLUMN navn TEXT');
+        }
         $db->exec('CREATE TABLE IF NOT EXISTS brugt (nonce TEXT PRIMARY KEY, t INTEGER NOT NULL)');
         $db->exec('CREATE TABLE IF NOT EXISTS rl (ip TEXT NOT NULL, t INTEGER NOT NULL)');
         $db->exec('CREATE INDEX IF NOT EXISTS rl_ip ON rl (ip, t)');
-        $db->exec('PRAGMA user_version = 1');
+        $db->exec('PRAGMA user_version = 2');
     }
     flock($l, LOCK_UN);
     fclose($l);
@@ -50,7 +53,7 @@ function brev(string $kode): array
     $aerligt = 'nyhedsbrevet er ikke koblet til endnu. Det er en funktion, der kommer snart, så indtil videre er det her den eneste mail, du får fra os.';
     $senere = 'Når det går i gang, sender vi nyt om anmeldelser, nye steder på Bollekortet og vinderen af Folkets næste bolle. Højst én mail om måneden.';
     $fortrudt = 'Var det ikke dig, eller har du fortrudt?';
-    $gemmer = 'Vi gemmer kun din mailadresse, tidspunktet og den tekst, du sagde ja til.';
+    $gemmer = 'Vi gemmer kun dit fornavn, din mailadresse, tidspunktet og den tekst, du sagde ja til.';
     $hvem = 'Ostmedbolle.dk er en legeplads inspireret af et skoleprojekt om Bolle med Ost. Det er os, ikke Bolle med Ost, der sender denne mail.';
     $tekst = implode("\r\n\r\n", [
         'Hej',
@@ -163,11 +166,14 @@ if ($action !== 'tilmeld' && $action !== 'afmeld') {
 }
 
 $email = '';
+$navn = '';
 $kode = '';
 $nonce = null;
 if ($action === 'tilmeld') {
     $email = $in['email'] ?? null;
-    if (!is_string($email) || strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false || ($in['ja'] ?? null) !== true) {
+    $navn = $in['navn'] ?? null;
+    $navn = is_string($navn) && strlen($navn) <= 200 ? trim((string) preg_replace('/\s+/u', ' ', $navn)) : '';
+    if (!preg_match('/^\p{L}[\p{L}\p{M}\x{27}\x{2019} .-]{0,49}$/Du', $navn) || !is_string($email) || strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false || ($in['ja'] ?? null) !== true) {
         reply(400, ['error' => 'input']);
     }
     $nonce = bevis('nyhed', $in, $now);
@@ -218,8 +224,8 @@ try {
     $har = $q->fetch(PDO::FETCH_ASSOC);
     if ($har === false) {
         $kode = bin2hex(random_bytes(24));
-        $db->prepare('INSERT INTO tilmeldt (noegle, email, tid, samtykke, kode, sendt) VALUES (?, ?, ?, ?, ?, ?)')
-            ->execute([$noegle, $email, $now, SAMTYKKE, $kode, $now]);
+        $db->prepare('INSERT INTO tilmeldt (noegle, email, tid, samtykke, kode, sendt, navn) VALUES (?, ?, ?, ?, ?, ?, ?)')
+            ->execute([$noegle, $email, $now, SAMTYKKE, $kode, $now, $navn]);
         $post = true;
     } elseif ($now - (int) $har['sendt'] >= IGEN_EFTER) {
         $kode = (string) $har['kode'];

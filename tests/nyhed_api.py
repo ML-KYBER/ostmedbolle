@@ -8,6 +8,7 @@ PORT = 0
 DATA = None
 POOL = []
 FORSKYD = 0
+GAMMEL = 'test-gammel@example.dk'
 
 
 def url():
@@ -87,9 +88,20 @@ def fyld(n):
         POOL.append((j['c'], solve(j['c'], j['bits'])))
 
 
-def tilmeld(email, ja=True, bevis=None):
+def tilmeld(email, ja=True, bevis=None, navn='Frida'):
     c, n = bevis or POOL.pop(0)
-    return req(body={'action': 'tilmeld', 'email': email, 'ja': ja, 'c': c, 'n': n})
+    body = {'action': 'tilmeld', 'email': email, 'ja': ja, 'c': c, 'n': n}
+    if navn is not None:
+        body['navn'] = navn
+    return req(body=body)
+
+
+def gammel_liste():
+    db = sqlite3.connect(DATA / 'nyhed.sqlite')
+    db.executescript('CREATE TABLE tilmeldt (noegle TEXT PRIMARY KEY, email TEXT NOT NULL, tid INTEGER NOT NULL, samtykke TEXT NOT NULL, kode TEXT NOT NULL UNIQUE, sendt INTEGER NOT NULL); CREATE TABLE brugt (nonce TEXT PRIMARY KEY, t INTEGER NOT NULL); CREATE TABLE rl (ip TEXT NOT NULL, t INTEGER NOT NULL); CREATE INDEX rl_ip ON rl (ip, t); PRAGMA user_version = 1;')
+    db.execute('INSERT INTO tilmeldt VALUES (?, ?, ?, ?, ?, ?)', (GAMMEL, GAMMEL, 1764800000, '2026-12-04', 'f' * 48, 1764800000))
+    db.commit()
+    db.close()
 
 
 def afmeld(kode):
@@ -101,7 +113,7 @@ def raekker():
         return []
     db = sqlite3.connect(DATA / 'nyhed.sqlite')
     try:
-        return db.execute('SELECT noegle, email, tid, samtykke, kode, sendt FROM tilmeldt ORDER BY tid, noegle').fetchall()
+        return db.execute('SELECT noegle, email, tid, samtykke, kode, sendt FROM tilmeldt WHERE noegle != ? ORDER BY tid, noegle', (GAMMEL,)).fetchall()
     finally:
         db.close()
 
@@ -256,6 +268,7 @@ def posthus_run():
 
 
 def run():
+    gammel_liste()
     op(0)
     s, j = req(method='GET')
     check('GET is refused', s == 405, (s, j))
@@ -287,20 +300,32 @@ def run():
     check('a header injection is refused', s == 400 and j.get('error') == 'input', (s, j))
     s, j = tilmeld('a' * 250 + '@example.dk', bevis=POOL[0])
     check('an overlong address is refused', s == 400 and j.get('error') == 'input', (s, j))
-    s, j = req(body={'action': 'tilmeld', 'email': 'test-a@example.dk', 'ja': True})
+    for navn, hvad in [(None, 'a signup without a name'), ('', 'an empty name'), ('   ', 'a name of only spaces'), ('R2D2', 'a name with digits'), ('<b>Frida</b>', 'a name with markup'), ('A' * 51, 'a name over 50 letters'), (['Frida'], 'a name that is not text'), ('Fri\x00da', 'a name with a null byte'), ('Fri\x07da', 'a name with a control character'), ('-Frida', 'a name that starts with a dash')]:
+        s, j = tilmeld('test-a@example.dk', navn=navn, bevis=POOL[0])
+        check(f'{hvad} is refused', s == 400 and j.get('error') == 'input', (s, j))
+    s, j = req(body={'action': 'tilmeld', 'navn': 'Frida', 'email': 'test-a@example.dk', 'ja': True})
     check('a signup without proof is refused', s == 400 and j.get('error') == 'token', (s, j))
-    s, j = req(body={'action': 'tilmeld', 'email': 'test-a@example.dk', 'ja': True, 'c': POOL[0][0], 'n': POOL[0][1] + 1})
+    s, j = req(body={'action': 'tilmeld', 'navn': 'Frida', 'email': 'test-a@example.dk', 'ja': True, 'c': POOL[0][0], 'n': POOL[0][1] + 1})
     check('a wrong answer is refused', s == 400 and j.get('error') == 'arbejde', (s, j))
     check('refusals store nothing and send nothing', raekker() == [] and breve() == [], (raekker(), breve()))
 
     brugt = POOL[0]
-    s, j = tilmeld('Test-A@Example.dk')
+    s, j = tilmeld('Test-A@Example.dk', navn=' Søren \t Ærø-Ågård ')
     check('a signup is accepted', s == 200 and j == {'ok': True}, (s, j))
+    db = sqlite3.connect(DATA / 'nyhed.sqlite')
+    try:
+        version = db.execute('PRAGMA user_version').fetchone()[0]
+        gammel = db.execute('SELECT email, navn FROM tilmeldt WHERE noegle = ?', (GAMMEL,)).fetchone()
+        ny = db.execute('SELECT navn FROM tilmeldt WHERE noegle = ?', ('test-a@example.dk',)).fetchone()
+    finally:
+        db.close()
+    check('the old list is upgraded in place and the old signup is kept without a name', version == 2 and gammel == (GAMMEL, None), (version, gammel))
+    check('the first name is stored trimmed on one line', ny == ('Søren Ærø-Ågård',), ny)
     r = raekker()
     check('one row is stored', len(r) == 1, r)
     noegle, email, tid, samtykke, kode, sendt = r[0]
     check('the address is stored as typed with a lower-case key', email == 'Test-A@Example.dk' and noegle == 'test-a@example.dk', r[0])
-    check('the consent text version and the time are stored', samtykke == '2026-12-04' and abs(tid - (time.time() + FORSKYD)) < 20 and sendt == tid, r[0])
+    check('the consent text version and the time are stored', samtykke == '2026-12-05' and abs(tid - (time.time() + FORSKYD)) < 20 and sendt == tid, r[0])
     check('the unsubscribe code is 48 hex', re.fullmatch(r'[0-9a-f]{48}', kode) is not None, kode)
     b = breve()
     check('one mail is written', len(b) == 1, b)
@@ -315,6 +340,7 @@ def run():
         check(f'{navn}: carries the unsubscribe link', f'https://ostmedbolle.dk/#afmeld={kode}' in del_, '')
         check(f'{navn}: links to the privacy policy', 'https://ostmedbolle.dk/#privatliv' in del_, '')
         check(f'{navn}: says who sends it', 'holdet bag ostmedbolle.dk' in del_ and 'ikke Bolle med Ost' in del_, '')
+        check(f'{navn}: says the first name is stored but does not carry it', 'dit fornavn' in del_ and 'Søren' not in del_, '')
         check(f'{navn}: no em dash, no dot divider', chr(8212) not in del_ and ' ' + chr(183) + ' ' not in del_, '')
     check('the html part loads nothing from outside', not re.search(r'<(img|script|link|iframe)\b', dele['text/html']), '')
     check('the database is private', stat.S_IMODE((DATA / 'nyhed.sqlite').stat().st_mode) == 0o600, oct((DATA / 'nyhed.sqlite').stat().st_mode))

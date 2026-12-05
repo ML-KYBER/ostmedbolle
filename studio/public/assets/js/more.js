@@ -64,10 +64,10 @@ export function mount(root) {
         h(
           'ul.raekker',
           row({
-            href: '#statistik',
-            glyph: 'graf',
-            name: 'Statistik',
-            sub: h('span.sub', 'Besøg, kilder og tidspunkter'),
+            href: '#nyhedsbrev',
+            glyph: 'brev',
+            name: 'Nyhedsbrev',
+            sub: h('span.sub', 'Dem, der har skrevet sig op'),
           }),
           row({
             href: '#sikkerhed',

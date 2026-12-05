@@ -619,6 +619,64 @@ async function run(t) {
   check('prune: a day older than 25 months is deleted at the next save', revOf(T.old) === null);
   check('prune: the stored days still open after the refused saves', wrongDays(pruned, [3, 2, 1]).length === 0, JSON.stringify(wrongDays(pruned, [3, 2, 1])));
 
+  const listFile = path.join(t.data, 'nyhed.sqlite');
+  const list = (query, params = []) =>
+    php(
+      `$db = new PDO('sqlite:' . getenv('BMO_DATA') . '/nyhed.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]); ${read} $s = $db->prepare($in[0]); $s->execute($in[1]);`,
+      [query, params],
+    );
+  reply = await call(pA, 'nyhedsbrev', null);
+  check('nyhedsbrev: no list yet gives an empty list', reply.status === 200 && canon(reply.body) === canon({ ok: true, tilmeldte: [] }), JSON.stringify(reply));
+  check('nyhedsbrev: asking makes no file', !fs.existsSync(listFile));
+  list('CREATE TABLE tilmeldt (noegle TEXT PRIMARY KEY, email TEXT NOT NULL, tid INTEGER NOT NULL, samtykke TEXT NOT NULL, kode TEXT NOT NULL UNIQUE, sendt INTEGER NOT NULL)');
+  list('INSERT INTO tilmeldt VALUES (?, ?, ?, ?, ?, ?)', ['gammel@example.dk', 'Gammel@Example.dk', 1764800000, '2026-12-04', 'c'.repeat(48), 1764800000]);
+  reply = await call(pA, 'nyhedsbrev', null);
+  check(
+    'nyhedsbrev: a list from before names still loads',
+    reply.status === 200 && canon(reply.body) === canon({ ok: true, tilmeldte: [{ tid: 1764800000, navn: null, email: 'Gammel@Example.dk' }] }),
+    JSON.stringify(reply),
+  );
+  list('ALTER TABLE tilmeldt ADD COLUMN navn TEXT');
+  list('INSERT INTO tilmeldt VALUES (?, ?, ?, ?, ?, ?, ?)', ['ny@example.dk', 'ny@example.dk', 1764990000, '2026-12-05', 'd'.repeat(48), 1764990000, '<img src=x onerror=alert(1)>']);
+  list('INSERT INTO tilmeldt VALUES (?, ?, ?, ?, ?, ?, ?)', ['frida@example.dk', 'frida@example.dk', 1764900000, '2026-12-05', 'e'.repeat(48), 1764900000, 'Frida']);
+  reply = await call(pA, 'nyhedsbrev', null);
+  const expectedList = [
+    { tid: 1764990000, navn: '<img src=x onerror=alert(1)>', email: 'ny@example.dk' },
+    { tid: 1764900000, navn: 'Frida', email: 'frida@example.dk' },
+    { tid: 1764800000, navn: null, email: 'Gammel@Example.dk' },
+  ];
+  check('nyhedsbrev: newest first, with time, name and address only', reply.status === 200 && canon(reply.body) === canon({ ok: true, tilmeldte: expectedList }), JSON.stringify(reply.body));
+  check('nyhedsbrev: never the unsubscribe codes or the consent field', !/c{48}|d{48}|e{48}|kode|samtykke|noegle/.test(JSON.stringify(reply.body)));
+  const anonymousList = await fetch(`${base}/api.php?h=nyhedsbrev`, { headers: { 'Sec-Fetch-Site': 'same-origin' } });
+  check('nyhedsbrev: needs a session', anonymousList.status === 401, anonymousList.status);
+  const listCache = await pA.evaluate(() => fetch('/api.php?h=nyhedsbrev').then(response => response.headers.get('cache-control')));
+  check('nyhedsbrev: the answer is never cached', /no-store/.test(listCache ?? ''), listCache);
+  await go(pA, '#nyhedsbrev');
+  await pA.waitForFunction(() => document.querySelectorAll('[data-skaerm="nyhedsbrev"] .raekker li').length === 3, null, { timeout: 10000 });
+  const shownList = await pA.evaluate(() => {
+    const screen = document.querySelector('[data-skaerm="nyhedsbrev"]');
+    return {
+      rows: [...screen.querySelectorAll('.raekker li')].map(item => [
+        item.querySelector('.navn').textContent,
+        item.querySelector('.sub').textContent,
+        item.querySelector('time').getAttribute('datetime'),
+      ]),
+      count: screen.querySelector(':scope > .sub').textContent,
+      markup: screen.querySelectorAll('.raekker img').length,
+      side: [...document.querySelectorAll('.side [aria-current]')].map(node => node.dataset.til),
+    };
+  });
+  check(
+    'nyhedsbrev: the screen lists them newest first, a missing name as Uden navn',
+    canon(shownList.rows) ===
+      canon(expectedList.map(row => [row.navn ?? 'Uden navn', row.email, new Date(row.tid * 1000).toISOString()])) &&
+      shownList.count === '3 på listen, nyeste først.',
+    JSON.stringify(shownList),
+  );
+  check('nyhedsbrev: a name is shown as text, never as markup', shownList.markup === 0);
+  check('nyhedsbrev: the column marks Nyhedsbrev', canon(shownList.side) === canon(['nyhedsbrev']), JSON.stringify(shownList.side));
+  fs.rmSync(listFile);
+
   const pB = await t.openPage('B');
   await t.join(pB, t.inviteCode('Test B'));
   const stateB = await t.waitState(pB, state => state.reason === 'venter');

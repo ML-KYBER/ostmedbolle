@@ -1175,8 +1175,8 @@ async function runBrowser(port) {
       logout: document.querySelectorAll('[data-skaerm="mere"] a[href="#login"]').length,
     }));
     check(
-      'ui: Mere links to Statistik, Sikkerhed, Papirkurv and Eksport',
-      JSON.stringify(more.links) === JSON.stringify(['#statistik', '#sikkerhed', '#papirkurv', '#eksport']),
+      'ui: Mere links to Nyhedsbrev, Sikkerhed, Papirkurv and Eksport',
+      JSON.stringify(more.links) === JSON.stringify(['#nyhedsbrev', '#sikkerhed', '#papirkurv', '#eksport']),
       JSON.stringify(more.links),
     );
     check(

@@ -14,7 +14,8 @@ const API = '/api/nyhedsbrev.php',
   CALM_MS = 7000,
   TICK_MS = 250,
   SEEN = 'bmo-nyhed-vist',
-  JOINED = 'bmo-nyhed';
+  JOINED = 'bmo-nyhed',
+  NAME = /^\p{L}[\p{L}\p{M}'’ .-]{0,49}$/u;
 
 const TITLES = {
   form: 'Få bollen i indbakken',
@@ -24,7 +25,7 @@ const TITLES = {
 };
 
 const ERRORS = {
-  input: 'Tjek mailadressen en gang til.',
+  input: 'Tjek dit fornavn og din mailadresse en gang til.',
   rate: 'Det var mange forsøg. Prøv igen om lidt.',
   travlt: 'Der er travlt ved ovnen. Prøv igen i morgen.',
 };
@@ -32,6 +33,7 @@ const ERRORS = {
 const card = query('#nyhed'),
   heading = query('#nyhed-h'),
   form = query('.nyhed-form'),
+  nameInput = query('#nyhed-fornavn'),
   emailInput = query('#nyhed-mail'),
   consentInput = query('#nyhed-ja'),
   formError = query('.nyhed-form .nyhed-fejl'),
@@ -101,7 +103,7 @@ const open = (view, byUser) => {
   card.hidden = false;
   mailButton.setAttribute('aria-expanded', 'true');
   if (!byUser) return;
-  if (view === 'form' && finePointer) emailInput.focus({ preventScroll: true });
+  if (view === 'form' && finePointer) nameInput.focus({ preventScroll: true });
   else heading.focus({ preventScroll: true });
 };
 
@@ -133,9 +135,16 @@ const tick = () => {
 const signUp = async () => {
   if (card.classList.contains('lille')) {
     card.classList.remove('lille');
-    emailInput.focus({ preventScroll: true });
+    nameInput.focus({ preventScroll: true });
     return;
   }
+  const name = nameInput.value.trim().replace(/\s+/g, ' ');
+  if (!NAME.test(name))
+    return complain(
+      formError,
+      name ? 'Skriv dit fornavn med bogstaver.' : 'Skriv dit fornavn.',
+      nameInput,
+    );
   const email = emailInput.value.trim();
   if (!email || !emailInput.checkValidity())
     return complain(formError, 'Skriv en mailadresse, vi kan sende til.', emailInput);
@@ -145,7 +154,7 @@ const signUp = async () => {
   sendButton.disabled = true;
   sendButton.textContent = 'Et øjeblik';
   try {
-    const result = await submitWithProof({ action: 'tilmeld', email, ja: true }, API);
+    const result = await submitWithProof({ action: 'tilmeld', navn: name, email, ja: true }, API);
     storage.set(JOINED, '1');
     answerText.textContent =
       result.post === false
