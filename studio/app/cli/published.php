@@ -94,4 +94,26 @@ return [
             return 0;
         },
     ],
+    'udgivet udkast' => [
+        'help' => 'Viser stederne, som den næste udgivelse vil signere dem, som JSON',
+        'run' => static function (array $args): int {
+            echo json_encode(public_leaves(), PUBLISH_JSON) . "\n";
+            return 0;
+        },
+    ],
+    'udgivet noegle' => [
+        'help' => 'Viser holdets offentlige nøgler, som kortet på ostmedbolle.dk tjekker udgivelsen med',
+        'run' => static function (array $args): int {
+            $team = publish_team();
+            if ($team === null) {
+                echo "Holdet har ingen nøgle endnu.\n";
+                return 1;
+            }
+            echo 'Nøgle: ' . $team['nr'] . "\n";
+            echo 'Ed25519: ' . b64u($team['ed']) . "\n";
+            echo 'ML-DSA-87: ' . strlen($team['ml']) . ' bytes, SHA-256 ' . hash('sha256', $team['ml']) . "\n";
+            echo 'Fingeraftryk: ' . implode(' ', str_split(substr(hash('sha256', $team['ed'] . $team['ml']), 0, 16), 4)) . "\n";
+            return 0;
+        },
+    ],
 ];
