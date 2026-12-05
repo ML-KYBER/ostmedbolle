@@ -19,7 +19,20 @@ const openVoteFromHash = () => {
 
 const isModifiedClick = e => e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
 
+const cameBackFromStory = () => {
+  try {
+    const left = Number(sessionStorage.getItem('bmo-historie')) || 0;
+    const back = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+    if (!back || Date.now() - left > 15000) return false;
+    sessionStorage.removeItem('bmo-historie');
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export const setupDeepLinks = () => {
+  const backFromStory = !isEmbedded && cameBackFromStory();
   addEventListener('hashchange', () => {
     if (location.hash === '#find-din-bolle') {
       if (state.view !== 'quiz') actions.startQuiz();
@@ -34,7 +47,7 @@ export const setupDeepLinks = () => {
     const index = isEmbedded ? -1 : placeIndexFromHash();
     if (index >= 0) actions.openPlace(index, 'fly');
     else if (!isEmbedded && location.hash === '#find-din-bolle') actions.startQuiz();
-    else if (!isEmbedded) openVoteFromHash();
+    else if (!isEmbedded && !openVoteFromHash() && backFromStory) actions.showList();
     if (isEmbedded) parent.postMessage('kort-klar', location.origin);
     else startCreditsTimer();
   });
