@@ -24,4 +24,7 @@ if (in_array($tag, $sent, true)) {
     exit;
 }
 header('Content-Length: ' . strlen($text));
+if ($method === 'HEAD') {
+    exit;
+}
 echo $text;
