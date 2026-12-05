@@ -111,8 +111,8 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## Bolleindekset
 
 - Tjek din bolle: a slider for the price you paid, placed against 103 priced visits in Denmark. A `?pris=` in the address, from the map's price chips, sets the slider.
-- The cheese bun against inflation (yearly medians, only for years with 10 or more visits), and against its ingredients: bread, cheese, butter, coffee and cafés from Statistics Denmark's consumer price index (PRIS01).
-- Districts as price strips with their medians, price against score as a scatter plot with the correlation stated in words, and the cheapest buns that score 5 or more.
+- The cheese bun against inflation (a line of yearly medians against general prices, only years with 10 or more visits compared), and against its ingredients: bread, cheese, butter, coffee and cafés from Statistics Denmark's consumer price index (PRIS01).
+- Districts as price strips with their medians, cheapest first. How often a bun scored 5 or more in each price band, and the cheapest buns that score 5 or more.
 - Method, sources and the full data as a table on the page, with the limits stated: each year is a different set of bakeries, and visits abroad are left out.
 
 ## Bolleregnskabet

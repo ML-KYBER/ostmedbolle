@@ -274,9 +274,6 @@ h3 {
 .prik.lige {
   fill: var(--c-bolle);
 }
-.prik.fremh {
-  fill: var(--c-bolle);
-}
 .hit {
   fill: transparent;
   cursor: pointer;
@@ -286,8 +283,32 @@ h3 {
   stroke-width: 4;
   stroke-linecap: round;
 }
-.median.usikker {
+.besog {
+  fill: var(--cheese);
+  stroke: var(--ink);
+  stroke-width: 0.8;
+  opacity: 0.45;
+}
+.bolle-linje {
+  stroke: var(--c-bolle);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.bolle-linje.usikker {
   stroke-dasharray: 2 7;
+}
+.bolle-punkt {
+  fill: var(--c-bolle);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.bolle-punkt.usikker {
+  fill: var(--paper);
+  stroke: var(--c-bolle);
+}
+.gab {
+  fill: var(--c-bolle);
+  opacity: 0.14;
 }
 .ref {
   fill: none;
@@ -301,6 +322,13 @@ h3 {
     system-ui,
     sans-serif;
   fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.lbl.usikker {
+  fill: var(--ink-soft);
 }
 .lbl.ref-lbl {
   fill: var(--c-ref);
@@ -340,11 +368,12 @@ h3 {
   border-top: 2px dashed var(--c-ref);
 }
 .f-prik {
-  width: 0.65rem;
-  height: 0.65rem;
+  width: 0.4rem;
+  height: 0.4rem;
   border-radius: 50%;
   background: var(--cheese);
-  box-shadow: 0 0 0 1.2px var(--ink);
+  box-shadow: 0 0 0 0.8px var(--ink);
+  opacity: 0.45;
 }
 .tjek {
   margin-top: 1.1rem;
@@ -446,7 +475,8 @@ h3 {
   font-size: 0.9rem;
   line-height: 1.2;
 }
-.bj.bolle span {
+.bj.bolle span,
+.bj.bedst span {
   font-weight: 700;
 }
 .spor {
@@ -464,7 +494,8 @@ h3 {
   border-radius: 999px;
   transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.bj.bolle .fyld {
+.bj.bolle .fyld,
+.bj.bedst .fyld {
   background: var(--c-bolle);
 }
 .bj b {
@@ -478,14 +509,15 @@ h3 {
 }
 .omr {
   display: grid;
-  gap: 0.15rem;
+  grid-template-columns: minmax(7rem, 9.5rem) 1fr auto;
+  gap: 0.15rem 0.6rem;
   margin-top: 1rem;
 }
 .omr-rad {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(7rem, 9.5rem) 1fr 3.6rem;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 0.6rem;
   padding: 0.35rem 0;
   border-bottom: 1.5px dashed var(--line);
 }
@@ -506,6 +538,7 @@ h3 {
 .omr-rad > b {
   text-align: right;
   font-size: 0.95rem;
+  white-space: nowrap;
 }
 .omr-rad.faa {
   opacity: 0.6;
@@ -666,9 +699,9 @@ th {
     grid-template-columns: 6.6rem 1fr;
     gap: 0.6rem;
   }
-  .omr-rad {
-    grid-template-columns: 6.8rem 1fr 3.1rem;
-    gap: 0.45rem;
+  .omr {
+    grid-template-columns: 6.8rem 1fr auto;
+    column-gap: 0.45rem;
   }
   .hero-tal {
     flex-direction: column;

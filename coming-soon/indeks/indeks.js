@@ -262,23 +262,30 @@ saet(
   ['b', kr(B.median)],
   `. Havde den fulgt de generelle priser, havde den kostet ${kr(Math.round((A.median * snit('alt', B.aar)) / snit('alt', A.aar)))} i ${B.aar}.${efter.length ? ` ${og(efter.map(a => a.aar))} har kun ${efter.reduce((s, a) => s + a.n, 0)} besøg tilsammen og er derfor stiplet.` : ''}`,
 );
+const priceFloor = Math.min(20, Math.floor(Math.min(...alle) / 10) * 10),
+  priceCeiling = 60,
+  aboveCeiling = besog.filter(b => b.pris > priceCeiling);
+const upTriangle = (cx, cy) => `M${cx - 4} ${cy + 3.5}L${cx} ${cy - 3.5}L${cx + 4} ${cy + 3.5}Z`;
+const rightTriangle = (cx, cy) => `M${cx - 4} ${cy - 4.5}L${cx + 4} ${cy}L${cx - 4} ${cy + 4.5}Z`;
 const tegnTid = () => {
   const box = $('tid-graf'),
     W = Math.max(300, box.clientWidth),
-    H = W < 520 ? 290 : 330,
-    m = { l: 40, r: 10, t: 22, b: 42 };
+    H = W < 520 ? 320 : 360,
+    m = { l: 40, r: 10, t: aboveCeiling.length ? 34 : 22, b: 42 };
   const t0 = Date.parse(`${aarene[0]}-01-01T00:00:00`),
     t1 = Date.parse(`${+aarene.at(-1) + 1}-01-01T00:00:00`);
   const x = t => m.l + ((t - t0) / (t1 - t0)) * (W - m.l - m.r);
-  const yMax = Math.ceil(Math.max(...alle) / 20) * 20,
-    yMin = 10,
-    y = p => m.t + (1 - (p - yMin) / (yMax - yMin)) * (H - m.t - m.b);
+  const midYear = aar => x(Date.parse(`${aar}-07-01T00:00:00`));
+  const y = p =>
+    m.t +
+    (1 - (Math.min(p, priceCeiling) - priceFloor) / (priceCeiling - priceFloor)) * (H - m.t - m.b);
+  const pinY = m.t - 6;
   const s = sv('svg', {
     viewBox: `0 0 ${W} ${H}`,
     role: 'img',
     'aria-label': `Priser pr. besøg og typisk pris pr. år fra ${aarene[0]} til ${aarene.at(-1)}`,
   });
-  for (let p = 20; p <= yMax; p += 20)
+  for (let p = priceFloor; p <= priceCeiling; p += 10)
     s.append(
       sv('line', { x1: m.l, x2: W - m.r, y1: y(p), y2: y(p), class: 'gitter' }),
       sv('text', { x: m.l - 6, y: y(p) + 4, 'text-anchor': 'end', class: 'akse' }, `${p} kr.`),
@@ -305,45 +312,89 @@ const tegnTid = () => {
   const ref = Object.entries(priser.alt.data)
     .filter(([mdr]) => mdr >= `${A.aar}-01`)
     .map(([mdr, v]) => [x(Date.parse(`${mdr}-15T12:00:00`)), y(v * refFaktor), v * refFaktor]);
-  s.append(sv('polyline', { points: ref.map(([a, b]) => `${a},${b}`).join(' '), class: 'ref' }));
+  const points = perAar.map(a => [midYear(a.aar), y(a.median), a]),
+    xA = midYear(A.aar),
+    xB = midYear(B.aar),
+    between = ([px]) => px >= xA && px <= xB;
+  s.append(
+    sv('polygon', {
+      points: [...points.filter(between), ...ref.filter(between).reverse()]
+        .map(([a, b]) => `${a},${b}`)
+        .join(' '),
+      class: 'gab',
+    }),
+    sv('polyline', { points: ref.map(([a, b]) => `${a},${b}`).join(' '), class: 'ref' }),
+  );
   const prikker = sv('g');
   for (const b of besog) {
-    const cx = x(Date.parse(`${b.dato}T12:00:00`)),
-      cy = y(b.pris);
-    prikker.append(sv('circle', { cx, cy, r: 4, class: 'prik' }));
+    const cx = x(Date.parse(`${b.dato}T12:00:00`));
+    prikker.append(
+      b.pris > priceCeiling
+        ? sv('path', { d: upTriangle(cx, pinY), class: 'besog' })
+        : sv('circle', { cx, cy: y(b.pris), r: 3, class: 'besog' }),
+    );
   }
   s.append(prikker);
   for (const a of perAar) {
-    const xa = x(Date.parse(`${a.aar}-01-01T00:00:00`)),
-      xb = x(Date.parse(`${+a.aar + 1}-01-01T00:00:00`)),
-      ym = y(a.median);
+    const dear = aboveCeiling
+      .filter(b => b.dato.startsWith(a.aar))
+      .map(b => b.pris)
+      .sort((p, q) => p - q);
+    if (dear.length)
+      s.append(
+        sv(
+          'text',
+          { x: midYear(a.aar), y: pinY - 8, 'text-anchor': 'middle', class: 'akse' },
+          `${dear.map(krTal).join(', ')} kr.`,
+        ),
+      );
+  }
+  points.slice(1).forEach(([x2, y2, a2], i) => {
+    const [x1, y1, a1] = points[i];
     s.append(
       sv('line', {
-        x1: xa + 7,
-        x2: xb - 7,
-        y1: ym,
-        y2: ym,
-        class: `median${a.n < 10 ? ' usikker' : ''}`,
+        x1,
+        y1,
+        x2,
+        y2,
+        class: `bolle-linje${a1.n < 10 || a2.n < 10 ? ' usikker' : ''}`,
       }),
     );
+  });
+  points.forEach(([px, py, a], i) => {
+    const climbs = j => points[j] && points[j][2].median - a.median > 3,
+      anchor = climbs(i + 1) ? 'end' : climbs(i - 1) ? 'start' : 'middle';
     s.append(
+      sv('circle', { cx: px, cy: py, r: 5, class: `bolle-punkt${a.n < 10 ? ' usikker' : ''}` }),
       sv(
         'text',
-        { x: (xa + xb) / 2, y: ym - 9, 'text-anchor': 'middle', class: 'lbl' },
+        {
+          x: px + { end: 6, start: -6, middle: 0 }[anchor],
+          y: py - 11,
+          'text-anchor': anchor,
+          class: `lbl${a.n < 10 ? ' usikker' : ''}`,
+        },
         kr(a.median),
       ),
     );
-  }
-  const [ex, ey, ev] = ref.at(-1);
+  });
+  const refB = (A.median * snit('alt', B.aar)) / snit('alt', A.aar),
+    [ex, ey, ev] = ref.at(-1);
   s.append(
     sv(
       'text',
-      { x: ex, y: ey + 17, 'text-anchor': 'end', class: 'lbl ref-lbl' },
+      { x: xB, y: y(refB) + 18, 'text-anchor': 'middle', class: 'lbl ref-lbl' },
+      kr(Math.round(refB)),
+    ),
+    sv(
+      'text',
+      { x: ex, y: ey + 18, 'text-anchor': 'end', class: 'lbl ref-lbl' },
       kr(Math.round(ev)),
     ),
   );
   const hits = sv('g');
-  for (const b of besog) hit(hits, x(Date.parse(`${b.dato}T12:00:00`)), y(b.pris), b);
+  for (const b of besog)
+    hit(hits, x(Date.parse(`${b.dato}T12:00:00`)), b.pris > priceCeiling ? pinY : y(b.pris), b);
   s.append(hits);
   box.replaceChildren(s);
 };
@@ -364,18 +415,21 @@ saet(
   `Prisændring fra ${A.aar} til ${B.aar}. Bollen er den typiske pris hos Bolle med Ost. Resten er Danmarks Statistiks prisindeks for hele landet, som gennemsnit over året.`,
 );
 const maxV = Math.max(...raekker.map(r => r[2]), 1);
-const bjaelker = raekker.map(([k, navn, v]) => {
-  const rad = el('div', `bj${k === 'bolle' ? ' bolle' : ''}`),
+const makeBar = (cls, navn, tekst, w) => {
+  const rad = el('div', `bj${cls ? ` ${cls}` : ''}`),
     spor = el('div', 'spor'),
     fyld = el('i', 'fyld'),
-    tal = el('b', null, pm(v));
+    tal = el('b', null, tekst);
   spor.append(fyld, tal);
   rad.append(el('span', null, navn), spor);
-  return { rad, fyld, tal, w: (Math.max(0, v) / maxV) * 78 };
-});
+  return { rad, fyld, tal, w };
+};
+const bjaelker = raekker.map(([k, navn, v]) =>
+  makeBar(k === 'bolle' && 'bolle', navn, pm(v), (Math.max(0, v) / maxV) * 78),
+);
 $('ing').replaceChildren(...bjaelker.map(b => b.rad));
-const fyldBjaelker = () => {
-  for (const b of bjaelker) {
+const fyldBjaelker = bars => {
+  for (const b of bars) {
     b.fyld.style.width = `${b.w}%`;
     b.tal.style.left = `${b.w}%`;
   }
@@ -413,9 +467,8 @@ const tegnOmr = () => {
   const skala = el('div', 'omr-skala');
   box.replaceChildren(...rows.map(r => r[0]), skala);
   W = Math.max(80, rows[0][1].clientWidth);
-  const yMax = Math.ceil(Math.max(...alle) / 20) * 20,
-    lo = 15,
-    x = p => 5 + ((p - lo) / (yMax - lo)) * (W - 10);
+  const x = p =>
+    5 + ((Math.min(p, priceCeiling) - priceFloor) / (priceCeiling - priceFloor)) * (W - 10);
   for (const [, strip, o] of rows) {
     const s = sv('svg', {
       viewBox: `0 0 ${W} 26`,
@@ -423,20 +476,29 @@ const tegnOmr = () => {
       'aria-label': `${o.navn}: typisk ${kr(o.median)}`,
     });
     s.append(sv('line', { x1: 0, x2: W, y1: 13, y2: 13, class: 'gitter' }));
-    o.v.forEach((b, j) =>
-      s.append(sv('circle', { cx: x(b.pris), cy: 13 + ((j % 3) - 1) * 4, r: 4, class: 'prik' })),
-    );
+    let pinned = 0;
+    const spots = o.v.map((b, j) => [
+      b.pris > priceCeiling ? x(priceCeiling) - 9 * pinned++ : x(b.pris),
+      13 + ((j % 3) - 1) * 4,
+      b,
+    ]);
+    for (const [cx, cy, b] of spots)
+      s.append(
+        b.pris > priceCeiling
+          ? sv('path', { d: rightTriangle(cx, cy), class: 'prik' })
+          : sv('circle', { cx, cy, r: 4, class: 'prik' }),
+      );
     s.append(sv('line', { x1: x(o.median), x2: x(o.median), y1: 2, y2: 24, class: 'median' }));
     const hits = sv('g');
-    o.v.forEach((b, j) => hit(hits, x(b.pris), 13 + ((j % 3) - 1) * 4, b));
+    for (const [cx, cy, b] of spots) hit(hits, cx, cy, b);
     s.append(hits);
     strip.replaceChildren(s);
   }
   saet(
     skala,
-    ['span', `${lo} kr.`],
-    ['span', `${Math.round((lo + yMax) / 2)} kr.`],
-    ['span', `${yMax} kr.`],
+    ['span', `${priceFloor} kr.`],
+    ['span', `${(priceFloor + priceCeiling) / 2} kr.`],
+    ['span', `${priceCeiling}${aboveCeiling.length ? '+' : ''} kr.`],
   );
 };
 
@@ -449,62 +511,40 @@ const r =
     par.reduce((s, b) => s + (b.pris - mx) ** 2, 0) *
       par.reduce((s, b) => s + (b.bmo - my) ** 2, 0),
   );
-saet(
-  $('vaerdi-h'),
-  r <= -0.1
-    ? 'De dyre boller er ikke de bedste'
-    : r < 0.1
-      ? 'Prisen siger intet om, hvor god bollen er'
-      : r < 0.3
-        ? 'Dyrere boller er kun en smule bedre'
-        : r < 0.5
-          ? 'Dyrere boller er ofte bedre'
-          : 'Man får, hvad man betaler for',
-);
+const priceBands = [
+  ['Under 30 kr.', 'under 30 kr.', 0, 30],
+  ['30-34 kr.', '30-34 kr.', 30, 35],
+  ['35-39 kr.', '35-39 kr.', 35, 40],
+  ['40-49 kr.', '40-49 kr.', 40, 50],
+  ['Fra 50 kr.', '50 kr. eller mere', 50, Infinity],
+]
+  .map(([label, phrase, from, to]) => {
+    const buns = par.filter(b => b.pris >= from && b.pris < to);
+    return { label, phrase, to, n: buns.length, good: buns.filter(b => b.bmo >= 5).length };
+  })
+  .filter(band => band.n);
+const goodShare = band => band.good / band.n;
+const bestBand = priceBands.reduce((a, band) => (goodShare(band) > goodShare(a) ? band : a)),
+  cheapBand = priceBands[0],
+  dearerBands = priceBands.filter(band => band.to > bestBand.to);
+saet($('vaerdi-h'), `Størst chance for en god bolle til ${bestBand.phrase}`);
 saet(
   $('vaerdi-forklar'),
-  `Hver prik er en bolle: prisen hen ad, BMO-scoren op ad. Sammenhængen er ${Math.abs(r) < 0.3 ? 'svag' : Math.abs(r) < 0.5 ? 'moderat' : 'stærk'} (korrelation ${komma(r, 2)}), så en høj pris er ingen garanti. De farvede prikker er boller med 5 eller mere til ${kr(typisk)} eller mindre.`,
+  `En god bolle har her en BMO-score på 5 eller mere. Bjælkerne viser, hvor mange af bollerne i hvert prisleje der var gode.${cheapBand !== bestBand ? ` ${cheapBand.label} var ${cheapBand.good ? `kun ${cheapBand.good}` : 'ingen'} af de ${cheapBand.n} gode.` : ''}${dearerBands.length && dearerBands.every(band => goodShare(band) < goodShare(bestBand)) ? ` Over ${bestBand.to - 1} kr. var de sjældnere gode.` : ''}`,
 );
-const tegnVaerdi = () => {
-  const box = $('vaerdi-graf'),
-    W = Math.max(300, box.clientWidth),
-    H = W < 520 ? 270 : 310,
-    m = { l: 34, r: 10, t: 22, b: 34 };
-  const xMax = Math.ceil(Math.max(...alle) / 20) * 20,
-    xMin = 10,
-    x = p => m.l + ((p - xMin) / (xMax - xMin)) * (W - m.l - m.r),
-    y = v => m.t + (1 - v / 6) * (H - m.t - m.b);
-  const s = sv('svg', {
-    viewBox: `0 0 ${W} ${H}`,
-    role: 'img',
-    'aria-label': 'Pris mod BMO-score for hver bolle',
-  });
-  for (let v = 0; v <= 6; v += 1)
-    s.append(
-      sv('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: 'gitter' }),
-      sv('text', { x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'akse' }, String(v)),
-    );
-  for (let p = 20; p <= xMax; p += 20)
-    s.append(
-      sv('text', { x: x(p), y: H - m.b + 18, 'text-anchor': 'middle', class: 'akse' }, `${p} kr.`),
-    );
-  s.append(sv('text', { x: m.l - 30, y: 10, class: 'akse aar' }, 'BMO-score'));
-  const g = sv('g'),
-    hits = sv('g');
-  for (const b of par) {
-    g.append(
-      sv('circle', {
-        cx: x(b.pris),
-        cy: y(b.bmo),
-        r: 4.5,
-        class: `prik${b.bmo >= 5 && b.pris <= typisk ? ' fremh' : ''}`,
-      }),
-    );
-    hit(hits, x(b.pris), y(b.bmo), b);
-  }
-  s.append(g, hits);
-  box.replaceChildren(s);
-};
+const bandBars = priceBands.map(band =>
+  makeBar(
+    band === bestBand && 'bedst',
+    band.label,
+    `${band.good} af ${band.n}`,
+    goodShare(band) * 78,
+  ),
+);
+$('vaerdi').replaceChildren(...bandBars.map(b => b.rad));
+saet(
+  $('korr'),
+  `Pris og BMO-score hænger ${Math.abs(r) < 0.3 ? 'kun svagt' : Math.abs(r) < 0.5 ? 'moderat' : 'stærkt'} sammen (korrelation ${komma(r, 2)}).`,
+);
 const femmere = par
   .filter(b => b.bmo >= 5)
   .sort((a, b) => a.pris - b.pris || b.bmo - a.bmo)
@@ -582,7 +622,6 @@ const tegn = () => {
   tegnTjek();
   tegnTid();
   tegnOmr();
-  tegnVaerdi();
 };
 tegn();
 let rf = 0,
@@ -598,7 +637,10 @@ const io = new IntersectionObserver(
     for (const e of ind) {
       if (!e.isIntersecting) continue;
       e.target.classList.add('vist');
-      if (e.target.contains($('ing'))) setTimeout(fyldBjaelker, ro.matches ? 0 : 250);
+      if (e.target.contains($('ing')))
+        setTimeout(() => fyldBjaelker(bjaelker), ro.matches ? 0 : 250);
+      if (e.target.contains($('vaerdi')))
+        setTimeout(() => fyldBjaelker(bandBars), ro.matches ? 0 : 250);
       io.unobserve(e.target);
     }
   },
