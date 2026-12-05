@@ -1183,6 +1183,9 @@ footer {
   color: inherit;
   overflow: visible;
 }
+.plist:focus-visible {
+  outline: none;
+}
 .plist::backdrop {
   background: rgba(249, 243, 232, 0.6);
   -webkit-backdrop-filter: blur(2px);
@@ -2430,6 +2433,7 @@ footer {
     width: min(34rem, 100% - 2.5rem);
   }
   #sang .card {
+    max-width: none;
     grid-template-columns: auto 1fr;
     column-gap: 1.6rem;
     align-items: center;

@@ -122,7 +122,14 @@ async function runBrowser(id, engine, device, out, errors) {
   const playing = await page.$eval('.track >> nth=0', e => e.getAttribute('aria-pressed'));
   log(`song playing: ${playing}`);
   check(playing === 'true', 'song playing');
-  await page.click('.track >> nth=0');
+  if (await page.$eval('#sang', view => view.open)) {
+    await page.click('#sang .naeste');
+    await wait(800);
+    await page.click('#sang .pp');
+    await page.click('#sang .shut');
+    await page.waitForFunction(() => !document.querySelector('#sang').open);
+    log('song card: next, pause, back to the list');
+  } else await page.click('.track >> nth=0');
   await closePanel('#sange', 'main .song');
   await wait(800);
   await violations('front+songs');
