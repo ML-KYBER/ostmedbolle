@@ -2812,6 +2812,9 @@ details.aab small {
 @view-transition {
   navigation: auto;
 }
+::view-transition {
+  background: #140d08;
+}
 ::view-transition-old(root) {
   z-index: 1;
   animation: historie-ned 0.5s cubic-bezier(0.5, 0, 0.75, 0) both;

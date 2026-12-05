@@ -114,6 +114,7 @@ a {
   gap: 0.4rem;
 }
 .ikon {
+  position: relative;
   display: grid;
   place-items: center;
   width: 2.4rem;
@@ -124,6 +125,11 @@ a {
   border: 2px solid currentColor;
   border-radius: 50%;
   cursor: pointer;
+}
+.ikon::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
 }
 .ikon svg {
   width: 1.15rem;
@@ -778,6 +784,9 @@ a {
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+::view-transition {
+  background: #140d08;
 }
 ::view-transition-old(root) {
   animation: historie-bag 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
