@@ -27,7 +27,8 @@ function kandidater(): array
     if (!is_array($s) || !$s) {
         reply(500, ['error' => 'server']);
     }
-    return $s;
+    $anmeldt = json_decode((string) @file_get_contents(data_dir() . '/studio/afledt/anmeldt.json'), true);
+    return is_array($anmeldt) ? array_diff_key($s, $anmeldt) : $s;
 }
 
 function db(): PDO

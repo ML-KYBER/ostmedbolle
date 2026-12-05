@@ -1,4 +1,4 @@
-import { steder } from '../steder.js?v=6';
+import { steder } from './place-data.js';
 import {
   deselectPlace,
   openSheet,

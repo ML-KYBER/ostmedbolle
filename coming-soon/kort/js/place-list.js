@@ -1,5 +1,5 @@
 import { Marker } from '../lib/maplibre-gl.mjs';
-import { punkter, stationer, steder } from '../steder.js?v=6';
+import { punkter, stationer, steder } from './place-data.js';
 import { clearPadding, fitPadding, map } from './map.js';
 import {
   deselectPlace,

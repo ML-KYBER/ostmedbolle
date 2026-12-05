@@ -1,5 +1,5 @@
 import { Map as MapLibreMap } from '../lib/maplibre-gl.mjs';
-import { steder } from '../steder.js?v=6';
+import { steder } from './place-data.js';
 import { buildMapStyle } from './map-style.js';
 import { PIXEL_RATIO, createMarkerImage } from './map-images.js';
 import { COPENHAGEN_BOUNDS, boundsOf } from './places.js';

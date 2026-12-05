@@ -9,6 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CSV = ROOT / 'materiale' / 'BMO_data.csv'
 COORDS = ROOT / 'kort' / 'steder.json'
 OUT = ROOT / 'coming-soon' / 'kort' / 'steder.js'
+STATIONS_OUT = ROOT / 'coming-soon' / 'kort' / 'stationer.js'
 API = ROOT / 'coming-soon' / 'api' / 'steder.json'
 STATIONS = ROOT / 'kort' / 'stationer.json'
 WEB = ROOT / 'kort' / 'web.json'
@@ -117,7 +118,7 @@ def main():
             order.append(key)
         places[key]['besog'].append(visit)
     groups, used = stations(), {}
-    info, feats = [], []
+    info = []
     for i, key in enumerate(order):
         p = places[key]
         d, g = min(((min(dist(p, q) for q in g['pts']), gi) for gi, g in enumerate(groups)), default=(NEAR + 1, None))
@@ -128,21 +129,13 @@ def main():
         if not p.get('lukket') and hours.get(p['slug'], {}).get('uge'):
             p['t'] = hours[p['slug']]['uge']
         info.append(p)
-        s = p['besog'][0]['bmo']
-        props = {'i': i, 'b': p['bun'], 'n': -1 if p.get('lukket') else s if s is not None else 0, 's': f'{s:.1f}'.replace('.', ',') if s is not None else ''}
-        if p.get('lukket'):
-            props['l'] = 1
-        if p.get('folket'):
-            props['f'] = 1
-        feats.append({'type': 'Feature', 'id': i, 'geometry': {'type': 'Point', 'coordinates': [p['lon'], p['lat']]},
-                      'properties': props})
-    geo = {'type': 'FeatureCollection', 'features': feats}
     st = [{'navn': groups[g]['navn'], 'typer': groups[g]['typer'], 'lat': groups[g]['pts'][0]['lat'], 'lon': groups[g]['pts'][0]['lon']} for g in used]
     js = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
     slugs = [p['slug'] for p in info]
     assert len(set(slugs)) == len(slugs) and all(slugs), 'slugs must be unique and non-empty'
     API.write_text(json.dumps({p['slug']: 0 if p.get('lukket') else 1 for p in info}, ensure_ascii=False) + '\n', encoding='utf-8')
-    OUT.write_text(f'export const steder = {js(info)};\nexport const punkter = {js(geo)};\nexport const stationer = {js(st)};\n', encoding='utf-8')
+    OUT.write_text(f'export const steder = {js(info)};\n', encoding='utf-8')
+    STATIONS_OUT.write_text(f'export const stationer = {js(st)};\n', encoding='utf-8')
     print(len(info), 'places,', sum(len(p['besog']) for p in info), 'reviews;', len(missing), 'without coordinates:', ', '.join(missing))
     print(sum('st' in p for p in info), 'places with a station within', NEAR, 'm,', len(st), 'stations;', sum('t' in p for p in info), 'with opening hours')
 

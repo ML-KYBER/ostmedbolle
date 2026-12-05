@@ -1,4 +1,4 @@
-import { steder } from '../steder.js?v=6';
+import { steder } from './place-data.js';
 import { createBackButton, replaceSheetContent, sheetContent } from './panel.js';
 import {
   KIND_LABELS,

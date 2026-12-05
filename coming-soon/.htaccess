@@ -12,7 +12,7 @@ RewriteRule ^stem/?$ https://ostmedbolle.dk/kort/#stem [L,R=302,NE]
 RewriteRule (^|/)\.(?!well-known/) - [F]
 RewriteRule \.(md|py|sh|bak|old|orig|swp|log|sql|ini|env|lock|zip|tar|gz|tgz|json|yml|yaml|toml|dist|sample)$ - [F,NC]
 RewriteRule (^|/)(error_log|php_errorlog|composer\.(json|lock)|package(-lock)?\.json)$ - [F,NC]
-RewriteCond %{REQUEST_URI} !^/api/(score|bedom|stem|nyhedsbrev|stat|samtykke)\.php$
+RewriteCond %{REQUEST_URI} !^/api/(score|bedom|stem|nyhedsbrev|stat|samtykke|steder)\.php$
 RewriteRule \.(php[0-9]?|phtml|phar|pht|inc|cgi|pl)(/|$) - [F,NC]
 
 ErrorDocument 404 /404.html

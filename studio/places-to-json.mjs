@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const studioDir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.dirname(studioDir);
-const { steder, stationer } = await import(path.join(root, 'coming-soon/kort/steder.js'));
+const { steder } = await import(path.join(root, 'coming-soon/kort/steder.js'));
+const { stationer } = await import(path.join(root, 'coming-soon/kort/stationer.js'));
 const raw = JSON.parse(fs.readFileSync(path.join(root, 'kort/stationer.json'), 'utf8'));
 
 const ORDER = 'MSLT';

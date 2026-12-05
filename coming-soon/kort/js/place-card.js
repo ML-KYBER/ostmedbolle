@@ -1,4 +1,4 @@
-import { steder, stationer } from '../steder.js?v=6';
+import { steder, stationer } from './place-data.js';
 import { highlightPlace } from './map.js';
 import {
   createBackButton,

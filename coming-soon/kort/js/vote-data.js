@@ -2,6 +2,7 @@ import { map } from './map.js';
 import { EMPTY_COLLECTION } from './map-style.js';
 import { state } from './state.js';
 import { normalizeSearchText, readStored } from './helpers.js';
+import { PLACE_SLUGS } from './places.js';
 
 export const VOTE_API = '/api/stem.php';
 export const KIND_LABELS = { c: 'Café', b: 'Bageri', k: 'Konditori', r: 'Kaffebar' };
@@ -38,7 +39,7 @@ export const candidateBunNumber = slug => {
 export const loadCandidates = async () => {
   if (!vote.candidates) {
     const { kandidater } = await import('../kandidater.js?v=1');
-    vote.candidates = kandidater.map(([slug, name, city, kind, lat, lon, locationCount]) => ({
+    const all = kandidater.map(([slug, name, city, kind, lat, lon, locationCount]) => ({
       slug,
       name,
       city,
@@ -48,7 +49,9 @@ export const loadCandidates = async () => {
       locationCount: locationCount || 1,
       searchText: normalizeSearchText(`${name} ${city}`),
     }));
-    vote.candidatesBySlug = new Map(vote.candidates.map(candidate => [candidate.slug, candidate]));
+    const reviewed = new Set(PLACE_SLUGS);
+    vote.candidates = all.filter(candidate => !reviewed.has(candidate.slug));
+    vote.candidatesBySlug = new Map(all.map(candidate => [candidate.slug, candidate]));
   }
   return vote.candidates;
 };

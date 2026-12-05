@@ -1,4 +1,4 @@
-import { steder } from '../kort/steder.js?v=6';
+import { steder } from '../kort/js/place-data.js';
 import { setupConsent } from '../assets/js/consent.js';
 
 setupConsent({ page: 'wrapped' });

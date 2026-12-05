@@ -1,9 +1,12 @@
-import { besog, priser, hentet } from './data.js?v=1';
+import { steder } from '../kort/js/place-data.js';
+import { pricedVisits } from './visits.js';
+import { priser, hentet } from './data.js?v=2';
 import { setupConsent } from '../assets/js/consent.js';
 
 setupConsent({ page: 'indeks' });
 
 document.documentElement.classList.add('js');
+const besog = pricedVisits(steder);
 const NS = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
 const ro = matchMedia('(prefers-reduced-motion: reduce)');

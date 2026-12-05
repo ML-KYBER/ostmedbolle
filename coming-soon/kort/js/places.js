@@ -1,4 +1,4 @@
-import { steder } from '../steder.js?v=6';
+import { steder } from './place-data.js';
 import { createElement } from './helpers.js';
 
 export const COPENHAGEN_BOUNDS = [
@@ -15,7 +15,7 @@ export const DISTRICTS = [
   'Nordvest',
 ];
 
-const COPENHAGEN_CENTRE = { lat: 55.676, lon: 12.568 };
+export const COPENHAGEN_CENTRE = { lat: 55.676, lon: 12.568 };
 const COPENHAGEN_CLOCK = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/Copenhagen',
   weekday: 'short',
