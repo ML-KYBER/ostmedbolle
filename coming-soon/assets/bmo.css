@@ -2220,6 +2220,7 @@ html.kort .logo {
   grid-auto-flow: row;
 }
 #sange:not(:modal) li {
+  --edge: 1.03rem;
   min-height: 15.5rem;
   container-type: inline-size;
 }
@@ -2227,17 +2228,19 @@ html.kort .logo {
   position: relative;
 }
 #sange:not(:modal) .track {
+  justify-content: flex-start;
   gap: 0.55rem;
+  padding-top: var(--edge);
 }
 #sange:not(:modal) li:not(.cur) .track {
-  padding-bottom: 3.6rem;
+  padding-bottom: calc(var(--edge) + 3.25rem);
 }
 #sange:not(:modal) li.cur .track {
   position: static;
 }
 #sange:not(:modal) .omslag {
   display: block;
-  width: 5.2rem;
+  width: 6rem;
   rotate: -3deg;
 }
 #sange:not(:modal) li.cur .omslag {
@@ -2253,7 +2256,7 @@ html.kort .logo {
 #sange:not(:modal) .track i {
   position: absolute;
   left: calc(50% - 1.35rem);
-  bottom: 0.55rem;
+  bottom: var(--edge);
   width: 2.7rem;
   height: 2.7rem;
   margin: 0;
@@ -2261,7 +2264,7 @@ html.kort .logo {
 #sange:not(:modal) li.cur .times {
   align-items: center;
   min-height: 2.7rem;
-  margin: -0.35rem 1rem 0.55rem;
+  margin: -0.35rem 1rem var(--edge);
 }
 .spiller {
   display: none;
