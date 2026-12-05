@@ -325,7 +325,7 @@ def run():
     check('one row is stored', len(r) == 1, r)
     noegle, email, tid, samtykke, kode, sendt = r[0]
     check('the address is stored as typed with a lower-case key', email == 'Test-A@Example.dk' and noegle == 'test-a@example.dk', r[0])
-    check('the consent text version and the time are stored', samtykke == '2026-12-05' and abs(tid - (time.time() + FORSKYD)) < 20 and sendt == tid, r[0])
+    check('the consent text version and the time are stored', samtykke == '2026-12-05b' and abs(tid - (time.time() + FORSKYD)) < 20 and sendt == tid, r[0])
     check('the unsubscribe code is 48 hex', re.fullmatch(r'[0-9a-f]{48}', kode) is not None, kode)
     b = breve()
     check('one mail is written', len(b) == 1, b)

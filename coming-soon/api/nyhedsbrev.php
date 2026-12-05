@@ -7,7 +7,7 @@ const PR_TIME = 10;
 const PR_DOEGN = 30;
 const ALLE_DOEGN = 300;
 const IGEN_EFTER = 86400;
-const SAMTYKKE = '2026-12-05';
+const SAMTYKKE = '2026-12-05b';
 const AFSENDER = 'kontakt@ostmedbolle.dk';
 const POSTHUS = 'smtp.example.com:587';
 const SIDE = 'https://ostmedbolle.dk';
@@ -60,7 +60,7 @@ function brev(string $kode): array
         $tak,
         'Helt ærligt: ' . $aerligt,
         $senere,
-        $fortrudt . " Afmeld her, så sletter vi din mailadresse med det samme:\r\n" . $afmeld,
+        $fortrudt . " Afmeld her, så sletter vi dit navn og din mailadresse med det samme:\r\n" . $afmeld,
         $gemmer . " Læs mere i privatlivspolitikken:\r\n" . $politik,
         "Hilsen holdet bag ostmedbolle.dk\r\n" . AFSENDER,
         $hvem,
@@ -75,7 +75,7 @@ function brev(string $kode): array
         . '<p style="' . $p . '">' . $tak . '</p>'
         . '<p style="' . $p . '"><strong>Helt ærligt:</strong> ' . $aerligt . '</p>'
         . '<p style="' . $p . '">' . $senere . '</p>'
-        . '<p style="' . $p . '">' . $fortrudt . ' <a href="' . $afmeld . '" style="' . $a . '">Afmeld her</a>, så sletter vi din mailadresse med det samme.</p>'
+        . '<p style="' . $p . '">' . $fortrudt . ' <a href="' . $afmeld . '" style="' . $a . '">Afmeld her</a>, så sletter vi dit navn og din mailadresse med det samme.</p>'
         . '<p style="' . $lille . '">' . $gemmer . ' <a href="' . $politik . '" style="' . $a . '">Læs privatlivspolitikken</a>.</p>'
         . '<p style="' . $lille . '">Hilsen holdet bag ostmedbolle.dk<br><a href="mailto:' . AFSENDER . '" style="' . $a . '">' . AFSENDER . '</a></p>'
         . '<p style="margin:0;font-size:13px;line-height:1.5;color:#6b5a4c;">' . $hvem . '</p>'

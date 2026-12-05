@@ -176,7 +176,8 @@ const leave = async () => {
   try {
     await postJson({ action: 'afmeld', kode: leaveCode }, API);
     storage.set(JOINED, '');
-    answerText.textContent = 'Din mailadresse er slettet. Du kan altid skrive dig op igen.';
+    answerText.textContent =
+      'Dit navn og din mailadresse er slettet. Du kan altid skrive dig op igen.';
     show('vaek');
     heading.focus({ preventScroll: true });
   } catch (error) {
