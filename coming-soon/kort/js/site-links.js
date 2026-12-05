@@ -137,19 +137,19 @@ export const setupHomePortal = () => {
 };
 
 export const setupStoryTransition = () => {
-  let toStory = false;
+  let toSheet = false;
   addEventListener(
     'click',
     e => {
-      toStory = Boolean(e.target.closest?.('a[href="/regnskab/"]'));
+      toSheet = Boolean(e.target.closest?.('a[href="/regnskab/"], a[href^="/indeks/"]'));
     },
     true,
   );
   addEventListener('pageshow', () => {
-    toStory = false;
+    toSheet = false;
   });
   addEventListener('pageswap', e => {
-    if (e.viewTransition && !toStory) e.viewTransition.skipTransition();
+    if (e.viewTransition && !toSheet) e.viewTransition.skipTransition();
   });
 };
 

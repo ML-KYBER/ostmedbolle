@@ -723,4 +723,52 @@ th {
   .topbar nav a {
     transition: none;
   }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+::view-transition {
+  background: #140d08;
+}
+::view-transition-old(root) {
+  animation: historie-bag 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-new(root) {
+  animation: historie-op 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.fra-historie::view-transition-old(root) {
+  z-index: 1;
+  animation: historie-ned 0.5s cubic-bezier(0.5, 0, 0.75, 0) both;
+  box-shadow: 0 -24px 60px rgba(43, 29, 20, 0.2);
+}
+.fra-historie::view-transition-new(root) {
+  animation: historie-frem 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-group(bmo-logo) {
+  animation-duration: 0.65s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes historie-op {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes historie-bag {
+  to {
+    transform: scale(0.94);
+    filter: brightness(0.7);
+  }
+}
+@keyframes historie-ned {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes historie-frem {
+  from {
+    transform: scale(0.94);
+    filter: brightness(0.7);
+  }
 }

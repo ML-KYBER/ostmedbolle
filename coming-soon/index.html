@@ -48,7 +48,7 @@ if (
   location.hash === '#privatliv' ||
   location.hash === '#cookies' ||
   location.hash.startsWith('#afmeld=') ||
-  /\/(test-)?pitch\//.test(document.referrer) ||
+  /\/((test-)?pitch|indeks)\//.test(document.referrer) ||
   /[?&]fra=ost(&|$)/.test(location.search)
 )
   document.documentElement.classList.add('no-space');

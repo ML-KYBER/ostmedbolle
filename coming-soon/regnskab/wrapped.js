@@ -737,17 +737,20 @@ addEventListener('keydown', e => {
     else saetPause(!pauset);
   }
 });
-const fraKortet = () => {
+const fraSide = () => {
   try {
     const fra = new URL(document.referrer);
-    return fra.origin === location.origin && fra.pathname.startsWith('/kort') && history.length > 1;
+    return fra.origin === location.origin && history.length > 1 ? fra.pathname : '';
   } catch (e) {
-    return false;
+    return '';
   }
 };
 document.addEventListener('click', e => {
   if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  if (!e.target.closest('a[href="/kort/"]') || !fraKortet()) return;
+  const link = e.target.closest('a[href="/kort/"]'),
+    fra = fraSide();
+  if (!link) return;
+  if (!fra.startsWith('/kort') && !(fra.startsWith('/indeks') && link.closest('.knapper'))) return;
   e.preventDefault();
   history.back();
 });

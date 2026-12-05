@@ -647,3 +647,33 @@ const io = new IntersectionObserver(
   { threshold: 0.12 },
 );
 document.querySelectorAll('.blok').forEach(b => io.observe(b));
+const fromMap = () => {
+  try {
+    const from = new URL(document.referrer);
+    return (
+      from.origin === location.origin && from.pathname.startsWith('/kort') && history.length > 1
+    );
+  } catch {
+    return false;
+  }
+};
+document.addEventListener('click', e => {
+  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (!e.target.closest('a[href="../kort/"]') || !fromMap()) return;
+  e.preventDefault();
+  history.back();
+});
+const homeLink = document.querySelector('.hjem');
+document.addEventListener(
+  'click',
+  e => {
+    const link = e.target.closest('a[href]');
+    if (!link) return;
+    const modified = e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+    homeLink.style.viewTransitionName = !modified && link.matches('[href="/"]') ? 'bmo-logo' : '';
+  },
+  true,
+);
+addEventListener('pageshow', e => {
+  if (e.persisted) homeLink.style.viewTransitionName = '';
+});

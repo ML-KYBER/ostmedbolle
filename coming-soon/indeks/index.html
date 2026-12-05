@@ -3,6 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>@view-transition{navigation:auto}</style>
+<script>
+let restored = false;
+addEventListener('pageshow', e => {
+  restored = e.persisted;
+});
+addEventListener('pagereveal', e => {
+  let left = 0;
+  try {
+    left = Number(sessionStorage.getItem('bmo-historie')) || 0;
+    sessionStorage.removeItem('bmo-historie');
+  } catch (x) {}
+  if (!e.viewTransition) return;
+  const from = window.navigation?.activation?.from?.url,
+    logo = document.querySelector('.hjem');
+  if (logo && from && new URL(from).pathname === '/') {
+    logo.style.viewTransitionName = 'bmo-logo';
+    const clear = () => (logo.style.viewTransitionName = '');
+    e.viewTransition.finished.then(clear, clear);
+  }
+  const back = restored || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+  if (!back || Date.now() - left > 5000) return;
+  const classes = document.documentElement.classList;
+  classes.add('fra-historie');
+  const done = () => classes.remove('fra-historie');
+  e.viewTransition.finished.then(done, done);
+});
+</script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F9F3E8">
 <title>Bolleindekset: hvad koster en bolle med ost?</title>
@@ -23,7 +51,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="indeks.css?v=4">
+<link rel="stylesheet" href="indeks.css?v=5">
 <script src="../kort/tema.js"></script>
 </head>
 <body>
@@ -110,6 +138,6 @@
 <p>Et skoleprojekt til Bolle med Ost. <a href="/">Til forsiden</a> <a href="/#privatliv" data-samtykke>Cookies og statistik</a></p>
 </footer>
 <div class="tip" id="tip" role="status" hidden></div>
-<script type="module" src="indeks.js?v=3"></script>
+<script type="module" src="indeks.js?v=4"></script>
 </body>
 </html>
