@@ -2160,18 +2160,23 @@ footer {
 #sange:not(:modal) li.cur {
   position: relative;
 }
+#sange:not(:modal) .track {
+  gap: 0.55rem;
+}
+#sange:not(:modal) li:not(.cur) .track {
+  padding-bottom: 3.6rem;
+}
 #sange:not(:modal) li.cur .track {
   position: static;
-  gap: 0.55rem;
+}
+#sange:not(:modal) .omslag {
+  display: block;
+  width: 5.2rem;
+  rotate: -3deg;
 }
 #sange:not(:modal) li.cur .omslag {
   width: min(100%, 6.4rem);
-  display: block;
-  rotate: -3deg;
-  animation:
-    omslag-ind 0.65s 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) backwards,
-    svaev 2.6s ease-in-out infinite;
-  animation-play-state: running, paused;
+  animation: svaev 2.6s ease-in-out infinite paused;
 }
 #sange:not(:modal) li.cur .track[aria-pressed='true'] .omslag {
   animation-play-state: running;
@@ -2179,7 +2184,7 @@ footer {
 #sange:not(:modal) li.cur:nth-child(3) .omslag {
   background-color: var(--orange);
 }
-#sange:not(:modal) li.cur .track i {
+#sange:not(:modal) .track i {
   position: absolute;
   left: calc(50% - 1.35rem);
   bottom: 0.55rem;
@@ -2221,6 +2226,48 @@ footer {
       3px 100%;
   }
 }
+#sange:modal .track i {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.65rem;
+  background: var(--orange) url(omslag-ti-ud-af-ti.svg) center/100% no-repeat;
+}
+#sange:modal li:nth-child(2) .track i {
+  background-color: var(--jam);
+  background-image: url(omslag-bolle-hvor-er-du.svg);
+}
+#sange:modal li:nth-child(3) .track i {
+  background-color: var(--cheese);
+  background-image: url(omslag-sig-ost.svg);
+}
+#sange:modal li:nth-child(4) .track i {
+  background-color: #b8aeff;
+  background-image: url(omslag-bollen-i-min-jakke.svg);
+}
+#sange:modal .track i::before {
+  display: none;
+}
+#sange:modal li.cur .track i {
+  box-shadow:
+    inset 0 0 0 3rem rgba(43, 29, 20, 0.5),
+    2px 2px 0 var(--ink);
+}
+#sange:modal li.cur .track i::before,
+.dark #sange:modal li.cur .track i::before {
+  display: block;
+  width: 1.1rem;
+  height: 1rem;
+  margin: 0;
+  clip-path: none;
+  background:
+    linear-gradient(#fff9ee 0 0) 0 100%/3px 35% no-repeat,
+    linear-gradient(#fff9ee 0 0) 50% 100%/3px 100% no-repeat,
+    linear-gradient(#fff9ee 0 0) 100% 100%/3px 60% no-repeat;
+  animation: eq 0.8s ease-in-out infinite alternate paused;
+}
+#sange:modal .track[aria-pressed='true'] i::before {
+  animation-play-state: running;
+}
 @media (max-width: 40rem), (max-height: 30rem) and (pointer: coarse) {
   #sange:modal li {
     padding: 0.15rem 0;
@@ -2238,48 +2285,6 @@ footer {
   }
   #sange:modal .track:active {
     background: var(--line);
-  }
-  #sange:modal .track i {
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 0.65rem;
-    background: var(--orange) url(omslag-ti-ud-af-ti.svg) center/100% no-repeat;
-  }
-  #sange:modal li:nth-child(2) .track i {
-    background-color: var(--jam);
-    background-image: url(omslag-bolle-hvor-er-du.svg);
-  }
-  #sange:modal li:nth-child(3) .track i {
-    background-color: var(--cheese);
-    background-image: url(omslag-sig-ost.svg);
-  }
-  #sange:modal li:nth-child(4) .track i {
-    background-color: #b8aeff;
-    background-image: url(omslag-bollen-i-min-jakke.svg);
-  }
-  #sange:modal .track i::before {
-    display: none;
-  }
-  #sange:modal li.cur .track i {
-    box-shadow:
-      inset 0 0 0 3rem rgba(43, 29, 20, 0.5),
-      2px 2px 0 var(--ink);
-  }
-  #sange:modal li.cur .track i::before,
-  .dark #sange:modal li.cur .track i::before {
-    display: block;
-    width: 1.1rem;
-    height: 1rem;
-    margin: 0;
-    clip-path: none;
-    background:
-      linear-gradient(#fff9ee 0 0) 0 100%/3px 35% no-repeat,
-      linear-gradient(#fff9ee 0 0) 50% 100%/3px 100% no-repeat,
-      linear-gradient(#fff9ee 0 0) 100% 100%/3px 60% no-repeat;
-    animation: eq 0.8s ease-in-out infinite alternate paused;
-  }
-  #sange:modal .track[aria-pressed='true'] i::before {
-    animation-play-state: running;
   }
   #sange:modal li.cur .track b {
     color: var(--orange-dark);

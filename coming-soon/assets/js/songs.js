@@ -120,20 +120,21 @@ const glide = (elements, change) => {
   if (reducedMotion) return;
   elements.forEach((el, i) => {
     const from = before[i],
-      to = el.getBoundingClientRect(),
-      dx = from.left - to.left,
-      dy = from.top - to.top;
+      to = el.getBoundingClientRect();
     if (!to.width) return;
     if (!from.width)
       return void el.animate(
         { opacity: [0, 1], translate: ['0 .4rem', '0 0'] },
         { duration: 450, delay: 250, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' },
       );
-    if (Math.abs(dx) + Math.abs(dy) > 0.5)
-      el.animate(
-        { translate: [`${dx}px ${dy}px`, '0px 0px'] },
-        { duration: 750, easing: 'cubic-bezier(.22,1,.36,1)' },
-      );
+    const scale = from.width / to.width,
+      sized = Math.abs(scale - 1) > 0.02,
+      dx = sized ? from.left + from.width / 2 - to.left - to.width / 2 : from.left - to.left,
+      dy = sized ? from.top + from.height / 2 - to.top - to.height / 2 : from.top - to.top,
+      frames = { translate: [`${dx}px ${dy}px`, '0px 0px'] };
+    if (sized) frames.scale = [scale, 1];
+    if (sized || Math.abs(dx) + Math.abs(dy) > 0.5)
+      el.animate(frames, { duration: 750, easing: 'cubic-bezier(.22,1,.36,1)' });
   });
 };
 
