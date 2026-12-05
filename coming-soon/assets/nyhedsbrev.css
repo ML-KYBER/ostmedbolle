@@ -188,6 +188,21 @@
     margin-inline: auto;
   }
 }
+@media not all and (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  .nyhed:not(.lille)::before {
+    content: '';
+    position: absolute;
+    inset: -100vmax;
+    z-index: -1;
+    background: rgba(249, 243, 232, 0.6);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    touch-action: none;
+  }
+  .dark .nyhed:not(.lille)::before {
+    background: rgba(20, 27, 47, 0.6);
+  }
+}
 @media (hover: hover) {
   .nyhed-pol:hover {
     background-size: 100% 0.55em;
@@ -195,6 +210,9 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .nyhed::before {
+    animation: nyhed-bag 0.6s ease-out both;
+  }
   .nyhed {
     transition:
       translate 0.5s cubic-bezier(0.3, 1.5, 0.5, 1),
@@ -240,6 +258,13 @@
     transition:
       background-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
       text-decoration-color 0.25s;
+  }
+}
+@keyframes nyhed-bag {
+  from {
+    background-color: transparent;
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
   }
 }
 @keyframes nyhed-ind {

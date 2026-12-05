@@ -198,6 +198,11 @@ export function setupNewsletter() {
     );
   });
   card.addEventListener('pointerdown', event => event.stopPropagation());
+  card.addEventListener('click', event => {
+    if (event.target !== card) return;
+    event.stopPropagation();
+    close();
+  });
   card.addEventListener('keydown', event => {
     event.stopPropagation();
     if (event.key === 'Escape') close();
