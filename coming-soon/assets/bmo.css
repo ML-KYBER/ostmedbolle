@@ -1419,6 +1419,7 @@ footer {
   font:
     400 clamp(1.35rem, 7vw, 1.55rem)/1 'Caveat Brush',
     cursive;
+  white-space: nowrap;
 }
 .track span {
   font-weight: 700;
@@ -2118,7 +2119,7 @@ footer {
   font-size: 1.65rem;
 }
 .plist:not(:modal) .track b {
-  font-size: 1.75rem;
+  font-size: min(1.75rem, (100cqi - 1.6rem) / 6.3);
 }
 .plist:not(:modal) .gm small {
   font-size: 0.8rem;
@@ -2154,6 +2155,7 @@ footer {
 }
 #sange:not(:modal) li {
   min-height: 15.5rem;
+  container-type: inline-size;
 }
 #sange:not(:modal) li.cur {
   position: relative;
@@ -2184,9 +2186,6 @@ footer {
   width: 2.7rem;
   height: 2.7rem;
   margin: 0;
-}
-#sange:not(:modal) li.cur .track b {
-  font-size: 1.5rem;
 }
 #sange:not(:modal) li.cur .times {
   align-items: center;
@@ -2225,6 +2224,7 @@ footer {
 @media (max-width: 40rem), (max-height: 30rem) and (pointer: coarse) {
   #sange:modal li {
     padding: 0.15rem 0;
+    container-type: inline-size;
   }
   #sange:modal li.cur::before {
     display: none;
@@ -2232,6 +2232,9 @@ footer {
   #sange:modal .track {
     padding: 0.4rem 0.2rem;
     column-gap: 0.9rem;
+  }
+  #sange:modal .track b {
+    font-size: min(1.55rem, 7vw, (100cqi - 7.2rem) / 6.3);
   }
   #sange:modal .track:active {
     background: var(--line);
@@ -2409,6 +2412,7 @@ footer {
 #sang h2 {
   font-size: 2.1rem;
   line-height: 1.05;
+  white-space: nowrap;
 }
 #sang .seek {
   justify-self: stretch;
