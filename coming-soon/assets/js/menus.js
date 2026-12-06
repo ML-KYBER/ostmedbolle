@@ -63,6 +63,10 @@ export const openPanel = (panel, button) => {
   if (!state.keyboardUsed && panel.contains(document.activeElement)) document.activeElement.blur();
 };
 
+export const dropFocus = () => {
+  if (!state.keyboardUsed) document.activeElement.blur();
+};
+
 export const closePanel = (panel, button, leaving) => {
   if (panel === state.inlinePanel) {
     if (!leaving) showPanel(null);
@@ -72,8 +76,9 @@ export const closePanel = (panel, button, leaving) => {
     return;
   const shut = () => {
     panel.close();
-    if (!state.keyboardUsed) document.activeElement.blur();
+    dropFocus();
   };
+  dropFocus();
   if (reducedMotion) {
     shut();
     return;

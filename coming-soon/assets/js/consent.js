@@ -18,6 +18,7 @@ let buttons = null;
 let closer = null;
 let asking = false;
 let opener = null;
+let keyboardUse = false;
 let queue = [];
 let viewSent = false;
 let styled = null;
@@ -174,7 +175,8 @@ function build() {
     policy('cookies');
   });
   card.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !asking) hide(true);
+    if (event.key === 'Tab') keyboardUse = true;
+    if (event.key === 'Escape' && !asking) hide(keyboardUse);
   });
   document.body.prepend(card);
 }
@@ -298,6 +300,7 @@ export function setupConsent(options = {}) {
   for (const control of document.querySelectorAll('[data-samtykke]'))
     control.addEventListener('click', event => {
       event.preventDefault();
+      keyboardUse = event.detail === 0;
       openConsent(control);
     });
   addEventListener('pagehide', flush);

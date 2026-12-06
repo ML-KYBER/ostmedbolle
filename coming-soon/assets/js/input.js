@@ -5,7 +5,7 @@ import { swatBun } from './catch-game.js';
 import { root } from './dom.js';
 import { startBreathing } from './space-intro.js';
 import { closePrivacy } from './privacy.js';
-import { showPanel } from './menus.js';
+import { dropFocus, showPanel } from './menus.js';
 import { startDisco } from './disco.js';
 import { setPaused } from './game-session.js';
 import { leaveGame } from './arcade.js';
@@ -79,6 +79,7 @@ export function setupInput() {
       }
       if (e.key === 'Escape' && state.inlinePanel) {
         showPanel(null);
+        dropFocus();
         return;
       }
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {

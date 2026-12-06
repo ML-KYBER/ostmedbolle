@@ -141,8 +141,7 @@ export const setupPanelClosing = () => {
     if (e.key !== 'Escape' || !state.view) return;
     const hadFocus = sheet.contains(document.activeElement);
     closePanel();
-    if (!hadFocus) return;
-    if (keyboardUse) listButton.focus({ preventScroll: true });
-    else document.activeElement.blur();
+    if (!keyboardUse) document.activeElement.blur();
+    else if (hadFocus) listButton.focus({ preventScroll: true });
   });
 };
