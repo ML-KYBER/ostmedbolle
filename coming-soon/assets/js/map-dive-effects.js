@@ -55,6 +55,7 @@ const puffCloud = (film, [x, y], forward, light, delay = 0) => {
   const placeAt = (distance, scale) =>
     `translate(${Math.round(x + Math.cos(angle) * distance)}px,${Math.round(y + Math.sin(angle) * distance * 0.8)}px) translate(-50%,-50%) scale(${flip * scale},${scale})`;
   film.prepend(cloud);
+  cloud.style.opacity = '0';
   const animation = cloud.animate(
       [
         { transform: placeAt(diagonal * (0.03 + Math.random() * 0.12), 0.3), opacity: 0 },
@@ -66,7 +67,7 @@ const puffCloud = (film, [x, y], forward, light, delay = 0) => {
         delay,
         easing: 'cubic-bezier(.55,0,.85,.55)',
         direction: forward ? 'normal' : 'reverse',
-        fill: 'both',
+        fill: forward ? 'both' : 'forwards',
       },
     );
   animation.finished.then(
