@@ -196,16 +196,21 @@ const compactCard = (place, index, route) => {
   if (place.lukket) details.append(createElement('span', 'lukket-skilt', 'Lukket'));
   details.append(createElement('h2', null, place.navn), createElement('p', 'sub', place.by));
   if (place.folket) details.append(peoplesChoiceLine(place));
-  if (place.st) details.append(stationLine(place));
-  if (latestVisit.pris != null)
-    details.append(priceLine('p', 'kort-pris', latestVisit.pris, areaOf(place) !== 'Udlandet'));
-  const status = openingStatus(place);
-  if (status)
-    details.append(
-      createElement('p', `aab ${status.open ? 'ja' : 'nej'}`, openingStatusText(status)),
-    );
   details.append(createElement('p', 'kort-folk'));
   top.append(score, details, shareButton(index, false));
+  const info = createElement('div', 'kort-info');
+  const status = openingStatus(place);
+  if (status)
+    info.append(createElement('p', `aab ${status.open ? 'ja' : 'nej'}`, openingStatusText(status)));
+  if (place.st) info.append(stationLine(place));
+  if (latestVisit.pris != null) {
+    const price = priceLine('p', 'kort-pris', latestVisit.pris, areaOf(place) !== 'Udlandet');
+    const sign = createElement('span', 'skilt');
+    sign.setAttribute('aria-hidden', 'true');
+    sign.append(createElement('i', null, 'kr'));
+    price.prepend(sign);
+    info.append(price);
+  }
   const buttons = createElement('div', 'kort-knapper');
   if (!place.lukket)
     buttons.append(ratingButton(index), createExternalLink('ig alt', 'Vis rute', route));
@@ -214,7 +219,9 @@ const compactCard = (place, index, route) => {
   const infoButton = createButton('ig alt detaljer', 'Info');
   infoButton.addEventListener('click', () => setFullCard(true));
   buttons.append(infoButton);
-  card.append(top, buttons);
+  card.append(top);
+  if (info.children.length) card.append(info);
+  card.append(buttons);
   return card;
 };
 
