@@ -6,8 +6,11 @@ import { reducedMotion, wideLayout } from './config.js';
 export const showPanel = panel => {
   if (panel === state.inlinePanel) return;
   const previous = state.inlinePanel;
-  if (previous && previous.contains(document.activeElement))
-    (previous === songPanel ? songButton : playButton).focus({ preventScroll: true });
+  if (previous && previous.contains(document.activeElement)) {
+    if (state.keyboardUsed)
+      (previous === songPanel ? songButton : playButton).focus({ preventScroll: true });
+    else document.activeElement.blur();
+  }
   state.inlinePanel = panel;
   playButton.setAttribute('aria-expanded', String(panel === gamePanel));
   songButton.setAttribute('aria-expanded', String(panel === songPanel));
@@ -67,8 +70,12 @@ export const closePanel = (panel, button, leaving) => {
   }
   if (!panel.open || panel.classList.contains('closing') || panel.classList.contains('going'))
     return;
-  if (reducedMotion) {
+  const shut = () => {
     panel.close();
+    if (!state.keyboardUsed) document.activeElement.blur();
+  };
+  if (reducedMotion) {
+    shut();
     return;
   }
   aimPanel(panel, button);
@@ -76,7 +83,7 @@ export const closePanel = (panel, button, leaving) => {
   setTimeout(
     () => {
       panel.classList.remove('closing', 'going');
-      panel.close();
+      shut();
     },
     leaving ? 470 : 570,
   );

@@ -133,11 +133,16 @@ export const setupToolbar = () => {
 };
 
 export const setupPanelClosing = () => {
+  let keyboardUse = false;
   query('#sted .x').addEventListener('click', closePanel);
+  addEventListener('pointerdown', () => (keyboardUse = false), true);
   addEventListener('keydown', e => {
+    if (e.key === 'Tab') keyboardUse = true;
     if (e.key !== 'Escape' || !state.view) return;
     const hadFocus = sheet.contains(document.activeElement);
     closePanel();
-    if (hadFocus) listButton.focus({ preventScroll: true });
+    if (!hadFocus) return;
+    if (keyboardUse) listButton.focus({ preventScroll: true });
+    else document.activeElement.blur();
   });
 };

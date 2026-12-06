@@ -72,12 +72,12 @@ export function setupInput() {
       return;
     }
     if (state.mode === 'idle') {
+      if (e.key === 'Tab') state.keyboardUsed = true;
       if (e.key === 'Escape' && state.privacyOpen) {
         closePrivacy(state.privacyByKeyboard);
         return;
       }
       if (e.key === 'Escape' && state.inlinePanel) {
-        state.keyboardUsed = true;
         showPanel(null);
         return;
       }

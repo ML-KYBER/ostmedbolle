@@ -49,7 +49,8 @@ const card = query('#nyhed'),
 let calmFor = 0,
   leaveCode = '',
   closeTimer = 0,
-  autoWanted = false;
+  autoWanted = false,
+  keyboardUse = false;
 
 const seenThisSession = () => {
   try {
@@ -95,6 +96,7 @@ const complain = (target, message, field) => {
 const open = (view, byUser) => {
   clearTimeout(closeTimer);
   autoWanted = false;
+  keyboardUse = false;
   markSeen();
   show(view);
   card.classList.remove('ud', 'vent', 'fejl');
@@ -110,7 +112,10 @@ const open = (view, byUser) => {
 const close = () => {
   if (card.hidden || card.classList.contains('ud')) return;
   mailButton.setAttribute('aria-expanded', 'false');
-  if (card.contains(document.activeElement)) mailButton.focus({ preventScroll: true });
+  if (card.contains(document.activeElement)) {
+    if (keyboardUse) mailButton.focus({ preventScroll: true });
+    else document.activeElement.blur();
+  }
   const finish = () => {
     card.hidden = true;
     card.classList.remove('ud');
@@ -194,7 +199,11 @@ export function setupNewsletter() {
   form.addEventListener('focusin', () => startChallenge(API).catch(() => {}), { once: true });
   leaveButton.addEventListener('click', leave);
   query('#nyhed .shut').addEventListener('click', close);
-  mailButton.addEventListener('click', () => (card.hidden ? open('form', true) : close()));
+  mailButton.addEventListener('click', event => {
+    if (!card.hidden) return close();
+    open('form', true);
+    keyboardUse = !event.detail;
+  });
   policyButton.addEventListener('click', () => {
     query('.pol').click();
     tick();
@@ -217,6 +226,13 @@ export function setupNewsletter() {
     event.stopPropagation();
     if (event.key === 'Escape') close();
   });
+  addEventListener(
+    'keydown',
+    event => {
+      if (event.key === 'Tab' && !card.hidden) keyboardUse = true;
+    },
+    true,
+  );
   autoWanted = !seenThisSession() && storage.get(JOINED) !== '1';
   const code = /^#afmeld=([0-9a-f]{48})$/.exec(location.hash);
   if (code) {
