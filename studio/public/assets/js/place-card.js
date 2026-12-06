@@ -76,12 +76,13 @@ function grades(visit) {
 }
 
 function earlierVisit(visit) {
+  const year = /^\d{4}/.exec(visit.dato ?? '')?.[0];
   return h(
     'section.besog.tidl',
     h('h4.tidl-titel', `Også besøgt ${longDate(visit.dato)}`),
     scoreRow(visit, 'lille'),
     facts(visit),
-    instagramLink(visit, 'Se den anmeldelse'),
+    instagramLink(visit, year ? `Se anmeldelsen fra ${year}` : 'Se den anmeldelse'),
   );
 }
 

@@ -143,7 +143,7 @@ const visitSection = (visit, latest, priceCheck) => {
     rightColumn.append(
       createExternalLink(
         'ig',
-        latest ? 'Se anmeldelsen på Instagram' : 'Se den anmeldelse',
+        latest ? 'Se anmeldelsen på Instagram' : `Se anmeldelsen fra ${visit.dato.slice(0, 4)}`,
         visit.link,
       ),
     );
