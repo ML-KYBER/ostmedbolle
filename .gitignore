@@ -1,0 +1,6 @@
+node_modules/
+studio/dist*/
+.env
+.DS_Store
+coming-soon/assets/pirat.mp4
+coming-soon/assets/bollenaut.glb
