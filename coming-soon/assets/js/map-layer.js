@@ -6,9 +6,14 @@ import { track } from './consent.js';
 
 const mapButton = query('a[href="kort/"]'),
   mapLayer = query('.kortlag'),
-  portal = query('.portal');
+  portal = query('.portal'),
+  universe = query('.univers'),
+  featureCards = [...document.querySelectorAll('.univers-kort a[href^="kort/#"]')];
+
+const FEATURES = { '#gaet-bollen': 'gaet', '#smagsprofil': 'smag', '#spoerg': 'spoerg' };
 
 let mapFrame = null,
+  opener = mapButton,
   mapOpen = false,
   resolveMapReady = null,
   focusButtonOnClose = false,
@@ -24,25 +29,6 @@ const centerOf = el => {
   return [rect.left + rect.width / 2, rect.top + rect.height / 2];
 };
 
-const coverRadius = ([x, y]) =>
-  Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 2;
-
-const circleClip = (radius, [x, y]) =>
-  `circle(${radius}px at ${Math.round(x)}px ${Math.round(y)}px)`;
-
-const animatePortal = (from, to, ms, easing) => {
-  for (const animation of portal.getAnimations()) animation.cancel();
-  return portal.animate({ clipPath: [from, to] }, { duration: ms, easing, fill: 'forwards' })
-    .finished;
-};
-
-const fadePortalOut = async (under, done) => {
-  portal.style.background = getComputedStyle(under).backgroundColor;
-  await new Promise(resolve => setTimeout(resolve, 500));
-  done();
-  portal.style.background = '';
-};
-
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const tellMap = (value, light) =>
@@ -50,11 +36,11 @@ const tellMap = (value, light) =>
 
 const diveIn = async () => {
   const light = compactLayout.matches,
-    buttonCenter = centerOf(mapButton),
+    buttonCenter = centerOf(opener),
     film = createFilm(light),
     wasReady = mapFrame.contentDocument?.documentElement.classList.contains('klar');
   tellMap('op', light);
-  if (light) mapButton.animate({ scale: [1, 0.9, 1.04] }, { duration: 180, easing: 'ease-out' });
+  if (light) opener.animate({ scale: [1, 0.9, 1.04] }, { duration: 180, easing: 'ease-out' });
   flyPlane(film, true, light);
   const animations = pushPage(buttonCenter, true, light);
   await wait(light ? 150 : 220);
@@ -77,7 +63,7 @@ const diveIn = async () => {
 
 const diveOut = async () => {
   const light = compactLayout.matches,
-    buttonCenter = centerOf(mapButton),
+    buttonCenter = centerOf(opener),
     film = createFilm(light);
   tellMap('hiv', light);
   flyPlane(film, false, light);
@@ -88,15 +74,37 @@ const diveOut = async () => {
   mapLayer.animate({ opacity: [1, 0] }, { duration: light ? 350 : 450, easing: 'ease-in' });
   showMapLayer(false);
   mapOpen = false;
-  if (focusButtonOnClose) mapButton.focus({ preventScroll: true });
+  if (focusButtonOnClose) opener.focus({ preventScroll: true });
   focusButtonOnClose = false;
   await wait(light ? 350 : 450);
   stop();
   await wait(light ? 400 : 550);
-  mapButton.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
+  opener.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
   await wait(light ? 600 : 820);
   film.remove();
   clearPush(animations);
+};
+
+const landFromMap = async () => {
+  const light = compactLayout.matches,
+    buttonCenter = centerOf(mapButton),
+    film = createFilm(light);
+  flyPlane(film, false, light);
+  const stop = startClouds(film, buttonCenter, false, light);
+  await wait(light ? 250 : 350);
+  const animations = pushPage(buttonCenter, false, light);
+  portal.animate(
+    { opacity: [1, 0] },
+    { duration: light ? 300 : 400, easing: 'ease-out', fill: 'forwards' },
+  );
+  await wait(light ? 350 : 450);
+  stop();
+  await wait(light ? 400 : 550);
+  mapButton.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
+  await wait(light ? 700 : 1000);
+  film.remove();
+  clearPush(animations);
+  for (const animation of portal.getAnimations()) animation.cancel();
 };
 
 const mapHomeButton = () => mapFrame?.contentDocument?.querySelector('.hjem') || null;
@@ -135,6 +143,7 @@ const showMapLayer = on => {
   mapLayer.classList.toggle('vis', on);
   mapLayer.inert = !on;
   hero.main.inert = footer.inert = soundButton.inert = on;
+  if (universe) universe.inert = on;
   root.classList.toggle('kort', on);
   document.title = on ? 'Bollekortet' : pageTitle;
 };
@@ -154,8 +163,16 @@ const closeMap = async (instant = false) => {
   if (!instant && !reducedMotion) return diveOut();
   showMapLayer(false);
   mapOpen = false;
-  if (focusButtonOnClose) mapButton.focus({ preventScroll: true });
+  if (focusButtonOnClose) opener.focus({ preventScroll: true });
   focusButtonOnClose = false;
+};
+
+const openMapWith = async feature => {
+  await openMap();
+  if (!feature) return;
+  await waitForMap();
+  resolveMapReady = null;
+  mapFrame.contentWindow.postMessage({ vis: feature }, location.origin);
 };
 
 const noteEdgeTouch = x => {
@@ -186,16 +203,26 @@ export function setupMapLayer() {
     e.preventDefault();
     if (history.state?.kort) return;
     const toVote = Boolean(e.target.closest('.stemsk'));
+    opener = mapButton;
     history.pushState({ kort: 1 }, '', toVote ? '/kort/#stem' : '/kort/');
     track('kort');
-    enqueue(async () => {
-      await openMap();
-      if (!toVote) return;
-      await waitForMap();
-      resolveMapReady = null;
-      mapFrame.contentWindow.postMessage({ vis: 'stem' }, location.origin);
-    });
+    enqueue(() => openMapWith(toVote ? 'stem' : ''));
   });
+  for (const card of featureCards) {
+    card.addEventListener('pointerenter', createMapFrame, { once: true });
+    card.addEventListener('focus', createMapFrame, { once: true });
+    card.addEventListener('pointerdown', createMapFrame, { once: true });
+    card.addEventListener('click', e => {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (history.state?.kort) return;
+      const hash = new URL(card.href).hash;
+      opener = card;
+      history.pushState({ kort: 1 }, '', '/kort/' + hash);
+      track('kort');
+      enqueue(() => openMapWith(FEATURES[hash]));
+    });
+  }
   addEventListener('popstate', e => {
     const swiped = performance.now() - edgeTouchAt < 1200;
     enqueue(() => (e.state?.kort ? openMap(swiped) : closeMap(swiped)));
@@ -220,19 +247,9 @@ export function setupMapLayer() {
           new Promise(resolve => setTimeout(resolve, 800)),
         ]);
         await new Promise(resolve => requestAnimationFrame(resolve));
-        const buttonCenter = centerOf(mapButton);
-        await animatePortal(
-          circleClip(coverRadius(buttonCenter), buttonCenter),
-          circleClip(0, buttonCenter),
-          640,
-          'cubic-bezier(.65,0,.35,1)',
-        );
+        await landFromMap();
       }
+      root.classList.remove('fra-kort');
       if (byKeyboard) mapButton.focus({ preventScroll: true });
-      if (reducedMotion) root.classList.remove('fra-kort');
-      else {
-        mapButton.animate({ scale: [0.85, 1.08, 1] }, { duration: 420, easing: 'ease-out' });
-        await fadePortalOut(root, () => root.classList.remove('fra-kort'));
-      }
     });
 }

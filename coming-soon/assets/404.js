@@ -1,9 +1,20 @@
-try {
-  if (localStorage.getItem('bmo-mode') === 'dark') {
-    document.documentElement.classList.add('dark');
-    document.querySelector('meta[name="theme-color"]').content = '#141B2F';
-  }
-} catch (e) {}
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const lightColor = themeMeta ? themeMeta.content : '';
+const followTheme = () => {
+  let dark = false;
+  try {
+    dark = localStorage.getItem('bmo-mode') === 'dark';
+  } catch (e) {}
+  document.documentElement.classList.toggle('dark', dark);
+  if (themeMeta) themeMeta.content = dark ? '#141B2F' : lightColor;
+};
+followTheme();
+addEventListener('storage', e => {
+  if (e.key === 'bmo-mode' || e.key === null) followTheme();
+});
+addEventListener('pageshow', e => {
+  if (e.persisted) followTheme();
+});
 
 document.addEventListener('DOMContentLoaded', () => {
   const nul = document.querySelector('.nul'),

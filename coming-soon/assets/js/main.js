@@ -19,12 +19,14 @@ import { setupNewsletter } from './newsletter.js';
 import { setupConsent } from './consent.js';
 import { setupSign } from './sign.js';
 import { setupOpenNow } from './open-now.js';
+import { setupUnivers } from './univers.js';
 import { hero, query } from './dom.js';
 import { state } from './state.js';
 
 setupTitleLetters();
 setupSign();
 setupOpenNow();
+setupUnivers();
 setupDarkMode();
 setupLeaderboard();
 setupSoundButton();

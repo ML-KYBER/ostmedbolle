@@ -1,6 +1,6 @@
 # ostmedbolle.dk
 
-> A fan site for Bolle med Ost, the Instagram account that reviews Danish cheese buns. Built in December 2026 as a side project next to a group project at EK, to see how far a fan site can go. It is not the group's exam delivery and not Bolle med Ost's official site, which is bollemedost.dk. The name, reviews and grades belong to Bolle med Ost.
+> A fan site for Bolle med Ost, the Instagram account that reviews Danish cheese buns. Built in December 2026 as a side project next to a group project at EK, to see how far a fan site can go. It is not the group's exam delivery and not Bolle med Ost's official site, which is bollemedost.dk. The name, reviews and grades belong to Bolle med Ost. The site is theirs too: after the group's presentation it is handed over to them with every right we hold, to keep, change or close.
 
 The group's graded work is handed in separately. Every page here is noindex on purpose.
 
@@ -10,12 +10,22 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Pages
 
-- [Front page](https://ostmedbolle.dk/): intro, a sign with how many places are open right now, five games, playlist, map, newsletter, privacy policy
+- [Front page](https://ostmedbolle.dk/): intro, a sign with how many places are open right now, five games, playlist, map, newsletter, privacy policy, and below the fold a board of eleven cards for the BMO universe (Bollebørsen, Bollegalaksen, Bollejulekalenderen, Gæt bollen, Bolleindekset, Bolleregnskabet, Bydelskampen, Bollesimulatoren, Bollehoroskopet, Smagsprofilen, Spørg bollen)
 - [Bollekortet](https://ostmedbolle.dk/kort/): every reviewed place on a hand-drawn map, with ratings, a quiz and a monthly vote
 - [Find din bolle](https://ostmedbolle.dk/kort/#find-din-bolle): the map's quiz, opened directly
 - [Folkets næste bolle](https://ostmedbolle.dk/stem): short link into the map's monthly vote
-- [Bolleindekset](https://ostmedbolle.dk/indeks/): prices and inflation, computed from the reviews. Linked from the map's list and from "Tjek prisen" on each place card; `/indeks/?pris=35#tjek` opens it with that price set.
-- [Bolleregnskabet](https://ostmedbolle.dk/regnskab/): five years of Bolle med Ost as a story in 14 slides. Linked from the map's list, under Bolleindekset; closing it goes back to the map.
+- [Bolleindekset](https://ostmedbolle.dk/indeks/): prices and inflation, computed from the reviews. Linked from the map's Udforsk menu and from the price panel on each place card; `/indeks/?pris=35#tjek` opens it with that price set.
+- [Bolleregnskabet](https://ostmedbolle.dk/regnskab/): five years of Bolle med Ost as a story in 14 slides. Linked from the map's Udforsk menu, under Sider; closing it goes back to the map.
+- [Bollebørsen](https://ostmedbolle.dk/boersen/): every place is a stock on a make-believe exchange, with prices from the reviews. Linked from the map's Udforsk menu.
+- [Bollegalaksen](https://ostmedbolle.dk/galaksen/): every place as a planet in a 3D galaxy. Linked from the map's Udforsk menu; `/galaksen/#name` opens one planet.
+- [Gæt bollen](https://ostmedbolle.dk/kort/#gaet-bollen): the map's daily guessing game, opened directly
+- [Bollejulekalenderen](https://ostmedbolle.dk/jul/): 24 of Bolle med Ost's best buns behind 24 doors, one a day in December. Linked from the map's Udforsk menu.
+- [Bydelskampen](https://ostmedbolle.dk/bydel/): Copenhagen's districts compete for medals on score, price and number of places. Linked from the map's Udforsk menu.
+- [Bollesimulatoren](https://ostmedbolle.dk/bag/): bake a bun in 3D, pick cheese and butter, and get three points. Linked from the map's Udforsk menu.
+- [Bollehoroskopet](https://ostmedbolle.dk/horoskop/): twelve bun signs and a new horoscope every day. Linked from the map's Udforsk menu.
+- Menu button: the six pages Bollebørsen, Bollegalaksen, Bollejulekalenderen, Bydelskampen, Bollesimulatoren and Bollehoroskopet share a Menu button at the top right that lists every page and marks the current one.
+- [Smagsprofilen](https://ostmedbolle.dk/kort/#smagsprofil): the map's taste radar, opened directly
+- [Spørg bollen](https://ostmedbolle.dk/kort/#spoerg): the map's question box in Danish, opened directly; `#spoerg=...` carries a question
 - [Privacy and cookies](https://ostmedbolle.dk/#privatliv): opens the policy panel on the front page, with the statistics choice at the top and two tabs, Privatliv and Cookies ([#cookies](https://ostmedbolle.dk/#cookies) opens the second)
 - [BMO Studio](https://studio.ostmedbolle.dk/): the private admin app for Bolle med Ost, invite only
 - [404](https://ostmedbolle.dk/findes-ikke): "Bollen er trillet væk", with a rolling bun
@@ -33,7 +43,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The map opens as a layer over the page (an iframe made on first hover), so a playing song keeps going. The address bar shows /kort/ through the History API, and back and forward behave like page changes.
 - The way in is a dive: the page pushes into the Bollekortet button, cartoon clouds rush past, a propeller plane crosses and the map descends from high above. Phones get a lighter cut of the same dive (no blur, fewer clouds scheduled on the compositor, a shorter descent, the map preloaded when the page is calm) so it stays smooth. It runs in reverse on the way back, and an iPhone edge swipe closes the map without a second animation.
 - The page and the map frame talk over `postMessage`. The page also passes its safe-area insets into the frame, so on iPhone the map fills the screen behind the notch and the toolbar.
-- The key sticker leads to BMO Studio through a dive into the cheese: the page pushes into the key, cheese slices rush at the camera, and Studio opens through their holes. Navigation is set up before the effect, so a browser that can't animate still goes; the back button plays it too.
+- The key sticker leads to BMO Studio through a dive into the cheese: the page pushes into the key, cheese slices rush at the camera, and Studio opens through their holes. Navigation is set up before the effect, so a browser that can't animate still goes; the back button plays it too. The visitor's light or dark choice comes along into Studio.
 - "Privatliv og cookies" opens in the page on every screen size: the headline letters fly out, the logo shrinks to the top and the text writes in. A sticker card at the top shows the statistics answer with "Ja tak" and "Nej tak" to change it, and two tabs below split the privacy policy from the cookie policy, with arrow keys between them.
 - Switching tabs sets the title "Kom tilbage, bollen bliver kold" and a sad-bun favicon drawn in code; coming back says "Velkommen tilbage!".
 - Installable as an app: a web app manifest with home-screen and maskable icons, standalone display. There is no service worker, so every visit gets the live version.
@@ -84,20 +94,42 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The handwritten labels are signed-distance-field glyphs built from the site's font file by a script. The paper and hatching textures are drawn in a canvas at runtime.
 - Day and night styles. The moon button plays the front page's sunset sequence on the map; a canvas snapshot of the map crossfades over the theme change, so every layer switches at once.
 - Pins are the six bun drawings with an orange score sticker, drawn in a canvas on demand. Nearby buns merge into a pile with a count up to zoom 13.
-- The place card shows the BMO score and the KIT score (with coffee and something sweet), five rows of grade dots, prices, cheese, the Instagram post and earlier visits. On phones a place opens as a short card made for its height, with the full card one tap away.
+- The place card shows the BMO score and the KIT score (with coffee and something sweet), five rows of grade dots, prices, cheese, the Instagram post and earlier visits. Every button in the card has the same height and each row fills its width: Instagram and Tjek prisen side by side, Bedøm in the box with the community score, and one bar for Vis rute, Hjemmeside, Se menu, Del and Tilføj til ruten. On phones a place opens as a short card made for its height, with the full card one tap away.
 - Station stickers (metro, S-train, light rail, train) show from zoom 14 at the stations nearest to a bun. 112 places have one within 1.2 km, and the card names it with the distance.
 - Vis rute opens directions in Apple Maps on Apple devices and Google Maps elsewhere; Hjemmeside and Se menu come from OpenStreetMap. They are plain links, so nothing loads from outside until tapped.
 - Places reported closed are dimmed, drawn under the others and marked "Lukket".
-- Controls: two pills on computers and one labelled dock on phones, each icon with its own small hover animation. The OpenStreetMap credit folds into an (i) button after 5 seconds or the first move.
+- Controls: two pills on computers and one labelled dock on phones, each icon with its own small hover animation. Udforsk, the last button, opens the map's extras in two groups, "På kortet" (Find din bolle, Folkets næste bolle, Bolleruten, Gæt bollen, Tidsmaskinen, Smagsprofilen, Spørg bollen) and "Sider" (Bolleindekset, Bolleregnskabet, Bollebørsen, Bollegalaksen, Bollejulekalenderen, Bydelskampen, Bollesimulatoren, Bollehoroskopet). The OpenStreetMap credit folds into an (i) button after 5 seconds or the first move.
 
 ## Bollekortet: finding a bun
 
 - List and search across name, district, nearest station and cheese, ignoring Danish accents (ø = o, æ = ae, å = a). Enter opens the first hit.
-- Filter chips that combine: Nær mig (sorts by distance; the location never leaves the browser), Åbent nu, Score 5+, Under 35 kr., eleven areas and four cheeses. The pins follow the list.
+- Filter chips that combine, in two rows: where (Nær mig, which sorts by distance and keeps the location in the browser, and eleven areas) and what (Åbent nu, Score 5+, Under 35 kr. and four cheeses). The pins follow the list.
+- Udforsk opens the extras as fifteen cards in the two groups "På kortet" and "Sider". The list itself starts straight with the places.
+- The globe button opens "Hop til": Nær mig, København, Aarhus, Danmark and Hele verden, each with its number of places; a pick flies the map there.
+- Opening another card is one smooth move: the card eases to its new size while the new content fades in, without a scrollbar flashing or a jump at the end.
 - Åbent nu: opening hours from OpenStreetMap for 70 places, evaluated in Copenhagen time. The card shows today's status and a week table; places without known hours stay visible.
 - Overrask mig: a die that picks a random open place among the current filters, preferring scores of 4.5 and up and places within 3 km when location is on, never the same twice in a row.
-- The list links to Bolleindekset ("Hvad koster en bolle?"), and each Danish place card has a "Tjek prisen" chip next to the price that opens the index with that price.
+- Udforsk links to Bolleindekset ("Hvad koster en bolle?"). Each Danish place card has "Tjek prisen" next to the Instagram button. It opens a panel in the card: how the price compares with every bun Bolle med Ost has paid for (the same numbers as the index), a bar strip of all prices with this one marked, the typical price everywhere and in the area, and the three nearest places with their price difference. On phones, the "Tjek prisen" chip on the short card opens the full card with the panel already open.
+- The selected place's pin is drawn bigger on a cheese-yellow plate, with a short pulse ring once the map has stopped moving.
+- Opening hours open as a small floating panel under the status line, with today highlighted; Escape or a tap outside closes it.
+
+## Bolleruten: walking routes
+
+- A walking route between up to five buns in Copenhagen. Each place card has "Tilføj til ruten", and Udforsk opens the route.
+- "Lav en rute for mig" picks two or four places near you or the map's centre, by score and walking time, with "Kun åbne steder" and "Score 5+" on by default. When nearly everything is closed, it plans the walk for the next morning and says so. "Prøv en anden rute" gives another set.
+- The route follows real streets, harbour bridges included. It is worked out in the browser, in a Web Worker, on a walking network of 88,515 junctions built from OpenStreetMap (0.86 MB, loaded on first use). Dijkstra's algorithm finds the walks from each stop to all the others, so no location or route ever leaves the browser.
+- With five stops there are 120 possible orders, so all of them are tried. A stop must be open when you arrive and stay open for your visit (10, 15 or 30 minutes), and among the orders that pass, the shortest walk wins. Arrows move a stop by hand, and "Find bedste rækkefølge" goes back to the automatic order.
+- The card shows arrival times, opening status, minutes and metres between stops, and the whole walk. Start at the first bun or at your location; end at the last bun, the nearest station or back at the start.
+- The route is drawn on the map as a dotted orange line along the streets, with numbered stop pins. The other pins fade back.
+- "Start ruten" hands the stops to Apple Maps (iOS 18.4 and later take every stop at once) or Google Maps (three stops between start and end on phones, so longer routes are split into two links). "Del ruten" shares a link like /kort/#rute/rondo+meyers+hart.
+- "Flyv ruten": once a route is planned, a button inside the route card flies the camera along it, stop by stop, over 3D buildings drawn from the map tiles. "Næste" skips ahead, "Stop" ends the flight. The map ignores clicks while it flies.
+- On phones the route opens as a short card with the stops and "Start ruten", and the full plan is one tap away. A "Din rute" pill under the title brings it back.
 - Find din bolle: six questions build an SVG bun layer by layer and match you to a place, with a match percentage, one of six bun types, two runners-up and a share button.
+
+## Bollekortet: Gæt bollen and Tidsmaskinen
+
+- Gæt bollen: one bun a day hides somewhere in Copenhagen, and you have six guesses. Each guess is a place name, and tiles say how the day's bun compares: the direction to it, dearer or cheaper, higher or lower score, the same cheese or another, an earlier or later year. The day's answer is the same for everyone and changes at midnight Copenhagen time. A finished game can be shared as text, and "Se stedet" opens the place card with a button back to the game. Games played, won and the streak stay in the browser.
+- Tidsmaskinen: five years of Bolle med Ost on the map, a month at a time. A slider and "Afspil" step through the months; the pins and the caption (places, median price, score) follow, and "Se som tabel" gives the same numbers as a table.
 
 ## Bollekortet: community
 
@@ -108,12 +140,42 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Each round closes on the last day of the month at 20:00 Copenhagen time. A live top 5 race (FLIP-animated bars, polled every 15 s while visible) and pale dashed pins on the map show the leaders; a winner needs at least 10 votes.
 - One vote per browser per round, which can be moved or withdrawn until the round closes. Candidates have deep links (/kort/#stem/name) and a share line, and the result view shows the month's winner with confetti once per browser.
 
+- Smagsprofilen (ostmedbolle.dk/kort/#smagsprofil): a radar chart in the map that sets the visitor's own taste (from the quiz and their own ratings) against BMO and the crowd on five axes: bun, butter, cheese, price and adventurousness. It adds three lines on how the visitor differs and three recommended places they have not rated. Everything is computed on the visitor's own device and sent nowhere.
+- Spørg bollen (ostmedbolle.dk/kort/#spoerg): type a question in Danish, for example 'de 3 billigste åbne boller på Nørrebro', and the map shows the filtered list and the pins. It is worked out in the browser by fixed rules, with no external services. The question sits in the address (#spoerg=...), so an answer can be shared.
+
 ## Bolleindekset
 
 - Tjek din bolle: a slider for the price you paid, placed against 103 priced visits in Denmark. A `?pris=` in the address, from the map's price chips, sets the slider.
 - The cheese bun against inflation (a line of yearly medians against general prices, only years with 10 or more visits compared), and against its ingredients: bread, cheese, butter, coffee and cafés from Statistics Denmark's consumer price index (PRIS01).
 - Districts as price strips with their medians, cheapest first. How often a bun scored 5 or more in each price band, and the cheapest buns that score 5 or more.
 - Method, sources and the full data as a table on the page, with the limits stated: each year is a different set of bakeries, and visits abroad are left out.
+
+## Bollebørsen
+
+- A make-believe stock exchange for the places Bolle med Ost has visited: 107 tickers with a price, a change since the last visit, sectors by district, a ticker tape, a status pill that says whether the exchange is open (places that are open right now trade) and a bell that can be rung, with sound only after a tap. No real money is involved.
+- Four charts: the price of a bun against bread prices in Denmark (both set to 100 in the first half of 2022), a value map of price against score, the district race, and places visited twice. Each has a table view.
+- Data: Bolle med Ost's own visits, and Danmarks Statistik's consumer price table PRIS01, series "Brød og bagværk", fetched once when the site is built. "Kilde: Danmarks Statistik" is shown beside it.
+
+## Bollegalaksen
+
+- Every place Bolle med Ost has rated is a planet in a 3D galaxy drawn with three.js, with Bolle med Ost as the sun. One ring per Copenhagen district, then rings for the rest of Denmark and the world; a planet's size follows its score and its colour its price. Click one for its card, a link to the review and a link to the map. Grey planets are places without a price.
+- A tour flies from planet to planet, a search finds a place, and a legend explains the planets. Browsers that cannot draw WebGL get a card pointing to the map. The page is always dark.
+
+## Bydelskampen
+
+- Copenhagen's districts compete for medals in three disciplines: highest average score, lowest typical price and most places. Score and price count only for districts with at least three places, and ties share the medal. The table sorts by any column, a district opens its card with a flag and its places on the map, and "Bydel mod bydel" sets two districts side by side. Every number comes from Bolle med Ost's own visits.
+
+## Bollesimulatoren
+
+- Bake a bun in 3D: pick the bun, the butter and the cheese, and get three points as in a Bolle med Ost review, plus a total. The bun turns on its own for a few seconds, and dragging turns it by hand. The verdict names the real places whose buns look most like yours, and a share button sends the result with a link. The point rules are the site's own, and the scores shown for the places are Bolle med Ost's reviews.
+
+## Bollehoroskopet
+
+- Twelve bun signs, from Rundstykket to Cheddarbollen, and a new horoscope every day: today's place, price, cheese, district and a number. The same sign on the same day gives the same text to everyone. The sign comes from your own choice, or from the quiz result when you have one. It is a game and nothing is predicted. The chosen sign is kept in the browser.
+
+## Bollejulekalenderen
+
+- A calendar of 24 doors, each hiding one of Bolle med Ost's best buns. A door opens on its own date in December and stays open; door 24 holds the best. The opened card shows the place, its score and price and the date of the visit, with links to the review and to the map. After 2026 every door is open.
 
 ## Bolleregnskabet
 
@@ -125,7 +187,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## Newsletter
 
 - Signup card in the site's sticker look: a first name, a mail field, an unticked consent box and a link to the privacy text. The confirmation mail never repeats the name. The one mail the site sends is the confirmation, with an unsubscribe link.
-- The card comes in as a small teaser after 7 calm seconds (never during the intro, a game, the map or an open menu), once per session and never after a signup. It steps aside for a game or the map and comes back with what was typed.
+- The card comes in as a small teaser after 7 calm seconds (never during the intro, a game, the map or an open menu), once per session and never after a signup. Its "Vis ikke igen" keeps it away for six months; the envelope in the mini menu still opens it. It steps aside for a game or the map and comes back with what was typed.
 - The unsubscribe code sits in the URL fragment, so it never reaches a server log, and the link opens a single "Afmeld mig" button, so link-scanning mail filters can't unsubscribe anyone.
 - The endpoint gives the same answer for a new and a known address, so it can't be used to test who is on the list. A known address gets the mail again at most once per 24 hours.
 - Signups need the same proof of work as ratings and votes, with limits of 10 an hour and 30 a day per network and 300 a day in all. No IP address is stored with an address.
@@ -188,7 +250,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 - No cookies, no ads and no third-party requests. Fonts, map tiles and every other file come from the site itself.
 - Visitor statistics only after a yes in the consent popup (see Visitor statistics).
-- The browser keeps only settings and your own choices: dark mode, sound, game records, initials, quiz result, an anonymous code for ratings and votes, and whether you signed up for the newsletter.
+- The browser keeps only settings and your own choices: dark mode, sound, game records, initials, quiz result, your five latest questions to Spørg bollen, your Gæt bollen results, your horoscope sign, an anonymous code for ratings and votes, whether you signed up for the newsletter or asked not to see it again (kept for six months), and the buns on your Bolleruten. Your location, used by Nær mig, Spørg bollen and Bolleruten, stays in the browser and is never sent to the site. Only when a route both starts and ends at your location does it go into the Apple Maps or Google Maps link, as the end point, when you tap "Start ruten".
 - Ratings store the browser code only as an HMAC per place, so one browser counts once per place and its ratings can't be linked across places. Votes are stored per round the same way, and a closed round keeps only its totals.
 - High score lists keep initials, score and time. Newsletter signups keep the first name, the address, the time and the consent text version.
 - The rating form says plainly that purchases are not checked, and both community forms explain their limits against abuse. The full privacy policy is on the front page, with a section for each of these.

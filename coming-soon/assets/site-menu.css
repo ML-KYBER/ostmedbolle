@@ -1,0 +1,216 @@
+.sm {
+  --sm-paper: var(--paper, #fff9ee);
+  --sm-ink: var(--ink, #2b1d14);
+  --sm-tint: var(--cheese, #ffb43f);
+  --sm-shadow: var(--sm-ink);
+  --sm-text: var(--sm-ink);
+  --sm-rim: var(--sm-ink);
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+.sm-nat {
+  --sm-paper: #14172b;
+  --sm-ink: #2b1d14;
+  --sm-text: #f9f3e8;
+  --sm-rim: #f9f3e8;
+  --sm-shadow: rgba(0, 0, 0, 0.7);
+}
+.topbar:has(.sm) {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+.sm-knap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem 0.35rem 0.8rem;
+  font:
+    700 0.95rem/1 'DM Sans',
+    system-ui,
+    sans-serif;
+  color: var(--sm-ink);
+  background: var(--sm-tint);
+  border: 2px solid var(--sm-ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--sm-shadow);
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.sm-nat .sm-knap {
+  box-shadow: 3px 3px 0 #000;
+}
+.sm-knap img {
+  display: block;
+  width: 1.7rem;
+  height: auto;
+}
+.sm-knap:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--sm-shadow);
+}
+.sm-knap:focus-visible,
+.sm-punkt:focus-visible {
+  outline: 3px solid var(--sm-text);
+  outline-offset: 3px;
+}
+.sm-kort {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  width: min(17rem, calc(100vw - 2rem));
+  padding: 0.4rem;
+  color: var(--sm-text);
+  background: var(--sm-paper);
+  border: 2px solid var(--sm-rim);
+  border-radius: 1rem;
+  box-shadow: 4px 4px 0 var(--sm-shadow);
+  animation: sm-ind 0.16s ease-out;
+}
+.sm-kort[hidden] {
+  display: none;
+}
+.sm-liste {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sm-punkt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  font:
+    700 1rem/1.2 'DM Sans',
+    system-ui,
+    sans-serif;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 0.7rem;
+}
+.sm-punkt small {
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.sm-her {
+  color: var(--sm-ink);
+  background: var(--sm-tint);
+}
+@media (hover: hover) {
+  a.sm-punkt:hover {
+    background: color-mix(in srgb, var(--sm-tint) 35%, transparent);
+  }
+}
+a.sm-punkt:active {
+  background: color-mix(in srgb, var(--sm-tint) 55%, transparent);
+}
+@keyframes sm-ind {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+}
+.topbar:has(.sm-nat) {
+  position: fixed;
+  z-index: auto;
+}
+.topbar:has(.sm-nat .sm-knap[aria-expanded='true']) {
+  z-index: 20;
+}
+@media (max-width: 40rem) {
+  .sm {
+    position: static;
+  }
+  .sm-kort {
+    top: calc(100% + 0.6rem);
+    right: 0;
+    left: 0;
+    width: auto;
+  }
+  .topbar:has(.sm-nat) .sm-kort {
+    right: max(1rem, env(safe-area-inset-right));
+    left: max(1rem, env(safe-area-inset-left));
+  }
+}
+@media (max-width: 22rem) {
+  .sm-knap {
+    gap: 0.3rem;
+    padding: 0.3rem 0.75rem 0.3rem 0.6rem;
+    font-size: 0.9rem;
+  }
+  .sm-knap img {
+    width: 1.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-kort {
+    animation: none;
+  }
+  .sm-knap {
+    transition: none;
+  }
+}
+::view-transition-old(root) {
+  animation: side-bag 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-new(root) {
+  animation: side-ind 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: -24px 0 60px rgba(43, 29, 20, 0.2);
+}
+:root:active-view-transition-type(tilbage)::view-transition-old(root) {
+  z-index: 1;
+  animation: side-ud 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: -24px 0 60px rgba(43, 29, 20, 0.2);
+}
+:root:active-view-transition-type(tilbage)::view-transition-new(root) {
+  animation: side-frem 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: none;
+}
+::view-transition-group(bmo-logo) {
+  animation-duration: 0.65s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.topbar .hjem {
+  view-transition-name: bmo-logo;
+}
+@keyframes side-ind {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes side-bag {
+  to {
+    transform: translateX(-22%);
+    filter: brightness(0.86);
+  }
+}
+@keyframes side-ud {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes side-frem {
+  from {
+    transform: translateX(-22%);
+    filter: brightness(0.86);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -126,7 +126,8 @@
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
-.nyhed-pol {
+.nyhed-pol,
+.nyhed-aldrig {
   margin: 0.45rem 0 0 2.15rem;
   padding: 0;
   font: inherit;
@@ -144,7 +145,8 @@
   border: 0;
   cursor: pointer;
 }
-.nyhed-pol:focus-visible {
+.nyhed-pol:focus-visible,
+.nyhed-aldrig:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
   border-radius: 2px;
@@ -167,6 +169,13 @@
 .nyhed .btn:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+.nyhed-aldrig {
+  display: none;
+}
+.nyhed.lille .nyhed-aldrig {
+  display: block;
+  margin: 0.8rem auto 0;
 }
 .nyhed.lille :is(.nyhed-navn, #nyhed-fornavn, #nyhed-mail, .nyhed-ja, .nyhed-pol) {
   display: none;
@@ -203,7 +212,8 @@
   }
 }
 @media (hover: hover) {
-  .nyhed-pol:hover {
+  .nyhed-pol:hover,
+  .nyhed-aldrig:hover {
     background-size: 100% 0.55em;
     text-decoration-color: var(--orange-dark);
   }

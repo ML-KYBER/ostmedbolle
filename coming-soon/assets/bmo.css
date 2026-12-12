@@ -64,8 +64,9 @@ footer {
   position: relative;
   z-index: 1;
   transition:
-    opacity 0.35s,
-    visibility 0.35s;
+    opacity 0.55s,
+    visibility 0.55s,
+    scale 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 main::before {
   content: '';
@@ -102,6 +103,7 @@ input {
 .playing footer {
   opacity: 0;
   visibility: hidden;
+  scale: 0.94;
 }
 body {
   min-height: 100vh;
@@ -804,19 +806,39 @@ p {
   scale: 1.15;
 }
 footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
   text-align: center;
   font-size: 0.8125rem;
   color: var(--ink-soft);
-  padding-top: 2rem;
+  padding: 0.3rem 0.75rem 0.4rem;
 }
 .motto {
-  margin: 0 auto;
+  margin: 0;
+  transition:
+    opacity 0.35s,
+    visibility 0.35s;
+}
+footer.stil .motto {
+  opacity: 0;
+  visibility: hidden;
 }
 .mini {
   display: flex;
   justify-content: center;
   gap: 0.4rem;
-  margin-top: 0.55rem;
+  padding: 0.2rem 0.3rem;
+  background: var(--cream);
+  border-radius: 999px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motto {
+    transition: none;
+  }
 }
 .mode {
   display: grid;
@@ -853,7 +875,7 @@ footer {
   .mini .mode::after {
     content: attr(aria-label);
     position: absolute;
-    top: calc(100% + 0.6rem);
+    bottom: calc(100% + 0.6rem);
     left: 50%;
     padding: 0.25rem 0.7rem;
     font-size: 0.7rem;
@@ -864,9 +886,9 @@ footer {
     border-radius: 999px;
     pointer-events: none;
     opacity: 0;
-    translate: -50% -0.4rem;
+    translate: -50% 0.4rem;
     scale: 0.6;
-    transform-origin: 50% 0;
+    transform-origin: 50% 100%;
     transition:
       opacity 0.15s,
       translate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
@@ -1084,6 +1106,30 @@ footer {
   place-items: center;
   padding: 1.5rem;
   background: rgba(249, 243, 232, 0.55);
+}
+.over:not([hidden]),
+.pause:not([hidden]) {
+  animation: dug-ind 0.5s ease-out both;
+}
+.over:not([hidden]) .card,
+.pause:not([hidden]) .card {
+  animation:
+    kort-op 0.7s cubic-bezier(0.16, 1, 0.3, 1) both,
+    pl-land 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes dug-ind {
+  from {
+    background-color: rgba(249, 243, 232, 0);
+  }
+}
+@keyframes kort-op {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem) scale(0.92) rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(-1.5deg);
+  }
 }
 .card {
   width: 100%;
@@ -1716,6 +1762,9 @@ footer {
   main::before {
     inset: -2rem -1rem;
   }
+  main {
+    --logo: clamp(9rem, 100svh - 30rem, 13rem);
+  }
   main .actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1731,7 +1780,7 @@ footer {
     grid-column: 1 / -1;
   }
   footer {
-    padding-top: 1rem;
+    padding-top: 0.2rem;
   }
   footer .motto {
     font-size: 0.75rem;
@@ -1743,7 +1792,7 @@ footer {
     gap: 0.85rem;
   }
   footer {
-    padding-top: 0.6rem;
+    padding-top: 0.2rem;
   }
   .skilt {
     margin-top: 0;
@@ -1773,10 +1822,10 @@ footer {
 }
 @media (min-width: 48rem) {
   body {
-    padding: 2.5rem;
+    padding: 2.5rem 2.5rem 0;
   }
   main {
-    --logo: clamp(11rem, 100svh - 27.5rem, 18rem);
+    --logo: clamp(11rem, 100svh - 29rem, 18rem);
     gap: 1.6rem;
   }
   main .actions {
@@ -1788,7 +1837,7 @@ footer {
     justify-content: center;
   }
   footer {
-    padding-top: 1.25rem;
+    padding-top: 0.4rem;
   }
   .skilt {
     --tilt: -1deg;
@@ -1839,8 +1888,16 @@ footer {
   }
   .plist,
   .plist *,
-  .plist::backdrop {
+  .plist::backdrop,
+  .over,
+  .pause,
+  .over .card,
+  .pause .card {
     animation: none !important;
+  }
+  .playing main,
+  .playing footer {
+    scale: 1;
   }
 }
 @view-transition {
@@ -1958,6 +2015,7 @@ footer {
     display: grid;
     visibility: visible;
     clip-path: none;
+    background: var(--cream);
     animation: vaek 0.4s 4s forwards;
   }
 }
@@ -3677,8 +3735,7 @@ html:is(.ost-ind, .ost-ud)::after {
     radial-gradient(circle at 56% 88%, #f2a12c 3.6vmin, transparent 0),
     radial-gradient(circle at 90% 46%, #f2a12c 2.4vmin, transparent 0),
     radial-gradient(circle at 8% 56%, #f2a12c 3.4vmin, transparent 0),
-    radial-gradient(circle at 40% 8%, #f2a12c 2vmin, transparent 0),
-    #ffb43f;
+    radial-gradient(circle at 40% 8%, #f2a12c 2vmin, transparent 0), #ffb43f;
   mask:
     radial-gradient(circle at var(--hx, 50%) var(--hy, 46%), transparent var(--hul), #000 0),
     radial-gradient(circle at 16% 20%, transparent calc(var(--hul) * 0.62), #000 0),
@@ -3768,4 +3825,141 @@ html.ost-ind::before {
     -webkit-backdrop-filter: blur(0);
     backdrop-filter: blur(0);
   }
+}
+main {
+  position: sticky;
+  top: 0;
+  min-height: calc(100svh - 5rem);
+}
+@media (max-width: 47.99rem) {
+  main {
+    min-height: calc(100svh - max(1rem, env(safe-area-inset-top)));
+    padding-bottom: calc(4.75rem - max(1rem, env(safe-area-inset-top)) + 1rem);
+  }
+}
+@media (min-width: 48rem) {
+  main {
+    min-height: calc(100svh - 2.5rem);
+    padding-bottom: 3.5rem;
+  }
+}
+.privat-ind main,
+.privat-ud main {
+  position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  main {
+    position: static;
+  }
+}
+.ned {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+  font:
+    400 1.2rem/1 'Caveat Brush',
+    cursive;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.ned:focus-visible,
+.uk:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+.ned svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ned svg {
+    animation: ned-hop 1.6s ease-in-out infinite;
+  }
+}
+@keyframes ned-hop {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 0.25rem;
+  }
+}
+.snap-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-snap-align: start;
+}
+@media (hover: none) and (pointer: coarse) {
+  html.snap {
+    scroll-snap-type: y mandatory;
+  }
+  html.snap.glider {
+    scroll-snap-type: none;
+  }
+  html.snap .univers {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    scroll-margin-bottom: calc(5.5rem + max(0.75rem, env(safe-area-inset-bottom)));
+  }
+}
+.univers {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: 100%;
+  min-height: calc(100svh - 2.75rem);
+  margin: 0;
+  padding: 2rem max(1.25rem, calc((100% - 60rem) / 2)) 1.5rem;
+  text-align: center;
+  transition:
+    opacity 0.35s,
+    visibility 0.35s;
+}
+.univers::before {
+  content: '';
+  position: absolute;
+  inset: 0 -2.5rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--cream) 3rem,
+    var(--cream) calc(100% - 2rem),
+    transparent
+  );
+  z-index: -1;
+  pointer-events: none;
+}
+.disco .univers {
+  opacity: 0;
+  visibility: hidden;
+}
+.kort .univers,
+.in-space .univers {
+  visibility: hidden;
+}
+.univers h2 {
+  font:
+    400 clamp(2.4rem, 5vw, 3.4rem)/1 'Caveat Brush',
+    cursive;
+  color: var(--orange);
+}
+.univers > p {
+  margin: 0.5rem auto 0;
+  max-width: 34rem;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  text-wrap: balance;
+}
+.playing .univers,
+.privat-ind .univers {
+  opacity: 0;
+  visibility: hidden;
 }

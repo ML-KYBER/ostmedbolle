@@ -15,6 +15,8 @@ const API = '/api/nyhedsbrev.php',
   TICK_MS = 250,
   SEEN = 'bmo-nyhed-vist',
   JOINED = 'bmo-nyhed',
+  DECLINED = 'bmo-nyhed-nej',
+  DECLINE_MS = 183 * 24 * 3600 * 1000,
   NAME = /^\p{L}[\p{L}\p{M}'’ .-]{0,49}$/u;
 
 const TITLES = {
@@ -59,6 +61,8 @@ const seenThisSession = () => {
     return true;
   }
 };
+
+const declinedRecently = () => Date.now() - Number(storage.get(DECLINED) || 0) < DECLINE_MS;
 
 const markSeen = () => {
   try {
@@ -233,7 +237,11 @@ export function setupNewsletter() {
     },
     true,
   );
-  autoWanted = !seenThisSession() && storage.get(JOINED) !== '1';
+  query('.nyhed-aldrig').addEventListener('click', () => {
+    storage.set(DECLINED, String(Date.now()));
+    close();
+  });
+  autoWanted = !seenThisSession() && storage.get(JOINED) !== '1' && !declinedRecently();
   const code = /^#afmeld=([0-9a-f]{48})$/.exec(location.hash);
   if (code) {
     leaveCode = code[1];

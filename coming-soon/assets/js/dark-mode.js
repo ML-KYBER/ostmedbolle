@@ -127,6 +127,8 @@ const turnDayNight = async dark => {
     orb.remove();
     root.classList.remove('dusk', 'dawn');
     turning = false;
+    const saved = storage.get('bmo-mode') === 'dark';
+    if (saved !== root.classList.contains('dark')) applyMode(saved);
   }
 };
 

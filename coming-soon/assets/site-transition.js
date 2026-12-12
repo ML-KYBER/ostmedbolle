@@ -143,8 +143,12 @@
   });
   document.addEventListener('click', function (event) {
     var link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    if (!link) return;
+    var url = new URL(link.href, location.href);
+    if (url.origin !== OTHER) return;
+    url.searchParams.set('tema', html.classList.contains('dark') ? 'dark' : 'light');
+    link.href = url.href;
     if (
-      !link ||
       event.defaultPrevented ||
       event.button !== 0 ||
       event.metaKey ||
@@ -154,8 +158,6 @@
       calm.matches
     )
       return;
-    var url = new URL(link.href, location.href);
-    if (url.origin !== OTHER) return;
     event.preventDefault();
     if (html.classList.contains('ost-ud')) return;
     var box = link.getBoundingClientRect();
