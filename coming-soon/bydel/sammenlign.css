@@ -1,0 +1,149 @@
+.valg-raekke {
+  margin-top: 1.1rem;
+}
+.chip .prik {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.mod-udfald {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.2rem;
+}
+.forklaring {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  font-weight: 700;
+}
+.nogle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.prik {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.prik-a,
+.fyld-a {
+  background: var(--orange);
+  fill: var(--orange);
+}
+.prik-b,
+.fyld-b {
+  background: var(--cheese);
+  fill: var(--cheese);
+}
+.maaling {
+  padding: 0.7rem 0.9rem 0.8rem;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 1.1rem;
+}
+.maaling figcaption {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.linje {
+  display: grid;
+  grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr) 7rem;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+.linje-navn {
+  overflow: hidden;
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.linje-tal {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.foran {
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.stang {
+  display: block;
+  width: 100%;
+  height: 16px;
+  overflow: visible;
+}
+.stang .spor {
+  fill: var(--line);
+}
+.stang .fyld {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.mod-tabel summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.mod-tabel table {
+  width: 100%;
+  margin-top: 0.6rem;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+.mod-tabel th,
+.mod-tabel td {
+  padding: 0.35rem 0.5rem;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+.mod-tabel th:first-child {
+  text-align: left;
+}
+.del-raekke {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1rem;
+  margin-top: 1.2rem;
+}
+.del-tekst {
+  flex: 1 1 14rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 34rem) {
+  .linje {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.15rem;
+  }
+  .stang {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 34rem) {
+  .linje-tal {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.chip.chip-a {
+  background: var(--orange);
+}
+.chip.chip-b {
+  background: var(--cheese);
+}
+.chip-a .prik,
+.chip-b .prik {
+  background: var(--ink);
+}

@@ -1,0 +1,245 @@
+.kurver-sektion {
+  position: relative;
+  display: grid;
+  gap: 2.2rem;
+}
+.kurve {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  min-width: 0;
+}
+.kurve figcaption {
+  display: grid;
+  gap: 0.2rem;
+  color: var(--ink, #2b1d14);
+}
+.kurve figcaption strong {
+  font:
+    400 1.6rem/1.1 'Caveat Brush',
+    'DM Sans',
+    sans-serif;
+}
+.kurve figcaption span {
+  color: var(--ink-soft, #6b5a4c);
+  font-size: 0.92rem;
+  max-width: 42rem;
+}
+.kurve-flade {
+  min-width: 0;
+  width: 100%;
+}
+.kurve-flade svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.kurve-gitter {
+  stroke: var(--line, rgba(43, 29, 20, 0.18));
+  stroke-width: 1;
+}
+.kurve-median {
+  stroke: var(--ink, #2b1d14);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+  stroke-linecap: round;
+}
+.kurve-akse,
+.kurve-etiket,
+.kurve-vaerdi,
+.kurve-kvadrant {
+  fill: var(--ink, #2b1d14);
+  font:
+    400 12px 'DM Sans',
+    system-ui,
+    sans-serif;
+}
+.kurve-akse {
+  fill: var(--ink-soft, #6b5a4c);
+}
+.kurve-etiket,
+.kurve-vaerdi {
+  font-weight: 700;
+  font-size: 13px;
+}
+.kurve-lille {
+  font-size: 11px;
+}
+.kurve-dato {
+  font-size: 10px;
+}
+.kurve-navn {
+  fill: var(--ink, #2b1d14);
+  font-size: 13px;
+}
+.kurve-kvadrant {
+  font:
+    400 1.05rem 'Caveat Brush',
+    'DM Sans',
+    sans-serif;
+  fill: var(--ink-soft, #6b5a4c);
+}
+.kurve-linje {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kurve-bolle.kurve-linje {
+  stroke: var(--c-bolle, #e0501d);
+}
+.kurve-brod.kurve-linje {
+  stroke: var(--c-ref, #6b5a4c);
+  stroke-dasharray: 2 6;
+}
+.kurve-punkt {
+  stroke: var(--ink, #2b1d14);
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+.kurve-punkt.kurve-bolle {
+  fill: var(--c-bolle, #e0501d);
+}
+.kurve-punkt.kurve-brod {
+  fill: var(--paper, #fff9ee);
+}
+.kurve-mark {
+  outline: none;
+}
+.kurve-mark:focus-visible {
+  outline: 3px solid var(--ink, #2b1d14);
+  outline-offset: 2px;
+}
+.kurve .bolle {
+  fill: var(--orange, #ff632c);
+  stroke: var(--ink, #2b1d14);
+  stroke-width: 2;
+  cursor: pointer;
+}
+.kurve-bolle-link:hover .bolle,
+.kurve-bolle-link:focus .bolle {
+  fill: var(--cheese, #ffb43f);
+}
+.kurve-bjaelke {
+  fill: var(--cheese, #ffb43f);
+  stroke: var(--ink, #2b1d14);
+  stroke-width: 2;
+}
+.kurve-bjaelke.kurve-top {
+  fill: var(--orange, #ff632c);
+}
+.kurve-skygge {
+  fill: var(--ink, #2b1d14);
+}
+.kurve-soejle {
+  cursor: pointer;
+}
+.kurve-forklaring {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+}
+.kurve-forklaring li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.kurve-valg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.kurve-knap {
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 2px solid var(--ink, #2b1d14);
+  border-radius: 999px;
+  background: var(--paper, #fff9ee);
+  color: var(--ink, #2b1d14);
+  font-weight: 700;
+  cursor: pointer;
+}
+.kurve-knap[aria-pressed='true'] {
+  background: var(--orange, #ff632c);
+  color: var(--on, #2b1d14);
+  box-shadow: 3px 3px 0 var(--ink, #2b1d14);
+}
+.kurve-panelnet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 12rem));
+  justify-content: start;
+  gap: 1rem;
+}
+.kurve-panel {
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 2px solid var(--ink, #2b1d14);
+  border-radius: 14px;
+  background: var(--paper, #fff9ee);
+}
+.kurve-panel h3 {
+  margin: 0 0 0.2rem;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  text-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.kurve-tom {
+  margin: 0;
+  color: var(--ink-soft, #6b5a4c);
+}
+.kurve-tabel summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+.kurve-tabel table {
+  border-collapse: collapse;
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  width: 100%;
+}
+.kurve-tabel th,
+.kurve-tabel td {
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid var(--line, rgba(43, 29, 20, 0.18));
+  text-align: left;
+}
+.kurve-tip {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 0.1rem;
+  max-width: 14rem;
+  padding: 0.45rem 0.7rem;
+  border: 2px solid var(--ink, #2b1d14);
+  border-radius: 12px;
+  background: var(--paper, #fff9ee);
+  color: var(--ink, #2b1d14);
+  box-shadow: 3px 3px 0 var(--ink, #2b1d14);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+.kurve-tip[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kurve-knap {
+    transition: box-shadow 0.15s;
+  }
+}
+.kurve-kvadrant {
+  paint-order: stroke;
+  stroke: var(--cream, #f9f3e8);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}

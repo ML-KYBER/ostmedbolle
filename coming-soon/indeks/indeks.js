@@ -1,5 +1,5 @@
 import { steder } from '../kort/js/place-data.js';
-import { pricedVisits } from './visits.js';
+import { median, pricedVisits, quartile as kvartil } from './visits.js';
 import { priser, hentet } from './data.js?v=2';
 import { setupConsent } from '../assets/js/consent.js';
 
@@ -48,19 +48,6 @@ const dato = s =>
   );
 const og = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} og ${a.at(-1)}` : a[0]);
 const sorteret = a => [...a].sort((x, y) => x - y);
-const median = a => {
-  const s = sorteret(a),
-    n = s.length;
-  return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
-};
-const kvartil = (a, p) => {
-  const s = sorteret(a),
-    h = p * (s.length + 1),
-    lo = Math.floor(h);
-  if (lo < 1) return s[0];
-  if (lo >= s.length) return s[s.length - 1];
-  return s[lo - 1] + (h - lo) * (s[lo] - s[lo - 1]);
-};
 
 const alle = besog.map(b => b.pris);
 const N = alle.length;
@@ -679,4 +666,10 @@ document.addEventListener(
 );
 addEventListener('pageshow', e => {
   if (e.persisted) homeLink.style.viewTransitionName = '';
+});
+
+addEventListener('pagehide', () => {
+  try {
+    sessionStorage.setItem('bmo-historie', String(Date.now()));
+  } catch (e) {}
 });

@@ -9,6 +9,23 @@ const areaOf = place => {
   return null;
 };
 
+const sorted = values => [...values].sort((a, b) => a - b);
+
+export const median = values => {
+  const s = sorted(values),
+    n = s.length;
+  return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+};
+
+export const quartile = (values, p) => {
+  const s = sorted(values),
+    h = p * (s.length + 1),
+    lo = Math.floor(h);
+  if (lo < 1) return s[0];
+  if (lo >= s.length) return s[s.length - 1];
+  return s[lo - 1] + (h - lo) * (s[lo] - s[lo - 1]);
+};
+
 export const pricedVisits = places =>
   places
     .flatMap(place => {
