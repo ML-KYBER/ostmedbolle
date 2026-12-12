@@ -18,9 +18,10 @@ import {
   soundButton,
   statEl,
 } from './dom.js';
-import { heldKeys, loadedGames, plate, state } from './state.js';
+import { loadedGames, state } from './state.js';
 import { sound } from './sound.js';
-import { board, loadBoard, scoreApi } from './leaderboard.js';
+import { board, loadBoard } from './leaderboard.js';
+import { advanceRun, beginRun, createRun, dropRun, pauseRun } from './game-run.js';
 import { stopDisco } from './disco.js';
 import { GAME_TEXTS, finePointer } from './config.js';
 import { trustedHTML } from './trusted-types.js';
@@ -35,36 +36,25 @@ export function setLives(count) {
 }
 
 export function updateCombo() {
-  comboEl.hidden = !state.game || state.game.streak < 10;
+  comboEl.hidden = !(
+    state.gameId === 'fang' &&
+    state.game &&
+    state.game.game &&
+    state.game.game.streak >= 10
+  );
 }
 
 export function startGame(id) {
   track(`spil-${id}`);
   sound.init();
   if (state.gameModule) state.gameModule.stop();
+  dropRun(state.game);
   state.gameId = id;
-  state.gameModule = loadedGames[id] || null;
+  state.gameModule = loadedGames[id];
   state.mode = 'play';
   state.paused = false;
-  const game = (state.game = {
-    id,
-    t: 0,
-    next: 0.7,
-    score: 0,
-    lives: 3,
-    streak: 0,
-    slow: 0,
-    buns: [],
-    token: null,
-  });
-  scoreApi({ action: 'start', game: id })
-    .then(data => {
-      game.token = data.token;
-    })
-    .catch(() => {});
-  plate.x = state.width / 2;
-  plate.bump = 0;
-  plate.shake = 0;
+  const run = (state.game = createRun(id)),
+    view = state.gameModule;
   stopDisco();
   root.classList.add('playing');
   gameOverEl.hidden = true;
@@ -81,14 +71,38 @@ export function startGame(id) {
   hintEl.hidden = true;
   void hintEl.offsetWidth;
   hintEl.hidden = !GAME_TEXTS[id].hint;
-  if (state.gameModule) state.gameModule.start();
+  const head = {
+    w: Math.round(state.width),
+    h: Math.round(state.height),
+    top: Math.round(hud.getBoundingClientRect().bottom),
+  };
+  beginRun(run, head, (name, ...args) => {
+    if (state.game !== run || !run.game) return;
+    if (name === 'end') gameOver();
+    else if (view.effect) view.effect(name, ...args);
+  }).then(() => {
+    if (state.game !== run) return dropRun(run);
+    view.start(run.game);
+    if (state.paused) pauseRun(run, true);
+  });
+}
+
+export function advanceGame(dt) {
+  const run = state.game;
+  if (!run || !run.game || state.paused) return;
+  advanceRun(run, dt);
+  if (run.game.score !== run.shown) {
+    run.shown = run.game.score;
+    scoreEl.textContent = run.shown;
+  }
+  if (state.gameModule.update) state.gameModule.update(dt);
 }
 
 export function setPaused(on) {
   if (state.mode !== 'play' || state.paused === on) return;
   state.paused = on;
   pauseMenu.hidden = !on;
-  for (const key in heldKeys) delete heldKeys[key];
+  pauseRun(state.game, on);
   if (on) query('.go-on').focus({ preventScroll: true });
 }
 
@@ -98,16 +112,16 @@ export function gameOver() {
   sound.over();
   const meta = GAME_TEXTS[state.gameId],
     recordKey = `bmo-${state.gameId}-rekord`;
-  const best = +storage.get(recordKey) || 0,
-    isRecord = state.game.score > best;
-  if (isRecord) storage.set(recordKey, state.game.score);
+  const score = state.game.game.score,
+    best = +storage.get(recordKey) || 0,
+    isRecord = score > best;
+  if (isRecord) storage.set(recordKey, score);
+  scoreEl.textContent = score;
   resultLeadEl.textContent = meta.lead;
-  resultEl.textContent = `${state.game.score} ${state.game.score === 1 ? meta.one : meta.many}`;
+  resultEl.textContent = `${score} ${score === 1 ? meta.one : meta.many}`;
   bestEl.textContent =
-    isRecord && state.game.score > 0
-      ? 'Ny rekord!'
-      : `Din rekord: ${Math.max(best, state.game.score)}`;
-  scoreForm.hidden = state.game.score < 1;
+    isRecord && score > 0 ? 'Ny rekord!' : `Din rekord: ${Math.max(best, score)}`;
+  scoreForm.hidden = score < 1;
   savedMessage.hidden = true;
   nameInput.value = storage.get('bmo-navn') || '';
   board.mine = null;
@@ -120,18 +134,6 @@ export function gameOver() {
     if (finePointer)
       (scoreForm.hidden ? query('.again') : nameInput).focus({ preventScroll: true });
   }, 650);
-}
-
-export function loseLife() {
-  state.game.lives--;
-  state.game.streak = 0;
-  setLives(state.game.lives);
-  updateCombo();
-  sound.av();
-  livesEl.classList.remove('hit');
-  void livesEl.offsetWidth;
-  livesEl.classList.add('hit');
-  if (state.game.lives <= 0) gameOver();
 }
 
 const updateSoundButton = () => {

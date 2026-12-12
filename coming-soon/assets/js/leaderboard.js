@@ -2,10 +2,11 @@ import { SCORE_API } from './config.js';
 import { state } from './state.js';
 import { boardList, boardTabs, nameInput, saveButton, savedMessage, scoreForm } from './dom.js';
 import { storage } from './utils.js';
+import { submitRun } from './game-run.js';
 
 export const board = { tab: 'day', data: null, err: false, mine: null };
 
-export async function scoreApi(body) {
+export async function scoreApi(body, keepalive = false) {
   const response = await fetch(
     body ? SCORE_API : `${SCORE_API}?g=${state.gameId}`,
     body
@@ -13,6 +14,7 @@ export async function scoreApi(body) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
+          keepalive,
         }
       : { cache: 'no-store' },
   );
@@ -99,17 +101,14 @@ export function setupLeaderboard() {
       nameInput.focus();
       return;
     }
-    if (!state.game || !state.game.token) {
-      showSaved('Scoren kunne ikke gemmes. Prøv igen.');
-      return;
-    }
-    const game = state.game;
+    if (!state.game) return;
+    const run = state.game;
     saveButton.disabled = true;
-    scoreApi({ action: 'submit', game: game.id, token: game.token, name, score: game.score })
+    submitRun(run, name)
       .then(data => {
         storage.set('bmo-navn', name);
-        game.token = null;
-        board.mine = { n: name, s: game.score };
+        run.token = null;
+        board.mine = { n: name, s: data.score };
         board.data = data;
         board.tab = 'day';
         scoreForm.hidden = true;
@@ -122,7 +121,13 @@ export function setupLeaderboard() {
             name: 'De bogstaver går ikke. Prøv nogle andre.',
             rate: 'Rolig nu. Prøv igen om lidt.',
             score: 'Den score tror serveren ikke på.',
+            hurtig: 'Den score tror serveren ikke på.',
+            pause: 'Den score tror serveren ikke på.',
             token: 'Spillet er for gammelt til listen. Spil igen.',
+            offline: 'Spillet startede uden forbindelse, så scoren kan ikke gemmes.',
+            sen: 'Forbindelsen var for langsom til listen. Spil igen.',
+            pauser: 'For mange pauser til listen. Spil igen.',
+            version: 'Spillet er opdateret. Genindlæs siden.',
           }[err.code] || 'Scoren kunne ikke gemmes. Prøv igen.',
         );
       })

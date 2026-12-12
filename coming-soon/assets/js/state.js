@@ -8,7 +8,6 @@ export const state = {
   gameId: 'fang',
   gameModule: null,
   paused: false,
-  drag: null,
   inlinePanel: null,
   keyboardUsed: false,
   panelTimer: 0,
@@ -19,10 +18,6 @@ export const state = {
   introFullscreen: false,
   themeColor: '',
 };
-
-export const heldKeys = {};
-
-export const plate = { x: 0, y: 0, w: 140, bump: 0, shake: 0 };
 
 export const disco = {
   on: false,

@@ -1,4 +1,4 @@
-window.bmoSpil.vende = kit => {
+window.bmoSpil.vende = (kit, sim) => {
   const { snd: sound, stage, clamp, html } = kit;
   const svgIcon = paths =>
     `<svg viewBox="0 0 64 64" fill="none" stroke="#2B1D14" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${paths}</svg>`;
@@ -54,24 +54,16 @@ window.bmoSpil.vende = kit => {
     ],
     ['BMO-logoet', '<img src="assets/bmo-logo.webp" alt="" class="vk-logo">'],
   ];
-  const ROUNDS = [
-    [6, 50],
-    [8, 70],
-    [10, 90],
-  ];
-  let game = null;
-
-  const shuffle = items => {
-    for (let i = items.length - 1; i > 0; i--) {
-      const j = (Math.random() * (i + 1)) | 0;
-      [items[i], items[j]] = [items[j], items[i]];
-    }
-    return items;
-  };
+  const ROUNDS = sim.ROUNDS;
+  let game = null,
+    grid = null,
+    buttons = [],
+    drawn = [];
+  const view = { cols: 3, mid: 0, shown: -1, deal: 0, revealed: false };
 
   const fitGrid = () => {
-    if (!game || !game.cards.length) return;
-    const count = game.cards.length,
+    if (!game || !buttons.length) return;
+    const count = buttons.length,
       landscape = kit.W > kit.H;
     const [cols, rows] =
       count === 12
@@ -99,20 +91,20 @@ window.bmoSpil.vende = kit => {
     );
     const gridWidth = cols * size + (cols - 1) * gap,
       gridHeight = rows * size + (rows - 1) * gap;
-    game.grid.style.left = `${Math.round((kit.W - gridWidth) / 2)}px`;
-    game.grid.style.top = `${Math.round(top + (areaHeight - gridHeight) / 2)}px`;
-    game.grid.style.setProperty('--n', cols);
-    game.grid.style.setProperty('--s', `${size}px`);
-    game.grid.style.setProperty('--g', `${gap}px`);
-    game.cols = cols;
-    game.mid = top + areaHeight / 2;
+    grid.style.left = `${Math.round((kit.W - gridWidth) / 2)}px`;
+    grid.style.top = `${Math.round(top + (areaHeight - gridHeight) / 2)}px`;
+    grid.style.setProperty('--n', cols);
+    grid.style.setProperty('--s', `${size}px`);
+    grid.style.setProperty('--g', `${gap}px`);
+    view.cols = cols;
+    view.mid = top + areaHeight / 2;
   };
 
   const showMessage = text => {
     const el = document.createElement('p');
     el.className = 'vs-msg';
     el.textContent = text;
-    el.style.top = `${game.mid}px`;
+    el.style.top = `${view.mid}px`;
     el.addEventListener('animationend', () => el.remove());
     stage.append(el);
   };
@@ -128,85 +120,7 @@ window.bmoSpil.vende = kit => {
     stage.append(popup);
   };
 
-  const hideMismatch = () => {
-    if (!game.bad) return;
-    clearTimeout(game.badT);
-    for (const card of game.bad) {
-      card.classList.remove('up', 'no');
-      card.setAttribute('aria-label', 'Skjult kort');
-    }
-    game.bad = null;
-  };
-
-  const clearRound = () => {
-    game.wait = true;
-    const bonus = Math.ceil(game.time) * 2,
-      current = game;
-    game.score += bonus;
-    kit.score(game.score);
-    sound.combo();
-    setTimeout(() => {
-      if (game !== current) return;
-      if (game.round < ROUNDS.length - 1) {
-        showMessage(`Klaret! +${bonus}`);
-        setTimeout(() => {
-          if (game === current) {
-            game.round++;
-            dealRound();
-          }
-        }, 1300);
-      } else {
-        game.done = true;
-        showMessage('Alle runder klaret!');
-        sound.gold();
-        setTimeout(() => {
-          if (game === current) kit.end();
-        }, 1700);
-      }
-    }, 450);
-  };
-
-  const flipCard = card => {
-    if (!game || game.wait || game.done || card.classList.contains('ok')) return;
-    if (game.bad) {
-      const wasMismatch = game.bad.includes(card);
-      hideMismatch();
-      if (wasMismatch) return;
-    }
-    if (card.classList.contains('up')) return;
-    card.classList.add('up');
-    card.setAttribute('aria-label', MOTIFS[card.dataset.m][0]);
-    sound.tone('triangle', 520, 700, 0.08, 0.12);
-    game.open.push(card);
-    if (game.open.length < 2) return;
-    const [first, second] = game.open;
-    game.open = [];
-    if (first.dataset.m === second.dataset.m) {
-      game.streak++;
-      const points = 10 + 5 * (game.streak - 1);
-      game.score += points;
-      kit.score(game.score);
-      for (const card of [first, second]) {
-        card.classList.add('ok');
-        card.setAttribute('aria-label', `${MOTIFS[card.dataset.m][0]}, fundet`);
-      }
-      floatPoints(second, `+${points}`);
-      sound.gold();
-      if (--game.left === 0) clearRound();
-    } else {
-      game.streak = 0;
-      game.bad = [first, second];
-      first.classList.add('no');
-      second.classList.add('no');
-      sound.tone('sine', 240, 170, 0.2, 0.14, 0.35);
-      const current = game;
-      game.badT = setTimeout(() => {
-        if (game === current) hideMismatch();
-      }, 1100);
-    }
-  };
-
-  const makeCard = motif => {
+  const makeCard = (motif, index) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'vk';
@@ -215,79 +129,94 @@ window.bmoSpil.vende = kit => {
     button.innerHTML = html(
       `<span class="vk-in"><span class="vk-b"></span><span class="vk-f">${MOTIFS[motif][1]}</span></span>`,
     );
-    button.addEventListener('click', () => flipCard(button));
+    button.addEventListener('click', () => kit.input('f', index));
     return button;
   };
 
   const dealRound = () => {
-    const [pairs, seconds] = ROUNDS[game.round],
-      motifIds = shuffle(MOTIFS.map((_, i) => i)).slice(0, pairs);
-    game.cards = shuffle([...motifIds, ...motifIds]).map(makeCard);
-    game.grid.replaceChildren(...game.cards);
-    game.left = pairs;
-    game.time = seconds;
-    game.shown = -1;
-    game.open = [];
-    game.bad = null;
-    game.streak = 0;
-    game.wait = false;
+    buttons = game.cards.map((card, i) => makeCard(card.m, i));
+    drawn = buttons.map(() => '');
+    grid.replaceChildren(...buttons);
+    view.deal = game.deal;
+    view.shown = -1;
+    view.revealed = false;
     fitGrid();
     showMessage(`Runde ${game.round + 1} af ${ROUNDS.length}`);
-    if (kit.fine) game.cards[0].focus({ preventScroll: true });
+    if (kit.fine) buttons[0].focus({ preventScroll: true });
   };
 
-  const timeUp = () => {
-    game.done = true;
-    hideMismatch();
-    for (const card of game.cards) if (!card.classList.contains('ok')) card.classList.add('up');
-    showMessage('Tiden er gået');
-    const current = game;
-    setTimeout(() => {
-      if (game === current) kit.end();
-    }, 1700);
+  const syncCards = () => {
+    game.cards.forEach((card, i) => {
+      const bad = !!game.bad && game.bad.includes(i),
+        up = card.up || card.ok || view.revealed,
+        look = `${up}${card.ok}${bad}`;
+      if (drawn[i] === look) return;
+      drawn[i] = look;
+      const button = buttons[i];
+      button.classList.toggle('up', up);
+      button.classList.toggle('ok', card.ok);
+      button.classList.toggle('no', bad);
+      const name = MOTIFS[card.m][0];
+      button.setAttribute(
+        'aria-label',
+        card.ok ? `${name}, fundet` : card.up ? name : 'Skjult kort',
+      );
+    });
+  };
+
+  const effect = (name, a, b) => {
+    if (name === 'deal') dealRound();
+    else if (name === 'flip') sound.tone('triangle', 520, 700, 0.08, 0.12);
+    else if (name === 'match') {
+      syncCards();
+      floatPoints(buttons[a], `+${b}`);
+      sound.gold();
+    } else if (name === 'mismatch') sound.tone('sine', 240, 170, 0.2, 0.14, 0.35);
+    else if (name === 'clear') sound.combo();
+    else if (name === 'cleared') showMessage(`Klaret! +${a}`);
+    else if (name === 'allDone') {
+      showMessage('Alle runder klaret!');
+      sound.gold();
+    } else if (name === 'timeUp') {
+      view.revealed = true;
+      showMessage('Tiden er gået');
+    }
   };
 
   return {
-    start() {
-      game = {
-        round: 0,
-        score: 0,
-        grid: document.createElement('div'),
-        cards: [],
-        open: [],
-        bad: null,
-        cols: 3,
-        mid: 0,
-        time: 0,
-        shown: -1,
-      };
-      game.grid.className = 'vs';
-      stage.replaceChildren(game.grid);
+    start(state) {
+      game = state;
+      grid = document.createElement('div');
+      grid.className = 'vs';
+      stage.replaceChildren(grid);
       stage.hidden = false;
       dealRound();
     },
     stop() {
-      if (game) clearTimeout(game.badT);
       game = null;
+      grid = null;
+      buttons = [];
       stage.replaceChildren();
       stage.hidden = true;
     },
-    update(dt) {
+    effect,
+    update() {
       if (!game || game.wait || game.done) return;
-      game.time = Math.max(0, game.time - dt);
       const t = Math.ceil(game.time);
-      if (t !== game.shown) {
-        game.shown = t;
+      if (t !== view.shown) {
+        view.shown = t;
         kit.stat(`${(t / 60) | 0}:${String(t % 60).padStart(2, '0')}`, t <= 10);
         if (t <= 5 && t > 0) sound.tone('square', 880, 880, 0.05, 0.05);
       }
-      if (game.time <= 0) timeUp();
+    },
+    draw() {
+      if (game && view.deal === game.deal) syncCards();
     },
     resize: fitGrid,
-    key(key) {
-      if (!game) return;
-      const i = game.cards.indexOf(document.activeElement),
-        cols = game.cols;
+    key(key, down) {
+      if (!game || !down) return;
+      const i = buttons.indexOf(document.activeElement),
+        cols = view.cols;
       const move = {
         ArrowLeft: -1,
         a: -1,
@@ -299,10 +228,10 @@ window.bmoSpil.vende = kit => {
         s: cols,
       }[key];
       if (move !== undefined) {
-        game.cards[i < 0 ? 0 : clamp(i + move, 0, game.cards.length - 1)].focus();
+        buttons[i < 0 ? 0 : clamp(i + move, 0, buttons.length - 1)].focus();
         return;
       }
-      if (key === ' ' && i >= 0) flipCard(game.cards[i]);
+      if (key === ' ' && i >= 0) kit.input('f', i);
     },
   };
 };

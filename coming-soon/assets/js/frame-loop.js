@@ -1,6 +1,5 @@
-import { disco, plate, state } from './state.js';
+import { disco, state } from './state.js';
 import { ctx, lightsCanvas, playButton, rainCanvas, root } from './dom.js';
-import { clamp } from './utils.js';
 import {
   bakeSprite,
   bunSprites,
@@ -12,22 +11,30 @@ import {
 import { ambientBuns, fillAmbientBuns, respawnAmbientBun } from './ambient-buns.js';
 import { fitDiscoBalls, updateDisco } from './disco.js';
 import { reducedMotion } from './config.js';
-import { drawPlate, drawSmoke, drawSparkles, updateCatchGame } from './catch-game.js';
+import { advanceGame } from './game-session.js';
 import { crumbs, popups } from './particles.js';
 import { drawBall, drawFloor } from './disco-scene.js';
 
 let lastTime = 0,
-  ambientAlpha = 1;
+  ambientAlpha = 1,
+  painted = false;
+
+const settled = () =>
+  reducedMotion &&
+  !disco.on &&
+  !state.game &&
+  !crumbs.length &&
+  !popups.length &&
+  Math.abs(ambientAlpha - (state.mode === 'idle' ? 1 : 0)) < 0.005 &&
+  ambientBuns.every(bun => !bun.pop && !bun.die);
 
 export function resize() {
+  painted = false;
   state.width = innerWidth;
   state.height = innerHeight;
   state.pixelRatio = Math.min(2, devicePixelRatio || 1);
   rainCanvas.width = Math.round(state.width * state.pixelRatio);
   rainCanvas.height = Math.round(state.height * state.pixelRatio);
-  plate.w = clamp(state.width * 0.3, 118, 170);
-  plate.y = state.height - Math.max(70, state.height * 0.11);
-  plate.x = clamp(plate.x || state.width / 2, plate.w / 2, state.width - plate.w / 2);
   if (bunSprites.length) fillAmbientBuns();
   lightsCanvas.width = state.width;
   lightsCanvas.height = state.height;
@@ -37,10 +44,15 @@ export function resize() {
 
 function frame(t) {
   state.now = t;
-  const dt = Math.min(0.05, (t - lastTime) / 1000 || 0);
+  const elapsed = (t - lastTime) / 1000 || 0,
+    dt = Math.min(0.05, elapsed);
   lastTime = t;
   if (state.introFullscreen || root.classList.contains('kort')) {
     requestAnimationFrame(frame);
+    return;
+  }
+  if (painted && settled()) {
+    setTimeout(() => requestAnimationFrame(frame), 100);
     return;
   }
   ambientAlpha += ((state.mode === 'idle' ? 1 : 0) - ambientAlpha) * Math.min(1, dt * 6);
@@ -57,8 +69,7 @@ function frame(t) {
     if (bun.y - bun.w > state.height) respawnAmbientBun(bun, true);
   }
   if (disco.on) updateDisco(t);
-  if (state.game && !state.gameModule && !state.paused) updateCatchGame(dt);
-  if (state.gameModule && !state.paused) state.gameModule.update(dt);
+  if (state.game) advanceGame(Math.min(0.1, elapsed));
   for (const crumb of crumbs) {
     crumb.t += dt;
     crumb.vy += 900 * dt;
@@ -89,30 +100,7 @@ function frame(t) {
         swing * 0.35,
       );
     }
-  if (state.game && !state.gameModule) {
-    if (state.game.slow > 0) {
-      const glow = ctx.createRadialGradient(
-        state.width / 2,
-        state.height / 2,
-        Math.min(state.width, state.height) * 0.3,
-        state.width / 2,
-        state.height / 2,
-        Math.max(state.width, state.height) * 0.75,
-      );
-      glow.addColorStop(0, 'rgba(255,196,40,0)');
-      glow.addColorStop(1, `rgba(255,196,40,${(Math.min(1, state.game.slow) * 0.35).toFixed(3)})`);
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, state.width, state.height);
-    }
-    drawPlate();
-    for (const bun of state.game.buns) {
-      const life = bun.st === 1 ? 1 - bun.t / 0.3 : 1;
-      drawBun(bun, life, bun.kind === 1 && bun.st === 1 ? life : 1);
-      if (bun.kind === 1 && bun.st !== 1) drawSmoke(bun);
-      if (bun.kind === 2 && bun.st === 0) drawSparkles(bun);
-    }
-  }
-  if (state.gameModule && state.gameModule.draw) state.gameModule.draw();
+  if (state.gameModule && state.game && state.game.game) state.gameModule.draw();
   for (const crumb of crumbs) {
     ctx.save();
     ctx.globalAlpha = 1 - crumb.t / crumb.l;
@@ -135,6 +123,7 @@ function frame(t) {
     ctx.fillText(popup.txt, popup.x, y);
   }
   ctx.globalAlpha = 1;
+  painted = settled();
   requestAnimationFrame(frame);
 }
 

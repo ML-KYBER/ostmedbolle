@@ -17,13 +17,14 @@ import { storage } from './utils.js';
 import { closePanel, openPanel, showPanel } from './menus.js';
 import { setPaused, startGame } from './game-session.js';
 import { loadGame } from './game-loader.js';
+import { dropRun } from './game-run.js';
 
 export function leaveGame() {
   if (state.gameModule) state.gameModule.stop();
+  dropRun(state.game);
   state.mode = 'idle';
   state.game = null;
   state.gameModule = null;
-  state.drag = null;
   state.paused = false;
   root.classList.remove('playing');
   hud.hidden = true;

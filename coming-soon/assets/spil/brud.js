@@ -1,325 +1,77 @@
-window.bmoSpil.brud = kit => {
+window.bmoSpil.brud = (kit, sim) => {
   const { ctx, snd: sound, R: random, clamp, INK } = kit;
-  const BALL_RADIUS = 9;
-  const LEVELS = [
-    ['11111111', '11111111', '22222222', '11111111', '11111111'],
-    ['...22...', '..2112..', '.211112.', '21111112', '22222222'],
-    ['111..2...2..11.', '1..1.22.22.1..1', '111..2.2.2.1..1', '1..1.2...2.1..1', '111..2...2..11.'],
-    ['2.2.2.2.', '.1.1.1.1', '1.1.1.1.', '.2.2.2.2', '1.1.1.1.', '33....33'],
-    ['.22...22.', '2112.2112', '211111112', '.2111112.', '..21112..', '...212...', '....2....'],
-  ];
-  const BRICK_KINDS = {
-    1: { hp: 1, col: '#FFD54A', pts: 10 },
-    2: { hp: 2, col: '#FFB43F', pts: 15 },
-    3: { hp: Infinity, col: '#5A4636', pts: 0 },
-  };
-  const POWER_UPS = ['bred', 'bred', 'tre', 'tre', 'ro', 'ro', 'liv'];
+  const { BALL_RADIUS } = sim;
+  const BRICK_COLORS = { 1: '#FFD54A', 2: '#FFB43F', 3: '#5A4636' };
   const POWER_UP_COLORS = { bred: '#FFD54A', tre: '#FF632C', ro: '#FFF9EE', liv: '#FFB43F' };
+  const POWER_UP_TEXTS = {
+    bred: 'Bred tallerken!',
+    ro: 'Ro på!',
+    liv: '+1 liv',
+    tre: 'Tre boller!',
+  };
+  const KEYS = { ArrowLeft: 0, ArrowRight: 1, a: 2, d: 3 };
   let game = null,
     drag = null;
+  const view = { sc: 1, fx: 0, fy: 0 };
 
   const fitView = () => {
     const top = kit.top + 8,
       areaHeight = kit.H - top - 14,
       areaWidth = kit.W - 16;
-    game.sc = Math.min(areaWidth / game.fw, areaHeight / game.fh);
-    game.fx = (kit.W - game.fw * game.sc) / 2;
-    game.fy = top + (areaHeight - game.fh * game.sc) / 2;
+    view.sc = Math.min(areaWidth / game.fw, areaHeight / game.fh);
+    view.fx = (kit.W - game.fw * view.sc) / 2;
+    view.fy = top + (areaHeight - game.fh * view.sc) / 2;
   };
-  const fieldSize = () => ((kit.W - 16) / (kit.H - kit.top - 22) > 1.15 ? [600, 420] : [400, 600]);
-  const toScreenX = x => game.fx + x * game.sc,
-    toScreenY = y => game.fy + y * game.sc;
-  const ballSpeed = () =>
-    game.base * (game.slow > 0 ? 0.7 : 1) * (1 + Math.min(0.35, game.hits * 0.012));
+  const toScreenX = x => view.fx + x * view.sc,
+    toScreenY = y => view.fy + y * view.sc;
 
-  const resetBalls = () => {
-    game.balls = [
-      {
-        x: game.pad.x,
-        y: game.py - 6 - BALL_RADIUS,
-        vx: 0,
-        vy: 0,
-        stuck: true,
-        spin: 0,
-        s: random(0, 6) | 0,
-      },
-    ];
-    game.wide = 0;
-    game.slow = 0;
-    game.pows = [];
-    game.chain = 0;
-  };
-
-  const buildLevel = () => {
-    const rows = LEVELS[game.lv % LEVELS.length],
-      cols = rows[0].length,
-      gap = 4,
-      brickWidth = (game.fw - 28 - gap * (cols - 1)) / cols,
-      brickHeight = cols > 10 ? 14 : 17;
-    game.bricks = [];
-    rows.forEach((row, j) =>
-      [...row].forEach((cell, i) => {
-        if (cell === '.') return;
-        const kind = +cell;
-        game.bricks.push({
-          x: 14 + i * (brickWidth + gap),
-          y: 64 + j * (brickHeight + gap),
-          w: brickWidth,
-          h: brickHeight,
-          t: kind,
-          hp: BRICK_KINDS[kind].hp,
-          hit: 0,
-          dead: false,
-        });
-      }),
-    );
-    game.left = game.bricks.filter(brick => brick.t !== 3).length;
-    game.base = (Math.min(520, 300 + game.lv * 28) * game.fh) / 600;
-    game.hits = 0;
-    resetBalls();
-    if (game.lv) kit.pop(kit.W / 2, toScreenY(game.fh * 0.5), `Bane ${game.lv + 1}`);
-  };
-
-  const launch = () => {
-    if (!game || game.dead || game.wait > 0) return;
-    for (const ball of game.balls) {
-      if (!ball.stuck) continue;
-      const angle = random(-0.35, 0.35),
-        speed = ballSpeed();
-      ball.vx = Math.sin(angle) * speed;
-      ball.vy = -Math.cos(angle) * speed;
-      ball.stuck = false;
-      sound.plop(0.3);
-    }
-  };
-
-  const grantPowerUp = (type, x) => {
-    const popX = toScreenX(x),
-      popY = toScreenY(game.py) - 34;
-    if (type === 'bred') {
-      game.wide = 12;
-      kit.pop(popX, popY, 'Bred tallerken!', '#C98A00');
-    } else if (type === 'ro') {
-      game.slow = 10;
-      kit.pop(popX, popY, 'Ro på!', '#C98A00');
-    } else if (type === 'liv') {
-      game.lives = Math.min(5, game.lives + 1);
-      kit.lives(game.lives);
-      kit.pop(popX, popY, '+1 liv', '#C98A00');
-    } else {
-      const source = game.balls.find(ball => !ball.stuck) || game.balls[0];
-      for (const spread of [-0.45, 0.45]) {
-        if (game.balls.length >= 6) break;
-        const speed = Math.hypot(source.vx, source.vy) || ballSpeed(),
-          angle = Math.atan2(source.vx, -source.vy) + spread;
-        game.balls.push({
-          x: source.x,
-          y: source.y,
-          vx: Math.sin(angle) * speed,
-          vy: -Math.cos(angle) * speed,
-          stuck: source.stuck,
-          spin: 0,
-          s: random(0, 6) | 0,
-        });
-      }
-      kit.pop(popX, popY, 'Tre boller!', '#C98A00');
-    }
-    sound.gold();
-  };
-
-  const levelCleared = () => {
-    const bonus = 100 * (game.lv + 1);
-    game.score += bonus;
-    kit.score(game.score);
-    kit.pop(kit.W / 2, toScreenY(game.fh * 0.45), `Bane klaret! +${bonus}`);
-    kit.burst(
-      kit.W / 2,
-      toScreenY(game.fh * 0.45),
-      30,
-      ['#FFD54A', '#FFB43F', '#FF632C', '#FFF1B8'],
-      1.4,
-    );
-    sound.combo();
-    game.wait = 1.5;
-  };
-
-  const hitBrick = brick => {
-    brick.hit = 1;
-    if (brick.t === 3) {
-      sound.tone('square', 300, 280, 0.05, 0.05);
-      return;
-    }
-    brick.hp--;
-    game.chain++;
-    const points = BRICK_KINDS[brick.t].pts + Math.min(20, (game.chain - 1) * 2),
-      centerX = toScreenX(brick.x + brick.w / 2),
-      centerY = toScreenY(brick.y + brick.h / 2);
-    game.score += points;
-    kit.score(game.score);
-    if (brick.hp > 0) {
+  const effect = (name, a, b, c) => {
+    if (name === 'level') kit.pop(kit.W / 2, toScreenY(game.fh * 0.5), `Bane ${a + 1}`);
+    else if (name === 'launch') sound.plop(0.3);
+    else if (name === 'power') {
+      if (a === 'liv') kit.lives(c);
+      kit.pop(toScreenX(b), toScreenY(game.py) - 34, POWER_UP_TEXTS[a], '#C98A00');
+      sound.gold();
+    } else if (name === 'cleared') {
+      kit.pop(kit.W / 2, toScreenY(game.fh * 0.45), `Bane klaret! +${a}`);
+      kit.burst(
+        kit.W / 2,
+        toScreenY(game.fh * 0.45),
+        30,
+        ['#FFD54A', '#FFB43F', '#FF632C', '#FFF1B8'],
+        1.4,
+      );
+      sound.combo();
+    } else if (name === 'steel') sound.tone('square', 300, 280, 0.05, 0.05);
+    else if (name === 'crack') {
       sound.tone('triangle', 500, 420, 0.07, 0.12);
-      kit.burst(centerX, centerY, 4, ['#FFB43F', '#E8A21A'], 0.4);
-      return;
+      kit.burst(toScreenX(a.x + a.w / 2), toScreenY(a.y + a.h / 2), 4, ['#FFB43F', '#E8A21A'], 0.4);
+    } else if (name === 'smash') {
+      const centerX = toScreenX(a.x + a.w / 2),
+        centerY = toScreenY(a.y + a.h / 2);
+      kit.burst(
+        centerX,
+        centerY,
+        12,
+        a.t === 2 ? ['#FFB43F', '#E8A21A', '#FFD54A'] : ['#FFD54A', '#FFF1B8', '#FFB43F'],
+        0.7,
+      );
+      sound.crunch();
+      if (b >= 4 && b % 2 === 0) kit.pop(centerX, centerY - 10, `Kæde ×${b}`);
+    } else if (name === 'pad') sound.plop(0.35);
+    else if (name === 'lost') {
+      kit.lives(a);
+      kit.hit();
+      sound.av();
+      kit.pop(toScreenX(game.pad.x), toScreenY(game.py) - 40, 'Øv!');
     }
-    brick.dead = true;
-    game.left--;
-    kit.burst(
-      centerX,
-      centerY,
-      12,
-      brick.t === 2 ? ['#FFB43F', '#E8A21A', '#FFD54A'] : ['#FFD54A', '#FFF1B8', '#FFB43F'],
-      0.7,
-    );
-    sound.crunch();
-    if (game.chain >= 4 && game.chain % 2 === 0)
-      kit.pop(centerX, centerY - 10, `Kæde ×${game.chain}`);
-    if (Math.random() < 0.13 && game.pows.length < 3)
-      game.pows.push({
-        x: brick.x + brick.w / 2,
-        y: brick.y + brick.h / 2,
-        t: kit.pick(POWER_UPS),
-        r: 0,
-      });
-    if (game.left === 0) levelCleared();
-  };
-
-  const collide = ball => {
-    if (ball.x < BALL_RADIUS) {
-      ball.x = BALL_RADIUS;
-      ball.vx = Math.abs(ball.vx);
-    } else if (ball.x > game.fw - BALL_RADIUS) {
-      ball.x = game.fw - BALL_RADIUS;
-      ball.vx = -Math.abs(ball.vx);
-    }
-    if (ball.y < BALL_RADIUS) {
-      ball.y = BALL_RADIUS;
-      ball.vy = Math.abs(ball.vy);
-    }
-    const pad = game.pad;
-    if (
-      ball.vy > 0 &&
-      ball.y + BALL_RADIUS >= game.py - 6 &&
-      ball.y + BALL_RADIUS <= game.py + 10 &&
-      Math.abs(ball.x - pad.x) <= pad.w / 2 + BALL_RADIUS * 0.7
-    ) {
-      const angle = clamp((ball.x - pad.x) / (pad.w / 2), -1, 1) * 1.05,
-        speed = ballSpeed();
-      ball.vx = Math.sin(angle) * speed;
-      ball.vy = -Math.cos(angle) * speed;
-      ball.y = game.py - 6 - BALL_RADIUS;
-      game.hits++;
-      game.chain = 0;
-      pad.bump = 1;
-      sound.plop(0.35);
-      return;
-    }
-    for (const brick of game.bricks) {
-      if (brick.dead) continue;
-      const nearX = clamp(ball.x, brick.x, brick.x + brick.w),
-        nearY = clamp(ball.y, brick.y, brick.y + brick.h),
-        dx = ball.x - nearX,
-        dy = ball.y - nearY;
-      if (dx * dx + dy * dy > BALL_RADIUS * BALL_RADIUS) continue;
-      if (!dx && !dy) ball.vy = -ball.vy;
-      else if (Math.abs(dx) > Math.abs(dy)) {
-        ball.vx = dx > 0 ? Math.abs(ball.vx) : -Math.abs(ball.vx);
-        ball.x = nearX + Math.sign(dx) * BALL_RADIUS;
-      } else {
-        ball.vy = dy > 0 ? Math.abs(ball.vy) : -Math.abs(ball.vy);
-        ball.y = nearY + Math.sign(dy) * BALL_RADIUS;
-      }
-      hitBrick(brick);
-      return;
-    }
-  };
-
-  const loseLife = () => {
-    game.lives--;
-    kit.lives(game.lives);
-    kit.hit();
-    sound.av();
-    kit.pop(toScreenX(game.pad.x), toScreenY(game.py) - 40, 'Øv!');
-    if (game.lives <= 0) {
-      game.dead = 0.001;
-      game.pows = [];
-      return;
-    }
-    resetBalls();
-  };
-
-  const update = dt => {
-    if (!game) return;
-    const pad = game.pad;
-    pad.bump = Math.max(0, pad.bump - dt * 5);
-    game.wide = Math.max(0, game.wide - dt);
-    game.slow = Math.max(0, game.slow - dt);
-    pad.w += ((game.wide > 0 ? 1.5 : 1) * game.pw - pad.w) * Math.min(1, dt * 8);
-    game.t += dt;
-    for (const brick of game.bricks) brick.hit = Math.max(0, brick.hit - dt * 4);
-    if (game.dead) {
-      game.dead += dt;
-      if (game.dead > 0.9 && !game.done) {
-        game.done = true;
-        kit.end();
-      }
-      return;
-    }
-    if (game.wait > 0) {
-      game.wait -= dt;
-      if (game.wait <= 0) {
-        game.lv++;
-        buildLevel();
-      }
-      return;
-    }
-    const direction =
-      (kit.keys.ArrowRight || kit.keys.d ? 1 : 0) - (kit.keys.ArrowLeft || kit.keys.a ? 1 : 0);
-    pad.x = clamp(pad.x + direction * 1.3 * game.fw * dt, pad.w / 2 + 4, game.fw - pad.w / 2 - 4);
-    const speed = ballSpeed();
-    for (const ball of game.balls) {
-      if (ball.stuck) {
-        ball.x = pad.x;
-        ball.y = game.py - 6 - BALL_RADIUS;
-        continue;
-      }
-      const currentSpeed = Math.hypot(ball.vx, ball.vy) || 1;
-      ball.vx *= speed / currentSpeed;
-      ball.vy *= speed / currentSpeed;
-      if (Math.abs(ball.vy) < speed * 0.28) {
-        ball.vy = (ball.vy < 0 ? -1 : 1) * speed * 0.28;
-        ball.vx = (ball.vx < 0 ? -1 : 1) * Math.sqrt(speed * speed - ball.vy * ball.vy);
-      }
-      const steps = Math.ceil((speed * dt) / 4);
-      for (let i = 0; i < steps && !ball.out && !(game.wait > 0); i++) {
-        ball.x += (ball.vx * dt) / steps;
-        ball.y += (ball.vy * dt) / steps;
-        collide(ball);
-        if (ball.y - BALL_RADIUS > game.fh) ball.out = true;
-      }
-      ball.spin += ball.vx * dt * 0.02;
-    }
-    game.balls = game.balls.filter(ball => !ball.out);
-    for (const powerUp of game.pows) {
-      powerUp.y += 120 * dt;
-      powerUp.r += dt * 3;
-      if (
-        powerUp.y + 14 >= game.py - 8 &&
-        powerUp.y - 14 <= game.py + 8 &&
-        Math.abs(powerUp.x - pad.x) <= pad.w / 2 + 12
-      ) {
-        powerUp.got = true;
-        grantPowerUp(powerUp.t, powerUp.x);
-      } else if (powerUp.y > game.fh + 20) powerUp.got = true;
-    }
-    game.pows = game.pows.filter(powerUp => !powerUp.got);
-    if (!game.balls.length && !(game.wait > 0)) loseLife();
   };
 
   const drawField = () => {
     const x = toScreenX(0),
       y = toScreenY(0),
-      w = game.fw * game.sc,
-      h = game.fh * game.sc,
+      w = game.fw * view.sc,
+      h = game.fh * view.sc,
       corner = 16;
     ctx.fillStyle = INK;
     ctx.beginPath();
@@ -332,7 +84,7 @@ window.bmoSpil.brud = kit => {
     ctx.save();
     ctx.clip();
     ctx.fillStyle = 'rgba(43,29,20,.07)';
-    const gap = 20 * game.sc;
+    const gap = 20 * view.sc;
     for (let dotY = y + gap / 2; dotY < y + h; dotY += gap)
       for (let dotX = x + gap / 2; dotX < x + w; dotX += gap) ctx.fillRect(dotX, dotY, 2, 2);
     ctx.restore();
@@ -356,11 +108,11 @@ window.bmoSpil.brud = kit => {
     const jitter = brick.hit ? random(-1, 1) * 2 * brick.hit : 0,
       x = toScreenX(brick.x) + jitter,
       y = toScreenY(brick.y),
-      w = brick.w * game.sc,
-      h = brick.h * game.sc,
+      w = brick.w * view.sc,
+      h = brick.h * view.sc,
       path = new Path2D();
-    path.roundRect(x, y, w, h, Math.min(5 * game.sc, h * 0.35));
-    ctx.fillStyle = BRICK_KINDS[brick.t].col;
+    path.roundRect(x, y, w, h, Math.min(5 * view.sc, h * 0.35));
+    ctx.fillStyle = BRICK_COLORS[brick.t];
     ctx.fill(path);
     ctx.save();
     ctx.clip(path);
@@ -414,7 +166,7 @@ window.bmoSpil.brud = kit => {
 
   const drawPad = () => {
     const pad = game.pad,
-      w = pad.w * game.sc,
+      w = pad.w * view.sc,
       h = w * 0.2,
       squash = 1 + pad.bump * 0.06;
     ctx.save();
@@ -437,7 +189,7 @@ window.bmoSpil.brud = kit => {
   };
 
   const drawPowerUp = powerUp => {
-    const radius = 14 * game.sc;
+    const radius = 14 * view.sc;
     ctx.save();
     ctx.translate(toScreenX(powerUp.x), toScreenY(powerUp.y));
     ctx.rotate(Math.sin(powerUp.r) * 0.2);
@@ -513,14 +265,14 @@ window.bmoSpil.brud = kit => {
           y: toScreenY(ball.y),
           r: ball.spin,
           f: 1,
-          w: BALL_RADIUS * 2.5 * game.sc,
+          w: BALL_RADIUS * 2.5 * view.sc,
         },
         1,
         1,
       );
     if (game.balls.some(ball => ball.stuck) && !game.dead && !(game.wait > 0)) {
       ctx.save();
-      ctx.font = `400 ${Math.round(24 * Math.max(0.8, game.sc))}px "Caveat Brush", cursive`;
+      ctx.font = `400 ${Math.round(24 * Math.max(0.8, view.sc))}px "Caveat Brush", cursive`;
       ctx.textAlign = 'center';
       ctx.lineJoin = 'round';
       ctx.globalAlpha = 0.65 + Math.sin(game.t * 5) * 0.35;
@@ -536,43 +288,17 @@ window.bmoSpil.brud = kit => {
   };
 
   return {
-    start() {
-      const [fieldWidth, fieldHeight] = fieldSize();
-      game = {
-        fw: fieldWidth,
-        fh: fieldHeight,
-        py: fieldHeight - 40,
-        pw: (76 * fieldWidth) / 400,
-        lv: 0,
-        lives: 3,
-        score: 0,
-        pad: { x: fieldWidth / 2, w: (76 * fieldWidth) / 400, bump: 0 },
-        balls: [],
-        bricks: [],
-        pows: [],
-        hits: 0,
-        chain: 0,
-        wide: 0,
-        slow: 0,
-        wait: 0,
-        dead: 0,
-        done: false,
-        sc: 1,
-        fx: 0,
-        fy: 0,
-        t: 0,
-        base: 300,
-        left: 0,
-      };
+    start(state) {
+      game = state;
+      drag = null;
       fitView();
-      buildLevel();
       kit.lives(3);
     },
     stop() {
       game = null;
       drag = null;
     },
-    update,
+    effect,
     draw,
     resize() {
       if (game) fitView();
@@ -580,33 +306,30 @@ window.bmoSpil.brud = kit => {
     down(e) {
       if (!game) return;
       if (e.pointerType === 'mouse') {
-        launch();
+        kit.input('l');
         return;
       }
       drag = { id: e.pointerId, x: e.clientX, x0: e.clientX };
     },
     move(e) {
       if (!game) return;
-      const pad = game.pad;
       if (e.pointerType === 'mouse') {
-        pad.x = clamp((e.clientX - game.fx) / game.sc, pad.w / 2 + 4, game.fw - pad.w / 2 - 4);
+        kit.input('x', Math.round(((e.clientX - view.fx) / view.sc) * 100));
         return;
       }
       if (!drag || drag.id !== e.pointerId) return;
-      pad.x = clamp(
-        pad.x + ((e.clientX - drag.x) / game.sc) * 1.3,
-        pad.w / 2 + 4,
-        game.fw - pad.w / 2 - 4,
-      );
+      kit.input('d', Math.round(((e.clientX - drag.x) / view.sc) * 100));
       drag.x = e.clientX;
     },
     up(e) {
       if (!drag || drag.id !== e.pointerId) return;
-      if (Math.abs(e.clientX - drag.x0) < 12) launch();
+      if (Math.abs(e.clientX - drag.x0) < 12) kit.input('l');
       drag = null;
     },
-    key(key) {
-      if (key === ' ' || key === 'ArrowUp' || key === 'w' || key === 'Enter') launch();
+    key(key, down) {
+      if (key in KEYS) kit.input('k', KEYS[key], down ? 1 : 0);
+      if (down && (key === ' ' || key === 'ArrowUp' || key === 'w' || key === 'Enter'))
+        kit.input('l');
     },
   };
 };

@@ -1,134 +1,25 @@
-import { heldKeys, plate, state } from './state.js';
-import { bunSprites, burntSprites, goldenSprites } from './sprites.js';
-import { clamp, randomBetween } from './utils.js';
+import { state } from './state.js';
+import { bunSprites, burntSprites, drawBun, goldenSprites } from './sprites.js';
+import { clamp } from './utils.js';
 import { ASH_COLORS, BUN_ASPECT, GOLD_COLORS, INK } from './config.js';
 import { addPopup, burstCrumbs } from './particles.js';
 import { sound } from './sound.js';
-import { loseLife, updateCombo } from './game-session.js';
-import { ctx, scoreEl } from './dom.js';
+import { setLives, updateCombo } from './game-session.js';
+import { ctx, livesEl } from './dom.js';
+import { queueInput } from './game-run.js';
+import { hitsBun } from './sim/fang.js';
 
-function spawnBun() {
-  const t = state.game.t,
-    w = state.width < 600 ? 66 : 84;
-  const burntChance = t < 5 ? 0 : Math.min(0.3, 0.1 + t * 0.004);
-  const goldChance =
-    t < 8 || state.game.buns.some(bun => bun.kind === 2 && bun.st === 0) ? 0 : 0.045;
-  const roll = Math.random(),
-    kind = roll < goldChance ? 2 : roll < goldChance + burntChance ? 1 : 0;
-  const spriteIndex = (Math.random() * bunSprites.length) | 0;
-  state.game.buns.push({
-    s: [bunSprites, burntSprites, goldenSprites][kind][spriteIndex],
-    kind,
-    w,
-    st: 0,
-    t: 0,
-    x: randomBetween(w * 0.6, state.width - w * 0.6),
-    y: -w,
-    vy: (200 + Math.min(t * 8, 340)) * (state.height / 800) * randomBetween(0.9, 1.15),
-    vx: randomBetween(-30, 30),
-    r: randomBetween(-0.4, 0.4),
-    vr: randomBetween(-1.2, 1.2),
-    f: Math.random() < 0.5 ? -1 : 1,
-  });
-  state.game.next = Math.max(0.36, 1.05 - t * 0.011) * randomBetween(0.8, 1.2);
-}
+const KEYS = { ArrowLeft: 0, ArrowRight: 1, a: 2, d: 3 };
 
-export function swatBun(bun, pointerX) {
-  bun.st = 2;
-  bun.vx = (bun.x < pointerX ? -1 : 1) * randomBetween(500, 700);
-  bun.vy = -randomBetween(350, 500);
-  bun.vr = randomBetween(-14, 14);
-  burstCrumbs(bun.x, bun.y, 12, ASH_COLORS, 1.2);
-  sound.swat();
-}
+let game = null,
+  drag = null;
 
-function catchBun(bun, plateTop) {
-  bun.st = 1;
-  bun.t = 0;
-  bun.dx = bun.x - plate.x;
-  if (bun.kind === 1) {
-    plate.shake = 1;
-    burstCrumbs(plate.x, plateTop, 16, ASH_COLORS, 1.1);
-    addPopup(plate.x, plateTop - 40, 'Av!');
-    loseLife();
-    return;
-  }
-  const multiplier = state.game.streak >= 10 ? 2 : 1,
-    points = (bun.kind === 2 ? 5 : 1) * multiplier;
-  state.game.streak++;
-  state.game.score += points;
-  scoreEl.textContent = state.game.score;
-  plate.bump = 1;
-  if (bun.kind === 2) {
-    state.game.slow = 3;
-    burstCrumbs(bun.x, plateTop, 24, GOLD_COLORS, 1.3);
-    addPopup(bun.x, plateTop - 30, `+${points}`, '#C98A00');
-    sound.gold();
-  } else {
-    addPopup(bun.x, plateTop - 30, `+${points}`);
-    sound.plop();
-  }
-  if (state.game.streak === 10) {
-    addPopup(state.width / 2, state.height * 0.3, 'Combo ×2!');
-    sound.combo();
-  }
-  updateCombo();
-}
+const input = (code, ...args) => queueInput(state.game, code, ...args);
 
-export function updateCatchGame(dt) {
-  const gameDt = dt * (state.game.slow > 0 ? 0.5 : 1);
-  state.game.slow = Math.max(0, state.game.slow - dt);
-  if (state.mode === 'play') {
-    state.game.t += gameDt;
-    state.game.next -= gameDt;
-    if (state.game.next <= 0) spawnBun();
-    const direction =
-      (heldKeys.ArrowRight || heldKeys.d ? 1 : 0) - (heldKeys.ArrowLeft || heldKeys.a ? 1 : 0);
-    plate.x += direction * Math.min(760, state.width * 1.1) * dt;
-  }
-  plate.x = clamp(plate.x, plate.w / 2, state.width - plate.w / 2);
-  plate.bump = Math.max(0, plate.bump - dt * 5);
-  plate.shake = Math.max(0, plate.shake - dt * 2.5);
-  const plateTop = plate.y - plate.w * 0.1;
-  for (const bun of state.game.buns) {
-    if (bun.st === 0) {
-      const prevBottom = bun.y + bun.w * BUN_ASPECT * 0.44;
-      bun.y += bun.vy * gameDt;
-      bun.x += bun.vx * gameDt;
-      bun.r += bun.vr * gameDt;
-      if (bun.x < bun.w / 2 || bun.x > state.width - bun.w / 2) bun.vx *= -1;
-      const bottom = bun.y + bun.w * BUN_ASPECT * 0.44;
-      if (
-        state.mode === 'play' &&
-        prevBottom < plateTop &&
-        bottom >= plateTop &&
-        Math.abs(bun.x - plate.x) < plate.w * 0.5 + bun.w * 0.15
-      )
-        catchBun(bun, plateTop);
-      else if (bun.y - bun.w > state.height) {
-        bun.st = 9;
-        if (state.mode === 'play' && bun.kind === 0) {
-          addPopup(clamp(bun.x, 40, state.width - 40), state.height - 40, 'Øv!');
-          loseLife();
-        }
-      }
-    } else if (bun.st === 1) {
-      bun.t += dt;
-      bun.x = plate.x + bun.dx;
-      bun.y = plateTop - bun.w * BUN_ASPECT * 0.3;
-      if (bun.t > 0.3) bun.st = 9;
-    } else if (bun.st === 2) {
-      bun.vy += 1400 * dt;
-      bun.x += bun.vx * dt;
-      bun.y += bun.vy * dt;
-      bun.r += bun.vr * dt;
-      if (bun.y - bun.w > state.height || bun.x < -bun.w || bun.x > state.width + bun.w) bun.st = 9;
-    }
-  }
-  state.game.buns = state.game.buns.filter(bun => bun.st !== 9);
-}
+const swattable = (x, y, scale) =>
+  game.buns.some(bun => bun.kind === 1 && bun.st === 0 && hitsBun(bun, x, y, scale));
 
-export function drawSmoke(bun) {
+function drawSmoke(bun) {
   ctx.save();
   ctx.strokeStyle = 'rgba(107,90,76,.55)';
   ctx.lineWidth = 2;
@@ -145,7 +36,7 @@ export function drawSmoke(bun) {
   ctx.restore();
 }
 
-export function drawSparkles(bun) {
+function drawSparkles(bun) {
   ctx.save();
   ctx.fillStyle = '#FFE680';
   ctx.strokeStyle = INK;
@@ -168,8 +59,9 @@ export function drawSparkles(bun) {
   ctx.restore();
 }
 
-export function drawPlate() {
-  const w = plate.w,
+function drawPlate() {
+  const plate = game.plate,
+    w = plate.w,
     h = w * 0.2,
     squash = 1 + plate.bump * 0.06;
   ctx.save();
@@ -189,3 +81,98 @@ export function drawPlate() {
   drawEllipse(0, w * 0.32, h * 0.28, '#EFE5D2', false);
   ctx.restore();
 }
+
+function drawGlow() {
+  const glow = ctx.createRadialGradient(
+    state.width / 2,
+    state.height / 2,
+    Math.min(state.width, state.height) * 0.3,
+    state.width / 2,
+    state.height / 2,
+    Math.max(state.width, state.height) * 0.75,
+  );
+  glow.addColorStop(0, 'rgba(255,196,40,0)');
+  glow.addColorStop(1, `rgba(255,196,40,${(Math.min(1, game.slow) * 0.35).toFixed(3)})`);
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, state.width, state.height);
+}
+
+export const catchGame = {
+  start(sim) {
+    game = sim;
+    drag = null;
+  },
+  stop() {
+    game = null;
+    drag = null;
+  },
+  resize() {
+    if (game) input('r', Math.round(state.width), Math.round(state.height));
+  },
+  effect(name, a, b, c) {
+    if (name === 'lives') {
+      setLives(a);
+      updateCombo();
+      sound.av();
+      livesEl.classList.remove('hit');
+      void livesEl.offsetWidth;
+      livesEl.classList.add('hit');
+    } else if (name === 'burnt') {
+      burstCrumbs(a, b, 16, ASH_COLORS, 1.1);
+      addPopup(a, b - 40, 'Av!');
+    } else if (name === 'catch') {
+      if (a.kind === 2) {
+        burstCrumbs(a.x, b, 24, GOLD_COLORS, 1.3);
+        addPopup(a.x, b - 30, `+${c}`, '#C98A00');
+        sound.gold();
+      } else {
+        addPopup(a.x, b - 30, `+${c}`);
+        sound.plop();
+      }
+      updateCombo();
+    } else if (name === 'combo') {
+      addPopup(state.width / 2, state.height * 0.3, 'Combo ×2!');
+      sound.combo();
+    } else if (name === 'drop') addPopup(clamp(a, 40, state.width - 40), state.height - 40, 'Øv!');
+    else if (name === 'swat') {
+      burstCrumbs(a.x, a.y, 12, ASH_COLORS, 1.2);
+      sound.swat();
+    }
+  },
+  key(key, down) {
+    if (key in KEYS) input('k', KEYS[key], down ? 1 : 0);
+  },
+  down(e) {
+    if (!game) return;
+    const x = Math.round(e.clientX),
+      y = Math.round(e.clientY),
+      scale = e.pointerType === 'mouse' ? 115 : 150;
+    if (swattable(x, y, scale / 100)) input('s', x, y, scale);
+    else if (e.pointerType !== 'mouse') drag = { id: e.pointerId, x };
+  },
+  move(e) {
+    if (!game) return;
+    const x = Math.round(e.clientX);
+    if (e.pointerType === 'mouse') input('x', x);
+    else if (drag && drag.id === e.pointerId) {
+      input('d', x - drag.x);
+      drag.x = x;
+    }
+  },
+  up(e) {
+    if (drag && drag.id === e.pointerId) drag = null;
+  },
+  hover: (x, y) => !!game && swattable(x, y, 1.15),
+  draw() {
+    if (!game) return;
+    if (game.slow > 0) drawGlow();
+    drawPlate();
+    for (const bun of game.buns) {
+      bun.s ||= [bunSprites, burntSprites, goldenSprites][bun.kind][bun.si];
+      const life = bun.st === 1 ? 1 - bun.t / 0.3 : 1;
+      drawBun(bun, life, bun.kind === 1 && bun.st === 1 ? life : 1);
+      if (bun.kind === 1 && bun.st !== 1) drawSmoke(bun);
+      if (bun.kind === 2 && bun.st === 0) drawSparkles(bun);
+    }
+  },
+};

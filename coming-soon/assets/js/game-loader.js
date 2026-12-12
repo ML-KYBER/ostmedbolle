@@ -1,7 +1,7 @@
 import { policy, trustedHTML } from './trusted-types.js';
-import { ctx, gameStage, hud, livesEl, scoreEl, statEl } from './dom.js';
+import { ctx, gameStage, hud, livesEl, statEl } from './dom.js';
 import { sound } from './sound.js';
-import { heldKeys, loadedGames, state } from './state.js';
+import { loadedGames, state } from './state.js';
 import {
   ASH_COLORS,
   ASSET_VERSION,
@@ -15,14 +15,15 @@ import {
 import { clamp, pickRandom, randomBetween, storage } from './utils.js';
 import { bunSprites, burntSprites, drawBun, goldenSprites } from './sprites.js';
 import { addPopup, burstCrumbs } from './particles.js';
-import { gameOver, setLives } from './game-session.js';
+import { setLives } from './game-session.js';
+import { loadSim, queueInput, simFor } from './game-run.js';
+import { catchGame } from './catch-game.js';
 
 const gameKit = {
   html: trustedHTML,
   ctx,
   snd: sound,
   stage: gameStage,
-  keys: heldKeys,
   still: reducedMotion,
   fine: finePointer,
   store: storage,
@@ -52,11 +53,8 @@ const gameKit = {
   get top() {
     return hud.getBoundingClientRect().bottom;
   },
-  score(value) {
-    if (state.game) {
-      state.game.score = value;
-      scoreEl.textContent = value;
-    }
+  input(code, ...args) {
+    queueInput(state.game, code, ...args);
   },
   lives(count) {
     setLives(count);
@@ -71,28 +69,26 @@ const gameKit = {
     statEl.textContent = text || '';
     statEl.classList.toggle('warn', !!warn);
   },
-  end() {
-    gameOver();
-  },
 };
 
+const loadView = id =>
+  new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    const url = `assets/spil/${id}.js?v=${ASSET_VERSION}`;
+    script.src = policy ? policy.createScriptURL(url) : url;
+    script.onload = () => (window.bmoSpil[id] ? resolve() : reject());
+    script.onerror = reject;
+    document.head.append(script);
+  });
+
 export const loadGame = id =>
-  id === 'fang' || loadedGames[id]
+  loadedGames[id]
     ? Promise.resolve()
-    : new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        const url = `assets/spil/${id}.js?v=${ASSET_VERSION}`;
-        script.src = policy ? policy.createScriptURL(url) : url;
-        script.onload = () => {
-          const factory = window.bmoSpil[id];
-          if (factory) {
-            loadedGames[id] = factory(gameKit);
-            resolve();
-          } else reject();
-        };
-        script.onerror = reject;
-        document.head.append(script);
-      });
+    : loadSim(id)
+        .then(() => (id === 'fang' || window.bmoSpil[id] ? null : loadView(id)))
+        .then(() => {
+          loadedGames[id] ||= id === 'fang' ? catchGame : window.bmoSpil[id](gameKit, simFor(id));
+        });
 
 export function setupGameLoader() {
   window.bmoSpil = {};
