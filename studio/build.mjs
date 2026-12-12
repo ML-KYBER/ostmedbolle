@@ -86,6 +86,21 @@ function copyTree(from, to, files) {
   }
 }
 
+const thirdParty = /^assets\/(?:vendor\/|map\/maplibre-gl)/;
+
+function creditBoxes() {
+  const lines = [];
+  for (const line of fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8').split('\n')) {
+    if (!(line.startsWith('<!--') && line.endsWith('-->'))) break;
+    lines.push(line);
+  }
+  if (!lines.some(line => line.slice(4, -3).trim())) {
+    report('public/index.html has no credit box at the top');
+  }
+  const code = lines.map(line => `/*${line.slice(4, -3)}*/`).join('\n');
+  return { '.html': lines.join('\n'), '.css': code, '.js': code, '.mjs': code };
+}
+
 const publicDir = path.join(studioDir, 'public');
 const appDir = path.join(studioDir, 'app');
 const adminFile = path.join(studioDir, 'studio_admin.php');
@@ -104,6 +119,17 @@ if (fs.existsSync(adminFile))
   fs.copyFileSync(adminFile, path.join(outDir, 'app', 'studio_admin.php'));
 
 const outPublic = path.join(outDir, 'public');
+const boxes = creditBoxes();
+for (const relative of listFiles(outPublic)) {
+  const box = boxes[path.extname(relative)];
+  if (!box || thirdParty.test(relative)) continue;
+  const file = path.join(outPublic, relative);
+  const text = fs.readFileSync(file, 'utf8');
+  const bom = text.startsWith('\ufeff') ? '\ufeff' : '';
+  const body = text.slice(bom.length);
+  if (!body.startsWith(box)) fs.writeFileSync(file, `${bom}${box}\n\n${body}`);
+}
+
 const hashes = {};
 for (const relative of listFiles(outPublic, '')) {
   if (!relative.startsWith('assets/') || !/\.(js|mjs|css)$/.test(relative)) continue;

@@ -1,3 +1,15 @@
+<!--                                                 -->
+<!--                                                 -->
+<!--                                                 -->
+<!--                                                 -->
+<!--               Jeova sanctus unus                -->
+<!--                Aurora divi lenis                -->
+<!--                    KEA 2026                     -->
+<!--                                                 -->
+<!--                                                 -->
+<!--                                                 -->
+<!--                                                 -->
+
 <!doctype html>
 <html lang="da">
 <head>
@@ -91,16 +103,16 @@
 <div class="kort vaern">
 <div class="kort-hoved"><h2 id="vaern-titel"><svg class="ik"><use href="#i-skjold"/></svg>Sådan er Studio beskyttet</h2></div>
 <dl class="lag">
-<div><dt><span class="ikon"><svg class="ik"><use href="#i-laas"/></svg></span>Forbindelse</dt><dd>TLS 1.3 med post-kvante nøgleudveksling, X25519MLKEM768</dd></div>
-<div><dt><span class="ikon"><svg class="ik"><use href="#i-face"/></svg></span>Login</dt><dd>Ingen adgangskoder, kun passkeys med Face ID</dd></div>
-<div><dt><span class="ikon"><svg class="ik"><use href="#i-skjul"/></svg></span>Data på serveren</dt><dd>Hvert indholdsfelt krypteret for sig med XChaCha20-Poly1305</dd></div>
-<div><dt><span class="ikon"><svg class="ik"><use href="#i-hold"/></svg></span>Ende til ende</dt><dd>Nøglen kommer fra din passkey (WebAuthn PRF), AES-256-GCM, holdnøgle pakket med ML-KEM-1024 og X25519</dd></div>
-<div><dt><span class="ikon"><svg class="ik"><use href="#i-tjek"/></svg></span>Udgivelser</dt><dd>Dobbelt signatur med Ed25519 og ML-DSA-87 over et Merkle-træ</dd></div>
-<div><dt><span class="ikon"><svg class="ik"><use href="#i-kopi"/></svg></span>Logbog</dt><dd>Hver linje låst til den forrige i en hashkæde</dd></div>
-<div><dt><span class="ikon"><svg class="ik"><use href="#i-hent"/></svg></span>Backup</dt><dd>Forseglet med ML-KEM-1024 og X25519, nøglen ligger ikke på serveren</dd></div>
-<div><dt><span class="ikon"><svg class="ik"><use href="#i-graf"/></svg></span>Statistik</dt><dd>Afsluttede timer krypteret til holdets nøgle med X25519 og AES-256-GCM</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-laas"/></svg></span>Forbindelse</dt><dd>TLS 1.3, <span class="krypto">X25519MLKEM768</span> med fallback til&nbsp;<span class="krypto">X25519</span></dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-face"/></svg></span>Login</dt><dd>Passkeys via WebAuthn. Ingen&nbsp;passwords.</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-skjul"/></svg></span>Data på serveren</dt><dd><span class="krypto">XChaCha20-Poly1305</span> pr.&nbsp;felt</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-hold"/></svg></span>End-to-end</dt><dd><span class="krypto">AES-256-GCM</span> med key fra din passkey (<span class="krypto">WebAuthn PRF</span>). Team key wrappes med&nbsp;<span class="krypto">X25519 + ML-KEM-1024</span>.</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-tjek"/></svg></span>Udgivelser</dt><dd>Merkle root signeres med <span class="krypto">Ed25519</span> og&nbsp;<span class="krypto">ML-DSA-87</span></dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-kopi"/></svg></span>Logbog</dt><dd>Hash chain: hver linje binder den&nbsp;forrige</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-hent"/></svg></span>Backup</dt><dd><span class="krypto">X25519 + ML-KEM-1024</span>. Private key ligger ikke på&nbsp;serveren.</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-graf"/></svg></span>Statistik</dt><dd>Lukkede timer krypteres til team&nbsp;key&nbsp;<span class="krypto">(X25519, AES-256-GCM)</span></dd></div>
 </dl>
-<p class="sub">Knæk osten, hvis du tør. Lykkes det, så skriv til kontakt@ostmedbolle.dk.</p>
+<p class="sub">Fundet et hul? Skriv til&nbsp;kontakt@ostmedbolle.dk.</p>
 </div>
 <button class="shut" type="button" aria-label="Luk">&times;</button>
 </dialog>

@@ -88,6 +88,9 @@
   font-size: 0.82rem;
   line-height: 1.4;
 }
+.lag .krypto {
+  white-space: nowrap;
+}
 .vaern-ark:modal .lag .ikon {
   position: absolute;
   top: 50%;

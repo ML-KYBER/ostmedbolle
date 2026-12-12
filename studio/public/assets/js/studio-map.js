@@ -87,7 +87,16 @@ function credit() {
       },
       '© OpenStreetMap',
     ),
-    ' Protomaps MapLibre',
+    ' ',
+    h(
+      'a',
+      {
+        href: 'https://ostmedbolle.dk/kort/kilder.txt',
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      },
+      '© ESA WorldCover',
+    ),
   );
 }
 
