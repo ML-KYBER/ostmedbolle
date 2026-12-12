@@ -87,9 +87,18 @@ const check = (name, passed, info = '') => { if (passed) ok++; else { fail++; co
       await page.click('#ud');
     }
     await page.click('#verden');
-    check(label + ' world toggle', (await page.locator('#verden').getAttribute('aria-pressed')) === 'true');
-    await page.waitForTimeout(1700);
+    await page.waitForSelector('#hop.ind', { timeout: 3000 });
+    check(label + ' jump menu opens', (await page.locator('#verden').getAttribute('aria-expanded')) === 'true');
+    const jumpChoices = await page.locator('#hop .hop-valg:visible b').allTextContents();
+    check(label + ' jump menu choices', ['København', 'Danmark', 'Hele verden'].every(name => jumpChoices.includes(name)), jumpChoices.join(', '));
+    await page.locator('#hop .hop-valg', { hasText: 'Hele verden' }).click();
+    await page.waitForTimeout(1900);
+    check(label + ' jump menu closes after a pick', (await page.locator('#hop').isHidden()) && (await page.locator('#verden').getAttribute('aria-expanded')) === 'false');
     await page.click('#verden');
+    await page.waitForSelector('#hop.ind', { timeout: 3000 });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    check(label + ' jump menu closes on Escape', await page.locator('#hop').isHidden());
     if (await page.locator('.kredit .info').isVisible()) await page.click('.kredit .info');
     await page.waitForTimeout(300);
 
@@ -122,7 +131,8 @@ const check = (name, passed, info = '') => { if (passed) ok++; else { fail++; co
     await page.click('#quizk');
     await page.waitForTimeout(700);
 
-    await page.click('#stemk');
+    await page.click(label.includes('iPhone') ? '#merek-mobil' : '#merek');
+    await content.locator('.stem-ind').click();
     await page.waitForSelector('#sted .stem-soeg input', { timeout: 10000 });
     check(label + ' vote opens', (await content.locator('.stem h2').first().textContent()) === 'Folkets næste bolle');
     await content.locator('.stem-soeg input').fill('bager');
@@ -132,7 +142,7 @@ const check = (name, passed, info = '') => { if (passed) ok++; else { fail++; co
     check(label + ' candidate opens', /stem/i.test(await content.locator('.stem-tal').textContent()));
     await content.locator('.kandidat .tilbage').click();
     await page.waitForSelector('#sted .stem-soeg input');
-    await page.click('#stemk');
+    await page.keyboard.press('Escape');
     await page.waitForTimeout(700);
 
     await page.evaluate(() => { location.hash = '#find-din-bolle'; });
@@ -140,6 +150,20 @@ const check = (name, passed, info = '') => { if (passed) ok++; else { fail++; co
     check(label + ' hash change opens quiz', true);
     await page.click('#quizk');
 
+    const phone = label.includes('iPhone');
+    const moreButton = page.locator(phone ? '#merek-mobil' : '#merek');
+    await moreButton.click();
+    await page.waitForSelector('#sted .mere-menu');
+    check(label + ' Udforsk lists fifteen cards', (await content.locator('.mere-kort .quiz-ind').count()) === 15);
+    check(label + ' Udforsk group labels', (await content.locator('.mere-gruppe').allTextContents()).join('|') === 'På kortet|Sider');
+    check(label + ' Udforsk groups hold seven and eight cards', (await content.locator('.mere-kort').evaluateAll(groups => groups.map(group => group.children.length).join())) === '7,8');
+    check(label + ' Udforsk page cards', (await content.locator('.mere-kort a.quiz-ind').evaluateAll(links => links.map(link => link.getAttribute('href')).join())) === '/boersen/,/galaksen/,/jul/,/indeks/,/regnskab/,/bydel/,/bag/,/horoskop/');
+    check(label + ' Udforsk button shows it is open', (await moreButton.getAttribute('aria-expanded')) === 'true');
+    check(label + ' Stem is not in the dock', (await page.locator('#stemk').count()) === 0);
+    check(label + ' night button in the dock', await page.locator('#tema').isVisible());
+    await page.click('#liste');
+    await page.waitForSelector('#sted .liste .alle li');
+    check(label + ' list starts with the places', (await content.locator('.quiz-ind').count()) === 0);
     await page.click('#tema');
     await page.waitForTimeout(4800);
     check(label + ' dark mode', await page.evaluate(() => document.documentElement.classList.contains('dark')));
@@ -184,6 +208,27 @@ const check = (name, passed, info = '') => { if (passed) ok++; else { fail++; co
 
     console.log(label + ' errors:', errors.length ? errors.join(' | ') : 'none');
     check(label + ' no errors', errors.length === 0);
+    await browser.close();
+  }
+  {
+    const browser = await chromium.launch();
+    const context = await browser.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
+    await context.addInitScript(() => {
+      localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
+    });
+    const page = await context.newPage();
+    await page.goto(`${BASE}/kort/`);
+    await page.waitForSelector('html.klar', { timeout: 20000 });
+    await page.waitForTimeout(1500);
+    const dock = await page.evaluate(() => [...document.querySelectorAll('nav .dok button')].filter(b => b.getClientRects().length).map(b => {
+      const label = [...b.querySelectorAll('span')].find(x => x.getClientRects().length && x.getBoundingClientRect().width > 4);
+      const r = b.getBoundingClientRect(), t = label?.getBoundingClientRect();
+      return { id: b.id, text: label?.textContent, inside: !!t && t.left >= r.left + 2 && t.right <= r.right - 2 };
+    }));
+    check('320 dock has six labelled buttons', dock.length === 6 && dock.every(item => item.text), JSON.stringify(dock));
+    check('320 dock labels clear the dividers', dock.every(item => item.inside), JSON.stringify(dock));
+    check('320 dock labels read Liste, Quiz, Overrask, Hop til, Nat, Udforsk', dock.map(item => item.text).join() === 'Liste,Quiz,Overrask,Hop til,Nat,Udforsk', dock.map(item => item.text).join());
     await browser.close();
   }
   console.log(`ok ${ok}, fail ${fail}`);

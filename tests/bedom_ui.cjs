@@ -58,7 +58,7 @@ const check = (n, c, info = '') => { if (c) ok++; else { fail++; console.log('FA
     check(navn + ' update keeps count 1', (await p.textContent('.fakta')).includes('1 har bedømt'));
     await p.click('text=Slet min bedømmelse');
     await p.click('text=Tryk igen for at slette');
-    await p.locator('#sted .kort-knapper:visible, #sted .mere:visible').first().waitFor({ timeout: 8000 });
+    await p.locator('#sted .kort-knapper:visible, #sted .handlinger:visible').first().waitFor({ timeout: 8000 });
     await p.waitForTimeout(700);
     const folk2 = await p.locator(folkSel).first().textContent();
     check(navn + ' deleted', folk2.includes('Ikke bedømt af community'), folk2);
