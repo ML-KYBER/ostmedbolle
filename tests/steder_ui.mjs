@@ -106,7 +106,7 @@ check(
   })(),
 );
 
-const candidates = JSON.parse(fs.readFileSync(path.join(root, 'coming-soon/api/kandidater.json')));
+const candidates = JSON.parse(fs.readFileSync(path.join(root, 'site/api/kandidater.json')));
 const candidateSlug = Object.keys(candidates)[0];
 const visit = (dato, bmo, pris) => ({
   dato,
@@ -190,7 +190,7 @@ execFileSync('rsync', [
   '._*',
   '--exclude',
   '.DS_Store',
-  `${root}/coming-soon/`,
+  `${root}/site/`,
   `${site}/`,
 ]);
 const keyFile = path.join(site, 'kort/js/publication.js');

@@ -6,7 +6,7 @@ const rule = await import(
   pathToFileURL(path.join(root, 'studio', 'public', 'assets', 'js', 'score-rule.js')).href
 );
 const { steder } = await import(
-  pathToFileURL(path.join(root, 'coming-soon', 'kort', 'steder.js')).href
+  pathToFileURL(path.join(root, 'site', 'kort', 'steder.js')).href
 );
 
 let ok = 0;

@@ -1,5 +1,5 @@
-import { createRandom, createRecorder } from '../coming-soon/assets/js/sim/core.js';
-import { DIRECTIONS } from '../coming-soon/assets/js/sim/slange.js';
+import { createRandom, createRecorder } from '../site/assets/js/sim/core.js';
+import { DIRECTIONS } from '../site/assets/js/sim/slange.js';
 
 const HEADERS = [
   { w: 390, h: 844, top: 64 },
@@ -71,7 +71,7 @@ export function fingerprint(game) {
 }
 
 export async function play(id, seed, { maxTicks = 240 * 900, head: fixed, policy } = {}) {
-  const sim = await import(`../coming-soon/assets/js/sim/${id}.js`),
+  const sim = await import(`../site/assets/js/sim/${id}.js`),
     random = createRandom(seed ^ 0x5bd1e995),
     head = { seed, ...(fixed || HEADERS[seed % HEADERS.length]) },
     recorder = createRecorder(sim, head),

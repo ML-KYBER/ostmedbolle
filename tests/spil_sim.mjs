@@ -1,12 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { replay } from '../coming-soon/assets/js/sim/core.js';
+import { replay } from '../site/assets/js/sim/core.js';
 import { fingerprint, play } from './spil_bots.mjs';
 
 const GAMES = ['fang', 'slange', 'ost', 'vende', 'brud'],
   RUNS = +(process.env.RUNS || 12),
-  verifier = fileURLToPath(new URL('../coming-soon/assets/js/sim/verify.js', import.meta.url));
+  verifier = fileURLToPath(new URL('../site/assets/js/sim/verify.js', import.meta.url));
 let failures = 0;
 const check = (ok, label) => {
   if (!ok) {
@@ -14,7 +14,7 @@ const check = (ok, label) => {
     console.log(`FAIL ${label}`);
   }
 };
-const replays = id => import(`../coming-soon/assets/js/sim/${id}.js`);
+const replays = id => import(`../site/assets/js/sim/${id}.js`);
 const fails = (fn, label) => {
   try {
     fn();

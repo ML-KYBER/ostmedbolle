@@ -2,9 +2,9 @@ import sys
 from pathlib import Path
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 src = Path(sys.argv[1])
-out = ROOT / 'coming-soon' / 'assets'
+out = ROOT / 'site' / 'assets'
 for f in sorted(src.glob('bolle-*.png')):
     im = Image.open(f).convert('RGBA').resize((400, 284), Image.LANCZOS)
     dst = out / (f.stem + '.webp')

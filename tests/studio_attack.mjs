@@ -414,7 +414,7 @@ try {
     '/api.php/x',
     '/assets/../../app/config.php',
     '/%2e%2e/app/config.php',
-    '/assets/map/tiles/../../../../coming-soon/api/steder.json',
+    '/assets/map/tiles/../../../../site/api/steder.json',
   ]) {
     const r = await raw(target, { headers: { 'Sec-Fetch-Site': 'same-origin' } });
     check(

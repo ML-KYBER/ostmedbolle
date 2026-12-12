@@ -769,7 +769,7 @@ async function engineRun(name, launcher, places) {
 
 async function run() {
   const module = await import(
-    pathToFileURL(path.join(root, 'coming-soon', 'kort', 'steder.js')).href
+    pathToFileURL(path.join(root, 'site', 'kort', 'steder.js')).href
   );
   const places = module.steder
     .filter(item => item.lat > 55.62 && item.lat < 55.75 && item.lon > 12.45 && item.lon < 12.65)

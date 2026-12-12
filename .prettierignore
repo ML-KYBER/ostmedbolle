@@ -1,10 +1,10 @@
-coming-soon/assets/three/
-coming-soon/kort/lib/
-coming-soon/kort/steder.js
-coming-soon/kort/stil.js
-coming-soon/kort/kandidater.js
-coming-soon/indeks/data.js
-coming-soon/pitch/
+site/assets/three/
+site/kort/lib/
+site/kort/steder.js
+site/kort/stil.js
+site/kort/kandidater.js
+site/indeks/data.js
+site/pitch/
 *.html
 *.json
 *.md

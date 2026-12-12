@@ -41,7 +41,7 @@ async function startServer() {
       '-S',
       `127.0.0.1:${port}`,
       '-t',
-      path.join(root, 'coming-soon'),
+      path.join(root, 'site'),
       path.join(root, 'tests', 'router.php'),
     ],
     {

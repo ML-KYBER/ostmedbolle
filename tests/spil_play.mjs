@@ -1,4 +1,4 @@
-import { replay } from '../coming-soon/assets/js/sim/core.js';
+import { replay } from '../site/assets/js/sim/core.js';
 import { play } from './spil_bots.mjs';
 
 const [id, seed, policyName = 'bot'] = process.argv.slice(2);
@@ -8,7 +8,7 @@ if (policyName === 'replay') {
   for await (const part of process.stdin) parts.push(part);
   let result;
   try {
-    const sim = await import(`../coming-soon/assets/js/sim/${id}.js`);
+    const sim = await import(`../site/assets/js/sim/${id}.js`);
     result = {
       score: replay(sim, { seed: Number(seed) >>> 0, ...head }, JSON.parse(Buffer.concat(parts)))
         .score,

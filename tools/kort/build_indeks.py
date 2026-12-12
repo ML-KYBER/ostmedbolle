@@ -1,7 +1,7 @@
 import csv, datetime, io, json, pathlib, urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / 'coming-soon' / 'indeks' / 'data.js'
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+OUT = ROOT / 'site' / 'indeks' / 'data.js'
 SERIER = {'alt': ('000000', 'Alle priser'), 'brod': ('01113', 'Brød og bagværk'), 'ost': ('01145', 'Ost'), 'smor': ('01152', 'Smør'), 'kaffe': ('01220', 'Kaffe'), 'cafe': ('11111', 'Caféer og restauranter')}
 
 

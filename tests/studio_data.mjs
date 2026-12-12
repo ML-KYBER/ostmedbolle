@@ -11,7 +11,7 @@ const buildName = process.env.STUDIO_BUILD ?? 'studio/dist';
 const build = path.resolve(root, buildName);
 const port = Number(process.env.STUDIO_PORT ?? /dist-(\d+)$/.exec(buildName)?.[1] ?? 8793);
 const origin = `http://localhost:${port}`;
-const { steder } = await import(path.join(root, 'coming-soon/kort/steder.js'));
+const { steder } = await import(path.join(root, 'site/kort/steder.js'));
 
 let passed = 0;
 let failed = 0;

@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 B = 'http://127.0.0.1:8791/api/bedom.php'
 ORIGIN = 'http://127.0.0.1:8791'
 DATA = pathlib.Path(sys.argv[2])
-STEDER = [k for k, v in json.loads((pathlib.Path(__file__).parent.parent / 'coming-soon/api/steder.json').read_text()).items() if v == 1]
+STEDER = [k for k, v in json.loads((pathlib.Path(__file__).parent.parent / 'site/api/steder.json').read_text()).items() if v == 1]
 ok = fail = 0
 def req(method='POST', body=None, raw=None, headers=None):
     h = {'Content-Type': 'application/json', 'Origin': ORIGIN}

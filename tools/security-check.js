@@ -5,8 +5,8 @@ const crypto = require('crypto');
 
 const URL = process.argv[2] || 'https://ostmedbolle.dk/';
 const LOCAL = URL.startsWith('http://127');
-const htaccess = fs.readFileSync(path.join(__dirname, 'coming-soon/.htaccess'), 'utf8');
-const html = fs.readFileSync(path.join(__dirname, 'coming-soon/index.html'), 'utf8');
+const htaccess = fs.readFileSync(path.join(__dirname, '..', 'site/.htaccess'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'site/index.html'), 'utf8');
 const sha = body => `'sha256-${crypto.createHash('sha256').update(body).digest('base64')}'`;
 const scriptHashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
   .map(m => sha(m[1]))

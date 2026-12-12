@@ -1,11 +1,11 @@
 #!/bin/bash
 set -euo pipefail
-cd "$(dirname "$0")"
-find coming-soon -name "*.php" -not -name "._*" -exec php -l {} \; | grep -v "^No syntax errors" && exit 1
-find coming-soon -name "*.js" -not -name "._*" -exec node --check {} \;
+cd "$(dirname "$0")/.."
+find site -name "*.php" -not -name "._*" -exec php -l {} \; | grep -v "^No syntax errors" && exit 1
+find site -name "*.js" -not -name "._*" -exec node --check {} \;
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-rsync -a --exclude '._*' --exclude '.DS_Store' coming-soon/ "$tmp/"
+rsync -a --exclude '._*' --exclude '.DS_Store' site/ "$tmp/"
 find "$tmp" -type d -exec chmod 755 {} +
 find "$tmp" -type f -exec chmod 644 {} +
 python3 - "$tmp" <<'PY'

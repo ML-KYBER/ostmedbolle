@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { verifyPublication } from '../coming-soon/kort/js/publication.js';
-import { stationer } from '../coming-soon/kort/stationer.js';
+import { verifyPublication } from '../../site/kort/js/publication.js';
+import { stationer } from '../../site/kort/stationer.js';
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const root = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));
 const source = process.argv[2] || 'https://ostmedbolle.dk/api/steder.php';
 
 const response = await fetch(source);
@@ -26,13 +26,13 @@ if (!result.signed || result.dropped) {
 }
 const json = value => JSON.stringify(value);
 fs.writeFileSync(
-  path.join(root, 'coming-soon/kort/steder.js'),
+  path.join(root, 'site/kort/steder.js'),
   `export const steder = ${json(result.places)};\n`,
 );
 fs.writeFileSync(
-  path.join(root, 'coming-soon/api/steder.json'),
+  path.join(root, 'site/api/steder.json'),
   `${json(Object.fromEntries(result.places.map(place => [place.slug, place.lukket ? 0 : 1])))}\n`,
 );
 console.log(
-  `Publication ${result.nr} from ${result.tid}: ${result.places.length} places written to coming-soon/kort/steder.js and coming-soon/api/steder.json.`,
+  `Publication ${result.nr} from ${result.tid}: ${result.places.length} places written to site/kort/steder.js and site/api/steder.json.`,
 );

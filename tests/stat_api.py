@@ -7,7 +7,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = ROOT / 'coming-soon'
+SITE = ROOT / 'site'
 FPM = '/opt/homebrew/opt/php/sbin/php-fpm'
 HTTPD = '/usr/sbin/httpd'
 FILES = ['.htaccess', '404.html', 'index.html', 'api/_faelles.php', 'api/_stat.php', 'api/stat.php', 'api/samtykke.php', 'kort/.htaccess', 'kort/index.html', 'indeks/index.html', 'wrapped/index.html']

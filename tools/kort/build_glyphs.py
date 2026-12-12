@@ -7,11 +7,11 @@ import numpy as np
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / 'coming-soon/assets/caveat-brush-400.woff2'
-FALLBACK = ROOT / 'coming-soon/kort/fonts/Noto Sans Medium'
+ROOT = Path(__file__).resolve().parent.parent.parent
+SRC = ROOT / 'site/assets/caveat-brush-400.woff2'
+FALLBACK = ROOT / 'site/kort/fonts/Noto Sans Medium'
 NAME = 'Caveat Brush Regular'
-OUT = ROOT / 'coming-soon/kort/fonts' / NAME
+OUT = ROOT / 'site/kort/fonts' / NAME
 
 SCALE = 1.25
 SS = 8

@@ -1,7 +1,7 @@
 import difflib, json, math, pathlib, re, time, unicodedata, urllib.parse, urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-STEDER = ROOT / 'coming-soon' / 'kort' / 'steder.js'
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+STEDER = ROOT / 'site' / 'kort' / 'steder.js'
 CACHE = pathlib.Path(__file__).resolve().parent / 'aabningstider.json'
 SERVERS = ['https://overpass-api.de/api/interpreter', 'https://lz4.overpass-api.de/api/interpreter', 'https://z.overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter']
 DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']

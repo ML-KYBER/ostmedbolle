@@ -187,8 +187,8 @@ const suite = async (browser, label, options) => {
     links.every(href => /^\/kort\/#[a-z0-9-]+$/.test(href)),
   );
   const shown = (await scores(page)).split('|').map(v => Number(v.replace(',', '.')));
-  const { closestPlaces } = await import('../coming-soon/bag/bake-compare.js');
-  const { steder } = await import('../coming-soon/kort/steder.js');
+  const { closestPlaces } = await import('../site/bag/bake-compare.js');
+  const { steder } = await import('../site/kort/steder.js');
   const expected = closestPlaces({ bolle: shown[0], smor: shown[1], ost: shown[2] }, steder).map(
     p => `/kort/#${p.slug}`,
   );

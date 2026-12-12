@@ -1,4 +1,4 @@
-import { DEFAULTS } from '../coming-soon/bag/bake-options.js';
+import { DEFAULTS } from '../site/bag/bake-options.js';
 import {
   browning,
   browningBand,
@@ -6,10 +6,10 @@ import {
   round1,
   score,
   verdict,
-} from '../coming-soon/bag/bake-rules.js';
-import { decodeSeed, encodeSeed, hasSeed } from '../coming-soon/bag/bake-seed.js';
-import { closestPlaces, shareText } from '../coming-soon/bag/bake-compare.js';
-import { steder } from '../coming-soon/kort/steder.js';
+} from '../site/bag/bake-rules.js';
+import { decodeSeed, encodeSeed, hasSeed } from '../site/bag/bake-seed.js';
+import { closestPlaces, shareText } from '../site/bag/bake-compare.js';
+import { steder } from '../site/kort/steder.js';
 
 const DASH = new RegExp(String.fromCharCode(8212));
 let ok = 0;

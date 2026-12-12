@@ -5,10 +5,10 @@ import {
   rankedPlaces,
   sortRows,
   summarise,
-} from '../coming-soon/bydel/standings.js';
-import { collectDistricts, labelOf, slugOf } from '../coming-soon/bydel/districts.js';
-import { designKey, flagDesign } from '../coming-soon/bydel/flag-design.js';
-import { steder } from '../coming-soon/kort/steder.js';
+} from '../site/bydel/standings.js';
+import { collectDistricts, labelOf, slugOf } from '../site/bydel/districts.js';
+import { designKey, flagDesign } from '../site/bydel/flag-design.js';
+import { steder } from '../site/kort/steder.js';
 
 let ok = 0,
   fail = 0;

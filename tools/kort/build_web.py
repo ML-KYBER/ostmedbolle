@@ -5,9 +5,9 @@ import unicodedata
 
 from build_stations import afstand, fetch
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-COORDS = ROOT / 'kort' / 'steder.json'
-OUT = ROOT / 'kort' / 'web.json'
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+COORDS = ROOT / 'tools' / 'kort' / 'steder.json'
+OUT = ROOT / 'tools' / 'kort' / 'web.json'
 NEAR = 80
 SOCIAL = re.compile(r'(instagram|facebook|fb|tiktok|twitter|x|linktr)\.(com|ee|me)', re.I)
 SKIP = {'Sct Peders|Indre by', 'Københavns Bageri|Vesterbro'}

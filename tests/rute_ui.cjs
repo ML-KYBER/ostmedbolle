@@ -306,7 +306,7 @@ const linkFlow = async (browser, engine, outside) => {
 
 (async () => {
   const { steder } = await import(
-    pathToFileURL(path.join(__dirname, '..', 'coming-soon', 'kort', 'steder.js'))
+    pathToFileURL(path.join(__dirname, '..', 'site', 'kort', 'steder.js'))
   );
   const outside = steder.find(
     p => !p.lukket && (p.lat > 55.74 || p.lon < 12.45 || p.lon > 12.68 || p.lat < 55.6),

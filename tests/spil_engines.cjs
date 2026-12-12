@@ -14,7 +14,7 @@ const fixtureFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'spil-')), '
   });
   if (made.status) throw new Error(made.stdout.toString());
   const fixtures = JSON.parse(fs.readFileSync(fixtureFile, 'utf8'));
-  const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', path.join(root, 'coming-soon')], {
+  const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', path.join(root, 'site')], {
     stdio: 'ignore',
   });
   await new Promise(resolve => setTimeout(resolve, 600));

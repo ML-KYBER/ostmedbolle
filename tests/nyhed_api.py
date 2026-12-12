@@ -23,7 +23,7 @@ def op(forskyd, nede=False, smtp=''):
         s.bind(('127.0.0.1', 0))
         PORT = s.getsockname()[1]
     env = dict(os.environ, BMO_DATA=str(DATA), BMO_FORSKYD=str(int(forskyd)), BMO_POST_NEDE='1' if nede else '0', BMO_SMTP_TEST=smtp, PHP_CLI_SERVER_WORKERS='4')
-    server = subprocess.Popen(['php', '-S', f'127.0.0.1:{PORT}', '-t', str(ROOT / 'coming-soon')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    server = subprocess.Popen(['php', '-S', f'127.0.0.1:{PORT}', '-t', str(ROOT / 'site')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     for _ in range(50):
         try:
             socket.create_connection(('127.0.0.1', PORT), timeout=0.2).close()

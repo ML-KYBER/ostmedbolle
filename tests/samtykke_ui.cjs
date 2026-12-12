@@ -40,7 +40,7 @@ async function startServer() {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'samtykke-ui-'));
   const env = { ...process.env, BMO_DATA: data };
   execFileSync('php', ['-r', 'require "studio/app/config.php"; require "studio/app/stats.php"; $db = stats_db(true); $s = $db->prepare("INSERT INTO noegle (id, pk, sat) VALUES (1, ?, ?)"); $s->bindValue(1, sodium_crypto_scalarmult_base(random_bytes(32)), PDO::PARAM_LOB); $s->bindValue(2, time()); $s->execute();'], { cwd: root, env });
-  const child = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', path.join(root, 'coming-soon'), path.join(root, 'tests', 'router.php')], {
+  const child = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', path.join(root, 'site'), path.join(root, 'tests', 'router.php')], {
     env: { ...env, PHP_CLI_SERVER_WORKERS: '4' },
     stdio: 'ignore',
     detached: true,

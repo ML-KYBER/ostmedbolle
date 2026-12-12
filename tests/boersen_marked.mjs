@@ -1,6 +1,6 @@
-import { buildMarket } from '../coming-soon/boersen/market.js';
-import { steder } from '../coming-soon/kort/steder.js';
-import { cpi } from '../coming-soon/boersen/cpi.js';
+import { buildMarket } from '../site/boersen/market.js';
+import { steder } from '../site/kort/steder.js';
+import { cpi } from '../site/boersen/cpi.js';
 
 let passed = 0,
   failed = 0;

@@ -4,9 +4,9 @@ import {
   createAsker,
   questionFromHash,
   questionToHash,
-} from '../coming-soon/kort/js/ask-logic.js';
-import { CHEESE_FAMILIES, fold } from '../coming-soon/kort/js/ask-words.js';
-import { steder } from '../coming-soon/kort/steder.js';
+} from '../site/kort/js/ask-logic.js';
+import { CHEESE_FAMILIES, fold } from '../site/kort/js/ask-words.js';
+import { steder } from '../site/kort/steder.js';
 
 let ok = 0,
   fail = 0;

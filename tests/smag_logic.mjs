@@ -7,8 +7,8 @@ import {
   shareText,
   userProfile,
   verdicts,
-} from '../coming-soon/kort/js/taste-logic.js';
-import { steder } from '../coming-soon/kort/steder.js';
+} from '../site/kort/js/taste-logic.js';
+import { steder } from '../site/kort/steder.js';
 
 let ok = 0,
   fail = 0;

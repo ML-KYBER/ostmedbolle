@@ -10,7 +10,7 @@ const { chromium, webkit } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const build = path.resolve(root, process.env.STUDIO_BUILD || 'studio/dist');
-const counter = path.join(root, 'coming-soon/api/_stat.php');
+const counter = path.join(root, 'site/api/_stat.php');
 let ok = 0;
 let fail = 0;
 

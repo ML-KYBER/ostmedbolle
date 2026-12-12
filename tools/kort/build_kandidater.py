@@ -7,12 +7,12 @@ import unicodedata
 from build_places import slug
 from build_stations import afstand, fetch
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-COORDS = ROOT / 'kort' / 'steder.json'
-RAW = ROOT / 'kort' / 'kandidater_osm.json'
-OUT = ROOT / 'coming-soon' / 'kort' / 'kandidater.js'
-API = ROOT / 'coming-soon' / 'api' / 'kandidater.json'
-PLACES = ROOT / 'coming-soon' / 'api' / 'steder.json'
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+COORDS = ROOT / 'tools' / 'kort' / 'steder.json'
+RAW = ROOT / 'tools' / 'kort' / 'kandidater_osm.json'
+OUT = ROOT / 'site' / 'kort' / 'kandidater.js'
+API = ROOT / 'site' / 'api' / 'kandidater.json'
+PLACES = ROOT / 'site' / 'api' / 'steder.json'
 CENTRUM = {'lat': 55.6761, 'lon': 12.5683}
 TAGS = 'nwr["amenity"="cafe"]["name"](area.a);nwr["shop"~"^(bakery|pastry|coffee)$"]["name"](area.a);'
 KOMMUNE = 'area["admin_level"="7"]["name"="{}"]->.a;'

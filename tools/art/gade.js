@@ -21,7 +21,7 @@ const INK = '#2B1D14',
   LILAC = '#8F6BBF',
   LEAF = '#7FBB8A',
   CRUST = '#E0AA72',
-  OUT = path.join(__dirname, '..', 'coming-soon', 'assets', 'gade.svg');
+  OUT = path.join(__dirname, '..', '..', 'site', 'assets', 'gade.svg');
 
 const num = v => String(Math.round(v * 10) / 10);
 const seeded = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;

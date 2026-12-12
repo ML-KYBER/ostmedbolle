@@ -175,7 +175,7 @@ if ($path === '/') {
 
 $file = false;
 if (preg_match('#^/assets/map/tiles/([A-Za-z0-9._-]+)$#', $path, $m)) {
-    $tiles = realpath(__DIR__ . '/../coming-soon/kort/tiles');
+    $tiles = realpath(__DIR__ . '/../site/kort/tiles');
     $file = $tiles !== false ? realpath($tiles . '/' . $m[1]) : false;
     if ($file !== false && !str_starts_with($file, $tiles . '/')) {
         $file = false;

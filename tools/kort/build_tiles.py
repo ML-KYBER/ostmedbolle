@@ -6,9 +6,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pmt import Reader, cover, fetch, plan, write
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-CACHE = ROOT / 'kort' / '.cache'
-OUT = ROOT / 'coming-soon' / 'kort' / 'tiles'
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+CACHE = ROOT / 'tools' / 'kort' / '.cache'
+OUT = ROOT / 'site' / 'kort' / 'tiles'
 CPH = (12.36, 55.58, 12.68, 55.81)
 DK = [(8.0, 54.55, 12.8, 57.8), (12.8, 55.3, 13.6, 56.3)]
 
@@ -18,7 +18,7 @@ def inside(b, lon, lat):
 
 
 def spec():
-    pts = [(c['lon'], c['lat']) for c in json.load(open(ROOT / 'kort' / 'steder.json', encoding='utf-8')).values()]
+    pts = [(c['lon'], c['lat']) for c in json.load(open(ROOT / 'tools' / 'kort' / 'steder.json', encoding='utf-8')).values()]
     far = [(x, y) for x, y in pts if not any(inside(b, x, y) for b in DK)]
     near = [(x, y) for x, y in pts if not inside(CPH, x, y)]
     return {

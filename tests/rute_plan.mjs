@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const kort = path.join(root, 'coming-soon', 'kort');
+const kort = path.join(root, 'site', 'kort');
 let ok = 0,
   fail = 0;
 const check = (name, pass, detail = '') => {

@@ -227,7 +227,7 @@ async function playGame(page, id, touchMode, name) {
 
 (async () => {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'bmo-ui-'));
-  const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', path.join(root, 'coming-soon')], {
+  const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', path.join(root, 'site')], {
     env: { ...process.env, BMO_DATA: data },
     stdio: 'ignore',
   });

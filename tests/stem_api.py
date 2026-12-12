@@ -5,7 +5,7 @@ B = 'http://127.0.0.1:8791/api/stem.php'
 ORIGIN = 'http://127.0.0.1:8791'
 DATA = pathlib.Path(sys.argv[2])
 TZ = ZoneInfo('Europe/Copenhagen')
-K = list(json.loads((ROOT / 'coming-soon/api/kandidater.json').read_text()))
+K = list(json.loads((ROOT / 'site/api/kandidater.json').read_text()))
 ok = fail = 0
 server = None
 POOL = []
@@ -16,7 +16,7 @@ def op(forskyd=0):
     ned()
     POOL.clear()
     env = dict(os.environ, BMO_DATA=str(DATA), BMO_FORSKYD=str(int(forskyd)), PHP_CLI_SERVER_WORKERS='8')
-    server = subprocess.Popen(['php', '-S', '127.0.0.1:8791', '-t', str(ROOT / 'coming-soon')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    server = subprocess.Popen(['php', '-S', '127.0.0.1:8791', '-t', str(ROOT / 'site')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     for _ in range(50):
         try:
             urllib.request.urlopen(B)

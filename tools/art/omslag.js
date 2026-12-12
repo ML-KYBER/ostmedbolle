@@ -9,7 +9,7 @@ const INK = '#2B1D14',
   ORANGE_DARK = '#E0501D',
   SKY = '#7CC8F2',
   PINK = '#FF9AC8',
-  OUT = path.join(__dirname, '..', 'coming-soon', 'assets');
+  OUT = path.join(__dirname, '..', '..', 'site', 'assets');
 
 const num = v => String(Math.round(v * 10) / 10);
 const seeded = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;

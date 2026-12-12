@@ -6,9 +6,9 @@ import time
 import urllib.parse
 import urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-COORDS = ROOT / 'kort' / 'steder.json'
-OUT = ROOT / 'kort' / 'stationer.json'
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+COORDS = ROOT / 'tools' / 'kort' / 'steder.json'
+OUT = ROOT / 'tools' / 'kort' / 'stationer.json'
 CPH = (55.55, 12.30, 55.85, 12.72)
 SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']
 KEEP = ('name', 'railway', 'station', 'public_transport', 'subway', 'train', 'light_rail', 'tram', 'network', 'operator', 'usage', 'service', 'tourism', 'historic', 'railway:preserved')

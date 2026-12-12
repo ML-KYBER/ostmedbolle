@@ -5,16 +5,16 @@ import pathlib
 import re
 import unicodedata
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 CSV = ROOT / 'materiale' / 'BMO_data.csv'
-COORDS = ROOT / 'kort' / 'steder.json'
-OUT = ROOT / 'coming-soon' / 'kort' / 'steder.js'
-STATIONS_OUT = ROOT / 'coming-soon' / 'kort' / 'stationer.js'
-API = ROOT / 'coming-soon' / 'api' / 'steder.json'
-STATIONS = ROOT / 'kort' / 'stationer.json'
-WEB = ROOT / 'kort' / 'web.json'
-HOURS = ROOT / 'kort' / 'aabningstider.json'
-FOLKET = ROOT / 'kort' / 'folket.json'
+COORDS = ROOT / 'tools' / 'kort' / 'steder.json'
+OUT = ROOT / 'site' / 'kort' / 'steder.js'
+STATIONS_OUT = ROOT / 'site' / 'kort' / 'stationer.js'
+API = ROOT / 'site' / 'api' / 'steder.json'
+STATIONS = ROOT / 'tools' / 'kort' / 'stationer.json'
+WEB = ROOT / 'tools' / 'kort' / 'web.json'
+HOURS = ROOT / 'tools' / 'kort' / 'aabningstider.json'
+FOLKET = ROOT / 'tools' / 'kort' / 'folket.json'
 DK = [(8.0, 54.55, 12.8, 57.8), (12.8, 55.3, 13.6, 56.3)]
 CPH = (12.30, 55.55, 12.72, 55.85)
 NEAR = 1200

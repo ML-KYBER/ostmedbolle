@@ -80,7 +80,7 @@ def honest_run(game='ost', policy='quick'):
 
 def main():
     data = tempfile.mkdtemp(prefix='bmo-spil-')
-    server = subprocess.Popen(['php', '-S', f'127.0.0.1:{PORT}', '-t', os.path.join(ROOT, 'coming-soon')], env={**os.environ, 'BMO_DATA': data}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    server = subprocess.Popen(['php', '-S', f'127.0.0.1:{PORT}', '-t', os.path.join(ROOT, 'site')], env={**os.environ, 'BMO_DATA': data}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(0.8)
     try:
         token, seed, run, t0 = honest_run()

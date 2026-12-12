@@ -1,7 +1,7 @@
 import csv, datetime, io, json, pathlib, sys, urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT = ROOT / 'coming-soon' / 'boersen' / 'cpi.js'
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+OUT = ROOT / 'site' / 'boersen' / 'cpi.js'
 API = 'https://api.statbank.dk/v1'
 HEADERS = {'User-Agent': 'bollekort-build/1.0'}
 SERIES = {'total': 'Forbrugerprisindeks i alt', 'broed': 'Brød og bagværk'}

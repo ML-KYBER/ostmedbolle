@@ -5,10 +5,10 @@ import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 CACHE = ROOT / '.tmp' / 'Copenhagen.osm.gz'
 SOURCE = 'https://download.bbbike.org/osm/bbbike/Copenhagen/Copenhagen.osm.gz'
-OUT = ROOT / 'coming-soon' / 'kort' / 'gang.bin'
+OUT = ROOT / 'site' / 'kort' / 'gang.bin'
 BOX = (55.60, 12.45, 55.74, 12.68)
 WALKABLE = ('footway', 'path', 'pedestrian', 'steps', 'living_street', 'residential', 'service', 'unclassified', 'tertiary', 'tertiary_link', 'secondary', 'secondary_link', 'primary', 'primary_link', 'track', 'corridor', 'cycleway', 'trunk', 'trunk_link', 'bridleway')
 FOOT_OK = ('yes', 'designated', 'permissive', 'destination')

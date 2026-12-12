@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { steder } from '../coming-soon/kort/steder.js';
+import { steder } from '../site/kort/steder.js';
 import {
   CHEESES,
   DISTRICTS,
@@ -8,14 +8,14 @@ import {
   PRICE_LINES,
   SIGNS,
   TYPE_TO_SIGN,
-} from '../coming-soon/horoskop/horoskop-data.js';
+} from '../site/horoskop/horoskop-data.js';
 import {
   copenhagenDay,
   horoscope,
   placePool,
   priceLimit,
   shareText,
-} from '../coming-soon/horoskop/horoskop-logic.js';
+} from '../site/horoskop/horoskop-logic.js';
 
 let ok = 0;
 const check = (name, condition) => {

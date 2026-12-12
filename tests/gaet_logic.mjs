@@ -14,8 +14,8 @@ import {
   secondsToMidnight,
   shareText,
   statsLine,
-} from '../coming-soon/kort/js/guess-logic.js';
-import { steder } from '../coming-soon/kort/steder.js';
+} from '../site/kort/js/guess-logic.js';
+import { steder } from '../site/kort/steder.js';
 
 let ok = 0,
   fail = 0;

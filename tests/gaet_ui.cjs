@@ -82,8 +82,8 @@ const guessByName = async (page, name, viaKeyboard = false) => {
 };
 
 (async () => {
-  const logic = await import(pathToFileURL(path.join(ROOT, 'coming-soon/kort/js/guess-logic.js')));
-  const { steder } = await import(pathToFileURL(path.join(ROOT, 'coming-soon/kort/steder.js')));
+  const logic = await import(pathToFileURL(path.join(ROOT, 'site/kort/js/guess-logic.js')));
+  const { steder } = await import(pathToFileURL(path.join(ROOT, 'site/kort/steder.js')));
   const day = logic.dayNumber(TODAY);
   const answer = logic.answerFor(day, steder);
   const others = logic

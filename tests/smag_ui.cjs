@@ -78,7 +78,7 @@ const openMap = async (page, hash = '') => {
 };
 
 (async () => {
-  const { steder } = await import(pathToFileURL(path.join(ROOT, 'coming-soon/kort/steder.js')));
+  const { steder } = await import(pathToFileURL(path.join(ROOT, 'site/kort/steder.js')));
   const rated = steder.filter(p => !p.lukket && p.besog[0].bmo != null).slice(0, 8);
   const crowd = Object.fromEntries(
     rated.map((p, i) => [p.slug, [6 + i, Math.max(1, p.besog[0].bmo - 0.4)]]),
