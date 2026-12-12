@@ -7,8 +7,10 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 date_default_timezone_set('Europe/Copenhagen');
 
+require __DIR__ . '/_runs.php';
+
 const BLOCK = ['FUK', 'FCK', 'FUC', 'SEX', 'ASS', 'NAZ', 'KKK', 'FAG', 'DIK', 'CUM', 'PIK', 'LUD', 'HOR', 'RØV', 'KUK', 'NIG', 'NGR', 'TIT', 'XXX'];
-const GAMES = ['fang' => [8, 30], 'slange' => [6, 30], 'ost' => [7, 20], 'vende' => [40, 200], 'brud' => [60, 300]];
+const GAMES = ['fang', 'slange', 'ost', 'vende', 'brud'];
 
 function data_dir(): string
 {
@@ -45,11 +47,6 @@ function secret(): string
     return $s;
 }
 
-function signed(string $p, string $game): string
-{
-    return hash_hmac('sha256', $game === 'fang' ? $p : $p . '.' . $game, secret());
-}
-
 function boards(array $entries, string $today): array
 {
     usort($entries, fn($a, $b) => [$b['s'], $a['t']] <=> [$a['s'], $b['t']]);
@@ -76,17 +73,33 @@ if ($method === 'POST') {
     if (($origin !== '' && $origin !== ((($_SERVER['HTTPS'] ?? 'off') !== 'off' && ($_SERVER['HTTPS'] ?? '') !== '') ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '')) || ($site !== '' && $site !== 'same-origin') || stripos($type, 'application/json') !== 0) {
         reply(403, ['error' => 'origin']);
     }
-    $in = json_decode((string) file_get_contents('php://input', false, null, 0, 4096), true, 4);
+    $in = json_decode((string) file_get_contents('php://input', false, null, 0, 65536), true, 4);
     if (!is_array($in)) {
         reply(400, ['error' => 'input']);
     }
     $game = $in['game'] ?? 'fang';
-    if (!is_string($game) || !isset(GAMES[$game])) {
+    if (!is_string($game) || !in_array($game, GAMES, true)) {
         reply(400, ['error' => 'input']);
     }
-    if (($in['action'] ?? '') === 'start') {
-        $p = bin2hex(random_bytes(8)) . '.' . time();
-        reply(200, ['token' => $p . '.' . signed($p, $game)]);
+    $action = $in['action'] ?? '';
+    if ($action === 'start') {
+        reply(200, run_token($game));
+    }
+    $ip = substr(hash_hmac('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), secret()), 0, 16);
+    if ($action === 'chunk') {
+        reply(200, run_chunk($in, $game, $ip));
+    }
+    if ($action !== 'submit') {
+        reply(400, ['error' => 'input']);
+    }
+    $name = $in['name'] ?? '';
+    $name = is_string($name) ? mb_strtoupper(trim($name), 'UTF-8') : '';
+    if (!preg_match('/^[A-ZÆØÅ]{3}$/u', $name) || in_array($name, BLOCK, true)) {
+        reply(400, ['error' => 'name']);
+    }
+    [, $score] = run_claim($in, $game);
+    if ($score < 1) {
+        reply(400, ['error' => 'score']);
     }
 }
 
@@ -96,13 +109,13 @@ if (!$h) {
 }
 flock($h, $method === 'POST' ? LOCK_EX : LOCK_SH);
 $db = json_decode((string) stream_get_contents($h), true);
-$db = (is_array($db) ? $db : []) + ['e' => [], 'used' => [], 'rl' => []];
+$db = (is_array($db) ? $db : []) + ['e' => [], 'rl' => []];
 $now = time();
 $today = date('Y-m-d', $now);
 
 if ($method === 'GET') {
     $game = $_GET['g'] ?? 'fang';
-    if (!is_string($game) || !isset(GAMES[$game])) {
+    if (!is_string($game) || !in_array($game, GAMES, true)) {
         reply(400, ['error' => 'input']);
     }
     [$day, $all] = boards($db[$game === 'fang' ? 'e' : 'e_' . $game] ?? [], $today);
@@ -111,12 +124,8 @@ if ($method === 'GET') {
 
 $key = $game === 'fang' ? 'e' : 'e_' . $game;
 $db[$key] ??= [];
+unset($db['used']);
 
-if (($in['action'] ?? '') !== 'submit') {
-    reply(400, ['error' => 'input']);
-}
-
-$ip = substr(hash_hmac('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), secret()), 0, 16);
 foreach ($db['rl'] as $k => $ts) {
     $ts = array_values(array_filter($ts, fn($t) => $t > $now - 600));
     if ($ts) {
@@ -129,36 +138,6 @@ if (count($db['rl'][$ip] ?? []) >= 120) {
     reply(429, ['error' => 'rate']);
 }
 
-$token = $in['token'] ?? '';
-$parts = explode('.', is_string($token) ? $token : '');
-if (count($parts) !== 3 || !hash_equals(signed($parts[0] . '.' . $parts[1], $game), $parts[2])) {
-    reply(400, ['error' => 'token']);
-}
-$elapsed = $now - (int) $parts[1];
-if ($elapsed < 0 || $elapsed > 3600) {
-    reply(400, ['error' => 'token']);
-}
-foreach ($db['used'] as $k => $t) {
-    if ($t < $now - 7200) {
-        unset($db['used'][$k]);
-    }
-}
-if (isset($db['used'][$parts[0]])) {
-    reply(400, ['error' => 'token']);
-}
-
-$name = $in['name'] ?? '';
-$name = is_string($name) ? mb_strtoupper(trim($name), 'UTF-8') : '';
-if (!preg_match('/^[A-ZÆØÅ]{3}$/u', $name) || in_array($name, BLOCK, true)) {
-    reply(400, ['error' => 'name']);
-}
-$score = $in['score'] ?? null;
-[$rate, $slack] = GAMES[$game];
-if (!is_int($score) || $score < 1 || $score > $rate * max(1, $elapsed) + $slack) {
-    reply(400, ['error' => 'score']);
-}
-
-$db['used'][$parts[0]] = $now;
 $db['rl'][$ip][] = $now;
 $db[$key][] = ['n' => $name, 's' => $score, 'd' => $today, 't' => $now];
 usort($db[$key], fn($a, $b) => [$b['s'], $a['t']] <=> [$a['s'], $b['t']]);
@@ -183,4 +162,4 @@ foreach ($day as $i => $r) {
         break;
     }
 }
-reply(200, ['day' => array_slice($day, 0, 10), 'all' => array_slice($all, 0, 10), 'rank' => $rank]);
+reply(200, ['day' => array_slice($day, 0, 10), 'all' => array_slice($all, 0, 10), 'rank' => $rank, 'score' => $score]);
