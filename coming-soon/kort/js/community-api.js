@@ -39,6 +39,7 @@ const solveChallenge = async (challenge, bits) => {
     );
     const index = hashes.findIndex(hash => leadingZeroBits(new Uint8Array(hash)) >= bits);
     if (index >= 0) return nonce + index;
+    await wait(0);
   }
   throw apiError('arbejde');
 };

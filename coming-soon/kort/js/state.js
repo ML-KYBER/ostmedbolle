@@ -4,6 +4,7 @@ export const state = {
   cameFromList: false,
   listScrollTop: 0,
   userPosition: null,
+  askQuestion: '',
 };
 
 export const actions = {};

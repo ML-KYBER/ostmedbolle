@@ -4,6 +4,7 @@ import {
   createBackButton,
   flyToPlace,
   openSheet,
+  replaceSheetContent,
   setFullCard,
   sheet,
   sheetContent,
@@ -21,6 +22,8 @@ import {
   openingStatusText,
 } from './places.js';
 import { actions, state } from './state.js';
+import { routeToggle } from './route.js';
+import { priceCheck } from './price-check.js';
 import {
   SHARE_ICON,
   TRAIN_ICON,
@@ -40,6 +43,7 @@ import {
   joinWithAnd,
   monthName,
   narrowScreen,
+  reducedMotion,
   shareOrCopy,
 } from './helpers.js';
 
@@ -89,19 +93,32 @@ const scoreDots = score => {
   return dots;
 };
 
-const priceLine = (tag, className, price, withCheck) => {
+const priceLine = (tag, className, price, onCheck) => {
   const line = createElement(tag, className, `Bolle med ost: ${formatPrice(price)}`);
-  if (!withCheck) return line;
-  const link = createElement('a', 'tjek-pris', 'Tjek prisen');
-  link.href = `/indeks/?pris=${Math.round(price)}#tjek`;
-  link.target = '_top';
-  line.append(' ', link);
+  if (!onCheck) return line;
+  const button = createButton('tjek-pris', 'Tjek prisen');
+  button.addEventListener('click', onCheck);
+  line.append(' ', button);
   return line;
 };
 
-const visitSection = (visit, latest, priceCheck) => {
+const showPriceCheck = check => {
+  setFullCard(true);
+  check.open();
+  check.button.focus({ preventScroll: true });
+  requestAnimationFrame(() =>
+    check.button.scrollIntoView({
+      block: 'start',
+      behavior: reducedMotion.matches ? 'auto' : 'smooth',
+    }),
+  );
+};
+
+const visitDate = date => formatDate(date).replace(/ /g, '\u00a0');
+
+const visitSection = (visit, latest, check) => {
   const section = createElement('section', latest ? 'besog' : 'besog tidl');
-  if (!latest) section.append(createElement('h3', null, `Også besøgt ${formatDate(visit.dato)}`));
+  if (!latest) section.append(createElement('h3', null, `Også besøgt ${visitDate(visit.dato)}`));
   const scoreRow = createElement('div', 'score');
   const scoreLabel = createElement('span');
   scoreLabel.append(
@@ -117,9 +134,6 @@ const visitSection = (visit, latest, priceCheck) => {
     fullSet.append(...fullSetScoreParts(visit.kit));
     scoreRow.append(fullSet);
   }
-  const leftColumn = createElement('div', 'kol'),
-    rightColumn = createElement('div', 'kol');
-  leftColumn.append(scoreRow);
   const grades = createElement('dl', 'karakterer');
   for (const [category, name] of RATING_CATEGORIES) {
     if (visit[category] == null) continue;
@@ -132,22 +146,29 @@ const visitSection = (visit, latest, priceCheck) => {
     row.append(createElement('dt', null, name), value);
     grades.append(row);
   }
-  leftColumn.append(grades);
+  section.append(scoreRow, grades);
   const facts = createElement('ul', 'fakta');
-  if (visit.pris != null) facts.append(priceLine('li', null, visit.pris, latest && priceCheck));
+  if (visit.pris != null) facts.append(priceLine('li', null, visit.pris, null));
   if (visit.prisKit != null)
     facts.append(createElement('li', null, `Med kaffe og sødt: ${formatPrice(visit.prisKit)}`));
   if (visit.ostetype) facts.append(createElement('li', null, `Osten: ${visit.ostetype}`));
-  if (facts.children.length) rightColumn.append(facts);
-  if (visit.link)
-    rightColumn.append(
-      createExternalLink(
-        'ig',
-        latest ? 'Se anmeldelsen på Instagram' : `Se anmeldelsen fra ${visit.dato.slice(0, 4)}`,
-        visit.link,
-      ),
+  if (facts.children.length) section.append(facts);
+  const review =
+    visit.link &&
+    createExternalLink(
+      'ig',
+      !latest
+        ? `Se anmeldelsen fra ${visit.dato.slice(0, 4)}`
+        : check
+          ? 'Instagram'
+          : 'Se anmeldelsen på Instagram',
+      visit.link,
     );
-  section.append(leftColumn, rightColumn);
+  const buttons = createElement('div', 'ig-raekke');
+  if (review) buttons.append(review);
+  if (latest && check) buttons.append(check.button);
+  if (buttons.children.length) section.append(buttons);
+  if (latest && check) section.append(check.panel);
   return section;
 };
 
@@ -174,7 +195,7 @@ const fullHeader = place => {
   if (place.lukket) details.append(createElement('span', 'lukket-skilt', 'Lukket'));
   details.append(
     createElement('h2', null, place.navn),
-    createElement('p', 'sub', `${place.by}, besøgt ${formatDate(place.besog[0].dato)}`),
+    createElement('p', 'sub', `${place.by}, besøgt ${visitDate(place.besog[0].dato)}`),
   );
   if (place.st) details.append(stationLine(place));
   if (place.folket) details.append(peoplesChoiceLine(place));
@@ -183,7 +204,7 @@ const fullHeader = place => {
   return header;
 };
 
-const compactCard = (place, index, route) => {
+const compactCard = (place, index, route, check) => {
   const latestVisit = place.besog[0];
   const card = createElement('div', 'kort');
   const top = createElement('div', 'kort-top');
@@ -197,14 +218,22 @@ const compactCard = (place, index, route) => {
   details.append(createElement('h2', null, place.navn), createElement('p', 'sub', place.by));
   if (place.folket) details.append(peoplesChoiceLine(place));
   details.append(createElement('p', 'kort-folk'));
-  top.append(score, details, shareButton(index, false));
+  top.append(score, details);
+  const toggle = routeToggle(index, true);
+  if (toggle) top.append(toggle);
+  top.append(shareButton(index, false));
   const info = createElement('div', 'kort-info');
   const status = openingStatus(place);
   if (status)
     info.append(createElement('p', `aab ${status.open ? 'ja' : 'nej'}`, openingStatusText(status)));
   if (place.st) info.append(stationLine(place));
   if (latestVisit.pris != null) {
-    const price = priceLine('p', 'kort-pris', latestVisit.pris, areaOf(place) !== 'Udlandet');
+    const price = priceLine(
+      'p',
+      'kort-pris',
+      latestVisit.pris,
+      check && (() => showPriceCheck(check)),
+    );
     const sign = createElement('span', 'skilt');
     sign.setAttribute('aria-hidden', 'true');
     sign.append(createElement('i', null, 'kr'));
@@ -227,7 +256,11 @@ const compactCard = (place, index, route) => {
 
 export const openPlace = (index, flight = true, fromKeyboard = false) => {
   const place = steder[index],
-    fromQuiz = state.view === 'quiz';
+    fromQuiz = state.view === 'quiz',
+    fromGuess = state.view === 'gaet',
+    fromTaste = state.view === 'smag',
+    fromAsk = state.view === 'spoerg',
+    fromRoute = state.view === 'rute';
   if (state.view === 'liste') {
     state.listScrollTop = sheetContent.scrollTop;
     state.cameFromList = true;
@@ -236,14 +269,19 @@ export const openPlace = (index, flight = true, fromKeyboard = false) => {
   state.activePlace = index;
   highlightPlace(index);
   resetVote();
-  sheet.classList.remove('som-liste');
   updateToolbarButtons();
+  const latestPrice = place.besog[0].pris,
+    check =
+      latestPrice != null && areaOf(place) !== 'Udlandet' ? priceCheck(index, latestPrice) : null;
   const sections = [
     fullHeader(place),
-    ...place.besog.map((visit, i) => visitSection(visit, i === 0, areaOf(place) !== 'Udlandet')),
+    ...place.besog.map((visit, i) => visitSection(visit, i === 0, i === 0 && check)),
   ];
   const route = directionsUrl(place.lat, place.lon);
-  const links = createElement('div', 'mere');
+  const community = createElement('div', 'folk');
+  community.append(createElement('p', 'folk-linje'));
+  if (!place.lukket) community.append(ratingButton(index));
+  const links = createElement('div', 'handlinger');
   for (const [text, href] of [
     ['Vis rute', route],
     ['Hjemmeside', place.web],
@@ -251,9 +289,10 @@ export const openPlace = (index, flight = true, fromKeyboard = false) => {
   ])
     if (href && !place.lukket) links.append(createExternalLink('ig', text, href));
   links.append(shareButton(index, true));
-  if (!place.lukket) links.prepend(ratingButton(index));
-  sections[1].lastChild.append(createElement('p', 'folk-linje'), links);
-  sections.unshift(compactCard(place, index, route));
+  const toggle = routeToggle(index, false);
+  if (toggle) links.append(toggle);
+  sections[1].append(community, links);
+  sections.unshift(compactCard(place, index, route, check));
   if (state.cameFromList)
     sections.unshift(
       createBackButton('Liste', e => actions.showList(e.detail === 0 ? index : null)),
@@ -262,9 +301,19 @@ export const openPlace = (index, flight = true, fromKeyboard = false) => {
     sections.unshift(
       createBackButton('Din bolle', e => actions.showQuizResult(quiz.shownPick, e.detail === 0)),
     );
-  sheet.classList.toggle('kort-ind', narrowScreen.matches);
-  sheetContent.replaceChildren(...sections);
-  sheetContent.scrollTop = 0;
+  else if (fromGuess)
+    sections.unshift(createBackButton('Gæt bollen', e => actions.openGuess(e.detail === 0)));
+  else if (fromTaste)
+    sections.unshift(createBackButton('Smagsprofilen', e => actions.openTaste(e.detail === 0)));
+  else if (fromAsk)
+    sections.unshift(
+      createBackButton('Spørg bollen', e => actions.openAsk(e.detail === 0, state.askQuestion)),
+    );
+  else if (fromRoute)
+    sections.unshift(createBackButton('Bolleruten', e => actions.openRoute(e.detail === 0)));
+  replaceSheetContent(() => sheetContent.replaceChildren(...sections), {
+    mode: narrowScreen.matches ? 'kort' : '',
+  });
   openSheet();
   sheet.setAttribute('aria-label', place.navn);
   updateAddress(index);

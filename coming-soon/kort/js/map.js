@@ -1,17 +1,17 @@
-import { Map as MapLibreMap } from '../lib/maplibre-gl.mjs';
+import { Map as MapLibreMap, Marker } from '../lib/maplibre-gl.mjs';
 import { steder } from './place-data.js';
 import { buildMapStyle } from './map-style.js';
 import { PIXEL_RATIO, createMarkerImage } from './map-images.js';
-import { COPENHAGEN_BOUNDS, boundsOf } from './places.js';
+import { COPENHAGEN_BOUNDS } from './places.js';
 import { actions } from './state.js';
-import { isDarkMode, narrowScreen, query, reducedMotion } from './helpers.js';
+import { createElement, isDarkMode, narrowScreen, query, reducedMotion } from './helpers.js';
 
-const ALL_PLACES_BOUNDS = boundsOf(steder);
 const credits = query('.kredit');
 const creditsToggle = query('.kredit .info');
-const worldButton = query('#verden');
+const creditsSources = query('#kilder');
 
 export let map = null;
+let userMarker = null;
 
 export const fitPadding = () =>
   narrowScreen.matches
@@ -56,9 +56,40 @@ export const clearPadding = () => {
   });
 };
 
+export const showUserMarker = ({ lat, lon }) => {
+  userMarker ??= new Marker({ element: createElement('div', 'mig') });
+  userMarker.setLngLat([lon, lat]).addTo(map);
+};
+
+export const hideUserMarker = () => userMarker?.remove();
+
+let pulseFrame = 0;
+
+const pulseSelected = () => {
+  const begin = performance.now(),
+    length = 1700;
+  const step = now => {
+    const t = Math.min(1, (now - begin) / length),
+      wave = (t * 2) % 1,
+      ease = 1 - (1 - wave) ** 3;
+    map.setPaintProperty('valgt-puls', 'circle-radius', 12 + ease * 30);
+    map.setPaintProperty('valgt-puls', 'circle-stroke-opacity', t < 1 ? 0.9 * (1 - ease) : 0);
+    if (t < 1) pulseFrame = requestAnimationFrame(step);
+  };
+  pulseFrame = requestAnimationFrame(step);
+};
+
 export const highlightPlace = index => {
   const station = index >= 0 && steder[index].st ? steder[index].st[0] : -1;
   map.setFilter('valgt', ['==', ['get', 'i'], index]);
+  map.setFilter('valgt-puls', ['==', ['get', 'i'], index]);
+  cancelAnimationFrame(pulseFrame);
+  map.off('moveend', pulseSelected);
+  map.setPaintProperty('valgt-puls', 'circle-stroke-opacity', 0);
+  if (index >= 0 && !reducedMotion.matches)
+    pulseFrame = requestAnimationFrame(() =>
+      map.isMoving() ? map.once('moveend', pulseSelected) : pulseSelected(),
+    );
   map.setFilter('boller', ['all', ['!', ['has', 'point_count']], ['!=', ['get', 'i'], index]]);
   map.setFilter('valgt-st', ['==', ['get', 'j'], station]);
   map.setFilter('stationer', ['!=', ['get', 'j'], station]);
@@ -100,22 +131,9 @@ export const setupMapInteractions = () => {
   }
 };
 
-const toggleWorldView = () => {
-  const showWorld = worldButton.getAttribute('aria-pressed') !== 'true';
-  worldButton.setAttribute('aria-pressed', String(showWorld));
-  worldButton.setAttribute('aria-label', showWorld ? 'København' : 'Hele verden');
-  actions.closePanel();
-  clearPadding();
-  map.fitBounds(showWorld ? ALL_PLACES_BOUNDS : COPENHAGEN_BOUNDS, {
-    padding: fitPadding(),
-    duration: reducedMotion.matches ? 0 : 1600,
-  });
-};
-
 export const setupMapButtons = () => {
   query('#ind').addEventListener('click', () => map.zoomIn());
   query('#ud').addEventListener('click', () => map.zoomOut());
-  worldButton.addEventListener('click', toggleWorldView);
 };
 
 export const showPlaceCount = () => {
@@ -126,6 +144,7 @@ export const showPlaceCount = () => {
 export const setCreditsOpen = open => {
   credits.classList.toggle('lukket', !open);
   creditsToggle.setAttribute('aria-expanded', String(open));
+  creditsSources.inert = !open;
 };
 
 export const startCreditsTimer = () => {

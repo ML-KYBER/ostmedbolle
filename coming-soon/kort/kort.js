@@ -12,7 +12,14 @@ import { openPlace } from './js/place-card.js';
 import { setupRandomPick, showList } from './js/place-list.js';
 import { showQuizResult, startQuiz } from './js/quiz.js';
 import { openCandidate, openVote, withdrawVote } from './js/vote.js';
+import { openRoute, routeViewChanged, setupRoute } from './js/route.js';
+import { openMore, setupMore } from './js/more-menu.js';
+import { openGuess } from './js/guess.js';
+import { openAsk, openAskFromHash } from './js/ask.js';
+import { openTimeMachine } from './js/time-machine.js';
+import { openTaste } from './js/taste.js';
 import { setupTheme } from './js/theme.js';
+import { setupJumpMenu } from './js/jump-menu.js';
 import {
   forwardTopBarClicks,
   setupDeepLinks,
@@ -38,6 +45,14 @@ Object.assign(actions, {
   openVote,
   openCandidate,
   withdrawVote,
+  openRoute,
+  routeViewChanged,
+  openMore,
+  openGuess,
+  openAsk,
+  openAskFromHash,
+  openTimeMachine,
+  openTaste,
 });
 
 setupToolbar();
@@ -45,6 +60,9 @@ setupRandomPick();
 setupMapInteractions();
 setupPanelClosing();
 setupMapButtons();
+setupJumpMenu();
+setupRoute();
+setupMore();
 setupTheme();
 showPlaceCount();
 setupCredits();

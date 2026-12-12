@@ -1,10 +1,10 @@
-import { Marker } from '../lib/maplibre-gl.mjs';
 import { punkter, stationer, steder } from './place-data.js';
-import { clearPadding, fitPadding, map } from './map.js';
+import { clearPadding, fitPadding, hideUserMarker, map, showUserMarker } from './map.js';
 import {
   deselectPlace,
   listButton,
   openSheet,
+  replaceSheetContent,
   sheet,
   sheetContent,
   updateAddress,
@@ -20,10 +20,9 @@ import {
   openingStatus,
   openingStatusText,
 } from './places.js';
-import { fetchVoteData, resetVote, timeLeft, vote } from './vote-data.js';
+import { resetVote } from './vote-data.js';
 import { actions, state } from './state.js';
 import {
-  FORWARD_ICON,
   SEARCH_ICON,
   createBunImage,
   createButton,
@@ -31,7 +30,6 @@ import {
   createIcon,
   formatLongDistance,
   formatScore,
-  monthName,
   narrowScreen,
   normalizeSearchText,
   query,
@@ -53,13 +51,13 @@ const CHEESES = [
 ];
 const FILTERS = [
   NEAR_ME,
+  ...AREAS.map(area => ({ label: area, group: 'sted', test: place => areaOf(place) === area })),
   OPEN_NOW,
   { label: 'Score 5+', test: place => place.besog[0].bmo >= 5 },
   {
     label: 'Under 35 kr.',
     test: place => place.besog[0].pris != null && place.besog[0].pris < 35,
   },
-  ...AREAS.map(area => ({ label: area, group: 'sted', test: place => areaOf(place) === area })),
   ...CHEESES.map(([label, cheese]) => ({
     label,
     group: 'ost',
@@ -76,8 +74,6 @@ let listElement = null,
   rowList = null,
   rows = [],
   orderedRows = [],
-  userMarker = null,
-  voteSubtitle = null,
   lastRandomPick = -1;
 
 const updateRowSubtitles = showOpening => {
@@ -123,8 +119,9 @@ const applyFilters = moveMap => {
     if (!row.item.hidden) visible.add(row.index);
   }
   const count = visible.size;
+  const searching = Boolean(allWords.length || filters.length);
   updateRowSubtitles(wantsOpenNow || activeFilters.has(OPEN_NOW));
-  resultCount.textContent = resultCountText(allWords.length || filters.length, count);
+  resultCount.textContent = resultCountText(searching, count);
   clearFiltersButton.hidden = !activeFilters.size;
   listButton.classList.toggle('filter', count < steder.length);
   map.getSource('steder')?.setData(
@@ -174,7 +171,7 @@ const toggleNearMe = button => {
   if (activeFilters.has(NEAR_ME)) {
     activeFilters.delete(NEAR_ME);
     state.userPosition = null;
-    if (userMarker) userMarker.remove();
+    hideUserMarker();
     button.setAttribute('aria-pressed', 'false');
     sortRows();
     applyFilters(false);
@@ -189,8 +186,7 @@ const toggleNearMe = button => {
         row.distance = distanceInMeters(state.userPosition, steder[row.index]);
       activeFilters.add(NEAR_ME);
       button.setAttribute('aria-pressed', 'true');
-      if (!userMarker) userMarker = new Marker({ element: createElement('div', 'mig') });
-      userMarker.setLngLat([state.userPosition.lon, state.userPosition.lat]).addTo(map);
+      showUserMarker(state.userPosition);
       sortRows();
       applyFilters(true);
     },
@@ -233,9 +229,6 @@ const createSearchBar = () => {
   });
   searchInput.setAttribute('aria-label', 'Søg blandt stederne');
   field.append(createIcon(...SEARCH_ICON), searchInput);
-  const chips = createElement('div', 'chips');
-  chips.setAttribute('role', 'group');
-  chips.setAttribute('aria-label', 'Filtre');
   const chipButtons = FILTERS.map(filter => {
     const chip = createButton('chip', filter.label);
     chip.setAttribute('aria-pressed', 'false');
@@ -243,7 +236,19 @@ const createSearchBar = () => {
     chip.addEventListener('click', () => toggleFilter(filter, chip, chipButtons));
     return chip;
   });
-  chips.append(...chipButtons);
+  const placeChips = chipButtons.filter(
+    (_, i) => FILTERS[i] === NEAR_ME || FILTERS[i].group === 'sted',
+  );
+  const chipRows = [
+    ['Hvor', placeChips],
+    ['Filtre', chipButtons.filter(chip => !placeChips.includes(chip))],
+  ].map(([label, buttons]) => {
+    const row = createElement('div', 'chips');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', label);
+    row.append(...buttons);
+    return row;
+  });
   const statusLine = createElement('div', 'linje');
   resultCount = createElement('p', 'antal', 'Højeste BMO-score først');
   resultCount.setAttribute('aria-live', 'polite');
@@ -256,7 +261,7 @@ const createSearchBar = () => {
     applyFilters(false);
   });
   statusLine.append(resultCount, clearFiltersButton);
-  searchBar.append(field, chips, statusLine);
+  searchBar.append(field, ...chipRows, statusLine);
   return searchBar;
 };
 
@@ -289,15 +294,6 @@ const createRow = index => {
   return { index, item, button, subtitle, distance: 0, searchText };
 };
 
-const createEntry = (className, bunNumber, title, subtitle, href) => {
-  const entry = href ? createElement('a', className) : createButton(className);
-  if (href) Object.assign(entry, { href, target: '_top' });
-  const text = createElement('span', 'nv');
-  text.append(createElement('b', null, title), subtitle);
-  entry.append(createBunImage(bunNumber, 44, 31), text, createIcon(FORWARD_ICON));
-  return entry;
-};
-
 const buildList = () => {
   listElement = createElement('div', 'liste');
   const searchBar = createSearchBar();
@@ -310,31 +306,7 @@ const buildList = () => {
     const firstVisible = orderedRows.find(row => !row.item.hidden);
     if (firstVisible) actions.openPlace(firstVisible.index, true, true);
   });
-  const quizEntry = createEntry(
-    'quiz-ind',
-    3,
-    'Find din bolle',
-    createElement('small', null, '6 spørgsmål, én bolle til dig'),
-  );
-  quizEntry.addEventListener('click', e => actions.startQuiz(e.detail === 0));
-  voteSubtitle = createElement('small', null, 'Stem på, hvor BMO skal hen næste gang');
-  const voteEntry = createEntry('quiz-ind stem-ind', 5, 'Folkets næste bolle', voteSubtitle);
-  voteEntry.addEventListener('click', e => actions.openVote(e.detail === 0));
-  const indexEntry = createEntry(
-    'quiz-ind indeks-ind',
-    2,
-    'Bolleindekset',
-    createElement('small', null, 'Hvad koster en bolle?'),
-    '/indeks/',
-  );
-  const storyEntry = createEntry(
-    'quiz-ind regnskab-ind',
-    4,
-    'Bolleregnskabet',
-    createElement('small', null, 'Fem år med boller i tal'),
-    '/regnskab/',
-  );
-  listElement.append(searchBar, quizEntry, voteEntry, indexEntry, storyEntry, rowList);
+  listElement.append(searchBar, rowList);
 };
 
 export const showList = focusTarget => {
@@ -343,15 +315,7 @@ export const showList = focusTarget => {
   state.view = 'liste';
   state.cameFromList = false;
   resetVote();
-  fetchVoteData().then(() => {
-    if (voteSubtitle && vote.data)
-      voteSubtitle.textContent = vote.data.aaben
-        ? `${monthName(vote.data.runde, true)}: ${timeLeft()}`
-        : 'Se, hvem folket valgte';
-  });
-  sheet.classList.remove('kort-ind');
-  sheet.classList.add('som-liste');
-  sheetContent.replaceChildren(listElement);
+  replaceSheetContent(() => sheetContent.replaceChildren(listElement), { mode: 'liste' });
   sheetContent.scrollTop = state.listScrollTop;
   sheet.setAttribute('aria-label', 'Alle steder');
   updateToolbarButtons();

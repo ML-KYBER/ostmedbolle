@@ -1,5 +1,5 @@
 import { highlightPlace, map } from './map.js';
-import { resetVote } from './vote-data.js';
+import { fetchVoteData, loadCandidates, resetVote, vote } from './vote-data.js';
 import { PLACE_SLUGS } from './places.js';
 import { actions, state } from './state.js';
 import {
@@ -16,16 +16,40 @@ import {
 export const sheet = query('#sted');
 export const sheetContent = query('#sted .indhold');
 export const listButton = query('#liste');
-const voteButton = query('#stemk');
 const quizButton = query('#quizk');
+const moreButtons = [query('#merek'), query('#merek-mobil')];
+
+const overlayViews = ['gaet', 'smag', 'spoerg'];
+let lastView = '',
+  opener = null;
+
+export const returnFocus = from => {
+  if (!overlayViews.includes(from)) return false;
+  const visible = element => element?.isConnected && element.getClientRects().length > 0,
+    dock = moreButtons.find(visible) ?? moreButtons[0],
+    target = visible(opener) ? opener : dock;
+  opener = null;
+  target.focus({ preventScroll: true });
+  return true;
+};
 
 export const updateToolbarButtons = () => {
+  if (state.view !== lastView) {
+    if (
+      overlayViews.includes(state.view) &&
+      !overlayViews.includes(lastView) &&
+      lastView !== 'sted'
+    ) {
+      const active = document.activeElement;
+      opener = active && active !== document.body ? active : null;
+    }
+    lastView = state.view;
+  }
   listButton.setAttribute('aria-expanded', String(state.view === 'liste'));
-  voteButton.setAttribute(
-    'aria-expanded',
-    String(state.view === 'stem' || state.view === 'kandidat'),
-  );
   quizButton.setAttribute('aria-expanded', String(state.view === 'quiz'));
+  for (const button of moreButtons)
+    button.setAttribute('aria-expanded', String(state.view === 'mere'));
+  actions.routeViewChanged?.();
 };
 
 export const openSheet = () => {
@@ -33,19 +57,61 @@ export const openSheet = () => {
   requestAnimationFrame(() => sheet.classList.add('ind'));
 };
 
-const animateSheetHeight = (from, to) =>
-  sheet.animate(
-    { height: [`${from}px`, `${to}px`] },
-    { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1)' },
-  );
+let resizing = null,
+  shownCard = '',
+  holdingPlaceholder = false;
 
-export const replaceSheetContent = render => {
-  const before = narrowScreen.matches ? sheet.offsetHeight : 0;
-  render();
-  sheetContent.scrollTop = 0;
-  if (!narrowScreen.matches || reducedMotion.matches) return;
-  const after = sheet.offsetHeight;
-  if (Math.abs(before - after) > 1) animateSheetHeight(before, after);
+const sheetSize = () => [sheet.offsetWidth, sheet.offsetHeight];
+
+const sheetIsShown = () => sheet.classList.contains('ind') && !reducedMotion.matches;
+
+const animateSheetSize = ([fromWidth, fromHeight]) => {
+  const [width, height] = sheetSize();
+  if (sheetContent.scrollHeight > sheetContent.clientHeight + 1) sheet.classList.remove('skifter');
+  const keyframes = {};
+  if (Math.abs(fromWidth - width) > 1) keyframes.width = [`${fromWidth}px`, `${width}px`];
+  if (Math.abs(fromHeight - height) > 1) keyframes.height = [`${fromHeight}px`, `${height}px`];
+  if (!Object.keys(keyframes).length) return sheet.classList.remove('skifter');
+  const animation = sheet.animate(keyframes, {
+    duration: 380,
+    easing: 'cubic-bezier(.2,.9,.3,1)',
+  });
+  resizing = animation;
+  animation.onfinish = () => {
+    if (resizing !== animation) return;
+    resizing = null;
+    sheet.classList.remove('skifter');
+  };
+};
+
+export const resizeSheetAround = change => {
+  const animate = sheetIsShown(),
+    before = sheetSize();
+  resizing?.cancel();
+  resizing = null;
+  sheet.classList.toggle('skifter', animate);
+  change(before);
+  if (animate) queueMicrotask(() => animateSheetSize(before));
+};
+
+export const replaceSheetContent = (render, { mode = '', placeholder = false } = {}) => {
+  const card = `${state.view} ${state.activePlace} ${vote.activeSlug}`,
+    animate = sheetIsShown(),
+    fade = animate && (card !== shownCard || holdingPlaceholder);
+  shownCard = card;
+  holdingPlaceholder = animate && placeholder;
+  resizeSheetAround(([, height]) => {
+    sheet.style.height = holdingPlaceholder ? `${height}px` : '';
+    sheet.classList.toggle('som-liste', mode === 'liste');
+    sheet.classList.toggle('kort-ind', mode === 'kort');
+    render();
+    sheetContent.scrollTop = 0;
+  });
+  if (fade)
+    sheetContent.animate(
+      { opacity: [0, 1], transform: ['translateY(0.6rem)', 'none'] },
+      { duration: 280, delay: 40, easing: 'ease-out', fill: 'backwards' },
+    );
 };
 
 export const setFullCard = full => {
@@ -55,11 +121,10 @@ export const setFullCard = full => {
     sheet.classList.contains('kort-ind') !== full
   )
     return;
-  const before = sheet.offsetHeight;
-  sheet.classList.toggle('kort-ind', !full);
-  sheetContent.scrollTop = 0;
-  const after = sheet.offsetHeight;
-  if (!reducedMotion.matches && Math.abs(before - after) > 1) animateSheetHeight(before, after);
+  resizeSheetAround(() => {
+    sheet.classList.toggle('kort-ind', !full);
+    sheetContent.scrollTop = 0;
+  });
 };
 
 export const setAddress = url => {
@@ -94,6 +159,7 @@ export const flyToPlace = (place, mode) => {
 
 export const closePanel = () => {
   if (!state.view) return;
+  const from = state.view;
   if (state.view === 'liste') state.listScrollTop = sheetContent.scrollTop;
   state.view = '';
   state.cameFromList = false;
@@ -111,6 +177,7 @@ export const closePanel = () => {
     padding: { top: 0, bottom: 0, left: 0, right: 0 },
     duration: reducedMotion.matches ? 0 : 400,
   });
+  returnFocus(from);
 };
 
 export const createBackButton = (text, onClick) => {
@@ -120,16 +187,27 @@ export const createBackButton = (text, onClick) => {
   return button;
 };
 
+export const createReturnButton = from =>
+  from === 'mere'
+    ? createBackButton('Udforsk', e => actions.openMore(e.detail === 0))
+    : createBackButton('Liste', () => actions.showList(null));
+
 export const setupToolbar = () => {
   listButton.addEventListener('click', () =>
     state.view === 'liste' ? closePanel() : actions.showList(finePointer.matches ? 'soeg' : null),
   );
-  voteButton.addEventListener('click', e =>
-    state.view === 'stem' ? closePanel() : actions.openVote(e.detail === 0),
-  );
   quizButton.addEventListener('click', e =>
     state.view === 'quiz' ? closePanel() : actions.startQuiz(e.detail === 0),
   );
+  for (const button of moreButtons)
+    button.addEventListener('click', e =>
+      state.view === 'mere' ? closePanel() : actions.openMore(e.detail === 0),
+    );
+};
+
+export const prefetchVote = () => {
+  loadCandidates().catch(() => {});
+  fetchVoteData();
 };
 
 export const setupPanelClosing = () => {

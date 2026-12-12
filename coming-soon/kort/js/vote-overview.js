@@ -1,5 +1,5 @@
 import { steder } from './place-data.js';
-import { createBackButton, replaceSheetContent, sheetContent } from './panel.js';
+import { createReturnButton, replaceSheetContent, sheetContent } from './panel.js';
 import {
   KIND_LABELS,
   candidateBunNumber,
@@ -276,7 +276,7 @@ const myVoteBlock = () => {
 export const renderVoteOverview = (fromKeyboard, loading) => {
   const data = vote.data,
     section = createElement('section', 'stem');
-  if (vote.cameFromList) section.append(createBackButton('Liste', () => actions.showList()));
+  if (vote.cameFrom) section.append(createReturnButton(vote.cameFrom));
   const heading = createElement('h2', null, 'Folkets næste bolle');
   heading.tabIndex = -1;
   const header = createElement('div', 'q-top');
@@ -294,7 +294,7 @@ export const renderVoteOverview = (fromKeyboard, loading) => {
         loading ? 'Henter stemmerne…' : 'Afstemningen kan ikke hentes lige nu. Prøv igen om lidt.',
       ),
     );
-    replaceSheetContent(() => sheetContent.replaceChildren(section));
+    replaceSheetContent(() => sheetContent.replaceChildren(section), { placeholder: loading });
     return;
   }
   const result = lastResult(),

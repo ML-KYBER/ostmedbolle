@@ -4,7 +4,7 @@ export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 export const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 export const isEmbedded = window.parent !== window;
 
-const isAppleDevice = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+export const isAppleDevice = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const MONTHS = [
   'januar',
@@ -111,11 +111,13 @@ export const joinWithAnd = items =>
 
 export const formatDistance = meters =>
   meters < 1000
-    ? `${Math.round(meters / 10) * 10} m`
-    : `${(meters / 1000).toFixed(1).replace('.', ',')} km`;
+    ? `${Math.round(meters / 10) * 10}\u00a0m`
+    : `${(meters / 1000).toFixed(1).replace('.', ',')}\u00a0km`;
 
 export const formatLongDistance = meters =>
-  meters < 100000 ? formatDistance(meters) : `${Math.round(meters / 1000).toLocaleString('da')} km`;
+  meters < 100000
+    ? formatDistance(meters)
+    : `${Math.round(meters / 1000).toLocaleString('da')}\u00a0km`;
 
 export const monthName = (round, capitalised) => {
   const name = MONTHS[+round.slice(5) - 1];
@@ -144,6 +146,12 @@ export const readStored = key => {
 export const writeStored = (key, value) => {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+};
+
+export const removeStored = key => {
+  try {
+    localStorage.removeItem(key);
   } catch {}
 };
 

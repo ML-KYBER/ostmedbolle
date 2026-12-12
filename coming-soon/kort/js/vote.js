@@ -4,6 +4,7 @@ import {
   flyToPlace,
   openSheet,
   replaceSheetContent,
+  resizeSheetAround,
   setAddress,
   sheet,
   sheetContent,
@@ -214,10 +215,12 @@ const refreshVote = () => {
   if (state.view === 'stem') {
     if (vote.data.aaben !== vote.renderedOpen || !voteElements.race) return renderVoteOverview();
     const standing = currentStanding().slice(0, 5);
-    voteElements.race.hidden = !standing.length;
-    if (voteElements.emptyNote) voteElements.emptyNote.hidden = Boolean(standing.length);
-    renderRace(voteElements.race, standing);
-    updateClock();
+    resizeSheetAround(() => {
+      voteElements.race.hidden = !standing.length;
+      if (voteElements.emptyNote) voteElements.emptyNote.hidden = Boolean(standing.length);
+      renderRace(voteElements.race, standing);
+      updateClock();
+    });
   } else if (state.view === 'kandidat') {
     const candidate = vote.candidatesBySlug.get(vote.activeSlug);
     if (vote.data.aaben !== vote.renderedOpen && candidate) return renderCandidate(candidate);
@@ -241,7 +244,6 @@ const schedulePoll = () => {
 const showVoteView = (label, hash) => {
   deselectPlace();
   state.cameFromList = false;
-  sheet.classList.remove('kort-ind', 'som-liste');
   updateToolbarButtons();
   sheet.setAttribute('aria-label', label);
   setAddress(hash);
@@ -252,10 +254,10 @@ const prepareVoteChallenge = () => {
 };
 
 export const openVote = async fromKeyboard => {
-  if (state.view === 'liste') {
-    state.listScrollTop = sheetContent.scrollTop;
-    vote.cameFromList = true;
-  } else if (!isVoteView()) vote.cameFromList = false;
+  if (state.view === 'liste' || state.view === 'mere') {
+    if (state.view === 'liste') state.listScrollTop = sheetContent.scrollTop;
+    vote.cameFrom = state.view;
+  } else if (!isVoteView()) vote.cameFrom = null;
   state.view = 'stem';
   vote.activeSlug = null;
   showVoteView('Folkets næste bolle', '#stem');
@@ -279,7 +281,7 @@ export const openCandidate = async (slug, flight = false, fromKeyboard = false) 
     openVote(fromKeyboard);
     return;
   }
-  if (!isVoteView()) vote.cameFromList = false;
+  if (!isVoteView()) vote.cameFrom = null;
   state.view = 'kandidat';
   vote.activeSlug = slug;
   showVoteView(candidate.name, `#stem/${slug}`);

@@ -1,24 +1,26 @@
 import { addProtocol, setTrustedTypesPolicy } from '../lib/maplibre-gl.mjs';
 
-const WORKER_PATH = '/kort/lib/maplibre-gl-worker.mjs';
+const WORKER_PATHS = ['/kort/lib/maplibre-gl-worker.mjs', '/kort/js/route-worker.js'];
 const archives = {};
+let policy = null;
 
 export const installTrustedTypesPolicy = () => {
   if (!window.trustedTypes) return;
-  setTrustedTypesPolicy(
-    trustedTypes.createPolicy('kort', {
-      createScriptURL: url => {
-        const parsed = new URL(url, location.href);
-        if (parsed.origin === location.origin && parsed.pathname === WORKER_PATH)
-          return parsed.href;
-        throw new TypeError('Blokeret script: ' + url);
-      },
-      createHTML: () => {
-        throw new TypeError('HTML er slået fra');
-      },
-    }),
-  );
+  policy = trustedTypes.createPolicy('kort', {
+    createScriptURL: url => {
+      const parsed = new URL(url, location.href);
+      if (parsed.origin === location.origin && WORKER_PATHS.includes(parsed.pathname))
+        return parsed.href;
+      throw new TypeError('Blokeret script: ' + url);
+    },
+    createHTML: () => {
+      throw new TypeError('HTML er slået fra');
+    },
+  });
+  setTrustedTypesPolicy(policy);
 };
+
+export const trustedWorkerUrl = url => (policy ? policy.createScriptURL(url) : url);
 
 const gunzip = async bytes =>
   new Uint8Array(

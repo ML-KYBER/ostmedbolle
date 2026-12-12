@@ -16,7 +16,7 @@ export const vote = {
   clockSkew: 0,
   pollTimer: 0,
   activeSlug: null,
-  cameFromList: false,
+  cameFrom: null,
   renderedOpen: null,
 };
 

@@ -4,6 +4,13 @@ import { actions, state } from './state.js';
 import { createElement, isEmbedded, query, reducedMotion, rootElement } from './helpers.js';
 
 const SAFE_AREA_PROPERTIES = ['--sat', '--sar', '--sab', '--sal'];
+const FEATURES = {
+  stem: 'openVote',
+  gaet: 'openGuess',
+  smag: 'openTaste',
+  spoerg: 'openAskFromHash',
+};
+const compactLayout = matchMedia('(max-width: 40rem), (max-height: 30rem) and (pointer: coarse)');
 let savedCamera = null;
 
 const placeIndexFromHash = () =>
@@ -14,6 +21,16 @@ const openVoteFromHash = () => {
   if (!match) return false;
   if (match[1]) actions.openCandidate(decodeURIComponent(match[1]).toLowerCase(), 'fly');
   else if (state.view !== 'stem') actions.openVote();
+  return true;
+};
+
+const openRouteFromHash = () => {
+  const match = /^#rute(?:\/([^/]*))?$/.exec(location.hash);
+  if (!match) return false;
+  const slugs = match[1]
+    ? decodeURIComponent(match[1]).toLowerCase().split('+').filter(Boolean)
+    : null;
+  actions.openRoute(false, slugs);
   return true;
 };
 
@@ -38,7 +55,27 @@ export const setupDeepLinks = () => {
       if (state.view !== 'quiz') actions.startQuiz();
       return;
     }
+    if (location.hash === '#gaet-bollen') {
+      if (state.view !== 'gaet') actions.openGuess();
+      return;
+    }
+    if (location.hash === '#tidsmaskinen') {
+      if (state.view !== 'tid') actions.openTimeMachine();
+      return;
+    }
+    if (location.hash === '#smagsprofil') {
+      if (state.view !== 'smag') actions.openTaste();
+      return;
+    }
+    if (/^#spoerg(=|$)/.test(location.hash)) {
+      actions.openAskFromHash();
+      return;
+    }
     if (openVoteFromHash()) return;
+    if (/^#rute(\/|$)/.test(location.hash)) {
+      if (state.view !== 'rute' || location.hash !== `#rute`) openRouteFromHash();
+      return;
+    }
     const index = placeIndexFromHash();
     if (index >= 0) actions.openPlace(index, 'fly');
   });
@@ -47,7 +84,12 @@ export const setupDeepLinks = () => {
     const index = isEmbedded ? -1 : placeIndexFromHash();
     if (index >= 0) actions.openPlace(index, 'fly');
     else if (!isEmbedded && location.hash === '#find-din-bolle') actions.startQuiz();
-    else if (!isEmbedded && !openVoteFromHash() && backFromStory) actions.showList();
+    else if (!isEmbedded && location.hash === '#gaet-bollen') actions.openGuess();
+    else if (!isEmbedded && /^#spoerg(=|$)/.test(location.hash)) actions.openAskFromHash();
+    else if (!isEmbedded && location.hash === '#tidsmaskinen') actions.openTimeMachine();
+    else if (!isEmbedded && location.hash === '#smagsprofil') actions.openTaste();
+    else if (!isEmbedded && !openVoteFromHash() && !openRouteFromHash() && backFromStory)
+      actions.showList();
     if (isEmbedded) parent.postMessage('kort-klar', location.origin);
     else startCreditsTimer();
   });
@@ -55,14 +97,19 @@ export const setupDeepLinks = () => {
 
 const diveCamera = (direction, light) => {
   if (direction === 'ned') {
-    if (savedCamera) map.easeTo({ ...savedCamera, duration: light ? 1400 : 1900, easing: t => 1 - (1 - t) ** 3 });
+    if (savedCamera)
+      map.easeTo({ ...savedCamera, duration: light ? 1400 : 1900, easing: t => 1 - (1 - t) ** 3 });
     savedCamera = null;
     return;
   }
   if (!savedCamera) savedCamera = { center: map.getCenter(), zoom: map.getZoom() };
-  const overview = { center: savedCamera.center, zoom: Math.max(savedCamera.zoom - (light ? 3 : 5.5), 1) };
+  const overview = {
+    center: savedCamera.center,
+    zoom: Math.max(savedCamera.zoom - (light ? 3 : 5.5), 1),
+  };
   map.stop();
-  if (direction === 'hiv') map.easeTo({ ...overview, duration: light ? 900 : 1200, easing: t => t * t * t });
+  if (direction === 'hiv')
+    map.easeTo({ ...overview, duration: light ? 900 : 1200, easing: t => t * t * t });
   else map.jumpTo(overview);
 };
 
@@ -92,8 +139,8 @@ export const setupEmbeddedPage = () => {
       diveCamera(e.data.dyk, e.data.let === true);
       return;
     }
-    if (e.data?.vis === 'stem') {
-      actions.openVote();
+    if (FEATURES[e.data?.vis]) {
+      actions[FEATURES[e.data.vis]]();
       return;
     }
     if (e.data !== 'kort-vist') return;
@@ -103,6 +150,7 @@ export const setupEmbeddedPage = () => {
 };
 
 export const setupHomePortal = () => {
+  const quiet = () => {};
   query('.hjem').addEventListener('click', e => {
     if (isModifiedClick(e)) return;
     e.preventDefault();
@@ -115,24 +163,29 @@ export const setupHomePortal = () => {
       location.href = url;
       return;
     }
-    const linkBox = e.currentTarget.getBoundingClientRect(),
-      x = Math.round(linkBox.left + linkBox.width / 2),
-      y = Math.round(linkBox.top + linkBox.height / 2);
-    const radius =
-      Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 2;
-    const portal = createElement('div', 'portal');
-    document.body.append(portal);
-    portal
+    const light = compactLayout.matches;
+    let dark = false;
+    try {
+      dark = localStorage.getItem('bmo-mode') === 'dark';
+    } catch {}
+    const sky = createElement('div', dark ? 'portal mork' : 'portal');
+    document.body.append(sky);
+    map.on('error', quiet);
+    diveCamera('hiv', light);
+    sky
       .animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 480, easing: 'cubic-bezier(.25,0,.2,1)', fill: 'forwards' },
+        { opacity: [0, 1] },
+        { duration: light ? 650 : 800, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' },
       )
       .finished.then(() => {
         location.href = url;
       });
   });
   addEventListener('pageshow', e => {
-    if (e.persisted) query('.portal')?.remove();
+    if (!e.persisted || !query('.portal')) return;
+    query('.portal').remove();
+    map.off('error', quiet);
+    diveCamera('ned', compactLayout.matches);
   });
 };
 

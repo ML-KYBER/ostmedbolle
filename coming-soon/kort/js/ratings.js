@@ -1,5 +1,5 @@
 import { steder } from './place-data.js';
-import { createBackButton, replaceSheetContent, sheet, sheetContent } from './panel.js';
+import { createBackButton, replaceSheetContent, sheetContent } from './panel.js';
 import {
   FALLBACK_ERROR,
   RATING_API,
@@ -229,7 +229,6 @@ const openRatingForm = (index, fromKeyboard) => {
   });
 
   replaceSheetContent(() => {
-    sheet.classList.remove('kort-ind', 'som-liste');
     sheetContent.replaceChildren(
       backToPlaceButton(index),
       heading,

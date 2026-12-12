@@ -1,0 +1,27 @@
+Map sources for ostmedbolle.dk/kort and BMO Studio
+
+Map data
+© OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0.
+https://www.openstreetmap.org/copyright
+
+Walking routes (Bolleruten)
+Worked out in the browser on a walking network built from OpenStreetMap data (ODbL 1.0), from the BBBike extract of Copenhagen (https://extract.bbbike.org).
+
+Map tiles
+Cut from the Protomaps basemap (https://protomaps.com), built from OpenStreetMap with land polygons from Natural Earth and OSMCoastline.
+
+Landcover, zoom 0 to 7
+© ESA WorldCover project 2020 / Contains modified Copernicus Sentinel data (2020) processed by ESA WorldCover consortium
+Source: ESA WorldCover 10 m 2020 v100, https://esa-worldcover.org, https://doi.org/10.5281/zenodo.5571936
+Modified: vectorised by Meta in the Daylight Map Distribution (https://daylightmap.org), cut into vector tiles by Protomaps, and cut to this map's area.
+Licence: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Provided as is, without warranties of any kind. See the disclaimer in the licence.
+
+Map style
+Built with @protomaps/basemaps 5.7.2. BSD-3-Clause, visual design CC0. Full text in LICENSE-basemaps.txt.
+
+Map rendering
+MapLibre GL JS (https://maplibre.org). BSD-3-Clause. Full text in lib/LICENSE-maplibre.txt.
+
+Fonts in the map
+Noto Sans and Caveat Brush. SIL Open Font License 1.1. Full text in fonts/OFL.txt.

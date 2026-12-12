@@ -53,8 +53,23 @@ const drawLabel = (ctx, text, { font, minWidth, right, top, height, fill, dashed
   ctx.fillText(text, left + width / 2, top + height / 2 + 0.5);
 };
 
-const drawPlacePin = (bunNumber, label, peoplesChoice) => {
-  const [canvas, ctx] = createCanvas(60, 54);
+const drawPlate = ctx => {
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.ellipse(24, 49.5, 23, 5.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = CHEESE;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(24, 47.5, 23, 5.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+};
+
+const drawPlacePin = (bunNumber, label, peoplesChoice, selected) => {
+  const [canvas, ctx] = createCanvas(60, selected ? 56 : 54);
+  if (selected) drawPlate(ctx);
   ctx.save();
   ctx.shadowColor = 'rgba(43,29,20,.35)';
   ctx.shadowOffsetY = 2.5;
@@ -87,6 +102,42 @@ const drawPlacePin = (bunNumber, label, peoplesChoice) => {
       height: 20,
       fill: ORANGE,
     });
+  return ctx.getImageData(0, 0, canvas.width, canvas.height);
+};
+
+const drawRouteStop = (bunNumber, number, label) => {
+  const [canvas, ctx] = createCanvas(60, 54);
+  ctx.save();
+  ctx.shadowColor = 'rgba(43,29,20,.35)';
+  ctx.shadowOffsetY = 2.5;
+  ctx.shadowBlur = 3;
+  ctx.drawImage(bunImages[bunNumber - 1], 1, 17, 46, 32.6);
+  ctx.restore();
+  if (label)
+    drawLabel(ctx, label, {
+      font: '700 12px "DM Sans", sans-serif',
+      minWidth: 28,
+      right: 57,
+      top: 2,
+      height: 20,
+      fill: ORANGE,
+    });
+  ctx.fillStyle = 'rgba(43,29,20,.35)';
+  ctx.beginPath();
+  ctx.arc(12, 41, 10.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = INK;
+  ctx.strokeStyle = CREAM;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(10.5, 39.5, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = CREAM;
+  ctx.font = '700 12.5px "DM Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(number, 10.5, 40);
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
 };
 
@@ -265,14 +316,18 @@ const drawHatchTexture = night => {
 
 export const createMarkerImage = id => {
   const kind = id[0];
-  if (kind === 'p') {
+  if (kind === 'p' || kind === 'v') {
     const [bunNumber, label] = id.slice(1).split(':');
-    return drawPlacePin(+bunNumber, label.replace('*', ''), label.endsWith('*'));
+    return drawPlacePin(+bunNumber, label.replace('*', ''), label.endsWith('*'), kind === 'v');
   }
   if (kind === 'c') return drawCluster(+id.slice(1));
   if (kind === 'g') {
     const [bunNumber, label] = id.slice(1).split(':');
     return drawCandidatePin(+bunNumber, label.replace('!', ''), label.endsWith('!'));
+  }
+  if (kind === 'r') {
+    const [bunNumber, number, label] = id.slice(1).split(':');
+    return drawRouteStop(+bunNumber, number, label);
   }
   if (kind === 't') return drawStationBadge(id.slice(1));
   if (kind === 'm')

@@ -145,7 +145,10 @@ export const openingHoursDetails = place => {
   const list = createElement('ul'),
     today = copenhagenNow().day;
   place.t.forEach((intervals, day) => {
-    const item = createElement('li', day === today ? 'idag' : null);
+    const item = createElement(
+      'li',
+      [day === today && 'idag', !intervals.length && 'fri'].filter(Boolean).join(' ') || null,
+    );
     item.append(
       createElement('span', null, DAY_NAMES[day][0].toUpperCase() + DAY_NAMES[day].slice(1)),
       createElement(
@@ -153,13 +156,34 @@ export const openingHoursDetails = place => {
         null,
         intervals.length
           ? intervals
-              .map(([opens, closes]) => `${formatClock(opens)}-${formatClock(closes)}`)
+              .map(([opens, closes]) => `${formatClock(opens)}\u2013${formatClock(closes)}`)
               .join(', ')
           : 'Lukket',
       ),
     );
     list.append(item);
   });
-  details.append(list, createElement('small', null, 'Fra OpenStreetMap. Helligdage kan afvige.'));
+  const panel = createElement('div', 'tider');
+  panel.append(
+    list,
+    createElement('small', null, 'Fra OpenStreetMap. Helligdage kan\u00a0afvige.'),
+  );
+  details.append(panel);
+  const dismiss = e => {
+    if (e.type === 'keydown') {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+    } else if (details.contains(e.target)) return;
+    details.open = false;
+  };
+  details.addEventListener('toggle', () => {
+    if (details.open) {
+      document.addEventListener('pointerdown', dismiss, true);
+      document.addEventListener('keydown', dismiss, true);
+    } else {
+      document.removeEventListener('pointerdown', dismiss, true);
+      document.removeEventListener('keydown', dismiss, true);
+    }
+  });
   return details;
 };

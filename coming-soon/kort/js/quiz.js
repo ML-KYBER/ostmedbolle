@@ -43,7 +43,6 @@ const showQuizView = () => {
   state.view = 'quiz';
   state.cameFromList = false;
   resetVote();
-  sheet.classList.remove('kort-ind', 'som-liste');
   updateToolbarButtons();
   sheet.setAttribute('aria-label', 'Find din bolle');
   setAddress('#find-din-bolle');
@@ -99,8 +98,7 @@ const renderQuestion = (changedKey, fromKeyboard) => {
     });
     section.append(previousButton);
   }
-  if (sheet.hidden) sheetContent.replaceChildren(section);
-  else replaceSheetContent(() => sheetContent.replaceChildren(section));
+  replaceSheetContent(() => sheetContent.replaceChildren(section));
   drawQuizBun(changedKey);
   if (fromKeyboard) answerButtons.querySelector('button')?.focus({ preventScroll: true });
 };

@@ -168,6 +168,7 @@ const playThemeTransition = async night => {
     orb.remove();
     rootElement.classList.remove('dusk', 'dawn');
     transitionRunning = false;
+    syncThemeFromStorage();
   }
 };
 
