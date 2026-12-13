@@ -110,9 +110,27 @@ async function runBrowser(id, engine, device, out, errors) {
   log(`api start: ${apiStatus}`);
   check(apiStatus === 200, 'api start');
 
+  if (await page.evaluate(() => document.documentElement.classList.contains('velkomst'))) {
+    await page.click('.velkomst-knap');
+    await page.click('.dialogue [data-valg="nej"]');
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('velkomst'),
+      null,
+      { timeout: 45000 },
+    );
+    await page.getByRole('button', { name: 'Vis mig salene' }).click();
+    await wait(2500);
+    log('welcome walked: gate, question, town, herald');
+    await violations('welcome');
+  }
   await page.addLocatorHandler(page.locator('.samtykke-kort'), () =>
     page.click('.samtykke-valg[data-valg="nej"]'),
   );
+  await page.addLocatorHandler(page.locator('.dialogue'), async () => {
+    const no = page.locator('.dialogue [data-valg="nej"]');
+    if (await no.count()) await no.click();
+    else await page.keyboard.press('Escape');
+  });
   await page.addLocatorHandler(page.locator('#nyhed'), () => page.click('#nyhed .shut'));
   await page.click('main .song');
   await page.waitForSelector('#sange[open]');
