@@ -100,6 +100,12 @@ main,
 .dark .hjem img {
   content: url(../assets/bmo-logo-night.webp?v=2);
 }
+.dark :is(.sm-knap, .sm-her) {
+  color: var(--on);
+}
+.dark :is(.farve-0, .farve-1, .farve-3) {
+  --face-ink: var(--on);
+}
 .hjem:hover {
   transform: rotate(-8deg) scale(1.06);
 }
@@ -173,6 +179,7 @@ h1 {
 }
 .farve-0 {
   --face: var(--orange);
+  --stripe: rgba(249, 243, 232, 0.32);
 }
 .farve-1 {
   --face: var(--cheese);
@@ -183,6 +190,10 @@ h1 {
 .farve-3 {
   --face: var(--ink);
   --face-ink: var(--cream);
+  --stripe: rgba(249, 243, 232, 0.2);
+}
+.dark :is(.farve-0, .farve-3) {
+  --stripe: rgba(43, 29, 20, 0.12);
 }
 .haeld-0 {
   transform: rotate(-2.5deg);
@@ -254,7 +265,7 @@ h1 {
   background-image: repeating-linear-gradient(
     135deg,
     transparent 0 9px,
-    rgba(43, 29, 20, 0.12) 9px 11px
+    var(--stripe, rgba(43, 29, 20, 0.12)) 9px 11px
   );
 }
 .guld .dor {
@@ -414,6 +425,9 @@ h1 {
   color: var(--ink-soft);
 }
 .fod p a {
+  display: inline-block;
+  min-height: 1.75rem;
+  padding-block: 0.2rem;
   white-space: nowrap;
   margin-inline: 0.6rem;
 }

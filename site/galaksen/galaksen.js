@@ -279,7 +279,7 @@ const start = () => {
   const place = (node, x, y, opacity, above, height, keep = false) => {
     if (!node.measured) node.measured = node.offsetWidth;
     node.style.opacity = '0';
-    const top = keep && above ? Math.max(y, topLimit + 6 + height) : y,
+    const top = keep && above ? Math.max(y, topLimit + 14 + height) : y,
       box = {
         left: x - node.measured / 2,
         right: x + node.measured / 2,

@@ -107,6 +107,9 @@ main,
 .dark .hjem img {
   content: url(../assets/bmo-logo-night.webp?v=2);
 }
+.dark :is(.sm-knap, .sm-her) {
+  color: var(--on);
+}
 .hjem:hover {
   transform: rotate(-8deg) scale(1.06);
 }
@@ -416,6 +419,9 @@ th[aria-sort='descending'] .sort-pil::after {
 }
 .bydelskort::backdrop {
   background: rgba(43, 29, 20, 0.55);
+}
+.dark .bydelskort::backdrop {
+  background: rgba(8, 12, 26, 0.7);
 }
 .kort-hoved {
   display: flex;

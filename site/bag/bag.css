@@ -97,6 +97,9 @@ main,
 .dark .hjem img {
   content: url(../assets/bmo-logo-night.webp?v=2);
 }
+.dark :is(.sm-knap, .sm-her) {
+  color: var(--on);
+}
 .hjem:hover {
   transform: rotate(-8deg) scale(1.06);
 }
@@ -194,6 +197,13 @@ h1 {
 }
 .scene canvas[hidden] {
   display: none;
+}
+.scene canvas,
+.svg-vaerten {
+  transition: opacity 0.7s ease-out;
+}
+.bag[data-lage=''] :is(.scene canvas, .svg-vaerten) {
+  opacity: 0;
 }
 .scene canvas:focus-visible {
   outline-offset: -6px;
@@ -472,6 +482,9 @@ h1 {
   color: var(--ink-soft);
 }
 .fod p a {
+  display: inline-block;
+  min-height: 1.75rem;
+  padding-block: 0.2rem;
   white-space: nowrap;
   margin-inline: 0.6rem;
 }
@@ -566,7 +579,9 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .knap,
   .chip,
-  .hjem {
+  .hjem,
+  .scene canvas,
+  .svg-vaerten {
     transition: none;
   }
 }

@@ -122,6 +122,9 @@ main,
 .dark .hjem img {
   content: url(../assets/bmo-logo-night.webp?v=2);
 }
+.dark :is(.sm-knap, .sm-her) {
+  color: var(--on);
+}
 .hjem:hover {
   transform: rotate(-8deg) scale(1.06);
 }
@@ -605,6 +608,9 @@ th[aria-sort='descending'] .sort-pil::after {
   margin-top: 0.3rem;
 }
 .fod a {
+  display: inline-block;
+  min-height: 1.75rem;
+  padding-block: 0.2rem;
   margin-inline: 0.5rem;
 }
 @media (max-width: 48rem) {

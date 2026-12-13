@@ -14,7 +14,7 @@ const paintLayers = night => {
 
 const applyTheme = night => {
   rootElement.classList.toggle('dark', night);
-  themeButton.setAttribute('aria-pressed', String(night));
+  themeButton.setAttribute('aria-label', night ? 'Skift til dag' : 'Skift til nat');
   document.querySelector('meta[name="theme-color"]').content = night ? '#141B2F' : '#F9F3E8';
   if (rootElement.classList.contains('klar')) paintLayers(night);
   else map.once('load', () => paintLayers(isDarkMode()));
@@ -181,7 +181,7 @@ const syncThemeFromStorage = () => {
 };
 
 export const setupTheme = () => {
-  themeButton.setAttribute('aria-pressed', String(isDarkMode()));
+  themeButton.setAttribute('aria-label', isDarkMode() ? 'Skift til dag' : 'Skift til nat');
   themeButton.addEventListener('click', () => {
     if (transitionRunning) {
       themeButton.animate(
