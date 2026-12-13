@@ -1,0 +1,196 @@
+.kal-himmel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.kal-gade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.kal-ting {
+  position: absolute;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+.kal-ting use {
+  pointer-events: none;
+}
+.kal-burst {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: clamp(110px, 15vw, 200px);
+  height: auto;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.2s;
+}
+html.dark:not(.dawn) .gade.dag-nytaar .kal-burst {
+  opacity: 0.9;
+  visibility: visible;
+}
+.kal-baal {
+  position: absolute;
+  left: 8px;
+  bottom: calc(var(--jord) + 24px);
+  width: clamp(76px, 7vw, 110px);
+  will-change: translate;
+}
+.kal-bunke,
+.kal-ild {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.kal-ild {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transform-origin: 50% 90%;
+  transition: opacity 1s;
+}
+html.dark:not(.dawn) .gade.dag-sankthans .kal-ild {
+  opacity: 1;
+}
+.kal-glow {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 640%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 170, 70, 0.6) 0,
+    rgba(255, 120, 40, 0.28) 28%,
+    rgba(255, 100, 40, 0.1) 52%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+html.dark:not(.dawn) .gade.dag-sankthans .kal-glow {
+  opacity: 1;
+}
+.kal-odde {
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  bottom: -10px;
+  height: 16px;
+  border: 2px solid var(--blaek);
+  border-radius: 50%;
+  background: var(--himmel-1);
+}
+.kal-odde::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 4px;
+  height: 3px;
+  border-radius: 2px;
+  background: #fff;
+  opacity: 0.6;
+}
+html.dark:not(.dawn) .gade.dag-sankthans .kal-odde {
+  background: #6b3a24;
+}
+html.dark:not(.dawn) .gade.dag-sankthans .kal-odde::after {
+  background: #ffb43f;
+  opacity: 0.9;
+}
+.kal-gnist {
+  position: absolute;
+  left: calc(32% + var(--i) * 5%);
+  bottom: 62%;
+  width: 7px;
+  height: 7px;
+  opacity: 0;
+  overflow: visible;
+}
+html.dark:not(.dawn) .gade.dag-sankthans .kal-gnist {
+  opacity: 0.9;
+  translate: 0 calc(var(--i) * -16px);
+}
+.kal-blomst.lukket {
+  display: none;
+}
+html.dark:not(.dawn) .gade .kal-blomst.aaben {
+  display: none;
+}
+html.dark:not(.dawn) .gade .kal-blomst.lukket {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.dark:not(.dawn) .gade.dag-nytaar.vaagen:not(.kal-stille) .kal-burst {
+    animation: kal-puff 14s ease-out var(--d) infinite both;
+  }
+  html.dark:not(.dawn) .gade.dag-sankthans.vaagen:not(.kal-stille) .kal-ild {
+    animation: kal-flamme 1.3s ease-in-out infinite alternate;
+  }
+  html.dark:not(.dawn) .gade.dag-sankthans.vaagen:not(.kal-stille) .kal-glow {
+    animation: kal-gloed 2.2s ease-in-out infinite alternate;
+  }
+  html.dark:not(.dawn) .gade.dag-sankthans.vaagen:not(.kal-stille) .kal-gnist {
+    animation: kal-gnist 5s linear calc(var(--i) * -0.7s) infinite;
+  }
+}
+@keyframes kal-puff {
+  0% {
+    scale: 0.2;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  24% {
+    scale: 1;
+    opacity: 0.95;
+  }
+  40%,
+  100% {
+    scale: 1.12;
+    opacity: 0;
+  }
+}
+@keyframes kal-flamme {
+  from {
+    scale: 1 1;
+  }
+  to {
+    scale: 0.96 1.05;
+  }
+}
+@keyframes kal-gloed {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes kal-gnist {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    translate: calc((var(--i) - 3) * 9px) -190%;
+    opacity: 0;
+  }
+}

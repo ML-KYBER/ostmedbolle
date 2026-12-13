@@ -16,11 +16,11 @@ import { setupConsoleGreeting } from './console-greeting.js';
 import { startFrameLoop } from './frame-loop.js';
 import { setupPirateVideo } from './pirate-video.js';
 import { setupNewsletter } from './newsletter.js';
-import { setupConsent } from './consent.js';
+import { openConsent, setupConsent } from './consent.js';
 import { setupSign } from './sign.js';
 import { setupOpenNow } from './open-now.js';
 import { setupUnivers } from './univers.js';
-import { hero, query } from './dom.js';
+import { hero, query, root } from './dom.js';
 import { state } from './state.js';
 
 setupTitleLetters();
@@ -50,7 +50,10 @@ setupConsent({
   page: 'forside',
   policy: openPolicy,
   choice: query('#cookies-valg'),
+  presenter: () =>
+    import('./town-gate.js').then(gate => gate.counterSpeaks()).catch(() => openConsent()),
   calm: () =>
+    !root.classList.contains('velkomst') &&
     !hero.main.inert &&
     state.mode === 'idle' &&
     !state.privacyOpen &&
@@ -58,3 +61,23 @@ setupConsent({
     !document.querySelector('dialog:modal') &&
     document.visibilityState === 'visible',
 });
+
+const startTown = async () => {
+  root.classList.add('by-klar');
+  if (root.classList.contains('velkomst'))
+    try {
+      await (await import('./welcome.js')).runWelcome();
+    } catch (error) {
+      root.classList.remove('velkomst');
+    }
+  try {
+    (await import('./town-gate.js')).setupCounter();
+  } catch (error) {}
+  try {
+    (await import('./street-game.js')).startStreetGame();
+  } catch (error) {}
+  try {
+    (await import('./street-calendar.js')).dressStreet();
+  } catch (error) {}
+};
+startTown();

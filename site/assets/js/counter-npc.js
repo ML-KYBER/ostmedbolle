@@ -1,0 +1,68 @@
+import { openDialogue } from './dialogue.js';
+import {
+  answerConsent,
+  consentCalm,
+  consentChoice,
+  consentWords,
+  holdConsent,
+  markConsentShown,
+  openConsentPolicy,
+} from './consent.js';
+
+const SPEAKER = 'Tælleren';
+const PORTRAIT = 'taeller';
+const THANKS = { ja: 'Tak. Så tæller jeg dig med.', nej: 'Helt i orden. Du bliver ikke talt.' };
+const THANKS_MS = 1600;
+const POLICY_POLL_MS = 400;
+
+let asking = null;
+
+function waitForPolicy(box) {
+  box.aside(true);
+  const poll = () => {
+    if (consentCalm()) box.aside(false);
+    else setTimeout(poll, POLICY_POLL_MS);
+  };
+  setTimeout(poll, POLICY_POLL_MS);
+}
+
+async function ask() {
+  holdConsent(true);
+  markConsentShown();
+  const box = openDialogue({
+    speaker: SPEAKER,
+    portrait: PORTRAIT,
+    title: consentWords.heading,
+    text: consentWords.body,
+    choices: [
+      { id: 'ja', label: consentWords.yes },
+      { id: 'nej', label: consentWords.no },
+    ],
+    more: { label: consentWords.more, href: consentWords.href },
+    onMore(event) {
+      if (!openConsentPolicy()) return;
+      event.preventDefault();
+      waitForPolicy(box);
+    },
+  });
+  const answer = await box;
+  holdConsent(false);
+  if (answer !== 'ja' && answer !== 'nej') return null;
+  answerConsent(answer);
+  openDialogue({
+    speaker: SPEAKER,
+    portrait: PORTRAIT,
+    text: THANKS[answer],
+    autoClose: THANKS_MS,
+  });
+  return answer;
+}
+
+export function askToCount() {
+  const known = consentChoice();
+  if (known) return Promise.resolve(known);
+  asking ??= ask().finally(() => {
+    asking = null;
+  });
+  return asking;
+}

@@ -83,12 +83,18 @@
   inherits: true;
   initial-value: #4a3324;
 }
-.univers.gade {
-  --w: min(clamp(230px, max(24vw, 30vh), 400px), calc((100svh - 230px) / 1.85));
+.gade {
+  --krone: 11rem;
+  --w: min(
+    clamp(230px, max(24vw, 30vh), 400px),
+    calc((100svh - var(--jord) - var(--krone) - 3rem) / 1.85)
+  );
+  --bw: min(calc(var(--w) * 3), calc((100svh - var(--jord) - var(--krone)) / 0.7917));
+  --wk: calc(var(--w) * 0.75);
   --gab: calc(var(--w) * 0.14);
   --jord: 100px;
   --gaa: 30%;
-  --padl: calc(var(--gaa) - var(--w) * 0.8125);
+  --padl: calc(var(--gaa) - var(--bw) * 0.3125);
   --padr: 6%;
   --fokus: calc(100% - var(--gaa) - var(--w) * 0.1875);
   --blaek: #2b1d14;
@@ -110,14 +116,14 @@
   --lys: #fff3d6;
   --entre: #2a1c14;
   --entre-lys: #4a3324;
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 2;
   display: block;
   width: auto;
-  height: 100svh;
-  height: 100dvh;
+  height: auto;
   min-height: 0;
-  margin: 0 -2.5rem calc(-1 * var(--hale, 0px));
+  margin: 0;
   padding: 0;
   overflow: hidden;
   text-align: center;
@@ -148,7 +154,7 @@
     --tekst 1.4s cubic-bezier(0.45, 0, 0.55, 1),
     --lys 1.4s cubic-bezier(0.45, 0, 0.55, 1);
 }
-.univers.gade::before {
+.gade::before {
   display: none;
 }
 html.dark.dawn .gade {
@@ -515,9 +521,13 @@ html.dark:not(.dawn) .gade .taendt .hus .facade {
   --hr: 1.6687;
   --doer: #8a5a3a;
 }
-.h-gaet {
-  --hr: 1.7437;
-  --doer: #5a4a42;
+.h-tek {
+  --hr: 1.75;
+  --doer: #1b2446;
+}
+.h-kasino {
+  --hr: 1.75;
+  --doer: #b3261e;
 }
 .h-indeks {
   --hr: 1.6125;
@@ -538,14 +548,6 @@ html.dark:not(.dawn) .gade .taendt .hus .facade {
 .h-horoskop {
   --hr: 1.8;
   --doer: #5b4b8a;
-}
-.h-smag {
-  --hr: 1.5562;
-  --doer: #8a5a3a;
-}
-.h-spoerg {
-  --hr: 1.7125;
-  --doer: #e0501d;
 }
 .gade .hus b {
   position: absolute;
@@ -663,7 +665,9 @@ html.dark:not(.dawn) .gade .taendt .hus .facade {
 .pynt {
   position: absolute;
   bottom: var(--jord);
-  left: calc(var(--padl) + (var(--w) + var(--gab)) * var(--n) + var(--dx, 0px));
+  left: calc(
+    var(--padl) + var(--bw) - var(--w) + (var(--w) + var(--gab)) * var(--n) + var(--dx, 0px)
+  );
   height: auto;
 }
 .pynt.lygte {
@@ -798,6 +802,7 @@ html.dark.dawn .gade .pynt.lygte {
   box-shadow: 2px 2px 0 var(--blaek);
 }
 .gade-forgrund {
+  visibility: hidden;
   position: absolute;
   left: 0;
   bottom: 0;
@@ -900,54 +905,17 @@ html.dark.dawn .gade .pynt.lygte {
 }
 .gade h2 {
   position: absolute;
-  z-index: 5;
-  top: 2.2rem;
-  left: 50%;
-  margin: 0;
-  padding: 0.5rem 1.3rem 0.42rem;
-  translate: -50% 0;
-  font:
-    400 clamp(1.7rem, 3.4vw, 2.4rem) / 1 'Caveat Brush',
-    cursive;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
-  color: #e0501d;
-  background: var(--papir);
-  border: 2px solid var(--blaek);
-  border-radius: 0.9rem;
-  box-shadow: 4px 4px 0 var(--blaek);
-  rotate: -1.2deg;
-  transform-origin: 50% -2.2rem;
-}
-.gade.vaagen h2 {
-  animation: skilt-svaj 8s ease-in-out infinite;
-}
-.gade h2::before,
-.gade h2::after {
-  content: '';
-  position: absolute;
-  bottom: 100%;
-  left: 18%;
-  width: 2px;
-  height: 2.2rem;
-  background: var(--blaek);
-}
-.gade h2::after {
-  left: auto;
-  right: 18%;
-}
-@keyframes skilt-svaj {
-  0%,
-  100% {
-    rotate: -1.2deg;
-  }
-  50% {
-    rotate: -0.3deg;
-  }
 }
 .gade > p {
   position: absolute;
   z-index: 5;
-  top: 6.7rem;
+  top: calc(var(--krone) - 1.8rem);
   left: 50%;
   margin: 0;
   width: max-content;
@@ -970,13 +938,13 @@ html.dark.dawn .gade .pynt.lygte {
 }
 .gade-pil {
   position: absolute;
-  top: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
   z-index: 6;
-  width: 3rem;
-  height: 3rem;
+  width: 3.25rem;
+  height: 3.25rem;
   margin: 0;
   padding: 0;
-  translate: 0 -50%;
+  translate: 0 0;
   display: grid;
   place-items: center;
   color: var(--blaek);
@@ -1002,10 +970,10 @@ html.dark.dawn .gade .pynt.lygte {
   right: max(0.9rem, env(safe-area-inset-right));
 }
 .gade-pil:hover {
-  translate: 0 calc(-50% - 2px);
+  translate: 0 -2px;
 }
 .gade-pil:active {
-  translate: 1px calc(-50% + 1px);
+  translate: 1px 1px;
   box-shadow: 2px 2px 0 var(--blaek);
 }
 .gade-pil.skjult {
@@ -1022,36 +990,270 @@ html.dark.dawn .gade .pynt.lygte {
 @keyframes pil-vink {
   0%,
   100% {
-    translate: 0 -50%;
+    translate: 0 0;
   }
   50% {
-    translate: 5px -50%;
+    translate: 5px 0;
   }
 }
+.gade .borg {
+  width: var(--bw);
+  height: calc(var(--bw) * 0.7917);
+}
+.gade .borg .facade {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(6px 6px 0 var(--blaek));
+}
+html.dark:not(.dawn) .gade .borg:has(.taendt) .facade {
+  filter: drop-shadow(6px 6px 0 var(--blaek)) drop-shadow(0 0 26px rgba(255, 217, 138, 0.45));
+}
+.gade .borg-banner {
+  position: absolute;
+  left: 18.75%;
+  top: 19.74%;
+  width: 25%;
+  height: 6.58%;
+  max-width: none;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  font:
+    600 clamp(0.5rem, calc(var(--bw) * 0.0172), 0.95rem) / 1.1 'DM Sans',
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  color: var(--blaek);
+  pointer-events: none;
+}
+.gade .borg-banner .prik {
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: #3fae62;
+  box-shadow: 0 0 0 1.5px var(--blaek);
+}
+.gade .borg-banner .luk {
+  background: #e0501d;
+}
+.gade .port,
+.gade .sal {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  color: var(--blaek);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gade .port {
+  left: 23.4375%;
+  width: 15.625%;
+  height: 27.63%;
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+}
+.gade .port-lys {
+  position: absolute;
+  inset: 5% 6% 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse 70% 80% at 50% 92%,
+    #ffe7ad,
+    rgba(255, 180, 63, 0.75) 45%,
+    rgba(255, 180, 63, 0) 78%
+  );
+  opacity: 0.35;
+  transition: opacity 0.5s ease;
+}
+.gade .port.taendt .port-lys,
+.gade .port:hover .port-lys,
+.gade .port:focus-visible .port-lys {
+  opacity: 1;
+}
+.gade .port b {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + var(--bw) * 0.018);
+  translate: -50% 0;
+  padding: 0.16em 0.6em 0.08em;
+  font:
+    400 clamp(1.05rem, calc(var(--bw) * 0.036), 2.1rem) / 1 'Caveat Brush',
+    cursive;
+  white-space: nowrap;
+  color: #e0501d;
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 0.4em;
+  box-shadow: 3px 3px 0 var(--blaek);
+  rotate: -1.5deg;
+}
+.gade .port > span:not(.stemsk) {
+  position: absolute;
+  left: 50%;
+  top: 19%;
+  translate: -50% -50%;
+  padding: 0.2em 0.55em 0.12em;
+  font:
+    400 clamp(0.85rem, calc(var(--bw) * 0.024), 1.35rem) / 1 'Caveat Brush',
+    cursive;
+  white-space: nowrap;
+  color: var(--blaek);
+  background: #ffb43f;
+  border: 2px solid var(--blaek);
+  border-radius: 0.45em;
+  box-shadow: 2px 2px 0 var(--blaek);
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.gade .port.taendt > span:not(.stemsk),
+.gade .port:hover > span:not(.stemsk) {
+  scale: 1.08;
+}
+.gade .port .stemsk {
+  top: -242.9%;
+  left: -70%;
+  right: auto;
+  font-size: clamp(0.8rem, calc(var(--bw) * 0.022), 1.15rem);
+  rotate: -6deg;
+  transform-origin: 0 50%;
+}
+.gade .port:focus-visible,
+.gade .sal:focus-visible {
+  outline: 3px solid var(--blaek);
+  outline-offset: 4px;
+}
+.gade .sal {
+  width: max(2.75rem, 7.29%);
+  height: max(2.75rem, 15.79%);
+  translate: -50% 0;
+}
+.gade .s1 {
+  left: 58.333%;
+}
+.gade .s2 {
+  left: 72.917%;
+}
+.gade .s3 {
+  left: 87.5%;
+}
+.gade .sal .doerblad {
+  position: absolute;
+  left: calc(50% - var(--bw) * 0.0365);
+  bottom: 0;
+  width: calc(var(--bw) * 0.0729);
+  height: calc(var(--bw) * 0.125);
+  font-style: normal;
+  transform-origin: 0 50%;
+  transition:
+    transform 0.35s ease-in,
+    filter 0.4s ease;
+}
+.gade .sal .blad {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gade .sal.taendt .doerblad,
+.gade .sal:hover .doerblad {
+  filter: drop-shadow(0 0 10px rgba(255, 200, 100, 0.95));
+}
+.gade .sal.ind .doerblad {
+  transform: perspective(400px) rotateY(-72deg);
+}
+.gade .sal b {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bw) * 0.125 + 0.4rem);
+  translate: -50% 0.4rem;
+  padding: 0.16em 0.5em 0.08em;
+  font:
+    400 clamp(0.8rem, calc(var(--bw) * 0.022), 1.2rem) / 1 'Caveat Brush',
+    cursive;
+  white-space: nowrap;
+  color: var(--blaek);
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 0.4em;
+  box-shadow: 2px 2px 0 var(--blaek);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    translate 0.35s ease;
+}
+.gade .s2 b {
+  bottom: calc(var(--bw) * 0.125 + 2.1rem);
+}
+.gade .sal:is(.taendt, .vist, :hover, :focus-visible) b {
+  opacity: 1;
+  translate: -50% 0;
+}
+.gade .sal.besoegt::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - var(--bw) * 0.125 - 0.45rem);
+  right: -0.2rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: #ffb43f;
+  border: 2px solid var(--blaek);
+  border-radius: 50%;
+}
+.gade button.hus {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  text-align: center;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html.velkomst .gade-strip,
+.gade.snakker .gade-strip {
+  overflow-x: hidden;
+}
+.gade .univers-kort > li.kiosk {
+  --w: var(--wk);
+}
+.h-kiosk {
+  --hr: 1.75;
+}
+.gade .h-kiosk b {
+  left: 10%;
+  right: 10%;
+  height: calc(var(--w) * 0.1833);
+}
+.gade .h-kiosk span {
+  left: 10%;
+  width: 52.5%;
+  bottom: calc(var(--w) * 0.0333);
+  height: calc(var(--w) * 0.1833);
+  padding: 0 0.3em;
+  font-size: clamp(min(0.56rem, calc(var(--w) * 0.071)), calc(var(--w) * 0.056), 0.86rem);
+}
+.gade .song.on svg {
+  animation: none;
+}
+html.dark:not(.dawn) .gade .h-tek.on .facade {
+  filter: drop-shadow(6px 6px 0 var(--blaek)) drop-shadow(0 0 24px rgba(255, 99, 200, 0.6));
+}
 @media (max-width: 47.99rem) {
-  .univers.gade {
-    --w: min(72vw, 300px, calc((100svh - 230px) / 1.85));
+  .gade {
+    --krone: 8.75rem;
+    --w: min(72vw, 300px, calc((100svh - var(--jord) - var(--krone) - 1.5rem) / 1.85));
     --gab: calc(var(--w) * 0.12);
-    --jord: 92px;
+    --jord: calc(5rem + max(0.75rem, env(safe-area-inset-bottom)));
     --gaa: 62%;
-    margin: 0 -1rem calc(-1 * var(--hale, 0px));
   }
   .bollenaut {
     width: calc(var(--w) * 0.33);
   }
-  .gade h2 {
-    top: 1.6rem;
-    padding: 0.42rem 1rem 0.36rem;
-    font-size: 1.7rem;
-    transform-origin: 50% -1.6rem;
-  }
-  .gade h2::before,
-  .gade h2::after {
-    height: 1.6rem;
-  }
   .gade > p {
-    top: 5.6rem;
-    font-size: 0.86rem;
+    font-size: 0.82rem;
   }
   .gadeskilt {
     display: none;
@@ -1067,33 +1269,26 @@ html.dark.dawn .gade .pynt.lygte {
     translate: 3vw 8svh;
   }
   .gade-pil {
-    top: 1rem;
-    width: 2.75rem;
-    height: 2.75rem;
-    translate: 0 0;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    width: 3rem;
+    height: 3rem;
+  }
+  .gade-pil.venstre {
+    left: max(0.6rem, env(safe-area-inset-left));
+  }
+  .gade-pil.hoejre {
+    right: max(0.6rem, env(safe-area-inset-right));
   }
   .gade-pil:hover {
     translate: 0 0;
-  }
-  .gade-pil:active {
-    translate: 1px 1px;
   }
   .gade-pil svg {
     width: 1.1rem;
     height: 1.1rem;
   }
-  @keyframes pil-vink {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 4px 0;
-    }
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .univers.gade {
+  .gade {
     transition:
       opacity 0.35s,
       visibility 0.35s;
@@ -1107,4 +1302,7 @@ html.dark.dawn .gade .pynt.lygte {
   .gade.vinter .gade-sne {
     display: none;
   }
+}
+.gade-forgrund.placeret {
+  visibility: visible;
 }

@@ -1,43 +1,63 @@
+import { setupSeason } from './gade-season.js';
+import { spreadProps } from './gade-props.js';
+import { setupStreetInput } from './gade-input.js';
+import { savedSpot } from './gade-store.js';
+import { setupDoors } from './gade-doors.js';
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(hover: none) and (pointer: coarse)');
 const DOOR = 0.8125;
-const VISITED = 'bmo-gade';
-const SPOT = 'bmo-gade-x';
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const doorShare = stop => (stop.classList.contains('hus') ? DOOR : 0.5);
 
-const copenhagenMonth = now =>
-  +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Copenhagen', month: 'numeric' }).format(
-    now,
+let town = null;
+
+export const walkTo = index => town?.walkTo(index);
+export const currentStop = () => (town ? town.currentStop() : -1);
+export const stopAnchors = () => (town ? town.stopAnchors() : []);
+export const showRooms = () => (town ? town.showRooms() : Promise.resolve());
+
+const busyTown = section =>
+  section.closest('[inert]') ||
+  section.classList.contains('snakker') ||
+  section.classList.contains('spil-kort') ||
+  document.querySelector('.dialogue') ||
+  document.querySelector('dialog:modal') ||
+  ['velkomst', 'kort', 'playing', 'in-space', 'privat-ind'].some(name =>
+    document.documentElement.classList.contains(name),
   );
 
-const read = (storage, key) => {
-  try {
-    return storage.getItem(key);
-  } catch (error) {
-    return null;
+const lightRooms = (rooms, calm) => {
+  if (calm) {
+    rooms.forEach(room => room.classList.add('vist'));
+    return Promise.resolve();
   }
-};
-const write = (storage, key, value) => {
-  try {
-    storage.setItem(key, value);
-  } catch (error) {}
+  return new Promise(resolve =>
+    rooms.forEach((room, n) =>
+      setTimeout(() => {
+        room.classList.add('vist');
+        if (n === rooms.length - 1) setTimeout(resolve, 350);
+      }, n * 450),
+    ),
+  );
 };
 
 export function setupGade(section) {
   const strip = section.querySelector('.gade-strip');
   if (!strip) return null;
   const list = strip.querySelector('.univers-kort');
-  const houses = [...list.children];
-  const links = houses.map(item => item.querySelector('a'));
-  const last = houses.length - 1;
+  const links = [...list.querySelectorAll('.uk')];
+  const houses = links.map(stop => (stop.classList.contains('hus') ? stop.parentElement : stop));
+  const rooms = links.filter(stop => stop.classList.contains('sal'));
+  const last = links.length - 1;
   const walker = section.querySelector('.bollenaut');
   const prev = section.querySelector('.gade-pil.venstre');
   const next = section.querySelector('.gade-pil.hoejre');
   const skyline = section.querySelector('.gade-skyline');
   const fore = section.querySelector('.gade-forgrund');
-  const props = [...fore.children];
   const capsule = document.querySelector('footer .mini');
   const calm = reduced.matches;
+  const blocked = () => busyTown(section);
   let anchors = [];
   let maxScroll = 0;
   let home = 0;
@@ -55,6 +75,8 @@ export function setupGade(section) {
   let settleTimer = 0;
   let touching = false;
   let walked = false;
+  let toldP = NaN;
+  let toldIndex = -1;
 
   const position = () => (drive ? targetP : sx + ox);
   const nearest = p =>
@@ -65,62 +87,19 @@ export function setupGade(section) {
 
   const measure = () => {
     const stripLeft = strip.getBoundingClientRect().left;
-    const width = links[0].offsetWidth;
     const share = parseFloat(getComputedStyle(section).getPropertyValue('--gaa')) / 100 || 0.3;
     home = section.clientWidth * share;
-    anchors = links.map(link =>
+    anchors = links.map(stop =>
       Math.round(
-        link.getBoundingClientRect().left - stripLeft + strip.scrollLeft + width * DOOR - home,
+        stop.getBoundingClientRect().left -
+          stripLeft +
+          strip.scrollLeft +
+          stop.offsetWidth * doorShare(stop) -
+          home,
       ),
     );
     maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
     sx = strip.scrollLeft;
-  };
-
-  const spread = () => {
-    if (!capsule) return;
-    const rate = calm ? 0 : 1.35;
-    const view = section.clientWidth;
-    const start = section.getBoundingClientRect().left;
-    const layer = fore.getBoundingClientRect().left;
-    const cap = capsule.getBoundingClientRect();
-    const capLeft = cap.left - start - 16;
-    const capRight = cap.right - start + 16;
-    const half = walker.getBoundingClientRect().width / 2 + 8;
-    const reach = rate ? (rate * (anchors[1] - anchors[0])) / 2 : view / 2;
-    const stops = anchors.map(anchor => {
-      const scroll = clamp(anchor, 0, maxScroll);
-      return { slide: rate * scroll, guide: home + anchor - scroll };
-    });
-    props.forEach(prop => {
-      prop.style.removeProperty('--fx');
-      prop.style.removeProperty('display');
-    });
-    const spots = props.map(prop => {
-      const box = prop.getBoundingClientRect();
-      return { base: box.left - layer, size: box.width };
-    });
-    const taken = [];
-    props.forEach((prop, n) => {
-      const { base, size } = spots[n];
-      const free = x =>
-        taken.every(([a, b]) => x + size + 24 < a || x > b + 24) &&
-        stops.every(({ slide, guide }) => {
-          const at = x - slide;
-          if (at + size <= 0 || at >= view) return true;
-          const clearCapsule = at + size < capLeft || at > capRight;
-          const clearWalker = at + size < guide - half || at > guide + half;
-          return clearCapsule && clearWalker;
-        });
-      for (let d = 0; d <= reach; d += 4) {
-        const move = [d, -d].find(offset => free(base + offset));
-        if (move === undefined) continue;
-        prop.style.setProperty('--fx', `${move}px`);
-        taken.push([base + move, base + move + size]);
-        return;
-      }
-      prop.style.display = 'none';
-    });
   };
 
   const render = () => {
@@ -136,8 +115,14 @@ export function setupGade(section) {
       houses[current]?.classList.remove('taendt');
       current = i;
       houses[i].classList.add('taendt');
+      section.dataset.stop = String(i);
       prev.classList.toggle('skjult', i === 0);
       next.classList.toggle('skjult', i === last);
+    }
+    if (i !== toldIndex || Math.abs(p - toldP) > 0.5) {
+      toldIndex = i;
+      toldP = p;
+      section.dispatchEvent(new CustomEvent('gade:skridt', { detail: { index: i, p } }));
     }
     if (!started) {
       started = true;
@@ -185,7 +170,7 @@ export function setupGade(section) {
   const run = () => {
     if (!loop) loop = requestAnimationFrame(step);
   };
-  const walkTo = (p, instant = false) => {
+  const driveTo = (p, instant = false) => {
     targetP = Math.round(clamp(p, Math.min(0, anchors[0]), Math.max(maxScroll, anchors[last])));
     drive = true;
     written = strip.scrollLeft;
@@ -204,7 +189,7 @@ export function setupGade(section) {
     }
     run();
   };
-  const goTo = (i, instant = false) => walkTo(anchors[clamp(i, 0, last)], instant);
+  const goTo = (i, instant = false) => driveTo(anchors[clamp(i, 0, last)], instant);
   const stepHouse = direction => goTo(nearest(position()) + direction);
   const settle = () => {
     if (touching) return;
@@ -243,160 +228,96 @@ export function setupGade(section) {
   strip.addEventListener('touchend', released, { passive: true });
   strip.addEventListener('touchcancel', released, { passive: true });
 
-  let cooldown = 0;
-  let wheelTimer = 0;
-  section.addEventListener(
-    'wheel',
-    event => {
-      if (calm || coarse.matches || event.ctrlKey) return;
-      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-      if (event.target.closest('dialog, .nyhed, .privat')) return;
-      if (section.getBoundingClientRect().top > 2) return;
-      const dy = event.deltaY;
-      const p = position();
-      if (dy < 0 && p <= anchors[0] + 1) return;
-      if (dy > 0 && p >= anchors[last] - 1) return;
-      event.preventDefault();
-      event.stopPropagation();
-      const now = performance.now();
-      if (event.deltaMode !== 0 || Math.abs(dy) >= 40) {
-        if (now - cooldown < 380) return;
-        cooldown = now;
-        clearTimeout(wheelTimer);
-        stepHouse(Math.sign(dy));
-        return;
-      }
-      walkTo(clamp(p + dy * 1.1, anchors[0], anchors[last]));
-      clearTimeout(wheelTimer);
-      wheelTimer = setTimeout(() => goTo(nearest(targetP)), 160);
-    },
-    { passive: false },
-  );
-
-  const inView = () => {
-    const rect = section.getBoundingClientRect();
-    return rect.top < innerHeight * 0.5 && rect.bottom > innerHeight * 0.5;
+  const stepIn = () => {
+    if (current >= 0 && !blocked()) links[current].click();
   };
-  addEventListener('keydown', event => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (section.inert || !inView()) return;
-    if (
-      event.target instanceof Element &&
-      event.target.closest('input, textarea, select, [contenteditable], dialog, .nyhed, .privat')
-    )
-      return;
-    const direction = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-    if (direction) {
-      event.preventDefault();
-      stepHouse(direction);
-    } else if (event.key === 'Home' || event.key === 'End') {
-      event.preventDefault();
-      goTo(event.key === 'Home' ? 0 : last);
-    }
+  setupStreetInput({
+    section,
+    prev,
+    next,
+    calm,
+    coarse,
+    blocked,
+    last,
+    anchors: () => anchors,
+    position,
+    targetP: () => targetP,
+    nearest,
+    goTo,
+    driveTo,
+    stepHouse,
+    stepIn,
   });
 
-  prev.addEventListener('click', () => stepHouse(-1));
-  next.addEventListener('click', () => stepHouse(1));
-
   list.addEventListener('focusin', event => {
-    const link = event.target.closest('a');
+    const link = event.target.closest('.uk');
     const i = links.indexOf(link);
     if (i >= 0 && link.matches(':focus-visible')) goTo(i);
   });
 
-  const visited = () => {
-    try {
-      const seen = JSON.parse(read(localStorage, VISITED));
-      return Array.isArray(seen) ? seen : [];
-    } catch (error) {
-      return [];
-    }
-  };
-  const stamp = () => {
-    const seen = visited();
-    houses.forEach((item, i) =>
-      item.classList.toggle('besoegt', seen.includes(links[i].getAttribute('href'))),
-    );
-  };
-  const remember = i => {
-    const href = links[i].getAttribute('href');
-    const seen = visited();
-    if (!seen.includes(href)) write(localStorage, VISITED, JSON.stringify([...seen, href]));
-    write(sessionStorage, SPOT, String(i));
-  };
-
-  list.addEventListener('click', event => {
-    const link = event.target.closest('a.hus');
-    if (!link) return;
-    const i = links.indexOf(link);
-    remember(i);
-    if (link.getAttribute('href').startsWith('kort/')) return;
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      calm
-    )
-      return;
-    event.preventDefault();
+  const light = i => {
     houses[current]?.classList.remove('taendt');
     current = i;
-    houses[i].classList.add('taendt', 'ind');
-    setTimeout(() => location.assign(link.href), 360);
-  });
-  addEventListener('pagehide', () => {
-    if (current >= 0) write(sessionStorage, SPOT, String(current));
-  });
-  addEventListener('pageshow', event => {
-    if (event.persisted) houses.forEach(item => item.classList.remove('ind'));
-  });
-
-  const setSeason = () => {
-    const month = copenhagenMonth(new Date());
-    section.classList.toggle('vinter', month === 12 || month <= 2);
-    section.classList.toggle('jul', month === 12);
+    houses[i].classList.add('taendt');
   };
-  setSeason();
-  setInterval(setSeason, 60000);
-  addEventListener('visibilitychange', () => !document.hidden && setSeason());
 
-  new IntersectionObserver(
-    entries =>
-      section.classList.toggle(
-        'vaagen',
-        entries.some(entry => entry.isIntersecting),
-      ),
-    { threshold: 0.25 },
-  ).observe(section);
+  const stamp = setupDoors({
+    list,
+    links,
+    houses,
+    blocked,
+    calm,
+    light,
+    goTo,
+    current: () => current,
+  });
+  document.addEventListener('dialogue:open', () => section.classList.add('snakker'));
+  document.addEventListener('dialogue:close', () => section.classList.remove('snakker'));
 
-  const footer = document.querySelector('footer');
-  const tail = () => {
-    const pad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
-    section.style.setProperty('--hale', `${Math.round(footer.offsetHeight + pad)}px`);
-  };
+  setupSeason(section);
+
+  const spread = () =>
+    capsule &&
+    spreadProps({
+      section,
+      fore,
+      walker,
+      obstacles: [
+        { element: capsule, room: 96 },
+        { element: document.querySelector('footer .motto'), room: 96 },
+        { element: prev, room: 0 },
+        { element: next, room: 0 },
+      ],
+      anchors,
+      maxScroll,
+      home,
+      calm,
+    });
   const place = () => {
-    tail();
     measure();
     spread();
     if (current >= 0) goTo(current, true);
     else render();
   };
   addEventListener('resize', place);
-  new ResizeObserver(place).observe(footer);
-  tail();
+  new ResizeObserver(place).observe(document.querySelector('footer'));
   if (document.fonts?.ready) document.fonts.ready.then(place);
   stamp();
   measure();
   spread();
-  const spot = read(sessionStorage, SPOT);
-  if (spot !== null && +spot >= 0 && +spot <= last) goTo(+spot, true);
+  const spot = savedSpot(last);
+  if (spot >= 0) goTo(spot, true);
   else {
     goTo(0, true);
     if (!calm) next.classList.add('vink');
   }
   walker.classList.remove('gaar');
-  return { goTo, anchors: () => anchors, current: () => current };
+
+  town = {
+    walkTo: i => goTo(i),
+    currentStop: () => current,
+    stopAnchors: () => [...anchors],
+    showRooms: () => lightRooms(rooms, calm),
+  };
+  return town;
 }

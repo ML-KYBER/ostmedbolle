@@ -62,6 +62,41 @@ const seenThisSession = () => {
   }
 };
 
+const VISITS = 'bmo-besoeg',
+  TRIP = 'bmo-nyhed-tur',
+  WAIT_MS = 30000;
+
+const countVisit = () => {
+  let visits = Number(storage.get(VISITS)) || 0;
+  try {
+    if (!sessionStorage.getItem(TRIP)) {
+      sessionStorage.setItem(TRIP, String(Date.now()));
+      visits += 1;
+      storage.set(VISITS, String(visits));
+    }
+    return { visits, since: Number(sessionStorage.getItem(TRIP)) || Date.now() };
+  } catch (e) {
+    return { visits, since: Date.now() };
+  }
+};
+
+const cameBack = () => {
+  try {
+    const from = new URL(document.referrer);
+    return from.origin === location.origin && from.pathname !== '/';
+  } catch (e) {
+    return false;
+  }
+};
+
+let visit = { visits: 0, since: 0 },
+  returned = false;
+
+const autoReady = () =>
+  visit.visits >= 2 &&
+  !document.documentElement.classList.contains('velkomst') &&
+  (returned || Date.now() - visit.since >= WAIT_MS);
+
 const declinedRecently = () => Date.now() - Number(storage.get(DECLINED) || 0) < DECLINE_MS;
 
 const markSeen = () => {
@@ -136,7 +171,7 @@ const tick = () => {
     card.inert = !quiet;
     return;
   }
-  if (!autoWanted) return;
+  if (!autoWanted || !autoReady()) return;
   calmFor = quiet ? calmFor + TICK_MS : 0;
   if (calmFor >= CALM_MS) open('form', false);
 };
@@ -203,6 +238,11 @@ export function setupNewsletter() {
   form.addEventListener('focusin', () => startChallenge(API).catch(() => {}), { once: true });
   leaveButton.addEventListener('click', leave);
   query('#nyhed .shut').addEventListener('click', close);
+  query('.h-kiosk')?.addEventListener('click', event => {
+    if (!card.hidden) return;
+    open('form', true);
+    keyboardUse = !event.detail;
+  });
   mailButton.addEventListener('click', event => {
     if (!card.hidden) return close();
     open('form', true);
@@ -228,7 +268,9 @@ export function setupNewsletter() {
   });
   card.addEventListener('keydown', event => {
     event.stopPropagation();
-    if (event.key === 'Escape') close();
+    if (event.key !== 'Escape') return;
+    keyboardUse = true;
+    close();
   });
   addEventListener(
     'keydown',
@@ -241,6 +283,8 @@ export function setupNewsletter() {
     storage.set(DECLINED, String(Date.now()));
     close();
   });
+  visit = countVisit();
+  returned = cameBack();
   autoWanted = !seenThisSession() && storage.get(JOINED) !== '1' && !declinedRecently();
   const code = /^#afmeld=([0-9a-f]{48})$/.exec(location.hash);
   if (code) {

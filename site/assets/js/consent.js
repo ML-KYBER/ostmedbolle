@@ -25,6 +25,17 @@ let styled = null;
 let closing = 0;
 let policy = null;
 let choice = null;
+let presenter = null;
+let held = false;
+
+export const consentWords = {
+  heading: 'Må vi tælle med?',
+  body: TEXT,
+  yes: 'Ja tak',
+  no: 'Nej tak',
+  more: 'Læs mere',
+  href: '/#cookies',
+};
 
 const dateText = new Intl.DateTimeFormat('da-DK', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -49,7 +60,7 @@ function save(value) {
 
 export const consented = () => !signal() && stored()?.valg === 'ja';
 
-export const consentPending = () => Boolean(card && asking && !card.hidden);
+export const consentPending = () => held || Boolean(card && asking && !card.hidden);
 
 function post(url, body) {
   return fetch(url, {
@@ -153,15 +164,15 @@ function build() {
   });
   status = el('p', { class: 'samtykke-status', hidden: '' });
   buttons = el('div', { class: 'samtykke-knapper' });
-  const yes = el('button', { type: 'button', class: 'samtykke-valg', 'data-valg': 'ja' }, 'Ja tak');
-  const no = el('button', { type: 'button', class: 'samtykke-valg', 'data-valg': 'nej' }, 'Nej tak');
+  const yes = el('button', { type: 'button', class: 'samtykke-valg', 'data-valg': 'ja' }, consentWords.yes);
+  const no = el('button', { type: 'button', class: 'samtykke-valg', 'data-valg': 'nej' }, consentWords.no);
   buttons.append(yes, no);
-  const more = el('a', { class: 'samtykke-mere', href: '/#cookies' }, 'Læs mere');
+  const more = el('a', { class: 'samtykke-mere', href: consentWords.href }, consentWords.more);
   closer = el('button', { type: 'button', class: 'samtykke-luk', 'aria-label': 'Luk', hidden: '' }, '×');
   const foot = el('div', { class: 'samtykke-fod' });
   foot.append(more);
   const sheet = el('div', { class: 'samtykke-kort' });
-  sheet.append(el('h2', { id: 'samtykke-titel' }, 'Må vi tælle med?'), el('p', { class: 'samtykke-tekst' }, TEXT), status, buttons, foot);
+  sheet.append(el('h2', { id: 'samtykke-titel' }, consentWords.heading), el('p', { class: 'samtykke-tekst' }, consentWords.body), status, buttons, foot);
   const badge = el('i', { class: 'samtykke-maerke', 'aria-hidden': 'true' });
   badge.append(cookieIcon());
   card.append(sheet, badge, closer);
@@ -276,14 +287,45 @@ export function openConsent(from = null) {
   show(false, from);
 }
 
+export const consentChoice = () => (signal() ? 'nej' : (stored()?.valg ?? null));
+
+export const answerConsent = valg => choose(valg);
+
+export const holdConsent = on => {
+  held = on;
+};
+
+export const consentCalm = () => calm();
+
+export const markConsentShown = () => {
+  try {
+    sessionStorage.setItem(SHOWN, '1');
+  } catch {}
+};
+
+const shownThisSession = () => {
+  try {
+    return Boolean(sessionStorage.getItem(SHOWN));
+  } catch {
+    return false;
+  }
+};
+
+export function openConsentPolicy() {
+  if (!policy) return false;
+  policy('cookies');
+  return true;
+}
+
 function askWhenCalm() {
   const wait = () => {
-    if (stored() || signal()) return;
+    if (stored() || signal() || shownThisSession()) return;
     if (!calm()) return setTimeout(wait, 500);
     try {
       sessionStorage.setItem(SHOWN, '1');
     } catch {}
-    show(true);
+    if (presenter) presenter();
+    else show(true);
   };
   whenIdle(wait);
 }
@@ -294,6 +336,7 @@ export function setupConsent(options = {}) {
   if (options.calm) calm = options.calm;
   policy = options.policy ?? null;
   choice = options.choice ?? null;
+  presenter = options.presenter ?? null;
   for (const button of choice?.querySelectorAll('[data-valg]') ?? [])
     button.addEventListener('click', () => choose(button.dataset.valg));
   refreshChoice();

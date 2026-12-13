@@ -3959,7 +3959,125 @@ main {
   text-wrap: balance;
 }
 .playing .univers,
-.privat-ind .univers {
+.privat-ind .gade {
   opacity: 0;
   visibility: hidden;
+}
+body {
+  --kant-top: max(0.75rem, env(safe-area-inset-top));
+  display: block;
+  min-height: 0;
+  padding: var(--kant-top) 0 0;
+}
+html:not(.privat-ind, .privat-ud) {
+  overscroll-behavior: none;
+}
+main {
+  --logo: 6rem;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+main::before {
+  display: none;
+}
+html:is(.privat-ind, .privat-ud) main {
+  position: absolute;
+  inset: 0 0 auto;
+  min-height: 100%;
+}
+main > .logo {
+  position: absolute;
+  top: var(--kant-top);
+  left: 50%;
+  z-index: 7;
+  margin-left: calc(var(--logo) / -2);
+}
+main > .slot {
+  position: absolute;
+  top: calc(var(--kant-top) + var(--logo) - 0.3rem);
+  left: 0;
+  right: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+main > .slot > dialog {
+  pointer-events: auto;
+}
+main .skilt {
+  --tilt: -1deg;
+  justify-self: center;
+  margin-top: 0;
+  padding: 0.45rem 1.15rem 0.4rem;
+  border-radius: 0.9rem;
+  box-shadow: 3px 3px 0 var(--ink);
+  transform-origin: 50% -2.5rem;
+  pointer-events: auto;
+}
+main .snor {
+  height: calc(var(--logo) * 0.55);
+}
+main h1 {
+  font-size: 1.55rem;
+  white-space: nowrap;
+}
+main h1 br {
+  display: none;
+}
+main .fan {
+  top: -0.95rem;
+  right: -1.4rem;
+  font-size: 0.95rem;
+}
+main .privat {
+  left: max(1rem, 50% - 17rem);
+  right: max(1rem, 50% - 17rem);
+}
+footer {
+  position: fixed;
+  pointer-events: none;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding-bottom: max(0.4rem, env(safe-area-inset-bottom));
+}
+@media (max-width: 47.99rem) {
+  body {
+    --kant-top: max(0.6rem, env(safe-area-inset-top));
+  }
+  main {
+    --logo: 4rem;
+  }
+  main .skilt {
+    padding: 0.35rem 0.9rem 0.3rem;
+    border-radius: 0.75rem;
+  }
+  main h1 {
+    font-size: 1.2rem;
+  }
+  main .fan {
+    top: -0.85rem;
+    right: -1.1rem;
+    font-size: 0.8rem;
+  }
+  footer {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+html:not(.in-space) .space,
+body > .velkomst {
+  display: none;
+}
+@media (max-width: 22.5rem) {
+  footer .motto {
+    font-size: 0.7rem;
+  }
+}
+footer > :not(.motto) {
+  pointer-events: auto;
 }

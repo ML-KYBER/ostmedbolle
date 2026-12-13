@@ -1,22 +1,24 @@
 import { query } from './dom.js';
 
-const line = query('.skilt .status'),
+const line = query('.borg-banner'),
   fallback = line.textContent.trim();
 
 let timer = 0;
 
-const write = ({ open, opens }) => {
-  if (!open && !opens) return line.replaceChildren(fallback);
+const fill = (target, { open, opens }) => {
+  if (!open && !opens) return target.replaceChildren(fallback);
   const dot = document.createElement('i');
   dot.className = open ? 'prik' : 'prik luk';
   dot.setAttribute('aria-hidden', 'true');
-  line.replaceChildren(
+  target.replaceChildren(
     dot,
     open
       ? `${open} ${open === 1 ? 'sted har' : 'steder har'} åbent lige nu`
       : `Først åbent ${opens}`,
   );
 };
+
+const write = summary => fill(line, summary);
 
 const refresh = summary => {
   clearTimeout(timer);

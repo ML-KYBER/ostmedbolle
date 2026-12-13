@@ -1,0 +1,516 @@
+.gade.spil > p {
+  display: none;
+}
+.gade.spil,
+.gade.spil .gade-strip {
+  touch-action: pan-x pinch-zoom;
+  overscroll-behavior: none;
+}
+.gade.spil .by-kort {
+  touch-action: pan-y;
+}
+
+.spil-lag {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+.krymmel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.krymmel.krumme {
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 -3px;
+  background: #ffb43f;
+  border: 1.5px solid var(--blaek);
+  border-radius: 2px;
+}
+.krymmel.puf {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: var(--papir);
+  border: 2px solid var(--kant);
+  border-radius: 50%;
+}
+.krymmel.fest {
+  display: block;
+  width: 0;
+  height: 0;
+}
+.krymmel.fest img,
+.krymmel.fest svg {
+  display: block;
+  margin: -16px 0 0 -16px;
+}
+
+.bollenaut.hopper {
+  translate: -50% calc(var(--hy, 0) * -1px);
+  scale: var(--sx, 1) var(--sy, 1);
+  transform-origin: 50% 106%;
+}
+.bollenaut.hopper.baglaens {
+  scale: calc(var(--sx, 1) * -1) var(--sy, 1);
+}
+.gade .bollenaut.hopper .krop {
+  animation: none;
+}
+.gade .bollenaut.hopper .ben.v {
+  animation: none;
+  rotate: 30deg;
+}
+.gade .bollenaut.hopper .ben.h {
+  animation: none;
+  rotate: -22deg;
+}
+.spring-skygge {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 0;
+  width: 66%;
+  aspect-ratio: 7 / 1;
+  background: radial-gradient(closest-side, rgba(43, 29, 20, 0.34), rgba(43, 29, 20, 0));
+  opacity: 0;
+  translate: -50% calc(var(--hy, 0) * 1px + 2px);
+  scale: max(0.42, calc(1 - var(--hy, 0) / 240)) 1;
+  transition: opacity 0.1s;
+}
+.bollenaut.hopper .spring-skygge {
+  opacity: 1;
+}
+
+.spil-ost {
+  --u: 100px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.spil-ost .skive {
+  position: absolute;
+  display: block;
+  width: calc(var(--u) * 0.46);
+  height: calc(var(--u) * 0.46);
+  translate: -50% 0;
+  filter: drop-shadow(0 2px 0 rgba(43, 29, 20, 0.28));
+  animation: ost-svaev 2.6s ease-in-out infinite;
+  animation-delay: var(--bob, 0s);
+}
+.spil-ost .skive.gave {
+  filter: drop-shadow(0 0 10px #ffb43f) drop-shadow(0 2px 0 rgba(43, 29, 20, 0.28));
+}
+.spil-ost .skive.pop {
+  animation: ost-pop 0.34s ease-out forwards;
+}
+@keyframes ost-svaev {
+  0%,
+  100% {
+    translate: -50% 0;
+    rotate: -3deg;
+  }
+  50% {
+    translate: -50% -6px;
+    rotate: 4deg;
+  }
+}
+@keyframes ost-pop {
+  0% {
+    scale: 1;
+    opacity: 1;
+  }
+  40% {
+    scale: 1.55;
+    rotate: 14deg;
+    opacity: 1;
+  }
+  100% {
+    scale: 0.2;
+    translate: -50% -22px;
+    opacity: 0;
+  }
+}
+
+.by-chip-vaerk {
+  position: absolute;
+  top: 1rem;
+  left: max(1rem, env(safe-area-inset-left));
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--blaek);
+  font:
+    600 0.82rem/1 'DM Sans',
+    system-ui,
+    sans-serif;
+}
+.by-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 0 0.85rem 0 0.7rem;
+  color: var(--blaek);
+  font: inherit;
+  white-space: nowrap;
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--blaek);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    translate 0.15s,
+    box-shadow 0.15s;
+}
+.by-chip:hover {
+  translate: 0 -1px;
+}
+.by-chip:active {
+  translate: 1px 1px;
+  box-shadow: 1px 1px 0 var(--blaek);
+}
+.by-chip:focus-visible,
+.by-sted:focus-visible {
+  outline: 3px solid var(--blaek);
+  outline-offset: 2px;
+}
+.by-pin {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--blaek);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.by-ost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding-left: 0.6rem;
+  border-left: 1.5px solid rgba(43, 29, 20, 0.28);
+}
+.by-skive {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.by-tal {
+  min-width: 1ch;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.by-ost.tik .by-tal {
+  animation: by-tik 0.42s ease-out;
+}
+@keyframes by-tik {
+  30% {
+    scale: 1.55;
+    color: #d9481a;
+  }
+}
+.by-fest {
+  margin: 0;
+  padding: 0.5rem 0.85rem;
+  white-space: nowrap;
+  background: #ffb43f;
+  border: 2px solid var(--blaek);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--blaek);
+  opacity: 0;
+  translate: 0 -4px;
+  transition:
+    opacity 0.3s,
+    translate 0.3s;
+  pointer-events: none;
+}
+.by-fest:empty {
+  display: none;
+}
+.by-fest.vist {
+  opacity: 1;
+  translate: 0 0;
+}
+.by-kort {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 7;
+  box-sizing: border-box;
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: min(31rem, calc(100svh - var(--jord) - 5rem));
+  padding: 0.9rem 0.8rem 0.8rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-weight: 500;
+  line-height: 1.25;
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 1.1rem;
+  box-shadow: 4px 4px 0 var(--blaek);
+}
+.by-kort[hidden] {
+  display: none;
+}
+.by-kort-h {
+  margin: 0 0 0.45rem 0.6rem;
+  color: #d9481a;
+  font:
+    400 1.4rem/1 'Caveat Brush',
+    cursive;
+}
+.by-liste {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.by-sted {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0.6rem;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0.65rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.by-sted:hover,
+.by-sted:focus-visible {
+  background: #ffefcf;
+}
+.by-sal .by-sted {
+  padding-left: 1.5rem;
+  font-weight: 400;
+}
+.by-stempel {
+  flex: none;
+  position: relative;
+  width: 1.3rem;
+  height: 1.3rem;
+  box-sizing: border-box;
+  border: 1.5px dashed rgba(43, 29, 20, 0.3);
+  border-radius: 50%;
+}
+.by-liste .besoegt .by-stempel {
+  background: #ffb43f;
+  border: 2px solid var(--blaek);
+}
+.by-liste .besoegt .by-stempel::after {
+  content: '';
+  position: absolute;
+  top: 12%;
+  left: 31%;
+  width: 26%;
+  height: 48%;
+  border: solid var(--blaek);
+  border-width: 0 2px 2px 0;
+  rotate: 40deg;
+}
+.by-skjult {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.by-ialt {
+  margin: 0.5rem 0.6rem 0;
+  padding-top: 0.55rem;
+  font-size: 0.78rem;
+  border-top: 1.5px solid rgba(43, 29, 20, 0.2);
+}
+
+.by-vink {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.6rem;
+  color: var(--blaek);
+  font:
+    600 0.8rem/1 'DM Sans',
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 0.85rem;
+  box-shadow: 2px 2px 0 var(--blaek);
+  opacity: 0;
+  translate: var(--x, 0px) var(--y, 0px);
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.by-vink::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--papir);
+  border: solid var(--blaek);
+  rotate: 45deg;
+}
+.by-vink[data-side='is-down']::after {
+  bottom: -7px;
+  left: calc(50% - 5px);
+  border-width: 0 2px 2px 0;
+}
+.by-vink[data-side='is-up']::after {
+  top: -7px;
+  left: calc(50% - 5px);
+  border-width: 2px 0 0 2px;
+}
+.by-vink[data-side='is-right']::after {
+  right: -7px;
+  top: calc(50% - 5px);
+  border-width: 2px 2px 0 0;
+}
+.by-vink[data-side='is-left']::after {
+  left: -7px;
+  top: calc(50% - 5px);
+  border-width: 0 0 2px 2px;
+}
+.by-vink.vist {
+  opacity: 1;
+}
+.tast {
+  display: inline-block;
+  min-width: 1.5rem;
+  box-sizing: border-box;
+  padding: 0.25rem 0.4rem;
+  color: var(--blaek);
+  font:
+    700 0.75rem/1 'DM Sans',
+    system-ui,
+    sans-serif;
+  text-align: center;
+  background: #fff;
+  border: 2px solid var(--blaek);
+  border-bottom-width: 4px;
+  border-radius: 0.4rem;
+}
+.tast.bred {
+  padding-inline: 0.8rem;
+}
+.by-vink.vist .tast {
+  animation: tast-tryk 1.5s ease-in-out infinite;
+}
+.pil-op,
+.pil-sid {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.by-vink.vist .pil-op {
+  animation: pil-op 1.2s ease-in-out infinite;
+}
+@keyframes tast-tryk {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+    border-bottom-width: 4px;
+  }
+  75% {
+    translate: 0 2px;
+    border-bottom-width: 2px;
+  }
+}
+@keyframes pil-op {
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .by-chip-vaerk {
+    top: max(0.75rem, env(safe-area-inset-top));
+    left: max(0.75rem, env(safe-area-inset-left));
+  }
+  .by-chip,
+  .by-chip:active {
+    gap: 0.4rem;
+    min-height: 44px;
+    margin: -6px 0;
+    padding: 0 0.65rem 0 0.5rem;
+    font-size: 0.78rem;
+    background-clip: padding-box;
+    border: 6px solid transparent;
+    border-right-width: 0;
+    border-left-width: 0;
+    box-shadow: inset 0 0 0 2px var(--blaek);
+    filter: drop-shadow(2px 2px 0 var(--blaek));
+  }
+  .by-ord {
+    display: none;
+  }
+  .by-ost {
+    gap: 0.25rem;
+    padding-left: 0.45rem;
+  }
+  .by-pin {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+  .by-skive {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .by-kort {
+    width: min(20rem, calc(100vw - 1.5rem));
+    top: calc(var(--krone) - 3.2rem);
+    max-height: calc(100svh - var(--jord) - 8.6rem);
+  }
+}
+@media (max-width: 24.37rem) {
+  .by-chip-vaerk {
+    left: max(0.5rem, env(safe-area-inset-left));
+  }
+  .by-chip,
+  .by-chip:active {
+    gap: 0.3rem;
+    padding: 0 0.5rem 0 0.45rem;
+    font-size: 0.72rem;
+  }
+  .by-pin {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spil-ost .skive,
+  .by-vink .tast,
+  .by-vink .pil-op,
+  .by-ost .by-tal,
+  .by-chip,
+  .by-fest {
+    animation: none;
+    transition: none;
+  }
+}

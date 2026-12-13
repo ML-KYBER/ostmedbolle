@@ -55,7 +55,6 @@ const aimPanel = (panel, button) => {
 };
 
 export const openPanel = (panel, button) => {
-  if (wideLayout.matches) return showPanel(panel);
   if (panel.open) return;
   panel.classList.remove('closing', 'going');
   aimPanel(panel, button);

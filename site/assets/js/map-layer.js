@@ -181,14 +181,32 @@ const noteEdgeTouch = x => {
 
 const preloadOnPhones = () => {
   if (!compactLayout.matches || reducedMotion || navigator.connection?.saveData) return;
-  let calmFor = 0;
+  const town = query('.gade');
+  const castle = town ? town.querySelectorAll('.borg .uk').length : 0;
+  let atCastle = 0;
+  let shownFor = 0;
+  const calm = () =>
+    !hero.main.inert &&
+    !root.classList.contains('velkomst') &&
+    document.visibilityState === 'visible';
+  town?.addEventListener('gade:skridt', event => {
+    const here = event.detail.index < castle;
+    if (here && !atCastle) atCastle = performance.now();
+    if (!here) atCastle = 0;
+  });
   const check = () => {
     if (mapFrame) return;
-    calmFor = hero.main.inert || document.visibilityState !== 'visible' ? 0 : calmFor + 1000;
-    if (calmFor >= 3000) createMapFrame();
-    else setTimeout(check, 1000);
+    const now = performance.now();
+    shownFor = calm() ? shownFor + 500 : 0;
+    if (!calm()) atCastle = 0;
+    else if (!atCastle && town) {
+      const index = Number(town.dataset.stop);
+      if (index < castle) atCastle = now;
+    }
+    if (shownFor >= 6000 || (calm() && atCastle && now - atCastle >= 2000)) createMapFrame();
+    else setTimeout(check, 500);
   };
-  addEventListener('load', () => setTimeout(check, 1000), { once: true });
+  setTimeout(check, 500);
 };
 
 export function setupMapLayer() {
@@ -197,7 +215,10 @@ export function setupMapLayer() {
   mapButton.addEventListener('pointerenter', createMapFrame, { once: true });
   mapButton.addEventListener('focus', createMapFrame, { once: true });
   mapButton.addEventListener('pointerdown', createMapFrame, { once: true });
-  addEventListener('touchstart', e => noteEdgeTouch(e.touches[0]?.clientX ?? 0), { passive: true, capture: true });
+  addEventListener('touchstart', e => noteEdgeTouch(e.touches[0]?.clientX ?? 0), {
+    passive: true,
+    capture: true,
+  });
   mapButton.addEventListener('click', e => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();

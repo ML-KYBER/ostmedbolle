@@ -226,6 +226,11 @@ export function setupSpaceIntro() {
     speechText.append(node);
   }
   speechChars.push(...speechText.querySelectorAll('span'));
-  if (root.classList.contains('no-space')) space.hidden = true;
-  else startIntro();
+  space.hidden = true;
 }
+
+export const openSpaceScene = () => {
+  if (state.introPlaying) return;
+  space.hidden = false;
+  startIntro();
+};

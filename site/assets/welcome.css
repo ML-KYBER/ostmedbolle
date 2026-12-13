@@ -1,0 +1,608 @@
+html.velkomst {
+  --velk-logo: 6rem;
+  --velk-s: 3.1;
+  --velk-pad: max(1rem, env(safe-area-inset-top));
+  --velk-gap: clamp(0.4rem, 3.5svh, 2.4rem);
+  --merke: calc(var(--velk-logo) * var(--velk-s));
+  overscroll-behavior: none;
+  touch-action: none;
+}
+@media (max-height: 49rem) {
+  html.velkomst {
+    --velk-s: 2.6;
+  }
+}
+@media (max-height: 40.5rem) {
+  html.velkomst {
+    --velk-s: 2.2;
+  }
+}
+@media (max-width: 47.99rem) {
+  html.velkomst {
+    --velk-logo: 4rem;
+    --velk-s: 2.7;
+  }
+}
+@media (max-width: 47.99rem) and (max-height: 45rem) {
+  html.velkomst {
+    --velk-s: 2.4;
+  }
+}
+@media (max-width: 47.99rem) and (max-height: 37rem) {
+  html.velkomst {
+    --velk-s: 2;
+  }
+}
+#velkomst {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--velk-pad) + var(--velk-gap) + var(--merke)) 1.25rem
+    calc(max(0.75rem, env(safe-area-inset-bottom)) + 5.1rem);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+html.velkomst #velkomst {
+  display: flex;
+}
+html.velkomst #velkomst.weg {
+  display: none;
+}
+#velkomst.farvel {
+  opacity: 0;
+}
+.velkomst-hej {
+  display: grid;
+  justify-items: center;
+  margin: 0.4rem 0 0;
+  line-height: 1;
+}
+.velkomst-hej > span {
+  font-weight: 700;
+  font-size: clamp(1.05rem, min(3.6vw, 3svh), 1.6rem);
+  color: var(--ink);
+  opacity: 0;
+  animation: velk-ind 0.8s ease 0.3s both;
+}
+.velkomst-hej strong {
+  display: block;
+  opacity: 0;
+  margin-top: 0.1em;
+  font-family: 'Caveat Brush', cursive;
+  font-weight: 400;
+  font-size: clamp(3.4rem, min(17vw, 14svh), 7.5rem);
+  line-height: 1;
+  color: var(--orange);
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0.05em 0.06em 0 var(--ink);
+  white-space: nowrap;
+}
+.velkomst-hej strong.delt {
+  opacity: 1;
+}
+.velkomst-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.velk-b {
+  display: inline-block;
+  opacity: 0;
+  animation: velk-land 0.75s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.7s + var(--i) * 0.075s) both;
+}
+.velkomst-linje {
+  margin: 0.8rem 0 0;
+  font-weight: 600;
+  font-size: clamp(1rem, min(3.4vw, 2.8svh), 1.3rem);
+  line-height: 1.25;
+  color: var(--ink-soft);
+  text-wrap: balance;
+  opacity: 0;
+  animation: velk-ind 0.8s ease 1.7s both;
+}
+.velkomst-knap {
+  flex: none;
+  min-height: 3.25rem;
+  margin-top: auto;
+  padding: 0.7rem 2.2rem;
+  font:
+    700 1.2rem/1.1 'DM Sans',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--orange);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  animation: velk-ind 0.8s ease 2s both;
+  transition:
+    translate 0.15s,
+    box-shadow 0.15s;
+}
+.velkomst-knap:hover {
+  translate: -1px -1px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.velkomst-knap:active {
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.velkomst-knap:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.velkomst-vink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  margin: 0.7rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  opacity: 0;
+  animation: velk-ind 0.8s ease 2.3s both;
+}
+.velkomst-vink .vink-finger {
+  display: none;
+}
+.velkomst-vink::after {
+  content: '';
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-top: 0.1rem;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  border-radius: 1px;
+  rotate: 45deg;
+  animation: velk-hop 1.4s ease-in-out infinite;
+}
+@media (hover: none) and (pointer: coarse) {
+  .velkomst-vink .vink-mus {
+    display: none;
+  }
+  .velkomst-vink .vink-finger {
+    display: inline;
+  }
+}
+html.dark .velkomst-hej strong {
+  -webkit-text-stroke-color: var(--cream);
+  text-shadow: 0.05em 0.06em 0 rgba(0, 0, 0, 0.55);
+}
+@keyframes velk-ind {
+  from {
+    opacity: 0;
+    translate: 0 0.6rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes velk-land {
+  from {
+    opacity: 0;
+    translate: 0 -1.1em;
+    scale: 1.35;
+    rotate: -9deg;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@keyframes velk-hop {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 5px;
+  }
+}
+@keyframes velk-flyd {
+  from {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  to {
+    translate: var(--dx, 40px) var(--dy, 60px);
+    rotate: var(--dr, 40deg);
+  }
+}
+.velk-boller {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.velk-boller img {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: auto;
+  opacity: 0.9;
+  animation:
+    velk-flyd var(--t) ease-in-out infinite alternate,
+    velk-ind-logo 1.2s ease both;
+}
+html.velkomst .gade-strip .univers-kort,
+html.velkomst .gade-pynt,
+html.velkomst .gade-forgrund,
+html.velkomst .gade-skyline,
+html.velkomst .gade > p,
+html.velkomst .gade-pil,
+html.velkomst .gade-sne {
+  visibility: hidden;
+}
+html.velkomst.velk-rejs .gade-strip .univers-kort,
+html.velkomst.velk-rejs .gade-pynt,
+html.velkomst.velk-rejs .gade-forgrund,
+html.velkomst.velk-rejs .gade-skyline,
+html.velkomst.velk-rejs .gade > p,
+html.velkomst.velk-rejs .gade-pil,
+html.velkomst.velk-rejs .gade-sne {
+  visibility: visible;
+}
+html.velkomst .gade-jord,
+html.velkomst .bollenaut {
+  transition: opacity 0.8s ease;
+}
+html.velkomst:not(.velk-port) .gade-jord,
+html.velkomst:not(.velk-port) .bollenaut {
+  opacity: 0;
+}
+html.velkomst.velk-rejs .gade-jord {
+  z-index: 3;
+}
+html.velkomst main > .slot {
+  transition: opacity 0.7s ease 0.4s;
+}
+html.velkomst:not(.velk-rejs) main > .slot {
+  opacity: 0;
+}
+html.velkomst .skilt {
+  pointer-events: none;
+}
+html.velkomst main > .logo {
+  transition:
+    transform 0.25s ease-out,
+    translate 1.3s cubic-bezier(0.65, 0, 0.2, 1),
+    scale 1.3s cubic-bezier(0.65, 0, 0.2, 1);
+}
+html.velkomst:not(.velk-port) main > .logo {
+  translate: 0
+    calc(
+      var(--velk-pad, 1rem) + var(--velk-gap, 1rem) + var(--merke) / 2 - var(--kant-top, 0.75rem) -
+        var(--velk-logo) / 2
+    );
+  scale: var(--velk-s, 3);
+  animation: velk-ind-logo 1.2s ease both;
+}
+@keyframes velk-ind-logo {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.velk-scene,
+.velk-skyer,
+.velk-stoev {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.velk-scene {
+  z-index: 3;
+}
+.velk-skyer {
+  z-index: 3;
+}
+.velk-stoev {
+  z-index: 5;
+}
+.velk-scene .vp-bom,
+.velk-scene .vp-taeller {
+  position: absolute;
+  bottom: calc(var(--jord) - 4px);
+  height: var(--tk);
+}
+.vp-bom {
+  left: var(--bx);
+  width: calc(var(--tk) * 1.5);
+}
+.vp-taeller {
+  left: var(--tx);
+  width: calc(var(--tk) * 0.75);
+}
+.vp-bom svg,
+.vp-taeller svg,
+.by-figurer svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bom-arm {
+  transform-origin: 10.83% 30.6%;
+  transition: rotate 0.9s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.vp-bom.oppe .bom-arm,
+.by-bom .bom-arm {
+  rotate: -60deg;
+}
+.vp-taeller {
+  transform-origin: 50% 100%;
+}
+.velk-sky {
+  position: absolute;
+  left: var(--l);
+  bottom: calc(var(--jord) + var(--b));
+  width: var(--sw);
+  height: auto;
+  opacity: 0.97;
+  animation: velk-drift 7s ease-in-out var(--f, 0s) infinite alternate;
+}
+.velk-sky.k1 {
+  --l: -4%;
+  --b: 0px;
+  --sw: 24vw;
+}
+.velk-sky.k2 {
+  --l: 18%;
+  --b: 1svh;
+  --sw: 28vw;
+  --f: -2s;
+}
+.velk-sky.k3 {
+  --l: 40%;
+  --b: 0px;
+  --sw: 24vw;
+  --f: -4s;
+}
+.velk-sky.k4 {
+  --l: 62%;
+  --b: 2svh;
+  --sw: 28vw;
+  --f: -1s;
+}
+.velk-sky.k5 {
+  --l: 82%;
+  --b: 0px;
+  --sw: 24vw;
+  --f: -3s;
+}
+.velk-sky.k6 {
+  --l: 4%;
+  --b: 13svh;
+  --sw: 22vw;
+  --f: -5s;
+}
+.velk-sky.k7 {
+  --l: 30%;
+  --b: 15svh;
+  --sw: 26vw;
+  --f: -6s;
+}
+.velk-sky.k8 {
+  --l: 56%;
+  --b: 13svh;
+  --sw: 22vw;
+  --f: -2s;
+}
+.velk-sky.k9 {
+  --l: 76%;
+  --b: 16svh;
+  --sw: 26vw;
+  --f: -4s;
+}
+@keyframes velk-drift {
+  from {
+    translate: -14px 0;
+  }
+  to {
+    translate: 14px 0;
+  }
+}
+.velk-plads {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 80svh;
+  background: var(--fortov);
+  pointer-events: none;
+}
+html.velk-port .gade-jord,
+html.velk-port .velk-scene,
+html.velk-port .velk-skyer,
+html.velk-port .velk-plads {
+  translate: 0 calc(var(--velk-lift, 0px) * -1);
+  transition: translate 0.8s cubic-bezier(0.5, 0, 0.2, 1);
+}
+html.velk-port .dialogue .dialogue-portraet {
+  display: none;
+}
+html.velk-port .dialogue.med-portraet .dialogue-navn {
+  left: 1.2rem;
+  max-width: calc(100% - 2.4rem);
+}
+.velk-glut {
+  position: absolute;
+  inset: 8% -6% 0;
+  display: none;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(60% 50% at 50% 55%, rgba(255, 196, 80, 0.5), transparent 72%);
+}
+html.dark:not(.dawn) .velk-glut {
+  display: block;
+}
+.velk-stoev i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #efe3cf;
+  border: 2px solid var(--ink);
+}
+.bollenaut.velk-falder {
+  transform-origin: 50% 100%;
+}
+.by-figurer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.by-figurer button {
+  position: absolute;
+  bottom: calc(var(--jord) - 4px);
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.by-figurer button:focus-visible {
+  outline: 3px solid var(--blaek);
+  outline-offset: 4px;
+  border-radius: 0.5rem;
+}
+.by-taeller {
+  left: calc(var(--gaa) - var(--w) * 0.475);
+  width: calc(var(--w) * 0.375);
+  height: calc(var(--w) * 0.5);
+  min-width: 3rem;
+  transform-origin: 50% 100%;
+}
+.by-herold {
+  left: calc(var(--gaa) + var(--w) * 0.2);
+  width: calc(var(--w) * 0.375);
+  height: calc(var(--w) * 0.5);
+  min-width: 3rem;
+  transform-origin: 50% 100%;
+}
+.by-herold:hover,
+.by-taeller:hover {
+  scale: 1.04;
+}
+.by-bom {
+  position: absolute;
+  left: calc(var(--gaa) - var(--w) * 0.475 - var(--w) * 0.36);
+  bottom: calc(var(--jord) - 4px);
+  width: calc(var(--w) * 0.5);
+  height: calc(var(--w) * 0.333);
+  pointer-events: none;
+}
+.taeller-boble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.2rem);
+  padding: 0.3rem 0.65rem;
+  font:
+    700 0.8rem/1.15 'DM Sans',
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  color: var(--blaek);
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 0.7rem;
+  box-shadow: 2px 2px 0 var(--blaek);
+  translate: -50% 0;
+  animation: velk-bob 2.2s ease-in-out infinite;
+}
+.taeller-boble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-top: 0;
+  border-left: 0;
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+@keyframes velk-bob {
+  0%,
+  100% {
+    translate: -50% 0;
+  }
+  50% {
+    translate: -50% -4px;
+  }
+}
+@media (max-width: 47.99rem) {
+  .velk-boller img:nth-child(n + 5) {
+    display: none;
+  }
+  .velk-sky {
+    scale: 1.7;
+    transform-origin: 0 100%;
+  }
+  .velkomst-knap {
+    width: min(100%, 20rem);
+    padding-inline: 1.2rem;
+  }
+  .by-herold {
+    left: calc(var(--gaa) + var(--w) * 0.17);
+  }
+}
+@media (max-height: 40rem) {
+  .velkomst-vink {
+    margin-top: 0.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #velkomst,
+  #velkomst *,
+  .velk-sky,
+  .taeller-boble {
+    animation: none !important;
+    transition: none !important;
+  }
+  .velkomst-hej > span,
+  .velkomst-hej strong,
+  .velkomst-linje,
+  .velkomst-knap,
+  .velkomst-vink,
+  .velk-b {
+    opacity: 1;
+  }
+  html.velk-port .gade-jord,
+  html.velk-port .velk-scene,
+  html.velk-port .velk-skyer,
+  html.velk-port .velk-plads,
+  html.velkomst main > .logo,
+  html.velkomst main > .slot,
+  html.velkomst .gade-jord,
+  html.velkomst .bollenaut,
+  .bom-arm {
+    transition: none;
+    animation: none;
+  }
+}
