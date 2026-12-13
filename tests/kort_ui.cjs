@@ -9,6 +9,7 @@ const check = (name, passed, info = '') => { if (passed) ok++; else { fail++; co
     const context = await browser.newContext(options);
     await context.addInitScript(() => {
       localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-by', '1');
       localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
     });
     const page = await context.newPage();
@@ -215,6 +216,7 @@ const check = (name, passed, info = '') => { if (passed) ok++; else { fail++; co
     const context = await browser.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
     await context.addInitScript(() => {
       localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-by', '1');
       localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
     });
     const page = await context.newPage();

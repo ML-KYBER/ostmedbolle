@@ -91,6 +91,7 @@ async function newPage(browser, options = {}, init = null) {
     ([gpcOn, darkOn]) => {
       try {
         if (!localStorage.getItem('bmo-rum')) localStorage.setItem('bmo-rum', '1');
+        if (!localStorage.getItem('bmo-by')) localStorage.setItem('bmo-by', '1');
         if (darkOn) localStorage.setItem('bmo-mode', 'dark');
       } catch (error) {}
       if (gpcOn) Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true, configurable: true });
@@ -120,6 +121,17 @@ const shot = async (page, name) => {
   page.shooting = false;
 };
 
+const npc = page => page.locator('.dialogue').filter({ has: page.locator('.dialogue-knap') });
+async function waitNpc(page, timeout = 15000) {
+  try {
+    await page.waitForSelector('.dialogue:not(.vent) .dialogue-knap', { timeout });
+    await page.waitForTimeout(400);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function waitCard(page, timeout = 12000) {
   try {
     await page.waitForSelector('section.samtykke:not([hidden]):not(.vent)', { timeout });
@@ -140,47 +152,51 @@ async function suite(browserType, label, server, phone) {
     await page.goto(`${base}/`);
     await page.waitForTimeout(1200);
     check(`${label}: nothing is sent before an answer`, sent.length === 0, JSON.stringify(sent));
-    check(`${label}: the popup appears on the front page`, await waitCard(page));
-    const yes = card(page).getByRole('button', { name: 'Ja tak' });
-    const no = card(page).getByRole('button', { name: 'Nej tak' });
+    check(`${label}: Tælleren asks on the front page`, await waitNpc(page));
+    let box = npc(page);
+    const yes = box.getByRole('button', { name: 'Ja tak' });
+    const no = box.getByRole('button', { name: 'Nej tak' });
     const [a, b] = [await yes.boundingBox(), await no.boundingBox()];
     check(`${label}: both answers are the same size`, a && b && Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1, JSON.stringify([a, b]));
+    check(`${label}: both answers sit in one row`, a && b && Math.abs(a.y - b.y) < 1);
     const colours = await Promise.all([yes, no].map(button => button.evaluate(el => getComputedStyle(el).backgroundColor + getComputedStyle(el).color)));
     check(`${label}: both answers look the same`, colours[0] === colours[1], colours.join(' / '));
     check(`${label}: both answers are at least 44 px tall`, a && a.height >= 44, a?.height);
-    const text = await card(page).innerText();
-    check(`${label}: the popup says what, who and how to change it`, /hvor mange der kigger forbi/.test(text) && /kun holdet bag siden/.test(text) && /altid ændre dit valg/.test(text) && /Læs mere/.test(text), text);
-    check(`${label}: the popup has no close button that could count as an answer`, (await card(page).getByRole('button').count()) === 2);
-    const box = await card(page).boundingBox();
+    check(`${label}: neither answer is focused when the box opens`, await page.evaluate(() => !document.activeElement?.classList.contains('dialogue-knap')));
+    const text = await box.evaluate(el => el.textContent);
+    check(`${label}: Tælleren says what, who and how to change it`, /Må vi tælle med/.test(text) && /hvor mange der kigger forbi/.test(text) && /kun holdet bag siden/.test(text) && /altid ændre dit valg/.test(text) && /Læs mere/.test(text), text);
+    check(`${label}: only the two answers count`, (await box.locator('.dialogue-knap').count()) === 2);
+    const fit = await box.boundingBox();
     const viewport = page.viewportSize();
-    check(`${label}: the popup fits on screen`, box && box.x >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height, JSON.stringify(box));
+    check(`${label}: the box fits on screen`, fit && fit.x >= 0 && fit.x + fit.width <= viewport.width && fit.y + fit.height <= viewport.height, JSON.stringify(fit));
     check(`${label}: no sideways scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    check(`${label}: nothing is sent while Tælleren asks`, sent.length === 0, JSON.stringify(sent));
     await shot(page, `${label}-forside`);
-    await page.keyboard.press('Escape');
-    check(`${label}: Escape is not an answer`, await visible(page));
-    await page.evaluate(() => document.activeElement?.blur());
-    if (!phone) {
-      await page.keyboard.press('Tab');
-      const first = await page.evaluate(() => document.activeElement?.textContent ?? '');
-      check(`${label}: the first Tab reaches the popup`, first === 'Ja tak', first);
-    }
-    await card(page).getByRole('link', { name: 'Læs mere' }).click();
+    await box.getByRole('link', { name: 'Læs mere' }).click();
     await page.waitForTimeout(1500);
     check(`${label}: Læs mere opens the policy on the Cookies tab`, (await page.locator('#privat-statistik').isVisible()) && (await page.locator('#fane-cookies').getAttribute('aria-selected')) === 'true');
-    check(`${label}: the popup steps aside while the policy is open`, await card(page).evaluate(el => el.classList.contains('vent') && el.inert));
+    check(`${label}: Tælleren steps aside while the policy is open`, await page.locator('.dialogue').first().evaluate(el => el.classList.contains('vent') && el.inert));
     await page.keyboard.press('Escape');
     await page.waitForTimeout(1500);
-    check(`${label}: the popup is back when the policy closes`, await waitCard(page, 4000));
+    check(`${label}: Tælleren is back when the policy closes`, await waitNpc(page, 4000));
     await page.waitForTimeout(8500);
-    check(`${label}: the newsletter card waits while the popup is open`, await page.locator('#nyhed').isHidden());
-    await no.click();
+    check(`${label}: the newsletter card waits while Tælleren asks`, await page.locator('#nyhed').isHidden());
+    await page.keyboard.press('Escape');
     await page.waitForTimeout(800);
-    check(`${label}: Nej tak closes the popup`, !(await visible(page)));
+    check(`${label}: Escape closes the box`, (await npc(page).count()) === 0);
+    check(`${label}: Escape is not an answer`, (await page.evaluate(() => localStorage.getItem('bmo-samtykke'))) === null && sent.length === 0, JSON.stringify(sent));
+    await context.close();
+    ({ context, page, problems, sent } = await newPage(browser, opts));
+    await page.goto(`${base}/`);
+    await waitNpc(page);
+    await npc(page).getByRole('button', { name: 'Nej tak' }).click();
+    await page.waitForTimeout(800);
+    check(`${label}: Nej tak closes the question`, (await npc(page).count()) === 0);
     check(`${label}: Nej tak sends nothing`, sent.length === 0, JSON.stringify(sent));
     check(`${label}: the answer is remembered`, (await page.evaluate(() => JSON.parse(localStorage.getItem('bmo-samtykke')))).valg === 'nej');
     await page.reload();
     await page.waitForTimeout(3000);
-    check(`${label}: no popup after an answer`, !(await visible(page)));
+    check(`${label}: no question after an answer`, !(await visible(page)) && (await npc(page).count()) === 0);
     check(`${label}: the footer has no separate cookie button`, (await page.locator('.mini .stat, .mini [data-samtykke]').count()) === 0);
     check(`${label}: the shield is named Privatliv og cookies`, (await page.locator('.mini .pol').getAttribute('aria-label')) === 'Privatliv og cookies');
     await page.locator('.mini .pol').click();
@@ -230,8 +246,8 @@ async function suite(browserType, label, server, phone) {
     server.reset();
     ({ context, page, problems, sent } = await newPage(browser, opts));
     await page.goto(`${base}/`);
-    await waitCard(page);
-    await card(page).getByRole('button', { name: 'Ja tak' }).click();
+    await waitNpc(page);
+    await npc(page).getByRole('button', { name: 'Ja tak' }).click();
     await page.waitForTimeout(1200);
     const record = sent.filter(item => item.url === '/api/samtykke.php');
     const views = sent.filter(item => item.url === '/api/stat.php');
@@ -307,9 +323,12 @@ async function suite(browserType, label, server, phone) {
       server.reset();
       ({ context, page, problems, sent } = await newPage(browser, opts));
       await page.goto(`${base}/`);
-      await waitCard(page);
-      await card(page).getByRole('button', { name: 'Ja tak' }).click();
-      await page.waitForTimeout(1000);
+      await waitNpc(page);
+      await npc(page).getByRole('button', { name: 'Ja tak' }).click();
+      await page.waitForTimeout(2200);
+      await page
+        .waitForFunction(() => !document.querySelector('.dialogue'), null, { timeout: 15000 })
+        .catch(() => {});
       await page.locator('a[href="kort/"]').first().click();
       await page.waitForTimeout(6000);
       const frame = page.frames().find(item => item.url().includes('/kort/') && item !== page.mainFrame());
@@ -324,15 +343,15 @@ async function suite(browserType, label, server, phone) {
 
     ({ context, page } = await newPage(browser, { ...opts, dark: true, ...(phone ? { viewport: { width: 320, height: 568 } } : {}) }));
     await page.goto(`${base}/`);
-    await waitCard(page);
-    const small = await card(page).boundingBox();
+    await waitNpc(page);
+    const small = await npc(page).boundingBox();
     const size = page.viewportSize();
-    check(`${label}: dark, ${size.width} px: the popup fits`, small && small.x >= 0 && small.x + small.width <= size.width && small.y >= 0, JSON.stringify(small));
-    check(`${label}: dark: the popup uses the night palette`, (await card(page).locator('.samtykke-kort').evaluate(el => getComputedStyle(el).backgroundColor)) === 'rgb(30, 40, 67)');
+    check(`${label}: dark, ${size.width} px: Tælleren's box fits`, small && small.x >= 0 && small.x + small.width <= size.width && small.y >= 0, JSON.stringify(small));
     await shot(page, `${label}-moerk`);
     await page.evaluate(() => sessionStorage.clear());
     await page.goto(`${base}/kort/`);
     await waitCard(page, 15000);
+    check(`${label}: dark: the map's card uses the night palette`, (await card(page).locator('.samtykke-kort').evaluate(el => getComputedStyle(el).backgroundColor)) === 'rgb(30, 40, 67)');
     await shot(page, `${label}-kort`);
     await page.goto(`${base}/regnskab/`);
     await page.locator('[data-samtykke]').click();

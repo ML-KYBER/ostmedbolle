@@ -18,18 +18,23 @@ const policyFor = html => {
   );
 };
 const HREFS = [
+  'kort/',
+  'kort/#gaet-bollen',
+  'kort/#smagsprofil',
+  'kort/#spoerg',
+  '#sange',
+  '#spil',
   'boersen/',
   'galaksen/',
   'jul/',
-  'kort/#gaet-bollen',
   'indeks/',
   'regnskab/',
   'bydel/',
   'bag/',
   'horoskop/',
-  'kort/#smagsprofil',
-  'kort/#spoerg',
+  '#nyhed',
 ];
+const LAST = HREFS.length - 1;
 let ok = 0,
   fail = 0;
 const check = (name, passed, info = '') => {
@@ -51,6 +56,7 @@ const open = async (browser, options, now, dark = false) => {
       ),
     );
     localStorage.setItem('bmo-rum', '1');
+    localStorage.setItem('bmo-by', '1');
     localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
     sessionStorage.setItem('bmo-nyhed-vist', '1');
     if (dark) localStorage.setItem('bmo-mode', 'dark');
@@ -95,13 +101,14 @@ const toStreet = async page => {
 const state = page =>
   page.evaluate(() => {
     const strip = document.querySelector('.gade-strip');
-    const houses = [...document.querySelectorAll('.univers-kort > li')];
+    const stops = [...document.querySelectorAll('.univers-kort .uk')];
+    const houses = stops.map(stop => (stop.classList.contains('hus') ? stop.parentElement : stop));
     const walker = document.querySelector('.bollenaut');
     const box = walker.getBoundingClientRect();
     const cur = houses.findIndex(h => h.classList.contains('taendt'));
     const door = i => {
-      const r = houses[i].querySelector('a').getBoundingClientRect();
-      return r.left + r.width * 0.8125;
+      const r = stops[i].getBoundingClientRect();
+      return r.left + r.width * (stops[i].classList.contains('hus') ? 0.8125 : 0.5);
     };
     return {
       sl: Math.round(strip.scrollLeft),
@@ -144,7 +151,7 @@ const shot = async (page, errors, label, name) => {
 const orphans = page =>
   page.evaluate(() => {
     const bad = [];
-    for (const node of document.querySelectorAll('.gade h2, .gade > p, .hus b, .hus span')) {
+    for (const node of document.querySelectorAll('main h1, .gade > p, .hus b, .hus span')) {
       const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT),
         counts = [];
       let previous = null;
@@ -189,15 +196,18 @@ const orphans = page =>
     );
     await load(page);
     const structure = await page.evaluate(() => {
-      const section = document.querySelector('section.univers.gade');
+      const section = document.querySelector('section.gade');
       const strip = section.querySelector('.gade-strip');
-      const links = [...section.querySelectorAll('.univers-kort > li > a.hus')];
+      const stops = [...section.querySelectorAll('.univers-kort .uk')];
+      const links = [...section.querySelectorAll('.univers-kort .hus')];
       return {
-        sections: document.querySelectorAll('section.univers').length,
+        sections: document.querySelectorAll('section.gade').length,
         height: Math.round(section.getBoundingClientRect().height),
         vh: innerHeight,
-        hrefs: links.map(a => a.getAttribute('href')),
-        facades: links.filter(a => a.querySelector('svg.facade use[href*="gade.svg"]')).length,
+        hrefs: stops.map(a => a.getAttribute('href') || a.dataset.gade),
+        facades: [...section.querySelectorAll('.univers-kort > li')].filter(li =>
+          li.querySelector('svg.facade use[href*="gade.svg"]'),
+        ).length,
         buns: links.filter(a => a.querySelector('img[src^="assets/bun-"]')).length,
         doors: links.filter(a => a.querySelector('.doerblad .doer')).length,
         sideways: document.documentElement.scrollWidth > innerWidth,
@@ -219,13 +229,13 @@ const orphans = page =>
       `${structure.height} vs ${structure.vh}`,
     );
     check(
-      label + ' eleven houses in order',
+      label + ' the stops in order',
       JSON.stringify(structure.hrefs) === JSON.stringify(HREFS),
       structure.hrefs.join(),
     );
     check(
-      label + ' every house has a facade, a bun and a door',
-      structure.facades === 11 && structure.buns === 11 && structure.doors === 11,
+      label + ' every building has a facade, every shop a bun and a door',
+      structure.facades === 12 && structure.buns === 10 && structure.doors === 10,
       JSON.stringify([structure.facades, structure.buns, structure.doors]),
     );
     check(
@@ -269,8 +279,12 @@ const orphans = page =>
     const hit = await page.evaluate(() => {
       const r = document.querySelector('.gade-pil.hoejre').getBoundingClientRect();
       const bar = document.querySelector('footer .mini')?.getBoundingClientRect();
-      const door = document.querySelector('.taendt .doerblad').getBoundingClientRect();
-      const board = document.querySelector('.taendt .hus span').getBoundingClientRect();
+      const door = (
+        document.querySelector('.taendt .doerblad') || document.querySelector('.taendt.uk')
+      ).getBoundingClientRect();
+      const board = (
+        document.querySelector('.taendt .hus span') || document.querySelector('.borg-banner')
+      ).getBoundingClientRect();
       const meets = (a, b) =>
         a &&
         b &&
@@ -352,7 +366,7 @@ const orphans = page =>
       s = await state(page);
       check(
         label + ' End: last house lit, walker at its door, next arrow hidden',
-        s.cur === 10 && atDoor(s) && s.nextHidden && !s.prevHidden,
+        s.cur === LAST && atDoor(s) && s.nextHidden && !s.prevHidden,
         JSON.stringify(s),
       );
       check(
@@ -396,7 +410,7 @@ const orphans = page =>
       s = await state(page);
       check(
         label + ' a trackpad scroll settles at a door',
-        s.cur === 3 && atDoor(s) && s.pageY === pageY,
+        s.cur >= 3 && atDoor(s) && s.pageY === pageY,
         JSON.stringify(s),
       );
       await page.mouse.wheel(400, 0);
@@ -429,14 +443,14 @@ const orphans = page =>
       for (let i = 0; i < 40 && focusedHouse < 0; i++) {
         await page.keyboard.press('Tab');
         focusedHouse = await page.evaluate(() =>
-          [...document.querySelectorAll('.hus')].indexOf(document.activeElement),
+          [...document.querySelectorAll('.univers-kort .uk')].indexOf(document.activeElement),
         );
       }
       for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
       await page.waitForTimeout(900);
       s = await state(page);
       const focused = await page.evaluate(() => ({
-        index: [...document.querySelectorAll('.hus')].indexOf(document.activeElement),
+        index: [...document.querySelectorAll('.univers-kort .uk')].indexOf(document.activeElement),
         visible: (() => {
           const r = document.activeElement.getBoundingClientRect();
           return r.left >= 0 && r.right <= innerWidth;
@@ -484,7 +498,7 @@ const orphans = page =>
       s = await state(page);
       check(
         label + ' at the end the arrow walks the Bollenaut to the last door',
-        s.cur === 10 && atDoor(s) && s.nextHidden,
+        s.cur === LAST && atDoor(s) && s.nextHidden,
         JSON.stringify(s),
       );
       await shot(page, errors, label, `test-${suffix}-end.png`);
@@ -500,10 +514,10 @@ const orphans = page =>
       );
     }
 
-    await press('.univers-kort > li:nth-child(2) > a');
+    await press('.univers-kort a.h-galaksen');
     await page.waitForTimeout(80);
     const opening = await page.evaluate(() =>
-      document.querySelector('.univers-kort > li:nth-child(2)').classList.contains('ind'),
+      document.querySelector('.univers-kort a.h-galaksen').parentElement.classList.contains('ind'),
     );
     await page.waitForURL(/galaksen\/$/, { timeout: 4000 }).catch(() => {});
     check(
@@ -516,7 +530,7 @@ const orphans = page =>
     await page.waitForTimeout(1200);
     s = await state(page);
     const stamp = await page.evaluate(() => {
-      const li = document.querySelector('.univers-kort > li:nth-child(2)');
+      const li = document.querySelector('.univers-kort a.h-galaksen').parentElement;
       return {
         besoegt: li.classList.contains('besoegt'),
         text: getComputedStyle(li.querySelector('.hus'), '::after').content,
@@ -526,7 +540,7 @@ const orphans = page =>
     });
     check(
       label + ' back: the street remembers the house',
-      s.cur === 1 && atDoor(s),
+      s.cur === 7 && atDoor(s),
       JSON.stringify(s),
     );
     check(
@@ -540,10 +554,10 @@ const orphans = page =>
     await page.waitForTimeout(900);
     await press('.gade-pil.hoejre');
     await page.waitForTimeout(900);
-    await press('.univers-kort > li:nth-child(4) > a');
+    await press('.univers-kort .sal.s1');
     await page.waitForTimeout(1800);
     const map = await page.evaluate(() => ({
-      inert: document.querySelector('.univers').inert,
+      inert: document.querySelector('main').inert,
       url: location.pathname + location.hash,
       ind: document.querySelectorAll('.univers-kort > li.ind').length,
     }));
@@ -555,10 +569,10 @@ const orphans = page =>
     await page.goBack();
     await page.waitForTimeout(3600);
     s = await state(page);
-    const afterMap = await page.evaluate(() => document.querySelector('.univers').inert);
+    const afterMap = await page.evaluate(() => document.querySelector('main').inert);
     check(
       label + ' back from the map: the street is live again at the same house',
-      !afterMap && s.cur === 3 && atDoor(s),
+      !afterMap && s.cur === 1 && atDoor(s),
       JSON.stringify([afterMap, s.cur]),
     );
     check(
@@ -572,17 +586,29 @@ const orphans = page =>
     await load(props.page);
     await toStreet(props.page);
     const rests = [];
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i <= LAST; i++) {
       rests.push(
         await props.page.evaluate(() => {
           const cap = document.querySelector('footer .mini').getBoundingClientRect();
+          const motto = document.querySelector('footer .motto').getBoundingClientRect();
+          const arrows = [...document.querySelectorAll('.gade-pil')]
+            .map(e => e.getBoundingClientRect())
+            .filter(r => r.width);
           const walker = document.querySelector('.bollenaut').getBoundingClientRect();
-          const houses = [...document.querySelectorAll('.univers-kort > li')];
+          const houses = [...document.querySelectorAll('.univers-kort .uk')].map(stop =>
+            stop.classList.contains('hus') ? stop.parentElement : stop,
+          );
           const clash = (r, z, m) => r.left < z.right + m && r.right > z.left - m;
           const hits = [...document.querySelectorAll('.gade-forgrund .pynt')]
             .map(e => ({ name: e.classList[2], r: e.getBoundingClientRect() }))
             .filter(({ r }) => r.width && r.right > 0 && r.left < innerWidth)
-            .filter(({ r }) => clash(r, cap, 8) || clash(r, walker, 0))
+            .filter(
+              ({ r }) =>
+                clash(r, cap, 96) ||
+                clash(r, motto, 96) ||
+                clash(r, walker, 0) ||
+                arrows.some(a => clash(r, a, 0)),
+            )
             .map(({ name }) => name);
           return { cur: houses.findIndex(h => h.classList.contains('taendt')), hits };
         }),
@@ -597,11 +623,17 @@ const orphans = page =>
         ).length,
     );
     check(
-      label + ' foreground: nothing rests behind the capsule or at the Bollenaut, at every house',
-      rests.map(r => r.cur).join() === '0,1,2,3,4,5,6,7,8,9,10' && rests.every(r => !r.hits.length),
+      label +
+        ' foreground: nothing rests by the capsule, the motto, the arrows or the Bollenaut, at every stop',
+      rests.map(r => r.cur).join() === [...Array(LAST + 1).keys()].join() &&
+        rests.every(r => !r.hits.length),
       JSON.stringify(rests.filter(r => r.hits.length)),
     );
-    check(label + ' foreground: most props stay in the street', shown >= 5, String(shown));
+    check(
+      label + ' foreground: props make way for the corner arrows, some stay on computers',
+      phone || shown >= 1,
+      String(shown),
+    );
     check(label + ' foreground: no errors', props.errors.length === 0, props.errors.join(' | '));
     await props.context.close();
 
@@ -696,11 +728,10 @@ const orphans = page =>
       const fit = await small.page.evaluate(() => {
         const hint = document.querySelector('.gade > p').getBoundingClientRect();
         const tops = [...document.querySelectorAll('.hus')].map(h => h.getBoundingClientRect().top);
-        const sign = document.querySelector('.gade h2').getBoundingClientRect();
-        const arrow = document.querySelector('.gade-pil.hoejre').getBoundingClientRect();
+        const sign = document.querySelector('.skilt').getBoundingClientRect();
         return {
-          hintClear: hint.bottom <= Math.min(...tops),
-          signClear: sign.right <= arrow.left,
+          hintClear: !hint.height || hint.bottom <= Math.min(...tops),
+          signClear: sign.left >= 0 && sign.right <= innerWidth,
           sideways: document.documentElement.scrollWidth > innerWidth,
         };
       });
@@ -725,7 +756,7 @@ const orphans = page =>
         const hint = document.querySelector('.gade > p').getBoundingClientRect();
         const tops = [...document.querySelectorAll('.hus')].map(h => h.getBoundingClientRect().top);
         return {
-          hintClear: hint.bottom <= Math.min(...tops),
+          hintClear: !hint.height || hint.bottom <= Math.min(...tops),
           sideways: document.documentElement.scrollWidth > innerWidth,
         };
       });

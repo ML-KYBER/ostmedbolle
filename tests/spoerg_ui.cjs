@@ -37,6 +37,7 @@ const newPage = async (browser, options, { geolocation = false } = {}) => {
   });
   await context.addInitScript(() => {
     localStorage.setItem('bmo-rum', '1');
+    localStorage.setItem('bmo-by', '1');
     if (!localStorage.getItem('bmo-samtykke'))
       localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
     document.addEventListener('securitypolicyviolation', e =>

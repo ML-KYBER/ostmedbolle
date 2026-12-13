@@ -22,6 +22,7 @@ const newPage = async (browser, options, { seed = {}, crowd = null, stubShare = 
   await context.addInitScript(
     ({ seed, stub }) => {
       localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-by', '1');
       if (!localStorage.getItem('bmo-samtykke'))
         localStorage.setItem(
           'bmo-samtykke',

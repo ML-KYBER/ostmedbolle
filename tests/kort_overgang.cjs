@@ -36,6 +36,7 @@ const open = async (browser, options, { dark = false, reduced = false } = {}) =>
       window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
     );
     localStorage.setItem('bmo-rum', '1');
+    localStorage.setItem('bmo-by', '1');
     localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
     if (dark) localStorage.setItem('bmo-mode', 'dark');
   }, dark);
@@ -63,9 +64,8 @@ const cards = async (browser, label, options, phone) => {
   for (const [href, selector] of CARDS) {
     const { context, page, errors } = await open(browser, options);
     await page.goto(`${BASE}/`);
-    await page.waitForSelector('.univers .uk');
+    await page.waitForSelector('.gade .uk');
     await page.waitForTimeout(1500);
-    await page.evaluate(() => document.querySelector('a.ned').click());
     await page.waitForTimeout(1500);
     const card = page.locator(`.univers-kort a[href="${href}"]`);
     await card.click();
@@ -82,7 +82,7 @@ const cards = async (browser, label, options, phone) => {
     check(`${label} ${href}: the feature opens in the layer`, opened);
     check(
       `${label} ${href}: the universe is inert under the map`,
-      await page.evaluate(() => document.querySelector('.univers').inert),
+      await page.evaluate(() => document.querySelector('main').inert),
     );
     await page.waitForTimeout(2600);
     check(`${label} ${href}: film cleaned up after the dive`, (await page.locator('.dyk').count()) === 0);
@@ -94,7 +94,7 @@ const cards = async (browser, label, options, phone) => {
     const after = await page.evaluate(() => ({
       address: location.pathname + location.hash,
       film: document.querySelectorAll('.dyk').length,
-      inert: document.querySelector('.univers').inert,
+      inert: document.querySelector('main').inert,
       csp: window.__csp,
     }));
     check(`${label} ${href}: back on the front page`, after.address === '/' && after.film === 0 && !after.inert, JSON.stringify(after));

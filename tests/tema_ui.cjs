@@ -37,6 +37,7 @@ const open = async (browser, options, { mode = 'light', now = NIGHT } = {}) => {
       localStorage.setItem('bmo-mode', mode);
     }
     localStorage.setItem('bmo-rum', '1');
+    localStorage.setItem('bmo-by', '1');
     localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
     sessionStorage.setItem('bmo-nyhed-vist', '1');
     window.__restored = false;
@@ -295,7 +296,7 @@ const toggleHome = async page => {
       await toStreet(page);
       await page.waitForTimeout(600);
       await page.evaluate(() =>
-        document.querySelector('.gade a.hus[href="kort/#gaet-bollen"]').click(),
+        document.querySelector('.gade a.sal[href="kort/#gaet-bollen"]').click(),
       );
       await page.waitForTimeout(500);
       await page.waitForFunction(
@@ -321,11 +322,11 @@ const toggleHome = async page => {
       await toggleHome(page);
       const inFrame = await frame.evaluate(() => ({
         dark: document.documentElement.classList.contains('dark'),
-        pressed: document.querySelector('#tema').getAttribute('aria-pressed'),
+        label: document.querySelector('#tema').getAttribute('aria-label'),
       }));
       check(
         `${label} map layer: light on the front page, the hidden map follows`,
-        !inFrame.dark && inFrame.pressed === 'false',
+        !inFrame.dark && inFrame.label === 'Skift til nat',
         JSON.stringify(inFrame),
       );
       check(`${label} map layer: no errors`, run.errors.length === 0, run.errors.join(' | '));

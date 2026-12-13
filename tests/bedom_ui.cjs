@@ -9,6 +9,7 @@ const check = (n, c, info = '') => { if (c) ok++; else { fail++; console.log('FA
     const ctx = await browser.newContext(opt);
     await ctx.addInitScript(() => {
       localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-by', '1');
       localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
     });
     const p = await ctx.newPage();

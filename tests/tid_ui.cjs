@@ -20,6 +20,7 @@ const newPage = async (browser, options) => {
   const context = await browser.newContext(options);
   await context.addInitScript(() => {
     localStorage.setItem('bmo-rum', '1');
+    localStorage.setItem('bmo-by', '1');
     localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
     document.addEventListener('securitypolicyviolation', e =>
       console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`),

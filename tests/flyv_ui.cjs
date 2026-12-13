@@ -21,6 +21,7 @@ const newPage = async (browser, options, tempo) => {
   const context = await browser.newContext(options);
   await context.addInitScript(t => {
     localStorage.setItem('bmo-rum', '1');
+    localStorage.setItem('bmo-by', '1');
     localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
     if (t) localStorage.setItem('bmo-flyv-tempo', String(t));
     document.addEventListener('securitypolicyviolation', e =>

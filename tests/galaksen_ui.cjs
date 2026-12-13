@@ -34,6 +34,7 @@ const open = async (browser, options, label) => {
       };
     }
     localStorage.setItem('bmo-rum', '1');
+    localStorage.setItem('bmo-by', '1');
     localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
   });
   await context.route(/\/galaksen\/(index\.html)?(\?.*)?(#.*)?$/, async route => {

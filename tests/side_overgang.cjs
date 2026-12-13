@@ -12,7 +12,7 @@ const init = `
   window.__vt = undefined;
   addEventListener('pagereveal', e => { window.__vt = e.viewTransition ? [...e.viewTransition.types] : null; });
   addEventListener('pagehide', () => { window.__vt = undefined; });
-  try { if (!localStorage.getItem('bmo-rum')) localStorage.setItem('bmo-rum', '1'); localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() })); } catch (e) {}
+  try { if (!localStorage.getItem('bmo-rum')) localStorage.setItem('bmo-rum', '1'); localStorage.setItem('bmo-by', '1'); localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() })); } catch (e) {}
 `;
 const open = async (browser, options) => {
   const context = await browser.newContext(options);
@@ -44,7 +44,7 @@ const pages = async (browser, label, options, full) => {
   const { context, page, errors } = await open(browser, options);
   await page.goto(`${BASE}/`, { waitUntil: 'load' });
   await page.waitForTimeout(1200);
-  await page.evaluate(() => { document.documentElement.classList.add('glider'); scrollTo(0, document.querySelector('.univers').getBoundingClientRect().top + scrollY); });
+  await page.evaluate(() => { document.documentElement.classList.add('glider'); scrollTo(0, document.querySelector('.gade').getBoundingClientRect().top + scrollY); });
   await page.waitForTimeout(600);
   let back = await nav(page, () => page.click('a[href="bag/"]'), 'tilbage');
   let types = await vt(page);
@@ -60,10 +60,10 @@ const pages = async (browser, label, options, full) => {
   await nav(page, () => page.click('.hjem'));
   types = await vt(page);
   check(`${label} boersen til forsiden: sideovergang`, Array.isArray(types), JSON.stringify(types));
-  const home = await page.evaluate(() => ({ noSpace: document.documentElement.classList.contains('no-space'), rum: localStorage.getItem('bmo-rum') }));
-  check(`${label} forsiden fra en side: ingen rumintro`, home.noSpace && home.rum === '4', JSON.stringify(home));
+  const home = await page.evaluate(() => ({ welcome: document.documentElement.classList.contains('velkomst') }));
+  check(`${label} forsiden fra en side: ingen velkomst`, !home.welcome, JSON.stringify(home));
   if (full) {
-    await page.evaluate(() => { document.documentElement.classList.add('glider'); scrollTo(0, document.querySelector('.univers').getBoundingClientRect().top + scrollY); });
+    await page.evaluate(() => { document.documentElement.classList.add('glider'); scrollTo(0, document.querySelector('.gade').getBoundingClientRect().top + scrollY); });
     await page.waitForTimeout(600);
     await nav(page, () => page.click('a[href="horoskop/"]'));
     await page.click('.sm-knap');

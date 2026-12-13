@@ -92,6 +92,9 @@ async function newPage(browser, options = {}) {
   await context.addInitScript(() => {
     try {
       if (!localStorage.getItem('bmo-rum')) localStorage.setItem('bmo-rum', '1');
+      if (!localStorage.getItem('bmo-by')) localStorage.setItem('bmo-by', '1');
+      if (!localStorage.getItem('bmo-besoeg')) localStorage.setItem('bmo-besoeg', '2');
+      if (!sessionStorage.getItem('bmo-nyhed-tur')) sessionStorage.setItem('bmo-nyhed-tur', String(Date.now() - 31000));
       if (!localStorage.getItem('bmo-samtykke')) localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
     } catch (error) {}
   });

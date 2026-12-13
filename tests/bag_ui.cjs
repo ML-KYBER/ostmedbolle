@@ -22,6 +22,7 @@ const open = async (browser, options, init) => {
       window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`),
     );
     localStorage.setItem('bmo-rum', '1');
+    localStorage.setItem('bmo-by', '1');
     localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
   });
   if (init) await context.addInitScript(init);

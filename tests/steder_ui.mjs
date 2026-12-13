@@ -420,6 +420,7 @@ try {
   const fallbackCounts = [119, 121];
   const init = () => {
     localStorage.setItem('bmo-rum', '1');
+    localStorage.setItem('bmo-by', '1');
     localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
     sessionStorage.setItem('bmo-nyhed-vist', '1');
     document.addEventListener('securitypolicyviolation', event =>
