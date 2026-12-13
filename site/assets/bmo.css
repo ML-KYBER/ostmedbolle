@@ -1,3 +1,15 @@
+/*                                                          */
+/*                                                          */
+/*                                                          */
+/*                                                          */
+/*                    Jeova sanctus unus                    */
+/*                 ostmedbolle.dk/llms.txt                  */
+/*                         EK 2026                          */
+/*                                                          */
+/*                                                          */
+/*                                                          */
+/*                                                          */
+
 @font-face {
   font-family: 'Caveat Brush';
   src: url(caveat-brush-400.woff2) format('woff2');
@@ -4069,7 +4081,6 @@ footer {
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
 }
-html:not(.in-space) .space,
 body > .velkomst {
   display: none;
 }

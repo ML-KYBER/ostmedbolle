@@ -55,6 +55,9 @@ html.velkomst #velkomst.weg {
 #velkomst.farvel {
   opacity: 0;
 }
+html.pre:not(.enter) #velkomst * {
+  animation-play-state: paused;
+}
 .velkomst-hej {
   display: grid;
   justify-items: center;

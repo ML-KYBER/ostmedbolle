@@ -12,7 +12,10 @@ const space = query('.space'),
 let introScene = null,
   introTimers = [],
   stopBreathing = () => {},
-  breathing = false;
+  breathing = false,
+  markLanded = () => {};
+
+export const introLanded = new Promise(resolve => (markLanded = resolve));
 
 const speechBox = query('.space-say'),
   speechText = query('.space-say .typed');
@@ -83,6 +86,7 @@ const landHome = () => {
   if (document.activeElement && document.activeElement !== document.body)
     document.activeElement.blur();
   if (!reducedMotion) squishLogo();
+  markLanded();
 };
 
 const startIntro = () => {
@@ -226,7 +230,10 @@ export function setupSpaceIntro() {
     speechText.append(node);
   }
   speechChars.push(...speechText.querySelectorAll('span'));
-  space.hidden = true;
+  if (root.classList.contains('no-space')) {
+    space.hidden = true;
+    markLanded();
+  } else startIntro();
 }
 
 export const openSpaceScene = () => {

@@ -45,12 +45,12 @@
   display: none;
 }
 </style></noscript>
-<link rel="stylesheet" href="assets/bmo.css?v=29">
+<link rel="stylesheet" href="assets/bmo.css?v=30">
 <link rel="stylesheet" href="assets/gade.css?v=8">
 <link rel="stylesheet" href="assets/street-calendar.css?v=1">
 <link rel="stylesheet" href="assets/nyhedsbrev.css?v=5">
 <link rel="stylesheet" href="assets/dialogue.css?v=1">
-<link rel="stylesheet" href="assets/welcome.css?v=1">
+<link rel="stylesheet" href="assets/welcome.css?v=2">
 <link rel="stylesheet" href="assets/street-game.css?v=1">
 <script>
 let hjem = null;
@@ -72,13 +72,45 @@ if (hjem && Date.now() - hjem.slice(1) < 15000) {
   document.documentElement.classList.add('no-space');
 else
   try {
-    if (!localStorage.getItem('bmo-by')) {
-      document.documentElement.classList.add('velkomst', 'no-space');
-      setTimeout(() => {
-        const c = document.documentElement.classList;
-        if (!c.contains('by-klar')) c.remove('velkomst');
-      }, 9000);
+    const n = +localStorage.getItem('bmo-rum') || 0;
+    localStorage.setItem('bmo-rum', String(n + 1));
+    let gpu = false;
+    if (!(n % 4))
+      try {
+        const g = document
+          .createElement('canvas')
+          .getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+        if (g) {
+          let r = String(g.getParameter(g.RENDERER));
+          if (r === 'WebKit WebGL') {
+            const x = g.getExtension('WEBGL_debug_renderer_info');
+            if (x) r = String(g.getParameter(x.UNMASKED_RENDERER_WEBGL));
+          }
+          gpu = !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r);
+          const l = g.getExtension('WEBGL_lose_context');
+          if (l) l.loseContext();
+        }
+      } catch (e) {}
+    const c = document.documentElement.classList;
+    if (!gpu) c.add('no-space');
+    else {
+      for (const f of ['three.module.min.js', 'GLTFLoader.js']) {
+        const l = document.createElement('link');
+        l.rel = 'modulepreload';
+        l.href = '/assets/three/' + f;
+        document.head.append(l);
+      }
+      window.bmoGlb = fetch('/assets/bollenaut.glb')
+        .then(r => (r.ok ? r.arrayBuffer() : null))
+        .catch(() => null);
     }
+    if (!localStorage.getItem('bmo-by')) c.add('velkomst');
+    setTimeout(() => {
+      if (!c.contains('by-klar')) {
+        c.remove('velkomst');
+        c.add('no-space');
+      }
+    }, 9000);
   } catch (e) {}
 try {
   if (localStorage.getItem('bmo-mode') === 'dark') {
@@ -318,6 +350,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 <video playsinline preload="none" src="assets/pirat.mp4" aria-hidden="true"></video>
 <div class="pirat-osd"><span class="pirat-mode" aria-hidden="true">&#9654; PLAYING</span><div class="pirat-spor"><div class="pirat-bar" aria-hidden="true"><i></i></div><button class="pirat-lyd" type="button" aria-label="Slå lyden fra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="boelge" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="kryds" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button></div><span class="pirat-tid" aria-hidden="true">0:00  -0:00</span></div>
 </div>
-<script type="module" src="assets/js/main.js?v=105"></script>
+<script type="module" src="assets/js/main.js?v=106"></script>
 </body>
 </html>

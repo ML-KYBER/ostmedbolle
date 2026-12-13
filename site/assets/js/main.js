@@ -10,7 +10,7 @@ import { setupSongs } from './songs.js';
 import { setupGameLoader } from './game-loader.js';
 import { setupArcade, setupGameButtons } from './arcade.js';
 import { openPolicy, setupPrivacy } from './privacy.js';
-import { setupSpaceIntro } from './space-intro.js';
+import { introLanded, setupSpaceIntro } from './space-intro.js';
 import { setupMapLayer } from './map-layer.js';
 import { setupConsoleGreeting } from './console-greeting.js';
 import { startFrameLoop } from './frame-loop.js';
@@ -66,6 +66,7 @@ const startTown = async () => {
   root.classList.add('by-klar');
   if (root.classList.contains('velkomst'))
     try {
+      await introLanded;
       await (await import('./welcome.js')).runWelcome();
     } catch (error) {
       root.classList.remove('velkomst');
