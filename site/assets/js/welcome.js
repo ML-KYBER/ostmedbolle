@@ -68,16 +68,16 @@ function build() {
     screen = el('div', 'velkomst');
     screen.id = 'velkomst';
     const hej = el('p', 'velkomst-hej');
-    hej.append(el('span', '', 'Velkommen til'), ' ', el('strong', '', 'Bollebyen'));
-    const vink = el('p', 'velkomst-vink');
+    hej.append(el('strong', '', 'Bollebyen'));
+    const vink = el('button', 'velkomst-vink');
     vink.append(
       el('span', 'vink-mus', 'Scroll for at gå ind'),
       el('span', 'vink-finger', 'Swipe for at gå ind'),
     );
-    screen.append(hej, el('button', 'velkomst-knap', 'Gå ind i byen'), vink);
+    screen.append(hej, vink);
     document.querySelector('main').after(screen);
   }
-  button = screen.querySelector('.velkomst-knap');
+  button = screen.querySelector('.velkomst-vink');
   button.type = 'button';
   const hej = screen.querySelector('.velkomst-hej');
   splitLetters(hej.querySelector('strong'));
@@ -127,7 +127,7 @@ function startSignal() {
     };
     const onTouchMove = event => {
       const touch = event.touches[0];
-      if (!touchStart || !touch || event.target.closest?.('footer, button')) return;
+      if (!touchStart || !touch || event.target.closest?.('footer')) return;
       if (Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y) > SWIPE_PX) go();
     };
     addEventListener('wheel', onWheel, { capture: true, passive: false });
@@ -153,7 +153,6 @@ function finish() {
 export async function runWelcome() {
   try {
     build();
-    button.focus({ preventScroll: true });
     await startSignal();
     root.classList.add('velk-port');
     screen.classList.add('farvel');

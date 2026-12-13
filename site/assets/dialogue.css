@@ -6,10 +6,7 @@
   --d-ost: #ffb43f;
   --d-paa: #2b1d14;
   --d-fane: #ffb43f;
-  --d-hojde: 5.8rem;
-  --d-bredde: calc(var(--d-hojde) * 0.75);
-  --d-over: calc(var(--d-hojde) * 0.2);
-  --d-min: 7rem;
+  --d-medalje: 2.9rem;
   --d-pad: 1.35rem;
   position: fixed;
   z-index: 960;
@@ -19,7 +16,9 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: min(44rem, 100% - 1.5rem - env(safe-area-inset-left) - env(safe-area-inset-right));
+  width: fit-content;
+  min-width: min(18rem, 100% - 1.5rem - env(safe-area-inset-left) - env(safe-area-inset-right));
+  max-width: min(34rem, 100% - 1.5rem - env(safe-area-inset-left) - env(safe-area-inset-right));
   max-height: 45vh;
   max-height: 45dvh;
   margin-inline: auto;
@@ -58,18 +57,23 @@ html.dark .dialogue {
   translate: 0 2rem;
   pointer-events: none;
 }
-.dialogue.lang {
-  --d-min: 10rem;
+.dialogue-medalje {
+  position: absolute;
+  top: calc(var(--d-medalje) * -0.6);
+  left: 0.8rem;
+  width: var(--d-medalje);
+  height: var(--d-medalje);
+  overflow: hidden;
+  background: var(--d-fane);
+  border: 2px solid var(--d-blaek);
+  border-radius: 50%;
+  box-shadow: 2px 2px 0 var(--d-blaek);
+  pointer-events: none;
 }
 .dialogue-portraet {
-  position: absolute;
-  bottom: calc(100% - var(--d-over));
-  left: 0.9rem;
-  width: var(--d-bredde);
-  height: var(--d-hojde);
-  overflow: visible;
-  pointer-events: none;
-  filter: drop-shadow(2px 3px 0 var(--d-blaek));
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .dialogue-navn {
   position: absolute;
@@ -91,8 +95,8 @@ html.dark .dialogue {
   rotate: -2.5deg;
 }
 .dialogue.med-portraet .dialogue-navn {
-  left: calc(0.9rem + var(--d-bredde) + 0.55rem);
-  max-width: calc(100% - var(--d-bredde) - 2.4rem);
+  left: calc(0.8rem + var(--d-medalje) + 0.4rem);
+  max-width: calc(100% - var(--d-medalje) - 2.4rem);
 }
 .dialogue-krop {
   flex: 1 1 auto;
@@ -111,10 +115,12 @@ html.dark .dialogue {
     cursive;
   letter-spacing: 0;
   text-transform: none;
+  text-wrap: balance;
 }
 .dialogue .dialogue-tekst {
   max-width: none;
   margin: 0;
+  text-wrap: pretty;
   font-size: 1rem;
   line-height: 1.45;
   color: var(--d-blid);
@@ -131,9 +137,13 @@ html.dark .dialogue {
 .dialogue-valg {
   display: grid;
   flex: none;
-  grid-template-columns: repeat(auto-fit, minmax(var(--d-min), 1fr));
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   gap: 0.75rem;
   margin-top: 0.8rem;
+}
+.dialogue.lang .dialogue-valg {
+  grid-auto-flow: row;
 }
 .dialogue-valg[hidden] {
   display: none;
@@ -202,7 +212,7 @@ html.dark .dialogue {
 }
 @media (min-width: 40rem) {
   .dialogue {
-    --d-hojde: 9rem;
+    --d-medalje: 3.4rem;
     --d-pad: 1.6rem;
     padding: var(--d-pad) 1.6rem 1.1rem;
   }
@@ -212,20 +222,16 @@ html.dark .dialogue {
     font-size: 1.6rem;
   }
   .dialogue.med-portraet .dialogue-navn {
-    left: calc(0.9rem + var(--d-bredde) + 0.7rem);
+    left: calc(1.1rem + var(--d-medalje) + 0.45rem);
   }
-  .dialogue-portraet {
-    left: 1.2rem;
+  .dialogue-medalje {
+    left: 1.1rem;
   }
   .dialogue .dialogue-titel {
     font-size: 2rem;
   }
   .dialogue .dialogue-tekst {
     font-size: 1.05rem;
-  }
-  .dialogue-valg {
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 14rem));
-    justify-content: start;
   }
 }
 @media (max-width: 30rem) {
@@ -253,7 +259,7 @@ html.dark .dialogue {
 }
 @media (max-height: 40rem) {
   .dialogue {
-    --d-hojde: 4.6rem;
+    --d-medalje: 2.6rem;
     max-height: 50vh;
     max-height: 50dvh;
   }
@@ -278,8 +284,8 @@ html.dark .dialogue {
   .dialogue-navn {
     animation: dialogue-navn 0.5s 0.15s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
   }
-  .dialogue-portraet {
-    animation: dialogue-portraet 0.5s 0.1s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  .dialogue-medalje {
+    animation: dialogue-navn 0.5s 0.1s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
   }
   .dialogue-knap {
     transition:
@@ -302,12 +308,6 @@ html.dark .dialogue {
 @keyframes dialogue-navn {
   from {
     scale: 0.6;
-    opacity: 0;
-  }
-}
-@keyframes dialogue-portraet {
-  from {
-    translate: 0 1.5rem;
     opacity: 0;
   }
 }

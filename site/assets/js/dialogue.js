@@ -1,4 +1,4 @@
-const STYLE = '/assets/dialogue.css?v=1';
+const STYLE = '/assets/dialogue.css?v=2';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const LONG_LABEL = 11;
 const TYPE_MS = 24;
@@ -44,14 +44,17 @@ async function hasSymbol(id) {
 }
 
 function portraitNode(id) {
+  const frame = document.createElement('span');
+  frame.className = 'dialogue-medalje';
+  frame.setAttribute('aria-hidden', 'true');
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'dialogue-portraet');
-  svg.setAttribute('viewBox', '0 0 120 160');
-  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('viewBox', '12 24 96 96');
   const use = document.createElementNS(SVG_NS, 'use');
   use.setAttribute('href', `${sheetHref()}#${id}`);
   svg.append(use);
-  return svg;
+  frame.append(svg);
+  return frame;
 }
 
 function typing(dialogue, shown, rest, text) {

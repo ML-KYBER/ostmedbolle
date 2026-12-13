@@ -4,7 +4,7 @@ import { showRooms } from './gade.js';
 const ASKED = 'bmo-herold';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const QUESTION =
-  'Velkommen til Bolleborgen. Her ligger Bollekortet. Vil du ind på kortet, eller se salene først?';
+  'Velkommen til Bolleborgen. Her ligger Bollekortet. Vil du ind på kortet, eller se byen først?';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -74,7 +74,7 @@ async function ask() {
     text: QUESTION,
     choices: [
       { id: 'kort', label: 'Til kortet' },
-      { id: 'sale', label: 'Vis mig salene' },
+      { id: 'sale', label: 'Se byen' },
     ],
   });
   if (answer === 'kort') {

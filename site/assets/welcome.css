@@ -1,6 +1,6 @@
 html.velkomst {
-  --velk-logo: 6rem;
-  --velk-s: 3.1;
+  --velk-logo: 8.5rem;
+  --velk-s: 2.19;
   --velk-pad: max(1rem, env(safe-area-inset-top));
   --velk-gap: clamp(0.4rem, 3.5svh, 2.4rem);
   --merke: calc(var(--velk-logo) * var(--velk-s));
@@ -9,28 +9,28 @@ html.velkomst {
 }
 @media (max-height: 49rem) {
   html.velkomst {
-    --velk-s: 2.6;
+    --velk-s: 1.84;
   }
 }
 @media (max-height: 40.5rem) {
   html.velkomst {
-    --velk-s: 2.2;
+    --velk-s: 1.55;
   }
 }
 @media (max-width: 47.99rem) {
   html.velkomst {
-    --velk-logo: 4rem;
-    --velk-s: 2.7;
+    --velk-logo: 5.75rem;
+    --velk-s: 1.88;
   }
 }
 @media (max-width: 47.99rem) and (max-height: 45rem) {
   html.velkomst {
-    --velk-s: 2.4;
+    --velk-s: 1.67;
   }
 }
 @media (max-width: 47.99rem) and (max-height: 37rem) {
   html.velkomst {
-    --velk-s: 2;
+    --velk-s: 1.39;
   }
 }
 #velkomst {
@@ -63,13 +63,6 @@ html.pre:not(.enter) #velkomst * {
   justify-items: center;
   margin: 0.4rem 0 0;
   line-height: 1;
-}
-.velkomst-hej > span {
-  font-weight: 700;
-  font-size: clamp(1.05rem, min(3.6vw, 3svh), 1.6rem);
-  color: var(--ink);
-  opacity: 0;
-  animation: velk-ind 0.8s ease 0.3s both;
 }
 .velkomst-hej strong {
   display: block;
@@ -110,52 +103,32 @@ html.pre:not(.enter) #velkomst * {
   opacity: 0;
   animation: velk-ind 0.8s ease 1.7s both;
 }
-.velkomst-knap {
+.velkomst-vink {
+  display: flex;
   flex: none;
-  min-height: 3.25rem;
-  margin-top: auto;
-  padding: 0.7rem 2.2rem;
-  font:
-    700 1.2rem/1.1 'DM Sans',
-    system-ui,
-    sans-serif;
-  color: var(--ink);
-  background: var(--orange);
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 4px 4px 0 var(--ink);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 3rem;
+  margin: auto 0 0;
+  padding: 0.4rem 1rem;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: 0.75rem;
   cursor: pointer;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
   opacity: 0;
-  animation: velk-ind 0.8s ease 2s both;
-  transition:
-    translate 0.15s,
-    box-shadow 0.15s;
-}
-.velkomst-knap:hover {
-  translate: -1px -1px;
-  box-shadow: 5px 5px 0 var(--ink);
-}
-.velkomst-knap:active {
-  translate: 2px 2px;
-  box-shadow: 2px 2px 0 var(--ink);
-}
-.velkomst-knap:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-.velkomst-vink {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.15rem;
-  margin: 0.7rem 0 0;
-  font-size: 0.95rem;
-  line-height: 1.2;
-  color: var(--ink-soft);
-  opacity: 0;
   animation: velk-ind 0.8s ease 2.3s both;
+}
+.velkomst-vink:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 .velkomst-vink .vink-finger {
   display: none;
@@ -567,17 +540,8 @@ html.dark:not(.dawn) .velk-glut {
     scale: 1.7;
     transform-origin: 0 100%;
   }
-  .velkomst-knap {
-    width: min(100%, 20rem);
-    padding-inline: 1.2rem;
-  }
   .by-herold {
     left: calc(var(--gaa) + var(--w) * 0.17);
-  }
-}
-@media (max-height: 40rem) {
-  .velkomst-vink {
-    margin-top: 0.4rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -588,10 +552,8 @@ html.dark:not(.dawn) .velk-glut {
     animation: none !important;
     transition: none !important;
   }
-  .velkomst-hej > span,
   .velkomst-hej strong,
   .velkomst-linje,
-  .velkomst-knap,
   .velkomst-vink,
   .velk-b {
     opacity: 1;
