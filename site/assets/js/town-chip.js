@@ -54,7 +54,7 @@ const readFest = () => {
 export function setupChip({ section, particles, cheese, calm, sprite }) {
   const list = section.querySelector('.univers-kort');
   const stops = [...list.querySelectorAll('.uk')];
-  const buildings = [...list.children];
+  const buildings = [...list.children].filter(li => !li.classList.contains('park'));
   const nameOf = stop => stop.querySelector('b')?.textContent.trim() || stop.textContent.trim();
   const stopVisited = stop =>
     stop.classList.contains('besoegt') ||
@@ -86,6 +86,7 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
   heading.id = 'by-kort-h';
   const items = make('ul', 'by-liste');
   const entries = stops.map((stop, index) => {
+    if (stop.classList.contains('park-ven')) return null;
     const li = make('li', stop.classList.contains('sal') ? 'by-sal' : '');
     const button = make('button', 'by-sted');
     button.type = 'button';
@@ -130,7 +131,7 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
       `Byens steder: ${word(seen, buildings.length)}, ${count} af ${total} oste`,
     );
     tally.textContent = `Ost samlet: ${count} af ${total}`;
-    entries.forEach(entry => {
+    entries.filter(Boolean).forEach(entry => {
       const done = stopVisited(entry.stop);
       entry.li.classList.toggle('besoegt', done);
       entry.said.hidden = !done;
@@ -198,7 +199,7 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
     card.hidden = false;
     chip.setAttribute('aria-expanded', 'true');
     section.classList.add('spil-kort');
-    const here = entries[currentStop()] || entries[0];
+    const here = entries[currentStop()] || entries[currentStop() - 1] || entries[0];
     here.button.focus({ preventScroll: true });
     here.li.scrollIntoView?.({ block: 'nearest' });
   };

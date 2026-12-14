@@ -52,10 +52,13 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
 
   const plan = anchors => {
     const slots = [{ key: 'gate', gate: true }];
+    const park = stops.findIndex(stop => stop.classList.contains('park-ven'));
     for (let gap = 0; gap < anchors.length - 1; gap++) {
+      if (park >= 0 && gap === park) continue;
       const castle = stops[gap]?.closest('.borg') && stops[gap + 1]?.closest('.borg');
       if (castle && gap !== 1) continue;
-      slots.push({ key: `g${gap}`, gap, high: !calm.matches && gap % 2 === 1 });
+      const n = park >= 0 && gap > park ? gap - 1 : gap;
+      slots.push({ key: `g${n}`, gap, high: !calm.matches && n % 2 === 1 });
     }
     return slots;
   };
@@ -85,13 +88,14 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
         const door = anchors[0];
         spot = calm.matches
           ? find(sweep(door + unit * 0.65, door + unit * 2, door + unit * 0.9), LOW)
-          : find(sweep(door - unit * 0.8, door - unit * 0.12, door - unit * 0.7), GATE);
+          : find(sweep(door - unit * 1.4, door - unit * 0.12, door - unit * 0.7), GATE);
         slot.high = !calm.matches;
         if (!spot)
           spot = {
             at: door - unit * (calm.matches ? -0.9 : 0.7),
             lift: calm.matches ? LOW[0] : GATE[0],
           };
+        slot.reach = Math.max(0.6, Math.abs(spot.at - door) / unit + 0.25);
       } else {
         const from = anchors[slot.gap] + unit * 0.3;
         const to = anchors[slot.gap + 1] - unit * 0.3;
@@ -130,7 +134,7 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
       el.style.left = `calc(var(--gaa) + ${slot.spot.at}px)`;
       el.style.bottom = `calc(var(--jord) + var(--u) * ${slot.spot.lift})`;
       if (!taken.has(slot.key) && !el.isConnected) layer.append(el);
-      slices.push({ key: slot.key, el });
+      slices.push({ key: slot.key, el, reach: slot.reach || 0.36 });
     }
     for (const slice of slices)
       if (slice.el.isConnected) {
@@ -173,8 +177,7 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
       const before = slice.last;
       slice.last = at;
       if (floor - box.top < low || floor - box.bottom > top) continue;
-      const reach = slice.key === 'gate' ? 0.6 : 0.36;
-      const near = Math.abs(at - centre) <= unit * reach + box.width / 2;
+      const near = Math.abs(at - centre) <= unit * slice.reach + box.width / 2;
       const crossed = before !== undefined && (before - centre) * (at - centre) < 0;
       if (near || crossed) pop(slice);
     }

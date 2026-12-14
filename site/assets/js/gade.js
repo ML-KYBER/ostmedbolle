@@ -8,7 +8,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(hover: none) and (pointer: coarse)');
 const DOOR = 0.8125;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-const doorShare = stop => (stop.classList.contains('hus') ? DOOR : 0.5);
+const doorShare = stop =>
+  stop.classList.contains('hus') ? DOOR : stop.classList.contains('park-ven') ? 1.52 : 0.5;
 
 let town = null;
 
@@ -56,6 +57,8 @@ export function setupGade(section) {
   const skyline = section.querySelector('.gade-skyline');
   const fore = section.querySelector('.gade-forgrund');
   const capsule = document.querySelector('footer .mini');
+  const friend = list.querySelector('.park-ven');
+  let friendSpan = null;
   const calm = reduced.matches;
   const blocked = () => busyTown(section);
   let anchors = [];
@@ -100,6 +103,11 @@ export function setupGade(section) {
     );
     maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
     sx = strip.scrollLeft;
+    if (friend) {
+      const box = friend.getBoundingClientRect();
+      const shift = strip.scrollLeft - stripLeft;
+      friendSpan = [box.left + shift, box.right + shift];
+    }
   };
 
   const render = () => {
@@ -292,6 +300,7 @@ export function setupGade(section) {
       maxScroll,
       home,
       calm,
+      friends: friendSpan ? [{ index: links.indexOf(friend), span: friendSpan }] : [],
     });
   const place = () => {
     measure();

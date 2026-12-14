@@ -1,6 +1,16 @@
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
-export function spreadProps({ section, fore, walker, obstacles, anchors, maxScroll, home, calm }) {
+export function spreadProps({
+  section,
+  fore,
+  walker,
+  obstacles,
+  anchors,
+  maxScroll,
+  home,
+  calm,
+  friends = [],
+}) {
   const props = [...fore.children];
   const rate = calm ? 0 : 1.35;
   const view = section.clientWidth;
@@ -21,7 +31,10 @@ export function spreadProps({ section, fore, walker, obstacles, anchors, maxScro
   const reach = rate ? (rate * (anchors[1] - anchors[0])) / 2 : view / 2;
   const stops = anchors.map((anchor, index) => {
     const scroll = clamp(anchor, 0, maxScroll);
-    return { slide: rate * scroll, guide: home + anchor - scroll };
+    const near = friends
+      .filter(friend => friend.index === index)
+      .map(({ span }) => [span[0] - scroll - 12, span[1] - scroll + 12]);
+    return { slide: rate * scroll, guide: home + anchor - scroll, near };
   });
   props.forEach(prop => {
     prop.style.removeProperty('--fx');
@@ -36,12 +49,13 @@ export function spreadProps({ section, fore, walker, obstacles, anchors, maxScro
     const { base, size } = spots[n];
     const free = x =>
       taken.every(([a, b]) => x + size + 24 < a || x > b + 24) &&
-      stops.every(({ slide, guide }) => {
+      stops.every(({ slide, guide, near }) => {
         const at = x - slide;
         if (at + size <= 0 || at >= view) return true;
         const clearBlocks = blocks.every(([left, right]) => at + size < left || at > right);
         const clearWalker = at + size < guide - half || at > guide + half;
-        return clearBlocks && clearWalker;
+        const clearFriends = near.every(([left, right]) => at + size < left || at > right);
+        return clearBlocks && clearWalker && clearFriends;
       });
     for (let d = 0; d <= reach; d += 4) {
       const move = [d, -d].find(offset => free(base + offset));

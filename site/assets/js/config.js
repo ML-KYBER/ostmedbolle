@@ -22,7 +22,7 @@ export const DISCO_COLORS = [
   ],
   DISCO_SECONDS = 10;
 
-export const ASSET_VERSION = '107';
+export const ASSET_VERSION = '108';
 
 export const GAME_TEXTS = {
   fang: {

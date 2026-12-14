@@ -3,6 +3,8 @@ import { setupCheese } from './street-cheese.js';
 import { setupJump } from './street-jump.js';
 import { setupChip } from './town-chip.js';
 import { setupHints } from './street-hints.js';
+import { setupRoofs } from './street-roofs.js';
+import { setupPark } from './street-park.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(hover: none) and (pointer: coarse)');
@@ -91,6 +93,10 @@ const build = (section, undo) => {
     onMove: cheese.check,
   });
   undo.push(jump.dispose);
+  const roofs = setupRoofs(ctx);
+  undo.push(roofs.dispose);
+  const park = setupPark(ctx);
+  undo.push(park.dispose);
   section.classList.add('spil');
   undo.push(() => section.classList.remove('spil'));
 };
