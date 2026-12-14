@@ -58,6 +58,8 @@ export function setupGade(section) {
   const fore = section.querySelector('.gade-forgrund');
   const capsule = document.querySelector('footer .mini');
   const friend = list.querySelector('.park-ven');
+  const land = list.querySelector('.skygge');
+  const dusk = section.querySelector('.skumring');
   let friendSpan = null;
   const calm = reduced.matches;
   const blocked = () => busyTown(section);
@@ -77,9 +79,14 @@ export function setupGade(section) {
   let stopTimer = 0;
   let settleTimer = 0;
   let touching = false;
+  let fellBack = -1;
   let walked = false;
   let toldP = NaN;
   let toldIndex = -1;
+  let duskFrom = 0;
+  let duskTo = 0;
+  let duskShown = -1;
+  let glide = null;
 
   const position = () => (drive ? targetP : sx + ox);
   const nearest = p =>
@@ -103,6 +110,11 @@ export function setupGade(section) {
     );
     maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
     sx = strip.scrollLeft;
+    if (land && dusk) {
+      duskFrom = land.getBoundingClientRect().left - stripLeft + strip.scrollLeft - home;
+      duskTo = Math.max(duskFrom + 1, anchors[last]);
+      duskShown = -1;
+    }
     if (friend) {
       const box = friend.getBoundingClientRect();
       const shift = strip.scrollLeft - stripLeft;
@@ -115,6 +127,19 @@ export function setupGade(section) {
     if (!calm) {
       skyline.style.transform = `translate3d(${-sx * 0.28}px,0,0)`;
       fore.style.transform = `translate3d(${-sx * 1.35}px,0,0)`;
+    }
+    if (land && dusk) {
+      const t = clamp((p - duskFrom) / (duskTo - duskFrom), 0, 1);
+      const shade = t * t * (3 - 2 * t);
+      if (
+        Math.abs(shade - duskShown) > 0.004 ||
+        (shade !== duskShown && (shade === 0 || shade === 1))
+      ) {
+        duskShown = shade;
+        dusk.style.opacity = (shade * 0.82).toFixed(3);
+        if (shade) skyline.style.opacity = (1 - shade * 0.85).toFixed(3);
+        else skyline.style.removeProperty('opacity');
+      }
     }
     if (Math.abs(ox) < 0.5) walker.style.removeProperty('left');
     else walker.style.left = `calc(var(--gaa) + ${ox.toFixed(1)}px)`;
@@ -158,7 +183,15 @@ export function setupGade(section) {
     loop = 0;
     let done;
     if (drive) {
-      const p = ease(sx + ox, targetP);
+      let p = ease(sx + ox, targetP);
+      if (glide) {
+        const t = Math.min(1, (performance.now() - glide.start) / glide.span);
+        p =
+          t === 1
+            ? targetP
+            : glide.from + (targetP - glide.from) * (0.5 - Math.cos(Math.PI * t) / 2);
+        if (t === 1) glide = null;
+      }
       done = p === targetP;
       sx = clamp(p, 0, maxScroll);
       ox = p - sx;
@@ -179,7 +212,21 @@ export function setupGade(section) {
     if (!loop) loop = requestAnimationFrame(step);
   };
   const driveTo = (p, instant = false) => {
+    const from = sx + ox;
     targetP = Math.round(clamp(p, Math.min(0, anchors[0]), Math.max(maxScroll, anchors[last])));
+    const crossing =
+      land &&
+      last > 0 &&
+      Math.min(from, targetP) >= anchors[last - 1] - 1 &&
+      Math.abs(targetP - from) > 40;
+    glide =
+      crossing && !instant && !calm
+        ? {
+            from,
+            start: performance.now(),
+            span: clamp(Math.abs(targetP - from) / 0.6, 1100, 2000),
+          }
+        : null;
     drive = true;
     written = strip.scrollLeft;
     if (coarse.matches) strip.classList.add('styret');
@@ -202,10 +249,18 @@ export function setupGade(section) {
   const settle = () => {
     if (touching) return;
     const i = nearest(sx + ox);
-    if (coarse.matches) {
-      targetOx = anchors[i] - sx;
+    const offset = anchors[i] - sx;
+    const half = walker.getBoundingClientRect().width / 2;
+    const lo = half - home;
+    const hi = strip.clientWidth - half - home;
+    if (coarse.matches && ((offset >= lo && offset <= hi) || i === fellBack)) {
+      fellBack = -1;
+      targetOx = clamp(offset, lo, hi);
       run();
-    } else goTo(i);
+    } else {
+      fellBack = coarse.matches ? i : -1;
+      goTo(i);
+    }
   };
 
   strip.addEventListener(
@@ -217,6 +272,7 @@ export function setupGade(section) {
         return;
       }
       drive = false;
+      glide = null;
       strip.classList.remove('styret');
       sx = now;
       targetOx = 0;
@@ -227,7 +283,14 @@ export function setupGade(section) {
     },
     { passive: true },
   );
-  strip.addEventListener('touchstart', () => (touching = true), { passive: true });
+  strip.addEventListener(
+    'touchstart',
+    () => {
+      touching = true;
+      fellBack = -1;
+    },
+    { passive: true },
+  );
   const released = () => {
     touching = false;
     clearTimeout(settleTimer);

@@ -10,7 +10,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Pages
 
-- [Front page](https://ostmedbolle.dk/): Bollebyen, a town walked sideways in one screen. Bolleborgen, the castle, holds the gate to Bollekortet and three rooms (Gæt bollen, Smagsprofilen, Spørg bollen); after it come Bolleteket (the songs), Kasinoet (the games), a house for each of the eight pages below, a park with Holger on a bench, and Kiosken (the newsletter)
+- [Front page](https://ostmedbolle.dk/): Bollebyen, a town walked sideways in one screen. Bolleborgen, the castle, holds the gate to Bollekortet and three rooms (Gæt bollen, Smagsprofilen, Spørg bollen); after it come Bolleteket (the songs), Kasinoet (the games), a house for each of the eight pages below, a park with Holger on a bench, and Kiosken (the newsletter). Past Kiosken the road leaves town through Skyggelandet, a dark stretch of embers and fondue pools, to Skyggeborgen, a castle as big as Bolleborgen whose gate leads to BMO Studio
 - [Bollekortet](https://ostmedbolle.dk/kort/): every reviewed place on a hand-drawn map, with ratings, a quiz and a monthly vote
 - [Find din bolle](https://ostmedbolle.dk/kort/#find-din-bolle): the map's quiz, opened directly
 - [Folkets næste bolle](https://ostmedbolle.dk/stem): short link into the map's monthly vote
@@ -32,7 +32,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Bollebyen: the front page
 
-- The front page is a town in one screen, walked sideways. The visitor plays the Bollenaut, a bun astronaut, and every building is a stop: Bolleborgen stands first and Kiosken last.
+- The front page is a town in one screen, walked sideways. The visitor plays the Bollenaut, a bun astronaut, and every building is a stop: Bolleborgen stands first, Kiosken is the last house in town, and Skyggeborgen ends the street.
 - A first visit opens on the welcome: the round logo large in the sky, "Bollebyen" under it with its letters bobbing, and a hint to scroll on a computer or swipe on a phone. A wheel turn, a swipe, Enter, Space or an arrow key begins. The logo lifts into the town's crest, the Bollenaut walks in from the left to a striped barrier, and Tælleren, a bun with a clipboard, asks the counting question in a game dialogue box (see Visitor statistics). The barrier lifts, and he walks on to the castle gate while the town rises behind him.
 - At the gate the herald asks once: into the map, or see the town first ("Til kortet" or "Se byen"). "Se byen" lights the castle's three room doors one by one.
 - A returning visitor skips all of this and stands where they left, and so does a visitor coming from another page of the site.
@@ -43,17 +43,18 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Bolleteket opens the playlist and Kasinoet the games, each as a popup card. Kasinoet's sign says "Ingen indsats, ingen gevinster": the games are free and give points only.
 - In the park the fountain runs while you are there, pigeons hop in, and Holger, an old bun on the bench, greets newcomers and gives a tip on every tap or Enter.
 - Kiosken opens the newsletter card.
+- Past Kiosken, Skyggelandet: dusk falls over the sky while the Bollenaut crosses it at a slower walk, and the land and Skyggeborgen come alive at the gate. Skyggeborgen is not one of the town's twelve places.
 - The dark mode switch turns the street from day to night: the sun sets, the moon rises and the windows and lamps light up. Going light, the windows stay lit into dawn and the lamps go out one by one. Snow falls from December to February, December adds Christmas lights, and the street dresses up for New Year's Eve, fastelavn, Easter and Sankt Hans.
 - Without JavaScript the town is a plain list of its 15 links.
 - The logo keeps its effects as the crest: it tilts towards the mouse, its text ring turns once on hover, a tap squishes it with crumbs, and a small "Fanside" label sits across its bottom edge.
-- A dock of sticker buttons at the bottom holds dark mode, the newsletter, privacy and cookies (a shield) and a key to BMO Studio.
+- A dock of sticker buttons at the bottom holds dark mode, the newsletter, and privacy and cookies (a shield).
 - Six cartoon buns drift through the welcome's sky on a canvas.
 - Dark mode is a 4-second sequence: the logo flips like a coin into a cheese moon, the palette runs through a sunset and stars pop in. Going light shows a sesame-bun sun at dawn.
 - The palette colours are registered with `@property` so they interpolate. The saved choice is applied by the head script before first paint, theme colour included, and synced live to the map.
 - The map opens as a layer over the page (an iframe prepared while the visitor stands at the castle), so a playing song keeps going. The address bar shows /kort/ through the History API, and back and forward behave like page changes.
 - The way in is a dive: the page pushes into the castle gate, cartoon clouds rush past, a propeller plane crosses and the map descends from high above. Phones get a lighter cut of the same dive (no blur, fewer clouds scheduled on the compositor, a shorter descent) so it stays smooth. It runs in reverse on the way back, and an iPhone edge swipe closes the map without a second animation.
 - The page and the map frame talk over `postMessage`. The page also passes its safe-area insets into the frame, so on iPhone the map fills the screen behind the notch and the toolbar.
-- The key sticker leads to BMO Studio through a dive into the cheese: the page pushes into the key, cheese slices rush at the camera, and Studio opens through their holes. Navigation is set up before the effect, so a browser that can't animate still goes; the back button plays it too. The visitor's light or dark choice comes along into Studio.
+- Skyggeborgen's gate leads to BMO Studio through a dive into the cheese: the page pushes into the gate, cheese slices rush at the camera, and Studio opens through their holes. Navigation is set up before the effect, so a browser that can't animate still goes; the back button plays it too. The visitor's light or dark choice comes along into Studio.
 - "Privatliv og cookies" rises as a sheet over the town and slides back down. On computers it is a card, with the town stepped back, dimmed and softly blurred behind it; on phones it fills the screen, with a round back button beside the heading in a bar that stays at the top. A sticker card at the top shows the statistics answer with "Ja tak" and "Nej tak" to change it, and two tabs below split the privacy policy from the cookie policy, with arrow keys between them.
 - Switching tabs sets the title "Kom tilbage, bollen bliver kold" and a sad-bun favicon drawn in code; coming back says "Velkommen tilbage!".
 - Installable as an app: a web app manifest with home-screen and maskable icons, standalone display. There is no service worker, so every visit gets the live version.

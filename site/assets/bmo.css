@@ -954,10 +954,6 @@ footer.stil .motto {
   opacity: 1;
   transform: none;
 }
-.noegle .hul {
-  fill: var(--paper);
-  stroke: none;
-}
 .dark .mode {
   color: var(--cheese);
 }
@@ -3862,14 +3858,6 @@ html.ost-ind::before {
 .ost-skive .p {
   fill: #f2a12c;
   stroke: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .noegle svg {
-    transition: rotate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
-  }
-  html.ost-ud .noegle svg {
-    rotate: -90deg;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   html:is(.ost-ind, .ost-ud)::after,

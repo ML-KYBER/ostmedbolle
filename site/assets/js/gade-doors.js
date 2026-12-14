@@ -24,7 +24,11 @@ export function setupDoors({ list, links, houses, blocked, calm, light, goTo, cu
     const i = links.indexOf(link);
     if (i < 0) return;
     remember(i);
-    if (link.tagName === 'BUTTON' || link.getAttribute('href').startsWith('kort/')) {
+    if (
+      link.tagName === 'BUTTON' ||
+      link.getAttribute('href').startsWith('kort/') ||
+      link.origin !== location.origin
+    ) {
       light(i);
       goTo(i, link.tagName !== 'BUTTON');
       return;

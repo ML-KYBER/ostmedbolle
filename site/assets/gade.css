@@ -442,6 +442,12 @@ html.dark:not(.dawn) .gade .gade-sky {
   .gade .univers-kort > li {
     scroll-snap-align: start;
   }
+  .gade .univers-kort > li.kiosk {
+    scroll-snap-align: end;
+  }
+  .gade .univers-kort > li.skygge {
+    scroll-snap-align: none;
+  }
 }
 .gade .univers-kort {
   display: flex;
@@ -1437,6 +1443,38 @@ html.velkomst .gade-strip,
 }
 html.dark:not(.dawn) .gade .h-tek.on .lag {
   filter: drop-shadow(6px 6px 0 var(--blaek)) drop-shadow(0 0 24px rgba(255, 99, 200, 0.6));
+}
+.gade .univers-kort > li.skygge {
+  width: calc(var(--w) * 2.8125);
+  height: calc(var(--w) * 1.3125);
+}
+.gade .univers-kort > li.skyggeborg {
+  width: var(--bw);
+  height: calc(var(--bw) * 0.7917);
+}
+.gade .skyggeborg .lag {
+  overflow-x: clip;
+}
+.gade .skygge-port {
+  left: 43.333%;
+  width: 13.333%;
+  height: 22.63%;
+  border-radius: 50% 50% 0 0 / 37% 37% 0 0;
+}
+.gade .skygge-port:focus-visible {
+  outline-color: var(--papir);
+}
+html.dark:not(.dawn) .gade .skyggeborg:has(.taendt) .lag {
+  filter: drop-shadow(6px 6px 0 var(--blaek)) drop-shadow(0 0 28px rgba(255, 138, 61, 0.42));
+}
+.gade-himmel .skumring {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(180deg, #2b2340, #4a3363 38%, #8a4a6a 72%, #e0885a);
+}
+html.dark:not(.dawn) .gade-himmel .skumring {
+  background: linear-gradient(180deg, #110c20, #22183a 45%, #4a2440 80%, #8a3f2e);
 }
 @media (max-width: 47.99rem) {
   .gade {

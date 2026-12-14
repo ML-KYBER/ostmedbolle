@@ -51,6 +51,25 @@ const thump = [
   { transform: 'scale(1.12)', offset: 0.16 },
   { transform: 'none' },
 ];
+const glow = (low = 0.4) => soft([{ opacity: 1 }, { opacity: low }, { opacity: 1 }]);
+const flicker = soft([
+  { opacity: 1 },
+  { opacity: 0.5, offset: 0.3 },
+  { opacity: 0.9, offset: 0.45 },
+  { opacity: 0.6, offset: 0.7 },
+  { opacity: 1 },
+]);
+const pop = vb => [
+  { opacity: 0, transform: `translateY(${pct(4, vb.height)}) scale(0.4)` },
+  { opacity: 1, transform: 'none', offset: 0.35 },
+  { opacity: 0, transform: `translateY(${pct(-16, vb.height)}) scale(1.3)` },
+];
+const flap = vb =>
+  soft([
+    { transform: 'none' },
+    { transform: `translateY(${pct(-6, vb.height)}) scaleX(0.62)` },
+    { transform: 'none' },
+  ]);
 const reel = (spin, cycle = 7000) => ({
   k: [
     { transform: 'translateY(-88.889%)', easing: 'cubic-bezier(0.12, 0.62, 0.22, 1)' },
@@ -141,6 +160,34 @@ const MOTION = {
     d: 3400,
     loop: true,
   },
+  'skygge-glod': { k: glow(), d: 2600, loop: true },
+  'skygge-runer': {
+    k: soft([{ opacity: 0.35 }, { opacity: 1 }, { opacity: 0.35 }]),
+    d: 3000,
+    delay: 400,
+    loop: true,
+  },
+  'skygge-lanterne': { o: [104, 236], k: turn(0, 9, 0, -9, 0), d: 3400, loop: true },
+  'skygge-bobler': { o: [470, 366], k: pop, d: 1600, loop: true },
+  'skygge-glod-1': { o: [330, 300], k: drift, d: 3600, loop: true },
+  'skygge-glod-2': { o: [520, 310], k: drift, d: 3600, delay: 1200, loop: true },
+  'skygge-glod-3': { o: [720, 300], k: drift, d: 3600, delay: 2400, loop: true },
+  'skygge-flagermus-1': { o: [380, 150], k: flap, d: 640, loop: true },
+  'skygge-flagermus-2': { o: [640, 110], k: flap, d: 560, delay: 150, loop: true },
+  'skyggeborg-vinduer-1': { k: flicker, d: 2600, loop: true },
+  'skyggeborg-vinduer-2': { k: flicker, d: 3100, delay: 500, loop: true },
+  'skyggeborg-linse': {
+    o: [480, 330],
+    k: [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
+    d: 6000,
+    loop: true,
+  },
+  'skyggeborg-noeglehul': { k: glow(0.3), d: 1800, loop: true },
+  'skyggeborg-flag-1': { o: [386, 236], k: turn(0, 4, 0, -4, 0), d: 3000, loop: true },
+  'skyggeborg-flag-2': { o: [574, 236], k: turn(0, -4, 0, 4, 0), d: 3000, delay: 300, loop: true },
+  'skyggeborg-sider': { k: lift(0, -9, 0, 9, 0), d: 4200, loop: true },
+  'skyggeborg-pen': { o: [480, 6], k: twinkle, d: 1600, loop: true },
+  'skyggeborg-glod': { k: glow(0.35), d: 2200, delay: 300, loop: true },
 };
 
 export function setupRoofs({ section, calm }) {
@@ -155,10 +202,13 @@ export function setupRoofs({ section, calm }) {
   let blink = 0;
 
   const parts = li =>
-    [...li.querySelectorAll('.lag use[href*="#tp-"]')].map(use => ({
-      svg: use.parentElement,
-      key: use.getAttribute('href').split('#tp-')[1],
-    }));
+    [li, li.matches('.skyggeborg') ? li.parentElement.querySelector('.skygge') : null]
+      .filter(Boolean)
+      .flatMap(item => [...item.querySelectorAll('.lag use[href*="#tp-"]')])
+      .map(use => ({
+        svg: use.parentElement,
+        key: use.getAttribute('href').split('#tp-')[1],
+      }));
 
   const play = li => {
     for (const { svg, key } of parts(li)) {

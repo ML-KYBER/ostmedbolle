@@ -54,7 +54,7 @@ const readFest = () => {
 export function setupChip({ section, particles, cheese, calm, sprite }) {
   const list = section.querySelector('.univers-kort');
   const stops = [...list.querySelectorAll('.uk')];
-  const buildings = [...list.children].filter(li => !li.classList.contains('park'));
+  const buildings = [...list.children].filter(li => !li.matches('.park, .skygge, .skyggeborg'));
   const nameOf = stop => stop.querySelector('b')?.textContent.trim() || stop.textContent.trim();
   const stopVisited = stop =>
     stop.classList.contains('besoegt') ||
