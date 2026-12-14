@@ -1,15 +1,39 @@
-import { gamePanel, hero, logo, playButton, query, root, songButton, songPanel } from './dom.js';
+import { footer, gamePanel, hero, playButton, query, root, songButton, songPanel } from './dom.js';
 import { state } from './state.js';
 import { reducedMotion } from './config.js';
 import { flySign } from './sign.js';
 
 const privacyButton = query('.pol'),
   privacyPanel = query('#privat'),
-  privacyHeading = query('#privat-h');
+  privacyHeading = query('#privat-h'),
+  town = [hero.main, footer],
+  sheetLayer = document.createElement('div'),
+  wideSheet = matchMedia('(min-width: 48rem)');
 
-let privacyTimer = 0;
+const RISE_MS = 560,
+  FALL_MS = 420,
+  FADE_MS = 160,
+  RISE_EASING = 'cubic-bezier(0.32, 0.72, 0, 1)',
+  ITEM_STEP_MS = 40,
+  ITEM_DELAY_MS = 220;
+
+let privacyTimer = 0,
+  opener = null,
+  townWasInert = [],
+  running = [];
 
 const tabs = [...privacyPanel.querySelectorAll('[role="tab"]')];
+
+const play = (element, keyframes, options) => {
+  const animation = element.animate(keyframes, options);
+  running.push(animation);
+  return animation;
+};
+
+const stopAnimations = () => {
+  for (const animation of running) animation.cancel();
+  running = [];
+};
 
 const selectTab = name => {
   for (const tab of tabs) {
@@ -21,29 +45,59 @@ const selectTab = name => {
 };
 
 const switchTab = (name, focus = false) => {
-  privacyPanel.classList.remove('in');
   selectTab(name);
+  if (!reducedMotion)
+    privacyPanel.querySelector('.tekst:not([hidden])').animate(
+      [
+        { opacity: 0, translate: '0 8px' },
+        { opacity: 1, translate: '0 0' },
+      ],
+      { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    );
   if (focus) tabs.find(tab => tab.dataset.fane === name)?.focus();
 };
 
-const fitPrivacy = () => {
-  const logoHeight = logo.offsetHeight,
-    shrink = 0.3889,
-    mainTop = hero.main.getBoundingClientRect().top + scrollY,
-    padding = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
-  logo.style.setProperty('--k', String(shrink));
-  logo.style.setProperty(
-    '--up',
-    `${Math.max(0, mainTop + logo.offsetTop + (logoHeight * (1 - shrink)) / 2 - padding)}px`,
-  );
-  privacyPanel.style.setProperty('--pt', `${padding - mainTop + logoHeight * shrink + 24}px`);
+const revealItems = () => {
+  const groups = [
+    [privacyHeading],
+    [privacyPanel.querySelector('.ingress')],
+    [privacyPanel.querySelector('.valg')],
+    [privacyPanel.querySelector('.faner')],
+    [
+      privacyPanel.querySelector('.tekst:not([hidden])'),
+      privacyPanel.querySelector('.dato'),
+      privacyPanel.querySelector('.vilkaar'),
+    ],
+  ];
+  groups.forEach((items, step) => {
+    for (const item of items)
+      play(
+        item,
+        [
+          { opacity: 0, translate: '0 8px' },
+          { opacity: 1, translate: '0 0' },
+        ],
+        {
+          duration: 380,
+          delay: ITEM_DELAY_MS + step * ITEM_STEP_MS,
+          easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+          fill: 'backwards',
+        },
+      );
+  });
 };
 
 const openPrivacy = (tab = 'privatliv') => {
   if (state.privacyOpen) return switchTab(tab);
+  clearTimeout(privacyTimer);
+  stopAnimations();
+  const active = document.activeElement;
+  opener =
+    active instanceof HTMLElement && active !== document.body && !privacyPanel.contains(active)
+      ? active
+      : privacyButton;
   selectTab(tab);
   state.privacyOpen = true;
-  clearTimeout(privacyTimer);
   const previous = state.inlinePanel;
   if (previous) {
     state.inlinePanel = null;
@@ -60,50 +114,71 @@ const openPrivacy = (tab = 'privatliv') => {
       },
       reducedMotion ? 0 : 580,
     );
+    clearTimeout(state.phaseTimer);
+    root.classList.remove('tab-in', 'tabbed');
+    root.classList.add('tab-out');
+    flySign(false);
+    state.phaseTimer = setTimeout(() => root.classList.remove('tab-out'), 1700);
   }
   privacyButton.setAttribute('aria-expanded', 'true');
-  if (scrollY) scrollTo(0, 0);
-  fitPrivacy();
-  privacyPanel.classList.remove('out');
+  townWasInert = town.map(part => part.inert);
+  for (const part of town) part.inert = true;
+  privacyPanel.setAttribute('role', 'dialog');
+  privacyPanel.setAttribute('aria-modal', 'true');
   privacyPanel.classList.toggle('in', !reducedMotion);
+  privacyPanel.scrollTop = 0;
+  sheetLayer.hidden = false;
   privacyPanel.hidden = false;
-  clearTimeout(state.phaseTimer);
-  root.classList.remove('tab-out', 'tabbed', 'privat-ud');
-  root.classList.add('tab-in', 'privat-ind');
-  if (!previous) flySign(true);
+  root.classList.remove('privat-ud');
+  root.classList.add('privat-ind');
+  sheetLayer.getBoundingClientRect();
+  sheetLayer.classList.add('dim');
+  if (reducedMotion)
+    play(sheetLayer, [{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, fill: 'backwards' });
+  else {
+    play(privacyPanel, [{ translate: '0 100%' }, { translate: '0 0' }], {
+      duration: RISE_MS,
+      easing: RISE_EASING,
+      fill: 'backwards',
+    });
+    revealItems();
+  }
   privacyHeading.focus({ preventScroll: true });
-  privacyTimer = setTimeout(() => root.classList.remove('tab-in'), reducedMotion ? 0 : 1700);
 };
 
-export const closePrivacy = byKeyboard => {
+export const closePrivacy = () => {
   if (!state.privacyOpen) return;
   state.privacyOpen = false;
   clearTimeout(privacyTimer);
+  stopAnimations();
   privacyButton.setAttribute('aria-expanded', 'false');
+  root.classList.add('privat-ud');
+  sheetLayer.classList.remove('dim');
   const finish = () => {
-    const y = scrollY;
+    stopAnimations();
+    sheetLayer.hidden = true;
     privacyPanel.hidden = true;
-    privacyPanel.classList.remove('in', 'out');
-    scrollTo(0, 0);
-    if (y && !reducedMotion)
-      hero.main.animate(
-        [{ translate: `0 ${-Math.min(y, innerHeight * 0.6)}px` }, { translate: '0 0' }],
-        { duration: 750, easing: 'cubic-bezier(.2,.75,.3,1)' },
-      );
-    logo.style.removeProperty('--k');
-    logo.style.removeProperty('--up');
-    root.classList.remove('privat-ind', 'tab-in');
-    root.classList.add('privat-ud', 'tab-out');
-    flySign(false);
-    if (byKeyboard) privacyButton.focus({ preventScroll: true });
-    privacyTimer = setTimeout(
-      () => root.classList.remove('privat-ud', 'tab-out'),
-      reducedMotion ? 0 : 1800,
-    );
+    privacyPanel.classList.remove('in');
+    town.forEach((part, at) => {
+      part.inert = townWasInert[at];
+    });
+    root.classList.remove('privat-ind', 'privat-ud');
+    const target = opener?.isConnected && !opener.inert ? opener : privacyButton;
+    target.focus({ preventScroll: true });
+    if (document.activeElement !== target) privacyButton.focus({ preventScroll: true });
+    opener = null;
   };
-  if (reducedMotion) return finish();
-  privacyPanel.classList.add('out');
-  privacyTimer = setTimeout(finish, 300);
+  if (reducedMotion) {
+    play(sheetLayer, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: 'forwards' });
+    privacyTimer = setTimeout(finish, FADE_MS);
+  } else {
+    play(privacyPanel, [{ translate: '0 0' }, { translate: '0 100%' }], {
+      duration: FALL_MS,
+      easing: 'ease-in',
+      fill: 'forwards',
+    });
+    privacyTimer = setTimeout(finish, FALL_MS);
+  }
 };
 
 export const openPolicy = tab => {
@@ -112,11 +187,18 @@ export const openPolicy = tab => {
 };
 
 export function setupPrivacy() {
+  sheetLayer.className = 'privat-lag';
+  sheetLayer.hidden = true;
+  sheetLayer.append(privacyPanel);
+  document.body.append(sheetLayer);
+  sheetLayer.addEventListener('click', e => {
+    if (e.target === sheetLayer && wideSheet.matches) closePrivacy();
+  });
   privacyButton.addEventListener('click', e => {
     state.privacyByKeyboard = !e.detail;
     openPrivacy();
   });
-  query('.retur').addEventListener('click', e => closePrivacy(!e.detail));
+  query('.retur').addEventListener('click', closePrivacy);
   for (const tab of tabs) tab.addEventListener('click', () => switchTab(tab.dataset.fane));
   query('.faner').addEventListener('keydown', e => {
     const at = tabs.indexOf(e.target);
@@ -138,7 +220,4 @@ export function setupPrivacy() {
     history.replaceState(history.state, '', location.pathname + location.search);
     openPrivacy(start);
   }
-  addEventListener('resize', () => {
-    if (state.privacyOpen) fitPrivacy();
-  });
 }

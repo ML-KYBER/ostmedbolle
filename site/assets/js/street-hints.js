@@ -62,6 +62,10 @@ export function setupHints({ section, walker, busy, coarse, calm }) {
   const spot = (name, w, h) => {
     const view = section.getBoundingClientRect();
     const blocks = obstacleBoxes(section);
+    for (const el of document.querySelectorAll('footer .mini, footer .motto')) {
+      const box = el.getBoundingClientRect();
+      if (box.width > 1) blocks.push({ l: box.left, r: box.right, t: box.top, b: box.bottom });
+    }
     const fits = (l, t) => {
       const box = { l, r: l + w, t, b: t + h };
       return (
@@ -73,6 +77,17 @@ export function setupHints({ section, walker, busy, coarse, calm }) {
       );
     };
     const options = [];
+    const beside = () => {
+      const man = walker.getBoundingClientRect();
+      const unit = walker.offsetHeight || 100;
+      const floor = ground ? ground.getBoundingClientRect().top : man.bottom;
+      for (const lift of [0.45, 0.9, 1.35, 1.8, 2.25]) {
+        const top = floor - lift * unit - h;
+        options.push([man.left - 10 - w, top, 'is-right'], [man.right + 10, top, 'is-left']);
+      }
+      for (const lift of [0.45, 0.9])
+        options.push([view.left + 8, floor - lift * unit - h, 'is-right']);
+    };
     if (name === 'hop') {
       const slice = section.querySelector('.skive[data-ost="gate"]')?.getBoundingClientRect();
       if (!slice) return null;
@@ -84,6 +99,11 @@ export function setupHints({ section, walker, busy, coarse, calm }) {
         [slice.right + 8, cy - h / 2, 'is-left'],
         [cx - w / 2, slice.bottom + 10, 'is-up'],
       );
+      const tuck = Math.max(view.left + 8, slice.right - w);
+      options.push(
+        [tuck, slice.bottom + 10, 'is-up', cx - tuck],
+        [tuck, slice.top - 10 - h, 'is-down', cx - tuck],
+      );
     } else if (name === 'gaa') {
       const arrow = section.querySelector('.gade-pil.hoejre')?.getBoundingClientRect();
       if (!arrow || !arrow.width) return null;
@@ -91,16 +111,9 @@ export function setupHints({ section, walker, busy, coarse, calm }) {
         [arrow.right - w, arrow.top - 10 - h, 'is-down'],
         [arrow.left - 10 - w, arrow.top + arrow.height / 2 - h / 2, 'is-right'],
       );
-    } else {
-      const man = walker.getBoundingClientRect();
-      const unit = walker.offsetHeight || 100;
-      const floor = ground ? ground.getBoundingClientRect().top : man.bottom;
-      for (const lift of [0.45, 0.9, 1.35, 1.8, 2.25]) {
-        const top = floor - lift * unit - h;
-        options.push([man.left - 10 - w, top, 'is-right'], [man.right + 10, top, 'is-left']);
-      }
-    }
-    for (const [l, t, side] of options) if (fits(l, t)) return { l, t, side };
+      beside();
+    } else beside();
+    for (const [l, t, side, tail] of options) if (fits(l, t)) return { l, t, side, tail };
     return null;
   };
 
@@ -119,6 +132,8 @@ export function setupHints({ section, walker, busy, coarse, calm }) {
     bubble.style.setProperty('--x', `${(place.l - view.left).toFixed(0)}px`);
     bubble.style.setProperty('--y', `${(place.t - view.top).toFixed(0)}px`);
     bubble.dataset.side = place.side;
+    if (place.tail === undefined) bubble.style.removeProperty('--hale');
+    else bubble.style.setProperty('--hale', `${place.tail.toFixed(0)}px`);
     showing = name;
     since = performance.now();
     bubble.classList.add('vist');

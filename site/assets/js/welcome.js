@@ -142,12 +142,10 @@ function finish() {
   try {
     localStorage.setItem(ENTERED, '1');
   } catch {}
-  root.classList.remove('velkomst', 'velk-port', 'velk-rejs');
+  root.classList.remove('velkomst', 'velk-port', 'velk-rejs', 'velk-gaar');
   bunLayer?.remove();
   screen?.remove();
-  document
-    .querySelectorAll('.velk-scene, .velk-plads, .velk-skyer, .velk-stoev')
-    .forEach(node => node.remove());
+  document.querySelectorAll('.velk-scene, .velk-plads, .velk-skyer').forEach(node => node.remove());
 }
 
 export async function runWelcome() {
@@ -158,8 +156,8 @@ export async function runWelcome() {
     screen.classList.add('farvel');
     setTimeout(() => screen?.classList.add('weg'), reduced() ? 0 : 750);
     if (!reduced()) await sleep(GLIDE_MS);
-    await playGate();
-    await playReveal();
+    const gate = await playGate();
+    if (gate) await playReveal(gate.proceed());
     standByGate();
   } finally {
     finish();

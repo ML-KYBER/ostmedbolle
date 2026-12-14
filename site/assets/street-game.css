@@ -380,12 +380,12 @@
 }
 .by-vink[data-side='is-down']::after {
   bottom: -7px;
-  left: calc(50% - 5px);
+  left: calc(var(--hale, 50%) - 5px);
   border-width: 0 2px 2px 0;
 }
 .by-vink[data-side='is-up']::after {
   top: -7px;
-  left: calc(50% - 5px);
+  left: calc(var(--hale, 50%) - 5px);
   border-width: 2px 0 0 2px;
 }
 .by-vink[data-side='is-right']::after {

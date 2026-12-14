@@ -96,7 +96,8 @@
   --gab: calc(var(--w) * 0.14);
   --jord: 100px;
   --gaa: 30%;
-  --padl: calc(var(--gaa) - var(--bw) * 0.3125);
+  --port: var(--gaa);
+  --padl: calc(var(--port) - var(--bw) * 0.3125);
   --padr: 6%;
   --fokus: calc(100% - var(--gaa) - var(--w) * 0.1875);
   --blaek: #2b1d14;
@@ -426,7 +427,7 @@ html.dark:not(.dawn) .gade .gade-sky {
   overflow: auto hidden;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
-  scroll-padding: 0 var(--fokus) 0 var(--padl);
+  scroll-padding: 0 var(--fokus) 0 max(0px, var(--padl));
 }
 .gade-strip::-webkit-scrollbar {
   display: none;
@@ -448,8 +449,8 @@ html.dark:not(.dawn) .gade .gade-sky {
   gap: var(--gab);
   width: max-content;
   height: 100%;
-  margin: 0;
-  padding: 0 var(--padr) var(--jord) var(--padl);
+  margin: 0 0 0 min(0px, var(--padl));
+  padding: 0 var(--padr) var(--jord) max(0px, var(--padl));
   list-style: none;
 }
 .gade .univers-kort > li {
@@ -1080,7 +1081,7 @@ html.dark:not(.dawn) .gade .borg:has(.taendt) .lag {
   justify-content: center;
   gap: 0.35em;
   font:
-    600 clamp(0.5rem, calc(var(--bw) * 0.0172), 0.95rem) / 1.1 'DM Sans',
+    600 clamp(0.4rem, calc(var(--bw) * 0.0172), 0.95rem) / 1.1 'DM Sans',
     system-ui,
     sans-serif;
   white-space: nowrap;
@@ -1444,6 +1445,7 @@ html.dark:not(.dawn) .gade .h-tek.on .lag {
     --gab: calc(var(--w) * 0.12);
     --jord: calc(5rem + max(0.75rem, env(safe-area-inset-bottom)));
     --gaa: 62%;
+    --port: 50%;
   }
   .bollenaut {
     width: calc(var(--w) * 0.33);

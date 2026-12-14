@@ -1,8 +1,12 @@
 import { askToCount } from './counter-npc.js';
 import { consentChoice } from './consent.js';
+import { listenForSkip, march } from './town-reveal.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const RECHECK_MS = 1500;
+const MARGIN = 12;
+const REACH = 1.815;
+const PASS_SHARE = 0.45;
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -61,20 +65,25 @@ function geometry(section, walker) {
   let tall = Math.min(walkerWidth * 1.55, 230, Math.max(height * (1 - cap) - 40 - crest, 60));
   const room = width - 24 - walkerWidth;
   if (tall * 2.2 > room) tall = Math.max(room / 2.2, 70);
-  const left = (width - (walkerWidth + tall * 2.2)) / 2;
   const home = walker.getBoundingClientRect();
+  const homeX = home.left + home.width / 2;
+  const fit = (homeX - MARGIN - walkerWidth) / REACH;
+  if (fit < tall) tall = Math.max(fit, tall * 0.8, 70);
+  const left = Math.max(MARGIN, homeX - walkerWidth - tall * REACH);
+  const barrierX = left + walkerWidth + tall * 0.02;
   return {
     width,
     walkerWidth,
     tall,
-    barrierX: left + walkerWidth + tall * 0.02,
+    barrierX,
     taellerX: left + walkerWidth + tall * 1.44,
     stopX: left + walkerWidth / 2,
-    homeX: home.left + home.width / 2,
+    passX: barrierX + tall * 0.25,
+    homeX,
   };
 }
 
-function buildScene(section, plan) {
+function buildScene(section, plan, withGate) {
   const layer = el('div', 'velk-scene');
   layer.style.setProperty('--tk', `${plan.tall.toFixed(1)}px`);
   layer.style.setProperty('--bx', `${plan.barrierX.toFixed(1)}px`);
@@ -82,27 +91,27 @@ function buildScene(section, plan) {
   const bom = barrier('vp-bom');
   const taeller = el('div', 'vp-taeller');
   taeller.append(symbol('taeller', '0 0 120 160'));
-  layer.append(bom, taeller);
+  if (withGate) layer.append(bom, taeller);
   const clouds = el('div', 'velk-skyer');
   clouds.setAttribute('aria-hidden', 'true');
   for (let index = 1; index <= 9; index++)
     clouds.append(symbol(index % 2 ? 'sky-1' : 'sky-2', '0 0 200 90', `velk-sky k${index}`));
   const plaza = el('div', 'velk-plads');
   section.append(clouds, plaza, layer);
-  return { layer, bom, taeller };
+  return { bom, taeller };
 }
 
-function glide(walker, from, to, duration, walking, rise = 0) {
-  const frames = [
-    { translate: `calc(-50% + ${from}px) ${-rise}px` },
-    { translate: `calc(-50% + ${to}px) ${-rise}px` },
-  ];
-  if (walking) walker.classList.add('gaar');
-  const animation = walker.animate(frames, {
-    duration: reduced() ? 0 : duration,
-    easing: 'cubic-bezier(0.4, 0, 0.3, 1)',
-    fill: 'forwards',
-  });
+function glide(walker, from, to, duration) {
+  walker.classList.add('gaar');
+  document.documentElement.classList.add('velk-gaar');
+  const animation = walker.animate(
+    [{ translate: `calc(-50% + ${from}px) 0` }, { translate: `calc(-50% + ${to}px) 0` }],
+    {
+      duration: reduced() ? 0 : duration,
+      easing: 'cubic-bezier(0.4, 0, 0.3, 1)',
+      fill: 'forwards',
+    },
+  );
   animation.finished.then(
     () => walker.classList.remove('gaar'),
     () => {},
@@ -110,7 +119,18 @@ function glide(walker, from, to, duration, walking, rise = 0) {
   return animation;
 }
 
-async function raise(section, walker, standX) {
+function stepAside(taeller) {
+  taeller.animate(
+    [
+      { translate: '0 0', opacity: 1 },
+      { translate: '0 -10px', opacity: 1, offset: 0.3 },
+      { translate: '30px 0', opacity: 0 },
+    ],
+    { duration: reduced() ? 0 : 700, easing: 'ease-in-out', fill: 'forwards' },
+  );
+}
+
+async function raise(section, walker) {
   let box = null;
   for (let tries = 0; tries < 40 && !box; tries++) {
     box = document.querySelector('.dialogue');
@@ -129,10 +149,7 @@ async function raise(section, walker, standX) {
     if (lift === state.lift && !first) return;
     section.style.setProperty('--velk-lift', `${lift}px`);
     walker.animate(
-      [
-        { translate: `calc(-50% + ${standX}px) ${-state.lift}px` },
-        { translate: `calc(-50% + ${standX}px) ${-lift}px` },
-      ],
+      [{ transform: `translateY(${-state.lift}px)` }, { transform: `translateY(${-lift}px)` }],
       {
         duration: reduced() ? 0 : first ? 800 : 300,
         easing: 'cubic-bezier(0.5, 0, 0.2, 1)',
@@ -159,10 +176,18 @@ export async function playGate() {
   const walker = section?.querySelector('.bollenaut');
   if (!section || !walker) return null;
   const plan = geometry(section, walker);
-  const { bom, taeller } = buildScene(section, plan);
+  const entry = -plan.walkerWidth - plan.homeX;
+  const known = consentChoice();
+  if (known) {
+    buildScene(section, plan, false);
+    return {
+      answer: known,
+      proceed: () => march(section, walker, entry, plan.homeX * PASS_SHARE),
+    };
+  }
+  const { bom, taeller } = buildScene(section, plan, true);
   const toStop = plan.stopX - plan.homeX;
-  const away = plan.width + plan.walkerWidth - plan.homeX;
-  const walkIn = glide(walker, -plan.walkerWidth - plan.homeX, toStop, 1700, true);
+  const walkIn = glide(walker, entry, toStop, 1700);
   const skip = () => walkIn.finish();
   addEventListener('keydown', skip, true);
   addEventListener('pointerdown', skip, true);
@@ -184,34 +209,42 @@ export async function playGate() {
     );
     await sleep(500);
   }
-  let answer = consentChoice();
-  let lifted = Promise.resolve({ lift: 0 });
-  if (answer) {
-    if (!reduced()) {
-      await taeller.animate(
-        [{ rotate: '0deg' }, { rotate: '-7deg' }, { rotate: '6deg' }, { rotate: '0deg' }],
-        {
-          duration: 700,
-        },
-      ).finished;
-    }
-  } else {
-    const asking = askToCount();
-    lifted = raise(section, walker, toStop);
-    answer = await asking;
-  }
+  const asking = askToCount();
+  const lifted = raise(section, walker);
+  const answer = await asking;
   const stage = await lifted;
+  let rushed = false;
+  let wake = () => {};
+  const waking = new Promise(resolve => (wake = resolve));
+  const stopListening = listenForSkip(() => {
+    rushed = true;
+    wake();
+  });
+  section.style.setProperty('--velk-lift', '0px');
+  if (stage.lift)
+    walker.animate(
+      [{ transform: `translateY(${-stage.lift}px)` }, { transform: 'translateY(0)' }],
+      {
+        duration: reduced() ? 0 : 800,
+        easing: 'cubic-bezier(0.5, 0, 0.2, 1)',
+        fill: 'forwards',
+      },
+    );
   bom.classList.add('oppe');
-  await sleep(reduced() ? 0 : 900);
-  const through = glide(walker, toStop, away, 1900, true, stage.lift);
-  const hurry = () => through.finish();
-  addEventListener('keydown', hurry, true);
-  addEventListener('pointerdown', hurry, true);
-  await through.finished.catch(() => {});
-  removeEventListener('keydown', hurry, true);
-  removeEventListener('pointerdown', hurry, true);
-  walker.classList.remove('gaar');
-  return answer ?? null;
+  stepAside(taeller);
+  await Promise.race([sleep(reduced() ? 0 : 900), waking]);
+  stopListening();
+  return {
+    answer: answer ?? null,
+    proceed: () => {
+      const walk = march(section, walker, toStop, plan.passX);
+      if (rushed) {
+        walk.finish();
+        walk.skipped = true;
+      }
+      return walk;
+    },
+  };
 }
 
 function stepAway() {
