@@ -730,7 +730,7 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') gaa(1);
   else if (e.key === 'ArrowLeft') gaa(-1);
   else if (e.key === 'Escape' && (e.target === document.body || e.target.closest('.ramme')))
-    document.querySelector('.knapper a[href="/kort/"]').click();
+    document.getElementById('luk').click();
   else if (e.key === ' ' && !e.target.closest('a,button')) {
     e.preventDefault();
     if (nu === 0) start();
@@ -747,10 +747,14 @@ const fraSide = () => {
 };
 document.addEventListener('click', e => {
   if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  const link = e.target.closest('a[href="/kort/"]'),
+  const link = e.target.closest('#luk, a[href="/kort/"]'),
     fra = fraSide();
   if (!link) return;
-  if (!fra.startsWith('/kort') && !(fra.startsWith('/indeks') && link.closest('.knapper'))) return;
+  const back =
+    link.id === 'luk'
+      ? Boolean(fra)
+      : fra.startsWith('/kort') || (fra.startsWith('/indeks') && link.closest('.knapper'));
+  if (!back) return;
   e.preventDefault();
   history.back();
 });

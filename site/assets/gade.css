@@ -1458,8 +1458,8 @@ html.dark:not(.dawn) .gade .h-tek.on .lag {
   }
   .gade-himmel .sol,
   .gade-himmel .maane {
-    left: 54%;
-    top: 9.1rem;
+    left: 9%;
+    top: calc(var(--kant-top) + 1.1rem);
     width: 44px;
   }
   html.dusk:not(.dark) .gade-himmel .sol,

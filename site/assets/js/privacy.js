@@ -146,6 +146,14 @@ const openPrivacy = (tab = 'privatliv') => {
   privacyHeading.focus({ preventScroll: true });
 };
 
+const returnFocus = target => {
+  const quiet = !state.privacyByKeyboard;
+  target.focus({ preventScroll: true, focusVisible: !quiet });
+  if (!quiet) return;
+  target.classList.add('stille');
+  target.addEventListener('blur', () => target.classList.remove('stille'), { once: true });
+};
+
 export const closePrivacy = () => {
   if (!state.privacyOpen) return;
   state.privacyOpen = false;
@@ -164,8 +172,8 @@ export const closePrivacy = () => {
     });
     root.classList.remove('privat-ind', 'privat-ud');
     const target = opener?.isConnected && !opener.inert ? opener : privacyButton;
-    target.focus({ preventScroll: true });
-    if (document.activeElement !== target) privacyButton.focus({ preventScroll: true });
+    returnFocus(target);
+    if (document.activeElement !== target) returnFocus(privacyButton);
     opener = null;
   };
   if (reducedMotion) {

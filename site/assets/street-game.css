@@ -141,13 +141,16 @@
 
 .by-chip-vaerk {
   position: absolute;
-  top: 1rem;
-  left: max(1rem, env(safe-area-inset-left));
+  top: calc(var(--kant-top) + var(--logo) + 1rem);
+  left: 0;
+  right: 0;
   z-index: 7;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.5rem;
+  width: max-content;
+  margin-inline: auto;
   color: var(--blaek);
   font:
     600 0.82rem/1 'DM Sans',
@@ -246,11 +249,11 @@
 .by-kort {
   position: absolute;
   top: calc(100% + 0.5rem);
-  left: 0;
+  left: calc(50% - min(10rem, 50vw - 1rem));
   z-index: 7;
   box-sizing: border-box;
   width: min(20rem, calc(100vw - 2rem));
-  max-height: min(31rem, calc(100svh - var(--jord) - 5rem));
+  max-height: min(31rem, calc(100svh - var(--jord) - var(--kant-top) - var(--logo) - 6rem));
   padding: 0.9rem 0.8rem 0.8rem;
   overflow: auto;
   overscroll-behavior: contain;
@@ -451,8 +454,7 @@
 
 @media (max-width: 47.99rem) {
   .by-chip-vaerk {
-    top: max(0.75rem, env(safe-area-inset-top));
-    left: max(0.75rem, env(safe-area-inset-left));
+    top: calc(var(--kant-top) + var(--logo) + 1.15rem);
   }
   .by-chip,
   .by-chip:active {
@@ -484,15 +486,11 @@
     height: 1.1rem;
   }
   .by-kort {
+    left: calc(50% - min(10rem, 50vw - 0.75rem));
     width: min(20rem, calc(100vw - 1.5rem));
-    top: calc(var(--krone) - 3.2rem);
-    max-height: calc(100svh - var(--jord) - 8.6rem);
   }
 }
 @media (max-width: 24.37rem) {
-  .by-chip-vaerk {
-    left: max(0.5rem, env(safe-area-inset-left));
-  }
   .by-chip,
   .by-chip:active {
     gap: 0.3rem;

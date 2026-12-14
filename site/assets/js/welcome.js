@@ -81,8 +81,6 @@ function build() {
   button.type = 'button';
   const hej = screen.querySelector('.velkomst-hej');
   splitLetters(hej.querySelector('strong'));
-  if (!screen.querySelector('.velkomst-linje'))
-    hej.after(el('p', 'velkomst-linje', 'Find den bedste bolle med ost'));
   hej.querySelector('strong').classList.add('delt');
   addBuns();
 }
