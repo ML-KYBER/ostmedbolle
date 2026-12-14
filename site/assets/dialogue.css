@@ -142,6 +142,9 @@ html.dark .dialogue {
   gap: 0.75rem;
   margin-top: 0.8rem;
 }
+.dialogue-mere + .dialogue-valg {
+  margin-top: 0.3rem;
+}
 .dialogue.lang .dialogue-valg {
   grid-auto-flow: row;
 }

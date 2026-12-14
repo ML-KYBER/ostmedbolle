@@ -11,8 +11,23 @@ export function setupConsoleGreeting() {
     'color:#FF632C;font:700 14px/1.15 monospace',
   );
   console.log('%cHej udvikler.', 'font:700 18px system-ui,sans-serif;color:#2B1D14');
+  const sider = [
+    ['/', 'forsiden og Bollebyen'],
+    ['/kort', 'Bollekortet'],
+    ['/boersen', 'Bollebørsen'],
+    ['/galaksen', 'Bollegalaksen'],
+    ['/jul', 'Bollejulekalenderen'],
+    ['/indeks', 'Bolleindekset'],
+    ['/regnskab', 'Bolleregnskabet'],
+    ['/bydel', 'Bydelskampen'],
+    ['/bag', 'Bollesimulatoren'],
+    ['/horoskop', 'Bollehoroskopet'],
+    ['/llms.txt', 'hele siden som tekst'],
+    ['studio.ostmedbolle.dk', 'BMO Studio, kun for holdet'],
+  ];
+  const bredde = Math.max(...sider.map(([sti]) => sti.length)) + 3;
   console.log(
-    '%c/           forsiden\n/kort       Bollekortet\n/indeks     Bolleindekset\n/regnskab   Bolleregnskabet\n/llms.txt   hele siden som tekst',
+    '%c' + sider.map(([sti, navn]) => sti.padEnd(bredde) + navn).join('\n'),
     'font:12px/1.6 monospace;color:#6B5A4C',
   );
   console.log(

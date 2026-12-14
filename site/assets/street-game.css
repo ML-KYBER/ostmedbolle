@@ -470,9 +470,6 @@
     box-shadow: inset 0 0 0 2px var(--blaek);
     filter: drop-shadow(2px 2px 0 var(--blaek));
   }
-  .by-ord {
-    display: none;
-  }
   .by-ost {
     gap: 0.25rem;
     padding-left: 0.45rem;

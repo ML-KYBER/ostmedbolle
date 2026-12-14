@@ -1,4 +1,4 @@
-const STYLE = '/assets/dialogue.css?v=2';
+const STYLE = '/assets/dialogue.css?v=3';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const LONG_LABEL = 11;
 const TYPE_MS = 24;
@@ -114,6 +114,11 @@ function build(dialogue) {
   paragraph.append(shown, rest);
   body.append(paragraph);
   box.append(body);
+  if (more) {
+    const link = el('a', { class: 'dialogue-mere', href: more.href }, more.label);
+    link.addEventListener('click', event => dialogue.options.onMore?.(event));
+    box.append(link);
+  }
   if (choices.length > 0) {
     const row = el('div', { class: 'dialogue-valg' });
     for (const choice of choices) {
@@ -126,11 +131,6 @@ function build(dialogue) {
       row.append(button);
     }
     box.append(row);
-  }
-  if (more) {
-    const link = el('a', { class: 'dialogue-mere', href: more.href }, more.label);
-    link.addEventListener('click', event => dialogue.options.onMore?.(event));
-    box.append(link);
   }
   box.addEventListener('pointerdown', () => dialogue.finishTyping?.());
   dialogue.body = body;

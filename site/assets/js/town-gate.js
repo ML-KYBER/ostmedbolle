@@ -139,13 +139,43 @@ async function raise(section, walker) {
   const state = { lift: 0 };
   if (!box) return state;
   const ground = parseFloat(getComputedStyle(section.querySelector('.gade-jord')).height) || 100;
+  const bottom = parseFloat(getComputedStyle(box).bottom) || 12;
+  const cast = [walker, ...section.querySelectorAll('.vp-taeller, .vp-bom')];
+  const crest = [...document.querySelectorAll('main > .logo, main > .logo .fan')];
   let first = true;
   const fit = () => {
     if (!box.isConnected || box.classList.contains('ud')) return;
-    const bottom = parseFloat(getComputedStyle(box).bottom) || 12;
-    const top = innerHeight - bottom - box.offsetHeight;
+    const rects = cast.map(node => node.getBoundingClientRect());
+    const heads = Math.min(...rects.map(rect => rect.top)) + state.lift - 10;
+    const side = Math.max(...rects.map(rect => rect.right)) + 24;
+    const ceiling = Math.max(0, ...crest.map(node => node.getBoundingClientRect().bottom)) + 10;
+    const high = (crest[0]?.getBoundingClientRect().top ?? 10) + 20;
+    const text = box.querySelector('.dialogue-krop');
+    const capped = box.offsetHeight;
+    const height = capped + (text ? Math.max(0, text.scrollHeight - text.clientHeight) : 0);
     const feet = innerHeight - ground + 4;
-    const lift = Math.max(0, Math.round(feet - (top - 8)));
+    let edge = 0;
+    let beside = false;
+    let grow = true;
+    if (heads - height >= ceiling) edge = heads;
+    else if (side + box.offsetWidth <= innerWidth - 12 && ceiling + height <= feet - 12) {
+      edge = ceiling + height;
+      beside = true;
+    } else if (heads - height >= high) edge = high + height;
+    else if (heads - capped >= high) {
+      edge = high + capped;
+      grow = false;
+    }
+    box.style.maxHeight = edge && grow ? 'none' : '';
+    box.style.bottom = edge ? `${Math.round(innerHeight - edge)}px` : '';
+    box.style.left = beside ? `${Math.round(side)}px` : '';
+    box.style.right = beside ? 'auto' : '';
+    document.documentElement.classList.toggle(
+      'velk-hoej',
+      edge > 0 && edge - (grow ? height : capped) < ceiling - 1,
+    );
+    const top = innerHeight - bottom - capped;
+    const lift = edge ? 0 : Math.max(0, Math.round(feet - (top - 8)));
     if (lift === state.lift && !first) return;
     section.style.setProperty('--velk-lift', `${lift}px`);
     walker.animate(
@@ -163,6 +193,7 @@ async function raise(section, walker) {
   const refit = event => event.detail?.element === box && fit();
   const release = event => {
     if (event.detail?.element !== box) return;
+    document.documentElement.classList.remove('velk-hoej');
     document.removeEventListener('dialogue:resize', refit);
     document.removeEventListener('dialogue:close', release);
   };

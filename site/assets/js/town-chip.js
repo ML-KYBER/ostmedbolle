@@ -69,7 +69,7 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
   chip.setAttribute('aria-expanded', 'false');
   const places = make('span', 'by-steder');
   const placeCount = make('span', 'by-n');
-  places.append(placeCount, make('span', 'by-ord', ' besøgt'));
+  places.append(placeCount);
   const slices = make('span', 'by-ost');
   const sliceCount = make('b', 'by-tal', '0');
   slices.append(sliceIcon(sprite), sliceCount);
@@ -114,7 +114,7 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
     const [count, total] = cheeseNow;
     if (seen !== shownVisited) {
       shownVisited = seen;
-      placeCount.textContent = `${seen} af ${buildings.length}`;
+      placeCount.textContent = `${seen}/${buildings.length}`;
     }
     if (count !== shownCheese) {
       const grew = shownCheese >= 0 && count > shownCheese;

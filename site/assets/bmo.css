@@ -954,22 +954,12 @@ footer.stil .motto {
   opacity: 1;
   transform: none;
 }
-.insta circle {
-  fill: var(--paper);
-}
 .noegle .hul {
   fill: var(--paper);
   stroke: none;
 }
-.insta .prik {
-  fill: currentColor;
-  stroke: none;
-}
 .dark .mode {
   color: var(--cheese);
-}
-.dark .insta .prik {
-  fill: var(--paper);
 }
 .hud {
   position: fixed;
