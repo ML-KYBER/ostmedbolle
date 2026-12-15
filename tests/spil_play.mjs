@@ -25,6 +25,9 @@ const policies = {
     if (id === 'ost' && recorder.tick % 40 === 20) recorder.queue('d');
   },
   idle: () => {},
+  straight: (game, recorder) => {
+    if (recorder.tick === 1) recorder.queue('t', Number(seed) % 4);
+  },
 };
 const played = await play(id, Number(seed) >>> 0, { head, policy: policies[policyName] });
 process.stdout.write(
