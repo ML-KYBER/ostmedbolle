@@ -1,4 +1,5 @@
 window.bmoSpil.ost = (kit, sim) => {
+  if (!sim) return location.reload();
   const { ctx, snd: sound, clamp, INK } = kit;
   const { BASE_WIDTH, SLICE_HEIGHT } = sim,
     COLORS = ['#FFD54A', '#FFC23D', '#FFE07A', '#FFB43F'],
@@ -8,7 +9,7 @@ window.bmoSpil.ost = (kit, sim) => {
 
   const fitView = () => {
     view.sc = clamp(Math.min(kit.W / 480, (kit.H - kit.top) / 640), 0.55, 1.6);
-    view.base = kit.H - Math.max(84, kit.H * 0.13);
+    view.base = kit.H - Math.max(130, kit.H * 0.21);
   };
   const toScreenX = x => kit.W / 2 + x * view.sc * view.z;
   const toScreenY = y => view.base - (y - view.cam) * view.sc * view.z;
@@ -112,6 +113,7 @@ window.bmoSpil.ost = (kit, sim) => {
       y = toScreenY(0),
       plateWidth = w * 1.5,
       plateHeight = plateWidth * 0.2;
+    kit.table(y + h + plateHeight * 0.4);
     ctx.save();
     ctx.lineWidth = 2.4;
     ctx.strokeStyle = INK;
@@ -149,17 +151,17 @@ window.bmoSpil.ost = (kit, sim) => {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
     ctx.lineWidth = 2;
-    for (let mark = 10; mark <= count + 10; mark += 10) {
+    for (let mark = 10; mark <= count + 5; mark += 10) {
       const y = toScreenY(mark * SLICE_HEIGHT);
       if (y < -20 || y > kit.H + 20) continue;
       ctx.setLineDash([6, 8]);
-      ctx.strokeStyle = 'rgba(43,29,20,.2)';
+      ctx.strokeStyle = kit.colors().mark;
       ctx.beginPath();
       ctx.moveTo(toScreenX(-BASE_WIDTH * 1.1), y);
       ctx.lineTo(toScreenX(BASE_WIDTH * 1.1), y);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(43,29,20,.45)';
+      ctx.fillStyle = kit.colors().markText;
       ctx.fillText(String(mark), Math.max(10, toScreenX(-BASE_WIDTH * 1.1)), y - 4);
     }
     ctx.restore();
@@ -168,6 +170,7 @@ window.bmoSpil.ost = (kit, sim) => {
   const draw = () => {
     if (!game) return;
     const count = game.layers.length;
+    kit.risingKitchen(view.cam * view.sc * view.z * 0.5);
     drawMarks(count - 1);
     drawBase();
     for (let i = 1; i < count; i++) {

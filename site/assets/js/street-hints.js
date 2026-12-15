@@ -85,6 +85,7 @@ export function setupHints({ section, walker, busy, coarse, calm }) {
         const top = floor - lift * unit - h;
         options.push([man.left - 10 - w, top, 'is-right'], [man.right + 10, top, 'is-left']);
       }
+      options.push([man.left + man.width / 2 - w / 2, man.top - h - 8, 'is-down']);
       for (const lift of [0.45, 0.9])
         options.push([view.left + 8, floor - lift * unit - h, 'is-right']);
     };

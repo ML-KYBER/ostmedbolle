@@ -146,7 +146,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function loadStyle() {
   styled ??= new Promise(resolve => {
-    const link = el('link', { rel: 'stylesheet', href: '/assets/samtykke.css?v=2' });
+    const link = el('link', { rel: 'stylesheet', href: '/assets/samtykke.css?v=3' });
     link.addEventListener('load', resolve, { once: true });
     link.addEventListener('error', resolve, { once: true });
     document.head.append(link);
@@ -172,7 +172,7 @@ function build() {
   const foot = el('div', { class: 'samtykke-fod' });
   foot.append(more);
   const sheet = el('div', { class: 'samtykke-kort' });
-  sheet.append(el('h2', { id: 'samtykke-titel' }, consentWords.heading), el('p', { class: 'samtykke-tekst' }, consentWords.body), status, buttons, foot);
+  sheet.append(el('h2', { id: 'samtykke-titel' }, consentWords.heading), el('p', { class: 'samtykke-tekst' }, consentWords.body), status, foot, buttons);
   const badge = el('i', { class: 'samtykke-maerke', 'aria-hidden': 'true' });
   badge.append(cookieIcon());
   card.append(sheet, badge, closer);

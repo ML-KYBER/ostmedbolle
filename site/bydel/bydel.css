@@ -59,11 +59,6 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
-body {
-  min-height: 100vh;
-  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-    max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-}
 a {
   color: inherit;
 }
@@ -84,103 +79,17 @@ input {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.topbar,
-main,
-.fod {
-  max-width: 72rem;
-  margin-inline: auto;
-}
-.hjem {
-  display: block;
-  width: 3rem;
-  border-radius: 50%;
-  box-shadow: 3px 3px 0 var(--ink);
-  transition: transform 0.2s;
-}
-.hjem img {
-  display: block;
-  width: 3rem;
-  height: 3rem;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-}
-.dark .hjem img {
-  content: url(../assets/bmo-logo-night.webp?v=2);
-}
-.dark :is(.sm-knap, .sm-her) {
-  color: var(--on);
-}
-.hjem:hover {
-  transform: rotate(-8deg) scale(1.06);
-}
-.hero {
-  padding: 1.2rem 0 1.6rem;
-  text-align: center;
-}
-.kicker {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--ink-soft);
-}
-h1 {
-  margin-top: 0.2rem;
-  font:
-    400 clamp(3.4rem, 13vw, 6.2rem)/0.95 'Caveat Brush',
-    cursive;
-  color: var(--orange-dark);
-  transform: rotate(-2deg);
-  text-wrap: balance;
-}
-.lead {
-  max-width: 34rem;
-  margin: 1rem auto 0;
-  font-size: 1.08rem;
-  text-wrap: balance;
-}
 .knap {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.5rem 1.1rem;
-  font-weight: 700;
   font-size: 0.95rem;
   line-height: 1.25;
   white-space: nowrap;
-  color: var(--on);
-  cursor: pointer;
-  background: var(--cheese);
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--ink);
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
 }
 .knap.alt {
   color: var(--ink);
   background: var(--paper);
-}
-.knap:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--ink);
-}
-.knap:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
-}
-.blok {
-  margin-top: 2.2rem;
-  padding: 1.5rem 1.4rem 1.6rem;
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 1.6rem;
-  box-shadow: 5px 5px 0 var(--ink);
-}
-h2 {
-  font:
-    400 clamp(1.8rem, 6vw, 2.4rem)/1.05 'Caveat Brush',
-    cursive;
-  text-wrap: balance;
 }
 h3 {
   font:
@@ -193,18 +102,6 @@ h3 {
   max-width: 46rem;
   color: var(--ink-soft);
   text-wrap: pretty;
-}
-.fod {
-  margin-top: 2.5rem;
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-}
-.fod p + p {
-  margin-top: 0.3rem;
-}
-.fod a {
-  margin-inline: 0.5rem;
 }
 .sortering {
   display: none;
@@ -482,6 +379,26 @@ th[aria-sort='descending'] .sort-pil::after {
   background: var(--cream);
   border: 2px solid var(--ink);
   border-radius: 0.9rem;
+}
+.hero::after {
+  background-image: url(../assets/huse/bydel.svg);
+}
+.dark .hero::after {
+  background-image: url(../assets/huse/bydel-nat.svg);
+}
+@media (min-width: 78rem) {
+  .tavle th,
+  .tavle td {
+    padding-inline: 0.4rem;
+  }
+  .sted {
+    max-width: none;
+  }
+  .stedlink,
+  .sted small {
+    overflow: visible;
+    text-overflow: clip;
+  }
 }
 @media (max-width: 72rem) {
   .sortering {

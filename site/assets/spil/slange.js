@@ -1,4 +1,5 @@
-window.bmoSpil.slange = kit => {
+window.bmoSpil.slange = (kit, sim) => {
+  if (!sim) return location.reload();
   const { ctx, snd: sound, R: random, clamp, INK } = kit;
   const KEY_DIRECTIONS = {
     ArrowUp: 0,
@@ -58,24 +59,25 @@ window.bmoSpil.slange = kit => {
       { cols, rows } = game,
       w = cell * cols,
       h = cell * rows,
-      corner = Math.min(18, cell * 0.6);
-    ctx.fillStyle = INK;
+      corner = Math.min(18, cell * 0.6),
+      colors = kit.colors();
+    ctx.fillStyle = colors.shadow;
     ctx.beginPath();
     ctx.roundRect(offsetX + 5, offsetY + 5, w, h, corner);
     ctx.fill();
-    ctx.fillStyle = '#FFF9EE';
+    ctx.fillStyle = colors.board;
     ctx.beginPath();
     ctx.roundRect(offsetX, offsetY, w, h, corner);
     ctx.fill();
     ctx.save();
     ctx.clip();
-    ctx.fillStyle = '#F5E9D3';
+    ctx.fillStyle = colors.check;
     for (let y = 0; y < rows; y++)
       for (let x = y & 1; x < cols; x += 2)
         ctx.fillRect(offsetX + x * cell, offsetY + y * cell, cell, cell);
     ctx.restore();
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = INK;
+    ctx.strokeStyle = colors.line;
     ctx.beginPath();
     ctx.roundRect(offsetX, offsetY, w, h, corner);
     ctx.stroke();
@@ -261,12 +263,20 @@ window.bmoSpil.slange = kit => {
 
   const draw = () => {
     if (!game) return;
-    const progress = game.go && !game.dead ? clamp(game.acc * game.speed, 0, 1) : 1;
+    const progress = game.go && !game.dead ? clamp(game.acc * game.speed, 0, 1) : 1,
+      rockGlow = kit.colors().rockGlow;
+    kit.scenery('felt');
     ctx.save();
     if (game.shake) ctx.translate(random(-1, 1) * 7 * game.shake, random(-1, 1) * 7 * game.shake);
     drawBoard();
     for (const rock of game.rocks) {
       const [x, y] = cellCenter(rock.x, rock.y);
+      if (rockGlow) {
+        ctx.fillStyle = rockGlow;
+        ctx.beginPath();
+        ctx.arc(x, y, view.c * 0.62, 0, Math.PI * 2);
+        ctx.fill();
+      }
       kit.drawBun(
         { s: kit.burnt[(rock.x + rock.y) % kit.burnt.length], x, y, r: 0, f: 1, w: view.c * 1.05 },
         Math.min(1, rock.t * 4),

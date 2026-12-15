@@ -263,8 +263,8 @@ html.dark .dialogue {
 @media (max-height: 40rem) {
   .dialogue {
     --d-medalje: 2.6rem;
-    max-height: 50vh;
-    max-height: 50dvh;
+    max-height: 62vh;
+    max-height: 62dvh;
   }
   .dialogue-mere {
     min-height: 2.25rem;

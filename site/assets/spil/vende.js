@@ -1,4 +1,5 @@
 window.bmoSpil.vende = (kit, sim) => {
+  if (!sim) return location.reload();
   const { snd: sound, stage, clamp, html } = kit;
   const svgIcon = paths =>
     `<svg viewBox="0 0 64 64" fill="none" stroke="#2B1D14" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${paths}</svg>`;
@@ -75,9 +76,9 @@ window.bmoSpil.vende = (kit, sim) => {
           : landscape
             ? [5, 4]
             : [4, 5];
-    const top = kit.top + 12,
-      areaWidth = kit.W - 32,
-      areaHeight = kit.H - top - 24,
+    const top = kit.framed ? 36 : kit.top + 12,
+      areaWidth = kit.W - (kit.framed ? 72 : 32),
+      areaHeight = kit.H - top - (kit.framed ? 36 : 24),
       gap = Math.round(clamp(Math.min(areaWidth, areaHeight) * 0.025, 6, 14));
     const size = Math.max(
       40,
@@ -85,7 +86,7 @@ window.bmoSpil.vende = (kit, sim) => {
         Math.min(
           (areaWidth - gap * (cols - 1)) / cols,
           (areaHeight - gap * (rows - 1)) / rows,
-          140,
+          kit.framed ? Infinity : 140,
         ),
       ),
     );
@@ -110,12 +111,11 @@ window.bmoSpil.vende = (kit, sim) => {
   };
 
   const floatPoints = (el, text) => {
-    const rect = el.getBoundingClientRect(),
-      popup = document.createElement('span');
+    const popup = document.createElement('span');
     popup.className = 'vs-pop';
     popup.textContent = text;
-    popup.style.left = `${rect.left + rect.width / 2}px`;
-    popup.style.top = `${rect.top + rect.height * 0.3}px`;
+    popup.style.left = `${grid.offsetLeft + el.offsetLeft + el.offsetWidth / 2}px`;
+    popup.style.top = `${grid.offsetTop + el.offsetTop + el.offsetHeight * 0.3}px`;
     popup.addEventListener('animationend', () => popup.remove());
     stage.append(popup);
   };
@@ -210,6 +210,7 @@ window.bmoSpil.vende = (kit, sim) => {
       }
     },
     draw() {
+      if (game) kit.scenery('felt');
       if (game && view.deal === game.deal) syncCards();
     },
     resize: fitGrid,

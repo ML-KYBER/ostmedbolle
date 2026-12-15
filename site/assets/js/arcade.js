@@ -18,23 +18,28 @@ import { closePanel, openPanel, showPanel } from './menus.js';
 import { setPaused, startGame } from './game-session.js';
 import { loadGame } from './game-loader.js';
 import { dropRun } from './game-run.js';
+import { closeStage } from './game-stage.js';
 
 export function leaveGame() {
+  if (state.mode === 'leaving') return;
   if (state.gameModule) state.gameModule.stop();
   dropRun(state.game);
-  state.mode = 'idle';
+  state.mode = 'leaving';
   state.game = null;
   state.gameModule = null;
   state.paused = false;
-  root.classList.remove('playing');
   hud.hidden = true;
   gameOverEl.hidden = true;
   hintEl.hidden = true;
   pauseMenu.hidden = true;
-  gameStage.hidden = true;
-  gameStage.replaceChildren();
-  ambientBuns.forEach(bun => respawnAmbientBun(bun, false));
-  openArcade(state.gameId);
+  closeStage(() => {
+    state.mode = 'idle';
+    root.classList.remove('playing');
+    gameStage.hidden = true;
+    gameStage.replaceChildren();
+    ambientBuns.forEach(bun => respawnAmbientBun(bun, false));
+    openArcade(state.gameId);
+  });
 }
 
 function openArcade(id) {

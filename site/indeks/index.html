@@ -51,13 +51,15 @@ addEventListener('pagereveal', e => {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="indeks.css?v=5">
+<link rel="stylesheet" href="../assets/site-menu.css?v=2">
+<link rel="stylesheet" href="../assets/side.css?v=1">
+<link rel="stylesheet" href="indeks.css?v=6">
 <script src="../kort/tema.js"></script>
 </head>
 <body>
 <header class="topbar">
 <a class="hjem" href="/" aria-label="Til forsiden"><img src="../assets/bmo-logo.webp" width="48" height="48" alt=""></a>
-<nav aria-label="Mere fra Bolle med Ost"><a href="../kort/">Kortet</a><a href="../regnskab/">Bolleregnskabet</a></nav>
+<div class="sm"><button class="sm-knap" type="button" aria-expanded="false" aria-controls="sidemenu"><img src="../assets/bun-3.svg" width="27" height="19" alt=""><span>Menu</span></button></div>
 </header>
 <main>
 <section class="hero">
@@ -130,7 +132,7 @@ addEventListener('pagereveal', e => {
 </ul>
 <details class="tabel">
 <summary>Se alle tallene</summary>
-<div class="rul"><table id="tabel"></table></div>
+<div class="rul rulle" tabindex="0" role="region" aria-label="Alle tallene i en tabel"><table id="tabel"></table></div>
 </details>
 </section>
 </main>
@@ -138,6 +140,6 @@ addEventListener('pagereveal', e => {
 <p>Et skoleprojekt til Bolle med Ost. <a href="/">Til forsiden</a> <a href="/#privatliv" data-samtykke>Cookies og statistik</a></p>
 </footer>
 <div class="tip" id="tip" role="status" hidden></div>
-<script type="module" src="indeks.js?v=5"></script>
+<script type="module" src="indeks.js?v=6"></script>
 </body>
 </html>

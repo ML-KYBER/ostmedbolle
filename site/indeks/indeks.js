@@ -2,8 +2,10 @@ import { steder } from '../kort/js/place-data.js';
 import { median, pricedVisits, quartile as kvartil } from './visits.js';
 import { priser, hentet } from './data.js?v=2';
 import { setupConsent } from '../assets/js/consent.js';
+import { setupSiteMenu } from '../assets/js/site-menu.js?v=2';
 
 setupConsent({ page: 'indeks' });
+setupSiteMenu();
 
 document.documentElement.classList.add('js');
 const besog = pricedVisits(steder);
@@ -147,7 +149,7 @@ saet(
   $('spaend'),
   `Halvdelen af de ${N} boller kostede mellem `,
   ['b', `${krTal(kvartil(alle, 0.25))} og ${kr(kvartil(alle, 0.75))}`],
-  '. Den billigste kostede ',
+  ' Den billigste kostede ',
   ['b', kr(billigst.pris)],
   ` hos ${billigst.navn}, ${billigst.by}. Den dyreste kostede `,
   ['b', kr(dyrest.pris)],
@@ -250,7 +252,7 @@ saet(
   ['b', kr(A.median)],
   ' til ',
   ['b', kr(B.median)],
-  `. Havde den fulgt de generelle priser, havde den kostet ${kr(Math.round((A.median * snit('alt', B.aar)) / snit('alt', A.aar)))} i ${B.aar}.${efter.length ? ` ${og(efter.map(a => a.aar))} har kun ${efter.reduce((s, a) => s + a.n, 0)} besøg tilsammen og er derfor stiplet.` : ''}`,
+  ` Havde den fulgt de generelle priser, havde den kostet ${kr(Math.round((A.median * snit('alt', B.aar)) / snit('alt', A.aar)))} i ${B.aar}.${efter.length ? ` ${og(efter.map(a => a.aar))} har kun ${efter.reduce((s, a) => s + a.n, 0)} besøg tilsammen og er derfor stiplet.` : ''}`,
 );
 const priceFloor = Math.min(20, Math.floor(Math.min(...alle) / 10) * 10),
   priceCeiling = 60,

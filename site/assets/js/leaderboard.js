@@ -127,6 +127,7 @@ export function setupLeaderboard() {
             offline: 'Spillet startede uden forbindelse, så scoren kan ikke gemmes.',
             sen: 'Forbindelsen var for langsom til listen. Spil igen.',
             pauser: 'For mange pauser til listen. Spil igen.',
+            lang: 'Spillet blev for langt til listen. Spil igen.',
             version: 'Spillet er opdateret. Genindlæs siden.',
           }[err.code] || 'Scoren kunne ikke gemmes. Prøv igen.',
         );

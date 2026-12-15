@@ -189,6 +189,15 @@
 .dark .brev path {
   stroke: var(--paper);
 }
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  .nyhed {
+    right: max(5.5rem, env(safe-area-inset-right));
+  }
+  .nyhed .card {
+    max-height: calc(100svh - 3rem);
+    overflow: auto;
+  }
+}
 @media (max-width: 40rem) {
   .nyhed {
     right: 0;

@@ -1,4 +1,5 @@
 window.bmoSpil.brud = (kit, sim) => {
+  if (!sim) return location.reload();
   const { ctx, snd: sound, R: random, clamp, INK } = kit;
   const { BALL_RADIUS } = sim;
   const BRICK_COLORS = { 1: '#FFD54A', 2: '#FFB43F', 3: '#5A4636' };
@@ -72,30 +73,31 @@ window.bmoSpil.brud = (kit, sim) => {
       y = toScreenY(0),
       w = game.fw * view.sc,
       h = game.fh * view.sc,
-      corner = 16;
-    ctx.fillStyle = INK;
+      corner = 16,
+      colors = kit.colors();
+    ctx.fillStyle = colors.shadow;
     ctx.beginPath();
     ctx.roundRect(x + 5, y + 5, w, h, corner);
     ctx.fill();
-    ctx.fillStyle = '#FFF9EE';
+    ctx.fillStyle = colors.board;
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, corner);
     ctx.fill();
     ctx.save();
     ctx.clip();
-    ctx.fillStyle = 'rgba(43,29,20,.07)';
+    ctx.fillStyle = colors.dots;
     const gap = 20 * view.sc;
     for (let dotY = y + gap / 2; dotY < y + h; dotY += gap)
       for (let dotX = x + gap / 2; dotX < x + w; dotX += gap) ctx.fillRect(dotX, dotY, 2, 2);
     ctx.restore();
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = INK;
+    ctx.strokeStyle = colors.line;
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, corner);
     ctx.stroke();
     ctx.save();
     ctx.setLineDash([8, 8]);
-    ctx.strokeStyle = 'rgba(224,80,29,.45)';
+    ctx.strokeStyle = colors.dash;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x + 12, toScreenY(game.fh - 10));
@@ -112,7 +114,7 @@ window.bmoSpil.brud = (kit, sim) => {
       h = brick.h * view.sc,
       path = new Path2D();
     path.roundRect(x, y, w, h, Math.min(5 * view.sc, h * 0.35));
-    ctx.fillStyle = BRICK_COLORS[brick.t];
+    ctx.fillStyle = brick.t === 3 ? kit.colors().hard : BRICK_COLORS[brick.t];
     ctx.fill(path);
     ctx.save();
     ctx.clip(path);
@@ -253,6 +255,7 @@ window.bmoSpil.brud = (kit, sim) => {
 
   const draw = () => {
     if (!game) return;
+    kit.scenery('felt');
     drawField();
     for (const brick of game.bricks) if (!brick.dead) drawBrick(brick);
     for (const powerUp of game.pows) drawPowerUp(powerUp);
@@ -279,9 +282,9 @@ window.bmoSpil.brud = (kit, sim) => {
       const textX = toScreenX(game.pad.x),
         textY = toScreenY(game.py - 52);
       ctx.lineWidth = 5;
-      ctx.strokeStyle = '#F9F3E8';
+      ctx.strokeStyle = kit.colors().promptEdge;
       ctx.strokeText(kit.fine ? 'Klik!' : 'Tryk!', textX, textY);
-      ctx.fillStyle = '#E0501D';
+      ctx.fillStyle = kit.colors().prompt;
       ctx.fillText(kit.fine ? 'Klik!' : 'Tryk!', textX, textY);
       ctx.restore();
     }

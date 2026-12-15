@@ -1,5 +1,5 @@
 import { policy, trustedHTML } from './trusted-types.js';
-import { ctx, gameStage, hud, livesEl, statEl } from './dom.js';
+import { ctx, gameStage, livesEl, statEl } from './dom.js';
 import { sound } from './sound.js';
 import { loadedGames, state } from './state.js';
 import {
@@ -18,6 +18,9 @@ import { addPopup, burstCrumbs } from './particles.js';
 import { setLives } from './game-session.js';
 import { loadSim, queueInput, simFor } from './game-run.js';
 import { catchGame } from './catch-game.js';
+import { drawTable, stage, stageTop } from './game-stage.js';
+import { drawRisingKitchen, drawScenery } from './game-scenery.js';
+import { boardColors } from './game-colors.js';
 
 const gameKit = {
   html: trustedHTML,
@@ -41,17 +44,24 @@ const gameKit = {
   burst: burstCrumbs,
   pop: addPopup,
   drawBun,
+  table: drawTable,
+  scenery: drawScenery,
+  risingKitchen: drawRisingKitchen,
+  colors: boardColors,
   get W() {
-    return state.width;
+    return stage.width;
   },
   get H() {
-    return state.height;
+    return stage.height;
   },
   get now() {
     return state.now;
   },
   get top() {
-    return hud.getBoundingClientRect().bottom;
+    return stageTop();
+  },
+  get framed() {
+    return stage.framed;
   },
   input(code, ...args) {
     queueInput(state.game, code, ...args);

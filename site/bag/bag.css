@@ -55,11 +55,6 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
-body {
-  min-height: 100vh;
-  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-    max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-}
 a {
   color: inherit;
 }
@@ -72,82 +67,15 @@ input {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
-.topbar,
-main,
-.fod {
-  position: relative;
-  z-index: 1;
-  max-width: 68rem;
-  margin-inline: auto;
-}
-.hjem {
-  display: block;
-  width: 3rem;
-  border-radius: 50%;
-  box-shadow: 3px 3px 0 var(--ink);
-  transition: transform 0.2s;
-}
-.hjem img {
-  display: block;
-  width: 3rem;
-  height: 3rem;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-}
-.dark .hjem img {
-  content: url(../assets/bmo-logo-night.webp?v=2);
-}
-.dark :is(.sm-knap, .sm-her) {
-  color: var(--on);
-}
-.hjem:hover {
-  transform: rotate(-8deg) scale(1.06);
-}
-.hero {
-  padding: 0.6rem 0 1rem;
-  text-align: center;
-}
-h1 {
-  font:
-    400 clamp(2.2rem, 9vw, 4.4rem)/0.95 'Caveat Brush',
-    cursive;
-  color: var(--orange-dark);
-  transform: rotate(-2deg);
-  text-wrap: balance;
-}
-.lead {
-  max-width: 30rem;
-  margin: 0.6rem auto 0;
-  text-wrap: balance;
-}
 .knap {
-  padding: 0.5rem 1.2rem;
   min-height: 2.75rem;
-  font-weight: 700;
   font-size: 0.95rem;
   line-height: 1.25;
   white-space: nowrap;
-  color: var(--on);
-  cursor: pointer;
-  background: var(--cheese);
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--ink);
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
 }
 .knap.lys {
   color: var(--ink);
   background: var(--paper);
-}
-.knap:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--ink);
-}
-.knap:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
 }
 .knap:disabled {
   opacity: 0.45;
@@ -159,6 +87,7 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
+  margin-top: 1.5rem;
 }
 @media (min-width: 52.01rem) {
   .bag {
@@ -169,7 +98,7 @@ h1 {
   }
   .venstre {
     position: sticky;
-    top: 1rem;
+    top: calc(var(--bar) + 1rem);
   }
 }
 .scene {
@@ -185,7 +114,8 @@ h1 {
 }
 @media (min-width: 52.01rem) {
   .scene {
-    width: 100%;
+    width: min(100%, calc(100svh - 17rem));
+    min-width: 20rem;
   }
 }
 .scene canvas {
@@ -383,13 +313,15 @@ h1 {
 }
 .prikker {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
-  gap: 0.15rem;
+  min-width: 0;
 }
 .prik {
   position: relative;
+  flex: 0 1 1.5rem;
   width: 1.5rem;
+  min-width: 0.9rem;
   height: 2.75rem;
   padding: 0;
   cursor: pointer;
@@ -416,7 +348,7 @@ h1 {
   border: 2px solid var(--ink);
   border-radius: 1.1rem;
   box-shadow: 4px 4px 0 var(--ink);
-  scroll-margin-top: 1rem;
+  scroll-margin-top: calc(var(--bar) + 1rem);
 }
 .dom {
   min-height: 3.1rem;
@@ -475,27 +407,14 @@ h1 {
   font-size: 0.8rem;
   color: var(--ink-soft);
 }
-.fod {
-  padding: 1.5rem 0 0.5rem;
-  font-size: 0.9rem;
-  text-align: center;
-  color: var(--ink-soft);
-}
-.fod p a {
-  display: inline-block;
-  min-height: 1.75rem;
-  padding-block: 0.2rem;
-  white-space: nowrap;
-  margin-inline: 0.6rem;
-}
 @media (max-width: 52rem) {
+  .topbar:has(.sm) {
+    position: relative;
+  }
   .hero {
-    padding: 0.2rem 0 0.7rem;
+    padding: 0.4rem 0 2.2rem;
   }
-  h1 {
-    font-size: clamp(1.9rem, 8vw, 2.6rem);
-  }
-  .lead {
+  .hero .lead {
     margin-top: 0.3rem;
     font-size: 0.9rem;
   }
@@ -540,6 +459,14 @@ h1 {
     scroll-padding-inline: 1rem;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 1rem,
+      #000 calc(100% - 1rem),
+      transparent
+    );
+    mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
   }
   .chips::-webkit-scrollbar {
     display: none;
@@ -566,15 +493,18 @@ h1 {
   .scorer {
     gap: 0.35rem;
   }
-  .prik {
-    width: 1.1rem;
-  }
   .prik::after {
     inset-inline: 0.2rem;
   }
   .knap {
     padding-inline: 0.9rem;
   }
+}
+.hero::after {
+  background-image: url(../assets/huse/bag.svg);
+}
+.dark .hero::after {
+  background-image: url(../assets/huse/bag-nat.svg);
 }
 @media (prefers-reduced-motion: reduce) {
   .knap,

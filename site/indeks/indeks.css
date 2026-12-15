@@ -52,11 +52,6 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
-body {
-  min-height: 100vh;
-  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-    max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-}
 a {
   color: inherit;
 }
@@ -67,85 +62,6 @@ button {
 :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
-}
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  max-width: 46rem;
-  margin: 0 auto;
-}
-.hjem {
-  display: block;
-  border-radius: 50%;
-  box-shadow: 3px 3px 0 var(--ink);
-  transition: transform 0.2s;
-}
-.hjem img {
-  display: block;
-  width: 3rem;
-  height: 3rem;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-}
-.dark .hjem img {
-  content: url(../assets/bmo-logo-night.webp?v=2);
-}
-.hjem:hover {
-  transform: rotate(-8deg) scale(1.06);
-}
-.topbar nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-.topbar nav a {
-  padding: 0.45rem 0.9rem;
-  font-weight: 700;
-  font-size: 0.88rem;
-  text-decoration: none;
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 2px 2px 0 var(--ink);
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
-}
-.topbar nav a:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 var(--ink);
-}
-main {
-  max-width: 46rem;
-  margin: 0 auto;
-}
-.hero {
-  padding: 2.2rem 0 0.5rem;
-  text-align: center;
-}
-.kicker {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-h1 {
-  margin-top: 0.2rem;
-  font:
-    400 clamp(3.4rem, 14vw, 6.2rem)/0.95 'Caveat Brush',
-    cursive;
-  color: var(--orange-dark);
-  transform: rotate(-2deg);
-}
-.lead {
-  max-width: 34rem;
-  margin: 1rem auto 0;
-  font-size: 1.08rem;
-  text-wrap: pretty;
 }
 .hero-tal {
   display: flex;
@@ -194,30 +110,16 @@ h1 {
 #spaend b {
   white-space: nowrap;
 }
-.blok {
-  margin-top: 2.2rem;
-  padding: 1.5rem 1.4rem 1.6rem;
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 1.6rem;
-  box-shadow: 5px 5px 0 var(--ink);
-}
 .js .blok {
   opacity: 0;
   translate: 0 1.5rem;
   transition:
-    opacity 0.6s ease,
-    translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    opacity 0.5s ease,
+    translate 0.5s var(--ind);
 }
 .js .blok.vist {
   opacity: 1;
   translate: none;
-}
-h2 {
-  font:
-    400 clamp(1.8rem, 6vw, 2.4rem)/1.05 'Caveat Brush',
-    cursive;
-  text-wrap: balance;
 }
 h3 {
   margin-top: 1.6rem;
@@ -666,13 +568,6 @@ th {
   font-size: 0.75rem;
   color: var(--ink-soft);
 }
-.fod {
-  max-width: 46rem;
-  margin: 2.5rem auto 0;
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-}
 .tip {
   position: fixed;
   z-index: 10;
@@ -710,6 +605,49 @@ th {
     text-align: center;
   }
 }
+@media (min-width: 64rem) {
+  main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+  main > * {
+    min-width: 0;
+  }
+  .hero {
+    grid-column: 1 / -1;
+  }
+  .blok {
+    margin-top: 0;
+  }
+  .blok[aria-labelledby='tjek-h'] {
+    order: 1;
+  }
+  .blok[aria-labelledby='ing-h'] {
+    order: 2;
+  }
+  .blok[aria-labelledby='tid-h'] {
+    order: 3;
+    grid-column: 1 / -1;
+  }
+  .blok[aria-labelledby='omr-h'] {
+    order: 4;
+    grid-column: 1 / -1;
+  }
+  .blok[aria-labelledby='vaerdi-h'] {
+    order: 5;
+  }
+  .blok[aria-labelledby='metode-h'] {
+    order: 6;
+  }
+}
+.hero::after {
+  background-image: url(../assets/huse/indeks.svg);
+}
+.dark .hero::after {
+  background-image: url(../assets/huse/indeks-nat.svg);
+}
 @media (prefers-reduced-motion: reduce) {
   .sticker {
     animation: none;
@@ -719,8 +657,7 @@ th {
   .bj b,
   .hjem,
   .trin,
-  .femmere a,
-  .topbar nav a {
+  .femmere a {
     transition: none;
   }
   ::view-transition-group(*),
@@ -770,5 +707,12 @@ th {
   from {
     transform: scale(0.94);
     filter: brightness(0.7);
+  }
+}
+@media print {
+  .js .blok {
+    opacity: 1;
+    translate: none;
+    transition: none;
   }
 }

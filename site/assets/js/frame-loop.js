@@ -14,6 +14,7 @@ import { reducedMotion } from './config.js';
 import { advanceGame } from './game-session.js';
 import { crumbs, popups } from './particles.js';
 import { drawBall, drawFloor } from './disco-scene.js';
+import { fitStage, stage } from './game-stage.js';
 
 let lastTime = 0,
   ambientAlpha = 1,
@@ -39,6 +40,7 @@ export function resize() {
   lightsCanvas.width = state.width;
   lightsCanvas.height = state.height;
   if (disco.on) fitDiscoBalls();
+  fitStage();
   if (state.gameModule && state.gameModule.resize) state.gameModule.resize();
 }
 
@@ -100,7 +102,18 @@ function frame(t) {
         swing * 0.35,
       );
     }
-  if (state.gameModule && state.game && state.game.game) state.gameModule.draw();
+  const onStage = !!(state.gameModule && state.game);
+  if (onStage) {
+    const scale = state.pixelRatio * stage.scale;
+    ctx.setTransform(scale, 0, 0, scale, state.pixelRatio * stage.x, state.pixelRatio * stage.y);
+    ctx.save();
+    if (stage.framed) {
+      ctx.beginPath();
+      ctx.roundRect(0, 0, stage.width, stage.height, 9.6 / stage.scale);
+      ctx.clip();
+    }
+    if (state.game.game) state.gameModule.draw();
+  }
   for (const crumb of crumbs) {
     ctx.save();
     ctx.globalAlpha = 1 - crumb.t / crumb.l;
@@ -110,7 +123,7 @@ function frame(t) {
     ctx.fillRect(-crumb.s / 2, -crumb.s / 2, crumb.s, crumb.s * 0.8);
     ctx.restore();
   }
-  ctx.font = `400 ${state.width < 600 ? 30 : 36}px "Caveat Brush", cursive`;
+  ctx.font = `400 ${(onStage ? stage.width : state.width) < 600 ? 30 : 36}px "Caveat Brush", cursive`;
   ctx.textAlign = 'center';
   ctx.lineJoin = 'round';
   for (const popup of popups) {
@@ -123,6 +136,7 @@ function frame(t) {
     ctx.fillText(popup.txt, popup.x, y);
   }
   ctx.globalAlpha = 1;
+  if (onStage) ctx.restore();
   painted = settled();
   requestAnimationFrame(frame);
 }

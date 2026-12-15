@@ -97,9 +97,10 @@ if ($method === 'POST') {
     if (!preg_match('/^[A-ZÆØÅ]{3}$/u', $name) || in_array($name, BLOCK, true)) {
         reply(400, ['error' => 'name']);
     }
-    [, $score] = run_claim($in, $game);
+    $runs = runs_db();
+    [$nonce, $score] = run_claim($runs, $in, $game);
     if ($score < 1) {
-        reply(400, ['error' => 'score']);
+        reply(400, ['error' => 'nul']);
     }
 }
 
@@ -108,8 +109,15 @@ if (!$h) {
     reply(500, ['error' => 'server']);
 }
 flock($h, $method === 'POST' ? LOCK_EX : LOCK_SH);
-$db = json_decode((string) stream_get_contents($h), true);
-$db = (is_array($db) ? $db : []) + ['e' => [], 'rl' => []];
+$old = (string) stream_get_contents($h);
+$db = $old === '' ? [] : json_decode($old, true);
+if (!is_array($db)) {
+    if ($method === 'POST') {
+        run_release($runs, $nonce);
+    }
+    reply(500, ['error' => 'server']);
+}
+$db += ['e' => [], 'rl' => []];
 $now = time();
 $today = date('Y-m-d', $now);
 
@@ -135,6 +143,7 @@ foreach ($db['rl'] as $k => $ts) {
     }
 }
 if (count($db['rl'][$ip] ?? []) >= 120) {
+    run_release($runs, $nonce);
     reply(429, ['error' => 'rate']);
 }
 
@@ -149,10 +158,17 @@ foreach ($db[$key] as $i => $r) {
 }
 $db[$key] = array_slice($keep, 0, 3000);
 
-ftruncate($h, 0);
+$new = json_encode($db, JSON_UNESCAPED_UNICODE);
 rewind($h);
-fwrite($h, json_encode($db, JSON_UNESCAPED_UNICODE));
-fflush($h);
+if (@fwrite($h, $new) !== strlen($new) || !fflush($h)) {
+    rewind($h);
+    fwrite($h, $old);
+    ftruncate($h, strlen($old));
+    run_release($runs, $nonce);
+    reply(500, ['error' => 'server']);
+}
+ftruncate($h, strlen($new));
+run_clear($runs, $nonce);
 
 [$day, $all] = boards($db[$key], $today);
 $rank = null;

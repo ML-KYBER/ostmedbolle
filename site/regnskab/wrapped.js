@@ -178,9 +178,9 @@ const SLIDES = [
       knap.type = 'button';
       knap.addEventListener('click', () => start());
       return [
-        pynt(1, 60, 6, 36, -12, 6),
-        pynt(4, -10, 66, 42, 10, 8),
-        pynt(5, 72, 74, 28, -8, 7),
+        pynt(1, -5, 9, 26, -12, 6),
+        pynt(4, -8, 91, 30, 10, 8),
+        pynt(5, 66, 76, 32, -8, 7),
         T('p', 'lille', 'Bolle med Ost præsenterer', 0),
         T('h1', 'stor', 'Bolle-', 1, -3),
         T('p', 'stor lang', 'regnskabet', 1.4, -3),

@@ -8,6 +8,8 @@ import { setLives, updateCombo } from './game-session.js';
 import { ctx, livesEl } from './dom.js';
 import { queueInput } from './game-run.js';
 import { hitsBun } from './sim/fang.js';
+import { drawTable, stage } from './game-stage.js';
+import { drawScenery } from './game-scenery.js';
 
 const KEYS = { ArrowLeft: 0, ArrowRight: 1, a: 2, d: 3 };
 
@@ -84,30 +86,31 @@ function drawPlate() {
 
 function drawGlow() {
   const glow = ctx.createRadialGradient(
-    state.width / 2,
-    state.height / 2,
-    Math.min(state.width, state.height) * 0.3,
-    state.width / 2,
-    state.height / 2,
-    Math.max(state.width, state.height) * 0.75,
+    stage.width / 2,
+    stage.height / 2,
+    Math.min(stage.width, stage.height) * 0.3,
+    stage.width / 2,
+    stage.height / 2,
+    Math.max(stage.width, stage.height) * 0.75,
   );
   glow.addColorStop(0, 'rgba(255,196,40,0)');
   glow.addColorStop(1, `rgba(255,196,40,${(Math.min(1, game.slow) * 0.35).toFixed(3)})`);
   ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, state.width, state.height);
+  ctx.fillRect(0, 0, stage.width, stage.height);
 }
 
 export const catchGame = {
   start(sim) {
     game = sim;
     drag = null;
+    if (Math.round(stage.width) !== sim.w || Math.round(stage.height) !== sim.h) this.resize();
   },
   stop() {
     game = null;
     drag = null;
   },
   resize() {
-    if (game) input('r', Math.round(state.width), Math.round(state.height));
+    if (game && !stage.framed) input('r', Math.round(stage.width), Math.round(stage.height));
   },
   effect(name, a, b, c) {
     if (name === 'lives') {
@@ -131,9 +134,9 @@ export const catchGame = {
       }
       updateCombo();
     } else if (name === 'combo') {
-      addPopup(state.width / 2, state.height * 0.3, 'Combo ×2!');
+      addPopup(stage.width / 2, stage.height * 0.3, 'Combo ×2!');
       sound.combo();
-    } else if (name === 'drop') addPopup(clamp(a, 40, state.width - 40), state.height - 40, 'Øv!');
+    } else if (name === 'drop') addPopup(clamp(a, 40, stage.width - 40), stage.height - 40, 'Øv!');
     else if (name === 'swat') {
       burstCrumbs(a.x, a.y, 12, ASH_COLORS, 1.2);
       sound.swat();
@@ -162,10 +165,12 @@ export const catchGame = {
   up(e) {
     if (drag && drag.id === e.pointerId) drag = null;
   },
-  hover: (x, y) => !!game && swattable(x, y, 1.15),
+  hover: point => !!game && swattable(point.clientX, point.clientY, 1.15),
   draw() {
     if (!game) return;
+    drawScenery('bakery');
     if (game.slow > 0) drawGlow();
+    drawTable(game.plate.y + 16);
     drawPlate();
     for (const bun of game.buns) {
       bun.s ||= [bunSprites, burntSprites, goldenSprites][bun.kind][bun.si];

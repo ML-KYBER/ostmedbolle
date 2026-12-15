@@ -26,6 +26,7 @@ import { stopDisco } from './disco.js';
 import { GAME_TEXTS, finePointer } from './config.js';
 import { trustedHTML } from './trusted-types.js';
 import { storage } from './utils.js';
+import { openStage, stage, stageTop } from './game-stage.js';
 
 export function setLives(count) {
   const slots = Math.max(3, count);
@@ -56,6 +57,7 @@ export function startGame(id) {
   const run = (state.game = createRun(id)),
     view = state.gameModule;
   stopDisco();
+  openStage();
   root.classList.add('playing');
   gameOverEl.hidden = true;
   pauseMenu.hidden = true;
@@ -67,14 +69,14 @@ export function startGame(id) {
   setLives(3);
   updateCombo();
   hintEl.innerHTML = trustedHTML(GAME_TEXTS[id].hint);
-  hintEl.style.top = id === 'slange' ? '27%' : id === 'brud' ? '60%' : '';
+  hintEl.style.top = stage.framed ? '' : id === 'slange' ? '27%' : id === 'brud' ? '60%' : '';
   hintEl.hidden = true;
   void hintEl.offsetWidth;
   hintEl.hidden = !GAME_TEXTS[id].hint;
   const head = {
-    w: Math.round(state.width),
-    h: Math.round(state.height),
-    top: Math.round(hud.getBoundingClientRect().bottom),
+    w: Math.round(stage.width),
+    h: Math.round(stage.height),
+    top: Math.round(stageTop()),
   };
   beginRun(run, head, (name, ...args) => {
     if (state.game !== run || !run.game) return;

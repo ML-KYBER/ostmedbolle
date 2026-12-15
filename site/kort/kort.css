@@ -2273,8 +2273,6 @@ details.aab small {
   margin-top: 0.5rem;
   font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
   color: var(--ink-soft);
 }
 .indhold .q-navn {
@@ -2293,8 +2291,6 @@ details.aab small {
   display: block;
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
   color: var(--ink-soft);
 }
 .q-type b {

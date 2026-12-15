@@ -433,6 +433,11 @@ export const createScene = (canvas, galaxy, { antialias, pixelRatio, still }) =>
     projectPoint,
     planetPosition: (index, out) => placeOf(index, out),
     setLift: (y, x = 0) => {
+      const sheet = document.getElementById('forklaring');
+      if (x === 0 && y > 0 && sheet && !sheet.hidden) {
+        const top = sheet.getBoundingClientRect().top;
+        if (top > 0) y = Math.max(y, (height - top) / 2);
+      }
       liftGoal = { x, y };
     },
     moving: lifting,

@@ -1091,13 +1091,20 @@ footer.stil .motto {
   left: 50%;
   top: 42%;
   z-index: 2;
-  width: min(90vw, 26rem);
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.6rem 1.1rem 0.7rem;
   transform: translate(-50%, -50%);
   text-align: center;
   font:
-    400 clamp(1.4rem, 6.5vmin, 2.5rem)/1.1 'Caveat Brush',
+    400 clamp(1.3rem, 6vmin, 2.5rem)/1.1 'Caveat Brush',
     cursive;
   color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1.1rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  rotate: -1.5deg;
   pointer-events: none;
   opacity: 0;
   animation: hint 3.2s forwards;
@@ -1692,6 +1699,7 @@ footer.stil .motto {
 .gm small {
   grid-area: 2/2;
   align-self: start;
+  text-wrap: balance;
   font-size: 0.8rem;
   line-height: 1.35;
   color: var(--ink-soft);
@@ -2646,6 +2654,117 @@ html.kort .logo {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  .plist:modal {
+    width: clamp(42rem, 54vw, 64rem);
+  }
+  .plist:modal .card {
+    max-width: none;
+    padding: 1.9rem 2rem 1.7rem;
+  }
+  .plist:modal h2 {
+    font-size: 3.1rem;
+  }
+  .plist:modal ol {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 1.1rem 1.3rem;
+    margin: 1.4rem 0 0;
+    border-top: 0;
+  }
+  .plist:modal li {
+    --tilt: -0.7deg;
+    padding: 0.55rem 0.5rem;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 1rem;
+    box-shadow: 4px 4px 0 var(--ink);
+    rotate: var(--tilt);
+    transition:
+      translate 0.2s,
+      rotate 0.3s,
+      box-shadow 0.2s,
+      background-color 0.4s;
+  }
+  .plist:modal li:nth-child(even) {
+    --tilt: 0.8deg;
+  }
+  .plist:modal li:hover {
+    translate: -2px -2px;
+    rotate: 0deg;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .plist:modal li.cur {
+    background: var(--cheese);
+  }
+  .plist:modal li.cur::before {
+    display: none;
+  }
+  #spil:modal li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  #spil:modal .gm {
+    column-gap: 1.1rem;
+    padding: 0.45rem 0.7rem;
+  }
+  #spil:modal .gm i {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+  #spil:modal .gm svg {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  #spil:modal .gm b {
+    font-size: 2rem;
+  }
+  #spil:modal .gm small {
+    font-size: 0.95rem;
+  }
+  #spil:modal .gm span {
+    font-size: 0.9rem;
+  }
+  #sange:modal .track {
+    column-gap: 1.1rem;
+    padding: 0.45rem 0.7rem;
+  }
+  #sange:modal .track i {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+  #sange:modal .track b {
+    font-size: 1.9rem;
+  }
+  #sange:modal .track span {
+    font-size: 0.95rem;
+  }
+  .plist:modal .seek {
+    margin-left: 4.8rem;
+  }
+  .plist:modal .times {
+    margin-left: 4.8rem;
+  }
+  #sange:modal #sang {
+    grid-template-columns: auto 1fr;
+    justify-items: stretch;
+    align-items: center;
+    column-gap: 2.4rem;
+    padding: 1.6rem 2.4rem;
+  }
+  #sange:modal #sang .omslag {
+    grid-row: span 4;
+    width: min(15rem, 100cqh);
+    margin: 0;
+  }
+  #sange:modal #sang h2 {
+    font-size: 2.6rem;
+    text-align: left;
+  }
+  #sange:modal #sang .styr {
+    justify-self: center;
+  }
+}
 @media (max-height: 30rem) and (orientation: landscape) {
   #sange:modal {
     width: min(34rem, 100% - 2.5rem);
@@ -3369,7 +3488,7 @@ html.kort .logo {
 }
 .valg-knapper {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
   gap: 0.75rem;
 }
 .valg-knapper[hidden] {
@@ -3383,6 +3502,12 @@ html.kort .logo {
   font-size: 1rem;
   background: var(--cheese);
   -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 22rem) {
+  .privat .valg-knap {
+    padding-inline: 0.7rem;
+    white-space: nowrap;
+  }
 }
 .privat .valg-knap[aria-pressed='true'],
 .privat .valg-knap[aria-pressed='true']:hover {

@@ -38,9 +38,23 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
+@property --glans {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #b24a26;
+}
+@property --skygge {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #8a361b;
+}
 body {
-  background: color-mix(in srgb, var(--bg) 55%, #140d08);
-  transition: background-color 0.6s;
+  --glans: color-mix(in srgb, var(--bg) 72%, #140d08);
+  --skygge: color-mix(in srgb, var(--bg) 48%, #140d08);
+  background: radial-gradient(60% 60% at 50% 45%, var(--glans), var(--skygge));
+  transition:
+    --glans 0.6s,
+    --skygge 0.6s;
 }
 button {
   font: inherit;
@@ -124,7 +138,12 @@ a {
   background: color-mix(in srgb, var(--bg) 70%, transparent);
   border: 2px solid currentColor;
   border-radius: 50%;
+  box-shadow: 2px 2px 0 var(--fg);
   cursor: pointer;
+}
+.ikon:active {
+  box-shadow: 1px 1px 0 var(--fg);
+  translate: 1px 1px;
 }
 .ikon::after {
   content: '';
@@ -197,8 +216,6 @@ a {
 .lille {
   font-size: 4.3cqw;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   opacity: 0.8;
 }
 .tekst {
@@ -263,7 +280,7 @@ a {
 }
 .slide > *:not(.pynt) {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 .start-knap {
   align-self: flex-start;
@@ -490,6 +507,7 @@ a {
 .fod {
   position: absolute;
   left: 50%;
+  margin: 0;
   top: calc(42% + 2.4cqw);
   width: 12cqw;
   height: 9cqw;
@@ -650,8 +668,6 @@ a {
   display: block;
   font-size: 3cqw;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   opacity: 0.65;
 }
 .kort-op div b {
@@ -714,6 +730,12 @@ a {
 .hoejre {
   right: calc(50% - min(50vw, calc(100dvh * 9 / 32)) - 4.5rem);
 }
+.pil:focus-visible {
+  outline-color: var(--paper);
+  box-shadow:
+    3px 3px 0 var(--ink),
+    0 0 0 9px var(--ink);
+}
 .pil:disabled {
   opacity: 0.35;
   cursor: default;
@@ -740,6 +762,12 @@ a {
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+  .venstre {
+    left: 0;
+  }
+  .hoejre {
+    right: 0;
   }
   .pil:focus-visible {
     z-index: 9;

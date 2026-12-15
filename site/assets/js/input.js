@@ -10,11 +10,12 @@ import { setPaused } from './game-session.js';
 import { releaseKeys } from './game-run.js';
 import { leaveGame } from './arcade.js';
 import { resize } from './frame-loop.js';
+import { toStage } from './game-stage.js';
 
 let typed = '';
 
 const endDrag = e => {
-  if (state.gameModule && state.gameModule.up) state.gameModule.up(e);
+  if (state.gameModule && state.gameModule.up) state.gameModule.up(toStage(e));
 };
 
 export function setupInput() {
@@ -30,17 +31,18 @@ export function setupInput() {
       return;
     }
     if (state.mode !== 'play' || state.paused) return;
-    if (state.gameModule.down) state.gameModule.down(e);
+    if (state.gameModule.down) state.gameModule.down(toStage(e));
   });
   addEventListener('pointermove', e => {
     const x = e.clientX,
       y = e.clientY;
-    if (state.mode === 'play' && !state.paused && state.gameModule.move) state.gameModule.move(e);
+    if (state.mode === 'play' && !state.paused && state.gameModule.move)
+      state.gameModule.move(toStage(e));
     if (e.pointerType !== 'mouse') return;
     const overBun =
       state.mode === 'idle'
         ? ambientBuns.some(bun => !bun.die && hitsBun(bun, x, y, 1.1))
-        : state.mode === 'play' && !!state.gameModule.hover && state.gameModule.hover(x, y);
+        : state.mode === 'play' && !!state.gameModule.hover && state.gameModule.hover(toStage(e));
     root.style.cursor = overBun ? 'pointer' : '';
   });
   addEventListener('pointerup', endDrag);

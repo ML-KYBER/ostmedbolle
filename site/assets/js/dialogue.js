@@ -1,4 +1,4 @@
-const STYLE = '/assets/dialogue.css?v=3';
+const STYLE = '/assets/dialogue.css?v=4';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const LONG_LABEL = 11;
 const TYPE_MS = 24;
@@ -182,10 +182,12 @@ async function start(dialogue) {
   markScroll(dialogue.body);
   addEventListener('resize', (dialogue.refit = () => markScroll(dialogue.body)));
   document.dispatchEvent(new CustomEvent('dialogue:open', { detail: { element: box } }));
-  dialogue.watch = new ResizeObserver(() =>
-    document.dispatchEvent(new CustomEvent('dialogue:resize', { detail: { element: box } })),
-  );
+  dialogue.watch = new ResizeObserver(() => {
+    markScroll(dialogue.body);
+    document.dispatchEvent(new CustomEvent('dialogue:resize', { detail: { element: box } }));
+  });
   dialogue.watch.observe(box);
+  dialogue.watch.observe(dialogue.shown.parentElement);
   if (reduced() || !dialogue.text) {
     dialogue.shown.textContent = dialogue.text;
     typed(dialogue);

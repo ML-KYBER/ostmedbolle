@@ -51,7 +51,7 @@ html.dark .samtykke {
   max-height: calc(100svh - var(--s-bund) - 2.5rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1.5rem 1.2rem 0.45rem;
+  padding: 1.5rem 1.2rem 1.3rem;
   background: var(--s-papir);
   border: 2px solid var(--s-blaek);
   border-radius: 1.25rem;
@@ -159,7 +159,7 @@ html.dark .samtykke {
 }
 .samtykke-fod {
   display: flex;
-  margin-top: 0.2rem;
+  margin: -0.2rem 0 0.3rem;
 }
 .samtykke-mere {
   display: inline-flex;
@@ -219,7 +219,7 @@ html.dark .samtykke {
 }
 @media (max-width: 30rem) {
   .samtykke-kort {
-    padding: 1.35rem 1rem 0.3rem;
+    padding: 1.35rem 1rem 1.2rem;
   }
   .samtykke h2 {
     font-size: 1.75rem;

@@ -155,6 +155,10 @@ export function createBoard(host, tickers, sectors) {
   table.tHead.append(head);
   const scroll = createElement('div', 'tavle-ramme');
   scroll.append(table);
+  scroll.tabIndex = 0;
+  scroll.classList.add('rulle');
+  scroll.setAttribute('role', 'region');
+  scroll.setAttribute('aria-label', 'Kurstavlen, rul for at se flere steder');
 
   let tabStop = null;
   const rowLinks = () => [...body.querySelectorAll('.raekke-link')];
