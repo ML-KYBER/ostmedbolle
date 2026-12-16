@@ -5,8 +5,13 @@ import { savedSpot } from './gade-store.js';
 import { setupDoors } from './gade-doors.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const coarse = matchMedia('(hover: none) and (pointer: coarse)');
 const DOOR = 0.8125;
+const WALK = 2.4;
+const RUN = 1.25;
+const SPRING = 60;
+const GRIP = 500;
+const RAMP = 0.22;
+const COAST = 0.4;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const doorShare = stop =>
   stop.classList.contains('hus') ? DOOR : stop.classList.contains('park-ven') ? 1.52 : 0.5;
@@ -69,29 +74,32 @@ export function setupGade(section) {
   let current = -1;
   let sx = 0;
   let ox = 0;
-  let targetP = 0;
-  let targetOx = 0;
-  let drive = false;
+  let p = 0;
+  let v = 0;
+  let target = 0;
+  let walk = 600;
+  let cap = 600;
+  let hold = 0;
+  let dragging = false;
+  let grabP = 0;
+  let lastT = 0;
   let written = -1;
   let lastP = 0;
   let started = false;
   let loop = 0;
   let stopTimer = 0;
-  let settleTimer = 0;
-  let touching = false;
-  let fellBack = -1;
   let walked = false;
   let toldP = NaN;
   let toldIndex = -1;
   let duskFrom = 0;
   let duskTo = 0;
   let duskShown = -1;
-  let glide = null;
 
-  const position = () => (drive ? targetP : sx + ox);
-  const nearest = p =>
+  const low = () => Math.min(0, anchors[0]);
+  const high = () => Math.max(maxScroll, anchors[last]);
+  const nearest = q =>
     anchors.reduce(
-      (best, anchor, i) => (Math.abs(anchor - p) < Math.abs(anchors[best] - p) ? i : best),
+      (best, anchor, i) => (Math.abs(anchor - q) < Math.abs(anchors[best] - q) ? i : best),
       0,
     );
 
@@ -108,6 +116,11 @@ export function setupGade(section) {
           home,
       ),
     );
+    const gaps = anchors
+      .slice(1)
+      .map((anchor, i) => anchor - anchors[i])
+      .sort((a, b) => a - b);
+    walk = (gaps[gaps.length >> 1] || 250) * WALK;
     maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
     sx = strip.scrollLeft;
     if (land && dusk) {
@@ -123,13 +136,13 @@ export function setupGade(section) {
   };
 
   const render = () => {
-    const p = sx + ox;
+    const at = sx + ox;
     if (!calm) {
       skyline.style.transform = `translate3d(${-sx * 0.28}px,0,0)`;
       fore.style.transform = `translate3d(${-sx * 1.35}px,0,0)`;
     }
     if (land && dusk) {
-      const t = clamp((p - duskFrom) / (duskTo - duskFrom), 0, 1);
+      const t = clamp((at - duskFrom) / (duskTo - duskFrom), 0, 1);
       const shade = t * t * (3 - 2 * t);
       if (
         Math.abs(shade - duskShown) > 0.004 ||
@@ -143,7 +156,7 @@ export function setupGade(section) {
     }
     if (Math.abs(ox) < 0.5) walker.style.removeProperty('left');
     else walker.style.left = `calc(var(--gaa) + ${ox.toFixed(1)}px)`;
-    const i = nearest(p);
+    const i = nearest(at);
     if (i !== current) {
       houses[current]?.classList.remove('taendt');
       current = i;
@@ -152,172 +165,175 @@ export function setupGade(section) {
       prev.classList.toggle('skjult', i === 0);
       next.classList.toggle('skjult', i === last);
     }
-    if (i !== toldIndex || Math.abs(p - toldP) > 0.5) {
+    if (i !== toldIndex || Math.abs(at - toldP) > 0.5) {
       toldIndex = i;
-      toldP = p;
-      section.dispatchEvent(new CustomEvent('gade:skridt', { detail: { index: i, p } }));
+      toldP = at;
+      section.dispatchEvent(new CustomEvent('gade:skridt', { detail: { index: i, p: at } }));
     }
     if (!started) {
       started = true;
-      lastP = p;
-    } else if (Math.abs(p - lastP) > 0.2) {
+      lastP = at;
+    } else if (Math.abs(at - lastP) > 0.2) {
       if (!walked) {
         walked = true;
         next.classList.remove('vink');
       }
       if (!calm) {
         walker.classList.add('gaar');
-        walker.classList.toggle('baglaens', p < lastP);
+        walker.classList.toggle('baglaens', at < lastP);
         clearTimeout(stopTimer);
         stopTimer = setTimeout(() => walker.classList.remove('gaar'), 170);
       }
-      lastP = p;
+      lastP = at;
     }
   };
 
-  const ease = (from, to) => {
-    const d = to - from;
-    return Math.abs(d) < 0.6 ? to : from + Math.sign(d) * Math.max(1, Math.abs(d) * 0.13);
-  };
-  const step = () => {
-    loop = 0;
-    let done;
-    if (drive) {
-      let p = ease(sx + ox, targetP);
-      if (glide) {
-        const t = Math.min(1, (performance.now() - glide.start) / glide.span);
-        p =
-          t === 1
-            ? targetP
-            : glide.from + (targetP - glide.from) * (0.5 - Math.cos(Math.PI * t) / 2);
-        if (t === 1) glide = null;
-      }
-      done = p === targetP;
-      sx = clamp(p, 0, maxScroll);
-      ox = p - sx;
-      written = sx;
-      strip.scrollLeft = sx;
-    } else {
-      ox = ease(ox, targetOx);
-      done = ox === targetOx;
-    }
+  const show = () => {
+    sx = clamp(p, 0, maxScroll);
+    ox = p - sx;
+    written = sx;
+    strip.scrollLeft = sx;
     render();
-    if (!done) loop = requestAnimationFrame(step);
-    else {
-      drive = false;
-      strip.classList.remove('styret');
+  };
+
+  const letUp = () => {
+    if (!hold) return;
+    hold = 0;
+    target = clamp(p + v * 0.15, low(), high());
+  };
+
+  const step = now => {
+    loop = 0;
+    const dt = clamp((now - lastT) / 1000, 0, 0.05);
+    lastT = now;
+    if (hold && blocked()) letUp();
+    if (hold) target = clamp(p + hold * cap, low(), high());
+    const k = dragging ? GRIP : SPRING;
+    const pull = k * (target - p) - 2 * Math.sqrt(k) * v;
+    const braking = v && Math.sign(pull) !== Math.sign(v);
+    const limit = (cap / RAMP) * (braking ? 4 : dragging ? 2 : 1);
+    v = clamp(v + clamp(pull, -limit, limit) * dt, -cap, cap);
+    const moved = p + v * dt;
+    p = clamp(moved, low(), high());
+    if (p !== moved) v = 0;
+    const done = !hold && !dragging && Math.abs(target - p) < 0.5 && Math.abs(v) < 10;
+    if (done) {
+      p = target;
+      v = 0;
     }
+    show();
+    if (!done) loop = requestAnimationFrame(step);
   };
   const run = () => {
-    if (!loop) loop = requestAnimationFrame(step);
+    if (loop || calm) return;
+    lastT = performance.now();
+    loop = requestAnimationFrame(step);
   };
-  const driveTo = (p, instant = false) => {
-    const from = sx + ox;
-    targetP = Math.round(clamp(p, Math.min(0, anchors[0]), Math.max(maxScroll, anchors[last])));
-    const crossing =
-      land &&
-      last > 0 &&
-      Math.min(from, targetP) >= anchors[last - 1] - 1 &&
-      Math.abs(targetP - from) > 40;
-    glide =
-      crossing && !instant && !calm
-        ? {
-            from,
-            start: performance.now(),
-            span: clamp(Math.abs(targetP - from) / 0.6, 1100, 2000),
-          }
-        : null;
-    drive = true;
-    written = strip.scrollLeft;
-    if (coarse.matches) strip.classList.add('styret');
-    if (instant || calm) {
-      if (loop) cancelAnimationFrame(loop);
-      loop = 0;
-      sx = clamp(targetP, 0, maxScroll);
-      ox = targetP - sx;
-      written = sx;
-      strip.scrollLeft = sx;
-      drive = false;
-      render();
-      strip.classList.remove('styret');
-      return;
-    }
+  const jumpTo = q => {
+    if (loop) cancelAnimationFrame(loop);
+    loop = 0;
+    hold = 0;
+    dragging = false;
+    v = 0;
+    p = target = clamp(q, low(), high());
+    show();
+  };
+  const goTo = (i, instant = false) => {
+    const q = anchors[clamp(i, 0, last)];
+    if (instant || calm) return jumpTo(q);
+    hold = 0;
+    dragging = false;
+    target = clamp(q, low(), high());
+    cap = Math.max(walk, Math.abs(target - p) / RUN);
     run();
   };
-  const goTo = (i, instant = false) => driveTo(anchors[clamp(i, 0, last)], instant);
-  const stepHouse = direction => goTo(nearest(position()) + direction);
-  const settle = () => {
-    if (touching) return;
-    const i = nearest(sx + ox);
-    const offset = anchors[i] - sx;
-    const half = walker.getBoundingClientRect().width / 2;
-    const lo = half - home;
-    const hi = strip.clientWidth - half - home;
-    if (coarse.matches && ((offset >= lo && offset <= hi) || i === fellBack)) {
-      fellBack = -1;
-      targetOx = clamp(offset, lo, hi);
-      run();
-    } else {
-      fellBack = coarse.matches ? i : -1;
-      goTo(i);
-    }
+  const stepHouse = direction => {
+    const from = !hold && Math.sign(target - p) === direction ? target : p;
+    let best = -1;
+    anchors.forEach((anchor, n) => {
+      if ((anchor - from) * direction > 2 && (best < 0 || (anchor - anchors[best]) * direction < 0))
+        best = n;
+    });
+    if (best < 0) return letUp();
+    if (calm) return jumpTo(anchors[best]);
+    hold = 0;
+    dragging = false;
+    target = anchors[best];
+    cap = walk;
+    run();
+  };
+  const holdOn = direction => {
+    if (calm) return;
+    dragging = false;
+    hold = direction;
+    cap = walk;
+    run();
+  };
+  const nudge = delta => {
+    if (hold || dragging) return;
+    cap = walk;
+    target = clamp(clamp(target + delta, p - walk * 0.35, p + walk * 0.35), low(), high());
+    run();
+  };
+  const grab = () => {
+    const moving = Math.abs(v) > 60;
+    hold = 0;
+    dragging = true;
+    cap = walk;
+    v = 0;
+    target = grabP = p;
+    return moving;
+  };
+  const dragBy = dx => {
+    if (!dragging) return;
+    target = clamp(grabP - dx, low(), high());
+    run();
+  };
+  const letGo = speed => {
+    if (!dragging) return;
+    dragging = false;
+    const coast = clamp(-speed, -cap, cap) * COAST;
+    target = clamp(clamp(target + coast, p - cap * 0.6, p + cap * 0.6), low(), high());
+    run();
   };
 
+  if (!calm) strip.classList.add('styret');
   strip.addEventListener(
     'scroll',
     () => {
       const now = strip.scrollLeft;
-      if (!touching && Math.abs(now - written) < 1.5) {
-        sx = now;
-        return;
-      }
-      drive = false;
-      glide = null;
-      strip.classList.remove('styret');
-      sx = now;
-      targetOx = 0;
+      if (Math.abs(now - written) < 1.5) return;
+      sx = written = now;
+      p = sx + ox;
+      v = 0;
+      if (!loop) target = p;
       render();
-      run();
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(settle, 180);
     },
     { passive: true },
   );
-  strip.addEventListener(
-    'touchstart',
-    () => {
-      touching = true;
-      fellBack = -1;
-    },
-    { passive: true },
-  );
-  const released = () => {
-    touching = false;
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(settle, 240);
-  };
-  strip.addEventListener('touchend', released, { passive: true });
-  strip.addEventListener('touchcancel', released, { passive: true });
 
   const stepIn = () => {
     if (current >= 0 && !blocked()) links[current].click();
   };
   setupStreetInput({
     section,
+    strip,
     prev,
     next,
     calm,
-    coarse,
     blocked,
-    last,
-    anchors: () => anchors,
-    position,
-    targetP: () => targetP,
-    nearest,
+    bounds: () => [low(), high()],
+    position: () => p,
     goTo,
-    driveTo,
     stepHouse,
     stepIn,
+    hold: holdOn,
+    release: letUp,
+    nudge,
+    grab,
+    dragBy,
+    letGo,
+    last,
   });
 
   list.addEventListener('focusin', event => {
@@ -365,10 +381,20 @@ export function setupGade(section) {
       calm,
       friends: friendSpan ? [{ index: links.indexOf(friend), span: friendSpan }] : [],
     });
-  const place = () => {
-    measure();
+  const keepProps = () => {
     spread();
-    if (current >= 0) goTo(current, true);
+    if (
+      fore &&
+      ![...fore.children].some(prop => prop.style.display !== 'none' && !prop.matches('.pullert'))
+    )
+      fore.classList.remove('placeret');
+  };
+  const place = () => {
+    const i = current;
+    const off = i >= 0 ? (p - anchors[i]) / walk : 0;
+    measure();
+    keepProps();
+    if (i >= 0) jumpTo(anchors[i] + off * walk);
     else render();
   };
   addEventListener('resize', place);
@@ -376,7 +402,7 @@ export function setupGade(section) {
   if (document.fonts?.ready) document.fonts.ready.then(place);
   stamp();
   measure();
-  spread();
+  keepProps();
   const spot = savedSpot(last);
   if (spot >= 0) goTo(spot, true);
   else {
