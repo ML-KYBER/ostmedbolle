@@ -1,6 +1,11 @@
 .gade.spil > p {
   display: none;
 }
+@media (scripting: enabled) {
+  .gade > p {
+    display: none;
+  }
+}
 .gade.spil,
 .gade.spil .gade-strip {
   touch-action: pan-x pinch-zoom;
