@@ -51,6 +51,26 @@
 </section>
 
 <section class="tape" id="tape" aria-label="Kurser lige nu" tabindex="0"></section>
+<div class="tape-styr" id="tape-styr"><button class="hjaelp-knap" type="button" id="hjaelp-knap" aria-haspopup="dialog" aria-controls="hjaelp">Hjælp</button></div>
+<dialog class="hjaelpekort" id="hjaelp" aria-labelledby="hjaelp-h">
+<button class="hjaelp-luk" type="button">Luk</button>
+<h2 id="hjaelp-h">Sådan virker børsen</h2>
+<p>Hvert sted, Bolle med Ost har anmeldt, er en aktie. Børsen er åben, når mindst ét af stederne har åbent lige nu.</p>
+<dl class="hjaelp-tal">
+<div><dt>Kurs</dt><dd>Bolle med Osts score fra seneste besøg, højest 6.</dd></div>
+<div><dt>Pris</dt><dd>Hvad bollen kostede ved samme besøg.</dd></div>
+<div><dt>Kr pr. point</dt><dd>Prisen delt med kursen. Jo lavere, jo bedre køb.</dd></div>
+<div><dt>Ændring</dt><dd>Hvor meget kursen steg eller faldt, da Bolle med Ost kom forbi igen.</dd></div>
+<div><dt>Folket</dt><dd>Folkets score. Alle kan bedømme et sted på Bollekortet.</dd></div>
+<div><dt>Sektor</dt><dd>Bydelen. Steder uden for København hører til Resten af Danmark eller Udlandet.</dd></div>
+</dl>
+<ul class="hjaelp-tips">
+<li>Tryk på en overskrift i kurstavlen for at sortere, og på et sted for at se det på kortet.</li>
+<li>Søg efter et sted, eller vis kun én sektor.</li>
+<li class="hjaelp-pause">Tryk Pause, så står kurserne stille.</li>
+<li>Kurverne nederst kan også vises som tabel.</li>
+</ul>
+</dialog>
 
 <section class="blok" aria-labelledby="tavle-h">
 <h2 id="tavle-h">Kurstavlen</h2>

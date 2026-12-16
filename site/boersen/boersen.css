@@ -59,11 +59,6 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
-body {
-  min-height: 100vh;
-  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-    max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-}
 a {
   color: inherit;
 }
@@ -98,59 +93,6 @@ input {
 }
 .hop:focus {
   transform: none;
-}
-.topbar,
-main,
-.fod {
-  max-width: 72rem;
-  margin-inline: auto;
-}
-.hjem {
-  display: block;
-  width: 3rem;
-  border-radius: 50%;
-  box-shadow: 3px 3px 0 var(--ink);
-  transition: transform 0.2s;
-}
-.hjem img {
-  display: block;
-  width: 3rem;
-  height: 3rem;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-}
-.dark .hjem img {
-  content: url(../assets/bmo-logo-night.webp?v=2);
-}
-.dark :is(.sm-knap, .sm-her) {
-  color: var(--on);
-}
-.hjem:hover {
-  transform: rotate(-8deg) scale(1.06);
-}
-.hero {
-  padding: 1.2rem 0 1.6rem;
-  text-align: center;
-}
-.kicker {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--ink-soft);
-}
-h1 {
-  margin-top: 0.2rem;
-  font:
-    400 clamp(3.4rem, 13vw, 6.2rem)/0.95 'Caveat Brush',
-    cursive;
-  color: var(--orange-dark);
-  transform: rotate(-2deg);
-  text-wrap: balance;
-}
-.lead {
-  max-width: 34rem;
-  margin: 1rem auto 0;
-  font-size: 1.08rem;
-  text-wrap: balance;
 }
 .hero-styr {
   display: flex;
@@ -201,32 +143,13 @@ h1 {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.5rem 1.1rem;
-  font-weight: 700;
   font-size: 0.95rem;
   line-height: 1.25;
   white-space: nowrap;
-  color: var(--on);
-  cursor: pointer;
-  background: var(--cheese);
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--ink);
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
 }
 .knap.alt {
   color: var(--ink);
   background: var(--paper);
-}
-.knap:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--ink);
-}
-.knap:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
 }
 .knap svg {
   width: 1.3rem;
@@ -318,9 +241,14 @@ h1 {
   font-size: 0.82rem;
   color: var(--ink-soft);
 }
-.tape-knap {
-  display: block;
-  margin: 0.5rem 0 0 auto;
+.tape-styr {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.tape-knap,
+.hjaelp-knap {
   padding: 0.25rem 0.8rem;
   font: inherit;
   font-size: 0.82rem;
@@ -334,22 +262,83 @@ h1 {
 .tape-knap[aria-pressed='true'] {
   background: var(--cheese);
 }
-.c-folk[title] {
-  color: var(--ink-soft);
-}
-.blok {
-  margin-top: 2.2rem;
-  padding: 1.5rem 1.4rem 1.6rem;
+.hjaelpekort {
+  width: min(32rem, calc(100% - 2rem));
+  max-height: min(90vh, 90dvh);
+  padding: 1.3rem 1.4rem 1.5rem;
+  margin: auto;
+  overflow-y: auto;
+  color: var(--ink);
   background: var(--paper);
   border: 2px solid var(--ink);
   border-radius: 1.6rem;
-  box-shadow: 5px 5px 0 var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
 }
-h2 {
+.hjaelpekort::backdrop {
+  background: rgba(43, 29, 20, 0.55);
+}
+.dark .hjaelpekort::backdrop {
+  background: rgba(8, 12, 26, 0.7);
+}
+.hjaelp-luk {
+  float: right;
+  margin-left: 0.8rem;
+  padding: 0.35rem 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.hjaelpekort h2 {
+  margin-top: 0.3rem;
   font:
-    400 clamp(1.8rem, 6vw, 2.4rem)/1.05 'Caveat Brush',
+    400 2.1rem/1.05 'Caveat Brush',
     cursive;
   text-wrap: balance;
+}
+.hjaelpekort > p {
+  margin-top: 0.8rem;
+  text-wrap: pretty;
+}
+.hjaelp-tal {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  border-top: 1px solid var(--line);
+}
+.hjaelp-tal div {
+  display: grid;
+  grid-template-columns: 6.4rem 1fr;
+  gap: 0.9rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.hjaelp-tal dt {
+  font-weight: 700;
+}
+.hjaelp-tal dd {
+  text-wrap: pretty;
+}
+.hjaelp-tips {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding-left: 1.15rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.hjaelp-tips li {
+  padding-left: 0.2rem;
+  text-wrap: pretty;
+}
+.hjaelp-tips li::marker {
+  color: var(--orange);
+}
+.c-folk[title] {
+  color: var(--ink-soft);
 }
 h3 {
   font:
@@ -598,20 +587,33 @@ th[aria-sort='descending'] .sort-pil::after {
 .handel-link .aendring {
   font-size: 0.88rem;
 }
-.fod {
-  margin-top: 2.5rem;
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--ink-soft);
+.hero-styr {
+  margin-top: 1.2rem;
 }
-.fod p + p {
-  margin-top: 0.3rem;
+.tape {
+  margin-top: 1.5rem;
 }
-.fod a {
-  display: inline-block;
-  min-height: 1.75rem;
-  padding-block: 0.2rem;
-  margin-inline: 0.5rem;
+.hero::after {
+  background-image: url(../assets/huse/boers.svg);
+}
+.dark .hero::after {
+  background-image: url(../assets/huse/boers-nat.svg);
+}
+@media (min-width: 48.01rem) {
+  .tavle-ramme {
+    max-height: 70svh;
+    overflow: auto;
+  }
+  .tavle {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .tavle thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--paper);
+  }
 }
 @media (max-width: 48rem) {
   .handel-gitter {
@@ -645,14 +647,20 @@ th[aria-sort='descending'] .sort-pil::after {
     border-color: var(--ink);
   }
   .tavle .raekke {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.15rem 0.5rem;
-    margin-top: 0.7rem;
-    padding: 0.7rem 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.9rem;
+    margin-top: 0.6rem;
+    padding: 0.65rem 0.9rem;
     background: var(--cream);
     border: 2px solid var(--ink);
     border-radius: 1rem;
+  }
+  .tavle .raekke::after {
+    content: '';
+    flex: 0 0 100%;
+    order: 5;
   }
   .tavle .raekke:hover {
     background: var(--hover);
@@ -664,56 +672,48 @@ th[aria-sort='descending'] .sort-pil::after {
     border: 0;
   }
   .c-symbol {
-    grid-column: 1;
+    order: 1;
+    flex: 0 0 3.2rem;
   }
   .c-sted {
-    grid-column: 2 / -1;
+    order: 2;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .c-kurs {
-    grid-column: 1 / 3;
-    grid-row: 2;
+    order: 3;
   }
   .c-aendring {
-    grid-column: 3 / -1;
-    grid-row: 2;
-    align-self: center;
-    font-size: 1.05rem;
-    text-align: right;
+    order: 6;
+    font-size: 0.95rem;
   }
-  .c-sektor,
   .c-pris,
   .c-point,
-  .c-folk {
-    margin-top: 0.4rem;
-    font-size: 0.85rem;
+  .c-folk,
+  .c-sektor {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
   }
   .c-pris {
-    grid-column: 1 / 3;
-    grid-row: 3;
+    order: 7;
   }
   .c-point {
-    grid-column: 3 / -1;
-    grid-row: 3;
+    order: 8;
   }
   .c-folk {
-    grid-column: 1 / 3;
-    grid-row: 4;
+    order: 9;
   }
   .c-sektor {
-    grid-column: 3 / -1;
-    grid-row: 4;
+    order: 10;
   }
   .c-pris::before,
   .c-point::before,
-  .c-folk::before,
-  .c-sektor::before {
-    display: block;
-    content: attr(data-label);
-    font-size: 0.75rem;
-    color: var(--ink-soft);
+  .c-folk::before {
+    content: attr(data-label) ' ';
   }
   .c-kurs strong {
-    font-size: 1.7rem;
+    font-size: 1.3rem;
     line-height: 1.2;
   }
   .chips {
@@ -732,9 +732,27 @@ th[aria-sort='descending'] .sort-pil::after {
   .tape {
     border-radius: 1.2rem;
   }
+  .hjaelpekort {
+    width: calc(100% - 1rem);
+    padding: 1rem 1rem 1.2rem;
+  }
+  .hjaelpekort h2 {
+    font-size: 1.9rem;
+  }
+  .hjaelp-tal div {
+    display: block;
+    text-wrap: pretty;
+  }
+  .hjaelp-tal :is(dt, dd) {
+    display: inline;
+  }
+  .hjaelp-tal dt {
+    margin-right: 0.4rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tape-knap {
+  .tape-knap,
+  .hjaelp-pause {
     display: none;
   }
   .tape {
@@ -751,6 +769,19 @@ th[aria-sort='descending'] .sort-pil::after {
   }
   .tape-liste[aria-hidden='true'] {
     display: none;
+  }
+  @media (max-width: 48rem) {
+    .tape {
+      max-height: none;
+      overflow: auto hidden;
+    }
+    .tape-spor {
+      display: flex;
+      width: max-content;
+    }
+    .tape-liste {
+      flex-wrap: nowrap;
+    }
   }
   .status.aaben .status-prik,
   .knap.ringer svg {

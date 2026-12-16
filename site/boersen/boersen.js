@@ -10,6 +10,7 @@ import { renderDeals, renderFolkDeals } from './deals.js';
 import { setupBell } from './bell.js';
 import { showStatus } from './status.js';
 import { fetchFolk } from './folk.js';
+import { setupHelp } from './help.js';
 
 setupConsent();
 setupSiteMenu();
@@ -19,7 +20,8 @@ const market = buildMarket(steder);
 
 setupBell({ bell: $('klokke'), sound: $('lyd') });
 showStatus($('status'));
-renderTicker($('tape'), market.tickers);
+renderTicker($('tape'), market.tickers, $('tape-styr'));
+setupHelp($('hjaelp-knap'), $('hjaelp'));
 const board = createBoard($('tavle'), market.tickers, market.sectors);
 renderSectors($('sektorer'), market.sectors);
 renderDeals($('handel'), market);

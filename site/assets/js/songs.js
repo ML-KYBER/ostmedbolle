@@ -46,11 +46,10 @@ const usesPlayerBar = () => compactLayout.matches && !wideLayout.matches;
 const onSongPage = () => songPanel.classList.contains('paa-sang');
 
 const placeSeekBar = () => {
-  if (currentTrack)
-    (usesPlayerBar() ? playerBar : currentTrack.parentElement).append(
-      listSeek.bar,
-      listSeek.labels,
-    );
+  if (!currentTrack) return;
+  const parts = [listSeek.bar, listSeek.labels];
+  if (usesPlayerBar()) playerBar.append(...parts);
+  else parts.forEach(part => part.remove());
 };
 
 const formatTime = seconds =>
@@ -197,7 +196,7 @@ const openSong = (trackButton, titleSource) => {
       { opacity: [1, 0], visibility: ['visible', 'visible'] },
       { duration: 220, easing: 'ease-out' },
     );
-  for (const part of [thumb, titleSource]) run(part, { opacity: [0, 0] }, 220);
+  run(thumb, { opacity: [0, 0] }, 220);
   [viewSeek.bar, viewSeek.labels, viewControls].forEach((part, i) =>
     run(
       part,
@@ -366,17 +365,6 @@ const playTrack = (trackButton, quiet) => {
           ],
           { duration: 550, easing: 'ease-out' },
         );
-      listSeek.bar.animate(
-        {
-          opacity: [0, 1],
-          clipPath: ['inset(-12px 100% -12px -12px)', 'inset(-12px -12px -12px -12px)'],
-        },
-        { duration: 750, delay: 180, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'backwards' },
-      );
-      listSeek.labels.animate(
-        { opacity: [0, 1], translate: ['0 .5rem', '0 0'] },
-        { duration: 500, delay: 450, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' },
-      );
     }
   }
   songAudio.play().catch(markPlaying);

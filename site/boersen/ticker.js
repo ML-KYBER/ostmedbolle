@@ -19,7 +19,7 @@ const createList = (tickers, hidden) => {
   return list;
 };
 
-export function renderTicker(host, tickers) {
+export function renderTicker(host, tickers, controls) {
   const track = createElement('div', 'tape-spor');
   track.append(createList(tickers, false), createList(tickers, true));
   host.replaceChildren(track);
@@ -50,7 +50,7 @@ export function renderTicker(host, tickers) {
     if (held) animation?.pause();
     else animation?.play();
   });
-  host.after(button);
+  controls.prepend(button);
   const pause = () => animation?.pause();
   const resume = () => {
     if (!held) animation?.play();
