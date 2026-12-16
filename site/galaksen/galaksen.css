@@ -1,3 +1,15 @@
+/*                                                          */
+/*                                                          */
+/*                                                          */
+/*                                                          */
+/*                    Jeova sanctus unus                    */
+/*                 ostmedbolle.dk/llms.txt                  */
+/*                         EK 2026                          */
+/*                                                          */
+/*                                                          */
+/*                                                          */
+/*                                                          */
+
 @view-transition {
   navigation: auto;
 }
@@ -356,7 +368,10 @@ input {
 .sog input {
   width: 100%;
   padding: 0.6rem 1rem;
-  outline-offset: 2px;
+}
+.sog input:focus-visible {
+  outline: none;
+  border-color: var(--orange);
 }
 .sog input::placeholder {
   color: #6b5a4c;

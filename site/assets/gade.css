@@ -1426,6 +1426,39 @@ html.velkomst .gade-strip,
     scale: 1.015 1.03;
   }
 }
+.gade .npc {
+  position: absolute;
+  z-index: 3;
+  aspect-ratio: 3 / 4;
+  pointer-events: none;
+}
+.gade .npc > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(4px 4px 0 var(--blaek));
+}
+.gade .lulu {
+  left: 95%;
+  bottom: 0;
+  width: 31%;
+}
+.gade .pynt.cykel.n2 {
+  display: none;
+}
+.gade .vogter {
+  left: 52%;
+  bottom: 17%;
+  width: 13.333%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gade li:has(.h-tek.taendt) .lulu > svg,
+  .gade .skygge:has(+ .skyggeborg .taendt) .vogter > svg {
+    animation: holger-aande 3.4s ease-in-out infinite;
+  }
+}
 .gade .park-ven .taeller-boble {
   bottom: 78%;
 }

@@ -34,7 +34,7 @@ const createNameCell = (row, onOpen) => {
   button.append(createFlag(row.name), createElement('span', 'bydel-navn', row.label));
   button.addEventListener('click', event => {
     event.stopPropagation();
-    onOpen(row, button);
+    onOpen(row, button, event.detail === 0);
   });
   const td = createElement('td', 'c-bydel');
   td.append(button);
@@ -71,7 +71,7 @@ const createRow = (row, onOpen) => {
   );
   tr.addEventListener('click', event => {
     if (event.target.closest('a')) return;
-    onOpen(row, tr.querySelector('.bydel-knap'));
+    onOpen(row, tr.querySelector('.bydel-knap'), event.detail === 0);
   });
   return tr;
 };

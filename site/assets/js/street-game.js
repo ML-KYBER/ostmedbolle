@@ -5,6 +5,7 @@ import { setupChip } from './town-chip.js';
 import { setupHints } from './street-hints.js';
 import { setupRoofs } from './street-roofs.js';
 import { setupPark } from './street-park.js';
+import { setupNpcs } from './street-npcs.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(hover: none) and (pointer: coarse)');
@@ -97,6 +98,8 @@ const build = (section, undo) => {
   undo.push(roofs.dispose);
   const park = setupPark(ctx);
   undo.push(park.dispose);
+  const npcs = setupNpcs(ctx);
+  undo.push(npcs.dispose);
   section.classList.add('spil');
   undo.push(() => section.classList.remove('spil'));
 };

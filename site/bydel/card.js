@@ -18,14 +18,22 @@ const facts = rows => {
 };
 
 export function createCard(dialog) {
-  let opener = null;
+  let opener = null,
+    keyboard = false;
+  dialog.tabIndex = -1;
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
   });
-  dialog.addEventListener('close', () => opener?.focus());
+  dialog.addEventListener('keydown', event => {
+    if (event.key === 'Tab') keyboard = true;
+  });
+  dialog.addEventListener('close', () => {
+    if (keyboard) opener?.focus();
+  });
 
-  return function open(row, verdict, source) {
+  return function open(row, verdict, source, fromKeyboard) {
     opener = source;
+    keyboard = fromKeyboard;
     const close = createElement('button', 'kort-luk', 'Luk');
     close.type = 'button';
     close.addEventListener('click', () => dialog.close());
@@ -58,7 +66,8 @@ export function createCard(dialog) {
       ),
       places,
     );
+    if (!keyboard) document.activeElement?.blur();
     if (!dialog.open) dialog.showModal();
-    close.focus();
+    (keyboard ? close : dialog).focus();
   };
 }

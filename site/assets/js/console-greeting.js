@@ -12,7 +12,7 @@ export function setupConsoleGreeting() {
   );
   console.log('%cHej udvikler.', 'font:700 18px system-ui,sans-serif;color:#2B1D14');
   const sider = [
-    ['/', 'forsiden og Bollebyen'],
+    ['/', 'Bollebyen'],
     ['/kort', 'Bollekortet'],
     ['/boersen', 'Bollebørsen'],
     ['/galaksen', 'Bollegalaksen'],

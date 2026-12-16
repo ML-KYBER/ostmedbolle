@@ -1202,8 +1202,8 @@ footer.stil .motto {
   border-radius: 0.7rem;
 }
 .nm:focus {
-  outline: 3px solid var(--cheese);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--orange);
 }
 .nm::placeholder {
   color: rgba(43, 29, 20, 0.25);

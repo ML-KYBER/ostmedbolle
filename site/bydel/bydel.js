@@ -16,7 +16,7 @@ const verdicts = pickVerdicts(rows);
 const openCard = createCard($('bydelskort'));
 
 $('lead').textContent = leaderText(rows);
-createTable($('tavle'), $('sortering'), rows, (row, source) =>
-  openCard(row, verdicts.get(row.name), source),
+createTable($('tavle'), $('sortering'), rows, (row, source, fromKeyboard) =>
+  openCard(row, verdicts.get(row.name), source, fromKeyboard),
 );
 createHeadToHead($('mod'), rows);

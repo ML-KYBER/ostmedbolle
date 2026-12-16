@@ -320,6 +320,9 @@ th[aria-sort='descending'] .sort-pil::after {
 .dark .bydelskort::backdrop {
   background: rgba(8, 12, 26, 0.7);
 }
+.bydelskort:focus {
+  outline: none;
+}
 .kort-hoved {
   display: flex;
   align-items: center;

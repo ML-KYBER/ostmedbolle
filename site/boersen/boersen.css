@@ -280,6 +280,9 @@ input {
 .dark .hjaelpekort::backdrop {
   background: rgba(8, 12, 26, 0.7);
 }
+.hjaelpekort:focus {
+  outline: none;
+}
 .hjaelp-luk {
   float: right;
   margin-left: 0.8rem;
@@ -370,6 +373,10 @@ h3 {
 .soeg::placeholder {
   color: var(--ink-soft);
   opacity: 1;
+}
+.soeg:focus-visible {
+  outline: none;
+  border-color: var(--orange);
 }
 .antal {
   font-size: 0.9rem;

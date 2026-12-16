@@ -80,8 +80,8 @@
   opacity: 0.6;
 }
 .nyhed input:is([type='email'], [type='text']):focus {
-  outline: 3px solid var(--cheese);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--orange);
 }
 .nyhed-ja {
   display: grid;

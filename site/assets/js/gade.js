@@ -19,6 +19,7 @@ const doorShare = stop =>
 let town = null;
 
 export const walkTo = index => town?.walkTo(index);
+export const halt = () => town?.halt();
 export const currentStop = () => (town ? town.currentStop() : -1);
 export const stopAnchors = () => (town ? town.stopAnchors() : []);
 export const showRooms = () => (town ? town.showRooms() : Promise.resolve());
@@ -66,6 +67,8 @@ export function setupGade(section) {
   const land = list.querySelector('.skygge');
   const dusk = section.querySelector('.skumring');
   let friendSpan = null;
+  const npcs = [...list.querySelectorAll('li > .npc')];
+  let npcSpans = [];
   const calm = reduced.matches;
   const blocked = () => busyTown(section);
   let anchors = [];
@@ -133,6 +136,13 @@ export function setupGade(section) {
       const shift = strip.scrollLeft - stripLeft;
       friendSpan = [box.left + shift, box.right + shift];
     }
+    npcSpans = npcs.flatMap(npc => {
+      const index = links.indexOf(npc.parentElement.querySelector('.uk'));
+      if (index < 0) return [];
+      const box = npc.getBoundingClientRect();
+      const shift = strip.scrollLeft - stripLeft;
+      return [{ index, span: [box.left + shift, box.right + shift] }];
+    });
   };
 
   const render = () => {
@@ -379,7 +389,10 @@ export function setupGade(section) {
       maxScroll,
       home,
       calm,
-      friends: friendSpan ? [{ index: links.indexOf(friend), span: friendSpan }] : [],
+      friends: [
+        ...(friendSpan ? [{ index: links.indexOf(friend), span: friendSpan }] : []),
+        ...npcSpans,
+      ],
     });
   const keepProps = () => {
     spread();
@@ -413,6 +426,13 @@ export function setupGade(section) {
 
   town = {
     walkTo: i => goTo(i),
+    halt: () => {
+      if (calm) return;
+      hold = 0;
+      dragging = false;
+      target = clamp(p + v * 0.1, low(), high());
+      run();
+    },
     currentStop: () => current,
     stopAnchors: () => [...anchors],
     showRooms: () => lightRooms(rooms, calm),
