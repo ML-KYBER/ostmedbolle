@@ -138,6 +138,40 @@ button {
 .tegn-knap[aria-pressed='true'] .tegn-navn {
   color: var(--up);
 }
+.tegn-prikker {
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-bottom: 0.9rem;
+}
+.tegn-prikker:empty {
+  display: none;
+}
+.tegn-prikker i {
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.tegn-prikker .aktiv {
+  background: var(--cheese);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+@media (pointer: coarse) {
+  .tegn {
+    scrollbar-width: none;
+  }
+  .tegn::-webkit-scrollbar {
+    display: none;
+  }
+  .tegn-prikker {
+    margin-top: -0.6rem;
+  }
+}
 .horo {
   position: relative;
   max-width: 34rem;
@@ -333,6 +367,9 @@ button {
     -webkit-mask-image: none;
     mask-image: none;
   }
+  .tegn-prikker {
+    display: none;
+  }
   .tegn-knap {
     width: auto;
   }
@@ -375,6 +412,7 @@ button {
 }
 @media (prefers-reduced-motion: reduce) {
   .tegn-knap svg,
+  .tegn-prikker i,
   .knap {
     transition: none;
   }
