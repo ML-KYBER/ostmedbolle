@@ -2739,12 +2739,6 @@ html.kort .logo {
   #sange:modal .track span {
     font-size: 0.95rem;
   }
-  .plist:modal .seek {
-    margin-left: 4.8rem;
-  }
-  .plist:modal .times {
-    margin-left: 4.8rem;
-  }
   #sange:modal #sang {
     grid-template-columns: auto 1fr;
     justify-items: stretch;
@@ -3388,14 +3382,24 @@ html.kort .logo {
   outline: none;
 }
 .privat h3 {
-  margin: 1.6rem 0 0.3rem;
+  margin: 2.25rem 0 0.5rem;
   font-size: 1.0625rem;
   line-height: 1.3;
   color: var(--ink);
 }
+.privat .tekst > h3:first-child {
+  margin-top: 1.6rem;
+}
 .privat p {
   max-width: none;
   color: var(--ink);
+}
+.privat .tekst p {
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.privat .tekst p + p {
+  margin-top: 0.9em;
 }
 .privat .ingress {
   margin-top: 1.1rem;
