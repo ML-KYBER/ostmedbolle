@@ -105,6 +105,11 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
           spot = find(positions, slot.high ? LOW : HIGH);
           if (spot) slot.high = !slot.high;
         }
+        if (!spot) {
+          const wide = sweep(from - unit * 0.6, to + unit * 0.6, (from + to) / 2);
+          spot = find(wide, [...HIGH, ...LOW]);
+        }
+        if (!spot) spot = { at: positions[0], lift: (slot.high ? HIGH : LOW)[0] };
       }
       slot.spot = spot;
     }

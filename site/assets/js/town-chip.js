@@ -1,5 +1,7 @@
 import { walkTo, currentStop } from './gade.js';
 import { storage } from './utils.js';
+import { giveFocus } from './quiet-focus.js';
+import { fadeWhenScrolls } from './scroll-fade.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const FEST = 'bmo-by-fest';
@@ -101,6 +103,7 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
   });
   const tally = make('p', 'by-ialt');
   card.append(heading, items, tally);
+  const updateFade = fadeWhenScrolls(card);
   wrap.append(chip, line, card);
   section.append(wrap);
 
@@ -167,10 +170,19 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
       particles.burst(at.left + at.width / 2, at.top + at.height * 0.7);
     }
   };
+  let waiting = 0;
+  const cardOpen = () =>
+    document.querySelector('dialog:modal, #nyhed:not([hidden]), #privat:not([hidden]), .dialogue');
   const celebrate = () => {
     const fest = readFest();
     const [count, total] = cheeseNow;
     const everything = buildings.length > 0 && buildings.every(buildingVisited);
+    const owed = (everything && !fest.by) || (total > 0 && count >= total && !fest.ost);
+    if (owed && cardOpen()) {
+      clearTimeout(waiting);
+      waiting = setTimeout(celebrate, 700);
+      return;
+    }
     if (everything && !fest.by) {
       fest.by = 1;
       storage.set(FEST, JSON.stringify(fest));
@@ -184,6 +196,7 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
   };
 
   let opened = false;
+  let byKeyboard = false;
   const close = (back = true) => {
     if (!opened) return;
     opened = false;
@@ -191,19 +204,24 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
     chip.setAttribute('aria-expanded', 'false');
     section.classList.remove('spil-kort');
     const inside = card.contains(document.activeElement);
-    if (back && inside) chip.focus({ preventScroll: true });
+    if (back && inside) giveFocus(chip, byKeyboard);
   };
   const open = () => {
     refresh();
     opened = true;
     card.hidden = false;
+    updateFade();
     chip.setAttribute('aria-expanded', 'true');
     section.classList.add('spil-kort');
     const here = entries[currentStop()] || entries[currentStop() - 1] || entries[0];
-    here.button.focus({ preventScroll: true });
+    giveFocus(here.button, byKeyboard);
     here.li.scrollIntoView?.({ block: 'nearest' });
   };
-  chip.addEventListener('click', () => (opened ? close() : open()));
+  chip.addEventListener('click', event => {
+    byKeyboard = event.detail === 0;
+    if (opened) close();
+    else open();
+  });
   items.addEventListener('click', event => {
     const button = event.target.closest('.by-sted');
     if (!button) return;
@@ -212,6 +230,7 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
     walkTo(index);
   });
   const onKey = event => {
+    if (event.key === 'Tab' && opened) byKeyboard = true;
     if (event.key !== 'Escape' || !opened) return;
     event.preventDefault();
     event.stopPropagation();
@@ -239,6 +258,7 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
     say,
     refresh,
     dispose() {
+      clearTimeout(waiting);
       removeEventListener('keydown', onKey, true);
       document.removeEventListener('pointerdown', onOutside, true);
       watcher.disconnect();

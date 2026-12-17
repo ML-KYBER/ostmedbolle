@@ -131,8 +131,8 @@ a {
   position: relative;
   display: grid;
   place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.5rem;
+  height: 2.5rem;
   padding: 0;
   color: var(--fg);
   background: color-mix(in srgb, var(--bg) 70%, transparent);
@@ -321,7 +321,7 @@ a {
   text-align: center;
 }
 .podie b {
-  font-size: 4.6cqw;
+  font-size: 4.2cqw;
   line-height: 1.1;
   margin-bottom: 1.2cqh;
 }

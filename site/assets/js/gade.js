@@ -312,7 +312,7 @@ export function setupGade(section) {
     'scroll',
     () => {
       const now = strip.scrollLeft;
-      if (Math.abs(now - written) < 1.5) return;
+      if (Math.abs(now - written) < (calm ? 16 : 1.5)) return;
       sx = written = now;
       p = sx + ox;
       v = 0;

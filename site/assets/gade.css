@@ -1108,6 +1108,18 @@ html.dark:not(.dawn) .gade .borg::after {
   color: var(--blaek);
   pointer-events: none;
 }
+.gade .borg-banner {
+  transition: opacity 0.4s;
+}
+.gade .borg-banner:not(.klar) {
+  opacity: 0;
+  animation: borg-banner-ind 0.4s 4s forwards;
+}
+@keyframes borg-banner-ind {
+  to {
+    opacity: 1;
+  }
+}
 .gade .borg-banner .prik {
   flex: none;
   width: 0.6em;
@@ -1568,6 +1580,33 @@ html.dark:not(.dawn) .gade-himmel .skumring {
   .gade-pil svg {
     width: 1.1rem;
     height: 1.1rem;
+  }
+}
+@media (max-height: 28rem) {
+  .gade {
+    --krone: 7.5rem;
+    --w: max(168px, calc((100svh - var(--jord) - var(--krone)) * 0.4324));
+    --bw: max(
+      min(calc(var(--w) * 3.6), calc((100svh - var(--jord) - var(--krone)) / 0.7917)),
+      11rem
+    );
+  }
+  .gade .borg-banner {
+    display: none;
+  }
+  .gade .hus span {
+    padding-block: 0.12em;
+    line-height: 1.12;
+  }
+  .gade .port::before,
+  .gade .skygge-port::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    translate: -50% 0;
   }
 }
 @media (max-width: 23.75rem) {

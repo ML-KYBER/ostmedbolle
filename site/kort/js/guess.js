@@ -3,6 +3,7 @@ import {
   createReturnButton,
   deselectPlace,
   flyToPlace,
+  keyboardUsed,
   openSheet,
   replaceSheetContent,
   setAddress,
@@ -51,6 +52,7 @@ let game = null,
   answer = null,
   countdownTimer = 0,
   justAdded = false,
+  pressing = false,
   closeSuggestions = null,
   escapeHandlerInstalled = false;
 
@@ -157,7 +159,8 @@ const buildForm = onPick => {
   list.setAttribute('aria-label', 'Forslag');
   list.hidden = none.hidden = true;
   let matches = [],
-    active = -1;
+    active = -1,
+    enterPressed = false;
   const paint = () => {
     list.replaceChildren(
       ...matches.map((place, i) => {
@@ -167,7 +170,7 @@ const buildForm = onPick => {
         option.setAttribute('aria-selected', String(i === active));
         option.append(createElement('b', null, place.navn), createElement('small', null, place.by));
         option.addEventListener('mousedown', e => e.preventDefault());
-        option.addEventListener('click', () => onPick(place));
+        option.addEventListener('click', () => onPick(place, false));
         return option;
       }),
     );
@@ -206,8 +209,11 @@ const buildForm = onPick => {
   };
   closeSuggestions = closeList;
   input.addEventListener('input', update);
-  input.addEventListener('blur', closeList);
+  input.addEventListener('blur', () => {
+    if (!pressing) closeList();
+  });
   input.addEventListener('keydown', e => {
+    enterPressed = e.key === 'Enter';
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     if (!matches.length) return;
     e.preventDefault();
@@ -218,7 +224,8 @@ const buildForm = onPick => {
   form.addEventListener('submit', e => {
     e.preventDefault();
     const place = matches[Math.max(active, 0)];
-    if (place) onPick(place);
+    if (place) onPick(place, enterPressed || keyboardUsed());
+    enterPressed = false;
   });
   row.append(input, submit);
   form.append(row, list, none);
@@ -277,7 +284,7 @@ const finish = won => {
   save();
 };
 
-const pick = place => {
+const pick = (place, viaKeyboard) => {
   const shownDay = game.day;
   loadGame();
   if (game.day !== shownDay) return render();
@@ -287,7 +294,7 @@ const pick = place => {
   if (place.slug === answer.slug) finish(true);
   else if (game.guesses.length >= MAX_GUESSES) finish(false);
   else save();
-  render(true);
+  render(true, viaKeyboard);
   if (game.done) flyToPlace(answer, 'fly');
 };
 
@@ -339,22 +346,36 @@ const render = (afterGuess = false, fromKeyboard = false) => {
   if (form && (afterGuess ? finePointer.matches : finePointer.matches || fromKeyboard))
     form.input.focus({ preventScroll: true });
   else if (afterGuess && game.done) {
-    const answerName = section.querySelector('.gaet-svar-navn');
-    answerName.tabIndex = -1;
-    answerName.focus({ preventScroll: true });
-  } else if (fromKeyboard) title.focus({ preventScroll: true });
+    if (fromKeyboard) {
+      const answerName = section.querySelector('.gaet-svar-navn');
+      answerName.tabIndex = -1;
+      answerName.focus({ preventScroll: true });
+    }
+  } else if (fromKeyboard && !afterGuess) title.focus({ preventScroll: true });
 };
 
 const installEscapeHandler = () => {
   if (escapeHandlerInstalled) return;
   escapeHandlerInstalled = true;
+  addEventListener('pointerdown', () => (pressing = true), true);
+  for (const type of ['pointerup', 'pointercancel'])
+    addEventListener(
+      type,
+      () => {
+        pressing = false;
+        setTimeout(() => {
+          if (!document.activeElement?.matches('.gaet-input')) closeSuggestions?.();
+        }, 0);
+      },
+      true,
+    );
   addEventListener(
     'keydown',
     e => {
       if (e.key !== 'Escape' || state.view !== 'gaet') return;
       e.stopPropagation();
       if (closeSuggestions?.()) return;
-      actions.openMore(true);
+      actions.openMore(keyboardUsed());
     },
     true,
   );

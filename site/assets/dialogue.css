@@ -52,6 +52,21 @@ html.dark .dialogue {
 .dialogue:focus {
   outline: none;
 }
+html:has(.dialogue:not(.ud)) .gade-pil {
+  opacity: 0;
+  visibility: hidden;
+}
+html.dialog-fod footer {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.dialog-fod footer {
+    transition:
+      opacity 0.1s,
+      visibility 0.1s;
+  }
+}
 .dialogue.vent {
   opacity: 0;
   translate: 0 2rem;
@@ -106,6 +121,9 @@ html.dark .dialogue {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+.dialogue-krop.en-linje {
+  min-height: 0;
+}
 .dialogue .dialogue-titel {
   margin: 0 0 0.2rem;
   color: var(--d-titel);
@@ -153,6 +171,7 @@ html.dark .dialogue {
 }
 .dialogue-knap {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   justify-content: center;
   min-height: 2.9rem;

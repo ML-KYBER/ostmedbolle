@@ -1,7 +1,7 @@
 import { openDialogue } from './dialogue.js';
+import { state } from './state.js';
 import {
   answerConsent,
-  consentCalm,
   consentChoice,
   consentWords,
   holdConsent,
@@ -20,8 +20,11 @@ let asking = null;
 function waitForPolicy(box) {
   box.aside(true);
   const poll = () => {
-    if (consentCalm()) box.aside(false);
-    else setTimeout(poll, POLICY_POLL_MS);
+    if (state.privacyOpen || document.documentElement.classList.contains('privat-ind'))
+      return setTimeout(poll, POLICY_POLL_MS);
+    const given = consentChoice();
+    if (given) box.close(given);
+    else box.aside(false);
   };
   setTimeout(poll, POLICY_POLL_MS);
 }

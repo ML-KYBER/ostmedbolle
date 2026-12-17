@@ -109,6 +109,9 @@ button {
   padding: 0 0.2rem 1rem;
   list-style: none;
 }
+.kalender:empty {
+  min-height: 100vh;
+}
 @media (min-width: 46rem) {
   .kalender {
     grid-template-columns: repeat(6, minmax(0, 1fr));

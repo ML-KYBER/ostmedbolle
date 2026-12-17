@@ -186,6 +186,22 @@ export const createCameraControls = ({
     if (still) snap();
   };
 
+  const snapshot = () => ({
+    target: goal.target.clone(),
+    theta: goal.theta,
+    phi: goal.phi,
+    distance: goal.distance,
+  });
+
+  const restore = view => {
+    stopFollowing();
+    goal.target.copy(view.target);
+    goal.theta = state.theta + wrapAngle(view.theta - state.theta);
+    goal.phi = view.phi;
+    goal.distance = view.distance;
+    if (still) snap();
+  };
+
   const snap = () => {
     state.target.copy(goal.target);
     state.theta = goal.theta;
@@ -220,5 +236,19 @@ export const createCameraControls = ({
     place();
   };
 
-  return { start, update, moving, flyTo, follow, stopFollowing, overview, turn, zoom, state, goal };
+  return {
+    start,
+    update,
+    moving,
+    flyTo,
+    follow,
+    stopFollowing,
+    overview,
+    snapshot,
+    restore,
+    turn,
+    zoom,
+    state,
+    goal,
+  };
 };

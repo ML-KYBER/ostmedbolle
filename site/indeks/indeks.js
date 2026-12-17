@@ -546,13 +546,15 @@ $('femmere').replaceChildren(
     const li = el('li'),
       a = el('a'),
       img = el('img'),
-      navn = el('span');
+      navn = el('span'),
+      sted = el('small', null, `${b.by}, `);
     a.href = `../kort/#${b.slug}`;
     img.src = `../assets/bun-${(i % 6) + 1}.svg`;
     img.alt = '';
     img.width = 42;
     img.height = 30;
-    navn.append(el('b', null, b.navn), el('small', null, `${b.by}, ${dato(b.dato)}`));
+    sted.append(el('time', null, dato(b.dato)));
+    navn.append(el('b', null, b.navn), sted);
     a.append(img, navn, el('em', null, komma(b.bmo)), el('strong', null, kr(b.pris)));
     li.append(a);
     return li;

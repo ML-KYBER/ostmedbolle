@@ -51,7 +51,7 @@ const closeMenu = () => {
   if (menu.contains(document.activeElement)) {
     if (keyboardUse) button.focus({ preventScroll: true });
     else document.activeElement.blur();
-  }
+  } else if (!keyboardUse && document.activeElement === button) button.blur();
   if (reducedMotion.matches) menu.hidden = true;
   else closeTimer = setTimeout(() => (menu.hidden = true), 220);
 };

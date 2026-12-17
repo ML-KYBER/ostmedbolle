@@ -3,6 +3,7 @@ import { hideUserMarker, showUserMarker } from './map.js';
 import {
   createReturnButton,
   deselectPlace,
+  keyboardUsed,
   openSheet,
   replaceSheetContent,
   resizeSheetAround,
@@ -264,7 +265,7 @@ const installEscapeHandler = () => {
       if (e.key !== 'Escape' || state.view !== 'spoerg') return;
       e.stopPropagation();
       if (document.activeElement === parts.input && parts.input.value) clearQuestion();
-      else actions.openMore(true);
+      else actions.openMore(keyboardUsed());
     },
     true,
   );

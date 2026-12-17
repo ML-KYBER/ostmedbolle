@@ -1,3 +1,5 @@
+import { giveFocus, openedByKeyboard } from './quiet-focus.js';
+
 const STYLE = '/assets/dialogue.css?v=4';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const LONG_LABEL = 11;
@@ -142,6 +144,33 @@ function build(dialogue) {
   return box;
 }
 
+function fitLine(body) {
+  const text = body.querySelector('.dialogue-tekst');
+  const oneLine = text.offsetHeight < 1.5 * parseFloat(getComputedStyle(text).lineHeight);
+  body.classList.toggle('en-linje', oneLine && !body.querySelector('.dialogue-titel'));
+}
+
+function dodgeFooter(box) {
+  const parts = [...(document.querySelector('footer')?.children ?? [])];
+  const mine = box.getBoundingClientRect();
+  const covered = parts.some(part => {
+    const rect = part.getBoundingClientRect();
+    return (
+      rect.width > 0 &&
+      rect.left < mine.right &&
+      rect.right > mine.left &&
+      rect.top < mine.bottom &&
+      rect.bottom > mine.top
+    );
+  });
+  document.documentElement.classList.toggle('dialog-fod', covered);
+}
+
+function fitChoices(box) {
+  const row = box.querySelector('.dialogue-valg');
+  if (row && row.scrollWidth > row.clientWidth + 1) box.classList.add('lang');
+}
+
 function markScroll(body) {
   body.classList.toggle('rulle', body.scrollHeight - body.scrollTop - body.clientHeight > 4);
 }
@@ -153,6 +182,7 @@ function onKey(event) {
     event.preventDefault();
     return close(dialogue, null);
   }
+  if (event.key === 'Tab') dialogue.keyboard = true;
   if (modifier(event) || event.key === 'Tab') return;
   if (dialogue.options.autoClose) return close(dialogue, null);
   dialogue.finishTyping?.();
@@ -176,14 +206,25 @@ async function start(dialogue) {
   dialogue.portrait = Boolean(wanted) && symbol;
   const box = build(dialogue);
   document.body.append(box);
+  dodgeFooter(box);
   document.addEventListener('keydown', onKey);
   document.addEventListener('pointerdown', onPointer, true);
   box.focus({ preventScroll: true });
+  fitLine(dialogue.body);
+  fitChoices(box);
   markScroll(dialogue.body);
-  addEventListener('resize', (dialogue.refit = () => markScroll(dialogue.body)));
+  addEventListener(
+    'resize',
+    (dialogue.refit = () => {
+      fitChoices(box);
+      fitLine(dialogue.body);
+      markScroll(dialogue.body);
+    }),
+  );
   document.dispatchEvent(new CustomEvent('dialogue:open', { detail: { element: box } }));
   dialogue.watch = new ResizeObserver(() => {
     markScroll(dialogue.body);
+    dodgeFooter(box);
     document.dispatchEvent(new CustomEvent('dialogue:resize', { detail: { element: box } }));
   });
   dialogue.watch.observe(box);
@@ -208,13 +249,14 @@ function close(dialogue, value) {
     const wait = reduced() ? 0 : LEAVE_MS;
     box.classList.add('ud');
     box.inert = true;
+    document.documentElement.classList.remove('dialog-fod');
     leaving = new Promise(resolve =>
       setTimeout(() => {
         box.remove();
         resolve();
       }, wait),
     );
-    if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
+    if (opener?.isConnected && opener !== document.body) giveFocus(opener, dialogue.keyboard);
     dialogue.watch?.disconnect();
     document.dispatchEvent(new CustomEvent('dialogue:close', { detail: { element: box } }));
   }
@@ -225,7 +267,14 @@ export const dialogueOpen = () => Boolean(current?.box);
 
 export function openDialogue(options) {
   current && close(current, null);
-  const dialogue = { options, done: false, opener: document.activeElement, aside: false };
+  const opener = document.activeElement;
+  const dialogue = {
+    options,
+    done: false,
+    opener,
+    aside: false,
+    keyboard: openedByKeyboard(opener),
+  };
   const promise = new Promise(resolve => (dialogue.settle = resolve));
   current = dialogue;
   start(dialogue);

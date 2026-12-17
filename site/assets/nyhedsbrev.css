@@ -83,6 +83,17 @@
   outline: none;
   border-color: var(--orange);
 }
+.nyhed-adresse {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.nyhed-ja span {
+  text-wrap: balance;
+}
 .nyhed-ja {
   display: grid;
   grid-template-columns: auto 1fr;

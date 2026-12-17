@@ -144,6 +144,16 @@
   }
 }
 
+@keyframes by-chip-ind {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .by-chip-vaerk {
+    animation: by-chip-ind 0.6s ease-out backwards;
+  }
+}
 .by-chip-vaerk {
   position: absolute;
   top: calc(var(--kant-top) + var(--logo) + 1rem);
@@ -252,6 +262,7 @@
   translate: 0 0;
 }
 .by-kort {
+  --rul-bund: var(--papir);
   position: absolute;
   top: calc(100% + 0.5rem);
   left: calc(50% - min(10rem, 50vw - 1rem));
@@ -490,6 +501,15 @@
   .by-kort {
     left: calc(50% - min(10rem, 50vw - 0.75rem));
     width: min(20rem, calc(100vw - 1.5rem));
+  }
+}
+@media (max-height: 28rem) {
+  .by-kort {
+    max-height: calc(100svh - var(--kant-top) - var(--logo) - 4.6rem - env(safe-area-inset-bottom));
+  }
+  :root:has(.by-kort:not([hidden])) footer {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 @media (max-width: 24.37rem) {

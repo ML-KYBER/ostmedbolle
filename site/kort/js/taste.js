@@ -2,6 +2,7 @@ import { steder } from './place-data.js';
 import {
   createReturnButton,
   deselectPlace,
+  keyboardUsed,
   openSheet,
   replaceSheetContent,
   setAddress,
@@ -164,7 +165,7 @@ const installEscapeHandler = () => {
     e => {
       if (e.key !== 'Escape' || state.view !== 'smag') return;
       e.stopPropagation();
-      actions.openMore(true);
+      actions.openMore(keyboardUsed());
     },
     true,
   );

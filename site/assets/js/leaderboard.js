@@ -77,6 +77,18 @@ export function loadBoard() {
     });
 }
 
+const CANNOT_SAVE = [
+  'score',
+  'hurtig',
+  'pause',
+  'token',
+  'offline',
+  'sen',
+  'pauser',
+  'lang',
+  'version',
+];
+
 const cleanName = value =>
   value
     .toUpperCase()
@@ -116,6 +128,7 @@ export function setupLeaderboard() {
         renderBoard();
       })
       .catch(err => {
+        if (CANNOT_SAVE.includes(err.code)) scoreForm.hidden = true;
         showSaved(
           {
             name: 'De bogstaver går ikke. Prøv nogle andre.',

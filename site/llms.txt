@@ -36,12 +36,13 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - A first visit opens on the welcome: the round logo large in the sky, "Bollebyen" under it with its letters bobbing, and a hint to scroll on a computer or swipe on a phone. A wheel turn, a swipe, Enter, Space or an arrow key begins. The logo lifts into the town's crest, the Bollenaut walks in from the left to a striped barrier, and Tælleren, a bun with a clipboard, asks the counting question in a game dialogue box (see Visitor statistics). The barrier lifts, and he walks on to the castle gate while the town rises behind him.
 - At the gate the herald asks once: into the map, or see the town first ("Til kortet" or "Se byen"). "Se byen" lights the castle's three room doors one by one.
 - A returning visitor skips all of this and stands where they left, and so does a visitor coming from another page of the site.
-- Walking: arrow keys, A and D, the wheel, a swipe, the two arrow buttons, or a click on a building. Space, W or Arrow up jump, as does a swipe up on a phone: an arc of about half a second with squash and stretch. Enter or Arrow down steps into the lit building, and on computers a small "Enter" hint sits by its door.
+- Walking: arrow keys, A and D, the wheel, a swipe, the two arrow buttons, or a click on a building. The walk is free, not locked to the buildings: holding a key keeps him going, a tap takes him about one building on, a swipe carries on with a speed limit, and a run to a far building takes at most two seconds. Space, W or Arrow up jump, as does a swipe up on a phone: an arc of about half a second with squash and stretch. Enter or Arrow down steps into the lit building, and on computers a small "Enter" hint sits by its door.
 - Cheese slices hang over the street, some only reachable with a jump: 12 on a computer, 10 on a phone. A chip under the logo counts the places visited and the cheese taken, and opens a list of every place in town. Seeing the whole town and taking all the cheese each give a small celebration, once. All of it stays in the browser.
 - Bolleborgen is three houses wide and the tallest building in town, with its own garden beside it. The gate leads into the map. A banner carries a live line with how many of the reviewed places are open right now (the map's opening hours, in Copenhagen time), and a flag carries the "Stem!" sticker for the monthly vote.
 - Each roof comes alive while the Bollenaut stands at its building: Bolleteket's record spins and its lights sweep, Kasinoet's reels roll and land, Bollebørsen's clock hands spin, Bollegalaksen's telescope sweeps, chimneys smoke and flags wave. When he walks on, a loop finishes its round, so nothing stops mid-move.
 - Bolleteket opens the playlist and Kasinoet the games, each as a popup card. Kasinoet's sign says "Ingen indsats, ingen gevinster": the games are free and give points only.
 - In the park the fountain runs while you are there, pigeons hop in, and Holger, an old bun on the bench, greets newcomers and gives a tip on every tap or Enter.
+- Two more people speak once each on the first walk: Lulu, outside Bolleteket, invites the visitor in to the music, and Vogteren, in Skyggelandet, explains that the gate ahead leads to the admin area and offers to turn back.
 - Kiosken opens the newsletter card.
 - Past Kiosken, Skyggelandet: dusk falls over the sky while the Bollenaut crosses it at a slower walk, and the land and Skyggeborgen come alive at the gate. Skyggeborgen is not one of the town's twelve places.
 - The dark mode switch turns the street from day to night: the sun sets, the moon rises and the windows and lamps light up. Going light, the windows stay lit into dawn and the lamps go out one by one. Snow falls from December to February, December adds Christmas lights, and the street dresses up for New Year's Eve, fastelavn, Easter and Sankt Hans.
@@ -166,6 +167,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - A make-believe stock exchange for the places Bolle med Ost has visited: 107 tickers with a price, a change since the last visit, sectors by district, a ticker tape, a status pill that says whether the exchange is open (places that are open right now trade) and a bell that can be rung, with sound only after a tap. No real money is involved.
 - Four charts: the price of a bun against bread prices in Denmark (both set to 100 in the first half of 2022), a value map of price against score, the district race, and places visited twice. Each has a table view.
 - Data: Bolle med Ost's own visits, and Danmarks Statistik's consumer price table PRIS01, series "Brød og bagværk", fetched once when the site is built. "Kilde: Danmarks Statistik" is shown beside it.
+- A "Hjælp" button next to the pause button opens a card that explains the exchange: when it is open, what kurs, pris, kr pr. point, ændring, Folket and sektor mean, and how to sort, search, pause and see the charts as tables.
 
 ## Bollegalaksen
 
@@ -220,6 +222,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Nyhedsbrev: the newsletter list (time, first name, address), read-only and behind the same login. The unsubscribe codes never leave the server.
 - Sikkerhed: eight protections, each with a live check that turns green, grey or red, and the full Logbog with filters. The login page lists the same eight rows.
 - An admin CLI over SSH handles invites, members and passkeys, key rotation, the data import, sealed backups, a self-test and checks of the Logbog and the published file.
+- The login page shows the portal to visitors who can't sign in: "Se, hvad Studio kan" opens thirteen screens drawn with the app's own components and invented data, from the first step of a review to the export, with keys, swipe, dots and a list to get around. It loads on click and never calls the server.
 
 ## BMO Studio: security engineering
 
@@ -272,7 +275,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The disco never flashes more than twice a second.
 - Keyboard: every game and the town play with keys, the seek bar is a slider, Escape closes every menu, and focus returns to the button that opened a panel after keyboard use. A tap or click leaves no stray focus ring.
 - Screen readers: the page keeps its heading for screen readers, split letters are hidden behind the whole word, the dialogue boxes are labelled dialogs whose full text is in the page at once (the typing is only how it looks), icon buttons are labelled, toggles use `aria-pressed` and `aria-expanded`, results are announced through live regions, and memory cards name their motif. Every page sets its language.
-- Phones: page text is at least 13.6 px, tap targets 44 px and Studio's fields 16 px so iOS doesn't zoom. The audits check text contrast, and Studio's in both themes.
+- Phones: page text is at least 13.6 px, buttons are about 44 px high, filter chips 32 px, and Studio's fields use 16 px text so iOS doesn't zoom. The audits check text contrast, and Studio's in both themes.
 
 ## Performance
 

@@ -52,7 +52,8 @@ let calmFor = 0,
   leaveCode = '',
   closeTimer = 0,
   autoWanted = false,
-  keyboardUse = false;
+  keyboardUse = false,
+  opener = mailButton;
 
 const seenThisSession = () => {
   try {
@@ -136,6 +137,7 @@ const open = (view, byUser) => {
   clearTimeout(closeTimer);
   autoWanted = false;
   keyboardUse = false;
+  opener = mailButton;
   markSeen();
   show(view);
   card.classList.remove('ud', 'vent', 'fejl');
@@ -152,7 +154,7 @@ const close = () => {
   if (card.hidden || card.classList.contains('ud')) return;
   mailButton.setAttribute('aria-expanded', 'false');
   if (card.contains(document.activeElement)) {
-    if (keyboardUse) mailButton.focus({ preventScroll: true });
+    if (keyboardUse) (opener.isConnected ? opener : mailButton).focus({ preventScroll: true });
     else document.activeElement.blur();
   }
   const finish = () => {
@@ -200,10 +202,19 @@ const signUp = async () => {
   try {
     const result = await submitWithProof({ action: 'tilmeld', navn: name, email, ja: true }, API);
     storage.set(JOINED, '1');
-    answerText.textContent =
-      result.post === false
-        ? 'Vi kunne ikke sende bekræftelsen lige nu, men du er skrevet op. Du behøver ikke gøre mere.'
-        : `Vi har sendt en bekræftelse til ${email}. Nyhedsbrevet er ikke koblet til endnu, så der kommer først mere, når det er klar.`;
+    if (result.post === false)
+      answerText.textContent =
+        'Vi kunne ikke sende bekræftelsen lige nu, men du er skrevet op. Du behøver ikke gøre mere.';
+    else {
+      const address = document.createElement('span');
+      address.className = 'nyhed-adresse';
+      address.textContent = `${email}.`;
+      answerText.replaceChildren(
+        'Vi har sendt en bekræftelse til ',
+        address,
+        ' Nyhedsbrevet er ikke koblet til endnu, så der kommer først mere, når det er klar.',
+      );
+    }
     form.reset();
     show('tak');
     heading.focus({ preventScroll: true });
@@ -241,6 +252,7 @@ export function setupNewsletter() {
   query('.h-kiosk')?.addEventListener('click', event => {
     if (!card.hidden) return;
     open('form', true);
+    opener = event.currentTarget;
     keyboardUse = !event.detail;
   });
   mailButton.addEventListener('click', event => {
@@ -268,9 +280,7 @@ export function setupNewsletter() {
   });
   card.addEventListener('keydown', event => {
     event.stopPropagation();
-    if (event.key !== 'Escape') return;
-    keyboardUse = true;
-    close();
+    if (event.key === 'Escape') close();
   });
   addEventListener(
     'keydown',

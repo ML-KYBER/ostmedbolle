@@ -24,6 +24,7 @@
   color: var(--ink-soft, #6b5a4c);
   font-size: 0.92rem;
   max-width: 42rem;
+  text-wrap: pretty;
 }
 .kurve-flade {
   min-width: 0;
@@ -171,7 +172,7 @@
 }
 .kurve-panelnet {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 12rem));
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 12rem));
   justify-content: start;
   gap: 1rem;
 }
@@ -194,6 +195,11 @@
 .kurve-tom {
   margin: 0;
   color: var(--ink-soft, #6b5a4c);
+}
+.kurve-tabel {
+  overflow-x: auto;
+  margin: -0.2rem;
+  padding: 0.2rem;
 }
 .kurve-tabel summary {
   cursor: pointer;

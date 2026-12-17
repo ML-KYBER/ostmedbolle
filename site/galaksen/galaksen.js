@@ -194,7 +194,11 @@ const start = () => {
     if (planet.instagram) review.href = planet.instagram;
   };
 
+  let viewBefore = null,
+    keyboardUse = false;
+
   const select = index => {
+    if (selected < 0) viewBefore = controls.snapshot();
     selected = index;
     const planet = planets[index];
     wrap.dataset.valgt = planet.slug;
@@ -559,7 +563,16 @@ const start = () => {
     stopTour();
     clearSelection();
     wrap.dataset.visning = 'fri';
-    if (hadFocus && opener) opener.focus({ preventScroll: true });
+    if (viewBefore) controls.restore(viewBefore);
+    viewBefore = null;
+    searchField.value = '';
+    suggestions.hidden = true;
+    if (hadFocus && opener && keyboardUse) opener.focus({ preventScroll: true });
+    nudge();
+  });
+  addEventListener('pointerdown', () => (keyboardUse = false), true);
+  addEventListener('keydown', event => {
+    if (event.key === 'Tab' || event.key === 'Enter') keyboardUse = true;
   });
   byId('til-solen').addEventListener('click', toSun);
   tourButton.addEventListener('click', () => (touring ? stopTour() : startTour()));

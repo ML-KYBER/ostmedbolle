@@ -52,7 +52,7 @@
 }
 .linje {
   display: grid;
-  grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr) 7rem;
+  grid-template-columns: min(10rem, 28%) minmax(0, 1fr) min(7rem, 28%);
   align-items: center;
   gap: 0.6rem;
   margin-top: 0.35rem;
@@ -87,6 +87,11 @@
   stroke: var(--ink);
   stroke-width: 2;
 }
+.mod-tabel {
+  overflow-x: auto;
+  margin: -0.2rem;
+  padding: 0.2rem;
+}
 .mod-tabel summary {
   font-weight: 700;
   cursor: pointer;
@@ -115,7 +120,7 @@
   margin-top: 1.2rem;
 }
 .del-tekst {
-  flex: 1 1 14rem;
+  flex: 1 1 min(14rem, 100%);
   font-size: 0.9rem;
   color: var(--ink-soft);
   overflow-wrap: anywhere;

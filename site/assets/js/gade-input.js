@@ -33,6 +33,11 @@ export function setupStreetInput(town) {
     { passive: false },
   );
 
+  const leaveStop = () => {
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && focused !== strip && strip.contains(focused))
+      focused.blur();
+  };
   let held = 0;
   let pressedAt = 0;
   const letKey = tap => {
@@ -50,6 +55,7 @@ export function setupStreetInput(town) {
     const direction = DIRECTIONS[key];
     if (direction) {
       event.preventDefault();
+      leaveStop();
       if (event.repeat) return;
       if (calm) return town.stepHouse(direction);
       held = direction;
@@ -57,6 +63,7 @@ export function setupStreetInput(town) {
       town.hold(direction);
     } else if (key === 'Home' || key === 'End') {
       event.preventDefault();
+      leaveStop();
       town.goTo(key === 'Home' ? 0 : town.last);
     } else if (key === 'ArrowDown' || (key === 'Enter' && !inside(event, 'a, button, summary'))) {
       event.preventDefault();

@@ -47,6 +47,7 @@ export function setupPirateVideo() {
       if (progress < 1) requestAnimationFrame(fadeVolume);
     };
     fadeVolume();
+    if (!byKeyboard && layer.contains(document.activeElement)) document.activeElement.blur();
     layer.classList.add('ud');
     setTimeout(() => {
       video.pause();

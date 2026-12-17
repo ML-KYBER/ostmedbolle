@@ -184,8 +184,13 @@ button {
 }
 .horo-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.9rem;
+}
+.horo-bun + * {
+  flex: 1 1 9rem;
+  min-width: 0;
 }
 .horo-bun svg {
   display: block;
@@ -201,7 +206,7 @@ button {
 }
 .horo-navn {
   font:
-    400 2.1rem/1.05 'Caveat Brush',
+    400 min(2.1rem, 11vw) / 1.05 'Caveat Brush',
     cursive;
   color: var(--orange-dark);
   overflow-wrap: anywhere;
@@ -227,7 +232,7 @@ button {
 }
 .fakta {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
+  grid-template-columns: min(6.5rem, 40%) minmax(0, 1fr);
   align-items: center;
   gap: 0.6rem;
   padding: 0.45rem 0.7rem;
@@ -415,5 +420,21 @@ button {
   .tegn-prikker i,
   .knap {
     transition: none;
+  }
+}
+.tegn:empty,
+.horo:empty,
+.horo:empty + .knapper {
+  visibility: hidden;
+}
+.tegn:empty {
+  min-height: 9.25rem;
+}
+.horo:empty {
+  min-height: 33rem;
+}
+@media (min-width: 32rem) {
+  .horo:empty {
+    min-height: 28.6rem;
   }
 }

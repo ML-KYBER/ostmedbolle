@@ -5,6 +5,7 @@ export function setupDoors({ list, links, houses, blocked, calm, light, goTo, cu
     const seen = visitedKeys();
     houses.forEach((item, i) => item.classList.toggle('besoegt', seen.includes(stopKey(links[i]))));
   };
+  let entered = -1;
   const remember = i => {
     markVisited(links[i]);
     saveSpot(i);
@@ -29,6 +30,7 @@ export function setupDoors({ list, links, houses, blocked, calm, light, goTo, cu
       link.getAttribute('href').startsWith('kort/') ||
       link.origin !== location.origin
     ) {
+      entered = -1;
       light(i);
       goTo(i, link.tagName !== 'BUTTON');
       return;
@@ -44,12 +46,17 @@ export function setupDoors({ list, links, houses, blocked, calm, light, goTo, cu
     )
       return;
     event.preventDefault();
+    entered = i;
     light(i);
     houses[i].classList.add('ind');
     setTimeout(() => location.assign(link.href), 360);
   });
-  addEventListener('pagehide', () => current() >= 0 && saveSpot(current()));
+  addEventListener('pagehide', () => {
+    const spot = entered >= 0 ? entered : current();
+    if (spot >= 0) saveSpot(spot);
+  });
   addEventListener('pageshow', event => {
+    entered = -1;
     if (event.persisted) houses.forEach(item => item.classList.remove('ind'));
   });
   return stamp;

@@ -21,10 +21,18 @@ const moreButtons = [query('#merek'), query('#merek-mobil')];
 
 const overlayViews = ['gaet', 'smag', 'spoerg'];
 let lastView = '',
-  opener = null;
+  opener = null,
+  keyboardUse = false;
+
+export const keyboardUsed = () => keyboardUse;
 
 export const returnFocus = from => {
   if (!overlayViews.includes(from)) return false;
+  if (!keyboardUse) {
+    opener = null;
+    document.activeElement?.blur();
+    return true;
+  }
   const visible = element => element?.isConnected && element.getClientRects().length > 0,
     dock = moreButtons.find(visible) ?? moreButtons[0],
     target = visible(opener) ? opener : dock;
@@ -211,11 +219,11 @@ export const prefetchVote = () => {
 };
 
 export const setupPanelClosing = () => {
-  let keyboardUse = false;
   query('#sted .x').addEventListener('click', closePanel);
   addEventListener('pointerdown', () => (keyboardUse = false), true);
   addEventListener('keydown', e => {
-    if (e.key === 'Tab') keyboardUse = true;
+    if (e.key === 'Tab' || (e.key === 'Enter' && !e.target.matches?.('input,textarea')))
+      keyboardUse = true;
     if (e.key !== 'Escape' || !state.view) return;
     const hadFocus = sheet.contains(document.activeElement);
     closePanel();

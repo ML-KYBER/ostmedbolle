@@ -196,7 +196,7 @@ const SLIDES = [
     fg: '#2B1D14',
     dur: 6500,
     lav: () => [
-      pynt(foerst.bun, 64, 62, 38, 8, 7),
+      pynt(foerst.bun, 60, 76, 36, 8, 7),
       T('p', 'lille', 'Det hele startede', 0),
       T('p', 'stor mellem', dato(foerst.dato), 1, -2),
       tekst(2, 'hos ', [foerst.navn], `, ${foerst.by}.`),
@@ -214,8 +214,8 @@ const SLIDES = [
     fg: '#2B1D14',
     dur: 6000,
     lav: () => [
-      pynt(2, 66, 8, 30, -14, 6),
-      pynt(3, -6, 70, 34, 12, 8),
+      pynt(2, 66, 14, 30, -14, 6),
+      pynt(3, -6, 78, 34, 12, 8),
       T('p', 'lille', 'Siden da er det blevet til', 0),
       taeller('stor', N, v => heltal(v), 1, -2),
       T('p', 'titel', 'boller med ost', 2),
@@ -290,7 +290,7 @@ const SLIDES = [
         g.append(kol);
       });
       return [
-        pynt(6, 70, 6, 26, 12, 6),
+        pynt(6, 70, 14, 26, 12, 6),
         T('p', 'lille', 'Bolledagen er', 0),
         T('p', 'stor', DAGE[dag], 1, -3),
         tekst(1.6, [`${uge[dag]} af ${N}`], ` boller blev spist en ${DAGE[dag]}.`),
@@ -447,7 +447,7 @@ const SLIDES = [
       });
       return [
         T('p', 'lille', 'År for år', 0),
-        T('p', 'titel', `${rekord[0]} var rekordåret`, 1, -2),
+        T('p', 'titel', `${rekord[0]} var\u00a0rekordåret`, 1, -2),
         g,
         tekst(3, [`${rekord[1]} boller`], ' på ét år.'),
         T('p', 'note', 'Næste kapitel skriver vi sammen. Bedøm din næste bolle på kortet.', 3.6),
@@ -495,7 +495,7 @@ const SLIDES = [
         );
       else if (!mine.length) knapper.append(linkKnap('Bedøm en bolle', '../kort/', true));
       ud.push(knapper);
-      return [pynt(3, 64, 4, 32, -10, 7), ...ud];
+      return [pynt(3, 64, 14, 32, -10, 7), ...ud];
     },
   },
   {

@@ -284,6 +284,7 @@ function stepAway() {
   clearInterval(recheck);
   document.querySelector('.by-bom[data-tael]')?.remove();
   if (!gone) return;
+  gone.querySelector('.taeller-boble')?.remove();
   if (reduced()) return gone.remove();
   gone
     .animate(

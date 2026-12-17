@@ -19,8 +19,10 @@ import { setPaused, startGame } from './game-session.js';
 import { loadGame } from './game-loader.js';
 import { dropRun } from './game-run.js';
 import { closeStage } from './game-stage.js';
+import { giveFocus } from './quiet-focus.js';
+import { fadeWhenScrolls } from './scroll-fade.js';
 
-export function leaveGame() {
+export function leaveGame(byKeyboard = false) {
   if (state.mode === 'leaving') return;
   if (state.gameModule) state.gameModule.stop();
   dropRun(state.game);
@@ -38,21 +40,22 @@ export function leaveGame() {
     gameStage.hidden = true;
     gameStage.replaceChildren();
     ambientBuns.forEach(bun => respawnAmbientBun(bun, false));
-    openArcade(state.gameId);
+    openArcade(state.gameId, byKeyboard);
   });
 }
 
-function openArcade(id) {
+function openArcade(id, byKeyboard = false) {
   for (const button of gameButtons) {
     const best = +storage.get(`bmo-${button.dataset.spil}-rekord`) || 0;
     button.querySelector('span').textContent = best ? `Rekord ${best}` : '';
   }
   openPanel(gamePanel, playButton);
   const row = gameButtons.find(button => button.dataset.spil === id);
-  if (row) row.focus({ preventScroll: true });
+  if (row) giveFocus(row, byKeyboard);
 }
 
 export function setupArcade() {
+  for (const panel of [songPanel, gamePanel]) fadeWhenScrolls(panel.querySelector('.card'));
   for (const panel of [songPanel, gamePanel])
     panel.querySelectorAll('li').forEach((el, i) => el.style.setProperty('--n', i));
   gamePanel.addEventListener('click', e => {
@@ -86,8 +89,8 @@ export function setupArcade() {
 
 export function setupGameButtons() {
   query('.again').addEventListener('click', () => startGame(state.gameId));
-  query('.back').addEventListener('click', leaveGame);
+  query('.back').addEventListener('click', e => leaveGame(e.detail === 0));
   query('.x').addEventListener('click', () => setPaused(true));
   query('.go-on').addEventListener('click', () => setPaused(false));
-  query('.quit').addEventListener('click', leaveGame);
+  query('.quit').addEventListener('click', e => leaveGame(e.detail === 0));
 }

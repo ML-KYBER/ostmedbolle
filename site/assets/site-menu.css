@@ -61,6 +61,9 @@
   outline: 3px solid var(--sm-text);
   outline-offset: 3px;
 }
+.sm-knap.stille:focus-visible {
+  outline: none;
+}
 .sm-kort {
   position: absolute;
   z-index: 40;

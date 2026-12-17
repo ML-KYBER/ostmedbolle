@@ -186,7 +186,7 @@ input {
   box-shadow: 3px 3px 0 var(--ink);
 }
 .scorer dt {
-  font-size: 0.8rem;
+  font-size: min(0.8rem, 5vw);
   font-weight: 700;
   line-height: 1.2;
 }
@@ -197,6 +197,11 @@ input {
 }
 .hoejre {
   min-width: 0;
+  container-type: inline-size;
+}
+.trin-liste:empty {
+  min-height: 100vh;
+  margin-bottom: 1.1rem;
 }
 .trin {
   display: block;
@@ -331,9 +336,10 @@ input {
 .prik::after {
   content: '';
   position: absolute;
-  inset: 50% 0.35rem auto;
-  height: 0.8rem;
-  margin-top: -0.4rem;
+  top: calc(50% - 0.35rem);
+  left: calc(50% - 0.35rem);
+  width: 0.7rem;
+  height: 0.7rem;
   background: var(--cream);
   border: 2px solid var(--ink);
   border-radius: 50%;
@@ -341,6 +347,18 @@ input {
 .prik[aria-current='step']::after {
   background: var(--cheese);
   box-shadow: 2px 2px 0 var(--ink);
+}
+@container (max-width: 20rem) {
+  .stepper {
+    flex-wrap: wrap;
+  }
+  .prikker {
+    flex: 1 0 100%;
+    order: 1;
+  }
+  .prik {
+    flex-basis: 2.5rem;
+  }
 }
 .resultat {
   padding: 1rem 1.1rem 1.1rem;
@@ -443,7 +461,10 @@ input {
     padding: 0.2rem 0.2rem 0.25rem;
   }
   .scorer dd {
-    font-size: 1.5rem;
+    font-size: min(1.5rem, 9vw);
+  }
+  .trin-liste:empty {
+    min-height: 8.3rem;
   }
   .trin:not(.aktiv) {
     display: none;
@@ -481,7 +502,7 @@ input {
     scroll-padding-top: 40svh;
   }
   .scene {
-    width: min(100%, calc(40svh - 7.5rem));
+    width: min(100%, max(calc(40svh - 7.5rem), 8rem));
   }
 }
 @media (max-width: 52rem) and (max-height: 34rem) {
@@ -492,9 +513,6 @@ input {
 @media (max-width: 24rem) {
   .scorer {
     gap: 0.35rem;
-  }
-  .prik::after {
-    inset-inline: 0.2rem;
   }
   .knap {
     padding-inline: 0.9rem;

@@ -80,6 +80,7 @@ main {
 .nul {
   display: block;
   width: 0.95em;
+  font: inherit;
   aspect-ratio: 200/142;
   padding: 0;
   border: 0;
@@ -112,9 +113,11 @@ h1 {
     400 clamp(2.4rem, 10vw, 4rem)/0.95 'Caveat Brush',
     cursive;
   color: var(--orange-dark);
+  text-wrap: balance;
 }
 p {
   max-width: 26rem;
+  text-wrap: balance;
   color: var(--ink-soft);
 }
 .sti code {

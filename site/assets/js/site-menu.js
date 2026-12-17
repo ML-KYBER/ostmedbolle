@@ -1,3 +1,5 @@
+import { giveFocus } from './quiet-focus.js';
+
 const ENTRIES = [
   ['Forsiden', '/'],
   ['Bollekortet', '/kort/'],
@@ -56,15 +58,18 @@ export const setupSiteMenu = () => {
     if (!isOpen()) return;
     card.hidden = true;
     button.setAttribute('aria-expanded', 'false');
-    if (returnFocus) button.focus();
+    if (returnFocus) giveFocus(button, usedKeyboard);
   };
+  let usedKeyboard = false;
   const open = byKeyboard => {
+    usedKeyboard = byKeyboard;
     card.hidden = false;
     button.setAttribute('aria-expanded', 'true');
     if (byKeyboard) card.querySelector('a')?.focus();
   };
   button.addEventListener('click', e => (isOpen() ? close(true) : open(e.detail === 0)));
   document.addEventListener('keydown', e => {
+    if (e.key === 'Tab' && isOpen()) usedKeyboard = true;
     if (e.key !== 'Escape' || !isOpen()) return;
     e.stopPropagation();
     close(true);

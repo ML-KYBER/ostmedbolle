@@ -133,8 +133,13 @@ const openDoor = (door, moveFocus = true) => {
   if (moveFocus) card.firstElementChild.focus();
 };
 
+let keyboardUse = false;
+
+document.addEventListener('pointerdown', () => (keyboardUse = false), true);
+
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && current != null) closeDoor(true);
+  if (event.key === 'Tab' || event.key === 'Enter' || event.key === ' ') keyboardUse = true;
+  if (event.key === 'Escape' && current != null) closeDoor(keyboardUse);
 });
 
 const wobble = (door, item) => {

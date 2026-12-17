@@ -1,6 +1,7 @@
 import {
   createReturnButton,
   deselectPlace,
+  keyboardUsed,
   openSheet,
   replaceSheetContent,
   setAddress,
@@ -259,7 +260,7 @@ const installEscapeHandler = () => {
     e => {
       if (e.key !== 'Escape' || state.view !== 'tid') return;
       e.stopPropagation();
-      actions.openMore(true);
+      actions.openMore(keyboardUsed());
     },
     true,
   );

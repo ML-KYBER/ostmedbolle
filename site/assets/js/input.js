@@ -75,7 +75,7 @@ export function setupInput() {
     }
     if (e.key === 'Escape') {
       e.preventDefault();
-      return state.mode === 'play' ? setPaused(!state.paused) : leaveGame();
+      return state.mode === 'play' ? setPaused(!state.paused) : leaveGame(state.keyboardUsed);
     }
     if (state.mode !== 'play') return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;

@@ -16,6 +16,10 @@ if (location.pathname.indexOf('/kort') !== 0) {
   addEventListener('pageshow', function (e) {
     if (e.persisted) followTheme();
   });
+} else {
+  setTimeout(function () {
+    document.documentElement.classList.add('venter');
+  }, 1200);
 }
 addEventListener('pagereveal', function (e) {
   if (!e.viewTransition) return;

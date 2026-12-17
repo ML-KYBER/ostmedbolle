@@ -185,9 +185,18 @@ input {
   border-radius: 999px;
   box-shadow: 4px 4px 0 var(--ink);
 }
+.tape:empty::before {
+  content: '\00a0';
+  display: block;
+  padding-block: 0.55rem;
+  font-size: 0.95rem;
+}
 .tape-spor {
   display: flex;
   width: max-content;
+}
+#tavle:empty {
+  min-height: 100vh;
 }
 .tape-liste {
   display: flex;
@@ -265,7 +274,7 @@ input {
 .hjaelpekort {
   width: min(32rem, calc(100% - 2rem));
   max-height: min(90vh, 90dvh);
-  padding: 1.3rem 1.4rem 1.5rem;
+  padding: 1.3rem 1.4rem 0;
   margin: auto;
   overflow-y: auto;
   color: var(--ink);
@@ -273,6 +282,16 @@ input {
   border: 2px solid var(--ink);
   border-radius: 1.6rem;
   box-shadow: 6px 6px 0 var(--ink);
+}
+.hjaelpekort::after {
+  content: '';
+  display: block;
+  position: sticky;
+  bottom: 0;
+  height: 1.5rem;
+  margin-inline: -1.4rem;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--paper));
 }
 .hjaelpekort::backdrop {
   background: rgba(43, 29, 20, 0.55);
@@ -363,7 +382,8 @@ h3 {
   margin-top: 1.2rem;
 }
 .soeg {
-  flex: 1 1 16rem;
+  flex: 1 1 min(16rem, 100%);
+  min-width: 0;
   max-width: 26rem;
   padding: 0.55rem 1rem;
   background: var(--cream);
@@ -513,7 +533,7 @@ th[aria-sort='descending'] .sort-pil::after {
   list-style: none;
 }
 .sektor-gitter {
-  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(13.5rem, 100%), 1fr));
 }
 .sektor-kort {
   display: flex;
@@ -562,6 +582,7 @@ th[aria-sort='descending'] .sort-pil::after {
 .handel-intro {
   font-size: 0.9rem;
   color: var(--ink-soft);
+  text-wrap: pretty;
 }
 .handel-liste {
   display: grid;
@@ -596,6 +617,17 @@ th[aria-sort='descending'] .sort-pil::after {
 }
 .hero-styr {
   margin-top: 1.2rem;
+}
+@media (max-width: 43rem) {
+  .hero-styr {
+    flex-direction: column;
+  }
+}
+@media (max-width: 23rem) {
+  .status {
+    gap: 0.45rem;
+    padding-inline: 0.75rem;
+  }
 }
 .tape {
   margin-top: 1.5rem;
@@ -741,7 +773,11 @@ th[aria-sort='descending'] .sort-pil::after {
   }
   .hjaelpekort {
     width: calc(100% - 1rem);
-    padding: 1rem 1rem 1.2rem;
+    padding: 1rem 1rem 0;
+  }
+  .hjaelpekort::after {
+    height: 1.2rem;
+    margin-inline: -1rem;
   }
   .hjaelpekort h2 {
     font-size: 1.9rem;
