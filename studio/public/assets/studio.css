@@ -28,11 +28,15 @@
   --k-park: #d5e3b3;
   --k-vand: #bfe0ee;
   --k-tekst: #8a7a55;
+  --fejl: color-mix(in srgb, var(--orange-dark) 62%, var(--ink));
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
   color-scheme: light;
 }
 .dark {
+  --fejl: var(--orange-dark);
   --orange: #8c8cff;
   --orange-dark: #b8aeff;
   --cream: #141b2f;
@@ -96,6 +100,8 @@ body {
     sans-serif;
   color: var(--ink);
   background: var(--cream);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
   touch-action: manipulation;
   -webkit-font-smoothing: antialiased;
 }
@@ -111,7 +117,7 @@ body {
 }
 h1 {
   font:
-    400 2.6rem/1 'Caveat Brush',
+    400 min(2.6rem, 15vw) / 1 'Caveat Brush',
     cursive;
   letter-spacing: 0.01em;
   color: var(--orange-dark);
@@ -188,10 +194,11 @@ body[data-vis='app'] #login {
 .besked {
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--orange-dark);
+  color: var(--fejl);
 }
 .stak {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.2rem;
 }
 .stak > * {
@@ -242,13 +249,18 @@ body[data-vis='app'] #login {
 .btn.fuld {
   display: flex;
   width: 100%;
+  white-space: normal;
+  text-wrap: balance;
+}
+.side .btn.fuld {
+  white-space: nowrap;
 }
 .btn.stor {
   min-height: 3.6rem;
   font-size: 1.15rem;
 }
 .btn.fare {
-  color: var(--orange-dark);
+  color: var(--fejl);
   background: var(--paper);
 }
 .kort {
@@ -261,6 +273,7 @@ body[data-vis='app'] #login {
 }
 .kort-hoved {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
@@ -454,7 +467,7 @@ body[data-vis='app'] #login {
 }
 .sub.mangler {
   font-weight: 700;
-  color: var(--orange-dark);
+  color: var(--fejl);
 }
 .pille {
   flex: none;
@@ -541,7 +554,7 @@ body[data-vis='app'] #login {
 }
 .log li {
   display: grid;
-  grid-template-columns: 3.2rem 1fr;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
   gap: 0.6rem;
   padding: 0.45rem 0;
   font-size: 0.92rem;
@@ -572,12 +585,13 @@ body[data-vis='app'] #login {
 }
 .faner {
   position: fixed;
-  left: 0.75rem;
-  right: 0.75rem;
+  left: max(0.75rem, var(--sal));
+  right: max(0.75rem, var(--sar));
   bottom: calc(var(--sab) + 0.75rem);
   z-index: 3;
+  container: faner / inline-size;
   display: grid;
-  grid-template-columns: 1fr 1fr 4.5rem 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 4.5rem repeat(2, minmax(0, 1fr));
   align-items: center;
   height: 4.1rem;
   padding: 0 0.3rem;
@@ -603,6 +617,18 @@ body[data-vis='app'] #login {
   height: 1.9rem;
   border: 2px solid transparent;
   border-radius: 999px;
+}
+@container faner (max-width: 17rem) {
+  .faner a:not(.plus) {
+    gap: 0;
+    font-size: 0;
+  }
+  .faner i {
+    width: min(3.1rem, 100%);
+  }
+  .faner i .ik {
+    width: min(1.5rem, 100%);
+  }
 }
 .faner [aria-current] i {
   color: var(--on);
@@ -652,12 +678,13 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
 }
 .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.7rem;
   min-height: 2.75rem;
 }
 .top h2 {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   font-size: 1.1rem;
 }
@@ -675,12 +702,14 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
 }
 .titel {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 1rem;
 }
 .titel h1 {
+  min-width: 0;
   margin: 0;
 }
 .gemt {
@@ -694,7 +723,7 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
 .trin {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0.8rem 0 0.9rem;
 }
 .trin::before {
@@ -712,6 +741,8 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
   gap: 0.3rem;
   font-size: 0.75rem;
   font-weight: 700;
+  text-align: center;
+  hyphens: auto;
   color: var(--ink-soft);
 }
 .trin i {
@@ -824,17 +855,23 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
 }
 .nyt {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.8rem;
   margin-top: 1.1rem;
-  padding: 0.9rem;
+  padding: min(0.9rem, 4.5vw);
   border: 2px dashed var(--ink);
   border-radius: 1.3rem;
 }
 .nyt-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.8rem;
+}
+.nyt-top .btn {
+  max-width: 100%;
+  white-space: normal;
 }
 .minikort {
   position: relative;
@@ -960,7 +997,7 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
   z-index: 4;
   display: grid;
   gap: 0.6rem;
-  padding: 0.75rem 1.1rem calc(var(--sab) + 0.9rem);
+  padding: 0.75rem max(1.1rem, var(--sar)) calc(var(--sab) + 0.9rem) max(1.1rem, var(--sal));
   background: var(--paper);
   border-top: 2px solid var(--ink);
 }
@@ -1448,6 +1485,10 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
   padding: 0.15rem 0 0.3rem;
   overflow: visible;
 }
+.kort .chips .chip {
+  max-width: 100%;
+  white-space: normal;
+}
 .kort .knapper {
   margin: 0.8rem 0 0.7rem;
 }
@@ -1514,7 +1555,7 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
 }
 .tjek {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 0.75rem;
   padding: 0.7rem 0;
 }
@@ -1570,9 +1611,9 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
 }
 .toast {
   position: fixed;
-  top: calc(var(--sat) + 0.6rem);
-  left: 0.75rem;
-  right: 0.75rem;
+  bottom: var(--over, calc(var(--sab) + 0.75rem));
+  left: max(0.75rem, var(--sal));
+  right: max(0.75rem, var(--sar));
   z-index: 6;
   display: flex;
   align-items: center;
@@ -1626,7 +1667,7 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
 }
 @container (min-width:40rem) {
   .editor {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 1.4rem;
     align-items: start;
   }
@@ -1662,8 +1703,8 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
     display: flex;
     flex-direction: column;
     gap: 1.2rem;
-    width: 16.5rem;
-    padding: 1.5rem 1.1rem 1.2rem;
+    width: calc(16.5rem + var(--sal));
+    padding: 1.5rem 1.1rem 1.2rem calc(1.1rem + var(--sal));
     overflow-y: auto;
     background: var(--paper);
     border-right: 2px solid var(--ink);
@@ -1702,7 +1743,17 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
   }
   .side-nav {
     display: grid;
+    flex: 0 1 auto;
     gap: 0.25rem;
+    min-height: 5.8rem;
+    margin: 0 -0.3rem;
+    padding: 0 0.3rem 0.3rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .side-nav[data-mer] {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.4rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.4rem), transparent);
   }
   .side-nav a {
     display: flex;
@@ -1775,8 +1826,8 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
   }
   .indhold {
     max-width: none;
-    margin: 0 0 0 16.5rem;
-    padding: 2.2rem 2.6rem 3rem;
+    margin: 0 0 0 calc(16.5rem + var(--sal));
+    padding: 2.2rem max(2.6rem, var(--sar)) 3rem 2.6rem;
   }
   body[data-fane='ny'] .indhold,
   body .indhold:has(:is([data-skaerm='ny-karakterer'], [data-skaerm='ny-udgiv'])) {
@@ -1801,7 +1852,7 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
     font-size: 3.2rem;
   }
   .to {
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     gap: 1.6rem;
     align-items: start;
   }
@@ -1858,13 +1909,13 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
     overflow: visible;
   }
   .sikker-to {
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: 1.6rem;
     align-items: start;
   }
   .tjek > div {
     display: grid;
-    grid-template-columns: 9.5rem 1fr;
+    grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
     gap: 0.1rem 1rem;
   }
   .tjek .stat {
@@ -1872,14 +1923,14 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
   }
   .login {
     display: grid;
-    grid-template-columns: 1fr 1.15fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     gap: 4.5rem;
     align-items: center;
     box-sizing: content-box;
     max-width: 66rem;
     min-height: calc(100svh - 5.2rem);
     margin: 0 auto;
-    padding: 2.2rem 2.6rem 3rem;
+    padding: 2.2rem max(2.6rem, var(--sar)) 3rem max(2.6rem, var(--sal));
   }
   .login-top {
     margin-bottom: 0;
@@ -1896,7 +1947,7 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
     min-width: 19rem;
   }
   .lag > div {
-    grid-template-columns: 9.5rem 1fr;
+    grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
     gap: 1rem;
     align-items: baseline;
   }
@@ -1907,18 +1958,22 @@ body:is([data-fane='ny'], [data-vis='login'])::after {
   }
   .toast {
     left: auto;
-    right: 1.5rem;
-    top: 1.5rem;
+    right: max(1.5rem, var(--sar));
     width: 26rem;
   }
   .papir-liste {
     max-width: 40rem;
   }
 }
+@media (min-width: 900px) and (max-height: 30rem) {
+  .tal {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 @media (min-width: 1200px) {
   body .indhold:has(> [data-skaerm='steder']):has(> [data-skaerm='sted']) {
     display: grid;
-    grid-template-columns: 23rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, min(23rem, 42%)) minmax(0, 1fr);
     gap: 2.4rem;
     align-items: start;
   }

@@ -6,6 +6,7 @@ export function setupSecurityPopup() {
   const opener = document.getElementById('vaern-knap');
   if (!panel || !opener) return;
   let timer = 0;
+  let byKeyboard = false;
   panel.querySelectorAll('.lag > div').forEach((row, index) => {
     row.style.setProperty('--n', String(index));
   });
@@ -18,27 +19,30 @@ export function setupSecurityPopup() {
     clearTimeout(timer);
     panel.classList.remove('lukker');
     if (panel.open) panel.close();
+    panel.removeAttribute('role');
     if (!wide.matches) return;
+    panel.setAttribute('role', 'region');
     panel.show();
     if (panel.contains(document.activeElement)) document.activeElement.blur();
   };
+  const finish = () => {
+    panel.classList.remove('lukker');
+    panel.close();
+    if (!byKeyboard && document.activeElement === opener) opener.blur();
+  };
   const close = () => {
     if (!panel.matches(':modal') || panel.classList.contains('lukker')) return;
-    if (calm.matches) {
-      panel.close();
-      return;
-    }
+    if (calm.matches) return finish();
     aim();
     panel.classList.add('lukker');
-    timer = setTimeout(() => {
-      panel.classList.remove('lukker');
-      panel.close();
-    }, 520);
+    timer = setTimeout(finish, 520);
   };
-  opener.addEventListener('click', () => {
+  opener.addEventListener('click', event => {
     if (panel.open) return;
+    byKeyboard = event.detail === 0;
     aim();
     panel.showModal();
+    if (!byKeyboard) panel.focus();
   });
   panel.addEventListener('cancel', event => {
     event.preventDefault();

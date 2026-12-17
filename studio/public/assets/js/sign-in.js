@@ -98,6 +98,10 @@ function showLogin(key) {
 function enterApp(me, prf) {
   if (prf) guarded(unlock, prf);
   guarded(update, { member: me.medlem, passkey: me.passkey });
+  const showcase = find('fremvis');
+  if (showcase?.open) showcase.close();
+  const protection = find('vaern');
+  if (protection?.matches(':modal')) protection.close();
   document.body.dataset.vis = 'app';
   find('app').hidden = false;
   guarded(startShell);

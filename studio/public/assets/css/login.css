@@ -89,7 +89,8 @@
   line-height: 1.4;
 }
 .lag .krypto {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
 }
 .vaern-ark:modal .lag .ikon {
   position: absolute;
@@ -127,6 +128,10 @@
   border-radius: 50%;
   box-shadow: 3px 3px 0 var(--ink);
   cursor: pointer;
+}
+.login-linje {
+  display: block;
+  text-wrap: balance;
 }
 @media (max-width: 899px) {
   .login {

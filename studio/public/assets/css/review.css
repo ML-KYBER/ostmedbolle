@@ -155,3 +155,14 @@
     background: var(--paper);
   }
 }
+.flow {
+  container: flow / inline-size;
+}
+@container flow (max-width: 50rem) {
+  .ny-to {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flow:not([data-skaerm='ny-udgiv']) .ny-to > .live {
+    display: none;
+  }
+}

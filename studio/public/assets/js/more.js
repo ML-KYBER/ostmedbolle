@@ -3,6 +3,8 @@ import { get } from './api-client.js';
 import { number } from './format.js';
 import { state, subscribe } from './state.js';
 
+const side = matchMedia('(min-width: 900px)');
+
 const HELP = [
   ['Ny anmeldelse', 'Tryk på plusset. Kladden gemmer sig selv, krypteret, på din telefon.'],
   ['Udgiv', 'Kortet ændrer sig først, når du trykker Udgiv og bekræfter med Face ID.'],
@@ -47,6 +49,14 @@ export function mount(root) {
   const stop = subscribe((current, patch) => {
     if (patch && 'checks' in patch && alive) paintSecurity();
   });
+  const heading = h('h1');
+  const paintName = () => {
+    const name = side.matches ? 'Hjælp' : 'Mere';
+    heading.textContent = name;
+    document.title = `${name}, BMO Studio`;
+  };
+  side.addEventListener('change', paintName);
+  paintName();
 
   get('papirkurv').then(
     ({ ting }) => {
@@ -56,11 +66,11 @@ export function mount(root) {
   );
 
   root.append(
-    h('h1', 'Mere'),
+    heading,
     h(
       'div.stak.papir-liste',
       h(
-        'div.kort',
+        'div.kort.tlf-kun',
         h(
           'ul.raekker',
           row({
@@ -94,24 +104,25 @@ export function mount(root) {
       ),
       h(
         'div.kort.hjaelp',
-        h('div.kort-hoved', h('h2', 'Hjælp')),
+        h('div.kort-hoved.tlf-kun', h('h2', 'Hjælp')),
         h(
           'dl',
           HELP.map(([title, text]) => h('div', h('dt', title), h('dd', text))),
         ),
       ),
       h(
-        'button.btn.papir.fuld',
+        'button.btn.papir.fuld.tlf-kun',
         { type: 'button', 'data-tema': true },
         icon('maane'),
         'Skift mellem dag og nat',
       ),
-      h('a.btn.papir.fuld', { href: '#login' }, icon('ud'), 'Log ud'),
+      h('a.btn.papir.fuld.tlf-kun', { href: '#login' }, icon('ud'), 'Log ud'),
     ),
   );
 
   return () => {
     alive = false;
+    side.removeEventListener('change', paintName);
     stop();
   };
 }

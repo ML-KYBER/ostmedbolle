@@ -127,7 +127,7 @@ export function proofCard(query = {}) {
     form.hidden = !ready;
     button.disabled = !ready;
     note.textContent = ready
-      ? 'Vælg et sted, og se at det sidder i den underskrevne udgivelse. Browseren regner det selv ud.'
+      ? 'Vælg et sted, og se, at det sidder i den underskrevne udgivelse. Browseren regner det selv ud.'
       : 'Beviset kan vises, når der er en udgivelse, og alle tjek af den er grønne.';
     const wanted = places.find(place => place.slug === query.sted);
     if (wanted) {

@@ -1,0 +1,22 @@
+.login-par {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+  margin-top: 0.4rem;
+}
+.login-top .login-par .btn {
+  margin-top: 0;
+  white-space: normal;
+  text-wrap: balance;
+}
+#fremvis-knap[aria-busy='true'] {
+  cursor: progress;
+}
+@media (min-width: 900px) {
+  .login-par {
+    margin-top: 0.2rem;
+  }
+  .login-top .login-par .btn {
+    min-width: 0;
+  }
+}

@@ -29,6 +29,7 @@ function trapKeys(sheet, close) {
 export function openStepUpSheet(attempt) {
   return new Promise(resolve => {
     const opener = document.activeElement;
+    const byKeyboard = opener?.matches(':focus-visible');
     const title = element('h2', null, 'Bekræft med Face ID');
     const text = element('p', 'sub', 'Det her kræver, at du lige viser, at det er dig.');
     const note = element('p', 'besked');
@@ -66,8 +67,7 @@ export function openStepUpSheet(attempt) {
       leave(sheet, 'ark-vaek');
       dim.remove();
       sheet.remove();
-      if (opener instanceof HTMLElement && opener.isConnected)
-        opener.focus({ preventScroll: true });
+      if (byKeyboard && opener.isConnected) opener.focus({ preventScroll: true });
       resolve(passed);
     };
     const onKey = trapKeys(sheet, finish);

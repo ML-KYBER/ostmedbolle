@@ -22,7 +22,7 @@ body[data-handling]::after {
   content: none;
 }
 [data-skaerm='hjem'] .log li {
-  grid-template-columns: 4.2rem 1fr;
+  grid-template-columns: 4.2rem minmax(0, 1fr);
 }
 .kort > p {
   text-wrap: pretty;
@@ -45,9 +45,9 @@ body[data-handling]::after {
 }
 :is(.ark, .ark-vaek) {
   position: fixed;
-  right: 0.75rem;
+  right: max(0.75rem, var(--sar));
   bottom: calc(var(--sab) + 0.75rem);
-  left: 0.75rem;
+  left: max(0.75rem, var(--sal));
   z-index: 8;
   display: grid;
   gap: 0.8rem;
@@ -66,7 +66,7 @@ body[data-handling]::after {
 }
 @keyframes toast-ind {
   from {
-    transform: translateY(-1.2rem);
+    transform: translateY(1.2rem);
     opacity: 0;
   }
 }
@@ -103,8 +103,8 @@ body[data-handling]::after {
   }
   #handling {
     max-width: none;
-    margin: -2rem 0 0 16.5rem;
-    padding: 0 2.6rem 3rem;
+    margin: -2rem 0 0 calc(16.5rem + var(--sal));
+    padding: 0 max(2.6rem, var(--sar)) 3rem 2.6rem;
   }
   #handling > * {
     max-width: 34rem;

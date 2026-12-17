@@ -29,3 +29,8 @@
 .nyhed-liste .tid b {
   color: var(--ink);
 }
+@media (min-width: 900px) {
+  [data-skaerm='mere'] .tlf-kun {
+    display: none;
+  }
+}

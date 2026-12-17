@@ -105,7 +105,7 @@ export function cardEditor(place, visit) {
       await navigator.clipboard.writeText(caption);
       notify('Teksten er kopieret.');
     } catch {
-      say('Teksten kunne ikke kopieres. Mærk den og kopiér selv.');
+      say('Teksten kunne ikke kopieres. Markér den og kopiér selv.');
     }
   }
 

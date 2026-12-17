@@ -169,7 +169,8 @@ function render(force = false, resized = false) {
       indhold.insertBefore(root, indhold.children[index] ?? null);
   });
   paintNav(route.screen);
-  document.title = `${route.screen.title}, BMO Studio`;
+  const help = route.screen === SCREENS.get('mere') && matchMedia('(min-width: 900px)').matches;
+  document.title = `${help ? 'Hjælp' : route.screen.title}, BMO Studio`;
   if (resized) {
     rendering = Promise.all([rendering, ...fresh]);
     return rendering;
@@ -209,10 +210,25 @@ function fadeToast() {
   hideToast();
 }
 
+function lift(toast) {
+  const tops = [byId('app').querySelector('.faner'), byId('handling')]
+    .filter(bar => {
+      if (!bar || bar.hidden) return false;
+      const style = getComputedStyle(bar);
+      return style.position === 'fixed' && style.display !== 'none';
+    })
+    .map(bar => bar.getBoundingClientRect().top);
+  const top = Math.min(innerHeight, ...tops);
+  if (top < innerHeight)
+    toast.style.setProperty('--over', `${Math.round(innerHeight - top + 10)}px`);
+  else toast.style.removeProperty('--over');
+}
+
 export function notify(text, { undo } = {}) {
   hideToast();
   const mine = toastCount;
   const toast = byId('toast');
+  lift(toast);
   toast.append(h('span', text));
   if (!undo) {
     toastTimer = setTimeout(() => mine === toastCount && fadeToast(), TOAST_MS);
@@ -260,6 +276,7 @@ export function confirmSheet({ title, text, action }) {
           ? { run: action }
           : (action ?? {});
     const opener = document.activeElement;
+    const byKeyboard = opener?.matches(':focus-visible');
     const message = h('p.besked', { role: 'alert', hidden: true });
     const cancel = h(
       'button.btn.papir',
@@ -296,8 +313,8 @@ export function confirmSheet({ title, text, action }) {
     );
     const guarded = [
       ...SHEET_PARTS.map(byId),
-      document.querySelector('.side'),
-      document.querySelector('.faner'),
+      byId('app').querySelector('.side'),
+      byId('app').querySelector('.faner'),
     ];
     const onKey = event => {
       if (event.key === 'Escape') {
@@ -325,8 +342,7 @@ export function confirmSheet({ title, text, action }) {
       dim.remove();
       sheet.remove();
       openSheet = null;
-      if (opener instanceof HTMLElement && opener.isConnected)
-        opener.focus({ preventScroll: true });
+      if (byKeyboard && opener.isConnected) opener.focus({ preventScroll: true });
       resolve(result);
     }
     openSheet = close;
@@ -389,6 +405,15 @@ async function focusSearch() {
   find()?.focus();
 }
 
+function watchSideNav() {
+  const nav = byId('app').querySelector('.side-nav');
+  if (!nav) return;
+  const mark = () =>
+    nav.toggleAttribute('data-mer', nav.scrollHeight - nav.clientHeight - nav.scrollTop > 1);
+  nav.addEventListener('scroll', mark, { passive: true });
+  new ResizeObserver(mark).observe(nav);
+}
+
 function onKey(event) {
   const typing =
     event.target instanceof Element &&
@@ -428,5 +453,6 @@ export function startShell() {
   document.addEventListener('keydown', onKey);
   document.addEventListener('click', onClick);
   byId('ny-knap').addEventListener('click', () => navigate('#ny'));
+  watchSideNav();
   render();
 }

@@ -37,7 +37,7 @@ function failureText(error) {
     return 'Der er ingen forbindelse. Prøv igen.';
   if (error instanceof ApiError && error.status === 429) return 'Prøv igen om lidt.';
   if (error instanceof ApiError && error.code === 'trin') {
-    return 'Face ID blev ikke bekræftet. Det du har skrevet er gemt. Prøv igen.';
+    return 'Face ID blev ikke bekræftet. Det, du har skrevet, er gemt. Prøv igen.';
   }
   return 'Det lykkedes ikke. Tjek felterne og prøv igen.';
 }

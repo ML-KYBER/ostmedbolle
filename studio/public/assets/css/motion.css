@@ -49,8 +49,7 @@ html:is(.ost-ind, .ost-ud)::after {
     radial-gradient(circle at 56% 88%, #f2a12c 3.6vmin, transparent 0),
     radial-gradient(circle at 90% 46%, #f2a12c 2.4vmin, transparent 0),
     radial-gradient(circle at 8% 56%, #f2a12c 3.4vmin, transparent 0),
-    radial-gradient(circle at 40% 8%, #f2a12c 2vmin, transparent 0),
-    #ffb43f;
+    radial-gradient(circle at 40% 8%, #f2a12c 2vmin, transparent 0), #ffb43f;
   mask:
     radial-gradient(circle at var(--hx, 50%) var(--hy, 46%), transparent var(--hul), #000 0),
     radial-gradient(circle at 16% 20%, transparent calc(var(--hul) * 0.62), #000 0),
@@ -397,7 +396,7 @@ html.ost-ind:has(body[data-klar])::before {
 @keyframes toast-ud {
   to {
     opacity: 0;
-    translate: 0 -1.4rem;
+    translate: 0 1.4rem;
   }
 }
 @keyframes ost-luk {
