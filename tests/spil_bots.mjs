@@ -1,5 +1,9 @@
 import { createRandom, createRecorder } from '../site/assets/js/sim/core.js';
 import { DIRECTIONS } from '../site/assets/js/sim/slange.js';
+import * as flugtSim from '../site/assets/js/sim/flugt.js';
+import { createCasualBot } from './flugt_bot.mjs';
+
+const flugtBots = new WeakMap();
 
 const HEADERS = [
   { w: 390, h: 844, top: 64 },
@@ -63,6 +67,14 @@ const policies = {
       recorder.queue('x', Math.round((ball.x + random.between(-55, 55)) * 100));
     if (random() < 0.01) recorder.queue('k', (random() * 4) | 0, random() < 0.5 ? 1 : 0);
     if (random() < 0.003) recorder.queue('d', Math.round(random.between(-3000, 3000)));
+  },
+  flugt(game, recorder, random) {
+    if (!flugtBots.has(game))
+      flugtBots.set(game, createCasualBot(flugtSim, (random() * 4294967296) >>> 0));
+    for (const code of flugtBots.get(game).decide(game)) recorder.queue(code);
+    if (game.dive && game.grounded) recorder.queue('t');
+    else if (!game.grounded && game.vy < 0 && random() < 0.004) recorder.queue('s');
+    else if (random() < 0.001) recorder.queue('u');
   },
 };
 

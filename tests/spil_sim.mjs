@@ -3,8 +3,9 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { replay } from '../site/assets/js/sim/core.js';
 import { fingerprint, play } from './spil_bots.mjs';
+import { createBot } from './flugt_bot.mjs';
 
-const GAMES = ['fang', 'slange', 'ost', 'vende', 'brud'],
+const GAMES = ['fang', 'slange', 'ost', 'vende', 'brud', 'flugt'],
   RUNS = +(process.env.RUNS || 12),
   verifier = fileURLToPath(new URL('../site/assets/js/sim/verify.js', import.meta.url));
 let failures = 0;
@@ -99,7 +100,34 @@ const old = spawnSync('node', [verifier], { input: JSON.stringify({ ...job, v: 0
 check(JSON.parse(old.stdout.toString()).error === 'version', 'verify.js old version');
 const junk = spawnSync('node', [verifier], { input: '{"game":"../core"' });
 check(JSON.parse(junk.stdout.toString()).ok === false, 'verify.js junk');
+const flugt = fixtures.find(f => f.id === 'flugt');
+const flown = spawnSync('node', [verifier], {
+  input: JSON.stringify({ game: 'flugt', v: 1, head: flugt.head, chunks: flugt.chunks }),
+});
+const flownResult = JSON.parse(flown.stdout.toString());
+check(
+  flownResult.ok && flownResult.score === flugt.score,
+  `verify.js flugt ${flown.stdout} ${flown.stderr}`,
+);
 
-if (process.env.FIXTURES) writeFileSync(process.env.FIXTURES, JSON.stringify(fixtures));
+if (process.env.FIXTURES) {
+  const flugtSim = await replays('flugt'),
+    looker = createBot(flugtSim),
+    far = await play('flugt', 0x5eed, {
+      head: { w: 1440, h: 900, top: 72 },
+      policy: (game, recorder) => {
+        if (game.score < 1700) for (const code of looker.decide(game)) recorder.queue(code);
+      },
+    });
+  check(far.over && far.score >= 1700, `long flugt fixture reaches ${far.score} m`);
+  fixtures.push({
+    id: 'flugt',
+    head: far.head,
+    chunks: far.chunks,
+    score: far.score,
+    print: far.print,
+  });
+  writeFileSync(process.env.FIXTURES, JSON.stringify(fixtures));
+}
 console.log(failures ? `${failures} failures` : 'all sim checks pass');
 process.exit(failures ? 1 : 0);
