@@ -1,13 +1,13 @@
 import { gameButtons, gamePanel, playButton } from './dom.js';
 import { closePanel } from './menus.js';
-import { reducedMotion } from './config.js';
 import { clamp } from './utils.js';
 import { cheeseBank } from './cheese-bank.js';
 import { BET_GAMES, START_STAKE, TIERS, stakeLimit, targetsFor } from './cheese-targets.js';
 import { dropPending, placeBet } from './cheese-bets.js';
+import { createCardViews } from './card-views.js';
+import { setupHighscoreView } from './highscore-view.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
-const EASE = 'cubic-bezier(.22,1,.36,1)';
 
 const make = (tag, className, text) => {
   const el = document.createElement(tag);
@@ -114,6 +114,10 @@ export function setupMenu() {
   view.append(viewHeading, stakeRow, choices, outcome, actions, note);
   card.append(view);
 
+  const views = createCardViews(gamePanel, card, list, 'spil-h');
+  views.add('sats', view, 'sats-h');
+  setupHighscoreView(views);
+
   let game = null;
   let stake = 1;
   let tier = 0;
@@ -164,27 +168,6 @@ export function setupMenu() {
     go.disabled = max < 1;
   };
 
-  const onBetView = () => gamePanel.classList.contains('paa-sats');
-
-  const swap = on => {
-    const before = card.offsetHeight;
-    gamePanel.classList.toggle('paa-sats', on);
-    gamePanel.classList.add('fra-sats');
-    gamePanel.setAttribute('aria-labelledby', on ? 'sats-h' : 'spil-h');
-    card.scrollTop = 0;
-    if (reducedMotion) return;
-    const after = card.offsetHeight;
-    if (Math.abs(after - before) > 0.5)
-      card.animate(
-        { height: [`${before}px`, `${after}px`], overflow: ['hidden', 'hidden'] },
-        { duration: 550, easing: EASE },
-      );
-    (on ? view : list).animate(
-      { opacity: [0, 1], translate: ['0 .6rem', '0 0'] },
-      { duration: 400, delay: 120, easing: EASE, fill: 'backwards' },
-    );
-  };
-
   const openBet = (id, byKeyboard, from) => {
     const row = gameButtons.find(button => button.dataset.spil === id);
     game = { id, from };
@@ -192,22 +175,13 @@ export function setupMenu() {
     tier = 0;
     viewHeading.textContent = `Sats på ${row.querySelector('b').textContent}`;
     refreshView();
-    swap(true);
-    if (byKeyboard) options[0].input.focus({ preventScroll: true, focusVisible: true });
-    else if (gamePanel.contains(document.activeElement)) document.activeElement.blur();
-  };
-
-  const closeBet = byKeyboard => {
-    if (!onBetView()) return;
-    swap(false);
-    if (byKeyboard) game?.from?.focus({ preventScroll: true, focusVisible: true });
-    else if (gamePanel.contains(document.activeElement)) document.activeElement.blur();
+    views.open('sats', { from, byKeyboard, focus: options[0].input });
   };
 
   gamePanel.addEventListener('click', event => {
     const button = event.target.closest('button.sats');
     if (button) openBet(button.dataset.spil, event.detail === 0, button);
-    else if (event.target.closest('.sats-tilbage')) closeBet(event.detail === 0);
+    else if (event.target.closest('.sats-tilbage')) views.close(event.detail === 0);
     else if (event.target.closest('.sats-spil')) placeBet(game.id, stake, tier);
     else if (event.target.closest('.sats-vej')) closePanel(gamePanel, playButton, true);
   });
@@ -223,31 +197,16 @@ export function setupMenu() {
     tier = +event.target.value;
     refreshView();
   });
-  gamePanel.addEventListener(
-    'cancel',
-    event => {
-      if (!onBetView()) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      closeBet(document.activeElement?.matches(':focus-visible') === true);
-    },
-    true,
-  );
-  gamePanel.addEventListener('close', () => {
-    gamePanel.classList.remove('paa-sats', 'fra-sats');
-    gamePanel.setAttribute('aria-labelledby', 'spil-h');
-    dropPending();
-  });
+  gamePanel.addEventListener('close', dropPending);
   document.addEventListener('ost:skift', () => {
     if (!gamePanel.open) return;
     refreshBank();
-    if (onBetView()) refreshView();
+    if (views.is('sats')) refreshView();
   });
 
   return function refresh() {
     dropPending();
-    gamePanel.classList.remove('paa-sats', 'fra-sats');
-    gamePanel.setAttribute('aria-labelledby', 'spil-h');
+    views.reset();
     refreshBank();
   };
 }

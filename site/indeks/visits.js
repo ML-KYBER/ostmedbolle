@@ -1,4 +1,6 @@
 import { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters } from '../kort/js/places.js';
+import { priser, senesteMaaned } from './data.js';
+import { seriesValueAt, wilsonInterval } from './stats.js';
 
 const areaOf = place => {
   if (DISTRICTS.includes(place.by)) return place.by;
@@ -45,3 +47,62 @@ export const pricedVisits = places =>
         }));
     })
     .sort((a, b) => (a.dato < b.dato ? -1 : a.dato > b.dato ? 1 : 0));
+
+const TIE_TOLERANCE = 1e-9;
+
+const movedPrice = (price, fromMonth, toMonth, series) => {
+  const from = seriesValueAt(series, fromMonth),
+    to = seriesValueAt(series, toMonth);
+  return from === to ? price : (price * to) / from;
+};
+
+const verdictOf = (price, q1, q3) =>
+  price <= q1
+    ? { verdict: 'godt', verdictText: 'Et godt køb.' }
+    : price >= q3
+      ? { verdict: 'dyr', verdictText: 'Det var en dyr en.' }
+      : { verdict: 'almindeligt', verdictText: 'Helt almindeligt.' };
+
+export const priceVerdict = (
+  price,
+  visits,
+  { month = senesteMaaned, series = priser.brod.data } = {},
+) => {
+  const n = visits.length;
+  if (!n) return null;
+  const prices = visits.map(visit => movedPrice(visit.pris, visit.dato.slice(0, 7), month, series));
+  let below = 0,
+    equal = 0;
+  for (const p of prices)
+    if (Math.abs(p - price) < TIE_TOLERANCE) equal++;
+    else if (p < price) below++;
+  const above = n - below - equal,
+    cheaper = below + equal / 2,
+    dearer = above + equal / 2,
+    cheaperInterval = wilsonInterval(cheaper, n),
+    q1 = quartile(prices, 0.25),
+    q3 = quartile(prices, 0.75),
+    cheaperPct = Math.round((cheaper / n) * 100);
+  return {
+    n,
+    price,
+    month,
+    prices,
+    below,
+    equal,
+    above,
+    percentile: cheaper / n,
+    cheaperShare: cheaper / n,
+    dearerShare: dearer / n,
+    cheaperPct,
+    dearerPct: 100 - cheaperPct,
+    cheaperInterval: { lower: cheaperInterval.lower, upper: cheaperInterval.upper },
+    dearerInterval: { lower: 1 - cheaperInterval.upper, upper: 1 - cheaperInterval.lower },
+    margin: Math.max(1, Math.round(((cheaperInterval.upper - cheaperInterval.lower) / 2) * 100)),
+    q1,
+    median: median(prices),
+    q3,
+    ...verdictOf(price, q1, q3),
+    position: !below && !equal ? 'billigst' : !above && !equal ? 'dyrest' : 'midt',
+  };
+};

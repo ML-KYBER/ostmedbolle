@@ -8,8 +8,8 @@ header('X-Content-Type-Options: nosniff');
 date_default_timezone_set('Europe/Copenhagen');
 
 require __DIR__ . '/_runs.php';
+require __DIR__ . '/_navne.php';
 
-const BLOCK = ['FUK', 'FCK', 'FUC', 'SEX', 'ASS', 'NAZ', 'KKK', 'FAG', 'DIK', 'CUM', 'PIK', 'LUD', 'HOR', 'RØV', 'KUK', 'NIG', 'NGR', 'TIT', 'XXX'];
 const GAMES = ['fang', 'slange', 'ost', 'vende', 'brud', 'flugt'];
 
 function data_dir(): string
@@ -47,20 +47,6 @@ function secret(): string
     return $s;
 }
 
-function boards(array $entries, string $today): array
-{
-    usort($entries, fn($a, $b) => [$b['s'], $a['t']] <=> [$a['s'], $b['t']]);
-    $day = [];
-    $all = [];
-    foreach ($entries as $r) {
-        $all[$r['n']] ??= ['n' => $r['n'], 's' => $r['s']];
-        if ($r['d'] === $today) {
-            $day[$r['n']] ??= ['n' => $r['n'], 's' => $r['s']];
-        }
-    }
-    return [array_values($day), array_values($all)];
-}
-
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($method !== 'GET' && $method !== 'POST') {
     reply(405, ['error' => 'method']);
@@ -85,23 +71,37 @@ if ($method === 'POST') {
     if ($action === 'start') {
         reply(200, run_token($game));
     }
+    if ($action === 'plads') {
+        places_action($in, $game);
+    }
     $ip = substr(hash_hmac('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), secret()), 0, 16);
     if ($action === 'chunk') {
         reply(200, run_chunk($in, $game, $ip));
     }
+    if ($action === 'navne' || $action === 'slip') {
+        names_action($action, $in);
+    }
     if ($action !== 'submit') {
         reply(400, ['error' => 'input']);
     }
-    $name = $in['name'] ?? '';
-    $name = is_string($name) ? mb_strtoupper(trim($name), 'UTF-8') : '';
-    if (!preg_match('/^[A-ZÆØÅ]{3}$/u', $name) || in_array($name, BLOCK, true)) {
+    $name = name_clean($in['name'] ?? null);
+    if ($name === null || name_blocked($name)) {
         reply(400, ['error' => 'name']);
     }
+    run_open($in, $game);
+    $kode = key_clean($in['kode'] ?? null);
+    if ($kode === null) {
+        reply(400, ['error' => 'kode']);
+    }
+    $owner = key_hash($kode);
+    $names = names_db();
+    name_check($names, $name, $owner);
     $runs = runs_db();
     [$nonce, $score] = run_claim($runs, $in, $game);
     if ($score < 1) {
         reply(400, ['error' => 'nul']);
     }
+    name_claim($names, $name, $owner, fn() => run_release($runs, $nonce));
 }
 
 $h = fopen(data_dir() . '/scores.json', 'c+');
@@ -127,7 +127,8 @@ if ($method === 'GET') {
         reply(400, ['error' => 'input']);
     }
     [$day, $all] = boards($db[$game === 'fang' ? 'e' : 'e_' . $game] ?? [], $today);
-    reply(200, ['day' => array_slice($day, 0, 10), 'all' => array_slice($all, 0, 10)]);
+    $names = names_db();
+    reply(200, ['day' => board_top($names, $day), 'all' => board_top($names, $all)]);
 }
 
 $key = $game === 'fang' ? 'e' : 'e_' . $game;
@@ -147,6 +148,7 @@ if (count($db['rl'][$ip] ?? []) >= 120) {
     reply(429, ['error' => 'rate']);
 }
 
+$db = names_expire($names, $db, $now);
 $db['rl'][$ip][] = $now;
 $db[$key][] = ['n' => $name, 's' => $score, 'd' => $today, 't' => $now];
 usort($db[$key], fn($a, $b) => [$b['s'], $a['t']] <=> [$a['s'], $b['t']]);
@@ -171,11 +173,12 @@ ftruncate($h, strlen($new));
 run_clear($runs, $nonce);
 
 [$day, $all] = boards($db[$key], $today);
+$fold = name_fold($name);
 $rank = null;
 foreach ($day as $i => $r) {
-    if ($r['n'] === $name) {
+    if ($r['f'] === $fold) {
         $rank = $i + 1;
         break;
     }
 }
-reply(200, ['day' => array_slice($day, 0, 10), 'all' => array_slice($all, 0, 10), 'rank' => $rank, 'score' => $score]);
+reply(200, ['day' => board_top($names, $day), 'all' => board_top($names, $all), 'rank' => $rank, 'score' => $score]);

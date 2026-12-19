@@ -54,8 +54,10 @@
 <link rel="stylesheet" href="assets/street-game.css?v=4">
 <link rel="stylesheet" href="assets/kasino.css?v=1">
 <link rel="stylesheet" href="assets/cheese-bets.css?v=1">
+<link rel="stylesheet" href="assets/topliste.css?v=1">
 <link rel="stylesheet" href="assets/afgrund.css?v=2">
 <link rel="stylesheet" href="assets/kiosk.css?v=2">
+<link rel="stylesheet" href="assets/navne.css?v=1">
 <script>
 let hjem = null;
 try {
@@ -162,6 +164,7 @@ try {
 </dialog>
 <dialog class="plist" id="spil" aria-labelledby="spil-h">
 <div class="card">
+<p class="top-rod"><button class="btn alt topliste" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6"/></svg>Topliste</button></p>
 <h2 id="spil-h">Spil bollen</h2>
 <ol>
 <li><button class="gm" type="button" data-spil="fang"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M4 15h16M6.5 15a5.5 3 0 0 0 11 0"/></svg></i><b>Fang bollen</b><small>Fang bollerne og pas på de brændte</small><span></span></button></li>
@@ -234,8 +237,11 @@ Om bollen
 <h3>Serverens log</h3>
 <p>Siden ligger på et webhotel i Danmark. Som de fleste webservere skriver serveren en log over hvert besøg: din IP-adresse, tidspunktet, hvad du åbnede, og hvilken browser du brugte. Loggen bruges kun til at holde siden kørende og sikker. Webhotellet passer på den for os som databehandler og sletter den automatisk efter en kort periode.</p>
 <h3>Highscorelisten</h3>
-<p>Når du gemmer en score, gemmer vi dine initialer, din score og tidspunktet. Dagens liste starter forfra hver dag, og kun de 200 bedste scores bliver gemt længere. For at stoppe snyd gemmer vi også en kode, der er regnet ud fra din IP-adresse, men ikke selve adressen. Koden bruges i 10 minutter og slettes ved den første gemte score derefter.</p>
+<p>Når du gemmer en score, gemmer vi det navn, du har valgt, din score og tidspunktet. Dagens liste starter forfra hver dag, og kun de 200 bedste scores i hvert spil bliver gemt længere. Alle kan se listen, så brug ikke dit rigtige navn.</p>
+<p>Første gang du gemmer, laver din browser en tilfældig navnekode. Vi gemmer ikke selve navnekoden, kun en kode, der er regnet ud fra den, og hvornår navnet blev taget og sidst brugt. Sådan kan ingen andre gemme en score under dit navn. Browseren sender kun navnekoden, når du gemmer en score, henter dine navne eller sletter et, og den bruges ikke til andet. Du kan have op til tre navne.</p>
+<p>Du kan altid slette et navn og dets scores med »Slip navnet« i Kasinoets topliste. Navne, der ikke er brugt i 12 måneder, slettes sammen med deres scores ved dagens første gemte score. Skriver du til os om et navn, har vi brug for navnekoden for at se, at det er dit.</p>
 <p>Mens du spiller, sender din browser dine tryk og bevægelser i spillet og vinduets størrelse til vores server, så den kan regne scoren efter, hvis du gemmer den. De ligger sammen med en kode, der er regnet ud fra din IP-adresse, og slettes igen, når der er gået godt to timer, og nogen starter et nyt spil.</p>
+<p>For at stoppe snyd og misbrug gemmer vi også koder, der er regnet ud fra din IP-adresse, men ikke selve adressen. Én tæller gemte scores, bruges i 10 minutter og slettes ved den første gemte score derefter. Én tæller nye navne, skifter hver dag og slettes ved den første gemte score dagen efter. Én tæller forkerte navnekoder, bruges i 10 minutter og slettes senest samtidig med den.</p>
 <h3>Bedømmelser på Bollekortet</h3>
 <p>Når du bedømmer en bolle med ost, gemmer vi dine karakterer, prisen, hvis du skriver den, stedet og datoen. Du skal ikke logge ind, og vi gemmer intet navn.</p>
 <p>Din browser laver en tilfældig kode, som bliver hos dig. Vi gemmer kun en kode, der er regnet ud fra den og stedet. Den gør, at hver browser tæller én gang pr. sted, og at du selv kan rette og slette din bedømmelse fra samme browser. Vi kan ikke se, hvilke andre steder den samme browser har bedømt.</p>
@@ -251,7 +257,7 @@ Om bollen
 <h3>Ingen andre</h3>
 <p>Alt på siden kommer fra vores egen server, også skrifttyper, kort og musik. Vi bruger ingen statistikværktøjer fra andre, ingen annoncer og ingen knapper fra sociale medier. Vores egen statistik tæller kun, hvis du siger ja, se <a href="#cookies" data-fane="cookies">Cookies og statistik</a>. Links til for eksempel Instagram og OpenStreetMap fører til andre sider med deres egne regler.</p>
 <h3>Dine rettigheder</h3>
-<p>Du kan bede om at se, rette eller slette oplysninger om dig og om at få begrænset, hvordan vi bruger dem. Din tilmelding til nyhedsbrevet kan du også få udleveret, så du kan tage den med andre steder hen. Vi bruger oplysningerne, fordi vi har en legitim interesse i en sikker side, en fair highscoreliste, ærlige bedømmelser og afstemninger (databeskyttelsesforordningens artikel 6, stk. 1, litra f). Statistikken sker kun med dit samtykke (artikel 6, stk. 1, litra a, og cookiebekendtgørelsens § 3), og beviset for dit svar gemmer vi, fordi loven kræver det. Nyhedsbrevet sender vi kun med dit samtykke (artikel 6, stk. 1, litra a, og markedsføringslovens § 10), og det kan du altid trække tilbage. Dine bedømmelser og din stemme kan vi kun finde med koden i din browser, så dem retter og sletter du selv på kortet. Er du utilfreds, kan du klage til <a href="https://www.datatilsynet.dk" target="_blank" rel="noopener noreferrer">Datatilsynet</a>.</p>
+<p>Du kan bede om at se, rette eller slette oplysninger om dig og om at få begrænset, hvordan vi bruger dem. Din tilmelding til nyhedsbrevet kan du også få udleveret, så du kan tage den med andre steder hen. Vi bruger oplysningerne, fordi vi har en legitim interesse i en sikker side, en fair highscoreliste, ærlige bedømmelser og afstemninger (databeskyttelsesforordningens artikel 6, stk. 1, litra f). Statistikken sker kun med dit samtykke (artikel 6, stk. 1, litra a, og cookiebekendtgørelsens § 3), og beviset for dit svar gemmer vi, fordi loven kræver det. Nyhedsbrevet sender vi kun med dit samtykke (artikel 6, stk. 1, litra a, og markedsføringslovens § 10), og det kan du altid trække tilbage. Dine bedømmelser og din stemme kan vi kun finde med koden i din browser, så dem retter og sletter du selv på kortet. Dine navne på highscorelisten sletter du selv i Kasinoets topliste. Er du utilfreds, kan du klage til <a href="https://www.datatilsynet.dk" target="_blank" rel="noopener noreferrer">Datatilsynet</a>.</p>
 <h3>Ret til indsigelse</h3>
 <p>Du kan altid gøre indsigelse mod det, vi gør ud fra en legitim interesse. Skriv til <a href="mailto:kontakt@ostmedbolle.dk">kontakt@ostmedbolle.dk</a>, så stopper vi, medmindre vi har en vigtigere grund til at fortsætte, for eksempel at holde siden sikker.</p>
 </div>
@@ -263,7 +269,7 @@ Om bollen
 <p>Dit svar gemmes i din browser under navnet bmo-samtykke sammen med datoen, så vi ikke spørger igen. Det er nødvendigt for at huske dit valg og bliver liggende i 12 måneder, derefter spørger vi igen. Siger du ja, laver din browser også en tilfældig kode. Den gemmer vi på serveren sammen med tidspunktet, dit svar og hvilken udgave af spørgsmålet du så, fordi loven kræver, at vi kan dokumentere dit samtykke. Koden bliver aldrig sendt med statistikken, så den kan ikke kobles til tallene, og den slettes efter 25 måneder. Trækker du dit ja tilbage, gemmer vi det på samme måde.</p>
 <p>Du kan altid ændre dit valg under Cookies og statistik: øverst under Privatliv og cookies (skjoldet i den lille menu nederst på forsiden), knappen Cookies på kortet, linket nederst i indekset og småkagen øverst i Bolleregnskabet. Det er lige så let at trække et ja tilbage, som det var at give det, og det ændrer ikke det, der allerede er talt.</p>
 <h3>I din browser</h3>
-<p>Siden bruger ikke cookies. Nogle få ting gemmes i din egen browser og bliver dér: mørk tilstand, om lyden er slået til, dine rekorder og de seneste 20 resultater i hvert spil, som Kasinoet sætter sine mål efter, dine initialer, dine bedømmelser med deres kode, din stemme i Folkets næste bolle, dine seneste fem spørgsmål til Spørg bollen, dine resultater i Gæt bollen, din bolletype fra quizzen, dit valgte tegn i Bollehoroskopet, og hvor mange gange du har været forbi, så tilmeldingen til nyhedsbrevet først dukker op anden gang. I Bollebyen husker browseren, om du er blevet budt velkommen i byen og på borgen, hvilke steder du har besøgt, hvor på gaden du stod sidst, hvilke osteskiver du har spist, hvilke tip du har set, og om du allerede har fået fejringen for at se hele byen eller spise al osten. Den husker også, hvor meget ost du har, hvilke hatte du har købt i Kiosken, og hvilken du har på. Osten og hattene bliver i din browser og sendes aldrig til os. Når du går mellem kortet, forsiden og Studio, husker browseren det et øjeblik, så overgangen kan spille. Browseren husker også, om du har set tilmeldingen til nyhedsbrevet, og om du har skrevet dig op, så den ikke dukker op igen. Trykker du på »Vis ikke igen«, husker den det i et halvt år. På Bollekortet husker den, hvilke steder du har lagt på Bolleruten. Smagsprofilen regnes ud af din bolletype og dine bedømmelser og gemmer ikke noget selv. Bruger du »Nær mig«, »Din placering« eller »Brug min placering«, bruges din placering i din browser til at sortere listen og lægge ruten. Den bliver aldrig sendt til os. Kun hvis ruten både starter og slutter ved din placering, kommer den med som slutpunkt i linket til Apple Maps eller Google Maps, når du trykker på »Start ruten«. Selve mailadressen gemmes ikke i browseren. Dit svar på, om vi må tælle med, gemmes også, se Cookies og statistik. Du kan slette det hele ved at rydde dine webstedsdata for ostmedbolle.dk.</p>
+<p>Siden bruger ikke cookies. Nogle få ting gemmes i din egen browser og bliver dér: mørk tilstand, om lyden er slået til, dine rekorder og de seneste 20 resultater i hvert spil, som Kasinoet sætter sine mål efter, dine navne på highscorelisten med deres navnekode, dine bedømmelser med deres kode, din stemme i Folkets næste bolle, dine seneste fem spørgsmål til Spørg bollen, dine resultater i Gæt bollen, din bolletype fra quizzen, dit valgte tegn i Bollehoroskopet, og hvor mange gange du har været forbi, så tilmeldingen til nyhedsbrevet først dukker op anden gang. I Bollebyen husker browseren, om du er blevet budt velkommen i byen og på borgen, hvilke steder du har besøgt, hvor på gaden du stod sidst, hvilke osteskiver du har spist, hvilke tip du har set, og om du allerede har fået fejringen for at se hele byen eller spise al osten. Den husker også, hvor meget ost du har, hvilke hatte du har købt i Kiosken, og hvilken du har på. Osten og hattene bliver i din browser og sendes aldrig til os. Når du går mellem kortet, forsiden og Studio, husker browseren det et øjeblik, så overgangen kan spille. Browseren husker også, om du har set tilmeldingen til nyhedsbrevet, og om du har skrevet dig op, så den ikke dukker op igen. Trykker du på »Vis ikke igen«, husker den det i et halvt år. På Bollekortet husker den, hvilke steder du har lagt på Bolleruten. Smagsprofilen regnes ud af din bolletype og dine bedømmelser og gemmer ikke noget selv. Bruger du »Nær mig«, »Din placering« eller »Brug min placering«, bruges din placering i din browser til at sortere listen og lægge ruten. Den bliver aldrig sendt til os. Kun hvis ruten både starter og slutter ved din placering, kommer den med som slutpunkt i linket til Apple Maps eller Google Maps, når du trykker på »Start ruten«. Selve mailadressen gemmes ikke i browseren. Dit svar på, om vi må tælle med, gemmes også, se Cookies og statistik. Du kan slette det hele ved at rydde dine webstedsdata for ostmedbolle.dk.</p>
 </div>
 <p class="dato">Opdateret 19. december 2026</p>
 <p class="vilkaar">Ved at læse det her accepterer du, at du har læst det her. :-)</p>
@@ -333,11 +339,23 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 <p class="res" aria-live="polite"></p>
 <p class="best"></p>
 <form class="save" hidden>
-<label for="nm">Sæt dine initialer på listen</label>
+<label for="nm">Dit navn</label>
 <div class="row">
-<input id="nm" class="nm" name="nm" maxlength="3" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ABC">
+<input id="nm" class="nm" name="nm" maxlength="12" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Kaj" aria-describedby="nm-hint">
 <button class="btn play" type="submit">Gem</button>
 </div>
+<p class="nm-hint" id="nm-hint">3 til 12 tegn. Brug ikke dit rigtige navn.</p>
+<p class="nm-note" hidden>Navnet bliver dit. Din browser gemmer en kode, der viser, at det er dig.</p>
+<ul class="nm-own" hidden></ul>
+<details class="nm-har">
+<summary>Jeg har en navnekode</summary>
+<label for="nm-kode">Navnekode</label>
+<div class="row">
+<input id="nm-kode" class="nm-felt" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" placeholder="ABCD-EFGH-JKLM-NPQR">
+<button class="btn nm-hent" type="button">Hent mine navne</button>
+</div>
+<p class="nm-fund" role="status" hidden></p>
+</details>
 </form>
 <p class="saved" role="status" hidden></p>
 <div class="board">
@@ -369,6 +387,6 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 <video playsinline preload="none" src="assets/pirat.mp4" aria-hidden="true"></video>
 <div class="pirat-osd"><span class="pirat-mode" aria-hidden="true">&#9654; PLAYING</span><div class="pirat-spor"><div class="pirat-bar" aria-hidden="true"><i></i></div><button class="pirat-lyd" type="button" aria-label="Slå lyden fra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="boelge" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="kryds" d="m15.5 9.5 5 5m0-5-5 5"/></svg></button></div><span class="pirat-tid" aria-hidden="true">0:00  -0:00</span></div>
 </div>
-<script type="module" src="assets/js/main.js?v=115"></script>
+<script type="module" src="assets/js/main.js?v=116"></script>
 </body>
 </html>

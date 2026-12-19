@@ -1,0 +1,89 @@
+import { byId, element } from './dom.js';
+import { kr, kroner, decimal, whole } from './format.js';
+import { maanederPrAar } from './data.js';
+
+const COLUMNS = [
+  'År',
+  'Besøg',
+  'Typisk pris',
+  '95\u00a0%',
+  'Billigst',
+  'Dyrest',
+  'Hele kittet (besøg)',
+  'Bolleindekset',
+  '95\u00a0%',
+  'Realt indeks',
+  '95\u00a0%',
+  'Alle priser, indeks',
+];
+
+const interval = value => (value ? `${kroner(value.lower)} til ${kr(value.upper)}` : 'for få');
+
+const indexCells = effect => [
+  whole(100 * effect.ratio),
+  effect.bootstrap
+    ? `${whole(100 * effect.bootstrap.lower)} til ${whole(100 * effect.bootstrap.upper)}`
+    : effect.hc3
+      ? ''
+      : 'basis',
+];
+
+const cell = (text, rows = 1) => {
+  const node = element('td', null, text);
+  if (rows > 1) node.rowSpan = rows;
+  return node;
+};
+
+export const renderTable = (facts, models) => {
+  const head = element('tr');
+  for (const text of COLUMNS) head.append(element('th', null, text));
+  const body = element('tbody');
+  for (const year of facts.years) {
+    const row = element('tr'),
+      period = facts.periods.findIndex(p => p.years[0] === year.year),
+      months = maanederPrAar[year.year] ?? 12;
+    for (const text of [
+      String(year.year),
+      String(year.n),
+      kr(year.median),
+      interval(year.interval),
+      kr(year.min),
+      kr(year.max),
+      year.kit != null ? `${kr(year.kit)} (${year.kitN})` : '',
+    ])
+      row.append(cell(text));
+    if (period >= 0) {
+      const { years } = facts.periods[period],
+        rows = years.length;
+      for (const model of [models.index, models.real]) {
+        const [value, range] = indexCells(model.periods[period]);
+        row.append(
+          cell(rows > 1 ? `${value} (${years[0]} til ${years.at(-1)})` : value, rows),
+          cell(range, rows),
+        );
+      }
+    }
+    row.append(cell(`${decimal(year.cpi)}${months < 12 ? ` (${months} mdr.)` : ''}`));
+    body.append(row);
+  }
+  const total = element('tr');
+  for (const text of [
+    'Alle år',
+    String(facts.n),
+    kr(facts.typical),
+    interval(facts.interval),
+    kr(Math.min(...facts.prices)),
+    kr(Math.max(...facts.prices)),
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+  ])
+    total.append(cell(text));
+  body.append(total);
+  const thead = element('thead');
+  thead.append(head);
+  byId('tabel').replaceChildren(thead, body);
+};

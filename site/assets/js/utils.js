@@ -17,6 +17,11 @@ export const storage = {
       localStorage.setItem(key, value);
     } catch (e) {}
   },
+  remove: key => {
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {}
+  },
 };
 
 export const toRgba = (color, alpha = 1) =>

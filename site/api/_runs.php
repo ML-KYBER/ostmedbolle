@@ -226,6 +226,7 @@ function run_claim(PDO $db, array $in, string $game): array
     $q = $db->prepare('SELECT * FROM runs WHERE nonce = ? AND game = ?');
     $q->execute([$nonce, $game]);
     $run = $q->fetch(PDO::FETCH_ASSOC);
+    $q->closeCursor();
     if (!$run || (int) $run['used']) {
         reply(400, ['error' => 'token']);
     }

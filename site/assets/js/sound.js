@@ -10,7 +10,11 @@ export const sound = (() => {
     if (audioCtx) return;
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
-    audioCtx = new AudioContextClass();
+    try {
+      audioCtx = new AudioContextClass();
+    } catch (e) {
+      return;
+    }
     masterGain = audioCtx.createGain();
     masterGain.gain.value = enabled ? 0.5 : 0;
     masterGain.connect(audioCtx.destination);

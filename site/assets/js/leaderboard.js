@@ -1,8 +1,10 @@
 import { SCORE_API } from './config.js';
 import { state } from './state.js';
 import { boardList, boardTabs, nameInput, saveButton, savedMessage, scoreForm } from './dom.js';
-import { storage } from './utils.js';
 import { submitRun } from './game-run.js';
+import { keepNameCharacters, sameName, typedName, validName } from './navn.js';
+import { makeKey, rememberName, showKey, storedKey } from './name-key.js';
+import { NAME_TEXT, renderNameTools, setupNameTools } from './name-tools.js';
 
 export const board = { tab: 'day', data: null, err: false, mine: null };
 
@@ -46,7 +48,8 @@ function renderBoard() {
   }
   rows.forEach((entry, i) => {
     const li = document.createElement('li');
-    if (board.mine && entry.n === board.mine.n && entry.s === board.mine.s) li.className = 'me';
+    if (board.mine && sameName(entry.n, board.mine.n) && entry.s === board.mine.s)
+      li.className = 'me';
     for (const [className, text] of [
       ['rk', `${i + 1}.`],
       ['nn', entry.n],
@@ -89,50 +92,81 @@ const CANNOT_SAVE = [
   'version',
 ];
 
-const cleanName = value =>
-  value
-    .toUpperCase()
-    .replace(/[^A-ZÆØÅ]/g, '')
-    .slice(0, 3);
-
 const showSaved = text => {
   savedMessage.textContent = text;
   savedMessage.hidden = false;
 };
 
+function showFirstSave(key, rank) {
+  const code = document.createElement('strong');
+  code.className = 'nm-kode';
+  code.textContent = showKey(key);
+  const keep = document.createElement('span');
+  keep.className = 'nm-kode-ud';
+  keep.append(code, '.');
+  savedMessage.replaceChildren(
+    'Gemt. Navnet er dit. Din navnekode: ',
+    keep,
+    ' Skriv den ned, så du kan få navnet igen på en ny telefon.',
+    ...(rank ? [` Du er nr. ${rank} i dag.`] : []),
+  );
+  savedMessage.hidden = false;
+}
+
+const nameFailed = text => {
+  showSaved(text);
+  nameInput.setAttribute('aria-invalid', 'true');
+  nameInput.focus();
+  nameInput.select();
+};
+
 export function setupLeaderboard() {
+  setupNameTools(scoreApi);
   nameInput.addEventListener('input', () => {
-    const value = cleanName(nameInput.value);
+    const value = keepNameCharacters(nameInput.value);
     if (value !== nameInput.value) nameInput.value = value;
+    nameInput.removeAttribute('aria-invalid');
   });
   scoreForm.addEventListener('submit', e => {
     e.preventDefault();
-    const name = cleanName(nameInput.value);
-    if (name.length !== 3) {
-      showSaved('Skriv tre bogstaver.');
-      nameInput.focus();
-      return;
-    }
+    const name = typedName(nameInput.value);
+    if (!validName(name)) return nameFailed(NAME_TEXT.format);
     if (!state.game) return;
     const run = state.game;
+    const known = storedKey();
+    let key;
+    try {
+      key = known || makeKey();
+    } catch (err) {
+      return showSaved('Scoren kunne ikke gemmes. Prøv igen.');
+    }
     saveButton.disabled = true;
-    submitRun(run, name)
+    submitRun(run, name, key)
       .then(data => {
-        storage.set('bmo-navn', name);
+        const shown = validName(data.navn) ? data.navn : name;
+        rememberName(key, shown);
         run.token = null;
-        board.mine = { n: name, s: data.score };
+        board.mine = { n: shown, s: data.score };
         board.data = data;
         board.tab = 'day';
         scoreForm.hidden = true;
-        showSaved(data.rank ? `Gemt. Du er nr. ${data.rank} i dag.` : 'Gemt.');
+        if (known) showSaved(data.rank ? `Gemt. Du er nr. ${data.rank} i dag.` : 'Gemt.');
+        else showFirstSave(key, data.rank);
         renderBoard();
+        renderNameTools();
       })
       .catch(err => {
         if (CANNOT_SAVE.includes(err.code)) scoreForm.hidden = true;
+        const nameProblem = {
+          optaget: NAME_TEXT.taken,
+          name: NAME_TEXT.refused,
+          graense: NAME_TEXT.limit,
+          kode: NAME_TEXT.code,
+        }[err.code];
+        if (nameProblem) return nameFailed(nameProblem);
         showSaved(
           {
-            name: 'De bogstaver går ikke. Prøv nogle andre.',
-            rate: 'Rolig nu. Prøv igen om lidt.',
+            rate: NAME_TEXT.rate,
             score: 'Den score tror serveren ikke på.',
             hurtig: 'Den score tror serveren ikke på.',
             pause: 'Den score tror serveren ikke på.',

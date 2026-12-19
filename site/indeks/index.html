@@ -53,7 +53,7 @@ addEventListener('pagereveal', e => {
 <link rel="preload" href="../assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site-menu.css?v=2">
 <link rel="stylesheet" href="../assets/side.css?v=1">
-<link rel="stylesheet" href="indeks.css?v=6">
+<link rel="stylesheet" href="indeks.css?v=7">
 <script src="../kort/tema.js"></script>
 </head>
 <body>
@@ -89,57 +89,164 @@ addEventListener('pagereveal', e => {
 
 <section class="blok" aria-labelledby="tid-h">
 <h2 id="tid-h"></h2>
-<p class="forklar" id="tid-forklar"></p>
+<p class="hovedtal" id="tid-tal"></p>
+<p class="forklar" id="tid-sammen"></p>
+<div class="skift" role="group" aria-label="Vis indekset">
+<button type="button" data-visning="nominelt" aria-pressed="true">Nominelt</button>
+<button type="button" data-visning="realt" aria-pressed="false">Realt, i 2025-kroner</button>
+</div>
 <ul class="forklaring" aria-label="Forklaring">
-<li><i class="f-median"></i>Typisk pris det år</li>
-<li><i class="f-ref"></i>Hvis bollen havde fulgt alle priser</li>
-<li><i class="f-prik"></i>Ét besøg</li>
+<li><i class="f-bolle"></i>Bolleindekset</li>
+<li><i class="f-baand"></i>95&nbsp;% sikkerhed</li>
+<li><i class="f-aaben"></i>Typisk pris det år</li>
+<li><i class="f-ref"></i>Alle priser</li>
+<li><i class="f-brod"></i>Brød og bagværk</li>
 </ul>
 <div class="graf" id="tid-graf"></div>
+<p class="note">Det skraverede bånd viser, hvor sikre vi er: med 95&nbsp;% sikkerhed ligger den rigtige værdi indenfor. <span id="foelsom"></span></p>
+<details class="tabel">
+<summary>Se alle tallene</summary>
+<div class="rul rulle" tabindex="0" role="region" aria-label="Alle tallene i en tabel"><table id="tabel"></table></div>
+</details>
 </section>
 
 <section class="blok" aria-labelledby="ing-h">
 <h2 id="ing-h"></h2>
 <p class="forklar" id="ing-forklar"></p>
 <div class="bjaelker" id="ing"></div>
+<p class="note" id="ing-dom"></p>
 <p class="note" id="kit"></p>
 </section>
 
 <section class="blok" aria-labelledby="omr-h">
 <h2 id="omr-h"></h2>
-<p class="forklar">Den typiske pris i hvert område. Hver prik er ét besøg, stregen er den typiske pris.</p>
+<p class="forklar">Den typiske pris i hvert område. Hver prik er ét besøg, stregen er den typiske pris, og båndet bag den viser, hvor den med 95&nbsp;% sikkerhed ligger.</p>
 <div class="omr" id="omr"></div>
+<p class="note" id="omr-model"></p>
+<details class="tabel">
+<summary>Se områderne i tal</summary>
+<div class="omr-rul rulle" tabindex="0" role="region" aria-label="Områderne i en tabel"><table id="omr-tabel"></table></div>
+</details>
 </section>
 
 <section class="blok" aria-labelledby="vaerdi-h">
 <h2 id="vaerdi-h"></h2>
 <p class="forklar" id="vaerdi-forklar"></p>
 <div class="bjaelker" id="vaerdi"></div>
+<p class="note" id="korr"></p>
 <h3>De billigste 5'ere</h3>
 <p class="forklar">Boller med en BMO-score på 5 eller mere, billigste først.</p>
-<ol class="femmere" id="femmere"></ol>
+<ul class="femmere" id="femmere"></ul>
 </section>
 
 <section class="blok metode" aria-labelledby="metode-h">
-<h2 id="metode-h">Sådan har vi regnet</h2>
-<ul>
-<li>Priserne er dem, Bolle med Ost betalte på besøgsdagen. Kun steder i Danmark er med, og kun besøg med en kendt pris.</li>
-<li>Typisk pris er medianen: den midterste pris, når alle er stillet op i rækkefølge. Den lader sig ikke trække af en enkelt meget dyr eller billig bolle.</li>
-<li>Hvert år er det andre bagerier, der er besøgt. Prisudviklingen viser derfor både, at boller bliver dyrere, og hvor Bolle med Ost har spist. Kun to steder er besøgt to gange.</li>
-<li>År med under 10 besøg er usikre og er vist stiplet. Sammenligningen over tid bruger kun år med mindst 10 besøg.</li>
-<li id="korr"></li>
-<li id="kilde"></li>
-</ul>
-<details class="tabel">
-<summary>Se alle tallene</summary>
-<div class="rul rulle" tabindex="0" role="region" aria-label="Alle tallene i en tabel"><table id="tabel"></table></div>
+<h2 id="metode-h">Metoden</h2>
+<p class="forklar">Sådan har vi regnet. Tryk på en linje for at se formlen, og hvad den gør.</p>
+<div class="formler">
+<details class="formel">
+<summary>Besøgene</summary>
+<div class="formel-boks" tabindex="0" role="region" aria-label="Formel: Besøgene"><math display="block"><mrow><mo>(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>,</mo><msub><mi>d</mi><mi>i</mi></msub><mo>,</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>s</mi><mi>i</mi></msub><mo>)</mo></mrow><mo>,</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>n</mi></mrow></math></div>
+<p>Hvert besøg har pris p, dato d, område a og BMO-score&nbsp;s.</p>
+<p id="metode-data"></p>
 </details>
+<details class="formel">
+<summary>Typisk pris</summary>
+<div class="formel-boks" tabindex="0" role="region" aria-label="Formel: Typisk pris"><math display="block"><mrow><mi>Q</mi><mrow><mo>(</mo><mi>q</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>x</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msub><mo>+</mo><mrow><mo>(</mo><mi>h</mi><mo>−</mo><mi>k</mi><mo>)</mo></mrow><mrow><mo>(</mo><msub><mi>x</mi><mrow><mo>(</mo><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msub><mo>)</mo></mrow></mrow><mo>,</mo><mspace width="0.9em"/><mrow><mi>h</mi><mo>=</mo><mi>q</mi><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mrow><mo>,</mo><mspace width="0.9em"/><mrow><mi>k</mi><mo>=</mo><mo>⌊</mo><mi>h</mi><mo>⌋</mo></mrow></math></div>
+<p>Priserne stilles op fra billigst til dyrest. Medianen er Q(½), kvartilerne er Q(¼) og Q(¾).</p>
+<p>Det er definition 6 hos Hyndman og Fan. En enkelt meget dyr bolle flytter den næsten ikke.</p>
+</details>
+<details class="formel">
+<summary>Typisk pris, 95&nbsp;% sikkerhed</summary>
+<div class="formel-boks" tabindex="0" role="region" aria-label="Formel: Typisk pris, 95&nbsp;% sikkerhed"><math display="block"><mrow><mi>P</mi><mrow><mo>(</mo><msub><mi>x</mi><mrow><mo>(</mo><mi>j</mi><mo>)</mo></mrow></msub><mo>≤</mo><mi>m</mi><mo>≤</mo><msub><mi>x</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msub><mo>)</mo></mrow></mrow><mo>≥</mo><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mi>j</mi></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></munderover><mrow><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>r</mi></mfrac><mo>)</mo></mrow><msup><mn>2</mn><mrow><mo>−</mo><mi>n</mi></mrow></msup><mo>≥</mo><mn>0,95</mn></math></div>
+<p>Hvor mange besøg der ligger under den sande median, følger en binomialfordeling med halv chance. Derfor kan intervallet regnes præcist.</p>
+<p>Med under 6 besøg kan intet interval nå 95&nbsp;%. Så skriver vi "for få".</p>
+</details>
+<details class="formel">
+<summary>Bolleindekset</summary>
+<div class="formel-boks" tabindex="0" role="region" aria-label="Formel: Bolleindekset"><math display="block"><mrow><mrow><mi>ln</mi><mspace width="0.18em"/><msub><mi>p</mi><mi>i</mi></msub></mrow><mo>=</mo><mi>α</mi><mo>+</mo><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>δ</mi><mi>t</mi></msub><msub><mi>D</mi><mrow><mi>t</mi><mi>i</mi></mrow></msub><mo>+</mo><mrow><munder><mo>∑</mo><mi>a</mi></munder><msub><mi>γ</mi><mi>a</mi></msub><msub><mi>A</mi><mrow><mi>a</mi><mi>i</mi></mrow></msub></mrow><mo>+</mo><mrow><mi>β</mi><mrow><mo>(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>−</mo><mover><mi>s</mi><mo>¯</mo></mover><mo>)</mo></mrow></mrow><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub></mrow><mo>,</mo><mspace width="0.9em"/><mrow><msub><mi>I</mi><mi>t</mi></msub><mo>=</mo><mn>100</mn><mo>⋅</mo><msup><mi>e</mi><msub><mover><mi>δ</mi><mo>^</mo></mover><mi>t</mi></msub></msup></mrow></math></div>
+<p>Alle priser regnes sammen i én model. D er perioden, A er området, og s er BMO-scoren, så indekset sammenligner boller fra samme slags område og med samme score.</p>
+<p>År med under 10 besøg, der følger efter hinanden, regnes som én periode. 2022 og Nørrebro er basis.</p>
+</details>
+<details class="formel">
+<summary>Hvad indekset måler</summary>
+<div class="formel-boks" tabindex="0" role="region" aria-label="Formel: Hvad indekset måler"><math display="block"><mrow><mfrac><msub><mi>I</mi><mi>t</mi></msub><mn>100</mn></mfrac><mo>=</mo><mfrac><msup><mrow><mo>(</mo><munder><mo>∏</mo><mrow><mi>i</mi><mo>∈</mo><mi>t</mi></mrow></munder><msub><mi>p</mi><mi>i</mi></msub><mo>)</mo></mrow><mfrac><mn>1</mn><msub><mi>n</mi><mi>t</mi></msub></mfrac></msup><msup><mrow><mo>(</mo><munder><mo>∏</mo><mrow><mi>i</mi><mo>∈</mo><mn>0</mn></mrow></munder><msub><mi>p</mi><mi>i</mi></msub><mo>)</mo></mrow><mfrac><mn>1</mn><msub><mi>n</mi><mn>0</mn></msub></mfrac></msup></mfrac><mo>⋅</mo><mi>exp</mi><mrow><mo>(</mo><mo>−</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mover><mi>β</mi><mo>^</mo></mover><mi>k</mi></msub><mrow><mo>(</mo><msubsup><mover><mi>z</mi><mo>¯</mo></mover><mi>k</mi><mi>t</mi></msubsup><mo>−</mo><msubsup><mover><mi>z</mi><mo>¯</mo></mover><mi>k</mi><mn>0</mn></msubsup><mo>)</mo></mrow><mo>)</mo></mrow></mrow></math></div>
+<p>Uden område og score er indekset forholdet mellem to geometriske gennemsnit, det samme som Jevons-indekset i&nbsp;prisstatistik.</p>
+<p>Det sidste led trækker fra, at der nogle år blev spist andre steder og bedre boller.</p>
+<p id="metode-score"></p>
+</details>
+<details class="formel">
+<summary>Realt og i dagens priser</summary>
+<div class="formel-boks" tabindex="0" role="region" aria-label="Formel: Realt og i dagens priser"><math display="block"><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mn>100</mn><mo>⋅</mo><msub><mi>p</mi><mi>i</mi></msub></mrow><mrow><mi>F</mi><mrow><mo>(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>)</mo></mrow></mrow></mfrac></mrow><mo>,</mo><mspace width="0.9em"/><mrow><msubsup><mi>p</mi><mi>i</mi><mtext>i dag</mtext></msubsup><mo>=</mo><msub><mi>p</mi><mi>i</mi></msub><mo>⋅</mo><mfrac><mrow><mi>B</mi><mrow><mo>(</mo><msub><mi>m</mi><mtext>nu</mtext></msub><mo>)</mo></mrow></mrow><mrow><mi>B</mi><mrow><mo>(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>)</mo></mrow></mrow></mfrac></mrow></math></div>
+<p>Realt er prisen delt med forbrugerprisindekset F i besøgets måned. Så er alt i&nbsp;2025-kroner.</p>
+<p>Tjek din bolle flytter hver pris til i dag med prisindekset B for brød og bagværk.</p>
+</details>
+<details class="formel">
+<summary>Stigning om året</summary>
+<div class="formel-boks" tabindex="0" role="region" aria-label="Formel: Stigning om året"><math display="block"><mrow><mrow><mi>ln</mi><mspace width="0.18em"/><msub><mi>p</mi><mi>i</mi></msub></mrow><mo>=</mo><mi>α</mi><mo>+</mo><mi>g</mi><mrow><mo>(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>−</mo><mn>2022</mn><mo>)</mo></mrow><mo>+</mo><mrow><munder><mo>∑</mo><mi>a</mi></munder><msub><mi>γ</mi><mi>a</mi></msub><msub><mi>A</mi><mrow><mi>a</mi><mi>i</mi></mrow></msub></mrow><mo>+</mo><mrow><mi>β</mi><mrow><mo>(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>−</mo><mover><mi>s</mi><mo>¯</mo></mover><mo>)</mo></mrow></mrow><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub></mrow><mo>,</mo><mspace width="0.9em"/><mrow><mtext>vækst pr. år</mtext><mo>=</mo><msup><mi>e</mi><mover><mi>g</mi><mo>^</mo></mover></msup><mo>−</mo><mn>1</mn></mrow></math></div>
+<p>Her bruges alle besøg, også dem fra 2025 og 2026, og t er datoen i år.</p>
+<p>Deles prisen først med en af Danmarks Statistiks rækker, er væksten forskellen til den række. Den afgør ord som mere end og omtrent som.</p>
+</details>
+<details class="formel">
+<summary>Bootstrap</summary>
+<div class="formel-boks" tabindex="0" role="region" aria-label="Formel: Bootstrap"><math display="block"><mrow><mtext>95 %</mtext><mo>:</mo><mo>[</mo><msubsup><mover><mi>θ</mi><mo>^</mo></mover><mrow><mo>(</mo><mn>50</mn><mo>)</mo></mrow><mo>*</mo></msubsup><mo>,</mo><msubsup><mover><mi>θ</mi><mo>^</mo></mover><mrow><mo>(</mo><mn>1950</mn><mo>)</mo></mrow><mo>*</mo></msubsup><mo>]</mo></mrow><mo>,</mo><mspace width="0.9em"/><mrow><msubsup><mover><mi>θ</mi><mo>^</mo></mover><mi>b</mi><mo>*</mo></msubsup><mo>,</mo><mi>b</mi><mo>=</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>1999</mn></mrow></math></div>
+<p>Besøgene trækkes om igen med tilbagelægning 1.999 gange, og modellen regnes på hver ny stak.</p>
+<p>De 2,5&nbsp;% laveste og de 2,5&nbsp;% højeste resultater skæres fra. Tilfældigheden har et fast frø, så tallene er de samme hver gang.</p>
+</details>
+<details class="formel">
+<summary>Kontrol af bootstrap</summary>
+<div class="formel-boks" tabindex="0" role="region" aria-label="Formel: Kontrol af bootstrap"><math display="block"><mrow><mover><mi>V</mi><mo>^</mo></mover><mo>=</mo><msup><mrow><mo>(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>X</mi><mi>T</mi></msup><mi>diag</mi><mrow><mo>(</mo><mfrac><msubsup><mover><mi>ε</mi><mo>^</mo></mover><mi>i</mi><mn>2</mn></msubsup><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>h</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><mo>)</mo></mrow><mn>2</mn></msup></mfrac><mo>)</mo></mrow><mi>X</mi><msup><mrow><mo>(</mo><msup><mi>X</mi><mi>T</mi></msup><mi>X</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math></div>
+<p>HC3 er en formel for usikkerheden, der tåler, at nogle priser spreder sig mere end andre.</p>
+<p id="metode-hc3"></p>
+</details>
+<details class="formel">
+<summary>Andelen af gode boller</summary>
+<div class="formel-boks" tabindex="0" role="region" aria-label="Formel: Andelen af gode boller"><math display="block"><mrow><mi>p</mi><mo>=</mo><mfrac><mrow><mover><mi>p</mi><mo>^</mo></mover><mo>+</mo><mfrac><mi>τ</mi><mn>2</mn></mfrac></mrow><mrow><mn>1</mn><mo>+</mo><mi>τ</mi></mrow></mfrac><mo>±</mo><mfrac><msqrt><mrow><mover><mi>p</mi><mo>^</mo></mover><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mover><mi>p</mi><mo>^</mo></mover><mo>)</mo></mrow><mi>τ</mi><mo>+</mo><mfrac><msup><mi>τ</mi><mn>2</mn></msup><mn>4</mn></mfrac></mrow></msqrt><mrow><mn>1</mn><mo>+</mo><mi>τ</mi></mrow></mfrac></mrow><mo>,</mo><mspace width="0.9em"/><mrow><mi>τ</mi><mo>=</mo><mfrac><msup><mi>z</mi><mn>2</mn></msup><mi>n</mi></mfrac><mo>,</mo><mi>z</mi><mo>=</mo><mn>1,96</mn></mrow></math></div>
+<p>Hver andel får et interval efter Wilson. τ er z i anden delt med antallet af boller.</p>
+<p>To prislejer sammenlignes med et interval for forskellen, Newcombes metode, bygget af de to Wilson-intervaller.</p>
+</details>
+<details class="formel">
+<summary>Forskel på områder</summary>
+<div class="formel-boks" tabindex="0" role="region" aria-label="Formel: Forskel på områder"><math display="block"><mrow><msub><mi>p</mi><mrow><mo>(</mo><mi>i</mi><mo>)</mo></mrow></msub><mo>≤</mo><mfrac><mn>0,05</mn><mrow><mi>m</mi><mo>−</mo><mi>i</mi><mo>+</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace width="0.9em"/><mrow><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>m</mi></mrow><mspace width="0.9em"/><mtext>(mindste p først)</mtext></mrow></math></div>
+<p>Hvert område sammenlignes med Nørrebro i modellen. Med mange områder på én gang finder man let en tilfældig forskel.</p>
+<p>Holms metode gør kravet strengere. Et område nævnes kun, når forskellen stadig holder.</p>
+</details>
+<details class="formel">
+<summary>Pris og BMO-score</summary>
+<div class="formel-boks" tabindex="0" role="region" aria-label="Formel: Pris og BMO-score"><math display="block"><mrow><mi>tanh</mi><mrow><mo>(</mo><mi>artanh</mi><mspace width="0.18em"/><mover><mi>ρ</mi><mo>^</mo></mover><mo>±</mo><mn>1,96</mn><msqrt><mfrac><mn>1,06</mn><mrow><mi>n</mi><mo>−</mo><mn>3</mn></mrow></mfrac></msqrt><mo>)</mo></mrow></mrow></math></div>
+<p>Spearmans ρ bruger rækkefølgen af priser og scorer, så enkelte dyre boller ikke trækker resultatet.</p>
+<p id="metode-ens"></p>
+</details>
+<details class="formel">
+<summary>Følsomhed og grænser</summary>
+<div class="formel-boks" tabindex="0" role="region" aria-label="Formel: Følsomhed og grænser"><math display="block"><mrow><msubsup><mi>I</mi><mi>t</mi><mrow><mi>p</mi><mo>≤</mo><mn>55</mn></mrow></msubsup><mo>=</mo><mn>100</mn><mo>⋅</mo><msup><mi>e</mi><msubsup><mover><mi>δ</mi><mo>^</mo></mover><mi>t</mi><mrow><mi>p</mi><mo>≤</mo><mn>55</mn></mrow></msubsup></msup></mrow></math></div>
+<p id="metode-foelsom"></p>
+<p>Tallene viser, hvad Bolle med Ost betalte, der hvor de valgte at spise, ikke prisen på alle boller i Danmark. Når der kommer nye besøg, kan de gamle tal flytte sig lidt.</p>
+</details>
+</div>
+</section>
+
+<section class="blok kilder" aria-labelledby="kilder-h">
+<h2 id="kilder-h">Kilder</h2>
+<ul>
+<li><a href="https://www.statistikbanken.dk/PRIS01" rel="noopener">Danmarks Statistik, forbrugerprisindekset</a>: de generelle priser og priserne på brød, ost, smør, kaffe og caféer. <span id="kilde-tal"></span></li>
+<li><a href="https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/forbrugerprisindeks/statistisk-behandling" rel="noopener">Danmarks Statistik, dokumentation af forbrugerprisindekset</a>: hvordan priserne måles og vægtes.</li>
+<li>ILO, IMF, OECD, Eurostat, FN og Verdensbanken (2020): <a href="https://www.imf.org/en/Data/Statistics/cpi-manual" rel="noopener">Consumer Price Index Manual</a>, kapitel 6 og 8. Jevons-indekset og prisindeks med regression.</li>
+<li>Eurostat m.fl. (2013): <a href="https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/-/ks-ra-12-022" rel="noopener">Handbook on Residential Property Prices Indices</a>, kapitel 5. Samme metode, brugt på boliger, der heller ikke sælges to gange.</li>
+<li>Hyndman og Fan (1996): <a href="https://robjhyndman.com/publications/quantiles/" rel="noopener">Sample Quantiles in Statistical Packages</a>, The American Statistician. Kvartilerne.</li>
+<li>Wilson (1927): <a href="https://doi.org/10.1080/01621459.1927.10502953" rel="noopener">Probable Inference, the Law of Succession, and Statistical Inference</a>, Journal of the American Statistical Association. Intervallet for en andel.</li>
+<li>Efron (1979): <a href="https://doi.org/10.1214/aos/1176344552" rel="noopener">Bootstrap Methods: Another Look at the Jackknife</a>, The Annals of Statistics. Besøgene trukket om igen med tilbagelægning.</li>
+<li>MacKinnon og White (1985): <a href="https://doi.org/10.1016/0304-4076(85)90158-7" rel="noopener">Some&nbsp;Heteroskedasticity-Consistent Covariance Matrix Estimators with Improved Finite Sample Properties</a>, Journal of Econometrics. HC3, kontrollen af bootstrap.</li>
+<li>Newcombe (1998): <a href="https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8%3C873::AID-SIM779%3E3.0.CO;2-I" rel="noopener">Interval Estimation for the Difference Between Independent Proportions</a>, Statistics in Medicine. Forskellen på to andele.</li>
+<li>Holm (1979): <a href="https://www.jstor.org/stable/4615733" rel="noopener">A Simple Sequentially Rejective Multiple Test Procedure</a>, Scandinavian Journal of Statistics. Mange områder prøvet på én gang.</li>
+<li>Fieller, Hartley og Pearson (1957): <a href="https://doi.org/10.1093/biomet/44.3-4.470" rel="noopener">Tests for Rank Correlation Coefficients. I</a>, Biometrika. Intervallet om Spearmans&nbsp;ρ.</li>
+<li>The Economist: <a href="https://github.com/TheEconomist/big-mac-data" rel="noopener">Big Mac-indekset</a>. Forbilledet: én vare, mange steder, og prisen både rå og korrigeret.</li>
+</ul>
 </section>
 </main>
 <footer class="fod">
 <p>Et skoleprojekt til Bolle med Ost. <a href="/">Til forsiden</a> <a href="/#privatliv" data-samtykke>Cookies og statistik</a></p>
 </footer>
 <div class="tip" id="tip" role="status" hidden></div>
-<script type="module" src="indeks.js?v=6"></script>
+<script type="module" src="indeks.js?v=7"></script>
 </body>
 </html>

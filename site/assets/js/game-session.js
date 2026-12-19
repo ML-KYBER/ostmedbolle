@@ -21,6 +21,8 @@ import {
 import { loadedGames, state } from './state.js';
 import { sound } from './sound.js';
 import { board, loadBoard } from './leaderboard.js';
+import { lastName } from './name-key.js';
+import { resetNameTools } from './name-tools.js';
 import { advanceRun, beginRun, createRun, dropRun, pauseRun } from './game-run.js';
 import { stopDisco } from './disco.js';
 import { GAME_TEXTS, finePointer } from './config.js';
@@ -144,7 +146,9 @@ export function gameOver() {
     isRecord && score > 0 ? 'Ny rekord!' : `Din rekord: ${Math.max(best, score)}`;
   scoreForm.hidden = score < 1;
   savedMessage.hidden = true;
-  nameInput.value = storage.get('bmo-navn') || '';
+  nameInput.value = lastName();
+  nameInput.removeAttribute('aria-invalid');
+  resetNameTools();
   board.mine = null;
   board.data = null;
   loadBoard();

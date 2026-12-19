@@ -1,0 +1,190 @@
+.save .row :is(.nm, .nm-felt) {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  padding: 0.4rem 0.7rem 0.3rem;
+  font-size: 1.7rem;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: none;
+}
+.nm-felt {
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 0.7rem;
+}
+.nm-felt:focus {
+  outline: none;
+  border-color: var(--orange);
+}
+.dark .nm-felt {
+  background: var(--cream);
+}
+.save .row .btn {
+  flex: none;
+}
+.nm-hint,
+.nm-note,
+.saved,
+.nm-fund {
+  text-wrap: balance;
+}
+.nm-hint,
+.nm-note {
+  margin: 0.55rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+.nm-note {
+  color: var(--ink);
+  font-weight: 700;
+}
+.nm-own {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.nm-own[hidden],
+.nm-note[hidden],
+.nm-fund[hidden] {
+  display: none;
+}
+.nm-own li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.nm-pick,
+.nm-slip,
+.nm-har summary {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  color: var(--ink);
+  cursor: pointer;
+}
+.nm-pick {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.2rem 0.95rem 0.1rem;
+  overflow: hidden;
+  font:
+    400 1.4rem/1.1 'Caveat Brush',
+    cursive;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+.nm-pick[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.nm-slip {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: right;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+}
+.nm-slip.sure {
+  flex: 1 1 100%;
+  color: var(--orange-dark);
+  text-align: center;
+}
+.nm-slip:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.nm-pick:focus-visible,
+.nm-slip:focus-visible,
+.nm-har summary:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.nm-har {
+  margin: 0.8rem 0 0;
+  text-align: left;
+}
+.nm-har summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.nm-har label {
+  display: block;
+  margin: 0.4rem 0 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.nm-har .row .nm-felt {
+  font:
+    700 0.9rem/1.2 'DM Sans',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.nm-felt::placeholder {
+  text-transform: none;
+}
+.nm-har .row {
+  flex-direction: column;
+  align-items: stretch;
+}
+.nm-har .row .btn {
+  justify-content: center;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.9rem;
+}
+.nm-fund {
+  margin: 0.6rem 0 0;
+  font-weight: 700;
+  color: var(--ink);
+}
+.nm-kode-ud {
+  white-space: nowrap;
+}
+.nm-kode {
+  display: inline-block;
+  margin: 0.2rem 0;
+  padding: 0.1rem 0.5rem 0;
+  font:
+    400 1.2rem/1.25 'Caveat Brush',
+    cursive;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  background: var(--cheese);
+  border: 2px solid var(--ink);
+  border-radius: 0.6rem;
+  user-select: all;
+}
+.dark .nm-kode,
+.dark .nm-pick[aria-pressed='true'] {
+  color: var(--on);
+}
+@media (max-width: 360px) {
+  .nm-kode {
+    font-size: 1.05rem;
+    letter-spacing: 0.01em;
+  }
+  .nm-har .row .nm-felt {
+    font-size: 0.8rem;
+    letter-spacing: 0;
+  }
+}

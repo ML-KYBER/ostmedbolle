@@ -1,5 +1,6 @@
 import { steder } from './place-data.js';
-import { median, pricedVisits, quartile } from '../../indeks/visits.js';
+import { median, priceVerdict, pricedVisits } from '../../indeks/visits.js';
+import { senesteMaaned } from '../../indeks/data.js';
 import { areaOf, distanceInMeters } from './places.js';
 import { actions } from './state.js';
 import {
@@ -31,42 +32,45 @@ const priceText = value =>
         : Math.round(value)
   } kr.`;
 
-const percentText = share => `${Math.round(share * 100)} %`;
-
 const bold = text => createElement('b', null, text);
 
-const verdictText = (price, prices) =>
-  price <= quartile(prices, 0.25)
-    ? 'Et godt køb.'
-    : price >= quartile(prices, 0.75)
-      ? 'Det var en dyr en.'
-      : 'Helt almindeligt.';
+const monthText = month =>
+  new Date(
+    Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1),
+  ).toLocaleDateString('da-DK', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-const summary = (price, prices) => {
-  const count = prices.length,
-    cheaper = prices.filter(p => p < price).length,
-    dearer = prices.filter(p => p > price).length,
-    verdict = verdictText(price, prices),
+const summary = result => {
+  const { n, price, below, above, verdictText } = result,
     line = createElement('p', 'pris-dom');
-  if (!cheaper || !dearer)
+  if (!below || !above)
     line.append(
       'Ingen af de ',
-      bold(String(count)),
-      ` boller, Bolle med Ost har betalt for, var ${cheaper ? 'dyrere' : 'billigere'} end ${formatPrice(price)} ${verdict}`,
+      bold(String(n)),
+      ` boller, Bolle med Ost har betalt for, var ${below ? 'dyrere' : 'billigere'} end ${formatPrice(price)} ${verdictText}`,
     );
   else
     line.append(
-      `Af ${count} boller, Bolle med Ost har betalt for, var `,
-      bold(percentText(cheaper / count)),
+      `Af ${n} boller, Bolle med Ost har betalt for, var `,
+      bold(`${result.cheaperPct}\u00a0%`),
       ' billigere og ',
-      bold(percentText(dearer / count)),
-      ` dyrere end ${formatPrice(price)} ${verdict}`,
+      bold(`${result.dearerPct}\u00a0%`),
+      ` dyrere end ${formatPrice(price)} ${verdictText}`,
     );
   return line;
 };
 
-const chart = (price, prices) => {
-  const slots = HIGH - LOW + 1,
+const note = result => {
+  const line = createElement('p', 'pris-dom'),
+    text = [`Tallene er usikre med ± ${result.margin} procentpoint.`];
+  if (result.month < senesteMaaned)
+    text.push(`Alle priser er regnet om til prisniveauet i ${monthText(result.month)}.`);
+  line.append(createElement('small', null, text.join(' ')));
+  return line;
+};
+
+const chart = result => {
+  const { price, prices } = result,
+    slots = HIGH - LOW + 1,
     slot = WIDTH / slots,
     counts = new Array(slots).fill(0),
     x = value => (Math.min(HIGH, Math.max(LOW, value)) - LOW + 0.5) * slot,
@@ -200,11 +204,11 @@ const nearbyList = (index, price) => {
 
 const panelContent = (index, price) => {
   const all = allVisits(),
-    prices = all.map(v => v.pris),
+    result = priceVerdict(price, all, { month: steder[index].besog[0].dato.slice(0, 7) }),
     area = areaOf(steder[index]);
   const overview = createElement('div', 'pris-del'),
     compare = createElement('div', 'pris-del');
-  overview.append(summary(price, prices), chart(price, prices), legend());
+  overview.append(summary(result), note(result), chart(result), legend());
   compare.append(...typicalPrices(area, all), ...nearbyList(index, price));
   const more = createElement('a', 'pris-mere', 'Mere i Bolleindekset');
   more.href = `/indeks/?pris=${Math.round(price)}#tjek`;
