@@ -19,7 +19,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  height: clamp(8.5rem, 28svh, 14rem);
+  height: clamp(7.5rem, 100svh - 32rem, 14rem);
   margin: 0.4rem 0 0.2rem;
 }
 .kiosk-bolle {
@@ -49,7 +49,7 @@
   justify-content: flex-start;
   gap: 0.1rem;
   min-width: 0;
-  min-height: 5.6rem;
+  min-height: 5.2rem;
   padding: 0.35rem 0.2rem 0.4rem;
   font: inherit;
   color: var(--ink);
@@ -87,7 +87,7 @@
 .kiosk-hylde-hat {
   display: block;
   width: 100%;
-  height: 2.5rem;
+  height: 2.3rem;
   overflow: hidden;
 }
 .kiosk-navn {
@@ -151,50 +151,8 @@
 .kiosk .kiosk-sagt {
   margin: -1px;
 }
-.kiosk-brev {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.1rem;
-  width: 100%;
-  min-height: 3rem;
-  margin: 1rem 0 0;
-  padding: 0.6rem 2.2rem 0.6rem 0.9rem;
-  position: relative;
-  font: inherit;
-  text-align: left;
-  color: var(--ink);
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 0.8rem;
-  cursor: pointer;
-}
-.kiosk-brev b {
-  font:
-    400 1.25rem/1.1 'Caveat Brush',
-    cursive;
-  color: var(--orange-dark);
-}
-.kiosk-brev span {
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-}
-.kiosk-brev::after {
-  content: '\203A';
-  position: absolute;
-  top: 50%;
-  right: 0.9rem;
-  translate: 0 -50%;
-  font-size: 1.6rem;
-  line-height: 1;
-}
-.kiosk-brev:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
-}
 @media (hover: hover) {
-  .kiosk-hat:hover,
-  .kiosk-brev:hover {
+  .kiosk-hat:hover {
     box-shadow: 3px 3px 0 var(--ink);
   }
 }
@@ -224,8 +182,7 @@
       'ost hylde'
       'bolle hylde'
       'bolle knap'
-      'bolle vej'
-      'brev brev';
+      'bolle vej';
     column-gap: 1.2rem;
     align-items: start;
     padding-top: 1.1rem;
@@ -255,10 +212,6 @@
   .kiosk .kiosk-vej {
     grid-area: vej;
     margin-top: 0.5rem;
-  }
-  .kiosk-brev {
-    grid-area: brev;
-    margin-top: 0.6rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
