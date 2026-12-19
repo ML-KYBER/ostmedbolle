@@ -96,6 +96,7 @@ export function setupPark({ section, busy, coarse }) {
     const asked = want;
     want = false;
     if (currentStop() !== index || talking || busy()) return;
+    if (document.documentElement.classList.contains('jagt')) return;
     if (asked) tell(false);
     else if (!read(GREETED)) tell(true);
   };

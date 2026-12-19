@@ -1,0 +1,572 @@
+.jagt-lag {
+  --u: 88px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  overflow: clip;
+  pointer-events: none;
+}
+.jagt-skjult .jagt-lag {
+  display: none;
+}
+.jagt-lag svg,
+.jagt-hud svg {
+  display: block;
+  overflow: visible;
+}
+.jagt-sagt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.gade.spil > .jagt-sagt {
+  display: block;
+}
+html.jagt .taeller-boble,
+html.jagt .by-vink {
+  opacity: 0;
+}
+.bollenaut.krone-falder .hat {
+  animation: krone-fald 0.75s linear backwards;
+}
+@keyframes krone-fald {
+  0% {
+    translate: 0 -420px;
+    rotate: -14deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  56% {
+    translate: 0 0;
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  72% {
+    translate: 0 -24px;
+    rotate: 5deg;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
+  }
+  88%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+.jagt-spaerring {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--jord) - var(--u) * 0.06);
+  width: calc(var(--u) * 1.7);
+  filter: drop-shadow(3px 3px 0 var(--blaek));
+}
+.jagt-bil {
+  position: absolute;
+  bottom: calc(var(--jord) - var(--u) * 0.06);
+  left: 0;
+  width: calc(var(--u) * 1.84);
+  aspect-ratio: 220 / 130;
+  margin-left: calc(var(--u) * -0.92);
+  will-change: transform;
+}
+.jagt-bil.vaek {
+  visibility: hidden;
+}
+.jagt-vogn {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.16s ease-in-out;
+}
+.jagt-vogn.mod-venstre,
+.mod-venstre .jagt-skilt {
+  transform: scaleX(-1);
+}
+.jagt-fjeder {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 85%;
+}
+.jagt-fjeder svg {
+  position: absolute;
+}
+.jagt-krop,
+.jagt-skilt {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.jagt-skilt {
+  transition: transform 0.16s ease-in-out;
+}
+.jagt-lampe {
+  left: 38.18%;
+  top: -3.08%;
+  width: 18.18%;
+}
+.jagt-blink {
+  left: 20%;
+  top: -28.46%;
+  width: 54.55%;
+  opacity: 0.15;
+}
+.jagt-lygte {
+  left: 94.5%;
+  top: 30.8%;
+  width: 91%;
+  opacity: 0;
+}
+html.dark:not(.dawn) .jagt-lygte {
+  opacity: 0.45;
+}
+.jagt-hjul {
+  position: absolute;
+  top: 67.7%;
+  width: 18.18%;
+  will-change: transform;
+}
+.jagt-hjul.bag {
+  left: 16.36%;
+}
+.jagt-hjul.for {
+  left: 66.36%;
+}
+
+.jagt-heli {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--u) * 2.8);
+  aspect-ratio: 260 / 150;
+  margin-left: calc(var(--u) * -1.4);
+  will-change: transform;
+}
+.jagt-flyver {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.35s ease-in-out;
+}
+.jagt-flyver.mod-hoejre {
+  transform: scaleX(-1);
+}
+.jagt-flyver svg {
+  position: absolute;
+}
+.jagt-rotor {
+  left: -3.1%;
+  top: 2.7%;
+  width: 92.3%;
+}
+.jagt-hale {
+  left: 86.9%;
+  top: 21.3%;
+  width: 15.4%;
+}
+.jagt-lys {
+  position: absolute;
+  top: 88%;
+  left: calc(50% - var(--u) * 1.5);
+  width: calc(var(--u) * 3);
+  height: var(--straale);
+  transform-origin: 50% 0;
+  opacity: 0.95;
+}
+html.dark:not(.dawn) .jagt-lys {
+  opacity: 0.6;
+}
+.jagt-straale {
+  width: 100%;
+  height: 100%;
+}
+.jagt-plet {
+  position: absolute;
+  bottom: calc(var(--u) * -0.16);
+  left: 10%;
+  width: 80%;
+  height: calc(var(--u) * 0.34);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 240, 170, 0.85), rgba(255, 226, 130, 0));
+}
+
+.jagt-betjent {
+  position: absolute;
+  bottom: calc(var(--jord) - var(--u) * 0.1);
+  left: 0;
+  width: calc(var(--u) * 1.2);
+  margin-left: calc(var(--u) * -0.6);
+}
+.jagt-betjent svg {
+  filter: drop-shadow(2px 0 0 var(--papir)) drop-shadow(-2px 0 0 var(--papir))
+    drop-shadow(0 -2px 0 var(--papir));
+}
+.jagt-betjent.mod-venstre svg {
+  transform: scaleX(-1);
+}
+
+.jagt-hud {
+  --u: 88px;
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+.jagt-top {
+  position: absolute;
+  top: calc(var(--kant-top) + 0.35rem);
+  right: max(1.4rem, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+.jagt-stjerner {
+  display: flex;
+  gap: 0.15rem;
+}
+.jagt-plads {
+  position: relative;
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.jagt-plads svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.jagt-tom {
+  opacity: 0.8;
+}
+.jagt-stjerne {
+  opacity: 0;
+}
+.jagt-plads.fuld .jagt-stjerne {
+  opacity: 1;
+}
+.jagt-besked {
+  margin: 0;
+  padding: 0.5rem 0.85rem;
+  color: var(--blaek);
+  font:
+    600 0.95rem/1.15 'DM Sans',
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--blaek);
+  opacity: 0;
+}
+.jagt-besked.vist {
+  opacity: 1;
+}
+.jagt-kant {
+  position: absolute;
+  top: calc(var(--gulv) - var(--u) * 1.5);
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 50%;
+  box-shadow: 2px 2px 0 var(--blaek);
+  opacity: 0;
+  scale: 0.5;
+}
+.jagt-kant.venstre {
+  left: max(0.8rem, env(safe-area-inset-left));
+}
+.jagt-kant.hoejre {
+  right: max(0.8rem, env(safe-area-inset-right));
+}
+.jagt-kant-lampe {
+  width: 1.7rem;
+}
+.jagt-kant i {
+  position: absolute;
+  top: calc(50% - 0.4rem);
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--papir);
+  border: solid var(--blaek);
+  rotate: 45deg;
+}
+.jagt-kant.venstre i {
+  left: -0.5rem;
+  border-width: 0 0 2px 2px;
+}
+.jagt-kant.hoejre i {
+  right: -0.5rem;
+  border-width: 2px 2px 0 0;
+}
+.jagt-kant[data-naer='1'] {
+  opacity: 1;
+  scale: 0.72;
+}
+.jagt-kant[data-naer='2'] {
+  opacity: 1;
+  scale: 0.95;
+}
+.jagt-kant[data-naer='3'] {
+  opacity: 1;
+  scale: 1.2;
+}
+
+.jagt-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 168%;
+  height: auto;
+  overflow: visible;
+  translate: -50% -50%;
+  opacity: 0;
+}
+.jagt-ring.vist {
+  opacity: 1;
+}
+.jagt-ring circle,
+.jagt-ring path {
+  fill: none;
+}
+.jagt-ring-kant {
+  stroke: var(--blaek);
+  stroke-width: 10;
+}
+.jagt-ring-bund {
+  stroke: var(--papir);
+  stroke-width: 6;
+}
+.jagt-ring-led {
+  stroke: #ff632c;
+  stroke-width: 6;
+  opacity: 0;
+}
+.jagt-ring-led.fuld {
+  opacity: 1;
+}
+
+.snuppet-lag {
+  --blaek: #2b1d14;
+  --papir: #fff9ee;
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: grid;
+  align-content: start;
+  overflow: hidden;
+  background: rgba(43, 29, 20, 0.22);
+  touch-action: none;
+}
+.snuppet-graa {
+  position: fixed;
+  inset: 0;
+  z-index: 949;
+  background: #808080;
+  mix-blend-mode: saturation;
+  pointer-events: none;
+}
+.snuppet-blaek {
+  position: absolute;
+  inset: 0;
+  background: var(--blaek);
+  opacity: 0;
+}
+.snuppet-lag.dunkel .snuppet-blaek {
+  opacity: 1;
+}
+.snuppet-lag.letter > :not(.snuppet-blaek) {
+  visibility: hidden;
+}
+.snuppet-lag.letter {
+  background: none;
+  pointer-events: none;
+}
+.snuppet-lag.letter .snuppet-blaek {
+  opacity: 0;
+}
+.snuppet-baand {
+  position: relative;
+  width: calc(100% + 8rem);
+  margin: clamp(5rem, 33svh, 22rem) -4rem 0;
+  padding: clamp(0.7rem, 2.4svh, 1.5rem) 5rem clamp(0.9rem, 2.8svh, 1.7rem);
+  color: var(--blaek);
+  text-align: center;
+  background: var(--papir);
+  border: solid var(--blaek);
+  border-width: 4px 0;
+  box-shadow: 0 10px 0 var(--blaek);
+  rotate: -4deg;
+}
+.snuppet-ord {
+  max-width: none;
+  margin: 0 0 0.1em;
+  color: #e0501d;
+  font:
+    400 clamp(4rem, min(21vw, 26svh), 11rem) / 0.95 'Caveat Brush',
+    cursive;
+}
+.snuppet-tekst {
+  max-width: none;
+  margin: 0.5rem 0 0;
+  color: inherit;
+  font:
+    700 clamp(1rem, 2.6svh, 1.35rem) / 1.35 'DM Sans',
+    system-ui,
+    sans-serif;
+}
+.snuppet-tekst span {
+  display: block;
+  text-wrap: balance;
+}
+
+@media (max-width: 47.99rem) and (min-height: 28.01rem) {
+  .jagt-top {
+    top: calc(var(--kant-top) + var(--logo) + 1.15rem + 2.6rem);
+    right: 0;
+    left: 0;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .jagt-plads {
+    width: 2rem;
+    height: 2rem;
+  }
+  .jagt-besked {
+    padding: 0.42rem 0.75rem;
+    font-size: 0.86rem;
+  }
+  .jagt-kant {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .jagt-kant.venstre {
+    left: 0.6rem;
+  }
+  .jagt-kant.hoejre {
+    right: 0.6rem;
+  }
+}
+@media (min-width: 64rem) {
+  .jagt-top {
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 0.9rem;
+  }
+}
+
+.snuppet-graa {
+  transition: opacity 0.3s;
+}
+@starting-style {
+  .snuppet-graa,
+  .snuppet-baand {
+    opacity: 0;
+  }
+}
+.snuppet-baand {
+  transition: opacity 0.3s;
+}
+.snuppet-blaek {
+  transition: opacity 0.4s ease-in;
+}
+.snuppet-lag.letter .snuppet-blaek {
+  transition: opacity 0.6s ease-out;
+}
+.jagt-besked {
+  transition: opacity 0.25s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jagt-stjerne {
+    scale: 0.2;
+  }
+  .jagt-plads.fuld .jagt-stjerne {
+    scale: 1;
+    transition:
+      scale 0.45s cubic-bezier(0.3, 1.9, 0.5, 1),
+      opacity 0.1s;
+  }
+  .jagt-stjerner:not(.alvor) .jagt-plads.fuld {
+    animation: jagt-vent 1.5s ease-in-out infinite;
+  }
+  .jagt-kant {
+    transition:
+      opacity 0.2s,
+      scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .jagt-ring {
+    transition: opacity 0.15s;
+  }
+  .jagt-blink {
+    animation: jagt-blink 1.1s ease-in-out infinite;
+  }
+  .jagt-bil:nth-child(even) .jagt-blink {
+    animation-delay: -0.55s;
+  }
+  .jagt-rotor {
+    animation: jagt-rotor 0.2s linear infinite alternate;
+  }
+  .jagt-hale {
+    animation: jagt-hale 0.5s linear infinite;
+  }
+  .jagt-betjent > div {
+    transform-origin: 50% 100%;
+    animation: jagt-op 0.5s 0.1s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+  }
+  .jagt-betjent + .jagt-betjent > div {
+    animation-delay: 0.24s;
+  }
+  .snuppet-baand {
+    animation: snuppet-ind 0.5s 0.28s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  }
+}
+.jagt-stille .jagt-lag *,
+.jagt-stille .jagt-hud * {
+  animation-play-state: paused;
+}
+@keyframes jagt-vent {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes jagt-blink {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes jagt-rotor {
+  to {
+    transform: scaleX(0.18);
+  }
+}
+@keyframes jagt-hale {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes jagt-op {
+  from {
+    transform: translateY(40%) scale(0.2, 0);
+  }
+}
+@keyframes snuppet-ind {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}

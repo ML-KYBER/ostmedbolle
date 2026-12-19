@@ -3,9 +3,7 @@ export const query = selector => document.querySelector(selector);
 export const root = document.documentElement;
 
 export const rainCanvas = query('.rain'),
-  ctx = rainCanvas.getContext('2d'),
-  lightsCanvas = query('.lights'),
-  lightsCtx = lightsCanvas.getContext('2d');
+  ctx = rainCanvas.getContext('2d');
 
 export const hud = query('.hud'),
   scoreEl = query('.score'),

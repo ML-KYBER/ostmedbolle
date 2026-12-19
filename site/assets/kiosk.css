@@ -122,6 +122,32 @@
   border-color: var(--ink-soft);
   cursor: not-allowed;
 }
+.kiosk-raekke {
+  display: flex;
+  gap: 0.6rem;
+  align-items: stretch;
+  margin-top: 0.8rem;
+}
+.kiosk .kiosk-raekke .btn {
+  justify-content: center;
+  width: auto;
+  margin-top: 0;
+}
+.kiosk .kiosk-raekke .kiosk-knap {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.kiosk .kiosk-raekke .kiosk-stjael {
+  flex: none;
+  padding-inline: 1.1rem;
+  color: var(--on, var(--ink));
+  background: var(--orange);
+}
+.kiosk .kiosk-raekke.to .kiosk-knap {
+  padding-inline: 0.5rem;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
 .kiosk .kiosk-vej {
   margin: 0.75rem 0 0;
   font-size: 0.92rem;
@@ -164,6 +190,16 @@
   .kiosk-navn {
     font-size: 0.7rem;
   }
+  .kiosk-raekke {
+    gap: 0.45rem;
+  }
+  .kiosk .kiosk-raekke.to .kiosk-knap {
+    padding-inline: 0.3rem;
+    font-size: 0.8rem;
+  }
+  .kiosk .kiosk-raekke .kiosk-stjael {
+    padding-inline: 0.8rem;
+  }
 }
 @media (orientation: landscape) and (max-height: 30rem) {
   .nyhed.kiosk {
@@ -203,7 +239,7 @@
   .kiosk-hat {
     min-height: 4.6rem;
   }
-  .kiosk .btn.kiosk-knap {
+  .kiosk-raekke {
     grid-area: knap;
     margin-top: 0.6rem;
   }

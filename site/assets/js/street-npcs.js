@@ -21,6 +21,8 @@ const write = (key, value) => {
   } catch {}
 };
 
+const chased = () => document.documentElement.classList.contains('jagt');
+
 const keepFocus = event => event.preventDefault();
 
 const listen = () => {
@@ -45,7 +47,7 @@ const setupLulu = ({ section, busy }) => {
 
   const greet = async byClick => {
     const wanted = () =>
-      !pending && !busy() && (byClick || (!read(MET_LULU) && currentStop() === index));
+      !pending && !busy() && !chased() && (byClick || (!read(MET_LULU) && currentStop() === index));
     if (!wanted()) return;
     const { openDialogue } = await import('./dialogue.js');
     if (!wanted()) return;
@@ -151,7 +153,7 @@ const setupGuard = ({ section, strip, walker, busy }) => {
     const p = event.detail.p;
     const before = last;
     last = p;
-    if (pending || read(MET_GUARD) || before === null) return;
+    if (pending || read(MET_GUARD) || before === null || chased()) return;
     if (spot === null) measure();
     if (before < spot && p >= spot && !busy()) warn();
   };

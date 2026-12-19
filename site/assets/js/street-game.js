@@ -9,7 +9,15 @@ import { setupNpcs } from './street-npcs.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(hover: none) and (pointer: coarse)');
-const MAP_CLASSES = ['kort', 'playing', 'in-space', 'privat-ind', 'velkomst', 'afgrund-ind'];
+const MAP_CLASSES = [
+  'kort',
+  'playing',
+  'in-space',
+  'privat-ind',
+  'velkomst',
+  'afgrund-ind',
+  'snuppet',
+];
 
 let started = false;
 
@@ -22,8 +30,8 @@ const createFrame = section => {
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
     last = now;
     for (const task of [...tasks]) if (!task(dt, now)) tasks.delete(task);
-    if (tasks.size) raf = requestAnimationFrame(tick);
-    else section.classList.remove('spil-loeb');
+    if (!tasks.size) section.classList.remove('spil-loeb');
+    else if (!raf) raf = requestAnimationFrame(tick);
   };
   return {
     add(task) {
@@ -100,6 +108,12 @@ const build = (section, undo) => {
   undo.push(park.dispose);
   const npcs = setupNpcs(ctx);
   undo.push(npcs.dispose);
+  const steal = () =>
+    import('./heist.js')
+      .then(heist => heist.startHeist({ ...ctx, jump, particles }))
+      .catch(() => {});
+  document.addEventListener('kiosk:tyveri', steal);
+  undo.push(() => document.removeEventListener('kiosk:tyveri', steal));
   section.classList.add('spil');
   undo.push(() => section.classList.remove('spil'));
 };

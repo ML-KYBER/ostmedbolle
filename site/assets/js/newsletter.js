@@ -165,8 +165,10 @@ const close = () => {
   closeTimer = setTimeout(finish, 320);
 };
 
+const chased = () => document.documentElement.classList.contains('jagt');
+
 const tick = () => {
-  const quiet = calm();
+  const quiet = calm() && !(chased() && (card.hidden || card.classList.contains('lille')));
   if (!card.hidden) {
     card.classList.toggle('vent', !quiet);
     card.inert = !quiet;

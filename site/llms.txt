@@ -44,6 +44,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - In the park the fountain runs while you are there, pigeons hop in, and Holger, an old bun on the bench, greets newcomers and gives a tip on every tap or Enter.
 - Two more people speak once each on the first walk: Lulu, outside Bolleteket, invites the visitor in to the music, and Vogteren, in Skyggelandet, explains that the gate ahead leads to the admin area and offers to turn back. Both answer again when clicked.
 - Kiosken opens a card with six hats for the Bollenaut, bought with cheese at prices that rise like levels: Festhat 15, Bagerhue 40, Nissehue 80, Vikingehjelm 150, Ostehat 300 and Krone 500. The hat he wears shows in the street and in Bolleflugten.
+- Krone can be stolen by a visitor who can't afford it. The town's police are buns: one wanted star at once and three by 20 seconds, while a helicopter and two cars follow at a distance. After 30 seconds they go for him, faster and faster until they catch him. The arrest puts him back at the castle with no crown and no cheese. Nothing about the theft itself is stored.
 - Past Kiosken, Skyggelandet: dusk falls over the sky while the Bollenaut crosses it at a slower walk, and the land and Skyggeborgen come alive at the gate. Skyggeborgen is not one of the town's twelve places.
 - The dark mode switch turns the street from day to night: the sun sets, the moon rises and the windows and lamps light up. Going light, the windows stay lit into dawn and the lamps go out one by one. Snow falls from December to February, December adds Christmas lights, and the street dresses up for New Year's Eve, fastelavn, Easter and Sankt Hans.
 - Without JavaScript the town is a plain list of its 15 links.
@@ -57,7 +58,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The page and the map frame talk over `postMessage`. The page also passes its safe-area insets into the frame, so on iPhone the map fills the screen behind the notch and the toolbar.
 - Skyggeborgen's gate leads to BMO Studio through a dive into the cheese: the page pushes into the gate, cheese slices rush at the camera, and Studio opens through their holes. Navigation is set up before the effect, so a browser that can't animate still goes; the back button plays it too. The visitor's light or dark choice comes along into Studio.
 - Past Skyggeborgen's gate lies Afgrunden: bare, cracked ground lit by embers, with a signpost to Bolleflugten. Walking on past the signpost turns the walk into a run into the cave mouth, and the game starts full screen; a click on the signpost or the cave does the same. Its "Hjem til byen" shoots the Bollenaut up a fondue geyser and back down at the gate, and the cheese he won lands in the count under the logo.
-- Cheese is the town's one count, shown under the logo: each of the street's 14 slices gives one, Bolleflugten gives one per slice and per near miss and five per new zone, and won bets pay out. Stakes in Kasinoet and hats in Kiosken spend it.
+- Cheese is the town's one count, shown under the logo: each of the street's 14 slices gives one, Bolleflugten gives one per slice and per near miss and five per new zone, and won bets pay out. Stakes in Kasinoet, hats in Kiosken and bail after a stolen crown spend it.
 - "Privatliv og cookies" rises as a sheet over the town and slides back down. On computers it is a card, with the town stepped back, dimmed and softly blurred behind it; on phones it fills the screen, with a round back button beside the heading in a bar that stays at the top. A sticker card at the top shows the statistics answer with "Ja tak" and "Nej tak" to change it, and two tabs below split the privacy policy from the cookie policy, with arrow keys between them.
 - Switching tabs sets the title "Kom tilbage, bollen bliver kold" and a sad-bun favicon drawn in code; coming back says "Velkommen tilbage!".
 - Installable as an app: a web app manifest with home-screen and maskable icons, standalone display. There is no service worker, so every visit gets the live version.
@@ -96,7 +97,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Easter eggs (spoilers)
 
-- Tap the logo ten times, or type "bmo": a ten-second disco at 120 BPM. The room goes dark, a mirror ball drops in, beams sweep, a light-up floor changes per beat, confetti fires every bar and the page dances to a beat synthesised live.
+- Tap the logo ten times, or type "bmo": a ten-second disco at 120 BPM. Day turns to sunset and night to neon, a mirror ball drops in front of the houses, beams sweep, the pavement becomes a light-up floor that changes on the beat, confetti fires every bar, the sun and the moon put on sunglasses, and the Bollenaut, the townspeople and the houses dance to a beat synthesised live.
 - Hold the logo: it swells, shakes, glows and whines for up to 1.5 s, then bursts into 6 to 40 buns depending on how long it was held.
 - The last sentence of the privacy intro, "Le product france.", is a button that plays a short VHS-style film with a working tape readout. Scrub with the wheel or a finger; a letterboxed outro hands back to the page, and a playing song resumes.
 - Switch tabs: the title begs you to come back before the bun gets cold.
@@ -280,7 +281,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Accessibility
 
-- Reduced motion is honoured everywhere: the space intro ends in a plain fade, the town skips its welcome walk and reveal, the Bollenaut walks without a jump arc, the roofs stand still, menus open at once, the disco keeps still lights, the map jumps instead of flying, and confetti stays off.
+- Reduced motion is honoured everywhere: the space intro ends in a plain fade, the town skips its welcome walk and reveal, the Bollenaut walks without a jump arc, the roofs stand still, menus open at once, the disco keeps still lights, the crown chase has no driving and no helicopter, the map jumps instead of flying, and confetti stays off.
 - The disco never flashes more than twice a second.
 - Keyboard: every game and the town play with keys, the seek bar is a slider, Escape closes every menu, and focus returns to the button that opened a panel after keyboard use. A tap or click leaves no stray focus ring.
 - Screen readers: the page keeps its heading for screen readers, split letters are hidden behind the whole word, the dialogue boxes are labelled dialogs whose full text is in the page at once (the typing is only how it looks), icon buttons are labelled, toggles use `aria-pressed` and `aria-expanded`, results are announced through live regions, and memory cards name their motif. Every page sets its language.
@@ -296,7 +297,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Sound and motion
 
-- Every sound effect is synthesised with the Web Audio API: crunch, plop, ouch, swat, gold, combo, game over, the disco beat (kick, hats, claps, bass, chord stabs) and the astronaut's breathing and 52 Hz suit hum. There are no effect files.
+- Every sound effect is synthesised with the Web Audio API: crunch, plop, ouch, swat, gold, combo, game over, the disco beat (kick, hats, claps, bass, chord stabs), the crown chase (siren, rotor, arrest) and the astronaut's breathing and 52 Hz suit hum. There are no effect files.
 - The sound setting is remembered, and the sound button shows only inside the games.
 - Motion is built from CSS keyframes, the Web Animations API and FLIP, with SVG symbols for the town, canvas for the bun rain, the disco lights and the games, WebGL for space and WebGPU for HDR.
 

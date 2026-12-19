@@ -1,0 +1,128 @@
+:root.disco {
+  background: #5b2f73;
+}
+:root.disco.dark {
+  background: #1a0b45;
+}
+footer .motto {
+  transition: opacity 0.5s;
+}
+.disco footer .motto {
+  opacity: 0;
+}
+.gade > [class^='disko-'],
+.gade-himmel > i[class^='disko-'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.gade > canvas[class^='disko-'] {
+  opacity: 1;
+}
+.disko-aften::before,
+.disko-aften::after,
+.disko-dis::before,
+.disko-dis::after,
+.disko-slor::before,
+.disko-slor::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transition: opacity 1.2s;
+}
+:root.dark :is(.disko-aften, .disko-dis, .disko-slor)::before,
+:root:not(.dark) :is(.disko-aften, .disko-dis, .disko-slor)::after {
+  opacity: 0;
+}
+.disko-aften::before {
+  background: linear-gradient(#6a3f9c, #b04a97 26%, #f0667f 50%, #ff9a6c 67%, #ffdc9c 88%);
+}
+.disko-aften::after {
+  background: linear-gradient(#0c0536, #2a0c68 35%, #6a1590 65%, #c22c93 90%);
+}
+.disko-dis::before {
+  background: linear-gradient(
+    rgb(255 140 170 / 0.06),
+    rgb(255 150 120 / 0.26) 55%,
+    transparent 80%
+  );
+}
+.disko-dis::after {
+  background: linear-gradient(rgb(40 12 100 / 0.4), transparent 80%);
+}
+.gade > .gade-skyline.disko-by {
+  inset: auto auto calc(var(--jord) - 2px) 0;
+  width: 200%;
+  height: auto;
+  --silhuet: #c65a86;
+  --silhuet-kant: #94407c;
+}
+:root.dark .gade > .gade-skyline.disko-by {
+  --silhuet: #3a1069;
+  --silhuet-kant: #ff5cc0;
+}
+.gade > .disko-slor {
+  z-index: 2;
+  height: calc(100% - var(--jord));
+}
+.disko-slor::before {
+  background: linear-gradient(transparent 14%, rgb(122 22 70 / 0.35) 58%);
+}
+.disko-slor::after {
+  background: linear-gradient(transparent 14%, rgb(44 8 116 / 0.4) 58%);
+}
+.gade > .disko-lys {
+  z-index: 2;
+  mix-blend-mode: color-dodge;
+}
+.gade > .disko-top {
+  z-index: 5;
+}
+.disko-gulv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gade.disko .univers-kort > li,
+.gade.disko .pynt,
+.gade.disko .bollenaut .krop {
+  transform-origin: 50% 100%;
+}
+.gade.disko:not([data-takt='slut']) {
+  --glas: #ffd98a;
+}
+.disco .by-vink.vist {
+  opacity: 0;
+}
+:root.dark .gade.disko:not([data-takt='slut']) {
+  --glas: #fff07a;
+}
+:root.dark .gade.disko[data-takt='0'] .univers-kort > li:nth-child(odd) {
+  --glas: #7df6ff;
+}
+:root.dark .gade.disko[data-takt='1'] .univers-kort > li:nth-child(odd),
+:root.dark .gade.disko[data-takt='2'] .univers-kort > li:nth-child(even) {
+  --glas: #ff8ae2;
+}
+:root.dark .gade.disko[data-takt='1'] .univers-kort > li:nth-child(even) {
+  --glas: #7df6ff;
+}
+:root.dark .gade.disko[data-takt='2'] .univers-kort > li:nth-child(odd) {
+  --glas: #fff07a;
+}
+.gade.disko .hus {
+  transition:
+    translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 0.35s ease,
+    --glas 0s var(--taend, 0s);
+}
+.gade.disko[data-takt]:not([data-takt='0'], [data-takt='slut']) .hus {
+  --taend: 0s;
+}
+.gade.disko:not([data-takt='slut']) :is(.univers-kort > li, .gade-pynt) {
+  --lys: #ffd36a;
+}

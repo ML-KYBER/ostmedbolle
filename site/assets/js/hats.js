@@ -13,6 +13,8 @@ export const HATS = [
 const OWNED = 'bmo-hatte';
 const WORN = 'bmo-hat';
 
+let borrowed = null;
+
 const known = id => HATS.some(hat => hat.id === id);
 
 const readOwned = () => {
@@ -32,6 +34,7 @@ export const hatById = id => HATS.find(hat => hat.id === id) || null;
 export const ownedHats = () => readOwned();
 
 export function wornHat() {
+  if (borrowed) return borrowed;
   const id = storage.get(WORN);
   return known(id) && readOwned().includes(id) ? id : null;
 }
@@ -40,6 +43,11 @@ const announce = () =>
   document.dispatchEvent(
     new CustomEvent('hat:skift', { detail: { worn: wornHat(), owned: readOwned() } }),
   );
+
+export function borrowHat(id) {
+  borrowed = known(id) ? id : null;
+  announce();
+}
 
 const write = (key, value) => {
   storage.set(key, value);

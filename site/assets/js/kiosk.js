@@ -6,6 +6,7 @@ import { HATS, buyHat, hatById, ownedHats, wearHat, wornHat } from './hats.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const CLOSE_MS = 320;
 const TICK_MS = 70;
+const STEALABLE = 'krone';
 
 const make = (tag, className, text) => {
   const el = document.createElement(tag);
@@ -65,6 +66,13 @@ export function setupKiosk() {
   const way = card.querySelector('.kiosk-vej');
   const said = card.querySelector('.kiosk-sagt');
   const shut = card.querySelector('.shut');
+
+  const row = make('div', 'kiosk-raekke');
+  const steal = make('button', 'btn kiosk-stjael', 'Stjæl');
+  steal.type = 'button';
+  steal.hidden = true;
+  action.replaceWith(row);
+  row.append(action, steal);
 
   let picked = HATS[0].id;
   let keyboardUse = false;
@@ -186,6 +194,9 @@ export function setupKiosk() {
       action.classList.add('kan-ikke');
       if (wasFocus) buttons.get(picked).button.focus({ preventScroll: true });
     }
+    const canSteal = picked === STEALABLE && !isOwned && worn !== picked && bank < hat.price;
+    steal.hidden = !canSteal;
+    row.classList.toggle('to', canSteal);
     const next = nextHat();
     way.replaceChildren();
     if (!next) way.append(make('span', '', 'Du har alle seks hatte.'));
@@ -202,6 +213,7 @@ export function setupKiosk() {
       );
       if (missing > 0)
         way.append(make('span', 'kiosk-stille', 'Ost finder du på gaden og i Bolleflugten.'));
+      if (canSteal) way.lastChild.textContent = 'Bliver du snuppet, koster det al din ost.';
     }
   };
 
@@ -266,12 +278,20 @@ export function setupKiosk() {
     if (!reducedMotion) land();
   };
 
+  const takeCrown = () => {
+    if (steal.hidden || card.hidden || card.classList.contains('ud')) return;
+    keyboardUse = false;
+    close(false);
+    document.dispatchEvent(new CustomEvent('kiosk:tyveri'));
+  };
+
   opener.addEventListener('click', event => {
     if (!card.hidden) return;
     open(!event.detail);
   });
   shut.addEventListener('click', () => close(false));
   action.addEventListener('click', press);
+  steal.addEventListener('click', takeCrown);
   shelf.addEventListener('click', event => {
     const button = event.target.closest('.kiosk-hat');
     if (!button) return;

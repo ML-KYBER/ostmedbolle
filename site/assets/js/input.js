@@ -5,7 +5,7 @@ import { root } from './dom.js';
 import { startBreathing } from './space-intro.js';
 import { closePrivacy } from './privacy.js';
 import { dropFocus, showPanel } from './menus.js';
-import { startDisco } from './disco.js';
+import { startDisco, warmDisco } from './disco.js';
 import { setPaused } from './game-session.js';
 import { releaseKeys } from './game-run.js';
 import { leaveGame } from './arcade.js';
@@ -66,6 +66,7 @@ export function setupInput() {
       }
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         typed = (typed + e.key.toLowerCase()).slice(-3);
+        if (typed.endsWith('bm')) warmDisco();
         if (typed === 'bmo') {
           typed = '';
           startDisco();

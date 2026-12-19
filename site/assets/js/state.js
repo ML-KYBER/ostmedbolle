@@ -26,10 +26,7 @@ export const disco = {
   beat: 0,
   bi: -1,
   env: 0,
-  by: 60,
-  balls: [],
   music: null,
-  specks: [],
 };
 
 export const loadedGames = {};

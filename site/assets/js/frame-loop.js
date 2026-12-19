@@ -1,5 +1,5 @@
 import { disco, state } from './state.js';
-import { ctx, lightsCanvas, playButton, rainCanvas, root } from './dom.js';
+import { ctx, playButton, rainCanvas, root } from './dom.js';
 import {
   bakeSprite,
   bunSprites,
@@ -9,11 +9,10 @@ import {
   loadImage,
 } from './sprites.js';
 import { ambientBuns, fillAmbientBuns, respawnAmbientBun } from './ambient-buns.js';
-import { fitDiscoBalls, updateDisco } from './disco.js';
+import { fitDisco, stopDisco, updateDisco } from './disco.js';
 import { reducedMotion } from './config.js';
 import { advanceGame } from './game-session.js';
 import { crumbs, popups } from './particles.js';
-import { drawBall, drawFloor } from './disco-scene.js';
 import { fitStage, stage } from './game-stage.js';
 
 let lastTime = 0,
@@ -37,9 +36,7 @@ export function resize() {
   rainCanvas.width = Math.round(state.width * state.pixelRatio);
   rainCanvas.height = Math.round(state.height * state.pixelRatio);
   if (bunSprites.length) fillAmbientBuns();
-  lightsCanvas.width = state.width;
-  lightsCanvas.height = state.height;
-  if (disco.on) fitDiscoBalls();
+  fitDisco();
   fitStage();
   if (state.gameModule && state.gameModule.resize) state.gameModule.resize();
 }
@@ -50,6 +47,7 @@ function frame(t) {
     dt = Math.min(0.05, elapsed);
   lastTime = t;
   if (state.introFullscreen || root.classList.contains('kort')) {
+    stopDisco();
     requestAnimationFrame(frame);
     return;
   }
@@ -85,10 +83,6 @@ function frame(t) {
 
   ctx.setTransform(state.pixelRatio, 0, 0, state.pixelRatio, 0, 0);
   ctx.clearRect(0, 0, state.width, state.height);
-  if (disco.on && disco.env > 0.002) {
-    drawFloor();
-    for (const [x, y, radius] of disco.balls) drawBall(x, y, radius);
-  }
   const danceAmount = disco.on && !reducedMotion ? disco.env : 0;
   if (ambientAlpha > 0.01)
     for (const bun of ambientBuns) {

@@ -2,7 +2,7 @@ import { hero, logo, query } from './dom.js';
 import { BREAD_COLORS, BUN_ASPECT, reducedMotion } from './config.js';
 import { clamp, pickRandom, randomBetween } from './utils.js';
 import { sound } from './sound.js';
-import { startDisco } from './disco.js';
+import { startDisco, warmDisco } from './disco.js';
 import { state } from './state.js';
 import { closePrivacy } from './privacy.js';
 import { nudgeSign, swingSign } from './sign.js';
@@ -181,6 +181,7 @@ export function setupLogo() {
     const tapTime = performance.now();
     tapCount = tapTime - lastTapTime > 1200 ? 1 : tapCount + 1;
     lastTapTime = tapTime;
+    if (tapCount === 5) warmDisco();
     if (tapCount >= 10) {
       tapCount = 0;
       startDisco();

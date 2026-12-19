@@ -21,7 +21,9 @@ const doorShare = stop =>
 
 let town = null;
 
-export const walkTo = index => town?.walkTo(index);
+export const walkTo = (index, instant) => town?.walkTo(index, instant);
+export const walkSpeed = () => (town ? town.walkSpeed() : 0);
+export const fence = on => (town ? town.fence(on) : [0, 0]);
 export const halt = () => town?.halt();
 export const currentStop = () => (town ? town.currentStop() : -1);
 export const stopAnchors = () => (town ? town.stopAnchors() : []);
@@ -33,7 +35,7 @@ const busyTown = section =>
   section.classList.contains('spil-kort') ||
   document.querySelector('.dialogue') ||
   document.querySelector('dialog:modal') ||
-  ['velkomst', 'kort', 'playing', 'in-space', 'privat-ind', 'afgrund-ind'].some(name =>
+  ['velkomst', 'kort', 'playing', 'in-space', 'privat-ind', 'afgrund-ind', 'snuppet'].some(name =>
     document.documentElement.classList.contains(name),
   );
 
@@ -110,9 +112,10 @@ export function setupGade(section) {
   let charging = false;
   let entered = false;
   let nextGone = null;
+  let fenced = false;
 
   const low = () => Math.min(0, anchors[0]);
-  const high = () => (abyss ? mouthP : Math.max(maxScroll, anchors[last]));
+  const high = () => (abyss ? (fenced ? signP : mouthP) : Math.max(maxScroll, anchors[last]));
   const soft = () => (abyss ? Math.max(p, signP) : high());
   const beyond = () => p >= signP - 2;
   const camera = q => {
@@ -210,7 +213,7 @@ export function setupGade(section) {
       prev.classList.toggle('skjult', i === 0);
       if (abyss) next.setAttribute('aria-label', i === last ? 'Gå videre' : 'Næste hus');
     }
-    const gone = abyss ? entered || at >= mouthP - 1 : i === last;
+    const gone = abyss ? entered || at >= high() - 1 : i === last;
     if (gone !== nextGone) {
       nextGone = gone;
       next.classList.toggle('skjult', gone);
@@ -218,7 +221,7 @@ export function setupGade(section) {
     if (i !== toldIndex || Math.abs(at - toldP) > 0.5) {
       toldIndex = i;
       toldP = at;
-      section.dispatchEvent(new CustomEvent('gade:skridt', { detail: { index: i, p: at } }));
+      section.dispatchEvent(new CustomEvent('gade:skridt', { detail: { index: i, p: at, sx } }));
     }
     if (!started) {
       started = true;
@@ -275,7 +278,7 @@ export function setupGade(section) {
     }
     if (abyss) {
       const pushing = hold > 0 || charging || (dragging && target > p + 1);
-      const running = pushing && p > mouthP - section.clientWidth * 0.6;
+      const running = pushing && !fenced && p > mouthP - section.clientWidth * 0.6;
       pace = clamp(pace + (running ? dt / 0.8 : -dt / 0.3), 0, 1);
       if (pace && (hold > 0 || charging || dragging))
         cap = Math.max(cap, walk * (1 + (DASH - 1) * pace));
@@ -326,7 +329,7 @@ export function setupGade(section) {
     dragging = false;
     charging = false;
     target = clamp(q, low(), high());
-    cap = Math.max(walk, Math.abs(target - p) / RUN);
+    cap = fenced ? walk : Math.max(walk, Math.abs(target - p) / RUN);
     run();
   };
   const walkOn = (q, quick = false) => {
@@ -335,11 +338,12 @@ export function setupGade(section) {
     dragging = false;
     charging = false;
     target = clamp(q, low(), high());
-    cap = quick ? Math.max(walk, Math.abs(target - p) / RUN) : walk;
+    cap = quick && !fenced ? Math.max(walk, Math.abs(target - p) / RUN) : walk;
     run();
   };
   const runIn = () => {
     if (!abyss || entered || blocked()) return;
+    if (fenced) return walkOn(signP);
     if (calm) {
       jumpTo(mouthP);
       return enterMouth();
@@ -540,7 +544,13 @@ export function setupGade(section) {
   walker.classList.remove('gaar');
 
   town = {
-    walkTo: i => goTo(i),
+    walkTo: (i, instant) => (fenced && i > last ? walkOn(signP) : goTo(i, instant)),
+    walkSpeed: () => walk,
+    fence: on => {
+      fenced = Boolean(on && abyss);
+      if (p > high()) jumpTo(high());
+      return [low(), high()];
+    },
     halt: () => {
       if (calm) return;
       hold = 0;
