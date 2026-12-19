@@ -2,6 +2,7 @@ import { walkTo, currentStop } from './gade.js';
 import { storage } from './utils.js';
 import { giveFocus } from './quiet-focus.js';
 import { fadeWhenScrolls } from './scroll-fade.js';
+import { setupCheeseChip } from './cheese-chip.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const FEST = 'bmo-by-fest';
@@ -56,7 +57,9 @@ const readFest = () => {
 export function setupChip({ section, particles, cheese, calm, sprite }) {
   const list = section.querySelector('.univers-kort');
   const stops = [...list.querySelectorAll('.uk')];
-  const buildings = [...list.children].filter(li => !li.matches('.park, .skygge, .skyggeborg'));
+  const buildings = [...list.children].filter(
+    li => !li.matches('.park, .skygge, .skyggeborg, .afgrund'),
+  );
   const nameOf = stop => stop.querySelector('b')?.textContent.trim() || stop.textContent.trim();
   const stopVisited = stop =>
     stop.classList.contains('besoegt') ||
@@ -102,14 +105,23 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
     return { stop, li, button, stamp, said };
   });
   const tally = make('p', 'by-ialt');
-  card.append(heading, items, tally);
+  const stash = make('p', 'by-bank');
+  stash.hidden = true;
+  card.append(heading, items, tally, stash);
   const updateFade = fadeWhenScrolls(card);
+  const bank = setupCheeseChip({
+    chip,
+    item: slices,
+    number: sliceCount,
+    sprite,
+    calm,
+    changed: () => refresh(),
+  });
   wrap.append(chip, line, card);
   section.append(wrap);
 
   const word = (count, total) => `${count} af ${total} besøgt`;
   let shownVisited = -1;
-  let shownCheese = -1;
   let cheeseNow = [0, 0];
 
   const refresh = () => {
@@ -119,21 +131,14 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
       shownVisited = seen;
       placeCount.textContent = `${seen}/${buildings.length}`;
     }
-    if (count !== shownCheese) {
-      const grew = shownCheese >= 0 && count > shownCheese;
-      shownCheese = count;
-      sliceCount.textContent = String(count);
-      if (grew && !calm.matches) {
-        slices.classList.remove('tik');
-        void slices.offsetWidth;
-        slices.classList.add('tik');
-      }
-    }
+    const owned = bank.shown();
     chip.setAttribute(
       'aria-label',
-      `Byens steder: ${word(seen, buildings.length)}, ${count} af ${total} oste`,
+      `Byens steder: ${word(seen, buildings.length)}, ${owned === count ? `${count} af ${total} oste` : `${owned} oste`}`,
     );
     tally.textContent = `Ost samlet: ${count} af ${total}`;
+    stash.textContent = `Din ost: ${owned}.`;
+    stash.hidden = owned === count;
     entries.filter(Boolean).forEach(entry => {
       const done = stopVisited(entry.stop);
       entry.li.classList.toggle('besoegt', done);
@@ -172,7 +177,9 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
   };
   let waiting = 0;
   const cardOpen = () =>
-    document.querySelector('dialog:modal, #nyhed:not([hidden]), #privat:not([hidden]), .dialogue');
+    document.querySelector(
+      'dialog:modal, #nyhed:not([hidden]), #kiosk:not([hidden]), #privat:not([hidden]), .dialogue',
+    );
   const celebrate = () => {
     const fest = readFest();
     const [count, total] = cheeseNow;
@@ -259,6 +266,7 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
     refresh,
     dispose() {
       clearTimeout(waiting);
+      bank.dispose();
       removeEventListener('keydown', onKey, true);
       document.removeEventListener('pointerdown', onOutside, true);
       watcher.disconnect();

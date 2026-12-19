@@ -29,7 +29,7 @@ const tipsFor = touch => [
   'Kortet bor inde i borgen. Gå ind ad den store port, så ser du alle byens boller på kortet.',
   'Kasinoet spiller ikke om penge. Kun om æren og en plads på listen.',
   'Under logoet kan du se, hvor du har været, og hvor mange oste du har samlet.',
-  'Kiosken for enden af gaden har nyhedsbrevet, hvis du vil høre nyt.',
+  'Kiosken for enden af gaden sælger hatte for ost. Nyhedsbrevet har de også.',
   'Jeg har siddet her længe. Kom igen en dag, så har jeg måske noget nyt at fortælle.',
 ];
 

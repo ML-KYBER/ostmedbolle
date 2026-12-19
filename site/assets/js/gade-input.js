@@ -25,7 +25,7 @@ export function setupStreetInput(town) {
         const now = performance.now();
         if (now - cooldown < 380) return;
         cooldown = now;
-        town.stepHouse(Math.sign(delta));
+        town.stepHouse(Math.sign(delta), true);
         return;
       }
       town.nudge(delta * (event.deltaMode === 1 ? 33 : 1.1));

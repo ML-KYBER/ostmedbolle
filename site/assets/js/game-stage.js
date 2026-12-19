@@ -64,11 +64,12 @@ export const toStage = e => ({
 
 let closing = 0;
 
-export function openStage() {
+export function openStage(full = false) {
   clearTimeout(closing);
   const shown = stage.framed;
-  stage.framed = shown || roomy.matches;
+  stage.framed = !full && (shown || roomy.matches);
   root.classList.toggle('spilscene', stage.framed);
+  root.classList.toggle('flugt', full);
   root.classList.remove('gardin-luk');
   fitStage();
   if (shown || !stage.framed || reducedMotion) return;
@@ -91,7 +92,7 @@ export function closeStage(done) {
 
 function shutStage() {
   stage.framed = false;
-  root.classList.remove('spilscene', 'gardin-luk', 'gardin-ind');
+  root.classList.remove('spilscene', 'gardin-luk', 'gardin-ind', 'flugt');
   fitStage();
 }
 

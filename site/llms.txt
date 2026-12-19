@@ -10,7 +10,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Pages
 
-- [Front page](https://ostmedbolle.dk/): Bollebyen, a town walked sideways in one screen. Bolleborgen, the castle, holds the gate to Bollekortet and three rooms (Gæt bollen, Smagsprofilen, Spørg bollen); after it come Bolleteket (the songs), Kasinoet (the games), a house for each of the eight pages below, a park with Holger on a bench, and Kiosken (the newsletter). Past Kiosken the road leaves town through Skyggelandet, a dark stretch of embers and fondue pools, to Skyggeborgen, a castle as big as Bolleborgen whose gate leads to BMO Studio
+- [Front page](https://ostmedbolle.dk/): Bollebyen, a town walked sideways in one screen. Bolleborgen, the castle, holds the gate to Bollekortet and three rooms (Gæt bollen, Smagsprofilen, Spørg bollen); after it come Bolleteket (the songs), Kasinoet (the games), a house for each of the eight pages below, a park with Holger on a bench, and Kiosken (hats for the Bollenaut, bought with cheese, and the newsletter). Past Kiosken the road leaves town through Skyggelandet, a dark stretch of embers and fondue pools, to Skyggeborgen, a castle as big as Bolleborgen whose gate leads to BMO Studio. Past the gate lies Afgrunden, and its cave holds Bolleflugten, a full-screen runner game
 - [Bollekortet](https://ostmedbolle.dk/kort/): every reviewed place on a hand-drawn map, with ratings, a quiz and a monthly vote
 - [Find din bolle](https://ostmedbolle.dk/kort/#find-din-bolle): the map's quiz, opened directly
 - [Folkets næste bolle](https://ostmedbolle.dk/stem): short link into the map's monthly vote
@@ -32,7 +32,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Bollebyen: the front page
 
-- The front page is a town in one screen, walked sideways. The visitor plays the Bollenaut, a bun astronaut, and every building is a stop: Bolleborgen stands first, Kiosken is the last house in town, and Skyggeborgen ends the street.
+- The front page is a town in one screen, walked sideways. The visitor plays the Bollenaut, a bun astronaut, and every building is a stop: Bolleborgen stands first, Kiosken is the last house in town, Skyggeborgen ends the town, and past its gate Afgrunden leads to a cave.
 - A first visit opens on the welcome: the round logo large in the sky, "Bollebyen" under it with its letters bobbing, and a hint to scroll on a computer or swipe on a phone. A wheel turn, a swipe, Enter, Space or an arrow key begins. The logo lifts into the town's crest, the Bollenaut walks in from the left to a striped barrier, and Tælleren, a bun with a clipboard, asks the counting question in a game dialogue box (see Visitor statistics). The barrier lifts, and he walks on to the castle gate while the town rises behind him.
 - At the gate the herald asks once: into the map, or see the town first ("Til kortet" or "Se byen"). "Se byen" lights the castle's three room doors one by one.
 - A returning visitor skips all of this and stands where they left, and so does a visitor coming from another page of the site.
@@ -40,10 +40,10 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Cheese slices hang over the street, some only reachable with a jump: 12 on a computer, 10 on a phone. A chip under the logo counts the places visited and the cheese taken, and opens a list of every place in town. Seeing the whole town and taking all the cheese each give a small celebration, once. All of it stays in the browser.
 - Bolleborgen is three houses wide and the tallest building in town, with its own garden beside it. The gate leads into the map. A banner carries a live line with how many of the reviewed places are open right now (the map's opening hours, in Copenhagen time), and a flag carries the "Stem!" sticker for the monthly vote.
 - Each roof comes alive while the Bollenaut stands at its building: Bolleteket's record spins and its lights sweep, Kasinoet's reels roll and land, Bollebørsen's clock hands spin, Bollegalaksen's telescope sweeps, chimneys smoke and flags wave. When he walks on, a loop finishes its round, so nothing stops mid-move.
-- Bolleteket opens the playlist and Kasinoet the games, each as a popup card. Kasinoet's sign says "Ingen indsats, ingen gevinster": the games are free and give points only.
+- Bolleteket opens the playlist and Kasinoet the games, each as a popup card. Kasinoet's sign says "Ingen penge. Kun ost.": the games are free, and in five of them a visitor can stake cheese on beating their own score (three targets from their own last 20 results, paying 2x, 5x or 10x). Cheese is points, never money: it cannot be bought, sold, traded or exchanged for anything, and it stays in the visitor's browser.
 - In the park the fountain runs while you are there, pigeons hop in, and Holger, an old bun on the bench, greets newcomers and gives a tip on every tap or Enter.
 - Two more people speak once each on the first walk: Lulu, outside Bolleteket, invites the visitor in to the music, and Vogteren, in Skyggelandet, explains that the gate ahead leads to the admin area and offers to turn back.
-- Kiosken opens the newsletter card.
+- Kiosken opens a card with six hats for the Bollenaut, bought with cheese at prices that rise like levels: Festhat 15, Bagerhue 40, Nissehue 80, Vikingehjelm 150, Ostehat 300 and Krone 500. The hat he wears shows in the street and in Bolleflugten. The newsletter is a row in the same card.
 - Past Kiosken, Skyggelandet: dusk falls over the sky while the Bollenaut crosses it at a slower walk, and the land and Skyggeborgen come alive at the gate. Skyggeborgen is not one of the town's twelve places.
 - The dark mode switch turns the street from day to night: the sun sets, the moon rises and the windows and lamps light up. Going light, the windows stay lit into dawn and the lamps go out one by one. Snow falls from December to February, December adds Christmas lights, and the street dresses up for New Year's Eve, fastelavn, Easter and Sankt Hans.
 - Without JavaScript the town is a plain list of its 15 links.
@@ -56,6 +56,8 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The way in is a dive: the page pushes into the castle gate, cartoon clouds rush past, a propeller plane crosses and the map descends from high above. Phones get a lighter cut of the same dive (no blur, fewer clouds scheduled on the compositor, a shorter descent) so it stays smooth. It runs in reverse on the way back, and an iPhone edge swipe closes the map without a second animation.
 - The page and the map frame talk over `postMessage`. The page also passes its safe-area insets into the frame, so on iPhone the map fills the screen behind the notch and the toolbar.
 - Skyggeborgen's gate leads to BMO Studio through a dive into the cheese: the page pushes into the gate, cheese slices rush at the camera, and Studio opens through their holes. Navigation is set up before the effect, so a browser that can't animate still goes; the back button plays it too. The visitor's light or dark choice comes along into Studio.
+- Past Skyggeborgen's gate lies Afgrunden: bare, cracked ground lit by embers, with a signpost to Bolleflugten. Walking on past the signpost turns the walk into a run into the cave mouth, and the game starts full screen. Its "Hjem til byen" shoots the Bollenaut up a fondue geyser and back down at the gate, and the cheese he won lands in the count under the logo.
+- Cheese is the town's one count, shown under the logo: each of the street's 14 slices gives one, Bolleflugten gives one per slice and per near miss and five per new zone, and won bets pay out. Stakes in Kasinoet and hats in Kiosken spend it.
 - "Privatliv og cookies" rises as a sheet over the town and slides back down. On computers it is a card, with the town stepped back, dimmed and softly blurred behind it; on phones it fills the screen, with a round back button beside the heading in a bar that stays at the top. A sticker card at the top shows the statistics answer with "Ja tak" and "Nej tak" to change it, and two tabs below split the privacy policy from the cookie policy, with arrow keys between them.
 - Switching tabs sets the title "Kom tilbage, bollen bliver kold" and a sad-bun favicon drawn in code; coming back says "Velkommen tilbage!".
 - Installable as an app: a web app manifest with home-screen and maskable icons, standalone display. There is no service worker, so every visit gets the live version.
@@ -75,12 +77,13 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Games
 
-- Five games on one shared engine: a canvas loop with pause (button, Esc, P or switching tabs), one game-over card, a personal best per game, and daily and all-time top 10 lists. Four of them are separate modules loaded on first pick. They open from Kasinoet as a popup card on every screen size.
+- Six games on one shared engine: a canvas loop with pause (button, Esc, P or switching tabs), one game-over card, a personal best per game, and daily and all-time top 10 lists. Five of them are separate modules loaded on first pick. Five open from Kasinoet as a popup card on every screen size; Bolleflugten opens from Afgrunden and fills the screen.
 - Fang bollen: catch buns on a plate by drag, mouse, arrow keys or A/D, and tap burnt ones away. Golden buns give +5 and slow motion, and ten catches in a row double every catch.
 - Bolleslangen: snake on a checkered board, a chain of buns held together by cheese. Swipe, arrows or WASD; golden buns run on a ring timer, burnt buns become obstacles, and the speed rises from 6 to 13 steps a second.
 - Ost på ost: stack cheese slices on a bun. The overhang is cut off and falls, a near-perfect drop grows the slice back, and a miss zooms out to show the whole tower.
 - Vendespil: memory with 10 drawn motifs over three rounds (6, 8 and 10 pairs against the clock), streak bonuses and arrow-key movement between cards.
 - Bollebrud: brick breaker with the plate as paddle and a bun as ball. Five levels (one spells "BMO" in bricks), two-hit bricks, unbreakable crust, chain bonuses and power-ups (wide plate, three balls, slow motion, extra life). The field turns landscape on wide screens.
+- Bolleflugten: a runner in the cave under the town, full screen on every device. Tap or Space jumps, holding jumps higher, and a second press over a fondue lake gives a puff of flight. Rocks, pits, lakes, bats and dripstones come in four zones. The score is metres, and the run's inputs are replayed on the server before a score is saved, as for the other games.
 
 ## Bolleplaylisten
 
@@ -264,7 +267,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 - No cookies, no ads and no third-party requests. Fonts, map tiles and every other file come from the site itself.
 - Visitor statistics only after a yes in the consent popup (see Visitor statistics).
-- The browser keeps only settings and your own choices: dark mode, sound, game records, initials, quiz result, your five latest questions to Spørg bollen, your Gæt bollen results, your horoscope sign, an anonymous code for ratings and votes, whether you signed up for the newsletter or asked not to see it again (kept for six months), the buns on your Bolleruten, and in Bollebyen where you stood, the places you have visited, the cheese you took and which greetings you have seen. Your location, used by Nær mig, Spørg bollen and Bolleruten, stays in the browser and is never sent to the site. Only when a route both starts and ends at your location does it go into the Apple Maps or Google Maps link, as the end point, when you tap "Start ruten".
+- The browser keeps only settings and your own choices: dark mode, sound, game records and your last 20 results per game (Kasinoet sets its targets from them), initials, quiz result, your five latest questions to Spørg bollen, your Gæt bollen results, your horoscope sign, an anonymous code for ratings and votes, whether you signed up for the newsletter or asked not to see it again (kept for six months), the buns on your Bolleruten, and in Bollebyen where you stood, the places you have visited, the cheese you took, how much cheese you have, the hats you bought and the one you wear, and which greetings you have seen. Your location, used by Nær mig, Spørg bollen and Bolleruten, stays in the browser and is never sent to the site. Only when a route both starts and ends at your location does it go into the Apple Maps or Google Maps link, as the end point, when you tap "Start ruten".
 - Ratings store the browser code only as an HMAC per place, so one browser counts once per place and its ratings can't be linked across places. Votes are stored per round the same way, and a closed round keeps only its totals.
 - High score lists keep initials, score and time. Newsletter signups keep the first name, the address, the time and the consent text version.
 - The rating form says plainly that purchases are not checked, and both community forms explain their limits against abuse. The full privacy policy is on the front page, with a section for each of these.
@@ -279,7 +282,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Performance
 
-- Heavy parts load only when needed: three.js and the model on intro loads, four of the games on first pick, the map frame at the castle, the vote candidates when the vote opens, the film on hover, and the post-quantum library only in browsers without native support.
+- Heavy parts load only when needed: three.js and the model on intro loads, five of the games on first pick, the map frame at the castle, the vote candidates when the vote opens, the film on hover, and the post-quantum library only in browsers without native support.
 - The 3D model was welded and stripped of an unused texture channel. Models and glyphs are served compressed, and the tile archives uncompressed so range requests work.
 - The page canvas stops drawing while the space intro or the map covers it. Menu animations use only transform, opacity and filter. The town's drawings are one SVG sprite of symbols, and a roof moves only while the Bollenaut stands at its building.
 - The audio engine is created silently at load and resumed on the first tap, which avoids a stall when the first sound plays.

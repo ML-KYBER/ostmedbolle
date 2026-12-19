@@ -187,7 +187,7 @@ a {
   inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   gap: 2.2cqh;
   padding: calc(max(0.7rem, env(safe-area-inset-top)) + 4.2rem) 7cqw
     calc(max(1.2rem, env(safe-area-inset-bottom)) + 2.5rem);
@@ -232,7 +232,8 @@ a {
   border-radius: 0.25em;
 }
 .note {
-  font-size: 4.2cqw;
+  font-size: max(4.2cqw, min(14.5px, 6cqw));
+  font-weight: 500;
   line-height: 1.35;
   opacity: 0.85;
   text-wrap: pretty;
@@ -379,13 +380,13 @@ a {
   background: var(--orange);
 }
 .uge small {
-  font-size: 3.4cqw;
+  font-size: max(3.9cqw, min(12.5px, 5cqw));
   font-weight: 700;
 }
 .uge em {
   font-style: normal;
-  font-size: 3.4cqw;
-  opacity: 0.8;
+  font-size: max(3.9cqw, min(12.5px, 5cqw));
+  font-weight: 500;
 }
 .aktiv .uge i {
   transform: none;
@@ -431,7 +432,7 @@ a {
 }
 .vindere span {
   flex: 1;
-  font-size: 4.4cqw;
+  font-size: max(4.4cqw, min(14.5px, 6cqw));
   line-height: 1.2;
 }
 .vindere span b {
@@ -456,14 +457,14 @@ a {
 }
 .vippe {
   position: relative;
-  height: 30cqh;
+  height: max(30cqh, 54cqw);
   margin-top: 2cqh;
 }
 .planke {
   position: absolute;
   left: 2cqw;
   right: 2cqw;
-  top: 42%;
+  top: 38cqw;
   height: 2.4cqw;
   background: var(--ink);
   border-radius: 2cqw;
@@ -475,11 +476,11 @@ a {
 }
 .planke div {
   position: absolute;
-  bottom: 2.4cqw;
+  bottom: 4.4cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 34cqw;
+  width: 38cqw;
   text-align: center;
 }
 .planke div:first-child {
@@ -494,8 +495,10 @@ a {
     cursive;
 }
 .planke small {
-  font-size: 3.6cqw;
+  font-size: max(4.2cqw, min(13px, 5.4cqw));
+  font-weight: 500;
   line-height: 1.15;
+  text-wrap: balance;
 }
 .planke img {
   width: 16cqw;
@@ -508,7 +511,7 @@ a {
   position: absolute;
   left: 50%;
   margin: 0;
-  top: calc(42% + 2.4cqw);
+  top: 40.4cqw;
   width: 12cqw;
   height: 9cqw;
   translate: -50% 0;
@@ -548,10 +551,12 @@ a {
 }
 .bue text {
   font:
-    700 13px 'DM Sans',
+    700 14px 'DM Sans',
     system-ui,
     sans-serif;
+  font-size: max(14px, calc(25px - 3.4cqw));
   fill: var(--fg);
+  transform: translateY(2.5px);
 }
 .aar {
   display: flex;
@@ -590,7 +595,7 @@ a {
     cursive;
 }
 .aar small {
-  font-size: 3.6cqw;
+  font-size: max(4.2cqw, min(13px, 5.4cqw));
   font-weight: 700;
 }
 .aktiv .aar i {
@@ -657,18 +662,17 @@ a {
 }
 .kort-op header small {
   display: block;
-  font-size: 3.4cqw;
+  font-size: max(3.9cqw, min(12.5px, 5cqw));
   font-weight: 700;
-  opacity: 0.7;
 }
 .kort-op div {
   min-width: 0;
 }
 .kort-op div small {
   display: block;
-  font-size: 3cqw;
+  margin-bottom: 0.8cqw;
+  font-size: max(3.7cqw, min(12.5px, 5cqw));
   font-weight: 700;
-  opacity: 0.65;
 }
 .kort-op div b {
   display: block;
@@ -785,6 +789,29 @@ a {
   .hoejre:focus-visible {
     right: 1rem;
     left: auto;
+  }
+}
+@container (max-width: 260px) {
+  .slide {
+    gap: 1.6cqh;
+    padding-bottom: calc(max(0.6rem, env(safe-area-inset-bottom)) + 0.4rem);
+  }
+  .pynt {
+    translate: 0 8cqh;
+  }
+  .kort-op {
+    gap: 1.6cqw 3cqw;
+    padding: 4cqw;
+  }
+  .kort-op div small {
+    margin-bottom: 0;
+    font-size: 4.4cqw;
+  }
+  .knaprad {
+    gap: 1.6cqw;
+  }
+  .knap {
+    padding: 2.2cqw 4.4cqw;
   }
 }
 @media (prefers-reduced-motion: reduce) {

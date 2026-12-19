@@ -22,7 +22,7 @@ export const DISCO_COLORS = [
   ],
   DISCO_SECONDS = 10;
 
-export const ASSET_VERSION = '113';
+export const ASSET_VERSION = '115';
 
 export const GAME_TEXTS = {
   fang: {
@@ -55,6 +55,16 @@ export const GAME_TEXTS = {
         ? 'Styr tallerkenen med musen.<br>Klik for at sende bollen.'
         : 'Træk for at styre tallerkenen.<br>Tryk for at sende bollen.') +
       '<br>Knus alle osteklodser.',
+  },
+  flugt: {
+    lead: 'Du nåede',
+    one: 'meter',
+    many: 'meter',
+    hint:
+      (finePointer ? 'Mellemrum for at hoppe.' : 'Tryk for at hoppe.') +
+      '<br>Hold for at hoppe højere.',
+    full: true,
+    back: 'Hjem til byen',
   },
 };
 

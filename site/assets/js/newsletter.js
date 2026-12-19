@@ -112,6 +112,7 @@ const calm = () =>
   state.mode === 'idle' &&
   !state.privacyOpen &&
   !document.querySelector('dialog:modal') &&
+  !document.querySelector('#kiosk:not([hidden])') &&
   document.visibilityState === 'visible';
 
 const show = view => {
@@ -241,6 +242,13 @@ const leave = async () => {
   leaveButton.disabled = false;
 };
 
+export function openNewsletterFrom(from, byKeyboard) {
+  if (!card.hidden) return;
+  open('form', true);
+  opener = from;
+  keyboardUse = byKeyboard;
+}
+
 export function setupNewsletter() {
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -249,12 +257,6 @@ export function setupNewsletter() {
   form.addEventListener('focusin', () => startChallenge(API).catch(() => {}), { once: true });
   leaveButton.addEventListener('click', leave);
   query('#nyhed .shut').addEventListener('click', close);
-  query('.h-kiosk')?.addEventListener('click', event => {
-    if (!card.hidden) return;
-    open('form', true);
-    opener = event.currentTarget;
-    keyboardUse = !event.detail;
-  });
   mailButton.addEventListener('click', event => {
     if (!card.hidden) return close();
     open('form', true);

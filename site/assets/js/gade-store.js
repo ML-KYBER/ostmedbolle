@@ -19,7 +19,7 @@ export const stopKey = stop => stop.getAttribute('href') || stop.dataset.gade;
 export const visitedKeys = () => {
   try {
     const seen = JSON.parse(read(localStorage, VISITED));
-    return Array.isArray(seen) ? seen : [];
+    return Array.isArray(seen) ? seen.map(key => (key === '#nyhed' ? '#kiosk' : key)) : [];
   } catch (error) {
     return [];
   }

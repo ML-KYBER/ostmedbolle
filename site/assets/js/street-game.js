@@ -9,7 +9,7 @@ import { setupNpcs } from './street-npcs.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(hover: none) and (pointer: coarse)');
-const MAP_CLASSES = ['kort', 'playing', 'in-space', 'privat-ind', 'velkomst'];
+const MAP_CLASSES = ['kort', 'playing', 'in-space', 'privat-ind', 'velkomst', 'afgrund-ind'];
 
 let started = false;
 

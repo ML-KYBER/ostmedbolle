@@ -3,11 +3,14 @@ import { spreadProps } from './gade-props.js';
 import { setupStreetInput } from './gade-input.js';
 import { savedSpot } from './gade-store.js';
 import { setupDoors } from './gade-doors.js';
+import { setupAbyss } from './abyss.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const DOOR = 0.8125;
 const WALK = 2.4;
 const RUN = 1.25;
+const DASH = 1.9;
+const LEAD = 0.3;
 const SPRING = 60;
 const GRIP = 500;
 const RAMP = 0.22;
@@ -30,7 +33,7 @@ const busyTown = section =>
   section.classList.contains('spil-kort') ||
   document.querySelector('.dialogue') ||
   document.querySelector('dialog:modal') ||
-  ['velkomst', 'kort', 'playing', 'in-space', 'privat-ind'].some(name =>
+  ['velkomst', 'kort', 'playing', 'in-space', 'privat-ind', 'afgrund-ind'].some(name =>
     document.documentElement.classList.contains(name),
   );
 
@@ -97,9 +100,28 @@ export function setupGade(section) {
   let duskFrom = 0;
   let duskTo = 0;
   let duskShown = -1;
+  const abyss = list.querySelector('.afgrund');
+  const post = abyss?.querySelector('.flugt-skilt');
+  let fullMax = 0;
+  let signP = 0;
+  let mouthP = 0;
+  let lead = 0;
+  let pace = 0;
+  let charging = false;
+  let entered = false;
+  let nextGone = null;
 
   const low = () => Math.min(0, anchors[0]);
-  const high = () => Math.max(maxScroll, anchors[last]);
+  const high = () => (abyss ? mouthP : Math.max(maxScroll, anchors[last]));
+  const soft = () => (abyss ? Math.max(p, signP) : high());
+  const camera = q => {
+    const gate = anchors[last];
+    if (!abyss || q <= gate) return clamp(q, 0, maxScroll);
+    const base = clamp(gate, 0, maxScroll);
+    const d = gate - base;
+    const t = calm ? 0 : clamp((q - gate) / section.clientWidth, 0, 1);
+    return clamp(q - d - (Math.min(d, lead) - d) * t * t * (3 - 2 * t), base, fullMax);
+  };
   const nearest = q =>
     anchors.reduce(
       (best, anchor, i) => (Math.abs(anchor - q) < Math.abs(anchors[best] - q) ? i : best),
@@ -125,6 +147,17 @@ export function setupGade(section) {
       .sort((a, b) => a - b);
     walk = (gaps[gaps.length >> 1] || 250) * WALK;
     maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+    fullMax = maxScroll;
+    if (abyss) {
+      const box = abyss.getBoundingClientRect();
+      const castle = abyss.previousElementSibling.getBoundingClientRect();
+      const sign = post.getBoundingClientRect();
+      const shift = strip.scrollLeft - stripLeft - home;
+      maxScroll = Math.max(0, Math.round(fullMax - (box.right - castle.right)));
+      signP = Math.round(sign.left + sign.width / 2 + shift);
+      mouthP = Math.round(box.left + box.width * 0.912 + shift);
+      lead = section.clientWidth * LEAD - home;
+    }
     sx = strip.scrollLeft;
     if (land && dusk) {
       duskFrom = land.getBoundingClientRect().left - stripLeft + strip.scrollLeft - home;
@@ -153,14 +186,15 @@ export function setupGade(section) {
     }
     if (land && dusk) {
       const t = clamp((at - duskFrom) / (duskTo - duskFrom), 0, 1);
-      const shade = t * t * (3 - 2 * t);
+      const deep = abyss ? clamp((at - duskTo) / (mouthP - duskTo), 0, 1) : 0;
+      const shade = t * t * (3 - 2 * t) + deep * deep * (3 - 2 * deep);
       if (
         Math.abs(shade - duskShown) > 0.004 ||
-        (shade !== duskShown && (shade === 0 || shade === 1))
+        (shade !== duskShown && (shade === 0 || shade === 1 || shade === 2))
       ) {
         duskShown = shade;
-        dusk.style.opacity = (shade * 0.82).toFixed(3);
-        if (shade) skyline.style.opacity = (1 - shade * 0.85).toFixed(3);
+        dusk.style.opacity = (Math.min(shade, 1) * 0.82 + Math.max(0, shade - 1) * 0.11).toFixed(3);
+        if (shade) skyline.style.opacity = (1 - Math.min(shade, 1) * 0.85).toFixed(3);
         else skyline.style.removeProperty('opacity');
       }
     }
@@ -173,7 +207,12 @@ export function setupGade(section) {
       houses[i].classList.add('taendt');
       section.dataset.stop = String(i);
       prev.classList.toggle('skjult', i === 0);
-      next.classList.toggle('skjult', i === last);
+      if (abyss) next.setAttribute('aria-label', i === last ? 'Gå videre' : 'Næste hus');
+    }
+    const gone = abyss ? entered || at >= mouthP - 1 : i === last;
+    if (gone !== nextGone) {
+      nextGone = gone;
+      next.classList.toggle('skjult', gone);
     }
     if (i !== toldIndex || Math.abs(at - toldP) > 0.5) {
       toldIndex = i;
@@ -199,7 +238,7 @@ export function setupGade(section) {
   };
 
   const show = () => {
-    sx = clamp(p, 0, maxScroll);
+    sx = camera(p);
     ox = p - sx;
     written = sx;
     strip.scrollLeft = sx;
@@ -209,7 +248,19 @@ export function setupGade(section) {
   const letUp = () => {
     if (!hold) return;
     hold = 0;
-    target = clamp(p + v * 0.15, low(), high());
+    target = clamp(p + v * 0.15, low(), soft());
+  };
+  const enterMouth = () => {
+    if (loop) cancelAnimationFrame(loop);
+    loop = 0;
+    entered = true;
+    hold = 0;
+    dragging = false;
+    charging = false;
+    v = 0;
+    p = target = mouthP;
+    show();
+    section.dispatchEvent(new CustomEvent('gade:mund'));
   };
 
   const step = now => {
@@ -217,7 +268,21 @@ export function setupGade(section) {
     const dt = clamp((now - lastT) / 1000, 0, 0.05);
     lastT = now;
     if (hold && blocked()) letUp();
+    if (charging && blocked()) {
+      charging = false;
+      target = clamp(p + v * 0.1, low(), soft());
+    }
+    if (abyss) {
+      const pushing = hold > 0 || charging || (dragging && target > p + 1);
+      const running = pushing && p > mouthP - section.clientWidth * 0.6;
+      pace = clamp(pace + (running ? dt / 0.8 : -dt / 0.3), 0, 1);
+      if (pace && (hold > 0 || charging || dragging))
+        cap = Math.max(cap, walk * (1 + (DASH - 1) * pace));
+      walker.classList.toggle('loeber', pace > 0.1);
+      if (p >= mouthP - 1 && (hold > 0 || charging || dragging)) return enterMouth();
+    }
     if (hold) target = clamp(p + hold * cap, low(), high());
+    if (abyss && (hold > 0 || charging)) target = p + cap;
     const k = dragging ? GRIP : SPRING;
     const pull = k * (target - p) - 2 * Math.sqrt(k) * v;
     const braking = v && Math.sign(pull) !== Math.sign(v);
@@ -230,6 +295,10 @@ export function setupGade(section) {
     if (done) {
       p = target;
       v = 0;
+      if (pace) {
+        pace = 0;
+        walker.classList.remove('loeber');
+      }
     }
     show();
     if (!done) loop = requestAnimationFrame(step);
@@ -244,6 +313,7 @@ export function setupGade(section) {
     loop = 0;
     hold = 0;
     dragging = false;
+    charging = false;
     v = 0;
     p = target = clamp(q, low(), high());
     show();
@@ -253,21 +323,49 @@ export function setupGade(section) {
     if (instant || calm) return jumpTo(q);
     hold = 0;
     dragging = false;
+    charging = false;
     target = clamp(q, low(), high());
     cap = Math.max(walk, Math.abs(target - p) / RUN);
     run();
   };
-  const stepHouse = direction => {
+  const walkOn = (q, quick = false) => {
+    if (calm) return jumpTo(q);
+    hold = 0;
+    dragging = false;
+    charging = false;
+    target = clamp(q, low(), high());
+    cap = quick ? Math.max(walk, Math.abs(target - p) / RUN) : walk;
+    run();
+  };
+  const runIn = () => {
+    if (!abyss || entered || blocked()) return;
+    if (calm) {
+      jumpTo(mouthP);
+      return enterMouth();
+    }
+    hold = 0;
+    dragging = false;
+    charging = true;
+    target = mouthP;
+    cap = Math.max(walk, (signP - p) / RUN);
+    run();
+  };
+  const stepHouse = (direction, near = false) => {
     const from = !hold && Math.sign(target - p) === direction ? target : p;
     let best = -1;
     anchors.forEach((anchor, n) => {
       if ((anchor - from) * direction > 2 && (best < 0 || (anchor - anchors[best]) * direction < 0))
         best = n;
     });
+    if (best < 0 && abyss && direction > 0) {
+      if (from < signP - 2) return walkOn(signP);
+      if (!near) return runIn();
+    }
     if (best < 0) return letUp();
     if (calm) return jumpTo(anchors[best]);
     hold = 0;
     dragging = false;
+    charging = false;
     target = anchors[best];
     cap = walk;
     run();
@@ -275,19 +373,21 @@ export function setupGade(section) {
   const holdOn = direction => {
     if (calm) return;
     dragging = false;
+    charging = false;
     hold = direction;
     cap = walk;
     run();
   };
   const nudge = delta => {
-    if (hold || dragging) return;
+    if (hold || dragging || charging) return;
     cap = walk;
-    target = clamp(clamp(target + delta, p - walk * 0.35, p + walk * 0.35), low(), high());
+    target = clamp(clamp(target + delta, p - walk * 0.35, p + walk * 0.35), low(), soft());
     run();
   };
   const grab = () => {
     const moving = Math.abs(v) > 60;
     hold = 0;
+    charging = false;
     dragging = true;
     cap = walk;
     v = 0;
@@ -303,7 +403,7 @@ export function setupGade(section) {
     if (!dragging) return;
     dragging = false;
     const coast = clamp(-speed, -cap, cap) * COAST;
-    target = clamp(clamp(target + coast, p - cap * 0.6, p + cap * 0.6), low(), high());
+    target = clamp(clamp(target + coast, p - cap * 0.6, p + cap * 0.6), low(), soft());
     run();
   };
 
@@ -347,6 +447,10 @@ export function setupGade(section) {
   });
 
   list.addEventListener('focusin', event => {
+    if (post && event.target === post) {
+      if (post.matches(':focus-visible') && !entered) walkOn(signP, true);
+      return;
+    }
     const link = event.target.closest('.uk');
     const i = links.indexOf(link);
     if (i >= 0 && link.matches(':focus-visible')) goTo(i);
@@ -430,12 +534,29 @@ export function setupGade(section) {
       if (calm) return;
       hold = 0;
       dragging = false;
-      target = clamp(p + v * 0.1, low(), high());
+      charging = false;
+      target = clamp(p + v * 0.1, low(), soft());
       run();
     },
     currentStop: () => current,
     stopAnchors: () => [...anchors],
     showRooms: () => lightRooms(rooms, calm),
   };
+  if (abyss)
+    setupAbyss({
+      section,
+      walker,
+      post,
+      toSign: instant => (instant ? jumpTo(signP) : walkOn(signP, true)),
+      runIn,
+      gate: () => anchors[last],
+      back: spot => {
+        entered = false;
+        pace = 0;
+        walker.classList.remove('loeber');
+        jumpTo(spot === 'gate' ? anchors[last] : signP);
+        walker.classList.remove('baglaens');
+      },
+    });
   return town;
 }

@@ -47,6 +47,7 @@ export function updateCombo() {
 
 export function startGame(id) {
   track(`spil-${id}`);
+  document.dispatchEvent(new CustomEvent('spil:start', { detail: { id } }));
   sound.init();
   if (state.gameModule) state.gameModule.stop();
   dropRun(state.game);
@@ -57,7 +58,12 @@ export function startGame(id) {
   const run = (state.game = createRun(id)),
     view = state.gameModule;
   stopDisco();
-  openStage();
+  openStage(!!GAME_TEXTS[id].full);
+  for (const [selector, text] of [
+    ['.back', 'Tilbage'],
+    ['.quit', 'Afslut'],
+  ])
+    query(selector).textContent = GAME_TEXTS[id].back || text;
   root.classList.add('playing');
   gameOverEl.hidden = true;
   pauseMenu.hidden = true;
@@ -118,6 +124,16 @@ export function gameOver() {
     best = +storage.get(recordKey) || 0,
     isRecord = score > best;
   if (isRecord) storage.set(recordKey, score);
+  document.dispatchEvent(
+    new CustomEvent('spil:slut', {
+      detail: {
+        id: state.gameId,
+        score,
+        best: Math.max(best, score),
+        record: isRecord && score > 0,
+      },
+    }),
+  );
   scoreEl.textContent = score;
   resultLeadEl.textContent = meta.lead;
   resultEl.textContent = `${score} ${score === 1 ? meta.one : meta.many}`;
@@ -134,7 +150,9 @@ export function gameOver() {
     gameOverEl.hidden = false;
     gameOverEl.querySelector('.card').scrollTop = 0;
     if (finePointer)
-      (scoreForm.hidden ? query('.again') : nameInput).focus({ preventScroll: true });
+      (scoreForm.hidden || meta.full ? query('.again') : nameInput).focus({
+        preventScroll: true,
+      });
   }, 650);
 }
 

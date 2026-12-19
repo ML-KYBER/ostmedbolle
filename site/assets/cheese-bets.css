@@ -1,0 +1,371 @@
+@media (min-width: 48rem) {
+  .by-chip[data-cifre='2'] {
+    padding-right: 0.7rem;
+  }
+  .by-chip[data-cifre]:not([data-cifre='2']) .by-pin {
+    display: none;
+  }
+}
+.by-bank {
+  margin: 0.3rem 0.6rem 0;
+  font-size: 0.78rem;
+}
+.by-hop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+}
+
+.sats-bank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: none;
+  margin: 0.55rem auto 0;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.sats-bank.tom {
+  flex-direction: column;
+  gap: 0.6rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+.sats-ost {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.btn.sats-vej {
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.45rem 1.2rem;
+  font-size: 0.95rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.plist li:has(> .sats:not([hidden])) > .gm {
+  padding-right: 5.2rem;
+}
+.btn.sats {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  translate: 0 -50%;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  background: var(--cheese);
+  font-size: 0.9rem;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.btn.sats:hover {
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.btn.sats:active {
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.btn.sats:focus-visible {
+  outline-offset: 3px;
+}
+@media (max-width: 22rem) {
+  .plist li:has(> .sats:not([hidden])) > .gm {
+    padding-right: 0.6rem;
+    padding-bottom: 3.4rem;
+  }
+  .btn.sats {
+    top: auto;
+    bottom: 0.55rem;
+    translate: none;
+  }
+}
+.dark .btn.sats,
+.dark .sats-spil {
+  color: var(--on);
+}
+
+.sats-view {
+  display: none;
+  container-type: inline-size;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+#spil.paa-sats .sats-view {
+  display: block;
+}
+#spil.paa-sats :is(#spil-h, .sats-bank, ol) {
+  display: none;
+}
+#spil.fra-sats:modal :is(#spil-h, li) {
+  animation: none;
+}
+.sats-view h2 {
+  text-wrap: balance;
+}
+.sats-indsats {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  margin: 1rem 0 0.4rem;
+}
+.sats-etiket {
+  grid-column: 1 / -1;
+  font-weight: 700;
+  color: var(--ink);
+}
+.sats-trin {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transition:
+    translate 0.15s,
+    box-shadow 0.15s,
+    opacity 0.2s;
+}
+@media (hover: hover) {
+  .sats-trin:hover:not(:disabled) {
+    translate: -1px -1px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+}
+.sats-trin:active:not(:disabled) {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.sats-trin:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+.sats-trin:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.sats-tegn {
+  width: 1.45rem;
+  height: 1.45rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sats-vaerdi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 5rem;
+}
+.sats-antal {
+  min-width: 2ch;
+  font:
+    400 2.4rem/1 'Caveat Brush',
+    cursive;
+  color: var(--orange-dark);
+}
+.sats-valg {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1rem 0 0.8rem;
+  padding: 0 0.2rem 0.2rem 0;
+  text-align: left;
+}
+.sats-mulighed {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'hak navn faktor'
+    'hak mal faktor';
+  column-gap: 0.85rem;
+  align-items: center;
+  min-height: 3.75rem;
+  padding: 0.5rem 0.9rem 0.5rem 0.6rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transition:
+    translate 0.15s,
+    box-shadow 0.15s,
+    background-color 0.2s;
+}
+@media (hover: hover) {
+  .sats-mulighed:hover {
+    translate: -1px -1px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+}
+.sats-mulighed:has(input:checked) {
+  background: var(--cheese);
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.sats-mulighed:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.sats-mulighed input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sats-hak {
+  grid-area: hak;
+  box-sizing: border-box;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0.4rem;
+  fill: none;
+  stroke: #2b1d14;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.sats-hak path {
+  opacity: 0;
+}
+.sats-mulighed:has(input:checked) .sats-hak {
+  background: #fff9ee;
+  border-color: #2b1d14;
+}
+.sats-mulighed:has(input:checked) .sats-hak path {
+  opacity: 1;
+}
+.sats-navn {
+  grid-area: navn;
+  align-self: end;
+  font:
+    400 1.5rem/1 'Caveat Brush',
+    cursive;
+}
+.sats-mal {
+  grid-area: mal;
+  white-space: nowrap;
+  align-self: start;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+.sats-faktor {
+  grid-area: faktor;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dark .sats-mulighed:has(input:checked) {
+  color: var(--on);
+  --ink-soft: #454c6b;
+}
+@container (min-width: 34rem) {
+  .sats-valg {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.1rem;
+  }
+  .sats-mulighed {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'navn' 'mal' 'faktor';
+    justify-items: center;
+    row-gap: 0.1rem;
+    padding: 1rem 0.6rem 0.8rem;
+    text-align: center;
+  }
+  .sats-hak {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    width: 1.7rem;
+    height: 1.7rem;
+    padding: 0.3rem;
+  }
+  .sats-navn {
+    font-size: 1.9rem;
+  }
+}
+.sats-linje {
+  max-width: none;
+  min-height: 1.55em;
+  margin: 0.2rem auto 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.sats-view .actions {
+  margin-top: 0;
+}
+.sats-view .actions .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.btn.sats-spil {
+  background: var(--cheese);
+}
+.btn.sats-spil:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.sats-note {
+  max-width: 24rem;
+  margin: 1rem auto 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.sats-svar,
+.sats-pause {
+  max-width: 26rem;
+  margin: 0 auto 0.9rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.sats-pause {
+  margin-top: -0.4rem;
+}
+@media (max-width: 22rem) {
+  .sats-mulighed {
+    column-gap: 0.6rem;
+    padding-right: 0.7rem;
+  }
+  .sats-hak {
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0.32rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sats-trin,
+  .sats-mulighed {
+    transition: none;
+  }
+}

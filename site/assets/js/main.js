@@ -16,6 +16,7 @@ import { setupConsoleGreeting } from './console-greeting.js';
 import { startFrameLoop } from './frame-loop.js';
 import { setupPirateVideo } from './pirate-video.js';
 import { setupNewsletter } from './newsletter.js';
+import { setupKiosk } from './kiosk.js';
 import { openConsent, setupConsent } from './consent.js';
 import { setupSign } from './sign.js';
 import { setupOpenNow } from './open-now.js';
@@ -46,6 +47,7 @@ setupConsoleGreeting();
 startFrameLoop();
 setupPirateVideo();
 setupNewsletter();
+setupKiosk();
 setupConsent({
   page: 'forside',
   policy: openPolicy,

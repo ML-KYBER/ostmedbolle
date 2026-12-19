@@ -1,0 +1,163 @@
+:root.flugt {
+  --cream: #141b2f;
+  --paper: #1e2843;
+  --ink: #edeffa;
+  --ink-soft: #a3abcf;
+  --orange: #8c8cff;
+  --orange-dark: #b8aeff;
+  --cheese: #8fe3c6;
+  --line: rgba(237, 239, 250, 0.2);
+  --on: #141b2f;
+  background: #0e0b15;
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.flugt body {
+  overscroll-behavior: none;
+}
+.flugt .rain {
+  background-color: #0e0b15;
+  touch-action: none;
+  pointer-events: auto;
+}
+.flugt :is(main, main *, footer, footer *) {
+  pointer-events: none !important;
+}
+.flugt :is(.over, .pause) {
+  background: rgba(14, 11, 21, 0.62);
+}
+@keyframes flugt-dug-ind {
+  from {
+    background-color: rgba(14, 11, 21, 0);
+  }
+}
+.flugt :is(.over, .pause):not([hidden]) {
+  animation-name: flugt-dug-ind;
+}
+.flugt :is(.btn:not(.alt), .btn.alt.play, .combo) {
+  color: var(--on);
+}
+.flugt .board li.me {
+  --ink: var(--on);
+  --ink-soft: #454c6b;
+  --line: rgba(20, 27, 47, 0.25);
+}
+.flugt .nm {
+  background: var(--cream);
+}
+.flugt .nm::placeholder {
+  color: rgba(237, 239, 250, 0.3);
+}
+.flugt .score::after {
+  content: 'm';
+  margin-left: 0.08em;
+  font-size: 0.5em;
+}
+.flugt .hint {
+  top: 30%;
+  opacity: 1;
+  animation: flugt-hint 0.35s ease-out forwards;
+  transition: opacity 0.3s ease;
+}
+.flugt .hint.flugt-vaek {
+  opacity: 0;
+  animation: none;
+}
+@keyframes flugt-hint {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.flugt-ost {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.7rem 0.15rem 0.4rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.flugt-ost svg {
+  width: 2rem;
+  height: 2rem;
+  overflow: visible;
+}
+.flugt-tal {
+  min-width: 1ch;
+  font:
+    400 1.9rem/1 'Caveat Brush',
+    cursive;
+}
+.flugt-ost.pop {
+  animation: flugt-pop 0.28s ease-out;
+}
+@keyframes flugt-pop {
+  40% {
+    transform: scale(1.22) rotate(-4deg);
+  }
+}
+.flugt .hud {
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+}
+.flugt .snd {
+  left: calc(max(1.25rem, env(safe-area-inset-left)) + 3.35rem);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flugt .hint,
+  .flugt-ost.pop {
+    animation: none;
+    transition: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .flugt .over .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 1.25rem;
+    align-content: start;
+    max-width: min(40rem, 100%);
+    padding: 0.9rem 1.25rem;
+  }
+  .flugt .over .card > :is(.lead, .res, .sats-svar, .best, .actions) {
+    grid-column: 1;
+    margin-top: 0;
+    margin-bottom: 0.3rem;
+  }
+  .flugt .over .card > .lead {
+    grid-row: 1;
+  }
+  .flugt .over .card > .res {
+    grid-row: 2;
+    font-size: 2.4rem;
+  }
+  .flugt .over .card > .sats-svar {
+    grid-row: 3;
+  }
+  .flugt .over .card > .best {
+    grid-row: 4;
+  }
+  .flugt .over .card > .actions {
+    grid-row: 5;
+    align-self: start;
+    margin-top: 0.4rem;
+  }
+  .flugt .over .card > :is(.save, .saved) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+  .flugt .over .card > .board {
+    grid-column: 2;
+    grid-row: 3 / span 3;
+    margin: 0.6rem 0 0;
+  }
+}

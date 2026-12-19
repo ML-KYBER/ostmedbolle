@@ -1,0 +1,288 @@
+.bollenaut .krop {
+  overflow: visible;
+}
+.kiosk .card {
+  display: block;
+  padding: 1.5rem 1.2rem 1.2rem;
+  text-align: center;
+}
+.kiosk h2 {
+  margin: 0.2rem 1.4rem 0.2rem 0;
+  text-align: left;
+}
+.kiosk .kiosk-ost {
+  justify-content: flex-start;
+  margin: 0.3rem 0 0;
+  font-size: 1rem;
+}
+.kiosk-figur {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: clamp(8.5rem, 28svh, 14rem);
+  margin: 0.4rem 0 0.2rem;
+}
+.kiosk-bolle {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 140 / 232;
+  overflow: visible;
+}
+.kiosk-hylde {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kiosk-hylde li {
+  display: contents;
+}
+.kiosk-hat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.1rem;
+  min-width: 0;
+  min-height: 5.6rem;
+  padding: 0.35rem 0.2rem 0.4rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 0.8rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.kiosk-hat.valgt,
+.kiosk-hat.valgt .kiosk-stand {
+  color: var(--on, var(--ink));
+}
+.kiosk-hat.valgt {
+  background: var(--cheese);
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.kiosk-hat.valgt::after {
+  content: '';
+  position: absolute;
+  top: 0.2rem;
+  right: 0.25rem;
+  width: 0.55rem;
+  height: 0.3rem;
+  border: solid var(--on, var(--ink));
+  border-width: 0 0 0.16rem 0.16rem;
+  rotate: -45deg;
+}
+.kiosk-hat:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.kiosk-hylde-hat {
+  display: block;
+  width: 100%;
+  height: 2.5rem;
+  overflow: hidden;
+}
+.kiosk-navn {
+  max-width: 100%;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.kiosk-stand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink-soft);
+}
+.kiosk-lille-ost {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+.kiosk .btn.kiosk-knap {
+  min-height: 2.9rem;
+  margin-top: 0.8rem;
+  background: var(--cheese);
+}
+.kiosk .btn.kiosk-knap:disabled {
+  color: var(--ink-soft);
+  background: var(--paper);
+  opacity: 0.85;
+  box-shadow: 2px 2px 0 var(--ink-soft);
+  border-color: var(--ink-soft);
+  cursor: not-allowed;
+}
+.kiosk .kiosk-vej {
+  margin: 0.75rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.kiosk-vej span {
+  display: block;
+}
+.kiosk .kiosk-vej .kiosk-stille {
+  margin-top: 0.15rem;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+.kiosk-sagt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.kiosk .kiosk-sagt {
+  margin: -1px;
+}
+.kiosk-brev {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  width: 100%;
+  min-height: 3rem;
+  margin: 1rem 0 0;
+  padding: 0.6rem 2.2rem 0.6rem 0.9rem;
+  position: relative;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0.8rem;
+  cursor: pointer;
+}
+.kiosk-brev b {
+  font:
+    400 1.25rem/1.1 'Caveat Brush',
+    cursive;
+  color: var(--orange-dark);
+}
+.kiosk-brev span {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.kiosk-brev::after {
+  content: '\203A';
+  position: absolute;
+  top: 50%;
+  right: 0.9rem;
+  translate: 0 -50%;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.kiosk-brev:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .kiosk-hat:hover,
+  .kiosk-brev:hover {
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+}
+@media (max-width: 22.5rem) {
+  .kiosk .card {
+    padding-inline: 0.85rem;
+  }
+  .kiosk-hylde {
+    gap: 0.4rem;
+  }
+  .kiosk-navn {
+    font-size: 0.7rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .nyhed.kiosk {
+    right: 0;
+    left: 0;
+    width: min(44rem, 100% - 2.5rem);
+    margin-inline: auto;
+  }
+  .kiosk .card {
+    display: grid;
+    grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+    grid-template-areas:
+      'kop hylde'
+      'ost hylde'
+      'bolle hylde'
+      'bolle knap'
+      'bolle vej'
+      'brev brev';
+    column-gap: 1.2rem;
+    align-items: start;
+    padding-top: 1.1rem;
+  }
+  .kiosk .card > h2 {
+    grid-area: kop;
+  }
+  .kiosk .kiosk-ost {
+    grid-area: ost;
+  }
+  .kiosk-figur {
+    grid-area: bolle;
+    height: 9.5rem;
+    margin: 0;
+  }
+  .kiosk-hylde {
+    grid-area: hylde;
+    margin-top: 0;
+  }
+  .kiosk-hat {
+    min-height: 4.6rem;
+  }
+  .kiosk .btn.kiosk-knap {
+    grid-area: knap;
+    margin-top: 0.6rem;
+  }
+  .kiosk .kiosk-vej {
+    grid-area: vej;
+    margin-top: 0.5rem;
+  }
+  .kiosk-brev {
+    grid-area: brev;
+    margin-top: 0.6rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kiosk-bolle.lander {
+    animation: kiosk-hop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .kiosk-bolle.lander .hat {
+    animation: kiosk-hat 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .kiosk-hat {
+    transition:
+      box-shadow 0.15s,
+      background-color 0.2s;
+  }
+}
+@keyframes kiosk-hat {
+  from {
+    translate: 0 -46px;
+    opacity: 0;
+  }
+}
+@keyframes kiosk-hop {
+  40% {
+    transform: scale(1.04, 0.96);
+    transform-origin: 50% 100%;
+  }
+}

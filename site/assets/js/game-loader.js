@@ -63,6 +63,9 @@ const gameKit = {
   get framed() {
     return stage.framed;
   },
+  get lag() {
+    return state.game ? state.game.acc : 0;
+  },
   input(code, ...args) {
     queueInput(state.game, code, ...args);
   },
@@ -95,9 +98,20 @@ export const loadGame = id =>
   loadedGames[id]
     ? Promise.resolve()
     : loadSim(id)
-        .then(() => (id === 'fang' || window.bmoSpil[id] ? null : loadView(id)))
-        .then(() => {
-          loadedGames[id] ||= id === 'fang' ? catchGame : window.bmoSpil[id](gameKit, simFor(id));
+        .then(() =>
+          id === 'flugt'
+            ? import('./flugt-view.js')
+            : id === 'fang' || window.bmoSpil[id]
+              ? null
+              : loadView(id),
+        )
+        .then(module => {
+          loadedGames[id] ||=
+            id === 'fang'
+              ? catchGame
+              : id === 'flugt'
+                ? module.createFlugtView(gameKit, simFor(id))
+                : window.bmoSpil[id](gameKit, simFor(id));
         });
 
 export function setupGameLoader() {

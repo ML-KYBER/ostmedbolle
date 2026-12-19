@@ -1,6 +1,6 @@
 import { SIM_VERSION, replay } from './core.js';
 
-const GAMES = ['fang', 'slange', 'ost', 'vende', 'brud'];
+const GAMES = ['fang', 'slange', 'ost', 'vende', 'brud', 'flugt'];
 
 const parts = [];
 for await (const part of process.stdin) parts.push(part);

@@ -18,6 +18,7 @@ export function setupJump({ section, walker, frame, busy, calm, particles, onJum
   let size = 100;
   let feet = { x: 0, y: 0 };
   let shown = false;
+  let dropping = false;
 
   const shadow = document.createElement('i');
   shadow.className = 'spring-skygge';
@@ -56,6 +57,10 @@ export function setupJump({ section, walker, frame, busy, calm, particles, onJum
     particles.puff(box.left + box.width / 2, feet.y);
     if (queued >= 0 && performance.now() - queued < BUFFER * 1000) start();
     queued = -1;
+    if (dropping) {
+      dropping = false;
+      section.dispatchEvent(new CustomEvent('gade:landet'));
+    }
   };
 
   const step = dt => {
@@ -149,12 +154,27 @@ export function setupJump({ section, walker, frame, busy, calm, particles, onJum
     if (track && event.pointerId === track.id) track = null;
   };
 
+  const fall = event => {
+    if (calm.matches) return;
+    measure();
+    air = true;
+    cut = true;
+    queued = -1;
+    dropping = true;
+    height = event.detail.height;
+    speed = 0;
+    squash = 0.12;
+    squashSpeed = 0;
+    frame.add(step);
+  };
+
   addEventListener('keydown', onKey);
   addEventListener('keyup', onKeyUp);
   section.addEventListener('pointerdown', down);
   section.addEventListener('pointermove', move);
   section.addEventListener('pointerup', up);
   section.addEventListener('pointercancel', up);
+  section.addEventListener('gade:fald', fall);
 
   return {
     height: () => height,
@@ -167,6 +187,7 @@ export function setupJump({ section, walker, frame, busy, calm, particles, onJum
       section.removeEventListener('pointermove', move);
       section.removeEventListener('pointerup', up);
       section.removeEventListener('pointercancel', up);
+      section.removeEventListener('gade:fald', fall);
       shadow.remove();
       clear();
     },

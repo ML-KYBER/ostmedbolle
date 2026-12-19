@@ -188,6 +188,13 @@ const MOTION = {
   'skyggeborg-sider': { k: lift(0, -9, 0, 9, 0), d: 4200, loop: true },
   'skyggeborg-pen': { o: [480, 6], k: twinkle, d: 1600, loop: true },
   'skyggeborg-glod': { k: glow(0.35), d: 2200, delay: 300, loop: true },
+  'afgrund-revner': { k: glow(0.45), d: 2800, delay: 200, loop: true },
+  'afgrund-hule': { k: glow(0.55), d: 2000, loop: true },
+  'afgrund-glod-1': { o: [150, 300], k: drift, d: 3600, loop: true },
+  'afgrund-glod-2': { o: [490, 302], k: drift, d: 3600, delay: 1200, loop: true },
+  'afgrund-glod-3': { o: [760, 296], k: drift, d: 3600, delay: 2400, loop: true },
+  'afgrund-flagermus-1': { o: [340, 156], k: flap, d: 600, loop: true },
+  'afgrund-flagermus-2': { o: [880, 187], k: flap, d: 680, delay: 200, loop: true },
 };
 
 export function setupRoofs({ section, calm }) {
@@ -202,7 +209,10 @@ export function setupRoofs({ section, calm }) {
   let blink = 0;
 
   const parts = li =>
-    [li, li.matches('.skyggeborg') ? li.parentElement.querySelector('.skygge') : null]
+    [
+      li,
+      ...(li.matches('.skyggeborg') ? li.parentElement.querySelectorAll('.skygge, .afgrund') : []),
+    ]
       .filter(Boolean)
       .flatMap(item => [...item.querySelectorAll('.lag use[href*="#tp-"]')])
       .map(use => ({

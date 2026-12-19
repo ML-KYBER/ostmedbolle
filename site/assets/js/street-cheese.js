@@ -2,6 +2,7 @@ import { stopAnchors } from './gade.js';
 import { sound } from './sound.js';
 import { storage } from './utils.js';
 import { obstacleBoxes, clash } from './street-obstacles.js';
+import { addCheese, cheeseBank } from './cheese-bank.js';
 
 const KEY = 'bmo-by-ost';
 const SVG = 'http://www.w3.org/2000/svg';
@@ -25,6 +26,7 @@ const sweep = (from, to, prefer) => {
 };
 
 export function setupCheese({ section, strip, walker, particles, calm, sprite, height }) {
+  cheeseBank();
   const taken = read();
   const layer = document.createElement('div');
   layer.className = 'spil-ost';
@@ -151,8 +153,12 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
 
   const pop = slice => {
     const box = slice.el.getBoundingClientRect();
+    const eaten = read();
+    const fresh = !eaten.has(slice.key);
+    for (const key of eaten) taken.add(key);
     taken.add(slice.key);
     storage.set(KEY, JSON.stringify([...taken]));
+    if (fresh) addCheese(1, 'gade');
     particles.crumbs(box.left + box.width / 2, box.top + box.height / 2);
     if (sound.live) {
       sound.tone('triangle', 760, 1180, 0.1, 0.12);

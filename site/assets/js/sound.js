@@ -242,6 +242,52 @@ export const sound = (() => {
           hiss(0.08, randomBetween(1800, 3200), 1.2, 0.4, 0.05 + i * 0.04);
       }
     },
+    hop() {
+      if (canPlay()) tone('square', 300, 620, 0.09, 0.07);
+    },
+    puff() {
+      if (canPlay()) {
+        hiss(0.16, 900, 0.7, 0.32, 0, 'lowpass');
+        tone('sine', 220, 120, 0.1, 0.12);
+      }
+    },
+    pling(step = 1) {
+      if (!canPlay()) return;
+      const freq = 880 * Math.pow(2, Math.min(12, step - 1) / 12);
+      tone('triangle', freq, freq * 1.01, 0.14, 0.18);
+      tone('sine', freq * 2, freq * 2, 0.08, 0.05, 0.03);
+    },
+    gong() {
+      if (canPlay()) {
+        tone('sine', 196, 190, 1.2, 0.3);
+        tone('triangle', 392, 386, 0.9, 0.12, 0.01);
+        tone('sine', 587, 580, 0.6, 0.06, 0.02);
+      }
+    },
+    whoosh() {
+      if (canPlay()) {
+        hiss(0.45, 700, 0.5, 0.4, 0, 'lowpass');
+        tone('sine', 120, 420, 0.4, 0.14);
+      }
+    },
+    sputter() {
+      if (canPlay())
+        for (let i = 0; i < 3; i++) hiss(0.06, 600 - i * 120, 1, 0.25 - i * 0.06, i * 0.07);
+    },
+    crash() {
+      if (canPlay()) {
+        hiss(0.5, 320, 0.7, 0.55, 0, 'lowpass');
+        tone('square', 180, 50, 0.35, 0.12);
+        for (let i = 0; i < 4; i++)
+          hiss(0.06, randomBetween(1800, 3400), 1.2, 0.35, 0.04 + i * 0.035);
+      }
+    },
+    fanfare() {
+      if (canPlay())
+        [523, 659, 784, 1047].forEach((freq, i) =>
+          tone('triangle', freq, freq * 1.01, i === 3 ? 0.4 : 0.14, 0.2, i * 0.09),
+        );
+    },
     tone(...args) {
       if (canPlay()) tone(...args);
     },

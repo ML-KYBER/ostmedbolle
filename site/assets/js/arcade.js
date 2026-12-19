@@ -21,9 +21,33 @@ import { dropRun } from './game-run.js';
 import { closeStage } from './game-stage.js';
 import { giveFocus } from './quiet-focus.js';
 import { fadeWhenScrolls } from './scroll-fade.js';
+import { setupBets } from './cheese-bets.js';
+import { setupMenu } from './cheese-menu.js';
+import { GAME_TEXTS } from './config.js';
 
-export function leaveGame(byKeyboard = false) {
+let refreshBets = () => {};
+
+export function leaveGame(byKeyboard = false, quick = false) {
   if (state.mode === 'leaving') return;
+  document.dispatchEvent(
+    new CustomEvent('spil:forlad', { detail: { id: state.gameId, mode: state.mode } }),
+  );
+  const home = Boolean(GAME_TEXTS[state.gameId]?.full);
+  if (home && !quick && state.game && state.gameModule?.leave) {
+    state.mode = 'leaving';
+    gameOverEl.hidden = true;
+    pauseMenu.hidden = true;
+    hintEl.hidden = true;
+    state.gameModule
+      .leave()
+      .catch(() => {})
+      .then(() => takeDown(byKeyboard, home, quick));
+    return;
+  }
+  takeDown(byKeyboard, home, quick);
+}
+
+function takeDown(byKeyboard, home, quick) {
   if (state.gameModule) state.gameModule.stop();
   dropRun(state.game);
   state.mode = 'leaving';
@@ -40,7 +64,11 @@ export function leaveGame(byKeyboard = false) {
     gameStage.hidden = true;
     gameStage.replaceChildren();
     ambientBuns.forEach(bun => respawnAmbientBun(bun, false));
-    openArcade(state.gameId, byKeyboard);
+    if (home)
+      document.dispatchEvent(
+        new CustomEvent('spil:hjem', { detail: { id: state.gameId, byKeyboard, quick } }),
+      );
+    else openArcade(state.gameId, byKeyboard);
   });
 }
 
@@ -49,12 +77,15 @@ function openArcade(id, byKeyboard = false) {
     const best = +storage.get(`bmo-${button.dataset.spil}-rekord`) || 0;
     button.querySelector('span').textContent = best ? `Rekord ${best}` : '';
   }
+  refreshBets();
   openPanel(gamePanel, playButton);
   const row = gameButtons.find(button => button.dataset.spil === id);
   if (row) giveFocus(row, byKeyboard);
 }
 
 export function setupArcade() {
+  refreshBets = setupMenu();
+  setupBets();
   for (const panel of [songPanel, gamePanel]) fadeWhenScrolls(panel.querySelector('.card'));
   for (const panel of [songPanel, gamePanel])
     panel.querySelectorAll('li').forEach((el, i) => el.style.setProperty('--n', i));

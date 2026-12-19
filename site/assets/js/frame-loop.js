@@ -112,7 +112,7 @@ function frame(t) {
       ctx.roundRect(0, 0, stage.width, stage.height, 9.6 / stage.scale);
       ctx.clip();
     }
-    if (state.game.game) state.gameModule.draw();
+    if (state.game.game || state.gameModule.always) state.gameModule.draw();
   }
   for (const crumb of crumbs) {
     ctx.save();

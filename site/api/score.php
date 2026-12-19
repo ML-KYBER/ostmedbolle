@@ -10,7 +10,7 @@ date_default_timezone_set('Europe/Copenhagen');
 require __DIR__ . '/_runs.php';
 
 const BLOCK = ['FUK', 'FCK', 'FUC', 'SEX', 'ASS', 'NAZ', 'KKK', 'FAG', 'DIK', 'CUM', 'PIK', 'LUD', 'HOR', 'RØV', 'KUK', 'NIG', 'NGR', 'TIT', 'XXX'];
-const GAMES = ['fang', 'slange', 'ost', 'vende', 'brud'];
+const GAMES = ['fang', 'slange', 'ost', 'vende', 'brud', 'flugt'];
 
 function data_dir(): string
 {

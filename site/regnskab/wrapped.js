@@ -665,7 +665,7 @@ const fade = til => {
     fra = musik.volume;
   const f = t => {
     const k = Math.min(1, (t - t0) / 1400);
-    musik.volume = fra + (til - fra) * k;
+    musik.volume = Math.min(1, Math.max(0, fra + (til - fra) * k));
     if (k < 1) requestAnimationFrame(f);
   };
   requestAnimationFrame(f);
