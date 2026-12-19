@@ -5,6 +5,30 @@
 .gade .afgrund .lag {
   overflow-x: clip;
 }
+.gade .bjerg {
+  position: absolute;
+  left: 51.667%;
+  bottom: 0;
+  display: block;
+  width: 48.333%;
+  height: calc(var(--w) * 2.375);
+  overflow: visible;
+  pointer-events: none;
+}
+.gade .bjerg.for {
+  left: 94.667%;
+  width: calc(5.333% + 6vw);
+  height: calc(var(--w) * 1.8125);
+  overflow: hidden;
+  filter: drop-shadow(0 6px 0 var(--blaek));
+}
+.gade .bjerg.gnist {
+  left: 91.667%;
+  bottom: calc(var(--w) * 2.125);
+  width: 8.333%;
+  height: calc(var(--w) * 0.21875);
+  opacity: 0;
+}
 .gade .flugt-skilt {
   position: absolute;
   left: 68.125%;
@@ -137,6 +161,27 @@
 .bollenaut.afgrund-vaek {
   visibility: hidden;
 }
+.bollenaut.slynges .spring-skygge {
+  opacity: 0;
+}
+.gade .afgrund-glimt {
+  position: absolute;
+  left: 84.3%;
+  bottom: 0;
+  width: 13.9%;
+  height: 49%;
+  border-radius: 50% 50% 0 0 / 45% 45% 0 0;
+  background: radial-gradient(
+    ellipse 62% 78% at 50% 96%,
+    #fff3c4,
+    #ffc25a 26%,
+    #ff8a3d 54%,
+    rgba(242, 85, 44, 0)
+  );
+  transform-origin: 50% 100%;
+  opacity: 0;
+  pointer-events: none;
+}
 html.afgrund-ind main > .logo,
 html.afgrund-ind .by-chip-vaerk {
   translate: 0 -16rem;
@@ -157,6 +202,9 @@ html.afgrund-ind main {
   transition: none;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .gade .skyggeborg:has(.taendt) ~ .afgrund .bjerg.gnist {
+    animation: bjerg-gnist 4.2s ease-out infinite;
+  }
   .afgrund-dunkel.op {
     transition: opacity 0.45s ease-in;
   }
@@ -168,5 +216,18 @@ html.afgrund-ind main {
   }
   :is(html.afgrund-ind, html.afgrund-hjem) :is(footer, .gade-pil) {
     transition: transform 0.4s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+}
+@keyframes bjerg-gnist {
+  0% {
+    opacity: 0;
+    translate: 0 33%;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 6% -98%;
   }
 }

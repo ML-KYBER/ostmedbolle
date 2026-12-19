@@ -283,7 +283,8 @@ export function setupGade(section) {
       if (pace && (hold > 0 || charging || dragging))
         cap = Math.max(cap, walk * (1 + (DASH - 1) * pace));
       walker.classList.toggle('loeber', pace > 0.1);
-      if (!entered && p >= mouthP - 1 && !blocked()) return enterMouth();
+      if (entered) entered = p >= mouthP - 2;
+      else if (p >= mouthP - 1 && !blocked()) return enterMouth();
     }
     if (hold) target = clamp(p + hold * cap, low(), high());
     if (abyss && (hold > 0 || charging)) target = p + cap;
@@ -572,11 +573,16 @@ export function setupGade(section) {
       runIn,
       gate: () => anchors[last],
       back: spot => {
-        entered = false;
+        entered = spot === 'mouth';
         pace = 0;
         walker.classList.remove('loeber');
-        jumpTo(spot === 'gate' ? anchors[last] : signP);
+        jumpTo(entered ? mouthP : signP);
         walker.classList.remove('baglaens');
+      },
+      out: seconds => {
+        target = signP;
+        cap = (mouthP - signP) / seconds;
+        run();
       },
     });
   return town;

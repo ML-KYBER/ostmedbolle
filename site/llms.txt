@@ -18,6 +18,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - [Bolleregnskabet](https://ostmedbolle.dk/regnskab/): five years of Bolle med Ost as a story in 14 slides. Linked from its house in Bollebyen and from the map's Udforsk menu, under Sider. Its close button and Escape go back to the page it was opened from, or to the town when it was opened directly.
 - [Bollebørsen](https://ostmedbolle.dk/boersen/): every place is a stock on a make-believe exchange, with prices from the reviews. Linked from its house in Bollebyen and from the map's Udforsk menu.
 - [Bollegalaksen](https://ostmedbolle.dk/galaksen/): every place as a planet in a 3D galaxy. Linked from its house in Bollebyen and from the map's Udforsk menu; `/galaksen/#name` opens one planet.
+- [Bolleflugten](https://ostmedbolle.dk/#bolleflugten): the runner game in the cave past Skyggeborgen; the link puts you at its signpost
 - [Gæt bollen](https://ostmedbolle.dk/kort/#gaet-bollen): the map's daily guessing game, opened directly
 - [Bollejulekalenderen](https://ostmedbolle.dk/jul/): 24 of Bolle med Ost's best buns behind 24 doors, one a day in December. Linked from its house in Bollebyen and from the map's Udforsk menu.
 - [Bydelskampen](https://ostmedbolle.dk/bydel/): Copenhagen's districts compete for medals on score, price and number of places. Linked from its house in Bollebyen and from the map's Udforsk menu.
@@ -47,7 +48,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Krone can be stolen by a visitor who can't afford it. The town's police are buns: one wanted star at once and three by 20 seconds, while a helicopter and two cars follow at a distance. After 30 seconds they go for him, faster and faster until they catch him. The arrest puts him back at the castle with no crown and no cheese. Nothing about the theft itself is stored.
 - Past Kiosken, Skyggelandet: dusk falls over the sky while the Bollenaut crosses it at a slower walk, and the land and Skyggeborgen come alive at the gate. Skyggeborgen is not one of the town's twelve places.
 - The dark mode switch turns the street from day to night: the sun sets, the moon rises and the windows and lamps light up. Going light, the windows stay lit into dawn and the lamps go out one by one. Snow falls from December to February, December adds Christmas lights, and the street dresses up for New Year's Eve, fastelavn, Easter and Sankt Hans.
-- Without JavaScript the town is a plain list of its 15 links.
+- Without JavaScript the town is a plain list of its 14 links.
 - The logo keeps its effects as the crest: it tilts towards the mouse, its text ring turns once on hover, a tap squishes it with crumbs, and a small "Fanside" label sits across its bottom edge.
 - A dock of sticker buttons at the bottom holds dark mode, the newsletter, and privacy and cookies (a shield).
 - Six cartoon buns drift through the welcome's sky on a canvas.
@@ -57,9 +58,9 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The way in is a dive: the page pushes into the castle gate, cartoon clouds rush past, a propeller plane crosses and the map descends from high above. Phones get a lighter cut of the same dive (no blur, fewer clouds scheduled on the compositor, a shorter descent) so it stays smooth. It runs in reverse on the way back, and an iPhone edge swipe closes the map without a second animation.
 - The page and the map frame talk over `postMessage`. The page also passes its safe-area insets into the frame, so on iPhone the map fills the screen behind the notch and the toolbar.
 - Skyggeborgen's gate leads to BMO Studio through a dive into the cheese: the page pushes into the gate, cheese slices rush at the camera, and Studio opens through their holes. Navigation is set up before the effect, so a browser that can't animate still goes; the back button plays it too. The visitor's light or dark choice comes along into Studio.
-- Past Skyggeborgen's gate lies Afgrunden: bare, cracked ground lit by embers, with a signpost to Bolleflugten. Walking on past the signpost turns the walk into a run into the cave mouth, and the game starts full screen; a click on the signpost or the cave does the same. Its "Hjem til byen" shoots the Bollenaut up a fondue geyser and back down at the gate, and the cheese he won lands in the count under the logo.
+- Past Skyggeborgen's gate lies Afgrunden: bare, cracked ground lit by embers, with a signpost to Bolleflugten and, where the street ends, a mountain capped with melted cheese and a cave at its foot. Walking on past the signpost turns the walk into a run into the cave mouth, and the game starts full screen; a click on the signpost or the cave does the same. Its "Hjem til byen" shoots the Bollenaut up a fondue geyser and out of the cave again; he lands by the signpost, and the cheese he won goes into the count under the logo.
 - Cheese is the town's one count, shown under the logo: each of the street's 14 slices gives one, Bolleflugten gives one per slice and per near miss and five per new zone, and won bets pay out. Stakes in Kasinoet, hats in Kiosken and bail after a stolen crown spend it.
-- "Privatliv og cookies" rises as a sheet over the town and slides back down. On computers it is a card, with the town stepped back, dimmed and softly blurred behind it; on phones it fills the screen, with a round back button beside the heading in a bar that stays at the top. A sticker card at the top shows the statistics answer with "Ja tak" and "Nej tak" to change it, and two tabs below split the privacy policy from the cookie policy, with arrow keys between them.
+- "Privatliv og cookies" rises as a sheet over the town and slides back down. On computers it is a card, with the town stepped back, dimmed and softly blurred behind it; on phones it fills the screen. The heading and a round x share one line that stays at the top. A sticker card at the top shows the statistics answer with "Ja tak" and "Nej tak" to change it, and two tabs below split the privacy policy from the cookie policy, with arrow keys between them.
 - Switching tabs sets the title "Kom tilbage, bollen bliver kold" and a sad-bun favicon drawn in code; coming back says "Velkommen tilbage!".
 - Installable as an app: a web app manifest with home-screen and maskable icons, standalone display. There is no service worker, so every visit gets the live version.
 - Link previews use an Open Graph image (1200 × 630), the only file whose resource policy lets other sites load it.
@@ -289,9 +290,9 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Performance
 
-- Heavy parts load only when needed: three.js and the model on intro loads, five of the games on first pick, the map frame at the castle, the vote candidates when the vote opens, the film on hover, and the post-quantum library only in browsers without native support.
+- Heavy parts load only when needed: three.js and the model on intro loads, five of the games on first pick, the disco and the crown chase when they start, the map frame at the castle, the vote candidates when the vote opens, the film on hover, and the post-quantum library only in browsers without native support.
 - The 3D model was welded and stripped of an unused texture channel. Models and glyphs are served compressed, and the tile archives uncompressed so range requests work.
-- The page canvas stops drawing while the space intro or the map covers it. Menu animations use only transform, opacity and filter. The town's drawings are one SVG sprite of symbols, and a roof moves only while the Bollenaut stands at its building.
+- The page canvas stops drawing while the space intro or the map covers it. Menu animations use only transform, opacity and filter. The town's drawings are one SVG sprite of symbols, with the mountain in a small one of its own, and a roof moves only while the Bollenaut stands at its building.
 - The audio engine is created silently at load and resumed on the first tap, which avoids a stall when the first sound plays.
 - HTML and module folders are sent with no-cache and the entry module carries a version query, so browsers never mix old and new code.
 
@@ -312,7 +313,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## How it is tested
 
-- Browser tests in Playwright, in Chromium and WebKit with desktop and iPhone profiles, for the town (the welcome, the counting question, walking, jumping, the cheese, the roofs and the park, on five screen sizes), the privacy sheet, dark mode across every page, the map, ratings, the vote, the newsletter and every Studio screen. Before a release the whole set runs on an exact copy of what goes to the server.
+- Browser tests in Playwright, in Chromium and WebKit with desktop and iPhone profiles, for the town (the welcome, the counting question, walking, jumping, the cheese, the roofs and the park, on five screen sizes), the crown chase, the disco, the high score lists, the privacy sheet, dark mode across every page, the map, ratings, the vote, the newsletter and every Studio screen. Before a release the whole set runs on an exact copy of what goes to the server.
 - API test suites run against a local server with an empty data folder: every limit, a shifted clock for closing vote rounds, and a fake SMTP server with a test certificate.
 - A security check loads the site, walks the welcome, plays the songs, games, disco and intro, and fails on any CSP or Trusted Types violation or page error.
 - Phone sizes: iPhone SE (320 px), iPhone at 375 and 390 px, Pro Max (430 px), Pixel 7 and landscape, checked for text under 13 px, contrast, tap targets under 44 px and overflow.

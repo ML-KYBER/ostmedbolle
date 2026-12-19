@@ -556,7 +556,7 @@ html.dawn .gade {
   translate: 0 -6px;
 }
 html.dark:not(.dawn) .gade .taendt .hus .lag {
-  filter: drop-shadow(6px 6px 0 var(--blaek)) drop-shadow(0 0 22px rgba(255, 217, 138, 0.5));
+  filter: drop-shadow(0 0 22px rgba(255, 217, 138, 0.5));
 }
 .gade .hus:focus-visible {
   outline: 3px solid var(--blaek);
@@ -1072,7 +1072,7 @@ html.dark.dawn .gade .pynt.lygte {
   pointer-events: none;
 }
 html.dark:not(.dawn) .gade .borg:has(.taendt) .lag {
-  filter: drop-shadow(6px 6px 0 var(--blaek)) drop-shadow(0 0 26px rgba(255, 217, 138, 0.45));
+  filter: drop-shadow(0 0 26px rgba(255, 217, 138, 0.45));
 }
 html.dark:not(.dawn) .gade .borg::after {
   content: '';
@@ -1509,7 +1509,7 @@ html.velkomst .gade-strip,
   animation: none;
 }
 html.dark:not(.dawn) .gade .h-tek.on .lag {
-  filter: drop-shadow(6px 6px 0 var(--blaek)) drop-shadow(0 0 24px rgba(255, 99, 200, 0.6));
+  filter: drop-shadow(0 0 24px rgba(255, 99, 200, 0.6));
 }
 .gade .univers-kort > li.skygge {
   width: calc(var(--w) * 2.8125);
@@ -1532,7 +1532,14 @@ html.dark:not(.dawn) .gade .h-tek.on .lag {
   outline-color: var(--papir);
 }
 html.dark:not(.dawn) .gade .skyggeborg:has(.taendt) .lag {
-  filter: drop-shadow(6px 6px 0 var(--blaek)) drop-shadow(0 0 28px rgba(255, 138, 61, 0.42));
+  filter: drop-shadow(0 0 28px rgba(255, 138, 61, 0.42));
+}
+html.dark:not(.dawn)
+  .gade
+  :is(.taendt .hus, .borg:has(.taendt), .h-tek.on, .skyggeborg:has(.taendt))
+  .lag
+  > .facade {
+  filter: drop-shadow(6px 6px 0 var(--blaek));
 }
 .gade-himmel .skumring {
   position: absolute;

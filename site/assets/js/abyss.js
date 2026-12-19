@@ -10,15 +10,25 @@ const RECORD = 'bmo-flugt-rekord';
 const ADDRESS = '#bolleflugten';
 const RISE = 450;
 const LIFT = 600;
-const DROP = 300;
 const SLIDE = 450;
 const WAIT = 6000;
 const LAST = 2500;
+const THROW = 380;
+const QUICK_THROW = 260;
+const FLARE = 900;
+const FLARE_LEAD = 240;
+const PUSH = 10;
+const FLIGHT = 0.6;
+const TUMBLE = 660;
+const FAR = 0.32;
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-export function setupAbyss({ section, walker, post, toSign, runIn, gate, back }) {
+const tumbled = (degrees, scale) =>
+  `translate(0, ${-56 * scale}%) rotate(${degrees}deg) translate(0, ${56 * scale}%) scale(${scale})`;
+
+export function setupAbyss({ section, walker, post, toSign, runIn, gate, back, out }) {
   const record = post.querySelector('span');
   const showRecord = (best = +storage.get(RECORD) || 0) => {
     const metres = Math.floor(best);
@@ -36,6 +46,10 @@ export function setupAbyss({ section, walker, post, toSign, runIn, gate, back })
     dust.setAttribute('aria-hidden', 'true');
     walker.append(dust);
   }
+  const flare = document.createElement('i');
+  flare.className = 'afgrund-glimt';
+  flare.setAttribute('aria-hidden', 'true');
+  post.before(flare);
 
   post.addEventListener('click', event => {
     event.preventDefault();
@@ -153,17 +167,19 @@ export function setupAbyss({ section, walker, post, toSign, runIn, gate, back })
     true,
   );
 
-  const focusGate = (link, byKeyboard, tries) => {
+  const focusSign = (byKeyboard, tries) => {
     if (trip) return;
-    if (getComputedStyle(link).visibility === 'visible' || !tries) giveFocus(link, byKeyboard);
-    else requestAnimationFrame(() => focusGate(link, byKeyboard, tries - 1));
+    if (getComputedStyle(post).visibility === 'visible' || !tries) giveFocus(post, byKeyboard);
+    else requestAnimationFrame(() => focusSign(byKeyboard, tries - 1));
   };
 
   let trip = null;
   const goHome = ({ byKeyboard, quick }) => {
     trip?.finish();
     const timers = [];
-    let falling = false;
+    let flying = false;
+    let there = false;
+    let motions = [];
     const me = {};
     const finish = () => {
       if (trip !== me) return;
@@ -172,9 +188,10 @@ export function setupAbyss({ section, walker, post, toSign, runIn, gate, back })
       section.removeEventListener('gade:landet', landed);
       removeEventListener('keydown', skipKey, true);
       removeEventListener('pointerdown', skipTap, true);
-      walker.classList.remove('afgrund-vaek');
-      if (falling)
-        section.dispatchEvent(new CustomEvent('gade:fald', { detail: { height: 0.01 } }));
+      walker.classList.remove('afgrund-vaek', 'slynges');
+      motions.forEach(motion => motion.cancel());
+      if (!there) back('sign');
+      if (flying) section.dispatchEvent(new CustomEvent('gade:fald', { detail: { height: 0.01 } }));
       hideDark();
       chromeBack(false);
       const box = walker.getBoundingClientRect();
@@ -187,13 +204,49 @@ export function setupAbyss({ section, walker, post, toSign, runIn, gate, back })
           },
         }),
       );
-      const links = section.querySelectorAll('.uk');
-      focusGate(links[links.length - 1], byKeyboard, 40);
+      focusSign(byKeyboard, 40);
     };
     const landed = () => {
-      falling = false;
+      flying = false;
+      there = true;
+      walker.classList.remove('slynges');
+      if (quick) return finish();
       chromeBack(true);
       timers.push(setTimeout(finish, SLIDE));
+    };
+    const light = () =>
+      motions.push(
+        flare.animate(
+          [
+            { opacity: 0, transform: 'scale(0.5)' },
+            { opacity: 1, transform: 'scale(1)', offset: 0.34 },
+            { opacity: 0, transform: 'scale(1)' },
+          ],
+          { duration: FLARE, easing: 'ease-out' },
+        ),
+      );
+    const throwOut = () => {
+      flying = true;
+      walker.classList.remove('afgrund-vaek');
+      walker.classList.add('slynges');
+      section.dispatchEvent(
+        new CustomEvent('gade:fald', {
+          detail: { height: walker.offsetHeight * 0.2, push: PUSH },
+        }),
+      );
+      motions.push(
+        walker.animate(
+          [
+            { opacity: 0, transform: tumbled(0, FAR) },
+            { opacity: 1, transform: tumbled(72, 0.55), offset: 0.2 },
+            { opacity: 1, transform: tumbled(230, 1), offset: 0.64 },
+            { opacity: 1, transform: tumbled(360, 1) },
+          ],
+          { duration: TUMBLE },
+        ),
+      );
+      out(FLIGHT);
+      if (quick) chromeBack(true);
     };
     const skipKey = event => {
       event.preventDefault();
@@ -212,7 +265,7 @@ export function setupAbyss({ section, walker, post, toSign, runIn, gate, back })
     dark.classList.remove('ud');
     dark.hidden = false;
     dark.classList.add('op');
-    back('gate');
+    back('mouth');
     if (history.state?.flugt) {
       unwinding = true;
       history.back();
@@ -221,23 +274,12 @@ export function setupAbyss({ section, walker, post, toSign, runIn, gate, back })
     addEventListener('keydown', skipKey, true);
     addEventListener('pointerdown', skipTap, true);
     requestAnimationFrame(() => requestAnimationFrame(() => trip === me && lift()));
-    if (quick) {
-      chromeBack(true);
-      timers.push(setTimeout(finish, LIFT));
-      return;
-    }
     walker.classList.add('afgrund-vaek');
     section.addEventListener('gade:landet', landed);
+    const at = quick ? QUICK_THROW : THROW;
     timers.push(
-      setTimeout(() => {
-        walker.classList.remove('afgrund-vaek');
-        falling = true;
-        section.dispatchEvent(
-          new CustomEvent('gade:fald', {
-            detail: { height: Math.ceil(walker.getBoundingClientRect().bottom) + 8 },
-          }),
-        );
-      }, DROP),
+      setTimeout(light, at - FLARE_LEAD),
+      setTimeout(throwOut, at),
       setTimeout(finish, LAST),
     );
   };

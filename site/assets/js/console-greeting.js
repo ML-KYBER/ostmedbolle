@@ -14,6 +14,7 @@ export function setupConsoleGreeting() {
   const sider = [
     ['/', 'Bollebyen'],
     ['/kort', 'Bollekortet'],
+    ['/#bolleflugten', 'Bolleflugten'],
     ['/boersen', 'Bollebørsen'],
     ['/galaksen', 'Bollegalaksen'],
     ['/jul', 'Bollejulekalenderen'],

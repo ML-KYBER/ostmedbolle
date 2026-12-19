@@ -156,15 +156,23 @@ export function setupJump({ section, walker, frame, busy, calm, particles, onJum
 
   const fall = event => {
     if (calm.matches) return;
+    const push = event.detail.push || 0;
     measure();
     air = true;
     cut = true;
     queued = -1;
     dropping = true;
     height = event.detail.height;
-    speed = 0;
-    squash = 0.12;
+    speed = push * size;
+    squash = push ? -0.2 : 0.12;
     squashSpeed = 0;
+    if (push) {
+      particles.crumbs(feet.x, feet.y - size * 0.4, 10);
+      if (sound.live) {
+        sound.tone('sine', 130, 520, 0.22, 0.1);
+        sound.tone('triangle', 520, 780, 0.1, 0.04, 0.14);
+      }
+    }
     frame.add(step);
   };
 
