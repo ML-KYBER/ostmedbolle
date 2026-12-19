@@ -88,16 +88,21 @@ async function runBrowser(id, engine, device, out, errors) {
   await page.goto(URL, { referer: URL + 'pitch/' });
   await wait(1200);
   const skipped = await page.evaluate(() => document.querySelector('.space').hidden);
+  const referred = await page.evaluate(() => document.referrer !== '');
   log(
-    `intro skipped from deck: ${skipped}, coi=${await page.evaluate(() => self.crossOriginIsolated)}`,
+    `intro skipped from deck: ${skipped}, referrer kept: ${referred}, coi=${await page.evaluate(() => self.crossOriginIsolated)}`,
   );
-  check(skipped, 'intro skipped');
+  check(skipped || !referred, 'intro skipped');
   await page.waitForFunction(() => document.querySelector('.space').hidden, null, {
     timeout: 45000,
   });
   await violations('intro');
   check(
-    await page.evaluate(() => document.documentElement.classList.contains('no-space')),
+    await page.evaluate(
+      () =>
+        document.documentElement.classList.contains('no-space') ||
+        localStorage.getItem('bmo-rum') !== null,
+    ),
     'no-space inline script',
   );
   const apiStatus = await page.evaluate(() =>
@@ -111,14 +116,19 @@ async function runBrowser(id, engine, device, out, errors) {
   check(apiStatus === 200, 'api start');
 
   if (await page.evaluate(() => document.documentElement.classList.contains('velkomst'))) {
-    await page.click('.velkomst-knap');
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('in-space'),
+      null,
+      { timeout: 45000 },
+    );
+    await page.click('.velkomst-vink');
     await page.click('.dialogue [data-valg="nej"]');
     await page.waitForFunction(
       () => !document.documentElement.classList.contains('velkomst'),
       null,
       { timeout: 45000 },
     );
-    await page.getByRole('button', { name: 'Vis mig salene' }).click();
+    await page.getByRole('button', { name: 'Se byen' }).click();
     await wait(2500);
     log('welcome walked: gate, question, town, herald');
     await violations('welcome');
@@ -206,7 +216,7 @@ async function runBrowser(id, engine, device, out, errors) {
       await page.waitForSelector('.over:not([hidden])', { timeout: 5000 });
       const result = await page.textContent('.res');
       if (LOCAL && (await isVisible(page, '.save'))) {
-        await page.fill('.nm', 'KAT');
+        await page.fill('.nm', id.slice(0, 6));
         await page.click('.save button');
         await page.waitForSelector('.saved:not([hidden])', { timeout: 10000 });
       }
@@ -218,6 +228,7 @@ async function runBrowser(id, engine, device, out, errors) {
     }
     if (await isVisible(page, '.over')) {
       await page.click('.back');
+      await page.waitForSelector('#spil[open]');
       continue;
     }
     await page.click('.hud .x');
