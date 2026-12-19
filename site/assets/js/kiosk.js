@@ -2,7 +2,6 @@ import { reducedMotion } from './config.js';
 import { query } from './dom.js';
 import { cheeseBank } from './cheese-bank.js';
 import { HATS, buyHat, hatById, ownedHats, wearHat, wornHat } from './hats.js';
-import { openNewsletterFrom } from './newsletter.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const CLOSE_MS = 320;
@@ -65,7 +64,6 @@ export function setupKiosk() {
   const action = card.querySelector('.kiosk-knap');
   const way = card.querySelector('.kiosk-vej');
   const said = card.querySelector('.kiosk-sagt');
-  const newsletter = card.querySelector('.kiosk-brev');
   const shut = card.querySelector('.shut');
 
   let picked = HATS[0].id;
@@ -95,11 +93,13 @@ export function setupKiosk() {
     button.dataset.hat = hat.id;
     const state = make('span', 'kiosk-stand');
     button.append(
-      svgEl('svg', { viewBox: '10 -45 120 110', class: 'kiosk-hylde-hat', 'aria-hidden': 'true' }),
+      svgEl('svg', { viewBox: '11 -47 118 90', class: 'kiosk-hylde-hat', 'aria-hidden': 'true' }),
       make('span', 'kiosk-navn', hat.name),
       state,
     );
-    button.firstChild.append(svgEl('use', { href: hatSymbol(hat.id) }));
+    button.firstChild.append(
+      svgEl('use', { href: hatSymbol(hat.id), x: '0', y: '-70', width: '140', height: '220' }),
+    );
     item.append(button);
     shelf.append(item);
     buttons.set(hat.id, { button, state });
@@ -261,11 +261,6 @@ export function setupKiosk() {
   });
   shut.addEventListener('click', () => close(false));
   action.addEventListener('click', press);
-  newsletter.addEventListener('click', () => {
-    const byKeyboard = keyboardUse;
-    close(true);
-    openNewsletterFrom(opener, byKeyboard);
-  });
   shelf.addEventListener('click', event => {
     const button = event.target.closest('.kiosk-hat');
     if (!button) return;

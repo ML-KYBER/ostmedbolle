@@ -52,8 +52,7 @@ let calmFor = 0,
   leaveCode = '',
   closeTimer = 0,
   autoWanted = false,
-  keyboardUse = false,
-  opener = mailButton;
+  keyboardUse = false;
 
 const seenThisSession = () => {
   try {
@@ -138,7 +137,6 @@ const open = (view, byUser) => {
   clearTimeout(closeTimer);
   autoWanted = false;
   keyboardUse = false;
-  opener = mailButton;
   markSeen();
   show(view);
   card.classList.remove('ud', 'vent', 'fejl');
@@ -155,7 +153,7 @@ const close = () => {
   if (card.hidden || card.classList.contains('ud')) return;
   mailButton.setAttribute('aria-expanded', 'false');
   if (card.contains(document.activeElement)) {
-    if (keyboardUse) (opener.isConnected ? opener : mailButton).focus({ preventScroll: true });
+    if (keyboardUse) mailButton.focus({ preventScroll: true });
     else document.activeElement.blur();
   }
   const finish = () => {
@@ -241,13 +239,6 @@ const leave = async () => {
   }
   leaveButton.disabled = false;
 };
-
-export function openNewsletterFrom(from, byKeyboard) {
-  if (!card.hidden) return;
-  open('form', true);
-  opener = from;
-  keyboardUse = byKeyboard;
-}
 
 export function setupNewsletter() {
   form.addEventListener('submit', event => {

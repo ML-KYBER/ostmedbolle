@@ -21,6 +21,8 @@ const write = (key, value) => {
   } catch {}
 };
 
+const keepFocus = event => event.preventDefault();
+
 const listen = () => {
   let heard = false;
   const mark = () => (heard = true);
@@ -33,16 +35,21 @@ const listen = () => {
 
 const setupLulu = ({ section, busy }) => {
   const house = section.querySelector('.h-tek');
-  if (!house || !section.querySelector('.lulu')) return () => {};
+  const lulu = section.querySelector('.lulu');
+  if (!house || !lulu) return () => {};
   const index = [...section.querySelectorAll('.univers-kort .uk')].indexOf(house);
   let timer = 0;
   let pending = null;
   let keys = false;
+  let place = index;
 
-  const greet = async () => {
-    if (pending || read(MET_LULU) || currentStop() !== index || busy()) return;
+  const greet = async byClick => {
+    const wanted = () =>
+      !pending && !busy() && (byClick || (!read(MET_LULU) && currentStop() === index));
+    if (!wanted()) return;
     const { openDialogue } = await import('./dialogue.js');
-    if (pending || currentStop() !== index || busy()) return;
+    if (!wanted()) return;
+    place = currentStop();
     const say = (text, choices) =>
       (pending = openDialogue({ speaker: 'Lulu', portrait: 'lulu', text, choices }));
     const heard = listen();
@@ -55,7 +62,7 @@ const setupLulu = ({ section, busy }) => {
       write(MET_LULU, '1');
       if (answer !== 'ja') return;
       const go = await say(LULU_IN, [{ id: 'ind', label: 'Gå ind' }]);
-      if (go === 'ind' && currentStop() === index)
+      if (go === 'ind' && (byClick || currentStop() === index))
         house.dispatchEvent(
           new MouseEvent('click', { bubbles: true, cancelable: true, detail: keys ? 0 : 1 }),
         );
@@ -67,20 +74,28 @@ const setupLulu = ({ section, busy }) => {
   };
 
   const onStep = event => {
-    const here = event.detail.index === index;
-    if (!here && pending) pending.close();
+    if (pending && event.detail.index !== place) pending.close();
     clearTimeout(timer);
-    if (here && !read(MET_LULU)) timer = setTimeout(greet, WAIT_MS);
+    if (event.detail.index === index && !read(MET_LULU))
+      timer = setTimeout(() => greet(false), WAIT_MS);
   };
   const onKey = event => {
     if (event.key === 'Enter' || event.key === ' ') keys = true;
   };
   const onPointer = () => (keys = false);
+  const onClick = () => {
+    clearTimeout(timer);
+    greet(true);
+  };
+  lulu.addEventListener('mousedown', keepFocus);
+  lulu.addEventListener('click', onClick);
   section.addEventListener('gade:skridt', onStep);
   document.addEventListener('keydown', onKey, true);
   document.addEventListener('pointerdown', onPointer, true);
   return () => {
     clearTimeout(timer);
+    lulu.removeEventListener('mousedown', keepFocus);
+    lulu.removeEventListener('click', onClick);
     section.removeEventListener('gade:skridt', onStep);
     document.removeEventListener('keydown', onKey, true);
     document.removeEventListener('pointerdown', onPointer, true);
@@ -109,10 +124,11 @@ const setupGuard = ({ section, strip, walker, busy }) => {
 
   const warn = async () => {
     halt();
+    const dialogue = await import('./dialogue.js').catch(() => null);
+    if (!dialogue || pending) return;
     const heard = listen();
     try {
-      const { openDialogue } = await import('./dialogue.js');
-      const answer = await (pending = openDialogue({
+      const answer = await (pending = dialogue.openDialogue({
         speaker: 'Vogteren',
         portrait: 'vogter',
         text: GUARD_WARN,
@@ -140,11 +156,18 @@ const setupGuard = ({ section, strip, walker, busy }) => {
     if (before < spot && p >= spot && !busy()) warn();
   };
   const forget = () => (spot = null);
+  const onClick = () => {
+    if (!pending && !busy()) warn();
+  };
+  guard.addEventListener('mousedown', keepFocus);
+  guard.addEventListener('click', onClick);
   section.addEventListener('gade:skridt', onStep);
   addEventListener('resize', forget);
   return () => {
     section.removeEventListener('gade:skridt', onStep);
     removeEventListener('resize', forget);
+    guard.removeEventListener('mousedown', keepFocus);
+    guard.removeEventListener('click', onClick);
     pending?.close();
   };
 };

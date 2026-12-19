@@ -114,6 +114,7 @@ export function setupGade(section) {
   const low = () => Math.min(0, anchors[0]);
   const high = () => (abyss ? mouthP : Math.max(maxScroll, anchors[last]));
   const soft = () => (abyss ? Math.max(p, signP) : high());
+  const beyond = () => p >= signP - 2;
   const camera = q => {
     const gate = anchors[last];
     if (!abyss || q <= gate) return clamp(q, 0, maxScroll);
@@ -279,7 +280,7 @@ export function setupGade(section) {
       if (pace && (hold > 0 || charging || dragging))
         cap = Math.max(cap, walk * (1 + (DASH - 1) * pace));
       walker.classList.toggle('loeber', pace > 0.1);
-      if (p >= mouthP - 1 && (hold > 0 || charging || dragging)) return enterMouth();
+      if (!entered && p >= mouthP - 1 && !blocked()) return enterMouth();
     }
     if (hold) target = clamp(p + hold * cap, low(), high());
     if (abyss && (hold > 0 || charging)) target = p + cap;
@@ -350,7 +351,7 @@ export function setupGade(section) {
     cap = Math.max(walk, (signP - p) / RUN);
     run();
   };
-  const stepHouse = (direction, near = false) => {
+  const stepHouse = (direction, near = false, free = true) => {
     const from = !hold && Math.sign(target - p) === direction ? target : p;
     let best = -1;
     anchors.forEach((anchor, n) => {
@@ -358,8 +359,9 @@ export function setupGade(section) {
         best = n;
     });
     if (best < 0 && abyss && direction > 0) {
-      if (from < signP - 2) return walkOn(signP);
-      if (!near) return runIn();
+      if ((near ? p : from) < signP - 2) return walkOn(signP);
+      if (!free) return;
+      return runIn();
     }
     if (best < 0) return letUp();
     if (calm) return jumpTo(anchors[best]);
@@ -378,10 +380,14 @@ export function setupGade(section) {
     cap = walk;
     run();
   };
-  const nudge = delta => {
+  const nudge = (delta, free = false) => {
     if (hold || dragging || charging) return;
     cap = walk;
-    target = clamp(clamp(target + delta, p - walk * 0.35, p + walk * 0.35), low(), soft());
+    target = clamp(
+      clamp(target + delta, p - walk * 0.35, p + walk * 0.35),
+      low(),
+      free ? high() : soft(),
+    );
     run();
   };
   const grab = () => {
@@ -403,7 +409,11 @@ export function setupGade(section) {
     if (!dragging) return;
     dragging = false;
     const coast = clamp(-speed, -cap, cap) * COAST;
-    target = clamp(clamp(target + coast, p - cap * 0.6, p + cap * 0.6), low(), soft());
+    target = clamp(
+      clamp(target + coast, p - cap * 0.6, p + cap * 0.6),
+      low(),
+      grabP >= signP - 2 ? high() : soft(),
+    );
     run();
   };
 
@@ -434,6 +444,7 @@ export function setupGade(section) {
     blocked,
     bounds: () => [low(), high()],
     position: () => p,
+    beyond,
     goTo,
     stepHouse,
     stepIn,

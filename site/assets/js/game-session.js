@@ -26,6 +26,7 @@ import { stopDisco } from './disco.js';
 import { GAME_TEXTS, finePointer } from './config.js';
 import { trustedHTML } from './trusted-types.js';
 import { storage } from './utils.js';
+import { giveFocus } from './quiet-focus.js';
 import { openStage, stage, stageTop } from './game-stage.js';
 
 export function setLives(count) {
@@ -106,12 +107,14 @@ export function advanceGame(dt) {
   if (state.gameModule.update) state.gameModule.update(dt);
 }
 
+const onTab = key => key === 'Tab';
+
 export function setPaused(on) {
   if (state.mode !== 'play' || state.paused === on) return;
   state.paused = on;
   pauseMenu.hidden = !on;
   pauseRun(state.game, on);
-  if (on) query('.go-on').focus({ preventScroll: true });
+  if (on) giveFocus(query('.go-on'), false, onTab);
 }
 
 export function gameOver() {
@@ -149,10 +152,9 @@ export function gameOver() {
     if (state.mode !== 'over') return;
     gameOverEl.hidden = false;
     gameOverEl.querySelector('.card').scrollTop = 0;
-    if (finePointer)
-      (scoreForm.hidden || meta.full ? query('.again') : nameInput).focus({
-        preventScroll: true,
-      });
+    if (!finePointer) return;
+    if (scoreForm.hidden || meta.full) giveFocus(query('.again'), false, onTab);
+    else nameInput.focus({ preventScroll: true });
   }, 650);
 }
 

@@ -8,6 +8,9 @@ const DIRECTIONS = { ArrowRight: 1, ArrowLeft: -1, d: 1, a: -1 };
 export function setupStreetInput(town) {
   const { section, strip, prev, next, calm, blocked } = town;
   let cooldown = 0;
+  let wheelAt = 0;
+  let wheelDelta = 0;
+  let free = false;
   section.addEventListener(
     'wheel',
     event => {
@@ -21,14 +24,18 @@ export function setupStreetInput(town) {
       if (!delta || (delta < 0 && p <= low + 1) || (delta > 0 && p >= high - 1)) return;
       event.preventDefault();
       event.stopPropagation();
+      const now = performance.now();
+      if (now - wheelAt > 250 || Math.abs(delta) > Math.abs(wheelDelta) * 1.6 + 4)
+        free = town.beyond();
+      wheelAt = now;
+      wheelDelta = delta;
       if (!sideways && (event.deltaMode !== 0 || Math.abs(delta) >= 40)) {
-        const now = performance.now();
         if (now - cooldown < 380) return;
         cooldown = now;
-        town.stepHouse(Math.sign(delta), true);
+        town.stepHouse(Math.sign(delta), true, free);
         return;
       }
-      town.nudge(delta * (event.deltaMode === 1 ? 33 : 1.1));
+      town.nudge(delta * (event.deltaMode === 1 ? 33 : 1.1), free);
     },
     { passive: false },
   );
