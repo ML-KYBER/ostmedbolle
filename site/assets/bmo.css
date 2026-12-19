@@ -831,6 +831,7 @@ footer {
 }
 .motto {
   margin: 0;
+  text-wrap: balance;
   transition:
     opacity 0.35s,
     visibility 0.35s;
@@ -866,6 +867,17 @@ footer.stil .motto {
     transform 0.15s,
     box-shadow 0.15s;
 }
+@media (pointer: coarse) {
+  .mode {
+    position: relative;
+  }
+  .mode::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+  }
+}
 .mode:hover {
   transform: translate(-1px, -1px);
   box-shadow: 3px 3px 0 var(--ink);
@@ -881,6 +893,9 @@ footer.stil .motto {
 .mode.stille:focus-visible {
   outline: none;
 }
+.stille:focus-visible {
+  outline: none !important;
+}
 @media (hover: hover) and (pointer: fine) {
   .mini .mode {
     position: relative;
@@ -888,7 +903,7 @@ footer.stil .motto {
   .mini .mode::after {
     content: attr(aria-label);
     position: absolute;
-    bottom: calc(100% + 0.6rem);
+    bottom: calc(100% + 2.4rem);
     left: 50%;
     padding: 0.25rem 0.7rem;
     font-size: 0.7rem;
@@ -906,6 +921,9 @@ footer.stil .motto {
       opacity 0.15s,
       translate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
       scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .mini .mode[aria-pressed='true']::after {
+    content: 'Lys tilstand';
   }
   .mini .mode.stille:focus-visible:not(:hover)::after {
     opacity: 0;
@@ -1157,6 +1175,19 @@ footer.stil .motto {
   border-radius: 1.25rem;
   box-shadow: 6px 6px 0 var(--ink);
   transform: rotate(-1.5deg);
+}
+.rul-ned::after {
+  content: '';
+  position: sticky;
+  bottom: calc(var(--rul-fod, 0px) * -1);
+  display: block;
+  height: 1.8rem;
+  margin-top: -1.8rem;
+  background: linear-gradient(
+    color-mix(in srgb, var(--rul-bund, var(--paper)) 0%, transparent),
+    var(--rul-bund, var(--paper))
+  );
+  pointer-events: none;
 }
 .card .lead {
   color: var(--ink-soft);
@@ -1434,8 +1465,9 @@ footer.stil .motto {
   padding: 1.35rem 1.25rem 1.1rem;
 }
 .plist h2 {
+  overflow-wrap: anywhere;
   font:
-    400 2.3rem/1 'Caveat Brush',
+    400 min(2.3rem, 11.5vw) / 1 'Caveat Brush',
     cursive;
   color: var(--orange-dark);
 }
@@ -1539,6 +1571,9 @@ footer.stil .motto {
     400 clamp(1.35rem, 7vw, 1.55rem)/1 'Caveat Brush',
     cursive;
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .track span {
   font-weight: 700;
@@ -1675,7 +1710,7 @@ footer.stil .motto {
   opacity: 0.6;
 }
 .gm i {
-  grid-area: 1/1/3/2;
+  grid-area: 1/1/4/2;
   display: grid;
   place-items: center;
   width: 2.6rem;
@@ -1705,12 +1740,17 @@ footer.stil .motto {
   color: var(--ink-soft);
 }
 .gm span {
-  grid-area: 1/3/3/4;
+  grid-area: 3/2;
+  margin-top: 0.15rem;
   font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.2;
+  white-space: nowrap;
   color: var(--ink-soft);
-  text-align: right;
+  text-align: left;
+}
+.gm span:empty {
+  display: none;
 }
 .shut {
   position: absolute;
@@ -2284,7 +2324,7 @@ html.kort .logo {
   font-size: 1.65rem;
 }
 .plist:not(:modal) .track b {
-  font-size: min(1.75rem, (100cqi - 1.6rem) / 6.3);
+  font-size: max(0.9rem, min(1.75rem, (100cqi - 1.6rem) / 6.3));
 }
 .plist:not(:modal) .gm small {
   font-size: 0.8rem;
@@ -2449,7 +2489,7 @@ html.kort .logo {
     column-gap: 0.9rem;
   }
   #sange:modal .track b {
-    font-size: min(1.55rem, 7vw, (100cqi - 7.2rem) / 6.3);
+    font-size: max(0.9rem, min(1.55rem, 7vw, (100cqi - 7.2rem) / 6.3));
   }
   #sange:modal .track:active {
     background: var(--line);
@@ -2515,6 +2555,20 @@ html.kort .logo {
   }
   .spiller .pp {
     grid-area: pp;
+  }
+}
+@container (max-width: 12rem) {
+  #sange:modal .track b {
+    white-space: normal;
+    text-wrap: balance;
+  }
+  #sange:modal .track span {
+    display: none;
+  }
+}
+@container (max-width: 6rem) {
+  #sange:modal .track i {
+    display: none;
   }
 }
 :is(.spiller, .styr) :is(.forr, .naeste) {
@@ -2657,6 +2711,7 @@ html.kort .logo {
 @media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
   .plist:modal {
     width: clamp(42rem, 54vw, 64rem);
+    max-width: calc(100vw - 2rem);
   }
   .plist:modal .card {
     max-width: none;
@@ -2700,6 +2755,12 @@ html.kort .logo {
   }
   .plist:modal li.cur::before {
     display: none;
+  }
+  #spil:modal ol {
+    align-items: stretch;
+  }
+  #spil:modal li {
+    display: grid;
   }
   #spil:modal li:last-child:nth-child(odd) {
     grid-column: 1 / -1;
@@ -3372,8 +3433,22 @@ html.kort .logo {
   .privat {
     top: 40px;
   }
+  .privat::before {
+    content: '';
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex: none;
+    order: -2;
+    height: 4.6rem;
+    margin: 0 calc(clamp(1.25rem, 5vw, 2.5rem) * -1) -4.6rem;
+    background: linear-gradient(var(--cream) 70%, color-mix(in srgb, var(--cream) 0%, transparent));
+    pointer-events: none;
+  }
 }
 .privat h2 {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   font:
     400 clamp(2.4rem, 10vw, 3rem)/1 'Caveat Brush',
     cursive;
@@ -4246,6 +4321,14 @@ footer {
   }
   footer {
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 28rem) {
+  main {
+    --logo: 4rem;
+  }
+  main .logo .fan {
+    font-size: 0.7rem;
   }
 }
 body > .velkomst {

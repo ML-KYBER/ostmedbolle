@@ -2,6 +2,7 @@ import { footer, gamePanel, hero, playButton, query, root, songButton, songPanel
 import { state } from './state.js';
 import { reducedMotion } from './config.js';
 import { flySign } from './sign.js';
+import { giveFocus } from './quiet-focus.js';
 
 const privacyButton = query('.pol'),
   privacyPanel = query('#privat'),
@@ -146,13 +147,7 @@ const openPrivacy = (tab = 'privatliv') => {
   privacyHeading.focus({ preventScroll: true });
 };
 
-const returnFocus = target => {
-  const quiet = !state.privacyByKeyboard;
-  target.focus({ preventScroll: true, focusVisible: !quiet });
-  if (!quiet) return;
-  target.classList.add('stille');
-  target.addEventListener('blur', () => target.classList.remove('stille'), { once: true });
-};
+const returnFocus = target => giveFocus(target, state.privacyByKeyboard);
 
 export const closePrivacy = () => {
   if (!state.privacyOpen) return;
