@@ -190,7 +190,7 @@ export function setupKiosk() {
         ),
       );
       if (missing > 0)
-        way.append(make('span', 'kiosk-stille', 'Ost finder du på gaden og i Afgrunden.'));
+        way.append(make('span', 'kiosk-stille', 'Ost finder du på gaden og i Bolleflugten.'));
     }
   };
 

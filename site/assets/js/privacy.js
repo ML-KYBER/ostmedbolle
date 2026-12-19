@@ -11,12 +11,14 @@ const privacyButton = query('.pol'),
   sheetLayer = document.createElement('div'),
   wideSheet = matchMedia('(min-width: 48rem)');
 
-const RISE_MS = 560,
-  FALL_MS = 420,
+const RISE_MS = 1100,
+  FALL_MS = 900,
   FADE_MS = 160,
-  RISE_EASING = 'cubic-bezier(0.32, 0.72, 0, 1)',
-  ITEM_STEP_MS = 40,
-  ITEM_DELAY_MS = 220;
+  RISE_EASING = 'cubic-bezier(0.4, 0.12, 0.08, 1)',
+  FALL_EASING = 'cubic-bezier(0.4, 0, 0.3, 1)',
+  ITEM_MS = 640,
+  ITEM_STEP_MS = 80,
+  ITEM_DELAY_MS = 300;
 
 let privacyTimer = 0,
   opener = null,
@@ -79,7 +81,7 @@ const revealItems = () => {
           { opacity: 1, translate: '0 0' },
         ],
         {
-          duration: 380,
+          duration: ITEM_MS,
           delay: ITEM_DELAY_MS + step * ITEM_STEP_MS,
           easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
           fill: 'backwards',
@@ -153,6 +155,7 @@ export const closePrivacy = () => {
   if (!state.privacyOpen) return;
   state.privacyOpen = false;
   clearTimeout(privacyTimer);
+  const from = getComputedStyle(privacyPanel).translate;
   stopAnimations();
   privacyButton.setAttribute('aria-expanded', 'false');
   root.classList.add('privat-ud');
@@ -175,9 +178,9 @@ export const closePrivacy = () => {
     play(sheetLayer, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: 'forwards' });
     privacyTimer = setTimeout(finish, FADE_MS);
   } else {
-    play(privacyPanel, [{ translate: '0 0' }, { translate: '0 100%' }], {
+    play(privacyPanel, [{ translate: from === 'none' ? '0 0' : from }, { translate: '0 100%' }], {
       duration: FALL_MS,
-      easing: 'ease-in',
+      easing: FALL_EASING,
       fill: 'forwards',
     });
     privacyTimer = setTimeout(finish, FALL_MS);

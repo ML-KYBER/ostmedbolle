@@ -42,11 +42,11 @@ const cheeses = count => `${count} ${count === 1 ? 'ost' : 'oste'}`;
 
 export function setupMenu() {
   const card = gamePanel.querySelector('.card');
-  const heading = gamePanel.querySelector('#spil-h');
   const list = card.querySelector('ol');
 
   const bankLine = make('p', 'sats-bank');
-  heading.after(bankLine);
+  const bankCount = make('span', '');
+  card.querySelector('.spil-rod').prepend(bankLine);
 
   const rowButtons = gameButtons
     .filter(row => BET_GAMES.includes(row.dataset.spil))
@@ -124,15 +124,15 @@ export function setupMenu() {
 
   const refreshBank = () => {
     const bank = cheeseBank();
-    bankLine.replaceChildren();
     if (bank > 0) {
       bankLine.classList.remove('tom');
-      bankLine.append(cheeseIcon(), make('span', '', `Din ost: ${bank}`));
+      bankCount.textContent = `Din ost: ${bank}`;
+      if (bankCount.parentNode !== bankLine) bankLine.replaceChildren(cheeseIcon(), bankCount);
     } else {
       bankLine.classList.add('tom');
       const way = make('a', 'btn alt sats-vej', 'Vis vej');
       way.href = '#bolleflugten';
-      bankLine.append(
+      bankLine.replaceChildren(
         make(
           'span',
           'sats-tom',

@@ -65,8 +65,6 @@
 }
 .kiosk-hat.valgt {
   background: var(--cheese);
-  outline: 3px solid var(--ink);
-  outline-offset: 1px;
   box-shadow: 3px 3px 0 var(--ink);
 }
 .kiosk-hat.valgt::after {

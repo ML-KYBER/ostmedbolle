@@ -74,15 +74,24 @@
 .btn.sats:focus-visible {
   outline-offset: 3px;
 }
-@media (max-width: 22rem) {
+@media (max-width: 24.35rem) {
   .plist li:has(> .sats:not([hidden])) > .gm {
-    padding-right: 0.6rem;
-    padding-bottom: 3.4rem;
+    column-gap: 0.5rem;
+    padding-inline: 0 3.9rem;
+  }
+  .plist li:has(> .sats:not([hidden])) > .gm i {
+    width: 2.3rem;
+    height: 2.3rem;
   }
   .btn.sats {
-    top: auto;
-    bottom: 0.55rem;
-    translate: none;
+    right: 0;
+    padding: 0 0.7rem;
+    font-size: 0.85rem;
+  }
+}
+@media (max-width: 22rem) {
+  #spil ol:has(.sats:not([hidden])) {
+    margin-inline: -0.5rem;
   }
 }
 .dark .btn.sats,
@@ -99,7 +108,7 @@
 #spil.paa-sats .sats-view {
   display: block;
 }
-#spil.paa-sats :is(#spil-h, .sats-bank, ol) {
+#spil.paa-sats :is(#spil-h, .spil-rod, ol) {
   display: none;
 }
 #spil.fra-sats:modal :is(#spil-h, li) {
