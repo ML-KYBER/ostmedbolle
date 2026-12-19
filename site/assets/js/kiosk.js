@@ -81,8 +81,20 @@ export function setupKiosk() {
     bodyUse('ben', '68.6', '109.5', '34', '50'),
     bodyUse('bollenaut', '0', '0', '140', '150'),
   );
-  const tryOn = svgEl('use', { class: 'hat', x: '0', y: '-70', width: '140', height: '220' });
-  wearing.append(tryOn);
+  const tryOn = new Map(
+    HATS.map(({ id }) => [
+      id,
+      svgEl('use', {
+        class: 'hat',
+        href: hatSymbol(id),
+        x: '0',
+        y: '-70',
+        width: '140',
+        height: '220',
+      }),
+    ]),
+  );
+  wearing.append(...tryOn.values());
   figure.append(wearing);
 
   const buttons = new Map();
@@ -108,12 +120,12 @@ export function setupKiosk() {
   const owned = () => ownedHats();
   const nextHat = () => HATS.find(hat => !owned().includes(hat.id)) || null;
 
+  const bankCount = make('span', '');
+  bankLine.replaceChildren(symbol('ostskive', { viewBox: '0 0 48 48' }, 'sats-ost'), bankCount);
+
   const showBank = value => {
     shownBank = value;
-    bankLine.replaceChildren(
-      symbol('ostskive', { viewBox: '0 0 48 48' }, 'sats-ost'),
-      make('span', '', `Din ost: ${value}`),
-    );
+    bankCount.textContent = `Din ost: ${value}`;
   };
 
   const settleBank = (animate, from) => {
@@ -151,16 +163,15 @@ export function setupKiosk() {
         'aria-label',
         `${hat.name}, ${isWorn ? 'på' : isOwned ? 'din' : cheeses(hat.price)}`,
       );
-      state.replaceChildren();
       if (isWorn) state.textContent = 'På';
       else if (isOwned) state.textContent = 'Din';
-      else
+      else if (!state.firstElementChild)
         state.append(
           make('span', '', String(hat.price)),
           symbol('ostskive', { viewBox: '0 0 48 48' }, 'kiosk-lille-ost'),
         );
     }
-    tryOn.setAttribute('href', hatSymbol(picked));
+    for (const [id, use] of tryOn) use.style.visibility = id === picked ? '' : 'hidden';
     const hat = hatById(picked);
     const isOwned = have.includes(picked);
     const wasFocus = document.activeElement === action;
