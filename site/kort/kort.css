@@ -359,7 +359,8 @@ h1 {
   #ind:hover svg {
     animation: stoerre 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
-  #tema:hover svg {
+  #tema:hover svg,
+  #solside:hover svg {
     animation: vip 0.8s ease-in-out;
   }
   #quizk:hover svg {
@@ -438,7 +439,8 @@ h1 {
 }
 #liste[aria-expanded='true'],
 #quizk[aria-expanded='true'],
-#verden[aria-expanded='true'] {
+#verden[aria-expanded='true'],
+#solside[aria-pressed='true'] {
   background: var(--cheese);
   color: var(--on);
 }
@@ -460,8 +462,16 @@ h1 {
 #verden svg {
   stroke-width: 1.8;
 }
-#quizk svg {
+#quizk svg,
+#solside svg {
   stroke-width: 1.9;
+}
+#solside {
+  width: 3.1rem;
+  padding: 0;
+}
+#solside.vent {
+  cursor: progress;
 }
 #held {
   width: 3.1rem;
@@ -513,6 +523,13 @@ h1 {
     translate: -50% 0;
     scale: 1;
     transition-delay: 0.35s;
+  }
+  .dok [aria-label][aria-pressed='true']::after {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+  .sol-paa .knapper {
+    z-index: 6;
   }
 }
 .mode svg {
@@ -1761,7 +1778,10 @@ details.aab small {
   bottom: var(--hop-y);
   left: clamp(0.75rem, calc(var(--hop-x) - 8rem), calc(100vw - 16.75rem));
   width: 16rem;
+  max-height: calc(100dvh - 1.5rem);
   padding: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--paper);
   border: 2px solid var(--ink);
   border-radius: 1.1rem;
@@ -2028,6 +2048,7 @@ details.aab small {
   background: var(--cheese);
   border: 1.5px dashed var(--ink);
   border-radius: 999px;
+  white-space: nowrap;
   transform: rotate(-2deg);
 }
 .stem-tal {
@@ -2402,7 +2423,20 @@ details.aab small {
     grid-area: handl;
   }
 }
-@media (max-width: 59rem) {
+@media (min-width: 66.01rem) and (max-width: 87rem) {
+  .kredit p {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.35rem);
+    display: grid;
+    gap: 0;
+    padding: 0.3rem 0.7rem;
+    text-align: right;
+    background: color-mix(in srgb, var(--paper) 85%, transparent);
+    border-radius: 0.9rem;
+  }
+}
+@media (max-width: 66rem) {
   .kredit {
     left: 50%;
     right: auto;
@@ -2441,42 +2475,45 @@ details.aab small {
     width: min(100% - 1.5rem, 24rem);
   }
   .dok:first-child {
-    flex: 3;
+    flex: 3 1 0;
+    min-width: max-content;
     border-right: 0;
     border-radius: 999px 0 0 999px;
   }
   .dok + .dok {
-    flex: 3;
+    flex: 4 1 0;
+    min-width: max-content;
     margin-left: -1px;
     border-left: 0;
     border-radius: 0 999px 999px 0;
   }
   .dok button {
-    flex: 1;
+    flex: 1 1 0;
     flex-direction: column;
     gap: 0.2rem;
     height: 3rem;
-    min-width: 0;
-    padding: 0;
+    min-width: max-content;
+    padding: 0 0.16rem;
     font-size: min(0.66rem, 3vw);
     line-height: 1;
   }
   .dok button:first-child {
-    padding-left: 0;
+    padding-left: 0.16rem;
   }
   .dok + .dok button:first-child {
     border-left: 1.5px solid var(--line);
     border-radius: 0;
   }
   #held,
-  #verden {
+  #verden,
+  #solside {
     width: auto;
-    padding: 0;
+    padding: 0 0.16rem;
     border-radius: 0;
   }
   .dok .mode {
     width: auto;
-    padding: 0;
+    padding: 0 0.16rem;
   }
   .knapper:has(button:active) .dok {
     translate: 1px 1px;
@@ -2581,8 +2618,14 @@ details.aab small {
   .indhold .kort h2 {
     font-size: 1.75rem;
   }
+  .kort-score.bleg {
+    background: var(--cream);
+    border-style: dashed;
+    box-shadow: none;
+  }
   .kort .sub {
     margin-top: 0.1rem;
+    text-wrap: balance;
   }
   .kort-info {
     display: grid;
@@ -2650,6 +2693,9 @@ details.aab small {
   .dok button {
     font-size: min(0.6rem, 3vw);
     letter-spacing: -0.02em;
+  }
+  .kort-top:has(.bleg) .rund {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4511,7 +4557,7 @@ details.aab small {
 .rute-flyv svg {
   flex: none;
 }
-@media (max-width: 59rem) {
+@media (max-width: 66rem) {
   .flyv-paa .kredit {
     bottom: max(0.5rem, var(--sab));
   }
@@ -4916,7 +4962,7 @@ details.aab small {
     left: calc(max(1rem, var(--sal)) + 43rem);
   }
 }
-@media (min-width: 40.01rem) and (max-width: 59rem) and (max-height: 30rem) {
+@media (min-width: 40.01rem) and (max-width: 66rem) and (max-height: 30rem) {
   #sted {
     max-height: calc(100dvh - max(0.75rem, var(--sat)) - max(0.75rem, var(--sab)) - 5.85rem - 4px);
   }
@@ -4937,4 +4983,455 @@ details.aab small {
 }
 .kort-folk {
   text-wrap: balance;
+}
+.sol-ind {
+  margin-top: 0.55rem;
+  transform: rotate(0.45deg);
+}
+@media (hover: hover) {
+  .sol-ind:hover {
+    transform: rotate(0.45deg) translate(-1px, -1px);
+  }
+}
+.pil-linje {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.pil-linje[hidden] {
+  display: none;
+}
+.pil-linje span {
+  text-wrap: balance;
+}
+.pil-linje::after {
+  content: '';
+  position: absolute;
+  inset: -0.3rem -0.4rem;
+}
+.pil-linje svg {
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pil-linje svg:first-child {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-left: -0.2rem;
+}
+.pil-linje.ja svg:first-child path:first-child {
+  fill: var(--cheese);
+}
+.pil-linje:disabled {
+  cursor: default;
+}
+.pil-linje:disabled svg:last-child {
+  display: none;
+}
+.pil-linje:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 0.3rem;
+}
+@media (hover: hover) {
+  .pil-linje:enabled:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+.hop-titel:not(:first-child) {
+  margin-top: 0.45rem;
+  padding-top: 0.6rem;
+  border-top: 1.5px dashed var(--line);
+}
+.hop-skift {
+  align-items: center;
+}
+.hop-skift b,
+.hop-skift small {
+  display: block;
+}
+.skyder {
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.6rem;
+  background: var(--line);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  transition: background-color 0.2s;
+}
+.skyder::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0.12rem;
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  translate: 0 -50%;
+  transition: translate 0.25s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.hop-skift[aria-checked='true'] .skyder {
+  background: var(--cheese);
+}
+.hop-skift[aria-checked='true'] .skyder::before {
+  content: '✓';
+  translate: 1.15rem -50%;
+}
+.bleg img,
+.indhold header.bleg img {
+  filter: saturate(0.5) brightness(1.2) contrast(0.82)
+    drop-shadow(0 1.5px 1.5px rgba(43, 29, 20, 0.3));
+}
+.ubesoegt .handlinger > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.flere-gruppe h3 {
+  margin: 1.1rem 0 0.15rem;
+  padding: 0 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.folk-pt {
+  background: var(--paper);
+  color: var(--ink);
+}
+.solbar {
+  --dok: calc(max(0.75rem, var(--sab)) + 2.75rem + 4px);
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(var(--dok) + 0.9rem);
+  translate: -50% 0;
+  width: min(34rem, 100% - 1.5rem);
+  padding: 0.5rem 0.75rem 0.4rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1.25rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(1.2rem) scale(0.97);
+  transition:
+    opacity 0.2s,
+    transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1),
+    left 0.45s cubic-bezier(0.3, 1.2, 0.5, 1),
+    visibility 0s 0.25s;
+}
+.solbar.ind {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.solbar[hidden],
+.solbar [hidden] {
+  display: none;
+}
+.solbar button {
+  position: relative;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.solbar button::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem -0.2rem;
+}
+.solbar button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.solbar svg {
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.solbar-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem;
+}
+.solbar-ur {
+  min-width: 3.4rem;
+  font:
+    400 1.65rem/1 'Caveat Brush',
+    cursive;
+  color: var(--orange-dark);
+}
+.solbar-dag,
+.solbar-nu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.8rem;
+  padding: 0 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: none;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+}
+.solbar-dag {
+  padding-right: 0.5rem;
+}
+.solbar-nu,
+.solbar-dag[aria-expanded='true'] {
+  color: var(--on);
+  background: var(--cheese);
+}
+.solbar-top svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+.solbar-spil {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+.solbar-top .solbar-spil svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+  stroke-width: 2;
+}
+.solbar .solbar-luk {
+  display: none;
+}
+.solbar-bane {
+  position: relative;
+  height: 2.9rem;
+  border-radius: 0.6rem;
+  touch-action: none;
+  cursor: grab;
+}
+.solbar-bane.holder {
+  cursor: grabbing;
+}
+.solbar-bane:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+}
+.solbar-bane input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.solbar-bane svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--ink);
+}
+.solbar-jord {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.solbar-bue {
+  stroke-width: 2;
+  stroke-dasharray: 0.5 5.5;
+}
+.solbar-kant {
+  stroke-width: 9;
+}
+.solbar-lys {
+  stroke: var(--cheese);
+  stroke-width: 5.5;
+}
+.solbar-sol {
+  fill: var(--cheese);
+  stroke-width: 2.2;
+}
+.solbar-luft {
+  fill: var(--paper);
+  stroke: none;
+}
+.solbar-bund {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.solbar-bund span {
+  min-width: 2.1rem;
+}
+.solbar-bund span:last-child {
+  text-align: right;
+}
+.solbar .solbar-svar {
+  flex: 1;
+  min-width: 0;
+  padding: 0.15rem 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+}
+.solbar .solbar-svar:disabled {
+  text-decoration: none;
+  cursor: default;
+}
+.solbar-dage .hop-valg[aria-pressed='true'] {
+  color: var(--on);
+  background: var(--cheese);
+}
+.solbar-dage .hop-valg[aria-pressed='true'] small {
+  color: var(--on);
+}
+.solbar-dage .fint {
+  margin: 0.4rem 0.6rem 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+@media (min-width: 48.01rem) {
+  html:has(#sted.ind) .solbar {
+    left: calc(50% + 12rem);
+    width: min(34rem, 100% - 26.5rem);
+  }
+}
+@media (min-width: 72rem) {
+  html:has(#sted.ind .besog) .solbar {
+    left: calc(50% + 21.5rem);
+    width: min(34rem, 100% - 45.5rem);
+  }
+}
+.sol-paa .kredit:not(.lukket) p {
+  max-width: 22rem;
+}
+@media (min-width: 66.01rem) and (max-width: 87rem) {
+  .solbar {
+    bottom: calc(var(--dok) + 2.25rem);
+  }
+}
+@media (max-width: 66rem) {
+  .sol-paa .kredit {
+    bottom: calc(max(0.75rem, var(--sab)) + 3.35rem + 4px + var(--solbar, 8rem) + 1rem);
+  }
+  .sol-paa .kredit:not(.lukket) p {
+    display: grid;
+    gap: 0;
+  }
+}
+@media (min-width: 48.01rem) and (max-width: 66rem) {
+  html:has(#sted.ind) .kredit {
+    left: calc(50% + 12rem);
+  }
+}
+@media (max-width: 48rem) {
+  html:has(#sted.ind) .solbar {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(1.2rem) scale(0.97);
+  }
+}
+@media (max-width: 40rem) {
+  .kort-info .pil-linje {
+    gap: 0.55rem;
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .kort-info .pil-linje::after {
+    inset: -0.8rem -0.4rem;
+  }
+  .kort-info .pil-linje svg:first-child {
+    width: 1.3rem;
+    height: 1.3rem;
+    margin: 0;
+    stroke-width: 2;
+  }
+  .kort-info .pil-linje svg:last-child {
+    margin-left: auto;
+  }
+  .solbar {
+    --dok: calc(max(0.75rem, var(--sab)) + 3rem + 4px);
+    bottom: calc(var(--dok) + 0.75rem);
+    width: min(100% - 1.5rem, 24rem);
+  }
+  .solbar .solbar-luk {
+    position: absolute;
+    top: -1rem;
+    right: -0.4rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    font-size: 1.35rem;
+    line-height: 1;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .solbar-top {
+    padding-right: 1.6rem;
+  }
+  .sol-paa .kredit {
+    bottom: calc(max(0.75rem, var(--sab)) + 3.6rem + 4px + var(--solbar, 8rem) + 1rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .solbar,
+  .skyder,
+  .skyder::before {
+    transition: none;
+  }
 }

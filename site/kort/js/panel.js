@@ -1,6 +1,7 @@
 import { highlightPlace, map } from './map.js';
 import { fetchVoteData, loadCandidates, resetVote, vote } from './vote-data.js';
 import { PLACE_SLUGS } from './places.js';
+import { selectUnvisited } from './unvisited.js';
 import { actions, state } from './state.js';
 import {
   BACK_ICON,
@@ -103,7 +104,7 @@ export const resizeSheetAround = change => {
 };
 
 export const replaceSheetContent = (render, { mode = '', placeholder = false } = {}) => {
-  const card = `${state.view} ${state.activePlace} ${vote.activeSlug}`,
+  const card = `${state.view} ${state.activePlace} ${state.unvisited?.slug} ${vote.activeSlug}`,
     animate = sheetIsShown(),
     fade = animate && (card !== shownCard || holdingPlaceholder);
   shownCard = card;
@@ -143,7 +144,8 @@ export const updateAddress = index =>
   setAddress(index >= 0 ? `#${PLACE_SLUGS[index]}` : location.pathname + location.search);
 
 export const deselectPlace = () => {
-  if (state.activePlace < 0) return;
+  if (state.activePlace < 0 && !state.unvisited) return;
+  selectUnvisited(null);
   state.activePlace = -1;
   highlightPlace(-1);
 };

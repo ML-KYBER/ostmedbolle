@@ -22,6 +22,7 @@ const tipsFor = touch => [
   touch
     ? 'Swipe opad på gaden for at hoppe. Nogle oste hænger så højt, at du skal hoppe efter dem.'
     : 'Hop med mellemrumstasten. Nogle oste hænger så højt, at du skal hoppe efter dem.',
+  'Den lyserøde kiosk sælger hatte for ost. Ja, hatte.',
   touch
     ? 'Swipe til siden for at gå, og tryk på en dør for at gå ind.'
     : 'Gå med piletasterne, og tryk Enter for at gå ind ad en dør.',
@@ -29,7 +30,6 @@ const tipsFor = touch => [
   'Kortet bor inde i borgen. Gå ind ad den store port, så ser du alle byens boller på kortet.',
   'Kasinoet spiller ikke om penge. Kun om æren og en plads på listen.',
   'Under logoet kan du se, hvor du har været, og hvor mange oste du har samlet.',
-  'Kiosken for enden af gaden sælger hatte for ost.',
   'Jeg har siddet her længe. Kom igen en dag, så har jeg måske noget nyt at fortælle.',
 ];
 

@@ -1,4 +1,4 @@
-import { punkter, stationer, steder } from './place-data.js';
+import { punkter, steder } from './place-data.js';
 import { clearPadding, fitPadding, hideUserMarker, map, showUserMarker } from './map.js';
 import {
   deselectPlace,
@@ -11,20 +11,33 @@ import {
   updateToolbarButtons,
 } from './panel.js';
 import {
-  DISTRICTS,
   PLACES_BY_SCORE,
-  areaOf,
   boundsOf,
   copenhagenNow,
   distanceInMeters,
+  locationOf,
   openingStatus,
   openingStatusText,
+  showPlace,
 } from './places.js';
+import {
+  communityScoreOf,
+  listUnvisited,
+  loadUnvisited,
+  onUnvisitedChange,
+  unvisited,
+} from './unvisited.js';
+import { FILTERS, IN_SUN, NEAR_ME, OPEN_NOW, OPEN_NOW_WORDS } from './list-filters.js';
+import { createRow } from './list-rows.js';
 import { resetVote } from './vote-data.js';
+import { prepareSunLines } from './sun-line.js';
+import { describeDoorSun } from './sun-text.js';
+import { onSunClock, shownTime, sunClock } from './sun-clock.js';
+import { sunnySlugs } from './door-sun.js';
+import { sunAt } from './sun.js';
 import { actions, state } from './state.js';
 import {
   SEARCH_ICON,
-  createBunImage,
   createButton,
   createElement,
   createIcon,
@@ -36,36 +49,6 @@ import {
   reducedMotion,
 } from './helpers.js';
 
-const NEAR_ME = { label: 'Nær mig' };
-const OPEN_NOW = {
-  label: 'Åbent nu',
-  test: place => !place.lukket && openingStatus(place)?.open !== false,
-};
-const OPEN_NOW_WORDS = ['abent', 'aben', 'aaben', 'aabent', 'abne', 'aabne'];
-const AREAS = [...DISTRICTS, 'Resten af KBH', 'Aarhus', 'Resten af Danmark', 'Udlandet'];
-const CHEESES = [
-  ['Vesterhavsost', 'vesterhavsost'],
-  ['Gammel knas', 'gammel knas'],
-  ['Danbo', 'danbo'],
-  ['Comté', 'comte'],
-];
-const FILTERS = [
-  NEAR_ME,
-  ...AREAS.map(area => ({ label: area, group: 'sted', test: place => areaOf(place) === area })),
-  OPEN_NOW,
-  { label: 'Score 5+', test: place => place.besog[0].bmo >= 5 },
-  {
-    label: 'Under 35 kr.',
-    test: place => place.besog[0].pris != null && place.besog[0].pris < 35,
-  },
-  ...CHEESES.map(([label, cheese]) => ({
-    label,
-    group: 'ost',
-    test: place =>
-      place.besog.some(visit => normalizeSearchText(visit.ostetype || '').includes(cheese)),
-  })),
-];
-
 const activeFilters = new Set();
 let listElement = null,
   searchInput = null,
@@ -73,20 +56,25 @@ let listElement = null,
   clearFiltersButton = null,
   rowList = null,
   rows = [],
+  unvisitedRows = [],
+  unvisitedGroup = null,
   orderedRows = [],
+  chipButtons = [],
   lastRandomPick = -1;
 
 const updateRowSubtitles = showOpening => {
-  const now = copenhagenNow();
-  for (const row of rows) {
-    const place = steder[row.index];
+  const now = copenhagenNow(),
+    showSun = activeFilters.has(IN_SUN);
+  for (const row of [...rows, ...unvisitedRows]) {
+    const { place } = row;
     row.subtitle.textContent = [
-      place.by,
+      locationOf(place),
       place.lukket
         ? 'lukket'
         : showOpening
           ? openingStatusText(openingStatus(place, now), true)
           : '',
+      showSun && IN_SUN.sunny.has(place.slug) ? describeDoorSun(place.slug).short : '',
       state.userPosition ? formatLongDistance(row.distance) : '',
     ]
       .filter(Boolean)
@@ -96,43 +84,77 @@ const updateRowSubtitles = showOpening => {
 
 const resultCountText = (searching, count) => {
   if (!searching) return state.userPosition ? 'Nærmeste først' : 'Højeste BMO-score først';
+  if (!count && activeFilters.has(IN_SUN) && sunAt(shownTime()).altitude < 0)
+    return 'Solen er gået ned';
   if (!count) return 'Ingen steder fundet';
   return `${count} ${count === 1 ? 'sted' : 'steder'}`;
 };
 
-const applyFilters = moveMap => {
+const addUnvisitedRows = async () => {
+  const places = await loadUnvisited();
+  if (unvisitedRows.length || !places.length) return;
+  unvisitedRows = places.map(createRow);
+  measureDistances();
+  sortRows();
+  applyFilters(false, true);
+  updateCommunityScores();
+};
+
+const updateCommunityScores = () => {
+  for (const { place, score } of unvisitedRows) {
+    const value = communityScoreOf(place);
+    score.hidden = value == null;
+    if (value != null) score.lastChild.textContent = formatScore(value);
+  }
+};
+
+const filterUnvisited = (matches, filters, words) => {
+  const isWanted = unvisited.on || words.length > 0;
+  if (isWanted && !unvisitedRows.length) addUnvisitedRows().catch(() => {});
+  const found = [];
+  for (const row of unvisitedRows) {
+    row.item.hidden = !(isWanted && matches(row));
+    if (!row.item.hidden) found.push(row.place);
+  }
+  unvisitedGroup.hidden = !found.length || Boolean(state.userPosition);
+  listUnvisited(isWanted && (filters.length || words.length) ? found : null, words.length > 0);
+  return found;
+};
+
+const applyFilters = (moveMap, keepScroll = false) => {
   const allWords = normalizeSearchText(searchInput.value).split(/\s+/).filter(Boolean),
     wantsOpenNow = allWords.some(word => OPEN_NOW_WORDS.includes(word)),
     words = allWords.filter(
       word => !OPEN_NOW_WORDS.includes(word) && !(wantsOpenNow && word === 'nu'),
     );
   const filters = FILTERS.filter(filter => filter.test && activeFilters.has(filter));
+  if (activeFilters.has(IN_SUN)) IN_SUN.sunny = sunnySlugs(shownTime());
+  const matches = ({ place, searchText }) =>
+    words.every(word => searchText.includes(word)) &&
+    filters.every(filter => filter.test(place)) &&
+    !(wantsOpenNow && !OPEN_NOW.test(place)) &&
+    !(state.userPosition && place.lukket);
   const visible = new Set();
-  for (const row of rows) {
-    const place = steder[row.index];
-    row.item.hidden = !(
-      words.every(word => row.searchText.includes(word)) &&
-      filters.every(filter => filter.test(place)) &&
-      !(wantsOpenNow && !OPEN_NOW.test(place)) &&
-      !(state.userPosition && place.lukket)
-    );
-    if (!row.item.hidden) visible.add(row.index);
-  }
-  const count = visible.size;
+  rows.forEach((row, i) => {
+    row.item.hidden = !matches(row);
+    if (!row.item.hidden) visible.add(PLACES_BY_SCORE[i]);
+  });
+  const foundUnvisited = filterUnvisited(matches, filters, words),
+    count = visible.size + foundUnvisited.length;
   const searching = Boolean(allWords.length || filters.length);
   updateRowSubtitles(wantsOpenNow || activeFilters.has(OPEN_NOW));
   resultCount.textContent = resultCountText(searching, count);
   clearFiltersButton.hidden = !activeFilters.size;
-  listButton.classList.toggle('filter', count < steder.length);
+  listButton.classList.toggle('filter', visible.size < steder.length);
   map.getSource('steder')?.setData(
-    count === steder.length
+    visible.size === steder.length
       ? punkter
       : {
           ...punkter,
           features: punkter.features.filter(feature => visible.has(feature.properties.i)),
         },
   );
-  sheetContent.scrollTop = 0;
+  if (!keepScroll) sheetContent.scrollTop = 0;
   if (!moveMap || !count) return;
   const sheetBox = sheet.getBoundingClientRect(),
     padding = {
@@ -153,7 +175,7 @@ const applyFilters = moveMap => {
     });
   else {
     clearPadding();
-    map.fitBounds(boundsOf([...visible].map(i => steder[i])), {
+    map.fitBounds(boundsOf([...[...visible].map(i => steder[i]), ...foundUnvisited]), {
       padding,
       maxZoom: 15,
       duration: reducedMotion.matches ? 0 : 900,
@@ -161,9 +183,18 @@ const applyFilters = moveMap => {
   }
 };
 
+const measureDistances = () => {
+  if (!state.userPosition) return;
+  for (const row of [...rows, ...unvisitedRows])
+    row.distance = distanceInMeters(state.userPosition, row.place);
+};
+
 const sortRows = () => {
-  orderedRows = state.userPosition ? [...rows].sort((a, b) => a.distance - b.distance) : rows;
-  rowList.append(...orderedRows.map(row => row.item));
+  const isNearMe = Boolean(state.userPosition);
+  orderedRows = [...rows, ...unvisitedRows];
+  if (isNearMe) orderedRows.sort((a, b) => a.distance - b.distance);
+  rowList.append(...(isNearMe ? orderedRows : rows).map(row => row.item));
+  if (!isNearMe) unvisitedGroup.lastChild.append(...unvisitedRows.map(row => row.item));
   updateRowSubtitles(activeFilters.has(OPEN_NOW));
 };
 
@@ -182,8 +213,7 @@ const toggleNearMe = button => {
     position => {
       button.classList.remove('vent');
       state.userPosition = { lat: position.coords.latitude, lon: position.coords.longitude };
-      for (const row of rows)
-        row.distance = distanceInMeters(state.userPosition, steder[row.index]);
+      measureDistances();
       activeFilters.add(NEAR_ME);
       button.setAttribute('aria-pressed', 'true');
       showUserMarker(state.userPosition);
@@ -198,19 +228,44 @@ const toggleNearMe = button => {
   );
 };
 
-const toggleFilter = (filter, button, buttons) => {
+const updateChips = () =>
+  chipButtons.forEach((chip, i) =>
+    chip.setAttribute('aria-pressed', String(activeFilters.has(FILTERS[i]))),
+  );
+
+const toggleFilter = async (filter, button) => {
   if (filter === NEAR_ME) return toggleNearMe(button);
+  if (filter === IN_SUN) await prepareSunLines();
   if (activeFilters.has(filter)) activeFilters.delete(filter);
   else {
     for (const other of FILTERS)
       if (filter.group && other.group === filter.group) activeFilters.delete(other);
     activeFilters.add(filter);
   }
-  buttons.forEach((chip, i) =>
-    chip.setAttribute('aria-pressed', String(activeFilters.has(FILTERS[i]))),
-  );
+  updateChips();
   applyFilters(true);
 };
+
+const followSun = () => {
+  if (!activeFilters.has(IN_SUN)) return;
+  if (!sunClock.on) {
+    activeFilters.delete(IN_SUN);
+    updateChips();
+  } else {
+    const next = sunnySlugs(shownTime()),
+      { sunny } = IN_SUN;
+    if (next.size === sunny.size && [...next].every(slug => sunny.has(slug))) return;
+  }
+  applyFilters(false, true);
+};
+
+onSunClock(followSun);
+
+onUnvisitedChange(() => {
+  if (!listElement) return;
+  applyFilters(false, true);
+  updateCommunityScores();
+});
 
 const createSearchBar = () => {
   const searchBar = createElement('div', 'soeg');
@@ -229,11 +284,11 @@ const createSearchBar = () => {
   });
   searchInput.setAttribute('aria-label', 'Søg blandt stederne');
   field.append(createIcon(...SEARCH_ICON), searchInput);
-  const chipButtons = FILTERS.map(filter => {
+  chipButtons = FILTERS.map(filter => {
     const chip = createButton('chip', filter.label);
     chip.setAttribute('aria-pressed', 'false');
     if (filter === NEAR_ME && !navigator.geolocation) chip.hidden = true;
-    chip.addEventListener('click', () => toggleFilter(filter, chip, chipButtons));
+    chip.addEventListener('click', () => toggleFilter(filter, chip));
     return chip;
   });
   const placeChips = chipButtons.filter(
@@ -255,9 +310,9 @@ const createSearchBar = () => {
   clearFiltersButton = createButton('ryd', 'Ryd filtre');
   clearFiltersButton.hidden = true;
   clearFiltersButton.addEventListener('click', () => {
-    if (activeFilters.has(NEAR_ME)) toggleFilter(NEAR_ME, chipButtons[0], chipButtons);
+    if (activeFilters.has(NEAR_ME)) toggleNearMe(chipButtons[0]);
     activeFilters.clear();
-    chipButtons.forEach(chip => chip.setAttribute('aria-pressed', 'false'));
+    updateChips();
     applyFilters(false);
   });
   statusLine.append(resultCount, clearFiltersButton);
@@ -265,48 +320,27 @@ const createSearchBar = () => {
   return searchBar;
 };
 
-const createRow = index => {
-  const place = steder[index];
-  const item = createElement('li');
-  const button = createButton(place.lukket ? 'rad lukket-rad' : 'rad');
-  const name = createElement('span', 'nv');
-  const subtitle = createElement('small', null, place.lukket ? `${place.by}, lukket` : place.by);
-  name.append(createElement('b', null, place.navn), subtitle);
-  const score = place.besog[0].bmo;
-  button.append(
-    createBunImage(place.bun, 44, 31),
-    name,
-    createElement('span', 'pt', score != null ? formatScore(score) : '?'),
-  );
-  button.addEventListener('click', e => actions.openPlace(index, true, e.detail === 0));
-  item.append(button);
-  rowList.append(item);
-  const station = place.st ? stationer[place.st[0]].navn : '';
-  const searchText = normalizeSearchText(
-    [
-      place.navn,
-      place.by,
-      station,
-      place.lukket ? 'lukket' : '',
-      ...place.besog.map(visit => visit.ostetype || ''),
-    ].join(' '),
-  );
-  return { index, item, button, subtitle, distance: 0, searchText };
-};
-
 const buildList = () => {
   listElement = createElement('div', 'liste');
   const searchBar = createSearchBar();
   rowList = createElement('ul', 'alle');
-  rows = PLACES_BY_SCORE.map(createRow);
+  unvisitedGroup = createElement('section', 'flere-gruppe');
+  unvisitedGroup.append(
+    createElement('h3', null, 'Ikke besøgt af BMO'),
+    createElement('ul', 'alle'),
+  );
+  unvisitedGroup.hidden = true;
+  rows = PLACES_BY_SCORE.map(i => createRow(steder[i]));
   orderedRows = rows;
+  rowList.append(...rows.map(row => row.item));
   searchInput.addEventListener('input', () => applyFilters(false));
   searchInput.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     const firstVisible = orderedRows.find(row => !row.item.hidden);
-    if (firstVisible) actions.openPlace(firstVisible.index, true, true);
+    if (firstVisible) showPlace(firstVisible.place, true, true);
   });
-  listElement.append(searchBar, rowList);
+  listElement.append(searchBar, rowList, unvisitedGroup);
+  if (unvisited.on) addUnvisitedRows().catch(() => {});
 };
 
 export const showList = focusTarget => {
@@ -321,14 +355,25 @@ export const showList = focusTarget => {
   updateToolbarButtons();
   updateAddress(-1);
   openSheet();
-  const row = rows.find(candidate => candidate.index === focusTarget);
+  const row = orderedRows.find(
+    ({ place }) => place === focusTarget || place === steder[focusTarget],
+  );
   if (row && !row.item.hidden) row.button.focus({ preventScroll: true });
   else if (focusTarget === 'soeg') searchInput.focus({ preventScroll: true });
 };
 
+export const showSunny = () => {
+  if (!listElement) buildList();
+  activeFilters.clear();
+  activeFilters.add(IN_SUN);
+  updateChips();
+  showList(null);
+  applyFilters(false);
+};
+
 export const setupRandomPick = () => {
   query('#held').addEventListener('click', e => {
-    const visibleRows = rows.filter(row => !row.item.hidden).map(row => row.index);
+    const visibleRows = PLACES_BY_SCORE.filter((_, i) => rows[i] && !rows[i].item.hidden);
     let pool = (visibleRows.length ? visibleRows : PLACES_BY_SCORE).filter(
       i => !steder[i].lukket && i !== lastRandomPick,
     );
@@ -336,8 +381,13 @@ export const setupRandomPick = () => {
       const nearby = pool.filter(i => distanceInMeters(state.userPosition, steder[i]) < 3000);
       if (nearby.length) pool = nearby;
     }
+    if (sunClock.on) {
+      const lit = sunnySlugs(shownTime()),
+        inSun = pool.filter(i => lit.has(steder[i].slug));
+      if (inSun.length) pool = inSun;
+    }
     const wellRated = pool.filter(i => steder[i].besog[0].bmo >= 4.5);
-    if (wellRated.length) pool = wellRated;
+    if (wellRated.length > 2) pool = wellRated;
     if (!pool.length) return;
     lastRandomPick = pool[Math.floor(Math.random() * pool.length)];
     if (!reducedMotion.matches)

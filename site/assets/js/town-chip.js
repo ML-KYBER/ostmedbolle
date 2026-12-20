@@ -3,6 +3,7 @@ import { storage } from './utils.js';
 import { giveFocus } from './quiet-focus.js';
 import { fadeWhenScrolls } from './scroll-fade.js';
 import { setupCheeseChip } from './cheese-chip.js';
+import { setupHatGoal } from './hat-goal.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const FEST = 'bmo-by-fest';
@@ -54,9 +55,16 @@ const readFest = () => {
   }
 };
 
-export function setupChip({ section, particles, cheese, calm, sprite }) {
+const saveFest = changes => {
+  const next = { ...readFest(), ...changes };
+  storage.set(FEST, JSON.stringify(next));
+  return next;
+};
+
+export function setupChip({ section, particles, cheese, calm, sprite, busy }) {
   const list = section.querySelector('.univers-kort');
   const stops = [...list.querySelectorAll('.uk')];
+  const kiosk = stops.findIndex(stop => stop.matches('.h-kiosk'));
   const buildings = [...list.children].filter(
     li => !li.matches('.park, .skygge, .skyggeborg, .afgrund'),
   );
@@ -92,7 +100,7 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
   const items = make('ul', 'by-liste');
   const entries = stops.map((stop, index) => {
     if (stop.classList.contains('park-ven')) return null;
-    const li = make('li', stop.classList.contains('sal') ? 'by-sal' : '');
+    const li = make('li', stop.matches('.sal, .sol-port') ? 'by-sal' : '');
     const button = make('button', 'by-sted');
     button.type = 'button';
     button.dataset.stop = String(index);
@@ -105,10 +113,6 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
     return { stop, li, button, stamp, said };
   });
   const tally = make('p', 'by-ialt');
-  const stash = make('p', 'by-bank');
-  stash.hidden = true;
-  card.append(heading, items, tally, stash);
-  const updateFade = fadeWhenScrolls(card);
   const bank = setupCheeseChip({
     chip,
     item: slices,
@@ -117,6 +121,19 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
     calm,
     changed: () => refresh(),
   });
+  const goal = setupHatGoal({
+    sprite,
+    icon: slices,
+    busy,
+    memory: { read: readFest, save: saveFest },
+    say: (text, how) => say(text, how),
+    go() {
+      close();
+      walkTo(kiosk);
+    },
+  });
+  card.append(goal.block, heading, items, tally);
+  const updateFade = fadeWhenScrolls(card);
   wrap.append(chip, line, card);
   section.append(wrap);
 
@@ -132,44 +149,44 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
       placeCount.textContent = `${seen}/${buildings.length}`;
     }
     const owned = bank.shown();
+    celebrate();
+    goal.refresh(owned);
     chip.setAttribute(
       'aria-label',
-      `Byens steder: ${word(seen, buildings.length)}, ${owned === count ? `${count} af ${total} oste` : `${owned} oste`}`,
+      `Byens steder: ${word(seen, buildings.length)}, ${owned === count ? `${count} af ${total} oste` : `${owned} oste`}${goal.words()}`,
     );
     tally.textContent = `Ost samlet: ${count} af ${total}`;
-    stash.textContent = `Din ost: ${owned}.`;
-    stash.hidden = owned === count;
     entries.filter(Boolean).forEach(entry => {
       const done = stopVisited(entry.stop);
       entry.li.classList.toggle('besoegt', done);
       entry.said.hidden = !done;
     });
-    celebrate();
   };
 
   const queue = [];
-  let talking = false;
-  const say = text => {
-    queue.push(text);
+  let talking = null;
+  let turn = 0;
+  const say = (text, { calm: still = false, stay = 2200 } = {}) => {
+    queue.push({ text, still, stay });
+    queue.sort((a, b) => a.still - b.still);
     if (!talking) next();
+    else if (talking.still && !still) hush();
+  };
+  const hush = () => {
+    clearTimeout(turn);
+    line.classList.remove('vist');
+    turn = setTimeout(() => {
+      line.textContent = '';
+      next();
+    }, 300);
   };
   const next = () => {
-    const text = queue.shift();
-    if (!text) {
-      talking = false;
-      return;
-    }
-    talking = true;
-    line.textContent = text;
+    talking = queue.shift() || null;
+    if (!talking) return;
+    line.textContent = talking.text;
     line.classList.add('vist');
-    setTimeout(() => {
-      line.classList.remove('vist');
-      setTimeout(() => {
-        line.textContent = '';
-        next();
-      }, 300);
-    }, 2200);
-    if (!calm.matches) {
+    turn = setTimeout(hush, talking.stay);
+    if (!calm.matches && !talking.still) {
       const crest = document.querySelector('main > .logo')?.getBoundingClientRect();
       const at = crest || chip.getBoundingClientRect();
       particles.burst(at.left + at.width / 2, at.top + at.height * 0.7);
@@ -191,13 +208,11 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
       return;
     }
     if (everything && !fest.by) {
-      fest.by = 1;
-      storage.set(FEST, JSON.stringify(fest));
+      saveFest({ by: 1 });
       say('Hele byen set');
     }
     if (total > 0 && count >= total && !fest.ost) {
-      fest.ost = 1;
-      storage.set(FEST, JSON.stringify(fest));
+      saveFest({ ost: 1 });
       say('Al osten spist');
     }
   };
@@ -215,8 +230,10 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
   };
   const open = () => {
     refresh();
+    goal.here(currentStop() === kiosk);
     opened = true;
     card.hidden = false;
+    card.style.setProperty('--maal', `${goal.block.offsetHeight}px`);
     updateFade();
     chip.setAttribute('aria-expanded', 'true');
     section.classList.add('spil-kort');
@@ -267,6 +284,7 @@ export function setupChip({ section, particles, cheese, calm, sprite }) {
     dispose() {
       clearTimeout(waiting);
       bank.dispose();
+      goal.dispose();
       removeEventListener('keydown', onKey, true);
       document.removeEventListener('pointerdown', onOutside, true);
       watcher.disconnect();

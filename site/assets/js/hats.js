@@ -2,7 +2,7 @@ import { storage } from './utils.js';
 import { cheeseBank, spendCheese } from './cheese-bank.js';
 
 export const HATS = [
-  { id: 'fest', name: 'Festhat', price: 15 },
+  { id: 'fest', name: 'Festhat', price: 10 },
   { id: 'bager', name: 'Bagerhue', price: 40 },
   { id: 'nisse', name: 'Nissehue', price: 80 },
   { id: 'viking', name: 'Vikingehjelm', price: 150 },
@@ -32,6 +32,22 @@ const readOwned = () => {
 export const hatById = id => HATS.find(hat => hat.id === id) || null;
 
 export const ownedHats = () => readOwned();
+
+export const nextHat = () => {
+  const owned = readOwned();
+  return HATS.find(hat => !owned.includes(hat.id)) || null;
+};
+
+export const cheeses = count => `${count} ${count === 1 ? 'ost' : 'oste'}`;
+
+export const goalLine = bank => {
+  const hat = nextHat();
+  if (!hat) return 'Du har alle seks hatte.';
+  const missing = hat.price - bank;
+  return missing > 0
+    ? `Næste hat: ${hat.name}. Du mangler ${cheeses(missing)}.`
+    : `Næste hat: ${hat.name}. Du har ost nok.`;
+};
 
 export function wornHat() {
   if (borrowed) return borrowed;

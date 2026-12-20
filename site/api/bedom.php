@@ -18,7 +18,8 @@ function steder(): array
     foreach ([data_dir() . '/studio/afledt/steder.json', __DIR__ . '/steder.json'] as $f) {
         $s = json_decode((string) @file_get_contents($f), true);
         if (is_array($s) && $s) {
-            return $s;
+            $flere = json_decode((string) @file_get_contents(__DIR__ . '/flere.json'), true);
+            return $s + (is_array($flere) ? $flere : []);
         }
     }
     reply(500, ['error' => 'server']);

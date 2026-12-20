@@ -9,7 +9,9 @@ import {
 } from './js/map.js';
 import { closePanel, setupPanelClosing, setupToolbar } from './js/panel.js';
 import { openPlace } from './js/place-card.js';
-import { setupRandomPick, showList } from './js/place-list.js';
+import { openUnvisited, openUnvisitedLink } from './js/unvisited-card.js';
+import { setupUnvisited } from './js/unvisited.js';
+import { setupRandomPick, showList, showSunny } from './js/place-list.js';
 import { showQuizResult, startQuiz } from './js/quiz.js';
 import { openCandidate, openVote, withdrawVote } from './js/vote.js';
 import { openRoute, routeViewChanged, setupRoute } from './js/route.js';
@@ -20,6 +22,7 @@ import { openTimeMachine } from './js/time-machine.js';
 import { openTaste } from './js/taste.js';
 import { setupTheme } from './js/theme.js';
 import { setupJumpMenu } from './js/jump-menu.js';
+import { setupSun } from './js/sun-button.js';
 import {
   forwardTopBarClicks,
   setupDeepLinks,
@@ -39,7 +42,10 @@ createMap();
 Object.assign(actions, {
   closePanel,
   openPlace,
+  openUnvisited,
+  openUnvisitedLink,
   showList,
+  showSunny,
   startQuiz,
   showQuizResult,
   openVote,
@@ -60,7 +66,9 @@ setupRandomPick();
 setupMapInteractions();
 setupPanelClosing();
 setupMapButtons();
+setupUnvisited();
 setupJumpMenu();
+setupSun();
 setupRoute();
 setupMore();
 setupTheme();

@@ -17,6 +17,7 @@ export const vote = {
   pollTimer: 0,
   activeSlug: null,
   cameFrom: null,
+  returnTo: null,
   renderedOpen: null,
 };
 
@@ -139,6 +140,7 @@ export const updateCandidateMarkers = () => {
 export const resetVote = () => {
   clearTimeout(vote.pollTimer);
   vote.activeSlug = null;
+  vote.returnTo = null;
   voteElements.race = null;
   voteElements.emptyNote = null;
   voteElements.clock = null;

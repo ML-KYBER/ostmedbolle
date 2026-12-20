@@ -3,6 +3,7 @@ import { readStored, writeStored } from './helpers.js';
 export const RATING_API = '/api/bedom.php';
 export const FALLBACK_ERROR = 'Det gik ikke. Prøv igen om lidt.';
 export const pendingChallenges = {};
+export const communityScores = { bySlug: null, fetchedAt: 0, minimumCount: 5 };
 
 const encoder = new TextEncoder();
 
@@ -58,6 +59,25 @@ export const postJson = async (body, url = RATING_API) => {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw apiError(data.error || 'net');
   return data;
+};
+
+export const rememberCommunityScore = (slug, entry) => {
+  if (communityScores.bySlug) communityScores.bySlug[slug] = entry;
+};
+
+export const fetchCommunityScores = async () => {
+  if (communityScores.bySlug && Date.now() - communityScores.fetchedAt < 60000)
+    return communityScores.bySlug;
+  try {
+    const response = await fetch(RATING_API, { cache: 'no-store' });
+    if (response.ok) {
+      const data = await response.json();
+      communityScores.bySlug = data.steder || {};
+      communityScores.minimumCount = data.fra || communityScores.minimumCount;
+      communityScores.fetchedAt = Date.now();
+    }
+  } catch {}
+  return communityScores.bySlug || {};
 };
 
 export const startChallenge = (url = RATING_API) => {

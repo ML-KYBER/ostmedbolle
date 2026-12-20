@@ -9,6 +9,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 const HIGH = [1.18, 1.3, 1.42, 1.54];
 const LOW = [0.5, 0.6, 0.7, 0.8];
 const GATE = [1.12, 1.2, 1.3, 1.42];
+const KNEE = 0.3;
 
 const read = () => {
   try {
@@ -58,8 +59,8 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
     for (let gap = 0; gap < anchors.length - 1; gap++) {
       if (park >= 0 && gap === park) continue;
       const castle = stops[gap]?.closest('.borg') && stops[gap + 1]?.closest('.borg');
-      if (castle && gap !== 1) continue;
-      const n = park >= 0 && gap > park ? gap - 1 : gap;
+      if (castle && gap !== 2) continue;
+      const n = castle ? 1 : park >= 0 && gap > park ? gap - 1 : gap;
       slots.push({ key: `g${n}`, gap, high: !calm.matches && n % 2 === 1 });
     }
     return slots;
@@ -84,6 +85,19 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
       for (const lift of lifts) for (const at of positions) if (free(at, lift)) return { at, lift };
       return null;
     };
+    const covers = (at, lift) => {
+      const bottom = floor - lift * unit;
+      const left = origin + at - size / 2;
+      return blocks.reduce((sum, box) => {
+        const wide = Math.min(left + size, box.r) - Math.max(left, box.l);
+        const tall = Math.min(bottom, box.b) - Math.max(bottom - size, box.t);
+        return sum + Math.max(0, wide) * Math.max(0, tall);
+      }, 0);
+    };
+    const least = (positions, lifts) =>
+      lifts
+        .flatMap(lift => positions.map(at => ({ at, lift, cover: covers(at, lift) })))
+        .reduce((best, spot) => (spot.cover < best.cover ? spot : best));
     for (const slot of slots) {
       let spot = null;
       if (slot.gate) {
@@ -109,9 +123,10 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
         }
         if (!spot) {
           const wide = sweep(from - unit * 0.6, to + unit * 0.6, (from + to) / 2);
-          spot = find(wide, [...HIGH, ...LOW]);
+          spot = find(wide, calm.matches ? [...LOW, KNEE] : [...HIGH, ...LOW, KNEE]);
+          if (spot) slot.high = spot.lift >= HIGH[0];
         }
-        if (!spot) spot = { at: positions[0], lift: (slot.high ? HIGH : LOW)[0] };
+        if (!spot) spot = least(positions, slot.high ? HIGH : LOW);
       }
       slot.spot = spot;
     }

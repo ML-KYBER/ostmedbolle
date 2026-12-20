@@ -25,6 +25,7 @@ import {
   voteElements,
 } from './vote-data.js';
 import { renderRace, renderVoteOverview, updateClock } from './vote-overview.js';
+import { showPlace } from './places.js';
 import {
   FALLBACK_ERROR,
   browserId,
@@ -157,8 +158,11 @@ const renderCandidate = (candidate, fromKeyboard, message) => {
     buttons.append(
       createExternalLink('ig alt', 'Vis rute', directionsUrl(candidate.lat, candidate.lon)),
     );
+  const from = vote.returnTo;
   section.append(
-    createBackButton('Folkets næste bolle', e => openVote(e.detail === 0)),
+    from
+      ? createBackButton(from.navn, () => showPlace(from, false))
+      : createBackButton('Folkets næste bolle', e => openVote(e.detail === 0)),
     header,
     voteElements.count,
     buttons,
@@ -260,6 +264,7 @@ export const openVote = async fromKeyboard => {
   } else if (!isVoteView()) vote.cameFrom = null;
   state.view = 'stem';
   vote.activeSlug = null;
+  vote.returnTo = null;
   showVoteView('Folkets næste bolle', '#stem');
   const ready = Boolean(vote.data && vote.candidates);
   renderVoteOverview(fromKeyboard && ready, !ready);
@@ -274,7 +279,12 @@ export const openVote = async fromKeyboard => {
   schedulePoll();
 };
 
-export const openCandidate = async (slug, flight = false, fromKeyboard = false) => {
+export const openCandidate = async (
+  slug,
+  flight = false,
+  fromKeyboard = false,
+  returnTo = null,
+) => {
   await loadCandidates().catch(() => {});
   const candidate = vote.candidatesBySlug?.get(slug);
   if (!candidate) {
@@ -284,6 +294,7 @@ export const openCandidate = async (slug, flight = false, fromKeyboard = false) 
   if (!isVoteView()) vote.cameFrom = null;
   state.view = 'kandidat';
   vote.activeSlug = slug;
+  vote.returnTo = returnTo;
   showVoteView(candidate.name, `#stem/${slug}`);
   if (!vote.data) await fetchVoteData();
   if (state.view !== 'kandidat' || vote.activeSlug !== slug) return;

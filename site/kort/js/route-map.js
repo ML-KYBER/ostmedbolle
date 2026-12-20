@@ -100,6 +100,7 @@ export const showRouteOnMap = ({ coordinates, stops, selected }, animate) => {
     0.5,
   ]);
   map.setPaintProperty('bunker', 'icon-opacity', 0.3);
+  map.setPaintProperty('flere', 'icon-opacity', 0.3);
   dimmed = true;
 };
 
@@ -112,6 +113,7 @@ export const hideRouteOnMap = () => {
   if (dimmed) {
     map.setPaintProperty('boller', 'icon-opacity', PIN_OPACITY);
     map.setPaintProperty('bunker', 'icon-opacity', 1);
+    map.setPaintProperty('flere', 'icon-opacity', 1);
     dimmed = false;
   }
 };

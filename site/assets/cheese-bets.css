@@ -6,10 +6,6 @@
     display: none;
   }
 }
-.by-bank {
-  margin: 0.3rem 0.6rem 0;
-  font-size: 0.78rem;
-}
 .by-hop {
   position: fixed;
   top: 0;

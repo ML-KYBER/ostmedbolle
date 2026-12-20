@@ -1,4 +1,5 @@
 import { steder } from './place-data.js';
+import { actions, state } from './state.js';
 import { createElement } from './helpers.js';
 
 export const COPENHAGEN_BOUNDS = [
@@ -36,6 +37,17 @@ export const PLACES_BY_SCORE = steder
       (steder[b].besog[0].bmo ?? -1) - (steder[a].besog[0].bmo ?? -1) ||
       steder[a].navn.localeCompare(steder[b].navn, 'da'),
   );
+
+export const activePlace = () => steder[state.activePlace] ?? state.unvisited;
+
+export const showPlace = (place, flight, fromKeyboard) => {
+  const index = steder.indexOf(place);
+  if (index >= 0) actions.openPlace(index, flight, fromKeyboard);
+  else actions.openUnvisited(place, flight, fromKeyboard);
+};
+
+export const locationOf = place =>
+  place.adresse ? `${place.adresse.replace(/ (?=\S+$)/, '\u00a0')}, ${place.by}` : place.by;
 
 export const boundsOf = places =>
   places.reduce(

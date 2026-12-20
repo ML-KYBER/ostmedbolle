@@ -87,6 +87,16 @@ const buildMenu = () => {
     createElement('small', null, 'Gå en tur forbi bollerne, eller flyv ruten'),
   );
   routeEntry.addEventListener('click', e => actions.openRoute(e.detail === 0));
+  const sunEntry = createEntry(
+    'quiz-ind sol-ind k-ost',
+    1,
+    'Bolle i solskin',
+    createElement('small', null, 'Find en bolle i solen'),
+  );
+  sunEntry.addEventListener('click', e => {
+    actions.closePanel();
+    actions.openSun({ fromKeyboard: e.detail === 0 });
+  });
   const indexEntry = createEntry(
     'quiz-ind indeks-ind k-papir',
     5,
@@ -148,7 +158,10 @@ const buildMenu = () => {
   section = createElement('section', 'mere-menu');
   section.append(top);
   for (const [label, items] of [
-    ['På kortet', [quizEntry, voteEntry, routeEntry, guessEntry, timeEntry, tasteEntry, askEntry]],
+    [
+      'På kortet',
+      [quizEntry, voteEntry, sunEntry, routeEntry, guessEntry, timeEntry, tasteEntry, askEntry],
+    ],
     [
       'Sider',
       [

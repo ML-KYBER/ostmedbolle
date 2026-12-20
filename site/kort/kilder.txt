@@ -4,6 +4,18 @@ Map data
 © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0.
 https://www.openstreetmap.org/copyright
 
+Places, opening hours and stations
+The other bakeries (flere.js), the vote's list of cafés and bakeries (kandidater.js), the stations (stationer.js) and the opening hours are made from OpenStreetMap data and are available under the same licence, ODbL 1.0.
+The other bakeries are checked against the food authority's register of inspected businesses: Fødevarestyrelsen, https://www.findsmiley.dk. Names, addresses and positions on the map come from OpenStreetMap.
+
+Houses behind the shadows (Bolle i solskin)
+Soldata 3D København, Københavns Kommune, https://www.opendata.dk/city-of-copenhagen/soldata-3d-kobenhavn
+3D bymodel, Frederiksberg Kommune, https://www.opendata.dk/city-of-frederiksberg/3d-bymodel
+Modified: turned into the edges of the houses with their height over the ground, cut into vector tiles, houses torn down since taken out, and a skyline worked out for each place.
+The two models are from about 2011 to 2013, so newer houses are missing. Trees, parasols and clouds are not in them.
+Licence: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Provided as is, without warranties of any kind. See the disclaimer in the licence.
+
 Walking routes (Bolleruten)
 Worked out in the browser on a walking network built from OpenStreetMap data (ODbL 1.0), from the BBBike extract of Copenhagen (https://extract.bbbike.org).
 

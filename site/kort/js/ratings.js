@@ -1,14 +1,17 @@
-import { steder } from './place-data.js';
 import { createBackButton, replaceSheetContent, sheetContent } from './panel.js';
 import {
   FALLBACK_ERROR,
   RATING_API,
   browserId,
+  communityScores,
+  fetchCommunityScores,
   pendingChallenges,
   postJson,
+  rememberCommunityScore,
   startChallenge,
   submitWithProof,
 } from './community-api.js';
+import { activePlace, showPlace } from './places.js';
 import { actions, state } from './state.js';
 import {
   createButton,
@@ -42,28 +45,7 @@ const PRIVACY_TEXT =
 
 const PICK_PROMPT = 'Vælg bolle, ost og smør';
 
-const communityScores = { bySlug: null, fetchedAt: 0, minimumCount: 5 };
-
 const myRatings = () => readStored('bmo-bedom') || {};
-
-const rememberCommunityScore = (slug, entry) => {
-  if (communityScores.bySlug) communityScores.bySlug[slug] = entry;
-};
-
-const fetchCommunityScores = async () => {
-  if (communityScores.bySlug && Date.now() - communityScores.fetchedAt < 60000)
-    return communityScores.bySlug;
-  try {
-    const response = await fetch(RATING_API, { cache: 'no-store' });
-    if (response.ok) {
-      const data = await response.json();
-      communityScores.bySlug = data.steder || {};
-      communityScores.minimumCount = data.fra || communityScores.minimumCount;
-      communityScores.fetchedAt = Date.now();
-    }
-  } catch {}
-  return communityScores.bySlug || {};
-};
 
 const communityScoreText = (entry, short) => {
   if (!entry || !entry[0]) return 'Ikke bedømt af community';
@@ -75,11 +57,10 @@ const communityScoreText = (entry, short) => {
     : `Folkets score ${formatScore(score)} fra ${count} bedømmelser`;
 };
 
-export const showCommunityScore = async index => {
+export const showCommunityScore = async place => {
   const scores = await fetchCommunityScores();
-  if (state.activePlace !== index) return;
-  const place = steder[index],
-    entry = scores[place.slug],
+  if (activePlace() !== place) return;
+  const entry = scores[place.slug],
     mine = myRatings()[place.slug];
   for (const line of sheetContent.querySelectorAll('.kort-folk, .folk-linje')) {
     line.hidden = Boolean(place.lukket && !entry?.[0]);
@@ -118,8 +99,7 @@ const scoreRow = title => {
   return { row, value, caption, fullSet };
 };
 
-const backToPlaceButton = index =>
-  createBackButton(steder[index].navn, () => actions.openPlace(index, false));
+const backToPlaceButton = place => createBackButton(place.navn, () => showPlace(place, false));
 
 const gradeFieldset = (category, label, previous) => {
   const fieldset = createElement('fieldset', 'karakter');
@@ -139,9 +119,8 @@ const gradeFieldset = (category, label, previous) => {
   return fieldset;
 };
 
-const openRatingForm = (index, fromKeyboard) => {
-  const place = steder[index],
-    previous = myRatings()[place.slug];
+const openRatingForm = (place, fromKeyboard) => {
+  const previous = myRatings()[place.slug];
   state.view = 'bedom';
   if (!pendingChallenges[RATING_API]) startChallenge();
   const heading = createElement('h2', null, 'Bedøm bollen');
@@ -220,7 +199,7 @@ const openRatingForm = (index, fromKeyboard) => {
       ratings[place.slug] = { k: grades, pris: price, bmo: result.bmo, kit: result.kit };
       writeStored('bmo-bedom', ratings);
       rememberCommunityScore(place.slug, result.folk);
-      if (state.view === 'bedom' && state.activePlace === index) showThanks(index, result);
+      if (state.view === 'bedom' && activePlace() === place) showThanks(place, result);
     } catch (error) {
       status.textContent = ERROR_MESSAGES[error.code] || FALLBACK_ERROR;
       submitButton.textContent = submitLabel;
@@ -230,7 +209,7 @@ const openRatingForm = (index, fromKeyboard) => {
 
   replaceSheetContent(() => {
     sheetContent.replaceChildren(
-      backToPlaceButton(index),
+      backToPlaceButton(place),
       heading,
       createElement('p', 'sub', `${place.navn}, ${place.by}. Giv hver del 1 til 6.`),
       form,
@@ -240,9 +219,8 @@ const openRatingForm = (index, fromKeyboard) => {
   if (fromKeyboard) heading.focus({ preventScroll: true });
 };
 
-const showThanks = (index, result) => {
-  const place = steder[index],
-    latestVisit = place.besog[0];
+const showThanks = (place, result) => {
+  const bmoScore = place.besog?.[0].bmo;
   const heading = createElement('h2', null, 'Tak!');
   heading.tabIndex = -1;
   const score = scoreRow('Din BMO-score');
@@ -253,14 +231,22 @@ const showThanks = (index, result) => {
     score.fullSet.append(...fullSetScoreParts(result.kit));
   }
   const facts = createElement('ul', 'fakta');
-  if (latestVisit.bmo != null)
-    facts.append(createElement('li', null, `Bolle med Ost gav ${formatScore(latestVisit.bmo)}`));
+  if (bmoScore != null)
+    facts.append(createElement('li', null, `Bolle med Ost gav ${formatScore(bmoScore)}`));
   facts.append(createElement('li', null, communityScoreText(result.folk, false)));
   const buttons = createElement('div', 'tak-knapper');
-  const editButton = createButton('ig', 'Ret');
-  editButton.addEventListener('click', e => openRatingForm(index, e.detail === 0));
+  if (place.kandidat) {
+    const voteButton = createButton('ig stem-knap', 'Stem på stedet');
+    voteButton.addEventListener('click', e =>
+      actions.openCandidate(place.kandidat, false, e.detail === 0, place),
+    );
+    facts.append(createElement('li', null, 'Vil du have BMO forbi?'));
+    buttons.append(voteButton);
+  }
+  const editButton = createButton(place.kandidat ? 'ig alt' : 'ig', 'Ret');
+  editButton.addEventListener('click', e => openRatingForm(place, e.detail === 0));
   const backButton = createButton('ig alt', 'Tilbage til stedet');
-  backButton.addEventListener('click', () => actions.openPlace(index, false));
+  backButton.addEventListener('click', () => showPlace(place, false));
   const deleteButton = createButton('ryd', 'Slet min bedømmelse');
   const status = createElement('p', 'status');
   status.setAttribute('aria-live', 'polite');
@@ -277,7 +263,7 @@ const showThanks = (index, result) => {
       delete ratings[place.slug];
       writeStored('bmo-bedom', ratings);
       rememberCommunityScore(place.slug, deleted.folk);
-      actions.openPlace(index, false);
+      showPlace(place, false);
     } catch (error) {
       status.textContent = ERROR_MESSAGES[error.code] || FALLBACK_ERROR;
       deleteButton.disabled = false;
@@ -286,7 +272,7 @@ const showThanks = (index, result) => {
   buttons.append(editButton, backButton, deleteButton);
   replaceSheetContent(() =>
     sheetContent.replaceChildren(
-      backToPlaceButton(index),
+      backToPlaceButton(place),
       heading,
       score.row,
       facts,
@@ -297,8 +283,8 @@ const showThanks = (index, result) => {
   heading.focus({ preventScroll: true });
 };
 
-export const ratingButton = index => {
+export const ratingButton = place => {
   const button = createButton('ig bedom-knap', 'Bedøm');
-  button.addEventListener('click', e => openRatingForm(index, e.detail === 0));
+  button.addEventListener('click', e => openRatingForm(place, e.detail === 0));
   return button;
 };

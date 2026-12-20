@@ -60,7 +60,7 @@ export function setupGade(section) {
   const list = strip.querySelector('.univers-kort');
   const links = [...list.querySelectorAll('.uk')];
   const houses = links.map(stop => (stop.classList.contains('hus') ? stop.parentElement : stop));
-  const rooms = links.filter(stop => stop.classList.contains('sal'));
+  const rooms = links.filter(stop => stop.matches('.sol-port, .sal'));
   const last = links.length - 1;
   const walker = section.querySelector('.bollenaut');
   const prev = section.querySelector('.gade-pil.venstre');

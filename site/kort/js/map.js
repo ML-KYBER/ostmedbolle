@@ -79,8 +79,7 @@ const pulseSelected = () => {
   pulseFrame = requestAnimationFrame(step);
 };
 
-export const highlightPlace = index => {
-  const station = index >= 0 && steder[index].st ? steder[index].st[0] : -1;
+export const highlightPlace = (index, station = steder[index]?.st?.[0] ?? -1) => {
   map.setFilter('valgt', ['==', ['get', 'i'], index]);
   map.setFilter('valgt-puls', ['==', ['get', 'i'], index]);
   cancelAnimationFrame(pulseFrame);
@@ -117,11 +116,11 @@ export const setupMapInteractions = () => {
   });
   map.on('click', e => {
     const hits = map.queryRenderedFeatures(e.point, {
-      layers: ['boller', 'bunker', 'valgt', 'spoeg'],
+      layers: ['boller', 'bunker', 'valgt', 'spoeg', 'flere', 'flere-valgt'],
     });
     if (!hits.length) actions.closePanel();
   });
-  for (const layer of ['boller', 'bunker', 'spoeg']) {
+  for (const layer of ['boller', 'bunker', 'spoeg', 'flere']) {
     map.on('mouseenter', layer, () => {
       map.getCanvas().style.cursor = 'pointer';
     });
@@ -147,10 +146,13 @@ export const setCreditsOpen = open => {
   creditsSources.inert = !open;
 };
 
+let creditsTimer = 0;
+
 export const startCreditsTimer = () => {
-  const timer = setTimeout(() => setCreditsOpen(false), 5000);
+  clearTimeout(creditsTimer);
+  creditsTimer = setTimeout(() => setCreditsOpen(false), 5000);
   map.once('movestart', () => {
-    clearTimeout(timer);
+    clearTimeout(creditsTimer);
     setCreditsOpen(false);
   });
 };

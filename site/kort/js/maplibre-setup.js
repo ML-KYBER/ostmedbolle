@@ -75,8 +75,7 @@ const parseDirectory = bytes => {
 };
 
 const openArchive = name =>
-  archives[name] ||
-  (archives[name] = (async () => {
+  (archives[name] ??= (async () => {
     const url = `tiles/${name}.pmtiles?v=1`;
     const header = await fetchRange(url, 0, 16384);
     const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
@@ -92,7 +91,10 @@ const openArchive = name =>
       ),
       leafDirectories: new Map(),
     };
-  })());
+  })().catch(error => {
+    delete archives[name];
+    throw error;
+  }));
 
 const toTileId = (z, x, y) => {
   let id = (4 ** z - 1) / 3;
@@ -147,16 +149,17 @@ const findTile = async (archive, tileId, signal) => {
   return null;
 };
 
+export const readTile = async (name, z, x, y, signal) => {
+  const archive = await openArchive(name),
+    tile = await findTile(archive, toTileId(z, x, y), signal);
+  return tile
+    ? gunzip(await fetchRange(archive.url, tile.offset, tile.length, signal))
+    : new Uint8Array(0);
+};
+
 export const registerPmtilesProtocol = () => {
   addProtocol('pmt', async (params, abortController) => {
     const [name, z, x, y] = params.url.slice(6).split('/');
-    const archive = await openArchive(name);
-    const tile = await findTile(archive, toTileId(+z, +x, +y), abortController.signal);
-    if (!tile) return { data: new Uint8Array(0) };
-    return {
-      data: await gunzip(
-        await fetchRange(archive.url, tile.offset, tile.length, abortController.signal),
-      ),
-    };
+    return { data: await readTile(name, +z, +x, +y, abortController.signal) };
   });
 };

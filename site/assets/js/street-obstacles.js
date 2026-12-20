@@ -8,6 +8,17 @@ const SELECTORS = [
   '.gade-pynt .gadeskilt',
   '.by-figurer > *',
 ];
+const CASTLE = [
+  [0.2, 0.42, 0.4, 0.6],
+  [0.52, 0.7, 0.36, 0.7],
+  [0.75, 0.79, 0.752, 0.8],
+  [0.906, 0.946, 0.752, 0.8],
+];
+const KIOSK = [
+  [0.1, 0.625, 0.49, 0.834],
+  [0.625, 0.992, 0.486, 0.753],
+];
+const DRAWN = { '.borg': CASTLE, '.kiosk': KIOSK };
 
 export const obstacleBoxes = section => {
   const boxes = [];
@@ -17,15 +28,16 @@ export const obstacleBoxes = section => {
       if (box.width > 1 && box.height > 1)
         boxes.push({ l: box.left, r: box.right, t: box.top, b: box.bottom });
     }
-  const castle = section.querySelector('.borg svg.facade');
-  if (castle) {
-    const box = castle.getBoundingClientRect();
-    boxes.push({
-      l: box.left + box.width * 0.2,
-      r: box.left + box.width * 0.42,
-      t: box.top + box.height * 0.4,
-      b: box.top + box.height * 0.6,
-    });
+  for (const [name, parts] of Object.entries(DRAWN)) {
+    const box = section.querySelector(`.univers-kort ${name} svg.facade`)?.getBoundingClientRect();
+    if (!box) continue;
+    for (const [l, r, t, b] of parts)
+      boxes.push({
+        l: box.left + box.width * l,
+        r: box.left + box.width * r,
+        t: box.top + box.height * t,
+        b: box.top + box.height * b,
+      });
   }
   return boxes;
 };

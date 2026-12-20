@@ -144,21 +144,39 @@ const MOTION = {
   'borg-pin-3': { k: hop, d: 3200, delay: 340, loop: true },
   'borg-pin-4': { k: hop, d: 3200, delay: 510, loop: true },
   'borg-pin-5': { k: hop, d: 3200, delay: 680, loop: true },
-  'borg-pin-6': { k: hop, d: 3200, delay: 850, loop: true },
+  'borg-sol': {
+    o: [586, 356],
+    k: [{ transform: 'rotate(0deg)' }, { transform: 'rotate(30deg)' }],
+    d: 2400,
+    loop: true,
+  },
+  'borg-solbolle': { o: [586, 394], k: turn(0, -4, 0, 4, 0), d: 3600, loop: true },
+  'borg-solur': {
+    o: [586, 470.4],
+    k: soft([
+      { transform: 'none' },
+      { transform: 'rotate(72deg)', offset: 0.39 },
+      { transform: 'none' },
+    ]),
+    d: 5200,
+    loop: true,
+  },
   'borg-orm-1': { k: lift(0, -3, 0, 3, 0), d: 2400, loop: true },
   'borg-orm-2': { k: lift(0, -3, 0, 3, 0), d: 2400, delay: 180, loop: true },
   'borg-orm-3': { k: lift(0, -3, 0, 3, 0), d: 2400, delay: 360, loop: true },
   'borg-orm-4': { k: lift(0, -3, 0, 3, 0), d: 2400, delay: 540, loop: true },
-  'kiosk-mont': {
-    o: [120, 18],
-    k: [
-      { transform: 'none', easing: 'ease-in-out' },
-      { transform: 'scaleX(-1)', offset: 0.18, easing: 'ease-in-out' },
-      { transform: 'none', offset: 0.36 },
-      { transform: 'none' },
-    ],
-    d: 3400,
-    loop: true,
+  'kiosk-hjelm': { o: [120, 60], k: turn(0, -3, 0, 3, 0), d: 4200, loop: true },
+  'kiosk-hat': {
+    o: [195, 273],
+    k: vb =>
+      soft([
+        { transform: 'none' },
+        { transform: `translateY(${pct(-10, vb.height)}) rotate(-16deg)`, offset: 0.3 },
+        { transform: `translateY(${pct(-10, vb.height)}) rotate(-16deg)`, offset: 0.65 },
+        { transform: 'none' },
+      ]),
+    d: 1500,
+    delay: 300,
   },
   'skygge-glod': { k: glow(), d: 2600, loop: true },
   'skygge-runer': {

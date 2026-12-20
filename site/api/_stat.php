@@ -11,7 +11,7 @@ const STAT_BLOK = 256;
 
 const STAT_SIDER = ['forside', 'kort', 'indeks', 'wrapped'];
 
-const STAT_BRUG = ['kort', 'sang', 'quiz', 'disco', 'spil-fang', 'spil-slange', 'spil-ost', 'spil-vende', 'spil-brud', 'spil-flugt'];
+const STAT_BRUG = ['kort', 'sang', 'quiz', 'disco', 'spil-fang', 'spil-slange', 'spil-ost', 'spil-vende', 'spil-brud', 'spil-flugt', 'sol', 'flere', 'kiosk'];
 
 const STAT_ROBOT = '/bot[\/;).]|bot$|\+https?:|crawl|spider|slurp|archiv|headless|lighthouse|pagespeed|python|curl\/|wget|httpclient|okhttp|axios|go-http|java\/|scrapy|phantom|selenium|puppeteer|playwright|bytespider|ahrefs|semrush|yandex|baidu|petal|meta-externalagent|chatgpt-user|oai-searchbot|perplexity-user|claude-user|google-inspectiontool|googleother|uptime|pingdom|statuscake|monitor/';
 

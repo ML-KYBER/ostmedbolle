@@ -4,7 +4,7 @@ const VERSION = 1;
 const VALID_MS = 365 * 86400000;
 const STAT = '/api/stat.php';
 const RECORD = '/api/samtykke.php';
-const EVENTS = ['kort', 'sang', 'quiz', 'disco', 'spil-fang', 'spil-slange', 'spil-ost', 'spil-vende', 'spil-brud', 'spil-flugt'];
+const EVENTS = ['kort', 'sang', 'quiz', 'disco', 'spil-fang', 'spil-slange', 'spil-ost', 'spil-vende', 'spil-brud', 'spil-flugt', 'sol', 'flere', 'kiosk'];
 const MAX_QUEUE = 20;
 const TEXT =
   'Vi vil gerne vide, hvor mange der kigger forbi, hvor de kommer fra, og hvad de bruger på siden, for eksempel kortet og spillene. Det bliver kun til tal, som kun holdet bag siden kan læse, og ingen andre får dem. Du kan altid ændre dit valg under Cookies og statistik.';

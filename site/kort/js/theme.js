@@ -1,9 +1,11 @@
 import { map } from './map.js';
 import { themeLayers } from './map-style.js';
+import { actions } from './state.js';
 import { createElement, isDarkMode, query, reducedMotion, rootElement } from './helpers.js';
 
 const themeButton = query('#tema');
-let transitionRunning = false;
+let transitionRunning = false,
+  daylightKept = false;
 
 const paintLayers = night => {
   for (const layer of themeLayers(night ? 'nat' : 'dag')) {
@@ -172,12 +174,25 @@ const playThemeTransition = async night => {
   }
 };
 
-const syncThemeFromStorage = () => {
-  let night = false;
+const wantsNight = () => {
   try {
-    night = localStorage.getItem('bmo-mode') === 'dark';
-  } catch {}
+    return !daylightKept && localStorage.getItem('bmo-mode') === 'dark';
+  } catch {
+    return false;
+  }
+};
+
+const syncThemeFromStorage = () => {
+  const night = wantsNight();
   if (night !== isDarkMode()) applyTheme(night);
+};
+
+export const keepDaylight = keep => {
+  daylightKept = keep;
+  const night = wantsNight();
+  if (transitionRunning || night === isDarkMode()) return;
+  if (reducedMotion.matches) applyTheme(night);
+  else crossfadeToTheme(night);
 };
 
 export const setupTheme = () => {
@@ -194,6 +209,10 @@ export const setupTheme = () => {
     try {
       localStorage.setItem('bmo-mode', night ? 'dark' : 'light');
     } catch {}
+    if (daylightKept) {
+      actions.closeSun();
+      return;
+    }
     if (reducedMotion.matches) applyTheme(night);
     else playThemeTransition(night);
   });

@@ -14,16 +14,12 @@ import {
 import { RATING_CATEGORIES, ratingButton, showCommunityScore } from './ratings.js';
 import { resetVote } from './vote-data.js';
 import { quiz } from './quiz-data.js';
-import {
-  PLACE_SLUGS,
-  areaOf,
-  openingHoursDetails,
-  openingStatus,
-  openingStatusText,
-} from './places.js';
+import { areaOf, openingHoursDetails, openingStatus, openingStatusText } from './places.js';
+import { selectUnvisited } from './unvisited.js';
 import { actions, state } from './state.js';
 import { routeToggle } from './route.js';
 import { priceCheck } from './price-check.js';
+import { createSunLine, forgetSunLines } from './sun-line.js';
 import {
   SHARE_ICON,
   TRAIN_ICON,
@@ -60,14 +56,13 @@ const stationSign = types => {
   return sign;
 };
 
-const stationLine = place => {
-  const station = stationer[place.st[0]];
+export const stationLine = (station, metres) => {
   const typeNames = joinWithAnd([...station.typer].map(type => STATION_TYPES[type]));
   const line = createElement('p', 'st');
   line.append(
     createElement('span', 'sr', `Nærmeste station, ${typeNames}: `),
     stationSign(station.typer),
-    `${station.navn}, ${formatDistance(place.st[1])}`,
+    `${station.navn}, ${formatDistance(metres)}`,
   );
   return line;
 };
@@ -172,24 +167,23 @@ const visitSection = (visit, latest, check) => {
   return section;
 };
 
-const sharePlace = async (index, button) => {
-  const place = steder[index],
-    score = place.besog[0].bmo,
-    url = `${location.origin}/kort/#${PLACE_SLUGS[index]}`;
+const sharePlace = async (place, button) => {
+  const score = place.besog?.[0].bmo,
+    url = `${location.origin}/kort/#${place.slug}`;
   const text = `${place.navn}, ${place.by}: ${score != null ? `BMO-score ${formatScore(score)} på Bollekortet` : 'på Bollekortet'}`;
   if (await shareOrCopy({ title: place.navn, text, url }, url)) flashCopied(button);
 };
 
-const shareButton = (index, withText) => {
+export const shareButton = (place, withText) => {
   const button = createButton(withText ? 'ig del' : 'del rund');
   button.append(createIcon(...SHARE_ICON));
   if (withText) button.append('Del');
   else button.setAttribute('aria-label', 'Del');
-  button.addEventListener('click', () => sharePlace(index, button));
+  button.addEventListener('click', () => sharePlace(place, button));
   return button;
 };
 
-const fullHeader = place => {
+const fullHeader = (place, sunLine) => {
   const header = createElement('header');
   const details = createElement('div');
   if (place.lukket) details.append(createElement('span', 'lukket-skilt', 'Lukket'));
@@ -197,9 +191,10 @@ const fullHeader = place => {
     createElement('h2', null, place.navn),
     createElement('p', 'sub', `${place.by}, besøgt ${visitDate(place.besog[0].dato)}`),
   );
-  if (place.st) details.append(stationLine(place));
+  if (place.st) details.append(stationLine(stationer[place.st[0]], place.st[1]));
   if (place.folket) details.append(peoplesChoiceLine(place));
   if (!place.lukket) details.append(openingHoursDetails(place));
+  if (sunLine) details.append(sunLine);
   header.append(createBunImage(place.bun, 56, 56), details);
   return header;
 };
@@ -221,12 +216,14 @@ const compactCard = (place, index, route, check) => {
   top.append(score, details);
   const toggle = routeToggle(index, true);
   if (toggle) top.append(toggle);
-  top.append(shareButton(index, false));
+  top.append(shareButton(place, false));
   const info = createElement('div', 'kort-info');
   const status = openingStatus(place);
   if (status)
     info.append(createElement('p', `aab ${status.open ? 'ja' : 'nej'}`, openingStatusText(status)));
-  if (place.st) info.append(stationLine(place));
+  const sunLine = createSunLine(place);
+  if (sunLine) info.append(sunLine);
+  if (place.st) info.append(stationLine(stationer[place.st[0]], place.st[1]));
   if (latestVisit.pris != null) {
     const price = priceLine(
       'p',
@@ -242,7 +239,7 @@ const compactCard = (place, index, route, check) => {
   }
   const buttons = createElement('div', 'kort-knapper');
   if (!place.lukket)
-    buttons.append(ratingButton(index), createExternalLink('ig alt', 'Vis rute', route));
+    buttons.append(ratingButton(place), createExternalLink('ig alt', 'Vis rute', route));
   else if (latestVisit.link)
     buttons.append(createExternalLink('ig alt', 'Instagram', latestVisit.link));
   const infoButton = createButton('ig alt detaljer', 'Info');
@@ -266,6 +263,7 @@ export const openPlace = (index, flight = true, fromKeyboard = false) => {
     state.cameFromList = true;
   }
   state.view = 'sted';
+  selectUnvisited(null);
   state.activePlace = index;
   highlightPlace(index);
   resetVote();
@@ -273,14 +271,15 @@ export const openPlace = (index, flight = true, fromKeyboard = false) => {
   const latestPrice = place.besog[0].pris,
     check =
       latestPrice != null && areaOf(place) !== 'Udlandet' ? priceCheck(index, latestPrice) : null;
+  forgetSunLines();
   const sections = [
-    fullHeader(place),
+    fullHeader(place, createSunLine(place)),
     ...place.besog.map((visit, i) => visitSection(visit, i === 0, i === 0 && check)),
   ];
   const route = directionsUrl(place.lat, place.lon);
   const community = createElement('div', 'folk');
   community.append(createElement('p', 'folk-linje'));
-  if (!place.lukket) community.append(ratingButton(index));
+  if (!place.lukket) community.append(ratingButton(place));
   const links = createElement('div', 'handlinger');
   for (const [text, href] of [
     ['Vis rute', route],
@@ -288,7 +287,7 @@ export const openPlace = (index, flight = true, fromKeyboard = false) => {
     ['Se menu', place.menu],
   ])
     if (href && !place.lukket) links.append(createExternalLink('ig', text, href));
-  links.append(shareButton(index, true));
+  links.append(shareButton(place, true));
   const toggle = routeToggle(index, false);
   if (toggle) links.append(toggle);
   sections[1].append(community, links);
@@ -317,7 +316,7 @@ export const openPlace = (index, flight = true, fromKeyboard = false) => {
   openSheet();
   sheet.setAttribute('aria-label', place.navn);
   updateAddress(index);
-  showCommunityScore(index);
+  showCommunityScore(place);
   if (fromKeyboard && state.cameFromList) sections[0].focus({ preventScroll: true });
   if (flight) flyToPlace(place, flight);
 };

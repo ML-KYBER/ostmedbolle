@@ -189,6 +189,90 @@ const drawCandidatePin = (bunNumber, label, selected) => {
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
 };
 
+const drawSun = ctx => {
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.7;
+  ctx.lineCap = 'round';
+  ctx.fillStyle = CREAM;
+  ctx.beginPath();
+  ctx.arc(0, 0, 9.6, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  for (let i = 0; i < 8; i++) {
+    const angle = (i * Math.PI) / 4;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(angle) * 5.2, Math.sin(angle) * 5.2);
+    ctx.lineTo(Math.cos(angle) * 6.8, Math.sin(angle) * 6.8);
+    ctx.stroke();
+  }
+  ctx.fillStyle = CHEESE;
+  ctx.beginPath();
+  ctx.arc(0, 0, 3.4, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+};
+
+const drawSunMark = () => {
+  const [canvas, ctx] = createCanvas(22, 22);
+  ctx.translate(11, 11);
+  drawSun(ctx);
+  return ctx.getImageData(0, 0, canvas.width, canvas.height);
+};
+
+const doughImages = [];
+
+const drawDough = bunNumber => {
+  const [width, height] = [34, 24],
+    [plain, plainCtx] = createCanvas(width, height),
+    [dough, ctx] = createCanvas(width, height);
+  plainCtx.drawImage(bunImages[bunNumber - 1], 1.5, 1, 31, 22);
+  plainCtx.globalCompositeOperation = 'source-atop';
+  plainCtx.fillStyle = 'rgba(255,244,222,.58)';
+  plainCtx.fillRect(0, 0, width, height);
+  for (let i = 0; i < 12; i++) {
+    const angle = (i * Math.PI) / 6;
+    ctx.drawImage(plain, Math.cos(angle), Math.sin(angle), width, height);
+  }
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = 'rgba(43,29,20,.8)';
+  ctx.fillRect(0, 0, width, height);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(plain, 0, 0, width, height);
+  return dough;
+};
+
+const drawUnvisitedPin = (bunNumber, label, { isSunny, isSelected }) => {
+  const dough = (doughImages[bunNumber] ??= drawDough(bunNumber)),
+    [canvas, ctx] = createCanvas(46, isSelected ? 42 : 40);
+  if (isSelected) {
+    ctx.save();
+    ctx.translate(2.8, 3.5);
+    ctx.scale(0.674, 0.674);
+    drawPlate(ctx);
+    ctx.restore();
+  }
+  ctx.shadowColor = 'rgba(43,29,20,.35)';
+  ctx.shadowOffsetY = 2;
+  ctx.shadowBlur = 3;
+  ctx.drawImage(dough, 2, 14, 34, 24);
+  ctx.shadowColor = 'transparent';
+  if (label)
+    drawLabel(ctx, label, {
+      font: '700 10.5px "DM Sans", sans-serif',
+      minWidth: 24,
+      right: 43,
+      top: 1.5,
+      height: 16.5,
+      fill: CREAM,
+    });
+  if (isSunny) {
+    ctx.translate(9, 14);
+    ctx.scale(0.8, 0.8);
+    drawSun(ctx);
+  }
+  return ctx.getImageData(0, 0, canvas.width, canvas.height);
+};
+
 const drawStationBadge = code => {
   const selected = code.endsWith('!'),
     types = selected ? code.slice(0, -1) : code;
@@ -325,11 +409,19 @@ export const createMarkerImage = id => {
     const [bunNumber, label] = id.slice(1).split(':');
     return drawCandidatePin(+bunNumber, label.replace('!', ''), label.endsWith('!'));
   }
+  if (kind === 'f') {
+    const [bunNumber, label] = id.slice(1).split(':');
+    return drawUnvisitedPin(+bunNumber, label.replace(/[*!]/g, ''), {
+      isSunny: label.includes('*'),
+      isSelected: label.endsWith('!'),
+    });
+  }
   if (kind === 'r') {
     const [bunNumber, number, label] = id.slice(1).split(':');
     return drawRouteStop(+bunNumber, number, label);
   }
   if (kind === 't') return drawStationBadge(id.slice(1));
+  if (id === 'sol') return drawSunMark();
   if (kind === 'm')
     return (id.startsWith('mpapir') ? drawPaperTexture : drawHatchTexture)(id.endsWith('nat'));
   return null;

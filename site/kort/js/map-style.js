@@ -12,6 +12,15 @@ const pinImage = kind => [
   ['case', ['has', 'f'], '*', ''],
 ];
 const PLACE_PIN_IMAGE = pinImage('p');
+const UNVISITED_PIN_IMAGE = [
+  'concat',
+  'f',
+  ['get', 'b'],
+  ':',
+  ['get', 's'],
+  ['case', ['has', 'l'], '*', ''],
+];
+export const UNVISITED_ZOOM = 12.5;
 
 const stationPoints = {
   type: 'FeatureCollection',
@@ -135,11 +144,26 @@ export const buildMapStyle = theme => ({
     },
     stationer: { type: 'geojson', data: stationPoints },
     kandidater: { type: 'geojson', data: EMPTY_COLLECTION },
+    flere: { type: 'geojson', data: EMPTY_COLLECTION },
     rute: { type: 'geojson', data: EMPTY_COLLECTION },
     'rute-stop': { type: 'geojson', data: EMPTY_COLLECTION },
   },
   layers: [
     ...themeLayers(theme),
+    {
+      id: 'flere',
+      type: 'symbol',
+      source: 'flere',
+      minzoom: UNVISITED_ZOOM,
+      layout: {
+        'icon-image': UNVISITED_PIN_IMAGE,
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 12.5, 0.85, 16, 1.1],
+        'icon-allow-overlap': ['step', ['zoom'], false, 16, true],
+        'icon-anchor': 'bottom',
+        'icon-offset': [4, -2],
+        'symbol-sort-key': ['-', ['get', 'n']],
+      },
+    },
     {
       id: 'bunker',
       type: 'symbol',
@@ -192,6 +216,19 @@ export const buildMapStyle = theme => ({
         'icon-allow-overlap': true,
         'icon-anchor': 'bottom',
         'icon-offset': [6, -2],
+      },
+    },
+    {
+      id: 'flere-valgt',
+      type: 'symbol',
+      source: 'flere',
+      filter: ['==', ['get', 'i'], -1],
+      layout: {
+        'icon-image': ['concat', UNVISITED_PIN_IMAGE, '!'],
+        'icon-size': 1.5,
+        'icon-allow-overlap': true,
+        'icon-anchor': 'bottom',
+        'icon-offset': [4, -2],
       },
     },
     {

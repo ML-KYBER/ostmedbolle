@@ -9,12 +9,19 @@ const FEATURES = {
   gaet: 'openGuess',
   smag: 'openTaste',
   spoerg: 'openAskFromHash',
+  sol: 'openSun',
 };
 const compactLayout = matchMedia('(max-width: 40rem), (max-height: 30rem) and (pointer: coarse)');
 let savedCamera = null;
 
 const placeIndexFromHash = () =>
   PLACE_SLUGS.indexOf(decodeURIComponent(location.hash.slice(1)).toLowerCase());
+
+const openUnvisitedFromHash = () => {
+  if (!/^#[a-z0-9-]+$/.test(location.hash)) return false;
+  actions.openUnvisitedLink(location.hash.slice(1));
+  return true;
+};
 
 const openVoteFromHash = () => {
   const match = /^#stem(?:\/([^/]+))?$/.exec(location.hash);
@@ -67,6 +74,10 @@ export const setupDeepLinks = () => {
       if (state.view !== 'smag') actions.openTaste();
       return;
     }
+    if (location.hash === '#sol') {
+      actions.openSun();
+      return;
+    }
     if (/^#spoerg(=|$)/.test(location.hash)) {
       actions.openAskFromHash();
       return;
@@ -78,6 +89,7 @@ export const setupDeepLinks = () => {
     }
     const index = placeIndexFromHash();
     if (index >= 0) actions.openPlace(index, 'fly');
+    else openUnvisitedFromHash();
   });
   map.once('load', () => {
     rootElement.classList.add('klar');
@@ -88,7 +100,14 @@ export const setupDeepLinks = () => {
     else if (!isEmbedded && /^#spoerg(=|$)/.test(location.hash)) actions.openAskFromHash();
     else if (!isEmbedded && location.hash === '#tidsmaskinen') actions.openTimeMachine();
     else if (!isEmbedded && location.hash === '#smagsprofil') actions.openTaste();
-    else if (!isEmbedded && !openVoteFromHash() && !openRouteFromHash() && backFromStory)
+    else if (!isEmbedded && location.hash === '#sol') actions.openSun();
+    else if (
+      !isEmbedded &&
+      !openVoteFromHash() &&
+      !openRouteFromHash() &&
+      !openUnvisitedFromHash() &&
+      backFromStory
+    )
       actions.showList();
     if (isEmbedded) parent.postMessage('kort-klar', location.origin);
     else startCreditsTimer();
@@ -140,7 +159,12 @@ export const setupEmbeddedPage = () => {
       return;
     }
     if (FEATURES[e.data?.vis]) {
+      if (e.data.vis === 'sol') actions.closePanel();
       actions[FEATURES[e.data.vis]]();
+      return;
+    }
+    if (e.data === 'kort-skjult') {
+      actions.closeSun?.();
       return;
     }
     if (e.data !== 'kort-vist') return;

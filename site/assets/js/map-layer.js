@@ -10,7 +10,7 @@ const mapButton = query('a[href="kort/"]'),
   universe = query('.univers'),
   featureCards = [...document.querySelectorAll('.univers-kort a[href^="kort/#"]')];
 
-const FEATURES = { '#gaet-bollen': 'gaet', '#smagsprofil': 'smag', '#spoerg': 'spoerg' };
+const FEATURES = { '#sol': 'sol', '#gaet-bollen': 'gaet', '#smagsprofil': 'smag' };
 
 let mapFrame = null,
   opener = mapButton,
@@ -145,6 +145,7 @@ const showMapLayer = on => {
   hero.main.inert = footer.inert = soundButton.inert = on;
   if (universe) universe.inert = on;
   root.classList.toggle('kort', on);
+  if (!on) mapFrame?.contentWindow?.postMessage('kort-skjult', location.origin);
   document.title = on ? 'Bollekortet' : pageTitle;
 };
 

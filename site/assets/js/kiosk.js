@@ -1,7 +1,18 @@
 import { reducedMotion } from './config.js';
 import { query } from './dom.js';
 import { cheeseBank } from './cheese-bank.js';
-import { HATS, buyHat, hatById, ownedHats, wearHat, wornHat } from './hats.js';
+import { track } from './consent.js';
+import {
+  HATS,
+  buyHat,
+  cheeses,
+  goalLine,
+  hatById,
+  nextHat,
+  ownedHats,
+  wearHat,
+  wornHat,
+} from './hats.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const CLOSE_MS = 320;
@@ -31,8 +42,6 @@ const symbol = (name, attrs, className) => {
   svg.append(svgEl('use', { href: `${sheet()}#${name}` }));
   return svg;
 };
-
-const cheeses = count => `${count} ${count === 1 ? 'ost' : 'oste'}`;
 
 const hatSymbol = id => `${sheet()}#hat-${id}`;
 
@@ -126,7 +135,6 @@ export function setupKiosk() {
   }
 
   const owned = () => ownedHats();
-  const nextHat = () => HATS.find(hat => !owned().includes(hat.id)) || null;
 
   const bankCount = make('span', '');
   bankLine.replaceChildren(symbol('ostskive', { viewBox: '0 0 48 48' }, 'sats-ost'), bankCount);
@@ -198,23 +206,10 @@ export function setupKiosk() {
     steal.hidden = !canSteal;
     row.classList.toggle('to', canSteal);
     const next = nextHat();
-    way.replaceChildren();
-    if (!next) way.append(make('span', '', 'Du har alle seks hatte.'));
-    else {
-      const missing = next.price - bank;
-      way.append(
-        make(
-          'span',
-          '',
-          missing > 0
-            ? `Næste hat: ${next.name}. Du mangler ${cheeses(missing)}.`
-            : `Næste hat: ${next.name}. Du har ost nok.`,
-        ),
-      );
-      if (missing > 0)
-        way.append(make('span', 'kiosk-stille', 'Ost finder du på gaden og i Bolleflugten.'));
-      if (canSteal) way.lastChild.textContent = 'Bliver du snuppet, koster det al din ost.';
-    }
+    way.replaceChildren(make('span', '', goalLine(bank)));
+    if (next?.price > bank)
+      way.append(make('span', 'kiosk-stille', 'Ost finder du på gaden og i Bolleflugten.'));
+    if (canSteal) way.lastChild.textContent = 'Bliver du snuppet, koster det al din ost.';
   };
 
   const startPick = () => {
@@ -235,6 +230,8 @@ export function setupKiosk() {
     card.hidden = false;
     opener.setAttribute('aria-expanded', 'true');
     heading.focus({ preventScroll: true });
+    track('kiosk');
+    document.dispatchEvent(new CustomEvent('kiosk:aaben'));
   };
 
   const close = instant => {
@@ -247,6 +244,7 @@ export function setupKiosk() {
     const finish = () => {
       card.hidden = true;
       card.classList.remove('ud');
+      document.dispatchEvent(new CustomEvent('kiosk:lukket'));
     };
     if (reducedMotion || instant) return finish();
     card.classList.add('ud');

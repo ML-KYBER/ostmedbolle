@@ -1,13 +1,16 @@
 import { steder } from './place-data.js';
 import { clearPadding, fitPadding, map, showUserMarker } from './map.js';
 import { COPENHAGEN_BOUNDS, DISTRICTS, areaOf, boundsOf } from './places.js';
+import { createPopupMenu } from './popup-menu.js';
+import { loadUnvisited, onUnvisitedChange, showUnvisited, unvisited } from './unvisited.js';
 import { actions } from './state.js';
 import { createButton, createElement, query, reducedMotion } from './helpers.js';
 
+const SWITCH_PAUSE = 260;
+
 const button = query('#verden');
 const menu = createElement('div', 'hop');
-let keyboardUse = false,
-  closeTimer = 0;
+let popup = null;
 
 const inCopenhagen = place => [...DISTRICTS, 'Resten af KBH'].includes(areaOf(place));
 const inDenmark = place => areaOf(place) !== 'Udlandet';
@@ -30,34 +33,8 @@ const createChoice = (name, note) => {
   return { choice, text };
 };
 
-const isOpen = () => button.getAttribute('aria-expanded') === 'true';
-
-const openMenu = fromKeyboard => {
-  clearTimeout(closeTimer);
-  keyboardUse = fromKeyboard;
-  const box = button.getBoundingClientRect();
-  menu.style.setProperty('--hop-x', `${box.left + box.width / 2}px`);
-  menu.style.setProperty('--hop-y', `${innerHeight - box.top + 12}px`);
-  menu.hidden = false;
-  button.setAttribute('aria-expanded', 'true');
-  requestAnimationFrame(() => menu.classList.add('ind'));
-  if (fromKeyboard) menu.querySelector('button:not([hidden])').focus({ preventScroll: true });
-};
-
-const closeMenu = () => {
-  if (!isOpen()) return;
-  button.setAttribute('aria-expanded', 'false');
-  menu.classList.remove('ind');
-  if (menu.contains(document.activeElement)) {
-    if (keyboardUse) button.focus({ preventScroll: true });
-    else document.activeElement.blur();
-  } else if (!keyboardUse && document.activeElement === button) button.blur();
-  if (reducedMotion.matches) menu.hidden = true;
-  else closeTimer = setTimeout(() => (menu.hidden = true), 220);
-};
-
 const flyToBounds = bounds => {
-  closeMenu();
+  popup.close();
   actions.closePanel();
   clearPadding();
   map.fitBounds(bounds, {
@@ -79,7 +56,7 @@ const addNearMe = () => {
         text.textContent = 'Din placering';
         const here = { lat: position.coords.latitude, lon: position.coords.longitude };
         showUserMarker(here);
-        closeMenu();
+        popup.close();
         actions.closePanel();
         clearPadding();
         map.flyTo({
@@ -97,35 +74,51 @@ const addNearMe = () => {
   });
 };
 
+const addUnvisitedSwitch = () => {
+  const choice = createButton('hop-valg hop-skift'),
+    text = createElement('span'),
+    note = createElement('small', null, 'Steder uden BMO-score'),
+    track = createElement('i', 'skyder');
+  track.setAttribute('aria-hidden', 'true');
+  choice.setAttribute('role', 'switch');
+  text.append(createElement('b', null, 'Flere bagerier'), note);
+  choice.append(text, track);
+  menu.append(choice);
+  const update = () => {
+    choice.setAttribute('aria-checked', String(unvisited.on));
+    if (unvisited.places.length)
+      note.textContent = `${placeCount(unvisited.places.length)} uden BMO-score`;
+  };
+  choice.addEventListener('click', e => {
+    const isOn = !unvisited.on;
+    choice.setAttribute('aria-checked', String(isOn));
+    if (e.detail) setTimeout(popup.close, SWITCH_PAUSE);
+    showUnvisited(isOn).catch(() => {
+      unvisited.on = false;
+      note.textContent = 'Kunne ikke hentes. Prøv igen';
+      choice.setAttribute('aria-checked', 'false');
+    });
+  });
+  button.addEventListener('click', () =>
+    loadUnvisited().then(
+      () => update(),
+      () => {},
+    ),
+  );
+  onUnvisitedChange(update);
+  update();
+};
+
 export const setupJumpMenu = () => {
   menu.id = 'hop';
-  menu.hidden = true;
-  menu.setAttribute('aria-label', 'Hop til');
+  menu.setAttribute('aria-label', 'Kortet');
+  menu.append(createElement('p', 'hop-titel', 'Vis på kortet'));
+  addUnvisitedSwitch();
   menu.append(createElement('p', 'hop-titel', 'Hop til'));
   addNearMe();
   for (const [name, places, bounds] of DESTINATIONS) {
     const { choice } = createChoice(name, placeCount(places.length));
     choice.addEventListener('click', () => flyToBounds(bounds ?? boundsOf(places)));
   }
-  document.body.append(menu);
-  button.addEventListener('click', e => (isOpen() ? closeMenu() : openMenu(e.detail === 0)));
-  addEventListener(
-    'pointerdown',
-    e => {
-      if (isOpen() && !menu.contains(e.target) && !button.contains(e.target)) closeMenu();
-    },
-    true,
-  );
-  addEventListener(
-    'keydown',
-    e => {
-      if (!isOpen()) return;
-      if (e.key === 'Tab') keyboardUse = true;
-      if (e.key !== 'Escape') return;
-      e.stopPropagation();
-      closeMenu();
-    },
-    true,
-  );
-  addEventListener('resize', closeMenu);
+  popup = createPopupMenu(button, menu);
 };

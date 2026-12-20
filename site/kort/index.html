@@ -25,9 +25,9 @@
 <link rel="preload" href="../assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="lib/maplibre-gl.mjs">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="kort.css?v=59">
+<link rel="stylesheet" href="kort.css?v=62">
 <script src="tema.js?v=2"></script>
-<script type="module" src="kort.js?v=56"></script>
+<script type="module" src="kort.js?v=58"></script>
 </head>
 <body>
 <main id="kort" aria-label="Kort over steder med bolle med ost"></main>
@@ -46,6 +46,7 @@
 <button id="verden" type="button" aria-expanded="false" aria-controls="hop" aria-label="Hop til"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path class="m" d="M12 3.4c2.6 2.4 3.9 5.3 3.9 8.6s-1.3 6.2-3.9 8.6c-2.6-2.4-3.9-5.3-3.9-8.6s1.3-6.2 3.9-8.6z"/></svg><span class="smal">Hop til</span></button>
 <button id="ud" class="zoom" type="button" aria-label="Zoom ud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
 <button id="ind" class="zoom" type="button" aria-label="Zoom ind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<button id="solside" type="button" aria-label="Bolle i solskin" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 12.2a8.8 8.8 0 0 1 17.6 0z"/><path d="M12 3.4v-1M12 12.2v8.6M8.6 20.8h6.8M12 3.4c-2.3 2.5-3.4 5.3-3.4 8.8M12 3.4c2.3 2.5 3.4 5.3 3.4 8.8"/></svg><span class="smal">Sol</span></button>
 <button id="tema" class="mode" type="button" aria-label="Skift til nat"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4"/></g><path class="moon" d="M19.6 14.7A8 8 0 1 1 9.3 4.4a6.4 6.4 0 0 0 10.3 10.3z"/></svg><span class="smal nat">Nat</span><span class="smal dag">Dag</span></button>
 <button id="merek-mobil" type="button" aria-expanded="false" aria-controls="sted"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect class="pip" x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg><span>Udforsk</span></button>
 </div>
