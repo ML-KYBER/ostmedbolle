@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 const STATION_REACH = 1200;
+const UNVISITED_REACH = 90;
 const SCORE_FIELDS = ['bolle', 'smor', 'ost', 'kaffe', 'sodt'];
 const SLUG_LETTERS = [
     'a' => 'ÀÁÂÃÄÅàáâãäåĀāĂăĄąǍǎǞǟǠǡǺǻȀȁȂȃȦȧ',
@@ -68,12 +69,36 @@ function slug_free(string $name, ?string $self): string
     $base = $base === '' ? 'sted' : $base;
     $slug = $base;
     for ($n = 2;; $n++) {
-        $taken = db_run('SELECT id FROM sted WHERE slug_h = ?', [lookup('slug', $slug)])->fetchColumn();
-        if ($taken === false || $taken === $self) {
+        if (!slug_taken($slug, $self)) {
             return $slug;
         }
         $slug = $base . '-' . $n;
     }
+}
+
+function slug_taken(string $slug, ?string $self): bool
+{
+    $id = db_run('SELECT id FROM sted WHERE slug_h = ?', [lookup('slug', $slug)])->fetchColumn();
+    return $id !== false && $id !== $self;
+}
+
+function slug_unvisited(array $place, ?string $self): ?string
+{
+    $base = slug_base($place['navn']);
+    $list = json_decode((string) @file_get_contents(app_dir() . '/flere.json'), true) ?? [];
+    foreach ($base === '' ? [] : $list as [$slug, $name, $lat, $lon]) {
+        $other = slug_base($name);
+        $isNamesake = str_starts_with($base, $other) || str_starts_with($other, $base);
+        if ($isNamesake && metres_between($place['lat'], $place['lon'], $lat, $lon) < UNVISITED_REACH && !slug_taken($slug, $self)) {
+            return $slug;
+        }
+    }
+    return null;
+}
+
+function metres_between(float $lat, float $lon, float $otherLat, float $otherLon): float
+{
+    return hypot(($lat - $otherLat) * 111320, ($lon - $otherLon) * 111320 * cos(deg2rad(($lat + $otherLat) / 2)));
 }
 
 function station_list(): array
@@ -94,7 +119,7 @@ function place_station(float $lat, float $lon): ?array
     $best = null;
     foreach (station_list() as $index => $station) {
         foreach ($station['punkter'] ?? [[$station['lat'], $station['lon']]] as [$pointLat, $pointLon]) {
-            $metres = hypot(($lat - $pointLat) * 111320, ($lon - $pointLon) * 111320 * cos(deg2rad(($lat + $pointLat) / 2)));
+            $metres = metres_between($lat, $lon, $pointLat, $pointLon);
             if ($best === null || $metres < $best[1]) {
                 $best = [$index, $metres];
             }

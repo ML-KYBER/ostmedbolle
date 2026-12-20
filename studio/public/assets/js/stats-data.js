@@ -374,7 +374,7 @@ export function isDay(text) {
 
 const CSV_SOURCES = ['instagram', 'facebook', 'tiktok', 'google', 'soeg', 'ai', 'ek', 'linkedin', 'youtube', 'reddit', 'direkte', 'andet'];
 const CSV_PAGES = ['forside', 'kort', 'indeks', 'wrapped'];
-const CSV_USES = ['kort', 'spil-fang', 'spil-slange', 'spil-ost', 'spil-vende', 'spil-brud', 'sang', 'quiz', 'disco'];
+const CSV_USES = ['kort', 'spil-fang', 'spil-slange', 'spil-ost', 'spil-vende', 'spil-brud', 'sang', 'quiz', 'disco', 'spil-flugt', 'sol', 'flere', 'kiosk'];
 const CSV_ACTIONS = ['bedom', 'stemmer', 'spil', 'tilmeldinger', 'samtykker'];
 
 const cell = value => {

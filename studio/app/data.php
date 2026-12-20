@@ -12,7 +12,7 @@ function place_save(array $input, string $member): array
         $time = now();
         if (($input['id'] ?? null) === null) {
             $clean = place_clean($input, null);
-            $id = place_insert($clean, slug_free($clean['navn'], null), $time);
+            $id = place_insert($clean, slug_unvisited($clean, null) ?? slug_free($clean['navn'], null), $time);
             $change = change_record('sted', $id, null, $member);
             log_append('ret', $member, ['tabel' => 'sted', 'raekke' => $id, 'navn' => $clean['navn'], 'ny' => 1]);
             return ['sted' => place_get($id), 'aendring' => $change];
@@ -22,7 +22,7 @@ function place_save(array $input, string $member): array
         $clean = place_clean($input, $row);
         $changes = $clean;
         if ($row['udgivet'] === null && $clean['navn'] !== $row['navn']) {
-            $changes['slug'] = slug_free($clean['navn'], $row['id']);
+            $changes['slug'] = slug_unvisited($clean, $row['id']) ?? slug_free($clean['navn'], $row['id']);
         }
         $change = change_record('sted', $row['id'], row_snapshot('sted', $row), $member);
         row_apply('sted', $row, $changes, $time);
