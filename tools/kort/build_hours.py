@@ -127,4 +127,5 @@ def main():
             print('  not parsed:', slug, v['oh'])
 
 
-main()
+if __name__ == '__main__':
+    main()

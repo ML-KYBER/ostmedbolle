@@ -1,0 +1,3251 @@
+{
+ "med": [
+  {
+   "osm": "node/13452650589",
+   "navn": "180gradi",
+   "adresse": "Landskronagade 60",
+   "register": "Landskronagade 60 st",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-01-15",
+   "meter": 4,
+   "by": "Østerbro",
+   "lat": 55.713085,
+   "lon": 12.57113,
+   "kandidat": "180gradi",
+   "slug": "180gradi",
+   "st": [
+    "Poul Henningsens Plads",
+    "M",
+    510
+   ],
+   "web": "https://180gradi.dk/",
+   "t": [
+    [],
+    [],
+    [],
+    [
+     [
+      600,
+      1020
+     ]
+    ],
+    [
+     [
+      600,
+      1020
+     ]
+    ],
+    [
+     [
+      600,
+      1020
+     ]
+    ],
+    [
+     [
+      600,
+      1080
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/12813074426",
+   "navn": "Ametà Bakery",
+   "adresse": "Gammel Køge Landevej 22P",
+   "register": "Gammel Køge Landevej 22P",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-02-13",
+   "meter": 0,
+   "by": "Valby",
+   "lat": 55.659373,
+   "lon": 12.514643,
+   "kandidat": "ameta-bakery",
+   "slug": "ameta-bakery",
+   "st": [
+    "Valby",
+    "ST",
+    479
+   ],
+   "web": "https://ametabakery.com/",
+   "t": [
+    [],
+    [],
+    [
+     [
+      510,
+      1050
+     ]
+    ],
+    [
+     [
+      510,
+      1050
+     ]
+    ],
+    [
+     [
+      510,
+      1050
+     ]
+    ],
+    [
+     [
+      540,
+      900
+     ]
+    ],
+    [
+     [
+      540,
+      900
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/10833912066",
+   "navn": "Andersen Bakery",
+   "adresse": "Ørestads Boulevard 49A",
+   "register": "Ørestads Boulevard 49A",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-10-16",
+   "meter": 9,
+   "by": "Ørestad",
+   "lat": 55.636741,
+   "lon": 12.582892,
+   "maerke": "andersen-bakery",
+   "slug": "andersen-bakery-orestad",
+   "st": [
+    "Bella Center",
+    "M",
+    148
+   ],
+   "web": "https://andersenbakery.dk/",
+   "t": [
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/612519188",
+   "navn": "Bager Bosse",
+   "adresse": "Østerbrogade 132",
+   "register": "Østerbrogade 132",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-03-27",
+   "meter": 14,
+   "by": "Østerbro",
+   "lat": 55.706029,
+   "lon": 12.577713,
+   "kandidat": "bager-bosse",
+   "slug": "bager-bosse",
+   "st": [
+    "Poul Henningsens Plads",
+    "M",
+    396
+   ],
+   "web": "https://bagerbosse.dk/",
+   "t": [
+    [],
+    [
+     [
+      360,
+      1080
+     ]
+    ],
+    [
+     [
+      360,
+      1080
+     ]
+    ],
+    [
+     [
+      360,
+      1080
+     ]
+    ],
+    [
+     [
+      360,
+      1080
+     ]
+    ],
+    [
+     [
+      360,
+      1080
+     ]
+    ],
+    [
+     [
+      360,
+      1080
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/7711964793",
+   "navn": "Bagerdygtigt",
+   "adresse": "Amagerbrogade 72",
+   "register": "Amagerbrogade 72",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-10-08",
+   "meter": 2,
+   "by": "Amager",
+   "lat": 55.661302,
+   "lon": 12.60365,
+   "kandidat": "bagerdygtigt-amager",
+   "slug": "bagerdygtigt-amager",
+   "st": [
+    "Amagerbro",
+    "M",
+    238
+   ],
+   "web": "https://www.bagerdygtigt.dk/",
+   "t": [
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      990
+     ]
+    ],
+    [
+     [
+      420,
+      990
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/9055748442",
+   "navn": "Bagerdygtigt",
+   "adresse": "Borgbjergsvej 39",
+   "register": "Borgbjergsvej 39",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-10-08",
+   "meter": 2,
+   "by": "Sydhavn",
+   "lat": 55.650233,
+   "lon": 12.536135,
+   "kandidat": "bagerdygtigt-sydhavnen",
+   "slug": "bagerdygtigt-sydhavnen",
+   "st": [
+    "Mozarts Plads",
+    "M",
+    180
+   ],
+   "web": "https://www.bagerdygtigt.dk/",
+   "t": [
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      420,
+      990
+     ]
+    ],
+    [
+     [
+      420,
+      990
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/4382317761",
+   "navn": "Bagerdygtigt",
+   "adresse": "Valby Langgade 185",
+   "register": "Valby Langgade 185",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-04-20",
+   "meter": 3,
+   "by": "Valby",
+   "lat": 55.66935,
+   "lon": 12.492627,
+   "kandidat": "bagerdygtigt",
+   "slug": "bagerdygtigt-valby",
+   "st": [
+    "Ålholm",
+    "S",
+    304
+   ],
+   "web": "https://www.bagerdygtigt.dk/",
+   "t": [
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      930
+     ]
+    ],
+    [
+     [
+      360,
+      930
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/861265501",
+   "navn": "Bagerdygtigt",
+   "adresse": "Enghavevej 71",
+   "register": "Enghavevej 71",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-04-27",
+   "meter": 13,
+   "by": "Vesterbro",
+   "lat": 55.664042,
+   "lon": 12.542579,
+   "kandidat": "bagerdygtigt-enghave",
+   "slug": "bagerdygtigt-enghave",
+   "st": [
+    "Carlsberg",
+    "S",
+    409
+   ],
+   "web": "https://bagerdygtigt.dk/",
+   "t": [
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      990
+     ]
+    ],
+    [
+     [
+      360,
+      990
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/893937150",
+   "navn": "Bagerdygtigt",
+   "adresse": "Istedgade 120",
+   "register": "Istedgade 120",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-10-27",
+   "meter": 10,
+   "by": "Vesterbro",
+   "lat": 55.668568,
+   "lon": 12.550836,
+   "kandidat": "bagerdygtigt",
+   "slug": "bagerdygtigt-vesterbro",
+   "st": [
+    "Enghave Plads",
+    "M",
+    294
+   ],
+   "web": "https://bagerdygtigt.dk",
+   "t": [
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ],
+    [
+     [
+      360,
+      1050
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/9095746143",
+   "navn": "Bageriet Sløjfen",
+   "adresse": "Ålekistevej 100",
+   "register": "Ålekistevej 100",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-08-20",
+   "meter": 5,
+   "by": "Vanløse",
+   "lat": 55.684974,
+   "lon": 12.483365,
+   "kandidat": "bageriet-slojfen",
+   "slug": "bageriet-slojfen",
+   "st": [
+    "Vanløse",
+    "MS",
+    566
+   ]
+  },
+  {
+   "osm": "node/4425398790",
+   "navn": "Bagt",
+   "adresse": "Jagtvej 13",
+   "register": "Jagtvej 13",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-01-13",
+   "meter": 8,
+   "by": "Nørrebro",
+   "lat": 55.689161,
+   "lon": 12.542688,
+   "maerke": "bagt",
+   "slug": "bagt-norrebro",
+   "st": [
+    "Nuuks Plads",
+    "M",
+    77
+   ],
+   "t": [
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/13319061215",
+   "navn": "Bagt",
+   "adresse": "Lygten 2",
+   "register": "Lygten 2",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-05-20",
+   "meter": 82,
+   "by": "Nørrebro",
+   "lat": 55.702317,
+   "lon": 12.537741,
+   "maerke": "bagt",
+   "slug": "bagt-lygten",
+   "st": [
+    "Nørrebro",
+    "MS",
+    182
+   ],
+   "t": [
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/9556513833",
+   "navn": "Bake My Day",
+   "adresse": "Amagerfælledvej 162",
+   "register": "Amagerfælledvej 162",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-02-04",
+   "meter": 1,
+   "by": "Amager",
+   "lat": 55.656775,
+   "lon": 12.590132,
+   "kandidat": "bake-my-day",
+   "slug": "bake-my-day-amager",
+   "st": [
+    "DR Byen",
+    "M",
+    132
+   ],
+   "t": [
+    [],
+    [
+     [
+      540,
+      1080
+     ]
+    ],
+    [
+     [
+      540,
+      1080
+     ]
+    ],
+    [
+     [
+      540,
+      1080
+     ]
+    ],
+    [
+     [
+      540,
+      1080
+     ]
+    ],
+    [
+     [
+      600,
+      1080
+     ]
+    ],
+    [
+     [
+      600,
+      1020
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/8695324527",
+   "navn": "Bisgaard",
+   "adresse": "Bryggervangen 17",
+   "register": "Bryggervangen 17",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-03-05",
+   "meter": 14,
+   "by": "Østerbro",
+   "lat": 55.70998,
+   "lon": 12.563899,
+   "kandidat": "bisgaard",
+   "slug": "bisgaard",
+   "st": [
+    "Vibenhus Runddel",
+    "M",
+    403
+   ],
+   "web": "https://www.bisgaard-bageri.dk/",
+   "t": [
+    [
+     [
+      420,
+      1140
+     ]
+    ],
+    [
+     [
+      420,
+      1140
+     ]
+    ],
+    [
+     [
+      420,
+      1140
+     ]
+    ],
+    [
+     [
+      420,
+      1140
+     ]
+    ],
+    [
+     [
+      420,
+      1140
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/2554123946",
+   "navn": "Bodenhoffs Bageri",
+   "adresse": "Bellahøjvej 106",
+   "register": "Bellahøjvej 106",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-05-22",
+   "meter": 8,
+   "by": "Brønshøj",
+   "lat": 55.696768,
+   "lon": 12.50524,
+   "kandidat": "bodenhoff",
+   "slug": "bodenhoffs-bageri-bronshoj",
+   "st": [
+    "Grøndal",
+    "S",
+    938
+   ]
+  },
+  {
+   "osm": "node/9579551690",
+   "navn": "Bodenhoffs Bageri",
+   "adresse": "Torvegade 50",
+   "register": "Torvegade 50",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-02-19",
+   "meter": 6,
+   "by": "Christianshavn",
+   "lat": 55.671887,
+   "lon": 12.592058,
+   "kandidat": "bodenhoffs-bageri",
+   "slug": "bodenhoffs-bageri-christianshavn",
+   "st": [
+    "Christianshavn",
+    "M",
+    49
+   ],
+   "t": [
+    [
+     [
+      360,
+      1080
+     ]
+    ],
+    [
+     [
+      360,
+      1080
+     ]
+    ],
+    [
+     [
+      360,
+      1080
+     ]
+    ],
+    [
+     [
+      360,
+      1080
+     ]
+    ],
+    [
+     [
+      360,
+      1080
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/1255722812",
+   "navn": "Bodenhoffs Bageri",
+   "adresse": "Finsensvej 54",
+   "register": "Finsensvej 54",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-08-18",
+   "meter": 1,
+   "by": "Frederiksberg",
+   "lat": 55.681953,
+   "lon": 12.510507,
+   "kandidat": "bodenhoff",
+   "slug": "bodenhoffs-bageri-frederiksberg",
+   "st": [
+    "Lindevang",
+    "M",
+    237
+   ],
+   "web": "https://www.bodenhoffs.dk/"
+  },
+  {
+   "osm": "node/9091138284",
+   "navn": "Bodenhoffs Bageri",
+   "adresse": "Nordens Plads 12B",
+   "register": "Nordens Plads 12",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-03-19",
+   "meter": 73,
+   "by": "Frederiksberg",
+   "lat": 55.671261,
+   "lon": 12.501355,
+   "kandidat": "bodenhoffs-bageri",
+   "slug": "bodenhoffs-bageri-nordens-plads",
+   "st": [
+    "Langgade",
+    "S",
+    463
+   ],
+   "t": [
+    [
+     [
+      390,
+      1200
+     ]
+    ],
+    [
+     [
+      390,
+      1200
+     ]
+    ],
+    [
+     [
+      390,
+      1200
+     ]
+    ],
+    [
+     [
+      390,
+      1200
+     ]
+    ],
+    [
+     [
+      390,
+      1200
+     ]
+    ],
+    [
+     [
+      390,
+      1200
+     ]
+    ],
+    [
+     [
+      390,
+      1200
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/9109551217",
+   "navn": "Bodenhoffs Bageri",
+   "adresse": "Borups Allé 126A",
+   "register": "Borups Alle 126-130",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-02-27",
+   "meter": 51,
+   "by": "Frederiksberg",
+   "lat": 55.694232,
+   "lon": 12.531896,
+   "kandidat": "bodenhoffs-bageri",
+   "slug": "bodenhoffs-bageri-borups-alle",
+   "st": [
+    "Fuglebakken",
+    "S",
+    348
+   ]
+  },
+  {
+   "osm": "node/9091344372",
+   "navn": "Bodenhoffs Bageri",
+   "adresse": "Matthæusgade 50",
+   "register": "Matthæusgade 50 St",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-10-09",
+   "meter": 4,
+   "by": "Vesterbro",
+   "lat": 55.669747,
+   "lon": 12.546542,
+   "kandidat": "bodenhoffs-bageri",
+   "slug": "bodenhoffs-bageri-vesterbro",
+   "st": [
+    "Enghave Plads",
+    "M",
+    281
+   ]
+  },
+  {
+   "osm": "node/12813074424",
+   "navn": "Brød og Konditor",
+   "adresse": "Vigerslevvej 154",
+   "register": "Vigerslevvej 154 st",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-10-02",
+   "meter": 0,
+   "by": "Valby",
+   "lat": 55.661109,
+   "lon": 12.483107,
+   "kandidat": "brod-og-konditor",
+   "slug": "brod-og-konditor",
+   "st": [
+    "Hvidovre",
+    "S",
+    632
+   ]
+  },
+  {
+   "osm": "node/12804964457",
+   "navn": "Buka",
+   "adresse": "Falkoner Allé 26B",
+   "register": "Falkoner Alle 26B",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-07-08",
+   "meter": 2,
+   "by": "Frederiksberg",
+   "lat": 55.68109,
+   "lon": 12.534321,
+   "maerke": "buka",
+   "slug": "buka-frederiksberg",
+   "st": [
+    "Frederiksberg",
+    "M",
+    132
+   ],
+   "t": [
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/8996126617",
+   "navn": "Buka",
+   "adresse": "Store Kongensgade 18",
+   "register": "Store Kongensgade 18 st",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-05-08",
+   "meter": 2,
+   "by": "Indre by",
+   "lat": 55.681949,
+   "lon": 12.585891,
+   "maerke": "buka",
+   "slug": "buka-indre-by",
+   "st": [
+    "Kongens Nytorv",
+    "M",
+    263
+   ],
+   "t": [
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/12628623262",
+   "navn": "Buka",
+   "adresse": "Nytorv 3C",
+   "register": "Nytorv 3C",
+   "branche": "Restauranter m.v.",
+   "kontrol": "2025-07-02",
+   "meter": 10,
+   "by": "Indre by",
+   "lat": 55.677866,
+   "lon": 12.573189,
+   "maerke": "buka",
+   "slug": "buka-nytorv",
+   "st": [
+    "Rådhuspladsen",
+    "M",
+    351
+   ],
+   "web": "https://www.buka-bakery.com/",
+   "t": [
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/13051018877",
+   "navn": "Buka",
+   "adresse": "Esplanaden 14",
+   "register": "Esplanaden 14 st",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-08-25",
+   "meter": 2,
+   "by": "Indre by",
+   "lat": 55.687403,
+   "lon": 12.591919,
+   "maerke": "buka",
+   "slug": "buka-esplanaden",
+   "st": [
+    "Marmorkirken",
+    "M",
+    312
+   ],
+   "t": [
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ],
+    [
+     [
+      420,
+      1050
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/10827373084",
+   "navn": "Cakes and Friends Bakery",
+   "adresse": "Paradisæblevej 30",
+   "register": "Paradisæblevej 30",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-06-25",
+   "meter": 2,
+   "by": "Valby",
+   "lat": 55.655921,
+   "lon": 12.504147,
+   "kandidat": "cakes-and-friends-bakery",
+   "slug": "cakes-and-friends-bakery",
+   "st": [
+    "Vigerslev Allé",
+    "S",
+    535
+   ]
+  },
+  {
+   "osm": "node/9067467698",
+   "navn": "Dianas Bageri",
+   "adresse": "Øresundsvej 92",
+   "register": "Øresundsvej 92",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-02-27",
+   "meter": 6,
+   "by": "Amager",
+   "lat": 55.661102,
+   "lon": 12.61945,
+   "kandidat": "dianas-bageri-celinaps",
+   "slug": "dianas-bageri-celinaps",
+   "st": [
+    "Lergravsparken",
+    "M",
+    197
+   ]
+  },
+  {
+   "osm": "node/3413059748",
+   "navn": "Ehlers Bageri",
+   "adresse": "Tåsingegade 26",
+   "register": "Tåsingegade 26 kl",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-02-09",
+   "meter": 6,
+   "by": "Østerbro",
+   "lat": 55.710055,
+   "lon": 12.572566,
+   "kandidat": "ehlers-bageri",
+   "slug": "ehlers-bageri",
+   "st": [
+    "Poul Henningsens Plads",
+    "M",
+    233
+   ],
+   "t": [
+    [
+     [
+      420,
+      1020
+     ]
+    ],
+    [
+     [
+      420,
+      1020
+     ]
+    ],
+    [
+     [
+      420,
+      1020
+     ]
+    ],
+    [
+     [
+      420,
+      1020
+     ]
+    ],
+    [
+     [
+      420,
+      1020
+     ]
+    ],
+    [
+     [
+      420,
+      960
+     ]
+    ],
+    [
+     [
+      420,
+      960
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/3998884271",
+   "navn": "Eriks Bageri",
+   "adresse": "Amagerbrogade 176",
+   "register": "Amagerbrogade 176",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-03-11",
+   "meter": 2,
+   "by": "Amager",
+   "lat": 55.652371,
+   "lon": 12.611393,
+   "kandidat": "eriks-bageri",
+   "slug": "eriks-bageri",
+   "st": [
+    "Lergravsparken",
+    "M",
+    1154
+   ],
+   "t": [
+    [
+     [
+      300,
+      1080
+     ]
+    ],
+    [
+     [
+      300,
+      1080
+     ]
+    ],
+    [
+     [
+      300,
+      1080
+     ]
+    ],
+    [
+     [
+      300,
+      1080
+     ]
+    ],
+    [
+     [
+      300,
+      1080
+     ]
+    ],
+    [
+     [
+      300,
+      960
+     ]
+    ],
+    []
+   ]
+  },
+  {
+   "osm": "node/9094826551",
+   "navn": "Farumhus",
+   "adresse": "Store Strandstræde 16",
+   "register": "Store Strandstræde 16",
+   "branche": "Restauranter m.v.",
+   "kontrol": "2026-11-19",
+   "meter": 1,
+   "by": "Indre by",
+   "lat": 55.681103,
+   "lon": 12.589069,
+   "kandidat": "farumhus",
+   "slug": "farumhus",
+   "st": [
+    "Kongens Nytorv",
+    "M",
+    299
+   ],
+   "t": [
+    [
+     [
+      450,
+      1020
+     ]
+    ],
+    [
+     [
+      450,
+      1020
+     ]
+    ],
+    [
+     [
+      450,
+      1020
+     ]
+    ],
+    [
+     [
+      450,
+      1020
+     ]
+    ],
+    [
+     [
+      450,
+      1020
+     ]
+    ],
+    [
+     [
+      450,
+      960
+     ]
+    ],
+    [
+     [
+      450,
+      900
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/9159451668",
+   "navn": "Flere Fugle Bageri",
+   "adresse": "Rentemestervej 80",
+   "register": "Rentemestervej 80",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-01-19",
+   "meter": 13,
+   "by": "Nordvest",
+   "lat": 55.708588,
+   "lon": 12.521777,
+   "maerke": "flere-fugle",
+   "slug": "flere-fugle-bageri",
+   "web": "https://www.flerefugle.dk/",
+   "t": [
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      960
+     ]
+    ],
+    [
+     [
+      480,
+      960
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/9084108551",
+   "navn": "Hart",
+   "adresse": "Islands Brygge 23",
+   "register": "Islands Brygge 23",
+   "branche": "Restauranter m.v.",
+   "kontrol": "2025-04-23",
+   "meter": 4,
+   "by": "Amager",
+   "lat": 55.666816,
+   "lon": 12.576986,
+   "maerke": "hart",
+   "slug": "hart-amager",
+   "st": [
+    "Islands Brygge",
+    "M",
+    641
+   ],
+   "web": "https://hartbageri.com/",
+   "t": [
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/9350753015",
+   "navn": "Hart",
+   "adresse": "Galionsvej 41",
+   "register": "Galionsvej 41",
+   "branche": "Restauranter m.v.",
+   "kontrol": "2026-10-14",
+   "meter": 2,
+   "by": "Christianshavn",
+   "lat": 55.67961,
+   "lon": 12.601084,
+   "maerke": "hart",
+   "slug": "hart-christianshavn",
+   "st": [
+    "Marmorkirken",
+    "M",
+    974
+   ],
+   "web": "https://hartbageri.com/",
+   "t": [
+    [
+     [
+      480,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      1080
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/12920336213",
+   "navn": "Hart",
+   "adresse": "Gammel Mønt 4",
+   "register": "Gammel Mønt 4 st",
+   "branche": "Restauranter m.v.",
+   "kontrol": "2025-05-26",
+   "meter": 2,
+   "by": "Indre by",
+   "lat": 55.681235,
+   "lon": 12.581596,
+   "maerke": "hart",
+   "slug": "hart-indre-by",
+   "st": [
+    "Kongens Nytorv",
+    "M",
+    282
+   ],
+   "t": [
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      1080
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/11844756494",
+   "navn": "Hart",
+   "adresse": "Julius Bloms Gade 32",
+   "register": "Julius Bloms Gade 32 st",
+   "branche": "Restauranter m.v.",
+   "kontrol": "2025-03-10",
+   "meter": 7,
+   "by": "Nørrebro",
+   "lat": 55.695304,
+   "lon": 12.543966,
+   "maerke": "hart",
+   "slug": "hart-norrebro",
+   "st": [
+    "Nørrebros Runddel",
+    "M",
+    369
+   ],
+   "t": [
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/13922551954",
+   "navn": "Hart",
+   "adresse": "Ravnsborggade 1",
+   "register": "Ravnsborggade 1",
+   "branche": "Restauranter m.v.",
+   "kontrol": "2026-05-06",
+   "meter": 2,
+   "by": "Nørrebro",
+   "lat": 55.687926,
+   "lon": 12.561024,
+   "maerke": "hart",
+   "slug": "hart-ravnsborggade",
+   "st": [
+    "Nørreport",
+    "MST",
+    789
+   ],
+   "t": [
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/12240681925",
+   "navn": "Hart",
+   "adresse": "Franciska Clausens Plads 29",
+   "register": "Franciska Clausens Plads 29",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-05-05",
+   "meter": 25,
+   "by": "Vesterbro",
+   "lat": 55.665924,
+   "lon": 12.534372,
+   "maerke": "hart",
+   "slug": "hart-vesterbro",
+   "st": [
+    "Carlsberg",
+    "S",
+    297
+   ],
+   "t": [
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ],
+    [
+     [
+      450,
+      1080
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/11414655475",
+   "navn": "Hart",
+   "adresse": "Victor Borges Plads 2",
+   "register": "Victor Borges Plads 2 st",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-10-02",
+   "meter": 1,
+   "by": "Østerbro",
+   "lat": 55.701737,
+   "lon": 12.581195,
+   "maerke": "hart",
+   "slug": "hart-osterbro",
+   "st": [
+    "Trianglen",
+    "M",
+    449
+   ]
+  },
+  {
+   "osm": "node/6959994876",
+   "navn": "Holms Bager",
+   "adresse": "Falkoner Allé 21",
+   "register": "Falkoner Alle 21",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-03-07",
+   "meter": 20,
+   "by": "Frederiksberg",
+   "lat": 55.681342,
+   "lon": 12.53382,
+   "kandidat": "holm-s-bager-frederiksberg-centeret",
+   "slug": "holm-s-bager-frederiksberg-centeret",
+   "st": [
+    "Frederiksberg",
+    "M",
+    102
+   ]
+  },
+  {
+   "osm": "node/13456722941",
+   "navn": "Istanbul Bazar Nr 1 Bager",
+   "adresse": "Frederiksborgvej 15",
+   "register": "Frederiksborgvej 15",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-06-08",
+   "meter": 1,
+   "by": "Nordvest",
+   "lat": 55.702865,
+   "lon": 12.533007,
+   "kandidat": "istanbul-bazar-nr-1-bager",
+   "slug": "istanbul-bazar-nr-1-bager",
+   "st": [
+    "Nørrebro",
+    "MS",
+    387
+   ]
+  },
+  {
+   "osm": "node/12583156746",
+   "navn": "Jato Bakery",
+   "adresse": "Amagerbrogade 232",
+   "register": "Amagerbrogade 232",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-01-22",
+   "meter": 3,
+   "by": "Amager",
+   "lat": 55.647256,
+   "lon": 12.613658,
+   "kandidat": "jato-bakery",
+   "slug": "jato-bakery",
+   "t": [
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      420,
+      1020
+     ]
+    ],
+    [
+     [
+      420,
+      1020
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/552383335",
+   "navn": "Kirstens Konditori",
+   "adresse": "Frederikssundsvej 148A",
+   "register": "Frederikssundsvej 148A",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-01-12",
+   "meter": 3,
+   "by": "Brønshøj",
+   "lat": 55.704696,
+   "lon": 12.500703,
+   "kandidat": "kirstens-konditori",
+   "slug": "kirstens-konditori",
+   "web": "https://kirstenskonditori.dk",
+   "t": [
+    [
+     [
+      375,
+      1080
+     ]
+    ],
+    [
+     [
+      375,
+      1080
+     ]
+    ],
+    [
+     [
+      375,
+      1080
+     ]
+    ],
+    [
+     [
+      375,
+      1080
+     ]
+    ],
+    [
+     [
+      375,
+      1080
+     ]
+    ],
+    [
+     [
+      375,
+      990
+     ]
+    ],
+    [
+     [
+      375,
+      990
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/7670835349",
+   "navn": "Kringlevrideren",
+   "adresse": "Røde Mellemvej 112",
+   "register": "Røde Mellemvej 112",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-12-10",
+   "meter": 3,
+   "by": "Amager",
+   "lat": 55.64358,
+   "lon": 12.591285,
+   "kandidat": "kringlevrideren",
+   "slug": "kringlevrideren",
+   "st": [
+    "Sundby",
+    "M",
+    396
+   ],
+   "t": [
+    [
+     [
+      330,
+      960
+     ]
+    ],
+    [
+     [
+      330,
+      960
+     ]
+    ],
+    [
+     [
+      330,
+      960
+     ]
+    ],
+    [
+     [
+      330,
+      960
+     ]
+    ],
+    [
+     [
+      330,
+      960
+     ]
+    ],
+    [
+     [
+      330,
+      960
+     ]
+    ],
+    [
+     [
+      330,
+      960
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/9155650838",
+   "navn": "Krumme & Co",
+   "adresse": "Nordre Fasanvej 137",
+   "register": "Nordre Fasanvej 137",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-04-29",
+   "meter": 10,
+   "by": "Frederiksberg",
+   "lat": 55.691453,
+   "lon": 12.530721,
+   "kandidat": "krumme-co",
+   "slug": "krumme-co",
+   "st": [
+    "Fuglebakken",
+    "S",
+    498
+   ],
+   "t": [
+    [
+     [
+      420,
+      990
+     ]
+    ],
+    [
+     [
+      420,
+      990
+     ]
+    ],
+    [
+     [
+      420,
+      990
+     ]
+    ],
+    [
+     [
+      420,
+      990
+     ]
+    ],
+    [
+     [
+      420,
+      990
+     ]
+    ],
+    [
+     [
+      420,
+      900
+     ]
+    ],
+    [
+     [
+      420,
+      900
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/3659789983",
+   "navn": "Meyers Bageri",
+   "adresse": "Amagerbrogade 48",
+   "register": "Amagerbrogade 48",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-01-21",
+   "meter": 2,
+   "by": "Amager",
+   "lat": 55.663094,
+   "lon": 12.601503,
+   "maerke": "meyers",
+   "slug": "meyers-bageri",
+   "st": [
+    "Amagerbro",
+    "M",
+    94
+   ],
+   "web": "https://www.meyersmad.dk/spis-ude/meyers-bageri/meyers-bageri-amagerbrogade/",
+   "t": [
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      960
+     ]
+    ],
+    [
+     [
+      420,
+      960
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/11810218070",
+   "navn": "Naan Babari",
+   "adresse": "Frederikssundsvej 38",
+   "register": "Frederikssundsvej 38 st",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-11-24",
+   "meter": 0,
+   "by": "Nordvest",
+   "lat": 55.702484,
+   "lon": 12.532077,
+   "kandidat": "naan-babari",
+   "slug": "naan-babari",
+   "st": [
+    "Nørrebro",
+    "MS",
+    412
+   ],
+   "t": [
+    [
+     [
+      480,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      1080
+     ]
+    ],
+    [
+     [
+      480,
+      960
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/9095777759",
+   "navn": "Nimb Bageri",
+   "adresse": "Axeltorv 3",
+   "register": "Axeltorv 3",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-12-18",
+   "meter": 4,
+   "by": "Indre by",
+   "lat": 55.675623,
+   "lon": 12.564079,
+   "kandidat": "nimb-bageri",
+   "slug": "nimb-bageri",
+   "st": [
+    "Vesterport",
+    "S",
+    107
+   ]
+  },
+  {
+   "osm": "node/9067487932",
+   "navn": "Nordisk Brød",
+   "adresse": "Holmbladsgade 79",
+   "register": "Holmbladsgade 79 st",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-04-13",
+   "meter": 4,
+   "by": "Amager",
+   "lat": 55.666416,
+   "lon": 12.612543,
+   "kandidat": "nordisk-brod",
+   "slug": "nordisk-brod",
+   "st": [
+    "Lergravsparken",
+    "M",
+    545
+   ]
+  },
+  {
+   "osm": "node/12833373860",
+   "navn": "Patisserie Marie France",
+   "adresse": "Inge Lehmanns Vej 6",
+   "register": "Inge Lehmanns Vej 6",
+   "branche": "Restauranter m.v.",
+   "kontrol": "2026-03-23",
+   "meter": 0,
+   "by": "Østerbro",
+   "lat": 55.696707,
+   "lon": 12.568753,
+   "kandidat": "patisserie-marie-france",
+   "slug": "patisserie-marie-france-osterbro",
+   "st": [
+    "Trianglen",
+    "M",
+    512
+   ]
+  },
+  {
+   "osm": "node/6854983377",
+   "navn": "Reinh. van Hauen",
+   "adresse": "Gammel Kongevej 177",
+   "register": "Gammel Kongevej 177",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-11-24",
+   "meter": 8,
+   "by": "Frederiksberg",
+   "lat": 55.678063,
+   "lon": 12.533955,
+   "kandidat": "reinh-van-hauen",
+   "slug": "reinh-van-hauen-frederiksberg",
+   "st": [
+    "Frederiksberg",
+    "M",
+    363
+   ],
+   "web": "https://rvh.dk/",
+   "t": [
+    [
+     [
+      390,
+      1080
+     ]
+    ],
+    [
+     [
+      390,
+      1080
+     ]
+    ],
+    [
+     [
+      390,
+      1080
+     ]
+    ],
+    [
+     [
+      390,
+      1080
+     ]
+    ],
+    [
+     [
+      390,
+      1110
+     ]
+    ],
+    [
+     [
+      390,
+      1020
+     ]
+    ],
+    [
+     [
+      390,
+      1020
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/7577888226",
+   "navn": "Reinh. van Hauen",
+   "adresse": "Falkoner Allé 19",
+   "register": "Falkoner Alle 19",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-03-24",
+   "meter": 7,
+   "by": "Frederiksberg",
+   "lat": 55.680979,
+   "lon": 12.533857,
+   "kandidat": "reinh-van-hauen",
+   "slug": "reinh-van-hauen-falkoner-alle",
+   "st": [
+    "Frederiksberg",
+    "M",
+    105
+   ],
+   "web": "https://rvh.dk/",
+   "t": [
+    [
+     [
+      420,
+      1140
+     ]
+    ],
+    [
+     [
+      420,
+      1140
+     ]
+    ],
+    [
+     [
+      420,
+      1140
+     ]
+    ],
+    [
+     [
+      420,
+      1140
+     ]
+    ],
+    [
+     [
+      420,
+      1200
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/1497191501",
+   "navn": "Reinh. van Hauen",
+   "adresse": "Store Kongensgade 45",
+   "register": "Store Kongensgade 45",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-09-25",
+   "meter": 3,
+   "by": "Indre by",
+   "lat": 55.683269,
+   "lon": 12.586637,
+   "kandidat": "reinh-van-hauen",
+   "slug": "reinh-van-hauen-indre-by",
+   "st": [
+    "Marmorkirken",
+    "M",
+    256
+   ],
+   "web": "https://rvh.dk/",
+   "t": [
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1110
+     ]
+    ],
+    [
+     [
+      420,
+      960
+     ]
+    ],
+    [
+     [
+      420,
+      960
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/8695324520",
+   "navn": "Reinh. van Hauen",
+   "adresse": "Nordre Frihavnsgade 5",
+   "register": "Nordre Frihavnsgade 5",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-06-04",
+   "meter": 4,
+   "by": "Østerbro",
+   "lat": 55.700098,
+   "lon": 12.578209,
+   "kandidat": "reinh-van-hauen",
+   "slug": "reinh-van-hauen-osterbro",
+   "st": [
+    "Trianglen",
+    "M",
+    191
+   ],
+   "t": [
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      1080
+     ]
+    ],
+    [
+     [
+      420,
+      990
+     ]
+    ],
+    [
+     [
+      420,
+      990
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/9067184654",
+   "navn": "Svaneke Brød",
+   "adresse": "Amager Strandvej 142D",
+   "register": "Amager Strandvej 142D st",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-10-01",
+   "meter": 12,
+   "by": "Amager",
+   "lat": 55.658505,
+   "lon": 12.634689,
+   "kandidat": "svaneke-brod",
+   "slug": "svaneke-brod",
+   "st": [
+    "Amager Strand",
+    "M",
+    318
+   ],
+   "t": [
+    [],
+    [],
+    [],
+    [
+     [
+      420,
+      960
+     ]
+    ],
+    [
+     [
+      420,
+      1020
+     ]
+    ],
+    [
+     [
+      420,
+      960
+     ]
+    ],
+    [
+     [
+      420,
+      960
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/1376993045",
+   "navn": "Taffelbay",
+   "adresse": "Nørre Voldgade 92",
+   "register": "Nørre Voldgade 92",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-11-09",
+   "meter": 9,
+   "by": "Indre by",
+   "lat": 55.683605,
+   "lon": 12.572942,
+   "kandidat": "taffelbay",
+   "slug": "taffelbay-indre-by",
+   "st": [
+    "Nørreport",
+    "MST",
+    29
+   ],
+   "web": "https://www.taffelbay.dk/",
+   "t": [
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      360,
+      1020
+     ]
+    ],
+    [
+     [
+      420,
+      960
+     ]
+    ],
+    [
+     [
+      480,
+      900
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/5916960411",
+   "navn": "Taffelbay",
+   "adresse": "Tagensvej 185",
+   "register": "Tagensvej 185 st.",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-09-16",
+   "meter": 11,
+   "by": "Nordvest",
+   "lat": 55.710241,
+   "lon": 12.53767,
+   "kandidat": "taffelbay",
+   "slug": "taffelbay-nordvest",
+   "st": [
+    "Bispebjerg",
+    "S",
+    506
+   ],
+   "web": "https://www.taffelbay.dk/butikker.asp?id=4",
+   "t": [
+    [
+     [
+      390,
+      990
+     ]
+    ],
+    [
+     [
+      390,
+      990
+     ]
+    ],
+    [
+     [
+      390,
+      990
+     ]
+    ],
+    [
+     [
+      390,
+      990
+     ]
+    ],
+    [
+     [
+      390,
+      990
+     ]
+    ],
+    [
+     [
+      420,
+      930
+     ]
+    ],
+    [
+     [
+      420,
+      930
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/13685355399",
+   "navn": "Thomas To Brød",
+   "adresse": "Degnestavnen 37",
+   "register": "Degnestavnen 37 kl",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-04-01",
+   "meter": 4,
+   "by": "Nordvest",
+   "lat": 55.711326,
+   "lon": 12.52438,
+   "kandidat": "thomas-to-brod",
+   "slug": "thomas-to-brod",
+   "web": "https://www.tobrod.dk/",
+   "t": [
+    [],
+    [
+     [
+      600,
+      1020
+     ]
+    ],
+    [
+     [
+      600,
+      1020
+     ]
+    ],
+    [
+     [
+      600,
+      1020
+     ]
+    ],
+    [
+     [
+      600,
+      1020
+     ]
+    ],
+    [
+     [
+      540,
+      720
+     ]
+    ],
+    []
+   ]
+  },
+  {
+   "osm": "node/2283747705",
+   "navn": "Thunbergs kreative hjørne",
+   "adresse": "Strandboulevarden 70",
+   "register": "Strandboulevarden 70",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-01-17",
+   "meter": 6,
+   "by": "Østerbro",
+   "lat": 55.703806,
+   "lon": 12.58815,
+   "kandidat": "thunbergs-kreative-hjorne",
+   "slug": "thunbergs-kreative-hjorne",
+   "st": [
+    "Nordhavn",
+    "MS",
+    222
+   ],
+   "web": "https://thunbergkiks.dk",
+   "t": [
+    [],
+    [],
+    [
+     [
+      540,
+      1020
+     ]
+    ],
+    [
+     [
+      540,
+      1020
+     ]
+    ],
+    [
+     [
+      540,
+      1020
+     ]
+    ],
+    [
+     [
+      540,
+      960
+     ]
+    ],
+    [
+     [
+      540,
+      960
+     ]
+    ]
+   ]
+  },
+  {
+   "osm": "node/12816602037",
+   "navn": "Tír",
+   "adresse": "Vodroffsvej 28",
+   "register": "Vodroffsvej 28",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-06-11",
+   "meter": 7,
+   "by": "Frederiksberg",
+   "lat": 55.678359,
+   "lon": 12.554993,
+   "maerke": "tir",
+   "slug": "tir-frederiksberg",
+   "st": [
+    "Forum",
+    "M",
+    414
+   ],
+   "t": [
+    [],
+    [],
+    [],
+    [
+     [
+      450,
+      810
+     ]
+    ],
+    [
+     [
+      450,
+      810
+     ]
+    ],
+    [
+     [
+      450,
+      810
+     ]
+    ],
+    [
+     [
+      450,
+      810
+     ]
+    ]
+   ]
+  }
+ ],
+ "venter": [
+  {
+   "osm": "node/9106162225",
+   "navn": "Alterbrødsbageriet Den Danske Diakonissestiftelsen",
+   "adresse": "Peter Bangs Vej 5B",
+   "register": "Peter Bangs Vej 5B",
+   "branche": "Institutionskøkkener m.v.",
+   "kontrol": "2026-10-13",
+   "meter": 90,
+   "grund": "bakes communion wafers, no shop with buns"
+  },
+  {
+   "osm": "node/13470539219",
+   "navn": "Another Coffee",
+   "adresse": "Gammel Kongevej 124",
+   "register": "Gammel Kongevej 124 st",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-12-09",
+   "meter": 1,
+   "grund": "a coffee bar"
+  },
+  {
+   "osm": "node/2372983822",
+   "navn": "Bageren i Folehaven",
+   "adresse": "Folehaven 68",
+   "register": "Folehaven 68",
+   "branche": "Bager m.v.",
+   "kontrol": "2024-10-17",
+   "meter": 3,
+   "grund": "last inspected 2024-10-17"
+  },
+  {
+   "osm": "node/12952792162",
+   "navn": "Bagt",
+   "adresse": "Lygten 2",
+   "register": "Lygten 2",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-05-20",
+   "meter": 8,
+   "grund": "the same Bagt in Nørrebro Bycenter twice on OpenStreetMap"
+  },
+  {
+   "osm": "node/2698755139",
+   "navn": "Biscotto",
+   "adresse": "Thorshavnsgade 18",
+   "register": "Thorshavnsgade 18 kld.",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-03-27",
+   "meter": 4,
+   "grund": "found nothing that says it sells bread"
+  },
+  {
+   "osm": "node/9072338854",
+   "navn": "Bodenhoffs Bageri",
+   "adresse": "Skolegade 19A",
+   "register": "Skolegade 19A",
+   "branche": "Bager m.v.",
+   "kontrol": "2024-11-26",
+   "meter": 2,
+   "grund": "last inspected 2024-11-26"
+  },
+  {
+   "osm": "node/12869196318",
+   "navn": "Bodenhoffs Bageri",
+   "adresse": "Gammel Køge Landevej 4",
+   "register": "Gammel Køge Landevej 4",
+   "branche": "Bager m.v.",
+   "kontrol": "2024-04-04",
+   "meter": 1,
+   "grund": "last inspected 2024-04-04"
+  },
+  {
+   "osm": "node/10905241422",
+   "navn": "Cake & More",
+   "adresse": "Smallegade 43",
+   "register": "Smallegade 43 st",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-10-02",
+   "meter": 2,
+   "grund": "cakes, found nothing that says it sells bread"
+  },
+  {
+   "osm": "node/9072338868",
+   "navn": "Cake Chalet",
+   "adresse": "Vigerslevvej 56",
+   "register": "Vigerslevvej 56",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-10-23",
+   "meter": 2,
+   "grund": "desserts, found nothing that says it sells bread"
+  },
+  {
+   "osm": "node/9626983101",
+   "navn": "Damas Sweet",
+   "adresse": "Frederikssundsvej 280",
+   "register": "Frederikssundsvej 280",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-12-01",
+   "meter": 4,
+   "grund": "sweets, found nothing that says it sells bread"
+  },
+  {
+   "osm": "node/1947545434",
+   "navn": "Engelhardt",
+   "adresse": "Frederiksberg Allé 56",
+   "register": "Frederiksberg Alle 56",
+   "branche": "Bager m.v.",
+   "kontrol": "2024-12-18",
+   "meter": 8,
+   "grund": "last inspected 2024-12-18"
+  },
+  {
+   "osm": "node/5075469882",
+   "navn": "Hart",
+   "adresse": "Istedgade 61",
+   "register": "Istedgade 61",
+   "branche": "Restauranter m.v.",
+   "kontrol": "2024-02-20",
+   "meter": 8,
+   "grund": "last inspected 2024-02-20"
+  },
+  {
+   "osm": "node/12686678301",
+   "navn": "Hart",
+   "adresse": "Store Kongensgade 75",
+   "register": "Store Kongensgade 75",
+   "branche": "Restauranter m.v.",
+   "kontrol": "2024-06-07",
+   "meter": 2,
+   "grund": "last inspected 2024-06-07"
+  },
+  {
+   "osm": "node/12911611812",
+   "navn": "Hart",
+   "adresse": "Høkerboderne 17",
+   "register": "Høkerboderne 17",
+   "branche": "Restauranter m.v.",
+   "kontrol": "2023-07-10",
+   "meter": 1,
+   "grund": "last inspected 2023-07-10"
+  },
+  {
+   "osm": "node/9328625850",
+   "navn": "Heras Cakery",
+   "adresse": "Englandsvej 185",
+   "register": "Englandsvej 185 1",
+   "branche": "Bager m.v.",
+   "kontrol": "2025-11-26",
+   "meter": 0,
+   "grund": "cakes to order on a first floor"
+  },
+  {
+   "osm": "node/9094826546",
+   "navn": "Holms Bager",
+   "adresse": "Østergade 52",
+   "register": "Østergade 52 kld.",
+   "branche": "Restauranter m.v.",
+   "kontrol": "2024-10-04",
+   "meter": 26,
+   "grund": "last inspected 2024-10-04"
+  },
+  {
+   "osm": "node/13617511001",
+   "navn": "Holms Bager",
+   "adresse": "Østergade 52",
+   "register": "Østergade 52 kld.",
+   "branche": "Restauranter m.v.",
+   "kontrol": "2024-10-04",
+   "meter": 92,
+   "grund": "last inspected 2024-10-04"
+  },
+  {
+   "osm": "node/8090884432",
+   "navn": "Meyers Bageri",
+   "adresse": "Classensgade 33",
+   "register": "Classensgade 33",
+   "branche": "Bager m.v.",
+   "kontrol": "2024-08-28",
+   "meter": 5,
+   "grund": "last inspected 2024-08-28"
+  },
+  {
+   "osm": "node/9155476576",
+   "navn": "MyElla",
+   "adresse": "Skudehavnsvej 15A",
+   "register": "Skudehavnsvej 15A",
+   "branche": "Bager m.v.",
+   "kontrol": "2023-06-26",
+   "meter": 2,
+   "grund": "last inspected 2023-06-26"
+  },
+  {
+   "osm": "node/9942956372",
+   "navn": "Østens bazar bager",
+   "adresse": "Frederikssundsvej 11",
+   "register": "Frederikssundsvej 11",
+   "branche": "Dagligvareforretning uden/med begrænset behandling",
+   "kontrol": "2026-11-25",
+   "meter": 1,
+   "grund": "a grocer at this address"
+  },
+  {
+   "osm": "node/9091794503",
+   "navn": "Queens Delight",
+   "adresse": "Borgergade 17F",
+   "register": "Borgergade 17F",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-10-21",
+   "meter": 3,
+   "grund": "a lunch café, may have closed"
+  },
+  {
+   "osm": "node/9152241642",
+   "navn": "Sweet Valentine",
+   "adresse": "Hans Knudsens Plads 1",
+   "register": "Hans Knudsens Plads 1",
+   "branche": "Bager m.v.",
+   "kontrol": "2026-02-25",
+   "meter": 7,
+   "grund": "layer cakes and macarons, no bread"
+  },
+  {
+   "osm": "node/9942956365",
+   "navn": "The Cookie Aisle",
+   "adresse": "Nordre Toldbod 20",
+   "register": "Nordre Toldbod 20 st.",
+   "branche": "Bager m.v.",
+   "kontrol": "2023-01-26",
+   "meter": 10,
+   "grund": "cookies, and last inspected 2023"
+  }
+ ]
+}
