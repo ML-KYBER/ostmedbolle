@@ -1,14 +1,14 @@
-<!--                                                 -->
-<!--                                                 -->
-<!--                                                 -->
-<!--                                                 -->
-<!--               Jeova sanctus unus                -->
-<!--                Aurora divi lenis                -->
-<!--                    KEA 2026                     -->
-<!--                                                 -->
-<!--                                                 -->
-<!--                                                 -->
-<!--                                                 -->
+<!--                                                          -->
+<!--                                                          -->
+<!--                                                          -->
+<!--                                                          -->
+<!--                    Jeova sanctus unus                    -->
+<!--                 ostmedbolle.dk/llms.txt                  -->
+<!--                         EK 2026                          -->
+<!--                                                          -->
+<!--                                                          -->
+<!--                                                          -->
+<!--                                                          -->
 
 <!doctype html>
 <html lang="da">
@@ -39,9 +39,12 @@
 <link rel="stylesheet" href="/assets/css/stats.css">
 <link rel="stylesheet" href="/assets/css/map.css">
 <link rel="stylesheet" href="/assets/css/login.css">
+<link rel="stylesheet" href="/assets/css/showcase-button.css">
 <link rel="stylesheet" href="/assets/css/motion.css">
+<link rel="stylesheet" href="/assets/css/showcase.css" id="fremvis-stil" disabled>
 <script type="importmap">IMPORTMAP_JSON</script>
 <script type="module" src="/assets/app.js"></script>
+<script type="module" src="/assets/js/showcase-button.js"></script>
 </head>
 <body data-vis="login" data-fane="">
 <svg class="sprite" aria-hidden="true">
@@ -70,6 +73,7 @@
 <symbol id="i-ud" viewBox="0 0 24 24"><path d="M14 5h5v14h-5M10 8l-4 4 4 4M6 12h9"/></symbol>
 <symbol id="i-brev" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="m4.5 8 7.5 5.5L19.5 8"/></symbol>
 <symbol id="i-graf" viewBox="0 0 24 24"><path d="M4.5 19.5h15M7 16v-5M12 16V6.5M17 16v-8"/></symbol>
+<symbol id="i-oeje" viewBox="0 0 24 24"><path d="M2.8 12.3C5 8.2 8.2 6 12 6s7 2.2 9.2 6.3C19 16 15.8 18 12 18s-7-2-9.2-5.7Z"/><circle cx="12" cy="12" r="3"/><path d="M12 3v1.2M6.6 4.6l.7 1M17.4 4.6l-.7 1"/></symbol>
 <symbol id="i-pil" viewBox="0 0 24 24"><path d="M8 16 16 8M9.5 8H16v6.5"/></symbol>
 <symbol id="minikort" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice">
 <rect class="k-land" width="360" height="200"/>
@@ -87,34 +91,53 @@
 <div class="login-top">
 <img class="logo" src="/assets/art/bmo-logo.webp" alt="Bolle med Ost" width="136" height="136">
 <h1>Studio</h1>
-<p>Adminportalen for Bolle med Ost.<br>Her opdaterer holdet anmeldelser og steder.</p>
+<p>Adminportalen for Bolle med Ost. <span class="login-linje">Her opdaterer holdet anmeldelser og steder.</span></p>
 <button id="ind-knap" class="btn stor fuld" type="button"><svg class="ik"><use href="#i-face"/></svg>Log ind med Face ID</button>
-<p class="sub">Ingen adgangskoder. Kun din egen telefon kan låse op.</p>
+<p class="sub">Ingen adgangskoder. Kun din egen telefon kan låse&nbsp;op.</p>
 <p id="ind-besked" class="besked" role="status"></p>
 <div id="invit" class="kort" hidden>
 <h2 id="invit-navn"></h2>
 <p class="sub">Du er inviteret til Studio. Opret din adgang med Face ID.</p>
 <button id="invit-knap" class="btn stor fuld" type="button"><svg class="ik"><use href="#i-face"/></svg>Opret med Face ID</button>
 </div>
+<div class="login-par">
 <button id="vaern-knap" class="btn lille papir" type="button" aria-haspopup="dialog" aria-controls="vaern"><svg class="ik"><use href="#i-skjold"/></svg>Sådan er Studio beskyttet</button>
+<button id="fremvis-knap" class="btn lille papir" type="button" aria-haspopup="dialog" aria-controls="fremvis"><svg class="ik"><use href="#i-oeje"/></svg>Se, hvad Studio kan</button>
+</div>
 <a class="link til-forsiden" href="https://ostmedbolle.dk/"><svg class="ik"><use href="#i-tilbage"/></svg>ostmedbolle.dk</a>
 </div>
-<dialog id="vaern" class="vaern-ark" aria-labelledby="vaern-titel">
+<dialog id="vaern" class="vaern-ark" aria-labelledby="vaern-titel" tabindex="-1">
 <div class="kort vaern">
-<div class="kort-hoved"><h2 id="vaern-titel"><svg class="ik"><use href="#i-skjold"/></svg>Sådan er Studio beskyttet</h2></div>
+<div class="kort-hoved"><h2 id="vaern-titel"><svg class="ik"><use href="#i-skjold"/></svg>Sådan er Studio&nbsp;beskyttet</h2></div>
 <dl class="lag">
-<div><dt><span class="ikon"><svg class="ik"><use href="#i-laas"/></svg></span>Forbindelse</dt><dd>TLS 1.3, <span class="krypto">X25519MLKEM768</span> med fallback til&nbsp;<span class="krypto">X25519</span></dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-laas"/></svg></span>Forbindelse</dt><dd>TLS 1.3, <span class="krypto">X25519MLKEM768</span> med <span class="krypto">fallback til X25519</span></dd></div>
 <div><dt><span class="ikon"><svg class="ik"><use href="#i-face"/></svg></span>Login</dt><dd>Passkeys via WebAuthn. Ingen&nbsp;passwords.</dd></div>
 <div><dt><span class="ikon"><svg class="ik"><use href="#i-skjul"/></svg></span>Data på serveren</dt><dd><span class="krypto">XChaCha20-Poly1305</span> pr.&nbsp;felt</dd></div>
-<div><dt><span class="ikon"><svg class="ik"><use href="#i-hold"/></svg></span>End-to-end</dt><dd><span class="krypto">AES-256-GCM</span> med key fra din passkey (<span class="krypto">WebAuthn PRF</span>). Team key wrappes med&nbsp;<span class="krypto">X25519 + ML-KEM-1024</span>.</dd></div>
-<div><dt><span class="ikon"><svg class="ik"><use href="#i-tjek"/></svg></span>Udgivelser</dt><dd>Merkle root signeres med <span class="krypto">Ed25519</span> og&nbsp;<span class="krypto">ML-DSA-87</span></dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-hold"/></svg></span>Ende til ende</dt><dd><span class="krypto">AES-256-GCM</span> med key fra din passkey <span class="krypto">(WebAuthn PRF).</span> Team key wrappes med&nbsp;<span class="krypto">X25519 + ML-KEM-1024.</span></dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-tjek"/></svg></span>Udgivelser</dt><dd>Merkle root signeres med <span class="krypto">Ed25519</span> <span class="krypto">og ML-DSA-87</span></dd></div>
 <div><dt><span class="ikon"><svg class="ik"><use href="#i-kopi"/></svg></span>Logbog</dt><dd>Hash chain: hver linje binder den&nbsp;forrige</dd></div>
-<div><dt><span class="ikon"><svg class="ik"><use href="#i-hent"/></svg></span>Backup</dt><dd><span class="krypto">X25519 + ML-KEM-1024</span>. Private key ligger ikke på&nbsp;serveren.</dd></div>
+<div><dt><span class="ikon"><svg class="ik"><use href="#i-hent"/></svg></span>Backup</dt><dd><span class="krypto">X25519 + ML-KEM-1024.</span> Private key ligger ikke på&nbsp;serveren.</dd></div>
 <div><dt><span class="ikon"><svg class="ik"><use href="#i-graf"/></svg></span>Statistik</dt><dd>Lukkede timer krypteres til team&nbsp;key&nbsp;<span class="krypto">(X25519, AES-256-GCM)</span></dd></div>
 </dl>
 <p class="sub">Fundet et hul? Skriv til&nbsp;kontakt@ostmedbolle.dk.</p>
 </div>
 <button class="shut" type="button" aria-label="Luk">&times;</button>
+</dialog>
+<dialog id="fremvis" class="fremvis" aria-labelledby="fremvis-titel" tabindex="-1">
+<header class="fremvis-top">
+<h2 id="fremvis-titel">Se, hvad Studio kan</h2>
+<p class="sub"><span>Portalen er bygget og i luften.</span> <span>Navne og tal her er opdigtede.</span></p>
+</header>
+<button class="fremvis-luk" type="button" aria-label="Luk">&times;</button>
+<div class="fremvis-spor"></div>
+<ol class="fremvis-liste" aria-label="Skærme"></ol>
+<div class="fremvis-gaa">
+<button class="fremvis-pil forrige" type="button" aria-label="Forrige skærm"><svg class="ik"><use href="#i-tilbage"/></svg></button>
+<div class="fremvis-prikker" role="group" aria-label="Vælg skærm"></div>
+<button class="fremvis-pil naeste" type="button" aria-label="Næste skærm"><svg class="ik"><use href="#i-frem"/></svg></button>
+</div>
+<p class="fremvis-demo sub"><span>Vil du have en demo af den rigtige portal?</span> <span>Skriv til <a href="mailto:kontakt@ostmedbolle.dk">kontakt@ostmedbolle.dk</a>.</span></p>
+<p class="fremvis-status" role="status"></p>
 </dialog>
 </section>
 <div id="app" hidden>
