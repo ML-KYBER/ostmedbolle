@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / 'site'
 FPM = '/opt/homebrew/opt/php/sbin/php-fpm'
 HTTPD = '/usr/sbin/httpd'
-FILES = ['.htaccess', '404.html', 'index.html', 'api/_faelles.php', 'api/_stat.php', 'api/stat.php', 'api/samtykke.php', 'kort/.htaccess', 'kort/index.html', 'indeks/index.html', 'wrapped/index.html']
+FILES = ['.htaccess', '404.html', 'index.html', 'api/_faelles.php', 'api/_stat.php', 'api/stat.php', 'api/samtykke.php', 'kort/.htaccess', 'kort/index.html', 'indeks/index.html', 'regnskab/index.html']
 
 CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36'
 IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'
@@ -188,7 +188,7 @@ def php(code, *args, env=None):
 
 
 def pages_static():
-    for path, file in [('/', 'index.html'), ('/kort/', 'kort/index.html'), ('/indeks/', 'indeks/index.html'), ('/wrapped/', 'wrapped/index.html')]:
+    for path, file in [('/', 'index.html'), ('/kort/', 'kort/index.html'), ('/indeks/', 'indeks/index.html'), ('/regnskab/', 'regnskab/index.html')]:
         s, h, b = req(path, headers={'User-Agent': CHROME, 'Accept-Encoding': 'gzip, br'})
         check(f'{path} is the static file', s == 200 and b == (SITE / file).read_bytes() and 'etag' in h and 'x-powered-by' not in h, (s, sorted(h)))
     for path in ['/side.php', '/api/_stat.php', '/api/_faelles.php', '/api/stat.php/x', '/api/samtykke.php/x']:
@@ -252,6 +252,7 @@ def counting():
         ('a phone by client hint', {'side': 'forside', 'ny': True, 'fra': ''}, {'Sec-CH-UA-Mobile': '?1'}, visit('forside', 'direkte', 'telefon')),
         ('events', {'brug': ['kort', 'spil-fang', 'spil-fang', 'sang', 'quiz', 'disco']}, {}, {('brug', 'kort'): 1, ('brug', 'spil-fang'): 2, ('brug', 'sang'): 1, ('brug', 'quiz'): 1, ('brug', 'disco'): 1}),
         ('a view with events', {'side': 'kort', 'brug': ['quiz']}, {}, {('side', 'kort'): 1, ('brug', 'quiz'): 1}),
+        ('the sun, more bakeries and Kiosken', {'brug': ['sol', 'flere', 'kiosk']}, {}, {('brug', 'sol'): 1, ('brug', 'flere'): 1, ('brug', 'kiosk'): 1}),
     ]
     for name, payload, extra, expected in cases:
         reset()

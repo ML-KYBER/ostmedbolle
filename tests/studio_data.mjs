@@ -317,9 +317,8 @@ try {
     )
     .filter(Boolean);
   check(
-    'leaves: the export order differs only where a later first visit is listed earlier (Buka and RUG)',
-    exportOrderDiffs.length === 2 &&
-      exportOrderDiffs.flat().every(s => s === 'buka' || s === 'rug'),
+    'leaves: the export lists the places in the spec order',
+    exportOrderDiffs.length === 0,
     exportOrderDiffs,
   );
   const leafKeys = [
@@ -700,6 +699,23 @@ try {
     'slug: a name with no letters gets the fallback',
     symbols.json?.sted?.slug === 'sted',
     symbols.text,
+  );
+  const unvisited = JSON.parse(fs.readFileSync(path.join(appFolder, 'flere.json'), 'utf8'));
+  const [, , branchLat, branchLon] = unvisited.find(([slug]) => slug === 'buka-nytorv');
+  const nearBranch = { ...base, lat: branchLat + 0.0005, lon: branchLon };
+  const atBranch = await post('sted-gem', { sted: { ...nearBranch, navn: 'Buka Bakery' } });
+  const again = await post('sted-gem', { sted: { ...nearBranch, navn: 'Buka Bakery' } });
+  const stranger = await post('sted-gem', { sted: { ...nearBranch, navn: 'Nyt Navn' } });
+  const farAway = await post('sted-gem', {
+    sted: { ...nearBranch, navn: 'Buka Bakery', lat: branchLat + 0.001 },
+  });
+  check(
+    'slug: a place from Flere bagerier keeps the slug its ratings are under',
+    atBranch.json?.sted?.slug === 'buka-nytorv' &&
+      again.json?.sted?.slug === 'buka-bakery' &&
+      stranger.json?.sted?.slug === 'nyt-navn' &&
+      farAway.json?.sted?.slug === 'buka-bakery-2',
+    [atBranch.text, again.text, stranger.text, farAway.text],
   );
 
   const renamedNew = await post('sted-gem', {
