@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -32,17 +32,23 @@ const check = (name, passed, info = '') => {
 
 const open = async (browser, options, { now, dark = false, query = '' } = {}) => {
   const context = await browser.newContext(options);
-  await context.addInitScript(dark => {
-    window.__csp = [];
-    document.addEventListener('securitypolicyviolation', e =>
-      window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
-    );
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    sessionStorage.setItem('bmo-nyhed-vist', '1');
-    if (dark) localStorage.setItem('bmo-mode', 'dark');
-  }, dark);
+  await context.addInitScript(
+    ({ dark, tid }) => {
+      window.__csp = [];
+      document.addEventListener('securitypolicyviolation', e =>
+        window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
+      );
+      localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-by', '1');
+      localStorage.setItem('bmo-holger-hej', '1');
+      localStorage.setItem('bmo-lulu', '1');
+      localStorage.setItem('bmo-vogter', '1');
+      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid }));
+      sessionStorage.setItem('bmo-nyhed-vist', '1');
+      if (dark) localStorage.setItem('bmo-mode', 'dark');
+    },
+    { dark, tid: now ? new Date(now).getTime() : Date.now() },
+  );
   await context.route(/\/(index\.html)?(\?.*)?(#.*)?$/, async route => {
     if (new URL(route.request().url()).pathname.replace(/index\.html$/, '') !== '/')
       return route.fallback();

@@ -5,7 +5,10 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const { chromium, webkit } = require('playwright');
+const {
+  chromium,
+  webkit,
+} = require('./silent.cjs');
 
 const root = path.resolve(__dirname, '..');
 const shots = path.join(root, 'previews', 'nyhedsbrev');
@@ -295,7 +298,22 @@ async function desktop(server) {
     await second.page.locator('#nyhed-mail').press('Escape');
     await second.page.waitForTimeout(500);
     check(
-      'menu: Escape closes it and focus goes back to the envelope',
+      'menu: Escape after a click closes it with no ring and focus not parked on the envelope',
+      !(await card(second.page).isVisible()) &&
+        (await second.page.evaluate(
+          () =>
+            !document.activeElement.classList.contains('brev') &&
+            !document.querySelector(':focus-visible'),
+        )),
+    );
+    await second.page.locator('.brev').focus();
+    await second.page.keyboard.press('Enter');
+    await card(second.page).waitFor({ state: 'visible', timeout: 4000 });
+    await second.page.waitForTimeout(900);
+    await second.page.keyboard.press('Escape');
+    await second.page.waitForTimeout(500);
+    check(
+      'menu: opened by keyboard, Escape gives focus back to the envelope',
       !(await card(second.page).isVisible()) &&
         (await second.page.evaluate(() => document.activeElement.classList.contains('brev'))),
     );

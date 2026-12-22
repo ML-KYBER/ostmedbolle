@@ -1,7 +1,5 @@
 const path = require('node:path');
-const { chromium, webkit, devices } = require(
-  path.join(process.env.HOME, '.local/share/playwright/node_modules/playwright'),
-);
+const { chromium, webkit, devices } = require('./silent.cjs');
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:8794').replace(/\/+$/, '');
 const ROOT = path.resolve(__dirname, '..');
@@ -35,15 +33,15 @@ const newPage = async (browser, options, { geolocation = false } = {}) => {
       };
     }
   });
-  await context.addInitScript(() => {
+  await context.addInitScript(tid => {
     localStorage.setItem('bmo-rum', '1');
     localStorage.setItem('bmo-by', '1');
     if (!localStorage.getItem('bmo-samtykke'))
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
+      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid }));
     document.addEventListener('securitypolicyviolation', e =>
       console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`),
     );
-  });
+  }, TUESDAY.getTime());
   const page = await context.newPage();
   page.problems = [];
   page.on('console', m => {
@@ -348,6 +346,21 @@ const rowNames = page => page.locator('.spoerg-resultater .nv b').allTextContent
     await page.locator('.spoerg .ryd').click();
     check(label + ' Ryd clears the question in state', (await askedQuestion()) === '');
     await page.locator('.spoerg-input').focus();
+    await page.keyboard.press('x');
+    check(
+      label + ' text field shows an orange border and no outline',
+      await page.evaluate(() => {
+        const field = document.querySelector('.spoerg-input');
+        const style = getComputedStyle(field);
+        return (
+          field.matches(':focus-visible') &&
+          (style.outlineStyle === 'none' || parseFloat(style.outlineWidth) === 0) &&
+          style.borderTopColor === 'rgb(255, 99, 44)'
+        );
+      }),
+    );
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Escape');
     await page.waitForSelector('#sted .mere-menu', { timeout: 5000 });
     check(
@@ -364,7 +377,17 @@ const rowNames = page => page.locator('.spoerg-resultater .nv b').allTextContent
     await page.locator('#sted .x').click();
     await page.waitForTimeout(700);
     check(
-      label + ' Luk returns focus to the Udforsk button',
+      label + ' Luk by click leaves no focus on the Udforsk button',
+      await page.evaluate(id => document.activeElement?.id !== id, moreButton.slice(1)),
+    );
+    await page.click(moreButton);
+    await page.locator('.spoerg-ind').click();
+    await page.waitForSelector('#sted .spoerg');
+    await page.locator('#sted .x').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(700);
+    check(
+      label + ' Luk by keyboard returns focus to the Udforsk button',
       await page.evaluate(id => document.activeElement?.id === id, moreButton.slice(1)),
     );
     check(

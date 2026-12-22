@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8793').replace(/\/$/, '');
 let ok = 0, fail = 0;
 const check = (name, pass, info = '') => {
@@ -12,6 +12,7 @@ const init = `
   window.__vt = undefined;
   addEventListener('pagereveal', e => { window.__vt = e.viewTransition ? [...e.viewTransition.types] : null; });
   addEventListener('pagehide', () => { window.__vt = undefined; });
+  addEventListener('DOMContentLoaded', () => { window.__dor = document.documentElement.classList.contains('fra-dor'); });
   try { if (!localStorage.getItem('bmo-rum')) localStorage.setItem('bmo-rum', '1'); localStorage.setItem('bmo-by', '1'); localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() })); } catch (e) {}
 `;
 const open = async (browser, options) => {
@@ -48,7 +49,9 @@ const pages = async (browser, label, options, full) => {
   await page.waitForTimeout(600);
   let back = await nav(page, () => page.click('a[href="bag/"]'), 'tilbage');
   let types = await vt(page);
-  check(`${label} forside til bag: skubbes ind`, Array.isArray(types) && !back, JSON.stringify(types) + ' ' + back);
+  const cleared = await page.waitForFunction(() => !document.documentElement.classList.contains('fra-dor'), null, { timeout: 4000 }).then(() => true, () => false);
+  const door = await page.evaluate(cleared => [window.__dor, !cleared], cleared);
+  check(`${label} forside til bag gennem doeren: siden toner frem`, door[0] === true && door[1] === false && !back, JSON.stringify(door) + ' ' + back);
   const logoName = await page.evaluate(() => getComputedStyle(document.querySelector('.topbar .hjem')).viewTransitionName);
   check(`${label} bag: logoet hedder bmo-logo`, logoName === 'bmo-logo', logoName);
   await page.click('.sm-knap');
@@ -68,10 +71,10 @@ const pages = async (browser, label, options, full) => {
     await nav(page, () => page.click('a[href="horoskop/"]'));
     await page.click('.sm-knap');
     await page.waitForTimeout(400);
-    await nav(page, () => page.click('#sidemenu a[href="/jul/"]'));
+    await nav(page, () => page.click('#sidemenu a[href="/taarnet/"]'));
     back = await nav(page, () => page.goBack(), 'tilbage');
     types = await vt(page);
-    check(`${label} browser tilbage fra jul til horoskop: tilbage`, back, JSON.stringify(types) + ' ' + back);
+    check(`${label} browser tilbage fra taarnet til horoskop: tilbage`, back, JSON.stringify(types) + ' ' + back);
     await page.goto(`${BASE}/kort/`);
     await page.waitForSelector('html.klar', { timeout: 20000 });
     await page.waitForTimeout(800);
@@ -113,8 +116,13 @@ const game = async (browser, label, options) => {
   await page.waitForTimeout(1300);
   await page.click('.gm[data-spil="fang"]');
   await page.waitForTimeout(120);
-  const mainNames = await runningNames(page, 'main');
-  check(`${label} spil start: siden traekker sig tilbage`, mainNames.includes('scale') && mainNames.includes('opacity'), mainNames.join(','));
+  const framed = await page.evaluate(() => document.documentElement.classList.contains('spilscene'));
+  const mainNames = await runningNames(page, framed ? '.kasino-gardin' : 'main');
+  check(
+    `${label} spil start: ${framed ? 'gardinerne glider ind' : 'siden traekker sig tilbage'}`,
+    framed ? mainNames.includes('width') : mainNames.includes('scale') && mainNames.includes('opacity'),
+    mainNames.join(','),
+  );
   await page.waitForTimeout(1500);
   await page.click('.x');
   await page.waitForTimeout(120);

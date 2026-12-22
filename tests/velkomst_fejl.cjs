@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8794').replace(/\/$/, '');
 let ok = 0,
   fail = 0;

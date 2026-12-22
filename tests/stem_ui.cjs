@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const B = process.argv[2] || 'http://127.0.0.1:8791', SHOTS = process.argv[3];
 let ok = 0, fail = 0;
 const check = (n, c, info = '') => { if (c) ok++; else { fail++; console.log('FAIL', n, info); } };

@@ -6,7 +6,10 @@ const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { chromium, webkit } = require('playwright');
+const {
+  chromium,
+  webkit,
+} = require('./silent.cjs');
 
 const root = path.resolve(__dirname, '..');
 const build = path.resolve(process.env.STUDIO_BUILD || path.join(root, 'studio', 'dist'));

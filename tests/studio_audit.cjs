@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const { chromium, webkit } = require('playwright');
+const { chromium, webkit } = require('./silent.cjs');
 
 const root = path.resolve(__dirname, '..');
 const build = path.resolve(process.env.STUDIO_BUILD || path.join(root, 'studio', 'dist'));
@@ -543,21 +543,27 @@ async function keyboardProbe(page) {
       }
       let dx = fixed ? 0 : window.scrollX;
       let dy = fixed ? 0 : window.scrollY;
-      if (!fixed) {
-        for (let node = el.parentElement; node; node = node.parentElement) {
-          if (node === document.documentElement || node === document.body) continue;
-          dx += node.scrollLeft;
-          dy += node.scrollTop;
-        }
+      let scroller = null;
+      for (let node = el.parentElement; node; node = node.parentElement) {
+        if (node === document.documentElement || node === document.body) continue;
+        dx += node.scrollLeft;
+        dy += node.scrollTop;
+        const style = getComputedStyle(node);
+        if (!scroller && /auto|scroll/.test(style.overflowX + style.overflowY)) scroller = node;
       }
+      window.scrollers ??= [];
+      if (scroller && !window.scrollers.includes(scroller)) window.scrollers.push(scroller);
+      const box = scroller ? window.scrollers.indexOf(scroller) : fixed ? 'fixed' : 'page';
       const region = el.closest(
         '.side, #indhold, .faner, #handling, #login, [role="dialog"], dialog',
       );
       return {
         index: window.tabbable.indexOf(el),
+        box,
         left: rect.left + dx,
         right: rect.right + dx,
         top: rect.top + dy,
+        view: { left: rect.left, right: rect.right, top: rect.top },
         region: region ? region.id || String(region.className).split(' ')[0] || region.tagName : '',
         seen,
         name: `${el.tagName.toLowerCase()}${first ? `.${first}` : ''} "${(el.textContent || '').trim().slice(0, 14)}"`,
@@ -593,8 +599,9 @@ async function keyboardProbe(page) {
   for (const step of trail)
     if (!step.seen) result.focus.push(`not visible when focused ${step.name}`);
   for (let i = 1; i < trail.length; i += 1) {
-    const previous = trail[i - 1];
-    const step = trail[i];
+    const same = trail[i - 1].box === trail[i].box;
+    const previous = same ? trail[i - 1] : { ...trail[i - 1], ...trail[i - 1].view };
+    const step = same ? trail[i] : { ...trail[i], ...trail[i].view };
     if (previous.region !== step.region) continue;
     const sameRow = Math.abs(step.top - previous.top) <= 8;
     const above = step.top < previous.top - 8;
@@ -605,19 +612,34 @@ async function keyboardProbe(page) {
   return result;
 }
 
+function openSheets() {
+  window.sheetsOpen = () =>
+    document.querySelector('dialog:modal') !== null ||
+    [
+      ...document.querySelectorAll('[role="dialog"]:not(dialog), [role="alertdialog"]:not(dialog)'),
+    ].some(node => node.checkVisibility());
+  return window.sheetsOpen();
+}
+
 async function sheetProbe(page) {
   const problems = [];
   const count = await page.locator('[aria-haspopup="dialog"]:visible').count();
   for (let index = 0; index < Math.min(count, 6); index += 1) {
     const trigger = page.locator('[aria-haspopup="dialog"]:visible').nth(index);
     await trigger.click({ timeout: 2000 }).catch(() => null);
-    await page.waitForTimeout(150);
-    const open = await page.locator('[role="dialog"]:visible, dialog[open]').count();
-    if (open === 0) continue;
+    const opened = await page.waitForFunction(openSheets, null, { timeout: 1500 }).then(
+      () => true,
+      () => false,
+    );
+    if (!opened) continue;
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(150);
-    if ((await page.locator('[role="dialog"]:visible, dialog[open]').count()) > 0)
-      problems.push(`Escape did not close the sheet from trigger ${index}`);
+    const closed = await page
+      .waitForFunction(() => !(window.sheetsOpen?.() ?? true), null, { timeout: 1000 })
+      .then(
+        () => true,
+        () => false,
+      );
+    if (!closed) problems.push(`Escape did not close the sheet from trigger ${index}`);
   }
   return problems;
 }

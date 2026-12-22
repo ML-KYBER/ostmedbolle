@@ -1,8 +1,6 @@
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { chromium, webkit, devices } = require(
-  path.join(process.env.HOME, '.local/share/playwright/node_modules/playwright'),
-);
+const { chromium, webkit, devices } = require('./silent.cjs');
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:8796').replace(/\/+$/, '');
 const ROOT = path.resolve(__dirname, '..');
@@ -312,6 +310,7 @@ const openMap = async (page, hash = '') => {
       label + ' no crowd: three verdict lines',
       (await page.locator('.smag-dom li').count()) === 3,
     );
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Escape');
     await page.waitForSelector('#sted .mere-menu');
     check(label + ' Escape returns to Udforsk', true);

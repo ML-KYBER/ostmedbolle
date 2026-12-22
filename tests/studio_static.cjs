@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const { chromium, webkit } = require('playwright');
+const { chromium, webkit } = require('./silent.cjs');
 
 const root = path.resolve(__dirname, '..');
 const build = path.resolve(process.env.STUDIO_BUILD || path.join(root, 'studio', 'dist'));
@@ -148,7 +148,7 @@ async function checkLogin(label, browser, base, width, height, scheme) {
       .textContent();
     check(
       `${name}: the server row says what is sealed`,
-      serverRow === 'Hvert indholdsfelt krypteret for sig med XChaCha20-Poly1305',
+      serverRow === 'XChaCha20-Poly1305 pr.\u00a0felt',
       serverRow,
     );
 

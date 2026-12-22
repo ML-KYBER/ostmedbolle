@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8793').replace(/\/$/, '');
 const NIGHT = '2026-12-12T21:00:00+01:00';
 const DAY = '2026-12-12T11:00:00+01:00';
@@ -10,7 +10,7 @@ const PAGES = [
   'bydel/',
   'horoskop/',
   'indeks/',
-  'jul/',
+  'taarnet/',
   'galaksen/',
   'regnskab/',
   '404.html',
@@ -31,20 +31,23 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const open = async (browser, options, { mode = 'light', now = NIGHT } = {}) => {
   const context = await browser.newContext(options);
-  await context.addInitScript(mode => {
-    if (!sessionStorage.getItem('tema-test')) {
-      sessionStorage.setItem('tema-test', '1');
-      localStorage.setItem('bmo-mode', mode);
-    }
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    sessionStorage.setItem('bmo-nyhed-vist', '1');
-    window.__restored = false;
-    addEventListener('pageshow', e => {
-      if (e.persisted) window.__restored = true;
-    });
-  }, mode);
+  await context.addInitScript(
+    ({ mode, tid }) => {
+      if (!sessionStorage.getItem('tema-test')) {
+        sessionStorage.setItem('tema-test', '1');
+        localStorage.setItem('bmo-mode', mode);
+      }
+      localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-by', '1');
+      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid }));
+      sessionStorage.setItem('bmo-nyhed-vist', '1');
+      window.__restored = false;
+      addEventListener('pageshow', e => {
+        if (e.persisted) window.__restored = true;
+      });
+    },
+    { mode, tid: new Date(now).getTime() },
+  );
   const page = await context.newPage();
   await page.clock.setFixedTime(new Date(now));
   const errors = [];
@@ -339,7 +342,7 @@ const toggleHome = async page => {
       await home.goto(`${BASE}/`);
       await ready(home);
       const others = [];
-      for (const p of ['kort/', 'boersen/', 'jul/']) {
+      for (const p of ['kort/', 'boersen/', 'taarnet/']) {
         const tab = await run.context.newPage();
         run.listen(tab);
         await tab.goto(`${BASE}/${p}`);
@@ -388,17 +391,17 @@ const toggleHome = async page => {
       );
       await page.evaluate(b => document.querySelector(b).click(), button);
       await page.waitForTimeout(900);
-      await page.goto(`${BASE}/jul/`);
+      await page.goto(`${BASE}/taarnet/`);
       await ready(page);
-      const jul = await now(page);
+      const tower = await now(page);
       await page.goBack({ waitUntil: 'commit' });
       await ready(page);
       await page.waitForTimeout(4500);
       s = await now(page);
       check(
         `${label} leave mid-turn: the next page and the way back agree with the choice`,
-        matches(jul, jul.saved === 'dark') && matches(s, s.saved === 'dark'),
-        JSON.stringify([jul, s]),
+        matches(tower, tower.saved === 'dark') && matches(s, s.saved === 'dark'),
+        JSON.stringify([tower, s]),
       );
       check(`${label} rapid taps: no errors`, run.errors.length === 0, run.errors.join(' | '));
       await run.context.close();
@@ -443,7 +446,7 @@ const toggleHome = async page => {
         'bydel/',
         'horoskop/',
         'indeks/',
-        'jul/',
+        'taarnet/',
         '404.html',
       ]) {
         await page.goto(`${BASE}/${p}`);

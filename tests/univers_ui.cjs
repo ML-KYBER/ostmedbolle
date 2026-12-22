@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const path = require('path');
 const crypto = require('crypto');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8794').replace(/\/$/, '');
@@ -29,15 +29,22 @@ const IGNORE =
 
 const open = async (browser, options, now) => {
   const context = await browser.newContext(options);
-  await context.addInitScript(() => {
-    window.__csp = [];
-    document.addEventListener('securitypolicyviolation', e =>
-      window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
-    );
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    sessionStorage.setItem('bmo-nyhed-vist', '1');
-  });
+  await context.addInitScript(
+    tid => {
+      window.__csp = [];
+      document.addEventListener('securitypolicyviolation', e =>
+        window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
+      );
+      localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-by', '1');
+      localStorage.setItem(
+        'bmo-samtykke',
+        JSON.stringify({ v: 1, valg: 'nej', tid: tid || Date.now() }),
+      );
+      sessionStorage.setItem('bmo-nyhed-vist', '1');
+    },
+    now ? now.getTime() : 0,
+  );
   await context.route(/\/(index\.html)?(\?.*)?(#.*)?$/, async route => {
     if (new URL(route.request().url()).pathname.replace(/index\.html$/, '') !== '/')
       return route.fallback();
@@ -108,8 +115,8 @@ const clean = async (label, page, errors) => {
     await page.waitForTimeout(600);
     check(label + ' the page never scrolls down', (await page.evaluate(() => scrollY)) === 0);
     check(
-      label + ' sticker 12 Dec on Bollejulekalenderen',
-      (await page.locator('.uk.syl .laage').allTextContents()).join() === 'Låge 12 er åben',
+      label + ' no door sticker 12 Dec',
+      (await page.locator('.laage').count()) === 0,
       (await page.locator('.laage').allTextContents()).join(),
     );
     await clean(label + ' day', page, day.errors);
@@ -117,15 +124,12 @@ const clean = async (label, page, errors) => {
 
     const late = await open(browser, options, new Date('2026-12-30T10:00:00+01:00'));
     await load(late.page);
-    check(
-      label + ' sticker 30 Dec',
-      (await late.page.locator('.uk.syl .laage').allTextContents()).join() === 'Alle låger er åbne',
-    );
+    check(label + ' no door sticker 30 Dec', (await late.page.locator('.laage').count()) === 0);
     await late.context.close();
 
     const early = await open(browser, options, new Date('2026-11-05T10:00:00+01:00'));
     await load(early.page);
-    check(label + ' no sticker 5 Nov', (await early.page.locator('.laage').count()) === 0);
+    check(label + ' no door sticker 5 Nov', (await early.page.locator('.laage').count()) === 0);
     await early.context.close();
 
     const policy = await open(browser, options, new Date('2026-12-12T10:00:00+01:00'));
@@ -133,20 +137,24 @@ const clean = async (label, page, errors) => {
     await policy.page.evaluate(() => document.querySelector('.mini .pol').click());
     await policy.page.waitForSelector('#privat:not([hidden])');
     await policy.page.waitForTimeout(2200);
-    await policy.page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }));
+    await policy.page.evaluate(() => {
+      document.querySelector('#privat').scrollTop = 1500;
+    });
     await policy.page.waitForTimeout(400);
     const readable = await policy.page.evaluate(() => ({
       privat: +getComputedStyle(document.querySelector('#privat')).opacity,
       town: getComputedStyle(document.querySelector('.gade')).visibility,
-      scrolled: scrollY,
-      height: document.documentElement.scrollHeight > innerHeight * 1.5,
+      scrolled: document.querySelector('#privat').scrollTop,
+      page: scrollY,
+      stepped: getComputedStyle(document.querySelector('main')).scale,
     }));
     check(
-      label + ' policy: the town steps aside and the text scrolls',
+      label + ' policy: the town steps back and the text scrolls in the sheet',
       readable.privat === 1 &&
-        readable.town === 'hidden' &&
+        readable.town === 'visible' &&
         readable.scrolled > 100 &&
-        readable.height,
+        readable.page === 0 &&
+        Math.abs(parseFloat(readable.stepped) - 0.96) < 0.01,
       JSON.stringify(readable),
     );
     await policy.page.locator('.privat .retur').click();

@@ -7,7 +7,7 @@ const http = require('node:http');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const { chromium, webkit } = require('playwright');
+const { chromium, webkit } = require('./silent.cjs');
 
 const root = path.resolve(__dirname, '..');
 const buildName = process.env.STUDIO_BUILD || 'studio/dist';

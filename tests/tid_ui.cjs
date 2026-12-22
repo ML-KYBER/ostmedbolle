@@ -1,8 +1,6 @@
 const path = require('node:path');
 const fs = require('node:fs');
-const { chromium, webkit, devices } = require(
-  path.join(process.env.HOME, '.local/share/playwright/node_modules/playwright'),
-);
+const { chromium, webkit, devices } = require('./silent.cjs');
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:8796').replace(/\/+$/, '');
 const SHOTS = path.join(__dirname, '..', 'previews/natbyg');
@@ -155,6 +153,15 @@ const run = async (label, engine, options, shots) => {
     ((await page.locator('.tid-spor-linje').getAttribute('d')) || '').startsWith('M'),
   );
   check(label + ' table view', (await page.locator('.tid-tabel tbody tr').count()) === last + 1);
+  await page.click('.tid-tabel summary');
+  check(
+    label + ' table box fades its bottom edge',
+    await page.evaluate(() => {
+      const style = getComputedStyle(document.querySelector('.tid-tabel-boks'), '::after');
+      return style.position === 'sticky' && style.backgroundImage.includes('gradient');
+    }),
+  );
+  await page.click('.tid-tabel summary');
 
   const before = await page.locator('.tid-maaned').textContent();
   await page.click('.tid-afspil');

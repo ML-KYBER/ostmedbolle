@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const path = require('path');
 const fs = require('fs');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8795').replace(/\/$/, '');
@@ -31,10 +31,13 @@ const open = async (browser, options, extra = {}) => {
         if (new Error().stack.includes('street-game.js')) window.__raf++;
         return original(callback);
       };
+      localStorage.setItem('bmo-rum', '1');
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
-      localStorage.setItem('bmo-rum', '1');
       localStorage.setItem('bmo-by', '1');
+      localStorage.setItem('bmo-holger-hej', '1');
+      localStorage.setItem('bmo-lulu', '1');
+      localStorage.setItem('bmo-vogter', '1');
       localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
       sessionStorage.setItem('bmo-nyhed-vist', '1');
       if (dark) localStorage.setItem('bmo-mode', 'dark');
@@ -263,7 +266,7 @@ const finish = async (page, errors, label) => {
   check(`${label}: no page errors`, errors.length === 0, errors.join(' | '));
 };
 
-const gapOf = key => Number(key.slice(1));
+const gapOf = key => (key === 'g1' ? 2 : Number(key.slice(1)));
 const walkToStop = async (page, index) => {
   await page.evaluate(i => document.querySelector(`.by-sted[data-stop="${i}"]`).click(), index);
   await wait(page, 2600);
@@ -315,7 +318,10 @@ const run = async (label, engine, options, phone, suffix) => {
       hint: getComputedStyle(section.querySelector(':scope > p')).display,
       stops: section.querySelectorAll('.univers-kort .uk').length,
       slices: section.querySelectorAll('.spil-ost .skive').length,
-      buildings: section.querySelectorAll('.univers-kort > li').length,
+      buildings: section.querySelectorAll(
+        '.univers-kort > li:not(.park, .skygge, .skyggeborg, .afgrund)',
+      ).length,
+      places: section.querySelectorAll('.univers-kort .uk:not(.park-ven)').length,
       sliceClasses: [...section.querySelectorAll('.spil-ost .skive')].map(s =>
         s.getAttribute('class'),
       ),
@@ -352,13 +358,13 @@ const run = async (label, engine, options, phone, suffix) => {
       start.sliceClasses.some(c => c.includes('lav')),
   );
   check(
-    `${label}: street keeps pan-x only`,
-    /pan-x/.test(start.touch) && !/pan-y/.test(start.touch),
+    `${label}: the script owns the street's panning and keeps pinch-zoom for the visitor`,
+    /pinch-zoom/.test(start.touch) && !/pan-/.test(start.touch),
     start.touch,
   );
   check(
     `${label}: chip starts at 0 and counts buildings`,
-    (await chipText(page)).startsWith(`0 af ${start.buildings} besøgt`),
+    (await chipText(page)).startsWith(`0/${start.buildings}`),
     await chipText(page),
   );
   const chipBox = await rects(page, ['.by-chip', ...PROTECT]);
@@ -382,7 +388,9 @@ const run = async (label, engine, options, phone, suffix) => {
         width: box.width,
         top: box.top,
         left: box.left,
-        words: getComputedStyle(document.querySelector('.by-ord')).display,
+        centre: cx - innerWidth / 2,
+        under: box.top - document.querySelector('main .logo .fan').getBoundingClientRect().bottom,
+        words: document.querySelector('.by-chip').textContent,
         up: hit(box.top + 2),
         down: hit(box.bottom - 2),
         label: document.querySelector('.by-chip').getAttribute('aria-label'),
@@ -390,7 +398,7 @@ const run = async (label, engine, options, phone, suffix) => {
     });
     check(
       `${label}: phone chip is compact (about 32 px, no long word)`,
-      compact.height <= 34 && compact.words === 'none' && compact.width < 170,
+      compact.height <= 34 && !/besøgt/.test(compact.words) && compact.width < 170,
       JSON.stringify(compact),
     );
     check(
@@ -399,8 +407,8 @@ const run = async (label, engine, options, phone, suffix) => {
       JSON.stringify(compact),
     );
     check(
-      `${label}: phone chip sits in the top left corner`,
-      compact.left <= 16 && compact.top <= 20,
+      `${label}: phone chip sits centred under the logo and its Fanside label`,
+      Math.abs(compact.centre) <= 2 && compact.under >= 4,
       JSON.stringify(compact),
     );
   }
@@ -651,7 +659,19 @@ const run = async (label, engine, options, phone, suffix) => {
       tag.top + tag.height / 2 - arrow.top - arrow.height / 2,
     );
   });
-  check(`${label}: walk hint sits beside the right arrow`, nearArrow < 160, nearArrow);
+  if (phone) {
+    const walkBoxes = await rects(page, ['.by-vink.vist', ...PROTECT, '.by-chip']);
+    const walkTag = walkBoxes['.by-vink.vist'];
+    delete walkBoxes['.by-vink.vist'];
+    const walkClear = walkTag
+      ? clearOf(walkTag, walkBoxes, 'walk hint')
+      : { pass: false, info: 'no walk hint' };
+    check(
+      `${label}: walk hint clear of crest, chip, arrows and capsule`,
+      walkClear.pass,
+      walkClear.info,
+    );
+  } else check(`${label}: walk hint sits beside the right arrow`, nearArrow < 160, nearArrow);
   await snap(page, `spil-vink-gaa-${suffix}.png`);
   await page.evaluate(() => document.querySelector('.gade-pil.hoejre').click());
   await wait(page, 1800);
@@ -707,7 +727,7 @@ const run = async (label, engine, options, phone, suffix) => {
   await wait(page, 300);
   const card = await page.evaluate(() => {
     const names = [...document.querySelectorAll('.by-sted .by-navn')].map(n => n.textContent);
-    const stops = [...document.querySelectorAll('.univers-kort .uk')].map(s =>
+    const stops = [...document.querySelectorAll('.univers-kort .uk:not(.park-ven)')].map(s =>
       s.querySelector('b')?.textContent.trim(),
     );
     const box = document.querySelector('.by-kort').getBoundingClientRect();
@@ -730,7 +750,8 @@ const run = async (label, engine, options, phone, suffix) => {
   });
   check(
     `${label}: card lists every stop in order`,
-    JSON.stringify(card.names) === JSON.stringify(card.stops) && card.names.length === start.stops,
+    JSON.stringify(card.names) === JSON.stringify([...card.stops, 'Bollehavet']) &&
+      card.stops.length === start.places,
     card.names.join(),
   );
   check(
@@ -952,7 +973,9 @@ const run = async (label, engine, options, phone, suffix) => {
   await page.evaluate(() => {
     const items = [...document.querySelectorAll('.univers-kort > li')];
     const key = stop => stop.getAttribute('href') || stop.dataset.gade;
-    const stops = [...document.querySelectorAll('.univers-kort .uk')];
+    const stops = [...document.querySelectorAll('.univers-kort .uk')].filter(
+      stop => !stop.closest('.skyggeborg'),
+    );
     localStorage.setItem('bmo-gade', JSON.stringify(stops.slice(0, -1).map(key)));
     window.__items = items;
   });
@@ -962,11 +985,11 @@ const run = async (label, engine, options, phone, suffix) => {
   const nine = await chipText(page);
   check(
     `${label}: chip counts visited buildings`,
-    nine.startsWith(`${start.buildings - 1} af ${start.buildings} besøgt`),
+    nine.startsWith(`${start.buildings - 1}/${start.buildings}`),
     nine,
   );
   await page.evaluate(() =>
-    document.querySelector('.univers-kort > li:last-child').classList.add('besoegt'),
+    document.querySelector('.univers-kort > li.kiosk').classList.add('besoegt'),
   );
   await wait(page, 600);
   const town = await page.evaluate(() => ({
@@ -975,8 +998,7 @@ const run = async (label, engine, options, phone, suffix) => {
   }));
   check(
     `${label}: celebration when every stop is visited`,
-    town.line === 'Hele byen set' &&
-      town.text.startsWith(`${start.buildings} af ${start.buildings}`),
+    town.line === 'Hele byen set' && town.text.startsWith(`${start.buildings}/${start.buildings}`),
     JSON.stringify(town),
   );
   await finish(page, errors, `${label} (town celebration)`);

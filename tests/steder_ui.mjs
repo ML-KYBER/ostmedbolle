@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const work = process.argv[2];
@@ -582,8 +582,8 @@ try {
             );
         }
         await page.goto(`${BASE}/`);
-        await page.waitForSelector('.skilt .status.klar', { timeout: 15000 });
-        const status = await page.locator('.skilt .status').textContent();
+        await page.waitForSelector('.borg-banner.klar', { timeout: 15000, state: 'attached' });
+        const status = await page.locator('.borg-banner').textContent();
         check(
           `${tag} the front page's open-now line is written`,
           /åbent|Først åbent|bolle/i.test(status),

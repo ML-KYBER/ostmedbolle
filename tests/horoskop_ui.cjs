@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const path = require('path');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8794').replace(/\/$/, '');
 const SHOTS = path.join(__dirname, '..', 'previews', 'natbyg');
@@ -17,13 +17,13 @@ const check = (name, passed, info = '') => {
 const open = async (browser, options, date, storage = {}, shareMode = 'none') => {
   const context = await browser.newContext({ ...options, reducedMotion: 'no-preference' });
   await context.addInitScript(
-    ({ storage, shareMode }) => {
+    ({ storage, shareMode, tid }) => {
       window.__csp = [];
       window.__shared = null;
       document.addEventListener('securitypolicyviolation', e =>
         window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
       );
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
+      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid }));
       for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
       if (shareMode === 'share') {
         Object.defineProperty(navigator, 'share', {
@@ -44,7 +44,7 @@ const open = async (browser, options, date, storage = {}, shareMode = 'none') =>
         });
       }
     },
-    { storage, shareMode },
+    { storage, shareMode, tid: new Date(date).getTime() },
   );
   await context.route(/\/horoskop\/(index\.html)?(\?.*)?(#.*)?$/, async route => {
     const response = await route.fetch();
@@ -109,9 +109,13 @@ const run = async (label, browser, options, phone, suffix) => {
   check(label + ' default sign', (await active(page)) === 'rundstykket');
   const rowScrolls = await page.evaluate(() => {
     const row = document.getElementById('tegn');
-    return getComputedStyle(row).overflowX === 'auto' && row.scrollWidth >= row.clientWidth;
+    const style = getComputedStyle(row);
+    return innerWidth >= 1024
+      ? style.display === 'grid' && row.scrollWidth <= row.clientWidth
+      : style.overflowX === 'auto' && row.scrollWidth >= row.clientWidth;
   });
-  check(label + ' picker scrolls sideways', rowScrolls);
+  const wide = await page.evaluate(() => innerWidth >= 1024);
+  check(label + (wide ? ' picker is a grid' : ' picker scrolls sideways'), rowScrolls);
   await page.locator('.tegn-knap[data-tegn="briochen"]').click();
   check(label + ' click chooses', (await active(page)) === 'briochen');
   check(label + ' card names the sign', (await cardText(page)).includes('Briochen'));

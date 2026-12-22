@@ -1,8 +1,6 @@
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { chromium, webkit } = require(
-  path.join(process.env.HOME, '.local/share/playwright/node_modules/playwright'),
-);
+const { chromium, webkit } = require('./silent.cjs');
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:8791/').replace(/\/?$/, '/');
 const MAP = `${BASE}kort/`;

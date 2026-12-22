@@ -1,7 +1,5 @@
 const path = require('node:path');
-const { chromium, webkit, devices } = require(
-  path.join(process.env.HOME, '.local/share/playwright/node_modules/playwright'),
-);
+const { chromium, webkit, devices } = require('./silent.cjs');
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:8796').replace(/\/+$/, '');
 const SHOTS = path.join(__dirname, '..', 'previews/natbyg');
@@ -19,15 +17,18 @@ const check = (name, pass, detail = '') => {
 
 const newPage = async (browser, options, tempo) => {
   const context = await browser.newContext(options);
-  await context.addInitScript(t => {
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    if (t) localStorage.setItem('bmo-flyv-tempo', String(t));
-    document.addEventListener('securitypolicyviolation', e =>
-      console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`),
-    );
-  }, tempo);
+  await context.addInitScript(
+    ({ t, tid }) => {
+      localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-by', '1');
+      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid }));
+      if (t) localStorage.setItem('bmo-flyv-tempo', String(t));
+      document.addEventListener('securitypolicyviolation', e =>
+        console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`),
+      );
+    },
+    { t: tempo, tid: MORNING.getTime() },
+  );
   const page = await context.newPage();
   page.problems = [];
   page.on('console', m => {

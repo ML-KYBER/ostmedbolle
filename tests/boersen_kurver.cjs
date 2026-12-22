@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const path = require('path');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8795').replace(/\/$/, '');
 const SHOTS = path.join(__dirname, '..', 'previews', 'natbyg');

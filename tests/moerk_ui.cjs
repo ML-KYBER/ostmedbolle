@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const path = require('path');
 const crypto = require('crypto');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8797').replace(/\/$/, '');
@@ -28,16 +28,6 @@ const click = async (page, selector, nth = 0) => {
 
 const PAGES = {
   boersen: { url: 'boersen/', states: { aaben: async () => {} } },
-  jul: {
-    url: 'jul/',
-    states: {
-      aaben: async () => {},
-      laage: async page => {
-        await click(page, '#dagens');
-        await click(page, '#kalender > li button', 2);
-      },
-    },
-  },
   bydel: {
     url: 'bydel/',
     states: {

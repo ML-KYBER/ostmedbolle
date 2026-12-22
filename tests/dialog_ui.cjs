@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 
 const root = path.resolve(__dirname, '..');
 const site = process.env.SITE ? path.resolve(process.env.SITE) : path.join(root, 'site');
@@ -514,18 +514,18 @@ async function keyboardSuite(label, browser, server) {
   );
   await page.keyboard.press('Tab');
   check(
-    `${label}: keyboard: Tab reaches Ja tak first`,
+    `${label}: keyboard: Tab reaches Læs mere first, above the answers`,
+    (await page.evaluate(() => document.activeElement.textContent)) === 'Læs mere',
+  );
+  await page.keyboard.press('Tab');
+  check(
+    `${label}: keyboard: then Ja tak`,
     (await page.evaluate(() => document.activeElement.textContent)) === 'Ja tak',
   );
   await page.keyboard.press('Tab');
   check(
     `${label}: keyboard: then Nej tak`,
     (await page.evaluate(() => document.activeElement.textContent)) === 'Nej tak',
-  );
-  await page.keyboard.press('Tab');
-  check(
-    `${label}: keyboard: then Læs mere`,
-    (await page.evaluate(() => document.activeElement.textContent)) === 'Læs mere',
   );
   await page.keyboard.press('Escape');
   await waitResult(page);
@@ -536,6 +536,7 @@ async function keyboardSuite(label, browser, server) {
   );
   await ask(page);
   await waitBox(page);
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');

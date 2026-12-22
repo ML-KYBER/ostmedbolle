@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const path = require('path');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8794').replace(/\/$/, '');
 const SHOTS = path.join(__dirname, '..', 'previews', 'natbyg');
@@ -253,12 +253,32 @@ const overflow = page =>
       label + ' card focus is inside',
       await page.evaluate(() => document.querySelector('dialog').contains(document.activeElement)),
     );
+    check(
+      label + ' the card fades its bottom edge',
+      await page.evaluate(() => {
+        const style = getComputedStyle(document.querySelector('dialog'), '::after');
+        return style.position === 'sticky' && style.backgroundImage.includes('gradient');
+      }),
+    );
     await shoot(page, errors, bag, page, `bydel-card-${suffix}.png`);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(150);
     check(label + ' Escape closes the card', (await page.locator('dialog[open]').count()) === 0);
     check(
-      label + ' focus returns to the row',
+      label + ' a card opened by click leaves no focus on the row after Escape',
+      await page.evaluate(
+        () =>
+          !document.activeElement?.closest('tr') &&
+          !document.activeElement?.matches(':focus-visible'),
+      ),
+    );
+    await page.locator('#tavle tbody tr').first().locator('.bydel-knap').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog[open]');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    check(
+      label + ' a card opened by keyboard returns focus to the row after Escape',
       await page.evaluate(
         n => document.activeElement?.closest('tr')?.dataset.bydel === n,
         await page.locator('#tavle tbody tr').first().getAttribute('data-bydel'),

@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const path = require('path');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8794').replace(/\/$/, '');
 const SHOTS = path.join(__dirname, '..', 'previews', 'natbyg');
@@ -338,9 +338,11 @@ const rowCount = page => page.locator('#tavle tbody tr').count();
     );
     check(
       label + ' footer line',
-      (await page.locator('.fod').textContent()).includes(
-        'Tallene er Bolle med Osts anmeldelser, Folkets bedømmelser og brødpriser fra Danmarks Statistik.',
-      ),
+      (await page.locator('.fod').textContent())
+        .replaceAll('\u00a0', ' ')
+        .includes(
+          'Tallene er Bolle med Osts anmeldelser, Folkets bedømmelser og brødpriser fra Danmarks Statistik.',
+        ),
     );
 
     check(
@@ -405,6 +407,26 @@ const rowCount = page => page.locator('#tavle tbody tr').count();
         check(`${label} ${width} no word alone on a line`, mid.length === 0, mid.join('|'));
       }
     }
+
+    await page.setViewportSize(options.viewport);
+    await page.click('#hjaelp-knap');
+    await page.waitForSelector('dialog[open]');
+    check(
+      label + ' help card fades its bottom edge',
+      await page.evaluate(() => {
+        const style = getComputedStyle(document.querySelector('.hjaelpekort'), '::after');
+        return style.position === 'sticky' && style.backgroundImage.includes('gradient');
+      }),
+    );
+    await page.evaluate(() => (document.querySelector('.hjaelpekort').scrollTop = 99999));
+    check(
+      label + ' help card last line clears the fade at the end',
+      await page.evaluate(() => {
+        const card = document.querySelector('.hjaelpekort');
+        const last = card.lastElementChild.getBoundingClientRect();
+        return last.bottom <= card.getBoundingClientRect().bottom - 4;
+      }),
+    );
 
     await context.close();
     await browser.close();

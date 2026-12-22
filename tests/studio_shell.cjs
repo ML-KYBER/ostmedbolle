@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const { chromium, webkit } = require('playwright');
+const { chromium, webkit } = require('./silent.cjs');
 
 const root = path.resolve(__dirname, '..');
 const build = path.resolve(process.env.STUDIO_BUILD || path.join(root, 'studio', 'dist'));
@@ -236,7 +236,15 @@ async function open(browser, server, options = {}) {
   page.on('requestfailed', done);
   const idle = async () => {
     await page.evaluate(() => 0);
-    while (pending.size > 0) await new Promise(resolve => waiters.push(resolve));
+    const limit = Date.now() + 20000;
+    while (pending.size > 0) {
+      if (Date.now() > limit)
+        throw new Error(`never finished: ${[...pending].map(request => request.url()).join(', ')}`);
+      await new Promise(resolve => {
+        waiters.push(resolve);
+        setTimeout(resolve, 1000);
+      });
+    }
   };
   page.on(
     'console',
@@ -585,13 +593,20 @@ async function suite(label, browser, server, viewport, real) {
     let calls = 0;
     const answer = route => {
       calls += 1;
-      const tjek = ['forbindelse', 'login', 'data', 'e2e', 'udgivelser', 'logbog', 'backup', 'statistik'].map(
-        (id, index) => ({
-          id,
-          ok: [0, 1, 2, 5].includes(index) ? true : index === 6 ? false : null,
-          stat: 'Tjekket',
-        }),
-      );
+      const tjek = [
+        'forbindelse',
+        'login',
+        'data',
+        'e2e',
+        'udgivelser',
+        'logbog',
+        'backup',
+        'statistik',
+      ].map((id, index) => ({
+        id,
+        ok: [0, 1, 2, 5].includes(index) ? true : index === 6 ? false : null,
+        stat: 'Tjekket',
+      }));
       route.fulfill({
         status: 200,
         contentType: 'application/json; charset=utf-8',
@@ -941,7 +956,16 @@ export async function publishNow() {
       check(
         `${label}: the sidebar lists the screens that exist and no Medlemmer`,
         JSON.stringify(reached) ===
-          JSON.stringify(['Hjem', 'Steder', 'Statistik', 'Nyhedsbrev', 'Sikkerhed', 'Papirkurv', 'Eksport', 'Hjælp']),
+          JSON.stringify([
+            'Hjem',
+            'Steder',
+            'Statistik',
+            'Nyhedsbrev',
+            'Sikkerhed',
+            'Papirkurv',
+            'Eksport',
+            'Hjælp',
+          ]),
         JSON.stringify(reached),
       );
       for (const name of reached) {
@@ -1032,17 +1056,26 @@ export async function publishNow() {
     const toast = page.locator('#toast');
     check(`${label}: toast text`, (await toast.innerText()).includes('Sted slettet'));
     check(`${label}: countdown starts at 10`, (await toast.locator('.ned').innerText()) === '10');
+    await toast.evaluate(node => Promise.all(node.getAnimations().map(run => run.finished)));
     const box = await toast.boundingBox();
+    const barTop = await page.evaluate(() => {
+      const bar = document.querySelector('.faner');
+      return bar && getComputedStyle(bar).display !== 'none'
+        ? bar.getBoundingClientRect().top
+        : innerHeight;
+    });
     if (wideView)
       check(
-        `${label}: toast at the right on computers`,
-        box.x + box.width > viewport.width - 40 && box.width < 500,
+        `${label}: toast at the bottom right on computers`,
+        box.x + box.width > viewport.width - 40 && box.width < 500 && box.y > viewport.height / 2,
         JSON.stringify(box),
       );
     else
       check(
-        `${label}: toast from the top at full width on phones`,
-        box.y < 24 && box.width > viewport.width - 30,
+        `${label}: toast at the bottom at full width on phones, clear of the tab bar`,
+        box.width > viewport.width - 30 &&
+          box.y > viewport.height / 2 &&
+          box.y + box.height <= barTop + 1,
         JSON.stringify(box),
       );
     await page.evaluate(() => {
@@ -1121,6 +1154,34 @@ export async function publishNow() {
     });
     check(`${label}: the column button works too`, (await current(page)).hash.startsWith('#ny'));
     await finish(`${label} shortcuts`, handle);
+  });
+
+  await step(`${label}: sheets opened with the mouse`, async () => {
+    const handle = await open(browser, server, { viewport, table });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.evaluate(async () => {
+      const { confirmSheet } = await import('/assets/js/shell.js');
+      const { openStepUpSheet } = await import('/assets/js/step-up-sheet.js');
+      const add = (id, run) => {
+        const button = document.createElement('button');
+        button.id = id;
+        button.textContent = id;
+        button.addEventListener('click', run);
+        document.querySelector('#indhold > [data-skaerm]').prepend(button);
+      };
+      add('proev-slet', () => confirmSheet({ title: 'Slet?', action: 'Slet' }));
+      add('proev-face', () => openStepUpSheet(async () => true));
+    });
+    for (const id of ['proev-slet', 'proev-face']) {
+      await page.locator(`#${id}`).click();
+      await page.waitForSelector('.ark[role="dialog"]');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('.ark[role="dialog"]'));
+      const ring = await page.evaluate(() => document.querySelector(':focus-visible')?.id ?? null);
+      check(`${label}: ${id}, Escape leaves no ring behind`, ring === null, ring);
+    }
+    await finish(`${label} sheets with the mouse`, handle);
   });
 
   await step(`${label}: confirm sheet`, async () => {
@@ -1665,6 +1726,37 @@ export function mount(root) {
   }
 }
 
+async function besideTheNotch(browser, server) {
+  for (const [width, height, part] of [
+    [852, 393, '.faner'],
+    [932, 430, '.side-nav .ik'],
+  ]) {
+    const handle = await open(browser, server, {
+      viewport: { width, height },
+      hash: '#hjem',
+      table: { mig: ME, hjem: HOME },
+    });
+    const { context, page } = handle;
+    const devtools = await context.newCDPSession(page);
+    await devtools.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 59, right: 59 } });
+    await screenIs(page, 'hjem');
+    await page.waitForSelector('[data-skaerm="hjem"] .tal');
+    const { left, right, cut } = await page.evaluate(selector => {
+      const box = document.querySelector(selector).getBoundingClientRect();
+      const tiles = [...document.querySelectorAll('.tal .m')];
+      return {
+        left: box.left,
+        right: Math.max(box.right, ...tiles.map(tile => tile.getBoundingClientRect().right)),
+        cut: tiles.filter(tile => tile.scrollWidth > tile.clientWidth).length,
+      };
+    }, part);
+    check(`phone ${width} sideways: clear of the notch on the left`, left >= 59, left);
+    check(`phone ${width} sideways: clear of the right edge`, right <= width - 56, right);
+    check(`phone ${width} sideways: no tile cuts its text`, cut === 0, cut);
+    await handle.context.close();
+  }
+}
+
 (async () => {
   const server = await startServer();
   const real = { mig: await routeExists(server, 'mig'), hjem: await routeExists(server, 'hjem') };
@@ -1682,6 +1774,7 @@ export function mount(root) {
         real.mig && real.hjem,
       );
       await suite('chromium 1100', chrome, server, { width: 1100, height: 700 }, false);
+      await step('phone held sideways', () => besideTheNotch(chrome, server));
     } finally {
       await chrome.close();
     }

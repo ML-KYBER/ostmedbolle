@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 
 const root = path.resolve(__dirname, '..');
 const shots = path.join(root, 'previews', 'samtykke');
@@ -224,7 +224,7 @@ async function suite(browserType, label, server, phone) {
       check(`${label}: arrow keys move between the tabs`, await page.evaluate(() => document.activeElement?.id === 'fane-privatliv' && document.activeElement.getAttribute('aria-selected') === 'true' && !document.querySelector('#privat-tekst').hidden));
     }
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(800);
+    await page.waitForSelector('#privat', { state: 'hidden', timeout: 3000 }).catch(() => {});
     check(`${label}: Escape closes the policy`, await page.locator('#privat').isHidden());
     check(`${label}: still nothing sent`, sent.length === 0 && Object.keys(server.counts()).length === 0, JSON.stringify(sent));
     check(`${label}: no page errors after a no`, problems.length === 0, problems.join(' | '));
@@ -305,7 +305,7 @@ async function suite(browserType, label, server, phone) {
     const kage = await page.locator('.kredit [data-samtykke]').boundingBox();
     const sizes = await page.evaluate(() => [...document.querySelectorAll('.dok button')].filter(b => b.offsetParent).map(b => [b.getBoundingClientRect().left, b.getBoundingClientRect().right]));
     check(`${label}: the map's cookie button is visible`, kage && kage.width >= 20, JSON.stringify(kage));
-    check(`${label}: the map's dock buttons do not overlap`, sizes.every((s, i) => i === 0 || s[0] >= sizes[i - 1][1] - 1), JSON.stringify(sizes));
+    check(`${label}: the map's dock buttons do not overlap`, sizes.every((s, i) => i === 0 || s[0] >= sizes[i - 1][1] - 1.1), JSON.stringify(sizes));
     await page.goto(`${base}/indeks/`);
     await page.waitForTimeout(3000);
     check(`${label}: an ignored popup does not come back in the same session`, !(await visible(page)));

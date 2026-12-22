@@ -1,8 +1,6 @@
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { chromium, webkit, devices } = require(
-  path.join(process.env.HOME, '.local/share/playwright/node_modules/playwright'),
-);
+const { chromium, webkit, devices } = require('./silent.cjs');
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:8796').replace(/\/+$/, '');
 const ROOT = path.resolve(__dirname, '..');
@@ -23,14 +21,11 @@ const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const newPage = async (browser, options, time, { stubShare = false } = {}) => {
   const context = await browser.newContext(options);
   await context.addInitScript(
-    ({ stub }) => {
+    ({ stub, tid }) => {
       localStorage.setItem('bmo-rum', '1');
       localStorage.setItem('bmo-by', '1');
       if (!localStorage.getItem('bmo-samtykke'))
-        localStorage.setItem(
-          'bmo-samtykke',
-          JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }),
-        );
+        localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid }));
       document.addEventListener('securitypolicyviolation', e =>
         console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`),
       );
@@ -46,7 +41,7 @@ const newPage = async (browser, options, time, { stubShare = false } = {}) => {
         Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
       }
     },
-    { stub: stubShare },
+    { stub: stubShare, tid: time.getTime() },
   );
   const page = await context.newPage();
   page.problems = [];
@@ -157,6 +152,18 @@ const guessByName = async (page, name, viaKeyboard = false) => {
       label + ' suggestions keyboard roles',
       (await page.locator('.gaet-input').getAttribute('aria-expanded')) === 'true',
     );
+    check(
+      label + ' text field shows an orange border and no outline',
+      await page.evaluate(() => {
+        const field = document.querySelector('.gaet-input');
+        const style = getComputedStyle(field);
+        return (
+          field.matches(':focus-visible') &&
+          (style.outlineStyle === 'none' || parseFloat(style.outlineWidth) === 0) &&
+          style.borderTopColor === 'rgb(255, 99, 44)'
+        );
+      }),
+    );
     await page.keyboard.press('Escape');
     check(
       label + ' escape closes only the list',
@@ -244,8 +251,8 @@ const guessByName = async (page, name, viaKeyboard = false) => {
     );
     check(label + ' input gone', (await page.locator('.gaet-input').count()) === 0);
     check(
-      label + ' focus lands on the answer after the last guess',
-      await page.evaluate(() => document.activeElement?.classList.contains('gaet-svar-navn')),
+      label + ' a tap on the last guess leaves no focus on the answer',
+      await page.evaluate(() => !document.activeElement?.classList.contains('gaet-svar-navn')),
     );
     check(
       label + ' countdown',
@@ -321,6 +328,7 @@ const guessByName = async (page, name, viaKeyboard = false) => {
       label + ' direct link opens the view',
       (await view(page).locator('h2').textContent()) === 'Gæt bollen',
     );
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Escape');
     await page.waitForSelector('#sted .mere-menu');
     check(
@@ -341,7 +349,18 @@ const guessByName = async (page, name, viaKeyboard = false) => {
     await page.waitForSelector('#sted .mere-menu');
     check(label + ' back button returns to Udforsk', true);
     check(
-      label + ' back button does not drop focus on the page',
+      label + ' back button by click leaves no focus ring',
+      await page.evaluate(
+        () => !document.activeElement || !document.activeElement.matches(':focus-visible'),
+      ),
+    );
+    await page.locator('.gaet-ind').click();
+    await page.waitForSelector('#sted .gaet');
+    await view(page).locator('.tilbage').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#sted .mere-menu');
+    check(
+      label + ' back button by keyboard does not drop focus on the page',
       await page.evaluate(() => document.activeElement !== document.body),
     );
     await page.locator('.gaet-ind').click();
@@ -349,7 +368,17 @@ const guessByName = async (page, name, viaKeyboard = false) => {
     await page.locator('#sted .x').click();
     await page.waitForTimeout(700);
     check(
-      label + ' Luk returns focus to the Udforsk button',
+      label + ' Luk by click leaves no focus on the Udforsk button',
+      await page.evaluate(id => document.activeElement?.id !== id, moreButton.slice(1)),
+    );
+    await page.click(moreButton);
+    await page.locator('.gaet-ind').click();
+    await page.waitForSelector('#sted .gaet');
+    await page.locator('#sted .x').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(700);
+    check(
+      label + ' Luk by keyboard returns focus to the Udforsk button',
       await page.evaluate(id => document.activeElement?.id === id, moreButton.slice(1)),
     );
 
@@ -378,6 +407,10 @@ const guessByName = async (page, name, viaKeyboard = false) => {
     await guessByName(page, misses[0]);
     await guessByName(page, answer.navn, true);
     await page.waitForSelector('.gaet-svar');
+    check(
+      label + ' focus lands on the answer after the last guess by keyboard',
+      await page.evaluate(() => document.activeElement?.classList.contains('gaet-svar-navn')),
+    );
     check(
       label + ' win wording',
       (await page.locator('.gaet-kicker').textContent()) === 'Rigtigt! Dagens bolle er',
@@ -447,6 +480,26 @@ const guessByName = async (page, name, viaKeyboard = false) => {
       );
       await page.context().close();
     }
+    page = await newPage(browser, options, TODAY, { stubShare: mobile });
+    await openMap(page, '#gaet-bollen');
+    await page.waitForSelector('#sted .gaet-input');
+    await page.locator('.gaet-input').click();
+    await page.keyboard.type('a');
+    await page.waitForSelector('.gaet-valg');
+    await page.waitForFunction(() =>
+      document.getAnimations().every(a => a.playState !== 'running'),
+    );
+    const closeBox = await page.locator('#sted .x').boundingBox();
+    await page.mouse.move(closeBox.x + closeBox.width / 2, closeBox.y + closeBox.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+    await page.waitForTimeout(700);
+    check(
+      label + ' one press on x closes the card while the suggestions are open',
+      await page.evaluate(() => !document.querySelector('#sted').classList.contains('ind')),
+    );
+    await page.context().close();
     page = await newPage(browser, options, TODAY, { stubShare: mobile });
     await openMap(page, '#gaet-bollen');
     await page.waitForSelector('#sted .gaet-input');

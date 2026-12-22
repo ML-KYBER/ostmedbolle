@@ -7,7 +7,7 @@ const http = require('node:http');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const { chromium, webkit } = require('playwright');
+const { chromium, webkit } = require('./silent.cjs');
 
 const root = path.resolve(__dirname, '..');
 const buildName = process.env.STUDIO_BUILD || 'studio/dist';
@@ -1159,10 +1159,27 @@ async function runBrowser(port) {
       [signedHead],
     );
 
+    await page.setViewportSize({ width: 1280, height: 720 });
     await page.evaluate(() => {
       location.hash = '#mere';
     });
     await page.waitForSelector('[data-skaerm="mere"] h1');
+    const help = await page.evaluate(() => ({
+      heading: document.querySelector('[data-skaerm="mere"] h1').textContent,
+      title: document.title,
+      rows: [...document.querySelectorAll('[data-skaerm="mere"] a.rad')].filter(link =>
+        link.checkVisibility(),
+      ).length,
+    }));
+    check(
+      'ui: on computers the page is Hjælp and leaves out the side column rows',
+      help.heading === 'Hjælp' && help.title.startsWith('Hjælp,') && help.rows === 0,
+      JSON.stringify(help),
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(
+      () => document.querySelector('[data-skaerm="mere"] h1')?.textContent === 'Mere',
+    );
     const more = await page.evaluate(() => ({
       links: [...document.querySelectorAll('[data-skaerm="mere"] a.rad')].map(link =>
         link.getAttribute('href'),
@@ -1176,7 +1193,8 @@ async function runBrowser(port) {
     }));
     check(
       'ui: Mere links to Nyhedsbrev, Sikkerhed, Papirkurv and Eksport',
-      JSON.stringify(more.links) === JSON.stringify(['#nyhedsbrev', '#sikkerhed', '#papirkurv', '#eksport']),
+      JSON.stringify(more.links) ===
+        JSON.stringify(['#nyhedsbrev', '#sikkerhed', '#papirkurv', '#eksport']),
       JSON.stringify(more.links),
     );
     check(
