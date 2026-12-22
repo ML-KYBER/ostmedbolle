@@ -2550,6 +2550,14 @@ html.dark:not(.dawn) .gade-himmel .skumring {
 .gade .univers-kort > li:not(.ude) .lag > :is(.tp, .facade) {
   will-change: transform;
 }
+@supports (font: -apple-system-body) {
+  .gade .univers-kort > li:not(.ude) .lag {
+    will-change: transform;
+  }
+  .gade .univers-kort > li:not(.ude) .lag > :is(.tp, .facade) {
+    will-change: auto;
+  }
+}
 .gade .pynt.lygte.stille {
   animation: none !important;
 }
