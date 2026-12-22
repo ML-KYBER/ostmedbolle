@@ -1,0 +1,19 @@
+.bageri-tal {
+  position: absolute;
+  z-index: 6;
+  padding: 0.12rem 0.75rem 0.2rem;
+  border: 2px solid var(--ink, #2b1d14);
+  border-radius: 999px;
+  background: var(--paper, #fff9ee);
+  box-shadow: 2px 3px 0 var(--ink, #2b1d14);
+  color: var(--ink, #2b1d14);
+  font:
+    400 1.45rem/1.1 'Caveat Brush',
+    cursive;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-2deg);
+}
+.bageri-tal[hidden] {
+  display: none;
+}

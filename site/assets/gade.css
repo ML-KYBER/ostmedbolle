@@ -83,6 +83,266 @@
   inherits: true;
   initial-value: #4a3324;
 }
+@property --hus-mur {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --hus-mur-to {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --hus-tag {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --skilt {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff6e0;
+}
+@property --skilt-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --neon {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff9ac8;
+}
+@property --neon-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --luge-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --spalte {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #120e1c;
+}
+@property --spalte-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --okular {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --okular-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --rampe {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ddeff8;
+}
+@property --rampe-to {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ddeff8;
+}
+@property --rampe-tre {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ddeff8;
+}
+@property --rampe-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --luge {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #4a3324;
+}
+@property --lanterne {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffe0a6;
+}
+@property --lanterne-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --banklampe {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff9ee;
+}
+@property --banklampe-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --boks {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ddeff8;
+}
+@property --boks-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --fakkel {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff632c;
+}
+@property --fakkel-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ovn {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #de5a1e;
+}
+@property --ovn-ild {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffb43f;
+}
+@property --ovn-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ur {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff9ee;
+}
+@property --ur-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --lyskaede {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffe9a8;
+}
+@property --lyskaede-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --krystal {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d7f0ff;
+}
+@property --krystal-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --bag-mur {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --bag-tag {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --bag-rude {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --bag-lys {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-jern {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-papir {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-mur {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-sten {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-gaard {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-gran {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-krukke {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-kobber {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-krone {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-krone-lys {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-trae {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-haek {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-planke {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --port-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
 .gade {
   --krone: 11rem;
   --w: min(
@@ -93,10 +353,13 @@
   --grund: var(--w);
   --pw: calc(var(--w) * 1.875);
   --wk: calc(var(--w) * 0.75);
+  --tw: var(--w);
   --gab: calc(var(--w) * 0.14);
   --jord: 100px;
   --gaa: 30%;
-  --port: var(--gaa);
+  --sperre: calc(var(--w) * 0.52);
+  --sperre-rum: calc(var(--sperre) + 6.25rem);
+  --port: max(var(--gaa), calc(var(--sperre-rum) + var(--bw) * 0.3125));
   --padl: calc(var(--port) - var(--bw) * 0.3125);
   --padr: 6%;
   --fokus: calc(100% - var(--gaa) - var(--w) * 0.1875);
@@ -202,13 +465,11 @@ html.dark:not(.dawn) .gade {
   --entre: #140d08;
   --entre-lys: #ffb43f;
 }
-.gade.vinter,
-.gade .h-jul {
+.gade.vinter {
   --sne: #ffffff;
   --sne-kant: #2b1d14;
 }
-.gade.jul,
-.gade .h-jul {
+.gade.jul {
   --jul-snor: #2b1d14;
   --jul-gul: #ffb43f;
   --jul-roed: #ff632c;
@@ -401,6 +662,36 @@ html.dark:not(.dawn) .gade .gade-sky {
   pointer-events: none;
   will-change: transform;
 }
+.gade-bagby {
+  --bag-mur: #bbb7c9;
+  --bag-tag: #9b93ae;
+  --bag-rude: #dcdce8;
+  --bag-lys: #dcdce8;
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--jord) - 2px);
+  display: flex;
+  height: calc(var(--w) * 2.6875);
+  pointer-events: none;
+  will-change: transform;
+  transition:
+    --bag-mur 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --bag-tag 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --bag-rude 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --bag-lys 1.4s cubic-bezier(0.45, 0, 0.55, 1);
+}
+.gade-bagby svg {
+  flex: none;
+  width: calc(var(--w) * 4);
+  height: 100%;
+  overflow: visible;
+}
+html.dark:not(.dawn) .gade .gade-bagby {
+  --bag-mur: #53556a;
+  --bag-tag: #4e4c62;
+  --bag-rude: #5b5d73;
+  --bag-lys: #ffd98a;
+}
 .gade-jord {
   position: absolute;
   left: 0;
@@ -419,6 +710,111 @@ html.dark:not(.dawn) .gade .gade-sky {
   top: 10px;
   height: 2px;
   background: var(--kant);
+}
+.gade.klippegrund:not(.disko) .gade-jord {
+  background: #1c1629;
+}
+.gade.klippegrund:not(.disko) .gade-jord::before {
+  display: none;
+}
+.gade-klippe {
+  position: absolute;
+  left: calc(var(--gade-til) - 140px);
+  bottom: 0;
+  width: calc(var(--w) * 6.5625 + var(--bw) + var(--gab) * 2 + max(6%, 6vw) + 139px);
+  height: var(--jord);
+  overflow: hidden;
+}
+.gade-klippe.revner {
+  left: calc(var(--gade-til) - 500px);
+  width: 360px;
+}
+.gade-klippe.rester {
+  left: calc(var(--gade-til) + 380px);
+  width: 360px;
+}
+.gade-klippe.glod > svg {
+  --aande: 0.32;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 100%;
+  opacity: 0.55;
+}
+.gade-klippe.glod > svg:first-child {
+  width: 1240px;
+}
+.gade-klippe.glod > svg:nth-child(2) {
+  left: 1240px;
+}
+.gade-klippe.glod > svg:nth-child(3) {
+  left: 2680px;
+}
+.gade-klippe.glod > svg:nth-child(4) {
+  left: 4120px;
+}
+html.dark:not(.dawn) .gade .gade-klippe.glod > svg {
+  --aande: 0.6;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gade.vaagen .gade-klippe.glod > svg {
+    animation: klippe-aande 6.5s ease-in-out infinite alternate;
+  }
+}
+@keyframes klippe-aande {
+  to {
+    opacity: var(--aande);
+  }
+}
+.gade.disko .gade-klippe {
+  visibility: hidden;
+}
+@media (max-width: 47.99rem) {
+  .gade-klippe.revner,
+  .gade-klippe.rester {
+    display: none;
+  }
+}
+footer {
+  --klippe-tekst: #e3d6c4;
+  --glorie: #ece2d1;
+}
+.dark footer {
+  --klippe-tekst: var(--ink-soft);
+  --glorie: #2f3550;
+}
+footer.paa-klippe {
+  --glorie: #30283f;
+}
+footer.paa-klippe .motto {
+  color: var(--klippe-tekst);
+}
+footer.ved-brud .motto,
+footer.paa-klippe .motto {
+  text-shadow:
+    1.5px 0 0 var(--glorie),
+    -1.5px 0 0 var(--glorie),
+    0 1.5px 0 var(--glorie),
+    0 -1.5px 0 var(--glorie),
+    1px 1px 0 var(--glorie),
+    -1px 1px 0 var(--glorie),
+    1px -1px 0 var(--glorie),
+    -1px -1px 0 var(--glorie),
+    0 0 4px var(--glorie);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  footer.delt .motto {
+    color: transparent;
+    background-image: linear-gradient(
+      90deg,
+      var(--ink-soft) var(--brud, 100%),
+      var(--klippe-tekst) var(--brud, 100%)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
 }
 .gade-strip {
   position: absolute;
@@ -477,7 +873,41 @@ html.dark:not(.dawn) .gade .gade-sky {
     scale 0.35s ease,
     --glas 0.7s ease calc(var(--taend, 0s) + var(--skifte, 0s)),
     --entre 0.7s ease calc(var(--taend, 0s) + var(--skifte, 0s)),
-    --entre-lys 0.7s ease calc(var(--taend, 0s) + var(--skifte, 0s));
+    --entre-lys 0.7s ease calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --hus-mur 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --hus-mur-to 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --hus-tag 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --skilt 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --skilt-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --neon 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --neon-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --luge-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --spalte 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --spalte-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --okular 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --okular-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --rampe 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --rampe-to 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s) + 0.5s),
+    --rampe-tre 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s) + 1s),
+    --rampe-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --luge 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --lanterne 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --lanterne-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --banklampe 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --banklampe-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --boks 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --boks-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --fakkel 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --fakkel-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --ovn 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --ovn-ild 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --ovn-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --ur 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --ur-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --lyskaede 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --lyskaede-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --krystal 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --krystal-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s));
 }
 html.dusk .gade {
   --skifte: 0.3s;
@@ -519,24 +949,21 @@ html.dawn .gade {
   top: calc(var(--w) * -0.25);
   height: calc(100% + var(--w) * 0.25);
 }
-.gade .h-jul .tp.op {
-  opacity: 0;
-}
 .gade .rulle {
   position: absolute;
-  top: 14.732%;
-  width: 13.4375%;
-  height: 8.75%;
+  top: 5.851%;
+  width: 15.3125%;
+  height: 9.05%;
   overflow: hidden;
 }
 .gade .rulle.r1 {
-  left: 26.406%;
+  left: 22.969%;
 }
 .gade .rulle.r2 {
-  left: 43.281%;
+  left: 42.344%;
 }
 .gade .rulle.r3 {
-  left: 60.156%;
+  left: 61.719%;
 }
 .gade .rulle svg {
   display: block;
@@ -546,10 +973,17 @@ html.dawn .gade {
 .gade .h-kasino.blink {
   --paere-a: #ffc93c;
   --paere-b: var(--lys, #fff3d6);
+  --paere-c: #ff8f3c;
 }
 .gade .h-kasino.blink.skift {
-  --paere-a: var(--lys, #fff3d6);
+  --paere-a: #ff8f3c;
   --paere-b: #ffc93c;
+  --paere-c: var(--lys, #fff3d6);
+}
+.gade .h-kasino.blink.skift-to {
+  --paere-a: var(--lys, #fff3d6);
+  --paere-b: #ff8f3c;
+  --paere-c: #ffc93c;
 }
 .gade .hus:hover,
 .gade .taendt .hus {
@@ -564,44 +998,229 @@ html.dark:not(.dawn) .gade .taendt .hus .lag {
   border-radius: 10px;
 }
 .h-boers {
-  --hr: 1.5625;
+  --hr: 2.3406;
+  --floej: 60;
   --doer: #8a5a3a;
+  --hus-mur: #ffb43f;
+  --hus-mur-to: #fff3d6;
+  --hus-tag: #7cc2a6;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
 }
 .h-galaksen {
-  --hr: 1.78125;
+  --hr: 2.2;
+  --floej: 60;
   --doer: #1b2446;
+  --hus-mur: #2a3765;
+  --hus-mur-to: #f3e2c6;
+  --hus-tag: #1b2446;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
 }
-.h-jul {
-  --hr: 1.6687;
-  --doer: #8a5a3a;
+.h-taarnet {
+  --hr: 2.5;
+  --doer: #1f5a41;
+  --hus-mur: #b9583a;
+  --hus-mur-to: #f3e2c6;
+  --hus-tag: #7cc2a6;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
 }
 .h-tek {
-  --hr: 1.75;
+  --hr: 1.875;
+  --floej: 60;
   --doer: #1b2446;
+  --hus-mur: #5b4b8a;
+  --hus-mur-to: #8f6bbf;
+  --hus-tag: #3a2c5e;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
 }
 .h-kasino {
-  --hr: 1.75;
+  --hr: 1.9281;
+  --floej: 60;
   --doer: #b3261e;
+  --hus-mur: #2e7d5b;
+  --hus-mur-to: #ffb43f;
+  --hus-tag: #1f5a41;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
 }
 .h-indeks {
-  --hr: 1.6125;
+  --hr: 2.1625;
+  --floej: 60;
   --doer: #8a5a3a;
+  --hus-mur: #fff9ee;
+  --hus-mur-to: #f3e2c6;
+  --hus-tag: #d2693f;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
 }
 .h-regnskab {
-  --hr: 1.5875;
+  --hr: 1.7312;
+  --floej: 60;
   --doer: #d2693f;
+  --hus-mur: #ffb43f;
+  --hus-mur-to: #fff3d6;
+  --hus-tag: #e09a28;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
 }
 .h-bydel {
-  --hr: 1.7125;
+  --hr: 1.9625;
+  --floej: 60;
   --doer: #e0501d;
+  --hus-mur: #3a2a20;
+  --hus-mur-to: #f3e2c6;
+  --hus-tag: #5a4032;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
 }
 .h-bag {
-  --hr: 1.7937;
+  --hr: 1.7688;
+  --floej: 60;
   --doer: #8a5a3a;
+  --hus-mur: #ff8f67;
+  --hus-mur-to: #b9583a;
+  --hus-tag: #d2693f;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
 }
 .h-horoskop {
-  --hr: 1.8;
+  --hr: 1.95;
+  --floej: 60;
   --doer: #5b4b8a;
+  --hus-mur: #7cc8f2;
+  --hus-tag: #5b4b8a;
+  --mur: var(--hus-mur);
+  --tag: var(--hus-tag);
+}
+.h-kiosk {
+  --hus-mur: #ff9ac8;
+  --hus-mur-to: #1f5a41;
+  --hus-tag: #2e7d5b;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
+}
+.h-taarnet {
+  --rampe: var(--glas);
+  --rampe-to: var(--glas);
+  --rampe-tre: var(--glas);
+}
+.gade .univers-kort .hus {
+  margin-inline: calc(var(--w) * var(--floej, 0) / 320);
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-boers {
+  --hus-mur: #ae6565;
+  --hus-mur-to: #a78b87;
+  --hus-tag: #4e7c82;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-galaksen {
+  --hus-mur: #303653;
+  --hus-mur-to: #a08481;
+  --hus-tag: #282d42;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-taarnet {
+  --hus-mur: #7c4359;
+  --hus-mur-to: #a08481;
+  --hus-tag: #4e7c82;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-indeks {
+  --hus-mur: #9194ab;
+  --hus-mur-to: #a08481;
+  --hus-tag: #894a60;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-regnskab {
+  --hus-mur: #ae6565;
+  --hus-mur-to: #a78b87;
+  --hus-tag: #9d595a;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-bydel {
+  --hus-mur: #2e3044;
+  --hus-mur-to: #a08481;
+  --hus-tag: #4f373c;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-bag {
+  --hus-mur: #9e5c73;
+  --hus-mur-to: #7c4359;
+  --hus-tag: #894a60;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-horoskop {
+  --hus-mur: #5e7c9b;
+  --hus-tag: #464167;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-tek {
+  --hus-mur: #464167;
+  --hus-mur-to: #5e5284;
+  --hus-tag: #363250;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-kasino {
+  --hus-mur: #235b60;
+  --hus-mur-to: #ae6565;
+  --hus-tag: #20494d;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-kiosk {
+  --hus-mur: #936893;
+  --hus-mur-to: #20494d;
+  --hus-tag: #235b60;
+}
+html.dark:not(.dawn) .gade {
+  --skilt: #ffe9a8;
+  --skilt-skaer: #ffd98a;
+  --neon: #ff8fd0;
+  --neon-skaer: #ff63c8;
+  --luge-skaer: #ffd98a;
+  --spalte: #ffc45a;
+  --spalte-skaer: #ffd98a;
+  --okular: #fff3d6;
+  --okular-skaer: #fff3d6;
+  --rampe: #ffd98a;
+  --rampe-to: #ffd98a;
+  --rampe-tre: #ffd98a;
+  --rampe-skaer: #ffd98a;
+  --luge: #ffd98a;
+  --lanterne: #fff3d6;
+  --lanterne-skaer: #ffd98a;
+  --banklampe: #fff3d6;
+  --banklampe-skaer: #ffd98a;
+  --boks: #ffc45a;
+  --boks-skaer: #ffb43f;
+  --fakkel: #ffd36a;
+  --fakkel-skaer: #ffb43f;
+  --ovn: #ffb43f;
+  --ovn-ild: #fff3d6;
+  --ovn-skaer: #ffb43f;
+  --ur: #ffe9a8;
+  --ur-skaer: #ffd98a;
+  --lyskaede: #fff3d6;
+  --lyskaede-skaer: #ffc45a;
+  --krystal: #f1e4ff;
+  --krystal-skaer: #c9a6ff;
+}
+.gade .loeb {
+  position: absolute;
+  overflow: hidden;
+}
+.gade .loeb svg {
+  display: block;
+  width: 200%;
+  height: 100%;
+}
+.gade .h-boers .loeb {
+  left: 10.625%;
+  top: 29.773%;
+  width: 78.75%;
+  height: 2.537%;
 }
 .gade .hus b {
   position: absolute;
@@ -629,7 +1248,7 @@ html.dark:not(.dawn) .gade .taendt .hus .lag {
   place-items: center;
   margin: 0;
   padding: 0.25em 0.45em;
-  font-size: clamp(0.56rem, calc(var(--w) * 0.046), 0.86rem);
+  font-size: clamp(0.625rem, calc(var(--w) * 0.046), 0.86rem);
   line-height: 1.22;
   color: var(--blaek);
   text-wrap: balance;
@@ -665,7 +1284,7 @@ html.dark:not(.dawn) .gade .taendt .hus .lag {
   translate: -50% -50%;
   padding: 0.12em 0.4em 0.05em;
   font:
-    400 min(0.95rem, calc(var(--w) * 0.05)) / 1 'Caveat Brush',
+    400 max(0.625rem, min(0.95rem, calc(var(--w) * 0.05))) / 1 'Caveat Brush',
     cursive;
   font-style: normal;
   white-space: nowrap;
@@ -685,7 +1304,6 @@ html.dark:not(.dawn) .gade .taendt .hus .lag {
   opacity: 0;
   transition: opacity 0.5s ease-out;
 }
-.gade .hus .laage,
 .gade .besoegt .hus::after {
   position: absolute;
   top: auto;
@@ -725,7 +1343,7 @@ html.dark:not(.dawn) .gade .taendt .hus .lag {
   bottom: var(--jord);
   left: calc(
     var(--padl) + var(--bw) + var(--grund) - var(--w) + (var(--w) + var(--gab)) * var(--n) +
-      var(--skub, 0px) + var(--dx, 0px)
+      var(--skub, 0px) + var(--w) * var(--floeje, 0) * 0.1875 + var(--dx, 0px)
   );
   height: auto;
 }
@@ -736,10 +1354,10 @@ html.dark:not(.dawn) .gade .taendt .hus .lag {
 html.dark:not(.dawn) .gade .pynt.lygte,
 html.dusk:not(.dark) .gade .pynt.lygte {
   filter: drop-shadow(0 0 16px rgba(255, 211, 106, 0.95));
-  animation: lygte-taend 1.1s step-end var(--flimmer, 0s) both;
+  animation: lygte-taend 1.1s step-end var(--flimmer, 0s) backwards;
 }
 html.dark.dawn .gade .pynt.lygte {
-  animation: lygte-sluk 0.9s step-end calc(var(--flimmer, 0s) + 0.5s) both;
+  animation: lygte-sluk 0.9s step-end calc(var(--flimmer, 0s) + 0.5s) backwards;
 }
 .pynt.lygte.n4 {
   --flimmer: 0.3s;
@@ -807,36 +1425,212 @@ html.dark.dawn .gade .pynt.lygte {
 }
 .pynt.n2 {
   --n: 2;
+  --floeje: 2;
 }
 .pynt.n3 {
   --n: 3;
+  --floeje: 4;
 }
 .pynt.n4 {
   --n: 4;
+  --floeje: 6;
 }
 .pynt.n5 {
   --n: 5;
+  --floeje: 8;
 }
 .pynt:is(.n6, .n7, .n8, .n9, .n10, .n11) {
-  --skub: calc(var(--pw) + var(--gab));
+  --skub: calc(var(--pw) + var(--gab) + var(--tw) - var(--w));
 }
 .pynt.n6 {
   --n: 6;
+  --floeje: 8;
 }
 .pynt.n7 {
   --n: 7;
+  --floeje: 10;
 }
 .pynt.n8 {
   --n: 8;
+  --floeje: 12;
 }
 .pynt.n9 {
   --n: 9;
+  --floeje: 14;
+}
+.pynt.cykel.n9 {
+  display: none;
 }
 .pynt.n10 {
   --n: 10;
+  --floeje: 16;
 }
 .pynt.n11 {
   --n: 11;
+  --floeje: 18;
+}
+.gade-mellem {
+  --ting-jern: #2e7d5b;
+  --ting-papir: #fff9ee;
+  --ting-mur: #e8ddc9;
+  --ting-sten: #d9cdb8;
+  --ting-gaard: #f3e2c6;
+  --ting-gran: #7fbb8a;
+  --ting-krukke: #d2693f;
+  --ting-kobber: #7cc2a6;
+  --ting-krone: #5fae6e;
+  --ting-krone-lys: #9ad7a2;
+  --ting-trae: #8a5a3a;
+  --ting-haek: #4e9a63;
+  --ting-planke: #e0aa72;
+  --gade-fra: calc(0.75rem + var(--sperre));
+  --gade-til: calc(
+    var(--padl) + var(--bw) + var(--grund) + var(--w) * 12.375 + var(--tw) + var(--gab) * 13 +
+      var(--pw) + var(--wk)
+  );
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition:
+    --ting-jern 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --ting-papir 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --ting-mur 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --ting-sten 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --ting-gaard 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --ting-gran 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --ting-krukke 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --ting-kobber 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --ting-krone 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --ting-krone-lys 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --ting-trae 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --ting-haek 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --ting-planke 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --port-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1);
+}
+html.dark:not(.dawn) .gade .gade-mellem {
+  --ting-jern: #235b60;
+  --ting-papir: #9194ab;
+  --ting-mur: #84879e;
+  --ting-sten: #957977;
+  --ting-gaard: #a08481;
+  --ting-gran: #447b7a;
+  --ting-krukke: #894a60;
+  --ting-kobber: #4e7c82;
+  --ting-krone: #247575;
+  --ting-krone-lys: #4f8887;
+  --ting-trae: #66444a;
+  --ting-haek: #226b6c;
+  --ting-planke: #95676a;
+  --port-skaer: #ffd98a;
+}
+.gade-kantsten {
+  position: absolute;
+  left: var(--gade-fra);
+  bottom: calc(var(--jord) - 29px);
+  width: calc(var(--gade-til) - var(--gade-fra));
+  height: 26px;
+}
+.gade.disko .gade-kantsten {
+  visibility: hidden;
+}
+.ting {
+  position: absolute;
+  bottom: calc(var(--jord) - var(--w) * var(--fod, 6) / 320);
+  left: calc(
+    var(--padl) + var(--bw) + var(--grund) - var(--w) + (var(--w) + var(--gab)) * var(--n) +
+      var(--skub, 0px) + var(--w) * var(--floeje, 0) * 0.1875 - var(--gab) * 0.5 + var(--w) *
+      (var(--midt, 0) - var(--bred) / 2) / 320
+  );
+  width: calc(var(--w) * var(--bred) / 320);
+  height: auto;
+  overflow: visible;
+}
+.ting.n2 {
+  --n: 2;
+  --floeje: 2;
+}
+.ting.n3 {
+  --n: 3;
+  --floeje: 4;
+}
+.ting.n4 {
+  --n: 4;
+  --floeje: 6;
+}
+.ting.n5 {
+  --n: 5;
+  --floeje: 8;
+}
+.ting.n7 {
+  --n: 7;
+  --floeje: 10;
+  --skub: calc(var(--pw) + var(--gab) + var(--tw) - var(--w));
+}
+.ting.n8 {
+  --n: 8;
+  --floeje: 12;
+  --skub: calc(var(--pw) + var(--gab) + var(--tw) - var(--w));
+}
+.ting.n9 {
+  --n: 9;
+  --floeje: 14;
+  --skub: calc(var(--pw) + var(--gab) + var(--tw) - var(--w));
+}
+.ting.n11 {
+  --n: 11;
+  --floeje: 18;
+  --skub: calc(var(--pw) + var(--gab) + var(--tw) - var(--w));
+}
+.ting.kurv {
+  --bred: 26;
+  --midt: 15;
+  --fod: -66;
+}
+.ting.ampel {
+  --bred: 32;
+  --midt: 18;
+  --fod: -98;
+}
+.ting.plankevaerk {
+  --bred: 170;
+  --fod: 2;
+}
+.ting.soejle {
+  --bred: 52;
+  --midt: 5;
+}
+.ting.gaardport {
+  --bred: 180;
+  --fod: 2;
+}
+.ting.gran {
+  --bred: 50;
+  --midt: 6;
+}
+.ting.gran .jul {
+  display: none;
+}
+.gade.vinter .ting.gran .jul {
+  display: inline;
+}
+.ting.pumpe {
+  --n: 6;
+  --floeje: 8;
+  --skub: calc(var(--tw) - var(--w));
+  --bred: 40;
+  --midt: -1;
+}
+.ting.haek {
+  --bred: 156;
+  --midt: 1;
+  --fod: 2;
+}
+.ting.trae {
+  --bred: 184;
+  --midt: -5;
 }
 .gadeskilt {
   position: absolute;
@@ -846,6 +1640,22 @@ html.dark.dawn .gade .pynt.lygte {
   height: calc(var(--w) * 0.9);
   background: var(--blaek);
   pointer-events: none;
+}
+.gade-sperre {
+  position: absolute;
+  bottom: calc(var(--jord) - var(--w) * 0.012);
+  left: 0.75rem;
+  width: var(--sperre);
+  height: auto;
+  overflow: visible;
+}
+html.dark:not(.dawn) .gade-sperre {
+  --sperre-planke: #9194ab;
+  --sperre-stribe: #9f466a;
+  --sperre-ben: #66444a;
+  --sperre-fod: #3e4155;
+  --sperre-kegle: #9f466a;
+  --sperre-kegle-skygge: #9a565b;
 }
 .gadeskilt b {
   position: absolute;
@@ -903,7 +1713,7 @@ html.dark.dawn .gade .pynt.lygte {
   --k: 3.9;
 }
 .gade-forgrund .f6 {
-  --k: 4.7;
+  --k: 5.5;
 }
 .bollenaut {
   position: absolute;
@@ -950,19 +1760,19 @@ html.dark.dawn .gade .pynt.lygte {
 @keyframes gang {
   0%,
   100% {
-    rotate: 24deg;
+    transform: rotate(24deg);
   }
   50% {
-    rotate: -24deg;
+    transform: rotate(-24deg);
   }
 }
 @keyframes hop {
   0%,
   100% {
-    translate: 0 0;
+    transform: translateY(0);
   }
   50% {
-    translate: 0 -4px;
+    transform: translateY(-4px);
   }
 }
 .gade h2 {
@@ -1504,9 +2314,12 @@ html.velkomst .gade-strip,
   filter: drop-shadow(4px 4px 0 var(--blaek));
 }
 .gade .lulu {
-  left: 95%;
+  left: calc(100% - var(--w) * 0.0075);
   bottom: 0;
-  width: 31%;
+  width: calc(var(--w) * 0.31);
+}
+.gade .univers-kort > li:has(> .h-tek) {
+  z-index: 1;
 }
 .gade .pynt.cykel.n2 {
   display: none;
@@ -1532,6 +2345,9 @@ html.velkomst .gade-strip,
 .gade .univers-kort > li.kiosk {
   --w: var(--wk);
 }
+.gade .univers-kort > li.taarn {
+  --w: var(--tw);
+}
 .h-kiosk {
   --hr: 1.75;
 }
@@ -1546,7 +2362,7 @@ html.velkomst .gade-strip,
   bottom: calc(var(--w) * 0.0333);
   height: calc(var(--w) * 0.1833);
   padding: 0 0.3em;
-  font-size: clamp(min(0.56rem, calc(var(--w) * 0.071)), calc(var(--w) * 0.056), 0.86rem);
+  font-size: clamp(0.625rem, calc(var(--w) * 0.056), 0.86rem);
 }
 .gade .song.on svg {
   animation: none;
@@ -1596,11 +2412,25 @@ html.dark:not(.dawn) .gade-himmel .skumring {
 @media (max-width: 47.99rem) {
   .gade {
     --krone: 8.75rem;
-    --w: min(72vw, 300px, max(168px, calc((100svh - var(--jord) - var(--krone)) * 0.4324)));
+    --tagrum: 12.75rem;
+    --w: min(
+      72vw,
+      300px,
+      max(
+        168px,
+        min(190px, calc((100svh - var(--jord) - var(--krone)) * 0.4324)),
+        calc((100svh - var(--jord) - var(--tagrum)) * 0.4)
+      )
+    );
+    --tw: max(
+      min(150px, var(--w)),
+      min(var(--w), calc((100svh - var(--jord) - var(--tagrum)) * 0.4))
+    );
     --gab: calc(var(--w) * 0.12);
     --jord: calc(5rem + max(0.75rem, env(safe-area-inset-bottom)));
     --gaa: 62%;
-    --port: 50%;
+    --sperre-rum: calc(var(--sperre) + 1.5rem);
+    --port: max(50%, calc(var(--sperre-rum) + var(--bw) * 0.3125));
   }
   .bollenaut {
     width: calc(var(--w) * 0.33);
@@ -1644,6 +2474,7 @@ html.dark:not(.dawn) .gade-himmel .skumring {
   .gade {
     --krone: 7.5rem;
     --w: max(168px, calc((100svh - var(--jord) - var(--krone)) * 0.4324));
+    --tw: var(--w);
     --bw: max(
       min(calc(var(--w) * 3.6), calc((100svh - var(--jord) - var(--krone)) / 0.7917)),
       11rem
@@ -1661,8 +2492,9 @@ html.dark:not(.dawn) .gade-himmel .skumring {
     opacity: 1;
   }
   .gade .hus span {
-    padding-block: 0.12em;
-    line-height: 1.12;
+    padding-block: 0.04em;
+    padding-inline: 0.2em;
+    line-height: 1.04;
   }
   .gade .port::before,
   .gade .skygge-port::before {
@@ -1679,6 +2511,13 @@ html.dark:not(.dawn) .gade-himmel .skumring {
   .gade .hus span {
     padding-block: 0.12em;
     line-height: 1.12;
+  }
+}
+@media (max-width: 47.99rem) and (max-height: 45.5rem) {
+  .gade .hus span {
+    padding-block: 0.04em;
+    padding-inline: 0.2em;
+    line-height: 1.04;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1699,4 +2538,227 @@ html.dark:not(.dawn) .gade-himmel .skumring {
 }
 .gade-forgrund.placeret {
   visibility: visible;
+}
+.gade .ude,
+.gade .ude *,
+.gade .ude::before,
+.gade .ude::after,
+.gade .ude *::before,
+.gade .ude *::after {
+  animation-play-state: paused !important;
+}
+.gade .univers-kort > li:not(.ude) .lag > :is(.tp, .facade) {
+  will-change: transform;
+}
+.gade .pynt.lygte.stille {
+  animation: none !important;
+}
+.gade .spil-ost .skive {
+  animation-name: skive-svaev;
+}
+@keyframes skive-svaev {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(4deg);
+  }
+}
+.gade-mellem .liv {
+  position: absolute;
+  bottom: calc(var(--jord) - var(--w) * var(--fod, 6) / 320);
+  left: calc(
+    var(--padl) + var(--bw) + var(--grund) - var(--w) + (var(--w) + var(--gab)) * var(--n) +
+      var(--skub, 0px) + var(--w) * var(--floeje, 0) * 0.1875 - var(--gab) * 0.5 + var(--w) *
+      (var(--midt, 0) - var(--bred) / 2) / 320
+  );
+  width: calc(var(--w) * var(--bred) / 320);
+  height: auto;
+  overflow: visible;
+}
+.gade-mellem .liv.n9 {
+  --n: 9;
+  --floeje: 14;
+  --skub: calc(var(--pw) + var(--gab) + var(--tw) - var(--w));
+}
+.gade-mellem .liv.krone {
+  --bred: 184;
+  --midt: -5;
+  transform-origin: 50% 57.3%;
+}
+.gade-mellem .liv.n7 {
+  --n: 7;
+  --floeje: 10;
+  --skub: calc(var(--pw) + var(--gab) + var(--tw) - var(--w));
+}
+.gade-mellem .liv.fugl {
+  --bred: 40;
+  --fod: -110;
+  aspect-ratio: 40 / 32;
+}
+.gade-mellem .liv.fugl.f1 {
+  --midt: -30;
+}
+.gade-mellem .liv.fugl.f2 {
+  --midt: 2;
+  --fod: -108;
+}
+.liv.fugl svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.liv.fugl .flugt,
+.liv.fugl .vinge,
+.liv.fugl.letter .sid,
+.liv.fugl.vaek .sid {
+  visibility: hidden;
+}
+.liv.fugl.letter .flugt,
+.liv.fugl.letter .vinge {
+  visibility: visible;
+}
+.liv.fugl.mod-oest {
+  scale: -1 1;
+}
+.liv.fugl .vinge {
+  transform-origin: 50% 47%;
+}
+.gade.vaagen .liv.fugl.letter .vinge {
+  animation: liv-flaks 0.2s ease-in-out infinite alternate;
+}
+@keyframes liv-flaks {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.55);
+  }
+}
+.liv-kat {
+  position: absolute;
+  left: 51.25%;
+  top: 33.097%;
+  width: 6.5625%;
+  aspect-ratio: 21 / 22;
+  pointer-events: none;
+}
+.liv-kat svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.liv-kat .oejne {
+  transition: transform 0.4s ease-out;
+}
+.liv-cykel {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--jord) - var(--w) * 0.011);
+  width: calc(var(--w) * 0.52);
+  aspect-ratio: 190 / 132;
+  visibility: hidden;
+  pointer-events: none;
+}
+.liv-cykel.koerer {
+  visibility: visible;
+}
+.liv-cykel svg {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+.liv-cykel .stel {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.liv-cykel .hjul {
+  left: 8.421%;
+  top: 63.636%;
+  width: 25.263%;
+  aspect-ratio: 1;
+}
+.liv-cykel .hjul.for {
+  left: 82.316%;
+  top: 66.97%;
+  width: 22.737%;
+}
+.gade.vaagen .liv-cykel.koerer .hjul {
+  animation: liv-hjul 0.7s linear infinite;
+}
+@keyframes liv-hjul {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.liv-maage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(40px, calc(var(--w) * 0.26), 72px);
+  aspect-ratio: 120 / 50;
+  visibility: hidden;
+  pointer-events: none;
+}
+.liv-maage.flyver {
+  visibility: visible;
+}
+.liv-maage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gade.vaagen .liv-maage.flyver svg {
+  animation: liv-svaev 4.6s ease-in-out infinite alternate;
+}
+@keyframes liv-svaev {
+  from {
+    transform: translateY(-20%) rotate(-4deg);
+  }
+  to {
+    transform: translateY(24%) rotate(3deg);
+  }
+}
+html.dark:not(.dawn) .gade .liv-cykel {
+  --liv-stel: #5e7c9b;
+  --liv-kasse: #9194ab;
+  --liv-baand: #9f466a;
+  --liv-bolle: #a36566;
+  --liv-faelg: #9194ab;
+}
+html.dark:not(.dawn) .gade .liv-maage {
+  --liv-maage: #9194ab;
+  --liv-vinge: #7c7f96;
+  --liv-vinge-bag: #888aa2;
+}
+.liv-stoev {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: var(--papir);
+  border: 2px solid var(--kant);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+html.dark:not(.dawn) .gade .liv-stoev {
+  background: #9194ab;
+}
+.gade-mellem .ting.ampel {
+  transform-origin: 53.1% 14.6%;
+}
+.gade-mellem .ting.gran {
+  transform-origin: 50% 100%;
 }

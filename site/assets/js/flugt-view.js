@@ -53,6 +53,7 @@ import {
   updateEffects,
 } from './flugt-effects.js';
 import { createHud } from './flugt-hud.js';
+import { drawPolice, drawPoliceLight } from './flugt-police.js';
 
 const JUMP_KEYS = [' ', 'ArrowUp', 'w'],
   DIVE_KEYS = ['ArrowDown', 's'],
@@ -207,6 +208,7 @@ export function createFlugtView(kit, sim) {
       drawGeysers(ctx, [
         { x: leaveFrom.x, t: 0.3, life: 1, tall: Math.max(1, (rise + 0.6) / 3.9) },
       ]);
+    drawPolice(ctx, game, runner, dt, !!leaveFrom, scene.crashX);
     const sinking = !!(game && game.over && game.fall && game.fall.sink);
     drawRunner(
       ctx,
@@ -224,6 +226,7 @@ export function createFlugtView(kit, sim) {
     drawFront(ctx);
     ctx.restore();
     drawDark(ctx, screenX(shown.x), Math.max(0, screenY(shown.y + 0.6) + lift));
+    drawPoliceLight(ctx, clock, camera.shakeX, camera.shakeY + lift);
     drawFlights(ctx);
     drawWords(ctx);
     let black = 0;

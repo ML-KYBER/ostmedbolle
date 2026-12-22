@@ -1,9 +1,12 @@
+import { calendarOpen } from './christmas.js';
 import { currentStop } from './gade.js';
 
 const GREETED = 'bmo-holger-hej';
 const NEXT = 'bmo-holger';
 const WAIT_MS = 900;
 const HELLO = 'Nå, der har vi en ny i byen! Jeg hedder Holger. Vil du have et godt råd?';
+const CALENDAR =
+  'Leder du efter julekalenderen? Tårnet har taget dens plads, men lågerne er her endnu. Skal jeg vise vej?';
 
 const read = key => {
   try {
@@ -41,7 +44,7 @@ export function setupPark({ section, busy, coarse }) {
   const bubble = document.createElement('span');
   bubble.className = 'taeller-boble';
   bubble.setAttribute('aria-hidden', 'true');
-  bubble.textContent = 'Et godt råd?';
+  bubble.textContent = calendarOpen() ? 'Julekalenderen?' : 'Et godt råd?';
   friend.append(bubble);
   let talking = false;
   let timer = 0;
@@ -68,6 +71,13 @@ export function setupPark({ section, busy, coarse }) {
         if (!heard) return;
         write(GREETED, '1');
         if (answer !== 'ja') return;
+      } else if (calendarOpen()) {
+        const answer = await ask(CALENDAR, [
+          { id: 'jul', label: 'Vis vej' },
+          { id: 'mere', label: 'Et andet råd' },
+        ]);
+        if (answer === 'jul') return location.assign('/jul/');
+        if (answer !== 'mere') return;
       }
       let tip = Math.abs(parseInt(read(NEXT), 10) || 0) % tips.length;
       for (;;) {

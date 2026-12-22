@@ -23,63 +23,79 @@
 <link rel="preload" href="../assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site-menu.css?v=2">
 <link rel="stylesheet" href="../assets/side.css?v=1">
-<link rel="stylesheet" href="bag.css?v=5">
+<link rel="stylesheet" href="stage.css?v=2">
+<link rel="stylesheet" href="bag.css?v=10">
+<link rel="stylesheet" href="gestures-b.css?v=1">
+<link rel="stylesheet" href="gestures-a.css?v=1">
 <script src="../kort/tema.js"></script>
 </head>
 <body>
-<header class="topbar">
-<a class="hjem" href="/" aria-label="Til forsiden"><img src="../assets/bmo-logo.webp" width="48" height="48" alt=""></a>
-<div class="sm"><button class="sm-knap" type="button" aria-expanded="false" aria-controls="sidemenu"><img src="../assets/bun-3.svg" width="27" height="19" alt=""><span>Menu</span></button></div>
-</header>
-<main>
-<section class="hero">
-<h1>Bollesimulatoren</h1>
-<p class="lead">Bag en bolle, vælg osten, og få tre point.</p>
-</section>
-<div class="bag" id="bag" data-loop="idle" data-lage="">
-<div class="venstre">
-<div class="scene" id="scene">
-<canvas id="laerred" tabindex="0" role="img" aria-label="Bollen på brættet"></canvas>
-<div class="svg-vaerten" id="svg-vaerten" hidden></div>
+<main class="spil" id="spil" data-lage="" data-fase="aaben" data-trin="">
+<p class="fejl" id="fejl">Bageriet åbnede ikke. <a href="./">Genindlæs siden</a>.</p>
+<h1 class="laeser-tekst">Bollesimulatoren</h1>
+<div class="ramme">
+<div class="scene" id="scene" aria-hidden="true"><div class="skorpe" id="skorpe" hidden><span class="skorpe-navn">Skorpe</span><p class="skorpe-tekst" id="skorpe-tekst"></p></div></div>
+<p class="laeser-tekst" id="bolle-tekst">Bageriet klokken fem om morgenen.</p>
+<p class="laeser-tekst" id="skorpe-sr" role="status"></p>
+<section class="panel" id="panel" aria-label="Bagningen">
+<div class="fase" id="fase-aaben">
+<h2 class="fase-titel">Morgenbagning</h2>
+<div class="bestilling bestilling-lille" id="bestilling-aaben"></div>
+<p class="intro">Bagermester Skorpe har travlt. Du bager en bolle i syv trin, og pointene ser du først til sidst.</p>
+<button class="knap" type="button" id="start" hidden>Start</button>
+<button class="knap lys" type="button" id="bag-videre" hidden>Bag videre</button>
 </div>
-<p class="scene-tip" id="scene-tip">Træk for at dreje bollen.</p>
-<dl class="scorer" id="scorer" aria-label="Dine point">
-<div><dt>Bolle</dt><dd data-score="bolle">0,0</dd></div>
-<div><dt>Smør</dt><dd data-score="smor">0,0</dd></div>
-<div><dt>Ost</dt><dd data-score="ost">0,0</dd></div>
-<div class="i-alt"><dt>I alt</dt><dd data-score="total">0,0</dd></div>
-</dl>
+<div class="fase" id="fase-trin" hidden>
+<div class="trin-hoved">
+<h2 class="fase-titel" id="trin-titel" tabindex="-1"></h2>
+<p class="laeser-tekst" id="trin-taeller" role="status"></p>
 </div>
-<div class="hoejre">
-<div class="trin-liste" id="trin-liste"></div>
-<nav class="stepper" id="stepper" aria-label="Trin">
-<button class="knap lys" type="button" id="trin-tilbage">Tilbage</button>
-<span class="prikker" id="prikker"></span>
-<button class="knap" type="button" id="trin-naeste">Næste</button>
+<div class="trin-rulle" id="trin-rulle">
+<p class="hint" id="hint"></p>
+<div class="trin-krop" id="trin-krop"></div>
+</div>
+<nav class="stepper" aria-label="Trin">
+<button class="knap lys" type="button" id="tilbage">Tilbage</button>
+<ol class="prikker" id="prikker" aria-hidden="true"></ol>
+<button class="knap" type="button" id="naeste">Næste</button>
 </nav>
-<section class="resultat" id="resultat" aria-labelledby="resultat-titel">
-<h2 id="resultat-titel">Dommen</h2>
-<p class="dom" id="dom" aria-live="polite"></p>
+</div>
+<div class="fase" id="fase-dom" hidden>
+<h2 class="fase-titel">Dommen</h2>
+<dl class="point" id="point" aria-label="Dine point"></dl>
+<div class="dom-efter" id="dom-efter" hidden>
+<p class="dom-tekst" id="dom-tekst" tabindex="-1"></p>
 <div class="knapper">
-<button class="knap" type="button" id="sammenlign" aria-expanded="false" aria-controls="ligner">Sammenlign</button>
-<button class="knap lys" type="button" id="del">Del</button>
+<button class="knap" type="button" id="del">Del</button>
 <button class="knap lys" type="button" id="bag-igen">Bag igen</button>
+<button class="knap lys" type="button" id="til-bestilling">Dagens bestilling</button>
 </div>
 <p class="besked" id="besked" role="status"></p>
-<div class="ligner" id="ligner" hidden>
-<h3>Din bolle ligner</h3>
-<ul id="ligner-liste"></ul>
-<p class="kilde">Tallene ved stederne er Bolle med Osts anmeldelser.</p>
+<a class="knap lys" id="hent" download="bollesimulatoren.png" hidden>Hent billedet</a>
+</div>
 </div>
 </section>
+<header class="topbar bag-bar">
+<a class="hjem" href="/" aria-label="Til forsiden"><img src="../assets/bmo-logo.webp" width="48" height="48" alt=""></a>
+<div class="sm"><button class="sm-knap" type="button" aria-expanded="false" aria-controls="sidemenu"><img src="../assets/bun-3.svg" width="27" height="19" alt=""><span>Menu</span></button></div>
+<button class="lyd" id="lyd" type="button" aria-pressed="false" aria-label="Slå lyden til"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.6L12 6v12l-4.4-3.5H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="lyd-baand" d="M15.4 9.2a4 4 0 010 5.6M17.8 6.8a7.4 7.4 0 010 10.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="lyd-streg" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+</header>
 </div>
+<section class="efter" id="efter" hidden>
+<div class="efter-ind">
+<section class="ligner" aria-labelledby="ligner-titel">
+<h2 id="ligner-titel">Din bolle ligner</h2>
+<ol class="steder" id="steder"></ol>
+<p class="kilde">Tallene ved stederne kommer fra Bolle med Osts anmeldelser.</p>
+</section>
+<section class="bestilling bestilling-stor" id="bestilling" aria-label="Dagens bestilling" tabindex="-1"></section>
 </div>
+</section>
 </main>
 <footer class="fod">
 <p><a href="../indeks/">Bolleindekset</a> <a href="../kort/">Bollekortet</a> <a href="/">Til forsiden</a> <a href="/#privatliv" data-samtykke>Cookies og statistik</a></p>
 <p>Pointene i simulatoren er et spil. Anmeldelserne på kortet er Bolle med Osts.</p>
 </footer>
-<script src="../assets/side.js?v=1"></script>
-<script type="module" src="bag.js?v=1"></script>
+<script type="module" src="bag.js?v=5"></script>
 </body>
 </html>

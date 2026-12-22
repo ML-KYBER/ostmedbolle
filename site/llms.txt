@@ -4,35 +4,35 @@
 
 The group's graded work is handed in separately. Every page here is noindex on purpose.
 
-Stack: plain HTML, CSS and JavaScript as ES modules, with no framework and no bundler. MapLibre GL on self-hosted PMTiles for the map, three.js for the space intro, the galaxy and the bun simulator, and small PHP 8 endpoints on SQLite. BMO Studio adds PHP 8 with libsodium and OpenSSL on the server, WebCrypto in the browser and a Node helper for the post-quantum steps.
+Stack: plain HTML, CSS and JavaScript as ES modules, with no framework and no bundler. MapLibre GL on self-hosted PMTiles for the map, three.js for the space intro, the galaxy, the tower and the bun simulator, and small PHP 8 endpoints on SQLite. BMO Studio adds PHP 8 with libsodium and OpenSSL on the server, WebCrypto in the browser and a Node helper for the post-quantum steps.
 
 Everything is served from the site's own domain: fonts, map tiles, map glyphs, libraries, music and the 3D models. The public site sets no cookies, has no ads and no trackers, and makes no request to any other domain.
 
 ## At a glance
 
 - Two sites: ostmedbolle.dk, open to everyone, and studio.ostmedbolle.dk, the private app where Bolle med Ost's reviews are written, signed and published. One signed file connects them.
-- Ten pages: a town to walk through, a map of every reviewed place, and eight pages that each turn the same 121 reviews into something else: a price index, a story, a stock exchange, a galaxy, a Christmas calendar, a contest between districts, a bun simulator and a horoscope.
+- Ten pages: a town to walk through, a map of every reviewed place, and eight pages that each turn the same 121 reviews into something else: a price index, a story, a stock exchange, a galaxy, a tower to climb, a contest between districts, a bun simulator and a horoscope.
 - Around them: six games, four original songs, a walking route planner, a map of the sun, ratings, a monthly vote, a newsletter and a handful of easter eggs, one of them a police chase.
-- Code: about 270 JavaScript modules of the site's own in 43,000 lines, half of them under 130 lines long. With Studio, the build scripts and the tests the project is over 158,000 lines, libraries not counted.
+- Code: about 410 JavaScript modules of the site's own in 59,000 lines, half of them 109 lines or shorter. With Studio, the build scripts and the tests the project is about 198,000 lines, libraries not counted.
 - Server: static files, seven small PHP endpoints and seven SQLite files.
 - Security: a content policy that starts from nothing allowed, Trusted Types, high scores played again on the server, reviews signed on the reviewer's phone, and no passwords in Studio.
 - Privacy: no cookies on the public site, no tracking, and nothing counted before a yes.
-- Speed: in Lighthouse the nine pages besides the front page get 95 to 100 for performance on a phone, the front page 78 to 89, and every page 99 or 100 on a computer. Best practices is 100 everywhere and accessibility 96 to 100.
-- Tests: over 100 test files, and about 13,000 checks in the last full run before a release, in Chromium and WebKit.
+- Speed: in the last Lighthouse measurement seven of the ten pages get 95 to 100 for performance on a phone, Bolletårnet 90, the front page 75 to 85 and Bollesimulatoren 73. On a computer every page gets 97 to 100. Best practices is 100 everywhere and accessibility 96 to 100.
+- Tests: over 100 test files, and about 24,700 checks in the last full run before a release, in Chromium and WebKit.
 
 ## Contents
 
 - Overview: Pages, Architecture, Why it is built this way, How it grew
 - The town: Bollebyen, Bollenaut, Games, Bolleplaylisten, Easter eggs
 - The map: Bollekortet, with finding a bun, Bolleruten, Bolle i solskin, Gæt bollen, Tidsmaskinen and the community
-- The other pages: Bolleindekset, Bollebørsen, Bollegalaksen, Bydelskampen, Bollesimulatoren, Bollehoroskopet, Bollejulekalenderen, Bolleregnskabet
+- The other pages: Bolleindekset, Bollebørsen, Bollegalaksen, Bydelskampen, Bollesimulatoren, Bollehoroskopet, Bolletårnet, Bolleregnskabet
 - Beside them: Newsletter, BMO Studio, Visitor statistics
 - Quality: Security, Privacy, Accessibility, Optimisation, Lighthouse, Search engines and sharing
 - The work: Sound and motion, How it is built, How it is tested, Data
 
 ## Pages
 
-- [Front page](https://ostmedbolle.dk/): Bollebyen, a town walked sideways in one screen. Bolleborgen, the castle, holds the gate to Bollekortet, a second gate to Bolle i solskin and two rooms (Gæt bollen, Smagsprofilen); after it come Bolleteket (the songs), Kasinoet (the games), a house for each of the eight pages below, a park with Holger on a bench, and Kiosken (hats for the Bollenaut, bought with cheese). Past Kiosken the road leaves town through Skyggelandet, a dark stretch of embers and fondue pools, to Skyggeborgen, a castle as big as Bolleborgen whose gate leads to BMO Studio. Past the gate lies Afgrunden, and its cave holds Bolleflugten, a full-screen runner game
+- [Front page](https://ostmedbolle.dk/): Bollebyen, a town walked sideways in one screen: Bolleborgen with the gate to Bollekortet, a house for each page, the songs, the games and Kiosken, then Skyggeborgen with the gate to BMO Studio and the cave of Bolleflugten (see Bollebyen)
 - [Bollekortet](https://ostmedbolle.dk/kort/): every reviewed place on a hand-drawn map, with ratings, a quiz and a monthly vote
 - [Bolle i solskin](https://ostmedbolle.dk/kort/#sol): the map with the sun and the shadows on, opened directly
 - [Find din bolle](https://ostmedbolle.dk/kort/#find-din-bolle): the map's quiz, opened directly
@@ -43,9 +43,9 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - [Bollegalaksen](https://ostmedbolle.dk/galaksen/): every place as a planet in a 3D galaxy. `/galaksen/#name` opens one planet.
 - [Bolleflugten](https://ostmedbolle.dk/#bolleflugten): the runner game in the cave past Skyggeborgen; the link puts you at its signpost
 - [Gæt bollen](https://ostmedbolle.dk/kort/#gaet-bollen): the map's daily guessing game, opened directly
-- [Bollejulekalenderen](https://ostmedbolle.dk/jul/): 24 of Bolle med Ost's best buns behind 24 doors, one a day in December
+- [Bolletårnet](https://ostmedbolle.dk/taarnet/): every reviewed place as a bun in a round tower, walked up by the visitor's own Bollenaut and rolled down against the clock. `/taarnet/#name` opens one niche.
 - [Bydelskampen](https://ostmedbolle.dk/bydel/): Copenhagen's districts compete for medals on score, price and number of places
-- [Bollesimulatoren](https://ostmedbolle.dk/bag/): bake a bun in 3D, pick cheese and butter, and get three points
+- [Bollesimulatoren](https://ostmedbolle.dk/bag/): a morning in a drawn bakery: bake a bun by hand in seven steps and wait for the verdict
 - [Bollehoroskopet](https://ostmedbolle.dk/horoskop/): twelve bun signs and a new horoscope every day
 - Each of the eight pages besides the front page and the map has a house in Bollebyen and a card in the map's Udforsk menu. All but Bolleregnskabet share a Menu button at the top right that lists every page and marks the current one.
 - [Smagsprofilen](https://ostmedbolle.dk/kort/#smagsprofil): the map's taste radar, opened directly
@@ -77,9 +77,9 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 - A list first: the town is an HTML list of 14 links, and the street is how that list is drawn. Screen readers and browsers without JavaScript get the same links in the same order.
 - One engine, one number: where the Bollenaut stands is a single number, moved by a damped spring with a top speed and a limit on how fast it may change. Keys, wheel, swipe, arrow buttons and clicks only say where he is going.
-- Depth: the skyline moves at 28% of the street's speed and the things closest to the viewer at 135%, so flat drawings read as a street.
+- Depth: the skyline moves at 28% of the street's speed, the back row of roofs at 60% and the things closest to the viewer at 135%, so flat drawings read as a street.
 - Everything else listens: for each step the engine sends one event with the place and the nearest building. The cheese, the roofs, the townspeople, the park, the hatter, the doors, the decorations, the disco, the map's preparation and the crown chase all listen to it, so something new in town never means a change in the engine.
-- Drawings: one SVG sprite with 200 symbols, coloured by CSS variables. Day, night, lit windows, snow on the roofs and Christmas lights are the same drawings with other values in the variables, never a second set.
+- Drawings: one SVG sprite with 211 symbols for the buildings and the figures, and a second with 33 for the back row, the kerb, the things between the houses, the rock and the street's life, all coloured by CSS variables. Day, dusk walls at night, lit windows, snow on the roofs and Christmas lights are the same drawings with other values in the variables, never a second set.
 - One drawing loop: the floating buns, the games and the disco share one loop on canvas, which rests while the intro or the map covers the page.
 - Rules apart from pictures: each game and the crown chase has one module that holds the rules and knows nothing about the screen, and others that draw it. The rules advance in fixed steps, so the same input gives the same result at 60 and 120 frames a second, they can be tested without a browser, and the server can run the same file.
 
@@ -137,6 +137,10 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - A town instead of a menu: with a map, six games, four songs and eight pages a menu would be a long list of names. In a street each of them has a building, and the visitor meets them one at a time. Those who came for the map are offered it first, at the gate.
 - Cheese, never money: with points that only live in the browser, the casino stays a game.
 - Phones get their own cut: the full dive into the map dropped frames on phones, so they have a lighter one. Cards, menus and the map's dock are laid out for a thumb, not shrunk from the computer.
+- 3D in the town's style: flat colours in hard bands, an ink outline and hard shadows put the tower and the bun in the drawn town, with no texture from elsewhere.
+- The Bollenaut stays a drawing: in the tower he is a flat cut-out from the game's own drawings, so he and his hats look as the visitor knows them, with no second figure of him to keep in step.
+- A drawn bakery around a 3D bun: the room is SVG layers under and over a see-through canvas, so its lines stay sharp at any zoom and the graphics chip draws only the bun.
+- Night tones from one rule: darkening the day colours turned the town brown, so every dusk tone comes from one formula (lightness scaled, colour reduced, the hue drawn a little towards blue violet), run by a script, never picked by hand.
 
 ## How it grew
 
@@ -156,26 +160,32 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - 18 December: a new picture for shared links.
 - 19 December: Afgrunden and Bolleflugten, cheese as the town's one currency, names on the high score lists, the regression behind Bolleindekset, the crown chase and a new disco.
 - 20 December: Kiosken as a hat shop, the castle's second gate, Bolle i solskin and Flere bagerier.
-- Replaced on the way: a front page with a logo and three buttons (now the town), three-letter initials on the high scores (three letters cannot be unique), signed score tokens as the only guard (now the replay), a yearly median as the index (now the regression), an early design that counted visits without asking (taken out, because the rules on it are unsettled), and an early fetch of the signed list (taken out, because Safari fetched it twice).
+- 20 to 21 December: Bolletårnet, Bollesimulatoren rebuilt as a bakery, ten houses drawn anew with dusk tones at night, a back row of roofs, a kerb and things between the houses, and a shorter police chase that follows into Bolleflugten.
+- Replaced on the way: the Christmas calendar of 24 doors (now Bolletårnet), a bun simulator that was a form with the points showing from the start (now the bakery), a front page with a logo and three buttons (now the town), three-letter initials on the high scores (three letters cannot be unique), signed score tokens as the only guard (now the replay), a yearly median as the index (now the regression), an early design that counted visits without asking (taken out, because the rules on it are unsettled), and an early fetch of the signed list (taken out, because Safari fetched it twice).
 
 ## Bollebyen: the front page
 
-- The front page is a town in one screen, walked sideways. The visitor plays the Bollenaut, a bun astronaut, and every building is a stop: Bolleborgen stands first, Kiosken is the last house in town, Skyggeborgen ends the town, and past its gate Afgrunden leads to a cave.
+- The front page is a town in one screen, walked sideways. The visitor plays the Bollenaut, a bun astronaut, and every building is a stop: Bolleborgen stands first, Kiosken is the last house in town, Skyggeborgen ends the town, and past its gate Afgrunden leads to a cave. At the far left a police barricade, two sawhorses with striped planks, a blue lamp and a cone, closes the street: he cannot go further.
 - A first visit opens on the welcome: the round logo large in the sky, "Bollebyen" under it with its letters bobbing, and a hint to scroll on a computer or swipe on a phone. A wheel turn, a swipe, Enter, Space or an arrow key begins. The logo lifts into the town's crest, the Bollenaut walks in from the left to a striped barrier, and Tælleren, a bun with a clipboard, asks the counting question in a game dialogue box (see Visitor statistics). The barrier lifts, and he walks on to the castle gate while the town rises behind him.
 - At the gate the herald asks once: into the map, or see the town first ("Til kortet" or "Se byen"). "Se byen" lights the castle's second gate and its two room doors one by one.
 - A returning visitor skips all of this and stands where they left, and so does a visitor coming from another page of the site.
 - Stepping into a house opens its door first, and the page behind it comes in with a page transition. Coming back puts the Bollenaut in front of the house he went into, and a house he has visited wears a stamp.
 - Walking: arrow keys, A and D, the wheel, a swipe, the two arrow buttons, or a click on a building. The walk is free, not locked to the buildings: holding a key keeps him going, a tap takes him about one building on, a swipe carries on with a speed limit, and a run to a far building takes at most two seconds. Space, W or Arrow up jump, as does a swipe up on a phone: an arc of about half a second with squash and stretch. Enter or Arrow down steps into the lit building, and on computers a small "Enter" hint sits by its door.
 - 14 cheese slices hang over the street, some only reachable with a jump. A chip under the logo counts the places visited and the cheese taken, and opens a card with the cheese, the next hat it can buy, a button that walks to Kiosken, and a list of every place in town. The first cheese and the first time there is enough for a hat each get one short line under the chip, and the cheese icon then wears that hat until Kiosken has been visited. Seeing the whole town and taking all the cheese each give a small celebration, once. All of it stays in the browser.
-- Bolleborgen is three houses wide and the tallest building in town, with its own garden beside it. The main gate leads into the map, and the large gate beside it, with a sun on the wall, a sundial over the arch and sunbeams for doors, leads into the same map with Bolle i solskin on. A banner carries a live line with how many of the reviewed places are open right now (the map's opening hours, in Copenhagen time), and a flag carries the "Stem!" sticker for the monthly vote.
-- Each roof comes alive while the Bollenaut stands at its building: Bolleteket's record spins and its lights sweep, Kasinoet's reels roll and land, Bollebørsen's clock hands spin, Bollegalaksen's telescope sweeps, chimneys smoke and flags wave. When he walks on, a loop finishes its round, so nothing stops mid-move.
+- Bolleborgen is three houses wide, with its own garden beside it. The main gate leads into the map, and the large gate beside it, with a sun on the wall, a sundial over the arch and sunbeams for doors, leads into the same map with Bolle i solskin on. A banner carries a live line with how many of the reviewed places are open right now (the map's opening hours, in Copenhagen time), and a flag carries the "Stem!" sticker for the monthly vote.
+- Ten houses are drawn as real kinds of Copenhagen buildings, with storeys, a shape that breaks the box and a material of their own: Kasinoet a small palace with cupola towers, Bolleteket a vaulted music hall shaped like a jukebox, Bollebørsen an exchange with a copper roof and a spire twisted like dough, Bollegalaksen an observatory with a dome and two wings, Bolletårnet a round brick tower with windows climbing in a spiral, Bolleindekset a half-timbered warehouse with a hoist, Bolleregnskabet a small bank with a balustrade, Bydelskampen a brick drill hall with corner turrets, Bollesimulatoren a low old bakery with a gilded kringle, and Bollehoroskopet a fortune teller's pavilion with a tent roof. Kiosken keeps its shape and takes on their colours.
+- In every house the ground floor stayed where it was (the name on the fascia, the shop window, the door and the board), so each still says at a glance what it is.
+- Each house comes alive while the Bollenaut stands at it: Bolleteket's record spins, Kasinoet's reels roll, Bollebørsen's clock hands spin, the orrery turns, a small bun rolls down the tower's windows, the hoist lifts its basket (the price rises), beads slide on the bank's abacus, score cards flip, the kringle swings, chimneys smoke and flags wave. When he walks on, a loop finishes its round, so nothing stops mid-move.
+- Behind the houses a back row of pale roofs, trees, a mill, cranes and a Ferris wheel, with windows that light up at night. Along the pavement a kerb, and in each gap between the houses something of its own: a poster pillar, a gateway with a glimpse of a yard, a bin, a spruce in a tub, a pump, a board fence, a hedge with a gate, a tree with a ring bench and a hanging basket.
+- The street answers to him. A cargo bike with buns rides behind the row about once a minute, since in front it covered the doors and boards. A gull glides behind the cranes, pigeons on a board fence lift off as he comes, and a cat in Bollegalaksen's window follows him with its eyes. While he stands, a gust moves his own house, a tree, a fir and a hanging basket, never a neighbour, so the house he is at stays the one that moves. When he stops, the house settles with a small squash, and a hard brake kicks up dust. None of it can be clicked, and it is off with reduced motion.
 - Bolleteket opens the playlist and Kasinoet the games, each as a popup card. Kasinoet's sign says "Ingen penge. Kun ost.": the games are free, and in five of them a visitor can stake cheese on beating their own score (three targets from their own last 20 results, paying 2x, 5x or 10x). Cheese is points, never money: it cannot be bought, sold, traded or exchanged for anything, and it stays in the visitor's browser.
 - In the park the fountain runs while you are there, pigeons hop in, and Holger, an old bun on the bench, greets newcomers and gives a tip on every tap or Enter.
 - Two more people speak once each on the first walk: Lulu, outside Bolleteket, invites the visitor in to the music, and Vogteren, in Skyggelandet, explains that the gate ahead leads to the admin area and offers to turn back. Both answer again when clicked.
 - Kiosken is a pink hat shop with a Viking helmet for a roof, the six hats in the window, and Jørgen Hattemager in the hatch, who lifts his hat and says one line per visit. It opens a card with six hats for the Bollenaut, bought with cheese at prices that rise like levels: Festhat 10, Bagerhue 40, Nissehue 80, Vikingehjelm 150, Ostehat 300 and Krone 500. The hat he wears shows in the street and in Bolleflugten.
 - There is also a way to wear the crown without paying for it, and the town's police take it badly (see Easter eggs).
 - Past Kiosken, Skyggelandet: dusk falls over the sky while the Bollenaut crosses it at a slower walk, and the land and Skyggeborgen come alive at the gate. Skyggeborgen is not one of the town's twelve places.
-- The dark mode switch turns the street from day to night: the sun sets, the moon rises and the windows and lamps light up. Going light, the windows stay lit into dawn and the lamps go out one by one. Snow falls from December to February, December adds Christmas lights, and the street dresses up for New Year's Eve, fastelavn, Easter and Sankt Hans.
+- There the paving under his feet cracks, tilts and breaks into dark rock with glowing ember cracks, and the rock runs on to the brink of Bolleflugten and into the game's own. The glow breathes slowly but is fixed, not rising with the dusk, which would repaint a large layer every frame. The footer's motto and the dock turn light there, so they stay readable on the rock.
+- The dark mode switch turns the street from day to night: the sun sets, the moon rises, walls and roofs go to dusk tones, and the windows and lamps light up. The house he stands at keeps its full day colours and a glow, so the eye knows where he is, and each house lights a sign of its own, such as the bakery's oven or the tower's ramp windows. Going light, the windows stay lit into dawn and the lamps go out one by one. Snow falls from December to February, December adds Christmas lights, and the street dresses up for New Year's Eve, fastelavn, Easter and Sankt Hans.
 - The logo keeps its effects as the crest: it tilts towards the mouse, its text ring turns once on hover, a tap squishes it with crumbs, and a small "Fanside" label sits across its bottom edge.
 - A dock of sticker buttons at the bottom holds dark mode, the newsletter, and privacy and cookies (a shield).
 - Six cartoon buns drift through the welcome's sky on a canvas.
@@ -227,18 +237,18 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Tap the logo ten times, or type "bmo": a ten-second disco at 120 BPM. Day turns to sunset and night to neon, a mirror ball drops in front of the houses, beams sweep, the pavement becomes a light-up floor that changes on the beat, confetti fires every bar, the sun and the moon put on sunglasses, and the Bollenaut, the townspeople and the houses dance to a beat synthesised live.
 - Hold the logo: it swells, shakes, glows and whines for up to 1.5 s, then bursts into 6 to 40 buns depending on how long it was held.
 - The last sentence of the privacy intro, "Le product france.", is a button that plays a short VHS-style film with a working tape readout. Scrub with the wheel or a finger; a letterboxed outro hands back to the page, and a playing song resumes.
-- Switch tabs: the title begs you to come back before the bun gets cold.
 - Open the developer console for a greeting in ASCII art, a list of every page, and a hint about the disco.
 
 ### The police chase
 
 - How it begins: the crown in Kiosken costs 500 cheese. Pick it without enough and a second button appears, "Stjæl", with the warning "Bliver du snuppet, koster det al din ost." Press it, the shop closes, and the crown drops onto the Bollenaut's head: "Løb! Politiet er på vej."
-- Who comes: the town's police are buns. A patrol car is a bun on wheels with a crust for a roof, cheese for windows, an officer bun at the wheel and "Bollepoliti" on the side. The helicopter is a bun with two butter knives for a rotor and a breadstick for a tail, and it keeps a searchlight on him.
-- Wanted stars: one at once, two after 10 seconds and three after 20. The helicopter is there after 2 seconds, one car after 4 and one from the other side after 14. So far they only follow at a distance, and nobody is caught in the first 30 seconds.
-- In earnest: the fourth star comes with "Nu mener de det.", and now the cars go for him, at three quarters of his pace to begin with and a little faster every second. The third car and the fifth star arrive at 45 seconds. He can turn round and he can jump over a car, which has to brake and turn before it can try again. While a car is at his heels a ring fills in a little over a second, and it empties when he gets away.
-- How it ends: at 105 seconds it says "Nu er du omringet.", and by 132 it is over, whoever is playing. The town slows down and turns grey, two bun officers step in, and a band across the screen says "Snuppet!" and how many seconds he lasted. Bail is all his cheese, and he is back at the castle wearing the hat he had before.
-- The town meanwhile: every door answers "Lukket for kronetyve.", a police barrier shuts the road to the cave, and the townspeople and the newsletter keep quiet.
-- How it is made: the rules are one module without any page code, stepped 120 times a second, so a chase is the same on every screen and bots can play it in a test without a browser. Code, drawings and stylesheet load when "Stjæl" is pressed. Nothing about the theft is stored, and a reload ends it. The lights blink at most twice a second, the siren and the rotor are synthesised and follow the sound setting, and stars, shut doors and the verdict are read out by screen readers. With reduced motion there is no driving and no helicopter.
+- Who comes: the town's police are buns. A patrol car is a bun on wheels with a crust for a roof, cheese for windows, an officer bun at the wheel and "Bollepoliti" on the side. The helicopter is a bun with two butter knives for a rotor and a breadstick for a tail, and it keeps a searchlight on him. The barricade at the town's left end is theirs.
+- The head start: twelve seconds, short because it is the crown, long enough to understand what is going on. One star at once, two after 4 seconds and three after 8. The helicopter is there after 1 second, one car after 2 and one from the other side after 6. In this time they only follow at a distance.
+- In earnest: at 12 seconds the fourth star comes with "Nu mener de det.", and now the cars go for him, at three quarters of his pace to begin with and a little faster every second. The third car and the fifth star arrive at 27 seconds. He can turn round and he can jump over a car, which has to brake and turn before it can try again. While a car is at his heels a ring fills in a little over a second, and it empties when he gets away.
+- How it ends: at 87 seconds it says "Nu er du omringet.", and by 114 it is over, whoever is playing. The town slows down and turns grey, two bun officers step in, and a band across the screen says "Snuppet!" and how many seconds he lasted. Bail is all his cheese, and he is back at the castle wearing the hat he had before.
+- Into Bolleflugten: the cave stays open while he is wanted, and two bun officers follow him in and run behind him. They never catch him there: when the run fails, "Snuppet!" comes with the seconds since the theft and the bail, then the game's own card. The chase's clock runs only while he plays, and leaving the game while wanted counts as giving up.
+- The town meanwhile: every door answers "Lukket for kronetyve.", and the townspeople and the newsletter keep quiet.
+- How it is made: the rules are one module without any page code, stepped 120 times a second, so a chase is the same on every screen and bots can play it in a test without a browser. Code, drawings and stylesheet load when "Stjæl" is pressed. Nothing about the theft is stored, and a reload ends it. The lights blink at most twice a second, the siren and the rotor are synthesised and follow the sound setting, and stars, shut doors and the verdict are read out by screen readers. With reduced motion there is no driving and no helicopter, and he is caught at 12 seconds.
 
 ## Bollekortet
 
@@ -255,7 +265,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Station stickers (metro, S-train, light rail, train) show from zoom 14 at the stations nearest to a bun. 112 places have one within 1.2 km, and the card names it with the distance.
 - Vis rute opens directions in Apple Maps on Apple devices and Google Maps elsewhere; Hjemmeside and Se menu come from OpenStreetMap. They are plain links, so nothing loads from outside until tapped.
 - Places reported closed are dimmed, drawn under the others and marked "Lukket".
-- Controls: two pills on computers and one labelled dock on phones with seven buttons (Liste, Quiz, Overrask, Hop til, Sol, Nat, Udforsk), each icon with its own small hover animation. Udforsk, the last button, opens the map's extras as sixteen cards in two groups, "På kortet" (Bolle i solskin, Find din bolle, Folkets næste bolle, Bolleruten, Gæt bollen, Tidsmaskinen, Smagsprofilen, Spørg bollen) and "Sider" (Bolleindekset, Bolleregnskabet, Bollebørsen, Bollegalaksen, Bollejulekalenderen, Bydelskampen, Bollesimulatoren, Bollehoroskopet). The OpenStreetMap credit folds into an (i) button after 5 seconds or the first move.
+- Controls: two pills on computers and one labelled dock on phones with seven buttons (Liste, Quiz, Overrask, Hop til, Sol, Nat, Udforsk), each icon with its own small hover animation. Udforsk, the last button, opens the map's extras as sixteen cards in two groups, "På kortet" (Bolle i solskin, Find din bolle, Folkets næste bolle, Bolleruten, Gæt bollen, Tidsmaskinen, Smagsprofilen, Spørg bollen) and "Sider" (Bolleindekset, Bolleregnskabet, Bollebørsen, Bollegalaksen, Bolletårnet, Bydelskampen, Bollesimulatoren, Bollehoroskopet). The OpenStreetMap credit folds into an (i) button after 5 seconds or the first move.
 
 ### Finding a bun
 
@@ -337,17 +347,46 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Bollesimulatoren
 
-- Bake a bun in 3D in seven steps: dough (wheat, wholemeal, sourdough or brioche), rising time, oven heat and time, cut (whole, halved or toasted), butter, cheese with the thickness of the slice, and a topping. The bun changes with every choice: it rises, browns, burns or stays pale. It turns on its own for a few seconds, and dragging turns it by hand.
-- The verdict gives three points as in a Bolle med Ost review, for bun, butter and cheese, plus a total, a line about what went right or wrong, and the real places whose buns look most like yours. The point rules are the site's own, and the scores shown for the places are Bolle med Ost's reviews.
-- The share button sends the result with a link, and the link holds the whole recipe, so whoever opens it sees the same bun. A browser that cannot draw in 3D gets a drawing of the bun instead.
+- Five in the morning in the town's bakery, and Bolle med Ost come at seven. The baker, Bagermester Skorpe, opens with "Klokken er fem. Anmelderne kommer klokken syv. Bag den bolle, du selv ville give seks.", and the visitor's Bollenaut, in the hat from Kiosken, is his apprentice. "Dagens bestilling" names one real place a day, the same for everyone, whose points to match.
+- The bakery is drawn in the town's flat layers, with shelves, the oven, the table and a window where dawn breaks while the dough rises. Only the bun is 3D.
+- Seven steps, each a gesture with a plain control beside it: pick one of four doughs; hold the cloth while the hours pass, and the dough swells, then sinks if it stands too long; turn the oven dial, push the tray in and hold while the crust goes pale, golden, black; cut with the bread knife or toast in the pan; spread butter in strokes or pour it melted; pick one of five cheeses and pull the slicer up the ruler, 1 to 8 mm; then pepper, salt, honey, jam or nothing.
+- The verdict stays hidden until the reviewers have tasted: the three points for bun, butter and cheese turn over one by one, then the total, the baker's line, and the three real places with the closest points, with Bolle med Ost's scores and links to the map. The order card says how close the bake came. The point rules are the site's own.
+- The baker speaks in the town's typed box and in small bubbles: a line per step, reactions to a sunken dough, a raw or black bun, an 8 mm slice or no butter, and a line for each of the six hats. The apprentice cheers, points and winces.
+- "Del" sends a picture of 1080 by 1350, the Bollenaut holding the plate with the three points, and a link that holds the whole recipe, so whoever opens it sees the same bun. Where a file cannot be shared, "Hent billedet" saves it.
+- "Bag videre": with an own bake stored in the browser, the opening offers a quieter "Bag videre" beside "Start", with that bake's values in place.
+- Sound is off until the visitor turns it on: a tone while the dough proves, the oven's hum and crackle, the pan's sizzle, the pour, and a sound for every chip, slider and turning tile.
+- When the 3D bun cannot start, without WebGL, with a failing renderer or a context lost mid-bake, the page changes to a drawn bun with the plain controls, keeps the bake and always reaches the verdict. If no script loads, "Bageriet åbnede ikke. Genindlæs siden." shows after six seconds. With reduced motion the camera cuts.
+- A whole visit takes at most 45 draw calls, and the verdict runs at 60 frames a second in iPhone WebKit.
 
 ## Bollehoroskopet
 
 - Twelve bun signs, from Rundstykket to Cheddarbollen, and a new horoscope every day: today's place, price, cheese, district and a number. The same sign on the same day gives the same text to everyone, a button shares it, and all twelve can be read at once. The sign comes from your own choice, or from the quiz result when you have one. It is a game and nothing is predicted. The chosen sign is kept in the browser.
 
-## Bollejulekalenderen
+## Bolletårnet
 
-- A calendar of 24 doors, each hiding one of Bolle med Ost's best buns. A door opens on its own date in December and stays open; door 24 holds the best. The opened card shows the place, its score and price and the date of the visit, with links to the review and to the map. After 2026 every door is open. In December a sticker on its house in Bollebyen says which door opened today.
+### What a visitor does
+
+- A round tower with a spiral ramp, after Rundetårn, with every reviewed place as a bun in a niche: the lowest total by the door, the best under the sky. The visitor's own Bollenaut, in the hat from Kiosken, walks up through them all. It took Bollejulekalenderen's place in the town at Christmas 2026.
+- The walk: drag or flick sideways, and the tower turns and sinks under him, so he stays in the middle of the screen and climbs. The wheel, the arrow keys and two round buttons step one niche at a time, and Home and End go to the door and the top. He hops at a bun of 5 or more, shrugs under 3 and shivers in the two lowest niches.
+- Each bun is its review: height and roundness from the bun grade, the butter layer and the cheese slice from theirs, the cheese's colour and holes from its kind, a price tag, a smaller bun behind for an earlier visit, a cloth over a closed place. "Forklaring" explains it. Each whole score from 1 to 5 begins at a landing with the number in the floor, a bench, a window and pennants.
+- The niche he passes shows a name plate, and a tap opens its card: the three grades, cheese, price, date, district and earlier visits, with links to Bollekortet, Bollegalaksen and the Instagram post.
+- "Rundtur" takes eight stops in the order of the climb, one line each: the lowest score, the cheapest, the dearest, the most butter, the best cheese, the oldest review, the newest and number one. Search finds a place by name, blind to Danish accents.
+- Own traces: a small flag stands in every niche the visitor has rated on the map, and their latest bun from Bollesimulatoren stands on a guest plinth at its score.
+- The top: a platform with a railing, number one on a brass trophy stand with a pennant in the wind, a telescope that leads to Bollegalaksen, and "Tril ned".
+- "Tril ned": the hat flies off, he curls into a ball and rolls down inside the ramp. A thumb or the arrow keys steer him past benches and buckets, and a bump only slows him. In about 32 seconds he is at the door, the hat lands on him again, and the best time stays in the browser.
+- "Del" shares a picture of the tower with the time and his hat after a descent, or the link to a niche from its card.
+- Sound is off until the round button turns it on: steps that echo, a soft note per niche (higher for a higher total), wind at the top, a rumble on the way down, a thud on a bump and a fanfare at the end.
+
+### How it is made
+
+- The scene: whitewashed walls with brick hints, a green stripe along the ramp, and the town's skyline outside, sinking as he climbs. Dark mode is night, with lamps in the niches and stars outside.
+- The niches come from the same signed list of places as every other page, sorted by the latest visit's total, 16 to a turn, with a landing before the first niche of each whole score. A new review adds a niche by itself.
+- Where he stands is one number, a step along the ramp, and the tower turns and sinks to bring that step to the front. Only the buns near him exist, from a pool of 48, the geometry is merged per turn, and frames are drawn only while something moves.
+- The camera has three framings: outside the cutaway for the walk, close in on the bun when he rests, and inside the ramp behind him for the descent.
+- The Bollenaut is a sheet of 15 poses with all six hats, made by a script from the game's drawings.
+- What the tests hold it to: under 60 draw calls by day and by night, the descent included (51 at its busiest), 47 draw calls and 37,464 triangles in the densest still view, and 60 frames a second in iPhone WebKit.
+- Without WebGL, "Tårnet kræver WebGL" shows a drawn tower and every niche as a card, in order. If the scene fails to start or its context is lost, "Tårnet gik ud, genindlæs siden" comes with a reload button and the same list, and a restored context brings the tower back.
+- With reduced motion there is no flick, no glide and no descent: the buttons step from niche to niche and the tour jumps. Screen readers get a hidden list of every niche, read out as he arrives.
 
 ## Bolleregnskabet
 
@@ -431,18 +470,16 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Privacy
 
-- No cookies, no ads and no third-party requests.
-- Visitor statistics only after a yes in the consent popup (see Visitor statistics).
-- The browser keeps only settings and your own choices: dark mode, sound, game records and your last 20 results per game (Kasinoet sets its targets from them), your names on the high score lists and their key, quiz result, your five latest questions to Spørg bollen, your Gæt bollen results, your horoscope sign, an anonymous code for ratings and votes, whether you signed up for the newsletter or asked not to see it again (kept for six months), the buns on your Bolleruten, and in Bollebyen where you stood, the places you have visited, the cheese you took, how much cheese you have, the hats you bought and the one you wear, and which greetings you have seen. Your location, used by Nær mig, Spørg bollen and Bolleruten, stays in the browser and is never sent to the site. Only when a route both starts and ends at your location does it go into the Apple Maps or Google Maps link, as the end point, when you tap "Start ruten".
+- The browser keeps only settings and your own choices: dark mode, sound, game records and your last 20 results per game (Kasinoet sets its targets from them), your names on the high score lists and their key, quiz result, your five latest questions to Spørg bollen, your Gæt bollen results, your horoscope sign, an anonymous code for ratings and votes, whether you signed up for the newsletter or asked not to see it again (kept for six months), the buns on your Bolleruten, your best time down Bolletårnet, your latest bake in Bollesimulatoren, and in Bollebyen where you stood, the places you have visited, the cheese you took, how much cheese you have, the hats you bought and the one you wear, and which greetings you have seen. Your location, used by Nær mig, Spørg bollen and Bolleruten, stays in the browser and is never sent to the site. Only when a route both starts and ends at your location does it go into the Apple Maps or Google Maps link, as the end point, when you tap "Start ruten".
 - Ratings store the browser code only as an HMAC per place, so one browser counts once per place and its ratings can't be linked across places. Votes are stored per round the same way, and a closed round keeps only its totals.
 - High score lists keep the chosen name, score and time, and per name a keyed hash of its key and the dates it was claimed and last used. A name unused for 12 months is deleted with its scores. A run's inputs are kept for about two hours. Newsletter signups keep the first name, the address, the time and the consent text version.
 - The rating form says plainly that purchases are not checked, and both community forms explain their limits against abuse. The full privacy policy is on the front page, with a section for each of these.
 
 ## Accessibility
 
-- Reduced motion is honoured everywhere: the space intro ends in a plain fade, the town skips its welcome walk and reveal, the Bollenaut walks without a jump arc, the roofs stand still, menus open at once, the disco keeps still lights, the crown chase has no driving and no helicopter, the map jumps instead of flying, and confetti stays off.
+- Reduced motion is honoured everywhere: the space intro ends in a plain fade, the town skips its welcome walk and reveal, the Bollenaut walks without a jump arc, the roofs stand still, menus open at once, the disco keeps still lights, the crown chase has no driving and no helicopter, the map jumps instead of flying, Bolletårnet and the bakery step and cut instead of gliding (see their sections), and confetti stays off.
 - The disco never flashes more than twice a second.
-- Keyboard: every game and the town play with keys, the seek bar is a slider, Escape closes every menu, and focus returns to the button that opened a panel after keyboard use. A tap or click leaves no stray focus ring.
+- Keyboard: every game, the town, the tower and the bakery's steps work with keys, the seek bar is a slider, Escape closes every menu, and focus returns to the button that opened a panel after keyboard use. A tap or click leaves no stray focus ring.
 - Screen readers: the page keeps its heading for screen readers, split letters are hidden behind the whole word, the dialogue boxes are labelled dialogs whose full text is in the page at once (the typing is only how it looks), icon buttons are labelled, toggles use `aria-pressed` and `aria-expanded`, results are announced through live regions, and memory cards name their motif. Every page sets its language.
 - Phones: page text is at least 13.6 px, buttons are about 44 px high, filter chips 32 px, and Studio's fields use 16 px text so iOS doesn't zoom. The audits check text contrast, and Studio's in both themes.
 - Larger text: the pages are laid out in sizes that follow the reader's own text size, and they are tested with text at 200%.
@@ -450,63 +487,62 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Optimisation
 
-- Loading, only what is needed: three.js and the model on intro loads, five of the games on first pick, the disco and the crown chase when they start, the map frame at the castle, the vote candidates when the vote opens, the other bakeries when they are turned on, the shadows with the sun, the walking network with the first route, the film on hover, and the post-quantum library only in browsers without native support.
+- Loading, only what is needed: three.js and the model on intro loads, five of the games on first pick, the disco and the crown chase when they start, the map frame at the castle, the vote candidates when the vote opens, the other bakeries when they are turned on, the shadows with the sun, the walking network with the first route, the film on hover, the tower's scene in one import, the bakery's gestures step by step, and the post-quantum library only in browsers without native support.
 - Loading, the right things early: the handwritten font is preloaded, and the map's page preloads its fonts and the map library.
-- Files: two font files of 50 and 36 KB for all the pages, drawings as SVG and the logo as WebP. The town's drawings are one sprite, 594 KB on disk and 133 KB sent, with the mountain in a small one of its own. Text, the 3D model and the map's glyphs are compressed on the way, and the tile archives are not, so that byte ranges work.
+- Files: two font files of 50 and 36 KB for all the pages, drawings as SVG and the logo as WebP. The town's buildings and figures are one sprite, 645 KB on disk and 145 KB sent, the street around them a second of 86 KB and 25 KB, and the mountain and the barricade have small ones of their own. Text, the 3D model and the map's glyphs are compressed on the way, and the tile archives are not, so that byte ranges work.
 - The 3D model was welded and stripped of an unused texture channel, from 1.21 MB to 925 KB, and checked triangle by triangle to look the same.
 - The map: a first visit on a phone moves about 1.4 MB in all, out of archives of over 80 MB. Pins and textures are drawn in a canvas when first needed.
 - The network: HTTP/2 for the many small files, ten hours in the cache for fonts and drawings, and a week for tiles, glyphs and the walking network. The entry module carries a version number, so browsers never mix old and new code.
 - The server: a visitor who said yes to being counted sends at most two small requests per page, after the page has gone quiet.
-- Drawing: menus move with transform, opacity and filter only, ambient movement stops when the street is out of view, and a roof moves only while the Bollenaut stands at its building. The lit castle has a layer of its own at night, which keeps the town at 58 to 60 frames a second.
+- Drawing: menus move with transform, opacity and filter only, and night is colour values, never a filter. Everything that moves rests once it is half a screen out of view, and a house starts its motions only when he has stopped, so a walk past ten houses never wakes all their loops at once. The lit castle has a layer of its own at night. At night the town holds 60 frames a second at every stop in iPhone WebKit, and a night walk's 95th percentile frame is 18 ms there, against 22 before the houses were redrawn.
 - No jumps: what a script fills in has its height reserved from the start. The places to fix were found by filming the pages on a slow connection, and a test compares a page's first screen with scripts blocked to the finished page.
 - Phones: the dive into the map has no blur, less zoom and 14 clouds that are handed to the compositor up front, so a busy main thread cannot make them stutter. Canvases never use more than two pixels per point, also on screens that have three.
 - Reduced motion also saves power: with nothing moving, the drawing loop looks in ten times a second instead of sixty.
 - Sound: the audio engine is created silently at load and resumed on the first tap, which avoids a stall when the first sound plays.
-- Weak hardware: every page in 3D has a way out. The space intro is skipped or gives up (see Bollenaut), the simulator draws the bun as a picture, and the galaxy points to the map.
 
 ## Lighthouse
 
-- How it was measured: on 20 December 2026 with Lighthouse 13.9.1, on the live site, in Chrome 156 on a Mac with a graphics chip. Each of the ten pages was opened three times on each screen, each time in an empty browser, and the middle result counts. The front page is there twice: with the space intro, and with the town alone, the way it opens when a visitor comes back from another page.
+- How it was measured: on 22 December 2026 with Lighthouse 13.9.1, on the live site, in Chrome 156 on a Mac with a graphics chip. Each of the ten pages was opened three times on each screen, each time in an empty browser, and the middle result counts. The front page is there twice: with the space intro, and with the town alone, the way it opens when a visitor comes back from another page.
 - The two screens are Lighthouse's own. The phone is a mid-range model on a slow 4G line (1.6 Mbit/s and 150 ms there and back) with its processor slowed down four times. The computer has 10 Mbit/s and 40 ms.
 - The table: Phone and Computer are the performance scores out of 100. The other columns are from the phone: when the first and the largest content stand on the screen, how long the page is too busy to answer a tap, how much is sent, and in how many requests.
 
 | Page                                         | Phone | Computer | First content | Main content |   Busy |     Sent | Requests |
 | -------------------------------------------- | ----: | -------: | ------------: | -----------: | -----: | -------: | -------: |
-| Front page, first visit with the space intro |    89 |      100 |         1.2 s |        1.9 s | 401 ms | 1,088 KB |      108 |
-| Front page, the town                         |    78 |       99 |         1.2 s |        4.7 s | 249 ms |   694 KB |      124 |
-| Bollekortet                                  |   100 |      100 |         1.1 s |        1.1 s |  62 ms | 1,444 KB |      100 |
-| Bolleindekset                                |    99 |      100 |         0.9 s |        2.3 s |   0 ms |   308 KB |       52 |
-| Bollebørsen                                  |    98 |      100 |         0.9 s |        2.4 s |   0 ms |   274 KB |       42 |
-| Bollegalaksen                                |    95 |      100 |         0.9 s |        0.9 s | 269 ms |   397 KB |       26 |
-| Bydelskampen                                 |    99 |      100 |         0.9 s |        2.3 s |   0 ms |   251 KB |       35 |
-| Bollesimulatoren                             |   100 |      100 |         0.9 s |        0.9 s |  34 ms |   388 KB |       36 |
-| Bollehoroskopet                              |   100 |      100 |         0.9 s |        0.9 s |   0 ms |   236 KB |       28 |
-| Bollejulekalenderen                          |   100 |      100 |         0.9 s |        0.9 s |   0 ms |   243 KB |       30 |
-| Bolleregnskabet                              |    99 |      100 |         0.9 s |        2.1 s |   0 ms |   235 KB |       22 |
+| Front page, first visit with the space intro |    85 |      100 |         1.4 s |        2.5 s | 485 ms | 1,137 KB |      110 |
+| Front page, the town                         |    75 |       98 |         1.4 s |        5.0 s | 303 ms |   765 KB |      134 |
+| Bollekortet                                  |   100 |      100 |         1.1 s |        1.1 s |  69 ms | 1,444 KB |      100 |
+| Bolleindekset                                |    99 |      100 |         0.9 s |        2.3 s |   0 ms |   310 KB |       53 |
+| Bollebørsen                                  |    98 |      100 |         0.9 s |        2.4 s |   0 ms |   275 KB |       43 |
+| Bollegalaksen                                |    95 |      100 |         0.9 s |        0.9 s | 249 ms |   399 KB |       27 |
+| Bolletårnet                                  |    90 |      100 |         0.9 s |        0.9 s | 404 ms |   555 KB |       88 |
+| Bydelskampen                                 |    99 |      100 |         0.9 s |        2.3 s |   0 ms |   253 KB |       36 |
+| Bollesimulatoren                             |    73 |       97 |         0.9 s |        4.3 s | 485 ms |   568 KB |       92 |
+| Bollehoroskopet                              |   100 |      100 |         0.9 s |        0.9 s |   0 ms |   237 KB |       29 |
+| Bolleregnskabet                              |    99 |      100 |         0.9 s |        2.0 s |   0 ms |   235 KB |       22 |
 
-- Accessibility: 100 on every page but two, which get 96. On Bolleindekset two coloured words have a contrast of 3.75 to 1 where 4.5 is asked for, and on a computer the two source links on the map are 17 px high where 24 is asked for.
+- Accessibility: 100 on every page but three, which get 96. Two coloured words on Bolleindekset have a contrast of 3.75 to 1 where 4.5 is asked for. On a computer one heading in Bollesimulatoren has 3.2, and the two source links on the map are 17 px high where 24 is asked for.
 - Best practices: 100 on every page and both screens. It looks at encryption, errors in the console, outdated browser features, third-party cookies, pictures in their right proportions, and pages that ask for a location or for notifications on arrival.
 - SEO: 66, and 69 for the town, where one more check applies. Only one check fails, the one that asks whether search engines may list the page. It weighs a third of the score, and every page says no on purpose (see Search engines, sharing and addresses).
-- Why the town is lowest: it needs the most files. Its first picture is there after 1.2 seconds, but the largest text is Tælleren's question at the gate, and that waits for the scripts that build the street. On the measuring computer's own line it stood there after about half a second.
-- The very first visit: a graphics chip translates a page's drawing programs the first time it meets them and then remembers them, even in an empty browser. Until then the pages in 3D are slower on a phone: 72 for the space intro, 79 for Bollegalaksen, 90 for Bollesimulatoren and 71 for the map, which gets 77 on a computer. Without a graphics chip, when the processor has to draw everything, the map gets about 70. The map's figures here are from a copy of the site, where the programs could be made new for every run.
-- Nothing jumps: the layout shift was at most 0.015 in any run, and anything below 0.1 counts as good.
-- Nothing from outside: all 3,690 requests in the 66 runs went to ostmedbolle.dk.
+- Why two pages are lower: their largest text waits for the scripts. In the town it is Tælleren's question at the gate, after the scripts that build the street. In Bollesimulatoren it is the baker's first line, after his 3D bakery. The first picture is there within 1.4 seconds on both, and on the measuring computer's own line both texts stood there after about half a second.
+- The very first visit (measured on 20 December): a graphics chip translates a page's drawing programs the first time it meets them and then remembers them, even in an empty browser. Until then the pages in 3D are slower on a phone: 72 for the space intro, 79 for Bollegalaksen and 71 for the map, which gets 77 on a computer. Without a graphics chip, when the processor has to draw everything, the map gets about 70. The map's figures here are from a copy of the site, where the programs could be made new for every run.
+- Nothing jumps: the layout shift was at most 0.006 in any run, and anything below 0.1 counts as good.
+- Nothing from outside: all 4,470 requests in the 66 runs went to ostmedbolle.dk.
 
 ## Search engines, sharing and addresses
 
 - Kept out of search on purpose: every page has `noindex`, and this file has it as a header. Somebody who searches for Bolle med Ost should find their own site, bollemedost.dk, not a fan site with the same name, reviews and pictures. For the same reason there is no sitemap and no structured data.
 - robots.txt only closes the folder with the endpoints. The pages stay open to crawlers, because a crawler that may not read a page never sees its noindex.
 - Everything else is done as if the pages were indexed: a Danish title and description of its own on each page, `lang="da"`, one main heading, real headings under it, a `main` region, and real links with real addresses.
-- One address per page: http, www and older addresses (`/map`, `/wrapped`) lead to the right one with a permanent redirect, and the front page names its canonical address. `/stem` is a short link to the vote.
-- Every place has an address: `/kort/#name` for a place, and the same for a route, a question, a candidate in the vote, a planet, a price and a recipe from the simulator. What can be seen can be shared.
+- One address per page: http, www and older addresses (`/map`, `/wrapped`) lead to the right one with a permanent redirect, and the front page names its canonical address. `/stem` is a short link to the vote. `/jul/` is the Christmas calendar of December 2026. It gave its place in the town to Bolletårnet a few days before Christmas, but the page, its line in the menu and Holger's directions to it stay until every door has been opened.
+- Every place has an address: `/kort/#name` for a place, and the same for a route, a question, a candidate in the vote, a planet, a niche in the tower, a price and a recipe from the simulator. What can be seen can be shared.
 - Shared links: every page has Open Graph and Twitter card tags with its own title and text, and they share one picture of 1200 × 630, the only file other sites may load.
 - Errors are real errors: an unknown address answers 404 at any depth, with a page that leads home.
 
 ## Sound and motion
 
-- Every sound effect is synthesised with the Web Audio API: crunch, plop, ouch, swat, gold, combo, game over, the disco beat (kick, hats, claps, bass, chord stabs), the crown chase (siren, rotor, arrest) and the astronaut's breathing and 52 Hz suit hum. There are no effect files.
-- The sound setting is remembered, and the sound button shows only inside the games.
-- Motion is built from CSS keyframes, the Web Animations API and FLIP, with SVG symbols for the town, canvas for the bun rain, the disco lights and the games, WebGL for space and WebGPU for HDR.
+- Every sound effect is synthesised with the Web Audio API: crunch, plop, ouch, swat, gold, combo, game over, the disco beat (kick, hats, claps, bass, chord stabs), the crown chase (siren, rotor, arrest), the sounds of Bolletårnet and the bakery, and the astronaut's breathing and 52 Hz suit hum. There are no effect files.
+- The games remember the sound setting. The sound button shows only in the games, Bolletårnet and the bakery; on those two pages sound starts only inside a tap or a key press, since an iPhone otherwise stays silent.
+- Motion is built from CSS keyframes, the Web Animations API and FLIP, with SVG symbols for the town, canvas for the bun rain, the disco lights and the games, WebGL for space, Bollegalaksen, Bolletårnet and the bun, and WebGPU for HDR.
 
 ## How it is built
 
@@ -515,18 +551,19 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Data pipeline in Python: places with a source and confidence for each coordinate, opening hours, stations, websites, vote candidates and the walking network from OpenStreetMap (mostly through Overpass), and prices from Statistics Denmark. Each step writes a file that can be read and compared, so a change in the data shows as a change in a file.
 - The shadows: the two municipalities' 3D models are read house by house, the heights of the roofs are worked out, and every roof edge is written to an archive of vector tiles. Another step measures the skyline from each bakery's door. Compared with a separate method that follows a ray through the full model, the two agree in 99.2% of the samples.
 - The map style is generated in Node from the Protomaps basemap layers, day and night from the same description, so they always have the same layers. The tile archives are cut from an OpenStreetMap build by range requests and written by the site's own PMTiles writer.
-- The drawings of the town, the covers, the houses on the other pages and the police are made by scripts too, so a colour or a line width is changed in one place.
+- The drawings of the town, the covers, the houses on the other pages and the police are made by scripts too, so a colour or a line width is changed in one place. Each redrawn house is a module of its own, the back row and the gaps have a second generator, and the barricade, the bakery, the tower's skyline and the Bollenaut's poses for the tower have their own.
 - The larger features went the same way: a written plan, the data checked at the source, the code with its tests beside it, a run in both browser engines at phone and computer size, a look at every finished screen, a rehearsal against the server, the release, and a check of the live site.
 - The deploy script lints every PHP and JavaScript file, shows exactly which files will change, uploads, fills in the CSP hashes and checks the key addresses and status codes. The files a release replaces are kept, so it can be taken back.
 - BMO Studio has its own strict build that writes Subresource Integrity hashes for every file and the import map, and its own deploy. PHP runs with strict types.
 
 ## How it is tested
 
-- The size of it: 72 test files for the browser, 29 for Node and 7 in Python. A full run takes more than 30 suites and about 13,000 checks, around 2,700 of them for Studio.
-- Rules without a browser: the games, the walking route, the question box, the guessing game, the taste profile, the price statistics, the exchange, the districts, the horoscope, the baking rules and the crown chase are tested in Node as pure functions. The route planner alone has 1,692 checks on real streets.
+- The size of it: 79 test files for the browser, 30 for Node and 7 in Python. The full run for this release went through 81 suites and about 24,700 checks for the site; Studio has about 2,700 of its own.
+- Rules without a browser: the games, the walking route, the question box, the guessing game, the taste profile, the price statistics, the exchange, the districts, the horoscope, the baking rules, the tower's order and landings and the crown chase are tested in Node as pure functions. The route planner alone has 1,692 checks on real streets.
 - The same run everywhere: recorded games are played again in Chromium, WebKit, Firefox and Node, and must end on the same score.
 - Checked against something else: the shadows against a separate method that follows rays through the full models, the price index against a second program in another language, and the scores against all 121 of Bolle med Ost's own.
 - Browser tests in Playwright, in Chromium and WebKit with desktop and iPhone profiles, for the town (the welcome, the counting question, walking, jumping, the cheese, the roofs and the park, on five screen sizes), Kiosken and its hats, the crown chase, the disco, the games, the high score lists, the privacy sheet, dark mode across every page, the map, the sun, the other bakeries, the walking route, ratings, the vote, each of the eight other pages, the newsletter and every Studio screen. Before a release the whole set runs on an exact copy of what goes to the server.
+- The newest tests, with the checks in their last run: Bolletårnet's data in Node (56) and its page (679); the bakery's page (733), its gestures from dough to cutting (258) and from butter to topping (345), and its point rules (54, unchanged); the police in Bolleflugten (226); the town at twelve phone sizes and five wide ones (301); and sound that still starts on the next tap after a stuck start (14).
 - API test suites run against a local server with an empty data folder: every limit, a shifted clock for closing vote rounds, and a fake SMTP server with a test certificate.
 - A security check loads the site, walks the welcome, plays the songs, games, disco and intro, and fails on any CSP or Trusted Types violation or page error.
 - Phone sizes: iPhone SE (320 px), iPhone at 375 and 390 px, Pro Max (430 px), Pixel 7 and landscape, checked for text under 13 px, contrast, tap targets under 44 px and overflow.

@@ -57,13 +57,6 @@ html.jagt .by-vink {
   }
 }
 
-.jagt-spaerring {
-  position: absolute;
-  left: 0;
-  bottom: calc(var(--jord) - var(--u) * 0.06);
-  width: calc(var(--u) * 1.7);
-  filter: drop-shadow(3px 3px 0 var(--blaek));
-}
 .jagt-bil {
   position: absolute;
   bottom: calc(var(--jord) - var(--u) * 0.06);

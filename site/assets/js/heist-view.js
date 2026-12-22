@@ -1,3 +1,5 @@
+import { COPTER as COPTER_AT } from './heist-chase.js';
+
 const SVG = 'http://www.w3.org/2000/svg';
 const CAR = 1.84;
 const COPTER = 2.8;
@@ -52,8 +54,6 @@ export function createView({ section, strip, walker, sprite, still }) {
   const hud = make('div', 'jagt-hud');
   world.setAttribute('aria-hidden', 'true');
   hud.setAttribute('aria-hidden', 'true');
-  const barrier = picture(sprite, 'spaerring', [160, 110], 'jagt-spaerring');
-  world.append(barrier);
 
   const top = make('div', 'jagt-top');
   const row = make('div', 'jagt-stjerner');
@@ -110,10 +110,6 @@ export function createView({ section, strip, walker, sprite, still }) {
     }
     world.hidden = false;
     return size;
-  };
-
-  const block = high => {
-    barrier.style.transform = `translate3d(${(size.home + high + size.unit * 0.45).toFixed(1)}px,0,0)`;
   };
 
   const addCar = () => {
@@ -242,7 +238,6 @@ export function createView({ section, strip, walker, sprite, still }) {
 
   return {
     measure,
-    block,
     say,
     officers,
     show() {
@@ -261,7 +256,7 @@ export function createView({ section, strip, walker, sprite, still }) {
       while (cars.length < state.cars.length) addCar();
       state.cars.forEach((car, n) => drawCar(cars[n], car, n, dt, sx));
       if (still) return;
-      if (!copter && state.t >= 2) addCopter();
+      if (!copter && state.t >= COPTER_AT) addCopter();
       if (copter) drawCopter(p, state.speed, dt);
       drawEdges(state, p, sx);
       fill(state.fill);

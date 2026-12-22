@@ -173,7 +173,15 @@ export async function playReveal(walk) {
     const lastAt = 150 + Math.max(houses.length - 1, 0) * stagger + SETTLE_MS;
     const skyline = section.querySelector('.gade-skyline');
     if (skyline) track(fade(skyline, 0, 1, 900, 100));
-    for (const selector of ['.gade-pynt', '.gade-forgrund', '.gade > p', '.gade-pil']) {
+    const backRow = section.querySelector('.gade-bagby');
+    if (backRow) track(fade(backRow, 0, 1, 900, 250));
+    for (const selector of [
+      '.gade-mellem',
+      '.gade-pynt',
+      '.gade-forgrund',
+      '.gade > p',
+      '.gade-pil',
+    ]) {
       const node = section.querySelector(selector);
       if (node) track(fade(node, 0, 1, 700, Math.max(MIN_UP_AT, lastAt - 300)));
     }

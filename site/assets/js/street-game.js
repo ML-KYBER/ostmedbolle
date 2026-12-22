@@ -7,6 +7,7 @@ import { setupRoofs } from './street-roofs.js';
 import { setupPark } from './street-park.js';
 import { setupNpcs } from './street-npcs.js';
 import { setupHatter } from './street-hatter.js';
+import { setupLife } from './street-life.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(hover: none) and (pointer: coarse)');
@@ -111,6 +112,8 @@ const build = (section, undo) => {
   undo.push(npcs.dispose);
   const hatter = setupHatter(ctx);
   undo.push(hatter.dispose);
+  const life = setupLife(ctx);
+  undo.push(life.dispose);
   const steal = () =>
     import('./heist.js')
       .then(heist => heist.startHeist({ ...ctx, jump, particles }))

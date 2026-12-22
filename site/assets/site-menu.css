@@ -70,7 +70,10 @@
   top: calc(100% + 0.6rem);
   right: 0;
   width: min(17rem, calc(100vw - 2rem));
+  max-height: calc(100svh - 6.5rem);
   padding: 0.4rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   color: var(--sm-text);
   background: var(--sm-paper);
   border: 2px solid var(--sm-rim);

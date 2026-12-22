@@ -1,106 +1,185 @@
 import * as THREE from '../assets/three/three.module.min.js';
-import { crumbColour, skinColour } from './bun-colours.js';
-import { createCrumbTexture } from './bun-textures.js';
+import { SEGMENTS, bottomAngle, cutAngle, domePoint, faceOf } from './bun-shape.js';
 
-const SEGMENTS = [56, 32];
-const BUMP = { hvede: 0.02, fuldkorn: 0.03, surdej: 0.05, brioche: 0.012 };
+const SIDE_RINGS = { whole: 20, bottom: 7, lid: 13 };
+const FACE_RINGS = [0.94, 0.62, 0.3, 0];
+const STEP = 0.02;
+const TOP = Math.PI / 2;
 
-const wave = (x, y, z) =>
-  Math.sin(x * 5.1 + 1.3) * Math.sin(y * 4.3 + 0.4) * Math.sin(z * 5.7 + 0.2);
+const ringsOf = kind => {
+  const side = count => Array.from({ length: count + 1 }, (_, i) => ({ side: i / count }));
+  const face = FACE_RINGS.map(reach => ({ face: reach }));
+  if (kind === 'whole') return [{ cap: true }, ...side(SIDE_RINGS.whole)];
+  return kind === 'bottom'
+    ? [{ cap: true }, ...side(SIDE_RINGS.bottom), ...face]
+    : [...face.reverse(), ...side(SIDE_RINGS.lid)];
+};
 
-const slashAmount = (x, y, z) => (y > 0.45 && Math.abs(x - 0.22 * Math.sin(z * 3)) < 0.07 ? 1 : 0);
+const a = [0, 0, 0],
+  b = [0, 0, 0],
+  c = [0, 0, 0],
+  d = [0, 0, 0];
 
-const buildDome = (kind, doughId) => {
-  const [width, height] = SEGMENTS;
-  const geometry =
-    kind === 'whole'
-      ? new THREE.SphereGeometry(1, width, height)
-      : new THREE.SphereGeometry(
-          1,
-          width,
-          height / 2,
-          0,
-          Math.PI * 2,
-          kind === 'upper' ? 0 : Math.PI / 2,
-          Math.PI / 2,
-        );
-  const position = geometry.attributes.position;
-  const unitY = new Float32Array(position.count);
-  const noise = new Float32Array(position.count);
-  const slash = new Float32Array(position.count);
-  for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i);
-    const y = position.getY(i);
-    const z = position.getZ(i);
-    unitY[i] = y;
-    noise[i] = wave(x, y, z);
-    slash[i] = doughId === 'surdej' ? slashAmount(x, y, z) : 0;
-    const bump = 1 + BUMP[doughId] * noise[i] - slash[i] * 0.02;
-    const edge = Math.abs(y) < 1e-6 ? 1 : bump;
-    position.setXYZ(i, x * edge, y * edge, z * edge);
+const sideNormal = (form, u, phi, out) => {
+  const low = Math.max(phi - STEP, -TOP + 0.01),
+    high = Math.min(phi + STEP, TOP);
+  domePoint(form, u, low, a);
+  domePoint(form, u, high, b);
+  domePoint(form, u - STEP, phi, c);
+  domePoint(form, u + STEP, phi, d);
+  const px = b[0] - a[0],
+    py = b[1] - a[1],
+    pz = b[2] - a[2],
+    ux = d[0] - c[0],
+    uy = d[1] - c[1],
+    uz = d[2] - c[2];
+  let x = py * uz - pz * uy,
+    y = pz * ux - px * uz,
+    z = px * uy - py * ux;
+  const length = Math.hypot(x, y, z);
+  if (length < 1e-7 || phi > TOP - 0.03) {
+    x = 0;
+    y = 1;
+    z = 0;
+  } else {
+    x /= length;
+    y /= length;
+    z /= length;
   }
-  geometry.computeVertexNormals();
-  geometry.setAttribute(
-    'color',
-    new THREE.BufferAttribute(new Float32Array(position.count * 3), 3),
+  out[0] = x;
+  out[1] = y;
+  out[2] = z;
+  return out;
+};
+
+export const createDome = (kind, material) => {
+  const rings = ringsOf(kind),
+    across = SEGMENTS + 1,
+    count = rings.length * across,
+    position = new Float32Array(count * 3),
+    normal = new Float32Array(count * 3),
+    mark = new Float32Array(count * 4),
+    index = [];
+  for (let i = 0; i < rings.length - 1; i++)
+    for (let j = 0; j < SEGMENTS; j++) {
+      const p = i * across + j,
+        q = p + across;
+      index.push(p, q, p + 1, p + 1, q, q + 1);
+    }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+  geometry.setAttribute('mark', new THREE.BufferAttribute(mark, 4));
+  geometry.setIndex(index);
+  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.3, 0), 2);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = kind;
+  mesh.frustumCulled = false;
+  const point = [0, 0, 0],
+    out = [0, 0, 0];
+
+  const shape = form => {
+    const from = kind === 'lid' ? cutAngle(form) : bottomAngle(form),
+      to = kind === 'bottom' ? cutAngle(form) : TOP,
+      face = faceOf(form),
+      faceUp = kind === 'bottom' ? 1 : -1,
+      drop = kind === 'lid' ? face.y : 0;
+    for (let i = 0; i < rings.length; i++) {
+      const ring = rings[i],
+        isFace = ring.face !== undefined,
+        isCap = ring.cap === true,
+        isRim = !isFace && kind !== 'whole' && ring.side === (kind === 'bottom' ? 1 : 0),
+        isFoot = kind !== 'lid' && ring.side === 0,
+        phi = isFace ? cutAngle(form) : isCap ? from : from + (to - from) * ring.side;
+      for (let j = 0; j <= SEGMENTS; j++) {
+        const u = (j / SEGMENTS) * Math.PI * 2,
+          at = i * across + j;
+        domePoint(form, u, phi, point);
+        if (isFace) {
+          position[at * 3] = point[0] * ring.face;
+          position[at * 3 + 1] = face.y - drop;
+          position[at * 3 + 2] = point[2] * ring.face;
+          normal[at * 3] = 0;
+          normal[at * 3 + 1] = faceUp;
+          normal[at * 3 + 2] = 0;
+          mark[at * 4] = Math.cos(u) * ring.face;
+          mark[at * 4 + 1] = 0;
+          mark[at * 4 + 2] = Math.sin(u) * ring.face;
+          mark[at * 4 + 3] = 1;
+          continue;
+        }
+        sideNormal(form, u, phi, out);
+        if (isCap) {
+          point[0] = 0;
+          point[2] = 0;
+          out[0] = 0;
+          out[1] = -1;
+          out[2] = 0;
+        }
+        if (isRim || isFoot) {
+          if (isRim) point[1] = face.y;
+          out[1] += isRim ? faceUp : -1;
+          const length = Math.hypot(out[0], out[1], out[2]) || 1;
+          out[0] /= length;
+          out[1] /= length;
+          out[2] /= length;
+        }
+        position[at * 3] = point[0];
+        position[at * 3 + 1] = point[1] - drop;
+        position[at * 3 + 2] = point[2];
+        normal[at * 3] = out[0];
+        normal[at * 3 + 1] = out[1];
+        normal[at * 3 + 2] = out[2];
+        mark[at * 4] = Math.cos(phi) * Math.cos(u);
+        mark[at * 4 + 1] = Math.sin(phi);
+        mark[at * 4 + 2] = Math.cos(phi) * Math.sin(u);
+        mark[at * 4 + 3] = 0;
+      }
+    }
+    geometry.attributes.position.needsUpdate = true;
+    geometry.attributes.normal.needsUpdate = true;
+    geometry.attributes.mark.needsUpdate = true;
+  };
+
+  return { mesh, shape, dispose: () => geometry.dispose() };
+};
+
+const SEED_SPOTS = Array.from({ length: 34 }, (_, i) => {
+  const turn = i * 2.39996,
+    rise = 0.18 + 0.8 * Math.sqrt((i + 0.5) / 34);
+  return { u: turn, share: rise, spin: i * 1.7, flake: i % 3 === 0 };
+});
+
+export const createSeeds = (kit, seedColour, flakeColour) => {
+  const geometry = new THREE.SphereGeometry(1, 7, 5);
+  const material = kit.toon(null);
+  const mesh = new THREE.InstancedMesh(geometry, material, SEED_SPOTS.length);
+  mesh.name = 'seeds';
+  mesh.frustumCulled = false;
+  kit.track(geometry);
+  const dummy = new THREE.Object3D(),
+    tint = new THREE.Color(),
+    point = [0, 0, 0],
+    out = [0, 0, 0],
+    up = new THREE.Vector3(0, 1, 0),
+    facing = new THREE.Vector3();
+  SEED_SPOTS.forEach((spot, i) =>
+    mesh.setColorAt(i, tint.copy(spot.flake ? flakeColour : seedColour)),
   );
-  return { geometry, unitY, noise, slash };
-};
-
-const paintDome = (dome, doughId, amount) => {
-  const colour = dome.geometry.attributes.color;
-  const tmp = new THREE.Color();
-  for (let i = 0; i < colour.count; i++) {
-    const topness = Math.min(1, Math.max(0, (dome.unitY[i] + 0.15) / 0.8));
-    const effective = amount * (0.6 + 0.4 * topness);
-    const [r, g, b] = skinColour(effective, doughId);
-    const light = 1 + dome.noise[i] * 0.06 + dome.slash[i] * 0.22 * Math.max(0, 1.4 - amount);
-    tmp.setRGB((r / 255) * light, (g / 255) * light, (b / 255) * light, THREE.SRGBColorSpace);
-    colour.setXYZ(i, tmp.r, tmp.g, tmp.b);
-  }
-  colour.needsUpdate = true;
-};
-
-export const createBody = doughId => {
-  const skin = new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: doughId === 'brioche' ? 0.38 : 0.82,
-    metalness: 0,
-  });
-  const crumbTexture = createCrumbTexture(doughId);
-  const faceMaterial = new THREE.MeshStandardMaterial({ map: crumbTexture, roughness: 0.95 });
-  const domes = { whole: null, upper: null, lower: null };
-  const make = kind => {
-    domes[kind] = buildDome(kind, doughId);
-    return new THREE.Mesh(domes[kind].geometry, skin);
+  const place = (form, upper) => {
+    const from = upper ? cutAngle(form) : bottomAngle(form);
+    SEED_SPOTS.forEach((spot, i) => {
+      const phi = Math.max(from + 0.08, TOP * (1 - spot.share) * 0.96 + 0.04);
+      domePoint(form, spot.u, phi, point);
+      sideNormal(form, spot.u, phi, out);
+      dummy.position.set(point[0], point[1] - (upper ? faceOf(form).y : 0), point[2]);
+      dummy.quaternion.setFromUnitVectors(up, facing.set(out[0], out[1], out[2]));
+      dummy.rotateY(spot.spin);
+      dummy.scale.set(spot.flake ? 0.05 : 0.036, 0.014, spot.flake ? 0.03 : 0.02);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
   };
-  const whole = make('whole');
-  const upper = make('upper');
-  const lower = make('lower');
-  const faceGeometry = new THREE.CircleGeometry(1, 56);
-  const faceUp = new THREE.Mesh(faceGeometry, faceMaterial);
-  faceUp.rotation.x = -Math.PI / 2;
-  const faceDown = new THREE.Mesh(faceGeometry, faceMaterial);
-  faceDown.rotation.x = Math.PI / 2;
-  return {
-    whole,
-    upper,
-    lower,
-    faceUp,
-    faceDown,
-    paint: amount => {
-      for (const dome of Object.values(domes)) paintDome(dome, doughId, amount);
-    },
-    paintFace: (toasted, amount) => {
-      const [r, g, b] = crumbColour(doughId, toasted, amount);
-      faceMaterial.color.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
-    },
-    dispose: () => {
-      for (const dome of Object.values(domes)) dome.geometry.dispose();
-      faceGeometry.dispose();
-      skin.dispose();
-      faceMaterial.dispose();
-      crumbTexture.dispose();
-    },
-  };
+  return { mesh, place };
 };

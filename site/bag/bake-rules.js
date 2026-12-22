@@ -64,14 +64,14 @@ const TOPPING_ON_CHEESE = {
 
 const VERDICTS = [
   { min: 5, text: 'En bolle i topklassen. Den kunne stå på kortet.' },
-  { min: 4, text: 'Rigtig god bolle. Lidt endnu, så er den helt i toppen.' },
-  { min: 3, text: 'Fin bolle. Der er mere i den.' },
+  { min: 4, text: 'Rigtig god bolle. Lidt mere, så er den helt i toppen.' },
+  { min: 3, text: 'Fin bolle. Der er mere at hente.' },
   { min: 2, text: 'Spiselig, men ikke mere. Prøv en anden ost eller en længere hævning.' },
-  { min: 0, text: 'Her er der plads til at gøre det bedre. Bag igen.' },
+  { min: 0, text: 'Her er plads til forbedring. Bag igen.' },
 ];
 const SPECIAL_VERDICTS = {
-  braendt: 'Det lugter af brændt. Skru ned for ovnen næste gang.',
-  raa: 'Dejen er ikke bagt færdig. Giv den længere i ovnen.',
+  braendt: 'Det lugter brændt. Skru ned for ovnen næste gang.',
+  raa: 'Dejen er ikke bagt færdig. Giv den længere tid i ovnen.',
   svedet: 'Skorpen er svedet. Lidt mindre varme eller tid, og den er god.',
   honningGammel: 'Honning på gammel ost er en vinder.',
   hel: 'En hel bolle er svær at smøre og lægge ost på. Skær den over.',

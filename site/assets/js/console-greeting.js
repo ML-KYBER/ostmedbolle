@@ -17,7 +17,7 @@ export function setupConsoleGreeting() {
     ['/#bolleflugten', 'Bolleflugten'],
     ['/boersen', 'Bollebørsen'],
     ['/galaksen', 'Bollegalaksen'],
-    ['/jul', 'Bollejulekalenderen'],
+    ['/taarnet', 'Bolletårnet'],
     ['/indeks', 'Bolleindekset'],
     ['/regnskab', 'Bolleregnskabet'],
     ['/bydel', 'Bydelskampen'],

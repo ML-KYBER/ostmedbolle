@@ -16,6 +16,14 @@ const SIZES = {
   gnist: [10, 10],
 };
 const COLORS = ['#FF632C', '#FFB43F', '#7CC8F2', '#FF9AC8'];
+const HATS = {
+  soejle: [0.04, 0.06],
+  gaardport: [0.17, 0.04],
+  kurv: [0.06, 0.045],
+  pumpe: [0.09, 0.04],
+  trae: [0.02, 0.075],
+  postkasse: [0.045, 0.05],
+};
 
 export const easterSunday = year => {
   const a = year % 19,
@@ -70,6 +78,67 @@ const make = (name, attributes = {}, parent) => {
   Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
   parent?.append(element);
   return element;
+};
+
+const meets = (m, left, top, right, bottom) =>
+  m.blocks.some(
+    block => left < block.right && right > block.left && top < block.bottom && bottom > block.top,
+  );
+
+const bubbled = (m, left, top, right, bottom) =>
+  m.blocks.some(
+    block =>
+      block.bubble &&
+      left < block.right &&
+      right > block.left &&
+      top < block.bottom &&
+      bottom > block.top,
+  );
+
+const follows = (m, points) => points.some(([x, y]) => meets(m, x - 1, y - 1, x + 1, y + 1));
+
+const along = (from, to) => {
+  const steps = Math.max(2, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 6));
+  return Array.from({ length: steps + 1 }, (_, i) => [
+    from[0] + ((to[0] - from[0]) * i) / steps,
+    from[1] + ((to[1] - from[1]) * i) / steps,
+  ]);
+};
+
+const sagOf = (m, from, dx) => {
+  const base = Math.min(Math.max(dx * 0.04, 8), m.w * 0.07);
+  const steps = Math.ceil(dx / 6);
+  const search = fixed => {
+    for (let sag = base; sag <= m.w * 0.24; sag += 1) {
+      const hanging = Array.from({ length: steps + 1 }, (_, i) => [
+        from.x + (dx * i) / steps,
+        from.y + 4 * sag * (i / steps) * (1 - i / steps),
+      ]);
+      if (!follows(fixed, hanging)) return sag;
+    }
+    return 0;
+  };
+  return search(m) || search(m.solid) || base;
+};
+
+const barrelSpot = (m, from, to) => {
+  const bw = m.w * 0.22,
+    top = Math.min(from.y, to.y) + m.w * 0.07,
+    middle = (from.x + to.x) / 2;
+  const gaps = m.gaps
+    .filter(gap => gap.x > from.x && gap.x < to.x)
+    .sort((a, b) => Math.abs(a.x - middle) - Math.abs(b.x - middle));
+  const nudges = Array.from({ length: 9 }, (_, i) => Math.ceil(i / 2) * 6 * (i % 2 ? 1 : -1));
+  for (const gap of gaps)
+    for (const nudge of nudges) {
+      const x = gap.x + nudge,
+        knot = [x, top + m.w * 0.065];
+      const clear =
+        !follows(m.solid, [...along([from.x, from.y], knot), ...along(knot, [to.x, to.y])]) &&
+        !meets(m, x - bw / 2, top + m.w * 0.02, x + bw / 2, top + m.w * 0.02 + bw * 1.25);
+      if (clear) return { x };
+    }
+  return gaps.length ? { x: gaps[0].x, bare: true } : null;
 };
 
 const box = (className, parent) => {
@@ -131,18 +200,55 @@ export function dressStreet({ now = new Date(), search = location.search } = {})
     const gaps = rects
       .slice(0, -1)
       .map((rect, i) => ({ x: (rect.right + rects[i + 1].left) / 2 - shift, index: i }));
-    const furniture = [...section.querySelectorAll('.gade-pynt .pynt')]
+    const furniture = [...section.querySelectorAll('.gade-pynt .pynt, .gade-mellem .ting')]
       .filter(item => !item.classList.contains('lygte'))
-      .map(item => item.getBoundingClientRect())
-      .filter(rect => rect.width > 0)
-      .map(rect => ({
+      .map(item => ({
+        rect: item.getBoundingClientRect(),
+        kind: [...item.classList].find(name => name in HATS),
+      }))
+      .filter(({ rect }) => rect.width > 0)
+      .map(({ rect, kind }) => ({
         x: rect.left - shift + rect.width / 2,
         y: rect.top - stripBox.top,
         w: rect.width,
+        h: rect.height,
+        kind,
       }));
     const doors = [...list.querySelectorAll('.doerblad, a.sal, a.kortknap')]
       .map(door => door.getBoundingClientRect())
       .map(rect => [rect.left - shift - 4, rect.right - shift + 4]);
+    const blocks = [
+      ...section.querySelectorAll('.uk b, .doerblad, a.sal, a.kortknap, .borg-banner, .stemsk'),
+    ]
+      .map(item => {
+        const lift = parseFloat(
+          getComputedStyle(item.closest('.hus') || item).translate.split(' ')[1],
+        );
+        return { rect: item.getBoundingClientRect(), lift: lift || 0 };
+      })
+      .filter(({ rect }) => rect.width > 0)
+      .map(({ rect, lift }) => ({
+        left: rect.left - shift - 4,
+        right: rect.right - shift + 4,
+        top: rect.top - stripBox.top - lift - 6,
+        bottom: rect.bottom - stripBox.top - lift + 2,
+      }));
+    const bubbles = [...section.querySelectorAll('.taeller-boble')]
+      .map(bubble => {
+        bubble.style.display = 'block';
+        const rect = bubble.getBoundingClientRect();
+        bubble.style.removeProperty('display');
+        return rect;
+      })
+      .filter(rect => rect.width > 0)
+      .map(rect => ({
+        left: rect.left - shift - 6,
+        right: rect.right - shift + 6,
+        top: rect.top - stripBox.top - 5,
+        bottom: rect.bottom - stripBox.top + 10,
+        bubble: true,
+      }));
+    blocks.push(...bubbles);
     const ground = strip.clientHeight - section.querySelector('.gade-jord').offsetHeight;
     const castle = {
       x: rects[0].left - shift,
@@ -155,6 +261,8 @@ export function dressStreet({ now = new Date(), search = location.search } = {})
       gaps,
       furniture,
       doors,
+      blocks,
+      solid: { blocks: blocks.filter(block => !block.bubble) },
       ground,
       castle,
       pavement: strip.clientHeight - ground,
@@ -189,6 +297,8 @@ export function dressStreet({ now = new Date(), search = location.search } = {})
   const curls = (m, point) =>
     [-9, 0, 9].forEach((offset, i) => {
       const length = m.w * (0.16 + i * 0.05);
+      if (bubbled(m, point.x - 12 + offset, point.y, point.x + 12 + offset, point.y + length))
+        return;
       const svg = make('svg', { class: 'kal-ting kal-krusning' });
       street.append(svg);
       svg.setAttribute('viewBox', `0 0 24 ${length}`);
@@ -214,7 +324,7 @@ export function dressStreet({ now = new Date(), search = location.search } = {})
 
   const swag = (m, from, to, drawing) => {
     const dx = to.x - from.x;
-    const sag = Math.min(Math.max(dx * 0.04, 8), m.w * 0.07);
+    const sag = sagOf(m, from, dx);
     const pad = m.w * 0.12;
     const svg = make('svg', { class: 'kal-ting kal-snor' });
     street.append(svg);
@@ -231,20 +341,22 @@ export function dressStreet({ now = new Date(), search = location.search } = {})
       svg,
     );
     place(svg, from.x, from.y, dx, sag + pad);
-    drawing(svg, at, dx, from.x);
+    drawing(svg, at, dx, from, sag);
   };
 
-  const flags = (m, svg, at, dx, left) => {
+  const flags = (m, svg, at, dx, from, sag) => {
     const fw = m.w * 0.07,
       count = Math.max(2, Math.floor(dx / (m.w * 0.12)));
     for (let i = 1; i < count; i++) {
       const t = i / count,
         [x, y] = at(t),
-        skip = !clearOfDoors(m, left + x, fw / 2),
-        slope =
-          (Math.atan2(8 * (0.5 - t) * Math.min(Math.max(dx * 0.04, 8), m.w * 0.07), dx) * 180) /
-          Math.PI;
-      if (skip) continue;
+        left = from.x + x,
+        slope = (Math.atan2(8 * (0.5 - t) * sag, dx) * 180) / Math.PI;
+      if (
+        !clearOfDoors(m, left, fw / 2) ||
+        meets(m, left - fw / 2, from.y + y, left + fw / 2, from.y + y + fw * 1.33)
+      )
+        continue;
       const use = make(
         'use',
         {
@@ -259,13 +371,18 @@ export function dressStreet({ now = new Date(), search = location.search } = {})
     }
   };
 
-  const buns = (m, svg, at, dx, left) => {
+  const buns = (m, svg, at, dx, from) => {
     const bw = m.w * 0.13,
       count = Math.max(1, Math.floor(dx / (m.w * 0.2)));
     for (let i = 1; i <= count; i++) {
       const t = i / (count + 1),
-        [x, y] = at(t);
-      if (!clearOfDoors(m, left + x, bw / 2 + 4)) continue;
+        [x, y] = at(t),
+        left = from.x + x;
+      if (
+        !clearOfDoors(m, left, bw / 2 + 4) ||
+        meets(m, left - bw / 2, from.y + y + 2, left + bw / 2, from.y + y + 2 + bw * 0.85)
+      )
+        continue;
       make(
         'use',
         {
@@ -282,9 +399,6 @@ export function dressStreet({ now = new Date(), search = location.search } = {})
   const clearOfDoors = (m, x, half) =>
     m.doors.every(([left, right]) => x + half < left || x - half > right);
 
-  const nearestGap = (m, x) =>
-    m.gaps.reduce((best, gap) => (Math.abs(gap.x - x) < Math.abs(best.x - x) ? gap : best));
-
   const dressers = {
     nytaar(m) {
       const points = m.lamps.map(lamp => mast(m, lamp));
@@ -292,13 +406,20 @@ export function dressStreet({ now = new Date(), search = location.search } = {})
       points
         .slice(0, -1)
         .forEach((from, i) =>
-          swag(m, from, points[i + 1], (svg, at, dx, left) => flags(m, svg, at, dx, left)),
+          swag(m, from, points[i + 1], (svg, at, dx, start, sag) =>
+            flags(m, svg, at, dx, start, sag),
+          ),
         );
-      m.furniture.slice(0, 6).forEach((item, i) => {
-        const hw = Math.min(item.w * 0.6, m.w * 0.09) || m.w * 0.07;
-        const svg = icon(street, 'festhat', 'kal-ting kal-hat');
-        place(svg, item.x - hw / 2, item.y - hw * 1.3, hw, hw * 1.47, (i % 2 ? 1 : -1) * 12);
-      });
+      m.furniture
+        .filter(item => item.kind)
+        .forEach((item, i) => {
+          const [top, size] = HATS[item.kind];
+          const hw = m.w * size;
+          const y = item.y + item.h * top - hw * 1.22;
+          if (bubbled(m, item.x - hw / 2, y, item.x + hw / 2, y + hw * 1.47)) return;
+          const svg = icon(street, 'festhat', 'kal-ting kal-hat');
+          place(svg, item.x - hw / 2, y, hw, hw * 1.47, (i % 2 ? 1 : -1) * 12);
+        });
       const bursts = [
         ['6%', '16%', COLORS[1], '0s', 'a'],
         ['24%', '30%', COLORS[3], '2.4s', 'b'],
@@ -318,11 +439,17 @@ export function dressStreet({ now = new Date(), search = location.search } = {})
     },
     fastelavn(m) {
       const points = m.lamps.map(lamp => mast(m, lamp));
-      const barrelPair = Math.min(1, points.length - 2);
+      const first = Math.min(1, points.length - 2);
+      const order = [first, ...points.slice(0, -1).keys()].filter(
+        (index, i, all) => index >= 0 && all.indexOf(index) === i,
+      );
+      const hung = order
+        .map(index => ({ index, spot: barrelSpot(m, points[index], points[index + 1]) }))
+        .filter(({ spot }) => spot);
+      const { index: barrelPair, spot: gap } = hung.find(({ spot }) => !spot.bare) || hung[0] || {};
       points.slice(0, -1).forEach((from, i) => {
         const to = points[i + 1];
         if (i === barrelPair) {
-          const gap = nearestGap(m, (from.x + to.x) / 2);
           const bw = m.w * 0.22,
             top = Math.min(from.y, to.y) + m.w * 0.07;
           const ropes = make('svg', { class: 'kal-ting kal-snor' });
@@ -343,23 +470,22 @@ export function dressStreet({ now = new Date(), search = location.search } = {})
           place(ropes, from.x, top - m.w * 0.01, width, m.w * 0.1);
           const barrel = icon(street, 'tonde', 'kal-ting kal-tonde');
           place(barrel, gap.x - bw / 2, top + m.w * 0.02, bw, bw * 1.25);
-        } else swag(m, from, to, (svg, at, dx, left) => buns(m, svg, at, dx, left));
+        } else swag(m, from, to, (svg, at, dx, start) => buns(m, svg, at, dx, start));
       });
       const heightRis = m.castle.w * 0.18;
+      const twigsX = m.castle.x + m.castle.w * 0.13,
+        twigsY = m.ground + m.pavement * 0.22 - heightRis;
+      if (bubbled(m, twigsX, twigsY, twigsX + heightRis * 0.47, twigsY + heightRis)) return;
       const twigs = icon(street, 'fastelavnsris', 'kal-ting kal-ris');
-      place(
-        twigs,
-        m.castle.x + m.castle.w * 0.13,
-        m.ground + m.pavement * 0.22 - heightRis,
-        heightRis * 0.47,
-        heightRis,
-      );
+      place(twigs, twigsX, twigsY, heightRis * 0.47, heightRis);
     },
     paaske(m) {
       const pot = (x, size, extra = '') => {
+        const top = m.ground + m.pavement * 0.2 - size;
+        if (bubbled(m, x - size * 0.28, top, x + size * 0.28, top + size)) return;
         ['paaskelilje', 'paaskelilje-lukket'].forEach((id, i) => {
           const svg = icon(street, id, `kal-ting kal-blomst ${i ? 'lukket' : 'aaben'} ${extra}`);
-          place(svg, x - size * 0.28, m.ground + m.pavement * 0.2 - size, size * 0.56, size);
+          place(svg, x - size * 0.28, top, size * 0.56, size);
         });
       };
       m.gaps.slice(1).forEach((gap, i) => {
@@ -373,6 +499,11 @@ export function dressStreet({ now = new Date(), search = location.search } = {})
       ];
       eggSpots
         .filter(k => clearOfDoors(m, m.castle.x + m.castle.w * k, m.castle.w * 0.016))
+        .filter(k => {
+          const size = m.castle.w * 0.026,
+            x = m.castle.x + m.castle.w * k;
+          return !bubbled(m, x, m.ground - size * 1.1, x + size * 0.78, m.ground);
+        })
         .slice(0, 9)
         .forEach((k, i) => {
           const size = m.castle.w * 0.026;

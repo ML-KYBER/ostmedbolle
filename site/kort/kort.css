@@ -3723,7 +3723,7 @@ details.aab small {
   background: #2b1d14;
   transform: rotate(-0.5deg);
 }
-.jul-ind {
+.taarn-ind {
   margin-top: 0.55rem;
   text-decoration: none;
   background: var(--cheese);
@@ -3768,7 +3768,7 @@ details.aab small {
   .galakse-ind:hover {
     transform: rotate(-0.5deg) translate(-1px, -1px);
   }
-  .jul-ind:hover {
+  .taarn-ind:hover {
     transform: rotate(0.4deg) translate(-1px, -1px);
   }
 }

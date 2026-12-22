@@ -68,3 +68,8 @@ export const hex = rgb =>
     .join('')}`;
 
 export const shade = (rgb, factor) => rgb.map(v => v * factor);
+
+export const CREAM_COLOUR = [255, 249, 238];
+export const BERRY_COLOUR = [176, 30, 72];
+export const STEAM_COLOUR = [255, 249, 238];
+export const SMOKE_COLOUR = [90, 74, 66];

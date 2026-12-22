@@ -10,6 +10,7 @@ export function spreadProps({
   home,
   calm,
   friends = [],
+  views = [],
 }) {
   const props = [...fore.children];
   const rate = calm ? 0 : 1.35;
@@ -36,6 +37,8 @@ export function spreadProps({
       .map(({ span }) => [span[0] - scroll - 12, span[1] - scroll + 12]);
     return { slide: rate * scroll, guide: home + anchor - scroll, near };
   });
+  for (const { scroll, at } of views)
+    stops.push({ slide: rate * scroll, guide: home + at - scroll, near: [] });
   props.forEach(prop => {
     prop.style.removeProperty('--fx');
     prop.style.removeProperty('display');

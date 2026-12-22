@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#B9DFF8">
+<title>Bolletårnet: gå op gennem alle boller</title>
+<meta name="description" content="Hvert sted, Bolle med Ost har anmeldt, har en niche i tårnet. Den laveste står ved døren, den bedste under åben himmel.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/app-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BMO">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ostmedbolle.dk/taarnet/">
+<meta property="og:site_name" content="Bolle med Ost">
+<meta property="og:locale" content="da_DK">
+<meta property="og:title" content="Bolletårnet">
+<meta property="og:description" content="Gå op gennem alle boller, og tril ned igen.">
+<meta property="og:image" content="https://ostmedbolle.dk/assets/og.jpg?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="taarnet.css?v=4">
+<link rel="stylesheet" href="../assets/site-menu.css?v=2">
+<script src="../kort/tema.js"></script>
+</head>
+<body>
+<div class="scene" id="taarn" data-nicher="0" data-slot="0" data-top="0" data-fokus="" data-kort="">
+<canvas id="laerred" tabindex="0" role="img" aria-label="Bolletårnet: hvert sted Bolle med Ost har anmeldt har en niche langs rampen. Pil op og ned går en niche ad gangen, Enter åbner kortet."></canvas>
+</div>
+
+<header class="topbar" id="topbar">
+<a class="hjem" href="/" aria-label="Til forsiden"><img src="../assets/bmo-logo.webp" width="48" height="48" alt=""></a>
+<h1>Bolletårnet</h1>
+<form class="sog" id="sog" role="search" autocomplete="off">
+<label class="usynlig" for="sog-felt">Find et sted</label>
+<input id="sog-felt" type="search" placeholder="Find et sted" enterkeyhint="go" autocapitalize="off" spellcheck="false">
+<button class="sog-knap" id="sog-knap" type="button" aria-label="Find et sted" aria-expanded="false" aria-controls="sog-felt">
+<svg class="ikon-sog" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+<svg class="ikon-luk" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+</button>
+<ul id="forslag" hidden></ul>
+</form>
+<div class="sm"><button class="sm-knap" type="button" aria-expanded="false" aria-controls="sidemenu"><img src="../assets/bun-3.svg" width="27" height="19" alt=""><span>Menu</span></button></div>
+</header>
+
+<div class="sidekant" id="sidekant">
+<button class="lyd" id="lyd" type="button" aria-pressed="false" aria-label="Slå lyden til">
+<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.6L12 6v12l-4.4-3.5H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="lyd-baand" d="M15.4 9.2a4 4 0 010 5.6M17.8 6.8a7.4 7.4 0 010 10.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="lyd-streg" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+</button>
+</div>
+
+<div class="rejse" id="rejse" hidden>
+<p class="rejse-tid" id="rejse-tid"></p>
+<p class="rejse-hint" id="rejse-hint">Træk til siden, eller brug pilene</p>
+</div>
+
+<main class="bund" id="bund">
+<p class="tur-linje" id="tur-linje" hidden role="status"><span class="tur-navn" id="tur-navn"></span><span class="tur-tekst" id="tur-tekst"></span><span class="tur-prikker" id="tur-prikker" aria-hidden="true"></span></p>
+<div class="resultat" id="resultat" hidden role="status"></div>
+
+<aside class="sted" id="sted" hidden tabindex="-1" aria-labelledby="k-navn">
+<button class="luk" id="luk" type="button" aria-label="Luk">&times;</button>
+<h2 id="k-navn"></h2>
+<p class="sted-by"><span id="k-by"></span><span class="lukket-maerke" id="k-lukket" hidden>Lukket</span></p>
+<div class="score-raekke"><p class="score" id="k-score"></p><button class="knap lys del" id="k-del" type="button">Del</button></div>
+<ul class="karakterer" aria-label="Karakterer">
+<li><span>Bolle</span><strong id="k-bolle"></strong></li>
+<li><span>Smør</span><strong id="k-smor"></strong></li>
+<li><span>Ost</span><strong id="k-ostkarakter"></strong></li>
+</ul>
+<dl>
+<div><dt>Ost</dt><dd id="k-ost"></dd></div>
+<div><dt>Pris</dt><dd id="k-pris"></dd></div>
+<div><dt>Besøgt</dt><dd id="k-dato"></dd></div>
+</dl>
+<ul class="tidligere" id="k-tidligere" hidden aria-label="Tidligere besøg"></ul>
+<p class="links"><a class="knap" id="k-kort" href="../kort/">Se på kortet</a><a class="knap" id="k-galakse" href="../galaksen/">Se i galaksen</a><a class="knap lys" id="k-anmeldelse" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Anmeldelsen</a></p>
+</aside>
+
+<aside class="forklaring" id="forklaring" hidden tabindex="-1" aria-label="Forklaring">
+<button class="luk" id="forklaring-luk" type="button" aria-label="Luk">&times;</button>
+<h2>Sådan læser du en bolle</h2>
+<ul id="forklaring-liste"></ul>
+</aside>
+
+<div class="trin-raekke" id="trin-raekke">
+<button class="trin" id="trin-ned" type="button" aria-label="Et trin ned"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="plade" id="plade" type="button" hidden aria-haspopup="dialog"><span class="plade-navn" id="plade-navn"></span><span class="plade-score" id="plade-score"></span></button>
+<button class="trin" id="trin-op" type="button" aria-label="Et trin op"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+
+<div class="knapper" id="knapper">
+<button class="knap" id="rundtur" type="button" aria-pressed="false">Rundtur</button>
+<button class="knap" id="tril-ned" type="button" hidden>Tril ned</button>
+<button class="knap" id="til-toppen" type="button">Til toppen</button>
+<button class="knap lys" id="forklaring-knap" type="button" aria-expanded="false" aria-controls="forklaring">Forklaring</button>
+</div>
+
+<footer class="fod">
+<p><a href="../kort/">Bollekortet</a> <a href="../galaksen/">Bollegalaksen</a> <a href="/">Til forsiden</a> <a href="/#privatliv" data-samtykke>Cookies og statistik</a></p>
+</footer>
+</main>
+
+<section class="usynlig" id="alle" aria-label="Alle steder i tårnet, den laveste score først"></section>
+<p class="usynlig" id="status" role="status" aria-live="polite"></p>
+
+<section class="uden-webgl" id="tabt" hidden role="alert">
+<h2>Tårnet gik ud, genindlæs siden</h2>
+<p><button class="knap" id="genindlaes" type="button">Genindlæs</button></p>
+</section>
+
+<section class="uden-webgl-side" id="uden-webgl" hidden>
+<div class="fald-top">
+<h2>Tårnet kræver WebGL</h2>
+<p id="fald-tekst">Din browser kan ikke tegne det. Her står alle stederne i rækkefølge fra døren og op, den laveste score først.</p>
+<p><a class="knap" href="../kort/">Se kortet</a></p>
+</div>
+<div class="fald-taarn" id="fald-taarn"></div>
+<ol class="fald-liste" id="fald-liste"></ol>
+</section>
+<script type="module" src="taarnet.js?v=4"></script>
+</body>
+</html>

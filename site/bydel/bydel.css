@@ -397,10 +397,11 @@ th[aria-sort='descending'] .sort-pil::after {
   border-radius: 0.9rem;
 }
 .hero::after {
-  background-image: url(../assets/huse/bydel.svg);
+  background-image: url(../assets/huse/bydel.svg?v=2);
+  width: clamp(6.5rem, max(12vw, 30vw - 13rem), 13rem);
 }
 .dark .hero::after {
-  background-image: url(../assets/huse/bydel-nat.svg);
+  background-image: url(../assets/huse/bydel-nat.svg?v=2);
 }
 @media (min-width: 78rem) {
   .tavle th,

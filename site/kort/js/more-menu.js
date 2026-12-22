@@ -125,12 +125,12 @@ const buildMenu = () => {
     createElement('small', null, 'Alle steder som planeter om BMO\u2011solen'),
     '/galaksen/',
   );
-  const christmasEntry = createEntry(
-    'quiz-ind jul-ind k-syl',
+  const towerEntry = createEntry(
+    'quiz-ind taarn-ind k-syl',
     3,
-    'Bollejulekalenderen',
-    createElement('small', null, '24 låger, 24 af de bedste boller'),
-    '/jul/',
+    'Bolletårnet',
+    createElement('small', null, 'Gå op gennem alle boller, og tril ned igen'),
+    '/taarnet/',
   );
   const districtEntry = createEntry(
     'quiz-ind bydel-ind k-nat',
@@ -167,7 +167,7 @@ const buildMenu = () => {
       [
         exchangeEntry,
         galaxyEntry,
-        christmasEntry,
+        towerEntry,
         indexEntry,
         storyEntry,
         districtEntry,

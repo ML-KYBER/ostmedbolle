@@ -1,11 +1,13 @@
 import { ASSET_VERSION } from './config.js';
 import { cheeseBank, spendCheese } from './cheese-bank.js';
-import { fence, halt, walkSpeed, walkTo } from './gade.js';
+import { halt, streetEnds, walkSpeed, walkTo } from './gade.js';
 import { borrowHat } from './hats.js';
 import { sound } from './sound.js';
-import { createChase, refit, step } from './heist-chase.js';
+import { COPTER, createChase, refit, step } from './heist-chase.js';
 import { createView, make } from './heist-view.js';
 import { showArrest, verdict } from './heist-arrest.js';
+import { setPolice } from './flugt-police.js';
+import { watchCave } from './heist-cave.js';
 
 const SPRITE = `assets/heist.svg?v=${ASSET_VERSION}`;
 const STYLE = `assets/heist.css?v=${ASSET_VERSION}`;
@@ -81,6 +83,8 @@ const begin = (ctx, link) => {
   const { signal } = stop;
   const said = make('p', 'jagt-sagt');
   said.setAttribute('role', 'status');
+  const heard = make('p', 'jagt-sagt');
+  heard.setAttribute('role', 'status');
   const view = createView({ section, strip, walker, sprite: SPRITE, still });
   let state = null;
   let p = 0;
@@ -91,6 +95,7 @@ const begin = (ctx, link) => {
   let rotor = false;
   let over = false;
   let seenP = 0;
+  let cave = null;
 
   const tell = text => {
     said.textContent = text;
@@ -101,7 +106,8 @@ const begin = (ctx, link) => {
     stop.abort();
     view.dispose();
     said.remove();
-    fence(false);
+    heard.remove();
+    setPolice(false);
     root.classList.remove('jagt');
     section.classList.remove('jagt-stille');
     walker.classList.remove('krone-falder');
@@ -112,8 +118,7 @@ const begin = (ctx, link) => {
     const size = view.measure();
     p = size.p;
     sx = strip.scrollLeft;
-    const [low, high] = fence(true);
-    view.block(high);
+    const [low, high] = streetEnds();
     return {
       low,
       high,
@@ -176,8 +181,42 @@ const begin = (ctx, link) => {
     !shop.hidden ||
     (!mail.hidden && !mail.classList.contains('vent'));
 
+  const caveArrest = async () => {
+    over = true;
+    const lines = verdict(Math.floor(state.t), cheeseBank() > 0);
+    hear('thud');
+    heard.textContent = `Snuppet! ${lines.join(' ')}`;
+    try {
+      await showArrest({
+        section,
+        lines,
+        still,
+        enter: () => {},
+        reset: () => {
+          reset();
+          spendCheese(cheeseBank(), 'kaution');
+        },
+      });
+    } finally {
+      link.remove();
+      running = false;
+    }
+  };
+
+  const giveUp = () => {
+    if (over) return;
+    over = true;
+    quiet = false;
+    section.classList.remove('jagt-stille');
+    arrest();
+  };
+
   const task = dt => {
     if (over) return false;
+    if (cave.away) {
+      if (cave.running()) state.t += dt;
+      return true;
+    }
     const now = covered();
     if (now !== quiet) {
       quiet = now;
@@ -188,7 +227,7 @@ const begin = (ctx, link) => {
     const before = state.cars.length;
     step(state, dt, { p, height: jump.height() });
     for (const event of state.events.splice(0)) react(event);
-    if (!still && !rotor && state.t >= 2) {
+    if (!still && !rotor && state.t >= COPTER) {
       rotor = true;
       hear('rotor');
     }
@@ -203,14 +242,14 @@ const begin = (ctx, link) => {
 
   const closed = event => {
     const target = event.target instanceof Element ? event.target : null;
-    const thing = target?.closest('.uk, .npc, .flugt-skilt, .by-figurer *');
+    const thing = target?.closest('.uk, .npc, .by-figurer *');
     if (!thing) return;
     if (event.defaultPrevented) return;
     event.preventDefault();
     event.stopPropagation();
     if (event.detail > 0) document.activeElement?.blur();
     const stopHere = thing.matches('.uk') ? thing : thing.closest('li')?.querySelector('.uk');
-    walkTo(thing.matches('.flugt-skilt') ? stops.length : Math.max(0, stops.indexOf(stopHere)));
+    walkTo(Math.max(0, stops.indexOf(stopHere)));
     view.say('Lukket for kronetyve.');
     tell('Lukket for kronetyve.');
   };
@@ -232,6 +271,7 @@ const begin = (ctx, link) => {
   root.classList.add('jagt');
   try {
     section.append(said);
+    document.body.append(heard);
     view.show();
     state = createChase({ ...measure(), still });
     seenP = p;
@@ -244,6 +284,14 @@ const begin = (ctx, link) => {
       { signal },
     );
     strip.addEventListener('click', closed, { capture: true, signal });
+    cave = watchCave({
+      signal,
+      still,
+      voice: heard,
+      siren: () => hear('siren'),
+      caught: caveArrest,
+      gaveUp: giveUp,
+    });
     addEventListener('resize', resized, { capture: true, signal });
     if (!still) walker.classList.add('krone-falder');
     borrowHat('krone');

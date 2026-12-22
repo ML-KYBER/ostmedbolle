@@ -633,10 +633,11 @@ th[aria-sort='descending'] .sort-pil::after {
   margin-top: 1.5rem;
 }
 .hero::after {
-  background-image: url(../assets/huse/boers.svg);
+  background-image: url(../assets/huse/boers.svg?v=2);
+  width: clamp(6.5rem, max(12vw, 30vw - 13rem), 13rem);
 }
 .dark .hero::after {
-  background-image: url(../assets/huse/boers-nat.svg);
+  background-image: url(../assets/huse/boers-nat.svg?v=2);
 }
 @media (min-width: 48.01rem) {
   .tavle-ramme {

@@ -122,12 +122,14 @@ export function setPaused(on) {
 export function gameOver() {
   if (state.mode !== 'play') return;
   state.mode = 'over';
+  const run = state.game;
   sound.over();
   const meta = GAME_TEXTS[state.gameId],
     recordKey = `bmo-${state.gameId}-rekord`;
   const score = state.game.game.score,
     best = +storage.get(recordKey) || 0,
-    isRecord = score > best;
+    isRecord = score > best,
+    holds = [];
   if (isRecord) storage.set(recordKey, score);
   document.dispatchEvent(
     new CustomEvent('spil:slut', {
@@ -136,6 +138,7 @@ export function gameOver() {
         score,
         best: Math.max(best, score),
         record: isRecord && score > 0,
+        hold: promise => holds.push(promise),
       },
     }),
   );
@@ -152,14 +155,15 @@ export function gameOver() {
   board.mine = null;
   board.data = null;
   loadBoard();
-  setTimeout(() => {
-    if (state.mode !== 'over') return;
+  const shown = new Promise(resolve => setTimeout(resolve, 650));
+  Promise.all([shown, ...holds].map(promise => promise.catch(() => {}))).then(() => {
+    if (state.mode !== 'over' || state.game !== run) return;
     gameOverEl.hidden = false;
     gameOverEl.querySelector('.card').scrollTop = 0;
     if (!finePointer) return;
     if (scoreForm.hidden || meta.full) giveFocus(query('.again'), false, onTab);
     else nameInput.focus({ preventScroll: true });
-  }, 650);
+  });
 }
 
 const updateSoundButton = () => {

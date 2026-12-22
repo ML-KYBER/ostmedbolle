@@ -1,9 +1,10 @@
 const TICK = 1 / 120;
-export const GRACE = 30;
-export const SURROUND = 105;
-export const LAST = 132;
-export const STARS = [0, 10, 20, GRACE, 45];
-const ARRIVALS = [4, 14, 45];
+export const GRACE = 12;
+export const COPTER = 1;
+export const SURROUND = GRACE + 75;
+export const LAST = GRACE + 102;
+export const STARS = [0, 4, 8, GRACE, GRACE + 15];
+const ARRIVALS = [2, 6, GRACE + 15];
 const KEEP = [3.5, 5.7, 7.9];
 const NEAREST = 3.05;
 const HEEL = 1.2;
@@ -120,7 +121,7 @@ const cutOff = (state, car, p) => {
 
 const hunt = (state, car, p, airborne) => {
   const { unit, pace, t } = state;
-  const hard = ease(t, GRACE, 100);
+  const hard = ease(t, GRACE, GRACE + 70);
   const top = pace * Math.min(TOP_SPEED, START_SPEED + RISE * (t - GRACE));
   const way = car.x < p ? 1 : -1;
   const brakes = (13 + hard * 17) * unit * TICK;
@@ -212,7 +213,7 @@ const tick = (state, p, height) => {
     state.surrounded = true;
     state.events.push('omringet');
   }
-  const tired = ease(t, 50, 100);
+  const tired = ease(t, GRACE + 20, GRACE + 70);
   if (state.near && !airborne)
     state.fill += (TICK / FILL) * (state.near > 1 ? 1.25 : 1) * (1 + tired * 0.6);
   else if (state.surrounded) state.fill += TICK / (LAST - SURROUND);

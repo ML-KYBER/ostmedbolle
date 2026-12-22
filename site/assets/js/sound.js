@@ -4,7 +4,6 @@ export const sound = (() => {
   let audioCtx = null,
     masterGain = null,
     noiseBuffer = null,
-    resuming = null,
     enabled = storage.get('bmo-lyd') !== '0';
   const createContext = () => {
     if (audioCtx) return;
@@ -26,15 +25,13 @@ export const sound = (() => {
     createContext();
     if (!audioCtx) return Promise.resolve();
     if (audioCtx.state === 'running') return Promise.resolve();
-    return (
-      resuming ||
-      (resuming = audioCtx
-        .resume()
-        .catch(() => {})
-        .finally(() => {
-          resuming = null;
-        }))
-    );
+    let attempt;
+    try {
+      attempt = Promise.resolve(audioCtx.resume());
+    } catch (e) {
+      return Promise.resolve();
+    }
+    return attempt.catch(() => {});
   };
   createContext();
   const canPlay = () => audioCtx && enabled;
