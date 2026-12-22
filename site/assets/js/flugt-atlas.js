@@ -1,6 +1,6 @@
 export const ATLAS = {
   unit: 100,
-  files: { sheet: '/assets/flugt.svg', back: '/assets/flugt-bag.svg' },
+  files: { sheet: '/assets/flugt.svg?v=2', back: '/assets/flugt-bag.svg' },
   frames: {
     'loeb-1': { file: 'sheet', x: 504, y: 406, w: 140, h: 140, ax: 70, ay: 134 },
     'loeb-2': { file: 'sheet', x: 650, y: 406, w: 140, h: 140, ax: 70, ay: 134 },
@@ -60,6 +60,10 @@ export const ATLAS = {
     'hat-viking': { file: 'sheet', x: 297, y: 906, w: 91, h: 84, ax: 45.5, ay: 51.8 },
     'hat-ost': { file: 'sheet', x: 394, y: 906, w: 91, h: 84, ax: 45.5, ay: 51.8 },
     'hat-krone': { file: 'sheet', x: 491, y: 906, w: 91, h: 84, ax: 45.5, ay: 51.8 },
+    'hat-sydvest': { file: 'sheet', x: 588, y: 906, w: 102, h: 120, ax: 50.4, ay: 37.8 },
+    'hat-dykker': { file: 'sheet', x: 696, y: 906, w: 102, h: 110, ax: 49, ay: 26.6 },
+    'hat-kaptajn': { file: 'sheet', x: 804, y: 906, w: 91, h: 84, ax: 45.5, ay: 51.8 },
+    'hat-maage': { file: 'sheet', x: 901, y: 906, w: 94, h: 84, ax: 49, ay: 58.8 },
   },
   mounts: {
     'loeb-1': { x: 88.3, y: 32.7, r: 14 },

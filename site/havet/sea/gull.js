@@ -1,0 +1,145 @@
+import { buildAnimal } from '../models/animals/index.js';
+import { angleTo } from './motion.js';
+
+const ease = (dt, time) => 1 - Math.exp(-dt / time);
+const MAST = { back: 0.55, up: 3.52 };
+
+export const createGull = ({ ocean, sound }) => {
+  const bird = buildAnimal('maage'),
+    at = { x: 0, y: 8, z: 0, heading: 0, bank: 0 },
+    want = { x: 0, y: 8, z: 0 };
+  let mode = 'foelg',
+    target = null,
+    age = 0,
+    rest = 0,
+    sit = 0,
+    phase = 0;
+  bird.group.scale.setScalar(1.35);
+  ocean.scene.add(bird.group);
+
+  const set = (next, spot = null) => {
+    mode = next;
+    target = spot;
+    age = 0;
+  };
+
+  const mast = () => {
+    const boat = ocean.at,
+      sin = Math.sin(boat.heading),
+      cos = Math.cos(boat.heading);
+    return {
+      x: boat.x - sin * MAST.back,
+      y: boat.y + MAST.up,
+      z: boat.z - cos * MAST.back,
+    };
+  };
+
+  const plans = {
+    foelg() {
+      const boat = ocean.at,
+        turn = boat.heading + 0.78 + Math.sin(phase * 0.23) * 0.38,
+        away = 9 + Math.sin(phase * 0.37) * 3.5;
+      want.x = boat.x - Math.sin(turn) * away;
+      want.z = boat.z - Math.cos(turn) * away;
+      want.y = 6.4 + Math.sin(phase * 0.5) * 1.5;
+      if (age > 11 && boat.speed < 8.4) set('sid');
+    },
+    sid() {
+      Object.assign(want, mast());
+      if (age > 16 + (phase % 9)) set('foelg');
+    },
+    vis() {
+      const boat = ocean.at,
+        dx = target.x - boat.x,
+        dz = target.z - boat.z,
+        far = Math.hypot(dx, dz) || 1,
+        reach = Math.min(far, 8 + 26 * Math.abs(Math.sin(age * 0.55)));
+      want.x = boat.x + (dx / far) * reach;
+      want.z = boat.z + (dz / far) * reach;
+      want.y = 5.2 + Math.sin(age * 1.8) * 0.8;
+      if (rest <= 0) {
+        rest = 1.7;
+        sound.play('maage');
+      }
+      if (age > 12) set('foelg');
+    },
+    kreds() {
+      const turn = phase * 1.5,
+        wide = target.radius ?? 5;
+      want.x = target.x + Math.cos(turn) * wide;
+      want.z = target.z + Math.sin(turn) * wide;
+      want.y = (target.height ?? 5) + Math.sin(phase * 1.1) * 0.7;
+    },
+    dyk() {
+      want.x = target.x;
+      want.y = target.y ?? 1;
+      want.z = target.z;
+      if (Math.hypot(at.x - want.x, at.y - want.y, at.z - want.z) < 1) {
+        const then = target.then;
+        set('foelg');
+        then?.();
+      }
+    },
+    bort() {
+      const turn = target.heading;
+      want.x = at.x - Math.sin(turn) * 30;
+      want.z = at.z - Math.cos(turn) * 30;
+      want.y = 6 + age * 5;
+    },
+  };
+
+  return {
+    bird,
+    at,
+    get mode() {
+      return mode;
+    },
+    follow: () => set('foelg'),
+    perch: () => set('sid'),
+    show: spot => set('vis', spot),
+    circle(spot) {
+      if (mode === 'kreds' && target === spot) return;
+      set('kreds', spot);
+    },
+    dive: (spot, then) => set('dyk', { ...spot, then }),
+    leave: heading => set('bort', { heading }),
+    jumpTo(x, y, z) {
+      Object.assign(at, { x, y, z });
+    },
+    update(dt, time) {
+      age += dt;
+      phase += dt;
+      rest -= dt;
+      plans[mode]();
+      const dx = want.x - at.x,
+        dy = want.y - at.y,
+        dz = want.z - at.z,
+        far = Math.hypot(dx, dz),
+        settling = mode === 'sid' && far < 0.5;
+      if (settling) {
+        const spot = mast();
+        sit += (1 - sit) * ease(dt, 0.2);
+        Object.assign(at, spot);
+        at.heading += angleTo(at.heading, ocean.at.heading + 0.4) * ease(dt, 0.4);
+        at.bank *= 1 - ease(dt, 0.2);
+      } else {
+        sit += (0 - sit) * ease(dt, 0.25);
+        const pace = mode === 'dyk' ? 17 : mode === 'sid' ? 12 : 11.5,
+          reach = Math.min(1, (pace * dt) / Math.max(0.001, Math.hypot(dx, dy, dz))),
+          soft = Math.min(reach, ease(dt, 0.42));
+        at.x += dx * soft;
+        at.z += dz * soft;
+        at.y += dy * soft;
+        if (far > 0.4) {
+          const turn = angleTo(at.heading, Math.atan2(-dx, -dz));
+          at.heading += turn * ease(dt, 0.28);
+          at.bank += (Math.max(-0.7, Math.min(0.7, turn * 0.9)) - at.bank) * ease(dt, 0.3);
+        }
+      }
+      bird.group.position.set(at.x, at.y, at.z);
+      bird.group.rotation.set(0, at.heading, at.bank, 'YXZ');
+      bird.pose(sit > 0.5 ? 'sid' : 'flyv', sit > 0.5 ? sit : 1);
+      bird.update(time, dt);
+    },
+  };
+};

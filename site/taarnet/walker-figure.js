@@ -1,7 +1,18 @@
 import * as THREE from '../assets/three/three.module.min.js';
 import { FIGURE } from './walker-atlas.js';
 
-export const HAT_IDS = ['fest', 'bager', 'nisse', 'viking', 'ost', 'krone'];
+export const HAT_IDS = [
+  'fest',
+  'bager',
+  'nisse',
+  'viking',
+  'ost',
+  'krone',
+  'sydvest',
+  'dykker',
+  'kaptajn',
+  'maage',
+];
 const HEIGHT = 1;
 const DESIGN_HEIGHT = 120;
 const UNIT = HEIGHT / DESIGN_HEIGHT;
@@ -12,8 +23,11 @@ const ORDER = 20;
 export const readHat = () => {
   try {
     const id = localStorage.getItem('bmo-hat'),
-      owned = JSON.parse(localStorage.getItem('bmo-hatte'));
-    return HAT_IDS.includes(id) && Array.isArray(owned) && owned.includes(id) ? id : null;
+      mine = ['bmo-hatte', 'bmo-hatte-hav'].flatMap(key => {
+        const list = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(list) ? list : [];
+      });
+    return HAT_IDS.includes(id) && mine.includes(id) ? id : null;
   } catch (error) {
     return null;
   }

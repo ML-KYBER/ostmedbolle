@@ -18,6 +18,7 @@ export function setupConsoleGreeting() {
     ['/boersen', 'Bollebørsen'],
     ['/galaksen', 'Bollegalaksen'],
     ['/taarnet', 'Bolletårnet'],
+    ['/havet', 'Bollehavet'],
     ['/indeks', 'Bolleindekset'],
     ['/regnskab', 'Bolleregnskabet'],
     ['/bydel', 'Bydelskampen'],

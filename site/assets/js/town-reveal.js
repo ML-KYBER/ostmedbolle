@@ -173,8 +173,8 @@ export async function playReveal(walk) {
     const lastAt = 150 + Math.max(houses.length - 1, 0) * stagger + SETTLE_MS;
     const skyline = section.querySelector('.gade-skyline');
     if (skyline) track(fade(skyline, 0, 1, 900, 100));
-    const backRow = section.querySelector('.gade-bagby');
-    if (backRow) track(fade(backRow, 0, 1, 900, 250));
+    for (const backdrop of section.querySelectorAll('.gade-bagby, .gade-havn'))
+      track(fade(backdrop, 0, 1, 900, 250));
     for (const selector of [
       '.gade-mellem',
       '.gade-pynt',

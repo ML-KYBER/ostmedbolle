@@ -4,7 +4,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 const PAGE = PAGES.room;
 const SUN_BEAM = 'M198,430L412,376L720,800L350,800Z';
 const SUN_CORE = 'M236,426L366,392L560,800L420,800Z';
-const SPRITE = new URL('./bageri.svg', import.meta.url).pathname;
+const SPRITE = `${new URL('./bageri.svg', import.meta.url).pathname}?v=2`;
 
 const SKY = [
   [0, '#1B2446'],

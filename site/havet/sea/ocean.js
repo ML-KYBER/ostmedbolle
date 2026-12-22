@@ -1,0 +1,142 @@
+import { PLACES } from '../game/places.js';
+import { waterline, setNight as setModelNight } from '../models/kit.js';
+import { buildBoat } from '../models/boats/index.js';
+import { buildPlace } from '../models/places/index.js';
+import { createMotion } from './motion.js';
+import { createShoreMap } from './shore-map.js';
+import { createSky } from './sky.js';
+import { createStage } from './stage.js';
+import { createView } from './view.js';
+import { createRings, createTrail, createWater } from './water.js';
+import { heightAt, useShore } from './waves.js';
+
+const SUN = { x: 0.45, y: -0.9 };
+const CLEAR = { near: 150, far: 640 };
+
+const FLAT_BOAT = 0.84;
+
+const breathe = () =>
+  new Promise(resolve => {
+    if ('requestIdleCallback' in window) requestIdleCallback(resolve, { timeout: 120 });
+    else setTimeout(resolve, 16);
+  });
+
+export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) => {
+  const stage = createStage({ canvas, onLost, onBack }),
+    { scene, camera } = stage,
+    places = new Map();
+  let done = 0;
+  const step = () => onStep?.((done += 1) / (PLACES.length + 3));
+
+  for (const spot of PLACES) {
+    await breathe();
+    const model = buildPlace(spot.id),
+      cos = Math.cos(spot.turn),
+      sin = Math.sin(spot.turn),
+      out = ({ x, z }) => ({ x: spot.x + x * cos + z * sin, z: spot.z - x * sin + z * cos });
+    model.group.position.set(spot.x, 0, spot.z);
+    model.group.rotation.y = spot.turn;
+    scene.add(model.group);
+    places.set(spot.id, {
+      ...spot,
+      model,
+      parts: model.parts ?? {},
+      live: {},
+      out,
+      dock: { ...out(model.dock), heading: spot.turn - Math.PI / 2 },
+      shore: model.shore ?? spot.shore,
+      shape: model.shape ?? (angle => spot.shore * waterline(angle)),
+    });
+    step();
+  }
+
+  const shore = createShoreMap(
+    [...places.values()].map(place => ({
+      x: place.x,
+      z: place.z,
+      turn: place.turn,
+      shape: place.shape,
+      reach: place.shore * 1.35,
+    })),
+  );
+  useShore(shore.at);
+  await breathe();
+
+  const water = createWater({ shore, light: stage.phone }),
+    rings = createRings(water),
+    trail = createTrail(water),
+    motion = createMotion({ shore, onBump }),
+    view = createView(camera),
+    boat = buildBoat();
+  scene.add(water.mesh, boat.group);
+  step();
+  const sky = await createSky({ scene, water, sunSide: SUN });
+  sky.setReach(CLEAR.near, CLEAR.far);
+  step();
+
+  let time = 0,
+    calm = false,
+    wantedSwell = 1,
+    raised = 0;
+
+  const ocean = {
+    stage,
+    scene,
+    camera,
+    places,
+    shore,
+    water,
+    rings,
+    trail,
+    motion,
+    view,
+    sky,
+    boat,
+    lift: 0,
+    get time() {
+      return time;
+    },
+    at: motion.boat,
+    height: (x, z) => heightAt(x, z, time, Math.hypot(x - motion.boat.x, z - motion.boat.z)),
+    setNight(on) {
+      setModelNight(on);
+      stage.setNight(on);
+      water.setNight(on);
+      sky.setNight(on);
+    },
+    setCalm(on) {
+      calm = on;
+      motion.setQuiet(on);
+      view.setCalm(on);
+    },
+    setSwell(share) {
+      wantedSwell = share;
+    },
+    dress(wear, { lantern, net }) {
+      boat.dress({ ...wear, lantern: lantern ? 2 : 1, net });
+      motion.setHull(wear.hull);
+    },
+    update(dt, input, { goal = 0 } = {}) {
+      time += dt;
+      const wanted = wantedSwell * (calm ? 0.5 : 1);
+      if (Math.abs(wanted - water.swell) > 0.002)
+        water.setSwell(water.swell + (wanted - water.swell) * (1 - Math.exp(-dt / 1.6)));
+      motion.update(dt, time, input);
+      const at = motion.boat;
+      raised += (ocean.lift - raised) * (1 - Math.exp(-dt / 0.35));
+      boat.group.position.set(at.x, at.y + raised, at.z);
+      boat.group.rotation.set(at.pitch, at.heading, at.roll, 'YXZ');
+      boat.group.scale.setScalar(FLAT_BOAT + (1 - FLAT_BOAT) * Math.min(1, view.swing * 1.25));
+      boat.update(time, dt, { speed: Math.abs(at.speed), lean: at.lean, goal, surf: at.surf });
+      trail.update(dt, { x: at.x, z: at.z, heading: at.heading, pace: Math.min(1, at.pace) });
+      rings.update(dt);
+      water.update(time, at.x, at.z);
+      sky.update(dt, at.x, at.z);
+      view.update(dt, at);
+      for (const place of places.values()) place.model.update?.(time, dt, place.live);
+    },
+  };
+  water.setSwell(0.8);
+  step();
+  return ocean;
+};

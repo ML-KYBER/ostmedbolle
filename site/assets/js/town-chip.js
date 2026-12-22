@@ -1,4 +1,4 @@
-import { walkTo, currentStop } from './gade.js';
+import { walkTo, walkToHarbour, currentStop } from './gade.js';
 import { storage } from './utils.js';
 import { giveFocus } from './quiet-focus.js';
 import { fadeWhenScrolls } from './scroll-fade.js';
@@ -112,6 +112,12 @@ export function setupChip({ section, particles, cheese, calm, sprite, busy }) {
     items.append(li);
     return { stop, li, button, stamp, said };
   });
+  const quay = make('button', 'by-sted');
+  quay.type = 'button';
+  quay.append(make('span', 'by-navn', 'Bollehavet'));
+  const quayItem = make('li', 'by-havn');
+  quayItem.append(quay);
+  items.append(quayItem);
   const tally = make('p', 'by-ialt');
   const bank = setupCheeseChip({
     chip,
@@ -249,6 +255,11 @@ export function setupChip({ section, particles, cheese, calm, sprite, busy }) {
   items.addEventListener('click', event => {
     const button = event.target.closest('.by-sted');
     if (!button) return;
+    if (button === quay) {
+      close();
+      walkToHarbour();
+      return;
+    }
     const index = +button.dataset.stop;
     close();
     walkTo(index);
@@ -277,6 +288,7 @@ export function setupChip({ section, particles, cheese, calm, sprite, busy }) {
     refresh();
   });
   refresh();
+  if (cheese.shipped) say('Osteskibet har været her. Der hænger ny ost i gaden.', { stay: 4200 });
 
   return {
     say,

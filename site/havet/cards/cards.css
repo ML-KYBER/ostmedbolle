@@ -1,0 +1,318 @@
+@import url('chart.css');
+@import url('shelves.css');
+
+html.blad-aaben {
+  overflow: hidden;
+}
+.blad {
+  --papir: #fff9ee;
+  --blaek: #2b1d14;
+  --blid: #4d3d31;
+  --titel: #e0501d;
+  --fyld: #ffb43f;
+  --paa-fyld: #2b1d14;
+  --seddel: #ffffff;
+  --seddel-klaret: #fff0a8;
+}
+html.dark .blad {
+  --papir: #1e2843;
+  --blaek: #edeffa;
+  --blid: #c9cdea;
+  --titel: #b8aeff;
+  --fyld: #8fe3c6;
+  --paa-fyld: #141b2f;
+  --seddel: #2a3558;
+  --seddel-klaret: #2a5550;
+}
+.blad {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: max(0.5rem, env(safe-area-inset-top)) max(0.6rem, env(safe-area-inset-right))
+    max(0.7rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+  overflow: hidden;
+  color: var(--blaek);
+  font:
+    400 1rem/1.45 'DM Sans',
+    system-ui,
+    sans-serif;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  overscroll-behavior: contain;
+}
+.blad[open] {
+  display: flex;
+}
+.blad::backdrop {
+  background: rgba(20, 14, 30, 0.5);
+}
+.blad *,
+.blad *::before,
+.blad *::after {
+  box-sizing: border-box;
+}
+.blad-ark {
+  display: flex;
+  flex-direction: column;
+  width: min(42rem, 100%);
+  max-height: 100%;
+  margin: auto;
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 1.25rem;
+  box-shadow: 4px 4px 0 var(--blaek);
+}
+.blad-smal .blad-ark {
+  width: min(28rem, 100%);
+}
+.blad-top {
+  display: flex;
+  flex: none;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.7rem 0.4rem 1rem;
+}
+.blad .blad-titel {
+  min-width: 0;
+  margin: 0;
+  color: var(--titel);
+  font:
+    400 min(1.9rem, 8.4vw) / 1.05 'Caveat Brush',
+    cursive;
+  text-transform: none;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.blad-titel:focus {
+  outline: none;
+}
+.blad-luk {
+  flex: none;
+  width: min(2.9rem, 56px);
+  min-width: 44px;
+  height: min(2.9rem, 56px);
+  min-height: 44px;
+  padding: 0;
+  color: var(--blaek);
+  font:
+    400 1.6rem/1 'DM Sans',
+    system-ui,
+    sans-serif;
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 50%;
+  box-shadow: 2px 2px 0 var(--blaek);
+  cursor: pointer;
+}
+.blad-krop {
+  min-height: 0;
+  padding: 0.2rem 1rem 1.1rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+}
+.blad h3 {
+  margin: 1rem 0 0.4rem;
+  font:
+    400 1.4rem/1.1 'Caveat Brush',
+    cursive;
+  text-transform: none;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.blad h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.blad p {
+  max-width: none;
+  margin: 0.25rem 0;
+  text-wrap: pretty;
+}
+.blad ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.blad .punkter li {
+  position: relative;
+  margin-bottom: 0.4rem;
+  padding-left: 1rem;
+  text-wrap: pretty;
+}
+.blad .punkter li::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--titel);
+  border-radius: 50%;
+}
+.blad .stor {
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.blad .raekke {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+.blad .raekke > * {
+  flex: 1 1 9rem;
+}
+.blad .kn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(2.9rem, 44px);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  color: var(--blaek);
+  font:
+    700 1rem/1.2 'DM Sans',
+    system-ui,
+    sans-serif;
+  text-align: center;
+  text-wrap: balance;
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--blaek);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.blad .kn-ost {
+  color: var(--paa-fyld);
+  background: var(--fyld);
+}
+.blad .kn-bred {
+  width: 100%;
+  margin-top: 0.6rem;
+}
+.blad .kn:active {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--blaek);
+}
+.blad .kn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+.blad :is(button, a):focus-visible {
+  outline: 3px solid var(--blaek);
+  outline-offset: 3px;
+}
+.blad .tegning {
+  display: block;
+  overflow: visible;
+}
+.blad .tegning svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.blad .kun-oplaeser {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.flaske-billede {
+  width: 5.5rem;
+  aspect-ratio: 120 / 160;
+  margin: 0 auto;
+}
+.flaske-brev {
+  padding: 0.9rem 1rem;
+  background: var(--seddel);
+  border: 2px solid var(--blaek);
+  border-radius: 0.4rem 1.2rem 0.4rem 1.2rem;
+}
+.blad .flaske-tekst {
+  font-weight: 700;
+}
+.flaske-brev dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.4rem;
+  margin: 0.6rem 0;
+}
+.flaske-brev dt {
+  font-size: 0.85rem;
+  color: var(--blid);
+}
+.flaske-brev dd {
+  margin: 0;
+  font:
+    400 1.9rem/1 'Caveat Brush',
+    cursive;
+}
+.flaske-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-underline-offset: 0.15em;
+}
+.postkort-billede {
+  display: block;
+  width: 100%;
+  max-width: calc((100dvh - 13rem) * 1.33);
+  min-width: min(12rem, 100%);
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
+  border: 2px solid var(--blaek);
+  border-radius: 0.5rem;
+}
+.blad .postkort-sagt {
+  min-height: 1.45em;
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blad[open] .blad-ark {
+    animation: blad-ind 0.2s cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+  }
+  .blad[open]::backdrop {
+    animation: blad-moerk 0.2s backwards;
+  }
+  .blad.ud .blad-ark {
+    animation: blad-ud 0.2s ease-in both;
+  }
+  .blad .kn {
+    transition:
+      translate 0.12s,
+      box-shadow 0.12s;
+  }
+}
+@keyframes blad-ind {
+  from {
+    translate: 0 1.5rem;
+    opacity: 0;
+  }
+}
+@keyframes blad-ud {
+  to {
+    translate: 0 1.5rem;
+    opacity: 0;
+  }
+}
+@keyframes blad-moerk {
+  from {
+    opacity: 0;
+  }
+}

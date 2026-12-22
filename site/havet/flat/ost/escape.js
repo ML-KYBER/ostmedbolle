@@ -1,0 +1,239 @@
+import { clamp, ease, mix, near, paint } from '../draw.js';
+import { FLOOR, HEART, SLIDE } from './level.js';
+import { goldenSix } from './chamber.js';
+
+const LAND = 3400;
+const TAKE = 2.6;
+const FLIGHT = 0.95;
+
+const spline = points => {
+  const fine = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[Math.max(0, i - 1)],
+      b = points[i],
+      c = points[i + 1],
+      d = points[Math.min(points.length - 1, i + 2)];
+    for (let k = 0; k < 14; k++) {
+      const t = k / 14,
+        curve = axis =>
+          0.5 *
+          (2 * b[axis] +
+            (c[axis] - a[axis]) * t +
+            (2 * a[axis] - 5 * b[axis] + 4 * c[axis] - d[axis]) * t * t +
+            (3 * b[axis] - a[axis] - 3 * c[axis] + d[axis]) * t * t * t);
+      fine.push([curve(0), curve(1)]);
+    }
+  }
+  fine.push(points.at(-1));
+  return fine;
+};
+
+const door = (ctx, x) => {
+  paint(
+    ctx,
+    `M${x} ${FLOOR}V${FLOOR - 62}Q${x + 2} ${FLOOR - 88} ${x + 28} ${FLOOR - 88}T${x + 56} ${FLOOR - 62}V${FLOOR}Z`,
+    '#a86a3c',
+    3,
+  );
+  paint(
+    ctx,
+    `M${x + 19} ${FLOOR - 4}V${FLOOR - 84}M${x + 38} ${FLOOR - 4}V${FLOOR - 84}`,
+    null,
+    2,
+    '#8a5a3a',
+  );
+  paint(ctx, `M${x + 44} ${FLOOR - 38}h.1`, null, 7, '#ffd84a');
+};
+
+export const createEscape = (stage, man, mouse, done) => {
+  const { camera, particles, walker, view, still, lines, dom } = stage,
+    track = spline(SLIDE);
+  let phase = 'tager',
+    t = 0,
+    along = 0,
+    speed = 180,
+    spin = 0,
+    fade = 0,
+    from = [0, 0],
+    size = 0,
+    squash = 0,
+    spring = 0,
+    finished = false;
+  const start = [man.x, man.y];
+
+  stage.sound('six');
+  dom.quiet();
+  camera.bump(3);
+
+  const outside = () => {
+    phase = 'ude';
+    t = 0;
+    man.x = LAND;
+    man.y = FLOOR - 42;
+    spring = 7;
+    camera.bump(8);
+    stage.sound('win');
+    dom.status(lines.melding.slut);
+    particles.burst(24, () => ({
+      ...{
+        kind: 'star',
+        x: LAND + (Math.random() - 0.5) * 220,
+        y: FLOOR - 160 - Math.random() * 120,
+      },
+      ...{
+        size: 10 + Math.random() * 12,
+        life: 0.8 + Math.random(),
+        vy: -40,
+        color: '#ffd84a',
+        over: true,
+      },
+    }));
+  };
+
+  const slide = dt => {
+    speed = Math.min(980, speed + 620 * dt);
+    let rest = speed * dt;
+    while (rest > 0 && along < track.length - 1) {
+      const a = track[Math.floor(along)],
+        b = track[Math.floor(along) + 1],
+        long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      along += rest / long;
+      rest = 0;
+    }
+    if (along >= track.length - 1) {
+      phase = 'luft';
+      t = 0;
+      from = [...track.at(-1)];
+      stage.sound('fly', { rate: 1.2 });
+      camera.bump(10);
+      particles.burst(18, () => ({
+        ...{
+          kind: 'crumb',
+          x: from[0],
+          y: from[1],
+          size: 7 + Math.random() * 9,
+          spin: 8,
+          over: true,
+        },
+        ...{
+          vx: Math.random() * 380,
+          vy: -Math.random() * 380,
+          g: 900,
+          life: 1.1,
+          color: '#ffb43f',
+        },
+      }));
+      return;
+    }
+    const i = Math.floor(along),
+      k = along - i;
+    man.x = mix(track[i][0], track[i + 1][0], k);
+    man.y = mix(track[i][1], track[i + 1][1], k);
+    spin += (speed / 46) * dt;
+    if (Math.random() < 0.5)
+      particles.add({
+        ...{ kind: 'crumb', x: man.x - 20, y: man.y + 24, size: 6, vx: -120, vy: -120, g: 700 },
+        ...{ life: 0.5, spin: 6, color: '#ffd27a', over: true },
+      });
+  };
+
+  const step = dt => {
+    t += dt;
+    if (phase === 'ude') escape.dark = near(escape.dark, 0, 4, dt);
+    spring += (-squash * 260 - spring * 14) * dt;
+    squash = clamp(squash + spring * dt, -0.2, 0.28);
+    if (phase === 'tager') {
+      size = near(size, 1, 5, dt);
+      man.x = mix(start[0], HEART.x, ease(clamp(t / 0.6)));
+      man.y = mix(start[1], HEART.y + 30, ease(clamp(t / 0.6)));
+      if (t > 1.7) camera.bump(5);
+      if (t > TAKE - 0.7) escape.open = true;
+      if (t > TAKE) {
+        phase = still ? 'mørkt' : 'rutsjer';
+        t = 0;
+        stage.sound('fly', { rate: 0.8 });
+      }
+    } else if (phase === 'rutsjer') slide(dt);
+    else if (phase === 'mørkt') {
+      fade = clamp(t / 0.7);
+      if (fade >= 1) outside();
+    } else if (phase === 'luft') {
+      const k = clamp(t / FLIGHT);
+      man.x = mix(from[0], LAND, k);
+      man.y = mix(from[1], FLOOR - 42, k * k) - Math.sin(k * Math.PI) * 150;
+      spin += 9 * dt * (1 - k * 0.6);
+      if (k >= 1) outside();
+    } else {
+      fade = Math.max(0, fade - dt * 1.5);
+      if (t > 0.7 && t - dt <= 0.7) dom.say(lines.navn, lines.slut, 3600);
+      if (t > 4.6 && !finished) {
+        finished = true;
+        done();
+      }
+    }
+    const room = Math.min(view.w / 660, view.h / 520);
+    camera.zoom = near(
+      camera.zoom,
+      clamp(phase === 'rutsjer' ? room * 0.94 : room, 0.5, 1.25),
+      2.4,
+      dt,
+    );
+    const tx = phase === 'ude' ? LAND - 30 : man.x + (phase === 'rutsjer' ? 70 : 0),
+      ty = phase === 'ude' ? FLOOR - 40 - (view.h / camera.zoom) * 0.17 : man.y;
+    camera.x = phase === 'ude' && fade > 0.95 ? tx : near(camera.x, tx, 7, dt);
+    camera.y = phase === 'ude' && fade > 0.95 ? ty : near(camera.y, ty, 7, dt);
+  };
+
+  const escape = {
+    step,
+    dark: 1,
+    open: false,
+    get phase() {
+      return phase;
+    },
+    draw: (ctx, time) => {
+      const rolling = phase === 'rutsjer' || phase === 'luft';
+      if (phase === 'ude' || phase === 'luft') {
+        door(ctx, 3178);
+        mouse(ctx, 3278, FLOOR + 2, {
+          size: 0.52,
+          flip: false,
+          sy: 1 + Math.sin(time * 3) * 0.015,
+        });
+      }
+      if (rolling) walker.draw(ctx, 'kugle', man.x, man.y + 42, { size: 0.7, roll: spin });
+      else {
+        const hop = phase === 'ude' && t < 3 ? Math.abs(Math.sin(t * 5)) * 16 : 0;
+        walker.draw(ctx, 'jubel', man.x, man.y + 42 - hop, {
+          size: 0.7,
+          sx: 1 + squash * 0.6,
+          sy: 1 - squash,
+        });
+        const high = phase === 'tager' ? mix(20, 106, ease(clamp(t / 0.9))) : 106 + hop;
+        goldenSix(
+          ctx,
+          man.x,
+          man.y - high,
+          mix(1.05, 0.72, clamp(t / 0.9)) * (0.4 + size * 0.6),
+          time,
+        );
+        if (Math.random() < 0.12)
+          particles.add({
+            ...{
+              kind: 'star',
+              x: man.x + (Math.random() - 0.5) * 120,
+              y: man.y - high,
+              over: true,
+            },
+            ...{ size: 6 + Math.random() * 8, life: 0.6, vy: -30, color: '#fff6c8' },
+          });
+      }
+    },
+    over: ctx => {
+      if (!fade) return;
+      ctx.fillStyle = `rgba(28,16,32,${fade})`;
+      ctx.fillRect(0, 0, view.w, view.h);
+    },
+  };
+  return escape;
+};

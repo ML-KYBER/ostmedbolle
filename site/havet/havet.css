@@ -1,0 +1,223 @@
+@view-transition {
+  navigation: auto;
+}
+@font-face {
+  font-family: 'Caveat Brush';
+  src: url(../assets/caveat-brush-400.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans';
+  src: url(../assets/dm-sans.woff2) format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root {
+  --orange: #ff632c;
+  --cream: #f9f3e8;
+  --paper: #fff9ee;
+  --cheese: #ffb43f;
+  --ink: #2b1d14;
+  --sky: #b9dff8;
+  --title: #2b1d14;
+  --shadow: 3px 3px 0 var(--ink);
+  --kant: max(calc(var(--h) * 0.8), env(safe-area-inset-left));
+  --kant-hoejre: max(calc(var(--h) * 0.8), env(safe-area-inset-right));
+  --oppe: max(calc(var(--h) * 0.75), env(safe-area-inset-top));
+  --nede: max(calc(var(--h) * 0.9), env(safe-area-inset-bottom));
+  --h: min(1rem, 5vw, 5.4vh);
+  --t: min(1rem, 5.8vw, 5.8vh);
+}
+.dark {
+  --sky: #0f1636;
+  --title: #f9f3e8;
+  --shadow: 3px 3px 0 #0a0e24;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--sky);
+  color: var(--ink);
+  font:
+    400 1rem/1.4 'DM Sans',
+    system-ui,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+.dark :focus-visible {
+  outline-color: var(--cheese);
+}
+#laerred:focus-visible {
+  outline-offset: -4px;
+}
+#laerred.uden-ring {
+  outline: none;
+}
+.usynlig {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rum {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.rum.toner {
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.42s ease;
+  pointer-events: none;
+}
+#laerred {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.knap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cheese);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.knap:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.knap.lys {
+  background: var(--cream);
+}
+.venter {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nede) + 4.5rem);
+  z-index: 5;
+  display: grid;
+  gap: 0.5rem;
+  width: min(17rem, 80vw);
+  padding: 0.8rem 1.1rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  font-weight: 700;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.venter i {
+  overflow: hidden;
+  height: 0.7rem;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  background: #cfeafa;
+}
+.venter b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #4aa4dc;
+  transform: scaleX(0.04);
+  transform-origin: left;
+  transition: transform 0.25s;
+}
+.fod {
+  position: fixed;
+  right: var(--kant-hoejre);
+  bottom: calc(env(safe-area-inset-bottom) * 0.6 + 0.2rem);
+  z-index: 2;
+  color: var(--cream);
+  font-size: calc(var(--h) * 0.85);
+  font-weight: 600;
+}
+.fod p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--h);
+}
+.fod a {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--h) * 2.75);
+  text-shadow:
+    0 0 5px rgb(20 40 80 / 0.8),
+    0 0 2px rgb(20 40 80 / 0.8);
+  white-space: nowrap;
+}
+body:not([data-sted='kaj']) .fod {
+  display: none;
+}
+.besked {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--sky);
+  color: var(--title);
+  text-align: center;
+}
+.besked h2 {
+  font:
+    400 2rem/1.1 'Caveat Brush',
+    cursive;
+  text-wrap: balance;
+}
+@media (max-width: 480px) {
+  .fod {
+    right: 0;
+    left: 0;
+  }
+  .fod p {
+    justify-content: center;
+  }
+}

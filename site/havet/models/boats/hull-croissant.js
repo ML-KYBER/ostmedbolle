@@ -1,0 +1,132 @@
+import { loft, stick, patch } from './forms.js';
+import { scatter, shell, spread } from './hull.js';
+
+const ROWS = 27;
+const LAYER = 3;
+const profile = {
+  length: 1.62,
+  round: 0.8,
+  beam: u => 0.82 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.5) * 0.93), 0.75),
+  rim: u => 0.5 + 0.34 * Math.pow(Math.abs(u), 3) + (u < 0 ? 0.12 * u * u : 0),
+  deep: u => 0.86 - 0.54 * Math.pow(Math.abs(u), 2.5),
+};
+const swell = u => [0, 0.045, 0.045][Math.round(((u + 1) / 2) * ROWS) % LAYER];
+const folded = {
+  ...profile,
+  beam: u => profile.beam(u) * (0.985 + swell(u)),
+  deep: u => profile.deep(u) * (0.97 + swell(u)),
+};
+
+const crust = share => (share < 0.3 ? '#f0b765' : share < 0.7 ? '#dc8f3f' : '#b9692b');
+
+const horn = (model, path) => {
+  const steps = 14,
+    span = path.length - 1,
+    read = (at, column) => {
+      const i = Math.min(span - 1, Math.floor(at)),
+        s = at - i,
+        [a, b, c, d] = [i - 1, i, i + 1, i + 2].map(
+          k => path[Math.min(span, Math.max(0, k))][column] ?? 0,
+        );
+      return b + 0.5 * s * (c - a + s * (2 * a - 5 * b + 4 * c - d + s * (3 * (b - c) + d - a)));
+    },
+    rings = Array.from({ length: steps + 1 }, (_, i) => {
+      const at = (i / steps) * span,
+        [y, z, size, x] = [0, 1, 2, 3].map(column => read(at, column)),
+        dy = read(Math.min(span, at + 0.01), 0) - read(Math.max(0, at - 0.01), 0),
+        dz = read(Math.min(span, at + 0.01), 1) - read(Math.max(0, at - 0.01), 1),
+        length = Math.hypot(dy, dz),
+        radius = size * (1.1 - 0.2 * ((i % 4) / 3));
+      return Array.from({ length: 10 }, (_, k) => {
+        const angle = (k / 10) * Math.PI * 2,
+          up = Math.sin(angle) * radius;
+        return [x + Math.cos(angle) * radius, y + (up * dz) / length, z - (up * dy) / length];
+      });
+    });
+  model.add(loft(rings, { caps: true }), tipTone(rings), { line: 2.2 });
+};
+
+const tipTone = rings => {
+  const middles = rings.map(ring => [
+    ring.reduce((sum, p) => sum + p[1], 0) / ring.length,
+    ring.reduce((sum, p) => sum + p[2], 0) / ring.length,
+  ]);
+  return (x, y, z) => {
+    let best = 0,
+      near = 9;
+    middles.slice(1).forEach(([my, mz], i) => {
+      const away = Math.hypot((middles[i][0] + my) / 2 - y, (middles[i][1] + mz) / 2 - z);
+      if (away < near) [near, best] = [away, i];
+    });
+    return best > rings.length - 5 ? '#b9692b' : crust(((best % 4) + 0.5) / 4);
+  };
+};
+
+const drips = part => 0.05 + 0.1 * Math.pow(Math.max(0, Math.sin(part * Math.PI * 12 + 0.4)), 3);
+
+export const croissant = {
+  profile,
+  spots: {
+    hook: [0, 1.3, -2.05],
+    knife: [0.36, 0.74, 1.5],
+    bow: [0, 0.3, -1.95],
+    stern: [0, 0.2, 1.9],
+    figure: [0, 1.12, -1.6],
+    rig: 0,
+  },
+  build(model) {
+    model
+      .add(
+        shell(folded, { rows: ROWS, caps: true }),
+        (x, y, z) =>
+          crust((Math.floor(((z / profile.length + 1) / 2) * ROWS + 0.001) % LAYER) / LAYER + 0.1),
+        {
+          line: 2.4,
+        },
+      )
+      .add(
+        shell(profile, {
+          rows: 14,
+          columns: 8,
+          scale: 0.86,
+          lift: 0.16,
+          inward: true,
+          reach: 0.95,
+        }),
+        (x, y) => (y > 0.3 ? '#ffe2a6' : '#f0c67e'),
+        { line: 0 },
+      )
+      .add(
+        spread(profile, { drips, thick: 0.07, steps: 50 }),
+        (x, y, z, nx, ny) => (ny > 0.55 ? '#e8674a' : '#d14e32'),
+        { line: 1.8 },
+      );
+    horn(model, [
+      [0.56, -1.3, 0.36],
+      [0.74, -1.66, 0.3],
+      [1.0, -1.98, 0.21],
+      [1.32, -2.12, 0.13],
+      [1.5, -1.98, 0.05],
+    ]);
+    horn(model, [
+      [0.36, 1.2, 0.27, 0],
+      [0.48, 1.6, 0.26, -0.03],
+      [0.66, 1.9, 0.2, -0.2],
+      [0.92, 1.94, 0.14, -0.46],
+      [1.1, 1.78, 0.05, -0.62],
+    ]);
+    scatter(profile, 18, 0.4).forEach(({ at, normal }) =>
+      model.add(
+        stick(
+          patch(0.085, 6, 0.55),
+          at.map((v, k) => v + normal.getComponent(k) * 0.02),
+          normal,
+        ),
+        '#fff3d6',
+        {
+          line: 0,
+        },
+      ),
+    );
+  },
+};

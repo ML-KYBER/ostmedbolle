@@ -1,7 +1,7 @@
 export const FIGURE = {
-  file: 'walker-figur.svg',
+  file: 'walker-figur.svg?v=2',
   width: 1028,
-  height: 654,
+  height: 690,
   cell: 140,
   region: 180,
   feet: [70, 174],
@@ -29,5 +29,9 @@ export const FIGURE = {
     viking: { x: 297, y: 564, w: 91, h: 84, ax: 45.5, ay: 51.8 },
     ost: { x: 394, y: 564, w: 91, h: 84, ax: 45.5, ay: 51.8 },
     krone: { x: 491, y: 564, w: 91, h: 84, ax: 45.5, ay: 51.8 },
+    sydvest: { x: 588, y: 564, w: 102, h: 120, ax: 50.4, ay: 37.8 },
+    dykker: { x: 696, y: 564, w: 102, h: 110, ax: 49, ay: 26.6 },
+    kaptajn: { x: 804, y: 564, w: 91, h: 84, ax: 45.5, ay: 51.8 },
+    maage: { x: 901, y: 564, w: 94, h: 84, ax: 49, ay: 58.8 },
   },
 };

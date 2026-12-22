@@ -8,7 +8,7 @@ const TYPE_MAX_MS = 2200;
 const LEAVE_MS = 200;
 
 let styled = null;
-let sheet = null;
+const sheets = new Map();
 let current = null;
 let leaving = Promise.resolve();
 let counter = 0;
@@ -35,17 +35,25 @@ function loadStyle() {
 
 function sheetHref() {
   const known = document.querySelector('use[href*="gade.svg"]')?.getAttribute('href');
-  return known ? known.split('#')[0] : '/assets/gade.svg?v=2';
+  return known ? known.split('#')[0] : '/assets/gade.svg?v=12';
 }
 
-async function hasSymbol(id) {
-  sheet ??= fetch(sheetHref())
-    .then(response => (response.ok ? response.text() : ''))
-    .catch(() => '');
-  return new RegExp(`id="${id}"`).test(await sheet);
+function portraitOf(portrait) {
+  return typeof portrait === 'string' ? { sheet: sheetHref(), id: portrait } : portrait;
 }
 
-function portraitNode(id) {
+async function hasSymbol({ sheet, id }) {
+  if (!sheets.has(sheet))
+    sheets.set(
+      sheet,
+      fetch(sheet)
+        .then(response => (response.ok ? response.text() : ''))
+        .catch(() => ''),
+    );
+  return new RegExp(`id="${id}"`).test(await sheets.get(sheet));
+}
+
+function portraitNode({ sheet, id }) {
   const frame = document.createElement('span');
   frame.className = 'dialogue-medalje';
   frame.setAttribute('aria-hidden', 'true');
@@ -53,7 +61,7 @@ function portraitNode(id) {
   svg.setAttribute('class', 'dialogue-portraet');
   svg.setAttribute('viewBox', '12 24 96 96');
   const use = document.createElementNS(SVG_NS, 'use');
-  use.setAttribute('href', `${sheetHref()}#${id}`);
+  use.setAttribute('href', `${sheet}#${id}`);
   svg.append(use);
   frame.append(svg);
   return frame;
@@ -105,7 +113,7 @@ function build(dialogue) {
   if (choices.some(choice => choice.label.length >= LONG_LABEL)) box.classList.add('lang');
   if (dialogue.portrait) {
     box.classList.add('med-portraet');
-    box.append(portraitNode(portrait));
+    box.append(portraitNode(portraitOf(portrait)));
   }
   box.append(el('p', { class: 'dialogue-navn', id: `${id}-navn` }, speaker));
   const body = el('div', { class: 'dialogue-krop' });
@@ -200,7 +208,7 @@ async function start(dialogue) {
   const [, , symbol] = await Promise.all([
     leaving,
     loadStyle(),
-    wanted ? hasSymbol(wanted) : false,
+    wanted ? hasSymbol(portraitOf(wanted)) : false,
   ]);
   if (dialogue.done) return;
   dialogue.portrait = Boolean(wanted) && symbol;

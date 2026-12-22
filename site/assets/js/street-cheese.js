@@ -5,6 +5,7 @@ import { obstacleBoxes, clash } from './street-obstacles.js';
 import { addCheese, cheeseBank } from './cheese-bank.js';
 
 const KEY = 'bmo-by-ost';
+const DAY = 'bmo-by-ost-dag';
 const SVG = 'http://www.w3.org/2000/svg';
 const HIGH = [1.18, 1.3, 1.42, 1.54];
 const LOW = [0.5, 0.6, 0.7, 0.8];
@@ -20,6 +21,23 @@ const read = () => {
   }
 };
 
+const shipCame = () => {
+  try {
+    if (!JSON.parse(storage.get('bmo-hav'))?.done?.ost) return false;
+  } catch (error) {
+    return false;
+  }
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map(part => String(part).padStart(2, '0'))
+    .join('-');
+  const seen = storage.get(DAY);
+  if (seen && seen >= today) return false;
+  if (seen) storage.set(KEY, '[]');
+  storage.set(DAY, today);
+  return Boolean(seen);
+};
+
 const sweep = (from, to, prefer) => {
   const spots = [];
   for (let x = Math.min(from, to); x <= Math.max(from, to); x += 5) spots.push(x);
@@ -28,6 +46,7 @@ const sweep = (from, to, prefer) => {
 
 export function setupCheese({ section, strip, walker, particles, calm, sprite, height }) {
   cheeseBank();
+  const shipped = shipCame();
   const taken = read();
   const layer = document.createElement('div');
   layer.className = 'spil-ost';
@@ -235,6 +254,7 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
   layout(true);
 
   return {
+    shipped,
     check,
     count: () => slices.filter(slice => taken.has(slice.key)).length,
     total: () => slices.length,

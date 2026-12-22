@@ -1,0 +1,308 @@
+.hud-valg {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--h) * 0.6);
+}
+.tilbud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--h) * 0.6) calc(var(--h) * 0.9);
+}
+.tilbud .knap {
+  animation: note-ind 0.26s cubic-bezier(0.2, 1.4, 0.5, 1);
+}
+.knap.hold {
+  position: relative;
+  overflow: hidden;
+  min-width: calc(var(--h) * 11);
+  min-height: calc(var(--h) * 3.6);
+  background:
+    linear-gradient(90deg, var(--cheese) calc(var(--fyld, 0) * 100%), transparent 0), var(--paper);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.knap.hold::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--h) * 0.45);
+  background: var(--orange);
+  transform: scaleX(var(--spaending, 0));
+  transform-origin: left;
+}
+.tilbud.stram .knap.hold {
+  animation: ryst 0.12s linear infinite;
+}
+.vink {
+  position: absolute;
+  bottom: 21%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+.vink[data-slags='taster'] {
+  bottom: 27%;
+  left: min(50% + min(24vh, calc(var(--h) * 13)) + calc(var(--h) * 6), 100% - calc(var(--h) * 6.4));
+}
+.vink-finger,
+.vink-taster {
+  display: none;
+}
+.hud:is(.kigger, :has(.tilbud:not([hidden]))) .vink {
+  visibility: hidden;
+}
+.vink[data-slags='finger'] .vink-finger {
+  position: absolute;
+  top: calc(var(--h) * -1.7);
+  left: calc(var(--h) * -1.7);
+  display: block;
+  width: calc(var(--h) * 3.4);
+  height: calc(var(--h) * 3.4);
+  border: 3px solid #fff9ee;
+  border-radius: 50%;
+  background: rgb(255 249 238 / 0.45);
+  box-shadow: 0 0 0 2px var(--ink);
+  animation: vink-traek 2.4s ease-in-out infinite;
+}
+.vink[data-slags='taster'] .vink-taster {
+  position: absolute;
+  top: calc(var(--h) * -2.6);
+  left: calc(var(--h) * -5.1);
+  display: flex;
+  gap: calc(var(--h) * 0.4);
+}
+.vink kbd {
+  display: grid;
+  place-items: center;
+  width: calc(var(--h) * 3.1);
+  height: calc(var(--h) * 3.1);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 4px 0 var(--ink);
+  font:
+    700 calc(var(--t) * 1.4)/1 'DM Sans',
+    sans-serif;
+}
+.vink kbd:nth-child(2) {
+  animation: tast 1.3s ease-in-out infinite;
+}
+.tommel {
+  position: absolute;
+  top: calc(var(--h) * -3.2);
+  left: calc(var(--h) * -3.2);
+  width: calc(var(--h) * 6.4);
+  height: calc(var(--h) * 6.4);
+  border: 3px solid rgb(255 249 238 / 0.75);
+  border-radius: 50%;
+  background: rgb(43 29 20 / 0.16);
+}
+.tommel i {
+  position: absolute;
+  top: calc(50% - calc(var(--h) * 1.25));
+  left: calc(50% - calc(var(--h) * 1.25));
+  width: calc(var(--h) * 2.5);
+  height: calc(var(--h) * 2.5);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  transform: translate(var(--x, 0), var(--y, 0));
+}
+.glas {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent min(39vw, 33vh),
+    rgb(20 16 40 / 0.86) calc(min(39vw, 33vh) + 1.5px)
+  );
+}
+.glas-hul {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(min(39vw, 33vh) * 2.17);
+  height: calc(min(39vw, 33vh) * 2.17);
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+.glas-hul svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.glas-hul circle {
+  fill: none;
+  stroke-width: 2.6;
+}
+.glas-spor {
+  stroke: var(--ink);
+}
+.glas-ring {
+  stroke: var(--cheese);
+  stroke-linecap: round;
+}
+.glas-hul b {
+  position: absolute;
+  top: 50%;
+  left: 13%;
+  padding: calc(var(--h) * 0.3) calc(var(--h) * 0.9);
+  border-radius: 999px;
+  background: rgb(43 29 20 / 0.86);
+  color: #fff6de;
+  font-size: calc(var(--t) * 1.05);
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.glas-hul b:empty {
+  display: none;
+}
+.blitz {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #fff;
+  opacity: 0;
+}
+.blitz.vis {
+  animation: blitz 0.5s ease-out;
+}
+.praemie {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--h) * 0.55);
+  width: min(calc(var(--h) * 21), calc(100vw - calc(var(--h) * 2.4)));
+  max-height: calc(100dvh - calc(var(--h) * 1.6));
+  overflow-y: auto;
+  padding: calc(var(--h) * 1.3) calc(var(--h) * 1.3) calc(var(--h) * 1.4);
+  border: 2px solid var(--ink);
+  border-radius: 26px;
+  background: var(--paper);
+  box-shadow: 6px 6px 0 var(--ink);
+  color: var(--ink);
+  text-align: center;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translate(-50%, -40%) scale(0.9);
+  transition:
+    opacity 0.22s,
+    transform 0.3s cubic-bezier(0.2, 1.5, 0.5, 1);
+}
+.praemie.vis {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+.praemie h2 {
+  font:
+    400 calc(var(--h) * 2.3) / 1 'Caveat Brush',
+    cursive;
+  text-wrap: balance;
+}
+.praemie-flot {
+  padding: calc(var(--h) * 0.15) calc(var(--h) * 0.8);
+  border-radius: 999px;
+  background: #cdeec9;
+  font-weight: 700;
+}
+.praemie-ting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--h) * 1);
+}
+.praemie-ting svg {
+  width: calc(var(--h) * 6.2);
+  height: calc(var(--h) * 6.2);
+}
+.praemie-ting .praemie-hat {
+  width: calc(var(--h) * 6.4);
+  height: calc(var(--h) * 9.2);
+}
+.praemie-navn {
+  font-size: calc(var(--t) * 1.1);
+  font-weight: 700;
+}
+.praemie-ost {
+  color: #b23a0c;
+  font-size: calc(var(--t) * 1.35);
+  font-weight: 700;
+}
+.praemie .knap {
+  margin-top: calc(var(--h) * 0.4);
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .praemie {
+    width: min(calc(var(--h) * 27), 80vw);
+    gap: calc(var(--h) * 0.3);
+    padding: calc(var(--h) * 0.8) calc(var(--h) * 1.2) calc(var(--h) * 1);
+  }
+  .praemie-ting svg {
+    width: calc(var(--h) * 4.2);
+    height: calc(var(--h) * 4.2);
+  }
+  .praemie-ting .praemie-hat {
+    width: calc(var(--h) * 4.2);
+    height: calc(var(--h) * 6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud *,
+  .hud *::before,
+  .hud *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .vink[data-slags='finger'] .vink-finger {
+    animation: none;
+  }
+}
+@keyframes ryst {
+  25% {
+    transform: translate(-2px, 1px);
+  }
+  75% {
+    transform: translate(2px, -1px);
+  }
+}
+@keyframes vink-traek {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(1.25);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(40px);
+  }
+  55%,
+  72% {
+    opacity: 1;
+    transform: translate(14px, -46px);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translate(14px, -46px) scale(1.2);
+  }
+}
+@keyframes tast {
+  40%,
+  70% {
+    background: var(--cheese);
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+}
+@keyframes blitz {
+  0% {
+    opacity: 0.95;
+  }
+}

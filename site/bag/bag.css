@@ -390,7 +390,10 @@ a.knap {
   font:
     400 1.25rem/1.1 'Caveat Brush',
     cursive;
-  color: var(--orange-dark);
+  color: #b53a0c;
+}
+.dark .bestilling-titel {
+  color: #d6d0ff;
 }
 .bestilling-sted {
   font-weight: 700;

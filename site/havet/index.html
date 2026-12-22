@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#B9DFF8">
+<title>Bollehavet: sejl ud og find Sekseren</title>
+<meta name="description" content="Tag jollen fra Bollehavnen, tænd fyret, hent osten hjem, og find ud af, hvem der slukkede lyset.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/app-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BMO">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ostmedbolle.dk/havet/">
+<meta property="og:site_name" content="Bolle med Ost">
+<meta property="og:locale" content="da_DK">
+<meta property="og:title" content="Bollehavet">
+<meta property="og:description" content="Tag jollen, tænd fyret, og hent osten hjem.">
+<meta property="og:image" content="https://ostmedbolle.dk/assets/og.jpg?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="havet.css">
+<link rel="stylesheet" href="hud/hud.css">
+<link rel="stylesheet" href="hud/talk.css">
+<link rel="stylesheet" href="hud/help.css">
+<link rel="stylesheet" href="hud/film.css">
+<link rel="stylesheet" href="quay/quay.css">
+<link rel="stylesheet" href="cards/cards.css">
+<link rel="stylesheet" href="flat/flat.css">
+<link rel="stylesheet" href="../assets/site-menu.css?v=2">
+<script src="../kort/tema.js"></script>
+</head>
+<body data-sted="kaj">
+<main>
+<h1 class="usynlig">Bollehavet</h1>
+<div class="rum" id="kajen"></div>
+<div class="rum" id="soen" hidden>
+<canvas id="laerred" tabindex="0" role="application" aria-label="Bollehavet. Piletasterne styrer jollen, mellemrum er hornet, M er søkortet, K er kikkerten, og Enter tager knappen på skærmen."></canvas>
+</div>
+<div class="rum" id="land" hidden></div>
+<div class="filmen" id="filmen" hidden></div>
+</main>
+
+<div class="hud" id="hud">
+<div class="hud-top">
+<button class="rund" id="knap-hjem" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="hud-midt">
+<button class="chip" id="ost-chip" type="button"><svg class="chip-ost" viewBox="0 0 34 28" width="30" height="25" aria-hidden="true" focusable="false"><path d="M2 15L24 3c4 1 7 5 8 10v3z" fill="#ffd27a" stroke="#2b1d14" stroke-width="2.4" stroke-linejoin="round"/><path d="M2 15h30v10H2z" fill="#ffb43f" stroke="#2b1d14" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11" cy="20" r="2.6" fill="#dd8a25"/><circle cx="23" cy="19" r="1.9" fill="#dd8a25"/></svg><b id="ost-tal">0</b><span class="sekstaller" id="sekstaller" aria-hidden="true"></span></button>
+<button class="maal" id="maal" type="button" aria-haspopup="dialog"><i class="naal" id="maal-naal" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d="M12 2.5l6.5 17L12 15.5 5.5 19.5z" fill="#ff632c" stroke="#2b1d14" stroke-width="2.2" stroke-linejoin="round"/></svg></i><span class="maal-tekst" id="maal-tekst"></span> <small id="maal-langt"></small></button>
+</div>
+<button class="rund" id="knap-lyd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.6L12 6v12l-4.4-3.5H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="lyd-baand" d="M15.4 9.2a4 4 0 010 5.6M17.8 6.8a7.4 7.4 0 010 10.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="lyd-streg" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+<div class="sm"><button class="sm-knap" type="button" aria-expanded="false" aria-controls="sidemenu"><img src="../assets/bun-3.svg" width="27" height="19" alt=""><span>Menu</span></button></div>
+<button class="radio" id="radio" type="button" hidden aria-hidden="true" tabindex="-1"><span class="radio-ansigt" id="radio-ansigt"></span><span class="radio-krop"><b id="radio-navn"></b><span class="radio-linje"><span id="radio-sagt"></span><span class="radio-rest" id="radio-rest"></span></span></span></button>
+</div>
+
+<div class="flagene" id="flag" aria-hidden="true"></div>
+
+<div class="glas" id="glas" hidden aria-hidden="true">
+<div class="glas-hul"><svg viewBox="0 0 100 100" focusable="false"><circle class="glas-spor" cx="50" cy="50" r="46"/><circle class="glas-ring" id="glas-ring" cx="50" cy="50" r="46"/></svg><b id="glas-navn"></b></div>
+</div>
+
+<div class="stednavn" id="skilt" hidden aria-hidden="true"><b id="skilt-navn"></b><span id="skilt-under"></span></div>
+
+<div class="hud-bund">
+<button class="rund" id="knap-kort" type="button" data-ikon="ikon-kort"></button>
+<div class="hud-valg">
+<div class="noter" id="noter" aria-hidden="true"></div>
+<div class="tilbud" id="tilbud" role="region" hidden></div>
+</div>
+<div class="hud-hoejre">
+<button class="rund" id="knap-kikkert" type="button" aria-pressed="false" data-ikon="ikon-kikkert"></button>
+<button class="rund stor" id="knap-horn" type="button" data-ikon="ikon-horn"></button>
+</div>
+</div>
+
+<div class="vink" id="vink" hidden aria-hidden="true"><i class="vink-finger"></i><span class="vink-taster"><kbd>&#8592;</kbd><kbd>&#8593;</kbd><kbd>&#8594;</kbd></span></div>
+<div class="tommel" id="tommel" hidden aria-hidden="true"><i></i></div>
+<div class="blitz" id="blitz" aria-hidden="true"></div>
+<div class="praemie" id="praemie" role="dialog" aria-label="Klaret" hidden></div>
+</div>
+
+<div class="venter" id="venter" hidden role="status"><p>Pumper vand i havet</p><i><b id="venter-maaler"></b></i></div>
+
+<footer class="fod">
+<p><a href="../kort/">Bollekortet</a> <a href="/">Til forsiden</a> <a href="/#privatliv" data-samtykke>Cookies og statistik</a></p>
+</footer>
+
+<p class="usynlig" id="status" role="status" aria-live="polite"></p>
+<p class="usynlig" id="radio-status" role="log" aria-live="polite"></p>
+
+<section class="besked" id="tabt" hidden role="alert">
+<h2>Havet gik ud. Genindlæs siden</h2>
+<p><button class="knap" id="genindlaes" type="button">Genindlæs</button></p>
+</section>
+
+<noscript><p class="besked">Bollehavet kræver JavaScript. <a href="/">Til forsiden</a></p></noscript>
+<script type="module" src="havet.js"></script>
+</body>
+</html>

@@ -7,6 +7,7 @@ const ENTRIES = [
   ['Bollebørsen', '/boersen/'],
   ['Bollegalaksen', '/galaksen/'],
   ['Bolletårnet', '/taarnet/'],
+  ['Bollehavet', '/havet/'],
   ...(calendarOpen() ? [['Bollejulekalenderen', '/jul/']] : []),
   ['Bolleindekset', '/indeks/'],
   ['Bolleregnskabet', '/regnskab/'],

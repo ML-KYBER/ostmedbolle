@@ -273,6 +273,81 @@
   inherits: true;
   initial-value: transparent;
 }
+@property --havn-vand-1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #9ad5f3;
+}
+@property --havn-vand-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #74c3ef;
+}
+@property --havn-vand-3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #53abdf;
+}
+@property --havn-skum {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f4fbfe;
+}
+@property --havn-streg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #5b4e78;
+}
+@property --havn-fjern {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a9c6de;
+}
+@property --havn-lys {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff6e2;
+}
+@property --havn-roed {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ee7b5c;
+}
+@property --havn-ost {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffc25e;
+}
+@property --havn-ost-moerk {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e3a047;
+}
+@property --havn-broed {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e0a464;
+}
+@property --havn-broed-moerk {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c98a50;
+}
+@property --havn-trae {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c49a78;
+}
+@property --havn-trae-moerk {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a67f66;
+}
+@property --havn-sten {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a89bc0;
+}
 @property --ting-jern {
   syntax: '<color>';
   inherits: true;
@@ -359,7 +434,8 @@
   --gaa: 30%;
   --sperre: calc(var(--w) * 0.52);
   --sperre-rum: calc(var(--sperre) + 6.25rem);
-  --port: max(var(--gaa), calc(var(--sperre-rum) + var(--bw) * 0.3125));
+  --mere: 230px;
+  --port: calc(max(var(--gaa), var(--sperre-rum) + var(--bw) * 0.3125) + var(--mere));
   --padl: calc(var(--port) - var(--bw) * 0.3125);
   --padr: 6%;
   --fokus: calc(100% - var(--gaa) - var(--w) * 0.1875);
@@ -823,7 +899,7 @@ footer.paa-klippe .motto {
   overflow: auto hidden;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
-  scroll-padding: 0 var(--fokus) 0 max(0px, var(--padl));
+  scroll-padding: 0 var(--fokus) 0 max(0px, var(--padl) - var(--mere));
 }
 .gade-strip::-webkit-scrollbar {
   display: none;
@@ -835,7 +911,8 @@ footer.paa-klippe .motto {
   .gade-strip.styret {
     scroll-snap-type: none;
   }
-  .gade .univers-kort > li {
+  .gade .univers-kort > li,
+  .gade .havn-vej {
     scroll-snap-align: start;
   }
   .gade .univers-kort > li.kiosk {
@@ -1635,7 +1712,7 @@ html.dark:not(.dawn) .gade .gade-mellem {
 .gadeskilt {
   position: absolute;
   bottom: var(--jord);
-  left: calc(var(--padl) - 4.5rem);
+  left: calc(var(--padl) - 0.75rem);
   width: 2px;
   height: calc(var(--w) * 0.9);
   background: var(--blaek);
@@ -2430,7 +2507,8 @@ html.dark:not(.dawn) .gade-himmel .skumring {
     --jord: calc(5rem + max(0.75rem, env(safe-area-inset-bottom)));
     --gaa: 62%;
     --sperre-rum: calc(var(--sperre) + 1.5rem);
-    --port: max(50%, calc(var(--sperre-rum) + var(--bw) * 0.3125));
+    --mere: 130px;
+    --port: calc(max(50%, var(--sperre-rum) + var(--bw) * 0.3125) + var(--mere));
   }
   .bollenaut {
     width: calc(var(--w) * 0.33);
@@ -2482,6 +2560,9 @@ html.dark:not(.dawn) .gade-himmel .skumring {
   }
   .gade .borg-banner {
     display: none;
+  }
+  .gadeskilt {
+    left: calc(var(--padl) - 4.5rem);
   }
   .gade .sol-port b {
     translate: 12% 0;
@@ -2769,4 +2850,275 @@ html.dark:not(.dawn) .gade .liv-stoev {
 }
 .gade-mellem .ting.gran {
   transform-origin: 50% 100%;
+}
+.gade-havn {
+  --bag-mur: #bbb7c9;
+  --bag-tag: #9b93ae;
+  --bag-rude: #dcdce8;
+  --bag-lys: #dcdce8;
+  --fyr-lys: 0;
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--jord) - 2px);
+  width: calc(var(--w) * 4);
+  height: calc(var(--w) * 2.6875);
+  pointer-events: none;
+  will-change: transform;
+  transition:
+    opacity 0.4s,
+    --bag-mur 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --bag-tag 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --bag-rude 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --bag-lys 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-vand-1 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-vand-2 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-vand-3 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-skum 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-streg 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-fjern 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-lys 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-roed 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-ost 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-ost-moerk 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-broed 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-broed-moerk 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-trae 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-trae-moerk 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-sten 1.4s cubic-bezier(0.45, 0, 0.55, 1);
+}
+.gade-havn.gemt {
+  opacity: 0;
+}
+html.dark:not(.dawn) .gade .gade-havn {
+  --bag-mur: #53556a;
+  --bag-tag: #4e4c62;
+  --bag-rude: #5b5d73;
+  --bag-lys: #ffd98a;
+  --havn-vand-1: #2a3c78;
+  --havn-vand-2: #1d2a5b;
+  --havn-vand-3: #182350;
+  --havn-skum: #41589c;
+  --havn-streg: #0f1430;
+  --havn-fjern: #2a3560;
+  --havn-lys: #9aa0c4;
+  --havn-roed: #a0506a;
+  --havn-ost: #e8ac4e;
+  --havn-ost-moerk: #bd8539;
+  --havn-broed: #a87449;
+  --havn-broed-moerk: #855634;
+  --havn-trae: #7a6072;
+  --havn-trae-moerk: #5c4660;
+  --havn-sten: #4e4a6e;
+  --havn-straale-styrke: 0.28;
+}
+.havn-krop,
+.havn-krop > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.havn-fyr {
+  position: absolute;
+  left: calc(var(--w) * -0.7625);
+  top: calc(var(--w) * -0.025);
+  width: calc(var(--w) * 2.75);
+  height: calc(var(--w) * 2.75);
+  rotate: -7deg;
+  animation: havn-fyr 9s ease-in-out infinite alternate;
+}
+.havn-fyr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 38%, transparent 96%);
+  mask-image: radial-gradient(closest-side, #000 38%, transparent 96%);
+}
+@keyframes havn-fyr {
+  from {
+    rotate: -17deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}
+.havn-baad {
+  position: absolute;
+  left: calc(270 / 1280 * 100%);
+  top: calc(510 / 860 * 100%);
+  width: calc(290 / 1280 * 100%);
+  height: calc(290 / 860 * 100%);
+  transform-origin: 53% 86%;
+  animation: havn-baad 3.6s ease-in-out infinite alternate;
+}
+.havn-baad svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@keyframes havn-baad {
+  from {
+    transform: translateY(-1%) rotate(-1.4deg);
+  }
+  to {
+    transform: translateY(1.7%) rotate(1.4deg);
+  }
+}
+.havn-glod {
+  position: absolute;
+  left: calc(196 / 1280 * 100% - var(--w) * 0.3);
+  top: calc(432 / 860 * 100% - var(--w) * 0.3);
+  width: calc(var(--w) * 0.6);
+  height: calc(var(--w) * 0.6);
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(closest-side, rgb(255 226 127 / 0.55), rgb(255 226 127 / 0));
+  transition: opacity 1.4s;
+}
+html.dark:not(.dawn) .gade .havn-glod {
+  opacity: 1;
+}
+.havn-pael {
+  fill: none;
+  stroke: var(--havn-streg, #5b4e78);
+  stroke-width: 6;
+}
+.havn-pare {
+  fill: #ffe27f;
+  stroke: var(--havn-streg, #5b4e78);
+  stroke-width: 3;
+}
+.havn-skaer {
+  fill: #ffe27f;
+  opacity: 0.3;
+}
+.havn-vej {
+  position: absolute;
+  left: 0;
+  bottom: var(--jord);
+  height: max(44px, calc(var(--w) * 1.6));
+  border-radius: 1rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.havn-vej:focus-visible {
+  outline: 3px solid var(--blaek);
+  outline-offset: -5px;
+}
+html.dark:not(.dawn) .havn-vej:focus-visible {
+  outline-color: #fff9ee;
+}
+.havn-vej.slumrer {
+  pointer-events: none;
+}
+.gade-havneskilt {
+  position: absolute;
+  bottom: calc(var(--jord) - var(--w) * 0.012 + var(--sperre) * 14 / 228);
+  left: calc(0.75rem + var(--sperre) * 39 / 228);
+  width: calc(var(--sperre) * 150 / 228);
+  height: auto;
+  overflow: visible;
+}
+html.dark:not(.dawn) .gade-havneskilt {
+  filter: brightness(0.82);
+}
+.by-vink.havn-vink {
+  pointer-events: none;
+}
+.by-vink.havn-vink.lukket {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(15rem, 100% - 16px);
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  text-wrap: balance;
+}
+html.jagt .by-vink.havn-vink.vist {
+  opacity: 1;
+}
+.gade.havn-ud {
+  pointer-events: none;
+}
+.gade.havn-ud .gade-pil,
+.gade.havn-ud .by-vink,
+.gade.havn-ud > p {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.kiosk-hav-h {
+  margin: 0.7rem 0 0;
+  font-size: 1rem;
+  text-align: left;
+}
+.kiosk .kiosk-hav .kiosk-hylde {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0.35rem;
+}
+.kiosk .kiosk-hav .kiosk-hat,
+.kiosk-krog {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 0.3rem;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 3.4rem;
+  padding: 0.25rem 0.35rem;
+  text-align: left;
+}
+.kiosk .kiosk-hav .kiosk-hylde-hat {
+  grid-row: span 2;
+  height: 2.7rem;
+}
+.kiosk-krog {
+  font-size: 0.85rem;
+  line-height: 1.2;
+  border: 2px dashed var(--ink-soft);
+  border-radius: 0.8rem;
+}
+.kiosk-krog svg {
+  justify-self: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.kiosk-skjult {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.kiosk .card:has(.kiosk-hav:not([hidden])) .kiosk-figur {
+  height: clamp(6.5rem, 100svh - 42rem, 14rem);
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .kiosk .card:has(.kiosk-hav:not([hidden])) {
+    grid-template-areas:
+      'kop hylde'
+      'ost hylde'
+      'bolle hylde'
+      'bolle hav'
+      'bolle knap'
+      'bolle vej';
+  }
+  .kiosk .card > .kiosk-hav {
+    grid-area: hav;
+  }
+  .kiosk .card:has(.kiosk-hav:not([hidden])) .kiosk-figur {
+    height: 9.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .havn-fyr,
+  .havn-baad {
+    animation: none;
+  }
 }

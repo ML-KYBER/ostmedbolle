@@ -10,28 +10,48 @@ export const HATS = [
   { id: 'krone', name: 'Krone', price: 500 },
 ];
 
+export const SEA_HATS = [
+  { id: 'sydvest', name: 'Sydvest', from: 'Fyret' },
+  { id: 'dykker', name: 'Dykkerhjelm', from: 'Vraget' },
+  { id: 'kaptajn', name: 'Kaptajnskasket', from: 'Stormhjørnet' },
+  { id: 'maage', name: 'Mågehat', from: 'Tågebanken' },
+];
+
 const OWNED = 'bmo-hatte';
+const EARNED = 'bmo-hatte-hav';
 const WORN = 'bmo-hat';
 
 let borrowed = null;
 
 const known = id => HATS.some(hat => hat.id === id);
 
-const readOwned = () => {
-  let list;
+const readList = key => {
   try {
-    list = JSON.parse(storage.get(OWNED));
+    const list = JSON.parse(storage.get(key));
+    return Array.isArray(list) ? list : [];
   } catch (error) {
     return [];
   }
-  if (!Array.isArray(list)) return [];
+};
+
+const readOwned = () => {
+  const list = readList(OWNED);
   if (!list.every(known)) return [];
   return HATS.map(hat => hat.id).filter(id => list.includes(id));
 };
 
-export const hatById = id => HATS.find(hat => hat.id === id) || null;
+const readEarned = () => {
+  const list = readList(EARNED);
+  return SEA_HATS.map(hat => hat.id).filter(id => list.includes(id));
+};
+
+const mine = id => readOwned().includes(id) || readEarned().includes(id);
+
+export const hatById = id => [...HATS, ...SEA_HATS].find(hat => hat.id === id) || null;
 
 export const ownedHats = () => readOwned();
+
+export const earnedHats = () => readEarned();
 
 export const nextHat = () => {
   const owned = readOwned();
@@ -42,7 +62,7 @@ export const cheeses = count => `${count} ${count === 1 ? 'ost' : 'oste'}`;
 
 export const goalLine = bank => {
   const hat = nextHat();
-  if (!hat) return 'Du har alle seks hatte.';
+  if (!hat) return 'Du har alle seks hatte. Nede i havnen er der mere at bruge ost på.';
   const missing = hat.price - bank;
   return missing > 0
     ? `Næste hat: ${hat.name}. Du mangler ${cheeses(missing)}.`
@@ -52,7 +72,7 @@ export const goalLine = bank => {
 export function wornHat() {
   if (borrowed) return borrowed;
   const id = storage.get(WORN);
-  return known(id) && readOwned().includes(id) ? id : null;
+  return id && mine(id) ? id : null;
 }
 
 const announce = () =>
@@ -61,7 +81,7 @@ const announce = () =>
   );
 
 export function borrowHat(id) {
-  borrowed = known(id) ? id : null;
+  borrowed = hatById(id) ? id : null;
   announce();
 }
 
@@ -91,14 +111,22 @@ export function wearHat(id) {
     announce();
     return true;
   }
-  if (!known(id) || !readOwned().includes(id)) return false;
-  if (!write(WORN, id)) return false;
+  if (!mine(id) || !write(WORN, id)) return false;
+  announce();
+  return true;
+}
+
+export function earnHat(id) {
+  const earned = readEarned();
+  if (earned.includes(id) || !SEA_HATS.some(hat => hat.id === id)) return false;
+  if (!write(EARNED, JSON.stringify([...earned, id]))) return false;
+  write(WORN, id);
   announce();
   return true;
 }
 
 export function buyHat(id) {
-  const hat = hatById(id);
+  const hat = known(id) ? hatById(id) : null;
   if (!hat) return false;
   const owned = readOwned();
   if (owned.includes(id) || cheeseBank() < hat.price) return false;
@@ -119,5 +147,5 @@ export function buyHat(id) {
 }
 
 addEventListener('storage', event => {
-  if (event.key === null || event.key === OWNED || event.key === WORN) announce();
+  if (event.key === null || [OWNED, EARNED, WORN].includes(event.key)) announce();
 });

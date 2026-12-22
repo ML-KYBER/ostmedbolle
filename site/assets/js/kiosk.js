@@ -4,8 +4,10 @@ import { cheeseBank } from './cheese-bank.js';
 import { track } from './consent.js';
 import {
   HATS,
+  SEA_HATS,
   buyHat,
   cheeses,
+  earnedHats,
   goalLine,
   hatById,
   nextHat,
@@ -99,7 +101,7 @@ export function setupKiosk() {
     bodyUse('bollenaut', '0', '0', '140', '150'),
   );
   const tryOn = new Map(
-    HATS.map(({ id }) => [
+    [...HATS, ...SEA_HATS].map(({ id }) => [
       id,
       svgEl('use', {
         class: 'hat',
@@ -134,7 +136,61 @@ export function setupKiosk() {
     buttons.set(hat.id, { button, state });
   }
 
-  const owned = () => ownedHats();
+  const sea = make('div', 'kiosk-hav');
+  const seaHeading = make('h3', 'kiosk-hav-h', 'Fra havet');
+  const seaShelf = make('ul', 'kiosk-hylde');
+  seaShelf.setAttribute('aria-label', 'Fra havet');
+  sea.append(seaHeading, seaShelf);
+  sea.hidden = true;
+  shelf.after(sea);
+  let seaShown = '';
+
+  const stockSea = () => {
+    const earned = earnedHats();
+    const mark = earned.join();
+    if (mark === seaShown) return;
+    seaShown = mark;
+    sea.hidden = !earned.length;
+    seaShelf.replaceChildren();
+    if (!earned.length) return;
+    for (const hat of SEA_HATS) {
+      const item = make('li');
+      if (earned.includes(hat.id)) {
+        const button = make('button', 'kiosk-hat');
+        button.type = 'button';
+        button.dataset.hat = hat.id;
+        const state = make('span', 'kiosk-stand');
+        const picture = svgEl('svg', {
+          viewBox: '4 -48 132 176',
+          class: 'kiosk-hylde-hat',
+          'aria-hidden': 'true',
+        });
+        picture.append(
+          svgEl('use', { href: hatSymbol(hat.id), x: '0', y: '-70', width: '140', height: '220' }),
+        );
+        button.append(picture, make('span', 'kiosk-navn', hat.name), state);
+        item.append(button);
+        buttons.set(hat.id, { button, state });
+      } else {
+        const hook = make('span', 'kiosk-krog');
+        const peg = svgEl('svg', { viewBox: '0 0 40 40', 'aria-hidden': 'true' });
+        peg.append(
+          svgEl('circle', { cx: '20', cy: '8', r: '5' }),
+          svgEl('path', { d: 'M20 13v13a7 7 0 0 0 14 0v-3' }),
+        );
+        hook.append(
+          peg,
+          make('span', 'kiosk-skjult', `${hat.name}. `),
+          make('span', '', `Findes ved ${hat.from}`),
+        );
+        item.append(hook);
+        buttons.delete(hat.id);
+      }
+      seaShelf.append(item);
+    }
+  };
+
+  const owned = () => [...ownedHats(), ...earnedHats()];
 
   const bankCount = make('span', '');
   bankLine.replaceChildren(symbol('ostskive', { viewBox: '0 0 48 48' }, 'sats-ost'), bankCount);
@@ -165,11 +221,13 @@ export function setupKiosk() {
   };
 
   const render = () => {
+    stockSea();
     const have = owned();
     const worn = wornHat();
     const bank = cheeseBank();
     if (!holding && shownBank !== bank) showBank(bank);
-    for (const hat of HATS) {
+    for (const hat of [...HATS, ...SEA_HATS]) {
+      if (!buttons.has(hat.id)) continue;
       const { button, state } = buttons.get(hat.id);
       const isOwned = have.includes(hat.id);
       const isWorn = worn === hat.id;
@@ -290,21 +348,23 @@ export function setupKiosk() {
   shut.addEventListener('click', () => close(false));
   action.addEventListener('click', press);
   steal.addEventListener('click', takeCrown);
-  shelf.addEventListener('click', event => {
-    const button = event.target.closest('.kiosk-hat');
-    if (!button) return;
-    picked = button.dataset.hat;
-    render();
-  });
-  shelf.addEventListener('keydown', event => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-    if (!step) return;
-    const list = [...shelf.querySelectorAll('.kiosk-hat')];
-    const at = list.indexOf(document.activeElement);
-    if (at < 0) return;
-    event.preventDefault();
-    list[(at + step + list.length) % list.length].focus({ preventScroll: true });
-  });
+  for (const row of [shelf, seaShelf]) {
+    row.addEventListener('click', event => {
+      const button = event.target.closest('.kiosk-hat');
+      if (!button) return;
+      picked = button.dataset.hat;
+      render();
+    });
+    row.addEventListener('keydown', event => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      const list = [...row.querySelectorAll('.kiosk-hat')];
+      const at = list.indexOf(document.activeElement);
+      if (at < 0) return;
+      event.preventDefault();
+      list[(at + step + list.length) % list.length].focus({ preventScroll: true });
+    });
+  }
   card.addEventListener('pointerdown', event => event.stopPropagation());
   card.addEventListener('click', event => {
     if (event.target !== card) return;

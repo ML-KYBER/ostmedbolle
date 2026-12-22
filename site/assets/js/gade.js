@@ -4,6 +4,7 @@ import { setupStreetInput } from './gade-input.js';
 import { savedSpot } from './gade-store.js';
 import { setupDoors } from './gade-doors.js';
 import { setupAbyss } from './abyss.js';
+import { setupHarbour } from './street-harbour.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const DOOR = 0.8125;
@@ -28,11 +29,13 @@ export const halt = () => town?.halt();
 export const currentStop = () => (town ? town.currentStop() : -1);
 export const stopAnchors = () => (town ? town.stopAnchors() : []);
 export const showRooms = () => (town ? town.showRooms() : Promise.resolve());
+export const walkToHarbour = () => town?.toHarbour();
 
 const busyTown = section =>
   section.closest('[inert]') ||
   section.classList.contains('snakker') ||
   section.classList.contains('spil-kort') ||
+  section.classList.contains('havn-ud') ||
   document.querySelector('.dialogue') ||
   document.querySelector('dialog:modal') ||
   ['velkomst', 'kort', 'playing', 'in-space', 'privat-ind', 'afgrund-ind', 'snuppet'].some(name =>
@@ -116,6 +119,8 @@ export function setupGade(section) {
   const barrier = section.querySelector('.gade-sperre');
   let floor = 0;
   let rest = 0;
+  let added = 0;
+  let harbour = null;
 
   const low = () => (barrier ? floor : Math.min(0, anchors[0]));
   const high = () => (abyss ? mouthP : Math.max(maxScroll, anchors[last]));
@@ -146,6 +151,7 @@ export function setupGade(section) {
     const stripLeft = strip.getBoundingClientRect().left;
     const share = parseFloat(getComputedStyle(section).getPropertyValue('--gaa')) / 100 || 0.3;
     home = section.clientWidth * share;
+    added = parseFloat(getComputedStyle(section).getPropertyValue('--mere')) || 0;
     anchors = links.map(stop =>
       Math.round(
         stop.getBoundingClientRect().left -
@@ -177,6 +183,7 @@ export function setupGade(section) {
       mouthP = Math.round(box.left + box.width * 0.912 + shift);
       lead = section.clientWidth * LEAD - home;
     }
+    harbour?.measure();
     sx = strip.scrollLeft;
     if (land && dusk) {
       duskFrom = land.getBoundingClientRect().left - stripLeft + strip.scrollLeft - home;
@@ -200,10 +207,12 @@ export function setupGade(section) {
   const render = () => {
     const at = sx + ox;
     if (!calm) {
-      skyline.style.transform = `translate3d(${-sx * 0.28}px,0,0)`;
-      if (backRow) backRow.style.transform = `translate3d(${-sx * 0.6}px,0,0)`;
-      fore.style.transform = `translate3d(${-sx * 1.35}px,0,0)`;
+      const gone = sx - added;
+      skyline.style.transform = `translate3d(${-gone * 0.28}px,0,0)`;
+      if (backRow) backRow.style.transform = `translate3d(${-gone * 0.6}px,0,0)`;
+      fore.style.transform = `translate3d(${-gone * 1.35}px,0,0)`;
     }
+    harbour?.render(sx);
     if (land && dusk) {
       const t = clamp((at - duskFrom) / (duskTo - duskFrom), 0, 1);
       const deep = abyss ? clamp((at - duskTo) / (mouthP - duskTo), 0, 1) : 0;
@@ -386,6 +395,7 @@ export function setupGade(section) {
       if (!free) return;
       return runIn();
     }
+    if (best < 0 && direction < 0 && !near && p > low() + 2) return walkOn(low(), true);
     if (best < 0) return letUp();
     if (calm) return jumpTo(anchors[best]);
     hold = 0;
@@ -523,15 +533,25 @@ export function setupGade(section) {
         { element: prev, room: 0 },
         { element: next, room: 0 },
       ],
-      anchors,
-      maxScroll,
+      anchors: anchors.map(anchor => anchor - (calm ? 0 : added)),
+      maxScroll: maxScroll - (calm ? 0 : added),
       home,
       calm,
       friends: [
         ...(friendSpan ? [{ index: links.indexOf(friend), span: friendSpan }] : []),
         ...npcSpans,
-      ],
-      views: barrier ? [{ scroll: Math.max(0, Math.round(camera(floor))), at: floor }] : [],
+      ].map(({ index, span }) => ({
+        index,
+        span: span.map(edge => edge - (calm ? 0 : added)),
+      })),
+      views: barrier
+        ? [
+            {
+              scroll: Math.max(0, Math.round(camera(floor))) - (calm ? 0 : added),
+              at: floor - (calm ? 0 : added),
+            },
+          ]
+        : [],
     });
   const keepProps = () => {
     spread();
@@ -552,6 +572,19 @@ export function setupGade(section) {
   addEventListener('resize', place);
   new ResizeObserver(place).observe(document.querySelector('footer'));
   if (document.fonts?.ready) document.fonts.ready.then(place);
+  harbour = setupHarbour({
+    section,
+    strip,
+    walker,
+    calm,
+    blocked,
+    town: {
+      floor: () => low(),
+      position: () => p,
+      place: jumpTo,
+      walk: q => walkOn(q, true),
+    },
+  });
   stamp();
   measure();
   keepProps();
@@ -561,6 +594,7 @@ export function setupGade(section) {
     goTo(0, true);
     if (!calm) next.classList.add('vink');
   }
+  harbour?.arrive();
   walker.classList.remove('gaar');
 
   town = {
@@ -578,6 +612,7 @@ export function setupGade(section) {
     currentStop: () => current,
     stopAnchors: () => [...anchors],
     showRooms: () => lightRooms(rooms, calm),
+    toHarbour: () => walkOn(low(), true),
   };
   if (abyss)
     setupAbyss({

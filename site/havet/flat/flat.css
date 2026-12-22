@@ -1,0 +1,269 @@
+.fl {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #2b1d14;
+  background: #3b2a3f;
+  font:
+    600 calc(var(--t) * 1)/1.35 'DM Sans',
+    sans-serif;
+}
+.fl [hidden] {
+  display: none;
+}
+.fl-lærred {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.fl-tilbage,
+.fl-valg {
+  border: 2.5px solid #2b1d14;
+  box-shadow: 3px 3px 0 #2b1d14;
+  color: inherit;
+  cursor: pointer;
+}
+.fl-tilbage {
+  position: absolute;
+  left: max(calc(var(--t) * 0.9), env(safe-area-inset-left));
+  top: max(calc(var(--t) * 0.9), env(safe-area-inset-top));
+  display: grid;
+  place-items: center;
+  width: calc(var(--t) * 3.25);
+  height: calc(var(--t) * 3.25);
+  max-width: 60px;
+  max-height: 60px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff9ee;
+}
+.fl-tilbage:active,
+.fl-valg:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #2b1d14;
+}
+.fl :focus-visible:not(canvas) {
+  outline: 3px solid #ff632c;
+  outline-offset: 3px;
+}
+.fl-pil {
+  width: calc(var(--t) * 1.5);
+  height: calc(var(--t) * 1.5);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fl-boble {
+  position: absolute;
+  left: 50%;
+  top: calc(max(calc(var(--t) * 0.9), env(safe-area-inset-top)) + calc(var(--t) * 4.9));
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(calc(var(--t) * 25), calc(100% - calc(var(--t) * 2)));
+  padding: calc(var(--t) * 1) calc(var(--t) * 1.15) calc(var(--t) * 0.8);
+  border: 2.5px solid #2b1d14;
+  border-radius: 18px;
+  background: #fff9ee;
+  box-shadow: 4px 4px 0 #2b1d14;
+  transform: translateX(-50%);
+  animation: fl-ind 0.32s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  pointer-events: none;
+}
+.fl-boble p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.fl-navn {
+  position: absolute;
+  left: calc(var(--t) * 0.9);
+  top: calc(var(--t) * -1.15);
+  padding: calc(var(--t) * 0.12) calc(var(--t) * 0.75) calc(var(--t) * 0.2);
+  border: 2.5px solid #2b1d14;
+  border-radius: 10px;
+  background: #ffb43f;
+  font:
+    400 calc(var(--t) * 1.15)/1.2 'Caveat Brush',
+    sans-serif;
+  transform: rotate(-2deg);
+}
+.fl-greb {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(calc(var(--t) * 1.2), env(safe-area-inset-bottom)) + calc(var(--t) * 1.4));
+  display: grid;
+  justify-items: center;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - calc(var(--t) * 2));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.fl-greb span {
+  margin-top: calc(var(--t) * 0.4);
+  padding: calc(var(--t) * 0.35) calc(var(--t) * 1) calc(var(--t) * 0.45);
+  border: 2.5px solid #2b1d14;
+  border-radius: 99px;
+  background: #ffb43f;
+  box-shadow: 3px 3px 0 #2b1d14;
+  font:
+    400 calc(var(--t) * 1.2)/1.15 'Caveat Brush',
+    sans-serif;
+  text-align: center;
+  text-wrap: balance;
+}
+.fl-hånd {
+  width: calc(var(--t) * 4.2);
+  height: calc(var(--t) * 5.2);
+  max-height: 20vh;
+  overflow: visible;
+  animation: fl-tryk 1.5s ease-in-out infinite;
+}
+.fl-hånd path {
+  stroke: #2b1d14;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fl-hud {
+  fill: #fff9ee;
+}
+.fl-streg {
+  fill: none;
+}
+.fl-manchet {
+  fill: #ff632c;
+}
+.fl-spor {
+  position: absolute;
+  top: calc(var(--t) * -0.7);
+  left: 50%;
+  width: calc(var(--t) * 3.2);
+  height: calc(var(--t) * 3.2);
+  margin-left: calc(var(--t) * -1.9);
+  border: 3px solid #fff9ee;
+  border-radius: 50%;
+  animation: fl-ring 1.5s ease-out infinite;
+}
+.fl-greb[data-greb='drej'] {
+  bottom: 27%;
+}
+.fl-greb[data-greb='drej'] .fl-hånd {
+  animation-name: fl-drej;
+  animation-duration: 2.4s;
+}
+.fl-greb[data-greb='gå'] .fl-hånd {
+  animation-name: fl-gaa;
+  animation-duration: 3.2s;
+}
+.fl-greb[data-greb='drej'] .fl-spor {
+  top: calc(var(--t) * 0.1);
+  width: calc(var(--t) * 9);
+  height: calc(var(--t) * 1.5);
+  margin-left: calc(var(--t) * -4.6);
+  border-style: dashed;
+  border-radius: 99px;
+  animation: none;
+}
+.fl-greb[data-greb='gå'] .fl-spor {
+  animation: none;
+  opacity: 0;
+}
+.fl-valg {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(calc(var(--t) * 1.2), env(safe-area-inset-bottom)) + 12vh);
+  min-height: calc(var(--t) * 3.25);
+  padding: calc(var(--t) * 0.6) calc(var(--t) * 1.6);
+  border-radius: 16px;
+  background: #ffb43f;
+  font:
+    700 calc(var(--t) * 1.05)/1.2 'DM Sans',
+    sans-serif;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.fl-valg:active {
+  transform: translate(calc(-50% + 2px), 2px);
+}
+.fl-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@keyframes fl-ind {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(var(--t) * 0.8)) scale(0.94);
+  }
+}
+@keyframes fl-tryk {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35%,
+  70% {
+    transform: translateY(calc(var(--t) * 0.4)) scale(0.92);
+  }
+}
+@keyframes fl-drej {
+  0%,
+  100% {
+    transform: translateX(calc(var(--t) * -3.2)) rotate(-8deg);
+  }
+  50% {
+    transform: translateX(calc(var(--t) * 3.2)) rotate(8deg);
+  }
+}
+@keyframes fl-gaa {
+  0%,
+  100% {
+    transform: translate(calc(var(--t) * -1.8), 0);
+  }
+  25% {
+    transform: translate(0, calc(var(--t) * -0.9));
+  }
+  50% {
+    transform: translate(calc(var(--t) * 1.8), 0);
+  }
+  75% {
+    transform: translate(0, calc(var(--t) * 0.7));
+  }
+}
+@keyframes fl-ring {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@media (max-height: 30rem) {
+  .fl-boble {
+    top: max(calc(var(--t) * 1.2), env(safe-area-inset-top));
+    max-width: min(calc(var(--t) * 25), calc(100% - calc(var(--t) * 10)));
+  }
+  .fl-hånd {
+    width: calc(var(--t) * 3.2);
+  }
+}
+.fl-rolig :is(.fl-boble, .fl-hånd, .fl-spor) {
+  animation: none;
+}

@@ -33,6 +33,7 @@ const tipsFor = touch => [
   'Kortet bor inde i borgen. Gå ind ad den store port, så ser du alle byens boller på kortet.',
   'Kasinoet spiller ikke om penge. Kun om æren og en plads på listen.',
   'Under logoet kan du se, hvor du har været, og hvor mange oste du har samlet.',
+  'Er du blevet træt af brosten? Forbi borgen lugter der af tang.',
   'Jeg har siddet her længe. Kom igen en dag, så har jeg måske noget nyt at fortælle.',
 ];
 

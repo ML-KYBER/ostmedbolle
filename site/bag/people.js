@@ -2,9 +2,20 @@ import { PEOPLE } from './set-plan.js';
 import { APPRENTICE_ORIGIN, BAKER_ORIGIN, placeFigure } from './stage-set.js';
 
 export const POSES = ['idle', 'point', 'cheer', 'wince', 'hold'];
-const HATS = ['fest', 'bager', 'nisse', 'viking', 'ost', 'krone'];
+const HATS = [
+  'fest',
+  'bager',
+  'nisse',
+  'viking',
+  'ost',
+  'krone',
+  'sydvest',
+  'dykker',
+  'kaptajn',
+  'maage',
+];
 const SVG = 'http://www.w3.org/2000/svg';
-const SPRITE = new URL('./bageri.svg', import.meta.url).pathname;
+const SPRITE = `${new URL('./bageri.svg', import.meta.url).pathname}?v=2`;
 
 const use = (id, className) => {
   const element = document.createElementNS(SVG, 'use');
