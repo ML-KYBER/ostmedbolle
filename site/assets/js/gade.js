@@ -5,6 +5,7 @@ import { savedSpot } from './gade-store.js';
 import { setupDoors } from './gade-doors.js';
 import { setupAbyss } from './abyss.js';
 import { setupHarbour } from './street-harbour.js';
+import { whenStill } from './town-still.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const DOOR = 0.8125;
@@ -38,9 +39,16 @@ const busyTown = section =>
   section.classList.contains('havn-ud') ||
   document.querySelector('.dialogue') ||
   document.querySelector('dialog:modal') ||
-  ['velkomst', 'kort', 'playing', 'in-space', 'privat-ind', 'afgrund-ind', 'snuppet'].some(name =>
-    document.documentElement.classList.contains(name),
-  );
+  [
+    'velkomst',
+    'kort',
+    'playing',
+    'in-space',
+    'privat-ind',
+    'afgrund-ind',
+    'snuppet',
+    'husintro',
+  ].some(name => document.documentElement.classList.contains(name));
 
 const lightRooms = (rooms, calm) => {
   if (calm) {
@@ -561,14 +569,14 @@ export function setupGade(section) {
     )
       fore.classList.remove('placeret');
   };
-  const place = () => {
+  const place = whenStill(() => {
     const i = current;
     const off = i >= 0 ? (p - anchors[i]) / walk : 0;
     measure();
     keepProps();
     if (i >= 0) jumpTo(anchors[i] + off * walk);
     else render();
-  };
+  });
   addEventListener('resize', place);
   new ResizeObserver(place).observe(document.querySelector('footer'));
   if (document.fonts?.ready) document.fonts.ready.then(place);

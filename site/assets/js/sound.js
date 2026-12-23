@@ -9,15 +9,18 @@ export const sound = (() => {
     if (audioCtx) return;
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
+    let context = null;
     try {
-      audioCtx = new AudioContextClass();
+      context = new AudioContextClass();
+      noiseBuffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
     } catch (e) {
+      context?.close().catch(() => {});
       return;
     }
+    audioCtx = context;
     masterGain = audioCtx.createGain();
     masterGain.gain.value = enabled ? 0.5 : 0;
     masterGain.connect(audioCtx.destination);
-    noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
     const samples = noiseBuffer.getChannelData(0);
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
   };

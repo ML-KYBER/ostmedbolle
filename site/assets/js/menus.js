@@ -2,6 +2,7 @@ import { state } from './state.js';
 import { gamePanel, playButton, root, songButton, songPanel } from './dom.js';
 import { flySign } from './sign.js';
 import { reducedMotion, wideLayout } from './config.js';
+import { leaveCard } from './door-dive.js';
 
 export const showPanel = panel => {
   if (panel === state.inlinePanel) return;
@@ -82,6 +83,7 @@ export const closePanel = (panel, button, leaving) => {
     shut();
     return;
   }
+  if (!leaving && leaveCard(button, shut)) return;
   aimPanel(panel, button);
   panel.classList.add(leaving ? 'going' : 'closing');
   setTimeout(

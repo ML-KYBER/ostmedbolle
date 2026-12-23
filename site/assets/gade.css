@@ -3038,6 +3038,24 @@ html.dark:not(.dawn) .gade-havneskilt {
 html.jagt .by-vink.havn-vink.vist {
   opacity: 1;
 }
+.fra-havet::view-transition-old(root) {
+  animation: havet-ud 0.9s ease both;
+  box-shadow: none;
+}
+.fra-havet::view-transition-new(root) {
+  animation: havnen-ind 0.9s ease both;
+}
+@keyframes havet-ud {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes havnen-ind {
+  from {
+    scale: 1.12;
+    opacity: 0;
+  }
+}
 .gade.havn-ud {
   pointer-events: none;
 }

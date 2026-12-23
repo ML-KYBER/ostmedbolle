@@ -1,4 +1,5 @@
 import { reducedMotion } from './config.js';
+import { leaveCard } from './door-dive.js';
 import { query } from './dom.js';
 import { cheeseBank } from './cheese-bank.js';
 import { track } from './consent.js';
@@ -292,7 +293,7 @@ export function setupKiosk() {
     document.dispatchEvent(new CustomEvent('kiosk:aaben'));
   };
 
-  const close = instant => {
+  const close = (instant, film = true) => {
     if (card.hidden || card.classList.contains('ud')) return;
     opener.setAttribute('aria-expanded', 'false');
     if (card.contains(document.activeElement) && !instant) {
@@ -305,6 +306,7 @@ export function setupKiosk() {
       document.dispatchEvent(new CustomEvent('kiosk:lukket'));
     };
     if (reducedMotion || instant) return finish();
+    if (film && leaveCard(opener, finish)) return;
     card.classList.add('ud');
     closeTimer = setTimeout(finish, CLOSE_MS);
   };
@@ -337,7 +339,7 @@ export function setupKiosk() {
   const takeCrown = () => {
     if (steal.hidden || card.hidden || card.classList.contains('ud')) return;
     keyboardUse = false;
-    close(false);
+    close(false, false);
     document.dispatchEvent(new CustomEvent('kiosk:tyveri'));
   };
 

@@ -5,7 +5,7 @@ import { setupWind } from './street-wind.js';
 import { setupFeel } from './street-feel.js';
 
 const root = document.documentElement;
-const QUIET = ['jagt', 'hus-ud', 'fra-hus-ud'];
+const QUIET = ['jagt', 'husintro', 'fra-hus-ud'];
 const TIMED = ['cykel', 'maage', 'vind', 'saet'];
 
 const createWorld = ({ section, strip, walker, busy, calm }) => {

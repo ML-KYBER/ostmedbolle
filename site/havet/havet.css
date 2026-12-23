@@ -1,6 +1,25 @@
 @view-transition {
   navigation: auto;
 }
+:root::view-transition-old(root) {
+  animation: rejse-ud 0.9s ease both;
+}
+:root::view-transition-new(root) {
+  animation: rejse-ind 0.9s ease both;
+  box-shadow: none;
+}
+@keyframes rejse-ud {
+  to {
+    scale: 1.12;
+    opacity: 0;
+  }
+}
+@keyframes rejse-ind {
+  from {
+    scale: 1.08;
+    opacity: 0;
+  }
+}
 @font-face {
   font-family: 'Caveat Brush';
   src: url(../assets/caveat-brush-400.woff2) format('woff2');

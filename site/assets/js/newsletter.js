@@ -109,6 +109,7 @@ const calm = () =>
   !consentPending() &&
   !hero.main.inert &&
   state.mode === 'idle' &&
+  !document.documentElement.classList.contains('husintro') &&
   !state.privacyOpen &&
   !document.querySelector('dialog:modal') &&
   !document.querySelector('#kiosk:not([hidden])') &&

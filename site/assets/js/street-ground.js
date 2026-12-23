@@ -1,3 +1,5 @@
+import { whenStill } from './town-still.js';
+
 const SEAM = 277;
 const ROCK = 300;
 const REACH = 720;
@@ -37,14 +39,14 @@ export function setupGround(section) {
       section.classList.toggle('klippegrund', past);
     }
   };
-  const measure = () => {
+  const measure = whenStill(() => {
     const edge = strip.getBoundingClientRect().left;
     const box = motto.getBoundingClientRect();
     start = ground.getBoundingClientRect().left - edge + strip.scrollLeft;
     from = box.left - edge;
     to = box.right - edge;
     show();
-  };
+  });
 
   section.addEventListener('gade:skridt', show);
   addEventListener('resize', measure);

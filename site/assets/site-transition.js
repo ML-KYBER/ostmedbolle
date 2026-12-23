@@ -38,6 +38,16 @@
     };
     event.viewTransition.finished.then(done, done);
   });
+  addEventListener('pagereveal', function (event) {
+    var act = window.navigation && navigation.activation;
+    var from = act && act.from && act.from.url;
+    if (!event.viewTransition || !from || new URL(from).pathname.indexOf('/havet/') !== 0) return;
+    html.classList.add('fra-havet');
+    var done = function () {
+      html.classList.remove('fra-havet');
+    };
+    event.viewTransition.finished.then(done, done);
+  });
   var query = new URLSearchParams(location.search);
   var entry = performance.getEntriesByType('navigation')[0];
   if (query.get('fra') === 'ost') {

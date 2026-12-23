@@ -97,8 +97,11 @@ export const startClouds = (film, point, forward, light = false) => {
   return () => clearTimeout(timer);
 };
 
+export const pushTargets = () =>
+  [query('.rain'), hero.main, query('.univers'), footer, soundButton].filter(Boolean);
+
 export const pushPage = ([x, y], forward, light = false) =>
-  [query('.rain'), hero.main, query('.univers'), footer, soundButton].filter(Boolean).map(element => {
+  pushTargets().map(element => {
     const rect = element.getBoundingClientRect();
     element.style.transformOrigin = `${Math.round(x - rect.left)}px ${Math.round(y - rect.top)}px`;
     return element.animate(

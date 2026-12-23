@@ -1,5 +1,6 @@
 import { currentStop } from './gade.js';
 import { ownedHats, wornHat } from './hats.js';
+import { whenStill } from './town-still.js';
 
 const WAIT_MS = 900;
 const STAY_MS = 4200;
@@ -76,7 +77,7 @@ export function setupHatter({ section, lag, busy }) {
     clearTimeout(timer);
     hide();
   };
-  const onShut = () => wornHat() === 'krone' && later();
+  const onShut = whenStill(() => wornHat() === 'krone' && later());
   const onOpen = () => {
     clearTimeout(timer);
     hide();

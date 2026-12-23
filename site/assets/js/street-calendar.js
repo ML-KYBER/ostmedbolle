@@ -1,3 +1,5 @@
+import { whenStill } from './town-still.js';
+
 const DAYS = ['nytaar', 'fastelavn', 'paaske', 'sankthans'];
 const SVG = 'http://www.w3.org/2000/svg';
 const SIZES = {
@@ -548,7 +550,7 @@ export function dressStreet({ now = new Date(), search = location.search } = {})
   let timer = 0;
   new ResizeObserver(() => {
     clearTimeout(timer);
-    timer = setTimeout(build, 120);
+    timer = setTimeout(whenStill(build), 120);
   }).observe(section);
   document.addEventListener('visibilitychange', () =>
     section.classList.toggle('kal-stille', document.hidden),

@@ -3,6 +3,7 @@ import { sound } from './sound.js';
 import { storage } from './utils.js';
 import { obstacleBoxes, clash } from './street-obstacles.js';
 import { addCheese, cheeseBank } from './cheese-bank.js';
+import { whenStill } from './town-still.js';
 
 const KEY = 'bmo-by-ost';
 const DAY = 'bmo-by-ost-dag';
@@ -243,10 +244,10 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
         attributeFilter: ['class'],
       });
   };
-  const relayout = () => {
+  const relayout = whenStill(() => {
     watchFigures();
     layout(true);
-  };
+  });
   const watcher = new ResizeObserver(relayout);
   watcher.observe(section);
   figures.observe(strip, { childList: true });

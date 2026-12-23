@@ -13,12 +13,12 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Two sites: ostmedbolle.dk, open to everyone, and studio.ostmedbolle.dk, the private app where Bolle med Ost's reviews are written, signed and published. One signed file connects them.
 - Eleven pages: a town to walk through, a map of every reviewed place, a small sea to sail, and eight pages that each turn the same 121 reviews into something else: a price index, a story, a stock exchange, a galaxy, a tower to climb, a contest between districts, a bun simulator and a horoscope.
 - Around them: six games, four original songs, a walking route planner, a map of the sun, ratings, a monthly vote, a newsletter and a handful of easter eggs, one of them a police chase.
-- Code: 630 JavaScript modules of the site's own in 86,000 lines, half of them 107 lines or shorter. With Studio, the build scripts and the tests the project is about 198,000 lines, libraries not counted.
+- Code: 660 JavaScript modules of the site's own in 90,000 lines, half of them 107 lines or shorter. With Studio, the build scripts and the tests the project is about 204,000 lines, libraries not counted.
 - Server: static files, seven small PHP endpoints and seven SQLite files.
 - Security: a content policy that starts from nothing allowed, Trusted Types, high scores played again on the server, reviews signed on the reviewer's phone, and no passwords in Studio.
 - Privacy: no cookies on the public site, no tracking, and nothing counted before a yes.
 - Speed: in the last Lighthouse measurement eight of the eleven pages get 95 to 100 for performance on a phone, Bolletårnet 90, the front page 78 to 87 and Bollesimulatoren 73. On a computer every page gets 97 to 100. Best practices is 100 everywhere and accessibility 96 to 100.
-- Tests: over 100 test files, and about 24,700 checks in the last full run before a release, in Chromium and WebKit.
+- Tests: over 100 test files, and about 26,900 checks in the last full run before a release, in Chromium and WebKit.
 
 ## Contents
 
@@ -157,12 +157,12 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - 14 December: moving roofs, Holger in the park, the privacy sheet, and Skyggeborgen as the way to Studio.
 - 15 December: every high score is played again on the server, and the games get their gold stage on computers.
 - 16 December: free walking, Lulu and Vogteren.
-- 17 December: Studio's showcase for visitors, and a pass over the whole site for mistakes.
-- 18 December: a new picture for shared links.
+- 17 December: Studio's showcase for visitors.
 - 19 December: Afgrunden and Bolleflugten, cheese as the town's one currency, names on the high score lists, the regression behind Bolleindekset, the crown chase and a new disco.
 - 20 December: Kiosken as a hat shop, the castle's second gate, Bolle i solskin and Flere bagerier.
-- 20 to 21 December: Bolletårnet, Bollesimulatoren rebuilt as a bakery, ten houses drawn anew with dusk tones at night, a back row of roofs, a kerb and things between the houses, and a shorter police chase that follows into Bolleflugten.
+- 20 to 21 December: Bolletårnet, Bollesimulatoren rebuilt as a bakery, ten houses drawn anew with dusk tones at night, a back row of roofs, and a shorter police chase that follows into Bolleflugten.
 - 22 December: the redrawn town goes live, and Bollehavet is built: a harbour on the horizon, a sea and eight missions.
+- 23 December: a film for every house.
 - Replaced on the way: the Christmas calendar of 24 doors (now Bolletårnet), a bun simulator that was a form (now the bakery), a front page with a logo and three buttons (now the town), signed score tokens as the only guard (now the replay), a yearly median as the index (now the regression), and a design that counted visits without asking (taken out, because the rules on it are unsettled).
 
 ## Bollebyen: the front page
@@ -171,7 +171,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - A first visit opens on the welcome: the round logo large in the sky, "Bollebyen" under it with its letters bobbing, and a hint to scroll or swipe. The logo lifts into the town's crest, the Bollenaut walks in to a striped barrier, and Tælleren, a bun with a clipboard, asks the counting question in a game dialogue box (see Visitor statistics). The barrier lifts, and he walks on to the castle gate while the town rises behind him.
 - At the gate the herald asks once: into the map, or see the town first ("Til kortet" or "Se byen"). "Se byen" lights the castle's second gate and its two room doors one by one.
 - A returning visitor skips all of this and stands where they left, and so does a visitor coming from another page of the site.
-- Stepping into a house opens its door first, and the page behind it comes in with a page transition. Coming back puts the Bollenaut in front of the house he went into, and a house he has visited wears a stamp.
+- Every house has a film of its own, in and out: Bolletårnet climbs its spiral stairs into the clouds, Kiosken stacks its hats on him, the bakery bakes six buns. It runs across two pages: the next one draws the same picture before its first paint, so the cut never shows. Coming back puts the Bollenaut in front of the house he went into, and a house he has visited wears a stamp.
 - Walking: arrow keys, A and D, the wheel, a swipe, the two arrow buttons, or a click on a building. The walk is free, not locked to the buildings: holding a key keeps him going, a swipe carries on with a speed limit, and a run to a far building takes at most two seconds. Space, W, Arrow up or a swipe up jump. Enter or Arrow down steps into the lit building.
 - 14 cheese slices hang over the street, some only reachable with a jump. Once the cheese ship sails again in Bollehavet, it brings new ones every day. A chip under the logo counts the places visited and the cheese taken, and opens a card with the cheese, the next hat it can buy, a button that walks to Kiosken, and a list of every place in town. When there is enough for a hat, the cheese icon wears it until Kiosken has been visited. Seeing the whole town and taking all the cheese each give a small celebration, once. All of it stays in the browser.
 - Bolleborgen is three houses wide, with its own garden beside it. The main gate leads into the map, and the large gate beside it, with a sun on the wall, a sundial over the arch and sunbeams for doors, leads into the same map with Bolle i solskin on. A banner carries a live line with how many of the reviewed places are open right now, and a flag carries the "Stem!" sticker for the monthly vote.
@@ -193,7 +193,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Dark mode is a 4-second sequence: the logo flips like a coin into a cheese moon, the palette runs through a sunset and stars pop in. Going light shows a sesame-bun sun at dawn.
 - The palette colours are registered with `@property` so they interpolate. The saved choice is applied before the first paint and follows the visitor to the map, the other pages and every open tab. Bollegalaksen and Bolleregnskabet keep a look of their own.
 - The map opens as a layer over the page, prepared while the visitor stands at the castle. The address bar shows /kort/ through the History API, and back and forward behave like page changes.
-- The way in is a dive: the page pushes into the castle gate, clouds rush past, a propeller plane crosses and the map descends from high above, with a lighter cut on phones. It runs in reverse on the way back.
+- The way in is a dive: the page pushes into the castle gate, clouds rush past, a propeller plane crosses and the map descends from high above. It runs in reverse on the way back.
 - Skyggeborgen's gate leads to BMO Studio through a dive into the cheese, and Studio opens through its holes. The navigation is set up before the effect, so a browser that can't animate still goes.
 - Past Skyggeborgen's gate lies Afgrunden: cracked ground lit by embers, a signpost to Bolleflugten and, where the street ends, a mountain capped with melted cheese and a cave at its foot. Walking on past the signpost turns the walk into a run into the cave mouth, and the game starts full screen. Its "Hjem til byen" shoots the Bollenaut up a fondue geyser and out again, and the cheese he won goes into the count under the logo.
 - Cheese is the town's one count, shown under the logo: each of the street's 14 slices gives one, Bolleflugten gives one per slice and per near miss and five per new zone, won bets pay out, and Bollehavet pays for missions, finds and freight. Stakes, hats, things for the boat and the harbour, and bail after a stolen crown spend it.
@@ -582,12 +582,12 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## How it is tested
 
-- The size of it: 79 test files for the browser, 30 for Node and 7 in Python. The full run for this release went through 81 suites and about 24,700 checks for the site; Studio has about 2,700 of its own.
+- The size of it: 82 test files for the browser, 30 for Node and 7 in Python. The full run for this release went through 90 suites and about 26,900 checks for the site; Studio has about 2,700 of its own.
 - Rules without a browser: the games, the walking route, the question box, the guessing game, the taste profile, the price statistics, the exchange, the districts, the horoscope, the baking rules, the tower's order and landings and the crown chase are tested in Node as pure functions. The route planner alone has 1,692 checks on real streets.
 - The same run everywhere: recorded games are played again in Chromium, WebKit, Firefox and Node, and must end on the same score.
 - Checked against something else: the shadows against a separate method that follows rays through the full models, the price index against a second program in another language, and the scores against all 121 of Bolle med Ost's own.
 - Browser tests in Playwright, in Chromium and WebKit with desktop and iPhone profiles, for the town and everything in it, the games and their lists, the crown chase, dark mode across every page, the map with the sun, the routes, the ratings and the vote, each of the nine other pages, the newsletter and every Studio screen. Before a release the whole set runs on an exact copy of what goes to the server.
-- The newest tests, with the checks in their last run: Bollehavet's rules in Node (241), its missions sailed by script (208), its page (172) and its layout at eight sizes, by night and with large text (540); Bolletårnet's page (679); the bakery's page and gestures (1,336); the police in Bolleflugten (226); and the town at seventeen sizes (301).
+- The newest tests, with the checks in their last run: Bollehavet's rules in Node (241), its missions sailed by script (208), its page (172) and its layout at eight sizes, by night and with large text (540); Bolletårnet's page (679); the bakery's page and gestures (1,336); the films into the houses (754); and the town at seventeen sizes (301).
 - API test suites run against a local server with an empty data folder: every limit, a shifted clock for closing vote rounds, and a fake SMTP server with a test certificate.
 - A security check loads the site, walks the welcome, plays the songs, games, disco and intro, and fails on any CSP or Trusted Types violation or page error.
 - Phone sizes: iPhone SE (320 px), iPhone at 375 and 390 px, Pro Max (430 px), Pixel 7 and landscape, checked for text under 13 px, contrast, tap targets under 44 px and overflow.

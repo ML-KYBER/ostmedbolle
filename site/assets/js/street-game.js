@@ -19,6 +19,8 @@ const MAP_CLASSES = [
   'velkomst',
   'afgrund-ind',
   'snuppet',
+  'husintro',
+  'fra-hus-ud',
 ];
 
 let started = false;

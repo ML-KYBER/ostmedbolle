@@ -23,6 +23,7 @@ import { setupOpenNow } from './open-now.js';
 import { setupUnivers } from './univers.js';
 import { hero, query, root } from './dom.js';
 import { state } from './state.js';
+import { stillTown } from './town-still.js';
 
 setupTitleLetters();
 setupSign();
@@ -77,10 +78,14 @@ const startTown = async () => {
     (await import('./town-gate.js')).setupCounter();
   } catch (error) {}
   try {
-    (await import('./street-game.js')).startStreetGame();
+    const { startStreetGame } = await import('./street-game.js');
+    await stillTown();
+    startStreetGame();
   } catch (error) {}
   try {
-    (await import('./street-calendar.js')).dressStreet();
+    const { dressStreet } = await import('./street-calendar.js');
+    await stillTown();
+    dressStreet();
   } catch (error) {}
 };
 startTown();
