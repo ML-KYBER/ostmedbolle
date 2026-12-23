@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const path = require('path');
 const crypto = require('crypto');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8793').replace(/\/$/, '');
@@ -19,20 +19,22 @@ const policyFor = html => {
 };
 const HREFS = [
   'kort/',
+  'kort/#sol',
   'kort/#gaet-bollen',
   'kort/#smagsprofil',
-  'kort/#spoerg',
   '#sange',
   '#spil',
   'boersen/',
   'galaksen/',
-  'jul/',
+  'taarnet/',
+  'park',
   'indeks/',
   'regnskab/',
   'bydel/',
   'bag/',
   'horoskop/',
-  '#nyhed',
+  '#kiosk',
+  'https://studio.ostmedbolle.dk/',
 ];
 const LAST = HREFS.length - 1;
 let ok = 0,
@@ -48,19 +50,28 @@ const near = (a, b, tolerance = 8) => Math.abs(a - b) <= tolerance;
 
 const open = async (browser, options, now, dark = false) => {
   const context = await browser.newContext(options);
-  await context.addInitScript(dark => {
-    window.__csp = [];
-    document.addEventListener('securitypolicyviolation', e =>
-      window.__csp.push(
-        `${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber} ${e.sample}`,
-      ),
-    );
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    sessionStorage.setItem('bmo-nyhed-vist', '1');
-    if (dark) localStorage.setItem('bmo-mode', 'dark');
-  }, dark);
+  await context.addInitScript(
+    ({ dark, tid }) => {
+      window.__csp = [];
+      document.addEventListener('securitypolicyviolation', e =>
+        window.__csp.push(
+          `${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber} ${e.sample}`,
+        ),
+      );
+      localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-by', '1');
+      localStorage.setItem('bmo-holger-hej', '1');
+      localStorage.setItem('bmo-lulu', '1');
+      localStorage.setItem('bmo-vogter', '1');
+      localStorage.setItem(
+        'bmo-samtykke',
+        JSON.stringify({ v: 1, valg: 'nej', tid: tid || Date.now() }),
+      );
+      sessionStorage.setItem('bmo-nyhed-vist', '1');
+      if (dark) localStorage.setItem('bmo-mode', 'dark');
+    },
+    { dark, tid: now ? now.getTime() : 0 },
+  );
   await context.route(/\/(index\.html)?(\?.*)?(#.*)?$/, async route => {
     if (new URL(route.request().url()).pathname.replace(/index\.html$/, '') !== '/')
       return route.fallback();
@@ -86,7 +97,7 @@ const open = async (browser, options, now, dark = false) => {
 const load = async page => {
   await page.goto(`${BASE}/`);
   await page.waitForSelector('.gade .hus');
-  await page.waitForTimeout(1000);
+  await settled(page, 1000);
 };
 const toStreet = async page => {
   await page.evaluate(() => {
@@ -108,11 +119,25 @@ const state = page =>
     const cur = houses.findIndex(h => h.classList.contains('taendt'));
     const door = i => {
       const r = stops[i].getBoundingClientRect();
-      return r.left + r.width * (stops[i].classList.contains('hus') ? 0.8125 : 0.5);
+      return (
+        r.left +
+        r.width *
+          (stops[i].classList.contains('hus')
+            ? 0.8125
+            : stops[i].classList.contains('park-ven')
+              ? 1.52
+              : 0.5)
+      );
     };
     return {
       sl: Math.round(strip.scrollLeft),
       max: Math.round(strip.scrollWidth - strip.clientWidth),
+      town: Math.round(
+        strip.scrollWidth -
+          strip.clientWidth -
+          (document.querySelector('.afgrund').getBoundingClientRect().right -
+            document.querySelector('.skyggeborg').getBoundingClientRect().right),
+      ),
       cur,
       lit: houses.filter(h => h.classList.contains('taendt')).length,
       walkerX: Math.round(box.left + box.width / 2),
@@ -137,6 +162,20 @@ const state = page =>
       season: ['vinter', 'jul'].filter(c => document.querySelector('.gade').classList.contains(c)),
     };
   });
+const settled = async (page, least) => {
+  await page.waitForTimeout(least);
+  let last = null;
+  for (let i = 0; i < 24; i++) {
+    const now = await page.evaluate(() => {
+      const strip = document.querySelector('.gade-strip');
+      const walker = document.querySelector('.bollenaut');
+      return `${Math.round(strip.scrollLeft)}|${walker.getBoundingClientRect().left | 0}|${walker.classList.contains('gaar')}`;
+    });
+    if (now === last && now.endsWith('false')) return;
+    last = now;
+    await page.waitForTimeout(150);
+  }
+};
 const atDoor = s => s.cur >= 0 && s.lit === 1 && near(s.walkerX, s.doorX);
 const shot = async (page, errors, label, name) => {
   const violations = await page.evaluate(() => window.__csp);
@@ -235,7 +274,7 @@ const orphans = page =>
     );
     check(
       label + ' every building has a facade, every shop a bun and a door',
-      structure.facades === 12 && structure.buns === 10 && structure.doors === 10,
+      structure.facades === 15 && structure.buns === 10 && structure.doors === 10,
       JSON.stringify([structure.facades, structure.buns, structure.doors]),
     );
     check(
@@ -258,8 +297,8 @@ const orphans = page =>
       JSON.stringify([structure.hint, structure.swipe]),
     );
     check(
-      label + ' snap only on touch',
-      phone ? structure.snap.startsWith('x') : structure.snap === 'none',
+      label + ' no snapping: the free walk is driven by the script',
+      structure.snap === 'none',
       structure.snap,
     );
     check(label + ' no word alone on a line', (await orphans(page)).length === 0);
@@ -304,9 +343,9 @@ const orphans = page =>
     await shot(page, errors, label, `test-${suffix}-start.png`);
 
     await press('.gade-pil.hoejre');
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(300);
     const mid = await state(page);
-    await page.waitForTimeout(900);
+    await settled(page, 900);
     s = await state(page);
     check(
       label + ' next arrow: second house lit, walker at its door',
@@ -324,11 +363,11 @@ const orphans = page =>
     );
     check(label + ' next arrow: the waving stops, the page stays', !s.vink && s.pageY === pageY);
     await press('.gade-pil.hoejre');
-    await page.waitForTimeout(900);
+    await settled(page, 900);
     await press('.gade-pil.venstre');
     await page.waitForTimeout(150);
     const backMid = await state(page);
-    await page.waitForTimeout(900);
+    await settled(page, 900);
     s = await state(page);
     check(
       label + ' back arrow: one house back, facing left on the way',
@@ -338,11 +377,11 @@ const orphans = page =>
 
     if (!phone) {
       await page.keyboard.press('ArrowRight');
-      await page.waitForTimeout(900);
+      await settled(page, 900);
       s = await state(page);
       check(label + ' ArrowRight steps a house', s.cur === 2 && atDoor(s), JSON.stringify(s));
       await page.keyboard.press('ArrowLeft');
-      await page.waitForTimeout(900);
+      await settled(page, 900);
       s = await state(page);
       check(label + ' ArrowLeft steps back', s.cur === 1 && atDoor(s), s.cur);
       const timing = page.evaluate(
@@ -362,17 +401,17 @@ const orphans = page =>
       );
       await page.keyboard.press('End');
       const gaps = await timing;
-      await page.waitForTimeout(1200);
+      await settled(page, 1200);
       s = await state(page);
       check(
-        label + ' End: last house lit, walker at its door, next arrow hidden',
-        s.cur === LAST && atDoor(s) && s.nextHidden && !s.prevHidden,
+        label + ' End: last house lit, walker at its door, next arrow stays (Gå videre)',
+        s.cur === LAST && atDoor(s) && !s.nextHidden && !s.prevHidden,
         JSON.stringify(s),
       );
       check(
         label + ' End: the street stops at its edge and the walker walks on',
-        s.sl === s.max && s.walkerX > innerWidthOf(options) * 0.5,
-        `${s.sl}/${s.max} walker ${s.walkerX}`,
+        s.sl === s.town && s.walkerX > innerWidthOf(options) * 0.5,
+        `${s.sl}/${s.town} walker ${s.walkerX}`,
       );
       check(
         label + ' End: smooth frames during the walk',
@@ -381,7 +420,7 @@ const orphans = page =>
       );
       await shot(page, errors, label, `test-${suffix}-end.png`);
       await page.keyboard.press('Home');
-      await page.waitForTimeout(1400);
+      await settled(page, 1400);
       s = await state(page);
       check(
         label + ' Home: first house again',
@@ -391,7 +430,7 @@ const orphans = page =>
 
       await page.mouse.move(720, 500);
       await page.mouse.wheel(0, 120);
-      await page.waitForTimeout(900);
+      await settled(page, 900);
       s = await state(page);
       check(
         label + ' a wheel notch walks one house and keeps the page in place',
@@ -399,32 +438,32 @@ const orphans = page =>
         JSON.stringify(s),
       );
       await page.mouse.wheel(0, 120);
-      await page.waitForTimeout(900);
+      await settled(page, 900);
       s = await state(page);
       check(label + ' a second notch walks on', s.cur === 2 && atDoor(s), s.cur);
       for (let i = 0; i < 12; i++) {
         await page.mouse.wheel(0, 25);
         await page.waitForTimeout(40);
       }
-      await page.waitForTimeout(900);
+      await settled(page, 900);
       s = await state(page);
       check(
-        label + ' a trackpad scroll settles at a door',
-        s.cur >= 3 && atDoor(s) && s.pageY === pageY,
+        label + ' a trackpad scroll carries the street on and keeps the page in place',
+        s.cur >= 3 && s.lit === 1 && s.pageY === pageY,
         JSON.stringify(s),
       );
       await page.mouse.wheel(400, 0);
-      await page.waitForTimeout(1000);
+      await settled(page, 1000);
       s = await state(page);
       check(
-        label + ' a sideways scroll settles at a door too',
-        atDoor(s) && s.cur >= 3,
+        label + ' a sideways scroll carries the street on too',
+        s.lit === 1 && s.cur >= 3,
         JSON.stringify(s),
       );
       await page.keyboard.press('Home');
-      await page.waitForTimeout(1400);
+      await settled(page, 1400);
       await page.mouse.wheel(0, -120);
-      await page.waitForTimeout(1600);
+      await settled(page, 1600);
       s = await state(page);
       check(
         label + ' wheel up at the first house glides the page back to the top',
@@ -447,7 +486,7 @@ const orphans = page =>
         );
       }
       for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
-      await page.waitForTimeout(900);
+      await settled(page, 900);
       s = await state(page);
       const focused = await page.evaluate(() => ({
         index: [...document.querySelectorAll('.univers-kort .uk')].indexOf(document.activeElement),
@@ -468,48 +507,46 @@ const orphans = page =>
         JSON.stringify([focusedHouse, focused, s.cur]),
       );
       await page.keyboard.press('Home');
-      await page.waitForTimeout(1400);
+      await settled(page, 1400);
       await page.mouse.click(720, 500);
     } else {
       await page.evaluate(() => {
         const strip = document.querySelector('.gade-strip');
         strip.scrollLeft = strip.scrollLeft + 640;
       });
-      await page.waitForTimeout(1200);
+      await settled(page, 1200);
       s = await state(page);
       check(
-        label + ' a swipe lights the nearest house and the walker steps to its door',
-        s.cur >= 2 && atDoor(s),
+        label + ' a swipe lights the nearest house',
+        s.cur >= 2 && s.lit === 1,
         JSON.stringify(s),
       );
       await page.evaluate(() => {
         const strip = document.querySelector('.gade-strip');
         strip.scrollLeft = strip.scrollWidth;
       });
-      await page.waitForTimeout(1200);
+      await settled(page, 1200);
       s = await state(page);
       check(
-        label + ' swiped to the end: a house is lit and the walker is at its door',
-        s.sl === s.max && atDoor(s),
+        label + ' swiped to the end: the last house is lit and the next arrow stays (Gå videre)',
+        s.sl === s.max && s.cur === LAST && s.lit === 1 && !s.nextHidden,
         JSON.stringify(s),
       );
-      await press('.gade-pil.hoejre');
-      await page.waitForTimeout(1200);
       s = await state(page);
       check(
-        label + ' at the end the arrow walks the Bollenaut to the last door',
-        s.cur === LAST && atDoor(s) && s.nextHidden,
+        label + ' at the end the last house stays lit and the next arrow stays',
+        s.cur === LAST && s.lit === 1 && !s.nextHidden,
         JSON.stringify(s),
       );
       await shot(page, errors, label, `test-${suffix}-end.png`);
       await page.evaluate(() => {
         document.querySelector('.gade-strip').scrollLeft = 0;
       });
-      await page.waitForTimeout(1200);
+      await settled(page, 1200);
       s = await state(page);
       check(
-        label + ' swiped home: first house, walker at the door',
-        s.cur === 0 && atDoor(s) && s.prevHidden,
+        label + ' swiped home: first house lit, back arrow gone',
+        s.cur === 0 && s.lit === 1 && s.prevHidden,
         JSON.stringify(s),
       );
     }
@@ -517,17 +554,17 @@ const orphans = page =>
     await press('.univers-kort a.h-galaksen');
     await page.waitForTimeout(80);
     const opening = await page.evaluate(() =>
-      document.querySelector('.univers-kort a.h-galaksen').parentElement.classList.contains('ind'),
+      document.documentElement.classList.contains('husintro'),
     );
-    await page.waitForURL(/galaksen\/$/, { timeout: 4000 }).catch(() => {});
+    await page.waitForURL(/galaksen\/$/, { timeout: 6000 }).catch(() => {});
     check(
-      label + ' a click opens the door and then the page',
+      label + ' a click starts the film and then the page',
       opening && /galaksen\/$/.test(page.url()),
       `${opening} ${page.url()}`,
     );
     await page.goBack();
     await page.waitForSelector('.gade .hus');
-    await page.waitForTimeout(1200);
+    await settled(page, 1200);
     s = await state(page);
     const stamp = await page.evaluate(() => {
       const li = document.querySelector('.univers-kort a.h-galaksen').parentElement;
@@ -551,9 +588,9 @@ const orphans = page =>
     await shot(page, errors, label, `test-${suffix}-besoegt.png`);
 
     await press('.gade-pil.hoejre');
-    await page.waitForTimeout(900);
+    await settled(page, 900);
     await press('.gade-pil.hoejre');
-    await page.waitForTimeout(900);
+    await settled(page, 900);
     await press('.univers-kort .sal.s1');
     await page.waitForTimeout(1800);
     const map = await page.evaluate(() => ({
@@ -572,7 +609,7 @@ const orphans = page =>
     const afterMap = await page.evaluate(() => document.querySelector('main').inert);
     check(
       label + ' back from the map: the street is live again at the same house',
-      !afterMap && s.cur === 1 && atDoor(s),
+      !afterMap && s.cur === 2 && atDoor(s),
       JSON.stringify([afterMap, s.cur]),
     );
     check(
@@ -770,6 +807,151 @@ const orphans = page =>
         (await orphans(laptop.page)).length === 0,
       );
       await laptop.context.close();
+    }
+    {
+      const ground = await open(browser, options, new Date('2026-12-12T10:00:00+01:00'));
+      await load(ground.page);
+      await toStreet(ground.page);
+      const read = () =>
+        ground.page.evaluate(() => {
+          const foot = document.querySelector('footer');
+          return {
+            cls: [...foot.classList]
+              .filter(name => ['paa-klippe', 'delt', 'ved-brud'].includes(name))
+              .join(','),
+            brud: foot.style.getPropertyValue('--brud'),
+            rock: document.querySelector('.gade').classList.contains('klippegrund'),
+          };
+        });
+      const walk = async stop => {
+        await ground.page.evaluate(async stop => {
+          const { walkTo } = await import('/assets/js/gade.js');
+          walkTo(stop, true);
+        }, stop);
+        await ground.page.waitForTimeout(700);
+        return read();
+      };
+      const recount = async () => {
+        const before = await read();
+        await ground.page.evaluate(() =>
+          document
+            .querySelector('.gade')
+            .dispatchEvent(new CustomEvent('gade:skridt', { detail: {} })),
+        );
+        const after = await read();
+        return JSON.stringify(before) === JSON.stringify(after);
+      };
+      const first = await walk(0);
+      check(
+        label + ' ground: no footer state at the first stop',
+        first.cls === '' && first.brud === '' && !first.rock,
+        JSON.stringify(first),
+      );
+      const seen = [];
+      for (let stop = 12; stop <= LAST; stop++) seen.push([stop, await walk(stop)]);
+      const names = seen.map(([, state]) => state.cls);
+      check(
+        label + ' ground: the footer warns, splits at the break and ends on the rock',
+        names.includes('ved-brud') &&
+          names[names.length - 1] === 'paa-klippe' &&
+          names.indexOf('ved-brud') < names.lastIndexOf('paa-klippe') &&
+          (phone ||
+            (names.includes('delt') &&
+              names.indexOf('ved-brud') < names.indexOf('delt') &&
+              names.indexOf('delt') < names.lastIndexOf('paa-klippe'))),
+        JSON.stringify(seen),
+      );
+      check(
+        label + ' ground: the split carries its width in px',
+        seen
+          .filter(([, state]) => state.cls === 'delt')
+          .every(([, state]) => /^\d+px$/.test(state.brud)),
+        JSON.stringify(seen),
+      );
+      check(label + ' ground: the last stop holds its state', await recount());
+      const size = ground.page.viewportSize();
+      for (const [width, height] of [
+        [Math.round(size.width * 0.8), size.height],
+        [size.width, Math.round(size.height * 0.8)],
+        [size.width, size.height],
+      ]) {
+        await ground.page.setViewportSize({ width, height });
+        await ground.page.waitForTimeout(900);
+        check(
+          label + ` ground: after a resize to ${width} by ${height} the state is current`,
+          await recount(),
+          JSON.stringify(await read()),
+        );
+      }
+      await ground.page.setViewportSize(size);
+      await walk(14);
+      check(label + ' ground: stop 14 is current after the resizes', await recount());
+      const back = await walk(0);
+      check(
+        label + ' ground: walking back clears every state',
+        back.cls === '' && back.brud === '' && !back.rock,
+        JSON.stringify(back),
+      );
+      const ask = name =>
+        ground.page.evaluate(name => {
+          document
+            .querySelector('.gade')
+            .dispatchEvent(new CustomEvent('gade:liv', { detail: name }));
+        }, name);
+      const clear = async () => {
+        await ground.page.evaluate(() =>
+          document
+            .querySelectorAll('.liv-cykel, .liv-maage')
+            .forEach(el => el.getAnimations().forEach(run => run.cancel())),
+        );
+        await ground.page.waitForTimeout(400);
+      };
+      await clear();
+      await ask('cykel');
+      await ground.page.waitForTimeout(300);
+      check(
+        label + ' life: a forced bike runs while the street is quiet',
+        await ground.page.evaluate(() => !!document.querySelector('.liv-cykel.koerer')),
+      );
+      await clear();
+      await ground.page.evaluate(() => document.documentElement.classList.add('jagt'));
+      await ask('maage');
+      await ground.page.waitForTimeout(300);
+      check(
+        label + ' life: a forced gull does nothing during a chase',
+        await ground.page.evaluate(() => !document.querySelector('.liv-maage.flyver')),
+      );
+      await ground.page.evaluate(() => document.documentElement.classList.remove('jagt'));
+      for (const [width, height] of [
+        [size.width, size.height],
+        [667, 375],
+        [844, 390],
+      ]) {
+        await ground.page.setViewportSize({ width, height });
+        await ground.page.waitForTimeout(900);
+        await clear();
+        await ask('maage');
+        await ground.page.waitForTimeout(300);
+        const flights = [];
+        for (let i = 0; i < 4; i++) {
+          flights.push(
+            await ground.page.evaluate(() => {
+              const bird = document.querySelector('.liv-maage.flyver svg');
+              if (!bird) return null;
+              const box = bird.getBoundingClientRect();
+              return [Math.round(box.top), Math.round(box.bottom), innerHeight];
+            }),
+          );
+          await ground.page.waitForTimeout(400);
+        }
+        check(
+          label + ` life: the gull flies and stays whole in the window at ${width} by ${height}`,
+          flights.every(f => f && f[0] >= 0 && f[1] <= f[2]),
+          JSON.stringify(flights),
+        );
+      }
+      check(label + ' ground: no errors', ground.errors.length === 0, ground.errors.join(' | '));
+      await ground.context.close();
     }
     await browser.close();
   }

@@ -2,7 +2,7 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { chromium, webkit } = require('playwright');
+const { chromium, webkit } = require('./silent.cjs');
 
 const root = path.join(__dirname, '..');
 const port = 8400 + Math.floor(Math.random() * 300);
@@ -16,34 +16,42 @@ const check = (ok, label) => {
 
 const sim = page =>
   page.evaluate(() =>
-    import('/assets/js/state.js').then(({ state }) => {
-      const run = state.game;
-      if (!run || !run.game) return { mode: state.mode, ready: false };
-      if (run.id !== state.gameId) return { mode: state.mode, ready: false };
-      const g = run.game;
-      return {
-        mode: state.mode,
-        id: run.id,
-        ready: true,
-        score: g.score,
-        buns: g.buns && g.buns.map(b => ({ x: b.x, y: b.y, kind: b.kind, st: b.st })),
-        plateY: g.plate && g.plate.y,
-        body: g.body,
-        dir: g.dir,
-        food: g.food,
-        cols: g.cols,
-        rows: g.rows,
-        act: g.act && g.act.x,
-        top: g.layers && g.layers[g.layers.length - 1].x,
-        lock: g.lock,
-        cards: g.cards && g.cards.map(c => ({ m: c.m, ok: c.ok, up: c.up })),
-        wait: g.wait,
-        bad: g.bad,
-        balls: g.balls && g.balls.map(b => ({ x: b.x, y: b.y, stuck: b.stuck })),
-        fw: g.fw,
-      };
-    }),
+    Promise.all([import('/assets/js/state.js'), import('/assets/js/game-stage.js')]).then(
+      ([{ state }, { stage }]) => {
+        const run = state.game;
+        if (!run || !run.game) return { mode: state.mode, ready: false };
+        if (run.id !== state.gameId) return { mode: state.mode, ready: false };
+        const g = run.game;
+        return {
+          mode: state.mode,
+          id: run.id,
+          ready: true,
+          score: g.score,
+          buns: g.buns && g.buns.map(b => ({ x: b.x, y: b.y, kind: b.kind, st: b.st })),
+          plateX: g.plate && g.plate.x,
+          plateY: g.plate && g.plate.y,
+          body: g.body,
+          dir: g.dir,
+          food: g.food,
+          cols: g.cols,
+          rows: g.rows,
+          act: g.act && g.act.x,
+          top: g.layers && g.layers[g.layers.length - 1].x,
+          lock: g.lock,
+          cards: g.cards && g.cards.map(c => ({ m: c.m, ok: c.ok, up: c.up })),
+          wait: g.wait,
+          bad: g.bad,
+          balls: g.balls && g.balls.map(b => ({ x: b.x, y: b.y, stuck: b.stuck })),
+          fw: g.fw,
+          fh: g.fh,
+          stage: { x: stage.x, y: stage.y, scale: stage.scale, w: stage.width, h: stage.height },
+        };
+      },
+    ),
   );
+
+const screenX = (s, x) => s.stage.x + x * s.stage.scale,
+  screenY = (s, y) => s.stage.y + y * s.stage.scale;
 
 const touch = (page, type, x, y) =>
   page.evaluate(
@@ -60,17 +68,25 @@ const touch = (page, type, x, y) =>
     [type, x, y],
   );
 
+let finger = 0;
+
 const policies = {
   async fang(page, s, step, touchMode) {
     const target = s.buns.filter(b => b.st === 0 && b.kind !== 1).sort((a, b) => b.y - a.y)[0];
     if (touchMode) {
-      if (step === 0) await touch(page, 'pointerdown', 200, 700);
-      if (target && s.score < 6) await touch(page, 'pointermove', target.x, 700);
+      if (step === 0) {
+        finger = s.plateX;
+        await touch(page, 'pointerdown', screenX(s, finger), screenY(s, s.plateY));
+      }
+      if (target && s.score < 6) {
+        finger += target.x - s.plateX;
+        await touch(page, 'pointermove', screenX(s, finger), screenY(s, s.plateY));
+      }
       return;
     }
-    if (target && s.score < 6) await page.mouse.move(target.x, s.plateY);
+    if (target && s.score < 6) await page.mouse.move(screenX(s, target.x), screenY(s, s.plateY));
     const burnt = s.buns.find(b => b.st === 0 && b.kind === 1 && b.y > 80);
-    if (burnt && step % 9 === 0) await page.mouse.click(burnt.x, burnt.y);
+    if (burnt && step % 9 === 0) await page.mouse.click(screenX(s, burnt.x), screenY(s, burnt.y));
     if (step % 25 === 0) await page.keyboard.down('ArrowLeft');
     if (step % 25 === 3) await page.keyboard.up('ArrowLeft');
   },
@@ -122,37 +138,50 @@ const policies = {
     }
   },
   async brud(page, s, step, touchMode) {
-    const field = await page.evaluate(() => {
-      const hud = document.querySelector('.hud').getBoundingClientRect().bottom;
-      return { w: innerWidth, h: innerHeight, top: hud };
-    });
+    const field = await page.evaluate(() =>
+      import('/assets/js/game-stage.js').then(({ stage }) => ({
+        w: stage.width,
+        h: stage.height,
+        top: stage.framed ? 0 : document.querySelector('.hud').getBoundingClientRect().bottom,
+      })),
+    );
     const top = field.top + 8,
       areaHeight = field.h - top - 14,
-      sc = Math.min((field.w - 16) / s.fw, areaHeight / (s.fw === 600 ? 420 : 600)),
-      fx = (field.w - s.fw * sc) / 2;
+      sc = Math.min((field.w - 16) / s.fw, areaHeight / s.fh),
+      fx = (field.w - s.fw * sc) / 2,
+      x = fieldX => screenX(s, fx + fieldX * sc),
+      y = screenY(s, field.h * 0.6);
     if (s.balls.some(b => b.stuck)) {
       if (touchMode) {
-        await touch(page, 'pointerdown', 150, 600);
-        await touch(page, 'pointerup', 150, 600);
-      } else await page.mouse.click(fx + 40 * sc, field.h * 0.6);
+        await touch(page, 'pointerdown', x(40), y);
+        await touch(page, 'pointerup', x(40), y);
+      } else await page.mouse.click(x(40), y);
       return;
     }
     const ball = s.balls.sort((a, b) => b.y - a.y)[0];
     if (!ball || s.score >= 60) {
-      if (!touchMode) await page.mouse.move(fx + (ball ? s.fw - ball.x : 0) * sc, field.h * 0.6);
+      if (!touchMode) await page.mouse.move(x(ball ? s.fw - ball.x : 0), y);
       return;
     }
     if (touchMode) {
-      if (step % 50 === 0) await touch(page, 'pointerdown', 200, 600);
-      await touch(page, 'pointermove', 200 + (ball.x - s.fw / 2) * sc * 0.2, 600);
-    } else await page.mouse.move(fx + ball.x * sc, field.h * 0.6);
+      if (step % 50 === 0) await touch(page, 'pointerdown', x(s.fw / 2), y);
+      await touch(
+        page,
+        'pointermove',
+        x(s.fw / 2) + (ball.x - s.fw / 2) * sc * 0.2 * s.stage.scale,
+        y,
+      );
+    } else await page.mouse.move(x(ball.x), y);
   },
 };
 
+const filmOver = page =>
+  page.waitForFunction(() => !document.documentElement.classList.contains('husintro'));
 async function playGame(page, id, touchMode, name) {
   if (!(await page.$('#spil[open]'))) {
-    await page.click('main .play');
+    await page.evaluate(() => document.querySelector('.h-kasino').click());
     await page.waitForSelector('#spil[open]');
+    await filmOver(page);
     await wait(900);
   }
   await wait(900);
@@ -225,6 +254,80 @@ async function playGame(page, id, touchMode, name) {
   await page.click('.back');
 }
 
+const newcomer = async (browser, viewport) => {
+  const context = await browser.newContext({ viewport });
+  await context.addInitScript(() => {
+    for (const key of ['bmo-rum', 'bmo-by', 'bmo-holger-hej', 'bmo-lulu', 'bmo-vogter'])
+      localStorage.setItem(key, '1');
+    sessionStorage.setItem('by-klar', '1');
+    sessionStorage.setItem('bmo-nyhed-vist', '1');
+    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
+  });
+  const page = await context.newPage();
+  await page.goto(base, { referer: base + 'pitch/' });
+  await page.waitForSelector('.gade .uk', { timeout: 45000 });
+  return { context, page };
+};
+
+async function oldTab(browser) {
+  for (const id of ['slange', 'ost', 'vende', 'brud']) {
+    const { context, page } = await newcomer(browser, { width: 1280, height: 860 });
+    await page.evaluate(async id => {
+      const { policy } = await import('/assets/js/trusted-types.js');
+      const url = `assets/spil/${id}.js?v=1`;
+      const script = document.createElement('script');
+      script.src = policy ? policy.createScriptURL(url) : url;
+      await new Promise((resolve, reject) => {
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.append(script);
+      });
+      window.beforeReload = true;
+    }, id);
+    const loaded = page.waitForEvent('load', { timeout: 15000 }).then(
+      () => true,
+      () => false,
+    );
+    await page.evaluate(id => void window.bmoSpil[id]({}), id).catch(() => {});
+    check(
+      (await loaded) && !(await page.evaluate(() => window.beforeReload)),
+      `${id} reloads a page that was open before the change`,
+    );
+    await context.close();
+  }
+}
+
+async function resizedWhileStarting(browser) {
+  const { context, page } = await newcomer(browser, { width: 700, height: 900 });
+  await page.route('**/api/score.php', async route => {
+    if ((route.request().postData() || '').includes('"start"')) await wait(1500);
+    await route.continue();
+  });
+  await page.evaluate(() => document.querySelector('.h-kasino').click());
+  await page.waitForSelector('#spil[open]');
+  await filmOver(page);
+  await wait(1200);
+  await page.click('.gm[data-spil="fang"]');
+  await page.waitForFunction(() => document.documentElement.classList.contains('playing'));
+  await page.setViewportSize({ width: 620, height: 600 });
+  await wait(2600);
+  const field = await page.evaluate(() =>
+    Promise.all([import('/assets/js/state.js'), import('/assets/js/game-stage.js')]).then(
+      ([{ state }, { stage }]) => ({
+        framed: stage.framed,
+        stage: [Math.round(stage.width), Math.round(stage.height)],
+        game: [state.game.game.w, state.game.game.h],
+        plate: state.game.game.plate.y,
+      }),
+    ),
+  );
+  check(
+    !field.framed && field.stage.join() === field.game.join() && field.plate < field.stage[1],
+    `fang follows a window that changes while the game is being fetched ${JSON.stringify(field)}`,
+  );
+  await context.close();
+}
+
 (async () => {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'bmo-ui-'));
   const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', path.join(root, 'site')], {
@@ -238,7 +341,21 @@ async function playGame(page, id, touchMode, name) {
       ['webkit', webkit],
     ].filter(([name]) => !process.env.ENGINES || process.env.ENGINES.includes(name))) {
       const browser = await engine.launch();
-      const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+      const context = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+      await context.addInitScript(() => {
+        localStorage.setItem('bmo-rum', '1');
+        localStorage.setItem('bmo-by', '1');
+        localStorage.setItem('bmo-holger-hej', '1');
+        localStorage.setItem('bmo-lulu', '1');
+        localStorage.setItem('bmo-vogter', '1');
+        sessionStorage.setItem('by-klar', '1');
+        sessionStorage.setItem('bmo-nyhed-vist', '1');
+        localStorage.setItem(
+          'bmo-samtykke',
+          JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }),
+        );
+      });
+      const page = await context.newPage();
       const errors = [];
       page.on('pageerror', e => errors.push(String(e)));
       await page.goto(base, { referer: base + 'pitch/' });
@@ -249,10 +366,14 @@ async function playGame(page, id, touchMode, name) {
         page.click('.samtykke-valg[data-valg="nej"]'),
       );
       await page.addLocatorHandler(page.locator('#nyhed'), () => page.click('#nyhed .shut'));
-      await page.waitForSelector('main .play', { state: 'visible', timeout: 45000 });
+      await page.waitForSelector('.gade .uk', { timeout: 45000 });
       console.log(`${name}:`);
       for (const id of (process.env.GAMES || 'fang,slange,ost,vende,brud').split(','))
         await playGame(page, id, false, name === 'chromium' ? 'KRO' : 'SAF');
+      if (name === 'chromium') {
+        await oldTab(browser);
+        await resizedWhileStarting(browser);
+      }
       if (name === 'webkit') {
         await playGame(page, 'fang', true, 'TOF');
         await playGame(page, 'brud', true, 'TOB');

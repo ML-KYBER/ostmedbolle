@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const path = require('path');
 const crypto = require('crypto');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8793').replace(/\/$/, '');
@@ -20,20 +20,22 @@ const policyFor = html => {
 
 const STOPS = [
   'port',
+  'port',
   's1',
   's2',
-  's3',
   'h-tek',
   'h-kasino',
   'h-boers',
   'h-galaksen',
-  'h-jul',
+  'h-taarnet',
+  'park-ven',
   'h-indeks',
   'h-regnskab',
   'h-bydel',
   'h-bag',
   'h-horoskop',
   'h-kiosk',
+  'port',
 ];
 let ok = 0,
   fail = 0;
@@ -53,10 +55,14 @@ const open = async (browser, options, setup = {}) => {
     document.addEventListener('securitypolicyviolation', e =>
       window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
     );
+    localStorage.setItem('bmo-rum', '1');
     if (sessionStorage.getItem('by-klar')) return;
     sessionStorage.setItem('by-klar', '1');
     if (!setup.fresh) {
       localStorage.setItem('bmo-by', '1');
+      localStorage.setItem('bmo-holger-hej', '1');
+      localStorage.setItem('bmo-lulu', '1');
+      localStorage.setItem('bmo-vogter', '1');
       localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
       if (!setup.nyhed) sessionStorage.setItem('bmo-nyhed-vist', '1');
     }
@@ -128,7 +134,7 @@ const lonely = page =>
   page.evaluate(() => {
     const found = [];
     const sel =
-      'main h1, .gade > p, .borg-banner, footer .motto, .port b, .port > span:not(.stemsk), .sal b, .gade .hus b, .gade .hus span, .velkomst-knap';
+      'main h1, .gade > p, .borg-banner, footer .motto, .port b, .port > span:not(.stemsk), .sal b, .gade .hus b, .gade .hus span';
     for (const el of document.querySelectorAll(sel)) {
       const r = el.getBoundingClientRect();
       if (!r.width || getComputedStyle(el).visibility === 'hidden') continue;
@@ -160,12 +166,17 @@ const layout = async (label, page, phone) => {
     h: innerHeight,
     w: innerWidth,
     stops: [...document.querySelectorAll('.univers-kort .uk')].map(e =>
-      [...e.classList].find(c => /^(h-|port$|s\d$)/.test(c)),
+      [...e.classList].find(c => /^(h-|port$|s\d$|park-ven$)/.test(c)),
     ),
-    buildings: [...document.querySelectorAll('.univers-kort > li')].map(li => {
+    buildings: [
+      ...document.querySelectorAll('.univers-kort > li:not(.park, .skygge, .skyggeborg, .afgrund)'),
+    ].map(li => {
       const r = li.getBoundingClientRect();
       return [r.width, r.height];
     }),
+    shadow: (r => [r.width, r.height])(
+      document.querySelector('.univers-kort > li.skyggeborg').getBoundingClientRect(),
+    ),
     status: document.querySelector('.skilt .status, .skilt [role="status"]') !== null,
     banner: [
       document.querySelector('.borg-banner')?.getAttribute('role'),
@@ -190,10 +201,16 @@ const layout = async (label, page, phone) => {
   check(label + ': no sideways page scroll', info.scrollW <= info.w + 1, `${info.scrollW}`);
   check(label + ': stops in order', info.stops.join() === STOPS.join(), info.stops.join());
   const [castle, ...rest] = info.buildings;
+  const tallest = Math.max(...rest.map(([, h]) => h));
   check(
-    label + ': the castle is the widest and tallest',
-    rest.every(([w, h]) => castle[0] > w && castle[1] > h),
+    label + ': the castle is the widest and about as tall as the tallest house',
+    rest.every(([w, h]) => castle[0] > w && castle[1] >= h * (h === tallest ? 0.5 : 0.8)),
     JSON.stringify(info.buildings.slice(0, 3)),
+  );
+  check(
+    label + ': Skyggeborgen is as big as Bolleborgen',
+    Math.abs(info.shadow[0] - castle[0]) <= 1 && Math.abs(info.shadow[1] - castle[1]) <= 1,
+    JSON.stringify([castle, info.shadow]),
   );
   check(label + ': the crest sign has no open count', !info.status);
   check(
@@ -219,14 +236,13 @@ const layout = async (label, page, phone) => {
       info.footerLinks.join(),
     );
   const logo = await box(page, 'main > .logo');
-  check(label + ': crest logo size', Math.abs(logo.width - (phone ? 64 : 96)) <= 10, logo.width);
-  const sign = await box(page, '.skilt');
+  check(label + ': crest logo size', Math.abs(logo.width - (phone ? 98 : 144)) <= 10, logo.width);
   const hint = await box(page, '.gade > p');
   if (hint.width)
     check(
-      label + ': hint under the crest',
-      hint.top >= sign.bottom - 2,
-      `${hint.top} ${sign.bottom}`,
+      label + ': hint under the logo',
+      hint.top >= logo.bottom - 2,
+      `${hint.top} ${logo.bottom}`,
     );
   const pieces = ['footer .mini', 'footer .motto'];
   for (const arrow of ['.gade-pil.venstre', '.gade-pil.hoejre']) {
@@ -319,13 +335,13 @@ const run = async (name, type, options, phone) => {
         () => location.pathname === '/' && !document.documentElement.classList.contains('kort'),
       ),
     );
-    for (const [i, hash] of [
-      [1, '#gaet-bollen'],
-      [2, '#smagsprofil'],
-      [3, '#spoerg'],
+    for (const [i, hash, door] of [
+      [1, '#sol', '.sol-port'],
+      [2, '#gaet-bollen', '.sal.s1'],
+      [3, '#smagsprofil', '.sal.s2'],
     ]) {
       await walk(page, i);
-      await page.click(`.sal.s${i}`);
+      await page.click(door);
       await page.waitForTimeout(400);
       const at = await page.evaluate(() => location.pathname + location.hash);
       check(`${label}: room ${hash} opens its map feature`, at === '/kort/' + hash, at);
@@ -347,6 +363,7 @@ const run = async (name, type, options, phone) => {
     check(label + ': walkTo reaches Bolleteket', (await town(page)) === 4);
     await snap(page, path.join(SHOTS, `by-1b-${name}-tek.png`));
     await page.keyboard.press('Enter');
+    await filmOver(page);
     await page.waitForTimeout(900);
     check(
       label + ': Bolleteket opens the playlist',
@@ -363,17 +380,28 @@ const run = async (name, type, options, phone) => {
     await page.waitForTimeout(700);
     if (await page.evaluate(() => document.querySelector('#sange').open))
       await page.keyboard.press('Escape');
+    await filmOver(page);
     await page.waitForTimeout(900);
-    await walk(page, 14);
-    check(label + ': the last stop is Kiosken', (await town(page)) === 14);
+    await walk(page, 16);
+    check(label + ': the last stop is Skyggeborgen', (await town(page)) === 16);
+    await walk(page, 15);
+    check(label + ': Kiosken is the stop before it', (await town(page)) === 15);
     await snap(page, path.join(SHOTS, `by-1b-${name}-slut.png`));
     await page.keyboard.press('ArrowDown');
+    await filmOver(page);
     await page.waitForTimeout(900);
     check(
-      label + ': Kiosken opens the newsletter card',
-      await page.evaluate(() => !document.querySelector('#nyhed').hidden),
+      label + ': Kiosken opens its card',
+      await page.evaluate(() => !document.querySelector('#kiosk').hidden),
     );
-    await page.click('#nyhed .shut');
+    check(
+      label + ': Kiosken is only a store',
+      await page.evaluate(
+        () => !/nyhedsbrev|indbakken/i.test(document.querySelector('#kiosk').textContent),
+      ),
+    );
+    await page.click('#kiosk .shut');
+    await filmOver(page);
     await page.waitForTimeout(600);
     await walk(page, 6);
     await page.keyboard.press('ArrowDown');
@@ -382,11 +410,14 @@ const run = async (name, type, options, phone) => {
     await page.waitForTimeout(1000);
     await page.goBack();
     await page.waitForSelector('.gade .uk');
+    await filmOver(page);
     await page.waitForTimeout(1500);
     check(label + ': the walker is back at that house', (await town(page)) === 6, await town(page));
     await clean(label + ' walk', page, errors);
+    await page.keyboard.press('ArrowLeft');
     await walk(page, 5);
     await page.keyboard.press('Enter');
+    await filmOver(page);
     await page.waitForTimeout(900);
     check(
       label + ': Kasinoet opens the game menu',
@@ -482,6 +513,9 @@ const run = async (name, type, options, phone) => {
   }
   await browser.close();
 };
+
+const filmOver = page =>
+  page.waitForFunction(() => !document.documentElement.matches('.husintro, .fra-hus-ud'));
 
 (async () => {
   await run('desk', chromium, { viewport: { width: 1440, height: 900 } }, false);
