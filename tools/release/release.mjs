@@ -60,7 +60,8 @@ const compare = (from, to) => {
 const send = (from, to, time) => {
   const keep = ['--backup', `--backup-dir=../rollback/${time}/${to}`];
   // Pages and endpoints last: neither may ask for a file that has not arrived.
-  rsync(from, to, ...keep, '--exclude=*.html', '--exclude=*.php', '--exclude=.htaccess');
+  const parts = ['--include=/api/lib/*.php', '--exclude=*.php'];
+  rsync(from, to, ...keep, ...parts, '--exclude=*.html', '--exclude=.htaccess');
   rsync(from, to, ...keep);
 };
 
