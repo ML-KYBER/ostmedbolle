@@ -1,40 +1,46 @@
-const { chromium, webkit, devices } = require('playwright');
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium, devices, webkit } from '../tests/support/browsers.mjs';
+import { closePanel, isVisible, playGames, wait } from './security-check-games.js';
 
-const URL = process.argv[2] || 'https://ostmedbolle.dk/';
-const LOCAL = URL.startsWith('http://127');
-const htaccess = fs.readFileSync(path.join(__dirname, '..', 'site/.htaccess'), 'utf8');
-const html = fs.readFileSync(path.join(__dirname, '..', 'site/index.html'), 'utf8');
-const sha = body => `'sha256-${crypto.createHash('sha256').update(body).digest('base64')}'`;
-const scriptHashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
-  .map(m => sha(m[1]))
-  .join(' ');
-const styleHashes = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)]
-  .map(m => sha(m[1]))
-  .join(' ');
-const HEADERS = {};
-for (const m of htaccess.matchAll(/Header always set (\S+) "([^"]*)"/g))
-  if (!HEADERS[m[1]])
-    HEADERS[m[1]] = m[2]
-      .replace('SCRIPT_HASHES', scriptHashes)
-      .replace('STYLE_HASHES', styleHashes)
-      .replace('; upgrade-insecure-requests', '');
-delete HEADERS['Strict-Transport-Security'];
+const ADDRESS = process.argv[2] || 'https://ostmedbolle.dk/';
+const LOCAL = ADDRESS.startsWith('http://127');
+const SITE = path.join(import.meta.dirname, '..', 'site');
 const MAP_STUB_HEADERS = {
   'Content-Type': 'text/html; charset=utf-8',
   'Cross-Origin-Embedder-Policy': 'require-corp',
   'Cross-Origin-Resource-Policy': 'same-origin',
   'Cross-Origin-Opener-Policy': 'same-origin',
 };
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-const isVisible = (page, selector) => page.locator(selector).first().isVisible();
+const BROWSERS = [
+  ['chromium', chromium, { viewport: { width: 1280, height: 800 } }],
+  ['webkit-iphone', webkit, devices['iPhone 14']],
+];
 
-async function runBrowser(id, engine, device, out, errors) {
-  const browser = await engine.launch();
-  const context = await browser.newContext(device);
-  await context.addInitScript(() => {
+const sha = body => `'sha256-${crypto.createHash('sha256').update(body).digest('base64')}'`;
+
+const siteHeaders = () => {
+  const htaccess = fs.readFileSync(path.join(SITE, '.htaccess'), 'utf8');
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const hashes = pattern => [...html.matchAll(pattern)].map(m => sha(m[1])).join(' ');
+  const scripts = hashes(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi);
+  const styles = hashes(/<style[^>]*>([\s\S]*?)<\/style>/gi);
+  const headers = {};
+  for (const m of htaccess.matchAll(/Header always set (\S+) "([^"]*)"/g))
+    if (!headers[m[1]])
+      headers[m[1]] = m[2]
+        .replace('SCRIPT_HASHES', scripts)
+        .replace('STYLE_HASHES', styles)
+        .replace('; upgrade-insecure-requests', '');
+  delete headers['Strict-Transport-Security'];
+  return headers;
+};
+
+const HEADERS = siteHeaders();
+
+const recordViolations = context =>
+  context.addInitScript(() => {
     window.__csp = [];
     document.addEventListener('securitypolicyviolation', e =>
       window.__csp.push(
@@ -42,25 +48,28 @@ async function runBrowser(id, engine, device, out, errors) {
       ),
     );
   });
-  if (LOCAL) {
-    await context.route('**/*', async route => {
-      let response;
-      try {
-        response = await route.fetch();
-      } catch (e) {
-        return route.abort();
-      }
-      route.fulfill({ response, headers: { ...response.headers(), ...HEADERS } });
-    });
-    await context.route(/\/kort\/$/, route =>
-      route.fulfill({
-        status: 200,
-        headers: MAP_STUB_HEADERS,
-        body: '<!doctype html><title>Bollekortet</title>',
-      }),
-    );
-  }
-  const page = await context.newPage();
+
+/** A local server sends no headers of its own, and the map is left out. */
+const serveAsLive = async context => {
+  await context.route('**/*', async route => {
+    let response;
+    try {
+      response = await route.fetch();
+    } catch {
+      return route.abort();
+    }
+    route.fulfill({ response, headers: { ...response.headers(), ...HEADERS } });
+  });
+  await context.route(/\/kort\/$/, route =>
+    route.fulfill({
+      status: 200,
+      headers: MAP_STUB_HEADERS,
+      body: '<!doctype html><title>Bollekortet</title>',
+    }),
+  );
+};
+
+const collectErrors = (page, errors) => {
   page.on('pageerror', e => errors.push('pageerror ' + e.message));
   page.on('console', m => {
     if (
@@ -69,23 +78,24 @@ async function runBrowser(id, engine, device, out, errors) {
     )
       errors.push('console ' + m.text().slice(0, 160));
   });
-  const log = line => out.push(`${id} ${line}`);
-  const check = (ok, label) => {
+};
+
+const visitOf = (page, id, out, errors) => ({
+  page,
+  id,
+  local: LOCAL,
+  log: line => out.push(`${id} ${line}`),
+  check: (ok, label) => {
     if (!ok) errors.push('check failed: ' + label);
-  };
-  const violations = async tag => {
+  },
+  violations: async tag => {
     const found = await page.evaluate(() => window.__csp.splice(0));
     if (found.length) errors.push(`${tag}: ${found.join(' | ')}`);
-  };
-  const closePanel = async (panel, button) =>
-    page.click((await isVisible(page, `${panel} .shut`)) ? `${panel} .shut` : button);
-  const hold = async (key, ms) => {
-    await page.keyboard.down(key);
-    await wait(ms);
-    await page.keyboard.up(key);
-  };
+  },
+});
 
-  await page.goto(URL, { referer: URL + 'pitch/' });
+const arrive = async ({ page, log, check, violations }) => {
+  await page.goto(ADDRESS, { referer: ADDRESS + 'pitch/' });
   await wait(1200);
   const skipped = await page.evaluate(() => document.querySelector('.space').hidden);
   const referred = await page.evaluate(() => document.referrer !== '');
@@ -114,25 +124,25 @@ async function runBrowser(id, engine, device, out, errors) {
   );
   log(`api start: ${apiStatus}`);
   check(apiStatus === 200, 'api start');
+};
 
-  if (await page.evaluate(() => document.documentElement.classList.contains('velkomst'))) {
-    await page.waitForFunction(
-      () => !document.documentElement.classList.contains('in-space'),
-      null,
-      { timeout: 45000 },
-    );
-    await page.click('.velkomst-vink');
-    await page.click('.dialogue [data-valg="nej"]');
-    await page.waitForFunction(
-      () => !document.documentElement.classList.contains('velkomst'),
-      null,
-      { timeout: 45000 },
-    );
-    await page.getByRole('button', { name: 'Se byen' }).click();
-    await wait(2500);
-    log('welcome walked: gate, question, town, herald');
-    await violations('welcome');
-  }
+const walkWelcome = async ({ page, log, violations }) => {
+  if (!(await page.evaluate(() => document.documentElement.classList.contains('velkomst')))) return;
+  await page.waitForFunction(() => !document.documentElement.classList.contains('in-space'), null, {
+    timeout: 45000,
+  });
+  await page.click('.velkomst-vink');
+  await page.click('.dialogue [data-valg="nej"]');
+  await page.waitForFunction(() => !document.documentElement.classList.contains('velkomst'), null, {
+    timeout: 45000,
+  });
+  await page.getByRole('button', { name: 'Se byen' }).click();
+  await wait(2500);
+  log('welcome walked: gate, question, town, herald');
+  await violations('welcome');
+};
+
+const dismissPopups = async page => {
   await page.addLocatorHandler(page.locator('.samtykke-kort'), () =>
     page.click('.samtykke-valg[data-valg="nej"]'),
   );
@@ -142,6 +152,9 @@ async function runBrowser(id, engine, device, out, errors) {
     else await page.keyboard.press('Escape');
   });
   await page.addLocatorHandler(page.locator('#nyhed'), () => page.click('#nyhed .shut'));
+};
+
+const playSong = async ({ page, log, check, violations }) => {
   await page.click('main .song');
   await page.waitForSelector('#sange[open]');
   await wait(1000);
@@ -160,92 +173,21 @@ async function runBrowser(id, engine, device, out, errors) {
     );
     log('song view: next, pause, back to the list');
   } else await page.click('.track >> nth=0');
-  await closePanel('#sange', 'main .song');
+  await closePanel(page, '#sange', 'main .song');
   await wait(800);
   await violations('front+songs');
+};
 
-  const inputs = {
-    fang: async () => {
-      await hold('ArrowLeft', 300);
-      await hold('ArrowRight', 300);
-    },
-    slange: async () => {
-      await page.keyboard.press('ArrowUp');
-      await wait(300);
-      await page.keyboard.press('ArrowLeft');
-    },
-    ost: async () => {
-      for (let i = 0; i < 25 && !(await isVisible(page, '.over')); i++) {
-        await page.keyboard.press(' ');
-        await wait(200);
-      }
-    },
-    vende: async () => {
-      await page.click('.vk >> nth=0');
-      await wait(250);
-      await page.click('.vk >> nth=1');
-    },
-    brud: async () => {
-      await page.keyboard.press(' ');
-      await hold('ArrowLeft', 300);
-    },
-  };
-  for (const game of Object.keys(inputs)) {
-    if (!(await page.$('#spil[open]'))) {
-      await page.click('main .play');
-      await page.waitForSelector('#spil[open]');
-      await wait(1000);
-    }
-    await page.click(`.gm[data-spil="${game}"]`);
-    await page.waitForFunction(() => document.documentElement.classList.contains('playing'));
-    await wait(900);
-    await inputs[game]();
-    await wait(500);
-    await violations(game);
-    const hint = await page.evaluate(() => document.querySelector('.hint').innerHTML.slice(0, 40));
-    const memory = await page.evaluate(() => {
-      const grid = document.querySelector('.vs');
-      return grid
-        ? `${getComputedStyle(grid).display} cards=${document.querySelectorAll('.vk svg, .vk img').length}`
-        : '-';
-    });
-    log(
-      `${game}: hint=${JSON.stringify(hint)} vs=${memory} score=${await page.textContent('.score')}`,
-    );
-    if (game === 'ost') {
-      await page.waitForSelector('.over:not([hidden])', { timeout: 5000 });
-      const result = await page.textContent('.res');
-      if (LOCAL && (await isVisible(page, '.save'))) {
-        await page.fill('.nm', id.slice(0, 6));
-        await page.click('.save button');
-        await page.waitForSelector('.saved:not([hidden])', { timeout: 10000 });
-      }
-      const saved = (await isVisible(page, '.saved')) ? await page.textContent('.saved') : '-';
-      const rows = await page.$$eval('.board ol li', items => items.length);
-      log(`score dialog: ${result}, saved=${JSON.stringify(saved)}, board rows=${rows}`);
-      if (LOCAL) check(saved.startsWith('Gemt'), 'score saved');
-      await violations('score dialog');
-    }
-    if (await isVisible(page, '.over')) {
-      await page.click('.back');
-      await page.waitForSelector('#spil[open]');
-      continue;
-    }
-    await page.click('.hud .x');
-    await page.waitForSelector('.pause:not([hidden])');
-    await page.click('.quit');
-    await page.waitForSelector('#spil[open]');
-  }
-  await closePanel('#spil', 'main .play');
-  await wait(800);
-
+const clickLogo = async ({ page, violations }) => {
   for (let i = 0; i < 3; i++) {
     await page.click('.logo');
     await wait(200);
   }
   await wait(600);
   await violations('logo');
+};
 
+const openPrivacy = async ({ page, log, violations }) => {
   await page.click('.pol');
   await page.waitForSelector('#privat:not([hidden])');
   await wait(1800);
@@ -259,7 +201,9 @@ async function runBrowser(id, engine, device, out, errors) {
   await wait(1800);
   log(`privacy and pirate video: opened=${pirate}`);
   await violations('privacy');
+};
 
+const leaveTheTab = async ({ page, log, check }) => {
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
     document.dispatchEvent(new Event('visibilitychange'));
@@ -272,7 +216,9 @@ async function runBrowser(id, engine, device, out, errors) {
   });
   log(`tab title away: ${JSON.stringify(awayTitle)} icon=${sadIcon}`);
   check(awayTitle.startsWith('Kom tilbage') && sadIcon.startsWith('data:image/png'), 'tab title');
+};
 
+const openMap = async ({ page, log, check, violations }) => {
   await page.click('a[href="kort/"]');
   await page.waitForSelector('.kortlag.vis', { timeout: 15000 });
   await wait(1500);
@@ -281,15 +227,15 @@ async function runBrowser(id, engine, device, out, errors) {
   await page.waitForFunction(
     () => !document.querySelector('.kortlag').classList.contains('vis'),
     null,
-    {
-      timeout: 15000,
-    },
+    { timeout: 15000 },
   );
   await wait(2500);
   log(`map layer opened at ${mapPath} and closed`);
   check(mapPath === '/kort/', 'map path');
   await violations('map');
+};
 
+const switchMood = async ({ page, log, check, violations }) => {
   await page.click('.mode:not(.pol)');
   await wait(4000);
   const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
@@ -303,17 +249,35 @@ async function runBrowser(id, engine, device, out, errors) {
   log(`disco on: ${disco}`);
   check(disco, 'disco');
   await violations('disco');
+};
+
+const runBrowser = async (id, engine, device, out, errors) => {
+  const browser = await engine.launch();
+  const context = await browser.newContext(device);
+  await recordViolations(context);
+  if (LOCAL) await serveAsLive(context);
+  const page = await context.newPage();
+  collectErrors(page, errors);
+  const visit = visitOf(page, id, out, errors);
+
+  await arrive(visit);
+  await walkWelcome(visit);
+  await dismissPopups(page);
+  await playSong(visit);
+  await playGames(visit);
+  await clickLogo(visit);
+  await openPrivacy(visit);
+  await leaveTheTab(visit);
+  await openMap(visit);
+  await switchMood(visit);
 
   await browser.close();
-}
+};
 
-(async () => {
+const main = async () => {
   const out = [];
   let failed = false;
-  for (const [id, engine, device] of [
-    ['chromium', chromium, { viewport: { width: 1280, height: 800 } }],
-    ['webkit-iphone', webkit, devices['iPhone 14']],
-  ]) {
+  for (const [id, engine, device] of BROWSERS) {
     const errors = [];
     await runBrowser(id, engine, device, out, errors);
     out.push(
@@ -323,7 +287,11 @@ async function runBrowser(id, engine, device, out, errors) {
   }
   console.log(out.join('\n'));
   if (failed) process.exit(1);
-})().catch(e => {
-  console.error('FAILED', e.message.split('\n')[0]);
+};
+
+try {
+  await main();
+} catch (error) {
+  console.error('FAILED', error.message.split('\n')[0]);
   process.exit(1);
-});
+}

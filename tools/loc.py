@@ -43,6 +43,11 @@ def lines(path):
     return count
 
 
-root = pathlib.Path(__file__).resolve().parent.parent
-paths = [root / f for f in files(root) if pathlib.Path(f).suffix in CODE and not f.startswith(SKIP)]
-print(f'{sum(lines(p) for p in paths if p.is_file()):,}')
+def main():
+    root = pathlib.Path(__file__).resolve().parent.parent
+    paths = [root / f for f in files(root) if pathlib.Path(f).suffix in CODE and not f.startswith(SKIP)]
+    print(f'{sum(lines(p) for p in paths if p.is_file()):,}')
+
+
+if __name__ == '__main__':
+    main()

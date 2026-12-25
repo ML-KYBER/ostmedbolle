@@ -8,7 +8,7 @@ const { check, finish } = createSuite();
 const PAGES = globSync(['*.md', 'docs/**/*.md'], { cwd: ROOT });
 const FOLDERS = ['site', 'studio', 'tools', 'tests', 'docs', 'pitch'];
 // Made by a build or by the first request, or kept out of the repository on purpose.
-const NOT_THERE = /^(tools\/kort\/\.cache|studio\/dist|data)\//;
+const NOT_THERE = /^(tools\/map\/\.cache|studio\/dist|data)\//;
 
 const LINK = /(?:\]\(|\b(?:href|src|srcset)=")(?!https?:|mailto:)([^)"\s]+)/g;
 const links = text => [...text.matchAll(LINK)].map(([, to]) => to);

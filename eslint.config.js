@@ -46,6 +46,12 @@ export default [
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
+    // A drawing is a list of shapes in the order they are painted, and a shape takes its corners.
+    files: ['tools/art/**/*.js'],
+    ignores: ['tools/art/share-image.js'],
+    rules: { 'house/max-own-lines': 'off', 'max-params': ['error', 10] },
+  },
+  {
     // A suite is a script from top to bottom, and its helpers take the page as an argument.
     files: ['tests/**/*.mjs'],
     rules: {

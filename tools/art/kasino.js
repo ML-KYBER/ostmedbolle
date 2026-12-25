@@ -1,11 +1,9 @@
-'use strict';
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import { ASSETS, outputTo } from './paths.js';
 
 const INK = '#2B1D14',
-  OUT = process.argv[2]
-    ? path.resolve(process.argv[2])
-    : path.join(__dirname, '..', '..', 'site', 'assets', 'kasino.svg');
+  OUT = outputTo(path.join(ASSETS, 'kasino.svg'));
 
 const WALL = 'var(--k-vaeg, #2E7D5B)',
   PATTERN = 'var(--k-moenster, #3B8C67)',

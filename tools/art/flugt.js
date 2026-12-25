@@ -1,16 +1,15 @@
-'use strict';
-const fs = require('fs');
-const path = require('path');
-const { runner, effects, pickups, hats, mounts } = require('./flugt-runner.js');
-const { sheetFrames } = require('./flugt-cave.js');
-const { backFrames } = require('./flugt-backdrop.js');
+import fs from 'node:fs';
+import path from 'node:path';
+import { runner, effects, pickups, hats, mounts } from './flugt-runner.js';
+import { sheetFrames } from './flugt-cave.js';
+import { backFrames } from './flugt-backdrop.js';
+import { ASSETS, outputTo } from './paths.js';
 
 const UNIT = 100,
   GAP = 6,
   BLEED = 2,
-  SITE = path.join(__dirname, '..', '..', 'site'),
-  OUT = process.argv[2] ? path.resolve(process.argv[2]) : path.join(SITE, 'assets'),
-  ATLAS_OUT = process.argv[2] ? OUT : path.join(SITE, 'assets', 'js', 'flugt');
+  OUT = outputTo(ASSETS),
+  ATLAS_OUT = process.argv[2] ? OUT : path.join(ASSETS, 'js', 'flugt');
 
 const SHEETS = [
   {
@@ -37,7 +36,7 @@ const pack = (frames, width, { reserve = null, ordered = false } = {}) => {
     h: Math.round(frame.h * UNIT),
   }));
   const placed = [];
-  let x = GAP,
+  let x,
     y = 0,
     row = 0,
     left = GAP;

@@ -1,9 +1,0 @@
-{
-  "name": "bmo-kort",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "@protomaps/basemaps": "5.7.2",
-    "maplibre-gl": "6.20.0"
-  }
-}

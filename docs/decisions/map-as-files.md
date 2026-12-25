@@ -8,6 +8,6 @@ The same idea carries the shadows: the edges and heights of the houses are vecto
 
 **What it costs.**
 
-- We build the archives. `tools/kort/build_tiles.py` cuts Copenhagen out of an OpenStreetMap build, and `tools/kort/pmt.py` writes the format.
+- We build the archives. `tools/map/build_tiles.py` cuts Copenhagen out of an OpenStreetMap build, and `tools/map/pmt.py` writes the format.
 - New streets appear when somebody runs the builders, not by themselves.
 - The server has to answer range requests and must not compress the archives on the way.

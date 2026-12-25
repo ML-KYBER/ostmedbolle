@@ -5,7 +5,7 @@ const studioDir = import.meta.dirname;
 const root = path.dirname(studioDir);
 const { steder } = await import(path.join(root, 'site/kort/steder.js'));
 const { stationer } = await import(path.join(root, 'site/kort/stationer.js'));
-const raw = JSON.parse(fs.readFileSync(path.join(root, 'tools/kort/stationer.json'), 'utf8'));
+const raw = JSON.parse(fs.readFileSync(path.join(root, 'tools/map/stations.json'), 'utf8'));
 
 const ORDER = 'MSLT';
 const TOURIST_STOPS = new Set(['node/7922151152']);
@@ -94,7 +94,7 @@ const withPoints = stationer.map(entry => {
       first.lat === entry.lat &&
       first.lon === entry.lon,
   );
-  if (!group) throw new Error(`station ${entry.navn} not found in tools/kort/stationer.json`);
+  if (!group) throw new Error(`station ${entry.navn} not found in tools/map/stations.json`);
   return { ...entry, punkter: group.points.map(point => [point.lat, point.lon]) };
 });
 

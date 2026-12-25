@@ -4,6 +4,5 @@ export const senesteMaaned = "2026-11";
 export const foersteMaaned = "2022-01";
 export const maanederPrAar = {"2022":12,"2023":12,"2024":12,"2025":12,"2026":11};
 export const basis = "2025 = 100";
-export const basisKilde = "https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/forbrugerprisindeks/indhold";
 export const tabel = "PRIS01";
 export const kilde = "Kilde: Danmarks Statistik";

@@ -1,6 +1,5 @@
-'use strict';
-const art = require('./gade.js');
-const { CAVE, GOLD, wrap, wave, sample, path, vertical } = require('./flugt-cave.js');
+import * as art from './street.js';
+import { CAVE, GOLD, wrap, wave, sample, path, vertical } from './flugt-cave.js';
 
 const { INK, CREAM, CHEESE, EMBER, FONDUE_HOT, GLOW } = art;
 const { num, seeded, curve, wobble, oval, drawn, shape, soft, line, dot, ring, blob } = art;
@@ -311,4 +310,4 @@ const backFrames = [
   { name: 'deko-krystal', w: 2, h: 3, ax: 100, ay: 300, draw: crystals },
 ];
 
-module.exports = { backFrames };
+export { backFrames };

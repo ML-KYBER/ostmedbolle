@@ -6,7 +6,7 @@
 
 **How.**
 
-- `tools/kort/skygge/` reads the municipalities' 3D models house by house, works out the height of every roof edge and writes them as vector tiles.
+- `tools/map/shadows/` reads the municipalities' 3D models house by house, works out the height of every roof edge and writes them as vector tiles.
 - `site/kort/js/sun/shade-layer.js` sends the edges to the graphics chip once. For each new time only the direction of the sun changes, and the chip stretches every edge into its shadow.
 - `site/kort/js/sun/sun-path.js` knows where the sun is.
 - The line "sun until 14:20" on a card does not come from the picture. It comes from a skyline measured in advance from each bakery's own door (`site/kort/horisonter.js`), so it also works where the shadows are not drawn.
