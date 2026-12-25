@@ -1,4 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { seededRandom } from '../../assets/js/core/random.js';
 import { createBuilder, paint } from './mesh-builder.js';
 import { SKY, linearOf } from './tones.js';
 
@@ -34,23 +35,12 @@ const TILES = 5;
 const FILL_DEPTH = 40;
 const STAR_COUNT = 150;
 
-const seeded = seed => {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-};
-
 const uv = (x, y) => [x / SHEET.width, 1 - y / SHEET.height];
 
 const quadsGeometry = quads => {
-  const position = [],
-    uvs = [],
-    index = [];
+  const position = [];
+  const uvs = [];
+  const index = [];
   for (const { x0, x1, y0, y1, from, to } of quads) {
     const first = position.length / 3;
     position.push(x0, y0, 0, x1, y0, 0, x1, y1, 0, x0, y1, 0);
@@ -65,8 +55,8 @@ const quadsGeometry = quads => {
 };
 
 const layerGeometry = layer => {
-  const width = (layer.height * SHEET.width) / (layer.bottom - layer.top),
-    quads = [];
+  const width = (layer.height * SHEET.width) / (layer.bottom - layer.top);
+  const quads = [];
   for (let tile = 0; tile < TILES; tile++)
     quads.push({
       x0: (tile - TILES / 2) * width,
@@ -90,9 +80,9 @@ const layerGeometry = layer => {
 const skyGeometry = () => {
   const builder = createBuilder();
   for (let i = 0; i + 1 < SKY.stops.length; i++) {
-    const tone = k => ({ day: linearOf(SKY.day[k]), night: linearOf(SKY.night[k]) }),
-      y0 = 0.5 - SKY.stops[i],
-      y1 = 0.5 - SKY.stops[i + 1];
+    const tone = k => ({ day: linearOf(SKY.day[k]), night: linearOf(SKY.night[k]) });
+    const y0 = 0.5 - SKY.stops[i];
+    const y1 = 0.5 - SKY.stops[i + 1];
     builder.fan(
       [
         [-0.5, y1, 0],
@@ -110,8 +100,8 @@ const skyGeometry = () => {
       [0, 0, 1],
     );
   }
-  const geometry = builder.build(),
-    index = [];
+  const geometry = builder.build();
+  const index = [];
   for (let i = 0; i + 1 < SKY.stops.length; i++)
     index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
   geometry.setIndex(index);
@@ -119,155 +109,153 @@ const skyGeometry = () => {
 };
 
 const starsGeometry = () => {
-  const random = seeded(31),
-    position = [];
+  const random = seededRandom(31);
+  const position = [];
   for (let i = 0; i < STAR_COUNT; i++) position.push(random() - 0.5, 0.5 - random() * 0.8, 0);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
   return geometry;
 };
 
-export const createBackdrop = (camera, onReady) => {
-  const canvas = document.createElement('canvas'),
-    context = canvas.getContext('2d'),
-    art = new Image(),
-    texture = new THREE.CanvasTexture(canvas),
-    material = new THREE.MeshBasicMaterial({
-      map: texture,
+const createSkyMeshes = () => {
+  const sky = new THREE.Mesh(
+    skyGeometry(),
+    new THREE.MeshBasicMaterial({ vertexColors: true, depthWrite: false }),
+  );
+  const stars = new THREE.Points(
+    starsGeometry(),
+    new THREE.PointsMaterial({
+      color: 0xfff9ee,
+      size: 2.2,
+      sizeAttenuation: false,
       transparent: true,
+      opacity: 0.9,
       depthWrite: false,
     }),
-    behind = { depthWrite: false },
-    sky = new THREE.Mesh(
-      skyGeometry(),
-      new THREE.MeshBasicMaterial({ vertexColors: true, ...behind }),
-    ),
-    stars = new THREE.Points(
-      starsGeometry(),
-      new THREE.PointsMaterial({
-        color: 0xfff9ee,
-        size: 2.2,
-        sizeAttenuation: false,
-        transparent: true,
-        opacity: 0.9,
-        ...behind,
-      }),
-    ),
-    group = new THREE.Group(),
-    layers = Object.fromEntries(
-      Object.entries(LAYERS).map(([name, layer]) => {
-        const { geometry, width } = layerGeometry(layer),
-          mesh = new THREE.Mesh(geometry, material);
-        return [name, { ...layer, mesh, width }];
-      }),
-    ),
-    decor = DECOR.map(({ box, size, at }) => {
-      const height = (size * (box[3] - box[1])) / (box[2] - box[0]),
-        mesh = new THREE.Mesh(
-          quadsGeometry([
-            {
-              x0: -size / 2,
-              x1: size / 2,
-              y0: -height / 2,
-              y1: height / 2,
-              from: uv(box[0], box[3]),
-              to: uv(box[2], box[1]),
-            },
-          ]),
-          material,
-        );
-      return { mesh, at };
-    });
-  let night = false,
-    loaded = false,
-    frame = { view: 11, feet: 0.6, aspect: 0.5 },
-    last = { angle: 0, climb: 0 };
-
-  canvas.width = SHEET.width;
-  canvas.height = SHEET.height;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.generateMipmaps = false;
-  texture.minFilter = THREE.LinearFilter;
+  );
   sky.renderOrder = -10;
   stars.renderOrder = -9;
   stars.visible = false;
-  layers.far.mesh.renderOrder = -7;
-  layers.near.mesh.renderOrder = -6;
-  decor.forEach(({ mesh }) => (mesh.renderOrder = -8));
-  for (const item of [sky, stars, group]) {
-    item.frustumCulled = false;
-    camera.add(item);
-  }
-  group.add(layers.far.mesh, layers.near.mesh, ...decor.map(({ mesh }) => mesh));
-  group.traverse(item => (item.frustumCulled = false));
-  group.visible = false;
+  return { sky, stars };
+};
 
-  const draw = () => {
+const createLayer = (layer, material, order) => {
+  const { geometry, width } = layerGeometry(layer);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.renderOrder = order;
+  return { ...layer, mesh, width };
+};
+
+const createDecor = ({ box, size, at }, material) => {
+  const height = (size * (box[3] - box[1])) / (box[2] - box[0]);
+  const geometry = quadsGeometry([
+    {
+      x0: -size / 2,
+      x1: size / 2,
+      y0: -height / 2,
+      y1: height / 2,
+      from: uv(box[0], box[3]),
+      to: uv(box[2], box[1]),
+    },
+  ]);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.renderOrder = -8;
+  return { mesh, at };
+};
+
+const createSheet = onReady => {
+  const { width, height } = SHEET;
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  const art = new Image();
+  const texture = new THREE.CanvasTexture(canvas);
+  let loaded = false;
+  canvas.width = width;
+  canvas.height = height;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
+
+  const draw = night => {
     if (!loaded) return;
-    context.clearRect(0, 0, SHEET.width, SHEET.height);
-    context.drawImage(
-      art,
-      0,
-      night ? SHEET.height : 0,
-      SHEET.width,
-      SHEET.height,
-      0,
-      0,
-      SHEET.width,
-      SHEET.height,
-    );
+    context.clearRect(0, 0, width, height);
+    context.drawImage(art, 0, night ? height : 0, width, height, 0, 0, width, height);
     texture.needsUpdate = true;
-    group.visible = true;
-  };
-
-  const place = () => {
-    const feetLine = (0.5 - frame.feet) * frame.view;
-    for (const layer of Object.values(layers)) {
-      const shift = (last.angle * layer.pan) % layer.width;
-      layer.mesh.position.set(shift, feetLine + layer.start - layer.sink * last.climb, 0);
-    }
-    for (const { mesh, at } of decor)
-      mesh.position.set(at[0] * Math.max(frame.view * frame.aspect, 5.2), at[1] * frame.view, 0);
   };
 
   art.addEventListener('load', () => {
     loaded = true;
-    draw();
     onReady();
   });
   art.src = new URL('../udsigt.svg', import.meta.url).href;
+  return { texture, draw };
+};
 
-  return {
-    frame: (fov, aspect, view, feet) => {
-      const tall = 2 * DEPTH * Math.tan((fov * Math.PI) / 360),
-        scale = tall / view;
-      frame = { view, feet, aspect };
-      sky.position.set(0, 0, -DEPTH - 2);
-      sky.scale.set(tall * aspect * 1.05, tall * 1.05, 1);
-      stars.position.set(0, 0, -DEPTH - 1);
-      stars.scale.set(tall * aspect, tall, 1);
-      group.position.set(0, 0, -DEPTH);
-      group.scale.setScalar(scale);
-      place();
-    },
-    update: (angle, climb) => {
-      last = { angle, climb };
-      place();
-    },
-    setNight: on => {
-      night = on;
-      paint(sky.geometry, on);
-      stars.visible = on;
-      draw();
-    },
-    setShown: on => {
-      group.visible = on && loaded;
-    },
-    dispose: () => {
-      texture.dispose();
-      material.dispose();
-      sky.geometry.dispose();
-      stars.geometry.dispose();
-    },
+export const createBackdrop = (camera, onReady) => {
+  const sheet = createSheet(() => {
+    sheet.draw(night);
+    group.visible = true;
+    onReady();
+  });
+  const material = new THREE.MeshBasicMaterial({
+    map: sheet.texture,
+    transparent: true,
+    depthWrite: false,
+  });
+  const { sky, stars } = createSkyMeshes();
+  const group = new THREE.Group();
+  const near = createLayer(LAYERS.near, material, -6);
+  const far = createLayer(LAYERS.far, material, -7);
+  const decor = DECOR.map(item => createDecor(item, material));
+  const view = { height: 11, feet: 0.6, aspect: 0.5 };
+  const at = { angle: 0, climb: 0 };
+  let night = false;
+
+  for (const item of [sky, stars, group]) {
+    item.frustumCulled = false;
+    camera.add(item);
+  }
+  group.add(far.mesh, near.mesh, ...decor.map(({ mesh }) => mesh));
+  group.traverse(item => (item.frustumCulled = false));
+  group.visible = false;
+
+  const placeLayer = ({ mesh, pan, width, start, sink }) => {
+    const feetLine = (0.5 - view.feet) * view.height;
+    mesh.position.set((at.angle * pan) % width, feetLine + start - sink * at.climb, 0);
   };
+
+  const place = () => {
+    placeLayer(near);
+    placeLayer(far);
+    const width = Math.max(view.height * view.aspect, 5.2);
+    for (const { mesh, at: spot } of decor)
+      mesh.position.set(spot[0] * width, spot[1] * view.height, 0);
+  };
+
+  const frame = (fov, aspect, height, feet) => {
+    const tall = 2 * DEPTH * Math.tan((fov * Math.PI) / 360);
+    Object.assign(view, { height, feet, aspect });
+    sky.position.set(0, 0, -DEPTH - 2);
+    sky.scale.set(tall * aspect * 1.05, tall * 1.05, 1);
+    stars.position.set(0, 0, -DEPTH - 1);
+    stars.scale.set(tall * aspect, tall, 1);
+    group.position.set(0, 0, -DEPTH);
+    group.scale.setScalar(tall / height);
+    place();
+  };
+
+  const update = (angle, climb) => {
+    at.angle = angle;
+    at.climb = climb;
+    place();
+  };
+
+  const setNight = on => {
+    night = on;
+    paint(sky.geometry, on);
+    stars.visible = on;
+    sheet.draw(on);
+  };
+
+  return { frame, update, setNight };
 };

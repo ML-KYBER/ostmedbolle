@@ -7,26 +7,31 @@ const NEAR_SLOTS = 0.05;
 const byId = id => document.getElementById(id);
 
 export const createTour = ({ walker, niches, layout, still, onStart }) => {
-  const button = byId('rundtur'),
-    banner = byId('tur-linje'),
-    name = byId('tur-navn'),
-    text = byId('tur-tekst'),
-    dots = byId('tur-prikker'),
-    stops = tourStops(niches);
-  let at = -1,
-    running = false,
-    timer = 0;
+  const button = byId('rundtur');
+  const banner = byId('tur-linje');
+  const name = byId('tur-navn');
+  const text = byId('tur-tekst');
+  const dots = byId('tur-prikker');
+  const stops = tourStops(niches);
+  let at = -1;
+  let running = false;
+  let timer = 0;
 
   const label = on => {
     button.textContent = on ? 'Stop' : 'Rundtur';
     button.setAttribute('aria-pressed', String(on));
   };
 
+  const dotClass = i => {
+    if (i === at) return 'nu';
+    return i < at ? 'set' : '';
+  };
+
   const paintDots = () =>
     dots.replaceChildren(
       ...stops.map((_, i) => {
         const dot = document.createElement('i');
-        dot.className = i === at ? 'nu' : i < at ? 'set' : '';
+        dot.className = dotClass(i);
         return dot;
       }),
     );
@@ -54,8 +59,8 @@ export const createTour = ({ walker, niches, layout, still, onStart }) => {
 
   function go(i) {
     at = i;
-    const stopNow = stops[i],
-      slot = layout.slotOf(stopNow.index);
+    const stopNow = stops[i];
+    const slot = layout.slotOf(stopNow.index);
     name.textContent = stopNow.label;
     text.textContent = '';
     banner.hidden = false;
@@ -68,7 +73,7 @@ export const createTour = ({ walker, niches, layout, still, onStart }) => {
 
   const start = () => {
     if (!stops.length) return;
-    onStart?.();
+    onStart();
     running = true;
     label(true);
     go(0);
@@ -87,11 +92,9 @@ export const createTour = ({ walker, niches, layout, still, onStart }) => {
   button.addEventListener('click', () => (running ? stop() : start()));
 
   return {
-    start,
     stop,
     get running() {
       return running;
     },
-    stops,
   };
 };

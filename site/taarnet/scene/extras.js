@@ -13,16 +13,16 @@ const SHORT = { 'Delt.': 'Delt', 'Linket er kopieret.': 'Kopieret' };
 const byId = id => document.getElementById(id);
 
 export const createExtras = ({ stage, walker, layout, card, lock, sync, closeView, still }) => {
-  const sound = createTowerSound(),
-    status = byId('status'),
-    tril = byId('tril-ned'),
-    soundButton = byId('lyd'),
-    cardShare = byId('k-del'),
-    scope = createScopeLink(byId('taarn'), stage, layout);
-  let lastSeconds = 0,
-    shareTimer = 0,
-    lastSlot = null,
-    stepped = 0;
+  const sound = createTowerSound();
+  const status = byId('status');
+  const tril = byId('tril-ned');
+  const soundButton = byId('lyd');
+  const cardShare = byId('k-del');
+  const scope = createScopeLink(byId('taarn'), stage, layout);
+  let lastSeconds = 0;
+  let shareTimer = 0;
+  let lastSlot = null;
+  let stepped = 0;
 
   const result = createResult({
     onAgain: async () => {
@@ -66,9 +66,7 @@ export const createExtras = ({ stage, walker, layout, card, lock, sync, closeVie
     let on = false;
     try {
       on = sound.toggle();
-    } catch {
-      on = false;
-    }
+    } catch {}
     soundButton.setAttribute('aria-pressed', String(on));
     soundButton.setAttribute('aria-label', on ? 'Slå lyden fra' : 'Slå lyden til');
   });
@@ -104,5 +102,5 @@ export const createExtras = ({ stage, walker, layout, card, lock, sync, closeVie
     lastSlot = slot;
   };
 
-  return { ride, result, sound, scope, moved, arrived: niche => niche && sound.note(niche.total) };
+  return { ride, sound, moved, arrived: niche => niche && sound.note(niche.total) };
 };

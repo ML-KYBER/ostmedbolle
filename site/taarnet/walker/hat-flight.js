@@ -1,4 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { imageOf } from './figure-image.js';
 import { FIGURE } from './walker-atlas.js';
 import { readHat } from './walker-figure.js';
 
@@ -18,25 +19,12 @@ const headOf = (frame, facing) => {
   };
 };
 
-const loadImage = source =>
-  new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
-  });
-
 const hatTexture = async id => {
-  const piece = FIGURE.hats[id],
-    response = await fetch(`./${FIGURE.file}`),
-    text = await response.text(),
-    image = await loadImage(
-      text.replace(
-        /<svg([^>]*?)\swidth="[^"]*"\sheight="[^"]*"/,
-        `<svg$1 width="${FIGURE.width * SCALE}" height="${FIGURE.height * SCALE}"`,
-      ),
-    ),
-    canvas = document.createElement('canvas');
+  const piece = FIGURE.hats[id];
+  const response = await fetch(`./${FIGURE.file}`);
+  const text = await response.text();
+  const image = await imageOf(text, FIGURE.width * SCALE, FIGURE.height * SCALE);
+  const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(piece.w * SCALE);
   canvas.height = Math.ceil(piece.h * SCALE);
   canvas
@@ -63,23 +51,23 @@ const hatTexture = async id => {
 export const createHatFlight = async (stage, wake) => {
   const id = readHat();
   if (!id) return null;
-  const piece = FIGURE.hats[id],
-    texture = await hatTexture(id),
-    geometry = new THREE.PlaneGeometry(piece.w * UNIT, piece.h * UNIT).translate(
-      (piece.w / 2 - piece.ax) * UNIT,
-      -(piece.h / 2 - piece.ay) * UNIT,
-      0,
-    ),
-    material = new THREE.MeshBasicMaterial({
-      map: texture,
-      transparent: true,
-      side: THREE.DoubleSide,
-      depthTest: false,
-      depthWrite: false,
-      toneMapped: false,
-      premultipliedAlpha: true,
-    }),
-    mesh = new THREE.Mesh(geometry, material);
+  const piece = FIGURE.hats[id];
+  const texture = await hatTexture(id);
+  const geometry = new THREE.PlaneGeometry(piece.w * UNIT, piece.h * UNIT).translate(
+    (piece.w / 2 - piece.ax) * UNIT,
+    -(piece.h / 2 - piece.ay) * UNIT,
+    0,
+  );
+  const material = new THREE.MeshBasicMaterial({
+    map: texture,
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+    premultipliedAlpha: true,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
   mesh.renderOrder = ORDER;
   mesh.visible = false;
   stage.walkerAnchor.add(mesh);
@@ -88,22 +76,21 @@ export const createHatFlight = async (stage, wake) => {
   const run = (seconds, draw, finish) =>
     new Promise(resolve => {
       cancelAnimationFrame(frameId);
-      const began = performance.now(),
-        tick = now => {
-          const t = Math.min(1, (now - began) / 1000 / seconds);
-          draw(t, (now - began) / 1000);
-          wake();
-          if (t < 1) frameId = requestAnimationFrame(tick);
-          else {
-            finish?.();
-            resolve();
-          }
-        };
+      const began = performance.now();
+      const tick = now => {
+        const t = Math.min(1, (now - began) / 1000 / seconds);
+        draw(t, (now - began) / 1000);
+        wake();
+        if (t < 1) frameId = requestAnimationFrame(tick);
+        else {
+          finish?.();
+          resolve();
+        }
+      };
       frameId = requestAnimationFrame(tick);
     });
 
   return {
-    id,
     fly: (frame, facing) => {
       const from = headOf(frame, facing);
       mesh.visible = true;
@@ -128,8 +115,8 @@ export const createHatFlight = async (stage, wake) => {
       return run(
         LAND_SECONDS,
         t => {
-          const fall = t * t,
-            bounce = t > 0.82 ? Math.sin(((t - 0.82) / 0.18) * Math.PI) * 0.05 : 0;
+          const fall = t * t;
+          const bounce = t > 0.82 ? Math.sin(((t - 0.82) / 0.18) * Math.PI) * 0.05 : 0;
           mesh.position.set(to.x + facing * 0.9 * (1 - fall), to.y + 3.2 * (1 - fall) + bounce, 0);
           mesh.rotation.z = to.turn + facing * 9 * (1 - t) * (1 - t);
         },

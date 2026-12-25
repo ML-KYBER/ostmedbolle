@@ -364,14 +364,12 @@ body[data-skift='ja'] .scene {
   justify-content: space-between;
   gap: 0 0.8rem;
 }
-.sted dd {
-  margin-left: auto;
-}
 .sted dt {
   flex: none;
   color: var(--card-muted);
 }
 .sted dd {
+  margin-left: auto;
   font-weight: 700;
   text-align: right;
   text-wrap: balance;

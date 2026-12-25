@@ -58,10 +58,13 @@ const nicheOf = place => {
   };
 };
 
+const inOrder = (a, b) => {
+  if (a < b) return -1;
+  return a > b ? 1 : 0;
+};
+
 const byTotalThenAge = (a, b) =>
-  a.total - b.total ||
-  (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) ||
-  (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0);
+  a.total - b.total || inOrder(a.date, b.date) || inOrder(a.slug, b.slug);
 
 const landingsOf = niches => {
   const landings = [];

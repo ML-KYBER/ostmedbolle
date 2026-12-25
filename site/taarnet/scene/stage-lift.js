@@ -11,9 +11,9 @@ export const createLift = (element, stage, topbar) => {
 
   const update = (index, blocker) => {
     if (!blocker || index < 0) return set(0, 0);
-    const box = blocker.getBoundingClientRect(),
-      at = stage.screenOf(index),
-      reach = BUN_REACH * at.scale;
+    const box = blocker.getBoundingClientRect();
+    const at = stage.screenOf(index);
+    const reach = BUN_REACH * at.scale;
     if (box.width >= innerWidth * 0.7) {
       const room = Math.max(0, at.y - reach - topbar.getBoundingClientRect().bottom - TOP_GAP);
       return set(0, Math.min(room, Math.max(0, at.y + HEAD_REACH * at.scale + GAP - box.top)));
@@ -26,5 +26,5 @@ export const createLift = (element, stage, topbar) => {
     set(Math.min(room, Math.max(0, at.x + reach + SIDE_GAP - box.left)), 0);
   };
 
-  return { update, clear: () => set(0, 0) };
+  return { update };
 };

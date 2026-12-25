@@ -3,18 +3,18 @@ const REST_MS = 140;
 const SNAPPED = 0.03;
 
 export const createCloseView = ({ stage, walker, layout, still, onSettled }) => {
-  let wanted = false,
-    held = false,
-    restAt = null,
-    timer = 0,
-    sharp = false;
+  let wanted = false;
+  let held = false;
+  let restAt = null;
+  let timer = 0;
+  let sharp = false;
 
   const settled = () => {
     if (wanted && !sharp) {
       sharp = true;
       dispatchEvent(new Event('resize'));
     }
-    onSettled?.();
+    onSettled();
   };
 
   const set = value => {
@@ -24,8 +24,8 @@ export const createCloseView = ({ stage, walker, layout, still, onSettled }) => 
   };
 
   const atRest = () => {
-    const slot = walker.progress,
-      near = Math.round(slot);
+    const slot = walker.progress;
+    const near = Math.round(slot);
     if (
       held ||
       Math.abs(slot - near) > SNAPPED ||
@@ -48,9 +48,6 @@ export const createCloseView = ({ stage, walker, layout, still, onSettled }) => 
   });
 
   return {
-    get on() {
-      return wanted;
-    },
     hold: value => {
       held = value;
       clearTimeout(timer);
@@ -60,6 +57,5 @@ export const createCloseView = ({ stage, walker, layout, still, onSettled }) => 
         stage.setCloseUp(false, { instant: true });
       } else timer = setTimeout(atRest, REST_MS);
     },
-    check: atRest,
   };
 };

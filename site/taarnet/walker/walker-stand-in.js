@@ -6,30 +6,30 @@ const FRONT = [0, 0, 1];
 const UP = [0, 1, 0];
 
 export const walkerStandIn = () => {
-  const figure = createBuilder(),
-    shadow = createBuilder(),
-    height = WALKER_HEIGHT,
-    body = grow =>
-      arcPoints(0, height * 0.62, 1, 0, Math.PI * 2, 24)
-        .slice(0, 24)
-        .map(([x, y]) => [
-          x * (0.38 + grow),
-          height * 0.62 + (y - height * 0.62) * (y > height * 0.62 ? 0.38 + grow : 0.3 + grow),
-        ]),
-    leg = (x, grow) => [
-      [x - 0.045 - grow, -grow * 0.2],
-      [x + 0.085 + grow, -grow * 0.2],
-      [x + 0.085 + grow, 0.07 + grow],
-      [x + 0.03 + grow, 0.07 + grow],
-      [x + 0.03 + grow, 0.36],
-      [x - 0.045 - grow, 0.36],
-    ],
-    shape = (points, z, tone) =>
-      figure.fan(
-        points.map(([x, y]) => [x, y, z]),
-        tone,
-        FRONT,
-      );
+  const figure = createBuilder();
+  const shadow = createBuilder();
+  const height = WALKER_HEIGHT;
+  const body = grow =>
+    arcPoints(0, height * 0.62, 1, 0, Math.PI * 2, 24)
+      .slice(0, 24)
+      .map(([x, y]) => [
+        x * (0.38 + grow),
+        height * 0.62 + (y - height * 0.62) * (y > height * 0.62 ? 0.38 + grow : 0.3 + grow),
+      ]);
+  const leg = (x, grow) => [
+    [x - 0.045 - grow, -grow * 0.2],
+    [x + 0.085 + grow, -grow * 0.2],
+    [x + 0.085 + grow, 0.07 + grow],
+    [x + 0.03 + grow, 0.07 + grow],
+    [x + 0.03 + grow, 0.36],
+    [x - 0.045 - grow, 0.36],
+  ];
+  const shape = (points, z, tone) =>
+    figure.fan(
+      points.map(([x, y]) => [x, y, z]),
+      tone,
+      FRONT,
+    );
   for (const x of [-0.13, 0.1]) {
     shape(leg(x, 0.028).slice(0, 4), -0.004, TONES.ink);
     shape(

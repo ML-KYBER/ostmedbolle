@@ -1,354 +1,231 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { NICHES_PER_TURN } from '../scene/layout.js';
+import { clamp } from '../../assets/js/core/utils.js';
+import { SLOT_ANGLE } from '../scene/layout.js';
 import { WALK_RADIUS } from '../scene/measures.js';
 import { createFigure, readHat } from './walker-figure.js';
 import { createInput } from './walker-input.js';
-import { moodAt, moodFor } from './walker-moods.js';
+import { createLook } from './walker-look.js';
+import { FIRST_STEP, createLoop } from './walker-loop.js';
+import { moodFor } from './walker-moods.js';
 import { createMotion } from './walker-motion.js';
+import { createProgress } from './walker-progress.js';
+import { createTravel } from './walker-travel.js';
 
-const SLOT_WORLD = (WALK_RADIUS * Math.PI * 2) / NICHES_PER_TURN;
-const CYCLES_PER_SLOT = 1.5;
-const WALK_HOLD_MS = 120;
-const TURN_RATE = 12.5;
-const FADE_SECONDS = 0.26;
-const IDLE_MS = 20000;
-const IDLE_FRAME_MS = 66;
-const BALL_PIVOT = [0.01, 0.46];
+const SLOT_WORLD = WALK_RADIUS * SLOT_ANGLE;
 const MOVED = 0.0004;
+const REBAKE_MS = 80;
 
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const stopsOf = layout =>
+  Array.from({ length: layout.topSlot + 1 }, (_, slot) => slot).filter(
+    slot => slot === 0 || slot === layout.topSlot || layout.indexAt(slot) >= 0,
+  );
+
+const slotPixels = (camera, canvas) => {
+  const left = new THREE.Vector3(0, 0, WALK_RADIUS).project(camera);
+  const right = new THREE.Vector3(1, 0, WALK_RADIUS).project(camera);
+  return Math.abs(right.x - left.x) * 0.5 * canvas.clientWidth * SLOT_WORLD;
+};
+
+const startBlinking = ({ state, look, kick }) => {
+  const blink = () => {
+    setTimeout(blink, 2600 + Math.random() * 3400);
+    if (state.locked || document.hidden) return;
+    look.blink(performance.now());
+    kick();
+  };
+  setTimeout(blink, 1800);
+};
+
+const createDrag = ({ motion, still, stepBy, kick }) => {
+  let from = 0;
+  let slotsWhenStill = 0;
+  const stepWhenStill = () => {
+    const size = Math.abs(slotsWhenStill);
+    const count = size < 0.4 ? 0 : Math.sign(slotsWhenStill) * Math.max(1, Math.round(size));
+    slotsWhenStill = 0;
+    stepBy(count);
+  };
+  return {
+    grab: () => {
+      slotsWhenStill = 0;
+      if (still) return;
+      motion.grab();
+      from = motion.pos;
+      kick();
+    },
+    drag: slots => {
+      if (still) slotsWhenStill = slots;
+      else motion.moveAim(from + slots);
+      kick();
+    },
+    nudge: slots => {
+      if (still) slotsWhenStill += slots;
+      else motion.shiftAim(slots);
+      kick();
+    },
+    release: speed => {
+      if (still) return stepWhenStill();
+      motion.release(speed);
+      kick();
+    },
+  };
+};
+
+const createView = ({ stage, look, travel, state }) => {
+  const show = (time, dt) => look.show(time, dt, travel.opacity());
+  return {
+    draw: (time, dt) => {
+      show(time, dt);
+      stage.wake();
+    },
+    showNow: () => {
+      if (state.ready) show(performance.now(), FIRST_STEP);
+    },
+  };
+};
+
+const createFigureControls = ({ figure, look, refresh }) => {
+  const poseWith = set => (isPosed, tilt) => {
+    set(isPosed, tilt);
+    refresh(isPosed);
+  };
+  return {
+    mesh: figure.mesh,
+    hat: figure.setHat,
+    pose: poseWith(look.pose),
+    ball: poseWith(look.ball),
+    face: look.face,
+    picture: figure.picture,
+  };
+};
+
+const watchPage = ({ figure, dress, redraw, kick }) => {
+  let resizeTimer = 0;
+  document.addEventListener('hat:skift', dress);
+  addEventListener('storage', dress);
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => figure.rebake().then(redraw), REBAKE_MS);
+  });
+  document.addEventListener('visibilitychange', kick);
+};
 
 export const createWalker = (stage, tower, layout, { still = false } = {}) => {
-  const canvas = stage.renderer.domElement,
-    top = layout.topSlot,
-    stops = Array.from({ length: top + 1 }, (_, slot) => slot).filter(
-      slot => slot === 0 || slot === top || layout.indexAt(slot) >= 0,
-    ),
-    motion = createMotion({ top, stops }),
-    figure = createFigure(stage.walkerAnchor, stage.camera, canvas),
-    moves = new Set(),
-    arrivals = new Set(),
-    taps = new Set(),
-    now = () => performance.now();
-  let locked = false,
-    disposed = false,
-    ready = false,
-    frameId = 0,
-    last = 0,
-    lastShown = 0,
-    focused = -2,
-    facing = 1,
-    turn = 1,
-    dirAcc = 0,
-    phase = 0,
-    lastMoveAt = -1e9,
-    activeUntil = 0,
-    lastIdle = 0,
-    blinkUntil = 0,
-    blinkTimer = 0,
-    resizeTimer = 0,
-    arrivedAt = 0,
-    dragFrom = 0,
-    stillAccum = 0,
-    mood = null,
-    fade = null,
-    puppet = null;
-
-  const indexNow = () => layout.indexAt(Math.round(motion.shown));
-
-  const measure = () => {
-    const a = new THREE.Vector3(0, 0, WALK_RADIUS).project(stage.camera),
-      b = new THREE.Vector3(1, 0, WALK_RADIUS).project(stage.camera);
-    return { slotPixels: Math.abs(b.x - a.x) * 0.5 * canvas.clientWidth * SLOT_WORLD };
-  };
-
-  const publish = () => {
-    const shown = motion.shown;
-    if (shown === lastShown && focused !== -2) return;
-    const moved = shown !== lastShown;
-    lastShown = shown;
-    stage.setProgress(shown);
-    const index = indexNow();
-    if (index !== focused) {
-      focused = index;
-      stage.focus(index);
-    }
-    if (moved) for (const fn of moves) fn(shown, index);
-  };
+  const canvas = stage.renderer.domElement;
+  const top = layout.topSlot;
+  const motion = createMotion({ top, stops: stopsOf(layout) });
+  const figure = createFigure(stage.walkerAnchor, stage.camera, canvas);
+  const look = createLook({ figure, motion, still });
+  const progress = createProgress({ stage, layout, motion });
+  const travel = createTravel({ motion, still });
+  const state = { locked: false, ready: false };
+  const view = createView({ stage, look, travel, state });
+  const tapListeners = [];
+  const now = () => performance.now();
 
   const arrive = instant => {
-    const index = indexNow();
-    if (Math.abs(motion.shown - arrivedAt) < 0.05) return;
-    arrivedAt = motion.shown;
-    activeUntil = now() + IDLE_MS;
-    mood =
-      !instant && index >= 0
-        ? { kind: moodFor(index, tower.niches[index].total), start: now() }
-        : null;
-    for (const fn of arrivals) fn(index);
+    if (!progress.isNewStop()) return;
+    const index = progress.nearest();
+    const hasMood = !instant && index >= 0;
+    loop.stayActive(now());
+    look.setMood(hasMood && moodFor(index, tower.niches[index].total), now());
+    progress.arrive();
   };
 
-  const compose = (time, dt) => {
-    const pose = { dx: 0, dy: 0, sx: 1, sy: 1, tilt: 0, pivot: null };
-    let frame = 'staa';
-    const walking = time - lastMoveAt < WALK_HOLD_MS;
-    if (puppet) {
-      frame = puppet.frame;
-      pose.tilt = puppet.tilt;
-      pose.pivot = puppet.pivot;
-    } else if (walking) frame = `gaa-${(Math.floor(phase * 6) % 6) + 1}`;
-    else if (mood) {
-      const step = moodAt(mood.kind, (time - mood.start) / 1000, still);
-      if (step) {
-        frame = step.frame;
-        Object.assign(pose, {
-          dx: step.dx ?? 0,
-          dy: step.dy ?? 0,
-          sx: step.sx ?? 1,
-          sy: step.sy ?? 1,
-          tilt: step.tilt ?? 0,
-        });
-      } else mood = null;
+  const advance = (time, dt) => {
+    const hasRested = travel.step(dt);
+    const delta = progress.waiting();
+    if (Math.abs(delta) > MOVED) {
+      look.moved(delta, time);
+      loop.stayActive(time);
     }
-    if (!puppet && !walking && !mood && !still) {
-      const breath = Math.sin((time / 1000) * ((Math.PI * 2) / 2.8));
-      pose.sy = 1 + 0.017 * breath;
-      pose.sx = 1 - 0.009 * breath;
-      if (time < blinkUntil) frame = 'blink';
-    }
-    const give = clamp(motion.give, -0.6, 0.6);
-    if (give && !puppet) {
-      pose.dx += give * 0.35;
-      pose.tilt -= give * 0.5;
-      pose.sx *= 1 + Math.abs(give) * 0.2;
-      pose.sy *= 1 - Math.abs(give) * 0.2;
-    }
-    turn = still ? facing : turn + clamp(facing - turn, -TURN_RATE * dt, TURN_RATE * dt);
-    const opacity = fade ? Math.abs(1 - 2 * Math.min(1, fade.t)) : 1;
-    figure.show(frame);
-    figure.place({ ...pose, turn, opacity });
-    return walking;
+    progress.publish();
+    if (hasRested) arrive(false);
   };
 
-  function kick() {
-    if (frameId || disposed || document.hidden) return;
-    last = now();
-    frameId = requestAnimationFrame(tick);
-  }
+  const loop = createLoop({ state, travel, look, still, advance, draw: view.draw });
+  const { kick } = loop;
 
-  function tick(time) {
-    frameId = 0;
-    if (disposed) return;
-    const dt = Math.min(0.05, (time - last) / 1000) || 0.016;
-    last = time;
-    let rested = false;
-    if (!locked) {
-      if (fade) {
-        fade.t += dt / FADE_SECONDS;
-        if (fade.t >= 0.5 && !fade.done) {
-          fade.done = true;
-          motion.reset(fade.slot);
-        }
-        if (fade.t >= 1) {
-          fade = null;
-          rested = true;
-        }
-      } else rested = motion.step(dt);
-      const delta = motion.shown - lastShown;
-      if (Math.abs(delta) > MOVED) {
-        lastMoveAt = time;
-        mood = null;
-        activeUntil = time + IDLE_MS;
-        phase += Math.abs(delta) * CYCLES_PER_SLOT;
-        dirAcc = Math.sign(delta) === Math.sign(dirAcc) ? dirAcc + delta : delta;
-        if (Math.abs(dirAcc) > 0.06) facing = Math.sign(dirAcc);
-      }
-      publish();
-      if (rested) arrive(false);
-    }
-    const idleOnly =
-      motion.resting &&
-      !fade &&
-      !mood &&
-      turn === facing &&
-      time >= blinkUntil &&
-      time - lastMoveAt > WALK_HOLD_MS;
-    if (ready && !(idleOnly && time - lastIdle < IDLE_FRAME_MS)) {
-      if (idleOnly) lastIdle = time;
-      const walking = compose(time, dt);
-      stage.wake();
-      const busy =
-        !motion.resting || walking || mood || turn !== facing || fade || time < blinkUntil;
-      if (busy || (!locked && !still && time < activeUntil)) kick();
-      return;
-    }
-    if (!motion.resting || fade || mood || (!still && time < activeUntil)) kick();
-  }
+  const jumpTo = slot => {
+    travel.standAt(slot);
+    look.stand();
+    progress.publish();
+    arrive(true);
+    view.showNow();
+    stage.wake();
+  };
 
   const goTo = (slot, { instant = false } = {}) => {
     const target = clamp(slot, 0, top);
-    if (instant) {
-      motion.reset(target);
-      lastMoveAt = -1e9;
-      mood = null;
-      fade = null;
-      publish();
-      arrive(true);
-      if (ready) compose(now(), 0.016);
-      stage.wake();
-    } else if (locked) return;
-    else if (still) fade = { t: 0, slot: target, done: false };
-    else motion.goTo(target);
-    activeUntil = now() + IDLE_MS;
+    if (instant) jumpTo(target);
+    else if (state.locked) return;
+    else travel.goTo(target);
+    loop.stayActive(now());
     kick();
   };
 
   const stepBy = count => {
-    if (locked || !count) return;
-    goTo(motion.stopStep(fade ? fade.slot : motion.target, count));
-  };
-
-  const stillSteps = () => {
-    const steps =
-      Math.abs(stillAccum) < 0.4
-        ? 0
-        : Math.sign(stillAccum) * Math.max(1, Math.round(Math.abs(stillAccum)));
-    stillAccum = 0;
-    stepBy(steps);
+    if (state.locked || !count) return;
+    goTo(motion.stopStep(travel.target(), count));
   };
 
   const input = createInput(canvas, {
-    measure,
-    locked: () => locked,
+    slotPixels: () => slotPixels(stage.camera, canvas),
+    locked: () => state.locked,
     on: {
-      grab: () => {
-        stillAccum = 0;
-        if (still) return;
-        motion.grab();
-        dragFrom = motion.pos;
-        kick();
-      },
-      drag: slots => {
-        if (still) stillAccum = slots;
-        else motion.moveAim(dragFrom + slots);
-        kick();
-      },
-      nudge: slots => {
-        if (still) stillAccum += slots;
-        else motion.shiftAim(slots);
-        kick();
-      },
-      release: speed => {
-        if (still) return stillSteps();
-        motion.release(speed);
-        kick();
-      },
-      tap: (x, y) => taps.forEach(fn => fn(x, y)),
+      ...createDrag({ motion, still, stepBy, kick }),
+      tap: (x, y) => tapListeners.forEach(listener => listener(x, y)),
       step: stepBy,
       edge: toTop => goTo(toTop ? top : 0),
     },
   });
 
-  const blink = () => {
-    blinkTimer = setTimeout(blink, 2600 + Math.random() * 3400);
-    if (locked || still || document.hidden) return;
-    blinkUntil = now() + 130;
+  const lock = on => {
+    state.locked = on;
+    input.cancel();
+    if (on) {
+      travel.standAt(motion.shown);
+      look.setMood(null);
+      return;
+    }
+    motion.reset(stage.progress);
+    progress.restart();
     kick();
   };
-  if (!still) blinkTimer = setTimeout(blink, 1800);
 
   const dress = () => {
-    if (!puppet || puppet.frame !== 'kugle') figure.setHat(readHat());
+    if (!look.isBall()) figure.setHat(readHat());
   };
-  const onResize = () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => figure.rebake().then(() => ready && stage.wake()), 80);
-  };
-  const onVisible = () => !document.hidden && kick();
-  document.addEventListener('hat:skift', dress);
-  addEventListener('storage', dress);
-  addEventListener('resize', onResize);
-  document.addEventListener('visibilitychange', onVisible);
 
+  const refresh = isPosed => {
+    view.showNow();
+    if (state.ready) stage.wake();
+    if (!(state.locked && isPosed)) kick();
+  };
+
+  if (!still) startBlinking({ state, look, kick });
+  watchPage({ figure, dress, redraw: () => state.ready && stage.wake(), kick });
   figure.ready.then(() => {
-    if (disposed) return;
     stage.walkerAnchor.getObjectByName('pladsholder')?.removeFromParent();
     dress();
-    ready = true;
-    compose(now(), 0.016);
-    stage.wake();
-    kick();
+    state.ready = true;
+    refresh();
   });
-
-  const applyPuppet = next => {
-    puppet = next;
-    if (ready) {
-      compose(now(), 0.016);
-      stage.wake();
-    }
-    if (!(locked && next)) kick();
-  };
-
-  publish();
+  progress.publish();
 
   return {
     get progress() {
       return motion.shown;
     },
     get nearest() {
-      return indexNow();
+      return progress.nearest();
     },
     goTo,
     stepBy,
-    lock: on => {
-      locked = Boolean(on);
-      input.cancel();
-      if (locked) {
-        motion.reset(motion.shown);
-        mood = null;
-        fade = null;
-      } else {
-        motion.reset(stage.progress);
-        lastShown = stage.progress;
-        focused = -2;
-        publish();
-        kick();
-      }
-    },
-    onMove: fn => (moves.add(fn), () => moves.delete(fn)),
-    onArrive: fn => (arrivals.add(fn), () => arrivals.delete(fn)),
-    onTap: fn => (taps.add(fn), () => taps.delete(fn)),
-    figure: {
-      ready: figure.ready,
-      holder: figure.holder,
-      mesh: figure.mesh,
-      get frame() {
-        return figure.frame;
-      },
-      hat: id => figure.setHat(id),
-      pose: (name, tilt = 0) => applyPuppet(name ? { frame: name, tilt, pivot: null } : null),
-      ball: (on, angle = 0) =>
-        applyPuppet(on ? { frame: 'kugle', tilt: angle, pivot: BALL_PIVOT } : null),
-      face: sign => {
-        facing = sign < 0 ? -1 : 1;
-        turn = facing;
-      },
-      picture: figure.picture,
-    },
-    dispose: () => {
-      disposed = true;
-      cancelAnimationFrame(frameId);
-      clearTimeout(blinkTimer);
-      clearTimeout(resizeTimer);
-      input.dispose();
-      document.removeEventListener('hat:skift', dress);
-      removeEventListener('storage', dress);
-      removeEventListener('resize', onResize);
-      document.removeEventListener('visibilitychange', onVisible);
-      figure.dispose();
-      moves.clear();
-      arrivals.clear();
-      taps.clear();
-    },
+    lock,
+    onMove: progress.onMove,
+    onArrive: progress.onArrive,
+    onTap: listener => tapListeners.push(listener),
+    figure: createFigureControls({ figure, look, refresh }),
   };
 };

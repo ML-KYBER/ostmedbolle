@@ -1,6 +1,6 @@
 const KEY = 'bmo-taarn-rekord';
 
-export const readRecord = () => {
+const readRecord = () => {
   try {
     const seconds = Number.parseFloat(localStorage.getItem(KEY));
     return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
@@ -10,14 +10,12 @@ export const readRecord = () => {
 };
 
 export const keepRecord = seconds => {
-  const before = readRecord(),
-    best = before === null || seconds < before;
+  const before = readRecord();
+  const best = before === null || seconds < before;
   if (best)
     try {
       localStorage.setItem(KEY, String(seconds));
-    } catch {
-      return { best, before };
-    }
+    } catch {}
   return { best, before };
 };
 

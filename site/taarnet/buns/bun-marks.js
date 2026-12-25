@@ -52,14 +52,14 @@ const surface = profile => (x, z, lift) => {
   const radius = Math.min(0.97, Math.hypot(x, z));
   let row = 1;
   while (row + 2 < profile.length && profile[row + 1][0] > radius) row++;
-  const [r0, y0] = profile[row],
-    [r1, y1] = profile[row + 1],
-    share = (r0 - radius) / (r0 - r1),
-    length = Math.hypot(r1 - r0, y1 - y0),
-    out = (y1 - y0) / length,
-    up = (r0 - r1) / length,
-    ux = radius ? x / radius : 0,
-    uz = radius ? z / radius : 0;
+  const [r0, y0] = profile[row];
+  const [r1, y1] = profile[row + 1];
+  const share = (r0 - radius) / (r0 - r1);
+  const length = Math.hypot(r1 - r0, y1 - y0);
+  const out = (y1 - y0) / length;
+  const up = (r0 - r1) / length;
+  const ux = radius ? x / radius : 0;
+  const uz = radius ? z / radius : 0;
   return {
     point: [x + ux * out * lift, y0 + (y1 - y0) * share + up * lift, z + uz * out * lift],
     normal: [ux * out, up, uz * out],
@@ -67,30 +67,30 @@ const surface = profile => (x, z, lift) => {
 };
 
 const painter = profile => {
-  const builder = createBuilder(),
-    onDome = surface(profile),
-    patch = (points, colour, lift = LIFT) => {
-      const placed = points.map(([x, z]) => onDome(x, z, lift));
-      builder.fan(
-        placed.map(({ point }) => point),
-        colour,
-        undefined,
-        placed.map(({ normal }) => normal),
-      );
-    },
-    stroke = (points, width, colour, lift) =>
-      ribbon(points, width).forEach(quad => patch(quad, colour, lift)),
-    blob = (cx, cz, radius, wobble, colour) =>
-      patch(
-        [
-          [cx, cz],
-          ...arcPoints(cx, cz, radius, 0, Math.PI * 2, wobble.length).map(([x, z], i) => [
-            cx + (x - cx) * wobble[i % wobble.length],
-            cz + (z - cz) * wobble[i % wobble.length],
-          ]),
-        ],
-        colour,
-      );
+  const builder = createBuilder();
+  const onDome = surface(profile);
+  const patch = (points, colour, lift = LIFT) => {
+    const placed = points.map(([x, z]) => onDome(x, z, lift));
+    builder.fan(
+      placed.map(({ point }) => point),
+      colour,
+      undefined,
+      placed.map(({ normal }) => normal),
+    );
+  };
+  const stroke = (points, width, colour, lift) =>
+    ribbon(points, width).forEach(quad => patch(quad, colour, lift));
+  const blob = (cx, cz, radius, wobble, colour) =>
+    patch(
+      [
+        [cx, cz],
+        ...arcPoints(cx, cz, radius, 0, Math.PI * 2, wobble.length).map(([x, z], i) => [
+          cx + (x - cx) * wobble[i % wobble.length],
+          cz + (z - cz) * wobble[i % wobble.length],
+        ]),
+      ],
+      colour,
+    );
   stroke(SHINE_ARC, 0.085, SHINE);
   for (const x of HATCHES)
     stroke(

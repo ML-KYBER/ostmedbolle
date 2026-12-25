@@ -1,12 +1,12 @@
 import { summaryOf } from './page-text.js';
 
 export const buildScreenReaderList = (niches, onChoose) => {
-  const section = document.getElementById('alle'),
-    list = document.createElement('ol');
+  const section = document.getElementById('alle');
+  const list = document.createElement('ol');
   list.append(
     ...niches.map(niche => {
-      const item = document.createElement('li'),
-        button = document.createElement('button');
+      const item = document.createElement('li');
+      const button = document.createElement('button');
       button.type = 'button';
       button.tabIndex = -1;
       button.textContent = summaryOf(niche);

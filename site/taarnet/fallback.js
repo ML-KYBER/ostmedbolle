@@ -12,14 +12,14 @@ const INK = '#2b1d14';
 const byId = id => document.getElementById(id);
 
 const towerDrawing = niches => {
-  const lined = { stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' },
-    svg = drawSvg('svg', {
-      viewBox: '0 0 220 400',
-      role: 'img',
-      'aria-label': 'Tegning af Bolletårnet med en rampe op langs væggen',
-    }),
-    turns = 7,
-    ramp = [];
+  const lined = { stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' };
+  const svg = drawSvg('svg', {
+    viewBox: '0 0 220 400',
+    role: 'img',
+    'aria-label': 'Tegning af Bolletårnet med en rampe op langs væggen',
+  });
+  const turns = 7;
+  const ramp = [];
   for (let turn = 0; turn < turns; turn++) {
     const y = 360 - turn * 46;
     ramp.push(`M38 ${y}L182 ${y - 23}L38 ${y - 46}`);
@@ -39,9 +39,9 @@ const towerDrawing = niches => {
   );
   const count = Math.min(niches.length, 14);
   for (let i = 0; i < count; i++) {
-    const turn = Math.floor(i / 2),
-      y = 346 - turn * 46 - (i % 2 ? 22 : 0),
-      x = i % 2 ? 150 : 70;
+    const turn = Math.floor(i / 2);
+    const y = 346 - turn * 46 - (i % 2 ? 22 : 0);
+    const x = i % 2 ? 150 : 70;
     svg.append(
       drawSvg('ellipse', {
         cx: x,

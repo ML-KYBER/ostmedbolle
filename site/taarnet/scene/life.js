@@ -1,8 +1,7 @@
-import { NICHES_PER_TURN } from './layout.js';
+import { SLOT_ANGLE } from './layout.js';
 import { TONES } from './tones.js';
 import { CORE_RADIUS, DRUM_HEIGHT, RAMP_RADIUS, SLAB_THICKNESS, polar } from './measures.js';
 
-const SLOT_ANGLE = (Math.PI * 2) / NICHES_PER_TURN;
 const LINE = 0.02;
 const LIFT = 0.008;
 const BRICK_PATTERNS = [
@@ -67,13 +66,13 @@ const patch = (builder, surface, points, tone) => {
 };
 
 const bricks = (builder, surface, seed, tone) => {
-  const pattern = BRICK_PATTERNS[Math.floor(noise(seed + 0.3) * BRICK_PATTERNS.length)],
-    flip = noise(seed + 0.6) < 0.5 ? -1 : 1,
-    half = LINE / 2;
+  const pattern = BRICK_PATTERNS[Math.floor(noise(seed + 0.3) * BRICK_PATTERNS.length)];
+  const flip = noise(seed + 0.6) < 0.5 ? -1 : 1;
+  const half = LINE / 2;
   for (const [u0, v0, u1, v1] of pattern) {
-    const upright = u0 === u1,
-      [a, b] = [u0 * flip, u1 * flip].sort((x, y) => x - y),
-      [low, high] = [v0, v1].sort((x, y) => x - y);
+    const upright = u0 === u1;
+    const [a, b] = [u0 * flip, u1 * flip].sort((x, y) => x - y);
+    const [low, high] = [v0, v1].sort((x, y) => x - y);
     patch(
       builder,
       surface,
@@ -96,11 +95,11 @@ const bricks = (builder, surface, seed, tone) => {
 };
 
 const coreBricks = (layout, chunks) => {
-  const roof = layout.at(layout.topSlot).y + DRUM_HEIGHT - 0.5,
-    { every, first, low, span, clear } = CORE_BRICKS;
+  const roof = layout.at(layout.topSlot).y + DRUM_HEIGHT - 0.5;
+  const { every, first, low, span, clear } = CORE_BRICKS;
   for (let slot = first; slot < layout.topSlot; slot += every) {
-    const { angle, y } = layout.at(slot),
-      height = low + noise(slot) * span;
+    const { angle, y } = layout.at(slot);
+    const height = low + noise(slot) * span;
     if (y + height > roof) continue;
     if (layout.landings.some(landing => Math.abs(landing.slot + 0.5 - slot) < clear)) continue;
     bricks(chunks.at(slot).lit, coreSurface(angle, y + height), slot, TONES.brickCore);
@@ -108,12 +107,12 @@ const coreBricks = (layout, chunks) => {
 };
 
 const wallBricks = (layout, chunks, windows) => {
-  const { every, first, low, span, clear } = WALL_BRICKS,
-    roof = layout.at(layout.topSlot).y;
+  const { every, first, low, span, clear } = WALL_BRICKS;
+  const roof = layout.at(layout.topSlot).y;
   for (let slot = first; slot < layout.topSlot - 3; slot += every) {
     if (windows.some(({ centre }) => Math.abs(centre - slot) < clear)) continue;
-    const { y } = layout.at(Math.max(0, slot)),
-      height = low + noise(slot + 9) * span;
+    const { y } = layout.at(Math.max(0, slot));
+    const height = low + noise(slot + 9) * span;
     if (slot < 0 && height > 4.4 - SLAB_THICKNESS - 0.6) continue;
     if (y + height + 0.3 > roof) continue;
     bricks(
@@ -126,15 +125,15 @@ const wallBricks = (layout, chunks, windows) => {
 };
 
 const garland = (layout, chunks, { slot }) => {
-  const { angle, y } = layout.at(slot + 0.5),
-    { lit } = chunks.at(slot + 0.5),
-    line = coreSurface(angle, y),
-    cloth = coreSurface(angle, y, LIFT * 1.6),
-    { reach, high, sag, steps, flags, wide, long } = GARLAND,
-    hang = u => high - sag * Math.cos((u / reach) * (Math.PI / 2));
+  const { angle, y } = layout.at(slot + 0.5);
+  const { lit } = chunks.at(slot + 0.5);
+  const line = coreSurface(angle, y);
+  const cloth = coreSurface(angle, y, LIFT * 1.6);
+  const { reach, high, sag, steps, flags, wide, long } = GARLAND;
+  const hang = u => high - sag * Math.cos((u / reach) * (Math.PI / 2));
   for (let i = 0; i < steps; i++) {
-    const u0 = -reach + (i / steps) * reach * 2,
-      u1 = -reach + ((i + 1) / steps) * reach * 2;
+    const u0 = -reach + (i / steps) * reach * 2;
+    const u1 = -reach + ((i + 1) / steps) * reach * 2;
     patch(
       lit,
       line,
@@ -148,9 +147,9 @@ const garland = (layout, chunks, { slot }) => {
     );
   }
   for (let i = 0; i < flags; i++) {
-    const u = (i / (flags - 1) - 0.5) * 2 * (reach - 0.2),
-      v = hang(u),
-      edge = 0.028;
+    const u = (i / (flags - 1) - 0.5) * 2 * (reach - 0.2);
+    const v = hang(u);
+    const edge = 0.028;
     patch(
       lit,
       line,

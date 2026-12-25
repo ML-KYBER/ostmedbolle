@@ -3,10 +3,9 @@ import { createBuilder, box, lathe, paint } from '../scene/mesh-builder.js';
 import { TONES, linearOf } from '../scene/tones.js';
 import { inkMaterial, toonMaterial } from '../scene/toon-kit.js';
 import { REACH } from './ride-course.js';
-import { NICHES_PER_TURN } from '../scene/layout.js';
+import { NICHES_PER_TURN, SLOT_ANGLE } from '../scene/layout.js';
 import { WALK_RADIUS } from '../scene/measures.js';
 
-const SLOT_ANGLE = (Math.PI * 2) / NICHES_PER_TURN;
 const CAPACITY = 10;
 const AHEAD = 11;
 const BEHIND = 3;
@@ -21,8 +20,8 @@ const COLOURS = {
 const same = vector => vector;
 
 const bucketShape = () => {
-  const lit = createBuilder(),
-    hull = createBuilder();
+  const lit = createBuilder();
+  const hull = createBuilder();
   lathe(
     lit,
     same,
@@ -54,34 +53,64 @@ const bucketShape = () => {
 };
 
 const benchShape = () => {
-  const lit = createBuilder(),
-    hull = createBuilder();
-  box(lit, same, [-0.45, 0.45], [0.24, 0.3], [-0.13, 0.13], TONES.woodLight, hull);
+  const lit = createBuilder();
+  const hull = createBuilder();
+  box(
+    lit,
+    same,
+    [
+      [-0.45, 0.45],
+      [0.24, 0.3],
+      [-0.13, 0.13],
+    ],
+    TONES.woodLight,
+    hull,
+  );
   for (const x of [-0.36, 0.36])
     for (const z of [-0.09, 0.09])
-      box(lit, same, [x - 0.03, x + 0.03], [0, 0.24], [z - 0.03, z + 0.03], TONES.wood, hull);
-  box(lit, same, [-0.45, 0.45], [0.3, 0.52], [-0.13, -0.1], TONES.wood, hull);
+      box(
+        lit,
+        same,
+        [
+          [x - 0.03, x + 0.03],
+          [0, 0.24],
+          [z - 0.03, z + 0.03],
+        ],
+        TONES.wood,
+        hull,
+      );
+  box(
+    lit,
+    same,
+    [
+      [-0.45, 0.45],
+      [0.3, 0.52],
+      [-0.13, -0.1],
+    ],
+    TONES.wood,
+    hull,
+  );
   return { lit: lit.build(), hull: hull.build() };
 };
 
 export const createRideObstacles = (parent, layout, course) => {
-  const shapes = { bucket: bucketShape(), bench: benchShape() },
-    material = toonMaterial({ vertexColors: true }),
-    ink = inkMaterial(),
-    group = new THREE.Group(),
-    meshes = {},
-    hulls = {},
-    matrix = new THREE.Matrix4(),
-    spot = new THREE.Vector3(),
-    turn = new THREE.Quaternion(),
-    tilt = new THREE.Quaternion(),
-    placed = new THREE.Quaternion(),
-    one = new THREE.Vector3(1, 1, 1),
-    up = new THREE.Vector3(0, 1, 0),
-    across = new THREE.Vector3(0, 0, 1);
+  const shapes = { bucket: bucketShape(), bench: benchShape() };
+  const material = toonMaterial({ vertexColors: true });
+  const ink = inkMaterial();
+  const group = new THREE.Group();
+  const meshes = {};
+  const hulls = {};
+  const matrix = new THREE.Matrix4();
+  const spot = new THREE.Vector3();
+  const turn = new THREE.Quaternion();
+  const tilt = new THREE.Quaternion();
+  const placed = new THREE.Quaternion();
+  const one = new THREE.Vector3(1, 1, 1);
+  const up = new THREE.Vector3(0, 1, 0);
+  const across = new THREE.Vector3(0, 0, 1);
   for (const [kind, shape] of Object.entries(shapes)) {
-    const mesh = new THREE.InstancedMesh(shape.lit, material, CAPACITY),
-      hull = new THREE.InstancedMesh(shape.hull, ink, CAPACITY);
+    const mesh = new THREE.InstancedMesh(shape.lit, material, CAPACITY);
+    const hull = new THREE.InstancedMesh(shape.hull, ink, CAPACITY);
     hull.instanceMatrix = mesh.instanceMatrix;
     for (const part of [mesh, hull]) {
       part.frustumCulled = false;
@@ -101,8 +130,8 @@ export const createRideObstacles = (parent, layout, course) => {
       if (item.slot > slot + AHEAD || item.slot < slot - BEHIND) continue;
       const at = counts[item.kind];
       if (at >= CAPACITY) continue;
-      const { angle, y } = layout.at(item.slot),
-        radius = WALK_RADIUS - item.across * REACH;
+      const { angle, y } = layout.at(item.slot);
+      const radius = WALK_RADIUS - item.across * REACH;
       spot.set(radius * Math.sin(angle), y, radius * Math.cos(angle));
       turn.setFromAxisAngle(up, angle);
       tilt.setFromAxisAngle(across, layout.onFlat(item.slot) ? 0 : SLOPE);
@@ -119,20 +148,11 @@ export const createRideObstacles = (parent, layout, course) => {
   };
 
   return {
-    group,
     update,
     show: on => {
       group.visible = on;
       if (!on) for (const kind of Object.keys(meshes)) meshes[kind].count = hulls[kind].count = 0;
     },
     setNight: night => Object.values(shapes).forEach(({ lit }) => paint(lit, night)),
-    dispose: () => {
-      parent.remove(group);
-      material.dispose();
-      ink.dispose();
-      Object.values(shapes).forEach(({ lit, hull }) => (lit.dispose(), hull.dispose()));
-      Object.values(meshes).forEach(mesh => mesh.dispose());
-      Object.values(hulls).forEach(mesh => mesh.dispose());
-    },
   };
 };

@@ -19,9 +19,7 @@ export const createLinkWriter = () => {
       if (location.hash === hash) return;
       try {
         history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
-      } catch {
-        return;
-      }
+      } catch {}
     }, WRITE_DELAY_MS);
   };
 };

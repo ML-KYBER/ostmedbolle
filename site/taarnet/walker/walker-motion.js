@@ -1,4 +1,6 @@
-export const MAX_FLICK = 5;
+import { clamp } from '../../assets/js/core/utils.js';
+
+const MAX_FLICK = 5;
 const FOLLOW_CAP = 10;
 const FRICTION = 1.3;
 const SNAP_BELOW = 1.1;
@@ -8,18 +10,16 @@ const REST_DISTANCE = 0.003;
 const REST_SPEED = 0.05;
 const MAX_STEP = 0.05;
 
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-
 const smoothDamp = (x, target, speed, smooth, maxSpeed, dt) => {
-  const omega = 2 / smooth,
-    k = omega * dt,
-    decay = 1 / (1 + k + 0.48 * k * k + 0.235 * k * k * k),
-    reach = maxSpeed * smooth,
-    change = clamp(x - target, -reach, reach),
-    base = x - change,
-    carry = (speed + omega * change) * dt;
-  let next = base + (change + carry) * decay,
-    after = (speed - omega * carry) * decay;
+  const omega = 2 / smooth;
+  const k = omega * dt;
+  const decay = 1 / (1 + k + 0.48 * k * k + 0.235 * k * k * k);
+  const reach = maxSpeed * smooth;
+  const change = clamp(x - target, -reach, reach);
+  const base = x - change;
+  const carry = (speed + omega * change) * dt;
+  let next = base + (change + carry) * decay;
+  let after = (speed - omega * carry) * decay;
   if (target - x > 0 === next > target) {
     next = target;
     after = 0;
@@ -28,13 +28,13 @@ const smoothDamp = (x, target, speed, smooth, maxSpeed, dt) => {
 };
 
 export const createMotion = ({ top, stops }) => {
-  let pos = 0,
-    vel = 0,
-    aim = 0,
-    goal = 0,
-    smooth = 0.12,
-    cap = MAX_FLICK,
-    mode = 'rest';
+  let pos = 0;
+  let vel = 0;
+  let aim = 0;
+  let goal = 0;
+  let smooth = 0.12;
+  let cap = MAX_FLICK;
+  let mode = 'rest';
 
   const stopNear = slot =>
     stops.reduce((best, stop) => (Math.abs(stop - slot) < Math.abs(best - slot) ? stop : best), 0);
@@ -43,8 +43,8 @@ export const createMotion = ({ top, stops }) => {
     return stops[clamp(at + count, 0, stops.length - 1)];
   };
   const rubber = slot => {
-    const inside = clamp(slot, 0, top),
-      over = slot - inside;
+    const inside = clamp(slot, 0, top);
+    const over = slot - inside;
     return inside + Math.sign(over) * GIVE * (1 - Math.exp(-Math.abs(over) / GIVE));
   };
 
@@ -62,8 +62,8 @@ export const createMotion = ({ top, stops }) => {
     );
 
   const bounce = dt => {
-    const { omega, zeta } = BOUNCE,
-      end = pos < top / 2 ? 0 : top;
+    const { omega, zeta } = BOUNCE;
+    const end = pos < top / 2 ? 0 : top;
     vel += (-omega * omega * (pos - end) - 2 * zeta * omega * vel) * dt;
     pos += vel * dt;
     return end;
@@ -71,8 +71,12 @@ export const createMotion = ({ top, stops }) => {
 
   const advance = dt => {
     if (mode === 'drag') {
-      const want = rubber(aim),
-        change = clamp((want - pos) * (1 - Math.exp(-dt * 40)), -FOLLOW_CAP * dt, FOLLOW_CAP * dt);
+      const want = rubber(aim);
+      const change = clamp(
+        (want - pos) * (1 - Math.exp(-dt * 40)),
+        -FOLLOW_CAP * dt,
+        FOLLOW_CAP * dt,
+      );
       pos += change;
       vel += (change / dt - vel) * (1 - Math.exp(-dt * 18));
     } else if (mode === 'glide') {
@@ -110,19 +114,12 @@ export const createMotion = ({ top, stops }) => {
     get give() {
       return pos - clamp(pos, 0, top);
     },
-    get speed() {
-      return vel;
-    },
-    get mode() {
-      return mode;
-    },
     get resting() {
       return mode === 'rest';
     },
     get target() {
       return mode === 'settle' ? goal : stopNear(pos);
     },
-    stopNear,
     stopStep,
     reset: slot => {
       pos = goal = aim = clamp(slot, 0, top);
@@ -152,14 +149,14 @@ export const createMotion = ({ top, stops }) => {
       else mode = 'glide';
     },
     goTo: slot => {
-      const target = clamp(slot, 0, top),
-        distance = Math.abs(target - pos),
-        time = clamp(0.35 + 0.045 * distance, 0.35, 2.2);
+      const target = clamp(slot, 0, top);
+      const distance = Math.abs(target - pos);
+      const time = clamp(0.35 + 0.045 * distance, 0.35, 2.2);
       settleTo(target, time / 4, Math.max(5, (distance / time) * 1.6));
     },
     step: dt => {
-      let rest = false,
-        left = dt;
+      let rest = false;
+      let left = dt;
       while (left > 0) {
         const slice = Math.min(left, MAX_STEP);
         rest = advance(slice) || rest;

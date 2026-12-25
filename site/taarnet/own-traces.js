@@ -28,12 +28,12 @@ const stored = key => {
   }
 };
 
-export const guestFrom = value => {
+const guestFrom = value => {
   const seed = typeof value === 'string' ? value : value?.seed;
   if (typeof seed !== 'string' || !hasSeed(seed)) return null;
-  const choices = decodeSeed(seed),
-    result = score(choices),
-    cheese = CHEESE_KIND_OF[CHEESES[choices.cheese]?.id] ?? 'mild';
+  const choices = decodeSeed(seed);
+  const result = score(choices);
+  const cheese = CHEESE_KIND_OF[CHEESES[choices.cheese]?.id] ?? 'mild';
   return {
     key: seed,
     total: result.total,
@@ -52,8 +52,8 @@ export const guestFrom = value => {
 
 export const showOwnTraces = (stage, niches) => {
   const flagged = new Set();
-  let guestKey = null,
-    guestSlot = -1;
+  let guestKey = null;
+  let guestSlot = -1;
 
   const refresh = () => {
     const rated = stored('bmo-bedom');

@@ -3,9 +3,9 @@ import { secondsText } from './ride-record.js';
 const HINT_SECONDS = 4.5;
 
 export const createHud = () => {
-  const box = document.getElementById('rejse'),
-    time = document.getElementById('rejse-tid'),
-    hint = document.getElementById('rejse-hint');
+  const box = document.getElementById('rejse');
+  const time = document.getElementById('rejse-tid');
+  const hint = document.getElementById('rejse-hint');
   let shown = '';
   return {
     show: () => {

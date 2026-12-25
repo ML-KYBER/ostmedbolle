@@ -3,9 +3,9 @@ import { cheeseText, dateText, gradeText, priceText } from '../guide/page-text.j
 const byId = id => document.getElementById(id);
 
 export const createCard = () => {
-  const card = byId('sted'),
-    earlier = byId('k-tidligere'),
-    review = byId('k-anmeldelse');
+  const card = byId('sted');
+  const earlier = byId('k-tidligere');
+  const review = byId('k-anmeldelse');
   let current = null;
 
   const fill = niche => {
@@ -60,7 +60,6 @@ export const createPlate = ({ onOpen }) => {
   let shown = null;
   plate.addEventListener('click', () => shown && onOpen(shown));
   return {
-    element: plate,
     show: niche => {
       shown = niche;
       plate.hidden = !niche;

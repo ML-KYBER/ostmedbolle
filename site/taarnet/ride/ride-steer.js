@@ -3,10 +3,10 @@ const KEY_RATE = 2.6;
 const KEYS = { ArrowLeft: -1, ArrowRight: 1, a: -1, d: 1, A: -1, D: 1 };
 
 export const createSteer = canvas => {
-  let goal = 0,
-    drag = null,
-    held = 0,
-    active = false;
+  let goal = 0;
+  let drag = null;
+  let held = 0;
+  let active = false;
   const pressed = new Set();
 
   const down = event => {
@@ -61,18 +61,6 @@ export const createSteer = canvas => {
     read: dt => {
       if (held) goal = Math.max(-1, Math.min(1, goal + held * KEY_RATE * dt));
       return goal;
-    },
-    get goal() {
-      return goal;
-    },
-    dispose: () => {
-      canvas.removeEventListener('pointerdown', down);
-      canvas.removeEventListener('pointermove', move);
-      canvas.removeEventListener('pointerup', up);
-      canvas.removeEventListener('pointercancel', up);
-      removeEventListener('keydown', key);
-      removeEventListener('keyup', key);
-      removeEventListener('blur', blur);
     },
   };
 };

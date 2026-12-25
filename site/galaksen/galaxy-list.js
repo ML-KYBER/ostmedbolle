@@ -75,9 +75,9 @@ const cardOf = (planet, ringName) =>
   );
 
 const ringSection = ({ name, first, count }, planets) => {
-  const section = document.createElement('section'),
-    list = element('ol', 'fald-liste', ''),
-    members = planets.slice(first, first + count).sort((a, b) => b.score - a.score);
+  const section = document.createElement('section');
+  const list = element('ol', 'fald-liste', '');
+  const members = planets.slice(first, first + count).sort((a, b) => b.score - a.score);
   list.append(...members.map(planet => cardOf(planet, name)));
   section.append(element('h3', 'fald-ring', name), list);
   return section;

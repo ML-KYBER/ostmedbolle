@@ -49,8 +49,6 @@ html {
     sans-serif;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
-}
-html {
   overflow: hidden;
   overscroll-behavior: none;
 }

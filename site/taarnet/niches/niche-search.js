@@ -1,17 +1,15 @@
+import { isCompact } from '../compact.js';
 import { searchNiches } from '../guide/page-text.js';
-
-const COMPACT = '(max-width: 699px), (orientation: landscape) and (max-height: 520px)';
 
 const byId = id => document.getElementById(id);
 
 export const createSearch = ({ niches, onChoose }) => {
-  const topbar = byId('topbar'),
-    form = byId('sog'),
-    field = byId('sog-felt'),
-    toggle = byId('sog-knap'),
-    list = byId('forslag');
+  const topbar = byId('topbar');
+  const form = byId('sog');
+  const field = byId('sog-felt');
+  const toggle = byId('sog-knap');
+  const list = byId('forslag');
 
-  const compact = () => matchMedia(COMPACT).matches;
   const isOpen = () => topbar.dataset.sog === 'aaben';
 
   const open = () => {
@@ -31,9 +29,9 @@ export const createSearch = ({ niches, onChoose }) => {
   const show = matches => {
     list.replaceChildren(
       ...matches.map(niche => {
-        const item = document.createElement('li'),
-          button = document.createElement('button'),
-          area = document.createElement('span');
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        const area = document.createElement('span');
         button.type = 'button';
         button.dataset.slug = niche.slug;
         button.append(niche.name);
@@ -47,7 +45,7 @@ export const createSearch = ({ niches, onChoose }) => {
   };
 
   const choose = niche => {
-    if (compact()) close();
+    if (isCompact()) close();
     else {
       field.value = niche.name;
       list.hidden = true;
@@ -79,9 +77,9 @@ export const createSearch = ({ niches, onChoose }) => {
     if (button) choose(niches.find(niche => niche.slug === button.dataset.slug));
   });
   list.addEventListener('keydown', event => {
-    const buttons = [...list.querySelectorAll('button')],
-      at = buttons.indexOf(document.activeElement),
-      next = { ArrowDown: at + 1, ArrowUp: at - 1 }[event.key];
+    const buttons = [...list.querySelectorAll('button')];
+    const at = buttons.indexOf(document.activeElement);
+    const next = { ArrowDown: at + 1, ArrowUp: at - 1 }[event.key];
     if (next === undefined) return;
     event.preventDefault();
     event.stopPropagation();
@@ -94,5 +92,5 @@ export const createSearch = ({ niches, onChoose }) => {
     else list.hidden = true;
   });
 
-  return { close, isOpen, field };
+  return { close, isOpen };
 };

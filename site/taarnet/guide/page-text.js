@@ -1,9 +1,8 @@
-const MONTHS = new Intl.DateTimeFormat('da-DK', { dateStyle: 'long' });
-const MONTH_YEAR = new Intl.DateTimeFormat('da-DK', { month: 'long', year: 'numeric' });
+const LONG_DATE = new Intl.DateTimeFormat('da-DK', { dateStyle: 'long' });
 
 const dateOf = date => new Date(`${date}T12:00:00`);
 
-export const NOT_GIVEN = 'ikke oplyst';
+const NOT_GIVEN = 'ikke oplyst';
 
 export const gradeText = grade =>
   Number.isFinite(grade) ? grade.toFixed(1).replace('.', ',') : NOT_GIVEN;
@@ -11,9 +10,7 @@ export const gradeText = grade =>
 export const priceText = price =>
   price == null ? NOT_GIVEN : `${String(price).replace('.', ',')} kr.`;
 
-export const dateText = date => MONTHS.format(dateOf(date));
-
-export const monthText = date => MONTH_YEAR.format(dateOf(date));
+export const dateText = date => LONG_DATE.format(dateOf(date));
 
 export const cheeseText = niche => niche.cheeseType ?? NOT_GIVEN;
 
@@ -25,7 +22,7 @@ const FOLDS = [
   [/å/g, 'a'],
 ];
 
-export const fold = text =>
+const fold = text =>
   FOLDS.reduce(
     (rest, [pattern, plain]) => rest.replace(pattern, plain),
     text.toLocaleLowerCase('da'),

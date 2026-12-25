@@ -1,6 +1,8 @@
+import { seededRandom } from '../../assets/js/core/random.js';
+
 export const REACH = 0.4;
-export const BALL = { half: 0.14, slots: 0.16 };
-export const SIZES = {
+const BALL = { half: 0.14, slots: 0.16 };
+const SIZES = {
   bucket: { half: 0.15, slots: 0.22 },
   bench: { half: 0.14, slots: 0.6 },
 };
@@ -10,25 +12,14 @@ const DOOR_GAP = 4;
 const GAP = [8, 12];
 const FLAT_MARGIN = 3.5;
 
-const seeded = seed => {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-};
-
 const sideOf = (random, last) => {
   const side = random() < 0.62 ? -last : last;
   return side || 1;
 };
 
 export const courseOf = layout => {
-  const random = seeded(8531),
-    items = [];
+  const random = seededRandom(8531);
+  const items = [];
   let side = 1;
   for (const { slot } of layout.landings) {
     side = sideOf(random, side);

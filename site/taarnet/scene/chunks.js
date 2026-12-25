@@ -18,14 +18,14 @@ export const createChunks = () => {
   };
 
   const build = materials => {
-    const group = new THREE.Group(),
-      glows = [],
-      geometries = [];
+    const group = new THREE.Group();
+    const glows = [];
+    const geometries = [];
     for (const [turn, builders] of turns)
       for (const kind of ['lit', 'wall', 'flat', 'glow']) {
         if (builders[kind].empty) continue;
-        const geometry = builders[kind].build(),
-          mesh = new THREE.Mesh(geometry, materials[kind]);
+        const geometry = builders[kind].build();
+        const mesh = new THREE.Mesh(geometry, materials[kind]);
         mesh.name = `${kind}-${turn}`;
         geometries.push(geometry);
         if (kind === 'glow') {
@@ -40,7 +40,6 @@ export const createChunks = () => {
         geometries.forEach(geometry => paint(geometry, night));
         glows.forEach(mesh => (mesh.visible = night));
       },
-      dispose: () => geometries.forEach(geometry => geometry.dispose()),
     };
   };
 

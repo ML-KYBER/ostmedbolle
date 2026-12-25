@@ -16,17 +16,17 @@ const PROFILE = [
   [0, HEIGHT],
 ];
 
-export const guestSlot = (tower, layout, total) => {
+const slotOf = (tower, layout, total) => {
   const ahead = tower.niches.find(niche => niche.total >= total);
   return (ahead ? layout.slotOf(ahead.index) : layout.topSlot - 1) - 0.5;
 };
 
-export const guestPlinth = (sculpture, layout, slot, materials) => {
-  const { angle, y } = layout.at(slot),
-    lit = createBuilder(),
-    hull = createBuilder(),
-    bun = nicheBun(sculpture),
-    group = new THREE.Group();
+const createPlinth = (sculpture, layout, slot, materials) => {
+  const { angle, y } = layout.at(slot);
+  const lit = createBuilder();
+  const hull = createBuilder();
+  const bun = nicheBun(sculpture);
+  const group = new THREE.Group();
   lathe(lit, vector => vector, PROFILE, 12, TONES.woodLight, hull);
   const geometries = [hull.build(), lit.build()];
   group.name = 'gaest';
@@ -43,4 +43,31 @@ export const guestPlinth = (sculpture, layout, slot, materials) => {
     setNight: night => geometries.forEach(geometry => paint(geometry, night)),
     dispose: () => group.traverse(item => item.geometry?.dispose()),
   };
+};
+
+export const createGuest = (tower, layout, { towerGroup, materials }, wake) => {
+  let plinth = null;
+  let dark = false;
+
+  const setNight = night => {
+    dark = night;
+    plinth?.setNight(night);
+  };
+
+  const set = (sculpture, total) => {
+    if (plinth) {
+      towerGroup.remove(plinth.group);
+      plinth.dispose();
+      plinth = null;
+    }
+    if (!sculpture) return -1;
+    const slot = slotOf(tower, layout, total);
+    plinth = createPlinth(sculpture, layout, slot, materials);
+    plinth.setNight(dark);
+    towerGroup.add(plinth.group);
+    wake();
+    return slot;
+  };
+
+  return { setNight, set };
 };

@@ -1,3 +1,5 @@
+import { randomBetween } from '../assets/js/core/utils.js';
+
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 const BASE_HZ = 330;
 const WIND_MS = 1300;
@@ -5,14 +7,10 @@ const RUMBLE_MS = 170;
 const SITE_FLAG = 'bmo-lyd';
 const IDLE_MS = 1500;
 
-const between = (low, high) => low + Math.random() * (high - low);
-
 const writeFlag = value => {
   try {
     localStorage.setItem(SITE_FLAG, value);
-  } catch (error) {
-    return;
-  }
+  } catch {}
 };
 
 const whenIdle = fn =>
@@ -21,23 +19,24 @@ const whenIdle = fn =>
     : setTimeout(fn, 200);
 
 export const createTowerSound = () => {
-  let engine = null,
-    loading = null,
-    wanted = false,
-    restore = false,
-    windTimer = 0,
-    rumbleTimer = 0,
-    windWanted = false,
-    riding = false,
-    speed = 0,
-    flip = false;
+  let engine = null;
+  let loading = null;
+  let wanted = false;
+  let restore = false;
+  let windTimer = 0;
+  let rumbleTimer = 0;
+  let windWanted = false;
+  let riding = false;
+  let speed = 0;
+  let flip = false;
 
   const awake = () => wanted && engine && engine.live && !document.hidden;
 
   const gust = () => {
     if (!awake()) return;
-    engine.hiss(between(1.4, 2.6), between(380, 720), 0.7, between(0.05, 0.1));
-    if (Math.random() < 0.3) engine.tone('sine', between(620, 760), between(520, 640), 1.1, 0.012);
+    engine.hiss(randomBetween(1.4, 2.6), randomBetween(380, 720), 0.7, randomBetween(0.05, 0.1));
+    if (Math.random() < 0.3)
+      engine.tone('sine', randomBetween(620, 760), randomBetween(520, 640), 1.1, 0.012);
   };
 
   const rumble = () => {
@@ -71,8 +70,8 @@ export const createTowerSound = () => {
 
   const playNote = total => {
     if (!awake()) return;
-    const semitones = SCALE[Math.max(0, Math.min(SCALE.length - 1, Math.round(total * 2)))],
-      hz = BASE_HZ * Math.pow(2, semitones / 12);
+    const semitones = SCALE[Math.max(0, Math.min(SCALE.length - 1, Math.round(total * 2)))];
+    const hz = BASE_HZ * Math.pow(2, semitones / 12);
     engine.tone('triangle', hz, hz * 1.003, 0.6, 0.1);
     engine.tone('sine', hz * 2, hz * 2, 0.35, 0.03, 0.02);
   };

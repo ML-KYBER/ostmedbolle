@@ -1,29 +1,26 @@
 import { DISTRICTS, areaOf } from '../kort/js/places/places.js';
 
-export const REST_OF_DENMARK = 'Resten af Danmark';
-export const WORLD = 'Verden';
-export const PRICE_CLASSES = ['floede', 'ost', 'orange', 'skorpe', 'ukendt'];
+const REST_OF_DENMARK = 'Resten af Danmark';
+const WORLD = 'Verden';
 
 const MIN_RING_RADIUS = 13;
 const RING_GAP = 9;
 const PLANET_SPACING = 4.6;
 const TOUR_LENGTH = 10;
 
-const groupOf = place =>
-  DISTRICTS.includes(place.by) ? place.by : areaOf(place) === 'Udlandet' ? WORLD : REST_OF_DENMARK;
+const groupOf = place => {
+  if (DISTRICTS.includes(place.by)) return place.by;
+  return areaOf(place) === 'Udlandet' ? WORLD : REST_OF_DENMARK;
+};
 
-export const priceClassOf = price =>
-  price == null
-    ? 'ukendt'
-    : price < 30
-      ? 'floede'
-      : price < 40
-        ? 'ost'
-        : price < 50
-          ? 'orange'
-          : 'skorpe';
+const priceClassOf = price => {
+  if (price == null) return 'ukendt';
+  if (price < 30) return 'floede';
+  if (price < 40) return 'ost';
+  return price < 50 ? 'orange' : 'skorpe';
+};
 
-export const radiusOf = score => 0.4 + ((Math.min(6, Math.max(2, score)) - 2) / 4) * 1.0;
+const radiusOf = score => 0.4 + ((Math.min(6, Math.max(2, score)) - 2) / 4) * 1.0;
 
 export const scoreText = score => score.toFixed(1).replace('.', ',');
 
@@ -36,8 +33,8 @@ export const dateText = date =>
 const hashOf = text => [...text].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
 
 const planetOf = (place, ringIndex) => {
-  const visit = place.besog[0],
-    seed = hashOf(place.slug);
+  const visit = place.besog[0];
+  const seed = hashOf(place.slug);
   return {
     slug: place.slug,
     name: place.navn,
@@ -60,24 +57,24 @@ const planetOf = (place, ringIndex) => {
 };
 
 export const buildGalaxy = places => {
-  const scored = places.filter(place => place.besog[0]?.bmo != null),
-    groups = new Map();
+  const scored = places.filter(place => place.besog[0]?.bmo != null);
+  const groups = new Map();
   for (const place of scored) {
     const name = groupOf(place);
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(place);
   }
   const districts = DISTRICTS.filter(name => groups.has(name)).sort(
-      (a, b) => groups.get(b).length - groups.get(a).length || a.localeCompare(b, 'da'),
-    ),
-    order = [...districts, ...[REST_OF_DENMARK, WORLD].filter(name => groups.has(name))],
-    rings = [],
-    planets = [];
+    (a, b) => groups.get(b).length - groups.get(a).length || a.localeCompare(b, 'da'),
+  );
+  const order = [...districts, ...[REST_OF_DENMARK, WORLD].filter(name => groups.has(name))];
+  const rings = [];
+  const planets = [];
   let previous = MIN_RING_RADIUS - RING_GAP;
   order.forEach((name, ringIndex) => {
-    const members = groups.get(name),
-      radius = Math.max(previous + RING_GAP, (members.length * PLANET_SPACING) / (2 * Math.PI)),
-      first = planets.length;
+    const members = groups.get(name);
+    const radius = Math.max(previous + RING_GAP, (members.length * PLANET_SPACING) / (2 * Math.PI));
+    const first = planets.length;
     members.forEach((place, i) => {
       const planet = planetOf(place, ringIndex);
       planet.angle = (i / members.length) * Math.PI * 2 + ringIndex * 0.9;

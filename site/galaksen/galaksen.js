@@ -9,7 +9,7 @@ const byId = id => document.getElementById(id);
 const galaxy = buildGalaxy(steder);
 
 const start = async () => {
-  const view = await import('./galaxy-view.js');
+  const view = await import('./view/galaxy-view.js');
   view.start(galaxy);
 };
 

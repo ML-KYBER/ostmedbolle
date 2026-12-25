@@ -34,29 +34,29 @@ const DOUBLE = ['base', 'top'];
 const colourOf = rgb => new THREE.Color().setRGB(rgb[0], rgb[1], rgb[2]);
 
 export const createBunPool = parent => {
-  const shapes = bunShapes(),
-    materials = {
-      lit: toonMaterial({ vertexColors: true }),
-      bright: toonMaterial({ vertexColors: true, steps: BRIGHT_STEPS }),
-      flat: flatMaterial(),
-      shade: new THREE.MeshBasicMaterial({ color: colourOf(TONES.nicheShade.day) }),
-      ink: inkMaterial(),
-    },
-    meshes = {},
-    hulls = {},
-    counts = {},
-    group = new THREE.Group(),
-    local = new THREE.Matrix4(),
-    world = new THREE.Matrix4(),
-    grown = new THREE.Matrix4(),
-    at = new THREE.Vector3(),
-    size = new THREE.Vector3(),
-    upright = new THREE.Quaternion(),
-    tint = new THREE.Color();
+  const shapes = bunShapes();
+  const materials = {
+    lit: toonMaterial({ vertexColors: true }),
+    bright: toonMaterial({ vertexColors: true, steps: BRIGHT_STEPS }),
+    flat: flatMaterial(),
+    shade: new THREE.MeshBasicMaterial({ color: colourOf(TONES.nicheShade.day) }),
+    ink: inkMaterial(),
+  };
+  const meshes = {};
+  const hulls = {};
+  const counts = {};
+  const group = new THREE.Group();
+  const local = new THREE.Matrix4();
+  const world = new THREE.Matrix4();
+  const grown = new THREE.Matrix4();
+  const at = new THREE.Vector3();
+  const size = new THREE.Vector3();
+  const upright = new THREE.Quaternion();
+  const tint = new THREE.Color();
 
   for (const [shape, kind] of Object.entries(KINDS)) {
-    const capacity = DOUBLE.includes(shape) ? BUNS * 2 : BUNS,
-      mesh = new THREE.InstancedMesh(shapes[shape], materials[kind], capacity);
+    const capacity = DOUBLE.includes(shape) ? BUNS * 2 : BUNS;
+    const mesh = new THREE.InstancedMesh(shapes[shape], materials[kind], capacity);
     mesh.frustumCulled = false;
     mesh.count = 0;
     meshes[shape] = mesh;
@@ -75,8 +75,8 @@ export const createBunPool = parent => {
   parent.add(group);
 
   const put = (shape, matrix, colour) => {
-    const mesh = meshes[shape],
-      slot = counts[shape];
+    const mesh = meshes[shape];
+    const slot = counts[shape];
     if (slot >= mesh.instanceMatrix.count) return;
     mesh.setMatrixAt(slot, matrix);
     if (colour) mesh.setColorAt(slot, tint.setRGB(colour[0], colour[1], colour[2]));
@@ -112,11 +112,5 @@ export const createBunPool = parent => {
     fill,
     setNight: night =>
       materials.shade.color.copy(colourOf(night ? TONES.nicheShade.night : TONES.nicheShade.day)),
-    dispose: () => {
-      parent.remove(group);
-      Object.values(materials).forEach(material => material.dispose());
-      Object.values(meshes).forEach(mesh => mesh.dispose());
-      Object.values(hulls).forEach(mesh => mesh.dispose());
-    },
   };
 };

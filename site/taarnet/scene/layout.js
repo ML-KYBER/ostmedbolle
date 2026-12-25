@@ -2,7 +2,7 @@ export const NICHES_PER_TURN = 16;
 export const RISE_PER_TURN = 4.4;
 export const LANDING_SLOTS = 2;
 
-const SLOT_ANGLE = (Math.PI * 2) / NICHES_PER_TURN;
+export const SLOT_ANGLE = (Math.PI * 2) / NICHES_PER_TURN;
 const SLOT_RISE = RISE_PER_TURN / NICHES_PER_TURN;
 const DOOR_FLAT_UNTIL = 0.5;
 

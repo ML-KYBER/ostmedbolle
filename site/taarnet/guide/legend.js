@@ -3,16 +3,16 @@ import { LEGEND, legendArt } from './legend-art.js';
 const byId = id => document.getElementById(id);
 
 export const createLegend = ({ onChange }) => {
-  const panel = byId('forklaring'),
-    button = byId('forklaring-knap'),
-    list = byId('forklaring-liste');
+  const panel = byId('forklaring');
+  const button = byId('forklaring-knap');
+  const list = byId('forklaring-liste');
 
   list.replaceChildren(
     ...LEGEND.map(([name, title, text]) => {
-      const item = document.createElement('li'),
-        words = document.createElement('div'),
-        head = document.createElement('strong'),
-        body = document.createElement('p');
+      const item = document.createElement('li');
+      const words = document.createElement('div');
+      const head = document.createElement('strong');
+      const body = document.createElement('p');
       head.textContent = title;
       body.textContent = text;
       words.append(head, body);
@@ -42,7 +42,6 @@ export const createLegend = ({ onChange }) => {
     get isOpen() {
       return !panel.hidden;
     },
-    open: () => set(true),
     close: () => set(false),
   };
 };

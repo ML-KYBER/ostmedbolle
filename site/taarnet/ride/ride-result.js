@@ -8,14 +8,14 @@ const make = (tag, className, text) => {
 };
 
 export const createResult = ({ onAgain, onUp, onShare }) => {
-  const box = document.getElementById('resultat'),
-    time = make('p', 'resultat-tid'),
-    record = make('p', 'resultat-rekord'),
-    note = make('p', 'resultat-besked'),
-    row = make('p', 'resultat-knapper'),
-    again = make('button', 'knap', 'Tril ned'),
-    up = make('button', 'knap lys', 'Gå op'),
-    share = make('button', 'knap lys', 'Del');
+  const box = document.getElementById('resultat');
+  const time = make('p', 'resultat-tid');
+  const record = make('p', 'resultat-rekord');
+  const note = make('p', 'resultat-besked');
+  const row = make('p', 'resultat-knapper');
+  const again = make('button', 'knap', 'Tril ned');
+  const up = make('button', 'knap lys', 'Gå op');
+  const share = make('button', 'knap lys', 'Del');
   for (const [button, id] of [
     [again, 'igen'],
     [up, 'op'],
@@ -40,7 +40,6 @@ export const createResult = ({ onAgain, onUp, onShare }) => {
   });
 
   return {
-    element: box,
     show: ({ seconds, best, before }) => {
       note.textContent = '';
       time.textContent = `Du trillede ned på ${secondsText(seconds)} sekunder.`;

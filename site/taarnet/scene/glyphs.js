@@ -30,7 +30,7 @@ const DIGITS = {
       [0.2, 0.1],
       [0.84, 0.1],
     ],
-    corner: 5,
+    corners: [5],
   },
   3: {
     points: [
@@ -44,7 +44,7 @@ const DIGITS = {
       [0.54, 0.09],
       [0.2, 0.22],
     ],
-    corner: 4,
+    corners: [4],
   },
   4: {
     sharp: true,
@@ -66,8 +66,7 @@ const DIGITS = {
       [0.52, 0.09],
       [0.2, 0.22],
     ],
-    corner: 1,
-    corner2: 2,
+    corners: [1, 2],
   },
   6: {
     points: [
@@ -87,19 +86,19 @@ const DIGITS = {
 const STEPS = 5;
 
 const spline = (points, closed) => {
-  const count = points.length,
-    at = i => points[closed ? (i + count) % count : Math.min(count - 1, Math.max(0, i))],
-    out = [];
+  const count = points.length;
+  const at = i => points[closed ? (i + count) % count : Math.min(count - 1, Math.max(0, i))];
+  const out = [];
   for (let i = 0; i < count - (closed ? 0 : 1); i++) {
     const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
     for (let step = 0; step < STEPS; step++) {
-      const t = step / STEPS,
-        blend = k =>
-          0.5 *
-          (2 * p1[k] +
-            (p2[k] - p0[k]) * t +
-            (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t +
-            (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t * t * t);
+      const t = step / STEPS;
+      const blend = k =>
+        0.5 *
+        (2 * p1[k] +
+          (p2[k] - p0[k]) * t +
+          (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t +
+          (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t * t * t);
       out.push([blend(0), blend(1)]);
     }
   }
@@ -114,22 +113,22 @@ const dot = ([x, y], radius) =>
   ]);
 
 const pieces = (points, corners) => {
-  const cuts = [0, ...corners.filter(corner => corner != null), points.length - 1],
-    runs = [];
+  const cuts = [0, ...corners, points.length - 1];
+  const runs = [];
   for (let i = 0; i + 1 < cuts.length; i++) runs.push(points.slice(cuts[i], cuts[i + 1] + 1));
   return runs;
 };
 
+const strokesOf = ({ points, sharp, closed, corners = [] }) => {
+  if (sharp) return points.slice(0, -1).map((point, i) => [point, points[i + 1]]);
+  if (closed) return [spline(points, true)];
+  return pieces(points, corners).map(run => (run.length > 2 ? spline(run, false) : run));
+};
+
 export const digitShapes = (digit, width = 0.2) => {
-  const glyph = DIGITS[digit] ?? DIGITS[0],
-    runs = glyph.sharp
-      ? glyph.points.slice(0, -1).map((point, i) => [point, glyph.points[i + 1]])
-      : glyph.closed
-        ? [spline(glyph.points, true)]
-        : pieces(glyph.points, [glyph.corner, glyph.corner2]).map(run =>
-            run.length > 2 ? spline(run, false) : run,
-          ),
-    shapes = [];
+  const glyph = DIGITS[digit] ?? DIGITS[0];
+  const runs = strokesOf(glyph);
+  const shapes = [];
   for (const run of runs) {
     shapes.push(...ribbon(run, width, Boolean(glyph.closed)));
     if (!glyph.closed) shapes.push(dot(run[0], width / 2), dot(run[run.length - 1], width / 2));

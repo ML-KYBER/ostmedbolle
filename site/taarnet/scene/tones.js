@@ -9,10 +9,9 @@ export const linearOfBytes = rgb => rgb.map(linear);
 const tone = (day, night = day) => ({ day: linearOf(day), night: linearOf(night) });
 
 export const INK = '#2b1d14';
-export const CREAM = '#fff9ee';
-export const PAPER = '#f9f3e8';
-export const CHEESE = '#ffb43f';
-export const ORANGE = '#ff632c';
+const CREAM = '#fff9ee';
+const CHEESE = '#ffb43f';
+const ORANGE = '#ff632c';
 
 export const TONES = {
   ink: tone(INK, '#1b1426'),

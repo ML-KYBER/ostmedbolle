@@ -18,27 +18,27 @@ const CAMERA_FOLLOW = 0.55;
 const WALL_SIDE_MAX = 0.1;
 
 export const createRide = ({ stage, walker, layout, page, closeView, sound, result, still }) => {
-  const course = courseOf(layout),
-    canvas = stage.renderer.domElement,
-    obstacles = createRideObstacles(stage.tower, layout, course),
-    steer = createSteer(canvas),
-    hud = createHud(),
-    status = document.getElementById('status'),
-    listeners = new Set();
-  let active = false,
-    starting = false,
-    cancelled = false,
-    inside = false,
-    cutting = false,
-    physics = null,
-    hat = null,
-    hatLoad = null,
-    hatId = null,
-    frameId = 0,
-    last = 0,
-    spin = 0,
-    bumpedAt = -1,
-    cheerTimer = 0;
+  const course = courseOf(layout);
+  const canvas = stage.renderer.domElement;
+  const obstacles = createRideObstacles(stage.tower, layout, course);
+  const steer = createSteer(canvas);
+  const hud = createHud();
+  const status = document.getElementById('status');
+  const listeners = [];
+  let active = false;
+  let starting = false;
+  let cancelled = false;
+  let inside = false;
+  let cutting = false;
+  let physics = null;
+  let hat = null;
+  let hatLoad = null;
+  let hatId = null;
+  let frameId = 0;
+  let last = 0;
+  let spin = 0;
+  let bumpedAt = -1;
+  let cheerTimer = 0;
 
   const announce = text => (status.textContent = text);
   const tell = () => listeners.forEach(fn => fn(active));
@@ -79,8 +79,8 @@ export const createRide = ({ stage, walker, layout, page, closeView, sound, resu
   const lane = state => {
     stage.walkerAnchor.position.z = WALK_RADIUS - state.across * REACH;
     const since = state.time - bumpedAt;
-    let hop = 0,
-      shake = 0;
+    let hop = 0;
+    let shake = 0;
     if (bumpedAt >= 0 && since < HOP_SECONDS)
       hop = HOP_HEIGHT * Math.sin((Math.PI * since) / HOP_SECONDS);
     if (bumpedAt >= 0 && since < 0.6) shake = Math.sin(since * 40) * 0.06 * Math.exp(-since * 7);
@@ -105,8 +105,8 @@ export const createRide = ({ stage, walker, layout, page, closeView, sound, resu
     if (!active) return;
     const dt = Math.min(0.05, (now - last) / 1000) || 0.016;
     last = now;
-    const events = physics.step(dt, steer.read(dt)),
-      { state } = physics;
+    const events = physics.step(dt, steer.read(dt));
+    const { state } = physics;
     stage.setProgress(state.slot);
     if (state.time >= CUT_AT) enterInside();
     if (inside) {
@@ -216,22 +216,12 @@ export const createRide = ({ stage, walker, layout, page, closeView, sound, resu
     start,
     abort,
     prepare,
-    onChange: fn => (listeners.add(fn), () => listeners.delete(fn)),
+    onChange: listener => listeners.push(listener),
     get active() {
       return active;
     },
     get state() {
       return physics?.state ?? null;
-    },
-    get course() {
-      return course;
-    },
-    dispose: () => {
-      active = false;
-      cancelAnimationFrame(frameId);
-      steer.dispose();
-      obstacles.dispose();
-      hat?.dispose();
     },
   };
 };

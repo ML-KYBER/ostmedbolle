@@ -11,7 +11,7 @@ const FRONT = [0, 0, 1];
 const UP = [0, 1, 0];
 const DOWN = [0, -1, 0];
 
-export const TOP_PROFILE = [
+const TOP_PROFILE = [
   [0.97, 0],
   [1, 0.12],
   [0.94, 0.36],
@@ -88,18 +88,18 @@ const HOLES = [
 const cornerOf = turn => [Math.sin((turn * Math.PI) / 2), Math.cos((turn * Math.PI) / 2)];
 
 const dropAt = (x, z) => {
-  const reach = Math.hypot(x, z),
-    turn = Math.round((Math.atan2(x, z) / Math.PI) * 2 + 4) % 4,
-    tip = SLICE.reach * Math.hypot(SLICE.shares[0], 1 - SLICE.shares[0]),
-    share = Math.min(1, Math.max(0, (reach - SLICE.flat) / (tip - SLICE.flat)));
+  const reach = Math.hypot(x, z);
+  const turn = Math.round((Math.atan2(x, z) / Math.PI) * 2 + 4) % 4;
+  const tip = SLICE.reach * Math.hypot(SLICE.shares[0], 1 - SLICE.shares[0]);
+  const share = Math.min(1, Math.max(0, (reach - SLICE.flat) / (tip - SLICE.flat)));
   return SLICE.droop * SLICE.hang[turn] * Math.pow(share, 1.4);
 };
 
 const sliceOutline = () => {
   const points = [];
   for (let turn = 0; turn < 4; turn++) {
-    const from = cornerOf(turn),
-      to = cornerOf(turn + 1);
+    const from = cornerOf(turn);
+    const to = cornerOf(turn + 1);
     for (const share of SLICE.shares)
       points.push([
         (from[0] + (to[0] - from[0]) * share) * SLICE.reach,
@@ -110,25 +110,25 @@ const sliceOutline = () => {
 };
 
 const slice = holed => {
-  const lit = createBuilder(),
-    hull = createBuilder(),
-    outline = sliceOutline(),
-    count = outline.length,
-    rim = ([x, z], y) => [x, y - dropAt(x, z), z],
-    core = ([x, z], y) => {
-      const reach = Math.hypot(x, z);
-      return [(x / reach) * SLICE.inner, y, (z / reach) * SLICE.inner];
-    },
-    lean = ([x, z], y) => {
-      const reach = Math.hypot(x, z);
-      return [x / reach, y, z / reach];
-    };
+  const lit = createBuilder();
+  const hull = createBuilder();
+  const outline = sliceOutline();
+  const count = outline.length;
+  const rim = ([x, z], y) => [x, y - dropAt(x, z), z];
+  const core = ([x, z], y) => {
+    const reach = Math.hypot(x, z);
+    return [(x / reach) * SLICE.inner, y, (z / reach) * SLICE.inner];
+  };
+  const lean = ([x, z], y) => {
+    const reach = Math.hypot(x, z);
+    return [x / reach, y, z / reach];
+  };
   for (let i = 0; i < count; i++) {
-    const a = outline[i],
-      b = outline[(i + 1) % count],
-      out = [a[0] + b[0], 0, a[1] + b[1]],
-      top = [core(a, 1), rim(a, 1), rim(b, 1), core(b, 1)],
-      side = [rim(a, 0), rim(b, 0), rim(b, 1), rim(a, 1)];
+    const a = outline[i];
+    const b = outline[(i + 1) % count];
+    const out = [a[0] + b[0], 0, a[1] + b[1]];
+    const top = [core(a, 1), rim(a, 1), rim(b, 1), core(b, 1)];
+    const side = [rim(a, 0), rim(b, 0), rim(b, 1), rim(a, 1)];
     lit.fan(top, WHITE, UP);
     lit.fan(side, WHITE, out);
     hull.fan([core(a, 0), rim(a, 0), rim(b, 0), core(b, 0)], WHITE, DOWN, [
@@ -152,22 +152,22 @@ const slice = holed => {
 };
 
 const tag = () => {
-  const flat = createBuilder(),
-    ink = tone('#2b1d14'),
-    paper = tone('#fff9ee'),
-    label = inset => [
-      [0.012 + inset, -0.085 - inset],
-      [0.062 - inset, -0.07 - inset],
-      [0.092 - inset, -0.1 - inset * 0.4],
-      [0.074 - inset, -0.2 + inset],
-      [-0.012 + inset, -0.18 + inset],
-    ],
-    shape = (points, z, colour) =>
-      flat.fan(
-        points.map(([x, y]) => [x, y, z]),
-        colour,
-        FRONT,
-      );
+  const flat = createBuilder();
+  const ink = tone('#2b1d14');
+  const paper = tone('#fff9ee');
+  const label = inset => [
+    [0.012 + inset, -0.085 - inset],
+    [0.062 - inset, -0.07 - inset],
+    [0.092 - inset, -0.1 - inset * 0.4],
+    [0.074 - inset, -0.2 + inset],
+    [-0.012 + inset, -0.18 + inset],
+  ];
+  const shape = (points, z, colour) =>
+    flat.fan(
+      points.map(([x, y]) => [x, y, z]),
+      colour,
+      FRONT,
+    );
   shape(
     [
       [-0.006, 0],
@@ -185,13 +185,13 @@ const tag = () => {
 };
 
 const flag = () => {
-  const flat = createBuilder(),
-    shape = (points, z, colour) =>
-      flat.fan(
-        points.map(([x, y]) => [x, y, z]),
-        colour,
-        FRONT,
-      );
+  const flat = createBuilder();
+  const shape = (points, z, colour) =>
+    flat.fan(
+      points.map(([x, y]) => [x, y, z]),
+      colour,
+      FRONT,
+    );
   shape(
     [
       [-0.011, 0],

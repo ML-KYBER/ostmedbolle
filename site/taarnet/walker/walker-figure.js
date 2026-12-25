@@ -1,7 +1,8 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { imageOf } from './figure-image.js';
 import { FIGURE } from './walker-atlas.js';
 
-export const HAT_IDS = [
+const HAT_IDS = [
   'fest',
   'bager',
   'nisse',
@@ -22,48 +23,39 @@ const ORDER = 20;
 
 export const readHat = () => {
   try {
-    const id = localStorage.getItem('bmo-hat'),
-      mine = ['bmo-hatte', 'bmo-hatte-hav'].flatMap(key => {
-        const list = JSON.parse(localStorage.getItem(key));
-        return Array.isArray(list) ? list : [];
-      });
+    const id = localStorage.getItem('bmo-hat');
+    const mine = ['bmo-hatte', 'bmo-hatte-hav'].flatMap(key => {
+      const list = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(list) ? list : [];
+    });
     return HAT_IDS.includes(id) && mine.includes(id) ? id : null;
-  } catch (error) {
+  } catch {
     return null;
   }
 };
 
-const loadImage = source =>
-  new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
-  });
-
 export const createFigure = (anchor, camera, canvasEl) => {
-  const { cell, region, feet, frames, hats } = FIGURE,
-    holder = new THREE.Group(),
-    geometry = new THREE.PlaneGeometry(cell * UNIT, region * UNIT),
-    material = new THREE.MeshBasicMaterial({
-      transparent: true,
-      side: THREE.DoubleSide,
-      depthTest: false,
-      depthWrite: false,
-      toneMapped: false,
-      premultipliedAlpha: true,
-    }),
-    mesh = new THREE.Mesh(geometry, material);
-  let text = '',
-    image = null,
-    canvas = null,
-    texture = null,
-    scale = 0,
-    requested = 0,
-    bakes = 0,
-    hat = null,
-    current = 'staa',
-    disposed = false;
+  const { cell, region, feet, frames, hats } = FIGURE;
+  const holder = new THREE.Group();
+  const geometry = new THREE.PlaneGeometry(cell * UNIT, region * UNIT);
+  const material = new THREE.MeshBasicMaterial({
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+    premultipliedAlpha: true,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  let text = '';
+  let image = null;
+  let canvas = null;
+  let texture = null;
+  let scale = 0;
+  let requested = 0;
+  let bakes = 0;
+  let hat = null;
+  let current = 'staa';
 
   mesh.position.set(0, (region / 2 - (region - feet[1])) * UNIT, 0);
   mesh.renderOrder = ORDER;
@@ -71,16 +63,16 @@ export const createFigure = (anchor, camera, canvasEl) => {
   anchor.add(holder);
 
   const wanted = () => {
-    const a = new THREE.Vector3(0, 0, anchor.position.z).project(camera),
-      b = new THREE.Vector3(1, 0, anchor.position.z).project(camera),
-      cssPixels = Math.abs(b.x - a.x) * 0.5 * (canvasEl.clientWidth || innerWidth),
-      pixels = Math.min(devicePixelRatio || 1, 3) * cssPixels * UNIT;
+    const a = new THREE.Vector3(0, 0, anchor.position.z).project(camera);
+    const b = new THREE.Vector3(1, 0, anchor.position.z).project(camera);
+    const cssPixels = Math.abs(b.x - a.x) * 0.5 * (canvasEl.clientWidth || innerWidth);
+    const pixels = Math.min(devicePixelRatio || 1, 3) * cssPixels * UNIT;
     return Math.min(MAX_SCALE, MAX_WIDTH / FIGURE.width, Math.max(0.8, pixels * 1.05));
   };
 
   const paintHat = (ctx, at, name) => {
-    const piece = hats[hat],
-      [mx, my, turn] = frames[name].mount;
+    const piece = hats[hat];
+    const [mx, my, turn] = frames[name].mount;
     ctx.save();
     ctx.translate(at.x + mx * scale, at.y + my * scale);
     ctx.rotate((turn * Math.PI) / 180);
@@ -120,16 +112,11 @@ export const createFigure = (anchor, camera, canvasEl) => {
     const next = wanted();
     if (!text || (texture && Math.abs(next - requested) / requested < 0.25)) return;
     requested = next;
-    const mine = ++bakes,
-      width = Math.ceil(FIGURE.width * next),
-      height = Math.ceil(FIGURE.height * next),
-      loaded = await loadImage(
-        text.replace(
-          /<svg([^>]*?)\swidth="[^"]*"\sheight="[^"]*"/,
-          `<svg$1 width="${width}" height="${height}"`,
-        ),
-      );
-    if (disposed || mine !== bakes) return;
+    const mine = ++bakes;
+    const width = Math.ceil(FIGURE.width * next);
+    const height = Math.ceil(FIGURE.height * next);
+    const loaded = await imageOf(text, width, height);
+    if (mine !== bakes) return;
     scale = next;
     image = loaded;
     canvas = document.createElement('canvas');
@@ -156,12 +143,7 @@ export const createFigure = (anchor, camera, canvasEl) => {
 
   return {
     ready,
-    holder,
     mesh,
-    unit: UNIT,
-    get frame() {
-      return current;
-    },
     show,
     rebake: () => (text ? bake() : ready),
     setHat: id => {
@@ -184,9 +166,9 @@ export const createFigure = (anchor, camera, canvasEl) => {
       material.opacity = opacity;
     },
     picture: (name = 'staa', pixels = 512) => {
-      const frame = frames[name],
-        out = document.createElement('canvas'),
-        k = pixels / region;
+      const frame = frames[name];
+      const out = document.createElement('canvas');
+      const k = pixels / region;
       out.width = Math.round(cell * k);
       out.height = pixels;
       if (canvas)
@@ -204,13 +186,6 @@ export const createFigure = (anchor, camera, canvasEl) => {
             out.height,
           );
       return out;
-    },
-    dispose: () => {
-      disposed = true;
-      anchor.remove(holder);
-      geometry.dispose();
-      material.dispose();
-      texture?.dispose();
     },
   };
 };

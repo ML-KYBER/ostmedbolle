@@ -26,16 +26,16 @@ transformed += uFly * (ripple * 0.5 - 0.5) * ${FOLD} * cloth * inside;
 `;
 
 export const createWind = (group, layout) => {
-  const turn = Math.floor((layout.topSlot + NICHES_PER_TURN) / NICHES_PER_TURN),
-    mesh = group.children.find(child => child.name === `flat-${turn}`);
-  if (!mesh) return { active: () => false, set: () => {}, dispose: () => {} };
-  const { angle, y } = layout.at(layout.topSlot),
-    deck = y + DRUM_HEIGHT,
-    side = [Math.cos(angle), 0, -Math.sin(angle)],
-    foot = polar(0.25, angle, deck),
-    pole = foot.map((value, k) => value + side[k] * PENNANT.aside),
-    time = { value: 0 },
-    material = mesh.material.clone();
+  const turn = Math.floor((layout.topSlot + NICHES_PER_TURN) / NICHES_PER_TURN);
+  const mesh = group.children.find(child => child.name === `flat-${turn}`);
+  if (!mesh) return { active: () => false, set: () => {} };
+  const { angle, y } = layout.at(layout.topSlot);
+  const deck = y + DRUM_HEIGHT;
+  const side = [Math.cos(angle), 0, -Math.sin(angle)];
+  const foot = polar(0.25, angle, deck);
+  const pole = foot.map((value, k) => value + side[k] * PENNANT.aside);
+  const time = { value: 0 };
+  const material = mesh.material.clone();
   material.onBeforeCompile = shader => {
     shader.uniforms.uTime = time;
     shader.uniforms.uPole = { value: new THREE.Vector3(...pole) };
@@ -52,6 +52,5 @@ export const createWind = (group, layout) => {
     set: seconds => {
       time.value = seconds;
     },
-    dispose: () => material.dispose(),
   };
 };

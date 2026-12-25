@@ -1,7 +1,7 @@
-import { NICHES_PER_TURN } from './layout.js';
+import { SLOT_ANGLE } from './layout.js';
 import { WALK_RADIUS, polar } from './measures.js';
 
-export const OUTSIDE = { fov: 16, pitch: (13 * Math.PI) / 180, tallView: 11, wideView: 7.8 };
+const OUTSIDE = { fov: 16, pitch: (13 * Math.PI) / 180, tallView: 11, wideView: 7.8 };
 export const INSIDE = {
   fov: 70,
   tallFov: 90,
@@ -14,7 +14,7 @@ export const INSIDE = {
   aimLift: 0.5,
 };
 
-export const CLOSE = {
+const CLOSE = {
   bunUnits: 0.51,
   minBun: 96,
   share: 0.19,
@@ -25,42 +25,38 @@ export const CLOSE = {
   lowBelow: 520,
 };
 
-const SLOT_ANGLE = (Math.PI * 2) / NICHES_PER_TURN;
-
 const closeFrame = (width, height) => {
-  const { top, margin, lowest } = height < CLOSE.lowBelow ? CLOSE.low : CLOSE.tall,
-    wanted = Math.max(CLOSE.minBun, CLOSE.share * Math.min(width, height)) / CLOSE.bunUnits,
-    room = height * lowest - top - margin,
-    unit = Math.min(wanted, room / (CLOSE.above + CLOSE.ground)),
-    centre = (top + height * lowest) / 2,
-    feet = centre + ((CLOSE.above - CLOSE.ground) / 2) * unit;
+  const { top, margin, lowest } = height < CLOSE.lowBelow ? CLOSE.low : CLOSE.tall;
+  const wanted = Math.max(CLOSE.minBun, CLOSE.share * Math.min(width, height)) / CLOSE.bunUnits;
+  const room = height * lowest - top - margin;
+  const unit = Math.min(wanted, room / (CLOSE.above + CLOSE.ground));
+  const centre = (top + height * lowest) / 2;
+  const feet = centre + ((CLOSE.above - CLOSE.ground) / 2) * unit;
   return { view: height / unit, feet: feet / height };
 };
 
 export const createRig = camera => {
-  let width = 1,
-    height = 1,
-    inside = false,
-    far = { view: OUTSIDE.tallView, feet: 0.6 },
-    view = OUTSIDE.tallView,
-    feet = 0.6,
-    zoom = 0,
-    rise = { behind: 0, ahead: 0 },
-    drift = { across: 0, up: 0 };
+  let width = 1;
+  let height = 1;
+  let inside = false;
+  let far = { view: OUTSIDE.tallView, feet: 0.6 };
+  let zoom = 0;
+  let rise = { behind: 0, ahead: 0 };
+  let drift = { across: 0, up: 0 };
 
   const outside = () => {
     const aspect = width / height;
-    const farView = Math.min(OUTSIDE.tallView, Math.max(OUTSIDE.wideView, 5.1 / aspect)),
-      farFeet = aspect < 0.8 ? 0.6 : 0.62,
-      near = closeFrame(width, height);
-    view = farView * Math.pow(near.view / farView, zoom);
-    feet = farFeet + (near.feet - farFeet) * zoom;
+    const farView = Math.min(OUTSIDE.tallView, Math.max(OUTSIDE.wideView, 5.1 / aspect));
+    const farFeet = aspect < 0.8 ? 0.6 : 0.62;
+    const near = closeFrame(width, height);
+    const view = farView * Math.pow(near.view / farView, zoom);
+    const feet = farFeet + (near.feet - farFeet) * zoom;
     far = { view: farView, feet: farFeet };
-    const up = [0, Math.cos(OUTSIDE.pitch), -Math.sin(OUTSIDE.pitch)],
-      back = [0, Math.sin(OUTSIDE.pitch), Math.cos(OUTSIDE.pitch)],
-      lift = (feet - 0.5) * view,
-      centre = [0, up[1] * lift, WALK_RADIUS + up[2] * lift],
-      distance = view / (2 * Math.tan((OUTSIDE.fov * Math.PI) / 360));
+    const up = [0, Math.cos(OUTSIDE.pitch), -Math.sin(OUTSIDE.pitch)];
+    const back = [0, Math.sin(OUTSIDE.pitch), Math.cos(OUTSIDE.pitch)];
+    const lift = (feet - 0.5) * view;
+    const centre = [0, up[1] * lift, WALK_RADIUS + up[2] * lift];
+    const distance = view / (2 * Math.tan((OUTSIDE.fov * Math.PI) / 360));
     camera.fov = OUTSIDE.fov;
     camera.near = Math.max(1, distance - 16);
     camera.far = distance + 240;
@@ -75,15 +71,15 @@ export const createRig = camera => {
 
   const chase = () => {
     const eye = polar(
-        INSIDE.radius + drift.across,
-        INSIDE.behind * SLOT_ANGLE,
-        rise.behind + INSIDE.eye + drift.up,
-      ),
-      aim = polar(
-        INSIDE.aimRadius + drift.across,
-        INSIDE.ahead * SLOT_ANGLE,
-        rise.ahead + INSIDE.aimLift,
-      );
+      INSIDE.radius + drift.across,
+      INSIDE.behind * SLOT_ANGLE,
+      rise.behind + INSIDE.eye + drift.up,
+    );
+    const aim = polar(
+      INSIDE.aimRadius + drift.across,
+      INSIDE.ahead * SLOT_ANGLE,
+      rise.ahead + INSIDE.aimLift,
+    );
     camera.fov = Math.min(
       INSIDE.tallFov,
       Math.max(INSIDE.fov, (Math.atan(Math.tan(INSIDE.across) / (width / height)) * 360) / Math.PI),
@@ -125,20 +121,11 @@ export const createRig = camera => {
       drift = { across, up };
       if (inside) apply();
     },
-    get zoom() {
-      return zoom;
-    },
     get far() {
       return far;
     },
     get inside() {
       return inside;
-    },
-    get view() {
-      return view;
-    },
-    get feet() {
-      return feet;
     },
     get size() {
       return { width, height };

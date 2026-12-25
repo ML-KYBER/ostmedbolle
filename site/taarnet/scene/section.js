@@ -15,14 +15,32 @@ const GROUND_REACH = 80;
 const ARC_STEPS = 28;
 
 export const buildSection = layout => {
-  const flat = createBuilder(),
-    top = layout.at(layout.topSlot).y + PARAPET_HEIGHT,
-    inner = RAMP_RADIUS,
-    outer = RAMP_RADIUS + WALL_THICKNESS,
-    upright = (x0, x1, y0, y1, tone, z = 0) =>
-      flat.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], tone, FRONT),
-    ground = (x0, x1, z0, z1, y, tone) =>
-      flat.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], tone, UP);
+  const flat = createBuilder();
+  const top = layout.at(layout.topSlot).y + PARAPET_HEIGHT;
+  const inner = RAMP_RADIUS;
+  const outer = RAMP_RADIUS + WALL_THICKNESS;
+  const upright = (x0, x1, y0, y1, tone, z = 0) =>
+    flat.fan(
+      [
+        [x0, y0, z],
+        [x1, y0, z],
+        [x1, y1, z],
+        [x0, y1, z],
+      ],
+      tone,
+      FRONT,
+    );
+  const ground = (x0, x1, z0, z1, y, tone) =>
+    flat.fan(
+      [
+        [x0, y, z0],
+        [x1, y, z0],
+        [x1, y, z1],
+        [x0, y, z1],
+      ],
+      tone,
+      UP,
+    );
 
   ground(-GROUND_REACH, GROUND_REACH, 0, GROUND_REACH, -0.006, TONES.pavement);
   for (const [z, width] of [
@@ -40,9 +58,9 @@ export const buildSection = layout => {
     UP,
   );
   for (const side of [-1, 1]) {
-    const near = side * inner,
-      far = side * outer,
-      line = LINE * 1.1 * side;
+    const near = side * inner;
+    const far = side * outer;
+    const line = LINE * 1.1 * side;
     ground(far, side * GROUND_REACH, 0, 0.07, -0.002, TONES.kerb);
     upright(near, far, 0, top, TONES.section);
     upright(near, near + line, 0, top, TONES.ink, 0.002);
@@ -61,10 +79,10 @@ export const buildSection = layout => {
     }
   }
   for (let i = 0; i < ARC_STEPS; i++) {
-    const a0 = -Math.PI / 2 + (i / ARC_STEPS) * Math.PI,
-      a1 = -Math.PI / 2 + ((i + 1) / ARC_STEPS) * Math.PI,
-      ring = (r0, r1, y, tone) =>
-        flat.quad(polar(r0, a0, y), polar(r1, a0, y), polar(r1, a1, y), polar(r0, a1, y), tone, UP);
+    const a0 = -Math.PI / 2 + (i / ARC_STEPS) * Math.PI;
+    const a1 = -Math.PI / 2 + ((i + 1) / ARC_STEPS) * Math.PI;
+    const ring = (r0, r1, y, tone) =>
+      flat.fan([polar(r0, a0, y), polar(r1, a0, y), polar(r1, a1, y), polar(r0, a1, y)], tone, UP);
     ring(inner, outer, 0.002, TONES.section);
     ring(inner, inner + LINE, 0.004, TONES.ink);
     ring(outer - LINE, outer, 0.004, TONES.ink);

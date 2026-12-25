@@ -10,14 +10,11 @@ const WHEEL_SLOT_PIXELS = 0.9;
 const KEY_STEPS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
 const SKIP = 'input, textarea, select, [contenteditable], .sm, dialog, [role="dialog"]';
 
-export const createInput = (canvas, { measure, locked, on }) => {
-  let drag = null,
-    wheel = null;
+export const createInput = (canvas, { slotPixels, locked, on }) => {
+  let drag = null;
+  let wheel = null;
 
-  const toSlots = (dx, dy) => {
-    const { slotPixels } = measure();
-    return (-dx + dy * VERTICAL_GAIN) / slotPixels;
-  };
+  const toSlots = (dx, dy) => (-dx + dy * VERTICAL_GAIN) / slotPixels();
 
   const velocity = samples => {
     const last = samples[samples.length - 1];
@@ -40,7 +37,7 @@ export const createInput = (canvas, { measure, locked, on }) => {
     };
     try {
       canvas.setPointerCapture(event.pointerId);
-    } catch (error) {
+    } catch {
       drag.loose = true;
     }
     canvas.style.cursor = 'grabbing';
@@ -49,9 +46,9 @@ export const createInput = (canvas, { measure, locked, on }) => {
 
   const move = event => {
     if (!drag || event.pointerId !== drag.id) return;
-    const dx = event.clientX - drag.x,
-      dy = event.clientY - drag.y,
-      slots = toSlots(dx, dy);
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    const slots = toSlots(dx, dy);
     drag.far = Math.max(drag.far, Math.hypot(dx, dy));
     drag.samples.push({ time: performance.now(), slots });
     if (drag.samples.length > 12) drag.samples.shift();
@@ -60,12 +57,10 @@ export const createInput = (canvas, { measure, locked, on }) => {
 
   const up = event => {
     if (!drag || event.pointerId !== drag.id) return;
-    const made = drag,
-      rect = canvas.getBoundingClientRect(),
-      tap =
-        event.type === 'pointerup' &&
-        performance.now() - made.time < TAP_MS &&
-        made.far < TAP_PIXELS;
+    const made = drag;
+    const rect = canvas.getBoundingClientRect();
+    const tap =
+      event.type === 'pointerup' && performance.now() - made.time < TAP_MS && made.far < TAP_PIXELS;
     drag = null;
     canvas.style.cursor = 'grab';
     if (!made.loose && canvas.hasPointerCapture(event.pointerId))
@@ -77,15 +72,15 @@ export const createInput = (canvas, { measure, locked, on }) => {
   const wheelEnd = () => {
     const made = wheel;
     wheel = null;
-    if (made && made.glide) on.release(made.speed);
+    if (made?.glide) on.release(made.speed);
   };
 
   const onWheel = event => {
     event.preventDefault();
     if (locked()) return;
-    const now = performance.now(),
-      amount = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY,
-      sideways = event.deltaMode === 1 ? event.deltaX * 33 : event.deltaX;
+    const now = performance.now();
+    const amount = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
+    const sideways = event.deltaMode === 1 ? event.deltaX * 33 : event.deltaX;
     if (!wheel) {
       const notch =
         event.deltaMode === 1 ||
@@ -98,7 +93,7 @@ export const createInput = (canvas, { measure, locked, on }) => {
     clearTimeout(wheel.timer);
     wheel.timer = setTimeout(wheelEnd, WHEEL_GAP_MS);
     if (wheel.glide) {
-      const slots = (amount + sideways) / (measure().slotPixels * WHEEL_SLOT_PIXELS);
+      const slots = (amount + sideways) / (slotPixels() * WHEEL_SLOT_PIXELS);
       wheel.speed += (slots / Math.max(0.008, gap / 1000) - wheel.speed) * 0.3;
       on.nudge(slots);
     } else if (now - wheel.step > NOTCH_GAP_MS && amount + sideways !== 0) {
@@ -134,17 +129,6 @@ export const createInput = (canvas, { measure, locked, on }) => {
       clearTimeout(wheel?.timer);
       wheel = null;
       canvas.style.cursor = 'grab';
-    },
-    dispose: () => {
-      clearTimeout(wheel?.timer);
-      canvas.removeEventListener('pointerdown', down);
-      canvas.removeEventListener('pointermove', move);
-      canvas.removeEventListener('pointerup', up);
-      canvas.removeEventListener('pointercancel', up);
-      canvas.removeEventListener('wheel', onWheel);
-      removeEventListener('keydown', key);
-      canvas.style.cursor = '';
-      canvas.style.touchAction = '';
     },
   };
 };

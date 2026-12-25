@@ -6,6 +6,7 @@ const INK = '#2b1d14';
 const PAPER = '#fff9ee';
 const CHEESE = '#ffb43f';
 const FIGURE_PIXELS = 640;
+const STICKER = { x: 470, y: 880, width: 540, height: 330, tilt: (-3 * Math.PI) / 180 };
 
 const fontsReady = () =>
   Promise.all([
@@ -13,69 +14,79 @@ const fontsReady = () =>
     document.fonts.load('700 36px "DM Sans"'),
   ]).catch(() => {});
 
-const sticker = (g, x, y, w, h, tilt, fill) => {
+const PALETTES = {
+  day: { clear: 'rgba(249,243,232,0)', veil: 'rgba(249,243,232,0.94)', text: INK, edge: PAPER },
+  night: { clear: 'rgba(23,34,71,0)', veil: 'rgba(23,34,71,0.94)', text: PAPER, edge: '#172247' },
+};
+
+const drawVeil = (g, { clear, veil }) => {
+  const fade = g.createLinearGradient(0, HEIGHT * 0.55, 0, HEIGHT);
+  fade.addColorStop(0, clear);
+  fade.addColorStop(0.7, veil);
+  g.fillStyle = fade;
+  g.fillRect(0, HEIGHT * 0.55, WIDTH, HEIGHT * 0.45);
+};
+
+const drawTitle = (g, { text, edge }) => {
+  g.fillStyle = text;
+  g.font = '400 132px "Caveat Brush"';
+  g.textAlign = 'left';
+  g.lineJoin = 'round';
+  g.lineWidth = 16;
+  g.strokeStyle = edge;
+  g.strokeText('Bolletårnet', 60, 150);
+  g.fillText('Bolletårnet', 60, 150);
+};
+
+const drawSticker = g => {
+  const { x, y, width, height, tilt } = STICKER;
+  const plate = shift => {
+    g.beginPath();
+    g.roundRect(-width / 2 + shift, -height / 2 + shift, width, height, 44);
+    g.fill();
+  };
   g.save();
-  g.translate(x + w / 2, y + h / 2);
+  g.translate(x + width / 2, y + height / 2);
   g.rotate(tilt);
   g.fillStyle = INK;
-  g.beginPath();
-  g.roundRect(-w / 2 + 14, -h / 2 + 14, w, h, 44);
-  g.fill();
-  g.fillStyle = fill;
-  g.beginPath();
-  g.roundRect(-w / 2, -h / 2, w, h, 44);
-  g.fill();
+  plate(14);
+  g.fillStyle = CHEESE;
+  plate(0);
   g.lineWidth = 8;
   g.strokeStyle = INK;
   g.stroke();
   g.restore();
 };
 
-const centred = (g, text, x, y) => {
+const drawTime = (g, seconds) => {
+  g.save();
+  g.translate(STICKER.x + STICKER.width / 2, STICKER.y + STICKER.height / 2);
+  g.rotate(STICKER.tilt);
+  g.fillStyle = INK;
   g.textAlign = 'center';
-  g.fillText(text, x, y);
+  g.font = '700 40px "DM Sans"';
+  g.fillText('Jeg trillede ned på', 0, -80);
+  g.font = '400 190px "Caveat Brush"';
+  g.fillText(`${secondsText(seconds)} s`, 0, 70);
+  g.font = '700 34px "DM Sans"';
+  g.fillText('ostmedbolle.dk/taarnet', 0, 135);
+  g.restore();
 };
 
 export const makeSharePicture = async ({ stage, walker, seconds, night }) => {
   await fontsReady();
-  const shot = stage.capture(WIDTH, HEIGHT, stage.top),
-    canvas = document.createElement('canvas'),
-    g = canvas.getContext('2d');
+  const palette = night ? PALETTES.night : PALETTES.day;
+  const tower = stage.capture(WIDTH, HEIGHT);
+  const canvas = document.createElement('canvas');
+  const g = canvas.getContext('2d');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
-  g.drawImage(shot, 0, 0);
-
-  const fade = g.createLinearGradient(0, HEIGHT * 0.55, 0, HEIGHT);
-  fade.addColorStop(0, night ? 'rgba(23,34,71,0)' : 'rgba(249,243,232,0)');
-  fade.addColorStop(0.7, night ? 'rgba(23,34,71,0.94)' : 'rgba(249,243,232,0.94)');
-  g.fillStyle = fade;
-  g.fillRect(0, HEIGHT * 0.55, WIDTH, HEIGHT * 0.45);
-
-  g.fillStyle = night ? PAPER : INK;
-  g.font = '400 132px "Caveat Brush"';
-  g.textAlign = 'left';
-  g.lineJoin = 'round';
-  g.lineWidth = 16;
-  g.strokeStyle = night ? '#172247' : PAPER;
-  g.strokeText('Bolletårnet', 60, 150);
-  g.fillText('Bolletårnet', 60, 150);
-
-  const figure = walker.figure.picture('jubel', FIGURE_PIXELS);
-  g.drawImage(figure, 40, HEIGHT - FIGURE_PIXELS - 70);
-
-  sticker(g, 470, 880, 540, 330, (-3 * Math.PI) / 180, CHEESE);
-  g.save();
-  g.translate(740, 1045);
-  g.rotate((-3 * Math.PI) / 180);
-  g.fillStyle = INK;
-  g.font = '700 40px "DM Sans"';
-  centred(g, 'Jeg trillede ned på', 0, -80);
-  g.font = '400 190px "Caveat Brush"';
-  centred(g, `${secondsText(seconds)} s`, 0, 70);
-  g.font = '700 34px "DM Sans"';
-  centred(g, 'ostmedbolle.dk/taarnet', 0, 135);
-  g.restore();
-
+  g.drawImage(tower, 0, 0);
+  drawVeil(g, palette);
+  drawTitle(g, palette);
+  g.drawImage(walker.figure.picture('jubel', FIGURE_PIXELS), 40, HEIGHT - FIGURE_PIXELS - 70);
+  drawSticker(g);
+  drawTime(g, seconds);
   return new Promise((resolve, reject) =>
     canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('picture'))), 'image/png'),
   );

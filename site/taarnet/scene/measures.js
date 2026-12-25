@@ -24,10 +24,12 @@ export const TALL_WINDOW = { half: 0.46, sill: 0.35, straight: 1.7 };
 export const DOOR = { slot: -5.4, half: 0.52, sill: 0, straight: 0.9 };
 
 export const PLATFORM_SLOTS = 10;
-export const OPENING_SLOTS = 6;
 export const DRUM_HEIGHT = 1.95;
 export const PLINTH_HEIGHT = 0.5;
 export const TOP_BUN_HEIGHT = DRUM_HEIGHT + PLINTH_HEIGHT;
 export const TOP_BUN_SCALE = 1.7;
 
 export const polar = (radius, angle, y) => [radius * Math.sin(angle), y, radius * Math.cos(angle)];
+export const outward = angle => [Math.sin(angle), 0, Math.cos(angle)];
+export const inward = angle => [-Math.sin(angle), 0, -Math.cos(angle)];
+export const along = angle => [Math.cos(angle), 0, -Math.sin(angle)];
