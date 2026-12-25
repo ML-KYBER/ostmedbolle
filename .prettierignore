@@ -15,6 +15,7 @@ site/kort/stationer.js
 site/kort/steder.js
 site/kort/stil.js
 site/taarnet/walker/walker-atlas.js
+studio/public/assets/map/stil.js
 tests/fixtures/
 
 *.html

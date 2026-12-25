@@ -1,4 +1,13 @@
-import { footer, gamePanel, hero, playButton, query, root, songButton, songPanel } from '../core/dom.js';
+import {
+  footer,
+  gamePanel,
+  hero,
+  playButton,
+  query,
+  root,
+  songButton,
+  songPanel,
+} from '../core/dom.js';
 import { state } from '../core/state.js';
 import { reducedMotion } from '../core/config.js';
 import { flySign } from '../page/sign.js';

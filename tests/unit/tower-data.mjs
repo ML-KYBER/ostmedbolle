@@ -1,5 +1,10 @@
 import { steder } from '../../site/kort/steder.js';
-import { LANDING_SLOTS, NICHES_PER_TURN, RISE_PER_TURN, layoutTower } from '../../site/taarnet/scene/layout.js';
+import {
+  LANDING_SLOTS,
+  NICHES_PER_TURN,
+  RISE_PER_TURN,
+  layoutTower,
+} from '../../site/taarnet/scene/layout.js';
 import { CHEESE_KINDS, towerFrom } from '../../site/taarnet/tower-data.js';
 
 let ok = 0;

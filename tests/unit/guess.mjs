@@ -1,4 +1,20 @@
-import { ARROWS, CLUE_KEYS, SHARE_URL, activeStreak, answerFor, bearingIndex, candidatesOf, compareGuess, dayNumber, finishGame, formatCountdown, restoreGame, secondsToMidnight, shareText, statsLine } from '../../site/kort/js/guess/guess-logic.js';
+import {
+  ARROWS,
+  CLUE_KEYS,
+  SHARE_URL,
+  activeStreak,
+  answerFor,
+  bearingIndex,
+  candidatesOf,
+  compareGuess,
+  dayNumber,
+  finishGame,
+  formatCountdown,
+  restoreGame,
+  secondsToMidnight,
+  shareText,
+  statsLine,
+} from '../../site/kort/js/guess/guess-logic.js';
 import { steder } from '../../site/kort/steder.js';
 
 let ok = 0,

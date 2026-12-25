@@ -84,15 +84,19 @@ async function startServer() {
       fs.rmSync(data, { recursive: true, force: true });
     },
   };
-  server.token = execFileSync('php', [path.join(root, 'tests/support/studio-session.php'), 'Test A'], {
-    env: {
-      ...process.env,
-      STUDIO_TEST: '1',
-      STUDIO_DATA: data,
-      STUDIO_APP: path.join(build, 'app'),
+  server.token = execFileSync(
+    'php',
+    [path.join(root, 'tests/support/studio-session.php'), 'Test A'],
+    {
+      env: {
+        ...process.env,
+        STUDIO_TEST: '1',
+        STUDIO_DATA: data,
+        STUDIO_APP: path.join(build, 'app'),
+      },
+      encoding: 'utf8',
     },
-    encoding: 'utf8',
-  }).trim();
+  ).trim();
   return server;
 }
 
@@ -409,7 +413,9 @@ async function suite(label, browser, server, viewport, real) {
     );
     check(
       `${label}: state.pending set`,
-      await page.evaluate(async () => (await import('/assets/js/core/state.js')).state.pending === 2),
+      await page.evaluate(
+        async () => (await import('/assets/js/core/state.js')).state.pending === 2,
+      ),
     );
     await page.evaluate(async () =>
       (await import('/assets/js/core/state.js')).update({ checks: { ok: 6, total: 8 } }),
@@ -511,7 +517,9 @@ async function suite(label, browser, server, viewport, real) {
         !openStack.buttonClass.includes('papir'),
       JSON.stringify(openStack),
     );
-    await page.evaluate(async () => (await import('/assets/js/core/state.js')).update({ locked: true }));
+    await page.evaluate(async () =>
+      (await import('/assets/js/core/state.js')).update({ locked: true }),
+    );
     check(
       `${label}: locked card returns when locked again`,
       (await page.locator('[data-skaerm="hjem"]').innerText()).includes('Telefonen er låst'),

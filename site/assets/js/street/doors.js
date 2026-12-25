@@ -1,5 +1,11 @@
 import { markVisited, saveSpot, stopKey, visitedKeys } from './memory.js';
-import { comeOutOfDoor, diveIntoDoor, prepareDoor, returnFromHouse, sceneOf } from '../doors/dive.js';
+import {
+  comeOutOfDoor,
+  diveIntoDoor,
+  prepareDoor,
+  returnFromHouse,
+  sceneOf,
+} from '../doors/dive.js';
 
 const STAND = 350;
 const SETTLE = 300;

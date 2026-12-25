@@ -3,7 +3,13 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from '../support/paths.mjs';
-import { CborRaw, PRF_INPUT, SoftAuthenticator, b64u, cbor } from '../support/studio-authenticator.mjs';
+import {
+  CborRaw,
+  PRF_INPUT,
+  SoftAuthenticator,
+  b64u,
+  cbor,
+} from '../support/studio-authenticator.mjs';
 
 const runner = join(ROOT, 'tests/support/studio-webauthn-run.php');
 const libraryFiles = ['webauthn.php', 'cbor.php'];

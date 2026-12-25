@@ -1,11 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import {
-  BERRY_COLOUR,
-  HONEY_COLOUR,
-  JAM_COLOUR,
-  PEPPER_COLOUR,
-  SALT_COLOUR,
-} from './colours.js';
+import { BERRY_COLOUR, HONEY_COLOUR, JAM_COLOUR, PEPPER_COLOUR, SALT_COLOUR } from './colours.js';
 import { LAYERS } from '../stage/toon-kit.js';
 
 const CAP = { peber: 140, salt: 110 };

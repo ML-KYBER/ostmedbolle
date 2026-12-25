@@ -104,7 +104,11 @@ const answersIn = (page, timeout) =>
   ]);
 
 const viewIs = (page, view) =>
-  until(page, name => import('/kort/js/core/state.js').then(({ state }) => state.view === name), view);
+  until(
+    page,
+    name => import('/kort/js/core/state.js').then(({ state }) => state.view === name),
+    view,
+  );
 
 const arrived = page =>
   until(page, () =>
@@ -434,7 +438,9 @@ const ways = async (label, launch, options) => {
 
   const lit = await page.evaluate(async () => {
     const [{ sunnySlugs }, { shownTime }, { steder }] = await Promise.all(
-      ['sun/door-sun', 'sun/sun-clock', 'places/place-data'].map(name => import(`/kort/js/${name}.js`)),
+      ['sun/door-sun', 'sun/sun-clock', 'places/place-data'].map(
+        name => import(`/kort/js/${name}.js`),
+      ),
     );
     return steder.flatMap((place, i) => (sunnySlugs(shownTime()).has(place.slug) ? [i] : []));
   });
@@ -659,7 +665,9 @@ const places = async (label, launch, options) => {
 
   const cards = await page.evaluate(async () => {
     const [{ steder }, { doorOf }, { state, actions }] = await Promise.all(
-      ['places/place-data', 'sun/door-sun', 'core/state'].map(name => import(`/kort/js/${name}.js`)),
+      ['places/place-data', 'sun/door-sun', 'core/state'].map(
+        name => import(`/kort/js/${name}.js`),
+      ),
     );
     const wrong = [],
       keep = history.replaceState;
@@ -694,7 +702,9 @@ const picture = async (label, launch, options) => {
   const tests = await page.evaluate(async () => {
     const [{ steder }, { sunRuns, sunnySlugs, doorOf }, { daylightOn, timeAt }, { map }] =
       await Promise.all(
-        ['places/place-data', 'sun/door-sun', 'sun/sun', 'map/map'].map(name => import(`/kort/js/${name}.js`)),
+        ['places/place-data', 'sun/door-sun', 'sun/sun', 'map/map'].map(
+          name => import(`/kort/js/${name}.js`),
+        ),
       );
     for (const { id, type } of map.getStyle().layers)
       if (type === 'symbol') map.setLayoutProperty(id, 'visibility', 'none');
@@ -762,7 +772,9 @@ const picture = async (label, launch, options) => {
   for (const test of tests) {
     await page.evaluate(
       ({ lon, lat }) =>
-        import('/kort/js/map/map.js').then(({ map }) => map.jumpTo({ center: [lon, lat], zoom: 18 })),
+        import('/kort/js/map/map.js').then(({ map }) =>
+          map.jumpTo({ center: [lon, lat], zoom: 18 }),
+        ),
       test.door,
     );
     await until(page, () => import('/kort/js/map/map.js').then(({ map }) => map.areTilesLoaded()));

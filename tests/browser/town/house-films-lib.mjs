@@ -193,4 +193,22 @@ const run = async (suite, jobs) => {
   process.exit(score.fail ? 1 : 0);
 };
 
-export { BASE, CARDS, GPU, HOUSES, PAGES, PROFILES, check, clean, doorOf, enter, freed, launch, open, rest, run, started, toHouse };
+export {
+  BASE,
+  CARDS,
+  GPU,
+  HOUSES,
+  PAGES,
+  PROFILES,
+  check,
+  clean,
+  doorOf,
+  enter,
+  freed,
+  launch,
+  open,
+  rest,
+  run,
+  started,
+  toHouse,
+};

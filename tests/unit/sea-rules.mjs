@@ -1,4 +1,24 @@
-import { FACTS, GOODS, HATS_EARNED, MISSIONS, PLACES, PLAIN, REWARDS, SEA, SIXES, bank, box, check, daily, distance, finish, hats, load, same, state } from '../support/sea-in-node.mjs';
+import {
+  FACTS,
+  GOODS,
+  HATS_EARNED,
+  MISSIONS,
+  PLACES,
+  PLAIN,
+  REWARDS,
+  SEA,
+  SIXES,
+  bank,
+  box,
+  check,
+  daily,
+  distance,
+  finish,
+  hats,
+  load,
+  same,
+  state,
+} from '../support/sea-in-node.mjs';
 import { broken, goals } from './sea-rules-saved.mjs';
 
 const prices = group =>

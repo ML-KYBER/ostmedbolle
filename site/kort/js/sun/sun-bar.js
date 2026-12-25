@@ -2,7 +2,13 @@ import { addDays, dayOf, daylightOn } from './sun.js';
 import { createPopupMenu } from '../core/popup-menu.js';
 import { createSunPath } from './sun-path.js';
 import { clockText, dateText } from './sun-text.js';
-import { createButton, createElement, createIcon, reducedMotion, rootElement } from '../core/helpers.js';
+import {
+  createButton,
+  createElement,
+  createIcon,
+  reducedMotion,
+  rootElement,
+} from '../core/helpers.js';
 
 const PLAY_ICON = 'M8 5.5v13l10.5-6.5z';
 const PAUSE_ICON = 'M8.5 6v12M15.5 6v12';

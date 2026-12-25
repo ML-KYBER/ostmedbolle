@@ -1,13 +1,5 @@
 import { frames, part, put } from './sprites.js';
-import {
-  camera,
-  reachAlpha,
-  reachEnd,
-  screenX,
-  screenY,
-  worldLeft,
-  worldRight,
-} from './camera.js';
+import { camera, reachAlpha, reachEnd, screenX, screenY, worldLeft, worldRight } from './camera.js';
 
 const CAVE = '#120E1C',
   DEEP = '#4A120E',

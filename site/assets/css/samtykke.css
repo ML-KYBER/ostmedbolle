@@ -13,7 +13,10 @@
   box-sizing: border-box;
   width: min(19.5rem, 100% - 2.5rem);
   color: var(--s-blaek);
-  font: 400 1rem/1.45 'DM Sans', system-ui, sans-serif;
+  font:
+    400 1rem/1.45 'DM Sans',
+    system-ui,
+    sans-serif;
   text-align: left;
   -webkit-user-select: text;
   user-select: text;
@@ -85,7 +88,9 @@ html.dark .samtykke {
 }
 .samtykke h2 {
   margin: 0.35rem 1.4rem 0.4rem 0;
-  font: 400 2rem/1 'Caveat Brush', cursive;
+  font:
+    400 2rem/1 'Caveat Brush',
+    cursive;
   color: var(--s-titel);
   letter-spacing: 0;
   text-transform: none;
@@ -124,7 +129,10 @@ html.dark .samtykke {
   background: var(--s-ost);
   color: var(--s-paa);
   box-shadow: 4px 4px 0 var(--s-blaek);
-  font: 700 1rem/1.2 'DM Sans', system-ui, sans-serif;
+  font:
+    700 1rem/1.2 'DM Sans',
+    system-ui,
+    sans-serif;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -188,7 +196,10 @@ html.dark .samtykke {
   background: var(--s-papir);
   color: var(--s-blaek);
   box-shadow: 3px 3px 0 var(--s-blaek);
-  font: 400 1.6rem/1 'DM Sans', system-ui, sans-serif;
+  font:
+    400 1.6rem/1 'DM Sans',
+    system-ui,
+    sans-serif;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }

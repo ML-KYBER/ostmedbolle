@@ -189,7 +189,8 @@ async function playGame(page, id, touchMode, name) {
   await page.waitForFunction(id => document.documentElement.classList.contains('playing'), id);
   await wait(1500);
   check(
-    (await page.evaluate(() => import('/assets/js/core/state.js').then(m => m.state.gameId))) === id,
+    (await page.evaluate(() => import('/assets/js/core/state.js').then(m => m.state.gameId))) ===
+      id,
     `${id} started`,
   );
   const started = Date.now();

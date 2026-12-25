@@ -1,5 +1,10 @@
 import { distanceInMeters } from '../places/places.js';
-import { formatLongDistance, formatPrice, formatScore, normalizeSearchText } from '../core/helpers.js';
+import {
+  formatLongDistance,
+  formatPrice,
+  formatScore,
+  normalizeSearchText,
+} from '../core/helpers.js';
 
 export const QUESTIONS = [
   {

@@ -235,9 +235,8 @@ async function main() {
     );
   const gem = async (page, body) => call(page, 'statistik-gem', await signGem(page, body));
   const sent = (who, h) =>
-    record.bodies.filter(
-      item => item.who === who && new URL(item.url).searchParams.get('h') === h,
-    ).length;
+    record.bodies.filter(item => item.who === who && new URL(item.url).searchParams.get('h') === h)
+      .length;
 
   try {
     await run({
@@ -285,7 +284,24 @@ async function main() {
 }
 
 async function run(t) {
-  const { base, dbFile, php, studio, read, sql, insert, count, call, mods, go, gem, signGem, open, sent, record } = t;
+  const {
+    base,
+    dbFile,
+    php,
+    studio,
+    read,
+    sql,
+    insert,
+    count,
+    call,
+    mods,
+    go,
+    gem,
+    signGem,
+    open,
+    sent,
+    record,
+  } = t;
 
   const minute = new Date().getMinutes();
   if (minute >= 58) await pause((61 - minute) * 60000);
@@ -364,13 +380,15 @@ async function run(t) {
       (m, item) =>
         m.log
           .lineParts(item)
-          .map(part => (part !== null && typeof part === 'object' ? part.textContent : String(part)))
+          .map(part =>
+            part !== null && typeof part === 'object' ? part.textContent : String(part),
+          )
           .join(''),
       line,
     );
-  const myKey = page =>
-    mods(page, async m => m.b64.encode((await m.keys.statsKeys()).publicKey));
-  const print = key => createHash('sha256').update(Buffer.from(key, 'base64url')).digest('hex').slice(0, 16);
+  const myKey = page => mods(page, async m => m.b64.encode((await m.keys.statsKeys()).publicKey));
+  const print = key =>
+    createHash('sha256').update(Buffer.from(key, 'base64url')).digest('hex').slice(0, 16);
   const dummy = (nr = 1, size = 40) =>
     Buffer.concat([Buffer.from([1, nr]), randomBytes(size)]).toString('base64url');
 
@@ -396,7 +414,11 @@ async function run(t) {
   };
   const mine = await myKey(pA);
   check('key: Hjem registers the team statistics key by itself', storedKey() === mine, storedKey());
-  check('key: registered with one request', sent('A', 'statistik-noegle') === 1, sent('A', 'statistik-noegle'));
+  check(
+    'key: registered with one request',
+    sent('A', 'statistik-noegle') === 1,
+    sent('A', 'statistik-noegle'),
+  );
   check(
     'store: stat.sqlite is 0600',
     (fs.statSync(dbFile).mode & 0o777) === 0o600,
@@ -409,7 +431,9 @@ async function run(t) {
   let lines = await keyLines(pA);
   check(
     'logbog: one line says the key was set, with its fingerprint',
-    lines.length === 1 && lines[0].tekst.statistik === 'sat' && lines[0].tekst.aftryk === print(mine),
+    lines.length === 1 &&
+      lines[0].tekst.statistik === 'sat' &&
+      lines[0].tekst.aftryk === print(mine),
     JSON.stringify(lines),
   );
   const setText = lines[0] ? await lineText(pA, lines[0]) : '';
@@ -451,11 +475,12 @@ async function run(t) {
     kilde: { instagram: 1 },
     enhed: { telefon: 1 },
   });
-  const sealedByCounter = sql('SELECT t, length(boks) AS n, hex(substr(boks, 1, 1)) AS v FROM time ORDER BY t');
+  const sealedByCounter = sql(
+    'SELECT t, length(boks) AS n, hex(substr(boks, 1, 1)) AS v FROM time ORDER BY t',
+  );
   check(
     'counter: the public counter seals the three closed hours',
-    canon(sealedByCounter.map(row => row.t)) ===
-      canon([T.t100_12, T.t3_10, T.t3_21]) &&
+    canon(sealedByCounter.map(row => row.t)) === canon([T.t100_12, T.t3_10, T.t3_21]) &&
       sealedByCounter.every(row => row.v === '01' && (row.n - 61) % 256 === 0),
     JSON.stringify(sealedByCounter),
   );
@@ -482,25 +507,47 @@ async function run(t) {
   });
 
   const first = await load(pA, { days: 70 });
-  check('load: ready, nothing failed', first.ready && first.failed === 0, JSON.stringify(first).slice(0, 300));
-  check('load: today and the hour follow Copenhagen', first.today === D(0) && first.hour === T.hour, `${first.today} ${first.hour}`);
+  check(
+    'load: ready, nothing failed',
+    first.ready && first.failed === 0,
+    JSON.stringify(first).slice(0, 300),
+  );
+  check(
+    'load: today and the hour follow Copenhagen',
+    first.today === D(0) && first.hour === T.hour,
+    `${first.today} ${first.hour}`,
+  );
   for (const n of [100, 3, 2, 1, 0]) {
-    check(`load: ${n} days ago opens to the counted numbers`, sameDay(first.days?.[D(n)], D(n)), JSON.stringify(first.days?.[D(n)]));
+    check(
+      `load: ${n} days ago opens to the counted numbers`,
+      sameDay(first.days?.[D(n)], D(n)),
+      JSON.stringify(first.days?.[D(n)]),
+    );
   }
   check(
     'load: the two page views of the last minutes are there',
     first.minutes.reduce((sum, [, n]) => sum + n, 0) === 2,
     JSON.stringify(first.minutes),
   );
-  check('store: every closed hour is rolled into a day', sql('SELECT COUNT(*) AS n FROM time')[0].n === 0);
+  check(
+    'store: every closed hour is rolled into a day',
+    sql('SELECT COUNT(*) AS n FROM time')[0].n === 0,
+  );
   const dayRows = sql('SELECT dag, rev, hex(boks) AS boks FROM dag ORDER BY dag');
   check(
     'store: four sealed days at rev 1, team key 1',
-    canon(dayRows.map(row => [row.dag, row.rev])) === canon([[D(100), 1], [D(3), 1], [D(2), 1], [D(1), 1]]) &&
-      dayRows.every(row => row.boks.startsWith('0101')),
+    canon(dayRows.map(row => [row.dag, row.rev])) ===
+      canon([
+        [D(100), 1],
+        [D(3), 1],
+        [D(2), 1],
+        [D(1), 1],
+      ]) && dayRows.every(row => row.boks.startsWith('0101')),
     JSON.stringify(dayRows.map(row => [row.dag, row.rev, row.boks.slice(0, 6)])),
   );
-  const plainWords = ['instagram', 'forside', 'example.org', 'besoeg'].map(word => Buffer.from(word).toString('hex').toUpperCase());
+  const plainWords = ['instagram', 'forside', 'example.org', 'besoeg'].map(word =>
+    Buffer.from(word).toString('hex').toUpperCase(),
+  );
   check(
     'store: no counted word is readable in a sealed day',
     dayRows.every(row => plainWords.every(word => !row.boks.includes(word))),
@@ -512,7 +559,11 @@ async function run(t) {
 
   const postsBefore = sent('A', 'statistik-gem');
   const second = await load(pA, { days: 70 });
-  check('reload: nothing new is saved', sent('A', 'statistik-gem') === postsBefore, sent('A', 'statistik-gem') - postsBefore);
+  check(
+    'reload: nothing new is saved',
+    sent('A', 'statistik-gem') === postsBefore,
+    sent('A', 'statistik-gem') - postsBefore,
+  );
   check(
     'reload: the same numbers, and 70 days leave out the oldest',
     wrongDays(second, [3, 2, 1, 0]).length === 0 && !second.days?.[D(100)],
@@ -521,7 +572,11 @@ async function run(t) {
 
   put(3, 15, { side: { forside: 1 } });
   const third = await load(pA, { days: 70 });
-  check('fold: a late hour adds to its day', sameDay(third.days?.[D(3)], D(3)), JSON.stringify(third.days?.[D(3)]));
+  check(
+    'fold: a late hour adds to its day',
+    sameDay(third.days?.[D(3)], D(3)),
+    JSON.stringify(third.days?.[D(3)]),
+  );
   check('fold: the day moves to rev 2', revOf(D(3)) === 2, revOf(D(3)));
 
   put(2, 9, {
@@ -548,7 +603,11 @@ async function run(t) {
     JSON.stringify(pair),
   );
   const afterRace = await load(pA, { days: 70 });
-  check('race: no hour is counted twice', sameDay(afterRace.days?.[D(2)], D(2)), JSON.stringify(afterRace.days?.[D(2)]));
+  check(
+    'race: no hour is counted twice',
+    sameDay(afterRace.days?.[D(2)], D(2)),
+    JSON.stringify(afterRace.days?.[D(2)]),
+  );
   check('race: the day was saved once', revOf(D(2)) === 2, revOf(D(2)));
 
   const r3 = revOf(D(3));
@@ -561,16 +620,34 @@ async function run(t) {
     ],
     timer: [],
   });
-  check('gem: a stale rev on the second day is 409 optaget', reply.status === 409 && reply.body.fejl === 'optaget', JSON.stringify(reply));
+  check(
+    'gem: a stale rev on the second day is 409 optaget',
+    reply.status === 409 && reply.body.fejl === 'optaget',
+    JSON.stringify(reply),
+  );
   check('gem: and the first day is not saved either', revOf(D(3)) === r3, revOf(D(3)));
   reply = await gem(pA, { dage: [{ dag: D(1), rev: r1, boks: dummy() }], timer: [999999] });
-  check('gem: an hour that is gone is 409 optaget', reply.status === 409 && reply.body.fejl === 'optaget', JSON.stringify(reply));
+  check(
+    'gem: an hour that is gone is 409 optaget',
+    reply.status === 409 && reply.body.fejl === 'optaget',
+    JSON.stringify(reply),
+  );
   check('gem: and the day is not saved', revOf(D(1)) === r1);
   const refused = [
     ['today', { dage: [{ dag: D(0), rev: 0, boks: dummy() }], timer: [] }, 'dag'],
     ['older than 25 months', { dage: [{ dag: T.old, rev: 0, boks: dummy() }], timer: [] }, 'dag'],
     ['not a date', { dage: [{ dag: '2026-02-30', rev: 0, boks: dummy() }], timer: [] }, 'dag'],
-    ['the same day twice', { dage: [{ dag: D(1), rev: r1, boks: dummy() }, { dag: D(1), rev: r1, boks: dummy() }], timer: [] }, 'dag'],
+    [
+      'the same day twice',
+      {
+        dage: [
+          { dag: D(1), rev: r1, boks: dummy() },
+          { dag: D(1), rev: r1, boks: dummy() },
+        ],
+        timer: [],
+      },
+      'dag',
+    ],
     ['another team key', { dage: [{ dag: D(1), rev: r1, boks: dummy(2) }], timer: [] }, 'boks'],
     ['a short box', { dage: [{ dag: D(1), rev: r1, boks: dummy(1, 10) }], timer: [] }, 'boks'],
     ['a negative rev', { dage: [{ dag: D(1), rev: -1, boks: dummy() }], timer: [] }, 'rev'],
@@ -580,15 +657,34 @@ async function run(t) {
   ];
   for (const [name, body, field] of refused) {
     reply = await gem(pA, body);
-    check(`gem: ${name} is 422 ${field}`, reply.status === 422 && reply.body.felt === field, JSON.stringify(reply));
+    check(
+      `gem: ${name} is 422 ${field}`,
+      reply.status === 422 && reply.body.felt === field,
+      JSON.stringify(reply),
+    );
   }
   const withSig = await signGem(pA, { dage: [{ dag: D(1), rev: r1, boks: dummy() }], timer: [] });
   reply = await call(pA, 'statistik-gem', { dage: withSig.dage, timer: [] });
-  check('gem: without a signature is 422 sig', reply.status === 422 && reply.body.felt === 'sig', JSON.stringify(reply));
+  check(
+    'gem: without a signature is 422 sig',
+    reply.status === 422 && reply.body.felt === 'sig',
+    JSON.stringify(reply),
+  );
   reply = await call(pA, 'statistik-gem', { ...withSig, sig: dummy(1, 62) });
-  check('gem: a forged signature is 422 sig', reply.status === 422 && reply.body.felt === 'sig', JSON.stringify(reply));
-  reply = await call(pA, 'statistik-gem', { ...withSig, dage: [{ ...withSig.dage[0], boks: dummy() }] });
-  check('gem: a box swapped after signing is 422 sig', reply.status === 422 && reply.body.felt === 'sig', JSON.stringify(reply));
+  check(
+    'gem: a forged signature is 422 sig',
+    reply.status === 422 && reply.body.felt === 'sig',
+    JSON.stringify(reply),
+  );
+  reply = await call(pA, 'statistik-gem', {
+    ...withSig,
+    dage: [{ ...withSig.dage[0], boks: dummy() }],
+  });
+  check(
+    'gem: a box swapped after signing is 422 sig',
+    reply.status === 422 && reply.body.felt === 'sig',
+    JSON.stringify(reply),
+  );
   check('gem: and nothing was saved', revOf(D(1)) === r1, revOf(D(1)));
   const strayHour = Number(
     php(
@@ -597,8 +693,15 @@ async function run(t) {
     ),
   );
   reply = await gem(pA, { dage: [{ dag: D(1), rev: r1, boks: dummy() }], timer: [strayHour] });
-  check('gem: an hour from another day is 422 timer', reply.status === 422 && reply.body.felt === 'timer', JSON.stringify(reply));
-  check('gem: and the stray hour is kept', sql('SELECT COUNT(*) AS n FROM time WHERE id = ?', [strayHour])[0].n === 1);
+  check(
+    'gem: an hour from another day is 422 timer',
+    reply.status === 422 && reply.body.felt === 'timer',
+    JSON.stringify(reply),
+  );
+  check(
+    'gem: and the stray hour is kept',
+    sql('SELECT COUNT(*) AS n FROM time WHERE id = ?', [strayHour])[0].n === 1,
+  );
   sql('DELETE FROM time WHERE id = ?', [strayHour]);
   for (const [query, field] of [
     ['&dage=801', 'dage'],
@@ -606,7 +709,11 @@ async function run(t) {
     ['&timer=alt', 'timer'],
   ]) {
     reply = await call(pA, 'statistik', null, query);
-    check(`api: statistik${query} is 422`, reply.status === 422 && reply.body.felt === field, JSON.stringify(reply));
+    check(
+      `api: statistik${query} is 422`,
+      reply.status === 422 && reply.body.felt === field,
+      JSON.stringify(reply),
+    );
   }
   php(
     `${read} $db = new PDO('sqlite:' . getenv('BMO_DATA') . '/stat.sqlite'); $s = $db->prepare('INSERT INTO dag (dag, boks, rev, aendret) VALUES (?, ?, 1, 0)'); $s->bindValue(1, $in); $s->bindValue(2, "\\x01\\x01" . random_bytes(40), PDO::PARAM_LOB); $s->execute();`,
@@ -615,7 +722,11 @@ async function run(t) {
   put(1, 9, { side: { forside: 1 } });
   const pruned = await load(pA, { days: 70 });
   check('prune: a day older than 25 months is deleted at the next save', revOf(T.old) === null);
-  check('prune: the stored days still open after the refused saves', wrongDays(pruned, [3, 2, 1]).length === 0, JSON.stringify(wrongDays(pruned, [3, 2, 1])));
+  check(
+    'prune: the stored days still open after the refused saves',
+    wrongDays(pruned, [3, 2, 1]).length === 0,
+    JSON.stringify(wrongDays(pruned, [3, 2, 1])),
+  );
 
   const listFile = path.join(t.data, 'nyhed.sqlite');
   const list = (query, params = []) =>
@@ -624,33 +735,82 @@ async function run(t) {
       [query, params],
     );
   reply = await call(pA, 'nyhedsbrev', null);
-  check('nyhedsbrev: no list yet gives an empty list', reply.status === 200 && canon(reply.body) === canon({ ok: true, tilmeldte: [] }), JSON.stringify(reply));
+  check(
+    'nyhedsbrev: no list yet gives an empty list',
+    reply.status === 200 && canon(reply.body) === canon({ ok: true, tilmeldte: [] }),
+    JSON.stringify(reply),
+  );
   check('nyhedsbrev: asking makes no file', !fs.existsSync(listFile));
-  list('CREATE TABLE tilmeldt (noegle TEXT PRIMARY KEY, email TEXT NOT NULL, tid INTEGER NOT NULL, samtykke TEXT NOT NULL, kode TEXT NOT NULL UNIQUE, sendt INTEGER NOT NULL)');
-  list('INSERT INTO tilmeldt VALUES (?, ?, ?, ?, ?, ?)', ['gammel@example.dk', 'Gammel@Example.dk', 1764800000, '2026-12-04', 'c'.repeat(48), 1764800000]);
+  list(
+    'CREATE TABLE tilmeldt (noegle TEXT PRIMARY KEY, email TEXT NOT NULL, tid INTEGER NOT NULL, samtykke TEXT NOT NULL, kode TEXT NOT NULL UNIQUE, sendt INTEGER NOT NULL)',
+  );
+  list('INSERT INTO tilmeldt VALUES (?, ?, ?, ?, ?, ?)', [
+    'gammel@example.dk',
+    'Gammel@Example.dk',
+    1764800000,
+    '2026-12-04',
+    'c'.repeat(48),
+    1764800000,
+  ]);
   reply = await call(pA, 'nyhedsbrev', null);
   check(
     'nyhedsbrev: a list from before names still loads',
-    reply.status === 200 && canon(reply.body) === canon({ ok: true, tilmeldte: [{ tid: 1764800000, navn: null, email: 'Gammel@Example.dk' }] }),
+    reply.status === 200 &&
+      canon(reply.body) ===
+        canon({
+          ok: true,
+          tilmeldte: [{ tid: 1764800000, navn: null, email: 'Gammel@Example.dk' }],
+        }),
     JSON.stringify(reply),
   );
   list('ALTER TABLE tilmeldt ADD COLUMN navn TEXT');
-  list('INSERT INTO tilmeldt VALUES (?, ?, ?, ?, ?, ?, ?)', ['ny@example.dk', 'ny@example.dk', 1764990000, '2026-12-05', 'd'.repeat(48), 1764990000, '<img src=x onerror=alert(1)>']);
-  list('INSERT INTO tilmeldt VALUES (?, ?, ?, ?, ?, ?, ?)', ['frida@example.dk', 'frida@example.dk', 1764900000, '2026-12-05', 'e'.repeat(48), 1764900000, 'Frida']);
+  list('INSERT INTO tilmeldt VALUES (?, ?, ?, ?, ?, ?, ?)', [
+    'ny@example.dk',
+    'ny@example.dk',
+    1764990000,
+    '2026-12-05',
+    'd'.repeat(48),
+    1764990000,
+    '<img src=x onerror=alert(1)>',
+  ]);
+  list('INSERT INTO tilmeldt VALUES (?, ?, ?, ?, ?, ?, ?)', [
+    'frida@example.dk',
+    'frida@example.dk',
+    1764900000,
+    '2026-12-05',
+    'e'.repeat(48),
+    1764900000,
+    'Frida',
+  ]);
   reply = await call(pA, 'nyhedsbrev', null);
   const expectedList = [
     { tid: 1764990000, navn: '<img src=x onerror=alert(1)>', email: 'ny@example.dk' },
     { tid: 1764900000, navn: 'Frida', email: 'frida@example.dk' },
     { tid: 1764800000, navn: null, email: 'Gammel@Example.dk' },
   ];
-  check('nyhedsbrev: newest first, with time, name and address only', reply.status === 200 && canon(reply.body) === canon({ ok: true, tilmeldte: expectedList }), JSON.stringify(reply.body));
-  check('nyhedsbrev: never the unsubscribe codes or the consent field', !/c{48}|d{48}|e{48}|kode|samtykke|noegle/.test(JSON.stringify(reply.body)));
-  const anonymousList = await fetch(`${base}/api.php?h=nyhedsbrev`, { headers: { 'Sec-Fetch-Site': 'same-origin' } });
+  check(
+    'nyhedsbrev: newest first, with time, name and address only',
+    reply.status === 200 && canon(reply.body) === canon({ ok: true, tilmeldte: expectedList }),
+    JSON.stringify(reply.body),
+  );
+  check(
+    'nyhedsbrev: never the unsubscribe codes or the consent field',
+    !/c{48}|d{48}|e{48}|kode|samtykke|noegle/.test(JSON.stringify(reply.body)),
+  );
+  const anonymousList = await fetch(`${base}/api.php?h=nyhedsbrev`, {
+    headers: { 'Sec-Fetch-Site': 'same-origin' },
+  });
   check('nyhedsbrev: needs a session', anonymousList.status === 401, anonymousList.status);
-  const listCache = await pA.evaluate(() => fetch('/api.php?h=nyhedsbrev').then(response => response.headers.get('cache-control')));
+  const listCache = await pA.evaluate(() =>
+    fetch('/api.php?h=nyhedsbrev').then(response => response.headers.get('cache-control')),
+  );
   check('nyhedsbrev: the answer is never cached', /no-store/.test(listCache ?? ''), listCache);
   await go(pA, '#nyhedsbrev');
-  await pA.waitForFunction(() => document.querySelectorAll('[data-skaerm="nyhedsbrev"] .raekker li').length === 3, null, { timeout: 10000 });
+  await pA.waitForFunction(
+    () => document.querySelectorAll('[data-skaerm="nyhedsbrev"] .raekker li').length === 3,
+    null,
+    { timeout: 10000 },
+  );
   const shownList = await pA.evaluate(() => {
     const screen = document.querySelector('[data-skaerm="nyhedsbrev"]');
     return {
@@ -667,28 +827,49 @@ async function run(t) {
   check(
     'nyhedsbrev: the screen lists them newest first, a missing name as Uden navn',
     canon(shownList.rows) ===
-      canon(expectedList.map(row => [row.navn ?? 'Uden navn', row.email, new Date(row.tid * 1000).toISOString()])) &&
-      shownList.count === '3 på listen, nyeste først.',
+      canon(
+        expectedList.map(row => [
+          row.navn ?? 'Uden navn',
+          row.email,
+          new Date(row.tid * 1000).toISOString(),
+        ]),
+      ) && shownList.count === '3 på listen, nyeste først.',
     JSON.stringify(shownList),
   );
   check('nyhedsbrev: a name is shown as text, never as markup', shownList.markup === 0);
-  check('nyhedsbrev: the column marks Nyhedsbrev', canon(shownList.side) === canon(['nyhedsbrev']), JSON.stringify(shownList.side));
+  check(
+    'nyhedsbrev: the column marks Nyhedsbrev',
+    canon(shownList.side) === canon(['nyhedsbrev']),
+    JSON.stringify(shownList.side),
+  );
   fs.rmSync(listFile);
 
   const pB = await t.openPage('B');
   await t.join(pB, t.inviteCode('Test B'));
   const stateB = await t.waitState(pB, state => state.reason === 'venter');
-  check('waiting member: is locked', stateB.locked === true && stateB.reason === 'venter', JSON.stringify(stateB));
+  check(
+    'waiting member: is locked',
+    stateB.locked === true && stateB.reason === 'venter',
+    JSON.stringify(stateB),
+  );
   for (const [h, body] of [
     ['statistik', null],
     ['statistik-gem', { dage: [], timer: [1] }],
     ['statistik-noegle', { pk: mine, sig: dummy(1, 62) }],
   ]) {
     reply = await call(pB, h, body);
-    check(`waiting member: ${h} is 403 laast`, reply.status === 403 && reply.body.fejl === 'laast', JSON.stringify(reply));
+    check(
+      `waiting member: ${h} is 403 laast`,
+      reply.status === 403 && reply.body.fejl === 'laast',
+      JSON.stringify(reply),
+    );
   }
   const lockedModel = await load(pB, { days: 8, scope: 'i-dag' });
-  check('waiting member: loadStats says locked', lockedModel.locked && !lockedModel.ready, JSON.stringify(lockedModel));
+  check(
+    'waiting member: loadStats says locked',
+    lockedModel.locked && !lockedModel.ready,
+    JSON.stringify(lockedModel),
+  );
   await go(pB, '#hjem');
   await pB.waitForSelector('[data-skaerm="hjem"]');
   await pB.waitForTimeout(500);
@@ -697,13 +878,24 @@ async function run(t) {
     await pB.evaluate(() => document.querySelector('.statistik-hjem')?.hidden !== false),
   );
   await go(pB, '#statistik');
-  await pB.waitForFunction(() => /Tallene er låst/.test(document.querySelector('[data-skaerm="statistik"]')?.textContent ?? ''), null, { timeout: 10000 });
+  await pB.waitForFunction(
+    () =>
+      /Tallene er låst/.test(
+        document.querySelector('[data-skaerm="statistik"]')?.textContent ?? '',
+      ),
+    null,
+    { timeout: 10000 },
+  );
   check('waiting member: the Statistik screen shows the lock card', true);
 
   await go(pA, '#sikkerhed');
   const sheet = await readSheet(pA);
   const statRow = sheet.rows.find(row => row.label === 'Statistik');
-  check('sikkerhed: eight checks', sheet.rows.length === 8 && / af 8 tjek/.test(sheet.banner), JSON.stringify(sheet.banner));
+  check(
+    'sikkerhed: eight checks',
+    sheet.rows.length === 8 && / af 8 tjek/.test(sheet.banner),
+    JSON.stringify(sheet.banner),
+  );
   check(
     'sikkerhed: Statistik is green and the key matches this device',
     statRow?.mark === 'Grøn' && /nøglen passer/.test(statRow.stat),
@@ -712,17 +904,22 @@ async function run(t) {
 
   await go(pA, '#statistik');
   const screen = '[data-skaerm="statistik"]';
-  await pA.waitForFunction(
-    selector => {
-      const node = document.querySelector(`${selector} .statistik`);
-      return node && !node.hasAttribute('aria-busy') && /Besøg per dag/.test(node.textContent);
-    },
-    screen,
-    { timeout: 20000 },
-  ).catch(async error => {
-    const text = await pA.evaluate(selector => document.querySelector(selector)?.textContent ?? 'no screen', screen);
-    throw new Error(`${error.message} | ${text.slice(0, 300)} | ${record.errors.join(' ; ')}`);
-  });
+  await pA
+    .waitForFunction(
+      selector => {
+        const node = document.querySelector(`${selector} .statistik`);
+        return node && !node.hasAttribute('aria-busy') && /Besøg per dag/.test(node.textContent);
+      },
+      screen,
+      { timeout: 20000 },
+    )
+    .catch(async error => {
+      const text = await pA.evaluate(
+        selector => document.querySelector(selector)?.textContent ?? 'no screen',
+        screen,
+      );
+      throw new Error(`${error.message} | ${text.slice(0, 300)} | ${record.errors.join(' ; ')}`);
+    });
   const view = await pA.evaluate(selector => {
     const node = document.querySelector(selector);
     return {
@@ -736,13 +933,23 @@ async function run(t) {
   }, screen);
   check(
     'screen: the cards are there',
-    ['Lige nu', 'Besøg per dag', 'Hvor folk kommer fra', 'Flere tal'].every(word => view.text.includes(word)),
+    ['Lige nu', 'Besøg per dag', 'Hvor folk kommer fra', 'Flere tal'].every(word =>
+      view.text.includes(word),
+    ),
     view.text.slice(0, 300),
   );
   check('screen: the heatmap has 7 by 24 cells', view.cells === 168, view.cells);
-  check('screen: sources include Instagram and Google', view.bars.includes('Instagram') && view.bars.includes('Google'), JSON.stringify(view.bars));
+  check(
+    'screen: sources include Instagram and Google',
+    view.bars.includes('Instagram') && view.bars.includes('Google'),
+    JSON.stringify(view.bars),
+  );
   check('screen: two page views in the last 5 minutes', view.recent === '2', view.recent);
-  check('screen: 30 days by default', /30/.test(view.pressed ?? '') && view.columns === 30, `${view.pressed} ${view.columns}`);
+  check(
+    'screen: 30 days by default',
+    /30/.test(view.pressed ?? '') && view.columns === 30,
+    `${view.pressed} ${view.columns}`,
+  );
   await pA.locator(`${screen} .vaelger button`, { hasText: '7' }).first().click();
   const week = await pA.evaluate(selector => {
     const node = document.querySelector(selector);
@@ -751,45 +958,84 @@ async function run(t) {
       columns: node.querySelectorAll('.soejler')[1]?.querySelectorAll('.soejle').length ?? 0,
     };
   }, screen);
-  check('screen: the 7-day choice redraws the chart', /7/.test(week.pressed ?? '') && week.columns === 7, JSON.stringify(week));
-  const toggle = await pA.locator(`${screen} button.link`, { hasText: 'Vis som tabel' }).first().elementHandle();
+  check(
+    'screen: the 7-day choice redraws the chart',
+    /7/.test(week.pressed ?? '') && week.columns === 7,
+    JSON.stringify(week),
+  );
+  const toggle = await pA
+    .locator(`${screen} button.link`, { hasText: 'Vis som tabel' })
+    .first()
+    .elementHandle();
   await toggle.click();
   const table = await pA.evaluate(selector => {
     const box = document.querySelector(`${selector} .tabel-rul:not([hidden])`);
     return box ? box.querySelectorAll('tbody tr').length : -1;
   }, screen);
   check('screen: Vis som tabel shows one row per day', table === 7, table);
-  check('screen: the button now says Vis som graf', (await toggle.textContent()) === 'Vis som graf');
+  check(
+    'screen: the button now says Vis som graf',
+    (await toggle.textContent()) === 'Vis som graf',
+  );
   await pA.locator(`${screen} .flere-tal summary`).click();
   const more = await pA.textContent(`${screen} .flere-tal`);
-  check('screen: Flere tal lists the other site and the use', more.includes('example.org') && /Kortet åbnet fra forsiden/.test(more) && /Sange spillet/.test(more) && !/Delt i apps|Robotter/.test(more), more.slice(0, 400));
+  check(
+    'screen: Flere tal lists the other site and the use',
+    more.includes('example.org') &&
+      /Kortet åbnet fra forsiden/.test(more) &&
+      /Sange spillet/.test(more) &&
+      !/Delt i apps|Robotter/.test(more),
+    more.slice(0, 400),
+  );
   await pA.setViewportSize({ width: 390, height: 844 });
   await pA.waitForTimeout(300);
   const overflow = await pA.evaluate(selector => {
     const node = document.querySelector(selector);
-    return { page: document.documentElement.scrollWidth, node: node.scrollWidth, width: innerWidth };
+    return {
+      page: document.documentElement.scrollWidth,
+      node: node.scrollWidth,
+      width: innerWidth,
+    };
   }, screen);
-  check('screen: nothing spills sideways on a phone', overflow.page <= overflow.width && overflow.node <= overflow.width, JSON.stringify(overflow));
+  check(
+    'screen: nothing spills sideways on a phone',
+    overflow.page <= overflow.width && overflow.node <= overflow.width,
+    JSON.stringify(overflow),
+  );
   await pA.setViewportSize({ width: 1280, height: 800 });
 
   await pause(31000);
   await go(pA, '#hjem');
   await pA.waitForSelector('.statistik-hjem:not([hidden])', { timeout: 10000 });
-  const homeNumbers = await pA.$$eval('.statistik-hjem .stor-tal b', nodes => nodes.map(node => node.textContent));
-  check('hjem: the card shows 2 views and 1 visit today', canon(homeNumbers) === canon(['2', '1']), JSON.stringify(homeNumbers));
+  const homeNumbers = await pA.$$eval('.statistik-hjem .stor-tal b', nodes =>
+    nodes.map(node => node.textContent),
+  );
+  check(
+    'hjem: the card shows 2 views and 1 visit today',
+    canon(homeNumbers) === canon(['2', '1']),
+    JSON.stringify(homeNumbers),
+  );
 
   const csv = await mods(pA, async m => m.stats.statsCsv());
-  const rows = csv.text.trim().split('\r\n').map(line => line.split(','));
+  const rows = csv.text
+    .trim()
+    .split('\r\n')
+    .map(line => line.split(','));
   const head = rows[0];
   const col = name => head.indexOf(name);
   const csvDay = n => rows.find(row => row[0] === D(n));
-  check('csv: header starts with Dato, Besøg, Sidevisninger', head.slice(0, 3).join() === 'Dato,Besøg,Sidevisninger', head.slice(0, 4).join());
+  check(
+    'csv: header starts with Dato, Besøg, Sidevisninger',
+    head.slice(0, 3).join() === 'Dato,Besøg,Sidevisninger',
+    head.slice(0, 4).join(),
+  );
   check(
     'csv: one row per counted day, oldest first',
     canon(rows.slice(1).map(row => row[0])) === canon([D(100), D(3), D(2), D(1), D(0)]),
     JSON.stringify(rows.slice(1).map(row => row[0])),
   );
-  const sumOf = (dag, felt) => Object.values(expected[dag].taeller[felt] ?? {}).reduce((sum, n) => sum + n, 0);
+  const sumOf = (dag, felt) =>
+    Object.values(expected[dag].taeller[felt] ?? {}).reduce((sum, n) => sum + n, 0);
   check(
     'csv: visits, views, Instagram and map opens match',
     [100, 3, 2, 1, 0].every(n => {
@@ -804,17 +1050,31 @@ async function run(t) {
     csv.text,
   );
   await go(pA, '#eksport');
-  await pA.waitForFunction(() => /Statistik/.test(document.querySelector('[data-skaerm="eksport"]')?.textContent ?? ''), null, { timeout: 10000 });
+  await pA.waitForFunction(
+    () => /Statistik/.test(document.querySelector('[data-skaerm="eksport"]')?.textContent ?? ''),
+    null,
+    { timeout: 10000 },
+  );
   check('eksport: the screen has a Statistik card', true);
 
   const other = php('echo bin2hex(sodium_crypto_scalarmult_base(random_bytes(32)));').trim();
-  php(`${read} $db = new PDO('sqlite:' . getenv('BMO_DATA') . '/stat.sqlite'); $s = $db->prepare('UPDATE noegle SET pk = ?'); $s->bindValue(1, hex2bin($in), PDO::PARAM_LOB); $s->execute();`, other);
+  php(
+    `${read} $db = new PDO('sqlite:' . getenv('BMO_DATA') . '/stat.sqlite'); $s = $db->prepare('UPDATE noegle SET pk = ?'); $s->bindValue(1, hex2bin($in), PDO::PARAM_LOB); $s->execute();`,
+    other,
+  );
   insert(T.t1_10, { side: { forside: 9 } });
   const postsMismatch = sent('A', 'statistik-gem');
   const wrong = await load(pA, { days: 70 });
-  check('mismatch: loadStats reports it and opens nothing', wrong.mismatch && !wrong.ready, JSON.stringify(wrong).slice(0, 200));
+  check(
+    'mismatch: loadStats reports it and opens nothing',
+    wrong.mismatch && !wrong.ready,
+    JSON.stringify(wrong).slice(0, 200),
+  );
   check('mismatch: nothing is saved', sent('A', 'statistik-gem') === postsMismatch);
-  check('mismatch: the hour was sealed to the other key', sql('SELECT COUNT(*) AS n FROM time')[0].n === 1);
+  check(
+    'mismatch: the hour was sealed to the other key',
+    sql('SELECT COUNT(*) AS n FROM time')[0].n === 1,
+  );
   await go(pA, '#sikkerhed');
   const redSheet = await readSheet(pA);
   check(
@@ -830,14 +1090,39 @@ async function run(t) {
     return { pk, sig: m.b64.encode(await m.keys.signers().ed(`bmo-stat/v1/noegle|${pk}`)) };
   });
   reply = await call(pA, 'statistik-noegle', signed);
-  check('replace: needs a fresh Face ID', reply.status === 403 && reply.body.fejl === 'trin', JSON.stringify(reply));
+  check(
+    'replace: needs a fresh Face ID',
+    reply.status === 403 && reply.body.fejl === 'trin',
+    JSON.stringify(reply),
+  );
   reply = await call(pA, 'statistik-noegle', { pk: signed.pk, sig: dummy(1, 62) });
-  check('replace: a forged signature is 422 sig', reply.status === 422 && reply.body.felt === 'sig', JSON.stringify(reply));
-  reply = await call(pA, 'statistik-noegle', { pk: Buffer.alloc(32).toString('base64url'), sig: signed.sig });
-  check('replace: a low-order key is 422 pk', reply.status === 422 && reply.body.felt === 'pk', JSON.stringify(reply));
-  reply = await call(pA, 'statistik-noegle', { pk: Buffer.from(other, 'hex').toString('base64url'), sig: signed.sig });
-  check('replace: a signature over another key is 422 sig', reply.status === 422 && reply.body.felt === 'sig', JSON.stringify(reply));
-  check('replace: the stored key is unchanged so far', storedKey() === Buffer.from(other, 'hex').toString('base64url'));
+  check(
+    'replace: a forged signature is 422 sig',
+    reply.status === 422 && reply.body.felt === 'sig',
+    JSON.stringify(reply),
+  );
+  reply = await call(pA, 'statistik-noegle', {
+    pk: Buffer.alloc(32).toString('base64url'),
+    sig: signed.sig,
+  });
+  check(
+    'replace: a low-order key is 422 pk',
+    reply.status === 422 && reply.body.felt === 'pk',
+    JSON.stringify(reply),
+  );
+  reply = await call(pA, 'statistik-noegle', {
+    pk: Buffer.from(other, 'hex').toString('base64url'),
+    sig: signed.sig,
+  });
+  check(
+    'replace: a signature over another key is 422 sig',
+    reply.status === 422 && reply.body.felt === 'sig',
+    JSON.stringify(reply),
+  );
+  check(
+    'replace: the stored key is unchanged so far',
+    storedKey() === Buffer.from(other, 'hex').toString('base64url'),
+  );
   php(
     `require '${counter}'; ${open} ${read} $s = $db->prepare('INSERT INTO time (t, boks) VALUES (?, ?)'); $s->bindValue(1, $in['t'], PDO::PARAM_INT); $s->bindValue(2, stat_seal(base64_decode(strtr($in['pk'], '-_', '+/')), $in['t'], ['side' => ['forside' => 4]]), PDO::PARAM_LOB); $s->execute();`,
     { t: T.t1_10, pk: mine },
@@ -845,7 +1130,14 @@ async function run(t) {
   remember(D(1), 10, { side: { forside: 4 } });
 
   await go(pA, '#statistik');
-  await pA.waitForFunction(() => /Nøglen passer ikke/.test(document.querySelector('[data-skaerm="statistik"]')?.textContent ?? ''), null, { timeout: 15000 });
+  await pA.waitForFunction(
+    () =>
+      /Nøglen passer ikke/.test(
+        document.querySelector('[data-skaerm="statistik"]')?.textContent ?? '',
+      ),
+    null,
+    { timeout: 15000 },
+  );
   check('replace: the screen shows the mismatch card', true);
   await pA.locator(`${screen} button`, { hasText: 'Brug holdets nøgle' }).click();
   await pA.waitForSelector('.trin-ark', { timeout: 10000 });
@@ -856,9 +1148,17 @@ async function run(t) {
     { timeout: 20000 },
   );
   check('replace: after Face ID the numbers are back', storedKey() === mine, storedKey());
-  check('replace: no sealed hour is left behind', sql('SELECT COUNT(*) AS n FROM time')[0].n === 0, JSON.stringify(sql('SELECT COUNT(*) AS n FROM time')));
+  check(
+    'replace: no sealed hour is left behind',
+    sql('SELECT COUNT(*) AS n FROM time')[0].n === 0,
+    JSON.stringify(sql('SELECT COUNT(*) AS n FROM time')),
+  );
   const back = await load(pA, { days: 0 });
-  check('replace: the stored days still open', wrongDays(back, [100, 3, 2, 1]).length === 0, JSON.stringify(wrongDays(back, [100, 3, 2, 1])));
+  check(
+    'replace: the stored days still open',
+    wrongDays(back, [100, 3, 2, 1]).length === 0,
+    JSON.stringify(wrongDays(back, [100, 3, 2, 1])),
+  );
   lines = await keyLines(pA);
   const swap = lines.find(line => line.tekst.statistik === 'skiftet');
   check(
@@ -867,15 +1167,27 @@ async function run(t) {
     JSON.stringify(lines),
   );
   const swapText = swap ? await lineText(pA, swap) : '';
-  check('logbog: the swap line reads right', /skiftede statistikkens nøgle og slettede 1 låste timer, fingeraftryk/.test(swapText), swapText);
+  check(
+    'logbog: the swap line reads right',
+    /skiftede statistikkens nøgle og slettede 1 låste timer, fingeraftryk/.test(swapText),
+    swapText,
+  );
   reply = await call(pA, 'statistik-noegle', signed);
-  check('replace: the same key again changes nothing', reply.status === 200 && reply.body.sat === false, JSON.stringify(reply));
+  check(
+    'replace: the same key again changes nothing',
+    reply.status === 200 && reply.body.sat === false,
+    JSON.stringify(reply),
+  );
   check('logbog: still two key lines', (await keyLines(pA)).length === 2);
 
   await webkitOpens(t);
 
   check('pages: no errors', record.errors.length === 0, record.errors.join(' | '));
-  check('pages: no policy violations', record.violations.length === 0, record.violations.join(' | '));
+  check(
+    'pages: no policy violations',
+    record.violations.length === 0,
+    record.violations.join(' | '),
+  );
 }
 
 async function readSheet(page) {
@@ -928,7 +1240,11 @@ async function webkitOpens({ base, php, studio, read }) {
           const box = b64.decode(boxText);
           const epk = box.slice(1, 33);
           const peer = await subtle.importKey('raw', epk, { name: 'X25519' }, false, []);
-          const shared = await subtle.deriveBits({ name: 'X25519', public: peer }, window.__statsKey, 256);
+          const shared = await subtle.deriveBits(
+            { name: 'X25519', public: peer },
+            window.__statsKey,
+            256,
+          );
           const ikm = await subtle.importKey('raw', shared, 'HKDF', false, ['deriveKey']);
           const salt = new Uint8Array(64);
           salt.set(epk);

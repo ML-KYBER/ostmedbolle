@@ -95,7 +95,10 @@ const open = async (browser, options, { dark = false, calm = false } = {}) => {
 };
 
 const walk = async (page, stop) => {
-  await page.evaluate(stop => import('/assets/js/street/street.js').then(m => m.walkTo(stop, true)), stop);
+  await page.evaluate(
+    stop => import('/assets/js/street/street.js').then(m => m.walkTo(stop, true)),
+    stop,
+  );
   await page.waitForFunction(
     stop => document.querySelector('.gade').dataset.stop === String(stop),
     stop,

@@ -139,8 +139,12 @@ const showPage = () => {
 };
 
 const countPages = () => {
-  const pages = picker.scrollWidth - picker.clientWidth > 1 ? Math.ceil(picker.scrollWidth / picker.clientWidth) : 0;
-  if (dots.children.length !== pages) dots.replaceChildren(...Array.from({ length: pages }, () => element('i')));
+  const pages =
+    picker.scrollWidth - picker.clientWidth > 1
+      ? Math.ceil(picker.scrollWidth / picker.clientWidth)
+      : 0;
+  if (dots.children.length !== pages)
+    dots.replaceChildren(...Array.from({ length: pages }, () => element('i')));
   showPage();
 };
 

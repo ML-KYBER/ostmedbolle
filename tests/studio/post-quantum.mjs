@@ -91,7 +91,8 @@ async function startServer() {
     base: `http://localhost:${port}`,
     site,
     env,
-    mint: () => JSON.parse(php([path.join(ROOT, 'tests/support/studio-session.php'), 'Test A', '--json'])),
+    mint: () =>
+      JSON.parse(php([path.join(ROOT, 'tests/support/studio-session.php'), 'Test A', '--json'])),
     again: (member, passkey) =>
       php([
         '-r',

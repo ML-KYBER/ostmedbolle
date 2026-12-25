@@ -1,4 +1,16 @@
-import { GOALS, MISSIONS, SIXES, bank, check, distance, goal, load, placeOf, same, state } from '../support/sea-in-node.mjs';
+import {
+  GOALS,
+  MISSIONS,
+  SIXES,
+  bank,
+  check,
+  distance,
+  goal,
+  load,
+  placeOf,
+  same,
+  state,
+} from '../support/sea-in-node.mjs';
 
 const nearest = (ids, from) =>
   [...ids].sort((a, b) => distance(placeOf(a), from) - distance(placeOf(b), from))[0];

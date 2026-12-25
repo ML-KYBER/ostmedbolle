@@ -1974,7 +1974,9 @@ const guardSuite = async (browser, label, options, shot) => {
   await ready(made.page);
   await made.page.waitForFunction(
     () =>
-      performance.getEntriesByType('resource').some(r => r.name.includes('/assets/js/core/sound.js')),
+      performance
+        .getEntriesByType('resource')
+        .some(r => r.name.includes('/assets/js/core/sound.js')),
     null,
     { timeout: 8000 },
   );

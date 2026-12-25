@@ -183,7 +183,9 @@ async function regionDiff(page, hat) {
       { viewport: { width: 1440, height: 900 } },
       hat,
     );
-    const worn = await page.evaluate(async () => (await import('/assets/js/kiosk/hats.js')).wornHat());
+    const worn = await page.evaluate(async () =>
+      (await import('/assets/js/kiosk/hats.js')).wornHat(),
+    );
     check(`${hat}: worn in storage`, worn === hat, String(worn));
     const strip = await stripFor(page, hat);
     fs.writeFileSync(

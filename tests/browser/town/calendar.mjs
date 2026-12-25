@@ -6,8 +6,7 @@ import { RESULTS, SITE } from '../../support/paths.mjs';
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:8798').replace(/\/$/, '');
 const TOWN_SVG = process.env.KAL_TOWN_SVG;
-const SHOTS =
-  process.env.KAL_SHOTS || path.join(RESULTS, 'natbyg3/kalender');
+const SHOTS = process.env.KAL_SHOTS || path.join(RESULTS, 'natbyg3/kalender');
 const POLICY =
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'self'; worker-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types bmo decodeHTMLEntitiesPolicy 'allow-duplicates'";
 const IGNORED =
@@ -84,7 +83,10 @@ const dayClass = page =>
   );
 
 const walkTo = async (page, index) => {
-  await page.evaluate(async index => (await import('/assets/js/street/street.js')).walkTo(index), index);
+  await page.evaluate(
+    async index => (await import('/assets/js/street/street.js')).walkTo(index),
+    index,
+  );
   await page.waitForTimeout(1100);
 };
 

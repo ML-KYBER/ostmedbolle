@@ -1,6 +1,13 @@
 import { SCORE_API } from '../core/config.js';
 import { state } from '../core/state.js';
-import { boardList, boardTabs, nameInput, saveButton, savedMessage, scoreForm } from '../core/dom.js';
+import {
+  boardList,
+  boardTabs,
+  nameInput,
+  saveButton,
+  savedMessage,
+  scoreForm,
+} from '../core/dom.js';
 import { submitRun } from '../games/run.js';
 import { keepNameCharacters, sameName, typedName, validName } from './name-rules.js';
 import { makeKey, rememberName, showKey, storedKey } from './name-key.js';

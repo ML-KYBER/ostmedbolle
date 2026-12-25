@@ -81,9 +81,7 @@ export function heatmap({ rows, columns: hours, values, describe, legend }) {
     hours.map((label, index) => h('small.time', index % 3 === 0 ? label : '')),
     rows.map((label, row) => [
       h('small.dag', label),
-      values[row].map((value, col) =>
-        h('i', { dataset: { i: `${row}-${col}`, s: step(value) } }),
-      ),
+      values[row].map((value, col) => h('i', { dataset: { i: `${row}-${col}`, s: step(value) } })),
     ]),
   );
   const tip = bubble(grid, index => {
@@ -127,7 +125,13 @@ export function tableView(chart, { caption, head, rows }) {
     h(
       'table.tabel',
       h('caption', caption),
-      h('thead', h('tr', head.map(text => h('th', { scope: 'col' }, text)))),
+      h(
+        'thead',
+        h(
+          'tr',
+          head.map(text => h('th', { scope: 'col' }, text)),
+        ),
+      ),
       h(
         'tbody',
         rows.map(row =>

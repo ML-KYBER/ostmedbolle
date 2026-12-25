@@ -5,9 +5,7 @@ import { ROOT } from '../support/paths.mjs';
 const rule = await import(
   pathToFileURL(path.join(ROOT, 'studio', 'public', 'assets', 'js', 'review', 'score-rule.js')).href
 );
-const { steder } = await import(
-  pathToFileURL(path.join(ROOT, 'site', 'kort', 'steder.js')).href
-);
+const { steder } = await import(pathToFileURL(path.join(ROOT, 'site', 'kort', 'steder.js')).href);
 
 let ok = 0;
 let fail = 0;

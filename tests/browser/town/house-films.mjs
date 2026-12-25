@@ -1,4 +1,18 @@
-import { BASE, CARDS, PAGES, PROFILES, check, clean, enter, freed, open, rest, run, started, toHouse } from './house-films-lib.mjs';
+import {
+  BASE,
+  CARDS,
+  PAGES,
+  PROFILES,
+  check,
+  clean,
+  enter,
+  freed,
+  open,
+  rest,
+  run,
+  started,
+  toHouse,
+} from './house-films-lib.mjs';
 
 const landing = async () => {
   const { art } = await import('/assets/js/doors/scenes/art/indeks.js');

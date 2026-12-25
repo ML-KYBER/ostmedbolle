@@ -311,7 +311,9 @@ async function checkFlow(browser, base, label, options, { phone }) {
       const line = document.querySelector('#fremvis .fremvis-demo');
       const box = line.getBoundingClientRect();
       const dots = [...document.querySelectorAll('#fremvis .fremvis-prikker i')];
-      const sentences = document.querySelectorAll('#fremvis :is(.fremvis-top .sub, .fremvis-demo) > span');
+      const sentences = document.querySelectorAll(
+        '#fremvis :is(.fremvis-top .sub, .fremvis-demo) > span',
+      );
       return {
         text: line.textContent,
         link: line.querySelector('a').getAttribute('href'),
@@ -322,7 +324,8 @@ async function checkFlow(browser, base, label, options, { phone }) {
     });
     check(
       `${label}: says where to ask for a demo`,
-      demo.text === 'Vil du have en demo af den rigtige portal? Skriv til kontakt@ostmedbolle.dk.' &&
+      demo.text ===
+        'Vil du have en demo af den rigtige portal? Skriv til kontakt@ostmedbolle.dk.' &&
         demo.link === 'mailto:kontakt@ostmedbolle.dk',
       JSON.stringify(demo),
     );

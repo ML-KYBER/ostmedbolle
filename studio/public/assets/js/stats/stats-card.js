@@ -46,8 +46,13 @@ export function statsCard() {
       recent.textContent = number(views);
       today.textContent = number(visits);
       if (lastWeek) {
-        const before = lastWeek.timer.besoeg.slice(0, model.hour + 1).reduce((sum, n) => sum + n, 0);
-        note.textContent = [`Sidste ${weekday} til samme tid: ${number(before)}`, change(visits, before)]
+        const before = lastWeek.timer.besoeg
+          .slice(0, model.hour + 1)
+          .reduce((sum, n) => sum + n, 0);
+        note.textContent = [
+          `Sidste ${weekday} til samme tid: ${number(before)}`,
+          change(visits, before),
+        ]
           .filter(Boolean)
           .join(', ');
       } else {

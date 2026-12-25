@@ -136,10 +136,14 @@ function makeSite(label) {
       JSON.stringify(params),
     ]);
   const mint = (name, prf = true) => {
-    const run = spawnSync('php', [path.join(ROOT, 'tests/support/studio-session.php'), '--json', name], {
-      encoding: 'utf8',
-      env: { ...env, STUDIO_APP: appFolder },
-    });
+    const run = spawnSync(
+      'php',
+      [path.join(ROOT, 'tests/support/studio-session.php'), '--json', name],
+      {
+        encoding: 'utf8',
+        env: { ...env, STUDIO_APP: appFolder },
+      },
+    );
     const who = JSON.parse(run.stdout);
     if (!prf)
       php('tx(fn () => db_run("UPDATE passkey SET prf = 0 WHERE id = ?", [$argv[1]])); echo 1;', [

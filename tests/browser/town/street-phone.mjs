@@ -128,7 +128,10 @@ const load = async (page, search = '') => {
   await page.waitForTimeout(1500);
 };
 const stand = async (page, index) => {
-  await page.evaluate(i => import('/assets/js/street/street.js').then(m => m.walkTo(i, true)), index);
+  await page.evaluate(
+    i => import('/assets/js/street/street.js').then(m => m.walkTo(i, true)),
+    index,
+  );
   await page.waitForTimeout(1500);
 };
 

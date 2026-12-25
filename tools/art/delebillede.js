@@ -5,7 +5,9 @@ const http = require('node:http');
 const path = require('node:path');
 
 const site = path.resolve(__dirname, '..', '..', 'site');
-const out = path.resolve(process.argv[2] ?? path.join(__dirname, '..', '..', 'previews', 'delebillede', 'og.jpg'));
+const out = path.resolve(
+  process.argv[2] ?? path.join(__dirname, '..', '..', 'previews', 'delebillede', 'og.jpg'),
+);
 const TYPES = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -34,7 +36,9 @@ const server = http.createServer((request, response) => {
     response.writeHead(404).end();
     return;
   }
-  response.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
+  response.writeHead(200, {
+    'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream',
+  });
   fs.createReadStream(file).pipe(response);
 });
 
@@ -67,7 +71,15 @@ function compose({ houses, folk }) {
       art('sky-2', '200 90', 'left:-46px;top:132px;width:120px', 'himmel'),
   );
   for (const [name, left, height, drop] of folk)
-    card.insertAdjacentHTML('beforeend', art(name, '120 160', `left:${left}px;height:${height}px;bottom:calc(var(--jord) - ${drop}px)`, 'figur'));
+    card.insertAdjacentHTML(
+      'beforeend',
+      art(
+        name,
+        '120 160',
+        `left:${left}px;height:${height}px;bottom:calc(var(--jord) - ${drop}px)`,
+        'figur',
+      ),
+    );
   const hero = take('.bollenaut');
   hero.className = 'bollenaut helt';
   card.append(hero);

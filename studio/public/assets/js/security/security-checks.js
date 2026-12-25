@@ -1,6 +1,13 @@
 import { get } from '../core/api-client.js';
 import { encode } from '../core/base64url.js';
-import { LockedError, openDraft, pinnedKeys, sealDraft, signers, statsKeys } from '../keys/e2e-keys.js';
+import {
+  LockedError,
+  openDraft,
+  pinnedKeys,
+  sealDraft,
+  signers,
+  statsKeys,
+} from '../keys/e2e-keys.js';
 import { verifySnapshot } from '../publish/publish.js';
 import { state, update } from '../core/state.js';
 import { registerKey } from '../stats/stats-data.js';
@@ -81,10 +88,18 @@ async function statsHalf(row) {
     const mine = encode(keys.publicKey);
     if (row.mangler) {
       await registerKey(keys);
-      return { ...row, ok: true, stat: 'Afsluttede timer krypteres nu til holdets nøgle, sat fra denne enhed' };
+      return {
+        ...row,
+        ok: true,
+        stat: 'Afsluttede timer krypteres nu til holdets nøgle, sat fra denne enhed',
+      };
     }
     if (row.noegle !== mine) {
-      return { ...row, ok: false, stat: 'Serveren krypterer tallene til en anden nøgle end holdets' };
+      return {
+        ...row,
+        ok: false,
+        stat: 'Serveren krypterer tallene til en anden nøgle end holdets',
+      };
     }
     return { ...row, stat: `${row.stat}, og nøglen passer med den, denne enhed regner ud` };
   } catch (error) {

@@ -100,7 +100,8 @@ const load = async page => {
   await page.waitForTimeout(1200);
 };
 
-const here = page => page.evaluate(() => import('/assets/js/street/street.js').then(m => m.currentStop()));
+const here = page =>
+  page.evaluate(() => import('/assets/js/street/street.js').then(m => m.currentStop()));
 
 const look = page =>
   page.evaluate(() => {

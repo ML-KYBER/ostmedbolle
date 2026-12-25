@@ -1,6 +1,13 @@
 import { collectDistricts, labelOf, slugOf } from '../../site/bydel/districts.js';
 import { designKey, flagDesign } from '../../site/bydel/flag-design.js';
-import { awardMedals, leaderText, pickVerdicts, rankedPlaces, sortRows, summarise } from '../../site/bydel/standings.js';
+import {
+  awardMedals,
+  leaderText,
+  pickVerdicts,
+  rankedPlaces,
+  sortRows,
+  summarise,
+} from '../../site/bydel/standings.js';
 import { steder } from '../../site/kort/steder.js';
 
 let ok = 0,

@@ -138,7 +138,11 @@ export const LEGEND = [
     'Osten',
     'En tyk skive er en høj karakter for osten. Farve og huller viser, hvilken ost det er.',
   ],
-  ['pris', 'Prisen', 'Der hænger et prisskilt i en snor på bollen. Uden skilt kender vi ikke prisen.'],
+  [
+    'pris',
+    'Prisen',
+    'Der hænger et prisskilt i en snor på bollen. Uden skilt kender vi ikke prisen.',
+  ],
   [
     'tidligere',
     'Tidligere besøg',

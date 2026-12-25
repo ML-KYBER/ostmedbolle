@@ -1,6 +1,36 @@
 import { readFileSync } from 'node:fs';
-import { hedonicDesign, periodsOf, timeDummyIndex, timeDummyIndexSteps, trendGrowth } from '../../site/indeks/hedonic.js';
-import { Z95, averageRanks, bootstrap, bootstrapPValue, bootstrapSteps, decimalYear, deflate, holm, median, medianInterval, midRankPercentile, mulberry32, newcombeInterval, ols, olsCoefficients, percentileInterval, quantile, quantileInterval, seriesValueAt, spearman, toPriceLevel, wilsonInterval, yearOf } from '../../site/indeks/stats.js';
+import {
+  hedonicDesign,
+  periodsOf,
+  timeDummyIndex,
+  timeDummyIndexSteps,
+  trendGrowth,
+} from '../../site/indeks/hedonic.js';
+import {
+  Z95,
+  averageRanks,
+  bootstrap,
+  bootstrapPValue,
+  bootstrapSteps,
+  decimalYear,
+  deflate,
+  holm,
+  median,
+  medianInterval,
+  midRankPercentile,
+  mulberry32,
+  newcombeInterval,
+  ols,
+  olsCoefficients,
+  percentileInterval,
+  quantile,
+  quantileInterval,
+  seriesValueAt,
+  spearman,
+  toPriceLevel,
+  wilsonInterval,
+  yearOf,
+} from '../../site/indeks/stats.js';
 import { steder } from '../../site/kort/steder.js';
 
 const TOLERANCE = 1e-9;

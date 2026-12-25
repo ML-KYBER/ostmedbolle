@@ -553,7 +553,10 @@ const failures = async (browser, options, tag) => {
     ['the cave', 16],
   ]) {
     const { context, page } = await fresh(browser, options);
-    await page.evaluate(async at => (await import('/assets/js/street/street.js')).walkTo(at, true), index);
+    await page.evaluate(
+      async at => (await import('/assets/js/street/street.js')).walkTo(at, true),
+      index,
+    );
     await page.evaluate(() => {
       for (let n = 0; n < 3; n++) document.dispatchEvent(new CustomEvent('kiosk:tyveri'));
     });

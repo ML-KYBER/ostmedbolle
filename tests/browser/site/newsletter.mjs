@@ -66,7 +66,10 @@ async function startServer() {
       fs.existsSync(path.join(data, 'nyhed.sqlite'))
         ? execFileSync(
             'sqlite3',
-            [path.join(data, 'nyhed.sqlite'), 'SELECT noegle, kode, navn FROM tilmeldt ORDER BY tid'],
+            [
+              path.join(data, 'nyhed.sqlite'),
+              'SELECT noegle, kode, navn FROM tilmeldt ORDER BY tid',
+            ],
             { encoding: 'utf8' },
           )
             .trim()
@@ -92,8 +95,13 @@ async function newPage(browser, options = {}) {
       if (!localStorage.getItem('bmo-rum')) localStorage.setItem('bmo-rum', '1');
       if (!localStorage.getItem('bmo-by')) localStorage.setItem('bmo-by', '1');
       if (!localStorage.getItem('bmo-besoeg')) localStorage.setItem('bmo-besoeg', '2');
-      if (!sessionStorage.getItem('bmo-nyhed-tur')) sessionStorage.setItem('bmo-nyhed-tur', String(Date.now() - 31000));
-      if (!localStorage.getItem('bmo-samtykke')) localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
+      if (!sessionStorage.getItem('bmo-nyhed-tur'))
+        sessionStorage.setItem('bmo-nyhed-tur', String(Date.now() - 31000));
+      if (!localStorage.getItem('bmo-samtykke'))
+        localStorage.setItem(
+          'bmo-samtykke',
+          JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }),
+        );
     } catch (error) {}
   });
   const page = await context.newPage();
@@ -134,7 +142,11 @@ async function desktop(server) {
     check('desktop: still hidden after three seconds', !(await card(page).isVisible()));
     await card(page).waitFor({ state: 'visible', timeout: 12000 });
     const waited = Date.now() - started;
-    check('desktop: it comes in after about seven seconds', waited > 6500 && waited < 11000, waited);
+    check(
+      'desktop: it comes in after about seven seconds',
+      waited > 6500 && waited < 11000,
+      waited,
+    );
     await page.waitForTimeout(1300);
     check(
       'desktop: it arrives as the small teaser',
@@ -253,9 +265,9 @@ async function desktop(server) {
     check(
       'signup: the browser remembers only that you signed up',
       (await page.evaluate(() => localStorage.getItem('bmo-nyhed'))) === '1' &&
-        !(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).includes(
-          'example.dk',
-        ),
+        !(
+          await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))
+        ).includes('example.dk'),
     );
     await page.waitForTimeout(600);
     await shot(page, 'desktop-5-tak');
@@ -281,7 +293,10 @@ async function desktop(server) {
     check('dismiss: the cross closes the teaser', !(await card(second.page).isVisible()));
     await second.page.reload({ waitUntil: 'load' });
     await second.page.waitForTimeout(8500);
-    check('dismiss: it stays away for the rest of the session', !(await card(second.page).isVisible()));
+    check(
+      'dismiss: it stays away for the rest of the session',
+      !(await card(second.page).isVisible()),
+    );
     await second.page.locator('.brev').click();
     await second.page.waitForTimeout(900);
     check(
@@ -336,7 +351,11 @@ async function desktop(server) {
     check('unsubscribe: the address is gone from the server', server.rows().length === 0);
     await third.page.waitForTimeout(600);
     await shot(third.page, 'desktop-9-afmeldt');
-    check('unsubscribe: no console errors', third.problems.length === 0, third.problems.join(' | '));
+    check(
+      'unsubscribe: no console errors',
+      third.problems.length === 0,
+      third.problems.join(' | '),
+    );
     await third.context.close();
   } finally {
     await browser.close();

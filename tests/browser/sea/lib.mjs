@@ -157,7 +157,6 @@ const seaTools = page => {
   return { run, sim, put, offered, pick, dock, saved, bank, prompt, line, cast };
 };
 
-const words = () =>
-  import(pathToFileURL(path.join(SITE, 'havet/game/lines.js')).href);
+const words = () => import(pathToFileURL(path.join(SITE, 'havet/game/lines.js')).href);
 
 export { words, BASE, check, finish, launch, open, clean, seaTools };

@@ -24,7 +24,13 @@ import {
 } from './ask-logic.js';
 import { frameResults, restorePins, showPins, whenLeft } from './ask-map.js';
 import { createResultRow } from './ask-results.js';
-import { createButton, createElement, finePointer, readStored, writeStored } from '../core/helpers.js';
+import {
+  createButton,
+  createElement,
+  finePointer,
+  readStored,
+  writeStored,
+} from '../core/helpers.js';
 
 const STORAGE_KEY = 'bmo-spoerg';
 const TITLE = 'Spørg bollen';

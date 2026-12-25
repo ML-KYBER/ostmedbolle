@@ -1,6 +1,13 @@
 import { closestPlaces, shareText } from '../../site/bag/bake/compare.js';
 import { DEFAULTS } from '../../site/bag/bake/options.js';
-import { browning, browningBand, normalize, round1, score, verdict } from '../../site/bag/bake/rules.js';
+import {
+  browning,
+  browningBand,
+  normalize,
+  round1,
+  score,
+  verdict,
+} from '../../site/bag/bake/rules.js';
 import { decodeSeed, encodeSeed, hasSeed } from '../../site/bag/bake/seed.js';
 import { steder } from '../../site/kort/steder.js';
 

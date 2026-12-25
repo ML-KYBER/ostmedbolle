@@ -139,7 +139,9 @@ function capture() {
 }
 
 async function main() {
-  const ref = await import(pathToFileURL(path.join(ROOT, 'tests/support/studio-e2e-reference.mjs')).href);
+  const ref = await import(
+    pathToFileURL(path.join(ROOT, 'tests/support/studio-e2e-reference.mjs')).href
+  );
   const site = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-e2e-site-'));
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-e2e-data-'));
   for (const part of ['public', 'app']) {
@@ -425,7 +427,9 @@ async function run(t) {
     'mangler: carries the public halves',
     (await call(pA, 'noegler')).body.mangler?.[0]?.k?.length === 2091,
   );
-  await pA.evaluate(() => import('/assets/js/core/shell.js').then(shell => shell.navigate('#hjem')));
+  await pA.evaluate(() =>
+    import('/assets/js/core/shell.js').then(shell => shell.navigate('#hjem')),
+  );
   const grantButton = pA.locator('button:has-text("Giv adgang")');
   await grantButton.waitFor({ timeout: 10000 });
   check(

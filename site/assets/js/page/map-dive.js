@@ -57,19 +57,19 @@ const puffCloud = (film, [x, y], forward, light, delay = 0) => {
   film.prepend(cloud);
   cloud.style.opacity = '0';
   const animation = cloud.animate(
-      [
-        { transform: placeAt(diagonal * (0.03 + Math.random() * 0.12), 0.3), opacity: 0 },
-        { opacity: 1, offset: 0.15 },
-        { transform: placeAt(diagonal * (0.75 + Math.random() * 0.4), endScale), opacity: 1 },
-      ],
-      {
-        duration: light ? 800 + Math.random() * 250 : 950 + Math.random() * 350,
-        delay,
-        easing: 'cubic-bezier(.55,0,.85,.55)',
-        direction: forward ? 'normal' : 'reverse',
-        fill: forward ? 'both' : 'forwards',
-      },
-    );
+    [
+      { transform: placeAt(diagonal * (0.03 + Math.random() * 0.12), 0.3), opacity: 0 },
+      { opacity: 1, offset: 0.15 },
+      { transform: placeAt(diagonal * (0.75 + Math.random() * 0.4), endScale), opacity: 1 },
+    ],
+    {
+      duration: light ? 800 + Math.random() * 250 : 950 + Math.random() * 350,
+      delay,
+      easing: 'cubic-bezier(.55,0,.85,.55)',
+      direction: forward ? 'normal' : 'reverse',
+      fill: forward ? 'both' : 'forwards',
+    },
+  );
   animation.finished.then(
     () => cloud.remove(),
     () => cloud.remove(),
@@ -79,7 +79,9 @@ const puffCloud = (film, [x, y], forward, light, delay = 0) => {
 
 export const startClouds = (film, point, forward, light = false) => {
   if (light) {
-    const planned = Array.from({ length: 14 }, (_, i) => puffCloud(film, point, forward, true, i * 110));
+    const planned = Array.from({ length: 14 }, (_, i) =>
+      puffCloud(film, point, forward, true, i * 110),
+    );
     return () => {
       for (const animation of planned)
         if ((animation.currentTime ?? 0) < animation.effect.getTiming().delay) animation.cancel();

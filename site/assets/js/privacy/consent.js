@@ -4,7 +4,21 @@ const VERSION = 1;
 const VALID_MS = 365 * 86400000;
 const STAT = '/api/stat.php';
 const RECORD = '/api/samtykke.php';
-const EVENTS = ['kort', 'sang', 'quiz', 'disco', 'spil-fang', 'spil-slange', 'spil-ost', 'spil-vende', 'spil-brud', 'spil-flugt', 'sol', 'flere', 'kiosk'];
+const EVENTS = [
+  'kort',
+  'sang',
+  'quiz',
+  'disco',
+  'spil-fang',
+  'spil-slange',
+  'spil-ost',
+  'spil-vende',
+  'spil-brud',
+  'spil-flugt',
+  'sol',
+  'flere',
+  'kiosk',
+];
 const MAX_QUEUE = 20;
 const TEXT =
   'Vi vil gerne vide, hvor mange der kigger forbi, hvor de kommer fra, og hvad de bruger på siden, for eksempel kortet og spillene. Det bliver kun til tal, som kun holdet bag siden kan læse, og ingen andre får dem. Du kan altid ændre dit valg under Cookies og statistik.';
@@ -37,16 +51,27 @@ export const consentWords = {
   href: '/#cookies',
 };
 
-const dateText = new Intl.DateTimeFormat('da-DK', { day: 'numeric', month: 'long', year: 'numeric' });
+const dateText = new Intl.DateTimeFormat('da-DK', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
 
 const signal = () =>
-  navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+  navigator.globalPrivacyControl === true ||
+  navigator.doNotTrack === '1' ||
+  window.doNotTrack === '1';
 
 function stored() {
   try {
     const value = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     const age = Date.now() - value?.tid;
-    if (value?.v === VERSION && (value.valg === 'ja' || value.valg === 'nej') && age >= -86400000 && age < VALID_MS)
+    if (
+      value?.v === VERSION &&
+      (value.valg === 'ja' || value.valg === 'nej') &&
+      age >= -86400000 &&
+      age < VALID_MS
+    )
       return value;
   } catch {}
   return null;
@@ -74,7 +99,10 @@ function post(url, body) {
 
 function randomId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  return btoa(String.fromCharCode(...bytes))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/=+$/, '');
 }
 
 function referrerHost() {
@@ -101,7 +129,10 @@ function sendView(restored = false) {
 }
 
 function whenIdle(fn) {
-  const run = () => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
+  const run = () =>
+    'requestIdleCallback' in window
+      ? requestIdleCallback(fn, { timeout: 4000 })
+      : setTimeout(fn, 1500);
   if (document.prerendering) document.addEventListener('prerenderingchange', run, { once: true });
   else if (document.readyState === 'complete') run();
   else addEventListener('load', run, { once: true });
@@ -131,11 +162,24 @@ function cookieIcon() {
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   const edge = document.createElementNS(ns, 'path');
-  edge.setAttribute('d', 'M20.4 12.6A8.5 8.5 0 1 1 11.4 3.6a3 3 0 0 0 3.4 3.4 3 3 0 0 0 3.6 3.6 2.4 2.4 0 0 0 2 2z');
+  edge.setAttribute(
+    'd',
+    'M20.4 12.6A8.5 8.5 0 1 1 11.4 3.6a3 3 0 0 0 3.4 3.4 3 3 0 0 0 3.6 3.6 2.4 2.4 0 0 0 2 2z',
+  );
   svg.append(edge);
-  for (const [x, y] of [[8.8, 10.2], [14.6, 14.6], [9.4, 15.6]]) {
+  for (const [x, y] of [
+    [8.8, 10.2],
+    [14.6, 14.6],
+    [9.4, 15.6],
+  ]) {
     const dot = document.createElementNS(ns, 'circle');
-    for (const [name, value] of Object.entries({ cx: x, cy: y, r: 1, fill: 'currentColor', stroke: 'none' }))
+    for (const [name, value] of Object.entries({
+      cx: x,
+      cy: y,
+      r: 1,
+      fill: 'currentColor',
+      stroke: 'none',
+    }))
       dot.setAttribute(name, value);
     svg.append(dot);
   }
@@ -164,15 +208,33 @@ function build() {
   });
   status = el('p', { class: 'samtykke-status', hidden: '' });
   buttons = el('div', { class: 'samtykke-knapper' });
-  const yes = el('button', { type: 'button', class: 'samtykke-valg', 'data-valg': 'ja' }, consentWords.yes);
-  const no = el('button', { type: 'button', class: 'samtykke-valg', 'data-valg': 'nej' }, consentWords.no);
+  const yes = el(
+    'button',
+    { type: 'button', class: 'samtykke-valg', 'data-valg': 'ja' },
+    consentWords.yes,
+  );
+  const no = el(
+    'button',
+    { type: 'button', class: 'samtykke-valg', 'data-valg': 'nej' },
+    consentWords.no,
+  );
   buttons.append(yes, no);
   const more = el('a', { class: 'samtykke-mere', href: consentWords.href }, consentWords.more);
-  closer = el('button', { type: 'button', class: 'samtykke-luk', 'aria-label': 'Luk', hidden: '' }, '×');
+  closer = el(
+    'button',
+    { type: 'button', class: 'samtykke-luk', 'aria-label': 'Luk', hidden: '' },
+    '×',
+  );
   const foot = el('div', { class: 'samtykke-fod' });
   foot.append(more);
   const sheet = el('div', { class: 'samtykke-kort' });
-  sheet.append(el('h2', { id: 'samtykke-titel' }, consentWords.heading), el('p', { class: 'samtykke-tekst' }, consentWords.body), status, foot, buttons);
+  sheet.append(
+    el('h2', { id: 'samtykke-titel' }, consentWords.heading),
+    el('p', { class: 'samtykke-tekst' }, consentWords.body),
+    status,
+    foot,
+    buttons,
+  );
   const badge = el('i', { class: 'samtykke-maerke', 'aria-hidden': 'true' });
   badge.append(cookieIcon());
   card.append(sheet, badge, closer);
@@ -218,7 +280,8 @@ function refresh() {
 function refreshChoice() {
   if (!choice) return;
   const { valg, blocked, line } = describe();
-  choice.querySelector('.valg-status').textContent = line || 'Du har ikke svaret endnu, så vi tæller dig ikke med.';
+  choice.querySelector('.valg-status').textContent =
+    line || 'Du har ikke svaret endnu, så vi tæller dig ikke med.';
   choice.querySelector('.valg-knapper').hidden = blocked;
   mark(choice, valg);
 }
@@ -275,7 +338,8 @@ function choose(valg, keyboard = false) {
     }
     if (!viewSent) sendView();
   } else {
-    if (before?.valg === 'ja' && before.id) post(RECORD, { id: before.id, valg: 'nej', v: VERSION });
+    if (before?.valg === 'ja' && before.id)
+      post(RECORD, { id: before.id, valg: 'nej', v: VERSION });
     if (before?.valg !== 'nej') save({ v: VERSION, valg: 'nej', tid: Date.now() });
     queue = [];
   }

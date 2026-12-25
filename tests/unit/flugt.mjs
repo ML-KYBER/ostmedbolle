@@ -2,7 +2,12 @@ import { spawn } from 'node:child_process';
 import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createRandom, createRecorder, replay } from '../../site/assets/js/games/sim/core.js';
-import { PIECE_LIST, layLake, layRun, speedAt } from '../../site/assets/js/games/sim/flugt-pieces.js';
+import {
+  PIECE_LIST,
+  layLake,
+  layRun,
+  speedAt,
+} from '../../site/assets/js/games/sim/flugt-pieces.js';
 import * as sim from '../../site/assets/js/games/sim/flugt.js';
 import { createBot, createCasualBot } from '../support/flugt-bot.mjs';
 

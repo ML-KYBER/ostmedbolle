@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
-import { CHEESES, DISTRICTS, INTROS, MOODS, PRICE_LINES, SIGNS, TYPE_TO_SIGN } from '../../site/horoskop/horoskop-data.js';
-import { copenhagenDay, horoscope, placePool, priceLimit, shareText } from '../../site/horoskop/horoskop-logic.js';
+import {
+  CHEESES,
+  DISTRICTS,
+  INTROS,
+  MOODS,
+  PRICE_LINES,
+  SIGNS,
+  TYPE_TO_SIGN,
+} from '../../site/horoskop/horoskop-data.js';
+import {
+  copenhagenDay,
+  horoscope,
+  placePool,
+  priceLimit,
+  shareText,
+} from '../../site/horoskop/horoskop-logic.js';
 import { steder } from '../../site/kort/steder.js';
 
 let ok = 0;

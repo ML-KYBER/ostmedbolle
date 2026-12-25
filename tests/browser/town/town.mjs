@@ -111,7 +111,8 @@ const snap = async (page, file) => {
     );
   }, before);
 };
-const town = page => page.evaluate(() => import('/assets/js/street/street.js').then(m => m.currentStop()));
+const town = page =>
+  page.evaluate(() => import('/assets/js/street/street.js').then(m => m.currentStop()));
 const walk = async (page, index) => {
   await page.evaluate(i => import('/assets/js/street/street.js').then(m => m.walkTo(i)), index);
   await page.waitForTimeout(1800);

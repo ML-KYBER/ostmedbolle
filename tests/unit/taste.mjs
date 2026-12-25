@@ -1,4 +1,13 @@
-import { AXES, axisValues, bmoProfile, communityProfile, recommendations, shareText, userProfile, verdicts } from '../../site/kort/js/taste/taste-logic.js';
+import {
+  AXES,
+  axisValues,
+  bmoProfile,
+  communityProfile,
+  recommendations,
+  shareText,
+  userProfile,
+  verdicts,
+} from '../../site/kort/js/taste/taste-logic.js';
 import { steder } from '../../site/kort/steder.js';
 
 let ok = 0,

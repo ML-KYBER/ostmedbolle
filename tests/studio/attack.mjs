@@ -87,10 +87,14 @@ if (await portOpen()) {
 }
 
 const mint = name => {
-  const result = spawnSync('php', [path.join(ROOT, 'tests/support/studio-session.php'), '--json', name], {
-    encoding: 'utf8',
-    env: { ...baseEnv, STUDIO_APP: appFolder },
-  });
+  const result = spawnSync(
+    'php',
+    [path.join(ROOT, 'tests/support/studio-session.php'), '--json', name],
+    {
+      encoding: 'utf8',
+      env: { ...baseEnv, STUDIO_APP: appFolder },
+    },
+  );
   return JSON.parse(result.stdout);
 };
 const memberA = mint('Test A');

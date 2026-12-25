@@ -125,10 +125,14 @@ function makeSite(label) {
       JSON.stringify(params),
     ]);
   const mint = name => {
-    const run = spawnSync('php', [path.join(ROOT, 'tests/support/studio-session.php'), '--json', name], {
-      encoding: 'utf8',
-      env: { ...env, STUDIO_APP: appFolder },
-    });
+    const run = spawnSync(
+      'php',
+      [path.join(ROOT, 'tests/support/studio-session.php'), '--json', name],
+      {
+        encoding: 'utf8',
+        env: { ...env, STUDIO_APP: appFolder },
+      },
+    );
     return JSON.parse(run.stdout);
   };
   const renew = who =>
@@ -970,7 +974,9 @@ async function runBrowser(port, fromApi) {
     const verify = (page, text, keys) =>
       page.evaluate(
         ([fileText, pinned]) =>
-          import('/assets/js/publish/publish.js').then(module => module.verifySnapshot(fileText, pinned)),
+          import('/assets/js/publish/publish.js').then(module =>
+            module.verifySnapshot(fileText, pinned),
+          ),
         [text, keys],
       );
     const fileNr = () => JSON.parse(site.read() ?? '{"nr":0}').nr;

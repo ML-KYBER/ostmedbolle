@@ -1,4 +1,10 @@
-import { EXAMPLES, addToHistory, createAsker, questionFromHash, questionToHash } from '../../site/kort/js/ask/ask-logic.js';
+import {
+  EXAMPLES,
+  addToHistory,
+  createAsker,
+  questionFromHash,
+  questionToHash,
+} from '../../site/kort/js/ask/ask-logic.js';
 import { CHEESE_FAMILIES, fold } from '../../site/kort/js/ask/ask-words.js';
 import { steder } from '../../site/kort/steder.js';
 

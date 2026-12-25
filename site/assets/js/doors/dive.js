@@ -2,15 +2,7 @@ import { compactLayout } from '../core/config.js';
 import { root } from '../core/dom.js';
 import { loadScene, sceneOf } from './scenes/index.js';
 import { wornHat } from '../kiosk/hats.js';
-import {
-  hushTown,
-  makeCamera,
-  openDoor,
-  pointOn,
-  pushTown,
-  releaseTown,
-  stepIn,
-} from './town.js';
+import { hushTown, makeCamera, openDoor, pointOn, pushTown, releaseTown, stepIn } from './town.js';
 import { comeToRest } from '../town/still.js';
 
 const SLOW_PAGE = 6000;

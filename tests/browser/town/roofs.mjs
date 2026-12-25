@@ -122,7 +122,8 @@ const walk = async (page, index, wait = 1900) => {
   await page.evaluate(i => import('/assets/js/street/street.js').then(m => m.walkTo(i)), index);
   await page.waitForTimeout(wait);
 };
-const here = page => page.evaluate(() => import('/assets/js/street/street.js').then(m => m.currentStop()));
+const here = page =>
+  page.evaluate(() => import('/assets/js/street/street.js').then(m => m.currentStop()));
 const moving = page =>
   page.evaluate(() => {
     const nameOf = li =>

@@ -140,7 +140,8 @@ async function openHour(keys, row) {
     box.subarray(45),
   );
   const value = JSON.parse(readText(new Uint8Array(plain)));
-  if (value?.v !== VERSION || value.t !== row.t || !isCounts(value.taeller)) throw new Error('boks');
+  if (value?.v !== VERSION || value.t !== row.t || !isCounts(value.taeller))
+    throw new Error('boks');
   return addCounts(blank(), value.taeller);
 }
 
@@ -240,7 +241,10 @@ const gemMessage = (dage, timer) =>
 
 async function saveDays(keys, found, stored, unreadable, today) {
   const grouped = new Map();
-  for (const [hour, counted] of [...found.opened.map(hour => [hour, true]), ...found.spare.map(hour => [hour, false])]) {
+  for (const [hour, counted] of [
+    ...found.opened.map(hour => [hour, true]),
+    ...found.spare.map(hour => [hour, false]),
+  ]) {
     if (hour.dag >= today || unreadable.has(hour.dag)) continue;
     if (!grouped.has(hour.dag)) grouped.set(hour.dag, { hours: [], ids: [] });
     const group = grouped.get(hour.dag);
@@ -351,7 +355,10 @@ export async function replaceKey() {
   const keys = await statsKeys();
   const reply = await get('statistik', { dage: 0, timer: 'alle' });
   const { opened, spare } = await openHours(keys, reply.timer ?? []);
-  return registerKey(keys, [...opened, ...spare].map(hour => hour.id));
+  return registerKey(
+    keys,
+    [...opened, ...spare].map(hour => hour.id),
+  );
 }
 
 export function daysBetween(model, from, to) {
@@ -372,9 +379,36 @@ export function isDay(text) {
   return DAY.test(String(text));
 }
 
-const CSV_SOURCES = ['instagram', 'facebook', 'tiktok', 'google', 'soeg', 'ai', 'ek', 'linkedin', 'youtube', 'reddit', 'direkte', 'andet'];
+const CSV_SOURCES = [
+  'instagram',
+  'facebook',
+  'tiktok',
+  'google',
+  'soeg',
+  'ai',
+  'ek',
+  'linkedin',
+  'youtube',
+  'reddit',
+  'direkte',
+  'andet',
+];
 const CSV_PAGES = ['forside', 'kort', 'indeks', 'wrapped'];
-const CSV_USES = ['kort', 'spil-fang', 'spil-slange', 'spil-ost', 'spil-vende', 'spil-brud', 'sang', 'quiz', 'disco', 'spil-flugt', 'sol', 'flere', 'kiosk'];
+const CSV_USES = [
+  'kort',
+  'spil-fang',
+  'spil-slange',
+  'spil-ost',
+  'spil-vende',
+  'spil-brud',
+  'sang',
+  'quiz',
+  'disco',
+  'spil-flugt',
+  'sol',
+  'flere',
+  'kiosk',
+];
 const CSV_ACTIONS = ['bedom', 'stemmer', 'spil', 'tilmeldinger', 'samtykker'];
 
 const cell = value => {
@@ -384,8 +418,13 @@ const cell = value => {
 
 export async function statsCsv() {
   const model = await loadStats({ days: 0 });
-  if (!model.ready) throw Object.assign(new Error('laast'), { shown: model.mismatch ? 'Nøglen passer ikke. Se Statistik.' : 'Lås op med Face ID først.' });
-  const names = [...new Set([...model.days.keys(), ...Object.keys(model.actions)])].filter(isDay).sort();
+  if (!model.ready)
+    throw Object.assign(new Error('laast'), {
+      shown: model.mismatch ? 'Nøglen passer ikke. Se Statistik.' : 'Lås op med Face ID først.',
+    });
+  const names = [...new Set([...model.days.keys(), ...Object.keys(model.actions)])]
+    .filter(isDay)
+    .sort();
   const head = [
     'Dato',
     'Besøg',

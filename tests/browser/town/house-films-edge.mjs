@@ -1,4 +1,20 @@
-import { BASE, CARDS, GPU, PAGES, check, clean, doorOf, enter, freed, launch, open, rest, run, started, toHouse } from './house-films-lib.mjs';
+import {
+  BASE,
+  CARDS,
+  GPU,
+  PAGES,
+  check,
+  clean,
+  doorOf,
+  enter,
+  freed,
+  launch,
+  open,
+  rest,
+  run,
+  started,
+  toHouse,
+} from './house-films-lib.mjs';
 
 const DESK = 'chromium computer';
 const PHONE = 'chromium telefon';

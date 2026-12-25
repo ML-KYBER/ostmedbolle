@@ -106,7 +106,8 @@ export function leave(node, look) {
   if (calm.matches || !node?.isConnected) return;
   const ghost = node.cloneNode(true);
   for (const part of [ghost, ...ghost.querySelectorAll('[id]')]) part.removeAttribute('id');
-  for (const name of ['role', 'aria-live', 'aria-modal', 'aria-labelledby']) ghost.removeAttribute(name);
+  for (const name of ['role', 'aria-live', 'aria-modal', 'aria-labelledby'])
+    ghost.removeAttribute(name);
   if (look) ghost.className = look;
   ghost.classList.add('vaek');
   ghost.setAttribute('aria-hidden', 'true');

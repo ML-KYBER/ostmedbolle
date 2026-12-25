@@ -145,9 +145,13 @@ const launchContext = async (browser, kind, size, stub, extra = {}) => {
 
 const playBot = async (page, id, token, seed) => {
   const run = JSON.parse(
-    execFileSync('node', [path.join(ROOT, 'tests/support/play-game.mjs'), id, String(seed), 'quick'], {
-      maxBuffer: 1 << 26,
-    }),
+    execFileSync(
+      'node',
+      [path.join(ROOT, 'tests/support/play-game.mjs'), id, String(seed), 'quick'],
+      {
+        maxBuffer: 1 << 26,
+      },
+    ),
   );
   const version = await page.evaluate(() =>
     import('/assets/js/games/sim/core.js').then(m => m.SIM_VERSION),

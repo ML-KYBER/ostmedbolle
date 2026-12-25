@@ -6,9 +6,7 @@ import { RESULTS, SITE } from '../../support/paths.mjs';
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:8863').replace(/\/$/, '');
 const SHOTS = path.join(RESULTS, 'afgrund/wp74');
-const TARGETS = pathToFileURL(
-  path.join(SITE, 'assets/js/cheese/targets.js'),
-).href;
+const TARGETS = pathToFileURL(path.join(SITE, 'assets/js/cheese/targets.js')).href;
 const TEARDOWN =
   /Refused to apply a stylesheet|Loading was canceled|Importing a module script failed|ViewTransition opt-in disabled|Transition was skipped/;
 fs.mkdirSync(SHOTS, { recursive: true });

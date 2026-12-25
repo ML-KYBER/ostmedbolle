@@ -73,9 +73,11 @@
   };
   var pushPage = function (x, y) {
     Array.prototype.forEach.call(document.body.children, function (node) {
-      if (/^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(node.tagName) || !node.getClientRects().length) return;
+      if (/^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(node.tagName) || !node.getClientRects().length)
+        return;
       var box = node.getBoundingClientRect();
-      node.style.transformOrigin = Math.round(x - box.left) + 'px ' + Math.round(y - box.top) + 'px';
+      node.style.transformOrigin =
+        Math.round(x - box.left) + 'px ' + Math.round(y - box.top) + 'px';
       moved.push(
         node.animate(
           [

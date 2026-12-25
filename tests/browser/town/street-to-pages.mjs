@@ -93,7 +93,10 @@ const walkThrough = async (browser, options, dark, redrawn) => {
         })
         .filter(({ left, width, wings }) => wings && left + width > 0 && left < innerWidth),
     );
-    shots.push({ png: (await page.screenshot({ animations: 'allow' })).toString('base64'), houses });
+    shots.push({
+      png: (await page.screenshot({ animations: 'allow' })).toString('base64'),
+      houses,
+    });
   }
   await context.close();
   return shots;

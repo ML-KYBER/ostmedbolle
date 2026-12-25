@@ -88,7 +88,10 @@ async function downloadSigned() {
 
 async function downloadStats() {
   const { text, days, first } = await statsCsv();
-  saveFile(`bmo-statistik-${new Date().toISOString().slice(0, 10)}.csv`, new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  saveFile(
+    `bmo-statistik-${new Date().toISOString().slice(0, 10)}.csv`,
+    new Blob([text], { type: 'text/csv;charset=utf-8' }),
+  );
   if (days === 0) return 'Hentet. Der er ingen tal endnu.';
   return `Hentet: ${number(days)} ${days === 1 ? 'dag' : 'dage'} fra ${date(first)}.`;
 }

@@ -56,9 +56,7 @@ const homeOfItsOwn = () => {
 for (const type of [webkit, firefox]) {
   const launch = type.launch.bind(type);
   type.launch = async options => {
-    const browser = await launch(
-      type === firefox ? { env: homeOfItsOwn(), ...options } : options,
-    );
+    const browser = await launch(type === firefox ? { env: homeOfItsOwn(), ...options } : options);
     const newContext = browser.newContext.bind(browser);
     browser.newContext = async options => {
       const context = await newContext(options);

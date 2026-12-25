@@ -5,7 +5,16 @@ import { lockMessage } from '../keys/e2e-keys.js';
 import { stepUp } from '../keys/sign-in.js';
 import { state, subscribe } from '../core/state.js';
 import { bars, change, columns, heatmap, percent, tableView } from './stats-charts.js';
-import { daysBetween, loadStats, localOf, replaceKey, shiftDay, sumDays, total, weekdayOf } from './stats-data.js';
+import {
+  daysBetween,
+  loadStats,
+  localOf,
+  replaceKey,
+  shiftDay,
+  sumDays,
+  total,
+  weekdayOf,
+} from './stats-data.js';
 
 const PERIODS = [7, 30, 90];
 const WEEKDAYS = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'];
@@ -68,7 +77,8 @@ const visits = value => total(value?.taeller, 'besoeg');
 const views = value => total(value?.taeller, 'side');
 
 function failureText(error) {
-  if (error instanceof ApiError && error.code === 'net') return 'Der er ingen forbindelse. Prøv igen.';
+  if (error instanceof ApiError && error.code === 'net')
+    return 'Der er ingen forbindelse. Prøv igen.';
   if (error instanceof ApiError && error.status === 429) return 'Prøv igen om lidt.';
   return 'Tallene kunne ikke hentes. Prøv igen.';
 }
@@ -255,7 +265,13 @@ function numberList(rows, empty) {
   if (rows.length === 0) return h('p.sub', empty);
   return h(
     'dl.tal-liste',
-    rows.map(row => h('div', h('dt', row.label), h('dd', number(row.value), row.note ? h('small', row.note) : null))),
+    rows.map(row =>
+      h(
+        'div',
+        h('dt', row.label),
+        h('dd', number(row.value), row.note ? h('small', row.note) : null),
+      ),
+    ),
   );
 }
 
@@ -268,9 +284,14 @@ function effectRows(model, period) {
       const hours = Math.min(48, Math.floor((model.now - time) / 3600) + 1);
       const after = windowVisits(model, Math.floor(time / 3600) * 3600, hours);
       const before = windowVisits(model, Math.floor(time / 3600) * 3600 - 7 * 86400, hours);
-      const span = hours >= 48 ? '48 timer' : `${hours} ${hours === 1 ? 'time' : 'timer'} indtil nu`;
+      const span =
+        hours >= 48 ? '48 timer' : `${hours} ${hours === 1 ? 'time' : 'timer'} indtil nu`;
       const note = [`ugen før ${number(before)}`, change(after, before)].filter(Boolean).join(', ');
-      return { label: `${date(localOf(time).dag)} kl. ${clock(time)}, ${span}`, value: after, note };
+      return {
+        label: `${date(localOf(time).dag)} kl. ${clock(time)}, ${span}`,
+        value: after,
+        note,
+      };
     });
 }
 
@@ -281,7 +302,11 @@ function moreCard(model, list, counts, period) {
       actionTotals[kind] = (actionTotals[kind] ?? 0) + n;
     }
   }
-  const devices = rowsOf(counts.enhed, { telefon: 'Telefon', computer: 'Computer' }, { keepEmpty: true });
+  const devices = rowsOf(
+    counts.enhed,
+    { telefon: 'Telefon', computer: 'Computer' },
+    { keepEmpty: true },
+  );
   const deviceWhole = total(counts, 'enhed');
   const hosts = Object.entries(counts.andet ?? {})
     .filter(([host]) => host !== 'flere')
@@ -294,19 +319,48 @@ function moreCard(model, list, counts, period) {
     h('summary', h('h2', 'Flere tal'), icon('ned')),
     h(
       'div.stak',
-      h('section', h('h3', 'Sider'), numberList(rowsOf(counts.side, PAGES), 'Ingen sidevisninger endnu.')),
-      h('section', h('h3', 'Hvor folk lander'), numberList(rowsOf(counts.indgang, PAGES), 'Ingen besøg endnu.')),
+      h(
+        'section',
+        h('h3', 'Sider'),
+        numberList(rowsOf(counts.side, PAGES), 'Ingen sidevisninger endnu.'),
+      ),
+      h(
+        'section',
+        h('h3', 'Hvor folk lander'),
+        numberList(rowsOf(counts.indgang, PAGES), 'Ingen besøg endnu.'),
+      ),
       h(
         'section',
         h('h3', 'Telefon eller computer'),
         numberList(
-          deviceWhole === 0 ? [] : devices.map(row => ({ ...row, note: deviceWhole >= 20 ? percent(row.value, deviceWhole) : '' })),
+          deviceWhole === 0
+            ? []
+            : devices.map(row => ({
+                ...row,
+                note: deviceWhole >= 20 ? percent(row.value, deviceWhole) : '',
+              })),
           'Ingen besøg endnu.',
         ),
       ),
-      h('section', h('h3', 'Brug'), numberList(rowsOf(counts.brug, USES), 'Ingen brug i perioden.')),
-      h('section', h('h3', 'Det folk gør'), numberList(rowsOf(actionTotals, ACTIONS), 'Ingen bedømmelser, stemmer, spil, tilmeldinger eller ja i perioden.')),
-      h('section', h('h3', 'Efter en udgivelse'), h('p.sub', 'Besøg i timerne efter en udgivelse, mod de samme timer ugen før.'), numberList(effectRows(model, period), 'Ingen udgivelser i perioden.')),
+      h(
+        'section',
+        h('h3', 'Brug'),
+        numberList(rowsOf(counts.brug, USES), 'Ingen brug i perioden.'),
+      ),
+      h(
+        'section',
+        h('h3', 'Det folk gør'),
+        numberList(
+          rowsOf(actionTotals, ACTIONS),
+          'Ingen bedømmelser, stemmer, spil, tilmeldinger eller ja i perioden.',
+        ),
+      ),
+      h(
+        'section',
+        h('h3', 'Efter en udgivelse'),
+        h('p.sub', 'Besøg i timerne efter en udgivelse, mod de samme timer ugen før.'),
+        numberList(effectRows(model, period), 'Ingen udgivelser i perioden.'),
+      ),
       h(
         'section',
         h('h3', 'Andre sider'),
@@ -314,10 +368,17 @@ function moreCard(model, list, counts, period) {
         moreHosts ? h('p.sub', `Og ${number(moreHosts)} besøg fra endnu flere sider.`) : null,
       ),
       model.failed
-        ? h('p.besked', `${number(model.failed)} ${model.failed === 1 ? 'time' : 'timer'} kunne ikke åbnes med holdets nøgle.`)
+        ? h(
+            'p.besked',
+            `${number(model.failed)} ${model.failed === 1 ? 'time' : 'timer'} kunne ikke åbnes med holdets nøgle.`,
+          )
         : null,
       h('a.btn.papir.fuld', { href: '#eksport' }, icon('hent'), 'Hent tallene som CSV'),
-      h('section.om-tallene', h('h3', 'Om tallene'), ABOUT.map(text => h('p', text))),
+      h(
+        'section.om-tallene',
+        h('h3', 'Om tallene'),
+        ABOUT.map(text => h('p', text)),
+      ),
     ),
   );
 }
@@ -393,7 +454,11 @@ export function mount(root) {
   let period = 30;
   let stamp = 0;
   let nowNode = null;
-  const body = h('div.stak.statistik', { 'aria-busy': 'true' }, h('p.sub', 'Henter og åbner tallene…'));
+  const body = h(
+    'div.stak.statistik',
+    { 'aria-busy': 'true' },
+    h('p.sub', 'Henter og åbner tallene…'),
+  );
 
   function paint() {
     if (!model) return;

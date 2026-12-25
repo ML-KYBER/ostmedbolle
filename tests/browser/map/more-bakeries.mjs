@@ -93,7 +93,9 @@ const open = async (
 const facts = page =>
   page.evaluate(async () => {
     const [{ map }, { unvisited }, { steder }, { state }] = await Promise.all(
-      ['map/map', 'places/unvisited', 'places/place-data', 'core/state'].map(name => import(`/kort/js/${name}.js`)),
+      ['map/map', 'places/unvisited', 'places/place-data', 'core/state'].map(
+        name => import(`/kort/js/${name}.js`),
+      ),
     );
     const shown = map.getLayer('flere')
       ? map.queryRenderedFeatures({ layers: ['flere'] }).map(({ properties }) => properties.i)
@@ -222,7 +224,10 @@ const theSwitch = async (label, launch, options) => {
   );
   await page.reload();
   await page.waitForSelector('html.klar', { timeout: 30000 });
-  await until(page, async () => (await import('/kort/js/places/unvisited.js')).unvisited.places.length);
+  await until(
+    page,
+    async () => (await import('/kort/js/places/unvisited.js')).unvisited.places.length,
+  );
   await settled(page);
   now = await facts(page);
   check(`${label}: still on after a reload`, now.on && now.drawn === now.loaded, now);
@@ -245,7 +250,10 @@ const theSwitch = async (label, launch, options) => {
 const pins = async (label, launch, options) => {
   const browser = await launch(),
     page = await open(browser, options, { stored: { 'bmo-kort-lag': '"flere"' } });
-  await until(page, async () => (await import('/kort/js/places/unvisited.js')).unvisited.places.length);
+  await until(
+    page,
+    async () => (await import('/kort/js/places/unvisited.js')).unvisited.places.length,
+  );
   const order = await page.evaluate(async () => {
     const { map } = await import('/kort/js/map/map.js');
     const layers = map.getStyle().layers.map(({ id }) => id);
@@ -342,7 +350,9 @@ const cards = async (label, launch, options) => {
     page = await open(browser, options);
   const bad = await page.evaluate(async () => {
     const [{ loadUnvisited, brandOf }, { openUnvisited }, { steder }] = await Promise.all(
-      ['places/unvisited', 'places/unvisited-card', 'places/place-data'].map(name => import(`/kort/js/${name}.js`)),
+      ['places/unvisited', 'places/unvisited-card', 'places/place-data'].map(
+        name => import(`/kort/js/${name}.js`),
+      ),
     );
     const places = await loadUnvisited(),
       wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
@@ -562,7 +572,10 @@ const list = async (label, launch, options) => {
 const bmoOnly = async (label, launch, options) => {
   const browser = await launch(),
     page = await open(browser, options, { stored: { 'bmo-kort-lag': '"flere"' } });
-  await until(page, async () => (await import('/kort/js/places/unvisited.js')).unvisited.places.length);
+  await until(
+    page,
+    async () => (await import('/kort/js/places/unvisited.js')).unvisited.places.length,
+  );
   const picks = [];
   for (let i = 0; i < 10; i++) {
     await page.locator('#held').click();
@@ -577,7 +590,13 @@ const bmoOnly = async (label, launch, options) => {
   const loose = await page.evaluate(async () => {
     const { steder } = await import('/kort/js/places/place-data.js');
     const { unvisited } = await import('/kort/js/places/unvisited.js');
-    const names = ['quiz/quiz-data', 'guess/guess-logic', 'taste/taste-logic', 'ask/ask-logic', 'time/time-machine'];
+    const names = [
+      'quiz/quiz-data',
+      'guess/guess-logic',
+      'taste/taste-logic',
+      'ask/ask-logic',
+      'time/time-machine',
+    ];
     const sources = await Promise.all(
       names.map(name => fetch(`/kort/js/${name}.js`).then(answer => answer.text())),
     );
