@@ -1109,6 +1109,17 @@ for (const [label, engine, options, launch] of [
       second !== first,
       `${first} ${second}`,
     );
+    const drawsPerFrame = await page.evaluate(async () => {
+      const { dataset } = document.querySelector('#galakse');
+      const before = Number(dataset.billeder);
+      let frames = 0;
+      await new Promise(resolve => {
+        const count = () => (++frames < 90 ? requestAnimationFrame(count) : resolve());
+        requestAnimationFrame(count);
+      });
+      return (Number(dataset.billeder) - before) / frames;
+    });
+    check(label + ' tour draws each frame once', drawsPerFrame < 1.4, String(drawsPerFrame));
     await page.click('#rundtur');
     check(label + ' stop label', (await page.locator('#rundtur').textContent()) === 'Rundtur');
     const frozen = await valgt(page);

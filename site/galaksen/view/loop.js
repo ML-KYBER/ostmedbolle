@@ -26,8 +26,8 @@ export const createLoop = ({ still, isTouring, draw, isMoving, distance }) => {
     state.last = now;
     draw(elapsed, Math.min(MAX_STEP, elapsed), orbit);
     state.count += 1;
-    if (orbit || isTouring() || state.pending > 0 || isMoving())
-      state.id = requestAnimationFrame(frame);
+    const goesOn = orbit || isTouring() || state.pending > 0 || isMoving();
+    if (goesOn && !state.id) state.id = requestAnimationFrame(frame);
     if (!state.id || state.count % PUBLISH_EVERY === 0) publish();
   };
 
