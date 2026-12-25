@@ -5,7 +5,6 @@ require_once __DIR__ . '/clock.php';
 require_once __DIR__ . '/confirmation-mail.php';
 require_once __DIR__ . '/storage.php';
 
-const MAIL_SERVER = 'smtp.example.com:587';
 const CONNECT_SECONDS = 10;
 const ANSWER_SECONDS = 15;
 
@@ -17,17 +16,39 @@ function send_confirmation(string $to, string $code): bool
     if ($local && $test === '') {
         return getenv('BMO_POST_NEDE') !== '1' && put_in_folder($message);
     }
-    $account = read_json(data_folder() . '/smtp.json');
-    if (!is_string($account['bruger'] ?? null) || !is_string($account['kode'] ?? null)) {
+    $account = mail_account();
+    if ($account === null) {
         return false;
     }
-    [$server, $certificate] = $test === '' ? [MAIL_SERVER, ''] : explode('|', $test, 2) + [1 => ''];
-    $sent = implode("\r\n", [
+    [$server, $certificate] = explode('|', $test, 2) + ['', ''];
+    $connection = open_mail_server($server ?: $account['server'], $certificate);
+    if ($connection === null) {
+        return false;
+    }
+    $dated = implode("\r\n", [
         'Date: ' . date(DATE_RFC2822),
         'Message-ID: <' . bin2hex(random_bytes(16)) . '@ostmedbolle.dk>',
         $message,
     ]);
-    return smtp_send($server, $certificate, $account['bruger'], $account['kode'], $to, $sent);
+    $sent =
+        log_in($connection, $account['user'], $account['password']) &&
+        hand_over($connection, $to, $dated);
+    @fwrite($connection, "QUIT\r\n");
+    fclose($connection);
+    return $sent;
+}
+
+/** @return array{server: string, user: string, password: string}|null */
+function mail_account(): ?array
+{
+    $file = read_json(data_folder() . '/smtp.json');
+    $server = $file['vaert'] ?? null;
+    $user = $file['bruger'] ?? null;
+    $password = $file['kode'] ?? null;
+    if (!is_string($server) || !is_string($user) || !is_string($password)) {
+        return null;
+    }
+    return ['server' => $server, 'user' => $user, 'password' => $password];
 }
 
 function put_in_folder(string $message): bool
@@ -69,14 +90,9 @@ function mail_part(string $boundary, string $type, string $content): string
     ]);
 }
 
-function smtp_send(
-    string $server,
-    string $certificate,
-    string $user,
-    string $password,
-    string $to,
-    string $message,
-): bool {
+/** @return resource|null */
+function open_mail_server(string $server, string $certificate)
+{
     $tls = [
         'peer_name' => explode(':', $server)[0],
         'verify_peer' => true,
@@ -92,31 +108,43 @@ function smtp_send(
         stream_context_create(['ssl' => $tls]),
     );
     if ($connection === false) {
-        return false;
+        return null;
     }
     stream_set_timeout($connection, ANSWER_SECONDS);
-    $say = fn(string $line, int $expected): bool => fwrite($connection, "$line\r\n") !== false &&
-        smtp_answer($connection) === $expected;
-    $sent =
-        smtp_answer($connection) === 220 &&
-        $say('EHLO ostmedbolle.dk', 250) &&
-        $say('STARTTLS', 220) &&
-        @stream_socket_enable_crypto($connection, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) === true &&
-        $say('EHLO ostmedbolle.dk', 250) &&
-        $say('AUTH LOGIN', 334) &&
-        $say(base64_encode($user), 334) &&
-        $say(base64_encode($password), 235) &&
-        $say('MAIL FROM:<' . SENDER . '>', 250) &&
-        $say("RCPT TO:<$to>", 250) &&
-        $say('DATA', 354) &&
-        $say(preg_replace('/^\./m', '..', $message) . "\r\n.", 250);
-    @fwrite($connection, "QUIT\r\n");
-    fclose($connection);
-    return $sent;
+    return $connection;
 }
 
 /** @param resource $connection */
-function smtp_answer($connection): int
+function log_in($connection, string $user, #[SensitiveParameter] string $password): bool
+{
+    return mail_answer($connection) === 220 &&
+        mail_command($connection, 'EHLO ostmedbolle.dk', 250) &&
+        mail_command($connection, 'STARTTLS', 220) &&
+        @stream_socket_enable_crypto($connection, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) === true &&
+        mail_command($connection, 'EHLO ostmedbolle.dk', 250) &&
+        mail_command($connection, 'AUTH LOGIN', 334) &&
+        mail_command($connection, base64_encode($user), 334) &&
+        mail_command($connection, base64_encode($password), 235);
+}
+
+/** @param resource $connection */
+function hand_over($connection, string $to, string $message): bool
+{
+    $escaped = preg_replace('/^\./m', '..', $message);
+    return mail_command($connection, 'MAIL FROM:<' . SENDER . '>', 250) &&
+        mail_command($connection, "RCPT TO:<$to>", 250) &&
+        mail_command($connection, 'DATA', 354) &&
+        mail_command($connection, "$escaped\r\n.", 250);
+}
+
+/** @param resource $connection */
+function mail_command($connection, #[SensitiveParameter] string $line, int $expected): bool
+{
+    return fwrite($connection, "$line\r\n") !== false && mail_answer($connection) === $expected;
+}
+
+/** @param resource $connection */
+function mail_answer($connection): int
 {
     do {
         $line = fgets($connection, 1000);

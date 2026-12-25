@@ -230,11 +230,11 @@ def posthus_run():
         fremmed, _ = cert(cm, 'b')
         hus = Posthus(pem, key, 'hemmelig')
         konto = DATA / 'smtp.json'
-        rigtig = json.dumps({'bruger': 'kontakt@ostmedbolle.dk', 'kode': 'hemmelig'})
+        rigtig = json.dumps({'vaert': f'127.0.0.1:{hus.port}', 'bruger': 'kontakt@ostmedbolle.dk', 'kode': 'hemmelig'})
         konto.write_text(rigtig)
         op(200000)
-        fyld(4)
-        op(200010, smtp=f'127.0.0.1:{hus.port}|{pem}')
+        fyld(7)
+        op(200010, smtp=f'|{pem}')
         foer = len(breve())
         s, j = tilmeld('test-e@example.dk')
         r = [x for x in raekker() if x[0] == 'test-e@example.dk']
@@ -249,20 +249,33 @@ def posthus_run():
             check('smtp: both parts carry this address\'s unsubscribe link', len(r) == 1 and all(f'https://ostmedbolle.dk/#afmeld={r[0][4]}' in d for d in dele.values()) and set(dele) == {'text/plain', 'text/html'}, list(dele))
         check('smtp: nothing lands in the local test folder', len(breve()) == foer, len(breve()))
 
-        konto.write_text(json.dumps({'bruger': 'kontakt@ostmedbolle.dk', 'kode': 'forkert'}))
+        konto.write_text(json.dumps({'vaert': f'127.0.0.1:{hus.port}', 'bruger': 'kontakt@ostmedbolle.dk', 'kode': 'forkert'}))
         s, j = tilmeld('test-f@example.dk')
         r = [x for x in raekker() if x[0] == 'test-f@example.dk']
         check('smtp: a refused login signs up and says the mail did not go', s == 200 and j == {'ok': True, 'post': False} and hus.set[-1]['data'] is None, (s, j))
         check('smtp: and marks the address for a new try', len(r) == 1 and r[0][5] == 0, r)
 
+        antal = len(hus.set)
+        for navn, tekst in [('without a host', json.dumps({'bruger': 'kontakt@ostmedbolle.dk', 'kode': 'hemmelig'})), ('that is broken', '{'), ('that is missing', None)]:
+            if tekst is None:
+                konto.unlink()
+            else:
+                konto.write_text(tekst)
+            db = sqlite3.connect(DATA / 'nyhed.sqlite')
+            db.execute("DELETE FROM tilmeldt WHERE noegle = 'test-g@example.dk'")
+            db.commit()
+            db.close()
+            s, j = tilmeld('test-g@example.dk')
+            check(f'smtp: with an account {navn} the mail counts as not sent', s == 200 and j == {'ok': True, 'post': False} and len(hus.set) == antal, (s, j))
+
         konto.write_text(rigtig)
-        op(200010, smtp=f'127.0.0.1:{hus.port}|{fremmed}')
+        op(200010, smtp=f'|{fremmed}')
         antal = len(hus.set)
         s, j = tilmeld('test-g@example.dk')
         check('smtp: a server with a certificate we do not trust gets no login', s == 200 and j == {'ok': True, 'post': False} and all(x['bruger'] is None for x in hus.set[antal:]), (s, j, hus.set[antal:]))
 
         hus.stop()
-        op(200010, smtp=f'127.0.0.1:{hus.port}|{pem}')
+        op(200010, smtp=f'|{pem}')
         s, j = tilmeld('test-h@example.dk')
         check('smtp: an unreachable server still signs up and says so', s == 200 and j == {'ok': True, 'post': False}, (s, j))
 
