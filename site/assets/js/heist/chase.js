@@ -3,7 +3,7 @@ import { clamp } from '../core/utils.js';
 const TICK = 1 / 120;
 export const GRACE = 12;
 export const COPTER = 1;
-export const SURROUND = GRACE + 75;
+const SURROUND = GRACE + 75;
 export const LAST = GRACE + 102;
 export const STARS = [0, 4, 8, GRACE, GRACE + 15];
 const ARRIVALS = [2, 6, GRACE + 15];

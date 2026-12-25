@@ -19,7 +19,6 @@ let trip = null;
 let shown = null;
 const fetched = new Set();
 
-export const onTrip = () => trip !== null;
 export { sceneOf };
 
 const makeClock = from => {

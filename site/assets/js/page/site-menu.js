@@ -1,4 +1,3 @@
-import { calendarOpen } from '../street/christmas.js';
 import { giveFocus } from '../core/quiet-focus.js';
 
 const ENTRIES = [
@@ -8,7 +7,6 @@ const ENTRIES = [
   ['Bollegalaksen', '/galaksen/'],
   ['Bolletårnet', '/taarnet/'],
   ['Bollehavet', '/havet/'],
-  ...(calendarOpen() ? [['Bollejulekalenderen', '/jul/']] : []),
   ['Bolleindekset', '/indeks/'],
   ['Bolleregnskabet', '/regnskab/'],
   ['Bydelskampen', '/bydel/'],

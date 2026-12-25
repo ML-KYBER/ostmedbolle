@@ -22,7 +22,6 @@ const EXPECTED = [
   ['Bollegalaksen', '/galaksen/'],
   ['Bolletårnet', '/taarnet/'],
   ['Bollehavet', '/havet/'],
-  ...(Date.now() < Date.UTC(2026, 11, 25, 23) ? [['Bollejulekalenderen', '/jul/']] : []),
   ['Bolleindekset', '/indeks/'],
   ['Bolleregnskabet', '/regnskab/'],
   ['Bydelskampen', '/bydel/'],
@@ -331,30 +330,6 @@ const bagDialogue = async (engine, browserType) => {
   await browser.close();
 };
 
-const calendarEntry = async () => {
-  const browser = await chromium.launch();
-  for (const [when, listed] of [
-    ['2026-12-25T23:59:59+01:00', true],
-    ['2026-12-26T00:00:01+01:00', false],
-  ]) {
-    const page = await browser.newPage();
-    await page.clock.setFixedTime(new Date(when));
-    await page.goto(`${BASE}/horoskop/`);
-    await page.waitForSelector('#sidemenu', { state: 'attached' });
-    const names = await page.$$eval('#sidemenu a', links =>
-      links.map(link => link.textContent.trim()),
-    );
-    check(
-      `${when}: the menu ${listed ? 'still has' : 'no longer has'} the calendar`,
-      names.includes('Bollejulekalenderen') === listed && names.includes('Bolletårnet'),
-      names.join(),
-    );
-    await page.close();
-  }
-  await browser.close();
-};
-
-await calendarEntry();
 await run('chromium', chromium, { viewport: { width: 1440, height: 900 } }, 'desk');
 await run('webkit', webkit, { ...devices['iPhone 14'] }, 'iphone');
 await run(

@@ -33,7 +33,7 @@ const KEYS = ['gate', 'g1', ...Array.from({ length: 12 }, (_, i) => `g${i + 3}`)
 
 const { check, finish } = createSuite();
 
-const open = async (browser, options, { greeted = true, dark = false, now = Date.now() } = {}) => {
+const open = async (browser, options, { greeted = true, dark = false } = {}) => {
   const context = await browser.newContext(options);
   await context.addInitScript(
     ({ greeted, dark, answered }) => {
@@ -52,7 +52,7 @@ const open = async (browser, options, { greeted = true, dark = false, now = Date
       localStorage.setItem('bmo-vogter', '1');
       if (dark) localStorage.setItem('bmo-mode', 'dark');
     },
-    { greeted, dark, answered: Number(now) },
+    { greeted, dark, answered: Date.now() },
   );
   await context.route(/\/api\/(stat|samtykke)\.php/, route =>
     route.fulfill({ status: 204, body: '' }),
@@ -321,25 +321,8 @@ const calm = async (browser, label, options) => {
   await context.close();
 };
 
-const CHRISTMAS_EVE = new Date('2026-12-24T15:00:00+01:00');
-const BOXING_DAY = new Date('2026-12-26T00:00:01+01:00');
-
-const holger = async (browser, label, options, touch, now) => {
-  const calendar = now < BOXING_DAY;
-  const { context, page, errors } = await open(browser, options, { greeted: false, now });
-  await page.clock.setFixedTime(now);
-  const tipAfterTap = async () => {
-    if (!calendar) return dialogue(page);
-    const asked = await dialogue(page);
-    check(
-      `${label}: until the last door is open he asks about the calendar first`,
-      /^Leder du efter julekalenderen\?/.test(asked?.text || '') &&
-        asked.choices.join() === 'Vis vej,Et andet råd',
-      JSON.stringify(asked),
-    );
-    await choose(page, 'mere');
-    return dialogue(page);
-  };
+const holger = async (browser, label, options, touch) => {
+  const { context, page, errors } = await open(browser, options, { greeted: false });
   await load(page);
   await walk(page, PARK - 1);
   check(`${label}: no greeting before the park`, !(await dialogue(page)));
@@ -392,14 +375,10 @@ const holger = async (browser, label, options, touch, now) => {
   });
   check(`${label}: the bubble invites you back`, bubble);
   const sign = await page.textContent('.park-ven .taeller-boble');
-  check(
-    `${label}: the bubble's words follow the calendar`,
-    sign === (calendar ? 'Julekalenderen?' : 'Et godt råd?'),
-    sign,
-  );
+  check(`${label}: the bubble offers advice`, sign === 'Et godt råd?', sign);
   await page.evaluate(() => document.querySelector('.park-ven').click());
   await page.waitForTimeout(1400);
-  const third = await tipAfterTap();
+  const third = await dialogue(page);
   check(
     `${label}: tapping Holger gives the next tip`,
     (touch ? /^Swipe til siden/ : /^Gå med piletasterne/).test(third?.text || ''),
@@ -411,7 +390,7 @@ const holger = async (browser, label, options, touch, now) => {
   await walk(page, PARK - 1);
   await page.evaluate(() => document.querySelector('.park-ven').click());
   await page.waitForTimeout(3600);
-  const far = await tipAfterTap();
+  const far = await dialogue(page);
   check(
     `${label}: tapping Holger from the house before walks you to him, then he talks`,
     (await here(page)) === PARK && /^Slå mørk tilstand til/.test(far?.text || ''),
@@ -424,17 +403,6 @@ const holger = async (browser, label, options, touch, now) => {
     !errors.length && (await page.evaluate(() => window.__csp.length)) === 0,
     errors.concat(await page.evaluate(() => window.__csp)).join(' | '),
   );
-  if (calendar) {
-    await walk(page, PARK, 1600);
-    await page.evaluate(() => document.querySelector('.park-ven').click());
-    await page.waitForTimeout(1400);
-    await page.click('.dialogue-knap[data-valg="jul"]');
-    const there = await page.waitForURL('**/jul/', { timeout: 15000 }).then(
-      () => true,
-      () => false,
-    );
-    check(`${label}: "Vis vej" leads to the calendar`, there, page.url());
-  }
   await context.close();
 };
 
@@ -478,12 +446,8 @@ if (want('motion')) await motion(chrome, 'desk motion', desk);
 if (want('motion')) await motion(safari, 'iPhone motion', devices['iPhone 13']);
 if (want('calm')) await calm(chrome, 'desk calm', desk);
 if (want('calm')) await calm(safari, 'iPhone calm', devices['iPhone 13']);
-if (want('holger')) await holger(chrome, 'desk Holger', desk, false, CHRISTMAS_EVE);
-if (want('holger')) await holger(chrome, 'desk Holger 26 Dec', desk, false, BOXING_DAY);
-if (want('holger'))
-  await holger(safari, 'iPhone Holger', devices['iPhone 13'], true, CHRISTMAS_EVE);
-if (want('holger'))
-  await holger(safari, 'iPhone Holger 26 Dec', devices['iPhone 13'], true, BOXING_DAY);
+if (want('holger')) await holger(chrome, 'desk Holger', desk, false);
+if (want('holger')) await holger(safari, 'iPhone Holger', devices['iPhone 13'], true);
 if (want('tally')) await tally(chrome, 'desk tally', desk, false);
 if (want('tally')) await tally(safari, 'iPhone tally', devices['iPhone 13'], true);
 await chrome.close();
