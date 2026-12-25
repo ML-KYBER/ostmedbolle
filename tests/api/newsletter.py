@@ -298,6 +298,9 @@ def run():
     check('the yes must be a real true', s == 400 and j.get('error') == 'input', (s, j))
     s, j = tilmeld('test-a@example.dk\r\nBcc: test-b@example.dk', bevis=POOL[0])
     check('a header injection is refused', s == 400 and j.get('error') == 'input', (s, j))
+    for adresse in ['"a b"@example.dk', '"a>b"@example.dk', '"a\\"b"@example.dk', '"a"@example.dk', '<a@example.dk>', 'a\tb@example.dk', 'a@example.dk\n']:
+        s, j = tilmeld(adresse, bevis=POOL[0])
+        check(f'the address {adresse!r} is refused', s == 400 and j.get('error') == 'input', (s, j))
     s, j = tilmeld('a' * 250 + '@example.dk', bevis=POOL[0])
     check('an overlong address is refused', s == 400 and j.get('error') == 'input', (s, j))
     for navn, hvad in [(None, 'a signup without a name'), ('', 'an empty name'), ('   ', 'a name of only spaces'), ('R2D2', 'a name with digits'), ('<b>Frida</b>', 'a name with markup'), ('A' * 51, 'a name over 50 letters'), (['Frida'], 'a name that is not text'), ('Fri\x00da', 'a name with a null byte'), ('Fri\x07da', 'a name with a control character'), ('-Frida', 'a name that starts with a dash')]:

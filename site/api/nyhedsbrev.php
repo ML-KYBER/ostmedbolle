@@ -64,5 +64,6 @@ function is_mail_address(mixed $given): bool
 {
     return is_string($given) &&
         strlen($given) <= 254 &&
-        filter_var($given, FILTER_VALIDATE_EMAIL) !== false;
+        filter_var($given, FILTER_VALIDATE_EMAIL) !== false &&
+        !preg_match('/["\\\\<>\s[:cntrl:]]/', $given);
 }
