@@ -16,7 +16,13 @@ site/assets/three/** linguist-vendored
 site/kort/lib/** linguist-vendored
 studio/public/assets/vendor/** linguist-vendored
 studio/public/assets/map/maplibre* linguist-vendored
+site/assets/js/doors/scenes/art/** linguist-generated
+site/assets/js/flugt/atlas.js linguist-generated
+site/indeks/data.js linguist-generated
+site/kort/flere.js linguist-generated
+site/kort/horisonter.js linguist-generated
+site/kort/kandidater.js linguist-generated
+site/kort/stationer.js linguist-generated
 site/kort/steder.js linguist-generated
 site/kort/stil.js linguist-generated
-site/kort/kandidater.js linguist-generated
-site/indeks/data.js linguist-generated
+site/taarnet/walker/walker-atlas.js linguist-generated

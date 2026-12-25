@@ -1,5 +1,5 @@
-import { steder } from '../kort/js/place-data.js';
-import { setupConsent } from '../assets/js/consent.js';
+import { steder } from '../kort/js/places/place-data.js';
+import { setupConsent } from '../assets/js/privacy/consent.js';
 
 setupConsent({ page: 'wrapped' });
 

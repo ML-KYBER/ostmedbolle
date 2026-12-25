@@ -1,4 +1,4 @@
-import { decodeEdges } from '../../../site/kort/js/shade-edges.js';
+import { decodeEdges } from '../../../site/kort/js/sun/shade-edges.js';
 import { BOX, fromMercator, toLocal } from './geo.mjs';
 import { heightAt } from './surface.mjs';
 import { EXTENT, HEIGHT_UNITS, ZOOM } from './tiles.mjs';

@@ -1,4 +1,4 @@
-import { decodeSeed, encodeSeed, hasSeed } from './bake-seed.js';
+import { decodeSeed, encodeSeed, hasSeed } from './bake/seed.js';
 
 export const STORE_KEY = 'bmo-bag';
 

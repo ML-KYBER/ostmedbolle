@@ -1,7 +1,7 @@
-import { STEAM_COLOUR } from '../bun-colours.js';
-import { createPuffs } from '../bun-puffs.js';
-import { viewTweak } from '../stage-views.js';
-import { LAYERS } from '../toon-kit.js';
+import { STEAM_COLOUR } from '../bun/colours.js';
+import { createPuffs } from '../bun/puffs.js';
+import { viewTweak } from '../stage/views.js';
+import { LAYERS } from '../stage/toon-kit.js';
 import { createRay } from './board-ray.js';
 import { watchControls } from './control-watch.js';
 import { createTrail } from './cut-trail.js';

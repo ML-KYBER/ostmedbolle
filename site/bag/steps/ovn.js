@@ -1,4 +1,4 @@
-import { RANGES } from '../bake-options.js';
+import { RANGES } from '../bake/options.js';
 import { slider, together } from './controls.js';
 
 export const id = 'ovn';

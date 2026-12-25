@@ -19,7 +19,7 @@ const remember = value => {
 };
 
 const syncSite = value =>
-  import('../../assets/js/sound.js')
+  import('../../assets/js/core/sound.js')
     .then(({ sound }) => {
       if (sound.on !== value) sound.toggle();
       remember(value);

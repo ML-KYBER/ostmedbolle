@@ -1,5 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { addLights } from '../../taarnet/toon-kit.js';
+import { addLights } from '../../taarnet/scene/toon-kit.js';
 import { setInkSize } from '../models/kit.js';
 
 const RATIOS = [2, 1.7, 1.4, 1.15, 1];

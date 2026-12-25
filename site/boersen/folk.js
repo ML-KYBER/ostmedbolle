@@ -1,4 +1,4 @@
-import { RATING_API } from '../kort/js/community-api.js';
+import { RATING_API } from '../kort/js/community/api.js';
 
 export async function fetchFolk() {
   const entries = new Map();

@@ -1,7 +1,7 @@
 import { built, sea } from '../game/state.js';
 import { boatLayers, SEAT } from '../quay/boat.js';
 import { createHero } from '../quay/hero.js';
-import { wornHat } from '../../assets/js/hats.js';
+import { wornHat } from '../../assets/js/kiosk/hats.js';
 import { drawing, el } from './dom.js';
 
 const HARBOUR = {

@@ -1,4 +1,4 @@
-import { DISTRICTS, areaOf } from '../kort/js/places.js';
+import { DISTRICTS, areaOf } from '../kort/js/places/places.js';
 
 export const REST_OF_DENMARK = 'Resten af Danmark';
 export const WORLD = 'Verden';

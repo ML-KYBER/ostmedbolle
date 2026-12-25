@@ -10,7 +10,7 @@ const UNIT = 100,
   BLEED = 2,
   SITE = path.join(__dirname, '..', '..', 'site'),
   OUT = process.argv[2] ? path.resolve(process.argv[2]) : path.join(SITE, 'assets'),
-  ATLAS_OUT = process.argv[2] ? OUT : path.join(SITE, 'assets', 'js');
+  ATLAS_OUT = process.argv[2] ? OUT : path.join(SITE, 'assets', 'js', 'flugt');
 
 const SHEETS = [
   {
@@ -121,9 +121,9 @@ for (const { sheet, svg, width, height } of built) {
   fs.writeFileSync(path.join(OUT, sheet.name), svg);
   console.log(sheet.name, `${width}x${height}`, svg.length, 'bytes');
 }
-fs.writeFileSync(path.join(ATLAS_OUT, 'flugt-atlas.js'), atlas);
+fs.writeFileSync(path.join(ATLAS_OUT, 'atlas.js'), atlas);
 console.log(
-  'flugt-atlas.js',
+  'atlas.js',
   built.reduce((n, b) => n + b.frames.length + b.extraFrames.length, 0),
   'frames',
 );

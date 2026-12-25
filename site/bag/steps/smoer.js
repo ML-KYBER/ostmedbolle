@@ -1,4 +1,4 @@
-import { BUTTERS } from '../bake-options.js';
+import { BUTTERS } from '../bake/options.js';
 import { chips, together } from './controls.js';
 
 export const id = 'smoer';

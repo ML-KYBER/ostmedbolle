@@ -1,4 +1,4 @@
-import { wornHat } from '../../assets/js/hats.js';
+import { wornHat } from '../../assets/js/kiosk/hats.js';
 import { createRay, gap } from './board-ray.js';
 import { watchControls } from './control-watch.js';
 import { createMotion, outCubic, smooth } from './motion.js';

@@ -1,4 +1,4 @@
-import { wornHat } from '../../assets/js/hats.js';
+import { wornHat } from '../../assets/js/kiosk/hats.js';
 import { dayKey } from '../game/daily.js';
 import { QUAY } from '../game/lines.js';
 import { built, freightStep, isDone, loadFreight, meetCaptain, sea } from '../game/state.js';

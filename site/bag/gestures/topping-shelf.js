@@ -1,5 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { TOPPINGS } from '../bake-options.js';
+import { TOPPINGS } from '../bake/options.js';
 import { createReadout } from './readout.js';
 import { createTools } from './prop-tools.js';
 import { onTop } from './prop-parts.js';

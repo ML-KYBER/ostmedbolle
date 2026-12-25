@@ -267,7 +267,7 @@ function node_path(): ?string
 function run_verify(string $job): array
 {
     $node = node_path();
-    $script = dirname(__DIR__) . '/assets/js/sim/verify.js';
+    $script = dirname(__DIR__) . '/assets/js/games/sim/verify.js';
     if ($node === null || !is_file($script) || !function_exists('proc_open')) {
         return ['ok' => false, 'error' => 'server'];
     }

@@ -1,7 +1,7 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { wornHat } from '../../assets/js/hats.js';
-import { TOPPINGS } from '../bake-options.js';
-import { JAM_COLOUR } from '../bun-colours.js';
+import { wornHat } from '../../assets/js/kiosk/hats.js';
+import { TOPPINGS } from '../bake/options.js';
+import { JAM_COLOUR } from '../bun/colours.js';
 import { createRay, gap } from './board-ray.js';
 import { watchControls } from './control-watch.js';
 import { createFall } from './grain-fall.js';

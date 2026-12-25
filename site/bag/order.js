@@ -1,5 +1,5 @@
 import { copenhagenDay, hashOf } from '../horoskop/horoskop-logic.js';
-import { closestPlaces, formatScore } from './bake-compare.js';
+import { closestPlaces, formatScore } from './bake/compare.js';
 import { el } from './dom.js';
 
 const ORIGIN = { bolle: 0, smor: 0, ost: 0 };

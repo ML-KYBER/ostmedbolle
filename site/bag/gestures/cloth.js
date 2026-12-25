@@ -1,5 +1,5 @@
-import { domeHeightAt } from '../bun-shape.js';
-import { INK, LAYERS } from '../toon-kit.js';
+import { domeHeightAt } from '../bun/shape.js';
+import { INK, LAYERS } from '../stage/toon-kit.js';
 
 const RINGS = 14;
 const SEGMENTS = 36;

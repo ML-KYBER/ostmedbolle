@@ -1,4 +1,4 @@
-import { dialogueOpen } from '../../assets/js/dialogue.js';
+import { dialogueOpen } from '../../assets/js/town/dialogue.js';
 import { cardOpen } from '../cards/card.js';
 
 const TAP_MS = 260;

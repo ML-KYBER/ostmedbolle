@@ -1,4 +1,4 @@
-import { CHEESES, RANGES, thicknessText } from '../bake-options.js';
+import { CHEESES, RANGES, thicknessText } from '../bake/options.js';
 import { chips, slider, together } from './controls.js';
 
 export const id = 'ost';

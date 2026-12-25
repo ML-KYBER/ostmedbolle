@@ -43,7 +43,7 @@ const COLOURS = {
 };
 
 const main = async () => {
-  const plan = await import(pathToFileURL(path.join(ROOT, 'site/bag/set-plan.js')).href);
+  const plan = await import(pathToFileURL(path.join(ROOT, 'site/bag/stage/set-plan.js')).href);
   const context = { ...COLOURS, clock: plan.CLOCK, dial: plan.DIAL, boardPageY: plan.BOARD_PAGE_Y };
   const room = require('./bageri-rum.js')(G, context);
   const board = require('./bageri-braet.js')(G, context);

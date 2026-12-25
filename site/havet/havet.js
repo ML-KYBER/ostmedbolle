@@ -1,8 +1,8 @@
-import { setupConsent } from '../assets/js/consent.js';
-import { addCheese, cheeseBank } from '../assets/js/cheese-bank.js';
-import { canDraw } from '../assets/js/graphics.js';
-import { wornHat } from '../assets/js/hats.js';
-import { setupSiteMenu } from '../assets/js/site-menu.js?v=2';
+import { setupConsent } from '../assets/js/privacy/consent.js';
+import { addCheese, cheeseBank } from '../assets/js/cheese/bank.js';
+import { canDraw } from '../assets/js/core/graphics.js';
+import { wornHat } from '../assets/js/kiosk/hats.js';
+import { setupSiteMenu } from '../assets/js/page/site-menu.js?v=2';
 import { openBoard } from './cards/board.js';
 import { openBook } from './cards/book.js';
 import { openBottle } from './cards/bottle.js';

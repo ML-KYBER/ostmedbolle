@@ -1,4 +1,4 @@
-import { FIGURE } from '../../taarnet/walker-atlas.js';
+import { FIGURE } from '../../taarnet/walker/walker-atlas.js';
 
 const SOURCE = new URL(`../../taarnet/${FIGURE.file}`, import.meta.url);
 const { cell, region, feet, frames, hats } = FIGURE;

@@ -3,7 +3,7 @@ import {
   drawSvg,
   showListPage,
   showListUnderMessage,
-} from '../assets/js/place-cards.js';
+} from '../assets/js/pages/place-cards.js';
 import { dateText, priceText, scoreText } from './planets.js';
 
 const COLOURS = {

@@ -1,20 +1,20 @@
-import { steder } from '../kort/js/place-data.js';
-import { setupConsent } from '../assets/js/consent.js';
-import { drawOrList } from '../assets/js/graphics.js';
-import { setupSiteMenu } from '../assets/js/site-menu.js?v=2';
-import { createCloseView } from './close-view.js';
-import { createLinkWriter, linkedNiche } from './deep-link.js';
-import { createCard, createPlate } from './niche-card.js';
-import { createSearch } from './niche-search.js';
+import { steder } from '../kort/js/places/place-data.js';
+import { setupConsent } from '../assets/js/privacy/consent.js';
+import { drawOrList } from '../assets/js/core/graphics.js';
+import { setupSiteMenu } from '../assets/js/page/site-menu.js?v=2';
+import { createCloseView } from './scene/close-view.js';
+import { createLinkWriter, linkedNiche } from './guide/deep-link.js';
+import { createCard, createPlate } from './niches/niche-card.js';
+import { createSearch } from './niches/niche-search.js';
 import { showOwnTraces } from './own-traces.js';
-import { buildScreenReaderList } from './screen-reader-list.js';
-import { createLift } from './stage-lift.js';
-import { createExtras } from './tower-extras.js';
-import { hidePlacesUnderMessage, showFallback, showPlacesUnderMessage } from './tower-fallback.js';
+import { buildScreenReaderList } from './guide/screen-reader-list.js';
+import { createLift } from './scene/stage-lift.js';
+import { createExtras } from './scene/extras.js';
+import { hidePlacesUnderMessage, showFallback, showPlacesUnderMessage } from './fallback.js';
 import { towerFrom } from './tower-data.js';
-import { layoutTower } from './tower-layout.js';
-import { createLegend } from './tower-legend.js';
-import { createTour } from './tower-tour.js';
+import { layoutTower } from './scene/layout.js';
+import { createLegend } from './guide/legend.js';
+import { createTour } from './guide/tour.js';
 
 const NEAR_SLOT = 0.05;
 const COMPACT = '(max-width: 699px), (orientation: landscape) and (max-height: 520px)';
@@ -31,8 +31,8 @@ const start = async () => {
     layout = layoutTower(niches.length, tower.landings),
     still = matchMedia('(prefers-reduced-motion: reduce)').matches,
     [{ createTowerScene }, { createWalker }] = await Promise.all([
-      import('./tower-scene.js'),
-      import('./tower-walker.js'),
+      import('./scene/scene.js'),
+      import('./walker/walker.js'),
     ]),
     stage = createTowerScene(canvas, tower, layout, { night: isDark(), still }),
     walker = createWalker(stage, tower, layout, { still }),

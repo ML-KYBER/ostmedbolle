@@ -1,10 +1,21 @@
+# Third party
 site/assets/three/
 site/kort/lib/
+studio/public/assets/vendor/
+studio/public/assets/map/maplibre*
+
+# Written by the builders in tools/
+site/assets/js/doors/scenes/art/
+site/assets/js/flugt/atlas.js
+site/indeks/data.js
+site/kort/flere.js
+site/kort/horisonter.js
+site/kort/kandidater.js
+site/kort/stationer.js
 site/kort/steder.js
 site/kort/stil.js
-site/kort/kandidater.js
-site/indeks/data.js
-site/pitch/
+site/taarnet/walker/walker-atlas.js
+tests/fixtures/
+
 *.html
 *.json
-*.md

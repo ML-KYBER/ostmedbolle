@@ -13,7 +13,7 @@ export const createBlank = () => ({
 });
 
 export const createDrawn = async scene => {
-  const { createSvgBun } = await import('./bun-svg.js');
+  const { createSvgBun } = await import('./bun/svg.js');
   const host = el('div', 'svg-vaerten');
   scene.append(host);
   const bun = createSvgBun(host);

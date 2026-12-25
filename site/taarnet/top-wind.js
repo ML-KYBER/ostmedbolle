@@ -1,6 +1,6 @@
 import * as THREE from '../assets/three/three.module.min.js';
-import { NICHES_PER_TURN } from './tower-layout.js';
-import { DRUM_HEIGHT, polar } from './tower-measures.js';
+import { NICHES_PER_TURN } from './scene/layout.js';
+import { DRUM_HEIGHT, polar } from './scene/measures.js';
 
 const PENNANT = { aside: -0.98, pole: 1.3 };
 const SWING = 0.075;

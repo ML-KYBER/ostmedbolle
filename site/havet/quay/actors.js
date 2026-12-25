@@ -1,6 +1,6 @@
 import { symbolUse } from '../game/art.js';
 import { el } from '../cards/dom.js';
-import { wornHat } from '../../assets/js/hats.js';
+import { wornHat } from '../../assets/js/kiosk/hats.js';
 import { BOAT_BOX, SEAT, boatLayers } from './boat.js';
 import { FIGURE, createHero } from './hero.js';
 import { CAPTAIN, GROUND } from './set.js';

@@ -10,7 +10,7 @@ const HOUSES = fs
 const [only = '', out = ''] = process.argv.slice(2);
 const OUT = out
   ? path.resolve(out)
-  : path.join(__dirname, '..', '..', 'site', 'assets', 'js', 'door-scenes', 'art');
+  : path.join(__dirname, '..', '..', 'site', 'assets', 'js', 'doors', 'scenes', 'art');
 const FORBIDDEN = /NaN|undefined|<text|<script|<use|style=|filter|href|url\(|clip|Gradient|<!--/;
 
 const attributes = text =>

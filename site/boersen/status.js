@@ -1,4 +1,4 @@
-import { openingSummary } from '../kort/js/places.js';
+import { openingSummary } from '../kort/js/places/places.js';
 
 const REFRESH_MS = 60000;
 

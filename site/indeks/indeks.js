@@ -1,7 +1,7 @@
-import { steder } from '../kort/js/place-data.js';
-import { areaOf } from '../kort/js/places.js';
-import { setupConsent } from '../assets/js/consent.js';
-import { setupSiteMenu } from '../assets/js/site-menu.js?v=2';
+import { steder } from '../kort/js/places/place-data.js';
+import { areaOf } from '../kort/js/places/places.js';
+import { setupConsent } from '../assets/js/privacy/consent.js';
+import { setupSiteMenu } from '../assets/js/page/site-menu.js?v=2';
 import { pricedVisits } from './visits.js';
 import { describe, pointModels } from './facts.js';
 import {

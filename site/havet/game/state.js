@@ -1,6 +1,6 @@
-import { addCheese, cheeseBank, spendCheese } from '../../assets/js/cheese-bank.js';
-import { earnHat } from '../../assets/js/hats.js';
-import { storage } from '../../assets/js/utils.js';
+import { addCheese, cheeseBank, spendCheese } from '../../assets/js/cheese/bank.js';
+import { earnHat } from '../../assets/js/kiosk/hats.js';
+import { storage } from '../../assets/js/core/utils.js';
 import { dayKey } from './daily.js';
 import { FACTS } from './facts.js';
 import { GOODS, HATS_EARNED, PLAIN, REWARDS, goodOf } from './economy.js';

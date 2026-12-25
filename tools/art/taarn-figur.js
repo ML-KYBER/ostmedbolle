@@ -168,5 +168,5 @@ ${hatLines.join('\n')}
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'walker-figur.svg'), svg);
-fs.writeFileSync(path.join(OUT, 'walker-atlas.js'), atlas);
+fs.writeFileSync(path.join(OUT, 'walker', 'walker-atlas.js'), atlas);
 console.log('walker-figur.svg', `${width}x${height}`, svg.length, 'bytes');

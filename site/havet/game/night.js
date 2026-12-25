@@ -1,4 +1,4 @@
-import { storage } from '../../assets/js/utils.js';
+import { storage } from '../../assets/js/core/utils.js';
 
 const KEY = 'bmo-mode';
 

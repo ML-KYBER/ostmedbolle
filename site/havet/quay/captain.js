@@ -1,5 +1,5 @@
-import { openDialogue } from '../../assets/js/dialogue.js';
-import { cheeseBank } from '../../assets/js/cheese-bank.js';
+import { openDialogue } from '../../assets/js/town/dialogue.js';
+import { cheeseBank } from '../../assets/js/cheese/bank.js';
 import { dayKey, freightFor } from '../game/daily.js';
 import { NAMES, PAGE, QUAY, SHOP } from '../game/lines.js';
 import { isNight } from '../game/night.js';

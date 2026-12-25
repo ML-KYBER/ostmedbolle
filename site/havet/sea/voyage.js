@@ -1,5 +1,5 @@
-import { addCheese, cheeseBank } from '../../assets/js/cheese-bank.js';
-import { wornHat } from '../../assets/js/hats.js';
+import { addCheese, cheeseBank } from '../../assets/js/cheese/bank.js';
+import { wornHat } from '../../assets/js/kiosk/hats.js';
 import { dayKey, freightFor } from '../game/daily.js';
 import { FACTS } from '../game/facts.js';
 import { createGoal } from '../game/goal.js';

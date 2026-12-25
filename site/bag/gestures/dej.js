@@ -1,7 +1,7 @@
-import { wornHat } from '../../assets/js/hats.js';
-import { DOUGHS } from '../bake-options.js';
-import { createPuffs } from '../bun-puffs.js';
-import { LAYERS } from '../toon-kit.js';
+import { wornHat } from '../../assets/js/kiosk/hats.js';
+import { DOUGHS } from '../bake/options.js';
+import { createPuffs } from '../bun/puffs.js';
+import { LAYERS } from '../stage/toon-kit.js';
 import { GAP, createDoughBalls } from './dough-balls.js';
 import { createMotion, inQuad, outCubic } from './motion.js';
 import { watchPointer } from './pointer-input.js';

@@ -1,7 +1,7 @@
-import { DOUGHS } from '../bake-options.js';
-import { skinColour } from '../bun-colours.js';
-import { seededRandom } from '../bun-shape.js';
-import { LAYERS } from '../toon-kit.js';
+import { DOUGHS } from '../bake/options.js';
+import { skinColour } from '../bun/colours.js';
+import { seededRandom } from '../bun/shape.js';
+import { LAYERS } from '../stage/toon-kit.js';
 
 export const GAP = 0.95;
 const WIDTH = 256;

@@ -1,4 +1,4 @@
-import { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters } from '../kort/js/places.js';
+import { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters } from '../kort/js/places/places.js';
 import { priser, senesteMaaned } from './data.js';
 import { seriesValueAt, wilsonInterval } from './stats.js';
 

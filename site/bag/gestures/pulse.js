@@ -1,4 +1,4 @@
-import { LAYERS } from '../toon-kit.js';
+import { LAYERS } from '../stage/toon-kit.js';
 
 const ORANGE = 0xff632c;
 const CYCLE = 1.4;

@@ -1,6 +1,6 @@
 import * as THREE from '../../assets/three/three.module.min.js';
 import { mergeVertices } from '../../assets/three/BufferGeometryUtils.js';
-import { gradientMap } from '../../taarnet/toon-kit.js';
+import { gradientMap } from '../../taarnet/scene/toon-kit.js';
 
 export { THREE };
 

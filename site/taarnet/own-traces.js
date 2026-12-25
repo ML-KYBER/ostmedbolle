@@ -1,6 +1,6 @@
-import { CHEESES } from '../bag/bake-options.js';
-import { score } from '../bag/bake-rules.js';
-import { decodeSeed, hasSeed } from '../bag/bake-seed.js';
+import { CHEESES } from '../bag/bake/options.js';
+import { score } from '../bag/bake/rules.js';
+import { decodeSeed, hasSeed } from '../bag/bake/seed.js';
 import { CHEESE_KINDS } from './tower-data.js';
 
 const TOP_GRADE = 6;

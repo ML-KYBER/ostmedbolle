@@ -1,5 +1,5 @@
 import { symbolUse } from '../game/art.js';
-import { hatById } from '../../assets/js/hats.js';
+import { hatById } from '../../assets/js/kiosk/hats.js';
 import { CHEESE, LAND, MISSION_TITLES } from '../game/lines.js';
 
 const SIX = { ost: 'seks-ost', smoer: 'seks-smor', hvede: 'seks-bolle' };

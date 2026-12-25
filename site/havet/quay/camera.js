@@ -1,4 +1,4 @@
-import { dialogueOpen } from '../../assets/js/dialogue.js';
+import { dialogueOpen } from '../../assets/js/town/dialogue.js';
 import { WATERLINE } from './set.js';
 
 const EASE = 5;

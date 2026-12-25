@@ -1,5 +1,5 @@
-import { wornHat } from '../../assets/js/hats.js';
-import { RANGES, proofText } from '../bake-options.js';
+import { wornHat } from '../../assets/js/kiosk/hats.js';
+import { RANGES, proofText } from '../bake/options.js';
 import { createCloth } from './cloth.js';
 import { createMotion, outCubic } from './motion.js';
 import { watchPointer } from './pointer-input.js';

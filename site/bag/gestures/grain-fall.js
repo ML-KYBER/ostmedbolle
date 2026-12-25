@@ -1,5 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { PEPPER_COLOUR, SALT_COLOUR } from '../bun-colours.js';
+import { PEPPER_COLOUR, SALT_COLOUR } from '../bun/colours.js';
 import { onTop } from './prop-parts.js';
 
 const GRAVITY = 5.2;

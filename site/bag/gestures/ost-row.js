@@ -1,4 +1,4 @@
-import { CHEESES } from '../bake-options.js';
+import { CHEESES } from '../bake/options.js';
 import { createBlock } from './cheese-look.js';
 import { ROW } from './ost-layout.js';
 import { onTop } from './prop-parts.js';

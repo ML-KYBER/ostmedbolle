@@ -1,5 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { LAYERS } from '../toon-kit.js';
+import { LAYERS } from '../stage/toon-kit.js';
 
 export const IRON = [195, 200, 210];
 export const ORANGE = [255, 99, 44];

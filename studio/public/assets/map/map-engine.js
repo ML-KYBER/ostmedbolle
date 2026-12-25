@@ -1,5 +1,5 @@
 import { Map as MapLibreMap, setTrustedTypesPolicy } from './maplibre-gl.mjs';
-import { scriptUrl } from '../js/dom.js';
+import { scriptUrl } from '../js/core/dom.js';
 import { registerPmtilesProtocol } from './pmtiles-protocol.js';
 import { PIXEL_RATIO } from './map-textures.js';
 import { createMarkerImage, loadMarkerAssets } from './map-pins.js';

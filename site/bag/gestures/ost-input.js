@@ -1,4 +1,4 @@
-import { CHEESES } from '../bake-options.js';
+import { CHEESES } from '../bake/options.js';
 import { gap } from './board-ray.js';
 import { MM, ROW, TRAVEL, X0 } from './ost-layout.js';
 import { watchPointer } from './pointer-input.js';

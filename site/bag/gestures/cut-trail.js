@@ -1,5 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { INK, LAYERS } from '../toon-kit.js';
+import { INK, LAYERS } from '../stage/toon-kit.js';
 
 const COUNT = 60;
 const SPACING = 0.075;

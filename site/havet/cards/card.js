@@ -1,4 +1,4 @@
-import { giveFocus, openedByKeyboard } from '../../assets/js/quiet-focus.js';
+import { giveFocus, openedByKeyboard } from '../../assets/js/core/quiet-focus.js';
 import { PAGE } from '../game/lines.js';
 import { calm, el } from './dom.js';
 

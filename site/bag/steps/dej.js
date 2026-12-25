@@ -1,4 +1,4 @@
-import { DOUGHS } from '../bake-options.js';
+import { DOUGHS } from '../bake/options.js';
 import { chips, together } from './controls.js';
 
 export const id = 'dej';

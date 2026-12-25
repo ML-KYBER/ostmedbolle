@@ -78,7 +78,7 @@ export const createTowerSound = () => {
   };
 
   const load = () => {
-    loading ??= import('../assets/js/sound.js')
+    loading ??= import('../assets/js/core/sound.js')
       .then(module => (engine = module.sound))
       .catch(() => (loading = null));
     return loading;

@@ -1,7 +1,7 @@
-import { steder } from '../kort/js/place-data.js';
-import { setupConsent } from '../assets/js/consent.js';
-import { drawOrList } from '../assets/js/graphics.js';
-import { setupSiteMenu } from '../assets/js/site-menu.js?v=2';
+import { steder } from '../kort/js/places/place-data.js';
+import { setupConsent } from '../assets/js/privacy/consent.js';
+import { drawOrList } from '../assets/js/core/graphics.js';
+import { setupSiteMenu } from '../assets/js/page/site-menu.js?v=2';
 import { showFallback, showPlacesUnderMessage } from './galaxy-list.js';
 import { buildGalaxy } from './planets.js';
 

@@ -1,6 +1,6 @@
-import { RANGES } from '../bake-options.js';
-import { browning } from '../bake-rules.js';
-import { DIAL } from '../set-plan.js';
+import { RANGES } from '../bake/options.js';
+import { browning } from '../bake/rules.js';
+import { DIAL } from '../stage/set-plan.js';
 import { watchControls } from './control-watch.js';
 import { createMotion } from './motion.js';
 import { createDoor } from './oven-door.js';

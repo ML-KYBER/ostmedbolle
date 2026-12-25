@@ -1,5 +1,5 @@
-import { wornHat } from '../../assets/js/hats.js';
-import { CHEESES, RANGES, thicknessText } from '../bake-options.js';
+import { wornHat } from '../../assets/js/kiosk/hats.js';
+import { CHEESES, RANGES, thicknessText } from '../bake/options.js';
 import { createRay } from './board-ray.js';
 import { createBlock } from './cheese-look.js';
 import { watchControls } from './control-watch.js';

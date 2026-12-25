@@ -5,7 +5,7 @@ import {
   JAM_COLOUR,
   PEPPER_COLOUR,
   SALT_COLOUR,
-} from '../bun-colours.js';
+} from '../bun/colours.js';
 import { BRASS, CHINA, IRON, ORANGE, WOOD, along, dispose, onTop, solid } from './prop-parts.js';
 
 const MILL = [112, 72, 46];

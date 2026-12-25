@@ -1,7 +1,7 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { CHEESE_COLOURS, shade } from '../bun-colours.js';
-import { CHEESE_LOOK } from '../bun-layers.js';
-import { seededRandom } from '../bun-shape.js';
+import { CHEESE_COLOURS, shade } from '../bun/colours.js';
+import { CHEESE_LOOK } from '../bun/layers.js';
+import { seededRandom } from '../bun/shape.js';
 import { smoothLine } from './prop-parts.js';
 
 const css = rgb => `rgb(${rgb.map(v => Math.round(Math.min(255, Math.max(0, v)))).join(',')})`;

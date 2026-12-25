@@ -1,10 +1,10 @@
-import { closestPlaces, formatScore } from './bake-compare.js';
+import { closestPlaces, formatScore } from './bake/compare.js';
 import { el } from './dom.js';
 
 let loaded = null;
 
 export const loadPlaces = () => {
-  loaded ??= import('../kort/js/place-data.js').then(module => module.steder);
+  loaded ??= import('../kort/js/places/place-data.js').then(module => module.steder);
   return loaded;
 };
 

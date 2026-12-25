@@ -1,4 +1,4 @@
-import { cheeseBank } from '../../assets/js/cheese-bank.js';
+import { cheeseBank } from '../../assets/js/cheese/bank.js';
 import { GOODS } from '../game/economy.js';
 import { SHOP, oste } from '../game/lines.js';
 import { buyGood, nextGood, owns, sea, wearGood } from '../game/state.js';

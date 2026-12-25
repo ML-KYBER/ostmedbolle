@@ -1,4 +1,4 @@
-import { UNIT } from '../set-plan.js';
+import { UNIT } from '../stage/set-plan.js';
 
 export const createSpace = stage => {
   const root = stage.three.renderer.domElement.parentElement;

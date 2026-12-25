@@ -1,4 +1,4 @@
-import { CUTS } from '../bake-options.js';
+import { CUTS } from '../bake/options.js';
 import { chips, together } from './controls.js';
 
 export const id = 'skaering';

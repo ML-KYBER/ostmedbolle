@@ -1,4 +1,4 @@
-import { wornHat } from '../../assets/js/hats.js';
+import { wornHat } from '../../assets/js/kiosk/hats.js';
 import { CARD } from '../game/lines.js';
 import { openCard } from './card.js';
 import { button, el } from './dom.js';

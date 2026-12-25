@@ -1,17 +1,17 @@
-import { setupConsent } from '../assets/js/consent.js';
-import { canDraw } from '../assets/js/graphics.js';
-import { setupSiteMenu } from '../assets/js/site-menu.js?v=2';
-import { decodeSeed, hasSeed } from './bake-seed.js';
+import { setupConsent } from '../assets/js/privacy/consent.js';
+import { canDraw } from '../assets/js/core/graphics.js';
+import { setupSiteMenu } from '../assets/js/page/site-menu.js?v=2';
+import { decodeSeed, hasSeed } from './bake/seed.js';
 import { byId } from './dom.js';
 import { createDisplay } from './display.js';
 import { createBlank, createDrawn } from './fallback.js';
 import { createFlow } from './flow.js';
-import { keepMenuOverDialogue } from './menu-over.js';
-import { createOpening } from './opening.js';
+import { keepMenuOverDialogue } from './opening/menu-over.js';
+import { createOpening } from './opening/opening.js';
 import { orderOfTheDay } from './order.js';
 import { loadPlaces, nearestTo } from './places.js';
 import { findRefs } from './refs.js';
-import { createVerdict } from './verdict.js';
+import { createVerdict } from './bake/verdict.js';
 
 byId('fejl')?.remove();
 setupConsent();
@@ -41,8 +41,8 @@ const drawnBun = async () => {
 const startStage = async () => {
   if (!canDraw()) return null;
   try {
-    const { createStage } = await import('./stage.js');
-    const { createPeople } = await import('./people.js');
+    const { createStage } = await import('./stage/stage.js');
+    const { createPeople } = await import('./stage/people.js');
     const stage = createStage(refs.scene, { still, onLost: () => dropStage() });
     try {
       figures = createPeople(refs.scene);

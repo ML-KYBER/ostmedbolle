@@ -1,7 +1,7 @@
-import { steder } from '../kort/js/place-data.js';
-import { readStored, writeStored } from '../kort/js/helpers.js';
-import { setupConsent } from '../assets/js/consent.js';
-import { setupSiteMenu } from '../assets/js/site-menu.js?v=2';
+import { steder } from '../kort/js/places/place-data.js';
+import { readStored, writeStored } from '../kort/js/core/helpers.js';
+import { setupConsent } from '../assets/js/privacy/consent.js';
+import { setupSiteMenu } from '../assets/js/page/site-menu.js?v=2';
 import { SIGNS, TYPE_TO_SIGN } from './horoskop-data.js';
 import { copenhagenDay, dayLabel, horoscope, shareText, signById } from './horoskop-logic.js';
 import { bunBadge } from './horoskop-bun.js';
