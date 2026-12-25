@@ -15,11 +15,13 @@ The test server reads its headers from the same `.htaccess` as production. A pag
 
 Every endpoint goes through the same door, [http.php](../site/api/lib/http.php):
 
-- `POST` only as JSON, from our own origin, checked by `Origin` and `Sec-Fetch-Site`.
-- At most 4 KB (64 KB for the inputs of a game) and four levels deep.
+- `POST` only as JSON, from our own origin, checked by `Origin` and `Sec-Fetch-Site`. That stops other pages. A script can send any header it likes, and is what the rest of the list is for.
+- At most 4 KB (64 KB for the inputs of a game, 1 KB for a consent or a count) and four levels deep.
 - A rating, a vote and a signup need a signed challenge and a small proof of work, solved while the form is filled in.
-- Limits per network and per day. An address is only kept as a keyed hash, with a key that changes every day.
-- Queries are prepared statements. An error is a short code and nothing else.
+- Limits per network and per day. An address is only kept as a keyed hash, with a key that changes every day. The games count per address and keep the hash for a little over two hours, so there the key stays the same.
+- Values reach the database through prepared statements only. An error is a short code and nothing else.
+- A mail address with a quote, a backslash, a space or an angle bracket is refused, so nothing in it can end a header or a command to the mail server.
+- `lib/` cannot be asked for: the web server refuses every script that is not on its list, and shows no folder.
 
 High scores are [played again on the server](decisions/scores-are-played-again.md).
 
@@ -30,7 +32,7 @@ High scores are [played again on the server](decisions/scores-are-played-again.m
 - Every content field is sealed on its own with XChaCha20-Poly1305. The associated data binds a value to its table, column, row and key version, so values cannot be swapped.
 - Drafts and private notes are encrypted in the browser with a key from the passkey. The server cannot open them.
 - [Publishing is signed twice](decisions/reviews-are-signed.md) on the member's phone, with [new cryptography beside the old](decisions/post-quantum-in-pairs.md).
-- Every login, change and key event goes into a hash chain that is checked on every load.
+- Every login, change and key event goes into a hash chain that is checked whenever the log or the security page is opened.
 - Backups are sealed to a key whose private half is not on the server.
 - Subresource Integrity on every script and stylesheet, also in the import map.
 - There is no upload endpoint. Photos for the Instagram cards are drawn on the phone and never sent.

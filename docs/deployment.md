@@ -31,6 +31,16 @@ A test builds both releases and compares every script, and every rule a page get
 - The mail account. `tools/smtp_setup.sh` takes the host, the user and the password from `.env` (`BMO_SMTP_VAERT`, `BMO_SMTP_BRUGER`, `BMO_SMTP_KODE`), writes them to `smtp.json` in the data folder and tries the login. Without that file, or without a host in it, signups are stored and no confirmation is sent.
 - Two media files that come from elsewhere: a short video in the privacy policy and the 3D figure in the space intro. The code runs without them.
 
+## The data folder
+
+`data/` lies beside the web root and is `0700`: nobody but the account of the site can open it. The first request that finds no folder makes it so (`data_folder()` in `site/api/lib/storage.php`). Studio does the same for its own folder inside it, and puts the rights back if they have changed (`data_dir_ready()` in `studio/app/database.php`). The databases, the keys and `smtp.json` are `0600` on top of that.
+
+The site does not change a folder that is already there. One that was made by hand or copied back needs it once:
+
+```sh
+ssh ostmedbolle 'chmod 700 data'
+```
+
 ## A new server
 
 There is nothing to install, and the mail account is the only thing to set. Every endpoint creates its own database at the first request, and the first key is made the same way. `studio/app/cli/selftest.php` says what is missing.
