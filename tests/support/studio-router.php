@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require __DIR__ . '/files.php';
+
 const TYPES = [
     'html' => 'text/html; charset=utf-8',
     'js' => 'text/javascript',
@@ -19,6 +21,7 @@ const TYPES = [
     'wasm' => 'application/wasm',
 ];
 
+/** @return Row */
 function read_htaccess(string $root): array
 {
     $config = ['headers' => [], 'unset' => [], 'rules' => [], 'errors' => []];
@@ -55,6 +58,10 @@ function read_htaccess(string $root): array
     return $config;
 }
 
+/**
+ * @param array{variable: string, pattern: string, flags: list<string>} $condition
+ * @param array<string, string> $variables
+ */
 function condition_holds(array $condition, array $variables): bool
 {
     $pattern = $condition['pattern'];
@@ -71,6 +78,11 @@ function condition_holds(array $condition, array $variables): bool
     return $matched !== $negated;
 }
 
+/**
+ * @param Row $config
+ * @param array<string, string> $variables
+ * @return array{int, string|null}|null the status, and where to when it is moved
+ */
 function verdict(array $config, array $variables): ?array
 {
     foreach ($config['rules'] as $rule) {
@@ -91,6 +103,7 @@ function verdict(array $config, array $variables): ?array
     return null;
 }
 
+/** @param Row $config */
 function send_policy(array $config): void
 {
     foreach ($config['unset'] as $name) {
@@ -101,6 +114,10 @@ function send_policy(array $config): void
     }
 }
 
+/**
+ * @param Row $config
+ * @param list<string> $extra more header lines
+ */
 function finish(array $config, int $status, string $body, bool $head, array $extra = []): bool
 {
     http_response_code($status);
@@ -118,6 +135,7 @@ function finish(array $config, int $status, string $body, bool $head, array $ext
     return true;
 }
 
+/** @param Row $config */
 function serve_file(array $config, string $file, bool $head): bool
 {
     $type = TYPES[strtolower(pathinfo($file, PATHINFO_EXTENSION))] ?? 'application/octet-stream';
@@ -146,15 +164,15 @@ function serve_file(array $config, string $file, bool $head): bool
         header($line);
     }
     if (!$head && $size > 0) {
-        $handle = fopen($file, 'rb');
+        $handle = open_stream($file, 'rb');
         fseek($handle, $start);
-        echo fread($handle, $end - $start + 1);
+        stream_copy_to_stream($handle, open_stream('php://output', 'wb'), $end - $start + 1);
         fclose($handle);
     }
     return true;
 }
 
-$root = realpath((string) $_SERVER['DOCUMENT_ROOT']);
+$root = (string) realpath((string) $_SERVER['DOCUMENT_ROOT']);
 $config = read_htaccess($root);
 $method = $_SERVER['REQUEST_METHOD'];
 $uri = (string) $_SERVER['REQUEST_URI'];

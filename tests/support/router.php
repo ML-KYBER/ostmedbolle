@@ -2,6 +2,8 @@
 // Stands in for Apache: headers, redirects and refusals are read from .htaccess, so the tests run
 // under the rules that ship.
 
+require __DIR__ . '/files.php';
+
 const TYPES = [
     'css' => 'text/css',
     'glb' => 'model/gltf-binary',
@@ -22,10 +24,11 @@ const TYPES = [
     'woff2' => 'font/woff2',
 ];
 
+/** @return array<string> */
 function rules(string $folder): array
 {
     $file = "$folder/.htaccess";
-    return is_file($file) ? file($file, FILE_IGNORE_NEW_LINES) : [];
+    return is_file($file) ? explode("\n", (string) file_get_contents($file)) : [];
 }
 
 /** Rules with a RewriteCond are about the host, the method or the scripts: not for here. */
@@ -91,7 +94,7 @@ function send_headers(string $root, string $file): void
     // There is no https on a laptop.
     unset($headers['Strict-Transport-Security']);
     $policy = str_replace('upgrade-insecure-requests; ', '', $headers['Content-Security-Policy']);
-    $html = str_ends_with($file, '.html') ? file_get_contents($file) : '';
+    $html = str_ends_with($file, '.html') ? (string) file_get_contents($file) : '';
     $headers['Content-Security-Policy'] = strtr($policy, [
         'SCRIPT_HASHES' => checksums('script', $html),
         'STYLE_HASHES' => checksums('style', $html),
@@ -123,13 +126,13 @@ function send_file(string $file): void
         header("Content-Range: bytes $from-$to/$size");
     }
     header('Content-Length: ' . ($to - $from + 1));
-    $stream = fopen($file, 'rb');
+    $stream = open_stream($file, 'rb');
     fseek($stream, $from);
-    stream_copy_to_stream($stream, fopen('php://output', 'wb'), $to - $from + 1);
+    stream_copy_to_stream($stream, open_stream('php://output', 'wb'), $to - $from + 1);
 }
 
-$root = realpath($_SERVER['DOCUMENT_ROOT']);
-$path = ltrim(rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)), '/');
+$root = (string) realpath($_SERVER['DOCUMENT_ROOT']);
+$path = ltrim(rawurldecode((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)), '/');
 if (refused_or_moved($root, $path)) {
     return true;
 }
