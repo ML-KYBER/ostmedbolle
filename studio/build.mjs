@@ -1,187 +1,74 @@
-import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { withoutComments } from '../tools/release/comments.mjs';
+import { creditOf, withCredit } from '../tools/release/credit.mjs';
+import { copyFolder, filesIn, rewrite } from '../tools/release/files.mjs';
 
-const studioDir = path.dirname(fileURLToPath(import.meta.url));
-const args = process.argv.slice(2);
-const strict = args.includes('--strict');
-const outIndex = args.indexOf('--out');
-const outDir = path.resolve(
-  outIndex >= 0 ? (args[outIndex + 1] ?? '') : path.join(studioDir, 'dist'),
-);
-const problems = [];
+const STUDIO = import.meta.dirname;
+const BY_OTHERS = /^assets\/(vendor\/|map\/maplibre-gl)/;
+const TAG = /<(?:link rel="stylesheet" href|script (?:type="module" )?src)="(\/assets\/[^"]+)"/g;
 
-function report(text) {
-  problems.push(text);
-  console.error(text);
-}
+const digest = (algorithm, data) =>
+  `${algorithm}-${createHash(algorithm).update(data).digest('base64')}`;
 
-if (path.dirname(outDir) !== studioDir || !/^dist(-[A-Za-z0-9]+)?$/.test(path.basename(outDir))) {
-  console.error('--out must be studio/dist or studio/dist-<name>');
-  process.exit(2);
-}
+const fill = (text, place, value) => {
+  if (!text.includes(place)) throw new Error(`Nowhere to put ${place}`);
+  return text.replaceAll(place, () => value);
+};
 
-function skipped(name) {
-  return name.startsWith('._') || name === '.DS_Store';
-}
+const checkPhp = (folder, files) => {
+  const scripts = files.filter(file => file.endsWith('.php'));
+  execFileSync('php', ['-l', ...scripts], { cwd: folder, stdio: ['ignore', 'ignore', 'inherit'] });
+};
 
-function listFiles(dir, prefix = '') {
-  if (!fs.existsSync(dir)) return [];
-  const found = [];
-  const entries = fs
-    .readdirSync(dir, { withFileTypes: true })
-    .sort((a, b) => (a.name < b.name ? -1 : 1));
-  for (const entry of entries) {
-    if (skipped(entry.name)) continue;
-    const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) found.push(...listFiles(path.join(dir, entry.name), relative));
-    else if (entry.isFile()) found.push(relative);
+/** Every script and stylesheet gets its hash in the page, the ones that are imported in an import map. */
+const addIntegrity = folder => {
+  const hashes = Object.fromEntries(
+    filesIn(folder)
+      .filter(file => /^assets\/.+\.(js|mjs|css)$/.test(file))
+      .map(file => [`/${file}`, digest('sha384', readFileSync(path.join(folder, file)))]),
+  );
+  const scripts = Object.entries(hashes).filter(([file]) => !file.endsWith('.css'));
+  const map = JSON.stringify({ integrity: Object.fromEntries(scripts) });
+  rewrite(path.join(folder, 'index.html'), html =>
+    fill(html, 'IMPORTMAP_JSON', map).replace(TAG, (tag, file) => {
+      if (!hashes[file]) throw new Error(`index.html points to ${file}, which does not exist`);
+      return `${tag} integrity="${hashes[file]}"`;
+    }),
+  );
+  rewrite(path.join(folder, '.htaccess'), text =>
+    fill(text, 'IMPORTMAP_HASH', digest('sha256', map).replace('sha256-', '')),
+  );
+};
+
+/** Makes the two folders that go to the server, `public` and `app`, and says which files are in them. */
+export const buildStudio = out => {
+  const pages = path.join(out, 'public');
+  const app = path.join(out, 'app');
+  copyFolder(path.join(STUDIO, 'public'), pages);
+  copyFolder(path.join(STUDIO, 'app'), app);
+  copyFileSync(path.join(STUDIO, 'studio_admin.php'), path.join(app, 'studio_admin.php'));
+  checkPhp(out, filesIn(out));
+
+  const boxes = creditOf(readFileSync(path.join(pages, 'index.html'), 'utf8'));
+  for (const file of filesIn(pages)) {
+    const type = path.extname(file);
+    if (!boxes[type] || BY_OTHERS.test(file)) continue;
+    rewrite(path.join(pages, file), text => withCredit(withoutComments[type](text), boxes[type]));
   }
-  return found;
-}
+  addIntegrity(pages);
+  return filesIn(out);
+};
 
-function emptyFolder(dir) {
-  if (!fs.existsSync(dir)) return;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      emptyFolder(full);
-      fs.rmdirSync(full);
-    } else {
-      fs.unlinkSync(full);
-    }
-  }
-}
-
-function digest(algorithm, data, encoding = 'base64') {
-  return createHash(algorithm).update(data).digest(encoding);
-}
-
-function lint(file, label) {
-  const extension = path.extname(file);
-  let command = null;
-  if (extension === '.php') command = ['php', ['-l', file]];
-  if (extension === '.js' || extension === '.mjs') command = ['node', ['--check', file]];
-  if (!command) return;
-  try {
-    execFileSync(command[0], command[1], { stdio: 'pipe' });
-  } catch (error) {
-    const text = `${error.stdout ?? ''}${error.stderr ?? ''}`
-      .replaceAll(`${studioDir}${path.sep}`, '')
-      .trim()
-      .split('\n')
-      .slice(0, 4)
-      .join(' | ');
-    report(`lint failed: ${label}: ${text}`);
-  }
-}
-
-function copyTree(from, to, files) {
-  for (const relative of files) {
-    const target = path.join(to, relative);
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.copyFileSync(path.join(from, relative), target);
-  }
-}
-
-const thirdParty = /^assets\/(?:vendor\/|map\/maplibre-gl)/;
-
-function creditBoxes() {
-  const lines = [];
-  for (const line of fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8').split('\n')) {
-    if (!(line.startsWith('<!--') && line.endsWith('-->'))) break;
-    lines.push(line);
-  }
-  if (!lines.some(line => line.slice(4, -3).trim())) {
-    report('public/index.html has no credit box at the top');
-  }
-  const code = lines.map(line => `/*${line.slice(4, -3)}*/`).join('\n');
-  return { '.html': lines.join('\n'), '.css': code, '.js': code, '.mjs': code };
-}
-
-const publicDir = path.join(studioDir, 'public');
-const appDir = path.join(studioDir, 'app');
-const adminFile = path.join(studioDir, 'studio_admin.php');
-const publicFiles = listFiles(publicDir);
-const appFiles = listFiles(appDir);
-
-for (const relative of publicFiles) lint(path.join(publicDir, relative), `public/${relative}`);
-for (const relative of appFiles) lint(path.join(appDir, relative), `app/${relative}`);
-if (fs.existsSync(adminFile)) lint(adminFile, 'studio_admin.php');
-
-fs.mkdirSync(outDir, { recursive: true });
-emptyFolder(outDir);
-copyTree(publicDir, path.join(outDir, 'public'), publicFiles);
-copyTree(appDir, path.join(outDir, 'app'), appFiles);
-if (fs.existsSync(adminFile))
-  fs.copyFileSync(adminFile, path.join(outDir, 'app', 'studio_admin.php'));
-
-const outPublic = path.join(outDir, 'public');
-const boxes = creditBoxes();
-for (const relative of listFiles(outPublic)) {
-  const box = boxes[path.extname(relative)];
-  if (!box || thirdParty.test(relative)) continue;
-  const file = path.join(outPublic, relative);
-  const text = fs.readFileSync(file, 'utf8');
-  const bom = text.startsWith('\ufeff') ? '\ufeff' : '';
-  const body = text.slice(bom.length);
-  if (!body.startsWith(box)) fs.writeFileSync(file, `${bom}${box}\n\n${body}`);
-}
-
-const hashes = {};
-for (const relative of listFiles(outPublic, '')) {
-  if (!relative.startsWith('assets/') || !/\.(js|mjs|css)$/.test(relative)) continue;
-  hashes['/' + relative] =
-    'sha384-' + digest('sha384', fs.readFileSync(path.join(outPublic, relative)));
-}
-
-const scriptHashes = Object.fromEntries(
-  Object.entries(hashes).filter(([name]) => !name.endsWith('.css')),
-);
-const importMapText = JSON.stringify({ integrity: scriptHashes });
-const importMapHash = digest('sha256', importMapText);
-
-const indexPath = path.join(outPublic, 'index.html');
-let html = fs.readFileSync(indexPath, 'utf8');
-if (!html.includes('>IMPORTMAP_JSON</script>')) report('index.html has no import map placeholder');
-html = html.replace('IMPORTMAP_JSON', () => importMapText);
-html = html.replace(
-  /<(?:link rel="stylesheet" href|script (?:type="module" )?src)="(\/assets\/[^"]+)"/g,
-  (tag, url) => {
-    if (!hashes[url]) {
-      report(`index.html points to ${url}, which does not exist`);
-      return tag;
-    }
-    return `${tag} integrity="${hashes[url]}"`;
-  },
-);
-fs.writeFileSync(indexPath, html);
-
-const htaccessPath = path.join(outPublic, '.htaccess');
-let htaccess = fs.readFileSync(htaccessPath, 'utf8');
-if (!htaccess.includes('IMPORTMAP_HASH')) report('.htaccess has no IMPORTMAP_HASH placeholder');
-htaccess = htaccess.replaceAll('IMPORTMAP_HASH', importMapHash);
-fs.writeFileSync(htaccessPath, htaccess);
-
-for (const [name, text] of [
-  ['index.html', html],
-  ['.htaccess', htaccess],
-]) {
-  const left = text.match(/IMPORTMAP_[A-Z]+|PLACEHOLDER/);
-  if (left) {
-    report(`placeholder left in ${name}: ${left[0]}`);
-  }
-}
-
-const count = publicFiles.length + appFiles.length + (fs.existsSync(adminFile) ? 1 : 0);
-console.log(
-  `built ${path.relative(process.cwd(), outDir) || '.'}: ${count} files, import map sha256-${importMapHash}`,
-);
-
-const placeholderLeft = problems.some(problem => /placeholder|does not exist/.test(problem));
-if (placeholderLeft || (strict && problems.length)) {
-  console.error(`${problems.length} problem(s), build refused`);
-  process.exit(1);
+if (import.meta.main) {
+  const { values } = parseArgs({ options: { out: { type: 'string', default: 'dist' } } });
+  const out = path.resolve(STUDIO, path.basename(values.out));
+  // The folder is emptied first, so it can only be one of these.
+  if (!/^dist(-[a-z0-9]+)?$/i.test(path.basename(out)))
+    throw new Error('--out is dist or dist-<name>');
+  rmSync(out, { recursive: true, force: true });
+  console.log(`${buildStudio(out).length} files in ${path.relative(process.cwd(), out)}`);
 }

@@ -1,20 +1,13 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SITE } from './paths.mjs';
+import { createSuite } from './suite.mjs';
 
 export const site = file => pathToFileURL(path.join(SITE, file)).href;
 
-let ok = 0,
-  fail = 0;
-export const check = (name, passed, info = '') => {
-  if (passed) ok++;
-  else {
-    fail++;
-    console.log('FAIL', name, info);
-  }
-};
+export const { check, finish } = createSuite();
 export const same = (name, got, want) =>
-  check(name, JSON.stringify(got) === JSON.stringify(want), `${JSON.stringify(got)}`);
+  check(name, JSON.stringify(got) === JSON.stringify(want), got);
 
 export const box = new Map();
 globalThis.localStorage = {
@@ -46,9 +39,4 @@ export const load = (saved, cheese = 0) => {
     box.set('bmo-hav', typeof saved === 'string' ? saved : JSON.stringify(saved));
   for (const listener of tabs) listener({ key: null });
   return state;
-};
-
-export const finish = () => {
-  console.log(`${ok} ok, ${fail} fail`);
-  process.exit(fail ? 1 : 0);
 };

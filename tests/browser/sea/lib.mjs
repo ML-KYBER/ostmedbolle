@@ -87,22 +87,19 @@ const seaTools = page => {
       `(() => { const v = window.havet.voyage(), o = v.ocean, at = v.at; return (${code}); })()`,
     );
   const sim = (seconds, until = 'false') =>
-    page.evaluate(
-      async ([frames, until]) => {
-        const v = window.havet.voyage(),
-          test = new Function('v', 'o', 'at', `return (${until})`);
-        v.stop();
-        for (let i = 1; i <= frames; i++) {
-          v.step(1 / 60);
-          if (i % 10) continue;
-          await 0;
-          if (test(v, v.ocean, v.at)) return true;
-          if (i % 120 === 0) await new Promise(resolve => setTimeout(resolve));
-        }
-        return Boolean(test(v, v.ocean, v.at));
-      },
-      [Math.round(seconds * 60), until],
-    );
+    page.evaluate(`(async () => {
+      const v = window.havet.voyage(), o = v.ocean, at = v.at;
+      const reached = () => Boolean(${until});
+      v.stop();
+      for (let i = 1; i <= ${Math.round(seconds * 60)}; i++) {
+        v.step(1 / 60);
+        if (i % 10) continue;
+        await 0;
+        if (reached()) return true;
+        if (i % 120 === 0) await new Promise(resolve => setTimeout(resolve));
+      }
+      return reached();
+    })()`);
   const put = (x, z, heading = 0, speed = 0) =>
     run(`o.motion.place(${x}, ${z}, ${heading}, ${speed}), o.view.snap(at), 1`);
   const choice = id => `document.querySelector('#tilbud:not([hidden]) [data-valg="${id}"]')`;

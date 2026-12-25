@@ -37,7 +37,7 @@ const SIZES = [
 const { check, finish } = createSuite();
 const near = (a, b, tol = 1.5) => Math.abs(a - b) <= tol;
 
-const open = async (browser, options, mode, reduced, withPolicy = true) => {
+const open = async (browser, options, mode, reduced) => {
   const context = await browser.newContext({
     ...options,
     reducedMotion: reduced ? 'reduce' : 'no-preference',
@@ -51,7 +51,7 @@ const open = async (browser, options, mode, reduced, withPolicy = true) => {
     if (dark) localStorage.setItem('bmo-mode', 'dark');
     else localStorage.removeItem('bmo-mode');
   }, mode === 'dark');
-  if (withPolicy) return context;
+  return context;
 };
 
 const load = async (context, name) => {
@@ -633,7 +633,7 @@ for (const [sizeName, engine, options, phone] of SIZES) {
     }
   }
   for (const mode of ['light', 'dark']) {
-    const plain = await open(browser, options, mode, false, false);
+    const plain = await open(browser, options, mode, false);
     for (const name of SECTION) {
       const { page } = await load(plain, name);
       await sampleContrast(`${sizeName} ${mode} ${name}`, name, page);

@@ -2,23 +2,28 @@
 
 The site runs on ordinary web hosting: a web server that reads `.htaccess`, PHP 8.6 and a Node binary for the replay. A release is an upload over SSH.
 
-| Script                       | What it does                                                            |
-| ---------------------------- | ----------------------------------------------------------------------- |
-| `tools/deploy.sh`            | The whole public site                                                   |
-| `tools/deploy-files.sh LIST` | A dry run for the files in the list. With `go` at the end it sends them |
-| `studio/deploy.sh`           | Builds BMO Studio, checks it and sends it                               |
+```sh
+npm run release -- site          # what would change on the server
+npm run release -- site --go     # sends it
+npm run release -- studio --go   # the same for BMO Studio
+```
 
-Each of them:
+`tools/release/release.mjs` goes through the same steps every time:
 
-1. checks the syntax of every PHP and JavaScript file;
-2. works on a copy, never in the working folder;
-3. fills the hashes of all inline scripts and styles into the content policy;
-4. sends the files with the right permissions;
-5. asks the live site for its key addresses and compares the answers.
+1. **Copy.** It works on a copy in a temporary folder, so nothing half done can be sent.
+2. **Check.** Every PHP file and every script has to parse, and no file may hold a word that `NEVER_PUBLISH` in `.env` keeps back.
+3. **Finish.** Comments are taken out, the credit goes on top of every file, and the hashes of all inline scripts and styles go into the content policy. For Studio every script and stylesheet also gets an integrity hash, and the import map is filled.
+4. **Compare.** The server's files are compared by checksum, so only what differs is sent. Files that exist only on the server are listed and left alone.
+5. **Send.** Scripts, styles and pictures first, pages and endpoints last, so neither asks for a file that has not arrived. What is replaced is kept on the server in `rollback/`, in a folder named after the time.
+6. **Ask.** The live site is asked for every page and what it loads, and the answers are compared with what was sent. For Studio the header tests run against the live address.
 
-`studio/build.mjs` adds an integrity hash to every file and to the import map, and refuses to build when a rule is broken, such as an inline style or an address on another domain.
+To take a release back, copy its folder in place again:
 
-Files a release replaces are copied first, so it can be taken back. Nothing is deleted on the server by a release.
+```sh
+ssh ostmedbolle 'cp -a rollback/2026-12-25-1845/public_html/. public_html/'
+```
+
+A test builds both releases and compares every script with its source, so the finishing never changes what the code does (`tests/unit/release.test.mjs`).
 
 ## What is not in the repository
 

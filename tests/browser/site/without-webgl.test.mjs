@@ -1,4 +1,4 @@
-import fs from 'node:fs';
+import { AXE } from '../../support/axe.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
@@ -6,10 +6,6 @@ import { createSuite } from '../../support/suite.mjs';
 const BASE = await siteAddress();
 const ONLY = process.argv[3] || '';
 const AT_ONCE = 3;
-const AXE = fs.readFileSync(
-  'axe-core/axe.min.js',
-  'utf8',
-);
 const { defaultBrowserType: _, ...PHONE } = devices['iPhone 13'];
 const touch = (width, height) => ({
   viewport: { width, height },

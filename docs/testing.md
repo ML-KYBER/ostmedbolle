@@ -5,6 +5,7 @@ A page here is a game, a map or a street that moves, so most of what can break o
 | Folder           | What it covers                                                                                                                  | Needs           |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------- |
 | `tests/unit/`    | Rules without a page: the games, the routes, the question box, the prices, the baking, the chase                                | Node            |
+| `tests/balance/` | Whether Bolleflugten is fair: bots play it to 1,500 metres, and every crash has to have been avoidable                          | Node            |
 | `tests/api/`     | The endpoints against an empty data folder: every limit, wrong origins, a clock that is moved, a mail server that is a stand-in | PHP             |
 | `tests/studio/`  | BMO Studio: login, encryption, signatures, publishing, and the attacks on them                                                  | PHP, Playwright |
 | `tests/browser/` | The site as a visitor meets it, by area: `town`, `games`, `map`, `pages`, `sea`, `site`                                         | PHP, Playwright |
@@ -12,10 +13,14 @@ A page here is a game, a map or a street that moves, so most of what can break o
 
 ```sh
 npm test                                           # rules and endpoints
+npm run test:pages                                 # opens every page in three browsers
 npm run test:browser                               # everything in browsers
+npm run test:balance                               # 250 long runs of Bolleflugten
 node tests/browser/map/route.test.mjs              # one suite
 VERBOSE=1 node tests/browser/map/route.test.mjs    # with the checks that passed
 ```
+
+On every push GitHub runs the linters, `npm test` and `npm run test:pages` ([checks.yml](../.github/workflows/checks.yml)). The whole set runs before a release.
 
 ## A suite
 

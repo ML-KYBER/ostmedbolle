@@ -186,17 +186,13 @@ const bankModule = async browser => {
   begin('cheese/bank.js');
   const { context, page, errors } = await open(browser, { viewport: { width: 1440, height: 900 } });
   await load(page);
-  const run = (code, arg) =>
-    page.evaluate(
-      async ({ code, arg }) => {
-        const mod = await import('/assets/js/cheese/bank.js');
-        return new Function('mod', 'arg', code)(mod, arg);
-      },
-      { code, arg },
-    );
-  check('module: fresh visitor starts at 0', (await run('return mod.cheeseBank()')) === 0);
+  const run = async act => {
+    const module = await page.evaluateHandle(() => import('/assets/js/cheese/bank.js'));
+    return module.evaluate(act);
+  };
+  check('module: fresh visitor starts at 0', (await run(bank => bank.cheeseBank())) === 0);
   check('module: the start is stored', (await read(page, 'bmo-ostebank')) === '0');
-  check('addCheese: returns the bank', (await run('return mod.addCheese(5, "test")')) === 5);
+  check('addCheese: returns the bank', (await run(bank => bank.addCheese(5, 'test'))) === 5);
   const detail = (await events(page, 'ost:skift')).at(-1).detail;
   check(
     'event: detail',
@@ -205,25 +201,30 @@ const bankModule = async browser => {
   );
   check(
     'addCheese ignores fractions, zero and negatives',
-    (await run(
-      'mod.addCheese(2.5); mod.addCheese(-3); mod.addCheese(0); mod.addCheese("4"); return mod.cheeseBank()',
-    )) === 5,
+    (await run(bank => {
+      bank.addCheese(2.5);
+      bank.addCheese(-3);
+      bank.addCheese(0);
+      bank.addCheese('4');
+      return bank.cheeseBank();
+    })) === 5,
   );
   const before = (await events(page, 'ost:skift')).length;
-  check('spend: refuses an overdraft', (await run('return mod.spendCheese(6)')) === false);
+  check('spend: refuses an overdraft', (await run(bank => bank.spendCheese(6))) === false);
   check(
     'spend: the bank is unchanged after a refusal',
-    (await run('return mod.cheeseBank()')) === 5,
+    (await run(bank => bank.cheeseBank())) === 5,
   );
   check('spend: no event after a refusal', (await events(page, 'ost:skift')).length === before);
   check(
     'spend: refuses zero, fractions, negatives',
-    (await run('return [mod.spendCheese(0), mod.spendCheese(1.5), mod.spendCheese(-1)].join()')) ===
-      'false,false,false',
+    (await run(bank =>
+      [bank.spendCheese(0), bank.spendCheese(1.5), bank.spendCheese(-1)].join(),
+    )) === 'false,false,false',
   );
   check(
     'spend: takes some',
-    (await run('return [mod.spendCheese(2), mod.cheeseBank()].join()')) === 'true,3',
+    (await run(bank => [bank.spendCheese(2), bank.cheeseBank()].join())) === 'true,3',
   );
   const spendDetail = (await events(page, 'ost:skift')).at(-1).detail;
   check(
@@ -233,13 +234,13 @@ const bankModule = async browser => {
   );
   check(
     'spend: takes the last',
-    (await run('return [mod.spendCheese(3), mod.cheeseBank()].join()')) === 'true,0',
+    (await run(bank => [bank.spendCheese(3), bank.cheeseBank()].join())) === 'true,0',
   );
   for (const bad of ['abc', '-3', '2.5', '', '1e3', ' 4', 'NaN', '99999999999', '0x10']) {
     await page.evaluate(v => localStorage.setItem('bmo-ostebank', v), bad);
     check(
       `bad stored bank "${bad}" reads as the street start (0)`,
-      (await run('return mod.cheeseBank()')) === 0,
+      (await run(bank => bank.cheeseBank())) === 0,
     );
   }
   await page.evaluate(() => {
@@ -248,11 +249,11 @@ const bankModule = async browser => {
   });
   check(
     'bad stored bank reads as the 3 eaten slices',
-    (await run('return mod.cheeseBank()')) === 3,
+    (await run(bank => bank.cheeseBank())) === 3,
   );
   check(
     'a bad bank takes cheese on top of the start',
-    (await run('return mod.addCheese(1)')) === 4,
+    (await run(bank => bank.addCheese(1))) === 4,
   );
 
   const other = await context.newPage();

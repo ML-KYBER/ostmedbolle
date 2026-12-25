@@ -4,7 +4,7 @@ The principle: start from nothing allowed, let in what each page needs, and beli
 
 ## In the browser
 
-- **Content policy.** `default-src 'none'`, then only the site itself. Inline code is allowed by hash alone, and `tools/deploy.sh` computes the hashes, so there is no `'unsafe-inline'`, no inline event handler and no style attribute. The policy is in [site/.htaccess](../site/.htaccess).
+- **Content policy.** `default-src 'none'`, then only the site itself. Inline code is allowed by hash alone, and the release computes the hashes, so there is no `'unsafe-inline'`, no inline event handler and no style attribute. The policy is in [site/.htaccess](../site/.htaccess).
 - **Trusted Types.** The front page has one policy for the few places that need it. The map has another that lets through the addresses of its two workers and no HTML at all.
 - **Isolation.** COOP, COEP and CORP, no framing by other sites, a strict referrer policy, and a permissions policy that turns off the camera, the microphone, the sensors and the rest of what the site has no use for. The location is left on for the map, which asks when the visitor taps "Nær mig".
 - **No third party.** Nothing is loaded from another domain, so there is no script to change at its source.

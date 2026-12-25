@@ -2,17 +2,13 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { AXE } from '../../support/axe.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { check, finish, launch, open, seaTools } from './lib.mjs';
 import { probe, sunButton } from './measure.mjs';
 
 const SHEETS = path.join(RESULTS, 'havet/byg');
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'hav-sider-'));
-const FFMPEG = 'ffmpeg';
-const AXE = fs.readFileSync(
-  'axe-core/axe.min.js',
-  'utf8',
-);
 const SIZES = [
   { name: '320x568', size: [320, 568] },
   { name: '390x844', size: [390, 844] },
@@ -45,7 +41,7 @@ const sheet = (name, files, [width, height]) => {
     scaled = files.map((_, i) => `[${i}]scale=${cell - 6}:${tall - 6},pad=${cell}:${tall}[p${i}]`),
     layout = files.map((_, i) => `${(i % columns) * cell}_${Math.floor(i / columns) * tall}`),
     stack = `${files.map((_, i) => `[p${i}]`).join('')}xstack=inputs=${files.length}:layout=${layout.join('|')}:fill=0x888888`;
-  execFileSync(FFMPEG, [
+  execFileSync('ffmpeg', [
     ...['-v', 'error', '-y', ...inputs],
     ...['-filter_complex', [...scaled, stack].join(';'), '-frames:v', '1', '-q:v', '4'],
     path.join(SHEETS, `p1-${name}.jpg`),
