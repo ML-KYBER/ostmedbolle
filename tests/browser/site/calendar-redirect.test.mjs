@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
-import { SITE, ROOT } from '../../support/paths.mjs';
+import { SITE } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
 
@@ -14,16 +14,9 @@ const head = async pathname => {
   return { status: response.status, location: response.headers.get('location') };
 };
 
-const rules = () => {
-  const htaccess = fs.readFileSync(path.join(SITE, '.htaccess'), 'utf8');
-  const router = fs.readFileSync(path.join(ROOT, 'tests/support/router.php'), 'utf8');
-  const line = htaccess.split('\n').find(text => text.startsWith('RewriteRule ^jul'));
-  const target = line && line.match(/^RewriteRule \S+ (\S+) \[([^\]]*)\]/);
-  const served = router.match(/Location: (\/[^']*)', true, (\d+)/);
-  return { line, target, served };
-};
-
-const { line, target, served } = rules();
+const htaccess = fs.readFileSync(path.join(SITE, '.htaccess'), 'utf8');
+const line = htaccess.split('\n').find(text => text.startsWith('RewriteRule ^jul'));
+const target = line?.match(/^RewriteRule \S+ (\S+) \[([^\]]*)\]/);
 check('htaccess has a rule for /jul', Boolean(line), String(line));
 check(
   'htaccess sends /jul to the tower',
@@ -31,13 +24,6 @@ check(
   String(target),
 );
 check('htaccess redirect is temporary', Boolean(target) && /R=302/.test(target[2]), String(target));
-check('router sends /jul to the tower', Boolean(served) && served[1] === '/taarnet/');
-check(
-  'htaccess and router agree on target and status',
-  Boolean(target && served) &&
-    new URL(target[1]).pathname === served[1] &&
-    target[2].includes(`R=${served[2]}`),
-);
 
 for (const pathname of ['/jul', '/jul/', '/jul/index.html', '/jul/jul.js', '/jul/doors.js']) {
   const answer = await head(pathname);

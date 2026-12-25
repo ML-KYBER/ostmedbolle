@@ -39,7 +39,22 @@ const SEALED_COLUMNS = [
     'passkey' => ['id', ['kid', 'pk', 'enhed']],
     'invitation' => ['id', ['navn']],
     'sted' => ['id', ['slug', 'navn', 'by', 'lat', 'lon', 'bun', 't', 'web', 'menu', 'lukket']],
-    'besoeg' => ['id', ['dato', 'bolle', 'smor', 'ost', 'kaffe', 'sodt', 'ostetype', 'pris', 'pris_kit', 'link', 'note']],
+    'besoeg' => [
+        'id',
+        [
+            'dato',
+            'bolle',
+            'smor',
+            'ost',
+            'kaffe',
+            'sodt',
+            'ostetype',
+            'pris',
+            'pris_kit',
+            'link',
+            'note',
+        ],
+    ],
     'kladde' => ['id', ['boks']],
     'e2e' => ['passkey', ['x', 'k', 'sk', 'hold', 'aftryk']],
     'hold' => ['nr', ['ed', 'ml']],
@@ -156,12 +171,22 @@ function schema_upgrade(PDO $conn): void
         }
         $previous = str_repeat("\0", 32);
         $update = $conn->prepare('UPDATE logbog SET aaben = ? WHERE nr = ?');
-        foreach ($conn->query('SELECT nr, tid, medlem, art, tekst FROM logbog ORDER BY nr')->fetchAll() as $row) {
+        foreach (
+            $conn->query('SELECT nr, tid, medlem, art, tekst FROM logbog ORDER BY nr')->fetchAll()
+            as $row
+        ) {
             $text = open_sealed('logbog', 'tekst', (string) $row['nr'], $row['tekst']);
             if (!is_string($text)) {
                 throw new RuntimeException('skema');
             }
-            $open = log_open_link($previous, (int) $row['nr'], (int) $row['tid'], $row['medlem'], (string) $row['art'], $text);
+            $open = log_open_link(
+                $previous,
+                (int) $row['nr'],
+                (int) $row['tid'],
+                $row['medlem'],
+                (string) $row['art'],
+                $text,
+            );
             $update->execute([$open, $row['nr']]);
             $previous = hex2bin($open);
         }
@@ -185,7 +210,9 @@ function schema_key_version(mixed $blob): int
 
 function key_sync(): void
 {
-    key_use(schema_key_version(db()->query("SELECT v FROM meta WHERE k = 'schema'")->fetchColumn()));
+    key_use(
+        schema_key_version(db()->query("SELECT v FROM meta WHERE k = 'schema'")->fetchColumn()),
+    );
 }
 
 function schema_create(PDO $conn): void
@@ -225,7 +252,11 @@ function db_run(string $sql, array $params = []): PDOStatement
             is_string($value) && str_starts_with($value, "\x01") => PDO::PARAM_LOB,
             default => PDO::PARAM_STR,
         };
-        $statement->bindValue($list ? $key + 1 : $key, is_bool($value) ? (int) $value : $value, $type);
+        $statement->bindValue(
+            $list ? $key + 1 : $key,
+            is_bool($value) ? (int) $value : $value,
+            $type,
+        );
     }
     $statement->execute();
     return $statement;

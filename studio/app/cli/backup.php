@@ -16,10 +16,19 @@ $publicKey = static function (): ?array {
         return null;
     }
     $value = open_sealed('meta', 'v', BACKUP_KEY_ROW, $blob);
-    if (!is_array($value) || !is_string($value['x'] ?? null) || !is_string($value['k'] ?? null) || !is_int($value['tid'] ?? null)) {
+    if (
+        !is_array($value) ||
+        !is_string($value['x'] ?? null) ||
+        !is_string($value['k'] ?? null) ||
+        !is_int($value['tid'] ?? null)
+    ) {
         throw new RuntimeException('backupnoegle');
     }
-    return ['x' => b64u_decode($value['x']), 'k' => b64u_decode($value['k']), 'tid' => $value['tid']];
+    return [
+        'x' => b64u_decode($value['x']),
+        'k' => b64u_decode($value['k']),
+        'tid' => $value['tid'],
+    ];
 };
 
 $wrap = static function (string $secret, string $x, string $k, string $name): string {
@@ -30,7 +39,10 @@ $wrap = static function (string $secret, string $x, string $k, string $name): st
         'k' => b64u($k),
         'aad' => b64u('bmo-studio/v1/backup|' . $name),
     ]);
-    $box = $reply['ok'] === true && is_string($reply['boks'] ?? null) ? b64u_decode($reply['boks']) : '';
+    $box =
+        $reply['ok'] === true && is_string($reply['boks'] ?? null)
+            ? b64u_decode($reply['boks'])
+            : '';
     if (strlen($box) !== BACKUP_BOX) {
         throw new RuntimeException('pak');
     }
@@ -56,16 +68,26 @@ $freeName = static function (string $dir): string {
 };
 
 $snapshot = static function (string $copy): array {
-    db()->prepare('VACUUM INTO ?')->execute([$copy]);
+    db()
+        ->prepare('VACUUM INTO ?')
+        ->execute([$copy]);
     chmod($copy, 0600);
     $conn = new PDO('sqlite:' . $copy, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $conn->exec('PRAGMA journal_mode = WAL');
     if ($conn->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') {
         throw new RuntimeException('kopi');
     }
-    $head = $conn->query('SELECT nr, kaede, aaben FROM logbog ORDER BY nr DESC LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+    $head = $conn
+        ->query('SELECT nr, kaede, aaben FROM logbog ORDER BY nr DESC LIMIT 1')
+        ->fetch(PDO::FETCH_ASSOC);
     $conn = null;
-    return $head === false ? ['nr' => 0, 'kaede' => str_repeat('0', 64), 'aaben' => str_repeat('0', 64)] : ['nr' => (int) $head['nr'], 'kaede' => (string) $head['kaede'], 'aaben' => (string) $head['aaben']];
+    return $head === false
+        ? ['nr' => 0, 'kaede' => str_repeat('0', 64), 'aaben' => str_repeat('0', 64)]
+        : [
+            'nr' => (int) $head['nr'],
+            'kaede' => (string) $head['kaede'],
+            'aaben' => (string) $head['aaben'],
+        ];
 };
 
 $entries = static function (string $copy): array {
@@ -99,7 +121,10 @@ $writeStream = static function ($out, string $key, string $prefix, array $parts)
     $add = static function (string $bytes) use (&$buffer, $push): void {
         $buffer .= $bytes;
         while (strlen($buffer) >= BACKUP_CHUNK) {
-            $push(substr($buffer, 0, BACKUP_CHUNK), SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_MESSAGE);
+            $push(
+                substr($buffer, 0, BACKUP_CHUNK),
+                SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_MESSAGE,
+            );
             $buffer = substr($buffer, BACKUP_CHUNK);
         }
     };
@@ -132,8 +157,23 @@ $writeStream = static function ($out, string $key, string $prefix, array $parts)
     sodium_memzero($state);
 };
 
-$make = static function (array $recipient) use ($folder, $freeName, $snapshot, $entries, $wrap, $writeStream): array {
-    return setup_lock(static function () use ($recipient, $folder, $freeName, $snapshot, $entries, $wrap, $writeStream): array {
+$make = static function (array $recipient) use (
+    $folder,
+    $freeName,
+    $snapshot,
+    $entries,
+    $wrap,
+    $writeStream,
+): array {
+    return setup_lock(static function () use (
+        $recipient,
+        $folder,
+        $freeName,
+        $snapshot,
+        $entries,
+        $wrap,
+        $writeStream,
+    ): array {
         $dir = $folder();
         $name = $freeName($dir);
         $copy = $dir . '/.kopi-' . bin2hex(random_bytes(8)) . '.sqlite';
@@ -145,17 +185,23 @@ $make = static function (array $recipient) use ($folder, $freeName, $snapshot, $
             $list = [];
             foreach ($files as $entry => $part) {
                 $list[$entry] = is_array($part)
-                    ? ['stoerrelse' => filesize($part[0]), 'sha256' => hash_file('sha256', $part[0])]
+                    ? [
+                        'stoerrelse' => filesize($part[0]),
+                        'sha256' => hash_file('sha256', $part[0]),
+                    ]
                     : ['stoerrelse' => strlen($part), 'sha256' => hash('sha256', $part)];
             }
-            $manifest = json_encode([
-                'v' => 1,
-                'fil' => $name,
-                'tid' => gmdate('Y-m-d\TH:i:s\Z', now()),
-                'noegle' => key_version(),
-                'logbog' => $head,
-                'filer' => $list,
-            ], SEAL_JSON);
+            $manifest = json_encode(
+                [
+                    'v' => 1,
+                    'fil' => $name,
+                    'tid' => gmdate('Y-m-d\TH:i:s\Z', now()),
+                    'noegle' => key_version(),
+                    'logbog' => $head,
+                    'filer' => $list,
+                ],
+                SEAL_JSON,
+            );
             $box = $wrap($key, $recipient['x'], $recipient['k'], $name);
             $prefix = BACKUP_MAGIC . chr(strlen($name)) . $name . $box;
             $out = fopen($temp, 'xb');
@@ -176,19 +222,27 @@ $make = static function (array $recipient) use ($folder, $freeName, $snapshot, $
             }
         } finally {
             sodium_memzero($key);
-            foreach ([$temp, $copy, $copy . '-wal', $copy . '-shm', $copy . '-journal'] as $leftover) {
+            foreach (
+                [$temp, $copy, $copy . '-wal', $copy . '-shm', $copy . '-journal']
+                as $leftover
+            ) {
                 if (is_file($leftover)) {
                     unlink($leftover);
                 }
             }
         }
         $size = (int) filesize($dir . '/' . $name);
-        tx(static fn () => log_append('backup', null, ['fil' => $name, 'stoerrelse' => $size]));
+        tx(static fn() => log_append('backup', null, ['fil' => $name, 'stoerrelse' => $size]));
         return ['fil' => $name, 'stoerrelse' => $size, 'logbog' => $head['nr']];
     });
 };
 
-$kilobytes = static fn (int $bytes): string => number_format(max(1, (int) ceil($bytes / 1024)), 0, ',', '.') . ' kB';
+$kilobytes = static fn(int $bytes): string => number_format(
+    max(1, (int) ceil($bytes / 1024)),
+    0,
+    ',',
+    '.',
+) . ' kB';
 
 return [
     'backup' => [
@@ -205,7 +259,13 @@ return [
                 echo "Backuppen blev ikke lavet: Node kunne ikke forsegle nøglen.\n";
                 return 1;
             }
-            echo 'Backup lavet: backup/' . $result['fil'] . ' (' . $kilobytes($result['stoerrelse']) . ', logbog til linje ' . $result['logbog'] . ").\n";
+            echo 'Backup lavet: backup/' .
+                $result['fil'] .
+                ' (' .
+                $kilobytes($result['stoerrelse']) .
+                ', logbog til linje ' .
+                $result['logbog'] .
+                ").\n";
             echo "Den kan kun åbnes hjemme med den private nøgle.\n";
             return 0;
         },
@@ -235,14 +295,23 @@ return [
             $old = $publicKey();
             $print = $fingerprint($x, $k);
             tx(static function () use ($x, $k, $print): void {
-                db_run('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v', [
-                    BACKUP_KEY_ROW,
-                    seal('meta', 'v', BACKUP_KEY_ROW, ['x' => b64u($x), 'k' => b64u($k), 'tid' => now()]),
-                ]);
+                db_run(
+                    'INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v',
+                    [
+                        BACKUP_KEY_ROW,
+                        seal('meta', 'v', BACKUP_KEY_ROW, [
+                            'x' => b64u($x),
+                            'k' => b64u($k),
+                            'tid' => now(),
+                        ]),
+                    ],
+                );
                 log_append('backup', null, ['noegle' => $print]);
             });
             if ($old !== null) {
-                echo 'Den gamle backupnøgle (' . $fingerprint($old['x'], $old['k']) . ") er erstattet.\n";
+                echo 'Den gamle backupnøgle (' .
+                    $fingerprint($old['x'], $old['k']) .
+                    ") er erstattet.\n";
             }
             echo 'Backupnøglen er gemt. Fingeraftryk: ' . $print . ".\n";
             echo "Tjek, at det er det samme, som backup-key.mjs viste.\n";
@@ -255,15 +324,28 @@ return [
             $recipient = $publicKey();
             echo $recipient === null
                 ? "Ingen backupnøgle endnu.\n"
-                : 'Backupnøgle ' . $fingerprint($recipient['x'], $recipient['k']) . ', gemt ' . date('Y-m-d H:i', $recipient['tid']) . "\n";
+                : 'Backupnøgle ' .
+                    $fingerprint($recipient['x'], $recipient['k']) .
+                    ', gemt ' .
+                    date('Y-m-d H:i', $recipient['tid']) .
+                    "\n";
             $files = glob(data_dir() . '/backup/studio-*.bmo') ?: [];
-            usort($files, static fn (string $a, string $b): int => filemtime($a) <=> filemtime($b) ?: strcmp($a, $b));
+            usort(
+                $files,
+                static fn(string $a, string $b): int => filemtime($a) <=> filemtime($b) ?:
+                strcmp($a, $b),
+            );
             if ($files === []) {
                 echo "Ingen backups endnu.\n";
                 return 0;
             }
             foreach ($files as $file) {
-                echo '  ' . str_pad(basename($file), 28) . str_pad($kilobytes((int) filesize($file)), 12) . 'lavet ' . date('Y-m-d H:i', (int) filemtime($file)) . "\n";
+                echo '  ' .
+                    str_pad(basename($file), 28) .
+                    str_pad($kilobytes((int) filesize($file)), 12) .
+                    'lavet ' .
+                    date('Y-m-d H:i', (int) filemtime($file)) .
+                    "\n";
             }
             return 0;
         },

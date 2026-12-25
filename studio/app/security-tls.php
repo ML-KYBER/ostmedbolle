@@ -35,11 +35,19 @@ function security_tls_fresh(string $host): ?array
         } catch (PqError) {
             return null;
         }
-        $value = ['tid' => now(), 'ok' => $reply['ok'] === true && ($reply['protokol'] ?? null) === 'TLSv1.3' && ($reply['gruppe'] ?? null) === 'X25519MLKEM768'];
-        tx(static fn () => db_run(
-            'INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v',
-            ['tls', seal('meta', 'v', 'tls', $value)],
-        ));
+        $value = [
+            'tid' => now(),
+            'ok' =>
+                $reply['ok'] === true &&
+                ($reply['protokol'] ?? null) === 'TLSv1.3' &&
+                ($reply['gruppe'] ?? null) === 'X25519MLKEM768',
+        ];
+        tx(
+            static fn() => db_run(
+                'INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v',
+                ['tls', seal('meta', 'v', 'tls', $value)],
+            ),
+        );
         return $value;
     } finally {
         flock($handle, LOCK_UN);

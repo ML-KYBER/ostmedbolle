@@ -10,7 +10,11 @@ return [
                 echo 'Logbogen er hel: ' . $check['antal'] . " linjer.\n";
                 return 0;
             }
-            echo 'Logbogen er brudt ved linje ' . $check['brud'] . ' (' . $check['antal'] . " linjer).\n";
+            echo 'Logbogen er brudt ved linje ' .
+                $check['brud'] .
+                ' (' .
+                $check['antal'] .
+                " linjer).\n";
             if (db_run('SELECT 1 FROM meta WHERE k = ?', ['logbog'])->fetchColumn() === false) {
                 echo "Logbogen mangler sit anker.\n";
             }
@@ -24,7 +28,8 @@ return [
             echo match ($result) {
                 'ny' => "Logbogen har fået sit anker. Den er tom og hel.\n",
                 'findes' => "Logbogen har allerede sit anker. Intet er ændret.\n",
-                default => "Logbogen har linjer eller medlemmer, men intet anker. Det tyder på, at nogen har slettet i den. Intet er ændret.\n",
+                default
+                    => "Logbogen har linjer eller medlemmer, men intet anker. Det tyder på, at nogen har slettet i den. Intet er ændret.\n",
             };
             return $result === 'brugt' ? 1 : 0;
         },
@@ -38,8 +43,23 @@ return [
                 return 2;
             }
             foreach (array_reverse(log_lines(null, (int) $count)) as $line) {
-                $text = $line['tekst'] === null ? '(kan ikke læses)' : json_encode($line['tekst'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-                echo str_pad((string) $line['nr'], 6, ' ', STR_PAD_LEFT) . '  ' . date('Y-m-d H:i', $line['tid']) . '  ' . str_pad($line['art'], 8) . str_pad($line['medlem'] ?? '-', 18) . $text . '  ' . substr($line['kaede'], 0, 12) . "\n";
+                $text =
+                    $line['tekst'] === null
+                        ? '(kan ikke læses)'
+                        : json_encode(
+                            $line['tekst'],
+                            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+                        );
+                echo str_pad((string) $line['nr'], 6, ' ', STR_PAD_LEFT) .
+                    '  ' .
+                    date('Y-m-d H:i', $line['tid']) .
+                    '  ' .
+                    str_pad($line['art'], 8) .
+                    str_pad($line['medlem'] ?? '-', 18) .
+                    $text .
+                    '  ' .
+                    substr($line['kaede'], 0, 12) .
+                    "\n";
             }
             return 0;
         },

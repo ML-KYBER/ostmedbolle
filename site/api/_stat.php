@@ -11,7 +11,21 @@ const STAT_BLOK = 256;
 
 const STAT_SIDER = ['forside', 'kort', 'indeks', 'wrapped'];
 
-const STAT_BRUG = ['kort', 'sang', 'quiz', 'disco', 'spil-fang', 'spil-slange', 'spil-ost', 'spil-vende', 'spil-brud', 'spil-flugt', 'sol', 'flere', 'kiosk'];
+const STAT_BRUG = [
+    'kort',
+    'sang',
+    'quiz',
+    'disco',
+    'spil-fang',
+    'spil-slange',
+    'spil-ost',
+    'spil-vende',
+    'spil-brud',
+    'spil-flugt',
+    'sol',
+    'flere',
+    'kiosk',
+];
 
 const STAT_ROBOT = '/bot[\/;).]|bot$|\+https?:|crawl|spider|slurp|archiv|headless|lighthouse|pagespeed|python|curl\/|wget|httpclient|okhttp|axios|go-http|java\/|scrapy|phantom|selenium|puppeteer|playwright|bytespider|ahrefs|semrush|yandex|baidu|petal|meta-externalagent|chatgpt-user|oai-searchbot|perplexity-user|claude-user|google-inspectiontool|googleother|uptime|pingdom|statuscake|monitor/';
 
@@ -31,16 +45,54 @@ const STAT_APPER = [
 ];
 
 const STAT_KILDER = [
-    'ai' => ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'gemini.google.com', 'bard.google.com', 'copilot.microsoft.com', 'claude.ai', 'meta.ai', 'chat.mistral.ai', 'grok.com', 'you.com', 'phind.com', 'chat.deepseek.com'],
+    'ai' => [
+        'chatgpt.com',
+        'chat.openai.com',
+        'perplexity.ai',
+        'gemini.google.com',
+        'bard.google.com',
+        'copilot.microsoft.com',
+        'claude.ai',
+        'meta.ai',
+        'chat.mistral.ai',
+        'grok.com',
+        'you.com',
+        'phind.com',
+        'chat.deepseek.com',
+    ],
     'instagram' => ['instagram.com', 'com.instagram.android'],
-    'facebook' => ['facebook.com', 'fb.com', 'fb.me', 'messenger.com', 'com.facebook.katana', 'com.facebook.orca', 'com.facebook.lite'],
+    'facebook' => [
+        'facebook.com',
+        'fb.com',
+        'fb.me',
+        'messenger.com',
+        'com.facebook.katana',
+        'com.facebook.orca',
+        'com.facebook.lite',
+    ],
     'tiktok' => ['tiktok.com', 'com.zhiliaoapp.musically', 'com.ss.android.ugc.trill'],
     'linkedin' => ['linkedin.com', 'lnkd.in', 'com.linkedin.android'],
     'youtube' => ['youtube.com', 'youtu.be', 'com.google.android.youtube'],
     'reddit' => ['reddit.com', 'redd.it', 'com.reddit.frontpage'],
     'ek' => ['ek.dk'],
     'google' => ['com.google.android.googlequicksearchbox'],
-    'soeg' => ['bing.com', 'duckduckgo.com', 'ecosia.org', 'startpage.com', 'search.brave.com', 'yahoo.com', 'yandex.com', 'yandex.ru', 'qwant.com', 'baidu.com', 'kagi.com', 'ask.com', 'aol.com', 'seznam.cz', 'naver.com'],
+    'soeg' => [
+        'bing.com',
+        'duckduckgo.com',
+        'ecosia.org',
+        'startpage.com',
+        'search.brave.com',
+        'yahoo.com',
+        'yandex.com',
+        'yandex.ru',
+        'qwant.com',
+        'baidu.com',
+        'kagi.com',
+        'ask.com',
+        'aol.com',
+        'seznam.cz',
+        'naver.com',
+    ],
 ];
 
 function stat_file(): string
@@ -55,7 +107,9 @@ function stat_now(): int
 
 function stat_header(array $server, string $name): string
 {
-    return strtolower(trim((string) ($server['HTTP_' . strtoupper(str_replace('-', '_', $name))] ?? '')));
+    return strtolower(
+        trim((string) ($server['HTTP_' . strtoupper(str_replace('-', '_', $name))] ?? '')),
+    );
 }
 
 function stat_on(string $host, string $domain): bool
@@ -77,7 +131,11 @@ function stat_host(string $host): string
 
 function stat_andet(string $host): string
 {
-    if (strlen($host) > 64 || preg_match('/^[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)+$/D', $host) !== 1 || preg_match('/^[0-9.]+$/D', $host) === 1) {
+    if (
+        strlen($host) > 64 ||
+        preg_match('/^[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)+$/D', $host) !== 1 ||
+        preg_match('/^[0-9.]+$/D', $host) === 1
+    ) {
         return 'ukendt';
     }
     return $host;
@@ -100,14 +158,26 @@ function stat_kilde(string $host): string
 
 function stat_ind(mixed $in): ?array
 {
-    if (!is_array($in) || array_is_list($in) && $in !== [] || array_diff(array_keys($in), ['side', 'ny', 'fra', 'brug']) !== []) {
+    if (
+        !is_array($in) ||
+        (array_is_list($in) && $in !== []) ||
+        array_diff(array_keys($in), ['side', 'ny', 'fra', 'brug']) !== []
+    ) {
         return null;
     }
     $side = $in['side'] ?? null;
     $ny = $in['ny'] ?? false;
     $fra = $in['fra'] ?? '';
     $brug = $in['brug'] ?? [];
-    if (($side !== null && !in_array($side, STAT_SIDER, true)) || !is_bool($ny) || !is_string($fra) || strlen($fra) > 253 || !is_array($brug) || !array_is_list($brug) || count($brug) > 20) {
+    if (
+        ($side !== null && !in_array($side, STAT_SIDER, true)) ||
+        !is_bool($ny) ||
+        !is_string($fra) ||
+        strlen($fra) > 253 ||
+        !is_array($brug) ||
+        !array_is_list($brug) ||
+        count($brug) > 20
+    ) {
         return null;
     }
     foreach ($brug as $name) {
@@ -184,11 +254,23 @@ function stat_seal(string $pk, int $t, array $counts): string
     sodium_memzero($secret);
     $key = hash_hkdf('sha256', $shared, 32, 'bmo-stat/v1', $epk . $pk);
     sodium_memzero($shared);
-    $json = json_encode(['v' => STAT_VERSION, 't' => $t, 'taeller' => $counts], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    $json .= str_repeat(' ', STAT_BLOK - strlen($json) % STAT_BLOK);
+    $json = json_encode(
+        ['v' => STAT_VERSION, 't' => $t, 'taeller' => $counts],
+        JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
+    );
+    $json .= str_repeat(' ', STAT_BLOK - (strlen($json) % STAT_BLOK));
     $iv = random_bytes(12);
     $tag = '';
-    $box = openssl_encrypt($json, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, 'bmo-stat/v1|' . $t, 16);
+    $box = openssl_encrypt(
+        $json,
+        'aes-256-gcm',
+        $key,
+        OPENSSL_RAW_DATA,
+        $iv,
+        $tag,
+        'bmo-stat/v1|' . $t,
+        16,
+    );
     sodium_memzero($key);
     if (!is_string($box)) {
         throw new RuntimeException('segl');
@@ -200,7 +282,9 @@ function stat_prune(PDO $db, int $hour, int $now): void
 {
     $db->prepare('DELETE FROM time WHERE t < ?')->execute([$hour - STAT_GEMT]);
     $db->prepare('DELETE FROM minut WHERE m < ?')->execute([intdiv($now, 60) - STAT_MINUTTER]);
-    $db->prepare('DELETE FROM dag WHERE dag < ?')->execute([date('Y-m-d', (int) strtotime('-' . STAT_MAANEDER . ' months', $now))]);
+    $db->prepare('DELETE FROM dag WHERE dag < ?')->execute([
+        date('Y-m-d', (int) strtotime('-' . STAT_MAANEDER . ' months', $now)),
+    ]);
 }
 
 function stat_close(PDO $db, string $pk, int $hour): int
@@ -251,13 +335,19 @@ function stat_count(array $in, array $server): void
     $hour = intdiv($now, 3600) * 3600;
     $db->exec('BEGIN IMMEDIATE');
     try {
-        $views = $db->prepare("SELECT COALESCE(SUM(n), 0) FROM taeller WHERE t = ? AND felt = 'side'");
+        $views = $db->prepare(
+            "SELECT COALESCE(SUM(n), 0) FROM taeller WHERE t = ? AND felt = 'side'",
+        );
         $views->execute([$hour]);
         if ((int) $views->fetchColumn() < STAT_LOFT) {
-            $add = $db->prepare('INSERT INTO taeller (t, felt, vaerdi, n) VALUES (?, ?, ?, 1) ON CONFLICT (t, felt, vaerdi) DO UPDATE SET n = n + 1');
+            $add = $db->prepare(
+                'INSERT INTO taeller (t, felt, vaerdi, n) VALUES (?, ?, ?, 1) ON CONFLICT (t, felt, vaerdi) DO UPDATE SET n = n + 1',
+            );
             foreach ($what as [$felt, $vaerdi]) {
                 if ($felt === 'andet') {
-                    $known = $db->prepare("SELECT COUNT(*), SUM(vaerdi = ?) FROM taeller WHERE t = ? AND felt = 'andet'");
+                    $known = $db->prepare(
+                        "SELECT COUNT(*), SUM(vaerdi = ?) FROM taeller WHERE t = ? AND felt = 'andet'",
+                    );
                     $known->execute([$vaerdi, $hour]);
                     [$all, $same] = $known->fetch(PDO::FETCH_NUM);
                     if ((int) $same === 0 && (int) $all >= STAT_ANDET) {
@@ -266,7 +356,9 @@ function stat_count(array $in, array $server): void
                 }
                 $add->execute([$hour, $felt, $vaerdi]);
                 if ($felt === 'side') {
-                    $db->prepare('INSERT INTO minut (m, n) VALUES (?, 1) ON CONFLICT (m) DO UPDATE SET n = n + 1')->execute([intdiv($now, 60)]);
+                    $db->prepare(
+                        'INSERT INTO minut (m, n) VALUES (?, 1) ON CONFLICT (m) DO UPDATE SET n = n + 1',
+                    )->execute([intdiv($now, 60)]);
                 }
             }
         }

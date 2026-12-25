@@ -10,7 +10,13 @@ function reply(int $status, array $body): never
         ob_end_clean();
     }
     try {
-        $json = json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
+        $json = json_encode(
+            $body,
+            JSON_THROW_ON_ERROR |
+                JSON_UNESCAPED_UNICODE |
+                JSON_UNESCAPED_SLASHES |
+                JSON_PRESERVE_ZERO_FRACTION,
+        );
     } catch (JsonException) {
         $status = 500;
         $json = '{"ok":false,"fejl":"server"}';
@@ -23,7 +29,7 @@ function reply(int $status, array $body): never
         header_remove('X-Powered-By');
     }
     echo $json;
-    exit;
+    exit();
 }
 
 function fail(int $status, string $code, array $extra = []): never
@@ -71,12 +77,16 @@ function read_json_body(): array
     if (($_SERVER['HTTP_ORIGIN'] ?? null) !== config('origin')) {
         fail(403, 'oprindelse');
     }
-    $type = (string) ($_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '');
+    $type = (string) ($_SERVER['CONTENT_TYPE'] ?? ($_SERVER['HTTP_CONTENT_TYPE'] ?? ''));
     if (strtolower(trim(explode(';', $type, 2)[0])) !== 'application/json') {
         fail(415, 'type');
     }
     $length = $_SERVER['CONTENT_LENGTH'] ?? null;
-    if (is_string($length) && ctype_digit($length) && (strlen($length) > 9 || (int) $length > BODY_LIMIT)) {
+    if (
+        is_string($length) &&
+        ctype_digit($length) &&
+        (strlen($length) > 9 || (int) $length > BODY_LIMIT)
+    ) {
         fail(413, 'stor');
     }
     $raw = file_get_contents('php://input', false, null, 0, BODY_LIMIT + 1);

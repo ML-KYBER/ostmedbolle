@@ -32,7 +32,10 @@ return [
             $before = param('foer') === null ? null : $whole('foer', 0, 1, 999999999);
             $count = $whole('antal', 30, 1, 100);
             $kinds = log_view_kinds(param('art'));
-            return ['linjer' => log_view_page($before, $count, $kinds), 'hel' => log_verify()['hel']];
+            return [
+                'linjer' => log_view_page($before, $count, $kinds),
+                'hel' => log_verify()['hel'],
+            ];
         },
     ],
 ];

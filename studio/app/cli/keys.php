@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$quote = static fn (string $name): string => '"' . $name . '"';
+$quote = static fn(string $name): string => '"' . $name . '"';
 
 $reseal = static function () use ($quote): int {
     $count = 0;
@@ -9,14 +9,33 @@ $reseal = static function () use ($quote): int {
         if ($table === 'logbog') {
             continue;
         }
-        $select = 'SELECT ' . $quote($idColumn) . ' AS raekke_id, ' . implode(', ', array_map($quote, $columns)) . ' FROM ' . $quote($table);
-        $update = 'UPDATE ' . $quote($table) . ' SET ' . implode(', ', array_map(static fn (string $column): string => $quote($column) . ' = ?', $columns)) . ' WHERE ' . $quote($idColumn) . ' = ?';
+        $select =
+            'SELECT ' .
+            $quote($idColumn) .
+            ' AS raekke_id, ' .
+            implode(', ', array_map($quote, $columns)) .
+            ' FROM ' .
+            $quote($table);
+        $update =
+            'UPDATE ' .
+            $quote($table) .
+            ' SET ' .
+            implode(
+                ', ',
+                array_map(static fn(string $column): string => $quote($column) . ' = ?', $columns),
+            ) .
+            ' WHERE ' .
+            $quote($idColumn) .
+            ' = ?';
         foreach (db_run($select)->fetchAll() as $row) {
             $id = (string) $row['raekke_id'];
             $values = [];
             foreach ($columns as $column) {
                 $blob = $row[$column];
-                $values[] = $blob === null ? null : seal($table, $column, $id, open_sealed($table, $column, $id, $blob));
+                $values[] =
+                    $blob === null
+                        ? null
+                        : seal($table, $column, $id, open_sealed($table, $column, $id, $blob));
                 $count += $blob === null ? 0 : 1;
             }
             db_run($update, [...$values, $row['raekke_id']]);
@@ -28,7 +47,10 @@ $reseal = static function () use ($quote): int {
 $rehash = static function () use ($quote): void {
     foreach (SEALED_LOOKUPS as [$table, $hashColumn, $source, $purpose]) {
         $update = 'UPDATE ' . $quote($table) . ' SET ' . $quote($hashColumn) . ' = ? WHERE id = ?';
-        foreach (db_run('SELECT id, ' . $quote($source) . ' AS kilde FROM ' . $quote($table))->fetchAll() as $row) {
+        foreach (
+            db_run('SELECT id, ' . $quote($source) . ' AS kilde FROM ' . $quote($table))->fetchAll()
+            as $row
+        ) {
             $value = open_sealed($table, $source, $row['id'], $row['kilde']);
             if (!is_string($value)) {
                 throw new RuntimeException('opslag');
@@ -89,7 +111,16 @@ $rotate = static function () use ($reseal, $rehash, $stop, $retire): array {
         write_key_file($pending, $key);
         $stop('key-written');
         try {
-            $count = tx(static function () use ($old, $new, $key, $pending, $final, $reseal, $rehash, $stop): int {
+            $count = tx(static function () use (
+                $old,
+                $new,
+                $key,
+                $pending,
+                $final,
+                $reseal,
+                $rehash,
+                $stop,
+            ): int {
                 if (key_version() !== $old || !log_verify()['hel']) {
                     throw new RuntimeException('logbog');
                 }
@@ -125,11 +156,16 @@ $rotate = static function () use ($reseal, $rehash, $stop, $retire): array {
             master_keys([]);
         }
         $stop('committed');
-        return ['version' => $new, 'foer' => $old, 'vaerdier' => $count, 'udgaaet' => $retire($new)];
+        return [
+            'version' => $new,
+            'foer' => $old,
+            'vaerdier' => $count,
+            'udgaaet' => $retire($new),
+        ];
     });
 };
 
-$stamp = static fn (string $file): string => date('Y-m-d H:i', (int) filemtime($file));
+$stamp = static fn(string $file): string => date('Y-m-d H:i', (int) filemtime($file));
 
 return [
     'noegler vis' => [
@@ -138,11 +174,24 @@ return [
             $current = key_version();
             foreach (array_keys(master_keys()) as $version) {
                 $file = keys_dir() . '/master-' . $version . '.key';
-                echo 'Nøgle ' . $version . '  ' . basename($file) . '  lavet ' . $stamp($file) . ($version === $current ? '  i brug' : '  ikke i brug') . "\n";
+                echo 'Nøgle ' .
+                    $version .
+                    '  ' .
+                    basename($file) .
+                    '  lavet ' .
+                    $stamp($file) .
+                    ($version === $current ? '  i brug' : '  ikke i brug') .
+                    "\n";
             }
             foreach (glob(keys_dir() . '/udgaaet/master-*.key*') ?: [] as $file) {
                 $version = (int) substr(basename($file), 7);
-                echo 'Nøgle ' . $version . '  ' . basename($file) . '  lavet ' . $stamp($file) . "  udgået, ligger i noegler/udgaaet/\n";
+                echo 'Nøgle ' .
+                    $version .
+                    '  ' .
+                    basename($file) .
+                    '  lavet ' .
+                    $stamp($file) .
+                    "  udgået, ligger i noegler/udgaaet/\n";
             }
             return 0;
         },
@@ -151,10 +200,16 @@ return [
         'help' => 'Laver en ny hovednøgle og forsegler alt igen. Alle skal logge ind igen',
         'run' => static function (array $args) use ($rotate): int {
             $result = $rotate();
-            echo 'Ny nøgle i brug: nøgle ' . $result['version'] . '. ' . $result['vaerdier'] . " værdier er forseglet igen.\n";
+            echo 'Ny nøgle i brug: nøgle ' .
+                $result['version'] .
+                '. ' .
+                $result['vaerdier'] .
+                " værdier er forseglet igen.\n";
             echo "Alle er logget ud og skal logge ind igen.\n";
             if ($result['udgaaet'] !== []) {
-                echo 'De gamle nøglefiler ligger nu i noegler/udgaaet/: ' . implode(', ', $result['udgaaet']) . ".\n";
+                echo 'De gamle nøglefiler ligger nu i noegler/udgaaet/: ' .
+                    implode(', ', $result['udgaaet']) .
+                    ".\n";
                 echo "Studio bruger dem ikke mere, men en backup fra før skiftet kan kun åbnes med dem.\n";
             }
             return 0;

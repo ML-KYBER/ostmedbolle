@@ -25,7 +25,9 @@ function board_top(PDO $db, array $rows): array
 
 function score_lists(array $db): array
 {
-    return array_values(array_filter(array_keys($db), fn($k) => $k === 'e' || str_starts_with((string) $k, 'e_')));
+    return array_values(
+        array_filter(array_keys($db), fn($k) => $k === 'e' || str_starts_with((string) $k, 'e_')),
+    );
 }
 
 function scores_without(array $db, callable $drop): array
@@ -79,7 +81,12 @@ function scores_read(): ?array
 function places_action(array $in, string $game): never
 {
     $list = $in['navne'] ?? null;
-    if (!is_array($list) || !array_is_list($list) || count($list) < 1 || count($list) > NAME_LIMIT) {
+    if (
+        !is_array($list) ||
+        !array_is_list($list) ||
+        count($list) < 1 ||
+        count($list) > NAME_LIMIT
+    ) {
         reply(400, ['error' => 'input']);
     }
     $own = [];
@@ -105,7 +112,11 @@ function places_action(array $in, string $game): never
     };
     $out = [];
     foreach ($own as $f => $n) {
-        $out[] = ['n' => $n, 'day' => $place($day, (string) $f), 'all' => $place($all, (string) $f)];
+        $out[] = [
+            'n' => $n,
+            'day' => $place($day, (string) $f),
+            'all' => $place($all, (string) $f),
+        ];
     }
     reply(200, ['plads' => $out]);
 }

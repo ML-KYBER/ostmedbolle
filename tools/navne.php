@@ -4,7 +4,11 @@ declare(strict_types=1);
 date_default_timezone_set('Europe/Copenhagen');
 
 $home = (string) getenv('HOME');
-$api = getenv('BMO_API') ?: (is_file(__DIR__ . '/../site/api/_navne.php') ? __DIR__ . '/../site/api' : $home . '/public_html/api');
+$api =
+    getenv('BMO_API') ?:
+    (is_file(__DIR__ . '/../site/api/_navne.php')
+        ? __DIR__ . '/../site/api'
+        : $home . '/public_html/api');
 require $api . '/_navne.php';
 
 function data_dir(): string
@@ -41,9 +45,18 @@ $db = names_db();
 
 if ($cmd === 'list') {
     $keys = [];
-    foreach ($db->query('SELECT navn, kode, oprettet, sidst FROM navne ORDER BY sidst DESC') as $r) {
+    foreach (
+        $db->query('SELECT navn, kode, oprettet, sidst FROM navne ORDER BY sidst DESC')
+        as $r
+    ) {
         $keys[$r['kode']] ??= count($keys) + 1;
-        printf("%-12s  ejer %-4d  oprettet %s  sidst %s\n", $r['navn'], $keys[$r['kode']], date('Y-m-d', (int) $r['oprettet']), date('Y-m-d', (int) $r['sidst']));
+        printf(
+            "%-12s  ejer %-4d  oprettet %s  sidst %s\n",
+            $r['navn'],
+            $keys[$r['kode']],
+            date('Y-m-d', (int) $r['oprettet']),
+            date('Y-m-d', (int) $r['sidst']),
+        );
     }
     exit(0);
 }
@@ -81,7 +94,11 @@ if ($cmd === 'rename' && count($args) === 3) {
         return $s;
     };
     rewrite_or_fail($edit);
-    $db->prepare('UPDATE navne SET fold = ?, navn = ? WHERE id = ?')->execute([$fold, $name, $row['id']]);
+    $db->prepare('UPDATE navne SET fold = ?, navn = ? WHERE id = ?')->execute([
+        $fold,
+        $name,
+        $row['id'],
+    ]);
     echo "omdøbt: {$row['navn']} til $name\n";
     exit(0);
 }
@@ -94,4 +111,6 @@ if ($cmd === 'expire') {
     exit(0);
 }
 
-fail("brug: navne.php list | remove NAVN | free NAVN | rename NAVN NYT | expire\nPå serveren: ssh ostmedbolle php -- list < tools/navne.php");
+fail(
+    "brug: navne.php list | remove NAVN | free NAVN | rename NAVN NYT | expire\nPå serveren: ssh ostmedbolle php -- list < tools/navne.php",
+);

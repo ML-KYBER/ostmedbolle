@@ -14,7 +14,9 @@ $refusals = [
 
 $placeName = static function (string $leaf): string {
     $value = json_decode($leaf, true, 64);
-    return is_array($value) && is_string($value['navn'] ?? null) ? $value['navn'] . ' (' . ($value['slug'] ?? '?') . ')' : '(kan ikke læses)';
+    return is_array($value) && is_string($value['navn'] ?? null)
+        ? $value['navn'] . ' (' . ($value['slug'] ?? '?') . ')'
+        : '(kan ikke læses)';
 };
 
 return [
@@ -36,7 +38,15 @@ return [
                 return 1;
             }
             if ($check['nr'] !== null) {
-                echo 'Udgivelse ' . $check['nr'] . ' fra ' . $check['tid'] . ', nøgle ' . $check['noegle'] . ', ' . $check['antal'] . " steder.\n";
+                echo 'Udgivelse ' .
+                    $check['nr'] .
+                    ' fra ' .
+                    $check['tid'] .
+                    ', nøgle ' .
+                    $check['noegle'] .
+                    ', ' .
+                    $check['antal'] .
+                    " steder.\n";
             }
             if ($check['fejl'] !== null) {
                 echo $refusals[$check['fejl']] . "\n";
@@ -51,17 +61,27 @@ return [
                 $good = false;
             }
             if ($status['aeldre']) {
-                echo 'Filen er udgivelse ' . $check['nr'] . ', men databasens seneste er ' . $status['db'] . ". En ældre fil er lagt tilbage.\n";
+                echo 'Filen er udgivelse ' .
+                    $check['nr'] .
+                    ', men databasens seneste er ' .
+                    $status['db'] .
+                    ". En ældre fil er lagt tilbage.\n";
                 $good = false;
             } elseif ($check['nr'] > $status['db']) {
-                echo 'Filen er udgivelse ' . $check['nr'] . ', men databasen kender kun til ' . $status['db'] . ".\n";
+                echo 'Filen er udgivelse ' .
+                    $check['nr'] .
+                    ', men databasen kender kun til ' .
+                    $status['db'] .
+                    ".\n";
                 $good = false;
             } elseif (!$status['rod_db']) {
                 echo 'Roden er ikke den, databasen har for udgivelse ' . $check['nr'] . ".\n";
                 $good = false;
             }
             if ($status['hoved'] !== null) {
-                echo 'Logbogen passer ikke med det hoved, udgivelse ' . $status['hoved'] . " har underskrevet. Den er ændret bagefter.\n";
+                echo 'Logbogen passer ikke med det hoved, udgivelse ' .
+                    $status['hoved'] .
+                    " har underskrevet. Den er ændret bagefter.\n";
                 $good = false;
             }
             echo $good ? "Alt passer.\n" : "Filen er ikke i orden.\n";
@@ -88,7 +108,10 @@ return [
             echo 'Logbog: ' . $file['log'] . "\n";
             echo 'Steder: ' . count($file['blade']) . "\n";
             foreach ($file['blade'] as $index => $leaf) {
-                echo str_pad((string) ($index + 1), 5, ' ', STR_PAD_LEFT) . '  ' . $placeName($leaf) . "\n";
+                echo str_pad((string) ($index + 1), 5, ' ', STR_PAD_LEFT) .
+                    '  ' .
+                    $placeName($leaf) .
+                    "\n";
             }
             echo "Kør \"udgivet tjek\" for at tjekke signaturerne.\n";
             return 0;
@@ -102,7 +125,8 @@ return [
         },
     ],
     'udgivet noegle' => [
-        'help' => 'Viser holdets offentlige nøgler, som kortet på ostmedbolle.dk tjekker udgivelsen med',
+        'help' =>
+            'Viser holdets offentlige nøgler, som kortet på ostmedbolle.dk tjekker udgivelsen med',
         'run' => static function (array $args): int {
             $team = publish_team();
             if ($team === null) {
@@ -111,8 +135,17 @@ return [
             }
             echo 'Nøgle: ' . $team['nr'] . "\n";
             echo 'Ed25519: ' . b64u($team['ed']) . "\n";
-            echo 'ML-DSA-87: ' . strlen($team['ml']) . ' bytes, SHA-256 ' . hash('sha256', $team['ml']) . "\n";
-            echo 'Fingeraftryk: ' . implode(' ', str_split(substr(hash('sha256', $team['ed'] . $team['ml']), 0, 16), 4)) . "\n";
+            echo 'ML-DSA-87: ' .
+                strlen($team['ml']) .
+                ' bytes, SHA-256 ' .
+                hash('sha256', $team['ml']) .
+                "\n";
+            echo 'Fingeraftryk: ' .
+                implode(
+                    ' ',
+                    str_split(substr(hash('sha256', $team['ed'] . $team['ml']), 0, 16), 4),
+                ) .
+                "\n";
             return 0;
         },
     ],

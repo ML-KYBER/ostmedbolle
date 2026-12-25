@@ -1,25 +1,79 @@
 <?php
 declare(strict_types=1);
 
-const LOG_KINDS = ['opret', 'ind', 'ud', 'trin', 'afvist', 'invit', 'fjern', 'ret', 'skjul', 'vis', 'slet', 'gendan', 'ryd', 'fortryd', 'udgiv', 'noegle', 'backup', 'import'];
+const LOG_KINDS = [
+    'opret',
+    'ind',
+    'ud',
+    'trin',
+    'afvist',
+    'invit',
+    'fjern',
+    'ret',
+    'skjul',
+    'vis',
+    'slet',
+    'gendan',
+    'ryd',
+    'fortryd',
+    'udgiv',
+    'noegle',
+    'backup',
+    'import',
+];
 const LOG_REFUSALS_PER_HOUR = 60;
 
-function log_message(string $previous, int $nr, int $time, ?string $member, string $kind, string $text): string
-{
-    return $previous . pack('J', $nr) . pack('J', $time)
-        . pack('N', strlen($member ?? '')) . ($member ?? '')
-        . pack('N', strlen($kind)) . $kind
-        . pack('N', strlen($text)) . $text;
+function log_message(
+    string $previous,
+    int $nr,
+    int $time,
+    ?string $member,
+    string $kind,
+    string $text,
+): string {
+    return $previous .
+        pack('J', $nr) .
+        pack('J', $time) .
+        pack('N', strlen($member ?? '')) .
+        ($member ?? '') .
+        pack('N', strlen($kind)) .
+        $kind .
+        pack('N', strlen($text)) .
+        $text;
 }
 
-function log_link(string $previous, int $nr, int $time, ?string $member, string $kind, string $text): string
-{
-    return bin2hex(sodium_crypto_generichash(log_message($previous, $nr, $time, $member, $kind, $text), subkey(3), 32));
+function log_link(
+    string $previous,
+    int $nr,
+    int $time,
+    ?string $member,
+    string $kind,
+    string $text,
+): string {
+    return bin2hex(
+        sodium_crypto_generichash(
+            log_message($previous, $nr, $time, $member, $kind, $text),
+            subkey(3),
+            32,
+        ),
+    );
 }
 
-function log_open_link(string $previous, int $nr, int $time, ?string $member, string $kind, string $text): string
-{
-    return bin2hex(sodium_crypto_generichash(log_message($previous, $nr, $time, $member, $kind, $text), '', 32));
+function log_open_link(
+    string $previous,
+    int $nr,
+    int $time,
+    ?string $member,
+    string $kind,
+    string $text,
+): string {
+    return bin2hex(
+        sodium_crypto_generichash(
+            log_message($previous, $nr, $time, $member, $kind, $text),
+            '',
+            32,
+        ),
+    );
 }
 
 function log_append(string $kind, ?string $member, array $detail): int
@@ -31,7 +85,11 @@ function log_append(string $kind, ?string $member, array $detail): int
         throw new InvalidArgumentException('logbog');
     }
     if ($kind === 'afvist') {
-        $count = limit_tally('logbog-afvist', $member === null ? 'alle' : 'medlem|' . $member, 3600)[0];
+        $count = limit_tally(
+            'logbog-afvist',
+            $member === null ? 'alle' : 'medlem|' . $member,
+            3600,
+        )[0];
         if ($count > LOG_REFUSALS_PER_HOUR + 1) {
             return 0;
         }
@@ -47,14 +105,20 @@ function log_append(string $kind, ?string $member, array $detail): int
     $time = now();
     $chain = log_link($previous, $nr, $time, $member, $kind, $text);
     $open = log_open_link($previousOpen, $nr, $time, $member, $kind, $text);
-    db_run('INSERT INTO logbog (nr, tid, medlem, art, tekst, kaede, aaben) VALUES (?, ?, ?, ?, ?, ?, ?)', [$nr, $time, $member, $kind, seal('logbog', 'tekst', (string) $nr, $text), $chain, $open]);
+    db_run(
+        'INSERT INTO logbog (nr, tid, medlem, art, tekst, kaede, aaben) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [$nr, $time, $member, $kind, seal('logbog', 'tekst', (string) $nr, $text), $chain, $open],
+    );
     log_anchor_save($nr, $chain);
     return $nr;
 }
 
 function log_anchor_save(int $nr, string $chain): void
 {
-    db_run('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v', ['logbog', seal('meta', 'v', 'logbog', ['nr' => $nr, 'kaede' => $chain])]);
+    db_run('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v', [
+        'logbog',
+        seal('meta', 'v', 'logbog', ['nr' => $nr, 'kaede' => $chain]),
+    ]);
 }
 
 function log_anchor(): ?array
@@ -64,7 +128,11 @@ function log_anchor(): ?array
         return null;
     }
     $anchor = open_sealed('meta', 'v', 'logbog', $blob);
-    if (!is_array($anchor) || !is_int($anchor['nr'] ?? null) || !is_string($anchor['kaede'] ?? null)) {
+    if (
+        !is_array($anchor) ||
+        !is_int($anchor['nr'] ?? null) ||
+        !is_string($anchor['kaede'] ?? null)
+    ) {
         throw new RuntimeException('logbog');
     }
     return $anchor;
@@ -83,11 +151,14 @@ function log_text(array $row): ?string
 function log_verify(): array
 {
     $count = (int) db_run('SELECT COUNT(*) FROM logbog')->fetchColumn();
-    $broken = static fn (int $nr): array => ['hel' => false, 'antal' => $count, 'brud' => $nr];
+    $broken = static fn(int $nr): array => ['hel' => false, 'antal' => $count, 'brud' => $nr];
     $previous = str_repeat("\0", 32);
     $previousOpen = $previous;
     $expected = 1;
-    foreach (db_run('SELECT nr, tid, medlem, art, tekst, kaede, aaben FROM logbog ORDER BY nr') as $row) {
+    foreach (
+        db_run('SELECT nr, tid, medlem, art, tekst, kaede, aaben FROM logbog ORDER BY nr')
+        as $row
+    ) {
         if ($row['nr'] !== $expected) {
             return $broken($expected);
         }
@@ -95,8 +166,22 @@ function log_verify(): array
         if ($text === null || !is_string($row['kaede']) || !is_string($row['aaben'])) {
             return $broken($expected);
         }
-        $chain = log_link($previous, $row['nr'], (int) $row['tid'], $row['medlem'], (string) $row['art'], $text);
-        $open = log_open_link($previousOpen, $row['nr'], (int) $row['tid'], $row['medlem'], (string) $row['art'], $text);
+        $chain = log_link(
+            $previous,
+            $row['nr'],
+            (int) $row['tid'],
+            $row['medlem'],
+            (string) $row['art'],
+            $text,
+        );
+        $open = log_open_link(
+            $previousOpen,
+            $row['nr'],
+            (int) $row['tid'],
+            $row['medlem'],
+            (string) $row['art'],
+            $text,
+        );
         if (!hash_equals($chain, $row['kaede']) || !hash_equals($open, $row['aaben'])) {
             return $broken($expected);
         }
@@ -137,9 +222,16 @@ function log_open_head(): string
 function log_lines(?int $before, int $count): array
 {
     $count = max(1, min(100, $count));
-    $rows = $before === null
-        ? db_run('SELECT nr, tid, medlem, art, tekst, kaede FROM logbog ORDER BY nr DESC LIMIT ?', [$count])
-        : db_run('SELECT nr, tid, medlem, art, tekst, kaede FROM logbog WHERE nr < ? ORDER BY nr DESC LIMIT ?', [$before, $count]);
+    $rows =
+        $before === null
+            ? db_run(
+                'SELECT nr, tid, medlem, art, tekst, kaede FROM logbog ORDER BY nr DESC LIMIT ?',
+                [$count],
+            )
+            : db_run(
+                'SELECT nr, tid, medlem, art, tekst, kaede FROM logbog WHERE nr < ? ORDER BY nr DESC LIMIT ?',
+                [$before, $count],
+            );
     $lines = [];
     foreach ($rows as $row) {
         $text = log_text($row);
@@ -163,13 +255,27 @@ function log_rechain(): void
     }
     $previous = str_repeat("\0", 32);
     $last = 0;
-    foreach (db_run('SELECT nr, tid, medlem, art, tekst FROM logbog ORDER BY nr')->fetchAll() as $row) {
+    foreach (
+        db_run('SELECT nr, tid, medlem, art, tekst FROM logbog ORDER BY nr')->fetchAll()
+        as $row
+    ) {
         $text = log_text($row);
         if ($text === null) {
             throw new RuntimeException('logbog');
         }
-        $chain = log_link($previous, $row['nr'], (int) $row['tid'], $row['medlem'], (string) $row['art'], $text);
-        db_run('UPDATE logbog SET tekst = ?, kaede = ? WHERE nr = ?', [seal('logbog', 'tekst', (string) $row['nr'], $text), $chain, $row['nr']]);
+        $chain = log_link(
+            $previous,
+            $row['nr'],
+            (int) $row['tid'],
+            $row['medlem'],
+            (string) $row['art'],
+            $text,
+        );
+        db_run('UPDATE logbog SET tekst = ?, kaede = ? WHERE nr = ?', [
+            seal('logbog', 'tekst', (string) $row['nr'], $text),
+            $chain,
+            $row['nr'],
+        ]);
         $previous = hex2bin($chain);
         $last = $row['nr'];
     }
@@ -182,7 +288,10 @@ function log_anchor_create(): string
         if (db_run('SELECT 1 FROM meta WHERE k = ?', ['logbog'])->fetchColumn() !== false) {
             return 'findes';
         }
-        if (db_run('SELECT 1 FROM logbog LIMIT 1')->fetchColumn() !== false || db_run('SELECT 1 FROM medlem LIMIT 1')->fetchColumn() !== false) {
+        if (
+            db_run('SELECT 1 FROM logbog LIMIT 1')->fetchColumn() !== false ||
+            db_run('SELECT 1 FROM medlem LIMIT 1')->fetchColumn() !== false
+        ) {
             return 'brugt';
         }
         log_anchor_save(0, str_repeat('0', 64));

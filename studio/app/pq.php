@@ -5,9 +5,7 @@ const PQ_LIMIT = 1048576;
 const PQ_SECONDS = 5.0;
 const PQ_CACHE = 600;
 
-final class PqError extends RuntimeException
-{
-}
+final class PqError extends RuntimeException {}
 
 function pq_call(array $request): array
 {
@@ -21,7 +19,13 @@ function pq_call(array $request): array
     }
     $pipes = [];
     try {
-        $process = proc_open([config('node'), app_dir() . '/pq.mjs'], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, app_dir(), []);
+        $process = proc_open(
+            [config('node'), app_dir() . '/pq.mjs'],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+            app_dir(),
+            [],
+        );
     } catch (Throwable) {
         throw new PqError('start');
     }
@@ -71,7 +75,15 @@ function pq_exchange(array $pipes, string $input): string
         $read = array_values($open);
         $write = $stdin === null ? [] : [$stdin];
         $except = null;
-        if (stream_select($read, $write, $except, (int) $left, (int) (fmod($left, 1.0) * 1000000)) === false) {
+        if (
+            stream_select(
+                $read,
+                $write,
+                $except,
+                (int) $left,
+                (int) (fmod($left, 1.0) * 1000000),
+            ) === false
+        ) {
             throw new PqError('node');
         }
         if ($write !== []) {
@@ -97,7 +109,7 @@ function pq_exchange(array $pipes, string $input): string
             }
             if (feof($pipe)) {
                 fclose($pipe);
-                $open = array_filter($open, static fn ($item): bool => $item !== $pipe);
+                $open = array_filter($open, static fn($item): bool => $item !== $pipe);
             }
         }
     }
@@ -121,14 +133,19 @@ function pq_healthy(): bool
         }
         try {
             $reply = pq_call(['op' => 'selvtest']);
-            $healthy = $reply['ok'] === true && ($reply['mlkem'] ?? null) === true && ($reply['mldsa'] ?? null) === true;
+            $healthy =
+                $reply['ok'] === true &&
+                ($reply['mlkem'] ?? null) === true &&
+                ($reply['mldsa'] ?? null) === true;
         } catch (PqError) {
             $healthy = false;
         }
-        tx(static fn () => db_run(
-            'INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v',
-            ['puls', seal('meta', 'v', 'puls', ['tid' => now(), 'pq' => $healthy])],
-        ));
+        tx(
+            static fn() => db_run(
+                'INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v',
+                ['puls', seal('meta', 'v', 'puls', ['tid' => now(), 'pq' => $healthy])],
+            ),
+        );
         return $healthy;
     } finally {
         flock($handle, LOCK_UN);

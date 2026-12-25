@@ -5,7 +5,7 @@ ini_set('display_errors', '0');
 ini_set('html_errors', '0');
 error_reporting(E_ALL);
 $previousUmask = umask(0077);
-register_shutdown_function(static fn () => umask($previousUmask));
+register_shutdown_function(static fn() => umask($previousUmask));
 date_default_timezone_set('Europe/Copenhagen');
 
 require_once __DIR__ . '/config.php';
@@ -18,7 +18,7 @@ require_once __DIR__ . '/limits.php';
 require_once __DIR__ . '/pq.php';
 
 set_error_handler(static function (int $level, string $message, string $file, int $line): bool {
-    if (!(error_reporting() & $level) || ($level & (E_DEPRECATED | E_USER_DEPRECATED))) {
+    if (!(error_reporting() & $level) || $level & (E_DEPRECATED | E_USER_DEPRECATED)) {
         return false;
     }
     throw new ErrorException($message, 0, $level, $file, $line);
@@ -34,12 +34,14 @@ function load_failure(string $file, Throwable $error): void
     if (!is_test()) {
         throw $error;
     }
-    error_log('studio: springer over ' . $name . ': ' . get_class($error) . ': ' . $error->getMessage());
+    error_log(
+        'studio: springer over ' . $name . ': ' . get_class($error) . ': ' . $error->getMessage(),
+    );
 }
 
 function load_return(string $file): mixed
 {
-    return (static fn (string $path): mixed => require $path)($file);
+    return (static fn(string $path): mixed => require $path)($file);
 }
 
 function load_libraries(): void
@@ -68,12 +70,21 @@ function route_valid(mixed $name, mixed $route): bool
         return false;
     }
     $limit = $route['limit'];
-    $limitValid = $limit === null || (is_array($limit) && array_is_list($limit) && count($limit) === 3
-        && is_string($limit[0]) && $limit[0] !== '' && is_int($limit[1]) && $limit[1] > 0 && is_int($limit[2]) && $limit[2] > 0);
-    return in_array($route['method'], ['GET', 'POST'], true)
-        && in_array($route['needs'], [null, 'session', 'stepup'], true)
-        && $limitValid
-        && is_callable($route['run']);
+    $limitValid =
+        $limit === null ||
+        (is_array($limit) &&
+            array_is_list($limit) &&
+            count($limit) === 3 &&
+            is_string($limit[0]) &&
+            $limit[0] !== '' &&
+            is_int($limit[1]) &&
+            $limit[1] > 0 &&
+            is_int($limit[2]) &&
+            $limit[2] > 0);
+    return in_array($route['method'], ['GET', 'POST'], true) &&
+        in_array($route['needs'], [null, 'session', 'stepup'], true) &&
+        $limitValid &&
+        is_callable($route['run']);
 }
 
 function load_routes(): array
@@ -134,7 +145,7 @@ function handle_request(): never
     if ($session !== null && $method === 'POST' && $name !== 'ud') {
         limit('skriv', $key, SESSION_WRITES, SESSION_WRITES_WINDOW);
     }
-    $result = ($route['run'])(body(), $session);
+    $result = $route['run'](body(), $session);
     if (!is_array($result)) {
         throw new UnexpectedValueException('svar');
     }
@@ -144,7 +155,17 @@ function handle_request(): never
 function server_error(Throwable $error): never
 {
     if (is_test()) {
-        error_log('studio: ' . get_class($error) . ': ' . $error->getMessage() . ' (' . basename($error->getFile()) . ':' . $error->getLine() . ')');
+        error_log(
+            'studio: ' .
+                get_class($error) .
+                ': ' .
+                $error->getMessage() .
+                ' (' .
+                basename($error->getFile()) .
+                ':' .
+                $error->getLine() .
+                ')',
+        );
     }
     fail(500, 'server');
 }
@@ -157,7 +178,11 @@ if (PHP_SAPI === 'cli') {
 ob_start();
 register_shutdown_function(static function (): void {
     $error = error_get_last();
-    if ($error !== null && ($error['type'] & (E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR)) && !headers_sent()) {
+    if (
+        $error !== null &&
+        $error['type'] & (E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR) &&
+        !headers_sent()
+    ) {
         while (ob_get_level() > 0) {
             ob_end_clean();
         }

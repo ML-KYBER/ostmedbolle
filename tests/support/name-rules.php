@@ -5,7 +5,13 @@ declare(strict_types=1);
 require __DIR__ . '/../../site/api/_navne.php';
 
 $examples = json_decode((string) file_get_contents(__DIR__ . '/../fixtures/name-rules.json'), true);
-echo json_encode([
-    'fold' => array_map(fn (array $example) => name_fold($example[0]), $examples['fold']),
-    'valid' => array_map(fn (array $example) => name_clean($example[0]) !== null, $examples['valid']),
-], JSON_THROW_ON_ERROR);
+echo json_encode(
+    [
+        'fold' => array_map(fn(array $example) => name_fold($example[0]), $examples['fold']),
+        'valid' => array_map(
+            fn(array $example) => name_clean($example[0]) !== null,
+            $examples['valid'],
+        ),
+    ],
+    JSON_THROW_ON_ERROR,
+);

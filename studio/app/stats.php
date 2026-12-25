@@ -36,7 +36,10 @@ function stats_db(bool $create = false): ?PDO
     if (!$create && !is_file($file)) {
         return null;
     }
-    $db = new PDO('sqlite:' . $file, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]);
+    $db = new PDO('sqlite:' . $file, null, null, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_TIMEOUT => 5,
+    ]);
     $db->exec('PRAGMA busy_timeout = 5000');
     $db->exec('PRAGMA secure_delete = ON');
     if ((int) $db->query('PRAGMA user_version')->fetchColumn() !== STATS_VERSION) {
@@ -86,11 +89,23 @@ function stats_seal(string $pk, int $t, array $counts): string
     sodium_memzero($secret);
     $key = hash_hkdf('sha256', $shared, 32, 'bmo-stat/v1', $epk . $pk);
     sodium_memzero($shared);
-    $json = json_encode(['v' => STATS_VERSION, 't' => $t, 'taeller' => $counts], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    $json .= str_repeat(' ', STATS_BLOCK - strlen($json) % STATS_BLOCK);
+    $json = json_encode(
+        ['v' => STATS_VERSION, 't' => $t, 'taeller' => $counts],
+        JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
+    );
+    $json .= str_repeat(' ', STATS_BLOCK - (strlen($json) % STATS_BLOCK));
     $iv = random_bytes(12);
     $tag = '';
-    $box = openssl_encrypt($json, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, 'bmo-stat/v1|' . $t, 16);
+    $box = openssl_encrypt(
+        $json,
+        'aes-256-gcm',
+        $key,
+        OPENSSL_RAW_DATA,
+        $iv,
+        $tag,
+        'bmo-stat/v1|' . $t,
+        16,
+    );
     sodium_memzero($key);
     if (!is_string($box)) {
         throw new RuntimeException('segl');
@@ -129,7 +144,7 @@ function stats_seal_closed(?PDO $db, int $now): ?string
     }
     $pk = stats_key($db);
     if ($pk !== null) {
-        stats_tx($db, static fn (): int => stats_close($db, $pk, $now));
+        stats_tx($db, static fn(): int => stats_close($db, $pk, $now));
     }
     return $pk;
 }
@@ -145,7 +160,10 @@ function stats_open_store(string $name): ?PDO
     if (!is_file($file)) {
         return null;
     }
-    $db = new PDO('sqlite:' . $file, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 2]);
+    $db = new PDO('sqlite:' . $file, null, null, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_TIMEOUT => 2,
+    ]);
     $db->exec('PRAGMA busy_timeout = 2000');
     $db->exec('PRAGMA query_only = ON');
     return $db;
@@ -160,7 +178,11 @@ function stats_actions(string $from): array
         }
     };
     $queries = [
-        ['bedom.sqlite', 'bedom', 'SELECT oprettet, COUNT(*) FROM bedom WHERE oprettet >= ? GROUP BY oprettet'],
+        [
+            'bedom.sqlite',
+            'bedom',
+            'SELECT oprettet, COUNT(*) FROM bedom WHERE oprettet >= ? GROUP BY oprettet',
+        ],
         ['stem.sqlite', 'stemmer', 'SELECT dag, COUNT(*) FROM stemme WHERE dag >= ? GROUP BY dag'],
     ];
     foreach ($queries as [$file, $kind, $sql]) {
@@ -224,7 +246,9 @@ function stats_actions(string $from): array
 
 function stats_publishes(int $from): array
 {
-    $query = db_run("SELECT tid FROM logbog WHERE art = 'udgiv' AND tid >= ? ORDER BY tid", [$from]);
+    $query = db_run("SELECT tid FROM logbog WHERE art = 'udgiv' AND tid >= ? ORDER BY tid", [
+        $from,
+    ]);
     return array_map('intval', $query->fetchAll(PDO::FETCH_COLUMN));
 }
 
@@ -235,7 +259,8 @@ function stats_current(PDO $db, int $now): array
     $rows = $db->prepare('SELECT felt, vaerdi, n FROM taeller WHERE t >= ?');
     $rows->execute([$hour]);
     foreach ($rows->fetchAll(PDO::FETCH_ASSOC) as $row) {
-        $counts[$row['felt']][$row['vaerdi']] = ($counts[$row['felt']][$row['vaerdi']] ?? 0) + (int) $row['n'];
+        $counts[$row['felt']][$row['vaerdi']] =
+            ($counts[$row['felt']][$row['vaerdi']] ?? 0) + (int) $row['n'];
     }
     $minutes = [];
     $rows = $db->prepare('SELECT m, n FROM minut WHERE m >= ? ORDER BY m');
@@ -250,11 +275,19 @@ function security_stats(): array
 {
     $db = stats_db();
     if ($db === null) {
-        return security_row('statistik', null, 'Statistikken starter, når et medlem låser op første gang') + ['mangler' => true];
+        return security_row(
+            'statistik',
+            null,
+            'Statistikken starter, når et medlem låser op første gang',
+        ) + ['mangler' => true];
     }
     $pk = stats_seal_closed($db, now());
     if ($pk === null) {
-        return security_row('statistik', null, 'Statistikken har ingen nøgle endnu') + ['mangler' => true];
+        return security_row('statistik', null, 'Statistikken har ingen nøgle endnu') + [
+            'mangler' => true,
+        ];
     }
-    return security_row('statistik', true, 'Afsluttede timer er krypteret til holdets nøgle') + ['noegle' => b64u($pk)];
+    return security_row('statistik', true, 'Afsluttede timer er krypteret til holdets nøgle') + [
+        'noegle' => b64u($pk),
+    ];
 }

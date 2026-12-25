@@ -12,7 +12,11 @@ $importProblem = static function (array $place): ?string {
             return $field;
         }
     }
-    if (!is_int($place['bun'] ?? null) || !is_array($place['besog'] ?? null) || $place['besog'] === []) {
+    if (
+        !is_int($place['bun'] ?? null) ||
+        !is_array($place['besog'] ?? null) ||
+        $place['besog'] === []
+    ) {
         return 'bun';
     }
     foreach ($place['besog'] as $visit) {
@@ -48,7 +52,13 @@ $importPlaces = static function (array $places, bool $again): array {
             if (!$again) {
                 return ['afvist' => 'findes'];
             }
-            if ((int) db_run('SELECT COUNT(*) FROM sted WHERE slettet IS NOT NULL')->fetchColumn() + (int) db_run('SELECT COUNT(*) FROM besoeg WHERE slettet IS NOT NULL')->fetchColumn() > 0) {
+            if (
+                (int) db_run('SELECT COUNT(*) FROM sted WHERE slettet IS NOT NULL')->fetchColumn() +
+                    (int) db_run(
+                        'SELECT COUNT(*) FROM besoeg WHERE slettet IS NOT NULL',
+                    )->fetchColumn() >
+                0
+            ) {
                 return ['afvist' => 'kurv'];
             }
             db_run('DELETE FROM aendring WHERE tabel IN (?, ?)', ['sted', 'besoeg']);
@@ -59,21 +69,39 @@ $importPlaces = static function (array $places, bool $again): array {
         $visits = 0;
         $slugs = [];
         foreach ($places as $place) {
-            $slug = is_string($place['slug'] ?? null) && $place['slug'] !== '' && !isset($slugs[$place['slug']]) ? $place['slug'] : slug_free($place['navn'], null);
+            $slug =
+                is_string($place['slug'] ?? null) &&
+                $place['slug'] !== '' &&
+                !isset($slugs[$place['slug']])
+                    ? $place['slug']
+                    : slug_free($place['navn'], null);
             $slugs[$slug] = true;
             $id = random_id();
-            row_insert('sted', $id, ['slug_h' => lookup('slug', $slug), 'skjult' => 0, 'slettet' => null, 'udgivet' => $time, 'rev' => 1, 'oprettet' => $time, 'aendret' => $time], [
-                'slug' => $slug,
-                'navn' => $place['navn'],
-                'by' => $place['by'],
-                'lat' => (float) $place['lat'],
-                'lon' => (float) $place['lon'],
-                'bun' => $place['bun'],
-                't' => $place['t'] ?? null,
-                'web' => $place['web'] ?? null,
-                'menu' => $place['menu'] ?? null,
-                'lukket' => (int) ($place['lukket'] ?? 0),
-            ]);
+            row_insert(
+                'sted',
+                $id,
+                [
+                    'slug_h' => lookup('slug', $slug),
+                    'skjult' => 0,
+                    'slettet' => null,
+                    'udgivet' => $time,
+                    'rev' => 1,
+                    'oprettet' => $time,
+                    'aendret' => $time,
+                ],
+                [
+                    'slug' => $slug,
+                    'navn' => $place['navn'],
+                    'by' => $place['by'],
+                    'lat' => (float) $place['lat'],
+                    'lon' => (float) $place['lon'],
+                    'bun' => $place['bun'],
+                    't' => $place['t'] ?? null,
+                    'web' => $place['web'] ?? null,
+                    'menu' => $place['menu'] ?? null,
+                    'lukket' => (int) ($place['lukket'] ?? 0),
+                ],
+            );
             foreach ($place['besog'] as $visit) {
                 $values = [
                     'dato' => $visit['dato'],
@@ -88,14 +116,22 @@ $importPlaces = static function (array $places, bool $again): array {
                     'link' => $visit['link'] ?? null,
                     'note' => null,
                 ];
-                if (isset($visit['bmo']) && (score_bmo($values) !== (float) $visit['bmo'] || score_kit($values) !== (float) ($visit['kit'] ?? -1))) {
+                if (
+                    isset($visit['bmo']) &&
+                    (score_bmo($values) !== (float) $visit['bmo'] ||
+                        score_kit($values) !== (float) ($visit['kit'] ?? -1))
+                ) {
                     throw new RuntimeException('karakter');
                 }
                 visit_insert($id, bin2hex(random_bytes(16)), $values, $time);
                 $visits++;
             }
         }
-        log_append('import', null, ['steder' => count($places), 'besoeg' => $visits, 'igen' => $again]);
+        log_append('import', null, [
+            'steder' => count($places),
+            'besoeg' => $visits,
+            'igen' => $again,
+        ]);
         return ['steder' => count($places), 'besoeg' => $visits];
     });
 };
@@ -103,16 +139,22 @@ $importPlaces = static function (array $places, bool $again): array {
 return [
     'importer' => [
         'help' => 'Henter stederne ind fra en fil: importer <fil.json> [--igen]',
-        'run' => static function (array $args) use ($importProblem, $importPlaces, $storeStations): int {
+        'run' => static function (array $args) use (
+            $importProblem,
+            $importPlaces,
+            $storeStations,
+        ): int {
             $again = in_array('--igen', $args, true);
-            $files = array_values(array_filter($args, static fn (string $arg): bool => $arg !== '--igen'));
+            $files = array_values(
+                array_filter($args, static fn(string $arg): bool => $arg !== '--igen'),
+            );
             if (count($files) !== 1 || str_starts_with($files[0], '--')) {
                 echo "Brug: importer <fil.json> [--igen]\n";
                 return 2;
             }
             $text = @file_get_contents($files[0]);
             $data = $text === false ? null : json_decode($text, true, 16);
-            $places = is_array($data) ? ($data['steder'] ?? null) : null;
+            $places = is_array($data) ? $data['steder'] ?? null : null;
             if (!is_array($places) || $places === [] || !array_is_list($places)) {
                 echo "Filen kan ikke læses som en liste af steder.\n";
                 return 2;
@@ -134,14 +176,18 @@ return [
             if (is_array($data['stationer'] ?? null) && $storeStations($data['stationer'])) {
                 echo "Stationslisten er opdateret.\n";
             }
-            echo 'Hentet ' . $result['steder'] . ' steder og ' . $result['besoeg'] . " besøg ind.\n";
+            echo 'Hentet ' .
+                $result['steder'] .
+                ' steder og ' .
+                $result['besoeg'] .
+                " besøg ind.\n";
             return 0;
         },
     ],
     'ryd' => [
         'help' => 'Tømmer papirkurven for alt, der er slettet for mere end 30 dage siden',
         'run' => static function (array $args): int {
-            $count = tx(static fn (): int => bin_purge(null));
+            $count = tx(static fn(): int => bin_purge(null));
             echo 'Ryddet: ' . $count . " ting.\n";
             return 0;
         },

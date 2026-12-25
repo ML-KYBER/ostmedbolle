@@ -2,7 +2,11 @@
 declare(strict_types=1);
 
 const LOOKUP_PURPOSES = ['kid', 'kode', 'udfordring', 'session', 'haandtag', 'slug'];
-const SEAL_JSON = JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION;
+const SEAL_JSON =
+    JSON_THROW_ON_ERROR |
+    JSON_UNESCAPED_UNICODE |
+    JSON_UNESCAPED_SLASHES |
+    JSON_PRESERVE_ZERO_FRACTION;
 
 function keys_dir(): string
 {
@@ -13,7 +17,10 @@ function read_master_keys(): array
 {
     $keys = [];
     foreach (scandir(keys_dir()) ?: [] as $name) {
-        if (!preg_match('/^master-([1-9][0-9]{0,2})\.key$/D', $name, $match) || (int) $match[1] > 255) {
+        if (
+            !preg_match('/^master-([1-9][0-9]{0,2})\.key$/D', $name, $match) ||
+            (int) $match[1] > 255
+        ) {
             continue;
         }
         $hex = trim((string) file_get_contents(keys_dir() . '/' . $name));
@@ -34,7 +41,11 @@ function write_key_file(string $path, string $key): void
     }
     chmod($dir, 0700);
     $temp = $dir . '/.ny-' . bin2hex(random_bytes(8));
-    if (file_put_contents($temp, bin2hex($key), LOCK_EX) !== 64 || !chmod($temp, 0600) || !rename($temp, $path)) {
+    if (
+        file_put_contents($temp, bin2hex($key), LOCK_EX) !== 64 ||
+        !chmod($temp, 0600) ||
+        !rename($temp, $path)
+    ) {
         @unlink($temp);
         throw new RuntimeException('noegle');
     }
@@ -125,7 +136,11 @@ function subkey(int $id): string
 
 function seal_aad(string $table, string $column, string $id, int $version): string
 {
-    if (!preg_match('/^[a-z][a-z0-9_]{0,31}$/D', $table) || !preg_match('/^[a-z][a-z0-9_]{0,31}$/D', $column) || !preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $id)) {
+    if (
+        !preg_match('/^[a-z][a-z0-9_]{0,31}$/D', $table) ||
+        !preg_match('/^[a-z][a-z0-9_]{0,31}$/D', $column) ||
+        !preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $id)
+    ) {
         throw new InvalidArgumentException('segl');
     }
     return 'bmo-studio/v1/felt|' . $table . '|' . $column . '|' . $id . '|' . $version;
@@ -137,7 +152,15 @@ function seal(string $table, string $column, string $id, mixed $value): string
     $aad = seal_aad($table, $column, $id, $version);
     $nonce = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
     $json = json_encode($value, SEAL_JSON);
-    return "\x01" . chr($version) . $nonce . sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($json, $aad, $nonce, derived_key(1, $version));
+    return "\x01" .
+        chr($version) .
+        $nonce .
+        sodium_crypto_aead_xchacha20poly1305_ietf_encrypt(
+            $json,
+            $aad,
+            $nonce,
+            derived_key(1, $version),
+        );
 }
 
 function open_sealed(string $table, string $column, string $id, ?string $blob): mixed
@@ -162,7 +185,12 @@ function open_sealed(string $table, string $column, string $id, ?string $blob): 
         throw new RuntimeException('segl');
     }
     $aad = seal_aad($table, $column, $id, $version);
-    $json = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt(substr($blob, 26), $aad, substr($blob, 2, 24), derived_key(1, $version));
+    $json = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt(
+        substr($blob, 26),
+        $aad,
+        substr($blob, 2, 24),
+        derived_key(1, $version),
+    );
     if (!is_string($json)) {
         throw new RuntimeException('segl');
     }

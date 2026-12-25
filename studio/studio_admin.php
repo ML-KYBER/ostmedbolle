@@ -23,8 +23,14 @@ function admin_commands(string $app): array
                 throw new UnexpectedValueException('kommandoer');
             }
             foreach ($set as $name => $command) {
-                if (!is_string($name) || !preg_match('/^[a-z][a-z-]*( [a-z][a-z-]*)?$/D', $name) || isset($commands[$name])
-                    || !is_array($command) || !is_string($command['help'] ?? null) || !is_callable($command['run'] ?? null)) {
+                if (
+                    !is_string($name) ||
+                    !preg_match('/^[a-z][a-z-]*( [a-z][a-z-]*)?$/D', $name) ||
+                    isset($commands[$name]) ||
+                    !is_array($command) ||
+                    !is_string($command['help'] ?? null) ||
+                    !is_callable($command['run'] ?? null)
+                ) {
                     throw new UnexpectedValueException('kommandoer');
                 }
             }
@@ -59,7 +65,7 @@ function admin_main(string $app, array $args): int
         return $args === [] ? 0 : 2;
     }
     try {
-        $code = ($commands[$name]['run'])(array_values($rest));
+        $code = $commands[$name]['run'](array_values($rest));
     } catch (Throwable $error) {
         fwrite(STDERR, 'Fejl: ' . get_class($error) . ': ' . $error->getMessage() . "\n");
         return 1;

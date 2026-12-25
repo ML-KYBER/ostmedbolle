@@ -41,5 +41,8 @@ function merkle_subtree(array $hashes): string
         return $hashes[0];
     }
     $split = merkle_split($count);
-    return merkle_node_hash(merkle_subtree(array_slice($hashes, 0, $split)), merkle_subtree(array_slice($hashes, $split)));
+    return merkle_node_hash(
+        merkle_subtree(array_slice($hashes, 0, $split)),
+        merkle_subtree(array_slice($hashes, $split)),
+    );
 }

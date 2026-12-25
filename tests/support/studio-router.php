@@ -27,15 +27,28 @@ function read_htaccess(string $root): array
     foreach ($lines as $line) {
         $line = trim($line);
         if (preg_match('/^Header always set (\S+) "(.*)"$/', $line, $m)) {
-            $config['headers'][$m[1]] = $m[1] === 'Content-Security-Policy' ? str_replace('upgrade-insecure-requests; ', '', $m[2]) : $m[2];
+            $config['headers'][$m[1]] =
+                $m[1] === 'Content-Security-Policy'
+                    ? str_replace('upgrade-insecure-requests; ', '', $m[2])
+                    : $m[2];
         } elseif (preg_match('/^Header always unset (\S+)$/', $line, $m)) {
             $config['unset'][] = $m[1];
         } elseif (preg_match('/^ErrorDocument (\d+) "(.*)"$/', $line, $m)) {
             $config['errors'][(int) $m[1]] = $m[2];
-        } elseif (preg_match('/^RewriteCond\s+%\{(\w+)\}\s+(\S+)(?:\s+\[([^\]]*)\])?$/', $line, $m)) {
-            $conditions[] = ['variable' => $m[1], 'pattern' => $m[2], 'flags' => explode(',', $m[3] ?? '')];
+        } elseif (
+            preg_match('/^RewriteCond\s+%\{(\w+)\}\s+(\S+)(?:\s+\[([^\]]*)\])?$/', $line, $m)
+        ) {
+            $conditions[] = [
+                'variable' => $m[1],
+                'pattern' => $m[2],
+                'flags' => explode(',', $m[3] ?? ''),
+            ];
         } elseif (preg_match('/^RewriteRule\s+(\S+)\s+(\S+)(?:\s+\[([^\]]*)\])?$/', $line, $m)) {
-            $config['rules'][] = ['conditions' => $conditions, 'target' => $m[2], 'flags' => explode(',', $m[3] ?? '')];
+            $config['rules'][] = [
+                'conditions' => $conditions,
+                'target' => $m[2],
+                'flags' => explode(',', $m[3] ?? ''),
+            ];
             $conditions = [];
         }
     }
@@ -50,7 +63,11 @@ function condition_holds(array $condition, array $variables): bool
         $pattern = substr($pattern, 1);
     }
     $modifier = in_array('NC', $condition['flags'], true) ? 'i' : '';
-    $matched = preg_match('#' . str_replace('#', '\#', $pattern) . '#' . $modifier, $variables[$condition['variable']] ?? '') === 1;
+    $matched =
+        preg_match(
+            '#' . str_replace('#', '\#', $pattern) . '#' . $modifier,
+            $variables[$condition['variable']] ?? '',
+        ) === 1;
     return $matched !== $negated;
 }
 
@@ -87,7 +104,7 @@ function send_headers(array $config): void
 function finish(array $config, int $status, string $body, bool $head, array $extra = []): bool
 {
     http_response_code($status);
-    header_register_callback(static fn () => send_headers($config));
+    header_register_callback(static fn() => send_headers($config));
     foreach ($extra as $line) {
         header($line);
     }
@@ -109,9 +126,13 @@ function serve_file(array $config, string $file, bool $head): bool
     $end = $size - 1;
     $status = 200;
     $extra = ['Content-Type: ' . $type, 'Accept-Ranges: bytes'];
-    if (isset($_SERVER['HTTP_RANGE']) && preg_match('/^bytes=(\d*)-(\d*)$/', $_SERVER['HTTP_RANGE'], $m) && ($m[1] !== '' || $m[2] !== '')) {
+    if (
+        isset($_SERVER['HTTP_RANGE']) &&
+        preg_match('/^bytes=(\d*)-(\d*)$/', $_SERVER['HTTP_RANGE'], $m) &&
+        ($m[1] !== '' || $m[2] !== '')
+    ) {
         $start = $m[1] === '' ? max(0, $size - (int) $m[2]) : (int) $m[1];
-        $end = ($m[1] !== '' && $m[2] !== '') ? min((int) $m[2], $size - 1) : $size - 1;
+        $end = $m[1] !== '' && $m[2] !== '' ? min((int) $m[2], $size - 1) : $size - 1;
         if ($start > $end || $start >= $size) {
             return finish($config, 416, '', $head, ['Content-Range: bytes */' . $size]);
         }
@@ -120,7 +141,7 @@ function serve_file(array $config, string $file, bool $head): bool
     }
     $extra[] = 'Content-Length: ' . ($end - $start + 1);
     http_response_code($status);
-    header_register_callback(static fn () => send_headers($config));
+    header_register_callback(static fn() => send_headers($config));
     foreach ($extra as $line) {
         header($line);
     }
@@ -161,7 +182,7 @@ if ($path === '/api.php') {
     if (!is_file($api)) {
         return finish($config, 404, $config['errors'][404] ?? '', $head);
     }
-    header_register_callback(static fn () => send_headers($config));
+    header_register_callback(static fn() => send_headers($config));
     chdir($root);
     $_SERVER['SCRIPT_FILENAME'] = $api;
     $_SERVER['SCRIPT_NAME'] = '/api.php';

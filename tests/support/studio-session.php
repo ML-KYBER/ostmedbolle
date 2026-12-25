@@ -11,7 +11,7 @@ require $app . '/start.php';
 
 $args = array_slice($argv, 1);
 $json = in_array('--json', $args, true);
-$names = array_values(array_filter($args, static fn (string $arg): bool => $arg !== '--json'));
+$names = array_values(array_filter($args, static fn(string $arg): bool => $arg !== '--json'));
 $name = $names[0] ?? 'Test A';
 
 $member = random_id();
@@ -28,21 +28,25 @@ tx(static function () use ($member, $passkey, $handle, $credential, $name, $time
         lookup('haandtag', $handle),
         $time,
     ]);
-    db_run('INSERT INTO passkey (id, medlem, kid_h, kid, pk, alg, taeller, enhed, prf, synk, oprettet, brugt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
-        $passkey,
-        $member,
-        lookup('kid', $credential),
-        seal('passkey', 'kid', $passkey, $credential),
-        seal('passkey', 'pk', $passkey, b64u(random_bytes(77))),
-        -7,
-        0,
-        seal('passkey', 'enhed', $passkey, 'Testenhed'),
-        1,
-        0,
-        $time,
-        $time,
-    ]);
+    db_run(
+        'INSERT INTO passkey (id, medlem, kid_h, kid, pk, alg, taeller, enhed, prf, synk, oprettet, brugt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+            $passkey,
+            $member,
+            lookup('kid', $credential),
+            seal('passkey', 'kid', $passkey, $credential),
+            seal('passkey', 'pk', $passkey, b64u(random_bytes(77))),
+            -7,
+            0,
+            seal('passkey', 'enhed', $passkey, 'Testenhed'),
+            1,
+            0,
+            $time,
+            $time,
+        ],
+    );
 });
 
 $token = session_create($member, $passkey);
-echo $json ? json_encode(['cookie' => $token, 'medlem' => $member, 'passkey' => $passkey]) : $token, "\n";
+echo $json ? json_encode(['cookie' => $token, 'medlem' => $member, 'passkey' => $passkey]) : $token,
+    "\n";

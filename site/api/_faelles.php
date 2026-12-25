@@ -24,7 +24,7 @@ function reply(int $code, array $body): never
 {
     http_response_code($code);
     echo json_encode($body, JSON_UNESCAPED_UNICODE);
-    exit;
+    exit();
 }
 
 function secret(): string
@@ -85,7 +85,11 @@ function net(string $a): string
 
 function ipkode(string $net, string $dag): string
 {
-    return substr(hash_hmac('sha256', $net, hash_hmac('sha256', 'bedom-ip|' . $dag, secret(), true)), 0, 32);
+    return substr(
+        hash_hmac('sha256', $net, hash_hmac('sha256', 'bedom-ip|' . $dag, secret(), true)),
+        0,
+        32,
+    );
 }
 
 function indgang(): array
@@ -93,8 +97,16 @@ function indgang(): array
     $origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
     $site = (string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '');
     $type = (string) ($_SERVER['CONTENT_TYPE'] ?? '');
-    $self = ((($_SERVER['HTTPS'] ?? 'off') !== 'off' && ($_SERVER['HTTPS'] ?? '') !== '') ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '');
-    if (($origin !== '' && $origin !== $self) || ($site !== '' && $site !== 'same-origin') || stripos($type, 'application/json') !== 0) {
+    $self =
+        (($_SERVER['HTTPS'] ?? 'off') !== 'off' && ($_SERVER['HTTPS'] ?? '') !== ''
+            ? 'https://'
+            : 'http://') .
+        ($_SERVER['HTTP_HOST'] ?? '');
+    if (
+        ($origin !== '' && $origin !== $self) ||
+        ($site !== '' && $site !== 'same-origin') ||
+        stripos($type, 'application/json') !== 0
+    ) {
         reply(403, ['error' => 'origin']);
     }
     $in = json_decode((string) file_get_contents('php://input', false, null, 0, 4096), true, 4);
@@ -115,7 +127,12 @@ function bevis(string $rum, array $in, int $now): string
     $c = $in['c'] ?? '';
     $n = $in['n'] ?? null;
     $d = explode('.', is_string($c) ? $c : '');
-    if (count($d) !== 5 || $d[0] !== 'v1' || $d[3] !== (string) BITS || !hash_equals(tegn($rum, implode('.', array_slice($d, 0, 4))), $d[4])) {
+    if (
+        count($d) !== 5 ||
+        $d[0] !== 'v1' ||
+        $d[3] !== (string) BITS ||
+        !hash_equals(tegn($rum, implode('.', array_slice($d, 0, 4))), $d[4])
+    ) {
         reply(400, ['error' => 'token']);
     }
     $alder = $now - (int) $d[2];
@@ -125,7 +142,12 @@ function bevis(string $rum, array $in, int $now): string
     if ($alder > MAX_TID) {
         reply(400, ['error' => 'token']);
     }
-    if (!is_int($n) || $n < 0 || $n > 4294967295 || nuller(hash('sha256', $c . ':' . $n, true)) < BITS) {
+    if (
+        !is_int($n) ||
+        $n < 0 ||
+        $n > 4294967295 ||
+        nuller(hash('sha256', $c . ':' . $n, true)) < BITS
+    ) {
         reply(400, ['error' => 'arbejde']);
     }
     return $d[1];

@@ -13,13 +13,22 @@ $cmd = $argv[1] ?? 'rapport';
 if ($cmd === 'rapport') {
     $fra = date('Y-m-d', strtotime('-' . (int) ($argv[2] ?? 14) . ' days'));
     echo "Bedømmelser pr. sted\n";
-    foreach ($db->query('SELECT sted, COUNT(*) n, AVG(bmo) snit, MIN(oprettet) forst FROM bedom GROUP BY sted ORDER BY n DESC') as $r) {
+    foreach (
+        $db->query(
+            'SELECT sted, COUNT(*) n, AVG(bmo) snit, MIN(oprettet) forst FROM bedom GROUP BY sted ORDER BY n DESC',
+        )
+        as $r
+    ) {
         printf("  %-28s %4d  snit %.2f  først %s\n", $r['sted'], $r['n'], $r['snit'], $r['forst']);
     }
     echo "\nNye pr. dag siden $fra (5 eller flere får de hyppigste ens karakterer med)\n";
-    $q = $db->prepare('SELECT oprettet, sted, COUNT(*) n FROM bedom WHERE oprettet >= ? GROUP BY oprettet, sted ORDER BY oprettet DESC, n DESC');
+    $q = $db->prepare(
+        'SELECT oprettet, sted, COUNT(*) n FROM bedom WHERE oprettet >= ? GROUP BY oprettet, sted ORDER BY oprettet DESC, n DESC',
+    );
     $q->execute([$fra]);
-    $ens = $db->prepare('SELECT bolle, ost, smor, COUNT(*) n FROM bedom WHERE oprettet = ? AND sted = ? GROUP BY bolle, ost, smor ORDER BY n DESC LIMIT 1');
+    $ens = $db->prepare(
+        'SELECT bolle, ost, smor, COUNT(*) n FROM bedom WHERE oprettet = ? AND sted = ? GROUP BY bolle, ost, smor ORDER BY n DESC LIMIT 1',
+    );
     foreach ($q->fetchAll() as $r) {
         $mark = '';
         if ($r['n'] >= 5) {
@@ -29,7 +38,7 @@ if ($cmd === 'rapport') {
         }
         printf("  %s  %-28s %4d%s\n", $r['oprettet'], $r['sted'], $r['n'], $mark);
     }
-    exit;
+    exit();
 }
 
 if ($cmd === 'slet' && isset($argv[2], $argv[3])) {

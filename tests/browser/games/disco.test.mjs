@@ -409,7 +409,7 @@ const behaves = async (browser, kind) => {
   const { context, page } = await open(browser, DEVICES[kind].options);
   const violations = () => page.evaluate(() => window.__csp);
   await walk(page, 4);
-  const early = page.files.filter(file => /disco-|disco\.css/.test(file));
+  const early = page.files.filter(file => /\/disco\/(?!disco\.js$)|disco\.css/.test(file));
   check(`${kind}: the scene is not in the first load`, !early.length, early.join(' '));
   const tap = kind === 'pc' ? () => page.click('.logo') : () => page.tap('.logo');
   for (let i = 0; i < 5; i++) await tap();

@@ -11,7 +11,13 @@ const NY_NET = 2;
 const NY_NET_DAGE = 30;
 const NY_STED = 12;
 const NY_ALLE = 200;
-const KARAKTERER = ['bolle' => true, 'ost' => true, 'smor' => true, 'kaffe' => false, 'sodt' => false];
+const KARAKTERER = [
+    'bolle' => true,
+    'ost' => true,
+    'smor' => true,
+    'kaffe' => false,
+    'sodt' => false,
+];
 
 function steder(): array
 {
@@ -28,7 +34,10 @@ function steder(): array
 function db(): PDO
 {
     $f = data_dir() . '/bedom.sqlite';
-    $db = new PDO('sqlite:' . $f, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]);
+    $db = new PDO('sqlite:' . $f, null, null, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_TIMEOUT => 5,
+    ]);
     $db->exec('PRAGMA busy_timeout = 5000');
     if ((int) $db->query('PRAGMA user_version')->fetchColumn() === 2) {
         return $db;
@@ -39,7 +48,9 @@ function db(): PDO
     if ($v !== 2) {
         @chmod($f, 0600);
         $db->exec('PRAGMA journal_mode = WAL');
-        $db->exec('CREATE TABLE IF NOT EXISTS bedom (ejer TEXT PRIMARY KEY, sted TEXT NOT NULL, bolle INTEGER NOT NULL, ost INTEGER NOT NULL, smor INTEGER NOT NULL, kaffe INTEGER, sodt INTEGER, pris INTEGER, bmo REAL NOT NULL, kit REAL, dag TEXT NOT NULL, oprettet TEXT NOT NULL)');
+        $db->exec(
+            'CREATE TABLE IF NOT EXISTS bedom (ejer TEXT PRIMARY KEY, sted TEXT NOT NULL, bolle INTEGER NOT NULL, ost INTEGER NOT NULL, smor INTEGER NOT NULL, kaffe INTEGER, sodt INTEGER, pris INTEGER, bmo REAL NOT NULL, kit REAL, dag TEXT NOT NULL, oprettet TEXT NOT NULL)',
+        );
         if ($v === 1) {
             $db->exec("ALTER TABLE bedom ADD COLUMN oprettet TEXT NOT NULL DEFAULT ''");
             $db->exec('UPDATE bedom SET oprettet = dag');
@@ -47,7 +58,9 @@ function db(): PDO
         $db->exec('CREATE INDEX IF NOT EXISTS bedom_sted ON bedom (sted)');
         $db->exec('CREATE INDEX IF NOT EXISTS bedom_ny ON bedom (oprettet)');
         $db->exec('CREATE TABLE IF NOT EXISTS brugt (nonce TEXT PRIMARY KEY, t INTEGER NOT NULL)');
-        $db->exec('CREATE TABLE IF NOT EXISTS rl (ip TEXT NOT NULL, sted TEXT NOT NULL, t INTEGER NOT NULL)');
+        $db->exec(
+            'CREATE TABLE IF NOT EXISTS rl (ip TEXT NOT NULL, sted TEXT NOT NULL, t INTEGER NOT NULL)',
+        );
         $db->exec('CREATE INDEX IF NOT EXISTS rl_ip ON rl (ip, t)');
         $db->exec('CREATE TABLE IF NOT EXISTS spor (nogle TEXT NOT NULL, t INTEGER NOT NULL)');
         $db->exec('CREATE INDEX IF NOT EXISTS spor_nogle ON spor (nogle, t)');
@@ -118,7 +131,12 @@ if ($action !== 'bedom' && $action !== 'slet') {
 $enhed = $in['enhed'] ?? '';
 $sted = $in['sted'] ?? '';
 $liste = steder();
-if (!is_string($enhed) || !preg_match('/^[0-9a-f]{64}$/', $enhed) || !is_string($sted) || !isset($liste[$sted])) {
+if (
+    !is_string($enhed) ||
+    !preg_match('/^[0-9a-f]{64}$/', $enhed) ||
+    !is_string($sted) ||
+    !isset($liste[$sted])
+) {
     reply(400, ['error' => 'input']);
 }
 
@@ -221,8 +239,9 @@ try {
         $kit = intdiv(10 * $y + 9, 18) / 10;
     }
 
-    $db->prepare('INSERT INTO bedom (ejer, sted, bolle, ost, smor, kaffe, sodt, pris, bmo, kit, dag, oprettet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(ejer) DO UPDATE SET bolle = excluded.bolle, ost = excluded.ost, smor = excluded.smor, kaffe = excluded.kaffe, sodt = excluded.sodt, pris = excluded.pris, bmo = excluded.bmo, kit = excluded.kit, dag = excluded.dag')
-        ->execute([$mig, $sted, $b, $o, $s, $kf, $sd, $pris, $bmo, $kit, $dag, $dag]);
+    $db->prepare(
+        'INSERT INTO bedom (ejer, sted, bolle, ost, smor, kaffe, sodt, pris, bmo, kit, dag, oprettet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(ejer) DO UPDATE SET bolle = excluded.bolle, ost = excluded.ost, smor = excluded.smor, kaffe = excluded.kaffe, sodt = excluded.sodt, pris = excluded.pris, bmo = excluded.bmo, kit = excluded.kit, dag = excluded.dag',
+    )->execute([$mig, $sted, $b, $o, $s, $kf, $sd, $pris, $bmo, $kit, $dag, $dag]);
     $db->exec('COMMIT');
     reply(200, ['bmo' => $bmo, 'kit' => $kit, 'folk' => folk_for($db, $sted)]);
 } catch (Throwable $e) {

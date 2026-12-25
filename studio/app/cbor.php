@@ -1,26 +1,18 @@
 <?php
 declare(strict_types=1);
 
-final class CborError extends RuntimeException
-{
-}
+final class CborError extends RuntimeException {}
 
-final class CoseError extends RuntimeException
-{
-}
+final class CoseError extends RuntimeException {}
 
 final class CborBytes
 {
-    public function __construct(public readonly string $value)
-    {
-    }
+    public function __construct(public readonly string $value) {}
 }
 
 final class CborMap
 {
-    public function __construct(public readonly array $entries)
-    {
-    }
+    public function __construct(public readonly array $entries) {}
 }
 
 function cbor_decode(string $bytes, int $maxDepth = 8, int $maxBytes = 16384): mixed
@@ -144,7 +136,7 @@ function cbor_read(string $bytes, int &$pos, int $depthLeft): mixed
 
 function cose_bytes(mixed $value): string
 {
-    if (!$value instanceof CborBytes) {
+    if (!($value instanceof CborBytes)) {
         throw new CoseError('noegle');
     }
     return $value->value;
@@ -227,7 +219,11 @@ function cose_rsa_key(mixed $n, mixed $e): OpenSSLAsymmetricKey
         throw new CoseError('noegle');
     }
     $details = openssl_pkey_get_details($key);
-    if (!is_array($details) || $details['type'] !== OPENSSL_KEYTYPE_RSA || $details['bits'] < 2048) {
+    if (
+        !is_array($details) ||
+        $details['type'] !== OPENSSL_KEYTYPE_RSA ||
+        $details['bits'] < 2048
+    ) {
         throw new CoseError('noegle');
     }
     return $key;

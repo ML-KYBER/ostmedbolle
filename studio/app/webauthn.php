@@ -3,12 +3,14 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/cbor.php';
 
-final class WebAuthnError extends RuntimeException
-{
-}
+final class WebAuthnError extends RuntimeException {}
 
-function webauthn_verify_registration(array $response, string $challenge, string $origin, string $rpId): array
-{
+function webauthn_verify_registration(
+    array $response,
+    string $challenge,
+    string $origin,
+    string $rpId,
+): array {
     webauthn_require_inputs($challenge, $origin, $rpId);
     $credentialId = webauthn_credential_id($response);
     $clientDataJson = webauthn_response_bytes($response, 'clientDataJSON');
@@ -92,7 +94,11 @@ function webauthn_require_inputs(string $challenge, string $origin, string $rpId
 
 function webauthn_b64u(mixed $text, string $code): string
 {
-    if (!is_string($text) || preg_match('/^[A-Za-z0-9_-]*$/', $text) !== 1 || strlen($text) % 4 === 1) {
+    if (
+        !is_string($text) ||
+        preg_match('/^[A-Za-z0-9_-]*$/', $text) !== 1 ||
+        strlen($text) % 4 === 1
+    ) {
         throw new WebAuthnError($code);
     }
     $bytes = base64_decode(strtr($text, '-_', '+/'), true);
@@ -151,7 +157,7 @@ function webauthn_client_data(string $json): array
     } catch (JsonException) {
         throw new WebAuthnError('klientdata');
     }
-    if (!$data instanceof stdClass) {
+    if (!($data instanceof stdClass)) {
         throw new WebAuthnError('klientdata');
     }
     $fields = get_object_vars($data);
@@ -163,8 +169,12 @@ function webauthn_client_data(string $json): array
     return $fields;
 }
 
-function webauthn_check_client_data(string $json, string $type, string $challenge, string $origin): void
-{
+function webauthn_check_client_data(
+    string $json,
+    string $type,
+    string $challenge,
+    string $origin,
+): void {
     $fields = webauthn_client_data($json);
     if ($fields['type'] !== $type) {
         throw new WebAuthnError('slags');
@@ -199,7 +209,7 @@ function webauthn_attested_auth_data(string $attestationObject): string
     } catch (CborError) {
         throw new WebAuthnError('cbor');
     }
-    if (!$object instanceof CborMap) {
+    if (!($object instanceof CborMap)) {
         throw new WebAuthnError('format');
     }
     $entries = $object->entries;
@@ -208,8 +218,8 @@ function webauthn_attested_auth_data(string $attestationObject): string
     if (
         $names !== ['attStmt', 'authData', 'fmt'] ||
         !is_string($entries['fmt']) ||
-        !$entries['attStmt'] instanceof CborMap ||
-        !$entries['authData'] instanceof CborBytes
+        !($entries['attStmt'] instanceof CborMap) ||
+        !($entries['authData'] instanceof CborBytes)
     ) {
         throw new WebAuthnError('format');
     }
@@ -240,7 +250,7 @@ function webauthn_parse_auth_data(string $data, string $rpId): array
         if ($pos >= strlen($data)) {
             throw new WebAuthnError('ed');
         }
-        if (!webauthn_cbor_item($data, $pos) instanceof CborMap) {
+        if (!(webauthn_cbor_item($data, $pos) instanceof CborMap)) {
             throw new WebAuthnError('ed');
         }
     }
@@ -273,7 +283,7 @@ function webauthn_attested_credential(string $data, int &$pos): array
     $pos += $length;
     $start = $pos;
     $key = webauthn_cbor_item($data, $pos);
-    if (!$key instanceof CborMap) {
+    if (!($key instanceof CborMap)) {
         throw new WebAuthnError('noegle');
     }
     return [
@@ -294,7 +304,7 @@ function webauthn_stored_key(string $publicKey, int $alg): array
     } catch (CborError) {
         throw new WebAuthnError('cbor');
     }
-    if (!$map instanceof CborMap) {
+    if (!($map instanceof CborMap)) {
         throw new WebAuthnError('noegle');
     }
     $key = webauthn_key($map);
@@ -310,7 +320,8 @@ function webauthn_signature_valid(array $key, string $message, string $signature
         return strlen($signature) === SODIUM_CRYPTO_SIGN_BYTES &&
             sodium_crypto_sign_verify_detached($signature, $message, $key['key']);
     }
-    return $signature !== '' && openssl_verify($message, $signature, $key['key'], OPENSSL_ALGO_SHA256) === 1;
+    return $signature !== '' &&
+        openssl_verify($message, $signature, $key['key'], OPENSSL_ALGO_SHA256) === 1;
 }
 
 function webauthn_key(CborMap $map): array

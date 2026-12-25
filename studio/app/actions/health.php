@@ -7,7 +7,10 @@ return [
         'needs' => null,
         'limit' => null,
         'run' => static function (array $body, ?array $session): array {
-            $modules = extension_loaded('sodium') && extension_loaded('pdo_sqlite') && extension_loaded('openssl');
+            $modules =
+                extension_loaded('sodium') &&
+                extension_loaded('pdo_sqlite') &&
+                extension_loaded('openssl');
             return ['pq' => $modules && pq_healthy(), 'moduler' => $modules];
         },
     ],

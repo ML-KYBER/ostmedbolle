@@ -10,7 +10,13 @@ const SESSION_WRITES_WINDOW = 300;
 
 function session_cookie(string $value, int $maxAge): string
 {
-    $line = config('cookie') . '=' . $value . '; Max-Age=' . $maxAge . '; Path=/; HttpOnly; SameSite=Strict';
+    $line =
+        config('cookie') .
+        '=' .
+        $value .
+        '; Max-Age=' .
+        $maxAge .
+        '; Path=/; HttpOnly; SameSite=Strict';
     return config('secure') ? $line . '; Secure' : $line;
 }
 
@@ -24,10 +30,12 @@ function session_create(string $member, string $passkey): string
 {
     $token = b64u(random_bytes(32));
     $time = now();
-    tx(static fn () => db_run(
-        'INSERT INTO session (id, h, medlem, passkey, oprettet, "set", trin) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [random_id(), lookup('session', $token), $member, $passkey, $time, $time, $time],
-    ));
+    tx(
+        static fn() => db_run(
+            'INSERT INTO session (id, h, medlem, passkey, oprettet, "set", trin) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [random_id(), lookup('session', $token), $member, $passkey, $time, $time, $time],
+        ),
+    );
     return $token;
 }
 
@@ -59,11 +67,11 @@ function session_current(): ?array
     }
     $time = now();
     if ($time - $row['sidst'] > SESSION_IDLE || $time - $row['oprettet'] > SESSION_MAX) {
-        tx(static fn () => db_run('DELETE FROM session WHERE id = ?', [$row['id']]));
+        tx(static fn() => db_run('DELETE FROM session WHERE id = ?', [$row['id']]));
         return null;
     }
     if ($time - $row['sidst'] >= SESSION_TOUCH) {
-        tx(static fn () => db_run('UPDATE session SET "set" = ? WHERE id = ?', [$time, $row['id']]));
+        tx(static fn() => db_run('UPDATE session SET "set" = ? WHERE id = ?', [$time, $row['id']]));
         $row['sidst'] = $time;
     }
     return [
@@ -89,7 +97,7 @@ function session_require(): array
 function stepup_mark(): void
 {
     $session = session_require();
-    tx(static fn () => db_run('UPDATE session SET trin = ? WHERE id = ?', [now(), $session['id']]));
+    tx(static fn() => db_run('UPDATE session SET trin = ? WHERE id = ?', [now(), $session['id']]));
 }
 
 function stepup_require(): void
@@ -104,7 +112,7 @@ function session_end(): void
 {
     $token = session_token();
     if ($token !== null) {
-        tx(static fn () => db_run('DELETE FROM session WHERE h = ?', [lookup('session', $token)]));
+        tx(static fn() => db_run('DELETE FROM session WHERE h = ?', [lookup('session', $token)]));
     }
     header('Set-Cookie: ' . session_cookie('', 0), false);
     unset($_COOKIE[config('cookie')]);

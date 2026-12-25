@@ -17,7 +17,8 @@ function row_find(string $table, string $id): ?array
 
 function row_live(string $table, mixed $id): array
 {
-    $row = is_string($id) && preg_match('/^[0-9a-f]{16}$/D', $id) === 1 ? row_find($table, $id) : null;
+    $row =
+        is_string($id) && preg_match('/^[0-9a-f]{16}$/D', $id) === 1 ? row_find($table, $id) : null;
     if ($row === null || $row['slettet'] !== null) {
         fail(404, 'mangler');
     }
@@ -36,8 +37,17 @@ function row_insert(string $table, string $id, array $plain, array $sealed): voi
         $names[] = $column;
         $params[] = seal($table, $column, $id, $value);
     }
-    $quoted = array_map(static fn (string $name): string => '"' . $name . '"', $names);
-    db_run('INSERT INTO ' . $table . ' (' . implode(', ', $quoted) . ') VALUES (' . implode(', ', array_fill(0, count($names), '?')) . ')', $params);
+    $quoted = array_map(static fn(string $name): string => '"' . $name . '"', $names);
+    db_run(
+        'INSERT INTO ' .
+            $table .
+            ' (' .
+            implode(', ', $quoted) .
+            ') VALUES (' .
+            implode(', ', array_fill(0, count($names), '?')) .
+            ')',
+        $params,
+    );
 }
 
 function row_apply(string $table, array $row, array $changes, int $time): int
@@ -48,10 +58,15 @@ function row_apply(string $table, array $row, array $changes, int $time): int
         if ($column === 'slug') {
             $set['slug_h'] = lookup('slug', $value);
         }
-        $set[$column] = in_array($column, $sealed, true) ? seal($table, $column, $row['id'], $value) : $value;
+        $set[$column] = in_array($column, $sealed, true)
+            ? seal($table, $column, $row['id'], $value)
+            : $value;
     }
-    $assign = array_map(static fn (string $name): string => '"' . $name . '" = ?', array_keys($set));
-    db_run('UPDATE ' . $table . ' SET ' . implode(', ', $assign) . ' WHERE id = ?', [...array_values($set), $row['id']]);
+    $assign = array_map(static fn(string $name): string => '"' . $name . '" = ?', array_keys($set));
+    db_run('UPDATE ' . $table . ' SET ' . implode(', ', $assign) . ' WHERE id = ?', [
+        ...array_values($set),
+        $row['id'],
+    ]);
     return $set['rev'];
 }
 
@@ -66,19 +81,30 @@ function row_snapshot(string $table, array $row): array
 
 function row_title(string $table, array $row): string
 {
-    return $table === 'sted' ? $row['navn'] : (string) (row_find('sted', $row['sted'])['navn'] ?? '');
+    return $table === 'sted'
+        ? $row['navn']
+        : (string) (row_find('sted', $row['sted'])['navn'] ?? '');
 }
 
 function change_record(string $table, string $id, ?array $before, string $member): string
 {
     $change = random_id();
-    db_run('INSERT INTO aendring (id, medlem, tid, tabel, raekke, foer, fortrudt) VALUES (?, ?, ?, ?, ?, ?, NULL)', [$change, $member, now(), $table, $id, seal('aendring', 'foer', $change, $before)]);
+    db_run(
+        'INSERT INTO aendring (id, medlem, tid, tabel, raekke, foer, fortrudt) VALUES (?, ?, ?, ?, ?, ?, NULL)',
+        [$change, $member, now(), $table, $id, seal('aendring', 'foer', $change, $before)],
+    );
     return $change;
 }
 
 function changed_fields(array $clean, array $row): array
 {
-    return array_keys(array_filter($clean, static fn (mixed $value, string $field): bool => ($row[$field] ?? null) !== $value, ARRAY_FILTER_USE_BOTH));
+    return array_keys(
+        array_filter(
+            $clean,
+            static fn(mixed $value, string $field): bool => ($row[$field] ?? null) !== $value,
+            ARRAY_FILTER_USE_BOTH,
+        ),
+    );
 }
 
 function visit_columns(array $clean): array
@@ -116,13 +142,18 @@ function visit_api(array $row): array
 
 function visit_newest_first(array $a, array $b): int
 {
-    return strcmp($b['dato'], $a['dato']) ?: $b['oprettet'] <=> $a['oprettet'] ?: strcmp($a['id'], $b['id']);
+    return strcmp($b['dato'], $a['dato']) ?:
+        $b['oprettet'] <=> $a['oprettet'] ?:
+        strcmp($a['id'], $b['id']);
 }
 
 function visits_grouped(string $filter, array $params = []): array
 {
     $grouped = [];
-    foreach (db_run('SELECT * FROM besoeg WHERE slettet IS NULL' . $filter, $params)->fetchAll() as $row) {
+    foreach (
+        db_run('SELECT * FROM besoeg WHERE slettet IS NULL' . $filter, $params)->fetchAll()
+        as $row
+    ) {
         $grouped[$row['sted']][] = row_open('besoeg', $row);
     }
     foreach ($grouped as &$list) {
@@ -179,7 +210,11 @@ function place_list(): array
             'tider' => $place['t'] !== null,
         ];
     }
-    usort($items, static fn (array $a, array $b): int => strcmp(name_key($a['navn']), name_key($b['navn'])) ?: strcmp($a['id'], $b['id']));
+    usort(
+        $items,
+        static fn(array $a, array $b): int => strcmp(name_key($a['navn']), name_key($b['navn'])) ?:
+        strcmp($a['id'], $b['id']),
+    );
     return $items;
 }
 
@@ -195,14 +230,40 @@ function place_get(string $id): ?array
 function place_insert(array $clean, string $slug, int $time): string
 {
     $id = random_id();
-    row_insert('sted', $id, ['slug_h' => lookup('slug', $slug), 'skjult' => 0, 'slettet' => null, 'udgivet' => null, 'rev' => 1, 'oprettet' => $time, 'aendret' => $time], ['slug' => $slug] + $clean);
+    row_insert(
+        'sted',
+        $id,
+        [
+            'slug_h' => lookup('slug', $slug),
+            'skjult' => 0,
+            'slettet' => null,
+            'udgivet' => null,
+            'rev' => 1,
+            'oprettet' => $time,
+            'aendret' => $time,
+        ],
+        ['slug' => $slug] + $clean,
+    );
     return $id;
 }
 
 function visit_insert(string $place, string $uid, array $clean, int $time): string
 {
     $id = random_id();
-    row_insert('besoeg', $id, ['sted' => $place, 'uid' => $uid, 'skjult' => 0, 'slettet' => null, 'rev' => 1, 'oprettet' => $time, 'aendret' => $time], visit_columns($clean));
+    row_insert(
+        'besoeg',
+        $id,
+        [
+            'sted' => $place,
+            'uid' => $uid,
+            'skjult' => 0,
+            'slettet' => null,
+            'rev' => 1,
+            'oprettet' => $time,
+            'aendret' => $time,
+        ],
+        visit_columns($clean),
+    );
     return $id;
 }
 
@@ -210,14 +271,25 @@ function public_places(): array
 {
     $visits = visits_grouped(' AND skjult = 0');
     $places = [];
-    foreach (db_run('SELECT * FROM sted WHERE skjult = 0 AND slettet IS NULL')->fetchAll() as $row) {
+    foreach (
+        db_run('SELECT * FROM sted WHERE skjult = 0 AND slettet IS NULL')->fetchAll()
+        as $row
+    ) {
         if (!isset($visits[$row['id']])) {
             continue;
         }
         $own = $visits[$row['id']];
-        $places[] = ['place' => row_open('sted', $row), 'visits' => $own, 'first' => end($own)['dato']];
+        $places[] = [
+            'place' => row_open('sted', $row),
+            'visits' => $own,
+            'first' => end($own)['dato'],
+        ];
     }
-    usort($places, static fn (array $a, array $b): int => strcmp($a['first'], $b['first']) ?: strcmp($a['place']['slug'], $b['place']['slug']));
+    usort(
+        $places,
+        static fn(array $a, array $b): int => strcmp($a['first'], $b['first']) ?:
+        strcmp($a['place']['slug'], $b['place']['slug']),
+    );
     return $places;
 }
 
@@ -226,10 +298,32 @@ function public_leaves(): array
     $leaves = [];
     foreach (public_places() as $entry) {
         $place = $entry['place'];
-        $leaf = ['navn' => $place['navn'], 'slug' => $place['slug'], 'by' => $place['by'], 'lat' => $place['lat'], 'lon' => $place['lon']];
+        $leaf = [
+            'navn' => $place['navn'],
+            'slug' => $place['slug'],
+            'by' => $place['by'],
+            'lat' => $place['lat'],
+            'lon' => $place['lon'],
+        ];
         $leaf['besog'] = array_map(static function (array $visit): array {
             $api = visit_api($visit);
-            return array_intersect_key($api, array_flip(['dato', 'bolle', 'smor', 'ost', 'kaffe', 'sodt', 'bmo', 'kit', 'ostetype', 'pris', 'prisKit', 'link']));
+            return array_intersect_key(
+                $api,
+                array_flip([
+                    'dato',
+                    'bolle',
+                    'smor',
+                    'ost',
+                    'kaffe',
+                    'sodt',
+                    'bmo',
+                    'kit',
+                    'ostetype',
+                    'pris',
+                    'prisKit',
+                    'link',
+                ]),
+            );
         }, $entry['visits']);
         foreach (['web', 'menu'] as $field) {
             if ($place[$field] !== null) {
@@ -264,11 +358,20 @@ function data_summary(): array
             $count++;
             $sum += $bmo;
             if ($latest === null || strcmp($visit['dato'], $latest['dato']) > 0) {
-                $latest = ['navn' => $entry['place']['navn'], 'dato' => $visit['dato'], 'bmo' => $bmo];
+                $latest = [
+                    'navn' => $entry['place']['navn'],
+                    'dato' => $visit['dato'],
+                    'bmo' => $bmo,
+                ];
             }
         }
     }
-    return ['anmeldelser' => $count, 'steder' => count($places), 'snit' => $count > 0 ? round($sum / $count, 1) : null, 'seneste' => $latest];
+    return [
+        'anmeldelser' => $count,
+        'steder' => count($places),
+        'snit' => $count > 0 ? round($sum / $count, 1) : null,
+        'seneste' => $latest,
+    ];
 }
 
 function pending_count(): int

@@ -270,7 +270,7 @@ const browserBack = ms => async label => {
 const missing = house => async label => {
   const visit = await open(DESK);
   const { page, context } = visit;
-  await context.route(`**/door-scenes/${house}.js`, route => route.abort());
+  await context.route(`**/doors/scenes/${house}.js`, route => route.abort());
   await toHouse(page, house);
   await enter(visit, house);
   if (PAGES[house]) check(`${label}: siden åbner alligevel`, await arrive(page, house, 3000));

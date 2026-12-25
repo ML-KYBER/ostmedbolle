@@ -11,35 +11,53 @@ $db->exec('PRAGMA busy_timeout = 5000');
 $cmd = $argv[1] ?? 'rapport';
 
 if ($cmd === 'rapport') {
-    foreach ($db->query('SELECT DISTINCT runde FROM stemme ORDER BY runde')->fetchAll(PDO::FETCH_COLUMN) as $r) {
+    foreach (
+        $db->query('SELECT DISTINCT runde FROM stemme ORDER BY runde')->fetchAll(PDO::FETCH_COLUMN)
+        as $r
+    ) {
         echo "Runde $r, stemmer pr. sted\n";
-        $q = $db->prepare('SELECT sted, COUNT(*) n FROM stemme WHERE runde = ? GROUP BY sted ORDER BY n DESC, MAX(tid) ASC');
+        $q = $db->prepare(
+            'SELECT sted, COUNT(*) n FROM stemme WHERE runde = ? GROUP BY sted ORDER BY n DESC, MAX(tid) ASC',
+        );
         $q->execute([$r]);
         foreach ($q->fetchAll() as $x) {
             printf("  %-34s %4d\n", $x['sted'], $x['n']);
         }
         echo "\nStemmer pr. dag og sted (dagen for seneste ændring)\n";
-        $q = $db->prepare('SELECT dag, sted, COUNT(*) n FROM stemme WHERE runde = ? GROUP BY dag, sted ORDER BY dag DESC, n DESC');
+        $q = $db->prepare(
+            'SELECT dag, sted, COUNT(*) n FROM stemme WHERE runde = ? GROUP BY dag, sted ORDER BY dag DESC, n DESC',
+        );
         $q->execute([$r]);
         foreach ($q->fetchAll() as $x) {
-            printf("  %s  %-34s %4d%s\n", $x['dag'], $x['sted'], $x['n'], $x['n'] >= 15 ? '  <- mange' : '');
+            printf(
+                "  %s  %-34s %4d%s\n",
+                $x['dag'],
+                $x['sted'],
+                $x['n'],
+                $x['n'] >= 15 ? '  <- mange' : '',
+            );
         }
         echo "\n";
     }
     echo "Afsluttede runder\n";
-    foreach ($db->query("SELECT runde, sted, stemmer FROM resultat WHERE plads = 1 ORDER BY runde DESC") as $x) {
+    foreach (
+        $db->query('SELECT runde, sted, stemmer FROM resultat WHERE plads = 1 ORDER BY runde DESC')
+        as $x
+    ) {
         printf("  %s  %-34s %4d\n", $x['runde'], $x['sted'], $x['stemmer']);
     }
-    exit;
+    exit();
 }
 
 if ($cmd === 'resultat' && isset($argv[2])) {
-    $q = $db->prepare('SELECT plads, sted, stemmer FROM resultat WHERE runde = ? ORDER BY plads LIMIT 20');
+    $q = $db->prepare(
+        'SELECT plads, sted, stemmer FROM resultat WHERE runde = ? ORDER BY plads LIMIT 20',
+    );
     $q->execute([$argv[2]]);
     foreach ($q->fetchAll() as $x) {
         printf("  %2d  %-34s %4d\n", $x['plads'], $x['sted'], $x['stemmer']);
     }
-    exit;
+    exit();
 }
 
 if ($cmd === 'slet' && isset($argv[2], $argv[3])) {

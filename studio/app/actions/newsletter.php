@@ -18,12 +18,22 @@ return [
                 return ['tilmeldte' => []];
             }
             $name = in_array('navn', $columns, true) ? 'navn' : 'NULL';
-            $rows = $db->query("SELECT tid, $name AS navn, email FROM tilmeldt ORDER BY tid DESC, noegle")->fetchAll(PDO::FETCH_ASSOC);
-            return ['tilmeldte' => array_map(static fn (array $row): array => [
-                'tid' => (int) $row['tid'],
-                'navn' => $row['navn'] === null || $row['navn'] === '' ? null : (string) $row['navn'],
-                'email' => (string) $row['email'],
-            ], $rows)];
+            $rows = $db
+                ->query("SELECT tid, $name AS navn, email FROM tilmeldt ORDER BY tid DESC, noegle")
+                ->fetchAll(PDO::FETCH_ASSOC);
+            return [
+                'tilmeldte' => array_map(
+                    static fn(array $row): array => [
+                        'tid' => (int) $row['tid'],
+                        'navn' =>
+                            $row['navn'] === null || $row['navn'] === ''
+                                ? null
+                                : (string) $row['navn'],
+                        'email' => (string) $row['email'],
+                    ],
+                    $rows,
+                ),
+            ];
         },
     ],
 ];

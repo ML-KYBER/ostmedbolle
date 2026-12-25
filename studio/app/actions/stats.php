@@ -4,11 +4,17 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/stats.php';
 
 $holdsKey = static function (array $session): int {
-    if ((int) db_run('SELECT prf FROM passkey WHERE id = ?', [$session['passkey']])->fetchColumn() !== 1) {
+    if (
+        (int) db_run('SELECT prf FROM passkey WHERE id = ?', [
+            $session['passkey'],
+        ])->fetchColumn() !== 1
+    ) {
         fail(403, 'laast');
     }
     $current = db_run('SELECT MAX(nr) FROM hold')->fetchColumn();
-    $mine = db_run('SELECT hold_nr FROM e2e WHERE passkey = ? AND hold IS NOT NULL', [$session['passkey']])->fetchColumn();
+    $mine = db_run('SELECT hold_nr FROM e2e WHERE passkey = ? AND hold IS NOT NULL', [
+        $session['passkey'],
+    ])->fetchColumn();
     if ($current === null || $mine === false || (int) $mine !== (int) $current) {
         fail(403, 'laast');
     }
@@ -16,7 +22,11 @@ $holdsKey = static function (array $session): int {
 };
 
 $raw = static function (mixed $value, string $field, int $min, int $max): string {
-    if (!is_string($value) || strlen($value) > intdiv($max * 4 + 2, 3) || preg_match('/^[A-Za-z0-9_-]+$/D', $value) !== 1) {
+    if (
+        !is_string($value) ||
+        strlen($value) > intdiv($max * 4 + 2, 3) ||
+        preg_match('/^[A-Za-z0-9_-]+$/D', $value) !== 1
+    ) {
         fail(422, 'ugyldig', ['felt' => $field]);
     }
     try {
@@ -74,7 +84,10 @@ return [
                 fail(422, 'ugyldig', ['felt' => 'timer']);
             }
             $now = now();
-            $from = $days === 0 ? stats_oldest_day($now) : date('Y-m-d', (int) strtotime('-' . $days . ' days', $now));
+            $from =
+                $days === 0
+                    ? stats_oldest_day($now)
+                    : date('Y-m-d', (int) strtotime('-' . $days . ' days', $now));
             $out = [
                 'tid' => $now,
                 'klar' => false,
@@ -96,10 +109,17 @@ return [
             $out['klar'] = true;
             $out['noegle'] = b64u($pk);
             $start = $scope === 'i-dag' ? (int) strtotime('today', $now) : 0;
-            $hours = $db->prepare('SELECT id, t, boks FROM time WHERE t >= ? ORDER BY t, id LIMIT ' . (STATS_HOURS_PER_LOAD + 1));
+            $hours = $db->prepare(
+                'SELECT id, t, boks FROM time WHERE t >= ? ORDER BY t, id LIMIT ' .
+                    (STATS_HOURS_PER_LOAD + 1),
+            );
             $hours->execute([$start]);
             foreach ($hours->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                $out['timer'][] = ['id' => (int) $row['id'], 't' => (int) $row['t'], 'boks' => b64u($row['boks'])];
+                $out['timer'][] = [
+                    'id' => (int) $row['id'],
+                    't' => (int) $row['t'],
+                    'boks' => b64u($row['boks']),
+                ];
             }
             if (count($out['timer']) > STATS_HOURS_PER_LOAD) {
                 array_pop($out['timer']);
@@ -108,7 +128,11 @@ return [
             $list = $db->prepare('SELECT dag, rev, boks FROM dag WHERE dag >= ? ORDER BY dag');
             $list->execute([$from]);
             foreach ($list->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                $out['dage'][] = ['dag' => $row['dag'], 'rev' => (int) $row['rev'], 'boks' => b64u($row['boks'])];
+                $out['dage'][] = [
+                    'dag' => $row['dag'],
+                    'rev' => (int) $row['rev'],
+                    'boks' => b64u($row['boks']),
+                ];
             }
             return $out;
         },
@@ -117,11 +141,21 @@ return [
         'method' => 'POST',
         'needs' => 'session',
         'limit' => ['statistik-gem', 120, 600],
-        'run' => static function (array $body, ?array $session) use ($holdsKey, $raw, $teamSigned, $idList): array {
+        'run' => static function (array $body, ?array $session) use (
+            $holdsKey,
+            $raw,
+            $teamSigned,
+            $idList,
+        ): array {
             $nr = $holdsKey($session);
             $ids = $idList($body['timer'] ?? null, 'timer');
             $days = $body['dage'] ?? null;
-            $sig = $raw($body['sig'] ?? null, 'sig', SODIUM_CRYPTO_SIGN_BYTES, SODIUM_CRYPTO_SIGN_BYTES);
+            $sig = $raw(
+                $body['sig'] ?? null,
+                'sig',
+                SODIUM_CRYPTO_SIGN_BYTES,
+                SODIUM_CRYPTO_SIGN_BYTES,
+            );
             $idText = implode(',', $ids);
             $ids = array_values(array_unique($ids));
             if (!is_array($days) || !array_is_list($days) || $days === [] || count($days) > 40) {
@@ -132,10 +166,20 @@ return [
             $rows = [];
             $signed = [];
             foreach ($days as $day) {
-                $name = is_array($day) ? ($day['dag'] ?? null) : null;
-                $rev = is_array($day) ? ($day['rev'] ?? null) : null;
-                if (!is_string($name) || preg_match('/^\d{4}-\d{2}-\d{2}$/D', $name) !== 1 || !checkdate((int) substr($name, 5, 2), (int) substr($name, 8, 2), (int) substr($name, 0, 4))
-                    || $name >= date('Y-m-d', $now) || $name < $oldest || isset($rows[$name])) {
+                $name = is_array($day) ? $day['dag'] ?? null : null;
+                $rev = is_array($day) ? $day['rev'] ?? null : null;
+                if (
+                    !is_string($name) ||
+                    preg_match('/^\d{4}-\d{2}-\d{2}$/D', $name) !== 1 ||
+                    !checkdate(
+                        (int) substr($name, 5, 2),
+                        (int) substr($name, 8, 2),
+                        (int) substr($name, 0, 4),
+                    ) ||
+                    $name >= date('Y-m-d', $now) ||
+                    $name < $oldest ||
+                    isset($rows[$name])
+                ) {
                     fail(422, 'ugyldig', ['felt' => 'dag']);
                 }
                 if (!is_int($rev) || $rev < 0) {
@@ -153,7 +197,13 @@ return [
             if ($db === null || stats_key($db) === null) {
                 fail(409, 'ingen-noegle');
             }
-            $outcome = stats_tx($db, static function () use ($db, $ids, $rows, $now, $oldest): string {
+            $outcome = stats_tx($db, static function () use (
+                $db,
+                $ids,
+                $rows,
+                $now,
+                $oldest,
+            ): string {
                 if ($ids !== []) {
                     $marks = implode(',', array_fill(0, count($ids), '?'));
                     $found = $db->prepare('SELECT t FROM time WHERE id IN (' . $marks . ')');
@@ -176,7 +226,9 @@ return [
                         return 'optaget';
                     }
                 }
-                $save = $db->prepare('INSERT INTO dag (dag, boks, rev, aendret) VALUES (?, ?, ?, ?) ON CONFLICT (dag) DO UPDATE SET boks = excluded.boks, rev = excluded.rev, aendret = excluded.aendret');
+                $save = $db->prepare(
+                    'INSERT INTO dag (dag, boks, rev, aendret) VALUES (?, ?, ?, ?) ON CONFLICT (dag) DO UPDATE SET boks = excluded.boks, rev = excluded.rev, aendret = excluded.aendret',
+                );
                 foreach ($rows as $name => [$rev, $box]) {
                     $save->bindValue(1, $name);
                     $save->bindValue(2, $box, PDO::PARAM_LOB);
@@ -185,7 +237,11 @@ return [
                     $save->execute();
                 }
                 if ($ids !== []) {
-                    $db->prepare('DELETE FROM time WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')')->execute($ids);
+                    $db->prepare(
+                        'DELETE FROM time WHERE id IN (' .
+                            implode(',', array_fill(0, count($ids), '?')) .
+                            ')',
+                    )->execute($ids);
                 }
                 $db->prepare('DELETE FROM dag WHERE dag < ?')->execute([$oldest]);
                 return 'ok';
@@ -203,10 +259,25 @@ return [
         'method' => 'POST',
         'needs' => 'session',
         'limit' => ['statistik-noegle', 20, 600],
-        'run' => static function (array $body, ?array $session) use ($holdsKey, $raw, $teamSigned, $idList): array {
+        'run' => static function (array $body, ?array $session) use (
+            $holdsKey,
+            $raw,
+            $teamSigned,
+            $idList,
+        ): array {
             $nr = $holdsKey($session);
-            $pk = $raw($body['pk'] ?? null, 'pk', SODIUM_CRYPTO_SCALARMULT_BYTES, SODIUM_CRYPTO_SCALARMULT_BYTES);
-            $sig = $raw($body['sig'] ?? null, 'sig', SODIUM_CRYPTO_SIGN_BYTES, SODIUM_CRYPTO_SIGN_BYTES);
+            $pk = $raw(
+                $body['pk'] ?? null,
+                'pk',
+                SODIUM_CRYPTO_SCALARMULT_BYTES,
+                SODIUM_CRYPTO_SCALARMULT_BYTES,
+            );
+            $sig = $raw(
+                $body['sig'] ?? null,
+                'sig',
+                SODIUM_CRYPTO_SIGN_BYTES,
+                SODIUM_CRYPTO_SIGN_BYTES,
+            );
             $keep = array_values(array_unique($idList($body['behold'] ?? [], 'behold')));
             try {
                 sodium_crypto_scalarmult(random_bytes(SODIUM_CRYPTO_SCALARMULT_SCALARBYTES), $pk);
@@ -224,7 +295,9 @@ return [
             }
             $now = now();
             $dropped = stats_tx($db, static function () use ($db, $pk, $now, $current, $keep): int {
-                $set = $db->prepare('INSERT INTO noegle (id, pk, sat) VALUES (1, ?, ?) ON CONFLICT (id) DO UPDATE SET pk = excluded.pk, sat = excluded.sat');
+                $set = $db->prepare(
+                    'INSERT INTO noegle (id, pk, sat) VALUES (1, ?, ?) ON CONFLICT (id) DO UPDATE SET pk = excluded.pk, sat = excluded.sat',
+                );
                 $set->bindValue(1, $pk, PDO::PARAM_LOB);
                 $set->bindValue(2, $now, PDO::PARAM_INT);
                 $set->execute();
@@ -234,14 +307,24 @@ return [
                 if ($keep === []) {
                     return $db->exec('DELETE FROM time');
                 }
-                $drop = $db->prepare('DELETE FROM time WHERE id NOT IN (' . implode(',', array_fill(0, count($keep), '?')) . ')');
+                $drop = $db->prepare(
+                    'DELETE FROM time WHERE id NOT IN (' .
+                        implode(',', array_fill(0, count($keep), '?')) .
+                        ')',
+                );
                 $drop->execute($keep);
                 return $drop->rowCount();
             });
-            tx(static fn () => log_append('noegle', $session['medlem'], [
-                'statistik' => $current === null ? 'sat' : 'skiftet',
-                'aftryk' => substr(hash('sha256', $pk), 0, 16),
-            ] + ($dropped > 0 ? ['slettet' => $dropped] : [])));
+            tx(
+                static fn() => log_append(
+                    'noegle',
+                    $session['medlem'],
+                    [
+                        'statistik' => $current === null ? 'sat' : 'skiftet',
+                        'aftryk' => substr(hash('sha256', $pk), 0, 16),
+                    ] + ($dropped > 0 ? ['slettet' => $dropped] : []),
+                ),
+            );
             return ['sat' => true];
         },
     ],

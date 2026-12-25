@@ -1,7 +1,30 @@
 <?php
 declare(strict_types=1);
 
-const LOG_VIEW_FIELDS = ['navn', 'ny', 'tabel', 'grund', 'loft', 'nr', 'antal', 'steder', 'besoeg', 'igen', 'enhed', 'version', 'foer', 'hold', 'retur', 'aftryk', 'stoerrelse', 'statistik', 'slettet', 'invitationer', 'passkeys', 'sessioner'];
+const LOG_VIEW_FIELDS = [
+    'navn',
+    'ny',
+    'tabel',
+    'grund',
+    'loft',
+    'nr',
+    'antal',
+    'steder',
+    'besoeg',
+    'igen',
+    'enhed',
+    'version',
+    'foer',
+    'hold',
+    'retur',
+    'aftryk',
+    'stoerrelse',
+    'statistik',
+    'slettet',
+    'invitationer',
+    'passkeys',
+    'sessioner',
+];
 
 function log_view_detail(?array $detail): ?array
 {
@@ -62,7 +85,9 @@ function log_view_page(?int $before, int $count, array $kinds): array
     }
     $params[] = $count;
     $rows = db_run(
-        'SELECT nr, tid, medlem, art, tekst, kaede FROM logbog' . ($where === [] ? '' : ' WHERE ' . implode(' AND ', $where)) . ' ORDER BY nr DESC LIMIT ?',
+        'SELECT nr, tid, medlem, art, tekst, kaede FROM logbog' .
+            ($where === [] ? '' : ' WHERE ' . implode(' AND ', $where)) .
+            ' ORDER BY nr DESC LIMIT ?',
         $params,
     )->fetchAll();
     $names = log_view_names();
@@ -73,7 +98,7 @@ function log_view_page(?int $before, int $count, array $kinds): array
         $lines[] = [
             'nr' => (int) $row['nr'],
             'tid' => (int) $row['tid'],
-            'navn' => $row['medlem'] === null ? null : ($names[$row['medlem']] ?? null),
+            'navn' => $row['medlem'] === null ? null : $names[$row['medlem']] ?? null,
             'art' => $row['art'],
             'tekst' => log_view_detail(is_array($detail) ? $detail : null),
             'kaede' => substr((string) $row['kaede'], 0, 12),

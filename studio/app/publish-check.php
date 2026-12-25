@@ -3,20 +3,42 @@ declare(strict_types=1);
 
 function publish_shape(mixed $file): bool
 {
-    $hex = static fn (mixed $value): bool => is_string($value) && preg_match('/^[0-9a-f]{64}$/D', $value) === 1;
-    if (!is_array($file) || ($file['v'] ?? null) !== 1 || !is_int($file['nr'] ?? null) || $file['nr'] < 1 || !is_int($file['noegle'] ?? null)) {
+    $hex = static fn(mixed $value): bool => is_string($value) &&
+        preg_match('/^[0-9a-f]{64}$/D', $value) === 1;
+    if (
+        !is_array($file) ||
+        ($file['v'] ?? null) !== 1 ||
+        !is_int($file['nr'] ?? null) ||
+        $file['nr'] < 1 ||
+        !is_int($file['noegle'] ?? null)
+    ) {
         return false;
     }
-    if (!is_string($file['tid'] ?? null) || preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/D', $file['tid']) !== 1 || !$hex($file['rod'] ?? null) || !$hex($file['log'] ?? null)) {
+    if (
+        !is_string($file['tid'] ?? null) ||
+        preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/D', $file['tid']) !== 1 ||
+        !$hex($file['rod'] ?? null) ||
+        !$hex($file['log'] ?? null)
+    ) {
         return false;
     }
     $sig = $file['sig'] ?? null;
-    if (!is_array($sig) || !is_string($sig['ed25519'] ?? null) || !is_string($sig['mldsa87'] ?? null)) {
+    if (
+        !is_array($sig) ||
+        !is_string($sig['ed25519'] ?? null) ||
+        !is_string($sig['mldsa87'] ?? null)
+    ) {
         return false;
     }
     $hashes = $file['hash'] ?? null;
     $leaves = $file['blade'] ?? null;
-    if (!is_array($hashes) || !array_is_list($hashes) || !is_array($leaves) || !array_is_list($leaves) || count($hashes) !== count($leaves)) {
+    if (
+        !is_array($hashes) ||
+        !array_is_list($hashes) ||
+        !is_array($leaves) ||
+        !array_is_list($leaves) ||
+        count($hashes) !== count($leaves)
+    ) {
         return false;
     }
     foreach ($hashes as $index => $hash) {
@@ -39,7 +61,16 @@ function publish_signature_bytes(string $text, int $size): ?string
 
 function publish_verify(string $text, array $team): array
 {
-    $result = ['fejl' => null, 'nr' => null, 'tid' => null, 'noegle' => null, 'rod' => null, 'antal' => 0, 'blade' => [], 'faldet' => []];
+    $result = [
+        'fejl' => null,
+        'nr' => null,
+        'tid' => null,
+        'noegle' => null,
+        'rod' => null,
+        'antal' => 0,
+        'blade' => [],
+        'faldet' => [],
+    ];
     try {
         $file = json_decode($text, true, 64, JSON_THROW_ON_ERROR);
     } catch (JsonException) {
@@ -48,11 +79,25 @@ function publish_verify(string $text, array $team): array
     if (!publish_shape($file)) {
         return ['fejl' => 'format'] + $result;
     }
-    $result = ['nr' => $file['nr'], 'tid' => $file['tid'], 'noegle' => $file['noegle'], 'rod' => $file['rod'], 'log' => $file['log'], 'antal' => count($file['blade'])] + $result;
+    $result =
+        [
+            'nr' => $file['nr'],
+            'tid' => $file['tid'],
+            'noegle' => $file['noegle'],
+            'rod' => $file['rod'],
+            'log' => $file['log'],
+            'antal' => count($file['blade']),
+        ] + $result;
     if ($file['noegle'] !== $team['nr']) {
         return ['fejl' => 'noegle'] + $result;
     }
-    $message = publish_message($file['nr'], $file['tid'], $file['noegle'], $file['rod'], $file['log']);
+    $message = publish_message(
+        $file['nr'],
+        $file['tid'],
+        $file['noegle'],
+        $file['rod'],
+        $file['log'],
+    );
     $ed = publish_signature_bytes($file['sig']['ed25519'], PUBLISH_ED_BYTES);
     if ($ed === null || !sodium_crypto_sign_verify_detached($ed, $message, $team['ed'])) {
         return ['fejl' => 'ed'] + $result;
@@ -89,7 +134,10 @@ function publish_file_head(): ?array
 function publish_heads(?array $file): ?int
 {
     $lines = [];
-    foreach (db_run("SELECT nr, tekst FROM logbog WHERE art = 'udgiv' ORDER BY nr")->fetchAll() as $row) {
+    foreach (
+        db_run("SELECT nr, tekst FROM logbog WHERE art = 'udgiv' ORDER BY nr")->fetchAll()
+        as $row
+    ) {
         $text = log_text($row);
         $detail = $text === null ? null : json_decode($text, true, 64);
         if (is_array($detail) && is_int($detail['nr'] ?? null) && !isset($lines[$detail['nr']])) {
@@ -103,7 +151,12 @@ function publish_heads(?array $file): ?int
             $signed[] = $file['log'];
         }
         $line = $lines[$nr] ?? null;
-        $before = $line === null ? false : ($line === 1 ? str_repeat('0', 64) : db_run('SELECT aaben FROM logbog WHERE nr = ?', [$line - 1])->fetchColumn());
+        $before =
+            $line === null
+                ? false
+                : ($line === 1
+                    ? str_repeat('0', 64)
+                    : db_run('SELECT aaben FROM logbog WHERE nr = ?', [$line - 1])->fetchColumn());
         foreach ($signed as $head) {
             if (!is_string($before) || !is_string($head) || !hash_equals($before, $head)) {
                 return $nr;
@@ -116,7 +169,14 @@ function publish_heads(?array $file): ?int
 function publish_status(): array
 {
     $latest = db_run('SELECT nr, rod FROM udgivelse ORDER BY nr DESC LIMIT 1')->fetch();
-    $status = ['db' => $latest === false ? 0 : (int) $latest['nr'], 'fil' => false, 'tjek' => null, 'aeldre' => false, 'rod_db' => true, 'hoved' => publish_heads(null)];
+    $status = [
+        'db' => $latest === false ? 0 : (int) $latest['nr'],
+        'fil' => false,
+        'tjek' => null,
+        'aeldre' => false,
+        'rod_db' => true,
+        'hoved' => publish_heads(null),
+    ];
     $text = publish_read();
     if ($text === null) {
         return $status;

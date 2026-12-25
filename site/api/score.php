@@ -25,7 +25,7 @@ function reply(int $code, array $body): never
 {
     http_response_code($code);
     echo json_encode($body, JSON_UNESCAPED_UNICODE);
-    exit;
+    exit();
 }
 
 function secret(): string
@@ -56,7 +56,16 @@ if ($method === 'POST') {
     $origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
     $site = (string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '');
     $type = (string) ($_SERVER['CONTENT_TYPE'] ?? '');
-    if (($origin !== '' && $origin !== ((($_SERVER['HTTPS'] ?? 'off') !== 'off' && ($_SERVER['HTTPS'] ?? '') !== '') ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '')) || ($site !== '' && $site !== 'same-origin') || stripos($type, 'application/json') !== 0) {
+    if (
+        ($origin !== '' &&
+            $origin !==
+                (($_SERVER['HTTPS'] ?? 'off') !== 'off' && ($_SERVER['HTTPS'] ?? '') !== ''
+                    ? 'https://'
+                    : 'http://') .
+                    ($_SERVER['HTTP_HOST'] ?? '')) ||
+        ($site !== '' && $site !== 'same-origin') ||
+        stripos($type, 'application/json') !== 0
+    ) {
         reply(403, ['error' => 'origin']);
     }
     $in = json_decode((string) file_get_contents('php://input', false, null, 0, 65536), true, 4);
@@ -181,4 +190,9 @@ foreach ($day as $i => $r) {
         break;
     }
 }
-reply(200, ['day' => board_top($names, $day), 'all' => board_top($names, $all), 'rank' => $rank, 'score' => $score]);
+reply(200, [
+    'day' => board_top($names, $day),
+    'all' => board_top($names, $all),
+    'rank' => $rank,
+    'score' => $score,
+]);

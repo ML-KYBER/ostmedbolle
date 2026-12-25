@@ -45,7 +45,9 @@ function run_source(string $path): array
     $classes = [];
     $flags = [];
     $includes = [];
-    $significant = array_values(array_filter($tokens, fn($t) => !is_array($t) || $t[0] !== T_WHITESPACE));
+    $significant = array_values(
+        array_filter($tokens, fn($t) => !is_array($t) || $t[0] !== T_WHITESPACE),
+    );
     foreach ($significant as $i => $token) {
         $kind = is_array($token) ? $token[0] : $token;
         $text = is_array($token) ? $token[1] : $token;
@@ -61,13 +63,35 @@ function run_source(string $path): array
             $includes[] = trim($line);
             continue;
         }
-        $flagged = [T_EVAL, T_GLOBAL, T_ECHO, T_PRINT, T_INLINE_HTML, T_EXIT, T_OPEN_TAG_WITH_ECHO,
-            T_HALT_COMPILER, T_COMMENT, T_DOC_COMMENT, T_DOLLAR_OPEN_CURLY_BRACES, T_STATIC, T_GOTO];
-        if (in_array($kind, $flagged, true) || $text === '`' || ($text === '$' && $after !== null)) {
+        $flagged = [
+            T_EVAL,
+            T_GLOBAL,
+            T_ECHO,
+            T_PRINT,
+            T_INLINE_HTML,
+            T_EXIT,
+            T_OPEN_TAG_WITH_ECHO,
+            T_HALT_COMPILER,
+            T_COMMENT,
+            T_DOC_COMMENT,
+            T_DOLLAR_OPEN_CURLY_BRACES,
+            T_STATIC,
+            T_GOTO,
+        ];
+        if (
+            in_array($kind, $flagged, true) ||
+            $text === '`' ||
+            ($text === '$' && $after !== null)
+        ) {
             $flags[] = token_name(is_int($kind) ? $kind : 0) . ':' . trim($text);
             continue;
         }
-        if ($kind === T_VARIABLE && (str_starts_with($text, '$_') || $text === '$GLOBALS' || $text === '$http_response_header')) {
+        if (
+            $kind === T_VARIABLE &&
+            (str_starts_with($text, '$_') ||
+                $text === '$GLOBALS' ||
+                $text === '$http_response_header')
+        ) {
             $flags[] = 'superglobal:' . $text;
             continue;
         }
@@ -81,7 +105,13 @@ function run_source(string $path): array
         if ($beforeKind === T_FUNCTION) {
             continue;
         }
-        if (in_array($beforeKind, [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON], true)) {
+        if (
+            in_array(
+                $beforeKind,
+                [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON],
+                true,
+            )
+        ) {
             continue;
         }
         if ($beforeKind === T_NEW) {
@@ -111,21 +141,25 @@ function run_result(array $result): array
 function run_case(array $case): array
 {
     return match ($case['fn']) {
-        'registration' => run_result(webauthn_verify_registration(
-            $case['response'],
-            run_b64u_decode($case['challenge']),
-            $case['origin'],
-            $case['rpId'],
-        )),
-        'assertion' => run_result(webauthn_verify_assertion(
-            $case['response'],
-            run_b64u_decode($case['challenge']),
-            $case['origin'],
-            $case['rpId'],
-            run_b64u_decode($case['publicKey']),
-            $case['alg'],
-            $case['storedCount'],
-        )),
+        'registration' => run_result(
+            webauthn_verify_registration(
+                $case['response'],
+                run_b64u_decode($case['challenge']),
+                $case['origin'],
+                $case['rpId'],
+            ),
+        ),
+        'assertion' => run_result(
+            webauthn_verify_assertion(
+                $case['response'],
+                run_b64u_decode($case['challenge']),
+                $case['origin'],
+                $case['rpId'],
+                run_b64u_decode($case['publicKey']),
+                $case['alg'],
+                $case['storedCount'],
+            ),
+        ),
         'challenge' => ['challenge' => run_b64u(webauthn_client_challenge($case['response']))],
         'cbor' => ['diagnostic' => run_diagnostic(cbor_decode(run_b64u_decode($case['bytes'])))],
         'source' => run_source(dirname(__DIR__, 2) . '/studio/app/' . basename($case['file'])),
@@ -138,9 +172,19 @@ foreach ($input['cases'] as $case) {
     try {
         $verdicts[] = ['name' => $case['name'], 'ok' => true, 'result' => run_case($case)];
     } catch (WebAuthnError | CborError | CoseError $error) {
-        $verdicts[] = ['name' => $case['name'], 'ok' => false, 'code' => $error->getMessage(), 'class' => $error::class];
+        $verdicts[] = [
+            'name' => $case['name'],
+            'ok' => false,
+            'code' => $error->getMessage(),
+            'class' => $error::class,
+        ];
     } catch (Throwable $error) {
-        $verdicts[] = ['name' => $case['name'], 'ok' => false, 'code' => 'crash', 'class' => $error::class];
+        $verdicts[] = [
+            'name' => $case['name'],
+            'ok' => false,
+            'code' => 'crash',
+            'class' => $error::class,
+        ];
     }
 }
 echo json_encode($verdicts, JSON_UNESCAPED_SLASHES), "\n";

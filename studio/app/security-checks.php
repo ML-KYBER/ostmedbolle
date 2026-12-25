@@ -8,7 +8,20 @@ require_once __DIR__ . '/stats.php';
 const SECURITY_SAMPLE = 20;
 const SECURITY_BACKUP_DAYS = 8;
 const SECURITY_BACKUP_MAGIC = "BMOS\x01";
-const SECURITY_MONTHS = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'];
+const SECURITY_MONTHS = [
+    'jan.',
+    'feb.',
+    'mar.',
+    'apr.',
+    'maj',
+    'jun.',
+    'jul.',
+    'aug.',
+    'sep.',
+    'okt.',
+    'nov.',
+    'dec.',
+];
 
 function security_row(string $id, ?bool $ok, string $stat): array
 {
@@ -43,7 +56,13 @@ function security_login(): array
     if ($keys < 1) {
         return security_row('login', false, 'Der er ingen passkeys');
     }
-    return security_row('login', true, security_count($members, 'medlem', 'medlemmer') . ', ' . security_count($keys, 'passkey', 'passkeys'));
+    return security_row(
+        'login',
+        true,
+        security_count($members, 'medlem', 'medlemmer') .
+            ', ' .
+            security_count($keys, 'passkey', 'passkeys'),
+    );
 }
 
 function security_cells(): array
@@ -52,7 +71,9 @@ function security_cells(): array
     $total = 0;
     foreach (SEALED_COLUMNS as $table => [$idColumn, $columns]) {
         foreach ($columns as $column) {
-            $count = (int) db_run('SELECT COUNT(*) FROM "' . $table . '" WHERE "' . $column . '" IS NOT NULL')->fetchColumn();
+            $count = (int) db_run(
+                'SELECT COUNT(*) FROM "' . $table . '" WHERE "' . $column . '" IS NOT NULL',
+            )->fetchColumn();
             if ($count > 0) {
                 $pairs[] = [$table, $idColumn, $column, $total, $count];
                 $total += $count;
@@ -73,7 +94,15 @@ function security_cells(): array
         foreach ($pairs as [$table, $idColumn, $column, $start, $count]) {
             if ($index >= $start && $index < $start + $count) {
                 $row = db_run(
-                    'SELECT "' . $idColumn . '" AS i, "' . $column . '" AS v FROM "' . $table . '" WHERE "' . $column . '" IS NOT NULL ORDER BY rowid LIMIT 1 OFFSET ?',
+                    'SELECT "' .
+                        $idColumn .
+                        '" AS i, "' .
+                        $column .
+                        '" AS v FROM "' .
+                        $table .
+                        '" WHERE "' .
+                        $column .
+                        '" IS NOT NULL ORDER BY rowid LIMIT 1 OFFSET ?',
                     [$index - $start],
                 )->fetch();
                 if ($row !== false) {
@@ -98,10 +127,22 @@ function security_data(): array
         }
     }
     if ($failed > 0) {
-        return security_row('data', false, security_count($failed, 'værdi', 'værdier') . ' af ' . count($cells) . ' kunne ikke åbnes');
+        return security_row(
+            'data',
+            false,
+            security_count($failed, 'værdi', 'værdier') .
+                ' af ' .
+                count($cells) .
+                ' kunne ikke åbnes',
+        );
     }
     try {
-        $round = open_sealed('selvtest', 'v', '1', seal('selvtest', 'v', '1', ['bolle' => 1.5])) === ['bolle' => 1.5];
+        $round = open_sealed(
+            'selvtest',
+            'v',
+            '1',
+            seal('selvtest', 'v', '1', ['bolle' => 1.5]),
+        ) === ['bolle' => 1.5];
     } catch (Throwable) {
         $round = false;
     }
@@ -111,7 +152,10 @@ function security_data(): array
     $version = key_version();
     $made = @filemtime(keys_dir() . '/master-' . $version . '.key');
     $from = $made === false ? '' : ' fra ' . security_day($made);
-    $opened = $total <= SECURITY_SAMPLE ? 'alle ' . count($cells) . ' værdier åbnede' : count($cells) . ' stikprøver åbnede';
+    $opened =
+        $total <= SECURITY_SAMPLE
+            ? 'alle ' . count($cells) . ' værdier åbnede'
+            : count($cells) . ' stikprøver åbnede';
     return security_row('data', true, ucfirst($opened) . ', nøgle version ' . $version . $from);
 }
 
@@ -120,10 +164,18 @@ function security_log(): array
     $verdict = log_verify();
     $head = $verdict['hel'] === true ? publish_heads(publish_file_head()) : null;
     if ($head !== null) {
-        return security_row('logbog', false, 'Logbogen passer ikke med det, udgivelse ' . $head . ' har underskrevet');
+        return security_row(
+            'logbog',
+            false,
+            'Logbogen passer ikke med det, udgivelse ' . $head . ' har underskrevet',
+        );
     }
     if ($verdict['hel'] === true) {
-        return security_row('logbog', true, security_count((int) $verdict['antal'], 'linje', 'linjer') . ', kæden er hel');
+        return security_row(
+            'logbog',
+            true,
+            security_count((int) $verdict['antal'], 'linje', 'linjer') . ', kæden er hel',
+        );
     }
     return security_row('logbog', false, 'Kæden er brudt ved linje ' . (int) $verdict['brud']);
 }
@@ -151,7 +203,11 @@ function security_backup(): array
         return security_row('backup', false, 'Den nyeste backup kan ikke genkendes');
     }
     if (now() - $newest[1] >= SECURITY_BACKUP_DAYS * 86400) {
-        return security_row('backup', false, 'Seneste backup er ' . intdiv(now() - $newest[1], 86400) . ' dage gammel');
+        return security_row(
+            'backup',
+            false,
+            'Seneste backup er ' . intdiv(now() - $newest[1], 86400) . ' dage gammel',
+        );
     }
     return security_row('backup', true, 'Seneste backup ' . security_when($newest[1]));
 }
@@ -169,7 +225,10 @@ function security_backup_file(string $file): bool
 
 function security_backup_line(): ?int
 {
-    foreach (db_run('SELECT nr, tid, tekst FROM logbog WHERE art = ? ORDER BY nr DESC', ['backup']) as $row) {
+    foreach (
+        db_run('SELECT nr, tid, tekst FROM logbog WHERE art = ? ORDER BY nr DESC', ['backup'])
+        as $row
+    ) {
         $detail = json_decode((string) log_text($row), true);
         if (is_array($detail) && isset($detail['fil'], $detail['stoerrelse'])) {
             return (int) $row['tid'];
@@ -184,11 +243,19 @@ function security_e2e(array $session): array
     if ($current === null || $current === false) {
         return security_row('e2e', false, 'Der er ingen holdnøgle endnu');
     }
-    $prf = (int) db_run('SELECT prf FROM passkey WHERE id = ?', [$session['passkey']])->fetchColumn();
+    $prf = (int) db_run('SELECT prf FROM passkey WHERE id = ?', [
+        $session['passkey'],
+    ])->fetchColumn();
     if ($prf !== 1) {
-        return security_row('e2e', null, 'Denne enhed kan ikke bruge holdnøglen og kan ikke tjekkes her');
+        return security_row(
+            'e2e',
+            null,
+            'Denne enhed kan ikke bruge holdnøglen og kan ikke tjekkes her',
+        );
     }
-    $mine = db_run('SELECT hold_nr FROM e2e WHERE passkey = ? AND hold IS NOT NULL', [$session['passkey']])->fetchColumn();
+    $mine = db_run('SELECT hold_nr FROM e2e WHERE passkey = ? AND hold IS NOT NULL', [
+        $session['passkey'],
+    ])->fetchColumn();
     if ($mine === false || (int) $mine !== (int) $current) {
         return security_row('e2e', null, 'Denne enhed har ikke holdnøglen endnu');
     }
@@ -207,18 +274,21 @@ function security_published(): array
     if ($check === null) {
         return security_row('udgivelser', false, 'Der er ingen holdnøgle at tjekke mod');
     }
-    $why = [
-        'format' => 'Filen kan ikke læses',
-        'noegle' => 'Filen er underskrevet med en anden holdnøgle',
-        'ed' => 'Ed25519-underskriften passer ikke',
-        'ml' => 'ML-DSA-87-underskriften passer ikke',
-        'rod' => 'Træets rod passer ikke',
-    ][$check['fejl'] ?? ''] ?? null;
+    $why =
+        [
+            'format' => 'Filen kan ikke læses',
+            'noegle' => 'Filen er underskrevet med en anden holdnøgle',
+            'ed' => 'Ed25519-underskriften passer ikke',
+            'ml' => 'ML-DSA-87-underskriften passer ikke',
+            'rod' => 'Træets rod passer ikke',
+        ][$check['fejl'] ?? ''] ?? null;
     if ($check['fejl'] === 'pq') {
         return security_row('udgivelser', null, 'ML-DSA-87 kunne ikke tjekkes på serveren lige nu');
     }
     if ($why === null && $check['faldet'] !== []) {
-        $why = security_count(count($check['faldet']), 'sted', 'steder') . ' passer ikke til deres fingeraftryk';
+        $why =
+            security_count(count($check['faldet']), 'sted', 'steder') .
+            ' passer ikke til deres fingeraftryk';
     } elseif ($why === null && $status['aeldre']) {
         $why = 'Filen er ældre end den seneste udgivelse';
     } elseif ($why === null && !$status['rod_db']) {
@@ -229,7 +299,15 @@ function security_published(): array
     if ($why !== null) {
         return security_row('udgivelser', false, $why);
     }
-    return security_row('udgivelser', true, 'Udgivelse ' . $check['nr'] . ', ' . security_count($check['antal'], 'sted', 'steder') . ', begge underskrifter passer');
+    return security_row(
+        'udgivelser',
+        true,
+        'Udgivelse ' .
+            $check['nr'] .
+            ', ' .
+            security_count($check['antal'], 'sted', 'steder') .
+            ', begge underskrifter passer',
+    );
 }
 
 function security_guard(string $id, callable $run): array
@@ -247,7 +325,7 @@ function security_checks(array $session): array
         security_guard('forbindelse', 'security_connection'),
         security_guard('login', 'security_login'),
         security_guard('data', 'security_data'),
-        security_guard('e2e', static fn (): array => security_e2e($session)),
+        security_guard('e2e', static fn(): array => security_e2e($session)),
         security_guard('udgivelser', 'security_published'),
         security_guard('logbog', 'security_log'),
         security_guard('backup', 'security_backup'),
