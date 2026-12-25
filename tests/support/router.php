@@ -1,29 +1,126 @@
 <?php
-$root = $_SERVER['DOCUMENT_ROOT'];
-$path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
+// Stands in for Apache: headers, redirects and refusals are read from .htaccess, so the tests run
+// under the rules that ship.
+
+const TYPES = [
+    'css' => 'text/css',
+    'glb' => 'model/gltf-binary',
+    'html' => 'text/html; charset=utf-8',
+    'ico' => 'image/x-icon',
+    'jpg' => 'image/jpeg',
+    'js' => 'text/javascript',
+    'json' => 'application/json',
+    'mjs' => 'text/javascript',
+    'mp3' => 'audio/mpeg',
+    'mp4' => 'video/mp4',
+    'pbf' => 'application/x-protobuf',
+    'png' => 'image/png',
+    'svg' => 'image/svg+xml',
+    'txt' => 'text/plain; charset=utf-8',
+    'webmanifest' => 'application/manifest+json',
+    'webp' => 'image/webp',
+    'woff2' => 'font/woff2',
+];
+
+function rules(string $folder): array
+{
+    $file = "$folder/.htaccess";
+    return is_file($file) ? file($file, FILE_IGNORE_NEW_LINES) : [];
+}
+
+/** Rules with a RewriteCond are about the host, the method or the scripts: not for here. */
+function refused_or_moved(string $root, string $path): bool
+{
+    $conditional = false;
+    foreach (rules($root) as $line) {
+        if (str_starts_with($line, 'RewriteCond')) $conditional = true;
+        if (!preg_match('/^RewriteRule (\S+) (\S+) \[(.+)\]$/', $line, $rule)) continue;
+        [, $pattern, $target, $flags] = $rule;
+        $matches = !$conditional && preg_match("~$pattern~i", $path);
+        $conditional = false;
+        if (!$matches) continue;
+        if (str_starts_with($flags, 'F')) {
+            http_response_code(403);
+            return true;
+        }
+        if (preg_match('/R=(\d+)/', $flags, $code)) {
+            $address = str_replace('https://ostmedbolle.dk', '', $target);
+            header('Location: ' . preg_replace("~$pattern~i", $address, $path), true, (int) $code[1]);
+            return true;
+        }
+    }
+    return false;
+}
+
+function checksums(string $tag, string $html): string
+{
+    preg_match_all("~<$tag(?![^>]*\\bsrc=)[^>]*>(.*?)</$tag>~is", $html, $inline);
+    $sums = array_map(fn ($body) => base64_encode(hash('sha256', $body, true)), $inline[1]);
+    return implode(' ', array_map(fn ($sum) => "'sha256-$sum'", $sums));
+}
+
+function send_headers(string $root, string $file): void
+{
+    $folders = [];
+    for ($folder = dirname($file); str_starts_with($folder, $root); $folder = dirname($folder)) array_unshift($folders, $folder);
+    $headers = [];
+    foreach ($folders as $folder) {
+        $applies = true;
+        foreach (rules($folder) as $line) {
+            if (preg_match('/^<FilesMatch "(.+)">$/', $line, $match)) $applies = (bool) preg_match("~$match[1]~", basename($file));
+            elseif ($line === '</FilesMatch>') $applies = true;
+            elseif ($applies && preg_match('/^Header always set (\S+) "(.*)"$/', $line, $match)) $headers[$match[1]] = $match[2];
+        }
+    }
+    // There is no https on a laptop.
+    unset($headers['Strict-Transport-Security']);
+    $policy = str_replace('upgrade-insecure-requests; ', '', $headers['Content-Security-Policy']);
+    $html = str_ends_with($file, '.html') ? file_get_contents($file) : '';
+    $headers['Content-Security-Policy'] = strtr($policy, [
+        'SCRIPT_HASHES' => checksums('script', $html),
+        'STYLE_HASHES' => checksums('style', $html),
+    ]);
+    foreach ($headers as $name => $value) header("$name: $value");
+}
+
+function send_file(string $file): void
+{
+    header('Content-Type: ' . (TYPES[pathinfo($file, PATHINFO_EXTENSION)] ?? 'application/octet-stream'));
+    header('Accept-Ranges: bytes');
+    header('Cache-Control: no-store');
+    $size = filesize($file);
+    $from = 0;
+    $to = $size - 1;
+    if (preg_match('/^bytes=(\d*)-(\d*)$/', $_SERVER['HTTP_RANGE'] ?? '', $range)) {
+        [, $first, $last] = $range;
+        if ($first === '') $from = max(0, $size - (int) $last);
+        else [$from, $to] = [(int) $first, $last === '' ? $to : min((int) $last, $to)];
+        http_response_code(206);
+        header("Content-Range: bytes $from-$to/$size");
+    }
+    header('Content-Length: ' . ($to - $from + 1));
+    $stream = fopen($file, 'rb');
+    fseek($stream, $from);
+    stream_copy_to_stream($stream, fopen('php://output', 'wb'), $to - $from + 1);
+}
+
+$root = realpath($_SERVER['DOCUMENT_ROOT']);
+$path = ltrim(rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)), '/');
+if (refused_or_moved($root, $path)) return true;
 if (str_ends_with($path, '.php')) return false;
-if (preg_match('#^/jul(/.*)?$#', $path)) { header('Location: /taarnet/', true, 302); return true; }
-$file = realpath($root . $path);
-if ($file && is_dir($file)) $file = realpath($file . '/index.html');
-if (!$file || !str_starts_with($file, realpath($root)) || !is_file($file)) { http_response_code(404); echo 'nf'; return true; }
-$types = ['html'=>'text/html; charset=utf-8','js'=>'text/javascript','mjs'=>'text/javascript','css'=>'text/css','json'=>'application/json','svg'=>'image/svg+xml','png'=>'image/png','jpg'=>'image/jpeg','webp'=>'image/webp','woff2'=>'font/woff2','pbf'=>'application/x-protobuf','pmtiles'=>'application/octet-stream','webmanifest'=>'application/manifest+json','ico'=>'image/x-icon','mp4'=>'video/mp4','glb'=>'model/gltf-binary','mp3'=>'audio/mpeg'];
-$ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-header('Content-Type: ' . ($types[$ext] ?? 'application/octet-stream'));
-header('Accept-Ranges: bytes');
-header('Cache-Control: no-store');
-if (str_starts_with($path, '/kort/') && $ext === 'html') {
-  header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; require-trusted-types-for 'script'; trusted-types kort decodeHTMLEntitiesPolicy 'allow-duplicates'");
+
+$file = realpath("$root/$path");
+if ($file && is_dir($file)) {
+    if ($path !== '' && !str_ends_with($path, '/')) {
+        header("Location: /$path/", true, 301);
+        return true;
+    }
+    $file = realpath("$file/index.html");
 }
-$size = filesize($file);
-if (isset($_SERVER['HTTP_RANGE']) && preg_match('/bytes=(\d*)-(\d*)/', $_SERVER['HTTP_RANGE'], $m)) {
-  $start = $m[1] === '' ? max(0, $size - (int)$m[2]) : (int)$m[1];
-  $end = ($m[1] !== '' && $m[2] !== '') ? min((int)$m[2], $size - 1) : $size - 1;
-  http_response_code(206);
-  header("Content-Range: bytes $start-$end/$size");
-  header('Content-Length: ' . ($end - $start + 1));
-  $fh = fopen($file, 'rb'); fseek($fh, $start); echo fread($fh, $end - $start + 1); fclose($fh);
-  return true;
+if (!$file || !str_starts_with($file, "$root/")) {
+    http_response_code(404);
+    $file = "$root/404.html";
 }
-header('Content-Length: ' . $size);
-readfile($file);
+send_headers($root, $file);
+send_file($file);
 return true;

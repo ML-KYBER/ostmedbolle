@@ -45,4 +45,14 @@ export default [
     files: ['**/*.mjs', 'tools/**/*.js', 'eslint.config.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
+  {
+    // A suite is a script from top to bottom, and its helpers take the page as an argument.
+    files: ['tests/**/*.mjs'],
+    rules: {
+      'no-shadow': 'off',
+      'max-lines': ['error', { max: 800, skipBlankLines: true }],
+      'house/max-own-lines': ['error', 120],
+      complexity: ['error', 25],
+    },
+  },
 ];

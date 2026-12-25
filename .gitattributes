@@ -1,7 +1,7 @@
 * text=auto eol=lf
 
 *.avif binary
-*.csv text
+*.csv -text
 *.glb binary
 *.jpg binary
 *.mp3 binary

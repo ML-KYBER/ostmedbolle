@@ -1,32 +1,13 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium, webkit } from '../../support/browsers.mjs';
 import { SITE } from '../../support/paths.mjs';
+import { siteAddress } from '../../support/server.mjs';
+import { createSuite } from '../../support/suite.mjs';
 
-const argument = process.argv.slice(2).find(value => value.startsWith('http'));
-const BASE = (argument || 'http://127.0.0.1:8990').replace(/\/$/, '');
-const HTACCESS = fs.readFileSync(path.join(SITE, '.htaccess'), 'utf8');
-const POLICY = HTACCESS.match(/Content-Security-Policy "([^"]+)"/)[1].replace(
-  / ?(SCRIPT_HASHES|STYLE_HASHES|upgrade-insecure-requests;)/g,
-  '',
-);
+const BASE = await siteAddress();
+const { check, finish } = createSuite();
 const GL = ['--headless=new', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
-
-let ok = 0,
-  fail = 0;
-const check = (name, passed, info = '') => {
-  if (passed) ok++;
-  else {
-    fail++;
-    console.log('FAIL', name, String(info).slice(0, process.env.TIDER ? 1500 : 300));
-  }
-  return passed;
-};
-const finish = () => {
-  console.log(`${ok} ok, ${fail} fail`);
-  process.exit(fail ? 1 : 0);
-};
 
 const launch = (name = 'chromium') =>
   name === 'webkit' ? webkit.launch() : chromium.launch({ args: GL });
@@ -73,13 +54,6 @@ const open = async (browser, options = {}) => {
     },
     [night, store, noGl, big],
   );
-  await context.route(/\/havet\/($|\?)/, async route => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      headers: { ...response.headers(), 'content-security-policy': POLICY },
-    });
-  });
   const page = await context.newPage(),
     errors = [],
     foreign = [];

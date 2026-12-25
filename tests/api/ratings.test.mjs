@@ -1,0 +1,284 @@
+import { createHash, createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { isDeepStrictEqual as same } from 'node:util';
+import { createClient, solve } from '../support/api.mjs';
+import { SITE } from '../support/paths.mjs';
+import { emptyFolder, serve } from '../support/server.mjs';
+import { createSuite } from '../support/suite.mjs';
+
+const { check, finish } = createSuite();
+
+const GRADES = { bolle: 2, ost: 5, smor: 4, kaffe: 2, sodt: 6 };
+const LEAST_WAIT = 4300;
+const DAY = 86400e3;
+const places = Object.entries(JSON.parse(readFileSync(path.join(SITE, 'api/steder.json'), 'utf8')))
+  .filter(([, open]) => open === 1)
+  .map(([slug]) => slug);
+
+const sha = text => createHash('sha256').update(text).digest('hex');
+const hmac = (key, text) => createHmac('sha256', key).update(text);
+const day = offset =>
+  new Date(Date.now() + offset * DAY).toLocaleDateString('sv-SE', {
+    timeZone: 'Europe/Copenhagen',
+  });
+const today = day(0);
+const yesterday = day(-1);
+
+const openSite = async () => {
+  const data = emptyFolder('ratings');
+  const { address } = await serve({ env: { BMO_DATA: data }, workers: 8 });
+  const client = createClient(address, 'bedom.php');
+
+  const rate = ({ c, n }, device, more = {}) =>
+    client.post({
+      action: 'bedom',
+      enhed: sha(`${device}`),
+      sted: 'hart',
+      k: GRADES,
+      ...more,
+      c,
+      n,
+    });
+  const remove = (device, sted, headers) =>
+    client.post({ action: 'slet', enhed: sha(`${device}`), sted }, headers);
+  const challenge = async () => (await client.post({ action: 'start' })).data;
+  const solved = ({ c, bits }) => ({ c, n: solve(c, bits) });
+  /** Proofs that are old enough for the server, which refuses anything faster than four seconds. */
+  const proofs = async count => {
+    const challenges = await Promise.all(Array.from({ length: count }, challenge));
+    const waited = sleep(LEAST_WAIT);
+    const ready = challenges.map(solved);
+    await waited;
+    return ready;
+  };
+  const scores = async () => (await client.get()).data.steder;
+
+  const inDatabase = run => {
+    const database = new DatabaseSync(path.join(data, 'bedom.sqlite'));
+    try {
+      return run(database);
+    } finally {
+      database.close();
+    }
+  };
+  const seed = (sted, grades, date = today) =>
+    inDatabase(database => {
+      const insert = database.prepare(
+        'INSERT INTO bedom VALUES (?, ?, 3, 3, 3, NULL, NULL, NULL, ?, NULL, ?, ?)',
+      );
+      for (const [i, grade] of grades.entries())
+        insert.run(sha(`${sted}${date}${grades.length}${i}`), sted, grade, date, date);
+    });
+  const seedActions = (date, sted, count) => {
+    const secret = readFileSync(path.join(data, 'secret.key'), 'utf8').trim();
+    const network = hmac(hmac(secret, `bedom-ip|${date}`).digest(), '127.0.0.1');
+    const key = network.digest('hex').slice(0, 32);
+    inDatabase(database => {
+      const insert = database.prepare('INSERT INTO rl VALUES (?, ?, ?)');
+      for (let i = 0; i < count; i++) insert.run(key, sted, Math.floor(Date.now() / 1000) - 60);
+    });
+  };
+  const rowsToday = () =>
+    inDatabase(
+      database =>
+        database.prepare('SELECT COUNT(*) AS n FROM bedom WHERE oprettet = ?').get(today).n,
+    );
+
+  return { client, rate, remove, challenge, solved, proofs, scores, seed, seedActions, rowsToday };
+};
+
+const isRefused = ({ status, data }, code, error) => status === code && data.error === error;
+
+const refusesBadRequests = async ({ client }) => {
+  const start = { action: 'start' };
+  const empty = await client.get();
+  check(
+    'get empty, shows from 5',
+    same(empty, { status: 200, data: { steder: {}, fra: 5 } }),
+    empty,
+  );
+  for (const [name, status, answer] of [
+    ['put', 405, client.send('PUT', {})],
+    ['wrong content type', 403, client.post(start, { 'Content-Type': 'text/plain' })],
+    ['wrong origin', 403, client.post(start, { Origin: 'https://evil.example' })],
+    ['cross-site fetch', 403, client.post(start, { 'Sec-Fetch-Site': 'cross-site' })],
+    ['bad json', 400, client.post('{nope')],
+    ['huge body', 400, client.post({ ...start, x: 'a'.repeat(5000) })],
+    ['unknown action', 400, client.post({ action: 'drop' })],
+  ])
+    check(`${name} ${status}`, (await answer).status === status);
+};
+
+const refusesBadProofs = async ({ rate, challenge, solved }) => {
+  const start = await challenge();
+  check('start gives bits 18', start.bits === 18 && start.c.split('.').length === 5, start.c);
+  const proof = solved(start);
+  const early = await rate(proof, 1);
+  check('too fast -> tid', isRefused(early, 400, 'tid'), early);
+  await sleep(LEAST_WAIT);
+  const { c, n } = proof;
+  const easy = c.split('.').with(3, '1').join('.');
+  for (const [name, error, bad] of [
+    ['forged difficulty', 'token', { c: easy, n: 0 }],
+    ['forged mac', 'token', { c: `${c.slice(0, -4)}abcd`, n }],
+    ['wrong pow', 'arbejde', { c, n: n + 1 }],
+    ['pow as string', 'arbejde', { c, n: String(n) }],
+    ['negative n', 'arbejde', { c, n: -1 }],
+  ])
+    check(`${name} -> ${error}`, (await rate(bad, 1)).data.error === error);
+  return proof;
+};
+
+const refusesBadGrades = async ({ client, rate }, proof) => {
+  for (const [name, k] of [
+    ['zero', { ...GRADES, bolle: 0 }],
+    ['seven', { ...GRADES, ost: 7 }],
+    ['half', { ...GRADES, smor: 3.5 }],
+    ['string', { ...GRADES, bolle: '5' }],
+    ['missing', { ost: 5, smor: 4 }],
+    ['extra key', { ...GRADES, x: 1 }],
+    ['list', [1, 2, 3]],
+  ]) {
+    const answer = await rate(proof, 1, { k });
+    check(`grades ${name} 400`, isRefused(answer, 400, 'input'), answer);
+  }
+  for (const pris of [4, 251, '30', 30.5])
+    check(`price ${typeof pris} ${pris} 400`, (await rate(proof, 1, { pris })).status === 400);
+  const unknown = await rate(proof, 1, { sted: "hart' OR 1=1 --" });
+  check('unknown place 400', unknown.data.error === 'input');
+  check('closed place', (await rate(proof, 1, { sted: 'il-buco' })).data.error === 'lukket');
+  const device = { action: 'bedom', enhed: 'abc', sted: 'hart', k: GRADES, ...proof };
+  check('bad device 400', (await client.post(device)).status === 400);
+};
+
+const countsRatings = async ({ rate, remove, proofs, scores }, first) => {
+  const whole = grade => ({ bolle: grade, ost: grade, smor: grade });
+  const valid = await rate(first, 1, { pris: 35 });
+  check(
+    'valid -> 200, Hart example 3.1 / 3.6',
+    valid.status === 200 &&
+      same(valid.data, { ...valid.data, bmo: 3.1, kit: 3.6, folk: [1, null] }),
+    valid,
+  );
+  check('replay -> token', (await rate(first, 2)).data.error === 'token');
+
+  const [one, two, three, four, five] = await proofs(5);
+  const again = await rate(one, 1, { k: whole(6) });
+  check(
+    'same device updates, no kit',
+    again.status === 200 &&
+      again.data.bmo === 6 &&
+      again.data.kit === null &&
+      same(again.data.folk, [1, null]),
+    again,
+  );
+  const second = await rate(two, 2, { k: whole(3) });
+  check('second device same network', same(second.data.folk, [2, null]), second);
+  check('third from the same network', isRefused(await rate(three, 3), 429, 'igen'));
+  const own = await rate(three, 1, { k: { bolle: 5, ost: 4, smor: 3 } });
+  check(
+    'own update still allowed after that, formula 5/4/3',
+    own.status === 200 && own.data.bmo === 4.2 && same(own.data.folk, [2, null]),
+    own,
+  );
+  check('get lists hart', same((await scores()).hart, [2, null]));
+
+  const other = await remove(9, 'hart');
+  check(
+    'delete other device -> false',
+    other.status === 200 && other.data.slettet === false && other.data.folk[0] === 2,
+    other,
+  );
+  const mine = await remove(2, 'hart');
+  check(
+    'delete own',
+    mine.status === 200 && mine.data.slettet === true && same(mine.data.folk, [1, null]),
+    mine,
+  );
+  check('rating again after delete is new', isRefused(await rate(four, 2), 429, 'igen'));
+  const plain = await remove(1, 'hart', { 'Content-Type': 'text/plain' });
+  check('delete needs json type', plain.status === 403);
+
+  const lowest = await rate(four, 4, { sted: 'rondo', k: whole(1) });
+  check('lowest grades give 1.0', lowest.data.bmo === 1, lowest);
+  const uneven = await rate(five, 5, { sted: 'benji', k: { bolle: 6, ost: 1, smor: 6 } });
+  const expected = Math.round(((18 + 2 + 6) / 6 - 5 / 12) * 10) / 10;
+  check('uneven grades cost: 6/1/6', uneven.data.bmo === expected, uneven);
+};
+
+const trimsTheEnds = async ({ scores, seed }) => {
+  const score = async () => (await scores()).marigold;
+  seed('marigold', [1, 4, 4.5, 6]);
+  check('4 ratings: no score yet', same(await score(), [4, null]), await score());
+  seed('marigold', [5]);
+  check('5 ratings: the highest and lowest fifth fall out', same(await score(), [5, 4.5]));
+  seed('marigold', [2, 2, 5.5, 5.5, 3]);
+  const middle = Math.round(((2 + 3 + 4 + 4.5 + 5 + 5.5) / 6) * 10) / 10;
+  check('10 ratings: two fall out at each end', same(await score(), [10, middle]), await score());
+};
+
+const holdsTheLimits = async ({ rate, remove, proofs, seed, seedActions, rowsToday }) => {
+  const [a, b, c, d] = await proofs(4);
+  seed('mirabelle', Array(11).fill(4));
+  check('12th new on a place today', (await rate(a, 50, { sted: 'mirabelle' })).status === 200);
+  const crowded = await rate(b, 51, { sted: 'mirabelle' });
+  check('13th new on a place today -> busy', isRefused(crowded, 429, 'travlt'), crowded);
+  seed('juno', Array(9).fill(4), yesterday);
+  check('yesterday does not count', (await rate(b, 52, { sted: 'juno' })).status === 200);
+  seed('berta', Array(199 - rowsToday()).fill(4));
+  check('200th new on the site today', (await rate(c, 53, { sted: 'riviera' })).status === 200);
+  const full = await rate(d, 54, { sted: 'skruens' });
+  check('201st new on the site today -> busy', isRefused(full, 429, 'travlt'), full);
+  seedActions(yesterday, 'riviera', 10);
+  const tired = await remove(53, 'riviera');
+  check("a place's limit counts yesterday's key", isRefused(tired, 429, 'rate'), tired);
+  check('another place still open', (await remove(53, 'skruens')).status === 200);
+  seedActions(yesterday, 'x', 30);
+  const spent = await remove(53, 'skruens');
+  check("the hour's limit counts yesterday's key", isRefused(spent, 429, 'rate'), spent);
+};
+
+const standsTheRush = async ({ rate, proofs, scores }) => {
+  const ready = await proofs(31);
+  const rush = await Promise.all(
+    ready.slice(0, 20).map((proof, i) => rate(proof, 100 + i, { sted: places[i] })),
+  );
+  check(
+    '20 at the same time, all 200',
+    rush.every(({ status }) => status === 200),
+    rush.map(({ status }) => status),
+  );
+  const counted = await scores();
+  check(
+    '1 each on 20 places',
+    places.slice(0, 20).every(place => same(counted[place], [1, null])),
+    counted,
+  );
+  const more = [];
+  for (const [i, proof] of ready.slice(20, 30).entries())
+    more.push((await rate(proof, 200 + i, { sted: places[20 + i] })).status);
+  check(
+    '10 more on new places, 30 actions this hour',
+    more.every(status => status === 200),
+    more,
+  );
+  const last = await rate(ready[30], 300, { sted: places[40] });
+  check('31st action -> rate', isRefused(last, 429, 'rate'), last);
+};
+
+const [site, crowdedSite] = await Promise.all([openSite(), openSite()]);
+await Promise.all([
+  (async () => {
+    await refusesBadRequests(site);
+    const proof = await refusesBadProofs(site);
+    await refusesBadGrades(site, proof);
+    await countsRatings(site, proof);
+    await trimsTheEnds(site);
+    await holdsTheLimits(site);
+  })(),
+  standsTheRush(crowdedSite),
+]);
+finish();

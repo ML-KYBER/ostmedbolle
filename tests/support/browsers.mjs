@@ -47,6 +47,17 @@ const quiet = () => {
   };
 };
 
+// Playwright adds an empty stylesheet for every picture it takes in WebKit, and the policy refuses it.
+const forgetOwnStylesheet = () =>
+  window.addEventListener(
+    'securitypolicyviolation',
+    event => {
+      if (event.violatedDirective === 'style-src-elem' && !event.sourceFile)
+        event.stopImmediatePropagation();
+    },
+    true,
+  );
+
 const homeOfItsOwn = () => {
   const home = path.join(os.tmpdir(), 'bmo-firefox');
   fs.mkdirSync(path.join(home, 'Library', 'Application Support'), { recursive: true });
@@ -58,17 +69,26 @@ for (const type of [webkit, firefox]) {
   type.launch = async options => {
     const browser = await launch(type === firefox ? { env: homeOfItsOwn(), ...options } : options);
     const newContext = browser.newContext.bind(browser);
-    browser.newContext = async options => {
-      const context = await newContext(options);
+    browser.newContext = async settings => {
+      const context = await newContext(settings);
       await context.addInitScript(quiet);
+      if (type === webkit) await context.addInitScript(forgetOwnStylesheet);
       return context;
     };
     return browser;
   };
 }
 
+// Headless Chromium draws WebGL on the processor unless it is told to use the graphics chip.
+const GRAPHICS =
+  process.platform === 'darwin'
+    ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']
+    : [];
 const launchChromium = chromium.launch.bind(chromium);
 chromium.launch = (options = {}) =>
-  launchChromium({ ...options, args: [...(options.args ?? []), '--disable-audio-output'] });
+  launchChromium({
+    ...options,
+    args: [...GRAPHICS, ...(options.args ?? []), '--disable-audio-output'],
+  });
 
 export { chromium, devices, firefox, webkit };

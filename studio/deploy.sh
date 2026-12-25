@@ -14,7 +14,7 @@ rsync -a --exclude='._*' --exclude='.DS_Store' "$dist/app/" "$host:studio-app/"
 ssh "$host" 'mkdir -p ~/data/studio && chmod 700 ~/data/studio'
 
 status=0
-node tests/studio/headers.mjs https://studio.ostmedbolle.dk || status=$?
+node tests/studio/headers.test.mjs https://studio.ostmedbolle.dk || status=$?
 
 for pair in public:studio app:studio-app; do
   built="${pair%%:*}"

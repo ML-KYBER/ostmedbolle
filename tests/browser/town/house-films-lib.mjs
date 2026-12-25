@@ -1,10 +1,8 @@
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
 import { chromium, firefox, webkit } from '../../support/browsers.mjs';
-import { SITE } from '../../support/paths.mjs';
+import { siteAddress } from '../../support/server.mjs';
+import { createSuite } from '../../support/suite.mjs';
 
-const BASE = (process.argv[2] || 'http://127.0.0.1:8893').replace(/\/$/, '');
+const BASE = await siteAddress();
 const ONLY = process.argv.slice(3);
 const PAGES = {
   boers: '/boersen/',
@@ -29,26 +27,8 @@ const PROFILES = {
 const GPU = ['--headless=new', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
 const NOISE =
   /Refused to apply a stylesheet|Loading was canceled|Importing a module script failed|ViewTransition opt-in|Transition was skipped|ERR_ABORTED|ERR_FAILED|cancelled/;
-const POLICY = fs
-  .readFileSync(path.join(SITE, '.htaccess'), 'utf8')
-  .match(/Content-Security-Policy "([^"]+)"/)[1]
-  .replace('upgrade-insecure-requests; ', '');
 
-const score = { ok: 0, fail: 0 };
-const check = (name, passed, info = '') => {
-  if (passed) score.ok++;
-  else {
-    score.fail++;
-    console.log('FAIL', name, typeof info === 'string' ? info : JSON.stringify(info));
-  }
-};
-const policyFor = html => {
-  const hashes = tag =>
-    [...html.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g'))]
-      .map(([, text]) => `'sha256-${crypto.createHash('sha256').update(text).digest('base64')}'`)
-      .join(' ');
-  return POLICY.replace('SCRIPT_HASHES', hashes('script')).replace('STYLE_HASHES', hashes('style'));
-};
+const { check, finish } = createSuite();
 
 const INIT = () => {
   const flags = ['bmo-rum', 'bmo-by', 'bmo-holger-hej', 'bmo-herold', 'bmo-lulu', 'bmo-vogter'];
@@ -97,9 +77,7 @@ const open = async (name, extra = {}) => {
         const { pathname } = new URL(route.request().url());
         const response = await route.fetch();
         if (delay[pathname]) await new Promise(resolve => setTimeout(resolve, delay[pathname]));
-        const headers = { ...response.headers() };
-        headers['content-security-policy'] = policyFor(await response.text());
-        await route.fulfill({ response, headers }).catch(() => {});
+        await route.fulfill({ response }).catch(() => {});
       },
     );
   const page = await context.newPage();
@@ -175,7 +153,7 @@ const clean = async (label, { page, errors }) => {
 
 const tooLong = () =>
   new Promise((_, reject) => setTimeout(() => reject(new Error('stod stille i 60 s')), 60000));
-const run = async (suite, jobs) => {
+const run = async jobs => {
   const list = jobs.filter(([name]) => !ONLY.length || ONLY.every(word => name.includes(word)));
   const lane = async () => {
     while (list.length) {
@@ -189,8 +167,7 @@ const run = async (suite, jobs) => {
   };
   await Promise.all(Array.from({ length: Number(process.env.LANES || 4) }, lane));
   for (const browser of Object.values(browsers)) await (await browser).close();
-  console.log(`${suite}: ok ${score.ok}, fail ${score.fail}`);
-  process.exit(score.fail ? 1 : 0);
+  finish();
 };
 
 export {

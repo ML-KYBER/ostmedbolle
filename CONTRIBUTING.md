@@ -41,9 +41,12 @@ Names and small functions say what the code does. A comment says why, in one lin
 
 ```sh
 npm install
-npm run lint     # scripts, stylesheets, pages, formatting
-npm test         # logic and API, about a minute
-npm run test:browser -- map   # one area in real browsers
+npm run lint           # scripts, stylesheets, pages, formatting
+npm test               # logic and API
+npm run test:browser   # everything in real browsers
+node --test "tests/browser/map/*.test.mjs"   # one area
 ```
+
+A suite is a plain script. It starts the site on a port of its own, opens it as a visitor, calls `check(name, condition)` and ends with `finish()`. The test server reads its headers, redirects and refusals from `site/.htaccess`, so a page that breaks the content policy fails here and not in production.
 
 A change is done when the linters are quiet, the suites for the area are green and the page has been looked at on a phone and a computer, light and dark.

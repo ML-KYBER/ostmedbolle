@@ -5,9 +5,12 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "scripts": {
+    "test": "node --test \"tests/unit/*.test.mjs\" \"tests/api/*.test.mjs\"",
+    "test:studio": "node --test \"tests/studio/*.test.mjs\"",
+    "test:browser": "node --test --test-concurrency=4 \"tests/browser/**/*.test.mjs\"",
     "lint": "npm run lint:js && npm run lint:css && npm run lint:html && npm run lint:format",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"{site,studio/public,pitch}/**/*.css\"",
