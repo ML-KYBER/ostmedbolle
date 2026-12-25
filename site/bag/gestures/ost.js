@@ -34,6 +34,7 @@ export const mount = ctx => {
   const cheer = createCheer(ctx.people, CHEER_MS);
   let isChoosing = true;
   let isBusy = false;
+  let isBringing = false;
   let taken = ctx.bake.cheese;
   let grip = null;
 
@@ -65,6 +66,7 @@ export const mount = ctx => {
 
   const bringSlab = () => {
     const from = choice.xOf(taken);
+    isBringing = true;
     beginSlicing();
     slicer.show(false);
     choice.lift(taken);
@@ -77,6 +79,7 @@ export const mount = ctx => {
       {
         ease: outCubic,
         done: () => {
+          isBringing = false;
           choice.remove();
           slicer.show(true);
           slab.settle();
@@ -144,7 +147,7 @@ export const mount = ctx => {
 
   const pointer = watchPointer(space.root, {
     down: event => {
-      if (isBusy) return false;
+      if (isBusy || isBringing) return false;
       stopInviting();
       grip = grab(pointOf(event));
     },

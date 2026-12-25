@@ -561,6 +561,29 @@ const ostSuite = async (browser, label, contextOptions, { still = false } = {}) 
   await context.close();
 };
 
+const doubleTapSuite = async (browser, label, contextOptions) => {
+  const { context, page } = await open(browser, contextOptions);
+  await gotoStep(page, 'ost');
+  const row = await project(page, 'ost', 'row');
+  await page.mouse.click(row[2].x, row[2].y);
+  await sleep(100);
+  await page.mouse.click(row[2].x, row[2].y);
+  await sleep(900);
+  check(
+    `${label} ost: a double tap takes the cheese once`,
+    (await tagText(page, 'mm')) === '4 mm',
+    await tagText(page, 'mm'),
+  );
+  const ruler = await project(page, 'ost', 'ruler');
+  const zscale = await project(page, 'ost', 'zscale');
+  await sliceBy(page, ruler, 6, 0.7 * zscale);
+  await sleep(1300);
+  const bake = await bakeOf(page, 'ost');
+  check(`${label} ost: slicing works after it`, bake.thickness === 6, JSON.stringify(bake));
+  await quiet(page, `${label} ost after a double tap`);
+  await context.close();
+};
+
 const toppingSuite = async (browser, label, contextOptions, { still = false } = {}) => {
   const name = `${label}${still ? ' still' : ''}`;
   const { context, page } = await open(browser, contextOptions, { still });
@@ -927,7 +950,10 @@ for (const [label, engine, contextOptions, launch] of runs) {
   const browser = await engine.launch(launch);
   if (on('smoer')) await smoerSuite(browser, label, contextOptions);
   if (on('toast')) await toastedButter(browser, label, contextOptions);
-  if (on('ost')) await ostSuite(browser, label, contextOptions);
+  if (on('ost')) {
+    await ostSuite(browser, label, contextOptions);
+    await doubleTapSuite(browser, label, contextOptions);
+  }
   if (on('topping')) await toppingSuite(browser, label, contextOptions);
   if (on('still')) {
     await smoerSuite(browser, label, contextOptions, { still: true });
