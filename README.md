@@ -28,7 +28,7 @@ HTML, CSS and JavaScript as ES modules, with small PHP endpoints on SQLite. No f
 
 ## Run it
 
-You need PHP 8.5 with SQLite and sodium, and Node 24.
+You need PHP 8.5 or newer with SQLite and sodium, and Node 24.
 
 ```sh
 npm install
