@@ -9,7 +9,7 @@ The linters hold most of this. The rest is here.
 
 ## Files
 
-- What is in `site/` is what the browser gets. There is no bundler, so an import path is a real address and a stack trace points at a real line.
+- What is in `site/` is what the browser gets. There is no bundler, so an import path is a real address and a stack trace points at a real line. Only a page's own stylesheets are joined, by the release.
 - One module, one job, named after what it does: `street/jump.js`, `sun/shade-tiles.js`.
 - At most 350 lines in a file, and 60 lines of its own in a function: the functions inside it are counted for themselves (`tools/lint/max-own-lines.js`). What the builders in `tools/` write is left alone.
 

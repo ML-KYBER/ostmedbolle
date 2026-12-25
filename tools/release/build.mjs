@@ -5,6 +5,7 @@ import { withoutComments } from './comments.mjs';
 import { creditOf, withCredit } from './credit.mjs';
 import { ROOT, copyFolder, filesIn, rewrite } from './files.mjs';
 import { withHashes } from './policy.mjs';
+import { joinStylesheets } from './stylesheets.mjs';
 import { refuseWords } from './words.mjs';
 
 const BY_OTHERS = /^(assets\/three|kort\/lib)\//;
@@ -13,6 +14,7 @@ const READ_BY_VISITORS = new Set(['.html', '.css', '.js', '.txt', '.svg', '.webm
 /** Makes the copy of the site that goes to the server, and says which files are in it. */
 export const buildSite = out => {
   copyFolder(path.join(ROOT, 'site'), out);
+  joinStylesheets(out);
   const files = filesIn(out);
   const read = file => readFileSync(path.join(out, file), 'utf8');
   const endpoints = files.filter(file => file.endsWith('.php'));

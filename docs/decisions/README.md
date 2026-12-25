@@ -4,7 +4,7 @@ Short records of the choices that shaped the code: what was decided, why, and wh
 
 | Decision                                                     | In one line                                                                  |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| [No framework, no bundler](no-framework.md)                  | What is in `site/` is what the browser gets                                  |
+| [No framework, no bundler](no-framework.md)                  | The code is written, sent and read in the same form                          |
 | [Everything from our own domain](own-domain.md)              | No third party sees a visitor, and the content policy can start from nothing |
 | [The map as files](map-as-files.md)                          | Tiles are byte ranges of an archive, read without a tile server              |
 | [One database file per feature](one-database-per-feature.md) | SQLite outside the web root, no database server                              |

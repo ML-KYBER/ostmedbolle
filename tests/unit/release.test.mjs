@@ -1,13 +1,15 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { tokenizer } from 'acorn';
+import postcss from 'postcss';
 import { buildStudio } from '../../studio/build.mjs';
 import { buildSite } from '../../tools/release/build.mjs';
 import { withoutComments } from '../../tools/release/comments.mjs';
 import { creditOf, withCredit } from '../../tools/release/credit.mjs';
 import { filesIn } from '../../tools/release/files.mjs';
 import { withHashes } from '../../tools/release/policy.mjs';
+import { joinStylesheets } from '../../tools/release/stylesheets.mjs';
 import { ROOT } from '../support/paths.mjs';
 import { createSuite } from '../support/suite.mjs';
 
@@ -77,6 +79,53 @@ check(
 const folder = mkdtempSync(path.join(tmpdir(), 'release-test-'));
 process.on('exit', () => rmSync(folder, { recursive: true, force: true }));
 
+begin('stylesheets');
+const link = file => `<link rel="stylesheet" href="${file}?v=1">`;
+const small = path.join(folder, 'small');
+const SMALL = {
+  'map/index.html': [link('bar.css'), link('css/dock.css'), link('/shared.css'), link('a.css')],
+  'other/index.html': [link('../shared.css'), link('b.css'), link('lazy.css'), link('c.css')],
+  'map/bar.css': ['a { b: url("x.svg") }'],
+  'map/css/dock.css': ['a { b: url(../y.svg) url(z.svg) url(/s.svg) url(data:x) }'],
+  'map/a.css': ['a {}'],
+  'shared.css': ['s {}'],
+  'other/b.css': ['b {}'],
+  'other/c.css': ['c {}'],
+  'other/lazy.css': ['l {}'],
+  'other/open.js': ["load('lazy.css');"],
+};
+for (const [file, lines] of Object.entries(SMALL)) {
+  mkdirSync(path.dirname(path.join(small, file)), { recursive: true });
+  writeFileSync(path.join(small, file), lines.join('\n'));
+}
+joinStylesheets(small);
+const smallFile = file => readFileSync(path.join(small, file), 'utf8');
+const addresses = file => [...smallFile(file).matchAll(/href="([^"?]+)/g)].map(([, href]) => href);
+check(
+  'neighbours become one file, a shared one stays',
+  addresses('map/index.html').join() === 'page.css,/shared.css,a.css',
+  addresses('map/index.html'),
+);
+check(
+  'one that a script asks for stays',
+  addresses('other/index.html').join() === '../shared.css,b.css,lazy.css,c.css',
+  addresses('other/index.html'),
+);
+check(
+  'addresses inside are followed to their new place',
+  smallFile('map/page.css') ===
+    'a { b: url("x.svg") }\na { b: url(y.svg) url(css/z.svg) url(/s.svg) url(data:x) }',
+  smallFile('map/page.css'),
+);
+const importing = path.join(folder, 'importing');
+cpSync(small, importing, { recursive: true });
+writeFileSync(path.join(importing, 'other/lazy.css'), '@import url(x.css);');
+writeFileSync(path.join(importing, 'other/open.js'), '');
+check(
+  'an import stops the release',
+  throws(() => joinStylesheets(importing)),
+);
+
 /** What the browser reads of a script: everything but spaces and comments. */
 const tokens = text =>
   [...tokenizer(text, { ecmaVersion: 'latest', sourceType: 'module' })]
@@ -94,9 +143,33 @@ const checkScripts = (source, built, byOthers) => {
   check('no script carries our comments', !chatty.length, chatty);
 };
 
+/** Every rule a page gets, in the order it gets them, with addresses from the root of the site. */
+const rulesOf = (site, page) => {
+  const pageHtml = readFileSync(path.join(site, page), 'utf8');
+  const links = [...pageHtml.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)];
+  const sheets = links.map(([, href]) => new URL(href, `https://x.dk/${page}`).pathname);
+  return sheets.flatMap(sheet => {
+    const root = postcss.parse(readFileSync(path.join(site, sheet), 'utf8'));
+    root.walkComments(comment => comment.remove());
+    root.walkDecls(declaration => {
+      declaration.value = declaration.value.replace(
+        /url\((["']?)(?!["']?data:)([^"')]+)\1\)/g,
+        (_, quote, address) => `url(${new URL(address, `https://x.dk${sheet}`).pathname})`,
+      );
+    });
+    return root.nodes.map(node => node.toString().replace(/\s+/g, ' '));
+  });
+};
+
 begin('site');
-buildSite(path.join(folder, 'site'));
-checkScripts(path.join(ROOT, 'site'), path.join(folder, 'site'), /^(assets\/three|kort\/lib)\//);
+const [ownSite, builtSite] = [path.join(ROOT, 'site'), path.join(folder, 'site')];
+const siteFiles = buildSite(builtSite);
+checkScripts(ownSite, builtSite, /^(assets\/three|kort\/lib)\//);
+const sitePages = siteFiles.filter(file => file.endsWith('.html'));
+const dressedAnew = sitePages.filter(
+  file => rulesOf(ownSite, file).join('\n') !== rulesOf(builtSite, file).join('\n'),
+);
+check('every page gets the same rules in the same order', !dressedAnew.length, dressedAnew);
 
 begin('studio');
 buildStudio(path.join(folder, 'studio'));
