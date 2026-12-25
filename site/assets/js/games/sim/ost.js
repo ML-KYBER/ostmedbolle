@@ -1,13 +1,15 @@
 import { STEP, createRandom } from './core.js';
 
-export const BASE_WIDTH = 200,
-  SLICE_HEIGHT = 26;
+export const BASE_WIDTH = 200;
+export const SLICE_HEIGHT = 26;
 
-const RANGE = 120,
-  PERFECT_RANGE = 6,
-  COLOR_COUNT = 4;
+const RANGE = 120;
+const PERFECT_RANGE = 6;
+const COLOR_COUNT = 4;
 
 export const INPUTS = { d: 0 };
+
+const moveHoles = (holes, from, to) => holes.map(hole => ({ ...hole, x: hole.x + from - to }));
 
 export function create({ seed }, emit = () => {}) {
   const random = createRandom(seed);
@@ -36,8 +38,8 @@ export function create({ seed }, emit = () => {}) {
     }));
 
   const nextSlice = () => {
-    const topLayer = game.layers[game.layers.length - 1],
-      side = game.layers.length % 2 ? -1 : 1;
+    const topLayer = game.layers[game.layers.length - 1];
+    const side = game.layers.length % 2 ? -1 : 1;
     game.act = {
       x: side * RANGE,
       w: topLayer.w,
@@ -47,99 +49,106 @@ export function create({ seed }, emit = () => {}) {
     game.dir = -side;
   };
 
+  const loseSlice = (slice, y) => {
+    game.fall.push({
+      ...slice,
+      y,
+      vy: 0,
+      vx: game.dir * 60,
+      r: 0,
+      vr: game.dir * random.between(1, 2),
+      t: 0,
+    });
+    game.act = null;
+    game.dead = 0.001;
+    emit('miss', slice.x, y);
+  };
+
+  const landPerfectly = (slice, below, y) => {
+    slice.x = below.x;
+    game.perf++;
+    if (game.perf >= 3) slice.w = Math.min(BASE_WIDTH, slice.w + 8);
+    emit('perfect', slice.x, slice.w, y, game.perf);
+  };
+
+  const cutSlice = (slice, below, y, [left, right]) => {
+    game.perf = 0;
+    const offset = slice.x - below.x;
+    const cutLeft = offset < 0;
+    const side = cutLeft ? -1 : 1;
+    const width = Math.abs(offset);
+    const cutX = cutLeft ? left - width / 2 : right + width / 2;
+    const newX = (left + right) / 2;
+    game.fall.push({
+      x: cutX,
+      w: width,
+      y,
+      col: slice.col,
+      holes: moveHoles(slice.holes, slice.x, cutX),
+      vy: 0,
+      vx: side * random.between(30, 70),
+      r: 0,
+      vr: side * random.between(1.5, 3),
+      t: 0,
+    });
+    slice.holes = moveHoles(slice.holes, slice.x, newX);
+    slice.x = newX;
+    slice.w = right - left;
+    emit('cut', cutLeft ? left : right, y);
+  };
+
   const dropSlice = () => {
     if (game.dead || !game.act || game.lock > 0) return;
     game.lock = 0.15;
-    const active = game.act,
-      topLayer = game.layers[game.layers.length - 1],
-      baseY = (game.layers.length - 1) * SLICE_HEIGHT,
-      offset = active.x - topLayer.x;
-    const left = Math.max(active.x - active.w / 2, topLayer.x - topLayer.w / 2),
-      right = Math.min(active.x + active.w / 2, topLayer.x + topLayer.w / 2);
-    if (right - left <= 0) {
-      game.fall.push({
-        ...active,
-        y: baseY,
-        vy: 0,
-        vx: game.dir * 60,
-        r: 0,
-        vr: game.dir * random.between(1, 2),
-        t: 0,
-      });
-      game.act = null;
-      game.dead = 0.001;
-      emit('miss', active.x, baseY);
-      return;
-    }
-    let points = 1;
-    if (Math.abs(offset) <= PERFECT_RANGE) {
-      active.x = topLayer.x;
-      game.perf++;
-      points = 2;
-      if (game.perf >= 3) active.w = Math.min(BASE_WIDTH, active.w + 8);
-      emit('perfect', active.x, active.w, baseY, game.perf);
-    } else {
-      game.perf = 0;
-      const cutLeft = offset < 0,
-        cutWidth = Math.abs(offset),
-        cutX = cutLeft ? left - cutWidth / 2 : right + cutWidth / 2,
-        newX = (left + right) / 2;
-      game.fall.push({
-        x: cutX,
-        w: cutWidth,
-        y: baseY,
-        col: active.col,
-        holes: active.holes.map(hole => ({ ...hole, x: hole.x + active.x - cutX })),
-        vy: 0,
-        vx: (cutLeft ? -1 : 1) * random.between(30, 70),
-        r: 0,
-        vr: (cutLeft ? -1 : 1) * random.between(1.5, 3),
-        t: 0,
-      });
-      active.holes = active.holes.map(hole => ({ ...hole, x: hole.x + active.x - newX }));
-      active.x = newX;
-      active.w = right - left;
-      emit('cut', cutLeft ? left : right, baseY);
-    }
-    game.layers.push({ x: active.x, w: active.w, col: active.col, holes: active.holes, sq: 1 });
-    game.score += points;
+    const slice = game.act;
+    const below = game.layers[game.layers.length - 1];
+    const y = (game.layers.length - 1) * SLICE_HEIGHT;
+    const left = Math.max(slice.x - slice.w / 2, below.x - below.w / 2);
+    const right = Math.min(slice.x + slice.w / 2, below.x + below.w / 2);
+    if (right - left <= 0) return loseSlice(slice, y);
+    const perfect = Math.abs(slice.x - below.x) <= PERFECT_RANGE;
+    if (perfect) landPerfectly(slice, below, y);
+    else cutSlice(slice, below, y, [left, right]);
+    game.layers.push({ x: slice.x, w: slice.w, col: slice.col, holes: slice.holes, sq: 1 });
+    game.score += perfect ? 2 : 1;
     const count = game.layers.length - 1;
     if (count % 10 === 0) emit('milestone', count);
     game.speed = Math.min(380, 150 + count * 6);
     nextSlice();
   };
 
+  const slide = slice => {
+    slice.x += game.dir * game.speed * STEP;
+    if (slice.x > RANGE) {
+      slice.x = RANGE;
+      game.dir = -1;
+    } else if (slice.x < -RANGE) {
+      slice.x = -RANGE;
+      game.dir = 1;
+    }
+  };
+
+  const tumble = piece => {
+    piece.t += STEP;
+    piece.vy -= 1100 * STEP;
+    piece.y += piece.vy * STEP;
+    piece.x += piece.vx * STEP;
+    piece.r += piece.vr * STEP;
+  };
+
   game.input = () => dropSlice();
 
   game.step = () => {
-    const dt = STEP;
-    game.lock -= dt;
-    if (game.act) {
-      const active = game.act;
-      active.x += game.dir * game.speed * dt;
-      if (active.x > RANGE) {
-        active.x = RANGE;
-        game.dir = -1;
-      } else if (active.x < -RANGE) {
-        active.x = -RANGE;
-        game.dir = 1;
-      }
-    }
-    for (const layer of game.layers) if (layer.sq) layer.sq = Math.max(0, layer.sq - dt * 6);
-    for (const piece of game.fall) {
-      piece.t += dt;
-      piece.vy -= 1100 * dt;
-      piece.y += piece.vy * dt;
-      piece.x += piece.vx * dt;
-      piece.r += piece.vr * dt;
-    }
+    game.lock -= STEP;
+    if (game.act) slide(game.act);
+    for (const layer of game.layers) if (layer.sq) layer.sq = Math.max(0, layer.sq - STEP * 6);
+    game.fall.forEach(tumble);
     game.fall = game.fall.filter(piece => piece.t < 3);
-    if (game.dead) {
-      game.dead += dt;
-      if (game.dead > 1.9 && !game.over) {
-        game.over = true;
-        emit('end');
-      }
+    if (!game.dead) return;
+    game.dead += STEP;
+    if (game.dead > 1.9 && !game.over) {
+      game.over = true;
+      emit('end');
     }
   };
 

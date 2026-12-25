@@ -1,4 +1,4 @@
-import { SCORE_API } from '../core/config.js';
+import { SCORE_API } from './api.js';
 import { ownNames } from './name-key.js';
 
 export const TOP_GAMES = ['fang', 'slange', 'ost', 'vende', 'brud', 'flugt'];
@@ -22,7 +22,7 @@ const readRank = (name, entry) =>
 
 const better = (a, b) => (!a || (b && b.rank < a.rank) ? b : a);
 
-export function readPlace(data) {
+function readPlace(data) {
   const place = { day: null, all: null };
   if (!data || !Array.isArray(data.plads)) return place;
   for (const own of data.plads) {

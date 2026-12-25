@@ -1,53 +1,87 @@
+import { BRICK_KINDS, STEEL, layBricks } from './brud-levels.js';
 import { STEP, atan2, clamp, cos, createRandom, hypot, sin } from './core.js';
 
 export const BALL_RADIUS = 9;
 
-const LEVELS = [
-  ['11111111', '11111111', '22222222', '11111111', '11111111'],
-  ['...22...', '..2112..', '.211112.', '21111112', '22222222'],
-  ['111..2...2..11.', '1..1.22.22.1..1', '111..2.2.2.1..1', '1..1.2...2.1..1', '111..2...2..11.'],
-  ['2.2.2.2.', '.1.1.1.1', '1.1.1.1.', '.2.2.2.2', '1.1.1.1.', '33....33'],
-  ['.22...22.', '2112.2112', '211111112', '.2111112.', '..21112..', '...212...', '....2....'],
-];
-export const BRICK_KINDS = {
-  1: { hp: 1, pts: 10 },
-  2: { hp: 2, pts: 15 },
-  3: { hp: Infinity, pts: 0 },
-};
 const POWER_UPS = ['bred', 'bred', 'tre', 'tre', 'ro', 'ro', 'liv'];
+const MOST_BALLS = 6;
+const POWER_UP_RADIUS = 14;
+const FLATTEST = 0.28;
 
 export const INPUTS = { x: 1, d: 1, l: 0, k: 2, u: 0 };
 
-export const fieldSize = (w, h, top) =>
-  (w - 16) / (h - top - 22) > 1.15 ? [600, 420] : [400, 600];
+const fieldSize = (w, h, top) => ((w - 16) / (h - top - 22) > 1.15 ? [600, 420] : [400, 600]);
+
+const bounceOffWalls = (ball, width) => {
+  if (ball.x < BALL_RADIUS) {
+    ball.x = BALL_RADIUS;
+    ball.vx = Math.abs(ball.vx);
+  } else if (ball.x > width - BALL_RADIUS) {
+    ball.x = width - BALL_RADIUS;
+    ball.vx = -Math.abs(ball.vx);
+  }
+  if (ball.y < BALL_RADIUS) {
+    ball.y = BALL_RADIUS;
+    ball.vy = Math.abs(ball.vy);
+  }
+};
+
+const bounceOffBrick = (ball, brick) => {
+  const nearX = clamp(ball.x, brick.x, brick.x + brick.w);
+  const nearY = clamp(ball.y, brick.y, brick.y + brick.h);
+  const dx = ball.x - nearX;
+  const dy = ball.y - nearY;
+  if (dx * dx + dy * dy > BALL_RADIUS * BALL_RADIUS) return false;
+  if (!dx && !dy) ball.vy = -ball.vy;
+  else if (Math.abs(dx) > Math.abs(dy)) {
+    ball.vx = dx > 0 ? Math.abs(ball.vx) : -Math.abs(ball.vx);
+    ball.x = nearX + Math.sign(dx) * BALL_RADIUS;
+  } else {
+    ball.vy = dy > 0 ? Math.abs(ball.vy) : -Math.abs(ball.vy);
+    ball.y = nearY + Math.sign(dy) * BALL_RADIUS;
+  }
+  return true;
+};
+
+const keepSpeed = (ball, speed) => {
+  const now = hypot(ball.vx, ball.vy) || 1;
+  ball.vx *= speed / now;
+  ball.vy *= speed / now;
+  if (Math.abs(ball.vy) >= speed * FLATTEST) return;
+  ball.vy = (ball.vy < 0 ? -1 : 1) * speed * FLATTEST;
+  ball.vx = (ball.vx < 0 ? -1 : 1) * Math.sqrt(speed * speed - ball.vy * ball.vy);
+};
+
+const newBall = (x, y, face) => ({ x, y, vx: 0, vy: 0, stuck: true, spin: 0, s: face });
+
+const newGame = (width, height) => ({
+  fw: width,
+  fh: height,
+  py: height - 40,
+  pw: (76 * width) / 400,
+  lv: 0,
+  lives: 3,
+  score: 0,
+  pad: { x: width / 2, w: (76 * width) / 400, bump: 0 },
+  balls: [],
+  bricks: [],
+  pows: [],
+  hits: 0,
+  chain: 0,
+  wide: 0,
+  slow: 0,
+  wait: 0,
+  dead: 0,
+  over: false,
+  t: 0,
+  base: 300,
+  left: 0,
+});
 
 export function create({ seed, w, h, top }, emit = () => {}) {
-  const random = createRandom(seed),
-    keys = [0, 0, 0, 0],
-    [fieldWidth, fieldHeight] = fieldSize(w, h, top);
-  const game = {
-    fw: fieldWidth,
-    fh: fieldHeight,
-    py: fieldHeight - 40,
-    pw: (76 * fieldWidth) / 400,
-    lv: 0,
-    lives: 3,
-    score: 0,
-    pad: { x: fieldWidth / 2, w: (76 * fieldWidth) / 400, bump: 0 },
-    balls: [],
-    bricks: [],
-    pows: [],
-    hits: 0,
-    chain: 0,
-    wide: 0,
-    slow: 0,
-    wait: 0,
-    dead: 0,
-    over: false,
-    t: 0,
-    base: 300,
-    left: 0,
-  };
+  const random = createRandom(seed);
+  const keys = [0, 0, 0, 0];
+  const game = newGame(...fieldSize(w, h, top));
   const pad = game.pad;
 
   const ballSpeed = () =>
@@ -55,18 +89,20 @@ export function create({ seed, w, h, top }, emit = () => {}) {
 
   const clampPad = x => clamp(x, pad.w / 2 + 4, game.fw - pad.w / 2 - 4);
 
+  const restOnPad = ball => {
+    ball.x = pad.x;
+    ball.y = game.py - 6 - BALL_RADIUS;
+  };
+
+  const shoot = (ball, angle, speed) => {
+    ball.vx = sin(angle) * speed;
+    ball.vy = -cos(angle) * speed;
+  };
+
+  const randomFace = () => random.between(0, 6) | 0;
+
   const resetBalls = () => {
-    game.balls = [
-      {
-        x: pad.x,
-        y: game.py - 6 - BALL_RADIUS,
-        vx: 0,
-        vy: 0,
-        stuck: true,
-        spin: 0,
-        s: random.between(0, 6) | 0,
-      },
-    ];
+    game.balls = [newBall(pad.x, game.py - 6 - BALL_RADIUS, randomFace())];
     game.wide = 0;
     game.slow = 0;
     game.pows = [];
@@ -74,29 +110,8 @@ export function create({ seed, w, h, top }, emit = () => {}) {
   };
 
   const buildLevel = () => {
-    const rows = LEVELS[game.lv % LEVELS.length],
-      cols = rows[0].length,
-      gap = 4,
-      brickWidth = (game.fw - 28 - gap * (cols - 1)) / cols,
-      brickHeight = cols > 10 ? 14 : 17;
-    game.bricks = [];
-    rows.forEach((row, j) =>
-      [...row].forEach((cell, i) => {
-        if (cell === '.') return;
-        const kind = +cell;
-        game.bricks.push({
-          x: 14 + i * (brickWidth + gap),
-          y: 64 + j * (brickHeight + gap),
-          w: brickWidth,
-          h: brickHeight,
-          t: kind,
-          hp: BRICK_KINDS[kind].hp,
-          hit: 0,
-          dead: false,
-        });
-      }),
-    );
-    game.left = game.bricks.filter(brick => brick.t !== 3).length;
+    game.bricks = layBricks(game.lv, game.fw);
+    game.left = game.bricks.filter(brick => brick.t !== STEEL).length;
     game.base = (Math.min(520, 300 + game.lv * 28) * game.fh) / 600;
     game.hits = 0;
     resetBalls();
@@ -107,12 +122,22 @@ export function create({ seed, w, h, top }, emit = () => {}) {
     if (game.dead || game.wait > 0) return;
     for (const ball of game.balls) {
       if (!ball.stuck) continue;
-      const angle = random.between(-0.35, 0.35),
-        speed = ballSpeed();
-      ball.vx = sin(angle) * speed;
-      ball.vy = -cos(angle) * speed;
+      shoot(ball, random.between(-0.35, 0.35), ballSpeed());
       ball.stuck = false;
       emit('launch');
+    }
+  };
+
+  const splitBall = () => {
+    const source = game.balls.find(ball => !ball.stuck) || game.balls[0];
+    for (const spread of [-0.45, 0.45]) {
+      if (game.balls.length >= MOST_BALLS) break;
+      const speed = hypot(source.vx, source.vy) || ballSpeed();
+      const angle = atan2(source.vx, -source.vy) + spread;
+      const ball = newBall(source.x, source.y, randomFace());
+      shoot(ball, angle, speed);
+      ball.stuck = source.stuck;
+      game.balls.push(ball);
     }
   };
 
@@ -120,23 +145,7 @@ export function create({ seed, w, h, top }, emit = () => {}) {
     if (type === 'bred') game.wide = 12;
     else if (type === 'ro') game.slow = 10;
     else if (type === 'liv') game.lives = Math.min(5, game.lives + 1);
-    else {
-      const source = game.balls.find(ball => !ball.stuck) || game.balls[0];
-      for (const spread of [-0.45, 0.45]) {
-        if (game.balls.length >= 6) break;
-        const speed = hypot(source.vx, source.vy) || ballSpeed(),
-          angle = atan2(source.vx, -source.vy) + spread;
-        game.balls.push({
-          x: source.x,
-          y: source.y,
-          vx: sin(angle) * speed,
-          vy: -cos(angle) * speed,
-          stuck: source.stuck,
-          spin: 0,
-          s: random.between(0, 6) | 0,
-        });
-      }
-    }
+    else splitBall();
     emit('power', type, x, game.lives);
   };
 
@@ -149,7 +158,7 @@ export function create({ seed, w, h, top }, emit = () => {}) {
 
   const hitBrick = brick => {
     brick.hit = 1;
-    if (brick.t === 3) {
+    if (brick.t === STEEL) {
       emit('steel');
       return;
     }
@@ -174,50 +183,27 @@ export function create({ seed, w, h, top }, emit = () => {}) {
     if (game.left === 0) levelCleared();
   };
 
+  const meetsPad = ball =>
+    ball.vy > 0 &&
+    ball.y + BALL_RADIUS >= game.py - 6 &&
+    ball.y + BALL_RADIUS <= game.py + 10 &&
+    Math.abs(ball.x - pad.x) <= pad.w / 2 + BALL_RADIUS * 0.7;
+
+  const bounceOffPad = ball => {
+    const angle = clamp((ball.x - pad.x) / (pad.w / 2), -1, 1) * 1.05;
+    shoot(ball, angle, ballSpeed());
+    ball.y = game.py - 6 - BALL_RADIUS;
+    game.hits++;
+    game.chain = 0;
+    pad.bump = 1;
+    emit('pad');
+  };
+
   const collide = ball => {
-    if (ball.x < BALL_RADIUS) {
-      ball.x = BALL_RADIUS;
-      ball.vx = Math.abs(ball.vx);
-    } else if (ball.x > game.fw - BALL_RADIUS) {
-      ball.x = game.fw - BALL_RADIUS;
-      ball.vx = -Math.abs(ball.vx);
-    }
-    if (ball.y < BALL_RADIUS) {
-      ball.y = BALL_RADIUS;
-      ball.vy = Math.abs(ball.vy);
-    }
-    if (
-      ball.vy > 0 &&
-      ball.y + BALL_RADIUS >= game.py - 6 &&
-      ball.y + BALL_RADIUS <= game.py + 10 &&
-      Math.abs(ball.x - pad.x) <= pad.w / 2 + BALL_RADIUS * 0.7
-    ) {
-      const angle = clamp((ball.x - pad.x) / (pad.w / 2), -1, 1) * 1.05,
-        speed = ballSpeed();
-      ball.vx = sin(angle) * speed;
-      ball.vy = -cos(angle) * speed;
-      ball.y = game.py - 6 - BALL_RADIUS;
-      game.hits++;
-      game.chain = 0;
-      pad.bump = 1;
-      emit('pad');
-      return;
-    }
+    bounceOffWalls(ball, game.fw);
+    if (meetsPad(ball)) return bounceOffPad(ball);
     for (const brick of game.bricks) {
-      if (brick.dead) continue;
-      const nearX = clamp(ball.x, brick.x, brick.x + brick.w),
-        nearY = clamp(ball.y, brick.y, brick.y + brick.h),
-        dx = ball.x - nearX,
-        dy = ball.y - nearY;
-      if (dx * dx + dy * dy > BALL_RADIUS * BALL_RADIUS) continue;
-      if (!dx && !dy) ball.vy = -ball.vy;
-      else if (Math.abs(dx) > Math.abs(dy)) {
-        ball.vx = dx > 0 ? Math.abs(ball.vx) : -Math.abs(ball.vx);
-        ball.x = nearX + Math.sign(dx) * BALL_RADIUS;
-      } else {
-        ball.vy = dy > 0 ? Math.abs(ball.vy) : -Math.abs(ball.vy);
-        ball.y = nearY + Math.sign(dy) * BALL_RADIUS;
-      }
+      if (brick.dead || !bounceOffBrick(ball, brick)) continue;
       hitBrick(brick);
       return;
     }
@@ -245,68 +231,70 @@ export function create({ seed, w, h, top }, emit = () => {}) {
     }
   };
 
-  game.step = () => {
-    const dt = STEP;
-    pad.bump = Math.max(0, pad.bump - dt * 5);
-    game.wide = Math.max(0, game.wide - dt);
-    game.slow = Math.max(0, game.slow - dt);
-    pad.w += ((game.wide > 0 ? 1.5 : 1) * game.pw - pad.w) * Math.min(1, dt * 8);
-    game.t += dt;
-    for (const brick of game.bricks) brick.hit = Math.max(0, brick.hit - dt * 4);
-    if (game.dead) {
-      game.dead += dt;
-      if (game.dead > 0.9 && !game.over) {
-        game.over = true;
-        emit('end');
-      }
-      return;
+  const settlePad = () => {
+    pad.bump = Math.max(0, pad.bump - STEP * 5);
+    game.wide = Math.max(0, game.wide - STEP);
+    game.slow = Math.max(0, game.slow - STEP);
+    pad.w += ((game.wide > 0 ? 1.5 : 1) * game.pw - pad.w) * Math.min(1, STEP * 8);
+  };
+
+  const die = () => {
+    game.dead += STEP;
+    if (game.dead > 0.9 && !game.over) {
+      game.over = true;
+      emit('end');
     }
-    if (game.wait > 0) {
-      game.wait -= dt;
-      if (game.wait <= 0) {
-        game.lv++;
-        buildLevel();
-      }
-      return;
-    }
+  };
+
+  const awaitLevel = () => {
+    game.wait -= STEP;
+    if (game.wait > 0) return;
+    game.lv++;
+    buildLevel();
+  };
+
+  const movePad = () => {
     const direction = (keys[1] || keys[3] ? 1 : 0) - (keys[0] || keys[2] ? 1 : 0);
-    pad.x = clampPad(pad.x + direction * 1.3 * game.fw * dt);
+    pad.x = clampPad(pad.x + direction * 1.3 * game.fw * STEP);
+  };
+
+  const moveBall = (ball, speed) => {
+    if (ball.stuck) return restOnPad(ball);
+    keepSpeed(ball, speed);
+    const steps = Math.ceil((speed * STEP) / 4);
+    for (let i = 0; i < steps && !ball.out && !(game.wait > 0); i++) {
+      ball.x += (ball.vx * STEP) / steps;
+      ball.y += (ball.vy * STEP) / steps;
+      collide(ball);
+      if (ball.y - BALL_RADIUS > game.fh) ball.out = true;
+    }
+    ball.spin += ball.vx * STEP * 0.02;
+  };
+
+  const movePowerUp = powerUp => {
+    powerUp.y += 120 * STEP;
+    powerUp.r += STEP * 3;
+    if (
+      powerUp.y + POWER_UP_RADIUS >= game.py - 8 &&
+      powerUp.y - POWER_UP_RADIUS <= game.py + 8 &&
+      Math.abs(powerUp.x - pad.x) <= pad.w / 2 + 12
+    ) {
+      powerUp.got = true;
+      grantPowerUp(powerUp.t, powerUp.x);
+    } else if (powerUp.y > game.fh + 20) powerUp.got = true;
+  };
+
+  game.step = () => {
+    settlePad();
+    game.t += STEP;
+    for (const brick of game.bricks) brick.hit = Math.max(0, brick.hit - STEP * 4);
+    if (game.dead) return die();
+    if (game.wait > 0) return awaitLevel();
+    movePad();
     const speed = ballSpeed();
-    for (const ball of game.balls) {
-      if (ball.stuck) {
-        ball.x = pad.x;
-        ball.y = game.py - 6 - BALL_RADIUS;
-        continue;
-      }
-      const currentSpeed = hypot(ball.vx, ball.vy) || 1;
-      ball.vx *= speed / currentSpeed;
-      ball.vy *= speed / currentSpeed;
-      if (Math.abs(ball.vy) < speed * 0.28) {
-        ball.vy = (ball.vy < 0 ? -1 : 1) * speed * 0.28;
-        ball.vx = (ball.vx < 0 ? -1 : 1) * Math.sqrt(speed * speed - ball.vy * ball.vy);
-      }
-      const steps = Math.ceil((speed * dt) / 4);
-      for (let i = 0; i < steps && !ball.out && !(game.wait > 0); i++) {
-        ball.x += (ball.vx * dt) / steps;
-        ball.y += (ball.vy * dt) / steps;
-        collide(ball);
-        if (ball.y - BALL_RADIUS > game.fh) ball.out = true;
-      }
-      ball.spin += ball.vx * dt * 0.02;
-    }
+    for (const ball of game.balls) moveBall(ball, speed);
     game.balls = game.balls.filter(ball => !ball.out);
-    for (const powerUp of game.pows) {
-      powerUp.y += 120 * dt;
-      powerUp.r += dt * 3;
-      if (
-        powerUp.y + 14 >= game.py - 8 &&
-        powerUp.y - 14 <= game.py + 8 &&
-        Math.abs(powerUp.x - pad.x) <= pad.w / 2 + 12
-      ) {
-        powerUp.got = true;
-        grantPowerUp(powerUp.t, powerUp.x);
-      } else if (powerUp.y > game.fh + 20) powerUp.got = true;
-    }
+    for (const powerUp of game.pows) movePowerUp(powerUp);
     game.pows = game.pows.filter(powerUp => !powerUp.got);
     if (!game.balls.length && !(game.wait > 0)) loseLife();
   };

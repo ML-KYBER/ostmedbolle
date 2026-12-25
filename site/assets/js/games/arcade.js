@@ -23,7 +23,7 @@ import { giveFocus } from '../core/quiet-focus.js';
 import { fadeWhenScrolls } from '../core/scroll-fade.js';
 import { setupBets } from '../cheese/bets.js';
 import { setupMenu } from '../cheese/menu.js';
-import { GAME_TEXTS } from '../core/config.js';
+import { GAME_TEXTS } from './texts.js';
 
 let refreshBets = () => {};
 
@@ -111,11 +111,11 @@ export function setupArcade() {
         });
     }),
   );
-  playButton.addEventListener('click', e =>
-    ((state.keyboardUsed = !e.detail), state.inlinePanel === gamePanel)
-      ? showPanel(null)
-      : openArcade(),
-  );
+  playButton.addEventListener('click', e => {
+    state.keyboardUsed = !e.detail;
+    if (state.inlinePanel === gamePanel) showPanel(null);
+    else openArcade();
+  });
 }
 
 export function setupGameButtons() {

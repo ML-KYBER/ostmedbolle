@@ -268,34 +268,6 @@ const newcomer = async (browser, viewport) => {
   return { context, page };
 };
 
-async function oldTab(browser) {
-  for (const id of ['slange', 'ost', 'vende', 'brud']) {
-    const { context, page } = await newcomer(browser, { width: 1280, height: 860 });
-    await page.evaluate(async id => {
-      const { policy } = await import('/assets/js/core/trusted-types.js');
-      const url = `assets/js/games/views/${id}.js?v=1`;
-      const script = document.createElement('script');
-      script.src = policy ? policy.createScriptURL(url) : url;
-      await new Promise((resolve, reject) => {
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.append(script);
-      });
-      window.beforeReload = true;
-    }, id);
-    const loaded = page.waitForEvent('load', { timeout: 15000 }).then(
-      () => true,
-      () => false,
-    );
-    await page.evaluate(id => void window.bmoSpil[id]({}), id).catch(() => {});
-    check(
-      `${id} reloads a page that was open before the change`,
-      (await loaded) && !(await page.evaluate(() => window.beforeReload)),
-    );
-    await context.close();
-  }
-}
-
 async function resizedWhileStarting(browser) {
   const { context, page } = await newcomer(browser, { width: 700, height: 900 });
   await page.route('**/api/score.php', async route => {
@@ -365,10 +337,7 @@ try {
     console.log(`${name}:`);
     for (const id of (process.env.GAMES || 'fang,slange,ost,vende,brud').split(','))
       await playGame(page, id, false, name === 'chromium' ? 'KRO' : 'SAF');
-    if (name === 'chromium') {
-      await oldTab(browser);
-      await resizedWhileStarting(browser);
-    }
+    if (name === 'chromium') await resizedWhileStarting(browser);
     if (name === 'webkit') {
       await playGame(page, 'fang', true, 'TOF');
       await playGame(page, 'brud', true, 'TOB');

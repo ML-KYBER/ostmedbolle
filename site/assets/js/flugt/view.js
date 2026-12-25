@@ -1,9 +1,11 @@
-import { ASSET_VERSION } from '../core/config.js';
-import { hintEl, root } from '../core/dom.js';
+import { ASSET_VERSION, reducedMotion } from '../core/config.js';
+import { ctx, hintEl, root } from '../core/dom.js';
+import { sound } from '../core/sound.js';
 import { state } from '../core/state.js';
 import { storage } from '../core/utils.js';
+import { stage } from '../games/stage.js';
 import { wornHat } from '../kiosk/hats.js';
-import { scoreApi } from '../scores/leaderboard.js';
+import { scoreApi } from '../scores/api.js';
 import { runnerAt } from './actors.js';
 import { aim, camera, fitCamera, settleShake } from './camera.js';
 import { createControls } from './controls.js';
@@ -35,7 +37,7 @@ const freshPlay = () => ({
   leaveFrom: null,
 });
 
-const createPlay = (kit, hud) => {
+const createPlay = hud => {
   const squash = { kind: '', amount: 0, t: 1 };
   return {
     ...freshPlay(),
@@ -44,8 +46,8 @@ const createPlay = (kit, hud) => {
     arriveAt: -1,
     hat: wornHat(),
     hud,
-    sound: kit.snd,
-    still: kit.still,
+    sound,
+    still: reducedMotion,
     geysers: [],
     pose: { phase: 0, roll: 0, air: 'hop-op', flame: 0 },
     squash,
@@ -78,20 +80,20 @@ const fetchBestToday = async () => {
   return top && top.s > 0 ? { score: top.s, name: String(top.n || '') } : null;
 };
 
-export function createFlugtView(kit, sim) {
+function createView() {
   loadStylesheet();
   const hud = createHud();
-  const play = createPlay(kit, hud);
+  const play = createPlay(hud);
   const stats = { far: -99, ahead: 0, shake: 0, pixels: 0, flights: 0, zoneName: false };
-  const frame = createFrame(kit, sim, play, stats);
+  const frame = createFrame(play, stats);
   const leaving = () => play.leaveAt >= 0;
-  const controls = createControls(kit.input, leaving);
+  const controls = createControls(leaving);
 
   const measureHud = () => {
     camera.hudBottom = hud.measure() || camera.hudBottom;
   };
   const fit = () => {
-    fitCamera(kit.W, kit.H);
+    fitCamera(stage.width, stage.height);
     if (play.game) aim(play.game.speed);
     frame.forgetLight();
     measureHud();
@@ -114,8 +116,8 @@ export function createFlugtView(kit, sim) {
     Object.assign(play, freshPlay(), { game, hat: wornHat(), best: +storage.get(RECORD) || 0 });
     hud.hint(hintEl.hidden ? '' : 'jump');
     const resized =
-      Math.round(kit.W) !== Math.round(camera.width) ||
-      Math.round(kit.H) !== Math.round(camera.height);
+      Math.round(stage.width) !== Math.round(camera.width) ||
+      Math.round(stage.height) !== Math.round(camera.height);
     if (resized) fit();
     measureHud();
     frame.forgetLight();
@@ -149,7 +151,7 @@ export function createFlugtView(kit, sim) {
 
   const draw = () => {
     if (state.paused) controls.letGo();
-    frame.draw();
+    frame.draw(ctx);
   };
 
   const effect = (name, ...args) => {
@@ -161,17 +163,17 @@ export function createFlugtView(kit, sim) {
       play.arriveAt = -1;
       return Promise.resolve();
     }
-    play.arriveAt = kit.now;
+    play.arriveAt = state.now;
     return wait(ARRIVE_TIME);
   };
 
   const leave = () => {
     if (hud.hinting) hud.hint('');
     if (play.still) return Promise.resolve();
-    const at = runnerAt(play.game, lagOf(kit, play.game));
+    const at = runnerAt(play.game, lagOf(play.game));
     play.leaveFrom = { x: at.x, y: Math.max(0, at.y), camera: camera.x };
-    play.leaveAt = kit.now;
-    kit.snd.whoosh();
+    play.leaveAt = state.now;
+    sound.whoosh();
     return wait(LEAVE_TIME);
   };
 
@@ -196,3 +198,5 @@ export function createFlugtView(kit, sim) {
     leave,
   };
 }
+
+export const gameView = createView();

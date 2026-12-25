@@ -1,5 +1,6 @@
 import { disco, state } from '../core/state.js';
-import { ASSET_VERSION, DISCO_SECONDS, reducedMotion } from '../core/config.js';
+import { ASSET_VERSION, reducedMotion } from '../core/config.js';
+import { DISCO_SECONDS } from './settings.js';
 import { clamp } from '../core/utils.js';
 import { createLights } from './lights.js';
 import { createFloor } from './floor.js';
@@ -46,23 +47,23 @@ const sizeCanvas = (canvas, width, height, ratio) => {
 };
 
 function createScene() {
-  const root = document.documentElement,
-    section = document.querySelector('section.gade'),
-    find = selector => section.querySelector(selector),
-    sky = find('.gade-himmel'),
-    skyline = find('.gade-skyline'),
-    strip = find('.gade-strip'),
-    ground = find('.gade-jord');
+  const root = document.documentElement;
+  const section = document.querySelector('section.gade');
+  const find = selector => section.querySelector(selector);
+  const sky = find('.gade-himmel');
+  const skyline = find('.gade-skyline');
+  const strip = find('.gade-strip');
+  const ground = find('.gade-jord');
 
-  const evening = layer('i', 'disko-aften'),
-    haze = layer('i', 'disko-dis'),
-    city = skyline.cloneNode(true),
-    air = layer('canvas', 'disko-luft'),
-    tiles = layer('canvas', 'disko-gulv'),
-    veil = layer('i', 'disko-slor'),
-    glow = layer('canvas', 'disko-lys'),
-    top = layer('canvas', 'disko-top'),
-    layers = [evening, haze, city, air, tiles, veil, glow, top];
+  const evening = layer('i', 'disko-aften');
+  const haze = layer('i', 'disko-dis');
+  const city = skyline.cloneNode(true);
+  const air = layer('canvas', 'disko-luft');
+  const tiles = layer('canvas', 'disko-gulv');
+  const veil = layer('i', 'disko-slor');
+  const glow = layer('canvas', 'disko-lys');
+  const top = layer('canvas', 'disko-top');
+  const layers = [evening, haze, city, air, tiles, veil, glow, top];
 
   city.classList.add('disko-by');
   sky.prepend(evening);
@@ -84,18 +85,18 @@ function createScene() {
     walkerX: 0,
     speakers: null,
   };
-  const lights = createLights(view, air.getContext('2d'), glow.getContext('2d', { alpha: false })),
-    floor = createFloor(view, tiles.getContext('2d')),
-    ball = createBall(view, top.getContext('2d')),
-    confetti = createConfetti(view, top.getContext('2d')),
-    shades = createShades(sky),
-    dancers = reducedMotion ? null : createDancers(section, view, shades.list);
+  const lights = createLights(view, air.getContext('2d'), glow.getContext('2d', { alpha: false }));
+  const floor = createFloor(view, tiles.getContext('2d'));
+  const ball = createBall(view, top.getContext('2d'));
+  const confetti = createConfetti(view, top.getContext('2d'));
+  const shades = createShades(sky);
+  const dancers = reducedMotion ? null : createDancers(section, view, shades.list);
   let lastTime = 0;
 
   const fit = () => {
-    const box = section.getBoundingClientRect(),
-      walker = find('.bollenaut').getBoundingClientRect(),
-      speakers = find('.h-tek').getBoundingClientRect();
+    const box = section.getBoundingClientRect();
+    const walker = find('.bollenaut').getBoundingClientRect();
+    const speakers = find('.h-tek').getBoundingClientRect();
     view.width = section.clientWidth;
     view.height = section.clientHeight;
     view.scroll = strip.scrollLeft;
@@ -126,8 +127,8 @@ function createScene() {
   return {
     fit,
     update() {
-      const dt = Math.min(0.05, Math.max(0, disco.t - lastTime)),
-        dim = span(0, 0.75, DISCO_SECONDS, 1);
+      const dt = Math.min(0.05, Math.max(0, disco.t - lastTime));
+      const dim = span(0, 0.75, DISCO_SECONDS, 1);
       lastTime = disco.t;
       view.night = clamp(view.night + (root.classList.contains('dark') ? dt : -dt) / 1.2, 0, 1);
       view.pace.light = span(0.45, 0.7, DISCO_SECONDS - 0.4, 0.6);

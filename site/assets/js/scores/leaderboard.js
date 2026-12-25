@@ -1,4 +1,3 @@
-import { SCORE_API } from '../core/config.js';
 import { state } from '../core/state.js';
 import {
   boardList,
@@ -9,32 +8,17 @@ import {
   scoreForm,
 } from '../core/dom.js';
 import { submitRun } from '../games/run.js';
+import { scoreApi } from './api.js';
 import { keepNameCharacters, sameName, typedName, validName } from './name-rules.js';
 import { makeKey, rememberName, showKey, storedKey } from './name-key.js';
 import { NAME_TEXT, renderNameTools, setupNameTools } from './name-tools.js';
 
 export const board = { tab: 'day', data: null, err: false, mine: null };
 
-export async function scoreApi(body, keepalive = false) {
-  const response = await fetch(
-    body ? SCORE_API : `${SCORE_API}?g=${state.gameId}`,
-    body
-      ? {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-          keepalive,
-        }
-      : { cache: 'no-store' },
-  );
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(data.error || 'fejl');
-    error.code = data.error;
-    throw error;
-  }
-  return data;
-}
+const emptyText = rows => {
+  if (rows) return 'Ingen på listen endnu. Bliv den første.';
+  return board.err ? 'Listen kunne ikke hentes.' : 'Henter listen...';
+};
 
 function renderBoard() {
   boardTabs.forEach(tab =>
@@ -45,11 +29,7 @@ function renderBoard() {
   if (!rows || !rows.length) {
     const li = document.createElement('li');
     li.className = 'empty';
-    li.textContent = rows
-      ? 'Ingen på listen endnu. Bliv den første.'
-      : board.err
-        ? 'Listen kunne ikke hentes.'
-        : 'Henter listen...';
+    li.textContent = emptyText(rows);
     boardList.append(li);
     return;
   }
@@ -99,6 +79,28 @@ const CANNOT_SAVE = [
   'version',
 ];
 
+const NAME_PROBLEMS = {
+  optaget: NAME_TEXT.taken,
+  name: NAME_TEXT.refused,
+  graense: NAME_TEXT.limit,
+  kode: NAME_TEXT.code,
+};
+
+const SAVE_PROBLEMS = {
+  rate: NAME_TEXT.rate,
+  score: 'Den score tror serveren ikke på.',
+  hurtig: 'Den score tror serveren ikke på.',
+  pause: 'Den score tror serveren ikke på.',
+  token: 'Spillet er for gammelt til listen. Spil igen.',
+  offline: 'Spillet startede uden forbindelse, så scoren kan ikke gemmes.',
+  sen: 'Forbindelsen var for langsom til listen. Spil igen.',
+  pauser: 'For mange pauser til listen. Spil igen.',
+  lang: 'Spillet blev for langt til listen. Spil igen.',
+  version: 'Spillet er opdateret. Genindlæs siden.',
+};
+
+const NOT_SAVED = 'Scoren kunne ikke gemmes. Prøv igen.';
+
 const showSaved = text => {
   savedMessage.textContent = text;
   savedMessage.hidden = false;
@@ -127,6 +129,48 @@ const nameFailed = text => {
   nameInput.select();
 };
 
+const scoreSaved = (data, run, { name, key, known }) => {
+  const shown = validName(data.navn) ? data.navn : name;
+  rememberName(key, shown);
+  run.token = null;
+  board.mine = { n: shown, s: data.score };
+  board.data = data;
+  board.tab = 'day';
+  scoreForm.hidden = true;
+  if (known) showSaved(data.rank ? `Gemt. Du er nr. ${data.rank} i dag.` : 'Gemt.');
+  else showFirstSave(key, data.rank);
+  renderBoard();
+  renderNameTools();
+};
+
+const scoreRefused = ({ code }) => {
+  if (CANNOT_SAVE.includes(code)) scoreForm.hidden = true;
+  const nameProblem = NAME_PROBLEMS[code];
+  if (nameProblem) return nameFailed(nameProblem);
+  showSaved(SAVE_PROBLEMS[code] || NOT_SAVED);
+};
+
+function submitScore() {
+  const name = typedName(nameInput.value);
+  if (!validName(name)) return nameFailed(NAME_TEXT.format);
+  if (!state.game) return;
+  const run = state.game;
+  const known = storedKey();
+  let key;
+  try {
+    key = known || makeKey();
+  } catch (err) {
+    return showSaved(NOT_SAVED);
+  }
+  saveButton.disabled = true;
+  submitRun(run, name, key)
+    .then(data => scoreSaved(data, run, { name, key, known }))
+    .catch(scoreRefused)
+    .finally(() => {
+      saveButton.disabled = false;
+    });
+}
+
 export function setupLeaderboard() {
   setupNameTools(scoreApi);
   nameInput.addEventListener('input', () => {
@@ -136,59 +180,7 @@ export function setupLeaderboard() {
   });
   scoreForm.addEventListener('submit', e => {
     e.preventDefault();
-    const name = typedName(nameInput.value);
-    if (!validName(name)) return nameFailed(NAME_TEXT.format);
-    if (!state.game) return;
-    const run = state.game;
-    const known = storedKey();
-    let key;
-    try {
-      key = known || makeKey();
-    } catch (err) {
-      return showSaved('Scoren kunne ikke gemmes. Prøv igen.');
-    }
-    saveButton.disabled = true;
-    submitRun(run, name, key)
-      .then(data => {
-        const shown = validName(data.navn) ? data.navn : name;
-        rememberName(key, shown);
-        run.token = null;
-        board.mine = { n: shown, s: data.score };
-        board.data = data;
-        board.tab = 'day';
-        scoreForm.hidden = true;
-        if (known) showSaved(data.rank ? `Gemt. Du er nr. ${data.rank} i dag.` : 'Gemt.');
-        else showFirstSave(key, data.rank);
-        renderBoard();
-        renderNameTools();
-      })
-      .catch(err => {
-        if (CANNOT_SAVE.includes(err.code)) scoreForm.hidden = true;
-        const nameProblem = {
-          optaget: NAME_TEXT.taken,
-          name: NAME_TEXT.refused,
-          graense: NAME_TEXT.limit,
-          kode: NAME_TEXT.code,
-        }[err.code];
-        if (nameProblem) return nameFailed(nameProblem);
-        showSaved(
-          {
-            rate: NAME_TEXT.rate,
-            score: 'Den score tror serveren ikke på.',
-            hurtig: 'Den score tror serveren ikke på.',
-            pause: 'Den score tror serveren ikke på.',
-            token: 'Spillet er for gammelt til listen. Spil igen.',
-            offline: 'Spillet startede uden forbindelse, så scoren kan ikke gemmes.',
-            sen: 'Forbindelsen var for langsom til listen. Spil igen.',
-            pauser: 'For mange pauser til listen. Spil igen.',
-            lang: 'Spillet blev for langt til listen. Spil igen.',
-            version: 'Spillet er opdateret. Genindlæs siden.',
-          }[err.code] || 'Scoren kunne ikke gemmes. Prøv igen.',
-        );
-      })
-      .finally(() => {
-        saveButton.disabled = false;
-      });
+    submitScore();
   });
   boardTabs.forEach(tab =>
     tab.addEventListener('click', () => {

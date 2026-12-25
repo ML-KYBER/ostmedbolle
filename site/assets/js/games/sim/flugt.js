@@ -1,48 +1,19 @@
-import { STEP, cos, sin } from './core.js';
-import {
-  FLY,
-  REACH,
-  RUN,
-  RUNNER,
-  SIZES,
-  ZONES,
-  layLake,
-  layRun,
-  runAir,
-  speedAt,
-  zoneAt,
-} from './flugt-pieces.js';
+import { STEP } from './core.js';
+import { layLake, layRun } from './flugt-pieces.js';
+import { HALF, SHRINK, batAt, clearance, farEnd, lanternAt, reachOf } from './flugt-shapes.js';
+import { FLY, REACH, RUN, RUNNER, SIZES, ZONES, runAir, speedAt, zoneAt } from './flugt-world.js';
 
-export { FLY, REACH, RUN, RUNNER, SIZES, ZONES };
+export { FLY, REACH, RUN, RUNNER, SIZES, ZONES, batAt, lanternAt };
 
 export const INPUTS = { d: 0, e: 0, s: 0, t: 0, u: 0 };
 
-const TAU = 6.283185307179586,
-  HALF = RUNNER.w / 2,
-  NEAR = 0.22,
-  FREEZE = 22,
-  TIP = 0.15,
-  SHRINK = 0.1,
-  TOP_SPEED_TICKS = 120 * 240,
-  BAT_HALF = [(SIZES.bat[0] / 2) * 0.8, (SIZES.bat[1] / 2) * 0.8],
-  LANTERN_HALF = (SIZES.lantern / 2) * 0.8,
-  SLICE_HALF = SIZES.slice / 2,
-  GROWN = [HALF * 1.2 + SLICE_HALF, (RUNNER.h / 2) * 1.2 + SLICE_HALF];
+const NEAR = 0.22;
+const FREEZE = 22;
+const TOP_SPEED_TICKS = 120 * 240;
+const SLICE_HALF = SIZES.slice / 2;
+const GROWN = [HALF * 1.2 + SLICE_HALF, (RUNNER.h / 2) * 1.2 + SLICE_HALF];
 
-export function batAt(item, tick) {
-  const moved = item.t0 < 0 ? 0 : (tick - item.t0) * STEP * item.vx;
-  return {
-    x: item.x - moved,
-    y: item.y + item.amp * sin((TAU * tick * STEP) / item.period + item.phase),
-  };
-}
-
-export function lanternAt(item, tick) {
-  const angle = item.amp * sin((TAU * tick * STEP) / item.period + item.phase);
-  return { x: item.x + item.len * sin(angle), y: item.top - item.len * cos(angle), angle };
-}
-
-function draw(game) {
+function nextRandom(game) {
   game.rng = (game.rng + 0x6d2b79f5) | 0;
   let t = Math.imul(game.rng ^ (game.rng >>> 15), 1 | game.rng);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
@@ -56,50 +27,6 @@ function copy(value) {
   for (const key in value) out[key] = copy(value[key]);
   return out;
 }
-
-function boxGap(game, left, right, bottom, top) {
-  const l = game.x - HALF,
-    r = game.x + HALF,
-    b = game.y,
-    t = game.y + RUNNER.h;
-  if (left < r && right > l && bottom < t && top > b) return -1;
-  const dx = Math.max(left - r, l - right, 0),
-    dy = Math.max(bottom - t, b - top, 0);
-  return Math.sqrt(dx * dx + dy * dy);
-}
-
-function reachOf(item, tick) {
-  if (item.k === 'bat') {
-    const p = batAt(item, tick);
-    return [p.x - BAT_HALF[0], p.x + BAT_HALF[0], p.y];
-  }
-  if (item.k === 'lantern') {
-    const p = lanternAt(item, tick);
-    return [p.x - LANTERN_HALF, p.x + LANTERN_HALF, p.y];
-  }
-  const margin = item.w * SHRINK;
-  return [item.x + margin, item.x + item.w - margin, 0];
-}
-
-function clearance(game, item, edges) {
-  const [left, right, y] = edges;
-  if (item.k === 'rock') return boxGap(game, left, right, -1, item.h * (1 - 2 * SHRINK));
-  if (item.k === 'bat') return boxGap(game, left, right, y - BAT_HALF[1], y + BAT_HALF[1]);
-  if (item.k === 'lantern') return boxGap(game, left, right, y - LANTERN_HALF, y + LANTERN_HALF);
-  return Math.min(
-    boxGap(game, left, right, REACH.floor, item.lo - TIP),
-    boxGap(game, left, right, item.hi + TIP, REACH.roof + 1),
-  );
-}
-
-const farEnd = (item, tick) =>
-  item.k === 'bat'
-    ? batAt(item, tick).x + 1
-    : item.k === 'lantern'
-      ? item.x + item.len + 1
-      : item.k === 'slice'
-        ? item.x + 1
-        : item.x + item.w;
 
 const pitUnder = game => {
   for (const item of game.items)
@@ -141,36 +68,34 @@ function attach(game, emit) {
   };
 
   const lay = () => {
-    const gen = game.gen,
-      metres = gen.at - game.start,
-      zone = zoneAt(metres),
-      ctx = {
-        speed: speedAt(metres),
-        zone,
-        metres,
-        lakes: gen.lakes,
-        last: gen.last,
-        random: () => draw(game),
-      },
-      lake = gen.at >= gen.until,
-      out = lake ? layLake(ctx) : layRun(ctx),
-      base = gen.at + (lake ? 0 : out.lead);
-    for (const item of out.items) {
+    const gen = game.gen;
+    const metres = gen.at - game.start;
+    const lake = gen.at >= gen.until;
+    const piece = (lake ? layLake : layRun)({
+      speed: speedAt(metres),
+      zone: zoneAt(metres),
+      metres,
+      lakes: gen.lakes,
+      last: gen.last,
+      random: () => nextRandom(game),
+    });
+    const base = gen.at + (lake ? 0 : piece.lead);
+    for (const item of piece.items) {
       const placed = { id: game.next++, ...item, x: item.x + base };
       if (item.k !== 'slice' && item.k !== 'pit') placed.close = 9;
       game.queue.push(placed);
     }
     game.queue.sort((a, b) => a.x - b.x);
     if (lake) {
-      game.lakes.push({ x0: base + out.lake.x0, x1: base + out.lake.x1 });
+      game.lakes.push({ x0: base + piece.lake.x0, x1: base + piece.lake.x1 });
       gen.lakes++;
-      gen.until = base + out.len + 150 + draw(game) * 100;
+      gen.until = base + piece.len + 150 + nextRandom(game) * 100;
     }
-    gen.last = out.name;
-    gen.at = base + out.len;
+    gen.last = piece.name;
+    gen.at = base + piece.len;
   };
 
-  const world = () => {
+  const extendCourse = () => {
     while (game.gen.at < game.x + 30) lay();
     while (game.queue.length && game.queue[0].x < game.x + 24) game.items.push(game.queue.shift());
     if (game.tick % 24 === 0) {
@@ -228,90 +153,99 @@ function attach(game, emit) {
     } else if (game.y <= FLY.fondue && game.vy <= 0) crash('fondue');
   };
 
+  const meetSlice = item => {
+    if (item.taken || item.missed) return;
+    if (
+      Math.abs(item.x - game.x) <= GROWN[0] &&
+      Math.abs(item.y - game.y - RUNNER.h / 2) <= GROWN[1]
+    ) {
+      item.taken = true;
+      game.slices++;
+      game.streak++;
+      emit('slice', item.x, item.y, game.streak);
+    } else if (item.x < game.x - GROWN[0]) {
+      item.missed = true;
+      game.streak = 0;
+    }
+  };
+
+  const meetDanger = item => {
+    if (item.close < 0) return;
+    const edges = reachOf(item, game.tick);
+    if (edges[0] - game.x > 3) return;
+    const gap = clearance(game, item, edges);
+    if (gap < 0) return crash(item.k);
+    if (gap < item.close) item.close = gap;
+    if (edges[1] >= game.x - HALF) return;
+    if (item.close < NEAR) {
+      game.slices++;
+      emit('near', game.x, game.y);
+    }
+    item.close = -1;
+  };
+
   const touch = () => {
-    const tick = game.tick;
     for (const item of game.items) {
-      if (item.k === 'bat' && item.t0 < 0 && item.x - game.x < 12) item.t0 = tick;
+      if (item.k === 'bat' && item.t0 < 0 && item.x - game.x < 12) item.t0 = game.tick;
       if (item.k === 'pit' || item.x - game.x > 8) continue;
-      if (item.k === 'slice') {
-        if (item.taken || item.missed) continue;
-        if (
-          Math.abs(item.x - game.x) <= GROWN[0] &&
-          Math.abs(item.y - game.y - RUNNER.h / 2) <= GROWN[1]
-        ) {
-          item.taken = true;
-          game.slices++;
-          game.streak++;
-          emit('slice', item.x, item.y, game.streak);
-        } else if (item.x < game.x - GROWN[0]) {
-          item.missed = true;
-          game.streak = 0;
-        }
-        continue;
-      }
-      if (item.close < 0) continue;
-      const edges = reachOf(item, tick);
-      if (edges[0] - game.x > 3) continue;
-      const gap = clearance(game, item, edges);
-      if (gap < 0) return crash(item.k);
-      if (gap < item.close) item.close = gap;
-      if (edges[1] < game.x - HALF) {
-        if (item.close < NEAR) {
-          game.slices++;
-          emit('near', game.x, game.y);
-        }
-        item.close = -1;
-      }
+      if (item.k === 'slice') meetSlice(item);
+      else meetDanger(item);
+      if (game.over) return;
+    }
+  };
+
+  const sinkAway = () => {
+    game.x += game.fall.vx * 0.2 * STEP;
+    game.y = Math.max(REACH.floor, game.y - 0.9 * STEP);
+  };
+
+  const hitGround = () => {
+    const fall = game.fall;
+    game.y = 0;
+    if (!fall.bounced && game.vy < -2) {
+      game.vy = -game.vy * 0.35;
+      fall.bounced = true;
+      fall.vx *= 0.6;
+    } else {
+      game.vy = 0;
+      fall.vx = Math.max(0, fall.vx - 10 * STEP);
     }
   };
 
   const tumble = () => {
-    const since = game.tick - game.crash.tick,
-      fall = game.fall;
+    const since = game.tick - game.crash.tick;
+    const fall = game.fall;
     if (since <= FREEZE) return;
-    if (fall.sink) {
-      game.x += fall.vx * 0.2 * STEP;
-      game.y = Math.max(REACH.floor, game.y - 0.9 * STEP);
-      return;
-    }
+    if (fall.sink) return sinkAway();
     if (since === FREEZE + 1) game.vy = Math.max(game.vy, 3.5);
     game.x += fall.vx * STEP;
     game.vy = Math.max(-14, game.vy - 40 * STEP);
     game.y += game.vy * STEP;
     const wet = lakeUnder(game) || pitUnder(game);
     if (wet && game.y <= (game.mode === 'fly' ? FLY.fondue : 0)) fall.sink = true;
-    else if (game.y <= 0) {
-      game.y = 0;
-      if (!fall.bounced && game.vy < -2) {
-        game.vy = -game.vy * 0.35;
-        fall.bounced = true;
-        fall.vx *= 0.6;
-      } else {
-        game.vy = 0;
-        fall.vx = Math.max(0, fall.vx - 10 * STEP);
-      }
-    }
+    else if (game.y <= 0) hitGround();
+  };
+
+  const meetLake = () => {
+    const lake = lakeUnder(game);
+    if (!lake) return;
+    game.mode = 'fly';
+    game.grounded = false;
+    game.edge = 0;
+    game.shore = false;
+    game.shoreAt = lake.x1;
+    game.vy = Math.max(game.vy, FLY.geyser);
+    game.buffer = 0;
+    emit('geyser');
   };
 
   const step = () => {
     game.tick++;
     if (game.over) return tumble();
     game.speed = 7 + 7 * Math.min(1, game.tick / TOP_SPEED_TICKS);
-    world();
+    extendCourse();
     game.x += game.speed * STEP;
-    if (game.mode === 'run') {
-      const lake = lakeUnder(game);
-      if (lake) {
-        game.mode = 'fly';
-        game.grounded = false;
-        game.edge = 0;
-        game.shore = false;
-        game.shoreAt = lake.x1;
-        game.vy = Math.max(game.vy, FLY.geyser);
-        game.buffer = 0;
-        emit('geyser');
-      }
-    }
+    if (game.mode === 'run') meetLake();
     if (game.mode === 'run') run();
     else fly();
     if (game.buffer > 0) game.buffer--;

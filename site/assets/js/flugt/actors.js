@@ -1,3 +1,4 @@
+import { batAt, lanternAt } from '../games/sim/flugt.js';
 import { ATLAS } from './atlas.js';
 import { camera, reachAlpha, screenX, screenY } from './camera.js';
 import { drawWarmGlow } from './light.js';
@@ -34,17 +35,17 @@ function drawRock(ctx, item) {
   put(ctx, frame, screenX(centre), screenY(0), Math.max(1, across), 1);
 }
 
-function drawBat(ctx, item, tick, now, sim) {
-  const at = sim.batAt(item, tick);
+function drawBat(ctx, item, tick, now) {
+  const at = batAt(item, tick);
   const alpha = itemAlpha(item, at.x - 0.55, at.x + 0.55);
   if (!alpha) return;
   ctx.globalAlpha = alpha;
   put(ctx, frames[WINGBEAT[Math.floor(now / 70) % 4]], screenX(at.x), screenY(at.y));
 }
 
-function drawLantern(ctx, item, tick, now, sim) {
+function drawLantern(ctx, item, tick) {
   const { u } = camera;
-  const at = sim.lanternAt(item, tick);
+  const at = lanternAt(item, tick);
   const left = Math.min(item.x, at.x) - 0.45;
   const alpha = itemAlpha(item, left, Math.max(item.x, at.x) + 0.45);
   if (!alpha) return;
@@ -78,9 +79,9 @@ function drawSlice(ctx, item, tick, now) {
 
 const DRAWN = { rock: drawRock, bat: drawBat, lantern: drawLantern, slice: drawSlice };
 
-export function drawItems(ctx, game, tick, now, sim) {
+export function drawItems(ctx, game, tick, now) {
   if (!game) return;
-  for (const item of game.items) DRAWN[item.k]?.(ctx, item, tick, now, sim);
+  for (const item of game.items) DRAWN[item.k]?.(ctx, item, tick, now);
   ctx.globalAlpha = 1;
 }
 

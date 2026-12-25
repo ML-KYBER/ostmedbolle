@@ -1,18 +1,20 @@
+import { queueInput } from '../games/run.js';
+
 const JUMP_KEYS = [' ', 'ArrowUp', 'w'];
 const DIVE_KEYS = ['ArrowDown', 's'];
 const SWIPE = 26;
 
-export const createControls = (input, leaving) => {
+export const createControls = leaving => {
   const pointers = new Set();
   const keys = new Set();
   const swipes = new Map();
   let diver = null;
 
   const press = () => {
-    if (!leaving()) input('d');
+    if (!leaving()) queueInput('d');
   };
   const release = () => {
-    if (!pointers.size && !keys.size) input('e');
+    if (!pointers.size && !keys.size) queueInput('e');
   };
   const letGo = () => {
     pointers.clear();
@@ -35,18 +37,18 @@ export const createControls = (input, leaving) => {
       const from = swipes.get(pointerId);
       if (from === undefined || diver !== null || clientY - from < SWIPE) return;
       diver = pointerId;
-      input('s');
+      queueInput('s');
     },
     up({ pointerId }) {
       swipes.delete(pointerId);
       if (diver === pointerId) {
         diver = null;
-        input('t');
+        queueInput('t');
       }
       if (pointers.delete(pointerId)) release();
     },
     key(key, down) {
-      if (DIVE_KEYS.includes(key)) input(down ? 's' : 't');
+      if (DIVE_KEYS.includes(key)) queueInput(down ? 's' : 't');
       if (!JUMP_KEYS.includes(key)) return;
       if (down) {
         keys.add(key);

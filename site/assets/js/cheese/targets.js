@@ -16,14 +16,14 @@ export const TIERS = [
   { id: 'vildt', name: 'Vildt', factor: 10, share: 0.9 },
 ];
 
-export const HISTORY_SIZE = 20;
-export const MIN_HISTORY = 5;
+const HISTORY_SIZE = 20;
+const MIN_HISTORY = 5;
 export const MAX_STAKE = 20;
 export const START_STAKE = 5;
 
 const key = id => `bmo-${id}-seneste`;
 
-export function recentScores(id) {
+function recentScores(id) {
   try {
     const list = JSON.parse(storage.get(key(id)));
     if (!Array.isArray(list)) return [];

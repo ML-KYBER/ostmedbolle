@@ -47,8 +47,8 @@ export function create({ seed }, emit = () => {}) {
   };
 
   const dealRound = () => {
-    const [pairs, seconds] = ROUNDS[game.round],
-      motifs = shuffle([...Array(MOTIF_COUNT).keys()]).slice(0, pairs);
+    const [pairs, seconds] = ROUNDS[game.round];
+    const motifs = shuffle([...Array(MOTIF_COUNT).keys()]).slice(0, pairs);
     game.cards = shuffle([...motifs, ...motifs]).map(motif => ({ m: motif, up: false, ok: false }));
     game.left = pairs;
     game.time = seconds;

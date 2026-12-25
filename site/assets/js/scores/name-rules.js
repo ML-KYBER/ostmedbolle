@@ -1,11 +1,11 @@
-export const NAME_MIN = 3;
-export const NAME_MAX = 12;
+const NAME_MIN = 3;
+const NAME_MAX = 12;
 
 const LETTERS = 'A-Za-z0-9ÆØÅÄÖÜÉæøåäöüé';
 const SHAPE = new RegExp(`^[${LETTERS}]+(?:[ -][${LETTERS}]+)?$`);
 const LOOKALIKES = { 0: 'o', 1: 'l', i: 'l', 5: 's' };
 
-export const normalizeName = value => String(value).normalize('NFKC');
+const normalizeName = value => String(value).normalize('NFKC');
 
 export function validName(value) {
   if (typeof value !== 'string') return false;

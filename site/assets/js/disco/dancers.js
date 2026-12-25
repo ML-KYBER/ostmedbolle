@@ -1,14 +1,14 @@
 import { disco } from '../core/state.js';
-import { DISCO_SECONDS } from '../core/config.js';
+import { DISCO_SECONDS } from './settings.js';
 import { clamp } from '../core/utils.js';
 
 const HALVES = DISCO_SECONDS * 4;
 
 const onTheBeat = pose =>
   Array.from({ length: HALVES + 1 }, (_, half) => {
-    const down = half % 2 === 0,
-      side = (half >> 1) % 2 ? 1 : -1,
-      force = clamp((half - 1) / 3, 0, 1) * clamp((HALVES - 2 - half) / 3, 0, 1);
+    const down = half % 2 === 0;
+    const side = (half >> 1) % 2 ? 1 : -1;
+    const force = clamp((half - 1) / 3, 0, 1) * clamp((HALVES - 2 - half) / 3, 0, 1);
     return {
       offset: half / HALVES,
       easing: down ? 'cubic-bezier(.2,.7,.4,1)' : 'cubic-bezier(.6,0,.8,.3)',
@@ -44,24 +44,24 @@ const MOVES = {
 };
 
 export function createDancers(section, view, orbs) {
-  const all = selector => [...section.querySelectorAll(selector)],
-    running = new Map(),
-    cast = [
-      ...all('.bollenaut').map(el => [el, 'walker', true]),
-      ...all('.bollenaut .krop').map(el => [el, 'body', true]),
-      ...all('.bollenaut .ben.v').map(el => [el, 'leftLeg', true]),
-      ...all('.bollenaut .ben.h').map(el => [el, 'rightLeg', true]),
-      ...orbs.map(el => [el, 'orb', true]),
-      ...[...document.querySelectorAll('.logo .fan')].map(el => [el, 'tag', true]),
-      ...all('.lulu > svg, .park-ven > svg, .by-figurer svg').map(el => [el, 'figure']),
-      ...all('.vogter > svg').map(el => [el, 'guard']),
-      ...all('.gade-pynt .pynt').map(el => [el, el.matches('.lygte, .gran') ? 'prop' : 'hop']),
-      ...all('.due svg').map(el => [el, 'hop']),
-      ...all('.univers-kort > li:not(.park, .skygge, .afgrund)').map((el, i) => [
-        el,
-        i % 2 ? 'offbeat' : 'house',
-      ]),
-    ].map(([el, move, always]) => ({ el, move, always, left: 0, right: 0 }));
+  const all = selector => [...section.querySelectorAll(selector)];
+  const running = new Map();
+  const cast = [
+    ...all('.bollenaut').map(el => [el, 'walker', true]),
+    ...all('.bollenaut .krop').map(el => [el, 'body', true]),
+    ...all('.bollenaut .ben.v').map(el => [el, 'leftLeg', true]),
+    ...all('.bollenaut .ben.h').map(el => [el, 'rightLeg', true]),
+    ...orbs.map(el => [el, 'orb', true]),
+    ...[...document.querySelectorAll('.logo .fan')].map(el => [el, 'tag', true]),
+    ...all('.lulu > svg, .park-ven > svg, .by-figurer svg').map(el => [el, 'figure']),
+    ...all('.vogter > svg').map(el => [el, 'guard']),
+    ...all('.gade-pynt .pynt').map(el => [el, el.matches('.lygte, .gran') ? 'prop' : 'hop']),
+    ...all('.due svg').map(el => [el, 'hop']),
+    ...all('.univers-kort > li:not(.park, .skygge, .afgrund)').map((el, i) => [
+      el,
+      i % 2 ? 'offbeat' : 'house',
+    ]),
+  ].map(([el, move, always]) => ({ el, move, always, left: 0, right: 0 }));
 
   const dance = ({ el, move }) => {
     if (running.has(el)) return;

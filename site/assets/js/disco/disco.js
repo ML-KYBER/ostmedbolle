@@ -2,13 +2,14 @@ import { hero, root, songAudio, themeMeta } from '../core/dom.js';
 import { disco, state } from '../core/state.js';
 import { clamp, toRgba } from '../core/utils.js';
 import { sound } from '../core/sound.js';
-import { DISCO_COLORS, DISCO_SECONDS, reducedMotion } from '../core/config.js';
+import { reducedMotion } from '../core/config.js';
+import { DISCO_COLORS, DISCO_SECONDS } from './settings.js';
 import { track } from '../privacy/consent.js';
 
 const NO_DISCO = ['jagt', 'kort', 'velkomst', 'in-space'];
 
-let loading = null,
-  scene = null;
+let loading = null;
+let scene = null;
 
 export const warmDisco = () =>
   (loading ||= import('./scene.js')
@@ -70,9 +71,9 @@ export function stopDisco() {
 export function updateDisco(t) {
   const seconds = (t - disco.t0) / 1000;
   if (seconds >= DISCO_SECONDS || root.classList.contains('jagt')) return stopDisco();
-  const beat = Math.max(0, seconds) / 0.5,
-    beatIndex = Math.floor(beat),
-    ending = seconds >= DISCO_SECONDS - 0.5;
+  const beat = Math.max(0, seconds) / 0.5;
+  const beatIndex = Math.floor(beat);
+  const ending = seconds >= DISCO_SECONDS - 0.5;
   disco.t = Math.max(0, seconds);
   disco.beat = beat;
   disco.env = scene.update();
@@ -92,9 +93,9 @@ function lightLogo(beatIndex, ending) {
 }
 
 function danceLogo() {
-  const fade = clamp(Math.min(disco.t, DISCO_SECONDS - disco.t) / 0.5, 0, 1),
-    swing = Math.sin(Math.PI * disco.beat) * 9 * fade,
-    pulse = (1 - (disco.beat % 1)) ** 3 * fade;
+  const fade = clamp(Math.min(disco.t, DISCO_SECONDS - disco.t) / 0.5, 0, 1);
+  const swing = Math.sin(Math.PI * disco.beat) * 9 * fade;
+  const pulse = (1 - (disco.beat % 1)) ** 3 * fade;
   for (const el of [hero.img, hero.ring]) {
     el.style.rotate = `${swing.toFixed(2)}deg`;
     el.style.scale = (1 + 0.05 * pulse).toFixed(4);

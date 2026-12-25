@@ -1,28 +1,12 @@
 import { cheeseBank } from '../cheese/bank.js';
+import { make, makeSymbol } from '../core/elements.js';
 import { goalLine, nextHat, ownedHats } from './hats.js';
 
-const SVG = 'http://www.w3.org/2000/svg';
 const READ_MS = 4200;
 const RETRY_MS = 700;
 
-const make = (tag, className, text) => {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
-};
-
-const picture = (href, viewBox, className, place = {}) => {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', viewBox);
-  svg.setAttribute('class', className);
-  svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS(SVG, 'use');
-  use.setAttribute('href', href);
-  for (const [name, value] of Object.entries(place)) use.setAttribute(name, value);
-  svg.append(use);
-  return svg;
-};
+const picture = (href, viewBox, className, place) =>
+  makeSymbol(href, { viewBox, class: className, 'aria-hidden': 'true' }, place);
 
 const named = hat => (hat.id === 'krone' ? 'kronen' : `en ${hat.name.toLowerCase()}`);
 const within = (hat, bank) => (hat && bank >= hat.price ? hat : null);

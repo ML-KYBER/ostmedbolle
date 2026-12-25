@@ -1,5 +1,6 @@
 import { storage } from '../core/utils.js';
 import { cheeseBank, spendCheese } from '../cheese/bank.js';
+import { cheeses } from '../cheese/words.js';
 
 export const HATS = [
   { id: 'fest', name: 'Festhat', price: 10 },
@@ -57,8 +58,6 @@ export const nextHat = () => {
   const owned = readOwned();
   return HATS.find(hat => !owned.includes(hat.id)) || null;
 };
-
-export const cheeses = count => `${count} ${count === 1 ? 'ost' : 'oste'}`;
 
 export const goalLine = bank => {
   const hat = nextHat();

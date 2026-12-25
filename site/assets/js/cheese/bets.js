@@ -1,6 +1,7 @@
 import { gameButtons, gameOverEl, gamePanel, pauseMenu } from '../core/dom.js';
 import { addCheese, cheeseBank, spendCheese } from './bank.js';
 import { BET_GAMES, MAX_STAKE, TIERS, rememberScore, stakeLimit, targetsFor } from './targets.js';
+import { cheeses } from './words.js';
 
 const WAIT = 10000;
 
@@ -10,8 +11,6 @@ let starting = false;
 let resultLine = null;
 let pauseLine = null;
 let cave = null;
-
-const cheeses = count => `${count} ${count === 1 ? 'ost' : 'oste'}`;
 
 const makeLine = (className, parent, before) => {
   const line = document.createElement('p');

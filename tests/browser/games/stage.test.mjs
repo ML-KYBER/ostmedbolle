@@ -322,7 +322,7 @@ async function livesChecks(page, label) {
 }
 
 async function lostLifeCheck(page, label) {
-  await page.evaluate(() => import('/assets/js/games/session.js').then(m => m.setLives(2)));
+  await page.evaluate(() => import('/assets/js/games/hud.js').then(m => m.setLives(2)));
   await page.waitForTimeout(450);
   const lost = await page.evaluate(() => {
     const el = document.querySelector('.lives i.lost'),
@@ -336,7 +336,7 @@ async function lostLifeCheck(page, label) {
     !!lost && lost.opacity <= 0.6 && lost.line === 'dashed' && lost.plate === 'rgba(0, 0, 0, 0)',
     JSON.stringify(lost),
   );
-  await page.evaluate(() => import('/assets/js/games/session.js').then(m => m.setLives(3)));
+  await page.evaluate(() => import('/assets/js/games/hud.js').then(m => m.setLives(3)));
 }
 
 async function shot(page, name) {

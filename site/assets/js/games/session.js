@@ -1,7 +1,6 @@
 import { track } from '../privacy/consent.js';
 import {
   bestEl,
-  comboEl,
   gameOverEl,
   hintEl,
   hud,
@@ -25,28 +24,15 @@ import { lastName } from '../scores/name-key.js';
 import { resetNameTools } from '../scores/name-tools.js';
 import { advanceRun, beginRun, createRun, dropRun, pauseRun } from './run.js';
 import { stopDisco } from '../disco/disco.js';
-import { GAME_TEXTS, finePointer } from '../core/config.js';
+import { finePointer } from '../core/config.js';
+import { GAME_TEXTS } from './texts.js';
 import { trustedHTML } from '../core/trusted-types.js';
 import { storage } from '../core/utils.js';
 import { giveFocus } from '../core/quiet-focus.js';
+import { setLives, updateCombo } from './hud.js';
 import { openStage, stage, stageTop } from './stage.js';
 
-export function setLives(count) {
-  const slots = Math.max(3, count);
-  while (livesEl.children.length < slots) livesEl.append(document.createElement('i'));
-  while (livesEl.children.length > slots) livesEl.lastElementChild.remove();
-  [...livesEl.children].forEach((el, i) => el.classList.toggle('lost', i >= count));
-  livesEl.setAttribute('aria-label', `${count} liv tilbage`);
-}
-
-export function updateCombo() {
-  comboEl.hidden = !(
-    state.gameId === 'fang' &&
-    state.game &&
-    state.game.game &&
-    state.game.game.streak >= 10
-  );
-}
+const HINT_TOPS = { slange: '27%', brud: '60%' };
 
 export function startGame(id) {
   track(`spil-${id}`);
@@ -58,8 +44,8 @@ export function startGame(id) {
   state.gameModule = loadedGames[id];
   state.mode = 'play';
   state.paused = false;
-  const run = (state.game = createRun(id)),
-    view = state.gameModule;
+  const run = (state.game = createRun(id));
+  const view = state.gameModule;
   stopDisco();
   openStage(!!GAME_TEXTS[id].full);
   for (const [selector, text] of [
@@ -78,7 +64,7 @@ export function startGame(id) {
   setLives(3);
   updateCombo();
   hintEl.innerHTML = trustedHTML(GAME_TEXTS[id].hint);
-  hintEl.style.top = stage.framed ? '' : id === 'slange' ? '27%' : id === 'brud' ? '60%' : '';
+  hintEl.style.top = (!stage.framed && HINT_TOPS[id]) || '';
   hintEl.hidden = true;
   void hintEl.offsetWidth;
   hintEl.hidden = !GAME_TEXTS[id].hint;
@@ -124,12 +110,12 @@ export function gameOver() {
   state.mode = 'over';
   const run = state.game;
   sound.over();
-  const meta = GAME_TEXTS[state.gameId],
-    recordKey = `bmo-${state.gameId}-rekord`;
-  const score = state.game.game.score,
-    best = +storage.get(recordKey) || 0,
-    isRecord = score > best,
-    holds = [];
+  const meta = GAME_TEXTS[state.gameId];
+  const recordKey = `bmo-${state.gameId}-rekord`;
+  const score = state.game.game.score;
+  const best = +storage.get(recordKey) || 0;
+  const isRecord = score > best;
+  const holds = [];
   if (isRecord) storage.set(recordKey, score);
   document.dispatchEvent(
     new CustomEvent('spil:slut', {

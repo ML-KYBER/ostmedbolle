@@ -29,8 +29,7 @@ const failureText = err =>
   ({ kode: NAME_TEXT.code, rate: NAME_TEXT.rate, graense: NAME_TEXT.full })[err && err.code] ||
   NAME_TEXT.failed;
 
-export const recoveredText = count =>
-  `Du har fået ${count} ${count === 1 ? 'navn' : 'navne'} tilbage.`;
+const recoveredText = count => `Du har fået ${count} ${count === 1 ? 'navn' : 'navne'} tilbage.`;
 
 export function createNameTools(config) {
   const {

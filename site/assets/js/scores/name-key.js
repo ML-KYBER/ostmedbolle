@@ -1,7 +1,7 @@
 import { storage } from '../core/utils.js';
 import { foldName, sameName, validName } from './name-rules.js';
 
-export const MAX_NAMES = 3;
+const MAX_NAMES = 3;
 
 const KEY_ITEM = 'bmo-navnekode';
 const NAMES_ITEM = 'bmo-navne';
@@ -29,7 +29,7 @@ export function storedKey() {
   return validKey(key) ? key : null;
 }
 
-export function cleanNames(list) {
+function cleanNames(list) {
   const names = [];
   if (!Array.isArray(list)) return names;
   for (const name of list) {

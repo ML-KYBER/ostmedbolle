@@ -1,13 +1,13 @@
-export const TICKS_PER_SECOND = 240,
-  STEP = 1 / TICKS_PER_SECOND,
-  SIM_VERSION = 1,
-  CHUNK_TICKS = TICKS_PER_SECOND;
+const TICKS_PER_SECOND = 240;
+export const STEP = 1 / TICKS_PER_SECOND;
+export const SIM_VERSION = 1;
+const CHUNK_TICKS = TICKS_PER_SECOND;
 
 export function createRandom(seed) {
-  let a = seed >>> 0;
+  let state = seed >>> 0;
   const next = () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
@@ -18,14 +18,14 @@ export function createRandom(seed) {
 
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-const PI = 3.141592653589793,
-  HALF_PI = PI / 2,
-  TAU = PI * 2,
-  SINE_TERMS = [1, 2, 3, 4, 5, 6, 7, 8].map(n => {
-    let factorial = 1;
-    for (let i = 2; i <= 2 * n + 1; i++) factorial *= i;
-    return (n % 2 ? -1 : 1) / factorial;
-  });
+const PI = 3.141592653589793;
+const HALF_PI = PI / 2;
+export const TAU = PI * 2;
+const SINE_TERMS = [1, 2, 3, 4, 5, 6, 7, 8].map(n => {
+  let factorial = 1;
+  for (let i = 2; i <= 2 * n + 1; i++) factorial *= i;
+  return (n % 2 ? -1 : 1) / factorial;
+});
 
 export function sin(x) {
   let r = x - Math.round(x / TAU) * TAU;
@@ -42,9 +42,9 @@ export const cos = x => sin(x + HALF_PI);
 function atan(z) {
   if (z < 0) return -atan(-z);
   if (z > 1) return HALF_PI - atan(1 / z);
-  const half = z / (1 + Math.sqrt(1 + z * z)),
-    quarter = half / (1 + Math.sqrt(1 + half * half)),
-    q2 = quarter * quarter;
+  const half = z / (1 + Math.sqrt(1 + z * z));
+  const quarter = half / (1 + Math.sqrt(1 + half * half));
+  const q2 = quarter * quarter;
   let sum = 0;
   for (let n = 12; n >= 0; n--) sum = (n % 2 ? -1 : 1) / (2 * n + 1) + q2 * sum;
   return 4 * quarter * sum;
@@ -53,12 +53,13 @@ function atan(z) {
 export function atan2(y, x) {
   if (x > 0) return atan(y / x);
   if (x < 0) return y < 0 ? atan(y / x) - PI : atan(y / x) + PI;
-  return y > 0 ? HALF_PI : y < 0 ? -HALF_PI : 0;
+  if (y > 0) return HALF_PI;
+  return y < 0 ? -HALF_PI : 0;
 }
 
 export const hypot = (x, y) => Math.sqrt(x * x + y * y);
 
-export function decodeEvents(chunks) {
+function decodeEvents(chunks) {
   const events = [];
   let start = 0;
   for (const chunk of chunks) {
@@ -74,7 +75,7 @@ export function decodeEvents(chunks) {
   return { events, end: start };
 }
 
-export function applyInput(game, inputs, event) {
+function applyInput(game, inputs, event) {
   const [, code, ...args] = event;
   if (!Object.hasOwn(inputs, code) || inputs[code] !== args.length) throw new Error('input');
   for (const arg of args)
@@ -83,12 +84,12 @@ export function applyInput(game, inputs, event) {
 }
 
 export function createRecorder(sim, header, emit) {
-  const game = sim.create(header, emit),
-    pending = [];
-  let tick = 0,
-    chunkStart = 0,
-    lastEvent = 0,
-    events = [];
+  const game = sim.create(header, emit);
+  const pending = [];
+  let tick = 0;
+  let chunkStart = 0;
+  let lastEvent = 0;
+  let events = [];
   return {
     game,
     get tick() {
@@ -120,8 +121,8 @@ export function createRecorder(sim, header, emit) {
 }
 
 export function replay(sim, header, chunks) {
-  const { events, end } = decodeEvents(chunks),
-    game = sim.create(header);
+  const { events, end } = decodeEvents(chunks);
+  const game = sim.create(header);
   let next = 0;
   for (let tick = 0; tick < end; tick++) {
     if (game.over) throw new Error('over');

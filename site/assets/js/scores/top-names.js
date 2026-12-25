@@ -1,11 +1,18 @@
-import { scoreApi } from './leaderboard.js';
+import { make } from '../core/elements.js';
+import { scoreApi } from './api.js';
 import { createNameTools } from './name-tools.js';
 
-const make = (tag, className, text) => {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
+const makeCodeField = () => {
+  const field = make('input', 'top-felt');
+  field.id = 'top-kode';
+  field.type = 'text';
+  field.autocomplete = 'off';
+  field.autocapitalize = 'characters';
+  field.setAttribute('autocorrect', 'off');
+  field.spellcheck = false;
+  field.maxLength = 24;
+  field.placeholder = 'ABCD-EFGH-JKLM-NPQR';
+  return field;
 };
 
 export function createTopNames(game, changed) {
@@ -21,15 +28,7 @@ export function createTopNames(game, changed) {
   const summary = make('summary', '', 'Jeg har en navnekode');
   const label = make('label', '', 'Navnekode');
   label.htmlFor = 'top-kode';
-  const field = make('input', 'top-felt');
-  field.id = 'top-kode';
-  field.type = 'text';
-  field.autocomplete = 'off';
-  field.autocapitalize = 'characters';
-  field.setAttribute('autocorrect', 'off');
-  field.spellcheck = false;
-  field.maxLength = 24;
-  field.placeholder = 'ABCD-EFGH-JKLM-NPQR';
+  const field = makeCodeField();
   const fetchButton = make('button', 'btn top-hent', 'Hent mine navne');
   fetchButton.type = 'button';
   const row = make('div', 'top-kode-raekke');

@@ -1,5 +1,6 @@
 import { state } from '../core/state.js';
 import { STEP } from '../games/sim/core.js';
+import { stage } from '../games/stage.js';
 import {
   actorStats,
   drawFlag,
@@ -46,9 +47,9 @@ const drawFlags = (ctx, { best, day }) => {
   if (day && Math.abs(day.score - best) > 1.5) drawFlag(ctx, 'flag-dag', day.score, day.name, true);
 };
 
-export const lagOf = (kit, game) => (game ? Math.min(STEP, kit.lag) : 0);
+export const lagOf = game => (game ? Math.min(STEP, state.game?.acc ?? 0) : 0);
 
-export const createFrame = (kit, sim, play, stats) => {
+export const createFrame = (play, stats) => {
   const { geysers, pose, squash, still } = play;
   const now = { dt: 0, lag: 0, runner: null, leaving: -1, rise: 0, lift: 0 };
   let lastDraw = 0;
@@ -63,8 +64,8 @@ export const createFrame = (kit, sim, play, stats) => {
   };
 
   const passTime = () => {
-    now.dt = state.paused ? 0 : Math.min(0.05, Math.max(0, (kit.now - lastDraw) / 1000));
-    lastDraw = kit.now;
+    now.dt = state.paused ? 0 : Math.min(0.05, Math.max(0, (state.now - lastDraw) / 1000));
+    lastDraw = state.now;
     clock += now.dt * 1000;
   };
 
@@ -74,11 +75,11 @@ export const createFrame = (kit, sim, play, stats) => {
   };
 
   const look = () => {
-    now.lag = lagOf(kit, play.game);
+    now.lag = lagOf(play.game);
     now.runner = runnerAt(play.game, now.lag);
     camera.x = cameraSpot(play);
     shakeAt(clock);
-    now.leaving = play.leaveAt >= 0 ? (kit.now - play.leaveAt) / 1000 : -1;
+    now.leaving = play.leaveAt >= 0 ? (state.now - play.leaveAt) / 1000 : -1;
     now.rise = now.leaving >= 0 ? 40 * now.leaving * now.leaving : 0;
     now.lift = now.leaving >= 0 ? 0.6 * Math.max(0, now.rise - 2) * camera.u : 0;
   };
@@ -92,7 +93,7 @@ export const createFrame = (kit, sim, play, stats) => {
     drawGround(ctx, game, clock, geysers);
     drawGeysers(ctx, geysers);
     drawFlags(ctx, play);
-    drawItems(ctx, game, game ? game.tick + now.lag / STEP : 0, clock, sim);
+    drawItems(ctx, game, game ? game.tick + now.lag / STEP : 0, clock);
   };
 
   const drawLeaving = (ctx, x) => {
@@ -114,7 +115,7 @@ export const createFrame = (kit, sim, play, stats) => {
   const blackness = () => {
     let black = 0;
     if (play.arriveAt >= 0) {
-      const share = (kit.now - play.arriveAt) / ARRIVE_TIME;
+      const share = (state.now - play.arriveAt) / ARRIVE_TIME;
       if (share >= 1) play.arriveAt = -1;
       else black = flicker(share * 0.6);
     }
@@ -139,12 +140,11 @@ export const createFrame = (kit, sim, play, stats) => {
     stats.zoneName = effectStats.zoneName;
   };
 
-  const draw = () => {
-    const { ctx } = kit;
+  const draw = ctx => {
     passTime();
     if (!baked.ready) {
       ctx.fillStyle = BLACK;
-      ctx.fillRect(0, 0, camera.width || kit.W, camera.height || kit.H);
+      ctx.fillRect(0, 0, camera.width || stage.width, camera.height || stage.height);
       return;
     }
     const { game, leaveFrom } = play;

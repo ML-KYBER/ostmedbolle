@@ -1,16 +1,15 @@
+import { state } from '../core/state.js';
 import { SIM_VERSION, STEP, createRecorder } from './sim/core.js';
-import { scoreApi } from '../scores/leaderboard.js';
+import { scoreApi } from '../scores/api.js';
 
-const TOKEN_WAIT = 2500,
-  DRAIN_WAIT = 10000;
+const TOKEN_WAIT = 2500;
+const DRAIN_WAIT = 10000;
 
 const sims = {};
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const codeError = code => Object.assign(new Error(code), { code });
-
-export const simFor = id => sims[id];
 
 export const loadSim = id =>
   sims[id]
@@ -101,7 +100,8 @@ function send(run, flags) {
   pump(run);
 }
 
-export function queueInput(run, code, ...args) {
+export function queueInput(code, ...args) {
+  const run = state.game;
   if (run && run.recorder && !run.over) run.recorder.queue(code, ...args);
 }
 

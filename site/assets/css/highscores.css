@@ -176,6 +176,8 @@
   background: var(--ink);
 }
 .top-tavle {
+  max-width: 36rem;
+  margin-inline: auto;
   text-align: left;
 }
 .top-liste {
@@ -255,10 +257,6 @@
   .top-gm {
     transition: none;
   }
-}
-.top-tavle {
-  max-width: 36rem;
-  margin-inline: auto;
 }
 .top-navne {
   max-width: 36rem;

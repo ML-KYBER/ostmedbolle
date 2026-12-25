@@ -1,24 +1,22 @@
+import { makeSymbol } from '../core/elements.js';
 import { cheeseBank } from './bank.js';
 
-const SVG = 'http://www.w3.org/2000/svg';
 const HOME_WAIT = 12000;
 const MOST_HOPS = 8;
 
-const make = (tag, className, text) => {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
-};
-
-const cheeseIcon = (sprite, className) => {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', '0 0 48 48');
-  svg.setAttribute('class', className);
-  const use = document.createElementNS(SVG, 'use');
-  use.setAttribute('href', `${sprite}#ostskive`);
-  svg.append(use);
-  return svg;
+const jumpPath = (x, y, toX, toY) => {
+  const rise = Math.max(70, Math.abs(toY - y) * 0.35);
+  const topX = (x + toX) / 2 - 14;
+  const topY = Math.min(y, toY) - rise;
+  return [
+    { transform: `translate(${x - 14}px, ${y - 14}px) scale(0.6)`, opacity: 0 },
+    {
+      transform: `translate(${topX}px, ${topY}px) scale(1.15) rotate(180deg)`,
+      opacity: 1,
+      offset: 0.45,
+    },
+    { transform: `translate(${toX}px, ${toY}px) scale(0.75) rotate(360deg)`, opacity: 1 },
+  ];
 };
 
 export function setupCheeseChip({ chip, item, number, sprite, calm, changed }) {
@@ -93,24 +91,15 @@ export function setupCheeseChip({ chip, item, number, sprite, calm, changed }) {
     const share = Math.floor(owed / flying);
     for (let index = 0; index < flying; index++)
       later(() => {
-        const mark = cheeseIcon(sprite, 'by-hop');
+        const mark = makeSymbol(`${sprite}#ostskive`, { viewBox: '0 0 48 48', class: 'by-hop' });
         document.body.append(mark);
         const aim = icon.getBoundingClientRect();
         const toX = aim.left + aim.width / 2 - 14;
         const toY = aim.top + aim.height / 2 - 14;
-        const rise = Math.max(70, Math.abs(toY - y) * 0.35);
-        const move = mark.animate(
-          [
-            { transform: `translate(${x - 14}px, ${y - 14}px) scale(0.6)`, opacity: 0 },
-            {
-              transform: `translate(${(x + toX) / 2 - 14}px, ${Math.min(y, toY) - rise}px) scale(1.15) rotate(180deg)`,
-              opacity: 1,
-              offset: 0.45,
-            },
-            { transform: `translate(${toX}px, ${toY}px) scale(0.75) rotate(360deg)`, opacity: 1 },
-          ],
-          { duration: 680, easing: 'cubic-bezier(.4,0,.3,1)' },
-        );
+        const move = mark.animate(jumpPath(x, y, toX, toY), {
+          duration: 680,
+          easing: 'cubic-bezier(.4,0,.3,1)',
+        });
         hops.add(mark);
         move.onfinish = () => {
           hops.delete(mark);

@@ -1,16 +1,16 @@
 import { ctx, hud, root } from '../core/dom.js';
 import { INK, reducedMotion } from '../core/config.js';
 
-export const STAGE_WIDTH = 960,
-  STAGE_HEIGHT = 720;
+const STAGE_WIDTH = 960;
+const STAGE_HEIGHT = 720;
 
-const SIDE = 32,
-  ABOVE = 16,
-  BELOW = 24,
-  BAND = 64,
-  BEZEL = 12,
-  MAX_FRAME = 1120,
-  CURTAIN_TIME = 600;
+const SIDE = 32;
+const ABOVE = 16;
+const BELOW = 24;
+const BAND = 64;
+const BEZEL = 12;
+const MAX_FRAME = 1120;
+const CURTAIN_TIME = 600;
 
 const roomy = matchMedia('(min-width: 48rem) and (pointer: fine)');
 
@@ -23,14 +23,14 @@ export function fitStage() {
     Object.assign(stage, { x: 0, y: 0, width: innerWidth, height: innerHeight, scale: 1 });
     return;
   }
-  const roomWidth = Math.min(innerWidth - SIDE * 2, MAX_FRAME) - BEZEL * 2,
-    roomHeight = innerHeight - ABOVE - BELOW - BAND - BEZEL,
-    screenWidth = Math.max(320, Math.floor(Math.min(roomWidth, (roomHeight * 4) / 3) / 4) * 4),
-    screenHeight = (screenWidth * 3) / 4,
-    frameWidth = screenWidth + BEZEL * 2,
-    frameHeight = screenHeight + BAND + BEZEL,
-    frameX = Math.round((innerWidth - frameWidth) / 2),
-    frameY = Math.round(ABOVE + Math.max(0, (innerHeight - ABOVE - BELOW - frameHeight) / 2));
+  const roomWidth = Math.min(innerWidth - SIDE * 2, MAX_FRAME) - BEZEL * 2;
+  const roomHeight = innerHeight - ABOVE - BELOW - BAND - BEZEL;
+  const screenWidth = Math.max(320, Math.floor(Math.min(roomWidth, (roomHeight * 4) / 3) / 4) * 4);
+  const screenHeight = (screenWidth * 3) / 4;
+  const frameWidth = screenWidth + BEZEL * 2;
+  const frameHeight = screenHeight + BAND + BEZEL;
+  const frameX = Math.round((innerWidth - frameWidth) / 2);
+  const frameY = Math.round(ABOVE + Math.max(0, (innerHeight - ABOVE - BELOW - frameHeight) / 2));
   Object.assign(stage, {
     x: frameX + BEZEL,
     y: frameY + BAND,
@@ -97,9 +97,9 @@ function shutStage() {
 }
 
 export function drawTable(top) {
-  const left = -8,
-    width = stage.width + 16,
-    bottom = stage.height + 8;
+  const left = -8;
+  const width = stage.width + 16;
+  const bottom = stage.height + 8;
   if (top > bottom) return;
   ctx.save();
   ctx.lineWidth = 2.5;
