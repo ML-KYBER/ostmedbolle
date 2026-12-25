@@ -1,0 +1,21 @@
+{
+  "name": "ostmedbolle",
+  "version": "1.0.0",
+  "description": "ostmedbolle.dk: every bun with cheese in Denmark, on a map and in a small town of its own",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "html-validate": "^11.30.0",
+    "playwright": "^1.64.1",
+    "prettier": "^3.10.3",
+    "stylelint": "^18.3.0",
+    "stylelint-config-standard": "^41.1.0"
+  }
+}

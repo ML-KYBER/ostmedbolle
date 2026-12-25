@@ -49,10 +49,10 @@ const check = (name, passed, info = '') => {
   }
 };
 
-const open = async (browser, options, { greeted = true, dark = false } = {}) => {
+const open = async (browser, options, { greeted = true, dark = false, now = Date.now() } = {}) => {
   const context = await browser.newContext(options);
   await context.addInitScript(
-    ({ greeted, dark }) => {
+    ({ greeted, dark, answered }) => {
       window.__csp = [];
       document.addEventListener('securitypolicyviolation', e =>
         window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
@@ -61,14 +61,14 @@ const open = async (browser, options, { greeted = true, dark = false } = {}) => 
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
       localStorage.setItem('bmo-by', '1');
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
+      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: answered }));
       sessionStorage.setItem('bmo-nyhed-vist', '1');
       if (greeted) localStorage.setItem('bmo-holger-hej', '1');
       localStorage.setItem('bmo-lulu', '1');
       localStorage.setItem('bmo-vogter', '1');
       if (dark) localStorage.setItem('bmo-mode', 'dark');
     },
-    { greeted, dark },
+    { greeted, dark, answered: Number(now) },
   );
   await context.route(/\/api\/(stat|samtykke)\.php/, route =>
     route.fulfill({ status: 204, body: '' }),
@@ -352,7 +352,7 @@ const BOXING_DAY = new Date('2026-12-26T00:00:01+01:00');
 
 const holger = async (browser, label, options, touch, now) => {
   const calendar = now < BOXING_DAY;
-  const { context, page, errors } = await open(browser, options, { greeted: false });
+  const { context, page, errors } = await open(browser, options, { greeted: false, now });
   await page.clock.setFixedTime(now);
   const tipAfterTap = async () => {
     if (!calendar) return dialogue(page);

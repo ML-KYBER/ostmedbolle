@@ -1,0 +1,22 @@
+* text=auto eol=lf
+
+*.avif binary
+*.csv text
+*.glb binary
+*.jpg binary
+*.mp3 binary
+*.mp4 binary
+*.pbf binary
+*.png binary
+*.pmtiles binary
+*.webp binary
+*.woff2 binary
+
+site/assets/three/** linguist-vendored
+site/kort/lib/** linguist-vendored
+studio/public/assets/vendor/** linguist-vendored
+studio/public/assets/map/maplibre* linguist-vendored
+site/kort/steder.js linguist-generated
+site/kort/stil.js linguist-generated
+site/kort/kandidater.js linguist-generated
+site/indeks/data.js linguist-generated
