@@ -100,7 +100,7 @@ input {
   align-items: center;
   justify-content: center;
   gap: 0.9rem 1.2rem;
-  margin-top: 1.4rem;
+  margin-top: 1.2rem;
 }
 .status {
   display: inline-flex;
@@ -179,6 +179,7 @@ input {
   }
 }
 .tape {
+  margin-top: 1.5rem;
   overflow: hidden;
   background: var(--paper);
   border: 2px solid var(--ink);
@@ -235,14 +236,6 @@ input {
 .aendring.ingen {
   font-weight: 400;
   color: var(--ink-soft);
-}
-.skjult {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 .folk-note {
   margin: 0.6rem 0;
@@ -615,9 +608,6 @@ th[aria-sort='descending'] .sort-pil::after {
 .handel-link .aendring {
   font-size: 0.88rem;
 }
-.hero-styr {
-  margin-top: 1.2rem;
-}
 @media (max-width: 43rem) {
   .hero-styr {
     flex-direction: column;
@@ -628,9 +618,6 @@ th[aria-sort='descending'] .sort-pil::after {
     gap: 0.45rem;
     padding-inline: 0.75rem;
   }
-}
-.tape {
-  margin-top: 1.5rem;
 }
 .hero::after {
   background-image: url(../assets/huse/boers.svg?v=2);

@@ -80,6 +80,10 @@
     'DM Sans',
     sans-serif;
   fill: var(--ink-soft, #6b5a4c);
+  paint-order: stroke;
+  stroke: var(--cream, #f9f3e8);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .kurve-linje {
   fill: none;
@@ -242,10 +246,4 @@
   .kurve-knap {
     transition: box-shadow 0.15s;
   }
-}
-.kurve-kvadrant {
-  paint-order: stroke;
-  stroke: var(--cream, #f9f3e8);
-  stroke-width: 4px;
-  stroke-linejoin: round;
 }
