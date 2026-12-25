@@ -1,9 +1,10 @@
+import { clamp } from '../core/utils.js';
+
 const TO_SEA = 'bmo-til-havet';
 
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const ease = t => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
-export function setupWalkOut({ section, strip, walker, link, barrier, layer, town, goal }) {
+export function setupWalkOut({ section, strip, walker, link, barrier, layer, walk, way, goal }) {
   let leaving = false;
   let running = [];
   let frame = 0;
@@ -21,11 +22,11 @@ export function setupWalkOut({ section, strip, walker, link, barrier, layer, tow
 
   const glide = (to, time) =>
     new Promise(resolve => {
-      const from = town.position();
+      const from = walk.at;
       const began = performance.now();
       const step = now => {
         const t = clamp((now - began) / time, 0, 1);
-        town.place(from + (to - from) * ease(t));
+        walk.jumpTo(from + (to - from) * ease(t));
         if (t < 1) frame = requestAnimationFrame(step);
         else resolve();
       };
@@ -86,10 +87,10 @@ export function setupWalkOut({ section, strip, walker, link, barrier, layer, tow
     } catch (error) {}
     section.classList.add('havn-ud');
     const total = section.clientWidth < 700 ? 1300 : 1600;
-    const far = town.position() - town.floor() > 4;
+    const far = walk.at - way.floor > 4;
     const walked = far ? total * 0.42 : 0;
     try {
-      if (far) await glide(town.floor(), walked);
+      if (far) await glide(way.floor, walked);
       await plunge(total - walked);
     } catch (error) {
       return;

@@ -1,112 +1,90 @@
-import { storage } from '../core/utils.js';
+import { clamp } from '../core/utils.js';
+import { CLOSED, createHarbourHint } from './harbour-hint.js';
+import { createHarbourScene } from './harbour-scene.js';
 import { setupWalkOut } from './harbour-walk.js';
 
-const SVG = 'http://www.w3.org/2000/svg';
-const SPRITE = 'assets/kvarter.svg?v=3';
 const DEPTH = 0.6;
+const WIDTH = 1280;
 const END = 960;
 const BOAT = [420, 760];
-const LAMPS = [
-  [534, 772],
-  [628, 772],
-  [722, 772],
-  [796, 760],
-  [858, 760],
-];
-const CLOSED = 'Havnen er lukket, så længe politiet er her.';
 const OPEN = 'Havnen. Sejl ud på Bollehavet';
 const SAID = 4200;
 const FROM_SEA = 'bmo-fra-havet';
 const root = document.documentElement;
 
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const shut = () => root.classList.contains('jagt') || root.classList.contains('snuppet');
 
-const make = (tag, className, text) => {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
-};
-
-const draw = (tag, attributes = {}) => {
-  const el = document.createElementNS(SVG, tag);
-  for (const [name, value] of Object.entries(attributes)) el.setAttribute(name, value);
-  return el;
-};
-
-const lit = () => {
+const comesFromSea = () => {
   try {
-    return JSON.parse(storage.get('bmo-hav')).owned.includes('lygter');
-  } catch (error) {
-    return false;
-  }
-};
-
-const lamps = () => {
-  const group = draw('g', { class: 'havn-lamper' });
-  for (const [x, y] of LAMPS)
-    group.append(
-      draw('path', { d: `M${x},${y}v-34`, class: 'havn-pael' }),
-      draw('circle', { cx: x, cy: y - 40, r: 22, class: 'havn-skaer' }),
-      draw('circle', { cx: x, cy: y - 40, r: 8, class: 'havn-pare' }),
-    );
-  return group;
-};
-
-const flag = name => {
-  try {
-    const value = sessionStorage.getItem(name);
-    sessionStorage.removeItem(name);
+    const value = sessionStorage.getItem(FROM_SEA);
+    sessionStorage.removeItem(FROM_SEA);
     return value === '1';
   } catch (error) {
     return false;
   }
 };
 
-const scene = (viewBox, name) => {
-  const svg = draw('svg', { viewBox });
-  svg.append(draw('use', { href: `${SPRITE}#${name}` }));
-  return svg;
+const plainClick = event =>
+  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+
+const opensHarbour = event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return false;
+  if (event.key !== 'Enter' && event.key !== 'ArrowDown') return false;
+  return !(event.target instanceof Element && event.target.closest('a, button, summary, input'));
 };
 
-export function setupHarbour({ section, strip, walker, calm, blocked, town }) {
+const createVoice = section => {
+  const voice = document.createElement('p');
+  voice.className = 'by-skjult';
+  voice.setAttribute('role', 'status');
+  section.append(voice);
+  return voice;
+};
+
+const createHorizon = ({ strip, link, layer, castle, calm }) => {
+  const horizon = { scroll: 0, scale: 0.5, shown: false };
+  let left = 0;
+  let castleEnd = 0;
+
+  const measure = () => {
+    const origin = strip.getBoundingClientRect().left - strip.scrollLeft;
+    const box = castle.getBoundingClientRect();
+    const edge = box.left - origin;
+    castleEnd = box.right - origin;
+    horizon.scale = layer.offsetWidth / WIDTH;
+    left = clamp(edge - 570 * horizon.scale, -130 * horizon.scale, -50 * horizon.scale);
+    link.style.width = `${Math.max(44, edge - 4).toFixed(0)}px`;
+  };
+  const render = scroll => {
+    horizon.scroll = scroll;
+    const x = calm ? left : left - DEPTH * scroll;
+    const end = x + END * horizon.scale;
+    layer.style.visibility = end > 0 ? '' : 'hidden';
+    if (end > 0) layer.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+    horizon.shown = !calm || castleEnd - scroll >= end;
+    layer.classList.toggle('gemt', !horizon.shown);
+    link.classList.toggle('slumrer', !horizon.shown);
+  };
+  const boat = () => {
+    const art = layer.getBoundingClientRect();
+    const [x, y] = BOAT.map(value => value * horizon.scale);
+    return [art.left + x, art.top + y, x, y];
+  };
+  return Object.assign(horizon, { measure, render, boat });
+};
+
+export function setupHarbour({ section, strip, walker, calm, blocked, walk, way }) {
   const link = strip.querySelector('.havn-vej');
   const back = section.querySelector('.gade-bagby');
   const barrier = section.querySelector('.gade-sperre');
   const castle = section.querySelector('.univers-kort > .borg');
   if (!link || !back || !barrier || !castle) return null;
-  const layer = make('div', 'gade-havn');
-  layer.setAttribute('aria-hidden', 'true');
-  const sweep = make('div', 'havn-fyr');
-  const beam = draw('svg', { viewBox: '-440 -440 880 880' });
-  beam.append(
-    draw('use', { href: `${SPRITE}#havn-lys`, x: -440, y: -440, width: 880, height: 880 }),
-  );
-  sweep.append(beam);
-  const body = make('div', 'havn-krop');
-  const boat = make('div', 'havn-baad');
-  boat.append(scene('0 0 290 290', 'havn-baad'));
-  body.append(make('i', 'havn-glod'), scene('0 0 1280 860', 'havn'), boat);
-  layer.append(sweep, body);
+
+  const { layer, hangLamps } = createHarbourScene();
   back.after(layer);
-
-  const tag = make('div', 'by-vink havn-vink');
-  tag.setAttribute('aria-hidden', 'true');
-  const voice = make('p', 'by-skjult');
-  voice.setAttribute('role', 'status');
-  section.append(voice);
-
-  let left = 0;
-  let scale = 0.5;
-  let castleEnd = 0;
-  let shown = false;
-  let sx = 0;
-  let said = 0;
-
-  const shut = () => root.classList.contains('jagt') || root.classList.contains('snuppet');
-  const atBarrier = () =>
-    calm ? sx <= 4 : town.position() <= town.floor() + walker.offsetWidth * 0.45;
-
+  const voice = createVoice(section);
+  const showHint = createHarbourHint(section, walker);
+  const horizon = createHorizon({ strip, link, layer, castle, calm });
   const out = setupWalkOut({
     section,
     strip,
@@ -114,90 +92,32 @@ export function setupHarbour({ section, strip, walker, calm, blocked, town }) {
     link,
     barrier,
     layer,
-    town,
-    goal: () => {
-      const art = layer.getBoundingClientRect();
-      return [
-        art.left + BOAT[0] * scale,
-        art.top + BOAT[1] * scale,
-        BOAT[0] * scale,
-        BOAT[1] * scale,
-      ];
-    },
+    walk,
+    way,
+    goal: horizon.boat,
   });
+  let said = 0;
 
-  const hint = () => {
-    const closed = shut();
-    const visible = !out.leaving() && !blocked() && (said || (atBarrier() && shown));
-    if (visible && !tag.isConnected) {
-      section.append(tag);
-      void tag.offsetWidth;
-    }
-    tag.classList.toggle('vist', Boolean(visible));
-    if (!visible) return;
-    const key = `${closed}|${matchMedia('(hover: none)').matches}`;
-    if (tag.dataset.key !== key) {
-      tag.dataset.key = key;
-      tag.classList.toggle('lukket', closed);
-      const enter = closed || matchMedia('(hover: none)').matches;
-      tag.replaceChildren(
-        ...(enter ? [] : [make('kbd', 'tast bred', 'Enter')]),
-        make('span', '', closed ? CLOSED : 'Havnen'),
-      );
-    }
-    const view = section.getBoundingClientRect();
-    const man = walker.getBoundingClientRect();
-    const middle = man.left + man.width / 2 - view.left;
-    const x = clamp(middle - tag.offsetWidth / 2, 8, view.width - tag.offsetWidth - 8);
-    tag.style.setProperty('--x', `${x.toFixed(0)}px`);
-    tag.style.setProperty('--y', `${(man.top - view.top - tag.offsetHeight - 10).toFixed(0)}px`);
-    tag.style.setProperty('--hale', `${(middle - x).toFixed(0)}px`);
-    tag.dataset.side = 'is-down';
-  };
-
-  const render = at => {
-    sx = at;
-    const x = calm ? left : left - DEPTH * sx;
-    const end = x + END * scale;
-    layer.style.visibility = end > 0 ? '' : 'hidden';
-    if (end > 0) layer.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
-    shown = !calm || castleEnd - sx >= end;
-    layer.classList.toggle('gemt', !shown);
-    link.classList.toggle('slumrer', !shown);
+  const atBarrier = () =>
+    calm ? horizon.scroll <= 4 : walk.at <= way.floor + walker.offsetWidth * 0.45;
+  const wanted = () => said || (atBarrier() && horizon.shown);
+  const hint = () => showHint(Boolean(!out.leaving() && !blocked() && wanted()), shut());
+  const render = scroll => {
+    horizon.render(scroll);
     hint();
   };
-
-  const measure = () => {
-    const origin = strip.getBoundingClientRect().left - strip.scrollLeft;
-    const box = castle.getBoundingClientRect();
-    const edge = box.left - origin;
-    castleEnd = box.right - origin;
-    scale = layer.offsetWidth / 1280;
-    left = clamp(edge - 570 * scale, -130 * scale, -50 * scale);
-    link.style.width = `${Math.max(44, edge - 4).toFixed(0)}px`;
-  };
-
-  const quay = () => {
-    body.querySelector('.havn-kaj')?.remove();
-    if (!lit()) return;
-    const top = draw('svg', { viewBox: '0 0 1280 860', class: 'havn-kaj' });
-    top.append(lamps());
-    body.append(top);
-  };
-
   const label = () => {
     const closed = shut();
     link.setAttribute('aria-label', closed ? CLOSED : OPEN);
     if (closed) link.setAttribute('aria-disabled', 'true');
-    else link.removeAttribute('aria-disabled');
-    if (!closed) {
+    else {
+      link.removeAttribute('aria-disabled');
       clearTimeout(said);
       said = 0;
       voice.textContent = '';
     }
     hint();
   };
-
   const refuse = () => {
     clearTimeout(said);
     said = setTimeout(() => {
@@ -208,16 +128,13 @@ export function setupHarbour({ section, strip, walker, calm, blocked, town }) {
     hint();
   };
 
-  const plain = event =>
-    event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-
   link.addEventListener('click', event => {
     if (shut()) {
       event.preventDefault();
       return refuse();
     }
     if (blocked() || out.leaving()) return event.preventDefault();
-    if (calm || !plain(event)) return;
+    if (calm || !plainClick(event)) return;
     event.preventDefault();
     out.leave();
     hint();
@@ -225,35 +142,32 @@ export function setupHarbour({ section, strip, walker, calm, blocked, town }) {
   link.addEventListener('auxclick', event => shut() && event.preventDefault());
   link.addEventListener('focus', () => {
     if (!link.matches(':focus-visible') || out.leaving() || blocked()) return;
-    town.walk(town.floor());
+    walk.walkOn(way.floor, true);
   });
   addEventListener(
     'keydown',
     event => {
-      if (out.leaving() || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.key !== 'Enter' && event.key !== 'ArrowDown') return;
-      if (event.target instanceof Element && event.target.closest('a, button, summary, input'))
-        return;
-      if (blocked() || !atBarrier() || !shown) return;
+      if (out.leaving() || !opensHarbour(event)) return;
+      if (blocked() || !atBarrier() || !horizon.shown) return;
       event.preventDefault();
       link.click();
     },
     true,
   );
   new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['class'] });
-  addEventListener('storage', event => event.key === 'bmo-hav' && quay());
+  addEventListener('storage', event => event.key === 'bmo-hav' && hangLamps());
   addEventListener('pageshow', event => {
     if (!event.persisted) return;
     const was = out.settle();
-    if (flag(FROM_SEA) || was) town.place(town.floor());
-    quay();
+    if (comesFromSea() || was) walk.jumpTo(way.floor);
+    hangLamps();
   });
   label();
-  quay();
+  hangLamps();
 
   return {
     render,
-    measure,
-    arrive: () => flag(FROM_SEA) && town.place(town.floor()),
+    measure: horizon.measure,
+    arrive: () => comesFromSea() && walk.jumpTo(way.floor),
   };
 }

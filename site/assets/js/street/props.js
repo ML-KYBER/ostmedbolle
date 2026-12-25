@@ -1,73 +1,91 @@
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+import { clamp } from '../core/utils.js';
 
-export function spreadProps({
-  section,
-  fore,
-  walker,
-  obstacles,
-  anchors,
-  maxScroll,
-  home,
-  calm,
-  friends = [],
-  views = [],
-}) {
-  const props = [...fore.children];
-  const rate = calm ? 0 : 1.35;
-  const view = section.clientWidth;
-  const start = section.getBoundingClientRect().left;
-  const layer = fore.getBoundingClientRect().left;
-  const blocks = obstacles
-    .filter(({ element }) => element)
+const FRONT = 1.35;
+const STEP = 4;
+
+const widened = ([left, right], by) => [left - by, right + by];
+const apart = (at, size, [left, right]) => at + size < left || at > right;
+
+const blockedBands = (obstacles, start, view) =>
+  obstacles
     .map(({ element, room }) => ({ box: element.getBoundingClientRect(), room }))
     .filter(({ box }) => box.width)
     .flatMap(({ box, room }) => {
-      const left = box.left - start;
-      const right = box.right - start;
-      const own = [left - room, right + room];
-      return room ? [own] : [own, [view - right - 16, view - left + 16]];
+      const band = [box.left - start, box.right - start];
+      const mirrored = [view - band[1], view - band[0]];
+      return room ? [widened(band, room)] : [band, widened(mirrored, 16)];
     })
-    .map(([left, right]) => [left - 16, right + 16]);
-  const half = walker.getBoundingClientRect().width / 2 + 8;
-  const reach = rate ? (rate * (anchors[1] - anchors[0])) / 2 : view / 2;
-  const stops = anchors.map((anchor, index) => {
-    const scroll = clamp(anchor, 0, maxScroll);
-    const near = friends
-      .filter(friend => friend.index === index)
-      .map(({ span }) => [span[0] - scroll - 12, span[1] - scroll + 12]);
-    return { slide: rate * scroll, guide: home + anchor - scroll, near };
+    .map(band => widened(band, 16));
+
+const viewsFrom = (way, shift, rate) => {
+  const maxScroll = way.maxScroll - shift;
+  const stops = way.anchors.map((anchor, index) => {
+    const at = anchor - shift;
+    const scroll = clamp(at, 0, maxScroll);
+    const near = way.guests
+      .filter(guest => guest.index === index)
+      .map(({ span }) => [span[0] - shift - scroll - 12, span[1] - shift - scroll + 12]);
+    return { slide: rate * scroll, guide: way.home + at - scroll, near };
   });
-  for (const { scroll, at } of views)
-    stops.push({ slide: rate * scroll, guide: home + at - scroll, near: [] });
-  props.forEach(prop => {
+  const at = way.floor - shift;
+  const scroll = Math.max(0, Math.round(way.scrollAt(way.floor))) - shift;
+  stops.push({ slide: rate * scroll, guide: way.home + at - scroll, near: [] });
+  return stops;
+};
+
+export function placeProps({ section, front, walker, capsule, motto, prev, next }, way, calm) {
+  const props = [...front.children];
+  const rate = calm ? 0 : FRONT;
+  const shift = calm ? 0 : way.added;
+  const view = section.clientWidth;
+  const start = section.getBoundingClientRect().left;
+  const layer = front.getBoundingClientRect().left;
+  const obstacles = [
+    { element: capsule, room: 96 },
+    { element: motto, room: 96 },
+    { element: prev, room: 0 },
+    { element: next, room: 0 },
+  ];
+  const blocks = blockedBands(obstacles, start, view);
+  const half = walker.getBoundingClientRect().width / 2 + 8;
+  const [first, second] = way.anchors;
+  const reach = rate ? (rate * (second - first)) / 2 : view / 2;
+  const views = viewsFrom(way, shift, rate).map(({ slide, guide, near }) => ({
+    slide,
+    bands: [...blocks, [guide - half, guide + half], ...near],
+  }));
+  for (const prop of props) {
     prop.style.removeProperty('--fx');
     prop.style.removeProperty('display');
-  });
+  }
   const spots = props.map(prop => {
     const box = prop.getBoundingClientRect();
     return { base: box.left - layer, size: box.width };
   });
   const taken = [];
+  const free = (x, size) =>
+    taken.every(([left, right]) => x + size + 24 < left || x > right + 24) &&
+    views.every(({ slide, bands }) => {
+      const at = x - slide;
+      return at + size <= 0 || at >= view || bands.every(band => apart(at, size, band));
+    });
+  const roomFor = ({ base, size }) => {
+    for (let distance = 0; distance <= reach; distance += STEP) {
+      const move = [distance, -distance].find(offset => free(base + offset, size));
+      if (move !== undefined) return move;
+    }
+    return null;
+  };
   props.forEach((prop, n) => {
     const { base, size } = spots[n];
-    const free = x =>
-      taken.every(([a, b]) => x + size + 24 < a || x > b + 24) &&
-      stops.every(({ slide, guide, near }) => {
-        const at = x - slide;
-        if (at + size <= 0 || at >= view) return true;
-        const clearBlocks = blocks.every(([left, right]) => at + size < left || at > right);
-        const clearWalker = at + size < guide - half || at > guide + half;
-        const clearFriends = near.every(([left, right]) => at + size < left || at > right);
-        return clearBlocks && clearWalker && clearFriends;
-      });
-    for (let d = 0; d <= reach; d += 4) {
-      const move = [d, -d].find(offset => free(base + offset));
-      if (move === undefined) continue;
-      prop.style.setProperty('--fx', `${move}px`);
-      taken.push([base + move, base + move + size]);
+    const move = roomFor(spots[n]);
+    if (move === null) {
+      prop.style.display = 'none';
       return;
     }
-    prop.style.display = 'none';
+    prop.style.setProperty('--fx', `${move}px`);
+    taken.push([base + move, base + move + size]);
   });
-  fore.classList.add('placeret');
+  const visible = props.some(prop => prop.style.display !== 'none' && !prop.matches('.pullert'));
+  front.classList.toggle('placeret', visible);
 }
