@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/clock.php';
 require_once __DIR__ . '/database.php';
-require_once __DIR__ . '/rate-limit.php';
+require_once __DIR__ . '/visitor.php';
 
 const CONSENT_KEPT_MONTHS = 25;
 const CONSENTS_PER_DAY = 20000;
@@ -25,8 +25,9 @@ function consent_database(): PDO
     );
     $db->exec('CREATE INDEX IF NOT EXISTS samtykke_tid ON samtykke (tid)');
     $db->exec('CREATE INDEX IF NOT EXISTS samtykke_id ON samtykke (id)');
-    $db->exec('CREATE TABLE IF NOT EXISTS rl (ip TEXT NOT NULL, t INTEGER NOT NULL)');
-    $db->exec('CREATE INDEX IF NOT EXISTS rl_ip ON rl (ip, t)');
+    $db->exec(
+        'CREATE TABLE IF NOT EXISTS netvaerk (net TEXT PRIMARY KEY, dag TEXT NOT NULL, antal INTEGER NOT NULL) WITHOUT ROWID',
+    );
     return $db;
 }
 
@@ -37,23 +38,34 @@ function log_consent(string $id, string $choice, int $version): void
     transaction($db, function () use ($db, $id, $choice, $version, $now): void {
         $oldest = (int) strtotime('-' . CONSENT_KEPT_MONTHS . ' months', $now);
         query($db, 'DELETE FROM samtykke WHERE tid < ?', [$oldest]);
-        query($db, 'DELETE FROM rl WHERE t < ?', [$now - DAY]);
-        $codes = network_codes('samtykke', $now);
-        if (!has_room_for_consent($db, $id, $codes, $now)) {
+        $today = date('Y-m-d', $now);
+        $network = network_code('samtykke', $today);
+        query($db, 'DELETE FROM netvaerk WHERE dag <> ?', [$today]);
+        if (!has_room_for_consent($db, $id, $network, $now)) {
             return;
         }
         $sql = 'INSERT INTO samtykke (id, tid, valg, version) VALUES (?, ?, ?, ?)';
         query($db, $sql, [$id, $now, $choice, $version]);
-        query($db, 'INSERT INTO rl (ip, t) VALUES (?, ?)', [$codes[0], $now]);
+        count_consent($db, $network, $today);
     });
 }
 
-/** @param array{string, string} $codes */
-function has_room_for_consent(PDO $db, string $id, array $codes, int $now): bool
+function has_room_for_consent(PDO $db, string $id, string $network, int $now): bool
 {
-    $today = 'SELECT COUNT(*) FROM samtykke WHERE tid > ?';
+    $answers = 'SELECT COUNT(*) FROM samtykke WHERE tid > ?';
     $own = 'SELECT COUNT(*) FROM samtykke WHERE id = ?';
-    return requests_since($db, $codes, $now - DAY) < CONSENTS_PER_NETWORK &&
-        query_int($db, $today, [$now - DAY]) < CONSENTS_PER_DAY &&
+    $sameNetwork = 'SELECT antal FROM netvaerk WHERE net = ?';
+    return query_int($db, $sameNetwork, [$network]) < CONSENTS_PER_NETWORK &&
+        query_int($db, $answers, [$now - DAY]) < CONSENTS_PER_DAY &&
         query_int($db, $own, [$id]) < CONSENTS_PER_VISITOR;
+}
+
+/** Only the day and a count, in no order, so that a network cannot be held up against an answer. */
+function count_consent(PDO $db, string $network, string $today): void
+{
+    query(
+        $db,
+        'INSERT INTO netvaerk (net, dag, antal) VALUES (?, ?, 1) ON CONFLICT (net) DO UPDATE SET antal = antal + 1',
+        [$network, $today],
+    );
 }
