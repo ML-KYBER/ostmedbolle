@@ -20,7 +20,6 @@ In three.js and MapLibre only the import paths are changed, so they load from ou
 | ------------ | ------------------------- | -------------------------- |
 | Caveat Brush | SIL Open Font License 1.1 | `site/assets/`, map glyphs |
 | DM Sans      | SIL Open Font License 1.1 | `site/assets/`             |
-| Epilogue     | SIL Open Font License 1.1 | `site/assets/`             |
 | Noto Sans    | SIL Open Font License 1.1 | map glyphs                 |
 
 ## Data
