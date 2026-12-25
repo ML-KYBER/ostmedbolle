@@ -1,28 +1,10 @@
-const DISTRICTS = [
-  'Nørrebro',
-  'Østerbro',
-  'Indre by',
-  'Frederiksberg',
-  'Amager',
-  'Vesterbro',
-  'Nordvest',
-];
-const COPENHAGEN_CENTRE = { lat: 55.676, lon: 12.568 };
+import { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters } from '../kort/js/places/geography.js';
+
 const COPENHAGEN_RADIUS = 15000;
 export const REST_OF_DENMARK = 'Resten af Danmark';
 export const ABROAD = 'Udlandet';
 const REGION_FOR_SECTOR = { [REST_OF_DENMARK]: 'dk', [ABROAD]: 'verden' };
 const LETTER_FOLDS = { Æ: 'AE', Ø: 'O', Å: 'A', É: 'E', È: 'E', Ê: 'E', Ü: 'U', Ö: 'O', Ä: 'A' };
-
-const distanceInMeters = (from, to) => {
-  const radians = Math.PI / 180,
-    haversine =
-      Math.sin(((to.lat - from.lat) * radians) / 2) ** 2 +
-      Math.cos(from.lat * radians) *
-        Math.cos(to.lat * radians) *
-        Math.sin(((to.lon - from.lon) * radians) / 2) ** 2;
-  return 12742000 * Math.asin(Math.sqrt(haversine));
-};
 
 const regionOf = place => {
   if (DISTRICTS.includes(place.by)) return 'kbh';
@@ -38,7 +20,7 @@ const round = (value, decimals) => {
 
 const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
 
-const median = values => {
+export const median = values => {
   const sorted = [...values].sort((a, b) => a - b),
     n = sorted.length;
   return n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
@@ -85,11 +67,16 @@ const assignSymbols = places => {
   return symbols;
 };
 
+export const compareDates = (a, b) => {
+  if (a < b) return -1;
+  return a > b ? 1 : 0;
+};
+
 const toTicker = (place, symbol) => {
   const series = place.besog
     .filter(visit => visit.pris != null && visit.bmo != null)
     .map(({ dato, pris, bmo }) => ({ dato, pris, bmo }))
-    .sort((a, b) => (a.dato < b.dato ? -1 : a.dato > b.dato ? 1 : 0));
+    .sort((a, b) => compareDates(a.dato, b.dato));
   if (!series.length) return null;
   const latest = series.at(-1),
     previous = series.at(-2),
@@ -118,8 +105,10 @@ const toTicker = (place, symbol) => {
   };
 };
 
-export const sectorOf = ticker =>
-  ticker.region === 'kbh' ? ticker.by : ticker.region === 'dk' ? REST_OF_DENMARK : ABROAD;
+export const sectorOf = ticker => {
+  if (ticker.region === 'kbh') return ticker.by;
+  return ticker.region === 'dk' ? REST_OF_DENMARK : ABROAD;
+};
 
 const buildSectors = tickers => {
   const groups = new Map();
@@ -168,8 +157,10 @@ const buildIndex = (visits, now) => {
       };
     periods.push({ period, ...carried, count: members.length });
     if (period >= last) break;
-    if (half === 2) ((year += 1), (half = 1));
-    else half = 2;
+    if (half === 2) {
+      year += 1;
+      half = 1;
+    } else half = 2;
   }
   return periods;
 };

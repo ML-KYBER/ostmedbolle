@@ -16,22 +16,62 @@ addEventListener('pageshow', e => {
   if (e.persisted) followTheme();
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-  const zero = document.querySelector('.nul'),
-    img = zero.querySelector('img'),
-    address = document.querySelector('.sti');
+const BUNS = 6;
+
+const otherBun = than => {
+  let number;
+  do number = 1 + Math.floor(Math.random() * BUNS);
+  while (number === than);
+  return number;
+};
+
+const showAddress = () => {
+  const address = document.querySelector('.sti');
+  let path = location.pathname;
+  try {
+    path = decodeURIComponent(path);
+  } catch {}
+  address.querySelector('code').textContent = path;
+  address.hidden = false;
+};
+
+const wobble = button =>
+  button.animate(
+    [
+      { transform: 'none' },
+      { transform: 'rotate(-10deg)' },
+      { transform: 'rotate(8deg)' },
+      { transform: 'none' },
+    ],
+    { duration: 400 },
+  ).finished;
+
+// The bun rolls out to the left and another one rolls in from the right.
+const swap = async (button, nextBun) => {
+  const rollOut = button.animate(
+    [{ transform: 'none' }, { transform: 'translateX(-80vw) rotate(-600deg)' }],
+    { duration: 700, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' },
+  );
+  await rollOut.finished;
+  nextBun();
+  const rollIn = button.animate(
+    [{ transform: 'translateX(80vw) rotate(600deg)' }, { transform: 'none' }],
+    { duration: 1000, easing: 'cubic-bezier(.2,.8,.3,1)' },
+  );
+  rollOut.cancel();
+  await rollIn.finished;
+};
+
+const setupBun = () => {
+  const button = document.querySelector('.nul');
+  const image = button.querySelector('img');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const pickOther = than => {
-    let number;
-    do number = 1 + Math.floor(Math.random() * 6);
-    while (number === than);
-    return number;
-  };
-  let bun = pickOther(0),
-    busy = !still.matches;
-  img.src = `/assets/bun-${bun}.svg`;
+  let bun = otherBun(0);
+  let busy = !still.matches;
+  const showBun = () => (image.src = `/assets/bun-${bun}.svg`);
+  showBun();
   if (busy)
-    zero.addEventListener(
+    button.addEventListener(
       'animationend',
       () => {
         busy = false;
@@ -39,42 +79,20 @@ document.addEventListener('DOMContentLoaded', () => {
       { once: true },
     );
 
-  let path = location.pathname;
-  try {
-    path = decodeURIComponent(path);
-  } catch {}
-  address.querySelector('code').textContent = path;
-  address.hidden = false;
-
-  zero.addEventListener('click', async () => {
+  button.addEventListener('click', async () => {
     if (busy) return;
     busy = true;
-    if (still.matches) {
-      await zero.animate(
-        [
-          { transform: 'none' },
-          { transform: 'rotate(-10deg)' },
-          { transform: 'rotate(8deg)' },
-          { transform: 'none' },
-        ],
-        { duration: 400 },
-      ).finished;
-      busy = false;
-      return;
-    }
-    const rollOut = zero.animate(
-      [{ transform: 'none' }, { transform: 'translateX(-80vw) rotate(-600deg)' }],
-      { duration: 700, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' },
-    );
-    await rollOut.finished;
-    bun = pickOther(bun);
-    img.src = `/assets/bun-${bun}.svg`;
-    const rollIn = zero.animate(
-      [{ transform: 'translateX(80vw) rotate(600deg)' }, { transform: 'none' }],
-      { duration: 1000, easing: 'cubic-bezier(.2,.8,.3,1)' },
-    );
-    rollOut.cancel();
-    await rollIn.finished;
+    if (still.matches) await wobble(button);
+    else
+      await swap(button, () => {
+        bun = otherBun(bun);
+        showBun();
+      });
     busy = false;
   });
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupBun();
+  showAddress();
 });

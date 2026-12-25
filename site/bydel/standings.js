@@ -1,3 +1,6 @@
+import { compareDates, median } from '../boersen/market.js';
+import { formatKurs } from './format.js';
+
 const MIN_PLACES = 3;
 const GOOD_SCORE = 4;
 const DISCIPLINES = ['score', 'price', 'count'];
@@ -5,29 +8,21 @@ export const TIERS = ['guld', 'sølv', 'bronze'];
 
 const round1 = value => Math.round(value * 10) / 10;
 const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
-const median = values => {
-  const sorted = [...values].sort((a, b) => a - b),
-    n = sorted.length;
-  return n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
-};
-
 const byScoreThenRecent = (a, b) =>
-  b.score - a.score ||
-  (a.dato < b.dato ? 1 : a.dato > b.dato ? -1 : 0) ||
-  a.navn.localeCompare(b.navn, 'da');
+  b.score - a.score || compareDates(b.dato, a.dato) || a.navn.localeCompare(b.navn, 'da');
 
 export const rankedPlaces = places =>
   places.filter(place => place.score != null).sort(byScoreThenRecent);
 
 export function summarise(group) {
-  const places = group.places,
-    scored = places.filter(place => place.score != null),
-    priced = places.filter(place => place.pris != null),
-    good = scored.filter(place => place.score >= GOOD_SCORE && place.pris != null),
-    firsts = places
-      .map(place => place.first)
-      .filter(Boolean)
-      .sort();
+  const { places } = group;
+  const scored = places.filter(place => place.score != null);
+  const priced = places.filter(place => place.pris != null);
+  const good = scored.filter(place => place.score >= GOOD_SCORE && place.pris != null);
+  const firsts = places
+    .map(place => place.first)
+    .filter(Boolean)
+    .sort();
   const cheapestGood =
     [...good].sort(
       (a, b) => a.pris - b.pris || b.score - a.score || a.navn.localeCompare(b.navn, 'da'),
@@ -100,6 +95,12 @@ export const SORT_KEYS = {
   total: { value: null, direction: -1, text: 'Medaljer i alt' },
 };
 
+const compareValues = (left, right) => {
+  if (typeof left === 'string') return left.localeCompare(right, 'da');
+  if (left === right) return 0;
+  return left < right ? -1 : 1;
+};
+
 export function sortRows(rows, key, direction = SORT_KEYS[key].direction) {
   const { value } = SORT_KEYS[key],
     flip = direction === SORT_KEYS[key].direction ? 1 : -1;
@@ -111,14 +112,7 @@ export function sortRows(rows, key, direction = SORT_KEYS[key].direction) {
     if (left == null && right == null) return tieBreak(a, b);
     if (left == null) return 1;
     if (right == null) return -1;
-    const order =
-      typeof left === 'string'
-        ? left.localeCompare(right, 'da')
-        : left === right
-          ? 0
-          : left < right
-            ? -1
-            : 1;
+    const order = compareValues(left, right);
     return order === 0 ? tieBreak(a, b) : order * direction;
   });
 }
@@ -131,45 +125,57 @@ const monthText = new Intl.DateTimeFormat('da-DK', {
 const monthOf = dato => monthText.format(new Date(`${dato}T12:00:00Z`));
 
 const krText = value => `${Number.isInteger(value) ? value : String(value).replace('.', ',')} kr.`;
-const scoreText = value => value.toFixed(1).replace('.', ',');
 
-export function pickVerdicts(rows) {
-  const eligible = rows.filter(row => row.eligible),
-    scoreTop = Math.max(...eligible.map(row => row.score ?? -1)),
-    cheapTop = Math.min(...eligible.map(row => row.price ?? Infinity)),
-    dearTop = Math.max(...eligible.map(row => row.price ?? -1)),
-    visitTop = Math.max(...rows.map(row => row.visits)),
-    newest = rows
+// What the whole field is measured against.
+const recordsOf = rows => {
+  const eligible = rows.filter(row => row.eligible);
+  return {
+    highestScore: Math.max(...eligible.map(row => row.score ?? -1)),
+    lowestPrice: Math.min(...eligible.map(row => row.price ?? Infinity)),
+    highestPrice: Math.max(...eligible.map(row => row.price ?? -1)),
+    mostVisits: Math.max(...rows.map(row => row.visits)),
+    newest: rows
       .map(row => row.first)
       .filter(Boolean)
       .sort()
-      .at(-1);
-  const verdicts = new Map();
-  for (const row of rows) {
-    let verdict;
-    if (row.eligible && row.score === scoreTop)
-      verdict = ['highest', `Højest score: ${scoreText(row.score)} i snit.`];
-    else if (row.eligible && row.price === cheapTop)
-      verdict = ['cheapest', `Billigst: typisk ${krText(row.price)} for en bolle.`];
-    else if (row.eligible && row.price === dearTop)
-      verdict = ['dearest', `Dyrest: typisk ${krText(row.price)} for en bolle.`];
-    else if (row.visits === visitTop)
-      verdict = ['mostVisited', `Mest besøgt: ${row.visits} besøg af Bolle med Ost.`];
-    else if (row.first && row.first === newest)
-      verdict = ['newcomer', `Nytilkomling: først besøgt i ${monthOf(row.first)}.`];
-    else if (!row.eligible)
-      verdict = [
-        'tooFew',
-        `Kun ${row.count} ${row.count === 1 ? 'sted' : 'steder'} endnu, for få til at kæmpe om score og pris.`,
-      ];
-    else
-      verdict = [
-        'middle',
-        `Midt i feltet: ${scoreText(row.score)} i snit og ${krText(row.price)} i typisk pris.`,
-      ];
-    verdicts.set(row.name, { id: verdict[0], text: verdict[1] });
-  }
-  return verdicts;
+      .at(-1),
+  };
+};
+
+const eligibleVerdict = (row, records) => {
+  if (row.score === records.highestScore)
+    return { id: 'highest', text: `Højest score: ${formatKurs(row.score)} i snit.` };
+  if (row.price === records.lowestPrice)
+    return { id: 'cheapest', text: `Billigst: typisk ${krText(row.price)} for en bolle.` };
+  if (row.price === records.highestPrice)
+    return { id: 'dearest', text: `Dyrest: typisk ${krText(row.price)} for en bolle.` };
+  return null;
+};
+
+const otherVerdict = (row, records) => {
+  if (row.visits === records.mostVisits)
+    return { id: 'mostVisited', text: `Mest besøgt: ${row.visits} besøg af Bolle med Ost.` };
+  if (row.first && row.first === records.newest)
+    return { id: 'newcomer', text: `Nytilkomling: først besøgt i ${monthOf(row.first)}.` };
+  if (!row.eligible)
+    return {
+      id: 'tooFew',
+      text: `Kun ${row.count} ${row.count === 1 ? 'sted' : 'steder'} endnu, for få til at kæmpe om score og pris.`,
+    };
+  return {
+    id: 'middle',
+    text: `Midt i feltet: ${formatKurs(row.score)} i snit og ${krText(row.price)} i typisk pris.`,
+  };
+};
+
+export function pickVerdicts(rows) {
+  const records = recordsOf(rows);
+  return new Map(
+    rows.map(row => [
+      row.name,
+      (row.eligible && eligibleVerdict(row, records)) || otherVerdict(row, records),
+    ]),
+  );
 }
 
 const DISCIPLINE_WORDS = { score: 'højeste score', price: 'laveste pris', count: 'flest steder' };

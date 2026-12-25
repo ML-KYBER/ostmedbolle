@@ -1,9 +1,8 @@
-export const kroner = value =>
-  Number.isInteger(value)
-    ? `${value}`
-    : Number.isInteger(value * 2)
-      ? value.toFixed(1).replace('.', ',')
-      : `${Math.round(value)}`;
+export const kroner = value => {
+  if (Number.isInteger(value)) return `${value}`;
+  if (Number.isInteger(value * 2)) return value.toFixed(1).replace('.', ',');
+  return `${Math.round(value)}`;
+};
 
 export const kr = value => `${kroner(value)}\u00a0kr.`;
 
@@ -42,4 +41,7 @@ export const listOf = items =>
 export const periodName = years =>
   years.length > 1 ? `${years[0]} til ${years.at(-1)}` : `${years[0]}`;
 
-export const direction = value => (value > 0 ? '▲' : value < 0 ? '▼' : '');
+export const direction = value => {
+  if (value > 0) return '▲';
+  return value < 0 ? '▼' : '';
+};

@@ -1,12 +1,5 @@
-import { createElement, formatPrice, formatScore } from './format.js';
-
-const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
-
-const createSvg = (tag, attributes) => {
-  const node = document.createElementNS(SVG_NAMESPACE, tag);
-  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-  return node;
-};
+import { createElement, createSvg } from './dom.js';
+import { formatPrice, formatScore } from './format.js';
 
 const createBar = percent => {
   const bar = createSvg('svg', { class: 'sektor-bjaelke', 'aria-hidden': 'true', height: '14' });

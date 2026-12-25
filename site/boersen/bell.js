@@ -1,3 +1,5 @@
+import { storage } from '../assets/js/core/utils.js';
+
 const STORAGE_KEY = 'bmo-boersen-lyd';
 const PARTIALS = [
   [1, 1, 3.2],
@@ -8,19 +10,9 @@ const PARTIALS = [
 ];
 const BASE_HZ = 523;
 
-const readSound = () => {
-  try {
-    return localStorage.getItem(STORAGE_KEY) !== 'fra';
-  } catch {
-    return true;
-  }
-};
+const readSound = () => storage.get(STORAGE_KEY) !== 'fra';
 
-const writeSound = on => {
-  try {
-    localStorage.setItem(STORAGE_KEY, on ? 'til' : 'fra');
-  } catch {}
-};
+const writeSound = on => storage.set(STORAGE_KEY, on ? 'til' : 'fra');
 
 let context = null;
 

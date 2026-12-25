@@ -1,7 +1,8 @@
 import { SORT_KEYS, sortRows } from './standings.js';
 import { createFlag } from './flag.js';
 import { formatKr, formatKurs } from './format.js';
-import { createElement, createMedal, createPlaceLink, createTally } from './medals-view.js';
+import { createMedal, createPlaceLink, createTally } from './medals-view.js';
+import { createElement } from './dom.js';
 
 const COLUMNS = [
   ['name', 'c-bydel'],
@@ -76,69 +77,73 @@ const createRow = (row, onOpen) => {
   return tr;
 };
 
-export function createTable(host, sortHost, rows, onOpen) {
-  const state = { key: 'total', direction: SORT_KEYS.total.direction };
-  const table = createElement('table', 'tavle');
-  const head = createElement('tr');
-  const thead = createElement('thead');
-  const tbody = createElement('tbody');
-  table.append(thead, tbody);
+const createSortButton = (className, label, key, onSort) => {
+  const button = createElement('button', className);
+  button.type = 'button';
+  button.dataset.key = key;
+  button.append(createElement('span', null, label), createElement('span', 'sort-pil'));
+  button.addEventListener('click', () => onSort(key));
+  return button;
+};
+
+// The medal columns share one heading above them.
+const createHead = onSort => {
   const group = createElement('tr', 'gruppe');
   for (let i = 0; i < 6; i++) group.append(createElement('td'));
-  const medalGroup = createElement('th', null, 'Medaljer');
-  medalGroup.colSpan = 4;
-  group.append(medalGroup);
-  thead.append(group, head);
+  const medals = createElement('th', null, 'Medaljer');
+  medals.colSpan = 4;
+  group.append(medals);
+  const row = createElement('tr');
   const headers = new Map();
   for (const [key, className] of COLUMNS) {
-    const th = createElement('th', className);
-    th.scope = 'col';
-    const button = createElement('button', 'sort');
-    button.type = 'button';
-    button.dataset.key = key;
-    button.append(
-      createElement('span', null, HEAD_TEXT[key] ?? SORT_KEYS[key].text),
-      createElement('span', 'sort-pil'),
-    );
-    button.addEventListener('click', () =>
-      sortBy(key, state.key === key ? -state.direction : SORT_KEYS[key].direction),
-    );
-    th.append(button);
-    head.append(th);
-    headers.set(key, th);
+    const header = createElement('th', className);
+    header.scope = 'col';
+    header.append(createSortButton('sort', HEAD_TEXT[key] ?? SORT_KEYS[key].text, key, onSort));
+    row.append(header);
+    headers.set(key, header);
   }
-  const chips = new Map();
-  for (const [key] of COLUMNS) {
-    const chip = createElement('button', 'chip');
-    chip.type = 'button';
-    chip.dataset.key = key;
-    chip.append(
-      createElement('span', null, SORT_KEYS[key].text),
-      createElement('span', 'sort-pil'),
-    );
-    chip.addEventListener('click', () =>
-      sortBy(key, state.key === key ? -state.direction : SORT_KEYS[key].direction),
-    );
-    chips.set(key, chip);
+  const head = createElement('thead');
+  head.append(group, row);
+  return { head, headers };
+};
+
+const markHeaders = (headers, key, order) => {
+  for (const [name, header] of headers) {
+    if (name === key) header.setAttribute('aria-sort', order);
+    else header.removeAttribute('aria-sort');
   }
+};
+
+const markChips = (chips, key, order) => {
+  for (const [name, chip] of chips) {
+    chip.setAttribute('aria-pressed', String(name === key));
+    if (name === key) chip.dataset.direction = order;
+    else delete chip.dataset.direction;
+  }
+};
+
+export function createTable(host, sortHost, rows, onOpen) {
+  const state = { key: 'total', direction: SORT_KEYS.total.direction };
+  const toggle = key =>
+    sortBy(key, state.key === key ? -state.direction : SORT_KEYS[key].direction);
+  const { head, headers } = createHead(toggle);
+  const body = createElement('tbody');
+  const table = createElement('table', 'tavle');
+  table.append(head, body);
+  const chips = new Map(
+    COLUMNS.map(([key]) => [key, createSortButton('chip', SORT_KEYS[key].text, key, toggle)]),
+  );
   sortHost.append(...chips.values());
 
   function sortBy(key, direction) {
     state.key = key;
     state.direction = direction;
-    for (const [name, th] of headers) {
-      if (name === key) th.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
-      else th.removeAttribute('aria-sort');
-    }
-    for (const [name, chip] of chips) {
-      chip.setAttribute('aria-pressed', String(name === key));
-      if (name === key) chip.dataset.direction = direction === 1 ? 'ascending' : 'descending';
-      else delete chip.dataset.direction;
-    }
-    tbody.replaceChildren(...sortRows(rows, key, direction).map(row => createRow(row, onOpen)));
+    const order = direction === 1 ? 'ascending' : 'descending';
+    markHeaders(headers, key, order);
+    markChips(chips, key, order);
+    body.replaceChildren(...sortRows(rows, key, direction).map(row => createRow(row, onOpen)));
   }
 
   host.replaceChildren(table);
   sortBy(state.key, state.direction);
-  return { sortBy };
 }

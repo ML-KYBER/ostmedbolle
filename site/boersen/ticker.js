@@ -1,4 +1,5 @@
-import { createChange, createElement, formatScore } from './format.js';
+import { createChange, createElement } from './dom.js';
+import { formatScore } from './format.js';
 
 const PIXELS_PER_SECOND = 70;
 

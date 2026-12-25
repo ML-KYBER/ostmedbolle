@@ -7,6 +7,8 @@ import { COMPARED, capital, markPending, sideOf } from './wording.js';
 const MADE_OF = { brod: 'brød', ost: 'ost', smor: 'smør' };
 const NEUTRAL_HEADING = 'Bollen og det, den er lavet af';
 const TRACK = 70;
+// Dearer, about the same and cheaper, in that order.
+const SIDES = ['1', '0', '-1'];
 
 const heading = byId('ing-h'),
   bars = byId('ing'),
@@ -74,12 +76,11 @@ const groupsOf = (models, keys) => {
 };
 
 const headingFrom = models => {
-  const keys = Object.keys(MADE_OF),
-    groups = groupsOf(models, keys),
-    whole = ['1', '0', '-1'].find(side => groups[side].length === keys.length);
-  if (whole) return `Bollen steg ${COMPARED[whole]} det, den er lavet af`;
-  return `Bollen steg ${['1', '0', '-1']
-    .filter(side => groups[side].length)
+  const keys = Object.keys(MADE_OF);
+  const groups = groupsOf(models, keys);
+  const shared = SIDES.find(side => groups[side].length === keys.length);
+  if (shared) return `Bollen steg ${COMPARED[shared]} det, den er lavet af`;
+  return `Bollen steg ${SIDES.filter(side => groups[side].length)
     .map(side => `${COMPARED[side]} ${listOf(groups[side].map(key => MADE_OF[key]))}`)
     .join(', ')}`;
 };
@@ -89,12 +90,10 @@ const writeVerdict = models => {
     ready = Boolean(models.trend.perYear.bootstrap);
   fill(
     verdict,
-    ...['1', '0', '-1']
-      .filter(side => groups[side].length)
-      .flatMap(side => [
-        ['b', `${capital(COMPARED[side])}`],
-        ` ${listOf(groups[side].map(nameOf))}. `,
-      ]),
+    ...SIDES.filter(side => groups[side].length).flatMap(side => [
+      ['b', `${capital(COMPARED[side])}`],
+      ` ${listOf(groups[side].map(nameOf))}. `,
+    ]),
   );
   markPending(verdict, !ready);
   heading.textContent = ready ? headingFrom(models) : NEUTRAL_HEADING;

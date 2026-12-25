@@ -10,53 +10,57 @@ const REAL_YEAR = basis.slice(0, 4);
 const meanOver = (series, year) => {
   const values = Object.entries(series)
     .filter(([month]) => month.startsWith(year))
-    .map(([, v]) => v);
-  return values.reduce((s, v) => s + v, 0) / values.length;
+    .map(([, value]) => value);
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
 };
 
 const ratioSeries = (top, bottom) =>
   Object.fromEntries(Object.keys(top).map(month => [month, top[month] / bottom[month]]));
 
 const referenceLines = (real, baseYear) => {
-  const cpi = priser.alt.data,
-    lines = { alt: cpi, brod: priser.brod.data };
+  const cpi = priser.alt.data;
+  const lines = { alt: cpi, brod: priser.brod.data };
   return Object.entries(lines).map(([key, series]) => {
-    const used = real ? ratioSeries(series, cpi) : series,
-      base = meanOver(used, String(baseYear));
+    const used = real ? ratioSeries(series, cpi) : series;
+    const base = meanOver(used, String(baseYear));
     return {
       key,
       name: priser[key].kort,
       points: Object.entries(used)
         .filter(([month]) => month >= `${baseYear}-01`)
-        .map(([month, v]) => [decimalYear(`${month}-15`), (100 * v) / base]),
+        .map(([month, value]) => [decimalYear(`${month}-15`), (100 * value) / base]),
     };
   });
 };
 
 export const chartData = (facts, models, real) => {
-  const model = real ? models.real : models.index,
-    baseYear = facts.periods[0].years[0],
-    baseYearFacts = facts.years.find(y => y.year === baseYear),
-    middle = years => (years[0] + years.at(-1) + 1) / 2;
+  const model = real ? models.real : models.index;
+  const baseYear = facts.periods[0].years[0];
+  const baseYearFacts = facts.years.find(entry => entry.year === baseYear);
+  const middle = years => (years[0] + years.at(-1) + 1) / 2;
   return {
     baseYear,
     lastYear: facts.years.at(-1).year,
-    index: model.periods.map(p => ({
-      x: middle(p.years),
-      years: p.years,
-      n: p.n,
-      value: 100 * p.ratio,
-      band: p.bootstrap && { lower: 100 * p.bootstrap.lower, upper: 100 * p.bootstrap.upper },
-      guide: p.hc3 && { lower: 100 * p.hc3.lower, upper: 100 * p.hc3.upper },
-      few: p.n < ENOUGH_VISITS,
+    index: model.periods.map(period => ({
+      x: middle(period.years),
+      years: period.years,
+      n: period.n,
+      value: 100 * period.ratio,
+      band: period.bootstrap && {
+        lower: 100 * period.bootstrap.lower,
+        upper: 100 * period.bootstrap.upper,
+      },
+      guide: period.hc3 && { lower: 100 * period.hc3.lower, upper: 100 * period.hc3.upper },
+      few: period.n < ENOUGH_VISITS,
     })),
-    medians: facts.years.map(y => ({
-      x: y.year + 0.5,
-      year: y.year,
-      n: y.n,
-      price: real ? y.realMedian : y.median,
+    medians: facts.years.map(entry => ({
+      x: entry.year + 0.5,
+      year: entry.year,
+      n: entry.n,
+      price: real ? entry.realMedian : entry.median,
       value:
-        100 * (real ? y.realMedian / baseYearFacts.realMedian : y.median / baseYearFacts.median),
+        100 *
+        (real ? entry.realMedian / baseYearFacts.realMedian : entry.median / baseYearFacts.median),
     })),
     references: referenceLines(real, baseYear),
   };
@@ -64,15 +68,15 @@ export const chartData = (facts, models, real) => {
 
 const domainOf = data => {
   const values = [
-    ...data.index.flatMap(p => [
-      p.value,
-      p.guide?.lower,
-      p.guide?.upper,
-      p.band?.lower,
-      p.band?.upper,
+    ...data.index.flatMap(point => [
+      point.value,
+      point.guide?.lower,
+      point.guide?.upper,
+      point.band?.lower,
+      point.band?.upper,
     ]),
-    ...data.medians.map(m => m.value),
-    ...data.references.flatMap(r => r.points.map(([, v]) => v)),
+    ...data.medians.map(point => point.value),
+    ...data.references.flatMap(line => line.points.map(([, value]) => value)),
   ].filter(Number.isFinite);
   return [
     Math.floor((Math.min(...values) - 2) / 10) * 10,
@@ -80,67 +84,83 @@ const domainOf = data => {
   ];
 };
 
-export const drawIndexChart = (box, data, { real }) => {
-  const width = Math.max(288, box.clientWidth),
-    height = width < 520 ? 300 : 340,
-    m = { l: 34, r: 8, t: 16, b: 28 },
-    [low, high] = domainOf(data),
-    x = t =>
-      m.l + ((t - data.baseYear) / (data.lastYear + 1 - data.baseYear)) * (width - m.l - m.r),
-    y = v => m.t + (1 - (v - low) / (high - low)) * (height - m.t - m.b),
-    path = points =>
-      points.map(([a, b], i) => `${i ? 'L' : 'M'}${x(a).toFixed(1)} ${y(b).toFixed(1)}`).join('');
-  const svg = svgElement('svg', {
-    viewBox: `0 0 ${width} ${height}`,
-    role: 'img',
-    'aria-label': `Bolleindekset ${real ? 'realt' : 'nominelt'}, ${data.baseYear} = 100, med 95\u00a0% sikkerhed`,
-  });
+const layout = (data, width) => {
+  const height = width < 520 ? 300 : 340;
+  const margin = { l: 34, r: 8, t: 16, b: 28 };
+  const [low, high] = domainOf(data);
+  const x = year =>
+    margin.l +
+    ((year - data.baseYear) / (data.lastYear + 1 - data.baseYear)) * (width - margin.l - margin.r);
+  const y = value => margin.t + (1 - (value - low) / (high - low)) * (height - margin.t - margin.b);
+  const path = points =>
+    points.map(([a, b], i) => `${i ? 'L' : 'M'}${x(a).toFixed(1)} ${y(b).toFixed(1)}`).join('');
+  return { width, height, margin, low, high, x, y, path };
+};
+
+const drawGrid = (svg, data, { width, height, margin, low, high, x, y }) => {
   const step = high - low > 60 ? 20 : 10;
-  for (let v = low; v <= high; v += step)
+  for (let value = low; value <= high; value += step)
     svg.append(
       svgElement('line', {
-        x1: m.l,
-        x2: width - m.r,
-        y1: y(v),
-        y2: y(v),
-        class: v === 100 ? 'gitter nul' : 'gitter',
+        x1: margin.l,
+        x2: width - margin.r,
+        y1: y(value),
+        y2: y(value),
+        class: value === 100 ? 'gitter nul' : 'gitter',
       }),
       svgElement(
         'text',
-        { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'akse' },
-        String(v),
+        { x: margin.l - 6, y: y(value) + 4, 'text-anchor': 'end', class: 'akse' },
+        String(value),
       ),
     );
   for (let year = data.baseYear; year <= data.lastYear; year++)
     svg.append(
-      svgElement('line', { x1: x(year), x2: x(year), y1: m.t, y2: height - m.b, class: 'gitter' }),
+      svgElement('line', {
+        x1: x(year),
+        x2: x(year),
+        y1: margin.t,
+        y2: height - margin.b,
+        class: 'gitter',
+      }),
       svgElement(
         'text',
-        { x: x(year + 0.5), y: height - m.b + 17, 'text-anchor': 'middle', class: 'akse aar' },
+        {
+          x: x(year + 0.5),
+          y: height - margin.b + 17,
+          'text-anchor': 'middle',
+          class: 'akse aar',
+        },
         String(year),
       ),
     );
-  const banded = data.index.filter(p => p.band || p.value === 100);
-  if (data.index.every(p => p.band || p.value === 100))
-    svg.append(
-      svgElement('path', {
-        d: `${path(banded.map(p => [p.x, p.band ? p.band.upper : p.value]))}${path(
-          [...banded].reverse().map(p => [p.x, p.band ? p.band.lower : p.value]),
-        ).replace('M', 'L')}Z`,
-        class: 'baand',
-      }),
-    );
-  for (const line of data.references)
-    svg.append(svgElement('path', { d: path(line.points), class: `ref ref-${line.key}` }));
-  data.index.slice(1).forEach((p, i) => {
-    const q = data.index[i];
+};
+
+// The band is only drawn when every period after the base year has its interval.
+const drawBand = (svg, points, { path }) => {
+  if (!points.every(point => point.band || point.value === 100)) return;
+  const upper = points.map(point => [point.x, point.band ? point.band.upper : point.value]);
+  const lower = [...points]
+    .reverse()
+    .map(point => [point.x, point.band ? point.band.lower : point.value]);
+  svg.append(
+    svgElement('path', {
+      d: `${path(upper)}${path(lower).replace('M', 'L')}Z`,
+      class: 'baand',
+    }),
+  );
+};
+
+const drawBun = (svg, data, { x, y }) => {
+  data.index.slice(1).forEach((point, i) => {
+    const before = data.index[i];
     svg.append(
       svgElement('line', {
-        x1: x(q.x),
-        y1: y(q.value),
-        x2: x(p.x),
-        y2: y(p.value),
-        class: `bolle-linje${p.few ? ' usikker' : ''}`,
+        x1: x(before.x),
+        y1: y(before.value),
+        x2: x(point.x),
+        y2: y(point.value),
+        class: `bolle-linje${point.few ? ' usikker' : ''}`,
       }),
     );
   });
@@ -148,19 +168,22 @@ export const drawIndexChart = (box, data, { real }) => {
     svg.append(
       svgElement('circle', { cx: x(median.x), cy: y(median.value), r: 4, class: 'aabent' }),
     );
-  for (const p of data.index)
+  for (const point of data.index)
     svg.append(
       svgElement('circle', {
-        cx: x(p.x),
-        cy: y(p.value),
+        cx: x(point.x),
+        cy: y(point.value),
         r: 5,
-        class: `bolle-punkt${p.few ? ' usikker' : ''}`,
+        class: `bolle-punkt${point.few ? ' usikker' : ''}`,
       }),
     );
-  const last = data.index.at(-1),
-    ends = data.references
-      .map(r => ({ name: r.name, y: y(r.points.at(-1)[1]) }))
-      .sort((p, q) => p.y - q.y);
+};
+
+const drawNames = (svg, data, { width, margin, x, y }) => {
+  const last = data.index.at(-1);
+  const ends = data.references
+    .map(line => ({ name: line.name, y: y(line.points.at(-1)[1]) }))
+    .sort((a, b) => a.y - b.y);
   svg.append(
     svgElement(
       'text',
@@ -171,7 +194,7 @@ export const drawIndexChart = (box, data, { real }) => {
       svgElement(
         'text',
         {
-          x: width - m.r,
+          x: width - margin.r,
           y: i ? Math.max(end.y + 16, ends[0].y + 14) : end.y - 8,
           'text-anchor': 'end',
           class: 'lbl',
@@ -180,28 +203,48 @@ export const drawIndexChart = (box, data, { real }) => {
       ),
     ),
   );
+};
+
+const bandText = band => `95\u00a0%: ${whole(band.lower)} til ${whole(band.upper)}`;
+
+const hitsFor = (data, { x, y }, real) => {
   const hits = svgElement('g');
-  for (const p of data.index)
-    addHit(hits, x(p.x), y(p.value), {
-      label: `${periodName(p.years)}: indeks ${whole(p.value)}${p.band ? `, 95\u00a0%: ${whole(p.band.lower)} til ${whole(p.band.upper)}` : ''}, ${p.n} besøg`,
-      title: periodName(p.years),
+  for (const point of data.index)
+    addHit(hits, x(point.x), y(point.value), {
+      label: `${periodName(point.years)}: indeks ${whole(point.value)}${point.band ? `, ${bandText(point.band)}` : ''}, ${point.n} besøg`,
+      title: periodName(point.years),
       lines: [
-        `Indeks ${whole(p.value)}`,
-        ...(p.band ? [`95\u00a0%: ${whole(p.band.lower)} til ${whole(p.band.upper)}`] : []),
-        `${p.n} besøg`,
-        ...(p.few ? ['Få besøg: tallet er usikkert'] : []),
+        `Indeks ${whole(point.value)}`,
+        ...(point.band ? [bandText(point.band)] : []),
+        `${point.n} besøg`,
+        ...(point.few ? ['Få besøg: tallet er usikkert'] : []),
       ],
     });
-  for (const median of data.medians)
+  for (const median of data.medians) {
+    const price = `${kr(median.price)}${real ? ` i ${REAL_YEAR}-kroner` : ''}`;
     addHit(hits, x(median.x), y(median.value), {
       radius: 8,
-      label: `${median.year}: typisk ${kr(median.price)}${real ? ` i ${REAL_YEAR}-kroner` : ''}, ${median.n} besøg`,
+      label: `${median.year}: typisk ${price}, ${median.n} besøg`,
       title: String(median.year),
-      lines: [
-        `Typisk ${kr(median.price)}${real ? ` i ${REAL_YEAR}-kroner` : ''}`,
-        `${median.n} besøg`,
-      ],
+      lines: [`Typisk ${price}`, `${median.n} besøg`],
     });
-  svg.append(hits);
+  }
+  return hits;
+};
+
+export const drawIndexChart = (box, data, { real }) => {
+  const chart = layout(data, Math.max(288, box.clientWidth));
+  const svg = svgElement('svg', {
+    viewBox: `0 0 ${chart.width} ${chart.height}`,
+    role: 'img',
+    'aria-label': `Bolleindekset ${real ? 'realt' : 'nominelt'}, ${data.baseYear} = 100, med 95\u00a0% sikkerhed`,
+  });
+  drawGrid(svg, data, chart);
+  drawBand(svg, data.index, chart);
+  for (const line of data.references)
+    svg.append(svgElement('path', { d: chart.path(line.points), class: `ref ref-${line.key}` }));
+  drawBun(svg, data, chart);
+  drawNames(svg, data, chart);
+  svg.append(hitsFor(data, chart, real));
   box.replaceChildren(svg);
 };

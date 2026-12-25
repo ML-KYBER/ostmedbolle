@@ -19,14 +19,13 @@ const COLUMNS = [
 
 const interval = value => (value ? `${kroner(value.lower)} til ${kr(value.upper)}` : 'for få');
 
-const indexCells = effect => [
-  whole(100 * effect.ratio),
-  effect.bootstrap
-    ? `${whole(100 * effect.bootstrap.lower)} til ${whole(100 * effect.bootstrap.upper)}`
-    : effect.hc3
-      ? ''
-      : 'basis',
-];
+const rangeText = effect => {
+  if (effect.bootstrap)
+    return `${whole(100 * effect.bootstrap.lower)} til ${whole(100 * effect.bootstrap.upper)}`;
+  return effect.hc3 ? '' : 'basis';
+};
+
+const indexCells = effect => [whole(100 * effect.ratio), rangeText(effect)];
 
 const cell = (text, rows = 1) => {
   const node = element('td', null, text);

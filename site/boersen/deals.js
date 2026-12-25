@@ -1,7 +1,8 @@
-import { changeLabel, createElement, formatScore, placeUrl } from './format.js';
+import { createElement } from './dom.js';
+import { DEFAULT_MIN_RATINGS } from './visitor-ratings.js';
+import { changeLabel, formatScore, placeUrl } from './format.js';
 
 const SHOWN = 5;
-const DEFAULT_MIN_RATINGS = 5;
 
 const createDeal = (ticker, note, direction) => {
   const item = createElement('li', 'handel-post');
@@ -51,7 +52,7 @@ export function renderDeals(host, market) {
   );
 }
 
-export function renderFolkDeals(host, tickers, entries) {
+export function renderVisitorDeals(host, tickers, entries) {
   const minimum = entries.min ?? DEFAULT_MIN_RATINGS;
   const gaps = tickers
     .map(ticker => ({ ticker, entry: entries.get(ticker.slug) }))

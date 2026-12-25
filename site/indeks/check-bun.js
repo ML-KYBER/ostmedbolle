@@ -18,6 +18,12 @@ const binned = (prices, low, high) => {
   return bins;
 };
 
+// Which dot is yours, and which cost more.
+const against = (paid, price) => {
+  if (Math.abs(paid - price) < 1e-9) return ' lige';
+  return paid > price ? ' over' : '';
+};
+
 const drawDots = (prices, price) => {
   const width = Math.max(280, box.clientWidth),
     low = +input.min,
@@ -54,7 +60,7 @@ const drawDots = (prices, price) => {
           cx: x0 + (j % perRow) * step,
           cy: base - Math.floor(j / perRow) * step - r,
           r,
-          class: `prik besog${Math.abs(p - price) < 1e-9 ? ' lige' : p > price ? ' over' : ''}`,
+          class: `prik besog${against(p, price)}`,
         }),
       ),
     );

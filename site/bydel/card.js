@@ -1,7 +1,8 @@
-import { rankedPlaces } from './standings.js';
+import { createElement } from './dom.js';
 import { createFlag } from './flag.js';
-import { createElement, createPlaceLink, createTally } from './medals-view.js';
 import { formatKr, formatKurs } from './format.js';
+import { createPlaceLink, createTally } from './medals-view.js';
+import { rankedPlaces } from './standings.js';
 
 const facts = rows => {
   const list = createElement('dl', 'kort-tal');

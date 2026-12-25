@@ -4,8 +4,10 @@ import { decimal, kr, listOf, share, shortDate } from './format.js';
 const TRACK = 70;
 const SHOWN = 6;
 
-const strengthOf = rho =>
-  Math.abs(rho) < 0.3 ? 'kun svagt' : Math.abs(rho) < 0.5 ? 'moderat' : 'stærkt';
+const strengthOf = rho => {
+  if (Math.abs(rho) < 0.3) return 'kun svagt';
+  return Math.abs(rho) < 0.5 ? 'moderat' : 'stærkt';
+};
 
 const writeCorrelation = ({ rank }) => {
   const { rho, lower, upper } = rank,

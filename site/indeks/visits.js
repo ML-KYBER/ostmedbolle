@@ -28,6 +28,11 @@ export const quartile = (values, p) => {
   return s[lo - 1] + (h - lo) * (s[lo] - s[lo - 1]);
 };
 
+const byDate = (a, b) => {
+  if (a.dato < b.dato) return -1;
+  return a.dato > b.dato ? 1 : 0;
+};
+
 export const pricedVisits = places =>
   places
     .flatMap(place => {
@@ -46,7 +51,7 @@ export const pricedVisits = places =>
           prisKit,
         }));
     })
-    .sort((a, b) => (a.dato < b.dato ? -1 : a.dato > b.dato ? 1 : 0));
+    .sort(byDate);
 
 const TIE_TOLERANCE = 1e-9;
 
@@ -56,12 +61,16 @@ const movedPrice = (price, fromMonth, toMonth, series) => {
   return from === to ? price : (price * to) / from;
 };
 
-const verdictOf = (price, q1, q3) =>
-  price <= q1
-    ? { verdict: 'godt', verdictText: 'Et godt køb.' }
-    : price >= q3
-      ? { verdict: 'dyr', verdictText: 'Det var en dyr en.' }
-      : { verdict: 'almindeligt', verdictText: 'Helt almindeligt.' };
+const verdictOf = (price, q1, q3) => {
+  if (price <= q1) return { verdict: 'godt', verdictText: 'Et godt køb.' };
+  if (price >= q3) return { verdict: 'dyr', verdictText: 'Det var en dyr en.' };
+  return { verdict: 'almindeligt', verdictText: 'Helt almindeligt.' };
+};
+
+const positionOf = (below, equal, above) => {
+  if (!below && !equal) return 'billigst';
+  return !above && !equal ? 'dyrest' : 'midt';
+};
 
 export const priceVerdict = (
   price,
@@ -103,6 +112,6 @@ export const priceVerdict = (
     median: median(prices),
     q3,
     ...verdictOf(price, q1, q3),
-    position: !below && !equal ? 'billigst' : !above && !equal ? 'dyrest' : 'midt',
+    position: positionOf(below, equal, above),
   };
 };

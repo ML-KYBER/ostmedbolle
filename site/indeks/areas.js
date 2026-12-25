@@ -14,42 +14,48 @@ const box = byId('omr'),
   modelLine = byId('omr-model'),
   table = byId('omr-tabel');
 
-const effectOf = (models, name) => models.index.areas.find(a => a.area === name);
+const effectOf = (models, name) => models.index.areas.find(area => area.area === name);
 
 const testedAreas = models => {
-  const tested = models.index.areas.filter(a => a.bootstrap),
-    adjusted = holm(tested.map(a => a.p));
-  return tested.map((a, i) => ({ ...a, holm: adjusted[i] }));
+  const tested = models.index.areas.filter(area => area.bootstrap);
+  const adjusted = holm(tested.map(area => area.p));
+  return tested.map((area, i) => ({ ...area, holm: adjusted[i] }));
+};
+
+const headingFor = (named, dearer, cheaper, base) => {
+  const names = areas => listOf(areas.map(area => area.area));
+  if (!named.length) return 'Ingen områder skiller sig tydeligt ud';
+  if (dearer.length && cheaper.length)
+    return `${names(dearer)} er dyrere og ${names(cheaper)} billigere end ${base}`;
+  return `${names(named)} er ${dearer.length ? 'dyrere' : 'billigere'} end ${base}`;
+};
+
+const describeArea = ({ area, ratio, bootstrap }) => {
+  const change = percentChange(ratio);
+  const { lower, upper } = bootstrap;
+  const [low, high] = change > 0 ? [lower, upper] : [2 - upper, 2 - lower];
+  return `${area} ${whole(Math.abs(change))}\u00a0% ${change > 0 ? 'dyrere' : 'billigere'} (95\u00a0%: ${whole(percentChange(low))} til ${whole(percentChange(high))}\u00a0%)`;
 };
 
 const writeHeading = (facts, models) => {
-  const ready = Boolean(models.index.areas.some(a => a.bootstrap)),
-    base = models.index.areas[0].area;
+  const ready = Boolean(models.index.areas.some(area => area.bootstrap));
+  const base = models.index.areas[0].area;
   if (!ready) {
     heading.textContent = NEUTRAL_HEADING;
     modelLine.textContent = `Når år og BMO-score holdes fast, ligger områderne tæt på ${base}, og de fleste forskelle kan være tilfældige.`;
     markPending(modelLine, true);
     return;
   }
-  const named = testedAreas(models).filter(a => a.holm <= LEVEL && sideOf(a.bootstrap)),
-    dearer = named.filter(a => a.ratio > 1),
-    cheaper = named.filter(a => a.ratio < 1),
-    names = list => listOf(list.map(a => a.area));
-  heading.textContent = !named.length
-    ? 'Ingen områder skiller sig tydeligt ud'
-    : dearer.length && cheaper.length
-      ? `${names(dearer)} er dyrere og ${names(cheaper)} billigere end ${base}`
-      : `${names(named)} er ${dearer.length ? 'dyrere' : 'billigere'} end ${base}`;
-  const details = named.map(a => {
-    const change = percentChange(a.ratio),
-      { lower, upper } = a.bootstrap,
-      [low, high] = change > 0 ? [lower, upper] : [2 - upper, 2 - lower];
-    return `${a.area} ${whole(Math.abs(change))}\u00a0% ${change > 0 ? 'dyrere' : 'billigere'} (95\u00a0%: ${whole(percentChange(low))} til ${whole(percentChange(high))}\u00a0%)`;
-  });
+  const tested = testedAreas(models);
+  const named = tested.filter(area => area.holm <= LEVEL && sideOf(area.bootstrap));
+  const dearer = named.filter(area => area.ratio > 1);
+  const cheaper = named.filter(area => area.ratio < 1);
+  heading.textContent = headingFor(named, dearer, cheaper, base);
+  const details = named.map(describeArea);
   modelLine.textContent = `Når år og BMO-score holdes fast, er ${
     details.length
-      ? `${listOf(details)} end ${base}. Forskellen holder, også når alle ${testedAreas(models).length} områder prøves på én gang.`
-      : `ingen af de ${testedAreas(models).length} områder tydeligt dyrere eller billigere end ${base}.`
+      ? `${listOf(details)} end ${base}. Forskellen holder, også når alle ${tested.length} områder prøves på én gang.`
+      : `ingen af de ${tested.length} områder tydeligt dyrere eller billigere end ${base}.`
   }`;
   markPending(modelLine, false);
 };
@@ -57,14 +63,49 @@ const writeHeading = (facts, models) => {
 const scaleFor = (width, low) => p =>
   5 + ((Math.min(p, CEILING) - low) / (CEILING - low)) * (width - 10);
 
-const drawStrip = (strip, area, low) => {
-  const width = Math.max(80, strip.clientWidth),
-    x = scaleFor(width, low),
-    svg = svgElement('svg', {
-      viewBox: `0 0 ${width} 26`,
-      role: 'img',
-      'aria-label': `${area.name}: typisk ${kr(area.median)}${area.interval ? `, 95\u00a0%: ${kroner(area.interval.lower)} til ${kr(area.interval.upper)}` : ''}`,
+// Prices above the ceiling are drawn as arrows, side by side at the right edge.
+const spotsFor = (area, x) => {
+  let pinned = 0;
+  return area.visits.map((visit, index) => [
+    visit.pris > CEILING ? x(CEILING) - 9 * pinned++ : x(visit.pris),
+    13 + ((index % 3) - 1) * 4,
+    visit,
+  ]);
+};
+
+const dot = (cx, cy, price) =>
+  price > CEILING
+    ? svgElement('path', {
+        d: `M${cx - 4} ${cy - 4.5}L${cx + 4} ${cy}L${cx - 4} ${cy + 4.5}Z`,
+        class: 'prik',
+      })
+    : svgElement('circle', { cx, cy, r: 4, class: 'prik' });
+
+const hitsFor = spots => {
+  const hits = svgElement('g');
+  for (const [cx, cy, visit] of spots)
+    addHit(hits, cx, cy, {
+      label: `${visit.navn}, ${visit.by}, ${kr(visit.pris)}`,
+      title: visit.navn,
+      lines: [
+        `${visit.by}, ${date(visit.dato)}`,
+        `${kr(visit.pris)}${visit.bmo != null ? `, BMO-score ${decimal(visit.bmo)}` : ''}`,
+      ],
     });
+  return hits;
+};
+
+const drawStrip = (strip, area, low) => {
+  const width = Math.max(80, strip.clientWidth);
+  const x = scaleFor(width, low);
+  const range = area.interval
+    ? `, 95\u00a0%: ${kroner(area.interval.lower)} til ${kr(area.interval.upper)}`
+    : '';
+  const svg = svgElement('svg', {
+    viewBox: `0 0 ${width} 26`,
+    role: 'img',
+    'aria-label': `${area.name}: typisk ${kr(area.median)}${range}`,
+  });
   svg.append(svgElement('line', { x1: 0, x2: width, y1: 13, y2: 13, class: 'gitter' }));
   if (area.interval)
     svg.append(
@@ -77,55 +118,32 @@ const drawStrip = (strip, area, low) => {
         class: 'interval',
       }),
     );
-  let pinned = 0;
-  const spots = area.visits.map((v, j) => [
-    v.pris > CEILING ? x(CEILING) - 9 * pinned++ : x(v.pris),
-    13 + ((j % 3) - 1) * 4,
-    v,
-  ]);
-  for (const [cx, cy, v] of spots)
-    svg.append(
-      v.pris > CEILING
-        ? svgElement('path', {
-            d: `M${cx - 4} ${cy - 4.5}L${cx + 4} ${cy}L${cx - 4} ${cy + 4.5}Z`,
-            class: 'prik',
-          })
-        : svgElement('circle', { cx, cy, r: 4, class: 'prik' }),
-    );
+  const spots = spotsFor(area, x);
+  for (const [cx, cy, visit] of spots) svg.append(dot(cx, cy, visit.pris));
   svg.append(
     svgElement('line', { x1: x(area.median), x2: x(area.median), y1: 2, y2: 24, class: 'median' }),
   );
-  const hits = svgElement('g');
-  for (const [cx, cy, v] of spots)
-    addHit(hits, cx, cy, {
-      label: `${v.navn}, ${v.by}, ${kr(v.pris)}`,
-      title: v.navn,
-      lines: [
-        `${v.by}, ${date(v.dato)}`,
-        `${kr(v.pris)}${v.bmo != null ? `, BMO-score ${decimal(v.bmo)}` : ''}`,
-      ],
-    });
-  svg.append(hits);
+  svg.append(hitsFor(spots));
   strip.replaceChildren(svg);
 };
 
 export const drawAreas = facts => {
   const rows = facts.areas.map(area => {
-      const few = area.n < FEW_IN_AREA,
-        row = element('div', `omr-rad${few ? ' faa' : ''}`),
-        name = element('div'),
-        strip = element('div');
-      name.append(
-        element('b', null, area.name),
-        element('small', null, `${area.n} besøg${few ? ', få' : ''}`),
-      );
-      row.append(name, strip, element('b', null, kr(area.median)));
-      return { row, strip, area };
-    }),
-    scale = element('div', 'omr-skala'),
-    low = Math.min(20, Math.floor(Math.min(...facts.prices) / 10) * 10),
-    above = facts.prices.some(p => p > CEILING);
-  box.replaceChildren(...rows.map(r => r.row), scale);
+    const few = area.n < FEW_IN_AREA;
+    const row = element('div', `omr-rad${few ? ' faa' : ''}`);
+    const name = element('div');
+    const strip = element('div');
+    name.append(
+      element('b', null, area.name),
+      element('small', null, `${area.n} besøg${few ? ', få' : ''}`),
+    );
+    row.append(name, strip, element('b', null, kr(area.median)));
+    return { row, strip, area };
+  });
+  const scale = element('div', 'omr-skala');
+  const low = Math.min(20, Math.floor(Math.min(...facts.prices) / 10) * 10);
+  const above = facts.prices.some(price => price > CEILING);
+  box.replaceChildren(...rows.map(line => line.row), scale);
   for (const { strip, area } of rows) drawStrip(strip, area, low);
   fill(
     scale,
@@ -133,6 +151,17 @@ export const drawAreas = facts => {
     ['span', `${(low + CEILING) / 2}\u00a0kr.`],
     ['span', `${CEILING}${above ? '+' : ''}\u00a0kr.`],
   );
+};
+
+const signOf = change => {
+  if (change > 0) return '+';
+  return change < 0 ? '−' : '';
+};
+
+const effectText = effect => {
+  if (!effect.hc3) return 'basis';
+  const change = percentChange(effect.ratio);
+  return `${signOf(change)}${whole(Math.abs(change))}\u00a0%`;
 };
 
 const writeTable = (facts, models) => {
@@ -148,17 +177,14 @@ const writeTable = (facts, models) => {
     head.append(element('th', null, text));
   const body = element('tbody');
   for (const area of facts.areas) {
-    const effect = effectOf(models, area.name),
-      change = percentChange(effect.ratio),
-      row = element('tr');
+    const effect = effectOf(models, area.name);
+    const row = element('tr');
     for (const text of [
       area.name,
       String(area.n),
       kr(area.median),
       area.interval ? `${kroner(area.interval.lower)} til ${kr(area.interval.upper)}` : 'for få',
-      !effect.hc3
-        ? 'basis'
-        : `${change > 0 ? '+' : change < 0 ? '−' : ''}${whole(Math.abs(change))}\u00a0%`,
+      effectText(effect),
       effect.bootstrap
         ? `${whole(percentChange(effect.bootstrap.lower))} til ${whole(percentChange(effect.bootstrap.upper))}\u00a0%`
         : '',

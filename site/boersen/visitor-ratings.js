@@ -1,6 +1,8 @@
 import { RATING_API } from '../kort/js/community/api.js';
 
-export async function fetchFolk() {
+export const DEFAULT_MIN_RATINGS = 5;
+
+export async function fetchVisitorRatings() {
   const entries = new Map();
   try {
     const response = await fetch(RATING_API, { cache: 'no-store' });

@@ -1,4 +1,4 @@
-import { ABROAD, buildMarket, sectorOf } from '../boersen/market.js';
+import { ABROAD, buildMarket, compareDates, sectorOf } from '../boersen/market.js';
 
 export const labelOf = name => (name === ABROAD ? 'Verden' : name);
 
@@ -17,9 +17,8 @@ const withPlaceholderPrice = place => ({
 });
 
 const latestWith = (visits, field) =>
-  visits
-    .filter(visit => visit[field] != null)
-    .sort((a, b) => (a.dato < b.dato ? 1 : a.dato > b.dato ? -1 : 0))[0] ?? null;
+  visits.filter(visit => visit[field] != null).sort((a, b) => compareDates(b.dato, a.dato))[0] ??
+  null;
 
 const toEntry = place => {
   const latestScore = latestWith(place.besog, 'bmo'),
@@ -36,15 +35,15 @@ const toEntry = place => {
   };
 };
 
-export function collectDistricts(steder) {
-  const tickers = buildMarket(steder.map(withPlaceholderPrice)).tickers,
-    sectorBySlug = new Map(tickers.map(ticker => [ticker.slug, sectorOf(ticker)])),
-    groups = new Map();
-  for (const place of steder) {
+export function collectDistricts(places) {
+  const tickers = buildMarket(places.map(withPlaceholderPrice)).tickers;
+  const sectorBySlug = new Map(tickers.map(ticker => [ticker.slug, sectorOf(ticker)]));
+  const groups = new Map();
+  for (const place of places) {
     const name = sectorBySlug.get(place.slug);
     if (!name || !place.besog.length) continue;
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(toEntry(place));
   }
-  return [...groups].map(([name, places]) => ({ name, label: labelOf(name), places }));
+  return [...groups].map(([name, entries]) => ({ name, label: labelOf(name), places: entries }));
 }

@@ -1,14 +1,14 @@
+import { createElement } from './dom.js';
+import { placeUrl } from './format.js';
 import { TIERS } from './standings.js';
-import { createElement, placeUrl } from './format.js';
 
-export { createElement };
+const classOf = tier => (tier === 'sølv' ? 'soelv' : tier);
 
 export function createMedal(tier) {
   if (!tier) return createElement('span', 'medalje ingen', 'Ingen');
-  const key = tier === 'sølv' ? 'soelv' : tier;
   return createElement(
     'span',
-    `medalje ${key}`,
+    `medalje ${classOf(tier)}`,
     tier.charAt(0).toLocaleUpperCase('da') + tier.slice(1),
   );
 }
@@ -17,8 +17,7 @@ export function createTally(row) {
   const wrap = createElement('span', 'moenter');
   for (const tier of TIERS) {
     if (!row.tally[tier]) continue;
-    const key = tier === 'sølv' ? 'soelv' : tier;
-    wrap.append(createElement('span', `medalje ${key}`, `${row.tally[tier]} ${tier}`));
+    wrap.append(createElement('span', `medalje ${classOf(tier)}`, `${row.tally[tier]} ${tier}`));
   }
   if (!row.total) wrap.append(createElement('span', 'medalje ingen', 'Ingen'));
   return wrap;
