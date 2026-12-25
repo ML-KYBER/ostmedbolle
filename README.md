@@ -55,4 +55,4 @@ The endpoints make their own databases in `data/` at the first request.
 
 ## Rights
 
-The source is open to read; see [LICENSE.md](LICENSE.md). The name, the reviews and the grades belong to Bolle med Ost. Libraries, fonts and data by others are listed in [THIRD-PARTY.md](THIRD-PARTY.md).
+The code is under the [MIT licence](LICENSE): use it, change it, learn from it. The licence does not cover the name Bolle med Ost, the logo, the reviews and the grades, which belong to Bolle med Ost, nor the songs. Libraries, fonts and data by others keep their own licences and are listed in [THIRD-PARTY.md](THIRD-PARTY.md).
