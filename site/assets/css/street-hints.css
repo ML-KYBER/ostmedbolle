@@ -1,0 +1,110 @@
+.by-vink {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.6rem;
+  color: var(--blaek);
+  font:
+    600 0.8rem/1 'DM Sans',
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 0.85rem;
+  box-shadow: 2px 2px 0 var(--blaek);
+  opacity: 0;
+  translate: var(--x, 0px) var(--y, 0px);
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.by-vink::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--papir);
+  border: solid var(--blaek);
+  rotate: 45deg;
+}
+.by-vink[data-side='is-down']::after {
+  bottom: -7px;
+  left: calc(var(--hale, 50%) - 5px);
+  border-width: 0 2px 2px 0;
+}
+.by-vink[data-side='is-up']::after {
+  top: -7px;
+  left: calc(var(--hale, 50%) - 5px);
+  border-width: 2px 0 0 2px;
+}
+.by-vink[data-side='is-right']::after {
+  right: -7px;
+  top: calc(50% - 5px);
+  border-width: 2px 2px 0 0;
+}
+.by-vink[data-side='is-left']::after {
+  left: -7px;
+  top: calc(50% - 5px);
+  border-width: 0 0 2px 2px;
+}
+.by-vink.vist {
+  opacity: 1;
+}
+.tast {
+  display: inline-block;
+  min-width: 1.5rem;
+  box-sizing: border-box;
+  padding: 0.25rem 0.4rem;
+  color: var(--blaek);
+  font:
+    700 0.75rem/1 'DM Sans',
+    system-ui,
+    sans-serif;
+  text-align: center;
+  background: #fff;
+  border: 2px solid var(--blaek);
+  border-bottom-width: 4px;
+  border-radius: 0.4rem;
+}
+.tast.bred {
+  padding-inline: 0.8rem;
+}
+.by-vink.vist .tast {
+  animation: tast-tryk 1.5s ease-in-out infinite;
+}
+.pil-op,
+.pil-sid {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.by-vink.vist .pil-op {
+  animation: pil-op 1.2s ease-in-out infinite;
+}
+@keyframes tast-tryk {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+    border-bottom-width: 4px;
+  }
+  75% {
+    translate: 0 2px;
+    border-bottom-width: 2px;
+  }
+}
+@keyframes pil-op {
+  50% {
+    translate: 0 -4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .by-vink .tast,
+  .by-vink .pil-op {
+    animation: none;
+    transition: none;
+  }
+}
