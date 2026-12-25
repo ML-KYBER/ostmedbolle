@@ -6,7 +6,7 @@ require_once __DIR__ . '/rate-limit.php';
 
 const SIGNUPS_PER_HOUR = 10;
 const SIGNUPS_PER_DAY = 30;
-const ALL_SIGNUPS_PER_DAY = 300;
+const CONFIRMATIONS_PER_DAY = 300;
 const RESEND_AFTER = DAY;
 const CONSENT_TEXT = '2026-12-05b';
 
@@ -56,10 +56,13 @@ function limit_signups(PDO $db, int $now): void
     $codes = network_codes('bedom', $now);
     forget_spent_challenges($db, $now);
     limit_network($db, $codes, $now, SIGNUPS_PER_HOUR, SIGNUPS_PER_DAY);
-    if (query_int($db, 'SELECT COUNT(*) FROM rl') >= ALL_SIGNUPS_PER_DAY) {
-        refuse(429, 'travlt');
-    }
     query($db, 'INSERT INTO rl (ip, t) VALUES (?, ?)', [$codes[0], $now]);
+}
+
+/** Past the total of the day people are still signed up, so nobody can close the list for the others. */
+function may_send(PDO $db): bool
+{
+    return query_int($db, 'SELECT COUNT(*) FROM rl') <= CONFIRMATIONS_PER_DAY;
 }
 
 function mark_unsent(PDO $db, string $email): void

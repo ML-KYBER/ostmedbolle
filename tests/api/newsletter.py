@@ -371,7 +371,7 @@ def run():
     kode_b = [x[4] for x in raekker() if x[0] == 'test-b@example.dk'][0]
 
     op(90000)
-    fyld(4)
+    fyld(5)
     op(90010)
     foer = len(breve())
     s, j = tilmeld('test-b@example.dk')
@@ -393,9 +393,16 @@ def run():
     db.executemany('INSERT INTO rl (ip, t) VALUES (?, ?)', [(f'fyld-{i}', int(time.time() + FORSKYD)) for i in range(300)])
     db.commit()
     db.close()
-    foer = len(raekker())
+    foer = len(breve())
     s, j = tilmeld('test-d@example.dk')
-    check('a full day refuses new signups', s == 429 and j.get('error') == 'travlt' and len(raekker()) == foer, (s, j))
+    r = [x for x in raekker() if x[0] == 'test-d@example.dk']
+    check('a full day still signs up and holds the mail back', s == 200 and j == {'ok': True, 'post': False} and len(r) == 1 and r[0][5] == 0 and len(breve()) == foer, (s, j, r))
+    db = sqlite3.connect(DATA / 'nyhed.sqlite')
+    db.execute("DELETE FROM rl WHERE ip LIKE 'fyld-%'")
+    db.commit()
+    db.close()
+    s, j = tilmeld('test-d@example.dk')
+    check('the mail goes out at the next try, when the day is over', s == 200 and j == {'ok': True} and len(breve()) == foer + 1, (s, j, len(breve())))
     s, j = afmeld(kode_b)
     check('but unsubscribing still works', s == 200 and all(x[0] != 'test-b@example.dk' for x in raekker()), (s, j))
 

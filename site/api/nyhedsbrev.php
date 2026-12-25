@@ -30,11 +30,11 @@ function join_newsletter(array $request, int $now): array
     $nonce = solved_challenge('nyhed', $request, $now);
     $db = newsletter_database();
     $code = sign_up($db, $email, $name, $nonce, $now);
-    if ($code !== null && !send_confirmation($email, $code)) {
-        mark_unsent($db, $email);
-        return ['ok' => true, 'post' => false];
+    if ($code === null || (may_send($db) && send_confirmation($email, $code))) {
+        return ['ok' => true];
     }
-    return ['ok' => true];
+    mark_unsent($db, $email);
+    return ['ok' => true, 'post' => false];
 }
 
 /**
