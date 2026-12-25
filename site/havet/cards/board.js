@@ -7,20 +7,30 @@ import { button, drawing, el } from './dom.js';
 
 const PERCH = { ost: 'seks-ost', smoer: 'seks-smor', hvede: 'seks-bolle' };
 
+const statusOf = entry => {
+  if (!entry) return BOARD.open;
+  return entry.perfect ? BOARD.well : BOARD.done;
+};
+
+const deliveryLine = (step, destination) => {
+  if (step === 'leveret') return BOARD.freightDone;
+  if (step === 'om-bord') return BOARD.freightOn(destination.name);
+  return isDone('hvede') ? BOARD.freightNone : null;
+};
+
 const note = id => {
-  const entry = sea().done[id],
-    status = entry ? (entry.perfect ? BOARD.well : BOARD.done) : BOARD.open;
+  const entry = sea().done[id];
   return el(
     'li',
     { class: `seddel${entry ? ' er-klaret' : ''}${entry?.perfect ? ' er-flot' : ''}` },
     el('span', { class: 'seddel-navn' }, MISSION_TITLES[id]),
-    el('span', { class: 'seddel-stand' }, status),
+    el('span', { class: 'seddel-stand' }, statusOf(entry)),
   );
 };
 
 export function openBoard({ day = dayKey(), sixes, freight, bottles, onBook, onChart } = {}) {
   const earned = sixes ?? mySixes(),
-    to =
+    destination =
       typeof freight === 'string'
         ? placeOf(freight)
         : (freight?.x !== undefined && freight) || freightFor(day),
@@ -45,14 +55,7 @@ export function openBoard({ day = dayKey(), sixes, freight, bottles, onBook, onC
           );
         }),
       );
-      const delivery =
-        step === 'leveret'
-          ? BOARD.freightDone
-          : step === 'om-bord'
-            ? BOARD.freightOn(to.name)
-            : isDone('hvede')
-              ? BOARD.freightNone
-              : null;
+      const delivery = deliveryLine(step, destination);
       const parts = [
         el('h3', {}, BOARD.missions),
         el('ul', { class: 'tavle-sedler' }, ...MISSIONS.map(note)),

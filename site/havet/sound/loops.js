@@ -24,7 +24,7 @@ const bed = (data, rate, level, swell, cycles, soft) => {
   }
 };
 
-const blip = (data, rate, at, length, from, to, level) => {
+const blip = (data, rate, { at, length, from, to, level }) => {
   const count = Math.floor(length * rate);
   const start = Math.floor(at * rate);
   let phase = 0;
@@ -45,7 +45,13 @@ const LOOPS = {
       bed(data, rate, 1, 0.55, 5, 0.3);
       for (let i = 0; i < 26; i++) {
         const pitch = between(280, 700);
-        blip(data, rate, between(0, SECONDS), between(0.03, 0.08), pitch, pitch * 1.7, 0.09);
+        blip(data, rate, {
+          at: between(0, SECONDS),
+          length: between(0.03, 0.08),
+          from: pitch,
+          to: pitch * 1.7,
+          level: 0.09,
+        });
       }
     },
   },
@@ -66,15 +72,13 @@ const LOOPS = {
       bed(data, rate, 0.35, 0.2, 7, 0.8);
       for (let i = 0; i < 520; i++) {
         const pitch = between(1800, 4800);
-        blip(
-          data,
-          rate,
-          between(0, SECONDS),
-          between(0.004, 0.012),
-          pitch,
-          pitch * 0.8,
-          between(0.1, 0.45),
-        );
+        blip(data, rate, {
+          at: between(0, SECONDS),
+          length: between(0.004, 0.012),
+          from: pitch,
+          to: pitch * 0.8,
+          level: between(0.1, 0.45),
+        });
       }
     },
   },
@@ -103,8 +107,10 @@ const LOOPS = {
     rate: [1, 1],
     paint: (data, rate) => {
       bed(data, rate, 0.5, 0.85, 4, 0.12);
-      for (const at of [0.4, 1.5, 1.72, 2.9]) blip(data, rate, at, 0.11, 240, 420, 0.35);
-      for (const at of [0.9, 3.3]) blip(data, rate, at, 0.3, 140, 190, 0.18);
+      for (const at of [0.4, 1.5, 1.72, 2.9])
+        blip(data, rate, { at, length: 0.11, from: 240, to: 420, level: 0.35 });
+      for (const at of [0.9, 3.3])
+        blip(data, rate, { at, length: 0.3, from: 140, to: 190, level: 0.18 });
     },
   },
   sjask: {
@@ -116,15 +122,13 @@ const LOOPS = {
       bed(data, rate, 0.35, 0.6, 12, 0.2);
       for (let i = 0; i < 70; i++) {
         const pitch = between(130, 340);
-        blip(
-          data,
-          rate,
-          between(0, SECONDS),
-          between(0.04, 0.09),
-          pitch,
-          pitch * between(1.6, 2.4),
-          0.25,
-        );
+        blip(data, rate, {
+          at: between(0, SECONDS),
+          length: between(0.04, 0.09),
+          from: pitch,
+          to: pitch * between(1.6, 2.4),
+          level: 0.25,
+        });
       }
     },
   },

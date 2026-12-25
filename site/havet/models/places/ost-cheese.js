@@ -4,8 +4,8 @@ import { bend, fingers, pairs, within } from './shapes.js';
 import { arch } from './props.js';
 import { CHEESE, LIGHT, SHADE, DEEP } from './ost-mice.js';
 
-export const LEFT = -21,
-  RIGHT = 20;
+const LEFT = -21;
+const RIGHT = 20;
 const topAt = x => 4.6 + ((x - LEFT) / (RIGHT - LEFT)) * 13.2;
 const thin = x => 0.42 + 0.58 * Math.min(1, Math.max(0, (x - LEFT) / (RIGHT - LEFT)));
 const taper = shape =>
@@ -33,7 +33,7 @@ export const DENTS = [
   [-15.6, 1, 0.6],
   [11.2, 6, 0.5],
 ];
-export const CAVE = [-1.5, 4.9, 6.6];
+const CAVE = [-1.5, 4.9, 6.6];
 
 const sidesFor = above([1, 0.6], [14, 10, 8]);
 

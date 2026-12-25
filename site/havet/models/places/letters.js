@@ -59,8 +59,7 @@ const stepsFor = stroke => {
   return stroke.length > 2 ? 5 : 1;
 };
 
-export const wordWidth = (word, size) =>
-  [...word].reduce((sum, sign) => sum + GLYPHS[sign][0], 0) * size;
+const wordWidth = (word, size) => [...word].reduce((sum, sign) => sum + GLYPHS[sign][0], 0) * size;
 
 export const write = (model, word, { size, tone, at, turn, weight = 0.13 }) => {
   let x = -wordWidth(word, 1) / 2;

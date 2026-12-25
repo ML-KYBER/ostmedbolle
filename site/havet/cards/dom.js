@@ -1,6 +1,6 @@
 import { symbolUse } from '../game/art.js';
 
-export const SVG = 'http://www.w3.org/2000/svg';
+const SVG = 'http://www.w3.org/2000/svg';
 
 export const el = (tag, attributes = {}, ...children) => {
   const node = document.createElement(tag);

@@ -10,19 +10,19 @@ const COUNT_MS = 600;
 
 const flight = (from, to) => {
   if (calm() || !from || !to) return;
-  const a = from.getBoundingClientRect(),
-    b = to.getBoundingClientRect(),
+  const start = from.getBoundingClientRect(),
+    end = to.getBoundingClientRect(),
     ghost = from.cloneNode(true);
   ghost.classList.add('butik-flyver');
   Object.assign(ghost.style, {
-    left: `${a.left}px`,
-    top: `${a.top}px`,
-    width: `${a.width}px`,
-    height: `${a.height}px`,
+    left: `${start.left}px`,
+    top: `${start.top}px`,
+    width: `${start.width}px`,
+    height: `${start.height}px`,
   });
   from.closest('dialog').append(ghost);
-  const x = b.left + b.width / 2 - a.left - a.width / 2,
-    y = b.top + b.height / 2 - a.top - a.height / 2;
+  const x = end.left + end.width / 2 - start.left - start.width / 2,
+    y = end.top + end.height / 2 - start.top - start.height / 2;
   ghost.animate(
     [
       { transform: 'translate(0, 0) scale(1)' },

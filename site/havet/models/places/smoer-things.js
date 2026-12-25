@@ -1,11 +1,11 @@
 import { THREE, INK, ball, box, lathe, rod, shapeFrom, slab } from '../kit.js';
 import { TAU, land, pairs, within } from './shapes.js';
 
-export const BUTTER = '#ffe27f',
-  LIGHT = '#fff0a8',
-  PALE = '#fff8d2',
-  SHADE = '#f0c84a',
-  DEEP = '#dba92f';
+export const BUTTER = '#ffe27f';
+export const LIGHT = '#fff0a8';
+export const SHADE = '#f0c84a';
+const PALE = '#fff8d2';
+
 const curlTone = (x, y, z, nx, ny, nz) => {
   if (nz > 0.6) return LIGHT;
   if (nz < -0.6) return SHADE;

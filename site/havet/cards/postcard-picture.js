@@ -1,9 +1,9 @@
 import { drawingImage } from '../game/art.js';
 import { FOG } from '../game/lines.js';
 
-export const WIDTH = 1200;
-export const HEIGHT = 900;
-export const HERO_AT = { x: 48, y: 223, width: 140, height: 151 };
+const WIDTH = 1200;
+const HEIGHT = 900;
+const HERO_AT = { x: 48, y: 223, width: 140, height: 151 };
 
 const INK = '#2b1d14';
 const PAPER = '#fff9ee';
@@ -30,27 +30,27 @@ const heroParts = hat => {
 export const makePostcard = async hat => {
   await fontsReady();
   const canvas = document.createElement('canvas'),
-    g = canvas.getContext('2d');
+    context = canvas.getContext('2d');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
-  g.fillStyle = PAPER;
-  g.fillRect(0, 0, WIDTH, HEIGHT);
+  context.fillStyle = PAPER;
+  context.fillRect(0, 0, WIDTH, HEIGHT);
   const { x, y, width, height } = FRAME;
-  g.fillStyle = '#a8def8';
-  g.fillRect(x, y, width, height);
-  g.fillStyle = '#4aa4dc';
-  g.fillRect(x, y + height * 0.66, width, height * 0.34);
+  context.fillStyle = '#a8def8';
+  context.fillRect(x, y, width, height);
+  context.fillStyle = '#4aa4dc';
+  context.fillRect(x, y + height * 0.66, width, height * 0.34);
   for (const parts of [[{ sheet: 'ting', id: 'postkort', at: VIEW }], heroParts(hat)]) {
     try {
-      g.drawImage(await drawingImage(parts, VIEW, 2), x, y, width, height);
+      context.drawImage(await drawingImage(parts, VIEW, 2), x, y, width, height);
     } catch (error) {}
   }
-  g.strokeStyle = INK;
-  g.lineWidth = 8;
-  g.strokeRect(x, y, width, height);
-  g.font = '400 80px "Caveat Brush"';
-  g.textAlign = 'center';
-  g.fillStyle = INK;
-  g.fillText(FOG.card, WIDTH / 2, 868);
+  context.strokeStyle = INK;
+  context.lineWidth = 8;
+  context.strokeRect(x, y, width, height);
+  context.font = '400 80px "Caveat Brush"';
+  context.textAlign = 'center';
+  context.fillStyle = INK;
+  context.fillText(FOG.card, WIDTH / 2, 868);
   return canvas;
 };

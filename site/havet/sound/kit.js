@@ -4,7 +4,7 @@ const SILENT = 0.0001;
 export const between = (low, high) => low + Math.random() * (high - low);
 export const vary = (value, amount = 0.05) => value * between(1 - amount, 1 + amount);
 
-export const fillNoise = (context, seconds) => {
+const fillNoise = (context, seconds) => {
   const buffer = context.createBuffer(1, context.sampleRate * seconds, context.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;

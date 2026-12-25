@@ -10,18 +10,6 @@ html.blad-aaben {
   --paa-fyld: #2b1d14;
   --seddel: #fff;
   --seddel-klaret: #fff0a8;
-}
-html.dark .blad {
-  --papir: #1e2843;
-  --blaek: #edeffa;
-  --blid: #c9cdea;
-  --titel: #b8aeff;
-  --fyld: #8fe3c6;
-  --paa-fyld: #141b2f;
-  --seddel: #2a3558;
-  --seddel-klaret: #2a5550;
-}
-.blad {
   position: fixed;
   inset: 0;
   box-sizing: border-box;
@@ -42,6 +30,16 @@ html.dark .blad {
   background: transparent;
   border: 0;
   overscroll-behavior: contain;
+}
+html.dark .blad {
+  --papir: #1e2843;
+  --blaek: #edeffa;
+  --blid: #c9cdea;
+  --titel: #b8aeff;
+  --fyld: #8fe3c6;
+  --paa-fyld: #141b2f;
+  --seddel: #2a3558;
+  --seddel-klaret: #2a5550;
 }
 .blad[open] {
   display: flex;

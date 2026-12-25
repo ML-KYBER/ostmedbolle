@@ -37,14 +37,14 @@ export const facet = shape => {
 };
 
 export const spar = (from, to, start, end = start, sides = 6) => {
-  const a = new THREE.Vector3(...from),
-    b = new THREE.Vector3(...to),
-    way = b.clone().sub(a),
+  const tail = new THREE.Vector3(...from),
+    head = new THREE.Vector3(...to),
+    way = head.clone().sub(tail),
     body = new THREE.CylinderGeometry(end, start, way.length(), sides);
   body.applyQuaternion(
     new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.clone().normalize()),
   );
-  body.translate(...a.add(b).multiplyScalar(0.5).toArray());
+  body.translate(...tail.add(head).multiplyScalar(0.5).toArray());
   return body;
 };
 

@@ -43,14 +43,14 @@ const SOUNDINGS = [
   [130, 640, 3],
 ];
 
-const ticks = (x1, y1, x2, y2) => svg('line', { x1, y1, x2, y2, class: 'kort-ramme-tern' });
+const tickedEdge = (x1, y1, x2, y2) => svg('line', { x1, y1, x2, y2, class: 'kort-ramme-tern' });
 
 export const pencilRing = (x, y, r) => {
-  const a = r * 1.08,
-    b = r * 0.92;
+  const wide = r * 1.08,
+    tall = r * 0.92;
   return svg('path', {
     class: 'kort-blyant',
-    d: `M${x - a},${y + 4}C${x - a},${y - b * 1.15} ${x + a * 0.9},${y - b * 1.2} ${x + a},${y - 4}C${x + a * 1.08},${y + b} ${x - a * 0.7},${y + b * 1.2} ${x - a * 0.96},${y - 8}`,
+    d: `M${x - wide},${y + 4}C${x - wide},${y - tall * 1.15} ${x + wide * 0.9},${y - tall * 1.2} ${x + wide},${y - 4}C${x + wide * 1.08},${y + tall} ${x - wide * 0.7},${y + tall * 1.2} ${x - wide * 0.96},${y - 8}`,
   });
 };
 
@@ -85,10 +85,10 @@ export const paper = () => {
     piece('kort-rose', 36, 36, 140, 140),
     piece('kort-krakost', 540, 500, 120, 82),
     svg('rect', { x: 10, y: 10, width: width - 20, height: height - 20, class: 'kort-ramme' }),
-    ticks(16, 16, width - 16, 16),
-    ticks(width - 16, 16, width - 16, height - 16),
-    ticks(width - 16, height - 16, 16, height - 16),
-    ticks(16, height - 16, 16, 16),
+    tickedEdge(16, 16, width - 16, 16),
+    tickedEdge(width - 16, 16, width - 16, height - 16),
+    tickedEdge(width - 16, height - 16, 16, height - 16),
+    tickedEdge(16, height - 16, 16, 16),
     svg('rect', { x: 22, y: 22, width: width - 44, height: height - 44, class: 'kort-ramme-inde' }),
   );
   return root;

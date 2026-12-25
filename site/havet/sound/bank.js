@@ -23,14 +23,14 @@ const softCurve = () => {
   return curve;
 };
 
-export const createBank = (context, { trims = TRIMS } = {}) => {
+export const createBank = context => {
   const kit = createKit(context);
   const master = context.createGain();
   const limiter = context.createWaveShaper();
   limiter.curve = softCurve();
   master.connect(limiter);
   limiter.connect(context.destination);
-  const loops = createLoops(kit, master, trims);
+  const loops = createLoops(kit, master, TRIMS);
   const voices = [];
   const lastPlayed = new Map();
 
@@ -56,7 +56,7 @@ export const createBank = (context, { trims = TRIMS } = {}) => {
           if (voices[i].name === 'sekseren') drop(voices.splice(i, 1)[0]);
       while (voices.length >= MOST_AT_ONCE) drop(voices.shift());
       const bus = context.createGain();
-      bus.gain.value = trims[name] ?? 1;
+      bus.gain.value = TRIMS[name] ?? 1;
       bus.connect(master);
       const length = SOUNDS[name](kit, bus, options);
       voices.push({ name, bus, end: now + length + 0.1 });
@@ -68,5 +68,3 @@ export const createBank = (context, { trims = TRIMS } = {}) => {
     },
   };
 };
-
-export const SOUND_NAMES = Object.keys(SOUNDS);

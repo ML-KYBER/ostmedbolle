@@ -63,8 +63,7 @@
   -webkit-touch-callout: none;
   transition: background 0.2s;
 }
-.rund:active,
-.rund.trykket {
+.rund:active {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 var(--ink);
 }

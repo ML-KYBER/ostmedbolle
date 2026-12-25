@@ -1,0 +1,74 @@
+.blad .bog-taeller {
+  font-weight: 700;
+}
+.bog-sider {
+  display: grid;
+  gap: 0.8rem;
+}
+.blad .dyr {
+  position: relative;
+  padding: 0.8rem 0.9rem;
+  background: var(--seddel);
+  border: 2px solid var(--blaek);
+  border-radius: 0.9rem;
+}
+.blad .dyr h3 {
+  margin-top: 0.4rem;
+}
+.blad .dyr-billede {
+  width: 100%;
+  max-width: 17rem;
+  aspect-ratio: 200 / 130;
+  margin: 0 auto;
+}
+.blad .er-ukendt .dyr-billede {
+  filter: brightness(0) opacity(0.28);
+}
+html.dark .blad .er-ukendt .dyr-billede {
+  filter: brightness(0) invert(1) opacity(0.25);
+}
+.blad .dyr-latin {
+  font-style: italic;
+  color: var(--blid);
+}
+.blad .dyr-stoerrelse {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.blad .bog-stempel {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  margin: 0;
+  color: #d14e32;
+  font:
+    400 1.5rem/1 'Caveat Brush',
+    cursive;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  rotate: -14deg;
+}
+@media (min-width: 46rem) and (min-height: 30rem) {
+  .blad-bog .blad-ark {
+    width: min(52rem, 100%);
+  }
+  .bog-sider {
+    grid-template-columns: 1fr 1fr;
+    min-height: 22rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blad .bog-stempel {
+    animation: stempel 0.45s 0.25s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+}
+@keyframes stempel {
+  from {
+    scale: 2.2;
+    opacity: 0;
+  }
+}

@@ -30,7 +30,7 @@ const div = (className, ...children) => {
   return node;
 };
 
-export const createFilmChart = (host, { sound, still }) => {
+const filmSheet = () => {
   const sheet = paper(),
     home = spot({ x: 0, z: -4 }),
     fog = spot(placeOf('seks')),
@@ -55,8 +55,13 @@ export const createFilmChart = (host, { sound, still }) => {
     );
   });
   sheet.append(shadow);
+  route.style.setProperty('--laengde', '2200');
+  return sheet;
+};
 
-  const face = symbolUse('folk', 'kaptajn-peger'),
+export const createFilmChart = (host, { sound, still }) => {
+  const sheet = filmSheet(),
+    face = symbolUse('folk', 'kaptajn-peger'),
     words = document.createElement('span'),
     who = document.createElement('b'),
     line = div('film-linje', div('film-ansigt', face), div('film-ord', who, words)),
@@ -95,7 +100,6 @@ export const createFilmChart = (host, { sound, still }) => {
     [5.6, () => (roll.classList.remove('aaben'), sound.play('papir'))],
     [5.9, () => line.classList.remove('vis')],
   ];
-  route.style.setProperty('--laengde', '2200');
 
   return {
     length: LAST,

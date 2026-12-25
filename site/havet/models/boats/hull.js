@@ -88,7 +88,7 @@ export const spread = (profile, { steps = 70, drips, thick = 0.08, inside = 0.09
   );
 };
 
-export const hullSpot = ({ length, beam, rim, deep, round = 0.72 }, along, angle) => {
+const hullSpot = ({ length, beam, rim, deep, round = 0.72 }, along, angle) => {
   const point = (where, turn) => {
       const cos = Math.cos(turn),
         sin = Math.sin(turn);

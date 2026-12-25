@@ -2,7 +2,7 @@ import { between, vary } from './kit.js';
 
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 
-const notes = (kit, out, freqs, step, length, gain, type = 'triangle') =>
+const notes = (kit, out, freqs, { step, length, gain, type = 'triangle' }) =>
   freqs.forEach((freq, i) => {
     kit.tone(out, { at: i * step, length, type, freq, gain });
     kit.tone(out, { at: i * step, length: length * 0.6, freq: freq * 2, gain: gain * 0.2 });
@@ -11,24 +11,24 @@ const notes = (kit, out, freqs, step, length, gain, type = 'triangle') =>
 export const land = {
   ost: (kit, out) => {
     kit.tone(out, { length: 0.13, freq: [vary(520), 170], gain: 0.25 });
-    notes(kit, out, [vary(988, 0.02)], 0, 0.22, 0.09);
+    notes(kit, out, [vary(988, 0.02)], { step: 0, length: 0.22, gain: 0.09 });
     return 0.23;
   },
   sted: (kit, out) => {
-    notes(kit, out, [523, 784], 0.13, 0.4, 0.18, 'sine');
+    notes(kit, out, [523, 784], { step: 0.13, length: 0.4, gain: 0.18, type: 'sine' });
     return 0.53;
   },
   'sted-klar': (kit, out) => {
-    notes(kit, out, [523, 659, 784, 1047], 0.11, 0.42, 0.15);
+    notes(kit, out, [523, 659, 784, 1047], { step: 0.11, length: 0.42, gain: 0.15 });
     return 0.75;
   },
   koeb: (kit, out) => {
     kit.noise(out, { length: 0.04, freq: 2600, q: 3, gain: 0.16, attack: 0.004 });
-    notes(kit, out, [1318, 1760], 0.08, 0.35, 0.12, 'sine');
+    notes(kit, out, [1318, 1760], { step: 0.08, length: 0.35, gain: 0.12, type: 'sine' });
     return 0.43;
   },
   seks: (kit, out) => {
-    notes(kit, out, [880, 1320], 0.1, 0.55, 0.16);
+    notes(kit, out, [880, 1320], { step: 0.1, length: 0.55, gain: 0.16 });
     return 0.65;
   },
   kiste: (kit, out) => {
@@ -43,7 +43,7 @@ export const land = {
       q: 6,
       vibrato: [21, 22],
     });
-    notes(kit, out, [784, 988, 1175], 0.07, 0.45, 0.1);
+    notes(kit, out, [784, 988, 1175], { step: 0.07, length: 0.45, gain: 0.1 });
     return 0.6;
   },
   toot: (kit, out) => {
@@ -81,7 +81,7 @@ export const land = {
   'land-good': (kit, out, { streak = 0 }) => {
     const index = Math.max(0, Math.min(SCALE.length - 1, Math.round(streak)));
     const freq = 392 * 2 ** (SCALE[index] / 12);
-    notes(kit, out, [freq, freq * 1.5], 0.06, 0.3, 0.16);
+    notes(kit, out, [freq, freq * 1.5], { step: 0.06, length: 0.3, gain: 0.16 });
     return 0.36;
   },
   'land-bad': (kit, out) => {
@@ -112,11 +112,11 @@ export const land = {
     return 0.6;
   },
   six: (kit, out) => {
-    notes(kit, out, [659, 880, 1319], 0.1, 0.5, 0.15);
+    notes(kit, out, [659, 880, 1319], { step: 0.1, length: 0.5, gain: 0.15 });
     return 0.7;
   },
   win: (kit, out) => {
-    notes(kit, out, [523, 659, 784], 0.11, 0.22, 0.16);
+    notes(kit, out, [523, 659, 784], { step: 0.11, length: 0.22, gain: 0.16 });
     for (const freq of [523, 784, 1047])
       kit.tone(out, { at: 0.36, length: 0.7, type: 'triangle', freq, gain: 0.11, hold: 0.2 });
     return 1.06;
