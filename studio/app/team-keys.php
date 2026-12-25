@@ -175,7 +175,9 @@ function team_key_give(array $session, int $nr, array $boxes): ?string
 {
     return tx(static function () use ($boxes, $nr, $session): ?string {
         $devices = [];
-        foreach (array_keys($boxes) as $passkey) {
+        foreach ($boxes as $key => $box) {
+            // As the key of an array an id of digits only has become a number.
+            $passkey = (string) $key;
             $device = db_row(
                 'SELECT e.hold, e.hold_nr, p.enhed, m.id AS medlem, m.navn FROM e2e e JOIN passkey p ON p.id = e.passkey JOIN medlem m ON m.id = p.medlem WHERE e.passkey = ? AND m.fjernet IS NULL',
                 [$passkey],
@@ -186,11 +188,12 @@ function team_key_give(array $session, int $nr, array $boxes): ?string
             if ($device['hold'] !== null && (int) $device['hold_nr'] === $nr) {
                 return 'optaget';
             }
-            $devices[$passkey] = $device;
+            $devices[] = ['passkey' => $passkey, 'boks' => $box] + $device;
         }
-        foreach ($devices as $passkey => $device) {
+        foreach ($devices as $device) {
+            $passkey = $device['passkey'];
             db_run('UPDATE e2e SET hold = ?, hold_nr = ? WHERE passkey = ?', [
-                seal('e2e', 'hold', $passkey, $boxes[$passkey]),
+                seal('e2e', 'hold', $passkey, $device['boks']),
                 $nr,
                 $passkey,
             ]);

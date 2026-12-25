@@ -12,10 +12,10 @@ function throws(callable $fn): bool
 }
 
 /** @return array{string, string} the member and the passkey */
-function make_member(string $name): array
+function make_member(string $name, ?string $passkey = null): array
 {
     $member = random_id();
-    $passkey = random_id();
+    $passkey ??= random_id();
     $handle = b64u(random_bytes(16));
     $credential = b64u(random_bytes(16));
     tx(static function () use ($member, $passkey, $handle, $credential, $name): void {

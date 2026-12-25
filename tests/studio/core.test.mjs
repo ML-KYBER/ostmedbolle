@@ -518,6 +518,12 @@ try {
       begins.gammel === null,
     begins,
   );
+  const given = driver(data, 'hold-pak', { passkey: '1234567890123456' });
+  check(
+    'team key: a device whose id is only digits gets it too',
+    given.fejl === null && given.hold === 'boks',
+    given,
+  );
 
   setOffset(61 - (Math.floor(Date.now() / 1000) % 60));
   const limited = [];
