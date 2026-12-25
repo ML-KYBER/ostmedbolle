@@ -1,7 +1,7 @@
 import { map, setCreditsOpen, startCreditsTimer } from './map.js';
 import { PLACE_SLUGS } from './places.js';
 import { actions, state } from './state.js';
-import { createElement, isEmbedded, query, reducedMotion, rootElement } from './helpers.js';
+import { createElement, hasMap, isEmbedded, query, reducedMotion, rootElement } from './helpers.js';
 
 const SAFE_AREA_PROPERTIES = ['--sat', '--sar', '--sab', '--sal'];
 const FEATURES = {
@@ -109,6 +109,7 @@ export const setupDeepLinks = () => {
       backFromStory
     )
       actions.showList();
+    if (!hasMap() && !state.view) actions.showList();
     if (isEmbedded) parent.postMessage('kort-klar', location.origin);
     else startCreditsTimer();
   });

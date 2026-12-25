@@ -23,16 +23,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="lib/maplibre-gl.mjs">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="kort.css?v=62">
-<script src="tema.js?v=2"></script>
-<script type="module" src="kort.js?v=58"></script>
+<link rel="stylesheet" href="kort.css?v=63">
+<script src="tema.js?v=3"></script>
+<script type="module" src="lib/maplibre-gl.mjs"></script>
+<script type="module" src="kort.js?v=59"></script>
 </head>
 <body>
 <main id="kort" aria-label="Kort over steder med bolle med ost"></main>
 <header class="top">
-<a class="hjem" href="/" aria-label="Til forsiden"><img src="../assets/bmo-logo.webp" alt="" width="48" height="48"><span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></svg></span></a>
+<a class="hjem" href="/" target="_top" aria-label="Til forsiden"><img src="../assets/bmo-logo.webp" alt="" width="48" height="48"><span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></svg></span></a>
 <div><h1>Bollekortet</h1><p class="tal">Bager boller</p></div>
 </header>
 <nav class="knapper" aria-label="Kortet">
@@ -55,7 +55,7 @@
 <button class="x" type="button" aria-label="Luk">×</button>
 <div class="indhold"></div>
 </aside>
-<div class="kredit"><p id="kilder"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> <a href="kilder.txt" target="_blank" rel="noopener noreferrer">© ESA WorldCover</a></p><button class="info" type="button" aria-expanded="true" aria-controls="kilder" aria-label="Kortets kilder">i</button><button class="kage" type="button" data-samtykke aria-label="Cookies og statistik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 12.6A8.5 8.5 0 1 1 11.4 3.6a3 3 0 0 0 3.4 3.4 3 3 0 0 0 3.6 3.6 2.4 2.4 0 0 0 2 2z"/><path d="M8.8 10.2h.01M14.6 14.6h.01M9.4 15.6h.01"/></svg></button></div>
+<footer class="kredit"><p id="kilder"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> <a href="kilder.txt" target="_blank" rel="noopener noreferrer">© ESA WorldCover</a></p><button class="info" type="button" aria-expanded="true" aria-controls="kilder" aria-label="Kortets kilder">i</button><button class="kage" type="button" data-samtykke aria-label="Cookies og statistik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 12.6A8.5 8.5 0 1 1 11.4 3.6a3 3 0 0 0 3.4 3.4 3 3 0 0 0 3.6 3.6 2.4 2.4 0 0 0 2 2z"/><path d="M8.8 10.2h.01M14.6 14.6h.01M9.4 15.6h.01"/></svg></button></footer>
 <template id="sol"><i class="orb" aria-hidden="true"><svg viewBox="-50 -50 100 100"><g class="b"><path class="rays" d="M0-37v-10M0 37v10M-37 0h-10M37 0h10M26.2-26.2l7.1-7.1M-26.2 26.2l-7.1 7.1M26.2 26.2l7.1 7.1M-26.2-26.2l-7.1-7.1"/><circle class="bun" r="30"/><path class="shine" d="M-19-9a21 21 0 0 1 12-12"/><ellipse class="seed" cx="4" cy="-16" rx="2.8" ry="1.5" transform="rotate(25 4 -16)"/><ellipse class="seed" cx="15" cy="-8" rx="2.8" ry="1.5" transform="rotate(-40 15 -8)"/><ellipse class="seed" cx="-5" cy="-5" rx="2.8" ry="1.5" transform="rotate(70 -5 -5)"/><ellipse class="seed" cx="10" cy="4" rx="2.8" ry="1.5" transform="rotate(5 10 4)"/></g></svg></i></template>
 <template id="maane"><i class="orb" aria-hidden="true"><svg viewBox="-50 -50 100 100"><g class="b"><circle class="ost" r="44"/><circle class="hole" cx="-15" cy="-15" r="9"/><circle class="hole" cx="16" cy="-6" r="6"/><circle class="hole" cx="-5" cy="17" r="7.5"/><circle class="hole" cx="21" cy="20" r="4"/><circle class="hole" cx="-27" cy="9" r="4.5"/></g></svg></i></template>
 </body>

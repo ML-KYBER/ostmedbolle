@@ -20,6 +20,22 @@ if (location.pathname.indexOf('/kort') !== 0) {
   setTimeout(function () {
     document.documentElement.classList.add('venter');
   }, 1200);
+  addEventListener('error', offerRetry, true);
+  addEventListener('unhandledrejection', offerRetry);
+}
+function offerRetry(e) {
+  var line = document.querySelector('.tal');
+  var isScript = e.target === window || e.target.tagName === 'SCRIPT';
+  if (!isScript || line.textContent !== 'Bager boller') return;
+  var button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'ryd';
+  button.textContent = 'Prøv igen';
+  button.addEventListener('click', function () {
+    location.reload();
+  });
+  line.replaceChildren('Kunne ikke hentes. ', button);
+  document.documentElement.classList.add('venter');
 }
 addEventListener('pagereveal', function (e) {
   if (!e.viewTransition) return;

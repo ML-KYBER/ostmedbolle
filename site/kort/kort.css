@@ -245,10 +245,14 @@ h1 {
   align-items: center;
   gap: 0.6rem;
   opacity: 0;
-  transition: opacity 0.5s 0.15s;
+  visibility: hidden;
+  transition:
+    opacity 0.5s 0.15s,
+    visibility 0s 0.15s;
 }
 .klar .knapper {
   opacity: 1;
+  visibility: visible;
 }
 .dok {
   display: flex;
@@ -3379,6 +3383,36 @@ details.aab small {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     gap: 0.6rem;
   }
+  .kort-top h2 {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    hyphenate-limit-chars: 14 8 6;
+    -webkit-hyphenate-limit-before: 8;
+    -webkit-hyphenate-limit-after: 6;
+  }
+}
+@media (max-width: 22rem) {
+  .kort-top:has(.rute-plus) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+  }
+  .kort-top .kort-score {
+    width: 3.2rem;
+    height: 3.2rem;
+    font-size: 1.8rem;
+  }
+  .indhold .kort-top h2 {
+    font-size: 1.5rem;
+  }
+  .kort-top:has(.rute-plus) > :not(.rund) {
+    grid-row: 1 / 3;
+  }
+  .kort-top > .rute-plus {
+    align-self: end;
+  }
+  .kort-top > .rute-plus + .del {
+    align-self: start;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .rute-pille {
@@ -5369,9 +5403,15 @@ details.aab small {
     gap: 0;
   }
 }
-@media (min-width: 48.01rem) and (max-width: 66rem) {
-  html:has(#sted.ind) .kredit {
+@media (min-width: 40.01rem) and (max-width: 66rem) {
+  html:not(.uden-kort):has(#sted.ind) .kredit {
     left: calc(50% + 12rem);
+  }
+}
+@media (max-width: 40rem) {
+  html:not(.uden-kort):has(#sted.ind) .kredit {
+    visibility: hidden;
+    transition: visibility 0s 0.3s;
   }
 }
 @media (max-width: 48rem) {
@@ -5433,5 +5473,77 @@ details.aab small {
   .skyder,
   .skyder::before {
     transition: none;
+  }
+}
+.uden-kort #kort {
+  --slor: color-mix(in srgb, var(--cream) 45%, transparent);
+  background:
+    linear-gradient(var(--slor), var(--slor)),
+    var(--cream) url(stille-dag.webp) center / cover no-repeat;
+}
+.dark.uden-kort #kort {
+  background-image: linear-gradient(var(--slor), var(--slor)), url(stille-nat.webp);
+}
+.uden-kort :is(#verden, #ud, #ind, #solside),
+.uden-kort #sted:has(.liste) .x {
+  display: none;
+}
+.uden-kort .soeg {
+  padding-right: 1.25rem;
+}
+.uden-kort .chips {
+  margin-right: -1.25rem;
+}
+.uden-kort-besked {
+  margin-top: 1.1rem;
+  padding: 0.75rem 0.9rem 0.8rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+  background: var(--cream);
+  border: 2px dashed var(--ink);
+  border-radius: 0.9rem;
+}
+.uden-kort-besked b {
+  display: block;
+  margin-bottom: 0.2rem;
+  font:
+    400 1.35rem/1.1 'Caveat Brush',
+    cursive;
+}
+@media (min-width: 40.01rem) and (min-height: 30.01rem) {
+  .uden-kort #sted {
+    left: 50%;
+    width: min(34rem, 100% - 2rem);
+    translate: -50% -50%;
+    transform: translateY(1.5rem);
+  }
+  .uden-kort #sted.ind {
+    transform: none;
+  }
+}
+@media (min-width: 40.01rem) and (max-width: 66rem) and (min-height: 30.01rem) {
+  .uden-kort #sted {
+    top: calc(50dvh - 0.6rem);
+    max-height: calc(100dvh - 12rem);
+  }
+}
+@media (min-width: 72rem) and (min-height: 30.01rem) {
+  .uden-kort #sted:has(.besog) {
+    width: 42rem;
+  }
+}
+@media (max-width: 40rem) {
+  .uden-kort #sted {
+    bottom: calc(max(0.75rem, var(--sab)) + 6.1rem + 4px);
+    max-height: calc(100dvh - max(0.75rem, var(--sat)) - max(0.75rem, var(--sab)) - 10.1rem - 11px);
+  }
+  .uden-kort .dok + .dok {
+    flex-grow: 2;
+  }
+}
+@media (max-height: 30rem) {
+  .uden-kort .soeg {
+    position: static;
   }
 }

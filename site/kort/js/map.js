@@ -4,7 +4,16 @@ import { buildMapStyle } from './map-style.js';
 import { PIXEL_RATIO, createMarkerImage } from './map-images.js';
 import { COPENHAGEN_BOUNDS } from './places.js';
 import { actions } from './state.js';
-import { createElement, isDarkMode, narrowScreen, query, reducedMotion } from './helpers.js';
+import { createStillMap } from './still-map.js';
+import {
+  createElement,
+  hasMap,
+  isDarkMode,
+  narrowScreen,
+  query,
+  reducedMotion,
+  rootElement,
+} from './helpers.js';
 
 const credits = query('.kredit');
 const creditsToggle = query('.kredit .info');
@@ -18,27 +27,41 @@ export const fitPadding = () =>
     ? { top: 90, bottom: 110, left: 30, right: 30 }
     : { top: 110, bottom: 100, left: 60, right: 60 };
 
+const drawMap = () => {
+  try {
+    return new MapLibreMap({
+      container: 'kort',
+      style: buildMapStyle(isDarkMode() ? 'nat' : 'dag'),
+      bounds: COPENHAGEN_BOUNDS,
+      fitBoundsOptions: { padding: fitPadding() },
+      attributionControl: false,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false,
+      maxPitch: 0,
+      minZoom: -1,
+      maxZoom: 18,
+      renderWorldCopies: false,
+      locale: {
+        'Map.Title': 'Bollekortet',
+        'ScrollZoomBlocker.CtrlMessage': 'Hold Ctrl nede og scroll for at zoome',
+        'ScrollZoomBlocker.CmdMessage': 'Hold ⌘ nede og scroll for at zoome',
+        'TouchPanBlocker.Message': 'Brug to fingre til at flytte kortet',
+      },
+    });
+  } catch (error) {
+    if (error.name !== 'GPUInitializationError') console.error(error);
+    return null;
+  }
+};
+
 export const createMap = () => {
-  map = new MapLibreMap({
-    container: 'kort',
-    style: buildMapStyle(isDarkMode() ? 'nat' : 'dag'),
-    bounds: COPENHAGEN_BOUNDS,
-    fitBoundsOptions: { padding: fitPadding() },
-    attributionControl: false,
-    dragRotate: false,
-    pitchWithRotate: false,
-    touchPitch: false,
-    maxPitch: 0,
-    minZoom: -1,
-    maxZoom: 18,
-    renderWorldCopies: false,
-    locale: {
-      'Map.Title': 'Bollekortet',
-      'ScrollZoomBlocker.CtrlMessage': 'Hold Ctrl nede og scroll for at zoome',
-      'ScrollZoomBlocker.CmdMessage': 'Hold ⌘ nede og scroll for at zoome',
-      'TouchPanBlocker.Message': 'Brug to fingre til at flytte kortet',
-    },
-  });
+  map = drawMap();
+  if (!map) {
+    map = createStillMap();
+    rootElement.classList.add('uden-kort');
+    return;
+  }
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   map.setMissingStyleImageResolver(id => {
@@ -57,6 +80,7 @@ export const clearPadding = () => {
 };
 
 export const showUserMarker = ({ lat, lon }) => {
+  if (!hasMap()) return;
   userMarker ??= new Marker({ element: createElement('div', 'mig') });
   userMarker.setLngLat([lon, lat]).addTo(map);
 };

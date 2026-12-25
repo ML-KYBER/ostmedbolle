@@ -2,7 +2,7 @@ import { steder } from './place-data.js';
 import { clearPadding, fitPadding, map, showUserMarker } from './map.js';
 import { COPENHAGEN_BOUNDS, DISTRICTS, areaOf, boundsOf } from './places.js';
 import { createPopupMenu } from './popup-menu.js';
-import { loadUnvisited, onUnvisitedChange, showUnvisited, unvisited } from './unvisited.js';
+import { createUnvisitedSwitch, placeCount } from './unvisited-switch.js';
 import { actions } from './state.js';
 import { createButton, createElement, query, reducedMotion } from './helpers.js';
 
@@ -22,8 +22,6 @@ const DESTINATIONS = [
   ['Danmark', steder.filter(inDenmark)],
   ['Hele verden', steder],
 ].filter(([, places]) => places.length);
-
-const placeCount = count => `${count} ${count === 1 ? 'sted' : 'steder'}`;
 
 const createChoice = (name, note) => {
   const choice = createButton('hop-valg');
@@ -75,38 +73,11 @@ const addNearMe = () => {
 };
 
 const addUnvisitedSwitch = () => {
-  const choice = createButton('hop-valg hop-skift'),
-    text = createElement('span'),
-    note = createElement('small', null, 'Steder uden BMO-score'),
-    track = createElement('i', 'skyder');
-  track.setAttribute('aria-hidden', 'true');
-  choice.setAttribute('role', 'switch');
-  text.append(createElement('b', null, 'Flere bagerier'), note);
-  choice.append(text, track);
-  menu.append(choice);
-  const update = () => {
-    choice.setAttribute('aria-checked', String(unvisited.on));
-    if (unvisited.places.length)
-      note.textContent = `${placeCount(unvisited.places.length)} uden BMO-score`;
-  };
-  choice.addEventListener('click', e => {
-    const isOn = !unvisited.on;
-    choice.setAttribute('aria-checked', String(isOn));
+  const { choice, prepare } = createUnvisitedSwitch(e => {
     if (e.detail) setTimeout(popup.close, SWITCH_PAUSE);
-    showUnvisited(isOn).catch(() => {
-      unvisited.on = false;
-      note.textContent = 'Kunne ikke hentes. Prøv igen';
-      choice.setAttribute('aria-checked', 'false');
-    });
   });
-  button.addEventListener('click', () =>
-    loadUnvisited().then(
-      () => update(),
-      () => {},
-    ),
-  );
-  onUnvisitedChange(update);
-  update();
+  menu.append(choice);
+  button.addEventListener('click', prepare);
 };
 
 export const setupJumpMenu = () => {

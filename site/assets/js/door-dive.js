@@ -73,7 +73,8 @@ export function prepareDoor(link) {
   const id = sceneOf(link);
   if (!id) return;
   loadScene(id).catch(() => {});
-  if (link.tagName !== 'A' || fetched.has(link.href) || navigator.connection?.saveData) return;
+  if (link.tagName !== 'A' || fetched.has(link.href)) return;
+  if (!navigator.connection || navigator.connection.saveData) return;
   fetched.add(link.href);
   const hint = document.createElement('link');
   hint.rel = 'prefetch';

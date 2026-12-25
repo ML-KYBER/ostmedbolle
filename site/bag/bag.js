@@ -1,4 +1,5 @@
 import { setupConsent } from '../assets/js/consent.js';
+import { canDraw } from '../assets/js/graphics.js';
 import { setupSiteMenu } from '../assets/js/site-menu.js?v=2';
 import { decodeSeed, hasSeed } from './bake-seed.js';
 import { byId } from './dom.js';
@@ -38,9 +39,9 @@ const drawnBun = async () => {
 };
 
 const startStage = async () => {
+  if (!canDraw()) return null;
   try {
-    const { createStage, hasWebGL } = await import('./stage.js');
-    if (!hasWebGL()) return null;
+    const { createStage } = await import('./stage.js');
     const { createPeople } = await import('./people.js');
     const stage = createStage(refs.scene, { still, onLost: () => dropStage() });
     try {

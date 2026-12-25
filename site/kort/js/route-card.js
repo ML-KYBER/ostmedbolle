@@ -6,6 +6,7 @@ import {
   createExternalLink,
   createIcon,
   formatDistance,
+  hasMap,
 } from './helpers.js';
 
 const UP_ICON = 'M6 14.5l6-6 6 6';
@@ -272,7 +273,7 @@ const suggestionForm = (model, handlers) => {
       'Start',
       [
         ['mig', 'Din placering'],
-        ['midte', 'Kortets midte'],
+        ['midte', hasMap() ? 'Kortets midte' : 'Midt i København'],
       ],
       form.from,
       value => handlers.form({ from: value }),

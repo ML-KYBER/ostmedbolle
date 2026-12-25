@@ -507,6 +507,9 @@ export function setupGade(section) {
     const i = links.indexOf(link);
     if (i >= 0 && link.matches(':focus-visible')) goTo(i);
   });
+  strip.addEventListener('focusin', event => {
+    if (event.target.closest('.by-figurer') && event.target.matches(':focus-visible')) goTo(0);
+  });
 
   const light = i => {
     houses[current]?.classList.remove('taendt');

@@ -42,6 +42,7 @@ const planetOf = (place, ringIndex) => {
     slug: place.slug,
     name: place.navn,
     district: place.by,
+    closed: Boolean(place.lukket),
     score: visit.bmo,
     price: visit.pris ?? null,
     priceClass: priceClassOf(visit.pris ?? null),

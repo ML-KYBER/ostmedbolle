@@ -29,6 +29,7 @@ import {
   createElement,
   formatPrice,
   formatScore,
+  hasMap,
   readStored,
   shareOrCopy,
 } from './helpers.js';
@@ -81,7 +82,8 @@ const buildRecommendations = indices => {
   }
   const showButton = createButton('ig alt', 'Vis på kortet');
   showButton.addEventListener('click', () => fitRoute(points));
-  section.append(createElement('h3', 'mere-gruppe', 'Tre boller til dig'), list, showButton);
+  section.append(createElement('h3', 'mere-gruppe', 'Tre boller til dig'), list);
+  if (hasMap()) section.append(showButton);
   return section;
 };
 

@@ -21,6 +21,7 @@ import {
   createIcon,
   finePointer,
   flashCopied,
+  hasMap,
   isAppleDevice,
   narrowScreen,
   readStored,
@@ -354,6 +355,7 @@ const model = () => ({
   endLabel: endLabel(),
   links: route.links,
   canFly: Boolean(
+    hasMap() &&
     route.plan?.reachable &&
     route.plan.visits.length > 1 &&
     route.coordinates.length > 1 &&
@@ -435,6 +437,8 @@ const changed = async () => {
   if (refreshMap(true) && state.view === 'rute') fitRoute(route.coordinates);
 };
 
+const tryMiddle = () => (hasMap() ? 'Prøv med kortets midte.' : 'Prøv midt i København.');
+
 const suggestRoute = async again => {
   if (route.searching) return;
   route.searching = true;
@@ -450,14 +454,16 @@ const suggestRoute = async again => {
     try {
       origin = await locate();
     } catch {
-      return finish('Din placering kunne ikke findes. Prøv med kortets midte.');
+      return finish(`Din placering kunne ikke findes. ${tryMiddle()}`);
     }
   } else {
     const centre = map.getCenter();
     origin = { lat: centre.lat, lon: centre.lng };
   }
   if (!inArea(origin))
-    return finish('Bolleruten virker kun i København. Flyt kortet derhen og prøv igen.');
+    return finish(
+      `Bolleruten virker kun i København. ${hasMap() ? 'Flyt kortet derhen og prøv igen.' : tryMiddle()}`,
+    );
   const pool = steder
     .map((place, index) => ({
       slug: place.slug,

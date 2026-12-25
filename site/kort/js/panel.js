@@ -1,6 +1,6 @@
 import { highlightPlace, map } from './map.js';
 import { fetchVoteData, loadCandidates, resetVote, vote } from './vote-data.js';
-import { PLACE_SLUGS } from './places.js';
+import { PLACE_SLUGS, activePlace } from './places.js';
 import { selectUnvisited } from './unvisited.js';
 import { actions, state } from './state.js';
 import {
@@ -8,6 +8,7 @@ import {
   createButton,
   createIcon,
   finePointer,
+  hasMap,
   isEmbedded,
   narrowScreen,
   query,
@@ -167,8 +168,18 @@ export const flyToPlace = (place, mode) => {
   });
 };
 
+const backToList = () => {
+  const from = state.view,
+    byKeyboard = keyboardUse && sheet.contains(document.activeElement);
+  if (from === 'liste') return;
+  actions.showList(byKeyboard ? activePlace() : null);
+  if (returnFocus(from) || !byKeyboard || sheet.contains(document.activeElement)) return;
+  listButton.focus({ preventScroll: true });
+};
+
 export const closePanel = () => {
   if (!state.view) return;
+  if (!hasMap()) return backToList();
   const from = state.view;
   if (state.view === 'liste') state.listScrollTop = sheetContent.scrollTop;
   state.view = '';
@@ -204,7 +215,9 @@ export const createReturnButton = from =>
 
 export const setupToolbar = () => {
   listButton.addEventListener('click', () =>
-    state.view === 'liste' ? closePanel() : actions.showList(finePointer.matches ? 'soeg' : null),
+    state.view === 'liste' && hasMap()
+      ? closePanel()
+      : actions.showList(finePointer.matches ? 'soeg' : null),
   );
   quizButton.addEventListener('click', e =>
     state.view === 'quiz' ? closePanel() : actions.startQuiz(e.detail === 0),
@@ -230,6 +243,6 @@ export const setupPanelClosing = () => {
     const hadFocus = sheet.contains(document.activeElement);
     closePanel();
     if (!keyboardUse) document.activeElement.blur();
-    else if (hadFocus) listButton.focus({ preventScroll: true });
+    else if (hadFocus && hasMap()) listButton.focus({ preventScroll: true });
   });
 };

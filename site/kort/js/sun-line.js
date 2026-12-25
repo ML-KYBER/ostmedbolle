@@ -3,7 +3,7 @@ import { onSunClock, shownTime } from './sun-clock.js';
 import { describeDoorSun } from './sun-text.js';
 import { resizeSheetAround } from './panel.js';
 import { actions } from './state.js';
-import { FORWARD_ICON, createButton, createElement, createIcon } from './helpers.js';
+import { FORWARD_ICON, createButton, createElement, createIcon, hasMap } from './helpers.js';
 
 const SUN_ICON = [
   'M12 7.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4z',
@@ -19,7 +19,7 @@ const updateLine = ({ button, text, slug }, sunny) => {
   const sun = describeDoorSun(slug);
   if (text.textContent !== sun.text) text.textContent = sun.text;
   button.classList.toggle('ja', sunny.has(slug));
-  button.disabled = !sun.best;
+  button.disabled = !sun.best || !hasMap();
 };
 
 const updateLines = () => {

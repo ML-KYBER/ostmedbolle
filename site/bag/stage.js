@@ -13,13 +13,6 @@ const ANTIALIAS_FROM = 0;
 
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-export const hasWebGL = () => {
-  const probe = document.createElement('canvas');
-  const gl = probe.getContext('webgl2') || probe.getContext('webgl');
-  gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  return Boolean(gl);
-};
-
 const buildStage = (root, { still, onLost, renderer, canvas, set }) => {
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);

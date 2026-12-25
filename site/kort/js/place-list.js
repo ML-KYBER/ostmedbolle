@@ -336,10 +336,12 @@ const buildList = () => {
   searchInput.addEventListener('input', () => applyFilters(false));
   searchInput.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
+    e.preventDefault();
     const firstVisible = orderedRows.find(row => !row.item.hidden);
     if (firstVisible) showPlace(firstVisible.place, true, true);
   });
   listElement.append(searchBar, rowList, unvisitedGroup);
+  actions.listBuilt?.(listElement);
   if (unvisited.on) addUnvisitedRows().catch(() => {});
 };
 

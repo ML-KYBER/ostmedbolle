@@ -1,5 +1,6 @@
 import { setupConsent } from '../assets/js/consent.js';
 import { addCheese, cheeseBank } from '../assets/js/cheese-bank.js';
+import { canDraw } from '../assets/js/graphics.js';
 import { wornHat } from '../assets/js/hats.js';
 import { setupSiteMenu } from '../assets/js/site-menu.js?v=2';
 import { openBoard } from './cards/board.js';
@@ -60,16 +61,11 @@ const rooms = { kaj: byId('kajen'), hav: byId('soen'), land: byId('land') },
   waiting = byId('venter'),
   gauge = byId('venter-maaler'),
   menu = document.querySelector('.sm'),
-  still = matchMedia('(prefers-reduced-motion: reduce)').matches,
-  hasDepth = () => {
-    const probe = document.createElement('canvas').getContext('webgl2');
-    probe?.getExtension('WEBGL_lose_context')?.loseContext();
-    return Boolean(probe);
-  };
+  still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const start = async () => {
   const sound = createSeaSound(),
-    depth = hasDepth(),
+    depth = canDraw(['webgl2']),
     known = loadSixes();
   let where = 'kaj',
     voyage = null,

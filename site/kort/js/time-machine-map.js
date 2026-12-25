@@ -98,9 +98,10 @@ const popRings = indices => {
 };
 
 export const startMapView = () => {
-  if (active) return;
+  const source = map.getSource('steder');
+  if (active || !source) return;
   active = true;
-  savedData = map.getSource('steder').serialize().data;
+  savedData = source.serialize().data;
   map.addSource(POP_ID, { type: 'geojson', data: EMPTY_COLLECTION });
   map.addLayer({
     id: POP_ID,

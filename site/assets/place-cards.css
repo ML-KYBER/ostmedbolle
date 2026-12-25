@@ -1,0 +1,133 @@
+.uden-webgl-side {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.5rem max(1rem, env(safe-area-inset-right)) 3rem max(1rem, env(safe-area-inset-left));
+  color: var(--title);
+}
+.uden-webgl-side.nat {
+  --title: #f9f3e8;
+  --card-bg: #14172b;
+  --card-text: #f9f3e8;
+  --card-muted: #b9b6c9;
+  --card-rim: #f9f3e8;
+  --card-shadow: 4px 4px 0 rgba(0, 0, 0, 0.7);
+  --card-score: #ffb43f;
+}
+html:has(.uden-webgl-krop),
+.uden-webgl-krop {
+  height: auto;
+  overflow: auto;
+}
+.uden-webgl-krop [hidden] {
+  display: none !important;
+}
+.uden-webgl-krop .topbar:has(.sm) {
+  position: relative;
+}
+.tabt-liste :is(.scene, .bund, .sidekant, .rejse, .sog, #alle, .fald-top h2, #fald-tekst) {
+  display: none;
+}
+.tabt-liste .uden-webgl {
+  position: static;
+  min-height: 0;
+  padding-top: 5.5rem;
+  padding-bottom: 0;
+}
+.tabt-liste .uden-webgl:has(+ .nat) {
+  margin: 1.5rem auto 0;
+  padding-block: 1.4rem 1.6rem;
+  transform: none;
+}
+.fald-top {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: center;
+  text-align: center;
+}
+.uden-webgl-side h2 {
+  font:
+    400 2.2rem/1.1 'Caveat Brush',
+    cursive;
+  text-wrap: balance;
+}
+.fald-top p {
+  max-width: 34rem;
+  text-wrap: balance;
+}
+.fald-tegning {
+  width: min(13rem, 60%);
+  margin: 1.5rem auto;
+}
+.nat .fald-tegning {
+  width: min(22rem, 86%);
+}
+.fald-tegning svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.fald-ring {
+  margin: 2rem 0 0.7rem;
+  color: var(--card-score);
+  font:
+    400 1.8rem/1.1 'Caveat Brush',
+    cursive;
+}
+.fald-liste {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.fald-kort {
+  scroll-margin-top: 1rem;
+  padding: 1rem 1.1rem;
+  border: 2px solid var(--card-rim);
+  border-radius: 16px;
+  background: var(--card-bg);
+  color: var(--card-text);
+  box-shadow: var(--card-shadow);
+}
+.fald-kort :is(h3, h4) {
+  font:
+    400 1.5rem/1.1 'Caveat Brush',
+    cursive;
+  text-wrap: balance;
+}
+.fald-sted {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  color: var(--card-score);
+  font-weight: 700;
+}
+.fald-fakta {
+  margin: 0.3rem 0 0.7rem;
+  color: var(--card-muted);
+  font-size: 0.92rem;
+  text-wrap: pretty;
+}
+.fald-kort .knap {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.uden-webgl-side .fod {
+  position: static;
+  max-width: none;
+  margin-top: 2rem;
+  text-align: center;
+}
+.uden-webgl-side .fod p {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.uden-webgl-side .fod a {
+  min-height: 2.75rem;
+}

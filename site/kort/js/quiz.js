@@ -22,6 +22,7 @@ import {
   createIcon,
   createSvgElement,
   formatLongDistance,
+  hasMap,
   launchConfetti,
   reducedMotion,
   shareOrCopy,
@@ -198,7 +199,7 @@ export const showQuizResult = (pickIndex, fromKeyboard) => {
     createElement('p', null, typeText),
   );
   const buttons = createElement('div', 'tak-knapper');
-  const showButton = createButton('ig', 'Vis på kortet');
+  const showButton = createButton('ig', hasMap() ? 'Vis på kortet' : 'Se stedet');
   showButton.addEventListener('click', e => actions.openPlace(pick.index, 'fly', e.detail === 0));
   buttons.append(showButton);
   if (quiz.topPicks.length > 1) {

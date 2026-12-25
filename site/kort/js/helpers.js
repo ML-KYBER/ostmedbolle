@@ -32,6 +32,8 @@ export const TRAIN_ICON =
 
 export const isDarkMode = () => rootElement.classList.contains('dark');
 
+export const hasMap = () => !rootElement.classList.contains('uden-kort');
+
 export const directionsUrl = (lat, lon) =>
   isAppleDevice
     ? `https://maps.apple.com/?daddr=${lat},${lon}`

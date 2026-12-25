@@ -23,6 +23,7 @@ import { openTaste } from './js/taste.js';
 import { setupTheme } from './js/theme.js';
 import { setupJumpMenu } from './js/jump-menu.js';
 import { setupSun } from './js/sun-button.js';
+import { setupListPage } from './js/list-page.js';
 import {
   forwardTopBarClicks,
   setupDeepLinks,
@@ -31,7 +32,7 @@ import {
   setupStoryTransition,
 } from './js/site-links.js';
 import { actions } from './js/state.js';
-import { isEmbedded } from './js/helpers.js';
+import { hasMap, isEmbedded } from './js/helpers.js';
 import { setupConsent } from '../assets/js/consent.js';
 
 installTrustedTypesPolicy();
@@ -67,8 +68,10 @@ setupMapInteractions();
 setupPanelClosing();
 setupMapButtons();
 setupUnvisited();
-setupJumpMenu();
-setupSun();
+if (hasMap()) {
+  setupJumpMenu();
+  setupSun();
+} else setupListPage();
 setupRoute();
 setupMore();
 setupTheme();

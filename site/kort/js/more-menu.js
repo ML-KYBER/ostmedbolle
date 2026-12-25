@@ -18,6 +18,7 @@ import {
   createButton,
   createElement,
   createIcon,
+  hasMap,
   monthName,
   removeStored,
 } from './helpers.js';
@@ -84,7 +85,11 @@ const buildMenu = () => {
     'quiz-ind rute-ind k-nat',
     6,
     'Bolleruten',
-    createElement('small', null, 'Gå en tur forbi bollerne, eller flyv ruten'),
+    createElement(
+      'small',
+      null,
+      hasMap() ? 'Gå en tur forbi bollerne, eller flyv ruten' : 'Gå en tur forbi bollerne',
+    ),
   );
   routeEntry.addEventListener('click', e => actions.openRoute(e.detail === 0));
   const sunEntry = createEntry(

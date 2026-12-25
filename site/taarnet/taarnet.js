@@ -1,5 +1,6 @@
 import { steder } from '../kort/js/place-data.js';
 import { setupConsent } from '../assets/js/consent.js';
+import { drawOrList } from '../assets/js/graphics.js';
 import { setupSiteMenu } from '../assets/js/site-menu.js?v=2';
 import { createCloseView } from './close-view.js';
 import { createLinkWriter, linkedNiche } from './deep-link.js';
@@ -21,13 +22,6 @@ const COMPACT = '(max-width: 699px), (orientation: landscape) and (max-height: 5
 const byId = id => document.getElementById(id);
 const wrap = byId('taarn');
 const canvas = byId('laerred');
-
-const hasWebGL = () => {
-  const probe = document.createElement('canvas'),
-    gl = probe.getContext('webgl2') || probe.getContext('webgl');
-  gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  return Boolean(gl);
-};
 
 const isDark = () => document.documentElement.classList.contains('dark');
 
@@ -282,5 +276,4 @@ const fallBack = failed => {
 };
 
 byId('genindlaes').addEventListener('click', () => location.reload());
-if (hasWebGL()) start().catch(() => fallBack(true));
-else fallBack(false);
+drawOrList(start, fallBack);

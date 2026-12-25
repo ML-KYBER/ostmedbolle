@@ -13,12 +13,12 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Two sites: ostmedbolle.dk, open to everyone, and studio.ostmedbolle.dk, the private app where Bolle med Ost's reviews are written, signed and published. One signed file connects them.
 - Eleven pages: a town to walk through, a map of every reviewed place, a small sea to sail, and eight pages that each turn the same 121 reviews into something else: a price index, a story, a stock exchange, a galaxy, a tower to climb, a contest between districts, a bun simulator and a horoscope.
 - Around them: six games, four original songs, a walking route planner, a map of the sun, ratings, a monthly vote, a newsletter and a handful of easter eggs, one of them a police chase.
-- Code: 660 JavaScript modules of the site's own in 90,000 lines, half of them 107 lines or shorter. With Studio, the build scripts and the tests the project is about 204,000 lines, libraries not counted.
+- Code: 667 JavaScript modules of the site's own in 90,000 lines, half of them 107 lines or shorter. With Studio, the build scripts and the tests the project is about 205,000 lines, libraries not counted.
 - Server: static files, seven small PHP endpoints and seven SQLite files.
 - Security: a content policy that starts from nothing allowed, Trusted Types, high scores played again on the server, reviews signed on the reviewer's phone, and no passwords in Studio.
 - Privacy: no cookies on the public site, no tracking, and nothing counted before a yes.
 - Speed: in the last Lighthouse measurement eight of the eleven pages get 95 to 100 for performance on a phone, Bolletårnet 90, the front page 78 to 87 and Bollesimulatoren 73. On a computer every page gets 97 to 100. Best practices is 100 everywhere and accessibility 96 to 100.
-- Tests: over 100 test files, and about 26,900 checks in the last full run before a release, in Chromium and WebKit.
+- Tests: over 100 test files, and about 26,900 checks in the last full run before a release, in Chromium, WebKit and Firefox.
 
 ## Contents
 
@@ -72,6 +72,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The first picture needs nothing more: the welcome and the town are HTML and CSS, so they stand on the screen before the modules arrive.
 - The entry module is a table of contents. It imports one setup function per part (dark mode, menus, songs, games, the map layer, the newsletter, the counting question and so on) and calls them in order. About 70 small modules load at the start, some 25 more bring the town to life right after, and the rest come through `import()` when they are needed.
 - Guards: the welcome, the counting question, the town's game and the decorations of the season each load on their own, so a fault in one leaves the others standing. If the town has not started after 9 seconds, the head script takes the welcome away and shows the town as it is.
+- When a browser cannot draw 3D: one small module asks whether WebGL works, before any 3D code is fetched. If not, the map, the galaxy and the tower show the same places as lists, the bakery draws its bun by hand, and Bollehavet stays on the quay.
 - The other pages are built the same way on a smaller scale: one HTML file, one stylesheet, one entry module, and modules with one job each in the same folder. They share the palette, the fonts and the map's list of places, and most of them one page frame and the Menu button.
 
 ### The town
@@ -163,6 +164,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - 20 to 21 December: Bolletårnet, Bollesimulatoren rebuilt as a bakery, ten houses drawn anew with dusk tones at night, a back row of roofs, and a shorter police chase that follows into Bolleflugten.
 - 22 December: the redrawn town goes live, and Bollehavet is built: a harbour on the horizon, a sea and eight missions.
 - 23 December: a film for every house.
+- 25 December: the map, the galaxy and the tower also work without 3D.
 - Replaced on the way: the Christmas calendar of 24 doors (now Bolletårnet), a bun simulator that was a form (now the bakery), a front page with a logo and three buttons (now the town), signed score tokens as the only guard (now the replay), a yearly median as the index (now the regression), and a design that counted visits without asking (taken out, because the rules on it are unsettled).
 
 ## Bollebyen: the front page
@@ -257,28 +259,26 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 - 119 places from Bolle med Ost's 121 reviews, on a map of Copenhagen that zooms out to Denmark and the world. Each place has its own share link (/kort/#name), opened through the share sheet or copied.
 - MapLibre GL 6.20 draws OpenStreetMap vector tiles from three self-hosted PMTiles archives: world (zoom 0 to 5), region (6 to 10) and detail (11 to 14).
+- Without WebGL 2 the page is a list over a still picture of the map. Search, filters, cards, the quiz, the route, ratings and the vote all work; only zoom, jumps and shadows are gone.
 - A map style drawn for this site: handwritten area names in Caveat Brush, ink shorelines with ripple lines on the water, inked road casings, railway ties, paper grain over the land, pencil hatching in parks and sketched building outlines up close.
-- The handwritten labels are signed-distance-field glyphs built from the site's font file by a script. The paper and hatching textures are drawn in a canvas at runtime.
-- Day and night styles. The moon button plays the front page's sunset sequence on the map; a canvas snapshot of the map crossfades over the theme change, so every layer switches at once.
-- Pins are the six bun drawings with an orange score sticker, drawn in a canvas on demand. Nearby buns merge into a pile with a count up to zoom 13. If the map takes a moment to arrive, its sign says "Bager boller" meanwhile.
+- The handwritten labels are signed-distance-field glyphs built from the site's font file by a script.
+- Day and night styles. The moon button plays the front page's sunset on the map, and every layer switches at once.
+- Pins are the six bun drawings with an orange score sticker, drawn in a canvas on demand. Nearby buns merge into a pile with a count up to zoom 13. If the map takes a moment to arrive, its sign says "Bager boller" meanwhile, and a broken download gets a "Prøv igen" button.
 - Flere bagerier: a switch in the globe menu adds 59 other bakeries in Copenhagen and Frederiksberg as small pale buns, "not baked until BMO has been there". Off until somebody turns it on, and then remembered. Each has a short card with opening hours, the nearest station and "Ikke besøgt af BMO", and can be rated and voted for like any other place. When Bolle med Ost has been to another shop of the same chain, the card says so and gives that score. The crowd's score shows on a cream label from 5 ratings; orange is only ever Bolle med Ost's. Search finds them with the switch off too. A bakery is in when OpenStreetMap has it as a bakery or pastry shop and the food authority's register has it as a baker at the same address, inspected since 2025. Titles, statistics, the quiz and Overrask still count only the places Bolle med Ost has rated.
 - The place card shows the BMO score and the KIT score (with coffee and something sweet), five rows of grade dots, prices, cheese, the Instagram post and earlier visits, and has buttons for Tjek prisen, Bedøm, Vis rute, Hjemmeside, Se menu, Del and Tilføj til ruten. On phones a place opens as a short card made for its height, with the full card one tap away.
 - Station stickers (metro, S-train, light rail, train) show from zoom 14 at the stations nearest to a bun. 112 places have one within 1.2 km, and the card names it with the distance.
 - Vis rute opens directions in Apple Maps on Apple devices and Google Maps elsewhere; Hjemmeside and Se menu come from OpenStreetMap. They are plain links, so nothing loads from outside until tapped.
 - Places reported closed are dimmed, drawn under the others and marked "Lukket".
-- Controls: two pills on computers and one labelled dock on phones with seven buttons (Liste, Quiz, Overrask, Hop til, Sol, Nat, Udforsk), each icon with its own small hover animation. Udforsk, the last button, opens the map's extras as sixteen cards in two groups, "På kortet" (Bolle i solskin, Find din bolle, Folkets næste bolle, Bolleruten, Gæt bollen, Tidsmaskinen, Smagsprofilen, Spørg bollen) and "Sider" (Bolleindekset, Bolleregnskabet, Bollebørsen, Bollegalaksen, Bolletårnet, Bydelskampen, Bollesimulatoren, Bollehoroskopet). The OpenStreetMap credit folds into an (i) button after 5 seconds or the first move.
+- Controls: two pills on computers and one labelled dock on phones with seven buttons (Liste, Quiz, Overrask, Hop til, Sol, Nat, Udforsk). Udforsk, the last button, opens the map's extras as sixteen cards in two groups, "På kortet" (Bolle i solskin, Find din bolle, Folkets næste bolle, Bolleruten, Gæt bollen, Tidsmaskinen, Smagsprofilen, Spørg bollen) and "Sider" (Bolleindekset, Bolleregnskabet, Bollebørsen, Bollegalaksen, Bolletårnet, Bydelskampen, Bollesimulatoren, Bollehoroskopet). The OpenStreetMap credit folds into an (i) button after 5 seconds or the first move.
 
 ### Finding a bun
 
 - List and search across name, district, nearest station and cheese, ignoring Danish accents (ø = o, æ = ae, å = a). Enter opens the first hit, and the list itself starts straight with the places.
 - Filter chips that combine, in two rows: where (Nær mig, which sorts by distance and keeps the location in the browser, and eleven areas) and what (Åbent nu, Score 5+, Under 35 kr. and four cheeses). The pins follow the list.
 - The globe button opens "Hop til": Nær mig, København, Aarhus, Danmark and Hele verden, each with its number of places; a pick flies the map there.
-- Opening another card is one smooth move: the card eases to its new size while the new content fades in, without a scrollbar flashing or a jump at the end.
 - Åbent nu: opening hours from OpenStreetMap for 70 places, evaluated in Copenhagen time. The card shows today's status and a week table; places without known hours stay visible.
 - Overrask mig: a die that picks a random open place among the current filters, preferring scores of 4.5 and up and places within 3 km when location is on, never the same twice in a row.
 - Each Danish place card has "Tjek prisen" next to the Instagram button. It opens a panel in the card: how many of the buns Bolle med Ost has paid for were cheaper or dearer, with the margin of error and every price moved to the price level of the month of that visit, a bar strip of all prices with this one marked, the typical price everywhere and in the area, and the three nearest places with their price difference. On phones, the "Tjek prisen" chip on the short card opens the full card with the panel already open.
-- The selected place's pin is drawn bigger on a cheese-yellow plate, with a short pulse ring once the map has stopped moving.
-- Opening hours open as a small floating panel under the status line, with today highlighted; Escape or a tap outside closes it.
 - Find din bolle: six questions build an SVG bun layer by layer and match you to a place, with a match percentage, one of six bun types, two runners-up and a share button.
 
 ### Bolleruten, walking routes
@@ -340,7 +340,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## Bollegalaksen
 
 - Every place Bolle med Ost has rated is a planet in a 3D galaxy drawn with three.js, with Bolle med Ost as the sun. One ring per Copenhagen district, then rings for the rest of Denmark and the world; a planet's size follows its score and its colour its price. Click one for its card, a link to the review and a link to the map. Grey planets are places without a price.
-- A tour flies from planet to planet, a search finds a place, and a legend explains the planets. Browsers that cannot draw WebGL get a card pointing to the map. The page is always dark.
+- A tour flies from planet to planet, a search finds a place, and a legend explains the planets. Without WebGL the planets are cards, ring by ring from the sun and out. The page is always dark.
 
 ## Bydelskampen
 
@@ -502,7 +502,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 - Reduced motion is honoured everywhere: the space intro ends in a plain fade, the town skips its welcome walk and reveal, the Bollenaut walks without a jump arc, the roofs stand still, menus open at once, the disco keeps still lights, the crown chase has no driving and no helicopter, the map jumps instead of flying, Bolletårnet and the bakery step and cut instead of gliding (see their sections), and confetti stays off.
 - The disco never flashes more than twice a second.
-- Keyboard: every game, the town, the tower and the bakery's steps work with keys, the seek bar is a slider, Escape closes every menu, and focus returns to the button that opened a panel after keyboard use. A tap or click leaves no stray focus ring.
+- Keyboard: every game, the town, the tower and the bakery's steps work with keys, the seek bar is a slider, Escape closes every menu, and focus returns to the button that opened a panel after keyboard use. A tap or click leaves no stray focus ring, and a button that cannot be seen cannot be reached.
 - Screen readers: the page keeps its heading for screen readers, split letters are hidden behind the whole word, the dialogue boxes are labelled dialogs whose full text is in the page at once (the typing is only how it looks), icon buttons are labelled, toggles use `aria-pressed` and `aria-expanded`, results are announced through live regions, and memory cards name their motif. Every page sets its language.
 - Phones: page text is at least 13.6 px, buttons are about 44 px high, filter chips 32 px, and Studio's fields use 16 px text so iOS doesn't zoom. The audits check text contrast, and Studio's in both themes.
 - Larger text: sizes follow the reader's own text size, and the pages are tested with text at 200%.
@@ -511,16 +511,15 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## Optimisation
 
 - Loading, only what is needed: three.js and the model on intro loads, five of the games on first pick, the disco and the crown chase when they start, the map frame at the castle, the vote candidates when the vote opens, the other bakeries when they are turned on, the shadows with the sun, the walking network with the first route, the film on hover, the sea while the visitor stands on the quay, and the post-quantum library only in browsers without native support.
-- Loading, the right things early: the handwritten font is preloaded, and the map's page preloads its fonts and the map library.
+- Loading, the right things early: the handwritten font is preloaded, and the map's page starts on its fonts and the map library at once.
 - Files: two font files of 50 and 36 KB for all the pages, drawings as SVG and the logo as WebP. The town's buildings and figures are one sprite, 645 KB on disk and 145 KB sent, the street around them a second of 86 KB and 25 KB, and the mountain and the barricade have small ones of their own. Text, the 3D model and the map's glyphs are compressed on the way, and the tile archives are not, so that byte ranges work.
 - The 3D model was welded and stripped of an unused texture channel, from 1.21 MB to 925 KB, and checked triangle by triangle to look the same.
 - The map: a first visit on a phone moves about 1.4 MB in all, out of archives of over 80 MB. Pins and textures are drawn in a canvas when first needed.
 - The network: HTTP/2 for the many small files, ten hours in the cache for fonts and drawings, and a week for tiles, glyphs and the walking network. The entry module carries a version number, so browsers never mix old and new code.
 - The server: a visitor who said yes to being counted sends at most two small requests per page, after the page has gone quiet.
 - Drawing: menus move with transform, opacity and filter only, and night is colour values, never a filter. Everything that moves rests once it is half a screen out of view, and a house starts its motions only when he has stopped. At night the town holds 60 frames a second at every stop in iPhone WebKit, with a 95th percentile frame of 18 ms on a walk.
-- No jumps: what a script fills in has its height reserved from the start. The places to fix were found by filming the pages on a slow connection, and a test compares a page's first screen with scripts blocked to the finished page.
-- Phones: the dive into the map has no blur, less zoom and 14 clouds that are handed to the compositor up front, so a busy main thread cannot make them stutter. Canvases never use more than two pixels per point, also on screens that have three.
-- Reduced motion also saves power: with nothing moving, the drawing loop looks in ten times a second instead of sixty.
+- No jumps: what a script fills in has its height reserved from the start. A test compares a page's first screen with scripts blocked to the finished page.
+- Phones: the dive into the map has no blur, less zoom and 14 clouds that are handed to the compositor up front, so a busy main thread cannot make them stutter. Canvases never use more than two pixels per point, also on screens that have three. Opened seven times in a row in iPhone WebKit, the 3D pages leave no memory behind.
 - Sound: the audio engine is created silently at load and resumed on the first tap, which avoids a stall when the first sound plays.
 
 ## Lighthouse
@@ -582,12 +581,13 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## How it is tested
 
-- The size of it: 82 test files for the browser, 30 for Node and 7 in Python. The full run for this release went through 90 suites and about 26,900 checks for the site; Studio has about 2,700 of its own.
+- The size of it: about 90 test files for the browser, over 30 for Node and 7 in Python. The full run for this release went through 90 suites and about 26,900 checks for the site; Studio has about 2,700 of its own.
 - Rules without a browser: the games, the walking route, the question box, the guessing game, the taste profile, the price statistics, the exchange, the districts, the horoscope, the baking rules, the tower's order and landings and the crown chase are tested in Node as pure functions. The route planner alone has 1,692 checks on real streets.
 - The same run everywhere: recorded games are played again in Chromium, WebKit, Firefox and Node, and must end on the same score.
 - Checked against something else: the shadows against a separate method that follows rays through the full models, the price index against a second program in another language, and the scores against all 121 of Bolle med Ost's own.
-- Browser tests in Playwright, in Chromium and WebKit with desktop and iPhone profiles, for the town and everything in it, the games and their lists, the crown chase, dark mode across every page, the map with the sun, the routes, the ratings and the vote, each of the nine other pages, the newsletter and every Studio screen. Before a release the whole set runs on an exact copy of what goes to the server.
-- The newest tests, with the checks in their last run: Bollehavet's rules in Node (241), its missions sailed by script (208), its page (172) and its layout at eight sizes, by night and with large text (540); Bolletårnet's page (679); the bakery's page and gestures (1,336); the films into the houses (754); and the town at seventeen sizes (301).
+- One source, compared: a test reads the list of places and holds the map, the galaxy, the tower, the exchange, the districts, the server's own lists and the numbers in the texts up against it.
+- Keyboard: a test walks every page with Tab, also while it loads, and fails if a stop is invisible, covered or outside the screen.
+- Browser tests in Playwright, in Chromium and WebKit with desktop and iPhone profiles, for the town and everything in it, the games and their lists, the crown chase, dark mode across every page, the map with the sun, the routes, the ratings and the vote, each of the nine other pages, the newsletter and every Studio screen. Firefox opens every page in two sizes, with and without WebGL, and plays every film. Before a release the whole set runs on an exact copy of what goes to the server.
 - API test suites run against a local server with an empty data folder: every limit, a shifted clock for closing vote rounds, and a fake SMTP server with a test certificate.
 - A security check loads the site, walks the welcome, plays the songs, games, disco and intro, and fails on any CSP or Trusted Types violation or page error.
 - Phone sizes: iPhone SE (320 px), iPhone at 375 and 390 px, Pro Max (430 px), Pixel 7 and landscape, checked for text under 13 px, contrast, tap targets under 44 px and overflow.
