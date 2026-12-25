@@ -56,7 +56,6 @@ export const goals = () => {
   same('then the fog', order[4], 'seks');
   same('then the rest, until the sea is free', order.length, 8);
   same('free sea goal', goal.createGoal().current(spot).short, GOALS.free.short);
-  same('no open missions', goal.openMissions(), []);
 
   const bad = [];
   for (let mask = 0; mask < 256; mask++) {
@@ -69,7 +68,6 @@ export const goals = () => {
       if (now.id !== want) bad.push(`${mask}: ${now.id} for ${want}`);
       if (!now.short || !now.how) bad.push(`${mask}: empty line`);
     }
-    if (goal.openMissions().length !== 8 - done.length) bad.push(`${mask}: open list`);
     const rest = follow();
     const grades = SIXES.filter(id => !has(id));
     const stuck = MISSIONS.filter(id => !has(id) && !rest.includes(id));

@@ -1,3 +1,4 @@
+/** Mulberry32: the same row of numbers for the same seed. */
 export const seededRandom = seed => {
   let state = seed >>> 0;
   return () => {

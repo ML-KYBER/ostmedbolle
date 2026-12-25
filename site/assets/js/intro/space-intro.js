@@ -237,9 +237,3 @@ export function setupSpaceIntro() {
     markLanded();
   } else startIntro();
 }
-
-export const openSpaceScene = () => {
-  if (state.introPlaying) return;
-  space.hidden = false;
-  startIntro();
-};

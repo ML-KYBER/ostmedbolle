@@ -4,7 +4,7 @@ import { SEA } from '../game/places.js';
 
 const SIZE = 512;
 const MARGIN = 60;
-export const REACH = 40;
+const REACH = 40;
 
 const BOX = {
   x: SEA.west - MARGIN,

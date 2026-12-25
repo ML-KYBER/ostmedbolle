@@ -3,11 +3,11 @@ import { byId, element, fill, svgElement } from './dom.js';
 const tip = byId('tip');
 let pinned = null;
 
-export const hideTip = () => {
+const hideTip = () => {
   tip.hidden = true;
 };
 
-export const showTip = (at, title, lines) => {
+const showTip = (at, title, lines) => {
   fill(
     tip,
     ['b', title],

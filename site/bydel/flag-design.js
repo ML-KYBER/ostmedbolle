@@ -1,6 +1,6 @@
 export const PALETTE = { orange: '#FF632C', cream: '#F9F3E8', cheese: '#FFB43F', ink: '#2B1D14' };
-export const PATTERNS = ['horizontalStripes', 'verticalStripes', 'cross', 'diagonal', 'chevron'];
-export const EMBLEMS = ['bun', 'cheese', 'initial'];
+const PATTERNS = ['horizontalStripes', 'verticalStripes', 'cross', 'diagonal', 'chevron'];
+const EMBLEMS = ['bun', 'cheese', 'initial'];
 
 const FIELD_COLOURS = ['orange', 'cream', 'cheese'];
 const ORDERS = [
@@ -12,7 +12,7 @@ const ORDERS = [
   [2, 1, 0],
 ];
 
-export const hashOf = text => {
+const hashOf = text => {
   let hash = 2166136261;
   for (const char of text) {
     hash ^= char.codePointAt(0);

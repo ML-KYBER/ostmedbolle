@@ -14,7 +14,7 @@ export const formatScore = value => formatDecimal(value, 1);
 export const formatPrice = value =>
   `${Number.isInteger(value) ? value : formatDecimal(value, 1)} kr.`;
 
-export const changeParts = change => {
+const changeParts = change => {
   if (change == null) return { direction: 'ingen', text: 'nyt', arrow: '' };
   if (change > 0) return { direction: 'op', text: formatScore(change), arrow: '▲' };
   if (change < 0) return { direction: 'ned', text: formatScore(-change), arrow: '▼' };

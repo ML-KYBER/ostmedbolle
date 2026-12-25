@@ -13,12 +13,6 @@ const lineFor = id => {
   return isFound(id) || !goal.far ? goal.short : goal.far;
 };
 
-export const openMissions = () => [
-  ...['fyr', ...GRADE_ISLES].filter(id => !isDone(id)),
-  ...EXTRAS.filter(id => !isDone(id)),
-  ...(isDone('seks') ? [] : ['seks']),
-];
-
 export const storyGoal = from => {
   if (!isDone('fyr')) return placeOf('fyr');
   const grades = GRADE_ISLES.filter(id => !isDone(id));

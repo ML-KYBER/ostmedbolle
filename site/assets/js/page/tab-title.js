@@ -3,12 +3,12 @@ import { BUN_ASPECT, INK } from '../core/config.js';
 import { setPaused } from '../games/session.js';
 import { root } from '../core/dom.js';
 
-export const pageTitle = document.title,
-  favicon = document.querySelector('link[rel="icon"]'),
-  faviconHref = favicon ? favicon.href : '';
+export const pageTitle = document.title;
+const favicon = document.querySelector('link[rel="icon"]');
+const faviconHref = favicon ? favicon.href : '';
 
-let sadIconUrl = '',
-  welcomeTimer = 0;
+let sadIconUrl = '';
+let welcomeTimer = 0;
 
 const drawSadIcon = () => {
   const canvas = document.createElement('canvas');

@@ -1,4 +1,4 @@
-import { ABROAD, REST_OF_DENMARK, buildMarket, sectorOf } from '../boersen/market.js';
+import { ABROAD, buildMarket, sectorOf } from '../boersen/market.js';
 
 export const labelOf = name => (name === ABROAD ? 'Verden' : name);
 
@@ -48,5 +48,3 @@ export function collectDistricts(steder) {
   }
   return [...groups].map(([name, places]) => ({ name, label: labelOf(name), places }));
 }
-
-export { ABROAD, REST_OF_DENMARK };

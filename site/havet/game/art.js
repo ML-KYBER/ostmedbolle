@@ -1,7 +1,7 @@
 const sheets = new Map();
 const SVG = 'http://www.w3.org/2000/svg';
 
-export const SHEETS = {
+const SHEETS = {
   gade: '/assets/gade.svg?v=12',
   kvarter: '/assets/kvarter.svg?v=3',
   kaj: '/havet/art/kaj.svg',

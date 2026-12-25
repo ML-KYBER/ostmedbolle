@@ -1,4 +1,4 @@
-export const WAVES = 4;
+const WAVES = 4;
 export const RINGS = 6;
 export const TRAIL = 18;
 export const PATCHES = 6;

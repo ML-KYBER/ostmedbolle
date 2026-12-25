@@ -1,6 +1,6 @@
-export const MIN_PLACES = 3;
-export const GOOD_SCORE = 4;
-export const DISCIPLINES = ['score', 'price', 'count'];
+const MIN_PLACES = 3;
+const GOOD_SCORE = 4;
+const DISCIPLINES = ['score', 'price', 'count'];
 export const TIERS = ['guld', 'sølv', 'bronze'];
 
 const round1 = value => Math.round(value * 10) / 10;
@@ -128,7 +128,7 @@ const monthText = new Intl.DateTimeFormat('da-DK', {
   year: 'numeric',
   timeZone: 'UTC',
 });
-export const monthOf = dato => monthText.format(new Date(`${dato}T12:00:00Z`));
+const monthOf = dato => monthText.format(new Date(`${dato}T12:00:00Z`));
 
 const krText = value => `${Number.isInteger(value) ? value : String(value).replace('.', ',')} kr.`;
 const scoreText = value => value.toFixed(1).replace('.', ',');

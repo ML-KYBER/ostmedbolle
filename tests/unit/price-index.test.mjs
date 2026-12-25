@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { seededRandom } from '../../site/assets/js/core/random.js';
 import {
   hedonicDesign,
   periodsOf,
@@ -18,7 +19,6 @@ import {
   median,
   medianInterval,
   midRankPercentile,
-  mulberry32,
   newcombeInterval,
   ols,
   olsCoefficients,
@@ -75,18 +75,18 @@ close('mid-rank splits ties', midRankPercentile([1, 2, 2, 3], 2), 0.5);
 close('mid-rank below all', midRankPercentile([1, 2, 3], 0), 0);
 close('mid-rank above all', midRankPercentile([1, 2, 3], 9), 1);
 
-const first = mulberry32(20221),
-  second = mulberry32(20221),
+const first = seededRandom(20221),
+  second = seededRandom(20221),
   stream = Array.from({ length: 1000 }, first);
 check(
-  'mulberry32 repeats with the same seed',
+  'the generator repeats with the same seed',
   stream.every(x => x === second()),
 );
 check(
-  'mulberry32 stays in [0, 1)',
+  'the generator stays in [0, 1)',
   stream.every(x => x >= 0 && x < 1),
 );
-close('mulberry32 mean is near 0.5', stream.reduce((s, x) => s + x, 0) / 1000, 0.5, 0.05);
+close('its mean is near 0.5', stream.reduce((s, x) => s + x, 0) / 1000, 0.5, 0.05);
 
 const shuffled = Array.from({ length: 1999 }, (_, i) => ((i * 7919) % 1999) + 1);
 same('percentile interval for B = 1999 takes ranks 50 and 1950', percentileInterval(shuffled), {
@@ -324,8 +324,8 @@ for (const [group, value] of Object.entries(fixture.medianIntervals)) {
 for (const [price, value] of Object.entries(fixture.midRank))
   close(`fixture mid-rank at ${price}`, midRankPercentile(prices, Number(price)), value);
 same(
-  'fixture first draws of mulberry32',
-  Array.from({ length: 5 }, mulberry32(20221)),
+  'fixture first draws of the generator',
+  Array.from({ length: 5 }, seededRandom(20221)),
   fixture.mulberry32,
 );
 same('fixture periods', periodsOf(visits), fixture.periods);
