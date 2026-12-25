@@ -22,11 +22,19 @@ function network_codes(string $purpose, int $now): array
 function limit_network(PDO $db, array $codes, int $now, int $perHour, int $perDay): void
 {
     query($db, 'DELETE FROM rl WHERE t < ?', [$now - DAY]);
-    $count = 'SELECT COUNT(*) FROM rl WHERE ip IN (?, ?) AND t > ?';
     if (
-        query_int($db, $count, [...$codes, $now - HOUR]) >= $perHour ||
-        query_int($db, $count, [...$codes, $now - DAY]) >= $perDay
+        requests_since($db, $codes, $now - HOUR) >= $perHour ||
+        requests_since($db, $codes, $now - DAY) >= $perDay
     ) {
         refuse(429, 'rate');
     }
+}
+
+/** @param array{string, string} $codes */
+function requests_since(PDO $db, array $codes, int $time): int
+{
+    return query_int($db, 'SELECT COUNT(*) FROM rl WHERE ip IN (?, ?) AND t > ?', [
+        ...$codes,
+        $time,
+    ]);
 }

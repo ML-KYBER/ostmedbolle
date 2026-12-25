@@ -393,10 +393,36 @@ def consent():
     with sqlite3.connect(file) as c:
         old = c.execute("SELECT COUNT(*) FROM samtykke WHERE id LIKE 'B%'").fetchone()[0]
     check('consent: records older than 25 months are deleted', old == 0, old)
+    consent_limits(file, record, good)
     raw = file.read_bytes()
     found = [w for w in [b'127.0.0.1', b'Chrome/141', b'Mozilla'] if w in raw]
     check('consent: no IP or user agent is stored', found == [], found)
     check('consent: a yes never touches the statistics', counts() == {}, counts())
+
+
+def consent_limits(file, record, good):
+    now = int(time.time())
+    fresh = iter(f'{i:022d}' for i in range(1000))
+    stored = lambda: (record({**good, 'id': next(fresh)})[0], rows('SELECT COUNT(*) FROM samtykke')[0][0])
+
+    def rows(sql, *values):
+        with sqlite3.connect(file) as c:
+            return c.execute(sql, values).fetchall()
+
+    codes = rows('SELECT DISTINCT ip FROM rl')
+    check('consent: the network is a code of 32 characters', len(codes) == 1 and len(codes[0][0]) == 32, codes)
+    rows('DELETE FROM samtykke')
+    rows('DELETE FROM rl')
+    rows("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 99) INSERT INTO rl SELECT ?, ? FROM n", codes[0][0], now - 3600)
+    check('consent: the 100th of a network in a day is stored', stored() == (204, 1))
+    check('consent: the 101st gets the same answer and is not stored', stored() == (204, 1))
+    rows('UPDATE rl SET ip = ?', 'f' * 32)
+    check('consent: another network still gets in', stored() == (204, 2))
+    rows('UPDATE rl SET t = ?', now - 86460)
+    check('consent: a code is deleted after a day', stored() == (204, 3) and rows('SELECT COUNT(*) FROM rl') == [(1,)], rows('SELECT COUNT(*) FROM rl'))
+    rows("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 19996) INSERT INTO samtykke SELECT 'mange', ?, 'ja', 1 FROM n", now - 60)
+    check('consent: the 20,000th of the day is stored', stored() == (204, 20000))
+    check('consent: the 20,001st is not', stored() == (204, 20000))
 
 
 def run(tmp):
