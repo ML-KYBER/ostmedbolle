@@ -4,4 +4,4 @@
 
 **Why.** An id is part of an address. `/kort/#smagsprofil` is a link a Dane can read aloud, and class names follow the ids they stand beside. Code is read by other developers.
 
-**What it costs.** Two languages meet where the code touches the page: `querySelector('.gade')` in a file called `street.js`. [glossary.md](../glossary.md) has the words. Games, houses and steps whose name is also a key, in an address or in stored data, keep that name as their file name: `games/sim/slange.js`, `bag/steps/dej.js`.
+**What it costs.** Two languages meet where the code touches the page: `querySelector('.gade')` in a file called `street.js`. [glossary.md](../glossary.md) has the words. Games, houses and steps whose name is also a key, in an address or in stored data, keep that name as their file name: `games/sim/slange.js`, `bag/steps/dej.js`. The map's data files are addresses themselves and keep theirs too: `kort/steder.js`, `kort/flere.js`.

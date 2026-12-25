@@ -29,7 +29,7 @@ Reading and writing never alternate inside a frame, so the browser lays out the 
 
 - `const` first, `let` when it changes. `===`, except `== null` for "missing".
 - Return early instead of nesting. A lookup table instead of a chain of `if`. No ternary inside a ternary.
-- Pages are built with `createElement` and `textContent`. The content policy refuses `innerHTML`, inline scripts and inline styles; a value goes into the page as a custom property.
+- Pages are built with `createElement` and `textContent`. The content policy refuses inline scripts, inline styles and a plain string as markup. The few drawings that are markup are our own constants and go through `core/trusted-types.js`; a value goes into the page as a custom property.
 - Movement uses `transform` and `opacity`, and has a still version for `prefers-reduced-motion`.
 - A failure the visitor can do nothing about is caught where it happens, and the page goes on without that part.
 
