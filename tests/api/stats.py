@@ -79,7 +79,7 @@ env[BMO_DATA] = {DATA}
 php_admin_flag[log_errors] = on
 php_admin_value[error_log] = {tmp}/php.log
 ''')
-    modules = ['mpm_prefork', 'unixd', 'authz_core', 'dir', 'mime', 'rewrite', 'headers', 'proxy', 'proxy_fcgi']
+    modules = ['mpm_prefork', 'unixd', 'authz_core', 'autoindex', 'dir', 'mime', 'rewrite', 'headers', 'proxy', 'proxy_fcgi']
     (tmp / 'httpd.conf').write_text('\n'.join([
         'ServerRoot "/usr"',
         f'Listen 127.0.0.1:{PORT}',
@@ -93,7 +93,7 @@ php_admin_value[error_log] = {tmp}/php.log
         'TypesConfig "/private/etc/apache2/mime.types"',
         f'DocumentRoot "{site}"',
         '<Directory />', 'AllowOverride None', 'Require all denied', '</Directory>',
-        f'<Directory "{site}">', 'Options FollowSymLinks', 'AllowOverride All', 'Require all granted', '</Directory>',
+        f'<Directory "{site}">', 'Options FollowSymLinks Indexes', 'AllowOverride All', 'Require all granted', '</Directory>',
         'DirectoryIndex index.html',
         '<FilesMatch "\\.php$">', f'SetHandler "proxy:fcgi://127.0.0.1:{fpm_port}"', '</FilesMatch>',
         '',
@@ -191,7 +191,7 @@ def pages_static():
     for path, file in [('/', 'index.html'), ('/kort/', 'kort/index.html'), ('/indeks/', 'indeks/index.html'), ('/regnskab/', 'regnskab/index.html')]:
         s, h, b = req(path, headers={'User-Agent': CHROME, 'Accept-Encoding': 'gzip, br'})
         check(f'{path} is the static file', s == 200 and b == (SITE / file).read_bytes() and 'etag' in h and 'x-powered-by' not in h, (s, sorted(h)))
-    for path in ['/side.php', *(f'/api/lib/{f.name}' for f in sorted((SITE / 'api/lib').glob('*.php'))), '/api/lib/http.php/x', '/api/stat.php/x', '/api/samtykke.php/x']:
+    for path in ['/api/', '/api/lib/', '/side.php', *(f'/api/lib/{f.name}' for f in sorted((SITE / 'api/lib').glob('*.php'))), '/api/lib/http.php/x', '/api/stat.php/x', '/api/samtykke.php/x']:
         check(f'{path} is forbidden', req(path)[0] == 403, req(path)[0])
 
 
