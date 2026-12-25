@@ -24,6 +24,11 @@ const speechChars = [];
 
 let speechTimer = 0;
 
+const pauseAfter = character => {
+  if (character === ',') return 300;
+  return character === ' ' ? 70 : 32 + Math.random() * 30;
+};
+
 const resetSpeech = () => {
   clearTimeout(speechTimer);
   speechBox.classList.remove('gone', 'done');
@@ -46,10 +51,7 @@ const typeSpeech = () => {
       speechBox.classList.add('done');
       return;
     }
-    speechTimer = setTimeout(
-      typeNext,
-      letter.textContent === ',' ? 300 : letter.textContent === ' ' ? 70 : 32 + Math.random() * 30,
-    );
+    speechTimer = setTimeout(typeNext, pauseAfter(letter.textContent));
   };
   speechTimer = setTimeout(typeNext, 1700);
 };

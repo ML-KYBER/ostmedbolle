@@ -38,45 +38,40 @@ export const sound = (() => {
   };
   createContext();
   const canPlay = () => audioCtx && enabled;
-  const tone = (type, startFreq, endFreq, duration, volume, delay = 0, output = masterGain) => {
-    const t = audioCtx.currentTime + delay,
-      osc = audioCtx.createOscillator(),
-      gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(startFreq, t);
-    osc.frequency.exponentialRampToValueAtTime(endFreq, t + duration);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(volume, t + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    osc.connect(gain);
-    gain.connect(output);
-    osc.start(t);
-    osc.stop(t + duration + 0.02);
-  };
-  const hiss = (
-    duration,
-    freq,
-    quality,
-    volume,
-    delay = 0,
-    type = 'bandpass',
-    output = masterGain,
-  ) => {
-    const t = audioCtx.currentTime + delay,
-      source = audioCtx.createBufferSource(),
-      filter = audioCtx.createBiquadFilter(),
-      gain = audioCtx.createGain();
-    source.buffer = noiseBuffer;
-    filter.type = type;
-    filter.frequency.value = freq;
-    filter.Q.value = quality;
-    gain.gain.setValueAtTime(volume, t);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    source.connect(filter);
-    filter.connect(gain);
-    gain.connect(output);
-    source.start(t, Math.random() * 0.5, duration + 0.05);
-  };
+  const instrumentsFor = getOutput => ({
+    tone(type, startFreq, endFreq, duration, volume, delay = 0) {
+      const t = audioCtx.currentTime + delay,
+        osc = audioCtx.createOscillator(),
+        gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(startFreq, t);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, t + duration);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(volume, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      osc.connect(gain);
+      gain.connect(getOutput());
+      osc.start(t);
+      osc.stop(t + duration + 0.02);
+    },
+    hiss(duration, freq, quality, volume, delay = 0, type = 'bandpass') {
+      const t = audioCtx.currentTime + delay,
+        source = audioCtx.createBufferSource(),
+        filter = audioCtx.createBiquadFilter(),
+        gain = audioCtx.createGain();
+      source.buffer = noiseBuffer;
+      filter.type = type;
+      filter.frequency.value = freq;
+      filter.Q.value = quality;
+      gain.gain.setValueAtTime(volume, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(getOutput());
+      source.start(t, Math.random() * 0.5, duration + 0.05);
+    },
+  });
+  const { tone, hiss } = instrumentsFor(() => masterGain);
   return {
     init,
     get on() {
@@ -147,33 +142,34 @@ export const sound = (() => {
           [392, 493.88, 587.33],
           [440, 523.25, 659.25],
         ];
+      const band = instrumentsFor(() => bus);
       bus.connect(masterGain);
-      hiss(1.4, 7000, 0.5, 0.16, lead, 'highpass', bus);
-      tone('sawtooth', 220, 880, 0.5, 0.035, lead, bus);
+      band.hiss(1.4, 7000, 0.5, 0.16, lead, 'highpass');
+      band.tone('sawtooth', 220, 880, 0.5, 0.035, lead);
       for (let beat = 0; beat < 19; beat++) {
         const t = lead + beat * beatLength,
           bar = beat >> 2,
           rootFreq = roots[bar];
-        tone('sine', 180, 45, 0.3, 0.55, t, bus);
-        hiss(0.02, 2500, 0.8, 0.12, t, 'bandpass', bus);
-        hiss(0.09, 9000, 0.7, 0.11, t + beatLength / 2, 'highpass', bus);
+        band.tone('sine', 180, 45, 0.3, 0.55, t);
+        band.hiss(0.02, 2500, 0.8, 0.12, t, 'bandpass');
+        band.hiss(0.09, 9000, 0.7, 0.11, t + beatLength / 2, 'highpass');
         for (const offset of [0.25, 0.75])
-          hiss(0.025, 11000, 0.7, 0.045, t + beatLength * offset, 'highpass', bus);
-        tone('triangle', rootFreq, rootFreq, 0.2, 0.22, t, bus);
-        tone('square', rootFreq * 2, rootFreq * 2, 0.13, 0.045, t + beatLength / 2, bus);
+          band.hiss(0.025, 11000, 0.7, 0.045, t + beatLength * offset, 'highpass');
+        band.tone('triangle', rootFreq, rootFreq, 0.2, 0.22, t);
+        band.tone('square', rootFreq * 2, rootFreq * 2, 0.13, 0.045, t + beatLength / 2);
         if (beat % 2) {
-          hiss(0.13, 1500, 1.1, 0.28, t, 'bandpass', bus);
-          hiss(0.05, 1500, 1.1, 0.2, t + 0.014, 'bandpass', bus);
+          band.hiss(0.13, 1500, 1.1, 0.28, t, 'bandpass');
+          band.hiss(0.05, 1500, 1.1, 0.2, t + 0.014, 'bandpass');
           for (const note of chords[bar])
-            tone('square', note, note, 0.13, 0.03, t + beatLength / 2, bus);
+            band.tone('square', note, note, 0.13, 0.03, t + beatLength / 2);
         }
         if (beat % 8 === 7)
-          for (const offset of [0.25, 0.375]) tone('sine', 1000, 220, 0.2, 0.18, t + offset, bus);
+          for (const offset of [0.25, 0.375]) band.tone('sine', 1000, 220, 0.2, 0.18, t + offset);
       }
       const endTime = lead + 19 * beatLength;
-      tone('sawtooth', 260, 28, 0.55, 0.07, endTime, bus);
-      tone('sine', 140, 24, 0.6, 0.35, endTime, bus);
-      hiss(0.45, 800, 0.7, 0.14, endTime, 'lowpass', bus);
+      band.tone('sawtooth', 260, 28, 0.55, 0.07, endTime);
+      band.tone('sine', 140, 24, 0.6, 0.35, endTime);
+      band.hiss(0.45, 800, 0.7, 0.14, endTime, 'lowpass');
       return {
         lead: lead + (audioCtx.outputLatency || 0),
         stop() {

@@ -1,4 +1,4 @@
-(function () {
+{
   const OTHER = 'https://ostmedbolle.dk';
   const NS = 'http://www.w3.org/2000/svg';
   const SLICE =
@@ -14,45 +14,46 @@
     'M16.5 50A2.5 2.5 0 1 0 11.5 50A2.5 2.5 0 1 0 16.5 50Z' +
     'M56 14A2 2 0 1 0 52 14A2 2 0 1 0 56 14Z';
   const html = document.documentElement;
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let left = null;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let moved = [];
-  try {
-    left = sessionStorage.getItem('ost-ud');
-    sessionStorage.removeItem('ost-ud');
-  } catch (error) {
-    left = null;
-  }
+
+  const take = key => {
+    try {
+      const value = sessionStorage.getItem(key);
+      sessionStorage.removeItem(key);
+      return value;
+    } catch {
+      return null;
+    }
+  };
+
+  const left = take('ost-ud');
   const query = new URLSearchParams(location.search);
   const entry = performance.getEntriesByType('navigation')[0];
   if (query.get('fra') === 'ost') {
     query.delete('fra');
     const rest = query.toString();
-    history.replaceState(
-      history.state,
-      '',
-      location.pathname + (rest ? '?' + rest : '') + location.hash,
-    );
+    const address = location.pathname + (rest ? `?${rest}` : '') + location.hash;
+    history.replaceState(history.state, '', address);
     if (!calm.matches) html.classList.add('ost-ind');
-  } else if (left && entry && entry.type === 'back_forward' && !calm.matches) {
+  } else if (left && entry?.type === 'back_forward' && !calm.matches) {
     html.classList.add('ost-ind');
   }
-  html.addEventListener('animationend', function (event) {
-    if (event.animationName.indexOf('ost-aabn') === 0) html.classList.remove('ost-ind');
+  html.addEventListener('animationend', event => {
+    if (event.animationName.startsWith('ost-aabn')) html.classList.remove('ost-ind');
   });
-  const path = function (d, look) {
+  const path = (d, look) => {
     const node = document.createElementNS(NS, 'path');
     node.setAttribute('d', d);
     if (look) node.setAttribute('class', look);
     return node;
   };
-  const pushPage = function (x, y) {
-    Array.prototype.forEach.call(document.body.children, function (node) {
+  const pushPage = (x, y) => {
+    for (const node of document.body.children) {
       if (/^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(node.tagName) || !node.getClientRects().length)
-        return;
+        continue;
       const box = node.getBoundingClientRect();
-      node.style.transformOrigin =
-        Math.round(x - box.left) + 'px ' + Math.round(y - box.top) + 'px';
+      node.style.transformOrigin = `${Math.round(x - box.left)}px ${Math.round(y - box.top)}px`;
       moved.push(
         node.animate(
           [
@@ -63,9 +64,9 @@
           { duration: 1200, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' },
         ),
       );
-    });
+    }
   };
-  const flySlice = function (x, y, reach, size, delay) {
+  const flySlice = (x, y, reach, size, delay) => {
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 100 100');
     svg.setAttribute('width', String(size));
@@ -81,19 +82,10 @@
     const step = Math.pow(to / from, 1 / 3);
     const turn = Math.random() * 24 - 12;
     const spin = Math.random() < 0.5 ? -10 : 10;
-    const at = function (scale, share) {
-      return (
-        'translate(' +
-        Math.round(x - size / 2) +
-        'px,' +
-        Math.round(y - size / 2) +
-        'px) rotate(' +
-        (turn + spin * share).toFixed(1) +
-        'deg) scale(' +
-        scale.toFixed(3) +
-        ')'
-      );
-    };
+    const cornerX = Math.round(x - size / 2);
+    const cornerY = Math.round(y - size / 2);
+    const at = (scale, share) =>
+      `translate(${cornerX}px,${cornerY}px) rotate(${(turn + spin * share).toFixed(1)}deg) scale(${scale.toFixed(3)})`;
     moved.push(
       svg.animate(
         [
@@ -102,45 +94,38 @@
           { transform: at(from * step * step, 2 / 3), opacity: 1, offset: 2 / 3 },
           { transform: at(to, 1), opacity: 0 },
         ],
-        { duration: 800, delay: delay, easing: 'cubic-bezier(.3,0,.75,1)', fill: 'both' },
+        { duration: 800, delay, easing: 'cubic-bezier(.3,0,.75,1)', fill: 'both' },
       ),
     );
   };
-  const settle = function () {
-    moved.forEach(function (animation) {
-      const node = animation.effect && animation.effect.target;
+  const settle = () => {
+    for (const animation of moved) {
+      const node = animation.effect?.target;
       animation.cancel();
-      if (!node) return;
+      if (!node) continue;
       if (node.classList.contains('ost-skive')) node.remove();
       else node.style.transformOrigin = '';
-    });
+    }
     moved = [];
   };
-  window.addEventListener('pageshow', function (event) {
+  addEventListener('pageshow', event => {
     if (!event.persisted || !html.classList.contains('ost-ud')) return;
-    try {
-      sessionStorage.removeItem('ost-ud');
-    } catch (error) {
-      left = null;
-    }
+    take('ost-ud');
     settle();
     html.classList.remove('ost-ud', 'ost-ind');
     void html.offsetWidth;
     html.classList.add('ost-ind');
   });
-  document.addEventListener('click', function (event) {
+  const isPlainClick = event =>
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey;
+  document.addEventListener('click', event => {
     const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-    if (
-      !link ||
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      calm.matches
-    )
-      return;
+    if (!link || !isPlainClick(event) || calm.matches) return;
     const url = new URL(link.href, location.href);
     if (url.origin !== OTHER) return;
     event.preventDefault();
@@ -149,35 +134,31 @@
     const x = box.left + box.width / 2;
     const y = box.top + box.height / 2;
     const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    html.style.setProperty('--hx', Math.round(x) + 'px');
-    html.style.setProperty('--hy', Math.round(y) + 'px');
-    html.style.setProperty('--fra', Math.ceil(reach) + 'px');
+    html.style.setProperty('--hx', `${Math.round(x)}px`);
+    html.style.setProperty('--hy', `${Math.round(y)}px`);
+    html.style.setProperty('--fra', `${Math.ceil(reach)}px`);
     try {
       sessionStorage.setItem('ost-ud', '1');
-    } catch (error) {
-      left = null;
-    }
+    } catch {}
     html.classList.remove('ost-ind');
     html.classList.add('ost-ud');
     url.searchParams.set('fra', 'ost');
     let gone = false;
-    const go = function () {
+    const go = () => {
       if (gone) return;
       gone = true;
       location.assign(url.href);
     };
-    html.addEventListener('animationend', function (end) {
+    html.addEventListener('animationend', end => {
       if (end.animationName === 'ost-luk') go();
     });
     setTimeout(go, 2200);
     try {
       pushPage(x, y);
       const size = Math.round(Math.min(innerWidth, innerHeight) * 0.5);
-      [120, 360, 600].forEach(function (delay) {
-        flySlice(x, y, reach, size, delay);
-      });
-    } catch (error) {
+      for (const delay of [120, 360, 600]) flySlice(x, y, reach, size, delay);
+    } catch {
       settle();
     }
   });
-})();
+}

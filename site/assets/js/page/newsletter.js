@@ -16,6 +16,9 @@ const API = '/api/nyhedsbrev.php',
   SEEN = 'bmo-nyhed-vist',
   JOINED = 'bmo-nyhed',
   DECLINED = 'bmo-nyhed-nej',
+  VISITS = 'bmo-besoeg',
+  TRIP = 'bmo-nyhed-tur',
+  WAIT_MS = 30000,
   DECLINE_MS = 183 * 24 * 3600 * 1000,
   NAME = /^\p{L}[\p{L}\p{M}'’ .-]{0,49}$/u;
 
@@ -52,7 +55,9 @@ let calmFor = 0,
   leaveCode = '',
   closeTimer = 0,
   autoWanted = false,
-  keyboardUse = false;
+  keyboardUse = false,
+  visit = { visits: 0, since: 0 },
+  returned = false;
 
 const seenThisSession = () => {
   try {
@@ -61,10 +66,6 @@ const seenThisSession = () => {
     return true;
   }
 };
-
-const VISITS = 'bmo-besoeg',
-  TRIP = 'bmo-nyhed-tur',
-  WAIT_MS = 30000;
 
 const countVisit = () => {
   let visits = Number(storage.get(VISITS)) || 0;
@@ -88,9 +89,6 @@ const cameBack = () => {
     return false;
   }
 };
-
-let visit = { visits: 0, since: 0 },
-  returned = false;
 
 const autoReady = () =>
   visit.visits >= 2 &&
@@ -180,6 +178,26 @@ const tick = () => {
   if (calmFor >= CALM_MS) open('form', false);
 };
 
+const findMistake = (name, email) => {
+  if (!NAME.test(name))
+    return [name ? 'Skriv dit fornavn med bogstaver.' : 'Skriv dit fornavn.', nameInput];
+  if (!email || !emailInput.checkValidity())
+    return ['Skriv en mailadresse, vi kan sende til.', emailInput];
+  if (!consentInput.checked) return ['Sæt flueben, hvis du vil have nyhedsbrevet.', consentInput];
+  return null;
+};
+
+const confirmAddress = email => {
+  const address = document.createElement('span');
+  address.className = 'nyhed-adresse';
+  address.textContent = `${email}.`;
+  answerText.replaceChildren(
+    'Vi har sendt en bekræftelse til ',
+    address,
+    ' Nyhedsbrevet er ikke koblet til endnu, så der kommer først mere, når det er klar.',
+  );
+};
+
 const signUp = async () => {
   if (card.classList.contains('lille')) {
     card.classList.remove('lille');
@@ -187,17 +205,9 @@ const signUp = async () => {
     return;
   }
   const name = nameInput.value.trim().replace(/\s+/g, ' ');
-  if (!NAME.test(name))
-    return complain(
-      formError,
-      name ? 'Skriv dit fornavn med bogstaver.' : 'Skriv dit fornavn.',
-      nameInput,
-    );
   const email = emailInput.value.trim();
-  if (!email || !emailInput.checkValidity())
-    return complain(formError, 'Skriv en mailadresse, vi kan sende til.', emailInput);
-  if (!consentInput.checked)
-    return complain(formError, 'Sæt flueben, hvis du vil have nyhedsbrevet.', consentInput);
+  const mistake = findMistake(name, email);
+  if (mistake) return complain(formError, ...mistake);
   formError.hidden = true;
   sendButton.disabled = true;
   sendButton.textContent = 'Et øjeblik';
@@ -207,16 +217,7 @@ const signUp = async () => {
     if (result.post === false)
       answerText.textContent =
         'Vi kunne ikke sende bekræftelsen lige nu, men du er skrevet op. Du behøver ikke gøre mere.';
-    else {
-      const address = document.createElement('span');
-      address.className = 'nyhed-adresse';
-      address.textContent = `${email}.`;
-      answerText.replaceChildren(
-        'Vi har sendt en bekræftelse til ',
-        address,
-        ' Nyhedsbrevet er ikke koblet til endnu, så der kommer først mere, når det er klar.',
-      );
-    }
+    else confirmAddress(email);
     form.reset();
     show('tak');
     heading.focus({ preventScroll: true });

@@ -4,235 +4,74 @@ import { giveFocus } from '../core/quiet-focus.js';
 import { fadeWhenScrolls } from '../core/scroll-fade.js';
 import { setupCheeseChip } from '../cheese/chip.js';
 import { setupHatGoal } from '../kiosk/hat-goal.js';
+import { createChipParts } from './chip-parts.js';
+import { createVoice } from './chip-voice.js';
 
-const SVG = 'http://www.w3.org/2000/svg';
-const FEST = 'bmo-by-fest';
+const PARTIES = 'bmo-by-fest';
+const RETRY_MS = 700;
+const OPEN_CARDS =
+  'dialog:modal, #nyhed:not([hidden]), #kiosk:not([hidden]), #privat:not([hidden]), .dialogue';
 
-const make = (tag, className, text) => {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
-};
-
-const icon = (viewBox, paths, className) => {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', viewBox);
-  svg.setAttribute('class', className);
-  for (const attrs of paths) {
-    const part = document.createElementNS(SVG, attrs.tag);
-    for (const [name, value] of Object.entries(attrs))
-      if (name !== 'tag') part.setAttribute(name, value);
-    svg.append(part);
-  }
-  return svg;
-};
-
-const pin = () =>
-  icon(
-    '0 0 24 24',
-    [
-      { tag: 'path', d: 'M12 21.5s-6.5-5.9-6.5-11a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11-6.5 11z' },
-      { tag: 'circle', cx: 12, cy: 10.5, r: 2.2 },
-    ],
-    'by-pin',
-  );
-
-const sliceIcon = sprite => {
-  const svg = icon('0 0 48 48', [], 'by-skive');
-  const use = document.createElementNS(SVG, 'use');
-  use.setAttribute('href', `${sprite}#ostskive`);
-  svg.append(use);
-  return svg;
-};
-
-const readFest = () => {
+const readParties = () => {
   try {
-    const value = JSON.parse(storage.get(FEST));
+    const value = JSON.parse(storage.get(PARTIES));
     return value && typeof value === 'object' ? value : {};
-  } catch (error) {
+  } catch {
     return {};
   }
 };
 
-const saveFest = changes => {
-  const next = { ...readFest(), ...changes };
-  storage.set(FEST, JSON.stringify(next));
+const saveParties = changes => {
+  const next = { ...readParties(), ...changes };
+  storage.set(PARTIES, JSON.stringify(next));
   return next;
 };
 
-export function setupChip({ section, particles, cheese, calm, sprite, busy }) {
-  const list = section.querySelector('.univers-kort');
-  const stops = [...list.querySelectorAll('.uk')];
-  const kiosk = stops.findIndex(stop => stop.matches('.h-kiosk'));
-  const buildings = [...list.children].filter(
-    li => !li.matches('.park, .skygge, .skyggeborg, .afgrund'),
-  );
-  const nameOf = stop => stop.querySelector('b')?.textContent.trim() || stop.textContent.trim();
-  const stopVisited = stop =>
-    stop.classList.contains('besoegt') ||
-    (!stop.parentElement.classList.contains('borg') &&
-      stop.parentElement.classList.contains('besoegt'));
-  const buildingVisited = li =>
-    li.classList.contains('besoegt') || Boolean(li.querySelector('.uk.besoegt'));
+const isVisited = node => node.classList.contains('besoegt');
 
-  const wrap = make('div', 'by-chip-vaerk');
-  const chip = make('button', 'by-chip');
-  chip.type = 'button';
-  chip.setAttribute('aria-expanded', 'false');
-  const places = make('span', 'by-steder');
-  const placeCount = make('span', 'by-n');
-  places.append(placeCount);
-  const slices = make('span', 'by-ost');
-  const sliceCount = make('b', 'by-tal', '0');
-  slices.append(sliceIcon(sprite), sliceCount);
-  chip.append(pin(), places, slices);
-  const line = make('p', 'by-fest');
-  line.setAttribute('role', 'status');
-  const card = make('div', 'by-kort');
-  card.id = 'by-kort';
-  card.hidden = true;
-  card.setAttribute('role', 'group');
-  card.setAttribute('aria-labelledby', 'by-kort-h');
-  chip.setAttribute('aria-controls', card.id);
-  const heading = make('h3', 'by-kort-h', 'Byens steder');
-  heading.id = 'by-kort-h';
-  const items = make('ul', 'by-liste');
-  const entries = stops.map((stop, index) => {
-    if (stop.classList.contains('park-ven')) return null;
-    const li = make('li', stop.matches('.sal, .sol-port') ? 'by-sal' : '');
-    const button = make('button', 'by-sted');
-    button.type = 'button';
-    button.dataset.stop = String(index);
-    const name = make('span', 'by-navn', nameOf(stop));
-    const stamp = make('i', 'by-stempel');
-    const said = make('span', 'by-skjult', ' besøgt');
-    button.append(name, stamp, said);
-    li.append(button);
-    items.append(li);
-    return { stop, li, button, stamp, said };
-  });
-  const quay = make('button', 'by-sted');
-  quay.type = 'button';
-  quay.append(make('span', 'by-navn', 'Bollehavet'));
-  const quayItem = make('li', 'by-havn');
-  quayItem.append(quay);
-  items.append(quayItem);
-  const tally = make('p', 'by-ialt');
-  const bank = setupCheeseChip({
-    chip,
-    item: slices,
-    number: sliceCount,
-    sprite,
-    calm,
-    changed: () => refresh(),
-  });
-  const goal = setupHatGoal({
-    sprite,
-    icon: slices,
-    busy,
-    memory: { read: readFest, save: saveFest },
-    say: (text, how) => say(text, how),
-    go() {
-      close();
-      walkTo(kiosk);
-    },
-  });
-  card.append(goal.block, heading, items, tally);
-  const updateFade = fadeWhenScrolls(card);
-  wrap.append(chip, line, card);
-  section.append(wrap);
+const stopVisited = ({ classList, parentElement: li }) =>
+  classList.contains('besoegt') || (!li.classList.contains('borg') && isVisited(li));
 
-  const word = (count, total) => `${count} af ${total} besøgt`;
-  let shownVisited = -1;
-  let cheeseNow = [0, 0];
+const buildingVisited = li => isVisited(li) || Boolean(li.querySelector('.uk.besoegt'));
 
-  const refresh = () => {
-    const seen = buildings.filter(buildingVisited).length;
-    const [count, total] = cheeseNow;
-    if (seen !== shownVisited) {
-      shownVisited = seen;
-      placeCount.textContent = `${seen}/${buildings.length}`;
-    }
-    const owned = bank.shown();
-    celebrate();
-    goal.refresh(owned);
-    chip.setAttribute(
-      'aria-label',
-      `Byens steder: ${word(seen, buildings.length)}, ${owned === count ? `${count} af ${total} oste` : `${owned} oste`}${goal.words()}`,
-    );
-    tally.textContent = `Ost samlet: ${count} af ${total}`;
-    entries.filter(Boolean).forEach(entry => {
-      const done = stopVisited(entry.stop);
-      entry.li.classList.toggle('besoegt', done);
-      entry.said.hidden = !done;
-    });
-  };
+const visitedText = (count, total) => `${count} af ${total} besøgt`;
 
-  const queue = [];
-  let talking = null;
-  let turn = 0;
-  const say = (text, { calm: still = false, stay = 2200 } = {}) => {
-    queue.push({ text, still, stay });
-    queue.sort((a, b) => a.still - b.still);
-    if (!talking) next();
-    else if (talking.still && !still) hush();
-  };
-  const hush = () => {
-    clearTimeout(turn);
-    line.classList.remove('vist');
-    turn = setTimeout(() => {
-      line.textContent = '';
-      next();
-    }, 300);
-  };
-  const next = () => {
-    talking = queue.shift() || null;
-    if (!talking) return;
-    line.textContent = talking.text;
-    line.classList.add('vist');
-    turn = setTimeout(hush, talking.stay);
-    if (!calm.matches && !talking.still) {
-      const crest = document.querySelector('main > .logo')?.getBoundingClientRect();
-      const at = crest || chip.getBoundingClientRect();
-      particles.burst(at.left + at.width / 2, at.top + at.height * 0.7);
-    }
-  };
+const createCelebration = (buildings, cheeseCount, say) => {
   let waiting = 0;
-  const cardOpen = () =>
-    document.querySelector(
-      'dialog:modal, #nyhed:not([hidden]), #kiosk:not([hidden]), #privat:not([hidden]), .dialogue',
-    );
   const celebrate = () => {
-    const fest = readFest();
-    const [count, total] = cheeseNow;
-    const everything = buildings.length > 0 && buildings.every(buildingVisited);
-    const owed = (everything && !fest.by) || (total > 0 && count >= total && !fest.ost);
-    if (owed && cardOpen()) {
+    const parties = readParties();
+    const [count, total] = cheeseCount();
+    const wholeTown = buildings.length > 0 && buildings.every(buildingVisited) && !parties.by;
+    const allCheese = total > 0 && count >= total && !parties.ost;
+    if ((wholeTown || allCheese) && document.querySelector(OPEN_CARDS)) {
       clearTimeout(waiting);
-      waiting = setTimeout(celebrate, 700);
+      waiting = setTimeout(celebrate, RETRY_MS);
       return;
     }
-    if (everything && !fest.by) {
-      saveFest({ by: 1 });
+    if (wholeTown) {
+      saveParties({ by: 1 });
       say('Hele byen set');
     }
-    if (total > 0 && count >= total && !fest.ost) {
-      saveFest({ ost: 1 });
+    if (allCheese) {
+      saveParties({ ost: 1 });
       say('Al osten spist');
     }
   };
+  return { celebrate, dispose: () => clearTimeout(waiting) };
+};
 
+const createCardControl = ({ section, parts, goal, kiosk, updateFade, refresh }) => {
+  const { wrap, chip, card, items, entries, quay } = parts;
   let opened = false;
   let byKeyboard = false;
+
   const close = (back = true) => {
     if (!opened) return;
     opened = false;
     card.hidden = true;
     chip.setAttribute('aria-expanded', 'false');
     section.classList.remove('spil-kort');
-    const inside = card.contains(document.activeElement);
-    if (back && inside) giveFocus(chip, byKeyboard);
+    if (back && card.contains(document.activeElement)) giveFocus(chip, byKeyboard);
   };
   const open = () => {
     refresh();
@@ -247,23 +86,6 @@ export function setupChip({ section, particles, cheese, calm, sprite, busy }) {
     giveFocus(here.button, byKeyboard);
     here.li.scrollIntoView?.({ block: 'nearest' });
   };
-  chip.addEventListener('click', event => {
-    byKeyboard = event.detail === 0;
-    if (opened) close();
-    else open();
-  });
-  items.addEventListener('click', event => {
-    const button = event.target.closest('.by-sted');
-    if (!button) return;
-    if (button === quay) {
-      close();
-      walkToHarbour();
-      return;
-    }
-    const index = +button.dataset.stop;
-    close();
-    walkTo(index);
-  });
   const onKey = event => {
     if (event.key === 'Tab' && opened) byKeyboard = true;
     if (event.key !== 'Escape' || !opened) return;
@@ -274,13 +96,91 @@ export function setupChip({ section, particles, cheese, calm, sprite, busy }) {
   const onOutside = event => {
     if (opened && !wrap.contains(event.target)) close(false);
   };
-  const onFocusOut = event => {
-    if (opened && event.relatedTarget && !wrap.contains(event.relatedTarget)) close(false);
-  };
+
+  chip.addEventListener('click', event => {
+    byKeyboard = event.detail === 0;
+    if (opened) close();
+    else open();
+  });
+  items.addEventListener('click', event => {
+    const button = event.target.closest('.by-sted');
+    if (!button) return;
+    close();
+    if (button === quay) walkToHarbour();
+    else walkTo(Number(button.dataset.stop));
+  });
   addEventListener('keydown', onKey, true);
   document.addEventListener('pointerdown', onOutside, true);
-  wrap.addEventListener('focusout', onFocusOut);
+  wrap.addEventListener('focusout', event => {
+    if (opened && event.relatedTarget && !wrap.contains(event.relatedTarget)) close(false);
+  });
+  return {
+    close,
+    dispose: () => {
+      removeEventListener('keydown', onKey, true);
+      document.removeEventListener('pointerdown', onOutside, true);
+    },
+  };
+};
 
+export function setupChip({ section, particles, cheese, calm, sprite, busy }) {
+  const list = section.querySelector('.univers-kort');
+  const stops = [...list.querySelectorAll('.uk')];
+  const kiosk = stops.findIndex(stop => stop.matches('.h-kiosk'));
+  const buildings = [...list.children].filter(
+    li => !li.matches('.park, .skygge, .skyggeborg, .afgrund'),
+  );
+  const parts = createChipParts(stops, sprite);
+  const { wrap, chip, line, card, heading, items, tally, slices, sliceCount } = parts;
+  const say = createVoice({ line, chip, particles, calm });
+  let cheeseNow = [0, 0];
+
+  const bank = setupCheeseChip({
+    chip,
+    item: slices,
+    number: sliceCount,
+    sprite,
+    calm,
+    changed: () => refresh(),
+  });
+  const goal = setupHatGoal({
+    sprite,
+    icon: slices,
+    busy,
+    memory: { read: readParties, save: saveParties },
+    say,
+    go() {
+      control.close();
+      walkTo(kiosk);
+    },
+  });
+  card.append(goal.block, heading, items, tally);
+  const updateFade = fadeWhenScrolls(card);
+  wrap.append(chip, line, card);
+  section.append(wrap);
+  const party = createCelebration(buildings, () => cheeseNow, say);
+
+  const refresh = () => {
+    const seen = buildings.filter(buildingVisited).length;
+    const [count, total] = cheeseNow;
+    parts.placeCount.textContent = `${seen}/${buildings.length}`;
+    const owned = bank.shown();
+    party.celebrate();
+    goal.refresh(owned);
+    const cheeseText = owned === count ? `${count} af ${total} oste` : `${owned} oste`;
+    chip.setAttribute(
+      'aria-label',
+      `Byens steder: ${visitedText(seen, buildings.length)}, ${cheeseText}${goal.words()}`,
+    );
+    tally.textContent = `Ost samlet: ${count} af ${total}`;
+    for (const entry of parts.entries.filter(Boolean)) {
+      const done = stopVisited(entry.stop);
+      entry.li.classList.toggle('besoegt', done);
+      entry.said.hidden = !done;
+    }
+  };
+
+  const control = createCardControl({ section, parts, goal, kiosk, updateFade, refresh });
   const watcher = new MutationObserver(refresh);
   watcher.observe(list, { attributes: true, attributeFilter: ['class'], subtree: true });
   cheese.onCount((count, total) => {
@@ -294,11 +194,10 @@ export function setupChip({ section, particles, cheese, calm, sprite, busy }) {
     say,
     refresh,
     dispose() {
-      clearTimeout(waiting);
+      party.dispose();
       bank.dispose();
       goal.dispose();
-      removeEventListener('keydown', onKey, true);
-      document.removeEventListener('pointerdown', onOutside, true);
+      control.dispose();
       watcher.disconnect();
       wrap.remove();
       section.classList.remove('spil-kort');

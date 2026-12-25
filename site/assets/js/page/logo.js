@@ -162,7 +162,7 @@ export function setupLogo() {
     charge.skipClick = false;
     try {
       logo.setPointerCapture(e.pointerId);
-    } catch (err) {}
+    } catch {}
     charge.raf = requestAnimationFrame(chargeTick);
   });
   logo.addEventListener('pointerup', e => {
@@ -177,7 +177,7 @@ export function setupLogo() {
       charge.skipClick = false;
       return;
     }
-    if (state.privacyOpen) return closePrivacy(!e.detail);
+    if (state.privacyOpen) return closePrivacy();
     const tapTime = performance.now();
     tapCount = tapTime - lastTapTime > 1200 ? 1 : tapCount + 1;
     lastTapTime = tapTime;

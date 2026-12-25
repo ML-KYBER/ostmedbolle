@@ -55,23 +55,20 @@ export function hitsBun(bun, pointX, pointY, scale) {
   );
 }
 
-export function biteBun(bun, pointX, pointY) {
-  if (!bun.own) {
-    const canvas = document.createElement('canvas');
-    canvas.width = SPRITE_WIDTH;
-    canvas.height = SPRITE_HEIGHT;
-    canvas.getContext('2d').drawImage(bun.s, 0, 0);
-    bun.s = canvas;
-    bun.own = true;
-  }
-  const [localX, localY] = toBunSpace(bun, pointX, pointY);
-  const edgeX = localX / (bun.w * 0.45),
-    edgeY = localY / (bun.w * BUN_ASPECT * 0.46);
-  const angle = Math.hypot(edgeX, edgeY) < 0.2 ? randomBetween(0, 6.3) : Math.atan2(edgeY, edgeX);
-  const radius = SPRITE_WIDTH * 0.17,
-    spriteCtx = bun.s.getContext('2d');
-  const centerX = SPRITE_WIDTH / 2 + Math.cos(angle) * (SPRITE_WIDTH * 0.44 + radius * 0.25),
-    centerY = SPRITE_HEIGHT / 2 + Math.sin(angle) * (SPRITE_HEIGHT * 0.44 + radius * 0.25);
+const ownSprite = bun => {
+  if (bun.own) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = SPRITE_WIDTH;
+  canvas.height = SPRITE_HEIGHT;
+  canvas.getContext('2d').drawImage(bun.s, 0, 0);
+  bun.s = canvas;
+  bun.own = true;
+};
+
+const biteCircles = angle => {
+  const radius = SPRITE_WIDTH * 0.17;
+  const centerX = SPRITE_WIDTH / 2 + Math.cos(angle) * (SPRITE_WIDTH * 0.44 + radius * 0.25);
+  const centerY = SPRITE_HEIGHT / 2 + Math.sin(angle) * (SPRITE_HEIGHT * 0.44 + radius * 0.25);
   const circles = [[centerX, centerY, radius * 0.8]];
   for (const spread of [-0.95, -0.32, 0.32, 0.95])
     circles.push([
@@ -79,11 +76,15 @@ export function biteBun(bun, pointX, pointY) {
       centerY + Math.sin(angle + Math.PI + spread) * radius * 0.62,
       radius * 0.42,
     ]);
+  return circles;
+};
+
+const cutBite = (spriteCtx, circles) => {
   spriteCtx.globalCompositeOperation = 'destination-out';
   spriteCtx.beginPath();
-  for (const [x, y, circleRadius] of circles) {
-    spriteCtx.moveTo(x + circleRadius, y);
-    spriteCtx.arc(x, y, circleRadius, 0, Math.PI * 2);
+  for (const [x, y, radius] of circles) {
+    spriteCtx.moveTo(x + radius, y);
+    spriteCtx.arc(x, y, radius, 0, Math.PI * 2);
   }
   spriteCtx.fill();
   spriteCtx.globalCompositeOperation = 'source-atop';
@@ -93,13 +94,22 @@ export function biteBun(bun, pointX, pointY) {
   ]) {
     spriteCtx.strokeStyle = color;
     spriteCtx.lineWidth = lineWidth;
-    for (const [x, y, circleRadius] of circles) {
+    for (const [x, y, radius] of circles) {
       spriteCtx.beginPath();
-      spriteCtx.arc(x, y, circleRadius, 0, Math.PI * 2);
+      spriteCtx.arc(x, y, radius, 0, Math.PI * 2);
       spriteCtx.stroke();
     }
   }
   spriteCtx.globalCompositeOperation = 'source-over';
+};
+
+export function biteBun(bun, pointX, pointY) {
+  ownSprite(bun);
+  const [localX, localY] = toBunSpace(bun, pointX, pointY);
+  const edgeX = localX / (bun.w * 0.45);
+  const edgeY = localY / (bun.w * BUN_ASPECT * 0.46);
+  const angle = Math.hypot(edgeX, edgeY) < 0.2 ? randomBetween(0, 6.3) : Math.atan2(edgeY, edgeX);
+  cutBite(bun.s.getContext('2d'), biteCircles(angle));
   bun.bites++;
   bun.pop = 1;
   sound.crunch();

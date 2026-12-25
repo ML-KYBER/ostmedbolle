@@ -1,14 +1,16 @@
+import { el, reduced, sleep } from './figures.js';
+import { clamp } from '../core/utils.js';
+
 const ENTERED = 'bmo-by';
 const SETTLE_MS = 720;
 const CASTLE_MS = 900;
 const MIN_UP_AT = 1300;
 const WALK_SPEED = 0.32;
 const SETTLE_PX = 3;
+const LAST_UP = ['.gade-mellem', '.gade-pynt', '.gade-forgrund', '.gade > p', '.gade-pil'];
 const MODIFIERS = ['Shift', 'Control', 'Alt', 'Meta'];
 
 const root = document.documentElement;
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 function fade(node, from, to, duration, delay = 0) {
   return node.animate([{ opacity: from }, { opacity: to }], {
@@ -20,8 +22,7 @@ function fade(node, from, to, duration, delay = 0) {
 }
 
 function lightUp(house, delay) {
-  const glow = document.createElement('i');
-  glow.className = 'velk-glut';
+  const glow = el('i', 'velk-glut');
   house.append(glow);
   return glow.animate([{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 0.55 }], {
     duration: 900,
@@ -29,6 +30,13 @@ function lightUp(house, delay) {
     easing: 'ease-out',
     fill: 'both',
   });
+}
+
+export function enterTown() {
+  try {
+    localStorage.setItem(ENTERED, '1');
+  } catch {}
+  root.classList.remove('velkomst', 'velk-port', 'velk-rejs', 'velk-gaar');
 }
 
 function cleanup(section, animations) {
@@ -41,10 +49,7 @@ function cleanup(section, animations) {
   walker?.getAnimations().forEach(animation => animation.cancel());
   walker?.classList.remove('gaar');
   section.querySelector('.velk-boller')?.remove();
-  try {
-    localStorage.setItem(ENTERED, '1');
-  } catch {}
-  root.classList.remove('velkomst', 'velk-port', 'velk-rejs', 'velk-gaar');
+  enterTown();
 }
 
 export function listenForSkip(onSkip) {
@@ -109,15 +114,104 @@ export function march(section, walker, from, passX) {
   };
 }
 
+const raiseHouses = (houses, ground, stagger) =>
+  houses.flatMap((house, index) => {
+    const lift = house.getBoundingClientRect().height + ground + 30;
+    const delay = 150 + index * stagger;
+    const rise = house.animate(
+      [{ translate: `0 ${lift}px` }, { translate: '0 -16px', offset: 0.72 }, { translate: '0 0' }],
+      {
+        duration: index ? SETTLE_MS : CASTLE_MS,
+        delay,
+        easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)',
+        fill: 'backwards',
+      },
+    );
+    return [rise, lightUp(house, delay + 450)];
+  });
+
+const lightLamps = (section, width, count, stagger) =>
+  [...section.querySelectorAll('.gade-pynt .lygte')].map(lamp => {
+    const { left } = lamp.getBoundingClientRect();
+    const rank = clamp(Math.round((left / width) * count), 0, count);
+    return fade(lamp, 0, 1, 500, 400 + rank * stagger);
+  });
+
+const showBackdrop = (section, lastAt) => {
+  const show = (node, duration, delay) => fade(node, 0, 1, duration, delay);
+  return [
+    show(section.querySelector('.gade-skyline'), 900, 100),
+    ...[...section.querySelectorAll('.gade-bagby, .gade-havn')].map(node => show(node, 900, 250)),
+    ...LAST_UP.map(selector =>
+      show(section.querySelector(selector), 700, Math.max(MIN_UP_AT, lastAt - 300)),
+    ),
+  ];
+};
+
+const partClouds = (section, width) =>
+  [...section.querySelectorAll('.velk-sky')].map((cloud, index) => {
+    const side = index % 2 ? 1 : -1;
+    return cloud.animate(
+      [
+        { translate: '0 0', opacity: 0.97 },
+        { translate: `${side * width * 0.45}px -6px`, opacity: 0.8, offset: 0.45 },
+        { translate: `${side * width * 0.9}px -10px`, opacity: 0 },
+      ],
+      {
+        duration: 1200,
+        delay: index * 50,
+        easing: 'cubic-bezier(0.4, 0, 0.7, 0.5)',
+        fill: 'forwards',
+      },
+    );
+  });
+
+const fadeScene = section => {
+  const scene = section.querySelector('.velk-scene');
+  if (!scene) return [];
+  return [
+    scene.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 400,
+      delay: 450,
+      fill: 'forwards',
+    }),
+  ];
+};
+
+const raiseTown = section => {
+  const width = section.clientWidth;
+  const ground = parseFloat(getComputedStyle(section.querySelector('.gade-jord')).height) || 100;
+  const houses = [...section.querySelectorAll('.univers-kort > li')].filter(house => {
+    const box = house.getBoundingClientRect();
+    return box.right > 0 && box.left < width;
+  });
+  const stagger = Math.min(240, 1100 / Math.max(houses.length, 1));
+  const lastAt = 150 + Math.max(houses.length - 1, 0) * stagger + SETTLE_MS;
+  return {
+    upAt: Math.max(MIN_UP_AT, lastAt),
+    animations: [
+      ...raiseHouses(houses, ground, stagger),
+      ...lightLamps(section, width, houses.length, stagger),
+      ...showBackdrop(section, lastAt),
+      ...partClouds(section, width),
+      ...fadeScene(section),
+    ],
+  };
+};
+
+const swallowClicks = () => {
+  const quiet = event => {
+    event.stopPropagation();
+    event.preventDefault();
+  };
+  addEventListener('click', quiet, true);
+  setTimeout(() => removeEventListener('click', quiet, true), 450);
+};
+
 export async function playReveal(walk) {
   const section = document.querySelector('.gade');
-  const walker = section?.querySelector('.bollenaut');
-  if (!section || !walker || !walk) return;
-  const animations = [];
-  const track = animation => {
-    animations.push(animation);
-    return animation;
-  };
+  if (!section?.querySelector('.bollenaut') || !walk) return;
+  let animations = [];
   let skipped = walk.skipped;
   let skipNow = () => {};
   const skipping = new Promise(resolve => (skipNow = resolve));
@@ -134,90 +228,10 @@ export async function playReveal(walk) {
   }
   if (!skipped && reduced()) skipped = true;
   if (!skipped) {
-    const width = section.clientWidth;
-    const ground = parseFloat(getComputedStyle(section.querySelector('.gade-jord')).height) || 100;
-    const houses = [...section.querySelectorAll('.univers-kort > li')].filter(house => {
-      const box = house.getBoundingClientRect();
-      return box.right > 0 && box.left < width;
-    });
-    const stagger = Math.min(240, 1100 / Math.max(houses.length, 1));
-    houses.forEach((house, index) => {
-      const lift = house.getBoundingClientRect().height + ground + 30;
-      const delay = 150 + index * stagger;
-      track(
-        house.animate(
-          [
-            { translate: `0 ${lift}px` },
-            { translate: '0 -16px', offset: 0.72 },
-            { translate: '0 0' },
-          ],
-          {
-            duration: index ? SETTLE_MS : CASTLE_MS,
-            delay,
-            easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)',
-            fill: 'backwards',
-          },
-        ),
-      );
-      track(lightUp(house, delay + 450));
-    });
-    const lamps = [...section.querySelectorAll('.gade-pynt .lygte')];
-    lamps.forEach(lamp => {
-      const box = lamp.getBoundingClientRect();
-      const rank = Math.min(
-        houses.length,
-        Math.max(0, Math.round((box.left / width) * houses.length)),
-      );
-      track(fade(lamp, 0, 1, 500, 400 + rank * stagger));
-    });
-    const lastAt = 150 + Math.max(houses.length - 1, 0) * stagger + SETTLE_MS;
-    const skyline = section.querySelector('.gade-skyline');
-    if (skyline) track(fade(skyline, 0, 1, 900, 100));
-    for (const backdrop of section.querySelectorAll('.gade-bagby, .gade-havn'))
-      track(fade(backdrop, 0, 1, 900, 250));
-    for (const selector of [
-      '.gade-mellem',
-      '.gade-pynt',
-      '.gade-forgrund',
-      '.gade > p',
-      '.gade-pil',
-    ]) {
-      const node = section.querySelector(selector);
-      if (node) track(fade(node, 0, 1, 700, Math.max(MIN_UP_AT, lastAt - 300)));
-    }
-    const clouds = [...section.querySelectorAll('.velk-sky')];
-    clouds.forEach((cloud, index) => {
-      const side = index % 2 ? 1 : -1;
-      track(
-        cloud.animate(
-          [
-            { translate: '0 0', opacity: 0.97 },
-            { translate: `${side * width * 0.45}px -6px`, opacity: 0.8, offset: 0.45 },
-            { translate: `${side * width * 0.9}px -10px`, opacity: 0 },
-          ],
-          {
-            duration: 1200,
-            delay: index * 50,
-            easing: 'cubic-bezier(0.4, 0, 0.7, 0.5)',
-            fill: 'forwards',
-          },
-        ),
-      );
-    });
-    const scene = section.querySelector('.velk-scene');
-    if (scene)
-      track(
-        scene.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 400,
-          delay: 450,
-          fill: 'forwards',
-        }),
-      );
-    const finishing = (async () => {
-      await Promise.all([sleep(Math.max(MIN_UP_AT, lastAt)), walk.arrived]);
-      await sleep(300);
-    })();
-    await Promise.race([finishing, skipping]);
+    const town = raiseTown(section);
+    animations = town.animations;
+    const standing = Promise.all([sleep(town.upAt), walk.arrived]).then(() => sleep(300));
+    await Promise.race([standing, skipping]);
   }
   stopListening();
   if (skipped) {
@@ -225,12 +239,5 @@ export async function playReveal(walk) {
     animations.forEach(animation => animation.finish());
   }
   cleanup(section, animations);
-  if (skipped && !reduced()) {
-    const quiet = event => {
-      event.stopPropagation();
-      event.preventDefault();
-    };
-    addEventListener('click', quiet, true);
-    setTimeout(() => removeEventListener('click', quiet, true), 450);
-  }
+  if (skipped && !reduced()) swallowClicks();
 }

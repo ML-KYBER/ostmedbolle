@@ -11,7 +11,7 @@ export function setupConsoleGreeting() {
     'color:#FF632C;font:700 14px/1.15 monospace',
   );
   console.log('%cHej udvikler.', 'font:700 18px system-ui,sans-serif;color:#2B1D14');
-  const sider = [
+  const pages = [
     ['/', 'Bollebyen'],
     ['/kort', 'Bollekortet'],
     ['/#bolleflugten', 'Bolleflugten'],
@@ -27,9 +27,9 @@ export function setupConsoleGreeting() {
     ['/llms.txt', 'hele siden som tekst'],
     ['studio.ostmedbolle.dk', 'BMO Studio, kun for holdet'],
   ];
-  const bredde = Math.max(...sider.map(([sti]) => sti.length)) + 3;
+  const width = Math.max(...pages.map(([path]) => path.length)) + 3;
   console.log(
-    '%c' + sider.map(([sti, navn]) => sti.padEnd(bredde) + navn).join('\n'),
+    '%c' + pages.map(([path, name]) => path.padEnd(width) + name).join('\n'),
     'font:12px/1.6 monospace;color:#6B5A4C',
   );
   console.log(

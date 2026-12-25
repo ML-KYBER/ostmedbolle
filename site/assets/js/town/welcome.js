@@ -1,26 +1,17 @@
+import { el, reduced, sleep } from './figures.js';
 import { playGate, standByGate } from './gate.js';
-import { playReveal } from './reveal.js';
+import { enterTown, playReveal } from './reveal.js';
 import { askAtCastle } from './herald.js';
 
-const ENTERED = 'bmo-by';
 const BUN_COUNT = 6;
 const SWIPE_PX = 24;
 const GLIDE_MS = 1300;
 
 const root = document.documentElement;
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 let screen = null;
 let button = null;
 let bunLayer = null;
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
 
 function splitLetters(strong) {
   const word = strong.textContent.trim();
@@ -36,52 +27,44 @@ function splitLetters(strong) {
   strong.append(spoken, shown);
 }
 
+function createBun(index) {
+  const bun = el('img');
+  bun.src = `assets/bun-${(index % 6) + 1}.svg`;
+  bun.alt = '';
+  bun.draggable = false;
+  const seed = (index * 37 + 11) % 100;
+  const narrow = innerWidth < 768;
+  const left = narrow ? -3 + (seed % 6) : 3 + (seed % 14);
+  const right = narrow ? 92 + (seed % 5) : 82 + (seed % 12);
+  const side = index % 2 ? -1 : 1;
+  for (const [name, value] of Object.entries({
+    '--x': `${index % 2 ? left : right}%`,
+    '--y': `${8 + ((index * 23 + seed / 3) % 70)}%`,
+    '--s': `${34 + (seed % 5) * 9}px`,
+    '--t': `${7 + (seed % 6)}s`,
+    '--dx': `${side * (30 + seed / 2)}px`,
+    '--dy': `${40 + seed / 2}px`,
+    '--dr': `${side * (20 + seed / 3)}deg`,
+  }))
+    bun.style.setProperty(name, value);
+  return bun;
+}
+
 function addBuns() {
   const sky = document.querySelector('.gade-himmel');
   if (!sky) return;
   bunLayer = el('div', 'velk-boller');
   bunLayer.setAttribute('aria-hidden', 'true');
-  for (let index = 0; index < BUN_COUNT; index++) {
-    const bun = el('img');
-    bun.src = `assets/bun-${(index % 6) + 1}.svg`;
-    bun.alt = '';
-    bun.draggable = false;
-    const seed = (index * 37 + 11) % 100;
-    const narrow = innerWidth < 768;
-    const left = narrow ? -3 + (seed % 6) : 3 + (seed % 14);
-    const right = narrow ? 92 + (seed % 5) : 82 + (seed % 12);
-    bun.style.setProperty('--x', `${index % 2 ? left : right}%`);
-    bun.style.setProperty('--y', `${8 + ((index * 23 + seed / 3) % 70)}%`);
-    bun.style.setProperty('--s', `${34 + (seed % 5) * 9}px`);
-    bun.style.setProperty('--t', `${7 + (seed % 6)}s`);
-    bun.style.setProperty('--dx', `${(index % 2 ? -1 : 1) * (30 + seed / 2)}px`);
-    bun.style.setProperty('--dy', `${40 + seed / 2}px`);
-    bun.style.setProperty('--dr', `${(index % 2 ? -1 : 1) * (20 + seed / 3)}deg`);
-    bunLayer.append(bun);
-  }
+  for (let index = 0; index < BUN_COUNT; index++) bunLayer.append(createBun(index));
   sky.append(bunLayer);
 }
 
 function build() {
   screen = document.querySelector('#velkomst');
-  if (!screen) {
-    screen = el('div', 'velkomst');
-    screen.id = 'velkomst';
-    const hej = el('p', 'velkomst-hej');
-    hej.append(el('strong', '', 'Bollebyen'));
-    const vink = el('button', 'velkomst-vink');
-    vink.append(
-      el('span', 'vink-mus', 'Scroll for at gå ind'),
-      el('span', 'vink-finger', 'Swipe for at gå ind'),
-    );
-    screen.append(hej, vink);
-    document.querySelector('main').after(screen);
-  }
   button = screen.querySelector('.velkomst-vink');
-  button.type = 'button';
-  const hej = screen.querySelector('.velkomst-hej');
-  splitLetters(hej.querySelector('strong'));
-  hej.querySelector('strong').classList.add('delt');
+  const word = screen.querySelector('.velkomst-hej strong');
+  splitLetters(word);
+  word.classList.add('delt');
   addBuns();
 }
 
@@ -137,10 +120,7 @@ function startSignal() {
 }
 
 function finish() {
-  try {
-    localStorage.setItem(ENTERED, '1');
-  } catch {}
-  root.classList.remove('velkomst', 'velk-port', 'velk-rejs', 'velk-gaar');
+  enterTown();
   bunLayer?.remove();
   screen?.remove();
   document.querySelectorAll('.velk-scene, .velk-plads, .velk-skyer').forEach(node => node.remove());

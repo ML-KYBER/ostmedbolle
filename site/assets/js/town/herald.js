@@ -1,47 +1,22 @@
 import { openDialogue } from './dialogue.js';
+import { el, reduced, sleep, streetLayer, townSymbol } from './figures.js';
 import { showRooms } from '../street/street.js';
 
 const ASKED = 'bmo-herold';
-const SVG_NS = 'http://www.w3.org/2000/svg';
 const QUESTION =
   'Velkommen til Bolleborgen. Her ligger Bollekortet. Vil du ind på kortet, eller se byen først?';
-
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 let figure = null;
 let asking = null;
 
-function sheetHref() {
-  const known = document.querySelector('use[href*="gade.svg"]')?.getAttribute('href');
-  return known ? known.split('#')[0] : 'assets/gade.svg?v=2';
-}
-
-function picture() {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 120 160');
-  svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS(SVG_NS, 'use');
-  use.setAttribute('href', `${sheetHref()}#herold`);
-  svg.append(use);
-  return svg;
-}
-
 export function mountHerald() {
   if (figure?.isConnected) return figure;
-  const strip = document.querySelector('.gade-strip');
-  if (!strip) return null;
-  let layer = strip.querySelector('.by-figurer');
-  if (!layer) {
-    layer = document.createElement('div');
-    layer.className = 'by-figurer';
-    strip.append(layer);
-  }
-  figure = document.createElement('button');
+  const layer = streetLayer();
+  if (!layer) return null;
+  figure = el('button', 'by-herold');
   figure.type = 'button';
-  figure.className = 'by-herold';
   figure.setAttribute('aria-label', 'Herolden: Spørg ham igen');
-  figure.append(picture());
+  figure.append(townSymbol('herold', '0 0 120 160'));
   figure.addEventListener('click', () => askAgain());
   layer.append(figure);
   return figure;

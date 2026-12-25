@@ -1,4 +1,5 @@
-(function () {
+/* eslint-disable max-lines -- one blocking script: a second one would delay the first paint of every page */
+{
   const NS = 'http://www.w3.org/2000/svg';
   const ENTER = 'bmo-dor';
   const LEAVE = 'bmo-hus-ud';
@@ -6,85 +7,72 @@
   const LOOK = 1500;
   const COVER = 1.25;
   const PEEK = 400;
+  const RUSH = 2.5;
   const html = document.documentElement;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const wait = function (ms) {
-    return new Promise(function (resolve) {
-      setTimeout(resolve, Math.max(0, ms));
-    });
-  };
-  const fits = function (scene) {
+  const wait = ms => new Promise(resolve => setTimeout(resolve, Math.max(0, ms)));
+  const fits = scene => {
     const grown = Math.max(innerWidth / scene.w, innerHeight / scene.h);
     return grown < 1.3 && innerWidth / scene.w > 0.6 && innerHeight / scene.h > 0.6;
   };
-  const read = function (key) {
+  const read = key => {
     try {
       return JSON.parse(sessionStorage.getItem(key) || 'null');
-    } catch (error) {
+    } catch {
       return null;
     }
   };
-  const drop = function (key) {
+  const drop = key => {
     try {
       sessionStorage.removeItem(key);
-    } catch (error) {
+    } catch {
       return;
     }
   };
-  const keep = function (key, value) {
+  const keep = (key, value) => {
     try {
       sessionStorage.setItem(key, JSON.stringify(value));
-    } catch (error) {
+    } catch {
       drop(key);
     }
   };
-  const dress = function (node, rules) {
-    for (const name in rules) node.style.setProperty(name, rules[name]);
+  const dress = (node, rules) => {
+    for (const [name, value] of Object.entries(rules ?? {})) node.style.setProperty(name, value);
     return node;
   };
-  const draw = function (part) {
-    const node = document.createElementNS(NS, part[0]);
-    for (const name in part[1]) node.setAttribute(name, part[1][name]);
-    (part[2] || []).forEach(function (child) {
-      node.append(draw(child));
-    });
+  const draw = ([tag, attributes, children]) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [name, value] of Object.entries(attributes ?? {})) node.setAttribute(name, value);
+    node.append(...(children ?? []).map(draw));
     return node;
   };
 
-  const ahead = function (move) {
-    return {
-      delay: move.at,
-      duration: move.run,
-      easing: move.ease || 'linear',
-      iterations: move.loop ? Infinity : 1,
-      direction: move.swing ? 'alternate' : 'normal',
-      fill: move.loop ? 'none' : 'both',
-    };
-  };
-  const mirrored = function (from, rate) {
-    return function (move) {
-      return {
-        delay: (from - move.at - move.run) / rate,
-        duration: move.run / rate,
-        easing: move.ease || 'linear',
-        direction: 'reverse',
-        fill: 'both',
-      };
-    };
-  };
-  const player = function (parts) {
+  const ahead = move => ({
+    delay: move.at,
+    duration: move.run,
+    easing: move.ease || 'linear',
+    iterations: move.loop ? Infinity : 1,
+    direction: move.swing ? 'alternate' : 'normal',
+    fill: move.loop ? 'none' : 'both',
+  });
+  const mirrored = (from, rate) => move => ({
+    delay: (from - move.at - move.run) / rate,
+    duration: move.run / rate,
+    easing: move.ease || 'linear',
+    direction: 'reverse',
+    fill: 'both',
+  });
+  const player = parts => {
     let runs = [];
-    const clear = function () {
-      runs.forEach(function (run) {
-        run.cancel();
-      });
+    const clear = () => {
+      for (const run of runs) run.cancel();
       runs = [];
     };
-    const play = function (timing, now) {
+    const play = (timing, now) => {
       clear();
       const start = performance.now() - now;
-      runs = parts.map(function (part) {
+      runs = parts.map(part => {
         const run = part.node.animate(part.move.k, timing(part.move));
         run.persist();
         run.startTime = start;
@@ -92,71 +80,25 @@
       });
     };
     return {
-      forward: function (now) {
-        play(ahead, now);
+      forward: now => play(ahead, now),
+      backward: (from, rate) => play(mirrored(from, rate), 0),
+      pause: () => {
+        for (const run of runs) run.pause();
       },
-      backward: function (from, rate) {
-        play(mirrored(from, rate), 0);
+      rush: rate => {
+        for (const run of runs) if (run.playState === 'running') run.updatePlaybackRate(rate);
       },
-      pause: function () {
-        runs.forEach(function (run) {
-          run.pause();
-        });
-      },
-      rush: function (rate) {
-        runs.forEach(function (run) {
-          if (run.playState === 'running') run.updatePlaybackRate(rate);
-        });
-      },
-      clear: clear,
+      clear,
     };
   };
 
-  const mount = function (scene) {
-    const pictures = {};
-    const motions = [];
-    const picture = function (name) {
-      if (!pictures[name]) {
-        pictures[name] = draw(['svg', { viewBox: scene.art[name][0] }, scene.art[name][1]]);
-      }
-      return pictures[name].cloneNode(true);
-    };
-    const build = function (thing, parent) {
-      const plain = !thing.art || thing.parts;
-      const node = plain ? document.createElement('div') : picture(thing.art);
-      dress(node, {
-        position: 'absolute',
-        display: 'block',
-        left: thing.box[0] + 'px',
-        top: thing.box[1] + 'px',
-        width: thing.box[2] + 'px',
-        height: thing.box[3] + 'px',
-        'max-width': 'none',
-        overflow: 'visible',
-      });
-      if (thing.moves) node.style.willChange = 'transform, opacity';
-      dress(node, thing.css);
-      if (plain && thing.art) {
-        const inner = picture(thing.art);
-        node.append(dress(inner, { position: 'absolute', inset: 0, overflow: 'visible' }));
-      }
-      (thing.moves || []).forEach(function (move) {
-        motions.push({ node: node, move: move, box: thing.box });
-      });
-      (thing.parts || []).forEach(function (child) {
-        build(child, node);
-      });
-      parent.append(node);
-    };
-    const layer = document.createElement('div');
-    layer.className = 'hus-lag';
-    layer.setAttribute('aria-hidden', 'true');
-    dress(layer, {
+  const createLayer = scene =>
+    dress(document.createElement('div'), {
       position: 'fixed',
       left: 0,
       top: 0,
       width: '100%',
-      height: Math.max(innerHeight, scene.h) + 'px',
+      height: `${Math.max(innerHeight, scene.h)}px`,
       margin: 0,
       padding: 0,
       border: 0,
@@ -167,308 +109,312 @@
       'z-index': 2147483000,
       'pointer-events': 'none',
     });
+
+  const createFrame = (scene, grown) =>
+    dress(document.createElement('div'), {
+      position: 'absolute',
+      left: `${(innerWidth - scene.w) / 2}px`,
+      top: `${(innerHeight - scene.h) / 2}px`,
+      width: `${scene.w}px`,
+      height: `${scene.h}px`,
+      transform: `scale(${Math.max(1, grown)})`,
+    });
+
+  const createBuilder = (scene, motions) => {
+    const pictures = {};
+    const picture = name => {
+      const [viewBox, parts] = scene.art[name];
+      pictures[name] ??= draw(['svg', { viewBox }, parts]);
+      return pictures[name].cloneNode(true);
+    };
+    const build = (thing, parent) => {
+      const { art, box, css, moves, parts } = thing;
+      const isPlain = !art || parts;
+      const node = isPlain ? document.createElement('div') : picture(art);
+      dress(node, {
+        position: 'absolute',
+        display: 'block',
+        left: `${box[0]}px`,
+        top: `${box[1]}px`,
+        width: `${box[2]}px`,
+        height: `${box[3]}px`,
+        'max-width': 'none',
+        overflow: 'visible',
+      });
+      if (moves) node.style.willChange = 'transform, opacity';
+      dress(node, css);
+      if (isPlain && art)
+        node.append(dress(picture(art), { position: 'absolute', inset: 0, overflow: 'visible' }));
+      for (const move of moves ?? []) motions.push({ node, move, box });
+      for (const child of parts ?? []) build(child, node);
+      parent.append(node);
+    };
+    return build;
+  };
+
+  const propertyOf = move => ('opacity' in move.k[0] ? 'opacity' : 'transform');
+
+  const createPlayers = (scene, motions) => {
+    const isLate = part => !part.move.loop && part.move.at >= scene.open;
+    const isEarly = part => !part.move.loop && !isLate(part);
+    const isReplaced = part =>
+      motions.some(
+        other =>
+          isLate(other) &&
+          other.node === part.node &&
+          propertyOf(other.move) === propertyOf(part.move),
+      );
+    const choose = test => player(motions.filter(test));
+    return {
+      loops: choose(part => part.move.loop),
+      late: choose(isLate),
+      stay: choose(part => isEarly(part) && !isReplaced(part)),
+      first: choose(part => isEarly(part) && isReplaced(part)),
+    };
+  };
+
+  const landOn = (goal, { move, box }, scene, size) => {
+    const spot = goal.getBoundingClientRect();
+    const x = (spot.left + spot.width / 2 - innerWidth / 2) / size + scene.w / 2;
+    const y = (spot.top + spot.height / 2 - innerHeight / 2) / size + scene.h / 2;
+    const left = (x - box[0] - box[2] / 2).toFixed(1);
+    const top = (y - box[1] - box[3] / 2).toFixed(1);
+    const scale = (goal.offsetWidth / size / box[2]).toFixed(4);
+    move.k[move.k.length - 1].transform =
+      `translate(${left}px,${top}px) ${move.to} scale(${scale})`;
+  };
+
+  const mount = scene => {
+    const motions = [];
+    const layer = createLayer(scene);
+    layer.className = 'hus-lag';
+    layer.setAttribute('aria-hidden', 'true');
     const grown = Math.max(innerWidth / scene.w, innerHeight / scene.h);
     let inside = layer;
     if (Math.abs(grown - 1) > 0.002 || innerWidth !== scene.w) {
-      inside = document.createElement('div');
-      dress(inside, {
-        position: 'absolute',
-        left: (innerWidth - scene.w) / 2 + 'px',
-        top: (innerHeight - scene.h) / 2 + 'px',
-        width: scene.w + 'px',
-        height: scene.h + 'px',
-        transform: 'scale(' + Math.max(1, grown) + ')',
-      });
+      inside = createFrame(scene, grown);
       layer.append(inside);
     }
-    scene.things.forEach(function (thing) {
-      build(thing, inside);
-    });
+    const build = createBuilder(scene, motions);
+    for (const thing of scene.things) build(thing, inside);
+    const { loops, late, stay, first } = createPlayers(scene, motions);
 
-    const propOf = function (move) {
-      return 'opacity' in move.k[0] ? 'opacity' : 'transform';
-    };
-    const isLate = function (part) {
-      return !part.move.loop && part.move.at >= scene.open;
-    };
-    const replaced = function (part) {
-      return motions.some(function (other) {
-        return (
-          isLate(other) && other.node === part.node && propOf(other.move) === propOf(part.move)
-        );
-      });
-    };
-    const choose = function (test) {
-      return player(motions.filter(test));
-    };
-    const loops = choose(function (part) {
-      return part.move.loop;
-    });
-    const late = choose(isLate);
-    const stay = choose(function (part) {
-      return !part.move.loop && !isLate(part) && !replaced(part);
-    });
-    const first = choose(function (part) {
-      return !part.move.loop && !isLate(part) && replaced(part);
-    });
     const hidden = [];
-    const land = function (hide) {
-      motions.forEach(function (part) {
+    const land = timingFor => {
+      for (const part of motions) {
         const goal = part.move.land && document.querySelector(part.move.land);
-        if (!goal) return;
-        const spot = goal.getBoundingClientRect();
-        const size = Math.max(1, grown);
-        const x = (spot.left + spot.width / 2 - innerWidth / 2) / size + scene.w / 2;
-        const y = (spot.top + spot.height / 2 - innerHeight / 2) / size + scene.h / 2;
-        const box = part.box;
-        part.move.k[part.move.k.length - 1].transform =
-          'translate(' +
-          (x - box[0] - box[2] / 2).toFixed(1) +
-          'px,' +
-          (y - box[1] - box[3] / 2).toFixed(1) +
-          'px) ' +
-          part.move.to +
-          ' scale(' +
-          (goal.offsetWidth / size / box[2]).toFixed(4) +
-          ')';
-        hidden.push(goal.animate({ opacity: [0, 0] }, hide(part.move)));
-      });
+        if (!goal) continue;
+        landOn(goal, part, scene, Math.max(1, grown));
+        hidden.push(goal.animate({ opacity: [0, 0] }, timingFor(part.move)));
+      }
     };
     let mark = null;
-    const after = function (ms) {
+    const after = ms => {
       const mine = layer.animate([], { duration: ms });
       mark = mine;
-      return Promise.race([mine.finished.catch(function () {}), wait(ms + 500)]).then(function () {
-        return mark === mine;
-      });
+      return Promise.race([mine.finished.catch(() => {}), wait(ms + 500)]).then(
+        () => mark === mine,
+      );
     };
     return {
       node: layer,
-      scene: scene,
-      start: function (now) {
-        loops.forward(now);
-        stay.forward(now);
-        first.forward(now);
+      scene,
+      start: now => {
+        for (const one of [loops, stay, first]) one.forward(now);
       },
-      open: function () {
-        land(function (move) {
-          return { duration: move.at + move.run - scene.open };
-        });
+      open: () => {
+        land(move => ({ duration: move.at + move.run - scene.open }));
         late.forward(scene.open);
         first.clear();
         return after(scene.end - scene.open);
       },
-      cover: function (rate) {
+      cover: rate => {
         const from = mark ? scene.open + mark.currentTime : scene.end;
-        land(function (move) {
-          return { delay: Math.max(0, from - move.at - move.run) / rate, duration: 60000 };
-        });
+        land(move => ({
+          delay: Math.max(0, from - move.at - move.run) / rate,
+          duration: 60000,
+        }));
         stay.backward(from, rate);
         late.backward(from, rate);
         first.clear();
-        return after((from - scene.open) / rate).then(function () {
+        return after((from - scene.open) / rate).then(() => {
           stay.pause();
           late.pause();
         });
       },
-      hold: function () {
+      hold: () => {
         stay.backward(scene.open, 1);
         first.backward(scene.open, 1);
         late.clear();
         stay.pause();
         first.pause();
       },
-      rewind: function (from, rate) {
+      rewind: (from, rate) => {
         stay.backward(from, rate);
         first.backward(from, rate);
         late.clear();
         return after(from / rate);
       },
-      rush: function (rate) {
-        [stay, first, late].forEach(function (one) {
-          one.rush(rate);
-        });
+      rush: rate => {
+        for (const one of [stay, first, late]) one.rush(rate);
         if (mark) mark.updatePlaybackRate(rate);
       },
-      remove: function () {
-        [stay, first, late, loops].forEach(function (one) {
-          one.clear();
-        });
-        hidden.forEach(function (one) {
-          one.cancel();
-        });
+      remove: () => {
+        for (const one of [stay, first, late, loops]) one.clear();
+        for (const one of hidden) one.cancel();
         layer.remove();
       },
     };
   };
 
-  const door = {
-    mount: mount,
-    fits: fits,
-    player: player,
-    keep: keep,
-    drop: drop,
-    ENTER: ENTER,
-    LEAVE: LEAVE,
-    back: null,
-  };
+  const door = { mount, fits, player, keep, drop, ENTER, LEAVE, back: null };
   window.bmoDoor = door;
 
-  const skipSlide = function () {
-    addEventListener('pagereveal', function (event) {
+  const skipSlide = () => {
+    addEventListener('pagereveal', event => {
       if (!event.viewTransition) return;
-      event.viewTransition.ready.catch(function () {});
+      event.viewTransition.ready.catch(() => {});
       event.viewTransition.skipTransition();
     });
   };
 
-  const pageReady = function (scene) {
-    const loaded = new Promise(function (resolve) {
+  const pageReady = scene => {
+    const loaded = new Promise(resolve => {
       if (document.readyState === 'complete') resolve();
       else addEventListener('load', resolve, { once: true });
     });
     if (!scene.ready) return loaded;
-    return loaded.then(function () {
-      return new Promise(function (resolve) {
-        const look = function () {
-          const node = document.querySelector(scene.ready[0]);
-          const value = node && node.getAttribute(scene.ready[1]);
-          if (value && value !== scene.ready[2]) resolve();
-          else setTimeout(look, 60);
-        };
-        look();
-      });
-    });
+    const [selector, attribute, empty] = scene.ready;
+    const filled = resolve => {
+      const value = document.querySelector(selector)?.getAttribute(attribute);
+      if (value && value !== empty) resolve();
+      else setTimeout(filled, 60, resolve);
+    };
+    return loaded.then(() => new Promise(filled));
   };
 
-  const moveIn = function (selector) {
+  const moveIn = selector => {
     const main = selector && document.querySelector(selector);
     if (!main) return;
-    main.style.transformOrigin = '50% ' + Math.round(innerHeight * 0.45) + 'px';
+    main.style.transformOrigin = `50% ${Math.round(innerHeight * 0.45)}px`;
     main.animate(
       { scale: ['1.12', '1'] },
       { duration: 1100, easing: 'cubic-bezier(.16,.84,.3,1)' },
-    ).onfinish = function () {
+    ).onfinish = () => {
       main.style.transformOrigin = '';
     };
   };
 
-  const arrive = function (scene) {
-    let keyboard = scene.keyboard === true;
-    const hurried = scene.hurry === true;
-    const depth = history.length;
-    let layer = mount(scene);
-    const now = Date.now() - scene.t0;
-    let opened = false;
-    let leaving = false;
-    let sight = Infinity;
-    let blind = false;
-    layer.start(now);
-    html.append(layer.node);
-    html.classList.add('fra-dor');
-    skipSlide();
-
-    const open = function () {
-      if (opened) return;
-      opened = true;
-      sight = performance.now() + PEEK;
-      const gone = function () {
-        layer.remove();
-        html.classList.remove('fra-dor');
-      };
-      const shown = layer.open();
-      if (hurried) layer.rush(2.5);
-      moveIn(scene.moveIn);
-      shown.then(function (whole) {
-        if (whole) gone();
-      });
-    };
-    Promise.race([pageReady(scene), wait(scene.open - now + (scene.wait || LOOK))])
-      .then(function () {
-        return wait(hurried ? 0 : scene.open - (Date.now() - scene.t0));
-      })
-      .then(open);
-
-    const hurry = function (event) {
-      if (event.type === 'keydown' && /^(Tab|Shift|Control|Alt|Meta|CapsLock)$/.test(event.key))
-        return;
-      if (opened) layer.rush(2.5);
-      else pageReady(scene).then(open);
-    };
-    const hasten = function () {
-      layer.rush(2.5);
-    };
-    addEventListener('pointerdown', hurry, { capture: true, once: true });
-    addEventListener('keydown', hurry, { capture: true, once: true });
+  const shieldClicks = () => {
+    const shield = { until: Infinity, on: false };
     addEventListener(
       'pointerdown',
-      function () {
-        blind = performance.now() < sight;
+      () => {
+        shield.on = performance.now() < shield.until;
       },
       true,
     );
     addEventListener(
       'click',
-      function (event) {
-        if (!blind || !event.isTrusted || !event.detail) return;
+      event => {
+        if (!shield.on || !event.isTrusted || !event.detail) return;
         event.preventDefault();
         event.stopPropagation();
       },
       true,
     );
+    return shield;
+  };
 
-    if (keyboard)
-      addEventListener('DOMContentLoaded', function () {
-        const title = document.querySelector('main h1');
-        if (!title) return;
-        title.tabIndex = -1;
-        title.focus({ preventScroll: true });
-      });
+  const focusTitle = () => {
+    const title = document.querySelector('main h1');
+    if (!title) return;
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  };
+
+  const rememberOnLeave = scene => {
+    let keyboard = scene.keyboard === true;
+    if (keyboard) addEventListener('DOMContentLoaded', focusTitle);
     addEventListener(
       'keydown',
-      function (event) {
+      event => {
         if (!/^(Shift|Control|Alt|Meta|CapsLock|Escape)$/.test(event.key)) keyboard = true;
       },
       true,
     );
     addEventListener(
       'pointerdown',
-      function () {
+      () => {
         keyboard = false;
       },
       true,
     );
-    addEventListener('pagehide', function () {
-      scene.keyboard = keyboard;
-      scene.hurry = false;
-      scene.t = Date.now();
+    addEventListener('pagehide', () => {
+      Object.assign(scene, { keyboard, hurry: false, t: Date.now() });
       keep(LEAVE, scene);
     });
-    addEventListener('pageshow', function (event) {
+  };
+
+  const isPlainClick = event =>
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey;
+
+  const arrive = scene => {
+    const hurried = scene.hurry === true;
+    const depth = history.length;
+    let layer = mount(scene);
+    const now = Date.now() - scene.t0;
+    let opened = false;
+    let leaving = false;
+    layer.start(now);
+    html.append(layer.node);
+    html.classList.add('fra-dor');
+    skipSlide();
+
+    const open = () => {
+      if (opened) return;
+      opened = true;
+      shield.until = performance.now() + PEEK;
+      const shown = layer.open();
+      if (hurried) layer.rush(RUSH);
+      moveIn(scene.moveIn);
+      shown.then(whole => {
+        if (!whole) return;
+        layer.remove();
+        html.classList.remove('fra-dor');
+      });
+    };
+    Promise.race([pageReady(scene), wait(scene.open - now + (scene.wait || LOOK))])
+      .then(() => wait(hurried ? 0 : scene.open - (Date.now() - scene.t0)))
+      .then(open);
+
+    const hurry = event => {
+      if (event.type === 'keydown' && /^(Tab|Shift|Control|Alt|Meta|CapsLock)$/.test(event.key))
+        return;
+      if (opened) layer.rush(RUSH);
+      else pageReady(scene).then(open);
+    };
+    const hasten = () => layer.rush(RUSH);
+    addEventListener('pointerdown', hurry, { capture: true, once: true });
+    addEventListener('keydown', hurry, { capture: true, once: true });
+    const shield = shieldClicks();
+    rememberOnLeave(scene);
+    addEventListener('pageshow', event => {
       if (!event.persisted) return;
-      leaving = blind = false;
-      sight = 0;
+      leaving = false;
+      Object.assign(shield, { until: 0, on: false });
       removeEventListener('pointerdown', hasten, true);
       if (layer.node.isConnected) layer.remove();
     });
-    document.addEventListener('click', function (event) {
-      const link = event.target instanceof Element ? event.target.closest('a[href="/"]') : null;
-      if (
-        !link ||
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey ||
-        history.length !== depth ||
-        !fits(scene)
-      )
-        return;
-      event.preventDefault();
-      if (leaving) return;
+
+    const goBack = () => {
       leaving = true;
-      sight = Infinity;
+      shield.until = Infinity;
       addEventListener('pointerdown', hasten, true);
       if (!layer.node.isConnected) {
         layer = mount(scene);
@@ -479,13 +425,17 @@
         history.back();
         return;
       }
-      layer.cover(COVER).then(function () {
-        history.back();
-      });
+      layer.cover(COVER).then(() => history.back());
+    };
+    document.addEventListener('click', event => {
+      const link = event.target instanceof Element && event.target.closest('a[href="/"]');
+      if (!link || !isPlainClick(event) || history.length !== depth || !fits(scene)) return;
+      event.preventDefault();
+      if (!leaving) goBack();
     });
   };
 
-  const comeBack = function (scene) {
+  const comeBack = scene => {
     const layer = mount(scene);
     layer.start(Date.now() - scene.t0);
     layer.hold();
@@ -494,7 +444,7 @@
     html.classList.remove('velkomst');
     door.back = layer;
     skipSlide();
-    setTimeout(function () {
+    setTimeout(() => {
       if (door.back !== layer) return;
       door.back = null;
       layer.remove();
@@ -518,4 +468,4 @@
     if (entry && entry.type === 'back_forward' && Date.now() - left.t < 8000 && !calm && fits(left))
       comeBack(left);
   }
-})();
+}

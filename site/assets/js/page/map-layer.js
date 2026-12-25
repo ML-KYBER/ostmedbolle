@@ -210,41 +210,38 @@ const preloadOnPhones = () => {
   setTimeout(check, 500);
 };
 
+const openOnClick = (link, routeOf) => {
+  for (const type of ['pointerenter', 'focus', 'pointerdown'])
+    link.addEventListener(type, createMapFrame, { once: true });
+  link.addEventListener('click', e => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (history.state?.kort) return;
+    const { address, feature } = routeOf(e);
+    opener = link;
+    history.pushState({ kort: 1 }, '', address);
+    track('kort');
+    enqueue(() => openMapWith(feature));
+  });
+};
+
 export function setupMapLayer() {
   preloadOnPhones();
   addEventListener('resize', sendMapInsets);
-  mapButton.addEventListener('pointerenter', createMapFrame, { once: true });
-  mapButton.addEventListener('focus', createMapFrame, { once: true });
-  mapButton.addEventListener('pointerdown', createMapFrame, { once: true });
   addEventListener('touchstart', e => noteEdgeTouch(e.touches[0]?.clientX ?? 0), {
     passive: true,
     capture: true,
   });
-  mapButton.addEventListener('click', e => {
-    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    if (history.state?.kort) return;
-    const toVote = Boolean(e.target.closest('.stemsk'));
-    opener = mapButton;
-    history.pushState({ kort: 1 }, '', toVote ? '/kort/#stem' : '/kort/');
-    track('kort');
-    enqueue(() => openMapWith(toVote ? 'stem' : ''));
-  });
-  for (const card of featureCards) {
-    card.addEventListener('pointerenter', createMapFrame, { once: true });
-    card.addEventListener('focus', createMapFrame, { once: true });
-    card.addEventListener('pointerdown', createMapFrame, { once: true });
-    card.addEventListener('click', e => {
-      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      if (history.state?.kort) return;
-      const hash = new URL(card.href).hash;
-      opener = card;
-      history.pushState({ kort: 1 }, '', '/kort/' + hash);
-      track('kort');
-      enqueue(() => openMapWith(FEATURES[hash]));
+  openOnClick(mapButton, e =>
+    e.target.closest('.stemsk')
+      ? { address: '/kort/#stem', feature: 'stem' }
+      : { address: '/kort/', feature: '' },
+  );
+  for (const card of featureCards)
+    openOnClick(card, () => {
+      const { hash } = new URL(card.href);
+      return { address: `/kort/${hash}`, feature: FEATURES[hash] };
     });
-  }
   addEventListener('popstate', e => {
     const swiped = performance.now() - edgeTouchAt < 1200;
     enqueue(() => (e.state?.kort ? openMap(swiped) : closeMap(swiped)));

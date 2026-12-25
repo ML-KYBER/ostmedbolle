@@ -1,7 +1,7 @@
 import { giveFocus, openedByKeyboard } from '../core/quiet-focus.js';
+import { reduced, sheetHref, symbol } from './figures.js';
 
 const STYLE = '/assets/css/dialogue.css?v=4';
-const SVG_NS = 'http://www.w3.org/2000/svg';
 const LONG_LABEL = 11;
 const TYPE_MS = 24;
 const TYPE_MAX_MS = 2200;
@@ -13,7 +13,6 @@ let current = null;
 let leaving = Promise.resolve();
 let counter = 0;
 
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const modifier = event => ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(event.key);
 
 function el(tag, attributes = {}, text = '') {
@@ -31,11 +30,6 @@ function loadStyle() {
     document.head.append(link);
   });
   return styled;
-}
-
-function sheetHref() {
-  const known = document.querySelector('use[href*="gade.svg"]')?.getAttribute('href');
-  return known ? known.split('#')[0] : '/assets/gade.svg?v=12';
 }
 
 function portraitOf(portrait) {
@@ -57,27 +51,21 @@ function portraitNode({ sheet, id }) {
   const frame = document.createElement('span');
   frame.className = 'dialogue-medalje';
   frame.setAttribute('aria-hidden', 'true');
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'dialogue-portraet');
-  svg.setAttribute('viewBox', '12 24 96 96');
-  const use = document.createElementNS(SVG_NS, 'use');
-  use.setAttribute('href', `${sheet}#${id}`);
-  svg.append(use);
-  frame.append(svg);
+  frame.append(symbol(`${sheet}#${id}`, '12 24 96 96', 'dialogue-portraet'));
   return frame;
 }
 
 function typing(dialogue, shown, rest, text) {
   const total = text.length;
   const step = Math.min(TYPE_MS, TYPE_MAX_MS / Math.max(total, 1));
-  const start = performance.now();
+  const startedAt = performance.now();
   const show = count => {
     shown.textContent = text.slice(0, count);
     rest.textContent = text.slice(count);
   };
   const frame = now => {
     dialogue.frame = 0;
-    const count = Math.min(total, Math.floor((now - start) / step));
+    const count = Math.min(total, Math.floor((now - startedAt) / step));
     show(count);
     if (count < total) dialogue.frame = requestAnimationFrame(frame);
     else typed(dialogue);
@@ -205,13 +193,13 @@ function onPointer(event) {
 
 async function start(dialogue) {
   const wanted = dialogue.options.portrait;
-  const [, , symbol] = await Promise.all([
+  const [, , isDrawn] = await Promise.all([
     leaving,
     loadStyle(),
     wanted ? hasSymbol(portraitOf(wanted)) : false,
   ]);
   if (dialogue.done) return;
-  dialogue.portrait = Boolean(wanted) && symbol;
+  dialogue.portrait = Boolean(wanted) && isDrawn;
   const box = build(dialogue);
   document.body.append(box);
   dodgeFooter(box);
@@ -221,14 +209,12 @@ async function start(dialogue) {
   fitLine(dialogue.body);
   fitChoices(box);
   markScroll(dialogue.body);
-  addEventListener(
-    'resize',
-    (dialogue.refit = () => {
-      fitChoices(box);
-      fitLine(dialogue.body);
-      markScroll(dialogue.body);
-    }),
-  );
+  dialogue.refit = () => {
+    fitChoices(box);
+    fitLine(dialogue.body);
+    markScroll(dialogue.body);
+  };
+  addEventListener('resize', dialogue.refit);
   document.dispatchEvent(new CustomEvent('dialogue:open', { detail: { element: box } }));
   dialogue.watch = new ResizeObserver(() => {
     markScroll(dialogue.body);
@@ -274,7 +260,7 @@ function close(dialogue, value) {
 export const dialogueOpen = () => Boolean(current?.box);
 
 export function openDialogue(options) {
-  current && close(current, null);
+  if (current) close(current, null);
   const opener = document.activeElement;
   const dialogue = {
     options,

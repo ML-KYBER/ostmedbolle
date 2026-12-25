@@ -90,10 +90,10 @@ export const startClouds = (film, point, forward, light = false) => {
   let count = 0,
     timer = 0;
   const tick = () => {
-    puffCloud(film, point, forward, light);
-    if (count < 8 && !light) puffCloud(film, point, forward, light);
+    puffCloud(film, point, forward, false);
+    if (count < 8) puffCloud(film, point, forward, false);
     count++;
-    timer = setTimeout(tick, light ? (count < 6 ? 90 : 200) : count < 10 ? 70 : 160);
+    timer = setTimeout(tick, count < 10 ? 70 : 160);
   };
   tick();
   return () => clearTimeout(timer);
