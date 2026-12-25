@@ -1,8 +1,10 @@
 import { buildAnimal } from '../models/animals/index.js';
+import { ease } from './easing.js';
 import { angleTo } from './motion.js';
 
-const ease = (dt, time) => 1 - Math.exp(-dt / time);
 const MAST = { back: 0.55, up: 3.52 };
+const PACE = { dyk: 17, sid: 12 };
+const PLAIN_PACE = 11.5;
 
 export const createGull = ({ ocean, sound }) => {
   const bird = buildAnimal('maage'),
@@ -88,8 +90,31 @@ export const createGull = ({ ocean, sound }) => {
     },
   };
 
+  const settle = dt => {
+    sit += (1 - sit) * ease(dt, 0.2);
+    Object.assign(at, mast());
+    at.heading += angleTo(at.heading, ocean.at.heading + 0.4) * ease(dt, 0.4);
+    at.bank *= 1 - ease(dt, 0.2);
+  };
+
+  const fly = dt => {
+    const dx = want.x - at.x,
+      dy = want.y - at.y,
+      dz = want.z - at.z,
+      pace = PACE[mode] ?? PLAIN_PACE,
+      reach = Math.min(1, (pace * dt) / Math.max(0.001, Math.hypot(dx, dy, dz))),
+      share = Math.min(reach, ease(dt, 0.42));
+    sit += (0 - sit) * ease(dt, 0.25);
+    at.x += dx * share;
+    at.z += dz * share;
+    at.y += dy * share;
+    if (Math.hypot(dx, dz) <= 0.4) return;
+    const turn = angleTo(at.heading, Math.atan2(-dx, -dz));
+    at.heading += turn * ease(dt, 0.28);
+    at.bank += (Math.max(-0.7, Math.min(0.7, turn * 0.9)) - at.bank) * ease(dt, 0.3);
+  };
+
   return {
-    bird,
     at,
     get mode() {
       return mode;
@@ -111,31 +136,8 @@ export const createGull = ({ ocean, sound }) => {
       phase += dt;
       rest -= dt;
       plans[mode]();
-      const dx = want.x - at.x,
-        dy = want.y - at.y,
-        dz = want.z - at.z,
-        far = Math.hypot(dx, dz),
-        settling = mode === 'sid' && far < 0.5;
-      if (settling) {
-        const spot = mast();
-        sit += (1 - sit) * ease(dt, 0.2);
-        Object.assign(at, spot);
-        at.heading += angleTo(at.heading, ocean.at.heading + 0.4) * ease(dt, 0.4);
-        at.bank *= 1 - ease(dt, 0.2);
-      } else {
-        sit += (0 - sit) * ease(dt, 0.25);
-        const pace = mode === 'dyk' ? 17 : mode === 'sid' ? 12 : 11.5,
-          reach = Math.min(1, (pace * dt) / Math.max(0.001, Math.hypot(dx, dy, dz))),
-          soft = Math.min(reach, ease(dt, 0.42));
-        at.x += dx * soft;
-        at.z += dz * soft;
-        at.y += dy * soft;
-        if (far > 0.4) {
-          const turn = angleTo(at.heading, Math.atan2(-dx, -dz));
-          at.heading += turn * ease(dt, 0.28);
-          at.bank += (Math.max(-0.7, Math.min(0.7, turn * 0.9)) - at.bank) * ease(dt, 0.3);
-        }
-      }
+      if (mode === 'sid' && Math.hypot(want.x - at.x, want.z - at.z) < 0.5) settle(dt);
+      else fly(dt);
       bird.group.position.set(at.x, at.y, at.z);
       bird.group.rotation.set(0, at.heading, at.bank, 'YXZ');
       bird.pose(sit > 0.5 ? 'sid' : 'flyv', sit > 0.5 ? sit : 1);

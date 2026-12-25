@@ -2,7 +2,7 @@ import { symbolUse } from '../game/art.js';
 import { el, svg } from '../cards/dom.js';
 import { HORIZON, SET, SPLASH, STRIPS, flagsFor, papersFor, setFor } from './set.js';
 
-export const LAYERS = ['himmel', 'fjern', 'vand', 'skib', 'bag', 'kaj', 'folk', 'baad', 'foran'];
+const LAYERS = ['himmel', 'fjern', 'vand', 'skib', 'bag', 'kaj', 'folk', 'baad', 'foran'];
 
 const SPAN = { x: -1800, width: 5600 };
 const BANDS = [

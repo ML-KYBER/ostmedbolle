@@ -1,8 +1,14 @@
 import { bearing, distance } from '../game/places.js';
+import { smooth } from './easing.js';
 import { angleTo } from './motion.js';
 
 const LOOK = 48;
 const ROOM = 5.5;
+
+const throttleAt = far => {
+  if (far < 7) return 0.3;
+  return far < 20 ? 0.55 : 1;
+};
 
 export const createPilot = ({ ocean }) => {
   const { shore } = ocean,
@@ -22,9 +28,6 @@ export const createPilot = ({ ocean }) => {
   };
 
   return {
-    get goal() {
-      return goal;
-    },
     get active() {
       return goal !== null;
     },
@@ -56,7 +59,7 @@ export const createPilot = ({ ocean }) => {
       }
       held = held === null ? aim : held + angleTo(held, aim) * 0.16;
       output.aim = held;
-      output.throttle = far < 7 ? 0.3 : far < 20 ? 0.55 : 1;
+      output.throttle = throttleAt(far);
       if (far < 4.2) {
         const then = arrived;
         this.stop();
@@ -85,7 +88,7 @@ export const createDocking = ({ ocean }) => {
       plan.age += dt;
       const { dock, from, seconds, then } = plan,
         share = Math.min(1, plan.age / seconds),
-        soft = share * share * (3 - 2 * share),
+        soft = smooth(share),
         at = ocean.at;
       at.x = from.x + (dock.x - from.x) * soft;
       at.z = from.z + (dock.z - from.z) * soft;

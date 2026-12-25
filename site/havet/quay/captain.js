@@ -6,32 +6,49 @@ import { isNight } from '../game/night.js';
 import { freightStep, isDone, isTold, nextGood, sea, tell } from '../game/state.js';
 import { loadSixes } from '../game/sixes.js';
 
-const PORTRAIT = id => ({ sheet: '/havet/art/folk.svg', id });
+const PORTRAIT = { sheet: '/havet/art/folk.svg', id: 'kaptajn' };
 const GO = { id: 'los', label: QUAY.castOff };
 const STAY = { id: 'omkring', label: QUAY.lookAround };
 
-const say = (text, choices, pose = 'kaptajn') =>
-  openDialogue({ speaker: NAMES.kaptajn, portrait: PORTRAIT('kaptajn'), text, choices, pose });
+const say = (text, choices) =>
+  openDialogue({ speaker: NAMES.kaptajn, portrait: PORTRAIT, text, choices });
 
-export const lineNow = ({ home = false } = {}) => {
-  const day = dayKey(),
-    good = nextGood(),
+const shopWithin = () => {
+  const good = nextGood(),
     bank = cheeseBank();
-  if (isDone('fyr') && good && good.price <= bank && !isTold(`vare-${good.id}`)) {
-    tell(`vare-${good.id}`);
-    return { text: QUAY.shopWithin(SHOP.goods[good.id][0], bank), choices: [GO, STAY] };
-  }
-  if (isDone('hvede') && !freightStep(day))
-    return {
-      text: QUAY.freight(freightFor(day).name),
-      choices: [{ id: 'fragt', label: QUAY.freightLoad }, STAY],
-    };
-  if (isDone('ost') && sea().done.ost.day !== day && tell(`ost-${day}`))
-    return { text: QUAY.dailyCheese, choices: [GO, STAY] };
-  if (sea().trips > 1 && !isNight() && tell('nat'))
-    return { text: QUAY.nightTip, choices: [GO, STAY], sky: true };
+  if (!isDone('fyr') || !good || good.price > bank || isTold(`vare-${good.id}`)) return null;
+  tell(`vare-${good.id}`);
+  return { text: QUAY.shopWithin(SHOP.goods[good.id][0], bank), choices: [GO, STAY] };
+};
+
+const freightWaiting = today =>
+  isDone('hvede') && !freightStep(today)
+    ? {
+        text: QUAY.freight(freightFor(today).name),
+        choices: [{ id: 'fragt', label: QUAY.freightLoad }, STAY],
+      }
+    : null;
+
+const dailyCheese = today =>
+  isDone('ost') && sea().done.ost.day !== today && tell(`ost-${today}`)
+    ? { text: QUAY.dailyCheese, choices: [GO, STAY] }
+    : null;
+
+const nightTip = () =>
+  sea().trips > 1 && !isNight() && tell('nat')
+    ? { text: QUAY.nightTip, choices: [GO, STAY], sky: true }
+    : null;
+
+const plainLine = home => {
   if (isDone('seks')) return { text: QUAY.afterStory, choices: [GO, STAY] };
   return { text: home ? QUAY.home : QUAY.again, choices: [GO, STAY] };
+};
+
+const lineNow = home => {
+  const today = dayKey();
+  return (
+    shopWithin() ?? freightWaiting(today) ?? dailyCheese(today) ?? nightTip() ?? plainLine(home)
+  );
 };
 
 export const createCaptain = ({ onPose, onSky }) => {
@@ -86,8 +103,8 @@ export const createCaptain = ({ onPose, onSky }) => {
       });
     },
 
-    greet({ home } = {}) {
-      const { text, choices, sky } = lineNow({ home });
+    greet({ home }) {
+      const { text, choices, sky } = lineNow(home);
       if (sky) onSky?.();
       return run(async () => (await speak(text, choices, 'kaptajn-peger')) ?? 'omkring');
     },

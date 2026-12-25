@@ -1,5 +1,5 @@
 import { buildPlace } from '../models/places/index.js';
-import { ease } from './creature.js';
+import { ease } from './easing.js';
 import { angleTo } from './motion.js';
 
 const ARMS = 6;

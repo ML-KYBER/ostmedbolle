@@ -83,9 +83,6 @@ export const createInput = surface => {
   return {
     release,
     onTap: call => taps.push(call),
-    get down() {
-      return pointer !== null;
-    },
     get dragging() {
       return pointer !== null && moved >= TAP_MOVE;
     },

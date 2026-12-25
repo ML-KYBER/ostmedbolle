@@ -1,6 +1,5 @@
 import { symbolUse } from '../game/art.js';
 import { el } from '../cards/dom.js';
-import { wornHat } from '../../assets/js/kiosk/hats.js';
 import { BOAT_BOX, SEAT, boatLayers } from './boat.js';
 import { FIGURE, createHero } from './hero.js';
 import { CAPTAIN, GROUND } from './set.js';
@@ -34,7 +33,6 @@ export const createActors = (layers, view, hat) => {
   let dressed = '';
   return {
     captain,
-    walker,
 
     dress(wear) {
       const key = JSON.stringify(wear);
@@ -44,7 +42,7 @@ export const createActors = (layers, view, hat) => {
       boat.replaceChildren(...back, seat, ...front);
     },
 
-    setHat(id = wornHat()) {
+    setHat(id) {
       hero.setHat(id);
       rider.setHat(id);
     },

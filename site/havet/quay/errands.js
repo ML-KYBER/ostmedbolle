@@ -1,0 +1,105 @@
+import { dayKey } from '../game/daily.js';
+import { QUAY } from '../game/lines.js';
+import { isDone, loadFreight, meetCaptain, sea } from '../game/state.js';
+import { SEATED } from './actors.js';
+
+const BOARD = 0.6;
+const SETTLE = 450;
+
+export const createErrands = quay => {
+  const { state, root, actors, gull, camera, walking, flight, captain, play, quiet } = quay,
+    { hero } = walking;
+
+  const sailOut = () => {
+    actors.aboard(true);
+    root.classList.add('sejler');
+    play('sejl');
+    setTimeout(
+      () => {
+        if (!state.casting || !state.active) return;
+        root.classList.add('stille');
+        gull.show(false);
+        camera.cut();
+        quay.onReady();
+      },
+      quiet() ? 0 : SETTLE,
+    );
+  };
+
+  const castOff = () => {
+    if (state.casting) return;
+    state.casting = true;
+    captain.drop();
+    walking.stop();
+    quay.input.release();
+    quay.stops.light(null);
+    quay.onCastOff();
+    camera.toFrame(quiet() ? 0 : BOARD);
+    if (quiet()) {
+      sailOut();
+      return;
+    }
+    const from = { x: hero.x, up: hero.up };
+    hero.facing = 1;
+    play('plask', { size: 0.2 });
+    flight.start({ from, to: SEATED, seconds: BOARD, arc: 120, then: sailOut });
+  };
+
+  const comeCloser = () => {
+    if (hero.x > 1400) walking.go(1385);
+  };
+
+  const talk = async (kind = sea().met ? 'greet' : 'tellStory') => {
+    state.greeted = true;
+    if (kind === 'tellStory') meetCaptain();
+    comeCloser();
+    const { home } = state;
+    state.home = false;
+    const answer = await captain[kind]({ home });
+    if (answer === 'fragt') loadFreight(dayKey());
+    if (answer === 'los' || answer === 'fragt') castOff();
+  };
+
+  const visits = {
+    by() {
+      play('papir');
+      quay.onLeave();
+    },
+    tavle() {
+      play('papir');
+      quay.onOpen('tavle');
+    },
+    baadhus() {
+      if (!isDone('fyr')) {
+        comeCloser();
+        captain.remark(QUAY.shut);
+        return;
+      }
+      play('papir');
+      quay.onOpen('butik');
+    },
+    kaptajn() {
+      hero.facing = 1;
+      talk();
+    },
+    jolle: castOff,
+  };
+
+  const visit = id => {
+    if (!state.casting) visits[id]();
+  };
+
+  const choose = stop => {
+    if (state.casting) return;
+    if (captain.talking) {
+      if (stop.id === 'kaptajn') return;
+      captain.drop();
+      actors.pose('kaptajn');
+    }
+    if (quiet()) walking.put(stop.at);
+    if (Math.abs(hero.x - stop.at) < 8) visit(stop.id);
+    else walking.go(stop.at, stop.id);
+  };
+
+  return { talk, visit, choose };
+};

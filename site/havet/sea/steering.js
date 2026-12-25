@@ -18,7 +18,7 @@ const onControl = target => target instanceof Element && target.closest('button,
 
 export const createSteering = ({ surface, thumb, onAction }) => {
   const held = new Set(),
-    drag = { id: null, x: 0, y: 0, dx: 0, dy: 0, moved: 0, mouse: false };
+    drag = { id: null, x: 0, y: 0, dx: 0, dy: 0, moved: 0 };
   let live = false,
     looking = false,
     used = null;
@@ -49,14 +49,11 @@ export const createSteering = ({ surface, thumb, onAction }) => {
       dx: 0,
       dy: 0,
       moved: 0,
-      mouse: event.pointerType === 'mouse',
     });
     try {
       surface.setPointerCapture(event.pointerId);
-    } catch (error) {
-      drag.mouse = event.pointerType === 'mouse';
-    }
-    used = drag.mouse ? 'mus' : 'finger';
+    } catch (error) {}
+    used = event.pointerType === 'mouse' ? 'mus' : 'finger';
   });
   surface.addEventListener('pointermove', event => {
     if (event.pointerId !== drag.id) return;
@@ -98,7 +95,12 @@ export const createSteering = ({ surface, thumb, onAction }) => {
     release();
   });
 
-  const output = { throttle: 0, wheel: 0, aim: null, active: false, lookX: 0, lookY: 0 };
+  const keyThrottle = () => {
+    if (held.has('up')) return 1;
+    return held.has('down') ? -0.28 : 0;
+  };
+
+  const output = { throttle: 0, wheel: 0, aim: null, lookX: 0, lookY: 0 };
 
   return {
     get used() {
@@ -131,7 +133,7 @@ export const createSteering = ({ surface, thumb, onAction }) => {
       const left = held.has('left'),
         right = held.has('right');
       output.wheel = (right ? 1 : 0) - (left ? 1 : 0);
-      output.throttle = held.has('up') ? 1 : held.has('down') ? -0.28 : 0;
+      output.throttle = keyThrottle();
       output.aim = null;
       output.lookX = output.wheel;
       output.lookY = (held.has('up') ? 1 : 0) - (held.has('down') ? 1 : 0);
@@ -142,7 +144,6 @@ export const createSteering = ({ surface, thumb, onAction }) => {
           output.throttle = 0.35 + 0.65 * Math.min(1, (size - DEAD) / (FULL - DEAD));
         }
       }
-      output.active = output.throttle !== 0 || output.wheel !== 0 || output.aim !== null;
       return output;
     },
   };

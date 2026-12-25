@@ -1,9 +1,8 @@
 import { buildAnimal } from '../models/animals/index.js';
 import { buildAfloat } from '../models/afloat/index.js';
+import { distance } from '../game/places.js';
+import { ease } from './easing.js';
 import { angleTo } from './motion.js';
-
-export const ease = (dt, time) => 1 - Math.exp(-dt / time);
-export const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export const createCreature = (ocean, id, { scale = 1, range = 120, lift = 0.4 } = {}) => {
   const model = buildAnimal(id),
@@ -58,7 +57,7 @@ export const createFloaters = (ocean, id) => {
     update(dt, time) {
       const boat = ocean.at,
         reach = plan.place ? middle.shore + plan.out : 0,
-        push = Math.hypot(boat.x - middle.x, boat.z - middle.z) < (plan.place ? 90 : 60);
+        push = distance(boat, middle) < (plan.place ? 90 : 60);
       turn += dt * plan.pace;
       let closest = 99;
       all.forEach((bird, i) => {
@@ -81,7 +80,7 @@ export const createFloaters = (ocean, id) => {
         bird.x += dx * pace;
         bird.z += dz * pace;
         if (Math.hypot(dx, dz) > 0.05) bird.turnTo(Math.atan2(-dx, -dz), dt, 0.6);
-        bird.away = near(bird, boat);
+        bird.away = distance(bird, boat);
         closest = Math.min(closest, bird.away);
         bird.shown = push || bird.away < 170;
         bird.y = ocean.height(bird.x, bird.z);
@@ -113,7 +112,7 @@ export const createJellies = ocean => {
     all,
     update(dt, time) {
       all.forEach((jelly, i) => {
-        jelly.away = near(jelly, ocean.at);
+        jelly.away = distance(jelly, ocean.at);
         jelly.shown = jelly.away < 90;
         if (!jelly.shown) return jelly.place(dt, time);
         jelly.y = ocean.height(jelly.x, jelly.z) - 0.02 + Math.sin(time * 0.9 + i) * 0.05;
@@ -132,7 +131,7 @@ export const createPerched = (ocean, id, { place, spot, scale = 1.6, poses, rang
   return {
     all: [bird],
     update(dt, time) {
-      bird.away = near(bird, ocean.at);
+      bird.away = distance(bird, ocean.at);
       bird.shown = bird.away < 220;
       if (bird.shown) bird.model.pose(poses[Math.floor(time / 7) % poses.length], 1);
       bird.place(dt, time);
@@ -151,7 +150,7 @@ export const createCrab = ocean => {
     all: [crab],
     update(dt, time) {
       const y = ocean.height(at.x, at.z),
-        away = near(at, ocean.at);
+        away = distance(at, ocean.at);
       crab.away = away;
       crab.shown = away < 130;
       raft.group.visible = crab.shown && !ocean.view.inWay(crab.x, crab.z);
@@ -183,7 +182,7 @@ export const createSoarers = (ocean, id, { place, count, scale, wide, high, pace
         bird.y = high + Math.sin(time * 0.35 + i * 1.7) * 2.4 + i * 1.6;
         bird.heading = -turn - Math.PI;
         bird.bank = 0.32;
-        bird.away = near(bird, ocean.at);
+        bird.away = distance(bird, ocean.at);
         bird.shown = bird.away < 330;
         if (bird.shown) bird.model.pose('flyv', 1);
         bird.place(dt, time);

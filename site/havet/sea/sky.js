@@ -56,19 +56,17 @@ const stars = () => {
   );
 };
 
-export const createSky = async ({ scene, water, sunSide }) => {
-  const group = new THREE.Group(),
-    uniforms = Object.fromEntries(NAMES.map(name => [name, { value: new THREE.Color() }])),
-    dome = new THREE.Mesh(
-      new THREE.SphereGeometry(DOME, 24, 16),
-      new THREE.ShaderMaterial({
-        uniforms,
-        side: THREE.BackSide,
-        depthWrite: false,
-        depthTest: false,
-        vertexShader:
-          'varying vec3 vWay; void main() { vWay = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: `
+const createDome = uniforms =>
+  new THREE.Mesh(
+    new THREE.SphereGeometry(DOME, 24, 16),
+    new THREE.ShaderMaterial({
+      uniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      depthTest: false,
+      vertexShader:
+        'varying vec3 vWay; void main() { vWay = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `
           uniform vec3 high; uniform vec3 middle; uniform vec3 low; uniform vec3 haze;
           varying vec3 vWay;
           void main() {
@@ -79,8 +77,13 @@ export const createSky = async ({ scene, water, sunSide }) => {
             gl_FragColor = vec4(tone, 1.0);
             #include <colorspace_fragment>
           }`,
-      }),
-    ),
+    }),
+  );
+
+export const createSky = async ({ scene, water, sunSide }) => {
+  const group = new THREE.Group(),
+    uniforms = Object.fromEntries(NAMES.map(name => [name, { value: new THREE.Color() }])),
+    dome = createDome(uniforms),
     night = stars(),
     clouds = [],
     here = new THREE.Color(),
@@ -140,7 +143,6 @@ export const createSky = async ({ scene, water, sunSide }) => {
   };
 
   return {
-    group,
     setNight(on) {
       dark = on;
       paint();

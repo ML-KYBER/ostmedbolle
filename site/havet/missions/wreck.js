@@ -1,13 +1,13 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { clamp } from '../../assets/js/core/utils.js';
 import { TASK, WRECK } from '../game/lines.js';
+import { distance } from '../game/places.js';
 import { buildAfloat } from '../models/afloat/index.js';
 import { FINDS } from './finds.js';
 
 const OVER = 7;
 const DEEP = 9;
 const HEAVY = [0.3, 0.25, 0.2];
-
-const clamp = value => Math.min(1, Math.max(0, value));
 
 export default (voyage, desk) => {
   const { ocean, radio, sound, hud, gull, places } = voyage,
@@ -46,7 +46,7 @@ export default (voyage, desk) => {
   radio.tell([WRECK.start, WRECK.how]);
 
   const spot = () => spots[found];
-  const away = () => Math.hypot(spot().x - at.x, spot().z - at.z);
+  const away = () => distance(spot(), at);
 
   const land = () => {
     const line = WRECK.finds[found];
@@ -72,6 +72,70 @@ export default (voyage, desk) => {
     sound.play('plask', { size: 0.4 });
     radio.say(WRECK.slipped[(misses - 1) % WRECK.slipped.length], { urgent: true });
     desk.fail();
+  };
+
+  const putAway = dt => {
+    shown -= dt;
+    if (shown > 0) return false;
+    rope.visible = false;
+    if (found < spots.length) return false;
+    desk.win({ perfect: misses === 0 });
+    return true;
+  };
+
+  const haul = dt => {
+    const target = spot();
+    at.speed *= Math.exp(-dt * 5);
+    at.x += (target.x - at.x) * Math.min(1, dt * 1.4);
+    at.z += (target.z - at.z) * Math.min(1, dt * 1.4);
+    strain = Math.max(0, strain + (holding ? 0.44 - easy * 0.08 : -0.95) * dt);
+    if (holding) pulled = Math.min(1, pulled + HEAVY[found] * dt);
+    creak -= dt;
+    if (holding && creak <= 0) {
+      creak = 0.5 - strain * 0.2;
+      sound.play('hal');
+    }
+    hud.setPull(pulled, clamp(strain, 0, 1));
+    if (strain >= 1) slip();
+    if (pulled >= 1) land();
+  };
+
+  const hangRope = time => {
+    const side = at.heading,
+      x = at.x - Math.cos(side) * 1.75,
+      z = at.z + Math.sin(side) * 1.75,
+      depth = shown > 0 ? -1.35 : DEEP * (1 - pulled) - 0.2;
+    rope.position.set(x, ocean.height(x, z) - depth, z);
+    rope.rotation.y = side + Math.sin(time * 1.2) * 0.3;
+    hook.parts.line.scale.y = Math.max(0.6, 2.6 + depth);
+    if (load) load.position.set(0.1, -1.05, 0);
+  };
+
+  const wordFor = (far, heat) => {
+    if (far < OVER) return WRECK.hot;
+    return heat > 0.55 ? WRECK.warm : WRECK.cold;
+  };
+
+  const call = (dt, far) => {
+    cry -= dt;
+    if (cry <= 0) {
+      const heat = clamp(1 - (far - OVER) / 46, 0, 1);
+      cry = 2.7 - heat * 2.15;
+      sound.play('maage-skrig', { heat });
+      word = wordFor(far, heat);
+    }
+    if (far < OVER + 2) gull.circle({ ...spot(), radius: 3, height: 4.2 });
+    else if (gull.mode !== 'foelg') gull.follow();
+  };
+
+  const bubble = dt => {
+    bubbles -= dt;
+    if (Math.random() >= dt * 2.4) return;
+    const { x, z } = spot();
+    ocean.rings.add(x + (Math.random() - 0.5) * 3, z + (Math.random() - 0.5) * 3, {
+      size: 1.1 + Math.random() * 1.3,
+      life: 1.2,
+    });
   };
 
   return {
@@ -117,66 +181,14 @@ export default (voyage, desk) => {
     },
     update(dt, time) {
       hook.update(time, dt);
-      if (shown > 0) {
-        shown -= dt;
-        if (shown <= 0) {
-          rope.visible = false;
-          if (found === spots.length) {
-            desk.win({ perfect: misses === 0 });
-            return;
-          }
-        }
-      }
-      if (caught) {
-        const target = spot();
-        at.speed *= Math.exp(-dt * 5);
-        at.x += (target.x - at.x) * Math.min(1, dt * 1.4);
-        at.z += (target.z - at.z) * Math.min(1, dt * 1.4);
-        strain = Math.max(0, strain + (holding ? 0.44 - easy * 0.08 : -0.95) * dt);
-        if (holding) pulled = Math.min(1, pulled + HEAVY[found] * dt);
-        creak -= dt;
-        if (holding && creak <= 0) {
-          creak = 0.5 - strain * 0.2;
-          sound.play('hal');
-        }
-        hud.setPull(pulled, clamp(strain));
-        if (strain >= 1) slip();
-        if (pulled >= 1) land();
-      }
-      if (rope.visible) {
-        const side = at.heading,
-          x = at.x - Math.cos(side) * 1.75,
-          z = at.z + Math.sin(side) * 1.75,
-          depth = shown > 0 ? -1.35 : DEEP * (1 - pulled) - 0.2,
-          y = ocean.height(x, z) - depth;
-        rope.position.set(x, y, z);
-        rope.rotation.y = side + Math.sin(time * 1.2) * 0.3;
-        hook.parts.line.scale.y = Math.max(0.6, 2.6 + depth);
-        if (load) load.position.set(0.1, -1.05, 0);
-      }
+      if (shown > 0 && putAway(dt)) return;
+      if (caught) haul(dt);
+      if (rope.visible) hangRope(time);
       if (found >= spots.length || caught) return;
-
-      const far = away(),
-        heat = clamp(1 - (far - OVER) / 46);
-      cry -= dt;
-      if (cry <= 0) {
-        cry = 2.7 - heat * 2.15;
-        sound.play('maage-skrig', { heat });
-        word = far < OVER ? WRECK.hot : heat > 0.55 ? WRECK.warm : WRECK.cold;
-      }
-      if (far < OVER + 2) gull.circle({ ...spot(), radius: 3, height: 4.2 });
-      else if (gull.mode !== 'foelg') gull.follow();
+      const far = away();
+      call(dt, far);
       if (far < 16) desk.progress();
-      if (bubbles > 0 || easy > 1) {
-        bubbles -= dt;
-        if (Math.random() < dt * 2.4) {
-          const { x, z } = spot();
-          ocean.rings.add(x + (Math.random() - 0.5) * 3, z + (Math.random() - 0.5) * 3, {
-            size: 1.1 + Math.random() * 1.3,
-            life: 1.2,
-          });
-        }
-      }
+      if (bubbles > 0 || easy > 1) bubble(dt);
     },
     stop() {
       ocean.scene.remove(rope);

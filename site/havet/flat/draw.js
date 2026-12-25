@@ -31,23 +31,10 @@ export const paint = (ctx, shape, fill, line = 3, stroke = INK) => {
   }
 };
 
+// eslint-disable-next-line max-params -- in the canvas's own order; drawn hundreds of times a frame
 export const dot = (ctx, x, y, rx, ry, fill, line = 0, stroke = INK) => {
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
-  if (fill) {
-    ctx.fillStyle = fill;
-    ctx.fill();
-  }
-  if (line) {
-    ctx.lineWidth = line;
-    ctx.strokeStyle = stroke;
-    ctx.stroke();
-  }
-};
-
-export const box = (ctx, x, y, w, h, radius, fill, line = 3, stroke = INK) => {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, radius);
   if (fill) {
     ctx.fillStyle = fill;
     ctx.fill();
@@ -77,9 +64,9 @@ export const at = (ctx, x, y, { turn = 0, sx = 1, sy = sx, alpha = 1 }, draw) =>
   ctx.restore();
 };
 
-export const word = (ctx, text, x, y, size, fill = INK, outline = 0, align = 'center') => {
+export const word = (ctx, text, x, y, size, { fill = INK, outline = 0 } = {}) => {
   ctx.font = `400 ${size}px ${HAND}`;
-  ctx.textAlign = align;
+  ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (outline) {
     ctx.lineWidth = outline;

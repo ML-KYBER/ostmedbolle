@@ -1,6 +1,7 @@
 import * as THREE from '../../assets/three/three.module.min.js';
 import { FACTS } from '../game/facts.js';
 import { sea } from '../game/state.js';
+import { ease } from './easing.js';
 import { angleTo } from './motion.js';
 
 const RADIUS = 0.115;
@@ -40,10 +41,10 @@ export const createGlasses = ({ ocean, steering, hud, sound, animals, onLogged }
     let found = null;
     for (const one of candidates()) {
       const ways = waysTo(one),
-        turn = angleTo(view.glass.yaw, ways.yaw),
+        aside = angleTo(view.glass.yaw, ways.yaw),
         rise = ways.pitch - view.glass.pitch,
-        off = Math.hypot(turn, rise);
-      if (off < PULL && (!found || off < found.off)) found = { one, turn, rise, off, ...ways };
+        off = Math.hypot(aside, rise);
+      if (off < PULL && (!found || off < found.off)) found = { one, turn: aside, rise, off };
     }
     return found;
   };
@@ -52,9 +53,9 @@ export const createGlasses = ({ ocean, steering, hud, sound, animals, onLogged }
     let found = null;
     for (const one of candidates()) {
       const ways = waysTo(one),
-        turn = angleTo(view.glass.yaw, ways.yaw);
-      if (Math.abs(turn) < ASIDE && (!found || Math.abs(turn) < Math.abs(found.turn)))
-        found = { turn, rise: ways.pitch - view.glass.pitch };
+        aside = angleTo(view.glass.yaw, ways.yaw);
+      if (Math.abs(aside) < ASIDE && (!found || Math.abs(aside) < Math.abs(found.turn)))
+        found = { turn: aside, rise: ways.pitch - view.glass.pitch };
     }
     return found;
   };
@@ -87,6 +88,49 @@ export const createGlasses = ({ ocean, steering, hud, sound, animals, onLogged }
     hud.setGlasses(false);
   };
 
+  const steer = (dt, input) => {
+    const drag = steering.takeDrag(),
+      span = (camera.fov * Math.PI) / 180 / ocean.stage.size().height;
+    view.aimGlass(
+      drag.x * span * 1.15 - input.lookX * dt * 0.5,
+      drag.y * span * 1.15 + input.lookY * dt * 0.35,
+    );
+    hands = drag.x || drag.y || input.lookX || input.lookY ? 1.4 : hands - dt;
+  };
+
+  const search = dt => {
+    const next = extra && hands <= 0 && beside();
+    if (next) {
+      const share = ease(dt, 0.55);
+      view.aimGlass(next.turn * share, next.rise * share);
+    }
+    target = null;
+    held = Math.max(0, held - dt * 2);
+    hud.setRing(held / HOLD, '');
+  };
+
+  const keepOn = (dt, seen) => {
+    const pull = ease(dt, 0.22);
+    view.aimGlass(seen.turn * pull, seen.rise * pull);
+    if (seen.one !== target) {
+      target = seen.one;
+      held = 0;
+    }
+    const steady = seen.off < RADIUS * 0.6 && opened > 0.35,
+      { id } = seen.one,
+      name = FACTS[id]?.name ?? '';
+    if (known(id) && !extra) {
+      hud.setRing(0, name);
+      return;
+    }
+    held = steady ? held + dt : Math.max(0, held - dt);
+    hud.setRing(Math.min(1, held / HOLD), known(id) ? name : '?');
+    if (held < HOLD) return;
+    held = 0;
+    target = null;
+    onLogged(seen.one);
+  };
+
   return {
     get on() {
       return on;
@@ -115,44 +159,10 @@ export const createGlasses = ({ ocean, steering, hud, sound, animals, onLogged }
       if (!on) return;
       look();
       opened += dt;
-      const drag = steering.takeDrag(),
-        span = (camera.fov * Math.PI) / 180 / ocean.stage.size().height;
-      view.aimGlass(
-        drag.x * span * 1.15 - input.lookX * dt * 0.5,
-        drag.y * span * 1.15 + input.lookY * dt * 0.35,
-      );
-      hands = drag.x || drag.y || input.lookX || input.lookY ? 1.4 : hands - dt;
+      steer(dt, input);
       const seen = best();
-      if (!seen) {
-        const next = extra && hands <= 0 && beside();
-        if (next) {
-          const glide = 1 - Math.exp(-dt / 0.55);
-          view.aimGlass(next.turn * glide, next.rise * glide);
-        }
-        target = null;
-        held = Math.max(0, held - dt * 2);
-        hud.setRing(held / HOLD, '');
-        return;
-      }
-      const pull = 1 - Math.exp(-dt / 0.22);
-      view.aimGlass(seen.turn * pull, seen.rise * pull);
-      if (seen.one !== target) {
-        target = seen.one;
-        held = 0;
-      }
-      const steady = seen.off < RADIUS * 0.6 && opened > 0.35,
-        id = seen.one.id,
-        name = FACTS[id]?.name ?? '';
-      if (known(id) && !extra) {
-        hud.setRing(0, name);
-        return;
-      }
-      held = steady ? held + dt : Math.max(0, held - dt);
-      hud.setRing(Math.min(1, held / HOLD), known(id) ? name : '?');
-      if (held < HOLD) return;
-      held = 0;
-      target = null;
-      onLogged(seen.one);
+      if (seen) keepOn(dt, seen);
+      else search(dt);
     },
   };
 };

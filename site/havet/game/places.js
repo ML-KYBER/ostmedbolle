@@ -24,10 +24,3 @@ export const placeOf = id => byId.get(id) ?? null;
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export const bearing = (from, to) => Math.atan2(-(to.x - from.x), -(to.z - from.z));
-
-const WINDS = ['nord', 'nordvest', 'vest', 'sydvest', 'syd', 'sydøst', 'øst', 'nordøst'];
-
-export const windName = (from, to) => {
-  const part = Math.round(bearing(from, to) / (Math.PI / 4));
-  return WINDS[((part % 8) + 8) % 8];
-};

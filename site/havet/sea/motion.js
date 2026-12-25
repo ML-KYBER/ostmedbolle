@@ -1,18 +1,24 @@
+import { clamp } from '../../assets/js/core/utils.js';
 import { BUTTERED, HULLS } from '../game/economy.js';
+import { ease } from './easing.js';
 import { heightAt } from './waves.js';
 
-export const CRUISE = 9;
+const CRUISE = 9;
 const HULL_GAP = 1.4;
 
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-const ease = (dt, time) => 1 - Math.exp(-dt / time);
 export const angleTo = (from, to) => {
   const turn = (to - from) % (Math.PI * 2);
-  return turn > Math.PI ? turn - Math.PI * 2 : turn < -Math.PI ? turn + Math.PI * 2 : turn;
+  if (turn > Math.PI) return turn - Math.PI * 2;
+  return turn < -Math.PI ? turn + Math.PI * 2 : turn;
 };
 
 const turnRate = share =>
   share < 0.5 ? 0.85 + (1.7 - 0.85) * (share / 0.5) : 1.7 - (1.7 - 1.1) * ((share - 0.5) / 0.5);
+
+const speedTime = (rising, push) => {
+  if (rising) return 0.62;
+  return push > 0 ? 1.1 : 2.3;
+};
 
 export const createMotion = ({ shore, onBump }) => {
   const boat = {
@@ -114,6 +120,8 @@ export const createMotion = ({ shore, onBump }) => {
     return slope;
   };
 
+  const topSpeed = () => CRUISE * hull.speed * (buttered ? BUTTERED : 1) * limit;
+
   return {
     boat,
     obstacles,
@@ -143,20 +151,18 @@ export const createMotion = ({ shore, onBump }) => {
       });
       settled = false;
     },
-    top: () => CRUISE * hull.speed * (buttered ? BUTTERED : 1) * limit,
     update(dt, time, { throttle = 0, wheel = 0, aim = null }) {
       bumpRest -= dt;
-      const top = CRUISE * hull.speed * (buttered ? BUTTERED : 1) * limit,
-        share = clamp(Math.abs(boat.speed) / CRUISE, 0, 1),
+      const share = clamp(Math.abs(boat.speed) / CRUISE, 0, 1),
         steer = aim === null ? wheel : clamp(-angleTo(boat.heading, aim) * 2.3, -1, 1),
         push = throttle === 0 && Math.abs(steer) > 0.2 ? 0.16 : throttle,
-        wanted = top * push;
+        wanted = topSpeed() * push;
       boat.turning +=
         (-steer * turnRate(share) * hull.turn * (boat.speed < -0.2 ? -1 : 1) - boat.turning) *
         ease(dt, 0.15);
       boat.heading += boat.turning * dt;
       const rising = Math.abs(wanted) > Math.abs(boat.speed) || wanted * boat.speed < 0;
-      boat.speed += (wanted - boat.speed) * ease(dt, rising ? 0.62 : push > 0 ? 1.1 : 2.3);
+      boat.speed += (wanted - boat.speed) * ease(dt, speedTime(rising, push));
       boat.slip +=
         (clamp(boat.turning * boat.speed * 0.16, -2.6, 2.6) - boat.slip) * ease(dt, 0.28);
 

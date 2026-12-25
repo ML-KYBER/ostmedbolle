@@ -4,9 +4,9 @@ import { createFilmChart } from '../hud/film-chart.js';
 import { CAPTAIN, FRAME } from '../quay/set.js';
 import { buildPaperSet } from './paper-set.js';
 
-const ease = (from, to, at) => {
-  const t = Math.min(1, Math.max(0, (at - from) / (to - from)));
-  return t * t * t * (t * (t * 6 - 15) + 10);
+const rampUp = (from, to, at) => {
+  const share = Math.min(1, Math.max(0, (at - from) / (to - from)));
+  return share * share * share * (share * (share * 6 - 15) + 10);
 };
 
 const LONG = { hello: 0.3, pull: 0.9, turn: [1.9, 5.1], pace: [1.4, 5.2], bend: [3, 7], end: 8.4 };
@@ -83,24 +83,62 @@ export const createFilm = ({ voyage, host, sound, still }) => {
   const helm = () => {
     if (live.skipped) return { throttle: 0, wheel: 0, aim: null };
     const { age, plan, from, to } = live,
-      share = ease(...plan.pace, age);
+      share = rampUp(...plan.pace, age);
     return {
       throttle: 0.78 * share,
       wheel: 0,
-      aim: share > 0.02 ? from + (to - from) * ease(...plan.bend, age) : null,
+      aim: share > 0.02 ? from + (to - from) * rampUp(...plan.bend, age) : null,
     };
+  };
+
+  const openingWords = () => {
+    const skip = document.createElement('button');
+    skip.type = 'button';
+    skip.className = 'knap lys film-spring';
+    skip.textContent = FILM.skip;
+    skip.addEventListener('click', jump);
+    host.append(skip);
+    live.hello = words('film-hej', FILM.go);
+    const frame = tall() ? FRAME.tall : FRAME.wide,
+      mouth = CAPTAIN.x + CAPTAIN.width * 0.42,
+      wide = live.hello.offsetWidth,
+      edge = (0.5 + (mouth - frame.x) / (frame.height * aspect())) * innerWidth - wide * 0.6;
+    live.hello.style.left = `${Math.max(12, Math.min(innerWidth - wide - 12, edge)).toFixed(1)}px`;
+    live.hello.style.top = `${(((CAPTAIN.y - 6 - frame.middle) / frame.height + 0.5) * 100).toFixed(1)}%`;
+    live.title = words('film-titel', FILM.title);
+  };
+
+  const playSounds = () => {
+    const { age, plan, title } = live;
+    if (live.said === 0 && age > plan.hello) {
+      live.said = 1;
+      sound.play('horn');
+      sound.play('tale', { who: 'kaptajn' });
+    }
+    if (live.said < 2 && age > plan.pace[0]) {
+      live.said = 2;
+      sound.play('sejl');
+    }
+    if (live.said < 3 && title && age > 4.2) {
+      live.said = 3;
+      sound.play('sted-klar');
+    }
+  };
+
+  const showWords = () => {
+    const { age, hello, title } = live;
+    hello.style.opacity = String(rampUp(0.2, 0.45, age) * (1 - rampUp(1.7, 2, age)));
+    title.style.opacity = (rampUp(4.2, 4.9, age) * (1 - rampUp(7.4, 8.1, age))).toFixed(3);
+    const rise = rampUp(4.2, 5, age);
+    title.style.transform = `translate(-50%, ${((1 - rise) * 26).toFixed(1)}px) rotate(-3deg) scale(${(0.86 + 0.14 * rise).toFixed(3)})`;
   };
 
   return {
     prepare,
-    get playing() {
-      return live !== null;
-    },
     play({ first }) {
       return new Promise(resolve => {
         const plan = first ? LONG : SHORT,
-          chart = first ? createFilmChart(host, { sound, still }) : null,
-          skip = document.createElement('button');
+          chart = first ? createFilmChart(host, { sound, still }) : null;
         live = {
           plan,
           chart,
@@ -117,21 +155,7 @@ export const createFilm = ({ voyage, host, sound, still }) => {
         set.pull(0);
         view.setSwing(0);
         voyage.helm = helm;
-        if (first) {
-          skip.type = 'button';
-          skip.className = 'knap lys film-spring';
-          skip.textContent = FILM.skip;
-          skip.addEventListener('click', jump);
-          host.append(skip);
-          live.hello = words('film-hej', FILM.go);
-          const frame = tall() ? FRAME.tall : FRAME.wide,
-            head = CAPTAIN.x + CAPTAIN.width * 0.42,
-            wide = live.hello.offsetWidth,
-            edge = (0.5 + (head - frame.x) / (frame.height * aspect())) * innerWidth - wide * 0.6;
-          live.hello.style.left = `${Math.max(12, Math.min(innerWidth - wide - 12, edge)).toFixed(1)}px`;
-          live.hello.style.top = `${(((CAPTAIN.y - 6 - frame.middle) / frame.height + 0.5) * 100).toFixed(1)}%`;
-          live.title = words('film-titel', FILM.title);
-        }
+        if (first) openingWords();
         voyage.gull.jumpTo(at.x - 9, 9, at.z - 4);
         voyage.gull.perch();
       });
@@ -149,29 +173,12 @@ export const createFilm = ({ voyage, host, sound, still }) => {
         }
       }
       live.age += dt;
-      const { age, plan, hello, title } = live;
-      if (live.said === 0 && age > plan.hello) {
-        live.said = 1;
-        sound.play('horn');
-        sound.play('tale', { who: 'kaptajn' });
-      }
-      if (live.said < 2 && age > plan.pace[0]) {
-        live.said = 2;
-        sound.play('sejl');
-      }
-      if (live.said < 3 && title && age > 4.2) {
-        live.said = 3;
-        sound.play('sted-klar');
-      }
-      set.pull(ease(plan.pull, plan.pull + 1.3, age));
-      const swing = ease(...plan.turn, age);
+      const { age, plan } = live;
+      playSounds();
+      set.pull(rampUp(plan.pull, plan.pull + 1.3, age));
+      const swing = rampUp(...plan.turn, age);
       view.setSwing(swing);
-      if (hello) hello.style.opacity = String(ease(0.2, 0.45, age) * (1 - ease(1.7, 2, age)));
-      if (title) {
-        const shown = ease(4.2, 4.9, age) * (1 - ease(7.4, 8.1, age));
-        title.style.opacity = shown.toFixed(3);
-        title.style.transform = `translate(-50%, ${((1 - ease(4.2, 5, age)) * 26).toFixed(1)}px) rotate(-3deg) scale(${(0.86 + 0.14 * ease(4.2, 5, age)).toFixed(3)})`;
-      }
+      if (live.title) showWords();
       if (swing > 0.985 && set.group.visible) stage(false);
       if (age > plan.end) finish();
     },

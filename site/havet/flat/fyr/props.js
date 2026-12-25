@@ -4,7 +4,7 @@ import { ROOM, TOP } from './tower.js';
 const PEAR =
   'M0-26C8-26 9-16 11-10C15-3 18 2 17 9C16 18 8 21 0 21S-16 18-17 9C-18 2-15-3-11-10C-9-16-8-26 0-26Z';
 
-export const pear = (ctx, x, y, { size = 1, turn = 0, bitten = false, fill = '#c9cf5a' } = {}) =>
+const pear = (ctx, x, y, { size = 1, turn = 0, bitten = false, fill = '#c9cf5a' } = {}) =>
   at(ctx, x, y, { sx: size, turn }, () => {
     paint(ctx, 'M0-25Q1-33 6-36', null, 5);
     paint(ctx, PEAR, fill, 3);

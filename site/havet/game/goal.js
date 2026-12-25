@@ -1,6 +1,6 @@
 import { GOALS } from './lines.js';
-import { distance, placeOf, windName } from './places.js';
-import { isDone, isFound, sea, sixes } from './state.js';
+import { distance, placeOf } from './places.js';
+import { isDone, isFound } from './state.js';
 
 const GRADE_ISLES = ['ost', 'smoer', 'hvede'];
 const EXTRAS = ['sael', 'vrag', 'storm'];
@@ -72,11 +72,3 @@ export const createGoal = () => {
     },
   };
 };
-
-export const progressLine = () => ({
-  sixes: sixes(),
-  found: sea().found.length,
-  missions: Object.keys(sea().done).length,
-});
-
-export const towards = (place, from) => windName(from, place);

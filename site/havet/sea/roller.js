@@ -1,10 +1,6 @@
+import { ease, smoothstep } from './easing.js';
 import { angleTo } from './motion.js';
 import { roller } from './waves.js';
-
-const smooth = value => {
-  const t = Math.min(1, Math.max(0, value));
-  return t * t * (3 - 2 * t);
-};
 
 export const createRoller = ({ ocean, sound }) => {
   let live = null;
@@ -40,7 +36,7 @@ export const createRoller = ({ ocean, sound }) => {
         oz = at.z - roller.z,
         ahead = ox * roller.dx + oz * roller.dz,
         across = ox * roller.dz - oz * roller.dx,
-        follow = across * (1 - Math.exp(-dt / 0.7));
+        follow = across * ease(dt, 0.7);
       roller.x += roller.dz * follow;
       roller.z -= roller.dx * follow;
       if (!live.hit && ahead < 1) {
@@ -51,7 +47,7 @@ export const createRoller = ({ ocean, sound }) => {
         live.onHit?.(Math.abs(Math.sin(off)));
       }
       if (live.hit || live.age > 16) live.left -= dt;
-      roller.height = live.height * smooth(live.age / 1.6) * smooth(live.left / 2.4);
+      roller.height = live.height * smoothstep(0, 1.6, live.age) * smoothstep(0, 2.4, live.left);
       if (live.left > 0) return;
       roller.height = 0;
       live = null;

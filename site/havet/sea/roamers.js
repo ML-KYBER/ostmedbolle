@@ -1,5 +1,7 @@
+import { distance } from '../game/places.js';
 import { isTold } from '../game/state.js';
-import { createCreature, ease, near } from './creature.js';
+import { createCreature } from './creature.js';
+import { ease } from './easing.js';
 import { angleTo } from './motion.js';
 
 const TAU = Math.PI * 2;
@@ -77,7 +79,7 @@ export const createPod = ({ ocean, sound }) => {
           sound.play(wet ? 'plask' : 'pust', { size: 0.35 });
         }
         one.wet = wet;
-        one.away = near(one, boat);
+        one.away = distance(one, boat);
         one.place(dt, time);
       });
     },
@@ -111,7 +113,7 @@ export const createShoal = ({ ocean, sound }) => {
     update(dt, time) {
       if (rest > 0) {
         rest -= dt;
-        if (rest <= 0 && near(middle, ocean.at) < 80)
+        if (rest <= 0 && distance(middle, ocean.at) < 80)
           start({
             x: middle.x + (Math.random() - 0.5) * 22,
             z: middle.z + (Math.random() - 0.5) * 22,
@@ -132,7 +134,7 @@ export const createShoal = ({ ocean, sound }) => {
         fish.y = y - 0.3 + Math.sin(fish.phase * Math.PI) * 1.7;
         fish.heading = turn;
         fish.tilt = (0.5 - fish.phase) * 1.8;
-        fish.away = near(fish, ocean.at);
+        fish.away = distance(fish, ocean.at);
         fish.model.pose('spring', 1);
         if (!fish.splashed && fish.phase > 0.9) {
           fish.splashed = true;
@@ -194,7 +196,7 @@ export const createWhale = ({ ocean, sound }) => {
         share = Math.min(1, age / long);
       sunk += ((pose ? 0 : 1) - sunk) * ease(dt, pose ? 0.7 : 0.9);
       const boat = ocean.at,
-        flee = near(whale, boat) < 26 ? 1 : 0;
+        flee = distance(whale, boat) < 26 ? 1 : 0;
       whale.heading +=
         angleTo(whale.heading, Math.atan2(-(whale.x - boat.x), -(whale.z - boat.z))) *
         flee *
@@ -204,7 +206,7 @@ export const createWhale = ({ ocean, sound }) => {
       whale.z -= Math.cos(whale.heading) * pace * dt;
       whale.y = ocean.height(whale.x, whale.z) * 0.4 - sunk * 6;
       whale.shown = sunk < 0.97;
-      whale.away = near(whale, boat);
+      whale.away = distance(whale, boat);
       whale.model.pose(
         pose ?? 'hale',
         pose ? Math.sin(Math.min(1, share * 1.15) * Math.PI) ** 0.6 : 1,
@@ -234,7 +236,7 @@ export const createDrifter = ({ ocean }) => {
       other.x += Math.sin(time * 0.11) * dt * 0.3;
       other.z += Math.cos(time * 0.13) * dt * 0.3;
       other.heading += dt * 0.16;
-      other.away = near(other, ocean.at);
+      other.away = distance(other, ocean.at);
       other.shown = other.away < 220;
       if (other.shown) {
         other.y = ocean.height(other.x, other.z);
@@ -265,7 +267,7 @@ export const createGhost = ({ ocean, onSplit }) => {
       ship.x = here.x;
       ship.z = here.z;
       ship.heading = Math.atan2(-(next.x - here.x), -(next.z - here.z));
-      ship.away = near(ship, ocean.at);
+      ship.away = distance(ship, ocean.at);
       const clear = ocean.shore.at(ship.x, ship.z) > 9;
       if (night && away <= 0 && shown > 0.6 && ship.away < 46) {
         away = 46;

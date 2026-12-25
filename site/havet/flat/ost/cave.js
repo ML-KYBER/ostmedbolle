@@ -40,7 +40,7 @@ const bubbles = Array.from({ length: 46 }, (_, i) => ({
   r: 9 + chance(i + 90) * 26,
 }));
 
-export const litAt = (pings, x, y, time) => {
+const litAt = (pings, x, y, time) => {
   let light = 0;
   for (const ping of pings) {
     const since = time - ping.at - Math.hypot(x - ping.x, y - ping.y) / SPEED;
@@ -85,12 +85,12 @@ export const createCave = (view, night, scratched) => {
       bottom = camera.top + camera.height + 10;
     cloud(ctx, -330 + Math.sin(time * 0.1) * 20, 1290, 1.1, night ? '#5a6a9c' : '#fff');
     cloud(ctx, 3560 + Math.sin(time * 0.1) * 20, 1360, 1.2, night ? '#5a6a9c' : '#fff');
-    if (!night) sun(ctx, 3420, 1180, 1.3, time, 0.2, false);
+    if (!night) sun(ctx, 3420, 1180, 1.3, time, { grin: 0.2, night: false });
     gull(ctx, 3380 + Math.sin(time * 0.3) * 120, 1440 + Math.sin(time * 0.7) * 20, 1.1, time);
     ctx.fillStyle = colors.sea[0];
     ctx.fillRect(left, 1660, right - left, bottom - 1660);
-    waves(ctx, left, right, 1664, time, colors.sea[1], 3, 130);
-    waves(ctx, left, right, 1715, -time, colors.sea[1], 3, 210);
+    waves(ctx, left, right, 1664, time, { color: colors.sea[1], gap: 130 });
+    waves(ctx, left, right, 1715, -time, { color: colors.sea[1], gap: 210 });
     boat(ctx, 3760, 1775, { size: 0.9, turn: Math.sin(time) * 0.02 });
     paint(
       ctx,
@@ -143,12 +143,12 @@ export const createCave = (view, night, scratched) => {
 
   const scratch = ctx =>
     at(ctx, SCRATCH[0], SCRATCH[1], { turn: -0.08 }, () => {
-      word(ctx, scratched, 0, 0, 38, '#ffd27a');
+      word(ctx, scratched, 0, 0, 38, { fill: '#ffd27a' });
       paint(ctx, 'M-34 40Q0 58 34 40L28 38H-28ZM0 36V18L16 32H0', null, 3, '#ffd27a');
       paint(ctx, 'M-52-30l12 6M58 26l-12-8M-60 30l10-4', null, 2.4, '#c97a12');
     });
 
-  const dark = (ctx, camera, x, y, radius, power) => {
+  const dark = (ctx, camera, { x, y }, radius, power) => {
     if (power <= 0.01) return;
     const fill = ctx.createRadialGradient(x, y, 0, x, y, radius * 1.3),
       stops = [

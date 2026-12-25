@@ -110,8 +110,15 @@ export const createBack = (view, night) => {
       size = (Math.min(view.w, view.h) / 520) * (0.8 + warm * 0.55);
     ctx.drawImage(backdrop, 0, 0, view.w, view.h);
     if (night)
-      sun(ctx, view.w * 0.74, view.h * (0.56 - warm * 0.26), size, time, ride.melting, true);
-    else sun(ctx, view.w * 0.77, view.h * (0.17 + warm * 0.04), size, time, ride.melting, false);
+      sun(ctx, view.w * 0.74, view.h * (0.56 - warm * 0.26), size, time, {
+        grin: ride.melting,
+        night: true,
+      });
+    else
+      sun(ctx, view.w * 0.77, view.h * (0.17 + warm * 0.04), size, time, {
+        grin: ride.melting,
+        night: false,
+      });
     for (let i = 0; i < 4; i++) {
       const span = view.w + 320,
         x = ((((i * 0.31 + 0.1) * span - camera.x * 0.05 - time * 6) % span) + span) % span;

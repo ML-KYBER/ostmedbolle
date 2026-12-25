@@ -17,12 +17,6 @@ export const createHelp = ({ onNudge, onOffer }) => {
   };
 
   return {
-    get level() {
-      return level;
-    },
-    get waiting() {
-      return idle;
-    },
     event: calm,
     leaveAlone() {
       calm();

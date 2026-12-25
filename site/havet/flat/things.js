@@ -85,15 +85,15 @@ export const gull = (ctx, x, y, size, time, flip = false) =>
     dot(ctx, 26, -1.5, 1.7, 1.7, INK);
   });
 
-export const waves = (ctx, left, right, y, time, color, width = 3, gap = 150) => {
+export const waves = (ctx, left, right, y, time, { color, width = 3, gap = 150 }) => {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   ctx.beginPath();
   for (let x = Math.floor(left / gap) * gap; x < right; x += gap) {
-    const at = x + Math.sin(time * 0.8 + x) * 14;
-    ctx.moveTo(at, y);
-    ctx.quadraticCurveTo(at + 11, y - 9, at + 22, y);
-    ctx.quadraticCurveTo(at + 33, y - 9, at + 44, y);
+    const start = x + Math.sin(time * 0.8 + x) * 14;
+    ctx.moveTo(start, y);
+    ctx.quadraticCurveTo(start + 11, y - 9, start + 22, y);
+    ctx.quadraticCurveTo(start + 33, y - 9, start + 44, y);
   }
   ctx.stroke();
 };
@@ -126,7 +126,7 @@ export const sign = (
   });
 };
 
-export const sun = (ctx, x, y, size, time, grin, night) =>
+export const sun = (ctx, x, y, size, time, { grin, night }) =>
   at(ctx, x, y, { sx: size }, () => {
     ctx.save();
     ctx.rotate(time * 0.14);
@@ -134,10 +134,10 @@ export const sun = (ctx, x, y, size, time, grin, night) =>
     ctx.strokeStyle = night ? '#ff632c' : INK;
     ctx.beginPath();
     for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * TAU,
+      const turn = (i / 10) * TAU,
         far = 64 + (i % 2) * 8 + grin * 8;
-      ctx.moveTo(Math.cos(a) * 50, Math.sin(a) * 50);
-      ctx.lineTo(Math.cos(a) * far, Math.sin(a) * far);
+      ctx.moveTo(Math.cos(turn) * 50, Math.sin(turn) * 50);
+      ctx.lineTo(Math.cos(turn) * far, Math.sin(turn) * far);
     }
     ctx.stroke();
     ctx.restore();

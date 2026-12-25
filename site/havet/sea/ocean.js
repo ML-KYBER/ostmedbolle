@@ -2,6 +2,7 @@ import { PLACES } from '../game/places.js';
 import { waterline, setNight as setModelNight } from '../models/kit.js';
 import { buildBoat } from '../models/boats/index.js';
 import { buildPlace } from '../models/places/index.js';
+import { ease } from './easing.js';
 import { createMotion } from './motion.js';
 import { createShoreMap } from './shore-map.js';
 import { createSky } from './sky.js';
@@ -12,7 +13,6 @@ import { heightAt, useShore } from './waves.js';
 
 const SUN = { x: 0.45, y: -0.9 };
 const CLEAR = { near: 150, far: 640 };
-
 const FLAT_BOAT = 0.84;
 
 const breathe = () =>
@@ -21,13 +21,7 @@ const breathe = () =>
     else setTimeout(resolve, 16);
   });
 
-export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) => {
-  const stage = createStage({ canvas, onLost, onBack }),
-    { scene, camera } = stage,
-    places = new Map();
-  let done = 0;
-  const step = () => onStep?.((done += 1) / (PLACES.length + 3));
-
+const raisePlaces = async (scene, places, step) => {
   for (const spot of PLACES) {
     await breathe();
     const model = buildPlace(spot.id),
@@ -49,16 +43,27 @@ export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) =>
     });
     step();
   }
+};
 
-  const shore = createShoreMap(
-    [...places.values()].map(place => ({
-      x: place.x,
-      z: place.z,
-      turn: place.turn,
-      shape: place.shape,
-      reach: place.shore * 1.35,
+const mapShores = places =>
+  createShoreMap(
+    [...places.values()].map(({ x, z, turn, shape, shore }) => ({
+      x,
+      z,
+      turn,
+      shape,
+      reach: shore * 1.35,
     })),
   );
+
+export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) => {
+  const stage = createStage({ canvas, onLost, onBack }),
+    { scene, camera } = stage,
+    places = new Map();
+  let done = 0;
+  const step = () => onStep?.((done += 1) / (PLACES.length + 3));
+  await raisePlaces(scene, places, step);
+  const shore = mapShores(places);
   useShore(shore.at);
   await breathe();
 
@@ -120,10 +125,10 @@ export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) =>
       time += dt;
       const wanted = wantedSwell * (calm ? 0.5 : 1);
       if (Math.abs(wanted - water.swell) > 0.002)
-        water.setSwell(water.swell + (wanted - water.swell) * (1 - Math.exp(-dt / 1.6)));
+        water.setSwell(water.swell + (wanted - water.swell) * ease(dt, 1.6));
       motion.update(dt, time, input);
       const at = motion.boat;
-      raised += (ocean.lift - raised) * (1 - Math.exp(-dt / 0.35));
+      raised += (ocean.lift - raised) * ease(dt, 0.35);
       boat.group.position.set(at.x, at.y + raised, at.z);
       boat.group.rotation.set(at.pitch, at.heading, at.roll, 'YXZ');
       boat.group.scale.setScalar(FLAT_BOAT + (1 - FLAT_BOAT) * Math.min(1, view.swing * 1.25));

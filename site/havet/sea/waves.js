@@ -1,4 +1,5 @@
 import { SEA } from '../game/places.js';
+import { smoothstep } from './easing.js';
 
 const GRAVITY = 9.8;
 const STEEP = 0.8;
@@ -10,11 +11,6 @@ const SWELL = [
 ];
 export const SHELTER = { near: 0.28, reach: 24 };
 export const FLAT_EDGE = 18;
-
-const smooth = (from, to, value) => {
-  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-};
 
 export const waves = SWELL.map(({ heading, length, height }) => {
   const k = (Math.PI * 2) / length;
@@ -58,8 +54,8 @@ const rollerAt = (x, z) => {
 const edgeOf = (x, z) => Math.max(SEA.west - x, x - SEA.east, SEA.north - z, z - SEA.south);
 
 export const strengthAt = (x, z) =>
-  (SHELTER.near + (1 - SHELTER.near) * smooth(0, SHELTER.reach, shoreAt(x, z))) *
-  (1 - smooth(-FLAT_EDGE, 0, edgeOf(x, z)));
+  (SHELTER.near + (1 - SHELTER.near) * smoothstep(0, SHELTER.reach, shoreAt(x, z))) *
+  (1 - smoothstep(-FLAT_EDGE, 0, edgeOf(x, z)));
 
 const moved = [0, 0, 0];
 const push = (x, z, time, strength, away) => {
@@ -67,7 +63,7 @@ const push = (x, z, time, strength, away) => {
   for (const wave of waves) {
     const calm =
       away > wave.span * 5
-        ? strength * (1 - smooth(wave.span * 5, wave.span * 16, away))
+        ? strength * (1 - smoothstep(wave.span * 5, wave.span * 16, away))
         : strength;
     if (calm <= 0) continue;
     const phase = wave.k * (wave.x * x + wave.z * z) - wave.speed * time,

@@ -13,6 +13,7 @@ const COOL = 340;
 const MELT = 0.036;
 const GENTLER = [1, 0.66, 0.42, 0.16];
 const REACH = 82;
+const LONG = 0.22;
 
 export const createRide = easy => {
   const ride = {
@@ -24,7 +25,6 @@ export const createRide = easy => {
     turn: 0,
     grounded: true,
     air: 0,
-    airTime: 0,
     combo: 0,
     left: 1,
     melting: 0,
@@ -35,11 +35,15 @@ export const createRide = easy => {
   };
   let events = [];
 
-  const land = (slope, tx, ty) => {
-    const along = ride.vx * tx + ride.vy * ty,
-      across = Math.abs(ride.vx * -ty + ride.vy * tx),
+  const land = () => {
+    const slope = slopeAt(ride.x),
+      length = Math.hypot(1, slope),
+      downX = 1 / length,
+      downY = slope / length,
+      along = ride.vx * downX + ride.vy * downY,
+      across = Math.abs(ride.vx * -downY + ride.vy * downX),
       angle = Math.atan2(across, Math.max(1, along)),
-      long = ride.air > 0.22;
+      long = ride.air > LONG;
     ride.speed = Math.max(CRAWL * 0.8, along);
     if (long && angle < GOOD && slope > 0.06) {
       ride.combo++;
@@ -50,61 +54,75 @@ export const createRide = easy => {
       ride.speed *= 0.86;
       events.push(['bad', angle]);
     } else if (long) events.push(['soft', angle]);
-    ride.airTime += ride.air;
     ride.air = 0;
     ride.grounded = true;
   };
 
+  const weight = hold => {
+    if (!hold) return LIGHT;
+    return ride.grounded && slopeAt(ride.x) < 0 ? STUCK : HEAVY;
+  };
+
+  const roll = (dt, hold, pull) => {
+    const slope = slopeAt(ride.x),
+      length = Math.hypot(1, slope),
+      downX = 1 / length,
+      downY = slope / length;
+    ride.speed += (pull * downY - DRAG * ride.speed * ride.speed) * dt;
+    if (ride.speed < CRAWL) ride.speed += (CRAWL - ride.speed) * 6 * dt;
+    ride.speed = Math.min(FASTEST, ride.speed);
+    ride.vx = downX * ride.speed;
+    ride.vy = downY * ride.speed;
+    const x = ride.x + ride.vx * dt,
+      fall = ride.y + ride.vy * dt + pull * dt * dt * 0.5,
+      ground = heightAt(x);
+    ride.x = x;
+    if (fall >= ground - 0.02 || hold) {
+      ride.y = ground;
+      return;
+    }
+    ride.grounded = false;
+    ride.y = fall;
+    ride.vy += pull * dt;
+    events.push(['off']);
+  };
+
+  const fly = (dt, pull) => {
+    ride.air += dt;
+    ride.vy += pull * dt;
+    ride.vx *= 1 - 0.02 * dt;
+    ride.x += ride.vx * dt;
+    ride.y += ride.vy * dt;
+    ride.speed = Math.hypot(ride.vx, ride.vy);
+    const ground = heightAt(ride.x);
+    if (ride.air > LONG && ride.air - dt <= LONG) events.push(['fly']);
+    if (ride.y < ground) return;
+    ride.y = ground;
+    land();
+  };
+
+  const melt = dt => {
+    ride.melting = clamp((COOL - ride.speed) / (COOL - CRAWL));
+    ride.left = Math.max(0, ride.left - MELT * (GENTLER[easy] ?? 1) * ride.melting * dt);
+  };
+
+  const takeSlices = () => {
+    for (const slice of ride.slices) {
+      if (slice.taken || Math.hypot(slice.x - ride.x, slice.y - (ride.y - 40)) >= REACH) continue;
+      slice.taken = true;
+      ride.taken++;
+      events.push(['slice', slice]);
+    }
+  };
+
   const step = (dt, hold) => {
     events = [];
-    const uphill = ride.grounded && slopeAt(ride.x) < 0,
-      g = hold ? (uphill ? STUCK : HEAVY) : LIGHT;
+    const pull = weight(hold);
     ride.time += dt;
-    if (ride.grounded) {
-      const slope = slopeAt(ride.x),
-        long = Math.hypot(1, slope),
-        tx = 1 / long,
-        ty = slope / long;
-      ride.speed += (g * ty - DRAG * ride.speed * ride.speed) * dt;
-      if (ride.speed < CRAWL) ride.speed += (CRAWL - ride.speed) * 6 * dt;
-      ride.speed = Math.min(FASTEST, ride.speed);
-      ride.vx = tx * ride.speed;
-      ride.vy = ty * ride.speed;
-      const x = ride.x + ride.vx * dt,
-        fall = ride.y + ride.vy * dt + g * dt * dt * 0.5,
-        ground = heightAt(x);
-      ride.x = x;
-      if (fall < ground - 0.02 && !hold) {
-        ride.grounded = false;
-        ride.y = fall;
-        ride.vy += g * dt;
-        events.push(['off']);
-      } else ride.y = ground;
-    } else {
-      ride.air += dt;
-      ride.vy += g * dt;
-      ride.vx *= 1 - 0.02 * dt;
-      ride.x += ride.vx * dt;
-      ride.y += ride.vy * dt;
-      ride.speed = Math.hypot(ride.vx, ride.vy);
-      const ground = heightAt(ride.x);
-      if (ride.air > 0.22 && ride.air - dt <= 0.22) events.push(['fly']);
-      if (ride.y >= ground) {
-        const slope = slopeAt(ride.x),
-          long = Math.hypot(1, slope);
-        ride.y = ground;
-        land(slope, 1 / long, slope / long);
-      }
-    }
-    const warm = clamp((COOL - ride.speed) / (COOL - CRAWL));
-    ride.melting = warm;
-    ride.left = Math.max(0, ride.left - MELT * (GENTLER[easy] ?? 1) * warm * dt);
-    for (const slice of ride.slices)
-      if (!slice.taken && Math.hypot(slice.x - ride.x, slice.y - (ride.y - 40)) < REACH) {
-        slice.taken = true;
-        ride.taken++;
-        events.push(['slice', slice]);
-      }
+    if (ride.grounded) roll(dt, hold, pull);
+    else fly(dt, pull);
+    melt(dt);
+    takeSlices();
     if (ride.left <= 0) ride.over = 'sovs';
     else if (ride.x >= LIP) ride.over = 'spring';
     return events;

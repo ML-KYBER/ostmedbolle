@@ -62,7 +62,10 @@ const DRAW = {
     ctx.globalAlpha = Math.min(1, k * 2.5);
     const grow = Math.min(1, (1 - k) * 9),
       size = p.size * (grow < 1 ? grow * 1.12 : 1);
-    word(ctx, p.text, p.x, p.y, Math.max(1, size), p.color, p.size * 0.22);
+    word(ctx, p.text, p.x, p.y, Math.max(1, size), {
+      fill: p.color,
+      outline: p.size * 0.22,
+    });
     ctx.globalAlpha = 1;
   },
 };
@@ -77,7 +80,7 @@ export const createParticles = still => {
     Object.assign(
       slot,
       { kind: 'dot', x: 0, y: 0, vx: 0, vy: 0, g: 0, size: 4, turn: 0, spin: 0, drag: 0, alpha: 1 },
-      { color: '#fff', life: 0.6, floor: null, text: '' },
+      { color: '#fff', life: 0.6, text: '' },
       part,
     );
     slot.full = slot.life;
@@ -102,11 +105,6 @@ export const createParticles = still => {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         p.turn += p.spin * dt;
-        if (p.floor !== null && p.y > p.floor) {
-          p.y = p.floor;
-          p.vy *= -0.3;
-          p.vx *= 0.6;
-        }
       }
     },
     draw: (ctx, only) => {

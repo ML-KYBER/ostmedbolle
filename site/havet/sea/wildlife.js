@@ -1,3 +1,4 @@
+import { distance } from '../game/places.js';
 import { isDone } from '../game/state.js';
 import {
   createCrab,
@@ -6,13 +7,15 @@ import {
   createJellies,
   createPerched,
   createSoarers,
-  ease,
-  near,
 } from './creature.js';
+import { ease } from './easing.js';
 import { createFollower } from './follower.js';
 import { createDrifter, createGhost, createPod, createShoal, createWhale } from './roamers.js';
 
-export const createSeals = ({ ocean, sound }) => {
+const GULLS = { place: 'ost', count: 3, scale: 1.5, wide: 27, high: 21, pace: 0.34, range: 110 };
+const EAGLE = { place: 'hvede', count: 1, scale: 1.9, wide: 34, high: 27, pace: 0.22, range: 140 };
+
+const createSeals = ({ ocean, sound }) => {
   const home = ocean.places.get('sael'),
     spots = home.parts.spots,
     all = ['spaettet', 'graasael', 'spaettet'].map((id, i) => {
@@ -43,7 +46,7 @@ export const createSeals = ({ ocean, sound }) => {
     update(dt, time) {
       const boat = ocean.at;
       for (const one of all) {
-        one.away = near(one.home, boat);
+        one.away = distance(one.home, boat);
         one.shown = one.away < 330;
         if (!one.shown) {
           one.place(dt, time);
@@ -87,24 +90,8 @@ export const createWildlife = ({ ocean, sound, onSplit }) => {
       createJellies(ocean),
       createCrab(ocean),
       createPerched(ocean, 'skarv', { place: 'vrag', spot: perch, poses: ['toer', 'toer', 'sid'] }),
-      createSoarers(ocean, 'maage', {
-        place: 'ost',
-        count: 3,
-        scale: 1.5,
-        wide: 27,
-        high: 21,
-        pace: 0.34,
-        range: 110,
-      }),
-      createSoarers(ocean, 'oern', {
-        place: 'hvede',
-        count: 1,
-        scale: 1.9,
-        wide: 34,
-        high: 27,
-        pace: 0.22,
-        range: 140,
-      }),
+      createSoarers(ocean, 'maage', GULLS),
+      createSoarers(ocean, 'oern', EAGLE),
     ],
     all = groups.flatMap(group => group.all);
   let night = false,

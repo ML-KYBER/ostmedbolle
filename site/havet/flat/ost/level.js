@@ -1,4 +1,4 @@
-export const HOLES = {
+const HOLES = {
   e: [250, 1700, 150],
   a: [640, 1530, 135],
   b: [1060, 1700, 165],
@@ -35,7 +35,7 @@ const TUNNELS = [
 export const HEART = { x: 2160, y: 1250, r: 350 };
 export const FLOOR = 1830;
 export const START = [-210, 1788];
-export const DOOR = [-40, 1770];
+const DOOR = [-40, 1770];
 export const CHEESE = [
   [540, 960],
   [610, 1040],

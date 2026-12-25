@@ -1,5 +1,6 @@
 import { buildPlace } from '../models/places/index.js';
-import { ease, near } from './creature.js';
+import { distance } from '../game/places.js';
+import { ease } from './easing.js';
 import { angleTo } from './motion.js';
 
 export const createStall = ({ ocean }) => {
@@ -27,7 +28,7 @@ export const createStall = ({ ocean }) => {
     update(dt, time) {
       model.group.visible = open;
       if (!open) return;
-      away = near(at, ocean.at);
+      away = distance(at, ocean.at);
       if (ocean.shore.at(at.x - Math.sin(turn) * 14, at.z - Math.cos(turn) * 14) < 12)
         turn += dt * 0.6;
       turn += Math.sin(time * 0.07) * dt * 0.05;

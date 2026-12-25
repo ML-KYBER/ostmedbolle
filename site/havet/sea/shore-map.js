@@ -1,4 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { clamp } from '../../assets/js/core/utils.js';
 import { SEA } from '../game/places.js';
 
 const SIZE = 512;
@@ -11,8 +12,6 @@ const BOX = {
   width: SEA.east - SEA.west + MARGIN * 2,
   depth: SEA.south - SEA.north + MARGIN * 2,
 };
-
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
 export const createShoreMap = places => {
   const field = new Float32Array(SIZE * SIZE).fill(REACH),

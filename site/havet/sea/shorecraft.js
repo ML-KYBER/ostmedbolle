@@ -2,6 +2,7 @@ import { dayKey } from '../game/daily.js';
 import { FLOUR, LAND, RADIO, STUCK } from '../game/lines.js';
 import { distance } from '../game/places.js';
 import { deliverFreight, isDone, sea, tell } from '../game/state.js';
+import { smooth } from './easing.js';
 
 const CLOSE = 15;
 const SLOW = 7.4;
@@ -9,8 +10,6 @@ const ASHORE = 1.15;
 const AWAY = 1.3;
 const REPLAY = ['sael', 'vrag', 'storm'];
 const PATIENCE = 3;
-
-const smooth = share => share * share * (3 - 2 * share);
 
 export const createShorecraft = voyage => {
   const { ocean, radio, sound, hud, docking, missions, goal, stall, tries } = voyage,
@@ -61,63 +60,67 @@ export const createShorecraft = voyage => {
   };
 
   const into = id => `${LAND.go} ${LAND.into[id]}`;
+  const moorHere = id => `${LAND.dock} ${LAND.into[id]}`;
+
+  const handOver = {
+    choices: [{ id: 'fragt', label: LAND.deliver }],
+    action() {
+      const cheese = deliverFreight(dayKey());
+      voyage.freight = null;
+      goal.setTask(null);
+      sound.play('sted-klar');
+      voyage.crew.cheer();
+      radio.say(LAND.delivered, { urgent: true });
+      if (cheese) voyage.cheer(cheese);
+    },
+  };
+
+  const goAshore = place => {
+    const { id } = place,
+      choices = [{ id: 'land', label: into(id), soft: isDone(id) }];
+    if (!isDone(id) && tries.count(id) >= PATIENCE)
+      choices.push({ id: 'krumme', label: STUCK.skipYes, soft: true });
+    return {
+      choices,
+      action(choice) {
+        if (choice !== 'krumme') {
+          land(place);
+          return;
+        }
+        radio.say(STUCK.skipDone, { urgent: true });
+        voyage.finish(id, { helped: true });
+      },
+    };
+  };
+
+  const promptAt = place => {
+    const { id, kind } = place,
+      { task } = goal;
+    if (task?.id === 'fragt' && task.to === id) return handOver;
+    if (distance(place.dock, at) > CLOSE) return null;
+    if (missions.active)
+      return task?.to === id
+        ? {
+            choices: [{ id: 'laeg', label: moorHere(id) }],
+            action: () => moor(place, () => missions.arrive(id) && voyage.ready()),
+          }
+        : null;
+    if (kind === 'havn')
+      return { choices: [{ id: 'hjem', label: moorHere(id), soft: true }], action: home };
+    if (kind === 'land') return goAshore(place);
+    if (id !== 'hvede') return null;
+    return {
+      choices: [{ id: 'laeg', label: moorHere(id), soft: isDone(id) }],
+      action: () => visitMiller(place),
+    };
+  };
 
   const atDock = () => {
     if (Math.abs(at.speed) > SLOW) return null;
     for (const place of places.values()) {
-      const far = Math.min(distance(place.dock, at), distance(place, at) - place.shore);
-      if (far > CLOSE) continue;
-      const { id, kind } = place,
-        task = goal.task;
-      if (task?.id === 'fragt' && task.to === id)
-        return {
-          choices: [{ id: 'fragt', label: LAND.deliver }],
-          action() {
-            const cheese = deliverFreight(dayKey());
-            voyage.freight = null;
-            goal.setTask(null);
-            sound.play('sted-klar');
-            voyage.crew.cheer();
-            radio.say(LAND.delivered, { urgent: true });
-            if (cheese) voyage.cheer(cheese);
-          },
-        };
-      if (missions.active) {
-        if (task?.to !== id || distance(place.dock, at) > CLOSE) continue;
-        return {
-          choices: [{ id: 'laeg', label: `${LAND.dock} ${LAND.into[id]}` }],
-          action: () => moor(place, () => missions.arrive(id) && voyage.ready()),
-        };
-      }
-      if (distance(place.dock, at) > CLOSE) continue;
-      if (kind === 'havn')
-        return {
-          choices: [{ id: 'hjem', label: `${LAND.dock} ${LAND.into.havn}`, soft: true }],
-          action: home,
-        };
-      if (kind === 'land') {
-        const choices = [{ id: 'land', label: into(id), soft: isDone(id) }];
-        if (!isDone(id) && tries.count(id) >= PATIENCE)
-          choices.push({ id: 'krumme', label: STUCK.skipYes, soft: true });
-        return {
-          choices,
-          action(choice) {
-            if (choice !== 'krumme') {
-              land(place);
-              return;
-            }
-            radio.say(STUCK.skipDone, { urgent: true });
-            voyage.finish(id, { helped: true });
-          },
-        };
-      }
-      if (id === 'hvede')
-        return {
-          choices: [
-            { id: 'laeg', label: `${LAND.dock} ${LAND.into.hvede}`, soft: isDone('hvede') },
-          ],
-          action: () => visitMiller(place),
-        };
+      const far = Math.min(distance(place.dock, at), distance(place, at) - place.shore),
+        prompt = far > CLOSE ? null : promptAt(place);
+      if (prompt) return prompt;
     }
     return null;
   };
@@ -173,7 +176,6 @@ export const createShorecraft = voyage => {
       : null;
 
   return {
-    turnTo,
     get swinging() {
       return swing !== null;
     },

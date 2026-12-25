@@ -1,5 +1,7 @@
+import { distance } from '../game/places.js';
 import { isDone } from '../game/state.js';
-import { createCreature, ease, near } from './creature.js';
+import { createCreature } from './creature.js';
+import { ease } from './easing.js';
 
 const STAY = 15;
 const SPOT = { along: 7.5, side: 3.3 };
@@ -36,7 +38,7 @@ export const createFollower = ({ ocean, sound }) => {
       seal.z = boat.z + fz * SPOT.along + fx * off;
       seal.y = ocean.height(seal.x, seal.z) + 0.12 + Math.sin(time * 1.9) * 0.06 - (1 - up) * 1.7;
       seal.heading = Math.atan2(-(boat.x - seal.x), -(boat.z - seal.z));
-      seal.away = near(seal, boat);
+      seal.away = distance(seal, boat);
       seal.shown = up > 0.02;
       seal.model.pose('kig', 1);
       if (Math.random() < dt * 1.6) ocean.rings.add(seal.x, seal.z, { size: 1.3, single: true });

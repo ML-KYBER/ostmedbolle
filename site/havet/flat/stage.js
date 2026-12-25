@@ -29,7 +29,14 @@ export const createStage = async (id, options) => {
     gone = false;
 
   const stage = {
-    ...{ ctx, input, camera, particles, view, night, still, dom },
+    ctx,
+    input,
+    camera,
+    particles,
+    view,
+    night,
+    still,
+    dom,
     lines: LINES[id],
     shared: LINES.fælles,
     easy: options.easy ?? 0,

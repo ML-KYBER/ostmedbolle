@@ -163,13 +163,13 @@ export const rock = ctx => {
   paint(ctx, 'M-58-104Q-50-124-36-124T-16-112', null, 7, '#fff9ee');
 };
 
-export const harbour = (ctx, warm) => {
+export const harbour = ctx => {
   paint(ctx, 'M-60-34H220V-20H-60Z', '#d9a066', 3);
   for (const x of [-46, 20, 86, 152]) paint(ctx, `M${x}-20V22H${x + 13}V-20Z`, '#a86a3c', 2.8);
   paint(ctx, 'M60-34V-104L108-146L156-104V-34Z', '#d14e32', 3);
   paint(ctx, 'M50-98L108-150L166-98', null, 9);
   paint(ctx, 'M50-98L108-150L166-98', null, 4, '#4a3d60');
-  paint(ctx, 'M88-34V-78H128V-34Z', warm ? '#ffe27f' : '#3b2a3f', 3);
+  paint(ctx, 'M88-34V-78H128V-34Z', '#ffe27f', 3);
   dot(ctx, 108, -106, 9, 9, '#ffe27f', 2.4);
   paint(ctx, 'M-36-34V-92', null, 5);
   dot(ctx, -36, -98, 22, 22, 'rgba(255,226,127,.35)');

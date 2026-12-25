@@ -49,7 +49,6 @@ export const createView = (root, world) => {
     },
 
     screenX: x => (x - view.x + view.width / 2) * view.scale,
-    screenY: y => (y - view.top) * view.scale - view.shift,
     worldX: px => view.x - view.width / 2 + px / view.scale,
     worldY: py => (py + view.shift) / view.scale + view.top,
 

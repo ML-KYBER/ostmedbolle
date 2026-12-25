@@ -1,3 +1,4 @@
+import { ease, smooth } from './easing.js';
 import { angleTo } from './motion.js';
 
 const ROUND = 11;
@@ -16,9 +17,9 @@ export const createBeam = ({ ocean, still }) => {
         return;
       }
       phase = (phase + dt / ROUND) % 1;
-      aim += angleTo(aim, bearing) * (1 - Math.exp(-dt / 0.8));
+      aim += angleTo(aim, bearing) * ease(dt, 0.8);
       const share = phase < REST ? 0 : (phase - REST) / (1 - REST),
-        round = still ? 0 : share * share * (3 - 2 * share) * Math.PI * 2,
+        round = still ? 0 : smooth(share) * Math.PI * 2,
         turn = aim + round;
       if (beam) beam.rotation.y = turn + Math.PI / 2 - place.turn;
       uBeam.value.set(place.x, place.z, -Math.sin(turn), -Math.cos(turn));

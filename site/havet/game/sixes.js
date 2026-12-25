@@ -19,7 +19,7 @@ const full = value => typeof value === 'number' && value >= 6;
 
 const oncePerPlace = visits => [...new Map(visits.map(visit => [visit.slug, visit])).values()];
 
-export const readSixes = places => {
+const readSixes = places => {
   const visits = visitsOf(places).filter(visit =>
       GRADES.every(grade => typeof visit[grade] === 'number'),
     ),

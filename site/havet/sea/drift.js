@@ -150,14 +150,8 @@ export const createDrift = ({ ocean, onPick }) => {
       net = on;
     },
     wheel: () => things.find(thing => thing.kind === 'hjul' && thing.gulls),
-    move(kind, x, z) {
-      const thing = things.find(item => item.kind === kind);
-      if (thing) Object.assign(thing, { x, z });
-      return thing;
-    },
     add,
     remove,
-    left: () => spots.filter(spot => !spot.gone).length,
     update(dt, time) {
       const at = ocean.at,
         reach = net ? REACH.net : REACH.skive;

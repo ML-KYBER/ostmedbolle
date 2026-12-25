@@ -27,9 +27,9 @@ export const createLight = (stage, onDone) => {
 
   const hit = ship => {
     if (ship.kind === 1 && Math.abs(ship.x - ROCK.x) < 84) return false;
-    const { sx, sy, z } = scene.spot(ship.x, ship.y),
+    const { sx, sy, zoom } = scene.spot(ship.x, ship.y),
       beam = scene.beamAt(sy);
-    return Math.abs(sx - beam.x) < beam.half * 0.92 + 14 * z;
+    return Math.abs(sx - beam.x) < beam.half * 0.92 + 14 * zoom;
   };
 
   const found = ship => {
@@ -40,46 +40,50 @@ export const createLight = (stage, onDone) => {
     camera.bump(4);
     dom.status(lines.melding.fundet(count));
     particles.burst(16, i => ({
-      ...{ kind: 'star', x: ship.x, y: ship.y - 50, size: 12 + Math.random() * 12, life: 0.9 },
-      ...{ vx: Math.cos((i / 16) * TAU) * 230, vy: Math.sin((i / 16) * TAU) * 230, drag: 2.4 },
+      kind: 'star',
+      x: ship.x,
+      y: ship.y - 50,
+      size: 12 + Math.random() * 12,
+      life: 0.9,
+      vx: Math.cos((i / 16) * TAU) * 230,
+      vy: Math.sin((i / 16) * TAU) * 230,
+      drag: 2.4,
       color: '#ffe27f',
+    }));
+  };
+
+  const sparkle = shape => {
+    seen.set(shape.id, 0);
+    stage.event('glimt', shape.id);
+    stage.sound('six', { rate: 1.5, volume: 0.35 });
+    particles.burst(9, () => ({
+      kind: 'star',
+      x: shape.x + (Math.random() - 0.5) * 260,
+      y: -30 - Math.random() * 170,
+      size: 9 + Math.random() * 13,
+      life: 0.7 + Math.random() * 0.8,
+      vy: -18,
+      color: '#fff9ee',
     }));
   };
 
   const glimpse = dt => {
     for (const shape of GLIMPSES) {
+      if (seen.has(shape.id) || Math.abs(state.v) >= 1500) continue;
       const { sx, sy } = scene.spot(shape.x, shape.y - 60),
         beam = scene.beamAt(sy);
-      if (Math.abs(sx - beam.x) < beam.half * 0.8 && Math.abs(state.v) < 1500) {
-        if (seen.has(shape.id)) continue;
-        seen.set(shape.id, 0);
-        stage.event('glimt', shape.id);
-        stage.sound('six', { rate: 1.5, volume: 0.35 });
-        particles.burst(9, () => ({
-          ...{
-            kind: 'star',
-            x: shape.x + (Math.random() - 0.5) * 260,
-            y: -30 - Math.random() * 170,
-          },
-          ...{
-            size: 9 + Math.random() * 13,
-            life: 0.7 + Math.random() * 0.8,
-            vy: -18,
-            color: '#fff9ee',
-          },
-        }));
-      }
+      if (Math.abs(sx - beam.x) < beam.half * 0.8) sparkle(shape);
     }
     seen.forEach((age, id) => seen.set(id, age + dt));
   };
 
   const steer = dt => {
     const drag = input.takeDrag() / scene.zoom,
-      [kx] = input.keys;
-    if (turning && !kx) state.goal = state.x + state.v * 0.16;
-    turning = kx;
-    state.goal = clamp(state.goal + drag * 1.3 + kx * 620 * dt, -REACH, REACH);
-    turned += Math.abs(drag) + Math.abs(kx) * 620 * dt;
+      [push] = input.keys;
+    if (turning && !push) state.goal = state.x + state.v * 0.16;
+    turning = push;
+    state.goal = clamp(state.goal + drag * 1.3 + push * 620 * dt, -REACH, REACH);
+    turned += Math.abs(drag) + Math.abs(push) * 620 * dt;
     if (turned > 140) dom.hint(null);
     const force = (state.goal - state.x) * STIFF - state.v * DAMP * (still ? 1.7 : 1);
     state.v += force * dt;
@@ -120,9 +124,13 @@ export const createLight = (stage, onDone) => {
     if (before < 1.6 && ending >= 1.6) {
       stage.sound('win');
       particles.burst(26, () => ({
-        ...{ kind: 'star', x: scene.center + (Math.random() - 0.5) * (view.w / scene.zoom) },
-        ...{ y: -60 - Math.random() * 320, size: 10 + Math.random() * 16, vy: -14 },
-        ...{ life: 1 + Math.random() * 1.4, color: '#ffe27f' },
+        kind: 'star',
+        x: scene.center + (Math.random() - 0.5) * (view.w / scene.zoom),
+        y: -60 - Math.random() * 320,
+        size: 10 + Math.random() * 16,
+        vy: -14,
+        life: 1 + Math.random() * 1.4,
+        color: '#ffe27f',
       }));
     }
     if (ending > 5.8 && !done) {
@@ -149,8 +157,18 @@ export const createLight = (stage, onDone) => {
     draw: ctx => scene.draw(ctx),
     get state() {
       return {
-        ...{ beam: state.x, light, ending, quiet, zoom: scene.zoom, seen: seen.size },
-        ships: fleet.ships.map(({ x, state: how, ring, seen: near }) => ({ x, how, ring, near })),
+        beam: state.x,
+        light,
+        ending,
+        quiet,
+        zoom: scene.zoom,
+        seen: seen.size,
+        ships: fleet.ships.map(({ x, state: how, ring, seen: lit }) => ({
+          x,
+          how,
+          ring,
+          near: lit,
+        })),
       };
     },
   };

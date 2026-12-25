@@ -1,8 +1,9 @@
 import { FOG, TASK } from '../game/lines.js';
 import { distance } from '../game/places.js';
 import { findPlace } from '../game/state.js';
-import { buildAfloat } from '../models/afloat/index.js';
-import { card, glow } from '../models/kit.js';
+import { ease } from '../sea/easing.js';
+import { createAnswerLight } from './answer-light.js';
+import { createSignBuoys } from './sign-buoys.js';
 
 const ROUTE = [
   { turn: 1, away: 46 },
@@ -17,28 +18,7 @@ const GRADES = [
   ['ost', 'osten'],
 ];
 
-const signImage = text => {
-  const canvas = document.createElement('canvas'),
-    pen = canvas.getContext('2d');
-  canvas.width = 256;
-  canvas.height = 160;
-  pen.fillStyle = '#2b1d14';
-  pen.beginPath();
-  pen.roundRect(4, 4, 248, 152, 26);
-  pen.fill();
-  pen.fillStyle = '#fff6de';
-  pen.beginPath();
-  pen.roundRect(14, 14, 228, 132, 18);
-  pen.fill();
-  pen.fillStyle = '#2b1d14';
-  pen.font = '700 104px Fredoka, sans-serif';
-  pen.textAlign = 'center';
-  pen.textBaseline = 'middle';
-  pen.fillText(text, 128, 86);
-  return canvas;
-};
-
-export const shortOf = visit => {
+const shortOf = visit => {
   const missing = GRADES.filter(([grade]) => visit[grade] < 6).map(
     ([grade, word]) => `${(6 - visit[grade]).toFixed(1).replace('.', ',')} for ${word}`,
   );
@@ -56,32 +36,20 @@ export default (voyage, desk) => {
       x: rock.x + Math.cos(entry + turn) * away,
       z: rock.z + Math.sin(entry + turn) * away,
     })),
-    light = glow(34, '#ffd27a', 0),
-    buoys = stops.map(({ x, z }, i) => {
-      const buoy = buildAfloat('boeje-roed'),
-        sign = card(signImage(FOG.signs[i]), 1.9, 1.19);
-      sign.position.y = 2.3;
-      buoy.group.add(sign);
-      buoy.group.position.set(x, 0, z);
-      ocean.scene.add(buoy.group);
-      return { ...buoy, sign, x, z };
-    }),
+    light = createAnswerLight(ocean),
+    buoys = createSignBuoys({ ocean, stops, words: FOG.signs }),
     { bun } = rock.parts,
     rest = bun.position.clone();
   let next = 0,
     age = 0,
-    shine = 0,
     due = 0,
     answered = -1,
-    way = null,
     outside = 0,
     lift = 0,
     helped = false,
     scene = null;
 
-  light.material.blending = 1;
-  light.renderOrder = 6;
-  ocean.scene.add(light);
+  ocean.scene.add(light.sprite);
   desk.task(TASK.seks);
   radio.say(FOG.start, { urgent: true });
   const cheese = findPlace('seks');
@@ -90,8 +58,8 @@ export default (voyage, desk) => {
   const goal = () => stops[next] ?? rock;
 
   const answer = () => {
-    way = goal();
-    shine = 3.8;
+    const way = goal();
+    light.shine(way);
     const near = 1 - Math.min(1, distance(rock, at) / 80);
     sound.play('svar', { near });
     const far = distance(way, at) || 1;
@@ -165,11 +133,8 @@ export default (voyage, desk) => {
       if (scene.age > 6) gull.jumpTo(rock.x, rest.y + 2, rock.z);
     },
     vaek() {
-      bun.position.set(
-        ...(({ x, y, z }) => [x, y, z])(
-          rock.model.group.worldToLocal(light.position.set(gull.at.x, gull.at.y - 1.15, gull.at.z)),
-        ),
-      );
+      bun.position.set(gull.at.x, gull.at.y - 1.15, gull.at.z);
+      rock.model.group.worldToLocal(bun.position);
       bun.scale.setScalar(0.36);
       if (scene.age < 3.6) return;
       const { closest } = voyage.sixes;
@@ -183,6 +148,28 @@ export default (voyage, desk) => {
     },
   };
 
+  const followSigns = () => {
+    const away = distance(goal(), at);
+    if (next < stops.length && away < REACHED) {
+      next += 1;
+      sound.play('klokke');
+      desk.progress();
+      due = 1.1;
+    } else if (next === stops.length && away < OPENS) open();
+  };
+
+  const keepNear = dt => {
+    if (distance(rock, at) <= 84) {
+      outside = Math.min(outside, 0) + (outside < 0 ? dt : 0);
+      return;
+    }
+    outside += dt;
+    if (outside <= 2.5) return;
+    outside = -12;
+    radio.say(FOG.far);
+    desk.fail();
+  };
+
   return {
     spotNow: goal,
     help: {
@@ -194,7 +181,7 @@ export default (voyage, desk) => {
     },
     horn() {
       if (scene) return true;
-      if (due <= 0 && shine < 2.2) due = 0.55;
+      if (due <= 0 && light.left < 2.2) due = 0.55;
       return true;
     },
     skip() {
@@ -203,30 +190,14 @@ export default (voyage, desk) => {
     },
     update(dt, time) {
       age += dt;
-      for (const buoy of buoys) {
-        buoy.group.position.y = ocean.height(buoy.x, buoy.z);
-        buoy.group.rotation.z = Math.sin(time * 1.4 + buoy.x) * 0.09;
-        buoy.sign.rotation.y = Math.atan2(at.x - buoy.x, at.z - buoy.z);
-      }
-      lift += ((scene ? 1 : 0) - lift) * (1 - Math.exp(-dt / 1.6));
+      buoys.update(time);
+      lift += ((scene ? 1 : 0) - lift) * ease(dt, 1.6);
       weather.lift(lift);
       if (due > 0) {
         due -= dt;
         if (due <= 0) answer();
       }
-      shine = Math.max(0, shine - dt);
-      const glowing = scene ? 0 : Math.sin(Math.min(1, shine / 3.8) * Math.PI) ** 0.7;
-      light.visible = glowing > 0.01;
-      light.material.opacity = glowing * 0.92;
-      if (way && light.visible) {
-        const far = distance(way, at) || 1,
-          out = Math.min(far, 25);
-        light.position.set(
-          at.x + ((way.x - at.x) / far) * out,
-          3.6,
-          at.z + ((way.z - at.z) / far) * out,
-        );
-      }
+      light.update(dt, !scene);
       if (scene) {
         scene.age += dt;
         steps[scene.step]();
@@ -234,25 +205,12 @@ export default (voyage, desk) => {
       }
       if (age > 6 && answered < 0 && due <= 0) hud.pulse('horn', true);
       if (answered >= 0) hud.pulse('horn', false);
-      const away = distance(goal(), at);
-      if (next < stops.length && away < REACHED) {
-        next += 1;
-        sound.play('klokke');
-        desk.progress();
-        due = 1.1;
-      } else if (next === stops.length && away < OPENS) open();
-      if (distance(rock, at) > 84) {
-        outside += dt;
-        if (outside > 2.5) {
-          outside = -12;
-          radio.say(FOG.far);
-          desk.fail();
-        }
-      } else outside = Math.min(outside, 0) + (outside < 0 ? dt : 0);
+      followSigns();
+      keepNear(dt);
     },
     stop() {
-      ocean.scene.remove(light);
-      for (const buoy of buoys) ocean.scene.remove(buoy.group);
+      ocean.scene.remove(light.sprite);
+      buoys.remove();
       bun.position.copy(rest);
       bun.scale.setScalar(1);
       hud.pulse('horn', false);

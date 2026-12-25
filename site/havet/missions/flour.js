@@ -1,4 +1,5 @@
 import { FLOUR, GOALS } from '../game/lines.js';
+import { smooth } from '../sea/easing.js';
 import { strengthAt } from '../sea/waves.js';
 import { buildAfloat } from '../models/afloat/index.js';
 
@@ -7,8 +8,6 @@ const ENOUGH = 4;
 const SOGGY = 80;
 const BROADSIDE = 0.62;
 const GRACE = 4;
-
-const smooth = share => share * share * (3 - 2 * share);
 
 export default (voyage, desk) => {
   const { ocean, radio, sound, drift, roller, places } = voyage,
@@ -21,7 +20,7 @@ export default (voyage, desk) => {
       model.group.scale.setScalar(SIZE);
       model.group.visible = false;
       boat.group.add(model.group);
-      return { i, spot, model, state: 'land', age: -0.3 - i * 0.26, slide: 0, side: 1 };
+      return { i, spot, model, state: 'coming', age: -0.3 - i * 0.26, slide: 0, side: 1 };
     });
   let load = 0,
     lost = 0,
@@ -32,10 +31,11 @@ export default (voyage, desk) => {
     over = false,
     ending = null;
 
-  const aboard = () => sacks.filter(sack => sack.state === 'dæk');
+  const aboard = () => sacks.filter(sack => sack.state === 'aboard');
   const grip = () => 0.235 + easy * 0.045 + (spots.length - aboard().length) * 0.03;
   const afloat = () => drift.things.filter(thing => thing.kind === 'saek');
-  const count = () => sacks.filter(sack => ['dæk', 'land', 'hop'].includes(sack.state)).length;
+  const count = () =>
+    sacks.filter(sack => ['aboard', 'coming', 'fished'].includes(sack.state)).length;
   const name = () => {
     const { x, z, heading } = harbour.dock;
     desk.task(GOALS.flour.short(count()), { x, z, heading, how: GOALS.flour.how, to: 'havn' });
@@ -44,7 +44,7 @@ export default (voyage, desk) => {
   const spill = side => {
     const sack = aboard().sort((a, b) => b.spot.y - a.spot.y || b.i - a.i)[0];
     if (!sack) return;
-    sack.state = 'vand';
+    sack.state = 'afloat';
     sack.model.group.visible = false;
     load = 0;
     grace = GRACE;
@@ -83,6 +83,89 @@ export default (voyage, desk) => {
     desk.fail(again);
   };
 
+  const swingAboard = (sack, dt) => {
+    const { spot, model } = sack;
+    sack.age += dt / 0.55;
+    model.group.visible = sack.age > 0;
+    const share = smooth(Math.min(1, Math.max(0, sack.age))),
+      high = sack.state === 'fished' ? 1.2 : 2.4;
+    model.group.position.set(
+      spot.x - (1 - share) * 3.4,
+      spot.y + (1 - share) * 1.1 + Math.sin(share * Math.PI) * high,
+      spot.z,
+    );
+    if (sack.age < 1) return;
+    sack.state = 'aboard';
+    sound.play('stoed');
+  };
+
+  const slideOnDeck = (sack, dt) => {
+    const { spot, model } = sack,
+      top = aboard().every(other => other.spot.y <= spot.y),
+      shake = top && load > 0.45 ? Math.sin(ocean.time * 23) * 0.03 * load : 0;
+    sack.slide += ((top ? load * sack.side * 0.34 : 0) - sack.slide) * Math.min(1, dt * 8);
+    model.group.position.set(spot.x + sack.slide + shake, spot.y, spot.z);
+    model.group.rotation.z = -sack.slide * 0.8;
+  };
+
+  const moveSack = (sack, dt) => {
+    if (sack.state === 'coming' || sack.state === 'fished') swingAboard(sack, dt);
+    else if (sack.state === 'aboard') slideOnDeck(sack, dt);
+  };
+
+  const unload = dt => {
+    ending.age += dt;
+    const due = Math.floor(ending.age / 0.24);
+    if (due > ending.sent) {
+      ending.sent = due;
+      const sack = aboard().sort((a, b) => b.spot.y - a.spot.y)[0];
+      if (sack) {
+        sack.state = 'delivered';
+        sack.model.group.visible = false;
+        sound.play('hjul');
+      }
+    }
+    if (ending.age < ending.count * 0.24 + 0.7) return;
+    const perfect = lost === 0 && ending.count === spots.length;
+    ending = null;
+    voyage.scene(false);
+    desk.win({ perfect });
+  };
+
+  const strainLoad = dt => {
+    grace -= dt;
+    const strain = grace > 0 ? 0 : Math.abs(at.roll) - grip();
+    sacks.forEach(sack => (sack.side = at.roll > 0 ? -1 : 1));
+    const before = load;
+    load = Math.max(0, load + (strain > 0 ? strain * 9 : -0.55) * dt);
+    if (load > 0.5 && before <= 0.5) sound.play('reb');
+    if (load > 1) spill(at.roll > 0 ? -1 : 1);
+  };
+
+  const callRoller = dt => {
+    if (strengthAt(at.x, at.z) > 0.85 && at.speed > 4 && !roller.live) next -= dt;
+    if (next > 0) return;
+    next = 7.5 + Math.random() * 3.5 + easy * 3;
+    const side = Math.random() < 0.5 ? -1 : 1;
+    roller.send({
+      from: side * (0.95 + Math.random() * 0.55),
+      pace: 8.4 - easy * 0.9,
+      onHit: onRoller,
+    });
+    if (!warned || easy > 0) radio.say(FLOUR.big, { urgent: true });
+    warned = true;
+    sound.play('skib', { away: 60 });
+  };
+
+  const soak = dt => {
+    for (const thing of afloat()) {
+      thing.wet += dt;
+      if (thing.wet <= SOGGY + easy * 40) continue;
+      drift.remove(thing);
+      thing.sack.state = 'dough';
+    }
+  };
+
   name();
   radio.say(FLOUR.how);
 
@@ -96,7 +179,7 @@ export default (voyage, desk) => {
     },
     pick(kind, thing) {
       if (kind !== 'saek') return;
-      thing.sack.state = 'hop';
+      thing.sack.state = 'fished';
       thing.sack.age = 0.7;
       grace = GRACE;
       sound.play('reb');
@@ -121,83 +204,16 @@ export default (voyage, desk) => {
       return true;
     },
     update(dt) {
-      for (const sack of sacks) {
-        const { group } = sack.model,
-          { spot } = sack;
-        if (sack.state === 'land' || sack.state === 'hop') {
-          sack.age += dt / 0.55;
-          group.visible = sack.age > 0;
-          const share = smooth(Math.min(1, Math.max(0, sack.age))),
-            high = sack.state === 'hop' ? 1.2 : 2.4;
-          group.position.set(
-            spot.x - (1 - share) * 3.4,
-            spot.y + (1 - share) * 1.1 + Math.sin(share * Math.PI) * high,
-            spot.z,
-          );
-          if (sack.age >= 1) {
-            sack.state = 'dæk';
-            sound.play('stoed');
-          }
-        } else if (sack.state === 'dæk') {
-          const top = aboard().every(other => other.spot.y <= spot.y),
-            shake = top && load > 0.45 ? Math.sin(ocean.time * 23) * 0.03 * load : 0;
-          sack.slide += ((top ? load * sack.side * 0.34 : 0) - sack.slide) * Math.min(1, dt * 8);
-          group.position.set(spot.x + sack.slide + shake, spot.y, spot.z);
-          group.rotation.z = -sack.slide * 0.8;
-        }
-      }
-
+      for (const sack of sacks) moveSack(sack, dt);
       if (ending) {
-        ending.age += dt;
-        const due = Math.floor(ending.age / 0.24);
-        if (due > ending.sent) {
-          ending.sent = due;
-          const sack = aboard().sort((a, b) => b.spot.y - a.spot.y)[0];
-          if (sack) {
-            sack.state = 'leveret';
-            sack.model.group.visible = false;
-            sound.play('hjul');
-          }
-        }
-        if (ending.age < ending.count * 0.24 + 0.7) return;
-        const perfect = lost === 0 && ending.count === spots.length;
-        ending = null;
-        voyage.scene(false);
-        desk.win({ perfect });
+        unload(dt);
         return;
       }
-
-      if (over || sacks.some(sack => sack.state === 'land')) return;
-      grace -= dt;
-      const strain = grace > 0 ? 0 : Math.abs(at.roll) - grip();
-      sacks.forEach(sack => (sack.side = at.roll > 0 ? -1 : 1));
-      const before = load;
-      load = Math.max(0, load + (strain > 0 ? strain * 9 : -0.55) * dt);
-      if (load > 0.5 && before <= 0.5) sound.play('reb');
-      if (load > 1) spill(at.roll > 0 ? -1 : 1);
-
-      if (strengthAt(at.x, at.z) > 0.85 && at.speed > 4 && !roller.live) next -= dt;
-      if (next <= 0) {
-        next = 7.5 + Math.random() * 3.5 + easy * 3;
-        const side = Math.random() < 0.5 ? -1 : 1;
-        roller.send({
-          from: side * (0.95 + Math.random() * 0.55),
-          pace: 8.4 - easy * 0.9,
-          onHit: onRoller,
-        });
-        if (!warned || easy > 0) radio.say(FLOUR.big, { urgent: true });
-        warned = true;
-        sound.play('skib', { away: 60 });
-      }
-
-      for (const thing of afloat()) {
-        thing.wet += dt;
-        if (thing.wet > SOGGY + easy * 40) {
-          drift.remove(thing);
-          thing.sack.state = 'dej';
-        }
-      }
-      if (sacks.filter(sack => sack.state === 'dej').length > spots.length - ENOUGH) giveUp();
+      if (over || sacks.some(sack => sack.state === 'coming')) return;
+      strainLoad(dt);
+      callRoller(dt);
+      soak(dt);
+      if (sacks.filter(sack => sack.state === 'dough').length > spots.length - ENOUGH) giveUp();
     },
     stop() {
       over = true;

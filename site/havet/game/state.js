@@ -63,35 +63,41 @@ const bestOf = value => {
   return ms ? { ms, ghost } : null;
 };
 
+const foundOf = value =>
+  listOf([...fresh().found, ...(Array.isArray(value) ? value : [])], PLACE_IDS);
+
+const bottlesOf = value => ({
+  day: text(value?.day, DAY),
+  taken: listOf(value?.taken, [0, 1, 2, 3, 4]),
+});
+
+const freightOf = value => ({
+  day: text(value?.day, DAY),
+  step: text(value?.step, /^(om-bord|leveret)$/),
+});
+
+const toldOf = value => {
+  if (!Array.isArray(value)) return [];
+  const keys = value.filter(key => typeof key === 'string' && /^[a-z0-9-]{1,40}$/.test(key));
+  return [...new Set(keys)].slice(-200);
+};
+
 const clean = value => {
-  const plain = fresh();
-  if (!value || typeof value !== 'object') return plain;
+  if (!value || typeof value !== 'object') return fresh();
   const owned = listOf(value.owned, GOOD_IDS);
   return {
     trips: count(value.trips, 99999),
     met: Boolean(value.met),
-    found: listOf([...plain.found, ...(Array.isArray(value.found) ? value.found : [])], PLACE_IDS),
+    found: foundOf(value.found),
     glimpsed: listOf(value.glimpsed, PLACE_IDS),
     done: doneOf(value.done),
     animals: listOf(value.animals, ANIMAL_IDS),
     owned,
     wear: wearOf(value.wear, owned),
     best: bestOf(value.best),
-    bottles: {
-      day: text(value.bottles?.day, DAY),
-      taken: listOf(value.bottles?.taken, [0, 1, 2, 3, 4]),
-    },
-    freight: {
-      day: text(value.freight?.day, DAY),
-      step: text(value.freight?.step, /^(om-bord|leveret)$/),
-    },
-    told: Array.isArray(value.told)
-      ? [
-          ...new Set(
-            value.told.filter(key => typeof key === 'string' && /^[a-z0-9-]{1,40}$/.test(key)),
-          ),
-        ].slice(-200)
-      : [],
+    bottles: bottlesOf(value.bottles),
+    freight: freightOf(value.freight),
+    told: toldOf(value.told),
     calm: Boolean(value.calm),
   };
 };
@@ -158,14 +164,16 @@ export const findPlace = id => {
   return REWARDS.place;
 };
 
-export const finishMission = (id, { perfect = false, helped = false } = {}) => {
+const entryOf = (before, { perfect = false, helped = false }) => ({
+  perfect: Boolean(before?.perfect || perfect),
+  helped: Boolean(before ? before.helped && helped : helped),
+  day: before?.day || dayKey(),
+});
+
+export const finishMission = (id, how = {}) => {
   if (!MISSIONS.includes(id)) return { first: false, cheese: 0, hat: null };
   const before = state.done[id],
-    entry = {
-      perfect: Boolean(before?.perfect || perfect),
-      helped: Boolean(before ? before.helped && helped : helped),
-      day: before?.day || dayKey(),
-    };
+    entry = entryOf(before, how);
   save({ done: { ...state.done, [id]: entry } }, 'mission');
   if (before) return { first: false, cheese: 0, hat: null };
   const cheese = REWARDS.mission[id],

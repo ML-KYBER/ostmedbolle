@@ -1,11 +1,12 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { ease, smooth } from './easing.js';
 import { angleTo } from './motion.js';
 
-const ease = (dt, time) => 1 - Math.exp(-dt / time);
-const lerp = THREE.MathUtils.lerp;
-const radians = THREE.MathUtils.degToRad;
+const { clamp, degToRad: radians, lerp } = THREE.MathUtils;
 
 export const LENS = { flat: 8.5, wide: 46, tall: 60, glass: 15 };
+
+const zoom = (from, to, share) => Math.exp(lerp(Math.log(from), Math.log(to), share));
 
 export const createView = camera => {
   const eye = new THREE.Vector3(),
@@ -13,6 +14,7 @@ export const createView = camera => {
     glass = { on: 0, wanted: false, yaw: 0, pitch: 0 },
     free = { yaw: 0, wanted: 0, rest: 0 },
     middle = { x: 0, z: 0 },
+    spot = new THREE.Vector3(),
     shot = {
       on: 0,
       wanted: false,
@@ -29,14 +31,17 @@ export const createView = camera => {
     calm = false;
 
   const tall = () => camera.aspect < 0.8;
-  const low = () => camera.aspect > 1.9;
+  const eyeHeight = upright => {
+    if (upright) return 5.1;
+    return camera.aspect > 1.9 ? 3.5 : 3.9;
+  };
 
   const chase = (boat, share) => {
     const upright = tall(),
       wide = upright ? LENS.tall : LENS.wide,
       back = (upright ? 9.6 : 8.4) + (calm ? 0.8 : 0) + boost * 0.9,
-      up = upright ? 5.1 : low() ? 3.5 : 3.9,
-      lens = Math.exp(lerp(Math.log(LENS.flat), Math.log(wide), share)),
+      up = eyeHeight(upright),
+      lens = zoom(LENS.flat, wide, share),
       half = lerp(upright ? 5.3 : 4.5, back * Math.tan(radians(wide / 2)), share),
       reach = half / Math.tan(radians(lens / 2)),
       side = ((1 - share) * Math.PI) / 2,
@@ -57,6 +62,24 @@ export const createView = camera => {
       boat.z + fz * ahead,
     );
     return lens;
+  };
+
+  const throughGlass = (boat, lens) => {
+    const share = smooth(glass.on),
+      flat = Math.cos(glass.pitch),
+      fx = -Math.sin(glass.yaw) * flat,
+      fz = -Math.cos(glass.yaw) * flat,
+      y = 2.5 + height;
+    eye.lerp(spot.set(boat.x + fx * 1.2, y, boat.z + fz * 1.2), share);
+    spot.set(boat.x + fx * 60, y + Math.sin(glass.pitch) * 60, boat.z + fz * 60);
+    aim.lerp(spot, share);
+    return zoom(lens, tall() ? 19 : LENS.glass, share);
+  };
+
+  const towardsShot = lens => {
+    eye.lerp(shot.eye, shot.on);
+    aim.lerp(shot.aim, shot.on);
+    return zoom(lens, shot.lens * (tall() ? 1.3 : 1), shot.on);
   };
 
   return {
@@ -97,7 +120,7 @@ export const createView = camera => {
       shot.pace = next.pace ?? 0.6;
     },
     turnFree(by) {
-      free.wanted = THREE.MathUtils.clamp(free.wanted + by, -2.9, 2.9);
+      free.wanted = clamp(free.wanted + by, -2.9, 2.9);
       free.rest = 2.6;
     },
     lookThrough(on, yaw) {
@@ -108,7 +131,7 @@ export const createView = camera => {
     },
     aimGlass(yaw, pitch) {
       glass.yaw += yaw;
-      glass.pitch = THREE.MathUtils.clamp(glass.pitch + pitch, -0.3, 0.75);
+      glass.pitch = clamp(glass.pitch + pitch, -0.3, 0.75);
     },
     update(dt, boat) {
       middle.x = boat.x;
@@ -123,25 +146,9 @@ export const createView = camera => {
       glass.on += ((glass.wanted ? 1 : 0) - glass.on) * ease(dt, 0.12);
 
       let lens = chase(boat, swing);
-      if (glass.on > 0.004) {
-        const share = glass.on * glass.on * (3 - 2 * glass.on),
-          cos = Math.cos(glass.pitch),
-          gx = -Math.sin(glass.yaw) * cos,
-          gz = -Math.cos(glass.yaw) * cos,
-          y = 2.5 + height;
-        eye.lerp(new THREE.Vector3(boat.x + gx * 1.2, y, boat.z + gz * 1.2), share);
-        aim.lerp(
-          new THREE.Vector3(boat.x + gx * 60, y + Math.sin(glass.pitch) * 60, boat.z + gz * 60),
-          share,
-        );
-        lens = Math.exp(lerp(Math.log(lens), Math.log(tall() ? 19 : LENS.glass), share));
-      }
+      if (glass.on > 0.004) lens = throughGlass(boat, lens);
       shot.on += ((shot.wanted ? 1 : 0) - shot.on) * ease(dt, shot.pace);
-      if (shot.on > 0.002) {
-        eye.lerp(shot.eye, shot.on);
-        aim.lerp(shot.aim, shot.on);
-        lens = Math.exp(lerp(Math.log(lens), Math.log(shot.lens * (tall() ? 1.3 : 1)), shot.on));
-      }
+      if (shot.on > 0.002) lens = towardsShot(lens);
       if (Math.abs(camera.fov - lens) > 0.001) {
         camera.fov = lens;
         camera.updateProjectionMatrix();

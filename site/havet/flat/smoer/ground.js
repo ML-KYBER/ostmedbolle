@@ -26,6 +26,8 @@ const NIGHT = {
 const DRIP = `M${LIP - 3} ${heightAt(LIP) + 1}H${LIP}C${LIP + 14} ${heightAt(LIP)} ${LIP + 18} ${heightAt(LIP) + 16} ${LIP + 17} ${heightAt(LIP) + 40}V${heightAt(LIP) + 128}Q${LIP + 8} ${heightAt(LIP) + 148} ${LIP - 1} ${heightAt(LIP) + 128}V${heightAt(LIP) + 90}`;
 const DROPS = HILLS.slice(1, -1).filter((hill, index) => HILLS[index + 2][1] > hill[1] + 60);
 
+const SIGNS = [390, 6620, 10420];
+
 const crumbTile = colors =>
   bake(360, 360, 1, ctx => {
     ctx.fillStyle = colors.rye;
@@ -49,19 +51,9 @@ const plant = (ctx, x, index, time) => {
     sway = Math.sin(time * 1.6 + index) * 3;
   at(ctx, x, y, { turn: lean, sx: 0.8 + chance(index) * 0.4 }, () => {
     if (kind < 0.56) {
-      paint(
-        ctx,
-        `M-9 4Q-13-20 ${-20 + sway}-34M0 4Q0-26 ${3 + sway}-48M8 4Q12-18 ${20 + sway}-28`,
-        null,
-        7.5,
-      );
-      paint(
-        ctx,
-        `M-9 4Q-13-20 ${-20 + sway}-34M0 4Q0-26 ${3 + sway}-48M8 4Q12-18 ${20 + sway}-28`,
-        null,
-        3,
-        '#5fa873',
-      );
+      const stems = `M-9 4Q-13-20 ${-20 + sway}-34M0 4Q0-26 ${3 + sway}-48M8 4Q12-18 ${20 + sway}-28`;
+      paint(ctx, stems, null, 7.5);
+      paint(ctx, stems, null, 3, '#5fa873');
     } else if (kind < 0.76) {
       paint(ctx, 'M0-28Q-12-44-22-42M0-28Q2-46 10-52', null, 7);
       paint(ctx, 'M0-28Q-12-44-22-42M0-28Q2-46 10-52', null, 2.6, '#8fcf9a');
@@ -76,6 +68,15 @@ const plant = (ctx, x, index, time) => {
       dot(ctx, -4, -14, 2.4, 2, '#d9a066');
     }
   });
+};
+
+const plants = (ctx, from, to, time) => {
+  const [bridgeFrom, bridgeTo] = BRIDGE;
+  for (let i = Math.floor(from / 170); i < to / 170; i++) {
+    const x = i * 170 + chance(i) * 110,
+      onBridge = x >= bridgeFrom - 170 && x <= bridgeTo + 140;
+    if (chance(i + 0.5) < 0.62 && !onBridge && x < LIP - 60) plant(ctx, x, i, time);
+  }
 };
 
 const knife = (ctx, time) => {
@@ -203,8 +204,8 @@ export const createGround = (night, signs) => {
     ctx.lineWidth = 3;
     ctx.strokeStyle = INK;
     ctx.stroke();
-    waves(ctx, a + 30, b - 70, level + 44, time, '#b9d9ea', 4, 130);
-    waves(ctx, a + 60, b - 70, level + 110, -time, '#b9d9ea', 4, 170);
+    waves(ctx, a + 30, b - 70, level + 44, time, { color: '#b9d9ea', width: 4, gap: 130 });
+    waves(ctx, a + 60, b - 70, level + 110, -time, { color: '#b9d9ea', width: 4, gap: 170 });
   };
 
   return {
@@ -214,9 +215,9 @@ export const createGround = (night, signs) => {
       ctx.fillRect(LIP - 20, SEA, right - LIP + 40, bottom - SEA);
       ctx.fillStyle = colors.sea[1];
       ctx.fillRect(LIP - 20, SEA + 90, right - LIP + 40, bottom - SEA);
-      waves(ctx, LIP, right, SEA + 2, time, colors.sea[2], 4, 120);
-      waves(ctx, LIP, right, SEA + 48, -time, colors.sea[2], 3, 190);
-      waves(ctx, LIP, right, SEA + 130, time, colors.sea[0], 3, 230);
+      waves(ctx, LIP, right, SEA + 2, time, { color: colors.sea[2], width: 4, gap: 120 });
+      waves(ctx, LIP, right, SEA + 48, -time, { color: colors.sea[2], gap: 190 });
+      waves(ctx, LIP, right, SEA + 130, time, { color: colors.sea[0], gap: 230 });
     },
     draw: (ctx, { left, top, width, height }, time, { pop, help, hold }) => {
       pattern ??= ctx.createPattern(tile, 'repeat');
@@ -224,23 +225,12 @@ export const createGround = (night, signs) => {
         to = Math.min(LIP, left + width + STEP * 2),
         bottom = top + height + 30,
         [a, b] = BRIDGE;
-      for (let i = Math.floor(from / 170); i < to / 170; i++) {
-        const x = i * 170 + chance(i) * 110;
-        if (chance(i + 0.5) < 0.62 && (x < a - 170 || x > b + 140) && x < LIP - 60)
-          plant(ctx, x, i, time);
-      }
-      [
-        [390, signs[0]],
-        [6620, signs[1]],
-        [10420, signs[2]],
-      ].forEach(([x, text]) => {
+      plants(ctx, from, to, time);
+      for (const [i, x] of SIGNS.entries())
         if (x > from - 200 && x < to + 200)
-          sign(ctx, x, heightAt(x) + 6, text, { size: 30, pole: 74, turn: -0.03 });
-      });
+          sign(ctx, x, heightAt(x) + 6, signs[i], { size: 30, pole: 74, turn: -0.03 });
       if (to > TOASTER - 100 && from < TOASTER + 400) toaster(ctx, pop, time);
-      if (to > a && from < b) {
-        gorge(ctx, a, b, bottom, time);
-      }
+      if (to > a && from < b) gorge(ctx, a, b, bottom, time);
       if (from < a) slab(ctx, from, Math.min(a, to), bottom);
       if (to > b) slab(ctx, Math.max(b, from), to, bottom);
       if (left + width > LIP) paint(ctx, DRIP, colors.butter, 3);

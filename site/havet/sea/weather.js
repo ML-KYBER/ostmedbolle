@@ -1,17 +1,15 @@
 import * as THREE from '../../assets/three/three.module.min.js';
 import { symbolImage } from '../game/art.js';
+import { distance } from '../game/places.js';
 import { isDone, owns } from '../game/state.js';
 import { card } from '../models/kit.js';
+import { ease, smoothstep } from './easing.js';
+import { createFogBank, plainImage } from './fog-bank.js';
 
 const CLEAR = { near: 150, far: 640 };
 const FOG = { inner: 60, outer: 96, near: 5, far: 34, lamp: 46, hidden: 86 };
 const STORM = { inner: 58, outer: 135 };
 const DROPS = 220;
-
-const smooth = (from, to, value) => {
-  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-};
 
 const createRain = () => {
   const spots = [],
@@ -79,18 +77,6 @@ const rainbowImage = () => {
   return canvas;
 };
 
-const plainImage = image => {
-  const canvas = document.createElement('canvas'),
-    pen = canvas.getContext('2d');
-  canvas.width = image.width;
-  canvas.height = image.height;
-  pen.drawImage(image, 0, 0);
-  pen.globalCompositeOperation = 'source-in';
-  pen.fillStyle = '#fffdf6';
-  pen.fillRect(0, 0, canvas.width, canvas.height);
-  return canvas;
-};
-
 const between = (from, to, share) => from * (to / from) ** share;
 
 export const createWeather = async ({ ocean, sound, still }) => {
@@ -98,9 +84,8 @@ export const createWeather = async ({ ocean, sound, still }) => {
     storm = places.get('storm'),
     fog = places.get('seks'),
     { rain, uniforms } = createRain(),
-    puffs = [],
     image = await symbolImage('gade', 'sky-1', 2),
-    plain = plainImage(image),
+    veil = plainImage(image),
     bow = card(rainbowImage(), 330, 170);
   let shower = 0,
     arc = 0,
@@ -112,17 +97,24 @@ export const createWeather = async ({ ocean, sound, still }) => {
   bow.material.fog = false;
   bow.visible = false;
 
-  for (let i = 0; i < 20; i++) {
-    const turn = (i / 20) * Math.PI * 2 + (i % 2) * 0.1,
-      away = i % 2 ? 66 : 53,
-      width = 44 + (i % 3) * 9,
-      tall = width * (i % 2 ? 0.46 : 0.6),
-      puff = card(image, width, tall, { lift: -4 }),
-      veil = card(plain, width, tall, { lift: -4 });
-    puff.renderOrder = veil.renderOrder = 4;
-    scene.add(puff, veil);
-    puffs.push({ puff, veil, turn, away });
-  }
+  const bank = createFogBank({ ocean, place: fog, image, veil });
+
+  const hangBow = at => {
+    const turn = Math.atan2(-0.45, 0.9) + Math.PI;
+    bow.position.set(at.x - Math.sin(turn) * 520, -8, at.z - Math.cos(turn) * 520);
+    bow.rotation.y = turn;
+    bow.material.opacity = smoothstep(0, 4, arc) * (1 - smoothstep(22, 26, arc)) * (1 - grey);
+  };
+
+  const thunder = (dt, away) => {
+    bolt -= dt;
+    if (bolt >= 0) return;
+    bolt = 5 + Math.random() * 6;
+    const which = Math.random() < 0.5 ? 0 : 1;
+    storm.parts.bolt?.(which, true);
+    setTimeout(() => storm.parts.bolt?.(which, false), still ? 500 : 230);
+    setTimeout(() => sound.play('torden', { away }), 350 + away * 3);
+  };
 
   return {
     get grey() {
@@ -139,17 +131,17 @@ export const createWeather = async ({ ocean, sound, still }) => {
     },
     update(dt, time) {
       const at = ocean.at,
-        toStorm = Math.hypot(at.x - storm.x, at.z - storm.z),
-        toFog = Math.hypot(at.x - fog.x, at.z - fog.z),
+        toStorm = distance(at, storm),
+        toFog = distance(at, fog),
         calm = storm.live.calm ?? 0,
-        rough = (1 - smooth(STORM.inner, STORM.outer, toStorm)) * (1 - calm),
-        thick = (1 - smooth(FOG.inner, FOG.outer, toFog)) * (1 - lifted);
+        rough = (1 - smoothstep(STORM.inner, STORM.outer, toStorm)) * (1 - calm),
+        thick = (1 - smoothstep(FOG.inner, FOG.outer, toFog)) * (1 - lifted);
       shower = Math.max(0, shower - dt);
       if (shower > 0 && shower <= dt * 2) arc = 26;
       arc = Math.max(0, arc - dt);
-      const wet = Math.max(rough, smooth(0, 2.5, shower) * 0.55);
-      grey += (Math.max(rough, wet * 0.75) - grey) * (1 - Math.exp(-dt / 0.8));
-      mist += (thick - mist) * (1 - Math.exp(-dt / 0.6));
+      const wet = Math.max(rough, smoothstep(0, 2.5, shower) * 0.55);
+      grey += (Math.max(rough, wet * 0.75) - grey) * ease(dt, 0.8);
+      mist += (thick - mist) * ease(dt, 0.6);
 
       const lamp = owns('lanterne') ? FOG.lamp : FOG.far;
       sky.setWeather(grey, mist);
@@ -164,40 +156,9 @@ export const createWeather = async ({ ocean, sound, still }) => {
       uniforms.uCentre.value.set(at.x, 0, at.z);
 
       bow.visible = arc > 0;
-      if (arc > 0) {
-        const turn = Math.atan2(-0.45, 0.9) + Math.PI;
-        bow.position.set(at.x - Math.sin(turn) * 520, -8, at.z - Math.cos(turn) * 520);
-        bow.rotation.y = turn;
-        bow.material.opacity = smooth(0, 4, arc) * (1 - smooth(22, 26, arc)) * (1 - grey);
-      }
-
-      const drawn = smooth(FOG.outer - 4, FOG.outer + 26, toFog),
-        thin = (1 - drawn) * (1 - smooth(0.6, 1, mist) * 0.72);
-      for (const { puff, veil, turn, away } of puffs) {
-        const spin = turn + time * 0.004,
-          out = away * (1 + lifted * 1.7);
-        puff.position.x = fog.x + Math.cos(spin) * out;
-        puff.position.z = fog.z + Math.sin(spin) * out;
-        puff.rotation.y = Math.atan2(at.x - puff.position.x, at.z - puff.position.z);
-        veil.position.copy(puff.position);
-        veil.rotation.y = puff.rotation.y;
-        const near = Math.hypot(at.x - puff.position.x, at.z - puff.position.z);
-        puff.material.opacity = drawn * (1 - lifted);
-        veil.material.opacity = smooth(8, 34, near) * thin * (1 - lifted);
-        puff.visible = puff.material.opacity > 0.01;
-        veil.visible = veil.material.opacity > 0.01;
-      }
-
-      if (rough > 0.15 && !isDone('storm')) {
-        bolt -= dt;
-        if (bolt < 0) {
-          bolt = 5 + Math.random() * 6;
-          const which = Math.random() < 0.5 ? 0 : 1;
-          storm.parts.bolt?.(which, true);
-          setTimeout(() => storm.parts.bolt?.(which, false), still ? 500 : 230);
-          setTimeout(() => sound.play('torden', { away: toStorm }), 350 + toStorm * 3);
-        }
-      }
+      if (arc > 0) hangBow(at);
+      bank.update(time, { away: toFog, outer: FOG.outer, mist, lifted });
+      if (rough > 0.15 && !isDone('storm')) thunder(dt, toStorm);
       sound.loop('regn', wet * 0.9);
       sound.loop('vind', Math.max(rough, 0.18 + at.pace * 0.2) * (1 - mist * 0.7));
       sound.loop('taage', mist);

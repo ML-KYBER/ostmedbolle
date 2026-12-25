@@ -85,7 +85,6 @@ export const createStage = ({ canvas, onLost, onBack }) => {
     camera,
     phone,
     size: () => ({ width, height }),
-    ratio,
     setNight: lights.setNight,
     start(next) {
       tick = next;
@@ -98,6 +97,5 @@ export const createStage = ({ canvas, onLost, onBack }) => {
       frame = 0;
     },
     draw: () => renderer.render(scene, camera),
-    compile: () => renderer.compile(scene, camera),
   };
 };

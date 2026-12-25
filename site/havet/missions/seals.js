@@ -1,4 +1,5 @@
 import { SEALS, TASK } from '../game/lines.js';
+import { ease } from '../sea/easing.js';
 
 const RANGE = 32;
 const STARTLE = 0.45;
@@ -68,8 +69,8 @@ export default (voyage, desk) => {
     },
     update(dt) {
       const loud = 5 + Math.abs(at.speed) * (3.1 - desk.easy() * 0.5);
-      noise += (loud - noise) * (1 - Math.exp(-dt / (loud > noise ? 0.22 : 0.5)));
-      show += ((taken.size < PHOTOS ? 1 : 0) - show) * (1 - Math.exp(-dt / 0.6));
+      noise += (loud - noise) * ease(dt, loud > noise ? 0.22 : 0.5);
+      show += ((taken.size < PHOTOS ? 1 : 0) - show) * ease(dt, 0.6);
       hush.set(at.x, at.z, noise, show * 0.9);
       rest -= dt;
       for (const one of ready()) {

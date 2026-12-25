@@ -2,62 +2,38 @@ import { RADIO, STEER } from '../game/lines.js';
 import { isDone, isTold, tell } from '../game/state.js';
 
 export const createStory = ({ radio, hud, used }) => {
-  let time = 0,
-    moved = 0,
-    lit = 0;
-  const once = (key, run) => {
-      if (isTold(key)) return false;
-      tell(key);
-      run();
-      return true;
-    },
+  const now = { time: 0, moved: 0, lit: 0, animal: null },
     coarse = matchMedia('(pointer: coarse)').matches;
+
+  const cues = [
+    { key: 'radio-foerst', line: RADIO.first, due: () => now.time > 0.8 },
+    { key: 'styr', line: coarse ? STEER.touch : STEER.mouse, due: () => now.time > 1.2 },
+    { key: 'mod-fyr', line: RADIO.toFyr, due: () => now.moved > 55 && !isDone('fyr') },
+    { key: 'kig', line: STEER.look, due: () => now.animal && now.moved > 90, pulse: 'kikkert' },
+    { key: 'horn', line: STEER.horn, due: () => now.time > 45 && !used.horn, pulse: 'horn' },
+    { key: 'skibe', line: RADIO.ships, due: () => now.lit > 14 },
+    { key: 'kort', line: STEER.chart, due: () => now.lit > 26, pulse: 'kort' },
+    { key: 'smoer', line: RADIO.butter, due: () => isDone('smoer') && now.time > 6 },
+  ];
 
   return {
     start() {
-      time = moved = 0;
+      now.time = now.moved = 0;
       if (!isTold('styr')) hud.teach(coarse ? 'finger' : 'taster');
     },
-    lost() {
-      hud.teach(null);
-    },
     update(dt, { speed, animal, free }) {
-      time += dt;
-      moved += Math.abs(speed) * dt;
-      if (moved > 26 && isTold('styr')) hud.teach(null);
-      if (isDone('fyr')) lit += dt;
+      now.time += dt;
+      now.moved += Math.abs(speed) * dt;
+      now.animal = animal;
+      if (now.moved > 26 && isTold('styr')) hud.teach(null);
+      if (isDone('fyr')) now.lit += dt;
       if (radio.talking || !free) return;
-      if (time > 0.8 && once('radio-foerst', () => radio.say(RADIO.first))) return;
-      if (time > 1.2 && once('styr', () => radio.say(coarse ? STEER.touch : STEER.mouse))) return;
-      if (moved > 55 && !isDone('fyr') && once('mod-fyr', () => radio.say(RADIO.toFyr))) return;
-      if (
-        animal &&
-        moved > 90 &&
-        once('kig', () => {
-          radio.say(STEER.look);
-          hud.pulse('kikkert', true);
-        })
-      )
+      for (const { key, line, due, pulse } of cues) {
+        if (!due() || !tell(key)) continue;
+        radio.say(line);
+        if (pulse) hud.pulse(pulse, true);
         return;
-      if (
-        time > 45 &&
-        !used.horn &&
-        once('horn', () => {
-          radio.say(STEER.horn);
-          hud.pulse('horn', true);
-        })
-      )
-        return;
-      if (lit > 14 && once('skibe', () => radio.say(RADIO.ships))) return;
-      if (
-        lit > 26 &&
-        once('kort', () => {
-          radio.say(STEER.chart);
-          hud.pulse('kort', true);
-        })
-      )
-        return;
-      if (isDone('smoer') && time > 6) once('smoer', () => radio.say(RADIO.butter));
+      }
     },
   };
 };
