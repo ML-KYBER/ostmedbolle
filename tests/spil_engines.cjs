@@ -2,7 +2,7 @@ const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { chromium, webkit, firefox } = require('playwright');
+const { chromium, webkit, firefox } = require('./silent.cjs');
 
 const root = path.join(__dirname, '..');
 const port = 8000 + Math.floor(Math.random() * 900);
@@ -25,13 +25,11 @@ const fixtureFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'spil-')), '
       ['webkit', webkit],
       ['firefox', firefox],
     ]) {
-      let browser;
-      try {
-        browser = await engine.launch();
-      } catch {
+      if (!fs.existsSync(engine.executablePath())) {
         console.log(`${name}: not installed, skipped`);
         continue;
       }
+      const browser = await engine.launch();
       const page = await browser.newPage();
       await page.goto(`http://127.0.0.1:${port}/robots.txt`);
       const results = await page.evaluate(async list => {

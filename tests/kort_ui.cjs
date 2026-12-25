@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const BASE = process.argv[2] || 'http://127.0.0.1:8791';
 let ok = 0, fail = 0;
 const check = (name, passed, info = '') => { if (passed) ok++; else { fail++; console.log('FAIL', name, info); } };
@@ -35,6 +35,13 @@ const check = (name, passed, info = '') => { if (passed) ok++; else { fail++; co
     const searched = await rows.count();
     check(label + ' search narrows', searched > 0 && searched < total, searched);
     check(label + ' search count text', /\d+ steder?$/.test(await content.locator('.antal').textContent()));
+    const firstFound = await rows.first().locator('b').textContent();
+    await content.locator('.soeg input').press('Enter');
+    await page.waitForSelector('#sted .kort h2', { state: 'attached' });
+    await page.waitForTimeout(900);
+    check(label + ' Enter in the search opens the first and leaves it open', (await content.locator('.kort h2').textContent().catch(() => '')) === firstFound && await sheet.evaluate(s => s.classList.contains('ind')));
+    await content.locator('.tilbage', { hasText: 'Liste' }).click();
+    await page.waitForSelector('#sted.ind .soeg input');
     await content.locator('.soeg input').fill('');
     await content.locator('.chip', { hasText: 'Score 5+' }).click();
     await page.waitForTimeout(200);
@@ -155,10 +162,10 @@ const check = (name, passed, info = '') => { if (passed) ok++; else { fail++; co
     const moreButton = page.locator(phone ? '#merek-mobil' : '#merek');
     await moreButton.click();
     await page.waitForSelector('#sted .mere-menu');
-    check(label + ' Udforsk lists fifteen cards', (await content.locator('.mere-kort .quiz-ind').count()) === 15);
+    check(label + ' Udforsk lists sixteen cards', (await content.locator('.mere-kort .quiz-ind').count()) === 16);
     check(label + ' Udforsk group labels', (await content.locator('.mere-gruppe').allTextContents()).join('|') === 'På kortet|Sider');
-    check(label + ' Udforsk groups hold seven and eight cards', (await content.locator('.mere-kort').evaluateAll(groups => groups.map(group => group.children.length).join())) === '7,8');
-    check(label + ' Udforsk page cards', (await content.locator('.mere-kort a.quiz-ind').evaluateAll(links => links.map(link => link.getAttribute('href')).join())) === '/boersen/,/galaksen/,/jul/,/indeks/,/regnskab/,/bydel/,/bag/,/horoskop/');
+    check(label + ' Udforsk groups hold eight cards each', (await content.locator('.mere-kort').evaluateAll(groups => groups.map(group => group.children.length).join())) === '8,8');
+    check(label + ' Udforsk page cards', (await content.locator('.mere-kort a.quiz-ind').evaluateAll(links => links.map(link => link.getAttribute('href')).join())) === '/boersen/,/galaksen/,/taarnet/,/indeks/,/regnskab/,/bydel/,/bag/,/horoskop/');
     check(label + ' Udforsk button shows it is open', (await moreButton.getAttribute('aria-expanded')) === 'true');
     check(label + ' Stem is not in the dock', (await page.locator('#stemk').count()) === 0);
     check(label + ' night button in the dock', await page.locator('#tema').isVisible());
@@ -228,9 +235,178 @@ const check = (name, passed, info = '') => { if (passed) ok++; else { fail++; co
       const r = b.getBoundingClientRect(), t = label?.getBoundingClientRect();
       return { id: b.id, text: label?.textContent, inside: !!t && t.left >= r.left + 2 && t.right <= r.right - 2 };
     }));
-    check('320 dock has six labelled buttons', dock.length === 6 && dock.every(item => item.text), JSON.stringify(dock));
+    check('320 dock has seven labelled buttons', dock.length === 7 && dock.every(item => item.text), JSON.stringify(dock));
     check('320 dock labels clear the dividers', dock.every(item => item.inside), JSON.stringify(dock));
-    check('320 dock labels read Liste, Quiz, Overrask, Hop til, Nat, Udforsk', dock.map(item => item.text).join() === 'Liste,Quiz,Overrask,Hop til,Nat,Udforsk', dock.map(item => item.text).join());
+    check('320 dock labels read Liste, Quiz, Overrask, Hop til, Sol, Nat, Udforsk', dock.map(item => item.text).join() === 'Liste,Quiz,Overrask,Hop til,Sol,Nat,Udforsk', dock.map(item => item.text).join());
+    const lastLineWords = selector => page.evaluate(sel => {
+      const heading = document.querySelector(sel);
+      const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+      const lines = new Map();
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        for (const m of text.data.matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(text, m.index);
+          range.setEnd(text, m.index + m[0].length);
+          const top = Math.round(range.getBoundingClientRect().top / 4);
+          lines.set(top, (lines.get(top) || 0) + 1);
+        }
+      }
+      const tops = [...lines.keys()].sort((a, b) => a - b);
+      return { lines: tops.length, last: lines.get(tops.at(-1)) };
+    }, selector);
+    await page.goto(`${BASE}/kort/#tidsmaskinen`);
+    await page.waitForSelector('#sted.ind .tid');
+    await page.waitForTimeout(800);
+    const tidBoxes = await page.evaluate(() => {
+      const back = document.querySelector('.tid .tilbage').getBoundingClientRect();
+      const title = document.querySelector('.tid .q-top h2').getBoundingClientRect();
+      const close = document.querySelector('#sted .x').getBoundingClientRect();
+      return { underBack: title.top >= back.bottom - 1, clearOfClose: title.right <= close.left + 4 || title.top >= close.bottom };
+    });
+    check('320 Tidsmaskinen title sits under the back button', tidBoxes.underBack, JSON.stringify(tidBoxes));
+    check('320 Tidsmaskinen title clears the close button', tidBoxes.clearOfClose, JSON.stringify(tidBoxes));
+    await page.goto(`${BASE}/kort/`);
+    await page.waitForSelector('html.klar', { timeout: 20000 });
+    await page.click('#quizk');
+    await page.waitForSelector('#sted.ind .q-top h2');
+    await page.waitForTimeout(800);
+    const quizTitle = await lastLineWords('#sted .q-top h2');
+    check('320 quiz heading has no word alone on its last line', quizTitle.lines === 1 || quizTitle.last > 1, JSON.stringify(quizTitle));
+    const answerLines = await page.evaluate(() => [...document.querySelectorAll('.q-knap')].map(b => getComputedStyle(b).textWrap));
+    check('320 quiz answers balance their lines', answerLines.length > 0 && answerLines.every(v => v === 'balance'), answerLines.join());
+    await page.keyboard.press('Escape');
+    await page.click('#merek-mobil');
+    await page.locator('.stem-ind').click();
+    await page.waitForSelector('#sted .q-top h2');
+    await page.waitForTimeout(800);
+    const voteTitle = await lastLineWords('#sted .q-top h2');
+    check('320 vote heading has no word alone on its last line', voteTitle.lines === 1 || voteTitle.last > 1, JSON.stringify(voteTitle));
+    await browser.close();
+  }
+  {
+    const browser = await webkit.launch();
+    const context = await browser.newContext({ ...devices['iPhone 13'], bypassCSP: true });
+    await context.addInitScript(() => {
+      localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-by', '1');
+      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
+      addEventListener('DOMContentLoaded', () => {
+        const style = document.createElement('style');
+        style.textContent = 'html{font-size:200% !important}';
+        document.head.append(style);
+      });
+    });
+    const page = await context.newPage();
+    await page.goto(`${BASE}/kort/`);
+    await page.waitForSelector('html.klar', { timeout: 20000 });
+    await page.waitForTimeout(1500);
+    const big = await page.evaluate(() => {
+      const labels = [...document.querySelectorAll('nav .dok button')].filter(b => b.getClientRects().length).map(b => {
+        const span = [...b.querySelectorAll('span')].find(x => x.getClientRects().length && x.getBoundingClientRect().width > 4);
+        const r = b.getBoundingClientRect(), t = span.getBoundingClientRect();
+        return t.left >= r.left - 0.5 && t.right <= r.right + 0.5;
+      });
+      const inside = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5; };
+      return { labels, credit: inside('.kredit'), sticker: inside('.top'), scrollX: (scrollTo(500, 0), scrollX) };
+    });
+    check('iPhone text 200% dock labels stay inside their buttons', big.labels.length === 7 && big.labels.every(Boolean), JSON.stringify(big));
+    check('iPhone text 200% credit line stays on screen', big.credit, JSON.stringify(big));
+    check('iPhone text 200% sticker stays on screen', big.sticker, JSON.stringify(big));
+    check('iPhone text 200% no sideways scroll', big.scrollX === 0, JSON.stringify(big));
+    await browser.close();
+  }
+  for (const [label, engine, options, dockId] of [
+    ['chromium desktop', chromium, { viewport: { width: 1440, height: 900 } }, '#merek'],
+    ['webkit iPhone', webkit, devices['iPhone 13'], '#merek-mobil'],
+  ]) {
+    const browser = await engine.launch();
+    const context = await browser.newContext(options);
+    await context.addInitScript(() => {
+      localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-by', '1');
+      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
+    });
+    const page = await context.newPage();
+    await page.goto(`${BASE}/kort/`);
+    await page.waitForSelector('html.klar', { timeout: 20000 });
+    const ringless = () => page.evaluate(() => {
+      const active = document.activeElement;
+      return !active || active === document.body || !(active.matches(':focus-visible') || (getComputedStyle(active).outlineStyle !== 'none' && parseFloat(getComputedStyle(active).outlineWidth) > 0));
+    });
+    await page.click(dockId);
+    await page.waitForSelector('#sted.ind .mere-menu');
+    check(label + ' cards fade their bottom edge', await page.evaluate(() => {
+      const style = getComputedStyle(document.querySelector('#sted .indhold'), '::after');
+      return style.position === 'sticky' && style.backgroundImage.includes('gradient');
+    }));
+    await page.evaluate(() => (document.querySelector('#sted .indhold').scrollTop = 99999));
+    check(label + ' last card entry clears the fade at the end', await page.evaluate(() => {
+      const box = document.querySelector('#sted .indhold');
+      const last = box.querySelector('.mere-menu').lastElementChild.getBoundingClientRect();
+      return last.bottom <= box.getBoundingClientRect().bottom - 4;
+    }));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(700);
+    for (const entry of ['.gaet-ind', '.tid-ind', '.smag-ind', '.spoerg-ind']) {
+      await page.click(dockId);
+      await page.waitForSelector('#sted.ind .mere-menu');
+      await page.locator(entry).click();
+      await page.waitForTimeout(900);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#sted .mere-menu');
+      await page.waitForTimeout(400);
+      check(label + ' ' + entry + ' opened by click, Escape leaves no ring', await ringless());
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(700);
+      await page.locator(dockId).focus();
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#sted.ind .mere-menu');
+      await page.locator(entry).focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(900);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#sted .mere-menu');
+      await page.waitForTimeout(400);
+      check(label + ' ' + entry + ' opened by keyboard, Escape keeps focus on the page', await page.evaluate(() => document.activeElement !== document.body));
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(700);
+    }
+    await page.click('#verden');
+    await page.waitForSelector('#hop.ind', { timeout: 3000 });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    check(label + ' Hop til opened by click, Escape leaves no ring', await ringless());
+    await browser.close();
+  }
+  for (const [label, engine, options] of [
+    ['webkit landscape 844x390', webkit, { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 } }],
+    ['chromium 1024x420', chromium, { viewport: { width: 1024, height: 420 } }],
+  ]) {
+    const browser = await engine.launch();
+    const context = await browser.newContext(options);
+    await context.addInitScript(() => {
+      localStorage.setItem('bmo-rum', '1');
+      localStorage.setItem('bmo-by', '1');
+      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
+    });
+    const page = await context.newPage();
+    for (const hash of ['', '#gaet-bollen', '#spoerg']) {
+      await page.goto(`${BASE}/kort/${hash}`);
+      await page.waitForSelector('html.klar', { timeout: 20000 });
+      if (!hash) await page.locator('#merek:visible, #merek-mobil:visible').first().click();
+      await page.waitForSelector('#sted.ind .indhold > *');
+      await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'));
+      const geometry = await page.evaluate(() => {
+        const box = selector => document.querySelector(selector).getBoundingClientRect();
+        const sheet = box('#sted'), top = box('.top'), credit = box('.kredit'), toolbar = box('.knapper');
+        const overlap = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        return { sheetTop: sheet.top, sheetHeight: sheet.height, overTop: overlap(sheet, top), overCredit: overlap(sheet, credit), overToolbar: overlap(sheet, toolbar), viewport: innerHeight };
+      });
+      const name = `${label} ${hash || 'udforsk'}`;
+      check(name + ' card starts under the top edge', geometry.sheetTop < 24, JSON.stringify(geometry));
+      check(name + ' card has room to read', geometry.sheetHeight >= 200, JSON.stringify(geometry));
+      check(name + ' card clears the sticker, the credit and the toolbar', !geometry.overTop && !geometry.overCredit && !geometry.overToolbar, JSON.stringify(geometry));
+    }
     await browser.close();
   }
   console.log(`ok ${ok}, fail ${fail}`);

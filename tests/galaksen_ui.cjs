@@ -1,4 +1,4 @@
-const { chromium, webkit, devices } = require('playwright');
+const { chromium, webkit, devices } = require('./silent.cjs');
 const path = require('path');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8795').replace(/\/$/, '');
 const SHOTS = path.join(__dirname, '..', 'previews', 'natbyg');
@@ -19,9 +19,9 @@ const check = (name, passed, info = '') => {
 };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-const open = async (browser, options, label) => {
+const open = async (browser, options, label, noWebgl = false) => {
   const context = await browser.newContext(options);
-  if (process.env.NO_WEBGL) await context.addInitScript(() => (window.__noWebgl = true));
+  if (noWebgl || process.env.NO_WEBGL) await context.addInitScript(() => (window.__noWebgl = true));
   await context.addInitScript(() => {
     window.__csp = [];
     document.addEventListener('securitypolicyviolation', e =>
@@ -55,6 +55,93 @@ const open = async (browser, options, label) => {
   });
   page.__errors = errors;
   return { context, page, errors };
+};
+
+const fallbackSuite = async (page, label, errors) => {
+  const list = page.locator('#uden-webgl');
+  check(label + ' fallback list shown', await list.isVisible());
+  check(label + ' fallback text', (await list.textContent()).includes('Galaksen kræver WebGL'));
+  check(
+    label + ' fallback links to map',
+    (await list.locator('.fald-top a').getAttribute('href')).endsWith('/kort/'),
+  );
+  const { cards, rings, places } = await page.evaluate(async () => {
+    const { steder } = await import('/kort/js/place-data.js');
+    const link = (card, start) => card.querySelector(`a[href^="${start}"]`)?.getAttribute('href');
+    return {
+      cards: [...document.querySelectorAll('.fald-kort')].map(card => ({
+        slug: card.id.slice(2),
+        map: link(card, '/kort/#'),
+        tower: link(card, '/taarnet/#'),
+      })),
+      rings: [...document.querySelectorAll('#fald-ringe > section')].map(ring => ({
+        name: ring.querySelector('h3').textContent,
+        places: ring.querySelectorAll('.fald-kort').length,
+      })),
+      places: steder.filter(({ besog }) => besog[0].bmo != null).map(({ slug }) => slug),
+    };
+  });
+  check(
+    label + ' fallback holds a card for every place',
+    cards
+      .map(({ slug }) => slug)
+      .sort()
+      .join() === places.sort().join(),
+    `${cards.length} of ${places.length}`,
+  );
+  check(
+    label + ' fallback cards link to the map and the tower',
+    cards.every(
+      ({ slug, map, tower }) => map === `/kort/#${slug}` && tower === `/taarnet/#${slug}`,
+    ),
+  );
+  check(
+    label + ' fallback is told ring by ring',
+    rings.length > 8 && rings.every(ring => ring.name && ring.places > 0),
+    JSON.stringify(rings.slice(0, 4)),
+  );
+  check(
+    label + ' fallback drawing has a dot for every place',
+    (await list.locator('#fald-galakse svg circle').count()) === places.length + rings.length + 1,
+  );
+  check(
+    label + ' fallback keeps the cookie link',
+    await list.locator('.fod [data-samtykke]').isVisible(),
+  );
+  await page.goto(`${BASE}/`);
+  await page.goto(`${BASE}/galaksen/#hart`);
+  await page.waitForSelector('#n-hart');
+  check(
+    label + ' fallback: a linked place is shown at once',
+    await page.evaluate(() => {
+      const { top, bottom } = document.querySelector('#n-hart').getBoundingClientRect();
+      return document.activeElement.id === 'n-hart' && top >= 0 && bottom <= innerHeight;
+    }),
+  );
+  check(
+    label + ' fallback hides the scene and the sheets',
+    !(await page.locator('#galakse').isVisible()) && !(await page.locator('.bund').isVisible()),
+  );
+  check(label + ' lost-context card stays hidden', !(await page.locator('#tabt').isVisible()));
+  const toggle = page.locator('.sm-knap');
+  check(label + ' menu button is there', await toggle.isVisible());
+  await toggle.click();
+  await page.waitForTimeout(300);
+  check(
+    label + ' menu opens with its entries',
+    (await page.locator('.sm-kort a').count()) >= 5 &&
+      (await toggle.getAttribute('aria-expanded')) === 'true',
+  );
+  await page.keyboard.press('Escape');
+  check(
+    label + ' menu closes with Escape',
+    (await toggle.getAttribute('aria-expanded')) === 'false',
+  );
+  check(
+    label + ' fallback: no content policy violations',
+    (await page.evaluate(() => window.__csp)).length === 0,
+  );
+  check(label + ' fallback: no page errors', errors.length === 0, errors.join(' / '));
 };
 
 const guarded = async (page, action) => {
@@ -128,6 +215,46 @@ const markerState = page =>
       .map(n => n.textContent + n.style.transform)
       .join('|'),
   );
+
+const markerPositions = page =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('.ring-navn')]
+      .filter(n => Number(n.style.opacity) > 0.05)
+      .map(n => {
+        const box = n.getBoundingClientRect();
+        return [n.textContent, Math.round(box.left + box.width / 2), Math.round(box.top)];
+      }),
+  );
+
+const sameView = (before, now) => {
+  const shared = before.filter(m => now.some(n => n[0] === m[0]));
+  return (
+    shared.length >= 3 &&
+    shared.every(m => {
+      const n = now.find(x => x[0] === m[0]);
+      return Math.abs(n[1] - m[1]) <= 6 && Math.abs(n[2] - m[2]) <= 6;
+    })
+  );
+};
+
+const waitForView = async (page, before) => {
+  for (let i = 0; i < 50; i++) {
+    if (sameView(before, await markerPositions(page))) return true;
+    await page.waitForTimeout(500);
+  }
+  return false;
+};
+
+const stableMarkers = async page => {
+  let last = await markerPositions(page);
+  for (let i = 0; i < 40; i++) {
+    await page.waitForTimeout(500);
+    const now = await markerPositions(page);
+    if (sameView(last, now) && now.length === last.length) return now;
+    last = now;
+  }
+  return last;
+};
 
 const overlap = (a, b) =>
   a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
@@ -807,7 +934,7 @@ const phoneSuite = async (browser, label, options, chromiumTouch, shot) => {
       chromium,
       { viewport: { width: 1440, height: 900 } },
       {
-        args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+        args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
       },
     ],
     ['webkit iPhone', webkit, devices['iPhone 13'], {}],
@@ -816,7 +943,7 @@ const phoneSuite = async (browser, label, options, chromiumTouch, shot) => {
       chromium,
       devices['Pixel 7'],
       {
-        args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+        args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
       },
     ],
   ]) {
@@ -834,38 +961,8 @@ const phoneSuite = async (browser, label, options, chromiumTouch, shot) => {
     const { context, page, errors } = await open(browser, options, label);
     const webgl = await ready(page);
     if (!webgl) {
-      const card = page.locator('#uden-webgl');
-      check(label + ' fallback card shown', await card.isVisible());
-      check(label + ' fallback text', (await card.textContent()).includes('Galaksen kræver WebGL'));
-      check(
-        label + ' fallback links to map',
-        (await card.locator('a').getAttribute('href')).endsWith('/kort/'),
-      );
       check(label + ' WebGL is available', !label.startsWith('chromium'), 'fallback shown');
-      check(
-        label + ' fallback hides the scene and the sheets',
-        !(await page.locator('#galakse').isVisible()) && !(await page.locator('.bund').isVisible()),
-      );
-      check(label + ' lost-context card stays hidden', !(await page.locator('#tabt').isVisible()));
-      const toggle = page.locator('.sm-knap');
-      check(label + ' menu button is there', await toggle.isVisible());
-      await toggle.click();
-      await page.waitForTimeout(300);
-      check(
-        label + ' menu opens with its entries',
-        (await page.locator('.sm-kort a').count()) >= 5 &&
-          (await toggle.getAttribute('aria-expanded')) === 'true',
-      );
-      await page.keyboard.press('Escape');
-      check(
-        label + ' menu closes with Escape',
-        (await toggle.getAttribute('aria-expanded')) === 'false',
-      );
-      check(
-        label + ' fallback: no content policy violations',
-        (await page.evaluate(() => window.__csp)).length === 0,
-      );
-      check(label + ' fallback: no page errors', errors.length === 0, errors.join(' / '));
+      await fallbackSuite(page, label, errors);
       if (!label.startsWith('chromium'))
         console.log(`${label}: WebGL missing, ${SCENE_CHECKS} scene checks not run`);
       await shot(page, suffix);
@@ -910,6 +1007,7 @@ const phoneSuite = async (browser, label, options, chromiumTouch, shot) => {
       await shot(page, phone ? `${suffix}-legend` : `${suffix}-overblik`);
       if (phone) await page.click('#forklaring-knap');
 
+      const overviewBefore = await stableMarkers(page);
       await pickHart(page);
       check(label + ' search selects hart', (await valgt(page)) === 'hart');
       check(
@@ -925,7 +1023,30 @@ const phoneSuite = async (browser, label, options, chromiumTouch, shot) => {
       await page.keyboard.press('Escape');
       check(label + ' Escape closes the card', (await valgt(page)) === '');
       check(
-        label + ' focus returns to the search after closing',
+        label + ' a click pick then Escape leaves no focus on the search',
+        await page.evaluate(
+          () =>
+            !['sog-felt', 'sog-knap'].includes(document.activeElement && document.activeElement.id),
+        ),
+      );
+      check(
+        label + ' Escape empties the search field',
+        (await page.locator('#sog-felt').inputValue()) === '',
+      );
+      check(
+        label + ' Escape takes the camera back to the view from before',
+        await waitForView(page, overviewBefore),
+      );
+      await openSearch(page);
+      await page.fill('#sog-felt', 'Hart');
+      await page.waitForSelector('#forslag button[data-slug="hart"]');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.querySelector('#galakse').dataset.valgt === 'hart');
+      await page.keyboard.press('Escape');
+      check(label + ' keyboard pick then Escape closes the card', (await valgt(page)) === '');
+      check(
+        label + ' keyboard pick then Escape returns focus to the search',
         await page.evaluate(() =>
           ['sog-felt', 'sog-knap'].includes(document.activeElement && document.activeElement.id),
         ),
@@ -1156,9 +1277,28 @@ const phoneSuite = async (browser, label, options, chromiumTouch, shot) => {
         label + ' lost context: the loop is stopped',
         (await keys.page.locator('#galakse').getAttribute('data-loeb')) === 'nej',
       );
+      const listed = await keys.page.evaluate(() => ({
+        places: document.querySelectorAll('#fald-ringe .fald-kort').length,
+        list: document.querySelector('#uden-webgl').getBoundingClientRect().top,
+        card: document.querySelector('#tabt').getBoundingClientRect().bottom,
+      }));
+      check(
+        label + ' lost context: every place is listed under the message',
+        listed.places === (await expected(keys.page)) &&
+          listed.list >= listed.card - 1 &&
+          (await keys.page.locator('#uden-webgl').isVisible()) &&
+          !(await keys.page.locator('#galakse').isVisible()),
+        JSON.stringify(listed),
+      );
       await keys.page.evaluate(() => window.__lose.restoreContext());
       await keys.page.waitForSelector('#tabt', { state: 'hidden', timeout: 5000 });
       await keys.page.waitForTimeout(1500);
+      check(
+        label + ' restored context: the list is gone and the galaxy is back',
+        !(await keys.page.locator('#uden-webgl').isVisible()) &&
+          (await keys.page.locator('#laerred').isVisible()) &&
+          (await keys.page.locator('.knapper').isVisible()),
+      );
       check(
         label + ' restored context: the loop runs again',
         (await keys.page.locator('#galakse').getAttribute('data-loeb')) === 'ja',
@@ -1179,6 +1319,12 @@ const phoneSuite = async (browser, label, options, chromiumTouch, shot) => {
         keys.errors.join(' / '),
       );
       await keys.context.close();
+    }
+    if (webgl && !label.includes('Pixel')) {
+      const bare = await open(browser, options, label, true);
+      await ready(bare.page);
+      await fallbackSuite(bare.page, `${label} without WebGL`, bare.errors);
+      await bare.context.close();
     }
     if (webgl && phone) await phoneSuite(browser, label, options, label.includes('Pixel'), shot);
     await browser.close();

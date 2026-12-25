@@ -1,0 +1,577 @@
+const { chromium, webkit, devices } = require('./silent.cjs');
+const BASE = (process.argv[2] || 'http://127.0.0.1:8794').replace(/\/$/, '');
+let ok = 0,
+  fail = 0;
+const check = (name, passed, info = '') => {
+  if (passed) ok++;
+  else {
+    fail++;
+    console.log('FAIL', name, info);
+  }
+};
+const TEARDOWN =
+  /Importing a module script failed|ViewTransition|Transition was skipped|Loading was canceled/;
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+const fresh = async (browser, options, extra = {}) => {
+  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
+  await context.addInitScript(extra => {
+    for (const key of [
+      'bmo-rum',
+      'bmo-by',
+      'bmo-herold',
+      'bmo-holger-hej',
+      'bmo-lulu',
+      'bmo-vogter',
+    ])
+      localStorage.setItem(key, '1');
+    if (!extra.ask)
+      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
+    sessionStorage.setItem('bmo-nyhed-vist', '1');
+    if (extra.dark) localStorage.setItem('bmo-mode', 'dark');
+    for (const [game, best] of Object.entries(extra.records ?? {}))
+      localStorage.setItem(`bmo-${game}-rekord`, String(best));
+  }, extra);
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => !TEARDOWN.test(e.message) && errors.push(e.message.slice(0, 200)));
+  await page.goto(`${BASE}/`);
+  await page.waitForSelector('.gade .uk');
+  await sleep(1600);
+  page.errors = errors;
+  return { context, page };
+};
+
+const press = (page, phone, selector) =>
+  phone ? page.locator(selector).tap() : page.locator(selector).click();
+
+const stand = (page, selector) =>
+  page.evaluate(selector => {
+    const stops = [...document.querySelectorAll('.univers-kort .uk')];
+    return import('/assets/js/gade.js').then(m =>
+      m.walkTo(stops.indexOf(document.querySelector(selector))),
+    );
+  }, selector);
+
+const landscape = async (browser, engine, width, height) => {
+  const tag = `${engine} ${width}x${height}`;
+  const { context, page } = await fresh(browser, {
+    ...devices['iPhone 13'],
+    viewport: { width, height },
+    screen: { width, height },
+  });
+  const box = await page.evaluate(() => {
+    const rect = selector => {
+      const b = document.querySelector(selector).getBoundingClientRect();
+      return [b.width, b.height, b.top, b.bottom];
+    };
+    const style = getComputedStyle(document.querySelector('.skygge-port'), '::before');
+    return {
+      castle: rect('.univers-kort > li.borg'),
+      shadow: rect('.univers-kort > li.skyggeborg'),
+      crest: rect('main > .logo'),
+      hit: [parseFloat(style.width), parseFloat(style.height)],
+    };
+  });
+  check(
+    `${tag} short landscape: the castles keep at least 11rem`,
+    box.castle[0] >= 175 && box.shadow[0] >= 175,
+    JSON.stringify(box),
+  );
+  check(
+    `${tag} short landscape: the gates reach a 44 px tap area`,
+    box.hit[0] >= 44 && box.hit[1] >= 44,
+    JSON.stringify(box.hit),
+  );
+  await page.locator('.by-chip').tap();
+  await sleep(900);
+  const list = await page.evaluate(() => {
+    const card = document.querySelector('.by-kort');
+    const { top, bottom } = card.getBoundingClientRect();
+    const edge = parseFloat(getComputedStyle(card, '::after').bottom);
+    return {
+      top,
+      bottom,
+      height: innerHeight,
+      atTheEdge: Math.abs(edge + parseFloat(getComputedStyle(card).paddingBottom)) < 0.5,
+      footer: getComputedStyle(document.querySelector('footer')).opacity,
+    };
+  });
+  check(
+    `${tag} short landscape: the places list uses the free height, the footer steps aside`,
+    list.bottom - list.top >= 150 && list.bottom <= list.height && list.footer === '0',
+    JSON.stringify(list),
+  );
+  check(
+    `${tag} short landscape: the fade sits on the card's bottom edge`,
+    list.atTheEdge,
+    JSON.stringify(list),
+  );
+  await context.close();
+};
+
+const filmOver = page =>
+  page.waitForFunction(() => !document.documentElement.classList.contains('husintro'));
+const games = async (browser, options, tag, phone) => {
+  const { context, page } = await fresh(browser, options, {
+    records: { fang: 3, slange: 12, ost: 40, vende: 8, brud: 120 },
+  });
+  await stand(page, '.h-kasino');
+  await sleep(2400);
+  await press(page, phone, 'button[data-gade="#spil"]');
+  await filmOver(page);
+  await sleep(1800);
+  const list = await page.evaluate(() => {
+    const lines = element => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size;
+    };
+    const rows = [...document.querySelectorAll('#spil li')].map(li => ({
+      top: Math.round(li.offsetTop),
+      height: li.offsetHeight,
+      title: lines(li.querySelector('.gm b')),
+      record: lines(li.querySelector('.gm span')),
+    }));
+    return rows;
+  });
+  check(
+    `${tag} games: titles and records stay on one line`,
+    list.every(row => row.title === 1 && row.record === 1),
+    JSON.stringify(list),
+  );
+  const sameRow = list.filter((row, n) =>
+    list.some((other, m) => n !== m && other.top === row.top),
+  );
+  check(
+    `${tag} games: cards side by side have one height`,
+    sameRow.every(row =>
+      sameRow.filter(other => other.top === row.top).every(other => other.height === row.height),
+    ),
+    JSON.stringify(list),
+  );
+  await context.close();
+};
+
+const scrollFade = async (browser, options, tag, phone) => {
+  const { context, page } = await fresh(browser, options);
+  await press(page, phone, '.by-chip');
+  await sleep(600);
+  const fade = await page.evaluate(() => {
+    const card = document.querySelector('.by-kort');
+    const scrolls = card.scrollHeight > card.clientHeight + 4;
+    return {
+      scrolls,
+      marked: card.classList.contains('rul-ned'),
+      after: getComputedStyle(card, '::after').content,
+    };
+  });
+  check(
+    `${tag} places list: a card that scrolls shows a fade at the bottom`,
+    !fade.scrolls || (fade.marked && fade.after !== 'none'),
+    JSON.stringify(fade),
+  );
+  await page.evaluate(() => {
+    const card = document.querySelector('.by-kort');
+    card.scrollTop = card.scrollHeight;
+  });
+  await sleep(300);
+  check(
+    `${tag} places list: the fade is gone at the end`,
+    await page.evaluate(() => !document.querySelector('.by-kort').classList.contains('rul-ned')),
+  );
+  await context.close();
+};
+
+const cheeseTotal = async browser => {
+  const totals = [];
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+    { width: 1100, height: 700 },
+  ]) {
+    const { context, page } = await fresh(browser, { viewport: size });
+    totals.push(
+      await page.evaluate(
+        () =>
+          document
+            .querySelector('.by-chip')
+            .getAttribute('aria-label')
+            .match(/(\d+) af (\d+) oste/)?.[2],
+      ),
+    );
+    await page.setViewportSize({ width: 800, height: 600 });
+    await sleep(800);
+    totals.push(
+      await page.evaluate(
+        () =>
+          document
+            .querySelector('.by-chip')
+            .getAttribute('aria-label')
+            .match(/(\d+) af (\d+) oste/)?.[2],
+      ),
+    );
+    await context.close();
+  }
+  check(
+    `cheese total is the same at every window size`,
+    new Set(totals).size === 1 && totals[0] !== undefined,
+    totals.join(),
+  );
+};
+
+const thanks = async (browser, options, tag, phone) => {
+  const { context, page } = await fresh(browser, options, { ask: true });
+  await page.evaluate(() => {
+    import('/assets/js/counter-npc.js').then(module => module.askToCount());
+  });
+  await page.waitForSelector('.dialogue-knap');
+  await sleep(1200);
+  await press(page, phone, '.dialogue-knap[data-valg=ja]');
+  await sleep(900);
+  const seen = await page.evaluate(() => {
+    const arrow = document.querySelector('.gade-pil.hoejre');
+    const box = document.querySelector('.dialogue');
+    return {
+      arrow: getComputedStyle(arrow).visibility,
+      box: Boolean(box),
+      text: box?.textContent ?? '',
+    };
+  });
+  check(
+    `${tag} thanks box: no arrow peeks out beside it`,
+    seen.box && seen.arrow === 'hidden',
+    JSON.stringify(seen),
+  );
+  await sleep(2400);
+  check(
+    `${tag} thanks box: the arrows are back when it is gone`,
+    await page.evaluate(
+      () =>
+        !document.querySelector('.dialogue') &&
+        getComputedStyle(document.querySelector('.gade-pil.hoejre')).visibility !== 'hidden',
+    ),
+  );
+  await context.close();
+};
+
+const footerHidden = async browser => {
+  const { context, page } = await fresh(
+    browser,
+    { viewport: { width: 1440, height: 900 } },
+    { ask: true },
+  );
+  await page.evaluate(() => {
+    import('/assets/js/counter-npc.js').then(module => module.askToCount());
+  });
+  await page.waitForSelector('.dialogue');
+  await sleep(120);
+  const state = await page.evaluate(() => ({
+    flag: document.documentElement.classList.contains('dialog-fod'),
+    footer: getComputedStyle(document.querySelector('footer')).opacity,
+  }));
+  check(
+    `desk: the motto and mini menu step aside when the box covers them`,
+    state.flag && Number(state.footer) < 0.6,
+    JSON.stringify(state),
+  );
+  await context.close();
+};
+
+const tooltip = async browser => {
+  const { context, page } = await fresh(browser, { viewport: { width: 1440, height: 900 } });
+  const info = await page.evaluate(() => {
+    const read = () => {
+      const mode = document.querySelector('.mini .mode');
+      const tip = getComputedStyle(mode, '::after');
+      const motto = document.querySelector('footer .motto').getBoundingClientRect();
+      const m = mode.getBoundingClientRect();
+      return { text: tip.content, bottom: m.top - parseFloat(tip.bottom), motto: motto.top };
+    };
+    const light = read();
+    document.querySelector('.mini .mode').click();
+    return { light, dark: read() };
+  });
+  await sleep(2600);
+  const after = await page.evaluate(
+    () => getComputedStyle(document.querySelector('.mini .mode'), '::after').content,
+  );
+  check(
+    `desk: the mode tooltip names the mode it switches to`,
+    /Mørk/.test(info.light.text) && /Lys/.test(after),
+    `${info.light.text} ${after}`,
+  );
+  check(
+    `desk: the tooltip sits above the motto`,
+    info.light.bottom <= info.light.motto,
+    JSON.stringify(info.light),
+  );
+  await context.close();
+};
+
+const privacyFade = async browser => {
+  const { context, page } = await fresh(browser, { viewport: { width: 1440, height: 900 } });
+  await page.locator('.pol').click();
+  await sleep(1500);
+  const head = await page.evaluate(async () => {
+    const sheet = document.querySelector('.privat');
+    const row = document.querySelector('.privat-top');
+    const style = getComputedStyle(row);
+    sheet.scrollTop = 420;
+    await new Promise(resolve => setTimeout(resolve, 120));
+    return {
+      image: style.backgroundImage.slice(0, 15),
+      position: style.position,
+      stays: Math.round(row.getBoundingClientRect().top - sheet.getBoundingClientRect().top),
+    };
+  });
+  check(
+    `desk: the title and the x stay on top, and the text fades out under them`,
+    head.image === 'linear-gradient' && head.position === 'sticky' && head.stays <= 3,
+    JSON.stringify(head),
+  );
+  await context.close();
+};
+
+const touchTargets = async browser => {
+  const { context, page } = await fresh(browser, { ...devices['iPhone 13'] });
+  const hit = await page.evaluate(() =>
+    [...document.querySelectorAll('.mini .mode')].map(mode => {
+      const s = getComputedStyle(mode, '::before');
+      return [parseFloat(s.width), parseFloat(s.height)];
+    }),
+  );
+  check(
+    `iphone: mini menu buttons reach a 44 px tap area`,
+    hit.every(([w, h]) => w >= 44 && h >= 44),
+    JSON.stringify(hit),
+  );
+  await context.close();
+};
+
+const sizes404 = async (browser, tag, options) => {
+  const context = await browser.newContext({ ...options });
+  const page = await context.newPage();
+  await page.goto(`${BASE}/404.html`);
+  const info = await page.evaluate(() => {
+    const nul = document.querySelector('.nul').getBoundingClientRect();
+    const four = document.querySelector('.code span[aria-hidden]').getBoundingClientRect();
+    return { nul: nul.width, four: four.width };
+  });
+  check(
+    `${tag} 404: the bun is as wide as a digit`,
+    info.nul >= info.four * 0.6,
+    JSON.stringify(info),
+  );
+  await context.close();
+};
+
+const FIRST_SCREENS = {
+  '/boersen/': ['h1', '#tape', '#hjaelp-knap', '#tavle-h', '#sektor-h'],
+  '/bydel/': ['h1', '#tabel-h', '#mod-h'],
+  '/bag/': ['#scene', '#panel', '#fase-aaben .fase-titel', '.sm-knap', '#lyd'],
+  '/taarnet/': ['h1', '#laerred', '#bund', '#knapper'],
+  '/indeks/': ['h1', '#tjek-h', '#ing-h'],
+  '/horoskop/': ['h1', '#tegn', '.saadan'],
+};
+
+const quietPage = async (browser, viewport, blocked) => {
+  const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
+  await context.addInitScript(() =>
+    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() })),
+  );
+  const page = await context.newPage();
+  if (blocked) await page.route(blocked, route => route.abort());
+  return { context, page };
+};
+
+const holdsStill = async (browser, engine) => {
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 600, height: 700 },
+    { width: 1440, height: 800 },
+  ]) {
+    const tag = `${engine} ${viewport.width}`;
+    for (const [path, selectors] of Object.entries(FIRST_SCREENS)) {
+      const name = path.replaceAll('/', '');
+      const tops = [];
+      for (const blocked of [new RegExp(`/${name}/${name}\\.js`), null]) {
+        const { context, page } = await quietPage(browser, viewport, blocked);
+        await page.goto(`${BASE}${path}`);
+        await page.evaluate(() => document.fonts.ready);
+        await sleep(blocked ? 500 : 1500);
+        tops.push(
+          await page.evaluate(
+            ([selectors, height]) =>
+              selectors.map(selector => {
+                const { top } = document.querySelector(selector).getBoundingClientRect();
+                return Math.round(Math.min(top, height));
+              }),
+            [selectors, viewport.height],
+          ),
+        );
+        if (blocked && name === 'indeks')
+          check(
+            `${tag} indeks: no empty card while the numbers load`,
+            await page.evaluate(() =>
+              [...document.querySelectorAll('.blok')].every(
+                card =>
+                  card.querySelector('h2').textContent ||
+                  getComputedStyle(card).visibility === 'hidden',
+              ),
+            ),
+          );
+        await context.close();
+      }
+      const [early, done] = tops;
+      check(
+        `${tag} ${name}: the first screen stays put while the page loads`,
+        early.every((top, index) => Math.abs(top - done[index]) <= 3),
+        JSON.stringify({ selectors, early, done }),
+      );
+    }
+  }
+  const galaxy = await quietPage(browser, { width: 390, height: 844 }, /caveat-brush/);
+  await galaxy.page.goto(`${BASE}/galaksen/`);
+  await sleep(700);
+  const rows = await galaxy.page.evaluate(() =>
+    ['h1', '.sog-knap', '.sm-knap'].map(selector => {
+      const { top, height } = document.querySelector(`.topbar ${selector}`).getBoundingClientRect();
+      return Math.round(top + height / 2);
+    }),
+  );
+  check(
+    `${engine} galaksen: one row in the bar before the font is there`,
+    Math.max(...rows) - Math.min(...rows) <= 6,
+    JSON.stringify(rows),
+  );
+  await galaxy.context.close();
+  const map = await quietPage(browser, { width: 390, height: 844 });
+  await map.page.route(/\/kort\/kort\.js/, () => {});
+  await map.page.goto(`${BASE}/kort/`, { waitUntil: 'commit' });
+  await sleep(2300);
+  const sign = await map.page.evaluate(() => {
+    const top = document.querySelector('.top');
+    return { opacity: getComputedStyle(top).opacity, text: top.querySelector('.tal').textContent };
+  });
+  check(
+    `${engine} kort: the sign shows while the map loads`,
+    sign.opacity === '1' && sign.text === 'Bager boller',
+    JSON.stringify(sign),
+  );
+  await map.context.close();
+};
+
+const BAG_SIZES = [
+  [320, 640],
+  [390, 844],
+  [600, 700],
+  [600, 900],
+  [768, 1024],
+  [1024, 768],
+  [1440, 900],
+  [568, 320],
+  [667, 375],
+  [844, 390],
+];
+
+const bagShift = async (browser, engine) => {
+  const stand = page =>
+    page.evaluate(() => {
+      const top = selector => document.querySelector(selector).getBoundingClientRect();
+      return ['#scene', '#panel', '#fase-aaben .fase-titel', '#bestilling-aaben'].map(selector => {
+        const { top: y, height } = top(selector);
+        return [selector, Math.round(y * 100) / 100, Math.round(height * 100) / 100];
+      });
+    });
+  for (const [width, height] of BAG_SIZES) {
+    const tag = `${engine} ${width}x${height}`;
+    const stands = [];
+    for (const blocked of [true, false]) {
+      const options =
+        engine === 'webkit'
+          ? { ...devices['iPhone 13'], viewport: { width, height }, screen: { width, height } }
+          : { viewport: { width, height } };
+      const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
+      await context.addInitScript(() =>
+        localStorage.setItem(
+          'bmo-samtykke',
+          JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }),
+        ),
+      );
+      const page = await context.newPage();
+      if (blocked) await page.route(/\/bag\/bag\.js/, route => route.abort());
+      await page.goto(`${BASE}/bag/`);
+      await page.evaluate(() => document.fonts.ready);
+      if (!blocked) {
+        await page.waitForSelector('.dialogue-knap[data-valg="start"]', { timeout: 20000 });
+        await page.waitForFunction(
+          () => document.querySelector('.dialogue-rest')?.textContent === '',
+          null,
+          { timeout: 8000 },
+        );
+        await page.waitForSelector('#bestilling-aaben .bestilling-sted', { timeout: 15000 });
+      }
+      await sleep(blocked ? 500 : 1200);
+      const stood = await stand(page);
+      if (!blocked) {
+        const spot = await page.evaluate(() => {
+          const rect = selector => document.querySelector(selector)?.getBoundingClientRect();
+          const card = rect('#bestilling-aaben');
+          const box = rect('.dialogue');
+          return { card: card.bottom, box: box.top };
+        });
+        check(
+          `${tag} bag: the order card ends above the opening dialogue`,
+          width >= 1024 || height < 400 || spot.card <= spot.box + 0.5,
+          JSON.stringify(spot),
+        );
+      }
+      stands.push(stood);
+      await context.close();
+    }
+    const [early, done] = stands;
+    const moved = early.map(([selector, y, h], index) => [
+      selector,
+      Math.abs(y - done[index][1]),
+      Math.abs(h - done[index][2]),
+    ]);
+    check(
+      `${tag} bag: nothing on the first screen moves when bag.js loads`,
+      moved.every(([, dy, dh]) => dy < 1 && dh < 1),
+      JSON.stringify({ early, done }),
+    );
+  }
+};
+
+(async () => {
+  const phone = { ...devices['iPhone 13'] };
+  const desktop = { viewport: { width: 1440, height: 900 } };
+  const chrome = await chromium.launch();
+  await games(chrome, desktop, 'chromium 1440', false);
+  await scrollFade(chrome, { viewport: { width: 1440, height: 600 } }, 'chromium 1440', false);
+  await cheeseTotal(chrome);
+  await footerHidden(chrome);
+  await tooltip(chrome);
+  await privacyFade(chrome);
+  await sizes404(chrome, 'chromium', desktop);
+  await holdsStill(chrome, 'chromium');
+  await bagShift(chrome, 'chromium');
+  await chrome.close();
+  const safari = await webkit.launch();
+  for (const [width, height] of [
+    [667, 331],
+    [844, 340],
+    [932, 378],
+  ])
+    await landscape(safari, 'webkit', width, height);
+  await thanks(safari, phone, 'webkit iphone', true);
+  await scrollFade(safari, phone, 'webkit iphone', true);
+  await touchTargets(safari);
+  await sizes404(safari, 'webkit iphone', phone);
+  await holdsStill(safari, 'webkit');
+  await bagShift(safari, 'webkit');
+  await safari.close();
+  console.log(`rettelser_ui: ok ${ok}, fail ${fail}`);
+  process.exit(fail ? 1 : 0);
+})();
