@@ -73,4 +73,4 @@ function admin_main(string $app, array $args): int
     return is_int($code) ? $code : 1;
 }
 
-exit(admin_main($app, array_slice($argv, 1)));
+exit(admin_main($app, array_slice($_SERVER['argv'], 1)));

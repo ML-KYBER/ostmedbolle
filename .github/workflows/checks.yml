@@ -29,7 +29,9 @@ jobs:
           extensions: curl, intl, sodium, sqlite3
           coverage: none
       - run: npm ci
+      - run: composer install --no-interaction --no-progress
       - run: npm run lint
+      - run: npm run lint:php
       - run: npm test
 
   pages:

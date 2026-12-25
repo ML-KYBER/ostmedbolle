@@ -1,4 +1,5 @@
 # Third party
+/vendor/
 site/assets/three/
 site/kort/lib/
 studio/public/assets/vendor/

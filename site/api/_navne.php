@@ -380,11 +380,9 @@ function key_wrong(PDO $db, string $net): never
 function names_action(string $action, array $in): never
 {
     $db = names_db();
-    if ($action === 'slip') {
-        $name = name_clean($in['navn'] ?? null);
-        if ($name === null) {
-            reply(400, ['error' => 'name']);
-        }
+    $name = $action === 'slip' ? name_clean($in['navn'] ?? null) : '';
+    if ($name === null) {
+        reply(400, ['error' => 'name']);
     }
     [$hash, $own, $net] = key_owner($db, $in['kode'] ?? null);
     if ($action === 'navne') {

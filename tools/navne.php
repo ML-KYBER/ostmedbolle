@@ -21,7 +21,7 @@ function data_dir(): string
     return $d;
 }
 
-function fail(string $text): never
+function stop(string $text): never
 {
     fwrite(STDERR, $text . "\n");
     exit(1);
@@ -29,17 +29,17 @@ function fail(string $text): never
 
 function owned(PDO $db, string $name): array
 {
-    return name_owner($db, name_fold($name)) ?? fail("intet navn: $name");
+    return name_owner($db, name_fold($name)) ?? stop("intet navn: $name");
 }
 
 function rewrite_or_fail(callable $edit): void
 {
     if (!scores_rewrite($edit)) {
-        fail('scores.json kunne ikke skrives');
+        stop('scores.json kunne ikke skrives');
     }
 }
 
-$args = array_slice($argv, 1);
+$args = array_slice($_SERVER['argv'], 1);
 $cmd = $args[0] ?? '';
 $db = names_db();
 
@@ -78,10 +78,10 @@ if ($cmd === 'free' && count($args) === 2) {
 
 if ($cmd === 'rename' && count($args) === 3) {
     $row = owned($db, $args[1]);
-    $name = name_clean($args[2]) ?? fail("ugyldigt navn: {$args[2]}");
+    $name = name_clean($args[2]) ?? stop("ugyldigt navn: {$args[2]}");
     $fold = name_fold($name);
     if ($fold !== $row['fold'] && name_owner($db, $fold)) {
-        fail("optaget: $name");
+        stop("optaget: $name");
     }
     $edit = function (array $s) use ($row, $name): array {
         foreach (score_lists($s) as $k) {
@@ -111,6 +111,6 @@ if ($cmd === 'expire') {
     exit(0);
 }
 
-fail(
+stop(
     "brug: navne.php list | remove NAVN | free NAVN | rename NAVN NYT | expire\nPå serveren: ssh ostmedbolle php -- list < tools/navne.php",
 );

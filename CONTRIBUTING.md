@@ -44,6 +44,8 @@ npm install
 npm run lint           # scripts, stylesheets, pages, formatting
 npm test               # logic and API
 npm run test:browser   # everything in real browsers
+composer install       # once, for the next line
+npm run lint:php       # types in the server code
 node --test "tests/browser/map/*.test.mjs"   # one area
 ```
 

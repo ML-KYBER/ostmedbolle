@@ -9,7 +9,7 @@ if (PHP_SAPI !== 'cli' || getenv('STUDIO_TEST') !== '1' || (string) getenv('STUD
 $app = (string) getenv('STUDIO_APP') ?: dirname(__DIR__, 2) . '/studio/app';
 require $app . '/start.php';
 
-$args = array_slice($argv, 1);
+$args = array_slice($_SERVER['argv'], 1);
 $json = in_array('--json', $args, true);
 $names = array_values(array_filter($args, static fn(string $arg): bool => $arg !== '--json'));
 $name = $names[0] ?? 'Test A';

@@ -1,0 +1,9 @@
+parameters:
+    level: 2
+    paths:
+        - site/api
+        - studio/app
+        - studio/public/api.php
+        - studio/studio_admin.php
+        - tests/support
+        - tools

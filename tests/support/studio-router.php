@@ -91,7 +91,7 @@ function verdict(array $config, array $variables): ?array
     return null;
 }
 
-function send_headers(array $config): void
+function send_policy(array $config): void
 {
     foreach ($config['unset'] as $name) {
         header_remove($name);
@@ -104,7 +104,7 @@ function send_headers(array $config): void
 function finish(array $config, int $status, string $body, bool $head, array $extra = []): bool
 {
     http_response_code($status);
-    header_register_callback(static fn() => send_headers($config));
+    header_register_callback(static fn() => send_policy($config));
     foreach ($extra as $line) {
         header($line);
     }
@@ -141,7 +141,7 @@ function serve_file(array $config, string $file, bool $head): bool
     }
     $extra[] = 'Content-Length: ' . ($end - $start + 1);
     http_response_code($status);
-    header_register_callback(static fn() => send_headers($config));
+    header_register_callback(static fn() => send_policy($config));
     foreach ($extra as $line) {
         header($line);
     }
@@ -182,7 +182,7 @@ if ($path === '/api.php') {
     if (!is_file($api)) {
         return finish($config, 404, $config['errors'][404] ?? '', $head);
     }
-    header_register_callback(static fn() => send_headers($config));
+    header_register_callback(static fn() => send_policy($config));
     chdir($root);
     $_SERVER['SCRIPT_FILENAME'] = $api;
     $_SERVER['SCRIPT_NAME'] = '/api.php';

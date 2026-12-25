@@ -19,7 +19,8 @@
     "lint:js": "eslint .",
     "lint:css": "stylelint \"{site,studio/public,pitch}/**/*.css\"",
     "lint:html": "html-validate \"site/**/*.html\" \"studio/public/*.html\"",
-    "lint:format": "prettier --check ."
+    "lint:format": "prettier --check .",
+    "lint:php": "vendor/bin/phpstan analyse"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
