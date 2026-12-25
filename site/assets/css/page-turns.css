@@ -1,0 +1,321 @@
+@view-transition {
+  navigation: auto;
+}
+.no-space .space {
+  display: none;
+}
+.kortlag {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: #f9f3e8;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s 0.45s;
+}
+.dark .kortlag {
+  background: linear-gradient(#1b2440, #1b2440) #141b2f;
+}
+.kortlag.vis {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: none;
+}
+.kortlag iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.portal {
+  position: fixed;
+  inset: 0;
+  z-index: 31;
+  display: none;
+  place-items: center;
+  color: var(--on, var(--ink));
+  background: linear-gradient(var(--orange), var(--orange)) var(--cream);
+  clip-path: circle(0 at 50% 50%);
+  visibility: hidden;
+  pointer-events: none;
+}
+.portal.on {
+  display: grid;
+  visibility: visible;
+}
+.dyk {
+  position: fixed;
+  inset: 0;
+  z-index: 32;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dyk svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 13rem;
+  height: auto;
+  overflow: visible;
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  will-change: transform, opacity;
+}
+.dyk .s {
+  fill: var(--ink);
+  stroke: none;
+}
+.dyk .fly {
+  z-index: 1;
+  width: 10rem;
+  filter: drop-shadow(3px 3px 0 var(--ink));
+}
+.dyk.let svg {
+  width: 8.5rem;
+}
+.dyk.let .fly {
+  width: 6.5rem;
+  filter: none;
+}
+.fly .o {
+  fill: var(--orange);
+}
+.fly .c {
+  fill: var(--cheese);
+}
+.fly .k {
+  fill: var(--ink);
+  stroke: none;
+}
+.fly .prop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prop 0.1s linear infinite alternate;
+}
+@keyframes prop {
+  to {
+    transform: scaleY(0.2);
+  }
+}
+.fra-kort .portal svg {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fra-kort .portal {
+    display: grid;
+    visibility: visible;
+    clip-path: none;
+    background: var(--cream);
+    animation: vaek 0.4s 4s forwards;
+  }
+}
+@keyframes vaek {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.portal svg {
+  width: 4.5rem;
+  height: 4.5rem;
+  animation: vugge 0.9s ease-in-out infinite alternate;
+}
+@keyframes vugge {
+  from {
+    rotate: -7deg;
+  }
+  to {
+    rotate: 7deg;
+  }
+}
+.logo {
+  view-transition-name: bmo-logo;
+}
+html.kort .logo {
+  view-transition-name: none;
+}
+::view-transition-group(bmo-logo) {
+  animation-duration: 0.65s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(root) {
+  z-index: 1;
+  animation: vt-back-out 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: -24px 0 60px rgba(43, 29, 20, 0.2);
+}
+::view-transition-new(root) {
+  animation: vt-back-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes vt-back-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes vt-back-in {
+  from {
+    transform: translateX(-22%);
+    filter: brightness(0.86);
+  }
+}
+.fra-historie::view-transition {
+  background: #140d08;
+}
+.fra-historie::view-transition-old(root) {
+  animation: historie-ned 0.5s cubic-bezier(0.5, 0, 0.75, 0) both;
+  box-shadow: 0 -24px 60px rgba(43, 29, 20, 0.2);
+}
+.fra-historie::view-transition-new(root) {
+  animation: historie-frem 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes historie-ned {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes historie-frem {
+  from {
+    transform: scale(0.94);
+    filter: brightness(0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@property --hul {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+html:is(.ost-ind, .ost-ud)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  transform-origin: var(--hx, 50%) var(--hy, 46%);
+  background:
+    radial-gradient(
+      circle at var(--hx, 50%) var(--hy, 46%),
+      #2b1d14 calc(var(--hul) + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(
+      circle at 16% 20%,
+      #2b1d14 calc(var(--hul) * 0.62 + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(
+      circle at 84% 16%,
+      #2b1d14 calc(var(--hul) * 0.7 + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(
+      circle at 22% 82%,
+      #2b1d14 calc(var(--hul) * 0.74 + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(
+      circle at 80% 78%,
+      #2b1d14 calc(var(--hul) * 0.66 + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(circle at 66% 62%, #f2a12c 5vmin, transparent 0),
+    radial-gradient(circle at 34% 38%, #f2a12c 3vmin, transparent 0),
+    radial-gradient(circle at 56% 88%, #f2a12c 3.6vmin, transparent 0),
+    radial-gradient(circle at 90% 46%, #f2a12c 2.4vmin, transparent 0),
+    radial-gradient(circle at 8% 56%, #f2a12c 3.4vmin, transparent 0),
+    radial-gradient(circle at 40% 8%, #f2a12c 2vmin, transparent 0), #ffb43f;
+  mask:
+    radial-gradient(circle at var(--hx, 50%) var(--hy, 46%), transparent var(--hul), #000 0),
+    radial-gradient(circle at 16% 20%, transparent calc(var(--hul) * 0.62), #000 0),
+    radial-gradient(circle at 84% 16%, transparent calc(var(--hul) * 0.7), #000 0),
+    radial-gradient(circle at 22% 82%, transparent calc(var(--hul) * 0.74), #000 0),
+    radial-gradient(circle at 80% 78%, transparent calc(var(--hul) * 0.66), #000 0);
+  mask-composite: intersect;
+}
+html.ost-ud::after {
+  animation: ost-luk 0.55s cubic-bezier(0.55, 0, 0.45, 1) 0.85s both;
+}
+html.ost-ind::after {
+  animation: ost-aabn 1.2s cubic-bezier(0.7, 0, 0.2, 1) 0.15s both;
+}
+html.ost-ind::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: ost-fokus 1.2s cubic-bezier(0.5, 0, 0.2, 1) 0.15s both;
+}
+.ost-skive {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.ost-skive path {
+  fill: #ffb43f;
+  fill-rule: evenodd;
+  stroke: #2b1d14;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ost-skive .s {
+  fill: #2b1d14;
+  stroke: none;
+}
+.ost-skive .p {
+  fill: #f2a12c;
+  stroke: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:is(.ost-ind, .ost-ud)::after,
+  html.ost-ind::before,
+  .ost-skive {
+    content: none;
+    display: none;
+  }
+}
+@keyframes ost-luk {
+  from {
+    --hul: var(--fra, 80vmax);
+  }
+  to {
+    --hul: 0px;
+  }
+}
+@keyframes ost-aabn {
+  from {
+    --hul: 0px;
+    scale: 1;
+  }
+  to {
+    --hul: var(--fra, 80vmax);
+    scale: 1.5;
+  }
+}
+@keyframes ost-fokus {
+  to {
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
+}

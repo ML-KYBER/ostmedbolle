@@ -71,21 +71,21 @@ const startTown = async () => {
     try {
       await introLanded;
       await (await import('./town/welcome.js')).runWelcome();
-    } catch (error) {
+    } catch {
       root.classList.remove('velkomst');
     }
   try {
     (await import('./town/gate.js')).setupCounter();
-  } catch (error) {}
+  } catch {}
   try {
     const { startStreetGame } = await import('./street/game.js');
     await stillTown();
     startStreetGame();
-  } catch (error) {}
+  } catch {}
   try {
     const { dressStreet } = await import('./street/calendar.js');
     await stillTown();
     dressStreet();
-  } catch (error) {}
+  } catch {}
 };
 startTown();

@@ -1,4 +1,4 @@
-import { hero, query } from '../core/dom.js';
+import { hero } from '../core/dom.js';
 import { reducedMotion } from '../core/config.js';
 import { clamp } from '../core/utils.js';
 
@@ -95,11 +95,6 @@ export const flySign = leaving => {
 };
 
 export function setupSign() {
-  const month = new Intl.DateTimeFormat('en', {
-    timeZone: 'Europe/Copenhagen',
-    month: 'numeric',
-  }).format(new Date());
-  query('.wrapsk')?.toggleAttribute('hidden', month !== '12');
   sign.addEventListener('pointerenter', e => {
     if (e.pointerType === 'mouse' && !away) nudgeSign(e.clientX, 10);
   });

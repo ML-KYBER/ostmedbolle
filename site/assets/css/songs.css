@@ -1,0 +1,493 @@
+#sange:not(:modal) .card {
+  display: grid;
+  grid-template-columns: 0.5fr repeat(4, 1fr) 0.5fr;
+  column-gap: 1.1rem;
+}
+#sange:not(:modal) h2 {
+  grid-column: 1/-1;
+}
+#sange:not(:modal) ol {
+  grid-column: 2/6;
+  grid-template-columns: subgrid;
+  grid-auto-flow: row;
+}
+#sange:not(:modal) li {
+  --edge: 1.03rem;
+  min-height: 15.5rem;
+  container-type: inline-size;
+}
+#sange:not(:modal) li.cur {
+  position: relative;
+}
+#sange:not(:modal) .track {
+  justify-content: flex-start;
+  gap: 0.55rem;
+  padding-top: var(--edge);
+}
+#sange:not(:modal) li:not(.cur) .track {
+  padding-bottom: calc(var(--edge) + 3.25rem);
+}
+#sange:not(:modal) li.cur .track {
+  position: static;
+}
+#sange:not(:modal) .omslag {
+  display: block;
+  width: 6rem;
+  rotate: -3deg;
+}
+#sange:not(:modal) li.cur .omslag {
+  width: min(100%, 6.4rem);
+  animation: svaev 2.6s ease-in-out infinite paused;
+}
+#sange:not(:modal) li.cur .track[aria-pressed='true'] .omslag {
+  animation-play-state: running;
+}
+#sange:not(:modal) li.cur:nth-child(3) .omslag {
+  background-color: var(--orange);
+}
+#sange:not(:modal) .track i {
+  position: absolute;
+  left: calc(50% - 1.35rem);
+  bottom: var(--edge);
+  width: 2.7rem;
+  height: 2.7rem;
+  margin: 0;
+}
+#sange:not(:modal) li.cur .times {
+  align-items: center;
+  min-height: 2.7rem;
+  margin: -0.35rem 1rem var(--edge);
+}
+.spiller {
+  display: none;
+}
+@keyframes eq {
+  0% {
+    background-size:
+      3px 35%,
+      3px 100%,
+      3px 60%;
+  }
+  33% {
+    background-size:
+      3px 100%,
+      3px 45%,
+      3px 85%;
+  }
+  66% {
+    background-size:
+      3px 55%,
+      3px 75%,
+      3px 30%;
+  }
+  100% {
+    background-size:
+      3px 80%,
+      3px 30%,
+      3px 100%;
+  }
+}
+#sange:modal .track i {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.65rem;
+  background: var(--orange) url(../omslag-ti-ud-af-ti.svg) center/100% no-repeat;
+}
+#sange:modal li:nth-child(2) .track i {
+  background-color: var(--jam);
+  background-image: url(../omslag-bolle-hvor-er-du.svg);
+}
+#sange:modal li:nth-child(3) .track i {
+  background-color: var(--cheese);
+  background-image: url(../omslag-sig-ost.svg);
+}
+#sange:modal li:nth-child(4) .track i {
+  background-color: #b8aeff;
+  background-image: url(../omslag-bollen-i-min-jakke.svg);
+}
+#sange:modal .track i::before {
+  display: none;
+}
+#sange:modal li.cur .track i {
+  box-shadow:
+    inset 0 0 0 3rem rgba(43, 29, 20, 0.5),
+    2px 2px 0 var(--ink);
+}
+#sange:modal li.cur .track i::before,
+.dark #sange:modal li.cur .track i::before {
+  display: block;
+  width: 1.1rem;
+  height: 1rem;
+  margin: 0;
+  clip-path: none;
+  background:
+    linear-gradient(#fff9ee 0 0) 0 100%/3px 35% no-repeat,
+    linear-gradient(#fff9ee 0 0) 50% 100%/3px 100% no-repeat,
+    linear-gradient(#fff9ee 0 0) 100% 100%/3px 60% no-repeat;
+  animation: eq 0.8s ease-in-out infinite alternate paused;
+}
+#sange:modal .track[aria-pressed='true'] i::before {
+  animation-play-state: running;
+}
+@media (max-width: 40rem), (max-height: 30rem) and (pointer: coarse) {
+  #sange:modal li {
+    padding: 0.15rem 0;
+    container-type: inline-size;
+  }
+  #sange:modal li.cur::before {
+    display: none;
+  }
+  #sange:modal .track {
+    padding: 0.4rem 0.2rem;
+    column-gap: 0.9rem;
+  }
+  #sange:modal .track b {
+    font-size: max(0.9rem, min(1.55rem, 7vw, (100cqi - 7.2rem) / 6.3));
+  }
+  #sange:modal .track:active {
+    background: var(--line);
+  }
+  #sange:modal li.cur .track b {
+    color: var(--orange-dark);
+  }
+  .dark #sange:modal li.cur > * {
+    --ink: inherit;
+    --ink-soft: inherit;
+    --line: inherit;
+  }
+  #sange.med-sang:modal .spiller {
+    display: grid;
+    flex: none;
+    grid-template-columns: 1fr auto auto auto 1fr;
+    grid-template-areas: 'nu nu nu nu nu' 'seek seek seek seek seek' 't0 forr pp naeste t1';
+    align-items: center;
+    column-gap: 0.9rem;
+    padding: 0.7rem 0.2rem 0;
+    border-top: 2px solid var(--ink);
+  }
+  #sange.med-sang:modal li:last-child {
+    border-bottom: 0;
+  }
+  .spiller .nu {
+    grid-area: nu;
+    min-width: 0;
+    padding: 0;
+    font:
+      400 1.45rem/1.15 'Caveat Brush',
+      cursive;
+    color: inherit;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .spiller .seek {
+    grid-area: seek;
+    margin: 0 0.5rem;
+    height: 2rem;
+  }
+  .spiller .times {
+    display: contents;
+  }
+  .spiller .times span:first-child {
+    grid-area: t0;
+    justify-self: start;
+  }
+  .spiller .times span:last-child {
+    grid-area: t1;
+    justify-self: end;
+  }
+  .spiller .forr {
+    grid-area: forr;
+  }
+  .spiller .naeste {
+    grid-area: naeste;
+  }
+  .spiller .pp {
+    grid-area: pp;
+  }
+}
+@container (max-width: 12rem) {
+  #sange:modal .track b {
+    white-space: normal;
+    text-wrap: balance;
+  }
+  #sange:modal .track span {
+    display: none;
+  }
+}
+@container (max-width: 6rem) {
+  #sange:modal .track i {
+    display: none;
+  }
+}
+:is(.spiller, .styr) :is(.forr, .naeste) {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+:is(.spiller, .styr) :is(.forr, .naeste):active {
+  background: var(--line);
+}
+:is(.spiller, .styr) svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:is(.spiller, .styr) .pp {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+:is(.spiller, .styr) .pp i {
+  width: 3.4rem;
+  height: 3.4rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+:is(.spiller, .styr) .pp i::before {
+  width: 1.05rem;
+  height: 1.2rem;
+}
+@media (hover: hover) {
+  :is(.spiller, .styr) .pp:hover i {
+    translate: -2px -2px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+}
+:is(.spiller, .styr) .pp:active i {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--ink);
+}
+#sange:has(li.cur:nth-child(2)) .pp i {
+  background: var(--jam);
+}
+#sange:has(li.cur:nth-child(3)) .pp i {
+  background: var(--cheese);
+}
+#sange:has(li.cur:nth-child(4)) .pp i {
+  background: #b8aeff;
+}
+:is(.spiller, .styr) :is(.nu, .forr, .naeste, .pp):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+#sang {
+  display: none;
+}
+#sange:modal #sang {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  padding: 1.6rem 1.35rem 1.2rem;
+  container-type: size;
+  visibility: hidden;
+}
+#sange.paa-sang:modal :is(#sang, .tilbage) {
+  visibility: visible;
+}
+#sange.paa-sang:modal :is(#plist-h, ol, .spiller) {
+  visibility: hidden;
+}
+#sange.paa-sang:modal .card {
+  overflow: hidden;
+}
+#sang .omslag {
+  width: min(15rem, 100cqw, 100cqh - 12rem);
+  margin-bottom: 0.35rem;
+  border-width: 3px;
+  border-radius: 1.2rem;
+  box-shadow: 5px 5px 0 var(--ink);
+  rotate: -2deg;
+  animation: svaev 2.6s ease-in-out infinite paused;
+}
+#sang:has(.pp[aria-pressed='true']) .omslag {
+  animation-play-state: running;
+}
+#sang h2 {
+  font-size: 2.1rem;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+#sang .seek {
+  justify-self: stretch;
+  height: 2rem;
+  margin: 0 0.3rem;
+}
+#sang .times {
+  justify-self: stretch;
+  margin: -0.85rem 0.3rem 0;
+}
+.styr {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+#sang .pp i {
+  width: 3.9rem;
+  height: 3.9rem;
+}
+.tilbage {
+  position: absolute;
+  top: -0.9rem;
+  left: -0.9rem;
+  z-index: 1;
+  visibility: hidden;
+}
+.tilbage svg {
+  width: 1.45rem;
+  height: 1.45rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  .plist:modal {
+    width: clamp(42rem, 54vw, 64rem);
+    max-width: calc(100vw - 2rem);
+  }
+  .plist:modal .card {
+    max-width: none;
+    padding: 1.9rem 2rem 1.7rem;
+  }
+  .plist:modal h2 {
+    font-size: 3.1rem;
+  }
+  .plist:modal ol {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 1.1rem 1.3rem;
+    margin: 1.4rem 0 0;
+    border-top: 0;
+  }
+  .plist:modal li {
+    --tilt: -0.7deg;
+    padding: 0.55rem 0.5rem;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 1rem;
+    box-shadow: 4px 4px 0 var(--ink);
+    rotate: var(--tilt);
+    transition:
+      translate 0.2s,
+      rotate 0.3s,
+      box-shadow 0.2s,
+      background-color 0.4s;
+  }
+  .plist:modal li:nth-child(even) {
+    --tilt: 0.8deg;
+  }
+  .plist:modal li:hover {
+    translate: -2px -2px;
+    rotate: 0deg;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .plist:modal li.cur {
+    background: var(--cheese);
+  }
+  .plist:modal li.cur::before {
+    display: none;
+  }
+  #spil:modal ol {
+    align-items: stretch;
+  }
+  #spil:modal li {
+    display: grid;
+  }
+  #spil:modal li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  #spil:modal .gm {
+    column-gap: 1.1rem;
+    padding: 0.45rem 0.7rem;
+  }
+  #spil:modal .gm i {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+  #spil:modal .gm svg {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  #spil:modal .gm b {
+    font-size: 2rem;
+  }
+  #spil:modal .gm small {
+    font-size: 0.95rem;
+  }
+  #spil:modal .gm span {
+    font-size: 0.9rem;
+  }
+  #sange:modal .track {
+    column-gap: 1.1rem;
+    padding: 0.45rem 0.7rem;
+  }
+  #sange:modal .track i {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+  #sange:modal .track b {
+    font-size: 1.9rem;
+  }
+  #sange:modal .track span {
+    font-size: 0.95rem;
+  }
+  #sange:modal #sang {
+    grid-template-columns: auto 1fr;
+    justify-items: stretch;
+    align-items: center;
+    column-gap: 2.4rem;
+    padding: 1.6rem 2.4rem;
+  }
+  #sange:modal #sang .omslag {
+    grid-row: span 4;
+    width: min(15rem, 100cqh);
+    margin: 0;
+  }
+  #sange:modal #sang h2 {
+    font-size: 2.6rem;
+    text-align: left;
+  }
+  #sange:modal #sang .styr {
+    justify-self: center;
+  }
+}
+@media (max-height: 30rem) and (orientation: landscape) {
+  #sange:modal {
+    width: min(34rem, 100% - 2.5rem);
+  }
+  #sange:modal .card {
+    max-width: none;
+  }
+  #sange:modal #sang {
+    grid-template-columns: auto 1fr;
+    column-gap: 1.6rem;
+    align-items: center;
+  }
+  #sang .omslag {
+    grid-row: span 4;
+    width: min(12.5rem, 100cqh);
+    margin: 0;
+  }
+}

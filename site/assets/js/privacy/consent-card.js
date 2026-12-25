@@ -41,7 +41,7 @@ function cookieIcon() {
 
 export function loadStyle() {
   styled ??= new Promise(resolve => {
-    const link = el('link', { rel: 'stylesheet', href: '/assets/css/samtykke.css?v=3' });
+    const link = el('link', { rel: 'stylesheet', href: '/assets/css/consent.css?v=1' });
     link.addEventListener('load', resolve, { once: true });
     link.addEventListener('error', resolve, { once: true });
     document.head.append(link);

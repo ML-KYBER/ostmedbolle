@@ -99,8 +99,7 @@ export const startClouds = (film, point, forward, light = false) => {
   return () => clearTimeout(timer);
 };
 
-export const pushTargets = () =>
-  [query('.rain'), hero.main, query('.univers'), footer, soundButton].filter(Boolean);
+export const pushTargets = () => [query('.rain'), hero.main, footer, soundButton].filter(Boolean);
 
 export const pushPage = ([x, y], forward, light = false) =>
   pushTargets().map(element => {

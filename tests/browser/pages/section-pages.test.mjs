@@ -711,7 +711,7 @@ for (const [sizeName, engine, options, phone] of SIZES) {
   const browser = await webkit.launch();
   const [, , options] = SIZES.find(([name]) => name === 'iphonese');
   const context = await open(browser, options, 'light', false);
-  await context.route(/\/assets\/css\/side\.css/, async route => {
+  await context.route(/\/assets\/css\/section-page\.css/, async route => {
     const response = await route.fetch();
     await route.fulfill({
       response,

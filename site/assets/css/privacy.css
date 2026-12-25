@@ -1,0 +1,391 @@
+.privat-lag {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+}
+.privat-lag[hidden] {
+  display: none;
+}
+.privat-lag::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(43 29 20 / 0.22);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.privat-lag.dim::before {
+  opacity: 1;
+  transition-duration: 1s;
+}
+.privat {
+  --mark: color-mix(in srgb, var(--cheese) 60%, transparent);
+  position: absolute;
+  inset: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(760px, 100%);
+  margin-inline: auto;
+  padding: 0 clamp(1.25rem, 5vw, 2.5rem) max(2.5rem, env(safe-area-inset-bottom));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  box-shadow: 6px 6px 0 var(--ink);
+  text-align: left;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.privat > *,
+.privat-top > .shut {
+  flex: none;
+}
+.privat-top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 calc(clamp(1.25rem, 5vw, 2.5rem) * -1);
+  padding: 1.25rem clamp(1.25rem, 5vw, 2.5rem) 1.1rem;
+  background: linear-gradient(var(--cream) 82%, color-mix(in srgb, var(--cream) 0%, transparent));
+}
+.privat-top .shut {
+  position: static;
+}
+@media (max-width: 47.99rem) {
+  .privat {
+    top: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .privat-top {
+    padding-block: max(0.8rem, env(safe-area-inset-top)) 0.8rem;
+    background: var(--cream);
+    box-shadow: 0 1px 0 rgb(43 29 20 / 0.12);
+  }
+  .privat .privat-top h2 {
+    font-size: clamp(1.6rem, 7.5vw, 2.1rem);
+  }
+  .privat .ingress {
+    margin-top: 1.4rem;
+  }
+}
+@media (min-width: 48rem) {
+  .privat {
+    top: 40px;
+  }
+}
+.privat h2 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font:
+    400 3rem/1 'Caveat Brush',
+    cursive;
+  color: var(--orange-dark);
+  outline: none;
+}
+.privat h3 {
+  margin: 2.25rem 0 0.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.privat .tekst > h3:first-child {
+  margin-top: 1.6rem;
+}
+.privat p {
+  max-width: none;
+  color: var(--ink);
+}
+.privat .tekst p {
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.privat .tekst p + p {
+  margin-top: 0.9em;
+}
+.privat .ingress {
+  margin-top: 0.4rem;
+  font-weight: 700;
+}
+.privat .dato {
+  margin-top: 1.6rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.privat a {
+  color: inherit;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.15em;
+}
+.privat a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.privat .vilkaar {
+  margin: 2.25rem auto 0;
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.privat .valg {
+  position: relative;
+  width: 100%;
+  max-width: 26rem;
+  margin: 2.25rem auto 0;
+  padding: 1.5rem 1.2rem 1.25rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1.25rem;
+  box-shadow: 6px 6px 0 var(--ink);
+  rotate: -1deg;
+}
+.valg-maerke {
+  position: absolute;
+  top: -1.1rem;
+  left: 1.1rem;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  color: var(--on, var(--ink));
+  background: var(--cheese);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 2px 2px 0 var(--ink);
+  rotate: -10deg;
+}
+.valg-maerke svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.privat .valg h3 {
+  margin: 0.35rem 0 0.4rem;
+  font:
+    400 1.85rem/1 'Caveat Brush',
+    cursive;
+  color: var(--orange-dark);
+}
+.privat .valg p {
+  margin: 0 0 0.85rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.privat .valg .valg-status {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.valg-knapper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+  gap: 0.75rem;
+}
+.valg-knapper[hidden] {
+  display: none;
+}
+.privat .valg-knap {
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.9rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 1rem;
+  background: var(--cheese);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 22rem) {
+  .privat .valg-knap {
+    padding-inline: 0.7rem;
+    white-space: nowrap;
+  }
+}
+.privat .valg-knap[aria-pressed='true'],
+.privat .valg-knap[aria-pressed='true']:hover {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.privat .valg-knap[aria-pressed='true']::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.75rem;
+  margin-top: -0.15rem;
+  border: solid currentColor;
+  border-width: 0 0.18rem 0.18rem 0;
+  rotate: 45deg;
+}
+.privat .faner {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 2.75rem 0 0.25rem;
+}
+.fane {
+  min-width: 7.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.3rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    background-color 0.2s,
+    color 0.2s;
+}
+.fane[aria-selected='true'] {
+  color: var(--paper);
+  background: var(--ink);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+  cursor: default;
+}
+.fane:focus {
+  outline: none;
+}
+.fane:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.privat [role='tabpanel']:focus {
+  outline: none;
+}
+.privat.in .valg-maerke {
+  animation: valg-maerke 0.6s 1.1s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+@media (hover: hover) {
+  .fane[aria-selected='false']:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .privat .valg-knap::before {
+    animation: valg-flueben 0.35s cubic-bezier(0.3, 1.8, 0.5, 1) backwards;
+  }
+}
+@keyframes valg-maerke {
+  from {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -70deg;
+  }
+}
+@keyframes valg-flueben {
+  from {
+    scale: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fane {
+    animation: none;
+    transition: none;
+  }
+}
+.privat-ind :is(main, footer) {
+  scale: 0.96;
+  filter: brightness(0.9) blur(3px);
+  transition:
+    scale 1.1s cubic-bezier(0.4, 0.12, 0.08, 1),
+    filter 1.1s cubic-bezier(0.4, 0.12, 0.08, 1);
+}
+@media (hover: none) and (pointer: coarse) {
+  .privat-ind :is(main, footer) {
+    filter: brightness(0.9);
+  }
+}
+.privat-ind footer {
+  transform-origin: 50% calc(100% - 50dvh);
+}
+.privat-ind.privat-ud :is(main, footer) {
+  scale: 1;
+  filter: none;
+  transition:
+    scale 0.9s cubic-bezier(0.4, 0, 0.3, 1),
+    filter 0.9s cubic-bezier(0.4, 0, 0.3, 1);
+}
+.privat-ind {
+  overflow: hidden;
+}
+.pol .flueben {
+  fill: none;
+}
+.dark .pol .flueben {
+  stroke: var(--paper);
+}
+@media (prefers-reduced-motion: reduce) {
+  .privat-ind :is(main, footer),
+  .privat-ind.privat-ud :is(main, footer) {
+    scale: none;
+    filter: none;
+    transition: none;
+  }
+  .privat-lag::before,
+  .privat-lag.dim::before {
+    transition-duration: 0.16s;
+  }
+}
+.pirat-ind {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+.pirat-ind:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.dark .privat {
+  --mark: color-mix(in srgb, var(--cheese) 45%, transparent);
+}
+.privat a,
+.privat .pirat-ind {
+  background: linear-gradient(var(--mark), var(--mark)) 0 70%/0 0.55em no-repeat;
+  transition:
+    background-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    text-decoration-color 0.25s;
+}
+.privat a:focus-visible,
+.privat .pirat-ind:focus-visible {
+  background-size: 100% 0.55em;
+  text-decoration-color: var(--orange-dark);
+}
+@media (hover: hover) {
+  .privat a:hover,
+  .privat .pirat-ind:hover {
+    background-size: 100% 0.55em;
+    text-decoration-color: var(--orange-dark);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .privat a,
+  .privat .pirat-ind {
+    transition: none;
+  }
+}

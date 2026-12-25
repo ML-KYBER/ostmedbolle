@@ -1,0 +1,116 @@
+.uk:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+body {
+  --kant-top: max(0.75rem, env(safe-area-inset-top));
+  display: block;
+  min-height: 0;
+  padding: var(--kant-top) 0 0;
+}
+html:not(.privat-ind) {
+  overscroll-behavior: none;
+}
+main {
+  --logo: 8.5rem;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+main::before {
+  display: none;
+}
+main > .logo {
+  position: absolute;
+  top: var(--kant-top);
+  left: 50%;
+  z-index: 7;
+  margin-left: calc(var(--logo) / -2);
+}
+main > .slot {
+  position: absolute;
+  top: calc(var(--kant-top) + var(--logo) - 0.3rem);
+  left: 0;
+  right: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+main > .slot > dialog {
+  pointer-events: auto;
+}
+main .skilt {
+  display: contents;
+}
+main .snor {
+  display: none;
+}
+main h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+main h1 br {
+  display: none;
+}
+main .logo .fan {
+  inset: auto auto calc(var(--logo) * -0.05) 50%;
+  z-index: 1;
+  font-size: 0.95rem;
+  translate: -50% 0;
+  rotate: -3deg;
+  pointer-events: none;
+  transition: opacity 0.7s ease 0.4s;
+}
+html.velkomst:not(.velk-rejs) main .logo .fan,
+html.pre:not(.enter) main .logo .fan {
+  opacity: 0;
+}
+footer {
+  position: fixed;
+  pointer-events: none;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding-bottom: max(0.4rem, env(safe-area-inset-bottom));
+}
+@media (max-width: 47.99rem) {
+  body {
+    --kant-top: max(0.6rem, env(safe-area-inset-top));
+  }
+  main {
+    --logo: 5.75rem;
+  }
+  main .logo .fan {
+    font-size: 0.8rem;
+  }
+  footer {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 28rem) {
+  main {
+    --logo: 4rem;
+  }
+  main .logo .fan {
+    font-size: 0.7rem;
+  }
+}
+body > .velkomst {
+  display: none;
+}
+@media (max-width: 22.5rem) {
+  footer .motto {
+    font-size: 0.7rem;
+  }
+}
+footer > :not(.motto) {
+  pointer-events: auto;
+}

@@ -45,12 +45,27 @@
   display: none;
 }
 </style></noscript>
-<link rel="stylesheet" href="assets/css/bmo.css?v=34">
+<link rel="stylesheet" href="assets/css/base.css?v=1">
+<link rel="stylesheet" href="assets/css/hero.css?v=1">
+<link rel="stylesheet" href="assets/css/space-intro.css?v=1">
+<link rel="stylesheet" href="assets/css/controls.css?v=1">
+<link rel="stylesheet" href="assets/css/game-shell.css?v=1">
+<link rel="stylesheet" href="assets/css/menus.css?v=1">
+<link rel="stylesheet" href="assets/css/layout.css?v=1">
+<link rel="stylesheet" href="assets/css/page-turns.css?v=1">
+<link rel="stylesheet" href="assets/css/menu-cards.css?v=1">
+<link rel="stylesheet" href="assets/css/songs.css?v=1">
+<link rel="stylesheet" href="assets/css/pairs.css?v=1">
+<link rel="stylesheet" href="assets/css/dark.css?v=1">
+<link rel="stylesheet" href="assets/css/privacy.css?v=1">
+<link rel="stylesheet" href="assets/css/pirate-video.css?v=1">
+<link rel="stylesheet" href="assets/css/town-front.css?v=1">
 <link rel="stylesheet" href="assets/css/gade.css?v=17">
 <link rel="stylesheet" href="assets/css/street-calendar.css?v=1">
-<link rel="stylesheet" href="assets/css/nyhedsbrev.css?v=6">
+<link rel="stylesheet" href="assets/css/newsletter.css?v=1">
 <link rel="stylesheet" href="assets/css/dialogue.css?v=4">
-<link rel="stylesheet" href="assets/css/welcome.css?v=8">
+<link rel="stylesheet" href="assets/css/welcome.css?v=9">
+<link rel="stylesheet" href="assets/css/town-gate.css?v=1">
 <link rel="stylesheet" href="assets/css/street-game.css?v=5">
 <link rel="stylesheet" href="assets/css/kasino.css?v=1">
 <link rel="stylesheet" href="assets/css/cheese-bets.css?v=2">
@@ -141,7 +156,6 @@ try {
 <div class="skilt">
 <i class="snor" aria-hidden="true"></i><i class="snor" aria-hidden="true"></i>
 <h1>Find den bedste <br>bolle med ost</h1>
-<!-- <a class="wrapsk" href="regnskab/" hidden><span>Bolle-</span> <span>regnskabet</span></a> -->
 </div>
 <dialog class="plist" id="sange" aria-labelledby="plist-h">
 <div class="card">
@@ -305,7 +319,7 @@ Om bollen
 <label class="nyhed-navn" for="nyhed-fornavn">Dit fornavn</label>
 <input id="nyhed-fornavn" name="navn" type="text" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="50" placeholder="Satoshi Nakamoto" required>
 <label class="nyhed-navn" for="nyhed-mail">Din mailadresse</label>
-<input id="nyhed-mail" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="254" placeholder="dig@eksempel.dk" required>
+<input id="nyhed-mail" name="email" type="email" autocomplete="email" inputmode="email" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="254" placeholder="dig@eksempel.dk" required>
 <label class="nyhed-ja"><input id="nyhed-ja" name="ja" type="checkbox"><span>Ja tak til nyhedsbrevet om anmeldelser og Bollekortet. Jeg kan altid afmelde mig. Bolle med Ost må se mit navn og min mailadresse.</span></label>
 <button class="nyhed-pol" type="button">Sådan passer vi på din mailadresse</button>
 <p class="nyhed-fejl" role="alert" hidden></p>
@@ -344,7 +358,7 @@ at man kun kan spøge med dem«</span><span class="typed" aria-hidden="true"></s
 <form class="save" hidden>
 <label for="nm">Dit navn</label>
 <div class="row">
-<input id="nm" class="nm" name="nm" maxlength="12" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Kaj" aria-describedby="nm-hint">
+<input id="nm" class="nm" name="nm" type="text" maxlength="12" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Kaj" aria-describedby="nm-hint">
 <button class="btn play" type="submit">Gem</button>
 </div>
 <p class="nm-hint" id="nm-hint">3 til 12 tegn. Brug ikke dit rigtige navn.</p>

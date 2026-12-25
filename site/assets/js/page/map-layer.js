@@ -7,7 +7,6 @@ import { track } from '../privacy/consent.js';
 const mapButton = query('a[href="kort/"]'),
   mapLayer = query('.kortlag'),
   portal = query('.portal'),
-  universe = query('.univers'),
   featureCards = [...document.querySelectorAll('.univers-kort a[href^="kort/#"]')];
 
 const FEATURES = { '#sol': 'sol', '#gaet-bollen': 'gaet', '#smagsprofil': 'smag' };
@@ -143,7 +142,6 @@ const showMapLayer = on => {
   mapLayer.classList.toggle('vis', on);
   mapLayer.inert = !on;
   hero.main.inert = footer.inert = soundButton.inert = on;
-  if (universe) universe.inert = on;
   root.classList.toggle('kort', on);
   if (!on) mapFrame?.contentWindow?.postMessage('kort-skjult', location.origin);
   document.title = on ? 'Bollekortet' : pageTitle;
