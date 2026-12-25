@@ -8,6 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "start": "php -S localhost:8000 -t site tests/support/router.php",
     "test": "node --test \"tests/unit/*.test.mjs\" \"tests/api/*.test.mjs\"",
     "test:studio": "node --test \"tests/studio/*.test.mjs\"",
     "test:browser": "node --test --test-concurrency=4 \"tests/browser/**/*.test.mjs\"",

@@ -1,0 +1,55 @@
+# Testing
+
+A page here is a game, a map or a street that moves, so most of what can break only breaks in a browser. The tests open the real site, do what a visitor does and look at what came of it.
+
+| Folder           | What it covers                                                                                                                  | Needs           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `tests/unit/`    | Rules without a page: the games, the routes, the question box, the prices, the baking, the chase                                | Node            |
+| `tests/api/`     | The endpoints against an empty data folder: every limit, wrong origins, a clock that is moved, a mail server that is a stand-in | PHP             |
+| `tests/studio/`  | BMO Studio: login, encryption, signatures, publishing, and the attacks on them                                                  | PHP, Playwright |
+| `tests/browser/` | The site as a visitor meets it, by area: `town`, `games`, `map`, `pages`, `sea`, `site`                                         | PHP, Playwright |
+| `tests/support/` | The shared parts: the server, the visitor, the count, the browsers, the players for the games                                   |                 |
+
+```sh
+npm test                                           # rules and endpoints
+npm run test:browser                               # everything in browsers
+node tests/browser/map/route.test.mjs              # one suite
+VERBOSE=1 node tests/browser/map/route.test.mjs    # with the checks that passed
+```
+
+## A suite
+
+A suite is a plain script. It starts the site on a port of its own, so suites can run side by side, and it ends with the number of checks.
+
+```js
+const address = await siteAddress();
+const { check, finish } = createSuite();
+const browser = await webkit.launch();
+
+const { page, violations } = await openVisitor(browser, address, {
+  device: devices['iPhone 13'],
+  dark: true,
+});
+await page.goto(`${address}/kort/`);
+check('no policy violations', (await violations()).length === 0, await violations());
+
+await browser.close();
+finish();
+```
+
+`openVisitor` opens a page for somebody who has been here before and said no to statistics. A first visit, a stored score, a date or the dark mode is one more word.
+
+## Choices behind it
+
+- **The rules that ship.** The test server reads headers, redirects and refusals from `site/.htaccess`. A page that breaks the content policy fails here and not in production.
+- **The games are played.** `tests/support/game-bots.mjs` and `flugt-bot.mjs` play whole rounds, and the same inputs are played again the way the server does it. Both have to reach the same score.
+- **Two engines, two sizes, two themes.** What a visitor sees is tested in Chromium and WebKit, on a phone and a computer, light and dark. Firefox opens every page and plays every film.
+- **The keyboard walks along.** One suite presses Tab through every page, also while it loads, and fails on a stop that is invisible, covered or outside the screen.
+- **Things go wrong on purpose.** Without WebGL, without the map's archive, with an endpoint that answers 500, with storage that is full.
+- **One list of places.** A test reads the list and holds every page, the server's own lists and the numbers in the texts up against it.
+- **The attacks are written down.** Replayed and expired challenges, wrong origins, a changed line in the log, swapped ciphertext, a script that tries to run: each is a check in `tests/studio/`.
+- **Nothing makes a sound.** `tests/support/browsers.mjs` turns the volume to zero behind the page's back, so the page still believes it plays.
+
+## What a test cannot tell
+
+Whether the walk feels right, whether a joke is understood, whether a button is where the thumb expects it. That takes a person with a phone.

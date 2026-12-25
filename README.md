@@ -1,76 +1,53 @@
 # ostmedbolle.dk
 
-A site about buns with cheese. It puts every bun that Bolle med Ost (BMO) has tasted and rated on one map, and adds games, songs and a few things nobody asked for. It began as a side project next to a school project at EK and kept growing.
+A town, a map and a small sea, all made out of 121 reviews of cheese buns.
 
-Live at https://ostmedbolle.dk. The site is in Danish.
+[Bolle med Ost](https://bollemedost.dk) eats its way through Denmark's bakeries and grades the bun, the butter and the cheese. This is a fan site that asks how far one list can carry. It is live on **[ostmedbolle.dk](https://ostmedbolle.dk)**.
 
-## What it does
+[![Bollebyen, the front page: a street of drawn houses with a small astronaut in front of them](docs/images/town.webp)](https://ostmedbolle.dk)
 
-- **Front page**: bun rain, five small games with high scores, a playlist, dark mode, a newsletter with a confirmation mail, and some easter eggs.
-- **Bollekortet** (`/kort/`): every reviewed place on a map with its own vector tiles, opening hours, visitor ratings, a quiz and a vote.
-- **Bolleindekset** (`/indeks/`): what a bun with cheese has cost since 2022, from BMO's own visits, next to the figures from Statistics Denmark.
-- **Bolleregnskabet** (`/regnskab/`): five years of reviews in numbers.
-- **Pitch deck** (`pitch/`, hidden on the live site): the idea for bollemedost.dk 2.0.
-- **BMO Studio** (studio.ostmedbolle.dk): the editors' app. Login with passkeys only (WebAuthn, checked by hand in PHP). Every field is sealed at rest with XChaCha20-Poly1305. Drafts are encrypted in the browser with a key from the passkey. Keys are wrapped with X25519 and ML-KEM-1024 together. Published reviews form a Merkle tree whose root is signed with Ed25519 and ML-DSA-87. Backups are encrypted to a key that never touches the server.
+|                                                                                                                                                                                                                                             |                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [![The map of Copenhagen with the shadows of the houses at 13:20](docs/images/sun.webp)](https://ostmedbolle.dk/kort/#sol)<br>**[Bolle i solskin](https://ostmedbolle.dk/kort/#sol)**: where to sit in the sun with a bun, minute by minute | [![A quay with a red boathouse, a captain and a boat made of bread](docs/images/sea.webp)](https://ostmedbolle.dk/havet/)<br>**[Bollehavet](https://ostmedbolle.dk/havet/)**: a sea behind the harbour, sailed in a boat of bread |
+| [![A bakery before sunrise, with a baker at the table](docs/images/bakery.webp)](https://ostmedbolle.dk/bag/)<br>**[Bollesimulatoren](https://ostmedbolle.dk/bag/)**: a morning in the bakery, from dough to verdict                        | [![The same street at night with lit windows](docs/images/night.webp)](https://ostmedbolle.dk)<br>**Bollebyen by night**: the same drawings with other colours                                                                    |
 
-## Layout
+HTML, CSS and JavaScript as ES modules, with small PHP endpoints on SQLite. No framework, no bundler, no cookies, and not one request to another domain.
 
-| Folder | What |
-|---|---|
-| `coming-soon/` | The site as it is served: pages, scripts, styles, media and the PHP endpoints in `api/` (scores, ratings, votes, newsletter, consent). |
-| `kort/` | Builders for the map: tiles, glyphs, style, places, opening hours, stations and the price index. |
-| `studio/` | BMO Studio. `app/` is the PHP back end with its command line tools, `public/` is the browser side, `build.mjs` makes the build that goes to the server. |
-| `tests/` | API tests in Python and browser tests with Playwright, for the site and for Studio. |
-| `pitch/` | Source and builder of the pitch deck. |
-| `art/` | The scripts that draw the buns. |
-| `parked/` | Built and taken out again. |
-| `materiale/` | BMO's review data, the source for the map. |
+## Where to start reading
 
-No framework and no bundler. The site is plain HTML, CSS and JavaScript modules, PHP with SQLite behind it.
+- **High scores nobody can type in.** The browser sends what was pressed, and the server plays the game again with the same code. See [how it works](docs/decisions/scores-are-played-again.md) and [the games' rules](site/assets/js/games/sim).
+- **A list signed on a phone.** The reviews are published as one list with two signatures over a Merkle tree, and each visitor's browser checks it before it draws a pin. See [how it works](docs/decisions/reviews-are-signed.md) and [the check](site/kort/js/places).
+- **Shadows from the real houses.** The city's 3D models become edges on the graphics chip, and only the sun moves. See [how it works](docs/decisions/shadows-on-the-gpu.md) and [the layer](site/kort/js/sun).
+- **Walking routes that never leave the phone.** 88,515 junctions in a file of 0.86 MB, searched in a worker. See [how it works](docs/decisions/routes-in-the-browser.md) and [the search](site/kort/js/route).
+- **A street that is one number.** Keys, wheel, swipe and clicks only say where to go, and a spring takes the walker there. See [how it works](docs/architecture.md#the-town) and [the street](site/assets/js/street).
 
-## Running it
+## Run it
+
+You need PHP 8.5 with SQLite and sodium, and Node 24.
 
 ```sh
-php -S 127.0.0.1:8791 -t coming-soon tests/router.php
+npm install
+npm start          # http://localhost:8000
+npm test           # rules and endpoints
 ```
 
-The endpoints keep their SQLite files in `$BMO_DATA`, or in `~/data` when it is not set.
+The endpoints make their own databases in `data/` at the first request.
 
-```sh
-node studio/build.mjs
-python3 tests/nyhed_api.py
-node tests/kort_ui.cjs
-```
+## Read more
 
-The browser tests need Playwright. `deploy.sh` and `studio/deploy.sh` check the code and send it to the server over SSH.
+|                                                                            |                                                         |
+| -------------------------------------------------------------------------- | ------------------------------------------------------- |
+| [Architecture](docs/architecture.md)                                       | How it hangs together, and where things are             |
+| [Decisions](docs/decisions/README.md)                                      | Fourteen choices, why they were made and what they cost |
+| [Security](docs/security.md)                                               | What is guarded against what, and where it stops        |
+| [Performance](docs/performance.md), [accessibility](docs/accessibility.md) | The habits and the measurements                         |
+| [Testing](docs/testing.md)                                                 | How a street, a map and a game are tested               |
+| [Data](docs/data.md)                                                       | Where every number comes from                           |
+| [Deployment](docs/deployment.md)                                           | From this folder to the server                          |
+| [Glossary](docs/glossary.md)                                               | The Danish words in the code                            |
+| [How the code is written](CONTRIBUTING.md)                                 | The rules it follows                                    |
+| [Changelog](CHANGELOG.md)                                                  | What came when                                          |
 
-## Not in here
+## Rights
 
-- Secrets and live data.
-- Installed packages and build output.
-- Two media files the front page uses: `assets/pirat.mp4` and `assets/bollenaut.glb`.
-- Some songs that were tried and dropped.
-- The course material, apart from BMO's review data.
-
-## Third-party parts
-
-| Where | What | Licence |
-|---|---|---|
-| `coming-soon/kort/tiles/` | Map tiles cut from the Protomaps basemap (OpenStreetMap and Natural Earth) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) |
-| `coming-soon/kort/fonts/` | Noto Sans and Caveat Brush glyphs | SIL OFL 1.1, licence file included |
-| `coming-soon/kort/lib/`, `studio/public/assets/map/` | MapLibre GL JS | BSD-3-Clause, licence file included |
-| `coming-soon/assets/three/` | three.js r160 | MIT |
-| `studio/public/assets/vendor/noble/` | @noble/hashes, @noble/curves, @noble/post-quantum | MIT, licence files included |
-| `*.woff2` | Caveat Brush, DM Sans, Epilogue | SIL OFL 1.1 |
-| `kort/kandidater_osm.json`, `kort/stationer.json`, `kort/aabningstider.json`, `kort/web.json`, `coming-soon/kort/kandidater.js`, `coming-soon/kort/stationer.js`, `coming-soon/api/kandidater.json`, `studio/app/stations.json` | Bakeries, stations, opening hours and links from OpenStreetMap | ODbL 1.0, © OpenStreetMap contributors |
-| `materiale/BMO_data.csv`, the BMO logo | BMO's reviews and logo | BMO's, used for this project |
-| `kort/steder.json`, `coming-soon/kort/steder.js` | BMO's reviewed places, with positions, opening hours and links mostly from OpenStreetMap | BMO's; the OpenStreetMap parts ODbL 1.0 |
-| `pitch/data/`, `coming-soon/indeks/data.js` | Figures from Statistics Denmark | CC BY 4.0 |
-
-## History
-
-`CHANGELOG.md` lists every commit by day, with the active time.
-
-## Licence
-
-No licence. The code and the texts are not free to reuse. The third-party parts keep their own licences.
+The source is open to read; see [LICENSE.md](LICENSE.md). The name, the reviews and the grades belong to Bolle med Ost. Libraries, fonts and data by others are listed in [THIRD-PARTY.md](THIRD-PARTY.md).

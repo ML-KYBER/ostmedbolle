@@ -1,355 +1,77 @@
 # Changelog
 
-Every commit by day, in Danish time.
+What a visitor or a reader of the code would notice, newest first. The commits hold the rest.
 
-| Day | First commit | Last commit | Commits | Active time |
-|---|---|---|---|---|
-| Tue 1 Dec 2026 | 13:29 | 22:27 | 52 | 6 h 16 |
-| Wed 2 Dec 2026 | 00:35 | 19:46 | 59 | 5 h 17 |
-| Thu 3 Dec 2026 | 09:53 | 23:34 | 99 | 10 h 47 |
-| Fri 4 Dec 2026 | 00:02 | 23:48 | 68 | 11 h 02 |
-| Sat 5 Dec 2026 | 00:13 | 20:41 | 29 | 3 h 19 |
-| Sun 6 Dec 2026 | 10:14 | 19:26 | 15 | 2 h 20 |
-| Total | | | 322 | 39 h 01 |
+## Unreleased
 
-Active time adds up the time from one commit to the next, leaving out every pause over 30 minutes.
+- The code is read through from end to end: modules with one job each, one way to test, linters, and the documentation in `docs/`. The site looks and behaves as before.
+- The old address of the Christmas calendar leads to Bolletårnet, which took its place.
 
-## Tuesday 1 December 2026
+## 25 December 2026
 
-- 13:29 add coming-soon page with deploy script
-- 13:44 add og image alt and description
-- 14:04 add bun rain catch game
-- 14:06 drop baking line under the buttons
-- 14:07 add hover tilt and sticker on logo
-- 15:04 stop logo getting selected on fast clicks
-- 15:14 add score api and game over messages
-- 15:17 deploy: lint php and check urls after upload
-- 15:19 hide sound icon outside the game
-- 15:22 add intro animation on load
-- 15:28 add charge and boom on logo press
-- 15:43 add song button with play toggle
-- 16:25 add sig-ost song
-- 16:42 more space under the logo
-- 16:50 pitch: add build script
-- 16:55 pitch: first deck build in test-pitch
-- 17:04 add pitch data from dst, rotate songs on click
-- 17:06 pitch: add funnel and 90-9-1 model
-- 17:13 pitch: redo charts with own data and sources
-- 17:15 pitch: restyle cover stamp
-- 17:17 pitch: change cover tagline
-- 17:18 play only sig-ost again
-- 17:27 pitch: add phone list and price ruler
-- 17:34 pitch: scroll sideways between slides
-- 17:40 pitch: rewrite copy as a sales pitch
-- 17:47 pitch: add viewport audit script
-- 17:54 pitch: fix charts when viewport shrinks
-- 17:57 pitch: fit last slide in one screen
-- 17:59 add pitch page and link it from the front
-- 18:10 pitch: add scroll hint
-- 18:14 pitch: tint nav on dark slides
-- 18:20 rename song button to Bollesangen
-- 18:29 pitch: rework charts and funnel numbers
-- 18:32 pitch: fit charts and padding on phones
-- 18:40 draw first set of cheese bun art
-- 18:46 redraw buns with more detail
-- 18:58 swap bun svgs for webp art
-- 19:26 use new webp buns in game and pitch
-- 19:29 switch back to bun svg art
-- 19:34 add view transition between front and pitch
-- 20:38 playlist: add song list menu
-- 20:54 playlist: swap track for Solen går ned
-- 21:09 playlist: add Ti ud af ti
-- 21:10 playlist: try another Ti ud af ti
-- 21:14 playlist: restore first Ti ud af ti
-- 21:34 playlist: add Hvor er du
-- 21:35 playlist: drop season labels
-- 21:44 playlist: add sig-ost back
-- 22:09 spil: add games menu and score checks
-- 22:16 spil: add four game files
-- 22:20 spil: fix hint reset and level label
-- 22:27 playlist: drop Solen går ned track
+- Without WebGL the map, the galaxy and the tower show every place as a list.
+- The tests also run in Firefox.
 
-## Wednesday 2 December 2026
+## 23 December 2026
 
-- 00:35 spil: fit brud field to the screen
-- 00:53 spil: move default hint up
-- 05:22 pitch: add phone audit script
-- 09:48 add entry and exit effect to the games menu
-- 09:57 playlist: seek by dragging the bar
-- 09:58 playlist: focus ring on the seek bar
-- 10:36 add disco easter egg for 10 seconds
-- 10:45 csp: add security headers and origin check
-- 10:48 redirect 404 to home
-- 11:29 hide pitch behind a redirect
-- 12:01 add rytme game, parked for now
-- 12:10 add bollenaut space scene
-- 12:11 bollenaut: tune stars and dust
-- 12:17 bollenaut: asteroid hits the sun
-- 12:22 bollenaut: camera shake on hit
-- 12:26 bollenaut: type a line while floating
-- 12:29 bollenaut: drop close button
-- 12:31 move bollenaut button before playlist button
-- 12:34 bollenaut: starry button background
-- 12:39 bollenaut: cinematic lift from home
-- 12:43 bollenaut: delay asteroid launch
-- 12:45 bollenaut: tweak sky overlay
-- 12:47 bollenaut: swap black bars for lens glow
-- 12:50 black page background in space
-- 12:52 bollenaut: fix lens layer showing white
-- 12:55 bollenaut: show sky and lens before lift
-- 12:57 fix button focus after leaving space
-- 13:24 csp: tighten headers and score checks
-- 13:26 fix score origin check on https
-- 13:28 csp: drop nosniff header line
-- 13:53 bollenaut: add hdr layer
-- 13:57 csp: trim permissions policy list
-- 13:59 bollenaut: recolour astronaut in brand colours
-- 14:07 bollenaut: add depth shading and nebula
-- 14:23 bollenaut: add smoke puffs to the lift
-- 14:31 bollenaut: play as page intro, drop the button
-- 14:36 bollenaut: smoother hand-off to home
-- 14:42 bollenaut: start audio on first press
-- 17:50 hop letters in the title on hover
-- 18:05 animate title and logo when a menu opens
-- 18:13 slow down menu in and out animation
-- 18:14 tweak menu animation timing
-- 18:18 tweak menu layout and close buttons
-- 18:24 slow logo and title return on menu close
-- 18:30 add dark mode toggle
-- 18:34 dark mode: fix toggle hover and logo swap
-- 18:37 give playlist button its own colour
-- 18:38 keep text selection out of the space intro
-- 18:40 playlist: animate seek bar in
-- 18:42 playlist: add Vi bygger song
-- 18:52 dark mode: sun and moon sequence
-- 18:55 dark mode: fix repeat clicks on the toggle
-- 19:00 playlist: swap Vi bygger for Bollen i min jakke
-- 19:06 playlist: keep card size with long titles
-- 19:15 logo: spin once on hover
-- 19:18 add quote in the footer
-- 19:20 tweak quote caption style
-- 19:26 reword menu button labels
-- 19:46 fix sound resume on repeat taps
+- A film for every house in the town, on the way in and on the way out.
+- The harbour comes in behind the castle without covering the town.
 
-## Thursday 3 December 2026
+## 22 December 2026
 
-- 09:53 kort: first map with own tiles and fonts
-- 09:55 kort: line up the three small buttons
-- 09:56 kort: hide credit behind an info button
-- 10:01 move quote into the space intro
-- 10:03 add Se kort button, quote on two lines
-- 10:04 centre the studieprojekt line
-- 10:08 skip space intro when coming from pitch
-- 10:21 kort: open the map as a layer on the front page
-- 10:25 add instagram button, fix map home button
-- 10:37 kort: add station build script
-- 10:54 kort: add search, list view and station data
-- 10:55 kort: highlight list row on hover
-- 10:58 kort: sticky search with count under it
-- 11:13 kort: group controls in one dock
-- 11:18 kort: fix list z-index under search
-- 11:20 kort: drop double line when list opens
-- 11:22 kort: add search button to the dock
-- 11:25 kort: reverse portal on the way home
-- 11:46 add privacy policy page
-- 11:56 fix Escape closing the privacy page
-- 12:52 kort: add glyph build script and font stacks
-- 12:58 kort: rebuild style with waves and rail
-- 13:07 animate privacy page out
-- 13:15 playlist: add player bar with prev and next
-- 13:20 kort: fix cut off place card
-- 13:24 kort: add route link and wider place card
-- 13:26 kort: always open place card full height
-- 13:28 kort: add website lookup script
-- 13:31 kort: add web links data
-- 13:34 fix console errors on load
-- 13:36 csp: fix headers on root and kort
-- 13:40 kort: add score badge to place card
-- 13:43 kort: turn se mere into an Info button
-- 13:51 playlist: drop coming-soon note
-- 13:55 playlist: open as a popup like the games menu
-- 13:57 kort: keep info button on the same line
-- 14:38 kort: add area filters to the list
-- 14:45 spil: give each game icon its own colour
-- 14:56 add web app manifest and icons
-- 15:03 rename /map to /kort
-- 15:31 kort: add bedom rating api
-- 15:38 tests: add bedom api and ui tests
-- 15:40 tests: print hash rate in bedom ui test
-- 15:51 kort: add bedom admin view
-- 16:13 kort: add opening hours build script
-- 16:32 add indeks and wrapped pages
-- 16:37 wrapped: fix summary and slide focus
-- 16:47 wrapped: draw share card with buns
-- 16:52 hide wrapped and indeks on front page
-- 16:54 playlist: colour third song card
-- 17:46 kort: add pmtiles extract script
-- 18:14 bollenaut: drag only by the astronaut
-- 18:16 fix portal not filling screen on map transition
-- 18:18 bollenaut: fix grey bars on hover
-- 18:23 fix portal fill behind notch and bars
-- 18:32 add server log note to privacy text
-- 18:33 change footer motto
-- 18:36 bollenaut: nicer shockwave
-- 18:39 bollenaut: fix shockwave uniforms
-- 18:45 bollenaut: shrink shockwave
-- 18:48 skip space intro when gpu fails
-- 18:51 kort: sun and moon sequence on toggle
-- 18:56 kort: fade photo layer during toggle
-- 19:09 add cloud dive transition to the map
-- 19:17 tweak cloud spread in the dive
-- 19:18 kort: more top padding in list card
-- 19:19 dive: add plane flying across
-- 19:23 dive: run on phones too
-- 19:27 dive: restore old phone transition
-- 19:31 kort: playful hover on dock buttons
-- 19:34 kort: logo as home link with hint
-- 19:36 kort: move search card down
-- 19:38 playlist: fix duration label jump
-- 19:51 add 404 page, robots.txt and security check
-- 20:14 kort: add monthly vote with stem api
-- 20:22 kort: link vote from the front page
-- 20:27 security-check: close menus between steps
-- 20:33 kort: style scrollbar in cards
-- 20:35 kort: centre list card vertically
-- 20:38 kort: grid for visit block, label unrated places
-- 20:50 kort: add quiz and vote buttons to the dock
-- 20:59 add vote sticker on the kort button
-- 21:01 colour play button cheese
-- 21:04 reword footer as a playground note
-- 21:12 kort: fix map size on phone, reword playground text
-- 21:16 add hidden pirat player
-- 21:23 pirat: add on-screen display
-- 21:25 privacy: add joke line above back button
-- 21:29 privacy: highlight links on hover
-- 21:30 dark mode: swap yellow accent for mint
-- 21:32 dark mode: fix light button contrast
-- 21:33 add night logo for dark mode
-- 21:34 dark mode: colour the kort button
-- 21:44 add format config and reformat code
-- 21:57 spil: tidy game code
-- 22:12 split css and scripts into modules, english names
-- 22:19 tests: add php router for local runs
-- 22:43 bollenaut: spell out short variable names
-- 23:34 use page colour in the mobile nav
+- Bollehavet: a harbour, a boat made of bread and eight missions at sea.
+- Bolletårnet: every reviewed place in a round tower, walked up and rolled down.
+- Bollesimulatoren is a bakery now, with a bun baked by hand in seven steps. It was a form before.
+- Ten houses drawn anew, a back row of roofs, and dusk tones at night.
 
-## Friday 4 December 2026
+## 20 December 2026
 
-- 00:02 studio: first version with passkey login
-- 00:08 studio: unset cache headers in htaccess
-- 00:30 studio: add access and data actions with tests
-- 00:34 studio: scroll padding for the action bar
-- 00:45 studio: tweak hjem card button
-- 01:08 studio: add e2e key actions
-- 01:28 studio: add place editor and split review flow
-- 01:36 tests: add place editor test
-- 01:40 studio: style error and danger buttons on sted
-- 01:53 studio: split place editor into field and visit editors
-- 02:14 studio: add place-data and list styling
-- 02:21 studio: keep action bar when width crosses 1200 px
-- 02:49 studio: add publish and backup
-- 04:57 studio: count unpublished changes from signed leaves
-- 05:01 studio: align trash screen title
-- 05:27 studio: add security checks screen
-- 05:50 studio: add map screen and key fingerprints
-- 06:00 studio: ask for backup passphrase twice
-- 06:22 studio: handle full draft store and extend tests
-- 06:35 tests: add studio attack tests
-- 06:45 studio: fix map marker and review flow styles
-- 09:07 add key icon to the front page nav
-- 09:13 studio: playful login line
-- 09:20 studio: describe the admin portal on login
-- 09:22 studio: line break in login text
-- 09:38 studio: add motion styles and view transitions
-- 10:03 add site transition into studio login
-- 10:13 studio: fix leave animation ghost
-- 10:32 nyhedsbrev: add signup form and api
-- 11:13 nyhedsbrev: send confirmation over smtp
-- 11:18 tests: add newsletter test mail script
-- 11:30 nyhedsbrev: fix mail return value
-- 13:00 slow down the studio transition
-- 13:44 stats: add page cache and stat helpers
-- 13:56 stats: add studio stats actions
-- 13:57 stats: fix etag and range rules
-- 14:05 stats: add stats screen in studio
-- 14:09 stats: save day boxes on conflict
-- 14:20 tests: add studio stats test
-- 14:22 add llms.txt
-- 14:40 rewrite llms.txt as a site index
-- 14:55 stats: block php endings and check host
-- 15:03 reword privacy text for stats
-- 15:08 stats: drop page cache rewrite rules
-- 15:10 stats: park page cache and stat files
-- 15:15 studio: rename stats export label
-- 15:30 stats: add consent popup and stat api
-- 15:46 move consent popup above the dock
-- 16:00 drop parked statistik files
-- 17:24 dive: soften cloud effect for phones
-- 17:33 llms.txt: describe the dive
-- 17:43 redo consent popup as a card
-- 17:51 narrower consent popup
-- 18:50 move cookie choices into the privacy page
-- 18:59 no-cache for css and js too
-- 19:09 fix map flash when going to studio
-- 21:17 logo closes the privacy page
-- 21:49 add confirmation note to newsletter text
-- 22:17 bump assets to v81
-- 22:27 add sign with open now line
-- 22:37 move wrapped button up a bit
-- 22:53 add og image
-- 22:58 security-check: dismiss consent popup
-- 23:05 security-check: auto-decline consent card
-- 23:10 security-check: close newsletter card
-- 23:15 kort: bump kort.css to v44
-- 23:18 llms.txt: add sign and cards lines
-- 23:48 hide wrapped sticker outside december
+- Bolle i solskin: the shadows of the houses for any minute of the year.
+- Flere bagerier: 59 bakeries that have not been reviewed.
+- Kiosken sells hats for cheese.
 
-## Saturday 5 December 2026
+## 19 December 2026
 
-- 00:13 update manifest description
-- 12:22 playlist: add drawn cover for each song
-- 12:28 fix focus ring on song panel
-- 12:32 llms.txt: note the song covers
-- 12:42 playlist: keep song titles on one line
-- 12:54 playlist: show cover on every card
-- 12:58 llms.txt: update cover line
-- 13:14 add hover titles on the three buttons
-- 13:15 move the three buttons up a little
-- 13:25 nyhedsbrev: fade page behind menu on mobile
-- 13:50 rename wrapped to regnskab
-- 14:01 regnskab: add view transition
-- 14:06 set transition backdrop colour
-- 14:10 kort: show list when back from story
-- 15:27 indeks: rework price bars and text
-- 16:01 indeks: add page transitions
-- 16:14 fix spacing under the play button
-- 18:02 playlist: rearrange player controls on song view
-- 18:05 playlist: animate card into the player
-- 18:09 llms.txt: update song player line
-- 19:03 nyhedsbrev: add unsubscribe link and studio list
-- 19:17 nyhedsbrev: shorten confirm mail
-- 19:23 playlist: react on play button hover
-- 20:04 studio: print team key fingerprint
-- 20:11 add steder api
-- 20:17 tests: add steder ui test
-- 20:32 tests: check publication in steder ui test
-- 20:38 tests: fix regnskab referer
-- 20:41 drop steder preload from three pages
+- Afgrunden and Bolleflugten, a runner game in a cave.
+- Names on the high scores.
+- Bolleindekset compares the same kind of bun with a regression. It was a yearly median before.
+- The crown can be stolen, and the police notice.
+- A new disco.
 
-## Sunday 6 December 2026
+## 17 December 2026
 
-- 10:14 kort: refresh steder data
-- 10:23 set newsletter name placeholder
-- 10:34 fix focus ring left after Escape
-- 10:38 fix focus ring on consent and kort panel
-- 11:02 kort: reword review link
-- 11:08 kort: show open status and price in info
-- 11:26 dive: fix clouds stuck on the way back
-- 11:48 add three lines to the credit box
-- 11:52 deploy: stamp credit box on served files
-- 12:02 add security.txt
-- 12:13 add Fanside tag on the sign
-- 12:21 trim the credit box
-- 12:29 add one more line to the credit box
-- 19:22 add readme
-- 19:26 add gitignore
+- A tour of BMO Studio for those who cannot log in.
+- 49 files corrected after a full pass over every page.
+
+## 15 December 2026
+
+- Every high score is played again on the server.
+- One stage for all the games.
+
+## 13 and 14 December 2026
+
+- The front page is a town: Bollebyen, with a castle, a welcome and people to talk to.
+- Skyggeborgen is the way to BMO Studio.
+- Dark mode on every page.
+
+## 11 and 12 December 2026
+
+- Bollebørsen, Bollegalaksen, Bydelskampen, Bollesimulatoren, Bollehoroskopet and a Christmas calendar.
+- On the map: walking routes, the daily guess, earlier years, the taste profile and a question box.
+
+## 6 December 2026
+
+- The first list of places signed in BMO Studio drives the map.
+
+## 4 December 2026
+
+- BMO Studio, the newsletter, and statistics that start with a yes.
+
+## 3 December 2026
+
+- Bollekortet with ratings, a monthly vote and a quiz.
+- Bolleindekset and Bolleregnskabet.
+
+## 1 and 2 December 2026
+
+- The first front page, the games, the songs, the space intro and dark mode.

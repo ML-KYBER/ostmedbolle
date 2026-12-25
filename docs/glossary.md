@@ -1,0 +1,68 @@
+# Glossary
+
+What a visitor can meet is Danish, and the code is English ([why](decisions/two-languages.md)). These are the words where the two meet.
+
+## The pages
+
+| Name             | Address      | What it is                        |
+| ---------------- | ------------ | --------------------------------- |
+| Bollebyen        | `/`          | "Bun Town", the front page        |
+| Bollekortet      | `/kort/`     | The map                           |
+| Bolleindekset    | `/indeks/`   | The price index                   |
+| Bolleregnskabet  | `/regnskab/` | The annual report, as a story     |
+| Bollebørsen      | `/boersen/`  | The stock exchange                |
+| Bollegalaksen    | `/galaksen/` | The galaxy                        |
+| Bolletårnet      | `/taarnet/`  | The tower                         |
+| Bollehavet       | `/havet/`    | The sea                           |
+| Bydelskampen     | `/bydel/`    | The contest between the districts |
+| Bollesimulatoren | `/bag/`      | The bakery (`bag` is "bake")      |
+| Bollehoroskopet  | `/horoskop/` | The horoscope                     |
+
+## In the town
+
+| Name         | What it is                                                                    |
+| ------------ | ----------------------------------------------------------------------------- |
+| Bollenaut    | The visitor's own figure, an astronaut                                        |
+| Bolleborgen  | The castle, with the gate to the map                                          |
+| Skyggeborgen | The dark castle, with the gate to Studio                                      |
+| Afgrunden    | The abyss at the end of the street                                            |
+| Bolleflugten | The runner game in its cave                                                   |
+| Bolleteket   | The house with the songs                                                      |
+| Kasinoet     | The house with the games. Everything is played for cheese, nothing for money  |
+| Kiosken      | The hat shop                                                                  |
+| Tælleren     | "The counter", the figure at the gate who asks whether he may count the visit |
+| Vogteren     | The guard of the dark castle                                                  |
+| Holger       | The dog in the park                                                           |
+
+## On the map
+
+| Name                | What it is                           |
+| ------------------- | ------------------------------------ |
+| Bolleruten          | Walking routes                       |
+| Bolle i solskin     | The sun and the shadows              |
+| Flere bagerier      | Bakeries that have not been reviewed |
+| Find din bolle      | The quiz                             |
+| Gæt bollen          | The daily guessing game              |
+| Smagsprofilen       | The taste profile                    |
+| Spørg bollen        | The question box                     |
+| Tidsmaskinen        | The map in earlier years             |
+| Tjek prisen         | Is this price fair?                  |
+| Folkets næste bolle | The monthly vote                     |
+
+## In the markup and in stored data
+
+| Word                                 | English                                                          |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| `gade`                               | street                                                           |
+| `by`, `bydel`                        | town, district                                                   |
+| `hus`, `sal`, `port`, `uk`           | house, room, gate, "out of the corner": a stop on the street     |
+| `havn`, `kaj`, `oe`                  | harbour, quay, island                                            |
+| `sted`, `steder`                     | place, places                                                    |
+| `bolle`, `ost`, `smoer`              | bun, cheese, butter                                              |
+| `dej`, `haevning`, `ovn`, `skaering` | dough, rising, oven, slicing                                     |
+| `knap`, `kort`, `luk`                | button, map or card, close                                       |
+| `spil`, `topliste`, `navn`           | game, high scores, name                                          |
+| `velkomst`, `privat`, `samtykke`     | welcome, privacy, consent                                        |
+| `slange`, `vende`, `brud`, `fang`    | snake, memory, breakout, catch                                   |
+| `nat`, `dag`, `skygge`, `sol`        | night, day, shadow, sun                                          |
+| `BMO`, `KIT`                         | Bolle med Ost's grade, and the grade of the team's second taster |

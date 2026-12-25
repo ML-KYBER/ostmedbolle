@@ -1,0 +1,7 @@
+# Danish outside, English inside
+
+**Decision.** What a visitor can meet is Danish: the text, the addresses, element ids, class names and the keys in the browser's storage. The code is English: files, functions, variables, tests and commit messages.
+
+**Why.** An id is part of an address. `/kort/#smagsprofil` is a link a Dane can read aloud, and class names follow the ids they stand beside. Code is read by other developers.
+
+**What it costs.** Two languages meet where the code touches the page: `querySelector('.gade')` in a file called `street.js`. [glossary.md](../glossary.md) has the words. Games, houses and steps whose name is also a key, in an address or in stored data, keep that name as their file name: `games/sim/slange.js`, `bag/steps/dej.js`.
