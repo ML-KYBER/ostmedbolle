@@ -73,7 +73,6 @@ function run_source(string $path): array
             T_OPEN_TAG_WITH_ECHO,
             T_HALT_COMPILER,
             T_COMMENT,
-            T_DOC_COMMENT,
             T_DOLLAR_OPEN_CURLY_BRACES,
             T_STATIC,
             T_GOTO,

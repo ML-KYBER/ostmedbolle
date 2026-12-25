@@ -20,6 +20,7 @@ function merkle_split(int $count): int
     return $split;
 }
 
+/** @param array<mixed> $hashes */
 function merkle_root(array $hashes): string
 {
     $hashes = array_values($hashes);
@@ -31,6 +32,7 @@ function merkle_root(array $hashes): string
     return merkle_subtree($hashes);
 }
 
+/** @param list<string> $hashes */
 function merkle_subtree(array $hashes): string
 {
     $count = count($hashes);

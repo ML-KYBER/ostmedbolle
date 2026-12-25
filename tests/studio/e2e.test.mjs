@@ -764,7 +764,7 @@ async function run(t) {
     JSON.stringify(stale),
   );
   const stepped = pA.evaluate(() =>
-    import('/assets/js/keys/sign-in.js').then(signIn => signIn.stepUp()),
+    import('/assets/js/keys/step-up.js').then(keys => keys.stepUp()),
   );
   await faceId(pA);
   check('step-up: passes', (await stepped) === true);
@@ -944,7 +944,7 @@ async function run(t) {
   const waitingD = await t.waitState(pD, state => state.reason === 'venter');
   check('attack a: a new device waits', waitingD.reason === 'venter', JSON.stringify(waitingD));
   const passkeyD = (await call(pD, 'mig')).body.passkey?.id;
-  const thiefStep = pA.evaluate(() => import('/assets/js/keys/sign-in.js').then(m => m.stepUp()));
+  const thiefStep = pA.evaluate(() => import('/assets/js/keys/step-up.js').then(m => m.stepUp()));
   await faceId(pA);
   await thiefStep;
   const targetD = (await call(pA, 'noegler')).body.mangler?.find(item => item.passkey === passkeyD);
@@ -959,7 +959,7 @@ async function run(t) {
     pakker: [{ passkey: passkeyD, hold: thiefWrap.toString('base64url') }],
   });
   check('attack a: the thief grants a secret of his own', thiefGrant.status === 200);
-  const fooling = pD.evaluate(() => import('/assets/js/keys/sign-in.js').then(m => m.stepUp()));
+  const fooling = pD.evaluate(() => import('/assets/js/keys/step-up.js').then(m => m.stepUp()));
   await faceId(pD);
   await fooling;
   const fooledD = await t.waitState(
@@ -988,7 +988,7 @@ async function run(t) {
   );
   check('attack a: the hand-back is a noegle line', /noegle/.test(t.cli('logbog', 'vis', '3').out));
   const regrant = pA.evaluate(
-    id => import('/assets/js/keys/e2e-keys.js').then(m => m.grant(id)),
+    id => import('/assets/js/keys/grant.js').then(m => m.grant(id)),
     passkeyD,
   );
   await faceId(pA);
@@ -996,7 +996,7 @@ async function run(t) {
     'attack a: the device can be granted again',
     (await regrant.catch(error => error.message)) === true,
   );
-  const unlockD = pD.evaluate(() => import('/assets/js/keys/sign-in.js').then(m => m.stepUp()));
+  const unlockD = pD.evaluate(() => import('/assets/js/keys/step-up.js').then(m => m.stepUp()));
   await faceId(pD);
   await unlockD;
   const openedD = await t.waitState(pD, state => state.locked === false);
@@ -1071,7 +1071,7 @@ async function run(t) {
   );
   await pD.reload();
   await pD.waitForSelector('body[data-klar]', { timeout: 10000 });
-  const swapUnlock = pD.evaluate(() => import('/assets/js/keys/sign-in.js').then(m => m.stepUp()));
+  const swapUnlock = pD.evaluate(() => import('/assets/js/keys/step-up.js').then(m => m.stepUp()));
   await faceId(pD);
   await swapUnlock;
   const swappedD = await t.waitState(
@@ -1124,7 +1124,7 @@ async function run(t) {
     capReplies.slice(0, -1).every(item => item === '200') && capReplies.at(-1) === '409 fuld',
     capReplies.slice(-3).join(','),
   );
-  const freshB = pB.evaluate(() => import('/assets/js/keys/sign-in.js').then(m => m.stepUp()));
+  const freshB = pB.evaluate(() => import('/assets/js/keys/step-up.js').then(m => m.stepUp()));
   await faceId(pB);
   await freshB;
   const freed = await call(pB, 'kladde-slet', { id: capIds[0] });

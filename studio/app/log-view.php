@@ -26,6 +26,10 @@ const LOG_VIEW_FIELDS = [
     'sessioner',
 ];
 
+/**
+ * @param array<string, mixed>|null $detail
+ * @return array<string, mixed>|null
+ */
 function log_view_detail(?array $detail): ?array
 {
     if ($detail === null) {
@@ -44,10 +48,11 @@ function log_view_detail(?array $detail): ?array
     return $shown;
 }
 
+/** @return array<string, string|null> by member */
 function log_view_names(): array
 {
     $names = [];
-    foreach (db_run('SELECT id, navn FROM medlem')->fetchAll() as $row) {
+    foreach (db_rows('SELECT id, navn FROM medlem') as $row) {
         try {
             $names[$row['id']] = open_sealed('medlem', 'navn', $row['id'], $row['navn']);
         } catch (Throwable) {
@@ -57,6 +62,7 @@ function log_view_names(): array
     return $names;
 }
 
+/** @return list<string> */
 function log_view_kinds(?string $text): array
 {
     if ($text === null || $text === '') {
@@ -71,6 +77,10 @@ function log_view_kinds(?string $text): array
     return array_values(array_unique($kinds));
 }
 
+/**
+ * @param list<string> $kinds
+ * @return list<array<string, mixed>>
+ */
 function log_view_page(?int $before, int $count, array $kinds): array
 {
     $where = [];
@@ -80,27 +90,25 @@ function log_view_page(?int $before, int $count, array $kinds): array
         $params[] = $before;
     }
     if ($kinds !== []) {
-        $where[] = 'art IN (' . implode(', ', array_fill(0, count($kinds), '?')) . ')';
+        $where[] = 'art IN (' . placeholders($kinds) . ')';
         array_push($params, ...$kinds);
     }
     $params[] = $count;
-    $rows = db_run(
+    $rows = db_rows(
         'SELECT nr, tid, medlem, art, tekst, kaede FROM logbog' .
             ($where === [] ? '' : ' WHERE ' . implode(' AND ', $where)) .
             ' ORDER BY nr DESC LIMIT ?',
         $params,
-    )->fetchAll();
+    );
     $names = log_view_names();
     $lines = [];
     foreach ($rows as $row) {
-        $text = log_text($row);
-        $detail = $text === null ? null : json_decode($text, true, 64);
         $lines[] = [
             'nr' => (int) $row['nr'],
             'tid' => (int) $row['tid'],
             'navn' => $row['medlem'] === null ? null : $names[$row['medlem']] ?? null,
             'art' => $row['art'],
-            'tekst' => log_view_detail(is_array($detail) ? $detail : null),
+            'tekst' => log_view_detail(log_detail($row)),
             'kaede' => substr((string) $row['kaede'], 0, 12),
         ];
     }

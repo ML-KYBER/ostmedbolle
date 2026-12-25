@@ -65,7 +65,7 @@ function identity(credential) {
   };
 }
 
-function results(credential) {
+function extensionResults(credential) {
   return typeof credential.getClientExtensionResults === 'function'
     ? credential.getClientExtensionResults()
     : {};
@@ -81,7 +81,7 @@ export async function register(options) {
     await navigator.credentials.create({ publicKey: creationOptions(options) }),
   );
   const answer = credential.response;
-  const extensions = results(credential);
+  const extensions = extensionResults(credential);
   return {
     response: {
       ...identity(credential),
@@ -102,7 +102,7 @@ export async function authenticate(options, signal) {
   const credential = present(await navigator.credentials.get(request));
   if (signal?.aborted) throw new DOMException('Afbrudt', 'AbortError');
   const answer = credential.response;
-  const extensions = results(credential);
+  const extensions = extensionResults(credential);
   return {
     response: {
       ...identity(credential),

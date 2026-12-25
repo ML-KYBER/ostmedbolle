@@ -5,7 +5,7 @@ import { leafHash, treeRoot } from '../keys/merkle.js';
 import { dsaVerify } from '../keys/post-quantum.js';
 import { confirmPublish } from './publish-sheet.js';
 import { notify } from '../core/shell.js';
-import { stepUp } from '../keys/sign-in.js';
+import { stepUp } from '../keys/step-up.js';
 import { state, subscribe, update } from '../core/state.js';
 
 const HEX = /^[0-9a-f]{64}$/;

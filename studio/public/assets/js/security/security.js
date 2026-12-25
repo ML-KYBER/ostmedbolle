@@ -4,7 +4,7 @@ import { clock } from '../core/format.js';
 import { logCard } from './log-view.js';
 import { ROWS, loadChecks } from './security-checks.js';
 import { proofCard } from './security-proof.js';
-import { stepUp } from '../keys/sign-in.js';
+import { stepUp } from '../keys/step-up.js';
 import { subscribe } from '../core/state.js';
 
 function mark(ok) {

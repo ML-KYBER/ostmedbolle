@@ -1,16 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/publish-check.php';
-
-$refusals = [
-    'format' => 'Filen har ikke den rigtige form. Den er afvist.',
-    'noegle' => 'Filen er signeret med en anden nøgle end holdets. Den er afvist.',
-    'ed' => 'Ed25519-signaturen passer ikke. Filen er afvist.',
-    'ml' => 'ML-DSA-87-signaturen passer ikke. Filen er afvist.',
-    'pq' => 'ML-DSA-87 kunne ikke tjekkes, fordi Node ikke kunne køres. Filen er ikke godkendt.',
-    'rod' => 'Roden passer ikke med listen af hashes. Filen er afvist.',
-];
+require_once dirname(__DIR__) . '/publish-report.php';
 
 $placeName = static function (string $leaf): string {
     $value = json_decode($leaf, true, 64);
@@ -22,78 +13,17 @@ $placeName = static function (string $leaf): string {
 return [
     'udgivet tjek' => [
         'help' => 'Tjekker den udgivne fil: begge signaturer, roden og hvert sted',
-        'run' => static function (array $args) use ($refusals): int {
-            $status = publish_status();
-            if (!$status['fil']) {
-                if ($status['db'] === 0) {
-                    echo "Der er ingen udgivelse endnu.\n";
-                    return 0;
-                }
-                echo 'Filen mangler, men databasen har udgivelse ' . $status['db'] . ".\n";
-                return 1;
-            }
-            $check = $status['tjek'];
-            if ($check === null) {
-                echo "Holdet har ingen nøgle, så filen kan ikke tjekkes.\n";
-                return 1;
-            }
-            if ($check['nr'] !== null) {
-                echo 'Udgivelse ' .
-                    $check['nr'] .
-                    ' fra ' .
-                    $check['tid'] .
-                    ', nøgle ' .
-                    $check['noegle'] .
-                    ', ' .
-                    $check['antal'] .
-                    " steder.\n";
-            }
-            if ($check['fejl'] !== null) {
-                echo $refusals[$check['fejl']] . "\n";
-                return 1;
-            }
-            echo "Ed25519: passer.\nML-DSA-87: passer.\nRoden passer med listen af hashes.\n";
-            $good = true;
-            $kept = count($check['blade']);
-            echo $kept . ' af ' . $check['antal'] . " steder passer med deres hash.\n";
-            foreach ($check['faldet'] as $index) {
-                echo 'Sted nr. ' . ($index + 1) . " passer ikke med sin hash og er taget fra.\n";
-                $good = false;
-            }
-            if ($status['aeldre']) {
-                echo 'Filen er udgivelse ' .
-                    $check['nr'] .
-                    ', men databasens seneste er ' .
-                    $status['db'] .
-                    ". En ældre fil er lagt tilbage.\n";
-                $good = false;
-            } elseif ($check['nr'] > $status['db']) {
-                echo 'Filen er udgivelse ' .
-                    $check['nr'] .
-                    ', men databasen kender kun til ' .
-                    $status['db'] .
-                    ".\n";
-                $good = false;
-            } elseif (!$status['rod_db']) {
-                echo 'Roden er ikke den, databasen har for udgivelse ' . $check['nr'] . ".\n";
-                $good = false;
-            }
-            if ($status['hoved'] !== null) {
-                echo 'Logbogen passer ikke med det hoved, udgivelse ' .
-                    $status['hoved'] .
-                    " har underskrevet. Den er ændret bagefter.\n";
-                $good = false;
-            }
-            echo $good ? "Alt passer.\n" : "Filen er ikke i orden.\n";
-            return $good ? 0 : 1;
+        'run' => static function (): int {
+            [$lines, $isGood] = publish_report();
+            echo implode("\n", $lines) . "\n";
+            return $isGood ? 0 : 1;
         },
     ],
     'udgivet vis' => [
         'help' => 'Viser den seneste udgivelse og dens steder',
-        'run' => static function (array $args) use ($placeName): int {
-            $text = publish_read();
-            $file = $text === null ? null : json_decode($text, true, 64);
-            if ($text === null) {
+        'run' => static function () use ($placeName): int {
+            $file = publish_file();
+            if (publish_read() === null) {
                 echo "Der er ingen udgivelse endnu.\n";
                 return 0;
             }
@@ -119,16 +49,16 @@ return [
     ],
     'udgivet udkast' => [
         'help' => 'Viser stederne, som den næste udgivelse vil signere dem, som JSON',
-        'run' => static function (array $args): int {
-            echo json_encode(public_leaves(), PUBLISH_JSON) . "\n";
+        'run' => static function (): int {
+            echo json_exact(public_leaves()) . "\n";
             return 0;
         },
     ],
     'udgivet noegle' => [
         'help' =>
             'Viser holdets offentlige nøgler, som kortet på ostmedbolle.dk tjekker udgivelsen med',
-        'run' => static function (array $args): int {
-            $team = publish_team();
+        'run' => static function (): int {
+            $team = team_keys();
             if ($team === null) {
                 echo "Holdet har ingen nøgle endnu.\n";
                 return 1;

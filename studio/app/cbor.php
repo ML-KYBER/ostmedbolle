@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+const COSE_P256 = "\x30\x13\x06\x07\x2a\x86\x48\xce\x3d\x02\x01\x06\x08\x2a\x86\x48\xce\x3d\x03\x01\x07";
+const COSE_RSA = "\x30\x0d\x06\x09\x2a\x86\x48\x86\xf7\x0d\x01\x01\x01\x05\x00";
+
 final class CborError extends RuntimeException {}
 
 final class CoseError extends RuntimeException {}
@@ -12,6 +15,7 @@ final class CborBytes
 
 final class CborMap
 {
+    /** @param array<int|string, mixed> $entries */
     public function __construct(public readonly array $entries) {}
 }
 
@@ -46,31 +50,31 @@ function cbor_take(string $bytes, int &$pos, int $length): string
     return $part;
 }
 
+function cbor_number(string $bytes): int
+{
+    $number = 0;
+    for ($i = 0; $i < strlen($bytes); $i++) {
+        $number = ($number << 8) | ord($bytes[$i]);
+    }
+    return $number;
+}
+
 function cbor_argument(string $bytes, int &$pos, int $info): int
 {
     if ($info < 24) {
         return $info;
     }
-    if ($info === 24) {
-        return ord(cbor_take($bytes, $pos, 1));
-    }
-    if ($info === 25) {
-        return unpack('n', cbor_take($bytes, $pos, 2))[1];
-    }
-    if ($info === 26) {
-        return unpack('N', cbor_take($bytes, $pos, 4))[1];
-    }
-    if ($info === 27) {
-        $wide = cbor_take($bytes, $pos, 8);
-        if (ord($wide[0]) & 0x80) {
-            throw new CborError('integer');
-        }
-        return unpack('J', $wide)[1];
-    }
     if ($info === 31) {
         throw new CborError('indefinite');
     }
-    throw new CborError('reserved');
+    if ($info > 27) {
+        throw new CborError('reserved');
+    }
+    $number = cbor_take($bytes, $pos, 1 << ($info - 24));
+    if ($info === 27 && (ord($number[0]) & 0x80) !== 0) {
+        throw new CborError('integer');
+    }
+    return cbor_number($number);
 }
 
 function cbor_read(string $bytes, int &$pos, int $depthLeft): mixed
@@ -82,13 +86,7 @@ function cbor_read(string $bytes, int &$pos, int $depthLeft): mixed
         throw new CborError('tag');
     }
     if ($major === 7) {
-        return match ($info) {
-            20 => false,
-            21 => true,
-            22 => null,
-            31 => throw new CborError('indefinite'),
-            default => throw new CborError('simple'),
-        };
+        return cbor_simple($info);
     }
     $argument = cbor_argument($bytes, $pos, $info);
     if ($major === 0) {
@@ -113,23 +111,45 @@ function cbor_read(string $bytes, int &$pos, int $depthLeft): mixed
     if ($argument > strlen($bytes) - $pos) {
         throw new CborError('end');
     }
-    if ($major === 4) {
-        $list = [];
-        for ($i = 0; $i < $argument; $i++) {
-            $list[] = cbor_read($bytes, $pos, $depthLeft - 1);
-        }
-        return $list;
+    return $major === 4
+        ? cbor_list($bytes, $pos, $argument, $depthLeft - 1)
+        : cbor_map($bytes, $pos, $argument, $depthLeft - 1);
+}
+
+function cbor_simple(int $info): ?bool
+{
+    return match ($info) {
+        20 => false,
+        21 => true,
+        22 => null,
+        31 => throw new CborError('indefinite'),
+        default => throw new CborError('simple'),
+    };
+}
+
+/** @return list<mixed> */
+function cbor_list(string $bytes, int &$pos, int $count, int $depthLeft): array
+{
+    $list = [];
+    for ($i = 0; $i < $count; $i++) {
+        $list[] = cbor_read($bytes, $pos, $depthLeft);
     }
+    return $list;
+}
+
+/** A key of only digits is refused: as a PHP array key it would be the number. */
+function cbor_map(string $bytes, int &$pos, int $count, int $depthLeft): CborMap
+{
     $entries = [];
-    for ($i = 0; $i < $argument; $i++) {
-        $key = cbor_read($bytes, $pos, $depthLeft - 1);
+    for ($i = 0; $i < $count; $i++) {
+        $key = cbor_read($bytes, $pos, $depthLeft);
         if (!is_int($key) && !(is_string($key) && preg_match('/^-?[0-9]+$/', $key) !== 1)) {
             throw new CborError('key');
         }
         if (array_key_exists($key, $entries)) {
             throw new CborError('duplicate');
         }
-        $entries[$key] = cbor_read($bytes, $pos, $depthLeft - 1);
+        $entries[$key] = cbor_read($bytes, $pos, $depthLeft);
     }
     return new CborMap($entries);
 }
@@ -142,6 +162,7 @@ function cose_bytes(mixed $value): string
     return $value->value;
 }
 
+/** @return CoseKey */
 function cose_key(CborMap $map): array
 {
     $entries = $map->entries;
@@ -176,14 +197,14 @@ function cose_p256_key(mixed $x, mixed $y): OpenSSLAsymmetricKey
     if (strlen($point) !== 65) {
         throw new CoseError('noegle');
     }
-    $algorithm = hex2bin('301306072a8648ce3d020106082a8648ce3d030107');
-    $key = openssl_pkey_get_public(cose_pem($algorithm, $point));
+    $key = openssl_pkey_get_public(cose_pem(COSE_P256, $point));
     if ($key === false) {
         throw new CoseError('noegle');
     }
     return $key;
 }
 
+/** @return non-empty-string */
 function cose_ed25519_key(mixed $x): string
 {
     $key = cose_bytes($x);
@@ -212,9 +233,8 @@ function cose_rsa_key(mixed $n, mixed $e): OpenSSLAsymmetricKey
     ) {
         throw new CoseError('noegle');
     }
-    $algorithm = hex2bin('300d06092a864886f70d0101010500');
     $numbers = cose_der(0x30, cose_der_integer($modulus) . cose_der_integer($exponent));
-    $key = openssl_pkey_get_public(cose_pem($algorithm, $numbers));
+    $key = openssl_pkey_get_public(cose_pem(COSE_RSA, $numbers));
     if ($key === false) {
         throw new CoseError('noegle');
     }
@@ -242,6 +262,7 @@ function cose_der_integer(string $magnitude): string
     return cose_der(0x02, ((ord($magnitude[0]) & 0x80) !== 0 ? "\0" : '') . $magnitude);
 }
 
+/** @param int<0, 255> $tag */
 function cose_der(int $tag, string $content): string
 {
     $length = strlen($content);

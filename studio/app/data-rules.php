@@ -1,156 +1,6 @@
 <?php
 declare(strict_types=1);
 
-const STATION_REACH = 1200;
-const UNVISITED_REACH = 90;
-const SCORE_FIELDS = ['bolle', 'smor', 'ost', 'kaffe', 'sodt'];
-const SLUG_LETTERS = [
-    'a' => 'ÀÁÂÃÄÅàáâãäåĀāĂăĄąǍǎǞǟǠǡǺǻȀȁȂȃȦȧ',
-    'ae' => 'ÆæǢǣǼǽ',
-    'c' => 'ÇçĆćĈĉĊċČč',
-    'd' => 'Ďď',
-    'e' => 'ÈÉÊËèéêëĒēĔĕĖėĘęĚěȄȅȆȇȨȩ',
-    'g' => 'ĜĝĞğĠġĢģǦǧǴǵ',
-    'h' => 'ĤĥȞȟ',
-    'i' => 'ÌÍÎÏìíîïĨĩĪīĬĭĮįİǏǐȈȉȊȋ',
-    'j' => 'Ĵĵǰ',
-    'k' => 'ĶķǨǩ',
-    'l' => 'ĹĺĻļĽľ',
-    'n' => 'ÑñŃńŅņŇňǸǹ',
-    'o' => 'ÒÓÔÕÖØòóôõöøŌōŎŏŐőƠơǑǒǪǫǬǭǾǿȌȍȎȏȪȫȬȭȮȯȰȱ',
-    'r' => 'ŔŕŖŗŘřȐȑȒȓ',
-    's' => 'ŚśŜŝŞşŠšȘș',
-    't' => 'ŢţŤťȚț',
-    'u' => 'ÙÚÛÜùúûüŨũŪūŬŭŮůŰűŲųƯưǓǔǕǖǗǘǙǚǛǜȔȕȖȗ',
-    'w' => 'Ŵŵ',
-    'y' => 'ÝýÿŶŷŸȲȳ',
-    'z' => 'ŹźŻżŽž',
-];
-
-function round1(float $x): float
-{
-    return floor($x * 10 + 0.5) / 10;
-}
-
-function score_bmo(array $visit): float
-{
-    $ost = (float) $visit['ost'];
-    $bolle = (float) $visit['bolle'];
-    $smor = (float) $visit['smor'];
-    $spread = max($ost, $bolle, $smor) - min($ost, $bolle, $smor);
-    return round1(($ost * 2 + $bolle * 3 + $smor) / 6 - $spread / 12);
-}
-
-function score_kit(array $visit): float
-{
-    $all = array_map(static fn(string $field): float => (float) $visit[$field], SCORE_FIELDS);
-    $spread = max($all) - min($all);
-    return round1(
-        ((float) $visit['sodt'] * 2 +
-            (float) $visit['kaffe'] +
-            (float) $visit['ost'] * 2 +
-            (float) $visit['bolle'] * 3 +
-            (float) $visit['smor']) /
-            9 -
-            $spread / 18,
-    );
-}
-
-function slug_base(string $name): string
-{
-    static $fold = null;
-    if ($fold === null) {
-        $fold = [];
-        foreach (SLUG_LETTERS as $plain => $letters) {
-            foreach (preg_split('//u', $letters, -1, PREG_SPLIT_NO_EMPTY) as $letter) {
-                $fold[$letter] = $plain;
-            }
-        }
-    }
-    $text = (string) preg_replace('/\p{Mn}+/u', '', strtr(strtolower($name), $fold));
-    return trim((string) preg_replace('/[^a-z0-9]+/', '-', $text), '-');
-}
-
-function slug_free(string $name, ?string $self): string
-{
-    $base = slug_base($name);
-    $base = $base === '' ? 'sted' : $base;
-    $slug = $base;
-    for ($n = 2; ; $n++) {
-        if (!slug_taken($slug, $self)) {
-            return $slug;
-        }
-        $slug = $base . '-' . $n;
-    }
-}
-
-function slug_taken(string $slug, ?string $self): bool
-{
-    $id = db_run('SELECT id FROM sted WHERE slug_h = ?', [lookup('slug', $slug)])->fetchColumn();
-    return $id !== false && $id !== $self;
-}
-
-function slug_unvisited(array $place, ?string $self): ?string
-{
-    $base = slug_base($place['navn']);
-    $list = json_decode((string) @file_get_contents(app_dir() . '/flere.json'), true) ?? [];
-    foreach ($base === '' ? [] : $list as [$slug, $name, $lat, $lon]) {
-        $other = slug_base($name);
-        $isNamesake = str_starts_with($base, $other) || str_starts_with($other, $base);
-        if (
-            $isNamesake &&
-            metres_between($place['lat'], $place['lon'], $lat, $lon) < UNVISITED_REACH &&
-            !slug_taken($slug, $self)
-        ) {
-            return $slug;
-        }
-    }
-    return null;
-}
-
-function metres_between(float $lat, float $lon, float $otherLat, float $otherLon): float
-{
-    return hypot(
-        ($lat - $otherLat) * 111320,
-        ($lon - $otherLon) * 111320 * cos(deg2rad(($lat + $otherLat) / 2)),
-    );
-}
-
-function station_list(): array
-{
-    static $list = null;
-    if ($list === null) {
-        $json = @file_get_contents(app_dir() . '/stations.json');
-        $list = $json === false ? null : json_decode($json, true, 8);
-        if (!is_array($list)) {
-            throw new RuntimeException('stationer');
-        }
-    }
-    return $list;
-}
-
-function place_station(float $lat, float $lon): ?array
-{
-    $best = null;
-    foreach (station_list() as $index => $station) {
-        foreach (
-            $station['punkter'] ?? [[$station['lat'], $station['lon']]]
-            as [$pointLat, $pointLon]
-        ) {
-            $metres = metres_between($lat, $lon, $pointLat, $pointLon);
-            if ($best === null || $metres < $best[1]) {
-                $best = [$index, $metres];
-            }
-        }
-    }
-    return $best !== null && $best[1] <= STATION_REACH ? [$best[0], (int) round($best[1])] : null;
-}
-
-function invalid_field(string $field): never
-{
-    fail(422, 'ugyldig', ['felt' => $field]);
-}
-
 function clean_text(mixed $value, string $field, int $max): string
 {
     if (!is_string($value)) {
@@ -221,6 +71,16 @@ function clean_bun(mixed $value): int
     return $value;
 }
 
+function is_opening_span(mixed $span): bool
+{
+    if (!is_array($span) || !array_is_list($span) || count($span) !== 2) {
+        return false;
+    }
+    [$from, $to] = $span;
+    return is_int($from) && is_int($to) && $from >= 0 && $from < $to && $to <= 1800;
+}
+
+/** @return array<mixed>|null seven days of up to three spans, as [1000, 1730] */
 function clean_hours(mixed $value): ?array
 {
     if ($value === null) {
@@ -234,16 +94,7 @@ function clean_hours(mixed $value): ?array
             invalid_field('t');
         }
         foreach ($day as $span) {
-            if (
-                !is_array($span) ||
-                !array_is_list($span) ||
-                count($span) !== 2 ||
-                !is_int($span[0]) ||
-                !is_int($span[1]) ||
-                $span[0] < 0 ||
-                $span[0] >= $span[1] ||
-                $span[1] > 1800
-            ) {
+            if (!is_opening_span($span)) {
                 invalid_field('t');
             }
         }
@@ -315,6 +166,15 @@ function clean_note(mixed $value): ?string
     return $value;
 }
 
+/**
+ * What is not sent keeps the stored value, or gets its default in a new row.
+ *
+ * @param array<string, callable(mixed): mixed> $cleaners
+ * @param array<mixed> $input
+ * @param Row|null $current
+ * @param Row $defaults
+ * @return Row
+ */
 function clean_fields(array $cleaners, array $input, ?array $current, array $defaults): array
 {
     $out = [];
@@ -332,19 +192,24 @@ function clean_fields(array $cleaners, array $input, ?array $current, array $def
     return $out;
 }
 
+/**
+ * @param array<mixed> $input
+ * @param Row|null $current
+ * @return Row
+ */
 function place_clean(array $input, ?array $current): array
 {
     return clean_fields(
         [
-            'navn' => static fn(mixed $v): string => clean_text($v, 'navn', 60),
-            'by' => static fn(mixed $v): string => clean_text($v, 'by', 40),
-            'lat' => static fn(mixed $v): float => clean_coordinate($v, 'lat', 90.0),
-            'lon' => static fn(mixed $v): float => clean_coordinate($v, 'lon', 180.0),
-            'bun' => static fn(mixed $v): int => clean_bun($v),
-            't' => static fn(mixed $v): ?array => clean_hours($v),
-            'web' => static fn(mixed $v): ?string => clean_address($v, 'web'),
-            'menu' => static fn(mixed $v): ?string => clean_address($v, 'menu'),
-            'lukket' => static fn(mixed $v): int => clean_flag($v, 'lukket'),
+            'navn' => static fn(mixed $value): string => clean_text($value, 'navn', 60),
+            'by' => static fn(mixed $value): string => clean_text($value, 'by', 40),
+            'lat' => static fn(mixed $value): float => clean_coordinate($value, 'lat', 90.0),
+            'lon' => static fn(mixed $value): float => clean_coordinate($value, 'lon', 180.0),
+            'bun' => static fn(mixed $value): int => clean_bun($value),
+            't' => static fn(mixed $value): ?array => clean_hours($value),
+            'web' => static fn(mixed $value): ?string => clean_address($value, 'web'),
+            'menu' => static fn(mixed $value): ?string => clean_address($value, 'menu'),
+            'lukket' => static fn(mixed $value): int => clean_flag($value, 'lukket'),
         ],
         $input,
         $current,
@@ -352,27 +217,32 @@ function place_clean(array $input, ?array $current): array
     );
 }
 
+/**
+ * @param array<mixed> $input
+ * @param Row|null $current
+ * @return Row
+ */
 function visit_clean(array $input, ?array $current): array
 {
-    $score = static fn(string $field): Closure => static fn(mixed $v): float => clean_score(
-        $v,
+    $score = static fn(string $field): Closure => static fn(mixed $value): float => clean_score(
+        $value,
         $field,
     );
     return clean_fields(
         [
-            'dato' => static fn(mixed $v): string => clean_date($v),
+            'dato' => static fn(mixed $value): string => clean_date($value),
             'bolle' => $score('bolle'),
             'smor' => $score('smor'),
             'ost' => $score('ost'),
             'kaffe' => $score('kaffe'),
             'sodt' => $score('sodt'),
-            'ostetype' => static fn(mixed $v): ?string => $v === null
+            'ostetype' => static fn(mixed $value): ?string => $value === null
                 ? null
-                : clean_text($v, 'ostetype', 60),
-            'pris' => static fn(mixed $v): ?float => clean_price($v, 'pris'),
-            'prisKit' => static fn(mixed $v): ?float => clean_price($v, 'prisKit'),
-            'link' => static fn(mixed $v): ?string => clean_link($v),
-            'note' => static fn(mixed $v): ?string => clean_note($v),
+                : clean_text($value, 'ostetype', 60),
+            'pris' => static fn(mixed $value): ?float => clean_price($value, 'pris'),
+            'prisKit' => static fn(mixed $value): ?float => clean_price($value, 'prisKit'),
+            'link' => static fn(mixed $value): ?string => clean_link($value),
+            'note' => static fn(mixed $value): ?string => clean_note($value),
         ],
         $input,
         $current,
@@ -380,6 +250,10 @@ function visit_clean(array $input, ?array $current): array
     );
 }
 
+/**
+ * @param array<mixed> $input
+ * @param Row $row
+ */
 function want_rev(array $input, array $row): void
 {
     if (!is_int($input['rev'] ?? null)) {

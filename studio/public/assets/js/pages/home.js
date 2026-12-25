@@ -4,9 +4,10 @@ import { state, subscribe, update } from '../core/state.js';
 import { clock, date, longDate, number, since } from '../core/format.js';
 import { listDrafts } from '../review/drafts.js';
 import { lineParts } from '../security/log-lines.js';
-import { LockedError, grant, lockMessage, pendingGrants } from '../keys/e2e-keys.js';
+import { LockedError, lockMessage, pendingGrants } from '../keys/e2e-keys.js';
+import { grant } from '../keys/grant.js';
 import { publishNow } from '../publish/publish.js';
-import * as signIn from '../keys/sign-in.js';
+import { stepUp } from '../keys/step-up.js';
 import { navigate, notify } from '../core/shell.js';
 import { statsCard } from '../stats/stats-card.js';
 
@@ -225,7 +226,7 @@ function lockedCard() {
       onclick: async () => {
         button.disabled = true;
         try {
-          await signIn.stepUp();
+          await stepUp();
         } finally {
           button.disabled = false;
         }
@@ -245,11 +246,7 @@ function lockedCard() {
     card.hidden = !state.locked;
     message.textContent = lockMessage();
     const reason = state.passkey?.prf === false ? 'uden-prf' : (state.lockReason ?? 'laast');
-    button.hidden =
-      reason === 'uden-prf' ||
-      reason === 'motor' ||
-      reason === 'aftryk' ||
-      typeof signIn.stepUp !== 'function';
+    button.hidden = reason === 'uden-prf' || reason === 'motor' || reason === 'aftryk';
   };
   return { card, paint };
 }

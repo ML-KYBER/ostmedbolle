@@ -2,32 +2,29 @@
 declare(strict_types=1);
 
 const LOOKUP_PURPOSES = ['kid', 'kode', 'udfordring', 'session', 'haandtag', 'slug'];
-const SEAL_JSON =
-    JSON_THROW_ON_ERROR |
-    JSON_UNESCAPED_UNICODE |
-    JSON_UNESCAPED_SLASHES |
-    JSON_PRESERVE_ZERO_FRACTION;
 
 function keys_dir(): string
 {
     return data_dir() . '/noegler';
 }
 
+/** @return array<int<1, 255>, string> by version */
 function read_master_keys(): array
 {
     $keys = [];
     foreach (scandir(keys_dir()) ?: [] as $name) {
-        if (
-            !preg_match('/^master-([1-9][0-9]{0,2})\.key$/D', $name, $match) ||
-            (int) $match[1] > 255
-        ) {
+        if (!preg_match('/^master-([1-9][0-9]{0,2})\.key$/D', $name, $match)) {
+            continue;
+        }
+        $version = (int) $match[1];
+        if ($version < 1 || $version > 255) {
             continue;
         }
         $hex = trim((string) file_get_contents(keys_dir() . '/' . $name));
         if (!preg_match('/^[0-9a-f]{64}$/D', $hex)) {
             throw new RuntimeException('noegle');
         }
-        $keys[(int) $match[1]] = hex2bin($hex);
+        $keys[$version] = sodium_hex2bin($hex);
     }
     ksort($keys);
     return $keys;
@@ -51,6 +48,10 @@ function write_key_file(string $path, string $key): void
     }
 }
 
+/**
+ * @param array<int<1, 255>, string>|null $replace an empty list reads the files again
+ * @return array<int<1, 255>, string> by version
+ */
 function master_keys(?array $replace = null): array
 {
     static $keys = null;
@@ -75,6 +76,12 @@ function master_keys(?array $replace = null): array
     return $keys;
 }
 
+/**
+ * The version in use. 0 forgets it.
+ *
+ * @param int<0, 255>|null $version
+ * @return int<1, 255>|null
+ */
 function key_slot(?int $version = null): ?int
 {
     static $current = null;
@@ -84,6 +91,12 @@ function key_slot(?int $version = null): ?int
     return $current;
 }
 
+/**
+ * The version that is being replaced, while a rotation runs. 0 forgets it.
+ *
+ * @param int<0, 255>|null $version
+ * @return int<1, 255>|null
+ */
 function key_previous(?int $version = null): ?int
 {
     static $previous = null;
@@ -93,6 +106,7 @@ function key_previous(?int $version = null): ?int
     return $previous;
 }
 
+/** @param int<0, 255> $version */
 function key_use(int $version): void
 {
     if (!isset(master_keys()[$version])) {
@@ -104,11 +118,13 @@ function key_use(int $version): void
     key_slot($version);
 }
 
+/** @return int<0, 255> */
 function key_newest(): int
 {
     return (int) array_key_last(master_keys());
 }
 
+/** @return int<1, 255> */
 function key_version(): int
 {
     if (key_slot() === null) {
@@ -151,7 +167,7 @@ function seal(string $table, string $column, string $id, mixed $value): string
     $version = key_version();
     $aad = seal_aad($table, $column, $id, $version);
     $nonce = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
-    $json = json_encode($value, SEAL_JSON);
+    $json = json_exact($value);
     return "\x01" .
         chr($version) .
         $nonce .
@@ -229,4 +245,17 @@ function b64u_decode(string $text): string
         throw new InvalidArgumentException('b64u');
     }
     return $bytes;
+}
+
+/** @phpstan-assert-if-true =string $value */
+function is_digest(mixed $value): bool
+{
+    return is_string($value) && preg_match('/^[0-9a-f]{64}$/D', $value) === 1;
+}
+
+function ed25519_valid(string $signature, string $message, string $publicKey): bool
+{
+    return strlen($signature) === SODIUM_CRYPTO_SIGN_BYTES &&
+        strlen($publicKey) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES &&
+        sodium_crypto_sign_verify_detached($signature, $message, $publicKey);
 }

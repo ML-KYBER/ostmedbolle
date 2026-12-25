@@ -8,6 +8,7 @@ if (PHP_SAPI !== 'cli') {
 $app = is_file(__DIR__ . '/start.php') ? __DIR__ : __DIR__ . '/app';
 require $app . '/start.php';
 
+/** @return array<string, array{help: string, run: callable(list<string>): int}> */
 function admin_commands(string $app): array
 {
     $commands = [];
@@ -44,6 +45,7 @@ function admin_commands(string $app): array
     return $commands;
 }
 
+/** @param array<string, array{help: string, ...}> $commands */
 function admin_help(array $commands): void
 {
     echo "Brug: php studio_admin.php <kommando>\n\n";
@@ -52,6 +54,7 @@ function admin_help(array $commands): void
     }
 }
 
+/** @param list<string> $args */
 function admin_main(string $app, array $args): int
 {
     $commands = admin_commands($app);
@@ -65,12 +68,11 @@ function admin_main(string $app, array $args): int
         return $args === [] ? 0 : 2;
     }
     try {
-        $code = $commands[$name]['run'](array_values($rest));
+        return $commands[$name]['run']($rest);
     } catch (Throwable $error) {
         fwrite(STDERR, 'Fejl: ' . get_class($error) . ': ' . $error->getMessage() . "\n");
         return 1;
     }
-    return is_int($code) ? $code : 1;
 }
 
-exit(admin_main($app, array_slice($_SERVER['argv'], 1)));
+exit(admin_main($app, array_values(array_slice($_SERVER['argv'], 1))));

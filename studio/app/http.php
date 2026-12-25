@@ -4,19 +4,27 @@ declare(strict_types=1);
 const BODY_LIMIT = 65536;
 const BODY_LEVELS = 8;
 
+/** 4.0 stays 4.0, so a value reads back as the type it was. */
+function json_exact(mixed $value, int $more = 0): string
+{
+    return json_encode(
+        $value,
+        JSON_THROW_ON_ERROR |
+            JSON_UNESCAPED_UNICODE |
+            JSON_UNESCAPED_SLASHES |
+            JSON_PRESERVE_ZERO_FRACTION |
+            $more,
+    );
+}
+
+/** @param array<string, mixed> $body */
 function reply(int $status, array $body): never
 {
     while (ob_get_level() > 0) {
         ob_end_clean();
     }
     try {
-        $json = json_encode(
-            $body,
-            JSON_THROW_ON_ERROR |
-                JSON_UNESCAPED_UNICODE |
-                JSON_UNESCAPED_SLASHES |
-                JSON_PRESERVE_ZERO_FRACTION,
-        );
+        $json = json_exact($body);
     } catch (JsonException) {
         $status = 500;
         $json = '{"ok":false,"fejl":"server"}';
@@ -32,6 +40,7 @@ function reply(int $status, array $body): never
     exit();
 }
 
+/** @param array<string, mixed> $extra */
 function fail(int $status, string $code, array $extra = []): never
 {
     $body = ['ok' => false, 'fejl' => $code];
@@ -45,17 +54,27 @@ function fail(int $status, string $code, array $extra = []): never
     reply($status, $body);
 }
 
+function invalid_field(string $field): never
+{
+    fail(422, 'ugyldig', ['felt' => $field]);
+}
+
 function param(string $name): ?string
 {
     $value = $_GET[$name] ?? null;
     return is_string($value) ? $value : null;
 }
 
+/** @return array<string, mixed> */
 function body(): array
 {
     return request_body();
 }
 
+/**
+ * @param array<string, mixed>|null $set
+ * @return array<string, mixed>
+ */
 function request_body(?array $set = null): array
 {
     static $body = [];
@@ -72,6 +91,7 @@ function check_fetch_site(): void
     }
 }
 
+/** @return array<string, mixed> */
 function read_json_body(): array
 {
     if (($_SERVER['HTTP_ORIGIN'] ?? null) !== config('origin')) {
@@ -110,6 +130,7 @@ function read_json_body(): array
     return $data;
 }
 
+/** @param array<mixed> $value */
 function json_levels(array $value): int
 {
     $deepest = 0;
@@ -119,4 +140,37 @@ function json_levels(array $value): int
         }
     }
     return $deepest + 1;
+}
+
+function param_int(string $name, int $fallback, int $min, int $max, int $digits = 9): int
+{
+    $text = param($name);
+    if ($text === null) {
+        return $fallback;
+    }
+    $isNumber = preg_match('/^[0-9]{1,' . $digits . '}$/D', $text) === 1;
+    if (!$isNumber || (int) $text < $min || (int) $text > $max) {
+        invalid_field($name);
+    }
+    return (int) $text;
+}
+
+function body_bytes(mixed $value, string $field, int $min, int $max): string
+{
+    if (
+        !is_string($value) ||
+        strlen($value) > intdiv($max * 4 + 2, 3) ||
+        preg_match('/^[A-Za-z0-9_-]+$/D', $value) !== 1
+    ) {
+        invalid_field($field);
+    }
+    try {
+        $bytes = b64u_decode($value);
+    } catch (InvalidArgumentException) {
+        invalid_field($field);
+    }
+    if (strlen($bytes) < $min || strlen($bytes) > $max) {
+        invalid_field($field);
+    }
+    return $bytes;
 }

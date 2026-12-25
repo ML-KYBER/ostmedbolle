@@ -1,73 +1,20 @@
 import { ApiError, get, onStepUp, post } from '../core/api-client.js';
 import { lock, unlock } from './e2e-keys.js';
+import { guarded } from './guarded.js';
 import { authenticate, register, supported } from './passkey.js';
-import { openStepUpSheet } from './step-up-sheet.js';
+import { failure, message, refusal } from './sign-in-messages.js';
+import { stepUp } from './step-up.js';
 import { startShell } from '../core/shell.js';
 import { update } from '../core/state.js';
 
-const QUICK_REFUSAL = 600;
 const INVITE = /^#invit=([A-Za-z0-9_-]*)$/;
-
-const TEXT = {
-  klar: '',
-  venter: 'Venter på Face ID.',
-  afbrudt: 'Det blev afbrudt. Tryk igen, når du er klar.',
-  fejl: 'Det lykkedes ikke. Prøv igen.',
-  ingen:
-    'Denne enhed har ingen passkey til Studio. Brug den telefon, du oprettede adgang med, eller bed om en invitation.',
-  ustoettet: 'Denne browser kan ikke bruge passkeys. Åbn Studio i Safari eller Chrome.',
-  ofte: 'For mange forsøg. Prøv igen om lidt.',
-  net: 'Ingen forbindelse. Prøv igen.',
-  ude: 'Du er logget ud. Log ind igen for at fortsætte.',
-  'ud-fejl': 'Du er ikke logget ud, for Studio svarede ikke. Genindlæs siden, og log ud igen.',
-  'invit-fejl': 'Invitationen virker ikke. Den er brugt eller udløbet. Bed om en ny.',
-  'invit-findes': 'Denne enhed har allerede en passkey til Studio. Log ind i stedet.',
-};
 
 let started = null;
 let busy = false;
 let signingOut = false;
 let inviteCode = null;
-let stepUpOpen = null;
 
 const find = id => document.getElementById(id);
-
-function notBuilt(error) {
-  if (error?.message !== 'ikke bygget') reportError(error);
-}
-
-function guarded(fn, ...args) {
-  let result;
-  try {
-    result = fn(...args);
-  } catch (error) {
-    notBuilt(error);
-    return;
-  }
-  if (result && typeof result.then === 'function') result.then(undefined, notBuilt);
-}
-
-function message(key, wait) {
-  if (key === 'ofte' && Number.isInteger(wait)) {
-    const minutes = Math.max(1, Math.ceil(wait / 60));
-    return `For mange forsøg. Prøv igen om ${minutes} ${minutes === 1 ? 'minut' : 'minutter'}.`;
-  }
-  return TEXT[key] ?? TEXT.fejl;
-}
-
-function failure(error) {
-  if (!(error instanceof ApiError)) return 'fejl';
-  if (error.status === 0) return 'net';
-  if (error.status === 429) return 'ofte';
-  return 'fejl';
-}
-
-function refusal(error, elapsed) {
-  if (error?.name === 'NotAllowedError') return elapsed < QUICK_REFUSAL ? 'ingen' : 'afbrudt';
-  if (error?.name === 'AbortError') return 'afbrudt';
-  if (error?.name === 'InvalidStateError') return 'invit-findes';
-  return 'fejl';
-}
 
 function show(key, wait) {
   const waiting = key === 'venter';
@@ -199,16 +146,19 @@ async function signIn() {
   }
 }
 
+async function endSession() {
+  try {
+    await post('ud');
+    return true;
+  } catch (error) {
+    return error instanceof ApiError && error.status === 401;
+  }
+}
+
 async function signOut() {
   if (signingOut) return;
   signingOut = true;
-  let out = false;
-  try {
-    await post('ud');
-    out = true;
-  } catch (error) {
-    out = error instanceof ApiError && error.status === 401;
-  }
+  const out = await endSession();
   guarded(lock);
   guarded(update, { member: null, passkey: null, pending: 0, checks: null });
   if (out) {
@@ -250,33 +200,6 @@ async function onVisible() {
     const me = await get('mig');
     if (!me.inde) onSignedOut();
   } catch {}
-}
-
-async function attemptStepUp(signal) {
-  try {
-    const { valg } = await post('trin-start');
-    if (signal?.aborted) return false;
-    const began = performance.now();
-    let result;
-    try {
-      result = await authenticate(valg, signal);
-    } catch (error) {
-      return message(refusal(error, performance.now() - began));
-    }
-    await post('trin-slut', { svar: result.response });
-    if (result.prf) guarded(unlock, result.prf);
-    return true;
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 401) return false;
-    return message(failure(error), error?.wait);
-  }
-}
-
-export function stepUp() {
-  stepUpOpen ??= openStepUpSheet(attemptStepUp).finally(() => {
-    stepUpOpen = null;
-  });
-  return stepUpOpen;
 }
 
 async function boot() {

@@ -5,7 +5,7 @@ import { state } from '../core/state.js';
 import { bunRating } from '../review/bun-rating.js';
 import { bmoScore, kitScore } from '../review/score-rule.js';
 import { lockMessage, openNote, sealNote } from '../keys/e2e-keys.js';
-import { stepUp } from '../keys/sign-in.js';
+import { stepUp } from '../keys/step-up.js';
 import { commit, failureText } from './place-data.js';
 import {
   comma,

@@ -17,6 +17,7 @@ function client_key(): string
     return (string) inet_ntop($bytes);
 }
 
+/** @return array{int, int} attempts so far, seconds until the window ends */
 function limit_tally(string $bucket, string $key, int $window): array
 {
     if ($window < 1 || $bucket === '') {
@@ -31,13 +32,8 @@ function limit_tally(string $bucket, string $key, int $window): array
             'INSERT INTO forsoeg (n, vindue, antal) VALUES (?, ?, 1) ON CONFLICT (n, vindue) DO UPDATE SET antal = antal + 1',
             [$name, $end],
         );
-        return [
-            (int) db_run('SELECT antal FROM forsoeg WHERE n = ? AND vindue = ?', [
-                $name,
-                $end,
-            ])->fetchColumn(),
-            $end - $time,
-        ];
+        $count = db_int('SELECT antal FROM forsoeg WHERE n = ? AND vindue = ?', [$name, $end]);
+        return [$count, $end - $time];
     });
 }
 

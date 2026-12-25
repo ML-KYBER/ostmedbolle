@@ -123,6 +123,8 @@ There is no router, no session and no login on the public site. Each endpoint is
 
 An endpoint reads its request, calls the parts it needs and answers. The parts are in `site/api/lib/`, one job a file, and the web server refuses to serve them. `http.php` is the door all requests go through: which methods, who may ask, how large and how deep a request may be, and what a refusal looks like. `database.php` opens the databases, `visitor.php` has the keyed hashes that stand in for addresses, and `proof-of-work.php` the signed challenge.
 
+Studio's server has one address, `api.php`, with the name of the action in it. `studio/app/start.php` checks the request and finds the action in `studio/app/actions/`, where each one says who may use it: anybody, a member, or a member who has just shown the passkey again (`routes.php`). The work is done in the files beside it: `data*.php` for places and visits, `publish*.php` for the signed list, `team-keys.php` and `drafts.php` for what only the members' devices can open, `stats*.php` for the totals and `security-*.php` for what the security page checks. `database.php` and `crypto.php` store and seal it, and `cli/` has the commands for the shell.
+
 ## Where things are
 
 | Folder                                                         | What is in it                                              |

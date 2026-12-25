@@ -4,7 +4,7 @@ declare(strict_types=1);
 return [
     'logbog tjek' => [
         'help' => 'Tjekker, at logbogens kæde er hel',
-        'run' => static function (array $args): int {
+        'run' => static function (): int {
             $check = log_verify();
             if ($check['hel']) {
                 echo 'Logbogen er hel: ' . $check['antal'] . " linjer.\n";
@@ -15,7 +15,7 @@ return [
                 ' (' .
                 $check['antal'] .
                 " linjer).\n";
-            if (db_run('SELECT 1 FROM meta WHERE k = ?', ['logbog'])->fetchColumn() === false) {
+            if (!db_exists('SELECT 1 FROM meta WHERE k = ?', ['logbog'])) {
                 echo "Logbogen mangler sit anker.\n";
             }
             return 1;
@@ -23,7 +23,7 @@ return [
     ],
     'logbog anker' => [
         'help' => 'Giver en ny, tom logbog sit anker, hvis det mangler',
-        'run' => static function (array $args): int {
+        'run' => static function (): int {
             $result = log_anchor_create();
             echo match ($result) {
                 'ny' => "Logbogen har fået sit anker. Den er tom og hel.\n",

@@ -1,19 +1,22 @@
 import { get, post } from '../core/api-client.js';
 import { decode, encode } from '../core/base64url.js';
-import { concat, unwrap, wipe, wrap, x25519Private, x25519Public } from './hybrid-wrap.js';
-import { dsaPublicKey, dsaSign, engine, kemPublicKey } from './post-quantum.js';
-import { stepUp } from './sign-in.js';
+import { concat, hex, randomBytes, sameBytes, utf8, wipe } from './bytes.js';
+import { unwrap, wrap, x25519Private, x25519Public } from './hybrid-wrap.js';
+import { dsaSign, engine, kemPublicKey } from './post-quantum.js';
+import {
+  VERSION,
+  aesKey,
+  forget,
+  hkdfBase,
+  openBytes,
+  sealBytes,
+  seed,
+  teamKeys,
+} from './team-key.js';
 import { state, update } from '../core/state.js';
 
-const VERSION = 1;
-const IV = 12;
-const TAG = 16;
 const ID = /^[0-9a-f]{32}$/;
 const PASSKEY = /^[0-9a-f]{16}$/;
-const ED25519_PKCS8 = [
-  0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
-];
-
 const TEXT = {
   laast: 'Lås op med Face ID først.',
   'uden-prf':
@@ -41,109 +44,22 @@ let generation = 0;
 let queue = Promise.resolve(false);
 
 const subtle = () => globalThis.crypto.subtle;
-const utf8 = value =>
-  typeof value === 'string' ? new TextEncoder().encode(value) : new Uint8Array(value);
-const random = size => crypto.getRandomValues(new Uint8Array(size));
 const skAad = passkey => `bmo-studio/v1/enhed-sk|${passkey}`;
 const holdAad = (nr, passkey) => `bmo-studio/v1/hold|${nr}|${passkey}`;
 const pinAad = passkey => `bmo-studio/v1/aftryk|${passkey}`;
-const sameBytes = (a, b) => a.length === b.length && a.every((value, index) => value === b[index]);
-const hex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
 
-function reason() {
+function lockReason() {
   if (state.passkey?.prf === false) return 'uden-prf';
   return state.lockReason ?? 'laast';
 }
 
 export function lockMessage() {
-  return held ? '' : TEXT[reason()];
+  return held ? '' : TEXT[lockReason()];
 }
 
 function need(team = held) {
-  if (!team || team !== held) throw new LockedError(reason());
+  if (!team || team !== held) throw new LockedError(lockReason());
   return team;
-}
-
-async function hkdfBase(ikm) {
-  return subtle().importKey('raw', ikm, 'HKDF', false, ['deriveKey', 'deriveBits']);
-}
-
-const info = label => ({
-  name: 'HKDF',
-  hash: 'SHA-256',
-  salt: new Uint8Array(0),
-  info: utf8(`bmo-studio/v1/${label}`),
-});
-
-const aesKey = async (base, label) =>
-  subtle().deriveKey(info(label), base, { name: 'AES-GCM', length: 256 }, false, [
-    'encrypt',
-    'decrypt',
-  ]);
-
-const seed = async (base, label) =>
-  new Uint8Array(await subtle().deriveBits(info(label), base, 256));
-
-async function sealBytes(key, header, aad, plain) {
-  const iv = random(IV);
-  const params = { name: 'AES-GCM', iv, additionalData: utf8(aad) };
-  const sealed = await subtle().encrypt(params, key, plain);
-  return concat(Uint8Array.from(header), iv, new Uint8Array(sealed));
-}
-
-async function openBytes(key, headerSize, aad, box) {
-  if (box.length < headerSize + IV + TAG || box[0] !== VERSION) throw new Error('boks');
-  const params = {
-    name: 'AES-GCM',
-    iv: box.subarray(headerSize, headerSize + IV),
-    additionalData: utf8(aad),
-  };
-  try {
-    return new Uint8Array(await subtle().decrypt(params, key, box.subarray(headerSize + IV)));
-  } catch {
-    throw new Error('boks');
-  }
-}
-
-async function edKey(edSeed, extractable) {
-  const der = concat(Uint8Array.from(ED25519_PKCS8), edSeed);
-  try {
-    return await subtle().importKey('pkcs8', der, 'Ed25519', extractable, ['sign']);
-  } finally {
-    wipe(der);
-  }
-}
-
-async function edPublic(edSeed) {
-  if (typeof subtle().getPublicKey !== 'function') {
-    return decode((await subtle().exportKey('jwk', await edKey(edSeed, true))).x);
-  }
-  const publicKey = await subtle().getPublicKey(await edKey(edSeed, false), ['verify']);
-  return new Uint8Array(await subtle().exportKey('raw', publicKey));
-}
-
-async function teamKeys(secret, holdNr, publics = false) {
-  const base = await hkdfBase(secret);
-  const edSeed = await seed(base, 'sign-ed25519');
-  const team = { holdNr, secret, mlSeed: await seed(base, 'sign-ml-dsa-87') };
-  try {
-    team.draftKey = await aesKey(base, 'kladde');
-    team.edKey = await edKey(edSeed, false);
-    if (publics) team.publics = { ed: await edPublic(edSeed), ml: await dsaPublicKey(team.mlSeed) };
-    return team;
-  } catch (error) {
-    forget(team);
-    throw error;
-  } finally {
-    wipe(edSeed);
-  }
-}
-
-function forget(team) {
-  if (!team) return;
-  wipe(team.secret, team.mlSeed);
-  team.draftKey = null;
-  team.edKey = null;
 }
 
 async function ownPublic(bundle) {
@@ -151,7 +67,7 @@ async function ownPublic(bundle) {
   return { x, k: await kemPublicKey(bundle.subarray(32)) };
 }
 
-async function passkeyId() {
+async function ownPasskey() {
   if (PASSKEY.test(state.passkey?.id ?? '')) return state.passkey.id;
   const me = await get('mig');
   if (!me.inde) throw new Error('ind');
@@ -163,7 +79,7 @@ async function deviceBundle(key, passkey) {
   if (keys.min) {
     return { keys, bundle: await openBytes(key, 1, skAad(passkey), decode(keys.min.sk)) };
   }
-  const bundle = random(96);
+  const bundle = randomBytes(96);
   const { x, k } = await ownPublic(bundle);
   const sk = await sealBytes(key, [VERSION], skAad(passkey), bundle);
   try {
@@ -177,7 +93,7 @@ async function deviceBundle(key, passkey) {
 }
 
 async function createTeam(bundle, passkey) {
-  const secret = random(32);
+  const secret = randomBytes(32);
   try {
     const team = await teamKeys(secret, 1, true);
     const hold = await wrap(secret, await ownPublic(bundle), holdAad(1, passkey));
@@ -238,7 +154,7 @@ async function open(prf, ticket) {
   let bundle = null;
   try {
     await engine();
-    const passkey = await passkeyId();
+    const passkey = await ownPasskey();
     const base = await hkdfBase(prf);
     wipe(prf);
     const pinKey = await aesKey(base, 'enhed-aftryk');
@@ -374,9 +290,7 @@ export async function pendingGrants() {
   return keys.mangler.map(({ passkey, navn, enhed }) => ({ passkey, navn, enhed }));
 }
 
-export async function grant(passkeyId) {
-  if (!PASSKEY.test(String(passkeyId))) throw new Error('passkey');
-  if (!(await stepUp())) throw new Error('afbrudt');
+export async function giveTeamKey(passkeyId) {
   await queue;
   const team = need();
   const keys = await get('noegler');

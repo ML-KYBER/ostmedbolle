@@ -1,3 +1,4 @@
+import { concat, randomBytes, utf8, wipe } from './bytes.js';
 import { kemDecapsulate, kemEncapsulate, kemPublicKey } from './post-quantum.js';
 
 const VERSION = 1;
@@ -17,24 +18,6 @@ const X25519_PKCS8 = [
 const LABEL = new TextEncoder().encode('bmo-studio/v1/hybrid-pak');
 
 const subtle = () => globalThis.crypto.subtle;
-
-export function concat(...parts) {
-  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
-  let at = 0;
-  for (const part of parts) {
-    out.set(part, at);
-    at += part.length;
-  }
-  return out;
-}
-
-function text(value) {
-  return typeof value === 'string' ? new TextEncoder().encode(value) : new Uint8Array(value);
-}
-
-export function wipe(...parts) {
-  for (const part of parts) part?.fill(0);
-}
 
 export async function x25519Private(raw) {
   const der = concat(Uint8Array.from(X25519_PKCS8), raw);
@@ -61,11 +44,12 @@ async function agree(privateKey, publicBytes) {
   );
 }
 
-async function wrapKey(sharedKem, sharedX, ciphertext, ephemeral, kemPublic, xPublic, usage) {
+async function wrapKey(shared, exchanged, usage) {
+  const { ciphertext, ephemeral, kemPublic, xPublic } = exchanged;
   const transcript = new Uint8Array(
     await subtle().digest('SHA-512', concat(ciphertext, ephemeral, kemPublic, xPublic)),
   );
-  const ikm = concat(sharedKem, sharedX);
+  const ikm = concat(shared.kem, shared.x);
   try {
     const base = await subtle().importKey('raw', ikm, 'HKDF', false, ['deriveKey']);
     return await subtle().deriveKey(
@@ -87,29 +71,25 @@ export async function wrap(secret, recipient, aad) {
   if (plain.length !== SECRET || xPublic.length !== POINT || kemPublic.length !== KEM_PUBLIC) {
     throw new Error('pakke');
   }
-  const ephemeralRaw = crypto.getRandomValues(new Uint8Array(POINT));
+  const ephemeralRaw = randomBytes(POINT);
   let sharedX = null;
   let sharedKem = null;
   try {
     const ephemeralKey = await x25519Private(ephemeralRaw);
     const ephemeral = await x25519Public(ephemeralKey);
     sharedX = await agree(ephemeralKey, xPublic);
-    const encapsulated = await kemEncapsulate(kemPublic);
-    sharedKem = encapsulated.sharedKey;
+    const { ciphertext, sharedKey } = await kemEncapsulate(kemPublic);
+    sharedKem = sharedKey;
     const key = await wrapKey(
-      sharedKem,
-      sharedX,
-      encapsulated.ciphertext,
-      ephemeral,
-      kemPublic,
-      xPublic,
+      { kem: sharedKem, x: sharedX },
+      { ciphertext, ephemeral, kemPublic, xPublic },
       'encrypt',
     );
-    const iv = crypto.getRandomValues(new Uint8Array(IV));
+    const iv = randomBytes(IV);
     const sealed = new Uint8Array(
-      await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: text(aad) }, key, plain),
+      await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: utf8(aad) }, key, plain),
     );
-    return concat(Uint8Array.of(VERSION), ephemeral, encapsulated.ciphertext, iv, sealed);
+    return concat(Uint8Array.of(VERSION), ephemeral, ciphertext, iv, sealed);
   } finally {
     wipe(ephemeralRaw, sharedX, sharedKem, plain);
   }
@@ -138,18 +118,14 @@ export async function unwrap(envelope, bundle, aad) {
     sharedX = await agree(xKey, ephemeral);
     sharedKem = await kemDecapsulate(kemSeed, ciphertext);
     const key = await wrapKey(
-      sharedKem,
-      sharedX,
-      ciphertext,
-      ephemeral,
-      kemPublic,
-      xPublic,
+      { kem: sharedKem, x: sharedX },
+      { ciphertext, ephemeral, kemPublic, xPublic },
       'decrypt',
     );
     let plain;
     try {
       plain = await subtle().decrypt(
-        { name: 'AES-GCM', iv, additionalData: text(aad) },
+        { name: 'AES-GCM', iv, additionalData: utf8(aad) },
         key,
         sealed,
       );

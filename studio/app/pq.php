@@ -7,6 +7,12 @@ const PQ_CACHE = 600;
 
 final class PqError extends RuntimeException {}
 
+/**
+ * Asks the small Node helper for what PHP does not have.
+ *
+ * @param array<string, string> $request
+ * @return array<string, mixed>
+ */
 function pq_call(array $request): array
 {
     try {
@@ -56,6 +62,7 @@ function pq_call(array $request): array
     return $reply;
 }
 
+/** @param array<resource> $pipes the ends of stdin, stdout and stderr */
 function pq_exchange(array $pipes, string $input): string
 {
     foreach ($pipes as $pipe) {
@@ -140,12 +147,7 @@ function pq_healthy(): bool
         } catch (PqError) {
             $healthy = false;
         }
-        tx(
-            static fn() => db_run(
-                'INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v',
-                ['puls', seal('meta', 'v', 'puls', ['tid' => now(), 'pq' => $healthy])],
-            ),
-        );
+        tx(static fn() => meta_write('puls', ['tid' => now(), 'pq' => $healthy]));
         return $healthy;
     } finally {
         flock($handle, LOCK_UN);
@@ -155,11 +157,7 @@ function pq_healthy(): bool
 
 function pq_cached(): ?bool
 {
-    $blob = db_run('SELECT v FROM meta WHERE k = ?', ['puls'])->fetchColumn();
-    if ($blob === false) {
-        return null;
-    }
-    $value = open_sealed('meta', 'v', 'puls', $blob);
+    $value = meta_read('puls');
     if (!is_array($value) || !is_int($value['tid'] ?? null) || !is_bool($value['pq'] ?? null)) {
         return null;
     }

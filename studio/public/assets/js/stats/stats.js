@@ -2,7 +2,7 @@ import { h, icon } from '../core/dom.js';
 import { ApiError } from '../core/api-client.js';
 import { clock, date, number } from '../core/format.js';
 import { lockMessage } from '../keys/e2e-keys.js';
-import { stepUp } from '../keys/sign-in.js';
+import { stepUp } from '../keys/step-up.js';
 import { state, subscribe } from '../core/state.js';
 import { bars, change, columns, heatmap, percent, tableView } from './stats-charts.js';
 import {

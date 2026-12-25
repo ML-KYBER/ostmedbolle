@@ -1,33 +1,11 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { askHidden, insideProject, stop } from './backup-prompt.mjs';
 
 const KEY_FILE = 'studio-backup.key';
 const SCRYPT = { N: 131072, r: 8, p: 1, maxmem: 268435456 };
 const MIN_PASSPHRASE = 12;
-const projectDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-
-function stop(text, code = 1) {
-  console.error(text);
-  process.exit(code);
-}
-
-function comparable(text) {
-  return process.platform === 'darwin' ? text.toLowerCase() : text;
-}
-
-function realTarget(target) {
-  let probe = path.resolve(target);
-  while (!fs.existsSync(probe)) probe = path.dirname(probe);
-  return path.join(fs.realpathSync.native(probe), path.relative(probe, path.resolve(target)));
-}
-
-function insideProject(target) {
-  const project = comparable(fs.realpathSync.native(projectDir));
-  const relative = path.relative(project, comparable(realTarget(target)));
-  return relative === '' || !(relative === '..' || relative.startsWith(`..${path.sep}`));
-}
 
 function fingerprint(x, k) {
   const hex = crypto
@@ -35,43 +13,6 @@ function fingerprint(x, k) {
     .update(Buffer.concat([x, k]))
     .digest('hex');
   return hex.slice(0, 16).match(/.{4}/g).join(' ');
-}
-
-function askHidden(question) {
-  return new Promise((resolve, reject) => {
-    const input = process.stdin;
-    if (!input.isTTY) {
-      reject(new Error('tty'));
-      return;
-    }
-    let text = '';
-    const done = () => {
-      input.setRawMode(false);
-      input.pause();
-      input.off('data', onData);
-      process.stderr.write('\n');
-    };
-    const onData = chunk => {
-      for (const char of chunk) {
-        if (char === '\r' || char === '\n') {
-          done();
-          resolve(text);
-          return;
-        }
-        if (char === '\u0003') {
-          done();
-          reject(new Error('afbrudt'));
-          return;
-        }
-        text = char === '\u007f' || char === '\b' ? text.slice(0, -1) : text + char;
-      }
-    };
-    process.stderr.write(question);
-    input.setRawMode(true);
-    input.setEncoding('utf8');
-    input.on('data', onData);
-    input.resume();
-  });
 }
 
 async function passphrase() {

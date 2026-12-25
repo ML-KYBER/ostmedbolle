@@ -464,7 +464,7 @@ async function suite(label, browser, server, viewport, real) {
     );
     check(`${label}: card text avoids a lone last word`, rhythm.wrap === 'pretty', rhythm.wrap);
     const stepUpExported = await page.evaluate(
-      async () => typeof (await import('/assets/js/keys/sign-in.js')).stepUp === 'function',
+      async () => typeof (await import('/assets/js/keys/step-up.js')).stepUp === 'function',
     );
     check(
       `${label}: Lås op button follows the stepUp export`,

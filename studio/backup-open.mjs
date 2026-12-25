@@ -3,7 +3,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
+import { askHidden, insideProject, stop } from './backup-prompt.mjs';
 
 const MAGIC = Buffer.from('BMOS\x01', 'latin1');
 const BOX = 1661;
@@ -13,7 +14,6 @@ const LABEL = Buffer.from('bmo-studio/v1/hybrid-pak');
 const NAME = /^studio-\d{4}-\d{2}-\d{2}(-\d+)?\.bmo$/;
 const ENTRY =
   /^(manifest\.json|studio\.sqlite|udgivet\.json|noegler\/master-[1-9][0-9]{0,2}\.key)$/;
-const projectDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 const PULL = `
 $in = stream_get_contents(STDIN);
@@ -42,43 +42,6 @@ fwrite(STDOUT, $out);
 `;
 
 class Refused extends Error {}
-
-function askHidden(question) {
-  return new Promise((resolve, reject) => {
-    const input = process.stdin;
-    if (!input.isTTY) {
-      reject(new Error('tty'));
-      return;
-    }
-    let text = '';
-    const done = () => {
-      input.setRawMode(false);
-      input.pause();
-      input.off('data', onData);
-      process.stderr.write('\n');
-    };
-    const onData = chunk => {
-      for (const char of chunk) {
-        if (char === '\r' || char === '\n') {
-          done();
-          resolve(text);
-          return;
-        }
-        if (char === '\u0003') {
-          done();
-          reject(new Error('afbrudt'));
-          return;
-        }
-        text = char === '\u007f' || char === '\b' ? text.slice(0, -1) : text + char;
-      }
-    };
-    process.stderr.write(question);
-    input.setRawMode(true);
-    input.setEncoding('utf8');
-    input.on('data', onData);
-    input.resume();
-  });
-}
 
 async function passphrase() {
   const given = process.env.BMO_BACKUP_PASSPHRASE;
@@ -114,27 +77,6 @@ function openBundle(value, phrase) {
   } finally {
     key.fill(0);
   }
-}
-
-function stop(text, code = 1) {
-  console.error(text);
-  process.exit(code);
-}
-
-function comparable(text) {
-  return process.platform === 'darwin' ? text.toLowerCase() : text;
-}
-
-function realTarget(target) {
-  let probe = path.resolve(target);
-  while (!fs.existsSync(probe)) probe = path.dirname(probe);
-  return path.join(fs.realpathSync.native(probe), path.relative(probe, path.resolve(target)));
-}
-
-function insideProject(target) {
-  const project = comparable(fs.realpathSync.native(projectDir));
-  const relative = path.relative(project, comparable(realTarget(target)));
-  return relative === '' || !(relative === '..' || relative.startsWith(`..${path.sep}`));
 }
 
 function readKey(file, phrase) {

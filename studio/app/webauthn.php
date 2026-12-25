@@ -5,6 +5,10 @@ require_once __DIR__ . '/cbor.php';
 
 final class WebAuthnError extends RuntimeException {}
 
+/**
+ * @param array<string, mixed> $response
+ * @return Registration
+ */
 function webauthn_verify_registration(
     array $response,
     string $challenge,
@@ -17,10 +21,7 @@ function webauthn_verify_registration(
     $attestationObject = webauthn_response_bytes($response, 'attestationObject');
     webauthn_check_client_data($clientDataJson, 'webauthn.create', $challenge, $origin);
     $auth = webauthn_parse_auth_data(webauthn_attested_auth_data($attestationObject), $rpId);
-    $credential = $auth['credential'];
-    if ($credential === null) {
-        throw new WebAuthnError('at');
-    }
+    $credential = $auth['credential'] ?? throw new WebAuthnError('at');
     if (!hash_equals($credential['id'], $credentialId)) {
         throw new WebAuthnError('id');
     }
@@ -36,6 +37,10 @@ function webauthn_verify_registration(
     ];
 }
 
+/**
+ * @param array<string, mixed> $response
+ * @return array{credentialId: string, userHandle: string, counter: int, backupEligible: bool, backupState: bool}
+ */
 function webauthn_verify_assertion(
     array $response,
     string $challenge,
@@ -73,6 +78,7 @@ function webauthn_verify_assertion(
     ];
 }
 
+/** @param array<string, mixed> $response */
 function webauthn_client_challenge(array $response): string
 {
     $fields = webauthn_client_data(webauthn_response_bytes($response, 'clientDataJSON'));
@@ -108,6 +114,10 @@ function webauthn_b64u(mixed $text, string $code): string
     return $bytes;
 }
 
+/**
+ * @param array<string, mixed> $response
+ * @return array<mixed>
+ */
 function webauthn_inner(array $response): array
 {
     $inner = $response['response'] ?? null;
@@ -117,11 +127,13 @@ function webauthn_inner(array $response): array
     return $inner;
 }
 
+/** @param array<string, mixed> $response */
 function webauthn_response_bytes(array $response, string $name): string
 {
     return webauthn_b64u(webauthn_inner($response)[$name] ?? null, 'format');
 }
 
+/** @param array<string, mixed> $response */
 function webauthn_credential_id(array $response): string
 {
     if (($response['type'] ?? null) !== 'public-key') {
@@ -138,6 +150,7 @@ function webauthn_credential_id(array $response): string
     return $id;
 }
 
+/** @param array<string, mixed> $response */
 function webauthn_user_handle(array $response): string
 {
     $handle = webauthn_b64u(webauthn_inner($response)['userHandle'] ?? null, 'haandtag');
@@ -147,6 +160,7 @@ function webauthn_user_handle(array $response): string
     return $handle;
 }
 
+/** @return array<string, mixed> */
 function webauthn_client_data(string $json): array
 {
     if (preg_match('//u', $json) !== 1) {
@@ -226,6 +240,7 @@ function webauthn_attested_auth_data(string $attestationObject): string
     return $entries['authData']->value;
 }
 
+/** @return array{counter: int, backupEligible: bool, backupState: bool, credential: AttestedCredential|null} */
 function webauthn_parse_auth_data(string $data, string $rpId): array
 {
     if (strlen($data) < 37 || strlen($data) > 16384) {
@@ -247,10 +262,7 @@ function webauthn_parse_auth_data(string $data, string $rpId): array
     $pos = 37;
     $credential = ($flags & 0x40) !== 0 ? webauthn_attested_credential($data, $pos) : null;
     if (($flags & 0x80) !== 0) {
-        if ($pos >= strlen($data)) {
-            throw new WebAuthnError('ed');
-        }
-        if (!(webauthn_cbor_item($data, $pos) instanceof CborMap)) {
+        if ($pos >= strlen($data) || !(webauthn_cbor_item($data, $pos) instanceof CborMap)) {
             throw new WebAuthnError('ed');
         }
     }
@@ -258,20 +270,21 @@ function webauthn_parse_auth_data(string $data, string $rpId): array
         throw new WebAuthnError('data');
     }
     return [
-        'counter' => unpack('N', substr($data, 33, 4))[1],
+        'counter' => cbor_number(substr($data, 33, 4)),
         'backupEligible' => ($flags & 0x08) !== 0,
         'backupState' => ($flags & 0x10) !== 0,
         'credential' => $credential,
     ];
 }
 
+/** @return AttestedCredential */
 function webauthn_attested_credential(string $data, int &$pos): array
 {
     if (strlen($data) - $pos < 18) {
         throw new WebAuthnError('data');
     }
     $aaguid = substr($data, $pos, 16);
-    $length = unpack('n', substr($data, $pos + 16, 2))[1];
+    $length = cbor_number(substr($data, $pos + 16, 2));
     $pos += 18;
     if ($length < 16 || $length > 1023) {
         throw new WebAuthnError('id');
@@ -294,6 +307,7 @@ function webauthn_attested_credential(string $data, int &$pos): array
     ];
 }
 
+/** @return CoseKey */
 function webauthn_stored_key(string $publicKey, int $alg): array
 {
     if (!in_array($alg, [-7, -8, -257], true)) {
@@ -314,6 +328,7 @@ function webauthn_stored_key(string $publicKey, int $alg): array
     return $key;
 }
 
+/** @param CoseKey $key */
 function webauthn_signature_valid(array $key, string $message, string $signature): bool
 {
     if ($key['alg'] === -8) {
@@ -324,6 +339,7 @@ function webauthn_signature_valid(array $key, string $message, string $signature
         openssl_verify($message, $signature, $key['key'], OPENSSL_ALGO_SHA256) === 1;
 }
 
+/** @return CoseKey */
 function webauthn_key(CborMap $map): array
 {
     try {

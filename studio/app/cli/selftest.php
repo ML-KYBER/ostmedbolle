@@ -20,20 +20,20 @@ $private = static function (string $dir): bool {
 return [
     'selvtest' => [
         'help' => 'Tjekker moduler, datamappe, nøgler, database, logbog og Node',
-        'run' => static function (array $args) use ($private): int {
+        'run' => static function () use ($private): int {
             $checks = [
                 'moduler' => static fn(): bool => extension_loaded('sodium') &&
                     extension_loaded('pdo_sqlite') &&
                     extension_loaded('openssl'),
                 'datamappe' => static fn(): bool => (fileperms(data_dir_ready()) & 0777) === 0700 &&
                     $private(data_dir_ready()),
-                'nøgler' => static fn(): bool => key_version() >= 1 &&
-                    (fileperms(keys_dir()) & 0777) === 0700,
-                'database' => static fn(): bool => db()
-                    ->query('PRAGMA integrity_check')
-                    ->fetchColumn() === 'ok' &&
-                    db()->query('PRAGMA journal_mode')->fetchColumn() === 'wal' &&
-                    db()->query('PRAGMA foreign_key_check')->fetchAll() === [],
+                'nøgler' => static function (): bool {
+                    key_version();
+                    return (fileperms(keys_dir()) & 0777) === 0700;
+                },
+                'database' => static fn(): bool => db_value('PRAGMA integrity_check') === 'ok' &&
+                    db_value('PRAGMA journal_mode') === 'wal' &&
+                    db_rows('PRAGMA foreign_key_check') === [],
                 'forsegling' => static fn(): bool => open_sealed(
                     'selvtest',
                     'v',

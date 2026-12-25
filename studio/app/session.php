@@ -52,17 +52,18 @@ function session_begin(string $member, string $passkey): void
     $_COOKIE[config('cookie')] = $token;
 }
 
+/** @return Session|null */
 function session_current(): ?array
 {
     $token = session_token();
     if ($token === null) {
         return null;
     }
-    $row = db_run(
+    $row = db_row(
         'SELECT s.id, s.medlem, s.passkey, s.oprettet, s."set" AS sidst, s.trin FROM session s JOIN medlem m ON m.id = s.medlem JOIN passkey p ON p.id = s.passkey AND p.medlem = s.medlem WHERE s.h = ? AND m.fjernet IS NULL',
         [lookup('session', $token)],
-    )->fetch();
-    if ($row === false) {
+    );
+    if ($row === null) {
         return null;
     }
     $time = now();
@@ -85,6 +86,7 @@ function session_current(): ?array
     ];
 }
 
+/** @return Session */
 function session_require(): array
 {
     $session = session_current();

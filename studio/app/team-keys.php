@@ -1,0 +1,242 @@
+<?php
+declare(strict_types=1);
+
+/** @return Team|null */
+function team_keys(): ?array
+{
+    $row = db_row('SELECT nr, ed, ml FROM hold ORDER BY nr DESC LIMIT 1');
+    if ($row === null) {
+        return null;
+    }
+    $id = (string) $row['nr'];
+    return [
+        'nr' => (int) $row['nr'],
+        'ed' => b64u_decode(open_sealed('hold', 'ed', $id, $row['ed'])),
+        'ml' => b64u_decode(open_sealed('hold', 'ml', $id, $row['ml'])),
+    ];
+}
+
+/** @param Session $session */
+function has_prf(array $session): bool
+{
+    return db_int('SELECT prf FROM passkey WHERE id = ?', [$session['passkey']]) === 1;
+}
+
+/** @param Session $session */
+function require_prf(array $session): void
+{
+    if (!has_prf($session)) {
+        fail(403, 'laast');
+    }
+}
+
+/**
+ * @param Session $session
+ * @return int the number of the team's key, when this passkey holds it
+ */
+function require_team_key(array $session): int
+{
+    require_prf($session);
+    $current = db_value('SELECT MAX(nr) FROM hold');
+    if ($current === null || team_key_of($session['passkey']) !== (int) $current) {
+        fail(403, 'laast');
+    }
+    return (int) $current;
+}
+
+function team_key_of(string $passkey): ?int
+{
+    $nr = db_value('SELECT hold_nr FROM e2e WHERE passkey = ? AND hold IS NOT NULL', [$passkey]);
+    return $nr === false ? null : (int) $nr;
+}
+
+function require_team_signature(int $nr, string $message, string $signature): void
+{
+    $sealed = db_value('SELECT ed FROM hold WHERE nr = ?', [$nr]);
+    $key = $sealed === false ? null : open_sealed('hold', 'ed', (string) $nr, $sealed);
+    if (!is_string($key) || !ed25519_valid($signature, $message, b64u_decode($key))) {
+        invalid_field('sig');
+    }
+}
+
+/** @param Row $row */
+function open_e2e(array $row, string $column, string $passkey): mixed
+{
+    return open_sealed('e2e', $column, $passkey, $row[$column]);
+}
+
+/** @return Row|null */
+function device_keys(string $passkey): ?array
+{
+    $row = db_row('SELECT x, k, sk, hold, hold_nr, aftryk FROM e2e WHERE passkey = ?', [$passkey]);
+    if ($row === null) {
+        return null;
+    }
+    return [
+        'x' => open_e2e($row, 'x', $passkey),
+        'k' => open_e2e($row, 'k', $passkey),
+        'sk' => open_e2e($row, 'sk', $passkey),
+        'hold' => open_e2e($row, 'hold', $passkey),
+        'hold_nr' => $row['hold_nr'] === null ? null : (int) $row['hold_nr'],
+        'aftryk' => open_e2e($row, 'aftryk', $passkey),
+    ];
+}
+
+/** @return list<Row> the devices that have keys of their own but not the team's */
+function devices_waiting(int $nr, string $self): array
+{
+    if ($nr === 0) {
+        return [];
+    }
+    $rows = db_rows(
+        'SELECT e.passkey, e.x, e.k, p.enhed, m.id AS medlem, m.navn FROM e2e e JOIN passkey p ON p.id = e.passkey JOIN medlem m ON m.id = p.medlem WHERE m.fjernet IS NULL AND e.passkey <> ? AND (e.hold IS NULL OR e.hold_nr <> ?) ORDER BY e.oprettet, e.passkey',
+        [$self, $nr],
+    );
+    return array_map(
+        static fn(array $row): array => [
+            'passkey' => $row['passkey'],
+            'navn' => open_sealed('medlem', 'navn', $row['medlem'], $row['navn']),
+            'enhed' => open_sealed('passkey', 'enhed', $row['passkey'], $row['enhed']),
+            'x' => open_e2e($row, 'x', $row['passkey']),
+            'k' => open_e2e($row, 'k', $row['passkey']),
+        ],
+        array_values($rows),
+    );
+}
+
+/**
+ * @param Session $session
+ * @param array{x: string, k: string, sk: string} $keys
+ * @return bool false when the device has keys already
+ */
+function device_keys_save(array $session, array $keys): bool
+{
+    $self = $session['passkey'];
+    $time = now();
+    return tx(static function () use ($keys, $self, $time, $session): bool {
+        if (db_exists('SELECT 1 FROM e2e WHERE passkey = ?', [$self])) {
+            return false;
+        }
+        db_run('INSERT INTO e2e (passkey, x, k, sk, oprettet) VALUES (?, ?, ?, ?, ?)', [
+            $self,
+            seal('e2e', 'x', $self, $keys['x']),
+            seal('e2e', 'k', $self, $keys['k']),
+            seal('e2e', 'sk', $self, $keys['sk']),
+            $time,
+        ]);
+        $print = hash('sha256', b64u_decode($keys['x']) . b64u_decode($keys['k']));
+        log_append('noegle', $session['medlem'], [
+            'passkey' => $self,
+            'aftryk' => substr($print, 0, 16),
+        ]);
+        return true;
+    });
+}
+
+/**
+ * @param Session $session
+ * @param array{hold: string, ed: string, ml: string} $keys
+ * @return 'laast'|'optaget'|null why not
+ */
+function team_create(array $session, array $keys): ?string
+{
+    $self = $session['passkey'];
+    $time = now();
+    return tx(static function () use ($keys, $self, $session, $time): ?string {
+        if (db_exists('SELECT 1 FROM hold')) {
+            return 'optaget';
+        }
+        if (!db_exists('SELECT 1 FROM e2e WHERE passkey = ?', [$self])) {
+            return 'laast';
+        }
+        db_run('INSERT INTO hold (nr, ed, ml, medlem, oprettet) VALUES (1, ?, ?, ?, ?)', [
+            seal('hold', 'ed', '1', $keys['ed']),
+            seal('hold', 'ml', '1', $keys['ml']),
+            $session['medlem'],
+            $time,
+        ]);
+        db_run('UPDATE e2e SET hold = ?, hold_nr = 1 WHERE passkey = ?', [
+            seal('e2e', 'hold', $self, $keys['hold']),
+            $self,
+        ]);
+        log_append('noegle', $session['medlem'], ['hold' => 1, 'passkey' => $self]);
+        return null;
+    });
+}
+
+/**
+ * Gives other devices the team's key, each in a box only that device can open.
+ *
+ * @param Session $session
+ * @param array<string, string> $boxes by passkey
+ * @return 'mangler'|'optaget'|null why not
+ */
+function team_key_give(array $session, int $nr, array $boxes): ?string
+{
+    return tx(static function () use ($boxes, $nr, $session): ?string {
+        $devices = [];
+        foreach (array_keys($boxes) as $passkey) {
+            $device = db_row(
+                'SELECT e.hold, e.hold_nr, p.enhed, m.id AS medlem, m.navn FROM e2e e JOIN passkey p ON p.id = e.passkey JOIN medlem m ON m.id = p.medlem WHERE e.passkey = ? AND m.fjernet IS NULL',
+                [$passkey],
+            );
+            if ($device === null) {
+                return 'mangler';
+            }
+            if ($device['hold'] !== null && (int) $device['hold_nr'] === $nr) {
+                return 'optaget';
+            }
+            $devices[$passkey] = $device;
+        }
+        foreach ($devices as $passkey => $device) {
+            db_run('UPDATE e2e SET hold = ?, hold_nr = ? WHERE passkey = ?', [
+                seal('e2e', 'hold', $passkey, $boxes[$passkey]),
+                $nr,
+                $passkey,
+            ]);
+            log_append('noegle', $session['medlem'], [
+                'hold' => $nr,
+                'passkey' => $passkey,
+                'navn' => open_sealed('medlem', 'navn', $device['medlem'], $device['navn']),
+                'enhed' => open_sealed('passkey', 'enhed', $passkey, $device['enhed']),
+            ]);
+        }
+        return null;
+    });
+}
+
+/**
+ * A device hands back a key that is not the team's, unless it is the last one that has it.
+ *
+ * @param Session $session
+ * @return 'optaget'|'rev'|null why not
+ */
+function team_key_return(array $session, int $nr): ?string
+{
+    $self = $session['passkey'];
+    return tx(static function () use ($nr, $self, $session): ?string {
+        $row = db_row(
+            'SELECT e.hold_nr, p.enhed, m.id AS medlem, m.navn FROM e2e e JOIN passkey p ON p.id = e.passkey JOIN medlem m ON m.id = p.medlem WHERE e.passkey = ? AND e.hold IS NOT NULL',
+            [$self],
+        );
+        if ($row === null || (int) $row['hold_nr'] !== $nr) {
+            return 'rev';
+        }
+        $another = db_exists(
+            'SELECT 1 FROM e2e WHERE passkey <> ? AND hold IS NOT NULL AND hold_nr = ?',
+            [$self, $nr],
+        );
+        if (!$another) {
+            return 'optaget';
+        }
+        db_run('UPDATE e2e SET hold = NULL, hold_nr = NULL WHERE passkey = ?', [$self]);
+        log_append('noegle', $session['medlem'], [
+            'hold' => $nr,
+            'passkey' => $self,
+            'navn' => open_sealed('medlem', 'navn', $row['medlem'], $row['navn']),
+            'enhed' => open_sealed('passkey', 'enhed', $self, $row['enhed']),
+            'retur' => true,
+        ]);
+        return null;
+    });
+}

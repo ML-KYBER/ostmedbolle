@@ -16,6 +16,7 @@ require_once __DIR__ . '/logbook.php';
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/limits.php';
 require_once __DIR__ . '/pq.php';
+require_once __DIR__ . '/routes.php';
 
 set_error_handler(static function (int $level, string $message, string $file, int $line): bool {
     if (!(error_reporting() & $level) || $level & (E_DEPRECATED | E_USER_DEPRECATED)) {
@@ -69,24 +70,27 @@ function route_valid(mixed $name, mixed $route): bool
     if ($keys !== ['limit', 'method', 'needs', 'run']) {
         return false;
     }
-    $limit = $route['limit'];
-    $limitValid =
-        $limit === null ||
-        (is_array($limit) &&
-            array_is_list($limit) &&
-            count($limit) === 3 &&
-            is_string($limit[0]) &&
-            $limit[0] !== '' &&
-            is_int($limit[1]) &&
-            $limit[1] > 0 &&
-            is_int($limit[2]) &&
-            $limit[2] > 0);
     return in_array($route['method'], ['GET', 'POST'], true) &&
         in_array($route['needs'], [null, 'session', 'stepup'], true) &&
-        $limitValid &&
+        ($route['limit'] === null || limit_valid($route['limit'])) &&
         is_callable($route['run']);
 }
 
+function limit_valid(mixed $limit): bool
+{
+    if (!is_array($limit) || !array_is_list($limit) || count($limit) !== 3) {
+        return false;
+    }
+    [$name, $requests, $seconds] = $limit;
+    return is_string($name) &&
+        $name !== '' &&
+        is_int($requests) &&
+        $requests > 0 &&
+        is_int($seconds) &&
+        $seconds > 0;
+}
+
+/** @return array<string, Route> */
 function load_routes(): array
 {
     $routes = [];

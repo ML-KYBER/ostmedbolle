@@ -1,12 +1,13 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/query.php';
+
 const STATS_VERSION = 1;
 const STATS_HOURS_KEPT = 400 * 86400;
 const STATS_MONTHS_KEPT = 25;
 const STATS_MINUTES = 60;
 const STATS_BLOCK = 256;
-const STATS_HOURS_PER_LOAD = 2400;
 const STATS_SCHEMA = [
     'CREATE TABLE IF NOT EXISTS noegle (id INTEGER PRIMARY KEY CHECK (id = 1), pk BLOB NOT NULL, sat INTEGER NOT NULL)',
     'CREATE TABLE IF NOT EXISTS taeller (t INTEGER NOT NULL, felt TEXT NOT NULL, vaerdi TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (t, felt, vaerdi)) WITHOUT ROWID',
@@ -30,49 +31,57 @@ function stats_dir(): string
     return dirname(data_dir());
 }
 
+/** @return ($create is true ? PDO : PDO|null) */
 function stats_db(bool $create = false): ?PDO
 {
     $file = stats_dir() . '/stat.sqlite';
     if (!$create && !is_file($file)) {
         return null;
     }
-    $db = new PDO('sqlite:' . $file, null, null, [
+    $conn = new PDO('sqlite:' . $file, null, null, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_TIMEOUT => 5,
     ]);
-    $db->exec('PRAGMA busy_timeout = 5000');
-    $db->exec('PRAGMA secure_delete = ON');
-    if ((int) $db->query('PRAGMA user_version')->fetchColumn() !== STATS_VERSION) {
+    $conn->exec('PRAGMA busy_timeout = 5000');
+    $conn->exec('PRAGMA secure_delete = ON');
+    if ((int) pdo_run($conn, 'PRAGMA user_version')->fetchColumn() !== STATS_VERSION) {
         if (!$create) {
             return null;
         }
-        $db->exec('BEGIN IMMEDIATE');
+        $conn->exec('BEGIN IMMEDIATE');
         foreach (STATS_SCHEMA as $sql) {
-            $db->exec($sql);
+            $conn->exec($sql);
         }
-        $db->exec('PRAGMA user_version = ' . STATS_VERSION);
-        $db->exec('COMMIT');
+        $conn->exec('PRAGMA user_version = ' . STATS_VERSION);
+        $conn->exec('COMMIT');
     }
     @chmod($file, 0600);
-    return $db;
+    return $conn;
 }
 
-function stats_tx(PDO $db, callable $fn): mixed
+/**
+ * @template Result
+ * @param callable(): Result $fn
+ * @return Result
+ */
+function stats_tx(PDO $conn, callable $fn): mixed
 {
-    $db->exec('BEGIN IMMEDIATE');
+    $conn->exec('BEGIN IMMEDIATE');
     try {
         $result = $fn();
-        $db->exec('COMMIT');
+        $conn->exec('COMMIT');
         return $result;
     } catch (Throwable $error) {
-        $db->exec('ROLLBACK');
+        $conn->exec('ROLLBACK');
         throw $error;
     }
 }
 
-function stats_key(PDO $db): ?string
+/** @return non-empty-string|null */
+function stats_key(PDO $conn): ?string
 {
-    $pk = $db->query('SELECT pk FROM noegle WHERE id = 1')->fetchColumn();
+    $pk = pdo_run($conn, 'SELECT pk FROM noegle WHERE id = 1')->fetchColumn();
     return is_string($pk) && strlen($pk) === SODIUM_CRYPTO_SCALARMULT_BYTES ? $pk : null;
 }
 
@@ -81,6 +90,7 @@ function stats_hour(int $time): int
     return intdiv($time, 3600) * 3600;
 }
 
+/** @param array<string, array<string, int>> $counts */
 function stats_seal(string $pk, int $t, array $counts): string
 {
     $secret = random_bytes(SODIUM_CRYPTO_SCALARMULT_SCALARBYTES);
@@ -113,38 +123,40 @@ function stats_seal(string $pk, int $t, array $counts): string
     return chr(STATS_VERSION) . $epk . $iv . $box . $tag;
 }
 
-function stats_close(PDO $db, string $pk, int $now): int
+/** Seals every hour that is over, and drops what is too old. */
+function stats_close(PDO $conn, string $pk, int $now): void
 {
     $hour = stats_hour($now);
-    $rows = $db->prepare('SELECT t, felt, vaerdi, n FROM taeller WHERE t < ? ORDER BY t');
-    $rows->execute([$hour]);
+    $rows = pdo_run($conn, 'SELECT t, felt, vaerdi, n FROM taeller WHERE t < ? ORDER BY t', [
+        $hour,
+    ]);
     $hours = [];
-    foreach ($rows->fetchAll(PDO::FETCH_ASSOC) as $row) {
+    foreach ($rows->fetchAll() as $row) {
         $hours[(int) $row['t']][$row['felt']][$row['vaerdi']] = (int) $row['n'];
     }
-    $insert = $db->prepare('INSERT INTO time (t, boks) VALUES (?, ?)');
     foreach ($hours as $t => $counts) {
-        $insert->bindValue(1, $t, PDO::PARAM_INT);
-        $insert->bindValue(2, stats_seal($pk, $t, $counts), PDO::PARAM_LOB);
-        $insert->execute();
+        pdo_run($conn, 'INSERT INTO time (t, boks) VALUES (?, ?)', [
+            $t,
+            stats_seal($pk, $t, $counts),
+        ]);
     }
     if ($hours !== []) {
-        $db->prepare('DELETE FROM taeller WHERE t < ?')->execute([$hour]);
+        pdo_run($conn, 'DELETE FROM taeller WHERE t < ?', [$hour]);
     }
-    $db->prepare('DELETE FROM time WHERE t < ?')->execute([$hour - STATS_HOURS_KEPT]);
-    $db->prepare('DELETE FROM minut WHERE m < ?')->execute([intdiv($now, 60) - STATS_MINUTES]);
-    $db->prepare('DELETE FROM dag WHERE dag < ?')->execute([stats_oldest_day($now)]);
-    return count($hours);
+    pdo_run($conn, 'DELETE FROM time WHERE t < ?', [$hour - STATS_HOURS_KEPT]);
+    pdo_run($conn, 'DELETE FROM minut WHERE m < ?', [intdiv($now, 60) - STATS_MINUTES]);
+    pdo_run($conn, 'DELETE FROM dag WHERE dag < ?', [stats_oldest_day($now)]);
 }
 
-function stats_seal_closed(?PDO $db, int $now): ?string
+/** @return string|null the key, when there is one */
+function stats_seal_closed(?PDO $conn, int $now): ?string
 {
-    if ($db === null) {
+    if ($conn === null) {
         return null;
     }
-    $pk = stats_key($db);
+    $pk = stats_key($conn);
     if ($pk !== null) {
-        stats_tx($db, static fn(): int => stats_close($db, $pk, $now));
+        stats_tx($conn, static fn() => stats_close($conn, $pk, $now));
     }
     return $pk;
 }
@@ -154,140 +166,25 @@ function stats_oldest_day(int $now): string
     return date('Y-m-d', (int) strtotime('-' . STATS_MONTHS_KEPT . ' months', $now));
 }
 
-function stats_open_store(string $name): ?PDO
-{
-    $file = stats_dir() . '/' . $name;
-    if (!is_file($file)) {
-        return null;
-    }
-    $db = new PDO('sqlite:' . $file, null, null, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_TIMEOUT => 2,
-    ]);
-    $db->exec('PRAGMA busy_timeout = 2000');
-    $db->exec('PRAGMA query_only = ON');
-    return $db;
-}
-
-function stats_actions(string $from): array
-{
-    $days = [];
-    $add = static function (string $day, string $kind, int $n) use (&$days, $from): void {
-        if ($n > 0 && $day >= $from && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $day) === 1) {
-            $days[$day][$kind] = ($days[$day][$kind] ?? 0) + $n;
-        }
-    };
-    $queries = [
-        [
-            'bedom.sqlite',
-            'bedom',
-            'SELECT oprettet, COUNT(*) FROM bedom WHERE oprettet >= ? GROUP BY oprettet',
-        ],
-        ['stem.sqlite', 'stemmer', 'SELECT dag, COUNT(*) FROM stemme WHERE dag >= ? GROUP BY dag'],
-    ];
-    foreach ($queries as [$file, $kind, $sql]) {
-        try {
-            $db = stats_open_store($file);
-            if ($db === null) {
-                continue;
-            }
-            $query = $db->prepare($sql);
-            $query->execute([$from]);
-            foreach ($query->fetchAll(PDO::FETCH_NUM) as [$day, $n]) {
-                $add((string) $day, $kind, (int) $n);
-            }
-        } catch (Throwable) {
-            continue;
-        }
-    }
-    try {
-        $db = stats_open_store('nyhed.sqlite');
-        if ($db !== null) {
-            $query = $db->prepare('SELECT tid FROM tilmeldt WHERE tid >= ?');
-            $query->execute([(int) strtotime($from)]);
-            foreach ($query->fetchAll(PDO::FETCH_COLUMN) as $time) {
-                $add(date('Y-m-d', (int) $time), 'tilmeldinger', 1);
-            }
-        }
-    } catch (Throwable) {
-    }
-    try {
-        $db = stats_open_store('samtykke.sqlite');
-        if ($db !== null) {
-            $query = $db->prepare("SELECT tid FROM samtykke WHERE valg = 'ja' AND tid >= ?");
-            $query->execute([(int) strtotime($from)]);
-            foreach ($query->fetchAll(PDO::FETCH_COLUMN) as $time) {
-                $add(date('Y-m-d', (int) $time), 'samtykker', 1);
-            }
-        }
-    } catch (Throwable) {
-    }
-    $file = stats_dir() . '/scores.json';
-    $handle = is_file($file) ? @fopen($file, 'r') : false;
-    if ($handle !== false) {
-        flock($handle, LOCK_SH);
-        $scores = json_decode((string) stream_get_contents($handle), true);
-        flock($handle, LOCK_UN);
-        fclose($handle);
-        foreach (is_array($scores) ? $scores : [] as $key => $list) {
-            if (($key !== 'e' && !str_starts_with((string) $key, 'e_')) || !is_array($list)) {
-                continue;
-            }
-            foreach ($list as $entry) {
-                if (is_array($entry) && is_string($entry['d'] ?? null)) {
-                    $add($entry['d'], 'spil', 1);
-                }
-            }
-        }
-    }
-    ksort($days);
-    return $days;
-}
-
-function stats_publishes(int $from): array
-{
-    $query = db_run("SELECT tid FROM logbog WHERE art = 'udgiv' AND tid >= ? ORDER BY tid", [
-        $from,
-    ]);
-    return array_map('intval', $query->fetchAll(PDO::FETCH_COLUMN));
-}
-
-function stats_current(PDO $db, int $now): array
+/**
+ * @return array{array{t: int, taeller: object}, list<array{int, int}>} the hour that runs, and
+ * the last sixty minutes as time and count
+ */
+function stats_current(PDO $conn, int $now): array
 {
     $hour = stats_hour($now);
     $counts = [];
-    $rows = $db->prepare('SELECT felt, vaerdi, n FROM taeller WHERE t >= ?');
-    $rows->execute([$hour]);
-    foreach ($rows->fetchAll(PDO::FETCH_ASSOC) as $row) {
+    $rows = pdo_run($conn, 'SELECT felt, vaerdi, n FROM taeller WHERE t >= ?', [$hour]);
+    foreach ($rows->fetchAll() as $row) {
         $counts[$row['felt']][$row['vaerdi']] =
             ($counts[$row['felt']][$row['vaerdi']] ?? 0) + (int) $row['n'];
     }
     $minutes = [];
-    $rows = $db->prepare('SELECT m, n FROM minut WHERE m >= ? ORDER BY m');
-    $rows->execute([intdiv($now, 60) - STATS_MINUTES + 1]);
-    foreach ($rows->fetchAll(PDO::FETCH_NUM) as [$minute, $n]) {
-        $minutes[] = [(int) $minute * 60, (int) $n];
+    $rows = pdo_run($conn, 'SELECT m, n FROM minut WHERE m >= ? ORDER BY m', [
+        intdiv($now, 60) - STATS_MINUTES + 1,
+    ]);
+    foreach ($rows->fetchAll() as $row) {
+        $minutes[] = [(int) $row['m'] * 60, (int) $row['n']];
     }
     return [['t' => $hour, 'taeller' => (object) $counts], $minutes];
-}
-
-function security_stats(): array
-{
-    $db = stats_db();
-    if ($db === null) {
-        return security_row(
-            'statistik',
-            null,
-            'Statistikken starter, når et medlem låser op første gang',
-        ) + ['mangler' => true];
-    }
-    $pk = stats_seal_closed($db, now());
-    if ($pk === null) {
-        return security_row('statistik', null, 'Statistikken har ingen nøgle endnu') + [
-            'mangler' => true,
-        ];
-    }
-    return security_row('statistik', true, 'Afsluttede timer er krypteret til holdets nøgle') + [
-        'noegle' => b64u($pk),
-    ];
 }

@@ -428,7 +428,7 @@ try {
 
   const forgedSite = path.join(home, 'forfalsket');
   fs.cpSync(path.join(site, 'app'), path.join(forgedSite, 'app'), { recursive: true });
-  const forgedBackup = path.join(forgedSite, 'app/cli/backup.php');
+  const forgedBackup = path.join(forgedSite, 'app/backup.php');
   const honest = fs.readFileSync(forgedBackup, 'utf8');
   for (const field of ['kaede', 'aaben']) {
     const forgedData = fs.mkdtempSync(path.join(os.tmpdir(), `studio-backup-forged-${field}-`));

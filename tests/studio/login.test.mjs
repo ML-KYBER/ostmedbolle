@@ -332,8 +332,8 @@ async function main() {
     const staleTrin = (await trinOf()).trin;
     const getsBefore = record.gets;
     const both = page.evaluate(() =>
-      import('/assets/js/keys/sign-in.js').then(signIn =>
-        Promise.all([signIn.stepUp(), signIn.stepUp()]),
+      import('/assets/js/keys/step-up.js').then(keys =>
+        Promise.all([keys.stepUp(), keys.stepUp()]),
       ),
     );
     await page.waitForSelector('.trin-ark', { timeout: 10000 });
@@ -353,7 +353,7 @@ async function main() {
       JSON.stringify({ results, gets: record.gets - getsBefore, staleTrin, freshTrin }),
     );
     const declined = page.evaluate(() =>
-      import('/assets/js/keys/sign-in.js').then(signIn => signIn.stepUp()),
+      import('/assets/js/keys/step-up.js').then(keys => keys.stepUp()),
     );
     await page.waitForSelector('.trin-ark', { timeout: 10000 });
     await page.click('.trin-ark .btn.papir');
@@ -387,7 +387,7 @@ async function main() {
     const lateSlutBefore = record.bodies.filter(body => body.includes('h=trin-slut')).length;
     const lateTrinBefore = (await trinOf()).trin;
     const late = page.evaluate(() =>
-      import('/assets/js/keys/sign-in.js').then(signIn => signIn.stepUp()),
+      import('/assets/js/keys/step-up.js').then(keys => keys.stepUp()),
     );
     await page.waitForSelector('.trin-ark', { timeout: 10000 });
     await page.click('.trin-ark .knapper .btn:not(.papir)');
