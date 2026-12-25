@@ -1,0 +1,325 @@
+.gade {
+  --krone: 11rem;
+  --w: min(
+    clamp(230px, max(24vw, 30vh), 400px),
+    max(200px, calc((100svh - var(--jord) - var(--krone)) * 0.4))
+  );
+  --bw: min(calc(var(--w) * 3.6), calc((100svh - var(--jord) - var(--krone)) / 0.7917));
+  --grund: var(--w);
+  --pw: calc(var(--w) * 1.875);
+  --wk: calc(var(--w) * 0.75);
+  --tw: var(--w);
+  --gab: calc(var(--w) * 0.14);
+  --jord: 100px;
+  --gaa: 30%;
+  --sperre: calc(var(--w) * 0.52);
+  --sperre-rum: calc(var(--sperre) + 6.25rem);
+  --mere: 230px;
+  --port: calc(max(var(--gaa), var(--sperre-rum) + var(--bw) * 0.3125) + var(--mere));
+  --padl: calc(var(--port) - var(--bw) * 0.3125);
+  --padr: 6%;
+  --fokus: calc(100% - var(--gaa) - var(--w) * 0.1875);
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  text-align: center;
+}
+.gade::before {
+  display: none;
+}
+.gade-strip {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  scroll-padding: 0 var(--fokus) 0 max(0px, var(--padl) - var(--mere));
+}
+.gade-strip::-webkit-scrollbar {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .gade-strip {
+    scroll-snap-type: x proximity;
+  }
+  .gade-strip.styret {
+    scroll-snap-type: none;
+  }
+  .gade .univers-kort > li,
+  .gade .havn-vej {
+    scroll-snap-align: start;
+  }
+  .gade .univers-kort > li.kiosk {
+    scroll-snap-align: end;
+  }
+  .gade .univers-kort > li.skygge {
+    scroll-snap-align: none;
+  }
+}
+.gade .univers-kort {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gab);
+  width: max-content;
+  height: 100%;
+  margin: 0 0 0 min(0px, var(--padl));
+  padding: 0 var(--padr) var(--jord) max(0px, var(--padl));
+  list-style: none;
+}
+.gade .univers-kort > li {
+  flex: none;
+  position: relative;
+  rotate: 0deg;
+}
+.bollenaut {
+  position: absolute;
+  z-index: 4;
+  left: var(--gaa);
+  bottom: calc(var(--jord) - var(--w) * 0.027);
+  width: calc(var(--w) * 0.36);
+  translate: -50% 0;
+  pointer-events: none;
+}
+.bollenaut .krop {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bollenaut .ben {
+  position: absolute;
+  top: 73%;
+  width: 24%;
+  height: auto;
+  transform-origin: 50% 8%;
+}
+.bollenaut .ben.v {
+  left: 27%;
+}
+.bollenaut .ben.h {
+  left: 49%;
+}
+.bollenaut.gaar .ben.v {
+  animation: gang 0.46s ease-in-out infinite;
+}
+.bollenaut.gaar .ben.h {
+  animation: gang 0.46s ease-in-out infinite;
+  animation-delay: -0.23s;
+}
+.bollenaut.gaar .krop {
+  animation: hop 0.46s ease-in-out infinite;
+}
+.bollenaut.baglaens {
+  scale: -1 1;
+}
+@keyframes gang {
+  0%,
+  100% {
+    transform: rotate(24deg);
+  }
+  50% {
+    transform: rotate(-24deg);
+  }
+}
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.gade h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.gade > p {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--krone) - 1.8rem);
+  left: 50%;
+  margin: 0;
+  width: max-content;
+  max-width: 92%;
+  translate: -50% 0;
+  font-size: 0.95rem;
+  color: var(--tekst);
+  text-wrap: balance;
+}
+.gade > p .swipe {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .gade > p .rul {
+    display: none;
+  }
+  .gade > p .swipe {
+    display: inline;
+  }
+}
+.gade-pil {
+  position: absolute;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 6;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin: 0;
+  padding: 0;
+  translate: 0 0;
+  display: grid;
+  place-items: center;
+  color: var(--blaek);
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 50%;
+  box-shadow: 3px 3px 0 var(--blaek);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s,
+    translate 0.2s;
+}
+.gade-pil svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+.gade-pil.venstre {
+  left: max(0.9rem, env(safe-area-inset-left));
+}
+.gade-pil.hoejre {
+  right: max(0.9rem, env(safe-area-inset-right));
+}
+.gade-pil:hover {
+  translate: 0 -2px;
+}
+.gade-pil:active {
+  translate: 1px 1px;
+  box-shadow: 2px 2px 0 var(--blaek);
+}
+.gade-pil.skjult {
+  opacity: 0;
+  visibility: hidden;
+}
+.gade-pil:focus-visible {
+  outline: 3px solid var(--blaek);
+  outline-offset: 3px;
+}
+.gade.vaagen .gade-pil.vink {
+  animation: pil-vink 1.5s ease-in-out infinite;
+}
+@keyframes pil-vink {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 5px 0;
+  }
+}
+html.velkomst .gade-strip,
+.gade.snakker .gade-strip {
+  overflow-x: hidden;
+}
+@media (max-width: 47.99rem) {
+  .gade {
+    --krone: 8.75rem;
+    --tagrum: 12.75rem;
+    --w: min(
+      72vw,
+      300px,
+      max(
+        168px,
+        min(190px, calc((100svh - var(--jord) - var(--krone)) * 0.4324)),
+        calc((100svh - var(--jord) - var(--tagrum)) * 0.4)
+      )
+    );
+    --tw: max(
+      min(150px, var(--w)),
+      min(var(--w), calc((100svh - var(--jord) - var(--tagrum)) * 0.4))
+    );
+    --gab: calc(var(--w) * 0.12);
+    --jord: calc(5rem + max(0.75rem, env(safe-area-inset-bottom)));
+    --gaa: 62%;
+    --sperre-rum: calc(var(--sperre) + 1.5rem);
+    --mere: 130px;
+    --port: calc(max(50%, var(--sperre-rum) + var(--bw) * 0.3125) + var(--mere));
+  }
+  .bollenaut {
+    width: calc(var(--w) * 0.33);
+  }
+  .gade > p {
+    font-size: 0.82rem;
+  }
+  .gade-pil {
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    width: 3rem;
+    height: 3rem;
+  }
+  .gade-pil.venstre {
+    left: max(0.6rem, env(safe-area-inset-left));
+  }
+  .gade-pil.hoejre {
+    right: max(0.6rem, env(safe-area-inset-right));
+  }
+  .gade-pil:hover {
+    translate: 0 0;
+  }
+  .gade-pil svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+}
+@media (max-height: 28rem) {
+  .gade {
+    --krone: 7.5rem;
+    --w: max(168px, calc((100svh - var(--jord) - var(--krone)) * 0.4324));
+    --tw: var(--w);
+    --bw: max(
+      min(calc(var(--w) * 3.6), calc((100svh - var(--jord) - var(--krone)) / 0.7917)),
+      11rem
+    );
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gade *,
+  .gade *::before,
+  .gade *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.gade .ude,
+.gade .ude *,
+.gade .ude::before,
+.gade .ude::after,
+.gade .ude *::before,
+.gade .ude *::after {
+  animation-play-state: paused !important;
+}
+.gade .univers-kort > li:not(.ude) .lag > :is(.tp, .facade) {
+  will-change: transform;
+}
+@supports (font: -apple-system-body) {
+  .gade .univers-kort > li:not(.ude) .lag {
+    will-change: transform;
+  }
+  .gade .univers-kort > li:not(.ude) .lag > :is(.tp, .facade) {
+    will-change: auto;
+  }
+}

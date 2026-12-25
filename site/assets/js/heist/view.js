@@ -1,3 +1,4 @@
+import { clamp } from '../core/utils.js';
 import { COPTER as COPTER_AT } from './chase.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -5,7 +6,8 @@ const CAR = 1.84;
 const COPTER = 2.8;
 const SEGMENTS = 12;
 const BODY = [220, 130];
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const COPTER_BODY = [260, 150];
+const DEGREES = 57.3;
 
 export const make = (tag, className, text) => {
   const el = document.createElement(tag);
@@ -20,13 +22,13 @@ const svgEl = (tag, attrs) => {
   return el;
 };
 
-export const picture = (sprite, name, [width, height], className) => {
+const picture = (sprite, name, [width, height], className) => {
   const svg = svgEl('svg', { viewBox: `0 0 ${width} ${height}`, class: className });
   svg.append(svgEl('use', { href: `${sprite}#${name}` }));
   return svg;
 };
 
-const ringOf = () => {
+const createRing = () => {
   const ring = svgEl('svg', { viewBox: '0 0 100 100', class: 'jagt-ring' });
   const arc = (from, to) => {
     const at = turn => {
@@ -47,6 +49,12 @@ const ringOf = () => {
   );
   ring.append(...parts);
   return { ring, parts };
+};
+
+const nearness = units => {
+  if (units < 1.5) return 3;
+  if (units < 5) return 2;
+  return units < 12 ? 1 : 0;
 };
 
 export function createView({ section, strip, walker, sprite, still }) {
@@ -76,7 +84,7 @@ export function createView({ section, strip, walker, sprite, still }) {
   });
   hud.append(top);
 
-  const { ring, parts } = ringOf();
+  const { ring, parts } = createRing();
   let lit = 0;
   const cars = [];
   let size = null;
@@ -99,7 +107,7 @@ export function createView({ section, strip, walker, sprite, still }) {
     const short = section.clientHeight <= 448;
     const below = chrome ? chrome.bottom - frame.top : unit;
     const ceiling = short ? unit * 0.3 : below + unit * (narrow ? 1.55 : 0.25);
-    const tall = ((COPTER * unit) / 260) * 150;
+    const tall = ((COPTER * unit) / COPTER_BODY[0]) * COPTER_BODY[1];
     const roof = Math.max(unit * 0.2, Math.min(ceiling, ground - unit * 1.6 - tall));
     size = { width, home, unit, ground, roof, tall, p };
     world.style.width = `${length}px`;
@@ -132,9 +140,9 @@ export function createView({ section, strip, walker, sprite, still }) {
     cars.push({ el, body, tilt, wheels, face: 0, turn: 0, lean: 0, speed: 0, seen: true });
   };
 
-  const drawCar = (view, car, index, dt, sx) => {
+  const drawCar = (view, car, index, dt, scroll) => {
     const { unit, home, width } = size;
-    const onScreen = home + car.x - sx;
+    const onScreen = home + car.x - scroll;
     const seen = onScreen > -unit * 5 && onScreen < width + unit * 5;
     if (seen !== view.seen) view.el.classList.toggle('vaek', !seen);
     view.seen = seen;
@@ -147,7 +155,7 @@ export function createView({ section, strip, walker, sprite, still }) {
     view.lean += (clamp(-push * 0.28, -4, 5) - view.lean) * Math.min(1, dt * 11);
     if (!seen) return;
     const scale = (CAR * unit) / BODY[0];
-    view.turn = (view.turn + (car.v * car.face * dt * 57.3) / (20 * scale)) % 360;
+    view.turn = (view.turn + (car.v * car.face * dt * DEGREES) / (20 * scale)) % 360;
     view.el.style.transform = `translate3d(${(home + car.x).toFixed(1)}px,${index * 3}px,0)`;
     view.tilt.style.transform = `rotate(${view.lean.toFixed(2)}deg)`;
     for (const wheel of view.wheels) wheel.style.transform = `rotate(${view.turn.toFixed(0)}deg)`;
@@ -160,7 +168,7 @@ export function createView({ section, strip, walker, sprite, still }) {
     light.firstChild.setAttribute('preserveAspectRatio', 'none');
     const body = make('div', 'jagt-flyver');
     body.append(
-      picture(sprite, 'helikopter', [260, 150], 'jagt-krop'),
+      picture(sprite, 'helikopter', COPTER_BODY, 'jagt-krop'),
       picture(sprite, 'heli-rotor', [240, 20], 'jagt-rotor'),
       picture(sprite, 'heli-hale', [40, 40], 'jagt-hale'),
     );
@@ -169,43 +177,42 @@ export function createView({ section, strip, walker, sprite, still }) {
     copter = { el, light, body, x: null, v: 0, age: 0, face: -1 };
   };
 
-  const drawCopter = (p, speed, dt) => {
+  const drawCopter = (runner, speed, dt) => {
     const { unit, home, roof, tall, ground } = size;
-    const c = copter;
-    if (c.x === null) c.x = p - unit * 9;
-    c.age += dt;
-    const goal = p + Math.sin(c.age * 0.75) * unit * 0.9 - speed * 0.12;
-    c.v += ((goal - c.x) * 7 - (c.v - speed) * 4.6) * dt;
-    c.x += c.v * dt;
-    const drop = Math.max(0, 1 - c.age / 1.5) ** 2 * (roof + tall * 1.4);
-    const y = roof - drop + Math.sin(c.age * 1.9) * unit * 0.06;
-    const pace = c.v / unit;
-    if (Math.abs(pace) > 1.6 && Math.sign(pace) !== c.face) {
-      c.face = Math.sign(pace);
-      c.body.classList.toggle('mod-hoejre', c.face > 0);
+    if (copter.x === null) copter.x = runner - unit * 9;
+    copter.age += dt;
+    const goal = runner + Math.sin(copter.age * 0.75) * unit * 0.9 - speed * 0.12;
+    copter.v += ((goal - copter.x) * 7 - (copter.v - speed) * 4.6) * dt;
+    copter.x += copter.v * dt;
+    const drop = Math.max(0, 1 - copter.age / 1.5) ** 2 * (roof + tall * 1.4);
+    const y = roof - drop + Math.sin(copter.age * 1.9) * unit * 0.06;
+    const pace = copter.v / unit;
+    if (Math.abs(pace) > 1.6 && Math.sign(pace) !== copter.face) {
+      copter.face = Math.sign(pace);
+      copter.body.classList.toggle('mod-hoejre', copter.face > 0);
     }
     const reach = ground - roof - tall * 0.9;
-    const aim = clamp(Math.atan2(c.x - p, Math.max(reach, unit)) * 57.3, -32, 32);
-    c.el.style.transform = `translate3d(${(home + c.x).toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${clamp(pace * 1.1, -9, 9).toFixed(2)}deg)`;
-    c.light.style.transform = `rotate(${(aim - clamp(pace * 1.1, -9, 9)).toFixed(2)}deg)`;
+    const aim = clamp(Math.atan2(copter.x - runner, Math.max(reach, unit)) * DEGREES, -32, 32);
+    const tilt = clamp(pace * 1.1, -9, 9);
+    const x = (home + copter.x).toFixed(1);
+    copter.el.style.transform = `translate3d(${x}px,${y.toFixed(1)}px,0) rotate(${tilt.toFixed(2)}deg)`;
+    copter.light.style.transform = `rotate(${(aim - tilt).toFixed(2)}deg)`;
   };
 
-  const drawEdges = (state, p, sx) => {
+  const drawEdges = (chasing, scroll) => {
     const { unit, home, width } = size;
-    edges.forEach(({ mark }, n) => {
+    edges.forEach((edge, n) => {
       const side = n ? 1 : -1;
       const border = n ? width + unit * 0.7 : -unit * 0.7;
-      let best = Infinity;
-      for (const car of state.cars) {
-        const out = (home + car.x - sx - border) * side;
-        const coming = car.face === -side;
-        if (out > 0 && coming) best = Math.min(best, out / unit);
+      let nearest = Infinity;
+      for (const car of chasing) {
+        const out = (home + car.x - scroll - border) * side;
+        if (out > 0 && car.face === -side) nearest = Math.min(nearest, out / unit);
       }
-      const strength = best < 12 ? (best < 1.5 ? 3 : best < 5 ? 2 : 1) : 0;
-      if (edges[n].shown !== strength) {
-        edges[n].shown = strength;
-        mark.dataset.naer = String(strength);
-      }
+      const strength = nearness(nearest);
+      if (edge.shown === strength) return;
+      edge.shown = strength;
+      edge.mark.dataset.naer = String(strength);
     });
   };
 
@@ -224,14 +231,14 @@ export function createView({ section, strip, walker, sprite, still }) {
     noteTimer = setTimeout(() => note.classList.remove('vist'), stay);
   };
 
-  const officers = p => {
+  const officers = runner => {
     ring.classList.remove('vist');
     for (const side of [-1, 1]) {
       const el = make('div', `jagt-betjent${side > 0 ? ' mod-venstre' : ''}`);
       const pop = make('div', '');
       pop.append(picture(sprite, 'betjent', [140, 190], ''));
       el.append(pop);
-      el.style.transform = `translate3d(${(size.home + p + side * size.unit * 1.3).toFixed(1)}px,0,0)`;
+      el.style.transform = `translate3d(${(size.home + runner + side * size.unit * 1.3).toFixed(1)}px,0,0)`;
       world.append(el);
     }
   };
@@ -252,13 +259,13 @@ export function createView({ section, strip, walker, sprite, still }) {
     fadeCars() {
       for (const { el } of cars) el.animate({ opacity: [0, 1] }, { duration: 500 });
     },
-    render(state, dt, p, sx) {
+    render(state, dt, runner, scroll) {
       while (cars.length < state.cars.length) addCar();
-      state.cars.forEach((car, n) => drawCar(cars[n], car, n, dt, sx));
+      state.cars.forEach((car, n) => drawCar(cars[n], car, n, dt, scroll));
       if (still) return;
       if (!copter && state.t >= COPTER_AT) addCopter();
-      if (copter) drawCopter(p, state.speed, dt);
-      drawEdges(state, p, sx);
+      if (copter) drawCopter(runner, state.speed, dt);
+      drawEdges(state.cars, scroll);
       fill(state.fill);
     },
     dispose() {

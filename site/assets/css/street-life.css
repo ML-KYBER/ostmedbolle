@@ -1,0 +1,391 @@
+@property --vand {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.gade .univers-kort > li.park {
+  width: var(--pw);
+  height: calc(var(--pw) * 0.7);
+}
+.gade .park:has(.taendt) .park-vand {
+  animation: vand 0.9s linear infinite;
+}
+@keyframes vand {
+  to {
+    --vand: -13;
+  }
+}
+.gade .due {
+  position: absolute;
+  bottom: 2.4%;
+  width: 6.667%;
+  aspect-ratio: 40 / 32;
+  filter: drop-shadow(3px 3px 0 var(--blaek));
+  pointer-events: none;
+}
+.gade .due svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 40% 100%;
+}
+.gade .due.d1 {
+  left: 2%;
+}
+.gade .due.d2 {
+  left: 46.7%;
+  bottom: 0.6%;
+  scale: -1 1;
+}
+.gade .due.d3 {
+  left: 65.3%;
+  bottom: 1.6%;
+}
+.gade .park:has(.taendt) .due {
+  animation: due-flaks 0.7s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+.gade .park:has(.taendt) .due.d2 {
+  animation-delay: 0.12s;
+}
+.gade .park:has(.taendt) .due.d3 {
+  animation-delay: 0.22s;
+}
+.gade .park:has(.taendt) .due svg {
+  animation: due-pik 2.8s ease-in-out 0.8s infinite;
+}
+.gade .park:has(.taendt) .due.d2 svg {
+  animation-delay: 1.7s;
+}
+.gade .park:has(.taendt) .due.d3 svg {
+  animation-delay: 2.3s;
+}
+@keyframes due-flaks {
+  0% {
+    translate: 0 0;
+  }
+  35% {
+    translate: 0 -40%;
+  }
+  70% {
+    translate: 0 4%;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes due-pik {
+  0%,
+  58%,
+  100% {
+    rotate: 0deg;
+  }
+  66%,
+  80% {
+    rotate: -26deg;
+  }
+  73% {
+    rotate: -18deg;
+  }
+}
+.gade .park-ven {
+  position: absolute;
+  left: 51.333%;
+  top: 54.762%;
+  width: 20%;
+  height: 38.095%;
+  padding: 0;
+  color: var(--blaek);
+  background: none;
+  border: 0;
+  border-radius: 1rem;
+  cursor: pointer;
+  transition: scale 0.2s ease;
+}
+.gade .park-ven > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(4px 4px 0 var(--blaek));
+}
+.gade .park-ven:hover {
+  scale: 1.04;
+}
+.gade .park-ven:focus-visible {
+  outline: 3px solid var(--blaek);
+  outline-offset: 4px;
+}
+.gade .park-ven.taendt > svg {
+  animation: holger-aande 3.4s ease-in-out infinite;
+}
+@keyframes holger-aande {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1.015 1.03;
+  }
+}
+.gade .npc {
+  position: absolute;
+  z-index: 3;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  pointer-events: none;
+}
+.gade .npc use {
+  pointer-events: visiblePainted;
+}
+.gade .npc > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(4px 4px 0 var(--blaek));
+}
+.gade .lulu {
+  left: calc(100% - var(--w) * 0.0075);
+  bottom: 0;
+  width: calc(var(--w) * 0.31);
+}
+.gade .univers-kort > li:has(> .h-tek) {
+  z-index: 1;
+}
+.gade .pynt.cykel.n2 {
+  display: none;
+}
+.gade .vogter {
+  left: 52%;
+  bottom: 17%;
+  width: 13.333%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gade li:has(.h-tek.taendt) .lulu > svg,
+  .gade .skygge:has(+ .skyggeborg .taendt) .vogter > svg {
+    animation: holger-aande 3.4s ease-in-out infinite;
+  }
+}
+.gade .park-ven .taeller-boble {
+  bottom: 78%;
+}
+.gade .park-ven:not(.taendt) .taeller-boble,
+.gade.snakker .park-ven .taeller-boble {
+  display: none;
+}
+.gade .spil-ost .skive {
+  animation-name: skive-svaev;
+}
+@keyframes skive-svaev {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(4deg);
+  }
+}
+.gade-mellem .liv {
+  position: absolute;
+  bottom: calc(var(--jord) - var(--w) * var(--fod, 6) / 320);
+  left: calc(
+    var(--padl) + var(--bw) + var(--grund) - var(--w) + (var(--w) + var(--gab)) * var(--n) +
+      var(--skub, 0px) + var(--w) * var(--floeje, 0) * 0.1875 - var(--gab) * 0.5 + var(--w) *
+      (var(--midt, 0) - var(--bred) / 2) / 320
+  );
+  width: calc(var(--w) * var(--bred) / 320);
+  height: auto;
+  overflow: visible;
+}
+.gade-mellem .liv.n9 {
+  --n: 9;
+  --floeje: 14;
+  --skub: calc(var(--pw) + var(--gab) + var(--tw) - var(--w));
+}
+.gade-mellem .liv.krone {
+  --bred: 184;
+  --midt: -5;
+  transform-origin: 50% 57.3%;
+}
+.gade-mellem .liv.n7 {
+  --n: 7;
+  --floeje: 10;
+  --skub: calc(var(--pw) + var(--gab) + var(--tw) - var(--w));
+}
+.gade-mellem .liv.fugl {
+  --bred: 40;
+  --fod: -110;
+  aspect-ratio: 40 / 32;
+}
+.gade-mellem .liv.fugl.f1 {
+  --midt: -30;
+}
+.gade-mellem .liv.fugl.f2 {
+  --midt: 2;
+  --fod: -108;
+}
+.liv.fugl svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.liv.fugl .flugt,
+.liv.fugl .vinge,
+.liv.fugl.letter .sid,
+.liv.fugl.vaek .sid {
+  visibility: hidden;
+}
+.liv.fugl.letter .flugt,
+.liv.fugl.letter .vinge {
+  visibility: visible;
+}
+.liv.fugl.mod-oest {
+  scale: -1 1;
+}
+.liv.fugl .vinge {
+  transform-origin: 50% 47%;
+}
+.gade.vaagen .liv.fugl.letter .vinge {
+  animation: liv-flaks 0.2s ease-in-out infinite alternate;
+}
+@keyframes liv-flaks {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.55);
+  }
+}
+.liv-kat {
+  position: absolute;
+  left: 51.25%;
+  top: 33.097%;
+  width: 6.5625%;
+  aspect-ratio: 21 / 22;
+  pointer-events: none;
+}
+.liv-kat svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.liv-kat .oejne {
+  transition: transform 0.4s ease-out;
+}
+.liv-cykel {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--jord) - var(--w) * 0.011);
+  width: calc(var(--w) * 0.52);
+  aspect-ratio: 190 / 132;
+  visibility: hidden;
+  pointer-events: none;
+}
+.liv-cykel.koerer {
+  visibility: visible;
+}
+.liv-cykel svg {
+  position: absolute;
+  display: block;
+  overflow: visible;
+}
+.liv-cykel .stel {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.liv-cykel .hjul {
+  left: 8.421%;
+  top: 63.636%;
+  width: 25.263%;
+  aspect-ratio: 1;
+}
+.liv-cykel .hjul.for {
+  left: 82.316%;
+  top: 66.97%;
+  width: 22.737%;
+}
+.gade.vaagen .liv-cykel.koerer .hjul {
+  animation: liv-hjul 0.7s linear infinite;
+}
+@keyframes liv-hjul {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.liv-maage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(40px, calc(var(--w) * 0.26), 72px);
+  aspect-ratio: 120 / 50;
+  visibility: hidden;
+  pointer-events: none;
+}
+.liv-maage.flyver {
+  visibility: visible;
+}
+.liv-maage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gade.vaagen .liv-maage.flyver svg {
+  animation: liv-svaev 4.6s ease-in-out infinite alternate;
+}
+@keyframes liv-svaev {
+  from {
+    transform: translateY(-20%) rotate(-4deg);
+  }
+  to {
+    transform: translateY(24%) rotate(3deg);
+  }
+}
+html.dark:not(.dawn) .gade .liv-cykel {
+  --liv-stel: #5e7c9b;
+  --liv-kasse: #9194ab;
+  --liv-baand: #9f466a;
+  --liv-bolle: #a36566;
+  --liv-faelg: #9194ab;
+}
+html.dark:not(.dawn) .gade .liv-maage {
+  --liv-maage: #9194ab;
+  --liv-vinge: #7c7f96;
+  --liv-vinge-bag: #888aa2;
+}
+.liv-stoev {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: var(--papir);
+  border: 2px solid var(--kant);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+html.dark:not(.dawn) .gade .liv-stoev {
+  background: #9194ab;
+}
+.gade-mellem .ting.ampel {
+  transform-origin: 53.1% 14.6%;
+}
+.gade-mellem .ting.gran {
+  transform-origin: 50% 100%;
+}

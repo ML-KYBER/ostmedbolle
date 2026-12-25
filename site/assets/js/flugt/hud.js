@@ -9,10 +9,10 @@ const spriteSheet = () => {
 };
 
 export function createHud() {
-  const box = document.createElement('div'),
-    icon = document.createElementNS(SVG, 'svg'),
-    use = document.createElementNS(SVG, 'use'),
-    number = document.createElement('span');
+  const box = document.createElement('div');
+  const icon = document.createElementNS(SVG, 'svg');
+  const use = document.createElementNS(SVG, 'use');
+  const number = document.createElement('span');
   box.className = 'flugt-ost';
   box.hidden = true;
   box.setAttribute('role', 'status');
@@ -24,9 +24,9 @@ export function createHud() {
   number.textContent = '0';
   box.append(icon, number);
   query('.hud .side').prepend(box);
-  let count = 0,
-    hint = '',
-    target = { x: 0, y: 0 };
+  let count = 0;
+  let hint = '';
+  let target = { x: 0, y: 0 };
 
   const label = () => box.setAttribute('aria-label', `${count} ${count === 1 ? 'ost' : 'oste'}`);
 
@@ -47,9 +47,6 @@ export function createHud() {
       box.classList.remove('pop');
       void box.offsetWidth;
       box.classList.add('pop');
-    },
-    get count() {
-      return count;
     },
     measure() {
       const rect = icon.getBoundingClientRect();

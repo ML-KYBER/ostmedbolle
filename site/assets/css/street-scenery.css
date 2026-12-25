@@ -1,0 +1,366 @@
+.gade-himmel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gade-himmel .sol,
+.gade-himmel .maane {
+  position: absolute;
+  left: 74%;
+  top: 10%;
+  width: clamp(56px, 7vw, 96px);
+  height: auto;
+  transition:
+    translate 1.6s cubic-bezier(0.45, 0, 0.55, 1) 0.8s,
+    opacity 1.2s ease 0.8s;
+}
+.gade-himmel .maane {
+  opacity: 0;
+  translate: 6vw 34svh;
+  transition-delay: 0s;
+}
+html.dusk:not(.dark) .gade-himmel .sol {
+  translate: 3vw 16svh;
+  transition-delay: 0s;
+}
+html.dusk:not(.dark) .gade-himmel .maane {
+  translate: -5vw 34svh;
+}
+html.dark:not(.dawn) .gade-himmel .sol {
+  opacity: 0;
+  translate: 6vw 34svh;
+  transition-delay: 0s;
+}
+html.dark:not(.dawn) .gade-himmel .maane {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0.8s;
+}
+html.dark.dusk .gade-himmel .maane,
+html.dawn:not(.dark) .gade-himmel .sol {
+  transition-delay: 0s;
+}
+html.dark.dawn .gade-himmel .sol {
+  opacity: 0;
+  translate: -5vw 34svh;
+  transition-delay: 0s;
+}
+html.dark.dawn .gade-himmel .maane {
+  opacity: 0.8;
+  translate: 3vw 16svh;
+  transition-delay: 0s;
+}
+.gade-himmel .stjerner {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s;
+  background-image:
+    radial-gradient(circle at 6% 18%, #fff 0 1.3px, transparent 2px),
+    radial-gradient(circle at 14% 40%, #fff 0 1px, transparent 1.7px),
+    radial-gradient(circle at 22% 9%, #ffe9b0 0 1.6px, transparent 2.3px),
+    radial-gradient(circle at 31% 27%, #fff 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 38% 48%, #fff 0 0.9px, transparent 1.6px),
+    radial-gradient(circle at 45% 12%, #fff 0 1.4px, transparent 2.1px),
+    radial-gradient(circle at 53% 33%, #ffe9b0 0 1px, transparent 1.7px),
+    radial-gradient(circle at 61% 6%, #fff 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 67% 42%, #fff 0 0.9px, transparent 1.6px),
+    radial-gradient(circle at 74% 22%, #fff 0 1.5px, transparent 2.2px),
+    radial-gradient(circle at 82% 36%, #fff 0 1px, transparent 1.7px),
+    radial-gradient(circle at 88% 10%, #ffe9b0 0 1.3px, transparent 2px),
+    radial-gradient(circle at 94% 29%, #fff 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 50% 56%, #fff 0 0.8px, transparent 1.5px),
+    radial-gradient(circle at 10% 60%, #fff 0 0.9px, transparent 1.6px),
+    radial-gradient(circle at 90% 54%, #fff 0 1px, transparent 1.7px);
+}
+html.dark:not(.dawn) .gade .stjerner {
+  opacity: 0.9;
+  transition-delay: 0.5s;
+}
+html.dark:not(.dawn) .gade.vaagen .stjerner {
+  animation: blink 5s ease-in-out infinite;
+}
+html.dusk:not(.dark) .gade .stjerner {
+  opacity: 0.35;
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+.gade-himmel .gade-sky {
+  position: absolute;
+  left: 0;
+  height: auto;
+  opacity: 0.95;
+  transition: opacity 1.4s;
+  animation-delay: var(--f, 0s);
+}
+.gade.vaagen .gade-sky {
+  animation: sky-drift var(--d, 150s) linear infinite;
+}
+.gade-himmel .s1 {
+  width: clamp(120px, 14vw, 200px);
+  top: 10%;
+  --d: 150s;
+  --f: -30s;
+}
+.gade-himmel .s2 {
+  width: clamp(90px, 10vw, 140px);
+  top: 23%;
+  --d: 190s;
+  --f: -110s;
+}
+.gade-himmel .s3 {
+  width: clamp(150px, 17vw, 240px);
+  top: 4%;
+  opacity: 0.8;
+  --d: 230s;
+  --f: -170s;
+}
+@keyframes sky-drift {
+  from {
+    transform: translateX(-260px);
+  }
+  to {
+    transform: translateX(calc(100vw + 60px));
+  }
+}
+html.dark:not(.dawn) .gade .gade-sky {
+  opacity: 0.55;
+}
+.gade-sne {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -300px;
+  height: calc(100% + 300px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s;
+  background-image:
+    radial-gradient(circle, #fff 0 2px, transparent 2.6px),
+    radial-gradient(circle, #fff 0 1.4px, transparent 2px);
+  background-size:
+    150px 150px,
+    110px 150px;
+  background-position:
+    20px 30px,
+    70px 90px;
+}
+.gade.vaagen .gade-sne {
+  animation: sne-fald 11s linear infinite;
+}
+.gade-sne.bag {
+  background-size:
+    300px 300px,
+    170px 300px;
+  animation-duration: 19s;
+}
+@keyframes sne-fald {
+  to {
+    transform: translateY(300px);
+  }
+}
+.gade.vinter .gade-sne {
+  display: block;
+  opacity: 0.85;
+}
+.gade.vinter .gade-sne.bag {
+  opacity: 0.45;
+}
+.gade-skyline {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--jord) - 2px);
+  width: 200%;
+  height: auto;
+  pointer-events: none;
+  will-change: transform;
+}
+.gade-bagby {
+  --bag-mur: #bbb7c9;
+  --bag-tag: #9b93ae;
+  --bag-rude: #dcdce8;
+  --bag-lys: #dcdce8;
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--jord) - 2px);
+  display: flex;
+  height: calc(var(--w) * 2.6875);
+  pointer-events: none;
+  will-change: transform;
+  transition:
+    --bag-mur 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --bag-tag 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --bag-rude 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --bag-lys 1.4s cubic-bezier(0.45, 0, 0.55, 1);
+}
+.gade-bagby svg {
+  flex: none;
+  width: calc(var(--w) * 4);
+  height: 100%;
+  overflow: visible;
+}
+html.dark:not(.dawn) .gade .gade-bagby {
+  --bag-mur: #53556a;
+  --bag-tag: #4e4c62;
+  --bag-rude: #5b5d73;
+  --bag-lys: #ffd98a;
+}
+.gade-jord {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--jord);
+  background: var(--fortov);
+  border-top: 3px solid var(--blaek);
+  pointer-events: none;
+}
+.gade-jord::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 2px;
+  background: var(--kant);
+}
+.gade.klippegrund:not(.disko) .gade-jord {
+  background: #1c1629;
+}
+.gade.klippegrund:not(.disko) .gade-jord::before {
+  display: none;
+}
+.gade-klippe {
+  position: absolute;
+  left: calc(var(--gade-til) - 140px);
+  bottom: 0;
+  width: calc(var(--w) * 6.5625 + var(--bw) + var(--gab) * 2 + max(6%, 6vw) + 139px);
+  height: var(--jord);
+  overflow: hidden;
+}
+.gade-klippe.revner {
+  left: calc(var(--gade-til) - 500px);
+  width: 360px;
+}
+.gade-klippe.rester {
+  left: calc(var(--gade-til) + 380px);
+  width: 360px;
+}
+.gade-klippe.glod > svg {
+  --aande: 0.32;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 100%;
+  opacity: 0.55;
+}
+.gade-klippe.glod > svg:first-child {
+  width: 1240px;
+}
+.gade-klippe.glod > svg:nth-child(2) {
+  left: 1240px;
+}
+.gade-klippe.glod > svg:nth-child(3) {
+  left: 2680px;
+}
+.gade-klippe.glod > svg:nth-child(4) {
+  left: 4120px;
+}
+html.dark:not(.dawn) .gade .gade-klippe.glod > svg {
+  --aande: 0.6;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gade.vaagen .gade-klippe.glod > svg {
+    animation: klippe-aande 6.5s ease-in-out infinite alternate;
+  }
+}
+@keyframes klippe-aande {
+  to {
+    opacity: var(--aande);
+  }
+}
+.gade.disko .gade-klippe {
+  visibility: hidden;
+}
+@media (max-width: 47.99rem) {
+  .gade-klippe.revner,
+  .gade-klippe.rester {
+    display: none;
+  }
+}
+footer {
+  --klippe-tekst: #e3d6c4;
+  --glorie: #ece2d1;
+}
+.dark footer {
+  --klippe-tekst: var(--ink-soft);
+  --glorie: #2f3550;
+}
+footer.paa-klippe {
+  --glorie: #30283f;
+}
+footer.paa-klippe .motto {
+  color: var(--klippe-tekst);
+}
+footer.ved-brud .motto,
+footer.paa-klippe .motto {
+  text-shadow:
+    1.5px 0 0 var(--glorie),
+    -1.5px 0 0 var(--glorie),
+    0 1.5px 0 var(--glorie),
+    0 -1.5px 0 var(--glorie),
+    1px 1px 0 var(--glorie),
+    -1px 1px 0 var(--glorie),
+    1px -1px 0 var(--glorie),
+    -1px -1px 0 var(--glorie),
+    0 0 4px var(--glorie);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  footer.delt .motto {
+    color: transparent;
+    background-image: linear-gradient(
+      90deg,
+      var(--ink-soft) var(--brud, 100%),
+      var(--klippe-tekst) var(--brud, 100%)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+.gade-himmel .skumring {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(180deg, #2b2340, #4a3363 38%, #8a4a6a 72%, #e0885a);
+}
+html.dark:not(.dawn) .gade-himmel .skumring {
+  background: linear-gradient(180deg, #110c20, #22183a 45%, #4a2440 80%, #8a3f2e);
+}
+@media (max-width: 47.99rem) {
+  .gade-himmel .sol,
+  .gade-himmel .maane {
+    left: 9%;
+    top: calc(var(--kant-top) + 1.1rem);
+    width: 44px;
+  }
+  html.dusk:not(.dark) .gade-himmel .sol,
+  html.dark.dawn .gade-himmel .maane {
+    translate: 3vw 8svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gade.vinter .gade-sne {
+    display: none;
+  }
+}

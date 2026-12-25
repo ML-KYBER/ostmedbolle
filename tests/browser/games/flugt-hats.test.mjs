@@ -117,7 +117,7 @@ async function stripFor(page, hat) {
         camera.ox = 110 + i * 220;
         camera.x = 0;
         camera.gy = 230;
-        drawRunner(ctx, { name, tilt: 0 }, 0, 0, { x: 1, y: 1 }, false, hat);
+        drawRunner(ctx, { name, tilt: 0 }, { x: 0, y: 0 }, { x: 1, y: 1 }, false, hat);
       });
       Object.assign(camera, saved);
       const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
@@ -151,8 +151,8 @@ async function regionDiff(page, hat) {
         camera.ox = 100;
         camera.x = 0;
         camera.gy = 230;
-        drawRunner(a.ctx, { name, tilt: 0 }, 0, 0, { x: 1, y: 1 }, false, null);
-        drawRunner(b.ctx, { name, tilt: 0 }, 0, 0, { x: 1, y: 1 }, false, hat);
+        drawRunner(a.ctx, { name, tilt: 0 }, { x: 0, y: 0 }, { x: 1, y: 1 }, false, null);
+        drawRunner(b.ctx, { name, tilt: 0 }, { x: 0, y: 0 }, { x: 1, y: 1 }, false, hat);
         const da = a.ctx.getImageData(0, 0, 200, 300).data,
           db = b.ctx.getImageData(0, 0, 200, 300).data;
         let changed = 0;

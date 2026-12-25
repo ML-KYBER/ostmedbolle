@@ -1,8 +1,9 @@
 import { ATLAS } from './atlas.js';
+import { camera } from './camera.js';
 
-const MAX_UNIT = 200,
-  SIZES = { sheet: [1994, 990], back: [3218, 1762] },
-  NEAR_TOP = 1206;
+const MAX_UNIT = 200;
+const SIZES = { sheet: [1994, 990], back: [3218, 1762] };
+const NEAR_TOP = 1206;
 
 const REGIONS = {
   sheet: { file: 'sheet', x: 0, y: 0, w: SIZES.sheet[0], h: SIZES.sheet[1], half: false },
@@ -24,19 +25,21 @@ const canvases = {
 };
 
 const texts = {};
-let fetching = null,
-  token = 0;
+let fetching = null;
+let token = 0;
 
 export const frames = {};
 export const baked = { unit: 0, ready: false, pixels: 0 };
 
-const regionOf = (name, frame) =>
-  frame.file === 'sheet' ? 'sheet' : frame.y >= NEAR_TOP ? 'near' : 'far';
+const regionOf = frame => {
+  if (frame.file === 'sheet') return 'sheet';
+  return frame.y >= NEAR_TOP ? 'near' : 'far';
+};
 
 for (const [name, frame] of Object.entries(ATLAS.frames))
   frames[name] = {
-    c: canvases[regionOf(name, frame)],
-    region: regionOf(name, frame),
+    sheet: canvases[regionOf(frame)],
+    region: regionOf(frame),
     x: 0,
     y: 0,
     w: 0,
@@ -62,8 +65,8 @@ const fetchTexts = () =>
   }));
 
 const sized = (text, region, scale) => {
-  const width = Math.ceil(region.w * scale),
-    height = Math.ceil(region.h * scale);
+  const width = Math.ceil(region.w * scale);
+  const height = Math.ceil(region.h * scale);
   return text.replace(
     /<svg([^>]*?)\swidth="[^"]*"\sheight="[^"]*"\sviewBox="[^"]*"/,
     `<svg$1 width="${width}" height="${height}" viewBox="${region.x} ${region.y} ${region.w} ${region.h}" preserveAspectRatio="none"`,
@@ -93,8 +96,8 @@ function place(regionName, scale) {
 export function bakeSheets(unitPixels) {
   const unit = Math.min(MAX_UNIT, Math.max(8, Math.round(unitPixels)));
   if (unit === baked.unit && baked.ready) return Promise.resolve();
-  const mine = ++token,
-    scale = unit / ATLAS.unit;
+  const mine = ++token;
+  const scale = unit / ATLAS.unit;
   return fetchTexts()
     .then(() =>
       Promise.all(
@@ -112,8 +115,8 @@ export function bakeSheets(unitPixels) {
       if (mine !== token) return;
       let pixels = 0;
       for (const { name, image, regionScale } of images) {
-        const region = REGIONS[name],
-          canvas = canvases[name];
+        const region = REGIONS[name];
+        const canvas = canvases[name];
         canvas.width = Math.ceil(region.w * regionScale);
         canvas.height = Math.ceil(region.h * regionScale);
         canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -126,9 +129,10 @@ export function bakeSheets(unitPixels) {
     });
 }
 
-export function put(ctx, frame, x, y, u, scaleX = 1, scaleY = scaleX) {
+export function put(ctx, frame, x, y, scaleX = 1, scaleY = scaleX) {
+  const { u } = camera;
   ctx.drawImage(
-    frame.c,
+    frame.sheet,
     frame.x,
     frame.y,
     frame.w,
@@ -140,17 +144,32 @@ export function put(ctx, frame, x, y, u, scaleX = 1, scaleY = scaleX) {
   );
 }
 
-export function part(ctx, frame, fromX, fromY, width, height, x, y, u) {
+export function putColumns(ctx, frame, from, width, x, y) {
   const ratio = frame.w / frame.wU;
   ctx.drawImage(
-    frame.c,
-    frame.x + fromX * ratio,
-    frame.y + fromY * ratio,
+    frame.sheet,
+    frame.x + from * ratio,
+    frame.y,
     width * ratio,
+    frame.hU * ratio,
+    x,
+    y,
+    width * camera.u,
+    frame.hU * camera.u,
+  );
+}
+
+export function putRows(ctx, frame, from, height, x, y) {
+  const ratio = frame.w / frame.wU;
+  ctx.drawImage(
+    frame.sheet,
+    frame.x,
+    frame.y + from * ratio,
+    frame.wU * ratio,
     height * ratio,
     x,
     y,
-    width * u,
-    height * u,
+    frame.wU * camera.u,
+    height * camera.u,
   );
 }

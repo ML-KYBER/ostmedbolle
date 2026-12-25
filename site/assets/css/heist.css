@@ -254,6 +254,7 @@ html.dark:not(.dawn) .jagt-lys {
   border-radius: 999px;
   box-shadow: 2px 2px 0 var(--blaek);
   opacity: 0;
+  transition: opacity 0.25s;
 }
 .jagt-besked.vist {
   opacity: 1;
@@ -365,12 +366,14 @@ html.dark:not(.dawn) .jagt-lys {
   background: #808080;
   mix-blend-mode: saturation;
   pointer-events: none;
+  transition: opacity 0.3s;
 }
 .snuppet-blaek {
   position: absolute;
   inset: 0;
   background: var(--blaek);
   opacity: 0;
+  transition: opacity 0.4s ease-in;
 }
 .snuppet-lag.dunkel .snuppet-blaek {
   opacity: 1;
@@ -384,6 +387,7 @@ html.dark:not(.dawn) .jagt-lys {
 }
 .snuppet-lag.letter .snuppet-blaek {
   opacity: 0;
+  transition: opacity 0.6s ease-out;
 }
 .snuppet-baand {
   position: relative;
@@ -397,6 +401,7 @@ html.dark:not(.dawn) .jagt-lys {
   border-width: 4px 0;
   box-shadow: 0 10px 0 var(--blaek);
   rotate: -4deg;
+  transition: opacity 0.3s;
 }
 .snuppet-ord {
   max-width: none;
@@ -455,26 +460,11 @@ html.dark:not(.dawn) .jagt-lys {
   }
 }
 
-.snuppet-graa {
-  transition: opacity 0.3s;
-}
 @starting-style {
   .snuppet-graa,
   .snuppet-baand {
     opacity: 0;
   }
-}
-.snuppet-baand {
-  transition: opacity 0.3s;
-}
-.snuppet-blaek {
-  transition: opacity 0.4s ease-in;
-}
-.snuppet-lag.letter .snuppet-blaek {
-  transition: opacity 0.6s ease-out;
-}
-.jagt-besked {
-  transition: opacity 0.25s;
 }
 @media (prefers-reduced-motion: no-preference) {
   .jagt-stjerne {
