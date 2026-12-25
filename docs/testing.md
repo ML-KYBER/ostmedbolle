@@ -4,7 +4,7 @@ A page here is a game, a map or a street that moves, so most of what can break o
 
 | Folder           | What it covers                                                                                                                  | Needs           |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `tests/unit/`    | Rules without a page: the games, the routes, the question box, the prices, the baking, the chase                                | Node            |
+| `tests/unit/`    | Rules without a page: the games, the routes, the question box, the prices, the baking, the chase. How the modules hang together | Node            |
 | `tests/balance/` | Whether Bolleflugten is fair: bots play it to 1,500 metres, and every crash has to have been avoidable                          | Node            |
 | `tests/api/`     | The endpoints against an empty data folder: every limit, wrong origins, a clock that is moved, a mail server that is a stand-in | PHP             |
 | `tests/studio/`  | BMO Studio: login, encryption, signatures, publishing, and the attacks on them                                                  | PHP, Playwright |

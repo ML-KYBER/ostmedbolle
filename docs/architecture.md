@@ -135,6 +135,15 @@ The screens lie in folders by subject: `review/`, `places/`, `publish/`, `instag
 
 Studio's server has one address, `api.php`, with the name of the action in it. `studio/app/start.php` checks the request and finds the action in `studio/app/actions/`, where each one says who may use it: anybody, a member, or a member who has just shown the passkey again (`routes.php`). The work is done in the files beside it: `data*.php` for places and visits, `publish*.php` for the signed list, `team-keys.php` and `drafts.php` for what only the members' devices can open, `stats*.php` for the totals and `security-*.php` for what the security page checks. `database.php` and `crypto.php` store and seal it, and `cli/` has the commands for the shell.
 
+## What keeps it this way
+
+A drawing of an architecture is soon out of date, so the rules are a test. `tests/unit/modules.test.mjs` reads all our modules and fails when
+
+- two of them wait for each other,
+- a module exports something nobody imports, or is never asked for,
+- a module with rules, or anything it imports, reaches for the page,
+- the start of the town, the map, the galaxy, the sea or the bakery would bring three.js along.
+
 ## Where things are
 
 | Folder                                                         | What is in it                                              |
