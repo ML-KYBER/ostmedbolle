@@ -1,198 +1,178 @@
 <?php
 declare(strict_types=1);
 
-ini_set('display_errors', '0');
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
-date_default_timezone_set('Europe/Copenhagen');
+require_once __DIR__ . '/lib/http.php';
+require_once __DIR__ . '/lib/boards.php';
+require_once __DIR__ . '/lib/name-owners.php';
+require_once __DIR__ . '/lib/replay.php';
 
-require __DIR__ . '/_runs.php';
-require __DIR__ . '/_navne.php';
+const GAME_REQUEST_BYTES = 65536;
+const SAVES_PER_ADDRESS = 120;
+const SAVES_WINDOW_SECONDS = 600;
 
-const GAMES = ['fang', 'slange', 'ost', 'vende', 'brud', 'flugt'];
+// A game sends a part again after a failure without a code, and gives up after one with a code.
+serve(
+    ['GET', 'POST'],
+    function (string $method): array {
+        if ($method === 'GET') {
+            $scores = read_scores();
+            $game = known_game($_GET['g'] ?? 'fang');
+            return shown_boards(names_database(), $scores, $game);
+        }
+        $request = read_request(GAME_REQUEST_BYTES);
+        $game = known_game($request['game'] ?? 'fang');
+        return match ($request['action'] ?? '') {
+            'start' => new_run($game),
+            'chunk' => record_chunk(read_chunk($request, $game), $game, player_address()),
+            'submit' => submit_score($request, $game),
+            'plads' => own_places($request, $game),
+            'navne' => own_names($request),
+            'slip' => release_name($request),
+            default => refuse(400, 'input'),
+        };
+    },
+    failure: null,
+);
 
-function data_dir(): string
+function player_address(): string
 {
-    $d = getenv('BMO_DATA') ?: dirname(__DIR__, 2) . '/data';
-    if (!is_dir($d)) {
-        mkdir($d, 0700, true);
-    }
-    return $d;
+    return substr(keyed_hash(server_value('REMOTE_ADDR')), 0, 16);
 }
 
-function reply(int $code, array $body): never
+/**
+ * @param array<mixed> $request
+ * @return array<string, mixed>
+ */
+function submit_score(array $request, string $game): array
 {
-    http_response_code($code);
-    echo json_encode($body, JSON_UNESCAPED_UNICODE);
-    exit();
-}
-
-function secret(): string
-{
-    static $s = null;
-    if ($s !== null) {
-        return $s;
-    }
-    $f = data_dir() . '/secret.key';
-    if (!is_file($f) && ($h = @fopen($f, 'x'))) {
-        fwrite($h, bin2hex(random_bytes(32)));
-        fclose($h);
-        chmod($f, 0600);
-    }
-    $s = trim((string) @file_get_contents($f));
-    if (strlen($s) < 32) {
-        reply(500, ['error' => 'server']);
-    }
-    return $s;
-}
-
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-if ($method !== 'GET' && $method !== 'POST') {
-    reply(405, ['error' => 'method']);
-}
-$in = null;
-if ($method === 'POST') {
-    $origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
-    $site = (string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '');
-    $type = (string) ($_SERVER['CONTENT_TYPE'] ?? '');
-    if (
-        ($origin !== '' &&
-            $origin !==
-                (($_SERVER['HTTPS'] ?? 'off') !== 'off' && ($_SERVER['HTTPS'] ?? '') !== ''
-                    ? 'https://'
-                    : 'http://') .
-                    ($_SERVER['HTTP_HOST'] ?? '')) ||
-        ($site !== '' && $site !== 'same-origin') ||
-        stripos($type, 'application/json') !== 0
-    ) {
-        reply(403, ['error' => 'origin']);
-    }
-    $in = json_decode((string) file_get_contents('php://input', false, null, 0, 65536), true, 4);
-    if (!is_array($in)) {
-        reply(400, ['error' => 'input']);
-    }
-    $game = $in['game'] ?? 'fang';
-    if (!is_string($game) || !in_array($game, GAMES, true)) {
-        reply(400, ['error' => 'input']);
-    }
-    $action = $in['action'] ?? '';
-    if ($action === 'start') {
-        reply(200, run_token($game));
-    }
-    if ($action === 'plads') {
-        places_action($in, $game);
-    }
-    $ip = substr(hash_hmac('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), secret()), 0, 16);
-    if ($action === 'chunk') {
-        reply(200, run_chunk($in, $game, $ip));
-    }
-    if ($action === 'navne' || $action === 'slip') {
-        names_action($action, $in);
-    }
-    if ($action !== 'submit') {
-        reply(400, ['error' => 'input']);
-    }
-    $name = name_clean($in['name'] ?? null);
+    $name = name_clean($request['name'] ?? null);
     if ($name === null || name_blocked($name)) {
-        reply(400, ['error' => 'name']);
+        refuse(400, 'name');
     }
-    run_open($in, $game);
-    $kode = key_clean($in['kode'] ?? null);
-    if ($kode === null) {
-        reply(400, ['error' => 'kode']);
+    [$nonce] = open_run($request['token'] ?? null, $game);
+    $key = key_clean($request['kode'] ?? null);
+    if ($key === null) {
+        refuse(400, 'kode');
     }
-    $owner = key_hash($kode);
-    $names = names_db();
-    name_check($names, $name, $owner);
-    $runs = runs_db();
-    [$nonce, $score] = run_claim($runs, $in, $game);
+    $owner = key_hash($key);
+    $names = names_database();
+    check_name($names, $name, $owner);
+    $runs = runs_database();
+    $score = replayed_score($runs, claim_run($runs, $nonce, $game));
     if ($score < 1) {
-        reply(400, ['error' => 'nul']);
+        refuse(400, 'nul');
     }
-    name_claim($names, $name, $owner, fn() => run_release($runs, $nonce));
-}
-
-$h = fopen(data_dir() . '/scores.json', 'c+');
-if (!$h) {
-    reply(500, ['error' => 'server']);
-}
-flock($h, $method === 'POST' ? LOCK_EX : LOCK_SH);
-$old = (string) stream_get_contents($h);
-$db = $old === '' ? [] : json_decode($old, true);
-if (!is_array($db)) {
-    if ($method === 'POST') {
-        run_release($runs, $nonce);
+    try {
+        claim_name($names, $name, $owner);
+        $scores = save_score($names, $game, $name, $score);
+    } catch (Refusal $refusal) {
+        release_run($runs, $nonce);
+        throw $refusal;
     }
-    reply(500, ['error' => 'server']);
+    clear_run($runs, $nonce);
+    $today = boards($scores[score_key($game)], date('Y-m-d'))['day'];
+    return [
+        ...shown_boards($names, $scores, $game),
+        'rank' => board_place($today, name_fold($name))['rank'] ?? null,
+        'score' => $score,
+    ];
 }
-$db += ['e' => [], 'rl' => []];
-$now = time();
-$today = date('Y-m-d', $now);
 
-if ($method === 'GET') {
-    $game = $_GET['g'] ?? 'fang';
-    if (!is_string($game) || !in_array($game, GAMES, true)) {
-        reply(400, ['error' => 'input']);
+/** @return array<mixed> the new content of scores.json */
+function save_score(PDO $names, string $game, string $name, int $score): array
+{
+    $now = time();
+    $entry = ['n' => $name, 's' => $score, 'd' => date('Y-m-d', $now), 't' => $now];
+    return change_scores(function (array $scores) use ($names, $game, $entry, $now): array {
+        $key = score_key($game);
+        $scores += ['e' => [], 'rl' => []];
+        $scores[$key] ??= [];
+        unset($scores['used']);
+        $scores['rl'] = limited_saves($scores['rl'], $now);
+        $scores = expire_names($names, $scores, $now);
+        $scores[$key] = with_score($scores[$key], $entry);
+        return $scores;
+    });
+}
+
+/**
+ * @param array<string, list<int>> $saves the times of the saves of each address
+ * @return array<string, list<int>>
+ */
+function limited_saves(array $saves, int $now): array
+{
+    $address = player_address();
+    $recent = fn(int $time): bool => $time > $now - SAVES_WINDOW_SECONDS;
+    $saves = array_filter(
+        array_map(fn(array $times): array => array_values(array_filter($times, $recent)), $saves),
+    );
+    if (count($saves[$address] ?? []) >= SAVES_PER_ADDRESS) {
+        refuse(429, 'rate');
     }
-    [$day, $all] = boards($db[$game === 'fang' ? 'e' : 'e_' . $game] ?? [], $today);
-    $names = names_db();
-    reply(200, ['day' => board_top($names, $day), 'all' => board_top($names, $all)]);
+    $saves[$address][] = $now;
+    return $saves;
 }
 
-$key = $game === 'fang' ? 'e' : 'e_' . $game;
-$db[$key] ??= [];
-unset($db['used']);
-
-foreach ($db['rl'] as $k => $ts) {
-    $ts = array_values(array_filter($ts, fn($t) => $t > $now - 600));
-    if ($ts) {
-        $db['rl'][$k] = $ts;
-    } else {
-        unset($db['rl'][$k]);
+/**
+ * @param array<mixed> $request
+ * @return array{plads: list<array<string, mixed>>}
+ */
+function own_places(array $request, string $game): array
+{
+    $list = $request['navne'] ?? null;
+    if (!is_array($list) || !array_is_list($list) || !$list || count($list) > NAMES_PER_KEY) {
+        refuse(400, 'input');
     }
-}
-if (count($db['rl'][$ip] ?? []) >= 120) {
-    run_release($runs, $nonce);
-    reply(429, ['error' => 'rate']);
-}
-
-$db = names_expire($names, $db, $now);
-$db['rl'][$ip][] = $now;
-$db[$key][] = ['n' => $name, 's' => $score, 'd' => $today, 't' => $now];
-usort($db[$key], fn($a, $b) => [$b['s'], $a['t']] <=> [$a['s'], $b['t']]);
-$keep = [];
-foreach ($db[$key] as $i => $r) {
-    if ($i < 200 || $r['d'] === $today) {
-        $keep[] = $r;
+    $names = [];
+    foreach ($list as $given) {
+        $name = name_clean($given) ?? refuse(400, 'name');
+        $names[name_fold($name)] ??= $name;
     }
-}
-$db[$key] = array_slice($keep, 0, 3000);
-
-$new = json_encode($db, JSON_UNESCAPED_UNICODE);
-rewind($h);
-if (@fwrite($h, $new) !== strlen($new) || !fflush($h)) {
-    rewind($h);
-    fwrite($h, $old);
-    ftruncate($h, strlen($old));
-    run_release($runs, $nonce);
-    reply(500, ['error' => 'server']);
-}
-ftruncate($h, strlen($new));
-run_clear($runs, $nonce);
-
-[$day, $all] = boards($db[$key], $today);
-$fold = name_fold($name);
-$rank = null;
-foreach ($day as $i => $r) {
-    if ($r['f'] === $fold) {
-        $rank = $i + 1;
-        break;
+    $boards = boards(read_scores()[score_key($game)] ?? [], date('Y-m-d'));
+    $places = [];
+    foreach ($names as $fold => $name) {
+        $places[] = [
+            'n' => $name,
+            'day' => board_place($boards['day'], (string) $fold),
+            'all' => board_place($boards['all'], (string) $fold),
+        ];
     }
+    return ['plads' => $places];
 }
-reply(200, [
-    'day' => board_top($names, $day),
-    'all' => board_top($names, $all),
-    'rank' => $rank,
-    'score' => $score,
-]);
+
+/**
+ * @param array<mixed> $request
+ * @return array{navne: list<string>}
+ */
+function own_names(array $request): array
+{
+    $db = names_database();
+    [$owner, $names] = known_key($db, $request['kode'] ?? null);
+    $second = key_clean($request['med'] ?? null);
+    $other = $second === null ? $owner : key_hash($second);
+    if ($other !== $owner) {
+        join_names($db, $owner, $other);
+        $names = names_of($db, $owner);
+    }
+    return ['navne' => array_values($names)];
+}
+
+/**
+ * @param array<mixed> $request
+ * @return array{ok: true, navne: list<string>}
+ */
+function release_name(array $request): array
+{
+    $db = names_database();
+    $name = name_clean($request['navn'] ?? null) ?? refuse(400, 'name');
+    [$owner, $names] = known_key($db, $request['kode'] ?? null);
+    $fold = name_fold($name);
+    if (!isset($names[$fold])) {
+        refuse_wrong_key($db);
+    }
+    $own = fn(array $score): bool => name_fold($score['n']) === $fold;
+    change_scores(fn(array $scores): array => scores_without($scores, $own));
+    query($db, 'DELETE FROM navne WHERE fold = ? AND kode = ?', [$fold, $owner]);
+    unset($names[$fold]);
+    return ['ok' => true, 'navne' => array_values($names)];
+}

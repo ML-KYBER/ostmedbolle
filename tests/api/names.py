@@ -119,7 +119,7 @@ def vectors():
         'foreach ($v["fold"] as [$i, $e]) { $o[] = name_fold($i) === $e; }' \
         'foreach ($v["valid"] as [$i, $e]) { $o[] = (name_clean($i) !== null) === $e; }' \
         'echo json_encode($o);'
-    out = subprocess.run(['php', '-r', code, os.path.join(ROOT, 'site', 'api', '_navne.php'), os.path.join(ROOT, 'tests', 'fixtures', 'name-rules.json')], capture_output=True, text=True)
+    out = subprocess.run(['php', '-r', code, os.path.join(ROOT, 'site', 'api', 'lib', 'name-rules.php'), os.path.join(ROOT, 'tests', 'fixtures', 'name-rules.json')], capture_output=True, text=True)
     results = json.loads(out.stdout)
     check(results and all(results), f'php fold and validation match tests/navn-vektorer.json ({sum(results)} of {len(results)})')
 

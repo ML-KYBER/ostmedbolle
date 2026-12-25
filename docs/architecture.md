@@ -121,7 +121,7 @@ There is no router, no session and no login on the public site. Each endpoint is
 | `stat.php`       | Totals per hour, after a yes                                                             |
 | `steder.php`     | The signed list of places, read only                                                     |
 
-What they share is in `_faelles.php`: who may ask, how large a request may be, the signed challenge with a small proof of work, and the keyed hashes that stand in for addresses.
+An endpoint reads its request, calls the parts it needs and answers. The parts are in `site/api/lib/`, one job a file, and the web server refuses to serve them. `http.php` is the door all requests go through: which methods, who may ask, how large and how deep a request may be, and what a refusal looks like. `database.php` opens the databases, `visitor.php` has the keyed hashes that stand in for addresses, and `proof-of-work.php` the signed challenge.
 
 ## Where things are
 

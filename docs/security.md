@@ -13,7 +13,7 @@ The test server reads its headers from the same `.htaccess` as production. A pag
 
 ## At the endpoints
 
-Every endpoint goes through the same door, [_faelles.php](../site/api/_faelles.php):
+Every endpoint goes through the same door, [http.php](../site/api/lib/http.php):
 
 - `POST` only as JSON, from our own origin, checked by `Origin` and `Sec-Fetch-Site`.
 - At most 4 KB (64 KB for the inputs of a game) and four levels deep.

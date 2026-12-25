@@ -8,7 +8,7 @@ import { chromium, webkit } from '../support/browsers.mjs';
 import { ROOT } from '../support/paths.mjs';
 
 const build = path.resolve(ROOT, process.env.STUDIO_BUILD || 'studio/dist');
-const counter = path.join(ROOT, 'site/api/_stat.php');
+const counter = path.join(ROOT, 'site/api/lib/statistics.php');
 let ok = 0;
 let fail = 0;
 
@@ -148,7 +148,10 @@ async function main() {
       { t, c: counts },
     );
   const count = (side, headers) =>
-    php(`require '${counter}'; ${read} stat_count(stat_ind($in[0]), $in[1]);`, [side, headers]);
+    php(
+      `require '${counter}'; ${read} $_SERVER = [...$_SERVER, ...$in[1]]; count_page_view(page_view($in[0]));`,
+      [side, headers],
+    );
   const cli = (...args) => {
     const run = spawnSync('php', [path.join(site, 'app/studio_admin.php'), ...args], {
       encoding: 'utf8',
@@ -1124,7 +1127,7 @@ async function run(t) {
     storedKey() === Buffer.from(other, 'hex').toString('base64url'),
   );
   php(
-    `require '${counter}'; ${open} ${read} $s = $db->prepare('INSERT INTO time (t, boks) VALUES (?, ?)'); $s->bindValue(1, $in['t'], PDO::PARAM_INT); $s->bindValue(2, stat_seal(base64_decode(strtr($in['pk'], '-_', '+/')), $in['t'], ['side' => ['forside' => 4]]), PDO::PARAM_LOB); $s->execute();`,
+    `require '${counter}'; ${open} ${read} $s = $db->prepare('INSERT INTO time (t, boks) VALUES (?, ?)'); $s->bindValue(1, $in['t'], PDO::PARAM_INT); $s->bindValue(2, seal_hour(base64_decode(strtr($in['pk'], '-_', '+/')), $in['t'], ['side' => ['forside' => 4]]), PDO::PARAM_LOB); $s->execute();`,
     { t: T.t1_10, pk: mine },
   );
   remember(D(1), 10, { side: { forside: 4 } });
@@ -1228,7 +1231,7 @@ async function webkitOpens({ base, php, studio, read }) {
     const hour = 1764 * 1000000 + 3600 * 7;
     const sealers = {
       studio: `${studio} require_once getenv('STUDIO_APP') . '/stats.php'; ${read} echo b64u(stats_seal(b64u_decode($in[0]), $in[1], $in[2]));`,
-      counter: `require '${counter}'; ${read} echo rtrim(strtr(base64_encode(stat_seal(base64_decode(strtr($in[0], '-_', '+/')), $in[1], $in[2])), '+/', '-_'), '=');`,
+      counter: `require '${counter}'; ${read} echo rtrim(strtr(base64_encode(seal_hour(base64_decode(strtr($in[0], '-_', '+/')), $in[1], $in[2])), '+/', '-_'), '=');`,
     };
     for (const [name, code] of Object.entries(sealers)) {
       const box = php(code, [pk, hour, counts]).trim();

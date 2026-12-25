@@ -1,22 +1,20 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/_faelles.php';
-require __DIR__ . '/_stat.php';
+require_once __DIR__ . '/lib/http.php';
+require_once __DIR__ . '/lib/statistics.php';
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    header('Allow: POST');
-    reply(405, ['error' => 'method']);
-}
-if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 1024) {
-    reply(413, ['error' => 'size']);
-}
-$in = stat_ind(indgang());
-if ($in === null) {
-    reply(400, ['error' => 'input']);
-}
-try {
-    stat_count($in, $_SERVER);
-} catch (Throwable) {
-}
-http_response_code(204);
+serve(
+    ['POST'],
+    function (): null {
+        refuse_larger_than(1024);
+        $view = page_view(read_request()) ?? refuse(400, 'input');
+        try {
+            count_page_view($view);
+        } catch (Throwable) {
+            // The page asks for nothing in return, so a failure stays here.
+        }
+        return no_content();
+    },
+    sendAllow: true,
+);

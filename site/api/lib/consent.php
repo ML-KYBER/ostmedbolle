@@ -1,0 +1,47 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/clock.php';
+require_once __DIR__ . '/database.php';
+
+const CONSENT_KEPT_MONTHS = 25;
+const CONSENTS_PER_DAY = 2000;
+const CONSENTS_PER_VISITOR = 10;
+
+function consent_database(): PDO
+{
+    $file = data_folder() . '/samtykke.sqlite';
+    $new = !is_file($file);
+    $db = connect($file, []);
+    if ($new) {
+        @chmod($file, 0600);
+    }
+    $db->exec('PRAGMA busy_timeout = 50');
+    $db->exec('PRAGMA secure_delete = ON');
+    $db->exec(
+        'CREATE TABLE IF NOT EXISTS samtykke (id TEXT NOT NULL, tid INTEGER NOT NULL, valg TEXT NOT NULL, version INTEGER NOT NULL)',
+    );
+    $db->exec('CREATE INDEX IF NOT EXISTS samtykke_tid ON samtykke (tid)');
+    $db->exec('CREATE INDEX IF NOT EXISTS samtykke_id ON samtykke (id)');
+    return $db;
+}
+
+function log_consent(string $id, string $choice, int $version): void
+{
+    $db = consent_database();
+    $now = clock();
+    transaction($db, function () use ($db, $id, $choice, $version, $now): void {
+        $oldest = (int) strtotime('-' . CONSENT_KEPT_MONTHS . ' months', $now);
+        query($db, 'DELETE FROM samtykke WHERE tid < ?', [$oldest]);
+        $today = query_int($db, 'SELECT COUNT(*) FROM samtykke WHERE tid > ?', [$now - DAY]);
+        $own = query_int($db, 'SELECT COUNT(*) FROM samtykke WHERE id = ?', [$id]);
+        if ($today < CONSENTS_PER_DAY && $own < CONSENTS_PER_VISITOR) {
+            query($db, 'INSERT INTO samtykke (id, tid, valg, version) VALUES (?, ?, ?, ?)', [
+                $id,
+                $now,
+                $choice,
+                $version,
+            ]);
+        }
+    });
+}

@@ -7,3 +7,7 @@ parameters:
         - studio/studio_admin.php
         - tests/support
         - tools
+    typeAliases:
+        Score: 'array{n: string, s: int, d: string, t: int}'
+        BoardRow: 'array{n: string, s: int, f: string}'
+        PageView: 'array{page: string|null, new: bool, from: string, features: list<string>}'

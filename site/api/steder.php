@@ -1,32 +1,27 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/_faelles.php';
+require_once __DIR__ . '/lib/http.php';
+require_once __DIR__ . '/lib/storage.php';
 
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-if ($method !== 'GET' && $method !== 'HEAD') {
-    header('Allow: GET, HEAD');
-    reply(405, ['error' => 'method']);
-}
-
-header('Cache-Control: no-cache');
-$text = @file_get_contents(data_dir() . '/studio/udgivet.json');
-if (!is_string($text) || $text === '') {
-    http_response_code(204);
-    exit();
-}
-
-$tag = '"' . substr(hash('sha256', $text), 0, 32) . '"';
-header('ETag: ' . $tag);
-$sent = array_map(
-    static fn(string $t): string => preg_replace('/^W\//', '', trim($t)),
-    explode(',', (string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')),
+serve(
+    ['GET', 'HEAD'],
+    function (string $method): ?string {
+        header('Cache-Control: no-cache');
+        $published = (string) @file_get_contents(data_folder() . '/studio/udgivet.json');
+        if ($published === '') {
+            return no_content();
+        }
+        $tag = '"' . substr(hash('sha256', $published), 0, 32) . '"';
+        header("ETag: $tag");
+        $known = array_map(
+            fn(string $sent): string => (string) preg_replace('/^W\//', '', trim($sent)),
+            explode(',', server_value('HTTP_IF_NONE_MATCH')),
+        );
+        if (in_array($tag, $known, true)) {
+            return no_content(304);
+        }
+        return $method === 'HEAD' ? null : $published;
+    },
+    sendAllow: true,
 );
-if (in_array($tag, $sent, true)) {
-    http_response_code(304);
-    exit();
-}
-if ($method === 'HEAD') {
-    exit();
-}
-echo $text;

@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITE = ROOT / 'site'
 FPM = '/opt/homebrew/opt/php/sbin/php-fpm'
 HTTPD = '/usr/sbin/httpd'
-FILES = ['.htaccess', '404.html', 'index.html', 'api/_faelles.php', 'api/_stat.php', 'api/stat.php', 'api/samtykke.php', 'kort/.htaccess', 'kort/index.html', 'indeks/index.html', 'regnskab/index.html']
+FILES = ['.htaccess', '404.html', 'index.html', *(str(f.relative_to(SITE)) for f in sorted((SITE / 'api/lib').glob('*.php'))), 'api/stat.php', 'api/samtykke.php', 'kort/.htaccess', 'kort/index.html', 'indeks/index.html', 'regnskab/index.html']
 
 CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36'
 IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'
@@ -191,7 +191,7 @@ def pages_static():
     for path, file in [('/', 'index.html'), ('/kort/', 'kort/index.html'), ('/indeks/', 'indeks/index.html'), ('/regnskab/', 'regnskab/index.html')]:
         s, h, b = req(path, headers={'User-Agent': CHROME, 'Accept-Encoding': 'gzip, br'})
         check(f'{path} is the static file', s == 200 and b == (SITE / file).read_bytes() and 'etag' in h and 'x-powered-by' not in h, (s, sorted(h)))
-    for path in ['/side.php', '/api/_stat.php', '/api/_faelles.php', '/api/stat.php/x', '/api/samtykke.php/x']:
+    for path in ['/side.php', *(f'/api/lib/{f.name}' for f in sorted((SITE / 'api/lib').glob('*.php'))), '/api/lib/http.php/x', '/api/stat.php/x', '/api/samtykke.php/x']:
         check(f'{path} is forbidden', req(path)[0] == 403, req(path)[0])
 
 
@@ -200,7 +200,7 @@ def refusals():
         ('GET on the statistics endpoint', '/api/stat.php', 'GET', 405),
         ('GET on the consent endpoint', '/api/samtykke.php', 'GET', 405),
         ('PUT on the statistics endpoint', '/api/stat.php', 'PUT', 405),
-        ('POST to the counting code', '/api/_stat.php', 'POST', 405),
+        ('POST to the counting code', '/api/lib/statistics.php', 'POST', 405),
     ]:
         s = req(path, method, {'Content-Length': '0'})[0]
         check(f'{name} is {expect}', s == expect, s)
