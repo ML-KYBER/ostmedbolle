@@ -85,12 +85,12 @@ const build = (section, undo) => {
   const walker = section.querySelector('.bollenaut');
   const strip = section.querySelector('.gade-strip');
   if (!walker || !strip) throw new Error('town missing');
-  const lag = document.createElement('div');
-  lag.className = 'spil-lag';
-  lag.setAttribute('aria-hidden', 'true');
-  section.append(lag);
-  undo.push(() => lag.remove());
-  const ctx = { section, strip, walker, lag, frame, busy, calm, coarse, sprite: spriteUrl() };
+  const layer = document.createElement('div');
+  layer.className = 'spil-lag';
+  layer.setAttribute('aria-hidden', 'true');
+  section.append(layer);
+  undo.push(() => layer.remove());
+  const ctx = { section, strip, walker, layer, frame, busy, calm, coarse, sprite: spriteUrl() };
   const particles = setupParticles(ctx);
   let jump = null;
   const cheese = setupCheese({ ...ctx, particles, height: () => (jump ? jump.height() : 0) });

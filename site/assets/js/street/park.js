@@ -1,3 +1,4 @@
+import { storage } from '../core/utils.js';
 import { calendarOpen } from './christmas.js';
 import { currentStop } from './street.js';
 
@@ -7,19 +8,6 @@ const WAIT_MS = 900;
 const HELLO = 'Nå, der har vi en ny i byen! Jeg hedder Holger. Vil du have et godt råd?';
 const CALENDAR =
   'Leder du efter julekalenderen? Tårnet har taget dens plads, men lågerne er her endnu. Skal jeg vise vej?';
-
-const read = key => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-const write = (key, value) => {
-  try {
-    localStorage.setItem(key, value);
-  } catch {}
-};
 
 const tipsFor = touch => [
   touch
@@ -52,6 +40,40 @@ export function setupPark({ section, busy, coarse }) {
   let pending = null;
   let want = false;
 
+  const greet = async ask => {
+    let heard = false;
+    const mark = () => (heard = true);
+    document.addEventListener('dialogue:open', mark);
+    const answer = await ask(HELLO, [
+      { id: 'ja', label: 'Ja tak' },
+      { id: 'nej', label: 'Nej tak' },
+    ]);
+    document.removeEventListener('dialogue:open', mark);
+    if (heard) storage.set(GREETED, '1');
+    return heard && answer === 'ja';
+  };
+  const showCalendar = async ask => {
+    const answer = await ask(CALENDAR, [
+      { id: 'jul', label: 'Vis vej' },
+      { id: 'mere', label: 'Et andet råd' },
+    ]);
+    if (answer === 'jul') location.assign('/jul/');
+    return answer === 'mere';
+  };
+  const giveTips = async ask => {
+    let tip = Math.abs(parseInt(storage.get(NEXT), 10) || 0) % tips.length;
+    let answer = 'mere';
+    while (answer === 'mere') {
+      const last = tip === tips.length - 1;
+      const thanks = { id: 'tak', label: 'Tak' };
+      storage.set(NEXT, String((tip + 1) % tips.length));
+      answer = await ask(
+        tips[tip],
+        last ? [thanks] : [{ id: 'mere', label: 'Et tip til' }, thanks],
+      );
+      tip += 1;
+    }
+  };
   const tell = async auto => {
     if (talking) return;
     talking = true;
@@ -60,42 +82,10 @@ export function setupPark({ section, busy, coarse }) {
       if (auto && currentStop() !== index) return;
       const ask = (text, choices) =>
         (pending = openDialogue({ speaker: 'Holger', portrait: 'holger', text, choices }));
-      if (!read(GREETED)) {
-        let heard = false;
-        const mark = () => (heard = true);
-        document.addEventListener('dialogue:open', mark);
-        const answer = await ask(HELLO, [
-          { id: 'ja', label: 'Ja tak' },
-          { id: 'nej', label: 'Nej tak' },
-        ]);
-        document.removeEventListener('dialogue:open', mark);
-        if (!heard) return;
-        write(GREETED, '1');
-        if (answer !== 'ja') return;
-      } else if (calendarOpen()) {
-        const answer = await ask(CALENDAR, [
-          { id: 'jul', label: 'Vis vej' },
-          { id: 'mere', label: 'Et andet råd' },
-        ]);
-        if (answer === 'jul') return location.assign('/jul/');
-        if (answer !== 'mere') return;
-      }
-      let tip = Math.abs(parseInt(read(NEXT), 10) || 0) % tips.length;
-      for (;;) {
-        const last = tip === tips.length - 1;
-        write(NEXT, String((tip + 1) % tips.length));
-        const answer = await ask(
-          tips[tip],
-          last
-            ? [{ id: 'tak', label: 'Tak' }]
-            : [
-                { id: 'mere', label: 'Et tip til' },
-                { id: 'tak', label: 'Tak' },
-              ],
-        );
-        if (answer !== 'mere') return;
-        tip += 1;
-      }
+      if (!storage.get(GREETED)) {
+        if (!(await greet(ask))) return;
+      } else if (calendarOpen() && !(await showCalendar(ask))) return;
+      await giveTips(ask);
     } catch (error) {
     } finally {
       pending = null;
@@ -109,7 +99,7 @@ export function setupPark({ section, busy, coarse }) {
     if (currentStop() !== index || talking || busy()) return;
     if (document.documentElement.classList.contains('jagt')) return;
     if (asked) tell(false);
-    else if (!read(GREETED)) tell(true);
+    else if (!storage.get(GREETED)) tell(true);
   };
   const onClick = () => {
     clearTimeout(timer);
@@ -122,7 +112,7 @@ export function setupPark({ section, busy, coarse }) {
     const here = event.detail.index === index;
     if (!here && pending) pending.close();
     clearTimeout(timer);
-    if (want || (here && !read(GREETED))) timer = setTimeout(settle, want ? 420 : WAIT_MS);
+    if (want || (here && !storage.get(GREETED))) timer = setTimeout(settle, want ? 420 : WAIT_MS);
   };
   friend.addEventListener('click', onClick);
   section.addEventListener('gade:skridt', onStep);

@@ -21,7 +21,7 @@ const lineFor = room => {
   return room < WIDE ? PROVERB_SHORT : PROVERB;
 };
 
-export function setupHatter({ section, lag, busy }) {
+export function setupHatter({ section, layer, busy }) {
   const house = section.querySelector('.h-kiosk');
   const shop = document.querySelector('#kiosk');
   if (!house || !shop) return { dispose() {} };
@@ -29,7 +29,7 @@ export function setupHatter({ section, lag, busy }) {
   const said = new Set();
   const bubble = document.createElement('span');
   bubble.className = 'hattemager-boble';
-  lag.append(bubble);
+  layer.append(bubble);
   let timer = 0;
 
   const place = () => {

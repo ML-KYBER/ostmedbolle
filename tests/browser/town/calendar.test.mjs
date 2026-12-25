@@ -143,7 +143,7 @@ const unit = await chromium.launch();
 {
   const { context, page, errors } = await open(unit, { viewport: { width: 1440, height: 900 } });
   const easter = await page.evaluate(async () => {
-    const { easterSunday } = await import('/assets/js/street/calendar.js');
+    const { easterSunday } = await import('/assets/js/street/calendar-days.js');
     return [2026, 2027, 2028, 2029, 2030].map(year => {
       const { month, day } = easterSunday(year);
       return `${year}-${month}-${day}`;
@@ -155,7 +155,7 @@ const unit = await chromium.launch();
     easter.join(),
   );
   const table = await page.evaluate(async () => {
-    const { dayFor } = await import('/assets/js/street/calendar.js');
+    const { dayFor } = await import('/assets/js/street/calendar-days.js');
     return {
       fastelavn2027: [
         dayFor(2027, 2, 6),

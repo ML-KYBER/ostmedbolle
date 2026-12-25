@@ -10,7 +10,6 @@ import {
 const STAND = 350;
 const SETTLE = 300;
 const LONGEST = 1500;
-const root = document.documentElement;
 
 const isPage = link =>
   link?.tagName === 'A' &&

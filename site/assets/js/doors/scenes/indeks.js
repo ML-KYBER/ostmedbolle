@@ -33,6 +33,266 @@ const NOTES = {
   ],
 };
 
+const sheet = (set, { compact, night, at, open }, wide, left) => {
+  const { width, height } = set;
+  const long = height + 90;
+  const roll = compact ? 34 : 46;
+  const page = set.thing({
+    box: [0, 0, wide, long],
+    css: { background: night ? NIGHT_PAPER : PAPER },
+    moves: [
+      move({ transform: [pose({ y: -long - roll }), pose({})] }, at(560), at(660), SOFT),
+      move(
+        [
+          { transform: pose({}), easing: 'ease-in-out' },
+          { transform: pose({ y: 26 }), offset: 0.24, easing: 'cubic-bezier(.5,0,.6,1)' },
+          { transform: pose({ y: -long - roll }) },
+        ],
+        open + at(60),
+        at(700),
+        'linear',
+      ),
+    ],
+    parts: [
+      set.thing({
+        box: [-10, long - roll, wide + 20, roll],
+        css: { background: ROLL, 'box-shadow': '0 0 0 4px #2b1d14', 'border-radius': '8px' },
+      }),
+      set.picture('snor', { cx: left + width / 2, cy: long + roll * 1.1, w: roll * 1.2 }),
+    ],
+  });
+  return set.thing({
+    box: [0, 6, wide, long + roll * 4],
+    css: { overflow: 'hidden' },
+    parts: [page],
+  });
+};
+
+const pinned = (set, at, wide, note, [name, x, grown], i) =>
+  set.thing({
+    art: name,
+    box: [wide * x - (note * grown) / 2, 0, note * grown, (note * grown * 220) / 140],
+    css: { 'transform-origin': '50% -28%' },
+    moves: [
+      loop(
+        { transform: [pose({ turn: 7 }), pose({ turn: -7 })] },
+        at(760 + i * 70),
+        -at(i * 190),
+        'ease-in-out',
+        true,
+      ),
+      ...(i > 2 ? [fade(0, 1, at(700), at(200))] : []),
+    ],
+  });
+
+const fringe = (set, wide, drop) => {
+  const flap = wide / FLAPS;
+  return Array.from({ length: FLAPS }, (_, i) =>
+    set.thing({
+      box: [i * flap - 1, 0, flap + 2, drop],
+      css: {
+        background: `linear-gradient(#2b1d1400 62%, #2b1d1422 62%), ${STRIPES[i % 2]}`,
+        'border-radius': `0 0 ${flap / 2}px ${flap / 2}px`,
+        'box-shadow': 'inset 0 0 0 3.5px #2b1d14, 0 5px 0 #2b1d1440',
+      },
+    }),
+  );
+};
+
+const awning = (set, view) => {
+  const { upright, at, open } = view;
+  const { width, small, unit, camera } = set;
+  const { end, frames } = set.follow(AWNING);
+  const wide = width + 40;
+  const own = (AWNING_SIZE[0] * unit * camera.zoom) / wide;
+  const left = wide / 2 - end[0];
+  const drop = Math.min((wide / FLAPS) * 0.96, 112);
+  const tall = (AWNING_SIZE[1] / AWNING_SIZE[0]) * wide;
+  const grow = [at(340), at(800), SOFT];
+  const note = Math.min(small * 0.24, 168);
+  const notes = NOTES[upright ? 'small' : 'wide'];
+  return set.thing({
+    box: [end[0] - wide / 2, end[1], wide, 10],
+    css: { 'transform-origin': '50% 0' },
+    moves: [move(frames, camera.at, camera.run, 'linear')],
+    parts: [
+      set.thing({
+        box: [0, 0, wide, 10],
+        css: { 'transform-origin': '50% 0' },
+        moves: [
+          move({ transform: [pose({ scale: own }), pose({ scale: 1 })] }, ...grow),
+          fade(0, 1, at(280), at(160)),
+        ],
+        parts: [
+          sheet(set, view, wide, left),
+          set.thing({
+            box: [0, 0, wide, 10],
+            moves: [
+              move(
+                { transform: [pose({}), pose({ y: -drop - note * 2 })] },
+                open + at(330),
+                at(460),
+                IN,
+              ),
+            ],
+            parts: [
+              set.thing({
+                box: [0, drop * 0.66, wide, 10],
+                moves: [move({ transform: [pose({ y: tall - drop }), pose({})] }, ...grow)],
+                parts: notes.map((one, i) => pinned(set, at, wide, note, one, i)),
+              }),
+              set.thing({
+                box: [0, 0, wide, drop],
+                css: { 'transform-origin': '50% 0' },
+                moves: [
+                  move(
+                    { transform: [pose({ scale: [1, tall / drop] }), pose({ scale: [1, 1] })] },
+                    ...grow,
+                  ),
+                ],
+                parts: fringe(set, wide, drop),
+              }),
+            ],
+          }),
+        ],
+      }),
+    ],
+  });
+};
+
+const chart = (set, { compact, upright, at, open, hit }) => {
+  const { width, height, random } = set;
+  const piles = PILES[upright ? 'small' : 'wide'];
+  const step = (width * (upright ? 0.98 : 0.9)) / piles.length;
+  const bun = step * 1.04;
+  const lift = bun * 0.62;
+  const floor = height - (compact ? 40 : 34);
+  const edge = (width - step * piles.length) / 2;
+  const buns = [];
+  piles.forEach((tall, column) => {
+    for (let row = 0; row < tall; row++) {
+      const cy = floor - lift * row - bun * 0.36;
+      const from = -cy - bun;
+      const fall = at(400);
+      const start = at(1130 + row * 66 + random() * 70);
+      const side = random() - 0.5;
+      buns.push(
+        set.picture(BUNS[(row * 3 + column * 5 + Math.floor(random() * 2)) % BUNS.length], {
+          cx: edge + step * (column + 0.5) + side * bun * 0.07,
+          cy,
+          w: bun,
+          css: { 'transform-origin': '50% 86%' },
+          moves: [
+            move(
+              [
+                {
+                  transform: pose({ y: from, turn: side * 80 }),
+                  easing: 'cubic-bezier(.5,.1,.9,.6)',
+                },
+                { transform: pose({}), offset: 0.66, easing: OUT },
+                { transform: pose({ scale: [1.14, 0.8] }), offset: 0.78, easing: SOFT },
+                { transform: pose({}) },
+              ],
+              start,
+              fall,
+              'linear',
+            ),
+            move(
+              { transform: [pose({}), pose({ y: height + bun, turn: side * 160 })] },
+              open + at(90 + row * 16 + random() * 110),
+              at(500),
+              'cubic-bezier(.45,-.25,.85,.6)',
+            ),
+          ],
+        }),
+      );
+    }
+  });
+  return set.thing({
+    box: [0, 0, width, height],
+    moves: [
+      move(
+        { transform: [pose({}), pose({ y: 12 }), pose({ y: -8 }), pose({})] },
+        hit,
+        at(200),
+        'ease-out',
+      ),
+    ],
+    parts: buns,
+  });
+};
+
+const starsAround = (set, { at, hit }, [cx, cy], badge) => {
+  const { random } = set;
+  return Array.from({ length: 10 }, (_, i) => {
+    const angle = (i / 10) * 6.283 + 0.3;
+    const far = badge * (0.72 + random() * 0.4);
+    return set.picture('stjerne', {
+      cx,
+      cy,
+      w: badge * (0.13 + random() * 0.12),
+      moves: [
+        move(
+          [
+            { transform: pose({ scale: 0.3 }), opacity: 0 },
+            {
+              transform: pose({
+                x: Math.cos(angle) * far * 0.8,
+                y: Math.sin(angle) * far * 0.8,
+                turn: 60,
+              }),
+              opacity: 1,
+              offset: 0.3,
+            },
+            {
+              transform: pose({
+                x: Math.cos(angle) * far * 1.25,
+                y: Math.sin(angle) * far * 1.25,
+                turn: 140,
+                scale: 0.3,
+              }),
+              opacity: 0,
+            },
+          ],
+          hit,
+          at(620),
+          'cubic-bezier(.2,.7,.6,1)',
+        ),
+      ],
+    });
+  });
+};
+
+const price = (set, { night, at, open, hit }, [cx, cy], badge) => {
+  const { height } = set;
+  return set.thing({
+    art: 'skilt',
+    css: night ? NIGHT_PRICE : undefined,
+    box: [cx - badge / 2, cy - badge / 2, badge, badge],
+    moves: [
+      move(
+        { transform: [pose({ scale: 2.7, turn: -60 }), pose({ turn: -7 })] },
+        hit - at(170),
+        at(320),
+        LAND,
+      ),
+      fade(0, 1, hit - at(170), at(90)),
+      {
+        ...move(
+          { transform: [pose({ turn: -7 }), pose({ y: height, turn: 90 })] },
+          open + at(70),
+          at(620),
+          'cubic-bezier(.5,-.2,.3,1)',
+        ),
+        land: '.sticker',
+        from: 'rotate(-7deg)',
+        to: 'rotate(353deg)',
+      },
+      fade(1, 0, open + at(650), at(130)),
+    ],
+  });
+};
+
 export const scene = {
   id: 'indeks',
   seed: 59,
@@ -44,255 +304,18 @@ export const scene = {
     run: at(1000),
     ease: smooth,
   }),
-  stage(set, { compact, upright, night, at }) {
-    const { width, height, small, unit, camera, random } = set;
-    const size = upright ? 'small' : 'wide';
+  stage(set, view) {
+    const { width, height, small } = set;
+    const { upright, at } = view;
     const open = at(2320);
-    const { end, frames } = set.follow(AWNING);
-    const wide = width + 40;
-    const own = (AWNING_SIZE[0] * unit * camera.zoom) / wide;
-    const left = wide / 2 - end[0];
-    const flap = wide / FLAPS;
-    const drop = Math.min(flap * 0.96, 112);
-    const tall = (AWNING_SIZE[1] / AWNING_SIZE[0]) * wide;
-    const grow = [at(340), at(800), SOFT];
-    const long = height + 90;
-    const roll = compact ? 34 : 46;
-    const paper = set.thing({
-      box: [0, 0, wide, long],
-      css: { background: night ? NIGHT_PAPER : PAPER },
-      moves: [
-        move({ transform: [pose({ y: -long - roll }), pose({})] }, at(560), at(660), SOFT),
-        move(
-          [
-            { transform: pose({}), easing: 'ease-in-out' },
-            { transform: pose({ y: 26 }), offset: 0.24, easing: 'cubic-bezier(.5,0,.6,1)' },
-            { transform: pose({ y: -long - roll }) },
-          ],
-          open + at(60),
-          at(700),
-          'linear',
-        ),
-      ],
-      parts: [
-        set.thing({
-          box: [-10, long - roll, wide + 20, roll],
-          css: { background: ROLL, 'box-shadow': '0 0 0 4px #2b1d14', 'border-radius': '8px' },
-        }),
-        set.picture('snor', { cx: left + width / 2, cy: long + roll * 1.1, w: roll * 1.2 }),
-      ],
-    });
-    const note = Math.min(small * 0.24, 168);
-    set.put(
-      set.thing({
-        box: [end[0] - wide / 2, end[1], wide, 10],
-        css: { 'transform-origin': '50% 0' },
-        moves: [move(frames, camera.at, camera.run, 'linear')],
-        parts: [
-          set.thing({
-            box: [0, 0, wide, 10],
-            css: { 'transform-origin': '50% 0' },
-            moves: [
-              move({ transform: [pose({ scale: own }), pose({ scale: 1 })] }, ...grow),
-              fade(0, 1, at(280), at(160)),
-            ],
-            parts: [
-              set.thing({
-                box: [0, 6, wide, long + roll * 4],
-                css: { overflow: 'hidden' },
-                parts: [paper],
-              }),
-              set.thing({
-                box: [0, 0, wide, 10],
-                moves: [
-                  move(
-                    { transform: [pose({}), pose({ y: -drop - note * 2 })] },
-                    open + at(330),
-                    at(460),
-                    IN,
-                  ),
-                ],
-                parts: [
-                  set.thing({
-                    box: [0, drop * 0.66, wide, 10],
-                    moves: [move({ transform: [pose({ y: tall - drop }), pose({})] }, ...grow)],
-                    parts: NOTES[size].map(([name, x, grown], i) =>
-                      set.thing({
-                        art: name,
-                        box: [
-                          wide * x - (note * grown) / 2,
-                          0,
-                          note * grown,
-                          (note * grown * 220) / 140,
-                        ],
-                        css: { 'transform-origin': '50% -28%' },
-                        moves: [
-                          loop(
-                            { transform: [pose({ turn: 7 }), pose({ turn: -7 })] },
-                            at(760 + i * 70),
-                            -at(i * 190),
-                            'ease-in-out',
-                            true,
-                          ),
-                          ...(i > 2 ? [fade(0, 1, at(700), at(200))] : []),
-                        ],
-                      }),
-                    ),
-                  }),
-                  set.thing({
-                    box: [0, 0, wide, drop],
-                    css: { 'transform-origin': '50% 0' },
-                    moves: [
-                      move(
-                        { transform: [pose({ scale: [1, tall / drop] }), pose({ scale: [1, 1] })] },
-                        ...grow,
-                      ),
-                    ],
-                    parts: Array.from({ length: FLAPS }, (_, i) =>
-                      set.thing({
-                        box: [i * flap - 1, 0, flap + 2, drop],
-                        css: {
-                          background: `linear-gradient(#2b1d1400 62%, #2b1d1422 62%), ${STRIPES[i % 2]}`,
-                          'border-radius': `0 0 ${flap / 2}px ${flap / 2}px`,
-                          'box-shadow': 'inset 0 0 0 3.5px #2b1d14, 0 5px 0 #2b1d1440',
-                        },
-                      }),
-                    ),
-                  }),
-                ],
-              }),
-            ],
-          }),
-        ],
-      }),
-    );
-    const piles = PILES[size];
-    const step = (width * (upright ? 0.98 : 0.9)) / piles.length;
-    const bun = step * 1.04;
-    const lift = bun * 0.62;
-    const floor = height - (compact ? 40 : 34);
-    const edge = (width - step * piles.length) / 2;
-    const buns = [];
-    piles.forEach((tall, column) => {
-      for (let row = 0; row < tall; row++) {
-        const cy = floor - lift * row - bun * 0.36;
-        const from = -cy - bun;
-        const fall = at(400);
-        const start = at(1130 + row * 66 + random() * 70);
-        const side = random() - 0.5;
-        buns.push(
-          set.picture(BUNS[(row * 3 + column * 5 + Math.floor(random() * 2)) % BUNS.length], {
-            cx: edge + step * (column + 0.5) + side * bun * 0.07,
-            cy,
-            w: bun,
-            css: { 'transform-origin': '50% 86%' },
-            moves: [
-              move(
-                [
-                  {
-                    transform: pose({ y: from, turn: side * 80 }),
-                    easing: 'cubic-bezier(.5,.1,.9,.6)',
-                  },
-                  { transform: pose({}), offset: 0.66, easing: OUT },
-                  { transform: pose({ scale: [1.14, 0.8] }), offset: 0.78, easing: SOFT },
-                  { transform: pose({}) },
-                ],
-                start,
-                fall,
-                'linear',
-              ),
-              move(
-                { transform: [pose({}), pose({ y: height + bun, turn: side * 160 })] },
-                open + at(90 + row * 16 + random() * 110),
-                at(500),
-                'cubic-bezier(.45,-.25,.85,.6)',
-              ),
-            ],
-          }),
-        );
-      }
-    });
-    const hit = at(2110);
-    set.put(
-      set.thing({
-        box: [0, 0, width, height],
-        moves: [
-          move(
-            { transform: [pose({}), pose({ y: 12 }), pose({ y: -8 }), pose({})] },
-            hit,
-            at(200),
-            'ease-out',
-          ),
-        ],
-        parts: buns,
-      }),
-    );
+    const play = { ...view, open, hit: at(2110) };
     const badge = Math.min(small * 0.46, 290);
-    const [cx, cy] = [width / 2, height * (upright ? 0.42 : 0.5)];
+    const middle = [width / 2, height * (upright ? 0.42 : 0.5)];
     set.put(
-      ...Array.from({ length: 10 }, (_, i) => {
-        const angle = (i / 10) * 6.283 + 0.3;
-        const far = badge * (0.72 + random() * 0.4);
-        return set.picture('stjerne', {
-          cx,
-          cy,
-          w: badge * (0.13 + random() * 0.12),
-          moves: [
-            move(
-              [
-                { transform: pose({ scale: 0.3 }), opacity: 0 },
-                {
-                  transform: pose({
-                    x: Math.cos(angle) * far * 0.8,
-                    y: Math.sin(angle) * far * 0.8,
-                    turn: 60,
-                  }),
-                  opacity: 1,
-                  offset: 0.3,
-                },
-                {
-                  transform: pose({
-                    x: Math.cos(angle) * far * 1.25,
-                    y: Math.sin(angle) * far * 1.25,
-                    turn: 140,
-                    scale: 0.3,
-                  }),
-                  opacity: 0,
-                },
-              ],
-              hit,
-              at(620),
-              'cubic-bezier(.2,.7,.6,1)',
-            ),
-          ],
-        });
-      }),
-      set.thing({
-        art: 'skilt',
-        css: night ? NIGHT_PRICE : undefined,
-        box: [cx - badge / 2, cy - badge / 2, badge, badge],
-        moves: [
-          move(
-            { transform: [pose({ scale: 2.7, turn: -60 }), pose({ turn: -7 })] },
-            hit - at(170),
-            at(320),
-            LAND,
-          ),
-          fade(0, 1, hit - at(170), at(90)),
-          {
-            ...move(
-              { transform: [pose({ turn: -7 }), pose({ y: height, turn: 90 })] },
-              open + at(70),
-              at(620),
-              'cubic-bezier(.5,-.2,.3,1)',
-            ),
-            land: '.sticker',
-            from: 'rotate(-7deg)',
-            to: 'rotate(353deg)',
-          },
-          fade(1, 0, open + at(650), at(130)),
-        ],
-      }),
+      awning(set, play),
+      chart(set, play),
+      ...starsAround(set, play, middle, badge),
+      price(set, play, middle, badge),
     );
     return { cut: at(1440), open, end: open + at(840) };
   },

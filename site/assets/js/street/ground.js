@@ -17,10 +17,14 @@ export function setupGround(section) {
   let rocky = false;
   let near = false;
 
+  const stateAt = seam => {
+    if (seam >= to) return '';
+    return seam <= from ? 'klippe' : `${Math.round(seam - from)}px`;
+  };
   const show = event => {
     const sx = event?.detail?.sx ?? strip.scrollLeft;
     const seam = start + SEAM - sx;
-    const state = seam >= to ? '' : seam <= from ? 'klippe' : `${Math.round(seam - from)}px`;
+    const state = stateAt(seam);
     if (state !== shown) {
       shown = state;
       foot.classList.toggle('paa-klippe', state === 'klippe');

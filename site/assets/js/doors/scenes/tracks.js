@@ -14,6 +14,7 @@ const blossom = (a, b, r, s, t) =>
   r * s * t;
 const along = (a, b, s) => blossom(a, b, s, s, s);
 const reach = ([, a, , b], level) => {
+  if (level >= 1) return 1;
   let [low, high] = [0, 1];
   for (let i = 0; i < 32; i++) {
     const middle = (low + high) / 2;
@@ -34,7 +35,9 @@ const piece = ([x1, y1, x2, y2], s, t) => {
 };
 
 const spread = offsets => {
-  const known = offsets.map((offset, i) => offset ?? (i ? (i < offsets.length - 1 ? null : 1) : 0));
+  const known = offsets.map(offset => offset ?? null);
+  known[0] ??= 0;
+  known[known.length - 1] ??= 1;
   return known.map((offset, i) => {
     if (offset !== null) return offset;
     let [from, to] = [i, i];
@@ -53,7 +56,7 @@ const stepsOf = ({ k, ease = 'linear', at, run }, name) => {
     .filter(step => step.value !== undefined);
   if (ease !== 'linear') {
     const curve = curveOf(ease);
-    const marks = steps.map(({ share }) => (share > 0 ? (share < 1 ? reach(curve, share) : 1) : 0));
+    const marks = steps.map(({ share }) => (share <= 0 ? 0 : reach(curve, share)));
     steps.forEach((step, i) => {
       step.share = along(curve[0], curve[2], marks[i]);
       if (i < steps.length - 1)

@@ -32,7 +32,167 @@ const FACES = {
   orange: ['linear-gradient(#ff7a49 0 48.5%, #c9420f 48.5% 51.5%, #ff632c 51.5%)', ['kaffe', 'kr']],
 };
 const MIX = ['green', 'green', 'cream', 'green', 'green', 'cheese', 'green', 'green', 'orange'];
+const NEIGHBOURS = [
+  [0, -1],
+  [-1, 0],
+  [-1, -1],
+  [-1, 1],
+  [0, -2],
+];
 const SIDE = 'perspective(700px) rotateX(';
+const FLIP_IN = [`${SIDE}-90deg)`, `${SIDE}0deg)`];
+const FLIP_OUT = [`${SIDE}0deg)`, `${SIDE}90deg)`];
+
+const createFaces = (random, columns) => {
+  const board = [];
+  return (row, column) => {
+    const around = NEIGHBOURS.map(([down, side]) => board[(row + down) * columns + column + side]);
+    const kind = MIX[(row * 4 + column * 7 + Math.floor(random() * 3)) % MIX.length];
+    const [ground, signs] = FACES[kind];
+    const fresh = signs.filter(name => !around.includes(name));
+    const choice = fresh.length ? fresh : signs;
+    const sign = choice[Math.floor(random() * choice.length)];
+    board[row * columns + column] = sign;
+    return { ground, sign };
+  };
+};
+
+const flap = (set, [left, top, wide, high], { ground, sign }, moves) =>
+  set.thing({
+    box: [left, top, wide - 2, high - 2],
+    css: {
+      background: ground,
+      'border-radius': `${Math.round(wide * 0.09)}px`,
+      'box-shadow': 'inset 0 0 0 2.5px #0d251e',
+    },
+    moves,
+    parts: [
+      set.picture(sign, {
+        cx: (wide - 2) / 2,
+        cy: (high - 2) / 2,
+        w: Math.min(wide, high) * 0.78,
+      }),
+    ],
+  });
+
+const flaps = (set, { compact, at }, open) => {
+  const { width, height, reach, random } = set;
+  const columns = Math.max(3, Math.round(width / (compact ? 98 : 172)));
+  const wide = width / columns;
+  const rows = Math.max(3, Math.round(height / wide));
+  const high = height / rows;
+  const from = set.on(WINDOW);
+  const face = createFaces(random, columns);
+  const flapsAt = (row, column) => {
+    const [left, top] = [column * wide + 1, row * high + 1];
+    const box = [left, top, wide, high];
+    const far = Math.hypot(left + wide / 2 - from[0], top + high / 2 - from[1]) / reach;
+    const inn = at(400 + Math.min(1, far) * 720 + random() * 60);
+    const shut = inn + at(340);
+    const out = open + at(((column / columns) * 0.45 + (row / rows) * 0.55) * 460);
+    const come = move({ transform: FLIP_IN }, inn, at(340), LAND);
+    const leave = move({ transform: FLIP_OUT }, out, at(330), IN);
+    const again = random() < 0.24 ? Math.max(shut, at(1330 + random() * 200)) : 0;
+    if (!again) return [flap(set, box, face(row, column), [come, leave])];
+    const half = at(130);
+    const turn = move({ transform: FLIP_OUT }, again, half, IN);
+    const turned = move({ transform: FLIP_IN }, again + half, at(300), LAND);
+    return [
+      flap(set, box, face(row, column), [come, turn]),
+      flap(set, box, face(row, column), [turned, leave]),
+    ];
+  };
+  const made = [];
+  for (let row = 0; row < rows; row++)
+    for (let column = 0; column < columns; column++) made.push(...flapsAt(row, column));
+  return made;
+};
+
+const arrow = (set, at) => {
+  const { width, height, camera, unit } = set;
+  const { end, frames } = set.follow(WINDOW);
+  return set.thing({
+    box: [0, 0, width, height],
+    moves: [
+      move(
+        [
+          { transform: 'none', opacity: 1 },
+          { transform: pose({ x: width * 0.16, y: -height * 0.16, scale: 1.12 }), opacity: 1 },
+          { transform: pose({ x: width * 1.05, y: -height * 1.1, scale: 1.5 }), opacity: 1 },
+        ],
+        at(760),
+        at(620),
+        IN,
+      ),
+    ],
+    parts: [
+      set.picture('pil', {
+        cx: end[0],
+        cy: end[1] - 0.4 * unit * camera.zoom,
+        w: 172 * unit * camera.zoom,
+        moves: [move(frames, camera.at, camera.run, 'linear')],
+      }),
+    ],
+  });
+};
+
+const bell = (set, at, open) => {
+  const { width, height } = set;
+  const size = Math.min(width * 0.44, height * 0.34, 300);
+  const middle = width / 2;
+  return [
+    set.thing({
+      box: [middle - size / 2, 0, size, size],
+      moves: [
+        move(
+          { transform: [pose({ y: -size * 1.3 }), pose({})] },
+          at(980),
+          at(460),
+          'cubic-bezier(.25,1.35,.5,1)',
+        ),
+        move({ transform: [pose({}), pose({ y: -size * 1.4 })] }, open, at(360), IN),
+      ],
+      parts: [
+        set.picture('klokke', {
+          cx: size / 2,
+          cy: size * 0.506,
+          w: size,
+          css: { 'transform-origin': '50% 0' },
+          moves: [
+            move(
+              {
+                transform: [0, 17, -14, 10, -6, 2, 0].map(turn => pose({ turn })),
+              },
+              at(1240),
+              at(1150),
+              'ease-in-out',
+            ),
+          ],
+        }),
+      ],
+    }),
+    ...[-1, 1].map(side =>
+      set.picture(side < 0 ? 'kling-v' : 'kling-h', {
+        cx: middle + side * size * 0.78,
+        cy: size * 0.6,
+        w: size * 0.42,
+        moves: [
+          move(
+            {
+              opacity: [0, 1, 1, 0, 1, 0],
+              transform: [0.6, 1, 1.06, 1.1, 1.12, 1.2].map(scale =>
+                pose({ x: side * (scale - 1) * 40, scale }),
+              ),
+            },
+            at(1290),
+            at(660),
+            OUT,
+          ),
+        ],
+      }),
+    ),
+  ];
+};
 
 export const scene = {
   id: 'boers',
@@ -45,179 +205,19 @@ export const scene = {
     run: at(960),
     ease: smooth,
   }),
-  stage(set, { compact, at }) {
-    const { width, height, reach, random } = set;
-    const cut = at(1420);
+  stage(set, view) {
+    const { at } = view;
     const open = at(1980);
-    const columns = Math.max(3, Math.round(width / (compact ? 98 : 172)));
-    const wide = width / columns;
-    const rows = Math.max(3, Math.round(height / wide));
-    const high = height / rows;
-    const from = set.on(WINDOW);
-    const board = [];
-    const face = (row, column) => {
-      const around = [
-        [0, -1],
-        [-1, 0],
-        [-1, -1],
-        [-1, 1],
-        [0, -2],
-      ].map(([down, side]) => board[(row + down) * columns + column + side]);
-      const pick = list => {
-        const fresh = list.filter(name => !around.includes(name));
-        const from = fresh.length ? fresh : list;
-        return from[Math.floor(random() * from.length)];
-      };
-      const kind = MIX[(row * 4 + column * 7 + Math.floor(random() * 3)) % MIX.length];
-      const sign = pick(FACES[kind][1]);
-      board[row * columns + column] = sign;
-      return look(kind, sign);
-    };
-    const look = (kind, sign) => ({
-      art: sign,
-      css: {
-        background: FACES[kind][0],
-        'border-radius': `${Math.round(wide * 0.09)}px`,
-        'box-shadow': 'inset 0 0 0 2.5px #0d251e',
-      },
-    });
-    const tiles = [];
-    for (let row = 0; row < rows; row++)
-      for (let column = 0; column < columns; column++) {
-        const box = [column * wide + 1, row * high + 1, wide - 2, high - 2];
-        const far = Math.hypot(box[0] + wide / 2 - from[0], box[1] + high / 2 - from[1]) / reach;
-        const inn = at(400 + Math.min(1, far) * 720 + random() * 60);
-        const shut = inn + at(340);
-        const out = open + at(((column / columns) * 0.45 + (row / rows) * 0.55) * 460);
-        const flipIn = [`${SIDE}-90deg)`, `${SIDE}0deg)`];
-        const flipOut = [`${SIDE}0deg)`, `${SIDE}90deg)`];
-        const leave = move({ transform: flipOut }, out, at(330), IN);
-        const again = random() < 0.24 ? Math.max(shut, at(1330 + random() * 200)) : 0;
-        const plate = (look, moves) => {
-          const { css, art } = look;
-          return set.thing({
-            box,
-            css,
-            moves,
-            parts: [
-              set.picture(art, {
-                cx: (wide - 2) / 2,
-                cy: (high - 2) / 2,
-                w: Math.min(wide, high) * 0.78,
-              }),
-            ],
-          });
-        };
-        if (again) {
-          const half = at(130);
-          tiles.push(
-            plate(face(row, column), [
-              move({ transform: flipIn }, inn, at(340), LAND),
-              move({ transform: flipOut }, again, half, IN),
-            ]),
-            plate(face(row, column), [
-              move({ transform: flipIn }, again + half, at(300), LAND),
-              leave,
-            ]),
-          );
-        } else
-          tiles.push(
-            plate(face(row, column), [move({ transform: flipIn }, inn, at(340), LAND), leave]),
-          );
-      }
     set.put(
       set.thing({
-        box: [0, 0, width, height],
+        box: [0, 0, set.width, set.height],
         css: { background: '#0d251e' },
         moves: [fade(0, 1, at(1230), at(120)), fade(1, 0, open, at(120))],
       }),
-      ...tiles,
+      ...flaps(set, view, open),
+      arrow(set, at),
+      ...bell(set, at, open),
     );
-    const { end, frames } = set.follow(WINDOW);
-    const arrow = 172 * set.unit * set.camera.zoom;
-    set.put(
-      set.thing({
-        box: [0, 0, width, height],
-        moves: [
-          move(
-            [
-              { transform: 'none', opacity: 1 },
-              { transform: pose({ x: width * 0.16, y: -height * 0.16, scale: 1.12 }), opacity: 1 },
-              { transform: pose({ x: width * 1.05, y: -height * 1.1, scale: 1.5 }), opacity: 1 },
-            ],
-            at(760),
-            at(620),
-            IN,
-          ),
-        ],
-        parts: [
-          set.picture('pil', {
-            cx: end[0],
-            cy: end[1] - 0.4 * set.unit * set.camera.zoom,
-            w: arrow,
-            moves: [
-              {
-                ...move(frames, set.camera.at, set.camera.run, 'linear'),
-              },
-            ],
-          }),
-        ],
-      }),
-    );
-    const bell = Math.min(width * 0.44, height * 0.34, 300);
-    const middle = width / 2;
-    set.put(
-      set.thing({
-        box: [middle - bell / 2, 0, bell, bell],
-        moves: [
-          move(
-            { transform: [pose({ y: -bell * 1.3 }), pose({})] },
-            at(980),
-            at(460),
-            'cubic-bezier(.25,1.35,.5,1)',
-          ),
-          move({ transform: [pose({}), pose({ y: -bell * 1.4 })] }, open, at(360), IN),
-        ],
-        parts: [
-          set.picture('klokke', {
-            cx: bell / 2,
-            cy: bell * 0.506,
-            w: bell,
-            css: { 'transform-origin': '50% 0' },
-            moves: [
-              move(
-                {
-                  transform: [0, 17, -14, 10, -6, 2, 0].map(turn => pose({ turn })),
-                },
-                at(1240),
-                at(1150),
-                'ease-in-out',
-              ),
-            ],
-          }),
-        ],
-      }),
-      ...[-1, 1].map(side =>
-        set.picture(side < 0 ? 'kling-v' : 'kling-h', {
-          cx: middle + side * bell * 0.78,
-          cy: bell * 0.6,
-          w: bell * 0.42,
-          moves: [
-            move(
-              {
-                opacity: [0, 1, 1, 0, 1, 0],
-                transform: [0.6, 1, 1.06, 1.1, 1.12, 1.2].map(scale =>
-                  pose({ x: side * (scale - 1) * 40, scale }),
-                ),
-              },
-              at(1290),
-              at(660),
-              OUT,
-            ),
-          ],
-        }),
-      ),
-    );
-    return { cut, open, end: open + at(840) };
+    return { cut: at(1420), open, end: open + at(840) };
   },
 };

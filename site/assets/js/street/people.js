@@ -1,3 +1,4 @@
+import { storage } from '../core/utils.js';
 import { currentStop, halt, walkTo } from './street.js';
 
 const WAIT_MS = 900;
@@ -7,19 +8,6 @@ const LULU_ASK = 'Hej skat. Er du ude efter lidt sjov?';
 const LULU_IN = 'Så gå bare indenfor. Musikken spiller allerede.';
 const GUARD_WARN =
   'Stop, din bandit! Bag den port ligger det farligste sted i hele Bollebyen... adminområdet.';
-
-const read = key => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-const write = (key, value) => {
-  try {
-    localStorage.setItem(key, value);
-  } catch {}
-};
 
 const chased = () => document.documentElement.classList.contains('jagt');
 
@@ -47,7 +35,10 @@ const setupLulu = ({ section, busy }) => {
 
   const greet = async byClick => {
     const wanted = () =>
-      !pending && !busy() && !chased() && (byClick || (!read(MET_LULU) && currentStop() === index));
+      !pending &&
+      !busy() &&
+      !chased() &&
+      (byClick || (!storage.get(MET_LULU) && currentStop() === index));
     if (!wanted()) return;
     const { openDialogue } = await import('../town/dialogue.js');
     if (!wanted()) return;
@@ -61,7 +52,7 @@ const setupLulu = ({ section, busy }) => {
         { id: 'nej', label: 'Nej tak' },
       ]);
       if (!heard()) return;
-      write(MET_LULU, '1');
+      storage.set(MET_LULU, '1');
       if (answer !== 'ja') return;
       const go = await say(LULU_IN, [{ id: 'ind', label: 'Gå ind' }]);
       if (go === 'ind' && (byClick || currentStop() === index))
@@ -78,7 +69,7 @@ const setupLulu = ({ section, busy }) => {
   const onStep = event => {
     if (pending && event.detail.index !== place) pending.close();
     clearTimeout(timer);
-    if (event.detail.index === index && !read(MET_LULU))
+    if (event.detail.index === index && !storage.get(MET_LULU))
       timer = setTimeout(() => greet(false), WAIT_MS);
   };
   const onKey = event => {
@@ -140,7 +131,7 @@ const setupGuard = ({ section, strip, walker, busy }) => {
         ],
       }));
       if (!heard()) return;
-      write(MET_GUARD, '1');
+      storage.set(MET_GUARD, '1');
       if (answer === 'vend' && back >= 0) walkTo(back);
     } catch (error) {
     } finally {
@@ -153,7 +144,7 @@ const setupGuard = ({ section, strip, walker, busy }) => {
     const p = event.detail.p;
     const before = last;
     last = p;
-    if (pending || read(MET_GUARD) || before === null || chased()) return;
+    if (pending || storage.get(MET_GUARD) || before === null || chased()) return;
     if (spot === null) measure();
     if (before < spot && p >= spot && !busy()) warn();
   };

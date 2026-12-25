@@ -1,8 +1,9 @@
+import { pickRandom, randomBetween } from '../core/utils.js';
+
 const SVG = 'http://www.w3.org/2000/svg';
 const BUNS = [1, 2, 3, 4, 5, 6];
-const rand = (low, high) => low + Math.random() * (high - low);
 
-export function setupParticles({ lag, frame, calm, sprite }) {
+export function setupParticles({ layer, frame, calm, sprite }) {
   const pieces = new Set();
 
   const cheeseSlice = size => {
@@ -17,7 +18,7 @@ export function setupParticles({ lag, frame, calm, sprite }) {
   };
   const bun = size => {
     const img = document.createElement('img');
-    img.src = `assets/bun-${BUNS[(Math.random() * BUNS.length) | 0]}.svg`;
+    img.src = `assets/bun-${pickRandom(BUNS)}.svg`;
     img.alt = '';
     img.width = size;
     img.height = size;
@@ -49,7 +50,7 @@ export function setupParticles({ lag, frame, calm, sprite }) {
   };
 
   const add = (el, x, y, options) => {
-    const origin = lag.getBoundingClientRect();
+    const origin = layer.getBoundingClientRect();
     const piece = {
       el,
       x: x - origin.left,
@@ -59,7 +60,7 @@ export function setupParticles({ lag, frame, calm, sprite }) {
       gravity: 900,
       drag: 0,
       spin: 0,
-      turn: rand(-20, 20),
+      turn: randomBetween(-20, 20),
       life: 0.6,
       hold: 0.4,
       grow: 0,
@@ -67,7 +68,7 @@ export function setupParticles({ lag, frame, calm, sprite }) {
       ...options,
     };
     el.style.translate = `${piece.x}px ${piece.y}px`;
-    lag.append(el);
+    layer.append(el);
     pieces.add(piece);
     frame.add(step);
   };
@@ -83,9 +84,9 @@ export function setupParticles({ lag, frame, calm, sprite }) {
       if (calm.matches) return;
       for (const side of [-1, 1])
         for (let n = 0; n < 2; n++)
-          add(dot('krymmel puf'), x + side * rand(4, 10), y - rand(2, 6), {
-            vx: side * rand(40, 110),
-            vy: rand(-30, -8),
+          add(dot('krymmel puf'), x + side * randomBetween(4, 10), y - randomBetween(2, 6), {
+            vx: side * randomBetween(40, 110),
+            vy: randomBetween(-30, -8),
             gravity: -20,
             drag: 3,
             life: 0.42,
@@ -96,13 +97,13 @@ export function setupParticles({ lag, frame, calm, sprite }) {
     crumbs(x, y, count = 7) {
       if (calm.matches) return;
       for (let n = 0; n < count; n++) {
-        const angle = rand(0, Math.PI * 2);
-        const speed = rand(90, 230);
+        const angle = randomBetween(0, Math.PI * 2);
+        const speed = randomBetween(90, 230);
         add(dot('krymmel krumme'), x, y, {
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 80,
-          spin: rand(-500, 500),
-          life: rand(0.45, 0.7),
+          spin: randomBetween(-500, 500),
+          life: randomBetween(0.45, 0.7),
           hold: 0.5,
         });
       }
@@ -113,15 +114,15 @@ export function setupParticles({ lag, frame, calm, sprite }) {
         const el = document.createElement('i');
         el.className = 'krymmel fest';
         el.append(n % 3 === 0 ? cheeseSlice(26) : bun(24 + ((Math.random() * 12) | 0)));
-        const angle = rand(Math.PI * 0.15, Math.PI * 0.85);
-        const speed = rand(140, 420);
+        const angle = randomBetween(Math.PI * 0.15, Math.PI * 0.85);
+        const speed = randomBetween(140, 420);
         add(el, x, y, {
           vx: Math.cos(angle) * speed * (Math.random() < 0.5 ? -1 : 1),
-          vy: Math.sin(angle) * speed * -0.25 + rand(-60, 60),
-          gravity: rand(380, 620),
+          vy: Math.sin(angle) * speed * -0.25 + randomBetween(-60, 60),
+          gravity: randomBetween(380, 620),
           drag: 0.6,
-          spin: rand(-260, 260),
-          life: rand(1.5, 2.1),
+          spin: randomBetween(-260, 260),
+          life: randomBetween(1.5, 2.1),
           hold: 0.7,
         });
       }
