@@ -32,7 +32,6 @@ const TITLES = {
 const ERRORS = {
   input: 'Tjek dit fornavn og din mailadresse en gang til.',
   rate: 'Det var mange forsøg. Prøv igen om lidt.',
-  travlt: 'Der er travlt ved ovnen. Prøv igen i morgen.',
 };
 
 const card = query('#nyhed'),
