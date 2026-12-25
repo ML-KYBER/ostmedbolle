@@ -148,7 +148,7 @@ const php = `<?php
 require getenv('STUDIO_APP') . '/start.php';
 require_once getenv('STUDIO_APP') . '/publish-check.php';
 $result = publish_verify(file_get_contents($argv[1]), ['nr' => 1, 'ed' => b64u_decode($argv[2]), 'ml' => b64u_decode($argv[3])]);
-echo json_encode(['fejl' => $result['fejl'], 'blade' => count($result['blade']), 'faldet' => $result['faldet']]);
+echo json_encode(['fejl' => $result['fault'], 'blade' => count($result['leaves']), 'faldet' => $result['dropped']]);
 `;
 const phpFile = path.join(work, 'verify.php');
 fs.writeFileSync(phpFile, php);

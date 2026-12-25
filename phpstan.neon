@@ -16,7 +16,7 @@ parameters:
         Route: 'array{method: string, needs: string|null, limit: array{string, int, int}|null, run: callable}'
         Team: 'array{nr: int, ed: string, ml: string}'
         SignedList: 'array{nr: int, tid: string, noegle: int, rod: string, log: string, sig: array{ed25519: string, mldsa87: string}, hash: list<string>, blade: list<string>}'
-        SignedCheck: 'array{fejl: string|null, fil: SignedList|null, blade: list<string>, faldet: list<int>}'
+        SignedCheck: 'array{fault: string|null, file: SignedList|null, leaves: list<string>, dropped: list<int>}'
         Edition: 'array{nr: int, time: int, key: int, root: string, log: string, ed: string, ml: string}'
         Person: 'array{id: string, handle: string, name: string}'
         Invitation: 'array{id: string, navn: string, medlem: string|null, udloeber: int}'

@@ -1013,7 +1013,7 @@ try {
     tampered.stdout.slice(0, 300),
   );
   const status = phpRun(
-    'require_once getenv("STUDIO_APP") . "/publish-check.php"; echo json_encode(publish_status()["tjek"]["faldet"] ?? null);',
+    'require_once getenv("STUDIO_APP") . "/publish-check.php"; echo json_encode(publish_status()["check"]["dropped"] ?? null);',
   );
   check(
     'verify: publish_status drops only that place',

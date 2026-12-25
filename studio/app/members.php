@@ -173,7 +173,7 @@ function invitations_withdraw(string $name, array $invitations): int
     });
 }
 
-/** @return array{navn: string, enhed: string, tilbage: int}|null null when there is no such passkey */
+/** @return array{name: string, device: string, left: int}|null */
 function passkey_remove(string $id): ?array
 {
     $row = db_row(
@@ -191,5 +191,5 @@ function passkey_remove(string $id): ?array
         log_append('fjern', null, ['navn' => $name, 'passkey' => $id, 'enhed' => $device]);
         return db_int('SELECT COUNT(*) FROM passkey WHERE medlem = ?', [$row['medlem']]);
     });
-    return ['navn' => $name, 'enhed' => $device, 'tilbage' => $left];
+    return ['name' => $name, 'device' => $device, 'left' => $left];
 }

@@ -34,9 +34,13 @@ function visit_api(array $row): array
  */
 function visit_newest_first(array $a, array $b): int
 {
-    return strcmp($b['dato'], $a['dato']) ?:
-        $b['oprettet'] <=> $a['oprettet'] ?:
-        strcmp($a['id'], $b['id']);
+    if ($a['dato'] !== $b['dato']) {
+        return strcmp($b['dato'], $a['dato']);
+    }
+    if ($a['oprettet'] !== $b['oprettet']) {
+        return $b['oprettet'] <=> $a['oprettet'];
+    }
+    return strcmp($a['id'], $b['id']);
 }
 
 /**

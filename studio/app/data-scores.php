@@ -11,11 +11,11 @@ function round1(float $value): float
 /** @param Row $visit */
 function score_bmo(array $visit): float
 {
-    $ost = (float) $visit['ost'];
-    $bolle = (float) $visit['bolle'];
-    $smor = (float) $visit['smor'];
-    $spread = max($ost, $bolle, $smor) - min($ost, $bolle, $smor);
-    return round1(($ost * 2 + $bolle * 3 + $smor) / 6 - $spread / 12);
+    $cheese = (float) $visit['ost'];
+    $bun = (float) $visit['bolle'];
+    $butter = (float) $visit['smor'];
+    $spread = max($cheese, $bun, $butter) - min($cheese, $bun, $butter);
+    return round1(($cheese * 2 + $bun * 3 + $butter) / 6 - $spread / 12);
 }
 
 /** @param Row $visit */

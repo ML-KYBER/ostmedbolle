@@ -21,21 +21,21 @@ function publish_signature_bytes(string $text, int $size): ?string
  */
 function publish_verify(string $text, array $team): array
 {
-    $result = ['fejl' => 'format', 'fil' => null, 'blade' => [], 'faldet' => []];
+    $result = ['fault' => 'format', 'file' => null, 'leaves' => [], 'dropped' => []];
     $file = json_decode($text, true, 64);
     if (!publish_shape($file)) {
         return $result;
     }
-    $result['fil'] = $file;
-    $result['fejl'] = publish_fault($file, $team);
-    if ($result['fejl'] !== null) {
+    $result['file'] = $file;
+    $result['fault'] = publish_fault($file, $team);
+    if ($result['fault'] !== null) {
         return $result;
     }
     foreach ($file['blade'] as $index => $leaf) {
         if (hash_equals($file['hash'][$index], bin2hex(merkle_leaf_hash($leaf)))) {
-            $result['blade'][] = $leaf;
+            $result['leaves'][] = $leaf;
         } else {
-            $result['faldet'][] = $index;
+            $result['dropped'][] = $index;
         }
     }
     return $result;
@@ -126,37 +126,37 @@ function publish_head_before(int $line): ?string
     return is_string($open) ? $open : null;
 }
 
-/** @return array{db: int, fil: bool, tjek: SignedCheck|null, aeldre: bool, rod_db: bool, hoved: int|null} */
+/** @return array{latest: int, hasFile: bool, check: SignedCheck|null, isOlder: bool, rootFits: bool, brokenHead: int|null} */
 function publish_status(): array
 {
     $status = [
-        'db' => publish_last_nr(),
-        'fil' => false,
-        'tjek' => null,
-        'aeldre' => false,
-        'rod_db' => true,
-        'hoved' => publish_heads(null),
+        'latest' => publish_last_nr(),
+        'hasFile' => false,
+        'check' => null,
+        'isOlder' => false,
+        'rootFits' => true,
+        'brokenHead' => publish_heads(null),
     ];
     $text = publish_read();
     if ($text === null) {
         return $status;
     }
-    $status['fil'] = true;
+    $status['hasFile'] = true;
     $team = team_keys();
     if ($team === null) {
         return $status;
     }
     $check = publish_verify($text, $team);
-    $status['tjek'] = $check;
-    $file = $check['fil'];
+    $status['check'] = $check;
+    $file = $check['file'];
     if ($file === null) {
         return $status;
     }
-    if ($check['fejl'] === null) {
-        $status['hoved'] = publish_heads($file);
+    if ($check['fault'] === null) {
+        $status['brokenHead'] = publish_heads($file);
     }
-    $status['aeldre'] = $file['nr'] < $status['db'];
+    $status['isOlder'] = $file['nr'] < $status['latest'];
     $root = db_value('SELECT rod FROM udgivelse WHERE nr = ?', [$file['nr']]);
-    $status['rod_db'] = is_string($root) && hash_equals($root, $file['rod']);
+    $status['rootFits'] = is_string($root) && hash_equals($root, $file['rod']);
     return $status;
 }

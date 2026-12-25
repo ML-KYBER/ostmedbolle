@@ -15,16 +15,16 @@ const PUBLISH_REFUSALS = [
 function publish_report(): array
 {
     $status = publish_status();
-    if (!$status['fil']) {
-        return $status['db'] === 0
+    if (!$status['hasFile']) {
+        return $status['latest'] === 0
             ? [['Der er ingen udgivelse endnu.'], true]
-            : [['Filen mangler, men databasen har udgivelse ' . $status['db'] . '.'], false];
+            : [['Filen mangler, men databasen har udgivelse ' . $status['latest'] . '.'], false];
     }
-    $check = $status['tjek'];
+    $check = $status['check'];
     if ($check === null) {
         return [['Holdet har ingen nøgle, så filen kan ikke tjekkes.'], false];
     }
-    $file = $check['fil'];
+    $file = $check['file'];
     if ($file === null) {
         return [['Filen har ikke den rigtige form. Den er afvist.'], false];
     }
@@ -32,14 +32,14 @@ function publish_report(): array
     $lines = [
         "Udgivelse {$file['nr']} fra {$file['tid']}, nøgle {$file['noegle']}, $count steder.",
     ];
-    if ($check['fejl'] !== null) {
-        return [[...$lines, PUBLISH_REFUSALS[$check['fejl']]], false];
+    if ($check['fault'] !== null) {
+        return [[...$lines, PUBLISH_REFUSALS[$check['fault']]], false];
     }
     $lines[] = 'Ed25519: passer.';
     $lines[] = 'ML-DSA-87: passer.';
     $lines[] = 'Roden passer med listen af hashes.';
-    $lines[] = count($check['blade']) . " af $count steder passer med deres hash.";
-    $faults = publish_faults($file['nr'], $check['faldet'], $status);
+    $lines[] = count($check['leaves']) . " af $count steder passer med deres hash.";
+    $faults = publish_faults($file['nr'], $check['dropped'], $status);
     $lines = [...$lines, ...$faults];
     $lines[] = $faults === [] ? 'Alt passer.' : 'Filen er ikke i orden.';
     return [$lines, $faults === []];
@@ -47,7 +47,7 @@ function publish_report(): array
 
 /**
  * @param list<int> $dropped places that do not fit their hash
- * @param array{db: int, aeldre: bool, rod_db: bool, hoved: int|null, ...} $status
+ * @param array{latest: int, isOlder: bool, rootFits: bool, brokenHead: int|null, ...} $status
  * @return list<string>
  */
 function publish_faults(int $nr, array $dropped, array $status): array
@@ -56,15 +56,15 @@ function publish_faults(int $nr, array $dropped, array $status): array
     foreach ($dropped as $index) {
         $faults[] = 'Sted nr. ' . ($index + 1) . ' passer ikke med sin hash og er taget fra.';
     }
-    if ($status['aeldre']) {
-        $faults[] = "Filen er udgivelse $nr, men databasens seneste er {$status['db']}. En ældre fil er lagt tilbage.";
-    } elseif ($nr > $status['db']) {
-        $faults[] = "Filen er udgivelse $nr, men databasen kender kun til {$status['db']}.";
-    } elseif (!$status['rod_db']) {
+    if ($status['isOlder']) {
+        $faults[] = "Filen er udgivelse $nr, men databasens seneste er {$status['latest']}. En ældre fil er lagt tilbage.";
+    } elseif ($nr > $status['latest']) {
+        $faults[] = "Filen er udgivelse $nr, men databasen kender kun til {$status['latest']}.";
+    } elseif (!$status['rootFits']) {
         $faults[] = "Roden er ikke den, databasen har for udgivelse $nr.";
     }
-    if ($status['hoved'] !== null) {
-        $faults[] = "Logbogen passer ikke med det hoved, udgivelse {$status['hoved']} har underskrevet. Den er ændret bagefter.";
+    if ($status['brokenHead'] !== null) {
+        $faults[] = "Logbogen passer ikke med det hoved, udgivelse {$status['brokenHead']} har underskrevet. Den er ændret bagefter.";
     }
     return $faults;
 }

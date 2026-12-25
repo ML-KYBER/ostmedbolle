@@ -71,30 +71,30 @@ function security_backup_line(): ?int
 function security_published(): array
 {
     $status = publish_status();
-    if (!$status['fil']) {
-        return $status['db'] > 0
+    if (!$status['hasFile']) {
+        return $status['latest'] > 0
             ? security_row('udgivelser', false, 'Den underskrevne fil mangler')
             : security_row('udgivelser', null, 'Ingen udgivelse endnu');
     }
-    $check = $status['tjek'];
+    $check = $status['check'];
     if ($check === null) {
         return security_row('udgivelser', false, 'Der er ingen holdnøgle at tjekke mod');
     }
-    $file = $check['fil'];
+    $file = $check['file'];
     if ($file === null) {
         return security_row('udgivelser', false, 'Filen kan ikke læses');
     }
-    if ($check['fejl'] === 'pq') {
+    if ($check['fault'] === 'pq') {
         return security_row('udgivelser', null, 'ML-DSA-87 kunne ikke tjekkes på serveren lige nu');
     }
     $why = match (true) {
-        $check['fejl'] !== null => SECURITY_PUBLISH_FAULTS[$check['fejl']],
-        $check['faldet'] !== [] => security_count(count($check['faldet']), 'sted', 'steder') .
+        $check['fault'] !== null => SECURITY_PUBLISH_FAULTS[$check['fault']],
+        $check['dropped'] !== [] => security_count(count($check['dropped']), 'sted', 'steder') .
             ' passer ikke til deres fingeraftryk',
-        $status['aeldre'] => 'Filen er ældre end den seneste udgivelse',
-        !$status['rod_db'] => 'Filen passer ikke til udgivelsen i databasen',
-        $status['hoved'] !== null => 'Logbogen passer ikke med det, udgivelse ' .
-            $status['hoved'] .
+        $status['isOlder'] => 'Filen er ældre end den seneste udgivelse',
+        !$status['rootFits'] => 'Filen passer ikke til udgivelsen i databasen',
+        $status['brokenHead'] !== null => 'Logbogen passer ikke med det, udgivelse ' .
+            $status['brokenHead'] .
             ' har underskrevet',
         default => null,
     };

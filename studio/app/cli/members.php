@@ -184,7 +184,7 @@ return [
                 echo 'Ingen passkey med id ' . $id . ".\n";
                 return 1;
             }
-            ['navn' => $name, 'enhed' => $device, 'tilbage' => $left] = $removed;
+            ['name' => $name, 'device' => $device, 'left' => $left] = $removed;
             echo 'Passkey ' .
                 $id .
                 ' (' .
