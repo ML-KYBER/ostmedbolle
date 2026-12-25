@@ -1,5 +1,6 @@
 import { box, shapeFrom } from '../kit.js';
-import { body, sheet } from '../boats/forms.js';
+import { body } from '../shared/loft.js';
+import { sheet } from '../shared/sheet.js';
 
 const { shape: bag } = body(
   [

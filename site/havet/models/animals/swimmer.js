@@ -1,6 +1,6 @@
 import { THREE, createModel } from '../kit.js';
 import { bender } from './bend.js';
-import { createPoses } from './spine.js';
+import { createPoses } from './poses.js';
 
 export const createSwimmer = ({
   length,

@@ -1,6 +1,6 @@
 import { THREE, createModel, shapeFrom } from '../kit.js';
 import { cloth } from './cloth.js';
-import { sheet } from './forms.js';
+import { sheet } from '../shared/sheet.js';
 import { faerge } from './ship-faerge.js';
 import { kutter } from './ship-kutter.js';
 import { pram } from './ship-pram.js';
@@ -44,15 +44,15 @@ const flagOf = tones => {
 };
 
 export const buildShip = id => {
-  const { build, flag, tones, length, funnel } = ships[id],
+  const { build, flag: flagAt, tones, length, funnel } = ships[id],
     model = createModel(),
     group = new THREE.Group(),
-    cloth = flagOf(tones),
+    flag = flagOf(tones),
     smoke = new THREE.Object3D();
   build(model);
-  cloth.group.position.set(...flag);
-  cloth.group.rotation.y = -1.1;
+  flag.group.position.set(...flagAt);
+  flag.group.rotation.y = -1.1;
   smoke.position.set(...funnel);
-  group.add(model.build(), cloth.group, smoke);
-  return { group, length, parts: { smoke }, update: t => cloth.wave(t) };
+  group.add(model.build(), flag.group, smoke);
+  return { group, length, parts: { smoke }, update: t => flag.wave(t) };
 };

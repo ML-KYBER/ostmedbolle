@@ -1,7 +1,15 @@
-import { THREE, INK, ball, lathe, rod, shapeFrom, tube } from '../kit.js';
-import { sheet } from '../boats/forms.js';
+import { THREE, INK, ball, lathe, rod, tube } from '../kit.js';
+import { cutout } from '../shared/sheet.js';
 
-const pin = (points, depth = 0.04) => sheet(shapeFrom(points), { depth });
+const banded = (tone, shade) => (x, y) => {
+  if (y > 0.36 && y < 0.62) return '#fffaf0';
+  return y < 0.05 ? shade : tone;
+};
+
+const brass = (x, y) => {
+  if (y > 0.24) return '#ffe27f';
+  return y > 0 ? '#ffb43f' : '#c97a12';
+};
 
 const buoy = (tone, shade, mark) => model => {
   model
@@ -18,12 +26,12 @@ const buoy = (tone, shade, mark) => model => {
         ],
         16,
       ),
-      (x, y) => (y > 0.36 && y < 0.62 ? '#fffaf0' : y < 0.05 ? shade : tone),
+      banded(tone, shade),
       { line: 2 },
     )
     .add(rod(0.03, 0.03, 0.5, 5), INK, { at: [0, 1.7, 0], line: 0 })
     .add(
-      pin([
+      cutout([
         [0, 0],
         [0.6, 0.2],
         [0, 0.42],
@@ -53,7 +61,7 @@ export const buoys = {
         ],
         12,
       ),
-      (x, y) => (y > 0.24 ? '#ffe27f' : y > 0 ? '#ffb43f' : '#c97a12'),
+      brass,
       { line: 2 },
     );
     for (let i = 0; i < 4; i++) {

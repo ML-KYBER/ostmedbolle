@@ -1,4 +1,5 @@
 import { INK, THREE, ball, box, createModel, lathe, rock, rod, shapeFrom, slab } from '../kit.js';
+import { above, byHeight } from '../shared/tones.js';
 import { TAU, alive, bend, land, pairs, spar, within } from './shapes.js';
 import { tuft } from './props.js';
 
@@ -37,11 +38,11 @@ const crown = () => {
 };
 
 const chair = model => {
-  const all = within(model, { at: [1.5, 1.15, 0.9], turn: [0, 0.5, 0], scale: 1.12 }),
+  const deckchair = within(model, { at: [1.5, 1.15, 0.9], turn: [0, 0.5, 0], scale: 1.12 }),
     cloth = pairs([-0.85, 1.72, -0.55, 1.08, -0.2, 0.58, 0.25, 0.42, 0.8, 0.62]);
   for (let i = 0; i < cloth.length - 1; i++)
     for (let k = 0; k < 5; k++)
-      all.add(
+      deckchair.add(
         spar([...cloth[i], 0], [...cloth[i + 1], 0], 0.05, 0.05, 4)
           .translate(-(cloth[i][0] + cloth[i + 1][0]) / 2, -(cloth[i][1] + cloth[i + 1][1]) / 2, 0)
           .scale(1, 1, 2.9)
@@ -50,15 +51,22 @@ const chair = model => {
         { at: [0, 0, (k - 2) * 0.22], line: 1.4 },
       );
   for (const z of [-0.62, 0.62]) {
-    all.add(spar([-0.95, 1.85, z], [0.95, -0.05, z], 0.055, 0.055, 5), '#a86a3c', { line: 1.4 });
-    all.add(spar([-0.75, -0.05, z], [0.95, 0.72, z], 0.055, 0.055, 5), '#d9a066', { line: 1.4 });
+    deckchair.add(spar([-0.95, 1.85, z], [0.95, -0.05, z], 0.055, 0.055, 5), '#a86a3c', {
+      line: 1.4,
+    });
+    deckchair.add(spar([-0.75, -0.05, z], [0.95, 0.72, z], 0.055, 0.055, 5), '#d9a066', {
+      line: 1.4,
+    });
   }
   for (const [x, y] of pairs([-0.88, 1.78, 0.88, 0.68]))
-    all.add(spar([x, y, -0.7], [x, y, 0.7], 0.055, 0.055, 5), '#a86a3c', { line: 1.4 });
-  all.add(box(0.5, 0.07, 0.4), '#d9a066', { at: [0.35, 0.86, 0.68], line: 1.2 });
-  all.add(rod(0.13, 0.1, 0.22, 8), '#fff9ee', { at: [0.35, 1, 0.68], line: 1.4 });
-  all.add(rod(0.11, 0.11, 0.03, 8), '#6b4025', { at: [0.35, 1.11, 0.68], line: 0 });
-  all.add(new THREE.TorusGeometry(0.07, 0.025, 4, 8), '#fff9ee', { at: [0.5, 1, 0.68], line: 1 });
+    deckchair.add(spar([x, y, -0.7], [x, y, 0.7], 0.055, 0.055, 5), '#a86a3c', { line: 1.4 });
+  deckchair.add(box(0.5, 0.07, 0.4), '#d9a066', { at: [0.35, 0.86, 0.68], line: 1.2 });
+  deckchair.add(rod(0.13, 0.1, 0.22, 8), '#fff9ee', { at: [0.35, 1, 0.68], line: 1.4 });
+  deckchair.add(rod(0.11, 0.11, 0.03, 8), '#6b4025', { at: [0.35, 1.11, 0.68], line: 0 });
+  deckchair.add(new THREE.TorusGeometry(0.07, 0.025, 4, 8), '#fff9ee', {
+    at: [0.5, 1, 0.68],
+    line: 1,
+  });
 };
 
 const things = model => {
@@ -116,7 +124,7 @@ export const buildUkendt = () => {
     group = new THREE.Group();
   model.add(
     land(pairs([0.6, 1.3, 2.8, 1.15, 4.4, 0.72, 6, 0, 7, -1.3]), reach, 34),
-    (x, y) => (y > 0.72 ? '#f8e8c0' : y > 0 ? '#f3dfae' : '#d8bf85'),
+    byHeight(above([0.72, 0], ['#f8e8c0', '#f3dfae', '#d8bf85'])),
     { line: 2.4 },
   );
   const trunk = [[-0.4, 0.9, -1.4], [-0.15, 2.4, -1.4], [-0.45, 4.2, -1.25], CROWN];

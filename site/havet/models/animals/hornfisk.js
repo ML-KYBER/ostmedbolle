@@ -1,7 +1,7 @@
 import { rod } from '../kit.js';
-import { body } from '../boats/forms.js';
+import { body } from '../shared/loft.js';
 import { eyes, fin } from './limbs.js';
-import { step } from './spine.js';
+import { smoothstep } from '../../sea/easing.js';
 import { createSwimmer } from './swimmer.js';
 
 const build = model => {
@@ -21,7 +21,8 @@ const build = model => {
     form.shape,
     (x, y, z) => {
       const turn = form.slope(x, y, z);
-      return turn > 0.62 ? '#2f7f72' : turn > 0 ? '#5fb5a0' : '#e8eff5';
+      if (turn > 0.62) return '#2f7f72';
+      return turn > 0 ? '#5fb5a0' : '#e8eff5';
     },
     { line: 1.8 },
   );
@@ -70,7 +71,7 @@ const motion = (weights, frame) => {
   let time = 0;
   frame.angle = s =>
     (0.35 * weights.svoem + 0.6 * weights.spring + 0.3 * weights.dyk) *
-    (0.25 + step(-0.4, 0.7, s)) *
+    (0.25 + smoothstep(-0.4, 0.7, s)) *
     Math.sin(time * 9 - s * 6);
   return t => {
     time = t;
@@ -79,8 +80,8 @@ const motion = (weights, frame) => {
   };
 };
 
-export const hornfisk = () => {
-  const animal = createSwimmer({
+export const hornfisk = () =>
+  createSwimmer({
     length: 1.5,
     poses: ['svoem', 'spring', 'dyk'],
     from: -0.7,
@@ -90,5 +91,3 @@ export const hornfisk = () => {
     motion,
     anchors: { svoem: [0, 0, 0], spring: [0, 0, 0], dyk: [0, -0.05, 0] },
   });
-  return animal;
-};

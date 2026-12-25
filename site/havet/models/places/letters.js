@@ -54,6 +54,11 @@ const GLYPHS = {
   6: [0.6, pairs([0.44, 1, 0.12, 0.66, 0.03, 0.26, 0.26, 0, 0.5, 0.24, 0.3, 0.46, 0.07, 0.3])],
 };
 
+const stepsFor = stroke => {
+  if (stroke.length > 3) return 11;
+  return stroke.length > 2 ? 5 : 1;
+};
+
 export const wordWidth = (word, size) =>
   [...word].reduce((sum, sign) => sum + GLYPHS[sign][0], 0) * size;
 
@@ -67,7 +72,7 @@ export const write = (model, word, { size, tone, at, turn, weight = 0.13 }) => {
         ribbon(
           stroke.map(([a, b]) => [a + x + 0.04, b]),
           weight,
-          stroke.length > 3 ? 11 : stroke.length > 2 ? 5 : 1,
+          stepsFor(stroke),
         ),
         tone,
         place,

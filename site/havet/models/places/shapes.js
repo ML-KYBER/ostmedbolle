@@ -1,21 +1,15 @@
 import { THREE, glow, isNight, createModel, ball } from '../kit.js';
+import { matrixOf } from '../shared/model.js';
 
 export const TAU = Math.PI * 2;
 
 export const pairs = numbers =>
   Array.from({ length: numbers.length / 2 }, (_, i) => [numbers[i * 2], numbers[i * 2 + 1]]);
 
-const matrixFor = ({ at = [0, 0, 0], turn = [0, 0, 0], scale = 1 }) =>
-  new THREE.Matrix4().compose(
-    new THREE.Vector3(...at),
-    new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn, 'YXZ')),
-    Array.isArray(scale) ? new THREE.Vector3(...scale) : new THREE.Vector3().setScalar(scale),
-  );
-
 export const within = (model, place) => {
   const api = {
     add(shape, tone, { line, lamp, ...local } = {}) {
-      const matrix = matrixFor(local),
+      const matrix = matrixOf(local),
         back = matrix.clone().invert(),
         facing = new THREE.Matrix3().setFromMatrix4(matrix).transpose(),
         spot = new THREE.Vector3(),

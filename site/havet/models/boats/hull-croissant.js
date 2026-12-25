@@ -1,4 +1,5 @@
-import { loft, stick, patch } from './forms.js';
+import { loft, stick, patch } from '../shared/loft.js';
+import { tiers } from '../shared/tones.js';
 import { scatter, shell, spread } from './hull.js';
 
 const ROWS = 27;
@@ -6,44 +7,43 @@ const LAYER = 3;
 const profile = {
   length: 1.62,
   round: 0.8,
-  beam: u => 0.82 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.5) * 0.93), 0.75),
-  rim: u => 0.5 + 0.34 * Math.pow(Math.abs(u), 3) + (u < 0 ? 0.12 * u * u : 0),
-  deep: u => 0.86 - 0.54 * Math.pow(Math.abs(u), 2.5),
+  beam: along => 0.82 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(along), 2.5) * 0.93), 0.75),
+  rim: along => 0.5 + 0.34 * Math.pow(Math.abs(along), 3) + (along < 0 ? 0.12 * along * along : 0),
+  deep: along => 0.86 - 0.54 * Math.pow(Math.abs(along), 2.5),
 };
-const swell = u => [0, 0.045, 0.045][Math.round(((u + 1) / 2) * ROWS) % LAYER];
+const swell = along => [0, 0.045, 0.045][Math.round(((along + 1) / 2) * ROWS) % LAYER];
 const folded = {
   ...profile,
-  beam: u => profile.beam(u) * (0.985 + swell(u)),
-  deep: u => profile.deep(u) * (0.97 + swell(u)),
+  beam: along => profile.beam(along) * (0.985 + swell(along)),
+  deep: along => profile.deep(along) * (0.97 + swell(along)),
 };
 
-const crust = share => (share < 0.3 ? '#f0b765' : share < 0.7 ? '#dc8f3f' : '#b9692b');
+const crust = tiers([0.3, 0.7], ['#f0b765', '#dc8f3f', '#b9692b']);
 
-const horn = (model, path) => {
-  const steps = 14,
-    span = path.length - 1,
+const hornRing = (path, step, steps) => {
+  const span = path.length - 1,
     read = (at, column) => {
       const i = Math.min(span - 1, Math.floor(at)),
-        s = at - i,
+        share = at - i,
         [a, b, c, d] = [i - 1, i, i + 1, i + 2].map(
           k => path[Math.min(span, Math.max(0, k))][column] ?? 0,
         );
-      return b + 0.5 * s * (c - a + s * (2 * a - 5 * b + 4 * c - d + s * (3 * (b - c) + d - a)));
+      return (
+        b +
+        0.5 * share * (c - a + share * (2 * a - 5 * b + 4 * c - d + share * (3 * (b - c) + d - a)))
+      );
     },
-    rings = Array.from({ length: steps + 1 }, (_, i) => {
-      const at = (i / steps) * span,
-        [y, z, size, x] = [0, 1, 2, 3].map(column => read(at, column)),
-        dy = read(Math.min(span, at + 0.01), 0) - read(Math.max(0, at - 0.01), 0),
-        dz = read(Math.min(span, at + 0.01), 1) - read(Math.max(0, at - 0.01), 1),
-        length = Math.hypot(dy, dz),
-        radius = size * (1.1 - 0.2 * ((i % 4) / 3));
-      return Array.from({ length: 10 }, (_, k) => {
-        const angle = (k / 10) * Math.PI * 2,
-          up = Math.sin(angle) * radius;
-        return [x + Math.cos(angle) * radius, y + (up * dz) / length, z - (up * dy) / length];
-      });
-    });
-  model.add(loft(rings, { caps: true }), tipTone(rings), { line: 2.2 });
+    at = (step / steps) * span,
+    [y, z, size, x] = [0, 1, 2, 3].map(column => read(at, column)),
+    dy = read(Math.min(span, at + 0.01), 0) - read(Math.max(0, at - 0.01), 0),
+    dz = read(Math.min(span, at + 0.01), 1) - read(Math.max(0, at - 0.01), 1),
+    length = Math.hypot(dy, dz),
+    radius = size * (1.1 - 0.2 * ((step % 4) / 3));
+  return Array.from({ length: 10 }, (_, i) => {
+    const angle = (i / 10) * Math.PI * 2,
+      up = Math.sin(angle) * radius;
+    return [x + Math.cos(angle) * radius, y + (up * dz) / length, z - (up * dy) / length];
+  });
 };
 
 const tipTone = rings => {
@@ -54,12 +54,18 @@ const tipTone = rings => {
   return (x, y, z) => {
     let best = 0,
       near = 9;
-    middles.slice(1).forEach(([my, mz], i) => {
-      const away = Math.hypot((middles[i][0] + my) / 2 - y, (middles[i][1] + mz) / 2 - z);
+    middles.slice(1).forEach(([middleY, middleZ], i) => {
+      const away = Math.hypot((middles[i][0] + middleY) / 2 - y, (middles[i][1] + middleZ) / 2 - z);
       if (away < near) [near, best] = [away, i];
     });
     return best > rings.length - 5 ? '#b9692b' : crust(((best % 4) + 0.5) / 4);
   };
+};
+
+const horn = (model, path) => {
+  const steps = 14,
+    rings = Array.from({ length: steps + 1 }, (_, i) => hornRing(path, i, steps));
+  model.add(loft(rings, { caps: true }), tipTone(rings), { line: 2.2 });
 };
 
 const drips = part => 0.05 + 0.1 * Math.pow(Math.max(0, Math.sin(part * Math.PI * 12 + 0.4)), 3);

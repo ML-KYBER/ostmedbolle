@@ -1,7 +1,7 @@
 import { THREE, ball, createModel } from '../kit.js';
-import { body, patch, stick } from '../boats/forms.js';
+import { body, patch, stick } from '../shared/loft.js';
 import { both, eyes, fin, plate } from './limbs.js';
-import { step } from './spine.js';
+import { smoothstep } from '../../sea/easing.js';
 import { createSwimmer } from './swimmer.js';
 
 const DARK = '#3f4a63';
@@ -36,22 +36,7 @@ const fluke = both([
   [0, 0.48],
 ]);
 
-const build = model => {
-  const form = body(
-    [
-      [-6.1, 0.05, 0.01, 0.01],
-      [-5.95, 0.05, 0.42, 0.2, 0.34],
-      [-5.3, 0.06, 0.78, 0.36, 0.7],
-      [-4.1, 0.05, 1.12, 0.66, 1.05],
-      [-2.4, 0, 1.4, 1.15, 1.3],
-      [-0.4, 0, 1.4, 1.3, 1.25],
-      [1.6, 0, 1.05, 1.1, 0.95],
-      [3.4, 0, 0.55, 0.7, 0.58],
-      [4.9, 0, 0.2, 0.36, 0.3],
-      [5.6, 0, 0.12, 0.16, 0.14],
-    ],
-    { sides: 16 },
-  );
+const addSkin = (model, form) => {
   model
     .add(
       form.shape,
@@ -90,12 +75,18 @@ const build = model => {
         ny < -0.5 && Math.abs(x) > 0.3 && Math.abs(x) - 0.72 * z < 1.25 && z < 0.42 ? WHITE : DARK,
       { at: [0, 0, 5.65], line: 2.4 },
     );
+};
+
+const addFlippers = model => {
   for (const side of [-1, 1])
     model.add(
       plate(flipper, side, { depth: 0.14, cuts: [[1, 0, 0.7]] }),
       (x, y, z, nx, ny) => (Math.abs(x) < 0.7 && ny > 0 ? SKIN : WHITE),
       { at: [side * 1.1, -0.55, -2.9], turn: [0, -side * 0.35, -side * 0.42], line: 2.2 },
     );
+};
+
+const addKnobs = (model, form) => {
   for (const [z, turn, size] of [
     [-5.75, 1.57, 0.1],
     [-5.35, 1.57, 0.1],
@@ -110,6 +101,9 @@ const build = model => {
       model.add(stick(ball(size, 5, 3), form.point(z, angle), form.normal(z, angle)), '#7687a6', {
         line: 1.4,
       });
+};
+
+const addBarnacles = (model, form) => {
   for (const [z, turn, size] of [
     [-5.7, -0.9, 0.12],
     [-5.4, 4.1, 0.14],
@@ -121,6 +115,9 @@ const build = model => {
     model.add(stick(patch(size, 6), form.point(z, turn), form.normal(z, turn)), '#dfe6ee', {
       line: 0,
     });
+};
+
+const addBlowhole = model => {
   model
     .add(ball(0.2, 7, 4), DARK, { at: [0, 0.78, -3.65], scale: [1.2, 0.8, 1.6], line: 1.8 })
     .add(new THREE.CircleGeometry(0.07, 6), '#1f2536', {
@@ -128,6 +125,29 @@ const build = model => {
       turn: [0, -Math.PI / 2, 0],
       line: 0,
     });
+};
+
+const build = model => {
+  const form = body(
+    [
+      [-6.1, 0.05, 0.01, 0.01],
+      [-5.95, 0.05, 0.42, 0.2, 0.34],
+      [-5.3, 0.06, 0.78, 0.36, 0.7],
+      [-4.1, 0.05, 1.12, 0.66, 1.05],
+      [-2.4, 0, 1.4, 1.15, 1.3],
+      [-0.4, 0, 1.4, 1.3, 1.25],
+      [1.6, 0, 1.05, 1.1, 0.95],
+      [3.4, 0, 0.55, 0.7, 0.58],
+      [4.9, 0, 0.2, 0.36, 0.3],
+      [5.6, 0, 0.12, 0.16, 0.14],
+    ],
+    { sides: 16 },
+  );
+  addSkin(model, form);
+  addFlippers(model);
+  addKnobs(model, form);
+  addBarnacles(model, form);
+  addBlowhole(model);
   eyes(model, form, -4.0, -0.18, 0.11);
 };
 
@@ -156,7 +176,7 @@ const spout = weights => {
     parts: { spout: group },
     update(t) {
       const cycle = (t % 5) / 5,
-        burst = step(0, 0.12, cycle) * (1 - step(0.42, 0.62, cycle)),
+        burst = smoothstep(0, 0.12, cycle) * (1 - smoothstep(0.42, 0.62, cycle)),
         size = weights.blaas * burst;
       plume.visible = size > 0.03;
       plume.scale.set(0.5 + size * 0.7, size, 0.5 + size * 0.7);
@@ -167,11 +187,14 @@ const spout = weights => {
 const motion = (weights, frame) => {
   let time = 0;
   frame.angle = s =>
-    0.1 * step(0, 5, s) * Math.sin(time * 1.4 - s * 0.4) * (1 - weights.hale) -
+    0.1 * smoothstep(0, 5, s) * Math.sin(time * 1.4 - s * 0.4) * (1 - weights.hale) -
     s * (0.02 * weights.svoem + 0.13 * weights.ryg) +
-    weights.blaas * (0.09 * (1 - step(-5.5, -2.5, s)) - 0.24 * step(-3.5, 1, s)) +
+    weights.blaas * (0.09 * (1 - smoothstep(-5.5, -2.5, s)) - 0.24 * smoothstep(-3.5, 1, s)) +
     weights.hale *
-      (0.35 + 1.05 * step(-1.5, 2.6, s) - 0.72 * step(4.9, 5.9, s) + 0.12 * Math.sin(time * 1.1));
+      (0.35 +
+        1.05 * smoothstep(-1.5, 2.6, s) -
+        0.72 * smoothstep(4.9, 5.9, s) +
+        0.12 * Math.sin(time * 1.1));
   return t => {
     time = t;
     frame.lift = 0.09 * (1 - weights.hale) * Math.sin(t * 0.9);

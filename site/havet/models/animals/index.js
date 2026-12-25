@@ -7,7 +7,7 @@ import { maage } from './maage.js';
 import { marsvin } from './marsvin.js';
 import { oern } from './oern.js';
 import { pukkelhval } from './pukkelhval.js';
-import { graasael, spaettet } from './saeler.js';
+import { graasael, spaettet } from './seals.js';
 import { skarv } from './skarv.js';
 import { svane } from './svane.js';
 import { vandmand } from './vandmand.js';

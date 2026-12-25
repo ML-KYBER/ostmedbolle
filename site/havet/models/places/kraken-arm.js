@@ -9,6 +9,11 @@ const thick = s =>
 const skin = materials.lit.clone();
 skin.flatShading = true;
 
+const cheeseSide = (x, y, z, nx) => {
+  if (nx > 0.55) return '#ffd27a';
+  return nx < -0.6 ? '#ee9d2f' : '#ffb43f';
+};
+
 const straight = seed => {
   const model = createModel(),
     profile = [];
@@ -17,11 +22,7 @@ const straight = seed => {
     profile.push([thick(s) * (1 + 0.05 * Math.sin(i * 2.3 + seed)), s]);
   }
   profile.push([0.26, LONG - 0.2], [0.2, LONG + 0.05], [0, LONG + 0.14]);
-  model.add(
-    lathe(profile, 8),
-    (x, y, z, nx) => (nx > 0.55 ? '#ffd27a' : nx < -0.6 ? '#ee9d2f' : '#ffb43f'),
-    { line: 2.6 },
-  );
+  model.add(lathe(profile, 8), cheeseSide, { line: 2.6 });
   for (let i = 0; i < 7; i++) {
     const s = 1.6 + i * 1.32,
       size = thick(s) * 0.46;
@@ -44,6 +45,50 @@ const straight = seed => {
   return model.build();
 };
 
+const wrap = ({ position, normal, inked, rest, way }, frames) => {
+  const spots = position.array,
+    ways = normal.array;
+  for (let i = 0; i < rest.length; i += 3) {
+    const s = Math.min(STEPS - 0.001, Math.max(0, (rest[i + 1] / LONG) * STEPS)),
+      at = Math.floor(s),
+      mix = s - at,
+      k = at * 4,
+      cos = frames[k + 2] + (frames[k + 6] - frames[k + 2]) * mix,
+      sin = frames[k + 3] + (frames[k + 7] - frames[k + 3]) * mix,
+      over = rest[i + 1] - Math.min(LONG, Math.max(0, rest[i + 1]));
+    spots[i] = frames[k] + (frames[k + 4] - frames[k]) * mix + rest[i] * cos + over * sin;
+    spots[i + 1] =
+      frames[k + 1] + (frames[k + 5] - frames[k + 1]) * mix - rest[i] * sin + over * cos;
+    spots[i + 2] = rest[i + 2];
+    if (inked) {
+      ways[i] = way[i] * cos + way[i + 1] * sin;
+      ways[i + 1] = way[i + 1] * cos - way[i] * sin;
+    }
+  }
+  position.needsUpdate = true;
+  if (inked) normal.needsUpdate = true;
+};
+
+const bend = (frames, now, sway, t) => {
+  let x = 0,
+    y = 0;
+  const step = LONG / STEPS;
+  for (let i = 0; i <= STEPS; i++) {
+    const part = i / STEPS,
+      angle =
+        now.sweep * Math.min(1, part * 2.4) * (0.55 + 0.45 * part) +
+        now.curl * Math.pow(part, 1.9) +
+        0.1 * Math.sin(t * 1.1 + sway + part * 3.4) +
+        0.16 * part * Math.sin(t * 1.7 + sway * 2 + part * 5);
+    frames[i * 4] = x;
+    frames[i * 4 + 1] = y;
+    frames[i * 4 + 2] = Math.cos(angle);
+    frames[i * 4 + 3] = Math.sin(angle);
+    x += Math.sin(angle) * step;
+    y += Math.cos(angle) * step;
+  }
+};
+
 export const buildArm = number => {
   const group = straight(number * 1.7),
     now = { x: 0, z: 0, rise: 0, sweep: 0, curl: 0, turn: 0 },
@@ -61,27 +106,6 @@ export const buildArm = number => {
       };
     });
   group.visible = false;
-
-  const follow = t => {
-    let x = 0,
-      y = 0;
-    const step = LONG / STEPS,
-      sway = number * 1.9;
-    for (let i = 0; i <= STEPS; i++) {
-      const part = i / STEPS,
-        angle =
-          now.sweep * Math.min(1, part * 2.4) * (0.55 + 0.45 * part) +
-          now.curl * Math.pow(part, 1.9) +
-          0.1 * Math.sin(t * 1.1 + sway + part * 3.4) +
-          0.16 * part * Math.sin(t * 1.7 + sway * 2 + part * 5);
-      frames[i * 4] = x;
-      frames[i * 4 + 1] = y;
-      frames[i * 4 + 2] = Math.cos(angle);
-      frames[i * 4 + 3] = Math.sin(angle);
-      x += Math.sin(angle) * step;
-      y += Math.cos(angle) * step;
-    }
-  };
 
   return {
     group,
@@ -106,31 +130,8 @@ export const buildArm = number => {
       skin.color.copy(materials.lit.color);
       group.position.set(now.x, -1 - (LONG + 0.6) * (1 - now.rise), now.z);
       group.rotation.y = now.turn;
-      follow(t);
-      for (let b = 0; b < bodies.length; b++) {
-        const { position, normal, inked, rest, way } = bodies[b],
-          spots = position.array,
-          ways = normal.array;
-        for (let i = 0; i < rest.length; i += 3) {
-          const s = Math.min(STEPS - 0.001, Math.max(0, (rest[i + 1] / LONG) * STEPS)),
-            at = Math.floor(s),
-            mix = s - at,
-            k = at * 4,
-            c = frames[k + 2] + (frames[k + 6] - frames[k + 2]) * mix,
-            n = frames[k + 3] + (frames[k + 7] - frames[k + 3]) * mix,
-            over = rest[i + 1] - Math.min(LONG, Math.max(0, rest[i + 1]));
-          spots[i] = frames[k] + (frames[k + 4] - frames[k]) * mix + rest[i] * c + over * n;
-          spots[i + 1] =
-            frames[k + 1] + (frames[k + 5] - frames[k + 1]) * mix - rest[i] * n + over * c;
-          spots[i + 2] = rest[i + 2];
-          if (inked) {
-            ways[i] = way[i] * c + way[i + 1] * n;
-            ways[i + 1] = way[i + 1] * c - way[i] * n;
-          }
-        }
-        position.needsUpdate = true;
-        if (inked) normal.needsUpdate = true;
-      }
+      bend(frames, now, number * 1.9, t);
+      for (let b = 0; b < bodies.length; b++) wrap(bodies[b], frames);
     },
   };
 };

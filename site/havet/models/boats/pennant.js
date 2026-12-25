@@ -1,6 +1,6 @@
 import { createModel, rod, shapeFrom } from '../kit.js';
 import { cloth } from './cloth.js';
-import { sheet } from './forms.js';
+import { sheet } from '../shared/sheet.js';
 
 const LONG = 0.86;
 const outline = [

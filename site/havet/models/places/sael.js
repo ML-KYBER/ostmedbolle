@@ -1,4 +1,5 @@
 import { THREE, ball, box, createModel, lathe, rock, rod, shapeFrom, slab, tube } from '../kit.js';
+import { above, byFacing, byHeight } from '../shared/tones.js';
 import { TAU, facet, land, pairs, within } from './shapes.js';
 import { gull, tuft } from './props.js';
 
@@ -18,7 +19,7 @@ const stone = (model, { x, z, turn, long, top }, seed) => {
         14,
       ).scale(long, top - 0.3, long * 0.55),
     ),
-    (px, y, pz, nx, ny) => (ny > 0.8 ? '#d5dbe6' : ny > 0.4 ? '#c3cad8' : '#97a1b6'),
+    byFacing(above([0.8, 0.4], ['#d5dbe6', '#c3cad8', '#97a1b6'])),
     { at: [x, 0.3, z], turn: [0, turn, 0], line: 2.4 },
   );
   model.add(
@@ -36,11 +37,11 @@ const stone = (model, { x, z, turn, long, top }, seed) => {
 };
 
 const sign = model => {
-  const all = within(model, { at: [-1.6, 0.8, -1.4], turn: [0, 0.12, 0.05], scale: 1.15 });
+  const board = within(model, { at: [-1.6, 0.8, -1.4], turn: [0, 0.12, 0.05], scale: 1.15 });
   for (const x of [-0.75, 0.75])
-    all.add(box(0.17, 3, 0.15), '#8a5a3a', { at: [x, 1.2, -0.1], line: 1.6 });
-  all.add(box(2.7, 2.1, 0.14), '#fff9ee', { at: [0, 2.35, 0], line: 2.2 });
-  all.add(
+    board.add(box(0.17, 3, 0.15), '#8a5a3a', { at: [x, 1.2, -0.1], line: 1.6 });
+  board.add(box(2.7, 2.1, 0.14), '#fff9ee', { at: [0, 2.35, 0], line: 2.2 });
+  board.add(
     slab(
       shapeFrom(
         pairs([-0.62, 2.45, 0.62, 2.45, 0.56, 2.75, 0.3, 2.98, 0, 3.05, -0.3, 2.98, -0.56, 2.75]),
@@ -50,19 +51,19 @@ const sign = model => {
     '#d98a3d',
     { line: 1.4 },
   );
-  all.add(box(1.4, 0.13, 0.22), '#ffb43f', { at: [0, 2.38, 0], line: 0 });
-  all.add(slab(shapeFrom(pairs([-0.6, 2.3, -0.5, 2, 0.5, 2, 0.6, 2.3])), 0.2), '#b9692b', {
+  board.add(box(1.4, 0.13, 0.22), '#ffb43f', { at: [0, 2.38, 0], line: 0 });
+  board.add(slab(shapeFrom(pairs([-0.6, 2.3, -0.5, 2, 0.5, 2, 0.6, 2.3])), 0.2), '#b9692b', {
     line: 1.4,
   });
   for (const [x, y] of pairs([-0.25, 2.8, 0.05, 2.9, 0.3, 2.74]))
-    all.add(rod(0.05, 0.05, 0.22, 5).rotateX(Math.PI / 2), '#fff6df', { at: [x, y, 0], line: 0 });
-  all.add(new THREE.TorusGeometry(0.9, 0.09, 4, 22), '#d14e32', { at: [0, 2.45, 0.12], line: 0 });
-  all.add(box(1.8, 0.17, 0.08), '#d14e32', { at: [0, 2.45, 0.16], turn: [0, 0, -0.78], line: 0 });
+    board.add(rod(0.05, 0.05, 0.22, 5).rotateX(Math.PI / 2), '#fff6df', { at: [x, y, 0], line: 0 });
+  board.add(new THREE.TorusGeometry(0.9, 0.09, 4, 22), '#d14e32', { at: [0, 2.45, 0.12], line: 0 });
+  board.add(box(1.8, 0.17, 0.08), '#d14e32', { at: [0, 2.45, 0.16], turn: [0, 0, -0.78], line: 0 });
 };
 
 const wood = model => {
-  const all = within(model, { at: [-8.8, 0.85, -1.6], turn: [0, 0.5, 0] });
-  all.add(
+  const log = within(model, { at: [-8.8, 0.85, -1.6], turn: [0, 0.5, 0] });
+  log.add(
     tube(
       [
         [-3, 0, 0],
@@ -94,7 +95,7 @@ const wood = model => {
       [3.3, 0.5, 1],
     ],
   ])
-    all.add(tube(points, 0.13, 4, 5), '#c9b89f', { line: 1.6 });
+    log.add(tube(points, 0.13, 4, 5), '#c9b89f', { line: 1.6 });
 };
 
 const treasures = model => {
@@ -147,7 +148,7 @@ export const buildSael = () => {
     group = new THREE.Group();
   model.add(
     land(pairs([12.6, 0.62, 13.8, 0.4, 15, 0, 16.2, -1.3]), reach, 44),
-    (x, y) => (y > 0.4 ? '#f3dfae' : y > 0 ? '#e6cd96' : '#d8bf85'),
+    byHeight(above([0.4, 0], ['#f3dfae', '#e6cd96', '#d8bf85'])),
     { line: 2.2 },
   );
   model.add(

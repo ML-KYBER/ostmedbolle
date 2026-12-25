@@ -1,39 +1,43 @@
 import { THREE, ball } from '../kit.js';
-import { loft } from './forms.js';
+import { loft } from '../shared/loft.js';
+
+const rib = ({ length, beam, rim, deep, round = 0.72 }, along, options) => {
+  const { columns, scale, lift, reach } = options;
+  return Array.from({ length: columns + 1 }, (_, i) => {
+    const angle = (Math.PI * i) / columns,
+      cos = Math.cos(angle),
+      sin = Math.max(0, Math.sin(angle));
+    return [
+      beam(along) * Math.sign(cos) * Math.pow(Math.abs(cos), round) * scale,
+      rim(along) - deep(along) * Math.pow(sin, 0.8) * scale + lift * sin,
+      along * length * reach,
+    ];
+  });
+};
 
 export const shell = (
-  { length, beam, rim, deep, round = 0.72 },
+  profile,
   { rows = 18, columns = 10, scale = 1, lift = 0, inward = false, caps = false, reach = 1 } = {},
 ) =>
   loft(
-    Array.from({ length: rows + 1 }, (_, i) => {
-      const u = -1 + (2 * i) / rows;
-      return Array.from({ length: columns + 1 }, (_, j) => {
-        const angle = (Math.PI * j) / columns,
-          c = Math.cos(angle),
-          s = Math.max(0, Math.sin(angle));
-        return [
-          beam(u) * Math.sign(c) * Math.pow(Math.abs(c), round) * scale,
-          rim(u) - deep(u) * Math.pow(s, 0.8) * scale + lift * s,
-          u * length * reach,
-        ];
-      });
-    }),
+    Array.from({ length: rows + 1 }, (_, i) =>
+      rib(profile, -1 + (2 * i) / rows, { columns, scale, lift, reach }),
+    ),
     { closed: false, inward, caps },
   );
 
 export const band =
   ({ length, rim, deep }, tones) =>
   (x, y, z, nx, ny, nz) => {
-    const u = Math.min(1, Math.max(-1, z / length)),
-      share = (rim(u) - y) / deep(u);
+    const along = Math.min(1, Math.max(-1, z / length)),
+      share = (rim(along) - y) / deep(along);
     return tones(share, y, nz);
   };
 
 export const edgeOf = ({ length, beam, rim }) => {
   const at = turn => {
-      const u = -Math.cos(turn * Math.PI * 2);
-      return [(turn < 0.5 ? 1 : -1) * beam(u), rim(u), u * length];
+      const along = -Math.cos(turn * Math.PI * 2);
+      return [(turn < 0.5 ? 1 : -1) * beam(along), rim(along), along * length];
     },
     fine = 480,
     run = [0];
@@ -55,7 +59,7 @@ export const edgeOf = ({ length, beam, rim }) => {
       dx = after[0] - before[0],
       dz = after[2] - before[2],
       size = Math.hypot(dx, dz) || 1;
-    return { at: here, out: [dz / size, -dx / size], u: here[2] / length };
+    return { at: here, out: [dz / size, -dx / size], along: here[2] / length };
   };
 };
 
@@ -66,10 +70,10 @@ export const spread = (profile, { steps = 70, drips, thick = 0.08, inside = 0.09
       const part = i / steps,
         {
           at: [x, y, z],
-          out: [ox, oz],
-          u,
+          out: [outX, outZ],
+          along,
         } = edge(part),
-        fall = Math.min(drips(part), profile.deep(u) * 0.62),
+        fall = Math.min(drips(part), profile.deep(along) * 0.62),
         slack = Math.min(drips((part * 3 + 0.31) % 1), 0.16);
       return [
         [-0.1, -slack],
@@ -78,26 +82,26 @@ export const spread = (profile, { steps = 70, drips, thick = 0.08, inside = 0.09
         [0.07, thick * 0.6],
         [0.095, -fall * 0.4],
         [0.06, -fall],
-      ].map(([out, up]) => [x + ox * out, y + up, z + oz * out]);
+      ].map(([out, up]) => [x + outX * out, y + up, z + outZ * out]);
     }),
     { loop: true },
   );
 };
 
-export const hullSpot = ({ length, beam, rim, deep, round = 0.72 }, u, angle) => {
-  const point = (v, turn) => {
-      const c = Math.cos(turn),
-        s = Math.sin(turn);
+export const hullSpot = ({ length, beam, rim, deep, round = 0.72 }, along, angle) => {
+  const point = (where, turn) => {
+      const cos = Math.cos(turn),
+        sin = Math.sin(turn);
       return new THREE.Vector3(
-        beam(v) * Math.sign(c) * Math.pow(Math.abs(c), round),
-        rim(v) - deep(v) * Math.pow(s, 0.8),
-        v * length,
+        beam(where) * Math.sign(cos) * Math.pow(Math.abs(cos), round),
+        rim(where) - deep(where) * Math.pow(sin, 0.8),
+        where * length,
       );
     },
-    at = point(u, angle),
-    normal = point(u + 0.01, angle)
+    at = point(along, angle),
+    normal = point(along + 0.01, angle)
       .sub(at)
-      .cross(point(u, angle + 0.02).sub(at))
+      .cross(point(along, angle + 0.02).sub(at))
       .normalize();
   if (normal.x * at.x < 0) normal.negate();
   return { at: at.toArray(), normal };

@@ -1,8 +1,9 @@
 import { INK, THREE, ball, box, createModel, rod, shapeFrom, slab } from '../kit.js';
 import { halo, pairs, shineWhen, smoke, spar, within } from './shapes.js';
 import { barrel, bollard, crate } from './props.js';
-import { boathouse, noticeBoard, shipWindows, steamer } from './havn-huse.js';
-import { purchases } from './havn-koeb.js';
+import { boathouse, noticeBoard } from './havn-houses.js';
+import { purchases } from './havn-purchases.js';
+import { shipWindows, steamer } from './havn-steamer.js';
 import { skyline, townLights } from './skyline.js';
 
 const DECK = 2;
@@ -32,13 +33,15 @@ const crane = model => {
   for (const z of [-0.9, 0.9]) {
     for (const [low, high] of legs)
       model.add(spar([low, DECK, z], [high, 8.7, z * 0.75], 0.17, 0.14, 5), '#ff632c', { line: 2 });
-    for (const [a, b, c, d] of [
+    for (const [fromX, fromY, toX, toY] of [
       [17.5, 3.8, 18.75, 5.8],
       [17.7, 5.8, 18.55, 7.8],
       [17.5, 3.8, 18.85, 3.8],
       [17.75, 5.8, 18.65, 5.8],
     ])
-      model.add(spar([a, b, z * 0.92], [c, d, z * 0.84], 0.08, 0.08, 4), '#ff632c', { line: 1.4 });
+      model.add(spar([fromX, fromY, z * 0.92], [toX, toY, z * 0.84], 0.08, 0.08, 4), '#ff632c', {
+        line: 1.4,
+      });
   }
   model.add(box(2.16, 1.3, 1.9), '#ffb43f', { at: [18.2, 9.2, 0], line: 2.4 });
   model.add(box(0.8, 0.6, 2), '#cfeafa', { at: [17.7, 9.35, 0], line: 1.6 });
@@ -53,19 +56,23 @@ const crane = model => {
 };
 
 const cat = (model, at) => {
-  const all = within(model, { at, turn: [0, 0.25, 0] });
-  barrel(all, { scale: 1.45 });
-  all.add(ball(0.46, 9, 7), '#ffb43f', { at: [0, 1.85, 0.05], scale: [1, 0.85, 0.9], line: 1.8 });
+  const barrelTop = within(model, { at, turn: [0, 0.25, 0] });
+  barrel(barrelTop, { scale: 1.45 });
+  barrelTop.add(ball(0.46, 9, 7), '#ffb43f', {
+    at: [0, 1.85, 0.05],
+    scale: [1, 0.85, 0.9],
+    line: 1.8,
+  });
   for (const side of [-1, 1]) {
-    all.add(rod(0.01, 0.17, 0.34, 4), '#ffb43f', {
+    barrelTop.add(rod(0.01, 0.17, 0.34, 4), '#ffb43f', {
       at: [side * 0.27, 2.24, 0.05],
       turn: [0, 0, -side * 0.25],
       line: 1.6,
     });
-    all.add(ball(0.055, 5, 4), INK, { at: [side * 0.16, 1.92, 0.44], line: 0 });
-    all.add(ball(0.12, 6, 4), '#fff9ee', { at: [side * 0.32, 1.7, 0.4], line: 1.4 });
+    barrelTop.add(ball(0.055, 5, 4), INK, { at: [side * 0.16, 1.92, 0.44], line: 0 });
+    barrelTop.add(ball(0.12, 6, 4), '#fff9ee', { at: [side * 0.32, 1.7, 0.4], line: 1.4 });
   }
-  all.add(ball(0.05, 4, 3), '#ff7f9a', { at: [0, 1.82, 0.47], line: 0 });
+  barrelTop.add(ball(0.05, 4, 3), '#ff7f9a', { at: [0, 1.82, 0.47], line: 0 });
 };
 
 export const buildHavn = () => {

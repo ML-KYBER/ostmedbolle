@@ -1,17 +1,13 @@
 import { INK, THREE, ball, createModel, lathe, shapeFrom, slab, tube } from '../kit.js';
 import { fingers, land, pairs } from './shapes.js';
 
-const MOODS = {
-  vred: { tilt: 0.62, lift: -0.42, lid: 0.5, pupil: 0.56, wet: 0.5, tremble: 0.02, mouth: 0 },
-  forskraekket: { tilt: -0.3, lift: 0.5, lid: 0, pupil: 0.55, wet: 1, tremble: 0.07, mouth: 1 },
-  trist: { tilt: -0.5, lift: 0.12, lid: 0.3, pupil: 1.18, wet: 1.5, tremble: 0.015, mouth: 2 },
-  glad: { tilt: -0.14, lift: 0.4, lid: 0.04, pupil: 1.22, wet: 1.4, tremble: 0, mouth: 3 },
-};
-const EYE = { x: 1.08, y: 3.05, z: 1.78, size: 0.98 };
+export const EYE = { x: 1.08, y: 3.05, z: 1.78, size: 0.98 };
 
-const face = () => {
-  const model = createModel(),
-    wobble = angle => 1 + 0.05 * Math.sin(angle * 3 + 1) + 0.03 * Math.sin(angle * 7);
+const wobble = angle => 1 + 0.05 * Math.sin(angle * 3 + 1) + 0.03 * Math.sin(angle * 7);
+const drip = angle =>
+  2 * fingers(angle, 6, 0.4) * (1 - 0.8 * Math.pow(Math.max(0, Math.sin(angle)), 3));
+
+const addDome = model => {
   model.add(
     land(
       pairs([0.5, 4.95, 1.5, 4.55, 2.2, 3.7, 2.42, 2.6, 2.5, 1.5, 2.8, 0.7, 3.5, 0.15, 4.1, -0.7]),
@@ -21,6 +17,9 @@ const face = () => {
     '#ffb43f',
     { line: 2.8 },
   );
+};
+
+const addGlaze = model => {
   model.add(
     land(
       [
@@ -28,18 +27,8 @@ const face = () => {
         [1.2, 4.92],
         [1.9, 4.42],
         [2.36, 3.7],
-        [
-          angle => 2.5 + 0.12 * fingers(angle, 6, 0.4),
-          angle =>
-            3.25 -
-            2 * fingers(angle, 6, 0.4) * (1 - 0.8 * Math.pow(Math.max(0, Math.sin(angle)), 3)),
-        ],
-        [
-          2.2,
-          angle =>
-            3.3 -
-            2 * fingers(angle, 6, 0.4) * (1 - 0.8 * Math.pow(Math.max(0, Math.sin(angle)), 3)),
-        ],
+        [angle => 2.5 + 0.12 * fingers(angle, 6, 0.4), angle => 3.25 - drip(angle)],
+        [2.2, angle => 3.3 - drip(angle)],
       ],
       wobble,
       46,
@@ -47,6 +36,9 @@ const face = () => {
     '#ffd27a',
     { line: 2.2 },
   );
+};
+
+const addSkirt = model => {
   model.add(
     land(
       [
@@ -60,6 +52,9 @@ const face = () => {
     '#ffc55c',
     { line: 2 },
   );
+};
+
+const addHoles = model => {
   for (const [angle, y, size] of [
     [0.12, 2.2, 0.42],
     [-0.42, 3.1, 0.3],
@@ -77,6 +72,9 @@ const face = () => {
       line: 1.8,
     });
   }
+};
+
+const addEyeballs = model => {
   for (const side of [-1, 1]) {
     model.add(ball(EYE.size, 13, 9), '#fffdf6', { at: [side * EYE.x, EYE.y, EYE.z], line: 2.4 });
     model.add(ball(0.4, 9, 5).scale(1, 0.62, 0.2), '#ff8a5c', {
@@ -85,10 +83,19 @@ const face = () => {
       line: 0,
     });
   }
+};
+
+export const face = () => {
+  const model = createModel();
+  addDome(model);
+  addGlaze(model);
+  addSkirt(model);
+  addHoles(model);
+  addEyeballs(model);
   return model.build();
 };
 
-const pupil = () =>
+export const pupil = () =>
   createModel()
     .add(ball(0.52, 13, 8).scale(1, 1.08, 0.26), INK, { line: 0 })
     .add(ball(0.19, 8, 5).scale(1, 1, 0.3), '#ffffff', {
@@ -103,12 +110,12 @@ const pupil = () =>
     })
     .build();
 
-const lid = () => {
+export const lid = () => {
   const cap = new THREE.SphereGeometry(EYE.size * 1.06, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2);
   return createModel().add(cap, '#ffc55c', { line: 2 }).build();
 };
 
-const brow = side =>
+export const brow = side =>
   createModel()
     .add(
       tube(
@@ -127,7 +134,7 @@ const brow = side =>
     )
     .build();
 
-const mouths = () => [
+const frown = () =>
   createModel()
     .add(
       slab(
@@ -148,10 +155,14 @@ const mouths = () => [
     .add(slab(shapeFrom(pairs([0.36, 0.18, 0.62, 0.1, 0.46, -0.22])), 0.36), '#fff9ee', {
       line: 1.4,
     })
-    .build(),
+    .build();
+
+const gasp = () =>
   createModel()
     .add(ball(0.3, 11, 6).scale(1, 1.25, 0.4), '#6b2a14', { line: 2.4 })
-    .build(),
+    .build();
+
+const pout = () =>
   createModel()
     .add(
       tube(
@@ -183,7 +194,9 @@ const mouths = () => [
       '#dd8a25',
       { line: 0 },
     )
-    .build(),
+    .build();
+
+const grin = () =>
   createModel()
     .add(
       slab(
@@ -199,90 +212,13 @@ const mouths = () => [
       { line: 2.2 },
     )
     .add(ball(0.32, 9, 5).scale(1, 0.6, 0.6), '#ff7f6a', { at: [0, -0.34, 0.06], line: 0 })
-    .build(),
-];
+    .build();
 
-const drop = () =>
+export const mouths = () => [frown(), gasp(), pout(), grin()];
+
+export const drop = () =>
   createModel()
     .add(lathe(pairs([0, -0.2, 0.17, -0.12, 0.2, 0.02, 0.09, 0.26, 0, 0.42]), 8), '#a8def8', {
       line: 1.8,
     })
     .build();
-
-export const buildHead = () => {
-  const group = new THREE.Group(),
-    body = new THREE.Group(),
-    looks = mouths(),
-    eyes = [-1, 1].map(side => {
-      const hinge = new THREE.Group(),
-        dot = pupil(),
-        cover = lid(),
-        arch = brow(side),
-        tear = drop();
-      hinge.position.set(side * EYE.x, EYE.y, EYE.z);
-      hinge.add(dot, cover);
-      body.add(hinge, arch, tear);
-      return { side, hinge, dot, cover, arch, tear };
-    }),
-    now = { ...MOODS.vred };
-  body.add(face(), ...looks);
-  for (const mouth of looks) {
-    mouth.position.set(0, 1.42, 2.62);
-    mouth.rotation.x = -0.1;
-  }
-  group.add(body);
-  let up = 0,
-    goal = MOODS.vred,
-    fresh = true;
-
-  return {
-    group,
-    set(rise, mood = 'vred') {
-      up = rise;
-      goal = MOODS[mood] || MOODS.vred;
-    },
-    update(t, dt) {
-      group.visible = up > 0.005;
-      if (!group.visible) {
-        fresh = true;
-        return;
-      }
-      const ease = fresh ? 1 : Math.min(1, (dt || 0.016) * 7),
-        sad = goal === MOODS.trist,
-        glad = goal === MOODS.glad;
-      fresh = false;
-      now.tilt += (goal.tilt - now.tilt) * ease;
-      now.lift += (goal.lift - now.lift) * ease;
-      now.lid += (goal.lid - now.lid) * ease;
-      now.pupil += (goal.pupil - now.pupil) * ease;
-      now.tremble += (goal.tremble - now.tremble) * ease;
-      const breath = Math.sin(t * 1.5);
-      group.position.y = -6.4 * (1 - up) + 0.1 * breath * up;
-      body.position.x = now.tremble * Math.sin(t * 31);
-      body.rotation.z = (glad ? 0.09 : 0.035) * Math.sin(t * (glad ? 3 : 0.9));
-      body.rotation.x = sad ? 0.07 : 0;
-      body.scale.set(1 + 0.012 * breath, 1 - 0.014 * breath, 1 + 0.012 * breath);
-      const blink = t % 4.3 < 0.13 && goal !== MOODS.forskraekket ? 1 : 0,
-        gaze = sad ? -0.2 : 0.02,
-        aside = 0.12 * Math.sin(t * 0.7);
-      for (let i = 0; i < 2; i++) {
-        const { side, dot, cover, arch, tear } = eyes[i];
-        dot.position.set(-side * 0.17 + aside, gaze, 0.93 - 0.35 * gaze * gaze);
-        dot.rotation.set(-gaze, -side * 0.17 + aside, 0);
-        dot.scale.set(now.pupil, now.pupil, 1);
-        cover.rotation.set(-0.72 + 1.5 * Math.max(now.lid, blink), 0, side * now.tilt * 0.45);
-        arch.position.set(side * (EYE.x + 0.04), EYE.y + 1.06 + now.lift * 0.5, EYE.z + 0.52);
-        arch.rotation.set(-0.35, 0, side * now.tilt);
-        tear.visible = sad;
-        if (sad) {
-          const fall = (t * 0.42 + i * 0.47) % 1;
-          tear.position.set(side * (1.35 + 0.35 * fall), 2.15 - 2 * fall * fall, 2.52 + 0.5 * fall);
-          tear.scale.setScalar(Math.min(1, fall * 5) * 1.15);
-        }
-      }
-      for (let i = 0; i < looks.length; i++) looks[i].visible = i === goal.mouth;
-      looks[1].scale.setScalar(1 + 0.1 * Math.sin(t * 13));
-      looks[0].scale.set(1.3, 1.45 + 0.16 * Math.sin(t * 2.6), 1.2);
-    },
-  };
-};

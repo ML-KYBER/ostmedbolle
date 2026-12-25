@@ -1,13 +1,14 @@
 import { THREE, box, rod } from '../kit.js';
-import { patch, stick } from './forms.js';
+import { patch, stick } from '../shared/loft.js';
 import { band, scatter, seed, shell, spread } from './hull.js';
 
 const profile = {
   length: 1.72,
   round: 0.42,
-  beam: u => 0.82 * (1 - Math.pow(Math.abs(u), u < 0 ? 3 : 7) * (u < 0 ? 0.62 : 0.16)),
-  rim: u => 0.66 + (u < 0 ? 0.2 : 0.05) * u * u,
-  deep: u => 1.02 - (u < 0 ? 0.42 : 0.2) * Math.pow(Math.abs(u), 3),
+  beam: along =>
+    0.82 * (1 - Math.pow(Math.abs(along), along < 0 ? 3 : 7) * (along < 0 ? 0.62 : 0.16)),
+  rim: along => 0.66 + (along < 0 ? 0.2 : 0.05) * along * along,
+  deep: along => 1.02 - (along < 0 ? 0.42 : 0.2) * Math.pow(Math.abs(along), 3),
 };
 
 const drips = part => 0.07 + 0.14 * Math.pow(Math.max(0, Math.sin(part * Math.PI * 10 + 1.2)), 3);
@@ -16,14 +17,10 @@ const crisp = '#cf9a58';
 
 const house = model => {
   const at = [0.2, 0, -0.12];
-  model.add(
-    box(0.72, 0.74, 0.46),
-    (x, y, z, nx, ny, nz) => (Math.abs(nx) > 0.5 ? '#b98042' : crisp),
-    {
-      at: [at[0], 0.6, at[2]],
-      line: 1.8,
-    },
-  );
+  model.add(box(0.72, 0.74, 0.46), (x, y, z, nx) => (Math.abs(nx) > 0.5 ? '#b98042' : crisp), {
+    at: [at[0], 0.6, at[2]],
+    line: 1.8,
+  });
   for (const y of [0.42, 0.56, 0.7, 0.84])
     for (const x of [-0.27, -0.14, 0, 0.14, 0.27])
       if (y < 0.5 || Math.abs(x) > 0.2)

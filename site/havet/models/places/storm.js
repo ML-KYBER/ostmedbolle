@@ -11,6 +11,7 @@ import {
   shapeFrom,
   slab,
 } from '../kit.js';
+import { above, byHeight } from '../shared/tones.js';
 import { TAU, alive, facet, halo, pairs, shineWhen, spar, spike, within } from './shapes.js';
 
 const BASE = '#38314a',
@@ -28,7 +29,10 @@ const TEETH = [
   [-3.3, 11, 2.1, 3.8, 0.7],
 ];
 
-const paint = (x, y, z, nx, ny) => (ny > 0.42 ? EDGE : nx < -0.15 ? SIDE : BASE);
+const paint = (x, y, z, nx, ny) => {
+  if (ny > 0.42) return EDGE;
+  return nx < -0.15 ? SIDE : BASE;
+};
 
 const teeth = model => {
   TEETH.forEach(([angle, far, radius, height, lean], i) => {
@@ -94,7 +98,7 @@ const bell = () => {
   const model = createModel();
   model.add(
     lathe(pairs([0, -1, 0.9, -0.8, 1.25, 0, 1.1, 0.45, 0.35, 0.62, 0, 0.62]), 14),
-    (x, y) => (y > 0.5 ? '#8f341f' : y > 0 ? '#d14e32' : '#a93a24'),
+    byHeight(above([0.5, 0], ['#8f341f', '#d14e32', '#a93a24'])),
     { line: 2.2 },
   );
   for (let i = 0; i < 4; i++) {
@@ -127,11 +131,11 @@ const bell = () => {
 };
 
 const puff = (model, x, y, z, size) =>
-  model.add(
-    ball(1, 13, 8),
-    (px, py) => (py > 0.3 ? '#ffffff' : py > -0.3 ? '#dddceb' : '#b9b6d2'),
-    { at: [x, y, z], scale: [size * 1.15, size * 0.78, size * 0.9], line: 3 },
-  );
+  model.add(ball(1, 13, 8), byHeight(above([0.3, -0.3], ['#ffffff', '#dddceb', '#b9b6d2'])), {
+    at: [x, y, z],
+    scale: [size * 1.15, size * 0.78, size * 0.9],
+    line: 3,
+  });
 
 const cloud = () => {
   const model = createModel();

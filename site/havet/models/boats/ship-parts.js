@@ -1,13 +1,13 @@
-import { THREE, INK, box, rod } from '../kit.js';
-import { patch, sheet } from './forms.js';
-import { shapeFrom } from '../kit.js';
+import { THREE, INK, box, rod, shapeFrom } from '../kit.js';
+import { patch } from '../shared/loft.js';
+import { sheet } from '../shared/sheet.js';
 
 export const deckPlate = ({ length, beam }, height, tone, model) => {
   const stops = Array.from({ length: 9 }, (_, i) => (-1 + i / 4) * 0.95),
     shape = sheet(
       shapeFrom([
-        ...stops.map(u => [beam(u) * 0.92, -u * length]),
-        ...stops.toReversed().map(u => [-beam(u) * 0.92, -u * length]),
+        ...stops.map(along => [beam(along) * 0.92, -along * length]),
+        ...stops.toReversed().map(along => [-beam(along) * 0.92, -along * length]),
       ]),
       { depth: 0.08 },
     );
@@ -15,7 +15,7 @@ export const deckPlate = ({ length, beam }, height, tone, model) => {
   model.add(shape, tone, { at: [0, height, 0], line: 1.6 });
 };
 
-export const porthole = (model, x, y, z, size = 0.16, side = 1) =>
+export const porthole = (model, [x, y, z], size = 0.16, side = 1) =>
   model
     .add(patch(size * 1.35, 10), '#97a1b6', {
       at: [x, y, z],
@@ -29,9 +29,9 @@ export const porthole = (model, x, y, z, size = 0.16, side = 1) =>
       lamp: true,
     });
 
-export const pane = (model, x, y, z, wide, tall, turn = 0) =>
+export const pane = (model, at, [wide, tall], turn = 0) =>
   model.add(box(wide, tall, 0.04), '#ffe9a8', {
-    at: [x, y, z],
+    at,
     turn: [0, turn, 0],
     line: 1.4,
     lamp: true,
@@ -65,15 +65,19 @@ export const buoyRing = (model, at, turn, size = 0.26) =>
 export const railing = (model, { length, beam }, from, to, height, posts = 6) => {
   for (const side of [-1, 1])
     for (let i = 0; i < posts; i++) {
-      const at = z => side * beam(z / length) * 0.93,
+      const sideAt = z => side * beam(z / length) * 0.93,
         z = from + ((to - from) * i) / (posts - 1),
         next = from + ((to - from) * (i + 1)) / (posts - 1);
-      model.add(rod(0.025, 0.025, 0.5, 4), INK, { at: [at(z), height + 0.25, z], line: 0 });
+      model.add(rod(0.025, 0.025, 0.5, 4), INK, { at: [sideAt(z), height + 0.25, z], line: 0 });
       if (i < posts - 1)
-        model.add(box(0.04, 0.04, Math.hypot(next - z, at(next) - at(z)) + 0.04), '#fff9ee', {
-          at: [(at(z) + at(next)) / 2, height + 0.5, (z + next) / 2],
-          turn: [0, Math.atan2(at(next) - at(z), next - z), 0],
-          line: 1.2,
-        });
+        model.add(
+          box(0.04, 0.04, Math.hypot(next - z, sideAt(next) - sideAt(z)) + 0.04),
+          '#fff9ee',
+          {
+            at: [(sideAt(z) + sideAt(next)) / 2, height + 0.5, (z + next) / 2],
+            turn: [0, Math.atan2(sideAt(next) - sideAt(z), next - z), 0],
+            line: 1.2,
+          },
+        );
     }
 };

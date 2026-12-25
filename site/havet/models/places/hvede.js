@@ -1,9 +1,14 @@
 import { THREE, createModel, rod, slab } from '../kit.js';
 import { alive, halo, land, pairs, shineWhen, within } from './shapes.js';
 import { arch, jetty, lantern, pane, sack } from './props.js';
-import { MILL, HILL, groundAt, mill, wings, yard, kite } from './hvede-gaard.js';
+import { MILL, HILL, groundAt, mill, wings, yard, kite } from './hvede-farm.js';
 
 const reach = angle => 1 + 0.07 * Math.sin(angle * 2 + 1.2) + 0.04 * Math.sin(angle * 5);
+const pathHeight = z => {
+  if (z < 19) return Math.max(1.98, groundAt(z) + 0.1);
+  return z < 22.4 ? 2 : 1.05;
+};
+
 const path = () => {
   const position = [],
     index = [];
@@ -11,7 +16,7 @@ const path = () => {
     const z = 1 + i * 1.15,
       x = 1.6 * Math.cos(z * 0.13) + 0.3 * Math.sin(z * 0.9),
       half = 1.05 + 0.2 * Math.sin(z * 1.7),
-      y = z < 19 ? Math.max(1.98, groundAt(z) + 0.1) : z < 22.4 ? 2 : 1.05;
+      y = pathHeight(z);
     position.push(x - half, y, z, x + half, y, z);
     if (i < 20) index.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
   }
@@ -39,7 +44,7 @@ const ground = model => {
       reach,
       42,
     ),
-    (x, y, z, nx, ny) => (y > 1.3 ? '#8fcf9a' : '#5fa873'),
+    (x, y) => (y > 1.3 ? '#8fcf9a' : '#5fa873'),
     { line: 2.2 },
   );
   model.add(land(HILL.slice(1), undefined, 36), (x, y) => (y > 3 ? '#e9b545' : '#dca53a'), {
@@ -48,8 +53,16 @@ const ground = model => {
   model.add(path(), '#f3dfae', { line: 0 });
 };
 
+const earsIn = (radius, from, to) => Math.round(((to - from) * radius) / 0.76);
+
+const straw = (radius, from, to) => (x, y, z) => {
+  if (y - groundAt(radius) > 0.95) return '#ffd667';
+  const ear = ((Math.atan2(z, x) - from) * earsIn(radius, from, to)) / (to - from);
+  return Math.floor(ear + 200) % 2 ? '#f0b93c' : '#e0a02e';
+};
+
 const row = (radius, from, to) => {
-  const count = Math.round(((to - from) * radius) / 0.76),
+  const count = earsIn(radius, from, to),
     position = [],
     index = [];
   for (let i = 0; i <= count; i++) {
@@ -91,20 +104,7 @@ const wheat = () => {
     [17.8, [0.05, 1.47, 1.72, 3.1]],
   ])
     for (const [from, to] of pairs(spans))
-      model.add(
-        row(radius, from, to),
-        (x, y, z) =>
-          y - groundAt(radius) > 0.95
-            ? '#ffd667'
-            : Math.floor(
-                  ((Math.atan2(z, x) - from) * Math.round(((to - from) * radius) / 0.76)) /
-                    (to - from) +
-                    200,
-                ) % 2
-              ? '#f0b93c'
-              : '#e0a02e',
-        { line: 1.8 },
-      );
+      model.add(row(radius, from, to), straw(radius, from, to), { line: 1.8 });
   return model.build();
 };
 

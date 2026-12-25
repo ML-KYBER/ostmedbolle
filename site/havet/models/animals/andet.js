@@ -1,7 +1,7 @@
 import { THREE, INK, ball, createModel } from '../kit.js';
-import { body, stick } from '../boats/forms.js';
+import { body, stick } from '../shared/loft.js';
 import { eyes } from './limbs.js';
-import { createPoses } from './spine.js';
+import { createPoses } from './poses.js';
 
 const GINGER = '#d98a3d';
 const WHITE = '#fff6e4';
@@ -39,7 +39,7 @@ const buildPig = () => {
     form.shape,
     (x, y, z) => {
       const turn = form.slope(x, y, z);
-      if (z < -0.19) return turn > 1.05 || z < -0.5 ? WHITE : turn < -0.52 ? WHITE : GINGER;
+      if (z < -0.19) return turn > 1.05 || z < -0.5 || turn < -0.52 ? WHITE : GINGER;
       return z < 0.1 ? WHITE : BROWN;
     },
     { line: 2 },

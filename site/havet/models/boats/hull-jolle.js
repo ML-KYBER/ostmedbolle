@@ -1,11 +1,13 @@
-import { patch, stick } from './forms.js';
+import { patch, stick } from '../shared/loft.js';
+import { tiers } from '../shared/tones.js';
 import { band, edgeOf, scatter, seed, shell, spread } from './hull.js';
 
 const profile = {
   length: 1.75,
-  beam: u => 0.8 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), u < 0 ? 2.2 : 3.6)), 0.6),
-  rim: u => 0.52 + 0.14 * u * u + (u < 0 ? 0.2 * u * u : 0),
-  deep: u => 0.86 * Math.pow(1 - (u < 0 ? 0.94 : 0.72) * Math.pow(Math.abs(u), 4), 0.5),
+  beam: along =>
+    0.8 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(along), along < 0 ? 2.2 : 3.6)), 0.6),
+  rim: along => 0.52 + 0.14 * along * along + (along < 0 ? 0.2 * along * along : 0),
+  deep: along => 0.86 * Math.pow(1 - (along < 0 ? 0.94 : 0.72) * Math.pow(Math.abs(along), 4), 0.5),
 };
 
 const runs = [
@@ -26,6 +28,8 @@ const runs = [
 const drips = part =>
   runs.reduce((sum, [at, fall]) => sum + fall * Math.exp(-(((part - at) / 0.021) ** 4)), 0.08);
 
+const crust = tiers([0.4, 0.85], ['#eaa552', '#d98a3d', '#b9692b']);
+
 export const jolle = {
   profile,
   spots: {
@@ -39,11 +43,7 @@ export const jolle = {
   build(model) {
     const edge = edgeOf(profile);
     model
-      .add(
-        shell(profile),
-        band(profile, share => (share < 0.4 ? '#eaa552' : share < 0.85 ? '#d98a3d' : '#b9692b')),
-        { line: 2.4 },
-      )
+      .add(shell(profile), band(profile, crust), { line: 2.4 })
       .add(
         shell(profile, {
           rows: 12,

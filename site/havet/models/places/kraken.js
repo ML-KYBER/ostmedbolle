@@ -1,6 +1,6 @@
 import { THREE } from '../kit.js';
 import { buildArm } from './kraken-arm.js';
-import { buildHead } from './kraken-hoved.js';
+import { buildHead } from './kraken-head.js';
 
 export const buildKraken = () => {
   const group = new THREE.Group(),

@@ -1,4 +1,5 @@
 import { box, rod } from '../kit.js';
+import { tiers } from '../shared/tones.js';
 import { band, shell } from './hull.js';
 import { buoyRing, cheeseWheel, deckPlate, mast, pane, porthole, railing } from './ship-parts.js';
 
@@ -10,6 +11,8 @@ const profile = {
   deep: u => 2 - (u < 0 ? 0.4 : 0.2) * u * u,
 };
 
+const paint = tiers([0.4, 0.654], ['#fff9ee', '#ff632c', '#4a3d60']);
+
 export const faerge = {
   length: 9,
   flag: [0, 2.2, 4.3],
@@ -17,11 +20,7 @@ export const faerge = {
   funnel: [0, 5, 2.4],
   build(model) {
     model
-      .add(
-        shell(profile, { rows: 16, caps: true }),
-        band(profile, share => (share < 0.4 ? '#fff9ee' : share < 0.654 ? '#ff632c' : '#4a3d60')),
-        { line: 2.6 },
-      )
+      .add(shell(profile, { rows: 16, caps: true }), band(profile, paint), { line: 2.6 })
       .add(
         shell(profile, { rows: 12, columns: 8, scale: 0.95, inward: true, reach: 0.97 }),
         '#e6d6bd',
@@ -43,12 +42,12 @@ export const faerge = {
         turn: [0.12, 0, 0],
         line: 2,
       });
-    pane(model, -0.42, 2.82, 1.29, 0.6, 0.4);
-    pane(model, 0.42, 2.82, 1.29, 0.6, 0.4);
+    pane(model, [-0.42, 2.82, 1.29], [0.6, 0.4]);
+    pane(model, [0.42, 2.82, 1.29], [0.6, 0.4]);
     for (const side of [-1, 1]) {
-      pane(model, side * 0.86, 2.82, 1.9, 0.7, 0.4, Math.PI / 2);
-      for (const z of [1.6, 2.3, 3]) pane(model, side * 1.16, 1.75, z, 0.42, 0.42, Math.PI / 2);
-      for (const z of [-0.9, 0.1]) porthole(model, side * 1.615, 0.93, z, 0.12, side);
+      pane(model, [side * 0.86, 2.82, 1.9], [0.7, 0.4], Math.PI / 2);
+      for (const z of [1.6, 2.3, 3]) pane(model, [side * 1.16, 1.75, z], [0.42, 0.42], Math.PI / 2);
+      for (const z of [-0.9, 0.1]) porthole(model, [side * 1.615, 0.93, z], 0.12, side);
       buoyRing(model, [side * 1.2, 1.85, 1.95], [0, Math.PI / 2, 0], 0.2);
     }
     cheeseWheel(model, [-0.7, 1.3, 0.3], [0, 0, 0]);

@@ -1,5 +1,6 @@
 import { THREE, INK, ball, shapeFrom } from '../kit.js';
-import { sheet, stick } from '../boats/forms.js';
+import { stick } from '../shared/loft.js';
+import { sheet } from '../shared/sheet.js';
 
 export const fin = (points, depth = 0.05, options = {}) => {
   const shape = sheet(shapeFrom(points), { depth, ...options });

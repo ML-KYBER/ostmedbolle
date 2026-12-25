@@ -1,5 +1,5 @@
 import { THREE, INK, ball } from '../kit.js';
-import { stick } from '../boats/forms.js';
+import { stick } from '../shared/loft.js';
 
 export const cone = (radius, length, sides = 7) => {
   const shape = new THREE.ConeGeometry(radius, length, sides);
@@ -8,7 +8,7 @@ export const cone = (radius, length, sides = 7) => {
   return shape;
 };
 
-export const birdEyes = (model, form, z, angle, size, tone = INK, pupil = 0) => {
+export const birdEyes = (model, form, { z, angle, size, tone = INK, pupil = 0 }) => {
   for (const turn of [angle, Math.PI - angle]) {
     const at = form.point(z, turn),
       normal = form.normal(z, turn),

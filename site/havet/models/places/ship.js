@@ -3,6 +3,53 @@ import { THREE } from '../kit.js';
 const LEVELS = [0, 0.12, 0.2, 0.5, 0.8, 1];
 const sheerAt = (u, sheer) => sheer * Math.pow(Math.abs(2 * u - 1), 2.2);
 
+const beamAt = (share, beam) =>
+  (beam / 2) * Math.pow(1 - Math.pow(Math.abs(2 * share - 1), share > 0.5 ? 2.4 : 4), 0.7) + 0.05;
+
+const planks = ({ length, beam, depth, sheer, rake, rows, levels, inset }) => {
+  const position = [],
+    lows = [...levels, ...levels.slice(0, -1).reverse()],
+    keel = levels.length - 1;
+  for (let i = 0; i <= rows; i++) {
+    const share = i / rows,
+      ends = Math.pow(Math.abs(2 * share - 1), 2),
+      top = sheerAt(share, sheer);
+    lows.forEach((low, j) => {
+      const side = Math.sign(keel - j);
+      position.push(
+        (share - 0.5) * length * inset + (share > 0.5 ? 1 : -0.35) * rake * (1 - low) * ends,
+        top - depth * low * inset,
+        side * Math.pow(1 - Math.pow(low, 2.6), 0.42) * beamAt(share, beam) * inset,
+      );
+    });
+  }
+  return position;
+};
+
+const skin = (rows, columns, { hole, inside }) => {
+  const index = [];
+  for (let i = 0; i < rows; i++)
+    for (let j = 0; j < columns; j++) {
+      if (hole?.(i, j)) continue;
+      const a = i * (columns + 1) + j,
+        b = (i + 1) * (columns + 1) + j;
+      if (inside) index.push(a, b, a + 1, b, b + 1, a + 1);
+      else index.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  return index;
+};
+
+const addGunwales = (position, index, rows, columns) => {
+  for (let i = 0; i <= rows; i++) {
+    const next = position.length / 3;
+    for (const j of [0, columns]) {
+      const from = (i * (columns + 1) + j) * 3;
+      position.push(...position.slice(from, from + 3));
+    }
+    if (i < rows) index.push(next, next + 2, next + 1, next + 1, next + 2, next + 3);
+  }
+};
+
 export const hull = ({
   length,
   beam,
@@ -15,42 +62,10 @@ export const hull = ({
   inside = false,
   inset = 1,
 }) => {
-  const position = [],
-    index = [],
-    lows = [...levels, ...levels.slice(0, -1).reverse()],
-    columns = lows.length - 1,
-    keel = levels.length - 1,
-    wide = u =>
-      (beam / 2) * Math.pow(1 - Math.pow(Math.abs(2 * u - 1), u > 0.5 ? 2.4 : 4), 0.7) + 0.05;
-  for (let i = 0; i <= rows; i++) {
-    const u = i / rows,
-      ends = Math.pow(Math.abs(2 * u - 1), 2),
-      top = sheerAt(u, sheer);
-    lows.forEach((low, j) => {
-      const side = j === keel ? 0 : j < keel ? 1 : -1;
-      position.push(
-        (u - 0.5) * length * inset + (u > 0.5 ? 1 : -0.35) * rake * (1 - low) * ends,
-        top - depth * low * inset,
-        side * Math.pow(1 - Math.pow(low, 2.6), 0.42) * wide(u) * inset,
-      );
-    });
-  }
-  const at = (i, j) => i * (columns + 1) + j;
-  for (let i = 0; i < rows; i++)
-    for (let j = 0; j < columns; j++) {
-      if (hole?.(i, j)) continue;
-      const a = at(i, j),
-        b = at(i + 1, j);
-      if (inside) index.push(a, b, a + 1, b, b + 1, a + 1);
-      else index.push(a, a + 1, b, b, a + 1, b + 1);
-    }
-  if (!inside)
-    for (let i = 0; i <= rows; i++) {
-      const next = position.length / 3;
-      for (const j of [0, columns])
-        position.push(...position.slice(at(i, j) * 3, at(i, j) * 3 + 3));
-      if (i < rows) index.push(next, next + 2, next + 1, next + 1, next + 2, next + 3);
-    }
+  const columns = 2 * levels.length - 2,
+    position = planks({ length, beam, depth, sheer, rake, rows, levels, inset }),
+    index = skin(rows, columns, { hole, inside });
+  if (!inside) addGunwales(position, index, rows, columns);
   const body = new THREE.BufferGeometry();
   body.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
   body.setIndex(index);

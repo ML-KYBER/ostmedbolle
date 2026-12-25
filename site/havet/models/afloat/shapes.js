@@ -1,9 +1,8 @@
-import { THREE, INK, ball, box, lathe, rod, shapeFrom, tube } from '../kit.js';
-import { body, sheet } from '../boats/forms.js';
+import { THREE, INK, ball, box, lathe, rod, tube } from '../kit.js';
+import { body } from '../shared/loft.js';
+import { cutout, sheet } from '../shared/sheet.js';
 import { buoys } from './buoys.js';
 import { addSack } from './sack.js';
-
-const pin = (points, depth = 0.04) => sheet(shapeFrom(points), { depth });
 
 const wedge = (() => {
   const shape = new THREE.Shape();
@@ -13,6 +12,11 @@ const wedge = (() => {
   shape.lineTo(-0.42, 0);
   return shape;
 })();
+
+const cheeseTone = (x, y, z, nx, ny) => {
+  if (ny > 0.6) return '#ffd27a';
+  return nx > 0.6 ? '#dd8a25' : '#ffb43f';
+};
 
 export const shapes = {
   ...buoys,
@@ -52,15 +56,11 @@ export const shapes = {
   skive(model) {
     const slice = sheet(wedge, { depth: 0.26, curve: 4 });
     slice.rotateX(-Math.PI / 2);
-    model.add(
-      slice,
-      (x, y, z, nx, ny) => (ny > 0.6 ? '#ffd27a' : nx > 0.6 ? '#dd8a25' : '#ffb43f'),
-      {
-        at: [0, 0.1, 0],
-        turn: [0.16, 0, 0.12],
-        line: 2,
-      },
-    );
+    model.add(slice, cheeseTone, {
+      at: [0, 0.1, 0],
+      turn: [0.16, 0, 0.12],
+      line: 2,
+    });
     for (const [x, z, size] of [
       [0.2, 0.06, 0.075],
       [-0.02, -0.03, 0.05],
@@ -126,18 +126,15 @@ export const shapes = {
   },
   kasse(model) {
     model.add(box(0.8, 0.7, 0.8), '#d9a066', { at: [0, 0.12, 0], turn: [0.12, 0, 0.1], line: 2 });
-    for (const [x, y, z, a, b, c] of [
-      [0, 0.28, 0, 0.86, 0.12, 0.86],
-      [0, -0.28, 0, 0.86, 0.12, 0.86],
-    ])
-      model.add(box(a, b, c).translate(x, y, z), '#a86a3c', {
+    for (const y of [0.28, -0.28])
+      model.add(box(0.86, 0.12, 0.86).translate(0, y, 0), '#a86a3c', {
         at: [0, 0.12, 0],
         turn: [0.12, 0, 0.1],
         line: 1.6,
       });
     for (const face of [0, 1, 2, 3])
       model.add(
-        pin(
+        cutout(
           [
             [-0.36, -0.2],
             [-0.26, -0.2],
@@ -174,12 +171,9 @@ export const shapes = {
           : '#94602f',
       { at: [0, 0.1, 0], line: 2 },
     );
-    for (const [at, size] of [
-      [-0.3, 0.385],
-      [0.3, 0.385],
-    ])
+    for (const at of [-0.3, 0.3])
       model.add(
-        lay(new THREE.CylinderGeometry(size, size, 0.07, 12).translate(0, at, 0)),
+        lay(new THREE.CylinderGeometry(0.385, 0.385, 0.07, 12).translate(0, at, 0)),
         '#4a3d60',
         {
           at: [0, 0.1, 0],

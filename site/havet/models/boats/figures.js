@@ -1,5 +1,5 @@
 import { THREE, INK, ball, rod } from '../kit.js';
-import { loft } from './forms.js';
+import { loft } from '../shared/loft.js';
 
 const duck = (model, [x, y, z]) => {
   const yellow = '#ffd23f';
@@ -22,28 +22,31 @@ const duck = (model, [x, y, z]) => {
     model.add(ball(0.018, 5, 4), INK, { at: [x + side * 0.085, y + 0.37, z - 0.17], line: 0 });
 };
 
+const STEPS = 12;
+
+const slice = ([x, y, z], step) => {
+  const share = step / STEPS,
+    angle = Math.PI * (0.02 + 0.96 * share),
+    thick = 0.03 + 0.1 * Math.sin(Math.PI * share) * (1.12 - 0.24 * ((step % 3) / 2));
+  return Array.from({ length: 8 }, (_, i) => {
+    const turn = (i / 8) * Math.PI * 2,
+      reach = 0.2 + Math.cos(turn) * thick;
+    return [
+      x + Math.cos(angle) * reach,
+      y + 0.06 + Math.sin(angle) * reach,
+      z + Math.sin(turn) * thick,
+    ];
+  });
+};
+
 const croissant = (model, [x, y, z]) => {
-  const steps = 12,
-    rings = Array.from({ length: steps + 1 }, (_, i) => {
-      const s = i / steps,
-        angle = Math.PI * (0.02 + 0.96 * s),
-        thick = 0.03 + 0.1 * Math.sin(Math.PI * s) * (1.12 - 0.24 * ((i % 3) / 2));
-      return Array.from({ length: 8 }, (_, k) => {
-        const turn = (k / 8) * Math.PI * 2,
-          reach = 0.2 + Math.cos(turn) * thick;
-        return [
-          x + Math.cos(angle) * reach,
-          y + 0.06 + Math.sin(angle) * reach,
-          z + Math.sin(turn) * thick,
-        ];
-      });
-    });
+  const rings = Array.from({ length: STEPS + 1 }, (_, i) => slice([x, y, z], i));
   model
     .add(
       loft(rings, { caps: true }),
       (px, py) => {
         const share = Math.atan2(py - y - 0.06, px - x) / Math.PI;
-        return Math.floor(share * steps) % 3 === 2 ? '#b9692b' : '#eaa552';
+        return Math.floor(share * STEPS) % 3 === 2 ? '#b9692b' : '#eaa552';
       },
       { line: 1.8 },
     )

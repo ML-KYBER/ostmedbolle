@@ -1,8 +1,9 @@
 import { THREE, createModel, glow, isNight, rod, shapeFrom, tube } from '../kit.js';
-import { body, loft, sheet } from '../boats/forms.js';
+import { body, loft } from '../shared/loft.js';
+import { sheet } from '../shared/sheet.js';
 import { cloth } from '../boats/cloth.js';
 import { ghostly } from './ghost.js';
-import { createPoses } from './spine.js';
+import { createPoses } from './poses.js';
 
 const PALE = '#eafaf3';
 const SAUCE = '#ffe27f';
@@ -11,21 +12,21 @@ const lip = u => (u < 0 ? 0.9 * Math.pow(-u, 2.4) : 0.25 * u * u);
 const wide = u =>
   1.75 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), u < 0 ? 1.7 : 3.2) * 0.985), 0.62);
 
+const rib = (u, scale, top) =>
+  Array.from({ length: 11 }, (_, i) => {
+    const angle = (Math.PI * i) / 10,
+      sin = Math.sin(angle),
+      cos = Math.cos(angle);
+    return [
+      wide(u) * Math.sign(cos) * Math.pow(Math.abs(cos), 0.8) * scale,
+      top + lip(u) - (top + 0.75) * (1 - 0.45 * u * u) * Math.pow(Math.max(0, sin), 0.85) * scale,
+      u * 4.1 * scale + (scale < 1 ? 0 : -0.1 * sin * u),
+    ];
+  });
+
 const bowl = (scale, top) =>
   loft(
-    Array.from({ length: 15 }, (_, i) => {
-      const u = -1 + (2 * i) / 14;
-      return Array.from({ length: 11 }, (_, j) => {
-        const angle = (Math.PI * j) / 10,
-          s = Math.sin(angle),
-          c = Math.cos(angle);
-        return [
-          wide(u) * Math.sign(c) * Math.pow(Math.abs(c), 0.8) * scale,
-          top + lip(u) - (top + 0.75) * (1 - 0.45 * u * u) * Math.pow(Math.max(0, s), 0.85) * scale,
-          u * 4.1 * scale + (scale < 1 ? 0 : -0.1 * s * u),
-        ];
-      });
-    }),
+    Array.from({ length: 15 }, (_, i) => rib(-1 + (2 * i) / 14, scale, top)),
     { closed: false, inward: scale < 1 },
   );
 
@@ -35,9 +36,8 @@ const rimLine = Array.from({ length: 40 }, (_, i) => {
   return [(angle < Math.PI ? 1 : -1) * wide(u), 1.55 + lip(u), u * 4.1];
 });
 
-const buildHull = () => {
-  const model = createModel(),
-    outline = [-0.86, -0.6, -0.25, 0.1, 0.5, 0.8, 0.93],
+const addBoat = model => {
+  const outline = [-0.86, -0.6, -0.25, 0.1, 0.5, 0.8, 0.93],
     sauce = sheet(
       shapeFrom([
         ...outline.map(u => [wide(u) * 0.93, -u * 4.1]),
@@ -77,6 +77,9 @@ const buildHull = () => {
       { line: 2.4 },
     )
     .add(rod(0.07, 0.1, 4.6, 7), PALE, { at: [0, 3.4, -0.7], line: 2 });
+};
+
+const addSpoon = model => {
   const spoon = body(
     [
       [-0.55, 0, 0.01, 0.01],
@@ -89,6 +92,9 @@ const buildHull = () => {
   ).shape;
   spoon.rotateX(Math.PI / 2);
   model.add(spoon, '#d5efe8', { at: [0, 6.1, -0.7], line: 2 });
+};
+
+const addSpear = model => {
   const spear = body(
     [
       [-2.1, 0, 0.01, 0.01],
@@ -106,6 +112,9 @@ const buildHull = () => {
     turn: [0, 0.35, 0.06],
     line: 1.8,
   });
+};
+
+const addDrips = model => {
   for (const [x, z, long] of [
     [1.55, 0.6, 0.75],
     [-1.62, -0.5, 0.95],
@@ -125,6 +134,14 @@ const buildHull = () => {
       SAUCE,
       { at: [x * 1.06, 1.62, z], turn: [-Math.PI / 2, 0, 0], line: 1.6 },
     );
+};
+
+const buildHull = () => {
+  const model = createModel();
+  addBoat(model);
+  addSpoon(model);
+  addSpear(model);
+  addDrips(model);
   return model.build();
 };
 

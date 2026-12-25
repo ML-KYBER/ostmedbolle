@@ -1,6 +1,6 @@
 import { THREE, createModel, rod, shapeFrom } from '../kit.js';
 import { cloth } from './cloth.js';
-import { sheet } from './forms.js';
+import { sheet } from '../shared/sheet.js';
 
 const REACH = 0.52;
 const WIDE = 1.8;
@@ -46,7 +46,7 @@ const star = (x, y, size, turn = 0) =>
 
 const both = (tone, shade) => (x, y, z, nx, ny, nz) => (Math.abs(nz) > 0.4 ? tone(x, y) : shade);
 
-const add = {
+const patterns = {
   ost(model) {
     const holes = [
       [-0.5, 0.56, 0.22],
@@ -163,7 +163,7 @@ const add = {
 export const createSail = id => {
   const model = createModel(),
     state = { fill: 0.4, time: 0 };
-  add[id](model);
+  patterns[id](model);
   model
     .add(rod(0.036, 0.036, 1.92, 7), '#8a5a3a', {
       at: [-0.94, -0.02, 0],

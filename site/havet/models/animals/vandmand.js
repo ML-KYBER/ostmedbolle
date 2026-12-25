@@ -1,6 +1,6 @@
 import { THREE, createModel, lathe, tube } from '../kit.js';
 import { ghostly } from './ghost.js';
-import { createPoses } from './spine.js';
+import { createPoses } from './poses.js';
 
 const dome = x => 0.15 - 0.62 * x * x;
 

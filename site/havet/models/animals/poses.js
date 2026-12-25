@@ -1,8 +1,3 @@
-export const step = (from, to, at) => {
-  const s = Math.min(1, Math.max(0, (at - from) / (to - from)));
-  return s * s * (3 - 2 * s);
-};
-
 export const createPoses = names => {
   const weights = Object.fromEntries(names.map(name => [name, 0])),
     first = names[0];

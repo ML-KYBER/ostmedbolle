@@ -1,6 +1,7 @@
 import { THREE, INK, ball, createModel, shapeFrom, tube } from '../kit.js';
-import { body, sheet } from '../boats/forms.js';
-import { createPoses } from './spine.js';
+import { body } from '../shared/loft.js';
+import { sheet } from '../shared/sheet.js';
+import { createPoses } from './poses.js';
 
 const SHELL = '#cf6f3c';
 const LIGHT = '#e8955a';

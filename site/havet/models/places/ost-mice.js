@@ -6,9 +6,10 @@ export const CHEESE = '#ffb43f',
   LIGHT = '#ffd27a',
   SHADE = '#dd8a25',
   DEEP = '#c97a12';
-export const home = (model, [hx, hy, radius]) => {
-  const z = 10.1,
-    door = within(model, { at: [11.6, 1.35, z] });
+const FRONT = 10.1;
+
+const frontDoor = model => {
+  const door = within(model, { at: [11.6, 1.35, FRONT] });
   door.add(slab(arch(2, 2.7), 0.35), '#fff6e2', { line: 2 });
   door.add(slab(arch(1.5, 2.36), 0.5), '#d14e32', { line: 1.6 });
   for (const x of [-0.25, 0.25]) door.add(box(0.05, 2, 0.52), INK, { at: [x, 1, 0.01], line: 0 });
@@ -30,22 +31,28 @@ export const home = (model, [hx, hy, radius]) => {
     },
   );
   door.add(ball(0.24, 7, 4).scale(1, 0.4, 1), '#fff9ee', { at: [-1.75, 0.05, 1.6], line: 0 });
-  pane(model, { at: [14.8, 3.6, z + 0.05], width: 1.4, height: 1.2 });
-  model.add(box(1.7, 0.3, 0.5), '#8a5a3a', { at: [14.8, 2.85, z + 0.35], line: 1.4 });
+};
+
+const sideWindow = model => {
+  pane(model, { at: [14.8, 3.6, FRONT + 0.05], width: 1.4, height: 1.2 });
+  model.add(box(1.7, 0.3, 0.5), '#8a5a3a', { at: [14.8, 2.85, FRONT + 0.35], line: 1.4 });
   for (const x of [14.3, 14.8, 15.3])
     model.add(ball(0.25, 5, 4), x === 14.8 ? '#fff9ee' : '#ff632c', {
-      at: [x, 3.12, z + 0.4],
+      at: [x, 3.12, FRONT + 0.4],
       line: 1.2,
     });
-  const loft = within(model, { at: [hx, hy - radius * 0.62, z] });
-  loft.add(box(2.5, 0.16, 1.1), '#d9a066', { at: [0, 0, 0.45], line: 1.6 });
+};
+
+const balcony = (model, [holeX, holeY, radius]) => {
+  const ledge = within(model, { at: [holeX, holeY - radius * 0.62, FRONT] });
+  ledge.add(box(2.5, 0.16, 1.1), '#d9a066', { at: [0, 0, 0.45], line: 1.6 });
   for (const x of [-1.15, -0.4, 0.4, 1.15])
-    loft.add(box(0.09, 0.62, 0.09), '#a86a3c', { at: [x, 0.35, 0.92], line: 1.1 });
-  loft.add(box(2.5, 0.1, 0.12), '#a86a3c', { at: [0, 0.68, 0.92], line: 1.2 });
-  loft.add(box(0.6, 0.62, 0.05), '#cfeafa', { at: [0.55, 0.36, 1.02], line: 1.2 });
-  loft.add(box(0.42, 0.45, 0.05), '#ffe27f', { at: [-0.35, 0.44, 1.02], line: 1.2 });
+    ledge.add(box(0.09, 0.62, 0.09), '#a86a3c', { at: [x, 0.35, 0.92], line: 1.1 });
+  ledge.add(box(2.5, 0.1, 0.12), '#a86a3c', { at: [0, 0.68, 0.92], line: 1.2 });
+  ledge.add(box(0.6, 0.62, 0.05), '#cfeafa', { at: [0.55, 0.36, 1.02], line: 1.2 });
+  ledge.add(box(0.42, 0.45, 0.05), '#ffe27f', { at: [-0.35, 0.44, 1.02], line: 1.2 });
   for (const side of [-0.32, 0.32])
-    loft.add(
+    ledge.add(
       spar([-0.85 + side, -5.6, 1.35], [-0.85 + side, 0.2, 0.95], 0.06, 0.06, 4),
       '#a86a3c',
       {
@@ -53,10 +60,16 @@ export const home = (model, [hx, hy, radius]) => {
       },
     );
   for (let i = 0; i < 8; i++)
-    loft.add(box(0.7, 0.07, 0.07), '#d9a066', {
+    ledge.add(box(0.7, 0.07, 0.07), '#d9a066', {
       at: [-0.85, -5.1 + i * 0.68, 1.33 - i * 0.045],
       line: 0,
     });
+};
+
+export const home = (model, hole) => {
+  frontDoor(model);
+  sideWindow(model);
+  balcony(model, hole);
 };
 
 export const mouse = () => {
