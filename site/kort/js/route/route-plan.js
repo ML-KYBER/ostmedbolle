@@ -1,8 +1,8 @@
 export const MAX_STOPS = 5;
-export const METRES_PER_MINUTE = 80;
+const METRES_PER_MINUTE = 80;
 export const STAY_CHOICES = [10, 15, 30];
-export const GOOGLE_POINTS_PHONE = 5;
-export const GOOGLE_POINTS_COMPUTER = 11;
+const GOOGLE_POINTS_PHONE = 5;
+const GOOGLE_POINTS_COMPUTER = 11;
 const DAY = 1440;
 const WEEK = DAY * 7;
 

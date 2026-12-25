@@ -1,0 +1,354 @@
+.rute-pille {
+  position: fixed;
+  z-index: 5;
+  top: calc(max(0.75rem, var(--sat)) + 4.85rem);
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.95rem 0.45rem 0.75rem;
+  font:
+    700 0.85rem/1 'DM Sans',
+    system-ui,
+    sans-serif;
+  color: var(--on);
+  background: var(--cheese);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--ink);
+  rotate: 1deg;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.rute-pille[hidden] {
+  display: none;
+}
+.rute-pille svg,
+.rute-ikon svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rute-pille:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.rute-pille:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.indhold header.rute-top {
+  display: block;
+}
+.rute-sum {
+  font-weight: 700;
+  color: var(--ink);
+}
+.ig.rute-afsted,
+.mere .ig.rute-afsted {
+  color: var(--on);
+  background: var(--cheese);
+}
+.rute-kort h2 {
+  padding-right: 2.6rem;
+}
+.rute-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.rute-mini .rute-sted {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+}
+.rute-mini .rute-nr {
+  width: 1.45rem;
+  height: 1.45rem;
+  font-size: 0.75rem;
+}
+.rute-mini .nej b {
+  color: var(--orange-dark);
+}
+.rute-liste {
+  list-style: none;
+  margin-top: 1rem;
+  padding: 0;
+}
+.rute-stop {
+  display: grid;
+  grid-template-columns: 1.7rem 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.45rem 0.5rem 0.6rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.rute-nr {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--paper);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.indhold .rute-stop img {
+  width: 2.5rem;
+  height: auto;
+  filter: drop-shadow(0 1.5px 1.5px rgba(43, 29, 20, 0.3));
+}
+.rute-sted {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.rute-sted b {
+  overflow-wrap: anywhere;
+}
+.rute-sted:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 0.3rem;
+}
+.rute-tid {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+.rute-tid.lukket,
+.rute-tid.lukker {
+  font-weight: 700;
+  color: var(--orange-dark);
+}
+.rute-flyt {
+  display: flex;
+}
+.rute-ikon {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.rute-ikon:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.rute-ikon:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -2px;
+}
+.rute-ben,
+.rute-start {
+  position: relative;
+  padding: 0.5rem 0 0.5rem 2.7rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.rute-ben::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1.32rem;
+  border-left: 3px dotted var(--orange);
+}
+.rute-start {
+  padding-left: 0.6rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.rute-bedst {
+  padding: 0.45rem 0.8rem;
+  font:
+    700 0.8rem/1 'DM Sans',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+}
+.rute-note {
+  margin-top: 0.75rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.rute-knapper {
+  margin-top: 1rem;
+}
+.rute-indstil {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 2px dashed var(--line);
+}
+.rute-valg {
+  display: grid;
+  gap: 0.35rem;
+}
+.rute-navn {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.rute-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.rute-klokke {
+  justify-self: start;
+  padding: 0.4rem 0.6rem;
+  font:
+    700 0.95rem 'DM Sans',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0.6rem;
+}
+.rute-klokke:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.rute-forslag {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1.1rem;
+  padding: 1rem 1rem 1.1rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1.1rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.rute-forslag h3 {
+  font:
+    400 1.45rem/1 'Caveat Brush',
+    cursive;
+  color: var(--ink);
+}
+.ig.rute-find {
+  justify-self: start;
+  margin-top: 0.1rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+.ig.rute-find::after {
+  content: none;
+}
+.ig.rute-find:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.rute-plus.paa,
+.handlinger > .rute-plus.paa {
+  color: var(--on);
+  background: var(--cheese);
+}
+.rute-plus:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (hover: hover) {
+  .rute-pille:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .rute-ikon:not(:disabled):hover {
+    background: var(--cream);
+  }
+  .rute-sted:hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+}
+@media (max-width: 40rem) {
+  .rute-pille {
+    top: calc(max(0.75rem, var(--sat)) + 3.95rem);
+  }
+  .rute-stop {
+    grid-template-columns: 1.7rem minmax(0, 1fr) auto;
+  }
+  .indhold .rute-stop img {
+    display: none;
+  }
+  .kort-top:has(.rute-plus) {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 0.6rem;
+  }
+  .kort-top h2 {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    hyphenate-limit-chars: 14 8 6;
+    -webkit-hyphenate-limit-before: 8;
+    -webkit-hyphenate-limit-after: 6;
+  }
+}
+@media (max-width: 22rem) {
+  .kort-top:has(.rute-plus) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+  }
+  .kort-top .kort-score {
+    width: 3.2rem;
+    height: 3.2rem;
+    font-size: 1.8rem;
+  }
+  .indhold .kort-top h2 {
+    font-size: 1.5rem;
+  }
+  .kort-top:has(.rute-plus) > :not(.rund) {
+    grid-row: 1 / 3;
+  }
+  .kort-top > .rute-plus {
+    align-self: end;
+  }
+  .kort-top > .rute-plus + .del {
+    align-self: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rute-pille {
+    transition: none;
+  }
+}

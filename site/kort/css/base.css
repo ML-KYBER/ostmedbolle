@@ -1,0 +1,81 @@
+@font-face {
+  font-family: 'Caveat Brush';
+  src: url(../../assets/caveat-brush-400.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans';
+  src: url(../../assets/dm-sans.woff2) format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root {
+  --sat: env(safe-area-inset-top);
+  --sar: env(safe-area-inset-right);
+  --sab: env(safe-area-inset-bottom);
+  --sal: env(safe-area-inset-left);
+  --orange: #ff632c;
+  --orange-dark: #e0501d;
+  --cream: #f9f3e8;
+  --paper: #fff9ee;
+  --cheese: #ffb43f;
+  --ink: #2b1d14;
+  --ink-soft: #6b5a4c;
+  --line: rgba(43, 29, 20, 0.2);
+  --on: #2b1d14;
+  --jam: #7cc8f2;
+}
+.dark {
+  --cream: #141b2f;
+  --paper: #1e2843;
+  --ink: #edeffa;
+  --ink-soft: #a3abcf;
+  --orange: #8c8cff;
+  --orange-dark: #b8aeff;
+  --cheese: #8fe3c6;
+  --line: rgba(237, 239, 250, 0.2);
+  --on: #141b2f;
+  --jam: #ff9ac8;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html {
+  background: var(--cream);
+  color: var(--ink);
+  font:
+    400 1rem/1.5 'DM Sans',
+    system-ui,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+a {
+  color: inherit;
+}
+#kort {
+  position: fixed;
+  inset: 0;
+  background: var(--cream);
+}
+#kort .maplibregl-canvas {
+  outline: none;
+}
+#kort .maplibregl-canvas:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: -3px;
+}

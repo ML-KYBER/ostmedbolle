@@ -13,23 +13,23 @@ import {
 
 const DIMENSION_LABELS = { kaffe: 'kaffe', sodt: 'sødt', smor: 'smør' };
 
-const subtitleFor = (place, q, position) => {
+const subtitleFor = (place, query, position) => {
   const visit = place.besog[0],
     items = [place.by];
   if (
-    (q.sort.startsWith('pris') || q.where.some(rule => rule.field === 'pris')) &&
+    (query.sort.startsWith('pris') || query.where.some(rule => rule.field === 'pris')) &&
     visit.pris != null
   )
     items.push(formatPrice(visit.pris));
-  if (DIMENSION_LABELS[q.sort] && visit[q.sort] != null)
-    items.push(`${DIMENSION_LABELS[q.sort]} ${formatScore(visit[q.sort])}`);
-  if (q.sort === 'nyeste') items.push(formatDate(visit.dato));
-  if (q.openNow) items.push(openingStatusText(openingStatus(place), true));
-  if (q.near && position) items.push(formatLongDistance(distanceInMeters(position, place)));
+  if (DIMENSION_LABELS[query.sort] && visit[query.sort] != null)
+    items.push(`${DIMENSION_LABELS[query.sort]} ${formatScore(visit[query.sort])}`);
+  if (query.sort === 'nyeste') items.push(formatDate(visit.dato));
+  if (query.openNow) items.push(openingStatusText(openingStatus(place), true));
+  if (query.near && position) items.push(formatLongDistance(distanceInMeters(position, place)));
   return items.join(', ');
 };
 
-export const createResultRow = (index, q, position) => {
+export const createResultRow = (index, query, position) => {
   const place = steder[index],
     item = createElement('li'),
     button = createButton('rad'),
@@ -37,7 +37,7 @@ export const createResultRow = (index, q, position) => {
     score = place.besog[0].bmo;
   name.append(
     createElement('b', null, place.navn),
-    createElement('small', null, subtitleFor(place, q, position)),
+    createElement('small', null, subtitleFor(place, query, position)),
   );
   button.append(
     createBunImage(place.bun, 44, 31),

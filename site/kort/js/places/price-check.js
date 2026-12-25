@@ -23,14 +23,12 @@ const LOW = 15,
 let visits = null;
 const allVisits = () => (visits ??= pricedVisits(steder));
 
-const priceText = value =>
-  `${
-    Number.isInteger(value)
-      ? value
-      : Number.isInteger(value * 2)
-        ? value.toFixed(1).replace('.', ',')
-        : Math.round(value)
-  } kr.`;
+const shortNumber = value => {
+  if (Number.isInteger(value)) return value;
+  return Number.isInteger(value * 2) ? value.toFixed(1).replace('.', ',') : Math.round(value);
+};
+
+const priceText = value => `${shortNumber(value)} kr.`;
 
 const bold = text => createElement('b', null, text);
 
@@ -68,6 +66,11 @@ const note = result => {
   return line;
 };
 
+const sideOf = (value, price) => {
+  if (value === price) return 'her';
+  return value < price ? 'under' : 'over';
+};
+
 const chart = result => {
   const { price, prices } = result,
     slots = HIGH - LOW + 1,
@@ -94,7 +97,7 @@ const chart = result => {
       radius = Math.min(1.2, width / 2);
     svg.append(
       createSvgElement('path', {
-        class: `soejle ${value < rounded ? 'under' : value > rounded ? 'over' : 'her'}`,
+        class: `soejle ${sideOf(value, rounded)}`,
         d: `M${left} ${BASE}V${top + radius}Q${left} ${top} ${left + radius} ${top}H${left + width - radius}Q${left + width} ${top} ${left + width} ${top + radius}V${BASE}Z`,
       }),
     );
@@ -158,12 +161,10 @@ const typicalPrices = (area, all) => {
   return [createElement('h3', null, 'Typisk pris'), list];
 };
 
-const differenceText = difference =>
-  difference < 0
-    ? `${-difference} kr. billigere`
-    : difference > 0
-      ? `${difference} kr. dyrere`
-      : 'Samme pris';
+const differenceText = difference => {
+  if (difference < 0) return `${-difference} kr. billigere`;
+  return difference > 0 ? `${difference} kr. dyrere` : 'Samme pris';
+};
 
 const nearbyList = (index, price) => {
   const place = steder[index];

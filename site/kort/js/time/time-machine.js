@@ -85,12 +85,9 @@ const buildChart = () => {
     line = createSvgElement('path', { class: 'tid-spor-linje' }),
     dot = createSvgElement('circle', { class: 'tid-spor-prik', r: '4.5' }),
     tip = createElement('p', 'fint tid-spor-tekst');
-  for (const [price, className] of [
-    [scale.high, 'tid-spor-tal'],
-    [scale.low, 'tid-spor-tal'],
-  ]) {
+  for (const price of [scale.high, scale.low]) {
     const label = createSvgElement('text', {
-      class: className,
+      class: 'tid-spor-tal',
       x: String(CHART.left - 8),
       y: String(scale.y(price) + 4),
       'text-anchor': 'end',

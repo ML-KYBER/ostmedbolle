@@ -1,0 +1,298 @@
+.quiz {
+  display: grid;
+}
+.q-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-right: 2.4rem;
+}
+.indhold .q-top h2 {
+  color: var(--orange-dark);
+}
+.q-trin {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.q-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.3rem;
+  margin: 0.6rem 0 0.1rem;
+}
+.q-bar i {
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background-color 0.3s;
+}
+.q-bar .ok {
+  background: var(--orange);
+}
+.q-bar .nu {
+  background: var(--cheese);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.q-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 11rem;
+  margin: 0.3rem auto 0;
+  overflow: visible;
+}
+.q-scene g {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.q-scene .s {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.q-skygge {
+  fill: var(--ink);
+  opacity: 0.12;
+}
+.q-tom {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 2;
+  stroke-dasharray: 6 7;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.q-krystal {
+  fill: #fff8dc;
+}
+.q-hul {
+  fill: #e2be55;
+}
+.q-oje {
+  fill: var(--ink);
+}
+.q-glans {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.55;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.q-birkes {
+  fill: #3b2a20;
+}
+.q-sesam {
+  fill: #fff2d4;
+  stroke: #2b1d14;
+  stroke-width: 0.8;
+}
+.q-damp {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.q-spiral {
+  fill: none;
+  stroke: #2b1d14;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.q-snor {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.q-pind {
+  fill: none;
+  stroke: #c9a27a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.q-skrift {
+  font:
+    400 15px 'Caveat Brush',
+    cursive;
+  fill: #2b1d14;
+}
+.q-skrift.lys {
+  font-size: 14px;
+  fill: #fff;
+}
+.q-spm {
+  margin-top: 0.5rem;
+  font:
+    400 1.6rem/1.1 'Caveat Brush',
+    cursive;
+  text-wrap: balance;
+}
+.q-svar {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+.q-knap {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font:
+    700 0.95rem/1.25 'DM Sans',
+    system-ui,
+    sans-serif;
+  text-align: left;
+  text-wrap: balance;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(var(--vip, 0deg));
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+}
+@media (hover: hover) {
+  .q-knap:hover {
+    color: var(--on);
+    background: var(--cheese);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+}
+.q-knap:active {
+  color: var(--on);
+  background: var(--cheese);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.q-knap:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.q-knap.vent {
+  opacity: 0.6;
+  cursor: progress;
+}
+.q-knap:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+.q-tilbage,
+.q-igen {
+  justify-self: start;
+  margin: 1rem 0 0;
+}
+.q-tilbage svg,
+.q-igen svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.q-leder .q-spm {
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+.q-res-scene {
+  position: relative;
+}
+.q-res-scene .q-scene {
+  max-height: 8.5rem;
+}
+.q-maerke {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 4.6rem;
+  height: 4.6rem;
+  color: var(--on);
+  background: var(--orange);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(8deg);
+  line-height: 1;
+}
+.q-maerke span {
+  font:
+    400 1.5rem/1 'Caveat Brush',
+    cursive;
+}
+.q-maerke small {
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.q-kicker {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.indhold .q-navn {
+  font-size: 2.6rem;
+  color: var(--orange-dark);
+}
+.q-type {
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+  background: var(--cream);
+  border: 2px dashed var(--ink);
+  border-radius: 1rem;
+  transform: rotate(-0.5deg);
+}
+.q-type small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.q-type b {
+  display: block;
+  font:
+    400 1.65rem/1.1 'Caveat Brush',
+    cursive;
+}
+.q-type p {
+  margin-top: 0.15rem;
+  font-size: 0.88rem;
+}
+.konfetti {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+.konfetti i {
+  position: absolute;
+  width: 0.55rem;
+  height: 0.8rem;
+  margin: -0.4rem 0 0 -0.28rem;
+  border-radius: 2px;
+}
+.konfetti .tri {
+  width: 0.8rem;
+  height: 0.7rem;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+@media (min-width: 40.01rem) {
+  #sted:has(.liste) .x {
+    top: 1.25rem;
+  }
+}

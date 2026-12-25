@@ -1,25 +1,17 @@
+import { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters } from '../places/geography.js';
+
 export const MAX_GUESSES = 6;
 export const SHARE_URL = 'https://ostmedbolle.dk/kort/#gaet-bollen';
-export const STATES = { right: 'ret', close: 'taet', wrong: 'forkert' };
+const STATES = { right: 'ret', close: 'taet', wrong: 'forkert' };
 
 const FIRST_DAY = Date.UTC(2026, 11, 1);
 const DAY_MS = 86400000;
 const SHUFFLE_SEED = 20261201;
-const COPENHAGEN_CENTRE = { lat: 55.676, lon: 12.568 };
 const COPENHAGEN_RADIUS = 15000;
-const DISTRICTS = [
-  'Nørrebro',
-  'Østerbro',
-  'Indre by',
-  'Frederiksberg',
-  'Amager',
-  'Vesterbro',
-  'Nordvest',
-];
 const CLOSE_PRICE = 5;
 const CLOSE_SCORE = 0.5;
 const CLOSE_METERS = 1000;
-const NO_BREAK_SPACE = ' ';
+const NO_BREAK_SPACE = '\u00a0';
 const SQUARES = { ret: '🟧', taet: '🟨', forkert: '⬜' };
 const COPENHAGEN_DATE = new Intl.DateTimeFormat('da-DK', {
   timeZone: 'Europe/Copenhagen',
@@ -39,16 +31,7 @@ const COPENHAGEN_STAMP = new Intl.DateTimeFormat('en-GB', {
 });
 
 export const ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
-export const DIRECTION_NAMES = [
-  'nord',
-  'nordøst',
-  'øst',
-  'sydøst',
-  'syd',
-  'sydvest',
-  'vest',
-  'nordvest',
-];
+const DIRECTION_NAMES = ['nord', 'nordøst', 'øst', 'sydøst', 'syd', 'sydvest', 'vest', 'nordvest'];
 export const CLUE_LABELS = {
   distance: 'Afstand',
   price: 'Pris',
@@ -90,12 +73,17 @@ const hashOf = text => {
 };
 
 const inCopenhagen = place =>
-  DISTRICTS.includes(place.by) || haversine(place, COPENHAGEN_CENTRE) < COPENHAGEN_RADIUS;
+  DISTRICTS.includes(place.by) || distanceInMeters(place, COPENHAGEN_CENTRE) < COPENHAGEN_RADIUS;
+
+const bySlug = (a, b) => {
+  if (a.slug === b.slug) return 0;
+  return a.slug < b.slug ? -1 : 1;
+};
 
 export const candidatesOf = places =>
   places
     .filter(place => latest(place).bmo != null && latest(place).pris != null && inCopenhagen(place))
-    .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0));
+    .sort(bySlug);
 
 export const answerFor = (day, places) => {
   let best = null,
@@ -116,17 +104,7 @@ export const bearingIndex = (from, to) => {
   return (Math.round(Math.atan2(east, north) / (Math.PI / 4)) + 8) % 8;
 };
 
-const haversine = (from, to) => {
-  const radians = Math.PI / 180,
-    a =
-      Math.sin(((to.lat - from.lat) * radians) / 2) ** 2 +
-      Math.cos(from.lat * radians) *
-        Math.cos(to.lat * radians) *
-        Math.sin(((to.lon - from.lon) * radians) / 2) ** 2;
-  return 12742000 * Math.asin(Math.sqrt(a));
-};
-
-export const formatMeters = meters => {
+const formatMeters = meters => {
   if (meters < 1000) return `${Math.max(10, Math.round(meters / 10) * 10)}${NO_BREAK_SPACE}m`;
   if (meters < 100000) return `${(meters / 1000).toFixed(1).replace('.', ',')}${NO_BREAK_SPACE}km`;
   return `${Math.round(meters / 1000)}${NO_BREAK_SPACE}km`;
@@ -147,7 +125,7 @@ export const compareGuess = (guess, answer) => {
   const guessVisit = latest(guess),
     answerVisit = latest(answer),
     sameSpot = guess.slug === answer.slug,
-    meters = haversine(guess, answer),
+    meters = distanceInMeters(guess, answer),
     direction = bearingIndex(guess, answer);
   const distance = sameSpot
     ? { state: STATES.right, value: `0${NO_BREAK_SPACE}m`, word: WORDS.here, arrow: '' }
@@ -229,7 +207,7 @@ export const formatCountdown = seconds => {
   return `Næste bolle om ${parts.join(' ')}`;
 };
 
-export const freshGame = previous => ({
+const freshGame = previous => ({
   day: 0,
   guesses: [],
   done: false,

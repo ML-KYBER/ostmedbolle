@@ -1,7 +1,8 @@
 import { Map as MapLibreMap, Marker } from '../../lib/maplibre-gl.mjs';
 import { steder } from '../places/place-data.js';
 import { buildMapStyle } from './style.js';
-import { PIXEL_RATIO, createMarkerImage } from './images.js';
+import { PIXEL_RATIO } from './canvas.js';
+import { createMarkerImage } from './images.js';
 import { COPENHAGEN_BOUNDS } from '../places/places.js';
 import { actions } from '../core/state.js';
 import { createStillMap } from './still-map.js';

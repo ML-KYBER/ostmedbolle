@@ -6,8 +6,8 @@ import {
   createExternalLink,
   createIcon,
   formatDistance,
-  hasMap,
 } from '../core/helpers.js';
+import { settingsBlock, suggestionForm } from './route-forms.js';
 
 const UP_ICON = 'M6 14.5l6-6 6 6';
 const DOWN_ICON = 'M6 9.5l6 6 6-6';
@@ -33,7 +33,7 @@ export const clockText = minutes => {
 const closingText = minutes =>
   minutes % 60 ? clockText(minutes) : `kl.\u00a0${Math.floor(minutes / 60) % 24}`;
 
-export const durationText = minutes => {
+const durationText = minutes => {
   const hours = Math.floor(minutes / 60),
     rest = minutes % 60;
   if (!hours) return `${rest}\u00a0min`;
@@ -53,22 +53,6 @@ const legText = leg =>
   leg.metres == null
     ? 'For langt at gå'
     : tie(`${leg.minutes}\u00a0min gang, ${formatDistance(leg.metres)}`);
-
-const choiceRow = (label, options, current, onPick) => {
-  const row = createElement('div', 'rute-valg');
-  const name = createElement('span', 'rute-navn', label);
-  const chips = createElement('div', 'rute-chips');
-  chips.setAttribute('role', 'group');
-  chips.setAttribute('aria-label', label);
-  for (const [value, text] of options) {
-    const chip = createButton('chip', text);
-    chip.setAttribute('aria-pressed', String(value === current));
-    chip.addEventListener('click', () => onPick(value));
-    chips.append(chip);
-  }
-  row.append(name, chips);
-  return row;
-};
 
 const iconButton = (paths, label, onClick, disabled) => {
   const button = createButton('rute-ikon');
@@ -146,73 +130,6 @@ const planList = (model, handlers) => {
   return list;
 };
 
-const settingsBlock = (model, handlers) => {
-  const { settings } = model;
-  const block = createElement('div', 'rute-indstil');
-  block.append(
-    choiceRow(
-      'Start',
-      [
-        ['forste', 'Første bolle'],
-        ['mig', 'Din placering'],
-      ],
-      settings.start,
-      value => handlers.set({ start: value }),
-    ),
-    choiceRow(
-      'Slut',
-      [
-        ['sidste', 'Sidste bolle'],
-        ['station', 'Nærmeste station'],
-        ['start', 'Tilbage til start'],
-      ],
-      settings.end,
-      value => handlers.set({ end: value }),
-    ),
-    choiceRow(
-      'Tid ved hver bolle',
-      model.stayChoices.map(minutes => [minutes, `${minutes} min`]),
-      settings.stay,
-      value => handlers.set({ stay: value }),
-    ),
-    choiceRow(
-      'Afgang',
-      [
-        ['nu', 'Nu'],
-        ['senere', 'Vælg tid'],
-      ],
-      settings.when ? 'senere' : 'nu',
-      value => handlers.set({ when: value === 'nu' ? null : model.defaultWhen }),
-    ),
-  );
-  if (settings.when) {
-    const row = createElement('div', 'rute-valg rute-hvornaar');
-    const label = createElement('label', 'rute-navn', 'Klokken');
-    const input = createElement('input', 'rute-klokke');
-    Object.assign(input, { type: 'time', step: 900, id: 'rute-klokke' });
-    label.htmlFor = 'rute-klokke';
-    const minutes = settings.when.minutes;
-    input.value = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-    input.addEventListener('change', () => {
-      const [hour, minute] = input.value.split(':').map(Number);
-      if (Number.isFinite(hour))
-        handlers.set({ when: { ...settings.when, minutes: hour * 60 + minute } });
-    });
-    const days = choiceRow(
-      'Dag',
-      [
-        [0, 'I dag'],
-        [1, 'I morgen'],
-      ],
-      settings.when.days,
-      value => handlers.set({ when: { ...settings.when, days: value } }),
-    );
-    row.append(label, input);
-    block.append(row, days);
-  }
-  return block;
-};
-
 const actionsBlock = (model, handlers) => {
   const block = createElement('div', 'mere rute-knapper');
   model.links.forEach((href, i) =>
@@ -246,51 +163,6 @@ const notes = model => {
     items.push('Google Maps tager højst fem punkter ad gangen på mobilen, så ruten er delt i to.');
   if (model.message) items.push(model.message);
   return items.map(text => createElement('p', 'rute-note', tie(text)));
-};
-
-const suggestionForm = (model, handlers) => {
-  const { form } = model;
-  const block = createElement('section', 'rute-forslag');
-  block.setAttribute('aria-labelledby', 'rute-forslag-titel');
-  const title = createElement('h3', null, 'Lav en rute for mig');
-  title.id = 'rute-forslag-titel';
-  const toggle = (text, key) => {
-    const chip = createButton('chip', text);
-    chip.setAttribute('aria-pressed', String(form[key]));
-    chip.addEventListener('click', () => handlers.form({ [key]: !form[key] }));
-    return chip;
-  };
-  const filters = createElement('div', 'rute-valg');
-  const chips = createElement('div', 'rute-chips');
-  chips.append(toggle('Kun åbne steder', 'openOnly'), toggle('Score 5+', 'topOnly'));
-  filters.append(createElement('span', 'rute-navn', 'Filtre'), chips);
-  const go = createButton('ig rute-find', model.searching ? 'Finder en rute…' : 'Find en rute');
-  go.disabled = model.searching;
-  go.addEventListener('click', handlers.suggest);
-  block.append(
-    title,
-    choiceRow(
-      'Start',
-      [
-        ['mig', 'Din placering'],
-        ['midte', hasMap() ? 'Kortets midte' : 'Midt i København'],
-      ],
-      form.from,
-      value => handlers.form({ from: value }),
-    ),
-    choiceRow(
-      'Længde',
-      [
-        [2, '2 boller'],
-        [4, '4 boller'],
-      ],
-      form.size,
-      value => handlers.form({ size: value }),
-    ),
-    filters,
-    go,
-  );
-  return block;
 };
 
 export const renderRouteCard = (model, handlers) => {

@@ -111,24 +111,20 @@ const showPriceCheck = check => {
 
 const visitDate = date => formatDate(date).replace(/ /g, '\u00a0');
 
-const visitSection = (visit, latest, check) => {
-  const section = createElement('section', latest ? 'besog' : 'besog tidl');
-  if (!latest) section.append(createElement('h3', null, `Også besøgt ${visitDate(visit.dato)}`));
-  const scoreRow = createElement('div', 'score');
-  const scoreLabel = createElement('span');
-  scoreLabel.append(
-    createElement('strong', null, 'BMO-score'),
-    createElement('small', null, 'ud af 6'),
-  );
-  scoreRow.append(
-    createElement('b', null, visit.bmo != null ? formatScore(visit.bmo) : '?'),
-    scoreLabel,
-  );
+const visitScore = visit => {
+  const row = createElement('div', 'score');
+  const label = createElement('span');
+  label.append(createElement('strong', null, 'BMO-score'), createElement('small', null, 'ud af 6'));
+  row.append(createElement('b', null, visit.bmo != null ? formatScore(visit.bmo) : '?'), label);
   if (visit.kit != null) {
     const fullSet = createElement('span', 'kit');
     fullSet.append(...fullSetScoreParts(visit.kit));
-    scoreRow.append(fullSet);
+    row.append(fullSet);
   }
+  return row;
+};
+
+const visitGrades = visit => {
   const grades = createElement('dl', 'karakterer');
   for (const [category, name] of RATING_CATEGORIES) {
     if (visit[category] == null) continue;
@@ -141,29 +137,35 @@ const visitSection = (visit, latest, check) => {
     row.append(createElement('dt', null, name), value);
     grades.append(row);
   }
-  section.append(scoreRow, grades);
+  return grades;
+};
+
+const visitFacts = visit => {
   const facts = createElement('ul', 'fakta');
   if (visit.pris != null) facts.append(priceLine('li', null, visit.pris, null));
   if (visit.prisKit != null)
     facts.append(createElement('li', null, `Med kaffe og sødt: ${formatPrice(visit.prisKit)}`));
   if (visit.ostetype) facts.append(createElement('li', null, `Osten: ${visit.ostetype}`));
+  return facts;
+};
+
+const reviewText = (visit, latest, check) => {
+  if (!latest) return `Se anmeldelsen fra ${visit.dato.slice(0, 4)}`;
+  return check ? 'Instagram' : 'Se anmeldelsen på Instagram';
+};
+
+const visitSection = (visit, latest, check) => {
+  const section = createElement('section', latest ? 'besog' : 'besog tidl');
+  if (!latest) section.append(createElement('h3', null, `Også besøgt ${visitDate(visit.dato)}`));
+  section.append(visitScore(visit), visitGrades(visit));
+  const facts = visitFacts(visit);
   if (facts.children.length) section.append(facts);
-  const review =
-    visit.link &&
-    createExternalLink(
-      'ig',
-      !latest
-        ? `Se anmeldelsen fra ${visit.dato.slice(0, 4)}`
-        : check
-          ? 'Instagram'
-          : 'Se anmeldelsen på Instagram',
-      visit.link,
-    );
   const buttons = createElement('div', 'ig-raekke');
-  if (review) buttons.append(review);
-  if (latest && check) buttons.append(check.button);
+  if (visit.link)
+    buttons.append(createExternalLink('ig', reviewText(visit, latest, check), visit.link));
+  if (check) buttons.append(check.button);
   if (buttons.children.length) section.append(buttons);
-  if (latest && check) section.append(check.panel);
+  if (check) section.append(check.panel);
   return section;
 };
 
@@ -251,35 +253,7 @@ const compactCard = (place, index, route, check) => {
   return card;
 };
 
-export const openPlace = (index, flight = true, fromKeyboard = false) => {
-  const place = steder[index],
-    fromQuiz = state.view === 'quiz',
-    fromGuess = state.view === 'gaet',
-    fromTaste = state.view === 'smag',
-    fromAsk = state.view === 'spoerg',
-    fromRoute = state.view === 'rute';
-  if (state.view === 'liste') {
-    state.listScrollTop = sheetContent.scrollTop;
-    state.cameFromList = true;
-  }
-  state.view = 'sted';
-  selectUnvisited(null);
-  state.activePlace = index;
-  highlightPlace(index);
-  resetVote();
-  updateToolbarButtons();
-  const latestPrice = place.besog[0].pris,
-    check =
-      latestPrice != null && areaOf(place) !== 'Udlandet' ? priceCheck(index, latestPrice) : null;
-  forgetSunLines();
-  const sections = [
-    fullHeader(place, createSunLine(place)),
-    ...place.besog.map((visit, i) => visitSection(visit, i === 0, i === 0 && check)),
-  ];
-  const route = directionsUrl(place.lat, place.lon);
-  const community = createElement('div', 'folk');
-  community.append(createElement('p', 'folk-linje'));
-  if (!place.lukket) community.append(ratingButton(place));
+const placeLinks = (place, index, route) => {
   const links = createElement('div', 'handlinger');
   for (const [text, href] of [
     ['Vis rute', route],
@@ -290,26 +264,58 @@ export const openPlace = (index, flight = true, fromKeyboard = false) => {
   links.append(shareButton(place, true));
   const toggle = routeToggle(index, false);
   if (toggle) links.append(toggle);
-  sections[1].append(community, links);
-  sections.unshift(compactCard(place, index, route, check));
+  return links;
+};
+
+const BACK_TO = {
+  quiz: ['Din bolle', fromKeyboard => actions.showQuizResult(quiz.shownPick, fromKeyboard)],
+  gaet: ['Gæt bollen', fromKeyboard => actions.openGuess(fromKeyboard)],
+  smag: ['Smagsprofilen', fromKeyboard => actions.openTaste(fromKeyboard)],
+  spoerg: ['Spørg bollen', fromKeyboard => actions.openAsk(fromKeyboard, state.askQuestion)],
+  rute: ['Bolleruten', fromKeyboard => actions.openRoute(fromKeyboard)],
+};
+
+const backButton = (previousView, index) => {
   if (state.cameFromList)
-    sections.unshift(
-      createBackButton('Liste', e => actions.showList(e.detail === 0 ? index : null)),
-    );
-  else if (fromQuiz)
-    sections.unshift(
-      createBackButton('Din bolle', e => actions.showQuizResult(quiz.shownPick, e.detail === 0)),
-    );
-  else if (fromGuess)
-    sections.unshift(createBackButton('Gæt bollen', e => actions.openGuess(e.detail === 0)));
-  else if (fromTaste)
-    sections.unshift(createBackButton('Smagsprofilen', e => actions.openTaste(e.detail === 0)));
-  else if (fromAsk)
-    sections.unshift(
-      createBackButton('Spørg bollen', e => actions.openAsk(e.detail === 0, state.askQuestion)),
-    );
-  else if (fromRoute)
-    sections.unshift(createBackButton('Bolleruten', e => actions.openRoute(e.detail === 0)));
+    return createBackButton('Liste', e => actions.showList(e.detail === 0 ? index : null));
+  if (!BACK_TO[previousView]) return null;
+  const [text, goBack] = BACK_TO[previousView];
+  return createBackButton(text, e => goBack(e.detail === 0));
+};
+
+const buildSections = (place, index, previousView) => {
+  const { pris } = place.besog[0],
+    check = pris != null && areaOf(place) !== 'Udlandet' ? priceCheck(index, pris) : null;
+  forgetSunLines();
+  const sections = [
+    fullHeader(place, createSunLine(place)),
+    ...place.besog.map((visit, i) => visitSection(visit, i === 0, i === 0 ? check : null)),
+  ];
+  const route = directionsUrl(place.lat, place.lon);
+  const community = createElement('div', 'folk');
+  community.append(createElement('p', 'folk-linje'));
+  if (!place.lukket) community.append(ratingButton(place));
+  sections[1].append(community, placeLinks(place, index, route));
+  sections.unshift(compactCard(place, index, route, check));
+  const back = backButton(previousView, index);
+  if (back) sections.unshift(back);
+  return sections;
+};
+
+export const openPlace = (index, flight = true, fromKeyboard = false) => {
+  const place = steder[index],
+    previousView = state.view;
+  if (previousView === 'liste') {
+    state.listScrollTop = sheetContent.scrollTop;
+    state.cameFromList = true;
+  }
+  state.view = 'sted';
+  selectUnvisited(null);
+  state.activePlace = index;
+  highlightPlace(index);
+  resetVote();
+  updateToolbarButtons();
+  const sections = buildSections(place, index, previousView);
   replaceSheetContent(() => sheetContent.replaceChildren(...sections), {
     mode: narrowScreen.matches ? 'kort' : '',
   });

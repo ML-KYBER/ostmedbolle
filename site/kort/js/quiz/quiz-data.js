@@ -116,7 +116,13 @@ export const bunTypeFor = answers => {
     ['smor', answers.smor === 'tyk'],
     ['ost', answers.ost === 'meget'],
   ].filter(trait => trait[1]);
-  return traits.length === 1 ? traits[0][0] : traits.length ? 'balance' : 'ost';
+  if (!traits.length) return 'ost';
+  return traits.length === 1 ? traits[0][0] : 'balance';
+};
+
+const cheeseBonus = (pattern, cheeses) => {
+  if (pattern.test(cheeses)) return 0.45;
+  return cheeses.trim() ? -0.25 : 0;
 };
 
 export const scorePlace = place => {
@@ -140,8 +146,7 @@ export const scorePlace = place => {
   }
   let score = sum / totalWeight;
   const cheeses = normalizeSearchText(place.besog.map(other => other.ostetype || '').join(' '));
-  if (CHEESE_PATTERNS[answers.ost])
-    score += CHEESE_PATTERNS[answers.ost].test(cheeses) ? 0.45 : cheeses.trim() ? -0.25 : 0;
+  if (CHEESE_PATTERNS[answers.ost]) score += cheeseBonus(CHEESE_PATTERNS[answers.ost], cheeses);
   const maxPrice = PRICE_LIMITS[answers.pris];
   if (maxPrice) score -= visit.pris == null ? 0.15 : Math.max(0, visit.pris - maxPrice) * 0.07;
   if (quiz.position) score -= Math.min(distanceInMeters(quiz.position, place) / 1000, 12) * 0.1;

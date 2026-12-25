@@ -1,0 +1,113 @@
+.klar.flyv-paa .knapper,
+.flyv-paa .rute-pille {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.flyv-bar {
+  position: fixed;
+  z-index: 7;
+  left: 50%;
+  bottom: max(0.75rem, var(--sab));
+  translate: -50% 0;
+  width: min(36rem, calc(100% - 1.5rem));
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1.3rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  rotate: -0.4deg;
+  animation: flyv-ind 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+}
+@keyframes flyv-ind {
+  from {
+    opacity: 0;
+    translate: -50% 1.2rem;
+  }
+}
+.flyv-bolle:empty {
+  display: none;
+}
+.flyv-bolle img {
+  display: block;
+  width: 2.75rem;
+  height: auto;
+}
+.flyv-tekst {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.flyv-tekst b {
+  display: block;
+  font:
+    400 1.35rem/1.1 'Caveat Brush',
+    system-ui,
+    sans-serif;
+  text-wrap: balance;
+}
+.flyv-tekst small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+.flyv-knapper {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+.flyv-knapper .ig {
+  margin-top: 0;
+  padding: 0.5rem 1rem;
+  font-size: 0.88rem;
+}
+.flyv-knapper .alt {
+  background: var(--paper);
+  color: var(--ink);
+}
+.flyv-knapper [hidden] {
+  display: none;
+}
+.rute-flyv svg {
+  flex: none;
+}
+@media (max-width: 66rem) {
+  .flyv-paa .kredit {
+    bottom: max(0.5rem, var(--sab));
+  }
+  .flyv-bar {
+    bottom: calc(max(0.5rem, var(--sab)) + 2.4rem);
+  }
+}
+@media (max-width: 40rem) {
+  .rute-kort .kort-knapper {
+    flex-wrap: wrap;
+  }
+  .rute-kort .kort-knapper .rute-flyv {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .flyv-bar {
+    flex-wrap: wrap;
+    row-gap: 0.55rem;
+  }
+  .flyv-knapper {
+    flex: 1 1 100%;
+  }
+  .flyv-knapper .ig {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flyv-bar {
+    animation: none;
+  }
+}

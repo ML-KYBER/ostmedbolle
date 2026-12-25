@@ -1,8 +1,9 @@
 import { map } from '../map/map.js';
 import { actions, state } from '../core/state.js';
-import { sheet, updateToolbarButtons } from '../core/panel.js';
+import { sheet, sheetLeaveMs, updateToolbarButtons } from '../core/panel.js';
 import { STEP, buildTrack, turnToward } from './route-fly-track.js';
 import { addBuildings, removeBuildings } from './route-fly-buildings.js';
+import { lineBounds } from './route-map.js';
 import { buildBar, showControls, showEnd, showStop } from './route-fly-bar.js';
 import { narrowScreen, readStored, reducedMotion, rootElement } from '../core/helpers.js';
 
@@ -41,20 +42,20 @@ const cameraPadding = () => ({
 
 const fitPadding = () => ({ top: 110, bottom: barHeight() + 40, left: 40, right: 40 });
 
-const placeCamera = f =>
+const placeCamera = trip =>
   map.jumpTo({
-    center: f.track.at(f.d),
-    bearing: f.bearing,
+    center: trip.track.at(trip.distance),
+    bearing: trip.bearing,
     pitch: PITCH,
     zoom: ZOOM,
-    padding: f.padding,
+    padding: trip.padding,
   });
 
-const stillStep = (f, k) => {
-  const stops = f.track.stops;
-  if (k === 0) {
+const stillStep = (trip, stopIndex) => {
+  const stops = trip.track.stops;
+  if (stopIndex === 0) {
     map.jumpTo({
-      center: f.track.at(stops[0]),
+      center: trip.track.at(stops[0]),
       zoom: 16,
       pitch: 0,
       bearing: 0,
@@ -63,141 +64,133 @@ const stillStep = (f, k) => {
     return;
   }
   const points = [];
-  for (let d = stops[k - 1]; d < stops[k]; d += STEP) points.push(f.track.at(d));
-  points.push(f.track.at(stops[k]));
-  const lons = points.map(p => p[0]),
-    lats = points.map(p => p[1]);
-  map.fitBounds(
-    [
-      [Math.min(...lons), Math.min(...lats)],
-      [Math.max(...lons), Math.max(...lats)],
-    ],
-    {
-      padding: fitPadding(),
-      absolutePadding: true,
-      maxZoom: 17,
-      duration: 0,
-      pitch: 0,
-      bearing: 0,
-    },
-  );
+  for (let d = stops[stopIndex - 1]; d < stops[stopIndex]; d += STEP) points.push(trip.track.at(d));
+  points.push(trip.track.at(stops[stopIndex]));
+  map.fitBounds(lineBounds(points), {
+    padding: fitPadding(),
+    absolutePadding: true,
+    maxZoom: 17,
+    duration: 0,
+    pitch: 0,
+    bearing: 0,
+  });
 };
 
-const arrive = (f, k) => {
-  f.phase = 'hold';
-  f.k = k;
-  f.until = performance.now() + (f.still ? STILL_MS : HOLD_MS);
-  showStop(f, k);
-  if (f.still) {
-    stillStep(f, k);
-    f.timer = setTimeout(() => leave(f), STILL_MS);
+const arrive = (trip, stopIndex) => {
+  trip.phase = 'hold';
+  trip.stopIndex = stopIndex;
+  trip.until = performance.now() + (trip.still ? STILL_MS : HOLD_MS);
+  showStop(trip, stopIndex);
+  if (trip.still) {
+    stillStep(trip, stopIndex);
+    trip.timer = setTimeout(() => leave(trip), STILL_MS);
   }
 };
 
-const leave = f => {
-  if (flight !== f || f.ending) return;
-  clearTimeout(f.timer);
-  if (f.k >= f.data.stops.length - 1) {
-    f.phase = 'end';
-    cancelAnimationFrame(f.frame);
-    showEnd(f);
+const leave = trip => {
+  if (flight !== trip || trip.ending) return;
+  clearTimeout(trip.timer);
+  if (trip.stopIndex >= trip.data.stops.length - 1) {
+    trip.phase = 'end';
+    cancelAnimationFrame(trip.frame);
+    showEnd(trip);
     return;
   }
-  f.target = f.k + 1;
-  showStop(f, f.target, !f.still);
-  if (f.still) return arrive(f, f.target);
-  f.phase = 'move';
-  f.legStart = f.track.stops[f.k];
-  f.legEnd = f.track.stops[f.target];
-  f.d = f.legStart;
+  trip.target = trip.stopIndex + 1;
+  showStop(trip, trip.target, !trip.still);
+  if (trip.still) return arrive(trip, trip.target);
+  trip.phase = 'move';
+  trip.legStart = trip.track.stops[trip.stopIndex];
+  trip.legEnd = trip.track.stops[trip.target];
+  trip.distance = trip.legStart;
 };
 
-const skip = f => {
-  if (f.phase === 'move') {
-    f.d = f.legEnd;
-    placeCamera(f);
-    arrive(f, f.target);
-  } else if (f.phase === 'intro') {
-    arrive(f, 0);
-    if (!f.still) placeCamera(f);
-    leave(f);
-  } else if (f.phase === 'hold') leave(f);
+const skip = trip => {
+  if (trip.phase === 'move') {
+    trip.distance = trip.legEnd;
+    placeCamera(trip);
+    arrive(trip, trip.target);
+  } else if (trip.phase === 'intro') {
+    arrive(trip, 0);
+    if (!trip.still) placeCamera(trip);
+    leave(trip);
+  } else if (trip.phase === 'hold') leave(trip);
 };
 
 const frame = now => {
-  const f = flight;
-  if (!f || f.ending) return;
-  f.frame = requestAnimationFrame(frame);
-  const dt = Math.min(0.1, (now - f.last) / 1000);
-  f.last = now;
-  if (f.phase === 'hold') {
-    if (now >= f.until) leave(f);
+  const trip = flight;
+  if (!trip || trip.ending) return;
+  trip.frame = requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - trip.last) / 1000);
+  trip.last = now;
+  if (trip.phase === 'hold') {
+    if (now >= trip.until) leave(trip);
     return;
   }
-  if (f.phase !== 'move') return;
-  const toGo = Math.min(f.d - f.legStart, f.legEnd - f.d);
+  if (trip.phase !== 'move') return;
+  const toGo = Math.min(trip.distance - trip.legStart, trip.legEnd - trip.distance);
   const factor = Math.max(MIN_SPEED, Math.min(1, toGo / EASE_ZONE));
-  const moved = Math.min(f.legEnd - f.d, SPEED * f.tempo * factor * dt);
-  f.d += moved;
-  const aim = f.track.bearing(f.d);
-  if (aim != null) f.bearing = turnToward(f.bearing, aim, 1 - Math.exp(-moved / TURN));
-  placeCamera(f);
-  if (f.d >= f.legEnd) arrive(f, f.target);
+  const moved = Math.min(trip.legEnd - trip.distance, SPEED * trip.tempo * factor * dt);
+  trip.distance += moved;
+  const aim = trip.track.bearing(trip.distance);
+  if (aim != null) trip.bearing = turnToward(trip.bearing, aim, 1 - Math.exp(-moved / TURN));
+  placeCamera(trip);
+  if (trip.distance >= trip.legEnd) arrive(trip, trip.target);
 };
 
 const block = e => e.stopPropagation();
 
-const run = f => {
-  cancelAnimationFrame(f.frame);
-  f.last = performance.now();
-  f.frame = requestAnimationFrame(frame);
+const run = trip => {
+  cancelAnimationFrame(trip.frame);
+  trip.last = performance.now();
+  trip.frame = requestAnimationFrame(frame);
 };
 
-const begin = f => {
-  run(f);
-  const first = f.track.stops[0];
-  f.phase = 'intro';
-  f.d = first;
-  f.k = 0;
-  f.bearing = f.track.bearing(first) ?? f.bearing ?? 0;
-  showControls(f);
-  showStop(f, 0);
-  if (f.still) return arrive(f, 0);
+const begin = trip => {
+  run(trip);
+  const first = trip.track.stops[0];
+  trip.phase = 'intro';
+  trip.distance = first;
+  trip.stopIndex = 0;
+  trip.bearing = trip.track.bearing(first) ?? trip.bearing ?? 0;
+  showControls(trip);
+  showStop(trip, 0);
+  if (trip.still) return arrive(trip, 0);
   const arrived = () => {
-    if (flight === f && !f.ending && f.phase === 'intro') arrive(f, 0);
+    if (flight === trip && !trip.ending && trip.phase === 'intro') arrive(trip, 0);
   };
   map.easeTo({
-    center: f.track.at(first),
+    center: trip.track.at(first),
     zoom: ZOOM,
     pitch: PITCH,
-    bearing: f.bearing,
-    padding: f.padding,
+    bearing: trip.bearing,
+    padding: trip.padding,
     duration: INTRO_MS,
   });
   map.once('moveend', arrived);
 };
 
-const finish = (f, restore) => {
-  if (f.finished) return;
-  f.finished = true;
+const finish = (trip, restore) => {
+  if (trip.finished) return;
+  trip.finished = true;
   map.setMaxPitch(0);
-  if (flight === f) flight = null;
+  if (flight === trip) flight = null;
   if (!restore) return;
   state.view = 'rute';
-  actions.openRoute(f.keyboard);
+  actions.openRoute(trip.keyboard);
 };
 
 const end = restore => {
-  const f = flight;
-  if (!f || f.ending) return;
-  f.ending = true;
-  cancelAnimationFrame(f.frame);
-  clearTimeout(f.timer);
-  f.ui.bar.remove();
+  const trip = flight;
+  if (!trip || trip.ending) return;
+  trip.ending = true;
+  cancelAnimationFrame(trip.frame);
+  clearTimeout(trip.timer);
+  trip.ui.bar.remove();
   rootElement.classList.remove('flyv-paa');
   for (const type of BLOCKED) map.getContainer().removeEventListener(type, block, true);
   removeBuildings();
-  const done = () => finish(f, restore);
+  const done = () => finish(trip, restore);
   map.once('moveend', done);
   setTimeout(done, 900);
   map.easeTo({
@@ -230,7 +223,7 @@ const install = () => {
 export const startFlight = (data, fromKeyboard) => {
   if (flight || data.stops.length < 2 || data.coordinates.length < 2) return;
   install();
-  const f = {
+  const trip = {
     data,
     track: buildTrack(
       data.coordinates,
@@ -243,7 +236,7 @@ export const startFlight = (data, fromKeyboard) => {
     bearing: 0,
     ending: false,
   };
-  flight = f;
+  flight = trip;
   state.view = 'flyv';
   updateToolbarButtons();
   sheet.classList.remove('ind');
@@ -251,15 +244,15 @@ export const startFlight = (data, fromKeyboard) => {
     () => {
       if (state.view === 'flyv') sheet.hidden = true;
     },
-    reducedMotion.matches ? 0 : narrowScreen.matches ? 560 : 320,
+    reducedMotion.matches ? 0 : sheetLeaveMs(),
   );
   rootElement.classList.add('flyv-paa');
   for (const type of BLOCKED) map.getContainer().addEventListener(type, block, true);
-  buildBar(f, { skip, end, begin });
-  if (!f.still) {
+  buildBar(trip, { skip, end, begin });
+  if (!trip.still) {
     map.setMaxPitch(PITCH + 10);
     addBuildings();
   }
-  if (fromKeyboard) f.ui.next.focus({ preventScroll: true });
-  begin(f);
+  if (fromKeyboard) trip.ui.next.focus({ preventScroll: true });
+  begin(trip);
 };

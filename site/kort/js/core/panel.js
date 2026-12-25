@@ -62,6 +62,8 @@ export const updateToolbarButtons = () => {
   actions.routeViewChanged?.();
 };
 
+export const sheetLeaveMs = () => (narrowScreen.matches ? 560 : 320);
+
 export const openSheet = () => {
   sheet.hidden = false;
   requestAnimationFrame(() => sheet.classList.add('ind'));
@@ -151,6 +153,11 @@ export const deselectPlace = () => {
   highlightPlace(-1);
 };
 
+const travelMs = mode => {
+  if (reducedMotion.matches) return 0;
+  return mode === 'fly' ? 1800 : 700;
+};
+
 export const flyToPlace = (place, mode) => {
   const sheetBox = sheet.getBoundingClientRect();
   const top = narrowScreen.matches ? query('.top').getBoundingClientRect().bottom + 8 : 0;
@@ -164,7 +171,7 @@ export const flyToPlace = (place, mode) => {
     center: [place.lon, place.lat],
     zoom: Math.max(map.getZoom(), 14.5),
     padding: { top, bottom, left: narrowScreen.matches ? 0 : sheetBox.width + 24, right: 0 },
-    duration: reducedMotion.matches ? 0 : mode === 'fly' ? 1800 : 700,
+    duration: travelMs(mode),
   });
 };
 
@@ -193,7 +200,7 @@ export const closePanel = () => {
     if (!state.view) sheet.hidden = true;
   };
   if (reducedMotion.matches) hideSheet();
-  else setTimeout(hideSheet, narrowScreen.matches ? 560 : 320);
+  else setTimeout(hideSheet, sheetLeaveMs());
   map.easeTo({
     padding: { top: 0, bottom: 0, left: 0, right: 0 },
     duration: reducedMotion.matches ? 0 : 400,

@@ -118,6 +118,15 @@ export const hideRouteOnMap = () => {
   }
 };
 
+export const lineBounds = points => {
+  const lons = points.map(point => point[0]),
+    lats = points.map(point => point[1]);
+  return [
+    [Math.min(...lons), Math.min(...lats)],
+    [Math.max(...lons), Math.max(...lats)],
+  ];
+};
+
 export const fitRoute = points => {
   if (!points.length) return;
   const sheet = query('#sted');
@@ -133,13 +142,10 @@ export const fitRoute = points => {
         ),
       }
     : { ...base, left: sheet.offsetLeft + sheet.offsetWidth + 48 };
-  const lons = points.map(p => p[0]),
-    lats = points.map(p => p[1]);
-  map.fitBounds(
-    [
-      [Math.min(...lons), Math.min(...lats)],
-      [Math.max(...lons), Math.max(...lats)],
-    ],
-    { padding, absolutePadding: true, maxZoom: 16, duration: reducedMotion.matches ? 0 : 900 },
-  );
+  map.fitBounds(lineBounds(points), {
+    padding,
+    absolutePadding: true,
+    maxZoom: 16,
+    duration: reducedMotion.matches ? 0 : 900,
+  });
 };

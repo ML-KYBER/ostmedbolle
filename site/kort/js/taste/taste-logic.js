@@ -1,3 +1,5 @@
+import { COPENHAGEN_CENTRE, angleBetween } from '../places/geography.js';
+
 export const AXES = [
   { key: 'bolle', label: 'Bolle' },
   { key: 'smor', label: 'Smør' },
@@ -6,9 +8,8 @@ export const AXES = [
   { key: 'eventyr', label: 'Eventyrlyst' },
 ];
 export const SHARE_URL = 'https://ostmedbolle.dk/kort/#smagsprofil';
-export const RECOMMENDATION_COUNT = 3;
+const RECOMMENDATION_COUNT = 3;
 
-const CENTRE = { lat: 55.676, lon: 12.568 };
 const MAX_KM = 40;
 const MAX_GRADE = 6;
 const PRICE_FLOOR = 20;
@@ -31,15 +32,7 @@ const isGrade = value => typeof value === 'number' && value >= 1 && value <= MAX
 
 const isPrice = value => typeof value === 'number' && value >= 5 && value <= 250;
 
-export const kmFromCentre = place => {
-  const radians = Math.PI / 180,
-    haversine =
-      Math.sin(((place.lat - CENTRE.lat) * radians) / 2) ** 2 +
-      Math.cos(CENTRE.lat * radians) *
-        Math.cos(place.lat * radians) *
-        Math.sin(((place.lon - CENTRE.lon) * radians) / 2) ** 2;
-  return Math.min(MAX_KM, 12742 * Math.asin(Math.sqrt(haversine)));
-};
+const kmFromCentre = place => Math.min(MAX_KM, 12742 * angleBetween(COPENHAGEN_CENTRE, place));
 
 const sampleOf = (place, visit, weight = 1) => ({
   bolle: visit.bolle ?? null,
@@ -137,8 +130,8 @@ const priceLine = (user, bmo, crowd) => {
   const gap = Math.round(user.pris - base.pris);
   if (Math.abs(gap) < PRICE_GAP) return `Du betaler lige så meget som ${name}`;
   return gap > 0
-    ? `Du betaler gerne ${gap} kr. mere end ${name}`
-    : `Du betaler ${-gap} kr. mindre end ${name}`;
+    ? `Du betaler gerne ${gap}\u00a0kr. mere end ${name}`
+    : `Du betaler ${-gap}\u00a0kr. mindre end ${name}`;
 };
 
 const adventureLine = (user, bmo) => {

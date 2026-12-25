@@ -33,7 +33,7 @@ const buildPhrases = places => {
   const add = (words, apply) => {
     for (const phrase of words) phrases.set(phrase, apply);
   };
-  const sort = (kind, superlative) => q => setSort(q, kind, superlative);
+  const sort = (kind, superlative) => query => setSort(query, kind, superlative);
   add(['billigste', 'billigst', 'laveste pris'], sort('pris-op', true));
   add(['billig', 'billige', 'billigt'], sort('pris-op', false));
   add(['dyreste', 'dyrest', 'hojeste pris'], sort('pris-ned', true));
@@ -42,47 +42,47 @@ const buildPhrases = places => {
   add(['bedste', 'bedst', 'hojest', 'hojeste', 'hojest bedomte', 'top'], sort('score', true));
   add(['nyeste', 'nyest', 'seneste', 'senest'], sort('nyeste', true));
   add(['ny', 'nye', 'nyt'], sort('nyeste', false));
-  add(['naermeste'], q => {
-    q.near = true;
-    setSort(q, 'naer', true);
+  add(['naermeste'], query => {
+    query.near = true;
+    setSort(query, 'naer', true);
   });
-  add(['taet pa mig', 'taet pa', 'i naerheden', 'naerheden', 'naer mig', 'naer'], q => {
-    q.near = true;
-    setSort(q, 'naer');
+  add(['taet pa mig', 'taet pa', 'i naerheden', 'naerheden', 'naer mig', 'naer'], query => {
+    query.near = true;
+    setSort(query, 'naer');
   });
   add(
     ['aben', 'abent', 'abne', 'abner', 'aben nu', 'abent nu', 'abne nu'],
-    q => (q.openNow = true),
+    query => (query.openNow = true),
   );
-  add(['genbesogt', 'genbesogte', 'genbesog', 'gensyn', 'flere besog', 'flere gange'], q => {
-    q.minVisits = Math.max(q.minVisits, 2);
+  add(['genbesogt', 'genbesogte', 'genbesog', 'gensyn', 'flere besog', 'flere gange'], query => {
+    query.minVisits = Math.max(query.minVisits, 2);
   });
   add(
     ['overrask mig', 'overrask', 'tilfaeldig', 'tilfaeldige', 'tilfaeldigt', 'random', 'vilkarlig'],
-    q => {
-      q.random = true;
-      q.limit = 1;
+    query => {
+      query.random = true;
+      query.limit = 1;
     },
   );
   add(['kaffe', 'kaffen'], sort('kaffe', false));
   add(['sodt', 'sode', 'sod', 'kage', 'kager'], sort('sodt', false));
   add(['smor'], sort('smor', false));
-  add(['kbh', 'kobenhavn', 'cph'], q => (q.copenhagen = true));
+  add(['kbh', 'kobenhavn', 'cph'], query => (query.copenhagen = true));
   for (const place of places) {
     const area = place.by;
     phrases.set(
       tokenise(area)
         .map(token => token.word)
         .join(' '),
-      q => addUnique(q.areas, area),
+      query => addUnique(query.areas, area),
     );
   }
   const areaNames = new Set(places.map(place => place.by));
   for (const [alias, area] of Object.entries(AREA_ALIASES))
-    if (areaNames.has(area)) phrases.set(alias, q => addUnique(q.areas, area));
+    if (areaNames.has(area)) phrases.set(alias, query => addUnique(query.areas, area));
   for (const family of CHEESE_FAMILIES)
     for (const words of family.words)
-      phrases.set(words.join(' '), q => addUnique(q.cheeses, family.label));
+      phrases.set(words.join(' '), query => addUnique(query.cheeses, family.label));
   return phrases;
 };
 
@@ -120,11 +120,16 @@ const nearestWord = (word, vocabulary) => {
 
 const scoreOf = (place, field) => place.besog[0][field] ?? null;
 
+const newestFirst = (a, b) => {
+  if (a.dato === b.dato) return 0;
+  return a.dato < b.dato ? 1 : -1;
+};
+
 const SORTS = {
   'pris-op': (a, b) => a.pris - b.pris,
   'pris-ned': (a, b) => b.pris - a.pris,
   score: (a, b) => b.bmo - a.bmo,
-  nyeste: (a, b) => (a.dato < b.dato ? 1 : a.dato > b.dato ? -1 : 0),
+  nyeste: newestFirst,
   naer: (a, b) => a.distance - b.distance,
   kaffe: (a, b) => b.kaffe - a.kaffe,
   sodt: (a, b) => b.sodt - a.sodt,
@@ -149,107 +154,113 @@ const COMPARE = {
   '>=': (a, b) => a >= b,
 };
 
+const noteNumber = (query, word) => {
+  if (SINGULAR_WORDS.includes(word)) query.singular = true;
+  if (PLURAL_WORDS.includes(word)) query.plural = true;
+};
+
+const limitOf = query => {
+  if (query.random) return 1;
+  if (query.limit != null) return query.limit;
+  if (query.superlative) return query.singular && !query.plural ? 1 : DEFAULT_LIMIT;
+  return query.near ? NEARBY_LIMIT : query.limit;
+};
+
+const byScore = (a, b) => (b.bmo ?? -1) - (a.bmo ?? -1) || a.index - b.index;
+
+const orderBy = kind => (a, b) => {
+  const field = SORT_FIELDS[kind],
+    aMissing = a[field] == null,
+    bMissing = b[field] == null;
+  if (aMissing !== bMissing) return aMissing ? 1 : -1;
+  return aMissing ? byScore(a, b) : SORTS[kind](a, b) || byScore(a, b);
+};
+
 export const createAsker = places => {
   const phrases = buildPhrases(places),
     cheeseSets = buildCheeseSets(places),
     ignored = new Set([...STOPWORDS, ...SINGULAR_WORDS, ...PLURAL_WORDS]),
-    vocabulary = [...new Set([...phrases.keys(), ...ignored])].filter(word => !word.includes(' '));
-  const longest = Math.max(...[...phrases.keys()].map(key => key.split(' ').length));
+    vocabulary = [...new Set([...phrases.keys(), ...ignored])].filter(word => !word.includes(' ')),
+    longest = Math.max(...[...phrases.keys()].map(key => key.split(' ').length));
 
-  const parse = text => {
-    const q = emptyQuery(),
-      tokens = tokenise(text);
-    q.empty = tokens.length === 0;
-    for (let i = 0; i < tokens.length; i++) {
-      const numeric = matchNumber(tokens, i);
-      if (numeric) {
-        numeric.apply(q);
-        q.understood++;
-        i += numeric.len - 1;
-        continue;
-      }
-      let matched = false;
-      for (let len = Math.min(longest, tokens.length - i); len >= 1 && !matched; len--) {
-        const apply = phrases.get(
-          tokens
-            .slice(i, i + len)
-            .map(token => token.word)
-            .join(' '),
-        );
-        if (!apply) continue;
-        apply(q);
-        q.understood++;
-        i += len - 1;
-        matched = true;
-      }
-      if (matched) continue;
-      const word = tokens[i].word;
-      if (ignored.has(word)) {
-        if (SINGULAR_WORDS.includes(word)) q.singular = true;
-        if (PLURAL_WORDS.includes(word)) q.plural = true;
-        continue;
-      }
-      const near = nearestWord(word, vocabulary);
-      if (near && phrases.has(near)) {
-        phrases.get(near)(q);
-        q.understood++;
-      } else if (near) {
-        if (SINGULAR_WORDS.includes(near)) q.singular = true;
-        if (PLURAL_WORDS.includes(near)) q.plural = true;
-      } else q.unknown.push(tokens[i].raw);
+  const matchPhrase = (tokens, i) => {
+    for (let len = Math.min(longest, tokens.length - i); len >= 1; len--) {
+      const words = tokens.slice(i, i + len).map(token => token.word),
+        apply = phrases.get(words.join(' '));
+      if (apply) return { len, apply };
     }
-    if (q.near) setSort(q, 'naer');
-    q.sort ??= 'score';
-    if (q.random) q.limit = 1;
-    else if (q.limit == null && q.superlative)
-      q.limit = q.singular && !q.plural ? 1 : DEFAULT_LIMIT;
-    else if (q.limit == null && q.near) q.limit = NEARBY_LIMIT;
-    q.nonsense = q.understood === 0 && q.unknown.length > 0;
-    return q;
+    return null;
   };
 
-  const answer = (q, context) => {
-    const hasPosition = Boolean(context.distance);
-    const useDistance = q.near && hasPosition;
+  const readWord = (query, { word, raw }) => {
+    if (ignored.has(word)) {
+      noteNumber(query, word);
+      return;
+    }
+    const near = nearestWord(word, vocabulary);
+    if (!near) query.unknown.push(raw);
+    else if (phrases.has(near)) {
+      phrases.get(near)(query);
+      query.understood++;
+    } else noteNumber(query, near);
+  };
+
+  const parse = text => {
+    const query = emptyQuery(),
+      tokens = tokenise(text);
+    query.empty = tokens.length === 0;
+    for (let i = 0; i < tokens.length; i++) {
+      const match = matchNumber(tokens, i) ?? matchPhrase(tokens, i);
+      if (match) {
+        match.apply(query);
+        query.understood++;
+        i += match.len - 1;
+      } else readWord(query, tokens[i]);
+    }
+    if (query.near) setSort(query, 'naer');
+    query.sort ??= 'score';
+    query.limit = limitOf(query);
+    query.nonsense = query.understood === 0 && query.unknown.length > 0;
+    return query;
+  };
+
+  const isWanted = (query, place, index, context) =>
+    !place.lukket &&
+    (!query.areas.length || query.areas.includes(place.by)) &&
+    (!query.copenhagen || context.inCopenhagen(place)) &&
+    (!query.cheeses.length || query.cheeses.some(label => cheeseSets.get(label).has(index))) &&
+    (!query.minVisits || place.besog.length >= query.minVisits) &&
+    query.where.every(({ field, op, value }) => {
+      const have = scoreOf(place, field);
+      return have != null && COMPARE[op](have, value);
+    });
+
+  const answer = (query, context) => {
+    const hasPosition = Boolean(context.distance),
+      useDistance = query.near && hasPosition,
+      found = [];
     let unknownHours = 0;
-    const found = [];
     places.forEach((place, index) => {
-      if (place.lukket) return;
-      if (q.areas.length && !q.areas.includes(place.by)) return;
-      if (q.copenhagen && !context.inCopenhagen(place)) return;
-      if (q.cheeses.length && !q.cheeses.some(label => cheeseSets.get(label).has(index))) return;
-      if (q.minVisits && place.besog.length < q.minVisits) return;
-      for (const { field, op, value } of q.where) {
-        const have = scoreOf(place, field);
-        if (have == null || !COMPARE[op](have, value)) return;
-      }
-      if (q.openNow) {
+      if (!isWanted(query, place, index, context)) return;
+      if (query.openNow) {
         const open = context.openState(place);
         if (open === null) unknownHours++;
         if (open !== true) return;
       }
-      const visit = place.besog[0];
-      found.push({ index, ...visit, distance: useDistance ? context.distance(place) : 0 });
+      const distance = useDistance ? context.distance(place) : 0;
+      found.push({ index, ...place.besog[0], distance });
     });
-    const kind = q.sort === 'naer' && !useDistance ? 'score' : q.sort,
-      field = SORT_FIELDS[kind],
-      byScore = (a, b) => (b.bmo ?? -1) - (a.bmo ?? -1) || a.index - b.index;
-    found.sort((a, b) => {
-      const aMissing = a[field] == null,
-        bMissing = b[field] == null;
-      if (aMissing !== bMissing) return aMissing ? 1 : -1;
-      return aMissing ? byScore(a, b) : SORTS[kind](a, b) || byScore(a, b);
-    });
+    found.sort(orderBy(query.sort === 'naer' && !useDistance ? 'score' : query.sort));
     let picked = found;
-    if (q.random && found.length) picked = [found[Math.floor(context.random() * found.length)]];
-    else if (q.limit) picked = found.slice(0, q.limit);
+    if (query.random && found.length) picked = [found[Math.floor(context.random() * found.length)]];
+    else if (query.limit) picked = found.slice(0, query.limit);
     return {
       indices: picked.map(item => item.index),
       total: found.length,
       unknownHours,
-      needsLocation: q.near && !hasPosition,
+      needsLocation: query.near && !hasPosition,
     };
   };
 
-  return { parse, answer, readback: (q, hasPosition) => readback(q, hasPosition) };
+  return { parse, answer, readback };
 };

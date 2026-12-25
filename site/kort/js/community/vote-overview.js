@@ -43,6 +43,11 @@ const candidateNameButton = (slug, text) => {
   return button;
 };
 
+const whereabouts = candidate => {
+  if (!candidate) return '';
+  return candidate.locationCount > 1 ? `${candidate.locationCount} steder` : candidate.city;
+};
+
 const raceRow = (slug, votes, rank, maxVotes) => {
   const candidate = vote.candidatesBySlug.get(slug),
     item = createElement('li'),
@@ -53,14 +58,9 @@ const raceRow = (slug, votes, rank, maxVotes) => {
     fill = createElement('i');
   fill.style.width = `${Math.round((votes / maxVotes) * 100)}%`;
   bar.append(fill);
-  const where = candidate
-    ? candidate.locationCount > 1
-      ? `${candidate.locationCount} steder`
-      : candidate.city
-    : '';
   name.append(
     createElement('b', null, candidate ? candidate.name : slug),
-    createElement('small', null, where),
+    createElement('small', null, whereabouts(candidate)),
     bar,
   );
   button.append(
@@ -186,6 +186,20 @@ const candidateRow = candidate => {
   return item;
 };
 
+const matchingCandidates = words =>
+  vote.candidates
+    .filter(candidate => words.every(word => candidate.searchText.includes(word)))
+    .sort(
+      (a, b) =>
+        (vote.counts.get(b.slug) || 0) - (vote.counts.get(a.slug) || 0) ||
+        a.name.localeCompare(b.name, 'da'),
+    );
+
+const matchCountText = count => {
+  if (!count) return 'Ingen steder passer';
+  return `${count} ${count === 1 ? 'sted' : 'steder'}`;
+};
+
 const searchBlock = () => {
   const box = createElement('div', 'stem-soeg'),
     field = createElement('label', 'felt'),
@@ -204,20 +218,10 @@ const searchBlock = () => {
   count.setAttribute('aria-live', 'polite');
   const showMatches = () => {
     const words = normalizeSearchText(input.value.trim()).split(/\s+/).filter(Boolean);
-    const matches = words.length
-      ? vote.candidates
-          .filter(candidate => words.every(word => candidate.searchText.includes(word)))
-          .sort(
-            (a, b) =>
-              (vote.counts.get(b.slug) || 0) - (vote.counts.get(a.slug) || 0) ||
-              a.name.localeCompare(b.name, 'da'),
-          )
-      : [];
-    count.textContent = !words.length
-      ? `${vote.candidates.length} caféer og bagerier i København og på Frederiksberg`
-      : matches.length
-        ? `${matches.length} ${matches.length === 1 ? 'sted' : 'steder'}`
-        : 'Ingen steder passer';
+    const matches = words.length ? matchingCandidates(words) : [];
+    count.textContent = words.length
+      ? matchCountText(matches.length)
+      : `${vote.candidates.length} caféer og bagerier i København og på Frederiksberg`;
     results.replaceChildren(...matches.slice(0, 40).map(candidateRow));
   };
   input.addEventListener('input', showMatches);
@@ -273,71 +277,67 @@ const myVoteBlock = () => {
   return box;
 };
 
+const openVoteBlocks = standing => {
+  const emptyNote = createElement('p', 'stem-tom', 'Ingen har stemt endnu. Bliv den første.');
+  emptyNote.hidden = Boolean(standing.length);
+  voteElements.emptyNote = emptyNote;
+  return [emptyNote, myVoteBlock(), searchBlock()];
+};
+
+const introText = data =>
+  data.aaben
+    ? 'Hvor skal BMO hen næste gang? Stem på en café eller et bageri, som BMO ikke har anmeldt endnu.'
+    : `Afstemningen for ${monthName(data.runde)} er slut.`;
+
+const overviewBlocks = (data, result, standing, currentWinner) => {
+  const race = createElement('ol', 'loeb'),
+    blocks = [createElement('p', 'sub', introText(data))];
+  race.hidden = !standing.length;
+  voteElements.race = race;
+  if (data.aaben) {
+    voteElements.clock = createElement('p', 'stem-ur');
+    blocks.push(voteElements.clock);
+  }
+  if (currentWinner) blocks.push(currentWinner);
+  blocks.push(race);
+  if (data.aaben) blocks.push(...openVoteBlocks(standing));
+  else
+    blocks.push(
+      createElement('p', 'sub', `Næste afstemning starter 1. ${nextMonthName(data.runde)}.`),
+    );
+  if (result && !result.current) blocks.push(winnerBlock(result));
+  return [...blocks, createPrivacyNote(PRIVACY_TEXT)];
+};
+
+const placeholderLine = loading =>
+  createElement(
+    'p',
+    'sub',
+    loading ? 'Henter stemmerne…' : 'Afstemningen kan ikke hentes lige nu. Prøv igen om lidt.',
+  );
+
 export const renderVoteOverview = (fromKeyboard, loading) => {
-  const data = vote.data,
-    section = createElement('section', 'stem');
+  const { data } = vote,
+    section = createElement('section', 'stem'),
+    heading = createElement('h2', null, 'Folkets næste bolle'),
+    header = createElement('div', 'q-top');
   if (vote.cameFrom) section.append(createReturnButton(vote.cameFrom));
-  const heading = createElement('h2', null, 'Folkets næste bolle');
   heading.tabIndex = -1;
-  const header = createElement('div', 'q-top');
   header.append(heading, createElement('p', 'q-trin', data ? monthName(data.runde, true) : ''));
   section.append(header);
-  voteElements.race = null;
-  voteElements.emptyNote = null;
-  voteElements.clock = null;
-  voteElements.searchInput = null;
+  Object.assign(voteElements, { race: null, emptyNote: null, clock: null, searchInput: null });
   if (!data || !vote.candidates) {
-    section.append(
-      createElement(
-        'p',
-        'sub',
-        loading ? 'Henter stemmerne…' : 'Afstemningen kan ikke hentes lige nu. Prøv igen om lidt.',
-      ),
-    );
+    section.append(placeholderLine(loading));
     replaceSheetContent(() => sheetContent.replaceChildren(section), { placeholder: loading });
     return;
   }
   const result = lastResult(),
-    standing = currentStanding().slice(0, 5);
+    standing = currentStanding().slice(0, 5),
+    currentWinner = result?.current ? winnerBlock(result) : null;
   vote.renderedOpen = data.aaben;
-  section.append(
-    createElement(
-      'p',
-      'sub',
-      data.aaben
-        ? 'Hvor skal BMO hen næste gang? Stem på en café eller et bageri, som BMO ikke har anmeldt endnu.'
-        : `Afstemningen for ${monthName(data.runde)} er slut.`,
-    ),
-  );
-  if (data.aaben) {
-    voteElements.clock = createElement('p', 'stem-ur');
-    section.append(voteElements.clock);
-  }
-  let currentWinner = null;
-  if (result?.current) {
-    currentWinner = winnerBlock(result);
-    section.append(currentWinner);
-  }
-  const race = createElement('ol', 'loeb');
-  race.hidden = !standing.length;
-  voteElements.race = race;
-  section.append(race);
-  if (data.aaben) {
-    voteElements.emptyNote = createElement(
-      'p',
-      'stem-tom',
-      'Ingen har stemt endnu. Bliv den første.',
-    );
-    voteElements.emptyNote.hidden = Boolean(standing.length);
-    section.append(voteElements.emptyNote, myVoteBlock(), searchBlock());
-  } else
-    section.append(
-      createElement('p', 'sub', `Næste afstemning starter 1. ${nextMonthName(data.runde)}.`),
-    );
-  if (result && !result.current) section.append(winnerBlock(result));
-  section.append(createPrivacyNote(PRIVACY_TEXT));
+  section.append(...overviewBlocks(data, result, standing, currentWinner));
   replaceSheetContent(() => sheetContent.replaceChildren(section));
-  renderRace(race, standing);
+  renderRace(voteElements.race, standing);
   updateClock();
   if (fromKeyboard) heading.focus({ preventScroll: true });
   if (currentWinner && result.winner) celebrate(currentWinner);

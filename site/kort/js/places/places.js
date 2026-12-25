@@ -1,22 +1,14 @@
 import { steder } from './place-data.js';
 import { actions, state } from '../core/state.js';
 import { createElement } from '../core/helpers.js';
+import { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters } from './geography.js';
+
+export { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters };
 
 export const COPENHAGEN_BOUNDS = [
   [12.515, 55.655],
   [12.61, 55.715],
 ];
-export const DISTRICTS = [
-  'Nørrebro',
-  'Østerbro',
-  'Indre by',
-  'Frederiksberg',
-  'Amager',
-  'Vesterbro',
-  'Nordvest',
-];
-
-export const COPENHAGEN_CENTRE = { lat: 55.676, lon: 12.568 };
 const COPENHAGEN_CLOCK = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/Copenhagen',
   weekday: 'short',
@@ -61,26 +53,14 @@ export const boundsOf = places =>
     ],
   );
 
-export const distanceInMeters = (from, to) => {
-  const radians = Math.PI / 180,
-    haversine =
-      Math.sin(((to.lat - from.lat) * radians) / 2) ** 2 +
-      Math.cos(from.lat * radians) *
-        Math.cos(to.lat * radians) *
-        Math.sin(((to.lon - from.lon) * radians) / 2) ** 2;
-  return 12742000 * Math.asin(Math.sqrt(haversine));
-};
+const inDenmark = ({ lat, lon }) => lat > 54.5 && lat < 57.8 && lon > 8 && lon < 15.2;
 
-export const areaOf = place =>
-  DISTRICTS.includes(place.by)
-    ? place.by
-    : distanceInMeters(place, COPENHAGEN_CENTRE) < 15000
-      ? 'Resten af KBH'
-      : place.by === 'Aarhus'
-        ? 'Aarhus'
-        : place.lat > 54.5 && place.lat < 57.8 && place.lon > 8 && place.lon < 15.2
-          ? 'Resten af Danmark'
-          : 'Udlandet';
+export const areaOf = place => {
+  if (DISTRICTS.includes(place.by)) return place.by;
+  if (distanceInMeters(place, COPENHAGEN_CENTRE) < 15000) return 'Resten af KBH';
+  if (place.by === 'Aarhus') return 'Aarhus';
+  return inDenmark(place) ? 'Resten af Danmark' : 'Udlandet';
+};
 
 export const copenhagenNow = () => {
   const parts = Object.fromEntries(
@@ -118,16 +98,20 @@ export const openingStatus = (place, now = copenhagenNow()) => {
   return { open: false };
 };
 
-const opensText = status =>
-  `${status.daysAhead === 0 ? '' : status.daysAhead === 1 ? 'i morgen ' : `${DAY_NAMES[status.day]} `}${formatTimeOfDay(status.opens)}`;
+const dayText = ({ daysAhead, day }) => {
+  if (daysAhead === 0) return '';
+  return daysAhead === 1 ? 'i morgen ' : `${DAY_NAMES[day]} `;
+};
+
+const opensText = status => `${dayText(status)}${formatTimeOfDay(status.opens)}`;
+
+const shortStatusText = status => {
+  if (!status) return 'åbningstider ukendt';
+  return status.open ? `åbent til ${formatTimeOfDay(status.closes)}` : 'lukket nu';
+};
 
 export const openingStatusText = (status, short) => {
-  if (short)
-    return !status
-      ? 'åbningstider ukendt'
-      : status.open
-        ? `åbent til ${formatTimeOfDay(status.closes)}`
-        : 'lukket nu';
+  if (short) return shortStatusText(status);
   if (!status) return 'Åbningstider ukendt';
   if (status.open) return `Åbent nu, til ${formatTimeOfDay(status.closes)}`;
   if (status.opens == null) return 'Lukket';

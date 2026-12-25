@@ -1,0 +1,237 @@
+.tjek-pris {
+  position: relative;
+  display: inline-block;
+  font-family: inherit;
+  cursor: pointer;
+  margin-left: 0.2rem;
+  padding: 0.05rem 0.55rem 0.1rem;
+  font-size: 0.8em;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--on);
+  text-decoration: none;
+  vertical-align: 1px;
+  background: var(--jam);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  transition: box-shadow 0.15s;
+}
+.tjek-pris::after {
+  content: '';
+  position: absolute;
+  inset: -0.75rem -0.35rem;
+}
+.tjek-pris:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .tjek-pris:hover {
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+}
+.stem-ur {
+  display: inline-block;
+  margin-top: 0.6rem;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--on);
+  background: var(--cheese);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  transform: rotate(-1deg);
+}
+.loeb {
+  list-style: none;
+  padding: 0;
+  margin-top: 0.8rem;
+  display: grid;
+  gap: 0.1rem;
+}
+.loeb .rad {
+  gap: 0.65rem;
+}
+.plads {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  font:
+    400 1.2rem/1 'Caveat Brush',
+    cursive;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.plads.forst {
+  color: var(--on);
+  background: var(--cheese);
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: rotate(-8deg);
+}
+.bar {
+  display: block;
+  height: 0.6rem;
+  margin-top: 0.35rem;
+  overflow: hidden;
+  background: var(--cream);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  min-width: 0.45rem;
+  background: var(--orange);
+  border-right: 1.5px solid var(--ink);
+  border-radius: 999px;
+}
+.loeb li:first-child .bar i {
+  background: var(--cheese);
+}
+.tal-stem {
+  flex: none;
+  min-width: 2rem;
+  font:
+    400 1.45rem/1 'Caveat Brush',
+    cursive;
+  text-align: right;
+  color: var(--orange-dark);
+}
+.stem-tom {
+  margin-top: 0.9rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  background: var(--cream);
+  border: 1.5px dashed var(--ink);
+  border-radius: 1rem;
+}
+.vinder {
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.95rem;
+  color: var(--on);
+  background: var(--cheese);
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-0.6deg);
+}
+.vinder small {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.vinder p {
+  font-size: 0.88rem;
+}
+.vinder:not(.nu) {
+  margin-top: 1.1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border-style: dashed;
+  box-shadow: none;
+  transform: none;
+}
+.navn-knap {
+  display: block;
+  padding: 0;
+  font:
+    400 1.6rem/1.1 'Caveat Brush',
+    cursive;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.navn-knap:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.din-stemme {
+  margin-top: 1rem;
+  padding: 0.75rem 0.95rem;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+}
+.din-stemme small,
+.vinder:not(.nu) small {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.din-stemme .tak-knapper {
+  margin-top: 0.6rem;
+}
+.stem-soeg {
+  margin-top: 1.1rem;
+}
+.stem-soeg .antal {
+  margin: 0.55rem 0 0.2rem;
+}
+.stem .fint {
+  margin-top: 1rem;
+}
+.folket-linje {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--on);
+  background: var(--cheese);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  transform: rotate(-1.5deg);
+}
+.kandidat-skilt {
+  display: inline-block;
+  margin-bottom: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--on);
+  background: var(--cheese);
+  border: 1.5px dashed var(--ink);
+  border-radius: 999px;
+  white-space: nowrap;
+  transform: rotate(-2deg);
+}
+.stem-tal {
+  margin-top: 0.8rem;
+  font:
+    400 1.6rem/1.1 'Caveat Brush',
+    cursive;
+  color: var(--orange-dark);
+}
+.stem-knap:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.din-maerke {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 1rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--on);
+  background: var(--cheese);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  transform: rotate(-2deg);
+}
+.din-maerke::before {
+  content: '✓';
+}

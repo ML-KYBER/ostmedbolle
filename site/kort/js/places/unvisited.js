@@ -124,14 +124,14 @@ export const lightUnvisited = sunny => {
 
 const comeClose = () => {
   const { lng, lat } = map.getCenter(),
-    centre = { lon: lng, lat },
+    here = { lon: lng, lat },
     bounds = map.getBounds(),
-    isVisible = unvisited.places.some(({ lon, lat }) => bounds.contains([lon, lat]));
+    isVisible = unvisited.places.some(place => bounds.contains([place.lon, place.lat]));
   if (isVisible && map.getZoom() >= UNVISITED_ZOOM) return;
-  const isNear = unvisited.places.some(place => distanceInMeters(place, centre) < NEARBY),
-    { lon, lat: latitude } = isNear ? centre : COPENHAGEN_CENTRE;
+  const isNear = unvisited.places.some(place => distanceInMeters(place, here) < NEARBY),
+    centre = isNear ? here : COPENHAGEN_CENTRE;
   map.flyTo({
-    center: [lon, latitude],
+    center: [centre.lon, centre.lat],
     zoom: Math.max(isNear ? map.getZoom() : 0, CLOSE_UP),
     duration: reducedMotion.matches ? 0 : 1600,
   });

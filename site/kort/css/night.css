@@ -1,0 +1,322 @@
+@property --cream {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f9f3e8;
+}
+@property --paper {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff9ee;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2b1d14;
+}
+@property --ink-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #6b5a4c;
+}
+@property --line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(43, 29, 20, 0.2);
+}
+@property --orange {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff632c;
+}
+@property --orange-dark {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e0501d;
+}
+@property --cheese {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffb43f;
+}
+@property --jam {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7cc8f2;
+}
+.dusk {
+  animation: dusk 2.7s linear;
+}
+.dawn {
+  animation: dawn 2.7s linear;
+}
+@keyframes dusk {
+  24% {
+    --cream: #fbddb0;
+    --paper: #ffeacb;
+    --orange: #ff5a2e;
+    --orange-dark: #d9461c;
+  }
+  48% {
+    --cream: #f28c7a;
+    --paper: #f8a592;
+    --ink: #2b1424;
+    --ink-soft: #5e3346;
+    --line: rgba(43, 20, 36, 0.22);
+    --orange: #e2477a;
+    --orange-dark: #c23a6a;
+    --cheese: #ffc24f;
+    --jam: #ffb26b;
+  }
+  56% {
+    --ink: #2b1424;
+    --ink-soft: #5e3346;
+    --line: rgba(43, 20, 36, 0.22);
+  }
+  64% {
+    --ink: #f4e9f7;
+    --ink-soft: #c9b3da;
+    --line: rgba(244, 233, 247, 0.2);
+  }
+  72% {
+    --cream: #3b2c5e;
+    --paper: #4a3870;
+    --ink: #f4e9f7;
+    --ink-soft: #c9b3da;
+    --line: rgba(244, 233, 247, 0.2);
+    --orange: #9e7bf0;
+    --orange-dark: #c3a6ff;
+    --cheese: #ffd36a;
+    --jam: #ff8fc0;
+  }
+}
+@keyframes dawn {
+  30% {
+    --cream: #2a2550;
+    --paper: #37306a;
+    --ink: #efe9fa;
+    --ink-soft: #b3a8d8;
+    --line: rgba(239, 233, 250, 0.2);
+    --orange: #a884f5;
+    --orange-dark: #cdb4ff;
+    --cheese: #8fe3c6;
+    --jam: #ff9ac8;
+  }
+  52% {
+    --cream: #c9708a;
+    --paper: #d6869c;
+    --ink: #fff1f4;
+    --ink-soft: #ffd6e0;
+    --line: rgba(255, 241, 244, 0.25);
+    --orange: #ff7a59;
+    --orange-dark: #ffb199;
+    --cheese: #ffc970;
+    --jam: #ffc2d8;
+  }
+  60% {
+    --ink: #3a1a22;
+    --ink-soft: #6e3c47;
+    --line: rgba(58, 26, 34, 0.22);
+  }
+  76% {
+    --cream: #ffd6b0;
+    --paper: #ffe7ce;
+    --ink: #2b1d14;
+    --ink-soft: #6b5a4c;
+    --line: rgba(43, 29, 20, 0.2);
+    --orange: #ff6a33;
+    --orange-dark: #e0561f;
+    --cheese: #ffb43f;
+    --jam: #8fd0f0;
+  }
+}
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  animation: skumring 2.7s linear;
+}
+.sky.am {
+  animation-name: daggry;
+}
+@keyframes skumring {
+  24% {
+    background-color: rgba(255, 170, 90, 0.2);
+  }
+  48% {
+    background-color: rgba(240, 110, 110, 0.28);
+  }
+  64% {
+    background-color: rgba(120, 70, 150, 0.28);
+  }
+  85% {
+    background-color: rgba(40, 40, 110, 0.12);
+  }
+}
+@keyframes daggry {
+  30% {
+    background-color: rgba(110, 90, 200, 0.2);
+  }
+  52% {
+    background-color: rgba(230, 120, 150, 0.26);
+  }
+  76% {
+    background-color: rgba(255, 190, 130, 0.2);
+  }
+}
+#kort .foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hjem .orb {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  filter: drop-shadow(2px 2px 0 var(--ink));
+}
+.hjem .orb ~ * {
+  visibility: hidden;
+}
+.sky > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.orb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.orb .b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sway 2.6s ease-in-out infinite alternate;
+}
+.orb .rays {
+  fill: none;
+  stroke-width: 5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rays 9s linear infinite;
+}
+.orb .bun {
+  fill: #f5a43b;
+}
+.orb .shine {
+  fill: none;
+  stroke: #ffd98a;
+  stroke-width: 4;
+}
+.orb .seed {
+  fill: #fff3d6;
+  stroke: none;
+}
+.orb .ost {
+  fill: #ffd978;
+}
+.orb .hole {
+  fill: #edb54a;
+  stroke-width: 1.5;
+}
+.sky .glow {
+  width: calc(var(--o) * 3);
+  aspect-ratio: 1;
+  margin: calc(var(--o) * -1.5) 0 0 calc(var(--o) * -1.5);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 217, 120, 0.4), rgba(255, 217, 120, 0));
+  opacity: 0;
+}
+.sky.am .glow {
+  background: repeating-conic-gradient(
+    rgba(255, 196, 90, 0.35) 0 7deg,
+    rgba(255, 196, 90, 0) 7deg 22.5deg
+  );
+  mask: radial-gradient(closest-side, #000 25%, #0000);
+}
+.sky .star {
+  width: var(--z);
+  aspect-ratio: 1;
+  margin: calc(var(--z) / -2) 0 0 calc(var(--z) / -2);
+  background: #8fe3c6;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  scale: 0;
+  animation: twinkle 1.2s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    rotate: -7deg;
+  }
+  to {
+    rotate: 7deg;
+  }
+}
+@keyframes rays {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes twinkle {
+  to {
+    opacity: 0.4;
+  }
+}
+@view-transition {
+  navigation: auto;
+}
+::view-transition {
+  background: #140d08;
+}
+::view-transition-old(root) {
+  animation: side-bag 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-new(root) {
+  animation: side-ind 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: -24px 0 60px rgba(43, 29, 20, 0.2);
+}
+:root:active-view-transition-type(ark)::view-transition-old(root) {
+  z-index: 1;
+  animation: historie-ned 0.5s cubic-bezier(0.5, 0, 0.75, 0) both;
+  box-shadow: 0 -24px 60px rgba(43, 29, 20, 0.2);
+}
+:root:active-view-transition-type(ark)::view-transition-new(root) {
+  animation: historie-frem 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: none;
+}
+@keyframes side-ind {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes side-bag {
+  to {
+    transform: translateX(-22%);
+    filter: brightness(0.86);
+  }
+}
+@keyframes historie-ned {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes historie-frem {
+  from {
+    transform: scale(0.94);
+    filter: brightness(0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

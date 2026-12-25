@@ -1,7 +1,7 @@
 import { AXES, axisValues } from './taste-logic.js';
 import { createElement, createSvgElement, formatScore, reducedMotion } from '../core/helpers.js';
 
-export const ESTIMATE_NOTE = 'Folkets form er et skøn ud fra folkets score.';
+const ESTIMATE_NOTE = 'Folkets form er et skøn ud fra folkets score.';
 const RADIUS = 88;
 const LABEL_GAP = 6;
 const RINGS = [1 / 3, 2 / 3, 1];
@@ -27,20 +27,29 @@ const pointsOf = fractions =>
     .filter(Boolean)
     .join(' ');
 
-export const axisText = (profile, key) => {
+const axisText = (profile, key) => {
   if (key === 'pris') return profile.pris == null ? 'ukendt' : `${Math.round(profile.pris)} kr.`;
   if (key === 'eventyr') return `${formatScore(profile.km)} km`;
   return profile[key] == null ? 'ukendt' : formatScore(profile[key]);
 };
 
+const anchorFor = x => {
+  if (x > 4) return 'start';
+  return x < -4 ? 'end' : 'middle';
+};
+
+const labelDrop = y => {
+  if (y < -4) return -LABEL_GAP;
+  return y > 4 ? LABEL_GAP + 8 : 4;
+};
+
 const labelFor = (axis, i) => {
   const [x, y] = pointAt(i, 1),
-    anchor = x > 4 ? 'start' : x < -4 ? 'end' : 'middle',
     label = createSvgElement('text', {
       class: 'smag-etiket',
       x: (x + Math.sign(x) * LABEL_GAP).toFixed(1),
-      y: (y + (y < -4 ? -LABEL_GAP : y > 4 ? LABEL_GAP + 8 : 4)).toFixed(1),
-      'text-anchor': anchor,
+      y: (y + labelDrop(y)).toFixed(1),
+      'text-anchor': anchorFor(x),
     });
   label.textContent = axis.label;
   return label;

@@ -1,0 +1,110 @@
+import { keyboardUsed } from '../core/panel.js';
+import { createButton, createElement, normalizeSearchText } from '../core/helpers.js';
+
+const INPUT_ATTRIBUTES = {
+  'aria-label': 'Gæt en bolle',
+  role: 'combobox',
+  'aria-autocomplete': 'list',
+  'aria-controls': 'gaet-forslag',
+  'aria-expanded': 'false',
+};
+
+const createInput = () => {
+  const input = createElement('input', 'gaet-input');
+  Object.assign(input, {
+    type: 'text',
+    autocomplete: 'off',
+    autocapitalize: 'off',
+    spellcheck: false,
+    enterKeyHint: 'go',
+    placeholder: 'Skriv navnet på en bolle',
+  });
+  for (const [name, value] of Object.entries(INPUT_ATTRIBUTES)) input.setAttribute(name, value);
+  return input;
+};
+
+const createList = () => {
+  const list = createElement('ul', 'gaet-forslag');
+  list.id = 'gaet-forslag';
+  list.setAttribute('role', 'listbox');
+  list.setAttribute('aria-label', 'Forslag');
+  list.hidden = true;
+  return list;
+};
+
+const createOption = (place, i, isActive, onPick) => {
+  const option = createElement('li', 'gaet-valg');
+  option.id = `gaet-valg-${i}`;
+  option.setAttribute('role', 'option');
+  option.setAttribute('aria-selected', String(isActive));
+  option.append(createElement('b', null, place.navn), createElement('small', null, place.by));
+  option.addEventListener('mousedown', e => e.preventDefault());
+  option.addEventListener('click', () => onPick(place, false));
+  return option;
+};
+
+export const createGuessForm = ({ suggestionsFor, isPressing, onPick }) => {
+  const element = createElement('form', 'gaet-form'),
+    row = createElement('div', 'gaet-input-raekke'),
+    input = createInput(),
+    list = createList(),
+    none = createElement('p', 'gaet-ingen', 'Ingen bolle med det navn'),
+    submit = createButton('ig gaet-send', 'Gæt');
+  submit.type = 'submit';
+  submit.disabled = true;
+  none.hidden = true;
+  let matches = [],
+    active = -1,
+    enterPressed = false;
+
+  const paint = () => {
+    list.replaceChildren(
+      ...matches.map((place, i) => createOption(place, i, i === active, onPick)),
+    );
+    list.hidden = !matches.length;
+    none.hidden = matches.length || !input.value.trim();
+    submit.disabled = !matches.length;
+    input.setAttribute('aria-expanded', String(matches.length > 0));
+    if (active >= 0) input.setAttribute('aria-activedescendant', `gaet-valg-${active}`);
+    else input.removeAttribute('aria-activedescendant');
+    list.children[active]?.scrollIntoView({ block: 'nearest' });
+  };
+
+  const closeSuggestions = () => {
+    if (list.hidden) return false;
+    active = -1;
+    list.replaceChildren();
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    return true;
+  };
+
+  input.addEventListener('input', () => {
+    const text = normalizeSearchText(input.value.trim());
+    active = -1;
+    matches = text ? suggestionsFor(text) : [];
+    paint();
+  });
+  input.addEventListener('blur', () => {
+    if (!isPressing()) closeSuggestions();
+  });
+  input.addEventListener('keydown', e => {
+    enterPressed = e.key === 'Enter';
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    if (!matches.length) return;
+    e.preventDefault();
+    if (!list.hidden)
+      active = (active + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
+    paint();
+  });
+  element.addEventListener('submit', e => {
+    e.preventDefault();
+    const place = matches[Math.max(active, 0)];
+    if (place) onPick(place, enterPressed || keyboardUsed());
+    enterPressed = false;
+  });
+  row.append(input, submit);
+  element.append(row, list, none);
+  return { element, input, closeSuggestions };
+};

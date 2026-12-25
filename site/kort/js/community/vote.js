@@ -114,15 +114,9 @@ const shareCandidateButton = candidate => {
   return button;
 };
 
-const renderCandidate = (candidate, fromKeyboard, message) => {
-  const data = vote.data,
-    mySlug = myVote();
-  vote.renderedOpen = data?.aaben ?? null;
-  const section = createElement('section', 'stem kandidat');
+const candidateHeader = (candidate, heading) => {
   const header = createElement('header'),
-    details = createElement('div'),
-    heading = createElement('h2', null, candidate.name);
-  heading.tabIndex = -1;
+    details = createElement('div');
   details.append(
     createElement('span', 'kandidat-skilt', 'Ikke anmeldt endnu'),
     heading,
@@ -135,56 +129,66 @@ const renderCandidate = (candidate, fromKeyboard, message) => {
     ),
   );
   header.append(createBunImage(candidateBunNumber(candidate.slug), 56, 56), details);
-  voteElements.count = createElement('p', 'stem-tal');
-  const status = createElement('p', 'status', message || '');
-  status.setAttribute('aria-live', 'polite');
-  const buttons = createElement('div', 'tak-knapper');
-  if (data?.aaben) {
-    if (mySlug === candidate.slug) {
-      const withdrawButton = createButton('ryd', 'Fortryd min stemme');
-      withdrawButton.addEventListener('click', () => withdrawVote(withdrawButton, status));
-      buttons.append(createElement('span', 'din-maerke', 'Din stemme'), withdrawButton);
-    } else {
-      const voteButton = createButton(
-        'ig stem-knap',
-        mySlug ? 'Flyt min stemme hertil' : `Stem på ${candidate.name}`,
-      );
-      voteButton.addEventListener('click', () => castVote(candidate, voteButton, status));
-      buttons.append(voteButton);
-    }
+  return header;
+};
+
+const voteControls = (candidate, mySlug, status) => {
+  if (mySlug === candidate.slug) {
+    const withdrawButton = createButton('ryd', 'Fortryd min stemme');
+    withdrawButton.addEventListener('click', () => withdrawVote(withdrawButton, status));
+    return [createElement('span', 'din-maerke', 'Din stemme'), withdrawButton];
   }
+  const voteButton = createButton(
+    'ig stem-knap',
+    mySlug ? 'Flyt min stemme hertil' : `Stem på ${candidate.name}`,
+  );
+  voteButton.addEventListener('click', () => castVote(candidate, voteButton, status));
+  return [voteButton];
+};
+
+const candidateButtons = (candidate, mySlug, status) => {
+  const buttons = createElement('div', 'tak-knapper');
+  if (vote.data?.aaben) buttons.append(...voteControls(candidate, mySlug, status));
   buttons.append(shareCandidateButton(candidate));
   if (candidate.locationCount === 1)
     buttons.append(
       createExternalLink('ig alt', 'Vis rute', directionsUrl(candidate.lat, candidate.lon)),
     );
+  return buttons;
+};
+
+const candidateBackButton = () => {
   const from = vote.returnTo;
+  return from
+    ? createBackButton(from.navn, () => showPlace(from, false))
+    : createBackButton('Folkets næste bolle', e => openVote(e.detail === 0));
+};
+
+const ruleText = (candidate, mySlug) => {
+  const { aaben, runde } = vote.data;
+  if (!aaben)
+    return `Afstemningen for ${monthName(runde)} er slut. Næste starter 1. ${nextMonthName(runde)}.`;
+  const myCandidate = mySlug && mySlug !== candidate.slug && vote.candidatesBySlug.get(mySlug);
+  return myCandidate ? `Du har stemt på ${myCandidate.name}. ${ONE_VOTE_RULE}` : ONE_VOTE_RULE;
+};
+
+const renderCandidate = (candidate, fromKeyboard, message) => {
+  const mySlug = myVote(),
+    section = createElement('section', 'stem kandidat'),
+    heading = createElement('h2', null, candidate.name),
+    status = createElement('p', 'status', message || '');
+  vote.renderedOpen = vote.data?.aaben ?? null;
+  heading.tabIndex = -1;
+  status.setAttribute('aria-live', 'polite');
+  voteElements.count = createElement('p', 'stem-tal');
   section.append(
-    from
-      ? createBackButton(from.navn, () => showPlace(from, false))
-      : createBackButton('Folkets næste bolle', e => openVote(e.detail === 0)),
-    header,
+    candidateBackButton(),
+    candidateHeader(candidate, heading),
     voteElements.count,
-    buttons,
+    candidateButtons(candidate, mySlug, status),
     status,
   );
-  if (data?.aaben) {
-    const myCandidate = mySlug && mySlug !== candidate.slug && vote.candidatesBySlug.get(mySlug);
-    section.append(
-      createElement(
-        'p',
-        'fint',
-        myCandidate ? `Du har stemt på ${myCandidate.name}. ${ONE_VOTE_RULE}` : ONE_VOTE_RULE,
-      ),
-    );
-  } else if (data)
-    section.append(
-      createElement(
-        'p',
-        'fint',
-        `Afstemningen for ${monthName(data.runde)} er slut. Næste starter 1. ${nextMonthName(data.runde)}.`,
-      ),
-    );
+  if (vote.data) section.append(createElement('p', 'fint', ruleText(candidate, mySlug)));
   replaceSheetContent(() => sheetContent.replaceChildren(section));
   updateCandidateCount();
   if (fromKeyboard) heading.focus({ preventScroll: true });

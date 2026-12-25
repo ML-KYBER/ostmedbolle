@@ -17,8 +17,8 @@ const firstMonths = timelines.map(visits => monthNumber(visits[0].dato));
 const lastVisitMonth = Math.max(...timelines.map(visits => monthNumber(visits.at(-1).dato)));
 const today = new Date();
 
-export const FIRST_MONTH = Math.min(...firstMonths);
-export const LAST_MONTH = Math.max(lastVisitMonth, today.getFullYear() * 12 + today.getMonth());
+const FIRST_MONTH = Math.min(...firstMonths);
+const LAST_MONTH = Math.max(lastVisitMonth, today.getFullYear() * 12 + today.getMonth());
 export const MONTH_COUNT = LAST_MONTH - FIRST_MONTH + 1;
 
 export const monthLabel = step => {
@@ -38,12 +38,12 @@ const latestUntil = (index, month, field) => {
 const mean = values =>
   values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : null;
 
-export const placesBy = step => {
+const placesBy = step => {
   const month = FIRST_MONTH + step;
   return firstMonths.flatMap((first, index) => (first <= month ? [index] : []));
 };
 
-export const statsFor = step => {
+const statsFor = step => {
   const month = FIRST_MONTH + step,
     indices = placesBy(step),
     prices = indices.map(i => latestUntil(i, month, 'pris')).filter(v => v != null),

@@ -1,0 +1,253 @@
+.gaet-ind {
+  margin-top: 0.55rem;
+  background: var(--paper);
+  transform: rotate(0.5deg);
+}
+@media (hover: hover) {
+  .gaet-ind:hover {
+    transform: rotate(0.5deg) translate(-1px, -1px);
+  }
+}
+.gaet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gaet .tilbage {
+  justify-self: start;
+}
+.gaet .q-top {
+  flex-wrap: wrap;
+}
+.gaet .q-top h2 {
+  white-space: nowrap;
+}
+.gaet-intro {
+  margin-top: 0.8rem;
+  font-size: 0.9rem;
+  text-wrap: balance;
+}
+.gaet-form {
+  margin-top: 0.8rem;
+}
+.gaet-input-raekke {
+  display: flex;
+  gap: 0.5rem;
+}
+.gaet-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.gaet-input::placeholder {
+  color: var(--ink-soft);
+}
+.gaet-input:focus-visible {
+  outline: none;
+  border-color: var(--orange);
+}
+.gaet-send {
+  flex: none;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.gaet-send::after {
+  content: none;
+}
+@media (max-width: 22.5rem) {
+  .gaet-input-raekke {
+    flex-direction: column;
+  }
+}
+.gaet-send:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  transform: none;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border-style: dashed;
+  box-shadow: 3px 3px 0 var(--ink-soft);
+}
+.gaet-forslag {
+  display: grid;
+  margin-top: 0.5rem;
+  padding: 0;
+  list-style: none;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: 3px 3px 0 var(--ink);
+  overflow: hidden;
+}
+.gaet-forslag[hidden] {
+  display: none;
+}
+.gaet-valg {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+}
+.gaet-valg + .gaet-valg {
+  border-top: 1.5px solid var(--line);
+}
+.gaet-valg small {
+  flex: none;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.gaet-valg[aria-selected='true'] {
+  background: color-mix(in srgb, var(--cheese) 55%, var(--cream));
+}
+@media (hover: hover) {
+  .gaet-valg:hover {
+    background: color-mix(in srgb, var(--cheese) 35%, var(--cream));
+  }
+}
+.gaet-ingen {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--orange-dark);
+}
+.gaet-ingen[hidden] {
+  display: none;
+}
+.gaet-raekker {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gaet-navn {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.3rem;
+}
+.gaet-navn b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gaet-navn small {
+  flex: none;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.gaet-felter {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.3rem;
+}
+.gaet-felt {
+  position: relative;
+  grid-column: span 2;
+  display: grid;
+  align-content: start;
+  gap: 0.05rem;
+  min-width: 0;
+  padding: 0.35rem 0.4rem 0.4rem;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0.7rem;
+}
+.gaet-felt:nth-child(n + 4) {
+  grid-column: span 3;
+}
+.gaet-felt small {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: inherit;
+  opacity: 0.75;
+}
+.gaet-felt b {
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.gaet-ord {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.gaet-tegn {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+}
+.gaet-ret {
+  color: var(--on);
+  background: var(--orange);
+}
+.gaet-taet {
+  color: var(--on);
+  background: var(--cheese);
+}
+.gaet-forklaring,
+.gaet-stat {
+  margin-top: 0.9rem;
+  text-wrap: balance;
+}
+.gaet-svar {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem 1rem;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.gaet-kicker {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.indhold .gaet-svar-navn {
+  margin-top: 0.1rem;
+  font-size: 2.2rem;
+  line-height: 1.05;
+  color: var(--orange-dark);
+  overflow-wrap: anywhere;
+}
+.gaet-fakta {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.gaet-nedtaelling {
+  margin-top: 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}

@@ -1,0 +1,127 @@
+.aab {
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.aab.ja,
+.aab.nej,
+details.aab summary {
+  color: var(--ink);
+}
+.aab.ja::before,
+.aab.nej::before,
+details.aab summary::before {
+  content: '';
+  flex: none;
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.aab.ja::before,
+details.aab summary.ja::before {
+  background: #3fae62;
+}
+.aab.nej::before,
+details.aab summary.nej::before {
+  background: var(--orange-dark);
+}
+details.aab summary {
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;
+}
+details.aab summary::-webkit-details-marker {
+  display: none;
+}
+details.aab summary::after {
+  content: '';
+  width: 0.38rem;
+  height: 0.38rem;
+  margin: 0 0 0.2rem 0.5rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+details.aab[open] summary::after {
+  margin-bottom: -0.15rem;
+  transform: rotate(-135deg);
+}
+details.aab summary:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 0.3rem;
+}
+.indhold header:has(details.aab) {
+  position: relative;
+}
+details.aab .tider {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 4.05rem;
+  z-index: 6;
+  width: 15rem;
+  padding: 0.35rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0.9rem;
+  box-shadow: 3px 3px 0 var(--ink);
+  transform-origin: 1rem 0;
+}
+details.aab[open] .tider {
+  animation: tider-ind 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes tider-ind {
+  from {
+    opacity: 0;
+    transform: translateY(-0.3rem) scale(0.97);
+  }
+}
+details.aab ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+details.aab li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.55rem;
+}
+details.aab li.fri span:last-child {
+  color: var(--ink-soft);
+}
+details.aab .idag {
+  font-weight: 700;
+  background: color-mix(in srgb, var(--cheese) 40%, transparent);
+}
+details.aab small {
+  display: block;
+  text-wrap: balance;
+  margin-top: 0.3rem;
+  padding: 0.3rem 0.55rem 0.15rem;
+  border-top: 1.5px solid var(--line);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+@media (max-width: 40rem) {
+  details.aab .tider {
+    left: -0.35rem;
+    width: min(15rem, calc(100% + 0.35rem));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  details.aab[open] .tider {
+    animation: none;
+  }
+}

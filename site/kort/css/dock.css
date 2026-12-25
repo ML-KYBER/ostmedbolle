@@ -1,0 +1,318 @@
+.knapper {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: max(0.75rem, var(--sab));
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.5s 0.15s,
+    visibility 0s 0.15s;
+}
+.klar .knapper {
+  opacity: 1;
+  visibility: visible;
+}
+.dok {
+  display: flex;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition:
+    translate 0.15s,
+    box-shadow 0.15s;
+}
+.dok button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0 0.9rem 0 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  isolation: isolate;
+  transition: background-color 0.15s;
+}
+.dok button + button {
+  border-left: 1.5px solid var(--line);
+}
+.dok button:first-child {
+  padding-left: 0.95rem;
+  border-radius: 999px 0 0 999px;
+}
+.dok button:last-child {
+  border-radius: 0 999px 999px 0;
+}
+.dok .zoom {
+  padding: 0;
+}
+.dok .mode {
+  width: 3.1rem;
+  padding: 0 0.2rem 0 0;
+}
+.dok button::before {
+  content: '';
+  position: absolute;
+  inset: 0.3rem 0.25rem;
+  z-index: -1;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cheese) 40%, transparent);
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.15s,
+    scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.dok button:active::before {
+  opacity: 1;
+  scale: 0.92;
+  background: color-mix(in srgb, var(--cheese) 75%, transparent);
+}
+.dok svg {
+  transition: scale 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.dok button:active svg {
+  scale: 0.8;
+}
+.dok:has(button:active) {
+  translate: 1px 1px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+#verden .m {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (hover: hover) {
+  .dok:hover {
+    translate: -2px -2px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .dok:has(button:active) {
+    translate: 1px 1px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .dok button:hover::before {
+    opacity: 1;
+    scale: 1;
+  }
+  #liste:hover svg {
+    animation: kig 0.7s ease-in-out;
+  }
+  #verden:hover .m {
+    animation: drej 1.1s ease-in-out infinite alternate;
+  }
+  #held:hover svg {
+    animation: rafl 0.55s ease-in-out;
+  }
+  #ud:hover svg {
+    animation: mindre 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  #ind:hover svg {
+    animation: stoerre 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  #tema:hover svg,
+  #solside:hover svg {
+    animation: vip 0.8s ease-in-out;
+  }
+  #quizk:hover svg {
+    animation: hop 0.6s ease-in-out;
+  }
+  .dark #tema:hover svg {
+    animation: sol 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+}
+@keyframes kig {
+  20% {
+    transform: translate(-2px, 1px) rotate(-14deg);
+  }
+  50% {
+    transform: translate(2px, -1px) rotate(12deg);
+  }
+  75% {
+    transform: translate(-1px, 0) rotate(-6deg);
+  }
+}
+@keyframes drej {
+  to {
+    transform: scaleX(0.08);
+  }
+}
+@keyframes rafl {
+  15% {
+    transform: translateY(-3px) rotate(-16deg);
+  }
+  35% {
+    transform: translateY(-4px) rotate(14deg);
+  }
+  55% {
+    transform: translateY(-2px) rotate(-10deg);
+  }
+  75% {
+    transform: translateY(-1px) rotate(6deg);
+  }
+}
+@keyframes mindre {
+  40% {
+    transform: scaleX(0.45);
+  }
+}
+@keyframes stoerre {
+  50% {
+    transform: rotate(90deg) scale(1.3);
+  }
+  100% {
+    transform: rotate(180deg);
+  }
+}
+@keyframes vip {
+  25% {
+    transform: rotate(-22deg);
+  }
+  55% {
+    transform: rotate(14deg);
+  }
+  80% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes sol {
+  to {
+    transform: rotate(90deg);
+  }
+}
+@keyframes hop {
+  30% {
+    transform: translateY(-3px) rotate(-10deg);
+  }
+  65% {
+    transform: translateY(0) rotate(7deg);
+  }
+}
+#liste[aria-expanded='true'],
+#quizk[aria-expanded='true'],
+#verden[aria-expanded='true'],
+#solside[aria-pressed='true'] {
+  background: var(--cheese);
+  color: var(--on);
+}
+.dok button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -5px;
+}
+.knapper svg {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#liste svg,
+#verden svg {
+  stroke-width: 1.8;
+}
+#quizk svg,
+#solside svg {
+  stroke-width: 1.9;
+}
+#solside {
+  width: 3.1rem;
+  padding: 0;
+}
+#solside.vent {
+  cursor: progress;
+}
+#held {
+  width: 3.1rem;
+  padding: 0 0.2rem 0 0;
+}
+#verden {
+  width: 3.1rem;
+  padding: 0 0 0 0.2rem;
+}
+.knapper svg .pip {
+  fill: currentColor;
+  stroke: none;
+}
+#liste svg.bred {
+  stroke-width: 2.2;
+}
+#liste circle {
+  fill: currentColor;
+  stroke: none;
+}
+.dok .smal {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dok [aria-label]::after {
+    content: attr(aria-label);
+    position: absolute;
+    bottom: calc(100% + 0.6rem);
+    left: 50%;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: var(--paper);
+    background: var(--ink);
+    border-radius: 0.5rem;
+    pointer-events: none;
+    opacity: 0;
+    translate: -50% 0.4rem;
+    scale: 0.6;
+    transform-origin: 50% 100%;
+    transition:
+      opacity 0.15s,
+      translate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
+      scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .dok [aria-label]:hover::after,
+  .dok [aria-label]:focus-visible::after {
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+    transition-delay: 0.35s;
+  }
+  .dok [aria-label][aria-pressed='true']::after {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+  .sol-paa .knapper {
+    z-index: 6;
+  }
+}
+.mode svg {
+  fill: var(--cheese);
+  stroke-width: 1.8;
+  overflow: visible;
+}
+.mode .sun,
+.mode .moon {
+  transform-origin: 12px 12px;
+  transition:
+    transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity 0.25s;
+}
+.mode .sun,
+.dark .mode .moon {
+  opacity: 0;
+  transform: rotate(-120deg) scale(0.3);
+}
+.dark .mode .sun {
+  opacity: 1;
+  transform: none;
+}

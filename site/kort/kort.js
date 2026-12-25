@@ -1,4 +1,5 @@
-import { installTrustedTypesPolicy, registerPmtilesProtocol } from './js/map/setup.js';
+import { registerPmtilesProtocol } from './js/map/setup.js';
+import { installTrustedTypesPolicy } from './js/map/trusted-types.js';
 import { loadMarkerAssets } from './js/map/images.js';
 import {
   createMap,
@@ -11,7 +12,8 @@ import { closePanel, setupPanelClosing, setupToolbar } from './js/core/panel.js'
 import { openPlace } from './js/places/place-card.js';
 import { openUnvisited, openUnvisitedLink } from './js/places/unvisited-card.js';
 import { setupUnvisited } from './js/places/unvisited.js';
-import { setupRandomPick, showList, showSunny } from './js/places/place-list.js';
+import { showList, showSunny } from './js/places/place-list.js';
+import { setupRandomPick } from './js/places/random-pick.js';
 import { showQuizResult, startQuiz } from './js/quiz/quiz.js';
 import { openCandidate, openVote, withdrawVote } from './js/community/vote.js';
 import { openRoute, routeViewChanged, setupRoute } from './js/route/route.js';

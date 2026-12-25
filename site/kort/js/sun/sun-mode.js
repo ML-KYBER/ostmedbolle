@@ -279,28 +279,32 @@ const showAt = place => {
   return { ...best, live: isNow };
 };
 
+const drawDaylight = place => {
+  if (state.view === 'tid' || (!place && barGivesWay.matches)) closePanel();
+  shade = showSunLayers(updateAnswer);
+  keepDaylight(true);
+  showBar();
+  track('sol');
+};
+
+const startClock = (start, place) => {
+  bar.setDay(start.day);
+  setSunClock({ ...start, on: true });
+  ticking = setInterval(tick, TICK);
+  if (!place) comeClose(bar.bar);
+  if (map.isMoving()) map.once('moveend', showSources);
+  else showSources();
+  if (!state.view) setAddress('#sol');
+};
+
 export const openSun = async ({ place = null, fromKeyboard = false } = {}) => {
   await loadSkylines();
   prepare();
   const wasOn = sunClock.on;
   if (wasOn && !place) return;
-  if (!wasOn) {
-    if (state.view === 'tid' || (!place && barGivesWay.matches)) closePanel();
-    shade = showSunLayers(updateAnswer);
-    keepDaylight(true);
-    showBar();
-    track('sol');
-  }
+  if (!wasOn) drawDaylight(place);
   const start = place ? showAt(place) : firstTime();
-  if (!wasOn) {
-    bar.setDay(start.day);
-    setSunClock({ ...start, on: true });
-    ticking = setInterval(tick, TICK);
-    if (!place) comeClose(bar.bar);
-    if (map.isMoving()) map.once('moveend', showSources);
-    else showSources();
-    if (!state.view) setAddress('#sol');
-  }
+  if (!wasOn) startClock(start, place);
   arrive(start);
   if (fromKeyboard) requestAnimationFrame(() => bar.path.slider.focus({ preventScroll: true }));
 };

@@ -1,0 +1,189 @@
+.spoerg-ind {
+  margin-top: 0.55rem;
+  transform: rotate(-0.4deg);
+}
+@media (hover: hover) {
+  .spoerg-ind:hover {
+    transform: rotate(-0.4deg) translate(-1px, -1px);
+  }
+}
+.spoerg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.spoerg .tilbage {
+  justify-self: start;
+}
+.spoerg .q-top h2 {
+  white-space: nowrap;
+}
+.spoerg-intro {
+  margin-top: 0.8rem;
+  font-size: 0.9rem;
+  text-wrap: balance;
+}
+.spoerg-form {
+  margin-top: 0.8rem;
+}
+.spoerg-raekke {
+  display: flex;
+  gap: 0.5rem;
+}
+.spoerg-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.spoerg-input::placeholder {
+  color: var(--ink-soft);
+}
+.spoerg-input:focus-visible {
+  outline: none;
+  border-color: var(--orange);
+}
+.spoerg-send {
+  flex: none;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.spoerg-send::after {
+  content: none;
+}
+.spoerg-chips {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  padding: 0.15rem 2rem 0.3rem 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2.25rem), transparent);
+}
+.spoerg-chips::-webkit-scrollbar {
+  display: none;
+}
+.spoerg-chips[hidden],
+.spoerg-label[hidden],
+.spoerg-note[hidden],
+.spoerg-find[hidden] {
+  display: none;
+}
+.spoerg-label {
+  margin-top: 0.4rem;
+}
+.spoerg-svar {
+  margin-top: 1rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.spoerg-svar:empty {
+  display: none;
+}
+.spoerg .linje {
+  margin-top: 0.5rem;
+}
+.spoerg-svar:empty + .linje,
+.spoerg-resultater:empty {
+  display: none;
+}
+.spoerg .linje .antal,
+.spoerg .linje .ryd {
+  line-height: 1.2;
+}
+.spoerg-note {
+  margin-top: 0.4rem;
+}
+.spoerg-find {
+  justify-self: start;
+  margin-top: 0.6rem;
+}
+.spoerg-find.vent {
+  opacity: 0.55;
+  cursor: progress;
+}
+.spoerg-resultater {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 22.5rem) {
+  .spoerg-raekke {
+    flex-direction: column;
+  }
+}
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  #sted {
+    top: max(0.75rem, var(--sat));
+    translate: none;
+    max-height: calc(100dvh - max(0.75rem, var(--sat)) - max(0.75rem, var(--sab)) - 3.75rem);
+  }
+  .top {
+    padding: 0.3rem 0.9rem 0.3rem 0.3rem;
+    gap: 0.55rem;
+    transition:
+      opacity 0.5s,
+      translate 0.6s cubic-bezier(0.3, 1.4, 0.5, 1),
+      box-shadow 0.2s,
+      left 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  .hjem img {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .pil {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+  h1 {
+    font-size: min(1.5rem, 10vw);
+  }
+  .tal {
+    font-size: 0.72rem;
+  }
+  html:has(#sted.ind) .top {
+    left: calc(max(1rem, var(--sal)) + 24rem);
+  }
+}
+@media (min-width: 72rem) and (max-height: 30rem) {
+  html:has(#sted.ind .besog) .top {
+    left: calc(max(1rem, var(--sal)) + 43rem);
+  }
+}
+@media (min-width: 40.01rem) and (max-width: 66rem) and (max-height: 30rem) {
+  #sted {
+    max-height: calc(100dvh - max(0.75rem, var(--sat)) - max(0.75rem, var(--sab)) - 5.85rem - 4px);
+  }
+}
+#sted [tabindex='-1']:focus-visible {
+  outline: none;
+}
+:where(.indhold) :is(p, small, li) {
+  text-wrap: pretty;
+}
+@media (max-width: 23rem) {
+  .tid > .q-top {
+    flex: 0 0 100%;
+  }
+}
+.sol-ind {
+  margin-top: 0.55rem;
+  transform: rotate(0.45deg);
+}
+@media (hover: hover) {
+  .sol-ind:hover {
+    transform: rotate(0.45deg) translate(-1px, -1px);
+  }
+}

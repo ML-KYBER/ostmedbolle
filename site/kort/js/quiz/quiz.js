@@ -20,6 +20,7 @@ import {
   createButton,
   createElement,
   createIcon,
+  createProgressBar,
   createSvgElement,
   formatLongDistance,
   hasMap,
@@ -70,9 +71,6 @@ const locateUser = () =>
 const renderQuestion = (changedKey, fromKeyboard) => {
   const question = QUESTIONS[quiz.step],
     section = createElement('section', 'quiz');
-  const progress = createElement('div', 'q-bar');
-  for (let i = 0; i < QUESTIONS.length; i++)
-    progress.append(createElement('i', i < quiz.step ? 'ok' : i === quiz.step ? 'nu' : null));
   const answerButtons = createElement('div', 'q-svar');
   question.answers.forEach(([value, label], i) => {
     if (value === 'her' && !navigator.geolocation) return;
@@ -83,7 +81,7 @@ const renderQuestion = (changedKey, fromKeyboard) => {
   });
   section.append(
     quizHeader(`${quiz.step + 1} af ${QUESTIONS.length}`),
-    progress,
+    createProgressBar(QUESTIONS.length, quiz.step),
     quiz.scene,
     createElement('h3', 'q-spm', question.prompt),
     answerButtons,
@@ -176,6 +174,76 @@ const shareResultButton = (typeName, place) => {
   return button;
 };
 
+const createBadge = match => {
+  const badge = createElement('b', 'q-maerke');
+  badge.append(createElement('span', null, `${match} %`), createElement('small', null, 'match'));
+  return badge;
+};
+
+const popBadge = badge =>
+  badge.animate(
+    [
+      { transform: 'scale(0) rotate(-40deg)' },
+      { transform: 'scale(1.15) rotate(10deg)', offset: 0.7 },
+      { transform: 'rotate(8deg)' },
+    ],
+    { duration: 650, delay: 150, easing: 'cubic-bezier(.3,1.2,.5,1)', fill: 'backwards' },
+  );
+
+const reasonList = place => {
+  const reasons = createElement('ul', 'fakta');
+  for (const reason of reasonsFor(place)) reasons.append(createElement('li', null, reason));
+  return reasons;
+};
+
+const bunTypeCard = (typeName, typeText) => {
+  const type = createElement('div', 'q-type');
+  type.append(
+    createElement('small', null, 'Din bolletype'),
+    createElement('b', null, typeName),
+    createElement('p', null, typeText),
+  );
+  return type;
+};
+
+const createShowButton = placeIndex => {
+  const button = createButton('ig', hasMap() ? 'Vis på kortet' : 'Se stedet');
+  button.addEventListener('click', e => actions.openPlace(placeIndex, 'fly', e.detail === 0));
+  return button;
+};
+
+const createNextButton = pickIndex => {
+  const isLast = pickIndex >= quiz.topPicks.length - 1,
+    button = createButton('ig alt', isLast ? 'Første bud' : 'Næste bud');
+  button.addEventListener('click', e =>
+    showQuizResult((pickIndex + 1) % quiz.topPicks.length, e.detail === 0),
+  );
+  return button;
+};
+
+const createRestartButton = () => {
+  const button = createButton('tilbage q-igen');
+  button.append(createIcon(...RESTART_ICON), 'Tag quizzen igen');
+  button.addEventListener('click', () => startQuiz(true));
+  return button;
+};
+
+const placeLine = place =>
+  quiz.position
+    ? `${place.by}, ${formatLongDistance(distanceInMeters(quiz.position, place))} væk`
+    : place.by;
+
+const saveBunType = (place, match, typeName, typeText) =>
+  writeStored('bmo-bolletype', {
+    type: bunTypeFor(quiz.answers),
+    typeNavn: typeName,
+    typeTekst: typeText,
+    navn: place.navn,
+    slug: place.slug,
+    pct: match,
+    dato: new Date().toISOString().slice(0, 10),
+  });
+
 export const showQuizResult = (pickIndex, fromKeyboard) => {
   showQuizView();
   quiz.shownPick = pickIndex;
@@ -183,72 +251,33 @@ export const showQuizResult = (pickIndex, fromKeyboard) => {
   if (!pick) return startQuiz();
   const place = steder[pick.index],
     match = Math.max(41, Math.min(99, Math.round(36 + pick.score * 11))),
-    [typeName, typeText] = BUN_TYPES[bunTypeFor(quiz.answers)];
-  const section = createElement('section', 'quiz q-res');
-  const scene = createElement('div', 'q-res-scene');
-  const badge = createElement('b', 'q-maerke');
-  badge.append(createElement('span', null, `${match} %`), createElement('small', null, 'match'));
+    [typeName, typeText] = BUN_TYPES[bunTypeFor(quiz.answers)],
+    section = createElement('section', 'quiz q-res'),
+    scene = createElement('div', 'q-res-scene'),
+    badge = createBadge(match),
+    name = createElement('h2', 'q-navn', place.navn),
+    buttons = createElement('div', 'tak-knapper'),
+    showButton = createShowButton(pick.index);
   scene.append(quiz.scene, badge);
-  const name = createElement('h2', 'q-navn', place.navn);
-  const reasons = createElement('ul', 'fakta');
-  for (const reason of reasonsFor(place)) reasons.append(createElement('li', null, reason));
-  const type = createElement('div', 'q-type');
-  type.append(
-    createElement('small', null, 'Din bolletype'),
-    createElement('b', null, typeName),
-    createElement('p', null, typeText),
-  );
-  const buttons = createElement('div', 'tak-knapper');
-  const showButton = createButton('ig', hasMap() ? 'Vis på kortet' : 'Se stedet');
-  showButton.addEventListener('click', e => actions.openPlace(pick.index, 'fly', e.detail === 0));
   buttons.append(showButton);
-  if (quiz.topPicks.length > 1) {
-    const isLast = pickIndex >= quiz.topPicks.length - 1;
-    const nextButton = createButton('ig alt', isLast ? 'Første bud' : 'Næste bud');
-    nextButton.addEventListener('click', e =>
-      showQuizResult((pickIndex + 1) % quiz.topPicks.length, e.detail === 0),
-    );
-    buttons.append(nextButton);
-  }
-  const restartButton = createButton('tilbage q-igen');
-  restartButton.append(createIcon(...RESTART_ICON), 'Tag quizzen igen');
-  restartButton.addEventListener('click', () => startQuiz(true));
+  if (quiz.topPicks.length > 1) buttons.append(createNextButton(pickIndex));
   buttons.append(shareResultButton(typeName, place));
-  const distance = quiz.position
-    ? `${formatLongDistance(distanceInMeters(quiz.position, place))} væk`
-    : '';
   section.append(
     quizHeader(pickIndex ? `Bud ${pickIndex + 1} af ${quiz.topPicks.length}` : 'Resultat'),
     scene,
     createElement('p', 'q-kicker', pickIndex ? 'Et andet godt bud' : 'Din bolle er'),
     name,
-    createElement('p', 'sub', [place.by, distance].filter(Boolean).join(', ')),
-    reasons,
-    type,
+    createElement('p', 'sub', placeLine(place)),
+    reasonList(place),
+    bunTypeCard(typeName, typeText),
     buttons,
-    restartButton,
+    createRestartButton(),
   );
   replaceSheetContent(() => sheetContent.replaceChildren(section));
   openSheet();
-  if (!reducedMotion.matches)
-    badge.animate(
-      [
-        { transform: 'scale(0) rotate(-40deg)' },
-        { transform: 'scale(1.15) rotate(10deg)', offset: 0.7 },
-        { transform: 'rotate(8deg)' },
-      ],
-      { duration: 650, delay: 150, easing: 'cubic-bezier(.3,1.2,.5,1)', fill: 'backwards' },
-    );
+  if (!reducedMotion.matches) popBadge(badge);
   if (!pickIndex) {
-    writeStored('bmo-bolletype', {
-      type: bunTypeFor(quiz.answers),
-      typeNavn: typeName,
-      typeTekst: typeText,
-      navn: place.navn,
-      slug: place.slug,
-      pct: match,
-      dato: new Date().toISOString().slice(0, 10),
-    });
+    saveBunType(place, match, typeName, typeText);
     requestAnimationFrame(() => launchConfetti(name));
   }
   if (fromKeyboard) showButton.focus({ preventScroll: true });

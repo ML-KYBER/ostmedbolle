@@ -1,0 +1,69 @@
+.hop {
+  position: fixed;
+  z-index: 8;
+  bottom: var(--hop-y);
+  left: clamp(0.75rem, calc(var(--hop-x) - 8rem), calc(100vw - 16.75rem));
+  width: 16rem;
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1.1rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  opacity: 0;
+  transform: translateY(0.6rem) scale(0.94) rotate(-1deg);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.18s,
+    transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.hop.ind {
+  opacity: 1;
+  transform: rotate(-1deg);
+}
+.hop[hidden] {
+  display: none;
+}
+.hop-titel {
+  margin: 0.2rem 0.6rem 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.hop-valg {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.65rem;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+.hop-valg small {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.hop-valg.vent {
+  cursor: progress;
+}
+.hop-valg:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .hop-valg:hover {
+    background: var(--cheese);
+    color: var(--on);
+  }
+  .hop-valg:hover small {
+    color: var(--on);
+  }
+}

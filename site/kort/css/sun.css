@@ -1,0 +1,318 @@
+.solbar {
+  --dok: calc(max(0.75rem, var(--sab)) + 2.75rem + 4px);
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(var(--dok) + 0.9rem);
+  translate: -50% 0;
+  width: min(34rem, 100% - 1.5rem);
+  padding: 0.5rem 0.75rem 0.4rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1.25rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(1.2rem) scale(0.97);
+  transition:
+    opacity 0.2s,
+    transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1),
+    left 0.45s cubic-bezier(0.3, 1.2, 0.5, 1),
+    visibility 0s 0.25s;
+}
+.solbar.ind {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.solbar[hidden],
+.solbar [hidden] {
+  display: none;
+}
+.solbar button {
+  position: relative;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.solbar button::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem -0.2rem;
+}
+.solbar button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.solbar svg {
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.solbar-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem;
+}
+.solbar-ur {
+  min-width: 3.4rem;
+  font:
+    400 1.65rem/1 'Caveat Brush',
+    cursive;
+  color: var(--orange-dark);
+}
+.solbar-dag,
+.solbar-nu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.8rem;
+  padding: 0 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: none;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+}
+.solbar-dag {
+  padding-right: 0.5rem;
+}
+.solbar-nu,
+.solbar-dag[aria-expanded='true'] {
+  color: var(--on);
+  background: var(--cheese);
+}
+.solbar-top svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+.solbar-spil {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+.solbar-top .solbar-spil svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+  stroke-width: 2;
+}
+.solbar .solbar-luk {
+  display: none;
+}
+.solbar-bane {
+  position: relative;
+  height: 2.9rem;
+  border-radius: 0.6rem;
+  touch-action: none;
+  cursor: grab;
+}
+.solbar-bane.holder {
+  cursor: grabbing;
+}
+.solbar-bane:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+}
+.solbar-bane input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.solbar-bane svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--ink);
+}
+.solbar-jord {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.solbar-bue {
+  stroke-width: 2;
+  stroke-dasharray: 0.5 5.5;
+}
+.solbar-kant {
+  stroke-width: 9;
+}
+.solbar-lys {
+  stroke: var(--cheese);
+  stroke-width: 5.5;
+}
+.solbar-sol {
+  fill: var(--cheese);
+  stroke-width: 2.2;
+}
+.solbar-luft {
+  fill: var(--paper);
+  stroke: none;
+}
+.solbar-bund {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.solbar-bund span {
+  min-width: 2.1rem;
+}
+.solbar-bund span:last-child {
+  text-align: right;
+}
+.solbar .solbar-svar {
+  flex: 1;
+  min-width: 0;
+  padding: 0.15rem 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+}
+.solbar .solbar-svar:disabled {
+  text-decoration: none;
+  cursor: default;
+}
+.solbar-dage .hop-valg[aria-pressed='true'] {
+  color: var(--on);
+  background: var(--cheese);
+}
+.solbar-dage .hop-valg[aria-pressed='true'] small {
+  color: var(--on);
+}
+.solbar-dage .fint {
+  margin: 0.4rem 0.6rem 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+@media (min-width: 48.01rem) {
+  html:has(#sted.ind) .solbar {
+    left: calc(50% + 12rem);
+    width: min(34rem, 100% - 26.5rem);
+  }
+}
+@media (min-width: 72rem) {
+  html:has(#sted.ind .besog) .solbar {
+    left: calc(50% + 21.5rem);
+    width: min(34rem, 100% - 45.5rem);
+  }
+}
+.sol-paa .kredit:not(.lukket) p {
+  max-width: 22rem;
+}
+@media (min-width: 66.01rem) and (max-width: 87rem) {
+  .solbar {
+    bottom: calc(var(--dok) + 2.25rem);
+  }
+}
+@media (max-width: 66rem) {
+  .sol-paa .kredit {
+    bottom: calc(max(0.75rem, var(--sab)) + 3.35rem + 4px + var(--solbar, 8rem) + 1rem);
+  }
+  .sol-paa .kredit:not(.lukket) p {
+    display: grid;
+    gap: 0;
+  }
+}
+@media (min-width: 40.01rem) and (max-width: 66rem) {
+  html:not(.uden-kort):has(#sted.ind) .kredit {
+    left: calc(50% + 12rem);
+  }
+}
+@media (max-width: 40rem) {
+  html:not(.uden-kort):has(#sted.ind) .kredit {
+    visibility: hidden;
+    transition: visibility 0s 0.3s;
+  }
+}
+@media (max-width: 48rem) {
+  html:has(#sted.ind) .solbar {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(1.2rem) scale(0.97);
+  }
+}
+@media (max-width: 40rem) {
+  .kort-info .pil-linje {
+    gap: 0.55rem;
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .kort-info .pil-linje::after {
+    inset: -0.8rem -0.4rem;
+  }
+  .kort-info .pil-linje svg:first-child {
+    width: 1.3rem;
+    height: 1.3rem;
+    margin: 0;
+    stroke-width: 2;
+  }
+  .kort-info .pil-linje svg:last-child {
+    margin-left: auto;
+  }
+  .solbar {
+    --dok: calc(max(0.75rem, var(--sab)) + 3rem + 4px);
+    bottom: calc(var(--dok) + 0.75rem);
+    width: min(100% - 1.5rem, 24rem);
+  }
+  .solbar .solbar-luk {
+    position: absolute;
+    top: -1rem;
+    right: -0.4rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    font-size: 1.35rem;
+    line-height: 1;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .solbar-top {
+    padding-right: 1.6rem;
+  }
+  .sol-paa .kredit {
+    bottom: calc(max(0.75rem, var(--sab)) + 3.6rem + 4px + var(--solbar, 8rem) + 1rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .solbar,
+  .skyder,
+  .skyder::before {
+    transition: none;
+  }
+}

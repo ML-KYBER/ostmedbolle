@@ -28,9 +28,11 @@ import {
   shareText,
   statsLine,
 } from './guess-logic.js';
+import { createGuessForm } from './guess-form.js';
 import {
   createButton,
   createElement,
+  createProgressBar,
   finePointer,
   formatPrice,
   formatScore,
@@ -53,7 +55,7 @@ let game = null,
   countdownTimer = 0,
   justAdded = false,
   pressing = false,
-  closeSuggestions = null,
+  form = null,
   escapeHandlerInstalled = false;
 
 const candidates = candidatesOf(steder);
@@ -120,117 +122,16 @@ const buildBoard = comparisons => {
   return board;
 };
 
-const buildProgress = () => {
-  const bar = createElement('div', 'q-bar');
-  for (let i = 0; i < MAX_GUESSES; i++)
-    bar.append(
-      createElement(
-        'i',
-        i < game.guesses.length ? 'ok' : i === game.guesses.length && !game.done ? 'nu' : null,
-      ),
-    );
-  return bar;
-};
-
-const buildForm = onPick => {
-  const form = createElement('form', 'gaet-form'),
-    row = createElement('div', 'gaet-input-raekke'),
-    input = createElement('input', 'gaet-input'),
-    list = createElement('ul', 'gaet-forslag'),
-    none = createElement('p', 'gaet-ingen', 'Ingen bolle med det navn'),
-    submit = createButton('ig gaet-send', 'Gæt');
-  submit.type = 'submit';
-  submit.disabled = true;
-  Object.assign(input, {
-    type: 'text',
-    autocomplete: 'off',
-    autocapitalize: 'off',
-    spellcheck: false,
-    enterKeyHint: 'go',
-    placeholder: 'Skriv navnet på en bolle',
-  });
-  input.setAttribute('aria-label', 'Gæt en bolle');
-  input.setAttribute('role', 'combobox');
-  input.setAttribute('aria-autocomplete', 'list');
-  input.setAttribute('aria-controls', 'gaet-forslag');
-  input.setAttribute('aria-expanded', 'false');
-  list.id = 'gaet-forslag';
-  list.setAttribute('role', 'listbox');
-  list.setAttribute('aria-label', 'Forslag');
-  list.hidden = none.hidden = true;
-  let matches = [],
-    active = -1,
-    enterPressed = false;
-  const paint = () => {
-    list.replaceChildren(
-      ...matches.map((place, i) => {
-        const option = createElement('li', 'gaet-valg');
-        option.id = `gaet-valg-${i}`;
-        option.setAttribute('role', 'option');
-        option.setAttribute('aria-selected', String(i === active));
-        option.append(createElement('b', null, place.navn), createElement('small', null, place.by));
-        option.addEventListener('mousedown', e => e.preventDefault());
-        option.addEventListener('click', () => onPick(place, false));
-        return option;
-      }),
-    );
-    list.hidden = !matches.length;
-    none.hidden = matches.length || !input.value.trim();
-    submit.disabled = !matches.length;
-    input.setAttribute('aria-expanded', String(matches.length > 0));
-    if (active >= 0) input.setAttribute('aria-activedescendant', `gaet-valg-${active}`);
-    else input.removeAttribute('aria-activedescendant');
-    list.children[active]?.scrollIntoView({ block: 'nearest' });
-  };
-  const update = () => {
-    const text = normalizeSearchText(input.value.trim()),
-      taken = new Set(game.guesses);
-    active = -1;
-    matches = text
-      ? candidates
-          .filter(place => !taken.has(place.slug) && normalizeSearchText(place.navn).includes(text))
-          .sort((a, b) => {
-            const aStarts = normalizeSearchText(a.navn).startsWith(text),
-              bStarts = normalizeSearchText(b.navn).startsWith(text);
-            return bStarts - aStarts || a.navn.localeCompare(b.navn, 'da');
-          })
-          .slice(0, MAX_SUGGESTIONS)
-      : [];
-    paint();
-  };
-  const closeList = () => {
-    if (list.hidden) return false;
-    active = -1;
-    list.replaceChildren();
-    list.hidden = true;
-    input.setAttribute('aria-expanded', 'false');
-    input.removeAttribute('aria-activedescendant');
-    return true;
-  };
-  closeSuggestions = closeList;
-  input.addEventListener('input', update);
-  input.addEventListener('blur', () => {
-    if (!pressing) closeList();
-  });
-  input.addEventListener('keydown', e => {
-    enterPressed = e.key === 'Enter';
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    if (!matches.length) return;
-    e.preventDefault();
-    if (list.hidden) return paint();
-    active = (active + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
-    paint();
-  });
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const place = matches[Math.max(active, 0)];
-    if (place) onPick(place, enterPressed || keyboardUsed());
-    enterPressed = false;
-  });
-  row.append(input, submit);
-  form.append(row, list, none);
-  form.input = input;
-  return form;
+const suggestionsFor = text => {
+  const taken = new Set(game.guesses);
+  return candidates
+    .filter(place => !taken.has(place.slug) && normalizeSearchText(place.navn).includes(text))
+    .sort((a, b) => {
+      const aStarts = normalizeSearchText(a.navn).startsWith(text),
+        bStarts = normalizeSearchText(b.navn).startsWith(text);
+      return bStarts - aStarts || a.navn.localeCompare(b.navn, 'da');
+    })
+    .slice(0, MAX_SUGGESTIONS);
 };
 
 const buildAnswer = comparisons => {
@@ -298,60 +199,66 @@ const pick = (place, viaKeyboard) => {
   if (game.done) flyToPlace(answer, 'fly');
 };
 
-const render = (afterGuess = false, fromKeyboard = false) => {
-  loadGame();
-  const comparisons = comparisonsOf(),
-    section = createElement('section', 'gaet'),
-    top = createElement('div', 'q-top'),
-    title = createElement('h2', null, TITLE);
+const buildHeader = title => {
+  const top = createElement('div', 'q-top'),
+    step = game.done ? `Dag ${game.day}` : `Gæt ${game.guesses.length + 1} af ${MAX_GUESSES}`;
   title.tabIndex = -1;
-  top.append(
-    title,
+  top.append(title, createElement('p', 'q-trin', step));
+  return top;
+};
+
+const buildGuessing = () => {
+  form = createGuessForm({ suggestionsFor, isPressing: () => pressing, onPick: pick });
+  return [
     createElement(
       'p',
-      'q-trin',
-      game.done ? `Dag ${game.day}` : `Gæt ${game.guesses.length + 1} af ${MAX_GUESSES}`,
+      'gaet-intro',
+      'Dagens bolle gemmer sig et sted i København. Du har seks gæt.',
     ),
-  );
-  section.append(createReturnButton('mere'), top, buildProgress());
-  let form = null;
-  if (game.done) {
-    closeSuggestions = null;
-    section.append(buildAnswer(comparisons));
-  } else {
-    section.append(
-      createElement(
-        'p',
-        'gaet-intro',
-        'Dagens bolle gemmer sig et sted i København. Du har seks gæt.',
-      ),
-    );
-    form = buildForm(pick);
-    section.append(form);
+    form.element,
+  ];
+};
+
+const focusAfterRender = (section, title, afterGuess, fromKeyboard) => {
+  if (form && (finePointer.matches || (fromKeyboard && !afterGuess))) {
+    form.input.focus({ preventScroll: true });
+    return;
   }
-  if (comparisons.length) {
-    section.append(buildBoard(comparisons));
+  if (!fromKeyboard) return;
+  if (!afterGuess) title.focus({ preventScroll: true });
+  else if (game.done) {
+    const answerName = section.querySelector('.gaet-svar-navn');
+    answerName.tabIndex = -1;
+    answerName.focus({ preventScroll: true });
+  }
+};
+
+const render = (afterGuess = false, fromKeyboard = false) => {
+  loadGame();
+  form = null;
+  const comparisons = comparisonsOf(),
+    section = createElement('section', 'gaet'),
+    title = createElement('h2', null, TITLE);
+  section.append(
+    createReturnButton('mere'),
+    buildHeader(title),
+    createProgressBar(MAX_GUESSES, game.guesses.length, game.done ? -1 : game.guesses.length),
+    ...(game.done ? [buildAnswer(comparisons)] : buildGuessing()),
+  );
+  if (comparisons.length)
     section.append(
+      buildBoard(comparisons),
       createElement(
         'p',
         'fint gaet-forklaring',
         'Ordene fortæller, hvordan dagens bolle er i forhold til dit gæt.',
       ),
     );
-  }
   if (game.played) section.append(createElement('p', 'fint gaet-stat', statsLine(game, game.day)));
   replaceSheetContent(() => sheetContent.replaceChildren(section));
   if (game.done && afterGuess && game.won)
     requestAnimationFrame(() => launchConfetti(section.querySelector('.gaet-svar-navn')));
-  if (form && (afterGuess ? finePointer.matches : finePointer.matches || fromKeyboard))
-    form.input.focus({ preventScroll: true });
-  else if (afterGuess && game.done) {
-    if (fromKeyboard) {
-      const answerName = section.querySelector('.gaet-svar-navn');
-      answerName.tabIndex = -1;
-      answerName.focus({ preventScroll: true });
-    }
-  } else if (fromKeyboard && !afterGuess) title.focus({ preventScroll: true });
+  focusAfterRender(section, title, afterGuess, fromKeyboard);
 };
 
 const installEscapeHandler = () => {
@@ -364,7 +271,7 @@ const installEscapeHandler = () => {
       () => {
         pressing = false;
         setTimeout(() => {
-          if (!document.activeElement?.matches('.gaet-input')) closeSuggestions?.();
+          if (!document.activeElement?.matches('.gaet-input')) form?.closeSuggestions();
         }, 0);
       },
       true,
@@ -374,7 +281,7 @@ const installEscapeHandler = () => {
     e => {
       if (e.key !== 'Escape' || state.view !== 'gaet') return;
       e.stopPropagation();
-      if (closeSuggestions?.()) return;
+      if (form?.closeSuggestions()) return;
       actions.openMore(keyboardUsed());
     },
     true,

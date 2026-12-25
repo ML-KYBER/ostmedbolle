@@ -1,4 +1,4 @@
-import { readTile } from '../map/setup.js';
+import { readTile } from '../map/tile-archive.js';
 import { decodeEdges } from './shade-edges.js';
 
 const ZOOM = 15;

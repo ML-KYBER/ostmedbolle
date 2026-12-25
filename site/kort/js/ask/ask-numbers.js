@@ -13,65 +13,78 @@ const unitAfter = (tokens, i) => {
   return { unit: null, len: 0 };
 };
 
-const parseComparison = (tokens, i, givenUnit = null) => {
+const operatorAt = (tokens, i) => {
   const word = tokens[i]?.word;
-  let ops = null,
-    cursor = i + 1,
-    unit = givenUnit;
-  if (COMPARATORS[word]) ops = [COMPARATORS[word]];
-  else if (['billigere', 'dyrere', 'bedre'].includes(word) && tokens[i + 1]?.word === 'end') {
-    ops = [word === 'billigere' ? '<' : '>'];
-    unit ??= word === 'bedre' ? 'bmo' : 'pris';
-    cursor++;
-  } else if (word === 'mellem') ops = ['>=', '<='];
-  if (!ops) return null;
-  const first = numberOf(tokens[cursor]?.word ?? '');
-  if (first == null) return null;
-  const values = [first];
-  cursor++;
-  if (ops.length === 2) {
-    const second = tokens[cursor]?.word === 'og' ? numberOf(tokens[cursor + 1]?.word ?? '') : null;
-    if (second == null) return null;
-    values.push(second);
-    values.sort((a, b) => a - b);
-    cursor += 2;
-  }
-  const after = unitAfter(tokens, cursor);
-  cursor += after.len;
-  unit ??= after.unit ?? (Math.max(...values) >= MIN_PRICE_VALUE ? 'pris' : 'bmo');
+  if (COMPARATORS[word]) return { ops: [COMPARATORS[word]], unit: null, len: 1 };
+  if (word === 'mellem') return { ops: ['>=', '<='], unit: null, len: 1 };
+  if (!['billigere', 'dyrere', 'bedre'].includes(word) || tokens[i + 1]?.word !== 'end')
+    return null;
   return {
-    len: cursor - i,
-    apply: q => ops.forEach((op, k) => q.where.push({ field: unit, op, value: values[k] })),
+    ops: [word === 'billigere' ? '<' : '>'],
+    unit: word === 'bedre' ? 'bmo' : 'pris',
+    len: 2,
   };
 };
 
+const valuesAt = (tokens, i, count) => {
+  const first = numberOf(tokens[i]?.word ?? '');
+  if (first == null) return null;
+  if (count === 1) return { values: [first], len: 1 };
+  const second = tokens[i + 1]?.word === 'og' ? numberOf(tokens[i + 2]?.word ?? '') : null;
+  if (second == null) return null;
+  return { values: [first, second].sort((a, b) => a - b), len: 3 };
+};
+
+const parseComparison = (tokens, i, givenUnit = null) => {
+  const operator = operatorAt(tokens, i);
+  if (!operator) return null;
+  const { ops } = operator,
+    valuesFrom = i + operator.len,
+    found = valuesAt(tokens, valuesFrom, ops.length);
+  if (!found) return null;
+  const { values } = found,
+    after = unitAfter(tokens, valuesFrom + found.len),
+    guessedUnit = Math.max(...values) >= MIN_PRICE_VALUE ? 'pris' : 'bmo',
+    field = givenUnit ?? operator.unit ?? after.unit ?? guessedUnit;
+  return {
+    len: operator.len + found.len + after.len,
+    apply: query => ops.forEach((op, k) => query.where.push({ field, op, value: values[k] })),
+  };
+};
+
+const isLimit = n => n >= 1 && n <= MAX_LIMIT;
+
+const parseTop = (tokens, i) => {
+  const n = numberOf(tokens[i + 1]?.word ?? '');
+  if (!isLimit(n)) return null;
+  return {
+    len: 2,
+    apply: query => {
+      query.limit = n;
+      setSort(query, 'score', true);
+    },
+  };
+};
+
+const parseCount = (tokens, i) => {
+  const n = numberOf(tokens[i].word);
+  if (n == null) return null;
+  const next = tokens[i + 1]?.word;
+  if (next === 'kr' || next === 'kroner')
+    return { len: 2, apply: query => query.where.push({ field: 'pris', op: '<=', value: n }) };
+  if (['besog', 'gange', 'gang'].includes(next))
+    return { len: 2, apply: query => (query.minVisits = Math.max(query.minVisits, n)) };
+  if (Number.isInteger(n) && isLimit(n)) return { len: 1, apply: query => (query.limit = n) };
+  return null;
+};
+
 export const matchNumber = (tokens, i) => {
-  const word = tokens[i].word;
+  const { word } = tokens[i];
   if (UNIT_WORDS[word]) {
     const comparison = parseComparison(tokens, i + 1, UNIT_WORDS[word]);
     if (comparison) return { ...comparison, len: comparison.len + 1 };
   }
   const comparison = parseComparison(tokens, i);
   if (comparison) return comparison;
-  if (word === 'top') {
-    const n = numberOf(tokens[i + 1]?.word ?? '');
-    if (n >= 1 && n <= MAX_LIMIT)
-      return {
-        len: 2,
-        apply: q => {
-          q.limit = n;
-          setSort(q, 'score', true);
-        },
-      };
-    return null;
-  }
-  const n = numberOf(word);
-  if (n == null) return null;
-  const next = tokens[i + 1]?.word;
-  if (next === 'kr' || next === 'kroner')
-    return { len: 2, apply: q => q.where.push({ field: 'pris', op: '<=', value: n }) };
-  if (['besog', 'gange', 'gang'].includes(next))
-    return { len: 2, apply: q => (q.minVisits = Math.max(q.minVisits, n)) };
-  if (Number.isInteger(n) && n >= 1 && n <= MAX_LIMIT) return { len: 1, apply: q => (q.limit = n) };
-  return null;
+  return word === 'top' ? parseTop(tokens, i) : parseCount(tokens, i);
 };

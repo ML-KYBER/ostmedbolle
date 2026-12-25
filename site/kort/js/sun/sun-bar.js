@@ -34,8 +34,7 @@ const dayChoices = () => {
   ];
 };
 
-export const dayName = day =>
-  dayChoices().find(choice => choice.day === day)?.name ?? dateText(day);
+const dayName = day => dayChoices().find(choice => choice.day === day)?.name ?? dateText(day);
 
 const createDayMenu = (button, onDay) => {
   const menu = createElement('div', 'hop solbar-dage'),

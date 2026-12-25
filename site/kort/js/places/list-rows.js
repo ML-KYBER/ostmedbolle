@@ -19,9 +19,14 @@ const createScore = place => {
   return score;
 };
 
+const rowClass = place => {
+  if (place.lukket) return 'rad lukket-rad';
+  return place.besog ? 'rad' : 'rad bleg';
+};
+
 export const createRow = place => {
   const item = createElement('li');
-  const button = createButton(place.lukket ? 'rad lukket-rad' : place.besog ? 'rad' : 'rad bleg');
+  const button = createButton(rowClass(place));
   const name = createElement('span', 'nv');
   const subtitle = createElement(
     'small',

@@ -17,7 +17,7 @@ export const tokenise = text =>
 
 const table = entries => Object.assign(Object.create(null), entries);
 
-export const NUMBER_WORDS = table({
+const NUMBER_WORDS = table({
   to: 2,
   tre: 3,
   fire: 4,
@@ -178,4 +178,7 @@ export const editDistance = (a, b) => {
   return row[b.length];
 };
 
-export const fuzzyLimit = word => (word.length < 5 ? 0 : word.length < 9 ? 1 : 2);
+export const fuzzyLimit = word => {
+  if (word.length < 5) return 0;
+  return word.length < 9 ? 1 : 2;
+};

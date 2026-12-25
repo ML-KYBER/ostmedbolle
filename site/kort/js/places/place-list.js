@@ -1,5 +1,5 @@
-import { punkter, steder } from './place-data.js';
-import { clearPadding, fitPadding, hideUserMarker, map, showUserMarker } from '../map/map.js';
+import { steder } from './place-data.js';
+import { hideUserMarker, showUserMarker } from '../map/map.js';
 import {
   deselectPlace,
   listButton,
@@ -12,7 +12,6 @@ import {
 } from '../core/panel.js';
 import {
   PLACES_BY_SCORE,
-  boundsOf,
   copenhagenNow,
   distanceInMeters,
   locationOf,
@@ -28,6 +27,7 @@ import {
   unvisited,
 } from './unvisited.js';
 import { FILTERS, IN_SUN, NEAR_ME, OPEN_NOW, OPEN_NOW_WORDS } from './list-filters.js';
+import { centreOnUser, drawVisible, framePlaces } from './list-map.js';
 import { createRow } from './list-rows.js';
 import { resetVote } from '../community/vote-data.js';
 import { prepareSunLines } from '../sun/sun-line.js';
@@ -43,10 +43,7 @@ import {
   createIcon,
   formatLongDistance,
   formatScore,
-  narrowScreen,
   normalizeSearchText,
-  query,
-  reducedMotion,
 } from '../core/helpers.js';
 
 const activeFilters = new Set();
@@ -59,8 +56,12 @@ let listElement = null,
   unvisitedRows = [],
   unvisitedGroup = null,
   orderedRows = [],
-  chipButtons = [],
-  lastRandomPick = -1;
+  chipButtons = [];
+
+const statusNote = (place, now, showOpening) => {
+  if (place.lukket) return 'lukket';
+  return showOpening ? openingStatusText(openingStatus(place, now), true) : '';
+};
 
 const updateRowSubtitles = showOpening => {
   const now = copenhagenNow(),
@@ -69,11 +70,7 @@ const updateRowSubtitles = showOpening => {
     const { place } = row;
     row.subtitle.textContent = [
       locationOf(place),
-      place.lukket
-        ? 'lukket'
-        : showOpening
-          ? openingStatusText(openingStatus(place, now), true)
-          : '',
+      statusNote(place, now, showOpening),
       showSun && IN_SUN.sunny.has(place.slug) ? describeDoorSun(place.slug).short : '',
       state.userPosition ? formatLongDistance(row.distance) : '',
     ]
@@ -121,12 +118,17 @@ const filterUnvisited = (matches, filters, words) => {
   return found;
 };
 
-const applyFilters = (moveMap, keepScroll = false) => {
+const readSearch = () => {
   const allWords = normalizeSearchText(searchInput.value).split(/\s+/).filter(Boolean),
     wantsOpenNow = allWords.some(word => OPEN_NOW_WORDS.includes(word)),
     words = allWords.filter(
       word => !OPEN_NOW_WORDS.includes(word) && !(wantsOpenNow && word === 'nu'),
     );
+  return { words, wantsOpenNow, isEmpty: !allWords.length };
+};
+
+const applyFilters = (moveMap, keepScroll = false) => {
+  const { words, wantsOpenNow, isEmpty } = readSearch();
   const filters = FILTERS.filter(filter => filter.test && activeFilters.has(filter));
   if (activeFilters.has(IN_SUN)) IN_SUN.sunny = sunnySlugs(shownTime());
   const matches = ({ place, searchText }) =>
@@ -141,46 +143,15 @@ const applyFilters = (moveMap, keepScroll = false) => {
   });
   const foundUnvisited = filterUnvisited(matches, filters, words),
     count = visible.size + foundUnvisited.length;
-  const searching = Boolean(allWords.length || filters.length);
   updateRowSubtitles(wantsOpenNow || activeFilters.has(OPEN_NOW));
-  resultCount.textContent = resultCountText(searching, count);
+  resultCount.textContent = resultCountText(!isEmpty || filters.length > 0, count);
   clearFiltersButton.hidden = !activeFilters.size;
   listButton.classList.toggle('filter', visible.size < steder.length);
-  map.getSource('steder')?.setData(
-    visible.size === steder.length
-      ? punkter
-      : {
-          ...punkter,
-          features: punkter.features.filter(feature => visible.has(feature.properties.i)),
-        },
-  );
+  drawVisible(visible);
   if (!keepScroll) sheetContent.scrollTop = 0;
   if (!moveMap || !count) return;
-  const sheetBox = sheet.getBoundingClientRect(),
-    padding = {
-      ...fitPadding(),
-      left: narrowScreen.matches ? fitPadding().left : sheetBox.width + 48,
-    };
-  if (state.userPosition && !filters.length && !words.length)
-    map.easeTo({
-      center: [state.userPosition.lon, state.userPosition.lat],
-      zoom: Math.max(map.getZoom(), 13.5),
-      padding: {
-        top: 0,
-        bottom: 0,
-        left: narrowScreen.matches ? 0 : sheetBox.width + 24,
-        right: 0,
-      },
-      duration: reducedMotion.matches ? 0 : 900,
-    });
-  else {
-    clearPadding();
-    map.fitBounds(boundsOf([...[...visible].map(i => steder[i]), ...foundUnvisited]), {
-      padding,
-      maxZoom: 15,
-      duration: reducedMotion.matches ? 0 : 900,
-    });
-  }
+  if (state.userPosition && !filters.length && !words.length) centreOnUser();
+  else framePlaces([...[...visible].map(i => steder[i]), ...foundUnvisited]);
 };
 
 const measureDistances = () => {
@@ -345,6 +316,9 @@ const buildList = () => {
   if (unvisited.on) addUnvisitedRows().catch(() => {});
 };
 
+export const visiblePlaces = () =>
+  PLACES_BY_SCORE.filter((_, i) => rows[i] && !rows[i].item.hidden);
+
 export const showList = focusTarget => {
   if (!listElement) buildList();
   deselectPlace();
@@ -371,38 +345,4 @@ export const showSunny = () => {
   updateChips();
   showList(null);
   applyFilters(false);
-};
-
-export const setupRandomPick = () => {
-  query('#held').addEventListener('click', e => {
-    const visibleRows = PLACES_BY_SCORE.filter((_, i) => rows[i] && !rows[i].item.hidden);
-    let pool = (visibleRows.length ? visibleRows : PLACES_BY_SCORE).filter(
-      i => !steder[i].lukket && i !== lastRandomPick,
-    );
-    if (state.userPosition) {
-      const nearby = pool.filter(i => distanceInMeters(state.userPosition, steder[i]) < 3000);
-      if (nearby.length) pool = nearby;
-    }
-    if (sunClock.on) {
-      const lit = sunnySlugs(shownTime()),
-        inSun = pool.filter(i => lit.has(steder[i].slug));
-      if (inSun.length) pool = inSun;
-    }
-    const wellRated = pool.filter(i => steder[i].besog[0].bmo >= 4.5);
-    if (wellRated.length > 2) pool = wellRated;
-    if (!pool.length) return;
-    lastRandomPick = pool[Math.floor(Math.random() * pool.length)];
-    if (!reducedMotion.matches)
-      e.currentTarget.querySelector('svg').animate(
-        {
-          transform: [
-            'rotate(0deg) scale(1)',
-            'rotate(200deg) scale(1.25)',
-            'rotate(360deg) scale(1)',
-          ],
-        },
-        { duration: 650, easing: 'cubic-bezier(.3,1.3,.5,1)' },
-      );
-    actions.openPlace(lastRandomPick, 'fly');
-  });
 };

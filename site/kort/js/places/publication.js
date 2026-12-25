@@ -54,24 +54,27 @@ export const merkleRoot = async (subtle, hashes) => {
 
 const isText = value => typeof value === 'string';
 
-const validShape = file =>
+const isHash = value => isText(value) && HASH.test(value);
+
+const validHead = file =>
   file?.v === 1 &&
   Number.isInteger(file.nr) &&
   file.nr >= 1 &&
   Number.isInteger(file.noegle) &&
   isText(file.tid) &&
   TIME.test(file.tid) &&
-  isText(file.rod) &&
-  HASH.test(file.rod) &&
-  isText(file.log) &&
-  HASH.test(file.log) &&
-  isText(file.sig?.ed25519) &&
-  isText(file.sig.mldsa87) &&
-  Array.isArray(file.hash) &&
-  Array.isArray(file.blade) &&
-  file.hash.length === file.blade.length &&
-  file.hash.every(hash => isText(hash) && HASH.test(hash)) &&
-  file.blade.every(isText);
+  isHash(file.rod) &&
+  isHash(file.log);
+
+const validLeaves = ({ hash, blade }) =>
+  Array.isArray(hash) &&
+  Array.isArray(blade) &&
+  hash.length === blade.length &&
+  hash.every(isHash) &&
+  blade.every(isText);
+
+const validShape = file =>
+  validHead(file) && isText(file.sig?.ed25519) && isText(file.sig.mldsa87) && validLeaves(file);
 
 const isNumberOrNull = value => value === null || Number.isFinite(value);
 
@@ -109,27 +112,33 @@ const validStation = (station, stationCount) =>
   station[0] < stationCount &&
   Number.isFinite(station[1]);
 
-const validPlace = (place, stationCount) =>
+const validName = place =>
   isText(place?.navn) &&
   place.navn.trim() !== '' &&
   isText(place.slug) &&
   SLUG.test(place.slug) &&
-  isText(place.by) &&
-  Number.isFinite(place.lat) &&
-  Number.isFinite(place.lon) &&
-  Math.abs(place.lat) <= 90 &&
-  Math.abs(place.lon) <= 180 &&
+  isText(place.by);
+
+const validPosition = ({ lat, lon }) =>
+  Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+
+const validExtras = ({ web, menu, lukket, t, st }, stationCount) =>
+  isAddress(web) &&
+  isAddress(menu) &&
+  (lukket === undefined || lukket === 1) &&
+  (t === undefined || validHours(t)) &&
+  (st === undefined || validStation(st, stationCount));
+
+const validPlace = (place, stationCount) =>
+  validName(place) &&
+  validPosition(place) &&
   Array.isArray(place.besog) &&
   place.besog.length > 0 &&
   place.besog.every(validVisit) &&
   Number.isInteger(place.bun) &&
   place.bun >= 1 &&
   place.bun <= 6 &&
-  isAddress(place.web) &&
-  isAddress(place.menu) &&
-  (place.lukket === undefined || place.lukket === 1) &&
-  (place.t === undefined || validHours(place.t)) &&
-  (place.st === undefined || validStation(place.st, stationCount));
+  validExtras(place, stationCount);
 
 const checkSignature = async (subtle, key, signature, message) => {
   let publicKey;
@@ -137,7 +146,7 @@ const checkSignature = async (subtle, key, signature, message) => {
     publicKey = await subtle.importKey('raw', key, { name: 'Ed25519' }, false, ['verify']);
   } catch (error) {
     if (error?.name === 'NotSupportedError') return false;
-    throw new Error('ed25519');
+    throw new Error('ed25519', { cause: error });
   }
   if (!(await subtle.verify({ name: 'Ed25519' }, publicKey, signature, message)))
     throw new Error('ed25519');

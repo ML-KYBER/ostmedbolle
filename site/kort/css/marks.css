@@ -1,0 +1,189 @@
+.kredit {
+  position: fixed;
+  z-index: 4;
+  right: max(0.5rem, var(--sar));
+  bottom: max(0.5rem, var(--sab));
+  display: flex;
+  align-items: center;
+  padding: 0.2rem;
+  font-size: min(0.7rem, 3.5vw);
+  color: var(--ink-soft);
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
+  border-radius: 999px;
+  transition: background-color 0.3s;
+}
+.kredit p {
+  display: flex;
+  gap: 0.6rem;
+  max-width: 16rem;
+  padding: 0 0.6rem 0 0.4rem;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width 0.4s,
+    padding 0.4s,
+    opacity 0.3s;
+}
+.kredit.lukket {
+  background: transparent;
+}
+.kredit.lukket p {
+  max-width: 0;
+  padding: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    max-width 0.4s,
+    padding 0.4s,
+    opacity 0.3s,
+    visibility 0s 0.4s;
+}
+.info,
+.kage {
+  position: relative;
+  flex: none;
+  width: min(1.6rem, 8vw);
+  height: min(1.6rem, 8vw);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font:
+    700 min(0.8rem, 4vw) / 1 'DM Sans',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+}
+.info::after,
+.kage::after {
+  content: '';
+  position: absolute;
+  inset: -0.6rem;
+}
+.kage {
+  margin-left: 0.45rem;
+}
+.kage svg {
+  width: min(1rem, 5vw);
+  height: min(1rem, 5vw);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.info:focus-visible,
+.kage:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.kredit a {
+  text-decoration: none;
+}
+.kredit a:hover {
+  text-decoration: underline;
+}
+.portal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #f9f3e8;
+  opacity: 0;
+  pointer-events: none;
+}
+.portal.mork {
+  background: #141b2f;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.st {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.skilt {
+  display: inline-flex;
+  flex: none;
+}
+.skilt i {
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  font:
+    700 0.68rem/1 'DM Sans',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+.skilt i + i {
+  margin-left: -0.25rem;
+}
+.skilt svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tilbage {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.8rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.5rem;
+  font:
+    700 0.85rem/1 'DM Sans',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.tilbage:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.tilbage:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.tilbage:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.tilbage svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

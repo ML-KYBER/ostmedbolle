@@ -1,11 +1,19 @@
 import { TRAIN_ICON } from '../core/helpers.js';
-
-export const PIXEL_RATIO = 2;
+import { createCanvas } from './canvas.js';
+import { drawHatchTexture, drawPaperTexture } from './textures.js';
 
 const INK = '#2B1D14';
 const ORANGE = '#FF632C';
 const CHEESE = '#FFB43F';
 const CREAM = '#FFF9EE';
+const SCORE_LABEL = {
+  font: '700 12px "DM Sans", sans-serif',
+  minWidth: 28,
+  right: 57,
+  top: 2,
+  height: 20,
+  fill: ORANGE,
+};
 const trainPath = new Path2D(TRAIN_ICON);
 let bunImages = [];
 
@@ -19,15 +27,6 @@ export const loadMarkerAssets = async () => {
     }),
   );
   await document.fonts.load('700 13px "DM Sans"').catch(() => {});
-};
-
-const createCanvas = (width, height) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = width * PIXEL_RATIO;
-  canvas.height = height * PIXEL_RATIO;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(PIXEL_RATIO, PIXEL_RATIO);
-  return [canvas, ctx];
 };
 
 const drawLabel = (ctx, text, { font, minWidth, right, top, height, fill, dashed }) => {
@@ -67,15 +66,19 @@ const drawPlate = ctx => {
   ctx.stroke();
 };
 
-const drawPlacePin = (bunNumber, label, peoplesChoice, selected) => {
-  const [canvas, ctx] = createCanvas(60, selected ? 56 : 54);
-  if (selected) drawPlate(ctx);
+const drawBun = (ctx, bunNumber) => {
   ctx.save();
   ctx.shadowColor = 'rgba(43,29,20,.35)';
   ctx.shadowOffsetY = 2.5;
   ctx.shadowBlur = 3;
   ctx.drawImage(bunImages[bunNumber - 1], 1, 17, 46, 32.6);
   ctx.restore();
+};
+
+const drawPlacePin = (bunNumber, label, peoplesChoice, selected) => {
+  const [canvas, ctx] = createCanvas(60, selected ? 56 : 54);
+  if (selected) drawPlate(ctx);
+  drawBun(ctx, bunNumber);
   if (peoplesChoice) {
     ctx.fillStyle = CHEESE;
     ctx.strokeStyle = INK;
@@ -93,35 +96,14 @@ const drawPlacePin = (bunNumber, label, peoplesChoice, selected) => {
     }
     ctx.fill();
   }
-  if (label)
-    drawLabel(ctx, label, {
-      font: '700 12px "DM Sans", sans-serif',
-      minWidth: 28,
-      right: 57,
-      top: 2,
-      height: 20,
-      fill: ORANGE,
-    });
+  if (label) drawLabel(ctx, label, SCORE_LABEL);
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
 };
 
 const drawRouteStop = (bunNumber, number, label) => {
   const [canvas, ctx] = createCanvas(60, 54);
-  ctx.save();
-  ctx.shadowColor = 'rgba(43,29,20,.35)';
-  ctx.shadowOffsetY = 2.5;
-  ctx.shadowBlur = 3;
-  ctx.drawImage(bunImages[bunNumber - 1], 1, 17, 46, 32.6);
-  ctx.restore();
-  if (label)
-    drawLabel(ctx, label, {
-      font: '700 12px "DM Sans", sans-serif',
-      minWidth: 28,
-      right: 57,
-      top: 2,
-      height: 20,
-      fill: ORANGE,
-    });
+  drawBun(ctx, bunNumber);
+  if (label) drawLabel(ctx, label, SCORE_LABEL);
   ctx.fillStyle = 'rgba(43,29,20,.35)';
   ctx.beginPath();
   ctx.arc(12, 41, 10.5, 0, Math.PI * 2);
@@ -308,91 +290,6 @@ const drawStationBadge = code => {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(types[i], x, y + 0.6);
-    }
-  }
-  return ctx.getImageData(0, 0, canvas.width, canvas.height);
-};
-
-const seededRandom = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-
-const drawWrapped = (size, draw) => {
-  for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) draw(dx, dy);
-};
-
-const drawPaperTexture = night => {
-  const size = 256,
-    [canvas, ctx] = createCanvas(size, size),
-    random = seededRandom(7);
-  const ink = night ? '237,239,250' : '107,90,76';
-  for (let i = 0; i < 7; i++) {
-    const x = random() * size,
-      y = random() * size,
-      radius = 30 + random() * 50,
-      alpha = (night ? 0.012 : 0.022) * (0.5 + random());
-    drawWrapped(size, (dx, dy) => {
-      const gradient = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, radius);
-      gradient.addColorStop(0, `rgba(${ink},${alpha})`);
-      gradient.addColorStop(1, `rgba(${ink},0)`);
-      ctx.fillStyle = gradient;
-      ctx.fillRect(x + dx - radius, y + dy - radius, radius * 2, radius * 2);
-    });
-  }
-  for (let i = 0; i < 2600; i++) {
-    const x = random() * size,
-      y = random() * size,
-      w = 0.4 + random() * 0.8,
-      alpha = (night ? 0.025 : 0.04) + random() * (night ? 0.035 : 0.06);
-    ctx.fillStyle = `rgba(${ink},${alpha})`;
-    drawWrapped(size, (dx, dy) => ctx.fillRect(x + dx, y + dy, w, w));
-  }
-  ctx.lineCap = 'round';
-  ctx.lineWidth = 0.45;
-  for (let i = 0; i < 40; i++) {
-    const x = random() * size,
-      y = random() * size,
-      angle = random() * Math.PI,
-      length = 4 + random() * 9,
-      bend = (random() - 0.5) * 4,
-      alpha = (night ? 0.04 : 0.07) * (0.6 + random() * 0.8);
-    const endX = Math.cos(angle) * length,
-      endY = Math.sin(angle) * length;
-    ctx.strokeStyle = `rgba(${ink},${alpha})`;
-    drawWrapped(size, (dx, dy) => {
-      ctx.beginPath();
-      ctx.moveTo(x + dx, y + dy);
-      ctx.quadraticCurveTo(
-        x + dx + endX / 2 - (endY * bend) / length,
-        y + dy + endY / 2 + (endX * bend) / length,
-        x + dx + endX,
-        y + dy + endY,
-      );
-      ctx.stroke();
-    });
-  }
-  return ctx.getImageData(0, 0, canvas.width, canvas.height);
-};
-
-const drawHatchTexture = night => {
-  const size = 48,
-    [canvas, ctx] = createCanvas(size, size),
-    random = seededRandom(11);
-  const ink = night ? '157,186,136' : '104,136,64';
-  ctx.lineCap = 'round';
-  for (let offset = 0; offset < size; offset += 6) {
-    let start = random() * 4;
-    while (start < size) {
-      const length = 7 + random() * 16,
-        end = Math.min(size, start + length),
-        alpha = (night ? 0.13 : 0.26) + random() * (night ? 0.1 : 0.14);
-      ctx.strokeStyle = `rgba(${ink},${alpha})`;
-      ctx.lineWidth = 0.7 + random() * 0.35;
-      drawWrapped(size, (dx, dy) => {
-        ctx.beginPath();
-        ctx.moveTo(start + dx, start + offset + dy);
-        ctx.lineTo(end + dx, end + offset + dy);
-        ctx.stroke();
-      });
-      start = end + 1.5 + random() * 3;
     }
   }
   return ctx.getImageData(0, 0, canvas.width, canvas.height);

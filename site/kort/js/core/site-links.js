@@ -11,6 +11,13 @@ const FEATURES = {
   spoerg: 'openAskFromHash',
   sol: 'openSun',
 };
+const PAGES = {
+  '#find-din-bolle': { view: 'quiz', action: 'startQuiz' },
+  '#gaet-bollen': { view: 'gaet', action: 'openGuess' },
+  '#tidsmaskinen': { view: 'tid', action: 'openTimeMachine' },
+  '#smagsprofil': { view: 'smag', action: 'openTaste' },
+  '#sol': { view: 'sol', action: 'openSun' },
+};
 const compactLayout = matchMedia('(max-width: 40rem), (max-height: 30rem) and (pointer: coarse)');
 let savedCamera = null;
 
@@ -20,6 +27,12 @@ const placeIndexFromHash = () =>
 const openUnvisitedFromHash = () => {
   if (!/^#[a-z0-9-]+$/.test(location.hash)) return false;
   actions.openUnvisitedLink(location.hash.slice(1));
+  return true;
+};
+
+const openAskFromHash = () => {
+  if (!/^#spoerg(=|$)/.test(location.hash)) return false;
+  actions.openAskFromHash();
   return true;
 };
 
@@ -55,60 +68,44 @@ const cameBackFromStory = () => {
   }
 };
 
+const openFirstView = backFromStory => {
+  const index = placeIndexFromHash(),
+    page = PAGES[location.hash];
+  if (index >= 0) actions.openPlace(index, 'fly');
+  else if (page) actions[page.action]();
+  else if (
+    !openAskFromHash() &&
+    !openVoteFromHash() &&
+    !openRouteFromHash() &&
+    !openUnvisitedFromHash() &&
+    backFromStory
+  )
+    actions.showList();
+};
+
+const followHash = () => {
+  const { hash } = location,
+    page = PAGES[hash];
+  if (page) {
+    if (state.view !== page.view) actions[page.action]();
+    return;
+  }
+  if (openAskFromHash() || openVoteFromHash()) return;
+  if (/^#rute(\/|$)/.test(hash)) {
+    if (state.view !== 'rute' || hash !== '#rute') openRouteFromHash();
+    return;
+  }
+  const index = placeIndexFromHash();
+  if (index >= 0) actions.openPlace(index, 'fly');
+  else openUnvisitedFromHash();
+};
+
 export const setupDeepLinks = () => {
   const backFromStory = !isEmbedded && cameBackFromStory();
-  addEventListener('hashchange', () => {
-    if (location.hash === '#find-din-bolle') {
-      if (state.view !== 'quiz') actions.startQuiz();
-      return;
-    }
-    if (location.hash === '#gaet-bollen') {
-      if (state.view !== 'gaet') actions.openGuess();
-      return;
-    }
-    if (location.hash === '#tidsmaskinen') {
-      if (state.view !== 'tid') actions.openTimeMachine();
-      return;
-    }
-    if (location.hash === '#smagsprofil') {
-      if (state.view !== 'smag') actions.openTaste();
-      return;
-    }
-    if (location.hash === '#sol') {
-      actions.openSun();
-      return;
-    }
-    if (/^#spoerg(=|$)/.test(location.hash)) {
-      actions.openAskFromHash();
-      return;
-    }
-    if (openVoteFromHash()) return;
-    if (/^#rute(\/|$)/.test(location.hash)) {
-      if (state.view !== 'rute' || location.hash !== `#rute`) openRouteFromHash();
-      return;
-    }
-    const index = placeIndexFromHash();
-    if (index >= 0) actions.openPlace(index, 'fly');
-    else openUnvisitedFromHash();
-  });
+  addEventListener('hashchange', followHash);
   map.once('load', () => {
     rootElement.classList.add('klar');
-    const index = isEmbedded ? -1 : placeIndexFromHash();
-    if (index >= 0) actions.openPlace(index, 'fly');
-    else if (!isEmbedded && location.hash === '#find-din-bolle') actions.startQuiz();
-    else if (!isEmbedded && location.hash === '#gaet-bollen') actions.openGuess();
-    else if (!isEmbedded && /^#spoerg(=|$)/.test(location.hash)) actions.openAskFromHash();
-    else if (!isEmbedded && location.hash === '#tidsmaskinen') actions.openTimeMachine();
-    else if (!isEmbedded && location.hash === '#smagsprofil') actions.openTaste();
-    else if (!isEmbedded && location.hash === '#sol') actions.openSun();
-    else if (
-      !isEmbedded &&
-      !openVoteFromHash() &&
-      !openRouteFromHash() &&
-      !openUnvisitedFromHash() &&
-      backFromStory
-    )
-      actions.showList();
+    if (!isEmbedded) openFirstView(backFromStory);
     if (!hasMap() && !state.view) actions.showList();
     if (isEmbedded) parent.postMessage('kort-klar', location.origin);
     else startCreditsTimer();

@@ -16,9 +16,9 @@ export const emptyQuery = () => ({
   understood: 0,
 });
 
-export const setSort = (q, kind, superlative = false) => {
-  if (q.sort === null || (q.sort === 'score' && kind !== 'score')) q.sort = kind;
-  if (superlative) q.superlative = true;
+export const setSort = (query, kind, superlative = false) => {
+  if (query.sort === null || (query.sort === 'score' && kind !== 'score')) query.sort = kind;
+  if (superlative) query.superlative = true;
 };
 
 export const addUnique = (list, value) => {

@@ -75,6 +75,15 @@ export const createBunImage = (bunNumber, width, height) => {
   return image;
 };
 
+export const createProgressBar = (total, done, active = done) => {
+  const bar = createElement('div', 'q-bar');
+  for (let i = 0; i < total; i++) {
+    const stepClass = i === active ? 'nu' : null;
+    bar.append(createElement('i', i < done ? 'ok' : stepClass));
+  }
+  return bar;
+};
+
 export const createExternalLink = (className, text, href) => {
   const link = createElement('a', className, text);
   link.href = href;

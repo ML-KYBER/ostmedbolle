@@ -1,0 +1,295 @@
+@media (max-width: 40rem) {
+  .top {
+    max-width: calc(100% - 1rem);
+    padding: 0.3rem 0.9rem 0.3rem 0.3rem;
+    gap: 0.55rem;
+  }
+  .top > div {
+    min-width: 0;
+  }
+  .hjem img {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .pil {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+  h1 {
+    font-size: min(1.5rem, 10vw);
+  }
+  .tal {
+    font-size: 0.72rem;
+  }
+  .dok .zoom {
+    display: none;
+  }
+  .knapper {
+    gap: 0;
+    width: min(100% - 1.5rem, 24rem);
+  }
+  .dok:first-child {
+    flex: 3 1 0;
+    min-width: max-content;
+    border-right: 0;
+    border-radius: 999px 0 0 999px;
+  }
+  .dok + .dok {
+    flex: 4 1 0;
+    min-width: max-content;
+    margin-left: -1px;
+    border-left: 0;
+    border-radius: 0 999px 999px 0;
+  }
+  .dok button {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0.2rem;
+    height: 3rem;
+    min-width: max-content;
+    padding: 0 0.16rem;
+    font-size: min(0.66rem, 3vw);
+    line-height: 1;
+  }
+  .dok button:first-child {
+    padding-left: 0.16rem;
+  }
+  .dok + .dok button:first-child {
+    border-left: 1.5px solid var(--line);
+    border-radius: 0;
+  }
+  #held,
+  #verden,
+  #solside {
+    width: auto;
+    padding: 0 0.16rem;
+    border-radius: 0;
+  }
+  .dok .mode {
+    width: auto;
+    padding: 0 0.16rem;
+  }
+  .knapper:has(button:active) .dok {
+    translate: 1px 1px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .dok .bred {
+    display: none;
+  }
+  .dok .smal {
+    display: inline;
+  }
+  .dok .dag,
+  .dark .dok .nat {
+    display: none;
+  }
+  .dark .dok .dag {
+    display: inline;
+  }
+  .kredit {
+    bottom: calc(max(0.75rem, var(--sab)) + 3.6rem + 4px);
+  }
+  #sted {
+    left: 50%;
+    top: auto;
+    bottom: calc(max(0.75rem, var(--sab)) + 3rem + 4px + 0.9rem);
+    width: min(22rem, 100% - 2.5rem);
+    max-height: calc(100dvh - max(0.75rem, var(--sat)) - max(0.75rem, var(--sab)) - 7.9rem - 11px);
+    translate: -50% 0;
+    transform-origin: 50% 100%;
+    overflow: visible;
+    border-radius: 1.25rem;
+    box-shadow: 6px 6px 0 var(--ink);
+    transform: translateY(40px) scale(0.22) rotate(-10deg);
+    transition:
+      transform 0.55s cubic-bezier(0.64, 0, 0.78, 0),
+      opacity 0.25s ease-in 0.3s;
+  }
+  #sted.ind {
+    opacity: 1;
+    transform: rotate(-1.5deg);
+    transition:
+      transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.3s ease-out;
+  }
+  #sted.ind:has(.mere-menu) {
+    transform: none;
+  }
+  #sted:has(.mere-menu) .indhold::-webkit-scrollbar-track {
+    margin-top: 2.4rem;
+  }
+  .x {
+    top: -0.9rem;
+    right: -0.9rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.6rem;
+    background: var(--paper);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  #sted.ind .x {
+    animation: x-ind 0.6s 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  @keyframes x-ind {
+    from {
+      opacity: 0;
+      transform: scale(0.4) rotate(-60deg);
+    }
+  }
+  .indhold {
+    border-radius: calc(1.25rem - 2px);
+  }
+  #sted.kort-ind .indhold > :not(.kort, .tilbage) {
+    display: none;
+  }
+  #sted.kort-ind .kort {
+    display: block;
+  }
+  .kort-top {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .kort-top .rund {
+    align-self: center;
+  }
+  .kort-score {
+    display: grid;
+    place-items: center;
+    width: 3.7rem;
+    height: 3.7rem;
+    font:
+      400 2.05rem/1 'Caveat Brush',
+      cursive;
+    color: var(--on);
+    background: var(--orange);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    box-shadow: 3px 3px 0 var(--ink);
+    transform: rotate(-4deg);
+  }
+  .indhold .kort h2 {
+    font-size: 1.75rem;
+  }
+  .kort-score.bleg {
+    background: var(--cream);
+    border-style: dashed;
+    box-shadow: none;
+  }
+  .kort .sub {
+    margin-top: 0.1rem;
+    text-wrap: balance;
+  }
+  .kort-info {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+    padding-top: 0.85rem;
+    border-top: 1.5px solid var(--line);
+  }
+  .kort-info > p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.55rem;
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .kort-info .skilt {
+    min-width: 1.3rem;
+  }
+  .kort-info .aab::before {
+    width: 0.75rem;
+    height: 0.75rem;
+    margin: 0 0.275rem;
+  }
+  .kort-info .tjek-pris {
+    margin-left: auto;
+  }
+  .kort-knapper {
+    display: flex;
+    gap: 0.45rem;
+    margin-top: 1rem;
+  }
+  .kort-knapper .ig {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-top: 0;
+    padding: 0.6rem 0.65rem;
+    font-size: min(0.92rem, 3.8vw);
+    white-space: nowrap;
+  }
+  .kort-knapper .alt {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .kort-knapper .detaljer {
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .kort-knapper .detaljer::after {
+    content: none;
+  }
+  .soeg {
+    padding-right: 2.2rem;
+  }
+  .chips {
+    margin-right: -2.2rem;
+  }
+}
+@media (max-width: 22rem) {
+  .dok button {
+    font-size: min(0.6rem, 3vw);
+    letter-spacing: -0.02em;
+  }
+  .kort-top:has(.bleg) .rund {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .top,
+  .knapper,
+  #sted,
+  #sted.ind,
+  .dok button,
+  .dok [aria-label]::after,
+  .ig,
+  .x,
+  .hjem,
+  .mode .sun,
+  .mode .moon,
+  .kredit,
+  .kredit p,
+  .tilbage,
+  .rad,
+  .chip,
+  .rund,
+  .tal6 span,
+  .q-knap,
+  .quiz-ind,
+  .stem-ind,
+  .hop,
+  .q-bar i {
+    transition: none;
+  }
+  #sted.ind .x {
+    animation: none;
+  }
+  .dok,
+  .dok button::before,
+  .dok svg,
+  .top::after {
+    transition: none;
+  }
+  .dok svg,
+  .dok svg *,
+  .pil svg {
+    animation: none !important;
+  }
+}

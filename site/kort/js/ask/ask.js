@@ -79,32 +79,32 @@ const findPosition = () => {
   );
 };
 
-const noteTexts = (answer, q) => {
+const noteTexts = (answer, query) => {
   const notes = [];
   if (answer.unknownHours)
     notes.push(
       `${answer.unknownHours} ${answer.unknownHours === 1 ? 'sted' : 'steder'} uden kendte åbningstider er ikke med`,
     );
   if (answer.needsLocation) notes.push('Tæt på dig skal bruge din placering');
-  if (q.unknown.length) notes.push(`forstod ikke: ${q.unknown.join(', ')}`);
+  if (query.unknown.length) notes.push(`forstod ikke: ${query.unknown.join(', ')}`);
   return notes;
 };
 
-const showAnswer = (q, answer, position) => {
+const showAnswer = (query, answer, position) => {
   const { answerLine, note, count, results, clear, locate } = parts;
   resizeSheetAround(() => {
     results.replaceChildren();
     clear.hidden = false;
     locate.hidden = !(answer.needsLocation && navigator.geolocation);
-    const notes = noteTexts(answer, q);
+    const notes = noteTexts(answer, query);
     note.textContent = notes.join('. ').replace(/^./, c => c.toUpperCase());
     note.hidden = !notes.length;
-    if (q.nonsense) {
+    if (query.nonsense) {
       answerLine.textContent = 'Det kunne jeg ikke bruge til noget. Prøv et af forslagene.';
       count.textContent = '';
       return;
     }
-    answerLine.textContent = asker.readback(q, Boolean(position));
+    answerLine.textContent = asker.readback(query, Boolean(position));
     if (!answer.indices.length) {
       count.textContent = 'Ingen steder passer. Prøv en anden bydel, eller tag et ord væk.';
       return;
@@ -113,7 +113,7 @@ const showAnswer = (q, answer, position) => {
       answer.total > answer.indices.length
         ? `${answer.indices.length} af ${answer.total} steder`
         : `${answer.indices.length} ${answer.indices.length === 1 ? 'sted' : 'steder'}`;
-    results.append(...answer.indices.map(index => createResultRow(index, q, position)));
+    results.append(...answer.indices.map(index => createResultRow(index, query, position)));
   });
 };
 
@@ -150,17 +150,17 @@ const ask = (text, { fromChip = false, keepHash = false } = {}) => {
   if (!clean) return;
   parts.input.value = clean;
   state.askQuestion = clean;
-  const q = asker.parse(clean),
+  const query = asker.parse(clean),
     position = currentPosition(),
-    answer = asker.answer(q, contextFor(position));
+    answer = asker.answer(query, contextFor(position));
   if (!keepHash) {
     history = addToHistory(history, clean);
     writeStored(STORAGE_KEY, history);
     renderHistory();
   }
   setAddress(questionToHash(clean));
-  showAnswer(q, answer, position);
-  if (q.nonsense || !answer.indices.length) restorePins();
+  showAnswer(query, answer, position);
+  if (query.nonsense || !answer.indices.length) restorePins();
   else {
     showPins(answer.indices);
     frameResults(answer.indices);
@@ -200,12 +200,21 @@ const buildChipRow = (label, className) => {
   return row;
 };
 
+const buildExamples = () => {
+  const row = buildChipRow('Forslag', 'spoerg-forslag');
+  for (const example of EXAMPLES) {
+    const chip = createButton('chip', example);
+    chip.addEventListener('click', () => ask(example, { fromChip: true }));
+    row.append(chip);
+  }
+  return row;
+};
+
 const buildSection = () => {
   const section = createElement('section', 'spoerg'),
     top = createElement('div', 'q-top'),
     title = createElement('h2', null, TITLE),
     { form, input } = buildForm(),
-    examples = buildChipRow('Forslag', 'spoerg-forslag'),
     historyLabel = createElement('p', 'fint spoerg-label', 'Dine seneste spørgsmål'),
     historyRow = buildChipRow('Dine seneste spørgsmål', 'spoerg-historik'),
     answerLine = createElement('p', 'spoerg-svar'),
@@ -217,11 +226,6 @@ const buildSection = () => {
     status = createElement('div', 'linje');
   title.tabIndex = -1;
   top.append(title);
-  for (const example of EXAMPLES) {
-    const chip = createButton('chip', example);
-    chip.addEventListener('click', () => ask(example, { fromChip: true }));
-    examples.append(chip);
-  }
   answerLine.setAttribute('aria-live', 'polite');
   count.setAttribute('aria-live', 'polite');
   note.hidden = clear.hidden = locate.hidden = true;
@@ -237,7 +241,7 @@ const buildSection = () => {
       'Skriv på dansk, for eksempel de 3 billigste åbne boller på Nørrebro.',
     ),
     form,
-    examples,
+    buildExamples(),
     historyLabel,
     historyRow,
     answerLine,
@@ -247,10 +251,8 @@ const buildSection = () => {
     results,
   );
   parts = {
-    section,
     title,
     input,
-    examples,
     historyLabel,
     historyRow,
     answerLine,
