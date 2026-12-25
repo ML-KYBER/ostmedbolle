@@ -1,58 +1,58 @@
 (function () {
-  var NS = 'http://www.w3.org/2000/svg';
-  var ENTER = 'bmo-dor';
-  var LEAVE = 'bmo-hus-ud';
-  var FRESH = 20000;
-  var LOOK = 1500;
-  var COVER = 1.25;
-  var PEEK = 400;
-  var html = document.documentElement;
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  const ENTER = 'bmo-dor';
+  const LEAVE = 'bmo-hus-ud';
+  const FRESH = 20000;
+  const LOOK = 1500;
+  const COVER = 1.25;
+  const PEEK = 400;
+  const html = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var wait = function (ms) {
+  const wait = function (ms) {
     return new Promise(function (resolve) {
       setTimeout(resolve, Math.max(0, ms));
     });
   };
-  var fits = function (scene) {
-    var grown = Math.max(innerWidth / scene.w, innerHeight / scene.h);
+  const fits = function (scene) {
+    const grown = Math.max(innerWidth / scene.w, innerHeight / scene.h);
     return grown < 1.3 && innerWidth / scene.w > 0.6 && innerHeight / scene.h > 0.6;
   };
-  var read = function (key) {
+  const read = function (key) {
     try {
       return JSON.parse(sessionStorage.getItem(key) || 'null');
     } catch (error) {
       return null;
     }
   };
-  var drop = function (key) {
+  const drop = function (key) {
     try {
       sessionStorage.removeItem(key);
     } catch (error) {
       return;
     }
   };
-  var keep = function (key, value) {
+  const keep = function (key, value) {
     try {
       sessionStorage.setItem(key, JSON.stringify(value));
     } catch (error) {
       drop(key);
     }
   };
-  var dress = function (node, rules) {
-    for (var name in rules) node.style.setProperty(name, rules[name]);
+  const dress = function (node, rules) {
+    for (const name in rules) node.style.setProperty(name, rules[name]);
     return node;
   };
-  var draw = function (part) {
-    var node = document.createElementNS(NS, part[0]);
-    for (var name in part[1]) node.setAttribute(name, part[1][name]);
+  const draw = function (part) {
+    const node = document.createElementNS(NS, part[0]);
+    for (const name in part[1]) node.setAttribute(name, part[1][name]);
     (part[2] || []).forEach(function (child) {
       node.append(draw(child));
     });
     return node;
   };
 
-  var ahead = function (move) {
+  const ahead = function (move) {
     return {
       delay: move.at,
       duration: move.run,
@@ -62,7 +62,7 @@
       fill: move.loop ? 'none' : 'both',
     };
   };
-  var mirrored = function (from, rate) {
+  const mirrored = function (from, rate) {
     return function (move) {
       return {
         delay: (from - move.at - move.run) / rate,
@@ -73,19 +73,19 @@
       };
     };
   };
-  var player = function (parts) {
-    var runs = [];
-    var clear = function () {
+  const player = function (parts) {
+    let runs = [];
+    const clear = function () {
       runs.forEach(function (run) {
         run.cancel();
       });
       runs = [];
     };
-    var play = function (timing, now) {
+    const play = function (timing, now) {
       clear();
-      var start = performance.now() - now;
+      const start = performance.now() - now;
       runs = parts.map(function (part) {
-        var run = part.node.animate(part.move.k, timing(part.move));
+        const run = part.node.animate(part.move.k, timing(part.move));
         run.persist();
         run.startTime = start;
         return run;
@@ -112,18 +112,18 @@
     };
   };
 
-  var mount = function (scene) {
-    var pictures = {};
-    var motions = [];
-    var picture = function (name) {
+  const mount = function (scene) {
+    const pictures = {};
+    const motions = [];
+    const picture = function (name) {
       if (!pictures[name]) {
         pictures[name] = draw(['svg', { viewBox: scene.art[name][0] }, scene.art[name][1]]);
       }
       return pictures[name].cloneNode(true);
     };
-    var build = function (thing, parent) {
-      var plain = !thing.art || thing.parts;
-      var node = plain ? document.createElement('div') : picture(thing.art);
+    const build = function (thing, parent) {
+      const plain = !thing.art || thing.parts;
+      const node = plain ? document.createElement('div') : picture(thing.art);
       dress(node, {
         position: 'absolute',
         display: 'block',
@@ -137,7 +137,7 @@
       if (thing.moves) node.style.willChange = 'transform, opacity';
       dress(node, thing.css);
       if (plain && thing.art) {
-        var inner = picture(thing.art);
+        const inner = picture(thing.art);
         node.append(dress(inner, { position: 'absolute', inset: 0, overflow: 'visible' }));
       }
       (thing.moves || []).forEach(function (move) {
@@ -148,7 +148,7 @@
       });
       parent.append(node);
     };
-    var layer = document.createElement('div');
+    const layer = document.createElement('div');
     layer.className = 'hus-lag';
     layer.setAttribute('aria-hidden', 'true');
     dress(layer, {
@@ -167,8 +167,8 @@
       'z-index': 2147483000,
       'pointer-events': 'none',
     });
-    var grown = Math.max(innerWidth / scene.w, innerHeight / scene.h);
-    var inside = layer;
+    const grown = Math.max(innerWidth / scene.w, innerHeight / scene.h);
+    let inside = layer;
     if (Math.abs(grown - 1) > 0.002 || innerWidth !== scene.w) {
       inside = document.createElement('div');
       dress(inside, {
@@ -185,42 +185,42 @@
       build(thing, inside);
     });
 
-    var propOf = function (move) {
+    const propOf = function (move) {
       return 'opacity' in move.k[0] ? 'opacity' : 'transform';
     };
-    var isLate = function (part) {
+    const isLate = function (part) {
       return !part.move.loop && part.move.at >= scene.open;
     };
-    var replaced = function (part) {
+    const replaced = function (part) {
       return motions.some(function (other) {
         return (
           isLate(other) && other.node === part.node && propOf(other.move) === propOf(part.move)
         );
       });
     };
-    var choose = function (test) {
+    const choose = function (test) {
       return player(motions.filter(test));
     };
-    var loops = choose(function (part) {
+    const loops = choose(function (part) {
       return part.move.loop;
     });
-    var late = choose(isLate);
-    var stay = choose(function (part) {
+    const late = choose(isLate);
+    const stay = choose(function (part) {
       return !part.move.loop && !isLate(part) && !replaced(part);
     });
-    var first = choose(function (part) {
+    const first = choose(function (part) {
       return !part.move.loop && !isLate(part) && replaced(part);
     });
-    var hidden = [];
-    var land = function (hide) {
+    const hidden = [];
+    const land = function (hide) {
       motions.forEach(function (part) {
-        var goal = part.move.land && document.querySelector(part.move.land);
+        const goal = part.move.land && document.querySelector(part.move.land);
         if (!goal) return;
-        var spot = goal.getBoundingClientRect();
-        var size = Math.max(1, grown);
-        var x = (spot.left + spot.width / 2 - innerWidth / 2) / size + scene.w / 2;
-        var y = (spot.top + spot.height / 2 - innerHeight / 2) / size + scene.h / 2;
-        var box = part.box;
+        const spot = goal.getBoundingClientRect();
+        const size = Math.max(1, grown);
+        const x = (spot.left + spot.width / 2 - innerWidth / 2) / size + scene.w / 2;
+        const y = (spot.top + spot.height / 2 - innerHeight / 2) / size + scene.h / 2;
+        const box = part.box;
         part.move.k[part.move.k.length - 1].transform =
           'translate(' +
           (x - box[0] - box[2] / 2).toFixed(1) +
@@ -234,9 +234,9 @@
         hidden.push(goal.animate({ opacity: [0, 0] }, hide(part.move)));
       });
     };
-    var mark = null;
-    var after = function (ms) {
-      var mine = layer.animate([], { duration: ms });
+    let mark = null;
+    const after = function (ms) {
+      const mine = layer.animate([], { duration: ms });
       mark = mine;
       return Promise.race([mine.finished.catch(function () {}), wait(ms + 500)]).then(function () {
         return mark === mine;
@@ -259,7 +259,7 @@
         return after(scene.end - scene.open);
       },
       cover: function (rate) {
-        var from = mark ? scene.open + mark.currentTime : scene.end;
+        const from = mark ? scene.open + mark.currentTime : scene.end;
         land(function (move) {
           return { delay: Math.max(0, from - move.at - move.run) / rate, duration: 60000 };
         });
@@ -302,7 +302,7 @@
     };
   };
 
-  var door = {
+  const door = {
     mount: mount,
     fits: fits,
     player: player,
@@ -314,7 +314,7 @@
   };
   window.bmoDoor = door;
 
-  var skipSlide = function () {
+  const skipSlide = function () {
     addEventListener('pagereveal', function (event) {
       if (!event.viewTransition) return;
       event.viewTransition.ready.catch(function () {});
@@ -322,17 +322,17 @@
     });
   };
 
-  var pageReady = function (scene) {
-    var loaded = new Promise(function (resolve) {
+  const pageReady = function (scene) {
+    const loaded = new Promise(function (resolve) {
       if (document.readyState === 'complete') resolve();
       else addEventListener('load', resolve, { once: true });
     });
     if (!scene.ready) return loaded;
     return loaded.then(function () {
       return new Promise(function (resolve) {
-        var look = function () {
-          var node = document.querySelector(scene.ready[0]);
-          var value = node && node.getAttribute(scene.ready[1]);
+        const look = function () {
+          const node = document.querySelector(scene.ready[0]);
+          const value = node && node.getAttribute(scene.ready[1]);
           if (value && value !== scene.ready[2]) resolve();
           else setTimeout(look, 60);
         };
@@ -341,8 +341,8 @@
     });
   };
 
-  var moveIn = function (selector) {
-    var main = selector && document.querySelector(selector);
+  const moveIn = function (selector) {
+    const main = selector && document.querySelector(selector);
     if (!main) return;
     main.style.transformOrigin = '50% ' + Math.round(innerHeight * 0.45) + 'px';
     main.animate(
@@ -353,30 +353,30 @@
     };
   };
 
-  var arrive = function (scene) {
-    var keyboard = scene.keyboard === true;
-    var hurried = scene.hurry === true;
-    var depth = history.length;
-    var layer = mount(scene);
-    var now = Date.now() - scene.t0;
-    var opened = false;
-    var leaving = false;
-    var sight = Infinity;
-    var blind = false;
+  const arrive = function (scene) {
+    let keyboard = scene.keyboard === true;
+    const hurried = scene.hurry === true;
+    const depth = history.length;
+    let layer = mount(scene);
+    const now = Date.now() - scene.t0;
+    let opened = false;
+    let leaving = false;
+    let sight = Infinity;
+    let blind = false;
     layer.start(now);
     html.append(layer.node);
     html.classList.add('fra-dor');
     skipSlide();
 
-    var open = function () {
+    const open = function () {
       if (opened) return;
       opened = true;
       sight = performance.now() + PEEK;
-      var gone = function () {
+      const gone = function () {
         layer.remove();
         html.classList.remove('fra-dor');
       };
-      var shown = layer.open();
+      const shown = layer.open();
       if (hurried) layer.rush(2.5);
       moveIn(scene.moveIn);
       shown.then(function (whole) {
@@ -389,13 +389,13 @@
       })
       .then(open);
 
-    var hurry = function (event) {
+    const hurry = function (event) {
       if (event.type === 'keydown' && /^(Tab|Shift|Control|Alt|Meta|CapsLock)$/.test(event.key))
         return;
       if (opened) layer.rush(2.5);
       else pageReady(scene).then(open);
     };
-    var hasten = function () {
+    const hasten = function () {
       layer.rush(2.5);
     };
     addEventListener('pointerdown', hurry, { capture: true, once: true });
@@ -419,7 +419,7 @@
 
     if (keyboard)
       addEventListener('DOMContentLoaded', function () {
-        var title = document.querySelector('main h1');
+        const title = document.querySelector('main h1');
         if (!title) return;
         title.tabIndex = -1;
         title.focus({ preventScroll: true });
@@ -452,7 +452,7 @@
       if (layer.node.isConnected) layer.remove();
     });
     document.addEventListener('click', function (event) {
-      var link = event.target instanceof Element ? event.target.closest('a[href="/"]') : null;
+      const link = event.target instanceof Element ? event.target.closest('a[href="/"]') : null;
       if (
         !link ||
         event.defaultPrevented ||
@@ -485,8 +485,8 @@
     });
   };
 
-  var comeBack = function (scene) {
-    var layer = mount(scene);
+  const comeBack = function (scene) {
+    const layer = mount(scene);
     layer.start(Date.now() - scene.t0);
     layer.hold();
     html.append(layer.node);
@@ -502,9 +502,9 @@
     }, 6000);
   };
 
-  var entry = performance.getEntriesByType('navigation')[0];
-  var entered = read(ENTER);
-  var left = read(LEAVE);
+  const entry = performance.getEntriesByType('navigation')[0];
+  const entered = read(ENTER);
+  const left = read(LEAVE);
   if (entered) drop(ENTER);
   if (
     entered &&

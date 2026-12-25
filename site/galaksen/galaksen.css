@@ -659,7 +659,7 @@ input {
   }
   .knapper .knap {
     flex: 1;
-    padding: 0.4rem 0.4rem;
+    padding: 0.4rem;
     font-size: 0.92rem;
     text-align: center;
     white-space: nowrap;

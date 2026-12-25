@@ -759,7 +759,7 @@ th[aria-sort='descending'] .sort-pil::after {
   .chips {
     flex-wrap: nowrap;
     margin-inline: -1.05rem;
-    padding: 0.5rem 1.05rem 0.5rem;
+    padding: 0.5rem 1.05rem;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }

@@ -1421,7 +1421,7 @@ footer.stil .motto {
   55% {
     opacity: 1;
   }
-  to {
+  100% {
     opacity: 0;
   }
 }
@@ -2155,10 +2155,7 @@ html.kort .logo {
 }
 .plist:not(:modal) {
   position: absolute;
-  top: -11rem;
-  bottom: 0;
-  left: 50%;
-  right: auto;
+  inset: -11rem auto 0 50%;
   z-index: 1;
   width: min(60rem, 100vw - 5rem);
   height: auto;
@@ -2411,7 +2408,7 @@ html.kort .logo {
       3px 75%,
       3px 30%;
   }
-  to {
+  100% {
     background-size:
       3px 80%,
       3px 30%,
@@ -3339,10 +3336,7 @@ html.kort .logo {
 }
 .privat {
   position: absolute;
-  top: 12px;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  inset: 12px 0 0;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -4230,10 +4224,7 @@ main h1 br {
   display: none;
 }
 main .logo .fan {
-  top: auto;
-  right: auto;
-  bottom: calc(var(--logo) * -0.05);
-  left: 50%;
+  inset: auto auto calc(var(--logo) * -0.05) 50%;
   z-index: 1;
   font-size: 0.95rem;
   translate: -50% 0;

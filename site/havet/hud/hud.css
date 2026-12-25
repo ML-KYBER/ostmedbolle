@@ -206,7 +206,7 @@
   display: grid;
   grid-template-columns: calc(var(--h) * 4.5) minmax(0, 1fr) calc(var(--h) * 4.5);
   align-items: end;
-  gap: calc(var(--h) * 0.6) calc(var(--h) * 0.6);
+  gap: calc(var(--h) * 0.6);
 }
 .hud-bund .rund:not(.stor) {
   width: calc(var(--h) * 3.5);

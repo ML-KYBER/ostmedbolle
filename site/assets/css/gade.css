@@ -41,7 +41,7 @@
 @property --sky-fyld {
   syntax: '<color>';
   inherits: true;
-  initial-value: #ffffff;
+  initial-value: #fff;
 }
 @property --sky-kant {
   syntax: '<color>';
@@ -449,7 +449,7 @@
   --himmel-6: #fbefd9;
   --silhuet: #bccbd9;
   --silhuet-kant: #93a7ba;
-  --sky-fyld: #ffffff;
+  --sky-fyld: #fff;
   --sky-kant: #2b1d14;
   --fortov: #ece2d1;
   --kant: #d9cbb4;
@@ -542,7 +542,7 @@ html.dark:not(.dawn) .gade {
   --entre-lys: #ffb43f;
 }
 .gade.vinter {
-  --sne: #ffffff;
+  --sne: #fff;
   --sne-kant: #2b1d14;
 }
 .gade.jul {
@@ -1383,10 +1383,7 @@ html.dark:not(.dawn) .gade {
 }
 .gade .besoegt .hus::after {
   position: absolute;
-  top: auto;
-  bottom: calc(var(--w) * 1.2 + 0.5rem);
-  right: -2%;
-  left: auto;
+  inset: auto -2% calc(var(--w) * 1.2 + 0.5rem) auto;
   padding: 0.22em 0.55em 0.14em;
   font:
     400 min(1.05rem, calc(var(--w) * 0.06)) / 1 'Caveat Brush',

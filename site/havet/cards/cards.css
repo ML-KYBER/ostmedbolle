@@ -1,5 +1,5 @@
-@import url('chart.css');
-@import url('shelves.css');
+@import url(chart.css);
+@import url(shelves.css);
 
 html.blad-aaben {
   overflow: hidden;
@@ -11,7 +11,7 @@ html.blad-aaben {
   --titel: #e0501d;
   --fyld: #ffb43f;
   --paa-fyld: #2b1d14;
-  --seddel: #ffffff;
+  --seddel: #fff;
   --seddel-klaret: #fff0a8;
 }
 html.dark .blad {
@@ -241,7 +241,7 @@ html.dark .blad {
   padding: 0.9rem 1rem;
   background: var(--seddel);
   border: 2px solid var(--blaek);
-  border-radius: 0.4rem 1.2rem 0.4rem 1.2rem;
+  border-radius: 0.4rem 1.2rem;
 }
 .blad .flaske-tekst {
   font-weight: 700;

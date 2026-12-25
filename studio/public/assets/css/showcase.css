@@ -860,10 +860,7 @@
     width: auto;
   }
   .fv-tlf-skaerm .ark {
-    top: auto;
-    right: 0.75rem;
-    bottom: calc(var(--sab) + 0.75rem);
-    left: 0.75rem;
+    inset: auto 0.75rem calc(var(--sab) + 0.75rem);
     width: auto;
     transform: none;
   }
@@ -1085,8 +1082,8 @@
   }
 }
 @keyframes fv-kort {
-  from,
-  to {
+  0%,
+  100% {
     opacity: 0;
     transform: translateY(14px);
   }

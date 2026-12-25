@@ -1,7 +1,7 @@
-var themeMeta = document.querySelector('meta[name="theme-color"]');
-var lightColor = themeMeta ? themeMeta.content : '';
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const lightColor = themeMeta ? themeMeta.content : '';
 function followTheme() {
-  var dark = false;
+  let dark = false;
   try {
     dark = localStorage.getItem('bmo-mode') === 'dark';
   } catch (e) {}
@@ -24,10 +24,10 @@ if (location.pathname.indexOf('/kort') !== 0) {
   addEventListener('unhandledrejection', offerRetry);
 }
 function offerRetry(e) {
-  var line = document.querySelector('.tal');
-  var isScript = e.target === window || e.target.tagName === 'SCRIPT';
+  const line = document.querySelector('.tal');
+  const isScript = e.target === window || e.target.tagName === 'SCRIPT';
   if (!isScript || line.textContent !== 'Bager boller') return;
-  var button = document.createElement('button');
+  const button = document.createElement('button');
   button.type = 'button';
   button.className = 'ryd';
   button.textContent = 'Prøv igen';
@@ -39,9 +39,9 @@ function offerRetry(e) {
 }
 addEventListener('pagereveal', function (e) {
   if (!e.viewTransition) return;
-  var act = window.navigation && navigation.activation;
-  var entry = performance.getEntriesByType('navigation')[0];
-  var back =
+  const act = window.navigation && navigation.activation;
+  const entry = performance.getEntriesByType('navigation')[0];
+  const back =
     act && act.entry && act.from
       ? act.navigationType === 'traverse' && act.entry.index < act.from.index
       : !!entry && entry.type === 'back_forward';
@@ -50,7 +50,7 @@ addEventListener('pagereveal', function (e) {
     e.viewTransition.types.add('tilbage');
     return;
   }
-  var left = 0;
+  let left = 0;
   try {
     left = Number(sessionStorage.getItem('bmo-historie')) || 0;
   } catch (err) {}

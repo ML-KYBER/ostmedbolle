@@ -1,0 +1,49 @@
+# How the code is written
+
+The linters hold most of this. The rest is here.
+
+## Language
+
+- Code is in English: files, functions, variables, tests, commit messages.
+- Everything a visitor can see is in Danish: text, addresses, element ids, class names and the keys in the browser's storage. `/taarnet/` is a page a Dane can read aloud, and an id becomes part of an address.
+
+## Files
+
+- What is in `site/` is what the browser gets. There is no bundler, so an import path is a real address and a stack trace points at a real line.
+- One module, one job, named after what it does: `street/jump.js`, `sun/shade-tiles.js`.
+- At most 350 lines in a file, and 60 lines of its own in a function: the functions inside it are counted for themselves (`tools/lint/max-own-lines.js`). What the builders in `tools/` write is left alone.
+
+## Large pieces of interface
+
+A feature that grew is split along the same seams everywhere:
+
+1. **Parts.** The elements are looked up once, in one place.
+2. **Measures.** One module reads sizes and positions from the page and returns numbers.
+3. **Motion.** One module turns numbers into numbers. It knows nothing about elements and can be tested in Node.
+4. **View.** One module writes to the page.
+5. **Setup.** A short function creates the four and connects them.
+
+Reading and writing never alternate inside a frame, so the browser lays out the page once.
+
+## Scripts
+
+- `const` first, `let` when it changes. `===`, except `== null` for "missing".
+- Return early instead of nesting. A lookup table instead of a chain of `if`. No ternary inside a ternary.
+- Pages are built with `createElement` and `textContent`. The content policy refuses `innerHTML`, inline scripts and inline styles; a value goes into the page as a custom property.
+- Movement uses `transform` and `opacity`, and has a still version for `prefers-reduced-motion`.
+- A failure the visitor can do nothing about is caught where it happens, and the page goes on without that part.
+
+## Comments
+
+Names and small functions say what the code does. A comment says why, in one line, when the reason cannot be read from the code: a browser that behaves differently, a number that was measured, an order that must hold.
+
+## Checks
+
+```sh
+npm install
+npm run lint     # scripts, stylesheets, pages, formatting
+npm test         # logic and API, about a minute
+npm run test:browser -- map   # one area in real browsers
+```
+
+A change is done when the linters are quiet, the suites for the area are green and the page has been looked at on a phone and a computer, light and dark.

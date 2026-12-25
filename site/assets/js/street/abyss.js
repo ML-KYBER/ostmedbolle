@@ -179,7 +179,7 @@ export function setupAbyss({ section, walker, post, toSign, runIn, gate, back, o
     const timers = [];
     let flying = false;
     let there = false;
-    let motions = [];
+    const motions = [];
     const me = {};
     const finish = () => {
       if (trip !== me) return;

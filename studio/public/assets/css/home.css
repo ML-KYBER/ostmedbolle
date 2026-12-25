@@ -93,10 +93,7 @@ body[data-handling]::after {
     scroll-padding-bottom: 2rem;
   }
   :is(.ark, .ark-vaek) {
-    top: 50%;
-    right: auto;
-    bottom: auto;
-    left: 50%;
+    inset: 50% auto auto 50%;
     width: min(26rem, calc(100% - 3rem));
     transform: translate(-50%, -50%);
     animation-name: ark-midt;
