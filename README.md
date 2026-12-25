@@ -4,7 +4,12 @@ A town, a map and a small sea, all made out of 121 reviews of cheese buns.
 
 [Bolle med Ost](https://bollemedost.dk) eats its way through Denmark's bakeries and grades the bun, the butter and the cheese. This is a fan site that asks how far one list can carry. It is live on **[ostmedbolle.dk](https://ostmedbolle.dk)**.
 
-[![Bollebyen, the front page: a street of drawn houses with a small astronaut in front of them](docs/images/town.webp)](https://ostmedbolle.dk)
+<a href="https://ostmedbolle.dk">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/town.webp">
+    <img src="docs/images/town-walk.webp" alt="A walk through Bollebyen, the front page: a small astronaut passes the drawn houses by day and reaches the castle at night">
+  </picture>
+</a>
 
 |                                                                                                                                                                                                                                             |                                                                                                                                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

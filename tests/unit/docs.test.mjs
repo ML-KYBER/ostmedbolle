@@ -10,7 +10,8 @@ const FOLDERS = ['site', 'studio', 'tools', 'tests', 'docs', 'pitch'];
 // Made by a build or by the first request, or kept out of the repository on purpose.
 const NOT_THERE = /^(tools\/kort\/\.cache|studio\/dist|data)\//;
 
-const links = text => [...text.matchAll(/\]\((?!https?:|mailto:)([^)\s]+)\)/g)].map(([, to]) => to);
+const LINK = /(?:\]\(|\b(?:href|src|srcset)=")(?!https?:|mailto:)([^)"\s]+)/g;
+const links = text => [...text.matchAll(LINK)].map(([, to]) => to);
 const names = text => [...text.matchAll(/`([\w.-]+\/[\w./-]+)`/g)].map(([, name]) => name);
 const anchor = heading =>
   heading
