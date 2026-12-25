@@ -1,81 +1,77 @@
 import * as THREE from '../../assets/three/three.module.min.js';
 import { TOPPINGS } from '../bake/options.js';
-import { createReadout } from './readout.js';
-import { createTools } from './prop-tools.js';
+import { ORANGE } from '../stage/paints.js';
+import { colour } from '../stage/toon-kit.js';
 import { onTop } from './prop-parts.js';
+import { createReadout } from './readout.js';
 
-export const SHELF = { z: 1.08, step: 0.52, lift: 0.1 };
-const ORANGE = 0xff632c;
+const SHELF = { z: 1.08, step: 0.52, lift: 0.1 };
+const HIT_HEIGHT = 56;
+const MIDDLE = (TOPPINGS.length - 1) / 2;
 
-export const createShelf = (stage, space, ray, carrier) => {
-  const tools = createTools(stage);
+const xOf = index => (index - MIDDLE) * SHELF.step;
+
+const createRing = stage => {
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.19, 0.25, 32).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: ORANGE, depthTest: false }),
+    new THREE.MeshBasicMaterial({ color: colour(ORANGE), depthTest: false }),
   );
   ring.visible = false;
   ring.name = 'tool-ring';
-  onTop(stage, ring);
+  return onTop(stage, ring);
+};
+
+const createTag = (space, ray, carrier, topping, index) => {
+  const tag = createReadout(space, 'vare');
+  const inFront = index % 2 ? 0.66 : 0.36;
+  const spot = ray.spotOf(carrier, xOf(index), 0, SHELF.z + inFront);
+  tag.show(topping.label, spot.x, spot.y);
+  return tag;
+};
+
+export const createShelf = ({ stage, space, ray, items }) => {
+  const { carrier } = stage;
+  const ring = createRing(stage);
   carrier.add(ring);
-  const middle = (TOPPINGS.length - 1) / 2;
-  const spot = i => ({ x: (i - middle) * SHELF.step, z: SHELF.z });
-  tools.shelf.forEach((item, i) => {
-    item.position.set(spot(i).x, 0, spot(i).z);
+  items.forEach((item, i) => {
+    item.position.set(xOf(i), 0, SHELF.z);
     item.rotation.y = (i % 2 ? 0.2 : -0.15) * (i ? 1 : 0.3);
     carrier.add(item);
   });
-  for (const item of Object.values(tools.hand)) carrier.add(item);
-  const tags = TOPPINGS.map((topping, i) => {
-    const tag = createReadout(space, 'vare');
-    const at = ray.project(carrier, spot(i).x, 0, spot(i).z + (i % 2 ? 0.66 : 0.36));
-    const set = space.toSet(at.x, at.y);
-    tag.show(topping.label, set.x, set.y);
-    return tag;
-  });
-  let chosen = -1;
+  const tags = TOPPINGS.map((topping, i) => createTag(space, ray, carrier, topping, i));
 
-  const choose = index => {
-    chosen = index;
-    tools.shelf.forEach((item, i) => {
-      item.position.y = i === index ? SHELF.lift : 0;
-    });
-    ring.visible = index >= 0;
-    if (index >= 0) ring.position.set(spot(index).x, 0.02, spot(index).z);
-    stage.wake();
-  };
+  const screenX = index => ray.project(carrier, xOf(index), 0.15, SHELF.z).x;
 
   return {
-    tools,
-    spot,
-    choose,
     placeTags: () => tags.forEach(tag => tag.place()),
-    get chosen() {
-      return chosen;
-    },
-    hit: (point, bounds) => {
-      const wide = Math.abs(
-        ray.project(carrier, spot(1).x, 0.15, SHELF.z).x -
-          ray.project(carrier, spot(0).x, 0.15, SHELF.z).x,
-      );
-      let best = -1,
-        near = Infinity;
-      tools.shelf.forEach((_, i) => {
-        const at = ray.project(carrier, spot(i).x, 0.15, spot(i).z),
-          dx = Math.abs(at.x - point.x),
-          dy = Math.abs(at.y - point.y);
-        if (dx <= wide / 2 && dy < bounds.y && dx < near) {
-          near = dx;
-          best = i;
-        }
+    spot: index => ray.spotOf(carrier, xOf(index), 0.2, SHELF.z),
+    choose: index => {
+      items.forEach((item, i) => {
+        item.position.y = i === index ? SHELF.lift : 0;
       });
-      return best;
+      ring.visible = index >= 0;
+      if (index >= 0) ring.position.set(xOf(index), 0.02, SHELF.z);
+      stage.wake();
+    },
+    itemAt: point => {
+      const reach = Math.abs(screenX(1) - screenX(0)) / 2;
+      let nearest = -1;
+      let least = Infinity;
+      items.forEach((_, i) => {
+        const at = ray.project(carrier, xOf(i), 0.15, SHELF.z);
+        const dx = Math.abs(at.x - point.x);
+        const dy = Math.abs(at.y - point.y);
+        if (dx > reach || dy >= HIT_HEIGHT || dx >= least) return;
+        least = dx;
+        nearest = i;
+      });
+      return nearest;
     },
     dispose: () => {
       for (const tag of tags) tag.dispose();
       ring.removeFromParent();
       ring.geometry.dispose();
       ring.material.dispose();
-      tools.dispose();
     },
   };
 };

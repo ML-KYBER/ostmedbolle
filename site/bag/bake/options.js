@@ -34,6 +34,8 @@ export const TOPPINGS = [
   { id: 'syltetoej', label: 'Syltetøj' },
 ];
 
+export const MADE_ORDER = ['dough', 'proofed', 'baked', 'cut', 'buttered', 'cheesed', 'topped'];
+
 export const RANGES = {
   proof: { min: 0, max: 10, step: 1 },
   temp: { min: 150, max: 260, step: 5 },
@@ -54,8 +56,6 @@ export const DEFAULTS = {
 };
 
 export const pick = (list, index) => list[index] ?? list[0];
-
-export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export const proofText = hours => (hours === 1 ? '1 time' : `${hours} timer`);
 export const ovenText = (temp, minutes) => `${temp} °C i ${minutes} min.`;

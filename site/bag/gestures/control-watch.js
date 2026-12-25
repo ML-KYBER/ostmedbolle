@@ -1,20 +1,23 @@
 export const watchControls = (ctx, fields, onChange) => {
-  let last = fields.map(field => ctx.bake[field]);
-  const run = () => {
-    const now = fields.map(field => ctx.bake[field]);
-    if (now.every((value, i) => value === last[i])) return;
-    last = now;
-    onChange(ctx.bake);
+  const read = () => fields.map(field => ctx.bake[field]);
+  let last = read();
+
+  const check = () => {
+    const before = last;
+    last = read();
+    const changed = fields.filter((_, i) => last[i] !== before[i]);
+    if (changed.length) onChange(ctx.bake, changed);
   };
-  ctx.panel.addEventListener('click', run);
-  ctx.panel.addEventListener('input', run);
+  ctx.panel.addEventListener('click', check);
+  ctx.panel.addEventListener('input', check);
+
   return {
     remember: () => {
-      last = fields.map(field => ctx.bake[field]);
+      last = read();
     },
     off: () => {
-      ctx.panel.removeEventListener('click', run);
-      ctx.panel.removeEventListener('input', run);
+      ctx.panel.removeEventListener('click', check);
+      ctx.panel.removeEventListener('input', check);
     },
   };
 };

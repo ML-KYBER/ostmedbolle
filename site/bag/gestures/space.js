@@ -3,19 +3,11 @@ import { UNIT } from '../stage/set-plan.js';
 export const createSpace = stage => {
   const root = stage.three.renderer.domElement.parentElement;
   const toSet = (clientX, clientY) => {
-    const bounds = root.getBoundingClientRect(),
-      frame = stage.frame;
+    const bounds = root.getBoundingClientRect();
+    const frame = stage.frame;
     return {
       x: frame.x + (clientX - bounds.left) / frame.scale,
       y: frame.y + (clientY - bounds.top) / frame.scale,
-    };
-  };
-  const toClient = (x, y) => {
-    const bounds = root.getBoundingClientRect(),
-      frame = stage.frame;
-    return {
-      x: bounds.left + (x - frame.x) * frame.scale,
-      y: bounds.top + (y - frame.y) * frame.scale,
     };
   };
   const toRoot = (x, y) => {
@@ -25,7 +17,6 @@ export const createSpace = stage => {
   return {
     root,
     toSet,
-    toClient,
     toRoot,
     units: pixels => pixels / stage.frame.scale,
     pixels: units => units * stage.frame.scale,
@@ -47,8 +38,8 @@ export const grow = (zone, by) => ({
 });
 
 export const widen = (zone, least) => {
-  const wide = Math.max(zone.width, least),
-    tall = Math.max(zone.height, least);
+  const wide = Math.max(zone.width, least);
+  const tall = Math.max(zone.height, least);
   return {
     x: zone.x - (wide - zone.width) / 2,
     y: zone.y - (tall - zone.height) / 2,

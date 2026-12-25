@@ -1,12 +1,6 @@
 import * as THREE from '../../assets/three/three.module.min.js';
 import { LAYERS } from '../stage/toon-kit.js';
 
-export const IRON = [195, 200, 210];
-export const ORANGE = [255, 99, 44];
-export const CHINA = [255, 249, 238];
-export const BRASS = [226, 160, 72];
-export const WOOD = [214, 160, 96];
-
 export const solid = (stage, geometry, rgb, line = true) => {
   const mesh = new THREE.Mesh(geometry, stage.kit.toon(rgb));
   return line ? stage.kit.outline(mesh) : mesh;
@@ -39,13 +33,13 @@ export const along = geometry => {
 };
 
 export const smoothLine = (stage, mesh) => {
-  const source = mesh.geometry.clone(),
-    position = source.attributes.position,
-    box = new THREE.Box3().setFromBufferAttribute(position),
-    centre = box.getCenter(new THREE.Vector3()),
-    half = box.getSize(new THREE.Vector3()).multiplyScalar(0.5),
-    out = new THREE.Vector3(),
-    normals = new Float32Array(position.count * 3);
+  const source = mesh.geometry.clone();
+  const position = source.attributes.position;
+  const box = new THREE.Box3().setFromBufferAttribute(position);
+  const centre = box.getCenter(new THREE.Vector3());
+  const half = box.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+  const out = new THREE.Vector3();
+  const normals = new Float32Array(position.count * 3);
   for (let i = 0; i < position.count; i++) {
     out.fromBufferAttribute(position, i).sub(centre).divide(half).normalize();
     normals.set([out.x, out.y, out.z], i * 3);

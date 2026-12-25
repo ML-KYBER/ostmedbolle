@@ -1,6 +1,7 @@
-import { between, lerp, unit } from './kit.js';
+import { randomBetween } from '../../assets/js/core/utils.js';
+import { lerp, unit } from './kit.js';
 
-const DEFS = {
+const LOOPS = {
   proof: {
     every: 110,
     idle: 2600,
@@ -31,10 +32,10 @@ const DEFS = {
       }
       if (Math.random() < lerp(0.3, 0.85, state.dark))
         engine.hiss(
-          between(0.015, 0.045),
-          between(2600, 6500),
+          randomBetween(0.015, 0.045),
+          randomBetween(2600, 6500),
           1,
-          lerp(0.03, 0.13, state.dark) * between(0.5, 1),
+          lerp(0.03, 0.13, state.dark) * randomBetween(0.5, 1),
         );
     },
   },
@@ -48,8 +49,8 @@ const DEFS = {
       const fade = 1 - age / 1500;
       if (Math.random() < 0.8 * fade + 0.1)
         engine.hiss(
-          between(0.02, 0.06),
-          between(4200, 8200),
+          randomBetween(0.02, 0.06),
+          randomBetween(4200, 8200),
           1.4,
           0.1 * fade + 0.01,
           0,
@@ -66,14 +67,14 @@ const DEFS = {
     update: () => {},
     step: (engine, state, age) => {
       const fade = Math.sin((Math.min(1, age / 900) * Math.PI) / 1.1);
-      const hz = between(240, 420);
+      const hz = randomBetween(240, 420);
       engine.tone('sine', hz, hz * 0.62, 0.1, 0.08 * fade + 0.01);
       engine.hiss(0.09, 700, 0.7, 0.05 * fade + 0.005, 0, 'lowpass');
     },
   },
 };
 
-export const createLoops = awake => {
+export const createLoops = isAwake => {
   const running = new Map();
 
   const stop = name => {
@@ -86,18 +87,17 @@ export const createLoops = awake => {
   const stopAll = () => [...running.keys()].forEach(stop);
 
   const start = (engine, name, amount) => {
-    const def = DEFS[name];
-    if (!def || !engine || !awake()) return;
+    const { every, idle, life, start: begin, step } = LOOPS[name];
     stop(name);
     const state = { level: 0, base: unit(amount), heat: 0, dark: 0 };
-    def.start(state, amount);
+    begin(state, amount);
     const loop = { state, born: performance.now(), touched: performance.now(), count: 0 };
     loop.timer = setInterval(() => {
-      const now = performance.now(),
-        age = now - loop.born;
-      if (!awake() || age > def.life || now - loop.touched > def.idle) return stop(name);
-      def.step(engine, state, age, loop.count++);
-    }, def.every);
+      const now = performance.now();
+      const age = now - loop.born;
+      if (!isAwake() || age > life || now - loop.touched > idle) return stop(name);
+      step(engine, state, age, loop.count++);
+    }, every);
     running.set(name, loop);
   };
 
@@ -105,16 +105,8 @@ export const createLoops = awake => {
     const loop = running.get(name);
     if (!loop) return;
     loop.touched = performance.now();
-    DEFS[name].update(loop.state, amount);
+    LOOPS[name].update(loop.state, amount);
   };
 
-  return {
-    start,
-    update,
-    stop,
-    stopAll,
-    get active() {
-      return [...running.keys()];
-    },
-  };
+  return { start, update, stop, stopAll };
 };

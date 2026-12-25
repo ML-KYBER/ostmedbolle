@@ -29,19 +29,30 @@ export const REACTION_LINES = {
 };
 
 const BLACK_BANDS = ['svedet', 'braendt'];
+const THICKEST = 8;
+
+const ofTheOven = bake => {
+  const band = browningBand(browning(bake)).id;
+  if (band === 'raa') return 'raw';
+  return BLACK_BANDS.includes(band) ? 'black' : null;
+};
+
+const ofTheButter = bake => {
+  if (bake.butter === 0) return 'nobutter';
+  return bake.butter === 3 && bake.cut === 2 ? 'melted' : null;
+};
+
+const REACTIONS = {
+  haevning: {
+    after: ['proof'],
+    to: bake => (bake.proof > proofWindow(bake.dough)[1] ? 'sunken' : null),
+  },
+  ovn: { after: ['temp', 'minutes'], to: ofTheOven },
+  smoer: { after: ['butter'], to: ofTheButter },
+  ost: { after: ['thickness'], to: bake => (bake.thickness === THICKEST ? 'thick' : null) },
+};
 
 export const reactionFor = (stepId, bake, picked) => {
-  if (stepId === 'haevning' && picked.has('proof') && bake.proof > proofWindow(bake.dough)[1])
-    return 'sunken';
-  if (stepId === 'ovn' && (picked.has('temp') || picked.has('minutes'))) {
-    const band = browningBand(browning(bake)).id;
-    if (band === 'raa') return 'raw';
-    if (BLACK_BANDS.includes(band)) return 'black';
-  }
-  if (stepId === 'smoer' && picked.has('butter')) {
-    if (bake.butter === 0) return 'nobutter';
-    if (bake.butter === 3 && bake.cut === 2) return 'melted';
-  }
-  if (stepId === 'ost' && picked.has('thickness') && bake.thickness === 8) return 'thick';
-  return null;
+  const reaction = REACTIONS[stepId];
+  return reaction?.after.some(field => picked.has(field)) ? reaction.to(bake) : null;
 };

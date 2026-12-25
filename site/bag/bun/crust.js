@@ -1,11 +1,13 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { clamp } from '../../assets/js/core/utils.js';
 import {
   BUTTER_COLOUR,
   CREAM_COLOUR,
   MELTED_COLOUR,
   crumbColour,
-  skinColour,
+  mixRgb,
   shade,
+  skinColour,
 } from './colours.js';
 import { colour } from '../stage/toon-kit.js';
 
@@ -54,13 +56,15 @@ const BAKED_FLOUR = { hvede: 0.12, fuldkorn: 0, surdej: 0.56, brioche: 0 };
 const SPECK = { hvede: 0, fuldkorn: 1, surdej: 0, brioche: 0 };
 const GLOSS = { hvede: 0.35, fuldkorn: 0, surdej: 0, brioche: 1 };
 
-const mixRgb = (from, to, t) => from.map((value, i) => value + (to[i] - value) * t);
-const clamp01 = value => Math.min(1, Math.max(0, value));
+const EMBER = [255, 138, 61];
+const TOASTED = [214, 150, 72];
 
-export const createCrust = kit => {
+const share = value => clamp(value, 0, 1);
+
+const createUniforms = () => {
   const value = initial => ({ value: initial });
   const tone = () => value(new THREE.Color());
-  const uniforms = {
+  return {
     uCrust: tone(),
     uFoot: tone(),
     uCap: tone(),
@@ -86,46 +90,67 @@ export const createCrust = kit => {
     uTopButter: value(0),
     uTopMelt: value(0),
   };
-  const material = kit.marked(uniforms, PARS, BODY, 'bun-crust');
-  const set = (name, rgb) => colour(rgb, uniforms[name].value);
+};
 
-  const paint = ({ doughId, amount, baked, toast, butterId, whole, buttered }) => {
-    const done = amount * baked,
-      skin = skinColour(done, doughId),
-      scorch = clamp01((done - 1.5) / 0.6),
-      golden = clamp01((done - 0.6) / 0.4) * clamp01((2 - done) / 0.4);
-    set('uCrust', skin);
-    set('uFoot', skinColour(done * 0.5, doughId));
-    set('uCap', mixRgb(skin, skinColour(done * 1.3 + 0.25, doughId), baked));
-    set('uFlourColour', mixRgb(CREAM_COLOUR, skin, clamp01(done / 2.6) * 0.8));
-    set('uSlashColour', mixRgb(shade(skin, 0.86), skinColour(done * 0.35, doughId), baked));
-    set('uSpeckColour', mixRgb(shade(skin, 0.7), [255, 138, 61], clamp01((done - 2.2) / 0.3)));
-    set('uShine', mixRgb(skin, [255, 249, 238], 0.72));
-    set('uCrumb', crumbColour(doughId, false, done));
-    set('uHole', shade(crumbColour(doughId, false, done), 0.84));
+export const createCrust = kit => {
+  const uniforms = createUniforms();
+  const material = kit.marked(uniforms, PARS, BODY, 'bun-crust');
+  const setColour = (name, rgb) => colour(rgb, uniforms[name].value);
+
+  const paintSkin = (doughId, done, baked) => {
+    const skin = skinColour(done, doughId);
+    setColour('uCrust', skin);
+    setColour('uFoot', skinColour(done * 0.5, doughId));
+    setColour('uCap', mixRgb(skin, skinColour(done * 1.3 + 0.25, doughId), baked));
+    setColour('uFlourColour', mixRgb(CREAM_COLOUR, skin, share(done / 2.6) * 0.8));
+    setColour('uSlashColour', mixRgb(shade(skin, 0.86), skinColour(done * 0.35, doughId), baked));
+    setColour('uSpeckColour', mixRgb(shade(skin, 0.7), EMBER, share((done - 2.2) / 0.3)));
+    setColour('uShine', mixRgb(skin, CREAM_COLOUR, 0.72));
+  };
+
+  const paintCrumb = (doughId, done) => {
+    const crumb = crumbColour(doughId, false, done);
     const toasted = mixRgb(
-      mixRgb(crumbColour(doughId, false, 0), [214, 150, 72], 0.62),
+      mixRgb(crumbColour(doughId, false, 0), TOASTED, 0.62),
       crumbColour(doughId, true, done),
-      clamp01((done - 1.7) / 0.8),
+      share((done - 1.7) / 0.8),
     );
-    set('uToastColour', toasted);
-    set('uToastDark', shade(toasted, 0.8));
-    set('uButterColour', BUTTER_COLOUR);
-    set('uMeltColour', MELTED_COLOUR);
+    setColour('uCrumb', crumb);
+    setColour('uHole', shade(crumb, 0.84));
+    setColour('uToastColour', toasted);
+    setColour('uToastDark', shade(toasted, 0.8));
+    setColour('uButterColour', BUTTER_COLOUR);
+    setColour('uMeltColour', MELTED_COLOUR);
+  };
+
+  const markSkin = (doughId, done, baked) => {
+    const scorch = share((done - 1.5) / 0.6);
+    const golden = share((done - 0.6) / 0.4) * share((2 - done) / 0.4);
+    const eggWash = doughId === 'brioche' ? 0.7 * (1 - baked) : 0;
     uniforms.uFootEdge.value = -0.62 + 0.42 * baked;
     uniforms.uCapEdge.value = 1.4 - 0.62 * scorch;
     uniforms.uFlour.value = FLOUR[doughId] + (BAKED_FLOUR[doughId] - FLOUR[doughId]) * baked;
     uniforms.uSlash.value = doughId === 'surdej' ? 1 : 0;
-    uniforms.uSpeck.value = Math.max(SPECK[doughId], clamp01((done - 1.7) / 0.4));
-    uniforms.uGloss.value =
-      GLOSS[doughId] * Math.max(golden, doughId === 'brioche' ? 0.7 * (1 - baked) : 0);
-    uniforms.uToast.value = toast;
-    const thin = butterId === 'tyndt' ? buttered : 0,
-      melted = butterId === 'smeltet' ? buttered : 0;
+    uniforms.uSpeck.value = Math.max(SPECK[doughId], share((done - 1.7) / 0.4));
+    uniforms.uGloss.value = GLOSS[doughId] * Math.max(golden, eggWash);
+  };
+
+  const spreadButter = (butterId, whole, buttered) => {
+    const thin = butterId === 'tyndt' ? buttered : 0;
+    const melted = butterId === 'smeltet' ? buttered : 0;
     uniforms.uButter.value = whole ? 0 : thin;
     uniforms.uMelt.value = whole ? 0 : melted;
     uniforms.uTopButter.value = whole ? thin : 0;
     uniforms.uTopMelt.value = whole ? melted : 0;
+  };
+
+  const paint = ({ doughId, amount, baked, toast, butterId, whole, buttered }) => {
+    const done = amount * baked;
+    paintSkin(doughId, done, baked);
+    paintCrumb(doughId, done);
+    markSkin(doughId, done, baked);
+    uniforms.uToast.value = toast;
+    spreadButter(butterId, whole, buttered);
   };
 
   return { material, paint };

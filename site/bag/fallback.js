@@ -6,9 +6,7 @@ const noop = () => {};
 export const createBlank = () => ({
   show: noop,
   view: () => Promise.resolve(),
-  set: { dawn: noop, heat: noop, pan: noop },
-  wake: noop,
-  line: noop,
+  set: { dawn: noop },
   dispose: noop,
 });
 
@@ -21,9 +19,7 @@ export const createDrawn = async scene => {
   return {
     show: (bake, made) => bun.update(drawnParams(bake, made)),
     view: () => Promise.resolve(),
-    set: { dawn: noop, heat: noop, pan: noop },
-    wake: noop,
-    line: noop,
+    set: { dawn: noop },
     dispose: () => host.remove(),
   };
 };

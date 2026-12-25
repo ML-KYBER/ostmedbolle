@@ -171,9 +171,6 @@ main.spil {
   margin-left: auto;
 }
 
-.bageri {
-  background: #c99a6a;
-}
 [data-lage='svg'] .scene {
   display: grid;
   place-items: center;

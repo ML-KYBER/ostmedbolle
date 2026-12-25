@@ -1,7 +1,14 @@
-import { BUTTERS, CHEESES, CUTS, DOUGHS, TOPPINGS, proofText, ovenText } from './bake/options.js';
+import {
+  BUTTERS,
+  CHEESES,
+  CUTS,
+  DOUGHS,
+  MADE_ORDER,
+  TOPPINGS,
+  ovenText,
+  proofText,
+} from './bake/options.js';
 import { browning } from './bake/rules.js';
-
-export const MADE_ORDER = ['dough', 'proofed', 'baked', 'cut', 'buttered', 'cheesed', 'topped'];
 
 const lower = option => option.label.toLowerCase();
 

@@ -11,3 +11,11 @@ export const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export const frames = () =>
   new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+export const loadImage = source =>
+  new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('image'));
+    image.src = source;
+  });

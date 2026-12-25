@@ -1,5 +1,5 @@
-export const between = (low, high) => low + Math.random() * (high - low);
+import { clamp } from '../../assets/js/core/utils.js';
 
-export const unit = value => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
+export const unit = value => (Number.isFinite(value) ? clamp(value, 0, 1) : 0);
 
 export const lerp = (from, to, amount) => from + (to - from) * unit(amount);

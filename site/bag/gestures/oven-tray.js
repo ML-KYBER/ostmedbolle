@@ -1,17 +1,17 @@
-import { smooth } from './motion.js';
+import { clamp } from '../../assets/js/core/utils.js';
 
-export const createTray = (stage, depth) => {
-  const { THREE } = stage.three,
-    mesh = stage.anchors.tray.getObjectByName('tray-mesh'),
-    bun = stage.bun,
-    shift = new THREE.Vector3(0, -depth, 0).applyAxisAngle(
-      new THREE.Vector3(1, 0, 0),
-      -stage.anchors.tray.rotation.x,
-    );
+export const createTray = (stage, motion, depth) => {
+  const { THREE } = stage.three;
+  const { bun, anchors } = stage;
+  const mesh = anchors.tray.getObjectByName('tray-mesh');
+  const shift = new THREE.Vector3(0, -depth, 0).applyAxisAngle(
+    new THREE.Vector3(1, 0, 0),
+    -anchors.tray.rotation.x,
+  );
   let out = 1;
 
   const set = amount => {
-    out = Math.min(1, Math.max(0, amount));
+    out = clamp(amount, 0, 1);
     mesh.position.copy(shift).multiplyScalar(out);
     bun.position.copy(shift).multiplyScalar(out);
   };
@@ -21,12 +21,13 @@ export const createTray = (stage, depth) => {
     get out() {
       return out;
     },
-    shift,
+    glideTo: (target, seconds, done) => {
+      const from = out;
+      return motion.tween(seconds, part => set(from + (target - from) * part), { done });
+    },
     restore: () => {
       mesh.position.set(0, 0, 0);
       bun.position.set(0, 0, 0);
     },
-    glide: (motion, from, to, seconds, done) =>
-      motion.tween(seconds, part => set(from + (to - from) * part), { ease: smooth, done }),
   };
 };

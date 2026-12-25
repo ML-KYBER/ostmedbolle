@@ -1,9 +1,7 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { CHINA, IRON, ORANGE } from './paints.js';
 import { LAYERS } from './toon-kit.js';
 
-const IRON = [195, 200, 210];
-const CHINA = [255, 249, 238];
-const ORANGE = [255, 99, 44];
 const TRAY = { width: 1.58, depth: 0.86, height: 0.035 };
 const PLATE = { radius: 0.9, height: 0.07, well: 0.03 };
 
@@ -39,8 +37,6 @@ export const createProps = (kit, anchors) => {
   kit.track(trayGeometry, plateGeometry, bandGeometry);
 
   return {
-    tray,
-    plate,
     lift: { tray: TRAY.height, plate: PLATE.well },
     dispose: () => {
       tray.removeFromParent();

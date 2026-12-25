@@ -1,19 +1,11 @@
-import { wornHat } from '../../assets/js/kiosk/hats.js';
 import { drawnParams } from '../describe.js';
+import { loadImage } from '../dom.js';
 import { HEIGHT, WIDTH, drawBase, drawCard, fontsReady, toBlob } from './share-card.js';
 import { PICTURE } from '../stage/set-plan.js';
 
 const SVG_BUN_AT = { x: -270, y: 676, width: 240 };
 const VIEW = { x: -40, y: -60, width: 380, height: 360 };
 const FLOOR_SHARE = (220 - VIEW.y) / VIEW.height;
-
-const loadImage = source =>
-  new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error('picture part'));
-    image.src = source;
-  });
 
 const dataUrl = node => {
   const copy = node.cloneNode(true);
@@ -36,7 +28,7 @@ const dataUrl = node => {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`;
 };
 
-const drawnScene = async (bake, made) => {
+const drawnScene = async bake => {
   const [{ createSet }, { createPeople }, { createSvgBun }] = await Promise.all([
     import('../stage/set.js'),
     import('../stage/people.js'),
@@ -44,19 +36,19 @@ const drawnScene = async (bake, made) => {
   ]);
   const host = document.createElement('div');
   const set = createSet(host);
-  createPeople(host).apprentice(wornHat(), 'hold');
+  createPeople(host).apprentice('hold');
   set.dawn(1);
   const [behind, before] = await set.raster(PICTURE.frame, WIDTH, HEIGHT);
   const holder = document.createElement('div');
   const bun = createSvgBun(holder);
-  bun.update(drawnParams(bake, made));
+  bun.update(drawnParams(bake, 'topped'));
   const art = await loadImage(dataUrl(holder.firstElementChild));
   set.dispose();
-  const scale = WIDTH / PICTURE.frame.width,
-    width = SVG_BUN_AT.width * scale,
-    x = (SVG_BUN_AT.x - PICTURE.frame.x) * scale - width / 2,
-    height = (width * VIEW.height) / VIEW.width,
-    y = (SVG_BUN_AT.y - PICTURE.frame.y) * scale - height * FLOOR_SHARE;
+  const scale = WIDTH / PICTURE.frame.width;
+  const width = SVG_BUN_AT.width * scale;
+  const x = (SVG_BUN_AT.x - PICTURE.frame.x) * scale - width / 2;
+  const height = (width * VIEW.height) / VIEW.width;
+  const y = (SVG_BUN_AT.y - PICTURE.frame.y) * scale - height * FLOOR_SHARE;
   const sheet = document.createElement('canvas');
   sheet.width = WIDTH;
   sheet.height = HEIGHT;
@@ -72,9 +64,9 @@ export const makeSharePicture = async ({ stage, bake, scores }) => {
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
-  const g = canvas.getContext('2d');
-  const base = stage ? await stage.picture() : await drawnScene(bake, 'topped');
-  drawBase(g, base);
-  drawCard(g, scores);
+  const pen = canvas.getContext('2d');
+  const base = stage ? await stage.picture() : await drawnScene(bake);
+  drawBase(pen, base);
+  drawCard(pen, scores);
   return toBlob(canvas);
 };

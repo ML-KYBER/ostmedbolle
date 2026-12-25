@@ -1,6 +1,7 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { FAR, NEAR, RULER, SLAB, TIP_REST, X0, MM } from './ost-layout.js';
-import { IRON, ORANGE, along, dispose, flat, onTop, smoothLine, solid } from './prop-parts.js';
+import { FAR, NEAR, RULER, SLAB, TIP_REST, X0, MM } from './cheese-layout.js';
+import { IRON, ORANGE } from '../stage/paints.js';
+import { along, dispose, flat, onTop, smoothLine, solid } from './prop-parts.js';
 
 const BLADE = 0.3;
 const HANDLE = 0.22;
@@ -8,9 +9,9 @@ const INK = [43, 29, 20];
 const PAPER = [250, 230, 172];
 
 const rulerTexture = () => {
-  const width = 700,
-    height = 90,
-    canvas = document.createElement('canvas');
+  const width = 700;
+  const height = 90;
+  const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const pen = canvas.getContext('2d');
@@ -73,8 +74,8 @@ export const createSlicer = stage => {
   onTop(stage, group);
 
   const place = (mm, pull) => {
-    const x = X0 + mm * MM,
-      tip = TIP_REST - pull;
+    const x = X0 + mm * MM;
+    const tip = TIP_REST - pull;
     tool.position.set(x, 0.09 + pull * 0.2, tip);
     guide.position.x = x;
     gap.position.x = x;
@@ -87,7 +88,6 @@ export const createSlicer = stage => {
 
   return {
     group,
-    tool,
     place,
     handleAt: pull => ({ z: TIP_REST - pull + BLADE + HANDLE * 0.6, y: 0.1 }),
     dispose: () => {

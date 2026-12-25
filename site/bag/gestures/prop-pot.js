@@ -1,6 +1,7 @@
 import * as THREE from '../../assets/three/three.module.min.js';
 import { MELTED_COLOUR } from '../bun/colours.js';
-import { BRASS, ORANGE, along, dispose, onTop, solid } from './prop-parts.js';
+import { BRASS, ORANGE } from '../stage/paints.js';
+import { along, dispose, onTop, solid } from './prop-parts.js';
 
 const RADIUS = 0.21;
 const HEIGHT = 0.24;

@@ -1,15 +1,15 @@
 import * as THREE from '../../assets/three/three.module.min.js';
 
 export const INK = 0x2b1d14;
-export const BANDS = [0.5, 0.5, 0.8, 1];
-export const LIGHT = {
+const BANDS = [0.5, 0.5, 0.8, 1];
+const LIGHT = {
   direction: [-0.55, 0.8, 0.62],
   key: 0.64,
   fill: 0.36,
   sky: 0xfff3dc,
   ground: 0xffc9a0,
 };
-export const SHADOW = { opacity: 0.2, right: 0.14, down: 0.12 };
+const SHADOW = { opacity: 0.2, right: 0.14, down: 0.12 };
 
 const HULL_VERTEX = `
 uniform float thickness;
@@ -87,9 +87,7 @@ export const createKit = () => {
   });
   const disc = new THREE.CircleGeometry(1, 32);
   disc.rotateX(-Math.PI / 2);
-  const hulls = [];
   const owned = [];
-  let lineOn = true;
 
   const own = item => {
     owned.push(item);
@@ -134,10 +132,8 @@ export const createKit = () => {
       : new THREE.Mesh(mesh.geometry, hullMaterial);
     if (mesh.isInstancedMesh) hull.instanceMatrix = mesh.instanceMatrix;
     hull.frustumCulled = false;
-    hull.visible = lineOn;
     hull.userData.hull = true;
     mesh.add(hull);
-    hulls.push(hull);
     return mesh;
   };
 
@@ -189,13 +185,6 @@ export const createKit = () => {
     lights,
     thickness,
     track: (...items) => items.forEach(own),
-    line: on => {
-      lineOn = on;
-      for (const hull of hulls) hull.visible = on;
-    },
-    get lineOn() {
-      return lineOn;
-    },
     dispose: () => {
       for (const item of [...owned]) item.dispose();
     },

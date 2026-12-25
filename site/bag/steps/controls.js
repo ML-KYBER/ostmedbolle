@@ -10,7 +10,7 @@ export const chips = (ctx, { field, label, options }) => {
     chip.dataset.field = field;
     chip.dataset.value = String(index);
     chip.addEventListener('click', () => {
-      ctx.cue?.('chip', index / Math.max(1, options.length - 1));
+      ctx.cue('chip', index / Math.max(1, options.length - 1));
       ctx.set({ [field]: index });
       ctx.done();
     });
@@ -41,7 +41,7 @@ export const slider = (ctx, { field, label, range, format }) => {
   input.step = range.step;
   input.dataset.field = field;
   input.addEventListener('input', () => {
-    ctx.cue?.('slide', (Number(input.value) - range.min) / (range.max - range.min));
+    ctx.cue('slide', (Number(input.value) - range.min) / (range.max - range.min));
     ctx.set({ [field]: Number(input.value) });
   });
   output.setAttribute('aria-hidden', 'true');

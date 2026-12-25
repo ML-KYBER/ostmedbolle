@@ -1,6 +1,6 @@
+import { seededRandom } from '../../assets/js/core/random.js';
 import { DOUGHS } from '../bake/options.js';
-import { skinColour } from '../bun/colours.js';
-import { seededRandom } from '../bun/shape.js';
+import { css, skinColour } from '../bun/colours.js';
 import { LAYERS } from '../stage/toon-kit.js';
 
 export const GAP = 0.95;
@@ -29,17 +29,15 @@ const PAINT = {
   },
 };
 
-const css = (rgb, alpha = 1) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
-
 const paint = (THREE, id, seed) => {
-  const random = seededRandom(seed),
-    canvas = document.createElement('canvas');
+  const random = seededRandom(seed);
+  const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
-  const pen = canvas.getContext('2d'),
-    spec = PAINT[id];
-  const raw = skinColour(0, id),
-    base = spec.base.map((value, i) => Math.round((value + raw[i]) / 2));
+  const pen = canvas.getContext('2d');
+  const spec = PAINT[id];
+  const raw = skinColour(0, id);
+  const base = spec.base.map((value, i) => Math.round((value + raw[i]) / 2));
   pen.fillStyle = css(base);
   pen.fillRect(0, 0, WIDTH, HEIGHT);
   const blob = (x, y, w, h, tilt) => {
@@ -81,19 +79,19 @@ const paint = (THREE, id, seed) => {
 };
 
 export const createDoughBalls = stage => {
-  const { THREE } = stage.three,
-    kit = stage.kit,
-    group = new THREE.Group(),
-    geometry = new THREE.SphereGeometry(1, 32, 20),
-    textures = [];
+  const { THREE } = stage.three;
+  const kit = stage.kit;
+  const group = new THREE.Group();
+  const geometry = new THREE.SphereGeometry(1, 32, 20);
+  const textures = [];
   group.name = 'dough-balls';
   group.visible = false;
   kit.track(geometry);
   const balls = DOUGHS.map((dough, index) => {
     const texture = paint(THREE, dough.id, 40 + index * 17);
     textures.push(texture);
-    const holder = new THREE.Group(),
-      body = kit.outline(new THREE.Mesh(geometry, kit.toon(null, { map: texture })));
+    const holder = new THREE.Group();
+    const body = kit.outline(new THREE.Mesh(geometry, kit.toon(null, { map: texture })));
     body.scale.set(RADIUS, RADIUS * SQUASH, RADIUS);
     body.position.y = RADIUS * SQUASH * 0.92;
     body.rotation.y = 0.9 - index * 0.5;
@@ -108,8 +106,8 @@ export const createDoughBalls = stage => {
 
   const layout = position => {
     balls.forEach((holder, index) => {
-      const gap = index - position,
-        far = Math.abs(gap);
+      const gap = index - position;
+      const far = Math.abs(gap);
       holder.visible = far < 2.3;
       const scale = 1 - (1 - FAR_SCALE) * Math.min(1, far);
       holder.position.set(gap * GAP, 0, far > 1 ? -0.02 * far : 0);
@@ -120,8 +118,8 @@ export const createDoughBalls = stage => {
 
   return {
     group,
+    count: balls.length,
     layout,
-    balls,
     dispose: () => {
       group.removeFromParent();
       geometry.dispose();

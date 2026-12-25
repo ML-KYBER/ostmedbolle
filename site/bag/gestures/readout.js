@@ -15,20 +15,14 @@ export const createReadout = (space, name) => {
 
   return {
     show: (text, x, y) => {
-      if (x !== undefined) spot = { x, y };
+      spot = { x, y };
       node.textContent = text;
       node.hidden = false;
       place();
     },
-    text: text => {
-      node.textContent = text;
-    },
     place,
     hide: () => {
       node.hidden = true;
-    },
-    get shown() {
-      return !node.hidden;
     },
     dispose: () => node.remove(),
   };

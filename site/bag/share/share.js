@@ -4,7 +4,7 @@ import { encodeSeed } from '../bake/seed.js';
 const TITLE = 'Bollesimulatoren';
 const FILE = 'bollesimulatoren.png';
 
-export const shareUrl = bake => `${location.origin}${location.pathname}#${encodeSeed(bake)}`;
+const shareUrl = bake => `${location.origin}${location.pathname}#${encodeSeed(bake)}`;
 
 const withFile = async (blob, text) => {
   const file = new File([blob], FILE, { type: 'image/png' });

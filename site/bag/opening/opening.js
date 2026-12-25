@@ -7,16 +7,16 @@ import { keepRoomForBox } from './opening-room.js';
 import { renderOrderName } from '../order.js';
 import { storedBake } from '../store.js';
 
-export const OPENING_LINE =
+const OPENING_LINE =
   'Klokken er fem. Anmelderne kommer klokken syv. Bag den bolle, du selv ville give seks.';
 
 const HAT_DELAY_MS = 1500;
 
 export const createOpening = ({ refs, display, people, flow, order }) => {
-  let run = 0,
-    pending = null,
-    hatTimer = 0,
-    resumable = null;
+  let run = 0;
+  let pending = null;
+  let hatTimer = 0;
+  let resumable = null;
 
   const showOrder = async () => {
     const today = await order;
@@ -41,7 +41,7 @@ export const createOpening = ({ refs, display, people, flow, order }) => {
     const saved = storedBake();
     display.view('table', { instant: true });
     people?.baker('point');
-    people?.apprentice(wornHat(), 'idle');
+    people?.apprentice('idle');
     refs.bestillingAaben.replaceChildren();
     showOrder();
     pending = openDialogue({

@@ -1,7 +1,9 @@
 import * as THREE from '../../assets/three/three.module.min.js';
 import { colour } from '../stage/toon-kit.js';
+import { FLOUR_COLOUR, SMOKE_COLOUR, STEAM_COLOUR } from './colours.js';
 
 const FAR = -999;
+const TINY = 0.0001;
 const STEAM_WINDOW = 1.2;
 const STEAM_PAUSE = 3.6;
 const WISP_GAP = 0.32;
@@ -18,29 +20,48 @@ const wispGeometry = () => {
   return geometry;
 };
 
-export const createPuffs = (
+const placeWisp = (dummy, puff) => {
+  const share = puff.age / puff.life;
+  const isAlive = share < 1;
+  const fade = isAlive ? 1 - Math.max(0, (share - 0.45) / 0.55) : 0;
+  const height = puff.size * 8.5 * Math.min(1, share / 0.4);
+  dummy.position.set(
+    puff.x + Math.sin(puff.age * 1.8 + puff.drift) * 0.04,
+    isAlive ? puff.y + puff.age * puff.rise * 0.3 : FAR,
+    puff.z,
+  );
+  dummy.rotation.z = Math.sin(puff.age * 1.6 + puff.drift) * 0.16;
+  dummy.scale.set(Math.max(TINY, height * 0.13 * fade), Math.max(TINY, height), 1);
+};
+
+const placeBall = (dummy, puff) => {
+  const share = puff.age / puff.life;
+  const isAlive = share < 1;
+  const swell = isAlive
+    ? Math.min(1, share / 0.25) * (1 - Math.max(0, (share - 0.55) / 0.45) ** 2)
+    : 0;
+  dummy.position.set(
+    puff.x + puff.vx * puff.age + Math.sin(puff.age * 2.2 + puff.drift) * 0.07,
+    isAlive ? puff.y + puff.age * puff.rise : FAR,
+    puff.z + puff.vz * puff.age,
+  );
+  dummy.scale.setScalar(Math.max(TINY, puff.size * swell));
+};
+
+const createPuffs = ({
   kit,
-  rgb,
-  {
-    count = 7,
-    lined = true,
-    wisps = !lined,
-    opacity = wisps ? 0.78 : 0.5,
-    emitFor = wisps ? STEAM_WINDOW : Infinity,
-  } = {},
-) => {
-  const geometry = wisps ? wispGeometry() : new THREE.SphereGeometry(1, 12, 8);
-  const material = wisps
-    ? new THREE.MeshBasicMaterial({
-        color: colour(rgb),
-        transparent: true,
-        opacity,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-      })
-    : kit.toon(rgb, lined ? {} : { transparent: true, opacity, depthWrite: false });
+  name,
+  geometry,
+  material,
+  count,
+  lined = false,
+  place,
+  rise,
+  lifeOf,
+}) => {
   const mesh = new THREE.InstancedMesh(geometry, material, count);
   if (lined) kit.outline(mesh);
+  mesh.name = name;
   mesh.frustumCulled = false;
   kit.track(geometry, material);
   const puffs = Array.from({ length: count }, () => ({
@@ -56,35 +77,11 @@ export const createPuffs = (
     rise: 0.34,
   }));
   const dummy = new THREE.Object3D();
-  let next = 0,
-    live = 0,
-    burst = -STEAM_PAUSE,
-    lastEmit = -STEAM_PAUSE;
+  let next = 0;
 
   const write = () => {
     puffs.forEach((puff, i) => {
-      const t = puff.age / puff.life,
-        alive = t < 1;
-      if (wisps) {
-        const grow = Math.min(1, t / 0.4),
-          fade = alive ? 1 - Math.max(0, (t - 0.45) / 0.55) : 0,
-          height = puff.size * 8.5 * grow;
-        dummy.position.set(
-          puff.x + Math.sin(puff.age * 1.8 + puff.drift) * 0.04,
-          alive ? puff.y + puff.age * puff.rise * 0.3 : FAR,
-          puff.z,
-        );
-        dummy.rotation.z = Math.sin(puff.age * 1.6 + puff.drift) * 0.16;
-        dummy.scale.set(Math.max(0.0001, height * 0.13 * fade), Math.max(0.0001, height), 1);
-      } else {
-        const swell = alive ? Math.min(1, t / 0.25) * (1 - Math.max(0, (t - 0.55) / 0.45) ** 2) : 0;
-        dummy.position.set(
-          puff.x + puff.vx * puff.age + Math.sin(puff.age * 2.2 + puff.drift) * 0.07,
-          alive ? puff.y + puff.age * puff.rise : FAR,
-          puff.z + puff.vz * puff.age,
-        );
-        dummy.scale.setScalar(Math.max(0.0001, puff.size * swell));
-      }
+      place(dummy, puff);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     });
@@ -94,32 +91,13 @@ export const createPuffs = (
 
   return {
     mesh,
-    emit: (x, y, z, size = 0.1, { vx = 0, vz = 0, rise = lined ? 0.34 : 0.5, life = 0 } = {}) => {
-      const now = performance.now() / 1000;
-      if (emitFor !== Infinity) {
-        if (now - burst > STEAM_PAUSE) burst = now;
-        if (now - burst > emitFor) return;
-      }
-      if (wisps) {
-        if (now - lastEmit < WISP_GAP) return;
-        lastEmit = now;
-      }
-      Object.assign(puffs[next], {
-        age: 0,
-        life: life || (wisps ? 1.9 + (next % 3) * 0.15 : lined ? 1.5 + (next % 3) * 0.25 : 0.9),
-        x,
-        y,
-        z,
-        drift: next * 1.9,
-        size,
-        vx,
-        vz,
-        rise,
-      });
+    emit: (x, y, z, size, { vx = 0, vz = 0 } = {}) => {
+      const life = lifeOf(next % 3);
+      Object.assign(puffs[next], { age: 0, life, x, y, z, drift: next * 1.9, size, vx, vz, rise });
       next = (next + 1) % count;
     },
     step: dt => {
-      live = 0;
+      let live = 0;
       for (const puff of puffs)
         if (puff.age < puff.life) {
           puff.age += dt;
@@ -141,3 +119,59 @@ export const createPuffs = (
     },
   };
 };
+
+export const createSteam = (kit, count = 7) => {
+  const puffs = createPuffs({
+    kit,
+    name: 'steam',
+    geometry: wispGeometry(),
+    material: new THREE.MeshBasicMaterial({
+      color: colour(STEAM_COLOUR),
+      transparent: true,
+      opacity: 0.78,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
+    count,
+    place: placeWisp,
+    rise: 0.5,
+    lifeOf: kind => 1.9 + kind * 0.15,
+  });
+  let burst = -STEAM_PAUSE;
+  let lastEmit = -STEAM_PAUSE;
+
+  const emit = (...puff) => {
+    const now = performance.now() / 1000;
+    if (now - burst > STEAM_PAUSE) burst = now;
+    if (now - burst > STEAM_WINDOW || now - lastEmit < WISP_GAP) return;
+    lastEmit = now;
+    puffs.emit(...puff);
+  };
+
+  return { ...puffs, emit };
+};
+
+export const createSmoke = kit =>
+  createPuffs({
+    kit,
+    name: 'smoke',
+    geometry: new THREE.SphereGeometry(1, 12, 8),
+    material: kit.toon(SMOKE_COLOUR),
+    count: 7,
+    lined: true,
+    place: placeBall,
+    rise: 0.34,
+    lifeOf: kind => 1.5 + kind * 0.25,
+  });
+
+export const createFlour = kit =>
+  createPuffs({
+    kit,
+    name: 'flour',
+    geometry: new THREE.SphereGeometry(1, 12, 8),
+    material: kit.toon(FLOUR_COLOUR, { transparent: true, opacity: 0.8, depthWrite: false }),
+    count: 10,
+    place: placeBall,
+    rise: 0.2,
+    lifeOf: () => 0.85,
+  });

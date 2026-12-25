@@ -1,63 +1,73 @@
+export const TAP_PX = 12;
+const TAP_MS = 500;
+
+export const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+export const pointOf = event => ({ x: event.clientX, y: event.clientY });
+
+export const isQuick = (event, start) => event.timeStamp - start.time < TAP_MS;
+
+export const isTap = (event, start) => gap(pointOf(event), start) < TAP_PX && isQuick(event, start);
+
 export const watchPointer = (root, handlers) => {
   let active = null;
 
-  const finish = (event, name) => {
+  const letGo = id => {
+    try {
+      root.releasePointerCapture(id);
+    } catch {}
+  };
+
+  const finish = (name, event) => {
     if (!active) return;
-    const held = active;
+    const start = active;
     active = null;
-    try {
-      root.releasePointerCapture(held.id);
-    } catch {}
-    handlers[name]?.(event, held);
+    letGo(start.id);
+    handlers[name](event, start);
   };
 
-  const down = event => {
-    if (active || (event.pointerType === 'mouse' && event.button !== 0)) return;
-    const taken = handlers.down?.(event);
-    if (taken === false) return;
-    active = { id: event.pointerId, time: event.timeStamp, x: event.clientX, y: event.clientY };
-    try {
-      root.setPointerCapture(event.pointerId);
-    } catch {}
-  };
-  const move = event => {
-    if (active && event.pointerId === active.id) handlers.move?.(event, active);
-  };
-  const up = event => {
-    if (active && event.pointerId === active.id) finish(event, 'up');
-  };
-  const cancel = event => {
-    if (active && event.pointerId === active.id) finish(event, 'cancel');
-  };
-  const hidden = () => {
-    if (document.hidden) finish(null, 'cancel');
+  const isActive = event => active !== null && event.pointerId === active.id;
+
+  const listeners = {
+    pointerdown: event => {
+      if (active || (event.pointerType === 'mouse' && event.button !== 0)) return;
+      if (handlers.down(event) === false) return;
+      active = { id: event.pointerId, time: event.timeStamp, ...pointOf(event) };
+      try {
+        root.setPointerCapture(event.pointerId);
+      } catch {}
+    },
+    pointermove: event => {
+      if (isActive(event)) handlers.move?.(event, active);
+    },
+    pointerup: event => {
+      if (isActive(event)) finish('up', event);
+    },
+    pointercancel: event => {
+      if (isActive(event)) finish('cancel', event);
+    },
+    lostpointercapture: event => {
+      if (isActive(event)) finish('cancel', event);
+    },
   };
 
-  root.addEventListener('pointerdown', down);
-  root.addEventListener('pointermove', move);
-  root.addEventListener('pointerup', up);
-  root.addEventListener('pointercancel', cancel);
-  root.addEventListener('lostpointercapture', cancel);
-  document.addEventListener('visibilitychange', hidden);
+  const onVisibility = () => {
+    if (document.hidden) finish('cancel', null);
+  };
+
+  for (const [name, listener] of Object.entries(listeners)) root.addEventListener(name, listener);
+  document.addEventListener('visibilitychange', onVisibility);
 
   return {
-    get active() {
-      return active;
+    get isHeld() {
+      return active !== null;
     },
-    cancel: () => finish(null, 'cancel'),
     off: () => {
-      root.removeEventListener('pointerdown', down);
-      root.removeEventListener('pointermove', move);
-      root.removeEventListener('pointerup', up);
-      root.removeEventListener('pointercancel', cancel);
-      root.removeEventListener('lostpointercapture', cancel);
-      document.removeEventListener('visibilitychange', hidden);
-      if (active) {
-        try {
-          root.releasePointerCapture(active.id);
-        } catch {}
-        active = null;
-      }
+      for (const [name, listener] of Object.entries(listeners))
+        root.removeEventListener(name, listener);
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (active) letGo(active.id);
+      active = null;
     },
   };
 };

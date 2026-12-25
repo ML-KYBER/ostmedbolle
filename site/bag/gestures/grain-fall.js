@@ -3,43 +3,42 @@ import { PEPPER_COLOUR, SALT_COLOUR } from '../bun/colours.js';
 import { onTop } from './prop-parts.js';
 
 const GRAVITY = 5.2;
-const CAP = 90;
-const BOUNCE = { peber: 0.42, salt: 0.22 };
+const MOST = 90;
+const KINDS = {
+  peber: {
+    colour: PEPPER_COLOUR,
+    bounce: 0.42,
+    shape: () => new THREE.IcosahedronGeometry(0.03, 0),
+  },
+  salt: {
+    colour: SALT_COLOUR,
+    bounce: 0.22,
+    shape: () => new THREE.BoxGeometry(0.052, 0.052, 0.052),
+  },
+};
 
 export const createFall = (stage, motion, parent, onLand) => {
-  const kinds = {};
+  const meshes = {};
   const dummy = new THREE.Object3D();
   const live = [];
   let stop = null;
 
-  const kind = name => {
-    if (kinds[name]) return kinds[name];
-    const geometry =
-      name === 'peber'
-        ? new THREE.IcosahedronGeometry(0.03, 0)
-        : new THREE.BoxGeometry(0.052, 0.052, 0.052);
-    const mesh = new THREE.InstancedMesh(
-      geometry,
-      stage.kit.toon(name === 'peber' ? PEPPER_COLOUR : SALT_COLOUR),
-      CAP,
-    );
+  const addMesh = kind => {
+    const { shape, colour } = KINDS[kind];
+    const mesh = new THREE.InstancedMesh(shape(), stage.kit.toon(colour), MOST);
     mesh.count = 0;
     mesh.frustumCulled = false;
-    onTop(stage, mesh);
-    parent.add(mesh);
-    kinds[name] = { mesh, geometry };
-    return kinds[name];
+    parent.add(onTop(stage, mesh));
+    return mesh;
   };
 
   const draw = () => {
-    for (const name of Object.keys(kinds)) {
-      const { mesh } = kinds[name];
+    for (const [kind, mesh] of Object.entries(meshes)) {
       let count = 0;
       for (const grain of live) {
-        if (grain.kind !== name) continue;
+        if (grain.kind !== kind) continue;
         dummy.position.set(grain.x, grain.y, grain.z);
         dummy.rotation.set(grain.spin, grain.spin * 2, grain.spin * 3);
-        dummy.scale.setScalar(grain.size);
         dummy.updateMatrix();
         mesh.setMatrixAt(count++, dummy.matrix);
       }
@@ -59,7 +58,7 @@ export const createFall = (stage, motion, parent, onLand) => {
       if (grain.y <= grain.floor) {
         grain.y = grain.floor;
         if (grain.bounces < 2 && Math.abs(grain.vy) > 0.4) {
-          grain.vy = -grain.vy * BOUNCE[grain.kind];
+          grain.vy = -grain.vy * KINDS[grain.kind].bounce;
           grain.vx *= 0.5;
           grain.vz *= 0.5;
           grain.bounces += 1;
@@ -77,13 +76,13 @@ export const createFall = (stage, motion, parent, onLand) => {
     return true;
   };
 
-  const spawn = (name, x, z, { floor, height, spread, count, size = 1 }) => {
-    kind(name);
+  const spawn = (kind, { x, z }, { floor, height, spread, count }) => {
+    meshes[kind] ??= addMesh(kind);
     for (let i = 0; i < count; i++) {
-      const turn = Math.random() * Math.PI * 2,
-        out = Math.sqrt(Math.random()) * spread;
+      const turn = Math.random() * Math.PI * 2;
+      const out = Math.sqrt(Math.random()) * spread;
       const grain = {
-        kind: name,
+        kind,
         x: x + Math.cos(turn) * out * 0.35,
         z: z + Math.sin(turn) * out * 0.35,
         y: height + Math.random() * 0.25,
@@ -93,7 +92,6 @@ export const createFall = (stage, motion, parent, onLand) => {
         vy: -0.3 - Math.random() * 0.6,
         spin: Math.random() * 6,
         bounces: 0,
-        size,
       };
       if (motion.still) {
         grain.x = x + Math.cos(turn) * out;
@@ -106,15 +104,12 @@ export const createFall = (stage, motion, parent, onLand) => {
 
   return {
     spawn,
-    get busy() {
-      return live.length > 0;
-    },
     dispose: () => {
       stop?.();
       live.length = 0;
-      for (const { mesh, geometry } of Object.values(kinds)) {
+      for (const mesh of Object.values(meshes)) {
         mesh.removeFromParent();
-        geometry.dispose();
+        mesh.geometry.dispose();
         mesh.material.dispose();
       }
     },

@@ -1,5 +1,6 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { IRON, ORANGE, along, dispose, flat, onTop, solid } from './prop-parts.js';
+import { IRON, ORANGE } from '../stage/paints.js';
+import { along, dispose, flat, onTop, solid } from './prop-parts.js';
 
 const BLADE = 0.46;
 const HANDLE = 0.3;

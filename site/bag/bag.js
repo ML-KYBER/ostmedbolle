@@ -21,13 +21,13 @@ keepMenuOverDialogue();
 const refs = findRefs();
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let figures = null,
-  flow = null,
-  display = null;
+let figures = null;
+let flow = null;
+let display = null;
 
 const people = {
-  baker: (...args) => figures?.baker(...args),
-  apprentice: (...args) => figures?.apprentice(...args),
+  baker: pose => figures?.baker(pose),
+  apprentice: pose => figures?.apprentice(pose),
 };
 
 const drawnBun = async () => {

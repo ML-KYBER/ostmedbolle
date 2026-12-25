@@ -1,118 +1,129 @@
-import { wornHat } from '../../assets/js/kiosk/hats.js';
 import { RANGES, proofText } from '../bake/options.js';
+import { UNIT } from '../stage/set-plan.js';
 import { createCloth } from './cloth.js';
 import { createMotion, outCubic } from './motion.js';
-import { watchPointer } from './pointer-input.js';
+import { pointOf, watchPointer } from './pointer-input.js';
 import { createPulse } from './pulse.js';
 import { createReadout } from './readout.js';
 import { createSpace, grow, inside } from './space.js';
 
 const HOLD_SECONDS = 6;
+const LONGEST = RANGES.proof.max;
 const DAWN_END = 0.46;
+const DAWN_DELAY = 950;
 const GRAB = 36;
 const LINGER = 1200;
 const SETTLE = 0.45;
 const DROP_SECONDS = 0.42;
+const DROP_HEIGHT = 0.8;
 
 const progress = seconds => 1 - (1 - Math.min(1, seconds / HOLD_SECONDS)) ** 2;
-const secondsFor = hours =>
-  HOLD_SECONDS * (1 - Math.sqrt(Math.max(0, 1 - hours / RANGES.proof.max)));
+
+const secondsFor = hours => HOLD_SECONDS * (1 - Math.sqrt(Math.max(0, 1 - hours / LONGEST)));
+
+const poseFor = (form, isHolding) => {
+  if (form.wrinkle > 0.5) return 'wince';
+  return isHolding ? 'point' : 'idle';
+};
 
 export const mount = ctx => {
   const { stage, still } = ctx;
   void import('./ovn.js');
-  const bun = stage.bun,
-    space = createSpace(stage),
-    motion = createMotion(stage, still),
-    pulse = createPulse(stage, space, motion),
-    readout = createReadout(space, 'timer'),
-    cloth = createCloth(stage);
-  stage.carrier.add(cloth.group);
-  let holding = null,
-    following = null,
-    sunk = false,
-    linger = 0,
-    reacted = '';
+  const { bun, carrier } = stage;
+  const space = createSpace(stage);
+  const motion = createMotion(stage, still);
+  const pulse = createPulse(stage, space, motion);
+  const readout = createReadout(space, 'timer');
+  const cloth = createCloth(stage);
+  carrier.add(cloth.group);
+  let holding = null;
+  let isFollowing = false;
+  let hasSunk = false;
+  let linger = 0;
+  let shownPose = '';
 
-  const react = pose => {
-    if (pose === reacted) return;
-    reacted = pose;
-    ctx.people?.apprentice(wornHat(), pose);
+  const share = () => ctx.bake.proof / LONGEST;
+
+  const pose = name => {
+    if (name === shownPose) return;
+    shownPose = name;
+    ctx.people?.apprentice(name);
   };
 
-  const labelAt = () => {
-    const form = bun.userData.form,
-      tall = (form ? form.height : 0.6) * 100 * Math.cos(stage.carrier.rotation.x);
-    return { x: stage.carrier.position.x * 100, y: -stage.carrier.position.y * 100 - tall - 52 };
+  const topOfCloth = () => {
+    const tall = bun.userData.form.height * UNIT * Math.cos(carrier.rotation.x);
+    return { x: carrier.position.x * UNIT, y: -carrier.position.y * UNIT - tall };
   };
+
   const label = () => {
-    const at = labelAt();
-    readout.show(proofText(ctx.bake.proof), at.x, at.y);
+    const { x, y } = topOfCloth();
+    readout.show(proofText(ctx.bake.proof), x, y - 52);
   };
 
-  const light = () => stage.set.dawn((DAWN_END * ctx.bake.proof) / RANGES.proof.max);
+  const hideLabelLater = () => {
+    clearTimeout(linger);
+    linger = setTimeout(readout.hide, LINGER);
+  };
+
+  const light = () => stage.set.dawn((DAWN_END * ctx.bake.proof) / LONGEST);
 
   const follow = () => {
-    if (following) return;
+    if (isFollowing) return;
+    isFollowing = true;
     let quiet = 0;
-    following = motion.run(dt => {
-      const changed = cloth.follow(bun.userData.form);
-      quiet = changed ? 0 : quiet + dt;
-      if (!sunk && bun.userData.form?.wrinkle > 0.08) {
-        sunk = true;
-        ctx.cue?.('proof-sink', 1);
+    motion.run(dt => {
+      const { form } = bun.userData;
+      quiet = cloth.follow(form) ? 0 : quiet + dt;
+      if (!hasSunk && form.wrinkle > 0.08) {
+        hasSunk = true;
+        ctx.cue('proof-sink', 1);
       }
-      react(bun.userData.form?.wrinkle > 0.5 ? 'wince' : holding ? 'point' : 'idle');
-      if (quiet > SETTLE && !holding) {
-        following = null;
-        return false;
-      }
-      return true;
+      pose(poseFor(form, holding));
+      isFollowing = Boolean(holding) || quiet <= SETTLE;
+      return isFollowing;
     });
+  };
+
+  const passTime = dt => {
+    holding.clock = Math.min(HOLD_SECONDS, holding.clock + dt);
+    const passed = progress(holding.clock);
+    const hours = Math.round(passed * LONGEST);
+    stage.set.dawn(DAWN_END * passed);
+    if (hours !== ctx.bake.proof) {
+      ctx.set({ proof: hours });
+      ctx.cue('proof-tick', share());
+      label();
+    }
+    if (holding.clock >= HOLD_SECONDS && !holding.isAtLimit) {
+      holding.isAtLimit = true;
+      ctx.cue('proof-limit', 1);
+    }
   };
 
   const begin = () => {
     pulse.hide();
     clearTimeout(linger);
-    const start = secondsFor(ctx.bake.proof);
-    holding = { clock: start, limit: false };
-    ctx.cue?.('proof-start', ctx.bake.proof / RANGES.proof.max);
+    holding = { clock: secondsFor(ctx.bake.proof), isAtLimit: false };
+    ctx.cue('proof-start', share());
     label();
-    react('point');
+    pose('point');
     follow();
-    holding.stop = motion.run(dt => {
-      if (!holding) return false;
-      holding.clock = Math.min(HOLD_SECONDS, holding.clock + dt);
-      const share = progress(holding.clock),
-        hours = Math.round(share * RANGES.proof.max);
-      stage.set.dawn(DAWN_END * share);
-      if (hours !== ctx.bake.proof) {
-        ctx.set({ proof: hours });
-        ctx.cue?.('proof-tick', hours / RANGES.proof.max);
-        label();
-      }
-      if (holding.clock >= HOLD_SECONDS && !holding.limit) {
-        holding.limit = true;
-        ctx.cue?.('proof-limit', 1);
-      }
-      return true;
-    });
+    holding.stop = motion.run(passTime);
   };
 
   const end = () => {
     if (!holding) return;
-    holding.stop?.();
+    holding.stop();
     holding = null;
-    ctx.cue?.('proof-stop', ctx.bake.proof / RANGES.proof.max);
+    ctx.cue('proof-stop', share());
     light();
-    linger = setTimeout(() => readout.hide(), LINGER);
+    hideLabelLater();
     follow();
   };
 
   const pointer = watchPointer(space.root, {
     down: event => {
-      const zone = grow(stage.screenOf('bun'), GRAB);
-      if (!inside(zone, { x: event.clientX, y: event.clientY })) return false;
+      if (!inside(grow(stage.screenOf('bun'), GRAB), pointOf(event))) return false;
       begin();
     },
     up: end,
@@ -120,40 +131,36 @@ export const mount = ctx => {
   });
 
   const onInput = event => {
-    if (event.target.dataset?.field !== 'proof' || holding) return;
+    if (event.target.dataset.field !== 'proof' || holding) return;
     light();
     label();
-    clearTimeout(linger);
-    linger = setTimeout(() => readout.hide(), LINGER);
+    hideLabelLater();
     pulse.hide();
     follow();
   };
   ctx.panel.addEventListener('input', onInput);
-  const onResize = () => readout.place();
-  addEventListener('resize', onResize);
+  addEventListener('resize', readout.place);
 
   ctx.hint('Hold på klædet, så går tiden. Slip, når dejen er hævet nok.');
-  const settle = setTimeout(light, still ? 0 : 950);
+  const dawnTimer = setTimeout(light, still ? 0 : DAWN_DELAY);
   cloth.follow(bun.userData.form);
   if (!still)
-    motion.tween(DROP_SECONDS, part => (cloth.group.position.y = 0.8 * (1 - part)), {
+    motion.tween(DROP_SECONDS, part => (cloth.group.position.y = DROP_HEIGHT * (1 - part)), {
       ease: outCubic,
-      done: () => (cloth.group.position.y = 0),
     });
-  const spot = labelAt();
-  pulse.show(spot.x, spot.y + 52 + 20, 78);
+  const top = topOfCloth();
+  pulse.show(top.x, top.y + 20, 78);
   follow();
   stage.wake();
 
   return () => {
-    holding?.stop?.();
     holding = null;
     pointer.off();
     ctx.panel.removeEventListener('input', onInput);
-    removeEventListener('resize', onResize);
+    removeEventListener('resize', readout.place);
     clearTimeout(linger);
-    clearTimeout(settle);
-    ctx.people?.apprentice(wornHat(), 'idle');
+    clearTimeout(dawnTimer);
+    ctx.people?.apprentice('idle');
     motion.dispose();
     pulse.dispose();
     readout.dispose();

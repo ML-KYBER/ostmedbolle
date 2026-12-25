@@ -17,3 +17,17 @@
 .bageri-tal[hidden] {
   display: none;
 }
+.bageri .bageri-tal-navn {
+  font-size: 1.15rem;
+  padding: 0.1rem 0.65rem 0.16rem;
+}
+.bageri .bageri-tal-mm {
+  background: #ffb43f;
+}
+.bageri .bageri-tal-vare {
+  font-size: 1.1rem;
+  padding: 0.02rem 0.5rem 0.1rem;
+  border-width: 1.5px;
+  box-shadow: 1px 2px 0 var(--ink, #2b1d14);
+  transform: translate(-50%, -50%);
+}

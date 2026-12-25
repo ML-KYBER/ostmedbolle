@@ -1,16 +1,10 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import {
-  BERRY_COLOUR,
-  HONEY_COLOUR,
-  JAM_COLOUR,
-  PEPPER_COLOUR,
-  SALT_COLOUR,
-} from '../bun/colours.js';
-import { BRASS, CHINA, IRON, ORANGE, WOOD, along, dispose, onTop, solid } from './prop-parts.js';
+import { BERRY_COLOUR, HONEY_COLOUR, JAM_COLOUR } from '../bun/colours.js';
+import { BRASS, CHINA, IRON, ORANGE, WOOD } from '../stage/paints.js';
+import { along, dispose, onTop, solid } from './prop-parts.js';
 
 const MILL = [112, 72, 46];
 const GLASS = [232, 163, 23];
-const CLOTH = [255, 249, 238];
 
 const lathe = (stage, points, rgb, segments = 24) => {
   const geometry = new THREE.LatheGeometry(
@@ -170,7 +164,7 @@ export const createTools = stage => {
     mill(stage),
     shaker(stage),
     jar(stage, GLASS, WOOD),
-    jar(stage, JAM_COLOUR, CLOTH),
+    jar(stage, JAM_COLOUR, CHINA),
   ];
   const hand = {
     peber: mill(stage),
@@ -188,7 +182,6 @@ export const createTools = stage => {
   return {
     shelf,
     hand,
-    grains: { peber: PEPPER_COLOUR, salt: SALT_COLOUR },
     dispose: () => {
       for (const item of all) dispose(item);
     },

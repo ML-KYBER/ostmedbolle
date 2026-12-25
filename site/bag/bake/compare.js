@@ -1,9 +1,16 @@
-const scorePart = value => value.toFixed(1).replace('.', ',');
+export const SCORE_LABELS = [
+  ['Bolle', 'bolle'],
+  ['Smør', 'smor'],
+  ['Ost', 'ost'],
+  ['I alt', 'total'],
+];
 
-export const formatScore = scorePart;
+export const formatScore = value => value.toFixed(1).replace('.', ',');
 
 const latestFullVisit = place =>
-  place.besog.find(v => [v.bolle, v.smor, v.ost].every(x => typeof x === 'number'));
+  place.besog.find(visit =>
+    [visit.bolle, visit.smor, visit.ost].every(score => typeof score === 'number'),
+  );
 
 export const closestPlaces = (mine, places, count = 3) =>
   places
@@ -24,5 +31,5 @@ export const closestPlaces = (mine, places, count = 3) =>
     .slice(0, count);
 
 export const shareText = (scores, url) =>
-  `Min bolle fik ${scorePart(scores.total)} i Bollesimulatoren: bolle ${scorePart(scores.bolle)}, ` +
-  `smør ${scorePart(scores.smor)}, ost ${scorePart(scores.ost)}. Bag din egen: ${url}`;
+  `Min bolle fik ${formatScore(scores.total)} i Bollesimulatoren: bolle ${formatScore(scores.bolle)}, ` +
+  `smør ${formatScore(scores.smor)}, ost ${formatScore(scores.ost)}. Bag din egen: ${url}`;

@@ -1,22 +1,17 @@
 export const createDisplay = first => {
-  let current = first,
-    last = null;
+  let current = first;
+  let last = null;
+
   return {
     show: (bake, made, options) => {
       last = [bake, made];
-      return current.show(bake, made, options);
+      current.show(bake, made, options);
     },
     view: (name, options) => current.view(name, options),
-    wake: () => current.wake(),
-    line: on => current.line(on),
+    dawn: amount => current.set.dawn(amount),
     picture: () => current.picture(),
-    get three() {
-      return current.three;
-    },
-    set: {
-      dawn: amount => current.set.dawn(amount),
-      heat: amount => current.set.heat(amount),
-      pan: amount => current.set.pan(amount),
+    get isDrawn() {
+      return !current.three;
     },
     swap: next => {
       const old = current;

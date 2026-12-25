@@ -1,10 +1,10 @@
+import { storage } from '../../assets/js/core/utils.js';
 import { cuesBake } from './cues-bake.js';
 import { cuesBuild } from './cues-build.js';
 import { cuesFlow } from './cues-flow.js';
-import { storage } from '../../assets/js/core/utils.js';
 import { createLoops } from './loops.js';
 
-const TABLE = { ...cuesBake, ...cuesBuild, ...cuesFlow };
+const CUES = { ...cuesBake, ...cuesBuild, ...cuesFlow };
 const GAPS = {
   'grain-land': 60,
   spread: 45,
@@ -18,39 +18,36 @@ const IDLE_MS = 4000;
 const LATE_MS = 1500;
 
 export const createBagSound = button => {
-  let engine = null,
-    wanted = false,
-    restore = false,
-    held = false;
+  let engine = null;
+  let isOn = false;
+  let ownsFlag = false;
+  let isHolding = false;
   const last = new Map();
-  const awake = () => wanted && engine !== null && engine.live && !document.hidden;
-  const loops = createLoops(awake);
-  const rt = { loops };
+  const isAwake = () => isOn && engine?.live && !document.hidden;
+  const loops = createLoops(isAwake);
 
   const paint = () => {
-    button.setAttribute('aria-pressed', String(wanted));
-    button.setAttribute('aria-label', wanted ? 'Slå lyden fra' : 'Slå lyden til');
+    button.setAttribute('aria-pressed', String(isOn));
+    button.setAttribute('aria-label', isOn ? 'Slå lyden fra' : 'Slå lyden til');
   };
 
-  const stop = () => loops.stopAll();
-
   const hold = () => {
-    if (!restore || held) return;
+    if (!ownsFlag || isHolding) return;
     storage.set(FLAG, '1');
-    held = true;
+    isHolding = true;
   };
 
   const release = () => {
-    if (!held) return;
+    if (!isHolding) return;
     storage.set(FLAG, '0');
-    held = false;
+    isHolding = false;
   };
 
   const enable = () => {
     if (!engine.on) {
       engine.toggle();
-      restore = true;
-      held = true;
+      ownsFlag = true;
+      isHolding = true;
       return;
     }
     hold();
@@ -58,35 +55,33 @@ export const createBagSound = button => {
   };
 
   const welcome = () => {
-    const plop = () => wanted && engine.live && engine.plop(0.3);
+    const plop = () => isOn && engine.live && engine.plop(0.3);
     if (engine.live) plop();
     else engine.init().then(plop);
   };
 
   const cue = (name, amount = 1) => {
-    const play = TABLE[name];
-    if (!play || !awake()) return;
+    const play = CUES[name];
+    if (!play || !isAwake()) return;
     const now = performance.now();
     if (now - (last.get(name) ?? -1e9) < (GAPS[name] ?? GAP)) return;
     last.set(name, now);
-    play(engine, amount, rt);
+    play(engine, amount, loops);
   };
 
-  const toggle = () => {
-    if (wanted) {
-      wanted = false;
-      stop();
-      release();
-      paint();
-      return false;
-    }
-    wanted = true;
+  const turnOff = () => {
+    isOn = false;
+    loops.stopAll();
+    release();
     paint();
-    if (engine) {
-      enable();
-      welcome();
-    }
-    return true;
+  };
+
+  const turnOn = () => {
+    isOn = true;
+    paint();
+    if (!engine) return;
+    enable();
+    welcome();
   };
 
   const load = async () => {
@@ -103,19 +98,19 @@ export const createBagSound = button => {
   };
 
   const leave = () => {
-    stop();
+    loops.stopAll();
     release();
   };
 
   const back = () => {
-    if (wanted && engine) hold();
+    if (isOn && engine) hold();
   };
 
   const onGesture = () => {
-    if (wanted && engine && !document.hidden && !engine.live) enable();
+    if (isOn && engine && !document.hidden && !engine.live) enable();
   };
 
-  button.addEventListener('click', toggle);
+  button.addEventListener('click', () => (isOn ? turnOff() : turnOn()));
   addEventListener('pointerdown', onGesture, { capture: true, passive: true });
   addEventListener('keydown', onGesture, true);
   document.addEventListener('visibilitychange', () => (document.hidden ? leave() : back()));
@@ -125,15 +120,5 @@ export const createBagSound = button => {
   else addEventListener('load', loadLater, { once: true });
   paint();
 
-  return {
-    cue,
-    stop,
-    toggle,
-    get on() {
-      return wanted;
-    },
-    get loops() {
-      return loops.active;
-    },
-  };
+  return { cue, stop: loops.stopAll };
 };

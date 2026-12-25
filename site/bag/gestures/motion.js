@@ -1,12 +1,13 @@
+export const linear = t => t;
 export const smooth = t => t * t * (3 - 2 * t);
 export const outCubic = t => 1 - (1 - t) ** 3;
 export const inQuad = t => t * t;
 
 export const createMotion = (stage, still) => {
   const jobs = new Set();
-  let frame = 0,
-    last = 0,
-    ticking = false;
+  let frame = 0;
+  let last = 0;
+  let ticking = false;
 
   const tick = now => {
     frame = 0;

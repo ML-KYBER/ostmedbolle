@@ -1,14 +1,11 @@
 import { decodeSeed, encodeSeed, hasSeed } from './bake/seed.js';
 
-export const STORE_KEY = 'bmo-bag';
+const STORE_KEY = 'bmo-bag';
 
 export const saveBake = bake => {
   try {
     localStorage.setItem(STORE_KEY, encodeSeed(bake));
-  } catch {
-    return false;
-  }
-  return true;
+  } catch {}
 };
 
 export const storedBake = () => {

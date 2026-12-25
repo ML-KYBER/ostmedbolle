@@ -4,8 +4,8 @@ export const PLATE_DAWN = 1;
 const ease = t => t * t * (3 - 2 * t);
 
 export const createDawn = (apply, still) => {
-  let value = 0,
-    frame = 0;
+  let value = 0;
+  let frame = 0;
 
   const jump = target => {
     cancelAnimationFrame(frame);
@@ -16,8 +16,8 @@ export const createDawn = (apply, still) => {
   const to = (target, ms = 900) => {
     cancelAnimationFrame(frame);
     if (still || ms <= 0) return jump(target);
-    const from = apply.level ?? value,
-      start = performance.now();
+    const from = value;
+    const start = performance.now();
     const tick = now => {
       const part = Math.min(1, (now - start) / ms);
       value = from + (target - from) * ease(part);
@@ -27,11 +27,5 @@ export const createDawn = (apply, still) => {
     frame = requestAnimationFrame(tick);
   };
 
-  return {
-    to,
-    jump,
-    get value() {
-      return value;
-    },
-  };
+  return { to, jump };
 };

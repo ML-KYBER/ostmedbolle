@@ -1,6 +1,6 @@
-export const createRay = stage => {
-  const { THREE, scene, camera, renderer } = stage.three;
-  const root = renderer.domElement.parentElement;
+export const createRay = (stage, space) => {
+  const { THREE, scene, camera } = stage.three;
+  const { root } = space;
   const caster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const plane = new THREE.Plane();
@@ -20,13 +20,13 @@ export const createRay = stage => {
     return caster.ray;
   };
 
-  const onPlane = (object, height, clientX, clientY, out = new THREE.Vector3()) => {
+  const onPlane = (object, height, clientX, clientY) => {
     const line = ray(clientX, clientY);
     normal.set(0, 1, 0).transformDirection(object.matrixWorld);
     centre.set(0, height, 0).applyMatrix4(object.matrixWorld);
     plane.setFromNormalAndCoplanarPoint(normal, centre);
     if (!line.intersectPlane(plane, hit)) return null;
-    return out.copy(object.worldToLocal(hit.clone()));
+    return object.worldToLocal(hit.clone());
   };
 
   const project = (object, x, y, z) => {
@@ -40,7 +40,10 @@ export const createRay = stage => {
     };
   };
 
-  return { root, onPlane, project };
-};
+  const spotOf = (object, x, y, z) => {
+    const at = project(object, x, y, z);
+    return space.toSet(at.x, at.y);
+  };
 
-export const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  return { onPlane, project, spotOf };
+};

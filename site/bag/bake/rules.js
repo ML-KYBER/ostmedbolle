@@ -1,17 +1,8 @@
-import {
-  BUTTERS,
-  CHEESES,
-  CUTS,
-  DEFAULTS,
-  DOUGHS,
-  RANGES,
-  TOPPINGS,
-  clamp,
-  pick,
-} from './options.js';
+import { clamp } from '../../assets/js/core/utils.js';
+import { BUTTERS, CHEESES, CUTS, DEFAULTS, DOUGHS, RANGES, TOPPINGS, pick } from './options.js';
 
-export const MIN_SCORE = 1;
-export const MAX_SCORE = 6;
+const MIN_SCORE = 1;
+const MAX_SCORE = 6;
 
 const DOUGH_RULES = {
   hvede: { base: 3, browning: 1, proof: [2, 4], golden: 0.1 },
@@ -80,25 +71,27 @@ const SPECIAL_VERDICTS = {
 export const round1 = value => Math.round(value * 10) / 10;
 const limit = value => round1(clamp(value, MIN_SCORE, MAX_SCORE));
 
-export const normalize = choices => ({
-  dough: clamp(Math.round(choices.dough ?? DEFAULTS.dough), 0, DOUGHS.length - 1),
-  proof: clamp(Math.round(choices.proof ?? DEFAULTS.proof), RANGES.proof.min, RANGES.proof.max),
-  temp: clamp(Math.round(choices.temp ?? DEFAULTS.temp), RANGES.temp.min, RANGES.temp.max),
-  minutes: clamp(
-    Math.round(choices.minutes ?? DEFAULTS.minutes),
-    RANGES.minutes.min,
-    RANGES.minutes.max,
-  ),
-  cut: clamp(Math.round(choices.cut ?? DEFAULTS.cut), 0, CUTS.length - 1),
-  butter: clamp(Math.round(choices.butter ?? DEFAULTS.butter), 0, BUTTERS.length - 1),
-  cheese: clamp(Math.round(choices.cheese ?? DEFAULTS.cheese), 0, CHEESES.length - 1),
-  thickness: clamp(
-    Math.round(choices.thickness ?? DEFAULTS.thickness),
-    RANGES.thickness.min,
-    RANGES.thickness.max,
-  ),
-  topping: clamp(Math.round(choices.topping ?? DEFAULTS.topping), 0, TOPPINGS.length - 1),
-});
+const choiceOf = options => ({ min: 0, max: options.length - 1 });
+
+const LIMITS = {
+  dough: choiceOf(DOUGHS),
+  proof: RANGES.proof,
+  temp: RANGES.temp,
+  minutes: RANGES.minutes,
+  cut: choiceOf(CUTS),
+  butter: choiceOf(BUTTERS),
+  cheese: choiceOf(CHEESES),
+  thickness: RANGES.thickness,
+  topping: choiceOf(TOPPINGS),
+};
+
+export const normalize = choices =>
+  Object.fromEntries(
+    Object.entries(LIMITS).map(([field, { min, max }]) => [
+      field,
+      clamp(Math.round(choices[field] ?? DEFAULTS[field]), min, max),
+    ]),
+  );
 
 export const browning = choices => {
   const { dough, temp, minutes } = normalize(choices);
@@ -110,8 +103,7 @@ export const browningBand = amount => BROWNING_BANDS.find(band => amount < band.
 
 export const proofWindow = doughIndex => DOUGH_RULES[pick(DOUGHS, doughIndex).id].proof;
 
-const distanceOutside = (value, [low, high]) =>
-  value < low ? low - value : value > high ? value - high : 0;
+const distanceOutside = (value, [low, high]) => Math.max(0, low - value, value - high);
 
 const bolleScore = (c, band) => {
   const rules = DOUGH_RULES[pick(DOUGHS, c.dough).id];

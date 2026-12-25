@@ -5,12 +5,12 @@ const STUCK_MS = 20000;
 
 export const createVoice = ({ bubble, live, text, onShow }) => {
   const said = new Set();
-  let down = 0,
-    pending = null,
-    shownRank = 0,
-    downAt = 0,
-    hideTimer = 0,
-    releaseTimer = 0;
+  let down = 0;
+  let pending = null;
+  let shownRank = 0;
+  let downAt = 0;
+  let hideTimer = 0;
+  let releaseTimer = 0;
 
   const hide = () => {
     clearTimeout(hideTimer);
@@ -77,15 +77,5 @@ export const createVoice = ({ bubble, live, text, onShow }) => {
     hide();
   };
 
-  return {
-    say,
-    clear,
-    hide,
-    get said() {
-      return [...said];
-    },
-    get shown() {
-      return !bubble.hidden;
-    },
-  };
+  return { say, clear };
 };
