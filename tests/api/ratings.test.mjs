@@ -4,6 +4,7 @@ import path from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
 import { bmoScore, kitScore } from '../../site/assets/js/places/score-rule.js';
 import {
+  createTool,
   deviceCode,
   isRefused,
   needs,
@@ -74,7 +75,9 @@ const openSite = async () => {
   const rowsToday = () =>
     database(db => db.prepare('SELECT COUNT(*) AS n FROM bedom WHERE oprettet = ?').get(today).n);
 
-  return { client, rate, remove, challenge, proofs, scores, seed, seedActions, rowsToday };
+  const tool = createTool('ratings', data);
+
+  return { client, rate, remove, challenge, proofs, scores, seed, seedActions, rowsToday, tool };
 };
 
 const refusesBadRequests = async ({ client }) => {
@@ -253,6 +256,34 @@ const standsTheRush = async ({ rate, proofs, scores }) => {
   check('31st action -> rate', isRefused(last, 429, 'rate'), last);
 };
 
+const givesTheTeamATool = async ({ client, seed, tool, rowsToday }) => {
+  await client.get();
+  seed('hart', [4, 4, 4, 4, 4]);
+  seed('juno', [4], yesterday);
+  const { status, output } = tool('report');
+  check(
+    'the tool shows the grades that many on one day share',
+    status === 0 && new RegExp(`${today}  hart +5  <- 5 with 3,3,3`).test(output),
+    output,
+  );
+  const wrong = tool('remove', 'hart', today, '3,3');
+  check('the tool refuses two grades', wrong.status === 1, wrong);
+  const others = tool('remove', 'hart', today, '6,6,6', '--yes');
+  check('other grades are left alone', others.output === '0 removed' && rowsToday() === 5, others);
+  const asked = tool('remove', 'hart', today, '3,3,3');
+  check(
+    'the tool counts first and removes nothing',
+    asked.output.startsWith('5 ratings') && rowsToday() === 5,
+    asked,
+  );
+  const removed = tool('remove', 'hart', today, '3,3,3', '--yes');
+  check(
+    'with --yes the ratings of that place, day and grades go',
+    removed.output === '5 removed' && rowsToday() === 0 && tool('report').output.includes('juno'),
+    removed,
+  );
+};
+
 const agreesWithThePage = () => {
   const steps = [1, 2, 3, 4, 5, 6];
   const pairs = steps.flatMap(a => steps.map(b => [a, b]));
@@ -275,7 +306,7 @@ const agreesWithThePage = () => {
 };
 
 agreesWithThePage();
-const [site, crowdedSite] = await Promise.all([openSite(), openSite()]);
+const [site, crowdedSite, seededSite] = await Promise.all([openSite(), openSite(), openSite()]);
 await Promise.all([
   (async () => {
     await refusesBadRequests(site);
@@ -286,5 +317,6 @@ await Promise.all([
     await holdsTheLimits(site);
   })(),
   standsTheRush(crowdedSite),
+  givesTheTeamATool(seededSite),
 ]);
 finish();

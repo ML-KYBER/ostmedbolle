@@ -6,7 +6,7 @@ date_default_timezone_set('Europe/Copenhagen');
 $home = (string) getenv('HOME');
 $folder = getenv('BMO_DATA') ?: "$home/data";
 if (!is_dir($folder)) {
-    stop("ingen datamappe: $folder");
+    stop("no data folder: $folder");
 }
 putenv("BMO_DATA=$folder");
 
@@ -25,7 +25,7 @@ match (true) {
     $command === 'rename' && count($words) === 3 => rename_name($names, $words[1], $words[2]),
     $command === 'expire' => expire_all($names),
     default => stop(
-        "brug: names.php list | remove NAVN | free NAVN | rename NAVN NYT | expire\nPå serveren: ssh ostmedbolle php -- list < tools/server/names.php",
+        "usage: names.php list | remove NAME | free NAME | rename NAME NEW | expire\nOn the server: ssh ostmedbolle php -- list < tools/server/names.php",
     ),
 };
 
@@ -42,7 +42,7 @@ function list_names(PDO $names): void
     foreach (query($names, $sql) as $row) {
         $owners[$row['kode']] ??= count($owners) + 1;
         printf(
-            "%-12s  ejer %-4d  oprettet %s  sidst %s\n",
+            "%-12s  owner %-4d  made %s  last used %s\n",
             $row['navn'],
             $owners[$row['kode']],
             date('Y-m-d', (int) $row['oprettet']),
@@ -54,7 +54,7 @@ function list_names(PDO $names): void
 /** @return array<string, mixed> */
 function known_name(PDO $names, string $name): array
 {
-    return name_owner($names, name_fold($name)) ?? stop("intet navn: $name");
+    return name_owner($names, name_fold($name)) ?? stop("no such name: $name");
 }
 
 function remove_name(PDO $names, string $name): void
@@ -63,23 +63,23 @@ function remove_name(PDO $names, string $name): void
     $own = fn(array $score): bool => name_fold($score['n']) === $row['fold'];
     change_or_stop(fn(array $scores): array => scores_without($scores, $own));
     query($names, 'DELETE FROM navne WHERE id = ?', [$row['id']]);
-    echo "slettet: {$row['navn']} og dets scores\n";
+    echo "removed: {$row['navn']} and its scores\n";
 }
 
 function free_name(PDO $names, string $name): void
 {
     $row = known_name($names, $name);
     query($names, 'DELETE FROM navne WHERE id = ?', [$row['id']]);
-    echo "frit: {$row['navn']}, dets scores står uden ejer\n";
+    echo "free: {$row['navn']}, its scores have no owner\n";
 }
 
 function rename_name(PDO $names, string $from, string $to): void
 {
     $row = known_name($names, $from);
-    $name = name_clean($to) ?? stop("ugyldigt navn: $to");
+    $name = name_clean($to) ?? stop("not a name: $to");
     $fold = name_fold($name);
     if ($fold !== $row['fold'] && name_owner($names, $fold) !== null) {
-        stop("optaget: $name");
+        stop("taken: $name");
     }
     change_or_stop(function (array $scores) use ($row, $name): array {
         foreach (score_keys($scores) as $key) {
@@ -93,7 +93,7 @@ function rename_name(PDO $names, string $from, string $to): void
     });
     $sql = 'UPDATE navne SET fold = ?, navn = ? WHERE id = ?';
     query($names, $sql, [$fold, $name, $row['id']]);
-    echo "omdøbt: {$row['navn']} til $name\n";
+    echo "renamed: {$row['navn']} to $name\n";
 }
 
 function expire_all(PDO $names): void
@@ -101,7 +101,7 @@ function expire_all(PDO $names): void
     $count = 'SELECT COUNT(*) FROM navne';
     $before = query_int($names, $count);
     change_or_stop(fn(array $scores): array => expire_names_now($names, $scores, time()));
-    echo 'udløbet: ' . ($before - query_int($names, $count)) . " navne\n";
+    echo 'expired: ' . ($before - query_int($names, $count)) . " names\n";
 }
 
 /** @param callable(array<mixed>): array<mixed> $change */
@@ -110,6 +110,6 @@ function change_or_stop(callable $change): void
     try {
         change_scores($change);
     } catch (Refusal) {
-        stop('scores.json kunne ikke skrives');
+        stop('scores.json could not be written');
     }
 }

@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { createHmac, hash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { ROOT } from '../paths.mjs';
 import { serve } from '../server.mjs';
 
 // A suite with several clocks has a server, and so an exit handler, for each.
@@ -13,6 +14,18 @@ export const needs = (command, what) => {
   console.log(`FAIL ${what} is needed for this suite and was not found (${command})`);
   process.exit(1);
 };
+
+/** Runs a tool from `tools/server/` on the suite's own data, the way it is run over SSH. */
+export const createTool =
+  (name, data) =>
+  (...args) => {
+    const { status, stdout, stderr } = spawnSync(
+      'php',
+      [path.join(ROOT, `tools/server/${name}.php`), ...args],
+      { env: { ...process.env, BMO_DATA: data }, encoding: 'utf8' },
+    );
+    return { status, output: (stdout + stderr).trim() };
+  };
 
 /** Speaks to one endpoint the way the page does. A header set to null is left out. */
 export const createClient = (address, endpoint) => {

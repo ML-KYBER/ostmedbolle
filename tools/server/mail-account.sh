@@ -6,7 +6,7 @@ account=$(python3 - <<'PY'
 import json, pathlib, sys
 file = pathlib.Path('.env')
 if not file.is_file():
-    sys.exit('.env mangler')
+    sys.exit('.env is missing')
 env = {}
 for line in file.read_text(encoding='utf-8').splitlines():
     if '=' in line and not line.lstrip().startswith('#'):
@@ -14,7 +14,7 @@ for line in file.read_text(encoding='utf-8').splitlines():
         env[name.strip()] = value.strip().strip('"').strip("'")
 for name in ['BMO_SMTP_VAERT', 'BMO_SMTP_KODE']:
     if not env.get(name):
-        sys.exit(f'{name} mangler i {file}')
+        sys.exit(f'{name} is missing in {file}')
 print(json.dumps({
     'vaert': env['BMO_SMTP_VAERT'],
     'bruger': env.get('BMO_SMTP_BRUGER') or 'kontakt@ostmedbolle.dk',
@@ -38,7 +38,7 @@ $connection = @stream_socket_client(
     stream_context_create(['ssl' => $tls]),
 );
 if ($connection === false) {
-    exit("ingen forbindelse\n");
+    exit("no connection\n");
 }
 stream_set_timeout($connection, 15);
 $answer = function () use ($connection): int {
@@ -57,5 +57,5 @@ $in = $answer() === 220
     && $say(base64_encode($account['bruger']), 334)
     && $say(base64_encode($account['kode']), 235);
 fwrite($connection, "QUIT\r\n");
-echo $in ? "login ok, ingen mail sendt\n" : "login afvist\n";
+echo $in ? "login ok, no mail sent\n" : "login refused\n";
 PHP

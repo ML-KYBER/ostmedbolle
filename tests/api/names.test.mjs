@@ -1,9 +1,8 @@
-import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
+import { createTool } from '../support/api/endpoint.mjs';
 import { rowsOf } from '../support/database.mjs';
-import { ROOT } from '../support/paths.mjs';
 import { openScores } from '../support/api/score-runs.mjs';
 import { createSuite } from '../support/suite.mjs';
 
@@ -63,17 +62,7 @@ const age = name => {
   });
 };
 
-const tool = (...args) => {
-  const { status, stdout, stderr } = spawnSync(
-    'php',
-    [path.join(ROOT, 'tools/server/names.php'), ...args],
-    {
-      env: { ...process.env, BMO_DATA: data },
-      encoding: 'utf8',
-    },
-  );
-  return { status, output: (stdout + stderr).trim() };
-};
+const tool = createTool('names', data);
 
 /** Finished games with at least one point, sent in and ready to be saved under a name. */
 const finishedRuns = async count => {
@@ -336,7 +325,7 @@ const forgetsIdleNames = async (runs, keys) => {
   const expired = tool('expire');
   check(
     'the expiry job removes a name idle for 12 months',
-    expired.status === 0 && expired.output.includes('udløbet: 1'),
+    expired.status === 0 && expired.output.includes('expired: 1'),
     expired,
   );
   check('the idle name and its hash are deleted', !exists('olle'));

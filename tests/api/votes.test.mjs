@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
 import {
+  createTool,
   deviceCode,
   isRefused,
   needs,
@@ -36,8 +37,8 @@ const votesFor = (answer, place) => Object.fromEntries(answer.stemmer)[place] ??
 const stored = sql => rowsOf(data, 'stem', sql);
 const change = sql => inDatabase(data, 'stem', database => database.exec(sql));
 
-const seed = rows =>
-  inDatabase(data, 'stem', database => {
+const seed = (rows, folder = data) =>
+  inDatabase(folder, 'stem', database => {
     const insert = database.prepare(
       'INSERT INTO stemme (runde, ejer, sted, tid, dag) VALUES (?, ?, ?, ?, ?)',
     );
@@ -292,6 +293,40 @@ const standsTheFirstRush = async () => {
   );
 };
 
+const givesTheTeamATool = async () => {
+  const folder = emptyFolder('votes-tool');
+  await (await clockAt(DECEMBER, folder)).get();
+  seed(
+    [
+      ...many(16, i => ['2026-12', `a${i}`, first, i, '2026-12-08']),
+      ['2026-12', 'b', first, 20, '2026-12-09'],
+      ['2026-12', 'c', second, 30, '2026-12-08'],
+    ],
+    folder,
+  );
+  const tool = createTool('votes', folder);
+  const left = () => rowsOf(folder, 'stem', 'SELECT COUNT(*) AS n FROM stemme')[0].n;
+  const { status, output } = tool('report');
+  check(
+    'the tool points at a day with many votes for one place',
+    status === 0 && new RegExp(`2026-12-08  ${first} +16  <- many`).test(output),
+    output,
+  );
+  const asked = tool('remove', first, '2026-12-08');
+  check(
+    'the tool counts first and removes nothing',
+    asked.output.startsWith('16 votes') && left() === 18,
+    asked,
+  );
+  const removed = tool('remove', first, '2026-12-08', '--yes');
+  check(
+    'with --yes the votes of that place and day go',
+    removed.output === '16 removed' && left() === 2,
+    removed,
+  );
+  check('the tool refuses what it does not know', tool('delete').status === 1);
+};
+
 await opensTheRound();
 await refusesBadRequests();
 await keepsOneVoteADevice();
@@ -302,4 +337,5 @@ await breaksATie();
 await closesTheRound();
 await startsTheNextRound();
 await standsTheFirstRush();
+await givesTheTeamATool();
 finish();
