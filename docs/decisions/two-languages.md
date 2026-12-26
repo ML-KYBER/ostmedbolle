@@ -1,6 +1,6 @@
 # Danish outside, English inside
 
-**Decision.** What a visitor can meet is Danish: the text, the addresses, element ids, class names and the keys in the browser's storage. The code is English: files, functions, variables, tests and commit messages.
+**Decision.** What a visitor can meet is Danish: the text, the addresses, element ids, class names and the keys in the browser's storage. The commands of BMO Studio (`studio/app/cli/`) answer in Danish too, for the team runs them. The code is English: files, functions, variables, tests, commit messages and what the tools tell a developer.
 
 The page's own events are English: they never leave the code. The fields of the endpoints are older than the rule and are both, `sted` and `kode` beside `action` and `token`. They stay, because a page that is open during a release still sends the old ones.
 
