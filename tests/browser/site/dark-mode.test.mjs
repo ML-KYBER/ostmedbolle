@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
+import { installColors } from '../../support/colors.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite, wanted } from '../../support/suite.mjs';
@@ -75,28 +76,7 @@ const PAGES = {
 
 const scan = page =>
   page.evaluate(() => {
-    const parse = c => {
-      const m = c.match(/[\d.]+/g) || [];
-      return { r: +m[0], g: +m[1], b: +m[2], a: m[3] === undefined ? 1 : +m[3] };
-    };
-    const over = (top, under) => {
-      const a = top.a + under.a * (1 - top.a);
-      if (!a) return { r: 0, g: 0, b: 0, a: 0 };
-      const mix = k => (top[k] * top.a + under[k] * under.a * (1 - top.a)) / a;
-      return { r: mix('r'), g: mix('g'), b: mix('b'), a };
-    };
-    const lum = c => {
-      const f = v => {
-        v /= 255;
-        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-      };
-      return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
-    };
-    const ratio = (a, b) => {
-      const x = lum(a);
-      const y = lum(b);
-      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-    };
+    const { contrast, over } = window.colors;
     const visible = el => {
       for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
         const s = getComputedStyle(e);
@@ -108,17 +88,16 @@ const scan = page =>
       return r.width > 1 && r.height > 1;
     };
     const background = el => {
-      let acc = { r: 0, g: 0, b: 0, a: 0 };
+      const layers = [];
       let image = false;
       for (let e = el; e; e = e.parentElement) {
         const s = getComputedStyle(e);
-        if (s.backgroundImage !== 'none' && !/^url/.test(s.backgroundImage) === false) image = true;
         if (s.backgroundImage !== 'none') image = true;
-        acc = over(acc, parse(s.backgroundColor));
-        if (acc.a >= 0.999) break;
+        layers.push(s.backgroundColor);
+        if (!s.backgroundColor.startsWith('rgba(')) break;
       }
-      if (acc.a < 0.999) acc = over(acc, { r: 255, g: 255, b: 255, a: 1 });
-      return { color: acc, image };
+      const color = layers.reduceRight((below, layer) => over(layer, below), 'rgb(255,255,255)');
+      return { color, image };
     };
     const opacityOf = el => {
       let o = 1;
@@ -137,12 +116,10 @@ const scan = page =>
       if (!visible(el)) continue;
       const s = getComputedStyle(el);
       const bg = background(el);
-      const fg0 = parse(s.color);
-      const fg = over({ ...fg0, a: fg0.a * opacityOf(el) }, bg.color);
       const size = parseFloat(s.fontSize);
       const bold = +s.fontWeight >= 700;
       const large = size >= 24 || (size >= 18.66 && bold);
-      const value = ratio(fg, bg.color);
+      const value = contrast(over(s.color, bg.color, opacityOf(el)), bg.color);
       const limit = large ? 3 : 4.5;
       if (value < limit)
         out.push({
@@ -156,7 +133,7 @@ const scan = page =>
           limit,
           image: bg.image,
           fg: s.color,
-          bg: `rgb(${bg.color.r | 0},${bg.color.g | 0},${bg.color.b | 0})`,
+          bg: bg.color,
         });
     }
     return out;
@@ -191,6 +168,7 @@ const run = async (engine, device, options, mode, name, def) => {
     store: { 'bmo-mode': mode },
   });
   const { page } = visitor;
+  await installColors(visitor.context);
   const states = { ...def.states };
   if (!['404', 'kort'].includes(name)) states.menu = page => click(page, '.sm-knap');
   for (const [state, setup] of Object.entries(states)) {

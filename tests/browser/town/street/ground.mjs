@@ -1,3 +1,4 @@
+import { walkTo } from '../../../support/town/walk.mjs';
 import { check, open, load, toStreet, LAST } from './common.mjs';
 
 const footerOnTheRocks = async (view, page) => {
@@ -15,10 +16,7 @@ const footerOnTheRocks = async (view, page) => {
       };
     });
   const walk = async stop => {
-    await page.evaluate(async stop => {
-      const { walkTo } = await import('/assets/js/street/street.js');
-      walkTo(stop, true);
-    }, stop);
+    await walkTo(page, stop, true);
     await page.waitForTimeout(700);
     return read();
   };

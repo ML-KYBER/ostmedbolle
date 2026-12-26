@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { overlaps } from '../../../support/geometry.mjs';
 import { RESULTS } from '../../../support/paths.mjs';
 import { createSuite } from '../../../support/suite.mjs';
 import { openVisitor } from '../../../support/visitor.mjs';
@@ -167,12 +168,9 @@ export const rects = (page, selectors) =>
     return out;
   }, selectors);
 
-export const overlap = (a, b) =>
-  a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-
 export const clearOf = (box, others, name) => {
   const hit = Object.entries(others)
-    .filter(([, other]) => overlap(box, other))
+    .filter(([, other]) => overlaps(box, other))
     .map(([k]) => k);
   return { pass: hit.length === 0, info: `${name} overlaps ${hit.join(',')}` };
 };

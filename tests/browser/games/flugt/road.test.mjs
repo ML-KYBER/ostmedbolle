@@ -6,7 +6,7 @@ import {
   loadStreet,
   openStreet,
   settle,
-  walkTo,
+  walkAndSettle,
   where,
 } from '../../../support/flugt/street.mjs';
 
@@ -140,7 +140,7 @@ const road = async (browser, size, dark) => {
   const scrolls = [];
   let cheese = [];
   for (let stop = 0; stop < STOPS; stop++) {
-    await walkTo(page, stop);
+    await walkAndSettle(page, stop);
     const seen = await snapshot(page);
     checkStop(size, stop, seen, cheese);
     cheese = seen.cheese;

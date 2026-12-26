@@ -1,33 +1,21 @@
-// What the scene test measures in the pictures. The first three run inside the page.
+// What the scene test measures in the pictures. The first two run in the page of the picture
+// reader, where `window.colors` is installed.
 
 /** How far the dark words of a box stand out from their ground. */
 export const contrastIn = (image, box) => {
-  const linear = value => {
-    const part = value / 255;
-    return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
-  };
+  const { brightness, ratio } = window.colors;
   const tone = [];
   for (let y = box[1] | 0; y < box[3]; y++)
     for (let x = box[0] | 0; x < box[2]; x++) {
       const i = (y * image.width + x) * 4;
-      tone.push(
-        0.2126 * linear(image.data[i]) +
-          0.7152 * linear(image.data[i + 1]) +
-          0.0722 * linear(image.data[i + 2]),
-      );
+      tone.push(brightness(image.data[i], image.data[i + 1], image.data[i + 2]));
     }
   tone.sort((a, b) => a - b);
-  return (
-    (tone[Math.floor(tone.length * 0.5)] + 0.05) / (tone[Math.floor(tone.length * 0.015)] + 0.05)
-  );
+  return ratio(tone[Math.floor(tone.length * 0.5)], tone[Math.floor(tone.length * 0.015)]);
 };
 
 /** The light of the whole picture and of twenty parts of it. */
 export const cells = image => {
-  const linear = value => {
-    const part = value / 255;
-    return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
-  };
   const columns = 4;
   const rows = 5;
   const edge = (i, count, length) => Math.floor((i * length) / count);
@@ -39,10 +27,7 @@ export const cells = image => {
     for (let y = edge(row, rows, image.height); y < bottom; y += 3)
       for (let x = edge(column, columns, image.width); x < right; x += 3) {
         const i = (y * image.width + x) * 4;
-        sum +=
-          0.2126 * linear(image.data[i]) +
-          0.7152 * linear(image.data[i + 1]) +
-          0.0722 * linear(image.data[i + 2]);
+        sum += window.colors.brightness(image.data[i], image.data[i + 1], image.data[i + 2]);
         n++;
       }
     return sum / n;

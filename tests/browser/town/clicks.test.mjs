@@ -2,7 +2,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { comesTrue } from '../../support/comes-true.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { filmOver, standStill, walkToDoor } from '../../support/town/walk.mjs';
+import { filmOver } from '../../support/town/house-film.mjs';
+import { currentStop, standStill, walkTo, walkToDoor } from '../../support/town/walk.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
@@ -125,9 +126,7 @@ const keepers = async (browser, options, tag, phone) => {
         check(`${tag} Lulu, ${name}: no ring after a click`, !(await ring(page)).ring);
       }
     }
-    await page.evaluate(() =>
-      import('/assets/js/street/street.js').then(module => module.walkTo(module.currentStop() + 2)),
-    );
+    await walkTo(page, (await currentStop(page)) + 2);
     await standStill(page);
     check(`${tag} Lulu, ${name}: walking on closes it`, (await speech(page)) === '');
     await stand(page, '.h-kiosk');

@@ -1,3 +1,4 @@
+import { overlaps } from '../../../support/geometry.mjs';
 import { onBothScreens } from '../../../support/screens.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
@@ -78,9 +79,6 @@ const ARM = async () => {
 
 const heard = page => page.evaluate(() => window.__snd.length);
 
-const overlap = (a, b) =>
-  a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-
 const theButton = async (page, label) => {
   const button = page.locator('#lyd');
   const box = await button.boundingBox();
@@ -103,7 +101,7 @@ const theButton = async (page, label) => {
   });
   check(
     `${label}: sound button clear of menu and home`,
-    !overlap(rects.lyd, rects.menu) && !overlap(rects.lyd, rects.hjem),
+    !overlaps(rects.lyd, rects.menu) && !overlaps(rects.lyd, rects.hjem),
     JSON.stringify(rects),
   );
   check(

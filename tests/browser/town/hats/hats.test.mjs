@@ -3,7 +3,7 @@ import { chromium, webkit, devices } from '../../../support/browsers.mjs';
 import { lonelyLastWords } from '../../../support/last-line.mjs';
 import { wanted } from '../../../support/suite.mjs';
 import { buying, states, steady, walkerMoves } from './shop.mjs';
-import { filmOver } from '../../../support/town/walk.mjs';
+import { filmOver } from '../../../support/town/house-film.mjs';
 import {
   BASE,
   check,

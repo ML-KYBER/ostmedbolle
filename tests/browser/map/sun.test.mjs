@@ -1,4 +1,5 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
+import { overlaps, rectOf } from '../../support/geometry.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite, wanted } from '../../support/suite.mjs';
 import { comesTrue, until } from '../../support/comes-true.mjs';
@@ -80,11 +81,11 @@ const firstTap = async (page, label, phone) => {
     await page.locator('.solbar-nu').isHidden(),
   );
   const [barBox, dockBox, creditsBox] = await Promise.all(
-    ['.solbar', '.dok', '.kredit'].map(selector => page.locator(selector).first().boundingBox()),
+    ['.solbar', '.dok', '.kredit'].map(selector => rectOf(page, selector)),
   );
   check(
     `${label}: the bar covers neither dock nor credits`,
-    !sun.overlaps(barBox, dockBox) && !sun.overlaps(barBox, creditsBox),
+    !overlaps(barBox, dockBox) && !overlaps(barBox, creditsBox),
     { barBox, dockBox, creditsBox },
   );
   check(
@@ -177,15 +178,11 @@ const theList = async (page, label, phone) => {
     );
   } else {
     await page.waitForTimeout(600);
-    const [bar, sheet] = await Promise.all([
-      page.locator('.solbar').boundingBox(),
-      page.locator('#sted').boundingBox(),
-    ]);
-    check(
-      `${label}: the bar stands beside the list`,
-      !sun.overlaps(bar, sheet) && bar.x + bar.width <= 1440,
-      { bar, sheet },
-    );
+    const [bar, sheet] = await Promise.all([rectOf(page, '.solbar'), rectOf(page, '#sted')]);
+    check(`${label}: the bar stands beside the list`, !overlaps(bar, sheet) && bar.right <= 1440, {
+      bar,
+      sheet,
+    });
   }
 };
 

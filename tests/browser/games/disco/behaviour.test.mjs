@@ -1,5 +1,6 @@
 import { comesTrue } from '../../../support/comes-true.mjs';
 import { filmOver } from '../../../support/town/house-film.mjs';
+import { walkTo } from '../../../support/town/walk.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
 import {
@@ -10,7 +11,7 @@ import {
   started,
   traces,
   typeBmo,
-  walkTo,
+  standAt,
 } from '../../../support/games/disco-page.mjs';
 
 const BASE = await siteAddress();
@@ -124,9 +125,7 @@ const startAGame = async () => {
 };
 
 const interruptions = async page => {
-  await during(page, 'a second run works, and walking in it', () =>
-    page.evaluate(() => import('/assets/js/street/street.js').then(m => m.walkTo(7))),
-  );
+  await during(page, 'a second run works, and walking in it', () => walkTo(page, 7));
   await during(page, 'a resized window', () => resize(page));
   await during(page, 'day and night switched in the middle', () =>
     page.evaluate(() => document.querySelector('.mode').click()),
@@ -151,7 +150,7 @@ const interruptions = async page => {
 const behaves = async (browser, kind) => {
   begin(kind);
   const { page, files, troubles, violations, close } = await openTown(browser, BASE, kind);
-  await walkTo(page, 4);
+  await standAt(page, 4);
   const early = files.filter(file => SCENE_FILES.test(file));
   check('the scene is not in the first load', !early.length, early);
   await fiveAndTenTaps(page, kind);

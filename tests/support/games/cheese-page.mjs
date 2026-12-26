@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { RESULTS } from '../paths.mjs';
 import { filmOver } from '../town/house-film.mjs';
+import { walkTo } from '../town/walk.mjs';
 import { openVisitor } from '../visitor.mjs';
 
 export const DESK = { viewport: { width: 1440, height: 900 } };
@@ -44,7 +45,7 @@ export const loadTown = async (page, base) => {
 
 /** Walks to the casino and opens its card of games. */
 export const openMenu = async page => {
-  await page.evaluate(() => import('/assets/js/street/street.js').then(m => m.walkTo(5)));
+  await walkTo(page, 5);
   await page.waitForTimeout(2200);
   await page.locator('button[data-gade="#spil"]').click();
   await filmOver(page);

@@ -5,7 +5,7 @@ import { chromium, webkit, devices } from '../../../support/browsers.mjs';
 import { comesTrue } from '../../../support/comes-true.mjs';
 import { ROOT } from '../../../support/paths.mjs';
 import { siteAddress } from '../../../support/server.mjs';
-import { filmOver } from '../../../support/town/walk.mjs';
+import { filmOver } from '../../../support/town/house-film.mjs';
 import { createSuite, wanted } from '../../../support/suite.mjs';
 import { openVisitor } from '../../../support/visitor.mjs';
 

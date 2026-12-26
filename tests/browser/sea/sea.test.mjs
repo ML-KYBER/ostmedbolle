@@ -300,7 +300,7 @@ for (const engine of ['chromium', 'webkit']) {
   begin(engine);
   const browser = await launch(engine);
   await Promise.all([
-    strict(browser, run),
+    strict(browser),
     captain(browser),
     quay(browser).then(() => firstTrip(browser)),
     atSea(browser),

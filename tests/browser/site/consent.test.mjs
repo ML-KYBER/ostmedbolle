@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { comesTrue } from '../../support/comes-true.mjs';
+import { overlaps, rectOf } from '../../support/geometry.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { serveCounting } from '../../support/site/stats-store.mjs';
 import { createSuite } from '../../support/suite.mjs';
@@ -42,7 +43,8 @@ const newPage = async (browser, { gpc, dark, ...device } = {}) => {
   return { ...visitor, sent };
 };
 
-const card = page => page.locator('section.samtykke');
+const CARD = 'section.samtykke';
+const card = page => page.locator(CARD);
 const cardShows = async page => (await card(page).count()) > 0 && (await card(page).isVisible());
 const npc = page => page.locator('.dialogue').filter({ has: page.locator('.dialogue-knap') });
 const choice = page => page.locator('#cookies-valg');
@@ -389,23 +391,15 @@ const theBrowsersSignal = async (browser, { say, device }) => {
   await context.close();
 };
 
-const clearOf = (a, b) =>
-  a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
-
 const whereTheCardSits = async (page, say) => {
-  const dock = await page.locator('nav.knapper').boundingBox();
-  const credits = await page.locator('.kredit').boundingBox();
-  const popup = await card(page).boundingBox();
-  say(
-    "the popup sits above the map's buttons",
-    dock && popup && popup.y + popup.height <= dock.y + 1,
-    [popup, dock],
-  );
-  say(
-    'the popup leaves the credits and cookie button free',
-    credits && popup && clearOf(popup, credits),
-    [popup, credits],
-  );
+  const dock = await rectOf(page, 'nav.knapper');
+  const credits = await rectOf(page, '.kredit');
+  const popup = await rectOf(page, CARD);
+  say("the popup sits above the map's buttons", popup.bottom <= dock.top + 1, [popup, dock]);
+  say('the popup leaves the credits and cookie button free', !overlaps(popup, credits), [
+    popup,
+    credits,
+  ]);
   const button = await page.locator('.kredit [data-samtykke]').boundingBox();
   const spans = await page.evaluate(() =>
     [...document.querySelectorAll('.dok button')]

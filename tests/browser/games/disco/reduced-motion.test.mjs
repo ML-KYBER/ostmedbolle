@@ -11,7 +11,7 @@ import {
   started,
   traces,
   typeBmo,
-  walkTo,
+  standAt,
 } from '../../../support/games/disco-page.mjs';
 
 const BASE = await siteAddress();
@@ -41,7 +41,7 @@ const stands = async (browser, kind, dark) => {
   const visit = await openTown(browser, BASE, kind, { dark, calm: true });
   const { page, troubles, close } = visit;
   const reader = await pictureReader(browser);
-  await walkTo(page, 4);
+  await standAt(page, 4);
   const before = await page.screenshot({ animations: 'allow' });
   const { height } = page.viewportSize();
   const sky = [0, height * 0.28, 2000, height * 0.38];

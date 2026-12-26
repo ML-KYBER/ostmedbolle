@@ -189,6 +189,6 @@ const keyboardRideSuite = async (browser, label, options) => {
 
 await onBothScreens(async (browser, label, options, shot) => {
   await keyboardSuite(browser, label, options, shot, data);
-  await keyboardRideSuite(browser, label, options, shot);
+  await keyboardRideSuite(browser, label, options);
 });
 finish();

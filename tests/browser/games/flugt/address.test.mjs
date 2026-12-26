@@ -8,7 +8,7 @@ import {
   loadStreet,
   openStreet,
   settle,
-  walkTo,
+  walkAndSettle,
   where,
 } from '../../../support/flugt/street.mjs';
 
@@ -94,7 +94,7 @@ const PENNILESS = {
 const fromTheCasino = async () => {
   const { page, troubles, close } = await openStreet(chrome, BASE, DESK, { store: PENNILESS });
   await loadStreet(page, BASE);
-  await walkTo(page, 5);
+  await walkAndSettle(page, 5);
   await page.locator('button[data-gade="#spil"]').click();
   await filmOver(page);
   await page.waitForTimeout(1600);

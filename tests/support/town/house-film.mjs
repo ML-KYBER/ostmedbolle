@@ -1,3 +1,3 @@
-/** The film that carries a visitor into a house takes the page over while it runs. */
+/** Waits until no film between the town and a house is running, on the way in or out. */
 export const filmOver = page =>
-  page.waitForFunction(() => !document.documentElement.classList.contains('husintro'));
+  page.waitForFunction(() => !document.documentElement.matches('.husintro, .fra-hus-ud'));

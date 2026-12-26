@@ -1,4 +1,5 @@
 import { chromium, webkit, devices } from '../../../support/browsers.mjs';
+import { overlaps } from '../../../support/geometry.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { wanted } from '../../../support/suite.mjs';
 import {
@@ -25,7 +26,6 @@ import {
   swipe,
   realSwipe,
   rects,
-  overlap,
   clearOf,
   PROTECT,
   singleLine,
@@ -162,7 +162,7 @@ const chipClearOfNames = async (label, page, chipBox) => {
   );
   check(
     `${label}: chip clear of building names`,
-    nameBoxes.every(r => !overlap(chipBox['.by-chip'], r)),
+    nameBoxes.every(r => !overlaps(chipBox['.by-chip'], r)),
   );
 };
 

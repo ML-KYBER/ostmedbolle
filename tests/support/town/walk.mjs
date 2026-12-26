@@ -3,10 +3,6 @@ const STREET = '/assets/js/street/street.js';
 
 const onPage = (page, work, value) => page.evaluate(work, { ...value, street: STREET });
 
-/** Waits until no film between the town and a house is running. */
-export const filmOver = page =>
-  page.waitForFunction(() => !document.documentElement.classList.contains('husintro'));
-
 /** Waits until the welcome has given way to the town, or gives up after a quarter of a minute. */
 export const welcomeOver = page =>
   page

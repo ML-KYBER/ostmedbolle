@@ -3,7 +3,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { comesTrue } from '../../../support/comes-true.mjs';
 import { chromium, webkit, devices } from '../../../support/browsers.mjs';
 import { siteAddress } from '../../../support/server.mjs';
-import { filmOver } from '../../../support/town/walk.mjs';
+import { filmOver } from '../../../support/town/house-film.mjs';
+import { walkTo } from '../../../support/town/walk.mjs';
 import { createSuite, wanted } from '../../../support/suite.mjs';
 import { openVisitor } from '../../../support/visitor.mjs';
 
@@ -549,10 +550,7 @@ const failures = async (browser, options, tag) => {
     ['the cave', 16],
   ]) {
     const { context, page } = await fresh(browser, options);
-    await page.evaluate(
-      async at => (await import('/assets/js/street/street.js')).walkTo(at, true),
-      index,
-    );
+    await walkTo(page, index, true);
     await page.evaluate(() => {
       for (let n = 0; n < 3; n++) document.dispatchEvent(new CustomEvent('kiosk:theft'));
     });
@@ -652,7 +650,7 @@ const frames = async (browser, options, tag) => {
     await page.keyboard.up('ArrowLeft');
     return result;
   };
-  await page.evaluate(async () => (await import('/assets/js/street/street.js')).walkTo(15, true));
+  await walkTo(page, 15, true);
   const plain = await walk();
   await steal(page);
   await rate(page, FAST);

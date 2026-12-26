@@ -1,4 +1,5 @@
 import { devices } from '../browsers.mjs';
+import { walkTo, welcomeOver } from '../town/walk.mjs';
 import { openVisitor } from '../visitor.mjs';
 
 export const DESK = { viewport: { width: 1440, height: 900 } };
@@ -11,15 +12,10 @@ export const openStreet = (browser, base, device, { calm = false, ...options } =
     ...options,
   });
 
-const welcomeOver = () =>
-  !['velkomst', 'velk-port', 'velk-rejs'].some(name =>
-    document.documentElement.classList.contains(name),
-  );
-
 export const loadStreet = async (page, base, hash = '') => {
   await page.goto(`${base}/${hash}`);
   await page.waitForSelector('.gade .hus');
-  await page.waitForFunction(welcomeOver, null, { timeout: 15000 }).catch(() => {});
+  await welcomeOver(page);
   // The street measures itself again when the pictures and the type have arrived.
   await page.waitForTimeout(1200);
 };
@@ -45,8 +41,8 @@ export const settle = page =>
       }),
   );
 
-export const walkTo = async (page, index) => {
-  await page.evaluate(i => import('/assets/js/street/street.js').then(m => m.walkTo(i)), index);
+export const walkAndSettle = async (page, stop) => {
+  await walkTo(page, stop);
   await settle(page);
   await page.waitForTimeout(120);
 };

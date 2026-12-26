@@ -154,12 +154,4 @@ export const dragSun = async (page, share, { release = true } = {}) => {
   if (release) await page.mouse.up();
 };
 
-export const overlaps = (a, b) =>
-  a &&
-  b &&
-  a.x < b.x + b.width &&
-  b.x < a.x + a.width &&
-  a.y < b.y + b.height &&
-  b.y < a.y + a.height;
-
 export const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `${name}.png`) });

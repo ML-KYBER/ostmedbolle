@@ -1,5 +1,6 @@
 import { AXE } from '../../support/axe.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
+import { overlaps } from '../../support/geometry.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite, wanted } from '../../support/suite.mjs';
 import { visitorPage } from '../../support/visitor-page.mjs';
@@ -120,9 +121,6 @@ const facts = page =>
     };
   });
 
-const apart = (a, b) =>
-  a.bottom <= b.top + 1 || a.top >= b.bottom - 1 || a.right <= b.left + 1 || a.left >= b.right - 1;
-
 const listSuite = async (browser, label, options) => {
   const page = await openMap(browser, options);
   const now = await facts(page);
@@ -146,10 +144,10 @@ const listSuite = async (browser, label, options) => {
   check(`${label} no buttons that need the map`, !now.buttons.length, now.buttons.join());
   check(
     `${label} the sheet, the dock, the title and the credit line are apart`,
-    apart(now.sheet, now.dock) &&
-      apart(now.sheet, now.top) &&
-      apart(now.sheet, now.credit) &&
-      apart(now.dock, now.credit),
+    !overlaps(now.sheet, now.dock) &&
+      !overlaps(now.sheet, now.top) &&
+      !overlaps(now.sheet, now.credit) &&
+      !overlaps(now.dock, now.credit),
     now,
   );
   check(`${label} no sideways scroll`, now.wide <= 0, now.wide);

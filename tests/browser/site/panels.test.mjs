@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { filmOver } from '../../support/town/house-film.mjs';
+import { walkTo } from '../../support/town/walk.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
@@ -40,10 +41,7 @@ const panelBoxes = (page, id) =>
   }, id);
 
 const openPanel = async (page, id) => {
-  await page.evaluate(
-    i => import('/assets/js/street/street.js').then(m => m.walkTo(i)),
-    id === 'spil' ? 5 : 4,
-  );
+  await walkTo(page, id === 'spil' ? 5 : 4);
   await page.waitForTimeout(2200);
   await page.locator(`button[data-gade="#${id}"]`).click();
   await filmOver(page);
@@ -312,7 +310,7 @@ const bollard = async (browser, width, height) => {
   await page.waitForSelector('.gade .uk');
   await page.waitForTimeout(1500);
   for (const stop of [0, 6, 9, 12, 14]) {
-    await page.evaluate(i => import('/assets/js/street/street.js').then(m => m.walkTo(i)), stop);
+    await walkTo(page, stop);
     await page.waitForTimeout(1500);
     const lone = await page.evaluate(() => {
       const fore = document.querySelector('.gade-forgrund');

@@ -1,5 +1,6 @@
 import { chromium, firefox, webkit } from '../../../support/browsers.mjs';
 import { siteAddress } from '../../../support/server.mjs';
+import { walkToDoor } from '../../../support/town/walk.mjs';
 import { createSuite, wanted } from '../../../support/suite.mjs';
 import { openVisitor } from '../../../support/visitor.mjs';
 
@@ -89,14 +90,7 @@ const open = async (name, extra = {}) => {
 const toHouse = async (page, house) => {
   await page.goto(`${BASE}/`);
   await page.waitForSelector('.gade.spil .by-chip', { timeout: 20000 });
-  await page.evaluate(async name => {
-    const { walkTo } = await import('/assets/js/street/street.js');
-    const links = [...document.querySelectorAll('.univers-kort .uk')];
-    walkTo(
-      links.findIndex(link => link.matches(name)),
-      true,
-    );
-  }, `.h-${house}`);
+  await walkToDoor(page, `.h-${house}`, true);
   await page.waitForTimeout(1500);
 };
 

@@ -1,7 +1,9 @@
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
+import { overlaps, rectOf } from '../../support/geometry.mjs';
 import { siteAddress } from '../../support/server.mjs';
+import { filmOver } from '../../support/town/house-film.mjs';
 import { currentStop, walkTo } from '../../support/town/walk.mjs';
 import { lonelyLastWords } from '../../support/last-line.mjs';
 import { createSuite } from '../../support/suite.mjs';
@@ -68,27 +70,6 @@ const walk = async (page, index) => {
   await walkTo(page, index);
   await page.waitForTimeout(1800);
 };
-
-const filmOver = page =>
-  page.waitForFunction(() => !document.documentElement.matches('.husintro, .fra-hus-ud'));
-
-const box = (page, selector) =>
-  page.evaluate(selector => {
-    const r = document.querySelector(selector)?.getBoundingClientRect();
-    return (
-      r && {
-        left: r.left,
-        right: r.right,
-        top: r.top,
-        bottom: r.bottom,
-        width: r.width,
-        height: r.height,
-      }
-    );
-  }, selector);
-
-const apart = (a, b) =>
-  a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
 
 const SHORT_TEXTS =
   'main h1, .gade > p, .borg-banner, footer .motto, .port b, .port > span:not(.stemsk), .sal b, .gade .hus b, .gade .hus span';
@@ -174,9 +155,9 @@ const theTownFits = async (label, page, info, phone) => {
 };
 
 const theCornersAreClear = async (label, page, info, phone) => {
-  const logo = await box(page, 'main > .logo');
+  const logo = await rectOf(page, 'main > .logo');
   check(label + ': crest logo size', Math.abs(logo.width - (phone ? 98 : 144)) <= 10, logo.width);
-  const hint = await box(page, '.gade > p');
+  const hint = await rectOf(page, '.gade > p');
   if (hint.width)
     check(
       label + ': hint under the logo',
@@ -185,7 +166,7 @@ const theCornersAreClear = async (label, page, info, phone) => {
     );
   const pieces = ['footer .mini', 'footer .motto'];
   for (const arrow of ['.gade-pil.venstre', '.gade-pil.hoejre']) {
-    const a = await box(page, arrow);
+    const a = await rectOf(page, arrow);
     check(`${label}: ${arrow} size`, a.width >= (phone ? 48 : 52) - 0.5, a.width);
     check(
       `${label}: ${arrow} in a bottom corner`,
@@ -193,11 +174,11 @@ const theCornersAreClear = async (label, page, info, phone) => {
       JSON.stringify(a),
     );
     for (const piece of pieces)
-      check(`${label}: ${arrow} clear of ${piece}`, apart(a, await box(page, piece)));
+      check(`${label}: ${arrow} clear of ${piece}`, !overlaps(a, await rectOf(page, piece)));
   }
   check(
     label + ': capsule clear of motto',
-    apart(await box(page, 'footer .mini'), await box(page, 'footer .motto')),
+    !overlaps(await rectOf(page, 'footer .mini'), await rectOf(page, 'footer .motto')),
   );
   const alone = await lonelyLastWords(page, SHORT_TEXTS);
   check(label + ': no word alone on a line', alone.length === 0, alone.join(' | '));

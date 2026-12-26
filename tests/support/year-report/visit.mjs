@@ -1,7 +1,7 @@
 import { chromium, webkit, devices } from '../browsers.mjs';
+import { installColors } from '../colors.mjs';
 import { openVisitor } from '../visitor.mjs';
 import {
-  installColour,
   installGeometry,
   installMarks,
   installReport,
@@ -46,14 +46,8 @@ export const openReport = async (
       .map(name => STORED[name]),
   );
   const visitor = await openVisitor(browser, address, { device, store });
-  for (const part of [
-    installGeometry,
-    installColour,
-    installTexts,
-    installMarks,
-    installVerdict,
-    installReport,
-  ])
+  await installColors(visitor.context);
+  for (const part of [installGeometry, installTexts, installMarks, installVerdict, installReport])
     await visitor.context.addInitScript(part);
   await visitor.page.goto(`${address}/regnskab/`);
   await visitor.page.waitForSelector('.slide.aktiv');

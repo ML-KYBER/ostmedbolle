@@ -57,27 +57,10 @@ export const installGeometry = () => {
   };
 };
 
-export const installColour = () => {
-  const lum = c => {
-    const f = c.map(v => {
-      const x = v / 255;
-      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
-  };
-  const rgb = s =>
-    s
-      .match(/[\d.]+/g)
-      .slice(0, 3)
-      .map(Number);
-  window.__inspectorParts.colour = { lum, rgb };
-};
-
 export const installTexts = () => {
   const canvas = document.createElement('canvas').getContext('2d');
 
   const behind = (slide, e, lineBoxes) => {
-    const { colour } = window.__inspectorParts;
     let op = 1;
     let hidden = false;
     let bg = null;
@@ -94,9 +77,8 @@ export const installTexts = () => {
           r.bottom <= box.bottom + 1,
       );
       if (!bg && inside && !(a instanceof SVGElement)) {
-        const v = colour.rgb(s.backgroundColor.replace(/^rgb\(/, 'rgba(').replace(/\)$/, ', 1)'));
         const alpha = /rgba\([^)]*,\s*([\d.]+)\)/.exec(s.backgroundColor);
-        if (!alpha || +alpha[1] > 0.5) bg = v;
+        if (!alpha || +alpha[1] > 0.5) bg = s.backgroundColor;
       }
     }
     return { op, hidden, bg };
@@ -123,8 +105,8 @@ export const installTexts = () => {
   };
 
   window.__inspectorParts.texts = (slide, quad) => {
-    const { colour } = window.__inspectorParts;
-    const storyBg = colour.rgb(getComputedStyle(document.getElementById('story')).backgroundColor);
+    const { contrast, over } = window.colors;
+    const storyBg = getComputedStyle(document.getElementById('story')).backgroundColor;
     const texts = [];
     const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
     for (let n; (n = walker.nextNode());) {
@@ -138,8 +120,7 @@ export const installTexts = () => {
       const { op, hidden, bg: own } = behind(slide, e, lineBoxes);
       const bg = own || storyBg;
       const svg = e instanceof SVGElement;
-      const fg = colour.rgb(svg ? cs.fill : cs.color).map((v, i) => v * op + bg[i] * (1 - op));
-      const [hi, lo] = [colour.lum(fg), colour.lum(bg)].sort((a, b) => b - a);
+      const fg = over(svg ? cs.fill : cs.color, bg, op);
       const scale = svg ? Math.hypot(e.getScreenCTM().a, e.getScreenCTM().b) : 1;
       const px = parseFloat(cs.fontSize) * scale;
       const lines = inkOf(e, text, lineBoxes, quad);
@@ -156,7 +137,7 @@ export const installTexts = () => {
         el: e,
         px: +px.toFixed(1),
         op: +op.toFixed(2),
-        ratio: +((hi + 0.05) / (lo + 0.05)).toFixed(2),
+        ratio: +contrast(fg, bg).toFixed(2),
         kind: running ? 'tekst' : 'etiket',
         lines,
       });

@@ -1,10 +1,9 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { chromium, webkit } from '../browsers.mjs';
 import { noWebGL } from '../no-webgl.mjs';
 import { RESULTS } from '../paths.mjs';
-import { DESKTOP, PHONE } from '../screens.mjs';
+import { PHONE, onBothScreens as onScreens } from '../screens.mjs';
 import { openVisitor } from '../visitor.mjs';
 
 export const SHOTS = path.join(RESULTS, 'tower');
@@ -76,15 +75,8 @@ const pictures = suffix => async (page, name, fast) => {
   await sleep(150);
 };
 
-const TOWER_SCREENS = [
-  ['chromium desktop', chromium, DESKTOP, 'desk'],
-  ['webkit iPhone', webkit, PHONE, 'iphone'],
-];
-
-export const onBothScreens = async run => {
-  for (const [label, engine, device, suffix] of TOWER_SCREENS) {
-    const browser = await engine.launch();
-    await run(browser, label, device, pictures(suffix));
-    await browser.close();
-  }
-};
+/** Runs the same promises on both screens; `shot` names its pictures after the screen. */
+export const onBothScreens = run =>
+  onScreens((browser, label, device) =>
+    run(browser, label, device, pictures(device === PHONE ? 'iphone' : 'desk')),
+  );

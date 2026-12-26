@@ -190,9 +190,9 @@ const lateEngineSuite = async (browser, label, options) => {
   await made.context.close();
 };
 
-await onBothScreens(async (browser, label, options, shot) => {
-  await soundSuite(browser, label, options, shot);
-  await gatedSoundSuite(browser, label, options, shot);
-  await lateEngineSuite(browser, label, options, shot);
+await onBothScreens(async (browser, label, options) => {
+  await soundSuite(browser, label, options);
+  await gatedSoundSuite(browser, label, options);
+  await lateEngineSuite(browser, label, options);
 });
 finish();

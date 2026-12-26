@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { filmOver } from '../../../support/town/walk.mjs';
+import { filmOver } from '../../../support/town/house-film.mjs';
 import {
   check,
   begin,

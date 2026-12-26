@@ -216,8 +216,8 @@ const atlasSuite = async (browser, label, options) => {
 await onBothScreens(async (browser, label, options, shot) => {
   await tracesSuite(browser, label, options, shot, data);
   await nicheShareSuite(browser, label, options, shot, data);
-  await dismissedShareSuite(browser, label, options, shot);
-  await escapeAtStartSuite(browser, label, options, shot);
-  await atlasSuite(browser, label, options, shot);
+  await dismissedShareSuite(browser, label, options);
+  await escapeAtStartSuite(browser, label, options);
+  await atlasSuite(browser, label, options);
 });
 finish();

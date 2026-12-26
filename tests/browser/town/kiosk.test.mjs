@@ -1,7 +1,8 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { until } from '../../support/comes-true.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { filmOver } from '../../support/town/walk.mjs';
+import { filmOver } from '../../support/town/house-film.mjs';
+import { walkTo, walkToDoor } from '../../support/town/walk.mjs';
 import { lonelyLastWords } from '../../support/last-line.mjs';
 import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
@@ -78,9 +79,6 @@ const hears = (page, text) => until(page, text => window.__said.some(s => s[1] =
 const quiet = page =>
   until(page, () => !document.querySelector('.by-fest').textContent, null, 9000);
 
-const stopOf = selector =>
-  [...document.querySelectorAll('.univers-kort .uk')].indexOf(document.querySelector(selector));
-
 const atKiosk = page =>
   until(
     page,
@@ -95,13 +93,7 @@ const atKiosk = page =>
   );
 
 const walk = async (page, selector) => {
-  await page.evaluate(
-    async index => {
-      const { walkTo } = await import('/assets/js/street/street.js');
-      walkTo(index);
-    },
-    await page.evaluate(stopOf, selector),
-  );
+  await walkToDoor(page, selector);
   await until(
     page,
     selector => {
@@ -357,10 +349,7 @@ const chase = async (browser, options, tag) => {
   const before = (await said(page)).length;
   await page.click('.kiosk-stjael');
   await until(page, () => document.documentElement.classList.contains('jagt'));
-  await page.evaluate(async () => {
-    const { walkTo } = await import('/assets/js/street/street.js');
-    walkTo(4);
-  });
+  await walkTo(page, 4);
   await page.waitForTimeout(900);
   await page.click('.by-chip');
   await page.click('.by-til-kiosk');

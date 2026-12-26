@@ -16,7 +16,7 @@ import {
   pictureReader,
   traces,
   typeBmo,
-  walkTo,
+  standAt,
 } from '../../../support/games/disco-page.mjs';
 
 // The clock is stopped and the whole ten seconds are stepped through, a picture every 50 ms.
@@ -115,7 +115,7 @@ const looks = async (browser, kind, dark) => {
   begin(`${kind} ${dark ? 'night' : 'day'}`);
   const { page, troubles, close } = await openTown(browser, BASE, kind, { dark });
   const reader = await pictureReader(browser);
-  await walkTo(page, 4);
+  await standAt(page, 4);
   await page.waitForTimeout(6000);
   await page.evaluate(() => import('/assets/js/disco/disco.js').then(m => m.warmDisco()));
   await freezeClock(page);

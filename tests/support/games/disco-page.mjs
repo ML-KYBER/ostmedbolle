@@ -1,4 +1,6 @@
 import { devices, chromium, webkit } from '../browsers.mjs';
+import { installColors } from '../colors.mjs';
+import { walkTo } from '../town/walk.mjs';
 import { openVisitor } from '../visitor.mjs';
 
 const small = { ...devices['iPhone 13'], deviceScaleFactor: 1 };
@@ -27,11 +29,8 @@ export const openTown = async (browser, base, kind, { dark = false, calm = false
   return { ...visit, files };
 };
 
-export const walkTo = async (page, stop) => {
-  await page.evaluate(
-    to => import('/assets/js/street/street.js').then(m => m.walkTo(to, true)),
-    stop,
-  );
+export const standAt = async (page, stop) => {
+  await walkTo(page, stop, true);
   await page.waitForFunction(
     to => document.querySelector('.gade').dataset.stop === String(to),
     stop,
@@ -74,6 +73,7 @@ export const traces = page =>
 /** A page of its own that reads the pixels of screenshots: `work` gets the decoded image. */
 export const pictureReader = async browser => {
   const context = await browser.newContext();
+  await installColors(context);
   const page = await context.newPage();
   const read = (buffer, work, argument) =>
     page.evaluate(

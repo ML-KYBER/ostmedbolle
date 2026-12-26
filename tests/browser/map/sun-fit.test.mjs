@@ -1,4 +1,5 @@
 import { chromium, webkit } from '../../support/browsers.mjs';
+import { overlaps } from '../../support/geometry.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import { until } from '../../support/comes-true.mjs';
@@ -61,15 +62,15 @@ const layout = async (label, launch) => {
           one => one.getClientRects().length && getComputedStyle(one).visibility !== 'hidden',
         );
         if (!element) return null;
-        const { x, y, width, height } = element.getBoundingClientRect();
-        return { x, y, width, height };
+        const { left, right, top, bottom, width } = element.getBoundingClientRect();
+        return { left, right, top, bottom, width };
       };
       const bar = document.querySelector('.solbar');
       return {
         bar: box('.solbar'),
         docks: [...document.querySelectorAll('.dok')]
           .map(dock => dock.getBoundingClientRect())
-          .map(({ x, y, width, height }) => ({ x, y, width, height })),
+          .map(({ left, right, top, bottom, width }) => ({ left, right, top, bottom, width })),
         credits: box('.kredit'),
         top: box('.top .hjem'),
         wide: document.documentElement.scrollWidth > innerWidth,
@@ -88,18 +89,18 @@ const layout = async (label, launch) => {
     check(
       `${size}: the bar is whole and inside the screen`,
       boxes.bar &&
-        boxes.bar.x >= 0 &&
-        boxes.bar.x + boxes.bar.width <= width + 0.5 &&
-        boxes.bar.y >= 0 &&
+        boxes.bar.left >= 0 &&
+        boxes.bar.right <= width + 0.5 &&
+        boxes.bar.top >= 0 &&
         !boxes.wide &&
         !boxes.cut.length,
       boxes,
     );
     check(
       `${size}: it covers neither dock, credits nor title`,
-      !boxes.docks.some(dock => dock.width && sun.overlaps(boxes.bar, dock)) &&
-        !sun.overlaps(boxes.bar, boxes.credits) &&
-        !sun.overlaps(boxes.bar, boxes.top),
+      !boxes.docks.some(dock => dock.width && overlaps(boxes.bar, dock)) &&
+        !overlaps(boxes.bar, boxes.credits) &&
+        !overlaps(boxes.bar, boxes.top),
       boxes,
     );
     await page
