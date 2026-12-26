@@ -1,4 +1,4 @@
-import { ApiError, get, post } from '../core/api-client.js';
+import { ApiError, get, post, shortFailure } from '../core/api-client.js';
 import { notify } from '../core/shell.js';
 import { update } from '../core/state.js';
 
@@ -32,17 +32,13 @@ export async function syncPending() {
 }
 
 export function failureText(error) {
-  if (error instanceof ApiError && error.code === 'net') {
-    return 'Der er ingen forbindelse. Prøv igen.';
-  }
-  if (error instanceof ApiError && error.status === 429) return 'Prøv igen om lidt.';
   if (error instanceof ApiError && error.code === 'trin') {
     return 'Face ID blev ikke bekræftet. Ændringen er ikke gemt.';
   }
   if (error instanceof ApiError && error.status === 422) {
     return 'Det kan ikke gemmes sådan. Tjek feltet og prøv igen.';
   }
-  return 'Det lykkedes ikke. Prøv igen.';
+  return shortFailure(error, 'Det lykkedes ikke. Prøv igen.');
 }
 
 export async function commit(action, body, text, onUndone) {

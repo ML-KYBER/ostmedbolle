@@ -3,6 +3,7 @@ import { encode } from '../core/base64url.js';
 import { hex } from '../keys/bytes.js';
 import {
   LockedError,
+  lockReason,
   openDraft,
   pinnedKeys,
   sealDraft,
@@ -33,10 +34,6 @@ const NO_SNAPSHOT = {
   rod: 'Browseren regner en anden rod ud end den underskrevne',
 };
 
-function unlockable() {
-  return state.passkey?.prf !== false && UNLOCKABLE.has(state.lockReason ?? 'laast');
-}
-
 async function deviceHalf(row, nr) {
   if (row.ok !== true) return row;
   if (state.locked) {
@@ -44,7 +41,7 @@ async function deviceHalf(row, nr) {
       ...row,
       ok: null,
       stat: 'Denne enhed er låst, så den kan ikke tjekkes endnu',
-      unlock: unlockable(),
+      unlock: UNLOCKABLE.has(lockReason()),
     };
   }
   try {
@@ -59,7 +56,7 @@ async function deviceHalf(row, nr) {
         ...row,
         ok: null,
         stat: 'Denne enhed er låst, så den kan ikke tjekkes endnu',
-        unlock: unlockable(),
+        unlock: UNLOCKABLE.has(lockReason()),
       };
     }
     return { ...row, ok: false, stat: 'Holdnøglen virker ikke på denne enhed' };
@@ -79,7 +76,7 @@ async function statsHalf(row) {
     ...row,
     ok: null,
     stat: 'Denne enhed er låst, så den kan ikke tjekkes endnu',
-    unlock: unlockable(),
+    unlock: UNLOCKABLE.has(lockReason()),
   };
   if (state.locked) return row.mangler ? row : locked;
   try {

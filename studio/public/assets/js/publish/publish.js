@@ -1,6 +1,6 @@
 import { ApiError, get, post } from '../core/api-client.js';
 import { decode, encode } from '../core/base64url.js';
-import { LockedError, pendingGrants, pinnedKeys, signers } from '../keys/e2e-keys.js';
+import { LockedError, lockReason, pendingGrants, pinnedKeys, signers } from '../keys/e2e-keys.js';
 import { leafHash, treeRoot } from '../keys/merkle.js';
 import { dsaVerify } from '../keys/post-quantum.js';
 import { fromHex, hex, utf8 } from '../keys/bytes.js';
@@ -204,11 +204,7 @@ async function faceId() {
 
 async function ready() {
   if (state.locked) await pendingGrants().catch(() => []);
-  if (state.locked) {
-    throw new LockedError(
-      state.passkey?.prf === false ? 'uden-prf' : (state.lockReason ?? 'laast'),
-    );
-  }
+  if (state.locked) throw new LockedError(lockReason());
   const me = await get('mig');
   if (me.inde && me.trin > STEP_UP_MARGIN) await faceId();
 }

@@ -9,6 +9,8 @@ export class ApiError extends Error {
   }
 }
 
+export const OFFLINE = 'Der er ingen forbindelse.';
+
 let stepUpHandler = null;
 let stepUpRunning = null;
 
@@ -56,8 +58,7 @@ async function send(action, init, query = {}) {
 }
 
 export function shortFailure(error, otherwise) {
-  if (error instanceof ApiError && error.code === 'net')
-    return 'Der er ingen forbindelse. Prøv igen.';
+  if (error instanceof ApiError && error.code === 'net') return `${OFFLINE} Prøv igen.`;
   if (error instanceof ApiError && error.status === 429) return 'Prøv igen om lidt.';
   return otherwise;
 }

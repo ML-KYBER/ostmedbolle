@@ -48,7 +48,7 @@ const skAad = passkey => `bmo-studio/v1/enhed-sk|${passkey}`;
 const holdAad = (nr, passkey) => `bmo-studio/v1/hold|${nr}|${passkey}`;
 const pinAad = passkey => `bmo-studio/v1/aftryk|${passkey}`;
 
-function lockReason() {
+export function lockReason() {
   if (state.passkey?.prf === false) return 'uden-prf';
   return state.lockReason ?? 'laast';
 }

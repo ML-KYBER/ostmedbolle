@@ -4,7 +4,7 @@ import { state, subscribe, update } from '../core/state.js';
 import { clock, date, longDate, number, since } from '../core/format.js';
 import { listDrafts } from '../review/drafts.js';
 import { lineParts } from '../security/log-lines.js';
-import { LockedError, lockMessage, pendingGrants } from '../keys/e2e-keys.js';
+import { LockedError, lockMessage, lockReason, pendingGrants } from '../keys/e2e-keys.js';
 import { grant } from '../keys/grant.js';
 import { publishNow } from '../publish/publish.js';
 import { stepUp } from '../keys/step-up.js';
@@ -245,8 +245,7 @@ function lockedCard() {
   const paint = () => {
     card.hidden = !state.locked;
     message.textContent = lockMessage();
-    const reason = state.passkey?.prf === false ? 'uden-prf' : (state.lockReason ?? 'laast');
-    button.hidden = reason === 'uden-prf' || reason === 'motor' || reason === 'aftryk';
+    button.hidden = ['uden-prf', 'motor', 'aftryk'].includes(lockReason());
   };
   return { card, paint };
 }

@@ -1,5 +1,5 @@
 import { h, icon } from '../core/dom.js';
-import { ApiError, post } from '../core/api-client.js';
+import { ApiError, post, shortFailure } from '../core/api-client.js';
 import { notify, setActionBar } from '../core/shell.js';
 import { LockedError, sealNote } from '../keys/e2e-keys.js';
 import { publishNow } from '../publish/publish.js';
@@ -34,13 +34,10 @@ function confetti() {
 
 function failureText(error) {
   if (error?.code === 'laast') return error.message;
-  if (error instanceof ApiError && error.code === 'net')
-    return 'Der er ingen forbindelse. Prøv igen.';
-  if (error instanceof ApiError && error.status === 429) return 'Prøv igen om lidt.';
   if (error instanceof ApiError && error.code === 'trin') {
     return 'Face ID blev ikke bekræftet. Det, du har skrevet, er gemt. Prøv igen.';
   }
-  return 'Det lykkedes ikke. Tjek felterne og prøv igen.';
+  return shortFailure(error, 'Det lykkedes ikke. Tjek felterne og prøv igen.');
 }
 
 function finished(ctx, { live, created, visit, placeId, why }) {

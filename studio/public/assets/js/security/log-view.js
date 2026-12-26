@@ -1,5 +1,5 @@
 import { h } from '../core/dom.js';
-import { ApiError, get } from '../core/api-client.js';
+import { OFFLINE, get, shortFailure } from '../core/api-client.js';
 import { clock, since } from '../core/format.js';
 import { chainCode, lineParts } from './log-lines.js';
 
@@ -14,9 +14,7 @@ const FILTERS = [
 ];
 
 function failureText(error) {
-  if (error instanceof ApiError && error.code === 'net') return 'Der er ingen forbindelse.';
-  if (error instanceof ApiError && error.status === 429) return 'Prøv igen om lidt.';
-  return 'Logbogen kunne ikke hentes.';
+  return error.code === 'net' ? OFFLINE : shortFailure(error, 'Logbogen kunne ikke hentes.');
 }
 
 function lineItem(line) {
