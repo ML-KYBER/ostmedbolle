@@ -47,6 +47,8 @@ The other pages work the same way on a smaller scale: one HTML file, their style
 
 What several pages need lies in `site/assets/js/core/`, one subject a module: `elements` and `pictures` make nodes and canvases, `easing` has the curves a movement follows, `storage` remembers and never throws, `day` knows the date in Copenhagen, `text` writes numbers, prices and dates in Danish, `random` holds the seeded rows that give everybody the same puzzle on the same day, `stars` and `textures` are the sky the intro and the galaxy share. `front/` belongs to the front page alone, `pages/` to the pages behind the houses, and the other folders are features: `street/`, `town/`, `games/`, `cheese/`.
 
+The stylesheets in `site/assets/css/` lie in folders of the same names. `core/` holds the fonts, the colours of day and night, the reset and the turns from page to page. `pages/` holds what the houses' pages share: the menu, the frame of a page with sections, the controls around a 3D scene. What only one page needs lies beside it, as in `boersen/css/`. A page names its sheets in its head, the shared ones first, and the release makes one file of them.
+
 ## The town
 
 The town is an HTML list of links, and the street is how the list is drawn. A screen reader, or a browser without JavaScript, gets the same links in the same order.

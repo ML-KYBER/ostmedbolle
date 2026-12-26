@@ -1,0 +1,42 @@
+/* The first slide's colours: story.js sets the next ones, and the background glides between them. */
+:root {
+  --bg: var(--orange);
+  --fg: var(--ink);
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html {
+  font:
+    400 1rem/1.4 'DM Sans',
+    system-ui,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+@property --glans {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #b24a26;
+}
+@property --skygge {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #8a361b;
+}
+body {
+  --glans: color-mix(in srgb, var(--bg) 72%, #140d08);
+  --skygge: color-mix(in srgb, var(--bg) 48%, #140d08);
+  background: radial-gradient(60% 60% at 50% 45%, var(--glans), var(--skygge));
+  transition:
+    --glans 0.6s,
+    --skygge 0.6s;
+}
+::view-transition-old(bmo-logo),
+::view-transition-new(bmo-logo) {
+  animation: none;
+  opacity: 0;
+}

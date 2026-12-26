@@ -1,0 +1,63 @@
+.hero::after {
+  background-image: url(../../assets/huse/bydel.svg?v=2);
+  width: clamp(6.5rem, max(12vw, 30vw - 13rem), 13rem);
+}
+.dark .hero::after {
+  background-image: url(../../assets/huse/bydel-nat.svg?v=2);
+}
+.knap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+.knap.alt {
+  color: var(--ink);
+  background: var(--paper);
+}
+h3 {
+  font:
+    400 1.55rem/1.1 'Caveat Brush',
+    cursive;
+  text-wrap: balance;
+}
+.forklar {
+  margin-top: 0.5rem;
+  max-width: 46rem;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.chip {
+  display: inline-flex;
+  flex: none;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  max-width: 100%;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.chip[aria-pressed='true'] {
+  color: var(--on);
+  background: var(--cheese);
+}
+.chip[data-direction='ascending'] .sort-pil::after {
+  content: '↑';
+}
+.chip[data-direction='descending'] .sort-pil::after {
+  content: '↓';
+}

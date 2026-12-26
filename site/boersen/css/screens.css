@@ -1,0 +1,200 @@
+@media (max-width: 43rem) {
+  .hero-styr {
+    flex-direction: column;
+  }
+}
+@media (max-width: 23rem) {
+  .status {
+    gap: 0.45rem;
+    padding-inline: 0.75rem;
+  }
+}
+@media (min-width: 48.01rem) {
+  .tavle-ramme {
+    max-height: 70svh;
+    overflow: auto;
+  }
+  .tavle {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .tavle thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--paper);
+  }
+}
+@media (max-width: 48rem) {
+  .handel-gitter {
+    grid-template-columns: 1fr;
+  }
+  .tavle,
+  .tavle tbody,
+  .tavle thead {
+    display: block;
+  }
+  .tavle thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-bottom: 0.7rem;
+  }
+  .tavle th,
+  .tavle th:nth-child(-n + 3) {
+    padding: 0;
+    text-align: center;
+    border: 0;
+  }
+  .tavle th .sort {
+    padding: 0.2rem 0.7rem;
+    font-size: 0.82rem;
+    background: var(--cream);
+    border: 2px solid var(--line);
+    border-radius: 999px;
+  }
+  .tavle th[aria-sort] .sort {
+    border-color: var(--ink);
+  }
+  .tavle .raekke {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.9rem;
+    margin-top: 0.6rem;
+    padding: 0.65rem 0.9rem;
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 1rem;
+  }
+  .tavle .raekke::after {
+    content: '';
+    flex: 0 0 100%;
+    order: 5;
+  }
+  .tavle .raekke:hover {
+    background: var(--hover);
+  }
+  .tavle td,
+  .tavle td:nth-child(-n + 3) {
+    padding: 0;
+    text-align: left;
+    border: 0;
+  }
+  .c-symbol {
+    order: 1;
+    flex: 0 0 3.2rem;
+  }
+  .c-sted {
+    order: 2;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .c-kurs {
+    order: 3;
+  }
+  .c-aendring {
+    order: 6;
+    font-size: 0.95rem;
+  }
+  .c-pris,
+  .c-point,
+  .c-folk,
+  .c-sektor {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+  .c-pris {
+    order: 7;
+  }
+  .c-point {
+    order: 8;
+  }
+  .c-folk {
+    order: 9;
+  }
+  .c-sektor {
+    order: 10;
+  }
+  .c-pris::before,
+  .c-point::before,
+  .c-folk::before {
+    content: attr(data-label) ' ';
+  }
+  .c-kurs strong {
+    font-size: 1.3rem;
+    line-height: 1.2;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    margin-inline: -1.05rem;
+    padding: 0.5rem 1.05rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+@media (max-width: 34rem) {
+  .tape {
+    border-radius: 1.2rem;
+  }
+  .hjaelpekort {
+    width: calc(100% - 1rem);
+    padding: 1rem 1rem 0;
+  }
+  .hjaelpekort::after {
+    height: 1.2rem;
+    margin-inline: -1rem;
+  }
+  .hjaelpekort h2 {
+    font-size: 1.9rem;
+  }
+  .hjaelp-tal div {
+    display: block;
+    text-wrap: pretty;
+  }
+  .hjaelp-tal :is(dt, dd) {
+    display: inline;
+  }
+  .hjaelp-tal dt {
+    margin-right: 0.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tape-knap,
+  .hjaelp-pause {
+    display: none;
+  }
+  .tape {
+    max-height: 9rem;
+    overflow-y: auto;
+    border-radius: 1.2rem;
+  }
+  .tape-spor {
+    display: block;
+    width: auto;
+  }
+  .tape-liste {
+    flex-wrap: wrap;
+  }
+  .tape-liste[aria-hidden='true'] {
+    display: none;
+  }
+  @media (max-width: 48rem) {
+    .tape {
+      max-height: none;
+      overflow: auto hidden;
+    }
+    .tape-spor {
+      display: flex;
+      width: max-content;
+    }
+    .tape-liste {
+      flex-wrap: nowrap;
+    }
+  }
+  .status.aaben .status-prik,
+  .knap.ringer svg {
+    animation: none;
+  }
+}

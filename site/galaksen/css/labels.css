@@ -1,0 +1,62 @@
+.maerker {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.maerke,
+.ring-navn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.maerke {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(3, 4, 10, 0.78);
+  color: var(--cream);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-shadow: 0 1px 4px #000;
+}
+.maerke::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 7px;
+  margin-left: -1px;
+  background: var(--cream);
+}
+.maerke-pris {
+  margin-left: 0.4em;
+  font-weight: 400;
+}
+.maerke.valgt::after {
+  top: calc(100% + 2px);
+  background: var(--cheese);
+}
+.maerke.valgt {
+  background: var(--cheese);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  text-shadow: none;
+  font-size: 0.9rem;
+}
+.ring-navn {
+  color: var(--cheese);
+  font:
+    400 1.05rem/1 'Caveat Brush',
+    cursive;
+  text-shadow:
+    0 0 6px #000,
+    0 0 2px #000;
+}
+.ring-navn.sol {
+  color: #fff4d8;
+  font-size: 1.3rem;
+}

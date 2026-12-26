@@ -1,0 +1,126 @@
+@property --hul {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+html:is(.ost-ind, .ost-ud)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  transform-origin: var(--hx, 50%) var(--hy, 46%);
+  background:
+    radial-gradient(
+      circle at var(--hx, 50%) var(--hy, 46%),
+      #2b1d14 calc(var(--hul) + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(
+      circle at 16% 20%,
+      #2b1d14 calc(var(--hul) * 0.62 + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(
+      circle at 84% 16%,
+      #2b1d14 calc(var(--hul) * 0.7 + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(
+      circle at 22% 82%,
+      #2b1d14 calc(var(--hul) * 0.74 + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(
+      circle at 80% 78%,
+      #2b1d14 calc(var(--hul) * 0.66 + min(3px, var(--hul))),
+      transparent 0
+    ),
+    radial-gradient(circle at 66% 62%, #f2a12c 5vmin, transparent 0),
+    radial-gradient(circle at 34% 38%, #f2a12c 3vmin, transparent 0),
+    radial-gradient(circle at 56% 88%, #f2a12c 3.6vmin, transparent 0),
+    radial-gradient(circle at 90% 46%, #f2a12c 2.4vmin, transparent 0),
+    radial-gradient(circle at 8% 56%, #f2a12c 3.4vmin, transparent 0),
+    radial-gradient(circle at 40% 8%, #f2a12c 2vmin, transparent 0), #ffb43f;
+  mask:
+    radial-gradient(circle at var(--hx, 50%) var(--hy, 46%), transparent var(--hul), #000 0),
+    radial-gradient(circle at 16% 20%, transparent calc(var(--hul) * 0.62), #000 0),
+    radial-gradient(circle at 84% 16%, transparent calc(var(--hul) * 0.7), #000 0),
+    radial-gradient(circle at 22% 82%, transparent calc(var(--hul) * 0.74), #000 0),
+    radial-gradient(circle at 80% 78%, transparent calc(var(--hul) * 0.66), #000 0);
+  mask-composite: intersect;
+}
+html.ost-ud::after {
+  animation: ost-luk 0.55s cubic-bezier(0.55, 0, 0.45, 1) 0.85s both;
+}
+html.ost-ind::after {
+  animation: ost-aabn 1.2s cubic-bezier(0.7, 0, 0.2, 1) 0.15s both;
+}
+html.ost-ind::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: ost-fokus 1.2s cubic-bezier(0.5, 0, 0.2, 1) 0.15s both;
+}
+.ost-skive {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.ost-skive path {
+  fill: #ffb43f;
+  fill-rule: evenodd;
+  stroke: #2b1d14;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ost-skive .s {
+  fill: #2b1d14;
+  stroke: none;
+}
+.ost-skive .p {
+  fill: #f2a12c;
+  stroke: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:is(.ost-ind, .ost-ud)::after,
+  html.ost-ind::before,
+  .ost-skive {
+    content: none;
+    display: none;
+  }
+}
+@keyframes ost-luk {
+  from {
+    --hul: var(--fra, 80vmax);
+  }
+  to {
+    --hul: 0px;
+  }
+}
+@keyframes ost-aabn {
+  from {
+    --hul: 0px;
+    scale: 1;
+  }
+  to {
+    --hul: var(--fra, 80vmax);
+    scale: 1.5;
+  }
+}
+@keyframes ost-fokus {
+  to {
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
+}

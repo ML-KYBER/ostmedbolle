@@ -1,0 +1,113 @@
+.formler {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.formel {
+  border-bottom: 1.5px dashed var(--line);
+}
+.formel:last-child {
+  border: 0;
+}
+.formel summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.formel summary::-webkit-details-marker {
+  display: none;
+}
+.formel summary::before {
+  content: '';
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  rotate: -45deg;
+  transition: rotate 0.2s;
+}
+.formel[open] summary::before {
+  rotate: 45deg;
+}
+.formel p {
+  margin: 0 0 0.6rem;
+  text-wrap: pretty;
+}
+.formel-boks {
+  margin: 0.3rem 0 0.7rem;
+  padding: 0.8rem 0.9rem;
+  overflow-x: auto;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 0.9rem;
+}
+.formel-boks math {
+  width: max-content;
+  min-width: 100%;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+.kilder ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+  padding-left: 1.1rem;
+}
+.kilder li {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.omr-rul {
+  overflow-x: auto;
+  margin-top: 0.8rem;
+}
+.tabel {
+  margin-top: 1.2rem;
+}
+.tabel summary {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+.tabel summary::-webkit-details-marker {
+  display: none;
+}
+.rul {
+  overflow-x: auto;
+  margin-top: 0.8rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 0.4rem 0.5rem;
+  text-align: right;
+  border-bottom: 1.5px solid var(--line);
+  white-space: nowrap;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+th {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}

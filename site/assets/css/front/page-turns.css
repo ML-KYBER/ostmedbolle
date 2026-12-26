@@ -1,0 +1,28 @@
+.logo {
+  view-transition-name: bmo-logo;
+}
+html.kort .logo {
+  view-transition-name: none;
+}
+::view-transition-group(bmo-logo) {
+  animation-duration: 0.65s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(root) {
+  z-index: 1;
+  animation: side-ud 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: -24px 0 60px rgba(43, 29, 20, 0.2);
+}
+::view-transition-new(root) {
+  animation: side-frem 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.fra-historie::view-transition {
+  background: #140d08;
+}
+.fra-historie::view-transition-old(root) {
+  animation: historie-ned 0.5s cubic-bezier(0.5, 0, 0.75, 0) both;
+  box-shadow: 0 -24px 60px rgba(43, 29, 20, 0.2);
+}
+.fra-historie::view-transition-new(root) {
+  animation: historie-frem 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}

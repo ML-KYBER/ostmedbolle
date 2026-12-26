@@ -1,0 +1,96 @@
+.horo {
+  position: relative;
+  scroll-margin-top: calc(var(--bar) + 1rem);
+  max-width: 34rem;
+  margin: 0.5rem auto 1.2rem;
+  padding: 1.2rem 1.2rem 1.3rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.horo-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+}
+.horo-bun + * {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.horo-bun svg {
+  display: block;
+  width: 4.4rem;
+  height: 4.4rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.horo-dag,
+.horo-motto {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+.horo-navn {
+  font:
+    400 min(2.1rem, 11vw) / 1.05 'Caveat Brush',
+    cursive;
+  color: var(--orange-dark);
+  overflow-wrap: anywhere;
+}
+.horo-humoer {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.horo-linje {
+  margin-bottom: 0.9rem;
+}
+.horo-sted {
+  font-weight: 700;
+  color: var(--up);
+}
+.fakta-liste {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.fakta {
+  display: grid;
+  grid-template-columns: min(6.5rem, 40%) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 0.7rem;
+}
+.fakta span {
+  text-align: left;
+  text-wrap: pretty;
+}
+.fakta small {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.terning {
+  display: grid;
+  grid-template: repeat(3, 0.5rem) / repeat(3, 0.5rem);
+  gap: 0.15rem;
+  width: max-content;
+  padding: 0.3rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0.5rem;
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: rotate(-4deg);
+}
+.terning i {
+  border-radius: 50%;
+}
+.terning .pip {
+  background: var(--ink);
+}

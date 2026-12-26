@@ -23,10 +23,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/caveat-brush-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="taarnet.css">
-<link rel="stylesheet" href="../assets/css/place-cards.css">
-<link rel="stylesheet" href="../assets/css/site-menu.css">
-<script src="../kort/tema.js"></script>
+<link rel="stylesheet" href="../assets/css/core/fonts.css">
+<link rel="stylesheet" href="../assets/css/core/day.css">
+<link rel="stylesheet" href="../assets/css/core/reset.css">
+<link rel="stylesheet" href="../assets/css/core/turns.css">
+<link rel="stylesheet" href="../assets/css/pages/sideways-turn.css">
+<link rel="stylesheet" href="../assets/css/pages/scene-page.css">
+<link rel="stylesheet" href="../assets/css/pages/scene-controls.css">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/topbar.css">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/controls.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/ride.css">
+<link rel="stylesheet" href="../assets/css/pages/place-cards.css">
+<link rel="stylesheet" href="../assets/css/pages/site-menu.css">
+<script src="../assets/js/pages/theme.js"></script>
 <script src="../assets/js/pages/door-layer.js"></script>
 </head>
 <body>
@@ -124,6 +136,8 @@
 <div class="fald-tegning" id="fald-taarn"></div>
 <ol class="fald-liste" id="fald-liste"></ol>
 </section>
+<link rel="modulepreload" href="scene/scene.js" fetchpriority="low">
+<link rel="modulepreload" href="walker/walker.js" fetchpriority="low">
 <script type="module" src="taarnet.js"></script>
 </body>
 </html>

@@ -1,17 +1,15 @@
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path/posix';
 import { filesIn, rewrite } from './files.mjs';
 
-const LINK = /<link rel="stylesheet" href="([^"]+)">/g;
-const NEIGHBOURS = new RegExp(`${LINK.source}(?:\\s*${LINK.source})+`, 'g');
+const LINK = /<link rel="stylesheet" href="(?!lib\/)([^"]+)">/g;
+const SIDE_BY_SIDE = new RegExp(`${LINK.source}(?:\\s*${LINK.source})*`, 'g');
 const RELATIVE_URL = /url\((["']?)(?!["']?(?:data:|#|\/|https?:))([^"')]+)\1\)/g;
-const BY_OTHERS = /(^|\/)lib\//;
+const BY_OTHERS = /(^|\/)(lib|three)\//;
 
 /** Where a page looks for a file, from the root of the site. */
 const fromRoot = (page, address) =>
   address.startsWith('/') ? address.slice(1) : path.join(path.dirname(page), address);
-
-const linkedIn = (page, html) => [...html.matchAll(LINK)].map(([, href]) => fromRoot(page, href));
 
 const moved = (css, from, to) =>
   css.replace(
@@ -19,56 +17,40 @@ const moved = (css, from, to) =>
     (_, quote, address) => `url(${quote}${path.join(path.relative(to, from), address)}${quote})`,
   );
 
-const timesIn = list => {
-  const times = new Map();
-  for (const item of list) times.set(item, (times.get(item) ?? 0) + 1);
-  return times;
-};
-
 /**
- * In the source a page has one stylesheet for each of its parts. Side by side they become one file,
- * so a visitor waits for one answer. A sheet that another page or a script asks for keeps its own address.
+ * In the source a page names one stylesheet for each of its parts, and the pages share some of them.
+ * A visitor gets them as one file per page, in the same order, so a page waits for one answer.
+ * A sheet that a script asks for as well keeps its own address.
  */
 export const joinStylesheets = site => {
   const read = file => readFileSync(path.join(site, file), 'utf8');
   const files = filesIn(site);
-  const pages = files.filter(file => file.endsWith('.html'));
-  const scripts = files.filter(file => /\.m?js$/.test(file) && !BY_OTHERS.test(file)).map(read);
-  const pagesOf = timesIn(pages.flatMap(page => [...new Set(linkedIn(page, read(page)))]));
-  const isOwn = sheet =>
-    pagesOf.get(sheet) === 1 &&
-    !BY_OTHERS.test(sheet) &&
-    !scripts.some(script => script.includes(path.basename(sheet)));
+  const joined = new Set();
 
-  const join = (page, sheets, name) => {
-    const folder = path.dirname(sheets[0]);
+  const join = (page, addresses) => {
+    const folder = path.dirname(page);
+    const target = path.join(folder, `${path.basename(page, '.html')}.css`);
+    if (existsSync(path.join(site, target))) throw new Error(`${target}: the name is taken`);
+    const sheets = addresses.map(address => fromRoot(page, address));
     const css = sheets.map(sheet => moved(read(sheet), path.dirname(sheet), folder)).join('\n');
     if (/@(import|charset)\b/.test(css)) throw new Error(`${page}: an @import or @charset is lost`);
-    for (const sheet of sheets) rmSync(path.join(site, sheet));
-    writeFileSync(path.join(site, folder, name), css);
-    const address = path.join(path.relative(path.dirname(page), folder), name);
+    writeFileSync(path.join(site, target), css);
+    sheets.forEach(sheet => joined.add(sheet));
+    const address = addresses[0].startsWith('/') ? `/${target}` : path.basename(target);
     return `<link rel="stylesheet" href="${address}">`;
   };
 
-  for (const page of pages) {
-    let made = 0;
+  for (const page of files.filter(file => file.endsWith('.html')))
     rewrite(path.join(site, page), html =>
-      html.replace(NEIGHBOURS, links => {
-        const groups = [];
-        for (const [link, href] of links.matchAll(LINK)) {
-          const sheet = fromRoot(page, href);
-          const own = isOwn(sheet);
-          if (own && groups.at(-1)?.own) groups.at(-1).sheets.push(sheet);
-          else groups.push({ own, link, sheets: [sheet] });
-        }
-        return groups
-          .map(({ link, sheets }) =>
-            sheets.length > 1
-              ? join(page, sheets, `page${++made > 1 ? `-${made}` : ''}.css`)
-              : link,
-          )
-          .join('\n');
-      }),
+      html.replace(SIDE_BY_SIDE, links =>
+        join(
+          page,
+          [...links.matchAll(LINK)].map(([, address]) => address),
+        ),
+      ),
     );
-  }
+
+  const scripts = files.filter(file => /\.m?js$/.test(file) && !BY_OTHERS.test(file)).map(read);
+  const isAskedFor = sheet => scripts.some(script => script.includes(path.basename(sheet)));
+  for (const sheet of joined) if (!isAskedFor(sheet)) rmSync(path.join(site, sheet));
 };

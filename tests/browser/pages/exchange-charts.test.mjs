@@ -6,7 +6,16 @@ import { createSuite } from '../../support/suite.mjs';
 
 const BASE = await siteAddress();
 const SHOTS = path.join(RESULTS, 'natbyg');
-const SHELL = `<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/indeks/indeks.css"><link rel="stylesheet" href="/boersen/charts.css"></head><body><main class="vis"><h2>Kurver</h2></main></body></html>`;
+const SHEETS = [
+  '/assets/css/core/fonts.css',
+  '/assets/css/core/day.css',
+  '/assets/css/core/night.css',
+  '/assets/css/core/reset.css',
+  '/assets/css/pages/section-page.css',
+  '/boersen/css/charts.css',
+];
+const LINKS = SHEETS.map(sheet => `<link rel="stylesheet" href="${sheet}">`).join('');
+const SHELL = `<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${LINKS}</head><body><main class="vis"><h2>Kurver</h2></main></body></html>`;
 
 const { check, finish } = createSuite();
 

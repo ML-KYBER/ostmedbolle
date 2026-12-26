@@ -1,0 +1,338 @@
+.uden-webgl {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-content: center;
+  gap: 0.8rem;
+  padding: 1.5rem;
+  background: var(--sky);
+  color: var(--title);
+  text-align: center;
+}
+.uden-webgl h2 {
+  font:
+    400 2rem/1.1 'Caveat Brush',
+    cursive;
+  text-wrap: balance;
+}
+body[data-laast='ja'] .bund,
+body[data-laast='ja'] .sog {
+  visibility: hidden;
+}
+@media (min-width: 700px) {
+  .sted,
+  .forklaring {
+    position: fixed;
+    top: 4.6rem;
+    right: max(1rem, env(safe-area-inset-right));
+    width: 22.5rem;
+    max-height: calc(100dvh - 9rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sted .luk {
+    display: none;
+  }
+  .forklaring {
+    inset: auto auto calc(max(1rem, env(safe-area-inset-bottom)) + 3.6rem)
+      max(1rem, env(safe-area-inset-left));
+    width: 22rem;
+    max-height: calc(100dvh - 10rem);
+  }
+  .forklaring .luk {
+    top: 0.6rem;
+    right: 0.6rem;
+  }
+  .forklaring h2 {
+    padding-right: 3rem;
+  }
+  .trin-raekke {
+    position: fixed;
+    left: 50%;
+    top: calc(62% + 1.3rem);
+    z-index: 2;
+    display: flex;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    transform: translateX(-50%);
+  }
+  .plade {
+    max-width: 26rem;
+  }
+  .tur-linje,
+  .resultat {
+    position: fixed;
+    left: 50%;
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.7rem);
+    width: min(30rem, calc(100% - 2rem));
+    transform: translateX(-50%);
+  }
+}
+@media (min-width: 700px) and (min-height: 521px) {
+  .sidekant {
+    right: auto;
+    left: max(1rem, env(safe-area-inset-left));
+  }
+  .topbar h1 {
+    flex: none;
+  }
+  .sog {
+    position: relative;
+    top: auto;
+    left: auto;
+    flex: none;
+    width: min(20rem, 34vw);
+    margin-left: 0.6rem;
+  }
+  .topbar .sm {
+    margin-left: auto;
+  }
+  .fod p {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 700px) and (min-height: 521px) and (max-width: 1239px) {
+  .fod {
+    right: auto;
+    bottom: max(0.4rem, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .fod p {
+    justify-content: center;
+  }
+  .knapper {
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 1.5rem);
+  }
+  .tur-linje,
+  .resultat {
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 5.2rem);
+  }
+  .forklaring {
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 5.1rem);
+  }
+}
+@media (max-width: 699px), (orientation: landscape) and (max-height: 520px) {
+  .topbar h1 {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 0.12rem 0.65rem 0.2rem;
+    border: 2px solid var(--card-rim);
+    border-radius: 0.9rem;
+    background: var(--card-bg);
+    color: var(--card-text);
+    box-shadow: var(--shadow);
+    font-size: 1.45rem;
+    text-shadow: none;
+    transform: rotate(-2deg);
+  }
+  .topbar .sog {
+    margin-left: auto;
+  }
+  #forslag {
+    left: max(1rem, env(safe-area-inset-left));
+    right: max(1rem, env(safe-area-inset-right));
+  }
+  .sidekant {
+    top: 4.2rem;
+  }
+}
+@media (max-width: 699px) {
+  .bund {
+    padding: 0 max(0.75rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom))
+      max(0.75rem, env(safe-area-inset-left));
+  }
+  .sted,
+  .forklaring {
+    max-height: none;
+    margin-inline: 0.5rem;
+    padding: 0.9rem 0.95rem 0.95rem;
+    overflow: visible;
+    border-radius: 1.25rem;
+    box-shadow: var(--card-shadow-big);
+    transform: rotate(-1.5deg);
+  }
+  .forklaring ul {
+    max-height: 42dvh;
+  }
+  .sted h2 {
+    padding-right: 1.6rem;
+    font-size: 1.55rem;
+  }
+
+  .sted dl {
+    margin-bottom: 0.6rem;
+  }
+  #k-navn[data-lang='true'] {
+    font-size: 1.3rem;
+  }
+  .knapper .knap {
+    flex: 1;
+    padding: 0.4rem 0.3rem;
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+  .trin-raekke {
+    min-height: 3rem;
+  }
+  .trin-raekke .trin:last-child {
+    grid-column: 3;
+  }
+  .plade {
+    font-size: 0.88rem;
+  }
+  .trin {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .fod {
+    font-size: 0.74rem;
+  }
+}
+@media (pointer: coarse) {
+  .sted .luk {
+    display: block;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .sidekant {
+    right: auto;
+    left: max(0.75rem, env(safe-area-inset-left));
+  }
+  .sted,
+  .forklaring {
+    position: fixed;
+    inset: 4rem max(0.75rem, env(safe-area-inset-right)) auto auto;
+    width: min(19rem, 46vw);
+    max-height: calc(100dvh - 4.75rem);
+    margin: 0;
+    padding: 0.7rem 0.85rem 0.8rem;
+    overflow-y: auto;
+    transform: rotate(-0.5deg);
+  }
+  .forklaring ul {
+    max-height: none;
+    overflow: visible;
+  }
+  .sted .luk,
+  .forklaring .luk {
+    top: 0.4rem;
+    right: 0.4rem;
+  }
+  .sted h2,
+  .forklaring h2 {
+    padding-right: 3rem;
+    font-size: 1.4rem;
+  }
+  .trin-raekke {
+    position: fixed;
+    left: 50%;
+    top: auto;
+    bottom: calc(max(0.6rem, env(safe-area-inset-bottom)) + 3.3rem);
+    z-index: 2;
+    display: flex;
+    transform: translateX(-50%);
+  }
+  .topbar .sm {
+    margin-left: 0;
+  }
+  .tur-linje,
+  .resultat {
+    position: fixed;
+    left: 50%;
+    bottom: calc(max(0.6rem, env(safe-area-inset-bottom)) + 3rem);
+    width: min(26rem, calc(100% - 2rem));
+    padding: 0.35rem 0.8rem;
+    transform: translateX(-50%);
+  }
+  .tur-tekst {
+    min-height: 1.45em;
+  }
+  .knapper .knap {
+    flex: none;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 380px) {
+  .topbar h1 {
+    padding-inline: 0.45rem;
+    font-size: 1.2rem;
+  }
+  .hjem img {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .topbar .sm-knap {
+    padding-inline: 0.75rem;
+  }
+  .topbar .sm-knap img {
+    display: none;
+  }
+  .trin {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .plade {
+    padding-left: 0.7rem;
+    font-size: 0.88rem;
+  }
+  .plade-score {
+    min-width: 2rem;
+    height: 2rem;
+    font-size: 0.86rem;
+  }
+}
+@media (max-width: 349px) {
+  .trin-raekke {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+  }
+  .plade {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .trin-raekke .trin:first-child {
+    grid-row: 2;
+    justify-self: start;
+  }
+  .trin-raekke .trin:last-child {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .knap,
+  .scene {
+    transition: none;
+  }
+}
+@media (max-width: 699px) and (max-height: 700px) {
+  .sted {
+    padding-top: 0.7rem;
+    padding-bottom: 0.75rem;
+  }
+  .score {
+    margin: 0.1rem 0;
+    font-size: 1.1rem;
+  }
+  .karakterer {
+    margin-bottom: 0.4rem;
+  }
+  .karakterer li {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.2rem;
+  }
+  .sted dl {
+    margin-bottom: 0.4rem;
+    line-height: 1.3;
+  }
+  .links .knap {
+    min-height: 2.75rem;
+  }
+}

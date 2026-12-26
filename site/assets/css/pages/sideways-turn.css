@@ -1,0 +1,23 @@
+::view-transition-old(root) {
+  animation: side-bag 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-new(root) {
+  animation: side-ind 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: -24px 0 60px rgba(43, 29, 20, 0.2);
+}
+:root:active-view-transition-type(tilbage)::view-transition-old(root) {
+  z-index: 1;
+  animation: side-ud 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: -24px 0 60px rgba(43, 29, 20, 0.2);
+}
+:root:active-view-transition-type(tilbage)::view-transition-new(root) {
+  animation: side-frem 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  box-shadow: none;
+}
+::view-transition-group(bmo-logo) {
+  animation-duration: 0.65s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.topbar .hjem {
+  view-transition-name: bmo-logo;
+}

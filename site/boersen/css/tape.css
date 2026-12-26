@@ -1,0 +1,86 @@
+.tape {
+  margin-top: 1.5rem;
+  overflow: hidden;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.tape:empty::before {
+  content: '\00a0';
+  display: block;
+  padding-block: 0.55rem;
+  font-size: 0.95rem;
+}
+.tape-spor {
+  display: flex;
+  width: max-content;
+}
+#tavle:empty {
+  min-height: 100vh;
+}
+.tape-liste {
+  display: flex;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.tape-post {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  border-right: 1px solid var(--line);
+}
+.tape-post b {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.tape-kurs {
+  font-variant-numeric: tabular-nums;
+}
+.aendring {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.aendring.op {
+  color: var(--up);
+}
+.aendring.ned,
+.aendring.lige {
+  color: var(--ink);
+}
+.aendring.ingen {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.folk-note {
+  margin: 0.6rem 0;
+  text-wrap: pretty;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.tape-styr {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.tape-knap,
+.hjaelp-knap {
+  padding: 0.25rem 0.8rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+.tape-knap[aria-pressed='true'] {
+  background: var(--cheese);
+}

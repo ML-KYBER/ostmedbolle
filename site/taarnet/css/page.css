@@ -1,0 +1,62 @@
+:root {
+  --sky: #e3f1fb;
+  --ground: #ece2d1;
+  --title: #2b1d14;
+  --shadow: 3px 3px 0 var(--ink);
+  --card-bg: #fff9ee;
+  --card-text: #2b1d14;
+  --card-muted: #6b5a4c;
+  --card-rim: #2b1d14;
+  --card-shadow: 4px 4px 0 #2b1d14;
+  --card-shadow-big: 6px 6px 0 #2b1d14;
+  --card-score: #d4480f;
+  --chip: #fff0cf;
+}
+.dark {
+  --sky: #172247;
+  --ground: #2f3550;
+  --title: #f9f3e8;
+  --shadow: 3px 3px 0 #000;
+  --card-bg: #14172b;
+  --card-text: #f9f3e8;
+  --card-muted: #b9b6c9;
+  --card-rim: #f9f3e8;
+  --card-shadow: 4px 4px 0 rgba(0, 0, 0, 0.7);
+  --card-shadow-big: 6px 6px 0 rgba(0, 0, 0, 0.7);
+  --card-score: #ffb43f;
+  --chip: #232a4a;
+}
+html {
+  background: linear-gradient(var(--sky) 55%, var(--ground));
+  color: var(--ink);
+  font:
+    400 1rem/1.45 'DM Sans',
+    system-ui,
+    sans-serif;
+}
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+.dark :focus-visible {
+  outline-color: var(--cheese);
+}
+.scene {
+  transition:
+    transform 0.35s ease,
+    opacity 0.14s;
+}
+body[data-skift='ja'] .scene {
+  opacity: 0;
+}
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--ground) 82%, transparent) 78%);
+  pointer-events: none;
+}
+#laerred:focus-visible {
+  outline-offset: -6px;
+}

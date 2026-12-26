@@ -4,6 +4,7 @@ import path from 'node:path';
 import { withoutComments } from './comments.mjs';
 import { creditOf, withCredit } from './credit.mjs';
 import { ROOT, copyFolder, filesIn, rewrite } from './files.mjs';
+import { nameModules } from './modules.mjs';
 import { withHashes } from './policy.mjs';
 import { joinStylesheets } from './stylesheets.mjs';
 import { refuseWords } from './words.mjs';
@@ -15,6 +16,7 @@ const READ_BY_VISITORS = new Set(['.html', '.css', '.js', '.txt', '.svg', '.webm
 export const buildSite = out => {
   copyFolder(path.join(ROOT, 'site'), out);
   joinStylesheets(out);
+  nameModules(out);
   const files = filesIn(out);
   const read = file => readFileSync(path.join(out, file), 'utf8');
   const endpoints = files.filter(file => file.endsWith('.php'));

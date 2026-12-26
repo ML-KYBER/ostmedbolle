@@ -1,0 +1,92 @@
+@media (min-width: 64rem) {
+  main {
+    display: grid;
+    grid-template-columns: 29rem minmax(0, 38rem);
+    justify-content: center;
+    column-gap: 2.5rem;
+    align-items: start;
+  }
+  main > * {
+    min-width: 0;
+  }
+  .hero {
+    grid-column: 1 / -1;
+  }
+  .tegn {
+    grid-column: 1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem 0.2rem;
+    margin-top: 1.5rem;
+    padding: 0;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .tegn-prikker {
+    display: none;
+  }
+  .tegn-knap {
+    width: auto;
+  }
+  .tegn-knap svg {
+    width: 3.8rem;
+    height: 3.8rem;
+  }
+  .horo {
+    grid-column: 2;
+    grid-row: 2 / span 3;
+    position: sticky;
+    top: calc(var(--bar) + 1rem);
+    max-width: none;
+    margin: 1.5rem 0 0;
+  }
+  .knapper {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 0.4rem 0 0;
+  }
+  .besked {
+    grid-column: 1;
+    grid-row: 4;
+    margin: 0.5rem 0 0;
+  }
+  .alle,
+  .saadan {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 24rem) {
+  .fakta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+  .horo-bun svg {
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tegn-knap svg,
+  .tegn-prikker i,
+  .knap {
+    transition: none;
+  }
+}
+.tegn:empty,
+.horo:empty,
+.horo:empty + .knapper {
+  visibility: hidden;
+}
+.tegn:empty {
+  min-height: 9.25rem;
+}
+.horo:empty {
+  min-height: 33rem;
+}
+@media (min-width: 32rem) {
+  .horo:empty {
+    min-height: 28.6rem;
+  }
+}

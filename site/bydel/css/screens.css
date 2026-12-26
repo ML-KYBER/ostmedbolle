@@ -1,0 +1,133 @@
+@media (min-width: 78rem) {
+  .tavle th,
+  .tavle td {
+    padding-inline: 0.4rem;
+  }
+  .sted {
+    max-width: none;
+  }
+  .stedlink,
+  .sted small {
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+@media (min-width: 72.01rem) {
+  .bydel-knap {
+    flex-wrap: nowrap;
+  }
+  .bydel-navn {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 72rem) {
+  .sortering {
+    display: block;
+  }
+  .tavle-ramme {
+    overflow: visible;
+  }
+  .tavle,
+  .tavle tbody {
+    display: block;
+  }
+  .tavle thead {
+    display: none;
+  }
+  .tavle .raekke {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem 0.7rem;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.9rem;
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 1.1rem;
+  }
+  .tavle td,
+  .tavle td:first-child {
+    padding: 0;
+    text-align: left;
+    border: 0;
+  }
+  .sted {
+    max-width: none;
+  }
+  .tavle td::before {
+    display: block;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    content: attr(data-label);
+  }
+  .tavle td.c-bydel {
+    grid-column: 1 / -1;
+  }
+  .tavle td.c-bydel::before {
+    content: none;
+  }
+  .tavle td.c-bedste,
+  .tavle td.c-billig,
+  .tavle td.c-total {
+    grid-column: 1 / -1;
+  }
+  .moenter {
+    justify-content: flex-start;
+  }
+  .flag {
+    width: 4rem;
+    height: 2.7rem;
+  }
+  .bydel-navn {
+    font-size: 1.25rem;
+    white-space: normal;
+  }
+}
+@media (max-width: 34rem) {
+  .kort-luk {
+    float: none;
+    display: block;
+    margin: 0 0 0.5rem auto;
+  }
+  .bydelskort {
+    width: calc(100% - 1rem);
+    padding: 1rem 1rem 0;
+  }
+  .bydelskort::after {
+    height: 1.2rem;
+    margin-inline: -1rem;
+  }
+  .kort-hoved {
+    flex-wrap: wrap;
+  }
+  .kort-hoved .flag {
+    width: 7rem;
+    height: 4.7rem;
+  }
+}
+@media (max-width: 24rem) {
+  .bydel-knap {
+    gap: 0.55rem;
+  }
+  .bydel-navn {
+    font-size: 1rem;
+  }
+  .flag {
+    width: 3rem;
+    height: 2rem;
+  }
+}
+.sortering:has(#sortering:empty) {
+  visibility: hidden;
+}
+#sortering:empty {
+  min-height: 11.5rem;
+}
+#tavle:empty {
+  min-height: 100vh;
+}
+@media (max-width: 33rem) {
+  #lead {
+    min-height: 3em;
+  }
+}

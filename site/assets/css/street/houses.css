@@ -1,0 +1,317 @@
+.gade .hus {
+  position: relative;
+  display: block;
+  width: var(--w);
+  height: calc(var(--w) * var(--hr, 1.6));
+  color: var(--blaek);
+  text-decoration: none;
+  translate: 0 0;
+  transition:
+    translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 0.35s ease,
+    --glas 0.7s ease calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --entre 0.7s ease calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --entre-lys 0.7s ease calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --hus-mur 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --hus-mur-to 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --hus-tag 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --skilt 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --skilt-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --neon 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --neon-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --luge-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --spalte 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --spalte-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --okular 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --okular-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --rampe 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --rampe-to 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s) + 0.5s),
+    --rampe-tre 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s) + 1s),
+    --rampe-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --luge 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --lanterne 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --lanterne-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --banklampe 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --banklampe-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --boks 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --boks-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --fakkel 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --fakkel-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --ovn 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --ovn-ild 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --ovn-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --ur 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --ur-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --lyskaede 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --lyskaede-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --krystal 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s)),
+    --krystal-skaer 1.4s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--taend, 0s) + var(--skifte, 0s));
+}
+html.dusk .gade {
+  --skifte: 0.3s;
+}
+html.dawn .gade {
+  --skifte: 0.6s;
+}
+.gade .univers-kort > li:nth-child(3n + 1) .hus {
+  --taend: 0.35s;
+}
+.gade .univers-kort > li:nth-child(3n + 2) .hus {
+  --taend: 0.05s;
+}
+.gade .univers-kort > li:nth-child(3n) .hus {
+  --taend: 0.6s;
+}
+.gade .univers-kort > li:nth-child(4n) .hus {
+  --taend: 0.2s;
+}
+.gade .univers-kort > li:nth-child(5n) .hus {
+  --taend: 0.85s;
+}
+.gade .lag {
+  position: absolute;
+  inset: 0;
+  display: block;
+  filter: drop-shadow(6px 6px 0 var(--blaek));
+  pointer-events: none;
+}
+.gade .lag > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gade .lag > .op {
+  top: calc(var(--w) * -0.25);
+  height: calc(100% + var(--w) * 0.25);
+}
+.gade .rulle {
+  position: absolute;
+  top: 5.851%;
+  width: 15.3125%;
+  height: 9.05%;
+  overflow: hidden;
+}
+.gade .rulle.r1 {
+  left: 22.969%;
+}
+.gade .rulle.r2 {
+  left: 42.344%;
+}
+.gade .rulle.r3 {
+  left: 61.719%;
+}
+.gade .rulle svg {
+  display: block;
+  width: 100%;
+  height: 900%;
+}
+.gade .h-kasino.blink {
+  --paere-a: #ffc93c;
+  --paere-b: var(--lys, #fff3d6);
+  --paere-c: #ff8f3c;
+}
+.gade .h-kasino.blink.skift {
+  --paere-a: #ff8f3c;
+  --paere-b: #ffc93c;
+  --paere-c: var(--lys, #fff3d6);
+}
+.gade .h-kasino.blink.skift-to {
+  --paere-a: var(--lys, #fff3d6);
+  --paere-b: #ff8f3c;
+  --paere-c: #ffc93c;
+}
+.gade .hus:hover,
+.gade .taendt .hus {
+  translate: 0 -6px;
+}
+html.dark:not(.dawn) .gade .taendt .hus .lag {
+  filter: drop-shadow(0 0 22px rgba(255, 217, 138, 0.5));
+}
+.gade .hus:focus-visible {
+  outline: 3px solid var(--blaek);
+  outline-offset: 6px;
+  border-radius: 10px;
+}
+.gade .univers-kort .hus {
+  margin-inline: calc(var(--w) * var(--floej, 0) / 320);
+}
+.gade .loeb {
+  position: absolute;
+  overflow: hidden;
+}
+.gade .loeb svg {
+  display: block;
+  width: 200%;
+  height: 100%;
+}
+.gade .h-boers .loeb {
+  left: 10.625%;
+  top: 29.773%;
+  width: 78.75%;
+  height: 2.537%;
+}
+.gade .hus b {
+  position: absolute;
+  left: 8.75%;
+  right: 8.75%;
+  bottom: calc(var(--w) * 0.9187);
+  height: calc(var(--w) * 0.2438);
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0 0.3em;
+  font:
+    400 min(1.7rem, calc(var(--w) * 0.1)) / 1 'Caveat Brush',
+    cursive;
+  white-space: nowrap;
+  rotate: -1.4deg;
+}
+.gade .hus span {
+  position: absolute;
+  left: 11.25%;
+  width: 55.6%;
+  bottom: calc(var(--w) * 0.0375);
+  height: calc(var(--w) * 0.2688);
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0.25em 0.45em;
+  font-size: clamp(0.625rem, calc(var(--w) * 0.046), 0.86rem);
+  line-height: 1.22;
+  color: var(--blaek);
+  text-wrap: balance;
+}
+.gade .hus .doerblad {
+  position: absolute;
+  left: 71.25%;
+  bottom: 0;
+  width: 20%;
+  height: calc(var(--w) * 0.625);
+  font-style: normal;
+  transform-origin: 0 50%;
+  transition: transform 0.35s ease-in;
+}
+.gade .hus .blad {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gade .hus img {
+  position: absolute;
+  left: 14%;
+  top: 9%;
+  width: 72%;
+  height: 36%;
+  object-fit: contain;
+}
+.gade .hus .doer {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  translate: -50% -50%;
+  padding: 0.12em 0.4em 0.05em;
+  font:
+    400 max(0.625rem, min(0.95rem, calc(var(--w) * 0.05))) / 1 'Caveat Brush',
+    cursive;
+  font-style: normal;
+  white-space: nowrap;
+  color: var(--blaek);
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 0.35em;
+  rotate: 4deg;
+}
+.gade .hus .doer-lys {
+  position: absolute;
+  left: 71.25%;
+  bottom: 0;
+  width: 20%;
+  height: calc(var(--w) * 0.625);
+  background: radial-gradient(120% 80% at 50% 100%, #fff3cf, #ffd98a 75%);
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+.gade .besoegt .hus::after {
+  content: 'Besøgt';
+  position: absolute;
+  inset: auto auto calc(var(--w) * 1.2 + 0.5rem) -2%;
+  padding: 0.22em 0.55em 0.14em;
+  font:
+    400 min(1.05rem, calc(var(--w) * 0.06)) / 1 'Caveat Brush',
+    cursive;
+  font-style: normal;
+  white-space: nowrap;
+  color: var(--blaek);
+  background: #ffb43f;
+  border: 2px solid var(--blaek);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--blaek);
+  rotate: -8deg;
+}
+.gade button.hus {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  text-align: center;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gade .univers-kort > li.kiosk {
+  --w: var(--wk);
+}
+.gade .univers-kort > li.taarn {
+  --w: var(--tw);
+}
+.gade .h-kiosk b {
+  left: 10%;
+  right: 10%;
+  height: calc(var(--w) * 0.1833);
+}
+.gade .h-kiosk span {
+  left: 10%;
+  width: 52.5%;
+  bottom: calc(var(--w) * 0.0333);
+  height: calc(var(--w) * 0.1833);
+  padding: 0 0.3em;
+  font-size: clamp(0.625rem, calc(var(--w) * 0.056), 0.86rem);
+}
+.gade .song.on svg {
+  animation: none;
+}
+html.dark:not(.dawn) .gade .h-tek.on .lag {
+  filter: drop-shadow(0 0 24px rgba(255, 99, 200, 0.6));
+}
+html.dark:not(.dawn)
+  .gade
+  :is(.taendt .hus, .borg:has(.taendt), .h-tek.on, .skyggeborg:has(.taendt))
+  .lag
+  > .facade {
+  filter: drop-shadow(6px 6px 0 var(--blaek));
+}
+@media (max-height: 28rem) {
+  .gade .hus span {
+    padding-block: 0.04em;
+    padding-inline: 0.2em;
+    line-height: 1.04;
+  }
+}
+@media (max-width: 23.75rem) {
+  .gade .hus span {
+    padding-block: 0.12em;
+    line-height: 1.12;
+  }
+}
+@media (max-width: 47.99rem) and (max-height: 45.5rem) {
+  .gade .hus span {
+    padding-block: 0.04em;
+    padding-inline: 0.2em;
+    line-height: 1.04;
+  }
+}

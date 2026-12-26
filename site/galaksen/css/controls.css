@@ -1,0 +1,42 @@
+.topbar h1 {
+  text-shadow: 0 2px 8px #000;
+}
+.hjem {
+  box-shadow: 3px 3px 0 #000;
+}
+.knap {
+  display: inline-block;
+  padding: 0.5rem 1.05rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cheese);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 #000;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.knap:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
+}
+.knap.lys {
+  background: var(--cream);
+}
+.knap.lille {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.9rem;
+}
+.knap[aria-pressed='true'] {
+  background: var(--orange);
+}
+.fod {
+  text-shadow:
+    0 0 6px #000,
+    0 0 2px #000;
+}
+.fod a {
+  min-height: 1.75rem;
+  padding: 0.2rem 0;
+}

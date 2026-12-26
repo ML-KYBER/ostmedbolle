@@ -1,0 +1,321 @@
+.gade .borg {
+  width: var(--bw);
+  height: calc(var(--bw) * 0.7917);
+}
+.gade .univers-kort > li.borg {
+  margin-right: var(--grund);
+}
+.gade .borg-have {
+  position: absolute;
+  left: calc(100% + var(--gab) * 0.5);
+  bottom: 0;
+  width: var(--grund);
+  height: calc(var(--grund) * 0.9375);
+  overflow: visible;
+  filter: drop-shadow(6px 6px 0 var(--blaek));
+  pointer-events: none;
+}
+html.dark:not(.dawn) .gade .borg:has(.taendt) .lag {
+  filter: drop-shadow(0 0 26px rgba(255, 217, 138, 0.45));
+}
+html.dark:not(.dawn) .gade .borg:has(.taendt) .facade {
+  will-change: transform;
+}
+html.dark:not(.dawn) .gade .borg::after {
+  content: '';
+  position: absolute;
+  left: 23.4%;
+  top: 72.4%;
+  width: 15.6%;
+  bottom: 0;
+  border-radius: 50% 50% 0 0 / 22% 22% 0 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 100%, rgba(255, 244, 190, 0.9), transparent 75%),
+    linear-gradient(
+      to top,
+      rgba(255, 196, 84, 0.7),
+      rgba(255, 150, 60, 0.35) 60%,
+      rgba(255, 110, 50, 0.15)
+    );
+  box-shadow: 0 0 2.2rem 0.3rem rgba(255, 200, 100, 0.35);
+  pointer-events: none;
+}
+.gade .borg-banner {
+  position: absolute;
+  left: 18.75%;
+  top: 19.74%;
+  width: 25%;
+  height: 6.58%;
+  max-width: none;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  font:
+    600 clamp(0.4rem, calc(var(--bw) * 0.0172), 0.95rem) / 1.1 'DM Sans',
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  color: var(--blaek);
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.gade .borg-banner:not(.klar) {
+  opacity: 0;
+  animation: borg-banner-ind 0.4s 4s forwards;
+}
+@keyframes borg-banner-ind {
+  to {
+    opacity: 1;
+  }
+}
+.gade .borg-banner .prik {
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: #3fae62;
+  box-shadow: 0 0 0 1.5px var(--blaek);
+}
+.gade .borg-banner .luk {
+  background: #e0501d;
+}
+.gade .port,
+.gade .sal {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  color: var(--blaek);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gade .port {
+  left: 23.4375%;
+  width: 15.625%;
+  height: 27.63%;
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+}
+.gade .port-lys {
+  position: absolute;
+  inset: 5% 6% 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse 70% 80% at 50% 92%,
+    #ffe7ad,
+    rgba(255, 180, 63, 0.75) 45%,
+    rgba(255, 180, 63, 0) 78%
+  );
+  opacity: 0.35;
+  transition: opacity 0.5s ease;
+}
+.gade .port.taendt .port-lys,
+.gade .port:hover .port-lys,
+.gade .port:focus-visible .port-lys {
+  opacity: 1;
+}
+.gade .port b {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + var(--bw) * 0.018);
+  translate: -50% 0;
+  padding: 0.16em 0.6em 0.08em;
+  font:
+    400 clamp(1.05rem, calc(var(--bw) * 0.036), 2.1rem) / 1 'Caveat Brush',
+    cursive;
+  white-space: nowrap;
+  color: #e0501d;
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 0.4em;
+  box-shadow: 3px 3px 0 var(--blaek);
+  rotate: -1.5deg;
+}
+.gade .port > span:not(.stemsk) {
+  position: absolute;
+  left: 50%;
+  top: 19%;
+  translate: -50% -50%;
+  padding: 0.2em 0.55em 0.12em;
+  font:
+    400 clamp(0.85rem, calc(var(--bw) * 0.024), 1.35rem) / 1 'Caveat Brush',
+    cursive;
+  white-space: nowrap;
+  color: var(--blaek);
+  background: #ffb43f;
+  border: 2px solid var(--blaek);
+  border-radius: 0.45em;
+  box-shadow: 2px 2px 0 var(--blaek);
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.gade .port.taendt > span:not(.stemsk),
+.gade .port:hover > span:not(.stemsk) {
+  scale: 1.08;
+}
+.gade .port .stemsk {
+  top: -242.9%;
+  left: -70%;
+  right: auto;
+  font-size: clamp(0.8rem, calc(var(--bw) * 0.022), 1.15rem);
+  rotate: -6deg;
+  transform-origin: 0 50%;
+}
+.gade .sol-port {
+  left: 55.208%;
+  width: 11.667%;
+  height: 21.579%;
+}
+.gade .sol-port .port-lys {
+  inset: 0;
+  background: radial-gradient(
+    ellipse 90% 62% at 50% 100%,
+    #fffbe6,
+    rgba(255, 221, 120, 0.75) 52%,
+    rgba(255, 221, 120, 0) 84%
+  );
+  opacity: 0;
+}
+html.dark:not(.dawn) .gade .sol-port .port-lys {
+  box-shadow: 0 0 2.2rem 0.3rem rgba(255, 200, 100, 0.35);
+  opacity: 0.6;
+}
+.gade .sol-port b {
+  bottom: calc(100% + var(--bw) * 0.022);
+  font-size: clamp(0.92rem, calc(var(--bw) * 0.029), 1.7rem);
+  color: var(--blaek);
+  background: #ffb43f;
+  rotate: 1.2deg;
+}
+.gade .sol-port.vist b {
+  animation: skilt-hop 0.45s ease-out;
+}
+@keyframes skilt-hop {
+  40% {
+    scale: 1.12;
+  }
+}
+.gade .port:focus-visible,
+.gade .sal:focus-visible {
+  outline: 3px solid var(--blaek);
+  outline-offset: 4px;
+}
+.gade .sal {
+  width: max(2.75rem, 7.29%);
+  height: max(2.75rem, 15.79%);
+  translate: -50% 0;
+}
+.gade .s1 {
+  left: 76.875%;
+}
+.gade .s2 {
+  left: 92.5%;
+}
+.gade .sal .doerblad {
+  position: absolute;
+  left: calc(50% - var(--bw) * 0.0365);
+  bottom: 0;
+  width: calc(var(--bw) * 0.0729);
+  height: calc(var(--bw) * 0.125);
+  font-style: normal;
+  transform-origin: 0 50%;
+  transition:
+    transform 0.35s ease-in,
+    filter 0.4s ease;
+}
+.gade .sal .blad {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gade .sal.taendt .doerblad,
+.gade .sal:hover .doerblad {
+  filter: drop-shadow(0 0 10px rgba(255, 200, 100, 0.95));
+}
+.gade .sal.ind .doerblad {
+  transform: perspective(400px) rotateY(-72deg);
+}
+.gade .sal b {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bw) * 0.125 + 0.4rem);
+  translate: -50% 0.4rem;
+  padding: 0.16em 0.5em 0.08em;
+  font:
+    400 clamp(0.8rem, calc(var(--bw) * 0.022), 1.2rem) / 1 'Caveat Brush',
+    cursive;
+  white-space: nowrap;
+  color: var(--blaek);
+  background: var(--papir);
+  border: 2px solid var(--blaek);
+  border-radius: 0.4em;
+  box-shadow: 2px 2px 0 var(--blaek);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    translate 0.35s ease;
+}
+.gade .s2 b {
+  bottom: calc(var(--bw) * 0.125 + 2.1rem);
+}
+.gade .sal:is(.taendt, .vist, :hover, :focus-visible) b {
+  opacity: 1;
+  translate: -50% 0;
+}
+.gade .sal.besoegt::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - var(--bw) * 0.125 - 0.45rem);
+  right: -0.2rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: #ffb43f;
+  border: 2px solid var(--blaek);
+  border-radius: 50%;
+}
+.gade .univers-kort > li.skygge {
+  width: calc(var(--w) * 2.8125);
+  height: calc(var(--w) * 1.3125);
+}
+.gade .univers-kort > li.skyggeborg {
+  width: var(--bw);
+  height: calc(var(--bw) * 0.7917);
+}
+.gade .skyggeborg .lag {
+  overflow-x: clip;
+}
+.gade .skygge-port {
+  left: 43.333%;
+  width: 13.333%;
+  height: 22.63%;
+  border-radius: 50% 50% 0 0 / 37% 37% 0 0;
+}
+.gade .skygge-port:focus-visible {
+  outline-color: var(--papir);
+}
+html.dark:not(.dawn) .gade .skyggeborg:has(.taendt) .lag {
+  filter: drop-shadow(0 0 28px rgba(255, 138, 61, 0.42));
+}
+@media (max-height: 28rem) {
+  .gade .borg-banner {
+    display: none;
+  }
+  .gade .sol-port b {
+    translate: 12% 0;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .gade .sol-port:is(.taendt, .vist, :hover, :focus-visible) b {
+    opacity: 1;
+  }
+  .gade .port::before,
+  .gade .skygge-port::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    translate: -50% 0;
+  }
+}

@@ -1,0 +1,132 @@
+.kortlag {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: #f9f3e8;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s 0.45s;
+}
+.dark .kortlag {
+  background: linear-gradient(#1b2440, #1b2440) #141b2f;
+}
+.kortlag.vis {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: none;
+}
+.kortlag iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.portal {
+  position: fixed;
+  inset: 0;
+  z-index: 31;
+  display: none;
+  place-items: center;
+  color: var(--on, var(--ink));
+  background: linear-gradient(var(--orange), var(--orange)) var(--cream);
+  clip-path: circle(0 at 50% 50%);
+  visibility: hidden;
+  pointer-events: none;
+}
+.portal.on {
+  display: grid;
+  visibility: visible;
+}
+.dyk {
+  position: fixed;
+  inset: 0;
+  z-index: 32;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dyk svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 13rem;
+  height: auto;
+  overflow: visible;
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  will-change: transform, opacity;
+}
+.dyk .s {
+  fill: var(--ink);
+  stroke: none;
+}
+.dyk .fly {
+  z-index: 1;
+  width: 10rem;
+  filter: drop-shadow(3px 3px 0 var(--ink));
+}
+.dyk.let svg {
+  width: 8.5rem;
+}
+.dyk.let .fly {
+  width: 6.5rem;
+  filter: none;
+}
+.fly .o {
+  fill: var(--orange);
+}
+.fly .c {
+  fill: var(--cheese);
+}
+.fly .k {
+  fill: var(--ink);
+  stroke: none;
+}
+.fly .prop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prop 0.1s linear infinite alternate;
+}
+@keyframes prop {
+  to {
+    transform: scaleY(0.2);
+  }
+}
+.fra-kort .portal svg {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fra-kort .portal {
+    display: grid;
+    visibility: visible;
+    clip-path: none;
+    background: var(--cream);
+    animation: vaek 0.4s 4s forwards;
+  }
+}
+@keyframes vaek {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.portal svg {
+  width: 4.5rem;
+  height: 4.5rem;
+  animation: vugge 0.9s ease-in-out infinite alternate;
+}
+@keyframes vugge {
+  from {
+    rotate: -7deg;
+  }
+  to {
+    rotate: 7deg;
+  }
+}

@@ -1,0 +1,246 @@
+.ramme {
+  max-width: 72rem;
+  margin-inline: auto;
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+}
+.story {
+  position: relative;
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--fg);
+  background: var(--bg);
+  container-type: size;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition:
+    background-color 0.5s,
+    color 0.5s;
+}
+.bars {
+  position: absolute;
+  z-index: 5;
+  top: max(0.7rem, env(safe-area-inset-top));
+  left: 0.8rem;
+  right: 0.8rem;
+  display: flex;
+  gap: 4px;
+}
+.bars span {
+  flex: 1;
+  height: 3.5px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--fg) 25%, transparent);
+}
+.bars i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--fg);
+}
+.bars .fuld i {
+  width: 100%;
+}
+.bars .koer i {
+  animation: fyld var(--dur) linear forwards;
+}
+.pauset .bars .koer i {
+  animation-play-state: paused;
+}
+@keyframes fyld {
+  to {
+    width: 100%;
+  }
+}
+.knapper {
+  position: absolute;
+  z-index: 6;
+  top: calc(max(0.7rem, env(safe-area-inset-top)) + 0.9rem);
+  right: 0.7rem;
+  display: flex;
+  gap: 0.4rem;
+}
+.ikon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  box-shadow: 2px 2px 0 var(--fg);
+  cursor: pointer;
+}
+.ikon:active {
+  box-shadow: 1px 1px 0 var(--fg);
+  translate: 1px 1px;
+}
+.ikon::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+.ikon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#lyd .streg,
+#lyd[aria-pressed='false'] .boelge {
+  display: none;
+}
+#lyd[aria-pressed='false'] .streg {
+  display: inline;
+}
+#pause .spil,
+#pause[aria-pressed='true'] .ii {
+  display: none;
+}
+#pause[aria-pressed='true'] .spil {
+  display: inline;
+  fill: currentColor;
+}
+:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 3px;
+}
+.slides {
+  position: absolute;
+  inset: 0;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 2.2cqh;
+  padding: calc(max(0.7rem, env(safe-area-inset-top)) + 4.2rem) 7cqw
+    calc(max(1.2rem, env(safe-area-inset-bottom)) + 2.5rem);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s,
+    visibility 0.45s;
+}
+.slide.aktiv {
+  opacity: 1;
+  visibility: visible;
+}
+.ind {
+  opacity: 0;
+  transform: translateY(5cqh) rotate(var(--r, 0deg));
+  transition:
+    opacity 0.6s ease,
+    transform 0.8s cubic-bezier(0.2, 1.1, 0.3, 1);
+}
+.aktiv .ind {
+  opacity: 1;
+  transform: rotate(var(--r, 0deg));
+  transition-delay: calc(var(--d, 0) * 0.5s + 0.25s);
+}
+.lille {
+  font-size: 4.3cqw;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.tekst {
+  font-size: 5.6cqw;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.tekst b {
+  font-weight: 700;
+  padding: 0 0.2em;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 0.25em;
+}
+.note {
+  font-size: max(4.2cqw, min(14.5px, 6cqw));
+  font-weight: 500;
+  line-height: 1.35;
+  opacity: 0.85;
+  text-wrap: pretty;
+}
+.titel {
+  font:
+    400 13cqw/0.95 'Caveat Brush',
+    cursive;
+  text-wrap: balance;
+}
+.stor {
+  font:
+    400 25cqw/0.85 'Caveat Brush',
+    cursive;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.stor.lang {
+  font-size: 18cqw;
+}
+.stor.mellem {
+  font-size: 17cqw;
+  white-space: normal;
+  text-wrap: balance;
+}
+.stor small {
+  font-size: 0.42em;
+}
+.slide > *:not(.pynt) {
+  position: relative;
+  z-index: 2;
+}
+.pil {
+  position: fixed;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  padding: 0;
+  translate: 0 -50%;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+.pil svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.venstre {
+  left: calc(50% - min(50vw, calc(100dvh * 9 / 32)) - 4.5rem);
+}
+.hoejre {
+  right: calc(50% - min(50vw, calc(100dvh * 9 / 32)) - 4.5rem);
+}
+.pil:focus-visible {
+  outline-color: var(--paper);
+  box-shadow:
+    3px 3px 0 var(--ink),
+    0 0 0 9px var(--ink);
+}
+.pil:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

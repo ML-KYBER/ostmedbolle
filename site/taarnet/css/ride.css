@@ -1,0 +1,143 @@
+.rejse {
+  position: fixed;
+  top: 4.7rem;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.rejse-tid {
+  min-width: 6.4rem;
+  padding: 0.1rem 0.9rem 0.2rem;
+  border: 2px solid var(--card-rim);
+  border-radius: 1rem;
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+  color: var(--card-score);
+  font:
+    400 2rem/1.1 'Caveat Brush',
+    cursive;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transform: rotate(-1.5deg);
+}
+.rejse-hint {
+  padding: 0.2rem 0.8rem;
+  border: 2px solid var(--card-rim);
+  border-radius: 999px;
+  background: var(--card-bg);
+  color: var(--card-text);
+  box-shadow: var(--shadow);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kikkert {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.95rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cheese);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translate(-50%, -165%) rotate(-3deg);
+}
+.kikkert:active {
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.resultat {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.7rem 0.9rem 0.8rem;
+}
+.resultat-tid {
+  font:
+    400 1.45rem/1.1 'Caveat Brush',
+    cursive;
+  text-wrap: balance;
+}
+.resultat-rekord {
+  color: var(--card-score);
+  font-weight: 700;
+}
+.resultat-knapper {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.resultat-knapper .knap {
+  flex: 1 1 auto;
+  padding-inline: 0.6rem;
+}
+#resultat-igen {
+  background: var(--orange);
+}
+.resultat-besked {
+  color: var(--card-muted);
+  font-size: 0.86rem;
+}
+.resultat-besked:empty {
+  display: none;
+}
+body[data-resultat='ja'] .trin-raekke {
+  display: none;
+}
+@media (min-width: 700px) {
+  body[data-resultat='ja'] .trin-raekke {
+    display: flex;
+  }
+}
+#tril-ned {
+  background: var(--orange);
+}
+.knapper .knap:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 699px) {
+  .knapper:has(#tril-ned:not([hidden])) .knap {
+    flex: 1 1 calc(50% - 0.2rem);
+  }
+  .knapper:has(#tril-ned:not([hidden])) #tril-ned {
+    order: 1;
+  }
+  .knapper:has(#tril-ned:not([hidden])) #til-toppen {
+    order: 2;
+  }
+  .knapper:has(#tril-ned:not([hidden])) #rundtur {
+    order: 3;
+  }
+  .knapper:has(#tril-ned:not([hidden])) #forklaring-knap {
+    order: 4;
+  }
+}
+@media (min-width: 700px) {
+  .rejse {
+    top: 4.6rem;
+  }
+}
+@media (max-width: 699px), (orientation: landscape) and (max-height: 520px) {
+  .rejse {
+    top: 4.2rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .knapper:has(#tril-ned:not([hidden])) .knap {
+    flex: none;
+  }
+}

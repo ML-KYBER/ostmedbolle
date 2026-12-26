@@ -1,0 +1,164 @@
+.bestilling {
+  padding: 0.7rem 0.9rem 0.8rem;
+  background: color-mix(in srgb, var(--cheese) 30%, var(--paper));
+  border: 2px dashed var(--ink);
+  border-radius: 1rem;
+}
+.bestilling-titel {
+  font:
+    400 1.25rem/1.1 'Caveat Brush',
+    cursive;
+  color: #b53a0c;
+}
+.dark .bestilling-titel {
+  color: #d6d0ff;
+}
+.bestilling-sted {
+  font-weight: 700;
+  text-wrap: balance;
+}
+.bestilling-tekst,
+.bestilling-resultat {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.bestilling-resultat {
+  margin: 0.5rem 0;
+  font-weight: 700;
+}
+.bestilling-lille {
+  min-height: 5.9rem;
+}
+.bestilling-lille:empty {
+  visibility: hidden;
+}
+@media (max-width: 22.5rem) {
+  .bestilling-lille {
+    display: grid;
+    align-content: center;
+    min-height: 7.4rem;
+  }
+}
+.point {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.flise,
+.mini > div {
+  padding: 0.4rem 0.2rem 0.45rem;
+  text-align: center;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 0.9rem;
+}
+.flise.i-alt,
+.mini .i-alt {
+  color: var(--on);
+  background: var(--cheese);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.flise dt,
+.mini dt {
+  font-size: min(0.8rem, 4.2vw);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.flise dd,
+.mini dd {
+  font:
+    400 clamp(1.5rem, 6vw, 2.1rem) / 1.1 'Caveat Brush',
+    cursive;
+}
+.dom-efter {
+  display: grid;
+  gap: 0.6rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+.dom-tekst {
+  font-weight: 700;
+}
+.knapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.besked {
+  min-height: 1.4em;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.efter {
+  background: var(--cream);
+}
+.efter-ind {
+  display: grid;
+  gap: 2rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
+}
+.efter h2 {
+  margin-bottom: 0.8rem;
+  font:
+    400 clamp(1.9rem, 5vw, 2.5rem) / 1.05 'Caveat Brush',
+    cursive;
+  color: var(--orange-dark);
+  text-wrap: balance;
+}
+.steder {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.sted-kort {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1.2rem;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.sted-navn {
+  font:
+    400 1.5rem/1.1 'Caveat Brush',
+    cursive;
+  text-wrap: balance;
+}
+.sted-by {
+  margin-top: -0.4rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.mini {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.sted-kort .knap {
+  justify-self: start;
+}
+.kilde {
+  margin-top: 0.8rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.bestilling-stor {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  max-width: 34rem;
+  padding: 1.2rem 1.3rem 1.3rem;
+  scroll-margin-top: 1rem;
+}
+.bestilling-stor .mini {
+  width: 100%;
+}
+.bestilling-stor .bestilling-titel {
+  font-size: 1.8rem;
+}

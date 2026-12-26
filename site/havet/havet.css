@@ -1,6 +1,3 @@
-@view-transition {
-  navigation: auto;
-}
 :root::view-transition-old(root) {
   animation: rejse-ud 0.9s ease both;
 }
@@ -20,24 +17,7 @@
     opacity: 0;
   }
 }
-@font-face {
-  font-family: 'Caveat Brush';
-  src: url(../assets/caveat-brush-400.woff2) format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'DM Sans';
-  src: url(../assets/dm-sans.woff2) format('woff2');
-  font-weight: 400 700;
-  font-display: swap;
-}
 :root {
-  --orange: #ff632c;
-  --cream: #f9f3e8;
-  --paper: #fff9ee;
-  --cheese: #ffb43f;
-  --ink: #2b1d14;
   --sky: #b9dff8;
   --title: #2b1d14;
   --shadow: 3px 3px 0 var(--ink);
@@ -53,38 +33,13 @@
   --title: #f9f3e8;
   --shadow: 3px 3px 0 #0a0e24;
 }
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-}
-[hidden] {
-  display: none !important;
-}
 html {
-  overflow: hidden;
-  overscroll-behavior: none;
   background: var(--sky);
   color: var(--ink);
   font:
     400 1rem/1.4 'DM Sans',
     system-ui,
     sans-serif;
-  -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent;
-}
-body {
-  height: 100dvh;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-a {
-  color: inherit;
-}
-button {
-  font: inherit;
-  color: inherit;
 }
 :focus-visible {
   outline: 3px solid var(--orange);
@@ -99,14 +54,6 @@ button {
 #laerred.uden-ring {
   outline: none;
 }
-.usynlig {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 .rum {
   position: fixed;
   inset: 0;
@@ -119,10 +66,6 @@ button {
   pointer-events: none;
 }
 #laerred {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;

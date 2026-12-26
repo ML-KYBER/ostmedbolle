@@ -1,0 +1,22 @@
+:root {
+  --night: #03040a;
+  --card-bg: var(--cream);
+  --card-text: var(--ink);
+  --card-muted: var(--ink-soft);
+  --card-rim: var(--ink);
+  --card-shadow: 4px 4px 0 rgba(0, 0, 0, 0.7);
+  --card-score: var(--orange-dark);
+}
+html {
+  background: var(--night);
+  color: var(--cream);
+  color-scheme: dark;
+  font:
+    400 1rem/1.45 'DM Sans',
+    system-ui,
+    sans-serif;
+}
+:focus-visible {
+  outline: 3px solid var(--cheese);
+  outline-offset: 3px;
+}

@@ -1,0 +1,30 @@
+.hero::after {
+  background-image: url(../../assets/huse/horoskop.svg?v=2);
+  width: clamp(6.5rem, max(12vw, 30vw - 13rem), 13rem);
+}
+.dark .hero::after {
+  background-image: url(../../assets/huse/horoskop-nat.svg?v=2);
+}
+.knap {
+  font-size: 0.95rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.besked {
+  min-height: 1.6rem;
+  margin-top: 0.3rem;
+  font-weight: 700;
+  color: var(--orange-dark);
+  text-align: center;
+}
+.knapper {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-bottom: 0.3rem;
+}
+.sekundaer {
+  color: var(--ink);
+  background: var(--paper);
+}

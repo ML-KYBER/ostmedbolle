@@ -1,0 +1,138 @@
+@media (prefers-reduced-motion: no-preference) {
+  .flise {
+    transition: transform 0.22s ease-in;
+  }
+  .flise.vender {
+    transform: rotateY(90deg);
+  }
+  .flise.vendt {
+    transition: none;
+    animation: vend-tilbage 0.26s ease-out;
+  }
+  .sted-kort,
+  .bestilling-stor {
+    animation: kort-ind 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+}
+@keyframes vend-tilbage {
+  from {
+    transform: rotateY(-90deg);
+  }
+}
+@keyframes kort-ind {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .knap,
+  .chip,
+  .prik {
+    transition: none;
+  }
+}
+@media (min-width: 60rem), (min-width: 36rem) and (orientation: landscape) {
+  .ramme {
+    grid-template: 1fr / 1fr var(--panel-w);
+  }
+  .scene {
+    border-right: 2px solid var(--ink);
+    border-bottom: 0;
+  }
+  .panel {
+    gap: 0.4rem;
+    padding: max(1rem, env(safe-area-inset-top)) max(1.1rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom)) 1.1rem;
+  }
+  .topbar.bag-bar,
+  .topbar.bag-bar:has(.sm) {
+    right: var(--panel-w);
+  }
+  .fase-titel {
+    font-size: 2rem;
+  }
+  .intro,
+  .hint {
+    font-size: 1rem;
+  }
+  .trin-rulle,
+  .trin-krop {
+    gap: 0.9rem;
+  }
+}
+@media (max-height: 30rem) and (orientation: landscape) {
+  :root {
+    --panel-w: 20rem;
+  }
+  .fase-titel {
+    font-size: 1.4rem;
+  }
+  .hint {
+    font-size: 0.85rem;
+  }
+}
+@media (max-width: 35.99rem), (max-width: 59.99rem) and (orientation: portrait) {
+  .bag-bar .sm {
+    margin-left: 0.6rem;
+    margin-right: auto;
+  }
+  .bag-bar .sm-kort {
+    right: auto;
+    left: 0;
+  }
+  .topbar.bag-bar,
+  .topbar.bag-bar:has(.sm) {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 22rem) {
+  .stepper {
+    gap: 0.3rem;
+  }
+  .stepper .knap {
+    padding-inline: 0.7rem;
+    font-size: 0.9rem;
+  }
+}
+@media (max-height: 30rem) and (orientation: landscape) {
+  .stepper {
+    gap: 0.3rem;
+  }
+  .stepper .knap {
+    padding-inline: 0.7rem;
+    font-size: 0.9rem;
+  }
+}
+@media (min-width: 60rem), (min-width: 36rem) and (orientation: landscape) {
+  .bag-bar .lyd {
+    order: 1;
+    margin-left: auto;
+  }
+  .bag-bar .sm {
+    order: 2;
+    margin-left: 0.6rem;
+  }
+}
+@media (min-width: 60rem), (min-width: 36rem) and (orientation: landscape) {
+  body > .dialogue {
+    right: var(--panel-w);
+    max-width: min(34rem, calc(100% - var(--panel-w) - 1.5rem));
+  }
+}
+@media (max-width: 35.99rem), (max-width: 59.99rem) and (orientation: portrait) {
+  [data-fase='aaben'] .ramme {
+    grid-template-rows: minmax(8rem, 1fr) minmax(40%, auto);
+  }
+  [data-fase='aaben'] .panel {
+    padding-bottom: calc(max(0.7rem, env(safe-area-inset-bottom)) + var(--boks, var(--boks-min)));
+  }
+  [data-fase='aaben'] .intro {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

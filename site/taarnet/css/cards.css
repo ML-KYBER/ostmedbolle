@@ -1,0 +1,173 @@
+.sted,
+.forklaring,
+.tur-linje,
+.resultat {
+  position: relative;
+  border: 2px solid var(--card-rim);
+  border-radius: 16px;
+  background: var(--card-bg);
+  color: var(--card-text);
+  box-shadow: var(--card-shadow);
+}
+.sted,
+.forklaring {
+  padding: 1rem 1.1rem 1.1rem;
+  transform: rotate(-0.5deg);
+}
+.sted:focus-visible,
+.forklaring:focus-visible {
+  outline-offset: 4px;
+}
+.sted h2,
+.forklaring h2 {
+  padding-right: 0.5rem;
+  font:
+    400 1.8rem/1.05 'Caveat Brush',
+    cursive;
+  text-wrap: balance;
+}
+.forklaring h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+.sted-by {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  color: var(--card-muted);
+  font-size: 0.9rem;
+}
+.lukket-maerke {
+  padding: 0 0.55rem;
+  border: 2px solid var(--card-rim);
+  border-radius: 999px;
+  background: var(--orange);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.score {
+  margin: 0.4rem 0;
+  color: var(--card-score);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.score-raekke {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0.2rem 0;
+}
+.score-raekke .score {
+  margin: 0;
+}
+.score-raekke .del {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.2rem 1.1rem;
+}
+.karakterer {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+.karakterer li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.3rem 0.2rem;
+  border-radius: 12px;
+  background: var(--chip);
+  line-height: 1.2;
+}
+.karakterer span {
+  color: var(--card-muted);
+  font-size: 0.78rem;
+}
+.karakterer strong {
+  font-size: 1.15rem;
+}
+.sted dl {
+  display: grid;
+  gap: 0.1rem;
+  margin-bottom: 0.7rem;
+}
+.sted dl div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.8rem;
+}
+.sted dt {
+  flex: none;
+  color: var(--card-muted);
+}
+.sted dd {
+  margin-left: auto;
+  font-weight: 700;
+  text-align: right;
+  text-wrap: balance;
+}
+.tidligere li {
+  text-wrap: balance;
+}
+.tidligere {
+  margin: -0.2rem 0 0.7rem;
+  padding: 0;
+  list-style: none;
+  color: var(--card-muted);
+  font-size: 0.88rem;
+}
+.links .knap {
+  flex: 1 1 auto;
+  padding: 0.35rem 0.4rem;
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+.luk {
+  position: absolute;
+  top: -0.9rem;
+  right: -0.9rem;
+  z-index: 2;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--card-rim);
+  border-radius: 50%;
+  background: var(--card-bg);
+  color: var(--card-text);
+  box-shadow: var(--shadow);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.forklaring ul {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.forklaring li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+.forklaring svg {
+  flex: none;
+}
+.forklaring strong {
+  display: block;
+}
+.forklaring p {
+  text-wrap: pretty;
+}

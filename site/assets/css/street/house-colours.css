@@ -1,0 +1,173 @@
+.h-boers {
+  --hr: 2.3406;
+  --floej: 60;
+  --doer: #8a5a3a;
+  --hus-mur: #ffb43f;
+  --hus-mur-to: #fff3d6;
+  --hus-tag: #7cc2a6;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
+}
+.h-galaksen {
+  --hr: 2.2;
+  --floej: 60;
+  --doer: #1b2446;
+  --hus-mur: #2a3765;
+  --hus-mur-to: #f3e2c6;
+  --hus-tag: #1b2446;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
+}
+.h-taarnet {
+  --hr: 2.5;
+  --doer: #1f5a41;
+  --hus-mur: #b9583a;
+  --hus-mur-to: #f3e2c6;
+  --hus-tag: #7cc2a6;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
+  --rampe: var(--glas);
+  --rampe-to: var(--glas);
+  --rampe-tre: var(--glas);
+}
+.h-tek {
+  --hr: 1.875;
+  --floej: 60;
+  --doer: #1b2446;
+  --hus-mur: #5b4b8a;
+  --hus-mur-to: #8f6bbf;
+  --hus-tag: #3a2c5e;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
+}
+.h-kasino {
+  --hr: 1.9281;
+  --floej: 60;
+  --doer: #b3261e;
+  --hus-mur: #2e7d5b;
+  --hus-mur-to: #ffb43f;
+  --hus-tag: #1f5a41;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
+}
+.h-indeks {
+  --hr: 2.1625;
+  --floej: 60;
+  --doer: #8a5a3a;
+  --hus-mur: #fff9ee;
+  --hus-mur-to: #f3e2c6;
+  --hus-tag: #d2693f;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
+}
+.h-regnskab {
+  --hr: 1.7312;
+  --floej: 60;
+  --doer: #d2693f;
+  --hus-mur: #ffb43f;
+  --hus-mur-to: #fff3d6;
+  --hus-tag: #e09a28;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
+}
+.h-bydel {
+  --hr: 1.9625;
+  --floej: 60;
+  --doer: #e0501d;
+  --hus-mur: #3a2a20;
+  --hus-mur-to: #f3e2c6;
+  --hus-tag: #5a4032;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
+}
+.h-bag {
+  --hr: 1.7688;
+  --floej: 60;
+  --doer: #8a5a3a;
+  --hus-mur: #ff8f67;
+  --hus-mur-to: #b9583a;
+  --hus-tag: #d2693f;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
+}
+.h-horoskop {
+  --hr: 1.95;
+  --floej: 60;
+  --doer: #5b4b8a;
+  --hus-mur: #7cc8f2;
+  --hus-tag: #5b4b8a;
+  --mur: var(--hus-mur);
+  --tag: var(--hus-tag);
+}
+.h-kiosk {
+  --hr: 1.75;
+  --hus-mur: #ff9ac8;
+  --hus-mur-to: #1f5a41;
+  --hus-tag: #2e7d5b;
+  --mur: var(--hus-mur);
+  --mur-to: var(--hus-mur-to);
+  --tag: var(--hus-tag);
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-boers {
+  --hus-mur: #ae6565;
+  --hus-mur-to: #a78b87;
+  --hus-tag: #4e7c82;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-galaksen {
+  --hus-mur: #303653;
+  --hus-mur-to: #a08481;
+  --hus-tag: #282d42;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-taarnet {
+  --hus-mur: #7c4359;
+  --hus-mur-to: #a08481;
+  --hus-tag: #4e7c82;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-indeks {
+  --hus-mur: #9194ab;
+  --hus-mur-to: #a08481;
+  --hus-tag: #894a60;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-regnskab {
+  --hus-mur: #ae6565;
+  --hus-mur-to: #a78b87;
+  --hus-tag: #9d595a;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-bydel {
+  --hus-mur: #2e3044;
+  --hus-mur-to: #a08481;
+  --hus-tag: #4f373c;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-bag {
+  --hus-mur: #9e5c73;
+  --hus-mur-to: #7c4359;
+  --hus-tag: #894a60;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-horoskop {
+  --hus-mur: #5e7c9b;
+  --hus-tag: #464167;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-tek {
+  --hus-mur: #464167;
+  --hus-mur-to: #5e5284;
+  --hus-tag: #363250;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-kasino {
+  --hus-mur: #235b60;
+  --hus-mur-to: #ae6565;
+  --hus-tag: #20494d;
+}
+html.dark:not(.dawn) .gade li:not(.taendt) > .h-kiosk {
+  --hus-mur: #936893;
+  --hus-mur-to: #20494d;
+  --hus-tag: #235b60;
+}

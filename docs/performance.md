@@ -3,7 +3,8 @@
 ## The habits
 
 - **Only what is needed.** three.js on the visits that show the intro, a game when it is chosen, the map's frame at the castle, the shadows with the sun, the walking network with the first route.
-- **The first picture needs no script.** What a script fills in later has its height reserved from the start, so nothing jumps. It waits for two or three stylesheets, not for one per part.
+- **The first picture needs no script.** What a script fills in later has its height reserved from the start, so nothing jumps. It waits for one stylesheet, not for one per part.
+- **Every module is known at once.** A page names all the modules it starts with, so a slow line pays for one round trip and not for one per level of imports. They come at low priority, after the fonts and the styles. The tower, the galaxy and the simulator also name the scene they fetch right after their start.
 - **Read, then write.** A frame reads all its measures before it writes. Sizes are kept and read again on a resize, not in every frame.
 - **Move on the compositor.** Menus and cards move with transform, opacity and filter. Night is other colour values, never a filter over the page.
 - **Rest.** What has left the screen stops. A house starts its motions when the walker has stopped.

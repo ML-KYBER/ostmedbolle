@@ -2,7 +2,7 @@ import { giveFocus, openedByKeyboard } from '../core/quiet-focus.js';
 import { addStylesheet, makeHtml, makeSymbol, townSheet } from '../core/elements.js';
 import { reduced } from './figures.js';
 
-const STYLE = '/assets/css/dialogue.css';
+const STYLE = '/assets/css/town/dialogue.css';
 const LONG_LABEL = 11;
 const TYPE_MS = 24;
 const TYPE_MAX_MS = 2200;

@@ -1,0 +1,137 @@
+.sted,
+.forklaring,
+.uden-webgl {
+  border: 2px solid var(--card-rim);
+  border-radius: 16px;
+  background: var(--card-bg);
+  color: var(--card-text);
+  box-shadow: var(--card-shadow);
+}
+.sted {
+  position: relative;
+  padding: 1rem 1.1rem 1.1rem;
+  transform: rotate(-0.5deg);
+}
+.sted h2 {
+  padding-right: 2.4rem;
+  font:
+    400 1.8rem/1.05 'Caveat Brush',
+    cursive;
+  overflow-wrap: anywhere;
+}
+.sted-by {
+  color: var(--card-muted);
+  font-size: 0.9rem;
+}
+.score {
+  margin: 0.5rem 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--card-score);
+}
+.sted dl {
+  display: grid;
+  gap: 0.15rem;
+  margin-bottom: 0.8rem;
+}
+.sted dl div {
+  display: flex;
+  gap: 0.6rem;
+}
+.sted dt {
+  min-width: 4.2rem;
+  color: var(--card-muted);
+}
+.sted dd {
+  font-weight: 700;
+}
+.luk {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cheese);
+  color: var(--ink);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.forklaring {
+  padding: 0.8rem 1rem;
+  font-size: 0.88rem;
+}
+.forklaring p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.forklaring p + p {
+  margin-top: 0.6rem;
+}
+.forklaring p > span:last-child {
+  text-wrap: balance;
+}
+.prikker {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+  width: 3.4rem;
+  padding-top: 0.25rem;
+}
+.prik {
+  display: inline-block;
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+}
+.prik.stor {
+  width: 1.3rem;
+  height: 1.3rem;
+  background: #a05a2d;
+}
+.prik.floede {
+  background: #f1e6cb;
+}
+.prik.ost {
+  background: var(--cheese);
+}
+.prik.orange {
+  background: var(--orange);
+}
+.prik.skorpe {
+  background: #6e3c1e;
+}
+.prik.ukendt {
+  background: #78748a;
+}
+.prik.maane {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: #bbb;
+}
+.uden-webgl {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 10;
+  width: min(26rem, calc(100% - 2rem));
+  padding: 1.4rem 1.4rem 1.6rem;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.uden-webgl h2 {
+  margin-bottom: 0.5rem;
+  font:
+    400 2rem/1.1 'Caveat Brush',
+    cursive;
+}
+.uden-webgl p + p {
+  margin-top: 1rem;
+}

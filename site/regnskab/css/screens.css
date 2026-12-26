@@ -1,0 +1,92 @@
+@media (min-width: 44rem) and (min-height: 30rem) {
+  .story {
+    height: min(92dvh, 56rem);
+    width: calc(min(92dvh, 56rem) * 9 / 16);
+    border: 2.5px solid var(--ink);
+    border-radius: 1.6rem;
+    box-shadow: 10px 10px 0 var(--ink);
+  }
+  .venstre {
+    left: calc(50% - min(92dvh, 56rem) * 9 / 32 - 5rem);
+  }
+  .hoejre {
+    right: calc(50% - min(92dvh, 56rem) * 9 / 32 - 5rem);
+  }
+}
+@media (max-width: 43.99rem), (max-height: 29.99rem) {
+  .pil {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .venstre {
+    left: 0;
+  }
+  .hoejre {
+    right: 0;
+  }
+  .pil:focus-visible {
+    z-index: 9;
+    width: 3rem;
+    height: 3rem;
+    overflow: visible;
+    clip-path: none;
+    top: auto;
+    bottom: 1rem;
+    translate: none;
+  }
+  .venstre:focus-visible {
+    left: 1rem;
+  }
+  .hoejre:focus-visible {
+    right: 1rem;
+    left: auto;
+  }
+}
+@container (max-width: 260px) {
+  .slide {
+    gap: 1.6cqh;
+    padding-bottom: calc(max(0.6rem, env(safe-area-inset-bottom)) + 0.4rem);
+  }
+  .pynt {
+    translate: 0 8cqh;
+  }
+  .kort-op {
+    gap: 1.6cqw 3cqw;
+    padding: 4cqw;
+  }
+  .kort-op div small {
+    margin-bottom: 0;
+    font-size: 4.4cqw;
+  }
+  .knaprad {
+    gap: 1.6cqw;
+  }
+  .knap {
+    padding: 2.2cqw 4.4cqw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ind,
+  .aktiv .ind,
+  .podie span,
+  .uge i,
+  .aar i,
+  .planke,
+  .slide,
+  .knap,
+  .story,
+  body {
+    transition: none;
+  }
+  .pynt,
+  .start-knap,
+  .aktiv .trist {
+    animation: none;
+  }
+  .bue .sti {
+    stroke-dashoffset: 0;
+  }
+}

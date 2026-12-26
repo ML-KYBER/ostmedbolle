@@ -1,0 +1,420 @@
+@property --himmel-1 {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #b9dff8;
+}
+@property --himmel-2 {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #dbeefa;
+}
+@property --himmel-3 {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #e3f1fb;
+}
+@property --himmel-4 {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #e6f1f7;
+}
+@property --himmel-5 {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #eef0ec;
+}
+@property --himmel-6 {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #fbefd9;
+}
+@property --silhuet {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #bccbd9;
+}
+@property --silhuet-kant {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #93a7ba;
+}
+@property --sky-fyld {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --sky-kant {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2b1d14;
+}
+@property --fortov {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ece2d1;
+}
+@property --kant {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d9cbb4;
+}
+@property --tekst {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #6b5a4c;
+}
+@property --glas {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ddeff8;
+}
+@property --lys {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff3d6;
+}
+@property --entre {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a1c14;
+}
+@property --entre-lys {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #4a3324;
+}
+@property --hus-mur {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --hus-mur-to {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --hus-tag {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --skilt {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff6e0;
+}
+@property --skilt-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --neon {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff9ac8;
+}
+@property --neon-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --luge-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --spalte {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #120e1c;
+}
+@property --spalte-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --okular {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --okular-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --rampe {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ddeff8;
+}
+@property --rampe-to {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ddeff8;
+}
+@property --rampe-tre {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ddeff8;
+}
+@property --rampe-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --luge {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #4a3324;
+}
+@property --lanterne {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffe0a6;
+}
+@property --lanterne-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --banklampe {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff9ee;
+}
+@property --banklampe-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --boks {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ddeff8;
+}
+@property --boks-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --fakkel {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff632c;
+}
+@property --fakkel-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ovn {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #de5a1e;
+}
+@property --ovn-ild {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffb43f;
+}
+@property --ovn-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ur {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff9ee;
+}
+@property --ur-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --lyskaede {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffe9a8;
+}
+@property --lyskaede-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --krystal {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d7f0ff;
+}
+@property --krystal-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --bag-mur {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --bag-tag {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --bag-rude {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --bag-lys {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --havn-vand-1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #9ad5f3;
+}
+@property --havn-vand-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #74c3ef;
+}
+@property --havn-vand-3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #53abdf;
+}
+@property --havn-skum {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f4fbfe;
+}
+@property --havn-streg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #5b4e78;
+}
+@property --havn-fjern {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a9c6de;
+}
+@property --havn-lys {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff6e2;
+}
+@property --havn-roed {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ee7b5c;
+}
+@property --havn-ost {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffc25e;
+}
+@property --havn-ost-moerk {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e3a047;
+}
+@property --havn-broed {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e0a464;
+}
+@property --havn-broed-moerk {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c98a50;
+}
+@property --havn-trae {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c49a78;
+}
+@property --havn-trae-moerk {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a67f66;
+}
+@property --havn-sten {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a89bc0;
+}
+@property --ting-jern {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-papir {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-mur {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-sten {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-gaard {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-gran {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-krukke {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-kobber {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-krone {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-krone-lys {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-trae {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-haek {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ting-planke {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --port-skaer {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}

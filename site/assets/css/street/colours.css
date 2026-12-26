@@ -1,0 +1,138 @@
+.gade {
+  --blaek: #2b1d14;
+  --papir: #fff9ee;
+  --himmel-1: #b9dff8;
+  --himmel-2: #dbeefa;
+  --himmel-3: #e3f1fb;
+  --himmel-4: #e6f1f7;
+  --himmel-5: #eef0ec;
+  --himmel-6: #fbefd9;
+  --silhuet: #bccbd9;
+  --silhuet-kant: #93a7ba;
+  --sky-fyld: #fff;
+  --sky-kant: #2b1d14;
+  --fortov: #ece2d1;
+  --kant: #d9cbb4;
+  --tekst: #6b5a4c;
+  --glas: #ddeff8;
+  --lys: #fff3d6;
+  --entre: #2a1c14;
+  --entre-lys: #4a3324;
+  background: linear-gradient(
+    var(--himmel-1) 0%,
+    var(--himmel-2) 45%,
+    var(--himmel-3) 55%,
+    var(--himmel-4) 60%,
+    var(--himmel-5) 75%,
+    var(--himmel-6) 100%
+  );
+  color: var(--blaek);
+  transition:
+    opacity 0.35s,
+    visibility 0.35s,
+    --himmel-1 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --himmel-2 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --himmel-3 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --himmel-4 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --himmel-5 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --himmel-6 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --silhuet 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --silhuet-kant 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --sky-fyld 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --sky-kant 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --fortov 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --kant 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --tekst 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --lys 1.4s cubic-bezier(0.45, 0, 0.55, 1);
+}
+html.dark.dawn .gade {
+  --himmel-1: #7fa6d8;
+  --himmel-2: #d8bcb0;
+  --himmel-3: #ecc1a6;
+  --himmel-4: #f6c3a2;
+  --himmel-5: #f9cfaa;
+  --himmel-6: #ffe2b8;
+  --silhuet: #a596b3;
+  --silhuet-kant: #7e6f90;
+}
+html.dusk:not(.dark) .gade {
+  --himmel-1: #3f3d7a;
+  --himmel-2: #c86f8a;
+  --himmel-3: #da7f7f;
+  --himmel-4: #e4877a;
+  --himmel-5: #ff9f6a;
+  --himmel-6: #ffd36a;
+  --silhuet: #4a3d66;
+  --silhuet-kant: #2f2648;
+  --glas: #ffe2a8;
+  --lys: #ffd36a;
+  --tekst: #f6e9d6;
+}
+html.dark:not(.dawn) .gade {
+  --himmel-1: #0b1230;
+  --himmel-2: #152043;
+  --himmel-3: #172247;
+  --himmel-4: #182449;
+  --himmel-5: #1f2c54;
+  --himmel-6: #2a3a66;
+  --silhuet: #0e1630;
+  --silhuet-kant: #26325a;
+  --sky-fyld: #3a4670;
+  --sky-kant: #10182e;
+  --fortov: #2f3550;
+  --kant: #434a6a;
+  --tekst: #d9d3e6;
+  --glas: #ffd98a;
+  --lys: #ffd36a;
+  --entre: #140d08;
+  --entre-lys: #ffb43f;
+  --skilt: #ffe9a8;
+  --skilt-skaer: #ffd98a;
+  --neon: #ff8fd0;
+  --neon-skaer: #ff63c8;
+  --luge-skaer: #ffd98a;
+  --spalte: #ffc45a;
+  --spalte-skaer: #ffd98a;
+  --okular: #fff3d6;
+  --okular-skaer: #fff3d6;
+  --rampe: #ffd98a;
+  --rampe-to: #ffd98a;
+  --rampe-tre: #ffd98a;
+  --rampe-skaer: #ffd98a;
+  --luge: #ffd98a;
+  --lanterne: #fff3d6;
+  --lanterne-skaer: #ffd98a;
+  --banklampe: #fff3d6;
+  --banklampe-skaer: #ffd98a;
+  --boks: #ffc45a;
+  --boks-skaer: #ffb43f;
+  --fakkel: #ffd36a;
+  --fakkel-skaer: #ffb43f;
+  --ovn: #ffb43f;
+  --ovn-ild: #fff3d6;
+  --ovn-skaer: #ffb43f;
+  --ur: #ffe9a8;
+  --ur-skaer: #ffd98a;
+  --lyskaede: #fff3d6;
+  --lyskaede-skaer: #ffc45a;
+  --krystal: #f1e4ff;
+  --krystal-skaer: #c9a6ff;
+}
+.gade.vinter {
+  --sne: #fff;
+  --sne-kant: #2b1d14;
+}
+.gade.jul {
+  --jul-snor: #2b1d14;
+  --jul-gul: #ffb43f;
+  --jul-roed: #ff632c;
+  --jul-blaa: #7cc8f2;
+  --jul-lyseroed: #ff9ac8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gade {
+    transition:
+      opacity 0.35s,
+      visibility 0.35s;
+  }
+}

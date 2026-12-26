@@ -1,0 +1,298 @@
+.podie {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2.5cqw;
+  height: 36cqh;
+  margin-top: 2cqh;
+}
+.podie > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  text-align: center;
+}
+.podie b {
+  font-size: 4.2cqw;
+  line-height: 1.1;
+  margin-bottom: 1.2cqh;
+}
+.podie span {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: var(--h);
+  padding-top: 1.5cqh;
+  font:
+    400 9cqw/1 'Caveat Brush',
+    cursive;
+  color: var(--ink);
+  background: var(--c);
+  border: 2.5px solid var(--ink);
+  border-radius: 2.5cqw 2.5cqw 0 0;
+  box-shadow: 1.4cqw 0 0 var(--ink);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.9s cubic-bezier(0.2, 1.2, 0.3, 1);
+}
+.aktiv .podie span {
+  transform: none;
+  transition-delay: calc(var(--d) * 0.35s + 0.6s);
+}
+.uge {
+  display: flex;
+  align-items: flex-end;
+  gap: 2cqw;
+  height: 28cqh;
+  margin-top: 1cqh;
+}
+.uge > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 0.8cqh;
+}
+.uge i {
+  display: block;
+  width: 100%;
+  height: var(--h);
+  background: color-mix(in srgb, var(--fg) 22%, transparent);
+  border: 2px solid var(--fg);
+  border-radius: 1.6cqw 1.6cqw 0.4cqw 0.4cqw;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.8s cubic-bezier(0.2, 1.2, 0.3, 1);
+}
+.uge .max i {
+  background: var(--orange);
+}
+.uge small {
+  font-size: max(3.9cqw, min(12.5px, 5cqw));
+  font-weight: 700;
+}
+.uge em {
+  font-style: normal;
+  font-size: max(3.9cqw, min(12.5px, 5cqw));
+  font-weight: 500;
+}
+.aktiv .uge i {
+  transform: none;
+  transition-delay: calc(var(--d) * 0.08s + 0.7s);
+}
+.skive {
+  width: 62cqw;
+  align-self: center;
+  margin: 1cqh 0;
+  overflow: visible;
+}
+.skive path {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.krone {
+  width: 16cqw;
+  height: auto;
+  fill: var(--cheese);
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.vindere {
+  display: grid;
+  gap: 2cqh;
+}
+.vindere > div {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  padding: 2.2cqw 3.4cqw;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 4cqw;
+  box-shadow: 1.4cqw 1.4cqw 0 var(--ink);
+}
+.vindere img {
+  width: 15cqw;
+  height: auto;
+}
+.vindere span {
+  flex: 1;
+  font-size: max(4.4cqw, min(14.5px, 6cqw));
+  line-height: 1.2;
+}
+.vindere span b {
+  display: block;
+  font:
+    400 8cqw/1 'Caveat Brush',
+    cursive;
+}
+.trist {
+  width: 44cqw;
+  align-self: center;
+  filter: grayscale(0.7) brightness(0.8);
+  transform: scaleY(0.55) rotate(-14deg);
+}
+.aktiv .trist {
+  animation: synk 2.4s 1.2s ease-in-out infinite alternate;
+}
+@keyframes synk {
+  to {
+    transform: scaleY(0.45) rotate(-18deg) translateY(2cqh);
+  }
+}
+.vippe {
+  position: relative;
+  height: max(30cqh, 54cqw);
+  margin-top: 2cqh;
+}
+.planke {
+  position: absolute;
+  left: 2cqw;
+  right: 2cqw;
+  top: 38cqw;
+  height: 2.4cqw;
+  background: var(--ink);
+  border-radius: 2cqw;
+  transform: rotate(0);
+  transition: transform 1.4s cubic-bezier(0.4, 1.6, 0.4, 1) 1s;
+}
+.aktiv .planke {
+  transform: rotate(9deg);
+}
+.planke div {
+  position: absolute;
+  bottom: 4.4cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 38cqw;
+  text-align: center;
+}
+.planke div:first-child {
+  left: 0;
+}
+.planke div:last-child {
+  right: 0;
+}
+.planke b {
+  font:
+    400 11cqw/1 'Caveat Brush',
+    cursive;
+}
+.planke small {
+  font-size: max(4.2cqw, min(13px, 5.4cqw));
+  font-weight: 500;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.planke img {
+  width: 16cqw;
+  margin-bottom: 0.6cqh;
+}
+.planke div:last-child img {
+  width: 24cqw;
+}
+.fod {
+  position: absolute;
+  left: 50%;
+  margin: 0;
+  top: 40.4cqw;
+  width: 12cqw;
+  height: 9cqw;
+  translate: -50% 0;
+  background: var(--orange);
+  border: 2.5px solid var(--ink);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.bue {
+  width: 100%;
+  height: auto;
+  margin: 1cqh 0;
+  overflow: visible;
+}
+.bue .linje {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 7;
+  stroke-linecap: round;
+}
+.bue .sti {
+  fill: none;
+  stroke: var(--cheese);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+.aktiv .bue .sti {
+  transition: stroke-dashoffset 2.6s cubic-bezier(0.5, 0, 0.2, 1) 0.9s;
+  stroke-dashoffset: 0;
+}
+.bue circle {
+  fill: var(--cheese);
+  stroke: var(--fg);
+  stroke-width: 2;
+}
+.bue text {
+  font:
+    700 14px 'DM Sans',
+    system-ui,
+    sans-serif;
+  font-size: max(14px, calc(25px - 3.4cqw));
+  fill: var(--fg);
+  transform: translateY(2.5px);
+}
+.aar {
+  display: flex;
+  align-items: flex-end;
+  gap: 3cqw;
+  height: 30cqh;
+  margin-top: 1cqh;
+}
+.aar > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 0.8cqh;
+}
+.aar i {
+  display: block;
+  width: 100%;
+  height: var(--h);
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 2cqw 2cqw 0.5cqw 0.5cqw;
+  box-shadow: 1.2cqw 0 0 var(--ink);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.9s cubic-bezier(0.2, 1.2, 0.3, 1);
+}
+.aar .max i {
+  background: var(--orange);
+}
+.aar b {
+  font:
+    400 7cqw/1 'Caveat Brush',
+    cursive;
+}
+.aar small {
+  font-size: max(4.2cqw, min(13px, 5.4cqw));
+  font-weight: 700;
+}
+.aktiv .aar i {
+  transform: none;
+  transition-delay: calc(var(--d) * 0.25s + 0.6s);
+}

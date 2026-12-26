@@ -1,0 +1,54 @@
+@view-transition {
+  navigation: auto;
+}
+@keyframes side-ind {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes side-bag {
+  to {
+    transform: translateX(-22%);
+    filter: brightness(0.86);
+  }
+}
+@keyframes side-ud {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes side-frem {
+  from {
+    transform: translateX(-22%);
+    filter: brightness(0.86);
+  }
+}
+@keyframes historie-op {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes historie-bag {
+  to {
+    transform: scale(0.94);
+    filter: brightness(0.7);
+  }
+}
+@keyframes historie-ned {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes historie-frem {
+  from {
+    transform: scale(0.94);
+    filter: brightness(0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

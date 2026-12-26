@@ -1,0 +1,146 @@
+.pynt {
+  position: absolute;
+  z-index: 0;
+  width: var(--s, 24cqw);
+  opacity: 0.95;
+  pointer-events: none;
+  animation: svaev var(--t, 7s) ease-in-out infinite alternate;
+  filter: drop-shadow(1.2cqw 1.2cqw 0 color-mix(in srgb, var(--ink) 35%, transparent));
+}
+@keyframes svaev {
+  from {
+    transform: translateY(0) rotate(var(--a, -10deg));
+  }
+  to {
+    transform: translateY(-4cqh) rotate(calc(var(--a, -10deg) * -1));
+  }
+}
+.start-knap {
+  align-self: flex-start;
+  margin-top: 2cqh;
+  padding: 3.4cqw 7cqw;
+  font:
+    700 5.4cqw/1 'DM Sans',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--cheese);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 1.6cqw 1.6cqw 0 var(--ink);
+  cursor: pointer;
+  animation: puls 1.6s ease-in-out infinite;
+}
+@keyframes puls {
+  50% {
+    transform: scale(1.05) rotate(-2deg);
+  }
+}
+.knaprad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.6cqw;
+  margin-top: 1cqh;
+}
+.knap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3cqw 5.4cqw;
+  font:
+    700 4.4cqw/1.1 'DM Sans',
+    system-ui,
+    sans-serif;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--cheese);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 1.2cqw 1.2cqw 0 var(--ink);
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.knap:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.knap.alt {
+  background: var(--paper);
+}
+.knap:active {
+  transform: translate(0.8cqw, 0.8cqw);
+  box-shadow: 0.4cqw 0.4cqw 0 var(--ink);
+}
+.kort-op {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3cqw 4cqw;
+  padding: 5cqw;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 5cqw;
+  box-shadow: 2cqw 2cqw 0 var(--ink);
+}
+.kort-op header {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+}
+.kort-op header img {
+  width: 12cqw;
+  height: 12cqw;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.kort-op header b {
+  font:
+    400 9.5cqw/1 'Caveat Brush',
+    cursive;
+}
+.kort-op header small {
+  display: block;
+  font-size: max(3.9cqw, min(12.5px, 5cqw));
+  font-weight: 700;
+}
+.kort-op div {
+  min-width: 0;
+}
+.kort-op div small {
+  display: block;
+  margin-bottom: 0.8cqw;
+  font-size: max(3.7cqw, min(12.5px, 5cqw));
+  font-weight: 700;
+}
+.kort-op div b {
+  display: block;
+  font:
+    400 7.4cqw/1.05 'Caveat Brush',
+    cursive;
+  overflow-wrap: anywhere;
+}
+.kort-op .bred {
+  grid-column: 1/-1;
+}
+.konfetti {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+.konfetti i {
+  position: absolute;
+  width: 2cqw;
+  height: 3cqw;
+  border-radius: 2px;
+}
+.konfetti .tri {
+  width: 3cqw;
+  height: 2.6cqw;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}

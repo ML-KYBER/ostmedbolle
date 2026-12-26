@@ -298,3 +298,6 @@
     animation: none;
   }
 }
+.no-space .space {
+  display: none;
+}

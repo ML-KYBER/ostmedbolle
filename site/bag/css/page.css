@@ -1,0 +1,154 @@
+:root {
+  --panel-w: 24rem;
+}
+html {
+  line-height: 1.5;
+}
+html.bager,
+html.bager body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.stille:focus,
+.stille:focus-visible {
+  outline: none;
+}
+.laeser-tekst {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[hidden] {
+  display: none !important;
+}
+main.spil {
+  --boks-min: 12.5rem;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.ramme {
+  position: relative;
+  display: grid;
+  grid-template-rows: 60fr 40fr;
+  height: 100vh;
+  height: 100dvh;
+}
+.scene {
+  position: relative;
+  min-height: 0;
+  border-bottom: 2px solid var(--ink);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.65rem max(0.8rem, env(safe-area-inset-right)) max(0.7rem, env(safe-area-inset-bottom))
+    max(0.8rem, env(safe-area-inset-left));
+  overflow: hidden;
+  background: var(--paper);
+}
+.fase {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+.fase-titel {
+  font:
+    400 1.55rem/1.05 'Caveat Brush',
+    cursive;
+  color: var(--orange-dark);
+  text-wrap: balance;
+}
+.intro,
+.hint,
+.dom-tekst,
+.bestilling-tekst,
+.bestilling-resultat,
+.kilde {
+  text-wrap: balance;
+}
+.intro,
+.hint {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+[data-lage='svg'] .scene {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#fff3d2, #f3dfb6);
+}
+.svg-vaerten {
+  width: auto;
+  max-width: 100%;
+  height: 66%;
+  aspect-ratio: 380 / 370;
+  padding: 1rem;
+}
+.svg-vaerten svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+body:has(.bag-bar) {
+  min-height: 0;
+  padding: 0;
+}
+html.bager .fod {
+  display: none;
+}
+.trin-hoved {
+  display: grid;
+  gap: 0.2rem;
+}
+.fod {
+  max-width: 72rem;
+  margin: 2.5rem auto 0;
+  padding: 0 1rem max(1.5rem, env(safe-area-inset-bottom));
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.fod p + p {
+  margin-top: 0.3rem;
+}
+.fod a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-inline: 0.45rem;
+}
+.fod p:last-child {
+  text-wrap: balance;
+}
+.fejl {
+  position: fixed;
+  top: 40%;
+  right: 1rem;
+  left: 1rem;
+  z-index: 30;
+  max-width: 22rem;
+  margin-inline: auto;
+  padding: 0.9rem 1.1rem;
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  visibility: hidden;
+  animation: fejl-ind 0.01s 6s forwards;
+}
+@keyframes fejl-ind {
+  to {
+    visibility: visible;
+  }
+}

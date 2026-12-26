@@ -1,0 +1,170 @@
+:is(.spiller, .styr) :is(.forr, .naeste) {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+:is(.spiller, .styr) :is(.forr, .naeste):active {
+  background: var(--line);
+}
+:is(.spiller, .styr) svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:is(.spiller, .styr) .pp {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+:is(.spiller, .styr) .pp i {
+  width: 3.4rem;
+  height: 3.4rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+:is(.spiller, .styr) .pp i::before {
+  width: 1.05rem;
+  height: 1.2rem;
+}
+@media (hover: hover) {
+  :is(.spiller, .styr) .pp:hover i {
+    translate: -2px -2px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+}
+:is(.spiller, .styr) .pp:active i {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--ink);
+}
+#sange:has(li.cur:nth-child(2)) .pp i {
+  background: var(--jam);
+}
+#sange:has(li.cur:nth-child(3)) .pp i {
+  background: var(--cheese);
+}
+#sange:has(li.cur:nth-child(4)) .pp i {
+  background: #b8aeff;
+}
+:is(.spiller, .styr) :is(.nu, .forr, .naeste, .pp):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+#sang {
+  display: none;
+}
+#sange:modal #sang {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  padding: 1.6rem 1.35rem 1.2rem;
+  container-type: size;
+  visibility: hidden;
+}
+#sange.paa-sang:modal :is(#sang, .tilbage) {
+  visibility: visible;
+}
+#sange.paa-sang:modal :is(#plist-h, ol, .spiller) {
+  visibility: hidden;
+}
+#sange.paa-sang:modal .card {
+  overflow: hidden;
+}
+#sang .omslag {
+  width: min(15rem, 100cqw, 100cqh - 12rem);
+  margin-bottom: 0.35rem;
+  border-width: 3px;
+  border-radius: 1.2rem;
+  box-shadow: 5px 5px 0 var(--ink);
+  rotate: -2deg;
+  animation: svaev 2.6s ease-in-out infinite paused;
+}
+#sang:has(.pp[aria-pressed='true']) .omslag {
+  animation-play-state: running;
+}
+#sang h2 {
+  font-size: 2.1rem;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+#sang .seek {
+  justify-self: stretch;
+  height: 2rem;
+  margin: 0 0.3rem;
+}
+#sang .times {
+  justify-self: stretch;
+  margin: -0.85rem 0.3rem 0;
+}
+.styr {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+#sang .pp i {
+  width: 3.9rem;
+  height: 3.9rem;
+}
+.tilbage {
+  position: absolute;
+  top: -0.9rem;
+  left: -0.9rem;
+  z-index: 1;
+  visibility: hidden;
+}
+.tilbage svg {
+  width: 1.45rem;
+  height: 1.45rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  #sange:modal #sang {
+    grid-template-columns: auto 1fr;
+    justify-items: stretch;
+    align-items: center;
+    column-gap: 2.4rem;
+    padding: 1.6rem 2.4rem;
+  }
+  #sange:modal #sang .omslag {
+    grid-row: span 4;
+    width: min(15rem, 100cqh);
+    margin: 0;
+  }
+  #sange:modal #sang h2 {
+    font-size: 2.6rem;
+    text-align: left;
+  }
+  #sange:modal #sang .styr {
+    justify-self: center;
+  }
+}
+@media (max-height: 30rem) and (orientation: landscape) {
+  #sange:modal #sang {
+    grid-template-columns: auto 1fr;
+    column-gap: 1.6rem;
+    align-items: center;
+  }
+  #sang .omslag {
+    grid-row: span 4;
+    width: min(12.5rem, 100cqh);
+    margin: 0;
+  }
+}

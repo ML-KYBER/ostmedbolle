@@ -511,7 +511,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## Optimisation
 
 - Loading, only what is needed: three.js and the model on intro loads, five of the games on first pick, the disco and the crown chase when they start, the map frame at the castle, the vote candidates when the vote opens, the other bakeries when they are turned on, the shadows with the sun, the walking network with the first route, the film on hover, the sea while the visitor stands on the quay, and the post-quantum library only in browsers without native support.
-- Loading, the right things early: the handwritten font is preloaded, and the map's page starts on its fonts and the map library at once.
+- Loading, the right things early: the handwritten font is preloaded, and every page names the modules it starts with, so they arrive together and not one level of imports at a time. They come at low priority, after the fonts and the styles.
 - Files: two font files of 50 and 36 KB for all the pages, drawings as SVG and the logo as WebP. The town's buildings and figures are one sprite, 645 KB on disk and 145 KB sent, the street around them a second of 86 KB and 25 KB, and the mountain and the barricade have small ones of their own. Text, the 3D model and the map's glyphs are compressed on the way, and the tile archives are not, so that byte ranges work.
 - The 3D model was welded and stripped of an unused texture channel, from 1.21 MB to 925 KB, and checked triangle by triangle to look the same.
 - The map: a first visit on a phone moves about 1.4 MB in all, out of archives of over 80 MB. Pins and textures are drawn in a canvas when first needed.
@@ -570,6 +570,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## How it is built
 
 - Public site: ES modules with English names, formatted with Prettier.
+- Styles: one small sheet per part, in folders of the same names as the scripts'. The palette, the fonts, the reset and the turns between pages exist once and are shared by all pages. The release puts a page's sheets after each other in one file, and a test compares every rule a page gets with the source.
 - The two libraries have their imports rewritten to local files, because the content policy allows only the site's own scripts.
 - Data pipeline in Python: places with a source and confidence for each coordinate, opening hours, stations, websites, vote candidates and the walking network from OpenStreetMap (mostly through Overpass), and prices from Statistics Denmark. Each step writes a file that can be read and compared, so a change in the data shows as a change in a file.
 - The shadows: the two municipalities' 3D models are read house by house, the heights of the roofs are worked out, and every roof edge is written to an archive of vector tiles. Another step measures the skyline from each bakery's door. Compared with a separate method that follows a ray through the full model, the two agree in 99.2% of the samples.

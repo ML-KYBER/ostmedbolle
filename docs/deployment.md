@@ -12,7 +12,7 @@ npm run release -- studio --go   # the same for BMO Studio
 
 1. **Copy.** It works on a copy in a temporary folder, so nothing half done can be sent.
 2. **Check.** Every PHP file and every script has to parse, and no file may hold a word that `NEVER_PUBLISH` in `.env` keeps back.
-3. **Finish.** The stylesheets that belong to one page become one file. Comments are taken out, the credit goes on top of every file, and the hashes of all inline scripts and styles go into the content policy. For Studio every script and stylesheet also gets an integrity hash, and the import map is filled.
+3. **Finish.** The stylesheets a page names become one file, and the modules it starts with are named in it. Comments are taken out, the credit goes on top of every file, and the hashes of all inline scripts and styles go into the content policy. For Studio every script and stylesheet also gets an integrity hash, and the import map is filled.
 4. **Compare.** The server's files are compared by checksum, so only what differs is sent. Files that exist only on the server are listed and left alone.
 5. **Send.** Scripts, styles and pictures first, pages and endpoints last, so neither asks for a file that has not arrived. What is replaced is kept on the server in `rollback/`, in a folder named after the time.
 6. **Ask.** The live site is asked for every page and what it loads, and the answers are compared with what was sent. For Studio the header tests run against the live address.

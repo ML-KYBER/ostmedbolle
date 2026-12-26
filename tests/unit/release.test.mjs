@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { tokenizer } from 'acorn';
@@ -8,6 +8,7 @@ import { buildSite } from '../../tools/release/build.mjs';
 import { withoutComments } from '../../tools/release/comments.mjs';
 import { creditOf, withCredit } from '../../tools/release/credit.mjs';
 import { filesIn } from '../../tools/release/files.mjs';
+import { nameModules } from '../../tools/release/modules.mjs';
 import { withHashes } from '../../tools/release/policy.mjs';
 import { joinStylesheets } from '../../tools/release/stylesheets.mjs';
 import { ROOT } from '../support/paths.mjs';
@@ -78,52 +79,108 @@ check(
 
 const folder = mkdtempSync(path.join(tmpdir(), 'release-test-'));
 process.on('exit', () => rmSync(folder, { recursive: true, force: true }));
+const write = (name, files) => {
+  const site = path.join(folder, name);
+  for (const [file, lines] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(site, file)), { recursive: true });
+    writeFileSync(path.join(site, file), lines.join('\n'));
+  }
+  return site;
+};
 
 begin('stylesheets');
 const link = file => `<link rel="stylesheet" href="${file}">`;
-const small = path.join(folder, 'small');
 const SMALL = {
-  'map/index.html': [link('bar.css'), link('css/dock.css'), link('/shared.css'), link('a.css')],
-  'other/index.html': [link('../shared.css'), link('b.css'), link('lazy.css'), link('c.css')],
+  '404.html': [link('/shared.css'), link('/lost.css')],
+  'map/index.html': [
+    link('lib/map.css'),
+    link('../shared.css'),
+    link('bar.css'),
+    link('css/dock.css'),
+  ],
+  'shared.css': ['s { b: url(s.svg) }'],
+  'lost.css': ['l {}'],
   'map/bar.css': ['a { b: url("x.svg") }'],
   'map/css/dock.css': ['a { b: url(../y.svg) url(z.svg) url(/s.svg) url(data:x) }'],
-  'map/a.css': ['a {}'],
-  'shared.css': ['s {}'],
-  'other/b.css': ['b {}'],
-  'other/c.css': ['c {}'],
-  'other/lazy.css': ['l {}'],
-  'other/open.js': ["load('lazy.css');"],
+  'map/lib/map.css': ['m {}'],
+  'map/open.js': ["load('css/dock.css');"],
 };
-for (const [file, lines] of Object.entries(SMALL)) {
-  mkdirSync(path.dirname(path.join(small, file)), { recursive: true });
-  writeFileSync(path.join(small, file), lines.join('\n'));
-}
-joinStylesheets(small);
+const joinedSite = (name, others) => {
+  const site = write(name, { ...SMALL, ...others });
+  joinStylesheets(site);
+  return site;
+};
+const small = joinedSite('small');
 const smallFile = file => readFileSync(path.join(small, file), 'utf8');
 const addresses = file => [...smallFile(file).matchAll(/href="([^"]+)/g)].map(([, href]) => href);
 check(
-  'neighbours become one file, a shared one stays',
-  addresses('map/index.html').join() === 'page.css,/shared.css,a.css',
+  'a page gets one stylesheet, and a library keeps its own',
+  addresses('map/index.html').join() === 'lib/map.css,index.css',
   addresses('map/index.html'),
 );
 check(
-  'one that a script asks for stays',
-  addresses('other/index.html').join() === '../shared.css,b.css,lazy.css,c.css',
-  addresses('other/index.html'),
+  'a page that opens anywhere asks for it from the root',
+  addresses('404.html').join() === '/404.css',
+  addresses('404.html'),
 );
 check(
   'addresses inside are followed to their new place',
-  smallFile('map/page.css') ===
-    'a { b: url("x.svg") }\na { b: url(y.svg) url(css/z.svg) url(/s.svg) url(data:x) }',
-  smallFile('map/page.css'),
+  smallFile('map/index.css') ===
+    's { b: url(../s.svg) }\na { b: url("x.svg") }\na { b: url(y.svg) url(css/z.svg) url(/s.svg) url(data:x) }',
+  smallFile('map/index.css'),
 );
-const importing = path.join(folder, 'importing');
-cpSync(small, importing, { recursive: true });
-writeFileSync(path.join(importing, 'other/lazy.css'), '@import url(x.css);');
-writeFileSync(path.join(importing, 'other/open.js'), '');
+const sheetsLeft = filesIn(small).filter(file => file.endsWith('.css'));
+check(
+  'only the one a script asks for stays',
+  sheetsLeft.join() === '404.css,map/css/dock.css,map/index.css,map/lib/map.css',
+  sheetsLeft,
+);
 check(
   'an import stops the release',
-  throws(() => joinStylesheets(importing)),
+  throws(() => joinedSite('importing', { 'lost.css': ['@import url(x.css);'] })),
+);
+check(
+  'a name that is taken stops the release',
+  throws(() => joinedSite('taken', { 'map/index.css': ['a {}'] })),
+);
+
+begin('modules');
+const ENTRY = '<script type="module" src="map.js"></script>';
+const SOON = '<link rel="modulepreload" href="late.js" fetchpriority="low">';
+const tree = write('tree', {
+  'map/index.html': ['<h1>', ENTRY, '</h1>'],
+  'map/eager.html': [SOON, ENTRY],
+  'map/map.js': [
+    "import { a } from './js/a.js';",
+    "import '../shared.js';",
+    "import('./late.js');",
+  ],
+  'map/js/a.js': ["export * from './b.js';", 'export const a = 1;'],
+  'map/js/b.js': ["import '../../shared.js';", "import { a } from './a.js';"],
+  'map/late.js': ["import './js/later.js';"],
+  'map/js/later.js': [''],
+  'shared.js': [''],
+  'plain.html': ['<p>'],
+});
+nameModules(tree);
+const namesIn = page =>
+  [...page.matchAll(/modulepreload" href="([^"]+)/g)].map(([, href]) => href).join();
+const named = readFileSync(path.join(tree, 'map/index.html'), 'utf8');
+const eager = readFileSync(path.join(tree, 'map/eager.html'), 'utf8');
+check(
+  'a page names each module it starts with once, and none that comes later',
+  namesIn(named) === 'js/a.js,../shared.js,js/b.js',
+  named,
+);
+check(
+  'a later script that the page names itself brings what it needs',
+  namesIn(eager) === 'late.js,js/a.js,../shared.js,js/later.js,js/b.js',
+  eager,
+);
+check('they stand before the script that needs them', named.endsWith(`>\n${ENTRY}\n</h1>`), named);
+check(
+  'a page without modules is left alone',
+  readFileSync(path.join(tree, 'plain.html'), 'utf8') === '<p>',
 );
 
 /** What the browser reads of a script: everything but spaces and comments. */
