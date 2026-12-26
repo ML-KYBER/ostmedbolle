@@ -1,6 +1,5 @@
 {
   "name": "ostmedbolle",
-  "version": "1.0.0",
   "description": "ostmedbolle.dk: a town, a map and a small sea made out of 121 reviews of cheese buns",
   "license": "MIT",
   "private": true,
@@ -10,6 +9,7 @@
   },
   "scripts": {
     "start": "php -S localhost:8000 -t site tests/support/router.php",
+    "start:studio": "node studio/start.mjs",
     "test": "node --test \"tests/unit/**/*.test.mjs\" \"tests/api/*.test.mjs\"",
     "test:pages": "node tests/browser/site/every-page.test.mjs",
     "test:balance": "node --test \"tests/balance/*.test.mjs\"",
