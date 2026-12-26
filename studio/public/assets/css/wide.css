@@ -175,7 +175,7 @@
   .flow .trin {
     max-width: 34rem;
   }
-  .flow > :is(.sp, .soeg, .valg, .gruppe, .nyt, .felter, .hvor) {
+  .flow > :is(.sp, .soeg, .valg, .gruppe, .nyt, .felter, .hvor, .stak) {
     max-width: 34rem;
   }
   .ny-to {

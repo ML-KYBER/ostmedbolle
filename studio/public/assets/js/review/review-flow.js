@@ -2,8 +2,17 @@ import { h, icon, clear } from '../core/dom.js';
 import { get } from '../core/api-client.js';
 import { state, subscribe } from '../core/state.js';
 import { clock } from '../core/format.js';
+import { navigate } from '../core/shell.js';
+import { lockedCard } from '../keys/locked-card.js';
 import { validateStep } from './review-rules.js';
-import { draftFull, draftStatus, emptyDraft, loadDraft, newDraftId } from './drafts.js';
+import {
+  draftFull,
+  draftStatus,
+  emptyDraft,
+  isLockedAway,
+  loadDraft,
+  newDraftId,
+} from './drafts.js';
 import { keep, leave, next, showErrors, takeRecheck } from './review-state.js';
 import { placeStep } from './review-place.js';
 import { gradesStep } from './review-grades.js';
@@ -91,7 +100,27 @@ async function begin(params) {
   return { draft, step, place };
 }
 
+/** A saved draft on a locked device: opens itself again as soon as the device is unlocked. */
+function mountLocked(root) {
+  root.classList.add('flow');
+  root.append(
+    h(
+      'div.stak',
+      h(
+        'header.top',
+        h('a.rund', { href: '#hjem', 'aria-label': 'Tilbage' }, icon('tilbage')),
+        h('h2', 'Ny anmeldelse'),
+      ),
+      lockedCard('Kladden er låst'),
+    ),
+  );
+  return subscribe(() => {
+    if (!state.locked) navigate(location.hash);
+  });
+}
+
 export async function mount(root, params) {
+  if (params.id !== undefined && (await isLockedAway(params.id))) return mountLocked(root);
   const { draft, step, place } = await begin(params);
   const ctx = {
     root,

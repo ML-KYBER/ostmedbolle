@@ -39,9 +39,10 @@ function complete(raw, id) {
   };
 }
 
+const savedRows = async () => (await get('kladder')).kladder ?? [];
+
 async function learnRevision(id) {
-  const rows = (await get('kladder')).kladder ?? [];
-  revisions.set(id, rows.find(row => row.id === id)?.rev ?? 0);
+  revisions.set(id, (await savedRows()).find(row => row.id === id)?.rev ?? 0);
 }
 
 async function write(id, box) {
@@ -96,11 +97,21 @@ export function draftStatus(id) {
   return savedAt.get(id) ?? null;
 }
 
+/** True for a saved draft that this device cannot read before it is unlocked. */
+export async function isLockedAway(id) {
+  if (!state.locked || memory.has(id)) return false;
+  try {
+    return (await savedRows()).some(row => row.id === id);
+  } catch {
+    return false;
+  }
+}
+
 export async function loadDraft(id) {
   if (memory.has(id)) return memory.get(id);
   if (state.locked) return null;
   try {
-    const row = ((await get('kladder')).kladder ?? []).find(item => item.id === id);
+    const row = (await savedRows()).find(item => item.id === id);
     if (!row) return null;
     revisions.set(id, row.rev);
     const draft = complete(await openDraft(id, row.boks), id);
@@ -116,7 +127,7 @@ export async function listDrafts() {
   const found = new Map(memory);
   if (!state.locked) {
     try {
-      for (const row of (await get('kladder')).kladder ?? []) {
+      for (const row of await savedRows()) {
         revisions.set(row.id, row.rev);
         if (found.has(row.id)) continue;
         try {

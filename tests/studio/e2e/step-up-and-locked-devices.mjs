@@ -198,6 +198,40 @@ async function unlockingAfterAReload() {
   );
 }
 
+async function aDraftOpenedOnALockedDevice() {
+  await shared.keys(shared.pA, m => m.keys.lock());
+  await shared.pA.evaluate(id => {
+    location.hash = `#ny/${id}/2`;
+  }, shared.draftId);
+  const screen = shared.pA.locator('main');
+  await screen
+    .getByText('Kladden er låst')
+    .waitFor({ timeout: 5000 })
+    .catch(() => {});
+  const shut = await screen.innerText();
+  check(
+    'review: a saved draft on a locked device asks for Face ID and shows no empty form',
+    shut.includes('Kladden er låst') && !shut.includes('Testbageriet'),
+    shut.slice(0, 200),
+  );
+  await screen
+    .locator('button:has-text("Lås op")')
+    .click({ timeout: 5000 })
+    .then(() => shared.faceId(shared.pA))
+    .catch(() => {});
+  await screen
+    .getByText('Testbageriet')
+    .first()
+    .waitFor({ timeout: 5000 })
+    .catch(() => {});
+  const open = await screen.innerText();
+  check(
+    'review: and goes on with the draft once it is unlocked',
+    open.includes('Testbageriet') && !open.includes('Kladden er låst'),
+    open.slice(0, 200),
+  );
+}
+
 async function aDeviceWithoutPrf() {
   const codeC = shared.t.inviteCode('inviter-enhed', 'Test B');
   const pC = await shared.t.open('C', { hasPrf: false });
@@ -515,6 +549,7 @@ async function draftsOfOtherMembers() {
 
 export async function reloadingAndNoPrf() {
   await unlockingAfterAReload();
+  await aDraftOpenedOnALockedDevice();
   await aDeviceWithoutPrf();
   await aFalseTeamKeyIsRefused();
   await aSwappedKeyRowIsRefused();

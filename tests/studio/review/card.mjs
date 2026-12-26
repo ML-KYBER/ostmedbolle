@@ -144,10 +144,10 @@ export async function computerStayedClean() {
     shared.violations.length === 0,
     shared.violations.join(' | '),
   );
+  // Asked for on purpose: a place that is not there, and a draft without having the team key.
+  const known = [/id=0123456789abcdef/, /h=kladder$/, /responded with a status of 40[34] /];
   const unexpected = shared.desktop.problems.filter(
-    problem =>
-      !problem.includes('id=0123456789abcdef') &&
-      problem !== 'Failed to load resource: the server responded with a status of 404 (Not Found)',
+    problem => !known.some(pattern => pattern.test(problem)),
   );
   check('desktop: no console or network errors', unexpected.length === 0, unexpected.join(' | '));
   await shared.desktop.context.close();

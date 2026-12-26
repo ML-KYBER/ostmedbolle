@@ -1,7 +1,6 @@
 import { h, icon } from '../core/dom.js';
 import { shortFailure } from '../core/api-client.js';
-import { lockMessage } from '../keys/e2e-keys.js';
-import { stepUp } from '../keys/step-up.js';
+import { lockedCard } from '../keys/locked-card.js';
 import { state, subscribe } from '../core/state.js';
 import { daysBetween, shiftDay, sumDays } from './stats-counts.js';
 import { loadStats, replaceKey } from './stats-data.js';
@@ -19,23 +18,6 @@ function periodPicker(period, choose) {
         'button',
         { type: 'button', 'aria-pressed': String(days === period), onclick: () => choose(days) },
         `${days} dage`,
-      ),
-    ),
-  );
-}
-
-function lockedCard() {
-  return h(
-    'div.kort',
-    h('div.kort-hoved', h('h2', 'Tallene er låst'), h('span.tag.jam', icon('laas', 's'), 'Låst')),
-    h('p.sub', lockMessage() || 'Lås op med Face ID for at se tallene.'),
-    h(
-      'div.knapper',
-      h(
-        'button.btn.lille.ost',
-        { type: 'button', onclick: () => stepUp() },
-        icon('face'),
-        'Lås op',
       ),
     ),
   );
@@ -89,7 +71,10 @@ export function mount(root) {
 
   function paint() {
     if (!model) return;
-    if (model.locked) return body.replaceChildren(lockedCard());
+    if (model.locked)
+      return body.replaceChildren(
+        lockedCard('Tallene er låst', 'Lås op med Face ID for at se tallene.'),
+      );
     if (model.mismatch) return body.replaceChildren(mismatchCard(load));
     const list = daysBetween(model, shiftDay(model.today, -(period - 1)), model.today);
     const counts = sumDays(list);
