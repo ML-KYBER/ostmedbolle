@@ -1,7 +1,17 @@
 import { h, icon } from '../core/dom.js';
+import { get } from '../core/api-client.js';
 import { date } from '../core/format.js';
 import { cardEditor } from './card-editor.js';
-import { findVisit } from '../places/visit-finder.js';
+
+async function findVisit(id) {
+  try {
+    const { sted } = await get('besoeg', { id });
+    return { place: sted, visit: sted.besog.find(visit => visit.id === id) };
+  } catch (error) {
+    if (error.status === 404) return null;
+    throw error;
+  }
+}
 
 export function mount(root, params) {
   root.classList.add('flow');
@@ -28,7 +38,7 @@ export function mount(root, params) {
     holder.replaceChildren(h('p.sub', { role: 'status' }, 'Henter anmeldelsen'));
     let found;
     try {
-      found = await findVisit(params.id, params.query?.sted, () => alive);
+      found = await findVisit(params.id);
     } catch {
       if (alive) problem('Anmeldelsen kunne ikke hentes.', true);
       return;

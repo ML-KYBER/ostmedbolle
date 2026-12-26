@@ -475,9 +475,9 @@ export async function lastSteps() {
       check(`api: visit ${key}`, latest?.[key] === want, `${latest?.[key]} against ${want}`);
     }
     check(
-      'publish: the done card links to the cards with the place',
+      'publish: the done card links to the cards of the visit',
       (await shared.page.locator('.faerdig a.btn.ost').getAttribute('href')) ===
-        `#instagram/${latest?.id}?sted=${shared.rondo.id}`,
+        `#instagram/${latest?.id}`,
       await shared.page.locator('.faerdig a.btn.ost').getAttribute('href'),
     );
     const drafts = (await callAsMember(shared.server, 'kladder')).kladder ?? [];

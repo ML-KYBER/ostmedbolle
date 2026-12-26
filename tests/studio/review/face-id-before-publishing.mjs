@@ -69,9 +69,9 @@ async function cancellingKeepsTheDraft() {
     (await shared.page.locator('.konfetti').count()) === 1,
   );
   check(
-    'publish: the done card links to the cards with the place',
+    'publish: the done card links to the cards of the visit',
     (await shared.page.locator('.faerdig a.btn.ost').getAttribute('href')) ===
-      `#instagram/${shared.visit?.id}?sted=${shared.made?.id}`,
+      `#instagram/${shared.visit?.id}`,
     await shared.page.locator('.faerdig a.btn.ost').getAttribute('href'),
   );
   check('publish: nothing is waiting afterwards', (await shared.call('hjem')).venter === 0);

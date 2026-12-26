@@ -57,6 +57,14 @@ return [
         }
         return ['sted' => $place];
     }),
+    'besoeg' => member_route('GET', null, static function (): array {
+        $place = place_of_visit((string) param('id'));
+        if ($place === null) {
+            fail(404, 'mangler');
+        }
+        return ['sted' => $place];
+    }),
+    'ostetyper' => member_route('GET', null, static fn(): array => ['navne' => cheese_names()]),
     'sted-gem' => stepup_route(
         'POST',
         null,

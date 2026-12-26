@@ -225,6 +225,10 @@ async function theBinAndBack() {
     'slet: a deleted visit is out of the place and the leaves',
     !(await get('sted', `id=${shared.T.id}`)).json.sted.besog.some(v => v.id === visitNow.id),
   );
+  check(
+    'slet: a deleted visit leads nowhere',
+    refused(await get('besoeg', `id=${visitNow.id}`), 404, 'mangler'),
+  );
   const restoredVisit = await post('gendan', { type: 'besoeg', id: visitNow.id });
   check(
     'gendan: restores a visit',

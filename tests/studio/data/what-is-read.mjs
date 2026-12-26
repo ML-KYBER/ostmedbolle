@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { steder } from '../../../site/kort/steder.js';
 import {
   check,
@@ -19,6 +20,8 @@ export async function whoMayRead() {
     ['hjem', 'GET'],
     ['steder', 'GET'],
     ['sted', 'GET'],
+    ['besoeg', 'GET'],
+    ['ostetyper', 'GET'],
     ['sted-gem', 'POST'],
     ['besoeg-gem', 'POST'],
     ['skjul', 'POST'],
@@ -222,6 +225,25 @@ async function onePlaceIsComplete() {
   );
   check('sted: malformed id is 404', refused(await get('sted', 'id=xyz'), 404, 'mangler'));
   check('sted: missing id is 404', refused(await get('sted'), 404, 'mangler'));
+
+  const rondo = (await get('sted', `id=${shared.rondo.id}`)).json.sted;
+  const byVisit = (await get('besoeg', `id=${rondo.besog[1].id}`)).json;
+  check('besoeg: a visit leads to its place', isDeepStrictEqual(byVisit.sted, rondo), byVisit);
+  for (const id of ['0000000000000000', 'xyz', shared.rondo.id])
+    check(
+      `besoeg: ${id === shared.rondo.id ? 'the id of a place' : id} is 404`,
+      refused(await get('besoeg', `id=${id}`), 404, 'mangler'),
+    );
+  check(
+    'ostetyper: the cheese of every visit that has one',
+    isDeepStrictEqual(
+      (await get('ostetyper')).json.navne.sort(),
+      shared.visits
+        .map(visit => visit.ostetype)
+        .filter(Boolean)
+        .sort(),
+    ),
+  );
 
   const home0 = (await get('hjem')).json;
   const meanBmo = shared.visits.reduce((s, v) => s + v.bmo, 0) / shared.visits.length;

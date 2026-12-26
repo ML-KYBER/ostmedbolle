@@ -131,3 +131,30 @@ function place_get(string $id): ?array
     }
     return place_api($row, visits_grouped(' AND sted = ?', [$id])[$id] ?? []);
 }
+
+/** @return Row|null the place that a visit belongs to, with all its visits */
+function place_of_visit(string $visit): ?array
+{
+    $place = db_value('SELECT sted FROM besoeg WHERE id = ? AND slettet IS NULL', [$visit]);
+    return $place === false ? null : place_get($place);
+}
+
+/** @return list<string> the cheese of every visit that has one, as often as it was eaten */
+function cheese_names(): array
+{
+    $rows = db_rows(
+        'SELECT besoeg.id, besoeg.ostetype
+         FROM besoeg JOIN sted ON sted.id = besoeg.sted
+         WHERE besoeg.slettet IS NULL AND sted.slettet IS NULL',
+    );
+    $names = array_map(
+        static fn(array $row): mixed => open_sealed(
+            'besoeg',
+            'ostetype',
+            $row['id'],
+            $row['ostetype'],
+        ),
+        $rows,
+    );
+    return array_values(array_filter($names, is_string(...)));
+}

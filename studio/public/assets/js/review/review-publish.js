@@ -40,7 +40,7 @@ function failureText(error) {
   return shortFailure(error, 'Det lykkedes ikke. Tjek felterne og prøv igen.');
 }
 
-function finished(ctx, { live, created, visit, placeId, why }) {
+function finished(ctx, { live, created, visit, why }) {
   setActionBar(null);
   const title = live ? 'Udgivet. Nu er den på kortet.' : 'Gemt. Venter på udgivelse.';
   if (ctx.alive) {
@@ -56,13 +56,7 @@ function finished(ctx, { live, created, visit, placeId, why }) {
         ),
         h(
           'div.stak',
-          visit
-            ? h(
-                'a.btn.ost',
-                { href: `#instagram/${visit.id}?sted=${placeId}` },
-                'Lav Instagram-kort',
-              )
-            : null,
+          visit ? h('a.btn.ost', { href: `#instagram/${visit.id}` }, 'Lav Instagram-kort') : null,
           h('a.btn.papir', { href: '#ny' }, 'Ny anmeldelse'),
           h('a.btn.papir', { href: '#hjem' }, 'Til Hjem'),
         ),
@@ -115,7 +109,6 @@ async function publish(ctx, button, message) {
       live,
       created: draft.oprettet === true,
       visit,
-      placeId: draft.sted.id,
       why,
     });
   } catch (error) {

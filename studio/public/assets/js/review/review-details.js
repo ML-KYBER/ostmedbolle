@@ -14,12 +14,8 @@ async function loadCheeses() {
   if (cheeses) return cheeses;
   const count = new Map();
   try {
-    const { indhold } = await get('eksport', { format: 'json' });
-    for (const place of JSON.parse(indhold).steder) {
-      for (const visit of place.besog) {
-        if (visit.ostetype) count.set(visit.ostetype, (count.get(visit.ostetype) ?? 0) + 1);
-      }
-    }
+    const { navne } = await get('ostetyper');
+    for (const name of navne) count.set(name, (count.get(name) ?? 0) + 1);
   } catch {
     count.clear();
   }

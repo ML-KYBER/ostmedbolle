@@ -315,13 +315,19 @@ export async function mainSuite(engine, server, visit, place, red) {
       await page.getByText('Den anmeldelse findes ikke.').waitFor();
       check(`${label}: no card for an unknown visit`, (await canvasOf(page).count()) === 0);
     });
-    await step(`${label}: a place hint finds the visit quickly`, async () => {
+    await step(`${label}: one question finds the visit`, async () => {
       await page.goto('about:blank');
       const mark = log.requests.length;
       await page.goto(`${server.base}/#instagram/${visit.id}?sted=${place.id}`);
       await page.waitForSelector('canvas[data-format]', { timeout: 20000 });
-      const calls = log.requests.slice(mark).filter(r => r.url.includes('h=steder'));
-      check(`${label}: the hint skips the list`, calls.length === 0, calls.length);
+      const calls = log.requests
+        .slice(mark)
+        .filter(request => /h=(besoeg|sted|steder)&?/.test(request.url));
+      check(
+        `${label}: the place of the visit is asked for once, also from an older link`,
+        calls.length === 1 && calls[0].url.includes(`h=besoeg&id=${visit.id}`),
+        calls.map(call => call.url),
+      );
     });
     await networkClean(label, server, log);
     const violations = await page.evaluate(() => window.violations);

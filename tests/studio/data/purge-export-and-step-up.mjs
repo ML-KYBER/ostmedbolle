@@ -230,6 +230,7 @@ export async function staleFaceId() {
     ['hjem', ''],
     ['steder', ''],
     ['sted', `id=${shared.P.id}`],
+    ['ostetyper', ''],
     ['papirkurv', ''],
     ['eksport', 'format=csv'],
     ['eksport', 'format=json'],
