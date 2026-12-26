@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { randomInt } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -8,15 +9,25 @@ import { SITE, TESTS } from './paths.mjs';
 
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => process.exit(1));
 
-export const freePort = () =>
-  new Promise((resolve, reject) => {
+const isFree = port =>
+  new Promise(resolve => {
     const probe = createServer()
-      .once('error', reject)
-      .listen(0, '127.0.0.1', () => {
-        const { port } = probe.address();
-        probe.close(() => resolve(port));
-      });
+      .once('error', () => resolve(false))
+      .listen(port, '127.0.0.1', () => probe.close(() => resolve(true)));
   });
+
+/**
+ * A port below the ones the system hands out for outgoing connections. One of those can be taken
+ * again before the server starts, and a browser that tries `localhost` on ::1 first can get the
+ * same port for its own end: then it is connected to itself and reads its request as the answer.
+ */
+export const freePort = async () => {
+  for (let i = 0; i < 100; i++) {
+    const port = randomInt(10240, 32768);
+    if (await isFree(port)) return port;
+  }
+  throw new Error('No free port');
+};
 
 /** A folder that is gone again when the suite ends. */
 export const emptyFolder = name => {

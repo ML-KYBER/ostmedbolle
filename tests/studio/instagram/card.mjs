@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { chromium, webkit } from '../../support/browsers.mjs';
+import { freePort } from '../../support/server.mjs';
 import {
   NO_ID,
   canvasOf,
@@ -102,14 +103,15 @@ async function pasteBack(page) {
 }
 
 async function readFromOtherPage(page) {
+  const port = await freePort();
   const probe = await new Promise(resolve => {
     const server = http.createServer((request, response) => {
       response.setHeader('Content-Type', 'text/html');
       response.end('<!doctype html><title>probe</title>');
     });
-    server.listen(0, '127.0.0.1', () => resolve(server));
+    server.listen(port, '127.0.0.1', () => resolve(server));
   });
-  const origin = `http://localhost:${probe.address().port}`;
+  const origin = `http://localhost:${port}`;
   try {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
     const other = await page.context().newPage();
