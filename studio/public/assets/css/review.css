@@ -162,6 +162,9 @@
   .ny-to {
     grid-template-columns: minmax(0, 1fr);
   }
+  .ny-to > .live {
+    height: auto;
+  }
   .flow:not([data-skaerm='ny-udgiv']) .ny-to > .live {
     display: none;
   }
