@@ -97,8 +97,10 @@ async function run(entry, slot) {
     if (typeof result !== 'function') return;
     if (entry.disposed) result();
     else entry.unmount = result;
-  } catch {
-    if (!entry.disposed) entry.root.replaceChildren(errorCard());
+  } catch (error) {
+    if (entry.disposed) return;
+    console.error(error);
+    entry.root.replaceChildren(errorCard());
   }
 }
 

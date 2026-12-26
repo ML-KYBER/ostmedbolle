@@ -1,3 +1,4 @@
+import { poll } from '../../support/studio/suite.mjs';
 import {
   HOME,
   ME,
@@ -355,8 +356,9 @@ export function mount(root) {
 export async function screensThatFail() {
   await step(`${shared.label}: a screen that throws`, async () => {
     const throwing = {
-      '**/assets/js/places/trash.js': "export function mount() { throw new Error('x'); }",
-      '**/assets/js/pages/more.js': "export async function mount() { throw new Error('y'); }",
+      '**/assets/js/places/trash.js':
+        "export function mount() { throw new Error('the bin is broken'); }",
+      '**/assets/js/pages/more.js': "export async function mount() { throw new Error('no more'); }",
     };
     const setup = stubbing(throwing, ['**/assets/js/pages/export.js']);
     const handle = await open(shared.browser, shared.server, {
@@ -365,9 +367,13 @@ export async function screensThatFail() {
       setup,
       allowFailed: true,
     });
-    const { page } = handle;
+    const { page, issues } = handle;
     await screenIs(page, 'hjem');
-    for (const hash of ['papirkurv', 'mere', 'eksport']) {
+    for (const [hash, reason] of [
+      ['papirkurv', /the bin is broken/],
+      ['mere', /no more/],
+      ['eksport', /import|export\.js/i],
+    ]) {
       await page.evaluate(next => {
         location.hash = `#${next}`;
       }, hash);
@@ -382,6 +388,11 @@ export async function screensThatFail() {
         `${shared.label}: the shell survives #${hash}`,
         (await page.locator('#app').isVisible()) &&
           (await page.locator('#medlem-chip').count()) === 1,
+      );
+      check(
+        `${shared.label}: the console says why #${hash} does not open`,
+        await poll(() => issues.some(issue => issue.startsWith('console ') && reason.test(issue))),
+        issues,
       );
     }
     await page.evaluate(() => {
