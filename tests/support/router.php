@@ -86,7 +86,10 @@ function send_headers(string $root, string $file): void
                 $applies = (bool) preg_match("~$match[1]~", basename($file));
             } elseif ($line === '</FilesMatch>') {
                 $applies = true;
-            } elseif ($applies && preg_match('/^Header always set (\S+) "(.*)"$/', $line, $match)) {
+            } elseif (
+                $applies &&
+                preg_match('/^Header (?:always )?set (\S+) "(.*)"$/', $line, $match)
+            ) {
                 $headers[$match[1]] = $match[2];
             }
         }
@@ -111,7 +114,6 @@ function send_file(string $file): void
             (TYPES[pathinfo($file, PATHINFO_EXTENSION)] ?? 'application/octet-stream'),
     );
     header('Accept-Ranges: bytes');
-    header('Cache-Control: no-store');
     $size = filesize($file);
     $from = 0;
     $to = $size - 1;
