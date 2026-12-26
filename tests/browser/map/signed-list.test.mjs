@@ -5,7 +5,7 @@ import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { ROOT, SITE } from '../../support/paths.mjs';
 import { emptyFolder, serve } from '../../support/server.mjs';
-import * as signed from '../../support/signed-publication.mjs';
+import * as signed from '../../support/map/signed-publication.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 import { buildStudio } from '../../../studio/build.mjs';

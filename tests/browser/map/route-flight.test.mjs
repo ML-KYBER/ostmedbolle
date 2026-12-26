@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { comesTrue } from '../../support/comes-true.mjs';
-import { faultsOf, openMap } from '../../support/map-visitor.mjs';
+import { faultsOf, openMap } from '../../support/map/visit.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';

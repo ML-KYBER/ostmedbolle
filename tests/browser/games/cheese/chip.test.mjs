@@ -15,7 +15,7 @@ import {
   waitForGame,
   shot,
   SHOTS,
-} from '../../../support/cheese-page.mjs';
+} from '../../../support/games/cheese-page.mjs';
 
 const BASE = await siteAddress();
 const violations = page => page.evaluate(() => window.__violations);

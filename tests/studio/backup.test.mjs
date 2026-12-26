@@ -4,13 +4,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOT } from '../support/paths.mjs';
-import { studioCopy } from '../support/studio-server.mjs';
-import { createStudioSuite } from '../support/studio-suite.mjs';
+import { studioCopy } from '../support/studio/server.mjs';
+import { createStudioSuite } from '../support/studio/suite.mjs';
 import { emptyFolder } from '../support/server.mjs';
 
 const { check, finish } = createStudioSuite();
 
-const tools = process.env.STUDIO_TOOLS || path.join(ROOT, 'studio');
+const tools = path.join(ROOT, 'studio');
 const keyTool = path.join(tools, 'backup-key.mjs');
 const openTool = path.join(tools, 'backup-open.mjs');
 const PHRASE = 'en lang test-frase til backuppen';
@@ -148,7 +148,7 @@ try {
   );
   check('no backup folder without a key', !fs.existsSync(path.join(data, 'backup')));
 
-  run('php', [path.join(ROOT, 'tests/support/studio-session.php'), 'Test A']);
+  run('php', [path.join(ROOT, 'tests/support/studio/session.php'), 'Test A']);
   fs.writeFileSync(path.join(data, 'udgivet.json'), '{"v":1,"nr":1,"blade":["Test A"]}');
 
   const inside = path.join(

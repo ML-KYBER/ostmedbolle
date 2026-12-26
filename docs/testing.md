@@ -18,6 +18,7 @@ npm run test:browser                               # everything in browsers
 npm run test:balance                               # 250 long runs of Bolleflugten
 node tests/browser/map/route.test.mjs              # one suite
 VERBOSE=1 node tests/browser/map/route.test.mjs    # with the checks that passed
+ONLY=iPhone node tests/browser/map/sun.test.mjs    # in the long ones: the parts with that word in their name
 ```
 
 `npm test` needs Node 24 and PHP on the path, and no settings, build or browser. No test can send a mail: without mail settings the development server writes each one into the data folder, and the suite of the newsletter talks to a mail server of its own on this computer.
@@ -42,7 +43,9 @@ On every push GitHub runs the linters, `npm test` and `npm run test:pages` ([che
 
 ## A suite
 
-A suite is a plain script. It starts the site on a port of its own, so suites can run side by side, and it ends with the number of checks.
+A suite is a plain script. It starts the site on a port of its own, so suites can run side by side, and it ends with the number of checks. Give it an address and it looks at that site instead.
+
+What one suite is made of lies beside it, in a folder with its name. What several share lies in `tests/support/`, by subject.
 
 ```js
 const address = await siteAddress();
@@ -65,7 +68,7 @@ finish();
 ## Choices behind it
 
 - **The rules that ship.** The test server reads headers, redirects and refusals from `site/.htaccess`. A page that breaks the content policy fails here and not in production.
-- **The games are played.** `tests/support/game-bots.mjs` and `flugt-bot.mjs` play whole rounds, and the same inputs are played again the way the server does it. Both have to reach the same score.
+- **The games are played.** `tests/support/games/bots.mjs` and `tests/support/flugt/bot.mjs` play whole rounds, and the same inputs are played again the way the server does it. Both have to reach the same score.
 - **Two engines, two sizes, two themes.** What a visitor sees is tested in Chromium and WebKit, on a phone and a computer, light and dark. Firefox opens every page and plays every film.
 - **The keyboard walks along.** One suite presses Tab through every page, also while it loads, and fails on a stop that is invisible, covered or outside the screen.
 - **Things go wrong on purpose.** Without WebGL, without the map's archive, with an endpoint that answers 500, with storage that is full.

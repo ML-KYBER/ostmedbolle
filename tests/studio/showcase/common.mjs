@@ -1,4 +1,4 @@
-import { createStudioSuite } from '../../support/studio-suite.mjs';
+import { createStudioSuite } from '../../support/studio/suite.mjs';
 
 export const { check, finish } = createStudioSuite();
 

@@ -1,5 +1,5 @@
 import { chromium, webkit } from '../../../support/browsers.mjs';
-import { filmOver } from '../../../support/house-film.mjs';
+import { filmOver } from '../../../support/town/house-film.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
 import {
@@ -10,7 +10,7 @@ import {
   settle,
   walkTo,
   where,
-} from '../../../support/flugt-street.mjs';
+} from '../../../support/flugt/street.mjs';
 
 const BASE = await siteAddress();
 const { check, begin, finish } = createSuite();

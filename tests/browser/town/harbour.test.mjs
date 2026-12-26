@@ -1,11 +1,10 @@
 import { chromium, webkit } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { walkTo } from '../../support/street-walk.mjs';
-import { createSuite } from '../../support/suite.mjs';
+import { walkTo } from '../../support/town/walk.mjs';
+import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
-const ONLY = process.argv.slice(3);
 const SIZES = [
   [320, 568],
   [390, 844],
@@ -328,7 +327,7 @@ const welcome = async (browser, kind, size) => {
 const kinds = [
   ['Chromium', chromium],
   ['WebKit', webkit],
-].filter(([kind]) => !ONLY.length || ONLY.includes(kind));
+].filter(([kind]) => wanted(kind));
 await Promise.all(
   kinds.map(async ([kind, type]) => {
     const browser = await type.launch();

@@ -2,11 +2,11 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from '../../support/paths.mjs';
-import { startStudio, studioCopy } from '../../support/studio-server.mjs';
-import { createStudioSuite } from '../../support/studio-suite.mjs';
-import { createStudioClient } from '../../support/studio-client.mjs';
+import { startStudio, studioCopy } from '../../support/studio/server.mjs';
+import { createStudioSuite } from '../../support/studio/suite.mjs';
+import { createStudioClient } from '../../support/studio/client.mjs';
 
-export const { check, finish, failures } = createStudioSuite();
+export const { check, finish } = createStudioSuite();
 
 export const site = studioCopy();
 
@@ -38,7 +38,7 @@ export function php(script, args, env, input) {
 
 export const driver = (folder, op, extra = {}, env = {}) => {
   const result = php(
-    path.join(ROOT, 'tests/support/studio-core-run.php'),
+    path.join(ROOT, 'tests/support/studio/core-run.php'),
     [],
     { STUDIO_TEST: '1', STUDIO_DATA: folder, STUDIO_APP: path.join(site, 'app'), ...env },
     JSON.stringify({ op, ...extra }),
@@ -52,7 +52,7 @@ export const driver = (folder, op, extra = {}, env = {}) => {
 
 export const driverLater = (folder, op, extra = {}) =>
   new Promise(resolve => {
-    const child = spawn('php', [path.join(ROOT, 'tests/support/studio-core-run.php')], {
+    const child = spawn('php', [path.join(ROOT, 'tests/support/studio/core-run.php')], {
       env: {
         ...process.env,
         STUDIO_NODE: process.execPath,
@@ -89,7 +89,7 @@ export const nest = levels => '{"a":'.repeat(levels - 1) + '{}' + '}'.repeat(lev
 
 export const fresh = () =>
   JSON.parse(
-    php(path.join(ROOT, 'tests/support/studio-session.php'), ['--json'], {
+    php(path.join(ROOT, 'tests/support/studio/session.php'), ['--json'], {
       STUDIO_TEST: '1',
       STUDIO_DATA: data,
       STUDIO_APP: path.join(site, 'app'),

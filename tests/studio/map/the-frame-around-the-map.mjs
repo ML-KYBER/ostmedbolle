@@ -1,4 +1,4 @@
-import { callAsMember } from '../../support/studio-client.mjs';
+import { callAsMember } from '../../support/studio/client.mjs';
 import { check, eventually, newPage, open, step } from './common.mjs';
 
 const frameBoxes = (page, host) =>

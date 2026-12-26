@@ -1,6 +1,6 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { comesTrue } from '../../support/comes-true.mjs';
-import { openMap } from '../../support/map-visitor.mjs';
+import { openMap } from '../../support/map/visit.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';

@@ -4,7 +4,7 @@ import { visitorPage } from '../../support/visitor-page.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
-import { gotoMap } from '../../support/map-page.mjs';
+import { gotoMap } from '../../support/map/page.mjs';
 
 const BASE = await siteAddress();
 const SHOTS = path.join(RESULTS, 'ask');

@@ -13,6 +13,7 @@ import {
   jpegInfo,
   makeJpeg,
   mouseDrag,
+  objectUrlsClean,
   openCard,
   openContext,
   pickPhoto,
@@ -155,22 +156,6 @@ export async function networkClean(label, server, log) {
     calls.every(request => request.type === 'fetch'),
     calls.map(r => r.type).join(','),
   );
-}
-
-export async function objectUrlsClean(label, page) {
-  const done = await eventually(
-    () =>
-      page.evaluate(() => {
-        const { made, revoked } = window.objectUrls;
-        return made.length > 0 && made.every(url => revoked.includes(url));
-      }),
-    16000,
-  );
-  const counts = await page.evaluate(() => [
-    window.objectUrls.made.length,
-    window.objectUrls.revoked.length,
-  ]);
-  check(`${label}: every object URL is revoked`, done, counts.join('/'));
 }
 
 export async function mainSuite(engine, server, visit, place, red) {

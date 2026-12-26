@@ -18,7 +18,7 @@ import {
   load,
   same,
   state,
-} from '../support/sea-in-node.mjs';
+} from '../support/sea/in-node.mjs';
 import { broken, goals } from './sea-goals-and-saves.mjs';
 
 const prices = group =>

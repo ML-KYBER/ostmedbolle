@@ -1,4 +1,4 @@
-import { b64u } from '../../support/studio-authenticator.mjs';
+import { b64u } from '../../support/studio/authenticator.mjs';
 import { expectCase } from './common.mjs';
 
 const cborVectors = [

@@ -1,4 +1,4 @@
-import { filmOver } from '../../../support/house-film.mjs';
+import { filmOver } from '../../../support/town/house-film.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
 import {
@@ -10,7 +10,7 @@ import {
   traces,
   typeBmo,
   walkTo,
-} from '../../../support/disco-page.mjs';
+} from '../../../support/games/disco-page.mjs';
 
 const BASE = await siteAddress();
 // The page loads the switch and its numbers; the scene itself waits until somebody asks.

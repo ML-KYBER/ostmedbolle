@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { webkit } from '../../support/browsers.mjs';
 import { ROOT } from '../../support/paths.mjs';
-import { createStudioSuite } from '../../support/studio-suite.mjs';
+import { createStudioSuite } from '../../support/studio/suite.mjs';
 
 export const { check, finish } = createStudioSuite();
 

@@ -4,8 +4,8 @@ import { createSuite } from '../../../support/suite.mjs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { ROOT } from '../../../support/paths.mjs';
-import { loadTown, openMenu } from '../../../support/cheese-page.mjs';
-import { OWN, openPlayer, shot, texts, CASES } from '../../../support/highscores-page.mjs';
+import { loadTown, openMenu } from '../../../support/games/cheese-page.mjs';
+import { OWN, openPlayer, shot, texts, CASES } from '../../../support/games/highscores-page.mjs';
 
 const BASE = await siteAddress();
 const { check, begin, finish } = createSuite();
@@ -98,7 +98,7 @@ const sendRun = async page => {
   const played = JSON.parse(
     execFileSync(
       'node',
-      [path.join(ROOT, 'tests/support/play-game.mjs'), 'ost', String(start.seed), 'quick'],
+      [path.join(ROOT, 'tests/support/games/play.mjs'), 'ost', String(start.seed), 'quick'],
       { maxBuffer: 1 << 26 },
     ),
   );

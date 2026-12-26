@@ -6,8 +6,8 @@ import {
   save,
   store,
   noProblems,
-} from '../../../support/name-card.mjs';
-import { KEY_SHAPE, makeStub } from '../../../support/name-stub.mjs';
+} from '../../../support/games/name-card.mjs';
+import { KEY_SHAPE, makeStub } from '../../../support/games/name-stub.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
 

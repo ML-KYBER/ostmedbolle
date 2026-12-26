@@ -2,8 +2,8 @@ import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import * as sheets from '../../support/sheet-motion.mjs';
-import { createSuite } from '../../support/suite.mjs';
+import * as sheets from '../../support/site/sheet-motion.mjs';
+import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
 const address = await siteAddress();
@@ -362,8 +362,7 @@ const withReducedMotion = async (browser, { label, device, phone }) => {
   await visitor.close();
 };
 
-const wanted = CONFIGS.filter(([label]) => !process.env.ONLY || label.includes(process.env.ONLY));
-for (const [label, engine, device, phone] of wanted) {
+for (const [label, engine, device, phone] of CONFIGS.filter(([label]) => wanted(label))) {
   const browser = await engine.launch();
   const config = { label, device, phone };
   for (const dark of [false, true]) await inOneMode(browser, { ...config, dark });

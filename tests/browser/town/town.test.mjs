@@ -2,7 +2,8 @@ import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { currentStop, walkTo } from '../../support/street-walk.mjs';
+import { currentStop, walkTo } from '../../support/town/walk.mjs';
+import { lonelyLastWords } from '../../support/last-line.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
@@ -83,34 +84,8 @@ const box = (page, selector) =>
   }, selector);
 const apart = (a, b) =>
   a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
-const lonely = page =>
-  page.evaluate(() => {
-    const found = [];
-    const sel =
-      'main h1, .gade > p, .borg-banner, footer .motto, .port b, .port > span:not(.stemsk), .sal b, .gade .hus b, .gade .hus span';
-    for (const el of document.querySelectorAll(sel)) {
-      const r = el.getBoundingClientRect();
-      if (!r.width || getComputedStyle(el).visibility === 'hidden') continue;
-      const words = [];
-      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      while (walker.nextNode()) {
-        const node = walker.currentNode;
-        for (const m of node.textContent.matchAll(/\S+/g)) {
-          const range = document.createRange();
-          range.setStart(node, m.index);
-          range.setEnd(node, m.index + m[0].length);
-          const rect = range.getClientRects()[0];
-          if (rect) words.push(Math.round(rect.top));
-        }
-      }
-      const lines = [...new Set(words.map(top => Math.round(top / 4)))];
-      if (lines.length < 2) continue;
-      const lastLine = Math.max(...words);
-      if (words.filter(top => Math.abs(top - lastLine) < 4).length === 1)
-        found.push(el.textContent.trim().slice(0, 40));
-    }
-    return found;
-  });
+const SHORT_TEXTS =
+  'main h1, .gade > p, .borg-banner, footer .motto, .port b, .port > span:not(.stemsk), .sal b, .gade .hus b, .gade .hus span';
 
 const measure = page =>
   page.evaluate(() => ({
@@ -218,7 +193,7 @@ const theCornersAreClear = async (label, page, info, phone) => {
     label + ': capsule clear of motto',
     apart(await box(page, 'footer .mini'), await box(page, 'footer .motto')),
   );
-  const alone = await lonely(page);
+  const alone = await lonelyLastWords(page, SHORT_TEXTS);
   check(label + ': no word alone on a line', alone.length === 0, alone.join(' | '));
 };
 

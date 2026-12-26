@@ -1,4 +1,4 @@
-import { callAsMember } from '../../support/studio-client.mjs';
+import { callAsMember } from '../../support/studio/client.mjs';
 import { byLabel, check, editor, list, open, place, ready, step } from './common.mjs';
 
 export async function scriptSuite(engine, server, page) {

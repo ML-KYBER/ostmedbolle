@@ -1,5 +1,6 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
+import { lonelyLastWords } from '../../support/last-line.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
@@ -356,23 +357,6 @@ for (const [label, engine, options] of [
     dock.map(item => item.text).join() === 'Liste,Quiz,Overrask,Hop til,Sol,Nat,Udforsk',
     dock.map(item => item.text).join(),
   );
-  const lastLineWords = selector =>
-    page.evaluate(sel => {
-      const heading = document.querySelector(sel);
-      const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
-      const lines = new Map();
-      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-        for (const m of text.data.matchAll(/\S+/g)) {
-          const range = document.createRange();
-          range.setStart(text, m.index);
-          range.setEnd(text, m.index + m[0].length);
-          const top = Math.round(range.getBoundingClientRect().top / 4);
-          lines.set(top, (lines.get(top) || 0) + 1);
-        }
-      }
-      const tops = [...lines.keys()].sort((a, b) => a - b);
-      return { lines: tops.length, last: lines.get(tops.at(-1)) };
-    }, selector);
   await page.goto(`${BASE}/kort/#tidsmaskinen`);
   await page.waitForSelector('#sted.ind .tid');
   await page.waitForTimeout(800);
@@ -400,12 +384,8 @@ for (const [label, engine, options] of [
   await page.click('#quizk');
   await page.waitForSelector('#sted.ind .q-top h2');
   await page.waitForTimeout(800);
-  const quizTitle = await lastLineWords('#sted .q-top h2');
-  check(
-    '320 quiz heading has no word alone on its last line',
-    quizTitle.lines === 1 || quizTitle.last > 1,
-    JSON.stringify(quizTitle),
-  );
+  const lonelyInQuiz = await lonelyLastWords(page, '#sted .q-top h2');
+  check('320 quiz heading has no word alone on its last line', !lonelyInQuiz.length, lonelyInQuiz);
   const answerLines = await page.evaluate(() =>
     [...document.querySelectorAll('.q-knap')].map(b => getComputedStyle(b).textWrap),
   );
@@ -419,12 +399,8 @@ for (const [label, engine, options] of [
   await page.locator('.stem-ind').click();
   await page.waitForSelector('#sted .q-top h2');
   await page.waitForTimeout(800);
-  const voteTitle = await lastLineWords('#sted .q-top h2');
-  check(
-    '320 vote heading has no word alone on its last line',
-    voteTitle.lines === 1 || voteTitle.last > 1,
-    JSON.stringify(voteTitle),
-  );
+  const lonelyInVote = await lonelyLastWords(page, '#sted .q-top h2');
+  check('320 vote heading has no word alone on its last line', !lonelyInVote.length, lonelyInVote);
   await browser.close();
 }
 {

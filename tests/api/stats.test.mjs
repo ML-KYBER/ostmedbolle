@@ -10,7 +10,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import path from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
-import { inDatabase, needs, rowsOf } from '../support/api.mjs';
+import { inDatabase, needs, rowsOf } from '../support/api/endpoint.mjs';
 import { ROOT } from '../support/paths.mjs';
 import { emptyFolder, serve } from '../support/server.mjs';
 import { createSuite } from '../support/suite.mjs';

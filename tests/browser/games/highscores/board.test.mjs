@@ -1,7 +1,7 @@
 import { chromium, webkit, devices } from '../../../support/browsers.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
-import { loadTown, openMenu } from '../../../support/cheese-page.mjs';
+import { loadTown, openMenu } from '../../../support/games/cheese-page.mjs';
 import {
   CASES,
   openPlayer,
@@ -9,7 +9,7 @@ import {
   shot,
   state,
   texts,
-} from '../../../support/highscores-page.mjs';
+} from '../../../support/games/highscores-page.mjs';
 
 const BASE = await siteAddress();
 const { check, begin, finish } = createSuite();

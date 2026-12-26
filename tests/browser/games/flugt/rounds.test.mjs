@@ -1,8 +1,8 @@
 import { chromium } from '../../../support/browsers.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
-import { goIn, homeDone, watchGame } from '../../../support/flugt-home.mjs';
-import { DESK, loadStreet, openStreet } from '../../../support/flugt-street.mjs';
+import { goIn, homeDone, watchGame } from '../../../support/flugt/home.mjs';
+import { DESK, loadStreet, openStreet } from '../../../support/flugt/street.mjs';
 
 const BASE = await siteAddress();
 const { check, begin, finish } = createSuite();

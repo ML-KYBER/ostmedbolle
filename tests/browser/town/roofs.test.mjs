@@ -2,8 +2,8 @@ import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { currentStop, scrollToTown, walkTo, welcomeOver } from '../../support/street-walk.mjs';
-import { createSuite } from '../../support/suite.mjs';
+import { currentStop, scrollToTown, walkTo, welcomeOver } from '../../support/town/walk.mjs';
+import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
@@ -395,22 +395,20 @@ const tally = async (browser, label, options) => {
 const desk = { viewport: { width: 1440, height: 900 } };
 const chrome = await chromium.launch();
 const safari = await webkit.launch();
-const only = (process.env.TAG_ONLY || '').split(',').filter(Boolean);
-const want = name => !only.length || only.includes(name);
-if (want('geometry')) await geometry(chrome, 'desk 1440', desk);
-if (want('geometry'))
+if (wanted('geometry')) await geometry(chrome, 'desk 1440', desk);
+if (wanted('geometry'))
   await geometry(chrome, 'desk 1280x720', { viewport: { width: 1280, height: 720 } });
-if (want('geometry')) await geometry(chrome, 'Pixel 7', devices['Pixel 7']);
-if (want('geometry')) await geometry(safari, 'iPhone 13', devices['iPhone 13']);
-if (want('geometry')) await geometry(safari, 'iPhone SE', devices['iPhone SE']);
-if (want('motion')) await motion(chrome, 'desk motion', desk);
-if (want('motion')) await motion(safari, 'iPhone motion', devices['iPhone 13']);
-if (want('calm')) await calm(chrome, 'desk calm', desk);
-if (want('calm')) await calm(safari, 'iPhone calm', devices['iPhone 13']);
-if (want('holger')) await holger(chrome, 'desk Holger', desk, false);
-if (want('holger')) await holger(safari, 'iPhone Holger', devices['iPhone 13'], true);
-if (want('tally')) await tally(chrome, 'desk tally', desk);
-if (want('tally')) await tally(safari, 'iPhone tally', devices['iPhone 13']);
+if (wanted('geometry')) await geometry(chrome, 'Pixel 7', devices['Pixel 7']);
+if (wanted('geometry')) await geometry(safari, 'iPhone 13', devices['iPhone 13']);
+if (wanted('geometry')) await geometry(safari, 'iPhone SE', devices['iPhone SE']);
+if (wanted('motion')) await motion(chrome, 'desk motion', desk);
+if (wanted('motion')) await motion(safari, 'iPhone motion', devices['iPhone 13']);
+if (wanted('calm')) await calm(chrome, 'desk calm', desk);
+if (wanted('calm')) await calm(safari, 'iPhone calm', devices['iPhone 13']);
+if (wanted('holger')) await holger(chrome, 'desk Holger', desk, false);
+if (wanted('holger')) await holger(safari, 'iPhone Holger', devices['iPhone 13'], true);
+if (wanted('tally')) await tally(chrome, 'desk tally', desk);
+if (wanted('tally')) await tally(safari, 'iPhone tally', devices['iPhone 13']);
 await chrome.close();
 await safari.close();
 finish();

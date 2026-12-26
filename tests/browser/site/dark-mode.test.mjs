@@ -3,12 +3,10 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { createSuite } from '../../support/suite.mjs';
+import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
-const TAG = process.argv[3] || '';
-const ONLY = (process.argv[4] || '').split(',').filter(Boolean);
 const SHOTS = path.join(RESULTS, 'natbyg3/moerk');
 
 const NIGHT = '#141B2F';
@@ -250,7 +248,7 @@ const run = async (engine, device, options, mode, name, def) => {
       const light = await lightParts(page);
       if (light.length) console.log('INFO light parts', label, light.join(' ; '));
     }
-    const base = `${name}-${mode}-${device}${state === 'aaben' ? '' : '-' + state}${TAG}`;
+    const base = `${name}-${mode}-${device}${state === 'aaben' ? '' : '-' + state}`;
     await page.screenshot({ path: path.join(SHOTS, `${base}-top.png`) });
     const heads = await page.locator('main h2, h2').count();
     const picks =
@@ -277,10 +275,9 @@ const run = async (engine, device, options, mode, name, def) => {
   await browser.close();
 };
 
-const modes = (process.env.MODES || 'dark,light').split(',');
 for (const [name, def] of Object.entries(PAGES)) {
-  if (ONLY.length && !ONLY.includes(name)) continue;
-  for (const mode of modes) {
+  if (!wanted(name)) continue;
+  for (const mode of ['dark', 'light']) {
     await run(chromium, 'desk', { viewport: { width: 1440, height: 900 } }, mode, name, def);
     await run(webkit, 'iphone', { ...devices['iPhone 13'] }, mode, name, def);
   }

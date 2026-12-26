@@ -122,7 +122,7 @@ export const nextEnabled = page => page.locator('#naeste').isEnabled();
 
 export const hintText = page => page.locator('#hint').textContent();
 
-export const loopState = page => page.evaluate(() => document.querySelector('#scene').dataset.loop);
+const loopState = page => page.evaluate(() => document.querySelector('#scene').dataset.loop);
 
 export const tagText = (page, name) =>
   page.evaluate(name => {

@@ -4,8 +4,8 @@ import { chromium, webkit, devices } from '../../../support/browsers.mjs';
 import { RESULTS } from '../../../support/paths.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
-import { crashed, openGame, startRun } from '../../../support/flugt-game.mjs';
-import { DESK } from '../../../support/flugt-street.mjs';
+import { crashed, openGame, startRun } from '../../../support/flugt/game.mjs';
+import { DESK } from '../../../support/flugt/street.mjs';
 
 const BASE = await siteAddress();
 const SHOTS = path.join(RESULTS, 'flugt');

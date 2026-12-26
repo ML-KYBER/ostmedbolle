@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { SoftAuthenticator } from '../../support/studio-authenticator.mjs';
+import { SoftAuthenticator } from '../../support/studio/authenticator.mjs';
 import {
   advance,
   check,

@@ -1,4 +1,4 @@
-import { callAsMember } from '../../support/studio-client.mjs';
+import { callAsMember } from '../../support/studio/client.mjs';
 import { check, list, open, step } from './common.mjs';
 
 export async function listSuite(engine, server, page) {

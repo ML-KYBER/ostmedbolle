@@ -4,7 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { AXE } from '../../support/axe.mjs';
 import { RESULTS } from '../../support/paths.mjs';
-import { check, finish, launch, open, seaTools } from './lib.mjs';
+import { wanted } from '../../support/suite.mjs';
+import { check, finish, launch, open, seaTools } from './common.mjs';
 import { probe, sunButton } from './measure.mjs';
 
 const SHEETS = path.join(RESULTS, 'havet/byg');
@@ -21,7 +22,6 @@ const SIZES = [
   { name: '1440x900', size: [1440, 900] },
   { name: '1920x1080', size: [1920, 1080] },
 ];
-const ONLY = process.argv.slice(2).filter(value => !value.startsWith('http'));
 const store = {
   'bmo-ostebank': '75',
   'bmo-hav': {
@@ -139,14 +139,7 @@ const visit = async (browser, { name, size, night, big }) => {
     const errors = session.errors.filter(text => !text.startsWith('Applying inline style'));
     check(`${name}: no console errors`, !errors.length, errors.slice(0, 2).join(' | '));
   } catch (error) {
-    check(
-      `${name}: ran to the end`,
-      false,
-      error.message
-        .split('\n')
-        .slice(0, process.env.TIDER ? 25 : 1)
-        .join(' / '),
-    );
+    check(`${name}: ran to the end`, false, error.message.split('\n')[0]);
   }
   await session.context.close();
   if (shots.length) sheet(name, shots, size);
@@ -154,7 +147,7 @@ const visit = async (browser, { name, size, night, big }) => {
 
 fs.mkdirSync(SHEETS, { recursive: true });
 const browser = await launch(),
-  queue = SIZES.filter(entry => !ONLY.length || ONLY.includes(entry.name)),
+  queue = SIZES.filter(entry => wanted(entry.name)),
   lane = async () => {
     while (queue.length) await visit(browser, queue.shift());
   };

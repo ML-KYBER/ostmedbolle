@@ -2,7 +2,7 @@ import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { comesTrue } from '../../support/comes-true.mjs';
 import { RESULTS } from '../../support/paths.mjs';
-import { serveCounting } from '../../support/stats-store.mjs';
+import { serveCounting } from '../../support/site/stats-store.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 

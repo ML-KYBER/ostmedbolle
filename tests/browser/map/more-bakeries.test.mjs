@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
+import { until } from '../../support/comes-true.mjs';
 import {
   facts,
   flip,
@@ -8,15 +9,13 @@ import {
   openPlace,
   pinOf,
   settled,
-  until,
   visible,
-} from '../../support/bakeries-page.mjs';
+} from '../../support/map/bakeries-page.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { createSuite } from '../../support/suite.mjs';
+import { createSuite, wanted } from '../../support/suite.mjs';
 
 const BASE = await siteAddress();
-const ONLY = process.argv[3] || '';
 const AT_ONCE = 3;
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
 const PHONE = devices['iPhone 14'];
@@ -718,9 +717,9 @@ for (const [engine, launch] of Object.entries(ENGINES)) {
     jobs.push([`${engine} ${name}`, job, launch, options]);
 }
 
-const wanted = jobs.filter(([name]) => name.toLowerCase().includes(ONLY.toLowerCase()));
+const queue = jobs.filter(([name]) => wanted(name));
 const next = async () => {
-  for (let job = wanted.shift(); job; job = wanted.shift()) {
+  for (let job = queue.shift(); job; job = queue.shift()) {
     const [name, run, launch, options] = job;
     try {
       await run(name, launch, options);

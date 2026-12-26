@@ -1,12 +1,11 @@
 import { AXE } from '../../support/axe.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { createSuite } from '../../support/suite.mjs';
+import { createSuite, wanted } from '../../support/suite.mjs';
 import { visitorPage } from '../../support/visitor-page.mjs';
 import { noWebGL } from '../../support/no-webgl.mjs';
 
 const BASE = await siteAddress();
-const ONLY = process.argv[3] || '';
 const AT_ONCE = 3;
 const PHONE = devices['iPhone 13'];
 const touch = (width, height) => ({
@@ -409,7 +408,7 @@ await Promise.all(
         brokenSuite,
         doorSuite,
       }).map(([suiteName, suite]) => [`${name} ${suiteName}`, () => suite(browser, name, flow)]),
-    ].filter(([label]) => label.includes(ONLY));
+    ].filter(([label]) => wanted(label));
     await Promise.all(
       Array.from({ length: AT_ONCE }, async () => {
         while (jobs.length) {

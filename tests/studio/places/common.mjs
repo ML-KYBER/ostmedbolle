@@ -1,6 +1,6 @@
-import { renewSessions, studioBuild } from '../../support/studio-server.mjs';
-import { callAsMember } from '../../support/studio-client.mjs';
-import { createStudioSuite } from '../../support/studio-suite.mjs';
+import { renewSessions, studioBuild } from '../../support/studio/server.mjs';
+import { callAsMember } from '../../support/studio/client.mjs';
+import { createStudioSuite } from '../../support/studio/suite.mjs';
 
 export const { check, step, finish } = createStudioSuite();
 

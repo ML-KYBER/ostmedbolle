@@ -1,10 +1,10 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { filmOver } from '../../support/house-film.mjs';
+import { filmOver } from '../../support/town/house-film.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
-import { press, walkToStop } from '../../support/street-stops.mjs';
+import { press, walkToStop } from '../../support/town/stops.mjs';
 
 const BASE = await siteAddress();
 

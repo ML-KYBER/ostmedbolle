@@ -1,5 +1,3 @@
-import { score } from '../../../site/bag/bake/rules.js';
-
 export const tileValues = page =>
   page.evaluate(() =>
     Object.fromEntries(
@@ -11,11 +9,6 @@ export const tileValues = page =>
   );
 
 export const fmt = value => value.toFixed(1).replace('.', ',');
-
-export const equalsRules = (values, bake) => {
-  const expected = score(bake);
-  return ['bolle', 'smor', 'ost', 'total'].every(point => values[point] === fmt(expected[point]));
-};
 
 export const places = page =>
   page.evaluate(async () => {

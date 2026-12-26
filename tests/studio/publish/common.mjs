@@ -3,8 +3,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from '../../support/paths.mjs';
-import { startStudio, studioBuild } from '../../support/studio-server.mjs';
-import { createStudioSuite } from '../../support/studio-suite.mjs';
+import { startStudio, studioBuild } from '../../support/studio/server.mjs';
+import { createStudioSuite } from '../../support/studio/suite.mjs';
 import { setTimeout as pause } from 'node:timers/promises';
 
 export const { check, finish } = createStudioSuite();

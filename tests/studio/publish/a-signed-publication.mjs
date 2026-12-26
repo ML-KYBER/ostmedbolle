@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { makeTeam, publicationMessage, rootHex } from '../../support/studio-team.mjs';
+import { makeTeam, publicationMessage, rootHex } from '../../support/studio/team.mjs';
 import {
   b64u,
   check,

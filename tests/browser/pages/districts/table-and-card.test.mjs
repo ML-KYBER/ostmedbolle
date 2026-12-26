@@ -24,7 +24,7 @@ const shoot = (target, file) => target.screenshot({ path: path.join(SHOTS, file)
 
 const WORDS = 'h1, h2, h3, .knap, .lead, .bydel-navn, .sort, .stedlink, .sted small, .chip';
 
-const orphans = page => lonelyLastWords(page, WORDS);
+const lonelyWords = page => lonelyLastWords(page, WORDS);
 
 const firstNames = page =>
   page.$$eval('#tavle tbody tr', trs => trs.slice(0, 4).map(tr => tr.dataset.bydel));
@@ -141,8 +141,8 @@ const sortingIt = async (page, label, phone) => {
   );
   check(
     label + ' no orphan words',
-    (await orphans(page)).length === 0,
-    (await orphans(page)).join(' | '),
+    (await lonelyWords(page)).length === 0,
+    (await lonelyWords(page)).join(' | '),
   );
 };
 

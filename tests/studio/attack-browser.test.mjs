@@ -2,10 +2,10 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { chromium, webkit } from '../support/browsers.mjs';
 import { ROOT } from '../support/paths.mjs';
-import { startStudio, studioBuild, studioEnv, portFreed } from '../support/studio-server.mjs';
-import { createStudioSuite } from '../support/studio-suite.mjs';
+import { startStudio, studioBuild, studioEnv, portFreed } from '../support/studio/server.mjs';
+import { createStudioSuite } from '../support/studio/suite.mjs';
 import { emptyFolder, freePort } from '../support/server.mjs';
-import { poll } from '../support/studio-suite.mjs';
+import { poll } from '../support/studio/suite.mjs';
 import { setTimeout as pause } from 'node:timers/promises';
 
 const { check, finish } = createStudioSuite();
@@ -398,7 +398,7 @@ async function chromiumCase(cliEnv) {
 async function webkitCase(cliEnv) {
   const minted = spawnSync(
     'php',
-    [path.join(ROOT, 'tests/support/studio-session.php'), '--json', 'Test B'],
+    [path.join(ROOT, 'tests/support/studio/session.php'), '--json', 'Test B'],
     { env: cliEnv, encoding: 'utf8' },
   );
   let cookie = null;

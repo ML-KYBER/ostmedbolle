@@ -1,4 +1,4 @@
-import { callAsMember } from '../../support/studio-client.mjs';
+import { callAsMember } from '../../support/studio/client.mjs';
 import { check, eventually, mapRequests, newPage, open, step } from './common.mjs';
 
 export async function wiredSuite(engine, server, browser) {

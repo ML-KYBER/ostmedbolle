@@ -1,26 +1,15 @@
 import crypto from 'node:crypto';
 import http from 'node:http';
-import { studioAdmin } from '../../support/studio-server.mjs';
-import { createStudioSuite } from '../../support/studio-suite.mjs';
+import { studioAdmin } from '../../support/studio/server.mjs';
+import { createStudioSuite } from '../../support/studio/suite.mjs';
 import { freePort } from '../../support/server.mjs';
-import { createStudioSite } from '../../support/studio-site.mjs';
+import { createStudioSite } from '../../support/studio/site.mjs';
 
 export const port = await freePort();
 
 export const origin = `http://localhost:${port}`;
 
-export const table = new Map();
-
-export const suite = createStudioSuite();
-
-/** Counts a check for the group that its name starts with, for the table at the end. */
-export const check = (name, condition, detail) => {
-  const group = name.split(':')[0];
-  const row = table.get(group) ?? { ok: 0, fail: 0 };
-  row[condition ? 'ok' : 'fail'] += 1;
-  table.set(group, row);
-  return suite.check(name, condition, detail);
-};
+export const { check, finish } = createStudioSuite();
 
 export const site = createStudioSite('studio-attack', { STUDIO_PORT: String(port) });
 

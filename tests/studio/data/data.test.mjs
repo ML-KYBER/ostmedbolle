@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { startStudio, portFreed } from '../../support/studio-server.mjs';
+import { startStudio, portFreed } from '../../support/studio/server.mjs';
 import {
   admin,
   check,

@@ -44,7 +44,7 @@ const open = async (browser, options, date, storage = {}, shareMode = 'none') =>
 
 const TEXTS_ON_THE_PAGE =
   'h1, h2, .lead, .knap, .horo-humoer, .horo-motto, .horo-linje, .fakta span, .saadan p';
-const orphans = page => lonelyLastWords(page, TEXTS_ON_THE_PAGE);
+const lonelyWords = page => lonelyLastWords(page, TEXTS_ON_THE_PAGE);
 
 const active = page => page.locator('.tegn-knap[aria-pressed="true"]').getAttribute('data-tegn');
 const cardText = page => page.locator('#horo').innerText();
@@ -55,7 +55,7 @@ const allSigns = async (page, label, tag) => {
   for (const id of ids) {
     await page.locator(`.tegn-knap[data-tegn="${id}"]`).click();
     await page.waitForTimeout(60);
-    for (const line of await orphans(page)) found.push(`${id}: ${line}`);
+    for (const line of await lonelyWords(page)) found.push(`${id}: ${line}`);
   }
   check(
     `${label} ${tag} all twelve signs: no word alone on a line`,
@@ -144,7 +144,7 @@ const fitsItsWidth = async (page, label, { phone, suffix }) => {
     label + ' no sideways scroll',
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
   );
-  const bad = await orphans(page);
+  const bad = await lonelyWords(page);
   check(label + ' no word alone on a line', bad.length === 0, bad.join('|'));
   await allSigns(page, label, 'default width');
   if (phone) {
@@ -155,7 +155,7 @@ const fitsItsWidth = async (page, label, { phone, suffix }) => {
         `${label} ${width} no sideways scroll`,
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
       );
-      const narrow = await orphans(page);
+      const narrow = await lonelyWords(page);
       check(`${label} ${width} no word alone on a line`, narrow.length === 0, narrow.join('|'));
       await allSigns(page, label, String(width));
       if (width === 320) {

@@ -11,7 +11,7 @@ import {
   openStreet,
   settle,
   where,
-} from '../../../support/flugt-street.mjs';
+} from '../../../support/flugt/street.mjs';
 
 const BASE = await siteAddress();
 const TRIES = 10;

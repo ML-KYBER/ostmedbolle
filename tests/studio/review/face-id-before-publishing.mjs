@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '../../support/browsers.mjs';
-import { importPlaces, startSignedIn } from '../../support/studio-server.mjs';
+import { importPlaces, startSignedIn } from '../../support/studio/server.mjs';
 import { build, check, forward, hashOf, setGrades, skaerm, step, text } from './common.mjs';
 
 const AUTHENTICATOR = {

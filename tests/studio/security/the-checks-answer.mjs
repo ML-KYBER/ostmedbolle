@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { makeTeam } from '../../support/studio-team.mjs';
+import { makeTeam } from '../../support/studio/team.mjs';
 import {
   IDS,
   b64u,

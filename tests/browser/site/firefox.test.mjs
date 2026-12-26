@@ -2,11 +2,10 @@ import { firefox } from '../../support/browsers.mjs';
 import { comesTrue } from '../../support/comes-true.mjs';
 import { LISTS, PAGES } from '../../support/pages.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { createSuite } from '../../support/suite.mjs';
+import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 import { noWebGL } from '../../support/no-webgl.mjs';
 
-const ONLY = process.argv.slice(3);
 const LANES = Number(process.env.LANES || 4);
 const SIZES = {
   computer: { viewport: { width: 1440, height: 900 } },
@@ -85,7 +84,7 @@ const jobs = Object.entries(SIZES)
     ]),
     [`${name} the map from the town`, mapFromTheTown(size)],
   ])
-  .filter(([name]) => ONLY.every(word => name.includes(word)));
+  .filter(([name]) => wanted(name));
 
 const tooLong = () =>
   new Promise((_, reject) => setTimeout(() => reject(new Error('stood still for 60 s')), 60_000));

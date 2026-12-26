@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { foldName, validName } from '../../site/assets/js/scores/name-rules.js';
-import { needs } from '../support/api.mjs';
+import { needs } from '../support/api/endpoint.mjs';
 import { TESTS } from '../support/paths.mjs';
 import { createSuite } from '../support/suite.mjs';
 
@@ -16,7 +16,7 @@ const answers = {
     valid: examples.valid.map(([input]) => validName(input)),
   },
   server: JSON.parse(
-    execFileSync('php', [path.join(TESTS, 'support/name-rules.php')], { encoding: 'utf8' }),
+    execFileSync('php', [path.join(TESTS, 'support/api/name-rules.php')], { encoding: 'utf8' }),
   ),
 };
 

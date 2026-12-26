@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createStudioSuite, poll } from '../../support/studio-suite.mjs';
+import { createStudioSuite, poll } from '../../support/studio/suite.mjs';
 
 export const { check, step, finish } = createStudioSuite();
 
@@ -259,4 +259,20 @@ export async function mouseDrag(page, byCardPixels) {
   await page.mouse.move(startX + distance / 2, startY, { steps: 4 });
   await page.mouse.move(startX + distance, startY, { steps: 4 });
   await page.mouse.up();
+}
+
+export async function objectUrlsClean(label, page) {
+  const done = await eventually(
+    () =>
+      page.evaluate(() => {
+        const { made, revoked } = window.objectUrls;
+        return made.length > 0 && made.every(url => revoked.includes(url));
+      }),
+    16000,
+  );
+  const counts = await page.evaluate(() => [
+    window.objectUrls.made.length,
+    window.objectUrls.revoked.length,
+  ]);
+  check(`${label}: every object URL is revoked`, done, counts.join('/'));
 }

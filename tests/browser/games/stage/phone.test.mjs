@@ -4,8 +4,8 @@ import { webkit, devices } from '../../../support/browsers.mjs';
 import { RESULTS } from '../../../support/paths.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
-import { checkBoard, checkFrameTimes } from '../../../support/stage-drawing.mjs';
-import { openArcade, quitToMenu, scene, startGame } from '../../../support/stage-page.mjs';
+import { checkBoard, checkFrameTimes } from '../../../support/games/stage-drawing.mjs';
+import { openArcade, quitToMenu, scene, startGame } from '../../../support/games/stage-page.mjs';
 
 const BASE = await siteAddress();
 const SHOTS = path.join(RESULTS, 'stage');

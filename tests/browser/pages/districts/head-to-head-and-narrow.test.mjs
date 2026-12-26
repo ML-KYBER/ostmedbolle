@@ -24,7 +24,7 @@ const shoot = (target, file) => target.screenshot({ path: path.join(SHOTS, file)
 
 const WORDS = 'h1, h2, h3, .knap, .lead, .bydel-navn, .sort, .stedlink, .sted small, .chip';
 
-const orphans = page => lonelyLastWords(page, WORDS);
+const lonelyWords = page => lonelyLastWords(page, WORDS);
 
 const overflow = page =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -117,8 +117,8 @@ const narrowScreens = async (browser, label, phone) => {
     );
     check(
       label + ` ${width}px: no orphan words`,
-      (await orphans(small.page)).length === 0,
-      (await orphans(small.page)).join(' | '),
+      (await lonelyWords(small.page)).length === 0,
+      (await lonelyWords(small.page)).join(' | '),
     );
     check(
       label + ` ${width}px: every row keeps its flag and medals`,

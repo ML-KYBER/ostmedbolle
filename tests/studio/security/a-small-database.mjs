@@ -1,6 +1,6 @@
 import fs from 'node:fs';
-import { createStudioClient } from '../../support/studio-client.mjs';
-import { createStudioSite } from '../../support/studio-site.mjs';
+import { createStudioClient } from '../../support/studio/client.mjs';
+import { createStudioSite } from '../../support/studio/site.mjs';
 import { check, greens, rowMap, startServer } from './common.mjs';
 
 export async function runSmall(port) {

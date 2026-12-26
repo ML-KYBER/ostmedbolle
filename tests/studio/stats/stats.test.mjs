@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { chromium } from '../../support/browsers.mjs';
-import { startStudio, studioCopy } from '../../support/studio-server.mjs';
+import { startStudio, studioCopy } from '../../support/studio/server.mjs';
 import { setTimeout as pause } from 'node:timers/promises';
 import { emptyFolder } from '../../support/server.mjs';
 import { check, counter, finish, shared } from './common.mjs';

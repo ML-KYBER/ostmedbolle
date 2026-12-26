@@ -1,7 +1,7 @@
 import { chromium, webkit } from '../../../support/browsers.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
-import { checkHome, crash, goIn, home, homeDone, watchGame } from '../../../support/flugt-home.mjs';
+import { checkHome, crash, goIn, home, homeDone, watchGame } from '../../../support/flugt/home.mjs';
 import {
   DESK,
   PHONE,
@@ -10,7 +10,7 @@ import {
   loadStreet,
   openStreet,
   settle,
-} from '../../../support/flugt-street.mjs';
+} from '../../../support/flugt/street.mjs';
 
 const BASE = await siteAddress();
 const BEFORE = `${BASE}/robots.txt`;

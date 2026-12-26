@@ -20,12 +20,11 @@ export const over = (top, bottom) => {
   return `rgb(${r * a + r2 * (1 - a)},${g * a + g2 * (1 - a)},${b * a + b2 * (1 - a)})`;
 };
 
-export const luminance = text => {
-  const [r, g, b] = parse(text);
-  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
-};
+export const brightness = (r, g, b) =>
+  0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 
-export const contrast = (a, b) => {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (light + 0.05) / (dark + 0.05);
-};
+export const luminance = text => brightness(...parse(text));
+
+export const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+export const contrast = (a, b) => ratio(luminance(a), luminance(b));

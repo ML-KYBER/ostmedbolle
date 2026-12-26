@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
-import { PRF_INPUT, SoftAuthenticator, b64u } from '../../support/studio-authenticator.mjs';
-import { createStudioSuite } from '../../support/studio-suite.mjs';
+import { PRF_INPUT, SoftAuthenticator, b64u } from '../../support/studio/authenticator.mjs';
+import { createStudioSuite } from '../../support/studio/suite.mjs';
 
 export const { check, finish } = createStudioSuite();
 

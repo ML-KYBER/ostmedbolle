@@ -1,9 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { chromium } from '../../support/browsers.mjs';
-import { importPlaces, setClock, startSignedIn } from '../../support/studio-server.mjs';
-import { callAsMember } from '../../support/studio-client.mjs';
-import { poll } from '../../support/studio-suite.mjs';
+import { importPlaces, setClock, startSignedIn } from '../../support/studio/server.mjs';
+import { callAsMember } from '../../support/studio/client.mjs';
+import { poll } from '../../support/studio/suite.mjs';
 import { build, byLabel, check, edit, editor, place, ready, step, toast } from './common.mjs';
 
 const AUTHENTICATOR = {

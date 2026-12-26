@@ -1,6 +1,6 @@
 import { steder } from '../../site/kort/steder.js';
 import * as rule from '../../studio/public/assets/js/review/score-rule.js';
-import { createStudioSuite } from '../support/studio-suite.mjs';
+import { createStudioSuite } from '../support/studio/suite.mjs';
 
 const { check, finish } = createStudioSuite();
 

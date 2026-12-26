@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { check, failures, finish, server, serverLog, site } from './common.mjs';
+import { check, finish, server, site } from './common.mjs';
 import { httpIsStrict, theSetupAndSchema } from './setup-and-http.mjs';
 import { sessionsAreSealed } from './sessions.mjs';
 import { keysRotate, sealingAndLookups, theLogbookIsAChain } from './sealing-and-the-logbook.mjs';
@@ -42,7 +42,5 @@ try {
 } finally {
   await server.close();
 }
-
-if (failures() > 0 && process.env.STUDIO_LOG) console.log(serverLog);
 
 finish();

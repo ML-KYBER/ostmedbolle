@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { filmOver, standStill, walkToDoor } from '../../support/street-walk.mjs';
+import { filmOver, standStill, walkToDoor } from '../../support/town/walk.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 

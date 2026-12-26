@@ -1,4 +1,4 @@
-import { callAsMember } from '../../support/studio-client.mjs';
+import { callAsMember } from '../../support/studio/client.mjs';
 import { bmoScore, kitScore } from '../../../studio/public/assets/js/review/score-rule.js';
 import { check, forward, hashOf, open, setGrades, shared, skaerm, step, text } from './common.mjs';
 

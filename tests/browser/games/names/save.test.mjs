@@ -1,7 +1,7 @@
 import { chromium, webkit, devices } from '../../../support/browsers.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { KEY_SHAPE, makeStub } from '../../../support/name-stub.mjs';
+import { KEY_SHAPE, makeStub } from '../../../support/games/name-stub.mjs';
 import {
   closeOver,
   openCard,
@@ -11,7 +11,7 @@ import {
   serverOwns,
   store,
   noProblems,
-} from '../../../support/name-card.mjs';
+} from '../../../support/games/name-card.mjs';
 import { RESULTS } from '../../../support/paths.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';

@@ -1,5 +1,6 @@
 import { chromium, webkit, devices } from '../../../support/browsers.mjs';
 import { siteAddress } from '../../../support/server.mjs';
+import { lonelyLastWords } from '../../../support/last-line.mjs';
 import { createSuite } from '../../../support/suite.mjs';
 import {
   CASES,
@@ -8,7 +9,6 @@ import {
   OWN_KEY,
   openPlayer,
   openTop,
-  orphans,
   overflow,
   placeOf,
   shot,
@@ -17,7 +17,7 @@ import {
   topOf,
   namesBox,
   toBottom,
-} from '../../../support/highscores-page.mjs';
+} from '../../../support/games/highscores-page.mjs';
 
 const BASE = await siteAddress();
 const { check, begin, finish } = createSuite();
@@ -92,7 +92,7 @@ const fitsTheCard = async (page, label) => {
     wide.scroll <= 0 && wide.bad.length === 0,
     JSON.stringify(wide),
   );
-  const lone = await orphans(
+  const lone = await lonelyLastWords(
     page,
     '.top-navne h3, .top-har summary, .top-har label, .top-hent, .nm-slip.sure, .top-mit',
   );
@@ -271,7 +271,7 @@ const namesKept = async (browser, label, options) => {
       sent && sent.med === KEY && sent.kode === OTHER,
       JSON.stringify(sent),
     );
-    const lone = await orphans(c.page, '.top-har .top-fund');
+    const lone = await lonelyLastWords(c.page, '.top-har .top-fund');
     check(`${label}: no word alone on a line`, lone.length === 0, JSON.stringify(lone));
     check(`${label}: no page errors`, c.errors().length === 0, c.errors().join('\n'));
     await c.context.close();

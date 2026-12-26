@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '../../support/browsers.mjs';
-import { startStudio, studioAdmin, studioCopy } from '../../support/studio-server.mjs';
+import { startStudio, studioAdmin, studioCopy } from '../../support/studio/server.mjs';
 import { check, finish, shared } from './common.mjs';
 import { joiningByInvitation, loggingOut } from './joining-and-logging-out.mjs';
 import { steppingUp } from './step-up.mjs';

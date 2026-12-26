@@ -1,8 +1,4 @@
-const linear = value => {
-  const v = value / 255;
-  return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-};
-const luminance = (r, g, b) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+import { brightness, ratio } from '../colors.mjs';
 
 const pixelsBehind = async (page, clip) => {
   const png = await page.screenshot({ clip });
@@ -47,9 +43,7 @@ export const contrast = async (page, selector) => {
   await page.evaluate(() =>
     document.querySelectorAll('.hero > *').forEach(n => (n.style.visibility = '')),
   );
-  const text = luminance(...found.color);
-  const behind = pixels.map(pixel => luminance(...pixel)).sort((a, b) => a - b);
-  const bg = behind[Math.floor(behind.length * (text < 0.4 ? 0.1 : 0.9))];
-  const [hi, lo] = text > bg ? [text, bg] : [bg, text];
-  return (hi + 0.05) / (lo + 0.05);
+  const text = brightness(...found.color);
+  const behind = pixels.map(pixel => brightness(...pixel)).sort((a, b) => a - b);
+  return ratio(text, behind[Math.floor(behind.length * (text < 0.4 ? 0.1 : 0.9))]);
 };

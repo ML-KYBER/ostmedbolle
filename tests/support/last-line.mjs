@@ -1,24 +1,30 @@
-/** The texts that leave one word alone on their last line. */
-export const lonelyLastWords = (page, selector) =>
+/** Every text that is shown, with the number of words on each of its lines. */
+export const wordsPerLine = (page, selector) =>
   page.evaluate(sel => {
-    const bad = [];
-    for (const node of document.querySelectorAll(sel)) {
-      if (node.getClientRects().length === 0) continue;
-      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT),
-        lines = new Map();
-      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-        for (const word of text.data.matchAll(/\S+/g)) {
-          const range = document.createRange();
-          range.setStart(text, word.index);
-          range.setEnd(text, word.index + word[0].length);
-          const rect = range.getClientRects()[0];
+    const linesOf = node => {
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      const lines = [];
+      let line = -Infinity;
+      while (walker.nextNode())
+        for (const { 0: word, index } of walker.currentNode.data.matchAll(/\S+/g)) {
+          range.setStart(walker.currentNode, index);
+          range.setEnd(walker.currentNode, index + word.length);
+          const [rect] = range.getClientRects();
           if (!rect) continue;
-          const key = Math.round(rect.top / 6);
-          lines.set(key, (lines.get(key) ?? 0) + 1);
+          if (Math.abs(rect.top - line) > 7) lines.push(0);
+          lines[lines.length - 1]++;
+          line = rect.top;
         }
-      }
-      const counts = [...lines.entries()].sort((a, b) => a[0] - b[0]).map(entry => entry[1]);
-      if (counts.length > 1 && counts.at(-1) === 1) bad.push(node.textContent.trim().slice(0, 40));
-    }
-    return bad;
+      return lines;
+    };
+    return [...document.querySelectorAll(sel)]
+      .filter(node => node.checkVisibility({ visibilityProperty: true }))
+      .map(node => ({ text: node.textContent.trim().slice(0, 40), lines: linesOf(node) }));
   }, selector);
+
+/** The texts that leave one word alone on their last line. */
+export const lonelyLastWords = async (page, selector) =>
+  (await wordsPerLine(page, selector))
+    .filter(({ lines }) => lines.length > 1 && lines.at(-1) === 1)
+    .map(({ text }) => text);

@@ -9,8 +9,8 @@ import {
   proofFrom,
   rowsOf,
   serveAt,
-} from '../support/api.mjs';
-import { selfSigned, startMailServer } from '../support/mail-server.mjs';
+} from '../support/api/endpoint.mjs';
+import { selfSigned, startMailServer } from '../support/api/mail-server.mjs';
 import { emptyFolder } from '../support/server.mjs';
 import { createSuite } from '../support/suite.mjs';
 

@@ -33,7 +33,7 @@ export const settled = page =>
     { timeout: 30000 },
   );
 
-export const orphansIn = page =>
+export const loneWordsIn = page =>
   page.evaluate(() => {
     const found = [];
     const blocks = document.querySelectorAll(

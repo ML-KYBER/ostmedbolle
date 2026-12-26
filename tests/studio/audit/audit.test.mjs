@@ -1,5 +1,5 @@
 import { chromium, webkit } from '../../support/browsers.mjs';
-import { importPlaces, startSignedIn } from '../../support/studio-server.mjs';
+import { importPlaces, startSignedIn } from '../../support/studio/server.mjs';
 import { writeSheets } from './contact-sheets.mjs';
 import { createReport } from './report.mjs';
 import { DESKTOPS, NO_ID, PHONES, ROUTES, findIds } from './screens-and-sizes.mjs';

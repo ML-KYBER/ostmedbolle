@@ -10,7 +10,7 @@ import {
   proofFrom,
   serveAt,
   solve,
-} from '../support/api.mjs';
+} from '../support/api/endpoint.mjs';
 import { SITE } from '../support/paths.mjs';
 import { emptyFolder } from '../support/server.mjs';
 import { createSuite } from '../support/suite.mjs';

@@ -10,8 +10,8 @@ import {
   home,
   homeDone,
   watchGame,
-} from '../../../support/flugt-home.mjs';
-import { DESK, PHONE, loadStreet, openStreet } from '../../../support/flugt-street.mjs';
+} from '../../../support/flugt/home.mjs';
+import { DESK, PHONE, loadStreet, openStreet } from '../../../support/flugt/street.mjs';
 
 const BASE = await siteAddress();
 const { check, begin, finish } = createSuite();

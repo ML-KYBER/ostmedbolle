@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { CborRaw, SoftAuthenticator, b64u, cbor } from '../../support/studio-authenticator.mjs';
+import { CborRaw, SoftAuthenticator, b64u, cbor } from '../../support/studio/authenticator.mjs';
 import {
   ALGS,
   LOCAL,

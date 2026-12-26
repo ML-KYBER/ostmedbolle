@@ -1,10 +1,10 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { createSuite } from '../../support/suite.mjs';
-import * as sun from '../../support/sun-page.mjs';
+import { createSuite, wanted } from '../../support/suite.mjs';
+import { until } from '../../support/comes-true.mjs';
+import * as sun from '../../support/map/sun-page.mjs';
 
 const address = await siteAddress();
-const ONLY = process.argv[3] || '';
 const AFTERNOON = new Date('2026-12-20T13:30:00+01:00');
 const EVENING = new Date('2026-12-20T19:00:00+01:00');
 const DUSK = new Date('2026-12-20T15:20:00+01:00');
@@ -306,7 +306,7 @@ const ways = async (label, launch, options) => {
   const picks = [];
   for (let i = 0; i < 4; i++) {
     await page.locator('#held').click();
-    await sun.until(
+    await until(
       page,
       last =>
         import('/kort/js/core/state.js').then(
@@ -639,9 +639,7 @@ const picture = async (label, launch, options) => {
         ),
       test.door,
     );
-    await sun.until(page, () =>
-      import('/kort/js/map/map.js').then(({ map }) => map.areTilesLoaded()),
-    );
+    await until(page, () => import('/kort/js/map/map.js').then(({ map }) => map.areTilesLoaded()));
     await page.waitForTimeout(700);
     const light = await brightness(test, test.light),
       dark = await brightness(test, test.dark);
@@ -755,6 +753,6 @@ const jobs = [
   ['picture iPhone', () => picture('iPhone', WebKit, PHONE)],
   ['trouble Chromium', () => trouble('Chromium', Chromium, DESKTOP)],
   ['trouble iPhone', () => trouble('iPhone', WebKit, PHONE)],
-].filter(([name]) => name.includes(ONLY));
+].filter(([name]) => wanted(name));
 await sun.inLanes(jobs, check);
 finish();

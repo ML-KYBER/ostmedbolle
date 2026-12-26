@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { RESULTS } from '../../../support/paths.mjs';
 import { siteAddress } from '../../../support/server.mjs';
-import { createSuite } from '../../../support/suite.mjs';
+import { createSuite, wanted } from '../../../support/suite.mjs';
 import { headChecks, near } from '../../../support/section-pages/head-checks.mjs';
 import { measure } from '../../../support/section-pages/measure.mjs';
 import { pageChecks } from '../../../support/section-pages/page-checks.mjs';
@@ -13,9 +13,7 @@ const SHOTS = path.join(RESULTS, 'section-pages');
 const { check, finish } = createSuite();
 const { sectionChecks } = headChecks(check);
 const ownChecks = pageChecks(check);
-const sizes = SIZES.filter(
-  ([name]) => !process.env.ONLY || process.env.ONLY.split(',').includes(name),
-);
+const sizes = SIZES.filter(([name]) => wanted(name));
 
 const menuCheck = async (label, page) => {
   await page.locator('.sm-knap').click();

@@ -1,4 +1,4 @@
-import { createStudioSuite } from '../../support/studio-suite.mjs';
+import { createStudioSuite } from '../../support/studio/suite.mjs';
 import { COLUMNS } from './screens-and-sizes.mjs';
 
 const { check, finish } = createStudioSuite();

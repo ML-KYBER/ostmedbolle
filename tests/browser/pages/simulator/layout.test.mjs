@@ -12,7 +12,8 @@ import {
   doStep,
 } from '../../../support/bakery/steps.mjs';
 import { quietCheck, openBakery, picture, SHOTS } from '../../../support/bakery/visit.mjs';
-import { orphans, smallTargets } from '../../../support/bakery/measure.mjs';
+import { smallTargets } from '../../../support/bakery/measure.mjs';
+import { lonelyLastWords } from '../../../support/last-line.mjs';
 import { stubGestures, waitLine } from '../../../support/bakery/baker.mjs';
 import { encodeSeed } from '../../../../site/bag/bake/seed.js';
 
@@ -186,7 +187,7 @@ const wrapSuite = async (browser, label, widths, height) => {
   for (const width of widths) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(400);
-    const found = await orphans(
+    const found = await lonelyLastWords(
       page,
       '.dialogue-tekst, .intro, .bestilling-tekst, .fase-titel, .knap, .chip',
     );
@@ -203,7 +204,7 @@ const wrapSuite = async (browser, label, widths, height) => {
     for (const width of widths) {
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(250);
-      const found = await orphans(page, '.hint, .fase-titel, .knap, .chip');
+      const found = await lonelyLastWords(page, '.hint, .fase-titel, .knap, .chip');
       check(`${label} ${width}: ${id} no orphan word`, found.length === 0, found.join(' | '));
     }
     await page.click('#naeste');
@@ -215,7 +216,7 @@ const wrapSuite = async (browser, label, widths, height) => {
   for (const width of widths) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(350);
-    const found = await orphans(
+    const found = await lonelyLastWords(
       page,
       '#panel p, #panel .knap, .efter h2, .efter p, .efter .knap, .sted-navn, .fod p, .bestilling-resultat',
     );

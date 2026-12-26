@@ -1,8 +1,8 @@
-import { check, finish, launch, open, clean, seaTools, lines } from './lib.mjs';
-import { keyboard, noDepth, strict } from './sea-access.mjs';
-import { calls } from './sea-calls.mjs';
+import { wanted } from '../../support/suite.mjs';
+import { begin, check, finish, launch, open, clean, seaTools, lines } from './common.mjs';
+import { keyboard, noDepth, strict } from './access.mjs';
+import { calls } from './calls.mjs';
 
-const NAME = process.argv.slice(2).includes('webkit') ? 'webkit' : 'chromium';
 const PHONE = [390, 844];
 const state = extra => ({
   trips: 1,
@@ -29,10 +29,8 @@ const tools = session => ({
   card: () => session.page.waitForSelector('dialog[open]'),
 });
 
-const ONLY = process.env.ONLY;
-
 const run = async (browser, name, options, plan) => {
-  if (ONLY && !name.startsWith(ONLY)) return;
+  if (!wanted(name)) return;
   const session = await open(browser, options);
   try {
     await plan(tools(session), session);
@@ -284,14 +282,17 @@ const atSea = async browser => {
   );
 };
 
-const browser = await launch(NAME);
-await Promise.all([
-  strict(browser, run),
-  captain(browser),
-  quay(browser).then(() => firstTrip(browser)),
-  atSea(browser),
-]);
-if (NAME === 'chromium') await Promise.all([keyboard(browser, run), noDepth(browser, run)]);
-await calls(browser);
-await browser.close();
+for (const engine of ['chromium', 'webkit']) {
+  begin(engine);
+  const browser = await launch(engine);
+  await Promise.all([
+    strict(browser, run),
+    captain(browser),
+    quay(browser).then(() => firstTrip(browser)),
+    atSea(browser),
+  ]);
+  if (engine === 'chromium') await Promise.all([keyboard(browser, run), noDepth(browser, run)]);
+  await calls(browser);
+  await browser.close();
+}
 finish();

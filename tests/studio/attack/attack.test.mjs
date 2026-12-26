@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { startStudio, studioBuild, portFreed } from '../../support/studio-server.mjs';
+import { startStudio, studioBuild, portFreed } from '../../support/studio/server.mjs';
 import {
   check,
   data,
   ed,
+  finish,
   memberA,
   memberB,
   memberStale,
@@ -15,8 +16,6 @@ import {
   serverLog,
   site,
   sql,
-  suite,
-  table,
 } from './common.mjs';
 import { wrongMethodAndOrigin, wrongPathAndFormat } from './wrong-method-origin-or-path.mjs';
 import {
@@ -29,10 +28,6 @@ import { changedSealedValues, forgedPublications } from './changed-data-is-notic
 import { whatLeaks } from './nothing-leaks.mjs';
 
 const build = studioBuild();
-
-const started = Date.now();
-
-const { finish } = suite;
 
 const appFolder = path.join(build, 'app');
 
@@ -90,10 +85,5 @@ try {
 }
 
 check('port: free again', await portFreed(port));
-
-if (process.env.STUDIO_ATTACK_TABLE === '1')
-  for (const [group, row] of table) console.log(`${group}: ok ${row.ok}, fail ${row.fail}`);
-
-console.log(`time ${Math.round((Date.now() - started) / 1000)} s`);
 
 finish();

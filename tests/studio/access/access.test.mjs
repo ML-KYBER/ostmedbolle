@@ -44,7 +44,7 @@ const otherServer = spawn(
     `[::1]:${otherPort}`,
     '-t',
     path.join(site, 'public'),
-    path.join(ROOT, 'tests/support/studio-router.php'),
+    path.join(ROOT, 'tests/support/studio/router.php'),
   ],
   {
     env: {

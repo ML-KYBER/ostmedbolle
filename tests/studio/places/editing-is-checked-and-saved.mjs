@@ -1,5 +1,5 @@
-import { callAsMember } from '../../support/studio-client.mjs';
-import { poll } from '../../support/studio-suite.mjs';
+import { callAsMember } from '../../support/studio/client.mjs';
+import { poll } from '../../support/studio/suite.mjs';
 import {
   byLabel,
   check,

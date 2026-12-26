@@ -1,5 +1,5 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
-import { startSignedIn } from '../../support/studio-server.mjs';
+import { startSignedIn } from '../../support/studio/server.mjs';
 import { checkPair, checkWords } from './both-windows-and-the-words.mjs';
 import { checkFlow } from './walking-through-the-scenes.mjs';
 import { checkCalm } from './calm-and-trouble.mjs';

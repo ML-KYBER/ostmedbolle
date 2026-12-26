@@ -8,7 +8,7 @@ import {
   quietCheck,
   onBothScreens,
 } from '../../../support/tower/visit.mjs';
-import { orphans, smallTargets } from '../../../support/tower/measure.mjs';
+import { loneWords, smallTargets } from '../../../support/tower/measure.mjs';
 
 const BASE = await siteAddress();
 const { check, finish } = createSuite();
@@ -71,14 +71,14 @@ const loneOnNiches = async (page, niches) => {
       window.bolletaarn.page.openCard(i);
     }, niche.index);
     lone.push(
-      ...(await orphans(page, '#k-navn, #k-by, #k-ost, #k-dato, #k-tidligere li, .links .knap')),
+      ...(await loneWords(page, '#k-navn, #k-by, #k-ost, #k-dato, #k-tidligere li, .links .knap')),
     );
     await page.evaluate(() => window.bolletaarn.page.closeCard());
     await page.evaluate(
       i => window.bolletaarn.page.plate.show(window.bolletaarn.tower.niches[i]),
       niche.index,
     );
-    lone.push(...(await orphans(page, '.plade-navn')));
+    lone.push(...(await loneWords(page, '.plade-navn')));
   }
   return lone;
 };
@@ -98,12 +98,12 @@ const everyWidth = async (page, shot, label, data) => {
         document.querySelector('#tur-navn').textContent = s.label;
         document.querySelector('#tur-tekst').textContent = s.line;
       }, stop);
-      tourLines.push(...(await orphans(page, '#tur-navn, #tur-tekst')));
+      tourLines.push(...(await loneWords(page, '#tur-navn, #tur-tekst')));
     }
     await page.evaluate(() => (document.querySelector('#tur-linje').hidden = true));
     await page.click('#forklaring-knap');
     await page.waitForTimeout(250);
-    lone.push(...(await orphans(page, '#forklaring h2, #forklaring strong, #forklaring p')));
+    lone.push(...(await loneWords(page, '#forklaring h2, #forklaring strong, #forklaring p')));
     await page.click('#forklaring-knap');
     await page.evaluate(() => window.bolletaarn.page.closeCard());
     await page.evaluate(() => window.bolletaarn.page.plate.show(null));

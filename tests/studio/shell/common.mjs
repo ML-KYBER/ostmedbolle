@@ -1,10 +1,7 @@
 import { setTimeout as pause } from 'node:timers/promises';
-import { createStudioSuite } from '../../support/studio-suite.mjs';
+import { createStudioSuite } from '../../support/studio/suite.mjs';
 
-export const { check, step: always, finish: report } = createStudioSuite();
-
-export const step = (name, fn) =>
-  process.env.STUDIO_STEP && !name.includes(process.env.STUDIO_STEP) ? null : always(name, fn);
+export const { check, step, finish: report } = createStudioSuite();
 
 export const NOW = Math.floor(Date.now() / 1000);
 

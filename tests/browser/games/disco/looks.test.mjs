@@ -7,7 +7,7 @@ import {
   contrastIn,
   freezeClock,
   turnsPerSecond,
-} from '../../../support/disco-frames.mjs';
+} from '../../../support/games/disco-frames.mjs';
 import {
   DEVICES,
   distance,
@@ -17,7 +17,7 @@ import {
   traces,
   typeBmo,
   walkTo,
-} from '../../../support/disco-page.mjs';
+} from '../../../support/games/disco-page.mjs';
 
 // The clock is stopped and the whole ten seconds are stepped through, a picture every 50 ms.
 const BASE = await siteAddress();

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { b64u, cbor } from '../../support/studio-authenticator.mjs';
+import { b64u, cbor } from '../../support/studio/authenticator.mjs';
 import { ALGS, PROD, assertion, enrolled } from './common.mjs';
 
 const assertionAttacks = [

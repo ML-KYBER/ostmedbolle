@@ -1,4 +1,4 @@
-import { poll } from '../../support/studio-suite.mjs';
+import { poll } from '../../support/studio/suite.mjs';
 import { check, editor, hoursOf, list, open, place, ready, step, undo } from './common.mjs';
 
 const shared = {};

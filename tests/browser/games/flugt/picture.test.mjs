@@ -1,8 +1,8 @@
 import { chromium, webkit, devices } from '../../../support/browsers.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
-import { crashed, openGame, recordRuns, startRun, shoot } from '../../../support/flugt-game.mjs';
-import { DESK } from '../../../support/flugt-street.mjs';
+import { crashed, openGame, recordRuns, startRun, shoot } from '../../../support/flugt/game.mjs';
+import { DESK } from '../../../support/flugt/street.mjs';
 
 const BASE = await siteAddress();
 const PLAY_SECONDS = 60;

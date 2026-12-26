@@ -10,8 +10,8 @@ import {
   checkLives,
   checkLostLife,
   outsideInk,
-} from '../../../support/stage-drawing.mjs';
-import { openArcade, quitToMenu, scene, startGame } from '../../../support/stage-page.mjs';
+} from '../../../support/games/stage-drawing.mjs';
+import { openArcade, quitToMenu, scene, startGame } from '../../../support/games/stage-page.mjs';
 
 const BASE = await siteAddress();
 const SHOTS = path.join(RESULTS, 'stage');

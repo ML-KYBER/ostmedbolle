@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { publicationMessage } from '../../support/studio-team.mjs';
+import { publicationMessage } from '../../support/studio/team.mjs';
 import { check, flipHex, iso, refused, shared } from './common.mjs';
 import { publishWith } from './a-signed-publication.mjs';
 

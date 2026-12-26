@@ -1,6 +1,6 @@
-import { setClock } from '../../support/studio-server.mjs';
-import { callAsMember } from '../../support/studio-client.mjs';
-import { poll } from '../../support/studio-suite.mjs';
+import { setClock } from '../../support/studio/server.mjs';
+import { callAsMember } from '../../support/studio/client.mjs';
+import { poll } from '../../support/studio/suite.mjs';
 import { check, edit, editor, list, open, place, ready, step, toast, undo } from './common.mjs';
 import { uncovered } from './small-things-that-hold.mjs';
 

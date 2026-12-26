@@ -1,4 +1,8 @@
 const LONGEST = 400;
+const ONLY = process.env.ONLY?.split(',');
+
+/** With `ONLY=phone,list` a suite runs only the parts whose name holds one of the words. */
+export const wanted = name => !ONLY || ONLY.some(word => name.includes(word));
 
 const explain = detail => {
   if (detail === undefined || detail === '') return '';

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { PRF_INPUT, SoftAuthenticator, b64u } from '../../support/studio-authenticator.mjs';
+import { PRF_INPUT, SoftAuthenticator, b64u } from '../../support/studio/authenticator.mjs';
 import {
   advance,
   check,

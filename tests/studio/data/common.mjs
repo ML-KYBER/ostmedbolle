@@ -2,11 +2,11 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from '../../support/paths.mjs';
-import { studioAdmin, studioBuild } from '../../support/studio-server.mjs';
-import { createStudioSuite } from '../../support/studio-suite.mjs';
+import { studioAdmin, studioBuild } from '../../support/studio/server.mjs';
+import { createStudioSuite } from '../../support/studio/suite.mjs';
 import { emptyFolder, freePort } from '../../support/server.mjs';
-import { createStudioClient } from '../../support/studio-client.mjs';
-import { createStudioSite } from '../../support/studio-site.mjs';
+import { createStudioClient } from '../../support/studio/client.mjs';
+import { createStudioSite } from '../../support/studio/site.mjs';
 
 export const { check, finish } = createStudioSuite();
 

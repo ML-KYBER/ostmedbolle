@@ -2,7 +2,7 @@ import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
 import { data } from '../../../support/tower/data.mjs';
 import { openTower, ready, quietCheck, onBothScreens } from '../../../support/tower/visit.mjs';
-import { orphans, smallTargets } from '../../../support/tower/measure.mjs';
+import { loneWords, smallTargets } from '../../../support/tower/measure.mjs';
 
 const BASE = await siteAddress();
 const { check, finish } = createSuite();
@@ -68,8 +68,8 @@ const fallbackSuite = async (browser, label, options, shot, data) => {
   await page.keyboard.press('Escape');
   check(
     label + ' fallback text has no lone word',
-    (await orphans(page, '.fald-top h2, .fald-top p, .fald-kort h3, .fald-fakta')).length === 0,
-    (await orphans(page, '.fald-top h2, .fald-top p, .fald-kort h3, .fald-fakta'))
+    (await loneWords(page, '.fald-top h2, .fald-top p, .fald-kort h3, .fald-fakta')).length === 0,
+    (await loneWords(page, '.fald-top h2, .fald-top p, .fald-kort h3, .fald-fakta'))
       .slice(0, 4)
       .join(' / '),
   );

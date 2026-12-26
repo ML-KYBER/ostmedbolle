@@ -205,7 +205,7 @@ async function bodiesAreChecked() {
   check('actions: a broken file is skipped', failure(await call('kaputt'), 404, 'mangler'));
   check('actions: a wrong shape is skipped', failure(await call('forkert'), 404, 'mangler'));
 
-  const made = php(path.join(ROOT, 'tests/support/studio-session.php'), ['--json'], {
+  const made = php(path.join(ROOT, 'tests/support/studio/session.php'), ['--json'], {
     STUDIO_TEST: '1',
     STUDIO_DATA: data,
     STUDIO_APP: path.join(site, 'app'),

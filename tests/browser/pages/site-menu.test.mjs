@@ -1,12 +1,9 @@
-import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
-import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
-const SHOTS = path.join(RESULTS, 'site-menu');
 
 const PAGES = [
   ['boersen', '/boersen/', 'Bollebørsen', '.tavle, #tavle'],
@@ -31,7 +28,6 @@ const EXPECTED = [
 ];
 
 const { check, finish } = createSuite();
-const shot = process.env.SHOTS === '1';
 
 const openPage = async (browser, options, slug, route) => {
   const { context, page, troubles, violations } = await openVisitor(browser, BASE, {
@@ -199,7 +195,6 @@ const run = async (engine, browserType, options, label) => {
     const { context, page, troubles, violations } = await openPage(browser, options, slug, route);
     await theButton(page, tag, slug);
     await theCard(page, tag, { slug, route, name });
-    if (shot) await page.screenshot({ path: path.join(SHOTS, `${slug}-${label}.png`) });
     await closingAndKeys(page, tag);
     check(tag + ' 0 policy violations', (await violations()).length === 0);
     const realErrors = troubles.filter(text => !text.startsWith('Transition was aborted'));

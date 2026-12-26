@@ -1,11 +1,12 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
+import { until } from '../../support/comes-true.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { filmOver } from '../../support/street-walk.mjs';
-import { createSuite } from '../../support/suite.mjs';
+import { filmOver } from '../../support/town/walk.mjs';
+import { lonelyLastWords } from '../../support/last-line.mjs';
+import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
-const ONLY = process.argv[3] || '';
 
 const FIRST = 'Ost bliver til hatte i Kiosken.';
 const ENOUGH = 'Du har ost nok til en festhat i Kiosken.';
@@ -13,15 +14,6 @@ const HELLO = 'Goddag. Alt er håndsyet. Og spiseligt.';
 const KING = 'Deres Majestæt.';
 
 const { check, begin, finish } = createSuite();
-const until = async (page, test, arg, limit = 12000) => {
-  const end = Date.now() + limit;
-  for (;;) {
-    const value = await page.evaluate(test, arg).catch(() => null);
-    if (value) return value;
-    if (Date.now() > end) return null;
-    await page.waitForTimeout(50);
-  }
-};
 
 /** Writes down what the hatter and the line at the bottom say, and how much cheese rains. */
 const listen = () => {
@@ -118,24 +110,6 @@ const walk = async (page, selector) => {
     selector,
   );
 };
-const loneWords = (page, selector) =>
-  page.evaluate(selector => {
-    const bad = [];
-    for (const el of document.querySelectorAll(selector)) {
-      const node = el.firstChild;
-      if (!node || node.nodeType !== 3) continue;
-      const tops = [...node.textContent.matchAll(/\S+/g)].map(m => {
-        const range = document.createRange();
-        range.setStart(node, m.index);
-        range.setEnd(node, m.index + m[0].length);
-        return Math.round(range.getBoundingClientRect().top);
-      });
-      const lines = [...new Set(tops)];
-      if (lines.length > 1 && tops.filter(top => top === lines.at(-1)).length === 1)
-        bad.push(el.textContent);
-    }
-    return bad;
-  }, selector);
 const clean = async (page, tag) =>
   check(
     `${tag}: no errors or csp`,
@@ -155,7 +129,7 @@ const firstVisit = async (browser, options, tag, { phone = false, calm = false }
   check('nothing is said before the first cheese', (await said(page)).length === 0);
   await cheese(page, 1);
   check('the first cheese says what it is for', await hears(page, FIRST), await said(page));
-  check('no word alone in the first line', !(await loneWords(page, '.by-fest')).length);
+  check('no word alone in the first line', !(await lonelyLastWords(page, '.by-fest')).length);
   await quiet(page);
   for (let n = 0; n < 8; n++) await cheese(page, 1);
   await page.waitForTimeout(500);
@@ -232,7 +206,7 @@ const firstVisit = async (browser, options, tag, { phone = false, calm = false }
     bubble.clear && bubble.walker,
     bubble,
   );
-  check('no word alone in his bubble', !(await loneWords(page, '.hattemager-boble')).length);
+  check('no word alone in his bubble', !(await lonelyLastWords(page, '.hattemager-boble')).length);
   await press('.h-kiosk');
   await page.waitForSelector('#kiosk:not([hidden])');
   await filmOver(page);
@@ -255,7 +229,10 @@ const firstVisit = async (browser, options, tag, { phone = false, calm = false }
     await hears(page, 'Næste hat: Bagerhue. Du mangler 38 oste.'),
     await said(page),
   );
-  check('no word alone in the next line', !(await loneWords(page, '.by-fest, .by-naeste')).length);
+  check(
+    'no word alone in the next line',
+    !(await lonelyLastWords(page, '.by-fest, .by-naeste')).length,
+  );
   check(
     'the Bollenaut wears it',
     (await page.locator('.bollenaut .krop .hat').getAttribute('href')).endsWith('#hat-fest'),
@@ -269,7 +246,7 @@ const firstVisit = async (browser, options, tag, { phone = false, calm = false }
     ),
     await said(page),
   );
-  check('no word alone in the proverb', !(await loneWords(page, '.hattemager-boble')).length);
+  check('no word alone in the proverb', !(await lonelyLastWords(page, '.hattemager-boble')).length);
   await walk(page, '.h-horoskop');
   await walk(page, '.h-kiosk');
   await page.waitForTimeout(1500);
@@ -343,7 +320,10 @@ const crown = async (browser, options, tag) => {
   await until(page, () => localStorage.getItem('bmo-hat') === 'krone');
   await page.click('#kiosk .shut');
   check('the crown on: he bows', await hears(page, KING), await said(page));
-  check('his greeting stays on one line', !(await loneWords(page, '.hattemager-boble')).length);
+  check(
+    'his greeting stays on one line',
+    !(await lonelyLastWords(page, '.hattemager-boble')).length,
+  );
   check(
     'and the chip leads on to the cheapest hat left',
     await hears(page, 'Næste hat: Festhat. Du har ost nok.'),
@@ -449,7 +429,7 @@ const jobs = [
   ['linjer', async () => enough(await engine(webkit), devices['iPhone 13'], 'iPhone')],
 ];
 for (const [name, run] of jobs) {
-  if (ONLY && !name.includes(ONLY)) continue;
+  if (!wanted(name)) continue;
   try {
     await run();
   } catch (error) {

@@ -1,6 +1,6 @@
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
-import { onGalaxyScreens, openGalaxy, ready } from '../../../support/galaxy.mjs';
+import { onGalaxyScreens, openGalaxy, ready } from '../../../support/galaxy/visit.mjs';
 
 const BASE = await siteAddress();
 const { check, finish } = createSuite();

@@ -1,5 +1,5 @@
 import { chromium, webkit } from '../../support/browsers.mjs';
-import { faultsOf, openMap } from '../../support/map-visitor.mjs';
+import { faultsOf, openMap } from '../../support/map/visit.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import { steder } from '../../../site/kort/steder.js';

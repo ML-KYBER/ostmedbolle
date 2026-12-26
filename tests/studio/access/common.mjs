@@ -2,9 +2,9 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { startStudio, studioCopy } from '../../support/studio-server.mjs';
-import { createStudioSuite } from '../../support/studio-suite.mjs';
-import { createStudioClient } from '../../support/studio-client.mjs';
+import { startStudio, studioCopy } from '../../support/studio/server.mjs';
+import { createStudioSuite } from '../../support/studio/suite.mjs';
+import { createStudioClient } from '../../support/studio/client.mjs';
 
 export const { check, finish, failures } = createStudioSuite();
 

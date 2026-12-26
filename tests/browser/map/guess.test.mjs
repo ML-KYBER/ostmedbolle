@@ -6,7 +6,7 @@ import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import * as logic from '../../../site/kort/js/guess/guess-logic.js';
 import { steder } from '../../../site/kort/steder.js';
-import { fakeSharing, gotoMap } from '../../support/map-page.mjs';
+import { fakeSharing, gotoMap } from '../../support/map/page.mjs';
 
 const BASE = await siteAddress();
 const SHOTS = path.join(RESULTS, 'guess');

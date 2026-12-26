@@ -8,8 +8,8 @@ import * as flugt from '../../site/assets/js/games/sim/flugt.js';
 import * as ost from '../../site/assets/js/games/sim/ost.js';
 import * as slange from '../../site/assets/js/games/sim/slange.js';
 import * as vende from '../../site/assets/js/games/sim/vende.js';
-import { createBot } from '../support/flugt-bot.mjs';
-import { fingerprint, play } from '../support/game-bots.mjs';
+import { createBot } from '../support/flugt/bot.mjs';
+import { fingerprint, play } from '../support/games/bots.mjs';
 import { createSuite } from '../support/suite.mjs';
 
 const GAMES = { fang, slange, ost, vende, brud, flugt };

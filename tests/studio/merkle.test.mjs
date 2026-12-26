@@ -2,8 +2,8 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { studioBuild } from '../support/studio-server.mjs';
-import { createStudioSuite } from '../support/studio-suite.mjs';
+import { studioBuild } from '../support/studio/server.mjs';
+import { createStudioSuite } from '../support/studio/suite.mjs';
 
 const { check, finish } = createStudioSuite();
 

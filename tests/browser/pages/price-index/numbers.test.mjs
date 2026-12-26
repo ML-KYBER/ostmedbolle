@@ -16,7 +16,7 @@ import {
   visits,
   whole,
 } from '../../../support/price-index/expected.mjs';
-import { openIndex, orphansIn, settled, sidewaysIn } from '../../../support/price-index/page.mjs';
+import { openIndex, loneWordsIn, settled, sidewaysIn } from '../../../support/price-index/page.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
 
@@ -185,8 +185,8 @@ const tableAndCharts = (tag, seen) => {
 };
 
 const wordsAndWidths = async (page, tag) => {
-  const closedOrphans = await orphansIn(page);
-  check(`${tag}: no word alone on a line`, !closedOrphans.length, closedOrphans.join(' // '));
+  const closedWords = await loneWordsIn(page);
+  check(`${tag}: no word alone on a line`, !closedWords.length, closedWords.join(' // '));
 
   await page.evaluate(() =>
     document.querySelectorAll('main details').forEach(d => (d.open = true)),
@@ -211,11 +211,11 @@ const wordsAndWidths = async (page, tag) => {
     math.every(m => m.w > 60 && m.h > 12 && m.stacked),
     JSON.stringify(math.filter(m => !(m.w > 60 && m.h > 12 && m.stacked))),
   );
-  const openOrphans = await orphansIn(page);
+  const openWords = await loneWordsIn(page);
   check(
     `${tag}: no word alone on a line with everything open`,
-    !openOrphans.length,
-    openOrphans.join(' // '),
+    !openWords.length,
+    openWords.join(' // '),
   );
   const sideways = await sidewaysIn(page);
   check(

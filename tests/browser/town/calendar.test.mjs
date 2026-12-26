@@ -2,8 +2,8 @@ import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { walkTo } from '../../support/street-walk.mjs';
-import { createSuite } from '../../support/suite.mjs';
+import { walkTo } from '../../support/town/walk.mjs';
+import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
@@ -247,14 +247,12 @@ const everyStop = async (page, stops) => {
 // The stop whose picture shows the most of each day.
 const PICTURED_AT = { fastelavn: 5, paaske: 0, nytaar: 5 };
 
-const days = (process.env.KAL_DAYS || 'nytaar,fastelavn,paaske,sankthans').split(',');
+const days = ['nytaar', 'fastelavn', 'paaske', 'sankthans'];
 const rigs = [
   ['chromium 1440', chromium, { viewport: { width: 1440, height: 900 } }, 'desk'],
   ['webkit iPhone', webkit, devices['iPhone 13'], 'iphone'],
 ];
-for (const [label, engine, options, suffix] of rigs.filter(
-  rig => !process.env.KAL_RIG || rig[3] === process.env.KAL_RIG,
-)) {
+for (const [label, engine, options, suffix] of rigs.filter(([label]) => wanted(label))) {
   const browser = await engine.launch();
   {
     const { context, page } = await open(browser, options, { query: '?dag=foo' });

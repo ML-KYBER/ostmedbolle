@@ -119,7 +119,7 @@ async function everyChangedLineIsFound() {
       /allerede/.test(anchorAgain.stdout),
     anchorMade.stdout + anchorMade.stderr + anchorAgain.stdout,
   );
-  php(path.join(ROOT, 'tests/support/studio-session.php'), [], {
+  php(path.join(ROOT, 'tests/support/studio/session.php'), [], {
     STUDIO_TEST: '1',
     STUDIO_DATA: shared.anchored,
     STUDIO_APP: path.join(site, 'app'),

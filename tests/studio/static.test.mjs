@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium, webkit } from '../support/browsers.mjs';
-import { startStudio, studioBuild } from '../support/studio-server.mjs';
-import { createStudioSuite } from '../support/studio-suite.mjs';
+import { startStudio, studioBuild } from '../support/studio/server.mjs';
+import { createStudioSuite } from '../support/studio/suite.mjs';
 
 const { check, finish } = createStudioSuite();
 

@@ -1,9 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { answerAsMember } from '../../support/studio-client.mjs';
+import { answerAsMember } from '../../support/studio/client.mjs';
 import { columnsCheck } from './the-card-fits.mjs';
-import { check, downloadOf, eventually } from './common.mjs';
-import { objectUrlsClean } from './making-and-sharing-the-card.mjs';
+import { check, downloadOf, eventually, objectUrlsClean } from './common.mjs';
 
 export async function exportSuite(label, page, server) {
   await page.goto('about:blank');

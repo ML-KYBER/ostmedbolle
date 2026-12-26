@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import { chromium, webkit } from '../../support/browsers.mjs';
 import { freePort } from '../../support/server.mjs';
-import { createStudioClient } from '../../support/studio-client.mjs';
-import { createStudioSite } from '../../support/studio-site.mjs';
+import { createStudioClient } from '../../support/studio/client.mjs';
+import { createStudioSite } from '../../support/studio/site.mjs';
 import { check, finish, shared } from './common.mjs';
 import { apiKeepsCount, apiPublishes, apiSetsUp } from './a-signed-publication.mjs';
 import { commandLineCatchesTampering } from './the-command-line-catches-changes.mjs';

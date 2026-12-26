@@ -1,5 +1,5 @@
-import { callAsMember } from '../../support/studio-client.mjs';
-import { poll } from '../../support/studio-suite.mjs';
+import { callAsMember } from '../../support/studio/client.mjs';
+import { poll } from '../../support/studio/suite.mjs';
 import { check, editor, open, place, ready, step, undo } from './common.mjs';
 
 export async function visitsSuite(engine, server, page, id) {

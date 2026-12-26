@@ -1,10 +1,9 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { createSuite } from '../../support/suite.mjs';
+import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
-const ONLY = process.argv[3] || '';
 const AT_ONCE = 3;
 const MOST_STOPS = 60;
 const LEAST_OPACITY = 0.3;
@@ -225,7 +224,7 @@ await Promise.all(
         ...PAGES.map(path => [path, pageSuite, path]),
         ...Object.entries(LOADING).map(entry => [`${entry[0]} loading`, loadingSuite, entry]),
         ['/kort/ credit', creditSuite],
-      ].filter(([label]) => `${name} ${label}`.includes(ONLY));
+      ].filter(([label]) => wanted(`${name} ${label}`));
     await Promise.all(
       Array.from({ length: AT_ONCE }, async () => {
         while (jobs.length) {

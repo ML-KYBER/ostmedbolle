@@ -7,7 +7,7 @@ import { signInCases } from './what-a-sign-in-must-prove.mjs';
 import { cborCases } from './bytes-that-are-not-cbor.mjs';
 import { librarySourceCases } from './the-library-does-nothing-else.mjs';
 
-const runner = join(ROOT, 'tests/support/studio-webauthn-run.php');
+const runner = join(ROOT, 'tests/support/studio/webauthn-run.php');
 
 function judge(verdict) {
   const expected = expectations.get(verdict.name);

@@ -144,7 +144,7 @@ export async function postQuantumBoxes() {
       ),
     help.stdout,
   );
-  const refused = php(path.join(ROOT, 'tests/support/studio-session.php'), [], {
+  const refused = php(path.join(ROOT, 'tests/support/studio/session.php'), [], {
     STUDIO_TEST: '',
     STUDIO_DATA: data,
   });

@@ -12,7 +12,7 @@ const SHOTS = path.join(RESULTS, 'exchange');
 const { check, finish } = createSuite();
 
 const HEADINGS = 'h1, h2, h3, .knap, .status-tekst';
-const orphans = page => lonelyLastWords(page, HEADINGS);
+const lonelyWords = page => lonelyLastWords(page, HEADINGS);
 
 const open = async (browser, device, ratings) => {
   const visitor = await openVisitor(browser, BASE, { device });
@@ -33,28 +33,17 @@ const load = async page => {
   await page.waitForTimeout(600);
 };
 
-const orphanedStatus = async page => {
-  return page.evaluate(async () => {
-    const { statusText } = await import('/boersen/status.js');
-    const target = document.querySelector('.status-tekst');
-    const found = [];
-    for (const n of [0, 1, 2, 9, 17, 107]) {
-      target.textContent = statusText(n);
-      const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
-      const tops = new Map();
-      for (let t = walker.nextNode(); t; t = walker.nextNode())
-        for (const m of t.data.matchAll(/\S+/g)) {
-          const range = document.createRange();
-          range.setStart(t, m.index);
-          range.setEnd(t, m.index + m[0].length);
-          const key = Math.round(range.getClientRects()[0].top / 6);
-          tops.set(key, (tops.get(key) ?? 0) + 1);
-        }
-      const counts = [...tops.entries()].sort((a, b) => a[0] - b[0]).map(e => e[1]);
-      if (counts.length > 1 && counts.at(-1) === 1) found.push(n);
-    }
-    return found;
-  });
+/** The numbers of open places for which the sentence above the board ends in one word alone. */
+const lonelyStatus = async page => {
+  const found = [];
+  for (const open of [0, 1, 2, 9, 17, 107]) {
+    await page.evaluate(async n => {
+      const { statusText } = await import('/boersen/status.js');
+      document.querySelector('.status-tekst').textContent = statusText(n);
+    }, open);
+    if ((await lonelyLastWords(page, '.status-tekst')).length) found.push(open);
+  }
+  return found;
 };
 
 const theCurves = async (page, label) => {
@@ -164,7 +153,7 @@ const fitsItsWidth = async (page, label, phone) => {
     label + ' no sideways scroll',
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
   );
-  const bad = await orphans(page);
+  const bad = await lonelyWords(page);
   check(label + ' no word alone on a line', bad.length === 0, bad.join('|'));
 
   if (phone) {
@@ -175,9 +164,9 @@ const fitsItsWidth = async (page, label, phone) => {
         `${label} ${width} no sideways scroll`,
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
       );
-      const narrow = await orphans(page);
+      const narrow = await lonelyWords(page);
       check(`${label} ${width} no word alone on a line`, narrow.length === 0, narrow.join('|'));
-      const variants = await orphanedStatus(page);
+      const variants = await lonelyStatus(page);
       check(
         `${label} ${width} status sentence: no orphan in any variant`,
         variants.length === 0,
@@ -189,7 +178,7 @@ const fitsItsWidth = async (page, label, phone) => {
     for (const width of [768]) {
       await page.setViewportSize({ width, height: 900 });
       await page.waitForTimeout(300);
-      const mid = await orphans(page);
+      const mid = await lonelyWords(page);
       check(`${label} ${width} no word alone on a line`, mid.length === 0, mid.join('|'));
     }
   }

@@ -1,4 +1,4 @@
-import { startSignedIn } from '../../support/studio-server.mjs';
+import { startSignedIn } from '../../support/studio/server.mjs';
 import { check, finish, shared } from './common.mjs';
 import { firstSteps, lastSteps, seedAndOpen } from './writing-a-review.mjs';
 import { newPlace, startFromAPlace } from './from-a-place-or-a-new-one.mjs';

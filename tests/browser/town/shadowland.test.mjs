@@ -2,8 +2,8 @@ import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { currentStop, welcomeOver } from '../../support/street-walk.mjs';
-import { createSuite } from '../../support/suite.mjs';
+import { currentStop, welcomeOver } from '../../support/town/walk.mjs';
+import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
@@ -327,9 +327,8 @@ const run = async (browser, label, options, { dark = false, calm = false, phone 
 
 const chrome = await chromium.launch();
 const safari = await webkit.launch();
-const only = (process.env.SKYGGE_ONLY || '').split(',').filter(Boolean);
 const pick = (browser, label, options, setup) =>
-  !only.length || only.includes(label) ? run(browser, label, options, setup) : null;
+  wanted(label) ? run(browser, label, options, setup) : null;
 await pick(chrome, 'desk 1440', { viewport: { width: 1440, height: 900 } });
 await pick(
   chrome,

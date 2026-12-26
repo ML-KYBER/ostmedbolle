@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import http from 'node:http';
 import https from 'node:https';
-import { startStudio } from '../support/studio-server.mjs';
-import { createStudioSuite } from '../support/studio-suite.mjs';
+import { startStudio } from '../support/studio/server.mjs';
+import { createStudioSuite } from '../support/studio/suite.mjs';
 
 const { check, finish } = createStudioSuite();
 
@@ -226,7 +226,7 @@ async function run(base) {
   }
 }
 
-const argument = process.argv[2] || process.env.STUDIO_BASE;
+const argument = process.argv[2];
 let server = null;
 let base = argument;
 try {

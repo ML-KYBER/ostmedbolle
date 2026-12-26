@@ -1,5 +1,5 @@
 import { chromium, webkit } from '../../support/browsers.mjs';
-import { startSignedIn } from '../../support/studio-server.mjs';
+import { startSignedIn } from '../../support/studio/server.mjs';
 import { report, shared, step } from './common.mjs';
 import { signingIn, theChecksLoad } from './signing-in-and-home.mjs';
 import { publishingNow } from './publishing-from-the-shell.mjs';

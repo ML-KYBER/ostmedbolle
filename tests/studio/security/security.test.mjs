@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import { chromium } from '../../support/browsers.mjs';
 import { freePort } from '../../support/server.mjs';
-import { createStudioClient } from '../../support/studio-client.mjs';
-import { createStudioSite } from '../../support/studio-site.mjs';
+import { createStudioClient } from '../../support/studio/client.mjs';
+import { createStudioSite } from '../../support/studio/site.mjs';
 import { check, finish, shared } from './common.mjs';
 import { apiAsksWho, apiStaysGreen, apiTurnsGreen } from './the-checks-answer.mjs';
 import { apiShowsTheLog, apiTellsNoSecrets } from './nothing-secret-in-the-answers.mjs';

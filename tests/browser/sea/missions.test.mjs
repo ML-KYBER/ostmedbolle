@@ -1,7 +1,7 @@
-import { check, finish, launch, open, clean, seaTools, lines } from './lib.mjs';
+import { wanted } from '../../support/suite.mjs';
+import { check, finish, launch, open, clean, seaTools, lines } from './common.mjs';
 import { sea, land } from './missions-parts.mjs';
 
-const ONLY = process.argv.slice(2).find(value => !value.startsWith('http'));
 const store = (done, extra = {}) => ({
   'bmo-hav': {
     trips: 1,
@@ -13,26 +13,17 @@ const store = (done, extra = {}) => ({
 });
 
 const session = async (browser, name, done, plan) => {
-  if (ONLY && !name.startsWith(ONLY)) return;
-  const started = Date.now(),
-    visit = await open(browser, { size: [1024, 700], store: store(done) }),
+  if (!wanted(name)) return;
+  const visit = await open(browser, { size: [1024, 700], store: store(done) }),
     tools = { ...seaTools(visit.page), page: visit.page, check, name, words: lines };
   try {
     await tools.cast();
     await plan(tools);
     await clean(name, visit);
   } catch (error) {
-    check(
-      `${name}: ran to the end`,
-      false,
-      error.message
-        .split('\n')
-        .slice(0, process.env.TIDER ? 30 : 1)
-        .join(' / '),
-    );
+    check(`${name}: ran to the end`, false, error.message.split('\n')[0]);
   }
   await visit.context.close();
-  if (process.env.TIDER) console.log(name, (Date.now() - started) / 1000, 's');
 };
 
 const browser = await launch();

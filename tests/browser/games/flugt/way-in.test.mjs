@@ -12,7 +12,7 @@ import {
   ranIn,
   settle,
   where,
-} from '../../../support/flugt-street.mjs';
+} from '../../../support/flugt/street.mjs';
 
 const BASE = await siteAddress();
 const { check, begin, finish } = createSuite();

@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { startStudio, studioCopy } from '../../support/studio-server.mjs';
+import { startStudio, studioCopy } from '../../support/studio/server.mjs';
 import { setTimeout as pause } from 'node:timers/promises';
-import { createStudioClient } from '../../support/studio-client.mjs';
-import { createStudioSite } from '../../support/studio-site.mjs';
+import { createStudioClient } from '../../support/studio/client.mjs';
+import { createStudioSite } from '../../support/studio/site.mjs';
 import { RESUME_ACTIONS, check, importPlaces } from './common.mjs';
 
 const begin = page =>

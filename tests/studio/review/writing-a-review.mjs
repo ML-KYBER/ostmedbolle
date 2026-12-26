@@ -1,6 +1,6 @@
 import { chromium } from '../../support/browsers.mjs';
-import { importPlaces } from '../../support/studio-server.mjs';
-import { callAsMember } from '../../support/studio-client.mjs';
+import { importPlaces } from '../../support/studio/server.mjs';
+import { callAsMember } from '../../support/studio/client.mjs';
 import { bmoScore, kitScore, today } from '../../../studio/public/assets/js/review/score-rule.js';
 import {
   check,

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { b64u } from '../../support/studio-authenticator.mjs';
+import { b64u } from '../../support/studio/authenticator.mjs';
 import {
   check,
   failure,

@@ -1,5 +1,5 @@
-import { studioBuild } from '../../support/studio-server.mjs';
-import { createStudioSuite } from '../../support/studio-suite.mjs';
+import { studioBuild } from '../../support/studio/server.mjs';
+import { createStudioSuite } from '../../support/studio/suite.mjs';
 
 export const { check, step, finish } = createStudioSuite();
 

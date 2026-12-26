@@ -3,8 +3,8 @@
 import { PIECE_LIST } from '../../site/assets/js/games/sim/flugt-pieces.js';
 import { speedAt } from '../../site/assets/js/games/sim/flugt-world.js';
 import * as sim from '../../site/assets/js/games/sim/flugt.js';
-import { createCasualBot } from '../support/flugt-bot.mjs';
-import { runTrials, seedOf, survivable } from '../support/flugt-trials.mjs';
+import { createCasualBot } from '../support/flugt/bot.mjs';
+import { runTrials, seedOf, survivable } from '../support/flugt/trials.mjs';
 import { createSuite } from '../support/suite.mjs';
 
 const { check, begin, finish } = createSuite();

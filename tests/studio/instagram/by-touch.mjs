@@ -6,6 +6,7 @@ import {
   eventually,
   expectedCaption,
   isBlue,
+  objectUrlsClean,
   openCard,
   openContext,
   pickPhoto,
@@ -16,7 +17,6 @@ import { heightsCheck } from './the-card-fits.mjs';
 import {
   networkClean,
   noExtraRequests,
-  objectUrlsClean,
   outputs,
   shareAndCopy,
 } from './making-and-sharing-the-card.mjs';

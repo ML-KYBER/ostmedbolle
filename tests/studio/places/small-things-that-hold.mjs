@@ -1,5 +1,5 @@
-import { callAsMember } from '../../support/studio-client.mjs';
-import { poll } from '../../support/studio-suite.mjs';
+import { callAsMember } from '../../support/studio/client.mjs';
+import { poll } from '../../support/studio/suite.mjs';
 import { check, editor, list, newPage, open, place, ready, step, toast, undo } from './common.mjs';
 
 export const uncovered = (view, selector) =>

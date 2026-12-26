@@ -1,7 +1,7 @@
 import { createRandom, createRecorder, replay } from '../../site/assets/js/games/sim/core.js';
 import * as sim from '../../site/assets/js/games/sim/flugt.js';
-import { createBot, createCasualBot } from '../support/flugt-bot.mjs';
-import { drive, seedOf } from '../support/flugt-trials.mjs';
+import { createBot, createCasualBot } from '../support/flugt/bot.mjs';
+import { drive, seedOf } from '../support/flugt/trials.mjs';
 import { createSuite } from '../support/suite.mjs';
 
 const { check, begin, finish } = createSuite();

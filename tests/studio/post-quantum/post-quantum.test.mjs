@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { ROOT } from '../../support/paths.mjs';
-import { startStudio, studioCopy, studioEnv } from '../../support/studio-server.mjs';
+import { startStudio, studioCopy, studioEnv } from '../../support/studio/server.mjs';
 import { checkImportMap, checkVendorCopy } from './the-libraries-are-pinned.mjs';
 import {
   checkAgreement,
@@ -24,7 +24,7 @@ async function startServer() {
     site,
     env,
     mint: () =>
-      JSON.parse(php([path.join(ROOT, 'tests/support/studio-session.php'), 'Test A', '--json'])),
+      JSON.parse(php([path.join(ROOT, 'tests/support/studio/session.php'), 'Test A', '--json'])),
     again: (member, passkey) =>
       php([
         '-r',

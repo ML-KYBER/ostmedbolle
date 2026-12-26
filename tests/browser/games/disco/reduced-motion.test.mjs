@@ -12,7 +12,7 @@ import {
   traces,
   typeBmo,
   walkTo,
-} from '../../../support/disco-page.mjs';
+} from '../../../support/games/disco-page.mjs';
 
 const BASE = await siteAddress();
 const { check, begin, finish } = createSuite();

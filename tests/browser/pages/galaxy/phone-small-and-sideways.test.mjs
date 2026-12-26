@@ -16,7 +16,7 @@ import {
   labelCheck,
   lastLineWords,
   loopStops,
-} from '../../../support/galaxy.mjs';
+} from '../../../support/galaxy/visit.mjs';
 
 const BASE = await siteAddress();
 const { check, finish } = createSuite();

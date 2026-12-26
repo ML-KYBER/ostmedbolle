@@ -1,14 +1,12 @@
 import { siteAddress } from '../../../support/server.mjs';
-import { createSuite } from '../../../support/suite.mjs';
+import { createSuite, wanted } from '../../../support/suite.mjs';
 import { contrast } from '../../../support/section-pages/contrast.mjs';
 import { measure } from '../../../support/section-pages/measure.mjs';
 import { SECTION, SIMULATOR, SIZES, loadPage } from '../../../support/section-pages/pages.mjs';
 
 const BASE = await siteAddress();
 const { check, finish } = createSuite();
-const sizes = SIZES.filter(
-  ([name]) => !process.env.ONLY || process.env.ONLY.split(',').includes(name),
-);
+const sizes = SIZES.filter(([name]) => wanted(name));
 
 const sampleContrast = async (label, name, page) => {
   for (const sel of ['.hero .kicker', '.hero h1', '.hero .lead']) {

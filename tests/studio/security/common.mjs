@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { webkit } from '../../support/browsers.mjs';
 import { ROOT } from '../../support/paths.mjs';
-import { startStudio } from '../../support/studio-server.mjs';
-import { createStudioSuite } from '../../support/studio-suite.mjs';
-import { publicationMessage, rootHex } from '../../support/studio-team.mjs';
+import { startStudio } from '../../support/studio/server.mjs';
+import { createStudioSuite } from '../../support/studio/suite.mjs';
+import { publicationMessage, rootHex } from '../../support/studio/team.mjs';
 
 export const { check, finish } = createStudioSuite();
 

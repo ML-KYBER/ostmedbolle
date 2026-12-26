@@ -1,7 +1,8 @@
 import { chromium, webkit } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
-import * as sun from '../../support/sun-page.mjs';
+import { until } from '../../support/comes-true.mjs';
+import * as sun from '../../support/map/sun-page.mjs';
 
 const address = await siteAddress();
 const AFTERNOON = new Date('2026-12-20T13:30:00+01:00');
@@ -221,7 +222,7 @@ const labels = async (label, launch) => {
   const browser = await launch(),
     page = await newPage(browser, DESKTOP, AFTERNOON),
     shows = (selector, opacity) =>
-      sun.until(
+      until(
         page,
         ([selector, opacity]) =>
           getComputedStyle(document.querySelector(selector), '::after').opacity === opacity,

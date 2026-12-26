@@ -9,7 +9,7 @@ import {
   openSaver,
   read,
   waitForGame,
-} from '../../../support/cheese-page.mjs';
+} from '../../../support/games/cheese-page.mjs';
 
 const BASE = await siteAddress();
 const { check, begin, finish } = createSuite();

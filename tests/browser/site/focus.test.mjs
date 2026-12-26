@@ -1,10 +1,10 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { filmOver } from '../../support/house-film.mjs';
+import { filmOver } from '../../support/town/house-film.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { createSuite } from '../../support/suite.mjs';
+import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
-import { press, walkToStop } from '../../support/street-stops.mjs';
+import { press, walkToStop } from '../../support/town/stops.mjs';
 
 const BASE = await siteAddress();
 
@@ -208,17 +208,16 @@ const games = async (browser, options, tag, phone) => {
   await context.close();
 };
 
-const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
-const wanted = runs => runs.filter(run => !only || only.includes(run.name));
+const chosen = runs => runs.filter(run => wanted(run.name));
 
 const phone = { ...devices['iPhone 13'] };
 const desktop = { viewport: { width: 1440, height: 900 } };
 const chrome = await chromium.launch();
-for (const run of wanted([holger, placesChip, newsletter, pirate, games, walking, sideMenu]))
+for (const run of chosen([holger, placesChip, newsletter, pirate, games, walking, sideMenu]))
   await run(chrome, desktop, 'chromium 1440', false);
 await chrome.close();
 const safari = await webkit.launch();
-for (const run of wanted([holger, placesChip, newsletter, pirate, games, sideMenu])) {
+for (const run of chosen([holger, placesChip, newsletter, pirate, games, sideMenu])) {
   await run(safari, desktop, 'webkit 1440', false);
   await run(safari, phone, 'webkit iphone', true);
 }

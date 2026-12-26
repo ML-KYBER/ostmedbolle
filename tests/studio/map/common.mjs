@@ -1,4 +1,4 @@
-import { createStudioSuite, poll } from '../../support/studio-suite.mjs';
+import { createStudioSuite, poll } from '../../support/studio/suite.mjs';
 
 export const { check, step, finish } = createStudioSuite();
 
