@@ -58,7 +58,7 @@ function retire_keys(int $current): array
 {
     $dir = keys_dir() . '/udgaaet';
     if (!is_dir($dir) && !mkdir($dir, 0700) && !is_dir($dir)) {
-        throw new RuntimeException('noegle');
+        throw new RuntimeException('the folder for retired keys cannot be made');
     }
     chmod($dir, 0700);
     $moved = [];
@@ -72,7 +72,7 @@ function retire_keys(int $current): array
             $target .= '.' . bin2hex(random_bytes(4));
         }
         if (!rename(keys_dir() . '/' . $name, $target)) {
-            throw new RuntimeException('noegle');
+            throw new RuntimeException($name . ' cannot be moved to the retired keys');
         }
         $moved[] = $name;
     }
@@ -96,7 +96,7 @@ function rotate_master_key(): array
         }
         $new = max($old, key_newest()) + 1;
         if ($new > 255) {
-            throw new RuntimeException('noegle');
+            throw new RuntimeException('the master key has used all of its 255 versions');
         }
         $final = keys_dir() . '/master-' . $new . '.key';
         $pending = $final . '.ny';
@@ -111,7 +111,7 @@ function rotate_master_key(): array
                 $count = reseal_with($old, $new, $key);
                 rotation_step('resealed');
                 if (!rename($pending, $final)) {
-                    throw new RuntimeException('noegle');
+                    throw new RuntimeException('the new key file cannot get its real name');
                 }
                 rotation_step('renamed');
                 return $count;

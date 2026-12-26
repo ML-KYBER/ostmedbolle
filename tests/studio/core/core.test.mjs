@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { check, finish, server, site } from './common.mjs';
 import { httpIsStrict, theSetupAndSchema } from './setup-and-http.mjs';
+import { faultsAreLogged } from './faults.mjs';
 import { sessionsAreSealed } from './sessions.mjs';
 import { keysRotate, sealingAndLookups, theLogbookIsAChain } from './sealing-and-the-logbook.mjs';
 import { postQuantumBoxes } from './post-quantum-boxes.mjs';
@@ -32,6 +33,7 @@ fs.writeFileSync(
 try {
   await theSetupAndSchema();
   await httpIsStrict();
+  await faultsAreLogged();
   await sessionsAreSealed();
   await sealingAndLookups();
   await theLogbookIsAChain();

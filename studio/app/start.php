@@ -158,19 +158,15 @@ function handle_request(): never
 
 function server_error(Throwable $error): never
 {
-    if (is_test()) {
-        error_log(
-            'studio: ' .
-                get_class($error) .
-                ': ' .
-                $error->getMessage() .
-                ' (' .
-                basename($error->getFile()) .
-                ':' .
-                $error->getLine() .
-                ')',
-        );
-    }
+    error_log(
+        sprintf(
+            'studio: %s: %s (%s:%d)',
+            get_class($error),
+            $error->getMessage(),
+            basename($error->getFile()),
+            $error->getLine(),
+        ),
+    );
     fail(500, 'server');
 }
 

@@ -22,7 +22,7 @@ function read_master_keys(): array
         }
         $hex = trim((string) file_get_contents(keys_dir() . '/' . $name));
         if (!preg_match('/^[0-9a-f]{64}$/D', $hex)) {
-            throw new RuntimeException('noegle');
+            throw new RuntimeException('the key file ' . $name . ' does not hold 64 hex digits');
         }
         $keys[$version] = sodium_hex2bin($hex);
     }
@@ -34,7 +34,7 @@ function write_key_file(string $path, string $key): void
 {
     $dir = keys_dir();
     if (!is_dir($dir) && !mkdir($dir, 0700) && !is_dir($dir)) {
-        throw new RuntimeException('noegle');
+        throw new RuntimeException('the folder for the keys cannot be made');
     }
     chmod($dir, 0700);
     $temp = $dir . '/.ny-' . bin2hex(random_bytes(8));
@@ -44,7 +44,7 @@ function write_key_file(string $path, string $key): void
         !rename($temp, $path)
     ) {
         @unlink($temp);
-        throw new RuntimeException('noegle');
+        throw new RuntimeException('the key file cannot be written');
     }
 }
 
@@ -113,7 +113,7 @@ function key_use(int $version): void
         master_keys([]);
     }
     if (!isset(master_keys()[$version])) {
-        throw new RuntimeException('noegle');
+        throw new RuntimeException('there is no master key of version ' . $version);
     }
     key_slot($version);
 }
@@ -130,14 +130,14 @@ function key_version(): int
     if (key_slot() === null) {
         key_sync();
     }
-    return key_slot() ?? throw new RuntimeException('noegle');
+    return key_slot() ?? throw new RuntimeException('no master key is in use');
 }
 
 function derived_key(int $id, int $version): string
 {
     $keys = master_keys();
     if (!isset($keys[$version])) {
-        throw new RuntimeException('noegle');
+        throw new RuntimeException('there is no master key of version ' . $version);
     }
     return sodium_crypto_kdf_derive_from_key(32, $id, 'bmostudi', $keys[$version]);
 }
@@ -145,7 +145,7 @@ function derived_key(int $id, int $version): string
 function subkey(int $id): string
 {
     if ($id < 1 || $id > 4) {
-        throw new InvalidArgumentException('noegle');
+        throw new InvalidArgumentException('there is no subkey ' . $id);
     }
     return derived_key($id, key_version());
 }
