@@ -1,15 +1,12 @@
-import { spawn } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { chromium, webkit } from '../../support/browsers.mjs';
-import { ROOT } from '../../support/paths.mjs';
+import { filmOver } from '../../support/house-film.mjs';
+import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
-const port = 8400 + Math.floor(Math.random() * 300);
-const base = `http://127.0.0.1:${port}/`;
-
+const BASE = await siteAddress();
+const GAMES = ['fang', 'slange', 'ost', 'vende', 'brud'];
 const { check, finish } = createSuite();
 
 const sim = page =>
@@ -93,6 +90,11 @@ const policies = {
       keys = { '0,-1': 'ArrowUp', '0,1': 'ArrowDown', '-1,0': 'ArrowLeft', '1,0': 'ArrowRight' };
     const blocked = (x, y) =>
       x < 0 || y < 0 || x >= s.cols || y >= s.rows || s.body.some(p => p.x === x && p.y === y);
+    // After three cheeses it steers into the wall, so that the round ends.
+    const worth = (x, y) => {
+      if (s.score >= 3) return -Math.abs(head.x + (x - head.x) * 50);
+      return s.food ? Math.abs(x - s.food.x) + Math.abs(y - s.food.y) : 0;
+    };
     const options = [
       [0, -1],
       [0, 1],
@@ -100,15 +102,7 @@ const policies = {
       [1, 0],
     ]
       .filter(([dx, dy]) => s.score >= 3 || !blocked(head.x + dx, head.y + dy))
-      .map(([dx, dy]) => ({
-        key: keys[`${dx},${dy}`],
-        d:
-          s.score >= 3
-            ? -Math.abs(head.x + dx * 50)
-            : s.food
-              ? Math.abs(head.x + dx - s.food.x) + Math.abs(head.y + dy - s.food.y)
-              : 0,
-      }))
+      .map(([dx, dy]) => ({ key: keys[`${dx},${dy}`], d: worth(head.x + dx, head.y + dy) }))
       .sort((a, b) => a.d - b.d);
     if (options.length) await page.keyboard.press(options[0].key);
   },
@@ -173,72 +167,53 @@ const policies = {
   },
 };
 
-const filmOver = page =>
-  page.waitForFunction(() => !document.documentElement.classList.contains('husintro'));
-async function playGame(page, id, touchMode, name) {
-  if (!(await page.$('#spil[open]'))) {
-    await page.evaluate(() => document.querySelector('.h-kasino').click());
-    await page.waitForSelector('#spil[open]');
-    await filmOver(page);
-    await wait(900);
-  }
+const casinoIsOpen = async (page, pause) => {
+  await page.evaluate(() => document.querySelector('.h-kasino').click());
+  await page.waitForSelector('#spil[open]');
+  await filmOver(page);
+  await wait(pause);
+};
+
+const startFromMenu = async (page, id) => {
+  if (!(await page.$('#spil[open]'))) await casinoIsOpen(page, 900);
   await wait(900);
   await page.click(`.gm[data-spil="${id}"]`);
-  await page.waitForFunction(id => document.documentElement.classList.contains('playing'), id);
+  await page.waitForFunction(() => document.documentElement.classList.contains('playing'));
   await wait(1500);
-  check(
-    `${id} started`,
-    (await page.evaluate(() => import('/assets/js/core/state.js').then(m => m.state.gameId))) ===
-      id,
+  const running = await page.evaluate(() =>
+    import('/assets/js/core/state.js').then(m => m.state.gameId),
   );
-  const started = Date.now();
-  let step = 0;
-  for (;;) {
+  check(`${id} started`, running === id, running);
+};
+
+const stateOfTheGame = page =>
+  page.evaluate(() =>
+    import('/assets/js/core/state.js').then(({ state }) => {
+      const g = state.game?.game;
+      const { score, lives, lv, balls, over, act, lock } = g ?? {};
+      return { mode: state.mode, paused: state.paused, score, lives, lv, balls, over, act, lock };
+    }),
+  );
+
+/** Plays until the game is over, at the latest after three minutes. */
+const playToTheEnd = async (page, id, touchMode, started) => {
+  for (let step = 0; ;) {
     const s = await sim(page);
-    if (process.env.DEBUG && `${s.mode}${s.id}${s.score}` !== playGame.last) {
-      playGame.last = `${s.mode}${s.id}${s.score}`;
-      console.log(
-        'state',
-        ((Date.now() - started) / 1000).toFixed(1),
-        s.mode,
-        s.id,
-        s.score,
-        s.balls && JSON.stringify(s.balls),
-      );
-    }
-    if (s.mode === 'over' && s.id === id) break;
+    if (s.mode === 'over' && s.id === id) return true;
     if (Date.now() - started > 180000) {
-      const dump = await page.evaluate(() =>
-        import('/assets/js/core/state.js').then(({ state }) => {
-          const g = state.game && state.game.game;
-          return JSON.stringify({
-            mode: state.mode,
-            paused: state.paused,
-            score: g && g.score,
-            lives: g && g.lives,
-            lv: g && g.lv,
-            balls: g && g.balls,
-            wait: g && g.wait,
-            dead: g && g.dead,
-            over: g && g.over,
-            act: g && g.act,
-            lock: g && g.lock,
-            layers: g && g.layers && g.layers.length,
-          });
-        }),
-      );
-      check(`${id} did not end within 3 minutes: ${dump}`, false);
-      return;
+      check(`${id} did not end within 3 minutes`, false, await stateOfTheGame(page));
+      return false;
     }
     if (s.ready && s.id === id) await policies[id](page, s, step++, touchMode);
     await wait(id === 'ost' ? 5 : 40);
   }
-  await page.keyboard.up('ArrowLeft');
+};
+
+const saveTheScore = async (page, id, touchMode, name, started) => {
   await page.waitForSelector('.over:not([hidden])', { timeout: 5000 });
   const shown = parseInt(await page.textContent('.res'), 10);
   if (shown < 1) {
     check(`${id} ended with 0 points, nothing to save`, false);
-    await page.click('.back');
     return;
   }
   await page.fill('.nm', name);
@@ -246,38 +221,41 @@ async function playGame(page, id, touchMode, name) {
   await page.waitForSelector('.saved:not([hidden])', { timeout: 30000 });
   const saved = await page.textContent('.saved');
   const mine = await page.$$eval('.board ol li.me .ss', items => items.map(i => +i.textContent));
+  const seconds = Math.round((Date.now() - started) / 1000);
   check(
-    `${id}${touchMode ? ' touch' : ''}: shown ${shown}, server saved ${JSON.stringify(mine)} (${saved}) in ${Math.round((Date.now() - started) / 1000)} s`,
+    `${id}${touchMode ? ' touch' : ''}: the server saves the score that is shown`,
     saved.startsWith('Gemt') && mine.includes(shown),
+    { shown, mine, saved, seconds },
   );
+};
+
+async function playGame(page, id, touchMode, name) {
+  await startFromMenu(page, id);
+  const started = Date.now();
+  if (!(await playToTheEnd(page, id, touchMode, started))) return;
+  await page.keyboard.up('ArrowLeft');
+  await saveTheScore(page, id, touchMode, name, started);
   await page.click('.back');
 }
 
+// Somebody who comes from the pitch page, so that no welcome is in the way.
 const newcomer = async (browser, viewport) => {
-  const context = await browser.newContext({ viewport });
-  await context.addInitScript(() => {
-    for (const key of ['bmo-rum', 'bmo-by', 'bmo-holger-hej', 'bmo-lulu', 'bmo-vogter'])
-      localStorage.setItem(key, '1');
-    sessionStorage.setItem('by-klar', '1');
-    sessionStorage.setItem('bmo-nyhed-vist', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
+  const visit = await openVisitor(browser, BASE, {
+    device: { viewport },
+    session: { 'by-klar': '1' },
   });
-  const page = await context.newPage();
-  await page.goto(base, { referer: base + 'pitch/' });
-  await page.waitForSelector('.gade .uk', { timeout: 45000 });
-  return { context, page };
+  await visit.page.goto(`${BASE}/`, { referer: `${BASE}/pitch/` });
+  await visit.page.waitForSelector('.gade .uk', { timeout: 45000 });
+  return visit;
 };
 
 async function resizedWhileStarting(browser) {
-  const { context, page } = await newcomer(browser, { width: 700, height: 900 });
+  const { page, close } = await newcomer(browser, { width: 700, height: 900 });
   await page.route('**/api/score.php', async route => {
     if ((route.request().postData() || '').includes('"start"')) await wait(1500);
     await route.continue();
   });
-  await page.evaluate(() => document.querySelector('.h-kasino').click());
-  await page.waitForSelector('#spil[open]');
-  await filmOver(page);
-  await wait(1200);
+  await casinoIsOpen(page, 1200);
   await page.click('.gm[data-spil="fang"]');
   await page.waitForFunction(() => document.documentElement.classList.contains('playing'));
   await page.setViewportSize({ width: 620, height: 600 });
@@ -293,59 +271,26 @@ async function resizedWhileStarting(browser) {
     ),
   );
   check(
-    `fang follows a window that changes while the game is being fetched ${JSON.stringify(field)}`,
+    'fang follows a window that changes while the game is being fetched',
     !field.framed && field.stage.join() === field.game.join() && field.plate < field.stage[1],
+    field,
   );
-  await context.close();
+  await close();
 }
 
-const data = fs.mkdtempSync(path.join(os.tmpdir(), 'bmo-ui-'));
-const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', path.join(ROOT, 'site')], {
-  env: { ...process.env, BMO_DATA: data },
-  stdio: 'ignore',
-});
-await wait(700);
-try {
-  for (const [name, engine] of [
-    ['chromium', chromium],
-    ['webkit', webkit],
-  ].filter(([name]) => !process.env.ENGINES || process.env.ENGINES.includes(name))) {
-    const browser = await engine.launch();
-    const context = await browser.newContext({ viewport: { width: 1280, height: 860 } });
-    await context.addInitScript(() => {
-      localStorage.setItem('bmo-rum', '1');
-      localStorage.setItem('bmo-by', '1');
-      localStorage.setItem('bmo-holger-hej', '1');
-      localStorage.setItem('bmo-lulu', '1');
-      localStorage.setItem('bmo-vogter', '1');
-      sessionStorage.setItem('by-klar', '1');
-      sessionStorage.setItem('bmo-nyhed-vist', '1');
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    });
-    const page = await context.newPage();
-    const errors = [];
-    page.on('pageerror', e => errors.push(String(e)));
-    await page.goto(base, { referer: base + 'pitch/' });
-    await page.waitForFunction(() => document.querySelector('.space').hidden, null, {
-      timeout: 45000,
-    });
-    await page.addLocatorHandler(page.locator('.samtykke-kort'), () =>
-      page.click('.samtykke-valg[data-valg="nej"]'),
-    );
-    await page.addLocatorHandler(page.locator('#nyhed'), () => page.click('#nyhed .shut'));
-    await page.waitForSelector('.gade .uk', { timeout: 45000 });
-    console.log(`${name}:`);
-    for (const id of (process.env.GAMES || 'fang,slange,ost,vende,brud').split(','))
-      await playGame(page, id, false, name === 'chromium' ? 'KRO' : 'SAF');
-    if (name === 'chromium') await resizedWhileStarting(browser);
-    if (name === 'webkit') {
-      await playGame(page, 'fang', true, 'TOF');
-      await playGame(page, 'brud', true, 'TOB');
-    }
-    check(`${name} page errors: ${errors.join(' | ') || 'none'}`, !errors.length);
-    await browser.close();
+for (const [name, engine] of [
+  ['chromium', chromium],
+  ['webkit', webkit],
+]) {
+  const browser = await engine.launch();
+  const { page, troubles } = await newcomer(browser, { width: 1280, height: 860 });
+  for (const id of GAMES) await playGame(page, id, false, name === 'chromium' ? 'KRO' : 'SAF');
+  if (name === 'chromium') await resizedWhileStarting(browser);
+  if (name === 'webkit') {
+    await playGame(page, 'fang', true, 'TOF');
+    await playGame(page, 'brud', true, 'TOB');
   }
-} finally {
-  server.kill();
+  check(`${name} page errors`, !troubles.length, troubles);
+  await browser.close();
 }
 finish();

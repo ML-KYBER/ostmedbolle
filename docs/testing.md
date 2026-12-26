@@ -22,6 +22,20 @@ VERBOSE=1 node tests/browser/map/route.test.mjs    # with the checks that passed
 
 On every push GitHub runs the linters, `npm test` and `npm run test:pages` ([checks.yml](../.github/workflows/checks.yml)). The whole set runs before a release.
 
+## Measurements
+
+`tests/balance/` measures more than it tests. Bots play Bolleflugten and the numbers must lie in a range:
+
+| What                                                        | Runs            | Good                                |
+| ----------------------------------------------------------- | --------------- | ----------------------------------- |
+| Every obstacle piece alone, at its lowest and highest speed | 20 seeds a case | no crash                            |
+| A player who looks ahead, to 1,500 m                        | 50              | at least 45 get there               |
+| Its cheese                                                  | the same 50     | median 6 to 9 slices a 100 m        |
+| Every crash of that player, played again with other presses | each            | one of them survives                |
+| A casual player                                             | 200             | median 150 to 350 m, 8 to 25 slices |
+
+`FAR=3000` also looks for unfair spots that far out, and `EVERY=1` prints what slower decisions cost.
+
 ## A suite
 
 A suite is a plain script. It starts the site on a port of its own, so suites can run side by side, and it ends with the number of checks.

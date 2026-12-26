@@ -140,6 +140,31 @@ function seededRandom(seed) {
   };
 }
 
+// How long a press is held, in seconds: a big thing needs the most.
+function holdFor(game, item, width, random) {
+  const big =
+    (item.k === 'rock' && (item.h > 1 || width > 1.6)) ||
+    (item.k === 'pit' && item.w > game.speed * 0.38);
+  if (big) return 0.34 + 0.06 * random();
+  if (item.k === 'pit' || width > 1) return 0.22 + 0.08 * random();
+  return 0.16 + 0.1 * random();
+}
+
+/** A rock that stands against one already planned for is the same obstacle. */
+function partOfARock(game, item, seen) {
+  let joined = false;
+  for (const other of game.items)
+    if (
+      other !== item &&
+      seen.has(other.id) &&
+      other.k === 'rock' &&
+      item.k === 'rock' &&
+      Math.abs(other.x + other.w - item.x) < 0.05
+    )
+      joined = true;
+  return joined;
+}
+
 export function createCasualBot(sim, seed, options = {}) {
   const random = seededRandom(seed),
     scatter = options.scatter ?? 0.09,
@@ -158,14 +183,7 @@ export function createCasualBot(sim, seed, options = {}) {
     if (item.k === 'rock')
       for (const other of game.items)
         if (other.k === 'rock' && Math.abs(other.x - (item.x + width)) < 0.05) width += other.w;
-    const big =
-        (item.k === 'rock' && (item.h > 1 || width > 1.6)) ||
-        (item.k === 'pit' && item.w > game.speed * 0.38),
-      hold = big
-        ? 0.34 + 0.06 * random()
-        : item.k === 'pit' || width > 1
-          ? 0.22 + 0.08 * random()
-          : 0.16 + 0.1 * random(),
+    const hold = holdFor(game, item, width, random),
       lead = Math.min(hold + 0.11, 0.34),
       closing = game.speed + (item.k === 'bat' ? item.vx : 0),
       at =
@@ -182,6 +200,20 @@ export function createCasualBot(sim, seed, options = {}) {
     presses.sort((a, b) => a.tick - b.tick);
   };
 
+  const puff = (game, codes) => {
+    const target = nextLane(game, sight) - 0.5 + 0.25 * gauss(),
+      gap = 0.14 + random() * 0.08;
+    if (
+      game.y + MID < target &&
+      game.vy < 0.5 &&
+      (game.tick - lastPuff) / 240 > gap &&
+      random() > slip
+    ) {
+      lastPuff = game.tick;
+      codes.push('d', 'e');
+    }
+  };
+
   return {
     decide(game) {
       if (game.over) return [];
@@ -190,17 +222,7 @@ export function createCasualBot(sim, seed, options = {}) {
         seen.add(item.id);
         if (item.k === 'slice' || item.k === 'gap' || item.k === 'lantern') continue;
         if (game.mode === 'fly' && !game.shore) continue;
-        let joined = false;
-        for (const other of game.items)
-          if (
-            other !== item &&
-            seen.has(other.id) &&
-            other.k === 'rock' &&
-            item.k === 'rock' &&
-            Math.abs(other.x + other.w - item.x) < 0.05
-          )
-            joined = true;
-        if (!joined) plan(game, item);
+        if (!partOfARock(game, item, seen)) plan(game, item);
       }
       const codes = [];
       if (holding && game.tick >= holding) {
@@ -209,17 +231,7 @@ export function createCasualBot(sim, seed, options = {}) {
       }
       if (game.mode === 'fly' && !game.shore) {
         presses.length = 0;
-        const target = nextLane(game, sight) - 0.5 + 0.25 * gauss(),
-          gap = 0.14 + random() * 0.08;
-        if (
-          game.y + MID < target &&
-          game.vy < 0.5 &&
-          (game.tick - lastPuff) / 240 > gap &&
-          random() > slip
-        ) {
-          lastPuff = game.tick;
-          codes.push('d', 'e');
-        }
+        puff(game, codes);
         return codes;
       }
       if (presses.length && game.tick >= presses[0].tick) {
