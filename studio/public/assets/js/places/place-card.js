@@ -1,6 +1,6 @@
 import { h, icon } from '../core/dom.js';
 import { fullDate } from '../core/format.js';
-import { GRADE_LABELS } from '../review/score-rule.js';
+import { GRADE_LABELS } from '../review/grades.js';
 
 const scoreText = value => value.toFixed(1).replace('.', ',');
 const gradeText = value => String(value).replace('.', ',');

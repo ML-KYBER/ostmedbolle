@@ -1,13 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { bmoScore, kitScore } from '../../../site/assets/js/places/score-rule.js';
 import { steder } from '../../../site/kort/steder.js';
 import {
   appFolder,
   check,
   get,
   isoDay,
-  jsBmo,
-  jsKit,
   leavesNow,
   listPlaces,
   memberA,
@@ -434,8 +433,8 @@ async function visitsAreChecked() {
   check(
     'visit: created with the server score, normalised link and the note kept',
     visitCreated.status === 200 &&
-      shared.V?.bmo === jsBmo(shared.visitBase) &&
-      shared.V.kit === jsKit(shared.visitBase) &&
+      shared.V?.bmo === bmoScore(shared.visitBase) &&
+      shared.V.kit === kitScore(shared.visitBase) &&
       shared.V.uid === shared.uid1 &&
       shared.V.rev === 1 &&
       shared.V.link === 'https://www.instagram.com/reel/ABCDEFGHIJK/' &&
@@ -461,7 +460,7 @@ async function visitsAreChecked() {
   });
   check(
     'visit: tomorrow and scores 0 and 7 are accepted',
-    tomorrow.status === 200 && tomorrow.json.besoeg.bmo === jsBmo({ bolle: 0, smor: 7, ost: 0 }),
+    tomorrow.status === 200 && tomorrow.json.besoeg.bmo === bmoScore({ bolle: 0, smor: 7, ost: 0 }),
     tomorrow.text,
   );
   const oldest = await post('besoeg-gem', {
@@ -504,8 +503,8 @@ async function visitsBelongToOnePlace() {
   check(
     'visit: a partial update recomputes the score and keeps the rest',
     visitUpdated.json?.besoeg?.rev === 2 &&
-      visitUpdated.json.besoeg.bmo === jsBmo({ ...shared.visitBase, ost: 6 }) &&
-      visitUpdated.json.besoeg.kit === jsKit({ ...shared.visitBase, ost: 6 }) &&
+      visitUpdated.json.besoeg.bmo === bmoScore({ ...shared.visitBase, ost: 6 }) &&
+      visitUpdated.json.besoeg.kit === kitScore({ ...shared.visitBase, ost: 6 }) &&
       visitUpdated.json.besoeg.pris === null &&
       visitUpdated.json.besoeg.note === shared.note &&
       visitUpdated.json.besoeg.link === shared.V.link,

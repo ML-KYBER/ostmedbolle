@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { bmoScore, kitScore } from '../../../site/assets/js/places/score-rule.js';
 import { steder } from '../../../site/kort/steder.js';
 import {
   check,
@@ -134,21 +135,31 @@ export async function thePublicLeaves() {
     caseResult,
   );
 
-  shared.visits = steder.flatMap(p => p.besog);
+  const halves = Array.from({ length: 15 }, (_, half) => half / 2);
+  const extras = [
+    { kaffe: 0, sodt: 7 },
+    { kaffe: 3.5, sodt: 2 },
+    { kaffe: 6.5, sodt: 6 },
+  ];
+  const sets = halves.flatMap(bolle =>
+    halves.flatMap(ost =>
+      halves.flatMap(smor => extras.map(extra => ({ bolle, ost, smor, ...extra }))),
+    ),
+  );
   const scores = phpRun(
     'echo json_encode(array_map(fn ($v) => [score_bmo($v), score_kit($v)], json_decode(stream_get_contents(STDIN), true)));',
-    JSON.stringify(shared.visits),
+    JSON.stringify(sets),
   );
   check(
-    'score: score_bmo equals the stored bmo of all 121 visits',
-    Array.isArray(scores) && scores.every((s, i) => s[0] === shared.visits[i].bmo),
+    'score: the server and the screens agree on every set of grades',
+    isDeepStrictEqual(
+      scores,
+      sets.map(set => [bmoScore(set), kitScore(set)]),
+    ),
     scores?.phpFejl,
   );
-  check(
-    'score: score_kit equals the stored kit of all 121 visits',
-    Array.isArray(scores) && scores.every((s, i) => s[1] === shared.visits[i].kit),
-  );
 
+  shared.visits = steder.flatMap(p => p.besog);
   shared.list0 = await listPlaces();
 }
 

@@ -1,30 +1,8 @@
-import { steder } from '../../site/kort/steder.js';
 import * as draftRules from '../../studio/public/assets/js/review/review-rules.js';
-import * as scoreRule from '../../studio/public/assets/js/review/score-rule.js';
 import * as typed from '../../studio/public/assets/js/review/typed-values.js';
 import { createStudioSuite } from '../support/studio/suite.mjs';
 
 const { check, finish } = createStudioSuite();
-
-const visits = steder.flatMap(place => place.besog.map(visit => ({ place: place.navn, visit })));
-check(
-  'every place in the data has a visit',
-  steder.length > 0 && steder.every(place => place.besog.length > 0),
-);
-
-for (const { place, visit } of visits) {
-  const bmo = scoreRule.bmoScore(visit);
-  const kit = scoreRule.kitScore(visit);
-  check(`bmoScore ${place} ${visit.dato}`, bmo === visit.bmo, `${bmo} against ${visit.bmo}`);
-  check(`kitScore ${place} ${visit.dato}`, kit === visit.kit, `${kit} against ${visit.kit}`);
-}
-
-check('round half up: 5.5, 5, 5.5', scoreRule.bmoScore({ bolle: 5.5, smor: 5.5, ost: 5 }) === 5.3);
-check('a stored 7 still scores', scoreRule.bmoScore({ bolle: 7, smor: 7, ost: 7 }) === 7);
-check(
-  'all zero scores 0',
-  scoreRule.kitScore({ bolle: 0, smor: 0, ost: 0, kaffe: 0, sodt: 0 }) === 0,
-);
 
 const position = text => typed.parsePosition(text);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

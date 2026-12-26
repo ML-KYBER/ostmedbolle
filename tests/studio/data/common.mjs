@@ -49,19 +49,6 @@ export const isoDay = extraDays =>
     new Date(Date.now() + clock * 1000 + extraDays * 86400000),
   );
 
-const round1 = x => Math.floor(x * 10 + 0.5) / 10;
-
-const spread = list => Math.max(...list) - Math.min(...list);
-
-export const jsBmo = v =>
-  round1((v.ost * 2 + v.bolle * 3 + v.smor) / 6 - spread([v.ost, v.bolle, v.smor]) / 12);
-
-export const jsKit = v =>
-  round1(
-    (v.sodt * 2 + v.kaffe + v.ost * 2 + v.bolle * 3 + v.smor) / 9 -
-      spread([v.bolle, v.smor, v.ost, v.kaffe, v.sodt]) / 18,
-  );
-
 export function parseCsv(text) {
   const rows = [];
   let row = [];

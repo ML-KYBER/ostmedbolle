@@ -3,7 +3,7 @@ import { number } from '../core/format.js';
 import { setActionBar } from '../core/shell.js';
 import { bunRating } from './bun-rating.js';
 import { placeCard } from '../places/place-card.js';
-import { GRADE_LABELS, scoresOf } from './score-rule.js';
+import { GRADE_LABELS, scoresOf } from './grades.js';
 import { changed, clearError, nextButton } from './review-state.js';
 import { basePlace, loadPlace, previewPlace } from './review-preview.js';
 

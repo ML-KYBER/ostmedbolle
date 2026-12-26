@@ -7,6 +7,7 @@ const { check, finish } = createSuite();
 
 /** Studio has an address of its own and loads nothing from anywhere else, so it carries copies. */
 const COPIES = [
+  ['assets/js/places', 'js/review', ['score-rule.js']],
   ['kort/js/map', 'map', ['tile-archive.js']],
   ['kort', 'map', ['stil.js', 'LICENSE-basemaps.txt']],
   ['kort/lib', 'map', ['maplibre-gl.mjs', 'maplibre-gl-worker.mjs', 'maplibre-gl.css']],
