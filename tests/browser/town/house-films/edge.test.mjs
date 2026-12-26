@@ -20,17 +20,20 @@ const DESK = 'chromium computer';
 const PHONE = 'chromium phone';
 const at = page => page.evaluate(() => location.pathname);
 const wait = (page, ms) => page.waitForTimeout(ms);
+
 const arrive = (page, house, timeout = 9000) =>
   page.waitForURL(BASE + PAGES[house], { waitUntil: 'commit', timeout }).then(
     () => true,
     () => false,
   );
+
 const home = async (label, visit) => {
   const odd = await rest(visit.page);
   check(`${label}: the town stands as usual`, odd.length === 0, odd);
   await clean(label, visit);
   await visit.context.close();
 };
+
 const stand = async (profile, house, options) => {
   const visit = await open(profile, options);
   await toHouse(visit.page, house);
@@ -188,6 +191,7 @@ const seen = (page, house) =>
       box.left < innerWidth - 40
     );
   }, `.uk.h-${house}`);
+
 const turnCard = async label => {
   const visit = await stand(PHONE, 'kasino');
   const { page } = visit;
@@ -206,6 +210,7 @@ const turnCard = async label => {
   check(`${label}: you still stand at the house`, await seen(page, 'kasino'));
   await home(label, visit);
 };
+
 const weak = async label => {
   const visit = await open(PHONE);
   const { page, context } = visit;

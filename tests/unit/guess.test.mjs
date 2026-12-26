@@ -48,15 +48,17 @@ const DISTRICTS = [
   'Vesterbro',
   'Nordvest',
 ];
+
 const metersFromCentre = place => {
-  const radians = Math.PI / 180,
-    a =
-      Math.sin(((place.lat - 55.676) * radians) / 2) ** 2 +
-      Math.cos(55.676 * radians) *
-        Math.cos(place.lat * radians) *
-        Math.sin(((place.lon - 12.568) * radians) / 2) ** 2;
+  const radians = Math.PI / 180;
+  const a =
+    Math.sin(((place.lat - 55.676) * radians) / 2) ** 2 +
+    Math.cos(55.676 * radians) *
+      Math.cos(place.lat * radians) *
+      Math.sin(((place.lon - 12.568) * radians) / 2) ** 2;
   return 12742000 * Math.asin(Math.sqrt(a));
 };
+
 check(
   'candidates all in the Copenhagen area',
   pool.every(p => DISTRICTS.includes(p.by) || metersFromCentre(p) < 15000),
@@ -78,8 +80,8 @@ check(
   candidatesOf([make('far', 19.5, -96.9), make('near', 55.68, 12.57)]).length === 1,
 );
 
-const first = answerFor(1, [...steder]),
-  again = answerFor(1, [...steder].reverse());
+const first = answerFor(1, [...steder]);
+const again = answerFor(1, [...steder].reverse());
 check('pick deterministic', first.slug === again.slug);
 check('day 1 and day 2 differ', answerFor(1, steder).slug !== answerFor(2, steder).slug);
 check(
@@ -147,9 +149,9 @@ offsets.forEach(([north, east], i) => {
 });
 check('eight different arrows', new Set(ARROWS).size === 8);
 
-const here = make('a', 55.68, 12.57),
-  near = make('b', 55.685, 12.57),
-  far = make('c', 55.75, 12.57);
+const here = make('a', 55.68, 12.57);
+const near = make('b', 55.685, 12.57);
+const far = make('c', 55.75, 12.57);
 check('same place is right', compareGuess(here, here).distance.state === 'ret');
 check('same place shows here', compareGuess(here, here).distance.word === 'her');
 check('under 1 km is close', compareGuess(here, near).distance.state === 'taet');
@@ -160,6 +162,7 @@ check('distance text in m', compareGuess(here, near).distance.value === '560\u00
 /** Compares two places that differ in one field only. */
 const compared = (field, guess, answer) =>
   compareGuess(make('a', 55, 12, { [field]: guess }), make('b', 55.1, 12.1, { [field]: answer }));
+
 const price = (guess, answer) => compared('pris', guess, answer).price;
 const score = (guess, answer) => compared('bmo', guess, answer).score;
 const cheese = (guess, answer) => compared('ostetype', guess, answer).cheese;

@@ -176,9 +176,9 @@ const atlasSuite = async (browser, label, options) => {
   const made = await openTower(browser, BASE, { device: options });
   await ready(made.page, BASE);
   await made.page.waitForTimeout(1200);
-  const base = made.page.viewportSize(),
-    tall = { width: base.width, height: Math.round(base.height * 1.9) },
-    first = await atlasWidth(made.page);
+  const base = made.page.viewportSize();
+  const tall = { width: base.width, height: Math.round(base.height * 1.9) };
+  const first = await atlasWidth(made.page);
   await made.page.setViewportSize(tall);
   await made.page.waitForTimeout(1500);
   const tallAtlas = await atlasWidth(made.page);

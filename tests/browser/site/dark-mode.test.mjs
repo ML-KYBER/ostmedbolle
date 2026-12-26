@@ -93,8 +93,8 @@ const scan = page =>
       return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
     };
     const ratio = (a, b) => {
-      const x = lum(a),
-        y = lum(b);
+      const x = lum(a);
+      const y = lum(b);
       return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
     };
     const visible = el => {

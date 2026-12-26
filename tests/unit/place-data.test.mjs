@@ -19,13 +19,16 @@ const { check, finish } = createSuite();
 const read = path => readFileSync(new URL(`../../site/${path}`, import.meta.url), 'utf8');
 const serverSlugs = name => Object.keys(JSON.parse(read(`api/${name}.json`)));
 const slugsOf = places => places.map(place => place.slug);
+
 const apart = (a, b) => {
-  const inB = new Set(b),
-    inA = new Set(a);
+  const inB = new Set(b);
+  const inA = new Set(a);
   return [...a.filter(slug => !inB.has(slug)), ...b.filter(slug => !inA.has(slug))];
 };
+
 const none = (name, faults) => check(name, !faults.length, faults.slice(0, 5));
 const same = (name, a, b) => none(name, [...apart(a, b), ...(a.length === b.length ? [] : ['?'])]);
+
 const metres = (a, b) =>
   Math.hypot(
     (a.lat - b.lat) * 111320,
@@ -151,11 +154,11 @@ const serverSuite = () => {
 };
 
 const pageSuite = () => {
-  const { niches } = towerFrom(steder),
-    { planets, rings } = buildGalaxy(steder),
-    { tickers } = buildMarket(steder, new Date()),
-    districts = collectDistricts(steder),
-    priced = visits.filter(({ pris }) => pris != null);
+  const { niches } = towerFrom(steder);
+  const { planets, rings } = buildGalaxy(steder);
+  const { tickers } = buildMarket(steder, new Date());
+  const districts = collectDistricts(steder);
+  const priced = visits.filter(({ pris }) => pris != null);
   same('the tower has a niche for every place', slugsOf(niches), reviewed);
   same('the galaxy has a planet for every place', slugsOf(planets), reviewed);
   same(
@@ -170,9 +173,9 @@ const pageSuite = () => {
     'the galaxy counts its places the same in rings and planets',
     rings.reduce((sum, { count }) => sum + count, 0) === planets.length,
   );
-  const niche = new Map(niches.map(item => [item.slug, item])),
-    planet = new Map(planets.map(item => [item.slug, item])),
-    ticker = new Map(tickers.map(item => [item.slug, item]));
+  const niche = new Map(niches.map(item => [item.slug, item]));
+  const planet = new Map(planets.map(item => [item.slug, item]));
+  const ticker = new Map(tickers.map(item => [item.slug, item]));
   none(
     'map, tower and galaxy show the same score, price, cheese and date',
     steder
@@ -221,17 +224,17 @@ const longDate = date => monthName.format(new Date(`${date}T12:00:00Z`));
 const danish = number => String(number).replace('.', ',');
 
 const writtenSuite = () => {
-  const dates = visits.map(({ dato }) => dato).sort(),
-    areas = new Set(steder.map(({ by }) => by)).size,
-    withPrice = visits.filter(({ pris }) => pris != null),
-    places = steder.length,
-    reviews = visits.length,
-    prices = withPrice.map(({ pris }) => pris),
-    yearTag = year => {
-      const paid = withPrice.filter(({ dato }) => dato.startsWith(year)).map(({ pris }) => pris),
-        average = paid.reduce((sum, price) => sum + price, 0) / paid.length;
-      return `${danish(average.toFixed(1))} kr.</b><span>snit, n = ${paid.length}`;
-    };
+  const dates = visits.map(({ dato }) => dato).sort();
+  const areas = new Set(steder.map(({ by }) => by)).size;
+  const withPrice = visits.filter(({ pris }) => pris != null);
+  const places = steder.length;
+  const reviews = visits.length;
+  const prices = withPrice.map(({ pris }) => pris);
+  const yearTag = year => {
+    const paid = withPrice.filter(({ dato }) => dato.startsWith(year)).map(({ pris }) => pris);
+    const average = paid.reduce((sum, price) => sum + price, 0) / paid.length;
+    return `${danish(average.toFixed(1))} kr.</b><span>snit, n = ${paid.length}`;
+  };
   const written = {
     'pitch/index.html': [
       ['places in the solution', /Alle (\d+) steder/, places],
@@ -294,14 +297,14 @@ const writtenSuite = () => {
       check(`${path}: ${name}`, found === String(wanted), `${found}, the data says ${wanted}`);
     }
   }
-  const pitch = read('pitch/index.html'),
-    row = ({ place, pris, bmo }) =>
-      `${place.navn}|${place.by}|${danish(pris)}|${danish(bmo.toFixed(1))}`,
-    plain = text => text.replaceAll('&amp;', '&').replaceAll('&#39;', "'"),
-    table = [
-      ...pitch.matchAll(/<tr><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g),
-    ].map(cells => cells.slice(1).map(plain).join('|')),
-    rows = table.filter(cells => withPrice.some(visit => row(visit) === cells));
+  const pitch = read('pitch/index.html');
+  const row = ({ place, pris, bmo }) =>
+    `${place.navn}|${place.by}|${danish(pris)}|${danish(bmo.toFixed(1))}`;
+  const plain = text => text.replaceAll('&amp;', '&').replaceAll('&#39;', "'");
+  const table = [
+    ...pitch.matchAll(/<tr><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g),
+  ].map(cells => cells.slice(1).map(plain).join('|'));
+  const rows = table.filter(cells => withPrice.some(visit => row(visit) === cells));
   same(
     'pitch: the table of prices holds every review with a price',
     rows.sort(),

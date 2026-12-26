@@ -12,8 +12,8 @@ export const smallTargets = (page, minimum = 43.5) =>
     return [...document.querySelectorAll('button, a[href], input, [role="button"], [tabindex="0"]')]
       .filter(node => !node.closest(skip))
       .filter(node => {
-        const box = node.getBoundingClientRect(),
-          style = getComputedStyle(node);
+        const box = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
         return box.width > 0 && box.height > 0 && style.visibility !== 'hidden' && !node.inert;
       })
       .filter(node => {

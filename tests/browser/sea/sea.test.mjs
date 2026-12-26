@@ -4,6 +4,7 @@ import { keyboard, noDepth, strict } from './access.mjs';
 import { calls } from './calls.mjs';
 
 const PHONE = [390, 844];
+
 const state = extra => ({
   trips: 1,
   met: true,
@@ -11,6 +12,7 @@ const state = extra => ({
   told: ['styr', 'radio-foerst'],
   ...extra,
 });
+
 const stored = (extra, cheese = 0) => ({ 'bmo-hav': state(extra), 'bmo-ostebank': String(cheese) });
 
 const tools = session => ({
@@ -61,10 +63,10 @@ const captain = async browser => {
     ['later trips', { done: {} }, lines.QUAY.again, {}],
   ];
   for (const [label, hav, wanted, extra, cheese] of cases) {
-    const today = new Date(),
-      day = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
-        .map((part, i) => String(part).padStart(i ? 2 : 4, '0'))
-        .join('-');
+    const today = new Date();
+    const day = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
+      .map((part, i) => String(part).padStart(i ? 2 : 4, '0'))
+      .join('-');
     const done =
       label === 'after the story'
         ? { freight: { day, step: 'leveret' }, told: [`ost-${day}`] }
@@ -167,9 +169,9 @@ const firstTrip = async browser => {
       const before = await js('[at.x, at.z]');
       await js('v.start(), 1');
       await page.evaluate(() => {
-        const canvas = document.querySelector('#laerred'),
-          x = innerWidth / 2,
-          y = innerHeight * 0.75;
+        const canvas = document.querySelector('#laerred');
+        const x = innerWidth / 2;
+        const y = innerHeight * 0.75;
         const send = (type, dy) =>
           canvas.dispatchEvent(
             new PointerEvent(type, {

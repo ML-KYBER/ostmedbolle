@@ -304,8 +304,8 @@ for (const [label, engine, options, mobile] of [
     await page.waitForSelector('#sted .smag .smag-dom');
     await page.waitForTimeout(900);
     const fit = await page.evaluate(() => {
-      const box = document.querySelector('.smag').getBoundingClientRect(),
-        radar = document.querySelector('.smag-radar').getBoundingClientRect();
+      const box = document.querySelector('.smag').getBoundingClientRect();
+      const radar = document.querySelector('.smag-radar').getBoundingClientRect();
       const content = document.querySelector('#sted .indhold').getBoundingClientRect();
       return {
         share: radar.width / box.width,

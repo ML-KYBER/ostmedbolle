@@ -86,8 +86,8 @@ const lostContextSuite = async (browser, label, options, shot) => {
   const { context, page } = await openTower(browser, BASE, { device: options });
   await ready(page, BASE);
   await page.evaluate(() => {
-    const canvas = document.querySelector('#laerred'),
-      gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    const canvas = document.querySelector('#laerred');
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
     window.__lose = gl.getExtension('WEBGL_lose_context');
     window.__lose.loseContext();
   });

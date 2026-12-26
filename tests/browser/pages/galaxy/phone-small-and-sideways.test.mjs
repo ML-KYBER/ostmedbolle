@@ -71,9 +71,9 @@ const narrowSheets = async (page, label) => {
   await pickHart(page);
   await settled(page);
   await page.waitForTimeout(400);
-  const narrowMark = (await visibleLabels(page)).find(item => item.selected),
-    narrowTop = (await rectOf(page, '#topbar')).bottom,
-    narrowSheet = await rectOf(page, '#sted');
+  const narrowMark = (await visibleLabels(page)).find(item => item.selected);
+  const narrowTop = (await rectOf(page, '#topbar')).bottom;
+  const narrowSheet = await rectOf(page, '#sted');
   check(
     label + ' 320: the Hart label clears the header',
     narrowMark.top >= narrowTop,
@@ -110,8 +110,8 @@ const sideways = async (browser, label, options) => {
     );
     await land.page.click('#forklaring-knap');
     await land.page.waitForTimeout(1000);
-    const side = await rectOf(land.page, '#forklaring'),
-      row = await rectOf(land.page, '.knapper');
+    const side = await rectOf(land.page, '#forklaring');
+    const row = await rectOf(land.page, '.knapper');
     check(
       label + ` landscape ${w}: legend sheet inside the screen`,
       side.right <= w + 0.5 && side.bottom <= h + 0.5 && side.top >= 50,
@@ -127,8 +127,8 @@ const sideways = async (browser, label, options) => {
     await pickHart(land.page);
     await settled(land.page);
     await land.page.waitForTimeout(500);
-    const card = await rectOf(land.page, '#sted'),
-      pill = (await visibleLabels(land.page)).find(item => item.selected);
+    const card = await rectOf(land.page, '#sted');
+    const pill = (await visibleLabels(land.page)).find(item => item.selected);
     check(
       label + ` landscape ${w}: HUD sheet inside the screen`,
       card.right <= w + 0.5 && card.bottom <= h + 0.5 && card.top >= 50,

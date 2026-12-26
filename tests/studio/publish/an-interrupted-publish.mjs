@@ -19,11 +19,13 @@ const begin = page =>
       return index;
     }),
   );
+
 const confirmSheet = async page => {
   await page.waitForSelector('.udgiv-ark', { timeout: 30000 });
   await page.click('.udgiv-ark .knapper .btn:not(.papir)');
   await page.waitForSelector('.udgiv-ark', { state: 'detached', timeout: 30000 });
 };
+
 const settle = async (page, index) => {
   for (let attempt = 0; attempt < 300; attempt += 1) {
     const now = await page.evaluate(

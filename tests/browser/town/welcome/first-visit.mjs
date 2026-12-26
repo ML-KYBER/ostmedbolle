@@ -199,4 +199,5 @@ const walk = async (browser, tag, options, setup, outcome, phone) => {
   await townAfterTheGate(page, tag, outcome);
   return page;
 };
+
 export { walk };

@@ -144,6 +144,7 @@ for (const size of [2, 3, 5, 7, 8, 9, 64, 65]) {
   }
   check(`inclusionPath: every leaf of ${size}`, good === size, good);
 }
+
 const refuses = async fn => {
   try {
     await fn();
@@ -152,6 +153,7 @@ const refuses = async fn => {
     return true;
   }
 };
+
 check(
   'inclusionPath: refuses an index outside the tree',
   await refuses(() => inclusionPath(manyHashes, 119)),

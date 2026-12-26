@@ -23,6 +23,7 @@ const place = (slug, lat, lon, visit, extra = {}) => ({
   besog: [{ bolle: 4, smor: 4, ost: 4, pris: 35, bmo: 4, ...visit }],
   ...extra,
 });
+
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 
 const fixture = [

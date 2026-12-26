@@ -10,6 +10,7 @@ export const NARROW = { viewport: { width: 320, height: 640 }, hasTouch: true };
 /** A bank of `n` for somebody who has eaten all fourteen slices and seen the party. */
 export const eaten = n =>
   JSON.stringify(Array.from({ length: n }, (_, i) => (i === 0 ? 'gate' : `g${i - 1}`)));
+
 export const bank = n => ({
   'bmo-ostebank': String(n),
   'bmo-by-ost': eaten(14),
@@ -91,5 +92,6 @@ export const pause = (page, on) =>
 
 export const SHOTS = path.join(RESULTS, 'cheese');
 fs.mkdirSync(SHOTS, { recursive: true });
+
 export const shot = (page, name, clip) =>
   page.screenshot({ path: path.join(SHOTS, `${name}.png`), ...(clip ? { clip } : {}) });

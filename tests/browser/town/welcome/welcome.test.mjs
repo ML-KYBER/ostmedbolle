@@ -271,6 +271,7 @@ const OTHER_FIRST_VISITS = [
   ['desk-1288', { viewport: { width: 1288, height: 666 } }, {}, 'nej'],
   ['desk-dark', desk, { dark: true }, 'nej'],
 ];
+
 const otherFirstVisits = async browser => {
   for (const [tag, options, setup, outcome] of OTHER_FIRST_VISITS)
     await done(await walk(browser, tag, options, setup, outcome, false));
@@ -398,6 +399,7 @@ const PHONE_SIZES = [
   ['iphone-375-kort', 375, 553],
   ['iphone-320', 320, 568],
 ];
+
 const sized = (width, height) => ({
   ...phoneOptions,
   viewport: { width, height },

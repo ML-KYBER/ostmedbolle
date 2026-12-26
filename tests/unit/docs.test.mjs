@@ -13,6 +13,7 @@ const NOT_THERE = /^(tools\/map\/\.cache|studio\/dist|data)\//;
 const LINK = /(?:\]\(|\b(?:href|src|srcset)=")(?!https?:|mailto:)([^)"\s]+)/g;
 const links = text => [...text.matchAll(LINK)].map(([, to]) => to);
 const names = text => [...text.matchAll(/`([\w.-]+\/[\w./-]+)`/g)].map(([, name]) => name);
+
 const anchor = heading =>
   heading
     .toLowerCase()

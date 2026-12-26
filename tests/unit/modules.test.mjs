@@ -66,20 +66,24 @@ check('no two modules wait for each other', !circles().length, circles().join('\
 
 begin('exports');
 const wanted = new Map([...modules.keys()].map(file => [file, new Set()]));
+
 const matching = address => {
   const pattern = new RegExp(`^${RegExp.escape(address).replaceAll('\\*', '.+')}$`);
   return [...modules.keys()].filter(file => pattern.test(file));
 };
+
 for (const { imports, later } of modules.values()) {
   for (const { to, names } of imports) names.forEach(name => wanted.get(to)?.add(name));
   for (const { to } of later)
     if (to?.includes('*')) matching(to).forEach(file => wanted.get(file).add('*'));
 }
+
 /** The texts that name a file: pages, endpoints, and modules that work out its address. */
 const namedIn = file => {
   const name = path.basename(file);
   return texts.filter(([from, text]) => from !== file && text.includes(name));
 };
+
 for (const { file, exports } of modules.values()) {
   const names = wanted.get(file);
   if (names.has('*') || file.endsWith('.config.js')) continue;

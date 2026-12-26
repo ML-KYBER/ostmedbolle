@@ -22,8 +22,8 @@ const tellsEveryStop = async (page, shot, label, data) => {
   const stops = [];
   const wanted = data.stops;
   const started = Date.now();
-  let lastLabel = '',
-    lastAt = started;
+  let lastLabel = '';
+  let lastAt = started;
   const gaps = [];
   for (let i = 0; i < wanted.length; i++) {
     await page

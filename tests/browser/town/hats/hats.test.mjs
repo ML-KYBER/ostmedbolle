@@ -397,6 +397,7 @@ const reduced = async (browser, options, tag) => {
   );
   await context.close();
 };
+
 const phone = { ...devices['iPhone 13'] };
 const desktop = { viewport: { width: 1440, height: 900 } };
 const sizes = [
@@ -413,6 +414,7 @@ const THEMES = [
   ['dusk', { dusk: true }],
   ['dark', { dark: true }],
 ];
+
 const layouts = async (browser, engineName) => {
   for (const [name, options] of sizes) {
     for (const [theme, extra] of THEMES) {

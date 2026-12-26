@@ -27,8 +27,8 @@ const open = async (browser, options = {}) => {
     noGl = false,
     big = false,
   } = options;
-  const [width, height] = size,
-    phone = width < 700 || height < 500;
+  const [width, height] = size;
+  const phone = width < 700 || height < 500;
   const visitor = await openVisitor(browser, BASE, {
     device: {
       viewport: { width, height },

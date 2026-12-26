@@ -74,6 +74,7 @@ const load = async (page, search = '') => {
   await scrollToTown(page);
   await page.waitForTimeout(1500);
 };
+
 const stand = async (page, index) => {
   await walkTo(page, index, true);
   await page.waitForTimeout(1500);

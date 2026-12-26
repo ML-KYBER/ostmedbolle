@@ -220,8 +220,8 @@ for (const [label, engine, options] of [
   ['chromium desktop', chromium, { viewport: { width: 1440, height: 900 } }],
   ['webkit iPhone', webkit, devices['iPhone 13']],
 ]) {
-  const phone = label.includes('iPhone'),
-    suffix = phone ? 'iphone' : 'desk';
+  const phone = label.includes('iPhone');
+  const suffix = phone ? 'iphone' : 'desk';
   const browser = await engine.launch();
   const { context, page, troubles, violations } = await open(browser, options);
   await load(page);

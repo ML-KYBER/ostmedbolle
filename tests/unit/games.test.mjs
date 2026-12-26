@@ -19,6 +19,7 @@ const verifier = fileURLToPath(
 );
 
 const { check, finish } = createSuite();
+
 const fails = (fn, label) => {
   try {
     fn();
@@ -27,6 +28,7 @@ const fails = (fn, label) => {
     check(label, true);
   }
 };
+
 const fixtures = [];
 
 /** Every way of changing a recorded game that the replay has to refuse. */
@@ -48,8 +50,8 @@ const refusesTampering = (sim, played, label) => {
 
 for (const [id, sim] of Object.entries(GAMES)) {
   for (let run = 0; run < RUNS; run++) {
-    const seed = (0x9e3779b9 * (run + 1) + id.length * 7919) >>> 0,
-      played = await play(id, seed);
+    const seed = (0x9e3779b9 * (run + 1) + id.length * 7919) >>> 0;
+    const played = await play(id, seed);
     if (!played.over) {
       console.log(`${id} seed ${seed}: bot still alive at the tick cap, skipped`);
       continue;
@@ -92,13 +94,13 @@ check(
 );
 
 if (process.env.FIXTURES) {
-  const looker = createBot(GAMES.flugt),
-    far = await play('flugt', 0x5eed, {
-      head: { w: 1440, h: 900, top: 72 },
-      policy: (game, recorder) => {
-        if (game.score < 1700) for (const code of looker.decide(game)) recorder.queue(code);
-      },
-    });
+  const looker = createBot(GAMES.flugt);
+  const far = await play('flugt', 0x5eed, {
+    head: { w: 1440, h: 900, top: 72 },
+    policy: (game, recorder) => {
+      if (game.score < 1700) for (const code of looker.decide(game)) recorder.queue(code);
+    },
+  });
   check(`long flugt fixture reaches ${far.score} m`, far.over && far.score >= 1700);
   fixtures.push({
     id: 'flugt',

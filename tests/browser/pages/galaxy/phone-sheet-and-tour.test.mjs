@@ -59,8 +59,8 @@ const planetSheet = async (page, label, { height }) => {
   check(label + ' phone: the HUD sheet is open', await page.locator('#sted').isVisible());
   await settled(page);
   await page.waitForTimeout(500);
-  const sheet = await rectOf(page, '#sted'),
-    mark = (await visibleLabels(page)).find(item => item.selected);
+  const sheet = await rectOf(page, '#sted');
+  const mark = (await visibleLabels(page)).find(item => item.selected);
   check(
     label + ' phone: HUD sheet at the bottom',
     sheet.bottom <= height + 0.5 && sheet.height <= height * 0.45 + 1,

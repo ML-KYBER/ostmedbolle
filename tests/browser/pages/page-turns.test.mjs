@@ -7,6 +7,7 @@ import { comesTrue } from '../../support/comes-true.mjs';
 const BASE = await siteAddress();
 
 const { check, finish } = createSuite();
+
 const watchTurns = () => {
   window.__vt = undefined;
   addEventListener('pagereveal', e => {
@@ -19,12 +20,15 @@ const watchTurns = () => {
     window.__dor = document.documentElement.classList.contains('fra-dor');
   });
 };
+
 const open = async (browser, device) => {
   const visitor = await openVisitor(browser, BASE, { device });
   await visitor.context.addInitScript(watchTurns);
   return visitor;
 };
+
 const vt = page => page.evaluate(() => window.__vt);
+
 const nav = async (page, action, type) => {
   await Promise.all([page.waitForEvent('load'), action()]);
   let seen = false;
@@ -41,6 +45,7 @@ const nav = async (page, action, type) => {
   await page.waitForTimeout(400);
   return seen;
 };
+
 const runningNames = (page, selector) =>
   page.evaluate(sel => {
     const el = sel ? document.querySelector(sel) : document;

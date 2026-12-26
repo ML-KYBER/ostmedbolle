@@ -54,10 +54,12 @@ const INIT = () => {
 };
 
 const browsers = {};
+
 const launch = (engine, options = {}) =>
   engine === 'chromium'
     ? chromium.launch({ args: GPU, ...options })
     : { firefox, webkit }[engine].launch();
+
 const open = async (name, extra = {}) => {
   const { engine, ...size } = PROFILES[name];
   const { delay = {}, browser, ...options } = extra;
@@ -97,16 +99,19 @@ const toHouse = async (page, house) => {
   }, `.h-${house}`);
   await page.waitForTimeout(1500);
 };
+
 const doorOf = (page, house) =>
   page.evaluate(name => {
     const link = document.querySelector(name);
     const box = (link.querySelector('.doerblad') ?? link).getBoundingClientRect();
     return [box.left + box.width / 2, box.top + box.height / 2];
   }, `.uk.h-${house}`);
+
 const enter = async ({ page, touch }, house) => {
   const spot = await doorOf(page, house);
   await (touch ? page.touchscreen.tap(...spot) : page.mouse.click(...spot));
 };
+
 const started = page =>
   page
     .waitForFunction(() => document.querySelector('html.husintro .hus-lag'), null, {
@@ -116,6 +121,7 @@ const started = page =>
       () => true,
       () => false,
     );
+
 const freed = (page, timeout = 9000) =>
   page
     .waitForFunction(
@@ -130,6 +136,7 @@ const freed = (page, timeout = 9000) =>
       () => true,
       () => false,
     );
+
 const rest = page =>
   page.evaluate(() => {
     const nodes = [...document.querySelectorAll('main, footer, .gade, .bollenaut, .doerblad')];
@@ -139,6 +146,7 @@ const rest = page =>
     });
     return odd.map(node => `${node.tagName}.${node.className} ${node.getAttribute('style')}`);
   });
+
 const clean = async (label, { page, errors: found }) => {
   const csp = await page.evaluate(() => window.__film.csp).catch(() => ['no answer']);
   check(`${label}: no policy violations`, csp.length === 0, csp);
@@ -148,6 +156,7 @@ const clean = async (label, { page, errors: found }) => {
 
 const tooLong = () =>
   new Promise((_, reject) => setTimeout(() => reject(new Error('stood still for 60 s')), 60000));
+
 const run = async jobs => {
   const list = jobs.filter(([name]) => wanted(name));
   const lane = async () => {

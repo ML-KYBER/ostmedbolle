@@ -22,6 +22,7 @@ const visit = patch => ({
   link: 'https://www.instagram.com/p/test/',
   ...patch,
 });
+
 const place = (slug, visits, patch = {}) => ({
   navn: `Sted ${slug}`,
   slug,

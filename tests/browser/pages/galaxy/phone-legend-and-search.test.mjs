@@ -136,8 +136,8 @@ const searchIcon = async (page, label, { width, height }) => {
   await page.fill('#sog-felt', 'ha');
   await page.waitForSelector('#forslag button');
   await page.waitForTimeout(200);
-  const list = await rectOf(page, '#forslag'),
-    bar = await rectOf(page, '#topbar .sog');
+  const list = await rectOf(page, '#forslag');
+  const bar = await rectOf(page, '#topbar .sog');
   check(
     label + ' phone: results sit under the field',
     list.top >= bar.bottom - 1 && list.right <= width + 0.5 && list.left >= -0.5,

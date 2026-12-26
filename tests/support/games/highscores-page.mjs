@@ -17,6 +17,7 @@ const NAMES = [
   'Karl',
   'Ella',
 ];
+
 const rows = (n, offset = 0) =>
   Array.from({ length: n }, (_, i) => ({
     n: NAMES[i] || `X${i}`,
@@ -31,10 +32,12 @@ const PLACE = {
 };
 export const KEY = 'ABCDEFGHJKLMNPQR';
 export const OTHER = 'RQPNMLKJHGFEDCBA';
+
 export const placeOf = body =>
   body.action === 'plads'
     ? { json: { plads: PLACE.plads.filter(entry => body.navne.includes(entry.n)) } }
     : null;
+
 export const OWN = { 'bmo-navne': JSON.stringify(['Kaj', 'Kajsa']) };
 export const OWN_KEY = { ...OWN, 'bmo-navnekode': KEY };
 

@@ -28,11 +28,13 @@ const RESIZED_WIDTH = 1280;
 
 const { check, finish } = createSuite();
 const near = (a, b, tolerance = 1) => Math.abs(a - b) <= tolerance;
+
 const inside = (inner, outer, slack = 1) =>
   inner.left >= outer.left - slack &&
   inner.top >= outer.top - slack &&
   inner.right <= outer.right + slack &&
   inner.bottom <= outer.bottom + slack;
+
 const toScreen = ({ stage }, x, y) => [stage.x + x * stage.scale, stage.y + y * stage.scale];
 
 const PROBES = {

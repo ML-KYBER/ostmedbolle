@@ -59,11 +59,11 @@ const focused = page =>
   page.evaluate(() => {
     const element = document.activeElement;
     if (!element || element === document.body || element === document.documentElement) return null;
-    const box = element.getBoundingClientRect(),
-      look = getComputedStyle(element),
-      after = getComputedStyle(element, '::after');
-    let opacity = 1,
-      hidden = false;
+    const box = element.getBoundingClientRect();
+    const look = getComputedStyle(element);
+    const after = getComputedStyle(element, '::after');
+    let opacity = 1;
+    let hidden = false;
     for (let node = element; node; node = node.parentElement) {
       const style = getComputedStyle(node);
       opacity *= Number(style.opacity);
@@ -71,9 +71,9 @@ const focused = page =>
     }
     const isRinged = ({ outlineStyle, outlineWidth }) =>
       outlineStyle !== 'none' && parseFloat(outlineWidth) > 0;
-    const middle = [box.left + box.width / 2, box.top + box.height / 2],
-      inView =
-        box.right > 4 && box.left < innerWidth - 4 && box.bottom > 4 && box.top < innerHeight - 4;
+    const middle = [box.left + box.width / 2, box.top + box.height / 2];
+    const inView =
+      box.right > 4 && box.left < innerWidth - 4 && box.bottom > 4 && box.top < innerHeight - 4;
     const top = inView
       ? document.elementFromPoint(
           Math.min(Math.max(middle[0], 1), innerWidth - 2),
@@ -106,9 +106,9 @@ const settled = async page => {
   let now = await focused(page);
   for (let turn = 0; turn < 26 && now; turn++) {
     await page.waitForTimeout(turn < 2 ? 50 : 110);
-    const next = await focused(page),
-      still = next?.box === now.box && next.opacity === now.opacity,
-      shown = next?.inView && next.opacity >= LEAST_OPACITY;
+    const next = await focused(page);
+    const still = next?.box === now.box && next.opacity === now.opacity;
+    const shown = next?.inView && next.opacity >= LEAST_OPACITY;
     if (still && (shown || turn > 20)) return next;
     now = next;
   }
@@ -126,8 +126,8 @@ const faultsOf = ({ opacity, hidden, small, inView, covered, ringed, framed }) =
   ].filter(Boolean);
 
 const walk = async (page, key, most = MOST_STOPS) => {
-  const seen = new Set(),
-    faults = [];
+  const seen = new Set();
+  const faults = [];
   let left = 0;
   for (let press = 0; press < most; press++) {
     await page.keyboard.press(key);
@@ -194,8 +194,8 @@ const creditSuite = async (browser, name, { options }) => {
       const covered = await page.evaluate(() =>
         [...document.querySelectorAll('.kredit a, .kredit button')]
           .filter(element => {
-            const { left, top, width, height } = element.getBoundingClientRect(),
-              hit = document.elementFromPoint(left + width / 2, top + height / 2);
+            const { left, top, width, height } = element.getBoundingClientRect();
+            const hit = document.elementFromPoint(left + width / 2, top + height / 2);
             return (
               getComputedStyle(element).visibility !== 'hidden' &&
               !element.contains(hit) &&
@@ -219,12 +219,12 @@ const creditSuite = async (browser, name, { options }) => {
 
 await Promise.all(
   Object.entries(ENGINES).map(async ([name, engine]) => {
-    const browser = await engine.launch(),
-      jobs = [
-        ...PAGES.map(path => [path, pageSuite, path]),
-        ...Object.entries(LOADING).map(entry => [`${entry[0]} loading`, loadingSuite, entry]),
-        ['/kort/ credit', creditSuite],
-      ].filter(([label]) => wanted(`${name} ${label}`));
+    const browser = await engine.launch();
+    const jobs = [
+      ...PAGES.map(path => [path, pageSuite, path]),
+      ...Object.entries(LOADING).map(entry => [`${entry[0]} loading`, loadingSuite, entry]),
+      ['/kort/ credit', creditSuite],
+    ].filter(([label]) => wanted(`${name} ${label}`));
     await Promise.all(
       Array.from({ length: AT_ONCE }, async () => {
         while (jobs.length) {

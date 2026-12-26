@@ -77,12 +77,12 @@ export const settled = page =>
     () => {
       const mark = document.querySelector('.maerke.valgt');
       if (!mark || Number(mark.style.opacity) === 0) return false;
-      const box = mark.getBoundingClientRect(),
-        now = [box.left + box.width / 2, box.top],
-        before = window.__rest,
-        card = document.querySelector('#sted'),
-        left = card && !card.hidden ? card.getBoundingClientRect().left : 0,
-        centre = left > innerWidth / 2 ? left / 2 : innerWidth / 2;
+      const box = mark.getBoundingClientRect();
+      const now = [box.left + box.width / 2, box.top];
+      const before = window.__rest;
+      const card = document.querySelector('#sted');
+      const left = card && !card.hidden ? card.getBoundingClientRect().left : 0;
+      const centre = left > innerWidth / 2 ? left / 2 : innerWidth / 2;
       window.__rest = now;
       return (
         Boolean(before) &&
@@ -142,8 +142,8 @@ export const labelCheck = check => async (page, label, name) => {
 export const lastLineWords = page =>
   page.evaluate(() =>
     [...document.querySelectorAll('#forklaring p > span:last-child')].map(node => {
-      const text = node.firstChild,
-        words = [];
+      const text = node.firstChild;
+      const words = [];
       let at = 0;
       for (const word of text.textContent.split(/(\s+)/)) {
         if (word.trim()) {
@@ -161,14 +161,14 @@ export const lastLineWords = page =>
 
 export const ringReport = page =>
   page.evaluate(() => {
-    const rings = [...document.querySelectorAll('.ring-navn:not(.sol)')],
-      shown = rings.filter(node => Number(node.style.opacity) > 0.05),
-      faint = [...document.querySelectorAll('.maerke')].filter(
-        node =>
-          !node.classList.contains('valgt') &&
-          Number(node.style.opacity) > 0.05 &&
-          Number(node.style.opacity) < 0.55,
-      );
+    const rings = [...document.querySelectorAll('.ring-navn:not(.sol)')];
+    const shown = rings.filter(node => Number(node.style.opacity) > 0.05);
+    const faint = [...document.querySelectorAll('.maerke')].filter(
+      node =>
+        !node.classList.contains('valgt') &&
+        Number(node.style.opacity) > 0.05 &&
+        Number(node.style.opacity) < 0.55,
+    );
     return {
       total: rings.length,
       shown: shown.length,
@@ -185,8 +185,8 @@ export const loopStops = (page, ms = 20000) =>
 
 export const loseContext = page =>
   page.evaluate(() => {
-    const canvas = document.querySelector('#laerred'),
-      gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    const canvas = document.querySelector('#laerred');
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
     window.__lose = gl.getExtension('WEBGL_lose_context');
     window.__lose.loseContext();
   });

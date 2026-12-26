@@ -10,7 +10,7 @@
   },
   "scripts": {
     "start": "php -S localhost:8000 -t site tests/support/router.php",
-    "test": "node --test \"tests/unit/*.test.mjs\" \"tests/api/*.test.mjs\"",
+    "test": "node --test \"tests/unit/**/*.test.mjs\" \"tests/api/*.test.mjs\"",
     "test:pages": "node tests/browser/site/every-page.test.mjs",
     "test:balance": "node --test \"tests/balance/*.test.mjs\"",
     "test:studio": "node --test --test-concurrency=4 \"tests/studio/**/*.test.mjs\"",

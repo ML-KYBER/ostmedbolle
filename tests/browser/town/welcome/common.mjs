@@ -46,6 +46,7 @@ export const done = async page => {
 };
 
 const tapOrClick = (page, selector, phone) => (phone ? page.tap(selector) : page.click(selector));
+
 export const choose = (page, id, phone) =>
   tapOrClick(page, `.dialogue-knap[data-valg=${id}]`, phone);
 
@@ -62,15 +63,19 @@ export const visit = async (page, hash = '/', options = {}) => {
   await page.waitForSelector('.gade', { state: 'attached' });
   await sleep(300);
 };
+
 export const cls = (page, name) =>
   page.evaluate(name => document.documentElement.classList.contains(name), name);
+
 export const waitCls = (page, name, on = true, timeout = 20000) =>
   page.waitForFunction(
     ([name, on]) => document.documentElement.classList.contains(name) === on,
     [name, on],
     { timeout },
   );
+
 export const stored = (page, key) => page.evaluate(key => localStorage.getItem(key), key);
+
 export const townShown = page =>
   page.evaluate(() => {
     const house = document.querySelector('.univers-kort > li');
@@ -88,6 +93,7 @@ export const townShown = page =>
       layers: document.querySelectorAll('.velk-scene, .velk-skyer, .velk-plads').length,
     };
   });
+
 const swipeUp = page =>
   page.evaluate(() => {
     const touch = (x, y) =>
@@ -105,6 +111,7 @@ const swipeUp = page =>
     fire('touchmove', 380);
     fire('touchend', 380);
   });
+
 export const begin = async (page, how, phone) => {
   if (how === 'wheel') await page.mouse.wheel(0, 120);
   else if (how === 'enter') await page.keyboard.press('Enter');
@@ -112,6 +119,7 @@ export const begin = async (page, how, phone) => {
   else if (how === 'swipe') await swipeUp(page);
   else await tapOrClick(page, '.velkomst-vink', phone);
 };
+
 export const answer = async (page, id, phone) => {
   await page.waitForSelector('.dialogue-knap');
   await sleep(2600);

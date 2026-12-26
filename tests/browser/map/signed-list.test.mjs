@@ -25,6 +25,7 @@ fs.mkdirSync(studioData, { recursive: true });
 buildStudio(studioBuild);
 
 const studioEnv = { ...process.env, STUDIO_DATA: studioData, STUDIO_NODE: process.execPath };
+
 const admin = (...args) =>
   execFileSync('php', [path.join(studioApp, 'studio_admin.php'), ...args], {
     env: studioEnv,
@@ -53,6 +54,7 @@ check('studio: udgivet noegle without a team says so', saysNoKey());
 
 const candidates = JSON.parse(fs.readFileSync(path.join(SITE, 'api/kandidater.json')));
 const candidateSlug = Object.keys(candidates)[0];
+
 const visit = (dato, bmo, pris) => ({
   dato,
   bolle: 5.0,
@@ -67,6 +69,7 @@ const visit = (dato, bmo, pris) => ({
   prisKit: 90.0,
   link: null,
 });
+
 const testLeaf = JSON.stringify({
   navn: 'Testbageriet',
   slug: 'testbageriet',

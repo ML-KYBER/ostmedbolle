@@ -18,6 +18,7 @@ const newKey = () =>
   Array.from({ length: 16 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join('');
 
 const scoreFile = data => path.join(data, 'scores.json');
+
 const scoresWith = (data, edit) => {
   const scores = JSON.parse(readFileSync(scoreFile(data), 'utf8'));
   if (edit) {

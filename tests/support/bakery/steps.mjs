@@ -30,6 +30,7 @@ export const ready = async (page, address, hash = '') => {
 
 export const phase = page => page.locator('#spil').getAttribute('data-fase');
 export const dialogueButton = id => `.dialogue:not(.ud) .dialogue-knap[data-valg="${id}"]`;
+
 export const answer = async (page, id) => {
   await page.waitForSelector(dialogueButton(id), { timeout: 15000 });
   await page.click(dialogueButton(id));

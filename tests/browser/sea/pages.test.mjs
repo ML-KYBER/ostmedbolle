@@ -34,13 +34,15 @@ const store = {
 };
 
 const sheet = (name, files, [width, height]) => {
-  const columns = width > height ? 3 : 6,
-    cell = Math.min(width, Math.floor(2200 / columns)),
-    tall = Math.round((cell * height) / width),
-    inputs = files.flatMap(file => ['-i', file]),
-    scaled = files.map((_, i) => `[${i}]scale=${cell - 6}:${tall - 6},pad=${cell}:${tall}[p${i}]`),
-    layout = files.map((_, i) => `${(i % columns) * cell}_${Math.floor(i / columns) * tall}`),
-    stack = `${files.map((_, i) => `[p${i}]`).join('')}xstack=inputs=${files.length}:layout=${layout.join('|')}:fill=0x888888`;
+  const columns = width > height ? 3 : 6;
+  const cell = Math.min(width, Math.floor(2200 / columns));
+  const tall = Math.round((cell * height) / width);
+  const inputs = files.flatMap(file => ['-i', file]);
+  const scaled = files.map(
+    (_, i) => `[${i}]scale=${cell - 6}:${tall - 6},pad=${cell}:${tall}[p${i}]`,
+  );
+  const layout = files.map((_, i) => `${(i % columns) * cell}_${Math.floor(i / columns) * tall}`);
+  const stack = `${files.map((_, i) => `[p${i}]`).join('')}xstack=inputs=${files.length}:layout=${layout.join('|')}:fill=0x888888`;
   execFileSync('ffmpeg', [
     ...['-v', 'error', '-y', ...inputs],
     ...['-filter_complex', [...scaled, stack].join(';'), '-frames:v', '1', '-q:v', '4'],
@@ -61,11 +63,11 @@ const accessible = async ({ page }, root) => {
 };
 
 const visit = async (browser, { name, size, night, big }) => {
-  const shots = [],
-    session = await open(browser, { size, night, big, store }),
-    { page } = session,
-    tools = seaTools(page),
-    wait = ms => page.waitForTimeout(ms);
+  const shots = [];
+  const session = await open(browser, { size, night, big, store });
+  const { page } = session;
+  const tools = seaTools(page);
+  const wait = ms => page.waitForTimeout(ms);
   const scene = async (label, root) => {
     const found = await page.evaluate(probe, root);
     check(`${name} ${label}: nothing sticks out`, !found.wide.length, found.wide.join(' | '));
@@ -146,11 +148,13 @@ const visit = async (browser, { name, size, night, big }) => {
 };
 
 fs.mkdirSync(SHEETS, { recursive: true });
-const browser = await launch(),
-  queue = SIZES.filter(entry => wanted(entry.name)),
-  lane = async () => {
-    while (queue.length) await visit(browser, queue.shift());
-  };
+const browser = await launch();
+const queue = SIZES.filter(entry => wanted(entry.name));
+
+const lane = async () => {
+  while (queue.length) await visit(browser, queue.shift());
+};
+
 await Promise.all([lane(), lane(), lane(), lane()]);
 await browser.close();
 fs.rmSync(WORK, { recursive: true, force: true });

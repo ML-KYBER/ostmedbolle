@@ -14,8 +14,8 @@ const store = (done, extra = {}) => ({
 
 const session = async (browser, name, done, plan) => {
   if (!wanted(name)) return;
-  const visit = await open(browser, { size: [1024, 700], store: store(done) }),
-    tools = { ...seaTools(visit.page), page: visit.page, check, name, words: lines };
+  const visit = await open(browser, { size: [1024, 700], store: store(done) });
+  const tools = { ...seaTools(visit.page), page: visit.page, check, name, words: lines };
   try {
     await tools.cast();
     await plan(tools);
@@ -27,10 +27,12 @@ const session = async (browser, name, done, plan) => {
 };
 
 const browser = await launch();
-const queue = [...sea, ...land],
-  lane = async () => {
-    while (queue.length) await session(browser, ...queue.shift());
-  };
+const queue = [...sea, ...land];
+
+const lane = async () => {
+  while (queue.length) await session(browser, ...queue.shift());
+};
+
 await Promise.all([lane(), lane(), lane(), lane()]);
 await browser.close();
 finish();

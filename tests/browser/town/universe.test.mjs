@@ -6,6 +6,7 @@ import { openVisitor } from '../../support/visitor.mjs';
 const BASE = await siteAddress();
 
 const { check, finish } = createSuite();
+
 const open = async (browser, options, now) => {
   const visitor = await openVisitor(browser, BASE, {
     device: options,
@@ -21,6 +22,7 @@ const load = async page => {
   await page.waitForSelector('.gade .uk');
   await page.waitForTimeout(1200);
 };
+
 const clean = async (label, page, errors) => {
   const csp = await page.evaluate(() => window.__violations);
   check(label + ': no violations', csp.length === 0, csp.join(' | '));

@@ -16,6 +16,7 @@ import {
 
 // The longest film is 3.9 s. On a busy computer Firefox has needed 5.5 s for it.
 const cardLimit = label => (label.startsWith('firefox') ? 6500 : 5200);
+
 const comesUp = (page, house) =>
   page
     .waitForFunction(
@@ -43,6 +44,7 @@ const landing = async () => {
   };
   look();
 };
+
 const lit = (page, house) =>
   page.evaluate(name => {
     const link = document.querySelector(name);
@@ -106,6 +108,7 @@ const shown = (page, house) =>
     const box = card.getBoundingClientRect();
     return box.width > 200 && box.height > 200 && getComputedStyle(card).opacity === '1';
   }, CARDS[house]);
+
 const visitCard = house => async label => {
   const visit = await open(label.split(', ')[0]);
   const { page, touch } = visit;

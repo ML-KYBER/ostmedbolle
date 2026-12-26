@@ -30,15 +30,15 @@ const policies = {
   },
   slange(game, recorder, random) {
     if (recorder.tick % 8) return;
-    const head = game.body[0],
-      target = game.gold || game.food,
-      blocked = (x, y) =>
-        x < 0 ||
-        y < 0 ||
-        x >= game.cols ||
-        y >= game.rows ||
-        game.body.some(part => part.x === x && part.y === y) ||
-        game.rocks.some(part => part.x === x && part.y === y);
+    const head = game.body[0];
+    const target = game.gold || game.food;
+    const blocked = (x, y) =>
+      x < 0 ||
+      y < 0 ||
+      x >= game.cols ||
+      y >= game.rows ||
+      game.body.some(part => part.x === x && part.y === y) ||
+      game.rocks.some(part => part.x === x && part.y === y);
     const options = DIRECTIONS.map((dir, i) => ({ i, x: head.x + dir[0], y: head.y + dir[1] }))
       .filter(option => !blocked(option.x, option.y))
       .map(option => ({
@@ -83,12 +83,12 @@ export function fingerprint(game) {
 }
 
 export async function play(id, seed, { maxTicks = 240 * 900, head: fixed, policy } = {}) {
-  const sim = await import(`../../../site/assets/js/games/sim/${id}.js`),
-    random = createRandom(seed ^ 0x5bd1e995),
-    head = { seed, ...(fixed || HEADERS[seed % HEADERS.length]) },
-    recorder = createRecorder(sim, head),
-    game = recorder.game,
-    chunks = [];
+  const sim = await import(`../../../site/assets/js/games/sim/${id}.js`);
+  const random = createRandom(seed ^ 0x5bd1e995);
+  const head = { seed, ...(fixed || HEADERS[seed % HEADERS.length]) };
+  const recorder = createRecorder(sim, head);
+  const game = recorder.game;
+  const chunks = [];
   while (!game.over && recorder.tick < maxTicks) {
     (policy || policies[id])(game, recorder, random);
     recorder.step();

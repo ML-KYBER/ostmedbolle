@@ -78,9 +78,9 @@ export const installTexts = () => {
 
   const behind = (slide, e, lineBoxes) => {
     const { colour } = window.__inspectorParts;
-    let op = 1,
-      hidden = false,
-      bg = null;
+    let op = 1;
+    let hidden = false;
+    let bg = null;
     for (let a = e; a && a !== slide.parentElement; a = a.parentElement) {
       const s = getComputedStyle(a);
       op *= +s.opacity;
@@ -106,8 +106,8 @@ export const installTexts = () => {
     const cs = getComputedStyle(e);
     canvas.font = `${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize)}px ${cs.fontFamily}`;
     const m = canvas.measureText(text);
-    const fa = m.fontBoundingBoxAscent,
-      fd = m.fontBoundingBoxDescent;
+    const fa = m.fontBoundingBoxAscent;
+    const fd = m.fontBoundingBoxDescent;
     const lines = lineBoxes.map(r => {
       const k = r.height / (fa + fd);
       const base = r.top + fa * k;
@@ -220,13 +220,13 @@ export const installVerdict = () => {
     let best = -Infinity;
     for (const poly of [a, b])
       for (let i = 0; i < 4; i++) {
-        const [x1, y1] = poly[i],
-          [x2, y2] = poly[(i + 1) % 4];
+        const [x1, y1] = poly[i];
+        const [x2, y2] = poly[(i + 1) % 4];
         const len = Math.hypot(x2 - x1, y2 - y1) || 1;
-        const nx = -(y2 - y1) / len,
-          ny = (x2 - x1) / len;
-        const pa = a.map(([x, y]) => x * nx + y * ny),
-          pb = b.map(([x, y]) => x * nx + y * ny);
+        const nx = -(y2 - y1) / len;
+        const ny = (x2 - x1) / len;
+        const pa = a.map(([x, y]) => x * nx + y * ny);
+        const pb = b.map(([x, y]) => x * nx + y * ny);
         const g = Math.max(Math.min(...pb) - Math.max(...pa), Math.min(...pa) - Math.max(...pb));
         best = Math.max(best, g);
       }
@@ -235,8 +235,8 @@ export const installVerdict = () => {
   const touching = (problems, shown) => {
     for (let i = 0; i < shown.length; i++)
       for (let j = i + 1; j < shown.length; j++) {
-        const a = shown[i],
-          b = shown[j];
+        const a = shown[i];
+        const b = shown[j];
         if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
         const g = Math.min(...a.lines.flatMap(la => b.lines.map(lb => -gap(la, lb))));
         if (g > 2) problems.push(`overlap ${g.toFixed(1)}: ${a.text} x ${b.text}`);

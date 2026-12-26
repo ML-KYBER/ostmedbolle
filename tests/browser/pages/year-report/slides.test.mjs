@@ -10,8 +10,8 @@ const table = [];
 for (const [size, browserType, options] of SIZES) {
   const browser = await browserType.launch();
   const { context, page, troubles, violations } = await openReport(browser, BASE, options);
-  let min = 99,
-    low = 99;
+  let min = 99;
+  let low = 99;
   await walk(check, page, size, (i, r) => {
     min = Math.min(min, r.min);
     low = Math.min(low, r.low);

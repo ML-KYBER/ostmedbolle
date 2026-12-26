@@ -103,6 +103,7 @@ const read = page =>
       season: ['vinter', 'jul'].filter(c => document.querySelector('.gade').classList.contains(c)),
     };
   });
+
 export const settled = async (page, least) => {
   await page.waitForTimeout(least);
   let last = null;
@@ -117,7 +118,9 @@ export const settled = async (page, least) => {
     await page.waitForTimeout(150);
   }
 };
+
 export const atDoor = s => s.cur >= 0 && s.lit === 1 && near(s.walkerX, s.doorX);
+
 export const shot = async (page, troubles, label, name) => {
   const violations = await page.evaluate(() => window.__violations);
   check(label + ' ' + name + ': no violations', violations.length === 0, violations.join(' | '));
@@ -128,4 +131,5 @@ export const shot = async (page, troubles, label, name) => {
     window.__violations.length = 0;
   });
 };
+
 export const lonelyWords = page => lonelyLastWords(page, 'main h1, .gade > p, .hus b, .hus span');

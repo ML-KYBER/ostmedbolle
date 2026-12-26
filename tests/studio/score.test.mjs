@@ -100,6 +100,7 @@ const draft = () => ({
     note: '',
   },
 });
+
 const fields = (value, step) => rule.validateStep(value, step).map(item => item.field);
 
 check(

@@ -327,8 +327,10 @@ const run = async (browser, label, options, { dark = false, calm = false, phone 
 
 const chrome = await chromium.launch();
 const safari = await webkit.launch();
+
 const pick = (browser, label, options, setup) =>
   wanted(label) ? run(browser, label, options, setup) : null;
+
 await pick(chrome, 'desk 1440', { viewport: { width: 1440, height: 900 } });
 await pick(
   chrome,

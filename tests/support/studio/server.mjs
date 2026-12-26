@@ -14,6 +14,7 @@ const SESSION = path.join(TESTS, 'support/studio/session.php');
 process.setMaxListeners(40);
 
 let built;
+
 /** The built Studio, made once a suite. */
 export const studioBuild = () => {
   if (!built) {

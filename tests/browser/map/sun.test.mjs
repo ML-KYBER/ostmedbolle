@@ -268,8 +268,8 @@ const basics = async (label, launch, options) => {
 };
 
 const ways = async (label, launch, options) => {
-  const browser = await launch(),
-    phone = options === PHONE;
+  const browser = await launch();
+  const phone = options === PHONE;
   let page = await newPage(browser, options, AFTERNOON);
   await open(page, '#sol');
   await page.waitForSelector('.solbar.ind', { timeout: 12000 });
@@ -479,16 +479,16 @@ const hours = async (label, launch, options) => {
 };
 
 const places = async (label, launch, options) => {
-  const browser = await launch(),
-    page = await newPage(browser, options, AFTERNOON),
-    jump = (centre, zoom) =>
-      page.evaluate(
-        async ([centre, zoom]) => {
-          const { map } = await import('/kort/js/map/map.js');
-          map.jumpTo({ center: centre, zoom });
-        },
-        [centre, zoom],
-      );
+  const browser = await launch();
+  const page = await newPage(browser, options, AFTERNOON);
+  const jump = (centre, zoom) =>
+    page.evaluate(
+      async ([centre, zoom]) => {
+        const { map } = await import('/kort/js/map/map.js');
+        map.jumpTo({ center: centre, zoom });
+      },
+      [centre, zoom],
+    );
   await open(page);
   await sun.turnOn(page);
   await jump([10.2039, 56.1629], 15);
@@ -528,13 +528,13 @@ const places = async (label, launch, options) => {
         address => import(address),
       ),
     );
-    const wrong = [],
-      keep = history.replaceState;
+    const wrong = [];
+    const keep = history.replaceState;
     history.replaceState = () => {};
     for (let i = 0; i < steder.length; i++) {
       actions.openPlace(i, false);
-      const lines = [...document.querySelectorAll('.sol-linje')].filter(line => !line.hidden),
-        expected = !steder[i].lukket && doorOf(steder[i].slug) ? 2 : 0;
+      const lines = [...document.querySelectorAll('.sol-linje')].filter(line => !line.hidden);
+      const expected = !steder[i].lukket && doorOf(steder[i].slug) ? 2 : 0;
       if (
         lines.length !== expected ||
         lines.some(
@@ -553,8 +553,8 @@ const places = async (label, launch, options) => {
 };
 
 const picture = async (label, launch, options) => {
-  const browser = await launch(),
-    page = await newPage(browser, options, AFTERNOON);
+  const browser = await launch();
+  const page = await newPage(browser, options, AFTERNOON);
   await open(page);
   await sun.turnOn(page);
   await sun.chooseDay(page, '21. marts');
@@ -570,9 +570,9 @@ const picture = async (label, launch, options) => {
       );
     for (const { id, type } of map.getStyle().layers)
       if (type === 'symbol') map.setLayoutProperty(id, 'visibility', 'none');
-    const day = '2027-03-21',
-      { rise, set } = daylightOn(day),
-      found = [];
+    const day = '2027-03-21';
+    const { rise, set } = daylightOn(day);
+    const found = [];
     for (const { slug, lukket } of steder) {
       if (lukket || !doorOf(slug)) continue;
       const longest = sunRuns(slug, day).sort((a, b) => b[1] - b[0] - a[1] + a[0])[0];
@@ -603,10 +603,10 @@ const picture = async (label, launch, options) => {
               const read = () => {
                 if (++frames < 4 || !map.areTilesLoaded()) return map.triggerRepaint();
                 map.off('render', read);
-                const gl = map.getCanvas().getContext('webgl2'),
-                  { x, y } = map.project([lon, lat]),
-                  ratio = gl.drawingBufferWidth / map.getCanvas().clientWidth,
-                  pixels = new Uint8Array(4 * 25);
+                const gl = map.getCanvas().getContext('webgl2');
+                const { x, y } = map.project([lon, lat]);
+                const ratio = gl.drawingBufferWidth / map.getCanvas().clientWidth;
+                const pixels = new Uint8Array(4 * 25);
                 gl.bindFramebuffer(gl.FRAMEBUFFER, null);
                 gl.readPixels(
                   Math.round(x * ratio) - 2,
@@ -641,8 +641,8 @@ const picture = async (label, launch, options) => {
     );
     await until(page, () => import('/kort/js/map/map.js').then(({ map }) => map.areTilesLoaded()));
     await page.waitForTimeout(700);
-    const light = await brightness(test, test.light),
-      dark = await brightness(test, test.dark);
+    const light = await brightness(test, test.light);
+    const dark = await brightness(test, test.dark);
     if (light - dark < 25)
       wrong.push({ slug: test.slug, light, dark, at: [test.light, test.dark] });
   }
@@ -700,8 +700,8 @@ const trouble = async (label, launch, options) => {
   await sun.turnOn(page);
   const restored = await page.evaluate(async () => {
     const { map } = await import('/kort/js/map/map.js');
-    const canvas = map.getCanvas(),
-      extension = canvas.getContext('webgl2').getExtension('WEBGL_lose_context');
+    const canvas = map.getCanvas();
+    const extension = canvas.getContext('webgl2').getExtension('WEBGL_lose_context');
     if (!extension) return 'no extension';
     const back = new Promise(resolve =>
       canvas.addEventListener('webglcontextrestored', resolve, { once: true }),

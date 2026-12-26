@@ -20,18 +20,18 @@ const loadOnce = async (browser, width, height, rate) => {
   await page.goto(`${BASE}/indeks/`);
   const started = Date.now();
   await settled(page);
-  const took = Date.now() - started,
-    late = await page.evaluate(() => {
-      const { loadEventEnd } = performance.getEntriesByType('navigation')[0];
-      return window.__long.filter(([start]) => start >= loadEventEnd);
-    });
+  const took = Date.now() - started;
+  const late = await page.evaluate(() => {
+    const { loadEventEnd } = performance.getEntriesByType('navigation')[0];
+    return window.__long.filter(([start]) => start >= loadEventEnd);
+  });
   await context.close();
   return { late, took };
 };
 
 const longTasks = async (browser, width, height, rate) => {
-  const tag = `chromium ${width}${rate > 1 ? ' at a quarter of the speed' : ''}`,
-    tries = [];
+  const tag = `chromium ${width}${rate > 1 ? ' at a quarter of the speed' : ''}`;
+  const tries = [];
   do tries.push(await loadOnce(browser, width, height, rate));
   while (tries.at(-1).late.length && tries.length < 5);
   const last = tries.at(-1);

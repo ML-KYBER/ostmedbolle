@@ -9,8 +9,8 @@ const SCORES = { bisgaard: [7, 4.9], 'hart-osterbro': [12, 5.3], 'bager-bosse': 
 export const settled = page =>
   page.evaluate(async () => {
     const { map } = await import('/kort/js/map/map.js');
-    const wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
-      end = performance.now() + 15000;
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const end = performance.now() + 15000;
     let calm = 0;
     while (calm < 4 && performance.now() < end) {
       calm = map.isMoving() || !map.areTilesLoaded() || !map.loaded() ? 0 : calm + 1;

@@ -47,8 +47,8 @@ const nothingJumps = async (page, tag, { engineName, height }) => {
     );
   const before = await tops();
   await settled(page);
-  const after = await tops(),
-    moved = before.filter((top, i) => top < height && Math.abs(top - after[i]) > 1);
+  const after = await tops();
+  const moved = before.filter((top, i) => top < height && Math.abs(top - after[i]) > 1);
   check(
     `${tag}: nothing above the fold moves when the bootstrap lands`,
     !moved.length,
@@ -127,12 +127,13 @@ const barsAndBands = (tag, seen) => {
 
 const areaRows = (tag, seen) => {
   for (const [name, count, price, label] of seen.areas) {
-    const members = visits.filter(v => v.omr === name),
-      sorted = members.map(v => v.pris).sort((a, b) => a - b),
-      mid = sorted.length / 2,
-      median = sorted.length % 2 ? sorted[Math.floor(mid)] : (sorted[mid - 1] + sorted[mid]) / 2,
-      i = fixture.medianIntervals[name],
-      effect = nominal[`area:${name}`];
+    const members = visits.filter(v => v.omr === name);
+    const sorted = members.map(v => v.pris).sort((a, b) => a - b);
+    const mid = sorted.length / 2;
+    const median =
+      sorted.length % 2 ? sorted[Math.floor(mid)] : (sorted[mid - 1] + sorted[mid]) / 2;
+    const i = fixture.medianIntervals[name];
+    const effect = nominal[`area:${name}`];
     check(
       `${tag}: area ${name}`,
       count.startsWith(`${members.length} besøg`) && price === kr(median),
@@ -144,8 +145,8 @@ const areaRows = (tag, seen) => {
         `${name}: typisk ${kr(median)}${i ? `, 95 %: ${kroner(i.lower)} til ${kr(i.upper)}` : ''}`,
       label,
     );
-    const row = seen.areaTable.find(r => r[0] === name),
-      change = effect && pct(effect.ratio);
+    const row = seen.areaTable.find(r => r[0] === name);
+    const change = effect && pct(effect.ratio);
     check(
       `${tag}: area table ${name}`,
       row[3] === (i ? `${kroner(i.lower)} til ${kr(i.upper)}` : 'for få') &&
@@ -194,10 +195,12 @@ const wordsAndWidths = async (page, tag) => {
   await page.waitForTimeout(150);
   const math = await page.evaluate(() =>
     [...document.querySelectorAll('.formel-boks')].map(box => {
-      const m = box.querySelector('math'),
-        r = m.getBoundingClientRect(),
-        fraction = m.querySelector('mfrac:not([linethickness])'),
-        [top, bottom] = fraction ? [...fraction.children].map(c => c.getBoundingClientRect()) : [];
+      const m = box.querySelector('math');
+      const r = m.getBoundingClientRect();
+      const fraction = m.querySelector('mfrac:not([linethickness])');
+      const [top, bottom] = fraction
+        ? [...fraction.children].map(c => c.getBoundingClientRect())
+        : [];
       return {
         name: box.getAttribute('aria-label'),
         w: r.width,

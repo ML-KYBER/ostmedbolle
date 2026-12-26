@@ -25,9 +25,9 @@ const { check, finish } = createSuite();
 const open = openerFor(BASE);
 
 const theSwitch = async (label, launch, options) => {
-  const browser = await launch(),
-    isPhone = options === PHONE,
-    page = await open(browser, options);
+  const browser = await launch();
+  const isPhone = options === PHONE;
+  const page = await open(browser, options);
   const before = await facts(page);
   check(
     `${label}: off from the start, and nothing is fetched`,
@@ -105,8 +105,8 @@ const theSwitch = async (label, launch, options) => {
 };
 
 const pins = async (label, launch, options) => {
-  const browser = await launch(),
-    page = await open(browser, options, { stored: { 'bmo-kort-lag': '"flere"' } });
+  const browser = await launch();
+  const page = await open(browser, options, { stored: { 'bmo-kort-lag': '"flere"' } });
   await until(
     page,
     async () => (await import('/kort/js/places/unvisited.js')).unvisited.places.length,
@@ -166,8 +166,8 @@ const pins = async (label, launch, options) => {
         location.hash === '#ehlers-bageri',
     ),
   );
-  const scored = await pinOf(page, 'bisgaard'),
-    few = await pinOf(page, 'bager-bosse');
+  const scored = await pinOf(page, 'bisgaard');
+  const few = await pinOf(page, 'bager-bosse');
   check(
     `${label}: Folkets score is on the pin from five ratings, not before`,
     scored.score === '4,9' && few.score === '',
@@ -203,8 +203,8 @@ const pins = async (label, launch, options) => {
 };
 
 const cards = async (label, launch, options) => {
-  const browser = await launch(),
-    page = await open(browser, options);
+  const browser = await launch();
+  const page = await open(browser, options);
   const bad = await page.evaluate(async () => {
     const [{ loadUnvisited, brandOf }, { openUnvisited }, { steder }] = await Promise.all(
       [
@@ -213,15 +213,15 @@ const cards = async (label, launch, options) => {
         '/assets/js/places/place-data.js',
       ].map(address => import(address)),
     );
-    const places = await loadUnvisited(),
-      wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
-      wrong = [];
+    const places = await loadUnvisited();
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const wrong = [];
     for (const place of places) {
       openUnvisited(place, false);
       await wait(30);
       for (const card of document.querySelectorAll('#sted .kort, #sted .ubesoegt')) {
-        const text = card.textContent,
-          say = problem => wrong.push(`${place.slug}: ${problem}`);
+        const text = card.textContent;
+        const say = problem => wrong.push(`${place.slug}: ${problem}`);
         if (/undefined|null|NaN|\[object/.test(text)) say('raw value');
         if (card.querySelector('h2').textContent !== place.navn) say('name');
         if (!/Ikke besøgt af BMO/.test(text)) say('badge');
@@ -318,9 +318,9 @@ const cards = async (label, launch, options) => {
 };
 
 const list = async (label, launch, options) => {
-  const browser = await launch(),
-    isPhone = options === PHONE,
-    page = await open(browser, options);
+  const browser = await launch();
+  const isPhone = options === PHONE;
+  const page = await open(browser, options);
   const act = selector =>
     isPhone ? page.locator(selector).first().tap() : page.locator(selector).first().click();
   await act('#liste');
@@ -429,8 +429,8 @@ const list = async (label, launch, options) => {
 };
 
 const bmoOnly = async (label, launch, options) => {
-  const browser = await launch(),
-    page = await open(browser, options, { stored: { 'bmo-kort-lag': '"flere"' } });
+  const browser = await launch();
+  const page = await open(browser, options, { stored: { 'bmo-kort-lag': '"flere"' } });
   await until(
     page,
     async () => (await import('/kort/js/places/unvisited.js')).unvisited.places.length,
@@ -474,10 +474,10 @@ const bmoOnly = async (label, launch, options) => {
 };
 
 const rating = async (label, launch, options) => {
-  const browser = await launch(),
-    isPhone = options === PHONE,
-    slug = isPhone ? 'bager-bosse' : '180gradi',
-    page = await open(browser, options, { hash: `#${slug}`, scores: null });
+  const browser = await launch();
+  const isPhone = options === PHONE;
+  const slug = isPhone ? 'bager-bosse' : '180gradi';
+  const page = await open(browser, options, { hash: `#${slug}`, scores: null });
   await until(page, () => document.querySelector('#sted.ind h2'));
   const line = () => visible(page, isPhone ? '.kort-folk' : '.folk-linje').textContent();
   await until(page, () =>
@@ -574,8 +574,8 @@ const rating = async (label, launch, options) => {
 };
 
 const keyboard = async (label, launch) => {
-  const browser = await launch(),
-    page = await open(browser, DESKTOP);
+  const browser = await launch();
+  const page = await open(browser, DESKTOP);
   await page.focus('#verden');
   await page.keyboard.press('Enter');
   await page.waitForSelector('.hop.ind');
@@ -653,9 +653,9 @@ const sizes = async (label, launch) => {
       await until(page, () => document.querySelector('#sted.ind h2'));
       await page.waitForTimeout(600);
       const card = await page.evaluate(() => {
-        const sheet = document.querySelector('#sted'),
-          box = sheet.getBoundingClientRect(),
-          isSeen = one => one.offsetParent !== null;
+        const sheet = document.querySelector('#sted');
+        const box = sheet.getBoundingClientRect();
+        const isSeen = one => one.offsetParent !== null;
         return {
           box: [box.left, box.top, box.right, box.bottom].map(Math.round),
           wide: document.documentElement.scrollWidth > innerWidth,
@@ -668,8 +668,8 @@ const sizes = async (label, launch) => {
           small: [...sheet.querySelectorAll('.kort-knapper > *, .pil-linje')]
             .filter(isSeen)
             .filter(one => {
-              const { left, top, width, height } = one.getBoundingClientRect(),
-                middle = top + height / 2;
+              const { left, top, width, height } = one.getBoundingClientRect();
+              const middle = top + height / 2;
               return [-19, 19].some(
                 away =>
                   middle + away < box.bottom &&
@@ -718,6 +718,7 @@ for (const [engine, launch] of Object.entries(ENGINES)) {
 }
 
 const queue = jobs.filter(([name]) => wanted(name));
+
 const next = async () => {
   for (let job = queue.shift(); job; job = queue.shift()) {
     const [name, run, launch, options] = job;
@@ -728,5 +729,6 @@ const next = async () => {
     }
   }
 };
+
 await Promise.all(Array.from({ length: AT_ONCE }, next));
 finish();

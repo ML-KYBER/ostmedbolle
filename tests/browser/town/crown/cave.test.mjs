@@ -16,6 +16,7 @@ const BOT = fs.readFileSync(path.join(ROOT, 'tests/support/flugt/bot.mjs'), 'utf
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
 const TABLET = { viewport: { width: 820, height: 1180 } };
 const PHONE = devices['iPhone 13'];
+
 const sideways = (width, height) => ({
   ...PHONE,
   viewport: { width, height },

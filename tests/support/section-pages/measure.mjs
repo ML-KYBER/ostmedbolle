@@ -3,10 +3,10 @@ const installProbes = () => {
 
   probes.house = (heroBox, after) => {
     if (after && after.display !== 'none') {
-      const w = parseFloat(after.width),
-        h = parseFloat(after.height),
-        l = parseFloat(after.left),
-        b = parseFloat(after.bottom);
+      const w = parseFloat(after.width);
+      const h = parseFloat(after.height);
+      const l = parseFloat(after.left);
+      const b = parseFloat(after.bottom);
       return {
         x: heroBox.x + l,
         r: heroBox.x + l + w,

@@ -55,16 +55,20 @@ const load = async page => {
   await page.waitForSelector('.gade .uk');
   await page.waitForTimeout(1200);
 };
+
 const clean = async (label, { violations, troubles }) => {
   const broken = await violations().catch(() => []);
   check(label + ': no policy violations', broken.length === 0, broken.join(' | '));
   check(label + ': no page errors', troubles.length === 0, troubles.join(' | '));
 };
+
 const snap = (page, file) => page.screenshot({ path: path.join(SHOTS, file) });
+
 const walk = async (page, index) => {
   await walkTo(page, index);
   await page.waitForTimeout(1800);
 };
+
 const filmOver = page =>
   page.waitForFunction(() => !document.documentElement.matches('.husintro, .fra-hus-ud'));
 
@@ -82,8 +86,10 @@ const box = (page, selector) =>
       }
     );
   }, selector);
+
 const apart = (a, b) =>
   a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+
 const SHORT_TEXTS =
   'main h1, .gade > p, .borg-banner, footer .motto, .port b, .port > span:not(.stemsk), .sal b, .gade .hus b, .gade .hus span';
 

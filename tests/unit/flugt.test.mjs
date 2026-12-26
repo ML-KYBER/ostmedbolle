@@ -11,8 +11,8 @@ function flight(speed, hold) {
   game.tick = Math.round(((speed - 7) / 7) * 28800);
   game.gen.at = 1e9;
   game.input('d');
-  let top = 0,
-    ticks = 0;
+  let top = 0;
+  let ticks = 0;
   do {
     if (ticks === hold) game.input('e');
     game.step();
@@ -57,9 +57,9 @@ function flight(speed, hold) {
 {
   begin('replay');
   const play = (seed, head, inputs) => {
-    const recorder = createRecorder(sim, { seed, ...head }),
-      random = createRandom(seed ^ 77),
-      chunks = [];
+    const recorder = createRecorder(sim, { seed, ...head });
+    const random = createRandom(seed ^ 77);
+    const chunks = [];
     while (!recorder.game.over && recorder.tick < 240 * 600) {
       if (inputs && random() < 0.02) recorder.queue(['d', 'e', 's', 't', 'u'][(random() * 5) | 0]);
       recorder.step();
@@ -67,8 +67,8 @@ function flight(speed, hold) {
     }
     return { recorder, chunks, print: JSON.stringify(recorder.game) };
   };
-  const a = play(11, { w: 390, h: 844, top: 64 }, true),
-    b = play(11, { w: 2560, h: 1440, top: 0 }, true);
+  const a = play(11, { w: 390, h: 844, top: 64 }, true);
+  const b = play(11, { w: 2560, h: 1440, top: 0 }, true);
   check('same seed and inputs with other w and h: equal field by field', a.print === b.print);
   check('same seed and inputs twice: same final state', play(11, {}, true).print === a.print);
   const again = replay(sim, { seed: 11, w: 390, h: 844, top: 64 }, a.chunks);
@@ -84,8 +84,8 @@ function flight(speed, hold) {
     `no input ends at the first obstacle (${idle.score} m, ${idle.crash.cause})`,
     idle.crash.cause === 'rock' && Math.abs(first.x - idle.x) < 1,
   );
-  const base = sim.create({ seed: 21 }),
-    bot = createBot(sim);
+  const base = sim.create({ seed: 21 });
+  const bot = createBot(sim);
   drive(base, bot, g => g.score > 300);
   const twin = sim.fork(base);
   for (let i = 0; i < 1000; i++) {
@@ -93,18 +93,18 @@ function flight(speed, hold) {
     twin.step();
   }
   check('fork gives the same future 1000 ticks on', JSON.stringify(base) === JSON.stringify(twin));
-  const recorder = createRecorder(sim, { seed: 31 }),
-    looker = createBot(sim),
-    chunks = [];
+  const recorder = createRecorder(sim, { seed: 31 });
+  const looker = createBot(sim);
+  const chunks = [];
   while (!recorder.game.over) {
     if (recorder.game.score < 2500)
       for (const code of looker.decide(recorder.game)) recorder.queue(code);
     recorder.step();
     if (recorder.due() || recorder.game.over) chunks.push(recorder.take());
   }
-  const started = performance.now(),
-    long = replay(sim, { seed: 31 }, chunks),
-    rate = long.end / ((performance.now() - started) / 1000);
+  const started = performance.now();
+  const long = replay(sim, { seed: 31 }, chunks);
+  const rate = long.end / ((performance.now() - started) / 1000);
   check('a long game replays at over 200,000 ticks a second', rate > 200000, Math.round(rate));
   check(
     'a long bot run replays to the same state',

@@ -18,6 +18,7 @@ const turnAtEnds = (me, street) => {
   if (me.p >= street.high - 2) me.way = -1;
   if (me.p <= street.low + 2) me.way = 1;
 };
+
 const bots = {
   stand: () => false,
   run: (me, state, street) => {

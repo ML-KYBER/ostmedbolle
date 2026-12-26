@@ -64,11 +64,13 @@ const open = async (browser, [width, height], { calm = false, first = false } = 
   await page.goto(`${BASE}/`);
   return { page, context, errors };
 };
+
 const ready = async page => {
   await page.waitForSelector('.gade.spil .by-chip');
   await walkTo(page, 0, true);
   await wait(page, 900);
 };
+
 const scroll = async (page, to) => {
   await page.evaluate(async to => {
     document.querySelector('.gade-strip').scrollLeft = to;
@@ -76,6 +78,7 @@ const scroll = async (page, to) => {
   }, to);
   await wait(page, 120);
 };
+
 const look = page =>
   page.evaluate(() => {
     const find = s => document.querySelector(s);

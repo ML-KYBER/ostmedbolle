@@ -74,24 +74,30 @@ const openShop = async page => {
       .every(a => a.playState === 'finished'),
   );
 };
+
 const pick = (page, id) => page.click(`.kiosk-hat[data-hat="${id}"]`);
 const chasing = page => page.waitForSelector('.jagt-lag', { state: 'attached', timeout: 9000 });
+
 const steal = async page => {
   await openShop(page);
   await pick(page, 'krone');
   await page.click('.kiosk-stjael');
   await chasing(page);
 };
+
 const rate = (page, value) => page.evaluate(next => window.__rate(next), value);
 const stars = page => page.evaluate(() => document.querySelectorAll('.jagt-plads.fuld').length);
+
 const untilStars = (page, count) =>
   page.waitForFunction(n => document.querySelectorAll('.jagt-plads.fuld').length >= n, count, {
     timeout: 60000,
   });
+
 const caught = page =>
   page.waitForFunction(() => document.documentElement.classList.contains('snuppet'), null, {
     timeout: 160000,
   });
+
 const home = page =>
   page.waitForFunction(
     () =>
@@ -101,11 +107,13 @@ const home = page =>
     null,
     { timeout: 15000 },
   );
+
 const ring = page =>
   page.evaluate(() => {
     const style = getComputedStyle(document.activeElement);
     return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
   });
+
 const town = page =>
   page.evaluate(() => {
     const hat = document.querySelector('.bollenaut .krop .hat');

@@ -73,6 +73,7 @@ const settledCard = async (page, timeout) => {
     { timeout: 3000 },
   );
 };
+
 const waitCard = (page, timeout = 12_000) => comesTrue(settledCard(page, timeout));
 
 const sameSize = (a, b) =>

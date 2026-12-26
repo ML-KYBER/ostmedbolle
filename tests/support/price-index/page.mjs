@@ -41,8 +41,8 @@ export const loneWordsIn = page =>
     );
     for (const block of blocks) {
       if (!block.getClientRects().length || block.closest('svg, .kun-laest')) continue;
-      const lines = new Map(),
-        walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      const lines = new Map();
+      const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
         const node = walker.currentNode;
         if (node.parentElement.closest('math, .kun-laest, svg')) continue;

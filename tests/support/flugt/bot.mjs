@@ -10,8 +10,8 @@ function nextLane(game, ahead) {
 }
 
 function steer(game, offset) {
-  const centre = game.y + MID,
-    target = nextLane(game, 30) + offset;
+  const centre = game.y + MID;
+  const target = nextLane(game, 30) + offset;
   return centre < target - 0.15 && game.vy < 1.5 ? ['d', 'e'] : [];
 }
 
@@ -29,10 +29,10 @@ function slicesAhead(game, reach) {
 }
 
 export function createBot(sim, options = {}) {
-  const horizon = options.horizon ?? 288,
-    every = options.every ?? 4,
-    holds = options.holds ?? [14, 29, 120],
-    offsets = options.offsets ?? [0, 0.8, -0.8];
+  const horizon = options.horizon ?? 288;
+  const every = options.every ?? 4;
+  const holds = options.holds ?? [14, 29, 120];
+  const offsets = options.offsets ?? [0, 0.8, -0.8];
   let last = -Infinity;
 
   const rollout = (game, first, script, offset) => {
@@ -65,8 +65,8 @@ export function createBot(sim, options = {}) {
       }
       return list;
     }
-    const release = game.held ? [...reset, 'e'] : reset,
-      list = [{ first: release, script: [], offset: 0 }];
+    const release = game.held ? [...reset, 'e'] : reset;
+    const list = [{ first: release, script: [], offset: 0 }];
     if (game.held && !game.grounded) list.push({ first: reset, script: [], offset: 0 });
     for (const hold of holds)
       list.push({ first: [...release, 'd'], script: [[hold, 'e']], offset: 0 });
@@ -77,13 +77,13 @@ export function createBot(sim, options = {}) {
   const delays = [8, 16, 24, 36, 52, 72, 100, 140];
 
   const best = (game, list) => {
-    let pick = null,
-      score = -Infinity,
-      life = 0,
-      close = 0;
+    let pick = null;
+    let score = -Infinity;
+    let life = 0;
+    let close = 0;
     for (const plan of list) {
-      const [alive, got, shaves] = rollout(game, plan.first, plan.script, plan.offset),
-        value = alive * 1000 + got;
+      const [alive, got, shaves] = rollout(game, plan.first, plan.script, plan.offset);
+      const value = alive * 1000 + got;
       if (value > score) {
         score = value;
         pick = plan;
@@ -104,8 +104,8 @@ export function createBot(sim, options = {}) {
     const now = best(game, list);
     if ((now.life === horizon && now.close === 0) || (game.mode === 'fly' && !game.shore))
       return now.pick.first;
-    const wait = list[0].first,
-      later = [];
+    const wait = list[0].first;
+    const later = [];
     for (const delay of delays)
       for (const hold of holds)
         later.push({
@@ -166,15 +166,15 @@ function partOfARock(game, item, seen) {
 }
 
 export function createCasualBot(sim, seed, options = {}) {
-  const random = seededRandom(seed),
-    scatter = options.scatter ?? 0.09,
-    slip = options.slip ?? 0.04,
-    reaction = options.reaction ?? 0.22,
-    sight = sim.REACH.ahead,
-    seen = new Set(),
-    presses = [];
-  let lastPuff = -Infinity,
-    holding = 0;
+  const random = seededRandom(seed);
+  const scatter = options.scatter ?? 0.09;
+  const slip = options.slip ?? 0.04;
+  const reaction = options.reaction ?? 0.22;
+  const sight = sim.REACH.ahead;
+  const seen = new Set();
+  const presses = [];
+  let lastPuff = -Infinity;
+  let holding = 0;
   const gauss = () => (random() + random() + random() + random() - 2) * 1.7320508075688772;
 
   const plan = (game, item) => {
@@ -183,16 +183,16 @@ export function createCasualBot(sim, seed, options = {}) {
     if (item.k === 'rock')
       for (const other of game.items)
         if (other.k === 'rock' && Math.abs(other.x - (item.x + width)) < 0.05) width += other.w;
-    const hold = holdFor(game, item, width, random),
-      lead = Math.min(hold + 0.11, 0.34),
-      closing = game.speed + (item.k === 'bat' ? item.vx : 0),
-      at =
-        (item.x - game.x + width / 2) / closing -
-        lead +
-        scatter * gauss() +
-        (random() < slip ? 0.15 : 0),
-      when = Math.max(reaction + 0.05 * random(), at),
-      wrong = random() < slip;
+    const hold = holdFor(game, item, width, random);
+    const lead = Math.min(hold + 0.11, 0.34);
+    const closing = game.speed + (item.k === 'bat' ? item.vx : 0);
+    const at =
+      (item.x - game.x + width / 2) / closing -
+      lead +
+      scatter * gauss() +
+      (random() < slip ? 0.15 : 0);
+    const when = Math.max(reaction + 0.05 * random(), at);
+    const wrong = random() < slip;
     presses.push({
       tick: game.tick + Math.round(when * 240),
       hold: Math.round((wrong ? 0.06 : hold) * 240),
@@ -201,8 +201,8 @@ export function createCasualBot(sim, seed, options = {}) {
   };
 
   const puff = (game, codes) => {
-    const target = nextLane(game, sight) - 0.5 + 0.25 * gauss(),
-      gap = 0.14 + random() * 0.08;
+    const target = nextLane(game, sight) - 0.5 + 0.25 * gauss();
+    const gap = 0.14 + random() * 0.08;
     if (
       game.y + MID < target &&
       game.vy < 0.5 &&

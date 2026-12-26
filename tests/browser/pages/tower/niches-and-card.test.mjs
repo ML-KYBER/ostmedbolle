@@ -83,8 +83,8 @@ const plateOfNiche = async (page, name1, niche, phone) => {
     (await page.locator('#plade-navn').textContent()) === niche.name &&
       (await page.locator('#plade-score').textContent()) === grade(niche.total),
   );
-  const box = await rectOf(page, '#plade'),
-    size = page.viewportSize();
+  const box = await rectOf(page, '#plade');
+  const size = page.viewportSize();
   if (phone)
     check(
       name1 + ' plate stands in the calm lowest fifth',
@@ -110,14 +110,14 @@ const cardBesideBun = async (page, shot, { name1, niche, file, plate }) => {
   await plate.click();
   await page.waitForTimeout(700);
   await cardChecks(page, name1, niche);
-  const card = await rectOf(page, '#sted'),
-    focus = await page.evaluate(i => window.bolletaarn.scene.screenOf(i), niche.index);
+  const card = await rectOf(page, '#sted');
+  const focus = await page.evaluate(i => window.bolletaarn.scene.screenOf(i), niche.index);
   const lifted = await page.evaluate(() => document.querySelector('#taarn').style.transform);
-  const reach = focus.scale * 0.28,
-    bunBox = { top: focus.y - reach, bottom: focus.y + reach };
+  const reach = focus.scale * 0.28;
+  const bunBox = { top: focus.y - reach, bottom: focus.y + reach };
   const shift = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(lifted);
-  const dy = shift ? Number(shift[2]) : 0,
-    dx = shift ? Number(shift[1]) : 0;
+  const dy = shift ? Number(shift[2]) : 0;
+  const dx = shift ? Number(shift[1]) : 0;
   const seen = {
     left: focus.x + dx - reach,
     right: focus.x + dx + reach,
@@ -152,10 +152,10 @@ const closeTheCard = async (page, name1, card, phone) => {
 };
 
 const fourNiches = async (page, shot, { label, niches, phone }) => {
-  const lowest = niches[0],
-    highest = niches[niches.length - 1],
-    twoVisits = niches.find(niche => niche.earlier.length),
-    closed = niches.find(niche => niche.closed);
+  const lowest = niches[0];
+  const highest = niches[niches.length - 1];
+  const twoVisits = niches.find(niche => niche.earlier.length);
+  const closed = niches.find(niche => niche.closed);
   const look = [
     ['lowest', lowest, 'laveste'],
     ['highest', highest, 'hoejeste'],

@@ -12,6 +12,7 @@ import { steder } from '../../site/kort/steder.js';
 import { createSuite } from '../support/suite.mjs';
 
 const { check, finish } = createSuite();
+
 const same = (name, actual, expected) =>
   check(name, JSON.stringify(actual) === JSON.stringify(expected), JSON.stringify(actual));
 
@@ -24,6 +25,7 @@ const place = (navn, score, pris, dato = '2024-01-10', first = dato, visits = 1)
   first,
   visits,
 });
+
 const group = (name, places) => ({ name, label: name, places });
 
 const fixture = [

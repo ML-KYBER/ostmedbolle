@@ -82,8 +82,10 @@ export const newPage = async (browser, address, options = {}) => {
 };
 
 export const box = page => page.locator('.dialogue');
+
 export const stored = page =>
   page.evaluate(() => JSON.parse(localStorage.getItem('bmo-samtykke') ?? 'null'));
+
 export const shape = value =>
   value
     ? {

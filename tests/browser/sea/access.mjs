@@ -25,10 +25,10 @@ const strict = async browser => {
 
 const focused = page =>
   page.evaluate(() => {
-    const node = document.activeElement,
-      style = getComputedStyle(node),
-      after = getComputedStyle(node, '::after'),
-      mark = node.querySelector('.kaj-maerke');
+    const node = document.activeElement;
+    const style = getComputedStyle(node);
+    const after = getComputedStyle(node, '::after');
+    const mark = node.querySelector('.kaj-maerke');
     const ring = one => one.outlineStyle !== 'none' && parseFloat(one.outlineWidth) > 0;
     return {
       name: `${node.tagName} ${node.id || node.className}`,

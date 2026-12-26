@@ -45,8 +45,8 @@ const sim = page =>
     ),
   );
 
-const screenX = (s, x) => s.stage.x + x * s.stage.scale,
-  screenY = (s, y) => s.stage.y + y * s.stage.scale;
+const screenX = (s, x) => s.stage.x + x * s.stage.scale;
+const screenY = (s, y) => s.stage.y + y * s.stage.scale;
 
 const touch = (page, type, x, y) =>
   page.evaluate(
@@ -86,8 +86,13 @@ const policies = {
     if (step % 25 === 3) await page.keyboard.up('ArrowLeft');
   },
   async slange(page, s) {
-    const head = s.body[0],
-      keys = { '0,-1': 'ArrowUp', '0,1': 'ArrowDown', '-1,0': 'ArrowLeft', '1,0': 'ArrowRight' };
+    const head = s.body[0];
+    const keys = {
+      '0,-1': 'ArrowUp',
+      '0,1': 'ArrowDown',
+      '-1,0': 'ArrowLeft',
+      '1,0': 'ArrowRight',
+    };
     const blocked = (x, y) =>
       x < 0 || y < 0 || x >= s.cols || y >= s.rows || s.body.some(p => p.x === x && p.y === y);
     // After three cheeses it steers into the wall, so that the round ends.
@@ -137,12 +142,12 @@ const policies = {
         top: stage.framed ? 0 : document.querySelector('.hud').getBoundingClientRect().bottom,
       })),
     );
-    const top = field.top + 8,
-      areaHeight = field.h - top - 14,
-      sc = Math.min((field.w - 16) / s.fw, areaHeight / s.fh),
-      fx = (field.w - s.fw * sc) / 2,
-      x = fieldX => screenX(s, fx + fieldX * sc),
-      y = screenY(s, field.h * 0.6);
+    const top = field.top + 8;
+    const areaHeight = field.h - top - 14;
+    const sc = Math.min((field.w - 16) / s.fw, areaHeight / s.fh);
+    const fx = (field.w - s.fw * sc) / 2;
+    const x = fieldX => screenX(s, fx + fieldX * sc);
+    const y = screenY(s, field.h * 0.6);
     if (s.balls.some(b => b.stuck)) {
       if (touchMode) {
         await touch(page, 'pointerdown', x(40), y);

@@ -333,8 +333,8 @@ for (const [label, engine, options] of [
         const label = [...b.querySelectorAll('span')].find(
           x => x.getClientRects().length && x.getBoundingClientRect().width > 4,
         );
-        const r = b.getBoundingClientRect(),
-          t = label?.getBoundingClientRect();
+        const r = b.getBoundingClientRect();
+        const t = label?.getBoundingClientRect();
         return {
           id: b.id,
           text: label?.textContent,
@@ -425,8 +425,8 @@ for (const [label, engine, options] of [
         const span = [...b.querySelectorAll('span')].find(
           x => x.getClientRects().length && x.getBoundingClientRect().width > 4,
         );
-        const r = b.getBoundingClientRect(),
-          t = span.getBoundingClientRect();
+        const r = b.getBoundingClientRect();
+        const t = span.getBoundingClientRect();
         return t.left >= r.left - 0.5 && t.right <= r.right + 0.5;
       });
     const inside = selector => {
@@ -545,10 +545,10 @@ for (const [label, engine, options] of [
     );
     const geometry = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
-      const sheet = box('#sted'),
-        top = box('.top'),
-        credit = box('.kredit'),
-        toolbar = box('.knapper');
+      const sheet = box('#sted');
+      const top = box('.top');
+      const credit = box('.kredit');
+      const toolbar = box('.knapper');
       const overlap = (a, b) =>
         a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
       return {

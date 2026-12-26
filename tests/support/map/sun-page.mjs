@@ -45,8 +45,8 @@ export const inLanes = async (jobs, check) => {
 export const settled = page =>
   page.evaluate(async () => {
     const [{ map }] = await Promise.all([import('/kort/js/map/map.js')]);
-    const wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
-      end = performance.now() + 15000;
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const end = performance.now() + 15000;
     let calm = 0;
     while (calm < 3 && performance.now() < end) {
       calm = map.isMoving() || !map.areTilesLoaded() ? 0 : calm + 1;
@@ -57,6 +57,7 @@ export const settled = page =>
 export const textOf = (page, selector) => page.locator(selector).first().textContent();
 export const answer = page => textOf(page, '.solbar-svar');
 export const clock = page => textOf(page, '.solbar-ur');
+
 export const isOn = page =>
   page.evaluate(() => document.documentElement.classList.contains('sol-paa'));
 
@@ -108,8 +109,8 @@ export const facts = page =>
           '/kort/js/core/state.js',
         ].map(address => import(address)),
       );
-    const sunny = sunnySlugs(shownTime()),
-      lit = steder.filter(place => !place.lukket && sunny.has(place.slug));
+    const sunny = sunnySlugs(shownTime());
+    const lit = steder.filter(place => !place.lukket && sunny.has(place.slug));
     return {
       on: sunClock.on,
       live: sunClock.live,
@@ -144,9 +145,9 @@ export const chooseDay = async (page, name) => {
 };
 
 export const dragSun = async (page, share, { release = true } = {}) => {
-  const track = await page.locator('.solbar-bane').boundingBox(),
-    sun = await page.locator('.solbar-sol circle').last().boundingBox(),
-    y = sun.y + sun.height / 2;
+  const track = await page.locator('.solbar-bane').boundingBox();
+  const sun = await page.locator('.solbar-sol circle').last().boundingBox();
+  const y = sun.y + sun.height / 2;
   await page.mouse.move(sun.x + sun.width / 2, y);
   await page.mouse.down();
   await page.mouse.move(track.x + track.width * share, y, { steps: 12 });

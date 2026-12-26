@@ -99,6 +99,7 @@ const lane = async () => {
     }
   }
 };
+
 await Promise.all(Array.from({ length: LANES }, lane));
 await browser.close();
 finish();

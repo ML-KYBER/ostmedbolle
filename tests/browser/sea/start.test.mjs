@@ -7,6 +7,7 @@ const dayBefore = back => {
     .map((part, i) => String(part).padStart(i ? 2 : 4, '0'))
     .join('-');
 };
+
 const stored = (extra = {}) => ({
   'bmo-hav': {
     trips: 1,
@@ -230,10 +231,12 @@ const ending = browser => {
   });
 };
 
-const browser = await launch(),
-  lane = async list => {
-    for (const test of list) await test(browser);
-  };
+const browser = await launch();
+
+const lane = async list => {
+  for (const test of list) await test(browser);
+};
+
 await Promise.all([
   lane([swinging, locked]),
   lane([course, bumps, cheeseShip]),

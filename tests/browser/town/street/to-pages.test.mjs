@@ -18,10 +18,10 @@ const { check, finish } = createSuite();
 
 const freeze = page =>
   page.evaluate(() => {
-    const queue = new Map(),
-      seen = new Map();
-    let id = 1e6,
-      now = performance.now();
+    const queue = new Map();
+    const seen = new Map();
+    let id = 1e6;
+    let now = performance.now();
     performance.now = () => now;
     window.requestAnimationFrame = work => (queue.set(++id, work), id);
     window.cancelAnimationFrame = n => void queue.delete(n);
@@ -103,22 +103,22 @@ const compare = (page, shown, whole) =>
         const image = new Image();
         image.src = `data:image/png;base64,${png}`;
         await image.decode();
-        const canvas = new OffscreenCanvas(image.width, image.height),
-          pen = canvas.getContext('2d', { willReadFrequently: true });
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const pen = canvas.getContext('2d', { willReadFrequently: true });
         pen.drawImage(image, 0, 0);
         return pen;
       };
       const [a, b] = await Promise.all([read(shown), read(whole)]);
       return houses.flatMap(({ name, left, top, width, height }) =>
         ['left', 'right'].flatMap(side => {
-          const unit = width / 320,
-            from = Math.round(side === 'left' ? left - 52 * unit : left + width + 6 * unit),
-            wide = Math.round(46 * unit),
-            y = Math.max(0, Math.round(top + height * 0.3)),
-            high = Math.round(height * 0.42);
+          const unit = width / 320;
+          const from = Math.round(side === 'left' ? left - 52 * unit : left + width + 6 * unit);
+          const wide = Math.round(46 * unit);
+          const y = Math.max(0, Math.round(top + height * 0.3));
+          const high = Math.round(height * 0.42);
           if (from < 0 || from + wide > a.canvas.width) return [];
-          const one = a.getImageData(from, y, wide, high).data,
-            two = b.getImageData(from, y, wide, high).data;
+          const one = a.getImageData(from, y, wide, high).data;
+          const two = b.getImageData(from, y, wide, high).data;
           let other = 0;
           for (let i = 0; i < one.length; i += 4)
             if (
@@ -136,17 +136,17 @@ const compare = (page, shown, whole) =>
   );
 
 const sides = async (kind, dark) => {
-  const [engine, options] = DEVICES[kind],
-    label = `${kind} ${dark ? 'night' : 'day'}`,
-    browser = await engine.launch(),
-    [shown, whole] = await Promise.all([
-      walkThrough(browser, options, dark, false),
-      walkThrough(browser, options, dark, true),
-    ]),
-    helper = await chromium.launch(),
-    page = await helper.newPage();
-  const cut = {},
-    met = new Set();
+  const [engine, options] = DEVICES[kind];
+  const label = `${kind} ${dark ? 'night' : 'day'}`;
+  const browser = await engine.launch();
+  const [shown, whole] = await Promise.all([
+    walkThrough(browser, options, dark, false),
+    walkThrough(browser, options, dark, true),
+  ]);
+  const helper = await chromium.launch();
+  const page = await helper.newPage();
+  const cut = {};
+  const met = new Set();
   let looked = 0;
   for (let i = 0; i < SAMPLES; i++) {
     const together = shown[i].houses.every(

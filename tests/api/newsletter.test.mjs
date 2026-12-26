@@ -64,6 +64,7 @@ const rows = () =>
       'WHERE noegle != ? ORDER BY tid, noegle',
     OLD,
   );
+
 const rowOf = key => rows().filter(row => row.noegle === key);
 
 const mails = () => {
@@ -352,6 +353,7 @@ const holdsMailBackOnAFullDay = async ({ signUp, leave }, code) => {
 
 const account = (port, more = {}) =>
   JSON.stringify({ vaert: `127.0.0.1:${port}`, bruger: MAILBOX, kode: PASSWORD, ...more });
+
 const accountFile = path.join(data, 'smtp.json');
 
 const deliversThroughTheMailServer = async (site, mail) => {

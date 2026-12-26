@@ -308,8 +308,8 @@ const rideAgainAndAbort = async (page, name, run) => {
 };
 
 const rideRun = async (browser, label, options, shot, { night, record }) => {
-  const name = `${label} ${night ? 'night' : 'day'} ride`,
-    mode = night ? 'nat' : 'dag';
+  const name = `${label} ${night ? 'night' : 'day'} ride`;
+  const mode = night ? 'nat' : 'dag';
   const seeds = {
     ...HAT,
     ...(night ? NIGHT : {}),

@@ -95,6 +95,7 @@ export const recordRuns = page =>
   });
 
 const SHOTS = path.join(RESULTS, 'flugt');
+
 export const shoot = (page, size, name) => {
   fs.mkdirSync(SHOTS, { recursive: true });
   return page.screenshot({ path: path.join(SHOTS, `${name}-${size.name}.png`), caret: 'initial' });

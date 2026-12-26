@@ -61,8 +61,8 @@ function lookaheadRun(seed, goal) {
     if (name === 'slice') events.slice++;
     if (name === 'zone') events.zones.push([value, game.score]);
   });
-  const bot = createBot(sim),
-    snapshots = [];
+  const bot = createBot(sim);
+  const snapshots = [];
   while (!game.over && game.score < goal) {
     if (!events.firstLake && game.lakes.length) events.firstLake = Math.round(game.lakes[0].x0);
     if (!events.firstThing && game.items.some(i => i.k !== 'slice'))
@@ -84,14 +84,14 @@ function lookaheadRun(seed, goal) {
 }
 
 function pieceTrial(piece, zone, speed, seed) {
-  const game = sim.create({ seed }),
-    random = createRandom(seed ^ 0x2545f491);
+  const game = sim.create({ seed });
+  const random = createRandom(seed ^ 0x2545f491);
   game.tick = Math.round(((speed - 7) / 7) * 28800);
   game.speed = speed;
   game.gen.at = 1e9;
-  const ctx = { speed, zone, metres: 0, lakes: 5, last: '', random },
-    out = piece.kind === 'run' ? layRun(ctx, piece.name) : layLake(ctx, piece.name),
-    base = game.x + (piece.kind === 'run' ? 10 : 2);
+  const ctx = { speed, zone, metres: 0, lakes: 5, last: '', random };
+  const out = piece.kind === 'run' ? layRun(ctx, piece.name) : layLake(ctx, piece.name);
+  const base = game.x + (piece.kind === 'run' ? 10 : 2);
   for (const item of out.items) {
     const placed = { id: game.next++, ...item, x: item.x + base };
     if (item.k !== 'slice' && item.k !== 'pit') placed.close = 9;

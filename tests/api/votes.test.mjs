@@ -26,6 +26,7 @@ const [first, second, third] = places;
 /** A moment of a Danish winter, one hour ahead of UTC, in seconds. */
 const winter = (year, month, day, hour, minute = 0, second = 0) =>
   Date.UTC(year, month - 1, day, hour - 1, minute, second) / 1000;
+
 const DECEMBER = winter(2026, 12, 10, 12);
 const CLOSING = winter(2026, 12, 31, 20);
 
@@ -35,6 +36,7 @@ const clockAt = (moment, folder = data) => serveAt(folder, 'stem.php', moment - 
 const votesFor = (answer, place) => Object.fromEntries(answer.stemmer)[place] ?? 0;
 const stored = sql => rowsOf(data, 'stem', sql);
 const change = sql => inDatabase(data, 'stem', database => database.exec(sql));
+
 const seed = rows =>
   inDatabase(data, 'stem', database => {
     const insert = database.prepare(
@@ -42,14 +44,17 @@ const seed = rows =>
     );
     for (const row of rows) insert.run(...row);
   });
+
 const many = (count, row) => Array.from({ length: count }, (_, i) => row(i));
 
 const december = await clockAt(DECEMBER);
 const earlier = await clockAt(DECEMBER - 10);
 
 const proof = () => proofFrom(earlier);
+
 const vote = async (device, sted, given) =>
   december.post({ action: 'stem', enhed: deviceCode(device), sted, ...(given ?? (await proof())) });
+
 const withdraw = (device, server = december) =>
   server.post({ action: 'fortryd', enhed: deviceCode(device) });
 

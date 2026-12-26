@@ -83,6 +83,7 @@ const now = page =>
         .join(),
     };
   });
+
 const matches = (s, dark) => {
   if (s.dark !== dark) return false;
   if (dark && s.meta !== '#141B2F') return false;
@@ -92,6 +93,7 @@ const matches = (s, dark) => {
   if (s.pressed !== undefined && s.pressed !== null && s.pressed !== String(dark)) return false;
   return true;
 };
+
 const ready = async page => {
   await page.waitForFunction(() => document.readyState === 'complete', null, { timeout: 30000 });
   await page
@@ -101,6 +103,7 @@ const ready = async page => {
     .catch(() => {});
   await page.waitForTimeout(700);
 };
+
 const toStreet = page =>
   page.evaluate(() => {
     document.documentElement.classList.add('glider');
@@ -109,6 +112,7 @@ const toStreet = page =>
       behavior: 'instant',
     });
   });
+
 const toggleHome = async page => {
   await page.evaluate(() =>
     document.querySelector('button.mode[aria-label="Mørk tilstand"]').click(),

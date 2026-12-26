@@ -53,10 +53,12 @@ const load = async page => {
   await scrollToTown(page);
   await page.waitForTimeout(1200);
 };
+
 const walk = async (page, index, wait = 1900) => {
   await walkTo(page, index);
   await page.waitForTimeout(wait);
 };
+
 const moving = page =>
   page.evaluate(() => {
     const nameOf = li => {
@@ -75,6 +77,7 @@ const moving = page =>
     }
     return out;
   });
+
 const dialogue = page =>
   page.evaluate(() => {
     const box = document.querySelector('.dialogue:not([inert])');
@@ -86,10 +89,12 @@ const dialogue = page =>
       }
     );
   });
+
 const choose = async (page, id) => {
   await page.locator(`.dialogue:not([inert]) .dialogue-knap[data-valg="${id}"]`).click();
   await page.waitForTimeout(1100);
 };
+
 const parkBoxes = page =>
   page.evaluate(() => {
     const box = selector => {
@@ -106,14 +111,17 @@ const parkBoxes = page =>
       bubble: box('.park-ven .taeller-boble'),
     };
   });
+
 const shot = async (page, file) => {
   const before = await page.evaluate(() => window.__violations.length);
   await page.screenshot({ caret: 'initial', path: file });
   await page.evaluate(n => window.__violations.splice(n), before);
 };
+
 const area = (a, b) =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
   Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+
 const inside = (r, vw) => r.left >= -1 && r.right <= vw + 1;
 
 const geometry = async (browser, label, options) => {

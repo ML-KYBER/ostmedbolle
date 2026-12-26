@@ -236,6 +236,7 @@ await browser.close();
 browser = await webkit.launch();
 await run('iphone', browser, { ...devices['iPhone 14'] }, true, 'iphone');
 await browser.close();
+
 const withoutStorage = () => {
   const fail = () => {
     throw new DOMException('blocked', 'SecurityError');

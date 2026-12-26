@@ -79,6 +79,7 @@ check(
 
 const folder = mkdtempSync(path.join(tmpdir(), 'release-test-'));
 process.on('exit', () => rmSync(folder, { recursive: true, force: true }));
+
 const write = (name, files) => {
   const site = path.join(folder, name);
   for (const [file, lines] of Object.entries(files)) {
@@ -105,11 +106,13 @@ const SMALL = {
   'map/lib/map.css': ['m {}'],
   'map/open.js': ["load('css/dock.css');"],
 };
+
 const joinedSite = (name, others) => {
   const site = write(name, { ...SMALL, ...others });
   joinStylesheets(site);
   return site;
 };
+
 const small = joinedSite('small');
 const smallFile = file => readFileSync(path.join(small, file), 'utf8');
 const addresses = file => [...smallFile(file).matchAll(/href="([^"]+)/g)].map(([, href]) => href);
@@ -163,8 +166,10 @@ const tree = write('tree', {
   'plain.html': ['<p>'],
 });
 nameModules(tree);
+
 const namesIn = page =>
   [...page.matchAll(/modulepreload" href="([^"]+)/g)].map(([, href]) => href).join();
+
 const named = readFileSync(path.join(tree, 'map/index.html'), 'utf8');
 const eager = readFileSync(path.join(tree, 'map/eager.html'), 'utf8');
 check(

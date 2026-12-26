@@ -40,15 +40,19 @@ const fixture = JSON.parse(
 );
 
 const { check, finish } = createSuite();
+
 const near = (a, b, tolerance = TOLERANCE) =>
   a === b || (Number.isFinite(a) && Math.abs(a - b) <= tolerance * Math.max(1, Math.abs(b)));
+
 const close = (name, actual, expected, tolerance = TOLERANCE) =>
   check(name, near(actual, expected, tolerance), `${actual} vs ${expected}`);
+
 const closeInterval = (name, actual, expected, tolerance = TOLERANCE) => {
   if (expected == null) return check(name, actual == null, JSON.stringify(actual));
   close(`${name} lower`, actual?.lower, expected.lower, tolerance);
   close(`${name} upper`, actual?.upper, expected.upper, tolerance);
 };
+
 const same = (name, actual, expected) =>
   check(name, JSON.stringify(actual) === JSON.stringify(expected), JSON.stringify(actual));
 
@@ -75,9 +79,9 @@ close('mid-rank splits ties', midRankPercentile([1, 2, 2, 3], 2), 0.5);
 close('mid-rank below all', midRankPercentile([1, 2, 3], 0), 0);
 close('mid-rank above all', midRankPercentile([1, 2, 3], 9), 1);
 
-const first = seededRandom(20221),
-  second = seededRandom(20221),
-  stream = Array.from({ length: 1000 }, first);
+const first = seededRandom(20221);
+const second = seededRandom(20221);
+const stream = Array.from({ length: 1000 }, first);
 check(
   'the generator repeats with the same seed',
   stream.every(x => x === second()),
@@ -119,25 +123,27 @@ const cubicFit = olsCoefficients(
 [2, -3, 0.5, -0.01].forEach((c, j) =>
   close(`ols recovers a cubic coefficient ${j}`, cubicFit[j], c),
 );
-const values = [1, 2, 3, 4, 6],
-  meanOnly = ols(
-    values.map(() => [1]),
-    values,
-  ),
-  meanHc3 = Math.sqrt(values.reduce((s, v) => s + (v - 3.2) ** 2 / (1 - 1 / 5) ** 2, 0) / 25);
+const values = [1, 2, 3, 4, 6];
+const meanOnly = ols(
+  values.map(() => [1]),
+  values,
+);
+const meanHc3 = Math.sqrt(values.reduce((s, v) => s + (v - 3.2) ** 2 / (1 - 1 / 5) ** 2, 0) / 25);
 close('ols mean-only model gives the mean', meanOnly.coef[0], 3.2);
 close('HC3 for the mean equals its closed form', meanOnly.se[0], meanHc3);
 close('leverage of the mean-only model is 1/n', meanOnly.leverage[2], 0.2);
-const groupA = [3, 5, 4],
-  groupB = [8, 6, 9, 11],
-  hc3Part = g => {
-    const m = g.reduce((s, v) => s + v, 0) / g.length;
-    return g.reduce((s, v) => s + (v - m) ** 2, 0) / (g.length - 1) ** 2;
-  },
-  twoGroups = ols(
-    [...groupA.map(() => [1, 0]), ...groupB.map(() => [1, 1])],
-    [...groupA, ...groupB],
-  );
+const groupA = [3, 5, 4];
+const groupB = [8, 6, 9, 11];
+
+const hc3Part = g => {
+  const m = g.reduce((s, v) => s + v, 0) / g.length;
+  return g.reduce((s, v) => s + (v - m) ** 2, 0) / (g.length - 1) ** 2;
+};
+
+const twoGroups = ols(
+  [...groupA.map(() => [1, 0]), ...groupB.map(() => [1, 1])],
+  [...groupA, ...groupB],
+);
 close('dummy coefficient is the difference of means', twoGroups.coef[1], 8.5 - 4);
 close(
   'HC3 of a two-group dummy equals the sum of group variances over n - 1',
@@ -259,9 +265,9 @@ close(
 close('bootstrap p is at most 1', bootstrapPValue([-1, 1]), 1);
 same('Holm steps down and stays monotone', holm([0.01, 0.04, 0.03]), [0.03, 0.06, 0.06]);
 same('Holm caps at 1', holm([0.5, 0.6]), [1, 1]);
-const twoShares = newcombeInterval(14, 22, 13, 37),
-  w1 = wilsonInterval(14, 22),
-  w2 = wilsonInterval(13, 37);
+const twoShares = newcombeInterval(14, 22, 13, 37);
+const w1 = wilsonInterval(14, 22);
+const w2 = wilsonInterval(13, 37);
 close('Newcombe difference', twoShares.difference, 14 / 22 - 13 / 37);
 close(
   'Newcombe lower from the Wilson limits',
@@ -292,8 +298,8 @@ check(
   'fixture visits come from steder.js',
   fixture.visits.every(v => known.get(`${v.slug} ${v.dato} ${v.pris}`)?.bmo === v.bmo),
 );
-const visits = fixture.visits,
-  prices = visits.map(v => v.pris);
+const visits = fixture.visits;
+const prices = visits.map(v => v.pris);
 for (const [p, value] of Object.entries(fixture.quantiles))
   close(`fixture quantile ${p}`, quantile(prices, Number(p)), value);
 for (const [p, value] of Object.entries(fixture.quantileIntervals)) {
@@ -356,24 +362,25 @@ const compareModel = (label, result, expected) => {
       check(`${label} ${name} n`, effect.n === expected.counts[name], effect.n);
   }
 };
-const cpi = fixture.series.alt,
-  bread = fixture.series.brod,
-  indexRuns = {
-    nominal: timeDummyIndex(visits),
-    areaOnly: timeDummyIndex(visits, { withScore: false }),
-    plain: timeDummyIndex(visits, { withArea: false, withScore: false }),
-    real: timeDummyIndex(visits, { deflator: cpi }),
-    bread: timeDummyIndex(visits, { deflator: bread }),
-    upTo55: timeDummyIndex(
-      visits.filter(v => v.pris <= 55),
-      { periods: periodsOf(visits) },
-    ),
-  },
-  trendRuns = {
-    nominal: trendGrowth(visits),
-    real: trendGrowth(visits, { deflator: cpi }),
-    bread: trendGrowth(visits, { deflator: bread }),
-  };
+
+const cpi = fixture.series.alt;
+const bread = fixture.series.brod;
+const indexRuns = {
+  nominal: timeDummyIndex(visits),
+  areaOnly: timeDummyIndex(visits, { withScore: false }),
+  plain: timeDummyIndex(visits, { withArea: false, withScore: false }),
+  real: timeDummyIndex(visits, { deflator: cpi }),
+  bread: timeDummyIndex(visits, { deflator: bread }),
+  upTo55: timeDummyIndex(
+    visits.filter(v => v.pris <= 55),
+    { periods: periodsOf(visits) },
+  ),
+};
+const trendRuns = {
+  nominal: trendGrowth(visits),
+  real: trendGrowth(visits, { deflator: cpi }),
+  bread: trendGrowth(visits, { deflator: bread }),
+};
 for (const [name, result] of Object.entries(indexRuns))
   compareModel(`index ${name}`, result, fixture.index[name]);
 for (const [name, result] of Object.entries(trendRuns))
@@ -384,14 +391,14 @@ for (const [key, expected] of Object.entries(fixture.trendBy))
     trendGrowth(visits, { deflator: fixture.series[key] }),
     expected,
   );
-const nominalAreas = indexRuns.nominal.areas.slice(1),
-  adjusted = holm(nominalAreas.map(a => a.p));
+const nominalAreas = indexRuns.nominal.areas.slice(1);
+const adjusted = holm(nominalAreas.map(a => a.p));
 nominalAreas.forEach((a, i) =>
   close(`fixture Holm ${a.area}`, adjusted[i], fixture.holm[`area:${a.area}`]),
 );
 const stepwise = timeDummyIndexSteps(visits);
-let yields = 0,
-  step = stepwise.next();
+let yields = 0;
+let step = stepwise.next();
 while (!step.done) {
   yields++;
   step = stepwise.next();
@@ -399,25 +406,25 @@ while (!step.done) {
 check('the stepwise index yields once per draw', yields === 1999 + 38, yields);
 same('the stepwise index equals the plain one', step.value, indexRuns.nominal);
 
-const quality = timeDummyIndex(visits, { replicates: 0 }),
-  design = hedonicDesign(visits, { periods: periodsOf(visits) }),
-  meanOf = xs => xs.reduce((s, x) => s + x, 0) / xs.length;
+const quality = timeDummyIndex(visits, { replicates: 0 });
+const design = hedonicDesign(visits, { periods: periodsOf(visits) });
+const meanOf = xs => xs.reduce((s, x) => s + x, 0) / xs.length;
 quality.periods.slice(1).forEach(period => {
-  const inPeriod = years => design.rows.filter(v => years.includes(yearOf(v.dato))),
-    now = inPeriod(period.years),
-    base = inPeriod(quality.periods[0].years),
-    shift =
-      Math.log(quality.score.ratio) * (meanOf(now.map(v => v.bmo)) - meanOf(base.map(v => v.bmo))) +
-      quality.areas
-        .slice(1)
-        .reduce(
-          (s, a) =>
-            s +
-            Math.log(a.ratio) *
-              (now.filter(v => v.omr === a.area).length / now.length -
-                base.filter(v => v.omr === a.area).length / base.length),
-          0,
-        );
+  const inPeriod = years => design.rows.filter(v => years.includes(yearOf(v.dato)));
+  const now = inPeriod(period.years);
+  const base = inPeriod(quality.periods[0].years);
+  const shift =
+    Math.log(quality.score.ratio) * (meanOf(now.map(v => v.bmo)) - meanOf(base.map(v => v.bmo))) +
+    quality.areas
+      .slice(1)
+      .reduce(
+        (s, a) =>
+          s +
+          Math.log(a.ratio) *
+            (now.filter(v => v.omr === a.area).length / now.length -
+              base.filter(v => v.omr === a.area).length / base.length),
+        0,
+      );
   close(
     `index ${period.years.join('-')} is the geometric mean ratio times the quality factor`,
     period.ratio,
@@ -431,17 +438,17 @@ fixture.wilson.forEach(band => {
   close(`fixture Wilson ${band.band} upper`, interval.upper, band.upper);
 });
 fixture.newcombe.forEach(pair => {
-  const a = fixture.wilson.find(b => b.band === pair.a),
-    b = fixture.wilson.find(c => c.band === pair.b),
-    interval = newcombeInterval(a.k, a.n, b.k, b.n);
+  const a = fixture.wilson.find(b => b.band === pair.a);
+  const b = fixture.wilson.find(c => c.band === pair.b);
+  const interval = newcombeInterval(a.k, a.n, b.k, b.n);
   close(`fixture Newcombe ${pair.a} vs ${pair.b} lower`, interval.lower, pair.lower);
   close(`fixture Newcombe ${pair.a} vs ${pair.b} upper`, interval.upper, pair.upper);
 });
-const scored = visits.filter(v => v.bmo != null),
-  rank = spearman(
-    scored.map(v => v.pris),
-    scored.map(v => v.bmo),
-  );
+const scored = visits.filter(v => v.bmo != null);
+const rank = spearman(
+  scored.map(v => v.pris),
+  scored.map(v => v.bmo),
+);
 close('fixture Spearman rho', rank.rho, fixture.spearman.rho);
 closeInterval('fixture Spearman interval', rank, fixture.spearman);
 visits.forEach((v, i) => {

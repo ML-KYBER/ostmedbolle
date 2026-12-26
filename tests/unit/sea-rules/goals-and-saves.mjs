@@ -10,7 +10,7 @@ import {
   placeOf,
   same,
   state,
-} from '../support/sea/in-node.mjs';
+} from '../../support/sea/in-node.mjs';
 
 const nearest = (ids, from) =>
   [...ids].sort((a, b) => distance(placeOf(a), from) - distance(placeOf(b), from))[0];
@@ -63,8 +63,8 @@ export const goals = () => {
     load({ done: Object.fromEntries(done.map(id => [id, {}])) });
     const has = id => done.includes(id);
     for (const from of [spot, placeOf('vrag'), placeOf('hvede')]) {
-      const want = expected(has, from) ?? 'free',
-        now = goal.createGoal().current(from);
+      const want = expected(has, from) ?? 'free';
+      const now = goal.createGoal().current(from);
       if (now.id !== want) bad.push(`${mask}: ${now.id} for ${want}`);
       if (!now.short || !now.how) bad.push(`${mask}: empty line`);
     }

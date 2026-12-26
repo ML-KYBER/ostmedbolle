@@ -145,8 +145,8 @@ const gatesSuite = async (browser, label, contextOptions) => {
     JSON.stringify(widths.find(row => new Set(row).size > 1)),
   );
   const dips = index => {
-    let count = 0,
-      below = false;
+    let count = 0;
+    let below = false;
     const full = Math.max(...samples.map(r => r[index][1]));
     for (const row of samples) {
       const w = row[index][1];

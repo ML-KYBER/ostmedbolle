@@ -47,6 +47,7 @@ export const load = async (page, address) => {
 export const read = (page, key) => page.evaluate(k => localStorage.getItem(k), key);
 export const json = async (page, key) => JSON.parse((await read(page, key)) || 'null');
 export const chipText = page => page.locator('.by-chip').textContent();
+
 export const stop = page =>
   page.evaluate(() => {
     const stops = [...document.querySelectorAll('.univers-kort .uk')];
@@ -57,7 +58,9 @@ export const stop = page =>
           item.parentElement.classList.contains('taendt')),
     );
   });
+
 export const rafCount = page => page.evaluate(() => window.__raf);
+
 export const sampleJump = async (page, trigger, real = false) => {
   const run = page.evaluate(
     async trigger => {
@@ -163,14 +166,17 @@ export const rects = (page, selectors) =>
     }
     return out;
   }, selectors);
+
 export const overlap = (a, b) =>
   a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
 export const clearOf = (box, others, name) => {
   const hit = Object.entries(others)
     .filter(([, other]) => overlap(box, other))
     .map(([k]) => k);
   return { pass: hit.length === 0, info: `${name} overlaps ${hit.join(',')}` };
 };
+
 export const PROTECT = [
   'main > .logo',
   'main > .slot',
@@ -234,12 +240,15 @@ export const midJumpShot = async (page, trigger, name) => {
 };
 
 export const gapOf = key => (key === 'g1' ? 2 : Number(key.slice(1)));
+
 export const walkToStop = async (page, index) => {
   await page.evaluate(i => document.querySelector(`.by-sted[data-stop="${i}"]`).click(), index);
   await wait(page, 2600);
 };
+
 export const OBSTACLES =
   '.univers-kort .uk b, .univers-kort .uk span, .univers-kort .uk .doerblad, .univers-kort .borg-banner, .univers-kort .port-lys, .gade-pynt .lygte, .gade-pynt .gadeskilt, .by-figurer > *';
+
 export const slicesOnObstacles = page =>
   page.evaluate(selector => {
     const boxes = [...document.querySelectorAll(selector)]

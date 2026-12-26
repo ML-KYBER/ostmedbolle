@@ -43,8 +43,8 @@ const labelCheck = async (page, name) => {
   }
   for (let i = 0; i < tags.length; i++)
     for (let j = i + 1; j < tags.length; j++) {
-      const a = tags[i].box,
-        b = tags[j].box;
+      const a = tags[i].box;
+      const b = tags[j].box;
       const apart = a[2] + 2 <= b[0] || b[2] + 2 <= a[0] || a[3] + 2 <= b[1] || b[3] + 2 <= a[1];
       check(`${name}: ${tags[i].text} clear of ${tags[j].text}`, apart);
     }

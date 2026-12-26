@@ -72,6 +72,7 @@ const post = (route, payload, { agent = CHROME, extra = {}, raw } = {}) =>
     },
     body: raw ?? JSON.stringify(payload),
   });
+
 const beacon = (payload, options) => post('/api/stat.php', payload, options);
 const view = (side = 'forside', more = {}) => ({ side, ny: true, fra: '', ...more });
 
@@ -81,7 +82,9 @@ const php = (code, ...args) =>
     env: { ...process.env, BMO_DATA: data },
     encoding: 'utf8',
   });
+
 const stat = (sql, ...values) => rowsOf(data, 'stat', sql, ...values);
+
 const counts = () =>
   Object.fromEntries(
     stat('SELECT felt, vaerdi, SUM(n) AS n FROM taeller GROUP BY felt, vaerdi').map(row => [
@@ -89,10 +92,13 @@ const counts = () =>
       row.n,
     ]),
   );
+
 const nothingCounted = () => Object.keys(counts()).length === 0;
+
 const reset = () => {
   for (const table of ['taeller', 'minut', 'time']) stat(`DELETE FROM ${table}`);
 };
+
 const addKey = () =>
   stat(
     'INSERT INTO noegle (id, pk, sat) VALUES (1, ?, ?)',
@@ -163,6 +169,7 @@ const visit = (side, source, device = 'computer', other) => ({
   [`enhed:${device}`]: 1,
   ...(other && { [`andet:${other}`]: 1 }),
 });
+
 const elsewhere = host => visit('forside', 'andet', 'computer', host);
 const from = (fra, side) => view(side, { fra });
 const once = (...events) => Object.fromEntries(events.map(event => [`brug:${event}`, 1]));
@@ -397,6 +404,7 @@ const consented = (sql, ...values) => rowsOf(data, 'samtykke', sql, ...values);
 const columnsOf = table => consented(`PRAGMA table_info(${table})`).map(column => column.name);
 const record = (payload, options) => post('/api/samtykke.php', payload, options);
 const given = { id: `${'A'.repeat(21)}b`, valg: 'ja', v: 1 };
+
 const holdsNoneOf = (file, words) => {
   const bytes = readFileSync(file);
   return words.filter(word => bytes.includes(word));

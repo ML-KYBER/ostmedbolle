@@ -68,10 +68,10 @@ export const skaeringSteps = async (check, page, label, still) => {
   const panBox = await page.evaluate(() => {
     const zone = window.__stage.screenOf('pan');
     const bounds = document.querySelector('#scene').getBoundingClientRect();
-    const left = Math.max(zone.x, bounds.left),
-      top = Math.max(zone.y, bounds.top),
-      right = Math.min(zone.x + zone.width, bounds.right),
-      bottom = Math.min(zone.y + zone.height, bounds.bottom);
+    const left = Math.max(zone.x, bounds.left);
+    const top = Math.max(zone.y, bounds.top);
+    const right = Math.min(zone.x + zone.width, bounds.right);
+    const bottom = Math.min(zone.y + zone.height, bounds.bottom);
     return {
       x: (left + right) / 2,
       y: (top + bottom) / 2,

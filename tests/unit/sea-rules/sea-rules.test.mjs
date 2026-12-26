@@ -18,8 +18,8 @@ import {
   load,
   same,
   state,
-} from '../support/sea/in-node.mjs';
-import { broken, goals } from './sea-goals-and-saves.mjs';
+} from '../../support/sea/in-node.mjs';
+import { broken, goals } from './goals-and-saves.mjs';
 
 const prices = group =>
   GOODS.filter(good => good.group === group).reduce((sum, good) => sum + good.price, 0);
@@ -156,10 +156,10 @@ const shop = () => {
 
 const newDay = () => {
   load();
-  const late = new Date(2026, 11, 31, 23, 59, 59),
-    early = new Date(2027, 0, 1, 0, 0, 1),
-    day = daily.dayKey(late),
-    next = daily.dayKey(early);
+  const late = new Date(2026, 11, 31, 23, 59, 59);
+  const early = new Date(2027, 0, 1, 0, 0, 1);
+  const day = daily.dayKey(late);
+  const next = daily.dayKey(early);
   same('day key', [day, next], ['2026-12-31', '2027-01-01']);
   same('nothing to deliver before loading', state.deliverFreight(day), 0);
   state.loadFreight(day);
@@ -177,19 +177,19 @@ const newDay = () => {
   same('and pay again', state.takeBottle(next, 0), 2);
 
   const visits = Array.from({ length: 30 }, (_, i) => ({ navn: `Sted ${i}` }));
-  let spots = 0,
-    onLand = 0,
-    outside = 0,
-    close = 0,
-    twins = 0,
-    home = 0,
-    unstable = 0;
-  const seen = new Set(),
-    targets = new Set();
+  let spots = 0;
+  let onLand = 0;
+  let outside = 0;
+  let close = 0;
+  let twins = 0;
+  let home = 0;
+  let unstable = 0;
+  const seen = new Set();
+  const targets = new Set();
   for (let i = 0; i < 730; i++) {
     const key = daily.dayKey(new Date(2027, 0, 1 + i, 12));
-    const list = daily.bottlesFor(key, visits),
-      to = daily.freightFor(key);
+    const list = daily.bottlesFor(key, visits);
+    const to = daily.freightFor(key);
     if (JSON.stringify(list) !== JSON.stringify(daily.bottlesFor(key, visits))) unstable++;
     if (to.id !== daily.freightFor(key).id) unstable++;
     if (to.id === 'havn') home++;

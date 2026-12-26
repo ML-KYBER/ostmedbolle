@@ -18,6 +18,7 @@ globalThis.fetch = async () => ({
 let answer = null;
 globalThis.self = { postMessage: message => answer?.(message) };
 await import('../../site/kort/js/route/route-worker.js');
+
 const ask = data =>
   new Promise(resolve => {
     answer = resolve;
@@ -28,6 +29,7 @@ const metresBetween = (a, b) => {
   const lat = (((a.lat + b.lat) / 2) * Math.PI) / 180;
   return Math.hypot((a.lat - b.lat) * 111320, (a.lon - b.lon) * 111320 * Math.cos(lat));
 };
+
 const lineLength = line =>
   line
     .slice(1)
@@ -127,12 +129,14 @@ check(
 );
 
 const hoursOf = intervals => Array.from({ length: 7 }, () => intervals);
+
 const statusAt = (place, clock) => {
   if (!place.t) return null;
   for (const [opens, closes] of place.t[clock.day])
     if (clock.minutes >= opens && clock.minutes < closes) return { open: true, closes };
   return { open: false };
 };
+
 const early = { slug: 'early', t: hoursOf([[420, 600]]) };
 const late = { slug: 'late', t: hoursOf([[540, 1080]]) };
 const unknown = { slug: 'unknown' };

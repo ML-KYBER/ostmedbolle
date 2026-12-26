@@ -9,27 +9,35 @@ export const fixture = JSON.parse(
 export const plain = value => JSON.parse(JSON.stringify(value).replaceAll('\u00a0', ' '));
 
 const minus = text => text.replace('-', '−');
+
 export const comma = (value, digits = 1) => {
   const text = value.toFixed(digits);
   return minus(Number(text) === 0 ? Math.abs(value).toFixed(digits) : text).replace('.', ',');
 };
+
 const round = value => Math.sign(value) * Math.round(Math.abs(value) + 1e-12);
+
 export const whole = value => {
   const rounded = Math.round(value);
   return rounded < 0 ? `−${-rounded}` : `${Math.abs(rounded)}`;
 };
+
 export const kroner = value => {
   if (Number.isInteger(value)) return `${value}`;
   return Number.isInteger(value * 2) ? value.toFixed(1).replace('.', ',') : `${Math.round(value)}`;
 };
+
 export const kr = value => `${kroner(value)} kr.`;
 export const pct = ratio => (ratio - 1) * 100;
+
 const listOf = items =>
   items.length > 1 ? `${items.slice(0, -1).join(', ')} og ${items.at(-1)}` : items[0];
+
 const side = ({ lower, upper }) => {
   if (lower > 1) return 1;
   return upper < 1 ? -1 : 0;
 };
+
 const WORDS = { 1: 'mere end', 0: 'omtrent som', '-1': 'mindre end' };
 
 export const nominal = fixture.index.nominal.effects;
@@ -46,6 +54,7 @@ const names = {
   kaffe: 'Kaffe',
   cafe: 'Caféer og restauranter',
 };
+
 const yearly = effect =>
   `${comma(pct(effect.ratio))} % om året (${comma(pct(effect.bootstrap.lower))} til ${comma(pct(effect.bootstrap.upper))} %)`;
 
@@ -75,11 +84,11 @@ const priceTexts = () => {
 
 const checkerText = () => {
   const out = [];
-  const today = fixture.todayLevel.prices,
-    price = 40,
-    below = today.filter(p => p < price - 1e-9).length,
-    equal = today.filter(p => Math.abs(p - price) <= 1e-9).length,
-    cheaper = Math.round(((below + equal / 2) / today.length) * 100);
+  const today = fixture.todayLevel.prices;
+  const price = 40;
+  const below = today.filter(p => p < price - 1e-9).length;
+  const equal = today.filter(p => Math.abs(p - price) <= 1e-9).length;
+  const cheaper = Math.round(((below + equal / 2) / today.length) * 100);
   out.push([
     '#tjek-dom',
     `Af ${today.length} boller var ${cheaper} % billigere og ${100 - cheaper} % dyrere end din, regnet i dagens priser`,
@@ -109,11 +118,11 @@ const indexTexts = () => {
 const ingredientTexts = () => {
   const out = [];
   const made = [
-      ['brod', 'brød'],
-      ['ost', 'ost'],
-      ['smor', 'smør'],
-    ],
-    groups = { 1: [], 0: [], '-1': [] };
+    ['brod', 'brød'],
+    ['ost', 'ost'],
+    ['smor', 'smør'],
+  ];
+  const groups = { 1: [], 0: [], '-1': [] };
   for (const [key, word] of made) groups[side(by(key).bootstrap)].push(word);
   const full = ['1', '0', '-1'].find(s => groups[s].length === made.length);
   out.push([
@@ -125,8 +134,8 @@ const ingredientTexts = () => {
           .map(s => `${WORDS[s]} ${listOf(groups[s])}`)
           .join(', ')}`,
   ]);
-  const y22 = fixture.yearly['2022'],
-    y24 = fixture.yearly['2024'];
+  const y22 = fixture.yearly['2022'];
+  const y24 = fixture.yearly['2024'];
   out.push([
     '#kit',
     `kostede typisk ${kr(y22.kit)} i 2022 (${y22.kitN} besøg) og ${kr(y24.kit)} i 2024 (${y24.kitN} besøg).`,
@@ -139,14 +148,14 @@ const areaTexts = () => {
   const named = Object.entries(fixture.holm)
     .filter(([key, p]) => p <= 0.05 && side(nominal[key].bootstrap))
     .map(([key]) => key.slice(5));
-  const dearer = named.filter(a => nominal[`area:${a}`].ratio > 1),
-    cheaperAreas = named.filter(a => nominal[`area:${a}`].ratio < 1);
+  const dearer = named.filter(a => nominal[`area:${a}`].ratio > 1);
+  const cheaperAreas = named.filter(a => nominal[`area:${a}`].ratio < 1);
   out.push(['#omr-h', areaHeading(named, dearer, cheaperAreas)]);
   for (const a of named) {
-    const e = nominal[`area:${a}`],
-      up = e.ratio > 1,
-      low = up ? pct(e.bootstrap.lower) : 100 * (1 - e.bootstrap.upper),
-      high = up ? pct(e.bootstrap.upper) : 100 * (1 - e.bootstrap.lower);
+    const e = nominal[`area:${a}`];
+    const up = e.ratio > 1;
+    const low = up ? pct(e.bootstrap.lower) : 100 * (1 - e.bootstrap.upper);
+    const high = up ? pct(e.bootstrap.upper) : 100 * (1 - e.bootstrap.lower);
     out.push([
       '#omr-model',
       `${a} ${whole(Math.abs(pct(e.ratio)))} % ${up ? 'dyrere' : 'billigere'} (95 %: ${whole(low)} til ${whole(high)} %)`,
@@ -157,14 +166,14 @@ const areaTexts = () => {
 
 const valueTexts = () => {
   const out = [];
-  const bands = fixture.wilson,
-    best = bands.reduce((p, q) => (q.k / q.n > p.k / p.n ? q : p)),
-    contrast = other => {
-      const pair = fixture.newcombe.find(
-        n => (n.a === best.band && n.b === other.band) || (n.b === best.band && n.a === other.band),
-      );
-      return pair.a === best.band ? pair.lower > 0 : pair.upper < 0;
-    };
+  const bands = fixture.wilson;
+  const best = bands.reduce((p, q) => (q.k / q.n > p.k / p.n ? q : p));
+  const contrast = other => {
+    const pair = fixture.newcombe.find(
+      n => (n.a === best.band && n.b === other.band) || (n.b === best.band && n.a === other.band),
+    );
+    return pair.a === best.band ? pair.lower > 0 : pair.upper < 0;
+  };
   out.push([
     '#vaerdi-h',
     `${bands.every(b => b === best || contrast(b)) ? 'Størst chance for en god bolle til' : 'Flest gode boller til'} ${best.band} kr.`,

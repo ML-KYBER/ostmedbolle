@@ -15,8 +15,10 @@ const { data, post, later, start, sendPart, stream, newRun } = site;
 
 const spil = (sql, ...values) => rowsOf(data, 'spil', sql, ...values);
 const nonce = token => token.split('.')[1];
+
 const storedParts = token =>
   spil('SELECT COUNT(*) AS n FROM chunks WHERE nonce = ?', nonce(token))[0].n;
+
 const submit = (game, token, name = 'KAT') => site.submit(game, token, name, KEY);
 const error = answer => answer.data.error;
 const refusedAs = (answer, code) => error(answer) === code;

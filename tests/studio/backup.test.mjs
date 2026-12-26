@@ -18,6 +18,7 @@ const BACKUP_NAME = /^studio-\d{4}-\d{2}-\d{2}(-\d+)?\.bmo$/;
 const site = studioCopy();
 const data = emptyFolder('studio-backup-data');
 const home = emptyFolder('studio-backup-home');
+
 const env = (dir = data) => ({
   ...process.env,
   BMO_BACKUP_PASSPHRASE: PHRASE,
@@ -34,10 +35,13 @@ function run(command, args, dir) {
 
 const cli = (...args) => run('php', [path.join(site, 'app/studio_admin.php'), ...args]);
 const cliIn = (dir, ...args) => run('php', [path.join(site, 'app/studio_admin.php'), ...args], dir);
+
 const phpIn = (dir, code) =>
   run('php', ['-r', `require getenv('STUDIO_APP') . '/start.php'; ${code}`], dir);
+
 const tool = (file, ...args) => run(process.execPath, [file, ...args]);
 const mode = file => fs.statSync(file).mode & 0o777;
+
 const backups = () =>
   fs.existsSync(path.join(data, 'backup'))
     ? fs

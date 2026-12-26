@@ -8,12 +8,14 @@ import { noWebGL } from '../../support/no-webgl.mjs';
 const BASE = await siteAddress();
 const AT_ONCE = 3;
 const PHONE = devices['iPhone 13'];
+
 const touch = (width, height) => ({
   viewport: { width, height },
   deviceScaleFactor: 2,
   isMobile: true,
   hasTouch: true,
 });
+
 const DESK = { viewport: { width: 1440, height: 900 } };
 const ENGINES = {
   Chromium: {

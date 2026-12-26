@@ -15,11 +15,13 @@ const run = async (browser, name, options, plan) => {
 };
 
 const bubble = page => page.locator('.kaj-raab span');
+
 const story = (page, wait) =>
   page
     .waitForSelector('.dialogue-valg button', { timeout: wait })
     .then(() => true)
     .catch(() => false);
+
 const fromCaptain = page =>
   page.evaluate(
     () =>

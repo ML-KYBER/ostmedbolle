@@ -118,9 +118,9 @@ for (const [label, engine, options, mobile] of [
     exampleTexts.join('|'),
   );
   const chipFit = await page.locator('.spoerg-forslag').evaluate(row => {
-    const box = row.getBoundingClientRect(),
-      form = document.querySelector('.spoerg-raekke').getBoundingClientRect(),
-      last = row.lastElementChild.getBoundingClientRect();
+    const box = row.getBoundingClientRect();
+    const form = document.querySelector('.spoerg-raekke').getBoundingClientRect();
+    const last = row.lastElementChild.getBoundingClientRect();
     row.scrollLeft = row.scrollWidth;
     const end = row.lastElementChild.getBoundingClientRect();
     row.scrollLeft = 0;

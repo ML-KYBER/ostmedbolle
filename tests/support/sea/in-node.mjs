@@ -1,6 +1,7 @@
 import { createSuite } from '../suite.mjs';
 
 export const { check, finish } = createSuite();
+
 export const same = (name, got, want) =>
   check(name, JSON.stringify(got) === JSON.stringify(want), got);
 

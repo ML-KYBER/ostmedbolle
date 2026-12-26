@@ -5,6 +5,7 @@ import { steder } from '../../site/kort/steder.js';
 import { createSuite } from '../support/suite.mjs';
 
 const { check, finish } = createSuite();
+
 const close = (name, actual, expected, tolerance = 1e-9) =>
   check(name, Math.abs(actual - expected) <= tolerance, `${actual} vs ${expected}`);
 

@@ -28,6 +28,7 @@ const day = offset =>
   new Date(Date.now() + offset * DAY).toLocaleDateString('sv-SE', {
     timeZone: 'Europe/Copenhagen',
   });
+
 const today = day(0);
 const yesterday = day(-1);
 

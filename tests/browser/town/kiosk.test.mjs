@@ -71,12 +71,16 @@ const cheese = (page, count) =>
     const { addCheese } = await import('/assets/js/cheese/bank.js');
     addCheese(count, 'gade');
   }, count);
+
 const said = page => page.evaluate(() => window.__said);
 const hears = (page, text) => until(page, text => window.__said.some(s => s[1] === text), text);
+
 const quiet = page =>
   until(page, () => !document.querySelector('.by-fest').textContent, null, 9000);
+
 const stopOf = selector =>
   [...document.querySelectorAll('.univers-kort .uk')].indexOf(document.querySelector(selector));
+
 const atKiosk = page =>
   until(
     page,
@@ -89,6 +93,7 @@ const atKiosk = page =>
     null,
     9000,
   );
+
 const walk = async (page, selector) => {
   await page.evaluate(
     async index => {
@@ -110,6 +115,7 @@ const walk = async (page, selector) => {
     selector,
   );
 };
+
 const clean = async (page, tag) =>
   check(
     `${tag}: no errors or csp`,

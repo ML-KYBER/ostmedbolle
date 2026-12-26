@@ -29,11 +29,11 @@ const layout = async (label, launch) => {
     [1920, 1080, false],
   ]) {
     const page = await newPage(
-        browser,
-        { viewport: { width, height }, hasTouch: touch },
-        AFTERNOON,
-      ),
-      size = `${label} ${width}×${height}`;
+      browser,
+      { viewport: { width, height }, hasTouch: touch },
+      AFTERNOON,
+    );
+    const size = `${label} ${width}×${height}`;
     await open(page);
     const before = await page.locator('.dok button:visible').evaluateAll(all =>
       all.map(button => ({
@@ -78,8 +78,8 @@ const layout = async (label, launch) => {
             if (!one.getClientRects().length) return false;
             const text = document.createRange();
             text.selectNodeContents(one);
-            const inner = text.getBoundingClientRect(),
-              outer = one.getBoundingClientRect();
+            const inner = text.getBoundingClientRect();
+            const outer = one.getBoundingClientRect();
             return inner.left < outer.left - 1 || inner.right > outer.right + 1;
           })
           .map(one => one.className || one.tagName),
@@ -117,8 +117,8 @@ const layout = async (label, launch) => {
       )
       .catch(() => {});
     const sources = await page.evaluate(() => {
-      const text = document.querySelector('#kilder'),
-        box = text.getBoundingClientRect();
+      const text = document.querySelector('#kilder');
+      const box = text.getBoundingClientRect();
       return {
         open: !text.inert,
         cut: text.scrollWidth - text.clientWidth,
@@ -219,15 +219,15 @@ const keyboard = async (label, launch) => {
 };
 
 const labels = async (label, launch) => {
-  const browser = await launch(),
-    page = await newPage(browser, DESKTOP, AFTERNOON),
-    shows = (selector, opacity) =>
-      until(
-        page,
-        ([selector, opacity]) =>
-          getComputedStyle(document.querySelector(selector), '::after').opacity === opacity,
-        [selector, opacity],
-      );
+  const browser = await launch();
+  const page = await newPage(browser, DESKTOP, AFTERNOON);
+  const shows = (selector, opacity) =>
+    until(
+      page,
+      ([selector, opacity]) =>
+        getComputedStyle(document.querySelector(selector), '::after').opacity === opacity,
+      [selector, opacity],
+    );
   await open(page);
   await page.hover('#solside');
   check(`${label}: the sun button has its label`, await shows('#solside', '1'));
