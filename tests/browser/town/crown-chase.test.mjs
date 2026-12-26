@@ -2,24 +2,20 @@ import { loadavg } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
+import { filmOver } from '../../support/street-walk.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 const suite = createSuite();
 const { part } = suite;
-const TEARDOWN =
-  /Refused to apply a stylesheet|Loading was canceled|Importing a module script failed|ViewTransition|Transition was skipped|Failed to load resource|due to access control checks/;
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
 const PHONE = devices['iPhone 13'];
 const SMALL = { ...PHONE, viewport: { width: 320, height: 568 } };
 const FAST = 3;
 
-const prepare = ({ seed, dark }) => {
-  window.__csp = [];
-  document.addEventListener('securitypolicyviolation', e =>
-    window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`),
-  );
+const listen = () => {
   const real = performance.now.bind(performance);
   const ask = requestAnimationFrame.bind(window);
   let rate = 1;
@@ -42,27 +38,24 @@ const prepare = ({ seed, dark }) => {
     document.addEventListener('dialogue:open', () => window.__seen.push('dialogue'));
     section.addEventListener('street:step', e => (window.__p = e.detail.at));
   });
-  if (sessionStorage.getItem('__seeded')) return;
-  sessionStorage.setItem('__seeded', '1');
-  for (const key of ['bmo-rum', 'bmo-by', 'bmo-holger-hej', 'bmo-herold'])
-    localStorage.setItem(key, '1');
-  localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-  sessionStorage.setItem('bmo-nyhed-vist', '1');
-  localStorage.setItem('bmo-by-ost', JSON.stringify(Array.from({ length: 20 }, (_, n) => `g${n}`)));
-  if (dark) localStorage.setItem('bmo-mode', 'dark');
-  for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, value);
+};
+
+const STORED = {
+  'bmo-herold': '1',
+  'bmo-by-ost': Array.from({ length: 20 }, (_, n) => `g${n}`),
+  'bmo-ostebank': '27',
 };
 
 const fresh = async (browser, options, { seed = {}, dark = false, block = null } = {}) => {
-  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
-  await context.addInitScript(prepare, { seed: { 'bmo-ostebank': '27', ...seed }, dark });
-  const page = await context.newPage();
-  page.errors = [];
-  page.requests = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !TEARDOWN.test(m.text())) page.errors.push(m.text().slice(0, 200));
+  const visitor = await openVisitor(browser, BASE, {
+    device: { ...options, serviceWorkers: 'block' },
+    dark,
+    store: { ...STORED, ...seed },
   });
-  page.on('pageerror', e => !TEARDOWN.test(e.message) && page.errors.push(e.message.slice(0, 200)));
+  const { context, page, troubles } = visitor;
+  await context.addInitScript(listen);
+  page.errors = troubles;
+  page.requests = [];
   page.on('request', r => page.requests.push(r.url()));
   if (block) await page.route(block, route => route.abort());
   await page.goto(`${BASE}/`);
@@ -71,8 +64,6 @@ const fresh = async (browser, options, { seed = {}, dark = false, block = null }
   return { context, page };
 };
 
-const filmOver = page =>
-  page.waitForFunction(() => !document.documentElement.classList.contains('husintro'));
 const openShop = async page => {
   await page.evaluate(() => document.querySelector('.h-kiosk').click());
   await page.waitForSelector('#kiosk:not([hidden])');
@@ -327,7 +318,7 @@ const whole = async (browser, options, tag, { speed, dark = false }) => {
   check('a reload ends it: the hat', again.hat === 'hat-fest' && again.left === 0, again);
   check(
     'csp and errors',
-    !(await page.evaluate(() => window.__csp.length)) && !page.errors.length,
+    !(await page.evaluate(() => window.__violations.length)) && !page.errors.length,
     page.errors,
   );
   await context.close();
@@ -338,8 +329,6 @@ const doors = async (browser, options, tag) => {
   const { context, page } = await fresh(browser, options);
   await steal(page);
   const url = page.url();
-  const tap = selector =>
-    options.hasTouch ? page.tap(selector, { force: true }) : page.click(selector, { force: true });
   const note = () =>
     page
       .waitForFunction(
@@ -402,7 +391,7 @@ const doors = async (browser, options, tag) => {
   check('still the same page', page.url() === url, page.url());
   check(
     'csp and errors',
-    !(await page.evaluate(() => window.__csp.length)) && !page.errors.length,
+    !(await page.evaluate(() => window.__violations.length)) && !page.errors.length,
     page.errors,
   );
   await context.close();

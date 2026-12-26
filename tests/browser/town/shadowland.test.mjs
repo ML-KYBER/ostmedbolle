@@ -1,10 +1,10 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
+import { currentStop, welcomeOver } from '../../support/street-walk.mjs';
 import { createSuite } from '../../support/suite.mjs';
-import { LEAVING } from '../../support/visitor.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 const SHOTS = path.join(RESULTS, 'skygge/suite');
@@ -12,65 +12,32 @@ const STUDIO = 'https://studio.ostmedbolle.dk';
 
 const { check, finish } = createSuite();
 
+const STUDIO_STAND_IN = '<!doctype html><title>BMO Studio</title><p>Studio</p>';
+
 const open = async (browser, options, { dark = false, calm = false } = {}) => {
-  const context = await browser.newContext({
-    ...options,
-    reducedMotion: calm ? 'reduce' : 'no-preference',
+  const visitor = await openVisitor(browser, BASE, {
+    device: { ...options, reducedMotion: calm ? 'reduce' : 'no-preference' },
+    dark,
   });
-  await context.addInitScript(dark => {
-    window.__csp = [];
-    document.addEventListener('securitypolicyviolation', e =>
-      window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
-    );
-    localStorage.setItem('bmo-rum', '1');
-    if (sessionStorage.getItem('__seeded')) return;
-    sessionStorage.setItem('__seeded', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    sessionStorage.setItem('bmo-nyhed-vist', '1');
-    localStorage.setItem('bmo-holger-hej', '1');
-    localStorage.setItem('bmo-lulu', '1');
-    localStorage.setItem('bmo-vogter', '1');
-    if (dark) localStorage.setItem('bmo-mode', 'dark');
-  }, dark);
-  await context.route(/\/api\/(stat|samtykke)\.php/, route =>
+  await visitor.context.route(/\/api\/(stat|samtykke)\.php/, route =>
     route.fulfill({ status: 204, body: '' }),
   );
-  await context.route(/^https:\/\/studio\.ostmedbolle\.dk\//, route =>
+  await visitor.context.route(/^https:\/\/studio\.ostmedbolle\.dk\//, route =>
     route.fulfill({
       status: 200,
       contentType: 'text/html',
-      body: '<!doctype html><title>BMO Studio</title><p>Studio</p>',
+      body: STUDIO_STAND_IN,
     }),
   );
-
-  const page = await context.newPage();
-  const errors = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !LEAVING.test(m.text())) errors.push(m.text().slice(0, 200));
-  });
-  page.on('pageerror', e => !LEAVING.test(e.message) && errors.push(e.message.slice(0, 200)));
-  return { context, page, errors };
+  return visitor;
 };
 
 const load = async page => {
   await page.goto(`${BASE}/`);
   await page.waitForSelector('.gade .hus');
-  await page
-    .waitForFunction(
-      () =>
-        !['velkomst', 'velk-port', 'velk-rejs'].some(name =>
-          document.documentElement.classList.contains(name),
-        ),
-      null,
-      { timeout: 15000 },
-    )
-    .catch(() => {});
+  await welcomeOver(page);
   await page.waitForTimeout(1200);
 };
-
-const here = page =>
-  page.evaluate(() => import('/assets/js/street/street.js').then(m => m.currentStop()));
 
 const look = page =>
   page.evaluate(() => {
@@ -127,11 +94,8 @@ const crossing = (points, from, to) => {
   };
 };
 
-const run = async (browser, label, options, { dark = false, calm = false, phone = false } = {}) => {
-  const { context, page, errors } = await open(browser, options, { dark, calm });
-  await load(page);
-
-  const shape = await page.evaluate(() => {
+const townShape = page =>
+  page.evaluate(() => {
     const rect = el => {
       const r = el.getBoundingClientRect();
       return [r.width, r.height, r.bottom];
@@ -155,6 +119,9 @@ const run = async (browser, label, options, { dark = false, calm = false, phone 
       name: document.querySelector('.skygge-port')?.textContent.trim(),
     };
   });
+
+const landAndCastle = async (page, { label }) => {
+  const shape = await townShape(page);
   check(
     `${label}: the last stop is the Skyggeborgen gate to the studio`,
     shape.last === `${STUDIO}/`,
@@ -198,11 +165,17 @@ const run = async (browser, label, options, { dark = false, calm = false, phone 
     /Skyggeborgen\s*BMO Studio/.test(shape.name || ''),
     shape.name,
   );
+};
 
+const atTheGate = async (page, { label, calm }) => {
   await page.keyboard.press('End');
   await page.waitForTimeout(calm ? 900 : 3000);
-  let at = await look(page);
-  check(`${label}: End walks to the gate`, (await here(page)) === 16, await here(page));
+  const at = await look(page);
+  check(
+    `${label}: End walks to the gate`,
+    (await currentStop(page)) === 16,
+    await currentStop(page),
+  );
   check(
     `${label}: dusk has fallen at the gate`,
     at.dusk >= 0.8 && at.skyline <= 0.2,
@@ -248,16 +221,23 @@ const run = async (browser, label, options, { dark = false, calm = false, phone 
     widths.join(),
   );
   await page.screenshot({ path: path.join(SHOTS, `${label.replace(/\W+/g, '-')}-gate.png`) });
+  return at.dusk;
+};
 
+const outAndInAgain = async (page, { label, calm }, dusk) => {
   let watching = sample(page, 2600);
   await page.keyboard.press('ArrowLeft');
-  let back = crossing(await watching, at.dusk, 0);
-  at = await look(page);
-  check(`${label}: one step back is Kiosken`, (await here(page)) === 15, await here(page));
+  const back = crossing(await watching, dusk, 0);
+  const lit = await look(page);
+  check(
+    `${label}: one step back is Kiosken`,
+    (await currentStop(page)) === 15,
+    await currentStop(page),
+  );
   check(
     `${label}: the light comes back at Kiosken`,
-    at.dusk <= 0.01 && at.skyline >= 0.99,
-    JSON.stringify([at.dusk, at.skyline]),
+    lit.dusk <= 0.01 && lit.skyline >= 0.99,
+    JSON.stringify([lit.dusk, lit.skyline]),
   );
   check(`${label}: dusk lifts steadily`, back.steady && back.arrived, JSON.stringify(back));
   if (calm)
@@ -284,11 +264,12 @@ const run = async (browser, label, options, { dark = false, calm = false, phone 
       into.span,
     );
   await page.waitForTimeout(400);
-  check(`${label}: back at the gate`, (await here(page)) === 16, await here(page));
+  check(`${label}: back at the gate`, (await currentStop(page)) === 16, await currentStop(page));
+};
 
+const intoTheStudio = async (page, { label, calm, phone, dark }) => {
   const before = page.url();
-  if (phone) await page.tap('.skygge-port');
-  else await page.click('.skygge-port');
+  await page[phone ? 'tap' : 'click']('.skygge-port');
   if (!calm) {
     const dive = await page
       .waitForFunction(() => document.documentElement.classList.contains('ost-ud'), null, {
@@ -318,22 +299,32 @@ const run = async (browser, label, options, { dark = false, calm = false, phone 
     await page.goBack();
     await page.waitForSelector('.gade .uk');
     await page.waitForTimeout(1800);
-    at = await look(page);
+    const at = await look(page);
     check(
       `${label}: back from the studio at the gate in dusk`,
-      (await here(page)) === 16 && at.dusk >= 0.8,
-      JSON.stringify([await here(page), at.dusk, before]),
+      (await currentStop(page)) === 16 && at.dusk >= 0.8,
+      JSON.stringify([await currentStop(page), at.dusk, before]),
     );
   }
+};
+
+const run = async (browser, label, options, { dark = false, calm = false, phone = false } = {}) => {
+  const view = { label, dark, calm, phone };
+  const { context, page, troubles, violations } = await open(browser, options, { dark, calm });
+  await load(page);
+  await landAndCastle(page, view);
+  const dusk = await atTheGate(page, view);
+  await outAndInAgain(page, view, dusk);
+  await intoTheStudio(page, view);
+  const broken = await violations();
   check(
     `${label}: no errors`,
-    !errors.length && (await page.evaluate(() => window.__csp?.length || 0)) === 0,
-    errors.concat(await page.evaluate(() => window.__csp || [])).join(' | '),
+    !troubles.length && broken.length === 0,
+    troubles.concat(broken).join(' | '),
   );
   await context.close();
 };
 
-fs.mkdirSync(SHOTS, { recursive: true });
 const chrome = await chromium.launch();
 const safari = await webkit.launch();
 const only = (process.env.SKYGGE_ONLY || '').split(',').filter(Boolean);

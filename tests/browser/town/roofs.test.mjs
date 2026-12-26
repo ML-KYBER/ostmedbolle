@@ -1,10 +1,10 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
+import { currentStop, scrollToTown, walkTo, welcomeOver } from '../../support/street-walk.mjs';
 import { createSuite } from '../../support/suite.mjs';
-import { LEAVING } from '../../support/visitor.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 const SHOTS = path.join(RESULTS, 'tak/suite');
@@ -34,78 +34,37 @@ const KEYS = ['gate', 'g1', ...Array.from({ length: 12 }, (_, i) => `g${i + 3}`)
 const { check, finish } = createSuite();
 
 const open = async (browser, options, { greeted = true, dark = false } = {}) => {
-  const context = await browser.newContext(options);
-  await context.addInitScript(
-    ({ greeted, dark, answered }) => {
-      window.__csp = [];
-      document.addEventListener('securitypolicyviolation', e =>
-        window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
-      );
-      localStorage.setItem('bmo-rum', '1');
-      if (sessionStorage.getItem('__seeded')) return;
-      sessionStorage.setItem('__seeded', '1');
-      localStorage.setItem('bmo-by', '1');
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: answered }));
-      sessionStorage.setItem('bmo-nyhed-vist', '1');
-      if (greeted) localStorage.setItem('bmo-holger-hej', '1');
-      localStorage.setItem('bmo-lulu', '1');
-      localStorage.setItem('bmo-vogter', '1');
-      if (dark) localStorage.setItem('bmo-mode', 'dark');
-    },
-    { greeted, dark, answered: Date.now() },
-  );
-  await context.route(/\/api\/(stat|samtykke)\.php/, route =>
+  const visitor = await openVisitor(browser, BASE, {
+    device: options,
+    dark,
+    store: greeted ? {} : { 'bmo-holger-hej': '' },
+  });
+  await visitor.context.route(/\/api\/(stat|samtykke)\.php/, route =>
     route.fulfill({ status: 204, body: '' }),
   );
-
-  const page = await context.newPage();
-  const errors = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !LEAVING.test(m.text())) errors.push(m.text().slice(0, 200));
-  });
-  page.on('pageerror', e => !LEAVING.test(e.message) && errors.push(e.message.slice(0, 200)));
+  const { context, page, troubles: errors } = visitor;
   return { context, page, errors };
 };
 
 const load = async page => {
   await page.goto(`${BASE}/`);
   await page.waitForSelector('.gade .hus');
-  await page
-    .waitForFunction(
-      () =>
-        !['velkomst', 'velk-port', 'velk-rejs'].some(name =>
-          document.documentElement.classList.contains(name),
-        ),
-      null,
-      { timeout: 15000 },
-    )
-    .catch(() => {});
-  await page.evaluate(() => {
-    document.documentElement.classList.add('glider');
-    scrollTo({
-      top: document.querySelector('#univers').getBoundingClientRect().top + scrollY,
-      behavior: 'instant',
-    });
-  });
+  await welcomeOver(page);
+  await scrollToTown(page);
   await page.waitForTimeout(1200);
 };
 const walk = async (page, index, wait = 1900) => {
-  await page.evaluate(i => import('/assets/js/street/street.js').then(m => m.walkTo(i)), index);
+  await walkTo(page, index);
   await page.waitForTimeout(wait);
 };
-const here = page =>
-  page.evaluate(() => import('/assets/js/street/street.js').then(m => m.currentStop()));
 const moving = page =>
   page.evaluate(() => {
-    const nameOf = li =>
-      li.matches('.skygge, .skyggeborg, .afgrund')
-        ? 'skyggeborg'
-        : li.classList.contains('borg')
-          ? 'borg'
-          : li.classList.contains('park')
-            ? 'park'
-            : [...(li.querySelector('.hus')?.classList || [])].find(c => c.startsWith('h-')) ||
-              'ukendt';
+    const nameOf = li => {
+      if (li.matches('.skygge, .skyggeborg, .afgrund')) return 'skyggeborg';
+      const kind = ['borg', 'park'].find(name => li.classList.contains(name));
+      const house = [...(li.querySelector('.hus')?.classList || [])].find(c => c.startsWith('h-'));
+      return kind ?? house ?? 'ukendt';
+    };
     const out = {};
     for (const animation of document.getAnimations()) {
       if (animation.playState !== 'running') continue;
@@ -148,9 +107,9 @@ const parkBoxes = page =>
     };
   });
 const shot = async (page, file) => {
-  const before = await page.evaluate(() => window.__csp.length);
+  const before = await page.evaluate(() => window.__violations.length);
   await page.screenshot({ caret: 'initial', path: file });
-  await page.evaluate(n => window.__csp.splice(n), before);
+  await page.evaluate(n => window.__violations.splice(n), before);
 };
 const area = (a, b) =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
@@ -206,7 +165,11 @@ const geometry = async (browser, label, options) => {
   );
   check(`${label}: every house name fits its sign`, !shape.labels.length, shape.labels.join());
   await walk(page, PARK, 2400);
-  check(`${label}: the park is a stop`, (await here(page)) === PARK, await here(page));
+  check(
+    `${label}: the park is a stop`,
+    (await currentStop(page)) === PARK,
+    await currentStop(page),
+  );
   const park = await parkBoxes(page);
   check(
     `${label}: the Bollenaut stands clear of Holger`,
@@ -226,8 +189,8 @@ const geometry = async (browser, label, options) => {
   await shot(page, path.join(SHOTS, `park-${label.replace(/\W+/g, '-')}.png`));
   check(
     `${label}: no errors`,
-    !errors.length && (await page.evaluate(() => window.__csp.length)) === 0,
-    errors.concat(await page.evaluate(() => window.__csp)).join(' | '),
+    !errors.length && (await page.evaluate(() => window.__violations.length)) === 0,
+    errors.concat(await page.evaluate(() => window.__violations)).join(' | '),
   );
   await context.close();
 };
@@ -295,8 +258,8 @@ const motion = async (browser, label, options) => {
   );
   check(
     `${label}: no errors`,
-    !errors.length && (await page.evaluate(() => window.__csp.length)) === 0,
-    errors.concat(await page.evaluate(() => window.__csp)).join(' | '),
+    !errors.length && (await page.evaluate(() => window.__violations.length)) === 0,
+    errors.concat(await page.evaluate(() => window.__violations)).join(' | '),
   );
   await context.close();
 };
@@ -393,20 +356,20 @@ const holger = async (browser, label, options, touch) => {
   const far = await dialogue(page);
   check(
     `${label}: tapping Holger from the house before walks you to him, then he talks`,
-    (await here(page)) === PARK && /^Slå mørk tilstand til/.test(far?.text || ''),
-    JSON.stringify([await here(page), far]),
+    (await currentStop(page)) === PARK && /^Slå mørk tilstand til/.test(far?.text || ''),
+    JSON.stringify([await currentStop(page), far]),
   );
   await walk(page, PARK + 1, 1600);
   check(`${label}: walking away ends the talk`, !(await dialogue(page)));
   check(
     `${label}: no errors`,
-    !errors.length && (await page.evaluate(() => window.__csp.length)) === 0,
-    errors.concat(await page.evaluate(() => window.__csp)).join(' | '),
+    !errors.length && (await page.evaluate(() => window.__violations.length)) === 0,
+    errors.concat(await page.evaluate(() => window.__violations)).join(' | '),
   );
   await context.close();
 };
 
-const tally = async (browser, label, options, phone) => {
+const tally = async (browser, label, options) => {
   const { context, page, errors } = await open(browser, options);
   await load(page);
   const info = await page.evaluate(() => ({
@@ -429,10 +392,8 @@ const tally = async (browser, label, options, phone) => {
   await context.close();
 };
 
-fs.mkdirSync(SHOTS, { recursive: true });
 const desk = { viewport: { width: 1440, height: 900 } };
-const gpu = { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] };
-const chrome = await chromium.launch(gpu);
+const chrome = await chromium.launch();
 const safari = await webkit.launch();
 const only = (process.env.TAG_ONLY || '').split(',').filter(Boolean);
 const want = name => !only.length || only.includes(name);
@@ -448,8 +409,8 @@ if (want('calm')) await calm(chrome, 'desk calm', desk);
 if (want('calm')) await calm(safari, 'iPhone calm', devices['iPhone 13']);
 if (want('holger')) await holger(chrome, 'desk Holger', desk, false);
 if (want('holger')) await holger(safari, 'iPhone Holger', devices['iPhone 13'], true);
-if (want('tally')) await tally(chrome, 'desk tally', desk, false);
-if (want('tally')) await tally(safari, 'iPhone tally', devices['iPhone 13'], true);
+if (want('tally')) await tally(chrome, 'desk tally', desk);
+if (want('tally')) await tally(safari, 'iPhone tally', devices['iPhone 13']);
 await chrome.close();
 await safari.close();
 finish();

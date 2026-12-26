@@ -10,8 +10,11 @@ const KNOWN = {
 };
 
 // Safari reports what was cut short when a page is left.
-export const LEAVING =
+const LEAVING =
   /Refused to apply a stylesheet|Loading was canceled|Importing a module script failed|ViewTransition|Transition was skipped/;
+
+// Not in the repository, so a fresh copy of it answers with a 404 (docs/deployment.md).
+const LEFT_OUT = /\/(bollenaut\.glb|pirat\.mp4)$/;
 
 const asEntries = store =>
   Object.entries(store).map(([name, value]) => ({
@@ -30,10 +33,13 @@ const rememberInTab = entries => {
 
 const listen = (page, troubles) => {
   const note = text => LEAVING.test(text) || troubles.push(text.slice(0, 300));
-  page.on('console', message => message.type() === 'error' && note(message.text()));
+  page.on('console', message => {
+    if (message.type() === 'error' && !LEFT_OUT.test(message.location().url)) note(message.text());
+  });
   page.on('pageerror', error => note(error.message));
   page.on('response', response => {
-    if (response.status() >= 400) note(`${response.status()} ${response.url()}`);
+    if (response.status() >= 400 && !LEFT_OUT.test(response.url()))
+      note(`${response.status()} ${response.url()}`);
   });
 };
 

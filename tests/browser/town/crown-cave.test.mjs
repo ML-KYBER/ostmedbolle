@@ -4,15 +4,15 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { ROOT } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
+import { filmOver } from '../../support/street-walk.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 const suite = createSuite();
 const { part } = suite;
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 
-const TEARDOWN =
-  /Refused to apply a stylesheet|Loading was canceled|Importing a module script failed|ViewTransition|Transition was skipped|due to access control checks/;
 const BOT = fs.readFileSync(path.join(ROOT, 'tests/support/flugt-bot.mjs'), 'utf8');
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
 const TABLET = { viewport: { width: 820, height: 1180 } };
@@ -23,49 +23,38 @@ const sideways = (width, height) => ({
   screen: { width, height },
 });
 
-const prepare = ({ seed, dark }) => {
-  window.__csp = [];
-  document.addEventListener('securitypolicyviolation', e =>
-    window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`),
-  );
+const listen = () => {
   document.addEventListener('DOMContentLoaded', () => {
     const section = document.querySelector('section.gade');
     section?.addEventListener('street:step', e => (window.__p = e.detail.at));
   });
-  if (sessionStorage.getItem('__seeded')) return;
-  sessionStorage.setItem('__seeded', '1');
-  for (const key of ['bmo-rum', 'bmo-by', 'bmo-holger-hej', 'bmo-herold', 'bmo-lulu', 'bmo-vogter'])
-    localStorage.setItem(key, '1');
-  localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-  sessionStorage.setItem('bmo-nyhed-vist', '1');
-  localStorage.setItem('bmo-by-ost', JSON.stringify(Array.from({ length: 20 }, (_, n) => `g${n}`)));
-  if (dark) localStorage.setItem('bmo-mode', 'dark');
-  for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, value);
+};
+
+const STORED = {
+  'bmo-herold': '1',
+  'bmo-by-ost': Array.from({ length: 20 }, (_, n) => `g${n}`),
+  'bmo-ostebank': '27',
 };
 
 const fresh = async (browser, options, { seed = {}, dark = false, calm = false } = {}) => {
-  const context = await browser.newContext({
-    ...options,
-    serviceWorkers: 'block',
-    reducedMotion: calm ? 'reduce' : 'no-preference',
-  });
-  await context.addInitScript(prepare, {
-    seed: { 'bmo-ostebank': '27', 'bmo-hatte': '["fest"]', 'bmo-hat': 'fest', ...seed },
+  const visitor = await openVisitor(browser, BASE, {
+    device: {
+      ...options,
+      serviceWorkers: 'block',
+      reducedMotion: calm ? 'reduce' : 'no-preference',
+    },
     dark,
+    store: { ...STORED, 'bmo-hatte': '["fest"]', 'bmo-hat': 'fest', ...seed },
   });
+  const { context, page, troubles } = visitor;
+  await context.addInitScript(listen);
   await context.route(/\/api\/(stat|samtykke)\.php/, route =>
     route.fulfill({ status: 204, body: '' }),
   );
   await context.route(`${BASE}/__flugt_bot.mjs`, route =>
     route.fulfill({ status: 200, contentType: 'text/javascript', body: BOT }),
   );
-
-  const page = await context.newPage();
-  page.errors = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !TEARDOWN.test(m.text())) page.errors.push(m.text().slice(0, 200));
-  });
-  page.on('pageerror', e => !TEARDOWN.test(e.message) && page.errors.push(e.message.slice(0, 200)));
+  page.errors = troubles;
   await page.goto(`${BASE}/`);
   await page.waitForSelector('.gade.spil .by-chip');
   await page.waitForFunction(() => document.fonts.status === 'loaded');
@@ -80,8 +69,6 @@ const fresh = async (browser, options, { seed = {}, dark = false, calm = false }
   return { context, page };
 };
 
-const filmOver = page =>
-  page.waitForFunction(() => !document.documentElement.classList.contains('husintro'));
 const steal = async page => {
   await page.evaluate(() => document.querySelector('.h-kiosk').click());
   await page.waitForSelector('#kiosk:not([hidden])');
@@ -167,8 +154,8 @@ const after = page =>
 const clean = async (page, check) =>
   check(
     'csp and errors',
-    !(await page.evaluate(() => window.__csp.length)) && !page.errors.length,
-    [await page.evaluate(() => window.__csp), page.errors],
+    !(await page.evaluate(() => window.__violations.length)) && !page.errors.length,
+    [await page.evaluate(() => window.__violations), page.errors],
   );
 
 const cave = async (browser, options, tag, { calm = false } = {}) => {

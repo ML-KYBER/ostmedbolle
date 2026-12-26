@@ -1,7 +1,8 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
+import { filmOver } from '../../support/street-walk.mjs';
 import { createSuite } from '../../support/suite.mjs';
-import { LEAVING } from '../../support/visitor.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 const ONLY = process.argv[3] || '';
@@ -22,69 +23,51 @@ const until = async (page, test, arg, limit = 12000) => {
   }
 };
 
-const fresh = async (browser, options, { seed = {}, dark = false } = {}) => {
-  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
-  await context.addInitScript(
-    ({ seed, dark }) => {
-      window.__csp = [];
-      document.addEventListener('securitypolicyviolation', e =>
-        window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`),
-      );
-      window.__said = [];
-      const last = new Map();
-      const note = (where, el) => {
-        const text = el?.classList.contains('vist') ? el.textContent.replace(/\u00a0/g, ' ') : '';
-        if (text === (last.get(where) || '')) return;
-        last.set(where, text);
-        if (text) window.__said.push([where, text]);
-      };
-      const look = () => {
-        note('linje', document.querySelector('.by-fest'));
-        note('boble', document.querySelector('.hattemager-boble'));
-        window.__krymmel = Math.max(
-          window.__krymmel || 0,
-          document.querySelectorAll('.krymmel.fest').length,
-        );
-      };
-      addEventListener('DOMContentLoaded', () =>
-        new MutationObserver(look).observe(document.documentElement, {
-          subtree: true,
-          childList: true,
-          attributes: true,
-          attributeFilter: ['class'],
-        }),
-      );
-      if (sessionStorage.getItem('__seeded')) return;
-      sessionStorage.setItem('__seeded', '1');
-      for (const key of [
-        'bmo-rum',
-        'bmo-by',
-        'bmo-holger-hej',
-        'bmo-lulu',
-        'bmo-vogter',
-        'bmo-herold',
-      ])
-        localStorage.setItem(key, '1');
-      localStorage.setItem('bmo-by-vink', '{"hop":1,"gaa":1,"ind":1}');
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-      localStorage.setItem(
-        'bmo-by-ost',
-        JSON.stringify(['gate', ...Array.from({ length: 20 }, (_, n) => `g${n}`)]),
-      );
-      localStorage.setItem('bmo-by-fest', '{"ost":1}');
-      localStorage.setItem('bmo-ostebank', '0');
-      sessionStorage.setItem('bmo-nyhed-vist', '1');
-      if (dark) localStorage.setItem('bmo-mode', 'dark');
-      for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, value);
-    },
-    { seed, dark },
+/** Writes down what the hatter and the line at the bottom say, and how much cheese rains. */
+const listen = () => {
+  window.__said = [];
+  const last = new Map();
+  const note = (where, el) => {
+    const text = el?.classList.contains('vist') ? el.textContent.replace(/\u00a0/g, ' ') : '';
+    if (text === (last.get(where) || '')) return;
+    last.set(where, text);
+    if (text) window.__said.push([where, text]);
+  };
+  const look = () => {
+    note('linje', document.querySelector('.by-fest'));
+    note('boble', document.querySelector('.hattemager-boble'));
+    window.__krymmel = Math.max(
+      window.__krymmel || 0,
+      document.querySelectorAll('.krymmel.fest').length,
+    );
+  };
+  addEventListener('DOMContentLoaded', () =>
+    new MutationObserver(look).observe(document.documentElement, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['class'],
+    }),
   );
-  const page = await context.newPage();
-  page.errors = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !LEAVING.test(m.text())) page.errors.push(m.text().slice(0, 200));
+};
+
+const STORED = {
+  'bmo-herold': '1',
+  'bmo-by-vink': '{"hop":1,"gaa":1,"ind":1}',
+  'bmo-by-ost': ['gate', ...Array.from({ length: 20 }, (_, n) => `g${n}`)],
+  'bmo-by-fest': '{"ost":1}',
+  'bmo-ostebank': '0',
+};
+
+const fresh = async (browser, options, { seed = {}, dark = false } = {}) => {
+  const visitor = await openVisitor(browser, BASE, {
+    device: { ...options, serviceWorkers: 'block' },
+    dark,
+    store: { ...STORED, ...seed },
   });
-  page.on('pageerror', e => !LEAVING.test(e.message) && page.errors.push(e.message.slice(0, 200)));
+  const { context, page, troubles } = visitor;
+  await context.addInitScript(listen);
+  page.errors = troubles;
   await page.goto(`${BASE}/`);
   await page.waitForSelector('.gade.spil .by-chip');
   await page.waitForFunction(() => document.fonts.status === 'loaded');
@@ -156,7 +139,7 @@ const loneWords = (page, selector) =>
 const clean = async (page, tag) =>
   check(
     `${tag}: no errors or csp`,
-    !page.errors.length && !(await page.evaluate(() => window.__csp.length)),
+    !page.errors.length && !(await page.evaluate(() => window.__violations.length)),
     page.errors.join(' | '),
   );
 
@@ -345,8 +328,6 @@ const keyboard = async (browser, options, tag) => {
   await context.close();
 };
 
-const filmOver = page =>
-  page.waitForFunction(() => !document.documentElement.classList.contains('husintro'));
 const crown = async (browser, options, tag) => {
   begin(`crown ${tag}`);
   const { context, page } = await fresh(browser, options, { seed: { 'bmo-ostebank': '520' } });

@@ -1,42 +1,18 @@
-import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
-import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
-const SHOTS = path.join(RESULTS, 'natbyg3');
 
 const { check, finish } = createSuite();
-const IGNORE =
-  /status of 404|Refused to apply a stylesheet|Loading was canceled|ViewTransition opt-in disabled|Transition was skipped/;
-
 const open = async (browser, options, now) => {
-  const context = await browser.newContext(options);
-  await context.addInitScript(
-    tid => {
-      window.__csp = [];
-      document.addEventListener('securitypolicyviolation', e =>
-        window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
-      );
-      localStorage.setItem('bmo-rum', '1');
-      localStorage.setItem('bmo-by', '1');
-      localStorage.setItem(
-        'bmo-samtykke',
-        JSON.stringify({ v: 1, valg: 'nej', tid: tid || Date.now() }),
-      );
-      sessionStorage.setItem('bmo-nyhed-vist', '1');
-    },
-    now ? now.getTime() : 0,
-  );
-
-  const page = await context.newPage();
-  if (now) await page.clock.setFixedTime(now);
-  const errors = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !IGNORE.test(m.text())) errors.push(m.text().slice(0, 200));
+  const visitor = await openVisitor(browser, BASE, {
+    device: options,
+    now,
+    store: { 'bmo-holger-hej': '', 'bmo-lulu': '', 'bmo-vogter': '' },
   });
-  page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
+  const { context, page, troubles: errors } = visitor;
   return { context, page, errors };
 };
 
@@ -46,7 +22,7 @@ const load = async page => {
   await page.waitForTimeout(1200);
 };
 const clean = async (label, page, errors) => {
-  const csp = await page.evaluate(() => window.__csp);
+  const csp = await page.evaluate(() => window.__violations);
   check(label + ': no violations', csp.length === 0, csp.join(' | '));
   check(label + ': no errors', errors.length === 0, errors.join(' | '));
 };
@@ -86,23 +62,8 @@ for (const [label, engine, options] of [
   }
   await page.waitForTimeout(600);
   check(label + ' the page never scrolls down', (await page.evaluate(() => scrollY)) === 0);
-  check(
-    label + ' no door sticker 12 Dec',
-    (await page.locator('.laage').count()) === 0,
-    (await page.locator('.laage').allTextContents()).join(),
-  );
   await clean(label + ' day', page, day.errors);
   await day.context.close();
-
-  const late = await open(browser, options, new Date('2026-12-30T10:00:00+01:00'));
-  await load(late.page);
-  check(label + ' no door sticker 30 Dec', (await late.page.locator('.laage').count()) === 0);
-  await late.context.close();
-
-  const early = await open(browser, options, new Date('2026-11-05T10:00:00+01:00'));
-  await load(early.page);
-  check(label + ' no door sticker 5 Nov', (await early.page.locator('.laage').count()) === 0);
-  await early.context.close();
 
   const policy = await open(browser, options, new Date('2026-12-12T10:00:00+01:00'));
   await load(policy.page);

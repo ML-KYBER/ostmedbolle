@@ -1,11 +1,10 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
+import { scrollToTown, walkTo } from '../../support/street-walk.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
-
-const TEARDOWN =
-  /Refused to apply a stylesheet|Loading was canceled|Importing a module script failed|ViewTransition opt-in disabled|Transition was skipped|net::ERR_ABORTED|status of 404/;
 
 const PHONES = [
   [320, 460],
@@ -63,46 +62,20 @@ const THINGS_1440 = {
 const { check, finish } = createSuite();
 const near = (a, b, tolerance = 1) => Math.abs(a - b) <= tolerance;
 
-const open = async (browser, options, setup = {}) => {
-  const context = await browser.newContext(options);
-  await context.addInitScript(setup => {
-    window.__csp = [];
-    document.addEventListener('securitypolicyviolation', e =>
-      window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
-    );
-    for (const key of ['bmo-rum', 'bmo-by', 'bmo-holger-hej', 'bmo-lulu', 'bmo-vogter'])
-      localStorage.setItem(key, '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    sessionStorage.setItem('bmo-nyhed-vist', '1');
-    if (setup.dark) localStorage.setItem('bmo-mode', 'dark');
-  }, setup);
-
-  const page = await context.newPage();
-  const errors = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !TEARDOWN.test(m.text())) errors.push(m.text().slice(0, 200));
-  });
-  page.on('pageerror', e => !TEARDOWN.test(e.message) && errors.push(e.message.slice(0, 200)));
+const open = async (browser, options, { dark = false } = {}) => {
+  const visitor = await openVisitor(browser, BASE, { device: options, dark });
+  const { context, page, troubles: errors } = visitor;
   return { context, page, errors };
 };
 
 const load = async (page, search = '') => {
   await page.goto(`${BASE}/${search}`);
   await page.waitForSelector('.gade .uk');
-  await page.evaluate(() => {
-    document.documentElement.classList.add('glider');
-    scrollTo({
-      top: document.querySelector('#univers').getBoundingClientRect().top + scrollY,
-      behavior: 'instant',
-    });
-  });
+  await scrollToTown(page);
   await page.waitForTimeout(1500);
 };
 const stand = async (page, index) => {
-  await page.evaluate(
-    i => import('/assets/js/street/street.js').then(m => m.walkTo(i, true)),
-    index,
-  );
+  await walkTo(page, index, true);
   await page.waitForTimeout(1500);
 };
 
@@ -182,7 +155,8 @@ const clearance = page =>
 
 const phoneProfiles = () => {
   const iphone = devices['iPhone 13'];
-  const { defaultBrowserType, ...rest } = iphone;
+  const rest = { ...iphone };
+  delete rest.defaultBrowserType;
   return [
     ['chromium', chromium, size => ({ viewport: size, isMobile: true, hasTouch: true })],
     ['iPhone WebKit', webkit, size => ({ ...rest, viewport: size })],
@@ -243,7 +217,7 @@ for (const [engineName, engine, optionsFor] of phoneProfiles()) {
     const blocking = clear.covered.filter(name => !allowed.includes(name));
     if (!sideways)
       check(`${label}: door, sign and name clear of the banner`, !blocking.length, blocking.join());
-    const violations = await page.evaluate(() => window.__csp);
+    const violations = await page.evaluate(() => window.__violations);
     check(`${label}: no policy violations`, violations.length === 0, violations.join(' | '));
     check(`${label}: no page errors`, errors.length === 0, errors.join(' | '));
     await context.close();
@@ -320,7 +294,7 @@ for (const [width, height] of WIDE) {
       row.join(),
     );
   }
-  const violations = await page.evaluate(() => window.__csp);
+  const violations = await page.evaluate(() => window.__violations);
   check(`${label}: no policy violations`, violations.length === 0, violations.join(' | '));
   check(`${label}: no page errors`, errors.length === 0, errors.join(' | '));
   await context.close();

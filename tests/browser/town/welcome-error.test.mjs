@@ -2,6 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 
@@ -30,9 +31,9 @@ const cases = [
 for (const [name, engine, options] of cases) {
   const browser = await engine.launch();
 
-  const broken = await browser.newContext(options);
-  await broken.route(/assets\/js\/main\.js/, route => route.abort());
-  const lost = await broken.newPage();
+  const broken = await openVisitor(browser, BASE, { device: options, first: true });
+  await broken.context.route(/assets\/js\/main\.js/, route => route.abort());
+  const lost = broken.page;
   await lost.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
   const early = await state(lost);
   check(
@@ -49,8 +50,8 @@ for (const [name, engine, options] of cases) {
   );
   await broken.close();
 
-  const working = await browser.newContext(options);
-  const page = await working.newPage();
+  const working = await openVisitor(browser, BASE, { device: options, first: true });
+  const { page } = working;
   await page.goto(BASE + '/', { waitUntil: 'load' });
   await page.waitForFunction(() => document.documentElement.classList.contains('by-klar'));
   await sleep(9600);

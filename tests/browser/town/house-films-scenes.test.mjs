@@ -1,13 +1,13 @@
 import { BASE, HOUSES, check, clean, open, run } from './house-films-lib.mjs';
 
 const SIZES = {
-  'lille telefon': [320, 568],
-  telefon: [390, 844],
-  'telefon på tværs': [844, 390],
+  'small phone': [320, 568],
+  phone: [390, 844],
+  'phone sideways': [844, 390],
   tablet: [820, 1180],
-  'tablet på tværs': [1180, 820],
+  'tablet sideways': [1180, 820],
   computer: [1440, 900],
-  'stor skærm': [2560, 1300],
+  'large screen': [2560, 1300],
 };
 
 const build = async houses => {
@@ -22,7 +22,7 @@ const build = async houses => {
   const inspect = (thing, plan, tell) => {
     const taken = new Set();
     for (const { k, at, run, loop } of thing.moves ?? []) {
-      const phase = loop ? 'loop' : at < plan.open ? 'before' : 'after';
+      const phase = at < plan.open ? 'before' : 'after';
       const frames = Array.isArray(k) ? k : [k];
       for (const name of new Set(frames.flatMap(Object.keys))) {
         if (settings.includes(name)) continue;
@@ -89,7 +89,7 @@ run(
       const trouble = await visit.page.evaluate(build, HOUSES);
       for (const house of HOUSES) {
         const mine = trouble.filter(line => line.startsWith(house));
-        check(`${label}, ${house}: scenen kan bygges`, mine.length === 0, mine.slice(0, 4));
+        check(`${label}, ${house}: the scene can be built`, mine.length === 0, mine.slice(0, 4));
       }
       await clean(label, visit);
       await visit.context.close();

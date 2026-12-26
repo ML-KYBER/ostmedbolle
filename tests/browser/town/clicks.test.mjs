@@ -1,67 +1,31 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
+import { filmOver, standStill, walkToDoor } from '../../support/street-walk.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 
 const { check, finish } = createSuite();
 
 const fresh = async (browser, options, { met = true, dark = false } = {}) => {
-  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
-  await context.addInitScript(
-    ({ met, dark }) => {
-      localStorage.setItem('bmo-rum', '1');
-      if (dark) localStorage.setItem('bmo-mode', 'dark');
-      if (sessionStorage.getItem('proeve')) return;
-      sessionStorage.setItem('proeve', '1');
-      for (const key of ['bmo-by', 'bmo-holger-hej', 'bmo-herold']) localStorage.setItem(key, '1');
-      if (met) for (const key of ['bmo-lulu', 'bmo-vogter']) localStorage.setItem(key, '1');
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-      sessionStorage.setItem('bmo-nyhed-vist', '1');
-    },
-    { met, dark },
-  );
-  const page = await context.newPage();
-  page.errors = [];
-  page.on('pageerror', e => page.errors.push(e.message.slice(0, 160)));
+  const visitor = await openVisitor(browser, BASE, {
+    device: { ...options, serviceWorkers: 'block' },
+    dark,
+    store: { 'bmo-herold': '1', ...(met ? {} : { 'bmo-lulu': '', 'bmo-vogter': '' }) },
+  });
+  const { context, page, troubles } = visitor;
+  page.errors = troubles;
   await page.goto(`${BASE}/`);
   await page.waitForSelector('.gade .uk');
   await sleep(1500);
   return { context, page };
 };
 
-const settle = page =>
-  page.evaluate(
-    () =>
-      new Promise(resolve => {
-        const strip = document.querySelector('.gade-strip');
-        const walker = document.querySelector('.bollenaut');
-        const limit = performance.now() + 9000;
-        let seen = '',
-          since = performance.now();
-        const timer = setInterval(() => {
-          const now = performance.now();
-          const state = `${Math.round(strip.scrollLeft)} ${Math.round(walker.getBoundingClientRect().left)}`;
-          if (state !== seen) {
-            seen = state;
-            since = now;
-          }
-          if (now - since > 600 || now > limit) {
-            clearInterval(timer);
-            resolve();
-          }
-        }, 50);
-      }),
-  );
-
 const stand = async (page, selector) => {
-  await page.evaluate(selector => {
-    const stops = [...document.querySelectorAll('.univers-kort .uk')];
-    const index = stops.indexOf(document.querySelector(selector));
-    return import('/assets/js/street/street.js').then(module => module.walkTo(index));
-  }, selector);
-  await settle(page);
+  await walkToDoor(page, selector);
+  await standStill(page);
 };
 
 const speech = page =>
@@ -100,7 +64,7 @@ const middleOf = (page, selector, down) =>
 const cave = async (browser, options, tag, phone) => {
   const { context, page } = await fresh(browser, options);
   await page.keyboard.press('End');
-  await settle(page);
+  await standStill(page);
   const [x, y, width] = await page.evaluate(() => {
     const strip = document.querySelector('.gade-strip');
     const arch = [...document.querySelectorAll('.afgrund use')].find(use =>
@@ -163,7 +127,7 @@ const keepers = async (browser, options, tag, phone) => {
     await page.evaluate(() =>
       import('/assets/js/street/street.js').then(module => module.walkTo(module.currentStop() + 2)),
     );
-    await settle(page);
+    await standStill(page);
     check(`${tag} Lulu, ${name}: walking on closes it`, (await speech(page)) === '');
     await stand(page, '.h-kiosk');
     const [vx, vy, width] = await middleOf(page, '.vogter use', 0.6);
@@ -243,8 +207,6 @@ const gameCards = async (browser, options, tag, dark) => {
   await context.close();
 };
 
-const filmOver = page =>
-  page.waitForFunction(() => !document.documentElement.classList.contains('husintro'));
 const kiosk = async (browser, options, tag, phone) => {
   const { context, page } = await fresh(browser, options);
   await stand(page, '.h-kiosk');

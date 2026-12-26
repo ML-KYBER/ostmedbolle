@@ -1,6 +1,7 @@
 import { chromium, firefox, webkit } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 const ONLY = process.argv.slice(3);
@@ -19,22 +20,18 @@ const HOUSES = [...Object.keys(PAGES), ...Object.keys(CARDS)];
 const phone = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 const PROFILES = {
   'chromium computer': { engine: 'chromium', viewport: { width: 1440, height: 900 } },
-  'chromium telefon': { engine: 'chromium', viewport: { width: 390, height: 844 }, ...phone },
+  'chromium phone': { engine: 'chromium', viewport: { width: 390, height: 844 }, ...phone },
   'webkit computer': { engine: 'webkit', viewport: { width: 1440, height: 900 } },
-  'webkit telefon': { engine: 'webkit', viewport: { width: 390, height: 844 }, ...phone },
+  'webkit phone': { engine: 'webkit', viewport: { width: 390, height: 844 }, ...phone },
   'firefox computer': { engine: 'firefox', viewport: { width: 1440, height: 900 } },
 };
-const GPU = ['--headless=new', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
-const NOISE =
-  /Refused to apply a stylesheet|Loading was canceled|Importing a module script failed|ViewTransition opt-in|Transition was skipped|ERR_ABORTED|ERR_FAILED|cancelled/;
+const GPU = ['--headless=new'];
+// A film leaves the page while things are still on their way to it.
+const NOISE = /ERR_ABORTED|ERR_FAILED|cancelled/;
 
 const { check, finish } = createSuite();
 
 const INIT = () => {
-  const flags = ['bmo-rum', 'bmo-by', 'bmo-holger-hej', 'bmo-herold', 'bmo-lulu', 'bmo-vogter'];
-  for (const flag of flags) localStorage.setItem(flag, '1');
-  localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-  sessionStorage.setItem('bmo-nyhed-vist', '1');
   AudioContext.prototype.resume = () => new Promise(() => {});
   const film = (window.__film = { csp: [], seen: 0, slid: false, start: null });
   document.addEventListener('securitypolicyviolation', event =>
@@ -67,7 +64,11 @@ const open = async (name, extra = {}) => {
   const { delay = {}, browser, ...options } = extra;
   const own = engine === 'webkit' ? await launch(engine) : browser;
   if (!own) browsers[engine] ??= launch(engine);
-  const context = await (own ?? (await browsers[engine])).newContext({ ...size, ...options });
+  const visitor = await openVisitor(own ?? (await browsers[engine]), BASE, {
+    device: { ...size, ...options },
+    store: { 'bmo-herold': '1' },
+  });
+  const { context, page, troubles } = visitor;
   if (engine === 'webkit') context.on('close', () => own.close());
   await context.addInitScript(INIT);
   if (!browser)
@@ -80,13 +81,7 @@ const open = async (name, extra = {}) => {
         await route.fulfill({ response }).catch(() => {});
       },
     );
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', e => NOISE.test(e.message) || errors.push(e.message.slice(0, 160)));
-  page.on(
-    'console',
-    m => m.type() === 'error' && !NOISE.test(m.text()) && errors.push(m.text().slice(0, 160)),
-  );
+  const errors = () => troubles.filter(text => !NOISE.test(text));
   return { context, page, errors, touch: !!size.hasTouch };
 };
 
@@ -145,14 +140,15 @@ const rest = page =>
     });
     return odd.map(node => `${node.tagName}.${node.className} ${node.getAttribute('style')}`);
   });
-const clean = async (label, { page, errors }) => {
+const clean = async (label, { page, errors: found }) => {
   const csp = await page.evaluate(() => window.__film.csp).catch(() => ['no answer']);
-  check(`${label}: ingen brud på sikkerhedsreglerne`, csp.length === 0, csp);
-  check(`${label}: ingen fejl`, errors.length === 0, errors);
+  check(`${label}: no policy violations`, csp.length === 0, csp);
+  const errors = found();
+  check(`${label}: no errors`, errors.length === 0, errors);
 };
 
 const tooLong = () =>
-  new Promise((_, reject) => setTimeout(() => reject(new Error('stod stille i 60 s')), 60000));
+  new Promise((_, reject) => setTimeout(() => reject(new Error('stood still for 60 s')), 60000));
 const run = async jobs => {
   const list = jobs.filter(([name]) => !ONLY.length || ONLY.every(word => name.includes(word)));
   const lane = async () => {
@@ -161,7 +157,7 @@ const run = async jobs => {
       try {
         await Promise.race([job(name), tooLong()]);
       } catch (error) {
-        check(`${name}: kørte igennem`, false, error.message.split('\n')[0]);
+        check(`${name}: ran to the end`, false, error.message.split('\n')[0]);
       }
     }
   };

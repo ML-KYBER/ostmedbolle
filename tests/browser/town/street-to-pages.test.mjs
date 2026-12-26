@@ -1,6 +1,7 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 const SAMPLES = 52;
@@ -40,30 +41,28 @@ const freeze = page =>
   });
 
 const walkThrough = async (browser, options, dark, redrawn) => {
-  const context = await browser.newContext({ ...options, bypassCSP: true });
+  const { context, page } = await openVisitor(browser, BASE, {
+    device: { ...options, bypassCSP: true },
+    dark,
+  });
   await context.addInitScript(
-    ([css, dark]) => {
-      for (const key of ['bmo-rum', 'bmo-by', 'bmo-holger-hej', 'bmo-lulu', 'bmo-vogter'])
-        localStorage.setItem(key, '1');
-      if (dark) localStorage.setItem('bmo-mode', 'dark');
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-      sessionStorage.setItem('bmo-nyhed-vist', '1');
+    css =>
       addEventListener('DOMContentLoaded', () => {
         const style = document.createElement('style');
         style.textContent = css;
         document.head.append(style);
-      });
-    },
-    [redrawn ? LIT_AT_ONCE + FLAT : LIT_AT_ONCE, dark],
+      }),
+    redrawn ? LIT_AT_ONCE + FLAT : LIT_AT_ONCE,
   );
-  const page = await context.newPage();
   await page.goto(`${BASE}/`);
   await page.waitForSelector('.gade.spil .by-chip');
   await page.waitForTimeout(1200);
   await freeze(page);
-  await page.evaluate(() => {
+  // The module is fetched before the first step, so every walk starts on the same frame.
+  await page.evaluate(async () => {
+    const { walkTo } = await import('/assets/js/street/street.js');
     window.__step(16);
-    import('/assets/js/street/street.js').then(m => m.walkTo(14));
+    walkTo(14);
   });
   await page.waitForTimeout(150);
   const shots = [];

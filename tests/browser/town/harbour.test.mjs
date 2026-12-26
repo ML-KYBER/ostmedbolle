@@ -1,6 +1,8 @@
 import { chromium, webkit } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
+import { walkTo } from '../../support/street-walk.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 const ONLY = process.argv.slice(3);
@@ -18,59 +20,54 @@ const SIZES = [
 const DAY = 'rgb(154, 213, 243)';
 const NIGHT = 'rgb(42, 60, 120)';
 const FLAGS = ['bmo-by', 'bmo-holger-hej', 'bmo-herold', 'bmo-lulu', 'bmo-vogter'];
-const NOISE = /Refused to apply a stylesheet|Loading was canceled|Importing a module script failed/;
 
 const { check, finish } = createSuite();
 const wait = (page, ms) => page.waitForTimeout(ms);
 const small = ([width, height]) => width < 700 || height < 500;
 
-const open = async (browser, [width, height], { calm = false, first = false } = {}) => {
-  const context = await browser.newContext({
-    viewport: { width, height },
-    hasTouch: small([width, height]),
-    reducedMotion: calm ? 'reduce' : 'no-preference',
+/** Writes down how the page was handed over to the next one. */
+const listen = () => {
+  addEventListener('pagereveal', event => {
+    window.__change = event.viewTransition ? '' : 'none';
+    event.viewTransition?.ready.then(
+      () => {
+        window.__change = document
+          .getAnimations()
+          .filter(a => /-(old|new)\(root\)$/.test(a.effect?.pseudoElement))
+          .map(a => a.animationName)
+          .sort()
+          .join(' ');
+      },
+      () => (window.__change = 'none'),
+    );
   });
-  await context.addInitScript(
-    ({ flags, first }) => {
-      window.__csp = [];
-      document.addEventListener('securitypolicyviolation', e =>
-        window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`),
-      );
-      addEventListener('pagereveal', event => {
-        window.__change = event.viewTransition ? '' : 'none';
-        event.viewTransition?.ready.then(
-          () => {
-            window.__change = document
-              .getAnimations()
-              .filter(a => /-(old|new)\(root\)$/.test(a.effect?.pseudoElement))
-              .map(a => a.animationName)
-              .sort()
-              .join(' ');
-          },
-          () => (window.__change = 'none'),
-        );
-      });
-      if (sessionStorage.getItem('__seeded')) return;
-      sessionStorage.setItem('__seeded', '1');
-      localStorage.setItem('bmo-mode', 'light');
-      localStorage.setItem('bmo-rum', '1');
-      sessionStorage.setItem('bmo-nyhed-vist', '1');
-      if (first) return;
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-      for (const flag of flags) localStorage.setItem(flag, '1');
+};
+
+const open = async (browser, [width, height], { calm = false, first = false } = {}) => {
+  const consent = { v: 1, valg: 'nej', tid: Date.now() };
+  const known = Object.fromEntries(FLAGS.map(flag => [flag, '1']));
+  const visitor = await openVisitor(browser, BASE, {
+    device: {
+      viewport: { width, height },
+      hasTouch: small([width, height]),
+      reducedMotion: calm ? 'reduce' : 'no-preference',
     },
-    { flags: FLAGS, first },
-  );
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', error => NOISE.test(error.message) || errors.push(error.message));
-  page.on('console', m => m.type() === 'error' && !NOISE.test(m.text()) && errors.push(m.text()));
+    first: true,
+    store: {
+      'bmo-mode': 'light',
+      'bmo-rum': '1',
+      ...(first ? {} : { 'bmo-samtykke': consent, ...known }),
+    },
+    session: { 'bmo-nyhed-vist': '1' },
+  });
+  const { context, page, troubles: errors } = visitor;
+  await context.addInitScript(listen);
   await page.goto(`${BASE}/`);
   return { page, context, errors };
 };
 const ready = async page => {
   await page.waitForSelector('.gade.spil .by-chip');
-  await page.evaluate(() => import('/assets/js/street/street.js').then(m => m.walkTo(0, true)));
+  await walkTo(page, 0, true);
   await wait(page, 900);
 };
 const scroll = async (page, to) => {
@@ -147,7 +144,7 @@ const walk = async (browser, kind, size) => {
   );
   check(
     `${tag} no errors`,
-    !errors.length && !(await page.evaluate(() => window.__csp.length)),
+    !errors.length && !(await page.evaluate(() => window.__violations.length)),
     errors[0],
   );
   await context.close();

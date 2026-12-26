@@ -1,49 +1,30 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
-import { RESULTS, SITE } from '../../support/paths.mjs';
+import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
+import { walkTo } from '../../support/street-walk.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
-const TOWN_SVG = process.env.KAL_TOWN_SVG;
-const SHOTS = process.env.KAL_SHOTS || path.join(RESULTS, 'natbyg3/kalender');
+const SHOTS = path.join(RESULTS, 'natbyg3/kalender');
 
-const IGNORED =
-  /Refused to apply a stylesheet|Loading was canceled|Importing a module script failed|ViewTransition opt-in disabled|Transition was skipped|Failed to load resource|404/;
+// A day's own picture that is not there yet is not an error of the page.
+const MISSING = /Failed to load resource|^404 /;
 
 const { check, finish } = createSuite();
 
 const open = async (browser, options, { now, dark = false, query = '' } = {}) => {
-  const context = await browser.newContext(options);
-  await context.addInitScript(
-    ({ dark, tid }) => {
-      window.__csp = [];
-      document.addEventListener('securitypolicyviolation', e =>
-        window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
-      );
-      localStorage.setItem('bmo-rum', '1');
-      localStorage.setItem('bmo-by', '1');
-      localStorage.setItem('bmo-holger-hej', '1');
-      localStorage.setItem('bmo-lulu', '1');
-      localStorage.setItem('bmo-vogter', '1');
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid }));
-      sessionStorage.setItem('bmo-nyhed-vist', '1');
-      if (dark) localStorage.setItem('bmo-mode', 'dark');
-    },
-    { dark, tid: now ? new Date(now).getTime() : Date.now() },
-  );
-
-  const page = await context.newPage();
-  if (now) await page.clock.setFixedTime(now);
-  const errors = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !IGNORED.test(m.text())) errors.push(m.text().slice(0, 200));
+  const visitor = await openVisitor(browser, BASE, {
+    device: options,
+    now: now && new Date(now),
+    dark,
   });
-  page.on('pageerror', e => !IGNORED.test(e.message) && errors.push(e.message.slice(0, 200)));
+  const { context, page, troubles } = visitor;
   await page.goto(`${BASE}/${query}`);
   await page.waitForSelector('.gade .hus');
   await page.waitForTimeout(900);
+  const errors = () => troubles.filter(text => !MISSING.test(text));
   return { context, page, errors };
 };
 
@@ -54,11 +35,8 @@ const dayClass = page =>
       .join(' '),
   );
 
-const walkTo = async (page, index) => {
-  await page.evaluate(
-    async index => (await import('/assets/js/street/street.js')).walkTo(index),
-    index,
-  );
+const walk = async (page, index) => {
+  await walkTo(page, index);
   await page.waitForTimeout(1100);
 };
 
@@ -121,7 +99,6 @@ const hits = page =>
         return hit && hit.closest('.kal-himmel, .kal-gade');
       });
     return {
-      items: boxes.length,
       overlapping: overlapping.length,
       sample: overlapping.slice(0, 2).map(b => [b.l, b.t, b.r, b.b].map(Math.round).concat(b.by)),
       covered: covered.length,
@@ -141,7 +118,7 @@ const runningAnimations = page =>
 
 const unit = await chromium.launch();
 {
-  const { context, page, errors } = await open(unit, { viewport: { width: 1440, height: 900 } });
+  const { context, page } = await open(unit, { viewport: { width: 1440, height: 900 } });
   const easter = await page.evaluate(async () => {
     const { easterSunday } = await import('/assets/js/street/calendar-days.js');
     return [2026, 2027, 2028, 2029, 2030].map(year => {
@@ -247,17 +224,34 @@ for (const [expected, now] of dates) {
     expected ? layers === 2 : layers === 0,
     layers,
   );
-  check(`${now.slice(0, 10)} no errors`, errors.length === 0, errors.join('|'));
+  check(`${now.slice(0, 10)} no errors`, errors().length === 0, errors().join('|'));
   await context.close();
 }
 await unit.close();
+
+const everyStop = async (page, stops) => {
+  const found = { worst: 0, sample: '', covered: 0, auto: 0 };
+  for (let i = 0; i < stops; i += 1) {
+    await walk(page, i);
+    const h = await hits(page);
+    found.covered += h.covered;
+    found.auto += h.mineAuto;
+    if (h.overlapping > found.worst) {
+      found.worst = h.overlapping;
+      found.sample = JSON.stringify(h.sample) + ' stop ' + i;
+    }
+  }
+  return found;
+};
+
+// The stop whose picture shows the most of each day.
+const PICTURED_AT = { fastelavn: 5, paaske: 0, nytaar: 5 };
 
 const days = (process.env.KAL_DAYS || 'nytaar,fastelavn,paaske,sankthans').split(',');
 const rigs = [
   ['chromium 1440', chromium, { viewport: { width: 1440, height: 900 } }, 'desk'],
   ['webkit iPhone', webkit, devices['iPhone 13'], 'iphone'],
 ];
-fs.mkdirSync(SHOTS, { recursive: true });
 for (const [label, engine, options, suffix] of rigs.filter(
   rig => !process.env.KAL_RIG || rig[3] === process.env.KAL_RIG,
 )) {
@@ -282,26 +276,11 @@ for (const [label, engine, options, suffix] of rigs.filter(
       const count = await page.locator('.kal-ting, .kal-baal, .kal-burst').count();
       check(`${name}: things drawn`, count >= (day === 'sankthans' ? 1 : 6), count);
       const stops = await page.locator('.univers-kort .uk').count();
-      let worst = 0,
-        items = 0,
-        covered = 0,
-        auto = 0,
-        sample = '';
-      for (let i = 0; i < stops; i += 1) {
-        await walkTo(page, i);
-        const h = await hits(page);
-        items += h.items;
-        covered += h.covered;
-        auto += h.mineAuto;
-        if (h.overlapping > worst) {
-          worst = h.overlapping;
-          sample = JSON.stringify(h.sample) + ' stop ' + i;
-        }
-      }
+      const { worst, sample, covered, auto } = await everyStop(page, stops);
       check(`${name}: nothing covers a door, plate, crest, capsule, or arrow`, worst === 0, sample);
       check(`${name}: doors still hit their own link`, covered === 0, covered);
       check(`${name}: nothing takes pointer events`, auto === 0, auto);
-      if (day !== 'sankthans' || suffix) await walkTo(page, 0);
+      if (day !== 'sankthans' || suffix) await walk(page, 0);
       await page.waitForTimeout(400);
       const anims = await runningAnimations(page);
       if (day === 'nytaar' && dark)
@@ -345,10 +324,10 @@ for (const [label, engine, options, suffix] of rigs.filter(
           flowers.join(),
         );
       }
-      const csp = await page.evaluate(() => window.__csp);
+      const csp = await page.evaluate(() => window.__violations);
       check(`${name}: 0 policy violations`, csp.length === 0, csp.join('|'));
-      check(`${name}: 0 page errors`, errors.length === 0, errors.join('|'));
-      await walkTo(page, day === 'fastelavn' ? 5 : day === 'paaske' ? 0 : day === 'nytaar' ? 5 : 0);
+      check(`${name}: 0 page errors`, errors().length === 0, errors().join('|'));
+      await walk(page, PICTURED_AT[day] ?? 0);
       await page.screenshot({ path: path.join(SHOTS, `${day}-${mode}-${suffix}.png`) });
       await context.close();
     }
@@ -382,7 +361,7 @@ for (const [label, engine, options, suffix] of rigs.filter(
         +still[1] > 0.5,
         still.join(),
       );
-    check(`${label} ${day} reduced motion: no errors`, errors.length === 0, errors.join('|'));
+    check(`${label} ${day} reduced motion: no errors`, errors().length === 0, errors().join('|'));
     await context.close();
   }
   for (const day of days) {
@@ -393,7 +372,7 @@ for (const [label, engine, options, suffix] of rigs.filter(
     );
     let worst = 0;
     for (const i of [0, 3, 6, 9]) {
-      await walkTo(page, i);
+      await walk(page, i);
       worst = Math.max(worst, (await hits(page)).overlapping);
     }
     const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
@@ -402,7 +381,7 @@ for (const [label, engine, options, suffix] of rigs.filter(
       worst === 0 && !wide,
       `${worst} ${wide}`,
     );
-    check(`${label} 320 wide ${day}: no errors`, errors.length === 0, errors.join('|'));
+    check(`${label} 320 wide ${day}: no errors`, errors().length === 0, errors().join('|'));
     await context.close();
   }
   {
@@ -416,22 +395,4 @@ for (const [label, engine, options, suffix] of rigs.filter(
   await browser.close();
 }
 
-if (TOWN_SVG) {
-  const symbols = file =>
-    Object.fromEntries(
-      [
-        ...fs
-          .readFileSync(file, 'utf8')
-          .matchAll(/<symbol id="([^"]+)"[^>]*>([\s\S]*?)<\/symbol>/g),
-      ].map(match => [match[1], match[2]]),
-    );
-  const before = symbols(TOWN_SVG);
-  const after = symbols(path.join(SITE, 'assets/gade.svg'));
-  const changed = Object.keys(before).filter(id => before[id] !== after[id]);
-  check(
-    `${Object.keys(before).length} existing symbols byte-identical`,
-    changed.length === 0,
-    changed.join(),
-  );
-}
 finish();

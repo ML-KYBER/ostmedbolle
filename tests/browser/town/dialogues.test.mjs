@@ -1,271 +1,36 @@
-import { spawn, execFileSync } from 'node:child_process';
-import fs from 'node:fs';
-import net from 'node:net';
-import os from 'node:os';
 import path from 'node:path';
-import { setTimeout as pause } from 'node:timers/promises';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
-import { ROOT } from '../../support/paths.mjs';
-import { createSuite } from '../../support/suite.mjs';
+import {
+  check,
+  finish,
+  shots,
+  CHROME,
+  BODY_START,
+  startServer,
+  newPage,
+  box,
+  stored,
+  shape,
+  ask,
+  result,
+  waitBox,
+  waitResult,
+  boxes,
+  openBox,
+  layout,
+} from './dialogues-lib.mjs';
 
-const site = process.env.SITE ? path.resolve(process.env.SITE) : path.join(ROOT, 'site');
-const shots = path.join(ROOT, 'previews', 'natbyg3');
-const CHROME =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
-const BODY_START = 'Vi vil gerne vide, hvor mange der kigger forbi';
-
-const { check, finish } = createSuite();
-
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      server.close(() => resolve(port));
-    });
-  });
-}
-
-async function startServer() {
-  const port = await freePort();
-  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'dialog-ui-'));
-  const env = { ...process.env, BMO_DATA: data };
-  execFileSync(
-    'php',
-    [
-      '-r',
-      'require "studio/app/config.php"; require "studio/app/stats.php"; $db = stats_db(true); $s = $db->prepare("INSERT INTO noegle (id, pk, sat) VALUES (1, ?, ?)"); $s->bindValue(1, sodium_crypto_scalarmult_base(random_bytes(32)), PDO::PARAM_LOB); $s->bindValue(2, time()); $s->execute();',
-    ],
-    { cwd: ROOT, env },
-  );
-  const child = spawn(
-    'php',
-    ['-S', `127.0.0.1:${port}`, '-t', site, path.join(ROOT, 'tests/support/router.php')],
-    {
-      env: { ...env, PHP_CLI_SERVER_WORKERS: '4' },
-      stdio: 'ignore',
-      detached: true,
-    },
-  );
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    const reachable = await new Promise(resolve => {
-      const socket = net.connect(port, '127.0.0.1', () => {
-        socket.destroy();
-        resolve(true);
-      });
-      socket.on('error', () => resolve(false));
-    });
-    if (reachable) break;
-    await pause(100);
-  }
-  const query = (file, sql) =>
-    fs.existsSync(path.join(data, file))
-      ? execFileSync('sqlite3', [path.join(data, file), sql], { encoding: 'utf8' }).trim()
-      : '';
-  return {
-    base: `http://127.0.0.1:${port}`,
-    records: () =>
-      query('samtykke.sqlite', 'SELECT valg, version FROM samtykke ORDER BY rowid')
-        .split('\n')
-        .filter(Boolean),
-    reset: () => {
-      execFileSync('sqlite3', [
-        path.join(data, 'stat.sqlite'),
-        'DELETE FROM taeller; DELETE FROM minut;',
-      ]);
-      if (fs.existsSync(path.join(data, 'samtykke.sqlite')))
-        execFileSync('sqlite3', [path.join(data, 'samtykke.sqlite'), 'DELETE FROM samtykke;']);
-    },
-    stop() {
-      process.kill(-child.pid, 'SIGTERM');
-      fs.rmSync(data, { recursive: true, force: true });
-    },
-  };
-}
-
-async function newPage(browser, options = {}) {
-  const { gpc, dark, quiet = true, reduce, ...rest } = options;
-  const context = await browser.newContext({
-    viewport: { width: 1440, height: 900 },
-    userAgent: CHROME,
-    ...(reduce ? { reducedMotion: 'reduce' } : {}),
-    ...rest,
-  });
-  await context.addInitScript(
-    ([gpcOn, darkOn, quietOn]) => {
-      try {
-        localStorage.setItem('bmo-rum', '1');
-        localStorage.setItem('bmo-by', '1');
-        if (darkOn) localStorage.setItem('bmo-mode', 'dark');
-        if (quietOn) sessionStorage.setItem('bmo-samtykke-vist', '1');
-      } catch (error) {}
-      if (gpcOn)
-        Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', {
-          get: () => true,
-          configurable: true,
-        });
-      window.__violations = [];
-      document.addEventListener('securitypolicyviolation', event =>
-        window.__violations.push(event.violatedDirective + ' ' + event.blockedURI),
-      );
-    },
-    [Boolean(gpc), Boolean(dark), quiet],
-  );
-  const page = await context.newPage();
-  const problems = [];
-  const sent = [];
-  page.on('console', message => message.type() === 'error' && problems.push(message.text()));
-  page.on('pageerror', error => problems.push(`pageerror ${error.message}`));
-  page.on('request', request => {
-    const url = request.url();
-    if (url.includes('/api/stat.php') || url.includes('/api/samtykke.php'))
-      sent.push(
-        `${request.method()} ${new URL(url).pathname} ${(request.postData() ?? '').replace(/"id":"[^"]*"/, '"id":"X"')}`,
-      );
-  });
-  return { context, page, problems, sent };
-}
-
-const box = page => page.locator('.dialogue');
-const stored = page =>
-  page.evaluate(() => JSON.parse(localStorage.getItem('bmo-samtykke') ?? 'null'));
-const shape = value =>
-  value
-    ? {
-        keys: Object.keys(value).sort().join(),
-        v: value.v,
-        valg: value.valg,
-        id: Boolean(value.id),
-        fresh: Math.abs(Date.now() - value.tid) < 60000,
-      }
-    : null;
-
-async function ask(page) {
-  await page.evaluate(() => {
-    window.__r = undefined;
-    import('/assets/js/town/counter.js')
-      .then(module => module.askToCount())
-      .then(value => {
-        window.__r = value === null ? 'null' : value;
-      });
-  });
-}
-
-const result = page => page.evaluate(() => window.__r);
-
-async function waitBox(page, timeout = 6000) {
-  try {
-    await page.waitForSelector('.dialogue:not(.vent)', { timeout });
-    await page.waitForTimeout(450);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function waitResult(page, timeout = 4000) {
-  try {
-    await page.waitForFunction(() => window.__r !== undefined, null, { timeout });
-  } catch {}
-  return result(page);
-}
-
-async function boxes(page) {
-  return page.locator('.dialogue').count();
-}
-
-async function openBox(page, base, path = '/indeks/') {
-  await page.goto(`${base}${path}`);
-  await page.waitForTimeout(400);
-  await ask(page);
-  return waitBox(page);
-}
-
-async function layout(label, page, phone) {
-  const yes = box(page).getByRole('button', { name: 'Ja tak' });
-  const no = box(page).getByRole('button', { name: 'Nej tak' });
-  const [a, b] = [await yes.boundingBox(), await no.boundingBox()];
-  check(
-    `${label}: both answers are the same size`,
-    a && b && Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1,
-    JSON.stringify([a, b]),
-  );
-  check(
-    `${label}: both answers are at least 44 px tall`,
-    a && a.height >= 44 && b.height >= 44,
-    a?.height,
-  );
-  check(
-    `${label}: both answers sit in one row`,
-    a && b && Math.abs(a.y - b.y) < 2,
-    JSON.stringify([a, b]),
-  );
-  const look = await Promise.all(
-    [yes, no].map(button =>
-      button.evaluate(el =>
-        [
-          'backgroundColor',
-          'color',
-          'borderTopColor',
-          'borderTopWidth',
-          'boxShadow',
-          'fontWeight',
-          'fontSize',
-        ]
-          .map(name => getComputedStyle(el)[name])
-          .join('|'),
-      ),
-    ),
-  );
-  check(`${label}: both answers look the same`, look[0] === look[1], look.join(' / '));
-  const size = page.viewportSize();
-  const rect = await box(page).boundingBox();
-  check(
-    `${label}: the box fits the screen`,
-    rect &&
-      rect.x >= 0 &&
-      rect.x + rect.width <= size.width + 0.5 &&
-      rect.y >= 0 &&
-      rect.y + rect.height <= size.height,
-    JSON.stringify(rect),
-  );
-  const cap = size.width <= 480 ? 0.63 : size.height < 640 ? 0.52 : 0.46;
-  check(
-    `${label}: the box covers at most about 45 percent`,
-    rect && rect.height <= size.height * cap,
-    `${rect?.height} of ${size.height}`,
-  );
-  check(
-    `${label}: no sideways scroll`,
-    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-  );
-  check(
-    `${label}: the box is fixed to the screen`,
-    (await box(page).evaluate(el => getComputedStyle(el).position)) === 'fixed',
-  );
-  const tab = await box(page).locator('.dialogue-navn').boundingBox();
-  check(
-    `${label}: the name tab is on screen`,
-    tab && tab.x >= 0 && tab.x + tab.width <= size.width && tab.y >= 0,
-    JSON.stringify(tab),
-  );
-  check(
-    `${label}: there are two choices`,
-    (await box(page).locator('button.dialogue-knap').count()) === 2,
-  );
-  if (phone)
-    check(
-      `${label}: the box sits inside the safe bottom`,
-      rect.y + rect.height <= size.height - 4,
-      JSON.stringify(rect),
-    );
-}
-
-async function behaviour(label, browser, server, opts, phone) {
-  const base = server.base;
+async function firstPage(label, browser, server, opts, phone) {
   server.reset();
-  let { context, page, problems, sent } = await newPage(browser, opts);
+  const { context, page, problems, sent } = await newPage(browser, server.base, opts);
+  const base = server.base;
+  await asksNothingYet(label, { page, sent }, base, phone);
+  await closedByEscape(label, { page, sent });
+  await answeredNo(label, { page, sent, problems });
+  await context.close();
+}
+
+async function asksNothingYet(label, { page, sent }, base, phone) {
   check(`${label}: the box opens`, await openBox(page, base));
   check(`${label}: nothing is sent before an answer`, sent.length === 0, JSON.stringify(sent));
   check(
@@ -325,6 +90,9 @@ async function behaviour(label, browser, server, opts, phone) {
     portrait === (sheetText.includes('id="taeller"') ? 1 : 0),
     `${portrait}`,
   );
+}
+
+async function closedByEscape(label, { page, sent }) {
   await page.keyboard.press('Escape');
   check(`${label}: Escape resolves null`, (await waitResult(page)) === 'null', await result(page));
   await page.waitForTimeout(400);
@@ -339,6 +107,9 @@ async function behaviour(label, browser, server, opts, phone) {
     sent.length === 0,
     JSON.stringify(sent),
   );
+}
+
+async function answeredNo(label, { page, sent, problems }) {
   await box(page).getByRole('button', { name: 'Nej tak' }).click();
   check(`${label}: Nej tak resolves nej`, (await waitResult(page)) === 'nej', await result(page));
   check(
@@ -379,10 +150,12 @@ async function behaviour(label, browser, server, opts, phone) {
     problems.length === 0 && (await page.evaluate(() => window.__violations.length)) === 0,
     problems.join(' | '),
   );
-  await context.close();
+}
 
+async function answeredYes(label, browser, server, opts) {
   server.reset();
-  ({ context, page, problems, sent } = await newPage(browser, opts));
+  const { context, page, sent } = await newPage(browser, server.base, opts);
+  const base = server.base;
   await openBox(page, base);
   await box(page).getByRole('button', { name: 'Ja tak' }).click();
   check(`${label}: Ja tak resolves ja`, (await waitResult(page)) === 'ja', await result(page));
@@ -410,9 +183,13 @@ async function behaviour(label, browser, server, opts, phone) {
   await page.waitForTimeout(3000);
   check(`${label}: the thanks box is gone`, (await boxes(page)) === 0);
   await context.close();
+  return { tellerSent, tellerStored };
+}
 
+async function sameAsTheCardYes(label, browser, server, opts, { tellerSent, tellerStored }) {
   server.reset();
-  ({ context, page, problems, sent } = await newPage(browser, { ...opts, quiet: false }));
+  const { context, page, sent } = await newPage(browser, server.base, { ...opts, quiet: false });
+  const base = server.base;
   await page.goto(`${base}/indeks/`);
   await page.waitForSelector('section.samtykke:not([hidden]):not(.vent)', { timeout: 12000 });
   await page.waitForTimeout(900);
@@ -429,9 +206,12 @@ async function behaviour(label, browser, server, opts, phone) {
     `${JSON.stringify(sent)} vs ${JSON.stringify(tellerSent)}`,
   );
   await context.close();
+}
 
+async function cardAnswersNo(label, browser, server, opts) {
   server.reset();
-  ({ context, page, problems, sent } = await newPage(browser, { ...opts, quiet: false }));
+  const { context, page } = await newPage(browser, server.base, { ...opts, quiet: false });
+  const base = server.base;
   await page.goto(`${base}/indeks/`);
   await page.waitForSelector('section.samtykke:not([hidden]):not(.vent)', { timeout: 12000 });
   await page.waitForTimeout(900);
@@ -444,8 +224,13 @@ async function behaviour(label, browser, server, opts, phone) {
     (await waitResult(page, 1000)) === 'nej' && (await boxes(page)) === 0,
   );
   await context.close();
+  return cardNo;
+}
+
+async function sameAsTheCardNo(label, browser, server, opts, cardNo) {
   server.reset();
-  ({ context, page, problems, sent } = await newPage(browser, opts));
+  const { context, page } = await newPage(browser, server.base, opts);
+  const base = server.base;
   await openBox(page, base);
   await box(page).getByRole('button', { name: 'Nej tak' }).click();
   await page.waitForTimeout(500);
@@ -455,9 +240,12 @@ async function behaviour(label, browser, server, opts, phone) {
     JSON.stringify([shape(await stored(page)), cardNo]),
   );
   await context.close();
+}
 
+async function privacySignalAnswers(label, browser, server, opts) {
   server.reset();
-  ({ context, page, problems, sent } = await newPage(browser, { ...opts, gpc: true }));
+  const { context, page, sent } = await newPage(browser, server.base, { ...opts, gpc: true });
+  const base = server.base;
   await page.goto(`${base}/indeks/`);
   await ask(page);
   check(
@@ -471,9 +259,12 @@ async function behaviour(label, browser, server, opts, phone) {
     JSON.stringify(sent),
   );
   await context.close();
+}
 
+async function tapFinishes(label, browser, server, opts) {
   server.reset();
-  ({ context, page, problems, sent } = await newPage(browser, opts));
+  const { context, page } = await newPage(browser, server.base, opts);
+  const base = server.base;
   await openBox(page, base);
   await page.locator('.dialogue').click({ position: { x: 20, y: 120 } });
   const done = await box(page)
@@ -483,9 +274,19 @@ async function behaviour(label, browser, server, opts, phone) {
   await context.close();
 }
 
+async function behaviour(label, browser, server, opts, phone) {
+  await firstPage(label, browser, server, opts, phone);
+  const teller = await answeredYes(label, browser, server, opts);
+  await sameAsTheCardYes(label, browser, server, opts, teller);
+  const cardNo = await cardAnswersNo(label, browser, server, opts);
+  await sameAsTheCardNo(label, browser, server, opts, cardNo);
+  await privacySignalAnswers(label, browser, server, opts);
+  await tapFinishes(label, browser, server, opts);
+}
+
 async function keyboardSuite(label, browser, server) {
   server.reset();
-  const { context, page, problems, sent } = await newPage(browser, {});
+  const { context, page, problems, sent } = await newPage(browser, server.base, {});
   await page.goto(`${server.base}/indeks/`);
   await page.waitForTimeout(400);
   await page.evaluate(() => {
@@ -537,7 +338,7 @@ async function keyboardSuite(label, browser, server) {
 
 async function viewSuite(label, browser, server, opts, extra = {}) {
   server.reset();
-  const { context, page, problems } = await newPage(browser, opts);
+  const { context, page, problems } = await newPage(browser, server.base, opts);
   await openBox(page, server.base);
   await page.waitForTimeout(2800);
   const phone = Boolean(opts.isMobile);
@@ -569,7 +370,7 @@ async function viewSuite(label, browser, server, opts, extra = {}) {
 
 async function typingSuite(label, browser, server) {
   server.reset();
-  const { context, page } = await newPage(browser, {});
+  const { context, page } = await newPage(browser, server.base, {});
   await page.goto(`${server.base}/indeks/`);
   await ask(page);
   await page.waitForSelector('.dialogue');
@@ -596,7 +397,7 @@ async function fitSuite(label, browser, server, base) {
       for (const portrait of [true, false]) {
         const name = `${label} ${width}x${height}${dark ? ' dark' : ''}${portrait ? '' : ' without portrait'}`;
         server.reset();
-        const { context, page, problems } = await newPage(browser, {
+        const { context, page, problems } = await newPage(browser, server.base, {
           ...base,
           dark,
           viewport: { width, height },
@@ -657,7 +458,7 @@ async function fitSuite(label, browser, server, base) {
 
 async function plainSuite(label, browser, server) {
   server.reset();
-  const { context, page } = await newPage(browser, {});
+  const { context, page } = await newPage(browser, server.base, {});
   await page.route('**/assets/gade.svg*', async route => {
     const response = await route.fetch();
     const text = (await response.text())
@@ -677,7 +478,7 @@ async function plainSuite(label, browser, server) {
 
 async function mapSuite(label, browser, server, opts) {
   server.reset();
-  let { context, page } = await newPage(browser, { ...opts, quiet: false });
+  const { context, page } = await newPage(browser, server.base, { ...opts, quiet: false });
   await page.goto(`${server.base}/kort/`);
   try {
     await page.waitForSelector('section.samtykke:not([hidden]):not(.vent)', { timeout: 15000 });
@@ -698,14 +499,13 @@ async function mapSuite(label, browser, server, opts) {
 
 async function frontSuite(label, browser, server, opts) {
   server.reset();
-  const { context, page, problems, sent } = await newPage(browser, { ...opts, quiet: false });
+  const { context, page, problems, sent } = await newPage(browser, server.base, {
+    ...opts,
+    quiet: false,
+  });
   await page.goto(`${server.base}/`);
-  try {
-    await page.waitForSelector('.dialogue', { timeout: 12000 });
-  } catch {
-    console.log(
-      `note: ${label}: the front page does not use Tælleren yet, front page checks skipped`,
-    );
+  const asked = await page.waitForSelector('.dialogue', { timeout: 12000 }).catch(() => null);
+  if (!check(`${label}: front page: the box opens by itself`, asked)) {
     await context.close();
     return;
   }
@@ -746,7 +546,7 @@ async function frontSuite(label, browser, server, opts) {
 
 async function sessionSuite(label, browser, server, opts) {
   server.reset();
-  let { context, page, sent } = await newPage(browser, { ...opts, quiet: false });
+  const { context, page, sent } = await newPage(browser, server.base, { ...opts, quiet: false });
   await page.goto(`${server.base}/`);
   await ask(page);
   if (!(await waitBox(page, 12000))) {
@@ -772,22 +572,29 @@ async function sessionSuite(label, browser, server, opts) {
   await ask(page);
   check(`${label}: session: a later call opens it again`, await waitBox(page));
   await context.close();
-  ({ context, page, sent } = await newPage(browser, { ...opts, quiet: false }));
-  await page.goto(`${server.base}/`);
+  const next = await newPage(browser, server.base, { ...opts, quiet: false });
+  await next.page.goto(`${server.base}/`);
   let asked = true;
   try {
-    await page.waitForSelector('.dialogue', { timeout: 12000 });
+    await next.page.waitForSelector('.dialogue', { timeout: 12000 });
   } catch {
     asked = false;
   }
   check(`${label}: session: a new session asks again`, asked);
-  await context.close();
+  await next.context.close();
 }
 
-fs.mkdirSync(shots, { recursive: true });
-const server = await startServer();
-const phone = { ...devices['iPhone 13'] };
-try {
+const narrow = (width, height) => ({ viewport: { width, height }, isMobile: true, hasTouch: true });
+const CHROMIUM_VIEWS = [
+  ['390', narrow(390, 844), { shot: '390' }],
+  ['320', narrow(320, 568), { shot: '320' }],
+  ['1440', {}, { shot: '1440' }],
+  ['dark 390', { dark: true, ...narrow(390, 844) }, { dark: true, shot: '390-dark' }],
+  ['dark 1440', { dark: true }, { dark: true, shot: '1440-dark' }],
+  ['reduced motion', { reduce: true }, { reduce: true }],
+];
+
+const inChromium = async server => {
   const chrome = await chromium.launch({ args: [`--user-agent=${CHROME}`] });
   try {
     await behaviour('chromium', chrome, server, {}, false);
@@ -798,58 +605,38 @@ try {
     await mapSuite('chromium', chrome, server, {});
     await frontSuite('chromium', chrome, server, {});
     await sessionSuite('chromium', chrome, server, {});
-    await viewSuite(
-      'chromium 390',
-      chrome,
-      server,
-      { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
-      { shot: '390' },
-    );
-    await viewSuite(
-      'chromium 320',
-      chrome,
-      server,
-      { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true },
-      { shot: '320' },
-    );
-    await viewSuite('chromium 1440', chrome, server, {}, { shot: '1440' });
-    await viewSuite(
-      'chromium dark 390',
-      chrome,
-      server,
-      { dark: true, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
-      { dark: true, shot: '390-dark' },
-    );
-    await viewSuite(
-      'chromium dark 1440',
-      chrome,
-      server,
-      { dark: true },
-      { dark: true, shot: '1440-dark' },
-    );
-    await viewSuite('chromium reduced motion', chrome, server, { reduce: true }, { reduce: true });
+    for (const [view, options, extra] of CHROMIUM_VIEWS)
+      await viewSuite(`chromium ${view}`, chrome, server, options, extra);
   } finally {
     await chrome.close();
   }
+};
+
+const inWebkit = async server => {
+  const phone = { ...devices['iPhone 13'] };
+  const small = { viewport: { width: 320, height: 568 }, screen: { width: 320, height: 568 } };
+  const views = [
+    ['390', phone, { shot: 'webkit-390' }],
+    ['dark', { ...phone, dark: true }, { dark: true }],
+    ['320', { ...phone, ...small }, {}],
+  ];
   const safari = await webkit.launch();
   try {
-    const opts = { ...phone, userAgent: phone.userAgent };
-    await behaviour('webkit-iphone', safari, server, opts, true);
+    await behaviour('webkit-iphone', safari, server, phone, true);
     await typingSuite('webkit-iphone', safari, server);
     await plainSuite('webkit-iphone', safari, server);
-    await fitSuite('webkit-iphone', safari, server, { ...opts });
-    await viewSuite('webkit-iphone 390', safari, server, opts, { shot: 'webkit-390' });
-    await viewSuite('webkit-iphone dark', safari, server, { ...opts, dark: true }, { dark: true });
-    await viewSuite(
-      'webkit-iphone 320',
-      safari,
-      server,
-      { ...opts, viewport: { width: 320, height: 568 }, screen: { width: 320, height: 568 } },
-      {},
-    );
+    await fitSuite('webkit-iphone', safari, server, phone);
+    for (const [view, options, extra] of views)
+      await viewSuite(`webkit-iphone ${view}`, safari, server, options, extra);
   } finally {
     await safari.close();
   }
+};
+
+const server = await startServer();
+try {
+  await inChromium(server);
+  await inWebkit(server);
 } catch (error) {
   check('no exception', false, error?.stack ?? error);
 } finally {
