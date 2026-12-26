@@ -1,7 +1,8 @@
 import { h } from '../core/dom.js';
 import { get } from '../core/api-client.js';
 import { placeCard } from '../places/place-card.js';
-import { normaliseLink, priceOrNull, scoresOf } from './score-rule.js';
+import { scoresOf } from './score-rule.js';
+import { normaliseLink, priceOrNull } from './typed-values.js';
 
 export function basePlace(draft) {
   const ny = draft.sted?.ny;

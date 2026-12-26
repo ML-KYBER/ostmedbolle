@@ -2,7 +2,7 @@ import { ApiError, get, post } from '../core/api-client.js';
 import { state } from '../core/state.js';
 import { openDraft, sealDraft } from '../keys/e2e-keys.js';
 import { hex } from '../keys/bytes.js';
-import { today } from './score-rule.js';
+import { today } from './typed-values.js';
 
 const memory = new Map();
 const revisions = new Map();

@@ -3,7 +3,7 @@ import { ApiError, post, shortFailure } from '../core/api-client.js';
 import { notify, setActionBar } from '../core/shell.js';
 import { LockedError, sealNote } from '../keys/e2e-keys.js';
 import { publishNow } from '../publish/publish.js';
-import { placeBody, visitBody } from './score-rule.js';
+import { placeBody, visitBody } from './review-rules.js';
 import { forgetDraft, saveDraft } from './drafts.js';
 import { fail, firstProblem, gate } from './review-state.js';
 import { previewAside } from './review-preview.js';

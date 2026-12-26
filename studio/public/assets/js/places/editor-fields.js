@@ -2,7 +2,7 @@ import { h } from '../core/dom.js';
 import { ApiError } from '../core/api-client.js';
 import { notify } from '../core/shell.js';
 import { commit, failureText } from './place-data.js';
-import { normaliseLink, tomorrow } from '../review/score-rule.js';
+import { normaliseLink, tomorrow } from '../review/typed-values.js';
 
 const ADDRESS = /^https:\/\/[A-Za-z0-9][A-Za-z0-9._~:/?#[\]@!$&()*+,;=%-]*$/;
 

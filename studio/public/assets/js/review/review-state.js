@@ -1,6 +1,6 @@
 import { h } from '../core/dom.js';
 import { navigate } from '../core/shell.js';
-import { validateStep } from './score-rule.js';
+import { validateStep } from './review-rules.js';
 import { saveDraft } from './drafts.js';
 
 const SAVE_DELAY = 800;

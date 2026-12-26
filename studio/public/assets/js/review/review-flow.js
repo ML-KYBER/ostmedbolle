@@ -2,7 +2,7 @@ import { h, icon, clear } from '../core/dom.js';
 import { get } from '../core/api-client.js';
 import { state, subscribe } from '../core/state.js';
 import { clock } from '../core/format.js';
-import { validateStep } from './score-rule.js';
+import { validateStep } from './review-rules.js';
 import { draftFull, draftStatus, emptyDraft, loadDraft, newDraftId } from './drafts.js';
 import { keep, leave, next, showErrors, takeRecheck } from './review-state.js';
 import { placeStep } from './review-place.js';

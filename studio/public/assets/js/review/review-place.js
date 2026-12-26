@@ -3,7 +3,7 @@ import { get } from '../core/api-client.js';
 import { number } from '../core/format.js';
 import { setActionBar } from '../core/shell.js';
 import { pinPicker } from '../places/studio-map.js';
-import { parseDecimal, parsePosition } from './score-rule.js';
+import { parseDecimal, parsePosition } from './typed-values.js';
 import { changed, clearError, next, nextButton } from './review-state.js';
 import { labelled, textInput } from './review-fields.js';
 import { loadPlace, previewAside } from './review-preview.js';

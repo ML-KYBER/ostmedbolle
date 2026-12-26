@@ -1,5 +1,7 @@
 import { steder } from '../../site/kort/steder.js';
-import * as rule from '../../studio/public/assets/js/review/score-rule.js';
+import * as draftRules from '../../studio/public/assets/js/review/review-rules.js';
+import * as scoreRule from '../../studio/public/assets/js/review/score-rule.js';
+import * as typed from '../../studio/public/assets/js/review/typed-values.js';
 import { createStudioSuite } from '../support/studio/suite.mjs';
 
 const { check, finish } = createStudioSuite();
@@ -8,17 +10,20 @@ const visits = steder.flatMap(place => place.besog.map(visit => ({ place: place.
 check('the data holds 121 visits', visits.length === 121, visits.length);
 
 for (const { place, visit } of visits) {
-  const bmo = rule.bmoScore(visit);
-  const kit = rule.kitScore(visit);
+  const bmo = scoreRule.bmoScore(visit);
+  const kit = scoreRule.kitScore(visit);
   check(`bmoScore ${place} ${visit.dato}`, bmo === visit.bmo, `${bmo} against ${visit.bmo}`);
   check(`kitScore ${place} ${visit.dato}`, kit === visit.kit, `${kit} against ${visit.kit}`);
 }
 
-check('round half up: 5.5, 5, 5.5', rule.bmoScore({ bolle: 5.5, smor: 5.5, ost: 5 }) === 5.3);
-check('a stored 7 still scores', rule.bmoScore({ bolle: 7, smor: 7, ost: 7 }) === 7);
-check('all zero scores 0', rule.kitScore({ bolle: 0, smor: 0, ost: 0, kaffe: 0, sodt: 0 }) === 0);
+check('round half up: 5.5, 5, 5.5', scoreRule.bmoScore({ bolle: 5.5, smor: 5.5, ost: 5 }) === 5.3);
+check('a stored 7 still scores', scoreRule.bmoScore({ bolle: 7, smor: 7, ost: 7 }) === 7);
+check(
+  'all zero scores 0',
+  scoreRule.kitScore({ bolle: 0, smor: 0, ost: 0, kaffe: 0, sodt: 0 }) === 0,
+);
 
-const position = text => rule.parsePosition(text);
+const position = text => typed.parsePosition(text);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const point = { lat: 55.69, lon: 12.55 };
 check('position: "55.69, 12.55"', same(position('55.69, 12.55'), point));
@@ -58,7 +63,7 @@ check('position: out of range', position('95.1, 12.55') === null && position('55
 check('position: junk', position('hej') === null && position('') === null);
 check('position: a short link is not read', position('https://maps.app.goo.gl/abc123') === null);
 
-const link = text => rule.normaliseLink(text)?.link ?? null;
+const link = text => typed.normaliseLink(text)?.link ?? null;
 check(
   'link: normalised from a bare address',
   link('instagram.com/p/C0G50WGM0pI') === 'https://www.instagram.com/p/C0G50WGM0pI/',
@@ -70,7 +75,7 @@ check(
 );
 check(
   'link: a reel keeps its kind',
-  rule.normaliseLink('http://instagram.com/reel/Cz1AbCdEf-_/')?.kind === 'reel' &&
+  typed.normaliseLink('http://instagram.com/reel/Cz1AbCdEf-_/')?.kind === 'reel' &&
     link('http://instagram.com/reel/Cz1AbCdEf-_/') ===
       'https://www.instagram.com/reel/Cz1AbCdEf-_/',
 );
@@ -84,15 +89,15 @@ check('link: another site is refused', link('https://example.com/p/C0G50WGM0pI/'
 check('link: a too short code is refused', link('instagram.com/p/abc') === null);
 check('link: junk is refused', link('hej') === null && link('') === null);
 
-check('decimal: comma', rule.parseDecimal('35,5') === 35.5);
-check('decimal: empty is null', rule.parseDecimal('  ') === null);
-check('decimal: junk is NaN', Number.isNaN(rule.parseDecimal('1.234,5')));
+check('decimal: comma', typed.parseDecimal('35,5') === 35.5);
+check('decimal: empty is null', typed.parseDecimal('  ') === null);
+check('decimal: junk is NaN', Number.isNaN(typed.parseDecimal('1.234,5')));
 
 const draft = () => ({
   sted: { id: 'a'.repeat(16) },
   karakterer: { bolle: 5.5, smor: 5.5, ost: 5, kaffe: 4, sodt: 5 },
   detaljer: {
-    dato: rule.today(),
+    dato: typed.today(),
     ostetype: 'Vesterhavsost',
     pris: '35',
     prisKit: '108,50',
@@ -101,7 +106,7 @@ const draft = () => ({
   },
 });
 
-const fields = (value, step) => rule.validateStep(value, step).map(item => item.field);
+const fields = (value, step) => draftRules.validateStep(value, step).map(item => item.field);
 
 check(
   'a complete draft has no problems',
@@ -159,7 +164,7 @@ const free = draft();
 free.detaljer = { ...free.detaljer, ostetype: '', pris: '', prisKit: '', link: '' };
 check('step 3: the optional fields can be empty', fields(free, 3).length === 0);
 
-const body = rule.visitBody(draft(), 'b'.repeat(32));
+const body = draftRules.visitBody(draft(), 'b'.repeat(32));
 check(
   'visit body: values and normalised link',
   body.uid === 'b'.repeat(32) &&
@@ -172,7 +177,7 @@ check(
 );
 check(
   'place body: trimmed, numbers, bun',
-  same(rule.placeBody({ navn: ' X ', by: 'Y', lat: '55,5', lon: '12', bun: 4 }), {
+  same(draftRules.placeBody({ navn: ' X ', by: 'Y', lat: '55,5', lon: '12', bun: 4 }), {
     navn: 'X',
     by: 'Y',
     lat: 55.5,
