@@ -90,3 +90,8 @@
     min-height: 28.6rem;
   }
 }
+@media (min-width: 74rem) {
+  .horo:empty {
+    min-height: 26.8rem;
+  }
+}

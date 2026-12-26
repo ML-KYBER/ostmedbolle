@@ -12,8 +12,6 @@ const PIPS = {
   6: [0, 2, 3, 5, 6, 8],
 };
 
-// Keeps the last two words on one line.
-
 const die = number => {
   const face = createElement('span', 'terning');
   face.setAttribute('role', 'img');

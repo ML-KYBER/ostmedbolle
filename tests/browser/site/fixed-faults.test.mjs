@@ -11,7 +11,7 @@ const BASE = await siteAddress();
 const { check, finish } = createSuite();
 const SEEN = ['bmo-rum', 'bmo-by', 'bmo-herold', 'bmo-holger-hej', 'bmo-lulu', 'bmo-vogter'];
 
-const consent = () => ({ v: 1, valg: 'nej', tid: Date.now() });
+const consent = (now = new Date()) => ({ v: 1, valg: 'nej', tid: now.getTime() });
 
 const fresh = async (browser, options, { ask = false, records = {} } = {}) => {
   const best = Object.entries(records).map(([game, value]) => [
@@ -350,11 +350,15 @@ const FIRST_SCREENS = {
   '/horoskop/': ['h1', '#tegn', '.saadan'],
 };
 
+// The horoscope's text changes every day, and its height with it. This is an ordinary day.
+const ORDINARY_DAY = new Date('2026-12-28T12:00:00Z');
+
 // Somebody new to the street who has only answered about statistics.
 const quietPage = async (browser, device, blocked) => {
   const { context, page } = await openVisitor(browser, BASE, {
     device: { ...device, serviceWorkers: 'block' },
-    store: { 'bmo-samtykke': consent() },
+    store: { 'bmo-samtykke': consent(ORDINARY_DAY) },
+    now: ORDINARY_DAY,
     first: true,
   });
   if (blocked) await page.route(blocked, route => route.abort());
