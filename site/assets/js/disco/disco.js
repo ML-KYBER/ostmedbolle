@@ -1,7 +1,7 @@
-import { hero, root, songAudio, themeMeta } from '../core/dom.js';
-import { disco, state } from '../core/state.js';
+import { hero, root, songAudio, themeMeta } from '../front/dom.js';
+import { disco, state } from '../front/state.js';
 import { sound } from '../core/sound.js';
-import { reducedMotion } from '../core/config.js';
+import { reducedMotion } from '../front/config.js';
 import { clamp } from '../core/numbers.js';
 import { DISCO_COLORS, DISCO_SECONDS, toRgba } from './settings.js';
 import { track } from '../privacy/consent.js';

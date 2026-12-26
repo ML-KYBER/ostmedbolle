@@ -3,7 +3,7 @@ import { atGate, inGame, settle } from './flugt-street.mjs';
 
 const listen = async () => {
   const [{ state }, bank] = await Promise.all([
-    import('/assets/js/core/state.js'),
+    import('/assets/js/front/state.js'),
     import('/assets/js/cheese/bank.js'),
   ]);
   const t = (window.__t = { state, log: [], entry: null });

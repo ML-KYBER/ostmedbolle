@@ -1,7 +1,7 @@
-import { footer, hero, query, root, themeMeta } from '../core/dom.js';
-import { reducedMotion } from '../core/config.js';
+import { footer, hero, query, root, themeMeta } from '../front/dom.js';
+import { reducedMotion } from '../front/config.js';
 import { makeCanvas } from '../core/pictures.js';
-import { state } from '../core/state.js';
+import { state } from '../front/state.js';
 import { sound } from '../core/sound.js';
 import { clamp } from '../core/numbers.js';
 import { hideHdr, initHdr, playHdrBoom } from './space-hdr.js';

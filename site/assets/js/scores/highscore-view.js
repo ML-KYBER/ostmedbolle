@@ -1,7 +1,7 @@
-import { gamePanel } from '../core/dom.js';
+import { gamePanel } from '../front/dom.js';
 import { GAME_TEXTS } from '../games/texts.js';
 import { make } from '../core/elements.js';
-import { state } from '../core/state.js';
+import { state } from '../front/state.js';
 import { TOP_GAMES, fetchBoards, fetchPlace } from './highscore-data.js';
 import { makeBackButton, makeBoard, makeGameChoices, makeTabs } from './highscore-parts.js';
 import { createTopNames } from './top-names.js';

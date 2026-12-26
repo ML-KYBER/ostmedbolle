@@ -66,7 +66,7 @@ export const fire = (page, name, detail) =>
 export const waitForGame = async page => {
   await page.waitForFunction(
     async () => {
-      const { state } = await import('/assets/js/core/state.js');
+      const { state } = await import('/assets/js/front/state.js');
       return state.mode === 'play' && Boolean(state.game?.game);
     },
     null,
@@ -77,7 +77,7 @@ export const waitForGame = async page => {
 
 export const endGame = (page, score) =>
   page.evaluate(async value => {
-    const { state } = await import('/assets/js/core/state.js');
+    const { state } = await import('/assets/js/front/state.js');
     const { gameOver } = await import('/assets/js/games/session.js');
     state.game.game.score = value;
     gameOver();

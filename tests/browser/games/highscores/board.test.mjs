@@ -257,7 +257,7 @@ const lastPlayed = async (browser, options) => {
   const { context, page } = await openPlayer(browser, BASE, options, { fixture: true });
   await loadTown(page, BASE);
   await page.evaluate(async () => {
-    (await import('/assets/js/core/state.js')).state.gameId = 'brud';
+    (await import('/assets/js/front/state.js')).state.gameId = 'brud';
   });
   await openMenu(page);
   await page.locator('.topliste').click();

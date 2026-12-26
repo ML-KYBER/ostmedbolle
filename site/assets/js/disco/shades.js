@@ -1,5 +1,5 @@
-import { disco } from '../core/state.js';
-import { INK, reducedMotion } from '../core/config.js';
+import { disco } from '../front/state.js';
+import { INK, reducedMotion } from '../front/config.js';
 import { DISCO_SECONDS } from './settings.js';
 import { makeSvg } from '../core/elements.js';
 

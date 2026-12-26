@@ -16,8 +16,8 @@ import {
   scoreForm,
   soundButton,
   statEl,
-} from '../core/dom.js';
-import { loadedGames, state } from '../core/state.js';
+} from '../front/dom.js';
+import { loadedGames, state } from '../front/state.js';
 import { sound } from '../core/sound.js';
 import { board, loadBoard } from '../scores/leaderboard.js';
 import { lastName } from '../scores/name-key.js';
@@ -25,9 +25,9 @@ import { resetNameTools } from '../scores/name-tools.js';
 import { storage } from '../core/storage.js';
 import { advanceRun, beginRun, createRun, dropRun, pauseRun } from './run.js';
 import { stopDisco } from '../disco/disco.js';
-import { finePointer } from '../core/config.js';
+import { finePointer } from '../front/config.js';
 import { GAME_TEXTS } from './texts.js';
-import { trustedHTML } from '../core/trusted-types.js';
+import { trustedHTML } from '../front/trusted-types.js';
 import { giveFocus } from '../core/quiet-focus.js';
 import { setLives, updateCombo } from './hud.js';
 import { openStage, stage, stageTop } from './stage.js';

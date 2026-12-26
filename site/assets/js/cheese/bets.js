@@ -1,4 +1,4 @@
-import { gameButtons, gameOverEl, gamePanel, pauseMenu } from '../core/dom.js';
+import { gameButtons, gameOverEl, gamePanel, pauseMenu } from '../front/dom.js';
 import { addCheese, cheeseBank, spendCheese } from './bank.js';
 import { BET_GAMES, MAX_STAKE, TIERS, rememberScore, stakeLimit, targetsFor } from './targets.js';
 import { cheeses } from './words.js';

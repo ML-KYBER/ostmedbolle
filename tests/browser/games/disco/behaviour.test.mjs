@@ -113,7 +113,7 @@ const startAChase = async () => {
 };
 
 const startAGame = async () => {
-  const { state } = await import('/assets/js/core/state.js');
+  const { state } = await import('/assets/js/front/state.js');
   document.querySelector('[data-spil="fang"]').click();
   for (let i = 0; i < 200 && state.mode === 'idle'; i++)
     await new Promise(resolve => setTimeout(resolve, 50));

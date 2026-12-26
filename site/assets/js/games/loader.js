@@ -1,4 +1,4 @@
-import { loadedGames } from '../core/state.js';
+import { loadedGames } from '../front/state.js';
 import { loadSim } from './run.js';
 
 const fetchView = id => (id === 'flugt' ? import('../flugt/view.js') : import(`./views/${id}.js`));

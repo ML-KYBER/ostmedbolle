@@ -11,7 +11,7 @@ const { check, finish } = createSuite();
 
 const sim = page =>
   page.evaluate(() =>
-    Promise.all([import('/assets/js/core/state.js'), import('/assets/js/games/stage.js')]).then(
+    Promise.all([import('/assets/js/front/state.js'), import('/assets/js/games/stage.js')]).then(
       ([{ state }, { stage }]) => {
         const run = state.game;
         if (!run || !run.game) return { mode: state.mode, ready: false };
@@ -181,14 +181,14 @@ const startFromMenu = async (page, id) => {
   await page.waitForFunction(() => document.documentElement.classList.contains('playing'));
   await wait(1500);
   const running = await page.evaluate(() =>
-    import('/assets/js/core/state.js').then(m => m.state.gameId),
+    import('/assets/js/front/state.js').then(m => m.state.gameId),
   );
   check(`${id} started`, running === id, running);
 };
 
 const stateOfTheGame = page =>
   page.evaluate(() =>
-    import('/assets/js/core/state.js').then(({ state }) => {
+    import('/assets/js/front/state.js').then(({ state }) => {
       const g = state.game?.game;
       const { score, lives, lv, balls, over, act, lock } = g ?? {};
       return { mode: state.mode, paused: state.paused, score, lives, lv, balls, over, act, lock };
@@ -261,7 +261,7 @@ async function resizedWhileStarting(browser) {
   await page.setViewportSize({ width: 620, height: 600 });
   await wait(2600);
   const field = await page.evaluate(() =>
-    Promise.all([import('/assets/js/core/state.js'), import('/assets/js/games/stage.js')]).then(
+    Promise.all([import('/assets/js/front/state.js'), import('/assets/js/games/stage.js')]).then(
       ([{ state }, { stage }]) => ({
         framed: stage.framed,
         stage: [Math.round(stage.width), Math.round(stage.height)],

@@ -18,7 +18,7 @@ const listenIn = async () => {
   const [{ loadGame }, { startGame }, { loadedGames, state }, bank] = await Promise.all([
     import('/assets/js/games/loader.js'),
     import('/assets/js/games/session.js'),
-    import('/assets/js/core/state.js'),
+    import('/assets/js/front/state.js'),
     import('/assets/js/cheese/bank.js'),
   ]);
   await loadGame('flugt');

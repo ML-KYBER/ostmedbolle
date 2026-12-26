@@ -1,4 +1,4 @@
-import { gameButtons } from '../core/dom.js';
+import { gameButtons } from '../front/dom.js';
 import { make, makeSvg } from '../core/elements.js';
 import { TOP_GAMES } from './highscore-data.js';
 

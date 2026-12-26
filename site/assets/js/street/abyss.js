@@ -1,4 +1,4 @@
-import { loadedGames, state } from '../core/state.js';
+import { loadedGames, state } from '../front/state.js';
 import { loadGame } from '../games/loader.js';
 import { startGame } from '../games/session.js';
 import { leaveGame } from '../games/arcade.js';

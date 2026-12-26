@@ -1,4 +1,4 @@
-import { root } from '../core/dom.js';
+import { root } from '../front/dom.js';
 
 const DAY = {
   base: '#F9F3E8',

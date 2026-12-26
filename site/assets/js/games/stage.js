@@ -1,5 +1,5 @@
-import { ctx, hud, root } from '../core/dom.js';
-import { INK, reducedMotion } from '../core/config.js';
+import { ctx, hud, root } from '../front/dom.js';
+import { INK, reducedMotion } from '../front/config.js';
 
 const STAGE_WIDTH = 960;
 const STAGE_HEIGHT = 720;

@@ -1,7 +1,7 @@
 import { bunSprites } from '../canvas/sprites.js';
-import { BUN_ASPECT, INK } from '../core/config.js';
+import { BUN_ASPECT, INK } from './config.js';
 import { setPaused } from '../games/session.js';
-import { root } from '../core/dom.js';
+import { root } from './dom.js';
 import { makeCanvas } from '../core/pictures.js';
 
 export const pageTitle = document.title;

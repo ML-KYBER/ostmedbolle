@@ -1,5 +1,5 @@
-import { INK } from '../core/config.js';
-import { ctx } from '../core/dom.js';
+import { INK } from '../front/config.js';
+import { ctx } from '../front/dom.js';
 import { boardColors } from './colors.js';
 
 export function drawStar(x, y, size) {

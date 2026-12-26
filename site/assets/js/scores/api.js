@@ -1,4 +1,4 @@
-import { state } from '../core/state.js';
+import { state } from '../front/state.js';
 
 export const SCORE_API = 'api/score.php';
 

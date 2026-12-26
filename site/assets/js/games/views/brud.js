@@ -1,7 +1,7 @@
 import { addPopup, burstCrumbs } from '../../canvas/particles.js';
 import { bunSprites, drawBun } from '../../canvas/sprites.js';
-import { INK, finePointer } from '../../core/config.js';
-import { ctx } from '../../core/dom.js';
+import { INK, finePointer } from '../../front/config.js';
+import { ctx } from '../../front/dom.js';
 import { sound } from '../../core/sound.js';
 import { randomBetween } from '../../core/random.js';
 import { boardColors } from '../colors.js';

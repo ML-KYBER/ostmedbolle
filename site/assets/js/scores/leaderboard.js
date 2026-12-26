@@ -1,4 +1,4 @@
-import { state } from '../core/state.js';
+import { state } from '../front/state.js';
 import {
   boardList,
   boardTabs,
@@ -6,7 +6,7 @@ import {
   saveButton,
   savedMessage,
   scoreForm,
-} from '../core/dom.js';
+} from '../front/dom.js';
 import { submitRun } from '../games/run.js';
 import { scoreApi } from './api.js';
 import { keepNameCharacters, sameName, typedName, validName } from './name-rules.js';

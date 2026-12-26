@@ -1,9 +1,9 @@
-import { state } from '../../core/state.js';
+import { state } from '../../front/state.js';
 import { bunSprites, burntSprites, drawBun, goldenSprites } from '../../canvas/sprites.js';
-import { ASH_COLORS, BUN_ASPECT, GOLD_COLORS, INK } from '../../core/config.js';
+import { ASH_COLORS, BUN_ASPECT, GOLD_COLORS, INK } from '../../front/config.js';
 import { addPopup, burstCrumbs } from '../../canvas/particles.js';
 import { sound } from '../../core/sound.js';
-import { ctx } from '../../core/dom.js';
+import { ctx } from '../../front/dom.js';
 import { clamp } from '../../core/numbers.js';
 import { queueInput } from '../run.js';
 import { BURNT, CAUGHT, FALLING, GOLDEN, hitsBun } from '../sim/fang.js';

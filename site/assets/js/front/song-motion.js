@@ -1,5 +1,5 @@
-import { songPanel, songView } from '../core/dom.js';
-import { reducedMotion } from '../core/config.js';
+import { songPanel, songView } from './dom.js';
+import { reducedMotion } from './config.js';
 import {
   backButton,
   listHeading,

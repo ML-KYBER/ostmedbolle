@@ -1,5 +1,5 @@
-import { comboEl, livesEl, statEl } from '../core/dom.js';
-import { state } from '../core/state.js';
+import { comboEl, livesEl, statEl } from '../front/dom.js';
+import { state } from '../front/state.js';
 
 export function setLives(count) {
   const slots = Math.max(3, count);

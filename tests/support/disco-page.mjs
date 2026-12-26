@@ -22,7 +22,7 @@ export const openTown = async (browser, base, kind, { dark = false, calm = false
   await page.goto(`${base}/`);
   await page.waitForSelector('.gade.spil .by-chip');
   await page.evaluate(async () => {
-    window.__disco = (await import('/assets/js/core/state.js')).disco;
+    window.__disco = (await import('/assets/js/front/state.js')).disco;
   });
   return { ...visit, files };
 };

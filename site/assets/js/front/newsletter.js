@@ -1,6 +1,6 @@
-import { finePointer, reducedMotion } from '../core/config.js';
-import { hero, query } from '../core/dom.js';
-import { state } from '../core/state.js';
+import { finePointer, reducedMotion } from './config.js';
+import { hero, query } from './dom.js';
+import { state } from './state.js';
 import { consentPending } from '../privacy/consent.js';
 import {
   FALLBACK_ERROR,

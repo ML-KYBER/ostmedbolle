@@ -1,5 +1,5 @@
-import { disco } from '../core/state.js';
-import { INK } from '../core/config.js';
+import { disco } from '../front/state.js';
+import { INK } from '../front/config.js';
 import { pickRandom, randomBetween } from '../core/random.js';
 import { DISCO_COLORS, DISCO_SECONDS, toRgba } from './settings.js';
 

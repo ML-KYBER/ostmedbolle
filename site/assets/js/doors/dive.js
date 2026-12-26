@@ -1,5 +1,5 @@
-import { compactLayout } from '../core/config.js';
-import { root } from '../core/dom.js';
+import { compactLayout } from '../front/config.js';
+import { root } from '../front/dom.js';
 import { twoFrames, wait } from '../core/timing.js';
 import { loadScene, sceneOf } from './scenes/index.js';
 import { wornHat } from '../kiosk/hats.js';

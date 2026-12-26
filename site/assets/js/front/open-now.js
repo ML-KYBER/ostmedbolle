@@ -1,4 +1,4 @@
-import { query } from '../core/dom.js';
+import { query } from './dom.js';
 
 const line = query('.borg-banner');
 const fallback = line.textContent.trim();

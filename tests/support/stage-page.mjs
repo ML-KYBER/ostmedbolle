@@ -18,7 +18,7 @@ export const openArcade = async (browser, base, device, dark) => {
 /** Where everything on the game screen stands, and what the game itself says. */
 export const scene = page =>
   page.evaluate(() =>
-    Promise.all([import('/assets/js/core/state.js'), import('/assets/js/games/stage.js')]).then(
+    Promise.all([import('/assets/js/front/state.js'), import('/assets/js/games/stage.js')]).then(
       ([{ state }, { stage }]) => {
         const box = element => {
           const { left, top, right, bottom, width, height } = element.getBoundingClientRect();
@@ -79,7 +79,7 @@ export const startGame = async (page, id) => {
   await page.click(`#spil .gm[data-spil="${id}"]`);
   await page.waitForFunction(
     wanted =>
-      import('/assets/js/core/state.js').then(
+      import('/assets/js/front/state.js').then(
         ({ state }) => state.gameId === wanted && !!state.game?.game,
       ),
     id,

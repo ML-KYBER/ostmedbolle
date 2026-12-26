@@ -18,7 +18,7 @@ export const addPilot = async (page, base) => {
   await serveBot(page.context(), base);
   await page.evaluate(async address => {
     const [{ loadedGames, state }, sim, bot] = await Promise.all([
-      import('/assets/js/core/state.js'),
+      import('/assets/js/front/state.js'),
       import(address),
       import('/__flugt_bot.mjs'),
     ]);

@@ -1,4 +1,4 @@
-import { HEIST_SHEET } from '../core/config.js';
+import { HEIST_SHEET } from '../front/config.js';
 import { wait } from '../core/timing.js';
 import { beginPursuit } from './pursuit.js';
 

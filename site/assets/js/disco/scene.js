@@ -1,5 +1,5 @@
-import { disco, state } from '../core/state.js';
-import { reducedMotion } from '../core/config.js';
+import { disco, state } from '../front/state.js';
+import { reducedMotion } from '../front/config.js';
 import { addStylesheet, makeHtml } from '../core/elements.js';
 import { clamp } from '../core/numbers.js';
 import { DISCO_SECONDS } from './settings.js';

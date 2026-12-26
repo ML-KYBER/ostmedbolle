@@ -1,7 +1,7 @@
-import { ctx } from '../core/dom.js';
+import { ctx } from '../front/dom.js';
 import { makeCanvas } from '../core/pictures.js';
 import { NIGHT, night, sceneColors } from './colors.js';
-import { state } from '../core/state.js';
+import { state } from '../front/state.js';
 import { stage, stageTop } from './stage.js';
 
 const FULL = Math.PI * 2;

@@ -15,7 +15,7 @@ export const openOver = async (page, id = 'ost') => {
   await page.evaluate(
     async ({ id, token, score }) => {
       const [{ state }, { createRun }, { gameOver }] = await Promise.all([
-        import('/assets/js/core/state.js'),
+        import('/assets/js/front/state.js'),
         import('/assets/js/games/run.js'),
         import('/assets/js/games/session.js'),
       ]);

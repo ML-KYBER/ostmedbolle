@@ -1,5 +1,5 @@
-import { nameInput, query, savedMessage } from '../core/dom.js';
-import { state } from '../core/state.js';
+import { nameInput, query, savedMessage } from '../front/dom.js';
+import { state } from '../front/state.js';
 import { giveFocus, openedByKeyboard } from '../core/quiet-focus.js';
 import { sameName } from './name-rules.js';
 import {

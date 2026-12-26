@@ -1,4 +1,4 @@
-import { disco } from '../core/state.js';
+import { disco } from '../front/state.js';
 import { clamp } from '../core/numbers.js';
 import { DISCO_SECONDS } from './settings.js';
 

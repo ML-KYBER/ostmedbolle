@@ -1,7 +1,7 @@
-import { finePointer } from '../../core/config.js';
-import { gameStage } from '../../core/dom.js';
+import { finePointer } from '../../front/config.js';
+import { gameStage } from '../../front/dom.js';
 import { sound } from '../../core/sound.js';
-import { trustedHTML } from '../../core/trusted-types.js';
+import { trustedHTML } from '../../front/trusted-types.js';
 import { clamp } from '../../core/numbers.js';
 import { showStat } from '../hud.js';
 import { queueInput } from '../run.js';

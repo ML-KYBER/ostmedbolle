@@ -1,6 +1,6 @@
 import { clamp } from '../core/numbers.js';
 import { pickRandom, randomBetween } from '../core/random.js';
-import { state } from '../core/state.js';
+import { state } from '../front/state.js';
 import { bunSprites } from './sprites.js';
 import {
   BREAD_COLORS,
@@ -9,7 +9,7 @@ import {
   SPRITE_HEIGHT,
   SPRITE_WIDTH,
   reducedMotion,
-} from '../core/config.js';
+} from '../front/config.js';
 import { makeCanvas } from '../core/pictures.js';
 import { sound } from '../core/sound.js';
 import { burstCrumbs } from './particles.js';

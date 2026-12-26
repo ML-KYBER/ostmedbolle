@@ -1,5 +1,5 @@
-import { disco } from '../core/state.js';
-import { reducedMotion } from '../core/config.js';
+import { disco } from '../front/state.js';
+import { reducedMotion } from '../front/config.js';
 import { makeCanvas } from '../core/pictures.js';
 import { toRgba } from './settings.js';
 

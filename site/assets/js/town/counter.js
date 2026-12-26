@@ -1,5 +1,5 @@
 import { openDialogue } from './dialogue.js';
-import { state } from '../core/state.js';
+import { state } from '../front/state.js';
 import {
   answerConsent,
   consentChoice,

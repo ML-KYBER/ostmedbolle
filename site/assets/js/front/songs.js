@@ -1,7 +1,7 @@
-import { songAudio, songButton, songPanel, songView, trackButtons } from '../core/dom.js';
-import { compactLayout, reducedMotion, wideLayout } from '../core/config.js';
+import { songAudio, songButton, songPanel, songView, trackButtons } from './dom.js';
+import { compactLayout, reducedMotion, wideLayout } from './config.js';
 import { stopDiscoMusic } from '../disco/disco.js';
-import { state } from '../core/state.js';
+import { state } from './state.js';
 import { closePanel, openPanel, showPanel } from './menus.js';
 import { track } from '../privacy/consent.js';
 import {

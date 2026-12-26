@@ -1,4 +1,4 @@
-import { finePointer } from '../core/config.js';
+import { finePointer } from '../front/config.js';
 
 export const GAME_TEXTS = {
   fang: {

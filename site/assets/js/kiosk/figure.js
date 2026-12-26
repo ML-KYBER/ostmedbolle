@@ -1,4 +1,4 @@
-import { query } from '../core/dom.js';
+import { query } from '../front/dom.js';
 import { makeSvg } from '../core/elements.js';
 import { HATS, SEA_HATS, hatById, wornHat } from './hats.js';
 import { bodyPart, hatToWear } from './pictures.js';

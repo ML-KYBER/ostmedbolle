@@ -1,7 +1,7 @@
 import { cheeseBank } from '../cheese/bank.js';
 import { cheeses } from '../cheese/words.js';
-import { reducedMotion } from '../core/config.js';
-import { query } from '../core/dom.js';
+import { reducedMotion } from '../front/config.js';
+import { query } from '../front/dom.js';
 import { make } from '../core/elements.js';
 import { leaveCard } from '../doors/dive.js';
 import { track } from '../privacy/consent.js';

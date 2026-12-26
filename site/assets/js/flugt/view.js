@@ -1,8 +1,8 @@
-import { reducedMotion } from '../core/config.js';
-import { ctx, hintEl, root } from '../core/dom.js';
+import { reducedMotion } from '../front/config.js';
+import { ctx, hintEl, root } from '../front/dom.js';
 import { addStylesheet } from '../core/elements.js';
 import { sound } from '../core/sound.js';
-import { state } from '../core/state.js';
+import { state } from '../front/state.js';
 import { stage } from '../games/stage.js';
 import { wornHat } from '../kiosk/hats.js';
 import { scoreApi } from '../scores/api.js';

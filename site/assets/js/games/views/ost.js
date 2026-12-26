@@ -1,6 +1,6 @@
 import { addPopup, burstCrumbs } from '../../canvas/particles.js';
-import { INK } from '../../core/config.js';
-import { ctx } from '../../core/dom.js';
+import { INK } from '../../front/config.js';
+import { ctx } from '../../front/dom.js';
 import { sound } from '../../core/sound.js';
 import { clamp } from '../../core/numbers.js';
 import { boardColors } from '../colors.js';

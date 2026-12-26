@@ -1,4 +1,4 @@
-import { root } from '../core/dom.js';
+import { root } from '../front/dom.js';
 
 const waiting = new Set();
 const moving = () => root.classList.contains('husintro');

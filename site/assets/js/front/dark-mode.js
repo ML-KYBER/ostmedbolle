@@ -1,7 +1,7 @@
-import { logo, logoImages, modeButton, root, themeMeta } from '../core/dom.js';
-import { state } from '../core/state.js';
-import { trustedHTML } from '../core/trusted-types.js';
-import { reducedMotion } from '../core/config.js';
+import { logo, logoImages, modeButton, root, themeMeta } from './dom.js';
+import { state } from './state.js';
+import { trustedHTML } from './trusted-types.js';
+import { reducedMotion } from './config.js';
 import { storage } from '../core/storage.js';
 import { clamp } from '../core/numbers.js';
 

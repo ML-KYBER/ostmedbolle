@@ -207,7 +207,7 @@ const gameCards = async (browser, options, tag, dark) => {
   await page.evaluate(async () => {
     const { loadGame } = await import('/assets/js/games/loader.js');
     const { startGame } = await import('/assets/js/games/session.js');
-    const { loadedGames } = await import('/assets/js/core/state.js');
+    const { loadedGames } = await import('/assets/js/front/state.js');
     await loadGame('flugt');
     await loadedGames.flugt.ready;
     startGame('flugt');

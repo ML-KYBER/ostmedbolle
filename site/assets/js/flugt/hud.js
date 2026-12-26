@@ -1,6 +1,6 @@
 import { cheeses } from '../cheese/words.js';
-import { finePointer, reducedMotion } from '../core/config.js';
-import { hintEl, query } from '../core/dom.js';
+import { finePointer, reducedMotion } from '../front/config.js';
+import { hintEl, query } from '../front/dom.js';
 import { make } from '../core/elements.js';
 import { townSymbol } from '../town/figures.js';
 

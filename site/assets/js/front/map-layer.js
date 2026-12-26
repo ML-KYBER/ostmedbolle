@@ -1,5 +1,5 @@
-import { footer, hero, query, root, soundButton } from '../core/dom.js';
-import { compactLayout, reducedMotion } from '../core/config.js';
+import { footer, hero, query, root, soundButton } from './dom.js';
+import { compactLayout, reducedMotion } from './config.js';
 import { isPlainClick } from '../core/clicks.js';
 import { wait } from '../core/timing.js';
 import { clearPush, createFilm, flyPlane, pushPage, startClouds } from './map-dive.js';

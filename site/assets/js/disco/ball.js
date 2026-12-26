@@ -1,5 +1,5 @@
-import { disco } from '../core/state.js';
-import { INK, reducedMotion } from '../core/config.js';
+import { disco } from '../front/state.js';
+import { INK, reducedMotion } from '../front/config.js';
 import { clamp } from '../core/numbers.js';
 import { DISCO_COLORS, DISCO_SECONDS, toRgba } from './settings.js';
 import { hash } from './noise.js';

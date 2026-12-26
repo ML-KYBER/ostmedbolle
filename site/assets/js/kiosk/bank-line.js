@@ -1,5 +1,5 @@
 import { cheeseBank } from '../cheese/bank.js';
-import { reducedMotion } from '../core/config.js';
+import { reducedMotion } from '../front/config.js';
 import { make } from '../core/elements.js';
 import { cheeseSlice } from './pictures.js';
 

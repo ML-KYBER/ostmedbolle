@@ -1,4 +1,4 @@
-import { gameButtons, gamePanel, playButton } from '../core/dom.js';
+import { gameButtons, gamePanel, playButton } from '../front/dom.js';
 import { make } from '../core/elements.js';
 import { createCardViews } from '../front/card-views.js';
 import { closePanel } from '../front/menus.js';

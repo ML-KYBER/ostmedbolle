@@ -71,7 +71,7 @@ const fresh = async (browser, options, { seed = {}, dark = false, calm = false }
   await page.waitForFunction(() => document.fonts.status === 'loaded');
   await page.evaluate(async () => {
     const [{ state }, { police }, hats] = await Promise.all([
-      import('/assets/js/core/state.js'),
+      import('/assets/js/front/state.js'),
       import('/assets/js/flugt/police.js'),
       import('/assets/js/kiosk/hats.js'),
     ]);
@@ -320,7 +320,7 @@ const giveUp = async (browser, options, tag, how) => {
 const drive = page =>
   page.evaluate(async () => {
     const [{ loadedGames }, sim, bot] = await Promise.all([
-      import('/assets/js/core/state.js'),
+      import('/assets/js/front/state.js'),
       import('/assets/js/games/sim/flugt.js'),
       import('/__flugt_bot.mjs'),
     ]);

@@ -1,5 +1,5 @@
-import { trustedHTML } from '../core/trusted-types.js';
-import { footer, hero, query, soundButton } from '../core/dom.js';
+import { trustedHTML } from './trusted-types.js';
+import { footer, hero, query, soundButton } from './dom.js';
 
 const parseSvg = markup => {
   const template = document.createElement('template');

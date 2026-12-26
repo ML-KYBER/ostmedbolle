@@ -1,5 +1,5 @@
-import { query } from '../core/dom.js';
-import { state } from '../core/state.js';
+import { query } from '../front/dom.js';
+import { state } from '../front/state.js';
 import { pushTargets } from '../front/map-dive.js';
 import { smooth } from '../core/easing.js';
 

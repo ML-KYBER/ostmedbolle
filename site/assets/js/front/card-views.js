@@ -1,4 +1,4 @@
-import { reducedMotion } from '../core/config.js';
+import { reducedMotion } from './config.js';
 
 const EASE = 'cubic-bezier(.22,1,.36,1)';
 

@@ -7,9 +7,9 @@ import {
   root,
   songButton,
   songPanel,
-} from '../core/dom.js';
-import { state } from '../core/state.js';
-import { reducedMotion } from '../core/config.js';
+} from '../front/dom.js';
+import { state } from '../front/state.js';
+import { reducedMotion } from '../front/config.js';
 import { flySign } from '../front/sign.js';
 import { giveFocus } from '../core/quiet-focus.js';
 

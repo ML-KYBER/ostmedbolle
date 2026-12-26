@@ -1,7 +1,7 @@
-import { state } from '../core/state.js';
+import { state } from './state.js';
 import { sound } from '../core/sound.js';
 import { ambientBuns, biteBun, hitsBun } from '../canvas/ambient-buns.js';
-import { root } from '../core/dom.js';
+import { root } from './dom.js';
 import { startBreathing } from '../intro/space-intro.js';
 import { closePrivacy } from '../privacy/privacy.js';
 import { dropFocus, showPanel } from './menus.js';

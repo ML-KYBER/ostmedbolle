@@ -1,5 +1,5 @@
-import { songPanel, songView } from '../core/dom.js';
-import { compactLayout, wideLayout } from '../core/config.js';
+import { songPanel, songView } from './dom.js';
+import { compactLayout, wideLayout } from './config.js';
 
 export const player = { track: null };
 

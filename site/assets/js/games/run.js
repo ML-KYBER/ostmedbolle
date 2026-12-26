@@ -1,4 +1,4 @@
-import { state } from '../core/state.js';
+import { state } from '../front/state.js';
 import { wait } from '../core/timing.js';
 import { SIM_VERSION, STEP, createRecorder } from './sim/core.js';
 import { scoreApi } from '../scores/api.js';

@@ -1,5 +1,5 @@
-import { hero } from '../core/dom.js';
-import { reducedMotion } from '../core/config.js';
+import { hero } from './dom.js';
+import { reducedMotion } from './config.js';
 import { clamp } from '../core/numbers.js';
 
 const sign = hero.sign;

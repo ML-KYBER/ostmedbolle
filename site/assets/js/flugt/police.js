@@ -1,4 +1,4 @@
-import { HEIST_SHEET } from '../core/config.js';
+import { HEIST_SHEET } from '../front/config.js';
 import { loadImage, makeCanvas, svgAddress } from '../core/pictures.js';
 import { camera, screenX, screenY } from './camera.js';
 

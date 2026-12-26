@@ -1,4 +1,4 @@
-import { songAudio } from '../core/dom.js';
+import { songAudio } from './dom.js';
 import { clamp } from '../core/numbers.js';
 import { player, playerBar, usesPlayerBar, viewControls } from './song-parts.js';
 

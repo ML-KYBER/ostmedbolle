@@ -1,6 +1,6 @@
-import { reducedMotion } from '../core/config.js';
-import { query } from '../core/dom.js';
-import { state } from '../core/state.js';
+import { reducedMotion } from '../front/config.js';
+import { query } from '../front/dom.js';
+import { state } from '../front/state.js';
 
 const HDR_WGSL = `struct U { c: vec2f, res: vec2f, t: f32, a: f32, b: f32, d: f32 };
 @group(0) @binding(0) var<uniform> u: U;

@@ -36,7 +36,7 @@ const piecesOn = (id, board) =>
 const paintedBoard = (page, id) =>
   page.evaluate(
     game =>
-      Promise.all([import('/assets/js/games/stage.js'), import('/assets/js/core/state.js')]).then(
+      Promise.all([import('/assets/js/games/stage.js'), import('/assets/js/front/state.js')]).then(
         ([{ stage }]) => {
           const canvas = document.querySelector('.rain');
           const ratio = canvas.width / innerWidth;

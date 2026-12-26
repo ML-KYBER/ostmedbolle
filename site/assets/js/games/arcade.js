@@ -1,4 +1,4 @@
-import { state } from '../core/state.js';
+import { state } from '../front/state.js';
 import {
   gameButtons,
   gameOverEl,
@@ -11,7 +11,7 @@ import {
   query,
   root,
   songPanel,
-} from '../core/dom.js';
+} from '../front/dom.js';
 import { ambientBuns, respawnAmbientBun } from '../canvas/ambient-buns.js';
 import { closePanel, openPanel, showPanel } from '../front/menus.js';
 import { storage } from '../core/storage.js';

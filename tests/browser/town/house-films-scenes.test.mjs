@@ -14,7 +14,7 @@ const build = async houses => {
   const { loadScene } = await import('/assets/js/doors/scenes/index.js');
   const { createSet, pace } = await import('/assets/js/doors/scenes/kit.js');
   const { makeCamera, pointOn } = await import('/assets/js/doors/town.js');
-  const { compactLayout } = await import('/assets/js/core/config.js');
+  const { compactLayout } = await import('/assets/js/front/config.js');
   const { walkTo } = await import('/assets/js/street/street.js');
   const settings = ['offset', 'easing', 'composite'];
   const links = [...document.querySelectorAll('.univers-kort .uk')];

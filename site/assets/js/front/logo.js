@@ -1,10 +1,10 @@
 import { clamp } from '../core/numbers.js';
 import { pickRandom, randomBetween } from '../core/random.js';
-import { hero, logo, query } from '../core/dom.js';
-import { BREAD_COLORS, BUN_ASPECT, reducedMotion } from '../core/config.js';
+import { hero, logo, query } from './dom.js';
+import { BREAD_COLORS, BUN_ASPECT, reducedMotion } from './config.js';
 import { sound } from '../core/sound.js';
 import { startDisco, warmDisco } from '../disco/disco.js';
-import { state } from '../core/state.js';
+import { state } from './state.js';
 import { closePrivacy } from '../privacy/privacy.js';
 import { nudgeSign, swingSign } from './sign.js';
 

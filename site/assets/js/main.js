@@ -20,8 +20,8 @@ import { openConsent, setupConsent } from './privacy/consent.js';
 import { setupSign } from './front/sign.js';
 import { setupOpenNow } from './front/open-now.js';
 import { setupUniverse } from './town/universe.js';
-import { hero, query, root } from './core/dom.js';
-import { state } from './core/state.js';
+import { hero, query, root } from './front/dom.js';
+import { state } from './front/state.js';
 import { stillTown } from './town/still.js';
 
 setupTitleLetters();
