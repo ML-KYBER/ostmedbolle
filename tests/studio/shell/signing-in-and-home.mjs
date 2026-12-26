@@ -1,3 +1,4 @@
+import { comesTrue } from '../../support/comes-true.mjs';
 import { HOME, ME, NOW, check, finish, open, screenIs, shared, step } from './common.mjs';
 
 async function hjemShowsTheTeam() {
@@ -331,12 +332,16 @@ export async function theChecksLoad() {
     });
     const { page } = handle;
     await screenIs(page, 'hjem');
-    await page.waitForFunction(
-      () => /4 af 8 tjek er grønne/.test(document.getElementById('side-status').textContent),
-      null,
-      { timeout: 6000 },
+    check(
+      `${shared.label}: the sidebar count is right on the first screen`,
+      await comesTrue(
+        page.waitForFunction(
+          () => /4 af 8 tjek er grønne/.test(document.getElementById('side-status').textContent),
+          null,
+          { timeout: 6000 },
+        ),
+      ),
     );
-    check(`${shared.label}: the sidebar count is right on the first screen`, true);
     const lock = await page.evaluate(() => ({
       label: document
         .querySelector('[data-skaerm="hjem"] a.rund[href="#sikkerhed"]')

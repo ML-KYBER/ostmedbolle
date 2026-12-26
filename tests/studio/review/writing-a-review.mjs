@@ -1,3 +1,4 @@
+import { comesTrue } from '../../support/comes-true.mjs';
 import { chromium } from '../../support/browsers.mjs';
 import { importPlaces } from '../../support/studio/server.mjs';
 import { callAsMember } from '../../support/studio/client.mjs';
@@ -270,10 +271,14 @@ export async function firstSteps() {
       (await forward(shared.page).getAttribute('aria-disabled')) === 'false' &&
         !(await forward(shared.page).getAttribute('class')).includes('ufaerdig'),
     );
-    await shared.page.waitForFunction(
-      () => document.querySelector('aside.live .offentlig h3')?.textContent === 'Rondo',
+    check(
+      'step 1: the preview shows the chosen place',
+      await comesTrue(
+        shared.page.waitForFunction(
+          () => document.querySelector('aside.live .offentlig h3')?.textContent === 'Rondo',
+        ),
+      ),
     );
-    check('step 1: the preview shows the chosen place', true);
     await forward(shared.page).click({ force: true });
     await skaerm(shared.page, 'ny-karakterer');
     check(
@@ -419,12 +424,16 @@ export async function lastSteps() {
       (await card.locator('a.btn').first().getAttribute('href')) ===
         'https://www.instagram.com/p/Cz1AbCdEfGh/',
     );
-    await shared.page.waitForFunction(
-      () => document.querySelectorAll('.offentlig .tidl').length === 2,
-      null,
-      { timeout: 4000 },
+    check(
+      'step 4: the earlier visits sit below the new one',
+      await comesTrue(
+        shared.page.waitForFunction(
+          () => document.querySelectorAll('.offentlig .tidl').length === 2,
+          null,
+          { timeout: 4000 },
+        ),
+      ),
     );
-    check('step 4: the earlier visits sit below the new one', true);
     check(
       'step 4: the main button says Face ID',
       (await forward(shared.page).innerText()).includes('Udgiv med Face ID'),

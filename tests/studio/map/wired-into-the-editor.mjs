@@ -1,3 +1,4 @@
+import { comesTrue } from '../../support/comes-true.mjs';
 import { callAsMember } from '../../support/studio/client.mjs';
 import { check, eventually, mapRequests, newPage, open, step } from './common.mjs';
 
@@ -7,8 +8,10 @@ export async function wiredSuite(engine, server, browser) {
     await open(page, server, '#ny');
     await page.getByRole('button', { name: 'Nyt sted' }).click();
     const offer = page.locator('#nyt-form .pin button', { hasText: 'Vis kortet' });
-    await offer.waitFor({ timeout: 8000 });
-    check(`${engine}: the new place form offers the map`, true);
+    check(
+      `${engine}: the new place form offers the map`,
+      await comesTrue(offer.waitFor({ timeout: 8000 })),
+    );
     check(
       `${engine}: the form asks for no map file before it is opened`,
       mapRequests(seen).length === 0,
@@ -18,8 +21,10 @@ export async function wiredSuite(engine, server, browser) {
     await page.fill('#f-lon', '12.5521');
     await page.locator('#f-lon').blur();
     await offer.click();
-    await page.locator('#nyt-form .pin .pin-knap').waitFor({ timeout: 15000 });
-    check(`${engine}: the new place form holds a map`, true);
+    check(
+      `${engine}: the new place form holds a map`,
+      await comesTrue(page.locator('#nyt-form .pin .pin-knap').waitFor({ timeout: 15000 })),
+    );
     await page.locator('#nyt-form .pin .maplibregl-canvas').waitFor();
     const pinNode = '#nyt-form .pin .pinvaelger';
     await eventually(() =>
@@ -86,10 +91,12 @@ export async function wiredSuite(engine, server, browser) {
     await editorOffer.click();
     await page.locator('.sted-pin .pin-knap').waitFor({ timeout: 15000 });
     const editorNode = '.sted-pin .pinvaelger';
-    await eventually(() =>
-      page.evaluate(sel => Boolean(document.querySelector(sel)?.map), editorNode),
+    check(
+      `${engine}: the editor holds a map`,
+      await eventually(() =>
+        page.evaluate(sel => Boolean(document.querySelector(sel)?.map), editorNode),
+      ),
     );
-    check(`${engine}: the editor holds a map`, true);
     const field = page
       .locator('#indhold > section[data-skaerm="sted"]')
       .getByLabel('Breddegrad', { exact: true });

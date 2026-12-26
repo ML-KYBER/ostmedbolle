@@ -1,3 +1,4 @@
+import { comesTrue } from '../../support/comes-true.mjs';
 import {
   AUTHENTICATOR,
   LABELS,
@@ -232,8 +233,10 @@ async function theProofCanBeSeen() {
 
 async function aLockedDeviceIsGrey() {
   await shared.page.reload();
-  await shared.page.waitForSelector('.bevis-svar .tag.groen', { timeout: 30000 });
-  check('ui: #sikkerhed?sted=<slug> opens the proof by itself', true);
+  check(
+    'ui: #sikkerhed?sted=<slug> opens the proof by itself',
+    await comesTrue(shared.page.waitForSelector('.bevis-svar .tag.groen', { timeout: 30000 })),
+  );
 
   await shared.page.goto(`${shared.base}/#sikkerhed`);
   await shared.page.reload();
@@ -249,14 +252,18 @@ async function aLockedDeviceIsGrey() {
   await shared.page.click('[data-skaerm="sikkerhed"] .tjek button');
   await shared.page.waitForSelector('.trin-ark', { timeout: 10000 });
   await shared.page.click('.trin-ark .knapper .btn:not(.papir)');
-  await shared.page.waitForFunction(
-    () =>
-      document.querySelector('[data-skaerm="sikkerhed"] .stor-status b')?.textContent ===
-      '6 af 8 tjek er grønne',
-    null,
-    { timeout: 30000 },
+  check(
+    'ui: unlocking makes Ende til ende green by itself',
+    await comesTrue(
+      shared.page.waitForFunction(
+        () =>
+          document.querySelector('[data-skaerm="sikkerhed"] .stor-status b')?.textContent ===
+          '6 af 8 tjek er grønne',
+        null,
+        { timeout: 30000 },
+      ),
+    ),
   );
-  check('ui: unlocking makes Ende til ende green by itself', true);
 
   shared.items = () => shared.page.locator('[data-skaerm="sikkerhed"] .logbog .log li');
   check(

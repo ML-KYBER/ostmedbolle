@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { comesTrue } from '../../support/comes-true.mjs';
 import { check, readSheet, shared } from './common.mjs';
 
 export async function uiShowsTheLog() {
@@ -211,8 +212,10 @@ export async function uiHelps() {
       before,
   );
   await shared.page.click('[data-skaerm="mere"] a[href="#login"]');
-  await shared.page.waitForSelector('body[data-vis="login"]', { timeout: 15000 });
-  check('ui: Log ud on Mere signs out', true);
+  check(
+    'ui: Log ud on Mere signs out',
+    await comesTrue(shared.page.waitForSelector('body[data-vis="login"]', { timeout: 15000 })),
+  );
   check('ui: no page error or failed request', shared.errors.length === 0, shared.errors.join('|'));
   check(
     'ui: no content policy violation',

@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { comesTrue } from '../../support/comes-true.mjs';
 import { webkit } from '../../support/browsers.mjs';
 import { ROOT } from '../../support/paths.mjs';
 import { startStudio } from '../../support/studio/server.mjs';
@@ -150,8 +151,10 @@ export async function webkitPass(base, cookie, expectedGreen) {
     check('webkit: the proof card lists the published places', names.length >= 100, names.length);
     await page.fill('.bevis input', names[0]);
     await page.click('.bevis .btn');
-    await page.waitForSelector('.bevis-svar .tag.groen', { timeout: 20000 });
-    check('webkit: the proof for a place matches the signed root', true);
+    check(
+      'webkit: the proof for a place matches the signed root',
+      await comesTrue(page.waitForSelector('.bevis-svar .tag.groen', { timeout: 20000 })),
+    );
     check('webkit: no page errors', errors.length === 0, errors.join('|'));
     await context.close();
   } finally {

@@ -1,3 +1,4 @@
+import { comesTrue } from '../../support/comes-true.mjs';
 import { check, current, finish, open, screenIs, shared, step } from './common.mjs';
 
 export async function movingBetweenScreens() {
@@ -241,20 +242,21 @@ export async function focusAndTheme() {
     await page.evaluate(() => {
       location.hash = '#steder';
     });
-    await page.waitForFunction(
-      () => {
-        const root = document.querySelector('#indhold > [data-skaerm="steder"]');
-        const heading = root?.querySelector('h1, h2');
-        return heading
-          ? document.activeElement === heading
-          : document.activeElement?.id === 'indhold';
-      },
-      null,
-      { timeout: 3000 },
-    );
     check(
       `${shared.label}: Steder gets focus on its heading, or on the main area without one`,
-      true,
+      await comesTrue(
+        page.waitForFunction(
+          () => {
+            const root = document.querySelector('#indhold > [data-skaerm="steder"]');
+            const heading = root?.querySelector('h1, h2');
+            return heading
+              ? document.activeElement === heading
+              : document.activeElement?.id === 'indhold';
+          },
+          null,
+          { timeout: 3000 },
+        ),
+      ),
     );
     await finish(`${shared.label} focus`, handle);
   });

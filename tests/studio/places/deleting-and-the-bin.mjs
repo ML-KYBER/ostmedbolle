@@ -1,3 +1,4 @@
+import { comesTrue } from '../../support/comes-true.mjs';
 import { setClock } from '../../support/studio/server.mjs';
 import { callAsMember } from '../../support/studio/client.mjs';
 import { poll } from '../../support/studio/suite.mjs';
@@ -35,8 +36,10 @@ export async function deleteSuite(engine, server, page, counters) {
       counters.renewals === before,
       `${counters.renewals} ${before}`,
     );
-    await page.waitForFunction(() => location.hash === '#steder');
-    check('delete: the member lands on Steder', true);
+    check(
+      'delete: the member lands on Steder',
+      await comesTrue(page.waitForFunction(() => location.hash === '#steder')),
+    );
     const bin = (await callAsMember(server, 'papirkurv')).ting.find(
       item => item.navn === 'Goose Deli',
     );

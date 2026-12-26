@@ -1,4 +1,5 @@
 import { setTimeout as pause } from 'node:timers/promises';
+import { comesTrue } from '../../support/comes-true.mjs';
 import { canon, check, counter, dummy, print, readSheet, shared, webkitOpens } from './common.mjs';
 
 export async function aWaitingMember() {
@@ -33,15 +34,19 @@ export async function aWaitingMember() {
     await shared.pB.evaluate(() => document.querySelector('.statistik-hjem')?.hidden !== false),
   );
   await shared.go(shared.pB, '#statistik');
-  await shared.pB.waitForFunction(
-    () =>
-      /Tallene er låst/.test(
-        document.querySelector('[data-skaerm="statistik"]')?.textContent ?? '',
+  check(
+    'waiting member: the Statistik screen shows the lock card',
+    await comesTrue(
+      shared.pB.waitForFunction(
+        () =>
+          /Tallene er låst/.test(
+            document.querySelector('[data-skaerm="statistik"]')?.textContent ?? '',
+          ),
+        null,
+        { timeout: 10000 },
       ),
-    null,
-    { timeout: 10000 },
+    ),
   );
-  check('waiting member: the Statistik screen shows the lock card', true);
 
   await shared.go(shared.pA, '#sikkerhed');
   const sheet = await readSheet(shared.pA);
@@ -216,16 +221,20 @@ async function theNumbersCanBeTakenOut() {
     csv.text,
   );
   await shared.go(shared.pA, '#eksport');
-  await shared.pA.waitForFunction(
-    () => /Statistik/.test(document.querySelector('[data-skaerm="eksport"]')?.textContent ?? ''),
-    null,
-    { timeout: 10000 },
+  check(
+    'eksport: the screen has a Statistik card',
+    await comesTrue(
+      shared.pA.waitForFunction(
+        () =>
+          /Statistik/.test(document.querySelector('[data-skaerm="eksport"]')?.textContent ?? ''),
+        null,
+        { timeout: 10000 },
+      ),
+    ),
   );
 }
 
 async function aSwappedCountIsCaught() {
-  check('eksport: the screen has a Statistik card', true);
-
   shared.other = shared
     .php('echo bin2hex(sodium_crypto_scalarmult_base(random_bytes(32)));')
     .trim();
@@ -307,15 +316,19 @@ async function replacingTheKey() {
   shared.remember(shared.D(1), 10, { side: { forside: 4 } });
 
   await shared.go(shared.pA, '#statistik');
-  await shared.pA.waitForFunction(
-    () =>
-      /Nøglen passer ikke/.test(
-        document.querySelector('[data-skaerm="statistik"]')?.textContent ?? '',
+  check(
+    'replace: the screen shows the mismatch card',
+    await comesTrue(
+      shared.pA.waitForFunction(
+        () =>
+          /Nøglen passer ikke/.test(
+            document.querySelector('[data-skaerm="statistik"]')?.textContent ?? '',
+          ),
+        null,
+        { timeout: 15000 },
       ),
-    null,
-    { timeout: 15000 },
+    ),
   );
-  check('replace: the screen shows the mismatch card', true);
   await shared.pA.locator(`${shared.screen} button`, { hasText: 'Brug holdets nøgle' }).click();
   await shared.pA.waitForSelector('.trin-ark', { timeout: 10000 });
   await shared.pA.click('.trin-ark .knapper .btn:not(.papir)');

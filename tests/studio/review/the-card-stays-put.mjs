@@ -1,3 +1,4 @@
+import { comesTrue } from '../../support/comes-true.mjs';
 import { webkit } from '../../support/browsers.mjs';
 import { check, forward, newPage, open, shared, skaerm, step, walkSteps } from './common.mjs';
 
@@ -122,8 +123,7 @@ export async function auditAddresses() {
       [`#ny/abcdef0123456789abcdef0123456789/4`, 'ny-udgiv'],
     ]) {
       await open(shared.page, shared.server, hash);
-      await skaerm(shared.page, name);
-      check(`audit route ${name} shows`, true);
+      check(`audit route ${name} shows`, await comesTrue(skaerm(shared.page, name)));
     }
     await open(shared.page, shared.server, '#ny/abcdef0123456789abcdef0123456789/4');
     await skaerm(shared.page, 'ny-udgiv');

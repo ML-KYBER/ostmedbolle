@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { comesTrue } from '../../support/comes-true.mjs';
 import { answerAsMember } from '../../support/studio/client.mjs';
 import { columnsCheck } from './the-card-fits.mjs';
 import { check, downloadOf, eventually, objectUrlsClean } from './common.mjs';
@@ -88,8 +89,10 @@ export async function exportSuite(label, page, server) {
     }),
   );
   await page.getByRole('button', { name: 'Hent JSON' }).click();
-  await page.getByText('Der er ikke udgivet noget endnu.').waitFor();
-  check(`${label}: nothing published says so`, true);
+  check(
+    `${label}: nothing published says so`,
+    await comesTrue(page.getByText('Der er ikke udgivet noget endnu.').waitFor()),
+  );
   await page.unroute('**/api.php?h=udgivet');
 
   await objectUrlsClean(`${label} export page`, page);
