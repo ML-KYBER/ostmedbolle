@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -11,11 +11,12 @@ import { ROOT, filesIn } from './files.mjs';
 const USAGE = 'node tools/release/release.mjs site|studio [--go]';
 // A name in ~/.ssh/config.
 const SERVER = 'ostmedbolle';
+const STUDIO = 'https://studio.ostmedbolle.dk';
 
 const checkStudio = () => {
   const suite = path.join(ROOT, 'tests/studio/headers.test.mjs');
-  execFileSync('node', [suite, 'https://studio.ostmedbolle.dk'], { stdio: 'inherit' });
-  return [];
+  const { status } = spawnSync('node', [suite, STUDIO], { stdio: 'inherit' });
+  return status === 0 ? [] : [`${STUDIO}: see the checks above`];
 };
 
 const TARGETS = {
@@ -93,7 +94,7 @@ const wrong = await target.check(folder, files);
 for (const line of wrong) console.error(line);
 console.log(
   wrong.length
-    ? `${wrong.length} addresses do not answer as they should`
+    ? 'Not everything answers as it should. docs/deployment.md says how to take the release back.'
     : 'Every address answers as it should.',
 );
 process.exit(wrong.length ? 1 : 0);
