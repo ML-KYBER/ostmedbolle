@@ -9,6 +9,7 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 - Two quick taps on a cheese no longer stop Bollesimulatoren, and a screen reader says how many lives are left in the games.
 - The old address of the Christmas calendar leads to Bolletårnet, which took its place.
 - BMO Studio: on a screen about as wide as a tablet the preview no longer covers the button that publishes.
+- BMO Studio: a score that ends in 5 is rounded up, as on the site. The map comes back after a request that failed, and the keys N and / leave the page alone behind an open sheet.
 
 ## 25 December 2026
 
