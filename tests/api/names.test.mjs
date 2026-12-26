@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
-import { rowsOf } from '../support/api/endpoint.mjs';
+import { rowsOf } from '../support/database.mjs';
 import { ROOT } from '../support/paths.mjs';
 import { openScores } from '../support/api/score-runs.mjs';
 import { createSuite } from '../support/suite.mjs';

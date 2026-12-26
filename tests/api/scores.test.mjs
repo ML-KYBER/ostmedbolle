@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { rowsOf } from '../support/api/endpoint.mjs';
+import { rowsOf } from '../support/database.mjs';
 import { openScores, playGame } from '../support/api/score-runs.mjs';
 import { createSuite } from '../support/suite.mjs';
 

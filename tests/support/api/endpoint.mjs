@@ -2,7 +2,6 @@ import { spawnSync } from 'node:child_process';
 import { createHmac, hash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { serve } from '../server.mjs';
 
 // A suite with several clocks has a server, and so an exit handler, for each.
@@ -54,25 +53,6 @@ export const solve = (challenge, bits) => {
 export const deviceCode = number => hash('sha256', String(number), 'hex');
 
 export const isRefused = ({ status, data }, code, error) => status === code && data.error === error;
-
-/** Reads or prepares what the server keeps in one of its databases. */
-export const inDatabase = (data, name, run) => {
-  const database = new DatabaseSync(path.join(data, `${name}.sqlite`), { timeout: 5000 });
-  const close = () => database.close();
-  let result;
-  try {
-    result = run(database);
-  } catch (error) {
-    close();
-    throw error;
-  }
-  if (result instanceof Promise) return result.finally(close);
-  close();
-  return result;
-};
-
-export const rowsOf = (data, name, sql, ...values) =>
-  inDatabase(data, name, database => database.prepare(sql).all(...values));
 
 /** The code the server writes down in place of the address a request came from, here this machine. */
 export const networkCode = (data, purpose, date) => {

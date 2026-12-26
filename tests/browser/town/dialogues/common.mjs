@@ -1,8 +1,5 @@
-import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
 import path from 'node:path';
-import { RESULTS, ROOT } from '../../../support/paths.mjs';
-import { emptyFolder, serve } from '../../../support/server.mjs';
+import { RESULTS } from '../../../support/paths.mjs';
 import { createSuite } from '../../../support/suite.mjs';
 import { openVisitor } from '../../../support/visitor.mjs';
 
@@ -12,40 +9,6 @@ export const shots = path.join(RESULTS, 'natbyg3');
 export const CHROME =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
 export const BODY_START = 'Vi vil gerne vide, hvor mange der kigger forbi';
-
-// The statistics count nothing before the Studio has handed the server its public key.
-const MAKE_STATS_KEY =
-  'require "studio/app/config.php"; require "studio/app/stats.php"; $db = stats_db(true); $s = $db->prepare("INSERT INTO noegle (id, pk, sat) VALUES (1, ?, ?)"); $s->bindValue(1, sodium_crypto_scalarmult_base(random_bytes(32)), PDO::PARAM_LOB); $s->bindValue(2, time()); $s->execute();';
-
-/** The site with statistics that are ready to count, and a look into what they stored. */
-export const startServer = async () => {
-  const data = emptyFolder('dialogue');
-  execFileSync('php', ['-r', MAKE_STATS_KEY], {
-    cwd: ROOT,
-    env: { ...process.env, BMO_DATA: data },
-  });
-  const { address, stop } = await serve({ env: { BMO_DATA: data } });
-  const query = (file, sql) =>
-    fs.existsSync(path.join(data, file))
-      ? execFileSync('sqlite3', [path.join(data, file), sql], { encoding: 'utf8' }).trim()
-      : '';
-  return {
-    base: address,
-    stop,
-    records: () =>
-      query('samtykke.sqlite', 'SELECT valg, version FROM samtykke ORDER BY rowid')
-        .split('\n')
-        .filter(Boolean),
-    reset: () => {
-      execFileSync('sqlite3', [
-        path.join(data, 'stat.sqlite'),
-        'DELETE FROM taeller; DELETE FROM minut;',
-      ]);
-      if (fs.existsSync(path.join(data, 'samtykke.sqlite')))
-        execFileSync('sqlite3', [path.join(data, 'samtykke.sqlite'), 'DELETE FROM samtykke;']);
-    },
-  };
-};
 
 const privacySignal = () =>
   Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', {

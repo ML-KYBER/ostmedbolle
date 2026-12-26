@@ -1,7 +1,7 @@
-import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { chromium, webkit } from '../../support/browsers.mjs';
+import { rowsOf } from '../../support/database.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { emptyFolder, serve } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
@@ -13,16 +13,10 @@ const { check, finish } = createSuite();
 const data = emptyFolder('newsletter');
 const { address } = await serve({ env: { BMO_DATA: data } });
 
-const signedUp = () => {
-  const file = path.join(data, 'nyhed.sqlite');
-  if (!existsSync(file)) return [];
-  const query = 'SELECT noegle, kode, navn FROM tilmeldt ORDER BY tid';
-  return execFileSync('sqlite3', [file, query], { encoding: 'utf8' })
-    .trim()
-    .split('\n')
-    .filter(Boolean)
-    .map(line => line.split('|'));
-};
+const signedUp = () =>
+  existsSync(path.join(data, 'nyhed.sqlite'))
+    ? rowsOf(data, 'nyhed', 'SELECT noegle, kode, navn FROM tilmeldt ORDER BY tid')
+    : [];
 
 const mails = () => {
   const folder = path.join(data, 'post');
@@ -186,8 +180,8 @@ const signingUp = async page => {
   check(
     'signup: the server has the trimmed name and the address and wrote one mail',
     rows.length === 1 &&
-      rows[0][0] === 'bmo-test-a@example.dk' &&
-      rows[0][2] === 'Anne-Sofie' &&
+      rows[0].noegle === 'bmo-test-a@example.dk' &&
+      rows[0].navn === 'Anne-Sofie' &&
       mails().length === 1,
     rows,
   );
@@ -277,10 +271,10 @@ const inTheDark = async browser => {
 };
 
 const unsubscribing = async browser => {
-  const code = signedUp()[0][1];
+  const { kode } = signedUp()[0];
   const visitor = await newPage(browser);
   const { page, troubles } = visitor;
-  await page.goto(`${address}/#afmeld=${code}`, { waitUntil: 'load' });
+  await page.goto(`${address}/#afmeld=${kode}`, { waitUntil: 'load' });
   await arrives(page, 4000);
   check(
     'unsubscribe: the link opens the card at once and clears the address bar',

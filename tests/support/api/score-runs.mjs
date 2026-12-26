@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { createClient, needs, rowsOf } from './endpoint.mjs';
+import { createClient, needs } from './endpoint.mjs';
+import { rowsOf } from '../database.mjs';
 import { TESTS } from '../paths.mjs';
 import { emptyFolder, serve } from '../server.mjs';
 

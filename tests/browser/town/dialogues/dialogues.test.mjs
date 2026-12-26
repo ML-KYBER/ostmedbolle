@@ -1,12 +1,12 @@
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../../support/browsers.mjs';
+import { serveCounting } from '../../../support/site/stats-store.mjs';
 import {
   check,
   finish,
   shots,
   CHROME,
   BODY_START,
-  startServer,
   newPage,
   box,
   stored,
@@ -22,8 +22,8 @@ import {
 
 async function firstPage(label, browser, server, opts, phone) {
   server.reset();
-  const { context, page, problems, sent } = await newPage(browser, server.base, opts);
-  const base = server.base;
+  const { context, page, problems, sent } = await newPage(browser, server.address, opts);
+  const base = server.address;
   await asksNothingYet(label, { page, sent }, base, phone);
   await closedByEscape(label, { page, sent });
   await answeredNo(label, { page, sent, problems });
@@ -154,8 +154,8 @@ async function answeredNo(label, { page, sent, problems }) {
 
 async function answeredYes(label, browser, server, opts) {
   server.reset();
-  const { context, page, sent } = await newPage(browser, server.base, opts);
-  const base = server.base;
+  const { context, page, sent } = await newPage(browser, server.address, opts);
+  const base = server.address;
   await openBox(page, base);
   await box(page).getByRole('button', { name: 'Ja tak' }).click();
   check(`${label}: Ja tak resolves ja`, (await waitResult(page)) === 'ja', await result(page));
@@ -188,8 +188,8 @@ async function answeredYes(label, browser, server, opts) {
 
 async function sameAsTheCardYes(label, browser, server, opts, { tellerSent, tellerStored }) {
   server.reset();
-  const { context, page, sent } = await newPage(browser, server.base, { ...opts, quiet: false });
-  const base = server.base;
+  const { context, page, sent } = await newPage(browser, server.address, { ...opts, quiet: false });
+  const base = server.address;
   await page.goto(`${base}/indeks/`);
   await page.waitForSelector('section.samtykke:not([hidden]):not(.vent)', { timeout: 12000 });
   await page.waitForTimeout(900);
@@ -210,8 +210,8 @@ async function sameAsTheCardYes(label, browser, server, opts, { tellerSent, tell
 
 async function cardAnswersNo(label, browser, server, opts) {
   server.reset();
-  const { context, page } = await newPage(browser, server.base, { ...opts, quiet: false });
-  const base = server.base;
+  const { context, page } = await newPage(browser, server.address, { ...opts, quiet: false });
+  const base = server.address;
   await page.goto(`${base}/indeks/`);
   await page.waitForSelector('section.samtykke:not([hidden]):not(.vent)', { timeout: 12000 });
   await page.waitForTimeout(900);
@@ -229,8 +229,8 @@ async function cardAnswersNo(label, browser, server, opts) {
 
 async function sameAsTheCardNo(label, browser, server, opts, cardNo) {
   server.reset();
-  const { context, page } = await newPage(browser, server.base, opts);
-  const base = server.base;
+  const { context, page } = await newPage(browser, server.address, opts);
+  const base = server.address;
   await openBox(page, base);
   await box(page).getByRole('button', { name: 'Nej tak' }).click();
   await page.waitForTimeout(500);
@@ -244,8 +244,8 @@ async function sameAsTheCardNo(label, browser, server, opts, cardNo) {
 
 async function privacySignalAnswers(label, browser, server, opts) {
   server.reset();
-  const { context, page, sent } = await newPage(browser, server.base, { ...opts, gpc: true });
-  const base = server.base;
+  const { context, page, sent } = await newPage(browser, server.address, { ...opts, gpc: true });
+  const base = server.address;
   await page.goto(`${base}/indeks/`);
   await ask(page);
   check(
@@ -263,8 +263,8 @@ async function privacySignalAnswers(label, browser, server, opts) {
 
 async function tapFinishes(label, browser, server, opts) {
   server.reset();
-  const { context, page } = await newPage(browser, server.base, opts);
-  const base = server.base;
+  const { context, page } = await newPage(browser, server.address, opts);
+  const base = server.address;
   await openBox(page, base);
   await page.locator('.dialogue').click({ position: { x: 20, y: 120 } });
   const done = await box(page)
@@ -286,8 +286,8 @@ async function behaviour(label, browser, server, opts, phone) {
 
 async function keyboardSuite(label, browser, server) {
   server.reset();
-  const { context, page, problems, sent } = await newPage(browser, server.base, {});
-  await page.goto(`${server.base}/indeks/`);
+  const { context, page, problems, sent } = await newPage(browser, server.address, {});
+  await page.goto(`${server.address}/indeks/`);
   await page.waitForTimeout(400);
   await page.evaluate(() => {
     const button = document.createElement('button');
@@ -338,8 +338,8 @@ async function keyboardSuite(label, browser, server) {
 
 async function viewSuite(label, browser, server, opts, extra = {}) {
   server.reset();
-  const { context, page, problems } = await newPage(browser, server.base, opts);
-  await openBox(page, server.base);
+  const { context, page, problems } = await newPage(browser, server.address, opts);
+  await openBox(page, server.address);
   await page.waitForTimeout(2800);
   const phone = Boolean(opts.isMobile);
   await layout(label, page, phone);
@@ -370,8 +370,8 @@ async function viewSuite(label, browser, server, opts, extra = {}) {
 
 async function typingSuite(label, browser, server) {
   server.reset();
-  const { context, page } = await newPage(browser, server.base, {});
-  await page.goto(`${server.base}/indeks/`);
+  const { context, page } = await newPage(browser, server.address, {});
+  await page.goto(`${server.address}/indeks/`);
   await ask(page);
   await page.waitForSelector('.dialogue');
   const first = await page.locator('.dialogue-skrevet').evaluate(el => el.textContent.length);
@@ -397,7 +397,7 @@ async function fitSuite(label, browser, server, base) {
       for (const portrait of [true, false]) {
         const name = `${label} ${width}x${height}${dark ? ' dark' : ''}${portrait ? '' : ' without portrait'}`;
         server.reset();
-        const { context, page, problems } = await newPage(browser, server.base, {
+        const { context, page, problems } = await newPage(browser, server.address, {
           ...base,
           dark,
           viewport: { width, height },
@@ -412,7 +412,7 @@ async function fitSuite(label, browser, server, base) {
             );
             await route.fulfill({ response, body: text });
           });
-        await page.goto(`${server.base}/indeks/`);
+        await page.goto(`${server.address}/indeks/`);
         await page.evaluate(() => {
           window.__detail = [];
           document.addEventListener('dialogue:open', event =>
@@ -458,7 +458,7 @@ async function fitSuite(label, browser, server, base) {
 
 async function plainSuite(label, browser, server) {
   server.reset();
-  const { context, page } = await newPage(browser, server.base, {});
+  const { context, page } = await newPage(browser, server.address, {});
   await page.route('**/assets/gade.svg*', async route => {
     const response = await route.fetch();
     const text = (await response.text())
@@ -466,7 +466,7 @@ async function plainSuite(label, browser, server) {
       .replace(/<symbol id="herold"[\s\S]*?<\/symbol>/, '');
     await route.fulfill({ response, body: text });
   });
-  check(`${label}: the box opens without a portrait`, await openBox(page, server.base));
+  check(`${label}: the box opens without a portrait`, await openBox(page, server.address));
   check(
     `${label}: no portrait is drawn`,
     (await box(page).locator('.dialogue-portraet').count()) === 0,
@@ -478,8 +478,8 @@ async function plainSuite(label, browser, server) {
 
 async function mapSuite(label, browser, server, opts) {
   server.reset();
-  const { context, page } = await newPage(browser, server.base, { ...opts, quiet: false });
-  await page.goto(`${server.base}/kort/`);
+  const { context, page } = await newPage(browser, server.address, { ...opts, quiet: false });
+  await page.goto(`${server.address}/kort/`);
   try {
     await page.waitForSelector('section.samtykke:not([hidden]):not(.vent)', { timeout: 15000 });
     await page.waitForTimeout(900);
@@ -488,7 +488,7 @@ async function mapSuite(label, browser, server, opts) {
   } catch {
     check(`${label}: the map's card appears`, false);
   }
-  await page.goto(`${server.base}/indeks/`);
+  await page.goto(`${server.address}/indeks/`);
   await ask(page);
   check(
     `${label}: an answer on the map's card means no box`,
@@ -499,11 +499,11 @@ async function mapSuite(label, browser, server, opts) {
 
 async function frontSuite(label, browser, server, opts) {
   server.reset();
-  const { context, page, problems, sent } = await newPage(browser, server.base, {
+  const { context, page, problems, sent } = await newPage(browser, server.address, {
     ...opts,
     quiet: false,
   });
-  await page.goto(`${server.base}/`);
+  await page.goto(`${server.address}/`);
   const asked = await page.waitForSelector('.dialogue', { timeout: 12000 }).catch(() => null);
   if (!check(`${label}: front page: the box opens by itself`, asked)) {
     await context.close();
@@ -546,8 +546,8 @@ async function frontSuite(label, browser, server, opts) {
 
 async function sessionSuite(label, browser, server, opts) {
   server.reset();
-  const { context, page, sent } = await newPage(browser, server.base, { ...opts, quiet: false });
-  await page.goto(`${server.base}/`);
+  const { context, page, sent } = await newPage(browser, server.address, { ...opts, quiet: false });
+  await page.goto(`${server.address}/`);
   await ask(page);
   if (!(await waitBox(page, 12000))) {
     check(`${label}: session: the box opens at an explicit call`, false);
@@ -572,8 +572,8 @@ async function sessionSuite(label, browser, server, opts) {
   await ask(page);
   check(`${label}: session: a later call opens it again`, await waitBox(page));
   await context.close();
-  const next = await newPage(browser, server.base, { ...opts, quiet: false });
-  await next.page.goto(`${server.base}/`);
+  const next = await newPage(browser, server.address, { ...opts, quiet: false });
+  await next.page.goto(`${server.address}/`);
   let asked = true;
   try {
     await next.page.waitForSelector('.dialogue', { timeout: 12000 });
@@ -633,13 +633,11 @@ const inWebkit = async server => {
   }
 };
 
-const server = await startServer();
+const server = await serveCounting();
 try {
   await inChromium(server);
   await inWebkit(server);
 } catch (error) {
   check('no exception', false, error?.stack ?? error);
-} finally {
-  server.stop();
 }
 finish();

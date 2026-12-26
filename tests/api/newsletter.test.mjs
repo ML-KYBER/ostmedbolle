@@ -1,15 +1,8 @@
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
-import {
-  inDatabase,
-  isRefused,
-  needs,
-  networkCode,
-  proofFrom,
-  rowsOf,
-  serveAt,
-} from '../support/api/endpoint.mjs';
+import { isRefused, needs, networkCode, proofFrom, serveAt } from '../support/api/endpoint.mjs';
+import { inDatabase, rowsOf } from '../support/database.mjs';
 import { selfSigned, startMailServer } from '../support/api/mail-server.mjs';
 import { emptyFolder } from '../support/server.mjs';
 import { createSuite } from '../support/suite.mjs';

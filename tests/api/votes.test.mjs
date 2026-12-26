@@ -3,14 +3,13 @@ import path from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
 import {
   deviceCode,
-  inDatabase,
   isRefused,
   needs,
   networkCode,
   proofFrom,
-  rowsOf,
   serveAt,
 } from '../support/api/endpoint.mjs';
+import { inDatabase, rowsOf } from '../support/database.mjs';
 import { SITE } from '../support/paths.mjs';
 import { emptyFolder } from '../support/server.mjs';
 import { createSuite } from '../support/suite.mjs';
