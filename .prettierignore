@@ -8,6 +8,7 @@ studio/public/assets/map/maplibre*
 # Written by the builders in tools/
 site/assets/js/doors/scenes/art/
 site/assets/js/flugt/atlas.js
+site/boersen/cpi.js
 site/indeks/data.js
 site/kort/flere.js
 site/kort/horisonter.js

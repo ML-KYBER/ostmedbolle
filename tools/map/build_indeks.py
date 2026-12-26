@@ -1,15 +1,12 @@
-import csv
 import datetime
-import io
 import json
 import pathlib
 import re
-import urllib.request
+
+from statbank import TABLE, monthly_prices
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / 'site' / 'indeks' / 'data.js'
-URL = 'https://api.statbank.dk/v1/data'
-TABLE = 'PRIS01'
 BASE = '2025 = 100'
 SOURCE = 'Kilde: Danmarks Statistik'
 SERIES = {
@@ -20,27 +17,6 @@ SERIES = {
     'kaffe': ('01220', 'Kaffe'),
     'cafe': ('11111', 'Caféer og restauranter'),
 }
-
-
-def fetch() -> list:
-    body = {
-        'table': TABLE,
-        'format': 'BULK',
-        'lang': 'da',
-        'valuePresentation': 'CodeAndValue',
-        'variables': [
-            {'code': 'VAREGR', 'values': [v[0] for v in SERIES.values()]},
-            {'code': 'ENHED', 'values': ['100']},
-            {'code': 'Tid', 'values': ['>=2022M01']},
-        ],
-    }
-    r = urllib.request.Request(
-        URL,
-        data=json.dumps(body).encode(),
-        headers={'User-Agent': 'bollekort-build/1.0', 'Content-Type': 'application/json'},
-    )
-    text = urllib.request.urlopen(r, timeout=60).read().decode('utf-8-sig')
-    return list(csv.reader(io.StringIO(text), delimiter=';'))[1:]
 
 
 def build(rows: list) -> dict:
@@ -68,7 +44,8 @@ def compact(value: object) -> str:
 
 
 def main() -> None:
-    series = build(fetch())
+    codes = [code for code, _ in SERIES.values()]
+    series = build(monthly_prices(codes, '2022M01', 'CodeAndValue'))
     months = sorted(series['alt']['data'])
     for k, v in series.items():
         assert sorted(v['data']) == months, k

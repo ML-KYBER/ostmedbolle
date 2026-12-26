@@ -1,30 +1,17 @@
-import csv
 import datetime
-import io
 import json
 import pathlib
 import sys
-import urllib.request
+
+from statbank import monthly_prices, table_info
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / 'site' / 'boersen' / 'cpi.js'
-API = 'https://api.statbank.dk/v1'
-HEADERS = {'User-Agent': 'bollekort-build/1.0'}
 SERIES = {'total': 'Forbrugerprisindeks i alt', 'broed': 'Brød og bagværk'}
 
 
-def call(request: urllib.request.Request) -> str:
-    try:
-        return urllib.request.urlopen(request, timeout=20).read().decode('utf-8-sig')
-    except Exception:
-        return urllib.request.urlopen(request, timeout=20).read().decode('utf-8-sig')
-
-
 def find_codes() -> dict:
-    info = json.loads(
-        call(urllib.request.Request(f'{API}/tableinfo/PRIS01?format=JSON&lang=da', headers=HEADERS))
-    )
-    groups = next(v for v in info['variables'] if v['id'] == 'VAREGR')['values']
+    groups = next(v for v in table_info()['variables'] if v['id'] == 'VAREGR')['values']
     return {
         key: next(g['id'] for g in groups if g['text'].endswith(text))
         for key, text in SERIES.items()
@@ -32,26 +19,9 @@ def find_codes() -> dict:
 
 
 def fetch(codes: dict) -> dict:
-    body = {
-        'table': 'PRIS01',
-        'format': 'BULK',
-        'lang': 'da',
-        'valuePresentation': 'Code',
-        'variables': [
-            {'code': 'VAREGR', 'values': list(codes.values())},
-            {'code': 'ENHED', 'values': ['100']},
-            {'code': 'Tid', 'values': ['>=2021M01']},
-        ],
-    }
-    request = urllib.request.Request(
-        f'{API}/data',
-        data=json.dumps(body).encode(),
-        headers={**HEADERS, 'Content-Type': 'application/json'},
-    )
-    rows = list(csv.reader(io.StringIO(call(request)), delimiter=';'))[1:]
     key_of = {code: key for key, code in codes.items()}
     series = {key: [] for key in codes}
-    for group, _, month, value in rows:
+    for group, _, month, value in monthly_prices(list(codes.values()), '2021M01', 'Code'):
         if value not in ('..', ''):
             series[key_of[group]].append([month, float(value.replace(',', '.'))])
     return {key: sorted(values) for key, values in series.items()}
