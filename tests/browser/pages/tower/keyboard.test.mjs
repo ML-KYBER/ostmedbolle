@@ -1,3 +1,4 @@
+import { comesTrue } from '../../../support/comes-true.mjs';
 import { rideState } from '../../../support/tower/ride.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
@@ -147,8 +148,12 @@ const keyboardRideSuite = async (browser, label, options) => {
   );
   await page.focus('#tril-ned');
   await page.keyboard.press('Enter');
-  await page.waitForFunction(() => document.body.dataset.rejse === 'ja', null, { timeout: 4000 });
-  check(`${label} keyboard: Enter on Tril ned starts the ride`, true);
+  check(
+    `${label} keyboard: Enter on Tril ned starts the ride`,
+    await comesTrue(
+      page.waitForFunction(() => document.body.dataset.rejse === 'ja', null, { timeout: 4000 }),
+    ),
+  );
   await page.waitForFunction(() => window.bolletaarn.page.ride.state.time > 3, null, {
     timeout: 30000,
   });

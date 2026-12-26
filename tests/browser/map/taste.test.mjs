@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { comesTrue } from '../../support/comes-true.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { visitorPage } from '../../support/visitor-page.mjs';
 import { RESULTS } from '../../support/paths.mjs';
@@ -128,15 +129,19 @@ for (const [label, engine, options, mobile] of [
   );
   await shot(page, `empty-${tag}`);
   await page.locator('.smag .tak-knapper .ig').first().click();
-  await page.waitForFunction(() => location.hash === '#find-din-bolle');
-  check(label + ' Tag quizzen opens the quiz', true);
+  check(
+    label + ' Tag quizzen opens the quiz',
+    await comesTrue(page.waitForFunction(() => location.hash === '#find-din-bolle')),
+  );
   await page.goto(`${BASE}/kort/#smagsprofil`);
   await page.reload();
   await page.waitForSelector('html.klar');
   await page.waitForSelector('#sted .smag');
   await page.locator('.smag .tak-knapper .ig').nth(1).click();
-  await page.waitForSelector('#sted .liste');
-  check(label + ' Bedøm en bolle opens the list', true);
+  check(
+    label + ' Bedøm en bolle opens the list',
+    await comesTrue(page.waitForSelector('#sted .liste')),
+  );
   check(
     label + ' empty: no violations or errors',
     page.problems.length === 0,
@@ -260,8 +265,10 @@ for (const [label, engine, options, mobile] of [
   );
   await page.keyboard.press('Tab');
   await page.keyboard.press('Escape');
-  await page.waitForSelector('#sted .mere-menu');
-  check(label + ' Escape returns to Udforsk', true);
+  check(
+    label + ' Escape returns to Udforsk',
+    await comesTrue(page.waitForSelector('#sted .mere-menu')),
+  );
   check(
     label + ' Escape does not drop focus on the page',
     await page.evaluate(() => document.activeElement !== document.body),

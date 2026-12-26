@@ -1,3 +1,4 @@
+import { comesTrue } from '../../support/comes-true.mjs';
 import { check, open } from './common.mjs';
 
 const strict = async browser => {
@@ -89,9 +90,9 @@ const keyboard = (browser, run) =>
       await page.waitForSelector('body[data-sted="hav"]', { timeout: 30000 });
       await put(0, -90, 0, 0);
       await page.keyboard.down('ArrowUp');
-      await page.waitForFunction(() => window.havet.voyage().at.speed > 2);
+      const sails = await comesTrue(page.waitForFunction(() => window.havet.voyage().at.speed > 2));
       await page.keyboard.up('ArrowUp');
-      check('keyboard: arrow up sails', true);
+      check('keyboard: arrow up sails', sails);
       await escapes(page, 'the chart (M)', '#laerred', 'm');
       await page.keyboard.press('k');
       check('keyboard: K opens the binoculars', await js('v.glasses.on'));
@@ -117,15 +118,19 @@ const noDepth = (browser, run) =>
     { size: [390, 844], noGl: true, store: { 'bmo-hav': { trips: 1, met: true } } },
     async ({ page }) => {
       await page.locator('.stop-jolle').dispatchEvent('click');
-      await page.waitForSelector('dialog[open] .kort-raekke');
-      check('no WebGL: the chart takes over', true);
+      check(
+        'no WebGL: the chart takes over',
+        await comesTrue(page.waitForSelector('dialog[open] .kort-raekke')),
+      );
       await page.locator('dialog[open] .kort-raekke', { hasText: 'Fyret' }).click();
       await page.locator('dialog[open] .kort-valg button').first().click();
       await page.waitForSelector('#land .fl-tilbage', { state: 'attached' });
       check('no WebGL: a land mission is on the screen', await page.locator('#land').isVisible());
       await page.locator('#land .fl-tilbage').dispatchEvent('click');
-      await page.waitForSelector('body[data-sted="kaj"]');
-      check('no WebGL: and leads back to the quay', true);
+      check(
+        'no WebGL: and leads back to the quay',
+        await comesTrue(page.waitForSelector('body[data-sted="kaj"]')),
+      );
     },
   );
 

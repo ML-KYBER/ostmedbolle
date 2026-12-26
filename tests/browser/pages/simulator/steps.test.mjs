@@ -1,3 +1,4 @@
+import { comesTrue } from '../../../support/comes-true.mjs';
 import { onBothScreens } from '../../../support/screens.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
@@ -247,8 +248,10 @@ const slotSuite = async (browser, label, contextOptions) => {
   );
   await page.click('.chip[data-value="1"]');
   await page.click('#naeste');
-  await page.waitForFunction(() => window.__slot.undone.includes('dej'));
-  check(`${label}: gesture is taken down on leaving`, true);
+  check(
+    `${label}: gesture is taken down on leaving`,
+    await comesTrue(page.waitForFunction(() => window.__slot.undone.includes('dej'))),
+  );
   await context.close();
 };
 

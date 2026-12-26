@@ -1,3 +1,4 @@
+import { comesTrue } from '../../../support/comes-true.mjs';
 import { onBothScreens } from '../../../support/screens.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
@@ -122,8 +123,10 @@ const routesSuite = async (browser, label, contextOptions) => {
   );
   await page.waitForSelector(dialogueButton('start'));
   await page.keyboard.press('Escape');
-  await page.waitForSelector('.dialogue', { state: 'detached' });
-  check(`${label}: Esc closes the typed box`, true);
+  check(
+    `${label}: Esc closes the typed box`,
+    await comesTrue(page.waitForSelector('.dialogue', { state: 'detached' })),
+  );
   await page.waitForSelector('#start:not([hidden])');
   await page.keyboard.press(TAB);
   await page.keyboard.press(TAB);
@@ -153,12 +156,16 @@ const routesSuite = async (browser, label, contextOptions) => {
     { timeout: 8000 },
   );
   await page.keyboard.press('Space');
-  await page.waitForFunction(
-    () => document.querySelector('#lyd').getAttribute('aria-pressed') === 'false',
-    null,
-    { timeout: 8000 },
+  check(
+    `${label}: sound button by Enter and Space`,
+    await comesTrue(
+      page.waitForFunction(
+        () => document.querySelector('#lyd').getAttribute('aria-pressed') === 'false',
+        null,
+        { timeout: 8000 },
+      ),
+    ),
   );
-  check(`${label}: sound button by Enter and Space`, true);
   await page.click('#start');
   await page.waitForFunction(() => document.querySelector('#spil').dataset.trin === 'dej');
   const liveCount = await page.evaluate(() =>

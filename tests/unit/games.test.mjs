@@ -20,12 +20,12 @@ const verifier = fileURLToPath(
 
 const { check, finish } = createSuite();
 
-const fails = (fn, label) => {
+const throws = work => {
   try {
-    fn();
-    check(`${label} accepted`, false);
+    work();
+    return false;
   } catch {
-    check(label, true);
+    return true;
   }
 };
 
@@ -44,23 +44,26 @@ const refusesTampering = (sim, played, label) => {
   for (const [what, change] of changes) {
     const chunks = structuredClone(played.chunks);
     change(chunks);
-    fails(() => replay(sim, played.head, chunks), `${label} ${what}`);
+    check(
+      `${label} ${what}`,
+      throws(() => replay(sim, played.head, chunks)),
+    );
   }
 };
 
 for (const [id, sim] of Object.entries(GAMES)) {
-  for (let run = 0; run < RUNS; run++) {
-    const seed = (0x9e3779b9 * (run + 1) + id.length * 7919) >>> 0;
+  let ended = 0;
+  for (let turn = 0; ended < RUNS && turn < 2 * RUNS; turn++) {
+    const seed = (0x9e3779b9 * (turn + 1) + id.length * 7919) >>> 0;
     const played = await play(id, seed);
-    if (!played.over) {
-      console.log(`${id} seed ${seed}: bot still alive at the tick cap, skipped`);
-      continue;
-    }
+    // Now and then the player is too good to lose. Then the next seed is played instead.
+    if (!played.over) continue;
+    ended++;
     const result = replay(sim, played.head, played.chunks);
     check(`${id} ${seed} score ${result.score} vs ${played.score}`, result.score === played.score);
     check(`${id} ${seed} end`, result.end === played.end);
     check(`${id} ${seed} state`, fingerprint(result.game) === played.print);
-    if (run < 3)
+    if (ended <= 3)
       fixtures.push({
         id,
         head: played.head,
@@ -71,6 +74,7 @@ for (const [id, sim] of Object.entries(GAMES)) {
 
     refusesTampering(sim, played, `${id} ${seed}`);
   }
+  check(`${id}: ${RUNS} games were played to the end`, ended === RUNS, ended);
 }
 
 const one = fixtures.find(f => f.id === 'brud');

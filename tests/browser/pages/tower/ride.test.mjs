@@ -86,8 +86,12 @@ const intoTheTower = async (page, shot, { name, mode }) => {
     requestAnimationFrame(tick);
   });
   await page.click('#tril-ned');
-  await page.waitForFunction(() => document.body.dataset.rejse === 'ja', null, { timeout: 4000 });
-  check(`${name}: the ride starts`, true);
+  check(
+    `${name}: the ride starts`,
+    await comesTrue(
+      page.waitForFunction(() => document.body.dataset.rejse === 'ja', null, { timeout: 4000 }),
+    ),
+  );
   check(
     `${name}: the page controls step aside`,
     !(await page.locator('#knapper').isVisible()) && !(await page.locator('#tril-ned').isVisible()),

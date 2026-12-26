@@ -1,7 +1,7 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite, wanted } from '../../support/suite.mjs';
-import { until } from '../../support/comes-true.mjs';
+import { comesTrue, until } from '../../support/comes-true.mjs';
 import * as sun from '../../support/map/sun-page.mjs';
 
 const address = await siteAddress();
@@ -167,10 +167,14 @@ const theList = async (page, label, phone) => {
     ),
   );
   if (phone) {
-    await page.waitForFunction(
-      () => getComputedStyle(document.querySelector('.solbar')).visibility === 'hidden',
+    check(
+      `${label}: the bar gives way to the list`,
+      await comesTrue(
+        page.waitForFunction(
+          () => getComputedStyle(document.querySelector('.solbar')).visibility === 'hidden',
+        ),
+      ),
     );
-    check(`${label}: the bar gives way to the list`, true);
   } else {
     await page.waitForTimeout(600);
     const [bar, sheet] = await Promise.all([
@@ -460,10 +464,14 @@ const hours = async (label, launch, options) => {
   await sun.settled(page);
   await sun.shot(page, `juni-${options === PHONE ? 'telefon' : 'computer'}`);
   await page.click('#solside');
-  await page.waitForFunction(() => document.documentElement.classList.contains('dark'), null, {
-    timeout: 5000,
-  });
-  check(`${label}: the night comes back after it`, true);
+  check(
+    `${label}: the night comes back after it`,
+    await comesTrue(
+      page.waitForFunction(() => document.documentElement.classList.contains('dark'), null, {
+        timeout: 5000,
+      }),
+    ),
+  );
   await page.context().close();
 
   page = await at(SUMMER);

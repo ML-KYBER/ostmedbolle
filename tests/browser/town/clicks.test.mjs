@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { comesTrue } from '../../support/comes-true.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { filmOver, standStill, walkToDoor } from '../../support/town/walk.mjs';
@@ -225,8 +226,10 @@ const kiosk = async (browser, options, tag, phone) => {
   await filmOver(page);
   await sleep(600);
   await (phone ? page.locator('.brev').tap() : page.locator('.brev').click());
-  await page.waitForSelector('#nyhed:not([hidden])');
-  check(`${tag} the envelope opens the newsletter`, true);
+  check(
+    `${tag} the envelope opens the newsletter`,
+    await comesTrue(page.waitForSelector('#nyhed:not([hidden])')),
+  );
   check(`${tag} Kiosken: no errors`, page.errors.length === 0, page.errors.join('|'));
   await context.close();
 };

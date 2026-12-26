@@ -135,8 +135,7 @@ const inTheAir = async (page, { check: say, phone }) => {
     keyed.zoom === first.zoom && keyed.lon === first.lon && keyed.lat === first.lat,
     [first.zoom, keyed.zoom, first.lon, keyed.lon],
   );
-  await waitTitle(page, 'Stop 2 af 3');
-  say('within ten seconds Stop 2 af 3', true);
+  say('within ten seconds Stop 2 af 3', await comesTrue(waitTitle(page, 'Stop 2 af 3')));
   await page.waitForTimeout(600);
   const second = await camera(page);
   say('camera has moved', Math.hypot(second.lon - first.lon, second.lat - first.lat) > 0.0003);
@@ -164,21 +163,20 @@ const escapeHome = async (page, { check: say, phone }) => {
 
 const theWholeWay = async (page, { check: say, phone }) => {
   await startFlight(page);
-  await waitTitle(page, 'Ruten er fløjet', 60_000);
-  say('a full run ends in Ruten er fløjet', true);
+  say(
+    'a full run ends in Ruten er fløjet',
+    await comesTrue(waitTitle(page, 'Ruten er fløjet', 60_000)),
+  );
   say('end offers Igen and Luk', (await buttons(page)) === 'Igen,Luk');
   await page.getByRole('button', { name: 'Igen' }).click();
-  await waitTitle(page, 'Stop 1 af 3');
-  say('Igen starts over', true);
+  say('Igen starts over', await comesTrue(waitTitle(page, 'Stop 1 af 3')));
   await waitTitle(page, 'Ruten er fløjet', 60_000);
   await page.getByRole('button', { name: 'Luk' }).click();
-  await routeBack(page, phone);
-  say('Luk returns to the route card', true);
+  say('Luk returns to the route card', await comesTrue(routeBack(page, phone)));
 
   await startFlight(page);
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
-  await routeBack(page, phone);
-  say('Stop returns to the route card', true);
+  say('Stop returns to the route card', await comesTrue(routeBack(page, phone)));
 };
 
 const fastFlight = async (browser, run) => {
@@ -199,20 +197,23 @@ const stepThrough = async (page, say) => {
   await startFlight(page);
   say('slow start at Stop 1', (await title(page)).startsWith('Stop 1 af 3'));
   await pressNext(page);
-  await waitTitle(page, 'Mod stop 2 af 3', 2000);
-  say('Næste leaves stop 1, the bar says Mod stop 2 af 3', true);
+  say(
+    'Næste leaves stop 1, the bar says Mod stop 2 af 3',
+    await comesTrue(waitTitle(page, 'Mod stop 2 af 3', 2000)),
+  );
   await page.waitForTimeout(1500);
   await pressNext(page);
   await page.waitForTimeout(300);
   say('Næste mid-leg arrives at stop 2', (await title(page)).startsWith('Stop 2 af 3'));
   await pressNext(page);
-  await waitTitle(page, 'Mod stop 3 af 3', 2000);
-  say('Næste advances to stop 3', true);
+  say('Næste advances to stop 3', await comesTrue(waitTitle(page, 'Mod stop 3 af 3', 2000)));
   await pressNext(page);
   await page.waitForTimeout(300);
   await pressNext(page);
-  await waitTitle(page, 'Ruten er fløjet', 2000);
-  say('Næste at the last stop ends the flight', true);
+  say(
+    'Næste at the last stop ends the flight',
+    await comesTrue(waitTitle(page, 'Ruten er fløjet', 2000)),
+  );
 };
 
 const slowFlight = async (browser, run) => {
@@ -246,14 +247,14 @@ const stillFlight = async (browser, run) => {
   say('reduced motion starts at Stop 1', (await title(page)).startsWith('Stop 1 af 3'));
   const flat = await camera(page);
   say('reduced motion stays flat and has no buildings', flat.pitch < 1 && !flat.buildings, flat);
-  await waitTitle(page, 'Stop 2 af 3', 4000);
-  say('reduced motion steps to Stop 2 af 3', true);
+  say('reduced motion steps to Stop 2 af 3', await comesTrue(waitTitle(page, 'Stop 2 af 3', 4000)));
   await waitTitle(page, 'Stop 3 af 3', 4000);
-  await waitTitle(page, 'Ruten er fløjet', 4500);
-  say('reduced motion ends in Ruten er fløjet', true);
+  say(
+    'reduced motion ends in Ruten er fløjet',
+    await comesTrue(waitTitle(page, 'Ruten er fløjet', 4500)),
+  );
   await page.getByRole('button', { name: 'Luk' }).click();
-  await routeBack(page, phone);
-  say('reduced motion Luk returns to the route card', true);
+  say('reduced motion Luk returns to the route card', await comesTrue(routeBack(page, phone)));
   const faults = await faultsOf(visitor);
   say('reduced motion has no console errors', !faults.length, faults);
   await visitor.close();

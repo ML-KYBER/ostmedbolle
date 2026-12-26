@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { comesTrue } from '../../../support/comes-true.mjs';
 import { chromium, webkit, devices } from '../../../support/browsers.mjs';
 import { entrance } from './entrance.mjs';
 import { walk } from './first-visit.mjs';
@@ -219,8 +220,7 @@ const heraldAfterNo = async browser => {
   const again = await page.evaluate(() => Boolean(document.querySelector('.dialogue')));
   check('herald asks once', !again);
   await page.click('.by-herold');
-  await page.waitForSelector('.dialogue-knap');
-  check('herald asks again on a tap', true);
+  check('herald asks again on a tap', await comesTrue(page.waitForSelector('.dialogue-knap')));
   await choose(page, 'kort');
   await page
     .waitForFunction(() => document.documentElement.classList.contains('kort'), null, {

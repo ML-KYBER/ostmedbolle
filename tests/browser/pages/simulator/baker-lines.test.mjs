@@ -1,3 +1,4 @@
+import { comesTrue } from '../../../support/comes-true.mjs';
 import { webkit, devices } from '../../../support/browsers.mjs';
 import { onBothScreens } from '../../../support/screens.mjs';
 import { siteAddress } from '../../../support/server.mjs';
@@ -82,8 +83,10 @@ const stepLines = async (browser, label, contextOptions) => {
     await doStep(page, id, PLAN);
     if (id === 'ost') {
       await setSlider(page, 'thickness', 8);
-      await waitLine(page, REACTION_LINES.thick, 4000);
-      check(`${label}: eight millimetres gets its line`, true);
+      check(
+        `${label}: eight millimetres gets its line`,
+        await comesTrue(waitLine(page, REACTION_LINES.thick, 4000)),
+      );
     }
     await page.click('#naeste');
   }
@@ -104,8 +107,10 @@ const reactionLines = async (browser, label, contextOptions) => {
   await p.waitForFunction(() => document.querySelector('#spil').dataset.trin === 'haevning');
   await waitLine(p, STEP_LINES.haevning);
   await setSlider(p, 'proof', 10);
-  await waitLine(p, REACTION_LINES.sunken, 4000);
-  check(`${label}: a sunken dough gets its line`, true);
+  check(
+    `${label}: a sunken dough gets its line`,
+    await comesTrue(waitLine(p, REACTION_LINES.sunken, 4000)),
+  );
   await p.click('#tilbage');
   await p.waitForFunction(() => document.querySelector('#spil').dataset.trin === 'dej');
   await p.waitForTimeout(2200);
@@ -138,16 +143,20 @@ const reactionLines = async (browser, label, contextOptions) => {
   await p.waitForFunction(() => document.querySelector('#spil').dataset.trin === 'ovn');
   await setSlider(p, 'temp', 260);
   await setSlider(p, 'minutes', 40);
-  await waitLine(p, REACTION_LINES.black, 4000);
-  check(`${label}: a black bun gets its line`, true);
+  check(
+    `${label}: a black bun gets its line`,
+    await comesTrue(waitLine(p, REACTION_LINES.black, 4000)),
+  );
   await p.click('#naeste');
   await p.waitForFunction(() => document.querySelector('#spil').dataset.trin === 'skaering');
   await p.click('.chip[data-value="2"]');
   await p.click('#naeste');
   await p.waitForFunction(() => document.querySelector('#spil').dataset.trin === 'smoer');
   await p.click('.chip[data-value="3"]');
-  await waitLine(p, REACTION_LINES.melted, 4000);
-  check(`${label}: melted butter on a toasted bun gets its line`, true);
+  check(
+    `${label}: melted butter on a toasted bun gets its line`,
+    await comesTrue(waitLine(p, REACTION_LINES.melted, 4000)),
+  );
   await p.evaluate(() => window.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7 })));
   await p.evaluate(() => document.querySelector('.chip[data-value="0"]').click());
   await p.waitForTimeout(1300);
@@ -162,8 +171,10 @@ const reactionLines = async (browser, label, contextOptions) => {
     String(heldBack),
   );
   await p.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7 })));
-  await waitLine(p, REACTION_LINES.nobutter, 4000);
-  check(`${label}: the waiting line comes when the thumb is up`, true);
+  check(
+    `${label}: the waiting line comes when the thumb is up`,
+    await comesTrue(waitLine(p, REACTION_LINES.nobutter, 4000)),
+  );
   await p.evaluate(() => window.__ctx.smoer.say('Prøve'));
   await waitLine(p, 'Prøve', 1500);
   check(`${label}: ctx.say shows in the bubble`, (await p.locator('.dialogue').count()) === 0);
@@ -176,8 +187,10 @@ const hatLines = async (browser, label, contextOptions) => {
     const store = { 'bmo-hatte': [hat], 'bmo-hat': hat };
     const hatted = await openBakery(browser, BASE, { device: contextOptions, store });
     await ready(hatted.page, BASE);
-    await waitLine(hatted.page, HAT_LINES[hat], 8000);
-    check(`${label}: ${hat} hat line at the opening`, true);
+    check(
+      `${label}: ${hat} hat line at the opening`,
+      await comesTrue(waitLine(hatted.page, HAT_LINES[hat], 8000)),
+    );
     await hatted.context.close();
   }
   const bare = await openBakery(browser, BASE, { device: contextOptions });

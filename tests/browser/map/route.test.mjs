@@ -1,3 +1,4 @@
+import { comesTrue } from '../../support/comes-true.mjs';
 import { chromium, webkit } from '../../support/browsers.mjs';
 import { faultsOf, openMap } from '../../support/map/visit.mjs';
 import { siteAddress } from '../../support/server.mjs';
@@ -102,8 +103,10 @@ const changeTheRoute = async (page, engine) => {
     await total(),
   );
   await page.getByRole('button', { name: 'Nærmeste station' }).click();
-  await page.waitForSelector('.rute-liste .rute-start >> text=/^Slut ved /');
-  check(`${engine} desk: station end row`, true);
+  check(
+    `${engine} desk: station end row`,
+    await comesTrue(page.waitForSelector('.rute-liste .rute-start >> text=/^Slut ved /')),
+  );
   const [a, b] = await stopNames(page);
   await page.getByRole('button', { name: `Flyt ${a} ned` }).click();
   await page.waitForFunction(
@@ -115,8 +118,10 @@ const changeTheRoute = async (page, engine) => {
 
 const shareAndClear = async (page, engine) => {
   await page.locator('.rute .rute-sted').first().click();
-  await page.waitForSelector('.tilbage >> text=Bolleruten');
-  check(`${engine} desk: a stop opens its card with a way back`, true);
+  check(
+    `${engine} desk: a stop opens its card with a way back`,
+    await comesTrue(page.waitForSelector('.tilbage >> text=Bolleruten')),
+  );
   check(
     `${engine} desk: the card offers removal`,
     (await page.locator('.handlinger .rute-plus').textContent()).includes('Fjern fra ruten'),

@@ -97,6 +97,7 @@ for (const { file, exports } of modules.values()) {
 }
 
 begin('rules');
+for (const rule of RULES) check(`${rule} is there`, globSync(rule, { cwd: ROOT }).length > 0);
 for (const file of globSync(RULES, { cwd: ROOT }).sort()) {
   const parts = [...startOf(file)];
   const touched = SCREEN.filter(name => parts.some(part => modules.get(part)?.names.has(name)));

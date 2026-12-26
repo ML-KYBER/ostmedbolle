@@ -16,7 +16,7 @@ const { check, finish } = createSuite();
 
 if (!existsSync(APACHE) || !existsSync(path.join(MODULES, 'mod_rewrite.so'))) {
   console.log(`server rules skipped: this suite needs Apache as macOS has it (${APACHE})`);
-  finish();
+  process.exit(0);
 }
 
 const libraries = globSync('api/lib/*.php', { cwd: SITE }).sort();

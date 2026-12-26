@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { comesTrue } from '../../../support/comes-true.mjs';
 import { DEFAULTS } from '../../../../site/bag/bake/options.js';
 import { score } from '../../../../site/bag/bake/rules.js';
 import { decodeSeed, encodeSeed } from '../../../../site/bag/bake/seed.js';
@@ -159,10 +160,14 @@ const escapeAtStartSuite = async (browser, label, options) => {
     tower.walker.goTo(tower.layout.topSlot, { instant: true });
   });
   await made.page.click('#tril-ned');
-  await made.page.waitForFunction(() => document.body.dataset.rejse === 'ja', null, {
-    timeout: 8000,
-  });
-  check(`${label} escape before the first frame: a new ride starts`, true);
+  check(
+    `${label} escape before the first frame: a new ride starts`,
+    await comesTrue(
+      made.page.waitForFunction(() => document.body.dataset.rejse === 'ja', null, {
+        timeout: 8000,
+      }),
+    ),
+  );
   await made.page.keyboard.press('Escape');
   await made.page.waitForTimeout(1800);
   await quiet(made.page, `${label} escape during start`);

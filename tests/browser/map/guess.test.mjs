@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { comesTrue } from '../../support/comes-true.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { visitorPage } from '../../support/visitor-page.mjs';
 import { RESULTS } from '../../support/paths.mjs';
@@ -292,8 +293,10 @@ for (const [label, engine, options, mobile] of [
   await page.locator('.gaet-ind').click();
   await page.waitForSelector('#sted .gaet');
   await view(page).locator('.tilbage').click();
-  await page.waitForSelector('#sted .mere-menu');
-  check(label + ' back button returns to Udforsk', true);
+  check(
+    label + ' back button returns to Udforsk',
+    await comesTrue(page.waitForSelector('#sted .mere-menu')),
+  );
   check(
     label + ' back button by click leaves no focus ring',
     await page.evaluate(

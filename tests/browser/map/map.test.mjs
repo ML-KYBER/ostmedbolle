@@ -1,3 +1,4 @@
+import { comesTrue } from '../../support/comes-true.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { lonelyLastWords } from '../../support/last-line.mjs';
@@ -116,8 +117,10 @@ for (const [label, engine, options] of [
   await page.waitForTimeout(700);
 
   await page.click('#held');
-  await page.waitForSelector('#sted.ind .kort h2', { state: 'attached' });
-  check(label + ' random pick opens a place', true);
+  check(
+    label + ' random pick opens a place',
+    await comesTrue(page.waitForSelector('#sted.ind .kort h2', { state: 'attached' })),
+  );
   await page.click('#sted .x');
   if (await page.locator('#ind').isVisible()) {
     await page.click('#ind');
@@ -209,8 +212,10 @@ for (const [label, engine, options] of [
   await page.evaluate(() => {
     location.hash = '#find-din-bolle';
   });
-  await page.waitForSelector('#sted.ind .quiz .q-knap');
-  check(label + ' hash change opens quiz', true);
+  check(
+    label + ' hash change opens quiz',
+    await comesTrue(page.waitForSelector('#sted.ind .quiz .q-knap')),
+  );
   await page.click('#quizk');
 
   const phone = label.includes('iPhone');

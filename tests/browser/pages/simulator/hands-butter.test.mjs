@@ -118,14 +118,17 @@ const butterControls = async (page, name, { label, still, row }) => {
 };
 
 const butterInterrupted = async (page, name, row) => {
+  const stroke = () =>
+    page.evaluate(() => {
+      const { hand } = window.__ctx.smoer.stage.bun.userData.parts.butter.userData;
+      return { live: hand.paint.live, bake: window.__ctx.smoer.bake.butter };
+    });
   await drag(page, row(0)[0], row(0)[1], { hold: true });
-  check(`${name} smoer: stroke over melted starts afresh`, true);
+  const drawn = await stroke();
+  check(`${name} smoer: stroke over melted starts afresh`, drawn.live, JSON.stringify(drawn));
   await cancelPointer(page);
   await sleep(300);
-  const cancelled = await page.evaluate(() => {
-    const hand = window.__ctx.smoer.stage.bun.userData.parts.butter.userData.hand;
-    return { live: hand.paint.live, bake: window.__ctx.smoer.bake.butter };
-  });
+  const cancelled = await stroke();
   check(
     `${name} smoer: pointercancel ends the stroke`,
     !cancelled.live && cancelled.bake === 3,

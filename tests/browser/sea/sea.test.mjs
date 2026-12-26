@@ -1,3 +1,4 @@
+import { comesTrue } from '../../support/comes-true.mjs';
 import { wanted } from '../../support/suite.mjs';
 import { begin, check, finish, launch, open, clean, seaTools, lines } from './common.mjs';
 import { keyboard, noDepth, strict } from './access.mjs';
@@ -107,10 +108,14 @@ const quay = async browser => {
       );
       if (id === 'tavle') {
         await page.locator('dialog[open] button', { hasText: lines.BOARD.book }).click();
-        await page.waitForFunction(() =>
-          document.querySelector('dialog[open] h2')?.textContent.includes('Log'),
+        check(
+          'board: opens the logbook',
+          await comesTrue(
+            page.waitForFunction(() =>
+              document.querySelector('dialog[open] h2')?.textContent.includes('Log'),
+            ),
+          ),
         );
-        check('board: opens the logbook', true);
       } else {
         await page
           .locator('dialog[open] button', { hasText: lines.SHOP.buy ? lines.SHOP.buy(10) : '10' })
@@ -129,13 +134,11 @@ const quay = async browser => {
     await sound.click();
     check('sound button: off', (await sound.getAttribute('aria-pressed')) === 'false');
     await page.evaluate(() => document.documentElement.classList.add('dark'));
-    await page.waitForSelector('.kaj.nat');
-    check('night switch: the quay turns', true);
+    check('night switch: the quay turns', await comesTrue(page.waitForSelector('.kaj.nat')));
     await page.evaluate(() => document.documentElement.classList.remove('dark'));
     await page.waitForSelector('.kaj:not(.nat)');
     await page.click('#knap-hjem');
-    await page.waitForURL(url => url.pathname === '/');
-    check('back to town', true);
+    check('back to town', await comesTrue(page.waitForURL(url => url.pathname === '/')));
   });
   await run(
     browser,
@@ -161,8 +164,10 @@ const firstTrip = async browser => {
       await stop('kaptajn');
       await page.locator('.dialogue-knap[data-valg="videre"]').click();
       await page.locator('.dialogue-knap[data-valg="los"]').click();
-      await page.waitForSelector('.film-spring', { timeout: 30000 });
-      check('film: can be skipped', true);
+      check(
+        'film: can be skipped',
+        await comesTrue(page.waitForSelector('.film-spring', { timeout: 30000 })),
+      );
       await page.locator('.film-spring').dispatchEvent('click');
       await page.waitForSelector('body[data-sted="hav"]', { timeout: 30000 });
       await sim(1);
@@ -185,11 +190,16 @@ const firstTrip = async browser => {
         send('pointerdown', 0);
         for (let i = 1; i <= 8; i++) send('pointermove', -10 * i);
       });
-      await page.waitForFunction(
-        ([x, z]) => Math.hypot(window.havet.voyage().at.x - x, window.havet.voyage().at.z - z) > 3,
-        before,
+      check(
+        'first trip: a finger drag sails',
+        await comesTrue(
+          page.waitForFunction(
+            ([x, z]) =>
+              Math.hypot(window.havet.voyage().at.x - x, window.havet.voyage().at.z - z) > 3,
+            before,
+          ),
+        ),
       );
-      check('first trip: a finger drag sails', true);
     },
   );
 };
@@ -278,8 +288,10 @@ const atSea = async browser => {
       await cast();
       check('night: the sea starts at night', await js('v.night === true'));
       await page.evaluate(() => document.documentElement.classList.remove('dark'));
-      await page.waitForFunction(() => window.havet.voyage().night === false);
-      check('night switch at sea', true);
+      check(
+        'night switch at sea',
+        await comesTrue(page.waitForFunction(() => window.havet.voyage().night === false)),
+      );
     },
   );
 };

@@ -130,7 +130,12 @@ const theEnd = async (browser, page, name, { label, still, frames, c, shelf, pic
   await cancelPointer(page);
   await page.mouse.up();
   await sleep(500);
-  check(`${name} topping: pointercancel in a tap`, true);
+  const cancelled = await bakeOf(page, 'topping');
+  check(
+    `${name} topping: pointercancel keeps the pepper from the press`,
+    cancelled.topping === 1,
+    JSON.stringify(cancelled),
+  );
 
   await page.mouse.move(shelf[3].x, shelf[3].y);
   await pick(3);

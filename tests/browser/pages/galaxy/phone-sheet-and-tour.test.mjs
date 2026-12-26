@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { overlaps, rectOf } from '../../../support/geometry.mjs';
+import { comesTrue } from '../../../support/comes-true.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
 import {
@@ -237,8 +238,7 @@ const fingers = async (context, page, label, { width, height }) => {
 
 const idleLoop = async (page, label, { width }) => {
   await page.waitForTimeout(500);
-  await loopStops(page, 30000);
-  check(label + ' phone: the idle loop stops by itself', true);
+  check(label + ' phone: the idle loop stops by itself', await comesTrue(loopStops(page, 30000)));
   const frozen = await page.locator('#galakse').getAttribute('data-billeder');
   await sleep(1500);
   check(

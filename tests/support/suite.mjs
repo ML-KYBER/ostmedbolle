@@ -33,6 +33,7 @@ export const createSuite = () => {
   const part = name => (what, condition, detail) => count(`${name}: ${what}`, condition, detail);
 
   const finish = () => {
+    if (!passed && !failed) check('something was checked', false, ONLY);
     console.log(`${passed} passed, ${failed} failed`);
     process.exit(failed ? 1 : 0);
   };

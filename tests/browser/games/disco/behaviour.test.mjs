@@ -1,3 +1,4 @@
+import { comesTrue } from '../../../support/comes-true.mjs';
 import { filmOver } from '../../../support/town/house-film.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { createSuite } from '../../../support/suite.mjs';
@@ -29,14 +30,17 @@ const tapTheLogo = async (page, kind) => {
 
 const fiveAndTenTaps = async (page, kind) => {
   await tapTheLogo(page, kind);
-  await page.waitForFunction(() =>
-    [...document.styleSheets].some(sheet => (sheet.href || '').includes('disco.css')),
+  check(
+    'five taps fetch the scene',
+    await comesTrue(
+      page.waitForFunction(() =>
+        [...document.styleSheets].some(sheet => (sheet.href || '').includes('disco.css')),
+      ),
+    ),
   );
-  check('five taps fetch the scene', true);
   check('five taps do not start it', !(await traces(page)).includes('root.disco'));
   await tapTheLogo(page, kind);
-  await started(page);
-  check('ten taps start it', true);
+  check('ten taps start it', await comesTrue(started(page)));
 };
 
 const theScene = () => {

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium, webkit, devices } from '../../../support/browsers.mjs';
+import { comesTrue } from '../../../support/comes-true.mjs';
 import { ROOT } from '../../../support/paths.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { filmOver } from '../../../support/town/walk.mjs';
@@ -199,9 +200,11 @@ const cave = async (browser, options, tag, { calm = false } = {}) => {
   check('the card waits for the band', !text.card, text);
   check('the end is said', text.said.includes(`Snuppet! ${text.lines.join(' ')}`), text);
   check('not paid yet', Number(text.bank) >= 27, text);
-  await page.waitForSelector('.over:not([hidden])', { timeout: 9000 });
+  check(
+    'then the game card',
+    await comesTrue(page.waitForSelector('.over:not([hidden])', { timeout: 9000 })),
+  );
   const end = await after(page);
-  check('then the game card', true);
   check('the cheese is 0', end.bank === '0', end);
   check('the crown is gone', end.hat === 'fest' && end.worn === 'fest', end);
   check('the chase is over', !end.chase && !end.police && end.left === 0, end);

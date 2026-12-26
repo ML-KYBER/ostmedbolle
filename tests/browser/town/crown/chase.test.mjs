@@ -1,5 +1,6 @@
 import { loadavg } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { comesTrue } from '../../../support/comes-true.mjs';
 import { chromium, webkit, devices } from '../../../support/browsers.mjs';
 import { siteAddress } from '../../../support/server.mjs';
 import { filmOver } from '../../../support/town/walk.mjs';
@@ -364,10 +365,14 @@ const doors = async (browser, options, tag) => {
   else await page.mouse.click(...seen);
   check('a house says it is shut', await note());
   check('no ring after a click', !(await ring(page)));
-  await page.waitForFunction(() => document.querySelector('.gade').dataset.stop === '14', null, {
-    timeout: 6000,
-  });
-  check('he walked there', true);
+  check(
+    'he walked there',
+    await comesTrue(
+      page.waitForFunction(() => document.querySelector('.gade').dataset.stop === '14', null, {
+        timeout: 6000,
+      }),
+    ),
+  );
   await page.evaluate(() => (document.querySelector('.jagt-besked').textContent = ''));
   await page.keyboard.press('Enter');
   check('Enter says it too', await note());

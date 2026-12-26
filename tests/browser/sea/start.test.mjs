@@ -1,3 +1,4 @@
+import { comesTrue } from '../../support/comes-true.mjs';
 import { wanted } from '../../support/suite.mjs';
 import { check, finish, launch, open, clean, seaTools, lines } from './common.mjs';
 
@@ -199,8 +200,10 @@ const quayChart = browser =>
     await page.waitForSelector('.kaj-stop button');
     await page.locator('.stop-tavle').dispatchEvent('click');
     await page.locator('dialog[open] button', { hasText: lines.CHART.title }).click();
-    await page.waitForSelector('dialog[open] .kort-raekke');
-    check('board: "Søkortet" opens the chart', true);
+    check(
+      'board: "Søkortet" opens the chart',
+      await comesTrue(page.waitForSelector('dialog[open] .kort-raekke')),
+    );
     await page.locator('dialog[open] .kort-raekke', { hasText: 'Fyret' }).click();
     await page.locator('dialog[open] .kort-valg button').first().click();
     await page.waitForSelector('body[data-sted="hav"]', { timeout: 40000 });

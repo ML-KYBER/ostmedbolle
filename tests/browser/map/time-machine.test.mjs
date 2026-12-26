@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { comesTrue } from '../../support/comes-true.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { faultsOf, openMap } from '../../support/map/visit.mjs';
 import { RESULTS } from '../../support/paths.mjs';
@@ -134,12 +135,16 @@ const playing = async ({ page, last, check: say }) => {
   const before = await month(page);
   await page.click('.tid-afspil');
   say('play button says Pause', (await text(page, '.tid-afspil')) === 'Pause');
-  await page.waitForFunction(
-    start => document.querySelector('.tid-maaned').textContent !== start,
-    before,
-    { timeout: 3000 },
+  say(
+    'play moves the month',
+    await comesTrue(
+      page.waitForFunction(
+        start => document.querySelector('.tid-maaned').textContent !== start,
+        before,
+        { timeout: 3000 },
+      ),
+    ),
   );
-  say('play moves the month', true);
   await page.click('.tid-afspil');
   const held = await month(page);
   // Longer than a step of the film, so a film that still ran would show.
@@ -178,8 +183,7 @@ const leaveByEscape = async run => {
 
 const leaveByAddress = async ({ page, total, check: say }) => {
   await setHash(page, '#tidsmaskinen');
-  await waitForSlider(page);
-  say('hash change opens the view', true);
+  say('hash change opens the view', await comesTrue(waitForSlider(page)));
   await setStep(page, 5);
   await setHash(page, '#rondo');
   await page.waitForSelector('#sted .kort h2', { state: 'attached' });
