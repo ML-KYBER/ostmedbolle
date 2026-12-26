@@ -2,7 +2,7 @@
 
 **Decision.** What a visitor can meet is Danish: the text, the addresses, element ids, class names and the keys in the browser's storage. The code is English: files, functions, variables, tests and commit messages.
 
-The fields of the endpoints are Danish too. The page's own events are English: they never leave the code.
+The page's own events are English: they never leave the code. The fields of the endpoints are older than the rule and are both, `sted` and `kode` beside `action` and `token`. They stay, because a page that is open during a release still sends the old ones.
 
 **Why.** An id is part of an address. `/kort/#smagsprofil` is a link a Dane can read aloud, and class names follow the ids they stand beside. Code is read by other developers.
 

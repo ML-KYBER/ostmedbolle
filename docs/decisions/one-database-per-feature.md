@@ -4,7 +4,7 @@
 
 **Why.** The data are small counts and short lists with few writes. A database server would be one more thing to run, to log in to and to protect. With a file per feature a fault or a flood in one stops that feature and nothing else, and a feature can be moved or deleted together with its data.
 
-**How.** `open_database()` in `site/api/lib/database.php` creates a file's tables at the first request, under a lock and with a version number, so a new server needs no installation and a new version upgrades itself. Two are different: consent makes its one table when it writes, and Studio makes the database for the statistics, because it has the key they are sealed with.
+**How.** `open_database()` in `site/api/lib/database.php` creates a file's tables at the first request, under a lock and with a version number, so a new server needs no installation and a new version upgrades itself. Two are different: consent makes its two tables when it writes, and Studio makes the database for the statistics, because it has the key they are sealed with.
 
 The high scores are read as a whole and written as a whole, a list per game, so there is nothing for a database to look up. `score-list.php` changes the file under a lock.
 

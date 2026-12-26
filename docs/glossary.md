@@ -1,6 +1,6 @@
 # Glossary
 
-What a visitor can meet is Danish, and the code is English ([why](decisions/two-languages.md)). These are the words where the two meet.
+What a visitor can meet is Danish, and the code is English ([why](decisions/two-languages.md)). These are the words where the two meet, and at the end some words from the trade.
 
 ## The pages
 
@@ -66,3 +66,19 @@ What a visitor can meet is Danish, and the code is English ([why](decisions/two-
 | `slange`, `vende`, `brud`, `fang`    | snake, memory, breakout, catch                                   |
 | `nat`, `dag`, `skygge`, `sol`        | night, day, shadow, sun                                          |
 | `BMO`, `KIT`                         | Bolle med Ost's grade, and the grade of the team's second taster |
+
+## From the trade
+
+| Word           | What it is                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| ES module      | A script that says which other files it needs. The browser fetches them itself                                           |
+| Content policy | A header that says what a page may load and run. An inline script gets in by its hash, a short number made from its text |
+| Trusted Types  | A rule in the browser: text only becomes markup through a function the page has named                                    |
+| Worker         | A script that runs beside the page, so a long calculation does not hold up a tap                                         |
+| Byte range     | A request for one piece of a file. The map reads single tiles out of an archive that way                                 |
+| ETag           | A short name for the version of a file. The browser sends it back and hears whether anything has changed                 |
+| Passkey        | A key that belongs to one address and stays on the device, opened with a face or a finger instead of a password          |
+| Proof of work  | A small calculation that has to come with a form. One visitor does not notice it, somebody who sends thousands does      |
+| Merkle tree    | Hashes of hashes, up to a single one at the top. Whoever signs that one has signed every line below it                   |
+| HKDF           | Makes several keys out of one secret, each good for one thing only                                                       |
+| Post-quantum   | Encryption and signatures that are expected to hold against a quantum computer as well                                   |

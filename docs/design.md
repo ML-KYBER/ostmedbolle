@@ -2,6 +2,10 @@
 
 121 grades fit in a table. Here they are a town: every way of looking at the list is a house in the street, the map is the castle, and the visitor is a small astronaut who walks from door to door.
 
+## What it is for
+
+Bolle med Ost's reviews come out in a feed, newest first. Whoever stands on a corner and wants a good bun has to scroll: there is no way to ask for a district, a cheese or a price. The map answers that, and it has to do so with one hand. The rest of the town is for whoever has the time, and most of it asks the same list another question.
+
 ## A house says what is inside
 
 Eight of the houses began as one drawing with eight different roofs. Side by side they looked like one toy, bought many times. Now each is a kind of building people in Copenhagen know: Bolleindekset is a merchant's warehouse with a hoist, Bollebørsen an exchange with a twisted spire, Bolletårnet a round tower with a ramp, Bollehoroskopet a fortune teller's pavilion.

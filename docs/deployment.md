@@ -1,6 +1,6 @@
 # Deployment
 
-The site runs on ordinary web hosting: a web server that reads `.htaccess`, PHP 8.6 and a Node binary for the replay. A release is an upload over SSH.
+The site runs on ordinary web hosting: a web server that reads `.htaccess`, PHP 8.5 or newer and a Node binary for the replay. A release is an upload over SSH.
 
 ```sh
 npm run release -- site          # what would change on the server

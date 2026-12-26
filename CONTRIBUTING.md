@@ -12,7 +12,7 @@ The linters hold most of this. The rest is here.
 - What is in `site/` is what the browser gets. There is no bundler, so an import path is a real address and an error names a real file. The release only takes out comments, adds the credit on top and joins a page's stylesheets.
 - One module, one job, named after what it does: `street/jump.js`, `sun/shade-tiles.js`.
 - One stylesheet, one part of a page, in the folder its scripts lie in: `street/castle.css`. What two pages share goes to `css/core/` or `css/pages/`.
-- At most 350 lines in a script, and 60 lines of its own in a function: the functions inside it are counted for themselves (`tools/lint/max-own-lines.js`). What the builders in `tools/` write is left alone. The drawings in `tools/art/` are lists of shapes, so there a function may be longer and a shape may take up to ten values.
+- At most 350 lines in a script, and 60 lines of its own in a function: the functions inside it are counted for themselves (`tools/lint/max-own-lines.js`). A test may take 800 and 120. What the builders in `tools/` write is left alone. The drawings in `tools/art/` are lists of shapes, so there a function may be longer and a shape may take up to ten values.
 
 ## Large pieces of interface
 

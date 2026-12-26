@@ -128,7 +128,7 @@ Every game, the chase after the crown, the ride down the tower, the baking and t
 
 ## 3D
 
-Five places are built with three.js: the space intro, the galaxy, the tower, the bakery and the sea. A small module (`site/assets/js/core/graphics.js`) asks whether WebGL works before a scene is built. If not, the galaxy and the tower show the same places as a list, and the bakery draws its bun by hand.
+Five places are built with three.js: the space intro, the galaxy, the tower, the bakery and the sea. A small module (`site/assets/js/core/graphics.js`) asks whether WebGL works before a scene is built. If not, the galaxy and the tower show the same places as a list, the bakery draws its bun by hand, and the sea stays at its quay. The intro has to know before the first paint, so it asks in the head of `site/index.html` and is left out.
 
 The look is the town's: flat colours in hard bands, an ink outline, hard shadows. No texture comes from elsewhere.
 
@@ -160,7 +160,7 @@ An endpoint reads its request, calls the parts it needs and answers. The parts a
 
 Studio is one page. `core/shell.js` reads the address after `#`, loads the module for that screen with `import()` and shows it in the frame around it. A screen exports `mount(root, params)` and gives back the function that takes it down again. On a wide screen the list of places stays open beside the place that is being edited.
 
-The screens lie in folders by subject: `review/`, `places/`, `publish/`, `instagram/`, `stats/`, `security/`, `pages/` and `showcase/`, which is the tour for people who are not members. `core/` holds what they share. `keys/` holds the passkey, the team's key, the signatures and the Merkle tree over the signed list.
+The screens lie in folders by subject: `review/`, `places/`, `publish/`, `instagram/`, `stats/`, `security/`, `pages/` and `showcase/`. The last one is a tour for people who are not members. It draws the screens again with invented places and never asks the server, so nothing real can slip into it. `core/` holds what they share. `keys/` holds the passkey, the team's key, the signatures and the Merkle tree over the signed list.
 
 Studio loads nothing from any address but its own, so it carries copies of the map's code and of the pictures and fonts it shares with the site. `tests/unit/studio-copies.test.mjs` fails as soon as one of them is changed on one side only.
 

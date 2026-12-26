@@ -22,11 +22,11 @@ ONLY=iPhone node tests/browser/map/sun.test.mjs    # in the long ones: the parts
 LANES=2 node tests/browser/site/firefox.test.mjs    # Firefox and the house films: two pages at a time, not four
 ```
 
-`npm test` needs Node 24 and PHP on the path, and no settings, build or browser. No test can send a mail: without mail settings the development server writes each one into the data folder, and the suite of the newsletter talks to a mail server of its own on this computer.
+`npm test` needs Node 24 and PHP on the path, and no settings, build or browser. The suites in browsers need `npx playwright install` once; those for Studio build it themselves. No test can send a mail: without mail settings the development server writes each one into the data folder, and the suite of the newsletter talks to a mail server of its own on this computer.
 
 A game, a vote and a signup all take time on the real site. The suites move the server's clock instead of waiting. What only Apache does with `.htaccess` is in `tests/api/server-rules.test.mjs`, which runs where Apache is installed the way macOS has it and says that it is skipped elsewhere.
 
-On every push GitHub runs the linters, `npm test` and `npm run test:pages` ([checks.yml](../.github/workflows/checks.yml)). The whole set runs before a release.
+On a push to `main` and on every pull request GitHub runs the linters, `npm test` and `npm run test:pages` ([checks.yml](../.github/workflows/checks.yml)). The whole set runs before a release.
 
 ## Measurements
 
@@ -75,6 +75,8 @@ finish();
 - **Things go wrong on purpose.** Without WebGL, without the map's archive, with an endpoint that answers 500, with storage that is full.
 - **One list of places.** A test reads the list and holds every page, the server's own lists and the numbers in the texts up against it.
 - **The attacks are written down.** Replayed and expired challenges, wrong origins, a changed line in the log, swapped ciphertext, a script that tries to run: each is a check in `tests/studio/`.
+- **One visit answers many questions.** A page takes seconds to open, so a suite looks at everything on the way instead of starting over for each check, and Studio's suites are told in order: a member joins, writes, publishes. For that `node --test` stops too soon. `createSuite` is some forty lines that count, print what failed and go on.
+- **Some waits are by the clock.** A walk, a film and a fade have a length, and there is nothing else to wait for. On a very busy computer such a check can come too early, so a red one is run again by itself before it is believed.
 - **Nothing makes a sound.** `tests/support/browsers.mjs` turns the volume to zero behind the page's back, so the page still believes it plays.
 
 ## What a test cannot tell

@@ -2,7 +2,7 @@
 
 A town, a map and a small sea, all made out of 121 reviews of cheese buns.
 
-[Bolle med Ost](https://bollemedost.dk) eats its way through Denmark's bakeries and grades the bun, the butter and the cheese. This is a fan site that asks how far one list can carry. It is live on **[ostmedbolle.dk](https://ostmedbolle.dk)**.
+[Bolle med Ost](https://bollemedost.dk), BMO for short, eats its way through Denmark's bakeries and grades the bun, the butter and the cheese. This is a fan site that asks how far one list can carry. It is live on **[ostmedbolle.dk](https://ostmedbolle.dk)**.
 
 It was built in December 2026 as a side project next to a group project at EK in Copenhagen. It is neither the group's exam delivery nor Bolle med Ost's official site.
 
@@ -70,11 +70,12 @@ You need PHP 8.5 or newer with SQLite and sodium, and Node 24.
 
 ```sh
 npm install
-npm start          # http://localhost:8000
-npm test           # rules and endpoints
+npm start              # the site on http://localhost:8000
+npm run start:studio   # BMO Studio on port 8001, with an invitation for you
+npm test               # rules and endpoints
 ```
 
-The endpoints make their own databases in `data/` at the first request.
+The endpoints make their own databases in `data/` at the first request. The invitation to Studio asks for a passkey, so it takes a computer with a fingerprint reader or a phone beside it. The tests in browsers need those browsers once: `npx playwright install`.
 
 ## Read more
 
@@ -88,7 +89,7 @@ The endpoints make their own databases in `data/` at the first request.
 | [Testing](docs/testing.md)                                                 | How a street, a map and a game are tested                   |
 | [Data](docs/data.md)                                                       | Where every number comes from                               |
 | [Deployment](docs/deployment.md)                                           | From this folder to the server                              |
-| [Glossary](docs/glossary.md)                                               | The Danish words in the code                                |
+| [Glossary](docs/glossary.md)                                               | The Danish words in the code, and a few from the trade      |
 | [How the code is written](CONTRIBUTING.md)                                 | The rules it follows                                        |
 | [Changelog](CHANGELOG.md)                                                  | What came when                                              |
 | [The site in one text](site/llms.txt)                                      | Every page and feature, one after the other                 |
