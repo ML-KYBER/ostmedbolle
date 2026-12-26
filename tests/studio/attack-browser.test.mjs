@@ -1,17 +1,19 @@
-import { spawn, spawnSync } from 'node:child_process';
-import fs from 'node:fs';
-import net from 'node:net';
-import os from 'node:os';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { chromium, webkit } from '../support/browsers.mjs';
 import { ROOT } from '../support/paths.mjs';
+import { startStudio, studioBuild, studioEnv, portFreed } from '../support/studio-server.mjs';
+import { createStudioSuite } from '../support/studio-suite.mjs';
+import { emptyFolder, freePort } from '../support/server.mjs';
+import { poll } from '../support/studio-suite.mjs';
+import { setTimeout as pause } from 'node:timers/promises';
 
-const buildName = process.env.STUDIO_BUILD || 'studio/dist';
-const build = path.resolve(ROOT, buildName);
+const { check, finish } = createStudioSuite();
+
+const build = studioBuild();
 const appFolder = path.join(build, 'app');
-const port = Number(process.env.STUDIO_PORT || /dist-(\d+)$/.exec(buildName)?.[1] || 8793);
+const port = await freePort();
 const base = `http://localhost:${port}`;
-const started = Date.now();
 const AUTHENTICATOR = {
   protocol: 'ctap2',
   ctap2Version: 'ctap2_1',
@@ -29,87 +31,19 @@ const MARKUP = [
 ];
 const SCREENS = ['#hjem', '#steder', '#papirkurv', '#sikkerhed', '#mere', '#instagram', '#eksport'];
 
-let ok = 0;
-let fail = 0;
-function check(name, condition, detail) {
-  if (condition) {
-    ok += 1;
-    return;
-  }
-  fail += 1;
-  console.log(
-    `fail: ${name}${detail === undefined ? '' : ' ' + JSON.stringify(detail).slice(0, 400)}`,
-  );
-}
-
-const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-const portOpen = () =>
-  new Promise(resolve => {
-    const socket = net.connect(port, '127.0.0.1', () => {
-      socket.destroy();
-      resolve(true);
-    });
-    socket.on('error', () => resolve(false));
-  });
-async function poll(fn, ms = 8000) {
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
-    try {
-      if (await fn()) return true;
-    } catch {}
-    await pause(150);
-  }
-  return false;
-}
-
 async function main() {
-  if (!fs.existsSync(path.join(appFolder, 'start.php'))) {
-    console.log(`no build in ${buildName}`);
-    return false;
-  }
-  if (await portOpen()) {
-    console.log(`port ${port} is busy`);
-    return false;
-  }
-  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-attack-browser-'));
-  const env = {
-    ...process.env,
-    STUDIO_DATA: data,
-    STUDIO_PORT: String(port),
-    STUDIO_NODE: process.execPath,
-  };
-  delete env.STUDIO_TEST_STOP;
-  const cliEnv = { ...env, STUDIO_TEST: '1', STUDIO_APP: appFolder };
-  const server = spawn(
-    'php',
-    [
-      '-S',
-      `127.0.0.1:${port}`,
-      '-t',
-      path.join(build, 'public'),
-      path.join(ROOT, 'tests/support/studio-router.php'),
-    ],
-    { env: { ...env, PHP_CLI_SERVER_WORKERS: '4' }, stdio: 'ignore', detached: true },
-  );
-  for (let i = 0; i < 100 && !(await portOpen()); i++) await pause(100);
+  const data = emptyFolder('studio-attack-browser');
+  const env = { STUDIO_NODE: process.execPath };
+  const cliEnv = studioEnv(data, appFolder, { ...env, STUDIO_PORT: String(port) });
+  delete cliEnv.STUDIO_TEST_STOP;
+  const server = await startStudio({ port, data, env });
   try {
     await chromiumCase(cliEnv);
     await webkitCase(cliEnv);
   } finally {
-    try {
-      process.kill(-server.pid, 'SIGTERM');
-    } catch {}
-    await pause(400);
-    for (let i = 0; i < 30 && (await portOpen()); i++) {
-      try {
-        process.kill(-server.pid, 'SIGKILL');
-      } catch {}
-      await pause(200);
-    }
-    fs.rmSync(data, { recursive: true, force: true });
+    await server.close();
   }
-  check('port: free again', !(await portOpen()));
-  return true;
+  check('port: free again', await portFreed(port));
 }
 
 async function watch(context) {
@@ -500,16 +434,7 @@ async function webkitCase(cliEnv) {
   }
 }
 
-main()
-  .then(ran => {
-    if (!ran) fail += 1;
-  })
-  .catch(error => {
-    fail += 1;
-    console.log(`fail: run stopped ${String(error?.message ?? error).slice(0, 300)}`);
-  })
-  .finally(() => {
-    console.log(`time ${Math.round((Date.now() - started) / 1000)} s`);
-    console.log(`ok ${ok}, fail ${fail}`);
-    process.exit(fail === 0 ? 0 : 1);
-  });
+await main().catch(error =>
+  check('the suite runs to the end', false, String(error?.message ?? error)),
+);
+finish();

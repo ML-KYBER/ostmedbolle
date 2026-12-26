@@ -2,7 +2,7 @@ import { createHash, createHmac, generateKeyPairSync, randomBytes, sign } from '
 
 export const PRF_INPUT = '7pK4VmyV3Sv-faTWlXfhhl3U-siLDPkmq8oEK9GU6xo';
 
-export const SMALL_ORDER_ED25519 = [
+const SMALL_ORDER_ED25519 = [
   '0100000000000000000000000000000000000000000000000000000000000000',
   'ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f',
   '0000000000000000000000000000000000000000000000000000000000000000',
@@ -39,7 +39,7 @@ const SWITCHES = new Set([
 const FLAG_BITS = { up: 0x01, uv: 0x04, be: 0x08, bs: 0x10, at: 0x40, ed: 0x80 };
 
 export const b64u = bytes => Buffer.from(bytes).toString('base64url');
-export const fromB64u = text => Buffer.from(text, 'base64url');
+const fromB64u = text => Buffer.from(text, 'base64url');
 const sha256 = bytes => createHash('sha256').update(bytes).digest();
 
 export class CborRaw {
@@ -48,7 +48,7 @@ export class CborRaw {
   }
 }
 
-export class CborPairs {
+class CborPairs {
   constructor(pairs) {
     this.pairs = pairs;
   }
@@ -58,12 +58,23 @@ function cborHead(major, value) {
   const top = major << 5;
   if (value < 24) return Buffer.from([top | value]);
   if (value < 0x100) return Buffer.from([top | 24, value]);
-  const size = value < 0x10000 ? 2 : value < 0x100000000 ? 4 : 8;
+  const [size, marker] = sizeOfLargeNumber(value);
   const head = Buffer.alloc(1 + size);
-  head[0] = top | { 2: 25, 4: 26, 8: 27 }[size];
+  head[0] = top | marker;
   if (size === 8) head.writeBigUInt64BE(BigInt(value), 1);
   else head.writeUIntBE(value, 1, size);
   return head;
+}
+
+function sizeOfLargeNumber(value) {
+  if (value < 0x10000) return [2, 25];
+  if (value < 0x100000000) return [4, 26];
+  return [8, 27];
+}
+
+function cborPairs(value) {
+  if (value instanceof CborPairs) return value.pairs;
+  return value instanceof Map ? [...value] : Object.entries(value);
 }
 
 export function cbor(value) {
@@ -78,12 +89,7 @@ export function cbor(value) {
     return Buffer.concat([cborHead(3, text.length), text]);
   }
   if (Array.isArray(value)) return Buffer.concat([cborHead(4, value.length), ...value.map(cbor)]);
-  const pairs =
-    value instanceof CborPairs
-      ? value.pairs
-      : value instanceof Map
-        ? [...value]
-        : Object.entries(value);
+  const pairs = cborPairs(value);
   return Buffer.concat([
     cborHead(5, pairs.length),
     ...pairs.flatMap(([k, v]) => [cbor(k), cbor(v)]),
@@ -99,6 +105,32 @@ function makeKeys(alg, rsaBits) {
 
 function signBytes(alg, privateKey, data) {
   return sign(alg === -8 ? null : 'sha256', data, privateKey);
+}
+
+function coseEntries(alg, jwk) {
+  if (alg === -7) {
+    return [
+      [1, 2],
+      [3, -7],
+      [-1, 1],
+      [-2, fromB64u(jwk.x)],
+      [-3, fromB64u(jwk.y)],
+    ];
+  }
+  if (alg === -8) {
+    return [
+      [1, 1],
+      [3, -8],
+      [-1, 6],
+      [-2, fromB64u(jwk.x)],
+    ];
+  }
+  return [
+    [1, 3],
+    [3, -257],
+    [-1, fromB64u(jwk.n)],
+    [-2, fromB64u(jwk.e)],
+  ];
 }
 
 function uint(value, size) {
@@ -140,28 +172,7 @@ export class SoftAuthenticator {
 
   coseMap(variant) {
     const jwk = this.keys.publicKey.export({ format: 'jwk' });
-    const entries =
-      this.alg === -7
-        ? [
-            [1, 2],
-            [3, -7],
-            [-1, 1],
-            [-2, fromB64u(jwk.x)],
-            [-3, fromB64u(jwk.y)],
-          ]
-        : this.alg === -8
-          ? [
-              [1, 1],
-              [3, -8],
-              [-1, 6],
-              [-2, fromB64u(jwk.x)],
-            ]
-          : [
-              [1, 3],
-              [3, -257],
-              [-1, fromB64u(jwk.n)],
-              [-2, fromB64u(jwk.e)],
-            ];
+    const entries = coseEntries(this.alg, jwk);
     const map = new Map(entries);
     if (variant === undefined) return map;
     if (variant === 'off-curve') {
@@ -193,12 +204,7 @@ export class SoftAuthenticator {
       tweak.attestedData === false
         ? Buffer.alloc(0)
         : Buffer.concat([this.aaguid, uint(credentialId.length, 2), credentialId, publicKey]);
-    const extensions =
-      'extensions' in tweak
-        ? tweak.extensions
-        : options.extensions?.prf && this.prf
-          ? { 'hmac-secret': true }
-          : null;
+    const extensions = this.registrationExtensions(options, tweak);
     const authData = this.authData(this.rpId, attested, extensions, this.counter, tweak);
     return {
       ...this.identity(tweak),
@@ -213,6 +219,11 @@ export class SoftAuthenticator {
       },
       clientExtensionResults: this.prfResults(options.extensions, true),
     };
+  }
+
+  registrationExtensions(options, tweak) {
+    if ('extensions' in tweak) return tweak.extensions;
+    return options.extensions?.prf && this.prf ? { 'hmac-secret': true } : null;
   }
 
   assert(options, tweak = {}) {

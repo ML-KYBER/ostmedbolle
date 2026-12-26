@@ -1,23 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT } from '../support/paths.mjs';
+import { studioBuild } from '../support/studio-server.mjs';
+import { createStudioSuite } from '../support/studio-suite.mjs';
 
-const build = path.resolve(ROOT, process.env.STUDIO_BUILD ?? 'studio/dist');
-let ok = 0;
-let fail = 0;
+const { check, finish } = createStudioSuite();
 
-function check(name, condition, detail) {
-  if (condition) {
-    ok += 1;
-    return;
-  }
-  fail += 1;
-  console.log(`FAIL ${name}${detail === undefined ? '' : `: ${String(detail).slice(0, 300)}`}`);
-}
-
+const build = studioBuild();
 const VECTORS = [
   [[], 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'],
   [['a'], '022a6979e6dab7aa5ae4c3e5e45f7e977112a7e63593820dbec1ec738a24f93c'],
@@ -61,11 +51,6 @@ function php(code, input) {
 }
 
 const jsFile = path.join(build, 'public/assets/js/keys/merkle.js');
-if (!fs.existsSync(jsFile) || !fs.existsSync(path.join(build, 'app/merkle.php'))) {
-  console.log(`no build in ${build}`);
-  console.log('ok 0, fail 1');
-  process.exit(1);
-}
 const { leafHash, treeRoot, inclusionPath } = await import(pathToFileURL(jsFile).href);
 
 const rootOf = async leaves => hex(await treeRoot(await Promise.all(leaves.map(leafHash))));
@@ -177,5 +162,4 @@ const phpShort = php(
 );
 check('merkle_root: refuses a short hash', phpShort === 'afvist', phpShort);
 
-console.log(`ok ${ok}, fail ${fail}`);
-process.exit(fail ? 1 : 0);
+finish();

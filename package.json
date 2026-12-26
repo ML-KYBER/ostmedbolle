@@ -13,7 +13,7 @@
     "test": "node --test \"tests/unit/*.test.mjs\" \"tests/api/*.test.mjs\"",
     "test:pages": "node tests/browser/site/every-page.test.mjs",
     "test:balance": "node --test \"tests/balance/*.test.mjs\"",
-    "test:studio": "node --test \"tests/studio/*.test.mjs\"",
+    "test:studio": "node --test --test-concurrency=4 \"tests/studio/**/*.test.mjs\"",
     "test:browser": "node --test --test-concurrency=4 \"tests/browser/**/*.test.mjs\"",
     "release": "node tools/release/release.mjs",
     "lint": "npm run lint:js && npm run lint:css && npm run lint:html && npm run lint:format",

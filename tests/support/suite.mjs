@@ -33,5 +33,7 @@ export const createSuite = () => {
     process.exit(failed ? 1 : 0);
   };
 
-  return { check, begin, part, finish };
+  const failures = () => failed;
+
+  return { check, begin, part, finish, failures };
 };

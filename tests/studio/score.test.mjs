@@ -1,23 +1,8 @@
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { ROOT } from '../support/paths.mjs';
+import { steder } from '../../site/kort/steder.js';
+import * as rule from '../../studio/public/assets/js/review/score-rule.js';
+import { createStudioSuite } from '../support/studio-suite.mjs';
 
-const rule = await import(
-  pathToFileURL(path.join(ROOT, 'studio', 'public', 'assets', 'js', 'review', 'score-rule.js')).href
-);
-const { steder } = await import(pathToFileURL(path.join(ROOT, 'site', 'kort', 'steder.js')).href);
-
-let ok = 0;
-let fail = 0;
-
-function check(name, condition, detail) {
-  if (condition) {
-    ok += 1;
-    return;
-  }
-  fail += 1;
-  console.log(`FAIL ${name}${detail === undefined ? '' : `: ${detail}`}`);
-}
+const { check, finish } = createStudioSuite();
 
 const visits = steder.flatMap(place => place.besog.map(visit => ({ place: place.navn, visit })));
 check('the data holds 121 visits', visits.length === 121, visits.length);
@@ -195,5 +180,4 @@ check(
   }),
 );
 
-console.log(`ok ${ok}, fail ${fail}`);
-process.exit(fail === 0 ? 0 : 1);
+finish();

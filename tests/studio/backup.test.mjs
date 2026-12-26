@@ -4,32 +4,20 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOT } from '../support/paths.mjs';
+import { studioCopy } from '../support/studio-server.mjs';
+import { createStudioSuite } from '../support/studio-suite.mjs';
+import { emptyFolder } from '../support/server.mjs';
 
-const build = path.resolve(ROOT, process.env.STUDIO_BUILD || 'studio/dist');
+const { check, finish } = createStudioSuite();
+
 const tools = process.env.STUDIO_TOOLS || path.join(ROOT, 'studio');
 const keyTool = path.join(tools, 'backup-key.mjs');
 const openTool = path.join(tools, 'backup-open.mjs');
 const PHRASE = 'en lang test-frase til backuppen';
 const BACKUP_NAME = /^studio-\d{4}-\d{2}-\d{2}(-\d+)?\.bmo$/;
-let ok = 0;
-let fail = 0;
-
-function check(name, condition, detail) {
-  if (condition) {
-    ok += 1;
-    return;
-  }
-  fail += 1;
-  console.log(`FAIL ${name}${detail === undefined ? '' : `: ${String(detail).slice(0, 300)}`}`);
-}
-
-const site = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-backup-site-'));
-const data = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-backup-data-'));
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-backup-home-'));
-fs.cpSync(path.join(build, 'app'), path.join(site, 'app'), {
-  recursive: true,
-  filter: source => !path.basename(source).startsWith('._'),
-});
+const site = studioCopy();
+const data = emptyFolder('studio-backup-data');
+const home = emptyFolder('studio-backup-home');
 const env = (dir = data) => ({
   ...process.env,
   BMO_BACKUP_PASSPHRASE: PHRASE,
@@ -467,11 +455,6 @@ try {
   }
 } catch (error) {
   check('no exception', false, error?.stack ?? error);
-} finally {
-  fs.rmSync(site, { recursive: true, force: true });
-  fs.rmSync(data, { recursive: true, force: true });
-  fs.rmSync(home, { recursive: true, force: true });
 }
 
-console.log(`ok ${ok}, fail ${fail}`);
-process.exit(fail ? 1 : 0);
+finish();

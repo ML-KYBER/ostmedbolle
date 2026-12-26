@@ -1,80 +1,12 @@
-import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
-import net from 'node:net';
-import os from 'node:os';
-import path from 'node:path';
-import { ROOT } from '../support/paths.mjs';
+import { startStudio } from '../support/studio-server.mjs';
+import { createStudioSuite } from '../support/studio-suite.mjs';
 
-let ok = 0;
-let fail = 0;
+const { check, finish } = createStudioSuite();
+
 let secureBase = true;
-
-function check(name, condition, detail = '') {
-  if (condition) {
-    ok += 1;
-    return;
-  }
-  fail += 1;
-  console.log(`FAIL ${name}${detail ? `: ${detail}` : ''}`);
-}
-
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      server.close(() => resolve(port));
-    });
-  });
-}
-
-async function startServer() {
-  const build = path.resolve(process.env.STUDIO_BUILD || path.join(ROOT, 'studio', 'dist'));
-  const port = Number(process.env.STUDIO_PORT) || (await freePort());
-  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-headers-'));
-  const child = spawn(
-    'php',
-    [
-      '-S',
-      `127.0.0.1:${port}`,
-      '-t',
-      path.join(build, 'public'),
-      path.join(ROOT, 'tests/support/studio-router.php'),
-    ],
-    {
-      env: {
-        ...process.env,
-        STUDIO_DATA: data,
-        STUDIO_PORT: String(port),
-        PHP_CLI_SERVER_WORKERS: '4',
-      },
-      stdio: 'ignore',
-      detached: true,
-    },
-  );
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    const reachable = await new Promise(resolve => {
-      const socket = net.connect(port, '127.0.0.1', () => {
-        socket.destroy();
-        resolve(true);
-      });
-      socket.on('error', () => resolve(false));
-    });
-    if (reachable) break;
-    await new Promise(resolve => setTimeout(resolve, 100));
-  }
-  return {
-    base: `http://localhost:${port}`,
-    stop() {
-      process.kill(-child.pid, 'SIGTERM');
-      fs.rmSync(data, { recursive: true, force: true });
-    },
-  };
-}
 
 function send(base, method, rawPath, headers = {}, body = null) {
   const url = new URL(base);
@@ -299,15 +231,13 @@ let server = null;
 let base = argument;
 try {
   if (!base) {
-    server = await startServer();
+    server = await startStudio();
     base = server.base;
   }
   await run(base.replace(/\/$/, ''));
 } catch (error) {
-  fail += 1;
-  console.log(`FAIL run: ${error.message}`);
+  check('the suite runs to the end', false, error.message);
 } finally {
   if (server) server.stop();
 }
-console.log(`ok ${ok}, fail ${fail}`);
-process.exit(fail ? 1 : 0);
+finish();

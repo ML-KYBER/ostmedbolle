@@ -41,13 +41,15 @@ export const serve = async ({
   port,
   env = {},
   workers = 4,
+  onError,
 } = {}) => {
   const own = port ?? (await freePort());
   const server = spawn('php', ['-S', `127.0.0.1:${own}`, '-t', root, router], {
     env: { ...process.env, PHP_CLI_SERVER_WORKERS: String(workers), ...env },
-    stdio: 'ignore',
+    stdio: onError ? ['ignore', 'ignore', 'pipe'] : 'ignore',
     detached: true,
   });
+  if (onError) server.stderr.on('data', onError);
   // PHP's workers live on when their parent stops, so the whole group goes.
   const stop = () => {
     if (server.exitCode === null && !server.killed) process.kill(-server.pid);
