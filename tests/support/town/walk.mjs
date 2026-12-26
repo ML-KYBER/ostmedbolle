@@ -44,6 +44,10 @@ export const walkToDoor = (page, door, jump = false) =>
     { door, jump },
   );
 
+/** Presses a thing in the town with a finger or with the mouse. */
+export const press = (page, phone, selector) =>
+  phone ? page.locator(selector).tap() : page.locator(selector).click();
+
 export const currentStop = page =>
   onPage(page, async ({ street }) => (await import(street)).currentStop(), {});
 

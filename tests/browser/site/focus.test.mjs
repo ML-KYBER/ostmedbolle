@@ -4,7 +4,7 @@ import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
-import { press, walkToStop } from '../../support/town/stops.mjs';
+import { press, walkToDoor } from '../../support/town/walk.mjs';
 
 const BASE = await siteAddress();
 
@@ -43,7 +43,7 @@ const focusedClass = page =>
 
 const holger = async (browser, options, tag, phone) => {
   const { context, page } = await fresh(browser, options, tag);
-  await walkToStop(page, '.park-ven');
+  await walkToDoor(page, '.park-ven');
   await sleep(2400);
   await press(page, phone, '.park-ven');
   await page.waitForSelector('.dialogue');
@@ -189,7 +189,7 @@ const sideMenu = async (browser, options, tag, phone) => {
 
 const games = async (browser, options, tag, phone) => {
   const { context, page } = await fresh(browser, options, tag);
-  await walkToStop(page, '.h-kasino');
+  await walkToDoor(page, '.h-kasino');
   await sleep(2400);
   await press(page, phone, 'button[data-gade="#spil"]');
   await filmOver(page);

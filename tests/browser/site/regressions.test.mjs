@@ -4,7 +4,7 @@ import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
-import { press, walkToStop } from '../../support/town/stops.mjs';
+import { press, walkToDoor } from '../../support/town/walk.mjs';
 
 const BASE = await siteAddress();
 
@@ -92,7 +92,7 @@ const games = async (browser, options, tag, phone) => {
   const { context, page } = await fresh(browser, options, {
     records: { fang: 3, slange: 12, ost: 40, vende: 8, brud: 120 },
   });
-  await walkToStop(page, '.h-kasino');
+  await walkToDoor(page, '.h-kasino');
   await sleep(2400);
   await press(page, phone, 'button[data-gade="#spil"]');
   await filmOver(page);
