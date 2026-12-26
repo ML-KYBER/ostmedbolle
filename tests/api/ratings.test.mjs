@@ -1,4 +1,3 @@
-import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
@@ -7,6 +6,7 @@ import {
   inDatabase,
   isRefused,
   needs,
+  networkCode,
   proofFrom,
   serveAt,
   solve,
@@ -24,7 +24,6 @@ const places = Object.entries(JSON.parse(readFileSync(path.join(SITE, 'api/stede
   .filter(([, open]) => open === 1)
   .map(([slug]) => slug);
 
-const hmac = (key, text) => createHmac('sha256', key).update(text);
 const day = offset =>
   new Date(Date.now() + offset * DAY).toLocaleDateString('sv-SE', {
     timeZone: 'Europe/Copenhagen',
@@ -63,9 +62,7 @@ const openSite = async () => {
         insert.run(deviceCode(`${sted}${date}${grades.length}${i}`), sted, grade, date, date);
     });
   const seedActions = (date, sted, count) => {
-    const secret = readFileSync(path.join(data, 'secret.key'), 'utf8').trim();
-    const network = hmac(hmac(secret, `bedom-ip|${date}`).digest(), '127.0.0.1');
-    const key = network.digest('hex').slice(0, 32);
+    const key = networkCode(data, 'bedom', date);
     database(db => {
       const insert = db.prepare('INSERT INTO rl VALUES (?, ?, ?)');
       for (let i = 0; i < count; i++) insert.run(key, sted, Math.floor(Date.now() / 1000) - 60);

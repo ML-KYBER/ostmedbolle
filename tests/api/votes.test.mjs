@@ -6,6 +6,7 @@ import {
   inDatabase,
   isRefused,
   needs,
+  networkCode,
   proofFrom,
   rowsOf,
   serveAt,
@@ -105,6 +106,12 @@ const keepsOneVoteADevice = async () => {
     gone,
   );
   check('withdraw twice is fine', (await withdraw(1)).status === 200);
+  const networks = stored('SELECT DISTINCT ip FROM rl').map(row => row.ip);
+  check(
+    'the code of a network is one for votes only',
+    same(networks, [networkCode(data, 'stem', '2026-12-10')]),
+    networks,
+  );
 };
 
 const refusesBadVotes = async () => {

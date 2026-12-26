@@ -53,7 +53,7 @@ function sign_up(PDO $db, string $email, string $name, string $nonce, int $now):
 
 function limit_signups(PDO $db, int $now): void
 {
-    $codes = network_codes('bedom', $now);
+    $codes = network_codes('nyhed', $now);
     forget_spent_challenges($db, $now);
     limit_network($db, $codes, $now, SIGNUPS_PER_HOUR, SIGNUPS_PER_DAY);
     query($db, 'INSERT INTO rl (ip, t) VALUES (?, ?)', [$codes[0], $now]);

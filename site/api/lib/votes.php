@@ -171,7 +171,7 @@ function remove_vote(string $device, int $now): array
 
 function limit_votes(PDO $db, int $now): void
 {
-    $codes = network_codes('bedom', $now);
+    $codes = network_codes('stem', $now);
     forget_spent_challenges($db, $now);
     limit_network($db, $codes, $now, VOTE_REQUESTS_PER_HOUR, VOTE_REQUESTS_PER_DAY);
     query($db, 'INSERT INTO rl (ip, t) VALUES (?, ?)', [$codes[0], $now]);

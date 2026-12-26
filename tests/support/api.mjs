@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { hash } from 'node:crypto';
+import { createHmac, hash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { serve } from './server.mjs';
@@ -72,6 +73,13 @@ export const inDatabase = (data, name, run) => {
 
 export const rowsOf = (data, name, sql, ...values) =>
   inDatabase(data, name, database => database.prepare(sql).all(...values));
+
+/** The code the server writes down in place of the address a request came from, here this machine. */
+export const networkCode = (data, purpose, date) => {
+  const secret = readFileSync(path.join(data, 'secret.key'), 'utf8').trim();
+  const key = createHmac('sha256', secret).update(`${purpose}-ip|${date}`).digest();
+  return createHmac('sha256', key).update('127.0.0.1').digest('hex').slice(0, 32);
+};
 
 /** A server whose clock is this many seconds ahead of the real one. */
 export const serveAt = async (data, endpoint, shift, env = {}) => {

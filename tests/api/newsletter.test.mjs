@@ -1,7 +1,15 @@
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
-import { inDatabase, isRefused, needs, proofFrom, rowsOf, serveAt } from '../support/api.mjs';
+import {
+  inDatabase,
+  isRefused,
+  needs,
+  networkCode,
+  proofFrom,
+  rowsOf,
+  serveAt,
+} from '../support/api.mjs';
 import { selfSigned, startMailServer } from '../support/mail-server.mjs';
 import { emptyFolder } from '../support/server.mjs';
 import { createSuite } from '../support/suite.mjs';
@@ -241,6 +249,13 @@ const storesASignup = async ({ proof, signUp }) => {
     row,
   );
   check('the unsubscribe code is 48 hex', /^[0-9a-f]{48}$/.test(row.kode), row.kode);
+  const networks = rowsOf(data, 'nyhed', 'SELECT DISTINCT ip FROM rl').map(({ ip }) => ip);
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Copenhagen' });
+  check(
+    'the code of a network is one for signups only',
+    same(networks, [networkCode(data, 'nyhed', today)]),
+    networks,
+  );
   writesTheConfirmation(row.kode);
   return { spent, code: row.kode };
 };
