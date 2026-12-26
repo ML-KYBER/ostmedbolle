@@ -102,28 +102,21 @@ function position(ctx) {
   let picker = null;
   const mountPin = () => {
     pinAt = `${ctx.place.lat},${ctx.place.lon}`;
-    try {
-      picker = pinPicker({
-        lat: ctx.place.lat,
-        lon: ctx.place.lon,
-        onChange: (first, second) => {
-          const point =
-            first !== null && typeof first === 'object' ? first : { lat: first, lon: second };
-          const lat = Number(point.lat.toFixed(6));
-          const lon = Number(point.lon.toFixed(6));
-          pinAt = `${lat},${lon}`;
-          save(ctx, { lat, lon }, 'Placering');
-        },
-      });
-      pin.replaceChildren(...(picker instanceof Node ? [picker] : []));
-    } catch {
-      picker = null;
-      pin.replaceChildren();
-    }
+    picker = pinPicker({
+      lat: ctx.place.lat,
+      lon: ctx.place.lon,
+      onChange: point => {
+        const lat = Number(point.lat.toFixed(6));
+        const lon = Number(point.lon.toFixed(6));
+        pinAt = `${lat},${lon}`;
+        save(ctx, { lat, lon }, 'Placering');
+      },
+    });
+    pin.replaceChildren(picker);
   };
   ctx.painters.push(() => {
     if (pinAt === `${ctx.place.lat},${ctx.place.lon}`) return;
-    if (picker?.setPoint) {
+    if (picker) {
       pinAt = `${ctx.place.lat},${ctx.place.lon}`;
       picker.setPoint({ lat: ctx.place.lat, lon: ctx.place.lon });
     } else mountPin();

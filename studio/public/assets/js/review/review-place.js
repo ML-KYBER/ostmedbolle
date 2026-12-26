@@ -79,27 +79,20 @@ function newPlaceBlock(ctx, collapse) {
     const a = parseDecimal(ny.lat);
     const b = parseDecimal(ny.lon);
     const valid = Number.isFinite(a) && Number.isFinite(b);
-    try {
-      picker = pinPicker({
-        lat: valid ? a : CENTER.lat,
-        lon: valid ? b : CENTER.lon,
-        onChange: (first, second) => {
-          const point =
-            first !== null && typeof first === 'object' ? first : { lat: first, lon: second };
-          pin = false;
-          fill(point);
-          pin = true;
-        },
-      });
-      pinHost.replaceChildren(...(picker instanceof Node ? [picker] : []));
-    } catch {
-      picker = null;
-      pinHost.replaceChildren();
-    }
+    picker = pinPicker({
+      lat: valid ? a : CENTER.lat,
+      lon: valid ? b : CENTER.lon,
+      onChange: point => {
+        pin = false;
+        fill(point);
+        pin = true;
+      },
+    });
+    pinHost.replaceChildren(picker);
   }
 
   function movePin(point) {
-    if (picker?.setPoint) picker.setPoint(point);
+    if (picker) picker.setPoint(point);
     else mountPin();
   }
 
