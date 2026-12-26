@@ -1,9 +1,9 @@
 export const createHandTools = (stage, face, tools, still) => {
-  let timer = 0;
+  const timers = {};
 
   const putAway = (name, milliseconds) => {
-    clearTimeout(timer);
-    timer = setTimeout(
+    clearTimeout(timers[name]);
+    timers[name] = setTimeout(
       () => {
         tools[name].visible = false;
         stage.wake();
@@ -14,7 +14,7 @@ export const createHandTools = (stage, face, tools, still) => {
 
   return {
     show: (name, { x, z }, height) => {
-      clearTimeout(timer);
+      clearTimeout(timers[name]);
       tools[name].visible = true;
       tools[name].position.set(x, face.level + height, z);
       stage.wake();
@@ -23,6 +23,8 @@ export const createHandTools = (stage, face, tools, still) => {
     putAllAway: milliseconds => {
       for (const name of Object.keys(tools)) putAway(name, milliseconds);
     },
-    stop: () => clearTimeout(timer),
+    stop: () => {
+      for (const timer of Object.values(timers)) clearTimeout(timer);
+    },
   };
 };
