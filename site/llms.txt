@@ -18,7 +18,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Security: a content policy that starts from nothing allowed, Trusted Types, high scores played again on the server, reviews signed on the reviewer's phone, and no passwords in Studio.
 - Privacy: no cookies on the public site, no tracking, and nothing counted before a yes.
 - Speed: in the last Lighthouse measurement eight of the eleven pages get 95 to 100 for performance on a phone, Bolletårnet 90, the front page 78 to 87 and Bollesimulatoren 73. On a computer every page gets 97 to 100. Best practices is 100 everywhere and accessibility 96 to 100.
-- Tests: about 180 test files, and about 27,500 checks in the last full run before a release, in Chromium, WebKit and Firefox.
+- Tests: about 190 test files, and more than 37,000 checks in the last full run before a release, in Chromium, WebKit and Firefox.
 
 ## Contents
 
@@ -582,7 +582,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## How it is tested
 
-- The size of it: 130 test files for the browser, 28 for the rules and the endpoints, and 24 for Studio. The full run for this release went through 92 suites and about 27,500 checks for the site; Studio has about 2,700 of its own.
+- The size of it: 130 test files for the browser, 32 for the rules and the endpoints, and 25 for Studio. The full run for this release went through about 33,000 checks for the site; Studio has about 4,700 of its own.
 - Rules without a browser: the games, the walking route, the question box, the guessing game, the taste profile, the price statistics, the exchange, the districts, the horoscope, the baking rules, the tower's order and landings and the crown chase are tested in Node as pure functions. The route planner alone has 1,692 checks on real streets.
 - The same run everywhere: recorded games are played again in Chromium, WebKit, Firefox and Node, and must end on the same score.
 - Checked against something else: the shadows against a separate method that follows rays through the full models, the price index against a second program in another language, and the scores against all 121 of Bolle med Ost's own.
