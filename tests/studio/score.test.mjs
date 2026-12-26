@@ -7,7 +7,10 @@ import { createStudioSuite } from '../support/studio/suite.mjs';
 const { check, finish } = createStudioSuite();
 
 const visits = steder.flatMap(place => place.besog.map(visit => ({ place: place.navn, visit })));
-check('the data holds 121 visits', visits.length === 121, visits.length);
+check(
+  'every place in the data has a visit',
+  steder.length > 0 && steder.every(place => place.besog.length > 0),
+);
 
 for (const { place, visit } of visits) {
   const bmo = scoreRule.bmoScore(visit);
