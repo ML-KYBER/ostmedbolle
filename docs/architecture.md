@@ -171,6 +171,7 @@ Studio's server has one address, `api.php`, with the name of the action in it. `
 A drawing of an architecture is soon out of date, so the rules are a test. `tests/unit/modules.test.mjs` reads all our modules and fails when
 
 - two of them wait for each other,
+- a module imports something that is not there,
 - a module exports something nobody imports, or is never asked for,
 - a module with rules, or anything it imports, reaches for the page,
 - the start of the town, the map, the galaxy, the sea or the bakery would bring three.js along.

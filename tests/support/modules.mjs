@@ -46,7 +46,7 @@ const READ = {
       imports.push({ address: node.source.value, names: node.specifiers.map(asked) });
   },
   ExportAllDeclaration: ({ source }, { imports }) =>
-    imports.push({ address: source.value, names: ['*'] }),
+    imports.push({ address: source.value, names: ['*'], all: true }),
   ExportDefaultDeclaration: (node, { exports }) => exports.push('default'),
   // A star stands for each part of the address that is worked out while the page runs.
   ImportExpression: ({ source: { value, quasis } }, { later }) =>

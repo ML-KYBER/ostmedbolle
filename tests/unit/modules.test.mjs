@@ -58,10 +58,21 @@ const circles = () => {
   return found;
 };
 
+/** Whether a module exports a name itself or passes it on from another. */
+const offers = (file, name) => {
+  const { imports, exports } = modules.get(file);
+  return exports.includes(name) || imports.some(({ to, all }) => all && offers(to, name));
+};
+
 begin('imports');
-for (const { file, imports } of modules.values())
-  for (const { to, address } of imports)
-    if (to && !existsSync(path.join(ROOT, to))) check(`${file}: ${address} is a file`, false);
+for (const { file, imports } of modules.values()) {
+  const missing = imports.flatMap(({ to, address, names }) => {
+    if (!to) return [];
+    if (!existsSync(path.join(ROOT, to))) return address;
+    return modules.has(to) ? names.filter(name => name !== '*' && !offers(to, name)) : [];
+  });
+  check(`${file} imports what is there`, !missing.length, missing.join(', '));
+}
 check('no two modules wait for each other', !circles().length, circles().join('\n'));
 
 begin('exports');
