@@ -23,13 +23,19 @@ const targetsOf = (screens, ids) =>
       .map(view => ({ screen: name, view }));
   });
 
-/** Writes down everything that goes wrong on the page, apart from the answers for an unknown id. */
+const DRAFTS = /[?&]h=kladder$/;
+
+/**
+ * Writes down everything that goes wrong on the page. Two refusals belong to the visit: an id
+ * that is not there, and the drafts, which this device has no team key for.
+ */
 const watch = page => {
   const seen = { problems: [], unknownId: false };
   const note = text => seen.problems.push(text);
   page.on('console', message => {
     if (message.type() !== 'error') return;
-    if (seen.unknownId && message.text().startsWith('Failed to load resource')) return;
+    const refused = message.text().startsWith('Failed to load resource');
+    if (refused && (seen.unknownId || DRAFTS.test(message.location().url))) return;
     note(`console ${message.text().slice(0, 120)}`);
   });
   page.on('pageerror', error => note(`pageerror ${error.message.slice(0, 120)}`));
@@ -38,8 +44,10 @@ const watch = page => {
     if (!/abort|cancel/i.test(reason)) note(`failed ${request.url().slice(0, 100)} ${reason}`);
   });
   page.on('response', response => {
-    if (response.status() < 400 || (seen.unknownId && response.status() === 404)) return;
-    note(`http ${response.status()} ${response.url().slice(0, 100)}`);
+    const status = response.status();
+    if (status < 400 || (seen.unknownId && status === 404)) return;
+    if (status === 403 && DRAFTS.test(response.url())) return;
+    note(`http ${status} ${response.url().slice(0, 100)}`);
   });
   return seen;
 };
