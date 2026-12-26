@@ -34,7 +34,10 @@ const rememberInTab = entries => {
 const listen = (page, troubles) => {
   const note = text => LEAVING.test(text) || troubles.push(text.slice(0, 300));
   page.on('console', message => {
-    if (message.type() === 'error' && !LEFT_OUT.test(message.location().url)) note(message.text());
+    const { url, lineNumber } = message.location();
+    if (message.type() !== 'error' || LEFT_OUT.test(url)) return;
+    const text = message.text();
+    note(text.startsWith('JSHandle@') ? `${text} from ${url}:${lineNumber}` : text);
   });
   page.on('pageerror', error => note(error.message));
   page.on('response', response => {
