@@ -1,7 +1,5 @@
 import { loadUnvisited, onUnvisitedChange, showUnvisited, unvisited } from './unvisited.js';
-import { createButton, createElement } from '../core/helpers.js';
-
-export const placeCount = count => `${count} ${count === 1 ? 'sted' : 'steder'}`;
+import { createButton, createElement, formatPlaceCount } from '../core/helpers.js';
 
 export const createUnvisitedSwitch = onChoose => {
   const choice = createButton('hop-valg hop-skift'),
@@ -15,7 +13,7 @@ export const createUnvisitedSwitch = onChoose => {
   const update = () => {
     choice.setAttribute('aria-checked', String(unvisited.on));
     if (unvisited.places.length)
-      note.textContent = `${placeCount(unvisited.places.length)} uden BMO-score`;
+      note.textContent = `${formatPlaceCount(unvisited.places.length)} uden BMO-score`;
   };
   choice.addEventListener('click', e => {
     const isOn = !unvisited.on;

@@ -1,4 +1,4 @@
-import { svgElement } from './dom.js';
+import { makeSvg } from '../assets/js/core/elements.js';
 import { decimalYear } from './stats.js';
 import { kr, periodName, whole } from './format.js';
 import { ENOUGH_VISITS } from './facts.js';
@@ -101,14 +101,14 @@ const drawGrid = (svg, data, { width, height, margin, low, high, x, y }) => {
   const step = high - low > 60 ? 20 : 10;
   for (let value = low; value <= high; value += step)
     svg.append(
-      svgElement('line', {
+      makeSvg('line', {
         x1: margin.l,
         x2: width - margin.r,
         y1: y(value),
         y2: y(value),
         class: value === 100 ? 'gitter nul' : 'gitter',
       }),
-      svgElement(
+      makeSvg(
         'text',
         { x: margin.l - 6, y: y(value) + 4, 'text-anchor': 'end', class: 'akse' },
         String(value),
@@ -116,14 +116,14 @@ const drawGrid = (svg, data, { width, height, margin, low, high, x, y }) => {
     );
   for (let year = data.baseYear; year <= data.lastYear; year++)
     svg.append(
-      svgElement('line', {
+      makeSvg('line', {
         x1: x(year),
         x2: x(year),
         y1: margin.t,
         y2: height - margin.b,
         class: 'gitter',
       }),
-      svgElement(
+      makeSvg(
         'text',
         {
           x: x(year + 0.5),
@@ -144,7 +144,7 @@ const drawBand = (svg, points, { path }) => {
     .reverse()
     .map(point => [point.x, point.band ? point.band.lower : point.value]);
   svg.append(
-    svgElement('path', {
+    makeSvg('path', {
       d: `${path(upper)}${path(lower).replace('M', 'L')}Z`,
       class: 'baand',
     }),
@@ -155,7 +155,7 @@ const drawBun = (svg, data, { x, y }) => {
   data.index.slice(1).forEach((point, i) => {
     const before = data.index[i];
     svg.append(
-      svgElement('line', {
+      makeSvg('line', {
         x1: x(before.x),
         y1: y(before.value),
         x2: x(point.x),
@@ -165,12 +165,10 @@ const drawBun = (svg, data, { x, y }) => {
     );
   });
   for (const median of data.medians)
-    svg.append(
-      svgElement('circle', { cx: x(median.x), cy: y(median.value), r: 4, class: 'aabent' }),
-    );
+    svg.append(makeSvg('circle', { cx: x(median.x), cy: y(median.value), r: 4, class: 'aabent' }));
   for (const point of data.index)
     svg.append(
-      svgElement('circle', {
+      makeSvg('circle', {
         cx: x(point.x),
         cy: y(point.value),
         r: 5,
@@ -185,13 +183,13 @@ const drawNames = (svg, data, { width, margin, x, y }) => {
     .map(line => ({ name: line.name, y: y(line.points.at(-1)[1]) }))
     .sort((a, b) => a.y - b.y);
   svg.append(
-    svgElement(
+    makeSvg(
       'text',
       { x: x(last.x), y: y(last.value) - 12, 'text-anchor': 'end', class: 'lbl' },
       'Bollen',
     ),
     ...ends.map((end, i) =>
-      svgElement(
+      makeSvg(
         'text',
         {
           x: width - margin.r,
@@ -208,7 +206,7 @@ const drawNames = (svg, data, { width, margin, x, y }) => {
 const bandText = band => `95\u00a0%: ${whole(band.lower)} til ${whole(band.upper)}`;
 
 const hitsFor = (data, { x, y }, real) => {
-  const hits = svgElement('g');
+  const hits = makeSvg('g');
   for (const point of data.index)
     addHit(hits, x(point.x), y(point.value), {
       label: `${periodName(point.years)}: indeks ${whole(point.value)}${point.band ? `, ${bandText(point.band)}` : ''}, ${point.n} besøg`,
@@ -234,7 +232,7 @@ const hitsFor = (data, { x, y }, real) => {
 
 export const drawIndexChart = (box, data, { real }) => {
   const chart = layout(data, Math.max(288, box.clientWidth));
-  const svg = svgElement('svg', {
+  const svg = makeSvg('svg', {
     viewBox: `0 0 ${chart.width} ${chart.height}`,
     role: 'img',
     'aria-label': `Bolleindekset ${real ? 'realt' : 'nominelt'}, ${data.baseYear} = 100, med 95\u00a0% sikkerhed`,
@@ -242,7 +240,7 @@ export const drawIndexChart = (box, data, { real }) => {
   drawGrid(svg, data, chart);
   drawBand(svg, data.index, chart);
   for (const line of data.references)
-    svg.append(svgElement('path', { d: chart.path(line.points), class: `ref ref-${line.key}` }));
+    svg.append(makeSvg('path', { d: chart.path(line.points), class: `ref ref-${line.key}` }));
   drawBun(svg, data, chart);
   drawNames(svg, data, chart);
   svg.append(hitsFor(data, chart, real));

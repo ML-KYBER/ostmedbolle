@@ -37,13 +37,14 @@ import { sunnySlugs } from '../sun/door-sun.js';
 import { sunAt } from '../sun/sun.js';
 import { actions, state } from '../core/state.js';
 import {
-  SEARCH_ICON,
   createButton,
   createElement,
   createIcon,
   formatLongDistance,
+  formatPlaceCount,
   formatScore,
   normalizeSearchText,
+  SEARCH_ICON,
 } from '../core/helpers.js';
 
 const activeFilters = new Set();
@@ -84,7 +85,7 @@ const resultCountText = (searching, count) => {
   if (!count && activeFilters.has(IN_SUN) && sunAt(shownTime()).altitude < 0)
     return 'Solen er gået ned';
   if (!count) return 'Ingen steder fundet';
-  return `${count} ${count === 1 ? 'sted' : 'steder'}`;
+  return formatPlaceCount(count);
 };
 
 const addUnvisitedRows = async () => {

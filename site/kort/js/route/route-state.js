@@ -1,12 +1,12 @@
+import { storage } from '../../../assets/js/core/storage.js';
 import { PLACE_SLUGS } from '../places/places.js';
 import { state } from '../core/state.js';
-import { readStored, writeStored } from '../core/helpers.js';
 import { STAY_CHOICES } from './route-plan.js';
 
 const STORED_KEY = 'bmo-rute';
 const AREA = { south: 55.6, west: 12.45, north: 55.74, east: 12.68 };
 
-const stored = readStored(STORED_KEY) ?? {};
+const stored = storage.read(STORED_KEY) ?? {};
 
 export const route = {
   stops: (Array.isArray(stored.stops) ? stored.stops : []).filter(slug =>
@@ -47,7 +47,7 @@ export const isOnRoute = index => index >= 0 && route.stops.includes(PLACE_SLUGS
 
 export const saveRoute = () => {
   const { start, end, stay, manual } = route.settings;
-  writeStored(STORED_KEY, { stops: route.stops, start, end, stay, manual });
+  storage.write(STORED_KEY, { stops: route.stops, start, end, stay, manual });
 };
 
 export const routeHash = () => (route.stops.length ? `#rute/${route.stops.join('+')}` : '#rute');

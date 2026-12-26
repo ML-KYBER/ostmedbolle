@@ -1,6 +1,7 @@
 import { CHEESES } from '../bag/bake/options.js';
 import { score } from '../bag/bake/rules.js';
 import { decodeSeed, hasSeed } from '../bag/bake/seed.js';
+import { storage } from '../assets/js/core/storage.js';
 import { CHEESE_KINDS } from './tower-data.js';
 
 const TOP_GRADE = 6;
@@ -14,19 +15,8 @@ const CHEESE_KIND_OF = {
 
 const share = grade => Math.min(1, Math.max(0, grade / TOP_GRADE));
 
-const stored = key => {
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw === null) return null;
-    try {
-      return JSON.parse(raw);
-    } catch {
-      return raw;
-    }
-  } catch {
-    return null;
-  }
-};
+/** The bun of the bakery is kept as a bare word, everything else as JSON. */
+const stored = key => storage.read(key) ?? storage.get(key);
 
 const guestFrom = value => {
   const seed = typeof value === 'string' ? value : value?.seed;

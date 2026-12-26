@@ -1,4 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { makeCanvas } from '../../assets/js/core/pictures.js';
 import { createPlaces } from '../niches/niche-places.js';
 import { INSIDE } from './camera.js';
 import { createGuest } from './guest-plinth.js';
@@ -136,7 +137,6 @@ export const createTowerScene = (canvas, tower, layout, { night = false, still =
 
   const capture = (width, height) => {
     const kept = { progress: state.progress, ratio: renderer.getPixelRatio() };
-    const picture = document.createElement('canvas');
     renderer.setPixelRatio(1);
     rig.setZoom(0);
     setSize(width, height);
@@ -144,9 +144,8 @@ export const createTowerScene = (canvas, tower, layout, { night = false, still =
     state.progress = layout.topSlot;
     place();
     renderer.render(scene, camera);
-    picture.width = width;
-    picture.height = height;
-    picture.getContext('2d').drawImage(canvas, 0, 0);
+    const [picture, pen] = makeCanvas(width, height);
+    pen.drawImage(canvas, 0, 0);
     walkerAnchor.visible = true;
     renderer.setPixelRatio(kept.ratio);
     state.progress = kept.progress;

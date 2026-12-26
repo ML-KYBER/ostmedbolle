@@ -1,4 +1,5 @@
 import { ASSET_VERSION } from '../core/config.js';
+import { loadImage, makeCanvas, svgAddress } from '../core/pictures.js';
 import { camera, screenX, screenY } from './camera.js';
 
 const SPRITE = `assets/heist.svg?v=${ASSET_VERSION}`;
@@ -39,32 +40,23 @@ const symbol = (text, id, [w, h], width) => {
   if (!found) throw new Error(id);
   const height = Math.round((width * h) / w);
   return {
-    url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+    address: svgAddress(
       `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${w} ${h}">${found[1]}</svg>`,
-    )}`,
+    ),
     width,
     height,
   };
 };
 
-const raster = ({ url, width, height }) =>
-  new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      canvas.getContext('2d').drawImage(image, 0, 0, width, height);
-      resolve(canvas);
-    };
-    image.onerror = reject;
-    image.src = url;
-  });
+const raster = async ({ address, width, height }) => {
+  const image = await loadImage(address);
+  const [canvas, pen] = makeCanvas(width, height);
+  pen.drawImage(image, 0, 0, width, height);
+  return canvas;
+};
 
 const glowOf = () => {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 64;
-  const ctx = canvas.getContext('2d');
+  const [canvas, ctx] = makeCanvas(64, 64);
   const light = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
   light.addColorStop(0, 'rgba(140, 200, 255, 0.95)');
   light.addColorStop(0.35, 'rgba(77, 168, 255, 0.45)');

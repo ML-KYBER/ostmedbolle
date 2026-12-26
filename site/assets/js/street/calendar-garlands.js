@@ -1,4 +1,5 @@
-import { COLORS, drawing, line, make, place, tint } from './calendar-draw.js';
+import { addSvg } from '../core/elements.js';
+import { COLORS, drawing, line, place, tint } from './calendar-draw.js';
 import { clearOfDoors, crosses, meets } from './calendar-measures.js';
 
 const sagOf = (measures, from, wide) => {
@@ -22,11 +23,14 @@ export const mast = (street, measures, lamp) => {
   const height = measures.house * 0.27;
   const svg = drawing(street, 'kal-stang', 12, 100);
   line(svg, 'M6,100L6,6', { 'stroke-width': 3, 'stroke-linecap': 'round' });
-  make(
-    'circle',
-    { cx: 6, cy: 5, r: 4, fill: COLORS[1], stroke: 'var(--blaek)', 'stroke-width': 2 },
-    svg,
-  );
+  addSvg(svg, 'circle', {
+    cx: 6,
+    cy: 5,
+    r: 4,
+    fill: COLORS[1],
+    stroke: 'var(--blaek)',
+    'stroke-width': 2,
+  });
   place(svg, [lamp.x - 6, lamp.top - height + 4, 12, height + 4]);
   return { x: lamp.x, y: lamp.top - height + 5 };
 };
@@ -71,16 +75,12 @@ export const flags = (art, measures, { svg, from, wide, sag, at }) => {
       meets(measures.blocks, left, top, from.x + x + size / 2, top + size * 1.33)
     )
       continue;
-    const flag = make(
-      'use',
-      {
-        href: `${art}#wimpel`,
-        width: size,
-        height: size * 1.33,
-        transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(-slope).toFixed(1)}) translate(${(-size / 2).toFixed(1)} 0)`,
-      },
-      svg,
-    );
+    const flag = addSvg(svg, 'use', {
+      href: `${art}#wimpel`,
+      width: size,
+      height: size * 1.33,
+      transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(-slope).toFixed(1)}) translate(${(-size / 2).toFixed(1)} 0)`,
+    });
     tint(flag, COLORS[i % 4]);
   }
 };
@@ -97,15 +97,11 @@ export const buns = (art, measures, { svg, from, wide, at }) => {
       meets(measures.blocks, middle - size / 2, top, middle + size / 2, top + size * 0.85)
     )
       continue;
-    make(
-      'use',
-      {
-        href: `${art}#fastelavnsbolle`,
-        width: size,
-        height: size * 0.85,
-        transform: `translate(${(x - size / 2).toFixed(1)} ${(y + 2).toFixed(1)})`,
-      },
-      svg,
-    );
+    addSvg(svg, 'use', {
+      href: `${art}#fastelavnsbolle`,
+      width: size,
+      height: size * 0.85,
+      transform: `translate(${(x - size / 2).toFixed(1)} ${(y + 2).toFixed(1)})`,
+    });
   }
 };

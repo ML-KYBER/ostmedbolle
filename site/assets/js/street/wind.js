@@ -1,10 +1,11 @@
+import { randomBetween } from '../core/utils.js';
+
 const EVERY = [11, 19];
 const FIRST = [5, 9];
 const SWEEP_MS = 1500;
 const QUICK = 1.7;
 const QUICK_MS = 1900;
 const WINDY = /#tp-[a-z]+-(flag|banner|fane|kringle|roeg)/;
-const between = ([low, high]) => (low + Math.random() * (high - low)) * 1000;
 const turn = (...steps) =>
   steps.map((deg, i) => ({
     transform: `rotate(${deg}deg)`,
@@ -87,14 +88,14 @@ export function setupWind(world) {
     if (!world.live()) return;
     if (!world.quiet() || world.walking()) return arm(2000);
     gust();
-    arm(between(EVERY));
+    arm(randomBetween(...EVERY) * 1000);
   };
 
-  world.onLive(on => (on ? arm(between(FIRST)) : (clearTimeout(timer), still())));
+  world.onLive(on => (on ? arm(randomBetween(...FIRST) * 1000) : (clearTimeout(timer), still())));
   world.onResize(() => (reeds = null));
   world.onStep(prune);
   world.onDoor(still);
-  arm(between(FIRST));
+  arm(randomBetween(...FIRST) * 1000);
 
   return {
     vind: {

@@ -1,3 +1,4 @@
+import { storage } from '../../../assets/js/core/storage.js';
 import { steder } from '../places/place-data.js';
 import { createReturnButton, replaceSheetContent, sheetContent } from '../core/panel.js';
 import {
@@ -18,14 +19,13 @@ import {
   createElement,
   createIcon,
   createPrivacyNote,
+  formatPlaceCount,
   formatVoteCount,
   launchConfetti,
   monthName,
   nextMonthName,
   normalizeSearchText,
-  readStored,
   reducedMotion,
-  writeStored,
 } from '../core/helpers.js';
 
 const CLOSING_DAY = new Intl.DateTimeFormat('da-DK', {
@@ -195,10 +195,7 @@ const matchingCandidates = words =>
         a.name.localeCompare(b.name, 'da'),
     );
 
-const matchCountText = count => {
-  if (!count) return 'Ingen steder passer';
-  return `${count} ${count === 1 ? 'sted' : 'steder'}`;
-};
+const matchCountText = count => (count ? formatPlaceCount(count) : 'Ingen steder passer');
 
 const searchBlock = () => {
   const box = createElement('div', 'stem-soeg'),
@@ -241,8 +238,8 @@ export const updateClock = () => {
 };
 
 const celebrate = origin => {
-  if (readStored('bmo-stem-fest') === vote.data.runde) return;
-  writeStored('bmo-stem-fest', vote.data.runde);
+  if (storage.read('bmo-stem-fest') === vote.data.runde) return;
+  storage.write('bmo-stem-fest', vote.data.runde);
   requestAnimationFrame(() => launchConfetti(origin));
 };
 

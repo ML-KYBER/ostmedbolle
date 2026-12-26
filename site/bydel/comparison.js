@@ -1,4 +1,4 @@
-import { createElement, createSvg } from './dom.js';
+import { make, makeSvg } from '../assets/js/core/elements.js';
 import { formatKr, formatKurs } from './format.js';
 
 export const METRICS = [
@@ -14,10 +14,10 @@ const SIDES = ['a', 'b'];
 const textOf = (metric, value) => (value == null ? 'Ingen' : metric.text(value));
 
 const createBar = (percent, side) => {
-  const bar = createSvg('svg', { class: 'stang', 'aria-hidden': 'true', height: '16' });
+  const bar = makeSvg('svg', { class: 'stang', 'aria-hidden': 'true', height: '16' });
   bar.append(
-    createSvg('rect', { class: 'spor', width: '100%', height: '16', rx: '8' }),
-    createSvg('rect', {
+    makeSvg('rect', { class: 'spor', width: '100%', height: '16', rx: '8' }),
+    makeSvg('rect', {
       class: `fyld fyld-${side}`,
       x: '1',
       y: '1',
@@ -30,10 +30,10 @@ const createBar = (percent, side) => {
 };
 
 const createLegend = rows => {
-  const legend = createElement('p', 'forklaring');
+  const legend = make('p', 'forklaring');
   rows.forEach((row, index) => {
-    const key = createElement('span', 'nogle');
-    key.append(createElement('i', `prik prik-${SIDES[index]}`), row.label);
+    const key = make('span', 'nogle');
+    key.append(make('i', `prik prik-${SIDES[index]}`), row.label);
     legend.append(key);
   });
   return legend;
@@ -48,17 +48,17 @@ const isAhead = (metric, value, [left, right]) => {
 const createFigure = (metric, rows) => {
   const values = rows.map(row => metric.value(row));
   const top = Math.max(values[0] ?? 0, values[1] ?? 0) || 1;
-  const figure = createElement('figure', 'maaling');
+  const figure = make('figure', 'maaling');
   const caption = metric.better === -1 ? `${metric.label} (lavest er bedst)` : metric.label;
-  figure.append(createElement('figcaption', null, caption));
+  figure.append(make('figcaption', null, caption));
   rows.forEach((row, index) => {
     const value = values[index];
-    const line = createElement('div', 'linje');
-    line.append(createElement('span', 'linje-navn', row.label));
+    const line = make('div', 'linje');
+    line.append(make('span', 'linje-navn', row.label));
     line.append(createBar(value == null ? 0 : (100 * value) / top, SIDES[index]));
-    const number = createElement('span', 'linje-tal');
-    number.append(createElement('strong', null, textOf(metric, value)));
-    if (isAhead(metric, value, values)) number.append(' ', createElement('em', 'foran', 'foran'));
+    const number = make('span', 'linje-tal');
+    number.append(make('strong', null, textOf(metric, value)));
+    if (isAhead(metric, value, values)) number.append(' ', make('em', 'foran', 'foran'));
     line.append(number);
     figure.append(line);
   });
@@ -66,25 +66,22 @@ const createFigure = (metric, rows) => {
 };
 
 const createDetails = rows => {
-  const details = createElement('details', 'mod-tabel');
-  details.append(createElement('summary', null, 'Se tallene som tabel'));
-  const headRow = createElement('tr');
-  headRow.append(
-    createElement('th', null, ''),
-    ...rows.map(row => createElement('th', null, row.label)),
-  );
-  const head = createElement('thead');
+  const details = make('details', 'mod-tabel');
+  details.append(make('summary', null, 'Se tallene som tabel'));
+  const headRow = make('tr');
+  headRow.append(make('th', null, ''), ...rows.map(row => make('th', null, row.label)));
+  const head = make('thead');
   head.append(headRow);
-  const body = createElement('tbody');
+  const body = make('tbody');
   for (const metric of METRICS) {
-    const line = createElement('tr');
+    const line = make('tr');
     line.append(
-      createElement('th', null, metric.label),
-      ...rows.map(row => createElement('td', null, textOf(metric, metric.value(row)))),
+      make('th', null, metric.label),
+      ...rows.map(row => make('td', null, textOf(metric, metric.value(row)))),
     );
     body.append(line);
   }
-  const table = createElement('table');
+  const table = make('table');
   table.append(head, body);
   details.append(table);
   return details;

@@ -1,11 +1,5 @@
+import { make } from '../../assets/js/core/elements.js';
 import { secondsText } from './ride-record.js';
-
-const make = (tag, className, text) => {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-};
 
 export const createResult = ({ onAgain, onUp, onShare }) => {
   const box = document.getElementById('resultat');

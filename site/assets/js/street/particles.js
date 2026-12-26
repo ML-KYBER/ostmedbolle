@@ -1,21 +1,13 @@
+import { makeSymbol } from '../core/elements.js';
 import { pickRandom, randomBetween } from '../core/utils.js';
 
-const SVG = 'http://www.w3.org/2000/svg';
 const BUNS = [1, 2, 3, 4, 5, 6];
 
 export function setupParticles({ layer, frame, calm, sprite }) {
   const pieces = new Set();
 
-  const cheeseSlice = size => {
-    const svg = document.createElementNS(SVG, 'svg');
-    const use = document.createElementNS(SVG, 'use');
-    svg.setAttribute('viewBox', '0 0 48 48');
-    svg.setAttribute('width', size);
-    svg.setAttribute('height', size);
-    use.setAttribute('href', `${sprite}#ostskive`);
-    svg.append(use);
-    return svg;
-  };
+  const cheeseSlice = size =>
+    makeSymbol(`${sprite}#ostskive`, { viewBox: '0 0 48 48', width: size, height: size });
   const bun = size => {
     const img = document.createElement('img');
     img.src = `assets/bun-${pickRandom(BUNS)}.svg`;

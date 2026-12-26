@@ -1,6 +1,5 @@
+import { lehmerRandom } from '../../../assets/js/core/random.js';
 import { createCanvas } from './canvas.js';
-
-const seededRandom = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 const drawWrapped = (size, draw) => {
   for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) draw(dx, dy);
@@ -9,7 +8,7 @@ const drawWrapped = (size, draw) => {
 export const drawPaperTexture = night => {
   const size = 256,
     [canvas, ctx] = createCanvas(size, size),
-    random = seededRandom(7);
+    random = lehmerRandom(7);
   const ink = night ? '237,239,250' : '107,90,76';
   for (let i = 0; i < 7; i++) {
     const x = random() * size,
@@ -62,7 +61,7 @@ export const drawPaperTexture = night => {
 export const drawHatchTexture = night => {
   const size = 48,
     [canvas, ctx] = createCanvas(size, size),
-    random = seededRandom(11);
+    random = lehmerRandom(11);
   const ink = night ? '157,186,136' : '104,136,64';
   ctx.lineCap = 'round';
   for (let offset = 0; offset < size; offset += 6) {

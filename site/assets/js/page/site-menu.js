@@ -1,4 +1,5 @@
 import { giveFocus } from '../core/quiet-focus.js';
+import { make } from '../core/elements.js';
 
 const ENTRIES = [
   ['Forsiden', '/'],
@@ -14,31 +15,24 @@ const ENTRIES = [
   ['Bollehoroskopet', '/horoskop/'],
 ];
 
-const create = (tag, className, text) => {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text) element.textContent = text;
-  return element;
-};
-
 const isCurrent = href =>
   href === '/' ? location.pathname === '/' : location.pathname.startsWith(href);
 
 const buildCard = () => {
-  const card = create('nav', 'sm-kort');
+  const card = make('nav', 'sm-kort');
   card.id = 'sidemenu';
   card.hidden = true;
   card.setAttribute('aria-label', 'Sider på Bolle med Ost');
-  const list = create('ul', 'sm-liste');
+  const list = make('ul', 'sm-liste');
   for (const [label, href] of ENTRIES) {
-    const item = create('li');
+    const item = make('li');
     if (isCurrent(href)) {
-      const here = create('span', 'sm-punkt sm-her', label);
+      const here = make('span', 'sm-punkt sm-her', label);
       here.setAttribute('aria-current', 'page');
-      here.append(create('small', null, 'Her'));
+      here.append(make('small', null, 'Her'));
       item.append(here);
     } else {
-      const link = create('a', 'sm-punkt', label);
+      const link = make('a', 'sm-punkt', label);
       link.href = href;
       item.append(link);
     }

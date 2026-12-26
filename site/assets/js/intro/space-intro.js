@@ -1,5 +1,6 @@
 import { footer, hero, query, root, themeMeta } from '../core/dom.js';
 import { ASSET_VERSION, reducedMotion } from '../core/config.js';
+import { makeCanvas } from '../core/pictures.js';
 import { state } from '../core/state.js';
 import { sound } from '../core/sound.js';
 import { hideHdr, initHdr, playHdrBoom } from './space-hdr.js';
@@ -167,9 +168,7 @@ const prepareInkMark = () => {
   inkStarted = true;
   const img = new Image();
   img.onload = () => {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 640;
-    const inkCtx = canvas.getContext('2d');
+    const [canvas, inkCtx] = makeCanvas(640, 640);
     inkCtx.drawImage(img, 0, 0, 640, 640);
     const imageData = inkCtx.getImageData(0, 0, 640, 640),
       pixels = imageData.data;

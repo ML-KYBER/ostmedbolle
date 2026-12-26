@@ -1,11 +1,11 @@
-import { createElement, createSvg } from './dom.js';
+import { make, makeSvg } from '../assets/js/core/elements.js';
 import { formatPrice, formatScore } from './format.js';
 
 const createBar = percent => {
-  const bar = createSvg('svg', { class: 'sektor-bjaelke', 'aria-hidden': 'true', height: '14' });
+  const bar = makeSvg('svg', { class: 'sektor-bjaelke', 'aria-hidden': 'true', height: '14' });
   bar.append(
-    createSvg('rect', { class: 'spor', x: '0', y: '0', width: '100%', height: '14', rx: '7' }),
-    createSvg('rect', {
+    makeSvg('rect', { class: 'spor', x: '0', y: '0', width: '100%', height: '14', rx: '7' }),
+    makeSvg('rect', {
       class: 'fyld',
       x: '1',
       y: '1',
@@ -18,13 +18,13 @@ const createBar = percent => {
 };
 
 const createCard = (sector, maxMedian) => {
-  const card = createElement('li', 'sektor-kort');
-  card.append(createElement('h3', null, sector.by));
+  const card = make('li', 'sektor-kort');
+  card.append(make('h3', null, sector.by));
   const addFacts = rows => {
-    const facts = createElement('dl', 'sektor-tal');
+    const facts = make('dl', 'sektor-tal');
     for (const [label, value] of rows) {
-      const group = createElement('div');
-      group.append(createElement('dt', null, label), createElement('dd', null, value));
+      const group = make('div');
+      group.append(make('dt', null, label), make('dd', null, value));
       facts.append(group);
     }
     return facts;

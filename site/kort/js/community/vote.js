@@ -1,3 +1,4 @@
+import { storage } from '../../../assets/js/core/storage.js';
 import {
   createBackButton,
   deselectPlace,
@@ -49,7 +50,6 @@ import {
   monthName,
   nextMonthName,
   shareOrCopy,
-  writeStored,
 } from '../core/helpers.js';
 
 const ERROR_MESSAGES = {
@@ -88,7 +88,7 @@ const castVote = async (candidate, button, status) => {
       VOTE_API,
     );
     setVoteData(result);
-    writeStored('bmo-stem', { runde: result.runde, sted: result.din });
+    storage.write('bmo-stem', { runde: result.runde, sted: result.din });
     if (state.view === 'kandidat' && vote.activeSlug === candidate.slug) {
       renderCandidate(candidate, false, `Tak! Din stemme på ${candidate.name} er talt med.`);
       if (voteElements.count) launchConfetti(voteElements.count);
@@ -203,7 +203,7 @@ export const withdrawVote = async (button, status) => {
   button.disabled = true;
   try {
     setVoteData(await postJson({ action: 'fortryd', enhed: browserId() }, VOTE_API));
-    writeStored('bmo-stem', null);
+    storage.write('bmo-stem', null);
     if (state.view === 'kandidat' && vote.candidatesBySlug.get(vote.activeSlug))
       renderCandidate(
         vote.candidatesBySlug.get(vote.activeSlug),

@@ -1,4 +1,4 @@
-import { storage } from '../core/utils.js';
+import { storage } from '../core/storage.js';
 
 export const BET_GAMES = ['fang', 'slange', 'ost', 'vende', 'brud'];
 
@@ -24,18 +24,14 @@ export const START_STAKE = 5;
 const key = id => `bmo-${id}-seneste`;
 
 function recentScores(id) {
-  try {
-    const list = JSON.parse(storage.get(key(id)));
-    if (!Array.isArray(list)) return [];
-    return list.filter(score => Number.isInteger(score) && score >= 0).slice(-HISTORY_SIZE);
-  } catch (error) {
-    return [];
-  }
+  const list = storage.read(key(id));
+  if (!Array.isArray(list)) return [];
+  return list.filter(score => Number.isInteger(score) && score >= 0).slice(-HISTORY_SIZE);
 }
 
 export function rememberScore(id, score) {
   if (!Number.isInteger(score) || score < 0) return;
-  storage.set(key(id), JSON.stringify([...recentScores(id), score].slice(-HISTORY_SIZE)));
+  storage.write(key(id), [...recentScores(id), score].slice(-HISTORY_SIZE));
 }
 
 export function targetsFor(id, scores = recentScores(id)) {

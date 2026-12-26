@@ -1,5 +1,6 @@
+import { storage } from '../core/storage.js';
 import { currentStop } from './street.js';
-import { storage } from '../core/utils.js';
+import { make } from '../core/elements.js';
 import { obstacleBoxes, clash } from './obstacles.js';
 
 const KEY = 'bmo-by-vink';
@@ -10,19 +11,8 @@ const ORDER = ['hop', 'gaa', 'ind'];
 const FOCUSED = 'a, button, summary, input, textarea, select';
 
 const read = () => {
-  try {
-    const value = JSON.parse(storage.get(KEY));
-    return value && typeof value === 'object' ? value : {};
-  } catch (error) {
-    return {};
-  }
-};
-
-const make = (tag, className, text) => {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
+  const value = storage.read(KEY);
+  return value && typeof value === 'object' ? value : {};
 };
 
 const cap = (text, className = 'tast') => make('kbd', className, text);
@@ -150,7 +140,7 @@ export function setupHints({ section, walker, busy, coarse, calm }) {
     if (done[name]) return;
     moved = performance.now();
     done[name] = 1;
-    storage.set(KEY, JSON.stringify(done));
+    storage.write(KEY, done);
     if (showing === name) hide();
     if (!wanted().length) dispose();
   };

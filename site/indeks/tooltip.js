@@ -1,4 +1,5 @@
-import { byId, element, fill, svgElement } from './dom.js';
+import { make, makeSvg } from '../assets/js/core/elements.js';
+import { byId, fill } from './dom.js';
 
 const tip = byId('tip');
 let pinned = null;
@@ -11,7 +12,7 @@ const showTip = (at, title, lines) => {
   fill(
     tip,
     ['b', title],
-    ...lines.flatMap(line => [element('br'), document.createTextNode(line)]).slice(1),
+    ...lines.flatMap(line => [make('br'), document.createTextNode(line)]).slice(1),
   );
   tip.hidden = false;
   const box = tip.getBoundingClientRect();
@@ -20,7 +21,7 @@ const showTip = (at, title, lines) => {
 };
 
 export const addHit = (group, x, y, { label, title, lines, radius = 10 }) => {
-  const target = svgElement('circle', {
+  const target = makeSvg('circle', {
     cx: x,
     cy: y,
     r: radius,

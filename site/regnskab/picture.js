@@ -1,4 +1,4 @@
-import { createElement } from './elements.js';
+import { lettersReady, loadImage, makeCanvas, pngOf } from '../assets/js/core/pictures.js';
 import { summaryRows } from './summary.js';
 
 const WIDTH = 1080;
@@ -8,19 +8,8 @@ const PAPER = '#FFF9EE';
 const ROW_HEIGHT = 140;
 const COLUMN_WIDTH = 420;
 
-const loadImage = source =>
-  new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = source;
-  });
-
 const loadParts = async () => {
-  await Promise.all([
-    document.fonts.load('400 120px "Caveat Brush"'),
-    document.fonts.load('700 40px "DM Sans"'),
-  ]);
+  await lettersReady();
   return Promise.all(
     ['../assets/bmo-logo.webp', '../assets/bun-1.svg', '../assets/bun-4.svg'].map(loadImage),
   );
@@ -112,10 +101,7 @@ const drawCard = (context, lines) => {
 };
 
 const drawPicture = (facts, [logo, firstBun, secondBun]) => {
-  const canvas = createElement('canvas');
-  const context = canvas.getContext('2d');
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
+  const [canvas, context] = makeCanvas(WIDTH, HEIGHT);
   context.fillStyle = '#FF632C';
   context.fillRect(0, 0, WIDTH, HEIGHT);
   drawBun(context, firstBun, 900, 190, 360, -0.2);
@@ -129,7 +115,4 @@ const drawPicture = (facts, [logo, firstBun, secondBun]) => {
   return canvas;
 };
 
-export const makePicture = async facts => {
-  const canvas = drawPicture(facts, await loadParts());
-  return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-};
+export const makePicture = async facts => pngOf(drawPicture(facts, await loadParts()));

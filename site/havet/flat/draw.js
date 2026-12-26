@@ -1,8 +1,9 @@
+import { makeCanvas } from '../../assets/js/core/pictures.js';
+
 export const INK = '#2b1d14';
 export const TAU = Math.PI * 2;
 export const HAND = "'Caveat Brush', 'DM Sans', cursive";
 
-export const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 export const mix = (a, b, t) => a + (b - a) * t;
 export const ease = t => t * t * (3 - 2 * t);
 export const near = (current, target, rate, dt) =>
@@ -83,10 +84,10 @@ export const smooth = ctx => {
 };
 
 export const bake = (width, height, scale, draw) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.ceil(width * scale));
-  canvas.height = Math.max(1, Math.ceil(height * scale));
-  const ctx = canvas.getContext('2d');
+  const [canvas, ctx] = makeCanvas(
+    Math.max(1, Math.ceil(width * scale)),
+    Math.max(1, Math.ceil(height * scale)),
+  );
   ctx.scale(scale, scale);
   smooth(ctx);
   draw(ctx);

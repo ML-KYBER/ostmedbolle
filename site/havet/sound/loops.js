@@ -1,4 +1,4 @@
-import { between } from './kit.js';
+import { randomBetween } from '../../assets/js/core/utils.js';
 
 const SECONDS = 4;
 const TAU = Math.PI * 2;
@@ -44,10 +44,10 @@ const LOOPS = {
     paint: (data, rate) => {
       bed(data, rate, 1, 0.55, 5, 0.3);
       for (let i = 0; i < 26; i++) {
-        const pitch = between(280, 700);
+        const pitch = randomBetween(280, 700);
         blip(data, rate, {
-          at: between(0, SECONDS),
-          length: between(0.03, 0.08),
+          at: randomBetween(0, SECONDS),
+          length: randomBetween(0.03, 0.08),
           from: pitch,
           to: pitch * 1.7,
           level: 0.09,
@@ -71,13 +71,13 @@ const LOOPS = {
     paint: (data, rate) => {
       bed(data, rate, 0.35, 0.2, 7, 0.8);
       for (let i = 0; i < 520; i++) {
-        const pitch = between(1800, 4800);
+        const pitch = randomBetween(1800, 4800);
         blip(data, rate, {
-          at: between(0, SECONDS),
-          length: between(0.004, 0.012),
+          at: randomBetween(0, SECONDS),
+          length: randomBetween(0.004, 0.012),
           from: pitch,
           to: pitch * 0.8,
-          level: between(0.1, 0.45),
+          level: randomBetween(0.1, 0.45),
         });
       }
     },
@@ -121,12 +121,12 @@ const LOOPS = {
     paint: (data, rate) => {
       bed(data, rate, 0.35, 0.6, 12, 0.2);
       for (let i = 0; i < 70; i++) {
-        const pitch = between(130, 340);
+        const pitch = randomBetween(130, 340);
         blip(data, rate, {
-          at: between(0, SECONDS),
-          length: between(0.04, 0.09),
+          at: randomBetween(0, SECONDS),
+          length: randomBetween(0.04, 0.09),
           from: pitch,
-          to: pitch * between(1.6, 2.4),
+          to: pitch * randomBetween(1.6, 2.4),
           level: 0.25,
         });
       }

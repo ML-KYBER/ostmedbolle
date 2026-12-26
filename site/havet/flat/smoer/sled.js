@@ -1,4 +1,5 @@
-import { INK, at, clamp, dot, mix, paint } from '../draw.js';
+import { clamp } from '../../../assets/js/core/utils.js';
+import { INK, at, dot, mix, paint } from '../draw.js';
 
 const SIZE = 1.24;
 

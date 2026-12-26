@@ -3,7 +3,8 @@ import { PLACES, placeOf } from '../game/places.js';
 import { isFound, isTold, sea, tell } from '../game/state.js';
 import { openCard } from './card.js';
 import { PAPER, paper, pencilRing, spot } from './chart-paper.js';
-import { button, calm, drawing, el, svg } from './dom.js';
+import { makeSvg } from '../../assets/js/core/elements.js';
+import { button, calm, drawing, el } from './dom.js';
 
 const stateOf = id => {
   if (isFound(id)) return 'fundet';
@@ -116,7 +117,7 @@ export function openChart({ boat = null, goal = null, canCarry = false, onCourse
     className: 'blad-kort',
     build: (body, close) => {
       const sheet = paper(),
-        route = svg('path', { class: 'kort-rute' }),
+        route = makeSvg('path', { class: 'kort-rute' }),
         map = el('div', { class: 'kort-flade' }),
         choice = el('div', { class: 'kort-valg', 'aria-live': 'polite', hidden: true }),
         buttons = new Map();
@@ -156,7 +157,9 @@ export function openChart({ boat = null, goal = null, canCarry = false, onCourse
       const marker = boatMarker(boat);
       if (goal?.x !== undefined && goal?.x !== null) {
         const point = spot(goal);
-        sheet.append(svg('circle', { cx: point.x, cy: point.y - 4, r: 48, class: 'kort-maal' }));
+        sheet.append(
+          makeSvg('circle', { cx: point.x, cy: point.y - 4, r: 48, class: 'kort-maal' }),
+        );
       }
 
       const end = el('span', { class: 'kort-slut' }, CHART.end),

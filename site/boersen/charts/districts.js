@@ -1,4 +1,5 @@
-import { addElement, createSvg } from '../dom.js';
+import { addSvg } from '../../assets/js/core/elements.js';
+import { addElement } from '../dom.js';
 import { formatNumber } from '../format.js';
 import { addTable } from './table.js';
 
@@ -10,27 +11,26 @@ const TOGGLES = [
 ];
 
 const drawRow = (svg, row, { top, length, value, first }, tooltip) => {
-  const group = createSvg('g', { class: 'kurve-mark kurve-soejle' }, svg);
-  createSvg('text', { class: 'kurve-akse kurve-navn', x: 2, y: top + 13 }, group, row.by);
+  const group = addSvg(svg, 'g', { class: 'kurve-mark kurve-soejle' });
+  addSvg(group, 'text', { class: 'kurve-akse kurve-navn', x: 2, y: top + 13 }, row.by);
   if (first)
-    createSvg(
-      'rect',
-      { class: 'kurve-skygge', x: 5, y: top + 21, width: length, height: 16, rx: 8 },
-      group,
-    );
-  createSvg(
-    'rect',
-    {
-      class: first ? 'kurve-bjaelke kurve-top' : 'kurve-bjaelke',
-      x: 2,
-      y: top + 18,
+    addSvg(group, 'rect', {
+      class: 'kurve-skygge',
+      x: 5,
+      y: top + 21,
       width: length,
       height: 16,
       rx: 8,
-    },
-    group,
-  );
-  createSvg('text', { class: 'kurve-vaerdi', x: 2 + length + 8, y: top + 31 }, group, value);
+    });
+  addSvg(group, 'rect', {
+    class: first ? 'kurve-bjaelke kurve-top' : 'kurve-bjaelke',
+    x: 2,
+    y: top + 18,
+    width: length,
+    height: 16,
+    rx: 8,
+  });
+  addSvg(group, 'text', { class: 'kurve-vaerdi', x: 2 + length + 8, y: top + 31 }, value);
   tooltip.bind(group, [
     row.by,
     `${formatNumber(row.count)} steder`,
@@ -43,7 +43,7 @@ const draw = (host, width, sectors, metric, tooltip) => {
   const most = Math.max(...rows.map(row => row[metric]));
   const barWidth = width - LABEL_ROOM - 4;
   const height = rows.length * BAR_ROW + 4;
-  const svg = createSvg('svg', { viewBox: `0 0 ${width} ${height}`, role: 'group' }, host);
+  const svg = addSvg(host, 'svg', { viewBox: `0 0 ${width} ${height}`, role: 'group' });
   svg.setAttribute(
     'aria-label',
     `Søjler: ${metric === 'count' ? 'antal steder' : 'medianpris'} pr. område`,

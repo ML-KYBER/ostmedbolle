@@ -1,4 +1,7 @@
+import * as THREE from '../../assets/three/three.module.min.js';
+import { makeCanvas } from '../../assets/js/core/pictures.js';
 import { seededRandom } from '../../assets/js/core/random.js';
+import { textureOf } from '../../assets/js/core/textures.js';
 import { DOUGHS } from '../bake/options.js';
 import { css, skinColour } from '../bun/colours.js';
 import { LAYERS } from '../stage/toon-kit.js';
@@ -29,12 +32,9 @@ const PAINT = {
   },
 };
 
-const paint = (THREE, id, seed) => {
+const paint = (id, seed) => {
   const random = seededRandom(seed);
-  const canvas = document.createElement('canvas');
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
-  const pen = canvas.getContext('2d');
+  const [canvas, pen] = makeCanvas(WIDTH, HEIGHT);
   const spec = PAINT[id];
   const raw = skinColour(0, id);
   const base = spec.base.map((value, i) => Math.round((value + raw[i]) / 2));
@@ -73,13 +73,10 @@ const paint = (THREE, id, seed) => {
     blob(78, 34, 22, 8, -0.5);
     blob(104, 50, 6, 3, -0.5);
   }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+  return textureOf(canvas);
 };
 
 export const createDoughBalls = stage => {
-  const { THREE } = stage.three;
   const kit = stage.kit;
   const group = new THREE.Group();
   const geometry = new THREE.SphereGeometry(1, 32, 20);
@@ -88,7 +85,7 @@ export const createDoughBalls = stage => {
   group.visible = false;
   kit.track(geometry);
   const balls = DOUGHS.map((dough, index) => {
-    const texture = paint(THREE, dough.id, 40 + index * 17);
+    const texture = paint(dough.id, 40 + index * 17);
     textures.push(texture);
     const holder = new THREE.Group();
     const body = kit.outline(new THREE.Mesh(geometry, kit.toon(null, { map: texture })));

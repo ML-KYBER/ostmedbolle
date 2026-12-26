@@ -1,4 +1,4 @@
-import { make, makeSvg, makeSymbol } from '../core/elements.js';
+import { make, makeSvg, makeSymbol, townSheet } from '../core/elements.js';
 import { TIERS } from './targets.js';
 
 const drawing = (path, className) => {
@@ -13,14 +13,12 @@ const makeButton = (className, text) => {
   return button;
 };
 
-export const cheeseSlice = () => {
-  const sheet = document.querySelector('.gade use')?.getAttribute('href')?.split('#')[0];
-  return makeSymbol(`${sheet || 'assets/gade.svg'}#ostskive`, {
+export const cheeseSlice = () =>
+  makeSymbol(`${townSheet()}#ostskive`, {
     viewBox: '0 0 48 48',
     class: 'sats-ost',
     'aria-hidden': 'true',
   });
-};
 
 export const addBetButton = row => {
   const button = makeButton('btn sats', 'Sats');

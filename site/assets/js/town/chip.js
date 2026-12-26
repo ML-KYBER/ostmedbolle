@@ -1,9 +1,9 @@
 import { walkTo, walkToHarbour, currentStop } from '../street/street.js';
-import { storage } from '../core/utils.js';
 import { giveFocus } from '../core/quiet-focus.js';
 import { fadeWhenScrolls } from '../core/scroll-fade.js';
 import { setupCheeseChip } from '../cheese/chip.js';
 import { setupHatGoal } from '../kiosk/hat-goal.js';
+import { storage } from '../core/storage.js';
 import { createChipParts } from './chip-parts.js';
 import { createVoice } from './chip-voice.js';
 
@@ -13,17 +13,13 @@ const OPEN_CARDS =
   'dialog:modal, #nyhed:not([hidden]), #kiosk:not([hidden]), #privat:not([hidden]), .dialogue';
 
 const readParties = () => {
-  try {
-    const value = JSON.parse(storage.get(PARTIES));
-    return value && typeof value === 'object' ? value : {};
-  } catch {
-    return {};
-  }
+  const value = storage.read(PARTIES);
+  return value && typeof value === 'object' ? value : {};
 };
 
 const saveParties = changes => {
   const next = { ...readParties(), ...changes };
-  storage.set(PARTIES, JSON.stringify(next));
+  storage.write(PARTIES, next);
   return next;
 };
 
@@ -163,7 +159,8 @@ export function setupChip({ section, particles, cheese, calm, sprite, busy }) {
   const refresh = () => {
     const seen = buildings.filter(buildingVisited).length;
     const [count, total] = cheeseNow;
-    parts.placeCount.textContent = `${seen}/${buildings.length}`;
+    const visited = `${seen}/${buildings.length}`;
+    if (parts.placeCount.textContent !== visited) parts.placeCount.textContent = visited;
     const owned = bank.shown();
     party.celebrate();
     goal.refresh(owned);

@@ -1,4 +1,5 @@
-import { reduced, sleep } from './figures.js';
+import { wait } from '../core/utils.js';
+import { reduced } from './figures.js';
 
 const root = document.documentElement;
 
@@ -13,7 +14,7 @@ async function findDialogue() {
   let box = null;
   for (let tries = 0; tries < 40 && !box; tries++) {
     box = document.querySelector('.dialogue');
-    if (!box) await sleep(50);
+    if (!box) await wait(50);
   }
   return box;
 }

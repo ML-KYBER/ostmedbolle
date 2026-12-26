@@ -2,9 +2,9 @@ import { steder } from '../places/place-data.js';
 import { clearPadding, fitPadding, map, showUserMarker } from '../map/map.js';
 import { COPENHAGEN_BOUNDS, DISTRICTS, areaOf, boundsOf } from '../places/places.js';
 import { createPopupMenu } from './popup-menu.js';
-import { createUnvisitedSwitch, placeCount } from '../places/unvisited-switch.js';
+import { createUnvisitedSwitch } from '../places/unvisited-switch.js';
 import { actions } from './state.js';
-import { createButton, createElement, query, reducedMotion } from './helpers.js';
+import { createButton, createElement, formatPlaceCount, query, reducedMotion } from './helpers.js';
 
 const SWITCH_PAUSE = 260;
 
@@ -88,7 +88,7 @@ export const setupJumpMenu = () => {
   menu.append(createElement('p', 'hop-titel', 'Hop til'));
   addNearMe();
   for (const [name, places, bounds] of DESTINATIONS) {
-    const { choice } = createChoice(name, placeCount(places.length));
+    const { choice } = createChoice(name, formatPlaceCount(places.length));
     choice.addEventListener('click', () => flyToBounds(bounds ?? boundsOf(places)));
   }
   popup = createPopupMenu(button, menu);

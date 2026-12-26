@@ -1,6 +1,6 @@
 import * as THREE from '../../assets/three/three.module.min.js';
 import { createBodies, createSelectionRing } from './bodies.js';
-import { createRing, createSky, createStars, createSun } from './sky.js';
+import { createRing, createSky, createStarSky, createSun } from './sky.js';
 import { createViewShift } from './view-shift.js';
 
 const STARS = 2600;
@@ -22,7 +22,7 @@ export const createScene = (canvas, { planets, rings }, { antialias, pixelRatio,
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1400);
   const sky = createSky();
-  const stars = createStars(STARS);
+  const stars = createStarSky(STARS);
   const sun = createSun();
   const sunScale = sun.scale.x;
   scene.background = new THREE.Color(0x03040a);

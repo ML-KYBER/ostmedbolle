@@ -1,4 +1,5 @@
-import { compareDates, median } from '../boersen/market.js';
+import { mean, median } from '../assets/js/core/utils.js';
+import { compareDates } from '../boersen/market.js';
 import { formatKurs } from './format.js';
 
 const MIN_PLACES = 3;
@@ -7,7 +8,6 @@ const DISCIPLINES = ['score', 'price', 'count'];
 export const TIERS = ['guld', 'sølv', 'bronze'];
 
 const round1 = value => Math.round(value * 10) / 10;
-const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
 const byScoreThenRecent = (a, b) =>
   b.score - a.score || compareDates(b.dato, a.dato) || a.navn.localeCompare(b.navn, 'da');
 

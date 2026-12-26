@@ -1,4 +1,5 @@
-import { byId, element } from './dom.js';
+import { make } from '../assets/js/core/elements.js';
+import { byId } from './dom.js';
 import { decimal, kr, listOf, share, shortDate } from './format.js';
 
 const TRACK = 70;
@@ -32,25 +33,25 @@ const writeText = ({ bands, best }) => {
 const drawBands = ({ bands, best }) => {
   byId('vaerdi').replaceChildren(
     ...bands.map(band => {
-      const row = element('div', `bj${band === best ? ' bedst' : ''}`),
-        track = element('div', 'spor'),
-        fillBar = element('i', 'fyld'),
-        whisker = element('i', 'knurhaar'),
-        label = element('b', null, `${band.good} af ${band.n}`),
+      const row = make('div', `bj${band === best ? ' bedst' : ''}`),
+        track = make('div', 'spor'),
+        fillBar = make('i', 'fyld'),
+        whisker = make('i', 'knurhaar'),
+        label = make('b', null, `${band.good} af ${band.n}`),
         { lower, upper } = band.wilson;
       fillBar.style.setProperty('--bredde', `${(band.good / band.n) * TRACK}%`);
       whisker.style.left = `${lower * TRACK}%`;
       whisker.style.width = `${(upper - lower) * TRACK}%`;
       label.style.setProperty('--plads', `${upper * TRACK}%`);
       label.append(
-        element(
+        make(
           'span',
           'kun-laest',
           `, ${share(band.good / band.n)}, 95\u00a0%: ${share(lower)} til ${share(upper)}`,
         ),
       );
       track.append(fillBar, whisker, label);
-      row.append(element('span', null, band.label), track);
+      row.append(make('span', null, band.label), track);
       return row;
     }),
   );
@@ -67,24 +68,19 @@ const cheapestGood = scored => {
 const drawCheapestGood = ({ scored }) => {
   byId('femmere').replaceChildren(
     ...cheapestGood(scored).map((v, i) => {
-      const item = element('li'),
-        link = element('a'),
-        image = element('img'),
-        name = element('span'),
-        place = element('small', null, `${v.by}, `);
+      const item = make('li'),
+        link = make('a'),
+        image = make('img'),
+        name = make('span'),
+        place = make('small', null, `${v.by}, `);
       link.href = `../kort/#${v.slug}`;
       image.src = `../assets/bun-${(i % 6) + 1}.svg`;
       image.alt = '';
       image.width = 42;
       image.height = 30;
-      place.append(element('time', null, shortDate(v.dato)));
-      name.append(element('b', null, v.navn), place);
-      link.append(
-        image,
-        name,
-        element('em', null, decimal(v.bmo)),
-        element('strong', null, kr(v.pris)),
-      );
+      place.append(make('time', null, shortDate(v.dato)));
+      name.append(make('b', null, v.navn), place);
+      link.append(image, name, make('em', null, decimal(v.bmo)), make('strong', null, kr(v.pris)));
       item.append(link);
       return item;
     }),

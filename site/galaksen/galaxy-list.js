@@ -1,6 +1,6 @@
+import { make, makeSvg } from '../assets/js/core/elements.js';
 import {
   createPlaceCard,
-  drawSvg,
   showListPage,
   showListUnderMessage,
 } from '../assets/js/pages/place-cards.js';
@@ -18,16 +18,9 @@ const MARGIN = 4;
 
 const byId = id => document.getElementById(id);
 
-const element = (tag, className, text) => {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
-};
-
 const galaxyDrawing = ({ rings, planets, outer }) => {
   const edge = outer + MARGIN;
-  return drawSvg(
+  return makeSvg(
     'svg',
     {
       viewBox: [-edge, -edge, edge * 2, edge * 2].join(' '),
@@ -35,11 +28,11 @@ const galaxyDrawing = ({ rings, planets, outer }) => {
       'aria-label': 'Tegning af Bollegalaksen set fra oven, med en prik for hvert sted',
     },
     ...rings.map(({ radius }) =>
-      drawSvg('circle', { r: radius, fill: 'none', stroke: '#4a5188', 'stroke-width': 0.4 }),
+      makeSvg('circle', { r: radius, fill: 'none', stroke: '#4a5188', 'stroke-width': 0.4 }),
     ),
-    drawSvg('circle', { r: SUN_RADIUS, fill: '#ffb43f' }),
+    makeSvg('circle', { r: SUN_RADIUS, fill: '#ffb43f' }),
     ...planets.map(({ ringIndex, angle, radius, priceClass }) =>
-      drawSvg('circle', {
+      makeSvg('circle', {
         cx: (Math.cos(angle) * rings[ringIndex].radius).toFixed(2),
         cy: (Math.sin(angle) * rings[ringIndex].radius).toFixed(2),
         r: (radius * 1.7).toFixed(2),
@@ -76,10 +69,10 @@ const cardOf = (planet, ringName) =>
 
 const ringSection = ({ name, first, count }, planets) => {
   const section = document.createElement('section');
-  const list = element('ol', 'fald-liste', '');
+  const list = make('ol', 'fald-liste');
   const members = planets.slice(first, first + count).sort((a, b) => b.score - a.score);
   list.append(...members.map(planet => cardOf(planet, name)));
-  section.append(element('h3', 'fald-ring', name), list);
+  section.append(make('h3', 'fald-ring', name), list);
   return section;
 };
 

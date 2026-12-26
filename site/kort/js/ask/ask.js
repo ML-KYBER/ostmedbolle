@@ -1,3 +1,4 @@
+import { storage } from '../../../assets/js/core/storage.js';
 import { steder } from '../places/place-data.js';
 import { hideUserMarker, showUserMarker } from '../map/map.js';
 import {
@@ -24,13 +25,7 @@ import {
 } from './ask-logic.js';
 import { frameResults, restorePins, showPins, whenLeft } from './ask-map.js';
 import { createResultRow } from './ask-results.js';
-import {
-  createButton,
-  createElement,
-  finePointer,
-  readStored,
-  writeStored,
-} from '../core/helpers.js';
+import { createButton, createElement, finePointer, formatPlaceCount } from '../core/helpers.js';
 
 const STORAGE_KEY = 'bmo-spoerg';
 const TITLE = 'Spørg bollen';
@@ -82,9 +77,7 @@ const findPosition = () => {
 const noteTexts = (answer, query) => {
   const notes = [];
   if (answer.unknownHours)
-    notes.push(
-      `${answer.unknownHours} ${answer.unknownHours === 1 ? 'sted' : 'steder'} uden kendte åbningstider er ikke med`,
-    );
+    notes.push(`${formatPlaceCount(answer.unknownHours)} uden kendte åbningstider er ikke med`);
   if (answer.needsLocation) notes.push('Tæt på dig skal bruge din placering');
   if (query.unknown.length) notes.push(`forstod ikke: ${query.unknown.join(', ')}`);
   return notes;
@@ -112,7 +105,7 @@ const showAnswer = (query, answer, position) => {
     count.textContent =
       answer.total > answer.indices.length
         ? `${answer.indices.length} af ${answer.total} steder`
-        : `${answer.indices.length} ${answer.indices.length === 1 ? 'sted' : 'steder'}`;
+        : formatPlaceCount(answer.indices.length);
     results.append(...answer.indices.map(index => createResultRow(index, query, position)));
   });
 };
@@ -155,7 +148,7 @@ const ask = (text, { fromChip = false, keepHash = false } = {}) => {
     answer = asker.answer(query, contextFor(position));
   if (!keepHash) {
     history = addToHistory(history, clean);
-    writeStored(STORAGE_KEY, history);
+    storage.write(STORAGE_KEY, history);
     renderHistory();
   }
   setAddress(questionToHash(clean));
@@ -287,7 +280,7 @@ export const openAsk = (fromKeyboard, question = '') => {
     escapeInstalled = true;
     installEscapeHandler();
   }
-  const stored = readStored(STORAGE_KEY);
+  const stored = storage.read(STORAGE_KEY);
   history = (Array.isArray(stored) ? stored : [])
     .filter(item => typeof item === 'string')
     .slice(0, 5);

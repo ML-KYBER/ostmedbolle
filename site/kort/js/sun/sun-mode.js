@@ -19,7 +19,7 @@ import { describeDoorSun } from './sun-text.js';
 import { setSunClock, shownTime, sunClock } from './sun-clock.js';
 import { keepDaylight } from '../core/theme.js';
 import { actions, state } from '../core/state.js';
-import { query, reducedMotion, rootElement } from '../core/helpers.js';
+import { formatPlaceCount, query, reducedMotion, rootElement } from '../core/helpers.js';
 import { track } from '../../../assets/js/privacy/consent.js';
 
 const NOON = 720;
@@ -67,9 +67,7 @@ const updateAnswer = () => {
   }
   if (isRebuilt()) return bar.setAnswer('De nyeste huse her er ikke med', null);
   if (!sunnyCount) return bar.setAnswer('Ingen steder i solen', null);
-  bar.setAnswer(`${sunnyCount} ${sunnyCount === 1 ? 'sted' : 'steder'} i solen`, () =>
-    actions.showSunny(),
-  );
+  bar.setAnswer(`${formatPlaceCount(sunnyCount)} i solen`, () => actions.showSunny());
 };
 
 const refresh = () => {

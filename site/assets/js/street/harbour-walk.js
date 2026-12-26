@@ -1,4 +1,5 @@
 import { clamp } from '../core/utils.js';
+import { tabStorage } from '../core/storage.js';
 
 const TO_SEA = 'bmo-til-havet';
 
@@ -82,9 +83,7 @@ export function setupWalkOut({ section, strip, walker, link, barrier, layer, wal
 
   const leave = async () => {
     leaving = true;
-    try {
-      sessionStorage.setItem(TO_SEA, '1');
-    } catch (error) {}
+    tabStorage.set(TO_SEA, '1');
     section.classList.add('havn-ud');
     const total = section.clientWidth < 700 ? 1300 : 1600;
     const far = walk.at - way.floor > 4;

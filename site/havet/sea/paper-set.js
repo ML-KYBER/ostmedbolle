@@ -1,4 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { makeCanvas } from '../../assets/js/core/pictures.js';
 import { symbolImage } from '../game/art.js';
 import { built, sea } from '../game/state.js';
 import { card } from '../models/kit.js';
@@ -12,10 +13,7 @@ const AWAY = { himmel: 430, fjern: 330, skib: 7.5, bag: 2.5, kaj: 1.25, folk: 1.
 const SHARP = { himmel: 1.4, fjern: 1, skib: 1.5, bag: 2, kaj: 1.4, folk: 2.2 };
 
 const noteImage = ({ width, height, fill }) => {
-  const canvas = document.createElement('canvas'),
-    pen = canvas.getContext('2d');
-  canvas.width = width * 2;
-  canvas.height = height * 2;
+  const [canvas, pen] = makeCanvas(width * 2, height * 2);
   pen.fillStyle = fill;
   pen.strokeStyle = '#2b1d14';
   pen.lineWidth = 6;

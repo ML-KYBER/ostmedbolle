@@ -1,3 +1,4 @@
+import { storage } from '../../../assets/js/core/storage.js';
 import { steder } from '../places/place-data.js';
 import {
   deselectPlace,
@@ -27,7 +28,6 @@ import {
   launchConfetti,
   reducedMotion,
   shareOrCopy,
-  writeStored,
 } from '../core/helpers.js';
 
 const BUTTON_TILTS = [-0.8, 0.6, -0.4, 0.9];
@@ -234,7 +234,7 @@ const placeLine = place =>
     : place.by;
 
 const saveBunType = (place, match, typeName, typeText) =>
-  writeStored('bmo-bolletype', {
+  storage.write('bmo-bolletype', {
     type: bunTypeFor(quiz.answers),
     typeNavn: typeName,
     typeTekst: typeText,

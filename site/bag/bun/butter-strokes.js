@@ -1,3 +1,4 @@
+import { makeCanvas } from '../../assets/js/core/pictures.js';
 import { css, mixRgb, shade } from './colours.js';
 
 const SIZE = 256;
@@ -6,12 +7,6 @@ const HALF_BRUSH = 0.21 * (SIZE / 2);
 const RIM = 0.026 * SIZE;
 const RIM_TONE = [190, 105, 20];
 const GLOSS = [255, 250, 226];
-
-const createCanvas = () => {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = SIZE;
-  return canvas;
-};
 
 const toPixels = ([u, w]) => [(0.5 + u / 2) * SIZE, (0.5 + w / 2) * SIZE];
 
@@ -64,13 +59,11 @@ const drawRidges = (pen, points, colour, isSoaked) => {
 };
 
 export const createStrokes = () => {
-  const canvas = createCanvas();
-  const pen = canvas.getContext('2d');
+  const [canvas, pen] = makeCanvas(SIZE, SIZE);
   pen.beginPath();
   pen.arc(SIZE / 2, SIZE / 2, (SIZE / 2) * 0.985, 0, Math.PI * 2);
   pen.clip();
-  const kept = createCanvas();
-  const keptPen = kept.getContext('2d');
+  const [kept, keptPen] = makeCanvas(SIZE, SIZE);
 
   const restore = () => {
     pen.globalCompositeOperation = 'copy';

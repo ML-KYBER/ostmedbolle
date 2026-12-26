@@ -1,12 +1,5 @@
-import {
-  animateIn,
-  animated,
-  barColumn,
-  createElement,
-  createSvg,
-  decoration,
-  sentence,
-} from '../elements.js';
+import { make, makeSvg } from '../../assets/js/core/elements.js';
+import { animateIn, animated, barColumn, decoration, sentence } from '../elements.js';
 import { WEEKDAYS } from '../facts.js';
 import { joinWithAnd } from '../text.js';
 
@@ -27,17 +20,17 @@ const CHEESE_HOLES = [
 ];
 
 const podium = towns => {
-  const stand = animateIn(createElement('div', 'podie'), 2);
+  const stand = animateIn(make('div', 'podie'), 2);
   const three = towns.slice(0, 3);
   const most = three[0][1];
   for (const { rank, colour, delay } of PODIUM) {
     if (!three[rank]) continue;
-    const column = createElement('div');
-    const block = createElement('span', null, String(rank + 1));
+    const column = make('div');
+    const block = make('span', null, String(rank + 1));
     block.style.setProperty('--h', `${Math.round((three[rank][1] / most) * 72) + 18}%`);
     block.style.setProperty('--c', colour);
     block.style.setProperty('--d', delay);
-    column.append(createElement('b', null, `${three[rank][0]}, ${three[rank][1]}`), block);
+    column.append(make('b', null, `${three[rank][0]}, ${three[rank][1]}`), block);
     stand.append(column);
   }
   return stand;
@@ -54,7 +47,7 @@ const town = ({ towns }) => {
 };
 
 const weekday = ({ weekdays, favouriteDay, count }) => {
-  const chart = animateIn(createElement('div', 'uge'), 2);
+  const chart = animateIn(make('div', 'uge'), 2);
   const most = Math.max(...weekdays);
   weekdays.forEach((visits, day) => {
     chart.append(
@@ -82,12 +75,10 @@ const weekday = ({ weekdays, favouriteDay, count }) => {
 };
 
 const cheeseSlice = () => {
-  const slice = createSvg('svg', { viewBox: '0 0 220 120', class: 'skive', 'aria-hidden': 'true' });
-  slice.append(
-    createSvg('path', { d: 'M20 40 200 22 212 70 186 60 40 84 14 96Z', fill: '#F7C548' }),
-  );
+  const slice = makeSvg('svg', { viewBox: '0 0 220 120', class: 'skive', 'aria-hidden': 'true' });
+  slice.append(makeSvg('path', { d: 'M20 40 200 22 212 70 186 60 40 84 14 96Z', fill: '#F7C548' }));
   for (const [x, y, radius] of CHEESE_HOLES)
-    slice.append(createSvg('circle', { cx: x, cy: y, r: radius, fill: '#FFF8DC' }));
+    slice.append(makeSvg('circle', { cx: x, cy: y, r: radius, fill: '#FFF8DC' }));
   return slice;
 };
 

@@ -1,4 +1,5 @@
-import { clamp, ease, mix, near } from '../draw.js';
+import { clamp } from '../../../assets/js/core/utils.js';
+import { ease, mix, near } from '../draw.js';
 import { boat } from '../things.js';
 import { BOAT, SEA } from './hills.js';
 import { drawSled } from './sled.js';

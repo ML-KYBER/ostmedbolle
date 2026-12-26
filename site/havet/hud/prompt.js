@@ -1,5 +1,6 @@
+import { make } from '../../assets/js/core/elements.js';
 import { LAND } from '../game/lines.js';
-import { byId, holdsHorn, make, onTap } from './elements.js';
+import { byId, holdsHorn, onTap } from './elements.js';
 
 export const createPrompt = ({ onAction, say }) => {
   const prompt = byId('tilbud');

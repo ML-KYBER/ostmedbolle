@@ -1,10 +1,11 @@
-import { createChange, createElement } from '../dom.js';
+import { make } from '../../assets/js/core/elements.js';
+import { createChange } from '../dom.js';
 import { DEFAULT_MIN_RATINGS } from '../visitor-ratings.js';
 import { formatDecimal, formatPrice, formatScore, placeUrl } from '../format.js';
 
 const showNoRatings = (cell, minimum) => {
   const text = `Færre end ${minimum} bedømmelser`;
-  cell.replaceChildren('–', createElement('span', 'skjult', text));
+  cell.replaceChildren('–', make('span', 'skjult', text));
   cell.title = text;
 };
 
@@ -15,25 +16,25 @@ export const showRating = (cell, entry, minimum) => {
     showNoRatings(cell, minimum);
     return;
   }
-  cell.append(formatScore(entry.score), ' ', createElement('small', null, `(${entry.count})`));
+  cell.append(formatScore(entry.score), ' ', make('small', null, `(${entry.count})`));
 };
 
 const createCell = (label, className, text) => {
-  const cell = createElement('td', className, text);
+  const cell = make('td', className, text);
   cell.dataset.label = label;
   return cell;
 };
 
 export const createRow = ticker => {
-  const row = createElement('tr', 'raekke');
+  const row = make('tr', 'raekke');
   const symbol = createCell('Symbol', 'c-symbol');
-  symbol.append(createElement('b', null, ticker.symbol));
+  symbol.append(make('b', null, ticker.symbol));
   const name = createCell('Sted', 'c-sted');
-  const link = createElement('a', 'raekke-link', ticker.navn);
+  const link = make('a', 'raekke-link', ticker.navn);
   link.href = placeUrl(ticker.slug);
   name.append(link);
   const score = createCell('Kurs', 'c-kurs');
-  score.append(createElement('strong', null, formatScore(ticker.kurs)));
+  score.append(make('strong', null, formatScore(ticker.kurs)));
   const folk = createCell('Folket', 'c-folk');
   showNoRatings(folk, DEFAULT_MIN_RATINGS);
   const change = createCell('Ændring', 'c-aendring');

@@ -1,3 +1,4 @@
+import { makeCanvas } from '../../assets/js/core/pictures.js';
 import { distance } from '../game/places.js';
 import { card } from '../models/kit.js';
 import { smoothstep } from './easing.js';
@@ -5,10 +6,7 @@ import { smoothstep } from './easing.js';
 const PUFFS = 20;
 
 export const plainImage = image => {
-  const canvas = document.createElement('canvas'),
-    pen = canvas.getContext('2d');
-  canvas.width = image.width;
-  canvas.height = image.height;
+  const [canvas, pen] = makeCanvas(image.width, image.height);
   pen.drawImage(image, 0, 0);
   pen.globalCompositeOperation = 'source-in';
   pen.fillStyle = '#fffdf6';

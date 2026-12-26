@@ -1,6 +1,6 @@
+import { makeSvg } from '../assets/js/core/elements.js';
 import {
   createPlaceCard,
-  drawSvg,
   showListPage,
   showListUnderMessage,
 } from '../assets/js/pages/place-cards.js';
@@ -13,7 +13,7 @@ const byId = id => document.getElementById(id);
 
 const towerDrawing = niches => {
   const lined = { stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' };
-  const svg = drawSvg('svg', {
+  const svg = makeSvg('svg', {
     viewBox: '0 0 220 400',
     role: 'img',
     'aria-label': 'Tegning af Bolletårnet med en rampe op langs væggen',
@@ -25,17 +25,17 @@ const towerDrawing = niches => {
     ramp.push(`M38 ${y}L182 ${y - 23}L38 ${y - 46}`);
   }
   svg.append(
-    drawSvg('rect', { x: 30, y: 40, width: 160, height: 330, fill: '#fff9ee', ...lined }),
-    drawSvg('rect', { x: 22, y: 28, width: 176, height: 16, rx: 3, fill: '#c0663a', ...lined }),
-    drawSvg('path', {
+    makeSvg('rect', { x: 30, y: 40, width: 160, height: 330, fill: '#fff9ee', ...lined }),
+    makeSvg('rect', { x: 22, y: 28, width: 176, height: 16, rx: 3, fill: '#c0663a', ...lined }),
+    makeSvg('path', {
       d: ramp.join(''),
       fill: 'none',
       stroke: '#e2b878',
       'stroke-width': 9,
       'stroke-linecap': 'round',
     }),
-    drawSvg('path', { d: ramp.join(''), fill: 'none', ...lined, 'stroke-width': 2 }),
-    drawSvg('path', { d: 'M96 370v-30a14 14 0 0 1 28 0v30z', fill: '#7a4a2a', ...lined }),
+    makeSvg('path', { d: ramp.join(''), fill: 'none', ...lined, 'stroke-width': 2 }),
+    makeSvg('path', { d: 'M96 370v-30a14 14 0 0 1 28 0v30z', fill: '#7a4a2a', ...lined }),
   );
   const count = Math.min(niches.length, 14);
   for (let i = 0; i < count; i++) {
@@ -43,7 +43,7 @@ const towerDrawing = niches => {
     const y = 346 - turn * 46 - (i % 2 ? 22 : 0);
     const x = i % 2 ? 150 : 70;
     svg.append(
-      drawSvg('ellipse', {
+      makeSvg('ellipse', {
         cx: x,
         cy: y,
         rx: 9,

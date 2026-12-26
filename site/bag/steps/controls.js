@@ -1,11 +1,11 @@
-import { el } from '../dom.js';
+import { make } from '../../assets/js/core/elements.js';
 
 export const chips = (ctx, { field, label, options }) => {
-  const row = el('div', 'chips');
+  const row = make('div', 'chips');
   row.setAttribute('role', 'group');
   row.setAttribute('aria-label', label);
   const buttons = options.map((option, index) => {
-    const chip = el('button', 'chip', option.label);
+    const chip = make('button', 'chip', option.label);
     chip.type = 'button';
     chip.dataset.field = field;
     chip.dataset.value = String(index);
@@ -26,14 +26,14 @@ export const chips = (ctx, { field, label, options }) => {
 };
 
 export const slider = (ctx, { field, label, range, format }) => {
-  const wrap = el('div', 'regler');
+  const wrap = make('div', 'regler');
   const id = `regler-${field}`;
-  const name = el('label', null, label);
+  const name = make('label', null, label);
   name.htmlFor = id;
-  const output = el('output');
+  const output = make('output');
   output.htmlFor = id;
   output.dataset.output = field;
-  const input = el('input');
+  const input = make('input');
   input.type = 'range';
   input.id = id;
   input.min = range.min;

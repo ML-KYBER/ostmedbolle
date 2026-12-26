@@ -1,4 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { textureOf } from '../../assets/js/core/textures.js';
 import { createStrokes } from './butter-strokes.js';
 import { BUTTER_COLOUR, MELTED_COLOUR, mixRgb } from './colours.js';
 
@@ -19,8 +20,7 @@ const toneFor = (stroke, soak) => {
 
 export const createButterPaint = kit => {
   const canvas = createStrokes();
-  const texture = new THREE.CanvasTexture(canvas.canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
+  const texture = textureOf(canvas.canvas);
   const geometry = new THREE.CircleGeometry(1, 48);
   geometry.rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(geometry, kit.toon(null, { map: texture, alphaTest: 0.5 }));

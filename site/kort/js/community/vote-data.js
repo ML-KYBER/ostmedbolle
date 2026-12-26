@@ -1,7 +1,8 @@
+import { storage } from '../../../assets/js/core/storage.js';
 import { map } from '../map/map.js';
 import { EMPTY_COLLECTION } from '../map/style.js';
 import { state } from '../core/state.js';
-import { normalizeSearchText, readStored } from '../core/helpers.js';
+import { normalizeSearchText } from '../core/helpers.js';
 import { PLACE_SLUGS } from '../places/places.js';
 
 export const VOTE_API = '/api/stem.php';
@@ -74,7 +75,7 @@ export const fetchVoteData = async fresh => {
 };
 
 export const myVote = () => {
-  const stored = readStored('bmo-stem');
+  const stored = storage.read('bmo-stem');
   return stored && vote.data && stored.runde === vote.data.runde ? stored.sted : null;
 };
 

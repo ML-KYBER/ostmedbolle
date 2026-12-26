@@ -1,3 +1,4 @@
+import { lettersReady, makeCanvas } from '../../assets/js/core/pictures.js';
 import { drawingImage } from '../game/art.js';
 import { FOG } from '../game/lines.js';
 
@@ -9,8 +10,6 @@ const INK = '#2b1d14';
 const PAPER = '#fff9ee';
 const VIEW = [0, 0, 600, 400];
 const FRAME = { x: 40, y: 40, width: 1120, height: 747 };
-
-const fontsReady = () => document.fonts.load('400 72px "Caveat Brush"').catch(() => {});
 
 const heroParts = hat => {
   const { x, y } = HERO_AT,
@@ -28,11 +27,8 @@ const heroParts = hat => {
 };
 
 export const makePostcard = async hat => {
-  await fontsReady();
-  const canvas = document.createElement('canvas'),
-    context = canvas.getContext('2d');
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
+  await lettersReady();
+  const [canvas, context] = makeCanvas(WIDTH, HEIGHT);
   context.fillStyle = PAPER;
   context.fillRect(0, 0, WIDTH, HEIGHT);
   const { x, y, width, height } = FRAME;

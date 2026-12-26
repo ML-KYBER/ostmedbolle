@@ -1,11 +1,13 @@
 import { ASSET_VERSION, reducedMotion } from '../core/config.js';
 import { ctx, hintEl, root } from '../core/dom.js';
+import { addStylesheet } from '../core/elements.js';
 import { sound } from '../core/sound.js';
 import { state } from '../core/state.js';
-import { storage } from '../core/utils.js';
+import { wait } from '../core/utils.js';
 import { stage } from '../games/stage.js';
 import { wornHat } from '../kiosk/hats.js';
 import { scoreApi } from '../scores/api.js';
+import { storage } from '../core/storage.js';
 import { runnerAt } from './actors.js';
 import { aim, camera, fitCamera, settleShake } from './camera.js';
 import { createControls } from './controls.js';
@@ -18,15 +20,6 @@ import { bakeSheets } from './sprites.js';
 
 const RECORD = 'bmo-flugt-rekord';
 const LEAVE_TIME = 1200;
-
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-const loadStylesheet = () => {
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = `assets/css/flugt.css?v=${ASSET_VERSION}`;
-  document.head.append(link);
-};
 
 const freshPlay = () => ({
   crashX: 0,
@@ -81,7 +74,7 @@ const fetchBestToday = async () => {
 };
 
 function createView() {
-  loadStylesheet();
+  addStylesheet(`assets/css/flugt.css?v=${ASSET_VERSION}`).catch(() => {});
   const hud = createHud();
   const play = createPlay(hud);
   const stats = { far: -99, ahead: 0, shake: 0, pixels: 0, flights: 0, zoneName: false };

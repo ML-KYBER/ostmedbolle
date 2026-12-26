@@ -1,13 +1,7 @@
 import { disco, state } from '../core/state.js';
 import { ctx, playButton, rainCanvas, root } from '../core/dom.js';
-import {
-  bakeSprite,
-  bunSprites,
-  burntSprites,
-  drawBun,
-  goldenSprites,
-  loadImage,
-} from './sprites.js';
+import { loadImage } from '../core/pictures.js';
+import { bakeSprite, bunSprites, burntSprites, drawBun, goldenSprites } from './sprites.js';
 import { ambientBuns, fillAmbientBuns, respawnAmbientBun } from './ambient-buns.js';
 import { fitDisco, stopDisco, updateDisco } from '../disco/disco.js';
 import { reducedMotion } from '../core/config.js';

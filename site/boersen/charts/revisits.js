@@ -1,4 +1,5 @@
-import { addElement, createSvg } from '../dom.js';
+import { addSvg } from '../../assets/js/core/elements.js';
+import { addElement } from '../dom.js';
 import { formatNumber } from '../format.js';
 import { addTable } from './table.js';
 
@@ -7,27 +8,28 @@ const PANEL_WIDTH = 180;
 const PANEL_HEIGHT = 110;
 
 const drawVisit = (svg, ticker, visit, x, y, tooltip) => {
-  const dot = createSvg(
-    'circle',
-    { class: 'kurve-punkt kurve-mark kurve-bolle', cx: x, cy: y, r: 5 },
+  const dot = addSvg(svg, 'circle', {
+    class: 'kurve-punkt kurve-mark kurve-bolle',
+    cx: x,
+    cy: y,
+    r: 5,
+  });
+  addSvg(
     svg,
-  );
-  createSvg(
     'text',
     { class: 'kurve-vaerdi kurve-lille', x, y: y - 9, 'text-anchor': 'middle' },
-    svg,
     `${formatNumber(visit.pris)} kr.`,
   );
-  createSvg(
+  addSvg(
+    svg,
     'text',
     { class: 'kurve-akse', x, y: 88, 'text-anchor': 'middle' },
-    svg,
     `kurs ${formatNumber(visit.bmo, 1)}`,
   );
-  createSvg(
+  addSvg(
+    svg,
     'text',
     { class: 'kurve-akse kurve-dato', x, y: 104, 'text-anchor': 'middle' },
-    svg,
     visit.dato.slice(0, 7),
   );
   tooltip.bind(dot, [
@@ -42,11 +44,10 @@ const drawVisit = (svg, ticker, visit, x, y, tooltip) => {
 const drawPanel = (grid, ticker, { low, spread }, tooltip) => {
   const panel = addElement(grid, 'div', 'kurve-panel');
   addElement(panel, 'h3', null, ticker.navn);
-  const svg = createSvg(
-    'svg',
-    { viewBox: `0 0 ${PANEL_WIDTH} ${PANEL_HEIGHT}`, role: 'group' },
-    panel,
-  );
+  const svg = addSvg(panel, 'svg', {
+    viewBox: `0 0 ${PANEL_WIDTH} ${PANEL_HEIGHT}`,
+    role: 'group',
+  });
   const visits = ticker.series.length;
   const toX = index => 22 + (index / (visits - 1)) * (PANEL_WIDTH - 44);
   const toY = price => 18 + (1 - (price - low) / spread) * 48;
@@ -54,7 +55,7 @@ const drawPanel = (grid, ticker, { low, spread }, tooltip) => {
   const path = ticker.series
     .map((visit, index) => `${index ? 'L' : 'M'}${toX(index)} ${toY(visit.pris)}`)
     .join('');
-  createSvg('path', { class: 'kurve-linje kurve-bolle', d: path }, svg);
+  addSvg(svg, 'path', { class: 'kurve-linje kurve-bolle', d: path });
   ticker.series.forEach((visit, index) =>
     drawVisit(svg, ticker, visit, toX(index), toY(visit.pris), tooltip),
   );

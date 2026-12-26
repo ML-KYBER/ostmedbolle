@@ -1,12 +1,11 @@
 import { ASSET_VERSION } from '../core/config.js';
+import { wait } from '../core/utils.js';
 import { beginPursuit } from './pursuit.js';
 
 const SPRITE = `assets/heist.svg?v=${ASSET_VERSION}`;
 const STYLE = `assets/css/heist.css?v=${ASSET_VERSION}`;
 const LOAD_MS = 6000;
 const CARD_MS = 340;
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-
 let running = false;
 
 const loadStyle = () =>

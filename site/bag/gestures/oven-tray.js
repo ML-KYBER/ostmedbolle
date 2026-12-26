@@ -1,7 +1,7 @@
+import * as THREE from '../../assets/three/three.module.min.js';
 import { clamp } from '../../assets/js/core/utils.js';
 
 export const createTray = (stage, motion, depth) => {
-  const { THREE } = stage.three;
   const { bun, anchors } = stage;
   const mesh = anchors.tray.getObjectByName('tray-mesh');
   const shift = new THREE.Vector3(0, -depth, 0).applyAxisAngle(

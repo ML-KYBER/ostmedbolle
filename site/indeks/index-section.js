@@ -1,4 +1,5 @@
-import { byId, element, fill } from './dom.js';
+import { make } from '../assets/js/core/elements.js';
+import { byId, fill } from './dom.js';
 import { decimal, percentChange, whole } from './format.js';
 import { SENSITIVITY_LIMIT } from './facts.js';
 import { chartData, drawIndexChart } from './index-chart.js';
@@ -26,7 +27,7 @@ const writeHeadline = (facts, models) => {
     { lower, upper } = latest.bootstrap ?? latest.hc3,
     side = sideOf({ lower, upper }),
     until = facts.latest.years.at(-1),
-    pending = element(
+    pending = make(
       'span',
       null,
       ` Med 95\u00a0% sikkerhed mellem ${whole(percentChange(lower))} og ${whole(percentChange(upper))}\u00a0%.`,

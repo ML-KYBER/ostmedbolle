@@ -1,23 +1,13 @@
 import { BUN_ASPECT, SPRITE_HEIGHT, SPRITE_WIDTH } from '../core/config.js';
 import { ctx } from '../core/dom.js';
+import { makeCanvas } from '../core/pictures.js';
 
 export const bunSprites = [],
   burntSprites = [],
   goldenSprites = [];
 
-export const loadImage = src =>
-  new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
-  });
-
 export function bakeSprite(img, tint) {
-  const canvas = document.createElement('canvas');
-  canvas.width = SPRITE_WIDTH;
-  canvas.height = SPRITE_HEIGHT;
-  const spriteCtx = canvas.getContext('2d');
+  const [canvas, spriteCtx] = makeCanvas(SPRITE_WIDTH, SPRITE_HEIGHT);
   spriteCtx.drawImage(img, 0, 0, SPRITE_WIDTH, SPRITE_HEIGHT);
   if (tint) {
     spriteCtx.globalCompositeOperation = 'source-atop';

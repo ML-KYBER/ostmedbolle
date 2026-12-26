@@ -1,4 +1,7 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { makeCanvas } from '../../assets/js/core/pictures.js';
+import { textureOf } from '../../assets/js/core/textures.js';
+import { storage } from '../../assets/js/core/storage.js';
 import { imageOf } from './figure-image.js';
 import { FIGURE } from './walker-atlas.js';
 
@@ -22,16 +25,21 @@ const MAX_WIDTH = 4096;
 const ORDER = 20;
 
 export const readHat = () => {
-  try {
-    const id = localStorage.getItem('bmo-hat');
-    const mine = ['bmo-hatte', 'bmo-hatte-hav'].flatMap(key => {
-      const list = JSON.parse(localStorage.getItem(key));
-      return Array.isArray(list) ? list : [];
-    });
-    return HAT_IDS.includes(id) && mine.includes(id) ? id : null;
-  } catch {
-    return null;
-  }
+  const id = storage.get('bmo-hat');
+  const mine = ['bmo-hatte', 'bmo-hatte-hav'].flatMap(key => {
+    const list = storage.read(key);
+    return Array.isArray(list) ? list : [];
+  });
+  return HAT_IDS.includes(id) && mine.includes(id) ? id : null;
+};
+
+/** The drawing as it is, without the smaller copies that make a turning model calm. */
+export const figureTexture = canvas => {
+  const texture = textureOf(canvas);
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
+  texture.premultiplyAlpha = true;
+  return texture;
 };
 
 export const createFigure = (anchor, camera, canvasEl) => {
@@ -119,15 +127,9 @@ export const createFigure = (anchor, camera, canvasEl) => {
     if (mine !== bakes) return;
     scale = next;
     image = loaded;
-    canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+    [canvas] = makeCanvas(width, height);
     texture?.dispose();
-    texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.generateMipmaps = false;
-    texture.minFilter = THREE.LinearFilter;
-    texture.premultiplyAlpha = true;
+    texture = figureTexture(canvas);
     material.map = texture;
     material.needsUpdate = true;
     paint();
@@ -167,24 +169,20 @@ export const createFigure = (anchor, camera, canvasEl) => {
     },
     picture: (name = 'staa', pixels = 512) => {
       const frame = frames[name];
-      const out = document.createElement('canvas');
       const k = pixels / region;
-      out.width = Math.round(cell * k);
-      out.height = pixels;
+      const [out, pen] = makeCanvas(Math.round(cell * k), pixels);
       if (canvas)
-        out
-          .getContext('2d')
-          .drawImage(
-            canvas,
-            frame.x * scale,
-            frame.y * scale,
-            cell * scale,
-            region * scale,
-            0,
-            0,
-            out.width,
-            out.height,
-          );
+        pen.drawImage(
+          canvas,
+          frame.x * scale,
+          frame.y * scale,
+          cell * scale,
+          region * scale,
+          0,
+          0,
+          out.width,
+          out.height,
+        );
       return out;
     },
   };

@@ -2,21 +2,22 @@ import { clamp } from '../../assets/js/core/utils.js';
 import { daylight, ramp } from './daylight.js';
 import { CLOCK, DIAL, PAGES } from './set-plan.js';
 import { createSetPicture } from './set-picture.js';
-import { node, use } from './svg.js';
+import { makeSvg } from '../../assets/js/core/elements.js';
+import { use } from './svg.js';
 
 const SUN_BEAM = 'M198,430L412,376L720,800L350,800Z';
 const SUN_CORE = 'M236,426L366,392L560,800L420,800Z';
 const MORNING_ENDS = 0.46;
 
 const layer = name =>
-  node('svg', { class: name, 'aria-hidden': 'true', preserveAspectRatio: 'xMidYMid slice' });
+  makeSvg('svg', { class: name, 'aria-hidden': 'true', preserveAspectRatio: 'xMidYMid slice' });
 
 const sunGradient = () => {
-  const defs = node('defs');
-  const gradient = node('linearGradient', { id: 'bageri-sol', x1: 0, y1: 0, x2: 0, y2: 1 });
+  const defs = makeSvg('defs');
+  const gradient = makeSvg('linearGradient', { id: 'bageri-sol', x1: 0, y1: 0, x2: 0, y2: 1 });
   gradient.append(
-    node('stop', { offset: 0, 'stop-color': '#FFF6C8', 'stop-opacity': 0.95 }),
-    node('stop', { offset: 1, 'stop-color': '#FFD27A', 'stop-opacity': 0.3 }),
+    makeSvg('stop', { offset: 0, 'stop-color': '#FFF6C8', 'stop-opacity': 0.95 }),
+    makeSvg('stop', { offset: 1, 'stop-color': '#FFD27A', 'stop-opacity': 0.3 }),
   );
   defs.append(gradient);
   return defs;
@@ -29,9 +30,9 @@ const createHands = () => ({
 });
 
 const createSunlight = () => ({
-  warm: node('rect', { ...PAGES.room, fill: '#FFB35C', opacity: 0 }),
-  beam: node('path', { d: SUN_BEAM, fill: 'url(#bageri-sol)', opacity: 0 }),
-  core: node('path', { d: SUN_CORE, fill: '#FFF6C8', opacity: 0 }),
+  warm: makeSvg('rect', { ...PAGES.room, fill: '#FFB35C', opacity: 0 }),
+  beam: makeSvg('path', { d: SUN_BEAM, fill: 'url(#bageri-sol)', opacity: 0 }),
+  core: makeSvg('path', { d: SUN_CORE, fill: '#FFF6C8', opacity: 0 }),
 });
 
 const turnAt = (element, spot, degrees) =>
@@ -49,9 +50,9 @@ export const createSet = root => {
     hands.hour,
     hands.minute,
     hands.dial,
-    node('g', { class: 'bager figur' }),
+    makeSvg('g', { class: 'bager figur' }),
     use('rum-midt'),
-    node('g', { class: 'laerling figur' }),
+    makeSvg('g', { class: 'laerling figur' }),
     use('braet'),
   );
   front.append(use('rum-for'), sunGradient(), sun.warm, sun.beam, sun.core);

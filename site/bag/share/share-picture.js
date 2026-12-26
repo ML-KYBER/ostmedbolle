@@ -1,13 +1,19 @@
+import {
+  lettersReady,
+  loadImage,
+  makeCanvas,
+  pngOf,
+  svgAddress,
+} from '../../assets/js/core/pictures.js';
 import { drawnParams } from '../describe.js';
-import { loadImage } from '../dom.js';
-import { HEIGHT, WIDTH, drawBase, drawCard, fontsReady, toBlob } from './share-card.js';
+import { HEIGHT, WIDTH, drawBase, drawCard } from './share-card.js';
 import { PICTURE } from '../stage/set-plan.js';
 
 const SVG_BUN_AT = { x: -270, y: 676, width: 240 };
 const VIEW = { x: -40, y: -60, width: 380, height: 360 };
 const FLOOR_SHARE = (220 - VIEW.y) / VIEW.height;
 
-const dataUrl = node => {
+const addressOf = node => {
   const copy = node.cloneNode(true);
   copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   copy.querySelector('ellipse')?.remove();
@@ -25,7 +31,7 @@ const dataUrl = node => {
   copy.setAttribute('viewBox', `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`);
   copy.setAttribute('width', VIEW.width * 2);
   copy.setAttribute('height', VIEW.height * 2);
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`;
+  return svgAddress(new XMLSerializer().serializeToString(copy));
 };
 
 const drawnScene = async bake => {
@@ -42,17 +48,14 @@ const drawnScene = async bake => {
   const holder = document.createElement('div');
   const bun = createSvgBun(holder);
   bun.update(drawnParams(bake, 'topped'));
-  const art = await loadImage(dataUrl(holder.firstElementChild));
+  const art = await loadImage(addressOf(holder.firstElementChild));
   set.dispose();
   const scale = WIDTH / PICTURE.frame.width;
   const width = SVG_BUN_AT.width * scale;
   const x = (SVG_BUN_AT.x - PICTURE.frame.x) * scale - width / 2;
   const height = (width * VIEW.height) / VIEW.width;
   const y = (SVG_BUN_AT.y - PICTURE.frame.y) * scale - height * FLOOR_SHARE;
-  const sheet = document.createElement('canvas');
-  sheet.width = WIDTH;
-  sheet.height = HEIGHT;
-  const pen = sheet.getContext('2d');
+  const [sheet, pen] = makeCanvas(WIDTH, HEIGHT);
   pen.drawImage(behind, 0, 0, WIDTH, HEIGHT);
   pen.drawImage(art, x, y, width, height);
   pen.drawImage(before, 0, 0, WIDTH, HEIGHT);
@@ -60,13 +63,10 @@ const drawnScene = async bake => {
 };
 
 export const makeSharePicture = async ({ stage, bake, scores }) => {
-  await fontsReady();
-  const canvas = document.createElement('canvas');
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
-  const pen = canvas.getContext('2d');
+  await lettersReady();
+  const [canvas, pen] = makeCanvas(WIDTH, HEIGHT);
   const base = stage ? await stage.picture() : await drawnScene(bake);
   drawBase(pen, base);
   drawCard(pen, scores);
-  return toBlob(canvas);
+  return pngOf(canvas);
 };

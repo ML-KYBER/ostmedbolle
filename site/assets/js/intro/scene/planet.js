@@ -1,5 +1,5 @@
 import * as THREE from '../../../three/three.module.min.js';
-import { colorTexture, createDrawing } from './textures.js';
+import { planetTexture, weatherFrom } from '../../core/textures.js';
 
 const PALETTE = [
   [201, 132, 67],
@@ -11,56 +11,16 @@ const PALETTE = [
   [160, 82, 45],
   [217, 160, 102],
 ];
+const STORM_AT = 4.1;
 
-const paletteColor = index => PALETTE[((index % PALETTE.length) + PALETTE.length) % PALETTE.length];
-
-const stormTwist = (longitude, latitude) => {
-  const x = (longitude - 4.1) / 0.42;
-  const y = (latitude - 0.63) / 0.045;
-  const distance = x * x + y * y;
-  if (distance >= 1) return 0;
-  return (1 - distance) * 1.6 * Math.sin(Math.atan2(y, x) * 2 + distance * 5);
-};
-
-const bandAt = (longitude, latitude, phases) =>
-  latitude * 11 +
-  0.42 * Math.sin(longitude * 2 + phases[0] + latitude * 9) * Math.sin(latitude * 21 + phases[1]) +
-  0.14 * Math.sin(longitude * 7 + latitude * 46 + phases[2]) +
-  0.05 * Math.sin(longitude * 23 + latitude * 90 + phases[3]) +
-  stormTwist(longitude, latitude);
-
-const planetTexture = () => {
-  const width = 768;
-  const height = 384;
-  const [canvas, ctx] = createDrawing(width, height);
-  const image = ctx.createImageData(width, height);
-  const pixels = image.data;
-  const phases = Array.from({ length: 5 }, () => Math.random() * 6.283);
-  for (let y = 0; y < height; y++) {
-    const latitude = y / height;
-    for (let x = 0; x < width; x++) {
-      const longitude = (x / width) * 6.283;
-      const band = bandAt(longitude, latitude, phases);
-      const index = Math.floor(band);
-      const fraction = band - index;
-      const blend = fraction * fraction * (3 - 2 * fraction);
-      const from = paletteColor(index);
-      const to = paletteColor(index + 1);
-      const grain = 1 + 0.05 * Math.sin(latitude * 260 + longitude * 3 + phases[4]);
-      const offset = (y * width + x) * 4;
-      for (let channel = 0; channel < 3; channel++)
-        pixels[offset + channel] = Math.min(
-          255,
-          (from[channel] + (to[channel] - from[channel]) * blend) * grain,
-        );
-      pixels[offset + 3] = 255;
-    }
-  }
-  ctx.putImageData(image, 0, 0);
-  const texture = colorTexture(canvas);
-  texture.anisotropy = 4;
-  return texture;
-};
+const surface = () =>
+  planetTexture({
+    width: 768,
+    height: 384,
+    palette: PALETTE,
+    weather: weatherFrom(Math.random, STORM_AT),
+    grain: [0.05, 260],
+  });
 
 const GROUND_VERTEX = `varying vec2 vUv;
 varying vec3 vN;
@@ -112,7 +72,7 @@ export const createPlanet = () => {
   const ground = new THREE.Mesh(
     new THREE.SphereGeometry(1, 96, 64),
     new THREE.ShaderMaterial({
-      uniforms: { uMap: { value: planetTexture() }, uLight: { value: light } },
+      uniforms: { uMap: { value: surface() }, uLight: { value: light } },
       vertexShader: GROUND_VERTEX,
       fragmentShader: GROUND_FRAGMENT,
     }),

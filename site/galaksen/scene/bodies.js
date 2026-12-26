@@ -1,5 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { planetTexture } from './textures.js';
+import { surfaceOf } from './textures.js';
 
 const PLANET_VERTEX =
   'varying vec2 vUv;varying vec3 vN;varying vec3 vV;varying vec3 vL;' +
@@ -17,7 +17,7 @@ const createMaterials = () => {
   return (priceClass, variant) => {
     const key = `${priceClass}${variant}`;
     made[key] ??= new THREE.ShaderMaterial({
-      uniforms: { uMap: { value: planetTexture(priceClass, variant) } },
+      uniforms: { uMap: { value: surfaceOf(priceClass, variant) } },
       vertexShader: PLANET_VERTEX,
       fragmentShader: PLANET_FRAGMENT,
     });

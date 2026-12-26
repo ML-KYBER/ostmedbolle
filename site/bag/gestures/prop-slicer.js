@@ -1,4 +1,6 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { makeCanvas } from '../../assets/js/core/pictures.js';
+import { textureOf } from '../../assets/js/core/textures.js';
 import { FAR, NEAR, RULER, SLAB, TIP_REST, X0, MM } from './cheese-layout.js';
 import { IRON, ORANGE } from '../stage/paints.js';
 import { along, dispose, flat, onTop, smoothLine, solid } from './prop-parts.js';
@@ -11,10 +13,7 @@ const PAPER = [250, 230, 172];
 const rulerTexture = () => {
   const width = 700;
   const height = 90;
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const pen = canvas.getContext('2d');
+  const [canvas, pen] = makeCanvas(width, height);
   pen.fillStyle = `rgb(${PAPER.join(',')})`;
   pen.fillRect(0, 0, width, height);
   pen.fillStyle = `rgb(${INK.join(',')})`;
@@ -25,9 +24,7 @@ const rulerTexture = () => {
     pen.fillRect(x - 2, 0, 4, k ? 34 : 50);
     if (k) pen.fillText(String(k), x, 76);
   }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+  return textureOf(canvas);
 };
 
 export const createSlicer = stage => {

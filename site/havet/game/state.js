@@ -1,6 +1,6 @@
 import { addCheese, cheeseBank, spendCheese } from '../../assets/js/cheese/bank.js';
 import { earnHat } from '../../assets/js/kiosk/hats.js';
-import { storage } from '../../assets/js/core/utils.js';
+import { storage } from '../../assets/js/core/storage.js';
 import { dayKey } from './daily.js';
 import { FACTS } from './facts.js';
 import { GOODS, HATS_EARNED, PLAIN, REWARDS, goodOf } from './economy.js';
@@ -104,7 +104,7 @@ const clean = value => {
 
 const load = () => {
   try {
-    return clean(JSON.parse(storage.get(KEY)));
+    return clean(storage.read(KEY));
   } catch (error) {
     return fresh();
   }
@@ -117,7 +117,7 @@ const announce = what =>
 
 const save = (changes, what) => {
   state = { ...state, ...changes };
-  storage.set(KEY, JSON.stringify(state));
+  storage.write(KEY, state);
   announce(what);
 };
 

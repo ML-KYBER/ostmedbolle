@@ -1,5 +1,5 @@
 import { COPENHAGEN_CENTRE, distanceInMeters } from '../kort/js/places/geography.js';
-import { storage } from '../assets/js/core/utils.js';
+import { storage } from '../assets/js/core/storage.js';
 
 export const WEEKDAYS = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'];
 
@@ -11,14 +11,6 @@ const COUNTRY_OF_TOWN = {
   Berlin: 'Tyskland',
   Oaxaca: 'Mexico',
   Bali: 'Indonesien',
-};
-
-const readJson = key => {
-  try {
-    return JSON.parse(storage.get(key));
-  } catch {
-    return null;
-  }
 };
 
 const weekdayOf = date => (new Date(`${date}T12:00:00`).getDay() + 6) % 7;
@@ -113,7 +105,7 @@ const farthestOf = visits => {
 };
 
 const ownRatings = places =>
-  Object.entries(readJson('bmo-bedom') || {})
+  Object.entries(storage.read('bmo-bedom') || {})
     .map(([slug, rating]) => ({ ...rating, sted: places.find(place => place.slug === slug) }))
     .filter(rating => rating.sted && rating.bmo != null)
     .sort((a, b) => b.bmo - a.bmo);
@@ -129,7 +121,7 @@ export const collectFacts = places => {
     ...favouritesOf(visits),
     ...scoresOf(visits),
     ...farthestOf(visits),
-    quizType: readJson('bmo-bolletype'),
+    quizType: storage.read('bmo-bolletype'),
     ratings: ownRatings(places),
   };
 };

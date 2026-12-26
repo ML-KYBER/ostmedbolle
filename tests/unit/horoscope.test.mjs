@@ -7,14 +7,9 @@ import {
   SIGNS,
   TYPE_TO_SIGN,
 } from '../../site/horoskop/horoskop-data.js';
-import {
-  copenhagenDay,
-  horoscope,
-  placePool,
-  priceLimit,
-  shareText,
-} from '../../site/horoskop/horoskop-logic.js';
+import { horoscope, placePool, priceLimit, shareText } from '../../site/horoskop/horoskop-logic.js';
 import { steder } from '../../site/kort/steder.js';
+import { copenhagenDay } from '../../site/assets/js/core/day.js';
 import { createSuite } from '../support/suite.mjs';
 
 const { check, finish } = createSuite();

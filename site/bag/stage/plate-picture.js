@@ -1,13 +1,11 @@
+import { makeCanvas } from '../../assets/js/core/pictures.js';
 import { PICTURE } from './set-plan.js';
 
 export const createPlatePicture = ({ renderer, set, lens, seats, journey, bun, render, wake }) => {
   const { width, height, frame: box } = PICTURE;
 
   const stack = parts => {
-    const sheet = document.createElement('canvas');
-    sheet.width = width;
-    sheet.height = height;
-    const pen = sheet.getContext('2d');
+    const [sheet, pen] = makeCanvas(width, height);
     for (const part of parts) pen.drawImage(part, 0, 0, width, height);
     return sheet;
   };

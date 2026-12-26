@@ -1,4 +1,4 @@
-import { createElement } from './elements.js';
+import { make } from '../assets/js/core/elements.js';
 
 const PIECES = 60;
 const COLOURS = ['#FFB43F', '#FFF9EE', '#FFE7A0', '#2B1D14', '#F7C548'];
@@ -31,10 +31,10 @@ const throwPiece = (piece, angle, speed) => {
 
 export const burstConfetti = story => {
   if (reducedMotion.matches) return;
-  const box = createElement('div', 'konfetti');
+  const box = make('div', 'konfetti');
   story.append(box);
   for (let index = 0; index < PIECES; index++) {
-    const piece = createElement('i', index % 3 ? null : 'tri');
+    const piece = make('i', index % 3 ? null : 'tri');
     piece.style.background = COLOURS[index % COLOURS.length];
     piece.style.left = `${50 + (Math.random() - 0.5) * 20}%`;
     piece.style.top = '42%';

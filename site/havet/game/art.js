@@ -1,3 +1,6 @@
+import { makeSymbol } from '../../assets/js/core/elements.js';
+import { loadImage, svgAddress } from '../../assets/js/core/pictures.js';
+
 const sheets = new Map();
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -32,14 +35,6 @@ const loadSheet = name => {
   return sheets.get(name);
 };
 
-const load = source =>
-  new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
-  });
-
 const boxOf = node => (node.getAttribute('viewBox') || '0 0 100 100').split(/[\s,]+/).map(Number);
 
 export const drawingImage = async (parts, [x, y, width, height], scale = 2) => {
@@ -54,8 +49,10 @@ export const drawingImage = async (parts, [x, y, width, height], scale = 2) => {
       return `<svg x="${px}" y="${py}" width="${pw}" height="${ph}" viewBox="${bx} ${by} ${bw} ${bh}" overflow="visible">${copy.innerHTML}</svg>`;
     }),
   );
-  return load(
-    `<svg xmlns="${SVG}" width="${Math.ceil(width * scale)}" height="${Math.ceil(height * scale)}" viewBox="${x} ${y} ${width} ${height}">${inside.join('')}</svg>`,
+  return loadImage(
+    svgAddress(
+      `<svg xmlns="${SVG}" width="${Math.ceil(width * scale)}" height="${Math.ceil(height * scale)}" viewBox="${x} ${y} ${width} ${height}">${inside.join('')}</svg>`,
+    ),
   );
 };
 
@@ -66,11 +63,7 @@ export const symbolImage = async (sheet, id, scale = 2) => {
 };
 
 export const symbolUse = (sheet, id, className) => {
-  const svg = document.createElementNS(SVG, 'svg'),
-    use = document.createElementNS(SVG, 'use');
-  use.setAttribute('href', `${SHEETS[sheet] ?? sheet}#${id}`);
-  svg.setAttribute('aria-hidden', 'true');
-  if (className) svg.setAttribute('class', className);
-  svg.append(use);
-  return svg;
+  const symbol = makeSymbol(`${SHEETS[sheet] ?? sheet}#${id}`, { 'aria-hidden': 'true' });
+  if (className) symbol.setAttribute('class', className);
+  return symbol;
 };

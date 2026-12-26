@@ -1,7 +1,8 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { makeCanvas } from '../../assets/js/core/pictures.js';
 import { imageOf } from './figure-image.js';
 import { FIGURE } from './walker-atlas.js';
-import { readHat } from './walker-figure.js';
+import { figureTexture, readHat } from './walker-figure.js';
 
 const UNIT = 1 / 120;
 const SCALE = 2;
@@ -24,28 +25,19 @@ const hatTexture = async id => {
   const response = await fetch(`./${FIGURE.file}`);
   const text = await response.text();
   const image = await imageOf(text, FIGURE.width * SCALE, FIGURE.height * SCALE);
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil(piece.w * SCALE);
-  canvas.height = Math.ceil(piece.h * SCALE);
-  canvas
-    .getContext('2d')
-    .drawImage(
-      image,
-      piece.x * SCALE,
-      piece.y * SCALE,
-      piece.w * SCALE,
-      piece.h * SCALE,
-      0,
-      0,
-      canvas.width,
-      canvas.height,
-    );
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.generateMipmaps = false;
-  texture.minFilter = THREE.LinearFilter;
-  texture.premultiplyAlpha = true;
-  return texture;
+  const [canvas, pen] = makeCanvas(Math.ceil(piece.w * SCALE), Math.ceil(piece.h * SCALE));
+  pen.drawImage(
+    image,
+    piece.x * SCALE,
+    piece.y * SCALE,
+    piece.w * SCALE,
+    piece.h * SCALE,
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
+  return figureTexture(canvas);
 };
 
 export const createHatFlight = async (stage, wake) => {

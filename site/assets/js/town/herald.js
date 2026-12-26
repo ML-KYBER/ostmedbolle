@@ -1,5 +1,8 @@
+import { wait } from '../core/utils.js';
+import { storage } from '../core/storage.js';
 import { openDialogue } from './dialogue.js';
-import { el, reduced, sleep, streetLayer, townSymbol } from './figures.js';
+import { make } from '../core/elements.js';
+import { reduced, streetLayer, townSymbol } from './figures.js';
 import { showRooms } from '../street/street.js';
 
 const ASKED = 'bmo-herold';
@@ -13,10 +16,10 @@ export function mountHerald() {
   if (figure?.isConnected) return figure;
   const layer = streetLayer();
   if (!layer) return null;
-  figure = el('button', 'by-herold');
+  figure = make('button', 'by-herold');
   figure.type = 'button';
   figure.setAttribute('aria-label', 'Herolden: Spørg ham igen');
-  figure.append(townSymbol('herold', '0 0 120 160'));
+  figure.append(townSymbol('herold', { viewBox: '0 0 120 160' }));
   figure.addEventListener('click', () => askAgain());
   layer.append(figure);
   return figure;
@@ -35,14 +38,12 @@ async function trumpet() {
     ],
     { duration: 900, easing: 'ease-out' },
   ).finished;
-  await sleep(150);
+  await wait(150);
 }
 
 async function ask() {
   await trumpet();
-  try {
-    localStorage.setItem(ASKED, '1');
-  } catch {}
+  storage.set(ASKED, '1');
   const answer = await openDialogue({
     speaker: 'Herolden',
     portrait: 'herold',
@@ -53,7 +54,7 @@ async function ask() {
     ],
   });
   if (answer === 'kort') {
-    for (let tries = 0; tries < 20 && document.querySelector('.dialogue'); tries++) await sleep(50);
+    for (let tries = 0; tries < 20 && document.querySelector('.dialogue'); tries++) await wait(50);
     document.querySelector('a.uk.port.kortknap')?.click();
     return 'kort';
   }
@@ -72,11 +73,7 @@ function askAgain() {
 }
 
 export function askAtCastle() {
-  let asked = false;
-  try {
-    asked = Boolean(localStorage.getItem(ASKED));
-  } catch {}
-  if (asked && !asking) {
+  if (storage.get(ASKED) && !asking) {
     mountHerald();
     return Promise.resolve(null);
   }

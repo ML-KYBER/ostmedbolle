@@ -1,4 +1,5 @@
-import { addElement, createSvg } from '../dom.js';
+import { addSvg } from '../../assets/js/core/elements.js';
+import { addElement } from '../dom.js';
 import { formatNumber } from '../format.js';
 import { drawGrid } from './axes.js';
 import { inflationRows, niceTicks } from './data.js';
@@ -35,10 +36,10 @@ const drawPeriods = (svg, rows, { width, height, plotWidth, toX }) => {
   const step = Math.ceil((rows.length * 56) / plotWidth);
   rows.forEach((row, index) => {
     if (narrow ? row.period.endsWith('H1') : index % step === 0)
-      createSvg(
+      addSvg(
+        svg,
         'text',
         { class: 'kurve-akse', x: toX(index), y: height - 8, 'text-anchor': 'middle' },
-        svg,
         axisLabel(row.period, width),
       );
   });
@@ -51,7 +52,7 @@ const drawLine = (svg, rows, { key, className, name }, { toX, toY }) => {
   const path = points
     .map(([x, y], index) => `${index ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`)
     .join('');
-  createSvg('path', { class: `kurve-linje ${className}`, d: path }, svg);
+  addSvg(svg, 'path', { class: `kurve-linje ${className}`, d: path });
   return points.length ? { name, endsAt: points.at(-1)[1] } : null;
 };
 
@@ -60,10 +61,10 @@ const drawNames = (svg, lines, { width, margin }) => {
   for (let i = 1; i < ends.length; i++)
     ends[i].endsAt = Math.max(ends[i].endsAt, ends[i - 1].endsAt + LABEL_GAP);
   for (const end of ends)
-    createSvg(
+    addSvg(
+      svg,
       'text',
       { class: 'kurve-etiket', x: width - margin.r + 8, y: end.endsAt + 4 },
-      svg,
       end.name,
     );
 };
@@ -72,16 +73,12 @@ const drawDots = (svg, rows, { toX, toY }, tooltip) => {
   rows.forEach((row, index) => {
     for (const { key, className, name } of [BUN, BREAD]) {
       if (row[key] == null) continue;
-      const dot = createSvg(
-        'circle',
-        {
-          class: `kurve-punkt kurve-mark ${className}`,
-          cx: toX(index),
-          cy: toY(row[key]),
-          r: 4.5,
-        },
-        svg,
-      );
+      const dot = addSvg(svg, 'circle', {
+        class: `kurve-punkt kurve-mark ${className}`,
+        cx: toX(index),
+        cy: toY(row[key]),
+        r: 4.5,
+      });
       tooltip.bind(dot, [row.period, `${name}: ${formatNumber(row[key], 1)}`]);
     }
   });
@@ -89,7 +86,7 @@ const drawDots = (svg, rows, { toX, toY }, tooltip) => {
 
 const draw = (host, width, rows, tooltip, hasBread) => {
   const chart = layout(width, rows, hasBread);
-  const svg = createSvg('svg', { viewBox: `0 0 ${width} ${chart.height}`, role: 'group' }, host);
+  const svg = addSvg(host, 'svg', { viewBox: `0 0 ${width} ${chart.height}`, role: 'group' });
   svg.setAttribute(
     'aria-label',
     'Linjediagram: bollens pris og brødpriserne i Danmark, første halvår = 100',
@@ -106,12 +103,13 @@ const addLegend = (fig, host, series) => {
   fig.insertBefore(legend, host);
   for (const { className, name } of series) {
     const item = addElement(legend, 'li');
-    const key = createSvg(
-      'svg',
-      { viewBox: '0 0 28 10', width: 28, height: 10, 'aria-hidden': 'true' },
-      item,
-    );
-    createSvg('path', { class: `kurve-linje ${className}`, d: 'M2 5H26' }, key);
+    const key = addSvg(item, 'svg', {
+      viewBox: '0 0 28 10',
+      width: 28,
+      height: 10,
+      'aria-hidden': 'true',
+    });
+    addSvg(key, 'path', { class: `kurve-linje ${className}`, d: 'M2 5H26' });
     addElement(item, 'span', null, name);
   }
 };

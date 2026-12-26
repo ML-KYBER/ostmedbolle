@@ -1,4 +1,5 @@
 import { symbolUse } from '../game/art.js';
+import { make } from '../../assets/js/core/elements.js';
 import { hatById } from '../../assets/js/kiosk/hats.js';
 import { CHEESE, LAND, MISSION_TITLES } from '../game/lines.js';
 
@@ -35,13 +36,6 @@ export const createReward = ({ sound }) => {
     settle = null;
   };
 
-  const node = (tag, className, text) => {
-    const made = document.createElement(tag);
-    if (className) made.className = className;
-    if (text) made.textContent = text;
-    return made;
-  };
-
   return {
     get open() {
       return !box.hidden;
@@ -50,21 +44,21 @@ export const createReward = ({ sound }) => {
     show(id, { cheese, hat, perfect }) {
       close();
       const prize = hat && hatById(hat),
-        line = node('div', 'praemie-ting');
+        line = make('div', 'praemie-ting');
       if (SIX[id]) line.append(symbolUse('ting', SIX[id], 'praemie-seks'));
       if (prize) {
         line.append(wearing(hat));
       }
-      const next = node('button', 'knap', LAND.onwards);
+      const next = make('button', 'knap', LAND.onwards);
       next.type = 'button';
       next.addEventListener('click', close);
       box.replaceChildren(
         ...[
-          node('h2', '', MISSION_TITLES[id]),
-          perfect ? node('p', 'praemie-flot', LAND.well) : null,
+          make('h2', '', MISSION_TITLES[id]),
+          perfect ? make('p', 'praemie-flot', LAND.well) : null,
           line.childElementCount ? line : null,
-          prize ? node('p', 'praemie-navn', prize.name) : null,
-          cheese ? node('p', 'praemie-ost', CHEESE.reward(cheese)) : null,
+          prize ? make('p', 'praemie-navn', prize.name) : null,
+          cheese ? make('p', 'praemie-ost', CHEESE.reward(cheese)) : null,
           next,
         ].filter(Boolean),
       );

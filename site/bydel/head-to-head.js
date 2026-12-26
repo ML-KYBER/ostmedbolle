@@ -1,5 +1,5 @@
+import { make } from '../assets/js/core/elements.js';
 import { createComparison, METRICS } from './comparison.js';
-import { createElement } from './dom.js';
 import { formatKr, formatKurs } from './format.js';
 import { sortRows } from './standings.js';
 
@@ -17,14 +17,14 @@ const shareText = (a, b) => {
 const createChips = (rows, onPick) => {
   const chips = new Map();
   for (const row of rows) {
-    const chip = createElement('button', 'chip');
+    const chip = make('button', 'chip');
     chip.type = 'button';
     chip.dataset.bydel = row.name;
-    chip.append(createElement('i', 'prik'), createElement('span', null, row.label));
+    chip.append(make('i', 'prik'), make('span', null, row.label));
     chip.addEventListener('click', () => onPick(row.name));
     chips.set(row.name, chip);
   }
-  const picker = createElement('div', 'chips valg-raekke');
+  const picker = make('div', 'chips valg-raekke');
   picker.setAttribute('role', 'group');
   picker.setAttribute('aria-label', 'Vælg to bydele');
   picker.append(...chips.values());
@@ -67,12 +67,12 @@ export function createHeadToHead(host, rows) {
     picked.push(name);
     render();
   });
-  const output = createElement('div', 'mod-udfald');
-  const shareRow = createElement('div', 'del-raekke');
-  const shareButton = createElement('button', 'knap', 'Del sammenligningen');
+  const output = make('div', 'mod-udfald');
+  const shareRow = make('div', 'del-raekke');
+  const shareButton = make('button', 'knap', 'Del sammenligningen');
   shareButton.type = 'button';
   shareButton.id = 'del';
-  const shareNote = createElement('p', 'del-tekst');
+  const shareNote = make('p', 'del-tekst');
   shareNote.id = 'del-tekst';
   shareNote.setAttribute('role', 'status');
   shareRow.append(shareButton, shareNote);

@@ -1,4 +1,4 @@
-import { storage } from '../core/utils.js';
+import { storage } from '../core/storage.js';
 import { currentStop } from './street.js';
 
 const GREETED = 'bmo-holger-hej';

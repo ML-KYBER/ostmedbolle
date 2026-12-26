@@ -1,5 +1,5 @@
 import { fadeWhenScrolls } from '../assets/js/core/scroll-fade.js';
-import { el } from './dom.js';
+import { make } from '../assets/js/core/elements.js';
 import { STEPS } from './steps/list.js';
 
 const LAST = STEPS.length - 1;
@@ -9,7 +9,7 @@ export const createPanel = refs => {
 
   const buildDots = () => {
     for (const step of STEPS) {
-      const dot = el('li', 'prik');
+      const dot = make('li', 'prik');
       dot.dataset.trin = step.id;
       refs.prikker.append(dot);
     }

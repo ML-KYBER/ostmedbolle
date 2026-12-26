@@ -1,22 +1,11 @@
+import { storage } from '../../assets/js/core/storage.js';
 import { createBank } from './bank.js';
 
 const SITE_FLAG = 'bmo-lyd';
 
-const chosen = () => {
-  try {
-    return localStorage.getItem(SITE_FLAG) === '1';
-  } catch (error) {
-    return false;
-  }
-};
+const chosen = () => storage.get(SITE_FLAG) === '1';
 
-const remember = value => {
-  try {
-    localStorage.setItem(SITE_FLAG, value ? '1' : '0');
-  } catch (error) {
-    return;
-  }
-};
+const remember = value => storage.set(SITE_FLAG, value ? '1' : '0');
 
 const syncSite = value =>
   import('../../assets/js/core/sound.js')

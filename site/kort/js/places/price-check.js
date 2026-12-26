@@ -1,5 +1,6 @@
+import { median } from '../../../assets/js/core/utils.js';
 import { steder } from './place-data.js';
-import { median, priceVerdict, pricedVisits } from '../../../indeks/visits.js';
+import { priceVerdict, pricedVisits } from '../../../indeks/visits.js';
 import { senesteMaaned } from '../../../indeks/data.js';
 import { areaOf, distanceInMeters } from './places.js';
 import { actions } from '../core/state.js';

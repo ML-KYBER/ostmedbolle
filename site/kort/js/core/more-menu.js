@@ -1,3 +1,4 @@
+import { storage } from '../../../assets/js/core/storage.js';
 import { fetchVoteData, resetVote, timeLeft, vote } from '../community/vote-data.js';
 import {
   deselectPlace,
@@ -20,7 +21,6 @@ import {
   createIcon,
   hasMap,
   monthName,
-  removeStored,
 } from './helpers.js';
 
 const TITLE = 'Udforsk BMO';
@@ -213,5 +213,5 @@ export const openMore = fromKeyboard => {
 };
 
 export const setupMore = () => {
-  removeStored('bmo-genveje');
+  storage.remove('bmo-genveje');
 };

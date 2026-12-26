@@ -6,6 +6,7 @@ test-results/
 .tmp/
 tools/map/.cache/
 .env
+__pycache__/
 .DS_Store
 ._*
 *.sqlite

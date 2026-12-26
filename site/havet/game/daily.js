@@ -1,4 +1,4 @@
-import { seededRandom } from '../../assets/js/core/random.js';
+import { seedOf, seededRandom } from '../../assets/js/core/random.js';
 import { PLACES, SEA, distance, placeOf } from './places.js';
 
 const FREIGHT_TO = ['fyr', 'ost', 'smoer', 'sael', 'vrag'];
@@ -9,11 +9,7 @@ export const dayKey = (now = new Date()) =>
     .map((part, i) => String(part).padStart(i ? 2 : 4, '0'))
     .join('-');
 
-export const seededFrom = text => {
-  let seed = 2166136261;
-  for (const letter of text) seed = Math.imul(seed ^ letter.charCodeAt(0), 16777619);
-  return seededRandom(seed);
-};
+export const seededFrom = text => seededRandom(seedOf(text));
 
 export const openSpot = (random, { clear = 18, keep = 30, others = [], apart = 40 } = {}) => {
   for (let tries = 0; tries < 200; tries++) {

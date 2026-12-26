@@ -1,4 +1,5 @@
-import { readStored, writeStored } from '../core/helpers.js';
+import { storage } from '../../../assets/js/core/storage.js';
+import { wait } from '../../../assets/js/core/utils.js';
 
 export const RATING_API = '/api/bedom.php';
 export const FALLBACK_ERROR = 'Det gik ikke. Prøv igen om lidt.';
@@ -9,15 +10,13 @@ const encoder = new TextEncoder();
 
 const apiError = code => Object.assign(new Error(code), { code });
 
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-
 export const browserId = () => {
-  let id = readStored('bmo-enhed');
+  let id = storage.read('bmo-enhed');
   if (typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id)) {
     id = [...crypto.getRandomValues(new Uint8Array(32))]
       .map(byte => byte.toString(16).padStart(2, '0'))
       .join('');
-    writeStored('bmo-enhed', id);
+    storage.write('bmo-enhed', id);
   }
   return id;
 };

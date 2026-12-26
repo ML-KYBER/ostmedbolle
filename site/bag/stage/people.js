@@ -1,6 +1,7 @@
 import { wornHat } from '../../assets/js/kiosk/hats.js';
 import { PEOPLE } from './set-plan.js';
-import { APPRENTICE_ORIGIN, BAKER_ORIGIN, node, placeFigure, use } from './svg.js';
+import { makeSvg } from '../../assets/js/core/elements.js';
+import { APPRENTICE_ORIGIN, BAKER_ORIGIN, placeFigure, use } from './svg.js';
 
 const hop = group => {
   group.classList.remove('hopper');
@@ -9,7 +10,7 @@ const hop = group => {
 };
 
 const showPose = (group, pose, parts) => {
-  const body = node('g', { class: 'krop' });
+  const body = makeSvg('g', { class: 'krop' });
   body.append(...parts);
   group.replaceChildren(body);
   group.dataset.stilling = pose;

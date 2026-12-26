@@ -1,3 +1,4 @@
+import { storage } from '../../../assets/js/core/storage.js';
 import { steder } from '../places/place-data.js';
 import {
   createReturnButton,
@@ -38,10 +39,8 @@ import {
   formatScore,
   launchConfetti,
   normalizeSearchText,
-  readStored,
   reducedMotion,
   shareOrCopy,
-  writeStored,
 } from '../core/helpers.js';
 
 const STORAGE_KEY = 'bmo-gaet';
@@ -64,13 +63,13 @@ const candidateBySlug = new Map(candidates.map(place => [place.slug, place]));
 const loadGame = () => {
   const day = dayNumber();
   if (game?.day === day) return;
-  game = restoreGame(readStored(STORAGE_KEY), day, new Set(candidateBySlug.keys()));
+  game = restoreGame(storage.read(STORAGE_KEY), day, new Set(candidateBySlug.keys()));
   answer = answerFor(day, steder);
   if (game.guesses.length >= MAX_GUESSES && !game.done) finishGame(game, false);
   save();
 };
 
-const save = () => writeStored(STORAGE_KEY, game);
+const save = () => storage.write(STORAGE_KEY, game);
 
 const comparisonsOf = () =>
   game.guesses.map(slug => compareGuess(candidateBySlug.get(slug), answer));

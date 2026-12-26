@@ -1,4 +1,5 @@
 import { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters } from '../kort/js/places/geography.js';
+import { mean, median } from '../assets/js/core/utils.js';
 
 const COPENHAGEN_RADIUS = 15000;
 export const REST_OF_DENMARK = 'Resten af Danmark';
@@ -16,14 +17,6 @@ const regionOf = place => {
 const round = (value, decimals) => {
   const factor = 10 ** decimals;
   return Math.round(value * factor) / factor;
-};
-
-const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
-
-export const median = values => {
-  const sorted = [...values].sort((a, b) => a - b),
-    n = sorted.length;
-  return n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
 };
 
 const lettersOf = text =>

@@ -1,21 +1,14 @@
+import { make, makeSvg } from '../../assets/js/core/elements.js';
 import { counter } from '../counters.js';
-import {
-  animateIn,
-  animated,
-  barColumn,
-  bunImage,
-  createElement,
-  createSvg,
-  sentence,
-} from '../elements.js';
+import { animateIn, animated, barColumn, bunImage, sentence } from '../elements.js';
 import { longDate, oneDecimal, wholeNumber } from '../text.js';
 
 const winners = best => {
-  const list = animateIn(createElement('div', 'vindere'), 3);
+  const list = animateIn(make('div', 'vindere'), 3);
   for (const visit of best) {
-    const row = createElement('div');
-    const words = createElement('span');
-    words.append(createElement('b', null, visit.navn), `${visit.by}, ${longDate(visit.dato)}`);
+    const row = make('div');
+    const words = make('span');
+    words.append(make('b', null, visit.navn), `${visit.by}, ${longDate(visit.dato)}`);
     row.append(bunImage(visit.bun), words);
     list.append(row);
   }
@@ -23,8 +16,8 @@ const winners = best => {
 };
 
 const bestBun = ({ best, top }) => {
-  const crown = createSvg('svg', { viewBox: '0 0 64 44', class: 'krone', 'aria-hidden': 'true' });
-  crown.append(createSvg('path', { d: 'M4 14l14 12L32 4l14 22 14-12-6 28H10z' }));
+  const crown = makeSvg('svg', { viewBox: '0 0 64 44', class: 'krone', 'aria-hidden': 'true' });
+  crown.append(makeSvg('path', { d: 'M4 14l14 12L32 4l14 22 14-12-6 28H10z' }));
   const list = winners(best);
   return [
     animated('p', 'lille', 'Den bedste bolle', 0),
@@ -44,21 +37,21 @@ const worstBun = ({ worst, bottom }) => [
 ];
 
 const seesaw = (cheapest, dearest) => {
-  const toy = animateIn(createElement('div', 'vippe'), 2);
-  const plank = createElement('div', 'planke');
+  const toy = animateIn(make('div', 'vippe'), 2);
+  const plank = make('div', 'planke');
   for (const [visit, bun] of [
     [cheapest, 6],
     [dearest, 2],
   ]) {
-    const end = createElement('div');
+    const end = make('div');
     end.append(
       bunImage(bun),
-      createElement('b', null, `${wholeNumber(visit.pris)} kr.`),
-      createElement('small', null, `${visit.navn}, ${visit.by}`),
+      make('b', null, `${wholeNumber(visit.pris)} kr.`),
+      make('small', null, `${visit.navn}, ${visit.by}`),
     );
     plank.append(end);
   }
-  toy.append(plank, createElement('i', 'fod'));
+  toy.append(plank, make('i', 'fod'));
   return toy;
 };
 
@@ -84,19 +77,19 @@ const prices = ({ cheapest, dearest }) => {
 };
 
 const route = town => {
-  const drawing = createSvg('svg', {
+  const drawing = makeSvg('svg', {
     viewBox: '0 0 300 120',
     class: 'bue',
     'aria-hidden': 'true',
   });
   const arc = 'M30 100Q150-30 270 100';
   drawing.append(
-    createSvg('path', { d: arc, class: 'linje' }),
-    createSvg('path', { d: arc, class: 'sti', pathLength: 100 }),
-    createSvg('circle', { cx: 30, cy: 100, r: 6 }),
-    createSvg('circle', { cx: 270, cy: 100, r: 6 }),
-    createSvg('text', { x: 30, y: 120, 'text-anchor': 'middle' }, 'KBH'),
-    createSvg('text', { x: 270, y: 120, 'text-anchor': 'middle' }, town),
+    makeSvg('path', { d: arc, class: 'linje' }),
+    makeSvg('path', { d: arc, class: 'sti', pathLength: 100 }),
+    makeSvg('circle', { cx: 30, cy: 100, r: 6 }),
+    makeSvg('circle', { cx: 270, cy: 100, r: 6 }),
+    makeSvg('text', { x: 30, y: 120, 'text-anchor': 'middle' }, 'KBH'),
+    makeSvg('text', { x: 270, y: 120, 'text-anchor': 'middle' }, town),
   );
   return drawing;
 };
@@ -115,7 +108,7 @@ const farthestBun = ({ farthest, kilometres, countries }) => {
 };
 
 const years = ({ perYear, record }) => {
-  const chart = animateIn(createElement('div', 'aar'), 2);
+  const chart = animateIn(make('div', 'aar'), 2);
   const [recordYear, most] = record;
   perYear.forEach(([year, visits], index) => {
     chart.append(

@@ -1,6 +1,7 @@
+import { make } from '../../assets/js/core/elements.js';
 import { symbolUse } from '../game/art.js';
 import { CHEESE } from '../game/lines.js';
-import { byId, make } from './elements.js';
+import { byId } from './elements.js';
 
 const NAME_MS = 3600;
 const NOTE_MS = 3000;

@@ -1,11 +1,11 @@
 import { steder } from '../kort/js/places/place-data.js';
-import { readStored, writeStored } from '../kort/js/core/helpers.js';
 import { setupConsent } from '../assets/js/privacy/consent.js';
 import { setupSiteMenu } from '../assets/js/page/site-menu.js?v=2';
-import { storage } from '../assets/js/core/utils.js';
+import { copenhagenDay } from '../assets/js/core/day.js';
+import { storage } from '../assets/js/core/storage.js';
 import { renderCard } from './horoskop-card.js';
 import { SIGNS, TYPE_TO_SIGN } from './horoskop-data.js';
-import { copenhagenDay, horoscope, signById } from './horoskop-logic.js';
+import { horoscope, signById } from './horoskop-logic.js';
 import { createOverview } from './horoskop-overview.js';
 import { createPicker } from './horoskop-picker.js';
 import { setupShare } from './horoskop-share.js';
@@ -27,14 +27,14 @@ const readingFor = signId => horoscope(signId, day, steder);
 
 // The sign chosen last time, else the one the quiz points to, else the first.
 const startSign = () => {
-  const saved = readStored(SIGN_KEY) || storage.get(SIGN_KEY);
+  const saved = storage.read(SIGN_KEY) || storage.get(SIGN_KEY);
   if (saved && signById(saved)) return saved;
-  const quiz = readStored(QUIZ_KEY);
+  const quiz = storage.read(QUIZ_KEY);
   return TYPE_TO_SIGN[quiz?.type] ?? SIGNS[0].id;
 };
 
 const choose = (signId, fromClick) => {
-  writeStored(SIGN_KEY, signId);
+  storage.write(SIGN_KEY, signId);
   picker.press(signId);
   current = readingFor(signId);
   renderCard(card, current);

@@ -1,5 +1,6 @@
 import { giveFocus, openedByKeyboard } from '../core/quiet-focus.js';
-import { reduced, sheetHref, symbol } from './figures.js';
+import { addStylesheet, makeHtml, makeSymbol, townSheet } from '../core/elements.js';
+import { reduced } from './figures.js';
 
 const STYLE = '/assets/css/dialogue.css?v=4';
 const LONG_LABEL = 11;
@@ -15,25 +16,13 @@ let counter = 0;
 
 const modifier = event => ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(event.key);
 
-function el(tag, attributes = {}, text = '') {
-  const element = document.createElement(tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
-  if (text) element.textContent = text;
-  return element;
-}
-
 function loadStyle() {
-  styled ??= new Promise(resolve => {
-    const link = el('link', { rel: 'stylesheet', href: STYLE });
-    link.addEventListener('load', resolve, { once: true });
-    link.addEventListener('error', resolve, { once: true });
-    document.head.append(link);
-  });
+  styled ??= addStylesheet(STYLE).catch(() => {});
   return styled;
 }
 
 function portraitOf(portrait) {
-  return typeof portrait === 'string' ? { sheet: sheetHref(), id: portrait } : portrait;
+  return typeof portrait === 'string' ? { sheet: townSheet(), id: portrait } : portrait;
 }
 
 async function hasSymbol({ sheet, id }) {
@@ -51,7 +40,9 @@ function portraitNode({ sheet, id }) {
   const frame = document.createElement('span');
   frame.className = 'dialogue-medalje';
   frame.setAttribute('aria-hidden', 'true');
-  frame.append(symbol(`${sheet}#${id}`, '12 24 96 96', 'dialogue-portraet'));
+  frame.append(
+    makeSymbol(`${sheet}#${id}`, { viewBox: '12 24 96 96', class: 'dialogue-portraet' }),
+  );
   return frame;
 }
 
@@ -91,7 +82,7 @@ function typed(dialogue) {
 function build(dialogue) {
   const { speaker, text = '', title, choices = [], more, portrait } = dialogue.options;
   const id = `dialogue-${++counter}`;
-  const box = el('div', {
+  const box = makeHtml('div', {
     class: 'dialogue',
     role: 'dialog',
     'aria-labelledby': `${id}-navn`,
@@ -103,24 +94,24 @@ function build(dialogue) {
     box.classList.add('med-portraet');
     box.append(portraitNode(portraitOf(portrait)));
   }
-  box.append(el('p', { class: 'dialogue-navn', id: `${id}-navn` }, speaker));
-  const body = el('div', { class: 'dialogue-krop' });
-  if (title) body.append(el('h2', { class: 'dialogue-titel' }, title));
-  const paragraph = el('p', { class: 'dialogue-tekst', id: `${id}-tekst` });
-  const shown = el('span', { class: 'dialogue-skrevet' });
-  const rest = el('span', { class: 'dialogue-rest' });
+  box.append(makeHtml('p', { class: 'dialogue-navn', id: `${id}-navn` }, speaker));
+  const body = makeHtml('div', { class: 'dialogue-krop' });
+  if (title) body.append(makeHtml('h2', { class: 'dialogue-titel' }, title));
+  const paragraph = makeHtml('p', { class: 'dialogue-tekst', id: `${id}-tekst` });
+  const shown = makeHtml('span', { class: 'dialogue-skrevet' });
+  const rest = makeHtml('span', { class: 'dialogue-rest' });
   paragraph.append(shown, rest);
   body.append(paragraph);
   box.append(body);
   if (more) {
-    const link = el('a', { class: 'dialogue-mere', href: more.href }, more.label);
+    const link = makeHtml('a', { class: 'dialogue-mere', href: more.href }, more.label);
     link.addEventListener('click', event => dialogue.options.onMore?.(event));
     box.append(link);
   }
   if (choices.length > 0) {
-    const row = el('div', { class: 'dialogue-valg' });
+    const row = makeHtml('div', { class: 'dialogue-valg' });
     for (const choice of choices) {
-      const button = el(
+      const button = makeHtml(
         'button',
         { type: 'button', class: 'dialogue-knap', 'data-valg': choice.id },
         choice.label,

@@ -1,4 +1,5 @@
 import { ctx } from '../core/dom.js';
+import { makeCanvas } from '../core/pictures.js';
 import { NIGHT, night, sceneColors } from './colors.js';
 import { state } from '../core/state.js';
 import { stage, stageTop } from './stage.js';
@@ -14,10 +15,7 @@ function layer(name, paint, top) {
   const key = `${width}x${height}@${ratio}:${dark}:${top}`;
   const cached = layers.get(name);
   if (cached && cached.key === key) return cached.canvas;
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil(width * ratio);
-  canvas.height = Math.ceil(height * ratio);
-  const context = canvas.getContext('2d');
+  const [canvas, context] = makeCanvas(Math.ceil(width * ratio), Math.ceil(height * ratio));
   context.scale(ratio, ratio);
   context.lineJoin = 'round';
   context.lineCap = 'round';

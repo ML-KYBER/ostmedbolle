@@ -1,9 +1,10 @@
-import { storage } from '../core/utils.js';
+import { wait } from '../core/utils.js';
 import { loadedGames, state } from '../core/state.js';
 import { loadGame } from '../games/loader.js';
 import { startGame } from '../games/session.js';
 import { leaveGame } from '../games/arcade.js';
 import { cheeseBank } from '../cheese/bank.js';
+import { storage } from '../core/storage.js';
 import { createCurtain } from './abyss-curtain.js';
 import { createReturn } from './abyss-return.js';
 
@@ -13,7 +14,6 @@ const RISE = 450;
 const WAIT = 6000;
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const welcoming = () => root.classList.contains('velkomst');
 
 const keepRecord = sign => {

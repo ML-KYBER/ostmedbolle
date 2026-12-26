@@ -1,4 +1,5 @@
-import { clamp, storage } from '../assets/js/core/utils.js';
+import { clamp } from '../assets/js/core/utils.js';
+import { storage } from '../assets/js/core/storage.js';
 
 const SOUND_KEY = 'bmo-lyd';
 const VOLUME = 0.6;

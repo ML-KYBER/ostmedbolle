@@ -1,4 +1,5 @@
-import { el, wait } from '../dom.js';
+import { wait } from '../../assets/js/core/utils.js';
+import { make } from '../../assets/js/core/elements.js';
 import { SCORE_LABELS, formatScore } from './compare.js';
 
 const TURN_MS = 220;
@@ -6,11 +7,11 @@ const TURN_MS = 220;
 export const buildTiles = list => {
   list.replaceChildren();
   return SCORE_LABELS.map(([label, key]) => {
-    const tile = el('div', key === 'total' ? 'flise i-alt' : 'flise');
+    const tile = make('div', key === 'total' ? 'flise i-alt' : 'flise');
     tile.dataset.punkt = key;
-    const face = el('dd', null, '?');
+    const face = make('dd', null, '?');
     face.setAttribute('aria-hidden', 'true');
-    tile.append(el('dt', null, label), face);
+    tile.append(make('dt', null, label), face);
     list.append(tile);
     return { tile, face, key };
   });

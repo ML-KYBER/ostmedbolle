@@ -1,6 +1,7 @@
+import { make } from '../../assets/js/core/elements.js';
 import { PAGE } from '../game/lines.js';
 import { createCounter } from './counter.js';
-import { byId, holdsHorn, make, onTap } from './elements.js';
+import { byId, holdsHorn, onTap } from './elements.js';
 import { createNotices } from './notices.js';
 import { createPrompt } from './prompt.js';
 

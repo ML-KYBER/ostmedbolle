@@ -1,3 +1,4 @@
+import { clamp } from '../../../assets/js/core/utils.js';
 import { COPENHAGEN_CENTRE, angleBetween } from '../places/geography.js';
 
 export const AXES = [
@@ -25,8 +26,6 @@ const GRADE_KEYS = ['bolle', 'smor', 'ost'];
 
 const mean = values =>
   values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : null;
-
-const clamp = value => Math.min(1, Math.max(0, value));
 
 const isGrade = value => typeof value === 'number' && value >= 1 && value <= MAX_GRADE;
 

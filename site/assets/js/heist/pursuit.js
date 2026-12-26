@@ -1,5 +1,6 @@
 import { cheeseBank, spendCheese } from '../cheese/bank.js';
-import { clamp } from '../core/utils.js';
+import { clamp, twoFrames } from '../core/utils.js';
+import { make } from '../core/elements.js';
 import { setPolice } from '../flugt/police.js';
 import { borrowHat } from '../kiosk/hats.js';
 import { halt, streetEnds, walkSpeed, walkTo } from '../street/street.js';
@@ -7,13 +8,10 @@ import { showArrest, verdict } from './arrest.js';
 import { watchCave } from './cave.js';
 import { COPTER, createChase, refit, step } from './chase.js';
 import { hear } from './sounds.js';
-import { createView, make } from './view.js';
+import { createView } from './view.js';
 
 const SIREN_GAP = 7;
 const root = document.documentElement;
-const twoFrames = () =>
-  new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-
 const statusLine = () => {
   const line = make('p', 'jagt-sagt');
   line.setAttribute('role', 'status');

@@ -1,4 +1,5 @@
 import { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters } from '../kort/js/places/places.js';
+import { median } from '../assets/js/core/utils.js';
 import { priser, senesteMaaned } from './data.js';
 import { seriesValueAt, wilsonInterval } from './stats.js';
 
@@ -12,12 +13,6 @@ const areaOf = place => {
 };
 
 const sorted = values => [...values].sort((a, b) => a - b);
-
-export const median = values => {
-  const s = sorted(values),
-    n = s.length;
-  return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
-};
 
 export const quartile = (values, p) => {
   const s = sorted(values),

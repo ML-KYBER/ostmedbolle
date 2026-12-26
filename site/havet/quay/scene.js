@@ -1,5 +1,6 @@
 import { symbolUse } from '../game/art.js';
-import { el, svg } from '../cards/dom.js';
+import { makeSvg } from '../../assets/js/core/elements.js';
+import { el } from '../cards/dom.js';
 import { HORIZON, SET, SPLASH, STRIPS, flagsFor, papersFor, setFor } from './set.js';
 
 const LAYERS = ['himmel', 'fjern', 'vand', 'skib', 'bag', 'kaj', 'folk', 'baad', 'foran'];
@@ -22,7 +23,7 @@ const FOAM = [
 ];
 
 const foamRow = ([, size, offset]) => {
-  const root = svg('svg', {
+  const root = makeSvg('svg', {
     class: 'kaj-skum',
     viewBox: `0 0 ${SPAN.width} 20`,
     'aria-hidden': 'true',
@@ -30,16 +31,16 @@ const foamRow = ([, size, offset]) => {
   let path = '';
   for (let x = offset; x < SPAN.width; x += 400)
     path += `M${x},12q${8 * size},${-8 * size} ${16 * size},0t${16 * size},0`;
-  root.append(svg('path', { d: path }));
+  root.append(makeSvg('path', { d: path }));
   return root;
 };
 
 const crest = () => {
-  const root = svg('svg', { viewBox: '0 0 336 48', preserveAspectRatio: 'none' }),
+  const root = makeSvg('svg', { viewBox: '0 0 336 48', preserveAspectRatio: 'none' }),
     line = 'M6,14q18,-11 36,0t36,0 36,0 36,0 36,0 36,0 36,0 36,0 36,0';
   root.append(
-    svg('path', { class: 'vand', d: `${line}Q250,52 168,44T6,14Z` }),
-    svg('path', { class: 'skum', d: line }),
+    makeSvg('path', { class: 'vand', d: `${line}Q250,52 168,44T6,14Z` }),
+    makeSvg('path', { class: 'skum', d: line }),
   );
   return root;
 };

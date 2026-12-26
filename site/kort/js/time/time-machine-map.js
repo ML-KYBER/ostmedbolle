@@ -1,7 +1,7 @@
+import { median } from '../../../assets/js/core/utils.js';
 import { map } from '../map/map.js';
 import { steder, punkter } from '../places/place-data.js';
 import { EMPTY_COLLECTION } from '../map/style.js';
-import { median } from '../../../indeks/visits.js';
 import { monthName, reducedMotion } from '../core/helpers.js';
 
 const POP_ID = 'tid-pop';

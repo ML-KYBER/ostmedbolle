@@ -1,3 +1,4 @@
+import { storage } from '../../../assets/js/core/storage.js';
 import { steder } from '../places/place-data.js';
 import {
   createReturnButton,
@@ -30,7 +31,6 @@ import {
   formatPrice,
   formatScore,
   hasMap,
-  readStored,
   shareOrCopy,
 } from '../core/helpers.js';
 
@@ -117,8 +117,8 @@ const buildEmptyActions = () => {
 };
 
 const render = fromKeyboard => {
-  const ratings = readStored('bmo-bedom') || {},
-    quiz = readStored('bmo-bolletype'),
+  const ratings = storage.read('bmo-bedom') || {},
+    quiz = storage.read('bmo-bolletype'),
     bmo = bmoProfile(steder),
     user = userProfile({ ratings, quiz }, steder),
     crowd = communityProfile(community, steder),

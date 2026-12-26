@@ -1,3 +1,4 @@
+import { lehmerRandom } from '../../core/random.js';
 import { follow, pointOn, unitOn } from '../town.js';
 import { layTracks } from './tracks.js';
 
@@ -5,8 +6,6 @@ export const IN = 'cubic-bezier(.5,0,.8,.6)';
 export const OUT = 'cubic-bezier(.16,.84,.3,1)';
 export const SOFT = 'cubic-bezier(.45,.05,.35,1)';
 export const LAND = 'cubic-bezier(.3,1.55,.5,1)';
-
-export const seeded = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 export const pose = ({ x = 0, y = 0, turn = 0, scale = 1, before = '' }) =>
   `${before}translate(${(+x).toFixed(1)}px,${(+y).toFixed(1)}px) rotate(${(+turn).toFixed(1)}deg) scale(${Array.isArray(scale) ? scale.map(s => +s.toFixed(4)).join(',') : +scale.toFixed(4)})`;
@@ -89,7 +88,7 @@ export const createSet = ({ width, height, art, camera, item, hat, seed = 7 }) =
     middle: [width / 2, height / 2],
     small: Math.min(width, height),
     reach: Math.hypot(width, height),
-    random: seeded(seed),
+    random: lehmerRandom(seed),
     unit: unitOn(item),
     on: point => pointOn(item, point),
     follow: point => follow(camera, pointOn(item, point)),

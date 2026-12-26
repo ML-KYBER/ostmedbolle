@@ -23,6 +23,7 @@ import {
   createButton,
   createElement,
   createSvgElement,
+  formatPlaceCount,
   formatScore,
   reducedMotion,
 } from '../core/helpers.js';
@@ -40,11 +41,9 @@ let view = null,
 
 const priceText = stat => (stat.price == null ? '' : `${Math.round(stat.price)} kr.`);
 
-const countText = count => `${count} ${count === 1 ? 'sted' : 'steder'}`;
-
 const captionFor = step => {
   const stat = stats[step],
-    parts = [countText(stat.count)];
+    parts = [formatPlaceCount(stat.count)];
   if (stat.price != null) parts.push(`median ${priceText(stat)}`);
   if (stat.score != null) parts.push(`score ${formatScore(stat.score)}`);
   return `${monthLabel(step)}: ${parts.join(', ')}`;

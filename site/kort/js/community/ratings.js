@@ -1,3 +1,4 @@
+import { storage } from '../../../assets/js/core/storage.js';
 import { createBackButton, replaceSheetContent, sheetContent } from '../core/panel.js';
 import {
   FALLBACK_ERROR,
@@ -19,8 +20,6 @@ import {
   createPrivacyNote,
   formatScore,
   fullSetScoreParts,
-  readStored,
-  writeStored,
 } from '../core/helpers.js';
 
 export const RATING_CATEGORIES = [
@@ -45,7 +44,7 @@ const PRIVACY_TEXT =
 
 const PICK_PROMPT = 'Vælg bolle, ost og smør';
 
-const myRatings = () => readStored('bmo-bedom') || {};
+const myRatings = () => storage.read('bmo-bedom') || {};
 
 const communityScoreText = (entry, short) => {
   if (!entry || !entry[0]) return 'Ikke bedømt af community';
@@ -197,7 +196,7 @@ const openRatingForm = (place, fromKeyboard) => {
       });
       const ratings = myRatings();
       ratings[place.slug] = { k: grades, pris: price, bmo: result.bmo, kit: result.kit };
-      writeStored('bmo-bedom', ratings);
+      storage.write('bmo-bedom', ratings);
       rememberCommunityScore(place.slug, result.folk);
       if (state.view === 'bedom' && activePlace() === place) showThanks(place, result);
     } catch (error) {
@@ -261,7 +260,7 @@ const showThanks = (place, result) => {
       const deleted = await postJson({ action: 'slet', enhed: browserId(), sted: place.slug });
       const ratings = myRatings();
       delete ratings[place.slug];
-      writeStored('bmo-bedom', ratings);
+      storage.write('bmo-bedom', ratings);
       rememberCommunityScore(place.slug, deleted.folk);
       showPlace(place, false);
     } catch (error) {

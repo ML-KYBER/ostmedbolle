@@ -1,4 +1,4 @@
-import { storage } from '../core/utils.js';
+import { storage } from '../core/storage.js';
 import { currentStop, halt, walkTo } from './street.js';
 
 const WAIT_MS = 900;

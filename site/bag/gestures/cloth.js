@@ -1,3 +1,6 @@
+import * as THREE from '../../assets/three/three.module.min.js';
+import { makeCanvas } from '../../assets/js/core/pictures.js';
+import { textureOf } from '../../assets/js/core/textures.js';
 import { domeHeightAt } from '../bun/shape.js';
 import { INK, LAYERS } from '../stage/toon-kit.js';
 
@@ -8,23 +11,18 @@ const BODY = 1.03;
 const THICK = 0.03;
 const SHELL = 1.05;
 
-const stripes = THREE => {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
-  const pen = canvas.getContext('2d');
+const stripes = () => {
+  const [canvas, pen] = makeCanvas(128, 128);
   pen.fillStyle = '#FFF9EE';
   pen.fillRect(0, 0, 128, 128);
   pen.fillStyle = '#E04F3C';
   for (const at of [26, 36, 92]) pen.fillRect(at, 0, 7, 128);
   pen.fillStyle = 'rgba(43,29,20,0.07)';
   for (let at = 4; at < 128; at += 12) pen.fillRect(0, at, 128, 1);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+  return textureOf(canvas);
 };
 
 export const createCloth = stage => {
-  const { THREE } = stage.three;
   const kit = stage.kit;
   const count = (RINGS + 1) * SEGMENTS;
   const position = new Float32Array(count * 3);
@@ -42,7 +40,7 @@ export const createCloth = stage => {
   geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
   geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geometry.setIndex(index);
-  const texture = stripes(THREE);
+  const texture = stripes();
   const material = kit.toon(null, { map: texture, side: THREE.DoubleSide });
   const inkMaterial = new THREE.MeshBasicMaterial({
     color: INK,

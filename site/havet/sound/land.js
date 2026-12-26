@@ -1,4 +1,5 @@
-import { between, vary } from './kit.js';
+import { randomBetween } from '../../assets/js/core/utils.js';
+import { vary } from './kit.js';
 
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 
@@ -69,7 +70,7 @@ export const land = {
     return 0.72;
   },
   step: (kit, out) => {
-    kit.tone(out, { length: 0.08, freq: [between(130, 180), 70], gain: 0.2 });
+    kit.tone(out, { length: 0.08, freq: [randomBetween(130, 180), 70], gain: 0.2 });
     kit.noise(out, { length: 0.05, freq: vary(1300, 0.15), gain: 0.08 });
     return 0.08;
   },

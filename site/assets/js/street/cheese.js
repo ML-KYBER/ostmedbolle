@@ -1,3 +1,4 @@
+import { makeSymbol } from '../core/elements.js';
 import { stopAnchors } from './street.js';
 import { sound } from '../core/sound.js';
 import { addCheese, cheeseBank } from '../cheese/bank.js';
@@ -5,7 +6,6 @@ import { whenStill } from '../town/still.js';
 import { readTaken, saveTaken, shipCame } from './cheese-save.js';
 import { findSpots } from './cheese-spots.js';
 
-const SVG = 'http://www.w3.org/2000/svg';
 const POP = 360;
 
 export function setupCheese({ section, strip, walker, particles, calm, sprite, height }) {
@@ -25,12 +25,10 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
   const tell = () => onCount(slices.filter(slice => taken.has(slice.key)).length, slices.length);
 
   const build = key => {
-    const svg = document.createElementNS(SVG, 'svg');
-    const use = document.createElementNS(SVG, 'use');
-    svg.setAttribute('viewBox', '0 0 48 48');
-    use.setAttribute('href', `${sprite}#ostskive`);
-    svg.append(use);
-    svg.setAttribute('class', `skive${key === 'gate' ? ' gave' : ''}`);
+    const svg = makeSymbol(`${sprite}#ostskive`, {
+      viewBox: '0 0 48 48',
+      class: key === 'gate' ? 'skive gave' : 'skive',
+    });
     svg.dataset.ost = key;
     svg.style.setProperty('--bob', `${(Math.random() * -2.4).toFixed(2)}s`);
     return svg;

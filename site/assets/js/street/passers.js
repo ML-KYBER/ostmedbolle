@@ -1,21 +1,13 @@
-const SVG = 'http://www.w3.org/2000/svg';
+import { makeSymbol } from '../core/elements.js';
+import { randomBetween } from '../core/utils.js';
+
 const EVERY = { cykel: [55, 75], maage: [40, 65] };
 const FIRST = { cykel: [16, 26], maage: [7, 13] };
 const BREATH = 6000;
 const SKY_MARGIN = 6;
 const HILL = 0.235;
 const SLOPE = [0.05, 0.42];
-const between = ([low, high]) => (low + Math.random() * (high - low)) * 1000;
 
-const picture = (href, box, name) => {
-  const svg = document.createElementNS(SVG, 'svg');
-  const use = document.createElementNS(SVG, 'use');
-  svg.setAttribute('viewBox', box);
-  if (name) svg.setAttribute('class', name);
-  use.setAttribute('href', href);
-  svg.append(use);
-  return svg;
-};
 const slide = (x, y = 0) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
 
 export function setupPassers(world, sprite) {
@@ -31,9 +23,9 @@ export function setupPassers(world, sprite) {
     el.className = 'liv-cykel';
     el.dataset.bevaeg = '';
     el.append(
-      picture(`${sprite}#ladcykel-hjul`, '0 0 48 48', 'hjul'),
-      picture(`${sprite}#ladcykel-hjul`, '0 0 48 48', 'hjul for'),
-      picture(`${sprite}#ladcykel`, '0 0 190 132', 'stel'),
+      makeSymbol(`${sprite}#ladcykel-hjul`, { viewBox: '0 0 48 48', class: 'hjul' }),
+      makeSymbol(`${sprite}#ladcykel-hjul`, { viewBox: '0 0 48 48', class: 'hjul for' }),
+      makeSymbol(`${sprite}#ladcykel`, { viewBox: '0 0 190 132', class: 'stel' }),
     );
     const lane = strip.querySelector('.gade-mellem');
     lane.insertBefore(el, lane.querySelector('.liv'));
@@ -80,7 +72,7 @@ export function setupPassers(world, sprite) {
     const el = document.createElement('i');
     el.className = 'liv-maage';
     el.setAttribute('aria-hidden', 'true');
-    el.append(picture(`${sprite}#maage`, '0 0 120 50'));
+    el.append(makeSymbol(`${sprite}#maage`, { viewBox: '0 0 120 50' }));
     (section.querySelector('.gade-bagby') || section.firstElementChild).after(el);
     return el;
   };
@@ -150,7 +142,7 @@ export function setupPassers(world, sprite) {
     if (!pass) return false;
     active = pass;
     pass.el.classList.add(pass.mark);
-    due[name] = performance.now() + between(EVERY[name]);
+    due[name] = performance.now() + randomBetween(...EVERY[name]) * 1000;
     pass.run.finished.then(
       () => finish(pass),
       () => finish(pass),
@@ -161,11 +153,12 @@ export function setupPassers(world, sprite) {
     timer = 0;
     if (!world.live() || active) return;
     const name = Object.keys(due).sort((a, b) => due[a] - due[b])[0];
-    if (!world.quiet() || !start(name)) due[name] = performance.now() + between([3, 6]);
+    if (!world.quiet() || !start(name)) due[name] = performance.now() + randomBetween(3, 6) * 1000;
     arm();
   };
 
-  for (const name of Object.keys(FIRST)) due[name] = performance.now() + between(FIRST[name]);
+  for (const name of Object.keys(FIRST))
+    due[name] = performance.now() + randomBetween(...FIRST[name]) * 1000;
   world.onLive(on => (on ? breathe() : (clearTimeout(timer), active?.run.cancel())));
   world.onStep(() => active?.lost() && active.run.cancel());
   arm();

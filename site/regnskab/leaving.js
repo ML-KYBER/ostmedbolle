@@ -1,3 +1,6 @@
+import { isPlainClick } from '../assets/js/core/clicks.js';
+import { tabStorage } from '../assets/js/core/storage.js';
+
 const pageCameFrom = () => {
   try {
     const from = new URL(document.referrer);
@@ -15,7 +18,7 @@ const leadsBack = (link, from) => {
 // Closing goes back in history when that is where the visitor came from.
 export const setupLeaving = () => {
   document.addEventListener('click', event => {
-    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!isPlainClick(event)) return;
     const link = event.target.closest('#luk, a[href="/kort/"]');
     const from = pageCameFrom();
     if (!link || !leadsBack(link, from)) return;
@@ -23,8 +26,6 @@ export const setupLeaving = () => {
     history.back();
   });
   addEventListener('pagehide', () => {
-    try {
-      sessionStorage.setItem('bmo-historie', String(Date.now()));
-    } catch {}
+    tabStorage.set('bmo-historie', String(Date.now()));
   });
 };

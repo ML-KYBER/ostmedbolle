@@ -1,9 +1,10 @@
+import { make } from '../../assets/js/core/elements.js';
 import { counter } from '../counters.js';
-import { animateIn, animated, createElement, decoration, sentence } from '../elements.js';
+import { animateIn, animated, decoration, sentence } from '../elements.js';
 import { longDate, oneDecimal, wholeNumber } from '../text.js';
 
 const start = (facts, actions) => {
-  const button = createElement('button', 'start-knap', 'Tryk for at starte');
+  const button = make('button', 'start-knap', 'Tryk for at starte');
   button.type = 'button';
   button.addEventListener('click', () => actions.start());
   return [

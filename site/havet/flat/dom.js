@@ -1,24 +1,8 @@
-const SVG = 'http://www.w3.org/2000/svg';
-
-const element = (tag, className, text) => {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-};
+import { make, makeSvg } from '../../assets/js/core/elements.js';
 
 const drawing = (box, parts, className) => {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', box);
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', className);
-  for (const [d, name] of parts) {
-    const part = document.createElementNS(SVG, 'path');
-    part.setAttribute('d', d);
-    if (name) part.setAttribute('class', name);
-    svg.append(part);
-  }
-  return svg;
+  const paths = parts.map(([d, name]) => makeSvg('path', name ? { d, class: name } : { d }));
+  return makeSvg('svg', { viewBox: box, 'aria-hidden': 'true', class: className }, ...paths);
 };
 
 const HAND = [
@@ -31,16 +15,16 @@ const HAND = [
 ];
 
 export const createDom = (host, labels, still) => {
-  const root = element('div', still ? 'fl fl-rolig' : 'fl'),
-    canvas = element('canvas', 'fl-lærred'),
-    back = element('button', 'fl-tilbage'),
-    status = element('p', 'fl-status'),
-    bubble = element('div', 'fl-boble'),
-    name = element('b', 'fl-navn'),
-    text = element('p'),
-    hint = element('div', 'fl-greb'),
-    hintText = element('span'),
-    choice = element('button', 'fl-valg');
+  const root = make('div', still ? 'fl fl-rolig' : 'fl'),
+    canvas = make('canvas', 'fl-lærred'),
+    back = make('button', 'fl-tilbage'),
+    status = make('p', 'fl-status'),
+    bubble = make('div', 'fl-boble'),
+    name = make('b', 'fl-navn'),
+    text = make('p'),
+    hint = make('div', 'fl-greb'),
+    hintText = make('span'),
+    choice = make('button', 'fl-valg');
   let bubbleTimer = 0;
 
   back.type = choice.type = 'button';
@@ -49,7 +33,7 @@ export const createDom = (host, labels, still) => {
   canvas.tabIndex = 0;
   status.setAttribute('role', 'status');
   bubble.append(name, text);
-  hint.append(element('i', 'fl-spor'), drawing('0 0 84 104', HAND, 'fl-hånd'), hintText);
+  hint.append(make('i', 'fl-spor'), drawing('0 0 84 104', HAND, 'fl-hånd'), hintText);
   hint.setAttribute('aria-hidden', 'true');
   bubble.setAttribute('aria-hidden', 'true');
   choice.hidden = bubble.hidden = hint.hidden = true;

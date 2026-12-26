@@ -1,3 +1,4 @@
+import * as THREE from '../../assets/three/three.module.min.js';
 import { ORANGE } from '../stage/paints.js';
 import { LAYERS, colour } from '../stage/toon-kit.js';
 
@@ -5,7 +6,7 @@ const CYCLE = 1.4;
 const LIMIT = 12;
 
 export const createPulse = (stage, space, motion) => {
-  const { THREE, scene } = stage.three;
+  const { scene } = stage.three;
   const geometry = new THREE.RingGeometry(0.82, 1, 48);
   const material = new THREE.MeshBasicMaterial({
     color: colour(ORANGE),

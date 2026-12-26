@@ -1,11 +1,13 @@
+import { copenhagenDay } from '../../../assets/js/core/day.js';
+import { hashOf } from '../../../assets/js/core/random.js';
 import { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters } from '../places/geography.js';
 
 export const MAX_GUESSES = 6;
 export const SHARE_URL = 'https://ostmedbolle.dk/kort/#gaet-bollen';
 const STATES = { right: 'ret', close: 'taet', wrong: 'forkert' };
 
-const FIRST_DAY = Date.UTC(2026, 11, 1);
 const DAY_MS = 86400000;
+const FIRST_DAY = Date.UTC(2026, 11, 1) / DAY_MS;
 const SHUFFLE_SEED = 20261201;
 const COPENHAGEN_RADIUS = 15000;
 const CLOSE_PRICE = 5;
@@ -13,12 +15,6 @@ const CLOSE_SCORE = 0.5;
 const CLOSE_METERS = 1000;
 const NO_BREAK_SPACE = '\u00a0';
 const SQUARES = { ret: '🟧', taet: '🟨', forkert: '⬜' };
-const COPENHAGEN_DATE = new Intl.DateTimeFormat('da-DK', {
-  timeZone: 'Europe/Copenhagen',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
 const COPENHAGEN_STAMP = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/Copenhagen',
   year: 'numeric',
@@ -55,22 +51,7 @@ const WORDS = {
 
 const latest = place => place.besog[0];
 
-export const dayNumber = (date = new Date()) => {
-  const parts = Object.fromEntries(
-    COPENHAGEN_DATE.formatToParts(date).map(part => [part.type, +part.value]),
-  );
-  return Math.round((Date.UTC(parts.year, parts.month - 1, parts.day) - FIRST_DAY) / DAY_MS) + 1;
-};
-
-const hashOf = text => {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
-  hash ^= hash >>> 15;
-  hash = Math.imul(hash, 0x2c1b3c6d);
-  hash ^= hash >>> 12;
-  hash = Math.imul(hash, 0x297a2d39);
-  return (hash ^ (hash >>> 15)) >>> 0;
-};
+export const dayNumber = date => copenhagenDay(date) - FIRST_DAY + 1;
 
 const inCopenhagen = place =>
   DISTRICTS.includes(place.by) || distanceInMeters(place, COPENHAGEN_CENTRE) < COPENHAGEN_RADIUS;

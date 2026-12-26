@@ -1,3 +1,4 @@
+import { storage } from '../../../assets/js/core/storage.js';
 import { map } from '../map/map.js';
 import { actions, state } from '../core/state.js';
 import { sheet, sheetLeaveMs, updateToolbarButtons } from '../core/panel.js';
@@ -5,7 +6,7 @@ import { STEP, buildTrack, turnToward } from './route-fly-track.js';
 import { addBuildings, removeBuildings } from './route-fly-buildings.js';
 import { lineBounds } from './route-map.js';
 import { buildBar, showControls, showEnd, showStop } from './route-fly-bar.js';
-import { narrowScreen, readStored, reducedMotion, rootElement } from '../core/helpers.js';
+import { narrowScreen, reducedMotion, rootElement } from '../core/helpers.js';
 
 const TEMPO_KEY = 'bmo-flyv-tempo';
 const SPEED = 25;
@@ -229,7 +230,7 @@ export const startFlight = (data, fromKeyboard) => {
       data.coordinates,
       data.stops.map(stop => stop.at),
     ),
-    tempo: Math.max(1, Number(readStored(TEMPO_KEY)) || 1),
+    tempo: Math.max(1, Number(storage.read(TEMPO_KEY)) || 1),
     still: reducedMotion.matches,
     padding: cameraPadding(),
     keyboard: fromKeyboard,

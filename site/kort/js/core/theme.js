@@ -1,3 +1,4 @@
+import { storage } from '../../../assets/js/core/storage.js';
 import { map } from '../map/map.js';
 import { themeLayers } from '../map/style.js';
 import { actions } from './state.js';
@@ -174,13 +175,7 @@ const playThemeTransition = async night => {
   }
 };
 
-const wantsNight = () => {
-  try {
-    return !daylightKept && localStorage.getItem('bmo-mode') === 'dark';
-  } catch {
-    return false;
-  }
-};
+const wantsNight = () => !daylightKept && storage.get('bmo-mode') === 'dark';
 
 const syncThemeFromStorage = () => {
   const night = wantsNight();
@@ -206,9 +201,7 @@ export const setupTheme = () => {
       return;
     }
     const night = !isDarkMode();
-    try {
-      localStorage.setItem('bmo-mode', night ? 'dark' : 'light');
-    } catch {}
+    storage.set('bmo-mode', night ? 'dark' : 'light');
     if (daylightKept) {
       actions.closeSun();
       return;

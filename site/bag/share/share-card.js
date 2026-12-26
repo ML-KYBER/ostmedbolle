@@ -13,12 +13,6 @@ const ADDRESS = 'ostmedbolle.dk/bag';
 const TILE = { side: 60, gap: 26, top: 900, height: 235, tilt: (1.6 * Math.PI) / 180 };
 const FADE_FROM = 780;
 
-export const fontsReady = () =>
-  Promise.all([
-    document.fonts.load('400 120px "Caveat Brush"'),
-    document.fonts.load('700 36px "DM Sans"'),
-  ]).catch(() => {});
-
 const roundedTile = (pen, width, height, shift, fill) => {
   pen.fillStyle = fill;
   pen.beginPath();
@@ -78,8 +72,3 @@ export const drawCard = (pen, scores) => {
   pen.font = '700 38px "DM Sans"';
   pen.fillText(ADDRESS, WIDTH / 2, 1306);
 };
-
-export const toBlob = canvas =>
-  new Promise((resolve, reject) =>
-    canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('picture'))), 'image/png'),
-  );

@@ -1,5 +1,7 @@
 import { footer, hero, query, root, soundButton } from '../core/dom.js';
 import { compactLayout, reducedMotion } from '../core/config.js';
+import { wait } from '../core/utils.js';
+import { isPlainClick } from '../core/clicks.js';
 import { clearPush, createFilm, flyPlane, pushPage, startClouds } from './map-dive.js';
 import { pageTitle } from './tab-title.js';
 import { track } from '../privacy/consent.js';
@@ -27,8 +29,6 @@ const centerOf = el => {
   const rect = el.getBoundingClientRect();
   return [rect.left + rect.width / 2, rect.top + rect.height / 2];
 };
-
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const tellMap = (value, light) =>
   mapFrame?.contentWindow?.postMessage({ dyk: value, let: light }, location.origin);
@@ -212,7 +212,7 @@ const openOnClick = (link, routeOf) => {
   for (const type of ['pointerenter', 'focus', 'pointerdown'])
     link.addEventListener(type, createMapFrame, { once: true });
   link.addEventListener('click', e => {
-    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!isPlainClick(e)) return;
     e.preventDefault();
     if (history.state?.kort) return;
     const { address, feature } = routeOf(e);

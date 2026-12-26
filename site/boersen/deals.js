@@ -1,30 +1,30 @@
-import { createElement } from './dom.js';
+import { make } from '../assets/js/core/elements.js';
 import { DEFAULT_MIN_RATINGS } from './visitor-ratings.js';
 import { changeLabel, formatScore, placeUrl } from './format.js';
 
 const SHOWN = 5;
 
 const createDeal = (ticker, note, direction) => {
-  const item = createElement('li', 'handel-post');
-  const link = createElement('a', 'handel-link');
+  const item = make('li', 'handel-post');
+  const link = make('a', 'handel-link');
   link.href = placeUrl(ticker.slug);
   link.append(
-    createElement('b', null, ticker.symbol),
-    createElement('span', 'handel-navn', ticker.navn),
-    createElement('span', `aendring ${direction}`, note),
+    make('b', null, ticker.symbol),
+    make('span', 'handel-navn', ticker.navn),
+    make('span', `aendring ${direction}`, note),
   );
   item.append(link);
   return item;
 };
 
 const createColumn = (title, intro, items, emptyText) => {
-  const column = createElement('div', 'handel-kolonne');
-  column.append(createElement('h3', null, title), createElement('p', 'handel-intro', intro));
+  const column = make('div', 'handel-kolonne');
+  column.append(make('h3', null, title), make('p', 'handel-intro', intro));
   if (!items.length) {
-    column.append(createElement('p', 'tom', emptyText));
+    column.append(make('p', 'tom', emptyText));
     return column;
   }
-  const list = createElement('ol', 'handel-liste');
+  const list = make('ol', 'handel-liste');
   list.append(...items);
   column.append(list);
   return column;

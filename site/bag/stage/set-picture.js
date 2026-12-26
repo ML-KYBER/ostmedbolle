@@ -1,4 +1,4 @@
-import { loadImage } from '../dom.js';
+import { loadImage, svgAddress } from '../../assets/js/core/pictures.js';
 import { PEOPLE } from './set-plan.js';
 import { APPRENTICE_ORIGIN, SPRITE, placeFigure, use } from './svg.js';
 
@@ -19,7 +19,7 @@ const standalone = (layer, defs, box, width, height) => {
     .serializeToString(copy)
     .replace(/href="[^"#]*#/g, 'href="#')
     .replace(/>/, `>${defs}`);
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
+  return svgAddress(text);
 };
 
 export const createSetPicture = (layers, values) => {

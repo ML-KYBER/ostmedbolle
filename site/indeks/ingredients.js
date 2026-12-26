@@ -1,4 +1,5 @@
-import { byId, element, fill } from './dom.js';
+import { make } from '../assets/js/core/elements.js';
+import { byId, fill } from './dom.js';
 import { decimal, direction, kr, listOf, percentChange } from './format.js';
 import { priser } from './data.js';
 import { SERIES } from './facts.js';
@@ -45,22 +46,22 @@ const drawBars = models => {
     position = rate => (Math.max(0, percentChange(rate)) / highest) * TRACK;
   bars.replaceChildren(
     ...rows.map(row => {
-      const line = element('div', `bj${row.key === 'bolle' ? ' bolle' : ''}`),
-        track = element('div', 'spor'),
-        fillBar = element('i', 'fyld'),
-        label = element('b', null, rateText(row.rate));
+      const line = make('div', `bj${row.key === 'bolle' ? ' bolle' : ''}`),
+        track = make('div', 'spor'),
+        fillBar = make('i', 'fyld'),
+        label = make('b', null, rateText(row.rate));
       fillBar.style.setProperty('--bredde', `${position(row.rate)}%`);
       label.style.setProperty('--plads', `${position(row.end ?? row.rate)}%`);
       track.append(fillBar);
       if (row.interval) {
-        const whisker = element('i', 'knurhaar');
+        const whisker = make('i', 'knurhaar');
         whisker.style.left = `${position(row.interval.lower)}%`;
         whisker.style.width = `${position(row.interval.upper) - position(row.interval.lower)}%`;
         track.append(whisker);
         line.title = `95\u00a0%: ${decimal(percentChange(row.interval.lower))} til ${decimal(percentChange(row.interval.upper))}\u00a0% om året`;
       }
       track.append(label);
-      line.append(element('span', null, row.name), track);
+      line.append(make('span', null, row.name), track);
       return line;
     }),
   );

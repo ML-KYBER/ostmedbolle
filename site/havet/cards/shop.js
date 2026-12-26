@@ -1,6 +1,7 @@
 import { cheeseBank } from '../../assets/js/cheese/bank.js';
+import { cheeses } from '../../assets/js/cheese/words.js';
 import { GOODS } from '../game/economy.js';
-import { SHOP, oste } from '../game/lines.js';
+import { SHOP } from '../game/lines.js';
 import { buyGood, nextGood, owns, sea, wearGood } from '../game/state.js';
 import { openCard } from './card.js';
 import { button, calm, drawing, el } from './dom.js';
@@ -114,7 +115,7 @@ export function openShop({ stall = false, sound } = {}) {
             el('p', {}, line),
             owns(good.id) || good.price <= cheeseBank()
               ? null
-              : el('p', { class: 'vare-pris' }, oste(good.price)),
+              : el('p', { class: 'vare-pris' }, cheeses(good.price)),
           ),
           control(good),
         );

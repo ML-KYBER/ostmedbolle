@@ -2,6 +2,7 @@ import { bunSprites } from '../canvas/sprites.js';
 import { BUN_ASPECT, INK } from '../core/config.js';
 import { setPaused } from '../games/session.js';
 import { root } from '../core/dom.js';
+import { makeCanvas } from '../core/pictures.js';
 
 export const pageTitle = document.title;
 const favicon = document.querySelector('link[rel="icon"]');
@@ -11,9 +12,7 @@ let sadIconUrl = '';
 let welcomeTimer = 0;
 
 const drawSadIcon = () => {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 64;
-  const iconCtx = canvas.getContext('2d');
+  const [canvas, iconCtx] = makeCanvas(64, 64);
   iconCtx.drawImage(bunSprites[0], 0, 12, 64, 64 * BUN_ASPECT);
   iconCtx.fillStyle = INK;
   iconCtx.strokeStyle = INK;

@@ -1,5 +1,7 @@
+import * as THREE from '../../assets/three/three.module.min.js';
+
 export const createRay = (stage, space) => {
-  const { THREE, scene, camera } = stage.three;
+  const { scene, camera } = stage.three;
   const { root } = space;
   const caster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();

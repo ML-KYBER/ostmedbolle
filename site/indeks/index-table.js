@@ -1,4 +1,5 @@
-import { byId, element } from './dom.js';
+import { make } from '../assets/js/core/elements.js';
+import { byId } from './dom.js';
 import { kr, kroner, decimal, whole } from './format.js';
 import { maanederPrAar } from './data.js';
 
@@ -28,17 +29,17 @@ const rangeText = effect => {
 const indexCells = effect => [whole(100 * effect.ratio), rangeText(effect)];
 
 const cell = (text, rows = 1) => {
-  const node = element('td', null, text);
+  const node = make('td', null, text);
   if (rows > 1) node.rowSpan = rows;
   return node;
 };
 
 export const renderTable = (facts, models) => {
-  const head = element('tr');
-  for (const text of COLUMNS) head.append(element('th', null, text));
-  const body = element('tbody');
+  const head = make('tr');
+  for (const text of COLUMNS) head.append(make('th', null, text));
+  const body = make('tbody');
   for (const year of facts.years) {
-    const row = element('tr'),
+    const row = make('tr'),
       period = facts.periods.findIndex(p => p.years[0] === year.year),
       months = maanederPrAar[year.year] ?? 12;
     for (const text of [
@@ -65,7 +66,7 @@ export const renderTable = (facts, models) => {
     row.append(cell(`${decimal(year.cpi)}${months < 12 ? ` (${months} mdr.)` : ''}`));
     body.append(row);
   }
-  const total = element('tr');
+  const total = make('tr');
   for (const text of [
     'Alle år',
     String(facts.n),
@@ -82,7 +83,7 @@ export const renderTable = (facts, models) => {
   ])
     total.append(cell(text));
   body.append(total);
-  const thead = element('thead');
+  const thead = make('thead');
   thead.append(head);
   byId('tabel').replaceChildren(thead, body);
 };

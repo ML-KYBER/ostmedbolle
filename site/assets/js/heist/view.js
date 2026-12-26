@@ -1,7 +1,7 @@
 import { clamp } from '../core/utils.js';
+import { make, makeSvg, makeSymbol } from '../core/elements.js';
 import { COPTER as COPTER_AT } from './chase.js';
 
-const SVG = 'http://www.w3.org/2000/svg';
 const CAR = 1.84;
 const COPTER = 2.8;
 const SEGMENTS = 12;
@@ -9,27 +9,11 @@ const BODY = [220, 130];
 const COPTER_BODY = [260, 150];
 const DEGREES = 57.3;
 
-export const make = (tag, className, text) => {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
-};
-
-const svgEl = (tag, attrs) => {
-  const el = document.createElementNS(SVG, tag);
-  for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
-  return el;
-};
-
-const picture = (sprite, name, [width, height], className) => {
-  const svg = svgEl('svg', { viewBox: `0 0 ${width} ${height}`, class: className });
-  svg.append(svgEl('use', { href: `${sprite}#${name}` }));
-  return svg;
-};
+const picture = (sprite, name, [width, height], className) =>
+  makeSymbol(`${sprite}#${name}`, { viewBox: `0 0 ${width} ${height}`, class: className });
 
 const createRing = () => {
-  const ring = svgEl('svg', { viewBox: '0 0 100 100', class: 'jagt-ring' });
+  const ring = makeSvg('svg', { viewBox: '0 0 100 100', class: 'jagt-ring' });
   const arc = (from, to) => {
     const at = turn => {
       const angle = (turn - 0.25) * Math.PI * 2;
@@ -38,11 +22,11 @@ const createRing = () => {
     return `M${at(from)}A44 44 0 0 1 ${at(to)}`;
   };
   ring.append(
-    svgEl('circle', { cx: 50, cy: 50, r: 44, class: 'jagt-ring-kant' }),
-    svgEl('circle', { cx: 50, cy: 50, r: 44, class: 'jagt-ring-bund' }),
+    makeSvg('circle', { cx: 50, cy: 50, r: 44, class: 'jagt-ring-kant' }),
+    makeSvg('circle', { cx: 50, cy: 50, r: 44, class: 'jagt-ring-bund' }),
   );
   const parts = Array.from({ length: SEGMENTS }, (_, n) =>
-    svgEl('path', {
+    makeSvg('path', {
       d: arc((n + 0.12) / SEGMENTS, (n + 0.88) / SEGMENTS),
       class: 'jagt-ring-led',
     }),

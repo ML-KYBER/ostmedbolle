@@ -1,11 +1,5 @@
-import {
-  animateIn,
-  animated,
-  createElement,
-  decoration,
-  linkButton,
-  sentence,
-} from '../elements.js';
+import { make } from '../../assets/js/core/elements.js';
+import { animateIn, animated, decoration, linkButton, sentence } from '../elements.js';
 import { summaryRows } from '../summary.js';
 import { oneDecimal } from '../text.js';
 
@@ -45,7 +39,7 @@ const nextSteps = (buttons, type, ratings) => {
 
 const you = ({ quizType: type, ratings }) => {
   const content = [animated('p', 'lille', 'Og så dig', 0)];
-  const buttons = animateIn(createElement('div', 'knaprad'), 4);
+  const buttons = animateIn(make('div', 'knaprad'), 4);
   if (type?.typeNavn) content.push(...quizResult(type));
   if (ratings.length) content.push(ownFavourite(ratings, type ? 3.2 : 1));
   if (!type?.typeNavn && !ratings.length) content.push(...missingBun());
@@ -55,21 +49,21 @@ const you = ({ quizType: type, ratings }) => {
 };
 
 const summaryCard = facts => {
-  const card = animateIn(createElement('div', 'kort-op'), 0, -1.5);
-  const header = createElement('header');
-  const logo = createElement('img');
-  const title = createElement('span');
+  const card = animateIn(make('div', 'kort-op'), 0, -1.5);
+  const header = make('header');
+  const logo = make('img');
+  const title = make('span');
   logo.src = '../assets/bmo-logo.webp';
   logo.alt = '';
   title.append(
-    createElement('b', null, 'Bolleregnskabet'),
-    createElement('small', null, `${facts.firstYear} til ${facts.lastYear}`),
+    make('b', null, 'Bolleregnskabet'),
+    make('small', null, `${facts.firstYear} til ${facts.lastYear}`),
   );
   header.append(logo, title);
   card.append(header);
   for (const [label, value, wide] of summaryRows(facts)) {
-    const cell = createElement('div', wide ? 'bred' : null);
-    cell.append(createElement('small', null, label), createElement('b', null, value));
+    const cell = make('div', wide ? 'bred' : null);
+    cell.append(make('small', null, label), make('b', null, value));
     card.append(cell);
   }
   return card;
@@ -77,9 +71,9 @@ const summaryCard = facts => {
 
 const summary = (facts, actions) => {
   const card = summaryCard(facts);
-  const buttons = animateIn(createElement('div', 'knaprad'), 1);
-  const share = createElement('button', 'knap', 'Del billedet');
-  const again = createElement('button', 'knap alt', 'Se igen');
+  const buttons = animateIn(make('div', 'knaprad'), 1);
+  const share = make('button', 'knap', 'Del billedet');
+  const again = make('button', 'knap alt', 'Se igen');
   share.type = again.type = 'button';
   share.addEventListener('click', () => actions.share(share));
   again.addEventListener('click', () => actions.replay());

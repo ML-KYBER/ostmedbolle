@@ -1,3 +1,5 @@
+import { makeCanvas } from '../../../assets/js/core/pictures.js';
+import { textureOf } from '../../../assets/js/core/textures.js';
 import { THREE, cards, glows, isNight, tintCard } from './materials.js';
 
 const HALO = 64;
@@ -80,12 +82,9 @@ export const ray = (length, near, far) => {
 };
 
 export const card = (image, width, height, { lift = 0 } = {}) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = image.width;
-  canvas.height = image.height;
-  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
+  const [canvas, pen] = makeCanvas(image.width, image.height);
+  pen.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const texture = textureOf(canvas);
   texture.anisotropy = 4;
   const geometry = new THREE.PlaneGeometry(width, height);
   geometry.translate(0, height / 2 + lift, 0);

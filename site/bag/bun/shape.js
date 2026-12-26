@@ -18,13 +18,12 @@ const CUT_SHARE = 0.4;
 const TALL = { hvede: 1, fuldkorn: 0.95, surdej: 1, brioche: 1.08 };
 const LUMP = { hvede: 0.02, fuldkorn: 0.034, surdej: 0.05, brioche: 0.012 };
 
-const clamp01 = value => clamp(value, 0, 1);
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = t => t * t * (3 - 2 * t);
 
 const riseOf = (proof, [low, high]) => ({
-  swell: smooth(clamp01(proof / Math.max(1, low))) + 0.14 * clamp01((proof - low) / (high - low)),
-  sag: smooth(clamp01((proof - high) / 3)),
+  swell: smooth(clamp(proof / Math.max(1, low))) + 0.14 * clamp((proof - low) / (high - low)),
+  sag: smooth(clamp((proof - high) / 3)),
 });
 
 export const bunForm = ({ doughId, proof, proofRange, amount, risen, baked }) => {
@@ -78,7 +77,7 @@ export const domePoint = (form, u, phi, out) => {
 };
 
 export const domeHeightAt = (form, reach) => {
-  const ratio = clamp01(reach / form.radius);
+  const ratio = clamp(reach / form.radius);
   const phi = Math.acos(Math.pow(ratio, 1 / form.shoulder));
   return (
     form.equator +

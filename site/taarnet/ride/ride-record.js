@@ -1,21 +1,16 @@
+import { storage } from '../../assets/js/core/storage.js';
+
 const KEY = 'bmo-taarn-rekord';
 
 const readRecord = () => {
-  try {
-    const seconds = Number.parseFloat(localStorage.getItem(KEY));
-    return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
-  } catch {
-    return null;
-  }
+  const seconds = Number.parseFloat(storage.get(KEY));
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
 };
 
 export const keepRecord = seconds => {
   const before = readRecord();
   const best = before === null || seconds < before;
-  if (best)
-    try {
-      localStorage.setItem(KEY, String(seconds));
-    } catch {}
+  if (best) storage.set(KEY, String(seconds));
   return { best, before };
 };
 

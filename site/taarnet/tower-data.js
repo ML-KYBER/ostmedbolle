@@ -1,3 +1,5 @@
+import { seedOf } from '../assets/js/core/random.js';
+
 export const CHEESE_KINDS = ['plain', 'mild', 'vesterhav', 'aged', 'alpine', 'vegan'];
 
 const TOP_GRADE = 6;
@@ -17,12 +19,6 @@ const kindOf = cheeseType => {
   return CHEESE_KINDS.indexOf(rule ? rule[0] : 'mild');
 };
 
-const seedOf = slug => {
-  let seed = 2166136261;
-  for (let i = 0; i < slug.length; i++) seed = Math.imul(seed ^ slug.charCodeAt(i), 16777619);
-  return (seed >>> 8) & 0xffff;
-};
-
 const totalOf = visit => (Number.isFinite(visit.bmo) ? visit.bmo : 0);
 
 const sculptureOf = (place, visit) => ({
@@ -34,7 +30,7 @@ const sculptureOf = (place, visit) => ({
   tag: visit.pris != null,
   cloth: Boolean(place.lukket),
   earlier: place.besog.length > 1 ? share(totalOf(place.besog[1])) : null,
-  seed: seedOf(String(place.slug ?? '')),
+  seed: (seedOf(String(place.slug ?? '')) >>> 8) & 0xffff,
 });
 
 const nicheOf = place => {

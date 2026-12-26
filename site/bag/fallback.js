@@ -1,4 +1,4 @@
-import { el } from './dom.js';
+import { make } from '../assets/js/core/elements.js';
 import { drawnParams } from './describe.js';
 
 const noop = () => {};
@@ -12,7 +12,7 @@ export const createBlank = () => ({
 
 export const createDrawn = async scene => {
   const { createSvgBun } = await import('./bun/svg.js');
-  const host = el('div', 'svg-vaerten');
+  const host = make('div', 'svg-vaerten');
   scene.append(host);
   const bun = createSvgBun(host);
   bun.root.setAttribute('viewBox', '-40 -70 380 370');

@@ -1,18 +1,14 @@
-import { storage } from '../core/utils.js';
+import { storage } from '../core/storage.js';
 
 const BANK = 'bmo-ostebank';
 const EATEN = 'bmo-by-ost';
 const LIMIT = 999999999;
 
 const eaten = () => {
-  try {
-    const list = JSON.parse(storage.get(EATEN));
-    return Array.isArray(list)
-      ? new Set(list.filter(key => typeof key === 'string' && /^(gate|g\d+)$/.test(key))).size
-      : 0;
-  } catch (error) {
-    return 0;
-  }
+  const list = storage.read(EATEN);
+  return Array.isArray(list)
+    ? new Set(list.filter(key => typeof key === 'string' && /^(gate|g\d+)$/.test(key))).size
+    : 0;
 };
 
 const valid = raw => typeof raw === 'string' && /^\d{1,9}$/.test(raw);

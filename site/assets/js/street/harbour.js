@@ -1,4 +1,6 @@
 import { clamp } from '../core/utils.js';
+import { isPlainClick } from '../core/clicks.js';
+import { tabStorage } from '../core/storage.js';
 import { CLOSED, createHarbourHint } from './harbour-hint.js';
 import { createHarbourScene } from './harbour-scene.js';
 import { setupWalkOut } from './harbour-walk.js';
@@ -15,17 +17,10 @@ const root = document.documentElement;
 const shut = () => root.classList.contains('jagt') || root.classList.contains('snuppet');
 
 const comesFromSea = () => {
-  try {
-    const value = sessionStorage.getItem(FROM_SEA);
-    sessionStorage.removeItem(FROM_SEA);
-    return value === '1';
-  } catch (error) {
-    return false;
-  }
+  const value = tabStorage.get(FROM_SEA);
+  tabStorage.remove(FROM_SEA);
+  return value === '1';
 };
-
-const plainClick = event =>
-  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 const opensHarbour = event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return false;
@@ -134,7 +129,7 @@ export function setupHarbour({ section, strip, walker, calm, blocked, walk, way 
       return refuse();
     }
     if (blocked() || out.leaving()) return event.preventDefault();
-    if (calm || !plainClick(event)) return;
+    if (calm || !isPlainClick(event)) return;
     event.preventDefault();
     out.leave();
     hint();

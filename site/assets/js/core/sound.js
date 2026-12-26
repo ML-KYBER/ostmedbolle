@@ -1,4 +1,5 @@
-import { randomBetween, storage } from './utils.js';
+import { randomBetween } from './utils.js';
+import { storage } from './storage.js';
 
 export const sound = (() => {
   let audioCtx = null,

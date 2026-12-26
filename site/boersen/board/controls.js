@@ -1,4 +1,4 @@
-import { createElement } from '../dom.js';
+import { make } from '../../assets/js/core/elements.js';
 import { ABROAD, REST_OF_DENMARK } from '../market.js';
 
 const DISTRICT_CHIPS = 8;
@@ -12,7 +12,7 @@ const chipSectors = sectors => {
 };
 
 export const createSearch = () => {
-  const search = createElement('input', 'soeg');
+  const search = make('input', 'soeg');
   Object.assign(search, { type: 'search', placeholder: 'Søg sted, symbol, bydel' });
   search.setAttribute('aria-label', 'Søg i børsen');
   search.autocomplete = 'off';
@@ -20,15 +20,15 @@ export const createSearch = () => {
 };
 
 export const createChips = (sectors, onPick) => {
-  const group = createElement('div', 'chips');
+  const group = make('div', 'chips');
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', 'Vælg sektor');
   const chips = new Map();
   const add = (key, label, count) => {
-    const chip = createElement('button', 'chip', label);
+    const chip = make('button', 'chip', label);
     chip.type = 'button';
     chip.setAttribute('aria-pressed', 'false');
-    if (count != null) chip.append(' ', createElement('small', null, String(count)));
+    if (count != null) chip.append(' ', make('small', null, String(count)));
     chip.addEventListener('click', () => onPick(key));
     chips.set(key, chip);
     group.append(chip);

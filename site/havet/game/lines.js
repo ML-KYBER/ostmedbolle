@@ -1,3 +1,5 @@
+import { cheeses } from '../../assets/js/cheese/words.js';
+
 export * from './mission-lines.js';
 
 export const NAMES = {
@@ -9,7 +11,6 @@ export const NAMES = {
 };
 
 const steder = count => `${count} ${count === 1 ? 'sted' : 'steder'}`;
-export const oste = count => `${count} ${count === 1 ? 'ost' : 'oste'}`;
 
 export const QUAY = {
   hello: ['Nå, en gæst. Dem får vi ikke mange af, siden fyret gik ud.'],
@@ -30,7 +31,8 @@ export const QUAY = {
   again: 'Klar til en tur mere?',
   afterStory: 'Du har set den. Jeg har set den. Så er vi to. Tag jollen, når du vil.',
   shut: 'Fyret først. Når skibene kan finde hjem, åbner jeg Bådhuset.',
-  shopWithin: (name, bank) => `Du har ${oste(bank)}. Der ligger noget til dig i Bådhuset: ${name}.`,
+  shopWithin: (name, bank) =>
+    `Du har ${cheeses(bank)}. Der ligger noget til dig i Bådhuset: ${name}.`,
   freight: place => `Skorpe har boller til ${place}. Han betaler i ost.`,
   freightLoad: 'Tag dem med',
   home: 'Velkommen hjem. Tør skoene af. Klar til en tur mere?',
@@ -193,7 +195,7 @@ export const LAND = {
 export const CHEESE = {
   from: { havn: 'fra havet' },
   place: name => `Nyt sted: ${name}`,
-  reward: cheese => `+${oste(cheese)}`,
+  reward: cheese => `+${cheeses(cheese)}`,
 };
 
 export const SHOP = {
@@ -202,14 +204,14 @@ export const SHOP = {
   bank: bank => `Din ost: ${bank}`,
   boat: 'Til båden',
   harbour: 'Til havnen',
-  buy: price => `Køb for ${oste(price)}`,
-  missing: count => `Du mangler ${oste(count)}`,
+  buy: price => `Køb for ${cheeses(price)}`,
+  missing: count => `Du mangler ${cheeses(count)}`,
   wear: 'Sæt på',
   off: 'Tag af',
   mine: 'Din',
   on: 'På',
   stands: 'Står på kajen',
-  next: (name, count) => `Næste ting: ${name}. Du mangler ${oste(count)}.`,
+  next: (name, count) => `Næste ting: ${name}. Du mangler ${cheeses(count)}.`,
   enough: name => `Næste ting: ${name}. Du har ost nok.`,
   all: 'Du har købt hele butikken.',
   where: 'Ost driver rundt på havet. Resten finder du i gaden og i Bolleflugten.',

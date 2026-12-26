@@ -1,11 +1,10 @@
-import { make } from './view.js';
+import { wait } from '../core/utils.js';
+import { make } from '../core/elements.js';
 
 const SKIP_AFTER = 1200;
 const STAY = 3600;
 const INK = 420;
 const LIFT = 600;
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-
 export const verdict = (seconds, hadCheese) => [
   `Du holdt i ${seconds} sekunder.`,
   hadCheese ? 'Kautionen kostede al din ost.' : 'Du havde ingen ost, så de tog kronen.',

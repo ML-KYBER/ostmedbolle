@@ -1,4 +1,5 @@
-import { INK, TAU, at, bake, chance, clamp, dot, paint, path, word } from '../draw.js';
+import { clamp } from '../../../assets/js/core/utils.js';
+import { INK, TAU, at, bake, chance, dot, paint, path, word } from '../draw.js';
 import { boat, cloud, gull, sky, slice, sun, waves } from '../things.js';
 import {
   CAVE,

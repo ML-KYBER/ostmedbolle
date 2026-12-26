@@ -1,4 +1,5 @@
 import { randomBetween } from '../assets/js/core/utils.js';
+import { storage } from '../assets/js/core/storage.js';
 
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 const BASE_HZ = 330;
@@ -7,11 +8,7 @@ const RUMBLE_MS = 170;
 const SITE_FLAG = 'bmo-lyd';
 const IDLE_MS = 1500;
 
-const writeFlag = value => {
-  try {
-    localStorage.setItem(SITE_FLAG, value);
-  } catch {}
-};
+const writeFlag = value => storage.set(SITE_FLAG, value);
 
 const whenIdle = fn =>
   'requestIdleCallback' in window

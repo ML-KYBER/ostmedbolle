@@ -13,8 +13,8 @@ import {
   songPanel,
 } from '../core/dom.js';
 import { ambientBuns, respawnAmbientBun } from '../canvas/ambient-buns.js';
-import { storage } from '../core/utils.js';
 import { closePanel, openPanel, showPanel } from '../page/menus.js';
+import { storage } from '../core/storage.js';
 import { setPaused, startGame } from './session.js';
 import { loadGame } from './loader.js';
 import { dropRun } from './run.js';

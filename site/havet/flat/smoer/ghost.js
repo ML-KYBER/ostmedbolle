@@ -1,4 +1,5 @@
-import { clamp, mix } from '../draw.js';
+import { clamp } from '../../../assets/js/core/utils.js';
+import { mix } from '../draw.js';
 import { heightAt, slopeAt } from './hills.js';
 
 const EVERY = 0.125;

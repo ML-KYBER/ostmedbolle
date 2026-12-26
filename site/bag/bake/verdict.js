@@ -1,6 +1,6 @@
 import { openDialogue } from '../../assets/js/town/dialogue.js';
 import { giveFocus } from '../../assets/js/core/quiet-focus.js';
-import { wait } from '../dom.js';
+import { wait } from '../../assets/js/core/utils.js';
 import { BAKER_NAME } from '../flow.js';
 import { renderOrderResult } from '../order.js';
 import { renderPlaces } from '../places.js';

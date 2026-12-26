@@ -106,7 +106,7 @@ const buildStage = (root, { still, onLost, renderer, set }) => {
       wake();
     },
     view,
-    three: { THREE, scene, camera, renderer },
+    three: { scene, camera, renderer },
     bun: bun.group,
     anchors,
     carrier,

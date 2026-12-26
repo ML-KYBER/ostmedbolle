@@ -1,4 +1,5 @@
-import { clamp, near } from '../draw.js';
+import { clamp } from '../../../assets/js/core/utils.js';
+import { near } from '../draw.js';
 import { slopeAt } from './hills.js';
 
 const TILTS = { rolling: 22, flying: 5 };

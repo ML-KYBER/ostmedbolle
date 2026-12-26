@@ -1,13 +1,14 @@
-import { el, townSymbol } from './figures.js';
+import { make } from '../core/elements.js';
+import { townSymbol } from './figures.js';
 
 const MARGIN = 12;
 const REACH = 1.815;
 
 export function barrier(className) {
-  const holder = el('div', className);
+  const holder = make('div', className);
   holder.append(
-    townSymbol('bom-post', '0 0 240 160'),
-    townSymbol('bom-arm', '0 0 240 160', 'bom-arm'),
+    townSymbol('bom-post', { viewBox: '0 0 240 160' }),
+    townSymbol('bom-arm', { viewBox: '0 0 240 160', class: 'bom-arm' }),
   );
   holder.setAttribute('aria-hidden', 'true');
   return holder;
@@ -45,19 +46,24 @@ export function planGate(section, walker) {
 }
 
 export function buildScene(section, plan, withGate) {
-  const layer = el('div', 'velk-scene');
+  const layer = make('div', 'velk-scene');
   layer.style.setProperty('--tk', `${plan.tall.toFixed(1)}px`);
   layer.style.setProperty('--bx', `${plan.barrierX.toFixed(1)}px`);
   layer.style.setProperty('--tx', `${plan.taellerX.toFixed(1)}px`);
   const bom = barrier('vp-bom');
-  const taeller = el('div', 'vp-taeller');
-  taeller.append(townSymbol('taeller', '0 0 120 160'));
+  const taeller = make('div', 'vp-taeller');
+  taeller.append(townSymbol('taeller', { viewBox: '0 0 120 160' }));
   if (withGate) layer.append(bom, taeller);
-  const clouds = el('div', 'velk-skyer');
+  const clouds = make('div', 'velk-skyer');
   clouds.setAttribute('aria-hidden', 'true');
   for (let index = 1; index <= 9; index++)
-    clouds.append(townSymbol(index % 2 ? 'sky-1' : 'sky-2', '0 0 200 90', `velk-sky k${index}`));
-  const plaza = el('div', 'velk-plads');
+    clouds.append(
+      townSymbol(index % 2 ? 'sky-1' : 'sky-2', {
+        viewBox: '0 0 200 90',
+        class: `velk-sky k${index}`,
+      }),
+    );
+  const plaza = make('div', 'velk-plads');
   section.append(clouds, plaza, layer);
   return { bom, taeller };
 }

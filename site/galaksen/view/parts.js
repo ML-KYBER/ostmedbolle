@@ -33,13 +33,6 @@ export const cardParts = {
   review: byId('k-anmeldelse'),
 };
 
-export const createElement = (tag, className, text) => {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-};
-
 export const layoutOf = () => {
   if (matchMedia(LANDSCAPE_PHONE).matches) return 'landscape';
   return matchMedia(PORTRAIT_PHONE).matches ? 'portrait' : 'desk';

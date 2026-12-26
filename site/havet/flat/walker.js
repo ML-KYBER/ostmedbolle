@@ -1,3 +1,5 @@
+import { makeCanvas } from '../../assets/js/core/pictures.js';
+import { imageOf } from '../../taarnet/walker/figure-image.js';
 import { FIGURE } from '../../taarnet/walker/walker-atlas.js';
 
 const SOURCE = new URL(`../../taarnet/${FIGURE.file}`, import.meta.url);
@@ -5,20 +7,12 @@ const { cell, region, feet, frames, hats } = FIGURE;
 
 const MIDDLE = 62;
 
-const loadImage = source =>
-  new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
-  });
-
 const bakeSheet = (image, scale, hat) => {
-  const sheet = document.createElement('canvas'),
+  const [sheet, ctx] = makeCanvas(
+      Math.ceil(FIGURE.width * scale),
+      Math.ceil(FIGURE.height * scale),
+    ),
     piece = hats[hat];
-  sheet.width = Math.ceil(FIGURE.width * scale);
-  sheet.height = Math.ceil(FIGURE.height * scale);
-  const ctx = sheet.getContext('2d');
   ctx.drawImage(image, 0, 0, sheet.width, sheet.height);
   if (!piece) return sheet;
   ctx.scale(scale, scale);
@@ -47,12 +41,7 @@ export const createWalker = async (hat, scale) => {
       if (!response.ok) throw new Error(FIGURE.file);
       return response.text();
     }),
-    image = await loadImage(
-      text.replace(
-        /<svg([^>]*?)\swidth="[^"]*"\sheight="[^"]*"/,
-        `<svg$1 width="${Math.ceil(FIGURE.width * scale)}" height="${Math.ceil(FIGURE.height * scale)}"`,
-      ),
-    ),
+    image = await imageOf(text, Math.ceil(FIGURE.width * scale), Math.ceil(FIGURE.height * scale)),
     sheet = bakeSheet(image, scale, hat);
 
   return {

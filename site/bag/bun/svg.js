@@ -1,3 +1,4 @@
+import { addSvg, makeSvg } from '../../assets/js/core/elements.js';
 import { seededRandom } from '../../assets/js/core/random.js';
 import {
   BOARD_COLOUR,
@@ -15,7 +16,6 @@ import {
 } from './colours.js';
 import { BUTTER_HEIGHT, MM, bunHalfHeight, bunRadius } from './shape.js';
 
-const NS = 'http://www.w3.org/2000/svg';
 const INK = '#2b1d14';
 const UNIT = 80;
 const FLOOR = 220;
@@ -23,13 +23,6 @@ const CENTRE = 150;
 const SLICE = 116;
 const GRAINS = 22;
 const HONEY_POINTS = [-1, -0.6, -0.2, 0.2, 0.6, 1];
-
-const svg = (tag, attributes = {}, parent) => {
-  const node = document.createElementNS(NS, tag);
-  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-  parent?.append(node);
-  return node;
-};
 
 const set = (node, attributes) => {
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
@@ -46,42 +39,34 @@ const drawGrains = (parent, { top, width }, fill, stroke) => {
     r: 1.6 + random() * 1.2,
   }));
   for (const grain of grains)
-    svg('circle', { ...grain, fill: hex(fill), stroke, 'stroke-width': 0.6 }, parent);
+    addSvg(parent, 'circle', { ...grain, fill: hex(fill), stroke, 'stroke-width': 0.6 });
 };
 
 const drawHoney = (parent, { top, width }) => {
   const reach = width * 0.4;
   const wave = HONEY_POINTS.map((at, i) => `${CENTRE + at * reach} ${top - (i % 2 ? 7 : 2)}`);
-  svg(
-    'path',
-    {
-      d: `M ${wave.join(' L ')}`,
-      fill: 'none',
-      stroke: hex(HONEY_COLOUR),
-      'stroke-width': 4.5,
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round',
-    },
-    parent,
-  );
+  addSvg(parent, 'path', {
+    d: `M ${wave.join(' L ')}`,
+    fill: 'none',
+    stroke: hex(HONEY_COLOUR),
+    'stroke-width': 4.5,
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+  });
 };
 
 const drawJam = (parent, { top, width }) => {
-  svg(
-    'ellipse',
-    {
-      cx: CENTRE,
-      cy: top - 3,
-      rx: width * 0.38,
-      ry: 6,
-      fill: hex(JAM_COLOUR),
-      stroke: INK,
-      'stroke-width': 2,
-    },
-    parent,
-  );
+  addSvg(parent, 'ellipse', {
+    cx: CENTRE,
+    cy: top - 3,
+    rx: width * 0.38,
+    ry: 6,
+    fill: hex(JAM_COLOUR),
+    stroke: INK,
+    'stroke-width': 2,
+  });
   const berry = { cx: CENTRE + 12, cy: top - 9, r: 5, fill: hex(shade(JAM_COLOUR, 1.4)) };
-  svg('circle', berry, parent);
+  addSvg(parent, 'circle', berry);
 };
 
 const TOPPINGS = {
@@ -92,33 +77,35 @@ const TOPPINGS = {
 };
 
 const buildBoard = root => {
-  svg('ellipse', { cx: CENTRE, cy: FLOOR + 8, rx: 120, ry: 12, fill: 'rgba(43,29,20,0.25)' }, root);
-  svg(
-    'rect',
-    {
-      x: 25,
-      y: FLOOR,
-      width: 250,
-      height: 26,
-      rx: 13,
-      fill: hex(BOARD_COLOUR),
-      stroke: INK,
-      'stroke-width': 2.5,
-    },
-    root,
-  );
+  addSvg(root, 'ellipse', {
+    cx: CENTRE,
+    cy: FLOOR + 8,
+    rx: 120,
+    ry: 12,
+    fill: 'rgba(43,29,20,0.25)',
+  });
+  addSvg(root, 'rect', {
+    x: 25,
+    y: FLOOR,
+    width: 250,
+    height: 26,
+    rx: 13,
+    fill: hex(BOARD_COLOUR),
+    stroke: INK,
+    'stroke-width': 2.5,
+  });
 };
 
 const buildParts = root => {
   const crust = { stroke: INK, 'stroke-width': 2.5, 'stroke-linejoin': 'round' };
   buildBoard(root);
-  const body = svg('path', crust, root);
-  const strip = svg('rect', { stroke: INK, 'stroke-width': 2 }, root);
-  const butter = svg('rect', { stroke: INK, 'stroke-width': 2, rx: 2 }, root);
-  const cheese = svg('rect', { stroke: INK, 'stroke-width': 2.5, rx: 4 }, root);
-  const toppings = svg('g', {}, root);
-  const lid = svg('g', {}, root);
-  const lidShape = svg('path', crust, lid);
+  const body = addSvg(root, 'path', crust);
+  const strip = addSvg(root, 'rect', { stroke: INK, 'stroke-width': 2 });
+  const butter = addSvg(root, 'rect', { stroke: INK, 'stroke-width': 2, rx: 2 });
+  const cheese = addSvg(root, 'rect', { stroke: INK, 'stroke-width': 2.5, rx: 4 });
+  const toppings = addSvg(root, 'g', {});
+  const lid = addSvg(root, 'g', {});
+  const lidShape = addSvg(lid, 'path', crust);
   return { body, strip, butter, cheese, toppings, lid, lidShape };
 };
 
@@ -179,7 +166,7 @@ const drawFilling = (parts, bun, { height, isWhole }) => {
 };
 
 export const createSvgBun = host => {
-  const root = svg('svg', {
+  const root = makeSvg('svg', {
     viewBox: '0 0 300 300',
     role: 'img',
     'aria-label': 'Bollen tegnet som billede',

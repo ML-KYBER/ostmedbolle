@@ -1,5 +1,5 @@
 import { paper, spot } from '../cards/chart-paper.js';
-import { svg } from '../cards/dom.js';
+import { makeSvg } from '../../assets/js/core/elements.js';
 import { symbolUse } from '../game/art.js';
 import { FILM, NAMES } from '../game/lines.js';
 import { placeOf } from '../game/places.js';
@@ -35,9 +35,9 @@ const filmSheet = () => {
     home = spot({ x: 0, z: -4 }),
     fog = spot(placeOf('seks')),
     isles = ISLES.map(([id]) => spot(placeOf(id))),
-    route = svg('path', { class: 'film-rute' }),
+    route = makeSvg('path', { class: 'film-rute' }),
     [ost, smoer, hvede] = isles,
-    asked = svg('text', { x: fog.x, y: fog.y + 18, class: 'film-spoerg' }),
+    asked = makeSvg('text', { x: fog.x, y: fog.y + 18, class: 'film-spoerg' }),
     shadow = symbolUse('ting', 'kort-krakost', 'film-skygge');
   asked.textContent = '6,0?';
   route.setAttribute(

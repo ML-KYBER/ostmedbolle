@@ -1,4 +1,5 @@
-import { byId, element, fill, svgElement } from './dom.js';
+import { make, makeSvg } from '../assets/js/core/elements.js';
+import { byId, fill } from './dom.js';
 import { kr, kroner } from './format.js';
 import { priceVerdict } from './visits.js';
 
@@ -37,16 +38,16 @@ const drawDots = (prices, price) => {
     height = rows * step + 30,
     base = height - 24,
     x = p => ((p - low) / (high - low)) * width;
-  const svg = svgElement('svg', {
+  const svg = makeSvg('svg', {
     viewBox: `0 0 ${width} ${height}`,
     role: 'img',
     'aria-label': 'Alle priser i dagens priser som prikker, én pr. bolle',
   });
-  svg.append(svgElement('line', { x1: 0, x2: width, y1: base + 2, y2: base + 2, class: 'gitter' }));
+  svg.append(makeSvg('line', { x1: 0, x2: width, y1: base + 2, y2: base + 2, class: 'gitter' }));
   for (const tick of [20, 30, 40, 50, 60, 70, 80, 90])
     if (tick > low && tick < high)
       svg.append(
-        svgElement(
+        makeSvg(
           'text',
           { x: x(tick), y: height - 6, 'text-anchor': 'middle', class: 'akse' },
           `${tick}\u00a0kr.`,
@@ -56,7 +57,7 @@ const drawDots = (prices, price) => {
     const x0 = i * binWidth + (binWidth - perRow * step) / 2 + r + 0.8;
     bin.forEach((p, j) =>
       svg.append(
-        svgElement('circle', {
+        makeSvg('circle', {
           cx: x0 + (j % perRow) * step,
           cy: base - Math.floor(j / perRow) * step - r,
           r,
@@ -66,14 +67,14 @@ const drawDots = (prices, price) => {
     );
   });
   svg.append(
-    svgElement('line', { x1: x(price), x2: x(price), y1: 4, y2: base + 6, class: 'din-linje' }),
+    makeSvg('line', { x1: x(price), x2: x(price), y1: 4, y2: base + 6, class: 'din-linje' }),
   );
   box.replaceChildren(svg);
 };
 
 const describeVerdict = result => {
   const { n, price, equal, position } = result,
-    note = element(
+    note = make(
       'small',
       'usikker-note',
       `± ${result.margin} procentpoint, med 95\u00a0% sikkerhed.`,

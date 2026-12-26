@@ -1,13 +1,13 @@
+import { make } from '../assets/js/core/elements.js';
 import { burstConfetti } from './confetti.js';
 import { startCounters } from './counters.js';
-import { createElement } from './elements.js';
 import { createMusic } from './music.js';
 import { parts } from './parts.js';
 
 const CONFETTI_DELAY_MS = 1300;
 
 const buildSlide = (slide, facts, actions) => {
-  const node = createElement('section', 'slide');
+  const node = make('section', 'slide');
   node.setAttribute('aria-roledescription', 'side');
   node.setAttribute('aria-label', slide.name);
   node.append(...slide.build(facts, actions));
@@ -17,8 +17,8 @@ const buildSlide = (slide, facts, actions) => {
 
 // The first slide is a cover and has no bar of its own.
 const buildBar = (slideIndex, finished) => {
-  const bar = createElement('span');
-  const fill = createElement('i');
+  const bar = make('span');
+  const fill = make('i');
   fill.addEventListener('animationend', () => finished(slideIndex));
   bar.append(fill);
   parts.bars.append(bar);

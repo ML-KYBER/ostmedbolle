@@ -1,10 +1,10 @@
-import { createElement } from './elements.js';
+import { make } from '../assets/js/core/elements.js';
 import { makePicture } from './picture.js';
 
 const FILE_NAME = 'bolleregnskabet.png';
 
 const download = blob => {
-  const link = createElement('a');
+  const link = make('a');
   link.href = URL.createObjectURL(blob);
   link.download = FILE_NAME;
   link.click();

@@ -1,6 +1,7 @@
-import { copenhagenDay, hashOf } from '../horoskop/horoskop-logic.js';
+import { make } from '../assets/js/core/elements.js';
+import { copenhagenDay } from '../assets/js/core/day.js';
+import { hashOf } from '../assets/js/core/random.js';
 import { closestPlaces, formatScore } from './bake/compare.js';
-import { el } from './dom.js';
 import { createMapLink, createScoreList } from './score-list.js';
 
 const ORIGIN = { bolle: 0, smor: 0, ost: 0 };
@@ -30,19 +31,19 @@ const closeLine = distance => CLOSE.find(([limit]) => distance < limit)[1];
 
 export const renderOrderName = (node, order) => {
   node.replaceChildren(
-    el('h3', 'bestilling-titel', 'Dagens bestilling'),
-    el('p', 'bestilling-sted', `${order.name}, ${order.area}`),
-    el('p', 'bestilling-tekst', 'Bag den bolle, de serverer.'),
+    make('h3', 'bestilling-titel', 'Dagens bestilling'),
+    make('p', 'bestilling-sted', `${order.name}, ${order.area}`),
+    make('p', 'bestilling-tekst', 'Bag den bolle, de serverer.'),
   );
 };
 
 export const renderOrderResult = (node, order, scores) => {
   const distance = distanceTo(order, scores);
   node.replaceChildren(
-    el('h3', 'bestilling-titel', 'Dagens bestilling'),
-    el('p', 'bestilling-sted', `${order.name}, ${order.area}`),
+    make('h3', 'bestilling-titel', 'Dagens bestilling'),
+    make('p', 'bestilling-sted', `${order.name}, ${order.area}`),
     createScoreList(order),
-    el(
+    make(
       'p',
       'bestilling-resultat',
       `${closeLine(distance)} Din bolle er ${formatScore(distance)} fra bestillingen.`,

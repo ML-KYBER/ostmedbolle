@@ -1,6 +1,6 @@
-import { createSvg } from '../dom.js';
+import { addSvg } from '../../assets/js/core/elements.js';
+import { median } from '../../assets/js/core/utils.js';
 import { formatNumber } from '../format.js';
-import { median } from '../market.js';
 import { drawGrid } from './axes.js';
 import { niceTicks } from './data.js';
 import { addTable } from './table.js';
@@ -23,39 +23,32 @@ const layout = (width, tickers) => {
 const drawAxes = (svg, { width, height, margin, plotWidth, xLow, xHigh, yTicks, toX, toY }) => {
   drawGrid(svg, yTicks, toY, margin.l, width - margin.r);
   for (let score = Math.ceil(xLow); score <= xHigh; score++)
-    createSvg(
+    addSvg(
+      svg,
       'text',
       { class: 'kurve-akse', x: toX(score), y: height - 22, 'text-anchor': 'middle' },
-      svg,
       formatNumber(score),
     );
-  createSvg(
+  addSvg(
+    svg,
     'text',
     { class: 'kurve-akse', x: margin.l + plotWidth / 2, y: height - 4, 'text-anchor': 'middle' },
-    svg,
     'Kurs (BMO-point)',
   );
-  createSvg(
-    'text',
-    { class: 'kurve-akse', x: margin.l - 6, y: 8, 'text-anchor': 'end' },
-    svg,
-    'kr.',
-  );
+  addSvg(svg, 'text', { class: 'kurve-akse', x: margin.l - 6, y: 8, 'text-anchor': 'end' }, 'kr.');
 };
 
 const drawQuadrants = (svg, { width, margin, plotHeight, toX, toY }, middle) => {
   const x = toX(middle.score);
   const y = toY(middle.price);
-  createSvg(
-    'line',
-    { class: 'kurve-median', x1: x, x2: x, y1: margin.t, y2: margin.t + plotHeight },
-    svg,
-  );
-  createSvg(
-    'line',
-    { class: 'kurve-median', x1: margin.l, x2: width - margin.r, y1: y, y2: y },
-    svg,
-  );
+  addSvg(svg, 'line', {
+    class: 'kurve-median',
+    x1: x,
+    x2: x,
+    y1: margin.t,
+    y2: margin.t + plotHeight,
+  });
+  addSvg(svg, 'line', { class: 'kurve-median', x1: margin.l, x2: width - margin.r, y1: y, y2: y });
   const left = margin.l + 6;
   const right = width - margin.r - 6;
   const top = margin.t + 14;
@@ -66,27 +59,22 @@ const drawQuadrants = (svg, { width, margin, plotHeight, toX, toY }, middle) => 
     ['Billig skuffelse', 'start', left, bottom],
     ['Kup', 'end', right, bottom],
   ])
-    createSvg(
-      'text',
-      { class: 'kurve-kvadrant', x: atX, y: atY, 'text-anchor': anchor },
-      svg,
-      text,
-    );
+    addSvg(svg, 'text', { class: 'kurve-kvadrant', x: atX, y: atY, 'text-anchor': anchor }, text);
 };
 
 const drawBuns = (svg, tickers, { width, toX, toY }, tooltip) => {
   const radius = width < 480 ? 5 : 6;
   for (const ticker of tickers) {
-    const link = createSvg(
-      'a',
-      { href: `/kort/#${ticker.slug}`, class: 'kurve-mark kurve-bolle-link' },
-      svg,
-    );
-    createSvg(
-      'circle',
-      { class: 'bolle', cx: toX(ticker.kurs), cy: toY(ticker.pris), r: radius },
-      link,
-    );
+    const link = addSvg(svg, 'a', {
+      href: `/kort/#${ticker.slug}`,
+      class: 'kurve-mark kurve-bolle-link',
+    });
+    addSvg(link, 'circle', {
+      class: 'bolle',
+      cx: toX(ticker.kurs),
+      cy: toY(ticker.pris),
+      r: radius,
+    });
     tooltip.bind(link, [
       ticker.navn,
       `Kurs ${formatNumber(ticker.kurs, 1)}`,
@@ -97,7 +85,7 @@ const drawBuns = (svg, tickers, { width, toX, toY }, tooltip) => {
 
 const draw = (host, width, tickers, middle, tooltip) => {
   const chart = layout(width, tickers);
-  const svg = createSvg('svg', { viewBox: `0 0 ${width} ${chart.height}`, role: 'group' }, host);
+  const svg = addSvg(host, 'svg', { viewBox: `0 0 ${width} ${chart.height}`, role: 'group' });
   svg.setAttribute('aria-label', 'Punktdiagram: kurs mod pris for hvert sted');
   drawAxes(svg, chart);
   drawQuadrants(svg, chart, middle);

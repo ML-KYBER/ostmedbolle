@@ -1,4 +1,4 @@
-import { storage } from '../core/utils.js';
+import { storage } from '../core/storage.js';
 import { foldName, sameName, validName } from './name-rules.js';
 
 const MAX_NAMES = 3;
@@ -41,11 +41,7 @@ function cleanNames(list) {
 
 export function ownNames() {
   if (memory.names) return memory.names;
-  let list = [];
-  try {
-    list = JSON.parse(storage.get(NAMES_ITEM) || '[]');
-  } catch (e) {}
-  return cleanNames(list);
+  return cleanNames(storage.read(NAMES_ITEM));
 }
 
 export function lastName() {
@@ -58,7 +54,7 @@ function persist(key, names) {
   memory.names = names;
   if (names.length) {
     storage.set(KEY_ITEM, key);
-    storage.set(NAMES_ITEM, JSON.stringify(names));
+    storage.write(NAMES_ITEM, names);
   } else {
     storage.remove(KEY_ITEM);
     storage.remove(NAMES_ITEM);

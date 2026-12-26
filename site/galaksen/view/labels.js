@@ -1,6 +1,7 @@
+import { make } from '../../assets/js/core/elements.js';
 import * as THREE from '../../assets/three/three.module.min.js';
 import { priceText } from '../planets.js';
-import { createElement, parts } from './parts.js';
+import { parts } from './parts.js';
 
 const NEAR_LABELS = 8;
 const MIN_FADE = 0.55;
@@ -22,7 +23,7 @@ const RING_LABEL = { className: 'ring-navn', above: false, height: 16 };
 const SUN_LABEL = { className: 'ring-navn sol', above: true, height: 26 };
 
 const createLabel = ({ className, above, height }, text) => ({
-  node: parts.markers.appendChild(createElement('span', className, text)),
+  node: parts.markers.appendChild(make('span', className, text)),
   above,
   height,
   width: 0,
@@ -40,8 +41,7 @@ const fadeIn = (distance, from) => Math.min(1, Math.max(0, (distance - from) / 4
 const fillPlanetLabel = (label, planet) => {
   label.node.dataset.slug = planet.slug;
   label.node.replaceChildren(planet.name);
-  if (planet.price != null)
-    label.node.append(createElement('span', 'maerke-pris', priceText(planet.price)));
+  if (planet.price != null) label.node.append(make('span', 'maerke-pris', priceText(planet.price)));
   label.width = 0;
 };
 

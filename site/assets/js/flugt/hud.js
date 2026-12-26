@@ -1,34 +1,22 @@
-import { hintEl, query } from '../core/dom.js';
+import { cheeses } from '../cheese/words.js';
 import { finePointer, reducedMotion } from '../core/config.js';
-
-const SVG = 'http://www.w3.org/2000/svg';
-
-const spriteSheet = () => {
-  const known = document.querySelector('use[href*="gade.svg"]')?.getAttribute('href');
-  return known ? known.split('#')[0] : 'assets/gade.svg?v=2';
-};
+import { hintEl, query } from '../core/dom.js';
+import { make } from '../core/elements.js';
+import { townSymbol } from '../town/figures.js';
 
 export function createHud() {
-  const box = document.createElement('div');
-  const icon = document.createElementNS(SVG, 'svg');
-  const use = document.createElementNS(SVG, 'use');
-  const number = document.createElement('span');
-  box.className = 'flugt-ost';
+  const box = make('div', 'flugt-ost');
+  const icon = townSymbol('ostskive', { viewBox: '0 0 48 48' });
+  const number = make('span', 'flugt-tal', '0');
   box.hidden = true;
   box.setAttribute('role', 'status');
-  icon.setAttribute('viewBox', '0 0 48 48');
-  icon.setAttribute('aria-hidden', 'true');
-  use.setAttribute('href', `${spriteSheet()}#ostskive`);
-  icon.append(use);
-  number.className = 'flugt-tal';
-  number.textContent = '0';
   box.append(icon, number);
   query('.hud .side').prepend(box);
   let count = 0;
   let hint = '';
   let target = { x: 0, y: 0 };
 
-  const label = () => box.setAttribute('aria-label', `${count} ${count === 1 ? 'ost' : 'oste'}`);
+  const label = () => box.setAttribute('aria-label', cheeses(count));
 
   return {
     show(on) {

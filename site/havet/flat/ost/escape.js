@@ -1,4 +1,5 @@
-import { clamp, ease, mix, near, paint } from '../draw.js';
+import { clamp } from '../../../assets/js/core/utils.js';
+import { ease, mix, near, paint } from '../draw.js';
 import { FLOOR, HEART, SLIDE } from './level.js';
 import { goldenSix } from './chamber.js';
 

@@ -1,4 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { makeCanvas } from '../../assets/js/core/pictures.js';
 import { symbolImage } from '../game/art.js';
 import { distance } from '../game/places.js';
 import { isDone, owns } from '../game/state.js';
@@ -62,10 +63,7 @@ const createRain = () => {
 };
 
 const rainbowImage = () => {
-  const canvas = document.createElement('canvas'),
-    pen = canvas.getContext('2d');
-  canvas.width = 640;
-  canvas.height = 330;
+  const [canvas, pen] = makeCanvas(640, 330);
   ['#d14e32', '#ff8a4c', '#ffd27a', '#8fcf9a', '#74c3ef', '#8f86c8'].forEach((tone, i) => {
     pen.strokeStyle = tone;
     pen.globalAlpha = 0.72;

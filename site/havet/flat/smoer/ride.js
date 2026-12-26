@@ -1,4 +1,4 @@
-import { clamp } from '../draw.js';
+import { clamp } from '../../../assets/js/core/utils.js';
 import { LIP, SLICES, heightAt, slopeAt } from './hills.js';
 
 const LIGHT = 255;

@@ -1,3 +1,4 @@
+import * as THREE from '../../assets/three/three.module.min.js';
 import { CHINA, IRON } from '../stage/paints.js';
 import { dispose, onTop, solid } from './prop-parts.js';
 
@@ -5,7 +6,7 @@ const GLASS = [221, 239, 248];
 const OPEN_ANGLE = 1.2;
 
 export const createDoor = (stage, hinge) => {
-  const { THREE, scene } = stage.three;
+  const { scene } = stage.three;
   const group = new THREE.Group();
   const width = 1.72;
   const height = 1.32;

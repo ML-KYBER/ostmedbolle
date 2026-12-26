@@ -1,5 +1,6 @@
+import { make } from '../../assets/js/core/elements.js';
 import { symbolUse } from '../game/art.js';
-import { byId, make } from './elements.js';
+import { byId } from './elements.js';
 
 const SIXES = [
   ['ost', 'seks-ost'],

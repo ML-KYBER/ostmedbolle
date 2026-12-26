@@ -1,4 +1,5 @@
-import { between, vary } from './kit.js';
+import { randomBetween } from '../../assets/js/core/utils.js';
+import { vary } from './kit.js';
 
 const squawk = (kit, out, at, pitch, length, gain) => {
   kit.tone(out, {
@@ -99,8 +100,8 @@ export const animals = {
     const count = Math.random() < 0.5 ? 3 : 4;
     let at = 0;
     for (let i = 0; i < count; i++) {
-      const length = between(0.1, 0.17);
-      const pitch = base * between(0.88, 1.18) * (i === count - 1 ? 0.88 : 1);
+      const length = randomBetween(0.1, 0.17);
+      const pitch = base * randomBetween(0.88, 1.18) * (i === count - 1 ? 0.88 : 1);
       for (const [j, formant] of VOWELS[Math.floor(Math.random() * VOWELS.length)].entries())
         kit.tone(out, {
           at,
@@ -113,7 +114,7 @@ export const animals = {
           band: formant,
           q: 3.5,
         });
-      at += length + between(0.015, 0.05);
+      at += length + randomBetween(0.015, 0.05);
     }
     return at;
   },

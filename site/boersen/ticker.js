@@ -1,27 +1,25 @@
-import { createChange, createElement } from './dom.js';
+import { make } from '../assets/js/core/elements.js';
+import { createChange } from './dom.js';
 import { formatScore } from './format.js';
 
 const PIXELS_PER_SECOND = 70;
 
 const createItem = ticker => {
-  const item = createElement('li', 'tape-post');
-  item.append(
-    createElement('b', null, ticker.symbol),
-    createElement('span', 'tape-kurs', formatScore(ticker.kurs)),
-  );
+  const item = make('li', 'tape-post');
+  item.append(make('b', null, ticker.symbol), make('span', 'tape-kurs', formatScore(ticker.kurs)));
   if (ticker.change) item.append(createChange(ticker.change));
   return item;
 };
 
 const createList = (tickers, hidden) => {
-  const list = createElement('ul', 'tape-liste');
+  const list = make('ul', 'tape-liste');
   list.append(...tickers.map(createItem));
   if (hidden) list.setAttribute('aria-hidden', 'true');
   return list;
 };
 
 export function renderTicker(host, tickers, controls) {
-  const track = createElement('div', 'tape-spor');
+  const track = make('div', 'tape-spor');
   track.append(createList(tickers, false), createList(tickers, true));
   host.replaceChildren(track);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -41,7 +39,7 @@ export function renderTicker(host, tickers, controls) {
     });
     if (held) animation.pause();
   };
-  const button = createElement('button', 'tape-knap', 'Pause');
+  const button = make('button', 'tape-knap', 'Pause');
   button.type = 'button';
   button.setAttribute('aria-pressed', 'false');
   button.addEventListener('click', () => {

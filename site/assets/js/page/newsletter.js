@@ -1,7 +1,6 @@
 import { finePointer, reducedMotion } from '../core/config.js';
 import { hero, query } from '../core/dom.js';
 import { state } from '../core/state.js';
-import { storage } from '../core/utils.js';
 import { consentPending } from '../privacy/consent.js';
 import {
   FALLBACK_ERROR,
@@ -9,6 +8,7 @@ import {
   startChallenge,
   submitWithProof,
 } from '../../../kort/js/community/api.js';
+import { storage, tabStorage } from '../core/storage.js';
 
 const API = '/api/nyhedsbrev.php',
   CALM_MS = 7000,
@@ -58,26 +58,16 @@ let calmFor = 0,
   visit = { visits: 0, since: 0 },
   returned = false;
 
-const seenThisSession = () => {
-  try {
-    return sessionStorage.getItem(SEEN) === '1';
-  } catch (e) {
-    return true;
-  }
-};
+const seenThisSession = () => tabStorage.get(SEEN) === '1';
 
 const countVisit = () => {
   let visits = Number(storage.get(VISITS)) || 0;
-  try {
-    if (!sessionStorage.getItem(TRIP)) {
-      sessionStorage.setItem(TRIP, String(Date.now()));
-      visits += 1;
-      storage.set(VISITS, String(visits));
-    }
-    return { visits, since: Number(sessionStorage.getItem(TRIP)) || Date.now() };
-  } catch (e) {
-    return { visits, since: Date.now() };
+  if (!tabStorage.get(TRIP)) {
+    tabStorage.set(TRIP, String(Date.now()));
+    visits += 1;
+    storage.set(VISITS, String(visits));
   }
+  return { visits, since: Number(tabStorage.get(TRIP)) || Date.now() };
 };
 
 const cameBack = () => {
@@ -96,11 +86,7 @@ const autoReady = () =>
 
 const declinedRecently = () => Date.now() - Number(storage.get(DECLINED) || 0) < DECLINE_MS;
 
-const markSeen = () => {
-  try {
-    sessionStorage.setItem(SEEN, '1');
-  } catch (e) {}
-};
+const markSeen = () => tabStorage.set(SEEN, '1');
 
 const calm = () =>
   !consentPending() &&

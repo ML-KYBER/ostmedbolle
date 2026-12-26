@@ -1,5 +1,6 @@
 import { compactLayout } from '../core/config.js';
 import { root } from '../core/dom.js';
+import { twoFrames, wait } from '../core/utils.js';
 import { loadScene, sceneOf } from './scenes/index.js';
 import { wornHat } from '../kiosk/hats.js';
 import { hushTown, makeCamera, openDoor, pointOn, pushTown, releaseTown, stepIn } from './town.js';
@@ -56,10 +57,6 @@ const makeClock = from => {
     },
   };
 };
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-const frames = () =>
-  new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-
 export function prepareDoor(link) {
   const id = sceneOf(link);
   if (!id) return;
@@ -123,7 +120,7 @@ const skip = run => {
 const wind = (run, from, rate) => {
   run.push?.backward(from, rate);
   run.doorway.backward(from, rate);
-  return run.layer ? run.layer.rewind(from, rate) : sleep(from / rate);
+  return run.layer ? run.layer.rewind(from, rate) : wait(from / rate);
 };
 const cancel = async run => {
   if (run.phase !== 'in') return;
@@ -254,7 +251,7 @@ const comeHome = async run => {
   run.clock?.stop();
   if (!run.layer || !door().fits(run.scene)) return finish(run);
   hold(run);
-  await frames();
+  await twoFrames();
   await wind(run, run.scene.open, run.show ? CLOSE : HOME);
   finish(run);
   if (run.keyboard) run.link.focus({ preventScroll: true });
@@ -279,7 +276,7 @@ export function returnFromHouse(item, link, options = {}) {
   trip = newRun(item, link, { ...options, phase: 'gone', layer, scene: layer.scene });
   standInside(trip);
   root.classList.remove('fra-hus-ud');
-  frames().then(comeOutOfDoor);
+  twoFrames().then(comeOutOfDoor);
 }
 
 export function leaveCard(link, shut) {

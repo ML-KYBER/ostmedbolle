@@ -1,3 +1,5 @@
+import { twoFrames, wait } from '../core/utils.js';
+import { isPlainClick } from '../core/clicks.js';
 import { markVisited, saveSpot, stopKey, visitedKeys } from './memory.js';
 import {
   comeOutOfDoor,
@@ -16,12 +18,6 @@ const isPage = link =>
   !link.getAttribute('href').startsWith('kort/') &&
   !link.getAttribute('href').startsWith('#') &&
   link.origin === location.origin;
-const plain = event =>
-  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-
-const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-const settledFrames = () =>
-  new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
 export function setupDoors({ list, links, houses, blocked, calm, light, goTo, current }) {
   const stamp = () => {
@@ -72,7 +68,7 @@ export function setupDoors({ list, links, houses, blocked, calm, light, goTo, cu
       goTo(i, link.tagName !== 'BUTTON');
       return;
     }
-    if (event.defaultPrevented || calm || !plain(event)) return;
+    if (event.defaultPrevented || calm || !isPlainClick(event)) return;
     event.preventDefault();
     entered = i;
     light(i);
@@ -103,15 +99,15 @@ export function setupDoors({ list, links, houses, blocked, calm, light, goTo, cu
   });
   const awake = async () => {
     const latest = performance.now() + LONGEST;
-    while (!list.closest('section.spil') && performance.now() < latest) await pause(40);
+    while (!list.closest('section.spil') && performance.now() < latest) await wait(40);
   };
   const left = window.bmoDoor?.back?.scene;
   if (left) {
     const i = links.findIndex(link => isPage(link) && link.pathname === left.side);
     if (i >= 0)
-      Promise.race([Promise.all([document.fonts?.ready, awake()]), pause(LONGEST)])
-        .then(() => pause(SETTLE))
-        .then(settledFrames)
+      Promise.race([Promise.all([document.fonts?.ready, awake()]), wait(LONGEST)])
+        .then(() => wait(SETTLE))
+        .then(twoFrames)
         .then(() => returnFromHouse(houses[i], links[i], { keyboard: left.keyboard === true }));
   }
   return stamp;

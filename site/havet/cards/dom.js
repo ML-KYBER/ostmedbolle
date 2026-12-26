@@ -1,7 +1,5 @@
 import { symbolUse } from '../game/art.js';
 
-const SVG = 'http://www.w3.org/2000/svg';
-
 export const el = (tag, attributes = {}, ...children) => {
   const node = document.createElement(tag);
   for (const [name, value] of Object.entries(attributes)) {
@@ -12,13 +10,6 @@ export const el = (tag, attributes = {}, ...children) => {
   node.append(
     ...children.filter(child => child !== null && child !== undefined && child !== false),
   );
-  return node;
-};
-
-export const svg = (tag, attributes = {}, ...children) => {
-  const node = document.createElementNS(SVG, tag);
-  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-  node.append(...children);
   return node;
 };
 

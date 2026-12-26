@@ -1,6 +1,6 @@
-import { storage } from '../core/utils.js';
 import { cheeseBank, spendCheese } from '../cheese/bank.js';
 import { cheeses } from '../cheese/words.js';
+import { storage } from '../core/storage.js';
 
 export const HATS = [
   { id: 'fest', name: 'Festhat', price: 10 },
@@ -27,12 +27,8 @@ let borrowed = null;
 const known = id => HATS.some(hat => hat.id === id);
 
 const readList = key => {
-  try {
-    const list = JSON.parse(storage.get(key));
-    return Array.isArray(list) ? list : [];
-  } catch (error) {
-    return [];
-  }
+  const list = storage.read(key);
+  return Array.isArray(list) ? list : [];
 };
 
 const readOwned = () => {
@@ -90,19 +86,14 @@ const write = (key, value) => {
 };
 
 const restore = (key, was) => {
-  if (was === null) {
-    try {
-      localStorage.removeItem(key);
-    } catch (error) {}
-  } else storage.set(key, was);
+  if (was === null) storage.remove(key);
+  else storage.set(key, was);
 };
 
 export function wearHat(id) {
   if (id === null) {
     const was = storage.get(WORN);
-    try {
-      localStorage.removeItem(WORN);
-    } catch (error) {}
+    storage.remove(WORN);
     if (storage.get(WORN) !== null) {
       restore(WORN, was);
       return false;

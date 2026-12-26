@@ -1,6 +1,6 @@
-import { storage } from '../core/utils.js';
+import { make, makeSvg, makeSymbol } from '../core/elements.js';
+import { storage } from '../core/storage.js';
 
-const SVG = 'http://www.w3.org/2000/svg';
 const SPRITE = 'assets/kvarter.svg?v=3';
 const LAMPS = [
   [534, 772],
@@ -10,48 +10,26 @@ const LAMPS = [
   [858, 760],
 ];
 
-const make = (tag, className) => {
-  const el = document.createElement(tag);
-  el.className = className;
-  return el;
-};
-
-const draw = (tag, attributes = {}) => {
-  const el = document.createElementNS(SVG, tag);
-  for (const [name, value] of Object.entries(attributes)) el.setAttribute(name, value);
-  return el;
-};
-
-const ownsLamps = () => {
-  try {
-    return JSON.parse(storage.get('bmo-hav')).owned.includes('lygter');
-  } catch (error) {
-    return false;
-  }
-};
+const ownsLamps = () => Boolean(storage.read('bmo-hav')?.owned?.includes('lygter'));
 
 const lamps = () => {
-  const group = draw('g', { class: 'havn-lamper' });
+  const group = makeSvg('g', { class: 'havn-lamper' });
   for (const [x, y] of LAMPS)
     group.append(
-      draw('path', { d: `M${x},${y}v-34`, class: 'havn-pael' }),
-      draw('circle', { cx: x, cy: y - 40, r: 22, class: 'havn-skaer' }),
-      draw('circle', { cx: x, cy: y - 40, r: 8, class: 'havn-pare' }),
+      makeSvg('path', { d: `M${x},${y}v-34`, class: 'havn-pael' }),
+      makeSvg('circle', { cx: x, cy: y - 40, r: 22, class: 'havn-skaer' }),
+      makeSvg('circle', { cx: x, cy: y - 40, r: 8, class: 'havn-pare' }),
     );
   return group;
 };
 
-const picture = (viewBox, name) => {
-  const svg = draw('svg', { viewBox });
-  svg.append(draw('use', { href: `${SPRITE}#${name}` }));
-  return svg;
-};
+const picture = (viewBox, name) => makeSymbol(`${SPRITE}#${name}`, { viewBox });
 
 const lighthouse = () => {
   const sweep = make('div', 'havn-fyr');
-  const beam = draw('svg', { viewBox: '-440 -440 880 880' });
+  const beam = makeSvg('svg', { viewBox: '-440 -440 880 880' });
   beam.append(
-    draw('use', { href: `${SPRITE}#havn-lys`, x: -440, y: -440, width: 880, height: 880 }),
+    makeSvg('use', { href: `${SPRITE}#havn-lys`, x: -440, y: -440, width: 880, height: 880 }),
   );
   sweep.append(beam);
   return sweep;
@@ -69,7 +47,7 @@ export function createHarbourScene() {
   const hangLamps = () => {
     body.querySelector('.havn-kaj')?.remove();
     if (!ownsLamps()) return;
-    const quay = draw('svg', { viewBox: '0 0 1280 860', class: 'havn-kaj' });
+    const quay = makeSvg('svg', { viewBox: '0 0 1280 860', class: 'havn-kaj' });
     quay.append(lamps());
     body.append(quay);
   };

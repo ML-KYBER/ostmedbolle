@@ -9,6 +9,7 @@ import {
   SPRITE_WIDTH,
   reducedMotion,
 } from '../core/config.js';
+import { makeCanvas } from '../core/pictures.js';
 import { sound } from '../core/sound.js';
 import { burstCrumbs } from './particles.js';
 
@@ -57,10 +58,8 @@ export function hitsBun(bun, pointX, pointY, scale) {
 
 const ownSprite = bun => {
   if (bun.own) return;
-  const canvas = document.createElement('canvas');
-  canvas.width = SPRITE_WIDTH;
-  canvas.height = SPRITE_HEIGHT;
-  canvas.getContext('2d').drawImage(bun.s, 0, 0);
+  const [canvas, pen] = makeCanvas(SPRITE_WIDTH, SPRITE_HEIGHT);
+  pen.drawImage(bun.s, 0, 0);
   bun.s = canvas;
   bun.own = true;
 };

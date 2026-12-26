@@ -1,11 +1,8 @@
-const copenhagenMonth = now =>
-  +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Copenhagen', month: 'numeric' }).format(
-    now,
-  );
+import { copenhagenDate } from '../core/day.js';
 
 export function setupSeason(section) {
   const setSeason = () => {
-    const month = copenhagenMonth(new Date());
+    const [, month] = copenhagenDate();
     section.classList.toggle('vinter', month === 12 || month <= 2);
     section.classList.toggle('jul', month === 12);
   };

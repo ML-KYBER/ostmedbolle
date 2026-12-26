@@ -1,4 +1,5 @@
 import { state } from '../core/state.js';
+import { wait } from '../core/utils.js';
 import { SIM_VERSION, STEP, createRecorder } from './sim/core.js';
 import { scoreApi } from '../scores/api.js';
 
@@ -6,8 +7,6 @@ const TOKEN_WAIT = 2500;
 const DRAIN_WAIT = 10000;
 
 const sims = {};
-
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const codeError = code => Object.assign(new Error(code), { code });
 

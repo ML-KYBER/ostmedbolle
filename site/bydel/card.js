@@ -1,15 +1,15 @@
-import { createElement } from './dom.js';
+import { make } from '../assets/js/core/elements.js';
 import { createFlag } from './flag.js';
 import { formatKr, formatKurs } from './format.js';
 import { createPlaceLink, createTally } from './medals-view.js';
 import { rankedPlaces } from './standings.js';
 
 const facts = rows => {
-  const list = createElement('dl', 'kort-tal');
+  const list = make('dl', 'kort-tal');
   for (const [label, value] of rows) {
-    const group = createElement('div');
-    group.append(createElement('dt', null, label));
-    const term = createElement('dd');
+    const group = make('div');
+    group.append(make('dt', null, label));
+    const term = make('dd');
     if (typeof value === 'string') term.textContent = value;
     else term.append(value);
     group.append(term);
@@ -35,24 +35,24 @@ export function createCard(dialog) {
   return function open(row, verdict, source, fromKeyboard) {
     opener = source;
     keyboard = fromKeyboard;
-    const close = createElement('button', 'kort-luk', 'Luk');
+    const close = make('button', 'kort-luk', 'Luk');
     close.type = 'button';
     close.addEventListener('click', () => dialog.close());
     const best = rankedPlaces(row.places).slice(0, 3);
-    const title = createElement('h3', null, row.label);
+    const title = make('h3', null, row.label);
     title.id = 'bydelskort-h';
-    const places = createElement('ul', 'kort-steder');
+    const places = make('ul', 'kort-steder');
     for (const place of best) {
-      const item = createElement('li');
+      const item = make('li');
       item.append(createPlaceLink(place, `score ${formatKurs(place.score)}`));
       places.append(item);
     }
-    const head = createElement('div', 'kort-hoved');
+    const head = make('div', 'kort-hoved');
     head.append(createFlag(row.name, `Flag for ${row.label}`), title);
     dialog.replaceChildren(
       close,
       head,
-      createElement('p', 'kort-dom', verdict.text),
+      make('p', 'kort-dom', verdict.text),
       facts([
         ['Steder', String(row.count)],
         ['Besøg', String(row.visits)],
@@ -60,11 +60,7 @@ export function createCard(dialog) {
         ['Median pris', row.price == null ? 'Ingen' : formatKr(row.price)],
         ['Medaljer', createTally(row)],
       ]),
-      createElement(
-        'h4',
-        null,
-        best.length === 1 ? 'Stedet med højest score' : 'De højest scorede steder',
-      ),
+      make('h4', null, best.length === 1 ? 'Stedet med højest score' : 'De højest scorede steder'),
       places,
     );
     if (!keyboard) document.activeElement?.blur();

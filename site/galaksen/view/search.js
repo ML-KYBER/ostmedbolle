@@ -1,5 +1,6 @@
+import { make } from '../../assets/js/core/elements.js';
 import { searchPlanets } from '../planets.js';
-import { createElement, isCompact, parts } from './parts.js';
+import { isCompact, parts } from './parts.js';
 
 const { topbar, searchForm, searchField, searchButton, suggestions } = parts;
 
@@ -7,10 +8,10 @@ const isOpen = () => topbar.dataset.sog === 'aaben';
 
 const createSuggestion = planet => {
   const item = document.createElement('li');
-  const button = createElement('button', '', planet.name);
+  const button = make('button', '', planet.name);
   button.type = 'button';
   button.dataset.slug = planet.slug;
-  button.append(createElement('span', '', planet.district));
+  button.append(make('span', '', planet.district));
   item.append(button);
   return item;
 };

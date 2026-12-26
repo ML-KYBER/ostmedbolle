@@ -1,8 +1,9 @@
+import { randomBetween } from '../../assets/js/core/utils.js';
+
 const LEAD = 0.008;
 const SILENT = 0.0001;
 
-export const between = (low, high) => low + Math.random() * (high - low);
-export const vary = (value, amount = 0.05) => value * between(1 - amount, 1 + amount);
+export const vary = (value, amount = 0.05) => value * randomBetween(1 - amount, 1 + amount);
 
 const fillNoise = (context, seconds) => {
   const buffer = context.createBuffer(1, context.sampleRate * seconds, context.sampleRate);

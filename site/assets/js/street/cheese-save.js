@@ -1,24 +1,16 @@
-import { storage } from '../core/utils.js';
+import { storage } from '../core/storage.js';
 
 const KEY = 'bmo-by-ost';
 const DAY = 'bmo-by-ost-dag';
 
 export const readTaken = () => {
-  try {
-    const list = JSON.parse(storage.get(KEY));
-    return new Set(Array.isArray(list) ? list.filter(item => typeof item === 'string') : []);
-  } catch (error) {
-    return new Set();
-  }
+  const list = storage.read(KEY);
+  return new Set(Array.isArray(list) ? list.filter(item => typeof item === 'string') : []);
 };
-export const saveTaken = taken => storage.set(KEY, JSON.stringify([...taken]));
+export const saveTaken = taken => storage.write(KEY, [...taken]);
 
 export const shipCame = () => {
-  try {
-    if (!JSON.parse(storage.get('bmo-hav'))?.done?.ost) return false;
-  } catch (error) {
-    return false;
-  }
+  if (!storage.read('bmo-hav')?.done?.ost) return false;
   const now = new Date();
   const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     .map(part => String(part).padStart(2, '0'))

@@ -1,11 +1,9 @@
+import { makeCanvas } from '../../assets/js/core/pictures.js';
 import { buildAfloat } from '../models/afloat/index.js';
 import { card } from '../models/kit.js';
 
 const signImage = text => {
-  const canvas = document.createElement('canvas'),
-    pen = canvas.getContext('2d');
-  canvas.width = 256;
-  canvas.height = 160;
+  const [canvas, pen] = makeCanvas(256, 160);
   pen.fillStyle = '#2b1d14';
   pen.beginPath();
   pen.roundRect(4, 4, 248, 152, 26);

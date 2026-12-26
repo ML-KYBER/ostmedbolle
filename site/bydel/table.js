@@ -1,8 +1,8 @@
+import { make } from '../assets/js/core/elements.js';
 import { SORT_KEYS, sortRows } from './standings.js';
 import { createFlag } from './flag.js';
 import { formatKr, formatKurs } from './format.js';
 import { createMedal, createPlaceLink, createTally } from './medals-view.js';
-import { createElement } from './dom.js';
 
 const COLUMNS = [
   ['name', 'c-bydel'],
@@ -20,7 +20,7 @@ const COLUMNS = [
 const HEAD_TEXT = { medalScore: 'Score', medalPrice: 'Pris', medalCount: 'Antal', total: 'I alt' };
 
 const cell = (className, label, child) => {
-  const td = createElement('td', className);
+  const td = make('td', className);
   td.dataset.label = label;
   td.append(child);
   return td;
@@ -29,21 +29,21 @@ const cell = (className, label, child) => {
 const text = value => document.createTextNode(value);
 
 const createNameCell = (row, onOpen) => {
-  const button = createElement('button', 'bydel-knap');
+  const button = make('button', 'bydel-knap');
   button.type = 'button';
   button.setAttribute('aria-haspopup', 'dialog');
-  button.append(createFlag(row.name), createElement('span', 'bydel-navn', row.label));
+  button.append(createFlag(row.name), make('span', 'bydel-navn', row.label));
   button.addEventListener('click', event => {
     event.stopPropagation();
     onOpen(row, button, event.detail === 0);
   });
-  const td = createElement('td', 'c-bydel');
+  const td = make('td', 'c-bydel');
   td.append(button);
   return td;
 };
 
 const createRow = (row, onOpen) => {
-  const tr = createElement('tr', 'raekke');
+  const tr = make('tr', 'raekke');
   tr.dataset.bydel = row.name;
   tr.append(
     createNameCell(row, onOpen),
@@ -78,31 +78,31 @@ const createRow = (row, onOpen) => {
 };
 
 const createSortButton = (className, label, key, onSort) => {
-  const button = createElement('button', className);
+  const button = make('button', className);
   button.type = 'button';
   button.dataset.key = key;
-  button.append(createElement('span', null, label), createElement('span', 'sort-pil'));
+  button.append(make('span', null, label), make('span', 'sort-pil'));
   button.addEventListener('click', () => onSort(key));
   return button;
 };
 
 // The medal columns share one heading above them.
 const createHead = onSort => {
-  const group = createElement('tr', 'gruppe');
-  for (let i = 0; i < 6; i++) group.append(createElement('td'));
-  const medals = createElement('th', null, 'Medaljer');
+  const group = make('tr', 'gruppe');
+  for (let i = 0; i < 6; i++) group.append(make('td'));
+  const medals = make('th', null, 'Medaljer');
   medals.colSpan = 4;
   group.append(medals);
-  const row = createElement('tr');
+  const row = make('tr');
   const headers = new Map();
   for (const [key, className] of COLUMNS) {
-    const header = createElement('th', className);
+    const header = make('th', className);
     header.scope = 'col';
     header.append(createSortButton('sort', HEAD_TEXT[key] ?? SORT_KEYS[key].text, key, onSort));
     row.append(header);
     headers.set(key, header);
   }
-  const head = createElement('thead');
+  const head = make('thead');
   head.append(group, row);
   return { head, headers };
 };
@@ -127,8 +127,8 @@ export function createTable(host, sortHost, rows, onOpen) {
   const toggle = key =>
     sortBy(key, state.key === key ? -state.direction : SORT_KEYS[key].direction);
   const { head, headers } = createHead(toggle);
-  const body = createElement('tbody');
-  const table = createElement('table', 'tavle');
+  const body = make('tbody');
+  const table = make('table', 'tavle');
   table.append(head, body);
   const chips = new Map(
     COLUMNS.map(([key]) => [key, createSortButton('chip', SORT_KEYS[key].text, key, toggle)]),

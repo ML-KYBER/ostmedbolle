@@ -1,4 +1,5 @@
-import { clamp, near } from '../draw.js';
+import { clamp } from '../../../assets/js/core/utils.js';
+import { near } from '../draw.js';
 import { createFolk } from '../folk.js';
 import { createBack } from './back.js';
 import { createEvents } from './events.js';

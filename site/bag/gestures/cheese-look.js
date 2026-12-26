@@ -1,5 +1,7 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { makeCanvas } from '../../assets/js/core/pictures.js';
 import { seededRandom } from '../../assets/js/core/random.js';
+import { textureOf } from '../../assets/js/core/textures.js';
 import { CHEESE_LOOK } from '../bun/cheese.js';
 import { CHEESE_COLOURS, css, shade } from '../bun/colours.js';
 import { smoothLine } from './prop-parts.js';
@@ -60,13 +62,9 @@ const paintTop = (pen, width, height, id, repeats) => {
 };
 
 const cheeseTexture = (id, pixels, repeats) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = pixels * repeats;
-  canvas.height = pixels;
-  paintTop(canvas.getContext('2d'), canvas.width, canvas.height, id, repeats);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+  const [canvas, pen] = makeCanvas(pixels * repeats, pixels);
+  paintTop(pen, canvas.width, canvas.height, id, repeats);
+  return textureOf(canvas);
 };
 
 const createPiece = (stage, id, geometry, texture) => {

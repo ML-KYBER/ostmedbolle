@@ -1,4 +1,5 @@
-import { clamp, near } from '../draw.js';
+import { clamp } from '../../../assets/js/core/utils.js';
+import { near } from '../draw.js';
 import { walkFrame } from '../walker.js';
 import { START, keepInside, openingNear } from './level.js';
 

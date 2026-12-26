@@ -1,3 +1,4 @@
+import { clamp } from '../../../assets/js/core/utils.js';
 import { CITY } from './sun.js';
 import { VALUES_PER_EDGE } from './shade-edges.js';
 import { createMask, createProgram } from './shade-gl.js';
@@ -47,7 +48,6 @@ void main() {
   color = vec4(tone.rgb, 1.0) * tone.a;
 }`;
 
-const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 const mix = (from, to, share) => from.map((value, i) => value + (to[i] - value) * share);
 
 const NOON = { shade: [0.16, 0.2, 0.42, 0.42], light: [1, 0.86, 0.5, 0.05] };

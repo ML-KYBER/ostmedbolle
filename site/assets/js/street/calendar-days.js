@@ -1,3 +1,5 @@
+import { copenhagenDate } from '../core/day.js';
+
 const DAYS = ['nytaar', 'fastelavn', 'paaske', 'sankthans'];
 const DAY = 864e5;
 
@@ -24,20 +26,6 @@ export const dayFor = (year, month, day) => {
   if (today >= easterDay - 49 && today <= easterDay - 48) return 'fastelavn';
   if (today >= easterDay - 7 && today <= easterDay + 1) return 'paaske';
   return null;
-};
-
-const copenhagenDate = now => {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Europe/Copenhagen',
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-    })
-      .formatToParts(now)
-      .map(part => [part.type, +part.value]),
-  );
-  return [parts.year, parts.month, parts.day];
 };
 
 export const todaysDay = (now, search) => {

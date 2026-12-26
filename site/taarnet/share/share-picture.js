@@ -1,3 +1,4 @@
+import { lettersReady, makeCanvas, pngOf } from '../../assets/js/core/pictures.js';
 import { secondsText } from '../ride/ride-record.js';
 
 const WIDTH = 1080;
@@ -7,12 +8,6 @@ const PAPER = '#fff9ee';
 const CHEESE = '#ffb43f';
 const FIGURE_PIXELS = 640;
 const STICKER = { x: 470, y: 880, width: 540, height: 330, tilt: (-3 * Math.PI) / 180 };
-
-const fontsReady = () =>
-  Promise.all([
-    document.fonts.load('400 120px "Caveat Brush"'),
-    document.fonts.load('700 36px "DM Sans"'),
-  ]).catch(() => {});
 
 const PALETTES = {
   day: { clear: 'rgba(249,243,232,0)', veil: 'rgba(249,243,232,0.94)', text: INK, edge: PAPER },
@@ -74,20 +69,15 @@ const drawTime = (g, seconds) => {
 };
 
 export const makeSharePicture = async ({ stage, walker, seconds, night }) => {
-  await fontsReady();
+  await lettersReady();
   const palette = night ? PALETTES.night : PALETTES.day;
   const tower = stage.capture(WIDTH, HEIGHT);
-  const canvas = document.createElement('canvas');
-  const g = canvas.getContext('2d');
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
+  const [canvas, g] = makeCanvas(WIDTH, HEIGHT);
   g.drawImage(tower, 0, 0);
   drawVeil(g, palette);
   drawTitle(g, palette);
   g.drawImage(walker.figure.picture('jubel', FIGURE_PIXELS), 40, HEIGHT - FIGURE_PIXELS - 70);
   drawSticker(g);
   drawTime(g, seconds);
-  return new Promise((resolve, reject) =>
-    canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('picture'))), 'image/png'),
-  );
+  return pngOf(canvas);
 };

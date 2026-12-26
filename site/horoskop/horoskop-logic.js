@@ -1,3 +1,4 @@
+import { hashOf } from '../assets/js/core/random.js';
 import {
   CHEESES,
   DISTRICTS,
@@ -11,34 +12,11 @@ import {
 const DAY_MS = 86400000;
 const DICE_SIDES = 6;
 const FALLBACK_STEP = 10;
-const DATE_PARTS = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Europe/Copenhagen',
-  year: 'numeric',
-  month: 'numeric',
-  day: 'numeric',
-});
 const DATE_LABEL = new Intl.DateTimeFormat('da-DK', {
   day: 'numeric',
   month: 'long',
   timeZone: 'UTC',
 });
-
-export const hashOf = text => {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
-  hash ^= hash >>> 15;
-  hash = Math.imul(hash, 0x2c1b3c6d);
-  hash ^= hash >>> 12;
-  hash = Math.imul(hash, 0x297a2d39);
-  return (hash ^ (hash >>> 15)) >>> 0;
-};
-
-export const copenhagenDay = (now = new Date()) => {
-  const parts = Object.fromEntries(
-    DATE_PARTS.formatToParts(now).map(part => [part.type, Number(part.value)]),
-  );
-  return Date.UTC(parts.year, parts.month - 1, parts.day) / DAY_MS;
-};
 
 export const dayLabel = day => DATE_LABEL.format(new Date(day * DAY_MS));
 

@@ -1,5 +1,7 @@
-import { el, reduced, sleep } from './figures.js';
-import { clamp } from '../core/utils.js';
+import { make } from '../core/elements.js';
+import { storage } from '../core/storage.js';
+import { reduced } from './figures.js';
+import { clamp, wait } from '../core/utils.js';
 
 const ENTERED = 'bmo-by';
 const SETTLE_MS = 720;
@@ -22,7 +24,7 @@ function fade(node, from, to, duration, delay = 0) {
 }
 
 function lightUp(house, delay) {
-  const glow = el('i', 'velk-glut');
+  const glow = make('i', 'velk-glut');
   house.append(glow);
   return glow.animate([{ opacity: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 0.55 }], {
     duration: 900,
@@ -33,9 +35,7 @@ function lightUp(house, delay) {
 }
 
 export function enterTown() {
-  try {
-    localStorage.setItem(ENTERED, '1');
-  } catch {}
+  storage.set(ENTERED, '1');
   root.classList.remove('velkomst', 'velk-port', 'velk-rejs', 'velk-gaar');
 }
 
@@ -230,7 +230,7 @@ export async function playReveal(walk) {
   if (!skipped) {
     const town = raiseTown(section);
     animations = town.animations;
-    const standing = Promise.all([sleep(town.upAt), walk.arrived]).then(() => sleep(300));
+    const standing = Promise.all([wait(town.upAt), walk.arrived]).then(() => wait(300));
     await Promise.race([standing, skipping]);
   }
   stopListening();

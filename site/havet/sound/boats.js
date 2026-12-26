@@ -1,4 +1,5 @@
-import { between, vary } from './kit.js';
+import { randomBetween } from '../../assets/js/core/utils.js';
+import { vary } from './kit.js';
 
 const blast = (kit, out, root, at, length, gain) => {
   for (const [ratio, level, type] of [
@@ -38,9 +39,9 @@ export const boats = {
     const base = vary(2400 - size * 1500, 0.12);
     kit.noise(out, { length, freq: [base, base * 0.3], type: 'lowpass', gain: 0.3, attack: 0.015 });
     for (let i = 0; i < 2 + Math.round(size * 4); i++) {
-      const freq = between(350, 800) * (1.3 - size * 0.6);
+      const freq = randomBetween(350, 800) * (1.3 - size * 0.6);
       kit.tone(out, {
-        at: between(0.08, length),
+        at: randomBetween(0.08, length),
         length: 0.07,
         freq: [freq, freq * 1.8],
         gain: 0.05,
@@ -130,10 +131,10 @@ export const boats = {
     for (let i = 0; i < 6; i++)
       kit.noise(out, {
         at: i * 0.055,
-        length: between(0.04, 0.09),
-        freq: between(2500, 5200),
+        length: randomBetween(0.04, 0.09),
+        freq: randomBetween(2500, 5200),
         q: 1.2,
-        gain: between(0.08, 0.18),
+        gain: randomBetween(0.08, 0.18),
         attack: 0.012,
       });
     return 0.4;

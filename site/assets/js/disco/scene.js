@@ -1,5 +1,6 @@
 import { disco, state } from '../core/state.js';
 import { ASSET_VERSION, reducedMotion } from '../core/config.js';
+import { addStylesheet, makeHtml } from '../core/elements.js';
 import { DISCO_SECONDS } from './settings.js';
 import { clamp } from '../core/utils.js';
 import { createLights } from './lights.js';
@@ -19,26 +20,12 @@ const span = (start, rise, end, fall) =>
     ? smooth(disco.t / 1.2) * smooth((DISCO_SECONDS - disco.t) / 1.2)
     : smooth((disco.t - start) / rise) * smooth((end - disco.t) / fall);
 
-export function prepareScene() {
-  return new Promise((resolve, reject) => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = `assets/css/disco.css?v=${ASSET_VERSION}`;
-    link.onload = () => resolve(createScene);
-    link.onerror = () => {
-      link.remove();
-      reject(new Error('disco.css'));
-    };
-    document.head.append(link);
-  });
+export async function prepareScene() {
+  await addStylesheet(`assets/css/disco.css?v=${ASSET_VERSION}`);
+  return createScene;
 }
 
-const layer = (tag, name) => {
-  const el = document.createElement(tag);
-  el.className = name;
-  el.setAttribute('aria-hidden', 'true');
-  return el;
-};
+const layer = (tag, name) => makeHtml(tag, { class: name, 'aria-hidden': 'true' });
 
 const sizeCanvas = (canvas, width, height, ratio) => {
   canvas.width = Math.round(width * ratio);

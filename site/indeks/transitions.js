@@ -1,3 +1,6 @@
+import { isPlainClick } from '../assets/js/core/clicks.js';
+import { tabStorage } from '../assets/js/core/storage.js';
+
 const cameFromMap = () => {
   try {
     const from = new URL(document.referrer);
@@ -9,13 +12,11 @@ const cameFromMap = () => {
   }
 };
 
-const modified = event =>
-  event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-
 export const setupPageTransitions = () => {
   const home = document.querySelector('.hjem');
   document.addEventListener('click', event => {
-    if (modified(event) || !event.target.closest('a[href="../kort/"]') || !cameFromMap()) return;
+    if (!isPlainClick(event) || !event.target.closest('a[href="../kort/"]') || !cameFromMap())
+      return;
     event.preventDefault();
     history.back();
   });
@@ -25,7 +26,7 @@ export const setupPageTransitions = () => {
       const link = event.target.closest('a[href]');
       if (link)
         home.style.viewTransitionName =
-          !modified(event) && link.matches('[href="/"]') ? 'bmo-logo' : '';
+          isPlainClick(event) && link.matches('[href="/"]') ? 'bmo-logo' : '';
     },
     true,
   );
@@ -33,8 +34,6 @@ export const setupPageTransitions = () => {
     if (event.persisted) home.style.viewTransitionName = '';
   });
   addEventListener('pagehide', () => {
-    try {
-      sessionStorage.setItem('bmo-historie', String(Date.now()));
-    } catch {}
+    tabStorage.set('bmo-historie', String(Date.now()));
   });
 };

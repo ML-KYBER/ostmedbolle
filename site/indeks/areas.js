@@ -1,4 +1,5 @@
-import { byId, element, fill, svgElement } from './dom.js';
+import { make, makeSvg } from '../assets/js/core/elements.js';
+import { byId, fill } from './dom.js';
 import { date, decimal, kr, kroner, listOf, percentChange, whole } from './format.js';
 import { FEW_IN_AREA } from './facts.js';
 import { holm } from './stats.js';
@@ -75,14 +76,14 @@ const spotsFor = (area, x) => {
 
 const dot = (cx, cy, price) =>
   price > CEILING
-    ? svgElement('path', {
+    ? makeSvg('path', {
         d: `M${cx - 4} ${cy - 4.5}L${cx + 4} ${cy}L${cx - 4} ${cy + 4.5}Z`,
         class: 'prik',
       })
-    : svgElement('circle', { cx, cy, r: 4, class: 'prik' });
+    : makeSvg('circle', { cx, cy, r: 4, class: 'prik' });
 
 const hitsFor = spots => {
-  const hits = svgElement('g');
+  const hits = makeSvg('g');
   for (const [cx, cy, visit] of spots)
     addHit(hits, cx, cy, {
       label: `${visit.navn}, ${visit.by}, ${kr(visit.pris)}`,
@@ -101,15 +102,15 @@ const drawStrip = (strip, area, low) => {
   const range = area.interval
     ? `, 95\u00a0%: ${kroner(area.interval.lower)} til ${kr(area.interval.upper)}`
     : '';
-  const svg = svgElement('svg', {
+  const svg = makeSvg('svg', {
     viewBox: `0 0 ${width} 26`,
     role: 'img',
     'aria-label': `${area.name}: typisk ${kr(area.median)}${range}`,
   });
-  svg.append(svgElement('line', { x1: 0, x2: width, y1: 13, y2: 13, class: 'gitter' }));
+  svg.append(makeSvg('line', { x1: 0, x2: width, y1: 13, y2: 13, class: 'gitter' }));
   if (area.interval)
     svg.append(
-      svgElement('rect', {
+      makeSvg('rect', {
         x: x(area.interval.lower) - 3,
         y: 3,
         width: x(area.interval.upper) - x(area.interval.lower) + 6,
@@ -121,7 +122,7 @@ const drawStrip = (strip, area, low) => {
   const spots = spotsFor(area, x);
   for (const [cx, cy, visit] of spots) svg.append(dot(cx, cy, visit.pris));
   svg.append(
-    svgElement('line', { x1: x(area.median), x2: x(area.median), y1: 2, y2: 24, class: 'median' }),
+    makeSvg('line', { x1: x(area.median), x2: x(area.median), y1: 2, y2: 24, class: 'median' }),
   );
   svg.append(hitsFor(spots));
   strip.replaceChildren(svg);
@@ -130,17 +131,17 @@ const drawStrip = (strip, area, low) => {
 export const drawAreas = facts => {
   const rows = facts.areas.map(area => {
     const few = area.n < FEW_IN_AREA;
-    const row = element('div', `omr-rad${few ? ' faa' : ''}`);
-    const name = element('div');
-    const strip = element('div');
+    const row = make('div', `omr-rad${few ? ' faa' : ''}`);
+    const name = make('div');
+    const strip = make('div');
     name.append(
-      element('b', null, area.name),
-      element('small', null, `${area.n} besøg${few ? ', få' : ''}`),
+      make('b', null, area.name),
+      make('small', null, `${area.n} besøg${few ? ', få' : ''}`),
     );
-    row.append(name, strip, element('b', null, kr(area.median)));
+    row.append(name, strip, make('b', null, kr(area.median)));
     return { row, strip, area };
   });
-  const scale = element('div', 'omr-skala');
+  const scale = make('div', 'omr-skala');
   const low = Math.min(20, Math.floor(Math.min(...facts.prices) / 10) * 10);
   const above = facts.prices.some(price => price > CEILING);
   box.replaceChildren(...rows.map(line => line.row), scale);
@@ -165,7 +166,7 @@ const effectText = effect => {
 };
 
 const writeTable = (facts, models) => {
-  const head = element('tr');
+  const head = make('tr');
   for (const text of [
     'Område',
     'Besøg',
@@ -174,11 +175,11 @@ const writeTable = (facts, models) => {
     `Mod ${models.index.areas[0].area}`,
     '95\u00a0%',
   ])
-    head.append(element('th', null, text));
-  const body = element('tbody');
+    head.append(make('th', null, text));
+  const body = make('tbody');
   for (const area of facts.areas) {
     const effect = effectOf(models, area.name);
-    const row = element('tr');
+    const row = make('tr');
     for (const text of [
       area.name,
       String(area.n),
@@ -189,10 +190,10 @@ const writeTable = (facts, models) => {
         ? `${whole(percentChange(effect.bootstrap.lower))} til ${whole(percentChange(effect.bootstrap.upper))}\u00a0%`
         : '',
     ])
-      row.append(element('td', null, text));
+      row.append(make('td', null, text));
     body.append(row);
   }
-  const thead = element('thead');
+  const thead = make('thead');
   thead.append(head);
   table.replaceChildren(thead, body);
 };

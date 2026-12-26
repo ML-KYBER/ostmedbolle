@@ -1,6 +1,7 @@
 import { symbolUse } from '../game/art.js';
 import { PAGE, QUAY } from '../game/lines.js';
-import { el, svg } from '../cards/dom.js';
+import { makeSvg } from '../../assets/js/core/elements.js';
+import { el } from '../cards/dom.js';
 import { SIGN } from './set.js';
 
 export const STOPS = [
@@ -23,13 +24,16 @@ const signpost = () =>
   el(
     'div',
     { class: 'ting kaj-vejviser' },
-    svg(
+    makeSvg(
       'svg',
       { viewBox: `0 0 ${SIGN.width} ${SIGN.height}` },
-      svg('path', { class: 'stolpe', d: 'M92,176V64H114V176' }),
-      svg('path', { class: 'skilt', d: 'M5,44L40,13Q112,9 182,14Q187,45 182,77Q112,82 40,78Z' }),
-      svg('path', { class: 'aare', d: 'M52,66h34M140,24h28M100,120v30' }),
-      svg('circle', { cx: 44, cy: 46, r: 3.4 }),
+      makeSvg('path', { class: 'stolpe', d: 'M92,176V64H114V176' }),
+      makeSvg('path', {
+        class: 'skilt',
+        d: 'M5,44L40,13Q112,9 182,14Q187,45 182,77Q112,82 40,78Z',
+      }),
+      makeSvg('path', { class: 'aare', d: 'M52,66h34M140,24h28M100,120v30' }),
+      makeSvg('circle', { cx: 44, cy: 46, r: 3.4 }),
     ),
     el('span', {}, PAGE.town),
   );

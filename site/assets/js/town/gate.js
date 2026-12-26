@@ -1,6 +1,8 @@
+import { wait } from '../core/utils.js';
 import { askToCount } from './counter.js';
 import { consentChoice } from '../privacy/consent.js';
-import { el, reduced, sleep, streetLayer, townSymbol } from './figures.js';
+import { make } from '../core/elements.js';
+import { reduced, streetLayer, townSymbol } from './figures.js';
 import { liftWalker, makeRoomForDialogue } from './gate-lift.js';
 import { barrier, buildScene, planGate } from './gate-scene.js';
 import { listenForSkip, march } from './reveal.js';
@@ -52,7 +54,7 @@ async function walkToGate(walker, from, to) {
 }
 
 async function greet(taeller) {
-  await sleep(450);
+  await wait(450);
   taeller.animate(
     [
       { translate: '0 0' },
@@ -63,7 +65,7 @@ async function greet(taeller) {
     ],
     { duration: 420, easing: 'ease-out' },
   );
-  await sleep(500);
+  await wait(500);
 }
 
 export async function playGate() {
@@ -99,7 +101,7 @@ export async function playGate() {
   if (stage.lift) liftWalker(walker, stage.lift, 0, 800);
   bom.classList.add('oppe');
   stepAside(taeller);
-  await Promise.race([sleep(reduced() ? 0 : 900), waking]);
+  await Promise.race([wait(reduced() ? 0 : 900), waking]);
   stopListening();
   return {
     answer: answer ?? null,
@@ -150,12 +152,12 @@ async function ask() {
 function stand() {
   const layer = streetLayer();
   if (!layer || figure || consentChoice()) return;
-  figure = el('button', 'by-taeller');
+  figure = make('button', 'by-taeller');
   figure.type = 'button';
   figure.setAttribute('aria-label', 'Tælleren: Må vi tælle med?');
   figure.append(
-    townSymbol('taeller', '0 0 120 160'),
-    el('span', 'taeller-boble', 'Må vi tælle med?'),
+    townSymbol('taeller', { viewBox: '0 0 120 160' }),
+    make('span', 'taeller-boble', 'Må vi tælle med?'),
   );
   figure.addEventListener('click', () => ask());
   layer.append(barrier('by-bom'), figure);
@@ -185,7 +187,7 @@ export function setupCounter() {
 
 export async function counterSpeaks() {
   for (let tries = 0; tries < 20 && document.querySelector('.bollenaut.gaar'); tries++)
-    await sleep(400);
+    await wait(400);
   if (consentChoice()) return null;
   return ask();
 }

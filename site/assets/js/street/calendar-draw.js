@@ -1,4 +1,5 @@
-const SVG = 'http://www.w3.org/2000/svg';
+import { addSvg, makeHtml, makeSymbol } from '../core/elements.js';
+
 const SIZES = {
   wimpel: [24, 32],
   festhat: [30, 44],
@@ -17,33 +18,24 @@ const SIZES = {
 
 export const COLORS = ['#FF632C', '#FFB43F', '#7CC8F2', '#FF9AC8'];
 
-export const make = (name, attributes, parent) => {
-  const element = document.createElementNS(SVG, name);
-  Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
-  parent.append(element);
-  return element;
-};
-
 export const box = (className, parent) => {
-  const element = document.createElement('div');
-  element.className = className;
-  element.setAttribute('aria-hidden', 'true');
+  const element = makeHtml('div', { class: className, 'aria-hidden': 'true' });
   parent.append(element);
   return element;
 };
 
 export const iconsFrom = art => (parent, id, className) => {
   const [width, height] = SIZES[id];
-  const svg = make('svg', { viewBox: `0 0 ${width} ${height}`, class: className }, parent);
-  make('use', { href: `${art}#${id}` }, svg);
+  const svg = makeSymbol(`${art}#${id}`, { viewBox: `0 0 ${width} ${height}`, class: className });
+  parent.append(svg);
   return svg;
 };
 
 export const drawing = (street, className, width, height) =>
-  make('svg', { class: `kal-ting ${className}`, viewBox: `0 0 ${width} ${height}` }, street);
+  addSvg(street, 'svg', { class: `kal-ting ${className}`, viewBox: `0 0 ${width} ${height}` });
 
 export const line = (svg, d, look) =>
-  make('path', { d, fill: 'none', stroke: 'var(--blaek)', ...look }, svg);
+  addSvg(svg, 'path', { d, fill: 'none', stroke: 'var(--blaek)', ...look });
 
 export const place = (element, [x, y, width, height], turn = 0) => {
   element.style.left = `${x.toFixed(1)}px`;

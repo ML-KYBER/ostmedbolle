@@ -1,12 +1,5 @@
 export const byId = id => document.getElementById(id);
 
-export const make = (tag, className, text) => {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-};
-
 export const onTap = (target, action) => {
   let tapped = -1000;
   target.addEventListener('pointerup', event => {

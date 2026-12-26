@@ -1,5 +1,7 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { makeCanvas } from '../../assets/js/core/pictures.js';
 import { seededRandom } from '../../assets/js/core/random.js';
+import { textureOf } from '../../assets/js/core/textures.js';
 import { createBuilder, paint } from './mesh-builder.js';
 import { SKY, linearOf } from './tones.js';
 
@@ -165,14 +167,10 @@ const createDecor = ({ box, size, at }, material) => {
 
 const createSheet = onReady => {
   const { width, height } = SHEET;
-  const canvas = document.createElement('canvas');
-  const context = canvas.getContext('2d');
+  const [canvas, context] = makeCanvas(width, height);
   const art = new Image();
-  const texture = new THREE.CanvasTexture(canvas);
+  const texture = textureOf(canvas);
   let loaded = false;
-  canvas.width = width;
-  canvas.height = height;
-  texture.colorSpace = THREE.SRGBColorSpace;
   texture.generateMipmaps = false;
   texture.minFilter = THREE.LinearFilter;
 

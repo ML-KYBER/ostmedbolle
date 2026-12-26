@@ -137,6 +137,8 @@ export const monthName = (round, capitalised) => {
 
 export const nextMonthName = round => MONTHS[+round.slice(5) % 12];
 
+export const formatPlaceCount = count => `${count} ${count === 1 ? 'sted' : 'steder'}`;
+
 export const formatVoteCount = count => `${count} ${count === 1 ? 'stemme' : 'stemmer'}`;
 
 export const normalizeSearchText = text =>
@@ -146,25 +148,6 @@ export const normalizeSearchText = text =>
     .replace(/\p{M}/gu, '')
     .replace(/æ/g, 'ae')
     .replace(/ø/g, 'o');
-
-export const readStored = key => {
-  try {
-    return JSON.parse(localStorage.getItem(key));
-  } catch {}
-  return null;
-};
-
-export const writeStored = (key, value) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {}
-};
-
-export const removeStored = key => {
-  try {
-    localStorage.removeItem(key);
-  } catch {}
-};
 
 export const shareOrCopy = async (shareData, clipboardText) => {
   if (navigator.share) {

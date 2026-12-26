@@ -1,13 +1,7 @@
+import { make } from '../core/elements.js';
 import { clamp } from '../core/utils.js';
 
 export const CLOSED = 'Havnen er lukket, så længe politiet er her.';
-
-const make = (tag, className, text = '') => {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  el.textContent = text;
-  return el;
-};
 
 export function createHarbourHint(section, walker) {
   const tag = make('div', 'by-vink havn-vink');

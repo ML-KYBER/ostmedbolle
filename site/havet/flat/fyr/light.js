@@ -1,4 +1,5 @@
-import { TAU, clamp, ease, near } from '../draw.js';
+import { clamp } from '../../../assets/js/core/utils.js';
+import { TAU, ease, near } from '../draw.js';
 import { createView } from './view.js';
 import { GLIMPSES } from './shapes.js';
 import { ROCK, createShips } from './ships.js';

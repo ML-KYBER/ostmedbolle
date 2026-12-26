@@ -1,4 +1,5 @@
-import { TAU, clamp, dot, paint } from '../draw.js';
+import { clamp } from '../../../assets/js/core/utils.js';
+import { TAU, dot, paint } from '../draw.js';
 import { HEART } from './level.js';
 
 export const lantern = (ctx, man, time) => {

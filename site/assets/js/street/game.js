@@ -1,3 +1,4 @@
+import { townSheet } from '../core/elements.js';
 import { setupParticles } from './particles.js';
 import { setupCheese } from './cheese.js';
 import { setupJump } from './jump.js';
@@ -54,9 +55,6 @@ const createFrame = section => {
   };
 };
 
-const spriteUrl = () =>
-  document.querySelector('.gade use')?.getAttribute('href')?.split('#')[0] || 'assets/gade.svg';
-
 const build = (section, undo) => {
   const root = document.documentElement;
   const frame = createFrame(section);
@@ -90,7 +88,7 @@ const build = (section, undo) => {
   layer.setAttribute('aria-hidden', 'true');
   section.append(layer);
   undo.push(() => layer.remove());
-  const ctx = { section, strip, walker, layer, frame, busy, calm, coarse, sprite: spriteUrl() };
+  const ctx = { section, strip, walker, layer, frame, busy, calm, coarse, sprite: townSheet() };
   const particles = setupParticles(ctx);
   let jump = null;
   const cheese = setupCheese({ ...ctx, particles, height: () => (jump ? jump.height() : 0) });

@@ -1,5 +1,6 @@
 import { disco } from '../core/state.js';
 import { reducedMotion } from '../core/config.js';
+import { makeCanvas } from '../core/pictures.js';
 import { toRgba } from '../core/utils.js';
 
 const LENGTH = 512;
@@ -22,18 +23,10 @@ const NIGHT = [
 const beamSprites = new Map();
 const spotSprites = new Map();
 
-const newCanvas = (width, height) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  return canvas;
-};
-
 const beamSprite = color => {
   const key = String(color);
   if (beamSprites.has(key)) return beamSprites.get(key);
-  const canvas = newCanvas(LENGTH, BREADTH);
-  const ctx = canvas.getContext('2d');
+  const [canvas, ctx] = makeCanvas(LENGTH, BREADTH);
   const fade = ctx.createLinearGradient(0, 0, LENGTH, 0);
   fade.addColorStop(0, toRgba(color, 0.1));
   fade.addColorStop(0.6, toRgba(color, 0.065));
@@ -56,8 +49,7 @@ const beamSprite = color => {
 const spotSprite = color => {
   const key = String(color);
   if (spotSprites.has(key)) return spotSprites.get(key);
-  const canvas = newCanvas(64, 64);
-  const ctx = canvas.getContext('2d');
+  const [canvas, ctx] = makeCanvas(64, 64);
   ctx.fillStyle = toRgba(color, 0.3);
   for (const inset of [2, 4, 6, 8, 10]) {
     ctx.beginPath();

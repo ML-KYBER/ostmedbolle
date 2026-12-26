@@ -1,9 +1,9 @@
+import { make } from '../assets/js/core/elements.js';
 import { createChips, createSearch, noteText } from './board/controls.js';
 import { createRowKeys } from './board/keys.js';
 import { createRow, showRating } from './board/rows.js';
 import { sortTickers } from './board/sort.js';
 import { createTable, markSorted } from './board/table.js';
-import { createElement } from './dom.js';
 import { DEFAULT_MIN_RATINGS } from './visitor-ratings.js';
 import { foldText } from './format.js';
 import { sectorOf } from './market.js';
@@ -20,9 +20,9 @@ export function createBoard(host, tickers, sectors) {
   const rows = new Map(tickers.map(ticker => [ticker.slug, createRow(ticker)]));
 
   const search = createSearch();
-  const count = createElement('p', 'antal');
+  const count = make('p', 'antal');
   count.setAttribute('aria-live', 'polite');
-  const empty = createElement('p', 'tom', 'Ingen steder passer til den søgning.');
+  const empty = make('p', 'tom', 'Ingen steder passer til den søgning.');
   empty.hidden = true;
   const { group, chips } = createChips(sectors, key => {
     state.sector = key;
@@ -55,9 +55,9 @@ export function createBoard(host, tickers, sectors) {
     state.query = foldText(search.value.trim());
     render();
   });
-  const tools = createElement('div', 'vaerktoej');
+  const tools = make('div', 'vaerktoej');
   tools.append(search, count);
-  const note = createElement('p', 'folk-note', noteText(DEFAULT_MIN_RATINGS));
+  const note = make('p', 'folk-note', noteText(DEFAULT_MIN_RATINGS));
   host.append(tools, group, note, frame, empty);
   render();
 

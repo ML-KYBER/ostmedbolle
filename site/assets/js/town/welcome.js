@@ -1,4 +1,6 @@
-import { el, reduced, sleep } from './figures.js';
+import { wait } from '../core/utils.js';
+import { make } from '../core/elements.js';
+import { reduced } from './figures.js';
 import { playGate, standByGate } from './gate.js';
 import { enterTown, playReveal } from './reveal.js';
 import { askAtCastle } from './herald.js';
@@ -16,11 +18,11 @@ let bunLayer = null;
 function splitLetters(strong) {
   const word = strong.textContent.trim();
   strong.textContent = '';
-  const spoken = el('span', 'velkomst-sr', word);
-  const shown = el('span');
+  const spoken = make('span', 'velkomst-sr', word);
+  const shown = make('span');
   shown.setAttribute('aria-hidden', 'true');
   [...word].forEach((letter, index) => {
-    const part = el('span', 'velk-b', letter);
+    const part = make('span', 'velk-b', letter);
     part.style.setProperty('--i', String(index));
     shown.append(part);
   });
@@ -28,7 +30,7 @@ function splitLetters(strong) {
 }
 
 function createBun(index) {
-  const bun = el('img');
+  const bun = make('img');
   bun.src = `assets/bun-${(index % 6) + 1}.svg`;
   bun.alt = '';
   bun.draggable = false;
@@ -53,7 +55,7 @@ function createBun(index) {
 function addBuns() {
   const sky = document.querySelector('.gade-himmel');
   if (!sky) return;
-  bunLayer = el('div', 'velk-boller');
+  bunLayer = make('div', 'velk-boller');
   bunLayer.setAttribute('aria-hidden', 'true');
   for (let index = 0; index < BUN_COUNT; index++) bunLayer.append(createBun(index));
   sky.append(bunLayer);
@@ -133,7 +135,7 @@ export async function runWelcome() {
     root.classList.add('velk-port');
     screen.classList.add('farvel');
     setTimeout(() => screen?.classList.add('weg'), reduced() ? 0 : 750);
-    if (!reduced()) await sleep(GLIDE_MS);
+    if (!reduced()) await wait(GLIDE_MS);
     const gate = await playGate();
     if (gate) await playReveal(gate.proceed());
     standByGate();

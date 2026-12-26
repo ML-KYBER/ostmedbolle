@@ -1,3 +1,5 @@
+import { isPlainClick } from '../../../assets/js/core/clicks.js';
+import { storage, tabStorage } from '../../../assets/js/core/storage.js';
 import { map, setCreditsOpen, startCreditsTimer } from '../map/map.js';
 import { PLACE_SLUGS } from '../places/places.js';
 import { actions, state } from './state.js';
@@ -54,18 +56,12 @@ const openRouteFromHash = () => {
   return true;
 };
 
-const isModifiedClick = e => e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
-
 const cameBackFromStory = () => {
-  try {
-    const left = Number(sessionStorage.getItem('bmo-historie')) || 0;
-    const back = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
-    if (!back || Date.now() - left > 15000) return false;
-    sessionStorage.removeItem('bmo-historie');
-    return true;
-  } catch {
-    return false;
-  }
+  const left = Number(tabStorage.get('bmo-historie')) || 0;
+  const back = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+  if (!back || Date.now() - left > 15000) return false;
+  tabStorage.remove('bmo-historie');
+  return true;
 };
 
 const openFirstView = backFromStory => {
@@ -140,7 +136,7 @@ export const setupEmbeddedPage = () => {
     { passive: true, capture: true },
   );
   query('.hjem').addEventListener('click', e => {
-    if (isModifiedClick(e)) return;
+    if (!isPlainClick(e)) return;
     e.preventDefault();
     parent.postMessage(e.detail ? 'kort-hjem' : 'kort-hjem-tast', location.origin);
   });
@@ -174,22 +170,17 @@ export const setupEmbeddedPage = () => {
 export const setupHomePortal = () => {
   const quiet = () => {};
   query('.hjem').addEventListener('click', e => {
-    if (isModifiedClick(e)) return;
+    if (!isPlainClick(e)) return;
     e.preventDefault();
     if (query('.portal')) return;
-    try {
-      sessionStorage.setItem('bmo-hjem', (e.detail ? 'm' : 'k') + Date.now());
-    } catch {}
+    tabStorage.set('bmo-hjem', (e.detail ? 'm' : 'k') + Date.now());
     const url = e.currentTarget.href;
     if (reducedMotion.matches) {
       location.href = url;
       return;
     }
     const light = compactLayout.matches;
-    let dark = false;
-    try {
-      dark = localStorage.getItem('bmo-mode') === 'dark';
-    } catch {}
+    const dark = storage.get('bmo-mode') === 'dark';
     const sky = createElement('div', dark ? 'portal mork' : 'portal');
     document.body.append(sky);
     map.on('error', quiet);

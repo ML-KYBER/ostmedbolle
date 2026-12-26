@@ -1,3 +1,4 @@
+import { loadImage, svgAddress } from '../core/pictures.js';
 import { ATLAS } from './atlas.js';
 import { camera } from './camera.js';
 
@@ -73,14 +74,6 @@ const sized = (text, region, scale) => {
   );
 };
 
-const loadImage = source =>
-  new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
-  });
-
 function place(regionName, scale) {
   const region = REGIONS[regionName];
   for (const [name, frame] of Object.entries(ATLAS.frames)) {
@@ -103,7 +96,8 @@ export function bakeSheets(unitPixels) {
       Promise.all(
         Object.entries(REGIONS).map(([name, region]) => {
           const regionScale = region.half ? scale / 2 : scale;
-          return loadImage(sized(texts[region.file], region, regionScale)).then(image => ({
+          const picture = svgAddress(sized(texts[region.file], region, regionScale));
+          return loadImage(picture).then(image => ({
             name,
             image,
             regionScale,
