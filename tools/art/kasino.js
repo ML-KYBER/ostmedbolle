@@ -1,8 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ASSETS, outputTo } from './paths.js';
+import { INK } from './street/paint.js';
+import {
+  box,
+  curve,
+  drawn,
+  line,
+  num,
+  ring,
+  seeded,
+  shape,
+  soft,
+  star,
+  wobble,
+} from './street/shapes.js';
 
-const INK = '#2B1D14';
 const OUT = outputTo(path.join(ASSETS, 'kasino.svg'));
 
 const WALL = 'var(--k-vaeg, #2E7D5B)';
@@ -20,74 +33,6 @@ const CURTAIN_LIGHT = 'var(--k-gardin-lys, #EC6A5E)';
 const GOLD = 'var(--k-guld, #FFB43F)';
 const SHADE = 'var(--k-skaerm, #FFF3D6)';
 const BULB = 'var(--k-paere, #FFE680)';
-
-const num = v => String(Math.round(v * 10) / 10);
-const seeded = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const pt = ([x, y]) => `${Math.round(x)},${Math.round(y)}`;
-const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-
-const curve = (points, closed = true) => {
-  const n = points.length;
-  if (closed) {
-    let d = `M${pt(mid(points[n - 1], points[0]))}`;
-    for (let i = 0; i < n; i++) d += `Q${pt(points[i])} ${pt(mid(points[i], points[(i + 1) % n]))}`;
-    return d + 'Z';
-  }
-  let d = `M${pt(points[0])}`;
-  for (let i = 1; i < n - 1; i++) d += `Q${pt(points[i])} ${pt(mid(points[i], points[i + 1]))}`;
-  return d + `L${pt(points[n - 1])}`;
-};
-
-const densify = (corners, step, closed = true) => {
-  const points = [];
-  const n = corners.length;
-  for (let i = 0; i < (closed ? n : n - 1); i++) {
-    const [x1, y1] = corners[i];
-    const [x2, y2] = corners[(i + 1) % n];
-    const parts = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / step));
-    for (let j = 0; j < parts; j++)
-      points.push([x1 + ((x2 - x1) * j) / parts, y1 + ((y2 - y1) * j) / parts]);
-  }
-  if (!closed) points.push(corners[n - 1]);
-  return points;
-};
-
-const wobble = (points, random, amount) =>
-  points.map(([x, y]) => [x + (random() - 0.5) * amount, y + (random() - 0.5) * amount]);
-
-const drawn = (corners, random, step = 20, amount = 1.2, closed = true) =>
-  curve(wobble(densify(corners, step, closed), random, amount), closed);
-
-const box = (x1, y1, x2, y2, random, step = 26, amount = 1.4) =>
-  drawn(
-    [
-      [x1, y1],
-      [x2, y1],
-      [x2, y2],
-      [x1, y2],
-    ],
-    random,
-    step,
-    amount,
-  );
-
-const star = (cx, cy, outer, inner, tips) =>
-  Array.from({ length: tips * 2 }, (_, i) => {
-    const t = (Math.PI * i) / tips - Math.PI / 2;
-    const radius = i % 2 ? inner : outer;
-    return [cx + radius * Math.cos(t), cy + radius * Math.sin(t)];
-  });
-
-const shape = (d, color, width = 3.4, extra = '') =>
-  `<path d="${d}" fill="${color}" stroke="${INK}" stroke-width="${width}" stroke-linejoin="round"${extra}/>`;
-
-const soft = (d, color, extra = '') => `<path d="${d}" fill="${color}"${extra}/>`;
-
-const line = (d, width, color = INK, extra = '') =>
-  `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
-
-const ring = (x, y, r, color, width = 3) =>
-  `<circle cx="${num(x)}" cy="${num(y)}" r="${num(r)}" fill="${color}" stroke="${INK}" stroke-width="${width}"/>`;
 
 const plate = (d, color, width = 3.4, offset = 4) =>
   `<g transform="translate(${offset} ${offset})">${soft(d, INK)}</g>${shape(d, color, width)}`;
@@ -117,7 +62,7 @@ function wallpaper(random) {
       ),
       3,
       PATTERN,
-      ' opacity=".7"',
+      { opacity: '.7' },
     );
   return stripes + marks;
 }
@@ -231,7 +176,7 @@ function lamp() {
 
 function curtain() {
   const random = seeded(909);
-  const keep = ' vector-effect="non-scaling-stroke"';
+  const keep = { 'vector-effect': 'non-scaling-stroke' };
   let folds = '';
   for (let i = 0; i < 7; i++) {
     const x = 20 + i * 56;
@@ -260,7 +205,7 @@ function curtain() {
     folds +
     `<rect x="382" y="-10" width="18" height="1020" fill="${INK}" opacity=".18"/>` +
     fringe +
-    `<rect x="-4" y="954" width="408" height="22" fill="${GOLD}" stroke="${INK}" stroke-width="3"${keep}/>` +
+    `<rect x="-4" y="954" width="408" height="22" fill="${GOLD}" stroke="${INK}" stroke-width="3" vector-effect="non-scaling-stroke"/>` +
     line('M398,-10L398,976', 3, INK, keep)
   );
 }
