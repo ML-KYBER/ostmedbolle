@@ -51,4 +51,4 @@ ssh ostmedbolle php -- report < tools/server/votes.php
 
 ## A new server
 
-There is nothing to install, and the mail account is the only thing to set. Every endpoint creates its own database at the first request, and the first key is made the same way. `studio/app/cli/selftest.php` says what is missing.
+There is nothing to install, and the mail account is the only thing to set. The host has to allow `Options`, rewrite rules and headers in `.htaccess`: where it refuses one of them, every page answers 500, so try the file in a folder of its own first. Every endpoint creates its own database at the first request, and the first key is made the same way. `studio/app/cli/selftest.php` says what is missing.
