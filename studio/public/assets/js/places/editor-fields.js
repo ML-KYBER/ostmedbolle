@@ -2,12 +2,9 @@ import { h } from '../core/dom.js';
 import { ApiError } from '../core/api-client.js';
 import { notify } from '../core/shell.js';
 import { commit, failureText } from './place-data.js';
-import { tomorrow } from '../review/score-rule.js';
+import { normaliseLink, tomorrow } from '../review/score-rule.js';
 
 const ADDRESS = /^https:\/\/[A-Za-z0-9][A-Za-z0-9._~:/?#[\]@!$&()*+,;=%-]*$/;
-
-const INSTAGRAM =
-  /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/(p|reel)\/([A-Za-z0-9_-]{5,30})(?:[/?#].*)?$/i;
 
 export const comma = value =>
   value === null || value === undefined ? '' : String(value).replace('.', ',');
@@ -47,9 +44,9 @@ export function readAddress(text) {
 export function readLink(text) {
   const value = text.trim();
   if (value === '') return null;
-  const found = INSTAGRAM.exec(value);
+  const found = normaliseLink(value);
   if (!found) throw new Error('Det skal være et link til et opslag eller en reel på Instagram.');
-  return `https://www.instagram.com/${found[1].toLowerCase()}/${found[2]}/`;
+  return found.link;
 }
 
 export function readDate(text) {

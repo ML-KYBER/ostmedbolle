@@ -77,6 +77,14 @@ export async function visitsSuite(engine, server, page, id) {
       'visit: link normalised',
       await poll(async () => (await visit()).link === 'https://www.instagram.com/p/AbCdEf123/'),
     );
+    await panel
+      .getByLabel('Link til Instagram', { exact: true })
+      .fill('https://www.instagram.com/bolle_med_ost/reel/GhIjKl456/');
+    await panel.getByLabel('Link til Instagram', { exact: true }).blur();
+    check(
+      'visit: a link with the user in front is taken too',
+      await poll(async () => (await visit()).link === 'https://www.instagram.com/reel/GhIjKl456/'),
+    );
     check(
       'visit: the note is locked without keys',
       (await panel.locator('.hemmelig .laast').innerText()).includes('Låst'),
