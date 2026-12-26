@@ -27,7 +27,7 @@ export const angleBetween = (from, to) => {
 
 export const distanceInMeters = (from, to) => EARTH_DIAMETER * angleBetween(from, to);
 
-const inCopenhagen = place =>
+export const inCopenhagen = place =>
   DISTRICTS.includes(place.by) || distanceInMeters(place, COPENHAGEN_CENTRE) < COPENHAGEN_RADIUS;
 
 const inDenmark = ({ lat, lon }) => lat > 54.5 && lat < 57.8 && lon > 8 && lon < 15.2;

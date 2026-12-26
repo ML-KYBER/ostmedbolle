@@ -4,10 +4,9 @@ import { storage } from '../../../assets/js/core/storage.js';
 import { steder } from '../../../assets/js/places/place-data.js';
 import {
   ABROAD,
-  DISTRICTS,
-  REST_OF_COPENHAGEN,
   areaOf,
   distanceInMeters,
+  inCopenhagen,
 } from '../../../assets/js/places/geography.js';
 import { track } from '../../../assets/js/privacy/consent.js';
 import {
@@ -37,7 +36,7 @@ import { drawQuizBun } from './quiz-drawing.js';
 const BUTTON_TILTS = [-0.8, 0.6, -0.4, 0.9];
 
 const AREA_TESTS = {
-  kbh: place => DISTRICTS.includes(place.by) || areaOf(place) === REST_OF_COPENHAGEN,
+  kbh: inCopenhagen,
   aarhus: place => place.by === 'Aarhus',
   dk: place => areaOf(place) !== ABROAD,
   her: place => distanceInMeters(quiz.position, place) < 25000,

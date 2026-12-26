@@ -1,10 +1,5 @@
 import { steder } from '../../../assets/js/places/place-data.js';
-import {
-  ABROAD,
-  DISTRICTS,
-  REST_OF_COPENHAGEN,
-  areaOf,
-} from '../../../assets/js/places/geography.js';
+import { ABROAD, areaOf, inCopenhagen } from '../../../assets/js/places/geography.js';
 import { make } from '../../../assets/js/core/elements.js';
 import { clearPadding, fitPadding, map, showUserMarker } from '../map/map.js';
 import { COPENHAGEN_BOUNDS, boundsOf } from '../places/places.js';
@@ -21,7 +16,6 @@ const button = query('#verden');
 const menu = make('div', 'hop');
 let popup = null;
 
-const inCopenhagen = place => [...DISTRICTS, REST_OF_COPENHAGEN].includes(areaOf(place));
 const inDenmark = place => areaOf(place) !== ABROAD;
 const inAarhus = place => areaOf(place) === 'Aarhus';
 

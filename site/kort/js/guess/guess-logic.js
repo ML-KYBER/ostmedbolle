@@ -1,11 +1,7 @@
 import { copenhagenDay } from '../../../assets/js/core/day.js';
 import { hashOf } from '../../../assets/js/core/random.js';
 import { oneDecimal } from '../../../assets/js/core/text.js';
-import {
-  COPENHAGEN_CENTRE,
-  DISTRICTS,
-  distanceInMeters,
-} from '../../../assets/js/places/geography.js';
+import { distanceInMeters, inCopenhagen } from '../../../assets/js/places/geography.js';
 
 export const MAX_GUESSES = 6;
 export const SHARE_URL = 'https://ostmedbolle.dk/kort/#gaet-bollen';
@@ -14,7 +10,6 @@ const STATES = { right: 'ret', close: 'taet', wrong: 'forkert' };
 const DAY_MS = 86400000;
 const FIRST_DAY = Date.UTC(2026, 11, 1) / DAY_MS;
 const SHUFFLE_SEED = 20261201;
-const COPENHAGEN_RADIUS = 15000;
 const CLOSE_PRICE = 5;
 const CLOSE_SCORE = 0.5;
 const CLOSE_METERS = 1000;
@@ -57,9 +52,6 @@ const WORDS = {
 const latest = place => place.besog[0];
 
 export const dayNumber = date => copenhagenDay(date) - FIRST_DAY + 1;
-
-const inCopenhagen = place =>
-  DISTRICTS.includes(place.by) || distanceInMeters(place, COPENHAGEN_CENTRE) < COPENHAGEN_RADIUS;
 
 const bySlug = (a, b) => {
   if (a.slug === b.slug) return 0;

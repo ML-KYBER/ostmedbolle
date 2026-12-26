@@ -1,10 +1,5 @@
 import { make } from '../../../assets/js/core/elements.js';
-import {
-  DISTRICTS,
-  REST_OF_COPENHAGEN,
-  areaOf,
-  distanceInMeters,
-} from '../../../assets/js/places/geography.js';
+import { distanceInMeters, inCopenhagen } from '../../../assets/js/places/geography.js';
 import { openingStatus } from '../../../assets/js/places/opening-hours.js';
 import { storage } from '../../../assets/js/core/storage.js';
 import { capitalise } from '../../../assets/js/core/text.js';
@@ -40,7 +35,6 @@ import { createResultRow } from './ask-results.js';
 const STORAGE_KEY = 'bmo-spoerg';
 const TITLE = 'Spørg bollen';
 const MAX_QUESTION = 200;
-const COPENHAGEN_AREAS = [REST_OF_COPENHAGEN, ...DISTRICTS];
 
 const asker = createAsker(steder);
 
@@ -54,7 +48,7 @@ const currentPosition = () => state.userPosition ?? ownPosition;
 const contextFor = position => ({
   openState: place => openingStatus(place)?.open ?? null,
   distance: position ? place => distanceInMeters(position, place) : null,
-  inCopenhagen: place => COPENHAGEN_AREAS.includes(areaOf(place)),
+  inCopenhagen,
   random: Math.random,
 });
 
