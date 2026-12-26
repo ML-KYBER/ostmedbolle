@@ -263,7 +263,3 @@ const bare = layoutTower(0, []);
 check('an empty tower is a door and a platform', bare.topSlot === 1 && bare.at(1).y === 0);
 
 finish();
-console.log(
-  `${niches.length} niches, landings at ${landings.map(l => l.score).join(', ')}, top slot ${layout.topSlot}, ${layout.turns.toFixed(2)} turns, ${layout.at(layout.topSlot).y.toFixed(1)} high`,
-);
-finish();

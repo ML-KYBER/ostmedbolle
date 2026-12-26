@@ -90,7 +90,7 @@ check(
 const rondo = bySlug('rondo');
 const rondoVisits = steder
   .find(place => place.slug === 'rondo')
-  .besog.sort((a, b) => (a.dato < b.dato ? -1 : 1));
+  .besog.toSorted((a, b) => (a.dato < b.dato ? -1 : 1));
 check('Rondo has two visits', rondo.visits === 2 && rondo.series.length === 2);
 check('Rondo series oldest first', rondo.series[0].dato < rondo.series[1].dato);
 check(

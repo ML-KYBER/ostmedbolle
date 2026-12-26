@@ -1,4 +1,7 @@
 import { register } from 'node:module';
+import { priser, senesteMaaned } from '../../site/indeks/data.js';
+import { wilsonInterval } from '../../site/indeks/stats.js';
+import { steder } from '../../site/kort/steder.js';
 import { createSuite } from '../support/suite.mjs';
 
 const hooks = `data:text/javascript,${encodeURIComponent(`
@@ -8,10 +11,8 @@ export const resolve = (specifier, context, next) =>
 `)}`;
 register(hooks);
 
+// visits.js takes the districts from the map's places module, which needs a page.
 const { priceVerdict } = await import('../../site/indeks/visits.js');
-const { priser, senesteMaaned } = await import('../../site/indeks/data.js');
-const { steder } = await import('../../site/kort/steder.js');
-const { wilsonInterval } = await import('../../site/indeks/stats.js');
 
 const { check, finish } = createSuite();
 const close = (name, actual, expected, tolerance = 1e-9) =>

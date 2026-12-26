@@ -217,12 +217,4 @@ for (const [name, street] of Object.entries(STREETS)) {
   check(`${name} reduced motion has two cars`, calm.cars.length === 2);
 }
 
-for (const [name, street] of Object.entries(STREETS)) {
-  const times = [
-    play('stand', street).time,
-    play('run', street).time,
-    play('jump', street, { skill: SKILL.good }).time,
-  ].map(t => t.toFixed(1));
-  console.log(`  ${name}: standing ${times[0]} s, running ${times[1]} s, jumping ${times[2]} s`);
-}
 finish();

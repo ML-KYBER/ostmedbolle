@@ -254,7 +254,6 @@ for (const [text, expected, line] of CASES) {
   check(`${text}: no unknown`, q.unknown.length === 0, JSON.stringify(q.unknown));
   check(`${text}: readback`, got === line, `\n   got      ${got}\n   expected ${line}`);
 }
-check('case count', CASES.length >= 30, String(CASES.length));
 
 {
   const { q } = run('');
@@ -262,14 +261,13 @@ check('case count', CASES.length >= 30, String(CASES.length));
   check('whitespace and punctuation: empty', run('  ?!  ').q.empty);
 }
 {
-  const { q, a } = run('blablabla xyzzy');
+  const { q } = run('blablabla xyzzy');
   check('nonsense: flagged', q.nonsense === true);
   check(
     'nonsense: both words reported',
     q.unknown.join(',') === 'blablabla,xyzzy',
     q.unknown.join(','),
   );
-  void a;
 }
 {
   const { q, a } = run('billigste bolle på Nørrebro snavs');
@@ -424,7 +422,7 @@ const priceOf = place => place.besog[0].pris;
   const { a: none } = run('under 5 kr på nørrebro');
   check('empty result is an empty list', none.indices.length === 0 && none.total === 0);
   const sorted = run('højeste').a;
-  check('no limit: default order is score then name', placesOf(sorted).length > 0);
+  check('highest without a number lists places', placesOf(sorted).length > 0);
 }
 {
   const first = run('bolle').a.indices.map(i => steder[i].besog[0].bmo ?? -1);

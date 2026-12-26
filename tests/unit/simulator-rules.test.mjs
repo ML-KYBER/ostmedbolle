@@ -34,62 +34,64 @@ check('burnt band', browningBand(browning(make({ temp: 260, minutes: 40 }))).id 
 
 const sour = make({ dough: 2, proof: 7, temp: 215, minutes: 14 });
 const wheat = make({ dough: 0, proof: 7, temp: 215, minutes: 14 });
-check('surdej lifts bolle over hvede at the same hævning', score(sour).bolle > score(wheat).bolle);
-check('right browning lifts bolle', score(golden).bolle > score(make({ minutes: 6 })).bolle);
-check(
-  'burnt is a penalty on bolle',
-  score(make({ temp: 260, minutes: 40 })).bolle < score(golden).bolle,
-);
+const burnt = make({ temp: 260, minutes: 40 });
+const toast = make({ cut: 2 });
+const aged = make({ cheese: 1 });
+const old = make({ cheese: 3, thickness: 3 });
+const honey = choices => ({ ...choices, topping: 3 });
+
+/** The first bun must get more of this grade than the second. */
+const LIFTS = [
+  ['surdej lifts bolle over hvede at the same hævning', 'bolle', sour, wheat],
+  ['right browning lifts bolle', 'bolle', golden, make({ minutes: 6 })],
+  ['burnt is a penalty on bolle', 'bolle', golden, burnt],
+  ['hævning in the dough window beats far outside', 'bolle', sour, { ...sour, proof: 0 }],
+  ['melted butter on ristet lifts smør', 'smor', { ...toast, butter: 3 }, { ...toast, butter: 2 }],
+  [
+    'melted butter on cold bun is worse than thick',
+    'smor',
+    make({ cut: 1, butter: 2 }),
+    make({ cut: 1, butter: 3 }),
+  ],
+  ['no butter scores lowest smør', 'smor', make({ butter: 1 }), make({ butter: 0 })],
+  [
+    'butter on a whole bun is penalised',
+    'smor',
+    make({ cut: 1, butter: 2 }),
+    make({ cut: 0, butter: 2 }),
+  ],
+  [
+    'lagret with a thick slice beats lagret thin',
+    'ost',
+    { ...aged, thickness: 6 },
+    { ...aged, thickness: 1 },
+  ],
+  [
+    'lagret beats mild at the right thickness',
+    'ost',
+    { ...aged, thickness: 6 },
+    make({ cheese: 0, thickness: 4 }),
+  ],
+  [
+    'vegansk is lowest at its best',
+    'ost',
+    make({ cheese: 1, thickness: 6 }),
+    make({ cheese: 4, thickness: 4 }),
+  ],
+  ['honning with gammel ost is a bonus', 'ost', honey(old), { ...old, topping: 0 }],
+];
+for (const [promise, grade, better, worse] of LIFTS)
+  check(promise, score(better)[grade] > score(worse)[grade]);
+
 check(
   'burnt is a penalty on smør and ost',
-  score(make({ temp: 260, minutes: 40, butter: 2 })).smor < score(make({ butter: 2 })).smor &&
-    score(make({ temp: 260, minutes: 40 })).ost < score(make({})).ost,
+  score({ ...burnt, butter: 2 }).smor < score(make({ butter: 2 })).smor &&
+    score(burnt).ost < score(make({})).ost,
 );
-check(
-  'hævning in the dough window beats far outside',
-  score(make({ dough: 2, proof: 7 })).bolle > score(make({ dough: 2, proof: 0 })).bolle,
-);
-
-const toast = make({ cut: 2 });
-check(
-  'melted butter on ristet lifts smør',
-  score({ ...toast, butter: 3 }).smor > score({ ...toast, butter: 2 }).smor,
-);
-check(
-  'melted butter on cold bun is worse than thick',
-  score(make({ cut: 1, butter: 3 })).smor < score(make({ cut: 1, butter: 2 })).smor,
-);
-check(
-  'no butter scores lowest smør',
-  score(make({ butter: 0 })).smor < score(make({ butter: 1 })).smor,
-);
-check(
-  'butter on a whole bun is penalised',
-  score(make({ cut: 0, butter: 2 })).smor < score(make({ cut: 1, butter: 2 })).smor,
-);
-
-const aged = make({ cheese: 1 });
-check(
-  'lagret with a thick slice beats lagret thin',
-  score({ ...aged, thickness: 6 }).ost > score({ ...aged, thickness: 1 }).ost,
-);
-check(
-  'lagret beats mild at the right thickness',
-  score({ ...aged, thickness: 6 }).ost > score(make({ cheese: 0, thickness: 4 })).ost,
-);
-check(
-  'vegansk is lowest at its best',
-  score(make({ cheese: 4, thickness: 4 })).ost < score(make({ cheese: 1, thickness: 6 })).ost,
-);
-const old = make({ cheese: 3, thickness: 3 });
-check(
-  'honning with gammel ost is a bonus',
-  score({ ...old, topping: 3 }).ost > score({ ...old, topping: 0 }).ost,
-);
+const honeyAdds = choices => score(honey(choices)).ost - score({ ...choices, topping: 0 }).ost;
 check(
   'honning bonus is bigger on gammel than on mild',
-  score({ ...old, topping: 3 }).ost - score({ ...old, topping: 0 }).ost >
-    score(make({ cheese: 0, topping: 3 })).ost - score(make({ cheese: 0, topping: 0 })).ost,
+  honeyAdds(old) > honeyAdds(make({ cheese: 0 })),
 );
 
 let inRange = true;

@@ -1,4 +1,18 @@
+import { spawnSync } from 'node:child_process';
 import { hash } from 'node:crypto';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { serve } from './server.mjs';
+
+// A suite with several clocks has a server, and so an exit handler, for each.
+process.setMaxListeners(30);
+
+/** A suite that cannot run says why in one line, instead of a stack trace. */
+export const needs = (command, what) => {
+  if (!spawnSync(command, ['-v']).error) return;
+  console.log(`FAIL ${what} is needed for this suite and was not found (${command})`);
+  process.exit(1);
+};
 
 /** Speaks to one endpoint the way the page does. A header set to null is left out. */
 export const createClient = (address, endpoint) => {
@@ -33,4 +47,45 @@ export const solve = (challenge, bits) => {
   let nonce = 0;
   while (leadingZeroBits(hash('sha256', `${challenge}:${nonce}`, 'buffer')) < bits) nonce++;
   return nonce;
+};
+
+/** The code a browser makes up for itself, here one for each number. */
+export const deviceCode = number => hash('sha256', String(number), 'hex');
+
+export const isRefused = ({ status, data }, code, error) => status === code && data.error === error;
+
+/** Reads or prepares what the server keeps in one of its databases. */
+export const inDatabase = (data, name, run) => {
+  const database = new DatabaseSync(path.join(data, `${name}.sqlite`), { timeout: 5000 });
+  const close = () => database.close();
+  let result;
+  try {
+    result = run(database);
+  } catch (error) {
+    close();
+    throw error;
+  }
+  if (result instanceof Promise) return result.finally(close);
+  close();
+  return result;
+};
+
+export const rowsOf = (data, name, sql, ...values) =>
+  inDatabase(data, name, database => database.prepare(sql).all(...values));
+
+/** A server whose clock is this many seconds ahead of the real one. */
+export const serveAt = async (data, endpoint, shift, env = {}) => {
+  const { address } = await serve({
+    env: { BMO_DATA: data, BMO_FORSKYD: String(Math.round(shift)), ...env },
+  });
+  return createClient(address, endpoint);
+};
+
+/**
+ * A challenge that is already old enough when it is sent: a second server, whose clock is ten
+ * seconds behind, hands it out. Nothing has to wait the four seconds the server asks for.
+ */
+export const proofFrom = async earlier => {
+  const { c, bits } = (await earlier.post({ action: 'start' })).data;
+  return { c, n: solve(c, bits) };
 };

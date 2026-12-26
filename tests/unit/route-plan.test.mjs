@@ -1,13 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import * as plan from '../../site/kort/js/route/route-plan.js';
+import { steder } from '../../site/kort/steder.js';
 import { ROOT } from '../support/paths.mjs';
 import { createSuite } from '../support/suite.mjs';
 
-const kort = path.join(ROOT, 'site', 'kort');
-
 const { check, finish } = createSuite();
 
-const graphBytes = await readFile(path.join(kort, 'gang.bin'));
+// The walking graph is read from disk, and the worker answers as it would to the page.
+const graphBytes = await readFile(path.join(ROOT, 'site/kort/gang.bin'));
 globalThis.fetch = async () => ({
   ok: true,
   status: 200,
@@ -16,15 +17,12 @@ globalThis.fetch = async () => ({
 });
 let answer = null;
 globalThis.self = { postMessage: message => answer?.(message) };
-await import(path.join(kort, 'js/route/route-worker.js'));
+await import('../../site/kort/js/route/route-worker.js');
 const ask = data =>
   new Promise(resolve => {
     answer = resolve;
     self.onmessage({ data });
   });
-
-const { steder } = await import(path.join(kort, 'steder.js'));
-const plan = await import(path.join(kort, 'js/route/route-plan.js'));
 
 const metresBetween = (a, b) => {
   const lat = (((a.lat + b.lat) / 2) * Math.PI) / 180;
@@ -43,13 +41,9 @@ const inside = p => p.lat > 55.6 && p.lat < 55.74 && p.lon > 12.45 && p.lon < 12
 const local = steder.filter(inside);
 check('90 places in the area', local.length === 90, local.length);
 
-let started = performance.now();
 const ready = await ask({ id: 1, type: 'load' });
 check('graph loads', ready.ready === true, JSON.stringify(ready));
-console.log('load', Math.round(performance.now() - started), 'ms');
 
-let nearPairs = 0,
-  farPairs = 0;
 for (let i = 0; i < local.length; i += 6) {
   const group = local.slice(i, i + 6);
   const result = await ask({
@@ -63,11 +57,7 @@ for (let i = 0; i < local.length; i += 6) {
       if (a === b) continue;
       const walk = result.metres[a][b];
       const straight = metresBetween(group[a], group[b]);
-      if (straight > 5000) {
-        farPairs++;
-        continue;
-      }
-      nearPairs++;
+      if (straight > 5000) continue;
       check(
         `walk ${group[a].slug} to ${group[b].slug} is plausible`,
         walk != null && walk >= straight * 0.98 && walk <= straight * 2.2 + 150,
@@ -96,10 +86,7 @@ for (let i = 0; i < local.length; i += 6) {
     }
 }
 
-console.log('pairs checked', nearPairs, 'skipped over 5 km', farPairs);
-const bySlug = Object.fromEntries(steder.map(p => [p.slug, p]));
-const timed = ['rondo', 'meyers', 'hart', 'juno'].map(s => bySlug[s]).filter(Boolean);
-started = performance.now();
+const started = performance.now();
 const six = await ask({
   id: 3,
   type: 'route',
@@ -109,7 +96,6 @@ const six = await ask({
   ],
 });
 const routeTime = performance.now() - started;
-console.log('six points', Math.round(routeTime), 'ms');
 check('six point matrix under 600 ms in Node', routeTime < 600, routeTime);
 check(
   'six point matrix is full',
@@ -267,7 +253,7 @@ check('open only leaves out closed places', closedPool === null);
 
 const P = (lat, lon) => ({ lat, lon });
 const five = [P(55.1, 12.1), P(55.2, 12.2), P(55.3, 12.3), P(55.4, 12.4), P(55.5, 12.5)];
-const six2 = [...five, P(55.6, 12.6)];
+const sixPoints = [...five, P(55.6, 12.6)];
 const parse = href => new URL(href).searchParams;
 let links = plan.handoffLinks({ points: five, fromHere: false, apple: false, phone: true });
 check('google: five points fit one phone link', links.length === 1, links.length);
@@ -281,7 +267,7 @@ check(
     q.get('travelmode') === 'walking',
   links[0],
 );
-links = plan.handoffLinks({ points: six2, fromHere: false, apple: false, phone: true });
+links = plan.handoffLinks({ points: sixPoints, fromHere: false, apple: false, phone: true });
 check('google: six points split in two on a phone', links.length === 2);
 check(
   'google: the second part starts where the first ends',
@@ -295,7 +281,7 @@ check(
   parse(links[1]).get('origin') === '55.400000,12.400000',
   links[1],
 );
-links = plan.handoffLinks({ points: six2, fromHere: false, apple: false, phone: false });
+links = plan.handoffLinks({ points: sixPoints, fromHere: false, apple: false, phone: false });
 check('google: a computer takes six points at once', links.length === 1);
 links = plan.handoffLinks({ points: five, fromHere: false, apple: true });
 q = parse(links[0]);

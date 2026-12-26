@@ -1,24 +1,29 @@
-import { createHash, createHmac } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { isDeepStrictEqual as same } from 'node:util';
-import { createClient, solve } from '../support/api.mjs';
+import {
+  deviceCode,
+  inDatabase,
+  isRefused,
+  needs,
+  proofFrom,
+  serveAt,
+  solve,
+} from '../support/api.mjs';
 import { SITE } from '../support/paths.mjs';
-import { emptyFolder, serve } from '../support/server.mjs';
+import { emptyFolder } from '../support/server.mjs';
 import { createSuite } from '../support/suite.mjs';
 
+needs('php', 'PHP');
 const { check, finish } = createSuite();
 
 const GRADES = { bolle: 2, ost: 5, smor: 4, kaffe: 2, sodt: 6 };
-const LEAST_WAIT = 4300;
 const DAY = 86400e3;
 const places = Object.entries(JSON.parse(readFileSync(path.join(SITE, 'api/steder.json'), 'utf8')))
   .filter(([, open]) => open === 1)
   .map(([slug]) => slug);
 
-const sha = text => createHash('sha256').update(text).digest('hex');
 const hmac = (key, text) => createHmac('sha256', key).update(text);
 const day = offset =>
   new Date(Date.now() + offset * DAY).toLocaleDateString('sv-SE', {
@@ -29,13 +34,13 @@ const yesterday = day(-1);
 
 const openSite = async () => {
   const data = emptyFolder('ratings');
-  const { address } = await serve({ env: { BMO_DATA: data }, workers: 8 });
-  const client = createClient(address, 'bedom.php');
+  const client = await serveAt(data, 'bedom.php', 0);
+  const earlier = await serveAt(data, 'bedom.php', -10);
 
   const rate = ({ c, n }, device, more = {}) =>
     client.post({
       action: 'bedom',
-      enhed: sha(`${device}`),
+      enhed: deviceCode(device),
       sted: 'hart',
       k: GRADES,
       ...more,
@@ -43,54 +48,34 @@ const openSite = async () => {
       n,
     });
   const remove = (device, sted, headers) =>
-    client.post({ action: 'slet', enhed: sha(`${device}`), sted }, headers);
+    client.post({ action: 'slet', enhed: deviceCode(device), sted }, headers);
   const challenge = async () => (await client.post({ action: 'start' })).data;
-  const solved = ({ c, bits }) => ({ c, n: solve(c, bits) });
-  /** Proofs that are old enough for the server, which refuses anything faster than four seconds. */
-  const proofs = async count => {
-    const challenges = await Promise.all(Array.from({ length: count }, challenge));
-    const waited = sleep(LEAST_WAIT);
-    const ready = challenges.map(solved);
-    await waited;
-    return ready;
-  };
+  const proofs = count => Promise.all(Array.from({ length: count }, () => proofFrom(earlier)));
   const scores = async () => (await client.get()).data.steder;
 
-  const inDatabase = run => {
-    const database = new DatabaseSync(path.join(data, 'bedom.sqlite'));
-    try {
-      return run(database);
-    } finally {
-      database.close();
-    }
-  };
+  const database = run => inDatabase(data, 'bedom', run);
   const seed = (sted, grades, date = today) =>
-    inDatabase(database => {
-      const insert = database.prepare(
+    database(db => {
+      const insert = db.prepare(
         'INSERT INTO bedom VALUES (?, ?, 3, 3, 3, NULL, NULL, NULL, ?, NULL, ?, ?)',
       );
       for (const [i, grade] of grades.entries())
-        insert.run(sha(`${sted}${date}${grades.length}${i}`), sted, grade, date, date);
+        insert.run(deviceCode(`${sted}${date}${grades.length}${i}`), sted, grade, date, date);
     });
   const seedActions = (date, sted, count) => {
     const secret = readFileSync(path.join(data, 'secret.key'), 'utf8').trim();
     const network = hmac(hmac(secret, `bedom-ip|${date}`).digest(), '127.0.0.1');
     const key = network.digest('hex').slice(0, 32);
-    inDatabase(database => {
-      const insert = database.prepare('INSERT INTO rl VALUES (?, ?, ?)');
+    database(db => {
+      const insert = db.prepare('INSERT INTO rl VALUES (?, ?, ?)');
       for (let i = 0; i < count; i++) insert.run(key, sted, Math.floor(Date.now() / 1000) - 60);
     });
   };
   const rowsToday = () =>
-    inDatabase(
-      database =>
-        database.prepare('SELECT COUNT(*) AS n FROM bedom WHERE oprettet = ?').get(today).n,
-    );
+    database(db => db.prepare('SELECT COUNT(*) AS n FROM bedom WHERE oprettet = ?').get(today).n);
 
-  return { client, rate, remove, challenge, solved, proofs, scores, seed, seedActions, rowsToday };
+  return { client, rate, remove, challenge, proofs, scores, seed, seedActions, rowsToday };
 };
-
-const isRefused = ({ status, data }, code, error) => status === code && data.error === error;
 
 const refusesBadRequests = async ({ client }) => {
   const start = { action: 'start' };
@@ -112,13 +97,12 @@ const refusesBadRequests = async ({ client }) => {
     check(`${name} ${status}`, (await answer).status === status);
 };
 
-const refusesBadProofs = async ({ rate, challenge, solved }) => {
+const refusesBadProofs = async ({ rate, challenge, proofs }) => {
   const start = await challenge();
   check('start gives bits 18', start.bits === 18 && start.c.split('.').length === 5, start.c);
-  const proof = solved(start);
-  const early = await rate(proof, 1);
+  const early = await rate({ c: start.c, n: solve(start.c, start.bits) }, 1);
   check('too fast -> tid', isRefused(early, 400, 'tid'), early);
-  await sleep(LEAST_WAIT);
+  const [proof] = await proofs(1);
   const { c, n } = proof;
   const easy = c.split('.').with(3, '1').join('.');
   for (const [name, error, bad] of [

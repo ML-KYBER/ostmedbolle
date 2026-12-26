@@ -1,17 +1,24 @@
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import * as brud from '../../site/assets/js/games/sim/brud.js';
 import { replay } from '../../site/assets/js/games/sim/core.js';
+import * as fang from '../../site/assets/js/games/sim/fang.js';
+import * as flugt from '../../site/assets/js/games/sim/flugt.js';
+import * as ost from '../../site/assets/js/games/sim/ost.js';
+import * as slange from '../../site/assets/js/games/sim/slange.js';
+import * as vende from '../../site/assets/js/games/sim/vende.js';
 import { createBot } from '../support/flugt-bot.mjs';
 import { fingerprint, play } from '../support/game-bots.mjs';
 import { createSuite } from '../support/suite.mjs';
 
-const GAMES = ['fang', 'slange', 'ost', 'vende', 'brud', 'flugt'],
-  RUNS = +(process.env.RUNS || 12),
-  verifier = fileURLToPath(new URL('../../site/assets/js/games/sim/verify.js', import.meta.url));
+const GAMES = { fang, slange, ost, vende, brud, flugt };
+const RUNS = Number(process.env.RUNS || 12);
+const verifier = fileURLToPath(
+  new URL('../../site/assets/js/games/sim/verify.js', import.meta.url),
+);
 
 const { check, finish } = createSuite();
-const replays = id => import(`../../site/assets/js/games/sim/${id}.js`);
 const fails = (fn, label) => {
   try {
     fn();
@@ -22,9 +29,24 @@ const fails = (fn, label) => {
 };
 const fixtures = [];
 
-for (const id of GAMES) {
-  const sim = await replays(id),
-    scores = [];
+/** Every way of changing a recorded game that the replay has to refuse. */
+const refusesTampering = (sim, played, label) => {
+  const [input, values] = Object.entries(sim.INPUTS)[0];
+  const changes = [
+    ['cut short', chunks => (chunks.at(-1).end -= 1)],
+    ['run past game over', chunks => (chunks.at(-1).end += 240)],
+    ['unknown input', chunks => chunks[0].ev.unshift([0, 'z'])],
+    ...(played.chunks[0].ev.length ? [['wrong arity', chunks => chunks[0].ev[0].push(0.5)]] : []),
+    ['negative tick', chunks => chunks[0].ev.unshift([-1, input, ...Array(values).fill(0)])],
+  ];
+  for (const [what, change] of changes) {
+    const chunks = structuredClone(played.chunks);
+    change(chunks);
+    fails(() => replay(sim, played.head, chunks), `${label} ${what}`);
+  }
+};
+
+for (const [id, sim] of Object.entries(GAMES)) {
   for (let run = 0; run < RUNS; run++) {
     const seed = (0x9e3779b9 * (run + 1) + id.length * 7919) >>> 0,
       played = await play(id, seed);
@@ -36,7 +58,6 @@ for (const id of GAMES) {
     check(`${id} ${seed} score ${result.score} vs ${played.score}`, result.score === played.score);
     check(`${id} ${seed} end`, result.end === played.end);
     check(`${id} ${seed} state`, fingerprint(result.game) === played.print);
-    scores.push(played.score);
     if (run < 3)
       fixtures.push({
         id,
@@ -46,44 +67,8 @@ for (const id of GAMES) {
         print: played.print,
       });
 
-    const withEvents = played.chunks.filter(chunk => chunk.ev.length);
-    if (withEvents.length) {
-      const tampered = structuredClone(played.chunks);
-      const target = tampered.find(chunk => chunk.ev.length);
-      target.ev[0][0] += 1;
-      let changed = false;
-      try {
-        const forged = replay(sim, played.head, tampered);
-        changed = fingerprint(forged.game) !== played.print;
-      } catch {
-        changed = true;
-      }
-      if (!changed)
-        console.log(`${id} ${seed}: shifting one input by a tick changed nothing (harmless input)`);
-    }
-    const cut = structuredClone(played.chunks);
-    cut[cut.length - 1].end -= 1;
-    fails(() => replay(sim, played.head, cut), `${id} ${seed} cut short`);
-    const longer = structuredClone(played.chunks);
-    longer[longer.length - 1].end += 240;
-    fails(() => replay(sim, played.head, longer), `${id} ${seed} run past game over`);
-    const badCode = structuredClone(played.chunks);
-    badCode[0].ev.unshift([0, 'z']);
-    fails(() => replay(sim, played.head, badCode), `${id} ${seed} unknown input`);
-    if (played.chunks[0].ev.length) {
-      const fractional = structuredClone(played.chunks);
-      fractional[0].ev[0].push(0.5);
-      fails(() => replay(sim, played.head, fractional), `${id} ${seed} wrong arity`);
-    }
-    const backwards = structuredClone(played.chunks);
-    backwards[0].ev.unshift([
-      -1,
-      Object.keys(sim.INPUTS)[0],
-      ...Array(sim.INPUTS[Object.keys(sim.INPUTS)[0]]).fill(0),
-    ]);
-    fails(() => replay(sim, played.head, backwards), `${id} ${seed} negative tick`);
+    refusesTampering(sim, played, `${id} ${seed}`);
   }
-  console.log(`${id}: ${scores.length} runs, scores ${scores.join(' ')}`);
 }
 
 const one = fixtures.find(f => f.id === 'brud');
@@ -96,19 +81,18 @@ const old = spawnSync('node', [verifier], { input: JSON.stringify({ ...job, v: 0
 check('verify.js old version', JSON.parse(old.stdout.toString()).error === 'version');
 const junk = spawnSync('node', [verifier], { input: '{"game":"../core"' });
 check('verify.js junk', JSON.parse(junk.stdout.toString()).ok === false);
-const flugt = fixtures.find(f => f.id === 'flugt');
+const recorded = fixtures.find(f => f.id === 'flugt');
 const flown = spawnSync('node', [verifier], {
-  input: JSON.stringify({ game: 'flugt', v: 1, head: flugt.head, chunks: flugt.chunks }),
+  input: JSON.stringify({ game: 'flugt', v: 1, head: recorded.head, chunks: recorded.chunks }),
 });
 const flownResult = JSON.parse(flown.stdout.toString());
 check(
   `verify.js flugt ${flown.stdout} ${flown.stderr}`,
-  flownResult.ok && flownResult.score === flugt.score,
+  flownResult.ok && flownResult.score === recorded.score,
 );
 
 if (process.env.FIXTURES) {
-  const flugtSim = await replays('flugt'),
-    looker = createBot(flugtSim),
+  const looker = createBot(GAMES.flugt),
     far = await play('flugt', 0x5eed, {
       head: { w: 1440, h: 900, top: 72 },
       policy: (game, recorder) => {

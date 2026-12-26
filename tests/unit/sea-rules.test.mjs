@@ -19,7 +19,7 @@ import {
   same,
   state,
 } from '../support/sea-in-node.mjs';
-import { broken, goals } from './sea-rules-saved.mjs';
+import { broken, goals } from './sea-goals-and-saves.mjs';
 
 const prices = group =>
   GOODS.filter(good => good.group === group).reduce((sum, good) => sum + good.price, 0);

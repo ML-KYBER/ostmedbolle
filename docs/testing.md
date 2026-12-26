@@ -20,6 +20,10 @@ node tests/browser/map/route.test.mjs              # one suite
 VERBOSE=1 node tests/browser/map/route.test.mjs    # with the checks that passed
 ```
 
+`npm test` needs Node 24 and PHP on the path, and no settings, build or browser. No test can send a mail: without mail settings the development server writes each one into the data folder, and the suite of the newsletter talks to a mail server of its own on this computer.
+
+A game, a vote and a signup all take time on the real site. The suites move the server's clock instead of waiting. What only Apache does with `.htaccess` is in `tests/api/server-rules.test.mjs`, which runs where Apache is installed the way macOS has it and says that it is skipped elsewhere.
+
 On every push GitHub runs the linters, `npm test` and `npm run test:pages` ([checks.yml](../.github/workflows/checks.yml)). The whole set runs before a release.
 
 ## Measurements

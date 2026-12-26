@@ -154,47 +154,44 @@ check('same place is right', compareGuess(here, here).distance.state === 'ret');
 check('same place shows here', compareGuess(here, here).distance.word === 'her');
 check('under 1 km is close', compareGuess(here, near).distance.state === 'taet');
 check('over 1 km is wrong', compareGuess(here, far).distance.state === 'forkert');
-check('distance text in km', /^7,\d km$/.test(compareGuess(here, far).distance.value));
-check('distance text in m', compareGuess(here, near).distance.value === '560 m');
+check('distance text in km', /^7,\d\u00a0km$/.test(compareGuess(here, far).distance.value));
+check('distance text in m', compareGuess(here, near).distance.value === '560\u00a0m');
 
-const price = (guess, answer) =>
-  compareGuess(make('a', 55, 12, { pris: guess }), make('b', 55.1, 12.1, { pris: answer })).price;
-check('price dearer', price(20, 40).word === 'dyrere' && price(20, 40).state === 'forkert');
-check('price cheaper', price(40, 20).word === 'billigere');
-check('price same', price(30, 30).word === 'samme' && price(30, 30).state === 'ret');
-check('price close', price(30, 33).state === 'taet' && price(30, 33).word === 'dyrere');
-check('price shows guess price', price(28, 40).value === '28 kr.');
+/** Compares two places that differ in one field only. */
+const compared = (field, guess, answer) =>
+  compareGuess(make('a', 55, 12, { [field]: guess }), make('b', 55.1, 12.1, { [field]: answer }));
+const price = (guess, answer) => compared('pris', guess, answer).price;
+const score = (guess, answer) => compared('bmo', guess, answer).score;
+const cheese = (guess, answer) => compared('ostetype', guess, answer).cheese;
+const year = (guess, answer) => compared('dato', `${guess}-03-01`, `${answer}-03-01`).year;
 
-const score = (guess, answer) =>
-  compareGuess(make('a', 55, 12, { bmo: guess }), make('b', 55.1, 12.1, { bmo: answer })).score;
-check('score higher', score(3, 5).word === 'højere' && score(3, 5).state === 'forkert');
-check('score lower', score(5, 3).word === 'lavere');
-check('score same', score(4.1, 4.1).word === 'samme' && score(4.1, 4.1).state === 'ret');
-check('score close', score(4, 4.4).state === 'taet');
-check('score shows comma', score(4.1, 3).value === '4,1');
-
-const cheese = (guess, answer) =>
-  compareGuess(make('a', 55, 12, { ostetype: guess }), make('b', 55.1, 12.1, { ostetype: answer }))
-    .cheese;
-check('cheese matches', cheese('Havarti', 'Havarti').state === 'ret');
-check('cheese matches ignoring case', cheese('havarti', 'Havarti').state === 'ret');
-check('cheese differs', cheese('Havarti', 'Gouda').state === 'forkert');
-check(
-  'unknown cheese is its own kind',
-  cheese(null, null).state === 'ret' && cheese(null, null).value === 'ukendt',
-);
-check('unknown differs from known', cheese(null, 'Gouda').state === 'forkert');
-
-const year = (guess, answer) =>
-  compareGuess(
-    make('a', 55, 12, { dato: `${guess}-03-01` }),
-    make('b', 55.1, 12.1, { dato: `${answer}-03-01` }),
-  ).year;
-check('year earlier', year(2022, 2024).word === 'senere' && year(2022, 2024).state === 'forkert');
-check('year later', year(2025, 2023).word === 'tidligere');
-check('year same', year(2023, 2023).word === 'samme år' && year(2023, 2023).state === 'ret');
-check('year close', year(2023, 2024).state === 'taet');
-check('year shows guess year', year(2022, 2024).value === '2022');
+/** Each clue, and what of its word, state and shown value must be so. */
+const CLUES = [
+  ['price dearer', price(20, 40), { word: 'dyrere', state: 'forkert' }],
+  ['price cheaper', price(40, 20), { word: 'billigere' }],
+  ['price same', price(30, 30), { word: 'samme', state: 'ret' }],
+  ['price close', price(30, 33), { state: 'taet', word: 'dyrere' }],
+  ['price shows guess price', price(28, 40), { value: '28 kr.' }],
+  ['score higher', score(3, 5), { word: 'højere', state: 'forkert' }],
+  ['score lower', score(5, 3), { word: 'lavere' }],
+  ['score same', score(4.1, 4.1), { word: 'samme', state: 'ret' }],
+  ['score close', score(4, 4.4), { state: 'taet' }],
+  ['score shows comma', score(4.1, 3), { value: '4,1' }],
+  ['cheese matches', cheese('Havarti', 'Havarti'), { state: 'ret' }],
+  ['cheese matches ignoring case', cheese('havarti', 'Havarti'), { state: 'ret' }],
+  ['cheese differs', cheese('Havarti', 'Gouda'), { state: 'forkert' }],
+  ['unknown cheese is its own kind', cheese(null, null), { state: 'ret', value: 'ukendt' }],
+  ['unknown differs from known', cheese(null, 'Gouda'), { state: 'forkert' }],
+  ['year earlier', year(2022, 2024), { word: 'senere', state: 'forkert' }],
+  ['year later', year(2025, 2023), { word: 'tidligere' }],
+  ['year same', year(2023, 2023), { word: 'samme år', state: 'ret' }],
+  ['year close', year(2023, 2024), { state: 'taet' }],
+  ['year shows guess year', year(2022, 2024), { value: '2022' }],
+];
+for (const [name, clue, expected] of CLUES) {
+  const holds = Object.entries(expected).every(([key, value]) => clue[key] === value);
+  check(name, holds, clue);
+}
 
 const comparisons = [compareGuess(here, far), compareGuess(here, near), compareGuess(near, near)];
 const text = shareText(7, comparisons, true);
@@ -233,7 +230,7 @@ check('long day in autumn', secondsToMidnight(new Date('2026-10-24T22:30:00Z')) 
 check('just before midnight', secondsToMidnight(new Date('2026-12-11T22:59:30Z')) === 30);
 
 const slugs = new Set(['x', 'y', 'z']);
-let game = restoreGame(null, 5, slugs);
+const game = restoreGame(null, 5, slugs);
 check('fresh game', game.day === 5 && game.guesses.length === 0 && !game.done && game.played === 0);
 game.guesses = ['x', 'y'];
 finishGame(game, true);
@@ -243,18 +240,18 @@ check(
   restoreGame(JSON.parse(JSON.stringify(game)), 5, slugs).guesses.length === 2,
 );
 check('same day keeps done', restoreGame(game, 5, slugs).done === true);
-let next = restoreGame(game, 6, slugs);
+const next = restoreGame(game, 6, slugs);
 check('new day resets board', next.guesses.length === 0 && !next.done && next.day === 6);
 check('new day keeps stats', next.played === 1 && next.wins === 1 && next.streak === 1);
 next.guesses = ['z'];
 finishGame(next, true);
 check('streak continues', next.streak === 2 && next.best === 2);
 check('stats line', statsLine(next, 6) === 'Spillet 2, vundet 2, stime 2');
-let skipped = restoreGame(next, 9, slugs);
+const skipped = restoreGame(next, 9, slugs);
 check('streak lapses after a skipped day', activeStreak(skipped, 9) === 0);
 finishGame(skipped, true);
 check('streak restarts after a gap', skipped.streak === 1 && skipped.best === 2);
-let lost = restoreGame(skipped, 10, slugs);
+const lost = restoreGame(skipped, 10, slugs);
 finishGame(lost, false);
 check('loss resets streak', lost.streak === 0 && lost.played === 4 && lost.wins === 3);
 check(

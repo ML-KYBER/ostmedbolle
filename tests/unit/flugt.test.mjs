@@ -13,43 +13,29 @@ function flight(speed, hold) {
   game.input('d');
   let top = 0,
     ticks = 0;
-  const x0 = game.x;
   do {
     if (ticks === hold) game.input('e');
     game.step();
     ticks++;
     top = Math.max(top, game.y);
   } while (!game.grounded && ticks < 1000);
-  return { apex: top, air: (ticks - 1) / 240, length: game.x - x0 - game.speed / 240 };
+  return { apex: top };
 }
 
 {
   begin('physics');
-  const rows = [];
-  for (const speed of [7, 10.5, 14])
-    for (const [label, hold] of [
-      ['tap 60 ms', 14],
-      ['press 120 ms', 29],
-      ['full hold', 400],
-    ]) {
-      const f = flight(speed, hold);
-      rows.push(
-        `${label} at ${speed}: apex ${f.apex.toFixed(2)}, air ${f.air.toFixed(3)} s, length ${f.length.toFixed(2)}`,
-      );
-      if (hold === 14)
-        check(`tap apex ${f.apex.toFixed(2)} at ${speed}`, f.apex >= 0.9 && f.apex <= 1.4);
-      if (hold === 400)
-        check(`full hold apex ${f.apex.toFixed(2)} at ${speed}`, f.apex >= 2.4 && f.apex <= 2.8);
-    }
-  for (const row of rows) console.log(`     ${row}`);
+  for (const speed of [7, 10.5, 14]) {
+    const tap = flight(speed, 14).apex;
+    const held = flight(speed, 400).apex;
+    check(`a tap clears 0.9 to 1.4 at speed ${speed}`, tap >= 0.9 && tap <= 1.4, tap);
+    check(`a full hold clears 2.4 to 2.8 at speed ${speed}`, held >= 2.4 && held <= 2.8, held);
+  }
   const game = sim.create({ seed: 3 });
   game.gen.at = 1e9;
   game.lakes.push({ x0: 1, x1: 400 });
   let peak = 0;
   while (game.mode === 'run') game.step();
-  const geyserAt = game.y;
   while (game.vy > 0) game.step();
-  const geyserRise = game.y - geyserAt;
   while (game.vy > -3) game.step();
   const from = game.y;
   game.input('d');
@@ -60,9 +46,6 @@ function flight(speed, hold) {
     game.step();
     peak = game.y;
   }
-  console.log(
-    `     geyser rise ${geyserRise.toFixed(2)}, puff speed ${puffSpeed}, puff rise ${(peak - from).toFixed(2)}`,
-  );
   check(
     'one puff rises about 1.2',
     Math.abs(puffSpeed + sim.FLY.gravity / 240 - sim.FLY.puff) < 1e-9 &&
@@ -122,10 +105,7 @@ function flight(speed, hold) {
   const started = performance.now(),
     long = replay(sim, { seed: 31 }, chunks),
     rate = long.end / ((performance.now() - started) / 1000);
-  check(
-    `replay speed ${Math.round(rate)} ticks a second over ${long.end} ticks (${long.score} m)`,
-    rate > 200000,
-  );
+  check('a long game replays at over 200,000 ticks a second', rate > 200000, Math.round(rate));
   check(
     'a long bot run replays to the same state',
     JSON.stringify(long.game) === JSON.stringify(recorder.game) &&

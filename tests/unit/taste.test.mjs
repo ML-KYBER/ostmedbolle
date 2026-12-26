@@ -99,7 +99,7 @@ check('ratings only gives three lines', ratingLines.length === 3);
 check('cheese lover line', ratingLines[0] === 'Du er mere ostemenneske end BMO');
 check(
   'price line against BMO without the crowd',
-  /^Du betaler gerne \d+ kr\. mere end BMO$/.test(ratingLines[1]),
+  /^Du betaler gerne \d+\u00a0kr\. mere end BMO$/.test(ratingLines[1]),
 );
 check('third line without a quiz is the adventure line', /BMO$|centrum$/.test(ratingLines[2]));
 
@@ -128,14 +128,14 @@ const lowPrice = userProfile(
 );
 check(
   'cheaper than BMO line',
-  /^Du betaler \d+ kr\. mindre end BMO$/.test(
+  /^Du betaler \d+\u00a0kr\. mindre end BMO$/.test(
     verdicts({ user: lowPrice, bmo, crowd: null, quiz: null })[1],
   ),
 );
-const same = { ...bmo };
+const likeBmo = { ...bmo };
 check(
   'close to BMO line',
-  verdicts({ user: same, bmo, crowd: null, quiz: null })[0] === 'Du smager næsten som BMO',
+  verdicts({ user: likeBmo, bmo, crowd: null, quiz: null })[0] === 'Du smager næsten som BMO',
 );
 
 const picks = recommendations({ user: ratingsOnly, ratings, steder: fixture });
@@ -171,7 +171,7 @@ const real = userProfile({ ratings: {}, quiz: { slug: steder[0].slug } }, steder
 const realPicks = recommendations({ user: real, ratings: {}, steder });
 check('real data gives three recommendations', realPicks.length === 3);
 check(
-  'real data recommendations are not the quiz place... or are rated-free',
+  'real data recommends only open places',
   realPicks.every(i => !steder[i].lukket),
 );
 check('real bmo profile is sane', bmoProfile(steder).bolle > 3 && bmoProfile(steder).bolle < 6);

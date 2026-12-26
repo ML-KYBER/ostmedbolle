@@ -2,9 +2,11 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { foldName, validName } from '../../site/assets/js/scores/name-rules.js';
+import { needs } from '../support/api.mjs';
 import { TESTS } from '../support/paths.mjs';
 import { createSuite } from '../support/suite.mjs';
 
+needs('php', 'PHP');
 const { check, finish } = createSuite();
 
 const examples = JSON.parse(readFileSync(path.join(TESTS, 'fixtures/name-rules.json'), 'utf8'));
