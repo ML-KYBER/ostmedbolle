@@ -4,7 +4,7 @@ import { createLight } from './light.js';
 export const play = (stage, end) => {
   const { dom, lines, particles, camera, view } = stage;
   let part = null;
-  let phase = 'op';
+  let phase = 'climb';
   let veil = 0;
   let clock = 0;
 
@@ -13,7 +13,7 @@ export const play = (stage, end) => {
 
   const lightUp = () => {
     particles.clear();
-    phase = 'lys';
+    phase = 'light';
     veil = 1;
     part = createLight(stage, finish);
     part.resize();

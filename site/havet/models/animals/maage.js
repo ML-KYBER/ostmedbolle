@@ -66,19 +66,19 @@ const NECK = {
     birdEyes(model, form, { z: -0.23, angle: 0.35, size: 0.017, tone: '#ffd27a', pupil: 0.6 });
   },
   bend: {
-    svoem: [
+    swim: [
       [0, -1.2],
       [0.4, -0.7],
       [0.7, 0],
       [1, 0.05],
     ],
-    sid: [
+    sit: [
       [0, -1.0],
       [0.4, -0.5],
       [0.7, 0.2],
       [1, 0.25],
     ],
-    flyv: [
+    fly: [
       [0, -0.1],
       [1, 0.12],
     ],
@@ -131,6 +131,6 @@ export const maage = () =>
     wing: WING,
     fold: FOLD,
     feet: { foot: '#f0a08c', height: 0.15, wide: 0.055, lift: 0.1, size: 0.75 },
-    pitch: { sid: 0.2 },
+    pitch: { sit: 0.2 },
     beat: { speed: 6.2, inner: 0.42, outer: 0.5, dihedral: 0.12, soar: 0.7 },
   });

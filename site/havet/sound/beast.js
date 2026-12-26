@@ -37,12 +37,12 @@ export const beast = {
     });
     return 3.2;
   },
-  aande: (kit, out) => {
+  breath: (kit, out) => {
     kit.noise(out, { length: 1.5, freq: [200, 1100], q: 1.6, gain: 0.3, attack: 1.1, flutter: 9 });
     kit.tone(out, { length: 1.5, freq: [70, 140], gain: 0.12, attack: 1.1 });
     return 1.5;
   },
-  forskraek: (kit, out) => {
+  startle: (kit, out) => {
     kit.tone(out, { length: 0.3, type: 'triangle', freq: [230, 920], gain: 0.2, attack: 0.02 });
     kit.tone(out, {
       at: 0.3,
@@ -55,7 +55,7 @@ export const beast = {
     kit.noise(out, { length: 0.16, freq: 1500, gain: 0.08, attack: 0.04 });
     return 0.6;
   },
-  torden: (kit, out) => {
+  thunder: (kit, out) => {
     kit.noise(out, { length: 0.3, freq: [1400, 300], type: 'lowpass', gain: 0.22, attack: 0.012 });
     [0.05, 0.55, 1.15].forEach((at, i) =>
       kit.noise(out, {
@@ -70,7 +70,7 @@ export const beast = {
     );
     return 2.3;
   },
-  svar: (kit, out, { near = 0 }) => {
+  answer: (kit, out, { near = 0 }) => {
     const close = Math.max(0, Math.min(1, near));
     const gain = 0.07 + close * 0.15;
     const bright = 420 + close * 1800;
@@ -96,7 +96,7 @@ export const beast = {
     call(0.75 - close * 0.3, 0.4 - close * 0.15);
     return 1.55 - close * 0.3;
   },
-  sekseren: (kit, out) => {
+  'the-six': (kit, out) => {
     [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
       for (const detune of [1, 1.004])
         kit.tone(out, {
@@ -111,7 +111,7 @@ export const beast = {
     });
     return 2.4;
   },
-  tyv: (kit, out) => {
+  thief: (kit, out) => {
     kit.noise(out, { length: 0.18, freq: [500, 3200], gain: 0.22, attack: 0.05 });
     kit.tone(out, {
       at: 0.06,

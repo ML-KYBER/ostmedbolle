@@ -51,9 +51,9 @@ export const createBank = context => {
       if (now - (lastPlayed.get(name) ?? -1) < REPEAT_GAP) return;
       lastPlayed.set(name, now);
       prune();
-      if (name === 'tyv')
+      if (name === 'thief')
         for (let i = voices.length - 1; i >= 0; i--)
-          if (voices[i].name === 'sekseren') drop(voices.splice(i, 1)[0]);
+          if (voices[i].name === 'the-six') drop(voices.splice(i, 1)[0]);
       while (voices.length >= MOST_AT_ONCE) drop(voices.shift());
       const bus = context.createGain();
       bus.gain.value = TRIMS[name] ?? 1;

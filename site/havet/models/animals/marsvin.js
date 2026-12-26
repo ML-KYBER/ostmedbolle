@@ -116,26 +116,26 @@ const build = model => {
 const motion = (weights, frame) => {
   let time = 0;
   frame.angle = s => {
-    const beat = 0.42 * weights.svoem + 0.3 * weights.dyk + 0.16 * weights.spring;
+    const beat = 0.42 * weights.swim + 0.3 * weights.dive + 0.16 * weights.leap;
     return (
       beat * smoothstep(-0.3, 0.9, s) * Math.sin(time * 5.2 - s * 2.4) -
-      s * (0.58 * weights.spring + 0.5 * weights.dyk + 0.12 * weights.svoem)
+      s * (0.58 * weights.leap + 0.5 * weights.dive + 0.12 * weights.swim)
     );
   };
   return t => {
     time = t;
-    frame.pitch = -0.75 * weights.dyk + 0.07 * weights.svoem * Math.sin(t * 2.1);
-    frame.lift = 0.05 * weights.svoem * Math.sin(t * 2.1 + 1);
+    frame.pitch = -0.75 * weights.dive + 0.07 * weights.swim * Math.sin(t * 2.1);
+    frame.lift = 0.05 * weights.swim * Math.sin(t * 2.1 + 1);
   };
 };
 
 export const marsvin = () =>
   createSwimmer({
     length: 1.95,
-    poses: ['svoem', 'spring', 'dyk'],
+    poses: ['swim', 'leap', 'dive'],
     from: -0.95,
     to: 1.05,
     build,
     motion,
-    anchors: { svoem: [0, -0.1, 0], spring: [0, 0, 0], dyk: [0.1, -0.12, 0] },
+    anchors: { swim: [0, -0.1, 0], leap: [0, 0, 0], dive: [0.1, -0.12, 0] },
   });

@@ -73,7 +73,7 @@ export function setupPark({ section, busy, coarse }) {
         (pending = openDialogue({ speaker: 'Holger', portrait: 'holger', text, choices }));
       if (!storage.get(GREETED) && !(await greet(ask))) return;
       await giveTips(ask);
-    } catch (error) {
+    } catch {
     } finally {
       pending = null;
       talking = false;

@@ -13,7 +13,7 @@ export const createGull = (layer, view, sound) => {
   const node = el('div', { class: 'ting kaj-maage' }, symbolUse('folk', 'maage-sid'));
   layer.append(node);
   view.put(node, { x: 0, y: GROUND - SIZE.height, ...SIZE });
-  const gull = { x: 720, up: 0, way: 1, mode: 'gaa', clock: 0 };
+  const gull = { x: 720, up: 0, way: 1, mode: 'walk', clock: 0 };
 
   const paint = () => {
     const s = view.scale;
@@ -24,7 +24,7 @@ export const createGull = (layer, view, sound) => {
     paint,
     update(dt, hero, still) {
       gull.clock += dt;
-      if (gull.mode === 'gaa') {
+      if (gull.mode === 'walk') {
         const walking = gull.clock % 5 < 2.6;
         if (walking && !still) {
           gull.x += gull.way * 26 * dt;
@@ -33,25 +33,25 @@ export const createGull = (layer, view, sound) => {
         }
         node.classList.toggle('gaar', walking && !still);
         if (!still && Math.abs(hero - gull.x) < SCARE) {
-          gull.mode = 'flyv';
+          gull.mode = 'fly';
           gull.clock = 0;
           gull.way = hero < gull.x ? 1 : -1;
           node.classList.remove('gaar');
-          sound('maage');
+          sound('gull');
         }
-      } else if (gull.mode === 'flyv') {
+      } else if (gull.mode === 'fly') {
         gull.x += gull.way * 260 * dt;
         gull.up += 210 * dt;
         poseOf(node, 'folk', Math.floor(gull.clock / 0.14) % 2 ? 'maage-flyv-2' : 'maage-flyv-1');
         if (gull.clock > FLIGHT) {
-          gull.mode = 'vaek';
+          gull.mode = 'away';
           gull.clock = 0;
           node.hidden = true;
         }
       } else if (gull.clock > AWAY) {
         const x = (HOME.from + HOME.to) / 2;
         if (Math.abs(hero - x) > SCARE * 2) {
-          Object.assign(gull, { x, up: 0, mode: 'gaa', clock: 0 });
+          Object.assign(gull, { x, up: 0, mode: 'walk', clock: 0 });
           poseOf(node, 'folk', 'maage-sid');
           node.hidden = false;
         }
@@ -59,7 +59,7 @@ export const createGull = (layer, view, sound) => {
       paint();
     },
     show(on) {
-      node.hidden = !on || gull.mode === 'vaek';
+      node.hidden = !on || gull.mode === 'away';
     },
   };
 };

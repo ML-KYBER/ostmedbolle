@@ -46,7 +46,7 @@ export const createRadio = ({ sound, still }) => {
     box.hidden = false;
     box.classList.remove('ud');
     sound.play('radio');
-    sound.play('tale', { who: person });
+    sound.play('talk', { who: person });
   };
 
   const hide = () => {

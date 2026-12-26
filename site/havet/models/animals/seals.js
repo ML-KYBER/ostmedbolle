@@ -158,21 +158,21 @@ const motionOf = (weights, frame) => {
     const hind = smoothstep(0.3, 0.75, s);
     const breath = 0.05 * Math.sin(time * 1.5);
     return (
-      weights.lig *
+      weights.lie *
         (-(0.62 + breath) * smoothstep(-0.05, -0.45, s) * (1 - 0.75 * neck) +
           (0.75 + breath * 2) * hind) +
-      weights.kig * (-1.28 * (1 - neck) - 0.06 * neck) +
-      weights.svoem *
+      weights.look * (-1.28 * (1 - neck) - 0.06 * neck) +
+      weights.swim *
         (-0.42 * (1 - neck) * (1 - smoothstep(-0.4, 0, s)) - 0.08 * (1 - neck) + 0.08 * neck)
     );
   };
   frame.drift = s =>
-    weights.svoem * 0.13 * smoothstep(0.1, 0.95, s) * Math.sin(time * 5 - s * 2) +
-    weights.lig * 0.03 * smoothstep(0.5, 0.95, s) * Math.sin(time * 1.1);
+    weights.swim * 0.13 * smoothstep(0.1, 0.95, s) * Math.sin(time * 5 - s * 2) +
+    weights.lie * 0.03 * smoothstep(0.5, 0.95, s) * Math.sin(time * 1.1);
   return t => {
     time = t;
-    frame.lift = (weights.kig * 0.03 + weights.svoem * 0.02) * Math.sin(t * 1.4);
-    frame.roll = weights.lig * 0.07 * Math.sin(t * 0.5);
+    frame.lift = (weights.look * 0.03 + weights.swim * 0.02) * Math.sin(t * 1.4);
+    frame.roll = weights.lie * 0.07 * Math.sin(t * 0.5);
   };
 };
 
@@ -180,12 +180,12 @@ const seal = id => () => {
   const kind = kinds[id];
   const animal = createSwimmer({
     length: id === 'graasael' ? 2.55 : 1.95,
-    poses: ['svoem', 'lig', 'kig'],
+    poses: ['swim', 'lie', 'look'],
     from: -1.08,
     to: 1.05,
     build: buildSeal(kind),
     motion: motionOf,
-    anchors: { svoem: [-0.75, 0.06, -0.75], lig: [0, 0.255, 0], kig: [-0.75, 0.1, 0] },
+    anchors: { swim: [-0.75, 0.06, -0.75], lie: [0, 0.255, 0], look: [-0.75, 0.1, 0] },
   });
   animal.parts.body.parent.children[0].scale.setScalar(kind.size);
   return animal;

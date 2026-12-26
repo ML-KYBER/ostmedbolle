@@ -59,7 +59,7 @@ const setupLulu = ({ section, busy }) => {
         house.dispatchEvent(
           new MouseEvent('click', { bubbles: true, cancelable: true, detail: keys ? 0 : 1 }),
         );
-    } catch (error) {
+    } catch {
     } finally {
       heard();
       pending = null;
@@ -133,7 +133,7 @@ const setupGuard = ({ section, strip, walker, busy }) => {
       if (!heard()) return;
       storage.set(MET_GUARD, '1');
       if (answer === 'vend' && back >= 0) walkTo(back);
-    } catch (error) {
+    } catch {
     } finally {
       heard();
       pending = null;

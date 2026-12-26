@@ -15,29 +15,28 @@ export const createPickups = voyage => {
   const kinds = {
     skive() {
       takeSlice(false);
-      sound.play('ost');
+      sound.play('cheese');
       cheer(1);
     },
     hjul() {
       takeSlice(true);
-      sound.play('hjul');
+      sound.play('wheel');
       cheer(5);
-      if (gull.mode === 'kreds') gull.follow();
+      if (gull.mode === 'circle') gull.follow();
       if (tell('hjul')) radio.say(RADIO.wheel);
     },
     flaske({ bottle }) {
       const gain = takeBottle(dayKey(), bottle.index);
-      sound.play('flaske');
+      sound.play('bottle');
       if (gain) cheer(gain);
       onCard('flaske', bottle.visit);
     },
     and() {
-      sound.play('and');
       if (tell('and')) radio.say(RADIO.duck);
       voyage.help.event();
     },
     boeje(thing) {
-      sound.play(thing.kind === 'klokke' ? 'klokke' : 'stoed');
+      sound.play(thing.kind === 'klokke' ? 'bell' : 'bump');
     },
   };
 
@@ -51,7 +50,7 @@ export const createPickups = voyage => {
       const taken = voyage.missions.seen(one);
       const gain = logAnimal(one.id);
       if (taken && !gain) return;
-      sound.play('dyr');
+      sound.play('animal');
       hud.note(BOOK.new(FACTS[one.id].name), ['ting', `dyr-${one.id}`], gain);
       if (gain) cheer(gain);
       if (sea().animals.length === Object.keys(FACTS).length && tell('bog')) radio.say(BOOK.full);

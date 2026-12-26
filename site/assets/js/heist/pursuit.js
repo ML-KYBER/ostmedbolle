@@ -61,21 +61,21 @@ const createReactions = (view, voices, still) => {
   let siren = -SIREN_GAP;
   let rotor = false;
   const reactions = {
-    stjerne({ stars, hunting }) {
+    star({ stars, hunting }) {
       view.star(stars, hunting || stars > 3);
       if (stars > 1) voices.tell(`Efterlyst: ${stars} stjerner`);
     },
-    bil({ t }) {
+    car({ t }) {
       if (still || t - siren <= SIREN_GAP) return;
       siren = t;
       hear('siren');
     },
-    alvor({ stars }) {
+    serious({ stars }) {
       view.star(stars, true);
       view.say('Nu mener de det.');
       hear('serious');
     },
-    omringet() {
+    surrounded() {
       view.say('Nu er du omringet.', 4200);
     },
   };

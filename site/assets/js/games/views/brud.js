@@ -14,19 +14,19 @@ import { stage, stageTop } from '../stage.js';
 
 const STEEL = 3;
 const BRICK_COLORS = { 1: '#FFD54A', 2: '#FFB43F' };
-const POWER_UP_COLORS = { bred: '#FFD54A', tre: '#FF632C', ro: '#FFF9EE', liv: '#FFB43F' };
+const POWER_UP_COLORS = { wide: '#FFD54A', three: '#FF632C', slow: '#FFF9EE', life: '#FFB43F' };
 const POWER_UP_TEXTS = {
-  bred: 'Bred tallerken!',
-  ro: 'Ro på!',
-  liv: '+1 liv',
-  tre: 'Tre boller!',
+  wide: 'Bred tallerken!',
+  slow: 'Ro på!',
+  life: '+1 liv',
+  three: 'Tre boller!',
 };
 const KEYS = { ArrowLeft: 0, ArrowRight: 1, a: 2, d: 3 };
 const LAUNCH_KEYS = [' ', 'ArrowUp', 'w', 'Enter'];
 const FULL = Math.PI * 2;
 
 const POWER_UP_SIGNS = {
-  bred(radius) {
+  wide(radius) {
     ctx.moveTo(-radius * 0.55, 0);
     ctx.lineTo(radius * 0.55, 0);
     ctx.moveTo(-radius * 0.3, -radius * 0.25);
@@ -37,14 +37,14 @@ const POWER_UP_SIGNS = {
     ctx.lineTo(radius * 0.3, radius * 0.25);
     ctx.stroke();
   },
-  tre(radius) {
+  three(radius) {
     for (const offset of [-0.45, 0, 0.45]) {
       ctx.moveTo(offset * radius + radius * 0.17, 0);
       ctx.arc(offset * radius, 0, radius * 0.17, 0, FULL);
     }
     ctx.fill();
   },
-  ro(radius) {
+  slow(radius) {
     ctx.arc(0, 0, radius * 0.55, 0, FULL);
     ctx.moveTo(0, 0);
     ctx.lineTo(0, -radius * 0.35);
@@ -52,7 +52,7 @@ const POWER_UP_SIGNS = {
     ctx.lineTo(radius * 0.25, radius * 0.12);
     ctx.stroke();
   },
-  liv(radius) {
+  life(radius) {
     const wide = radius * 0.9;
     const narrow = radius * 0.45;
     const low = -radius * 0.05;
@@ -84,7 +84,7 @@ const effects = {
   level: number => addPopup(stage.width / 2, toScreenY(game.fh * 0.5), `Bane ${number + 1}`),
   launch: () => sound.plop(0.3),
   power(type, x, lives) {
-    if (type === 'liv') setLives(lives);
+    if (type === 'life') setLives(lives);
     addPopup(toScreenX(x), toScreenY(game.py) - 34, POWER_UP_TEXTS[type], '#C98A00');
     sound.gold();
   },

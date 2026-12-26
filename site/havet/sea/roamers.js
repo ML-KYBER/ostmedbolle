@@ -67,16 +67,16 @@ export const createPod = ({ ocean, sound }) => {
         if (leaping) {
           one.y = y - 0.5 + Math.sin(share * Math.PI) * 1.75;
           one.tilt = (0.5 - share) * 1.9;
-          one.model.pose('spring', 1);
+          one.model.pose('leap', 1);
         } else {
           one.y = y - 0.17 + Math.sin(time * 2.2 + i) * 0.12 - (1 - fade) * 1.4;
           one.tilt = Math.cos(time * 2.2 + i) * 0.14;
-          one.model.pose('svoem', 1);
+          one.model.pose('swim', 1);
         }
         const wet = one.y < y + 0.12;
         if (wet !== one.wet) {
           ocean.rings.add(one.x, one.z, { size: wet ? 2.5 : 1.8 });
-          sound.play(wet ? 'plask' : 'pust', { size: 0.35 });
+          sound.play(wet ? 'splash' : 'puff', { size: 0.35 });
         }
         one.wet = wet;
         one.away = distance(one, boat);
@@ -135,11 +135,11 @@ export const createShoal = ({ ocean, sound }) => {
         fish.heading = turn;
         fish.tilt = (0.5 - fish.phase) * 1.8;
         fish.away = distance(fish, ocean.at);
-        fish.model.pose('spring', 1);
+        fish.model.pose('leap', 1);
         if (!fish.splashed && fish.phase > 0.9) {
           fish.splashed = true;
           ocean.rings.add(fish.x, fish.z, { size: 1.1 });
-          if (i === 0) sound.play('plask', { size: 0.12 });
+          if (i === 0) sound.play('splash', { size: 0.12 });
         }
         fish.place(dt, time);
       });
@@ -152,11 +152,11 @@ export const createShoal = ({ ocean, sound }) => {
 };
 
 const SCRIPT = [
-  ['blaas', 3.2],
-  ['ryg', 3.4],
-  ['blaas', 2.8],
-  ['ryg', 3.2],
-  ['hale', 4],
+  ['blow', 3.2],
+  ['back', 3.4],
+  ['blow', 2.8],
+  ['back', 3.2],
+  ['tail', 4],
   [null, 9],
 ];
 
@@ -171,8 +171,8 @@ export const createWhale = ({ ocean, sound }) => {
     step = next % SCRIPT.length;
     age = 0;
     const [pose] = SCRIPT[step];
-    if (pose === 'blaas') sound.play('pust', { size: 1, away: whale.away });
-    if (pose === 'hale') sound.play('plask', { size: 0.9, away: whale.away });
+    if (pose === 'blow') sound.play('puff', { size: 1, away: whale.away });
+    if (pose === 'tail') sound.play('splash', { size: 0.9, away: whale.away });
     if (next >= SCRIPT.length) rounds -= 1;
   };
 
@@ -208,7 +208,7 @@ export const createWhale = ({ ocean, sound }) => {
       whale.shown = sunk < 0.97;
       whale.away = distance(whale, boat);
       whale.model.pose(
-        pose ?? 'hale',
+        pose ?? 'tail',
         pose ? Math.sin(Math.min(1, share * 1.15) * Math.PI) ** 0.6 : 1,
       );
       if (Math.random() < dt * 2 && sunk < 0.4)
@@ -242,7 +242,7 @@ export const createDrifter = ({ ocean }) => {
         other.y = ocean.height(other.x, other.z);
         other.tilt = Math.sin(time * 1.2) * 0.07;
         other.bank = Math.cos(time * 0.9) * 0.08;
-        other.model.pose('svoem', 1);
+        other.model.pose('swim', 1);
       }
       other.place(dt, time);
     },
@@ -277,7 +277,7 @@ export const createGhost = ({ ocean, onSplit }) => {
       ship.shown = shown > 0.02 && ship.away < 420;
       ship.y = ocean.height(ship.x, ship.z) + 0.25 + (1 - shown) * 1.5;
       ship.tilt = Math.sin(time * 0.8) * 0.04;
-      ship.model.pose('svind', 1 - shown);
+      ship.model.pose('fade', 1 - shown);
       ship.place(dt, time);
       if (away > 45) offset += 90;
     },

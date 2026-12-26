@@ -44,7 +44,7 @@ export async function startHeist(ctx) {
       link.remove();
       running = false;
     });
-  } catch (error) {
+  } catch {
     style.then(link => link.remove()).catch(() => {});
     running = false;
   }

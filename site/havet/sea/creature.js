@@ -84,7 +84,7 @@ export const createFloaters = (ocean, id) => {
         closest = Math.min(closest, bird.away);
         bird.shown = push || bird.away < 170;
         bird.y = ocean.height(bird.x, bird.z);
-        bird.model.pose(scare > 0.35 ? 'flyv' : 'svoem', 1);
+        bird.model.pose(scare > 0.35 ? 'fly' : 'swim', 1);
         if (scare > 0.35) bird.y += Math.min(1, scare) * 0.9;
         bird.place(dt, time);
       });
@@ -162,7 +162,7 @@ export const createCrab = ocean => {
       crab.z = at.z;
       crab.y = y + 0.72 + Math.cos(time * 0.9) * 0.05;
       crab.heading = Math.PI + 0.4;
-      crab.model.pose(away < 22 ? 'vink' : 'gaa', 1);
+      crab.model.pose(away < 22 ? 'wave' : 'walk', 1);
       crab.place(dt, time);
     },
   };
@@ -186,7 +186,7 @@ export const createSoarers = (ocean, id, { place, count, scale, wide, high, pace
         bird.bank = 0.32;
         bird.away = distance(bird, ocean.at);
         bird.shown = bird.away < 330;
-        if (bird.shown) bird.model.pose('flyv', 1);
+        if (bird.shown) bird.model.pose('fly', 1);
         bird.place(dt, time);
       });
     },

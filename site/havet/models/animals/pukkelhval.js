@@ -177,7 +177,7 @@ const spout = weights => {
     update(t) {
       const cycle = (t % 5) / 5;
       const burst = smoothstep(0, 0.12, cycle) * (1 - smoothstep(0.42, 0.62, cycle));
-      const size = weights.blaas * burst;
+      const size = weights.blow * burst;
       plume.visible = size > 0.03;
       plume.scale.set(0.5 + size * 0.7, size, 0.5 + size * 0.7);
     },
@@ -187,24 +187,24 @@ const spout = weights => {
 const motion = (weights, frame) => {
   let time = 0;
   frame.angle = s =>
-    0.1 * smoothstep(0, 5, s) * Math.sin(time * 1.4 - s * 0.4) * (1 - weights.hale) -
-    s * (0.02 * weights.svoem + 0.13 * weights.ryg) +
-    weights.blaas * (0.09 * (1 - smoothstep(-5.5, -2.5, s)) - 0.24 * smoothstep(-3.5, 1, s)) +
-    weights.hale *
+    0.1 * smoothstep(0, 5, s) * Math.sin(time * 1.4 - s * 0.4) * (1 - weights.tail) -
+    s * (0.02 * weights.swim + 0.13 * weights.back) +
+    weights.blow * (0.09 * (1 - smoothstep(-5.5, -2.5, s)) - 0.24 * smoothstep(-3.5, 1, s)) +
+    weights.tail *
       (0.35 +
         1.05 * smoothstep(-1.5, 2.6, s) -
         0.72 * smoothstep(4.9, 5.9, s) +
         0.12 * Math.sin(time * 1.1));
   return t => {
     time = t;
-    frame.lift = 0.09 * (1 - weights.hale) * Math.sin(t * 0.9);
+    frame.lift = 0.09 * (1 - weights.tail) * Math.sin(t * 0.9);
   };
 };
 
 export const pukkelhval = () =>
   createSwimmer({
     length: 13,
-    poses: ['svoem', 'ryg', 'hale', 'blaas'],
+    poses: ['swim', 'back', 'tail', 'blow'],
     from: -6.1,
     to: 6.6,
     steps: 36,
@@ -212,9 +212,9 @@ export const pukkelhval = () =>
     motion,
     extra: spout,
     anchors: {
-      svoem: [0, -0.75, 0],
-      ryg: [1.2, -0.45, 0],
-      hale: [3, -0.2, 0],
-      blaas: [-3.7, -0.45, 0],
+      swim: [0, -0.75, 0],
+      back: [1.2, -0.45, 0],
+      tail: [3, -0.2, 0],
+      blow: [-3.7, -0.45, 0],
     },
   });

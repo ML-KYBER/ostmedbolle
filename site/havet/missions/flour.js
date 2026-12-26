@@ -55,7 +55,7 @@ export default (voyage, desk) => {
     model.group.scale.setScalar(SIZE);
     drift.add('saek', model, x, z, { rest: 1.4, wet: 0, sack });
     ocean.rings.add(x, z, { size: 3 });
-    sound.play('plask', { size: 0.7 });
+    sound.play('splash', { size: 0.7 });
     radio.say(FLOUR.lost[Math.min(lost, FLOUR.lost.length - 1)], { urgent: true });
     lost += 1;
     name();
@@ -96,7 +96,7 @@ export default (voyage, desk) => {
     );
     if (sack.age < 1) return;
     sack.state = 'aboard';
-    sound.play('stoed');
+    sound.play('bump');
   };
 
   const slideOnDeck = (sack, dt) => {
@@ -122,7 +122,7 @@ export default (voyage, desk) => {
       if (sack) {
         sack.state = 'delivered';
         sack.model.group.visible = false;
-        sound.play('hjul');
+        sound.play('wheel');
       }
     }
     if (ending.age < ending.count * 0.24 + 0.7) return;
@@ -138,7 +138,7 @@ export default (voyage, desk) => {
     sacks.forEach(sack => (sack.side = at.roll > 0 ? -1 : 1));
     const before = load;
     load = Math.max(0, load + (strain > 0 ? strain * 9 : -0.55) * dt);
-    if (load > 0.5 && before <= 0.5) sound.play('reb');
+    if (load > 0.5 && before <= 0.5) sound.play('rope');
     if (load > 1) spill(at.roll > 0 ? -1 : 1);
   };
 
@@ -154,7 +154,7 @@ export default (voyage, desk) => {
     });
     if (!warned || easy > 0) radio.say(FLOUR.big, { urgent: true });
     warned = true;
-    sound.play('skib', { away: 60 });
+    sound.play('ship', { away: 60 });
   };
 
   const soak = dt => {
@@ -182,7 +182,7 @@ export default (voyage, desk) => {
       thing.sack.state = 'fished';
       thing.sack.age = 0.7;
       grace = GRACE;
-      sound.play('reb');
+      sound.play('rope');
       radio.say(FLOUR.back, { urgent: true });
       desk.progress();
       name();

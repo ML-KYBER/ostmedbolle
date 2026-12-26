@@ -75,13 +75,13 @@ const NECK = {
       });
   },
   bend: {
-    sid: [
+    sit: [
       [0, 0.1],
       [0.4, 0.1],
       [0.7, 0.85],
       [1, 1.05],
     ],
-    flyv: [
+    fly: [
       [0, -0.05],
       [1, 0.2],
     ],
@@ -133,13 +133,13 @@ const FOLD = {
 export const oern = () =>
   createBird({
     length: 1.45,
-    poses: ['flyv', 'sid'],
+    poses: ['fly', 'sit'],
     low: 0.2,
     torso: TORSO,
     neck: NECK,
     wing: WING,
     fold: FOLD,
     feet: { foot: '#ffc23f', height: 0.16, wide: 0.1, lift: 0.2, size: 1.3, claws: true },
-    pitch: { sid: 1.0 },
+    pitch: { sit: 1.0 },
     beat: { speed: 4.4, inner: 0.42, outer: 0.4, dihedral: 0.06, soar: 0.55 },
   });

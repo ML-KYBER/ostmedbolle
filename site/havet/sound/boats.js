@@ -25,16 +25,16 @@ export const boats = {
     blast(kit, out, vary(233, 0.01), 0, 0.85, 0.15);
     return 0.85;
   },
-  'horn-dyb': (kit, out) => {
+  'horn-deep': (kit, out) => {
     blast(kit, out, vary(98, 0.01), 0, 1.6, 0.18);
     return 1.6;
   },
-  skib: (kit, out) => {
+  ship: (kit, out) => {
     blast(kit, out, 155, 0, 0.45, 0.1);
     blast(kit, out, 155, 0.55, 0.9, 0.1);
     return 1.45;
   },
-  plask: (kit, out, { size = 0.5 }) => {
+  splash: (kit, out, { size = 0.5 }) => {
     const length = 0.3 + size * 0.5;
     const base = vary(2400 - size * 1500, 0.12);
     kit.noise(out, { length, freq: [base, base * 0.3], type: 'lowpass', gain: 0.3, attack: 0.015 });
@@ -49,13 +49,13 @@ export const boats = {
     }
     return length + 0.08;
   },
-  stoed: (kit, out) => {
+  bump: (kit, out) => {
     kit.tone(out, { length: 0.28, freq: [vary(150), 52], gain: 0.3 });
     kit.tone(out, { length: 0.09, type: 'triangle', freq: [vary(420), 260], gain: 0.14 });
     kit.noise(out, { length: 0.14, freq: vary(380), gain: 0.25 });
     return 0.28;
   },
-  hjul: (kit, out) => {
+  wheel: (kit, out) => {
     for (let i = 0; i < 4; i++)
       kit.noise(out, {
         at: i * vary(0.07, 0.15),
@@ -66,7 +66,7 @@ export const boats = {
       });
     return 0.27;
   },
-  sejl: (kit, out) => {
+  sail: (kit, out) => {
     [0, 0.14, 0.3].forEach((at, i) =>
       kit.noise(out, {
         at,
@@ -79,7 +79,7 @@ export const boats = {
     );
     return 0.62;
   },
-  reb: (kit, out) => {
+  rope: (kit, out) => {
     const root = vary(95, 0.1);
     kit.tone(out, {
       length: 0.5,
@@ -94,7 +94,7 @@ export const boats = {
     });
     return 0.5;
   },
-  hal: (kit, out) => {
+  haul: (kit, out) => {
     for (let i = 0; i < 3; i++) {
       const root = vary(110 + i * 28, 0.04);
       kit.tone(out, {
@@ -111,7 +111,7 @@ export const boats = {
     }
     return 0.72;
   },
-  klokke: (kit, out) => {
+  bell: (kit, out) => {
     const root = vary(587, 0.01);
     [
       [1, 0.17, 1.4],
@@ -121,13 +121,13 @@ export const boats = {
     ].forEach(([ratio, gain, length]) => kit.tone(out, { freq: root * ratio, gain, length }));
     return 1.4;
   },
-  flaske: (kit, out) => {
+  bottle: (kit, out) => {
     kit.tone(out, { length: 0.09, freq: [vary(260), 620], gain: 0.2 });
     kit.tone(out, { at: 0.13, length: 0.35, freq: vary(1850), gain: 0.09 });
     kit.tone(out, { at: 0.19, length: 0.3, freq: vary(2350), gain: 0.06 });
     return 0.5;
   },
-  papir: (kit, out) => {
+  paper: (kit, out) => {
     for (let i = 0; i < 6; i++)
       kit.noise(out, {
         at: i * 0.055,
@@ -153,7 +153,7 @@ export const boats = {
     kit.noise(out, { at: 0.1, length: 0.16, freq: 2100, q: 2.5, gain: 0.08, flutter: 43 });
     return 0.27;
   },
-  foto: (kit, out) => {
+  photo: (kit, out) => {
     kit.noise(out, { length: 0.035, freq: 3200, q: 3, gain: 0.25, attack: 0.004 });
     kit.noise(out, { at: 0.09, length: 0.06, freq: 1700, q: 3, gain: 0.25, attack: 0.004 });
     return 0.16;

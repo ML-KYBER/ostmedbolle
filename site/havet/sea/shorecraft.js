@@ -22,9 +22,9 @@ export const createShorecraft = voyage => {
 
   const moor = (place, then) => {
     voyage.hold();
-    sound.play('reb');
+    sound.play('rope');
     docking.to(place.dock, ASHORE, () => {
-      sound.play('stoed');
+      sound.play('bump');
       then();
     });
   };
@@ -68,7 +68,7 @@ export const createShorecraft = voyage => {
       const cheese = deliverFreight(dayKey());
       voyage.freight = null;
       goal.setTask(null);
-      sound.play('sted-klar');
+      sound.play('place-done');
       voyage.crew.cheer();
       radio.say(LAND.delivered, { urgent: true });
       if (cheese) voyage.cheer(cheese);

@@ -36,7 +36,7 @@ export const loadSixes = async () => {
   try {
     const { steder } = await import('../../kort/js/places/place-data.js');
     return readSixes(steder);
-  } catch (error) {
+  } catch {
     return readSixes([]);
   }
 };

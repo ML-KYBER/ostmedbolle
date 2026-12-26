@@ -70,7 +70,7 @@ const NECK = {
     birdEyes(model, form, { z: -0.55, angle: 0.45, size: 0.014, tone: '#3fc79a', pupil: 0.5 });
   },
   bend: {
-    svoem: [
+    swim: [
       [0, -1.0],
       [0.2, -1.75],
       [0.5, -1.35],
@@ -78,7 +78,7 @@ const NECK = {
       [0.8, -0.32],
       [1, -0.32],
     ],
-    sid: [
+    sit: [
       [0, -0.2],
       [0.25, -0.9],
       [0.55, -0.4],
@@ -86,7 +86,7 @@ const NECK = {
       [0.8, 0.95],
       [1, 0.95],
     ],
-    toer: [
+    dry: [
       [0, -0.1],
       [0.3, -0.75],
       [0.55, -0.3],
@@ -94,7 +94,7 @@ const NECK = {
       [0.8, 0.78],
       [1, 0.78],
     ],
-    flyv: [
+    fly: [
       [0, -0.35],
       [0.4, 0.05],
       [1, 0.02],
@@ -145,13 +145,13 @@ const FOLD = {
 export const skarv = () =>
   createBird({
     length: 1.2,
-    poses: ['svoem', 'flyv', 'sid', 'toer'],
+    poses: ['swim', 'fly', 'sit', 'dry'],
     low: 0.0,
     torso: TORSO,
     neck: NECK,
     wing: WING,
     fold: FOLD,
     feet: { foot: '#3a3140', height: 0.12, wide: 0.08, lift: 0.17, size: 1 },
-    pitch: { svoem: 0.06, sid: 0.95, toer: 0.8 },
+    pitch: { swim: 0.06, sit: 0.95, dry: 0.8 },
     beat: { speed: 11, inner: 0.5, outer: 0.45 },
   });

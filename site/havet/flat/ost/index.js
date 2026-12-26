@@ -27,7 +27,7 @@ export const play = async (stage, end) => {
   const taken = new Set();
   const pings = [];
   const light = { glow: 0, dark: 0, radius: 250, shift: 0 };
-  let phase = 'leder';
+  let phase = 'search';
   let clock = 0;
   let ready = 0;
   let horns = 0;
@@ -44,7 +44,7 @@ export const play = async (stage, end) => {
   };
 
   const blow = () => {
-    if (phase !== 'leder' || clock < ready || clock < 0.4) return;
+    if (phase !== 'search' || clock < ready || clock < 0.4) return;
     ready = clock + REST;
     man.liftHorn();
     horns++;
@@ -87,7 +87,7 @@ export const play = async (stage, end) => {
   };
 
   const enterHeart = () => {
-    phase = 'hjerte';
+    phase = 'heart';
     dom.hint(null);
     dom.say(null, lines.hjerte, 4200);
     dom.status(lines.melding.hjerte);
@@ -102,7 +102,7 @@ export const play = async (stage, end) => {
     });
 
   const steps = {
-    leder(dt) {
+    search(dt) {
       const away = cave.heartAway(man.x, man.y);
       man.walk(dt, clock);
       guide.step(dt);
@@ -115,13 +115,13 @@ export const play = async (stage, end) => {
       else if (horns) dom.hint(null);
       else if (man.walked > 90) dom.hint(clock > 6 ? 'hold' : null, lines.tud);
     },
-    hjerte(dt) {
+    heart(dt) {
       man.walk(dt, clock);
       if (cave.heartAway(man.x, man.y) >= 78) return;
-      phase = 'flugt';
+      phase = 'leave';
       escape = createEscape(stage, man, mouse, finish);
     },
-    flugt(dt) {
+    leave(dt) {
       escape.step(dt);
       light.glow = near(light.glow, 1.05, 2.2, dt);
     },
@@ -139,7 +139,7 @@ export const play = async (stage, end) => {
   };
 
   const lightEscape = dt => {
-    const holding = escape.phase === 'tager';
+    const holding = escape.phase === 'take';
     light.dark = escape.dark;
     light.shift = near(light.shift, holding ? 1 : 0, 4, dt);
     light.radius = near(light.radius, holding ? 472 : 700, 3, dt);
@@ -159,7 +159,7 @@ export const play = async (stage, end) => {
       t: clock,
       taken: taken.size,
       lost: guide.lost,
-      way: phase === 'leder' ? wayFrom(man.x, man.y) : null,
+      way: phase === 'search' ? wayFrom(man.x, man.y) : null,
     });
   };
 
@@ -193,7 +193,7 @@ export const play = async (stage, end) => {
     escape?.draw(ctx, clock);
     particles.draw(ctx, part => part.over);
     camera.screen(ctx, view);
-    if (phase === 'leder') edgeGlow(ctx, view, camera, clock - answer);
+    if (phase === 'search') edgeGlow(ctx, view, camera, clock - answer);
     escape?.over(ctx);
   };
 

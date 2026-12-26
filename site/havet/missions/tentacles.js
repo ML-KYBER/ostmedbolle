@@ -22,7 +22,7 @@ export const createTentacles = ({ voyage, beast, easy, onHurt }) => {
     at.z += (dz / far) * 1.6;
     at.speed *= -0.45;
     at.heading += (Math.random() < 0.5 ? -1 : 1) * 0.35;
-    sound.play('stoed');
+    sound.play('bump');
     ocean.rings.add(at.x, at.z, { size: 4.5 });
     onHurt();
   };
@@ -32,7 +32,7 @@ export const createTentacles = ({ voyage, beast, easy, onHurt }) => {
     const turn = Math.atan2(-(at.z - plan.z), at.x - plan.x);
     beast.raise(arm, { x: plan.x, z: plan.z, sweep: 0.55, curl: 0.7, turn });
     ocean.rings.add(plan.x, plan.z, { size: 6, life: 1.3 });
-    sound.play('plask', { size: 0.8 });
+    sound.play('splash', { size: 0.8 });
   };
 
   const move = (arm, plan, warn, dt) => {

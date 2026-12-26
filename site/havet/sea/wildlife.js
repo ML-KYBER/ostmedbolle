@@ -40,9 +40,9 @@ const createSeals = ({ ocean, sound }) => {
       if (one.under > 0) return;
       one.under = seconds;
       ocean.rings.add(one.x, one.z, { size: 2.2 });
-      sound.play('plask', { size: 0.5 });
+      sound.play('splash', { size: 0.5 });
     },
-    bark: () => sound.play('sael'),
+    bark: () => sound.play('seal'),
     update(dt, time) {
       const boat = ocean.at;
       for (const one of all) {
@@ -61,7 +61,7 @@ const createSeals = ({ ocean, sound }) => {
         one.z = one.home.z;
         const face = Math.atan2(-(boat.x - one.x), -(boat.z - one.z));
         one.turnTo(one.alert > 0.5 ? face : one.rest, dt, 1.4);
-        one.model.pose(one.alert > 0.5 ? 'kig' : 'lig', 1);
+        one.model.pose(one.alert > 0.5 ? 'look' : 'lie', 1);
         one.place(dt, time);
       }
     },
@@ -89,7 +89,7 @@ export const createWildlife = ({ ocean, sound, onSplit }) => {
     createFloaters(ocean, 'edderfugl'),
     createJellies(ocean),
     createCrab(ocean),
-    createPerched(ocean, 'skarv', { place: 'vrag', spot: perch, poses: ['toer', 'toer', 'sid'] }),
+    createPerched(ocean, 'skarv', { place: 'vrag', spot: perch, poses: ['dry', 'dry', 'sit'] }),
     createSoarers(ocean, 'maage', GULLS),
     createSoarers(ocean, 'oern', EAGLE),
   ];

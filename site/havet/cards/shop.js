@@ -71,10 +71,10 @@ export function openShop({ stall = false, sound } = {}) {
         if (!owns(good.id)) {
           if (!buyGood(good.id)) return;
           flight(picture, preview.node);
-          sound?.play?.('koeb');
+          sound?.play?.('buy');
         } else {
           if (!wearGood(good.id)) return;
-          sound?.play?.('sejl');
+          sound?.play?.('sail');
         }
         const [name] = SHOP.goods[good.id];
         said.textContent = `${name}. ${SHOP.bank(cheeseBank())}`;

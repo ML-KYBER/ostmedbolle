@@ -33,13 +33,13 @@ const VOWELS = [
 ];
 
 export const animals = {
-  maage: (kit, out) => {
+  gull: (kit, out) => {
     const pitch = vary(880, 0.08);
     squawk(kit, out, 0, pitch, 0.24, 0.25);
     squawk(kit, out, 0.29, pitch * 0.92, 0.3, 0.2);
     return 0.6;
   },
-  'maage-skrig': (kit, out, { heat = 0 }) => {
+  'gull-cry': (kit, out, { heat = 0 }) => {
     const hot = Math.max(0, Math.min(1, heat));
     const count = 1 + Math.round(hot * 4);
     const length = 0.3 - hot * 0.16;
@@ -48,7 +48,7 @@ export const animals = {
       squawk(kit, out, i * step, vary(800 + hot * 550, 0.06), length, 0.13 + hot * 0.13);
     return (count - 1) * step + length;
   },
-  dyr: (kit, out) => {
+  animal: (kit, out) => {
     const pitch = vary(620, 0.12);
     kit.tone(out, {
       length: 0.11,
@@ -66,7 +66,7 @@ export const animals = {
     });
     return 0.3;
   },
-  pust: (kit, out) => {
+  puff: (kit, out) => {
     kit.noise(out, {
       length: 0.55,
       freq: [vary(1500), 700],
@@ -78,7 +78,7 @@ export const animals = {
     kit.tone(out, { length: 0.12, freq: [240, 130], gain: 0.07 });
     return 0.55;
   },
-  sael: (kit, out) => {
+  seal: (kit, out) => {
     [0, 0.28].forEach((at, i) => {
       const pitch = vary(i ? 230 : 265, 0.07);
       kit.tone(out, {
@@ -95,7 +95,7 @@ export const animals = {
     });
     return 0.5;
   },
-  tale: (kit, out, { who = 'kaptajn' }) => {
+  talk: (kit, out, { who = 'kaptajn' }) => {
     const base = pitchOf(who);
     const count = Math.random() < 0.5 ? 3 : 4;
     let at = 0;

@@ -123,8 +123,8 @@ export const createRide = easy => {
     else fly(dt, pull);
     melt(dt);
     takeSlices();
-    if (ride.left <= 0) ride.over = 'sovs';
-    else if (ride.x >= LIP) ride.over = 'spring';
+    if (ride.left <= 0) ride.over = 'melted';
+    else if (ride.x >= LIP) ride.over = 'leap';
     return events;
   };
 

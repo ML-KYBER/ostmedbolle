@@ -27,7 +27,7 @@ export const play = async (stage, end) => {
   let run = createRide(Math.min(3, easy));
   let record = createRecorder();
   let back = null;
-  let phase = 'klar';
+  let phase = 'ready';
   let clock = 0;
   let pop = -1;
   let cover = 0;
@@ -57,14 +57,14 @@ export const play = async (stage, end) => {
     pose.reset();
     pop = -1;
     events.reset();
-    phase = 'klar';
+    phase = 'ready';
     particles.clear();
     aim(0, true);
     dom.hint('hold', lines.greb);
   };
 
   const fail = async () => {
-    phase = 'sovs';
+    phase = 'melted';
     stage.sound('melt', { rate: 0.7 });
     dom.hint(null);
     dom.say(lines.navn, lines.sovs, 600000);
@@ -73,11 +73,11 @@ export const play = async (stage, end) => {
     await dom.choose(stage.shared.igen);
     dom.quiet();
     easy++;
-    phase = 'gardin';
+    phase = 'close';
   };
 
   const takeOff = ride => {
-    phase = 'slut';
+    phase = 'finale';
     dom.hint(null);
     dom.quiet();
     finale = createFinale(stage, ride, look, crew, () =>
@@ -98,23 +98,23 @@ export const play = async (stage, end) => {
     record.sample(ride);
     events.follow(dt, ride, before);
     if (pop < 0 && ride.x > TOASTER - 60) pop = 0;
-    if (ride.over === 'sovs') fail();
-    if (ride.over === 'spring') takeOff(ride);
+    if (ride.over === 'melted') fail();
+    if (ride.over === 'leap') takeOff(ride);
   };
 
   const steps = {
-    klar(dt) {
+    ready(dt) {
       pose.step(dt, run.state, held);
       if (!held || clock <= 0.5) return;
-      phase = 'kører';
+      phase = 'ride';
       dom.status(lines.melding.start);
     },
-    kører(dt) {
+    ride(dt) {
       slide(dt, held);
       pose.step(dt, run.state, held);
       aim(dt);
     },
-    sovs(dt) {
+    melted(dt) {
       const ride = run.state;
       ride.speed = near(ride.speed, 0, 2.4, dt);
       ride.x += Math.max(0, ride.speed) * dt;
@@ -124,17 +124,17 @@ export const play = async (stage, end) => {
       look.pose = 'op';
       aim(dt);
     },
-    gardin(dt) {
+    close(dt) {
       cover += dt * 1.6;
       if (cover < 1) return;
       reset();
-      phase = 'tilbage';
+      phase = 'open';
     },
-    tilbage(dt) {
+    open(dt) {
       cover = Math.max(0, cover - dt * 1.6);
-      if (!cover) phase = 'klar';
+      if (!cover) phase = 'ready';
     },
-    slut: dt => finale.step(dt),
+    finale: dt => finale.step(dt),
   };
 
   const step = raw => {
@@ -157,7 +157,7 @@ export const play = async (stage, end) => {
     for (const { x, y, taken } of ride.slices)
       if (!taken && Math.abs(x - camera.x) < camera.width)
         slice(ctx, x, y + Math.sin(time * 3 + x) * 5, 1.25, Math.sin(time * 2 + x) * 0.12);
-    const other = phase === 'kører' && ghost?.(ride.time);
+    const other = phase === 'ride' && ghost?.(ride.time);
     if (other) drawGhost(ctx, other.x, other.y, other.turn);
     if (finale) finale.draw(ctx, time);
     else drawSled(ctx, ride, crew, time, look);

@@ -26,7 +26,7 @@ export default (voyage, desk) => {
   glasses.only(ready);
   desk.task(TASK.sael(0));
   radio.tell([SEALS.start, SEALS.how]);
-  sound.play('sael');
+  sound.play('seal');
 
   const nearest = () =>
     ready()
@@ -57,7 +57,7 @@ export default (voyage, desk) => {
       const line = SEALS.shot[taken.size % SEALS.shot.length];
       taken.add(one);
       hud.flash();
-      sound.play('foto');
+      sound.play('photo');
       radio.say(line, { urgent: true });
       desk.progress();
       desk.task(TASK.sael(taken.size));

@@ -7,7 +7,7 @@ const ARMS = 6;
 export const createBeast = ({ ocean }) => {
   const model = buildPlace('kraken');
   const [face] = model.group.children;
-  const head = { x: 0, z: 0, rise: 0, wanted: 0, mood: 'vred', turn: 0 };
+  const head = { x: 0, z: 0, rise: 0, wanted: 0, mood: 'angry', turn: 0 };
   const arms = Array.from({ length: ARMS }, (_, i) => ({
     i,
     x: 0,

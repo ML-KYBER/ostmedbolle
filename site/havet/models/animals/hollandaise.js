@@ -203,7 +203,7 @@ const buildDrip = () =>
     .build();
 
 export const hollandaise = () => {
-  const { weights, pose } = createPoses(['svoem', 'svind']);
+  const { weights, pose } = createPoses(['swim', 'fade']);
   const group = new THREE.Group();
   const inner = new THREE.Group();
   const hull = buildHull();
@@ -237,7 +237,7 @@ export const hollandaise = () => {
   group.add(inner);
   const update = t => {
     time = t;
-    const share = 1 - weights.svind;
+    const share = 1 - weights.fade;
     const fall = (t % 3.4) / 3.4;
     const hang = Math.min(1, fall / 0.55);
     const drop = Math.max(0, fall - 0.55) / 0.45;

@@ -3,7 +3,7 @@ import { STEP, atan2, clamp, cos, createRandom, hypot, sin } from './core.js';
 
 export const BALL_RADIUS = 9;
 
-const POWER_UPS = ['bred', 'bred', 'tre', 'tre', 'ro', 'ro', 'liv'];
+const POWER_UPS = ['wide', 'wide', 'three', 'three', 'slow', 'slow', 'life'];
 const MOST_BALLS = 6;
 const POWER_UP_RADIUS = 14;
 const FLATTEST = 0.28;
@@ -142,9 +142,9 @@ export function create({ seed, w, h, top }, emit = () => {}) {
   };
 
   const grantPowerUp = (type, x) => {
-    if (type === 'bred') game.wide = 12;
-    else if (type === 'ro') game.slow = 10;
-    else if (type === 'liv') game.lives = Math.min(5, game.lives + 1);
+    if (type === 'wide') game.wide = 12;
+    else if (type === 'slow') game.slow = 10;
+    else if (type === 'life') game.lives = Math.min(5, game.lives + 1);
     else splitBall();
     emit('power', type, x, game.lives);
   };

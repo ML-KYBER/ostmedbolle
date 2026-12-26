@@ -36,7 +36,7 @@ const blip = (data, rate, { at, length, from, to, level }) => {
 };
 
 const LOOPS = {
-  vand: {
+  water: {
     gain: 0.1,
     type: 'lowpass',
     freq: [350, 1800],
@@ -55,7 +55,7 @@ const LOOPS = {
       }
     },
   },
-  vind: {
+  wind: {
     gain: 0.1,
     type: 'bandpass',
     q: 1.3,
@@ -63,7 +63,7 @@ const LOOPS = {
     rate: [0.9, 1.2],
     paint: (data, rate) => bed(data, rate, 1, 0.7, 3, 0.5),
   },
-  regn: {
+  rain: {
     gain: 0.1,
     type: 'highpass',
     freq: [2400, 1100],
@@ -82,7 +82,7 @@ const LOOPS = {
       }
     },
   },
-  taage: {
+  fog: {
     gain: 0.1,
     type: 'lowpass',
     freq: [500, 500],
@@ -100,7 +100,7 @@ const LOOPS = {
       }
     },
   },
-  havn: {
+  harbour: {
     gain: 0.1,
     type: 'lowpass',
     freq: [900, 1600],
@@ -113,7 +113,7 @@ const LOOPS = {
         blip(data, rate, { at, length: 0.3, from: 140, to: 190, level: 0.18 });
     },
   },
-  sjask: {
+  slosh: {
     gain: 0.1,
     type: 'lowpass',
     freq: [600, 1900],

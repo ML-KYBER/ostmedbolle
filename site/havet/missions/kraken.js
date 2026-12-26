@@ -14,7 +14,7 @@ export default (voyage, desk) => {
   const home = places.get('storm');
   const gift = createGift({ voyage, beast });
   const count = { scares: 0, touches: 0, misses: 0 };
-  let phase = 'ankomst';
+  let phase = 'arrive';
   let age = 0;
   let armRest = 1.2;
   let gust = 0;
@@ -54,29 +54,29 @@ export default (voyage, desk) => {
   const scare = () => {
     count.scares += 1;
     hud.pulse('horn', false);
-    sound.play('forskraek');
-    beast.show(null, 1, 'forskraekket');
+    sound.play('startle');
+    beast.show(null, 1, 'startled');
     tentacles.drop(0.2);
     radio.say(KRAKEN.hits[count.scares - 1], { urgent: true });
     for (let i = 0; i < 3; i++)
       ocean.rings.add(head.x, head.z, { size: 6 + i * 4, life: 1 + i * 0.4 });
     desk.progress();
     desk.task(TASK.storm(count.scares));
-    go(count.scares >= SCARES ? 'graad' : 'forskraekket');
+    go(count.scares >= SCARES ? 'cry' : 'startled');
   };
 
   const steps = {
-    ankomst() {
-      if (age > 0.6) beast.show(spotAhead(), 1, 'vred');
+    arrive() {
+      if (age > 0.6) beast.show(spotAhead(), 1, 'angry');
       if (age > 0.7 && ripple <= 0) {
         ripple = 9;
         sound.play('kraken');
         ocean.rings.add(head.x, head.z, { size: 9, life: 1.6 });
       }
-      if (age > 4.6) go('arme');
+      if (age > 4.6) go('lash');
     },
-    arme(dt) {
-      beast.show(null, 0.36, 'vred');
+    lash(dt) {
+      beast.show(null, 0.36, 'angry');
       beast.drift(spotAhead(27), 4.5, dt);
       armRest -= dt;
       if (armRest <= 0 && distance(at, home) < 86) {
@@ -85,12 +85,12 @@ export default (voyage, desk) => {
       }
       if (age > 9.5 - count.scares && distance(at, head) < REACH - 8) {
         tentacles.drop(0.35);
-        beast.show(null, 1, 'vred');
-        sound.play('aande');
-        go('aande');
+        beast.show(null, 1, 'angry');
+        sound.play('breath');
+        go('breathe');
       }
     },
-    aande(dt) {
+    breathe(dt) {
       ripple -= dt;
       if (ripple <= 0) {
         ripple = 0.42;
@@ -105,26 +105,26 @@ export default (voyage, desk) => {
       gust = 1.5;
       sound.play('kraken');
       if (count.misses % 2 === 0) desk.fail();
-      go('puster');
+      go('blow');
     },
-    puster() {
-      if (age > 1.8) go('arme');
+    blow() {
+      if (age > 1.8) go('lash');
     },
-    forskraekket() {
-      if (age > 1.1) beast.show(null, 0.36, 'vred');
-      if (age > 2.6) go('arme');
+    startled() {
+      if (age > 1.1) beast.show(null, 0.36, 'angry');
+      if (age > 2.6) go('lash');
     },
-    graad() {
-      beast.show(null, 1, age < 1.2 ? 'forskraekket' : 'trist');
+    cry() {
+      beast.show(null, 1, age < 1.2 ? 'startled' : 'sad');
       home.live.calm = Math.min(0.55, age * 0.16);
       if (age > 1.5) desk.task(KRAKEN.give, { x: head.x, z: head.z, how: KRAKEN.give });
     },
-    gave(dt) {
+    accept(dt) {
       if (!gift.update(dt)) return;
-      phase = 'slut';
+      phase = 'over';
       desk.win({ perfect: count.touches === 0 });
     },
-    slut() {},
+    over() {},
   };
 
   const blow = dt => {
@@ -141,23 +141,23 @@ export default (voyage, desk) => {
 
   const give = () => {
     gift.give();
-    go('gave');
+    go('accept');
   };
 
   return {
     spotNow: () => ({ x: head.x, z: head.z, phase, scares: count.scares, touches: count.touches }),
     help: {
       picture() {
-        if (phase === 'arme') age += 4;
+        if (phase === 'lash') age += 4;
       },
-      line: () => radio.say(phase === 'graad' ? KRAKEN.give : KRAKEN.how),
+      line: () => radio.say(phase === 'cry' ? KRAKEN.give : KRAKEN.how),
     },
     prompt() {
-      if (phase !== 'graad' || age < 1.6 || distance(at, head) > 20) return null;
+      if (phase !== 'cry' || age < 1.6 || distance(at, head) > 20) return null;
       return { choices: [{ id: 'giv', label: KRAKEN.give }], action: give };
     },
     horn() {
-      if (phase !== 'aande' || distance(at, head) > REACH) return false;
+      if (phase !== 'breathe' || distance(at, head) > REACH) return false;
       scare();
       return true;
     },
@@ -165,8 +165,8 @@ export default (voyage, desk) => {
       count.scares = SCARES;
       count.touches = Math.max(1, count.touches);
       tentacles.drop(0.3);
-      beast.show(head.rise > 0.1 ? null : spotAhead(17), 1, 'trist');
-      go('graad');
+      beast.show(head.rise > 0.1 ? null : spotAhead(17), 1, 'sad');
+      go('cry');
     },
     update(dt) {
       age += dt;
@@ -179,7 +179,7 @@ export default (voyage, desk) => {
       gift.remove();
       beast.hide();
       beast.busy = false;
-      if (phase !== 'slut') home.live.calm = 0;
+      if (phase !== 'over') home.live.calm = 0;
     },
   };
 };

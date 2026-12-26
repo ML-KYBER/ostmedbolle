@@ -17,14 +17,14 @@ export const createControls = voyage => {
   const horn = () => {
     used.horn = true;
     hud.pulse('horn', false);
-    sound.play(owns('horn') ? 'horn-dyb' : 'horn');
+    sound.play(owns('horn') ? 'horn-deep' : 'horn');
     const loud = owns('horn') ? 1.5 : 1;
     ocean.rings.add(at.x, at.z, { size: 7 * loud, start: 1.4, life: 1, single: true });
     ocean.rings.add(at.x, at.z, { size: 14 * loud, start: 1.4, life: 1.7, single: true });
     if (voyage.missions.horn()) return;
     voyage.wildlife.horn(owns('horn'));
     voyage.traffic.hail(at);
-    if (gull.mode === 'sid') gull.follow();
+    if (gull.mode === 'sit') gull.follow();
   };
 
   const look = () => {

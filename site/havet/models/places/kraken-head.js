@@ -2,9 +2,9 @@ import { THREE } from '../kit.js';
 import { EYE, brow, drop, face, lid, mouths, pupil } from './kraken-face.js';
 
 const MOODS = {
-  vred: { tilt: 0.62, lift: -0.42, lid: 0.5, pupil: 0.56, tremble: 0.02, mouth: 0 },
-  forskraekket: { tilt: -0.3, lift: 0.5, lid: 0, pupil: 0.55, tremble: 0.07, mouth: 1 },
-  trist: { tilt: -0.5, lift: 0.12, lid: 0.3, pupil: 1.18, tremble: 0.015, mouth: 2 },
+  angry: { tilt: 0.62, lift: -0.42, lid: 0.5, pupil: 0.56, tremble: 0.02, mouth: 0 },
+  startled: { tilt: -0.3, lift: 0.5, lid: 0, pupil: 0.55, tremble: 0.07, mouth: 1 },
+  sad: { tilt: -0.5, lift: 0.12, lid: 0.3, pupil: 1.18, tremble: 0.015, mouth: 2 },
   glad: { tilt: -0.14, lift: 0.4, lid: 0.04, pupil: 1.22, tremble: 0, mouth: 3 },
 };
 
@@ -32,7 +32,7 @@ const poseBody = (body, now, goal, t) => {
   const breath = Math.sin(t * 1.5);
   body.position.x = now.tremble * Math.sin(t * 31);
   body.rotation.z = (glad ? 0.09 : 0.035) * Math.sin(t * (glad ? 3 : 0.9));
-  body.rotation.x = goal === MOODS.trist ? 0.07 : 0;
+  body.rotation.x = goal === MOODS.sad ? 0.07 : 0;
   body.scale.set(1 + 0.012 * breath, 1 - 0.014 * breath, 1 + 0.012 * breath);
 };
 
@@ -66,7 +66,7 @@ export const buildHead = () => {
     body.add(eye.hinge, eye.arch, eye.tear);
     return eye;
   });
-  const now = { ...MOODS.vred };
+  const now = { ...MOODS.angry };
   const glance = { blink: 0, gaze: 0, aside: 0 };
   body.add(face(), ...looks);
   for (const mouth of looks) {
@@ -75,14 +75,14 @@ export const buildHead = () => {
   }
   group.add(body);
   let up = 0;
-  let goal = MOODS.vred;
+  let goal = MOODS.angry;
   let fresh = true;
 
   return {
     group,
-    set(rise, mood = 'vred') {
+    set(rise, mood = 'angry') {
       up = rise;
-      goal = MOODS[mood] || MOODS.vred;
+      goal = MOODS[mood] || MOODS.angry;
     },
     update(t, dt) {
       group.visible = up > 0.005;
@@ -91,12 +91,12 @@ export const buildHead = () => {
         return;
       }
       const ease = fresh ? 1 : Math.min(1, (dt || 0.016) * 7);
-      const sad = goal === MOODS.trist;
+      const sad = goal === MOODS.sad;
       fresh = false;
       easeMood(now, goal, ease);
       group.position.y = -6.4 * (1 - up) + 0.1 * Math.sin(t * 1.5) * up;
       poseBody(body, now, goal, t);
-      glance.blink = t % 4.3 < 0.13 && goal !== MOODS.forskraekket ? 1 : 0;
+      glance.blink = t % 4.3 < 0.13 && goal !== MOODS.startled ? 1 : 0;
       glance.gaze = sad ? -0.2 : 0.02;
       glance.aside = 0.12 * Math.sin(t * 0.7);
       for (let i = 0; i < 2; i++) {

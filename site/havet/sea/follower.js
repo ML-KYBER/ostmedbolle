@@ -27,7 +27,7 @@ export const createFollower = ({ ocean, sound }) => {
         rest = 70 + Math.random() * 50;
         age = STAY;
         side = Math.random() < 0.5 ? -1 : 1;
-        sound.play('plask', { size: 0.2 });
+        sound.play('splash', { size: 0.2 });
       }
       age -= dt;
       up += ((age > 0 ? 1 : 0) - up) * ease(dt, 0.4);
@@ -40,7 +40,7 @@ export const createFollower = ({ ocean, sound }) => {
       seal.heading = Math.atan2(-(boat.x - seal.x), -(boat.z - seal.z));
       seal.away = distance(seal, boat);
       seal.shown = up > 0.02;
-      seal.model.pose('kig', 1);
+      seal.model.pose('look', 1);
       if (Math.random() < dt * 1.6) ocean.rings.add(seal.x, seal.z, { size: 1.3, single: true });
       seal.place(dt, time);
     },

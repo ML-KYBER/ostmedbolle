@@ -39,7 +39,7 @@ export const makePostcard = async hat => {
   for (const parts of [[{ sheet: 'ting', id: 'postkort', at: VIEW }], heroParts(hat)]) {
     try {
       context.drawImage(await drawingImage(parts, VIEW, 2), x, y, width, height);
-    } catch (error) {}
+    } catch {}
   }
   context.strokeStyle = INK;
   context.lineWidth = 8;

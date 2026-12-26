@@ -146,7 +146,7 @@ export const createLight = (stage, onDone) => {
       state.time += dt;
       if (fleet.left()) light += dt;
       fleet.step(dt, hit, found);
-      if (fleet.ships.every(ship => ship.state === 'hjemme')) close(dt);
+      if (fleet.ships.every(ship => ship.state === 'home')) close(dt);
       else {
         steer(dt);
         help(dt);

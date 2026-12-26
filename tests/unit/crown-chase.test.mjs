@@ -170,7 +170,7 @@ for (const [name, street] of Object.entries(STREETS)) {
   const full = play('jump', street, {
     skill: SKILL.sharp,
     watch: state => {
-      for (const event of state.events.splice(0)) if (event === 'stjerne') stars.push(state.t);
+      for (const event of state.events.splice(0)) if (event === 'star') stars.push(state.t);
       most = Math.max(most, state.cars.length);
       inside &&= state.cars.every(car => car.x < street.high + street.unit * 3.2);
     },

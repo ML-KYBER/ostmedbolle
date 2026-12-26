@@ -112,9 +112,9 @@ export const createView = (stage, state, ships, seen) => {
 
   const fleet = (ctx, lit, behind) => {
     for (const boat of ships) {
-      if (boat.state === 'venter') continue;
-      if ((boat.kind === 1 && boat.state === 'væk') !== behind) continue;
-      const home = boat.state !== 'væk';
+      if (boat.state === 'waiting') continue;
+      if ((boat.kind === 1 && boat.state === 'lost') !== behind) continue;
+      const home = boat.state !== 'lost';
       const alpha = lit || home ? 1 : Math.max(0.16, state.clear);
       const bob = Math.sin(state.time * 1.7 + boat.kind) * 0.04;
       const hop = boat.joy > 0 ? Math.abs(Math.sin(boat.joy * 9)) * 14 : 0;
@@ -194,7 +194,7 @@ export const createView = (stage, state, ships, seen) => {
 
   const rings = ctx => {
     for (const boat of ships) {
-      if (boat.state !== 'væk' || boat.ring < 0.02) continue;
+      if (boat.state !== 'lost' || boat.ring < 0.02) continue;
       const { sx, sy } = spot(boat.x, boat.y - 40);
       const r = Math.max(40, 78 * zoom);
       ctx.beginPath();

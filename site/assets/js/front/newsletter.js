@@ -74,7 +74,7 @@ const cameBack = () => {
   try {
     const from = new URL(document.referrer);
     return from.origin === location.origin && from.pathname !== '/';
-  } catch (e) {
+  } catch {
     return false;
   }
 };

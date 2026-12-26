@@ -39,7 +39,7 @@ const createBumps = ({ radio, sound }) => {
   let bumps = 0;
   let knocks = 0;
   return ashore => {
-    sound.play('stoed');
+    sound.play('bump');
     if (radio.talking) return;
     if (ashore) radio.say(RADIO.bump[bumps++ % RADIO.bump.length]);
     else radio.say(RADIO.knock[knocks++ % RADIO.knock.length]);

@@ -57,19 +57,19 @@ const NECK = {
     }
   },
   bend: {
-    svoem: [
+    swim: [
       [0, -1.35],
       [0.35, -0.8],
       [0.6, -0.05],
       [1, 0.12],
     ],
-    sid: [
+    sit: [
       [0, -1.1],
       [0.35, -0.6],
       [0.6, 0.15],
       [1, 0.25],
     ],
-    flyv: [
+    fly: [
       [0, 0],
       [1, 0.05],
     ],
@@ -120,6 +120,6 @@ export const edderfugl = () =>
     wing: WING,
     fold: FOLD,
     feet: { foot: '#b9a14a', height: 0.12, wide: 0.09, lift: 0.14, size: 0.9 },
-    pitch: { sid: 0.15 },
+    pitch: { sit: 0.15 },
     beat: { speed: 15, inner: 0.55, outer: 0.5 },
   });

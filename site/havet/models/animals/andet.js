@@ -85,7 +85,7 @@ const buildPig = () => {
 };
 
 export const andet = () => {
-  const { weights, pose } = createPoses(['svoem', 'spring', 'dyk']);
+  const { weights, pose } = createPoses(['swim', 'leap', 'dive']);
   const group = new THREE.Group();
   const ring = buildRing();
   const pig = buildPig();
@@ -93,12 +93,12 @@ export const andet = () => {
   const update = t => {
     ring.rotation.set(0.05 * Math.sin(t * 1.5), 0, 0.05 * Math.cos(t * 1.2));
     pig.rotation.set(
-      0.1 + 0.03 * Math.sin(t * 1.5 + 0.6) + 0.35 * weights.spring - 0.3 * weights.dyk,
-      0.16 * Math.sin(t * 0.55) * weights.svoem,
+      0.1 + 0.03 * Math.sin(t * 1.5 + 0.6) + 0.35 * weights.leap - 0.3 * weights.dive,
+      0.16 * Math.sin(t * 0.55) * weights.swim,
       0.04 * Math.cos(t * 1.2 + 0.5),
     );
-    pig.position.y = 0.015 * Math.sin(t * 3) + 0.16 * weights.spring - 0.14 * weights.dyk;
-    ring.position.y = 0.05 * weights.spring - 0.04 * weights.dyk;
+    pig.position.y = 0.015 * Math.sin(t * 3) + 0.16 * weights.leap - 0.14 * weights.dive;
+    ring.position.y = 0.05 * weights.leap - 0.04 * weights.dive;
   };
   update(0);
   return { group, length: 1.16, pose, update, parts: { body: pig, ring } };

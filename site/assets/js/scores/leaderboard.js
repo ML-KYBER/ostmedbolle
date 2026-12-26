@@ -159,7 +159,7 @@ function submitScore() {
   let key;
   try {
     key = known || makeKey();
-  } catch (err) {
+  } catch {
     return showSaved(NOT_SAVED);
   }
   saveButton.disabled = true;

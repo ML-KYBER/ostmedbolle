@@ -56,7 +56,7 @@ export default (voyage, desk) => {
     bubbles = 0;
     shown = 3.4;
     hud.setPull(0, 0);
-    sound.play(found === spots.length ? 'kiste' : 'sted');
+    sound.play(found === spots.length ? 'chest' : 'place');
     ocean.rings.add(rope.position.x, rope.position.z, { size: 4 });
     radio.say(line, { urgent: true });
     voyage.crew.cheer(1.2);
@@ -69,7 +69,7 @@ export default (voyage, desk) => {
     strain = 0.2;
     pulled = Math.max(0, pulled - 0.4);
     holding = false;
-    sound.play('plask', { size: 0.4 });
+    sound.play('splash', { size: 0.4 });
     radio.say(WRECK.slipped[(misses - 1) % WRECK.slipped.length], { urgent: true });
     desk.fail();
   };
@@ -93,7 +93,7 @@ export default (voyage, desk) => {
     creak -= dt;
     if (holding && creak <= 0) {
       creak = 0.5 - strain * 0.2;
-      sound.play('hal');
+      sound.play('haul');
     }
     hud.setPull(pulled, clamp(strain, 0, 1));
     if (strain >= 1) slip();
@@ -121,11 +121,11 @@ export default (voyage, desk) => {
     if (cry <= 0) {
       const heat = clamp(1 - (far - OVER) / 46, 0, 1);
       cry = 2.7 - heat * 2.15;
-      sound.play('maage-skrig', { heat });
+      sound.play('gull-cry', { heat });
       word = wordFor(far, heat);
     }
     if (far < OVER + 2) gull.circle({ ...spot(), radius: 3, height: 4.2 });
-    else if (gull.mode !== 'foelg') gull.follow();
+    else if (gull.mode !== 'follow') gull.follow();
   };
 
   const bubble = dt => {
@@ -173,8 +173,8 @@ export default (voyage, desk) => {
         rope.add(load);
         rope.visible = true;
         shown = 0;
-        sound.play('reb');
-        sound.play('plask', { size: 0.3 });
+        sound.play('rope');
+        sound.play('splash', { size: 0.3 });
       }
       holding = true;
       return true;

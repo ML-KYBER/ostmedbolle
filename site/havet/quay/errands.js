@@ -13,7 +13,7 @@ export const createErrands = quay => {
   const sailOut = () => {
     actors.aboard(true);
     root.classList.add('sejler');
-    play('sejl');
+    play('sail');
     setTimeout(
       () => {
         if (!state.casting || !state.active) return;
@@ -41,7 +41,7 @@ export const createErrands = quay => {
     }
     const from = { x: hero.x, up: hero.up };
     hero.facing = 1;
-    play('plask', { size: 0.2 });
+    play('splash', { size: 0.2 });
     flight.start({ from, to: SEATED, seconds: BOARD, arc: 120, then: sailOut });
   };
 
@@ -62,11 +62,11 @@ export const createErrands = quay => {
 
   const visits = {
     by() {
-      play('papir');
+      play('paper');
       quay.onLeave();
     },
     tavle() {
-      play('papir');
+      play('paper');
       quay.onOpen('tavle');
     },
     baadhus() {
@@ -75,7 +75,7 @@ export const createErrands = quay => {
         captain.remark(QUAY.shut);
         return;
       }
-      play('papir');
+      play('paper');
       quay.onOpen('butik');
     },
     kaptajn() {

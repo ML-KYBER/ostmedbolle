@@ -102,7 +102,7 @@ export const createMissions = voyage => {
       coach = createCoach(live.help);
       voyage.pilot.stop();
       return true;
-    } catch (error) {
+    } catch {
       return false;
     } finally {
       loading = false;

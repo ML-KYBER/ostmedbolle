@@ -45,7 +45,7 @@ export async function fetchPlace(id, signal) {
     });
     if (!response.ok) return null;
     return readPlace(await response.json());
-  } catch (error) {
+  } catch {
     return null;
   }
 }

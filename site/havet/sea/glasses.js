@@ -77,7 +77,7 @@ export const createGlasses = ({ ocean, steering, hud, sound, animals, onLogged }
     if (first) view.glass.pitch = first.pitch;
     steering.setLooking(true);
     hud.setGlasses(true);
-    sound.play('papir');
+    sound.play('paper');
   };
 
   const close = () => {

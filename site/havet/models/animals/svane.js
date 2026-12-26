@@ -46,7 +46,7 @@ const NECK = {
       model.add(cone(0.02, 0.07, 5), INK, { at: [side * 0.05, 0.02, -0.98], line: 0 });
   },
   bend: {
-    svoem: [
+    swim: [
       [0, -1.0],
       [0.12, -2.0],
       [0.35, -1.75],
@@ -55,7 +55,7 @@ const NECK = {
       [0.82, 0.32],
       [1, 0.36],
     ],
-    sid: [
+    sit: [
       [0, -1.1],
       [0.14, -1.95],
       [0.4, -1.5],
@@ -64,7 +64,7 @@ const NECK = {
       [0.84, 0.4],
       [1, 0.4],
     ],
-    flyv: [
+    fly: [
       [0, -0.1],
       [0.6, 0],
       [1, 0.06],
@@ -118,6 +118,6 @@ export const svane = () =>
     wing: WING,
     fold: FOLD,
     feet: { foot: '#3a3140', height: 0.22, wide: 0.13, lift: 0.22, size: 1.2 },
-    pitch: { sid: 0.1 },
+    pitch: { sit: 0.1 },
     beat: { speed: 6.5, inner: 0.5, outer: 0.45 },
   });

@@ -5,12 +5,12 @@ import { buildFeet, buildFolded, buildNeck, buildTorso, buildWings } from './bir
 import { createPoses } from './poses.js';
 
 const neckAngleOf = (bends, reach, weights, flight) => {
-  const calm = Object.keys(bends).filter(name => name !== 'flyv');
+  const calm = Object.keys(bends).filter(name => name !== 'fly');
   return z => {
     const share = z / reach;
-    let turn = weights.flyv * interpolate(bends.flyv, share);
+    let turn = weights.fly * interpolate(bends.fly, share);
     for (const name of calm) turn += (weights[name] ?? 0) * interpolate(bends[name], share);
-    return turn + 0.05 * Math.sin(flight.time * 1.1 + share) * share * (1 - weights.flyv);
+    return turn + 0.05 * Math.sin(flight.time * 1.1 + share) * share * (1 - weights.fly);
   };
 };
 
@@ -22,14 +22,14 @@ const wingBeatOf = ({ wing, beat, span }, weights, flight) => {
     const first = dihedral + inner * power * Math.sin(flight.time * speed);
     const second = first * 0.55 + outer * power * Math.sin(flight.time * speed - 1.15) - 0.06;
     const dry = 0.16 - 0.75 * joint + 0.03 * Math.sin(flight.time * 9);
-    const drying = weights.toer ?? 0;
+    const drying = weights.dry ?? 0;
     return (first + (second - first) * joint) * (1 - drying) + dry * drying;
   };
   const drift = x => {
     const joint = smoothstep(wing.wrist, span, x);
     return (
       (1 - flight.open) * (x - wing.root) * 0.9 +
-      0.05 * joint * Math.cos(flight.time * speed) * weights.flyv
+      0.05 * joint * Math.cos(flight.time * speed) * weights.fly
     );
   };
   return { angle, drift };
@@ -38,7 +38,7 @@ const wingBeatOf = ({ wing, beat, span }, weights, flight) => {
 export const createBird = spec => {
   const {
     length,
-    poses = ['svoem', 'flyv', 'sid'],
+    poses = ['swim', 'fly', 'sit'],
     torso,
     neck,
     wing,
@@ -65,14 +65,14 @@ export const createBird = spec => {
 
   const update = t => {
     flight.time = t;
-    const drying = weights.toer ?? 0;
-    const sit = (weights.sid ?? 0) + drying;
-    const afloat = weights.svoem ?? 0;
-    const air = weights.flyv;
+    const drying = weights.dry ?? 0;
+    const sit = (weights.sit ?? 0) + drying;
+    const afloat = weights.swim ?? 0;
+    const air = weights.fly;
     const lean =
-      (pitch.sid ?? 0) * (weights.sid ?? 0) +
-      (pitch.toer ?? 0) * drying +
-      (pitch.svoem ?? 0) * afloat;
+      (pitch.sit ?? 0) * (weights.sit ?? 0) +
+      (pitch.dry ?? 0) * drying +
+      (pitch.swim ?? 0) * afloat;
     flight.open = Math.min(1, air + drying);
     inner.rotation.x = lean + 0.05 * afloat * Math.sin(t * 1.7);
     inner.position.y =

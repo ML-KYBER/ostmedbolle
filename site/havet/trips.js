@@ -83,7 +83,7 @@ export const createTrips = app => {
     const slow = setTimeout(() => (waiting.hidden = false), 260);
     try {
       await load();
-    } catch (error) {
+    } catch {
       outage.hidden = false;
       return;
     } finally {

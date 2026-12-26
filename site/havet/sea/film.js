@@ -113,15 +113,15 @@ export const createFilm = ({ voyage, host, sound, still }) => {
     if (live.said === 0 && age > plan.hello) {
       live.said = 1;
       sound.play('horn');
-      sound.play('tale', { who: 'kaptajn' });
+      sound.play('talk', { who: 'kaptajn' });
     }
     if (live.said < 2 && age > plan.pace[0]) {
       live.said = 2;
-      sound.play('sejl');
+      sound.play('sail');
     }
     if (live.said < 3 && title && age > 4.2) {
       live.said = 3;
-      sound.play('sted-klar');
+      sound.play('place-done');
     }
   };
 

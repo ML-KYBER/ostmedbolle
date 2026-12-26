@@ -26,15 +26,15 @@ export const createShips = stage => {
     y: 0,
     vx: 1,
     ring: 0,
-    state: kind ? 'venter' : 'væk',
+    state: kind ? 'waiting' : 'lost',
     toot: 9,
     joy: 0,
     clock: 0,
   }));
   let wait = 1.2;
 
-  const lost = () => ships.filter(ship => ship.state === 'væk');
-  const left = () => ships.filter(ship => ship.state === 'væk' || ship.state === 'venter').length;
+  const lost = () => ships.filter(ship => ship.state === 'lost');
+  const left = () => ships.filter(ship => ship.state === 'lost' || ship.state === 'waiting').length;
 
   const toot = ship => {
     ship.toot = 0;
@@ -42,8 +42,8 @@ export const createShips = stage => {
   };
 
   const callOut = () => {
-    const ship = lost()[0] ?? ships.find(({ state }) => state === 'venter');
-    if (ship.state === 'venter') Object.assign(ship, { state: 'væk', loud: 2 });
+    const ship = lost()[0] ?? ships.find(({ state }) => state === 'waiting');
+    if (ship.state === 'waiting') Object.assign(ship, { state: 'lost', loud: 2 });
     wait = 4.2;
     toot(ship);
   };
@@ -51,11 +51,11 @@ export const createShips = stage => {
   const drift = (ship, dt, hit, onFound) => {
     ship.clock += dt * (stage.still ? 0.7 : 1);
     [ship.x, ship.y] = ship.course(ship.clock);
-    const seen = ship.state === 'væk' && hit(ship);
+    const seen = ship.state === 'lost' && hit(ship);
     ship.seen = near(ship.seen ?? 0, seen ? 1 : 0, 9, dt);
     ship.ring = clamp(ship.ring + (seen ? dt / fill : -dt * 0.16));
     if (ship.ring < 1) return;
-    ship.state = 'hjem';
+    ship.state = 'homeward';
     ship.joy = 1.4;
     ship.toot = 0;
     wait = 1.6;
@@ -67,7 +67,7 @@ export const createShips = stage => {
     const far = Math.hypot(x - ship.x, y - ship.y);
     const move = Math.min(far, SAIL * dt * clamp(far / 90, 0.25, 1));
     if (far < 4) {
-      ship.state = 'hjemme';
+      ship.state = 'home';
       return;
     }
     ship.x += ((x - ship.x) / far) * move;
@@ -86,8 +86,8 @@ export const createShips = stage => {
         ship.toot += dt;
         ship.joy = Math.max(0, ship.joy - dt);
         const before = ship.x;
-        if (ship.state === 'væk' || ship.state === 'venter') drift(ship, dt, hit, onFound);
-        else if (ship.state === 'hjem' && ship.joy < 0.5) sailHome(ship, dt);
+        if (ship.state === 'lost' || ship.state === 'waiting') drift(ship, dt, hit, onFound);
+        else if (ship.state === 'homeward' && ship.joy < 0.5) sailHome(ship, dt);
         if (Math.abs(ship.x - before) > 0.01)
           ship.vx = near(ship.vx, Math.sign(ship.x - before), 6, dt);
       }

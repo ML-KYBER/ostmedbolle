@@ -13,8 +13,8 @@ const createHelm = voyage => {
   const followWheel = () => {
     const wheel = drift.wheel();
     const away = wheel ? distance(wheel, at) : Infinity;
-    if (gull.mode === 'foelg' && away < 130 && away > 20) gull.circle(wheel);
-    else if (gull.mode === 'kreds' && away > 160) gull.follow();
+    if (gull.mode === 'follow' && away < 130 && away > 20) gull.circle(wheel);
+    else if (gull.mode === 'circle' && away > 160) gull.follow();
   };
 
   const showWay = (current, target, way) => {
@@ -82,8 +82,8 @@ export const createFrame = voyage => {
   };
 
   const hum = () => {
-    sound.loop('vand', Math.min(1, 0.12 + at.pace * 0.7));
-    sound.loop('havn', Math.max(0, 1 - distance(at, places.get('havn')) / 90) * 0.6);
+    sound.loop('water', Math.min(1, 0.12 + at.pace * 0.7));
+    sound.loop('harbour', Math.max(0, 1 - distance(at, places.get('havn')) / 90) * 0.6);
   };
 
   return dt => {

@@ -3,14 +3,14 @@ import { ease } from './easing.js';
 import { angleTo } from './motion.js';
 
 const MAST = { back: 0.55, up: 3.52 };
-const PACE = { dyk: 17, sid: 12 };
+const PACE = { dive: 17, sit: 12 };
 const PLAIN_PACE = 11.5;
 
 export const createGull = ({ ocean, sound }) => {
   const bird = buildAnimal('maage');
   const at = { x: 0, y: 8, z: 0, heading: 0, bank: 0 };
   const want = { x: 0, y: 8, z: 0 };
-  let mode = 'foelg';
+  let mode = 'follow';
   let target = null;
   let age = 0;
   let rest = 0;
@@ -37,20 +37,20 @@ export const createGull = ({ ocean, sound }) => {
   };
 
   const plans = {
-    foelg() {
+    follow() {
       const boat = ocean.at;
       const turn = boat.heading + 0.78 + Math.sin(phase * 0.23) * 0.38;
       const away = 9 + Math.sin(phase * 0.37) * 3.5;
       want.x = boat.x - Math.sin(turn) * away;
       want.z = boat.z - Math.cos(turn) * away;
       want.y = 6.4 + Math.sin(phase * 0.5) * 1.5;
-      if (age > 11 && boat.speed < 8.4) set('sid');
+      if (age > 11 && boat.speed < 8.4) set('sit');
     },
-    sid() {
+    sit() {
       Object.assign(want, mast());
-      if (age > 16 + (phase % 9)) set('foelg');
+      if (age > 16 + (phase % 9)) set('follow');
     },
-    vis() {
+    show() {
       const boat = ocean.at;
       const dx = target.x - boat.x;
       const dz = target.z - boat.z;
@@ -61,28 +61,28 @@ export const createGull = ({ ocean, sound }) => {
       want.y = 5.2 + Math.sin(age * 1.8) * 0.8;
       if (rest <= 0) {
         rest = 1.7;
-        sound.play('maage');
+        sound.play('gull');
       }
-      if (age > 12) set('foelg');
+      if (age > 12) set('follow');
     },
-    kreds() {
+    circle() {
       const turn = phase * 1.5;
       const wide = target.radius ?? 5;
       want.x = target.x + Math.cos(turn) * wide;
       want.z = target.z + Math.sin(turn) * wide;
       want.y = (target.height ?? 5) + Math.sin(phase * 1.1) * 0.7;
     },
-    dyk() {
+    dive() {
       want.x = target.x;
       want.y = target.y ?? 1;
       want.z = target.z;
       if (Math.hypot(at.x - want.x, at.y - want.y, at.z - want.z) < 1) {
         const then = target.then;
-        set('foelg');
+        set('follow');
         then?.();
       }
     },
-    bort() {
+    leave() {
       const turn = target.heading;
       want.x = at.x - Math.sin(turn) * 30;
       want.z = at.z - Math.cos(turn) * 30;
@@ -119,15 +119,15 @@ export const createGull = ({ ocean, sound }) => {
     get mode() {
       return mode;
     },
-    follow: () => set('foelg'),
-    perch: () => set('sid'),
-    show: spot => set('vis', spot),
+    follow: () => set('follow'),
+    perch: () => set('sit'),
+    show: spot => set('show', spot),
     circle(spot) {
-      if (mode === 'kreds' && target === spot) return;
-      set('kreds', spot);
+      if (mode === 'circle' && target === spot) return;
+      set('circle', spot);
     },
-    dive: (spot, then) => set('dyk', { ...spot, then }),
-    leave: heading => set('bort', { heading }),
+    dive: (spot, then) => set('dive', { ...spot, then }),
+    leave: heading => set('leave', { heading }),
     jumpTo(x, y, z) {
       Object.assign(at, { x, y, z });
     },
@@ -136,11 +136,11 @@ export const createGull = ({ ocean, sound }) => {
       phase += dt;
       rest -= dt;
       plans[mode]();
-      if (mode === 'sid' && Math.hypot(want.x - at.x, want.z - at.z) < 0.5) settle(dt);
+      if (mode === 'sit' && Math.hypot(want.x - at.x, want.z - at.z) < 0.5) settle(dt);
       else fly(dt);
       bird.group.position.set(at.x, at.y, at.z);
       bird.group.rotation.set(0, at.heading, at.bank, 'YXZ');
-      bird.pose(sit > 0.5 ? 'sid' : 'flyv', sit > 0.5 ? sit : 1);
+      bird.pose(sit > 0.5 ? 'sit' : 'fly', sit > 0.5 ? sit : 1);
       bird.update(time, dt);
     },
   };

@@ -132,11 +132,11 @@ export function startStreetGame() {
   const undo = [];
   try {
     build(section, undo);
-  } catch (error) {
+  } catch {
     for (const step of undo.reverse()) {
       try {
         step();
-      } catch (problem) {}
+      } catch {}
     }
     started = false;
   }

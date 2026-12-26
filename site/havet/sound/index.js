@@ -27,7 +27,7 @@ export const createSeaSound = () => {
     if (!context) {
       try {
         context = new AudioContextClass();
-      } catch (error) {
+      } catch {
         return;
       }
       bank = createBank(context);

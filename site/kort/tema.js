@@ -5,7 +5,7 @@ function followTheme() {
   let dark = false;
   try {
     dark = localStorage.getItem('bmo-mode') === 'dark';
-  } catch (e) {}
+  } catch {}
   document.documentElement.classList.toggle('dark', dark);
   if (themeMeta) themeMeta.content = dark ? '#141B2F' : lightColor;
 }
@@ -57,6 +57,6 @@ addEventListener('pagereveal', function (e) {
   let left = 0;
   try {
     left = Number(sessionStorage.getItem('bmo-historie')) || 0;
-  } catch (err) {}
+  } catch {}
   if (Date.now() - left <= 15000) e.viewTransition.types.add('ark');
 });

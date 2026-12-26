@@ -60,7 +60,7 @@ export default (voyage, desk) => {
     const way = goal();
     light.shine(way);
     const near = 1 - Math.min(1, distance(rock, at) / 80);
-    sound.play('svar', { near });
+    sound.play('answer', { near });
     const far = distance(way, at) || 1;
     for (let i = 0; i < 3; i++)
       ocean.rings.add(
@@ -74,10 +74,10 @@ export default (voyage, desk) => {
   };
 
   const open = () => {
-    scene = { step: 'ind', age: 0 };
+    scene = { step: 'approach', age: 0 };
     voyage.scene(true);
     desk.progress();
-    sound.play('sekseren');
+    sound.play('the-six');
     const { x, z } = rock;
     const { dock } = rock;
     const out = { x: dock.x - x, z: dock.z - z };
@@ -93,7 +93,7 @@ export default (voyage, desk) => {
       pace: 1.4,
     });
     docking.to(dock, Math.max(2.5, distance(at, dock) / 5.5), () => {
-      scene = { step: 'klar', age: 0 };
+      scene = { step: 'ready', age: 0 };
       desk.task(TASK.fund);
       hud.setGoal(TASK.fund);
       hud.setNeedle(null, null);
@@ -104,34 +104,34 @@ export default (voyage, desk) => {
   const take = () => {
     hud.ask(null);
     crew.jump();
-    scene = { step: 'fund', age: 0 };
+    scene = { step: 'found', age: 0 };
     sound.play('six');
     hud.name(FOG.found, '', 0, { low: true });
   };
 
   const snatch = () => {
-    scene = { step: 'dyk', age: 0 };
+    scene = { step: 'dive', age: 0 };
     const spot = { x: rock.x, y: rest.y + 1.3, z: rock.z };
     gull.dive(spot, () => {
-      scene = { step: 'vaek', age: 0 };
-      sound.play('tyv');
+      scene = { step: 'away', age: 0 };
+      sound.play('thief');
       radio.say(FOG.gone, { urgent: true });
       gull.leave(at.heading + 2.4);
     });
   };
 
   const steps = {
-    ind() {},
-    klar() {},
-    fund() {
+    approach() {},
+    ready() {},
+    found() {
       const share = Math.min(1, scene.age / 1.4);
       bun.position.y = rest.y + 1.3 * share * (2 - share);
       if (scene.age > 2.9) snatch();
     },
-    dyk() {
+    dive() {
       if (scene.age > 6) gull.jumpTo(rock.x, rest.y + 2, rock.z);
     },
-    vaek() {
+    away() {
       bun.position.set(gull.at.x, gull.at.y - 1.15, gull.at.z);
       rock.model.group.worldToLocal(bun.position);
       bun.scale.setScalar(0.36);
@@ -151,7 +151,7 @@ export default (voyage, desk) => {
     const away = distance(goal(), at);
     if (next < stops.length && away < REACHED) {
       next += 1;
-      sound.play('klokke');
+      sound.play('bell');
       desk.progress();
       due = 1.1;
     } else if (next === stops.length && away < OPENS) open();

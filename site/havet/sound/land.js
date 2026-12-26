@@ -10,29 +10,29 @@ const notes = (kit, out, freqs, { step, length, gain, type = 'triangle' }) =>
   });
 
 export const land = {
-  ost: (kit, out) => {
+  cheese: (kit, out) => {
     kit.tone(out, { length: 0.13, freq: [vary(520), 170], gain: 0.25 });
     notes(kit, out, [vary(988, 0.02)], { step: 0, length: 0.22, gain: 0.09 });
     return 0.23;
   },
-  sted: (kit, out) => {
+  place: (kit, out) => {
     notes(kit, out, [523, 784], { step: 0.13, length: 0.4, gain: 0.18, type: 'sine' });
     return 0.53;
   },
-  'sted-klar': (kit, out) => {
+  'place-done': (kit, out) => {
     notes(kit, out, [523, 659, 784, 1047], { step: 0.11, length: 0.42, gain: 0.15 });
     return 0.75;
   },
-  koeb: (kit, out) => {
+  buy: (kit, out) => {
     kit.noise(out, { length: 0.04, freq: 2600, q: 3, gain: 0.16, attack: 0.004 });
     notes(kit, out, [1318, 1760], { step: 0.08, length: 0.35, gain: 0.12, type: 'sine' });
     return 0.43;
   },
-  seks: (kit, out) => {
+  'six-won': (kit, out) => {
     notes(kit, out, [880, 1320], { step: 0.1, length: 0.55, gain: 0.16 });
     return 0.65;
   },
-  kiste: (kit, out) => {
+  chest: (kit, out) => {
     kit.tone(out, {
       length: 0.55,
       type: 'sawtooth',

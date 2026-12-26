@@ -106,7 +106,7 @@ const clean = value => {
 const load = () => {
   try {
     return clean(storage.read(KEY));
-  } catch (error) {
+  } catch {
     return fresh();
   }
 };

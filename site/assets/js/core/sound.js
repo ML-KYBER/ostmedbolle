@@ -14,7 +14,7 @@ export const sound = (() => {
     try {
       context = new AudioContextClass();
       noiseBuffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
-    } catch (e) {
+    } catch {
       context?.close().catch(() => {});
       return;
     }
@@ -32,7 +32,7 @@ export const sound = (() => {
     let attempt;
     try {
       attempt = Promise.resolve(audioCtx.resume());
-    } catch (e) {
+    } catch {
       return Promise.resolve();
     }
     return attempt.catch(() => {});

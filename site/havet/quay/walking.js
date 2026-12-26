@@ -44,7 +44,6 @@ export const createWalking = ({ sound, onArrive }) => {
     jump() {
       if (hero.up > 0) return;
       hero.rise = JUMP;
-      sound('land');
     },
 
     update(dt, push) {

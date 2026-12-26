@@ -63,7 +63,7 @@ const buildArms = () => {
 };
 
 export const vandmand = () => {
-  const { weights, pose } = createPoses(['svoem', 'spring', 'dyk']);
+  const { weights, pose } = createPoses(['swim', 'leap', 'dive']);
   const group = new THREE.Group();
   const inner = new THREE.Group();
   const bell = buildBell();
@@ -76,9 +76,9 @@ export const vandmand = () => {
     const squeeze = 0.13 * beat;
     bell.scale.set(1 - squeeze, 1 + squeeze * 1.6, 1 - squeeze);
     arms.scale.set(1 - squeeze * 1.3, 1 + 0.25 * beat, 1 - squeeze * 1.3);
-    inner.position.y = -0.01 + 0.02 * beat - 0.22 * weights.dyk;
+    inner.position.y = -0.01 + 0.02 * beat - 0.22 * weights.dive;
     inner.rotation.set(
-      0.08 * Math.sin(t * 0.7) - 0.5 * weights.dyk + 0.4 * weights.spring,
+      0.08 * Math.sin(t * 0.7) - 0.5 * weights.dive + 0.4 * weights.leap,
       t * 0.12,
       0.08 * Math.cos(t * 0.6),
     );

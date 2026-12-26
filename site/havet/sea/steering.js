@@ -53,7 +53,7 @@ export const createSteering = ({ surface, thumb, onAction }) => {
     });
     try {
       surface.setPointerCapture(event.pointerId);
-    } catch (error) {}
+    } catch {}
     used = event.pointerType === 'mouse' ? 'mus' : 'finger';
   });
   surface.addEventListener('pointermove', event => {

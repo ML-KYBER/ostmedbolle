@@ -79,13 +79,13 @@ export const createFilmChart = (host, { sound, still }) => {
 
   let step = -1;
   const steps = [
-    [0, () => (roll.classList.add('aaben'), sound.play('papir'))],
+    [0, () => (roll.classList.add('aaben'), sound.play('paper'))],
     [0.7, () => ((words.textContent = FILM.chart), line.classList.add('vis'))],
     [
       0.75,
       () => {
         roll.classList.add('oeer');
-        sound.play('tale', { who: 'kaptajn' });
+        sound.play('talk', { who: 'kaptajn' });
       },
     ],
     [1.9, () => roll.classList.add('rute')],
@@ -94,10 +94,10 @@ export const createFilmChart = (host, { sound, still }) => {
       4.35,
       () => {
         words.textContent = FILM.shadow;
-        sound.play('tale', { who: 'kaptajn' });
+        sound.play('talk', { who: 'kaptajn' });
       },
     ],
-    [5.6, () => (roll.classList.remove('aaben'), sound.play('papir'))],
+    [5.6, () => (roll.classList.remove('aaben'), sound.play('paper'))],
     [5.9, () => line.classList.remove('vis')],
   ];
 

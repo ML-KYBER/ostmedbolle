@@ -65,7 +65,7 @@ export const createReward = ({ sound }) => {
       box.hidden = false;
       box.getBoundingClientRect();
       box.classList.add('vis');
-      sound.play(SIX[id] ? 'seks' : 'sted-klar');
+      sound.play(SIX[id] ? 'six-won' : 'place-done');
       timer = setTimeout(close, LONG);
       return new Promise(resolve => (settle = resolve));
     },

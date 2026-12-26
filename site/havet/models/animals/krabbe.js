@@ -133,7 +133,7 @@ const buildClaw = side => {
 };
 
 export const krabbe = () => {
-  const { weights, pose } = createPoses(['sid', 'gaa', 'vink']);
+  const { weights, pose } = createPoses(['sit', 'walk', 'wave']);
   const group = new THREE.Group();
   const inner = new THREE.Group();
   const shell = buildShell();
@@ -146,18 +146,18 @@ export const krabbe = () => {
   inner.add(shell, ...claws);
   group.add(inner, ...legs);
   const update = t => {
-    const pace = weights.gaa * Math.sin(t * 13);
-    legs[0].rotation.set(0, 0.12 * pace, 0.05 * weights.gaa * Math.cos(t * 13));
-    legs[1].rotation.set(0, -0.12 * pace, -0.05 * weights.gaa * Math.cos(t * 13));
-    inner.position.y = 0.012 * Math.sin(t * 1.8) + 0.03 * weights.vink + 0.015 * Math.abs(pace);
+    const pace = weights.walk * Math.sin(t * 13);
+    legs[0].rotation.set(0, 0.12 * pace, 0.05 * weights.walk * Math.cos(t * 13));
+    legs[1].rotation.set(0, -0.12 * pace, -0.05 * weights.walk * Math.cos(t * 13));
+    inner.position.y = 0.012 * Math.sin(t * 1.8) + 0.03 * weights.wave + 0.015 * Math.abs(pace);
     inner.rotation.z = 0.05 * pace;
     for (let i = 0; i < 2; i++) {
       const claw = claws[i];
       const side = i ? 1 : -1;
-      const wave = weights.vink * (i ? 0.25 * Math.sin(t * 7) : 0.08 * Math.sin(t * 3));
+      const wave = weights.wave * (i ? 0.25 * Math.sin(t * 7) : 0.08 * Math.sin(t * 3));
       claw.rotation.set(
-        0.15 + 0.85 * weights.vink,
-        -side * (0.25 - 0.1 * weights.vink),
+        0.15 + 0.85 * weights.wave,
+        -side * (0.25 - 0.1 * weights.wave),
         side * wave,
       );
     }

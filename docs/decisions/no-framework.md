@@ -4,7 +4,7 @@
 
 **Why.** Most pages are a finished document that comes alive in places. A framework would send its own code before the first bun, and would decide how the animations are structured, which is the part that needed the most freedom. Without a bundler, an error in production names the real file and line, and anybody can open the developer tools and read the site.
 
-HTTP/2 sends many small files over one connection, so the old reason for bundling is mostly gone. The front page starts with about 70 small modules; the rest are fetched when they are needed.
+HTTP/2 sends many small files over one connection, so the old reason for bundling is mostly gone. The front page starts with about 100 small modules; the rest are fetched when they are needed.
 
 Stylesheets are the exception. A page shows nothing until the last of them is there, and thirty small ones weigh more than one. So the release puts a page's own sheets after each other in one file, in the order the page names them (`tools/release/stylesheets.mjs`). A test holds the rules of every page up against the source.
 

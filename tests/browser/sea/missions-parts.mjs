@@ -87,8 +87,8 @@ const win = {
     const { run, sim } = tools;
     for (let i = 0; i < 8; i++) {
       const state = await run('v.missions.live?.spotNow() ?? null');
-      if (!state || state.phase === 'graad') break;
-      await sim(30, `v.missions.live?.spotNow().phase === 'aande'`);
+      if (!state || state.phase === 'cry') break;
+      await sim(30, `v.missions.live?.spotNow().phase === 'breathe'`);
       await sim(0.5);
       await run(`v.act('horn', { down: true })`);
       await sim(1.5);

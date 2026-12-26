@@ -91,7 +91,7 @@ export function setupWalkOut({ section, strip, walker, link, barrier, layer, wal
     try {
       if (far) await glide(way.floor, walked);
       await plunge(total - walked);
-    } catch (error) {
+    } catch {
       return;
     }
     if (leaving) location.assign(link.href);

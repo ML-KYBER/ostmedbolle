@@ -31,7 +31,7 @@ export const createBorders = voyage => {
         if (place.id === 'seks' || isFound(place.id)) continue;
         if (distance(place, at) > place.shore + SEEN) continue;
         const cheese = findPlace(place.id);
-        sound.play('sted');
+        sound.play('place');
         hud.name(place.name, PLACE_TEXT[place.id].sub, cheese);
         if (cheese) voyage.cheer(cheese);
         if (place.id === 'ukendt') radio.say(RADIO.unknown);

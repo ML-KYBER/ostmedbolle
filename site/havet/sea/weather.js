@@ -112,7 +112,7 @@ export const createWeather = async ({ ocean, sound, still }) => {
     const which = Math.random() < 0.5 ? 0 : 1;
     storm.parts.bolt?.(which, true);
     setTimeout(() => storm.parts.bolt?.(which, false), still ? 500 : 230);
-    setTimeout(() => sound.play('torden', { away }), 350 + away * 3);
+    setTimeout(() => sound.play('thunder', { away }), 350 + away * 3);
   };
 
   return {
@@ -158,9 +158,9 @@ export const createWeather = async ({ ocean, sound, still }) => {
       if (arc > 0) hangBow(at);
       bank.update(time, { away: toFog, outer: FOG.outer, mist, lifted });
       if (rough > 0.15 && !isDone('storm')) thunder(dt, toStorm);
-      sound.loop('regn', wet * 0.9);
-      sound.loop('vind', Math.max(rough, 0.18 + at.pace * 0.2) * (1 - mist * 0.7));
-      sound.loop('taage', mist);
+      sound.loop('rain', wet * 0.9);
+      sound.loop('wind', Math.max(rough, 0.18 + at.pace * 0.2) * (1 - mist * 0.7));
+      sound.loop('fog', mist);
     },
   };
 };

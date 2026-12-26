@@ -43,7 +43,7 @@ export const createRoller = ({ ocean, sound }) => {
       if (!live.hit && ahead < 1) {
         live.hit = true;
         const off = angleTo(at.heading, live.turn);
-        sound.play('plask', { size: 0.9 });
+        sound.play('splash', { size: 0.9 });
         ocean.rings.add(at.x, at.z, { size: 5, life: 1.2 });
         live.onHit?.(Math.abs(Math.sin(off)));
       }

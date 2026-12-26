@@ -80,12 +80,12 @@ const arrive = (state, runner) => {
     x: at ?? edge(state, runner, side),
     v: 0,
     face: -side,
-    mode: state.hunting ? 'jagt' : 'foelg',
+    mode: state.hunting ? 'chase' : 'follow',
     wait: 0,
     lost: 0,
     brake: false,
   });
-  state.events.push('bil');
+  state.events.push('car');
 };
 
 const follow = (state, car, index, runner) => {
@@ -109,7 +109,7 @@ const cutOff = (state, car, runner) => {
   const gap = (runner - car.x) * ahead;
   const running = Math.abs(state.speed) > state.pace * 0.4;
   const guarded = state.cars.some(
-    other => other !== car && (other.x - runner) * ahead > 0 && other.mode === 'jagt',
+    other => other !== car && (other.x - runner) * ahead > 0 && other.mode === 'chase',
   );
   if (!running || guarded || gap < FAR * state.unit) {
     car.lost = 0;
@@ -122,7 +122,7 @@ const cutOff = (state, car, runner) => {
   car.x = at;
   car.face = -ahead;
   car.v = car.face * state.pace * 0.4;
-  state.events.push('bil');
+  state.events.push('car');
   return true;
 };
 
@@ -130,27 +130,27 @@ const revUp = (car, way, brakes) => {
   car.wait -= TICK;
   car.v = toward(car.v, 0, brakes);
   car.face = way;
-  if (car.wait <= 0) car.mode = 'jagt';
+  if (car.wait <= 0) car.mode = 'chase';
 };
 
 const turnRound = (car, way) => {
   car.wait -= TICK;
   if (car.wait > 0) return;
-  car.mode = 'jagt';
+  car.mode = 'chase';
   car.face = way;
 };
 
 const drivePast = (car, way, brakes, hard) => {
   car.wait -= TICK;
   if (way === car.face) {
-    car.mode = 'jagt';
+    car.mode = 'chase';
     return;
   }
   if (car.wait > 0) return;
   car.brake = true;
   car.v = toward(car.v, 0, brakes);
   if (car.v !== 0) return;
-  car.mode = 'vend';
+  car.mode = 'turn';
   car.wait = 0.42 - hard * 0.26;
 };
 
@@ -159,7 +159,7 @@ const placeInQueue = (state, car, runner, way) => {
   let goal = runner - way * HEEL * unit;
   for (const other of cars) {
     const before =
-      other !== car && other.face === way && other.mode !== 'forbi' && (other.x - car.x) * way > 0;
+      other !== car && other.face === way && other.mode !== 'past' && (other.x - car.x) * way > 0;
     if (before && (goal - other.x) * way > -QUEUE * unit) goal = other.x - way * QUEUE * unit;
   }
   return goal;
@@ -190,11 +190,11 @@ const hunt = (state, car, runner, airborne) => {
   const way = car.x < runner ? 1 : -1;
   const brakes = (13 + hard * 17) * state.unit * TICK;
   car.brake = false;
-  if (car.mode === 'klar') revUp(car, way, brakes);
-  else if (car.mode === 'vend') turnRound(car, way);
-  else if (car.mode === 'forbi') drivePast(car, way, brakes, hard);
+  if (car.mode === 'ready') revUp(car, way, brakes);
+  else if (car.mode === 'turn') turnRound(car, way);
+  else if (car.mode === 'past') drivePast(car, way, brakes, hard);
   else if (way !== car.face) {
-    car.mode = 'forbi';
+    car.mode = 'past';
     car.wait = airborne ? 0.32 - hard * 0.2 : 0.06;
   } else if (!cutOff(state, car, runner)) runDown(state, car, runner, way, brakes, hard);
   drive(state, car);
@@ -203,16 +203,16 @@ const hunt = (state, car, runner, airborne) => {
 const raiseStars = state => {
   while (state.stars < STARS.length && state.t >= STARS[state.stars]) {
     state.stars += 1;
-    state.events.push('stjerne');
+    state.events.push('star');
   }
 };
 
 const startHunt = state => {
   if (state.hunting || state.t < GRACE) return;
   state.hunting = true;
-  state.events.push('alvor');
+  state.events.push('serious');
   state.cars.forEach((car, index) => {
-    car.mode = 'klar';
+    car.mode = 'ready';
     car.wait = REV + index * 0.35;
   });
 };
@@ -256,11 +256,11 @@ const tick = (state, runner, height) => {
     state.hunting ? hunt(state, car, runner, airborne) : follow(state, car, index, runner),
   );
   const isNear = car =>
-    car.mode !== 'foelg' && car.mode !== 'klar' && Math.abs(car.x - runner) < REACH * state.unit;
+    car.mode !== 'follow' && car.mode !== 'ready' && Math.abs(car.x - runner) < REACH * state.unit;
   state.near = state.cars.filter(isNear).length;
   if (!state.surrounded && state.t >= SURROUND) {
     state.surrounded = true;
-    state.events.push('omringet');
+    state.events.push('surrounded');
   }
   closeIn(state, airborne);
 };

@@ -127,10 +127,10 @@ export const createTraffic = ({ ocean, sound }) => {
         ship.toot -= dt;
         if (ship.answer > 0) {
           ship.answer -= dt;
-          if (ship.answer <= 0) sound.play('skib', { away });
+          if (ship.answer <= 0) sound.play('ship', { away });
         } else if (ship.toot <= 0) {
           ship.toot = 34 + Math.random() * 30;
-          if (away < 110) sound.play('skib', { away });
+          if (away < 110) sound.play('ship', { away });
         }
       }
     },

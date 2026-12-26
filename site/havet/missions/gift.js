@@ -38,7 +38,7 @@ export const createGift = ({ voyage, beast }) => {
 
   const thank = () => {
     thanked = true;
-    sound.play('ost');
+    sound.play('cheese');
     beast.show(null, 1, 'glad');
     radio.say(KRAKEN.thanks, { who: 'krakost', urgent: true });
     arms.slice(0, 2).forEach((arm, i) => {
@@ -62,7 +62,7 @@ export const createGift = ({ voyage, beast }) => {
       bun = bunModel();
       ocean.scene.add(bun);
       if (ocean.camera.aspect > 1) watchFromAside();
-      sound.play('hjul');
+      sound.play('wheel');
       crew.jump();
     },
     update(dt) {

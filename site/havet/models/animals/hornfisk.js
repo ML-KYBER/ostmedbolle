@@ -70,24 +70,24 @@ const build = model => {
 const motion = (weights, frame) => {
   let time = 0;
   frame.angle = s =>
-    (0.35 * weights.svoem + 0.6 * weights.spring + 0.3 * weights.dyk) *
+    (0.35 * weights.swim + 0.6 * weights.leap + 0.3 * weights.dive) *
     (0.25 + smoothstep(-0.4, 0.7, s)) *
     Math.sin(time * 9 - s * 6);
   return t => {
     time = t;
-    frame.pitch = 0.35 * weights.spring - 0.7 * weights.dyk;
-    frame.roll = 0.25 * weights.spring * Math.sin(t * 6);
+    frame.pitch = 0.35 * weights.leap - 0.7 * weights.dive;
+    frame.roll = 0.25 * weights.leap * Math.sin(t * 6);
   };
 };
 
 export const hornfisk = () =>
   createSwimmer({
     length: 1.5,
-    poses: ['svoem', 'spring', 'dyk'],
+    poses: ['swim', 'leap', 'dive'],
     from: -0.7,
     to: 0.82,
     up: 'x',
     build,
     motion,
-    anchors: { svoem: [0, 0, 0], spring: [0, 0, 0], dyk: [0, -0.05, 0] },
+    anchors: { swim: [0, 0, 0], leap: [0, 0, 0], dive: [0, -0.05, 0] },
   });

@@ -35,7 +35,7 @@ const wireHands = quay => {
   });
   quay.sky = createSkyButton(quay.stops.nav, view);
   quay.call = createCall(scene.layers.folk, view, {
-    onShout: () => play('tale', { who: 'kaptajn' }),
+    onShout: () => play('talk', { who: 'kaptajn' }),
     onFetch: () => !quay.quiet() && errands.choose(stopOf('kaptajn')),
   });
   for (const [id, button] of quay.stops.buttons) {
@@ -95,7 +95,7 @@ const build = options => {
     captain: createCaptain({
       onPose(pose) {
         actors.pose(pose);
-        if (pose !== 'kaptajn') play('tale', { who: 'kaptajn' });
+        if (pose !== 'kaptajn') play('talk', { who: 'kaptajn' });
       },
       onSky: () => quay.sky.call(),
     }),
@@ -155,7 +155,7 @@ export const createQuay = options => {
     view.measure();
     camera.jump(hero);
     if (!quiet()) {
-      const then = () => play('plask', { size: 0.1 });
+      const then = () => play('splash', { size: 0.1 });
       flight.start({ from, to: { x: at, up: 0 }, seconds: HOP, arc, then });
       Object.assign(hero, from);
     }

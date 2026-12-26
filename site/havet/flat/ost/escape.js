@@ -50,7 +50,7 @@ const door = (ctx, x) => {
 export const createEscape = (stage, man, mouse, done) => {
   const { camera, particles, walker, view, still, lines, dom } = stage;
   const track = spline(SLIDE);
-  let phase = 'tager';
+  let phase = 'take';
   let age = 0;
   let along = 0;
   let speed = 180;
@@ -68,7 +68,7 @@ export const createEscape = (stage, man, mouse, done) => {
   camera.bump(3);
 
   const outside = () => {
-    phase = 'ude';
+    phase = 'out';
     age = 0;
     man.x = LAND;
     man.y = FLOOR - 42;
@@ -89,7 +89,7 @@ export const createEscape = (stage, man, mouse, done) => {
   };
 
   const leap = () => {
-    phase = 'luft';
+    phase = 'air';
     age = 0;
     from = [...track.at(-1)];
     stage.sound('fly', { rate: 1.2 });
@@ -149,7 +149,7 @@ export const createEscape = (stage, man, mouse, done) => {
     if (age > 1.7) camera.bump(5);
     if (age > TAKE - 0.7) escape.open = true;
     if (age <= TAKE) return;
-    phase = still ? 'mørkt' : 'rutsjer';
+    phase = still ? 'dark' : 'slide';
     age = 0;
     stage.sound('fly', { rate: 0.8 });
   };
@@ -176,11 +176,11 @@ export const createEscape = (stage, man, mouse, done) => {
     done();
   };
 
-  const steps = { tager: holdUp, rutsjer: slide, mørkt: goDark, luft: fly, ude: celebrate };
+  const steps = { take: holdUp, slide, dark: goDark, air: fly, out: celebrate };
 
   const follow = dt => {
-    const sliding = phase === 'rutsjer';
-    const out = phase === 'ude';
+    const sliding = phase === 'slide';
+    const out = phase === 'out';
     const room = Math.min(view.w / 660, view.h / 520);
     camera.zoom = near(camera.zoom, clamp(sliding ? room * 0.94 : room, 0.5, 1.25), 2.4, dt);
     const x = out ? LAND - 30 : man.x + (sliding ? 70 : 0);
@@ -206,8 +206,8 @@ export const createEscape = (stage, man, mouse, done) => {
       return phase;
     },
     draw: (ctx, time) => {
-      const rolling = phase === 'rutsjer' || phase === 'luft';
-      if (phase === 'ude' || phase === 'luft') {
+      const rolling = phase === 'slide' || phase === 'air';
+      if (phase === 'out' || phase === 'air') {
         door(ctx, 3178);
         mouse(ctx, 3278, FLOOR + 2, {
           size: 0.52,
@@ -217,13 +217,13 @@ export const createEscape = (stage, man, mouse, done) => {
       }
       if (rolling) walker.draw(ctx, 'kugle', man.x, man.y + 42, { size: 0.7, roll: spin });
       else {
-        const hop = phase === 'ude' && age < 3 ? Math.abs(Math.sin(age * 5)) * 16 : 0;
+        const hop = phase === 'out' && age < 3 ? Math.abs(Math.sin(age * 5)) * 16 : 0;
         walker.draw(ctx, 'jubel', man.x, man.y + 42 - hop, {
           size: 0.7,
           sx: 1 + squash * 0.6,
           sy: 1 - squash,
         });
-        const high = phase === 'tager' ? mix(20, 106, smooth(clamp(age / 0.9))) : 106 + hop;
+        const high = phase === 'take' ? mix(20, 106, smooth(clamp(age / 0.9))) : 106 + hop;
         goldenSix(
           ctx,
           man.x,
