@@ -137,42 +137,30 @@ export function layoutProbe(options) {
   };
 
   const contrast = () => {
+    const { contrast: between, over } = window.colors;
     const canvas = document.createElement('canvas');
     canvas.width = 1;
     canvas.height = 1;
     const pen = canvas.getContext('2d', { willReadFrequently: true });
-    const parse = css => {
+    /** Any colour that CSS can write, the way a screen shows it. */
+    const read = css => {
       pen.clearRect(0, 0, 1, 1);
       pen.fillStyle = '#000';
       pen.fillStyle = css;
       pen.fillRect(0, 0, 1, 1);
       const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data;
-      return { r, g, b, a: a / 255 };
-    };
-    const over = (top, bottom) => {
-      const a = top.a + bottom.a * (1 - top.a);
-      const mix = key => (top[key] * top.a + bottom[key] * bottom.a * (1 - top.a)) / a;
-      return { r: mix('r'), g: mix('g'), b: mix('b'), a };
-    };
-    const luminance = color => {
-      const part = value => {
-        const unit = value / 255;
-        return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
-      };
-      return 0.2126 * part(color.r) + 0.7152 * part(color.g) + 0.0722 * part(color.b);
+      return { color: `rgba(${r},${g},${b},${a / 255})`, solid: a === 255 };
     };
     const background = el => {
-      const stack = [];
+      const layers = [];
       for (let node = el; node; node = node.parentElement) {
         const style = getComputedStyle(node);
         if (style.backgroundImage !== 'none') return null;
-        const color = parse(style.backgroundColor);
-        if (color.a > 0) stack.push(color);
-        if (color.a === 1) break;
+        const { color, solid } = read(style.backgroundColor);
+        layers.unshift(color);
+        if (solid) break;
       }
-      let base = { r: 255, g: 255, b: 255, a: 1 };
-      for (let i = stack.length - 1; i >= 0; i -= 1) base = over(stack[i], base);
-      return base;
+      return layers.reduce((below, layer) => over(layer, below), '#ffffff');
     };
     const seen = new Set();
     for (const el of all) {
@@ -186,11 +174,7 @@ export function layoutProbe(options) {
         opacity *= Number(getComputedStyle(node).opacity);
       const back = background(el);
       if (!back || opacity === 0) continue;
-      const color = parse(style.color);
-      const text = over({ ...color, a: color.a * opacity }, back);
-      const ratio =
-        (Math.max(luminance(text), luminance(back)) + 0.05) /
-        (Math.min(luminance(text), luminance(back)) + 0.05);
+      const ratio = between(over(read(style.color).color, back, opacity), back);
       const size = parseFloat(style.fontSize);
       const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
       const need = large ? 3 : 4.5;

@@ -1,3 +1,4 @@
+import { installColors } from '../../support/colors.mjs';
 import { coverProbe, layoutProbe, motionProbe } from './layout-and-cover.mjs';
 import { keyboardProbe, keyboardUpProbe, sheetProbe } from './keyboard-and-sheets.mjs';
 import { fluencyProbe } from './speed.mjs';
@@ -207,6 +208,7 @@ export const pass = async (run, state, engine, launcher, sizes) => {
           hasTouch: engine === 'webkit',
           reducedMotion: 'no-preference',
         });
+        await installColors(context);
         const page = await context.newPage();
         const seen = watch(page);
         await page.addInitScript(startWithTheme, theme);
