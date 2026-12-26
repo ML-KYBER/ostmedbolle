@@ -28,7 +28,7 @@ export const scene = page =>
           const element = document.querySelector(selector);
           return element?.getClientRects().length ? box(element) : null;
         };
-        const g = state.game?.game;
+        const g = state.run?.game;
         return {
           mode: state.mode,
           id: state.gameId,
@@ -80,7 +80,7 @@ export const startGame = async (page, id) => {
   await page.waitForFunction(
     wanted =>
       import('/assets/js/front/state.js').then(
-        ({ state }) => state.gameId === wanted && !!state.game?.game,
+        ({ state }) => state.gameId === wanted && !!state.run?.game,
       ),
     id,
     { timeout: 15000 },

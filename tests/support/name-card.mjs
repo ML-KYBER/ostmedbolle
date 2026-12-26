@@ -23,7 +23,7 @@ export const openOver = async (page, id = 'ost') => {
       run.token = token;
       run.game = { score };
       run.over = true;
-      state.game = run;
+      state.run = run;
       state.gameId = id;
       state.gameModule = { stop() {}, update() {}, draw() {} };
       state.mode = 'play';

@@ -16,7 +16,7 @@ const { check, begin, finish } = createSuite();
 
 const pointerDown = () =>
   new Promise(resolve => {
-    const game = window.__t.state.game.game;
+    const game = window.__t.state.run.game;
     const before = game.tick;
     const at = performance.now();
     document.querySelector('.rain').dispatchEvent(
@@ -50,7 +50,7 @@ const highest = async (page, hold) => {
     ms =>
       new Promise(resolve => {
         const t = window.__t;
-        const game = t.state.game.game;
+        const game = t.state.run.game;
         let top = 0;
         t.view.down({ pointerId: 3, clientX: 1, clientY: 1 });
         setTimeout(() => t.view.up({ pointerId: 3 }), ms);
@@ -72,13 +72,13 @@ const presses = async page => {
   const pointer = await page.evaluate(pointerDown);
   check('pointerdown jumps within one frame', pointer.jumped, pointer);
   await page.evaluate(pointerUp);
-  await page.waitForFunction(() => window.__t.state.game.game.grounded);
+  await page.waitForFunction(() => window.__t.state.run.game.grounded);
   await page.waitForTimeout(80);
   await page.keyboard.down(' ');
   const space = await page.evaluate(
     () =>
       new Promise(resolve => {
-        const game = window.__t.state.game.game;
+        const game = window.__t.state.run.game;
         requestAnimationFrame(() => resolve(game.vy > 0 && !game.grounded));
       }),
   );
@@ -95,7 +95,7 @@ const falling = () => {
     document.querySelector('.again').click();
     return false;
   }
-  const game = t.state.game?.game;
+  const game = t.state.run?.game;
   return (
     game?.mode === 'fly' && !game.shore && game.lakes.some(l => l.x1 - game.x > 3) && game.vy < 0
   );
@@ -143,13 +143,13 @@ const pausedState = () => {
   return {
     paused: t.state.paused,
     card: !document.querySelector('.pause').hidden,
-    x: t.state.game.game.x,
+    x: t.state.run.game.x,
     text: document.querySelector('.quit').textContent,
   };
 };
 
 const picture = page => page.evaluate(() => document.querySelector('.rain').toDataURL('image/png'));
-const travelled = page => page.evaluate(() => window.__t.state.game.game.x);
+const travelled = page => page.evaluate(() => window.__t.state.run.game.x);
 
 const pauses = async (page, size) => {
   await page.evaluate(() => (window.__pilot.on = true));
@@ -178,7 +178,7 @@ const pauses = async (page, size) => {
 const overCard = () => {
   const over = document.querySelector('.over');
   const t = window.__t;
-  const game = t.state.game.game;
+  const game = t.state.run.game;
   return {
     lead: over.querySelector('.lead').textContent,
     res: over.querySelector('.res').textContent,
@@ -215,7 +215,7 @@ const againByEnter = async (page, size) => {
     const pressed = performance.now();
     t.started = new Promise(resolve => {
       const wait = () => {
-        if (t.state.game?.game?.tick > 0 && t.state.mode === 'play')
+        if (t.state.run?.game?.tick > 0 && t.state.mode === 'play')
           resolve(performance.now() - pressed);
         else requestAnimationFrame(wait);
       };

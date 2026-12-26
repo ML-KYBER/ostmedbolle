@@ -33,7 +33,7 @@ export function leaveGame(byKeyboard = false, quick = false) {
     new CustomEvent('game:leave', { detail: { id: state.gameId, mode: state.mode } }),
   );
   const home = Boolean(GAME_TEXTS[state.gameId]?.full);
-  if (home && !quick && state.game && state.gameModule?.leave) {
+  if (home && !quick && state.run && state.gameModule?.leave) {
     state.mode = 'leaving';
     gameOverEl.hidden = true;
     pauseMenu.hidden = true;
@@ -49,9 +49,9 @@ export function leaveGame(byKeyboard = false, quick = false) {
 
 function takeDown(byKeyboard, home, quick) {
   if (state.gameModule) state.gameModule.stop();
-  dropRun(state.game);
+  dropRun(state.run);
   state.mode = 'leaving';
-  state.game = null;
+  state.run = null;
   state.gameModule = null;
   state.paused = false;
   hud.hidden = true;

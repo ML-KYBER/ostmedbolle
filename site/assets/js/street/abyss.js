@@ -90,7 +90,7 @@ export function setupAbyss({ section, walker, sign, walk, way }) {
 
   const enter = async () => {
     if (entering) return;
-    if (welcoming() || state.game) return walk.comeBack('sign');
+    if (welcoming() || state.run) return walk.comeBack('sign');
     entering = true;
     const at = moves;
     curtain.barsOut();
@@ -100,7 +100,7 @@ export function setupAbyss({ section, walker, sign, walk, way }) {
       wait(WAIT).then(() => false),
     ]).catch(() => false);
     entering = false;
-    if (!ready || at !== moves || state.game || welcoming()) {
+    if (!ready || at !== moves || state.run || welcoming()) {
       walk.comeBack('sign');
       curtain.barsBack(true);
       curtain.lift();
@@ -117,7 +117,7 @@ export function setupAbyss({ section, walker, sign, walk, way }) {
   addEventListener('popstate', event => {
     moves++;
     if (home.wasOwnStep() || event.state?.flugt) return;
-    if (state.gameId === 'flugt' && state.game && state.mode !== 'leaving')
+    if (state.gameId === 'flugt' && state.run && state.mode !== 'leaving')
       leaveGame(state.keyboardUsed, true);
   });
   addEventListener(

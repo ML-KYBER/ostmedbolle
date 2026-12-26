@@ -120,7 +120,7 @@ const forward = (page, metres) =>
       import('/assets/js/games/sim/flugt.js'),
       import('/__flugt_bot.mjs'),
     ]);
-    const run = window.__t.state.game;
+    const run = window.__t.state.run;
     const brain = bot.createBot(sim);
     run.dropped = true;
     while (run.game.score < goal && !run.game.over) {
@@ -136,7 +136,7 @@ const comesInSight = async (page, kind, timeout) => {
   while (Date.now() < end) {
     const hit = await page.evaluate(wanted => {
       const t = window.__t;
-      const game = t.state.game?.game;
+      const game = t.state.run?.game;
       if (!game || game.over) return 'over';
       if (wanted === 'zone') return t.view.stats.zoneName;
       return game.items.some(
@@ -181,7 +181,7 @@ const passTheRecord = async (page, size) => {
   const end = Date.now() + 15000;
   while (Date.now() < end) {
     const near = await page.evaluate(() => {
-      const game = window.__t.state.game.game;
+      const game = window.__t.state.run.game;
       const best = +localStorage.getItem('bmo-flugt-rekord') || 0;
       return !game.over && best - game.x < 7 && best - game.x > 2;
     });

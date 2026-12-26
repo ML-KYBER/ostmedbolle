@@ -20,7 +20,7 @@ const wantedAlpha = () => (state.mode === 'idle' ? 1 : 0);
 const settled = () =>
   reducedMotion &&
   !disco.on &&
-  !state.game &&
+  !state.run &&
   !crumbs.length &&
   !popups.length &&
   Math.abs(ambientAlpha - wantedAlpha()) < 0.005 &&
@@ -92,7 +92,7 @@ const drawGame = () => {
     ctx.roundRect(0, 0, stage.width, stage.height, 9.6 / stage.scale);
     ctx.clip();
   }
-  if (state.game.game || state.gameModule.always) state.gameModule.draw();
+  if (state.run.game || state.gameModule.always) state.gameModule.draw();
 };
 
 const drawCrumbs = () => {
@@ -127,7 +127,7 @@ const draw = () => {
   ctx.setTransform(state.pixelRatio, 0, 0, state.pixelRatio, 0, 0);
   ctx.clearRect(0, 0, state.width, state.height);
   drawBuns();
-  const onStage = !!(state.gameModule && state.game);
+  const onStage = !!(state.gameModule && state.run);
   if (onStage) drawGame();
   drawCrumbs();
   drawPopups(onStage ? stage.width : state.width);
@@ -151,7 +151,7 @@ function frame(t) {
   ambientAlpha += (wantedAlpha() - ambientAlpha) * Math.min(1, dt * 6);
   moveBuns(t, dt);
   if (disco.on) updateDisco(t);
-  if (state.game) advanceGame(Math.min(0.1, elapsed));
+  if (state.run) advanceGame(Math.min(0.1, elapsed));
   moveParticles(dt);
   draw();
   painted = settled();

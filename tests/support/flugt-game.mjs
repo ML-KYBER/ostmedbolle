@@ -46,7 +46,7 @@ const listenIn = async () => {
     t.shake = Math.max(t.shake, view.stats.shake);
   };
   view.effect = (name, ...args) => {
-    t.events.push([name, state.game?.game?.tick ?? -1, ...args]);
+    t.events.push([name, state.run?.game?.tick ?? -1, ...args]);
     effect(name, ...args);
   };
 };
@@ -73,7 +73,7 @@ export const startRun = async page => {
     window.__t.events.length = 0;
     window.__t.startGame('flugt');
   });
-  await page.waitForFunction(() => window.__t.state.game?.game?.tick > 2);
+  await page.waitForFunction(() => window.__t.state.run?.game?.tick > 2);
 };
 
 export const crashed = (page, timeout = 30000) =>
@@ -89,7 +89,7 @@ export const recordRuns = page =>
     });
     document.addEventListener('game:over', event => {
       if (event.detail.id !== 'flugt') return;
-      const { score, slices, zone } = t.state.game.game;
+      const { score, slices, zone } = t.state.run.game;
       t.runs.push({ score, slices, zone, bank: t.bank.cheeseBank(), from: t.from });
     });
   });

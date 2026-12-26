@@ -100,7 +100,7 @@ function send(run, flags) {
 }
 
 export function queueInput(code, ...args) {
-  const run = state.game;
+  const run = state.run;
   if (run && run.recorder && !run.over) run.recorder.queue(code, ...args);
 }
 

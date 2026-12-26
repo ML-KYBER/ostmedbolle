@@ -110,7 +110,7 @@ export const home = page =>
         root.contains(name),
       ),
       hud: !document.querySelector('.hud').hidden,
-      game: Boolean(t.state.game),
+      game: Boolean(t.state.run),
       mode: t.state.mode,
       dark: dark ? !dark.hidden : false,
       next: !next.classList.contains('skjult') && nextBox.right <= innerWidth && nextBox.left > 0,

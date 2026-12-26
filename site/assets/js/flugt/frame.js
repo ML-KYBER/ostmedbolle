@@ -47,7 +47,7 @@ const drawFlags = (ctx, { best, day }) => {
   if (day && Math.abs(day.score - best) > 1.5) drawFlag(ctx, 'flag-dag', day.score, day.name, true);
 };
 
-export const lagOf = game => (game ? Math.min(STEP, state.game?.acc ?? 0) : 0);
+export const lagOf = game => (game ? Math.min(STEP, state.run?.acc ?? 0) : 0);
 
 export const createFrame = (play, stats) => {
   const { geysers, pose, squash, still } = play;

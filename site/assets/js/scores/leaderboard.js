@@ -153,8 +153,8 @@ const scoreRefused = ({ code }) => {
 function submitScore() {
   const name = typedName(nameInput.value);
   if (!validName(name)) return nameFailed(NAME_TEXT.format);
-  if (!state.game) return;
-  const run = state.game;
+  if (!state.run) return;
+  const run = state.run;
   const known = storedKey();
   let key;
   try {

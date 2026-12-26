@@ -13,7 +13,7 @@ const sim = page =>
   page.evaluate(() =>
     Promise.all([import('/assets/js/front/state.js'), import('/assets/js/games/stage.js')]).then(
       ([{ state }, { stage }]) => {
-        const run = state.game;
+        const run = state.run;
         if (!run || !run.game) return { mode: state.mode, ready: false };
         if (run.id !== state.gameId) return { mode: state.mode, ready: false };
         const g = run.game;
@@ -189,7 +189,7 @@ const startFromMenu = async (page, id) => {
 const stateOfTheGame = page =>
   page.evaluate(() =>
     import('/assets/js/front/state.js').then(({ state }) => {
-      const g = state.game?.game;
+      const g = state.run?.game;
       const { score, lives, lv, balls, over, act, lock } = g ?? {};
       return { mode: state.mode, paused: state.paused, score, lives, lv, balls, over, act, lock };
     }),
@@ -265,8 +265,8 @@ async function resizedWhileStarting(browser) {
       ([{ state }, { stage }]) => ({
         framed: stage.framed,
         stage: [Math.round(stage.width), Math.round(stage.height)],
-        game: [state.game.game.w, state.game.game.h],
-        plate: state.game.game.plate.y,
+        game: [state.run.game.w, state.run.game.h],
+        plate: state.run.game.plate.y,
       }),
     ),
   );

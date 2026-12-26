@@ -39,12 +39,12 @@ export function startGame(id) {
   document.dispatchEvent(new CustomEvent('game:start', { detail: { id } }));
   sound.init();
   if (state.gameModule) state.gameModule.stop();
-  dropRun(state.game);
+  dropRun(state.run);
   state.gameId = id;
   state.gameModule = loadedGames[id];
   state.mode = 'play';
   state.paused = false;
-  const run = (state.game = createRun(id));
+  const run = (state.run = createRun(id));
   const view = state.gameModule;
   stopDisco();
   openStage(!!GAME_TEXTS[id].full);
@@ -74,18 +74,18 @@ export function startGame(id) {
     top: Math.round(stageTop()),
   };
   beginRun(run, head, (name, ...args) => {
-    if (state.game !== run || !run.game) return;
+    if (state.run !== run || !run.game) return;
     if (name === 'end') gameOver();
     else if (view.effect) view.effect(name, ...args);
   }).then(() => {
-    if (state.game !== run) return dropRun(run);
+    if (state.run !== run) return dropRun(run);
     view.start(run.game);
     if (state.paused) pauseRun(run, true);
   });
 }
 
 export function advanceGame(dt) {
-  const run = state.game;
+  const run = state.run;
   if (!run || !run.game || state.paused) return;
   advanceRun(run, dt);
   if (run.game.score !== run.shown) {
@@ -101,18 +101,18 @@ export function setPaused(on) {
   if (state.mode !== 'play' || state.paused === on) return;
   state.paused = on;
   pauseMenu.hidden = !on;
-  pauseRun(state.game, on);
+  pauseRun(state.run, on);
   if (on) giveFocus(query('.go-on'), false, onTab);
 }
 
 export function gameOver() {
   if (state.mode !== 'play') return;
   state.mode = 'over';
-  const run = state.game;
+  const run = state.run;
   sound.over();
   const meta = GAME_TEXTS[state.gameId];
   const recordKey = `bmo-${state.gameId}-rekord`;
-  const score = state.game.game.score;
+  const { score } = run.game;
   const best = +storage.get(recordKey) || 0;
   const isRecord = score > best;
   const holds = [];
@@ -143,7 +143,7 @@ export function gameOver() {
   loadBoard();
   const shown = new Promise(resolve => setTimeout(resolve, 650));
   Promise.all([shown, ...holds].map(promise => promise.catch(() => {}))).then(() => {
-    if (state.mode !== 'over' || state.game !== run) return;
+    if (state.mode !== 'over' || state.run !== run) return;
     gameOverEl.hidden = false;
     gameOverEl.querySelector('.card').scrollTop = 0;
     if (!finePointer) return;

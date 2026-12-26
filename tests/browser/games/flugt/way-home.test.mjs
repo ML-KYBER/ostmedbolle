@@ -19,7 +19,7 @@ const { check, begin, finish } = createSuite();
 const playAndCrash = async page => {
   await page.evaluate(() => (window.__pilot.on = true));
   await page.waitForTimeout(15000);
-  const far = await page.evaluate(() => window.__t.state.game?.game?.score ?? -1);
+  const far = await page.evaluate(() => window.__t.state.run?.game?.score ?? -1);
   check('the bot plays 15 s', far > 0, far);
   await page.evaluate(() => (window.__pilot.on = false));
   check('he crashes and the card shows', await crash(page));

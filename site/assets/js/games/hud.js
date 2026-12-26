@@ -22,5 +22,5 @@ export function showStat(text, warn) {
 }
 
 export function updateCombo() {
-  comboEl.hidden = !(state.gameId === 'fang' && state.game?.game?.streak >= 10);
+  comboEl.hidden = !(state.gameId === 'fang' && state.run?.game?.streak >= 10);
 }

@@ -262,7 +262,7 @@ const leaveMidGame = async (page, label) => {
   await page.evaluate(async () => {
     const { state } = await import('/assets/js/front/state.js');
     const { leaveGame } = await import('/assets/js/games/arcade.js');
-    state.game.game.score = 99999;
+    state.run.game.score = 99999;
     leaveGame();
   });
   await page.waitForTimeout(1800);

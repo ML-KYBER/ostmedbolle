@@ -4,7 +4,7 @@ export const state = {
   pixelRatio: 1,
   now: 0,
   mode: 'idle',
-  game: null,
+  run: null,
   gameId: 'fang',
   gameModule: null,
   paused: false,

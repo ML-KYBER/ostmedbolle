@@ -1,4 +1,4 @@
-import { state as game } from '../front/state.js';
+import { state } from '../front/state.js';
 import { setPolice } from '../flugt/police.js';
 
 export function watchCave({ signal, still, voice, siren, caught, gaveUp }) {
@@ -35,9 +35,9 @@ export function watchCave({ signal, still, voice, siren, caught, gaveUp }) {
     },
     running: () =>
       inside &&
-      game.mode === 'play' &&
-      !game.paused &&
-      Boolean(game.game?.game) &&
+      state.mode === 'play' &&
+      !state.paused &&
+      Boolean(state.run?.game) &&
       !document.hidden,
   };
 }

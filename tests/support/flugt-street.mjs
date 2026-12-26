@@ -108,9 +108,9 @@ export const inGame = async page => {
     .catch(() => false);
   const run = await page.evaluate(async () => {
     const { state } = await import('/assets/js/front/state.js');
-    const from = state.game?.game?.tick ?? -1;
+    const from = state.run?.game?.tick ?? -1;
     await new Promise(resolve => setTimeout(resolve, 500));
-    return { id: state.gameId, from, to: state.game?.game?.tick ?? -1 };
+    return { id: state.gameId, from, to: state.run?.game?.tick ?? -1 };
   });
   return shown && run.id === 'flugt' && run.to > run.from;
 };

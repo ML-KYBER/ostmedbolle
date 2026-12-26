@@ -116,7 +116,7 @@ const goIn = async (page, options) => {
     .waitForFunction(
       () =>
         window.__t.state.mode === 'play' &&
-        window.__t.state.game?.game &&
+        window.__t.state.run?.game &&
         window.__t.police.seen === 2,
       null,
       { timeout: 8000 },
@@ -230,7 +230,7 @@ const cave = async (browser, options, tag, { calm = false } = {}) => {
     [keysBefore, end.keys],
   );
   await page.click('.again');
-  await page.waitForFunction(() => window.__t.state.mode === 'play' && window.__t.state.game?.game);
+  await page.waitForFunction(() => window.__t.state.mode === 'play' && window.__t.state.run?.game);
   await sleep(600);
   check(
     'Igen is an ordinary run',
@@ -328,7 +328,7 @@ const drive = page =>
     let brain = null;
     let mine = null;
     const loop = () => {
-      const game = state.game && state.game.game;
+      const game = state.run && state.run.game;
       const view = loadedGames.flugt;
       if (game && !game.over && !state.paused && view) {
         if (mine !== game) {
@@ -394,7 +394,7 @@ const offline = async (browser, options, tag) => {
   const before = asked;
   if (options.hasTouch) await page.locator('.flugt-skilt').tap();
   else await page.locator('.flugt-skilt').click();
-  await page.waitForFunction(() => window.__t.state.mode === 'play' && window.__t.state.game?.game);
+  await page.waitForFunction(() => window.__t.state.mode === 'play' && window.__t.state.run?.game);
   await sleep(3500);
   const tries = asked - before;
   check('no officers are drawn', await page.evaluate(() => window.__t.police.seen === 0));
@@ -578,7 +578,7 @@ const frames = async (browser, options, tag) => {
     if (options.hasTouch) await page.locator('.flugt-skilt').tap();
     else await page.locator('.flugt-skilt').click();
     await page.waitForFunction(
-      () => window.__t.state.mode === 'play' && window.__t.state.game?.game,
+      () => window.__t.state.mode === 'play' && window.__t.state.run?.game,
     );
     await sleep(1500);
     const fps = await count(page);

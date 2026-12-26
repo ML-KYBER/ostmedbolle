@@ -95,7 +95,7 @@ export function setupInput() {
     if (state.mode !== 'play' || state.paused || !state.gameModule.key) return;
     state.gameModule.key(gameKeyOf(e), false);
   });
-  addEventListener('blur', () => releaseKeys(state.game));
+  addEventListener('blur', () => releaseKeys(state.run));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && state.mode === 'play') setPaused(true);
   });

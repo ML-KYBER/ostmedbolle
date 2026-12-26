@@ -29,7 +29,7 @@ export const addPilot = async (page, base) => {
       else if (code === 'e') view.up({ pointerId: 1, clientX: 10, clientY: 10 });
     };
     const frame = () => {
-      const game = state.game?.game;
+      const game = state.run?.game;
       if (pilot.on && loadedGames.flugt && game && !game.over && !state.paused) {
         if (pilot.playing !== game) {
           pilot.playing = game;
