@@ -142,7 +142,9 @@ function passkey_register(string $invitation, string $member, array $result, boo
             return 'invit';
         }
         db_run(
-            'INSERT INTO passkey (id, medlem, kid_h, kid, pk, alg, taeller, enhed, prf, synk, oprettet, brugt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO passkey
+                 (id, medlem, kid_h, kid, pk, alg, taeller, enhed, prf, synk, oprettet, brugt)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 $id,
                 $member,
@@ -224,7 +226,10 @@ function passkey_check(array $answer, string $kind, ?array $session): array
 function passkey_find(string $kid): ?array
 {
     return db_row(
-        'SELECT p.id, p.medlem, p.pk, p.alg, p.taeller, p.enhed, m.haandtag_h FROM passkey p JOIN medlem m ON m.id = p.medlem WHERE p.kid_h = ? AND m.fjernet IS NULL',
+        'SELECT p.id, p.medlem, p.pk, p.alg, p.taeller, p.enhed, m.haandtag_h
+         FROM passkey p
+         JOIN medlem m ON m.id = p.medlem
+         WHERE p.kid_h = ? AND m.fjernet IS NULL',
         [lookup('kid', $kid)],
     );
 }

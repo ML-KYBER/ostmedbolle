@@ -9,12 +9,31 @@ const STATS_MONTHS_KEPT = 25;
 const STATS_MINUTES = 60;
 const STATS_BLOCK = 256;
 const STATS_SCHEMA = [
-    'CREATE TABLE IF NOT EXISTS noegle (id INTEGER PRIMARY KEY CHECK (id = 1), pk BLOB NOT NULL, sat INTEGER NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS taeller (t INTEGER NOT NULL, felt TEXT NOT NULL, vaerdi TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (t, felt, vaerdi)) WITHOUT ROWID',
+    'CREATE TABLE IF NOT EXISTS noegle (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        pk BLOB NOT NULL,
+        sat INTEGER NOT NULL
+    )',
+    'CREATE TABLE IF NOT EXISTS taeller (
+        t INTEGER NOT NULL,
+        felt TEXT NOT NULL,
+        vaerdi TEXT NOT NULL,
+        n INTEGER NOT NULL,
+        PRIMARY KEY (t, felt, vaerdi)
+    ) WITHOUT ROWID',
     'CREATE TABLE IF NOT EXISTS minut (m INTEGER PRIMARY KEY, n INTEGER NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS time (id INTEGER PRIMARY KEY, t INTEGER NOT NULL, boks BLOB NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS time (
+        id INTEGER PRIMARY KEY,
+        t INTEGER NOT NULL,
+        boks BLOB NOT NULL
+    )',
     'CREATE INDEX IF NOT EXISTS time_t ON time (t)',
-    'CREATE TABLE IF NOT EXISTS dag (dag TEXT PRIMARY KEY, boks BLOB NOT NULL, rev INTEGER NOT NULL, aendret INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS dag (
+        dag TEXT PRIMARY KEY,
+        boks BLOB NOT NULL,
+        rev INTEGER NOT NULL,
+        aendret INTEGER NOT NULL
+    )',
 ];
 
 function stats_dir(): string

@@ -126,7 +126,25 @@ function pending_count(): int
     $published = db_int('SELECT COALESCE(MAX(tid), 0) FROM udgivelse');
     if ($signed === null && $published > 0) {
         return db_int(
-            'SELECT COUNT(*) FROM (SELECT MAX(s.aendret, COALESCE((SELECT MAX(b.aendret) FROM besoeg b WHERE b.sted = s.id), 0)) AS sidst, s.udgivet AS udgivet, (s.skjult = 0 AND s.slettet IS NULL AND EXISTS (SELECT 1 FROM besoeg b WHERE b.sted = s.id AND b.skjult = 0 AND b.slettet IS NULL)) AS aaben FROM sted s) WHERE sidst > ? AND (aaben = 1 OR udgivet IS NOT NULL)',
+            'SELECT COUNT(*)
+             FROM (
+                 SELECT
+                     MAX(
+                         s.aendret,
+                         COALESCE((SELECT MAX(b.aendret) FROM besoeg b WHERE b.sted = s.id), 0)
+                     ) AS sidst,
+                     s.udgivet AS udgivet,
+                     (
+                         s.skjult = 0
+                         AND s.slettet IS NULL
+                         AND EXISTS (
+                             SELECT 1 FROM besoeg b
+                             WHERE b.sted = s.id AND b.skjult = 0 AND b.slettet IS NULL
+                         )
+                     ) AS aaben
+                 FROM sted s
+             )
+             WHERE sidst > ? AND (aaben = 1 OR udgivet IS NOT NULL)',
             [$published],
         );
     }

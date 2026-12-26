@@ -53,7 +53,11 @@ function security_opens(array $filled, int $index): bool
         }
         $row = db_row(
             sprintf(
-                'SELECT "%s" AS i, "%s" AS v FROM "%s" WHERE "%s" IS NOT NULL ORDER BY rowid LIMIT 1 OFFSET ?',
+                'SELECT "%s" AS i, "%s" AS v
+                 FROM "%s"
+                 WHERE "%s" IS NOT NULL
+                 ORDER BY rowid
+                 LIMIT 1 OFFSET ?',
                 $id,
                 $column,
                 $table,

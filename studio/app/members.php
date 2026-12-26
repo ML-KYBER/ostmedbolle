@@ -73,7 +73,10 @@ function invitations_waiting(): array
             'udloeber' => $row['udloeber'],
         ],
         db_rows(
-            'SELECT id, navn, medlem, udloeber FROM invitation WHERE brugt IS NULL AND udloeber > ? ORDER BY udloeber, id',
+            'SELECT id, navn, medlem, udloeber
+             FROM invitation
+             WHERE brugt IS NULL AND udloeber > ?
+             ORDER BY udloeber, id',
             [now()],
         ),
     );

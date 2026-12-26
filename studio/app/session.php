@@ -32,7 +32,8 @@ function session_create(string $member, string $passkey): string
     $time = now();
     tx(
         static fn() => db_run(
-            'INSERT INTO session (id, h, medlem, passkey, oprettet, "set", trin) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO session (id, h, medlem, passkey, oprettet, "set", trin)
+             VALUES (?, ?, ?, ?, ?, ?, ?)',
             [random_id(), lookup('session', $token), $member, $passkey, $time, $time, $time],
         ),
     );
@@ -60,7 +61,11 @@ function session_current(): ?array
         return null;
     }
     $row = db_row(
-        'SELECT s.id, s.medlem, s.passkey, s.oprettet, s."set" AS sidst, s.trin FROM session s JOIN medlem m ON m.id = s.medlem JOIN passkey p ON p.id = s.passkey AND p.medlem = s.medlem WHERE s.h = ? AND m.fjernet IS NULL',
+        'SELECT s.id, s.medlem, s.passkey, s.oprettet, s."set" AS sidst, s.trin
+         FROM session s
+         JOIN medlem m ON m.id = s.medlem
+         JOIN passkey p ON p.id = s.passkey AND p.medlem = s.medlem
+         WHERE s.h = ? AND m.fjernet IS NULL',
         [lookup('session', $token)],
     );
     if ($row === null) {

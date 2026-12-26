@@ -89,7 +89,12 @@ function devices_waiting(int $nr, string $self): array
         return [];
     }
     $rows = db_rows(
-        'SELECT e.passkey, e.x, e.k, p.enhed, m.id AS medlem, m.navn FROM e2e e JOIN passkey p ON p.id = e.passkey JOIN medlem m ON m.id = p.medlem WHERE m.fjernet IS NULL AND e.passkey <> ? AND (e.hold IS NULL OR e.hold_nr <> ?) ORDER BY e.oprettet, e.passkey',
+        'SELECT e.passkey, e.x, e.k, p.enhed, m.id AS medlem, m.navn
+         FROM e2e e
+         JOIN passkey p ON p.id = e.passkey
+         JOIN medlem m ON m.id = p.medlem
+         WHERE m.fjernet IS NULL AND e.passkey <> ? AND (e.hold IS NULL OR e.hold_nr <> ?)
+         ORDER BY e.oprettet, e.passkey',
         [$self, $nr],
     );
     return array_map(
@@ -179,7 +184,11 @@ function team_key_give(array $session, int $nr, array $boxes): ?string
             // As the key of an array an id of digits only has become a number.
             $passkey = (string) $key;
             $device = db_row(
-                'SELECT e.hold, e.hold_nr, p.enhed, m.id AS medlem, m.navn FROM e2e e JOIN passkey p ON p.id = e.passkey JOIN medlem m ON m.id = p.medlem WHERE e.passkey = ? AND m.fjernet IS NULL',
+                'SELECT e.hold, e.hold_nr, p.enhed, m.id AS medlem, m.navn
+                 FROM e2e e
+                 JOIN passkey p ON p.id = e.passkey
+                 JOIN medlem m ON m.id = p.medlem
+                 WHERE e.passkey = ? AND m.fjernet IS NULL',
                 [$passkey],
             );
             if ($device === null) {
@@ -219,7 +228,11 @@ function team_key_return(array $session, int $nr): ?string
     $self = $session['passkey'];
     return tx(static function () use ($nr, $self, $session): ?string {
         $row = db_row(
-            'SELECT e.hold_nr, p.enhed, m.id AS medlem, m.navn FROM e2e e JOIN passkey p ON p.id = e.passkey JOIN medlem m ON m.id = p.medlem WHERE e.passkey = ? AND e.hold IS NOT NULL',
+            'SELECT e.hold_nr, p.enhed, m.id AS medlem, m.navn
+             FROM e2e e
+             JOIN passkey p ON p.id = e.passkey
+             JOIN medlem m ON m.id = p.medlem
+             WHERE e.passkey = ? AND e.hold IS NOT NULL',
             [$self],
         );
         if ($row === null || (int) $row['hold_nr'] !== $nr) {

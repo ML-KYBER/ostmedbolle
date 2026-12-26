@@ -29,7 +29,9 @@ function limit_tally(string $bucket, string $key, int $window): array
         $name = bin2hex(sodium_crypto_generichash($bucket . "\0" . $key, subkey(4), 32));
         db_run('DELETE FROM forsoeg WHERE vindue <= ?', [$time]);
         db_run(
-            'INSERT INTO forsoeg (n, vindue, antal) VALUES (?, ?, 1) ON CONFLICT (n, vindue) DO UPDATE SET antal = antal + 1',
+            'INSERT INTO forsoeg (n, vindue, antal)
+             VALUES (?, ?, 1)
+             ON CONFLICT (n, vindue) DO UPDATE SET antal = antal + 1',
             [$name, $end],
         );
         $count = db_int('SELECT antal FROM forsoeg WHERE n = ? AND vindue = ?', [$name, $end]);

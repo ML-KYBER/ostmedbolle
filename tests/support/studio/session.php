@@ -29,7 +29,9 @@ tx(static function () use ($member, $passkey, $handle, $credential, $name, $time
         $time,
     ]);
     db_run(
-        'INSERT INTO passkey (id, medlem, kid_h, kid, pk, alg, taeller, enhed, prf, synk, oprettet, brugt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO passkey
+             (id, medlem, kid_h, kid, pk, alg, taeller, enhed, prf, synk, oprettet, brugt)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [
             $passkey,
             $member,

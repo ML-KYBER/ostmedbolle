@@ -225,7 +225,11 @@ function log_lines(?int $before, int $count): array
 {
     $lines = [];
     $rows = db_rows(
-        'SELECT nr, tid, medlem, art, tekst, kaede FROM logbog WHERE nr < ? ORDER BY nr DESC LIMIT ?',
+        'SELECT nr, tid, medlem, art, tekst, kaede
+         FROM logbog
+         WHERE nr < ?
+         ORDER BY nr DESC
+         LIMIT ?',
         [$before ?? PHP_INT_MAX, max(1, min(100, $count))],
     );
     foreach ($rows as $row) {

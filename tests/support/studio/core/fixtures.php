@@ -30,7 +30,8 @@ function make_member(string $name, ?string $passkey = null): array
             ],
         );
         db_run(
-            'INSERT INTO passkey (id, medlem, kid_h, kid, pk, alg, enhed, oprettet) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO passkey (id, medlem, kid_h, kid, pk, alg, enhed, oprettet)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 $passkey,
                 $member,
@@ -79,7 +80,8 @@ function tamper_log(callable $change): array
         db_run('DELETE FROM logbog');
         foreach ($rows as $row) {
             db_run(
-                'INSERT INTO logbog (nr, tid, medlem, art, tekst, kaede, aaben) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                'INSERT INTO logbog (nr, tid, medlem, art, tekst, kaede, aaben)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)',
                 [
                     $row['nr'],
                     $row['tid'],

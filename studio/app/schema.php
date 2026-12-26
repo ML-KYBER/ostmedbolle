@@ -5,26 +5,164 @@ const SCHEMA_VERSION = 2;
 
 const SCHEMA = [
     'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v BLOB NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS medlem (id TEXT PRIMARY KEY, navn BLOB NOT NULL, haandtag BLOB NOT NULL, haandtag_h TEXT NOT NULL UNIQUE, oprettet INTEGER NOT NULL, fjernet INTEGER)',
-    'CREATE TABLE IF NOT EXISTS passkey (id TEXT PRIMARY KEY, medlem TEXT NOT NULL REFERENCES medlem (id), kid_h TEXT NOT NULL UNIQUE, kid BLOB NOT NULL, pk BLOB NOT NULL, alg INTEGER NOT NULL, taeller INTEGER NOT NULL DEFAULT 0, enhed BLOB NOT NULL, prf INTEGER NOT NULL DEFAULT 0, synk INTEGER NOT NULL DEFAULT 0, oprettet INTEGER NOT NULL, brugt INTEGER)',
+    'CREATE TABLE IF NOT EXISTS medlem (
+        id TEXT PRIMARY KEY,
+        navn BLOB NOT NULL,
+        haandtag BLOB NOT NULL,
+        haandtag_h TEXT NOT NULL UNIQUE,
+        oprettet INTEGER NOT NULL,
+        fjernet INTEGER
+    )',
+    'CREATE TABLE IF NOT EXISTS passkey (
+        id TEXT PRIMARY KEY,
+        medlem TEXT NOT NULL REFERENCES medlem (id),
+        kid_h TEXT NOT NULL UNIQUE,
+        kid BLOB NOT NULL,
+        pk BLOB NOT NULL,
+        alg INTEGER NOT NULL,
+        taeller INTEGER NOT NULL DEFAULT 0,
+        enhed BLOB NOT NULL,
+        prf INTEGER NOT NULL DEFAULT 0,
+        synk INTEGER NOT NULL DEFAULT 0,
+        oprettet INTEGER NOT NULL,
+        brugt INTEGER
+    )',
     'CREATE INDEX IF NOT EXISTS passkey_medlem ON passkey (medlem)',
-    'CREATE TABLE IF NOT EXISTS invitation (id TEXT PRIMARY KEY, kode_h TEXT NOT NULL UNIQUE, navn BLOB NOT NULL, medlem TEXT REFERENCES medlem (id), udloeber INTEGER NOT NULL, brugt INTEGER)',
-    'CREATE TABLE IF NOT EXISTS session (id TEXT PRIMARY KEY, h TEXT NOT NULL UNIQUE, medlem TEXT NOT NULL REFERENCES medlem (id) ON DELETE CASCADE, passkey TEXT NOT NULL REFERENCES passkey (id) ON DELETE CASCADE, oprettet INTEGER NOT NULL, "set" INTEGER NOT NULL, trin INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS invitation (
+        id TEXT PRIMARY KEY,
+        kode_h TEXT NOT NULL UNIQUE,
+        navn BLOB NOT NULL,
+        medlem TEXT REFERENCES medlem (id),
+        udloeber INTEGER NOT NULL,
+        brugt INTEGER
+    )',
+    'CREATE TABLE IF NOT EXISTS session (
+        id TEXT PRIMARY KEY,
+        h TEXT NOT NULL UNIQUE,
+        medlem TEXT NOT NULL REFERENCES medlem (id) ON DELETE CASCADE,
+        passkey TEXT NOT NULL REFERENCES passkey (id) ON DELETE CASCADE,
+        oprettet INTEGER NOT NULL,
+        "set" INTEGER NOT NULL,
+        trin INTEGER NOT NULL
+    )',
     'CREATE INDEX IF NOT EXISTS session_medlem ON session (medlem)',
     'CREATE INDEX IF NOT EXISTS session_passkey ON session (passkey)',
-    'CREATE TABLE IF NOT EXISTS udfordring (id TEXT PRIMARY KEY, h TEXT NOT NULL UNIQUE, art TEXT NOT NULL, session TEXT REFERENCES session (id) ON DELETE CASCADE, invitation TEXT REFERENCES invitation (id) ON DELETE CASCADE, udloeber INTEGER NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS forsoeg (n TEXT NOT NULL, vindue INTEGER NOT NULL, antal INTEGER NOT NULL, PRIMARY KEY (n, vindue))',
-    'CREATE TABLE IF NOT EXISTS sted (id TEXT PRIMARY KEY, slug_h TEXT NOT NULL UNIQUE, slug BLOB NOT NULL, navn BLOB NOT NULL, "by" BLOB, lat BLOB, lon BLOB, bun BLOB, t BLOB, web BLOB, menu BLOB, lukket BLOB, skjult INTEGER NOT NULL DEFAULT 0, slettet INTEGER, udgivet INTEGER, rev INTEGER NOT NULL DEFAULT 1, oprettet INTEGER NOT NULL, aendret INTEGER NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS besoeg (id TEXT PRIMARY KEY, sted TEXT NOT NULL REFERENCES sted (id), uid TEXT NOT NULL UNIQUE, dato BLOB, bolle BLOB, smor BLOB, ost BLOB, kaffe BLOB, sodt BLOB, ostetype BLOB, pris BLOB, pris_kit BLOB, link BLOB, note BLOB, skjult INTEGER NOT NULL DEFAULT 0, slettet INTEGER, rev INTEGER NOT NULL DEFAULT 1, oprettet INTEGER NOT NULL, aendret INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS udfordring (
+        id TEXT PRIMARY KEY,
+        h TEXT NOT NULL UNIQUE,
+        art TEXT NOT NULL,
+        session TEXT REFERENCES session (id) ON DELETE CASCADE,
+        invitation TEXT REFERENCES invitation (id) ON DELETE CASCADE,
+        udloeber INTEGER NOT NULL
+    )',
+    'CREATE TABLE IF NOT EXISTS forsoeg (
+        n TEXT NOT NULL,
+        vindue INTEGER NOT NULL,
+        antal INTEGER NOT NULL,
+        PRIMARY KEY (n, vindue)
+    )',
+    'CREATE TABLE IF NOT EXISTS sted (
+        id TEXT PRIMARY KEY,
+        slug_h TEXT NOT NULL UNIQUE,
+        slug BLOB NOT NULL,
+        navn BLOB NOT NULL,
+        "by" BLOB,
+        lat BLOB,
+        lon BLOB,
+        bun BLOB,
+        t BLOB,
+        web BLOB,
+        menu BLOB,
+        lukket BLOB,
+        skjult INTEGER NOT NULL DEFAULT 0,
+        slettet INTEGER,
+        udgivet INTEGER,
+        rev INTEGER NOT NULL DEFAULT 1,
+        oprettet INTEGER NOT NULL,
+        aendret INTEGER NOT NULL
+    )',
+    'CREATE TABLE IF NOT EXISTS besoeg (
+        id TEXT PRIMARY KEY,
+        sted TEXT NOT NULL REFERENCES sted (id),
+        uid TEXT NOT NULL UNIQUE,
+        dato BLOB,
+        bolle BLOB,
+        smor BLOB,
+        ost BLOB,
+        kaffe BLOB,
+        sodt BLOB,
+        ostetype BLOB,
+        pris BLOB,
+        pris_kit BLOB,
+        link BLOB,
+        note BLOB,
+        skjult INTEGER NOT NULL DEFAULT 0,
+        slettet INTEGER,
+        rev INTEGER NOT NULL DEFAULT 1,
+        oprettet INTEGER NOT NULL,
+        aendret INTEGER NOT NULL
+    )',
     'CREATE INDEX IF NOT EXISTS besoeg_sted ON besoeg (sted)',
-    'CREATE TABLE IF NOT EXISTS kladde (id TEXT PRIMARY KEY, medlem TEXT NOT NULL REFERENCES medlem (id), boks BLOB NOT NULL, rev INTEGER NOT NULL DEFAULT 1, aendret INTEGER NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS e2e (passkey TEXT PRIMARY KEY REFERENCES passkey (id) ON DELETE CASCADE, x BLOB NOT NULL, k BLOB NOT NULL, sk BLOB NOT NULL, hold BLOB, hold_nr INTEGER, oprettet INTEGER NOT NULL, aftryk BLOB)',
-    'CREATE TABLE IF NOT EXISTS hold (nr INTEGER PRIMARY KEY, ed BLOB NOT NULL, ml BLOB NOT NULL, medlem TEXT NOT NULL REFERENCES medlem (id), oprettet INTEGER NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS aendring (id TEXT PRIMARY KEY, medlem TEXT NOT NULL REFERENCES medlem (id), tid INTEGER NOT NULL, tabel TEXT NOT NULL, raekke TEXT NOT NULL, foer BLOB, fortrudt INTEGER)',
+    'CREATE TABLE IF NOT EXISTS kladde (
+        id TEXT PRIMARY KEY,
+        medlem TEXT NOT NULL REFERENCES medlem (id),
+        boks BLOB NOT NULL,
+        rev INTEGER NOT NULL DEFAULT 1,
+        aendret INTEGER NOT NULL
+    )',
+    'CREATE TABLE IF NOT EXISTS e2e (
+        passkey TEXT PRIMARY KEY REFERENCES passkey (id) ON DELETE CASCADE,
+        x BLOB NOT NULL,
+        k BLOB NOT NULL,
+        sk BLOB NOT NULL,
+        hold BLOB,
+        hold_nr INTEGER,
+        oprettet INTEGER NOT NULL,
+        aftryk BLOB
+    )',
+    'CREATE TABLE IF NOT EXISTS hold (
+        nr INTEGER PRIMARY KEY,
+        ed BLOB NOT NULL,
+        ml BLOB NOT NULL,
+        medlem TEXT NOT NULL REFERENCES medlem (id),
+        oprettet INTEGER NOT NULL
+    )',
+    'CREATE TABLE IF NOT EXISTS aendring (
+        id TEXT PRIMARY KEY,
+        medlem TEXT NOT NULL REFERENCES medlem (id),
+        tid INTEGER NOT NULL,
+        tabel TEXT NOT NULL,
+        raekke TEXT NOT NULL,
+        foer BLOB,
+        fortrudt INTEGER
+    )',
     'CREATE INDEX IF NOT EXISTS aendring_raekke ON aendring (tabel, raekke)',
-    'CREATE TABLE IF NOT EXISTS kandidat (id TEXT PRIMARY KEY, nr INTEGER NOT NULL, tid INTEGER NOT NULL, rod TEXT NOT NULL, log TEXT NOT NULL, udloeber INTEGER NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS udgivelse (nr INTEGER PRIMARY KEY, tid INTEGER NOT NULL, medlem TEXT NOT NULL REFERENCES medlem (id), rod TEXT NOT NULL, noegle INTEGER NOT NULL, antal INTEGER NOT NULL, log TEXT)',
-    'CREATE TABLE IF NOT EXISTS logbog (nr INTEGER PRIMARY KEY, tid INTEGER NOT NULL, medlem TEXT REFERENCES medlem (id), art TEXT NOT NULL, tekst BLOB NOT NULL, kaede TEXT NOT NULL, aaben TEXT)',
+    'CREATE TABLE IF NOT EXISTS kandidat (
+        id TEXT PRIMARY KEY,
+        nr INTEGER NOT NULL,
+        tid INTEGER NOT NULL,
+        rod TEXT NOT NULL,
+        log TEXT NOT NULL,
+        udloeber INTEGER NOT NULL
+    )',
+    'CREATE TABLE IF NOT EXISTS udgivelse (
+        nr INTEGER PRIMARY KEY,
+        tid INTEGER NOT NULL,
+        medlem TEXT NOT NULL REFERENCES medlem (id),
+        rod TEXT NOT NULL,
+        noegle INTEGER NOT NULL,
+        antal INTEGER NOT NULL,
+        log TEXT
+    )',
+    'CREATE TABLE IF NOT EXISTS logbog (
+        nr INTEGER PRIMARY KEY,
+        tid INTEGER NOT NULL,
+        medlem TEXT REFERENCES medlem (id),
+        art TEXT NOT NULL,
+        tekst BLOB NOT NULL,
+        kaede TEXT NOT NULL,
+        aaben TEXT
+    )',
 ];
 
 const SCHEMA_UPGRADE = [

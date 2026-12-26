@@ -119,7 +119,8 @@ function change_record(string $table, string $id, ?array $before, string $member
 {
     $change = random_id();
     db_run(
-        'INSERT INTO aendring (id, medlem, tid, tabel, raekke, foer, fortrudt) VALUES (?, ?, ?, ?, ?, ?, NULL)',
+        'INSERT INTO aendring (id, medlem, tid, tabel, raekke, foer, fortrudt)
+         VALUES (?, ?, ?, ?, ?, ?, NULL)',
         [$change, $member, now(), $table, $id, seal('aendring', 'foer', $change, $before)],
     );
     return $change;

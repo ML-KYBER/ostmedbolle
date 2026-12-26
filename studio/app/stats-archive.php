@@ -106,7 +106,10 @@ function stats_save(PDO $conn, array $days, array $hours, int $now): ?string
         foreach ($days as $day => $item) {
             pdo_run(
                 $conn,
-                'INSERT INTO dag (dag, boks, rev, aendret) VALUES (?, ?, ?, ?) ON CONFLICT (dag) DO UPDATE SET boks = excluded.boks, rev = excluded.rev, aendret = excluded.aendret',
+                'INSERT INTO dag (dag, boks, rev, aendret)
+                 VALUES (?, ?, ?, ?)
+                 ON CONFLICT (dag) DO UPDATE
+                 SET boks = excluded.boks, rev = excluded.rev, aendret = excluded.aendret',
                 [$day, $item['box'], $item['rev'] + 1, $now],
             );
         }
@@ -153,7 +156,9 @@ function stats_key_set(PDO $conn, string $pk, bool $isFirst, array $keep, int $n
 {
     return stats_tx($conn, static function () use ($conn, $pk, $isFirst, $keep, $now): int {
         $set = $conn->prepare(
-            'INSERT INTO noegle (id, pk, sat) VALUES (1, ?, ?) ON CONFLICT (id) DO UPDATE SET pk = excluded.pk, sat = excluded.sat',
+            'INSERT INTO noegle (id, pk, sat)
+             VALUES (1, ?, ?)
+             ON CONFLICT (id) DO UPDATE SET pk = excluded.pk, sat = excluded.sat',
         );
         $set->bindValue(1, $pk, PDO::PARAM_LOB);
         $set->bindValue(2, $now, PDO::PARAM_INT);
