@@ -1,5 +1,6 @@
+import { clamp } from '../core/numbers.js';
+import { twoFrames } from '../core/timing.js';
 import { cheeseBank, spendCheese } from '../cheese/bank.js';
-import { clamp, twoFrames } from '../core/utils.js';
 import { make } from '../core/elements.js';
 import { setPolice } from '../flugt/police.js';
 import { borrowHat } from '../kiosk/hats.js';

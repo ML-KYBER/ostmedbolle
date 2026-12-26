@@ -1,4 +1,4 @@
-import { randomBetween } from '../../assets/js/core/utils.js';
+import { randomBetween } from '../../assets/js/core/random.js';
 import { vary } from './kit.js';
 
 const squawk = (kit, out, at, pitch, length, gain) => {

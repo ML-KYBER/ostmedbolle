@@ -1,5 +1,5 @@
 import { addCheese } from '../cheese/bank.js';
-import { randomBetween } from '../core/utils.js';
+import { randomBetween } from '../core/random.js';
 import { camera, kick, screenX, screenY } from './camera.js';
 import { announceZone, fly, say, spawn } from './effects.js';
 

@@ -1,4 +1,4 @@
-import { clamp } from '../../../assets/js/core/utils.js';
+import { clamp } from '../../../assets/js/core/numbers.js';
 import { INK, TAU, at, bake, chance, dot, ease } from '../draw.js';
 import { waves } from '../things.js';
 import { createBalcony } from './balcony.js';

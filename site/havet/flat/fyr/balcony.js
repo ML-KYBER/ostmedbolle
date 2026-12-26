@@ -1,4 +1,4 @@
-import { clamp } from '../../../assets/js/core/utils.js';
+import { clamp } from '../../../assets/js/core/numbers.js';
 import { dot, near, paint } from '../draw.js';
 import { walkFrame } from '../walker.js';
 import { lamp } from './props.js';

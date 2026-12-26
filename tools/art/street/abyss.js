@@ -6,11 +6,12 @@ import { blob } from './townsfolk.js';
 
 export const ABYSS_ROCK = '#30283F',
   ABYSS_DEEP = '#221B31',
-  ABYSS_FAR = '#1C1629',
-  ABYSS_HOLE = '#120E1C',
   ABYSS_STONE = '#4A3D5C',
   ABYSS_EDGE = '#5A4B73',
   FONDUE_HOT = '#F2552C';
+
+const ABYSS_FAR = '#1C1629';
+const ABYSS_HOLE = '#120E1C';
 
 const stalagmite = (random, x, base, w, h, color = ABYSS_DEEP) =>
   shape(

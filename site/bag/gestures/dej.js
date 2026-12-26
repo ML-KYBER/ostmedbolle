@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 import { createCheer } from './cheer.js';
 import { createLanding } from './dough-landing.js';
 import { createDoughRow } from './dough-row.js';

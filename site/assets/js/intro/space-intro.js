@@ -3,9 +3,9 @@ import { reducedMotion } from '../core/config.js';
 import { makeCanvas } from '../core/pictures.js';
 import { state } from '../core/state.js';
 import { sound } from '../core/sound.js';
+import { clamp } from '../core/numbers.js';
 import { hideHdr, initHdr, playHdrBoom } from './space-hdr.js';
-import { squishLogo } from '../page/logo.js';
-import { clamp } from '../core/utils.js';
+import { squishLogo } from '../front/logo.js';
 
 const space = query('.space'),
   spaceCanvas = query('.space canvas');

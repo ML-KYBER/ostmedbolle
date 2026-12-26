@@ -1,5 +1,6 @@
+import { clamp } from '../core/numbers.js';
+import { pickRandom, randomBetween } from '../core/random.js';
 import { state } from '../core/state.js';
-import { clamp, pickRandom, randomBetween } from '../core/utils.js';
 import { bunSprites } from './sprites.js';
 import {
   BREAD_COLORS,

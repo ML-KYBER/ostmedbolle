@@ -1,5 +1,5 @@
-import { mean, median } from '../assets/js/core/utils.js';
 import { compareDates } from '../boersen/market.js';
+import { mean, median } from '../assets/js/core/numbers.js';
 import { formatKurs } from './format.js';
 
 const MIN_PLACES = 3;

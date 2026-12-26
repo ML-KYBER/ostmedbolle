@@ -1,5 +1,5 @@
-import { twoFrames, wait } from '../core/utils.js';
 import { isPlainClick } from '../core/clicks.js';
+import { twoFrames, wait } from '../core/timing.js';
 import { markVisited, saveSpot, stopKey, visitedKeys } from './memory.js';
 import {
   comeOutOfDoor,

@@ -1,6 +1,6 @@
-import { clamp } from '../core/utils.js';
 import { isPlainClick } from '../core/clicks.js';
 import { tabStorage } from '../core/storage.js';
+import { clamp } from '../core/numbers.js';
 import { CLOSED, createHarbourHint } from './harbour-hint.js';
 import { createHarbourScene } from './harbour-scene.js';
 import { setupWalkOut } from './harbour-walk.js';

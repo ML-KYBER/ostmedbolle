@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 import { hex, mixRgb } from '../bun/colours.js';
 
 const SKY = [

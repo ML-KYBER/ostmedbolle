@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 import { moodAt } from './walker-moods.js';
 
 const CYCLES_PER_SLOT = 1.5;

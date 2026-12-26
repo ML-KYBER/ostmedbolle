@@ -1,10 +1,11 @@
+import { clamp } from '../../core/numbers.js';
+import { randomBetween } from '../../core/random.js';
 import { addPopup, burstCrumbs } from '../../canvas/particles.js';
 import { bunSprites, burntSprites, drawBun, goldenSprites } from '../../canvas/sprites.js';
 import { BREAD_COLORS, GOLD_COLORS, INK } from '../../core/config.js';
 import { ctx } from '../../core/dom.js';
 import { sound } from '../../core/sound.js';
 import { state } from '../../core/state.js';
-import { clamp, randomBetween } from '../../core/utils.js';
 import { boardColors } from '../colors.js';
 import { drawBoard, drawStar } from '../marks.js';
 import { queueInput } from '../run.js';

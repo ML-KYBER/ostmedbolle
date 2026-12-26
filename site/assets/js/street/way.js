@@ -1,4 +1,4 @@
-import { clamp } from '../core/utils.js';
+import { clamp } from '../core/numbers.js';
 
 const HOUSE_DOOR = 0.8125;
 const PARK_BENCH = 1.52;

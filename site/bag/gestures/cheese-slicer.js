@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 import { RANGES, thicknessText } from '../bake/options.js';
 import { MM, TRAVEL, X0, slicerX } from './cheese-layout.js';
 import { gap } from './pointer-input.js';

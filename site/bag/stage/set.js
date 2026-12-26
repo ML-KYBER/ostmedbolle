@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 import { daylight, ramp } from './daylight.js';
 import { CLOCK, DIAL, PAGES } from './set-plan.js';
 import { createSetPicture } from './set-picture.js';

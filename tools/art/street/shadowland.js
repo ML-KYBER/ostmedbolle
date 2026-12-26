@@ -4,8 +4,8 @@ import { CREAM, INK, LILAC, PINK, PLUM, WOOD } from './paint.js';
 import { curve, dot, drawn, line, num, oval, ring, seeded, shape, soft, wobble } from './shapes.js';
 import { blob } from './townsfolk.js';
 
-export const DUSK_ROCK = '#3B3049',
-  DUSK_DEEP = '#2B2340',
+const DUSK_ROCK = '#3B3049';
+export const DUSK_DEEP = '#2B2340',
   DUSK_WALL = '#4A3D60',
   DUSK_WALL_LIGHT = '#5A4B73',
   DUSK_WALL_DARK = '#382E4B',

@@ -1,4 +1,4 @@
-import { clamp } from '../core/utils.js';
+import { clamp } from '../core/numbers.js';
 
 const PLAY_WIDTH = 11;
 const PLAY_HEIGHT = 12.5;

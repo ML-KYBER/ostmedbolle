@@ -1,5 +1,5 @@
 import { storage } from '../../../assets/js/core/storage.js';
-import { wait } from '../../../assets/js/core/utils.js';
+import { wait } from '../../../assets/js/core/timing.js';
 
 export const RATING_API = '/api/bedom.php';
 export const FALLBACK_ERROR = 'Det gik ikke. Prøv igen om lidt.';

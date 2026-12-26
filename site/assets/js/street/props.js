@@ -1,4 +1,4 @@
-import { clamp } from '../core/utils.js';
+import { clamp } from '../core/numbers.js';
 
 const FRONT = 1.35;
 const STEP = 4;

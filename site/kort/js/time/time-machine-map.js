@@ -1,4 +1,4 @@
-import { median } from '../../../assets/js/core/utils.js';
+import { median } from '../../../assets/js/core/numbers.js';
 import { map } from '../map/map.js';
 import { steder, punkter } from '../places/place-data.js';
 import { EMPTY_COLLECTION } from '../map/style.js';

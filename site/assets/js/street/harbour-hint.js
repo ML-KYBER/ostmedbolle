@@ -1,5 +1,5 @@
 import { make } from '../core/elements.js';
-import { clamp } from '../core/utils.js';
+import { clamp } from '../core/numbers.js';
 
 export const CLOSED = 'Havnen er lukket, så længe politiet er her.';
 

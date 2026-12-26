@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 import { BUTTERS, CHEESES, CUTS, DEFAULTS, DOUGHS, RANGES, TOPPINGS, pick } from './options.js';
 
 const MIN_SCORE = 1;

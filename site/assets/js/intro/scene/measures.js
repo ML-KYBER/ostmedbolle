@@ -1,4 +1,4 @@
-import { clamp } from '../../core/utils.js';
+import { clamp } from '../../core/numbers.js';
 
 export const FIELD_OF_VIEW = 42;
 export const CAMERA_DISTANCE = 6;

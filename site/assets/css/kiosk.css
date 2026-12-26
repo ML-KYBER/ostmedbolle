@@ -273,3 +273,73 @@
     transform-origin: 50% 100%;
   }
 }
+
+.kiosk-hav-h {
+  margin: 0.7rem 0 0;
+  font-size: 1rem;
+  text-align: left;
+}
+.kiosk .kiosk-hav .kiosk-hylde {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0.35rem;
+}
+.kiosk .kiosk-hav .kiosk-hat,
+.kiosk-krog {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 0.3rem;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 3.4rem;
+  padding: 0.25rem 0.35rem;
+  text-align: left;
+}
+.kiosk .kiosk-hav .kiosk-hylde-hat {
+  grid-row: span 2;
+  height: 2.7rem;
+}
+.kiosk-krog {
+  font-size: 0.85rem;
+  line-height: 1.2;
+  border: 2px dashed var(--ink-soft);
+  border-radius: 0.8rem;
+}
+.kiosk-krog svg {
+  justify-self: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.kiosk-skjult {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.kiosk .card:has(.kiosk-hav:not([hidden])) .kiosk-figur {
+  height: clamp(6.5rem, 100svh - 42rem, 14rem);
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .kiosk .card:has(.kiosk-hav:not([hidden])) {
+    grid-template-areas:
+      'kop hylde'
+      'ost hylde'
+      'bolle hylde'
+      'bolle hav'
+      'bolle knap'
+      'bolle vej';
+  }
+  .kiosk .card > .kiosk-hav {
+    grid-area: hav;
+  }
+  .kiosk .card:has(.kiosk-hav:not([hidden])) .kiosk-figur {
+    height: 9.5rem;
+  }
+}

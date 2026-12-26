@@ -1,4 +1,4 @@
-import { clamp } from '../../../assets/js/core/utils.js';
+import { clamp } from '../../../assets/js/core/numbers.js';
 import { near } from '../draw.js';
 
 const zigzag = t => 1 - 4 * Math.abs((((t % 1) + 1) % 1) - 0.5);

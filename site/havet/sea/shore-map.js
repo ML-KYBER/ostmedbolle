@@ -1,5 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 import { SEA } from '../game/places.js';
 
 const SIZE = 512;

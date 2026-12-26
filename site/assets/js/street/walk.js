@@ -1,4 +1,4 @@
-import { clamp } from '../core/utils.js';
+import { clamp } from '../core/numbers.js';
 
 const RUN = 1.25;
 const DASH = 1.9;

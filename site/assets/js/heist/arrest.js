@@ -1,5 +1,5 @@
-import { wait } from '../core/utils.js';
 import { make } from '../core/elements.js';
+import { wait } from '../core/timing.js';
 
 const SKIP_AFTER = 1200;
 const STAY = 3600;

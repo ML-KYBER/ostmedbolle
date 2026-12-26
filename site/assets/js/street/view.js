@@ -1,4 +1,4 @@
-import { clamp } from '../core/utils.js';
+import { clamp } from '../core/numbers.js';
 
 const SKYLINE = 0.28;
 const BACK_ROW = 0.6;

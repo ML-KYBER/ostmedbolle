@@ -45,6 +45,8 @@ flowchart LR
 
 The other pages work the same way on a smaller scale: one HTML file, their stylesheets, one entry module and modules with one job each.
 
+What several pages need lies in `site/assets/js/core/`, one subject a module: `elements` and `pictures` make nodes and canvases, `storage` remembers and never throws, `day` knows the date in Copenhagen, `random` holds the seeded rows that give everybody the same puzzle on the same day, `stars` and `textures` are the sky the intro and the galaxy share. `front/` belongs to the front page alone, `pages/` to the pages behind the houses, and the other folders are features: `street/`, `town/`, `games/`, `cheese/`.
+
 ## The town
 
 The town is an HTML list of links, and the street is how the list is drawn. A screen reader, or a browser without JavaScript, gets the same links in the same order.
@@ -103,7 +105,7 @@ Every game, the chase after the crown, the ride down the tower, the baking and t
 
 ## 3D
 
-Four pages use three.js: the space intro, the galaxy, the tower and the bakery. Bollehavet uses it for the sea. A small module (`site/assets/js/core/graphics.js`) asks whether WebGL works before any of it is fetched. If not, the same places are shown as a list, and the bakery draws its bun by hand.
+Five places are built with three.js: the space intro, the galaxy, the tower, the bakery and the sea. A small module (`site/assets/js/core/graphics.js`) asks whether WebGL works before a scene is built. If not, the galaxy and the tower show the same places as a list, and the bakery draws its bun by hand.
 
 The look is the town's: flat colours in hard bands, an ink outline, hard shadows. No texture comes from elsewhere.
 

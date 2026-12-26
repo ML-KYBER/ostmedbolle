@@ -1,6 +1,6 @@
 import { disco } from '../core/state.js';
+import { clamp } from '../core/numbers.js';
 import { DISCO_SECONDS } from './settings.js';
-import { clamp } from '../core/utils.js';
 
 const HALVES = DISCO_SECONDS * 4;
 

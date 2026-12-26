@@ -2,7 +2,7 @@ import { finePointer } from '../../core/config.js';
 import { gameStage } from '../../core/dom.js';
 import { sound } from '../../core/sound.js';
 import { trustedHTML } from '../../core/trusted-types.js';
-import { clamp } from '../../core/utils.js';
+import { clamp } from '../../core/numbers.js';
 import { showStat } from '../hud.js';
 import { queueInput } from '../run.js';
 import { drawScenery } from '../scenery.js';

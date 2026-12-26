@@ -1,5 +1,5 @@
-import { clamp } from '../core/utils.js';
 import { make, makeSvg, makeSymbol } from '../core/elements.js';
+import { clamp } from '../core/numbers.js';
 import { COPTER as COPTER_AT } from './chase.js';
 
 const CAR = 1.84;

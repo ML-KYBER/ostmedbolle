@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 
 const SKIN_STOPS = [
   [0, [239, 224, 189]],

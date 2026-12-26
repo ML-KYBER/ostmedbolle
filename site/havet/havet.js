@@ -1,7 +1,7 @@
 import { setupConsent } from '../assets/js/privacy/consent.js';
 import { cheeseBank } from '../assets/js/cheese/bank.js';
 import { canDraw } from '../assets/js/core/graphics.js';
-import { setupSiteMenu } from '../assets/js/page/site-menu.js';
+import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
 import { createCardTable } from './card-table.js';
 import { symbolUse } from './game/art.js';
 import { isNight } from './game/night.js';

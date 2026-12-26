@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 import { courseOf, hits } from './ride-course.js';
 
 const PACE = { ramp: 5.9, flat: 2.7, near: 0.68, lookFlat: 2.2, lookNear: 3.6 };

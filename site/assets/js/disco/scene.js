@@ -1,8 +1,8 @@
 import { disco, state } from '../core/state.js';
 import { reducedMotion } from '../core/config.js';
 import { addStylesheet, makeHtml } from '../core/elements.js';
+import { clamp } from '../core/numbers.js';
 import { DISCO_SECONDS } from './settings.js';
-import { clamp } from '../core/utils.js';
 import { createLights } from './lights.js';
 import { createFloor } from './floor.js';
 import { createBall, placeBall } from './ball.js';

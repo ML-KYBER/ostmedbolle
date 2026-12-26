@@ -1,10 +1,10 @@
-import { wait } from '../core/utils.js';
 import { loadedGames, state } from '../core/state.js';
 import { loadGame } from '../games/loader.js';
 import { startGame } from '../games/session.js';
 import { leaveGame } from '../games/arcade.js';
 import { cheeseBank } from '../cheese/bank.js';
 import { storage } from '../core/storage.js';
+import { wait } from '../core/timing.js';
 import { createCurtain } from './abyss-curtain.js';
 import { createReturn } from './abyss-return.js';
 

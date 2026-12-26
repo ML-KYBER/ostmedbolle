@@ -1,7 +1,7 @@
 import { footer, hero, query, root, soundButton } from '../core/dom.js';
 import { compactLayout, reducedMotion } from '../core/config.js';
-import { wait } from '../core/utils.js';
 import { isPlainClick } from '../core/clicks.js';
+import { wait } from '../core/timing.js';
 import { clearPush, createFilm, flyPlane, pushPage, startClouds } from './map-dive.js';
 import { pageTitle } from './tab-title.js';
 import { track } from '../privacy/consent.js';

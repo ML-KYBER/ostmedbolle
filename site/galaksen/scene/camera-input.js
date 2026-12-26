@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 
 const TAP_PIXELS = 7;
 const TAP_MS = 450;

@@ -10,7 +10,7 @@ import {
 } from '../core/dom.js';
 import { state } from '../core/state.js';
 import { reducedMotion } from '../core/config.js';
-import { flySign } from '../page/sign.js';
+import { flySign } from '../front/sign.js';
 import { giveFocus } from '../core/quiet-focus.js';
 
 const privacyButton = query('.pol'),

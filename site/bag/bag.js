@@ -1,6 +1,6 @@
 import { setupConsent } from '../assets/js/privacy/consent.js';
 import { canDraw } from '../assets/js/core/graphics.js';
-import { setupSiteMenu } from '../assets/js/page/site-menu.js';
+import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
 import { decodeSeed, hasSeed } from './bake/seed.js';
 import { byId } from './dom.js';
 import { createDisplay } from './display.js';

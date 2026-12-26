@@ -1,6 +1,7 @@
+import { clamp } from '../core/numbers.js';
+import { pickRandom, randomBetween } from '../core/random.js';
 import { hero, logo, query } from '../core/dom.js';
 import { BREAD_COLORS, BUN_ASPECT, reducedMotion } from '../core/config.js';
-import { clamp, pickRandom, randomBetween } from '../core/utils.js';
 import { sound } from '../core/sound.js';
 import { startDisco, warmDisco } from '../disco/disco.js';
 import { state } from '../core/state.js';

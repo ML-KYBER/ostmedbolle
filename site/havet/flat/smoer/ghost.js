@@ -1,4 +1,4 @@
-import { clamp } from '../../../assets/js/core/utils.js';
+import { clamp } from '../../../assets/js/core/numbers.js';
 import { mix } from '../draw.js';
 import { heightAt, slopeAt } from './hills.js';
 

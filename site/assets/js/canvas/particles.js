@@ -1,4 +1,4 @@
-import { pickRandom, randomBetween } from '../core/utils.js';
+import { pickRandom, randomBetween } from '../core/random.js';
 
 export const crumbs = [],
   popups = [];

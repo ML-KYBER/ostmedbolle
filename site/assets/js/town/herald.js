@@ -1,5 +1,5 @@
-import { wait } from '../core/utils.js';
 import { storage } from '../core/storage.js';
+import { wait } from '../core/timing.js';
 import { openDialogue } from './dialogue.js';
 import { make } from '../core/elements.js';
 import { reduced, streetLayer, townSymbol } from './figures.js';

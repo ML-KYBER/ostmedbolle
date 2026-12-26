@@ -1,10 +1,10 @@
 import { state } from '../../core/state.js';
 import { bunSprites, burntSprites, drawBun, goldenSprites } from '../../canvas/sprites.js';
-import { clamp } from '../../core/utils.js';
 import { ASH_COLORS, BUN_ASPECT, GOLD_COLORS, INK } from '../../core/config.js';
 import { addPopup, burstCrumbs } from '../../canvas/particles.js';
 import { sound } from '../../core/sound.js';
 import { ctx } from '../../core/dom.js';
+import { clamp } from '../../core/numbers.js';
 import { queueInput } from '../run.js';
 import { BURNT, CAUGHT, FALLING, GOLDEN, hitsBun } from '../sim/fang.js';
 import { setLives, shakeLives, updateCombo } from '../hud.js';

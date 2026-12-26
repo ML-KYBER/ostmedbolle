@@ -1,4 +1,4 @@
-import { clamp } from '../assets/js/core/utils.js';
+import { clamp } from '../assets/js/core/numbers.js';
 import { animated } from './elements.js';
 
 const COUNT_MS = 1500;

@@ -1,4 +1,4 @@
-import { wait } from '../core/utils.js';
+import { wait } from '../core/timing.js';
 import { askToCount } from './counter.js';
 import { consentChoice } from '../privacy/consent.js';
 import { make } from '../core/elements.js';

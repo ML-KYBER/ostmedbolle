@@ -1,5 +1,5 @@
 import { addSvg } from '../../assets/js/core/elements.js';
-import { median } from '../../assets/js/core/utils.js';
+import { median } from '../../assets/js/core/numbers.js';
 import { formatNumber } from '../format.js';
 import { drawGrid } from './axes.js';
 import { niceTicks } from './data.js';

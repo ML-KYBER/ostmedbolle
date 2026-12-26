@@ -1,5 +1,5 @@
 import { makeSymbol } from '../core/elements.js';
-import { randomBetween } from '../core/utils.js';
+import { randomBetween } from '../core/random.js';
 
 const EVERY = { cykel: [55, 75], maage: [40, 65] };
 const FIRST = { cykel: [16, 26], maage: [7, 13] };

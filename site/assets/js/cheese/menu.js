@@ -1,9 +1,9 @@
 import { gameButtons, gamePanel, playButton } from '../core/dom.js';
 import { make } from '../core/elements.js';
-import { clamp } from '../core/utils.js';
-import { createCardViews } from '../page/card-views.js';
-import { closePanel } from '../page/menus.js';
+import { createCardViews } from '../front/card-views.js';
+import { closePanel } from '../front/menus.js';
 import { setupHighscoreView } from '../scores/highscore-view.js';
+import { clamp } from '../core/numbers.js';
 import { cheeseBank } from './bank.js';
 import { addBetButton, cheeseSlice, makeBetView } from './bet-parts.js';
 import { dropPending, placeBet } from './bets.js';

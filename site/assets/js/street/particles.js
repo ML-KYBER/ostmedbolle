@@ -1,5 +1,5 @@
 import { makeSymbol } from '../core/elements.js';
-import { pickRandom, randomBetween } from '../core/utils.js';
+import { pickRandom, randomBetween } from '../core/random.js';
 
 const BUNS = [1, 2, 3, 4, 5, 6];
 

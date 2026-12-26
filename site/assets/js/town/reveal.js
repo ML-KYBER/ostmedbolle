@@ -1,7 +1,8 @@
+import { clamp } from '../core/numbers.js';
+import { wait } from '../core/timing.js';
 import { make } from '../core/elements.js';
 import { storage } from '../core/storage.js';
 import { reduced } from './figures.js';
-import { clamp, wait } from '../core/utils.js';
 
 const ENTERED = 'bmo-by';
 const SETTLE_MS = 720;

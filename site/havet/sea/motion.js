@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 import { BUTTERED, HULLS } from '../game/economy.js';
 import { ease } from './easing.js';
 import { heightAt } from './waves.js';

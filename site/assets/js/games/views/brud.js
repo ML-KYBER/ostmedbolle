@@ -3,7 +3,7 @@ import { bunSprites, drawBun } from '../../canvas/sprites.js';
 import { INK, finePointer } from '../../core/config.js';
 import { ctx } from '../../core/dom.js';
 import { sound } from '../../core/sound.js';
-import { randomBetween } from '../../core/utils.js';
+import { randomBetween } from '../../core/random.js';
 import { boardColors } from '../colors.js';
 import { setLives, shakeLives } from '../hud.js';
 import { drawBoard, drawPlate } from '../marks.js';

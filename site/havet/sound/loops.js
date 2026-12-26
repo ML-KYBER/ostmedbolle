@@ -1,4 +1,4 @@
-import { randomBetween } from '../../assets/js/core/utils.js';
+import { randomBetween } from '../../assets/js/core/random.js';
 
 const SECONDS = 4;
 const TAU = Math.PI * 2;

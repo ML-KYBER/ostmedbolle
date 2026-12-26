@@ -1,5 +1,5 @@
-import { clamp } from '../core/utils.js';
 import { tabStorage } from '../core/storage.js';
+import { clamp } from '../core/numbers.js';
 
 const TO_SEA = 'bmo-til-havet';
 

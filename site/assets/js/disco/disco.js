@@ -1,9 +1,9 @@
 import { hero, root, songAudio, themeMeta } from '../core/dom.js';
 import { disco, state } from '../core/state.js';
-import { clamp, toRgba } from '../core/utils.js';
 import { sound } from '../core/sound.js';
 import { reducedMotion } from '../core/config.js';
-import { DISCO_COLORS, DISCO_SECONDS } from './settings.js';
+import { clamp } from '../core/numbers.js';
+import { DISCO_COLORS, DISCO_SECONDS, toRgba } from './settings.js';
 import { track } from '../privacy/consent.js';
 
 const NO_DISCO = ['jagt', 'kort', 'velkomst', 'in-space'];

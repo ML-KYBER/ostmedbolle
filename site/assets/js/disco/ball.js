@@ -1,7 +1,7 @@
 import { disco } from '../core/state.js';
 import { INK, reducedMotion } from '../core/config.js';
-import { DISCO_COLORS, DISCO_SECONDS } from './settings.js';
-import { clamp, toRgba } from '../core/utils.js';
+import { clamp } from '../core/numbers.js';
+import { DISCO_COLORS, DISCO_SECONDS, toRgba } from './settings.js';
 import { hash } from './noise.js';
 
 const FULL = Math.PI * 2;

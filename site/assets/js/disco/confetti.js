@@ -1,7 +1,7 @@
 import { disco } from '../core/state.js';
 import { INK } from '../core/config.js';
-import { DISCO_COLORS, DISCO_SECONDS } from './settings.js';
-import { pickRandom, randomBetween, toRgba } from '../core/utils.js';
+import { pickRandom, randomBetween } from '../core/random.js';
+import { DISCO_COLORS, DISCO_SECONDS, toRgba } from './settings.js';
 
 export function createConfetti(view, ctx) {
   const pieces = [];

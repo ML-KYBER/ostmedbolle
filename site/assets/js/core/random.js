@@ -1,3 +1,7 @@
+export const randomBetween = (min, max) => min + Math.random() * (max - min);
+
+export const pickRandom = items => items[(Math.random() * items.length) | 0];
+
 /** Mulberry32: the same row of numbers for the same seed. */
 export const seededRandom = seed => {
   let state = seed >>> 0;

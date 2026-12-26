@@ -1,4 +1,4 @@
-import { clamp } from '../../../assets/js/core/utils.js';
+import { clamp } from '../../../assets/js/core/numbers.js';
 import { bake, chance, dot, ease, mix, near } from '../draw.js';
 import { cloud, gull, sky, waves } from '../things.js';
 import { walkFrame } from '../walker.js';

@@ -1,6 +1,6 @@
 import { query } from '../core/dom.js';
 import { state } from '../core/state.js';
-import { pushTargets } from '../page/map-dive.js';
+import { pushTargets } from '../front/map-dive.js';
 
 const STEPS = 20;
 const FADE_FROM = 0.72;

@@ -1,4 +1,4 @@
-import { randomBetween } from '../core/utils.js';
+import { randomBetween } from '../core/random.js';
 
 const EVERY = [11, 19];
 const FIRST = [5, 9];

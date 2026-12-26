@@ -2,7 +2,7 @@ import { addPopup, burstCrumbs } from '../../canvas/particles.js';
 import { INK } from '../../core/config.js';
 import { ctx } from '../../core/dom.js';
 import { sound } from '../../core/sound.js';
-import { clamp } from '../../core/utils.js';
+import { clamp } from '../../core/numbers.js';
 import { boardColors } from '../colors.js';
 import { drawDish } from '../marks.js';
 import { queueInput } from '../run.js';

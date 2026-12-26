@@ -1,4 +1,4 @@
-import { randomBetween } from '../../assets/js/core/utils.js';
+import { randomBetween } from '../../assets/js/core/random.js';
 import { lerp } from './kit.js';
 
 const pull = { at: 0, progress: 0 };

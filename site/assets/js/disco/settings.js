@@ -8,3 +8,6 @@ export const DISCO_COLORS = [
   [155, 92, 255],
   [255, 138, 31],
 ];
+
+export const toRgba = (color, alpha = 1) =>
+  `rgba(${color[0]},${color[1]},${color[2]},${alpha.toFixed(3)})`;

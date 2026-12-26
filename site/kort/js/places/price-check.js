@@ -1,4 +1,4 @@
-import { median } from '../../../assets/js/core/utils.js';
+import { median } from '../../../assets/js/core/numbers.js';
 import { steder } from './place-data.js';
 import { priceVerdict, pricedVisits } from '../../../indeks/visits.js';
 import { senesteMaaned } from '../../../indeks/data.js';

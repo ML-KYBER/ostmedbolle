@@ -1,5 +1,5 @@
 import { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters } from '../kort/js/places/geography.js';
-import { mean, median } from '../assets/js/core/utils.js';
+import { mean, median } from '../assets/js/core/numbers.js';
 
 const COPENHAGEN_RADIUS = 15000;
 export const REST_OF_DENMARK = 'Resten af Danmark';

@@ -1,5 +1,5 @@
 import * as THREE from '../../../three/three.module.min.js';
-import { clamp } from '../../core/utils.js';
+import { clamp } from '../../core/numbers.js';
 import { visibleSpan } from './measures.js';
 import { moveLimbs, swimStrength } from './swim.js';
 

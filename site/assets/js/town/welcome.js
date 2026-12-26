@@ -1,5 +1,5 @@
-import { wait } from '../core/utils.js';
 import { make } from '../core/elements.js';
+import { wait } from '../core/timing.js';
 import { reduced } from './figures.js';
 import { playGate, standByGate } from './gate.js';
 import { enterTown, playReveal } from './reveal.js';

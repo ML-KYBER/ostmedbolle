@@ -1,4 +1,4 @@
-import { clamp } from '../../../assets/js/core/utils.js';
+import { clamp } from '../../../assets/js/core/numbers.js';
 import { mix, near } from '../draw.js';
 import { createFolk } from '../folk.js';
 import { createCave } from './cave.js';

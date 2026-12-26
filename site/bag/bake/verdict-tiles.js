@@ -1,5 +1,5 @@
-import { wait } from '../../assets/js/core/utils.js';
 import { make } from '../../assets/js/core/elements.js';
+import { wait } from '../../assets/js/core/timing.js';
 import { SCORE_LABELS, formatScore } from './compare.js';
 
 const TURN_MS = 220;

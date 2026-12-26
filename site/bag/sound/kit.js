@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 
 export const unit = value => (Number.isFinite(value) ? clamp(value, 0, 1) : 0);
 

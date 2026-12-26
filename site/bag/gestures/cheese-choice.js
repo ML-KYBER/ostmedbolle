@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 import { CHEESES } from '../bake/options.js';
 import { outCubic } from './motion.js';
 import { ROW } from './cheese-layout.js';

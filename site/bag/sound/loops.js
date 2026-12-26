@@ -1,4 +1,4 @@
-import { randomBetween } from '../../assets/js/core/utils.js';
+import { randomBetween } from '../../assets/js/core/random.js';
 import { lerp, unit } from './kit.js';
 
 const LOOPS = {

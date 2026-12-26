@@ -1,7 +1,7 @@
 import { disco } from '../core/state.js';
 import { INK, reducedMotion } from '../core/config.js';
+import { clamp } from '../core/numbers.js';
 import { DISCO_COLORS } from './settings.js';
-import { clamp } from '../core/utils.js';
 import { hash } from './noise.js';
 
 const DEPTHS = [1, 1.125, 1.286, 1.5];

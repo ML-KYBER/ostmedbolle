@@ -1,4 +1,4 @@
-import { clamp } from '../../../assets/js/core/utils.js';
+import { clamp } from '../../../assets/js/core/numbers.js';
 import { COPENHAGEN_CENTRE, angleBetween } from '../places/geography.js';
 
 export const AXES = [

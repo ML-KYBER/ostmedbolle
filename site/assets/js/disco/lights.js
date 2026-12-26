@@ -1,7 +1,7 @@
 import { disco } from '../core/state.js';
 import { reducedMotion } from '../core/config.js';
 import { makeCanvas } from '../core/pictures.js';
-import { toRgba } from '../core/utils.js';
+import { toRgba } from './settings.js';
 
 const LENGTH = 512;
 const BREADTH = 224;

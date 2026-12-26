@@ -1,4 +1,4 @@
-import { randomBetween } from '../../assets/js/core/utils.js';
+import { randomBetween } from '../../assets/js/core/random.js';
 
 const LEAD = 0.008;
 const SILENT = 0.0001;

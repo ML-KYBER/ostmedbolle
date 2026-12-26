@@ -1,5 +1,5 @@
 import { giveFocus, openedByKeyboard } from '../assets/js/core/quiet-focus.js';
-import { twoFrames } from '../assets/js/core/utils.js';
+import { twoFrames } from '../assets/js/core/timing.js';
 import { createBagSound } from './sound/sound.js';
 import { REACTION_LINES, STEP_LINES, reactionFor } from './baker/lines.js';
 import { createVoice } from './baker/voice.js';

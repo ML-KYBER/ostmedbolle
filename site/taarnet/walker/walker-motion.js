@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 
 const MAX_FLICK = 5;
 const FOLLOW_CAP = 10;

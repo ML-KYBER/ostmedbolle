@@ -1,5 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 import { SLOT_ANGLE } from '../scene/layout.js';
 import { WALK_RADIUS } from '../scene/measures.js';
 import { createFigure, readHat } from './walker-figure.js';

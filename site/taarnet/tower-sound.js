@@ -1,5 +1,5 @@
-import { randomBetween } from '../assets/js/core/utils.js';
 import { storage } from '../assets/js/core/storage.js';
+import { randomBetween } from '../assets/js/core/random.js';
 
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 const BASE_HZ = 330;

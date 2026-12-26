@@ -48,5 +48,3 @@ if (import.meta.main) {
   console.log(path.basename(OUT), sprite.length, 'bytes', symbols.length, 'symbols');
   for (const s of symbols) console.log(s.id, s.svg.length);
 }
-
-export { symbols, sprite };

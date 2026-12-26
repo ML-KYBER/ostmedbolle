@@ -1,4 +1,4 @@
-import { wait } from '../core/utils.js';
+import { wait } from '../core/timing.js';
 import { reduced } from './figures.js';
 
 const root = document.documentElement;

@@ -1,5 +1,5 @@
 import { songAudio } from '../core/dom.js';
-import { clamp } from '../core/utils.js';
+import { clamp } from '../core/numbers.js';
 import { player, playerBar, usesPlayerBar, viewControls } from './song-parts.js';
 
 const KEY_STEPS = {

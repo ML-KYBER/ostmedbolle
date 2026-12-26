@@ -1,7 +1,7 @@
 import { steder } from '../kort/js/places/place-data.js';
 import { setupConsent } from '../assets/js/privacy/consent.js';
 import { drawOrList } from '../assets/js/core/graphics.js';
-import { setupSiteMenu } from '../assets/js/page/site-menu.js';
+import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
 import { isCompact } from './compact.js';
 import { hidePlacesUnderMessage, showFallback, showPlacesUnderMessage } from './fallback.js';
 import { linkedNiche } from './guide/deep-link.js';

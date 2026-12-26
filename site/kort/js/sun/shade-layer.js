@@ -1,4 +1,4 @@
-import { clamp } from '../../../assets/js/core/utils.js';
+import { clamp } from '../../../assets/js/core/numbers.js';
 import { CITY } from './sun.js';
 import { VALUES_PER_EDGE } from './shade-edges.js';
 import { createMask, createProgram } from './shade-gl.js';

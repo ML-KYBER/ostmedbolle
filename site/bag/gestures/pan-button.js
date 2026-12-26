@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/utils.js';
+import { clamp } from '../../assets/js/core/numbers.js';
 import { createPulse } from './pulse.js';
 import { grow, inside, widen } from './space.js';
 

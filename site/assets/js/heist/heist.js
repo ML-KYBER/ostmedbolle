@@ -1,5 +1,5 @@
 import { HEIST_SHEET } from '../core/config.js';
-import { wait } from '../core/utils.js';
+import { wait } from '../core/timing.js';
 import { beginPursuit } from './pursuit.js';
 
 const STYLE = 'assets/css/heist.css';
