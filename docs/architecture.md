@@ -19,7 +19,7 @@ flowchart LR
   end
   files --> page
   page <--> api[site/api/<br>seven endpoints]
-  api <--> db[(SQLite<br>one file per feature)]
+  api <--> db[(One file per feature:<br>SQLite, and JSON for the scores)]
   studio <--> app[studio/app/]
   app <--> sdb[(Studio's database,<br>every field sealed)]
   studio -- signs on the phone --> signed[/signed list of places/]
@@ -41,11 +41,16 @@ flowchart LR
 1. A few lines of inline script, allowed by their hash, run before the first paint. They set dark mode and decide whether the visit opens on the space intro, the welcome or the town.
 2. The first picture is HTML and CSS, so it stands before any module has arrived.
 3. `site/assets/js/main.js` is a table of contents. It calls one setup function per part.
-4. What is heavy or rare comes later through `import()`: the games when one is chosen, three.js when the intro plays, the town's townspeople when the street is still.
+4. What is heavy or rare comes later through `import()`: the games when one is chosen, three.js when the intro plays, the people of the town when the street is still.
 
 The other pages work the same way on a smaller scale: one HTML file, their stylesheets, one entry module and modules with one job each.
 
-What several pages need lies in `site/assets/js/core/`, one subject a module: `elements` and `pictures` make nodes and canvases, `easing` has the curves a movement follows, `storage` remembers and never throws, `day` knows the date in Copenhagen, `text` writes numbers, prices and dates in Danish, `random` holds the seeded rows that give everybody the same puzzle on the same day, `stars` and `textures` are the sky the intro and the galaxy share. `front/` belongs to the front page alone, `pages/` to the pages behind the houses, and the other folders are features: `street/`, `town/`, `games/`, `cheese/`.
+What several pages need lies in two folders of `site/assets/js/`:
+
+- `core/`, one subject a module. `elements` and `pictures` make nodes and canvases, `easing` has the curves a movement follows, `storage` remembers and never throws, `day` knows the date in Copenhagen, `text` writes numbers, prices and dates in Danish, `random` holds the seeded rows that give everybody the same puzzle on the same day, `proof-of-work` solves the small task a form asks for, `day-night` turns the sky on the front page and on the map.
+- `places/`, the list of bakeries: where it is fetched and checked, the districts, and what is open now.
+
+`front/` belongs to the front page alone and `pages/` to the pages behind the houses. The other folders are features, such as `street/`, `town/`, `doors/`, `games/` and `cheese/`.
 
 The stylesheets in `site/assets/css/` lie in folders of the same names. `core/` holds the fonts, the colours of day and night, the reset and the turns from page to page. `pages/` holds what the houses' pages share: the menu, the frame of a page with sections, the controls around a 3D scene. What only one page needs lies beside it, as in `boersen/css/`. A page names its sheets in its head, the shared ones first, and the release makes one file of them.
 
@@ -65,22 +70,38 @@ flowchart LR
   view -- street:step --> rest[cheese, roofs, people,<br>doors, seasons, the chase]
 ```
 
-For each step the view sends one event with the place and the nearest building. Everything else in the street listens to it, so something new in town never means a change in the engine. `site/assets/js/street/` is the example the other large features follow, and [CONTRIBUTING.md](../CONTRIBUTING.md) describes the pattern.
+For each step the view sends one event, `street:step`, with the place and the nearest building. Everything else in the street listens to it, so something new in town never means a change in the engine. What can cover the town, such as the map, a game or a film, is listed once in `site/assets/js/town/elsewhere.js`, and whatever moves in the street asks there whether anybody is looking.
 
 Layers move at different speeds, and that is all the depth there is: the skyline at 28 percent of the street, the back row at 60, the nearest things at 135. Day, dusk, lit windows and snow are the same drawings with other values in the CSS variables.
+
+Around the walk lie the features, a folder each in `site/assets/js/`:
+
+| Folder              | What is in it                                                                                                                                   |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `intro/`            | The flight through space that opens a first visit, and every fourth one after it                                                                |
+| `town/`             | The welcome, the gate, the people who speak and the card with the visitor's cheese                                                              |
+| `street/`           | The walk itself and what stands along it, from the harbour to the abyss                                                                         |
+| `doors/`            | The film into a house. One timeline plays a scene per house, and the house's own page draws the last picture before its first paint and goes on |
+| `games/`, `scores/` | The games: rules in `sim/`, drawings in `views/`, one frame around them all. The high scores and the names on them                              |
+| `flugt/`            | What Bolleflugten looks like: its rules lie with the other games'                                                                               |
+| `cheese/`, `kiosk/` | The purse and the bets, and the shop where cheese becomes a hat                                                                                 |
+| `heist/`            | What happens to somebody who takes the crown without paying                                                                                     |
+| `disco/`            | Ten seconds of it, for those who type `bmo`                                                                                                     |
+| `privacy/`          | The question about statistics, the answer, and the policy                                                                                       |
+| `canvas/`           | The one drawing loop of the front page, and the buns that float in it                                                                           |
 
 ## The map
 
 `/kort/` is a page of its own. From the town it opens in a frame on top, so a playing song goes on and the way back is there at once. The two talk over `postMessage`, and each side checks the sender.
 
 - **One panel.** Every feature shows itself in the same card through one swap function (`site/kort/js/core/panel.js`). It measures before and after the change and animates between the two, so a card grows in one move and never jumps.
-- **A register.** Features open each other by name through one small object (`site/kort/js/core/state.js`). No two of them import each other in a circle.
+- **Names instead of circles.** The list opens a card, the card leads back to the list, and the quiz to both. Such features call each other by name through one small object (`actions` in `site/kort/js/core/state.js`), which `kort.js` fills at the start. Where the way only goes in one direction, a module imports the other as usual.
 - **Tiles without a tile server.** See [the map as files](decisions/map-as-files.md).
 - **Three threads.** MapLibre reads tiles in one worker, the walking route is found in another, and the shadows are drawn by the graphics chip. The page stays free to answer a tap.
 
 ## One list of places
 
-`site/kort/js/places/places.js` fetches the list, checks it and hands it on. The map, the castle's line about open bakeries, the price index, the exchange and the galaxy import that module, so a new review appears in all of them at once.
+`site/assets/js/places/place-data.js` fetches the list, has it checked by `publication.js` beside it and hands it on. The map, the castle's line about open bakeries, the price index, the exchange, the galaxy and the tower import that module, so a new review appears in all of them at once.
 
 ```mermaid
 sequenceDiagram
@@ -99,11 +120,11 @@ sequenceDiagram
   V->>V: check signature and tree, then draw
 ```
 
-If the file is missing, late or wrong, the page uses the list that is built into the site.
+If the file is missing, late or wrong, the page uses the list that is built into the site. A browser too old to check an Ed25519 signature still checks the tree.
 
 ## Rules apart from pictures
 
-Every game, the chase after the crown, the ride down the tower, the baking and the sailing have modules that hold the rules and know nothing about the screen. They take numbers and return numbers. That is why they can be tested in Node, why they run the same at 60 and 120 frames a second, and why the server can [play a run again](decisions/scores-are-played-again.md).
+Every game, the chase after the crown, the ride down the tower, the baking and the sailing have modules that hold the rules and know nothing about the screen. They are told what was pressed and how much time has passed, and answer with where everything is now. That is why they can be tested in Node, why they run the same at 60 and 120 frames a second, and why the server can [play a run again](decisions/scores-are-played-again.md).
 
 ## 3D
 
@@ -113,7 +134,7 @@ The look is the town's: flat colours in hard bands, an ink outline, hard shadows
 
 ## The server
 
-There is no router, no session and no login on the public site. Each endpoint is one file with one job.
+Each endpoint is one file with one job. Nobody logs in on the public site, so the server has no sessions to keep.
 
 | Endpoint         | Job                                                                                      |
 | ---------------- | ---------------------------------------------------------------------------------------- |
@@ -125,7 +146,7 @@ There is no router, no session and no login on the public site. Each endpoint is
 | `stat.php`       | Totals per hour, after a yes                                                             |
 | `steder.php`     | The signed list of places, read only                                                     |
 
-An endpoint reads its request, calls the parts it needs and answers. The parts are in `site/api/lib/`, one job a file, and the web server refuses to serve them. `http.php` is the door all requests go through: which methods, who may ask, how large and how deep a request may be, and what a refusal looks like. `database.php` opens the databases, `visitor.php` has the keyed hashes that stand in for addresses, and `proof-of-work.php` the signed challenge.
+An endpoint reads its request, calls the parts it needs and answers. The parts are in `site/api/lib/`, one job a file, and the web server refuses to serve them. `http.php` is the door all requests go through: which methods, who may ask, how large and how deep a request may be, and what a refusal looks like. `database.php` opens the databases, `score-list.php` keeps the scores in a JSON file under a lock, `visitor.php` has the keyed hashes that stand in for addresses, and `proof-of-work.php` the signed challenge.
 
 ## BMO Studio
 
@@ -144,18 +165,22 @@ A drawing of an architecture is soon out of date, so the rules are a test. `test
 - a module with rules, or anything it imports, reaches for the page,
 - the start of the town, the map, the galaxy, the sea or the bakery would bring three.js along.
 
+The documents are held to the same standard: `tests/unit/docs.test.mjs` fails when one of them names a file that is not there.
+
 ## Where things are
 
-| Folder                                                         | What is in it                                              |
-| -------------------------------------------------------------- | ---------------------------------------------------------- |
-| `site/`                                                        | The public site, as it is served                           |
-| `site/assets/js/`                                              | The front page and what the pages share                    |
-| `site/kort/`                                                   | Bollekortet, the map                                       |
-| `site/havet/`, `taarnet/`, `galaksen/`, `bag/`                 | The sea, the tower, the galaxy, the bakery                 |
-| `site/indeks/`, `boersen/`, `bydel/`, `horoskop/`, `regnskab/` | The pages made of numbers                                  |
-| `site/api/`                                                    | The endpoints                                              |
-| `studio/public/`, `studio/app/`                                | BMO Studio in the browser and on the server                |
-| `tools/`                                                       | Builders for the map data and the drawings, and the deploy |
-| `tests/`                                                       | See [testing.md](testing.md)                               |
+| Folder                                                         | What is in it                                                                                                |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `site/`                                                        | The public site, as it is served                                                                             |
+| `site/assets/js/`                                              | The front page and what the pages share                                                                      |
+| `site/kort/`                                                   | Bollekortet, the map                                                                                         |
+| `site/havet/`, `taarnet/`, `galaksen/`, `bag/`                 | The sea, the tower, the galaxy, the bakery                                                                   |
+| `site/indeks/`, `boersen/`, `bydel/`, `horoskop/`, `regnskab/` | The pages made of numbers                                                                                    |
+| `site/api/`                                                    | The endpoints                                                                                                |
+| `site/llms.txt`                                                | The whole site told in one text, page by page                                                                |
+| `studio/public/`, `studio/app/`                                | BMO Studio in the browser and on the server                                                                  |
+| `tools/`                                                       | Builders for the map data and the drawings, and the deploy                                                   |
+| `tests/`                                                       | See [testing.md](testing.md)                                                                                 |
+| `pitch/`, `site/pitch/`                                        | The deck that presented the site: its builder and the finished page. The address now leads to the front page |
 
 The Danish names are explained in the [glossary](glossary.md).

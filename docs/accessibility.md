@@ -9,7 +9,7 @@ The town is a list first. Everything the street shows is a link in an HTML list,
 - **Reduced motion.** `prefers-reduced-motion` has a version of its own everywhere: the walk becomes a step, the map jumps instead of flying, the disco keeps still lights.
 - **No flashing.** The disco never flashes more than twice a second.
 - **Screen readers.** The speech boxes are labelled dialogs whose full text is there at once; the typing is only how it looks. Icon buttons have names, toggles say whether they are on, results are announced.
-- **Text.** At least 13.6 px, contrast checked in both themes, and the pages are tested with text at 200 percent.
+- **Text.** What is there to be read is at least 13.6 px. Labels can be smaller: the second line on a house's sign, the words under the map's buttons, the small print in a table. Contrast is checked in both themes, and the pages are tested with text at 200 percent.
 - **Touch.** Buttons are about 44 px high, from an iPhone SE at 320 px and up.
 - **Not by colour alone.** Charts have a table view, pins carry their grade as a number, and a closed place says "Lukket".
 
@@ -17,5 +17,6 @@ The town is a list first. Everything the street shows is a link in an HTML list,
 
 - Two coloured words on Bolleindekset have a contrast of 3.75 to 1, where 4.5 is asked for.
 - The two source links on the map are 17 px high, where 24 is asked for.
+- On a phone the smallest labels in the town and on the map are 10.6 px.
 
-Lighthouse gives 100 on every page but those two, which get 96.
+Lighthouse gives 100 on every page but Bolleindekset and the map, which get 96.

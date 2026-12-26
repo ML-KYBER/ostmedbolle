@@ -47,7 +47,7 @@ High scores are [played again on the server](decisions/scores-are-played-again.m
 | A foreign page posting in a visitor's name | Origin checks, and no cookie to misuse                                                           |
 | Invented scores                            | The replay                                                                                       |
 | Stuffed ballots                            | One vote per browser, proof of work, limits per network, a mean without the top and bottom fifth |
-| Forged reviews                             | Signatures checked by every page                                                                 |
+| Forged reviews                             | A signature checked by every page, in every browser that knows Ed25519                           |
 | Forged mail                                | SPF, DKIM and DMARC set to reject                                                                |
 | A stolen database                          | Hashes instead of codes, sealed fields, no addresses where they are not needed                   |
 
@@ -55,6 +55,8 @@ High scores are [played again on the server](decisions/scores-are-played-again.m
 
 - A program that plays a game in real time looks like a person who does.
 - Ratings are not checked against receipts. The form says so.
+- The games count per address. A line with IPv6 has many of those, so there the limit is weak and the replay is what holds.
+- A browser that does not know Ed25519 checks the Merkle tree alone. That finds a damaged list, not a forged one.
 - Whoever takes over the web server controls the code it sends, and could read the hour of statistics that is still open. A stolen copy of the files is another matter: it opens neither the drafts nor the closed hours, and the key that signs reviews lies in it locked.
 
 ## Found something?

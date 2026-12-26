@@ -13,12 +13,12 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Two sites: ostmedbolle.dk, open to everyone, and studio.ostmedbolle.dk, the private app where Bolle med Ost's reviews are written, signed and published. One signed file connects them.
 - Eleven pages: a town to walk through, a map of every reviewed place, a small sea to sail, and eight pages that each turn the same 121 reviews into something else: a price index, a story, a stock exchange, a galaxy, a tower to climb, a contest between districts, a bun simulator and a horoscope.
 - Around them: six games, four original songs, a walking route planner, a map of the sun, ratings, a monthly vote, a newsletter and a handful of easter eggs, one of them a police chase.
-- Code: 667 JavaScript modules of the site's own in 90,000 lines, half of them 107 lines or shorter. With Studio, the build scripts and the tests the project is about 205,000 lines, libraries not counted.
+- Code: about 900 JavaScript modules of the site's own in 93,000 lines, half of them 82 lines or shorter. With Studio, the build scripts and the tests the project is about 245,000 lines, libraries not counted.
 - Server: static files, seven small PHP endpoints and seven SQLite files.
 - Security: a content policy that starts from nothing allowed, Trusted Types, high scores played again on the server, reviews signed on the reviewer's phone, and no passwords in Studio.
 - Privacy: no cookies on the public site, no tracking, and nothing counted before a yes.
 - Speed: in the last Lighthouse measurement eight of the eleven pages get 95 to 100 for performance on a phone, Bolletårnet 90, the front page 78 to 87 and Bollesimulatoren 73. On a computer every page gets 97 to 100. Best practices is 100 everywhere and accessibility 96 to 100.
-- Tests: over 100 test files, and about 27,500 checks in the last full run before a release, in Chromium, WebKit and Firefox.
+- Tests: about 180 test files, and about 27,500 checks in the last full run before a release, in Chromium, WebKit and Firefox.
 
 ## Contents
 
@@ -70,7 +70,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 - The head script: a few lines of inline code, allowed by their hash in the content policy, run before the first paint. They apply dark mode, decide whether the visit opens on the space intro, the welcome or the town, and on an intro load start fetching three.js and the 3D model at once, before any module has been read.
 - The first picture needs nothing more: the welcome and the town are HTML and CSS, so they stand on the screen before the modules arrive.
-- The entry module is a table of contents. It imports one setup function per part (dark mode, menus, songs, games, the map layer, the newsletter, the counting question and so on) and calls them in order. About 70 small modules load at the start, some 25 more bring the town to life right after, and the rest come through `import()` when they are needed.
+- The entry module is a table of contents. It imports one setup function per part (dark mode, menus, songs, games, the map layer, the newsletter, the counting question and so on) and calls them in order. About 100 small modules load at the start, some 30 more bring the town to life right after, and the rest come through `import()` when they are needed.
 - Guards: the welcome, the counting question, the town's game and the decorations of the season each load on their own, so a fault in one leaves the others standing. If the town has not started after 9 seconds, the head script takes the welcome away and shows the town as it is.
 - When a browser cannot draw 3D: one small module asks whether WebGL works, before any 3D code runs. If not, the map, the galaxy and the tower show the same places as lists, the bakery draws its bun by hand, and Bollehavet stays on the quay.
 - The other pages are built the same way on a smaller scale: one HTML file, one stylesheet, one entry module, and modules with one job each in the same folder. They share the palette, the fonts and the map's list of places, and most of them one page frame and the Menu button.
@@ -81,7 +81,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - One engine, one number: where the Bollenaut stands is a single number, moved by a damped spring with a top speed and a limit on how fast it may change. Keys, wheel, swipe, arrow buttons and clicks only say where he is going.
 - Depth: the skyline moves at 28% of the street's speed, the back row of roofs at 60% and the things closest to the viewer at 135%, so flat drawings read as a street.
 - Everything else listens: for each step the engine sends one event with the place and the nearest building. The cheese, the roofs, the townspeople, the park, the hatter, the doors, the decorations, the disco, the map's preparation and the crown chase all listen to it, so something new in town never means a change in the engine.
-- Drawings: one SVG sprite with 211 symbols for the buildings and the figures, and a second with 33 for the back row, the kerb, the things between the houses, the rock and the street's life, all coloured by CSS variables. Day, dusk walls at night, lit windows, snow on the roofs and Christmas lights are the same drawings with other values in the variables, never a second set.
+- Drawings: one SVG sprite with 215 symbols for the buildings and the figures, and a second with 37 for the back row, the kerb, the things between the houses, the rock and the street's life, all coloured by CSS variables. Day, dusk walls at night, lit windows, snow on the roofs and Christmas lights are the same drawings with other values in the variables, never a second set.
 - One drawing loop: the floating buns, the games and the disco share one loop on canvas, which rests while the intro or the map covers the page.
 - Rules apart from pictures: each game and the crown chase has one module that holds the rules and knows nothing about the screen, and others that draw it. The rules advance in fixed steps, so the same input gives the same result at 60 and 120 frames a second, they can be tested without a browser, and the server can run the same file.
 
@@ -100,7 +100,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - To publish, the member's browser gets the complete public list with one entry per place, hashes the entries into a Merkle tree and compares it with the last list it checked. A sheet names every place that is added, changed, hidden or removed, and the member signs what the sheet lists: the root of the tree, once with Ed25519 and once with ML-DSA-87.
 - The server builds the list again from its own data, checks both signatures and writes one file. In the same step it updates which places can be rated and which can be voted for, and finds the nearest station to a new place.
 - The public endpoint hands that file out unchanged, with an ETag, so a visitor who already has it gets a short "not modified".
-- Every page checks the Ed25519 signature and the whole tree before it shows a place, against a public key that is part of the site's own code. An entry that does not match its hash is left out; a wrong root or signature rejects the file.
+- Every page checks the Ed25519 signature and the whole tree before it shows a place, against a public key that is part of the site's own code. An entry that does not match its hash is left out; a wrong root or signature rejects the file. A browser too old for Ed25519 checks the tree alone.
 - The site also carries a list of its own. If the signed file is rejected, fails to load or takes more than 5 seconds, the pages use that one, so there is always a map.
 
 ### Endpoints and storage
@@ -430,7 +430,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The same answer for a new and a known address, so the form cannot be used to find out who is on the list. A known address gets the mail again at most once per 24 hours, so it cannot be used to fill somebody's inbox.
 - Signups need the same proof of work as ratings and votes, with limits of 10 an hour and 30 a day per network and 300 a day in all, which is also the most mail the site can be made to send.
 - Sending: authenticated SMTP with STARTTLS and certificate checking, through a server that signs the mail. The domain's DMARC policy is p=reject, so receivers turn away mail in its name that is not signed.
-- Tested with 86 checks on the endpoint, the stored row, the limits and the whole mail conversation against a mail server of the test's own, and about 40 in Chromium and WebKit for the timing, the form and unsubscribing.
+- Tested with 98 checks on the endpoint, the stored row, the limits and the whole mail conversation against a mail server of the test's own, and about 40 in Chromium and WebKit for the timing, the form and unsubscribing.
 
 ## BMO Studio
 
@@ -556,7 +556,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Kept out of search on purpose: every page has `noindex`, and this file has it as a header. Somebody who searches for Bolle med Ost should find their own site, bollemedost.dk, not a fan site with the same name, reviews and pictures. For the same reason there is no sitemap and no structured data.
 - robots.txt only closes the folder with the endpoints. The pages stay open to crawlers, because a crawler that may not read a page never sees its noindex.
 - Everything else is done as if the pages were indexed: a Danish title and description of its own on each page, `lang="da"`, one main heading, real headings under it, a `main` region, and real links with real addresses.
-- One address per page: http, www and older addresses (`/map`, `/wrapped`) lead to the right one with a permanent redirect, and the front page names its canonical address. `/stem` is a short link to the vote. `/jul/` is the Christmas calendar of December 2026. It stays until every door has been opened.
+- One address per page: http, www and older addresses (`/map`, `/wrapped`) lead to the right one with a permanent redirect, and the front page names its canonical address. `/stem` is a short link to the vote. `/jul/` was the Christmas calendar of December 2026 and leads to Bolletårnet, which took its place.
 - Every place has an address: `/kort/#name` for a place, and the same for a route, a question, a candidate in the vote, a planet, a niche in the tower, a price and a recipe from the simulator. What can be seen can be shared.
 - Shared links: every page has Open Graph and Twitter card tags with its own title and text, and they share one picture of 1200 × 630, the only file other sites may load.
 - Errors are real errors: an unknown address answers 404 at any depth, with a page that leads home.
@@ -582,7 +582,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## How it is tested
 
-- The size of it: about 90 test files for the browser, over 30 for Node and 7 in Python. The full run for this release went through 92 suites and about 27,500 checks for the site; Studio has about 2,700 of its own.
+- The size of it: 130 test files for the browser, 28 for the rules and the endpoints, and 24 for Studio. The full run for this release went through 92 suites and about 27,500 checks for the site; Studio has about 2,700 of its own.
 - Rules without a browser: the games, the walking route, the question box, the guessing game, the taste profile, the price statistics, the exchange, the districts, the horoscope, the baking rules, the tower's order and landings and the crown chase are tested in Node as pure functions. The route planner alone has 1,692 checks on real streets.
 - The same run everywhere: recorded games are played again in Chromium, WebKit, Firefox and Node, and must end on the same score.
 - Checked against something else: the shadows against a separate method that follows rays through the full models, the price index against a second program in another language, and the scores against all 121 of Bolle med Ost's own.

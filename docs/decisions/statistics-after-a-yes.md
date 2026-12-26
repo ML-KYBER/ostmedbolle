@@ -11,5 +11,6 @@ When an hour is over, the next request seals it to the team's public key, and fr
 **What it costs.**
 
 - The numbers cover the visitors who said yes, and Studio says so.
+- Four of the eleven pages are counted: the town, the map, the price index and the annual report. Beside them it is counted how often a few things are opened, such as a song, a game or the sun on the map.
 - The hour that is still open can be read on the server.
 - A lost team key is lost statistics.

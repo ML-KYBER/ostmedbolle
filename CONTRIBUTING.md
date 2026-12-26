@@ -9,10 +9,10 @@ The linters hold most of this. The rest is here.
 
 ## Files
 
-- What is in `site/` is what the browser gets. There is no bundler, so an import path is a real address and a stack trace points at a real line. Only a page's stylesheets are joined, by the release.
+- What is in `site/` is what the browser gets. There is no bundler, so an import path is a real address and an error names a real file. The release only takes out comments, adds the credit on top and joins a page's stylesheets.
 - One module, one job, named after what it does: `street/jump.js`, `sun/shade-tiles.js`.
 - One stylesheet, one part of a page, in the folder its scripts lie in: `street/castle.css`. What two pages share goes to `css/core/` or `css/pages/`.
-- At most 350 lines in a file, and 60 lines of its own in a function: the functions inside it are counted for themselves (`tools/lint/max-own-lines.js`). What the builders in `tools/` write is left alone. The drawings in `tools/art/` are lists of shapes, so there a function may be longer and a shape may take up to ten values.
+- At most 350 lines in a script, and 60 lines of its own in a function: the functions inside it are counted for themselves (`tools/lint/max-own-lines.js`). What the builders in `tools/` write is left alone. The drawings in `tools/art/` are lists of shapes, so there a function may be longer and a shape may take up to ten values.
 
 ## Large pieces of interface
 
@@ -25,6 +25,8 @@ A feature that grew is split along the same seams everywhere:
 5. **Setup.** A short function creates the four and connects them.
 
 Reading and writing never alternate inside a frame, so the browser lays out the page once.
+
+The ride down the tower is the plainest example: `site/taarnet/ride/ride-physics.js` knows nothing but numbers, `ride-hud.js` writes them on the page and `ride.js` ties them together. The street has all five in `site/assets/js/street/`: `parts.js`, `way.js`, `walk.js`, `view.js` and `street.js`. The cards on the map are smaller, and there one module often holds both the view and the setup.
 
 ## Scripts
 

@@ -19,6 +19,7 @@ npm run test:balance                               # 250 long runs of Bolleflugt
 node tests/browser/map/route.test.mjs              # one suite
 VERBOSE=1 node tests/browser/map/route.test.mjs    # with the checks that passed
 ONLY=iPhone node tests/browser/map/sun.test.mjs    # in the long ones: the parts with that word in their name
+LANES=2 node tests/browser/site/firefox.test.mjs    # Firefox and the house films: two pages at a time, not four
 ```
 
 `npm test` needs Node 24 and PHP on the path, and no settings, build or browser. No test can send a mail: without mail settings the development server writes each one into the data folder, and the suite of the newsletter talks to a mail server of its own on this computer.

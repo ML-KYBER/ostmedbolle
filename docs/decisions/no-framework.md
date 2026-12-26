@@ -1,8 +1,8 @@
 # No framework, no bundler
 
-**Decision.** The public site is HTML, stylesheets and ES modules, served as they are written. No step between the folder and the browser rewrites the scripts.
+**Decision.** The public site is HTML, stylesheets and ES modules, served as they are written. The release takes the comments out of a script and puts the credit on top. Nothing else happens to it between the folder and the browser.
 
-**Why.** Most pages are a finished document that comes alive in places. A framework would send its own code before the first bun, and would decide how the animations are structured, which is the part that needed the most freedom. Without a bundler, an error in production names the real file and line, and anybody can open the developer tools and read the site.
+**Why.** Most pages are a finished document that comes alive in places. A framework would send its own code before the first bun, and would decide how the animations are structured, which is the part that needed the most freedom. Without a bundler, an error in production names the real file and function, and anybody can open the developer tools and read the site.
 
 HTTP/2 sends many small files over one connection, so the old reason for bundling is mostly gone. The front page starts with about 100 small modules; the rest are fetched when they are needed.
 
