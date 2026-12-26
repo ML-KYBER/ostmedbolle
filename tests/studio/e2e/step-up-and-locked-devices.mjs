@@ -158,6 +158,13 @@ async function unlockingAfterAReload() {
     { id: shared.draftId, boks: shared.saved.boks },
   );
   check('reload: drafts stay shut', lockedOpen === 'laast', lockedOpen);
+  const drafts = shared.pA.locator('.kort:has(h2:text-is("Kladder"))');
+  const draftsWhenLocked = await drafts.textContent();
+  check(
+    'reload: Hjem says that the drafts wait for the key',
+    draftsWhenLocked.includes('Kladderne vises, når telefonen er låst op'),
+    draftsWhenLocked,
+  );
   const getsReload = shared.record.gets.A;
   await shared.pA.locator('button:has-text("Lås op")').click();
   await shared.faceId(shared.pA);
@@ -166,6 +173,16 @@ async function unlockingAfterAReload() {
     'reload: one Face ID unlocks',
     unlocked.locked === false && shared.record.gets.A === getsReload + 1,
     shared.record.gets.A - getsReload,
+  );
+  await drafts
+    .getByText('Testbageriet')
+    .waitFor({ timeout: 5000 })
+    .catch(() => {});
+  const draftsWhenOpen = await drafts.textContent();
+  check(
+    'reload: Hjem lists the draft as soon as the device is unlocked',
+    draftsWhenOpen.includes('Testbageriet'),
+    draftsWhenOpen,
   );
   const reopened = await shared.keys(
     shared.pA,
@@ -285,6 +302,16 @@ async function aFalseTeamKeyIsRefused() {
     (await shared.call(shared.pA, 'noegler')).body.mangler?.some(
       item => item.passkey === passkeyD,
     ) === true,
+  );
+  await shared.pB.reload();
+  await shared.pB.locator('button:has-text("Lås op")').click();
+  await shared.faceId(shared.pB);
+  const waiting = shared.pB.locator('li:has(button:has-text("Giv adgang"))');
+  await waiting.waitFor({ timeout: 5000 }).catch(() => {});
+  check(
+    'Hjem names the device that waits as soon as another is unlocked',
+    (await waiting.count()) === 1,
+    await waiting.count(),
   );
   check(
     'attack a: the hand-back is a noegle line',

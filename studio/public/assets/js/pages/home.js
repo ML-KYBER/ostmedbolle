@@ -102,11 +102,13 @@ function draftRow(draft, names) {
   );
 }
 
+function noDraftsText(drafts) {
+  if (drafts === null) return 'Kladder kan ikke vises lige nu.';
+  if (state.locked) return 'Kladderne vises, når telefonen er låst op.';
+  return 'Ingen kladder endnu. Start en med Ny anmeldelse.';
+}
+
 function draftsCard(drafts, names) {
-  const empty =
-    drafts === null
-      ? 'Kladder kan ikke vises lige nu.'
-      : 'Ingen kladder endnu. Start en med Ny anmeldelse.';
   return h(
     'div.kort',
     h('div.kort-hoved', h('h2', 'Kladder'), h('span.tag.jam', icon('laas', 's'), 'Krypteret')),
@@ -115,7 +117,7 @@ function draftsCard(drafts, names) {
           'ul.raekker',
           drafts.map(draft => draftRow(draft, names)),
         )
-      : h('p.sub', empty),
+      : h('p.sub', noDraftsText(drafts)),
   );
 }
 
@@ -280,6 +282,12 @@ async function placeNames(drafts) {
   return names;
 }
 
+/** What only an unlocked device can read: the devices that wait for the team key, and the drafts. */
+async function sealedCards() {
+  const [grants, drafts] = await Promise.all([quiet(pendingGrants), quiet(listDrafts)]);
+  return [grantsCard(grants), draftsCard(drafts, await placeNames(drafts))];
+}
+
 async function load(root, alive, stops) {
   let data;
   try {
@@ -289,22 +297,20 @@ async function load(root, alive, stops) {
     else if (alive()) root.append(failureCard());
     return;
   }
-  const [drafts, grants] = await Promise.all([quiet(listDrafts), quiet(pendingGrants)]);
-  const names = await placeNames(drafts);
+  let locked = state.locked;
+  let [grants, drafts] = await sealedCards();
   if (!alive()) return;
   update({ pending: data.venter ?? 0 });
   const lock = lockedCard();
   const pending = pendingCard(data.venter ?? 0, data.udgivet);
-  const others = [grantsCard(grants), draftsCard(drafts, names)];
   const stats = statsCard();
   const stack = h('div.stak');
   const arrange = () => {
     lock.paint();
     pending.paint(state.locked);
-    const [grantsNode, draftsNode] = others;
     const order = state.locked
-      ? [lock.card, pending.card, grantsNode, draftsNode]
-      : [pending.card, stats.card, grantsNode, lock.card, draftsNode];
+      ? [lock.card, pending.card, grants, drafts]
+      : [pending.card, stats.card, grants, lock.card, drafts];
     stats.refresh();
     const nodes = order.filter(Boolean);
     if (nodes.every((node, index) => stack.children[index] === node)) return;
@@ -312,9 +318,17 @@ async function load(root, alive, stops) {
     stack.replaceChildren(...nodes);
     focused?.focus({ preventScroll: true });
   };
+  const readAgain = async () => {
+    if (state.locked === locked) return;
+    locked = state.locked;
+    if (locked) return;
+    [grants, drafts] = await sealedCards();
+    if (alive()) arrange();
+  };
   arrange();
-  stops.push(subscribe(arrange));
+  stops.push(subscribe(arrange), subscribe(readAgain));
   root.append(stickers(data.tal ?? {}), h('div.to', stack, logCard(data.log)));
+  await readAgain();
 }
 
 export function mount(root) {

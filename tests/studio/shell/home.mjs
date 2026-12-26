@@ -269,7 +269,12 @@ const checkState = index => {
 
 export async function signingIn() {
   shared.wideView = shared.viewport.width >= 900;
-  shared.table = { mig: ME, hjem: HOME, sikkerhed: { ok: false, fejl: 'server' } };
+  shared.table = {
+    mig: ME,
+    hjem: HOME,
+    kladder: { ok: true, kladder: [] },
+    sikkerhed: { ok: false, fejl: 'server' },
+  };
 
   await step(`${shared.label}: boot logged out`, async () => {
     const handle = await open(shared.browser, shared.server, {
