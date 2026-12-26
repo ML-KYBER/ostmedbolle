@@ -1,25 +1,28 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
+import { comesTrue } from '../../support/comes-true.mjs';
 
 const BASE = await siteAddress();
 
 const { check, finish } = createSuite();
-const init = `
+const watchTurns = () => {
   window.__vt = undefined;
-  addEventListener('pagereveal', e => { window.__vt = e.viewTransition ? [...e.viewTransition.types] : null; });
-  addEventListener('pagehide', () => { window.__vt = undefined; });
-  addEventListener('DOMContentLoaded', () => { window.__dor = document.documentElement.classList.contains('fra-dor'); });
-  try { if (!localStorage.getItem('bmo-rum')) localStorage.setItem('bmo-rum', '1'); localStorage.setItem('bmo-by', '1'); localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() })); } catch (e) {}
-`;
-const open = async (browser, options) => {
-  const context = await browser.newContext(options);
-  await context.addInitScript(init);
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message.slice(0, 120)));
-  page.on('console', m => m.type() === 'error' && errors.push(m.text().slice(0, 120)));
-  return { context, page, errors };
+  addEventListener('pagereveal', e => {
+    window.__vt = e.viewTransition ? [...e.viewTransition.types] : null;
+  });
+  addEventListener('pagehide', () => {
+    window.__vt = undefined;
+  });
+  addEventListener('DOMContentLoaded', () => {
+    window.__dor = document.documentElement.classList.contains('fra-dor');
+  });
+};
+const open = async (browser, device) => {
+  const visitor = await openVisitor(browser, BASE, { device });
+  await visitor.context.addInitScript(watchTurns);
+  return visitor;
 };
 const vt = page => page.evaluate(() => window.__vt);
 const nav = async (page, action, type) => {
@@ -47,25 +50,72 @@ const runningNames = (page, selector) =>
       .map(a => a.animationName || a.transitionProperty || '');
   }, selector);
 
-const pages = async (browser, label, options, full) => {
-  const { context, page, errors } = await open(browser, options);
-  await page.goto(`${BASE}/`, { waitUntil: 'load' });
-  await page.waitForTimeout(1200);
+const scrollToStreet = async page => {
   await page.evaluate(() => {
     document.documentElement.classList.add('glider');
     scrollTo(0, document.querySelector('.gade').getBoundingClientRect().top + scrollY);
   });
   await page.waitForTimeout(600);
-  let back = await nav(page, () => page.click('a[href="bag/"]'), 'tilbage');
+};
+
+const historyAndMap = async (page, label) => {
+  await nav(page, () => page.click('a[href="horoskop/"]'));
+  await page.click('.sm-knap');
+  await page.waitForTimeout(400);
+  await nav(page, () => page.click('#sidemenu a[href="/taarnet/"]'));
+  const back = await nav(page, () => page.goBack(), 'tilbage');
+  const types = await vt(page);
+  check(
+    `${label} browser tilbage fra taarnet til horoskop: tilbage`,
+    back,
+    JSON.stringify(types) + ' ' + back,
+  );
+};
+
+const mapToStory = async (page, label, options) => {
+  await page.goto(`${BASE}/kort/`);
+  await page.waitForSelector('html.klar', { timeout: 20000 });
+  await page.waitForTimeout(800);
+  await page.click(options.isMobile ? '#merek-mobil' : '#merek');
+  await page.waitForTimeout(1000);
+  let ark = await nav(
+    page,
+    () => page.locator('#sted :is(button, a)').filter({ hasText: 'Bolleindekset' }).first().click(),
+    'ark',
+  );
   let types = await vt(page);
-  const cleared = await page
-    .waitForFunction(() => !document.documentElement.classList.contains('fra-dor'), null, {
+  check(
+    `${label} kort til indekset: historien stiger`,
+    Array.isArray(types) && !ark,
+    JSON.stringify(types) + ' ' + ark,
+  );
+  ark = await nav(page, () => page.goBack(), 'ark');
+  types = await vt(page);
+  check(`${label} indekset tilbage til kortet: ark`, ark, JSON.stringify(types) + ' ' + ark);
+  await page.goto(`${BASE}/bag/`, { waitUntil: 'load' });
+  await page.waitForTimeout(600);
+  await page.click('.sm-knap');
+  await page.waitForTimeout(400);
+  ark = await nav(page, () => page.click('#sidemenu a[href="/kort/"]'), 'ark');
+  types = await vt(page);
+  check(
+    `${label} bag til kortet: skubbes ind`,
+    Array.isArray(types) && !ark,
+    JSON.stringify(types) + ' ' + ark,
+  );
+};
+
+const pages = async (browser, label, options, full) => {
+  const { context, page, troubles } = await open(browser, options);
+  await page.goto(`${BASE}/`, { waitUntil: 'load' });
+  await page.waitForTimeout(1200);
+  await scrollToStreet(page);
+  let back = await nav(page, () => page.click('a[href="bag/"]'), 'tilbage');
+  const cleared = await comesTrue(
+    page.waitForFunction(() => !document.documentElement.classList.contains('fra-dor'), null, {
       timeout: 4000,
-    })
-    .then(
-      () => true,
-      () => false,
-    );
+    }),
+  );
   const door = await page.evaluate(cleared => [window.__dor, !cleared], cleared);
   check(
     `${label} forside til bag gennem doeren: siden toner frem`,
@@ -79,7 +129,7 @@ const pages = async (browser, label, options, full) => {
   await page.click('.sm-knap');
   await page.waitForTimeout(400);
   back = await nav(page, () => page.click('#sidemenu a[href="/boersen/"]'), 'tilbage');
-  types = await vt(page);
+  let types = await vt(page);
   check(
     `${label} bag til boersen via menuen: skubbes ind`,
     Array.isArray(types) && !back,
@@ -94,55 +144,11 @@ const pages = async (browser, label, options, full) => {
   }));
   check(`${label} forsiden fra en side: ingen velkomst`, !home.welcome, JSON.stringify(home));
   if (full) {
-    await page.evaluate(() => {
-      document.documentElement.classList.add('glider');
-      scrollTo(0, document.querySelector('.gade').getBoundingClientRect().top + scrollY);
-    });
-    await page.waitForTimeout(600);
-    await nav(page, () => page.click('a[href="horoskop/"]'));
-    await page.click('.sm-knap');
-    await page.waitForTimeout(400);
-    await nav(page, () => page.click('#sidemenu a[href="/taarnet/"]'));
-    back = await nav(page, () => page.goBack(), 'tilbage');
-    types = await vt(page);
-    check(
-      `${label} browser tilbage fra taarnet til horoskop: tilbage`,
-      back,
-      JSON.stringify(types) + ' ' + back,
-    );
-    await page.goto(`${BASE}/kort/`);
-    await page.waitForSelector('html.klar', { timeout: 20000 });
-    await page.waitForTimeout(800);
-    await page.click(options.isMobile ? '#merek-mobil' : '#merek');
-    await page.waitForTimeout(1000);
-    let ark = await nav(
-      page,
-      () =>
-        page.locator('#sted :is(button, a)').filter({ hasText: 'Bolleindekset' }).first().click(),
-      'ark',
-    );
-    types = await vt(page);
-    check(
-      `${label} kort til indekset: historien stiger`,
-      Array.isArray(types) && !ark,
-      JSON.stringify(types) + ' ' + ark,
-    );
-    ark = await nav(page, () => page.goBack(), 'ark');
-    types = await vt(page);
-    check(`${label} indekset tilbage til kortet: ark`, ark, JSON.stringify(types) + ' ' + ark);
-    await page.goto(`${BASE}/bag/`, { waitUntil: 'load' });
-    await page.waitForTimeout(600);
-    await page.click('.sm-knap');
-    await page.waitForTimeout(400);
-    ark = await nav(page, () => page.click('#sidemenu a[href="/kort/"]'), 'ark');
-    types = await vt(page);
-    check(
-      `${label} bag til kortet: skubbes ind`,
-      Array.isArray(types) && !ark,
-      JSON.stringify(types) + ' ' + ark,
-    );
+    await scrollToStreet(page);
+    await historyAndMap(page, label);
+    await mapToStory(page, label, options);
   }
-  check(`${label} sider: ingen fejl`, errors.length === 0, errors.join(' | '));
+  check(`${label} sider: ingen fejl`, troubles.length === 0, troubles.join(' | '));
   await context.close();
 };
 
@@ -161,7 +167,7 @@ const calm = async (browser, label, options) => {
 };
 
 const game = async (browser, label, options) => {
-  const { context, page, errors } = await open(browser, options);
+  const { context, page, troubles } = await open(browser, options);
   await page.goto(`${BASE}/`, { waitUntil: 'load' });
   await page.waitForTimeout(1200);
   await page.click('.play');
@@ -204,13 +210,11 @@ const game = async (browser, label, options) => {
     !back.playing && back.scale === 'none' && back.opacity === '1',
     JSON.stringify(back),
   );
-  check(`${label} spil: ingen fejl`, errors.length === 0, errors.join(' | '));
+  check(`${label} spil: ingen fejl`, troubles.length === 0, troubles.join(' | '));
   await context.close();
 };
 
-const chrome = await chromium.launch({
-  args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
-});
+const chrome = await chromium.launch();
 const desktop = { viewport: { width: 1440, height: 900 } };
 await pages(chrome, 'chromium', desktop, true);
 await calm(chrome, 'chromium', desktop);

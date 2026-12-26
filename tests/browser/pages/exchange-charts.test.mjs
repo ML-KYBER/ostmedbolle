@@ -3,9 +3,10 @@ import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
-const SHOTS = path.join(RESULTS, 'natbyg');
+const SHOTS = path.join(RESULTS, 'exchange-charts');
 const SHEETS = [
   '/assets/css/core/fonts.css',
   '/assets/css/core/day.css',
@@ -21,22 +22,12 @@ const { check, finish } = createSuite();
 
 const run = async (browserType, options, label, shot) => {
   const browser = await browserType.launch();
-  const context = await browser.newContext(options);
-  await context.addInitScript(() => {
-    window.__csp = [];
-    document.addEventListener('securitypolicyviolation', e =>
-      window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`),
-    );
+  const { context, page, troubles, violations } = await openVisitor(browser, BASE, {
+    device: options,
   });
   await context.route(/\/indeks\/$/, async route =>
     route.fulfill({ response: await route.fetch(), body: SHELL }),
   );
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
-  page.on('console', m => {
-    if (m.type() === 'error') errors.push(m.text().slice(0, 200));
-  });
   await page.goto(`${BASE}/indeks/`);
   const info = await page.evaluate(async () => {
     const [{ renderCharts }, { buildMarket }, { cpi }, { steder }] = await Promise.all([
@@ -92,8 +83,7 @@ const run = async (browserType, options, label, shot) => {
       document.querySelectorAll('#kurver figure')[1].querySelectorAll('tbody tr')[3]?.cells[0]
         .textContent,
   );
-  const hoverable = options.hasTouch ? false : true;
-  if (hoverable) await circle.hover({ force: true });
+  if (!options.hasTouch) await circle.hover({ force: true });
   else await circle.dispatchEvent('pointerenter');
   const tip = page.locator('#kurver [role=tooltip]');
   check(`${label} tooltip visible`, await tip.isVisible());
@@ -123,10 +113,10 @@ const run = async (browserType, options, label, shot) => {
   check(`${label} race order changes`, before !== after, `${before} / ${after}`);
   check(
     `${label} content policy`,
-    (await page.evaluate(() => window.__csp.length)) === 0,
-    JSON.stringify(await page.evaluate(() => window.__csp)),
+    (await violations()).length === 0,
+    JSON.stringify(await violations()),
   );
-  check(`${label} page errors`, errors.length === 0, errors.join(' | '));
+  check(`${label} page errors`, troubles.length === 0, troubles.join(' | '));
   await page.locator('#kurver figure').nth(2).locator('.kurve-knap').nth(0).click();
   await page.mouse.move(0, 0);
   await page.evaluate(() => (document.querySelector('[role=tooltip]').hidden = true));
