@@ -1,5 +1,12 @@
 const FIELDS = ['bolle', 'smor', 'ost', 'kaffe', 'sodt'];
 const FIRST_DATE = '2015-01-01';
+export const GRADE_LABELS = [
+  ['bolle', 'Bollen'],
+  ['ost', 'Osten'],
+  ['smor', 'Smørret'],
+  ['kaffe', 'Kaffen'],
+  ['sodt', 'Det søde'],
+];
 const DAY_MS = 86400000;
 const COPENHAGEN = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Copenhagen' });
 const NUMBER = '(-?\\d{1,3}(?:\\.\\d+)?)';
@@ -42,6 +49,16 @@ export function kitScore(visit) {
   );
 }
 
+function graded(grades, keys) {
+  return keys.every(key => typeof grades[key] === 'number');
+}
+
+export function scoresOf(grades) {
+  const base = graded(grades, ['bolle', 'smor', 'ost']);
+  const all = base && graded(grades, ['kaffe', 'sodt']);
+  return { bmo: base ? bmoScore(grades) : null, kit: all ? kitScore(grades) : null };
+}
+
 export function today() {
   return COPENHAGEN.format(new Date());
 }
@@ -67,7 +84,7 @@ export function parsePosition(text) {
   if (source === '') return null;
   try {
     source = decodeURIComponent(source);
-  } catch (error) {
+  } catch {
     source = String(text).trim();
   }
   const comma = COMMA_POSITION.exec(source);
@@ -129,33 +146,39 @@ function placeProblems(ny, add) {
   else if (Math.abs(lon) > 180) add('lon', 'Længden skal ligge mellem -180 og 180.');
 }
 
+function choiceProblems(choice, add) {
+  if (choice?.id) return;
+  if (choice?.ny) placeProblems(choice.ny, add);
+  else add('sted', 'Vælg et sted, eller tilføj et nyt.');
+}
+
+function scoreProblems(scores, add) {
+  for (const field of FIELDS) {
+    if (!validScore(scores?.[field])) add(field, 'Sæt en karakter.');
+  }
+}
+
+function detailProblems(details, add) {
+  if (!validDate(details.dato)) add('dato', 'Vælg en dato fra 1. januar 2015 til og med i morgen.');
+  if (String(details.ostetype ?? '').trim().length > 60) add('ostetype', 'Højst 60 tegn.');
+  for (const field of ['pris', 'prisKit']) {
+    if (priceProblem(details[field]))
+      add(field, 'Skriv en pris fra 0 til 2000 kr. med højst to decimaler.');
+  }
+  if (String(details.link ?? '').trim() !== '' && !normaliseLink(details.link)) {
+    add('link', 'Det ligner ikke et opslag eller en reel på Instagram.');
+  }
+  if (new TextEncoder().encode(String(details.note ?? '')).length > 3000) {
+    add('note', 'Noten er for lang. Skriv den kortere.');
+  }
+}
+
 export function validateStep(draft, step) {
   const problems = [];
   const add = (field, message) => problems.push({ field, message });
-  if (step === 1) {
-    if (draft.sted?.id) return problems;
-    if (draft.sted?.ny) placeProblems(draft.sted.ny, add);
-    else add('sted', 'Vælg et sted, eller tilføj et nyt.');
-  } else if (step === 2) {
-    for (const field of FIELDS) {
-      if (!validScore(draft.karakterer?.[field])) add(field, 'Sæt en karakter.');
-    }
-  } else if (step === 3) {
-    const details = draft.detaljer ?? {};
-    if (!validDate(details.dato))
-      add('dato', 'Vælg en dato fra 1. januar 2015 til og med i morgen.');
-    if (String(details.ostetype ?? '').trim().length > 60) add('ostetype', 'Højst 60 tegn.');
-    for (const field of ['pris', 'prisKit']) {
-      if (priceProblem(details[field]))
-        add(field, 'Skriv en pris fra 0 til 2000 kr. med højst to decimaler.');
-    }
-    if (String(details.link ?? '').trim() !== '' && !normaliseLink(details.link)) {
-      add('link', 'Det ligner ikke et opslag eller en reel på Instagram.');
-    }
-    if (new TextEncoder().encode(String(details.note ?? '')).length > 3000) {
-      add('note', 'Noten er for lang. Skriv den kortere.');
-    }
-  }
+  if (step === 1) choiceProblems(draft.sted, add);
+  else if (step === 2) scoreProblems(draft.karakterer, add);
+  else if (step === 3) detailProblems(draft.detaljer ?? {}, add);
   return problems;
 }
 
@@ -169,7 +192,7 @@ export function placeBody(ny) {
   };
 }
 
-function priceOrNull(text) {
+export function priceOrNull(text) {
   const value = parseDecimal(text);
   return Number.isFinite(value) ? value : null;
 }

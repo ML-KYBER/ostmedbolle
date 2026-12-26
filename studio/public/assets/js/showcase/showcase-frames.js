@@ -67,7 +67,7 @@ function sidebar(current) {
   );
 }
 
-export function tabBar(current) {
+function tabBar(current) {
   return h(
     'nav.faner',
     TABS.map(item =>
@@ -99,7 +99,7 @@ export function phone(parts, { theme = '', label = '' } = {}) {
   );
 }
 
-export function browser(parts) {
+function browser(parts) {
   return h(
     'div.fv-pc',
     h(
@@ -109,6 +109,10 @@ export function browser(parts) {
     ),
     h('div.fv-glas', h('div.fv-skaerm.fv-pc-skaerm', parts)),
   );
+}
+
+export function chip(text, index) {
+  return h('span.chip', { 'aria-pressed': String(index === 0) }, text);
 }
 
 export function appScreen(wide, { nav, tab, body, extra = [], theme = '' }) {

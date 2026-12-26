@@ -14,7 +14,7 @@ export function publishButton() {
         button.disabled = true;
         try {
           await publishNow();
-        } catch (error) {
+        } catch {
           return;
         } finally {
           button.disabled = false;

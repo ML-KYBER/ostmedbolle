@@ -14,6 +14,11 @@ const GRADE_ROWS = [
   ['sodt', 'Det søde'],
 ];
 
+function stepTag(done, now) {
+  if (done) return 'li.klar';
+  return now ? 'li.nu' : 'li';
+}
+
 function flowHead(step, saved) {
   return [
     h(
@@ -27,7 +32,7 @@ function flowHead(step, saved) {
       STEPS.map((name, index) => {
         const done = index < step - 1;
         const now = index === step - 1;
-        return h(done ? 'li.klar' : now ? 'li.nu' : 'li', h('i', done ? icon('tjek') : null), name);
+        return h(stepTag(done, now), h('i', done ? icon('tjek') : null), name);
       }),
     ),
     h(
@@ -224,6 +229,45 @@ function confetti() {
   );
 }
 
+function publishSheet() {
+  return [
+    h('div.daemper.fv-daemper'),
+    h(
+      'div.ark.udgiv-ark.fv-ark',
+      h('h2', 'Udgiv på kortet'),
+      h('p.sub', '1 sted ændrer sig. Du signerer hele kortet med 121 steder.'),
+      h(
+        'ul.raekker.udgiv-liste',
+        h('li', h('span.tag', 'Ny anmeldelse'), ' ', h('b', NEW_PLACE.navn)),
+      ),
+      h(
+        'div.knapper',
+        h('span.btn.papir', 'Annuller'),
+        h('span.btn.fv-tryk', icon('face'), 'Signer og udgiv'),
+      ),
+      h('span.fv-faceid', icon('face')),
+    ),
+  ];
+}
+
+function doneScreen() {
+  return h(
+    'section',
+    { dataset: { skaerm: 'ny-udgiv' } },
+    h(
+      'div.kort.faerdig',
+      h('div.kort-hoved', h('h2', 'Udgivet. Nu er den på kortet.')),
+      h('p.sub', 'Anmeldelsen er signeret og står i logbogen.'),
+      h(
+        'div.stak',
+        h('span.btn.ost', 'Lav Instagram-kort'),
+        h('span.btn.papir', 'Ny anmeldelse'),
+        h('span.btn.papir', 'Til Hjem'),
+      ),
+    ),
+  );
+}
+
 export function publishScene(pc, wide) {
   const ready = flow(
     'ny-udgiv',
@@ -242,24 +286,7 @@ export function publishScene(pc, wide) {
       preview(NEW_PLACE, NEW_VISIT),
     ),
   );
-  const sheet = [
-    h('div.daemper.fv-daemper'),
-    h(
-      'div.ark.udgiv-ark.fv-ark',
-      h('h2', 'Udgiv på kortet'),
-      h('p.sub', '1 sted ændrer sig. Du signerer hele kortet med 121 steder.'),
-      h(
-        'ul.raekker.udgiv-liste',
-        h('li', h('span.tag', 'Ny anmeldelse'), ' ', h('b', NEW_PLACE.navn)),
-      ),
-      h(
-        'div.knapper',
-        h('span.btn.papir', 'Annuller'),
-        h('span.btn.fv-tryk', icon('face'), 'Signer og udgiv'),
-      ),
-      h('span.fv-faceid', icon('face')),
-    ),
-  ];
+  const sheet = publishSheet();
   const first = phone(
     [
       h('div.indhold', ready),
@@ -271,23 +298,8 @@ export function publishScene(pc, wide) {
     ],
     { label: 'ark' },
   );
-  const done = h(
-    'section',
-    { dataset: { skaerm: 'ny-udgiv' } },
-    h(
-      'div.kort.faerdig',
-      h('div.kort-hoved', h('h2', 'Udgivet. Nu er den på kortet.')),
-      h('p.sub', 'Anmeldelsen er signeret og står i logbogen.'),
-      h(
-        'div.stak',
-        h('span.btn.ost', 'Lav Instagram-kort'),
-        h('span.btn.papir', 'Ny anmeldelse'),
-        h('span.btn.papir', 'Til Hjem'),
-      ),
-    ),
-  );
   const after = [
-    h('div.indhold', done),
+    h('div.indhold', doneScreen()),
     confetti(),
     h('div.toast.fv-toast', h('span', 'Udgivet. Nu er den på kortet.')),
   ];

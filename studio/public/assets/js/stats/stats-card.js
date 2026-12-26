@@ -1,10 +1,11 @@
 import { h } from '../core/dom.js';
 import { number } from '../core/format.js';
 import { state } from '../core/state.js';
-import { change } from './stats-charts.js';
-import { loadStats, shiftDay, total, weekdayOf } from './stats-data.js';
+import { sameTimeText } from './stats-charts.js';
+import { WEEKDAYS } from './stats-labels.js';
+import { shiftDay, total, weekdayOf } from './stats-counts.js';
+import { loadStats } from './stats-data.js';
 
-const WEEKDAYS = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'];
 const FRESH_MS = 30000;
 
 export function statsCard() {
@@ -49,12 +50,7 @@ export function statsCard() {
         const before = lastWeek.timer.besoeg
           .slice(0, model.hour + 1)
           .reduce((sum, n) => sum + n, 0);
-        note.textContent = [
-          `Sidste ${weekday} til samme tid: ${number(before)}`,
-          change(visits, before),
-        ]
-          .filter(Boolean)
-          .join(', ');
+        note.textContent = sameTimeText(weekday, visits, before);
       } else {
         note.textContent = 'Tal uden cookies. Kun holdet kan læse dem.';
       }

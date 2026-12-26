@@ -1,13 +1,13 @@
 const button = document.getElementById('fremvis-knap');
 const note = document.getElementById('ind-besked');
 const FAILED = 'Fremvisningen kunne ikke hentes. Genindlæs siden og prøv igen.';
-let style = document.getElementById('fremvis-stil');
+const loaded = new WeakSet();
 let busy = false;
-let styled = false;
 let tries = 0;
 
-function loadStyle() {
-  if (styled) return Promise.resolve();
+function loadSheet(link) {
+  if (loaded.has(link)) return Promise.resolve();
+  let style = link;
   if (!style.hasAttribute('disabled')) {
     tries += 1;
     const fresh = style.cloneNode();
@@ -18,7 +18,7 @@ function loadStyle() {
   }
   return new Promise((resolve, reject) => {
     const done = () => {
-      styled = true;
+      loaded.add(style);
       resolve();
     };
     style.addEventListener('load', done, { once: true });
@@ -27,6 +27,9 @@ function loadStyle() {
     if (style.sheet) done();
   });
 }
+
+const loadStyle = () =>
+  Promise.all([...document.querySelectorAll('link[data-fremvis]')].map(loadSheet));
 
 button?.addEventListener('click', async event => {
   if (busy) return;

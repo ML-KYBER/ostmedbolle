@@ -14,7 +14,7 @@ import { statsCard } from '../stats/stats-card.js';
 async function quiet(task) {
   try {
     return await task();
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -130,7 +130,7 @@ function grantRow(item) {
           await grant(item.passkey ?? item.id);
           row.remove();
           notify(`${item.navn} har fået adgang`);
-        } catch (error) {
+        } catch {
           button.disabled = false;
           notify('Det lykkedes ikke. Prøv igen.');
         }

@@ -173,8 +173,8 @@ async function open(prf, ticket) {
     }
     team.print = print;
     if (!mine.aftryk) {
-      const aftryk = await sealBytes(pinKey, [VERSION], pinAad(passkey), print);
-      await post('aftryk-gem', { aftryk: encode(aftryk) }).catch(() => {});
+      const sealed = await sealBytes(pinKey, [VERSION], pinAad(passkey), print);
+      await post('aftryk-gem', { aftryk: encode(sealed) }).catch(() => {});
     }
     return finish(ticket, team, null);
   } catch (error) {
@@ -301,8 +301,8 @@ export async function giveTeamKey(passkeyId) {
     const recipient = { x: decode(target.x), k: decode(target.k) };
     const hold = await wrap(secret, recipient, holdAad(team.holdNr, passkeyId));
     need(team);
-    const pakker = [{ passkey: passkeyId, hold: encode(hold) }];
-    await post('hold-pak', { hold_nr: team.holdNr, pakker });
+    const packages = [{ passkey: passkeyId, hold: encode(hold) }];
+    await post('hold-pak', { hold_nr: team.holdNr, pakker: packages });
   } finally {
     wipe(secret);
   }

@@ -1,9 +1,9 @@
 import { h, icon } from '../core/dom.js';
-import { number, price } from '../core/format.js';
+import { fullDate, number, price } from '../core/format.js';
 import { confirmSheet, notify } from '../core/shell.js';
 import { state } from '../core/state.js';
 import { bunRating } from '../review/bun-rating.js';
-import { bmoScore, kitScore } from '../review/score-rule.js';
+import { GRADE_LABELS, bmoScore, kitScore, tomorrow } from '../review/score-rule.js';
 import { lockMessage, openNote, sealNote } from '../keys/e2e-keys.js';
 import { stepUp } from '../keys/step-up.js';
 import { commit, failureText } from './place-data.js';
@@ -17,29 +17,9 @@ import {
   readNumber,
   readText,
   saveVisit,
-  tomorrow,
 } from './editor-fields.js';
 
-const GRADES = [
-  ['bolle', 'Bollen'],
-  ['ost', 'Osten'],
-  ['smor', 'Smørret'],
-  ['kaffe', 'Kaffen'],
-  ['sodt', 'Det søde'],
-];
-
 const one = value => number(value, 1);
-
-const LONG_DATE = new Intl.DateTimeFormat('da-DK', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
-
-const longDate = iso => {
-  const [year, month, day] = iso.split('-').map(Number);
-  return LONG_DATE.format(new Date(year, month - 1, day));
-};
 
 function noteBlock(ctx, visit) {
   const box = h('div.felt.hemmelig');
@@ -70,7 +50,7 @@ function noteBlock(ctx, visit) {
       area.value = opened;
       area.disabled = false;
       area.placeholder = '';
-    } catch (error) {
+    } catch {
       message.textContent = 'Noten kan ikke åbnes på denne enhed.';
       message.hidden = false;
       return;
@@ -96,7 +76,7 @@ function noteBlock(ctx, visit) {
 
 function visitForm(ctx, visit, rebuild) {
   const reset = ok => ok || rebuild();
-  const grades = GRADES.map(([key, label]) =>
+  const grades = GRADE_LABELS.map(([key, label]) =>
     bunRating({
       label,
       value: visit[key],
@@ -118,7 +98,6 @@ function visitForm(ctx, visit, rebuild) {
       show: show ?? (value => value ?? ''),
       attrs,
     });
-  const money = key => value => comma(value);
   const day = text('dato', 'Dato', readDate, {
     type: 'date',
     min: '2015-01-01',
@@ -137,14 +116,14 @@ function visitForm(ctx, visit, rebuild) {
           'Bolle med ost',
           readNumber('Skriv en pris i kroner, højst to decimaler.', 0, 2000, 2, true),
           { inputmode: 'decimal' },
-          money('pris'),
+          comma,
         ),
         text(
           'prisKit',
           'Med kaffe og sødt',
           readNumber('Skriv en pris i kroner, højst to decimaler.', 0, 2000, 2, true),
           { inputmode: 'decimal' },
-          money('prisKit'),
+          comma,
         ),
       ),
       text('ostetype', 'Ostetype', readText('Højst 60 tegn.', 60, true), { maxlength: 60 }),
@@ -176,7 +155,7 @@ function visitActions(ctx, visit) {
   const remove = async () => {
     const sure = await confirmSheet({
       title: 'Slet anmeldelsen?',
-      text: `Anmeldelsen fra ${longDate(visit.dato)} ligger i papirkurven i 30 dage. Det kræver Face ID.`,
+      text: `Anmeldelsen fra ${fullDate(visit.dato)} ligger i papirkurven i 30 dage. Det kræver Face ID.`,
       action: {
         label: 'Slet',
         run: async () => {
@@ -226,7 +205,7 @@ function visitItem(ctx, visit) {
   };
   toggle.addEventListener('click', () => set(panel.hidden));
   ctx.painters.push(() => {
-    name.textContent = longDate(visit.dato);
+    name.textContent = fullDate(visit.dato);
     sub.textContent =
       [visit.ostetype, visit.pris === null ? null : price(visit.pris)].filter(Boolean).join(', ') ||
       'Ingen detaljer';

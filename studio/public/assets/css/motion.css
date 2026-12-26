@@ -1,113 +1,3 @@
-@property --hul {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-:root {
-  --fjeder: cubic-bezier(0.3, 1.6, 0.5, 1);
-  --glid: cubic-bezier(0.16, 1, 0.3, 1);
-  --vaek: cubic-bezier(0.64, 0, 0.78, 0);
-}
-.vaek {
-  pointer-events: none;
-}
-html:is(.ost-ind, .ost-ud)::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  pointer-events: none;
-  transform-origin: var(--hx, 50%) var(--hy, 46%);
-  background:
-    radial-gradient(
-      circle at var(--hx, 50%) var(--hy, 46%),
-      #2b1d14 calc(var(--hul) + min(3px, var(--hul))),
-      transparent 0
-    ),
-    radial-gradient(
-      circle at 16% 20%,
-      #2b1d14 calc(var(--hul) * 0.62 + min(3px, var(--hul))),
-      transparent 0
-    ),
-    radial-gradient(
-      circle at 84% 16%,
-      #2b1d14 calc(var(--hul) * 0.7 + min(3px, var(--hul))),
-      transparent 0
-    ),
-    radial-gradient(
-      circle at 22% 82%,
-      #2b1d14 calc(var(--hul) * 0.74 + min(3px, var(--hul))),
-      transparent 0
-    ),
-    radial-gradient(
-      circle at 80% 78%,
-      #2b1d14 calc(var(--hul) * 0.66 + min(3px, var(--hul))),
-      transparent 0
-    ),
-    radial-gradient(circle at 66% 62%, #f2a12c 5vmin, transparent 0),
-    radial-gradient(circle at 34% 38%, #f2a12c 3vmin, transparent 0),
-    radial-gradient(circle at 56% 88%, #f2a12c 3.6vmin, transparent 0),
-    radial-gradient(circle at 90% 46%, #f2a12c 2.4vmin, transparent 0),
-    radial-gradient(circle at 8% 56%, #f2a12c 3.4vmin, transparent 0),
-    radial-gradient(circle at 40% 8%, #f2a12c 2vmin, transparent 0), #ffb43f;
-  mask:
-    radial-gradient(circle at var(--hx, 50%) var(--hy, 46%), transparent var(--hul), #000 0),
-    radial-gradient(circle at 16% 20%, transparent calc(var(--hul) * 0.62), #000 0),
-    radial-gradient(circle at 84% 16%, transparent calc(var(--hul) * 0.7), #000 0),
-    radial-gradient(circle at 22% 82%, transparent calc(var(--hul) * 0.74), #000 0),
-    radial-gradient(circle at 80% 78%, transparent calc(var(--hul) * 0.66), #000 0);
-  mask-composite: intersect;
-}
-html.ost-ud::after {
-  animation: ost-luk 0.55s cubic-bezier(0.55, 0, 0.45, 1) 0.85s both;
-}
-html.ost-ind::after {
-  animation: ost-aabn 1.2s cubic-bezier(0.7, 0, 0.2, 1) 2.5s both;
-}
-html.ost-ind:has(body[data-klar])::after {
-  animation-name: ost-aabn-klar;
-  animation-delay: 0.05s;
-}
-html.ost-ind::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  pointer-events: none;
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  animation: ost-fokus 1.2s cubic-bezier(0.5, 0, 0.2, 1) 2.5s both;
-}
-html.ost-ind:has(body[data-klar])::before {
-  animation-name: ost-fokus-klar;
-  animation-delay: 0.05s;
-}
-.ost-skive {
-  display: block;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 999;
-  overflow: visible;
-  pointer-events: none;
-  transform-origin: 50% 50%;
-  will-change: transform, opacity;
-}
-.ost-skive path {
-  fill: #ffb43f;
-  fill-rule: evenodd;
-  stroke: #2b1d14;
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-.ost-skive .s {
-  fill: #2b1d14;
-  stroke: none;
-}
-.ost-skive .p {
-  fill: #f2a12c;
-  stroke: none;
-}
 @media (prefers-reduced-motion: no-preference) {
   [data-skaerm] > *,
   :is(.raekker, .log) > li,
@@ -176,7 +66,7 @@ html.ost-ind:has(body[data-klar])::before {
   .faner [aria-current] i,
   .side-nav [aria-current] .ik,
   .trin .nu i,
-  .bollevalg :is(.valgt, [aria-pressed='true']) img,
+  .bollevalg [aria-pressed='true'] img,
   .valg .rad.valgt .bolle,
   .ok {
     animation: pop 0.45s var(--fjeder);
@@ -240,12 +130,10 @@ html.ost-ind:has(body[data-klar])::before {
   .kontakt::after {
     transition: transform 0.4s var(--fjeder);
   }
-  .felt :is(input, textarea),
-  .vaelg {
+  .felt :is(input, textarea) {
     transition: box-shadow 0.3s var(--fjeder);
   }
-  .felt :is(input, textarea):focus,
-  .vaelg:focus-visible {
+  .felt :is(input, textarea):focus {
     box-shadow: 3px 3px 0 var(--ink);
   }
   .soeg {

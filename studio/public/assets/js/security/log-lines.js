@@ -20,6 +20,30 @@ const bold = detail => h('b', detail.navn ?? '');
 const target = (detail, place) => (visit(detail) ? ['en anmeldelse af ', place] : [place]);
 const verb = text => (who, detail) => [`${who} ${text} `, ...target(detail, bold(detail))];
 
+function returnedKey(detail, name) {
+  const gave = ' gav en nøgle tilbage, som ikke var holdets';
+  return name
+    ? [h('b', owner(name)), ` ${detail.enhed ?? 'enhed'}${gave}`]
+    : [`En enhed${detail.enhed ? ` (${detail.enhed})` : ''}${gave}`];
+}
+
+function statsKey(who, detail) {
+  const done = detail.statistik === 'skiftet' ? 'skiftede' : 'satte';
+  const dropped = detail.slettet ? ` og slettede ${number(detail.slettet)} låste timer` : '';
+  return [
+    `${who} ${done} statistikkens nøgle${dropped}, fingeraftryk `,
+    print(detail.aftryk ?? ''),
+  ];
+}
+
+function givenAccess(who, detail) {
+  return [
+    `${who} gav `,
+    h('b', detail.navn ?? 'en enhed'),
+    ` adgang${detail.enhed ? ` (${detail.enhed})` : ''}`,
+  ];
+}
+
 const LINES = {
   ind: who => [`${who} loggede ind med Face ID`],
   ud: who => [`${who} loggede ud`],
@@ -50,31 +74,12 @@ const LINES = {
     `${number(detail.steder ?? 0)} steder og ${number(detail.besoeg ?? 0)} anmeldelser blev hentet ind`,
   ],
   noegle: (who, detail, line) => {
-    const name = detail.navn ?? line.navn;
     if (detail.version !== undefined)
       return [`Nøglen til data blev skiftet til version ${detail.version}`];
-    if (detail.retur) {
-      const gave = ' gav en nøgle tilbage, som ikke var holdets';
-      return name
-        ? [h('b', owner(name)), ` ${detail.enhed ?? 'enhed'}${gave}`]
-        : [`En enhed${detail.enhed ? ` (${detail.enhed})` : ''}${gave}`];
-    }
-    if (detail.statistik) {
-      const verb = detail.statistik === 'skiftet' ? 'skiftede' : 'satte';
-      const dropped = detail.slettet ? ` og slettede ${number(detail.slettet)} låste timer` : '';
-      return [
-        `${who} ${verb} statistikkens nøgle${dropped}, fingeraftryk `,
-        print(detail.aftryk ?? ''),
-      ];
-    }
+    if (detail.retur) return returnedKey(detail, detail.navn ?? line.navn);
+    if (detail.statistik) return statsKey(who, detail);
     if (detail.aftryk) return [`${who} fik en ny enhedsnøgle, fingeraftryk `, print(detail.aftryk)];
-    if (detail.navn || detail.enhed) {
-      return [
-        `${who} gav `,
-        h('b', detail.navn ?? 'en enhed'),
-        ` adgang${detail.enhed ? ` (${detail.enhed})` : ''}`,
-      ];
-    }
+    if (detail.navn || detail.enhed) return givenAccess(who, detail);
     return detail.hold === undefined ? ['En nøgle blev ændret'] : [`${who} lavede holdets nøgle`];
   },
   backup: (who, detail) => [

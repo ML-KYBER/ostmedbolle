@@ -39,6 +39,41 @@ function trashText(items) {
   return `${number(items)} ting`;
 }
 
+function menuCard(security, trash) {
+  return h(
+    'div.kort.tlf-kun',
+    h(
+      'ul.raekker',
+      row({
+        href: '#nyhedsbrev',
+        glyph: 'brev',
+        name: 'Nyhedsbrev',
+        sub: h('span.sub', 'Dem, der har skrevet sig op'),
+      }),
+      row({ href: '#sikkerhed', tone: 'groen', glyph: 'skjold', name: 'Sikkerhed', sub: security }),
+      row({ href: '#papirkurv', tone: 'koral', glyph: 'skrald', name: 'Papirkurv', sub: trash }),
+      row({
+        href: '#eksport',
+        tone: 'jam',
+        glyph: 'eksport',
+        name: 'Eksport',
+        sub: h('span.sub', 'CSV og underskrevet JSON'),
+      }),
+    ),
+  );
+}
+
+function helpCard() {
+  return h(
+    'div.kort.hjaelp',
+    h('div.kort-hoved.tlf-kun', h('h2', 'Hjælp')),
+    h(
+      'dl',
+      HELP.map(([title, text]) => h('div', h('dt', title), h('dd', text))),
+    ),
+  );
+}
+
 export function mount(root) {
   let alive = true;
   const security = h('span.sub', checksText());
@@ -69,47 +104,8 @@ export function mount(root) {
     heading,
     h(
       'div.stak.papir-liste',
-      h(
-        'div.kort.tlf-kun',
-        h(
-          'ul.raekker',
-          row({
-            href: '#nyhedsbrev',
-            glyph: 'brev',
-            name: 'Nyhedsbrev',
-            sub: h('span.sub', 'Dem, der har skrevet sig op'),
-          }),
-          row({
-            href: '#sikkerhed',
-            tone: 'groen',
-            glyph: 'skjold',
-            name: 'Sikkerhed',
-            sub: security,
-          }),
-          row({
-            href: '#papirkurv',
-            tone: 'koral',
-            glyph: 'skrald',
-            name: 'Papirkurv',
-            sub: trash,
-          }),
-          row({
-            href: '#eksport',
-            tone: 'jam',
-            glyph: 'eksport',
-            name: 'Eksport',
-            sub: h('span.sub', 'CSV og underskrevet JSON'),
-          }),
-        ),
-      ),
-      h(
-        'div.kort.hjaelp',
-        h('div.kort-hoved.tlf-kun', h('h2', 'Hjælp')),
-        h(
-          'dl',
-          HELP.map(([title, text]) => h('div', h('dt', title), h('dd', text))),
-        ),
-      ),
+      menuCard(security, trash),
+      helpCard(),
       h(
         'button.btn.papir.fuld.tlf-kun',
         { type: 'button', 'data-tema': true },

@@ -11,8 +11,8 @@ function daysAgo(days) {
 
 export const GRADES = { bolle: 5, ost: 4.5, smor: 5, kaffe: 4, sodt: 5.5 };
 
-function visit(dato, grades, extra = {}) {
-  return { dato, ...grades, bmo: bmoScore(grades), kit: kitScore(grades), ...extra };
+function visit(day, grades, extra = {}) {
+  return { dato: day, ...grades, bmo: bmoScore(grades), kit: kitScore(grades), ...extra };
 }
 
 export const NEW_PLACE = {

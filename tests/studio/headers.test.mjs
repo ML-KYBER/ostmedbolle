@@ -202,8 +202,8 @@ async function run(base) {
 
   checkHeaders('/', index.headers, importMapHash);
   checkHeaders(
-    '/assets/studio.css',
-    (await send(base, 'GET', '/assets/studio.css')).headers,
+    '/assets/css/base.css',
+    (await send(base, 'GET', '/assets/css/base.css')).headers,
     importMapHash,
   );
   checkHeaders(
@@ -219,7 +219,7 @@ async function run(base) {
     '/index.html',
     '/manifest.webmanifest',
     '/.well-known/security.txt',
-    '/assets/studio.css',
+    '/assets/css/base.css',
     '/assets/app.js',
     '/assets/js/core/theme-early.js',
     '/assets/fonts/dm-sans.woff2',
@@ -276,7 +276,7 @@ async function run(base) {
       check(`${method} ${url} is 405`, refused(response.status, 405), String(response.status));
     }
   }
-  for (const url of ['/', '/assets/studio.css', '/manifest.webmanifest']) {
+  for (const url of ['/', '/assets/css/base.css', '/manifest.webmanifest']) {
     const response = await send(base, 'POST', url, {}, '{}');
     check(`POST ${url} is 405`, refused(response.status, 405), String(response.status));
   }
@@ -285,7 +285,7 @@ async function run(base) {
     const insecure = new URL(base);
     insecure.protocol = 'http:';
     insecure.port = '';
-    const response = await send(insecure.origin, 'GET', '/assets/studio.css?x=1');
+    const response = await send(insecure.origin, 'GET', '/assets/css/base.css?x=1');
     check(
       'http goes to https',
       response.status === 301 && String(response.headers.location).startsWith('https://'),

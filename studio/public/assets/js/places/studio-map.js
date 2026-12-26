@@ -156,7 +156,7 @@ export function pinPicker({ lat, lon, onChange }) {
         removeWhenIdle(map);
       });
       await new Promise(resolve => map.once('load', resolve));
-    } catch (error) {
+    } catch {
       frame.hidden = true;
       note.textContent = PIN_FAILED;
     }
@@ -172,7 +172,7 @@ function readPlace(item) {
   if (typeof item === 'string') {
     try {
       place = JSON.parse(item);
-    } catch (error) {
+    } catch {
       return null;
     }
   }
@@ -223,7 +223,7 @@ export function previewMap(root, places) {
       });
       dropWhenGone(node, () => removeWhenIdle(map));
       await new Promise(resolve => map.once('load', resolve));
-    } catch (error) {
+    } catch {
       node.classList.add('uden-kort');
       note.textContent = PREVIEW_FAILED;
     }

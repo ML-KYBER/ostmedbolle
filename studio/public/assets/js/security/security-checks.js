@@ -1,5 +1,6 @@
 import { get } from '../core/api-client.js';
 import { encode } from '../core/base64url.js';
+import { hex } from '../keys/bytes.js';
 import {
   LockedError,
   openDraft,
@@ -31,8 +32,6 @@ const NO_SNAPSHOT = {
   ml: 'Browseren kan ikke bekræfte ML-DSA-87-underskriften',
   rod: 'Browseren regner en anden rod ud end den underskrevne',
 };
-
-const hex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
 
 function unlockable() {
   return state.passkey?.prf !== false && UNLOCKABLE.has(state.lockReason ?? 'laast');

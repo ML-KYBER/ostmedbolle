@@ -3,6 +3,7 @@ import { decode, encode } from '../core/base64url.js';
 import { LockedError, pendingGrants, pinnedKeys, signers } from '../keys/e2e-keys.js';
 import { leafHash, treeRoot } from '../keys/merkle.js';
 import { dsaVerify } from '../keys/post-quantum.js';
+import { fromHex, hex, utf8 } from '../keys/bytes.js';
 import { confirmPublish } from './publish-sheet.js';
 import { notify } from '../core/shell.js';
 import { stepUp } from '../keys/step-up.js';
@@ -28,14 +29,44 @@ let running = null;
 let queued = null;
 let verified = null;
 
-const utf8 = text => new TextEncoder().encode(text);
-const toHex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-const fromHex = text => Uint8Array.from(text.match(/../g) ?? [], pair => parseInt(pair, 16));
+function stopped() {
+  return new PublishStopped('afbrudt', 'Udgivelsen blev afbrudt.');
+}
+
+function wrongKey() {
+  return new PublishStopped('noegle', 'Holdets nøgle passer ikke. Intet er udgivet.');
+}
+
 const isoTime = unix => new Date(unix * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
 const bytesOf = value => (typeof value === 'string' ? decode(value) : new Uint8Array(value));
 
 function messageOf(nr, tid, key, rootHex, logHex) {
   return ['bmo-studio/v1/udgivet', String(nr), tid, String(key), rootHex, logHex].join('\n');
+}
+
+function headerFits(file) {
+  return (
+    file?.v === 1 &&
+    Number.isInteger(file.nr) &&
+    file.nr >= 1 &&
+    Number.isInteger(file.noegle) &&
+    typeof file.tid === 'string' &&
+    TIME.test(file.tid) &&
+    HEX.test(file.rod) &&
+    HEX.test(file.log)
+  );
+}
+
+function leavesFit(file) {
+  return (
+    typeof file.sig?.ed25519 === 'string' &&
+    typeof file.sig?.mldsa87 === 'string' &&
+    Array.isArray(file.hash) &&
+    Array.isArray(file.blade) &&
+    file.hash.length === file.blade.length &&
+    file.hash.every(item => typeof item === 'string' && HEX.test(item)) &&
+    file.blade.every(item => typeof item === 'string')
+  );
 }
 
 function shapeOf(text) {
@@ -45,23 +76,7 @@ function shapeOf(text) {
   } catch {
     return null;
   }
-  const valid =
-    file?.v === 1 &&
-    Number.isInteger(file.nr) &&
-    file.nr >= 1 &&
-    Number.isInteger(file.noegle) &&
-    typeof file.tid === 'string' &&
-    TIME.test(file.tid) &&
-    HEX.test(file.rod) &&
-    HEX.test(file.log) &&
-    typeof file.sig?.ed25519 === 'string' &&
-    typeof file.sig?.mldsa87 === 'string' &&
-    Array.isArray(file.hash) &&
-    Array.isArray(file.blade) &&
-    file.hash.length === file.blade.length &&
-    file.hash.every(item => typeof item === 'string' && HEX.test(item)) &&
-    file.blade.every(item => typeof item === 'string');
-  return valid ? file : null;
+  return headerFits(file) && leavesFit(file) ? file : null;
 }
 
 async function edValid(publicKey, message, signature) {
@@ -112,10 +127,10 @@ export async function verifySnapshot(text, keys) {
   if (!(await mlValid(bytesOf(keys.ml), message, signatureOf(file.sig.mldsa87)))) {
     return { ...result, fejl: 'ml' };
   }
-  if (toHex(await treeRoot(file.hash.map(fromHex))) !== file.rod) return { ...result, fejl: 'rod' };
+  if (hex(await treeRoot(file.hash.map(fromHex))) !== file.rod) return { ...result, fejl: 'rod' };
   const own = await Promise.all(file.blade.map(leafHash));
   file.blade.forEach((leaf, index) => {
-    if (toHex(own[index]) === file.hash[index]) result.blade.push(leaf);
+    if (hex(own[index]) === file.hash[index]) result.blade.push(leaf);
     else result.faldet.push(index);
   });
   return { ...result, ok: true };
@@ -182,7 +197,7 @@ async function faceId() {
   const unlock = nextUnlock();
   if (!(await stepUp())) {
     unlock.cancel();
-    throw new PublishStopped('afbrudt', 'Udgivelsen blev afbrudt.');
+    throw stopped();
   }
   return unlock.done;
 }
@@ -218,41 +233,47 @@ async function startCandidate() {
   }
 }
 
+async function askApproval(pinned, start) {
+  const previous = await lastSnapshot(pinned, start.nr);
+  const same =
+    previous.blade.length === start.blade.length &&
+    previous.blade.every((leaf, index) => leaf === start.blade[index]);
+  if (!previous.first && !previous.problem && same) {
+    if (!document.querySelector('#toast button')) notify('Intet nyt at udgive.');
+    return { nr: verified.nr, uaendret: true };
+  }
+  const changes = describeChanges(previous.blade, start.blade);
+  const count = start.blade.length;
+  if (
+    !(await confirmPublish({ changes, count, first: previous.first, problem: previous.problem }))
+  ) {
+    throw stopped();
+  }
+  return null;
+}
+
 async function attemptPublish(approved) {
   const key = signers().key;
   const pinned = pinnedKeys();
   if (!pinned || pinned.nr !== key) throw new LockedError('venter');
   const start = await startCandidate();
   if (start.noegle !== key || !Array.isArray(start.blade)) {
-    throw new PublishStopped('noegle', 'Holdets nøgle passer ikke. Intet er udgivet.');
+    throw wrongKey();
   }
-  const rod = toHex(await treeRoot(await Promise.all(start.blade.map(leafHash))));
+  const rod = hex(await treeRoot(await Promise.all(start.blade.map(leafHash))));
   if (approved.rod !== rod || approved.nr !== start.nr) {
-    const previous = await lastSnapshot(pinned, start.nr);
-    const same =
-      previous.blade.length === start.blade.length &&
-      previous.blade.every((leaf, index) => leaf === start.blade[index]);
-    if (!previous.first && !previous.problem && same) {
-      if (!document.querySelector('#toast button')) notify('Intet nyt at udgive.');
-      return { nr: verified.nr, uaendret: true };
-    }
-    const changes = describeChanges(previous.blade, start.blade);
-    const count = start.blade.length;
-    if (
-      !(await confirmPublish({ changes, count, first: previous.first, problem: previous.problem }))
-    ) {
-      throw new PublishStopped('afbrudt', 'Udgivelsen blev afbrudt.');
-    }
+    const unchanged = await askApproval(pinned, start);
+    if (unchanged) return unchanged;
     Object.assign(approved, { rod, nr: start.nr });
   }
   const message = messageOf(start.nr, isoTime(start.tid), start.noegle, rod, start.log);
   const { key: signedWith, ed, ml } = await signBoth(message);
   if (signedWith !== start.noegle) {
-    throw new PublishStopped('noegle', 'Holdets nøgle passer ikke. Intet er udgivet.');
+    throw wrongKey();
   }
   const pinnedEd = await edValid(bytesOf(pinned.ed), message, ed);
   if (!pinnedEd || !(await mlValid(bytesOf(pinned.ml), message, ml))) {
-    throw new PublishStopped('noegle', 'Holdets nøgle passer ikke. Intet er udgivet.');
+    throw wrongKey();
   }
   const done = await post('udgiv-slut', { nr: start.nr, rod, ed: encode(ed), ml: encode(ml) });
   verified = { nr: start.nr, blade: start.blade };

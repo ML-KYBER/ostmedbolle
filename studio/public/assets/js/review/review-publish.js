@@ -5,7 +5,8 @@ import { LockedError, sealNote } from '../keys/e2e-keys.js';
 import { publishNow } from '../publish/publish.js';
 import { placeBody, visitBody } from './score-rule.js';
 import { forgetDraft, saveDraft } from './drafts.js';
-import { fail, firstProblem, gate, previewAside } from './review-flow.js';
+import { fail, firstProblem, gate } from './review-state.js';
+import { previewAside } from './review-preview.js';
 
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

@@ -19,6 +19,12 @@ import {
 import { publishButton } from '../publish/publish-button.js';
 import { visitsCard } from './visit-editor.js';
 
+function statusOf(place) {
+  if (place.skjult) return { look: 'moerk', text: 'Skjult' };
+  if (place.udgivet === null) return { look: '', text: 'Ikke udgivet' };
+  return { look: 'groen', text: 'På kortet' };
+}
+
 function head(ctx) {
   const tag = h('span.tag');
   const title = h('h1');
@@ -26,12 +32,9 @@ function head(ctx) {
   ctx.painters.push(() => {
     const { place } = ctx;
     title.textContent = place.navn;
-    tag.className = `tag ${place.skjult ? 'moerk' : place.udgivet === null ? '' : 'groen'}`.trim();
-    tag.textContent = place.skjult
-      ? 'Skjult'
-      : place.udgivet === null
-        ? 'Ikke udgivet'
-        : 'På kortet';
+    const { look, text } = statusOf(place);
+    tag.className = `tag ${look}`.trim();
+    tag.textContent = text;
     if (ctx.saved === null) ctx.stamp.replaceChildren();
     else ctx.stamp.replaceChildren(h('span.ok.mini', icon('tjek')), `Gemt ${clock(ctx.saved)}`);
   });
@@ -40,7 +43,7 @@ function head(ctx) {
     { href: '#steder', 'aria-label': 'Tilbage til steder' },
     icon('tilbage'),
   );
-  return [h('header.top', back, tag, ctx.udgiv, h('span.fri'), ctx.stamp), title];
+  return [h('header.top', back, tag, ctx.publish, h('span.fri'), ctx.stamp), title];
 }
 
 function basics(ctx) {
@@ -113,7 +116,7 @@ function position(ctx) {
         },
       });
       pin.replaceChildren(...(picker instanceof Node ? [picker] : []));
-    } catch (error) {
+    } catch {
       picker = null;
       pin.replaceChildren();
     }
@@ -218,11 +221,11 @@ function removal(ctx) {
   const hide = h('button.btn.papir.lille', { type: 'button' });
   hide.addEventListener('click', () =>
     enqueue(ctx, async () => {
-      const skjult = !ctx.place.skjult;
-      const body = { type: 'sted', id: ctx.place.id, rev: ctx.place.rev, skjult };
-      const text = skjult ? 'Stedet er skjult på kortet' : 'Stedet er på kortet igen';
+      const hidden = !ctx.place.skjult;
+      const body = { type: 'sted', id: ctx.place.id, rev: ctx.place.rev, skjult: hidden };
+      const text = hidden ? 'Stedet er skjult på kortet' : 'Stedet er på kortet igen';
       const reply = await commit('skjul', body, text, () => ctx.reload());
-      Object.assign(ctx.place, { rev: reply.rev, skjult: skjult ? 1 : 0 });
+      Object.assign(ctx.place, { rev: reply.rev, skjult: hidden ? 1 : 0 });
       return true;
     }),
   );
@@ -268,6 +271,11 @@ function removal(ctx) {
   );
 }
 
+function cardNote(place, shown) {
+  if (place.skjult) return 'Stedet er skjult og vises ikke på kortet.';
+  return shown.length === 0 ? 'Uden en anmeldelse vises stedet ikke på kortet.' : '';
+}
+
 function publicCard(ctx) {
   const holder = h('div.sted-kort');
   const note = h('p.sub');
@@ -276,11 +284,7 @@ function publicCard(ctx) {
     const { place } = ctx;
     const shown = place.besog.filter(visit => !visit.skjult);
     holder.replaceChildren(placeCard({ ...place, ...ctx.preview, besog: shown }));
-    note.textContent = place.skjult
-      ? 'Stedet er skjult og vises ikke på kortet.'
-      : shown.length === 0
-        ? 'Uden en anmeldelse vises stedet ikke på kortet.'
-        : '';
+    note.textContent = cardNote(place, shown);
   });
   return h('div.stak', h('p.sub', 'Sådan ser kortet ud'), holder, note);
 }
@@ -341,14 +345,14 @@ export function mount(root, params) {
     saved: null,
     reload: () => reload(ctx),
   };
-  const udgiv = publishButton();
-  ctx.udgiv = udgiv.button;
+  const publish = publishButton();
+  ctx.publish = publish.button;
   root.append(h('p.sub', { role: 'status' }, 'Henter stedet'));
   reload(ctx);
   const stop = subscribe(() => ctx.notes.forEach(paint => paint()));
   return () => {
     ctx.alive = false;
     stop();
-    udgiv.stop();
+    publish.stop();
   };
 }

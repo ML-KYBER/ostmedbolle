@@ -1,5 +1,6 @@
 import { h, icon } from '../core/dom.js';
-import { ApiError } from '../core/api-client.js';
+import { backToMore } from '../core/list-page.js';
+import { shortFailure } from '../core/api-client.js';
 import { clock } from '../core/format.js';
 import { logCard } from './log-view.js';
 import { ROWS, loadChecks } from './security-checks.js';
@@ -20,19 +21,25 @@ function statNodes(text) {
   return found ? [found[1], h('span.aftryk', found[2])] : text;
 }
 
-function failureText(error) {
-  if (error instanceof ApiError && error.code === 'net')
-    return 'Der er ingen forbindelse. Prøv igen.';
-  if (error instanceof ApiError && error.status === 429) return 'Prøv igen om lidt.';
-  return 'Tjekkene kunne ikke hentes. Prøv igen.';
+const TONES = new Map([
+  [true, ''],
+  [false, 'roed'],
+  [null, 'graa'],
+]);
+
+function passedOf(result) {
+  if (result.ok === result.total) return true;
+  return result.rows.some(row => row.ok === false) ? false : null;
 }
 
 function bannerOf(result) {
-  if (!result) return { tone: 'graa', title: 'Tjekker sikkerheden', sub: 'Et øjeblik' };
-  const tone =
-    result.ok === result.total ? '' : result.rows.some(row => row.ok === false) ? 'roed' : 'graa';
+  if (!result) {
+    return { passed: null, tone: 'graa', title: 'Tjekker sikkerheden', sub: 'Et øjeblik' };
+  }
+  const passed = passedOf(result);
   return {
-    tone,
+    passed,
+    tone: TONES.get(passed),
     title: `${result.ok} af ${result.total} tjek er grønne`,
     sub: `Tjekket lige nu, ${clock(result.time)}`,
   };
@@ -53,12 +60,9 @@ export function mount(root, params) {
   const log = logCard();
 
   function paintBanner(result) {
-    const { tone, title, sub } = bannerOf(result);
+    const { passed, tone, title, sub } = bannerOf(result);
     banner.className = `stor-status${tone ? ` ${tone}` : ''}`;
-    const circle = result
-      ? mark(result.ok === result.total ? true : tone === 'roed' ? false : null)
-      : mark(null);
-    banner.replaceChildren(circle, h('div', h('b', title), h('span', sub)));
+    banner.replaceChildren(mark(passed), h('div', h('b', title), h('span', sub)));
   }
 
   function rowItem(row, checked) {
@@ -105,7 +109,7 @@ export function mount(root, params) {
       proof.load(result.file);
     } catch (error) {
       if (!alive || mine !== stamp) return;
-      message.textContent = failureText(error);
+      message.textContent = shortFailure(error, 'Tjekkene kunne ikke hentes. Prøv igen.');
       message.hidden = false;
       retry.hidden = false;
     }
@@ -118,7 +122,7 @@ export function mount(root, params) {
   paintBanner(null);
   paintRows(null);
   root.append(
-    h('header.top.kun', h('a.rund', { href: '#mere', 'aria-label': 'Tilbage' }, icon('tilbage'))),
+    backToMore(),
     h('h1', 'Sikkerhed'),
     banner,
     message,

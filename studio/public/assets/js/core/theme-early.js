@@ -2,11 +2,11 @@
   const query = new URLSearchParams(location.search);
   let handed = query.get('tema');
   if (handed !== 'dark' && handed !== 'light') handed = null;
-  let saved = handed;
+  let saved;
   try {
     if (handed) localStorage.setItem('studio-tema', handed);
     saved = localStorage.getItem('studio-tema');
-  } catch (error) {
+  } catch {
     saved = handed;
   }
   let dark;

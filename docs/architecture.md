@@ -125,6 +125,12 @@ There is no router, no session and no login on the public site. Each endpoint is
 
 An endpoint reads its request, calls the parts it needs and answers. The parts are in `site/api/lib/`, one job a file, and the web server refuses to serve them. `http.php` is the door all requests go through: which methods, who may ask, how large and how deep a request may be, and what a refusal looks like. `database.php` opens the databases, `visitor.php` has the keyed hashes that stand in for addresses, and `proof-of-work.php` the signed challenge.
 
+## BMO Studio
+
+Studio is one page. `core/shell.js` reads the address after `#`, loads the module for that screen with `import()` and shows it in the frame around it. A screen exports `mount(root, params)` and gives back the function that takes it down again. On a wide screen the list of places stays open beside the place that is being edited.
+
+The screens lie in folders by subject: `review/`, `places/`, `publish/`, `instagram/`, `stats/`, `security/`, `pages/` and `showcase/`, which is the tour for people who are not members. `core/` holds what they share. `keys/` holds the passkey, the team's key, the signatures and the Merkle tree over the signed list.
+
 Studio's server has one address, `api.php`, with the name of the action in it. `studio/app/start.php` checks the request and finds the action in `studio/app/actions/`, where each one says who may use it: anybody, a member, or a member who has just shown the passkey again (`routes.php`). The work is done in the files beside it: `data*.php` for places and visits, `publish*.php` for the signed list, `team-keys.php` and `drafts.php` for what only the members' devices can open, `stats*.php` for the totals and `security-*.php` for what the security page checks. `database.php` and `crypto.php` store and seal it, and `cli/` has the commands for the shell.
 
 ## Where things are

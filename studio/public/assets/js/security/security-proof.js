@@ -1,9 +1,7 @@
 import { h } from '../core/dom.js';
 import { chainCode } from './log-lines.js';
 import { inclusionPath, leafHash } from '../keys/merkle.js';
-
-const hex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-const fromHex = text => Uint8Array.from(text.match(/../g) ?? [], pair => parseInt(pair, 16));
+import { fromHex, hex } from '../keys/bytes.js';
 
 async function pairHash(left, right) {
   const joined = new Uint8Array(1 + left.length + right.length);
@@ -13,7 +11,7 @@ async function pairHash(left, right) {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', joined));
 }
 
-export async function proveLeaf(file, index) {
+async function proveLeaf(file, index) {
   const hashes = file.hash.map(fromHex);
   const leaf = await leafHash(file.blade[index]);
   let node = leaf;
@@ -42,7 +40,7 @@ function placesOf(file) {
   }));
 }
 
-function steps(proof) {
+function stepList(proof) {
   return h(
     'ol.vej',
     proof.steps.map(step =>
@@ -95,7 +93,7 @@ export function proofCard(query = {}) {
       h('p.sub', 'Stedets fingeraftryk, regnet ud lige nu i din browser:'),
       h('code.hel-kode', proof.leaf),
       h('p.sub', 'Sådan klatrer det op til roden, sammen med naboerne i træet:'),
-      steps(proof),
+      stepList(proof),
       h('p.sub', 'Roden, som den er underskrevet med Ed25519 og ML-DSA-87:'),
       h('code.hel-kode', current.rod),
       h(

@@ -8,7 +8,7 @@ let cache = null;
 
 export const known = () => cache;
 
-export function announce() {
+function announce() {
   window.dispatchEvent(new CustomEvent(CHANGED));
 }
 
@@ -26,7 +26,7 @@ export function districts() {
 export async function syncPending() {
   try {
     update({ pending: (await get('hjem')).venter ?? 0 });
-  } catch (error) {
+  } catch {
     return;
   }
 }

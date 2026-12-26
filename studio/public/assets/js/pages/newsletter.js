@@ -1,4 +1,5 @@
 import { h, icon } from '../core/dom.js';
+import { backToMore, listOrEmpty } from '../core/list-page.js';
 import { get } from '../core/api-client.js';
 import { clock, date, number } from '../core/format.js';
 
@@ -25,17 +26,14 @@ function item(person) {
   );
 }
 
+function countText(count) {
+  if (count === 0) return INTRO;
+  return count === 1 ? '1 på listen.' : `${number(count)} på listen, nyeste først.`;
+}
+
 export function mount(root) {
   let alive = true;
-  const list = h('ul.raekker');
-  const card = h('div.kort', { hidden: true }, list);
-  const emptyText = h('p', { role: 'status' });
-  const empty = h(
-    'div.kort.tom-kort',
-    { hidden: true },
-    h('img', { src: '/assets/art/bun-4.svg', alt: '', width: 200, height: 142 }),
-    emptyText,
-  );
+  const listing = listOrEmpty({ hidden: true });
   const count = h('p.sub', 'Henter listen.');
   const retry = h(
     'button.btn.lille.papir',
@@ -43,46 +41,30 @@ export function mount(root) {
     'Prøv igen',
   );
 
-  function paintEmpty(text) {
-    list.replaceChildren();
-    emptyText.textContent = text;
-    card.hidden = true;
-    empty.hidden = false;
-  }
-
   async function load() {
     retry.hidden = true;
     try {
       const { tilmeldte } = await get('nyhedsbrev');
       if (!alive) return;
-      count.textContent =
-        tilmeldte.length === 0
-          ? INTRO
-          : tilmeldte.length === 1
-            ? '1 på listen.'
-            : `${number(tilmeldte.length)} på listen, nyeste først.`;
-      if (tilmeldte.length === 0) paintEmpty('Ingen har skrevet sig op endnu.');
-      else {
-        list.replaceChildren(...tilmeldte.map(item));
-        card.hidden = false;
-        empty.hidden = true;
-      }
-    } catch (error) {
+      count.textContent = countText(tilmeldte.length);
+      if (tilmeldte.length === 0) listing.say('Ingen har skrevet sig op endnu.');
+      else listing.show(tilmeldte.map(item));
+    } catch {
       if (!alive) return;
       count.textContent = INTRO;
-      paintEmpty('Listen kunne ikke hentes.');
+      listing.say('Listen kunne ikke hentes.');
       retry.hidden = false;
     }
   }
 
   root.append(
-    h('header.top.kun', h('a.rund', { href: '#mere', 'aria-label': 'Tilbage' }, icon('tilbage'))),
+    backToMore(),
     h('h1', 'Nyhedsbrev'),
     count,
     h(
       'div.stak.papir-liste.nyhed-liste',
-      card,
-      empty,
+      listing.card,
+      listing.empty,
       retry,
       h(
         'p.note',

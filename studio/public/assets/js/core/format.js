@@ -9,6 +9,11 @@ const monthDayYear = new Intl.DateTimeFormat('da-DK', {
   month: 'short',
   year: 'numeric',
 });
+const dayMonthYear = new Intl.DateTimeFormat('da-DK', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
 const longDay = new Intl.DateTimeFormat('da-DK', {
   weekday: 'long',
   day: 'numeric',
@@ -51,6 +56,11 @@ export function date(iso) {
   return format.format(day);
 }
 
+export function fullDate(iso) {
+  const day = new Date(`${iso}T12:00:00`);
+  return Number.isNaN(day.getTime()) ? '' : dayMonthYear.format(day);
+}
+
 export function longDate(value = new Date()) {
   const text = longDay.format(parseDate(value));
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -60,8 +70,10 @@ export function clock(unix) {
   return clockFormat.format(new Date(unix * 1000));
 }
 
-export function daysLeft(unix) {
-  return Math.max(0, Math.ceil((unix - Date.now() / 1000) / DAY));
+export function namesByCount(counts) {
+  return [...counts]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'da'))
+    .map(([name]) => name);
 }
 
 export function since(unix) {

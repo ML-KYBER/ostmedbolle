@@ -1,4 +1,4 @@
-import { leave } from '../core/dom.js';
+import { leave, trapKeys } from '../core/dom.js';
 
 const WAITING = 'Venter på Face ID.';
 
@@ -7,23 +7,6 @@ function element(tag, className, text) {
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
-}
-
-function trapKeys(sheet, close) {
-  return event => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      close(false);
-    } else if (event.key === 'Tab') {
-      event.preventDefault();
-      event.stopPropagation();
-      const items = [...sheet.querySelectorAll('button:not([disabled])')];
-      const index = items.indexOf(document.activeElement);
-      const step = event.shiftKey ? -1 : 1;
-      items[(index + step + items.length) % items.length]?.focus();
-    }
-  };
 }
 
 export function openStepUpSheet(attempt) {

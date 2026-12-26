@@ -4,16 +4,9 @@ import { number } from '../core/format.js';
 import { setActionBar } from '../core/shell.js';
 import { pinPicker } from '../places/studio-map.js';
 import { parseDecimal, parsePosition } from './score-rule.js';
-import {
-  changed,
-  clearError,
-  labelled,
-  loadPlace,
-  next,
-  nextButton,
-  previewAside,
-  textInput,
-} from './review-flow.js';
+import { changed, clearError, next, nextButton } from './review-state.js';
+import { labelled, textInput } from './review-fields.js';
+import { loadPlace, previewAside } from './review-preview.js';
 
 const SHOWN_PLACES = 4;
 const CENTER = { lat: 55.676, lon: 12.568 };
@@ -27,13 +20,14 @@ const fold = text =>
     .toLocaleLowerCase('da')
     .normalize('NFD')
     .replace(/\p{Mn}/gu, '');
+
 const randomBun = () => (crypto.getRandomValues(new Uint8Array(1))[0] % 6) + 1;
 
 async function loadPlaces() {
   try {
     places = (await get('steder')).steder.filter(place => !place.skjult);
     placesFailed = false;
-  } catch (error) {
+  } catch {
     placesFailed = true;
   }
 }
@@ -41,6 +35,35 @@ async function loadPlaces() {
 function countText(count) {
   if (count === 0) return 'ingen anmeldelser endnu';
   return count === 1 ? '1 anmeldelse' : `${number(count)} anmeldelser`;
+}
+
+function newPlaceForm(ctx, { ny, lat, lon, pinHost }) {
+  return h(
+    'div.felter',
+    { id: 'nyt-form', hidden: !ctx.draft.sted?.ny },
+    labelled(
+      ctx,
+      'navn',
+      'Navn',
+      textInput(ctx, 'navn', ny, { maxlength: 60, autocapitalize: 'words' }),
+    ),
+    labelled(
+      ctx,
+      'by',
+      'Bydel',
+      textInput(ctx, 'by', ny, { maxlength: 40, autocapitalize: 'words' }),
+    ),
+    h(
+      'div.felt',
+      h('span', 'Position'),
+      h('div.to-felter', labelled(ctx, 'lat', 'Bredde', lat), labelled(ctx, 'lon', 'Længde', lon)),
+      h(
+        'small',
+        'Du kan også indsætte et link fra Google Maps eller Apple Maps, eller skrive 55.69, 12.55.',
+      ),
+      pinHost,
+    ),
+  );
 }
 
 function newPlaceBlock(ctx, collapse) {
@@ -69,7 +92,7 @@ function newPlaceBlock(ctx, collapse) {
         },
       });
       pinHost.replaceChildren(...(picker instanceof Node ? [picker] : []));
-    } catch (error) {
+    } catch {
       picker = null;
       pinHost.replaceChildren();
     }
@@ -121,32 +144,7 @@ function newPlaceBlock(ctx, collapse) {
     if (!form.hidden) read(lat) || read(lon);
   };
 
-  const form = h(
-    'div.felter',
-    { id: 'nyt-form', hidden: !draft.sted?.ny },
-    labelled(
-      ctx,
-      'navn',
-      'Navn',
-      textInput(ctx, 'navn', ny, { maxlength: 60, autocapitalize: 'words' }),
-    ),
-    labelled(
-      ctx,
-      'by',
-      'Bydel',
-      textInput(ctx, 'by', ny, { maxlength: 40, autocapitalize: 'words' }),
-    ),
-    h(
-      'div.felt',
-      h('span', 'Position'),
-      h('div.to-felter', labelled(ctx, 'lat', 'Bredde', lat), labelled(ctx, 'lon', 'Længde', lon)),
-      h(
-        'small',
-        'Du kan også indsætte et link fra Google Maps eller Apple Maps, eller skrive 55.69, 12.55.',
-      ),
-      pinHost,
-    ),
-  );
+  const form = newPlaceForm(ctx, { ny, lat, lon, pinHost });
 
   const toggle = h(
     'button.btn.lille.papir',
@@ -184,9 +182,8 @@ function newPlaceBlock(ctx, collapse) {
   );
 }
 
-export function placeStep(ctx) {
-  const { draft } = ctx;
-  const search = h('input', {
+function searchInput() {
+  return h('input', {
     type: 'text',
     inputmode: 'search',
     enterkeyhint: 'search',
@@ -196,6 +193,27 @@ export function placeStep(ctx) {
     placeholder: 'Søg sted eller bydel',
     'aria-label': 'Søg sted eller bydel',
   });
+}
+
+function stepLayout({ search, list, rest, message, block, aside }) {
+  return h(
+    'div.ny-to',
+    h(
+      'div',
+      h('h3.sp', 'Hvor har I været?'),
+      h('label.soeg', icon('soeg'), search),
+      list,
+      rest,
+      message,
+      block,
+    ),
+    aside,
+  );
+}
+
+export function placeStep(ctx) {
+  const { draft } = ctx;
+  const search = searchInput();
   const list = h('ul.raekker.valg', { 'aria-label': 'Steder' });
   const rest = h('p.sub.rest', { role: 'status' });
   const message = h('p.besked', { id: 'sted-fejl', role: 'alert', hidden: true });
@@ -280,19 +298,5 @@ export function placeStep(ctx) {
   paintList();
   loadPlaces().then(() => ctx.alive && paintList());
   setActionBar(nextButton(ctx));
-  return [
-    h(
-      'div.ny-to',
-      h(
-        'div',
-        h('h3.sp', 'Hvor har I været?'),
-        h('label.soeg', icon('soeg'), search),
-        list,
-        rest,
-        message,
-        block,
-      ),
-      aside,
-    ),
-  ];
+  return [stepLayout({ search, list, rest, message, block, aside })];
 }

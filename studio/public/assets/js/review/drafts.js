@@ -1,6 +1,7 @@
 import { ApiError, get, post } from '../core/api-client.js';
 import { state } from '../core/state.js';
 import { openDraft, sealDraft } from '../keys/e2e-keys.js';
+import { hex } from '../keys/bytes.js';
 import { today } from './score-rule.js';
 
 const memory = new Map();
@@ -13,7 +14,7 @@ const unix = () => Math.floor(Date.now() / 1000);
 
 export function newDraftId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return hex(bytes);
 }
 
 export function emptyDraft(id = newDraftId()) {
@@ -43,10 +44,10 @@ async function learnRevision(id) {
   revisions.set(id, rows.find(row => row.id === id)?.rev ?? 0);
 }
 
-async function write(id, boks) {
+async function write(id, box) {
   for (let attempt = 0; ; attempt += 1) {
     try {
-      const reply = await post('kladde-gem', { id, rev: revisions.get(id) ?? 0, boks });
+      const reply = await post('kladde-gem', { id, rev: revisions.get(id) ?? 0, boks: box });
       revisions.set(id, reply.rev);
       return;
     } catch (error) {
@@ -106,7 +107,7 @@ export async function loadDraft(id) {
     memory.set(id, draft);
     savedAt.set(id, row.aendret);
     return draft;
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -120,7 +121,7 @@ export async function listDrafts() {
         if (found.has(row.id)) continue;
         try {
           found.set(row.id, complete(await openDraft(row.id, row.boks), row.id));
-        } catch (error) {
+        } catch {
           continue;
         }
       }
@@ -139,15 +140,4 @@ export function forgetDraft(id) {
   memory.delete(id);
   revisions.delete(id);
   savedAt.delete(id);
-}
-
-export async function deleteDraft(id) {
-  if (!state.locked) {
-    try {
-      await post('kladde-slet', { id });
-    } catch (error) {
-      if (!(error instanceof ApiError) || error.status !== 404) throw error;
-    }
-  }
-  forgetDraft(id);
 }

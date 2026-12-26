@@ -2,16 +2,11 @@ import { h, icon, clear } from '../core/dom.js';
 import { get } from '../core/api-client.js';
 import { state } from '../core/state.js';
 import { setActionBar } from '../core/shell.js';
+import { namesByCount } from '../core/format.js';
 import { normaliseLink, today, tomorrow, validateStep } from './score-rule.js';
-import {
-  changed,
-  clearError,
-  labelled,
-  nextButton,
-  previewAside,
-  showErrors,
-  textInput,
-} from './review-flow.js';
+import { changed, clearError, nextButton, showErrors } from './review-state.js';
+import { labelled, textInput } from './review-fields.js';
+import { previewAside } from './review-preview.js';
 
 let cheeses = null;
 
@@ -25,17 +20,14 @@ async function loadCheeses() {
         if (visit.ostetype) count.set(visit.ostetype, (count.get(visit.ostetype) ?? 0) + 1);
       }
     }
-  } catch (error) {
+  } catch {
     count.clear();
   }
-  cheeses = [...count]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'da'))
-    .map(([name]) => name);
+  cheeses = namesByCount(count);
   return cheeses;
 }
 
-export function detailsStep(ctx) {
-  const details = ctx.draft.detaljer;
+function dateField(ctx, details) {
   const date = textInput(ctx, 'dato', details, {
     type: 'date',
     min: '2015-01-01',
@@ -57,20 +49,27 @@ export function detailsStep(ctx) {
   date.addEventListener('input', () =>
     chip.setAttribute('aria-pressed', String(date.value === today())),
   );
+  return { date, chip };
+}
+
+function cheeseSuggestions(ctx) {
   const suggestions = h('datalist', { id: 'ostetyper' });
   loadCheeses().then(names => {
     if (ctx.alive)
       suggestions.append(...names.slice(0, 40).map(name => h('option', { value: name })));
   });
-  const cheese = textInput(ctx, 'ostetype', details, {
-    list: 'ostetyper',
-    maxlength: 60,
-    placeholder: 'Vesterhavsost',
+  return suggestions;
+}
+
+function priceField(ctx, key, label, example) {
+  const control = textInput(ctx, key, ctx.draft.detaljer, {
+    inputmode: 'decimal',
+    placeholder: example,
   });
-  const price = (key, label, example) => {
-    const control = textInput(ctx, key, details, { inputmode: 'decimal', placeholder: example });
-    return labelled(ctx, key, label, control, { wrap: h('span.enhed', control, h('i', 'kr.')) });
-  };
+  return labelled(ctx, key, label, control, { wrap: h('span.enhed', control, h('i', 'kr.')) });
+}
+
+function linkField(ctx, details) {
   const hint = h('small.fint', { role: 'status' });
   const link = textInput(ctx, 'link', details, {
     inputmode: 'url',
@@ -95,9 +94,12 @@ export function detailsStep(ctx) {
     );
   });
   paintHint();
-  let note;
+  return { link, hint };
+}
+
+function noteField(ctx, details) {
   if (state.locked) {
-    note = h(
+    return h(
       'div.felt.hemmelig',
       h('span', icon('laas', 's'), 'Privat note'),
       h(
@@ -105,18 +107,31 @@ export function detailsStep(ctx) {
         'Lås telefonen op for at skrive en privat note. Kladden gemmes først, når telefonen er låst op.',
       ),
     );
-  } else {
-    const area = h('textarea', { rows: 2, maxlength: 1500, value: details.note });
-    area.addEventListener('input', () => {
-      details.note = area.value;
-      clearError(ctx, 'note');
-      changed(ctx);
-    });
-    note = labelled(ctx, 'note', [icon('laas', 's'), 'Privat note'], area, {
-      after: [h('small', 'Kun holdet kan læse den. Den bliver aldrig udgivet.')],
-    });
-    note.classList.add('hemmelig');
   }
+  const area = h('textarea', { rows: 2, maxlength: 1500, value: details.note });
+  area.addEventListener('input', () => {
+    details.note = area.value;
+    clearError(ctx, 'note');
+    changed(ctx);
+  });
+  const note = labelled(ctx, 'note', [icon('laas', 's'), 'Privat note'], area, {
+    after: [h('small', 'Kun holdet kan læse den. Den bliver aldrig udgivet.')],
+  });
+  note.classList.add('hemmelig');
+  return note;
+}
+
+export function detailsStep(ctx) {
+  const details = ctx.draft.detaljer;
+  const { date, chip } = dateField(ctx, details);
+  const suggestions = cheeseSuggestions(ctx);
+  const cheese = textInput(ctx, 'ostetype', details, {
+    list: 'ostetyper',
+    maxlength: 60,
+    placeholder: 'Vesterhavsost',
+  });
+  const { link, hint } = linkField(ctx, details);
+  const note = noteField(ctx, details);
   setActionBar(nextButton(ctx));
   const fields = h(
     'div.felter',
@@ -124,8 +139,8 @@ export function detailsStep(ctx) {
     labelled(ctx, 'ostetype', 'Ostetype', cheese, { after: [suggestions] }),
     h(
       'div.to-felter',
-      price('pris', 'Bolle med ost', '35'),
-      price('prisKit', 'Med kaffe og sødt', '108'),
+      priceField(ctx, 'pris', 'Bolle med ost', '35'),
+      priceField(ctx, 'prisKit', 'Med kaffe og sødt', '108'),
     ),
     labelled(ctx, 'link', 'Link til Instagram', link, { after: [hint] }),
     note,

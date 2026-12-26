@@ -1,0 +1,215 @@
+.fv-skaerm [data-skaerm] {
+  max-width: none;
+}
+.fv-tlf-skaerm .indhold {
+  max-width: none;
+  margin: 0;
+  padding: calc(var(--sat) + 1.1rem) 1.1rem calc(var(--sab) + 6.8rem);
+}
+#fremvis .fv-tlf-skaerm .faner {
+  display: grid;
+}
+.fv-tlf-skaerm::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: calc(var(--sab) + 7.2rem);
+  background: linear-gradient(to top, var(--cream) calc(var(--sab) + 4.85rem), transparent);
+  pointer-events: none;
+}
+.fv-tlf-skaerm:has(.handling)::after,
+.fv-tlf-skaerm:has(.fv-hjemskaerm)::after {
+  content: none;
+}
+#fremvis .fv-pc-skaerm .side {
+  display: flex;
+}
+.fv-pc-skaerm .indhold {
+  overflow: hidden;
+}
+.fv-skaerm .side-nav .gruppe {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.fv-maane {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: auto;
+}
+.fv-skaerm .mig .tekst {
+  display: grid;
+}
+.fv-skaerm .mig .sub {
+  text-decoration: underline;
+}
+.fv-skaerm input,
+.fv-skaerm textarea {
+  pointer-events: none;
+}
+.fv-delt {
+  display: grid;
+  grid-template-columns: 18rem minmax(0, 1fr);
+  gap: 2.2rem;
+  align-items: start;
+}
+.fv-delt .fv-editor {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-areas: none;
+  gap: 1.2rem;
+  align-items: start;
+}
+.fv-delt .fv-editor > * {
+  grid-area: auto;
+}
+.fv-sted .top .gemt {
+  margin: 0;
+}
+.fv-lag {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--cream);
+}
+.fv-efter-lag {
+  z-index: 8;
+}
+.fv-fortryd {
+  position: absolute;
+}
+.fv-konfetti {
+  position: absolute;
+}
+.fv-konfetti i {
+  opacity: 0;
+}
+.fv-toast {
+  position: absolute;
+}
+.fv-tlf-skaerm:has(.faner) .fv-toast {
+  --over: 6.85rem;
+}
+.fv-fil {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1.2rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  background: var(--ok);
+  color: var(--on);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-1.5deg);
+}
+.fv-faceid {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: -2.75rem 0 0 -2.75rem;
+  color: var(--on);
+  background: var(--ok);
+  border: 2px solid var(--ink);
+  border-radius: 1.6rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  opacity: 0;
+}
+.fv-faceid .ik {
+  width: 3.2rem;
+  height: 3.2rem;
+}
+.fv-par {
+  display: flex;
+  align-items: flex-start;
+}
+.fv-par > .fv-tlf + .fv-tlf {
+  margin-top: calc(60px * var(--s));
+  margin-left: calc(-36px * var(--s));
+  rotate: 2deg;
+}
+.fv-par:not(.fv-hjem) > .fv-tlf:first-child {
+  z-index: 1;
+}
+.fv-med-story {
+  display: flex;
+  align-items: center;
+}
+.fv-story {
+  flex: none;
+  width: calc(250px * var(--s));
+  margin-left: calc(-26px * var(--s));
+  rotate: 4deg;
+}
+.fv-hjemskaerm {
+  position: absolute;
+  inset: 0;
+  padding: 78px 28px 0;
+  background: linear-gradient(165deg, var(--cheese), var(--orange) 70%);
+}
+.fv-gitter {
+  display: grid;
+  grid-template-columns: repeat(4, 62px);
+  justify-content: space-between;
+  row-gap: 30px;
+}
+.fv-felt {
+  width: 62px;
+  height: 62px;
+  background: color-mix(in srgb, var(--paper) 38%, transparent);
+  border: 2px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 16px;
+}
+.fv-app {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  height: 62px;
+}
+.fv-app img {
+  width: 62px;
+  height: 62px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.fv-app small {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--on);
+}
+.fv-dok {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 92px;
+  background: color-mix(in srgb, var(--paper) 40%, transparent);
+  border-radius: 34px;
+}
+.fv-dag {
+  --orange: #ff632c;
+  --orange-dark: #e0501d;
+  --cream: #f9f3e8;
+  --paper: #fff9ee;
+  --cheese: #ffb43f;
+  --ink: #2b1d14;
+  --ink-soft: #6b5a4c;
+  --line: rgba(43, 29, 20, 0.2);
+  --jam: #7cc8f2;
+  --on: #2b1d14;
+  --ok: #8fd6a1;
+  color-scheme: light;
+}

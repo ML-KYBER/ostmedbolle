@@ -1,4 +1,4 @@
-import { h, icon, leave } from '../core/dom.js';
+import { h, icon, leave, trapKeys } from '../core/dom.js';
 
 const LABELS = {
   ny: ['Ny på kortet', 'tag.groen'],
@@ -31,23 +31,6 @@ function sorted(changes) {
   return [...changes].sort(
     (a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.name.localeCompare(b.name, 'da'),
   );
-}
-
-function trapKeys(sheet, close) {
-  return event => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      close(false);
-    } else if (event.key === 'Tab') {
-      event.preventDefault();
-      event.stopPropagation();
-      const items = [...sheet.querySelectorAll('button:not([disabled])')];
-      const index = items.indexOf(document.activeElement);
-      const step = event.shiftKey ? -1 : 1;
-      items[(index + step + items.length) % items.length]?.focus();
-    }
-  };
 }
 
 export function confirmPublish({ changes, count, first, problem }) {

@@ -1,18 +1,12 @@
 import { h, icon } from '../core/dom.js';
-import { ApiError, get } from '../core/api-client.js';
+import { backToMore } from '../core/list-page.js';
+import { get, shortFailure } from '../core/api-client.js';
 import { date, number } from '../core/format.js';
 import { formatCsv } from '../core/csv-format.js';
 import { saveFile } from '../core/download-file.js';
 import { statsCsv } from '../stats/stats-data.js';
 
 const SAFE_NAME = /^[\w.-]{1,80}$/;
-
-function failureText(error) {
-  if (error instanceof ApiError && error.code === 'net')
-    return 'Der er ingen forbindelse. Prøv igen.';
-  if (error instanceof ApiError && error.status === 429) return 'Prøv igen om lidt.';
-  return 'Filen kunne ikke hentes. Prøv igen.';
-}
 
 function exportCard({ title, text, label, run }) {
   const status = h('p.eksport-tekst', { role: 'status', hidden: true });
@@ -29,7 +23,8 @@ function exportCard({ title, text, label, run }) {
           status.textContent = await run();
           status.hidden = false;
         } catch (error) {
-          message.textContent = error.shown ?? failureText(error);
+          message.textContent =
+            error.shown ?? shortFailure(error, 'Filen kunne ikke hentes. Prøv igen.');
           message.hidden = false;
         } finally {
           button.disabled = false;
@@ -70,7 +65,7 @@ async function downloadSigned() {
   if (typeof fil !== 'string') {
     throw Object.assign(new Error('tom'), { shown: 'Der er ikke udgivet noget endnu.' });
   }
-  let file = null;
+  let file;
   try {
     file = JSON.parse(fil);
   } catch {
@@ -98,7 +93,7 @@ async function downloadStats() {
 
 export function mount(root) {
   root.append(
-    h('header.top.kun', h('a.rund', { href: '#mere', 'aria-label': 'Tilbage' }, icon('tilbage'))),
+    backToMore(),
     h('h1', 'Eksport'),
     h(
       'p.eksport-tekst',

@@ -36,25 +36,37 @@ function plain(value) {
   );
 }
 
-function setProp(element, key, value) {
-  if (value === null || value === undefined) return;
-  if (key === 'class' || key === 'className') {
-    for (const name of String(value).split(/\s+/)) if (name) element.classList.add(name);
-  } else if (key === 'style' && plain(value)) {
-    for (const [name, part] of Object.entries(value)) element.style.setProperty(name, String(part));
-  } else if (key === 'dataset' && plain(value)) {
-    for (const [name, part] of Object.entries(value)) element.dataset[name] = String(part);
-  } else if (key.startsWith('on') && typeof value === 'function') {
-    element.addEventListener(key.slice(2).toLowerCase(), value);
-  } else if (PROPERTIES.has(key) && !(element instanceof SVGElement)) {
-    element[key] = value;
-  } else if (key.startsWith('aria-') && typeof value === 'boolean') {
+function addClasses(element, value) {
+  for (const name of String(value).split(/\s+/)) if (name) element.classList.add(name);
+}
+
+function setStyle(element, value) {
+  for (const [name, part] of Object.entries(value)) element.style.setProperty(name, String(part));
+}
+
+function setData(element, value) {
+  for (const [name, part] of Object.entries(value)) element.dataset[name] = String(part);
+}
+
+function setAttribute(element, key, value) {
+  if (key.startsWith('aria-') && typeof value === 'boolean') {
     element.setAttribute(key, String(value));
   } else if (value === true) {
     element.setAttribute(key, '');
   } else if (value !== false) {
     element.setAttribute(key, String(value));
   }
+}
+
+function setProp(element, key, value) {
+  if (value === null || value === undefined) return;
+  if (key === 'class' || key === 'className') addClasses(element, value);
+  else if (key === 'style' && plain(value)) setStyle(element, value);
+  else if (key === 'dataset' && plain(value)) setData(element, value);
+  else if (key.startsWith('on') && typeof value === 'function') {
+    element.addEventListener(key.slice(2).toLowerCase(), value);
+  } else if (PROPERTIES.has(key) && !(element instanceof SVGElement)) element[key] = value;
+  else setAttribute(element, key, value);
 }
 
 function addChildren(element, children) {
@@ -95,6 +107,10 @@ export function icon(name, size) {
   );
 }
 
+export function byId(id) {
+  return document.getElementById(id);
+}
+
 export function clear(node) {
   node.replaceChildren();
   return node;
@@ -116,4 +132,21 @@ export function leave(node, look) {
   ghost.addEventListener('animationend', event => event.target === ghost && drop());
   setTimeout(drop, 700);
   node.after(ghost);
+}
+
+export function trapKeys(sheet, close) {
+  return event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      close(false);
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      event.stopPropagation();
+      const items = [...sheet.querySelectorAll('button:not([disabled])')];
+      const index = items.indexOf(document.activeElement);
+      const step = event.shiftKey ? -1 : 1;
+      items[(index + step + items.length) % items.length]?.focus();
+    }
+  };
 }

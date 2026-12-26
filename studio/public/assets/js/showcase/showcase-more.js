@@ -1,7 +1,7 @@
 import { h, icon } from '../core/dom.js';
 import { clock, date } from '../core/format.js';
 import { chainCode, lineParts } from '../security/log-lines.js';
-import { appScreen, phone } from './showcase-frames.js';
+import { appScreen, chip, phone } from './showcase-frames.js';
 import { homeScene } from './showcase-screens.js';
 import { CHECKS, SIGNUPS, TRASH, logLines } from './showcase-data.js';
 
@@ -94,9 +94,7 @@ export function securityScene(wide) {
         h('div.kort-hoved', h('h2', 'Logbog'), h('span.tag.groen', 'Kæden er hel')),
         h(
           'div.chips',
-          ['Alle', 'Login', 'Ændringer', 'Udgivelser', 'Nøgler og adgang', 'Afvist'].map(
-            (text, index) => h('span.chip', { 'aria-pressed': String(index === 0) }, text),
-          ),
+          ['Alle', 'Login', 'Ændringer', 'Udgivelser', 'Nøgler og adgang', 'Afvist'].map(chip),
         ),
         h(
           'ol.log',

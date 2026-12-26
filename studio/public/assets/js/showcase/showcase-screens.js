@@ -1,26 +1,19 @@
 import { h, icon } from '../core/dom.js';
-import { clock, date, longDate, number } from '../core/format.js';
+import { clock, longDate, number } from '../core/format.js';
 import { lineParts } from '../security/log-lines.js';
 import { hoursEditor } from '../places/opening-hours.js';
-import { bars, change, columns } from '../stats/stats-charts.js';
 import { cardFacts, captionText } from '../instagram/card-text.js';
 import { drawCard, loadCardAssets } from '../instagram/card-draw.js';
-import { appScreen, phone } from './showcase-frames.js';
+import { appScreen, chip, phone } from './showcase-frames.js';
 import {
   EDITED_PLACE,
   HOURS,
   NEW_PLACE,
   NEW_VISIT,
   PLACES,
-  PUBLISH_DAYS,
-  SOURCES,
   TALLY,
-  daySeries,
   logLines,
-  minuteSeries,
 } from './showcase-data.js';
-
-const DAY = 86400;
 
 function logCard(lines) {
   return h(
@@ -123,10 +116,7 @@ function placeList(publish) {
       ),
       h(
         'div.liste-rul',
-        h(
-          'div.chips',
-          chips.map((text, index) => h('span.chip', { 'aria-pressed': String(index === 0) }, text)),
-        ),
+        h('div.chips', chips.map(chip)),
         h(
           'div.chips.bydele',
           h('span.chips-etiket', 'Bydel'),
@@ -229,90 +219,6 @@ export function placesScene(wide) {
     body: placeList(true),
     extra: h('div.fv-lag.fv-glid', h('div.indhold', placeEditor())),
   });
-}
-
-function percentText(now, before) {
-  return change(now, before);
-}
-
-export function statsScene(wide) {
-  const minutes = minuteSeries();
-  const days = daySeries();
-  const today = Math.floor(Date.now() / 1000);
-  const first = today - 29 * DAY;
-  const best = days.indexOf(Math.max(...days));
-  const total = days.reduce((sum, value) => sum + value, 0);
-  const whole = SOURCES.reduce((sum, row) => sum + row.value, 0);
-  const body = h(
-    'section',
-    { dataset: { skaerm: 'statistik' } },
-    h('h1', 'Statistik'),
-    h('p.sub', 'Tal uden cookies og uden script. Kun holdet kan læse dem.'),
-    h(
-      'div.stak.statistik',
-      h(
-        'div.kort.lige-nu',
-        h('div.kort-hoved', h('h2', 'Lige nu'), h('span.tag.groen', 'Live')),
-        h(
-          'div.stor-tal',
-          h('p', h('b', '23'), h('span', 'sidevisninger de sidste 5 minutter')),
-          h('p', h('b', number(412)), h('span', 'besøg i dag')),
-        ),
-        h(
-          'p.sub',
-          [
-            `Sidste ${new Intl.DateTimeFormat('da-DK', { weekday: 'long' }).format(new Date())} til samme tid: ${number(368)}`,
-            percentText(412, 368),
-          ]
-            .filter(Boolean)
-            .join(', '),
-        ),
-        h('p.sub.lille', 'Sidevisninger minut for minut, den sidste time'),
-        columns({ values: minutes, labels: ['For en time siden', 'Nu'], describe: () => '' }),
-      ),
-      h(
-        'div.to',
-        h(
-          'div.kort',
-          h('div.kort-hoved', h('h2', 'Besøg per dag'), h('span.link', 'Vis som tabel')),
-          h(
-            'p.sub',
-            `${number(total)} besøg i alt. Flest ${date(new Date((first + best * DAY) * 1000))} med ${number(days[best])}.`,
-          ),
-          h(
-            'div.graf-boks',
-            columns({
-              values: days,
-              marks: days.map((_, index) => PUBLISH_DAYS.has(index)),
-              tall: true,
-              labels: [date(new Date(first * 1000)), date(new Date(today * 1000))],
-              describe: () => '',
-            }),
-          ),
-          h(
-            'p.forklaring',
-            h('span.tegn.soejle-tegn'),
-            'Besøg',
-            h('span.tegn.udgivet-tegn'),
-            'Udgivelse af kortet',
-          ),
-        ),
-        h(
-          'div.kort',
-          h('div.kort-hoved', h('h2', 'Hvor folk kommer fra')),
-          h('p.sub', `${number(whole)} besøg i perioden.`),
-          bars(SOURCES, { whole }),
-        ),
-      ),
-    ),
-  );
-  body
-    .querySelectorAll('.soejle')
-    .forEach((bar, index) => bar.style.setProperty('--i', String(index % 30)));
-  body
-    .querySelectorAll('.barer li')
-    .forEach((bar, index) => bar.style.setProperty('--i', String(index)));
-  return appScreen(wide, { nav: 'statistik', tab: 'statistik', body });
 }
 
 function cardCanvas(format) {

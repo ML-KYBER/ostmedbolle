@@ -2,15 +2,12 @@ import { h } from '../core/dom.js';
 import { ApiError } from '../core/api-client.js';
 import { notify } from '../core/shell.js';
 import { commit, failureText } from './place-data.js';
+import { tomorrow } from '../review/score-rule.js';
 
 const ADDRESS = /^https:\/\/[A-Za-z0-9][A-Za-z0-9._~:/?#[\]@!$&()*+,;=%-]*$/;
 
 const INSTAGRAM =
   /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/(p|reel)\/([A-Za-z0-9_-]{5,30})(?:[/?#].*)?$/i;
-
-const ZONE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Copenhagen' });
-
-export const tomorrow = () => ZONE.format(new Date(Date.now() + 86400000));
 
 export const comma = value =>
   value === null || value === undefined ? '' : String(value).replace('.', ',');
@@ -91,7 +88,7 @@ async function failure(ctx, error) {
 
 export function paintAll(ctx) {
   for (const fn of ctx.painters) fn();
-  for (const field of ctx.fields) field.sync();
+  for (const entry of ctx.fields) entry.sync();
 }
 
 export function save(ctx, patch, text) {

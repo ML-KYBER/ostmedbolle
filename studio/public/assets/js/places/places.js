@@ -1,5 +1,5 @@
 import { h, icon } from '../core/dom.js';
-import { number } from '../core/format.js';
+import { namesByCount, number } from '../core/format.js';
 import { CHANGED, known, loadPlaces } from './place-data.js';
 import { publishButton } from '../publish/publish-button.js';
 
@@ -62,13 +62,8 @@ function matches(place) {
   );
 }
 
-export function mount(root) {
-  let alive = true;
-  let cache = known();
-  let centred = false;
-  let rows = new Map();
-  const count = h('span.tag', { 'aria-live': 'polite' });
-  const input = h('input', {
+function searchInput() {
+  return h('input', {
     type: 'text',
     inputmode: 'search',
     enterkeyhint: 'search',
@@ -79,14 +74,18 @@ export function mount(root) {
     'aria-label': 'Søg sted eller bydel',
     value: filters.q,
   });
-  const districtChips = h('div.chips.bydele', { role: 'group', 'aria-label': 'Bydele' });
-  const udgiv = publishButton();
-  const top = h(
+}
+
+function listTop(publish, count, input) {
+  return h(
     'div.liste-top',
-    h('header.titel', h('div.titel-venstre', h('h1', 'Steder'), udgiv.button), count),
+    h('header.titel', h('div.titel-venstre', h('h1', 'Steder'), publish), count),
     h('label.soeg', icon('soeg'), input),
   );
-  const chips = h(
+}
+
+function filterChips(choose) {
+  return h(
     'div.chips',
     { role: 'group', 'aria-label': 'Filtre' },
     CHIPS.map(([key, label]) =>
@@ -96,15 +95,37 @@ export function mount(root) {
           type: 'button',
           'data-chip': key,
           'aria-pressed': key === filters.chip,
-          onclick: () => {
-            filters.chip = key;
-            paint();
-          },
+          onclick: () => choose(key),
         },
         label,
       ),
     ),
   );
+}
+
+function pickCard() {
+  return h(
+    'div.kort.vaelg-sted',
+    h('img', { src: '/assets/art/bun-3.svg', alt: '', width: 200, height: 142 }),
+    h('h2', 'Vælg et sted'),
+    h('p.sub', 'Tryk på et sted i listen for at rette det.'),
+  );
+}
+
+export function mount(root) {
+  let alive = true;
+  let cache = known();
+  let centred = false;
+  let rows = new Map();
+  const count = h('span.tag', { 'aria-live': 'polite' });
+  const input = searchInput();
+  const districtChips = h('div.chips.bydele', { role: 'group', 'aria-label': 'Bydele' });
+  const publish = publishButton();
+  const top = listTop(publish.button, count, input);
+  const chips = filterChips(key => {
+    filters.chip = key;
+    paint();
+  });
   const list = h('ul.raekker');
   const message = h('p.sub.tom', { role: 'status' });
   const retry = h(
@@ -118,10 +139,7 @@ export function mount(root) {
     const counts = new Map();
     for (const place of places) counts.set(place.by, (counts.get(place.by) ?? 0) + 1);
     if (!counts.has(filters.by)) filters.by = '';
-    const shown = [...counts]
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'da'))
-      .slice(0, TOP_DISTRICTS)
-      .map(([by]) => by);
+    const shown = namesByCount(counts).slice(0, TOP_DISTRICTS);
     if (filters.by !== '' && !shown.includes(filters.by)) shown.push(filters.by);
     districtChips.replaceChildren(
       ...(shown.length === 0 ? [] : [h('span.chips-etiket', { 'aria-hidden': 'true' }, 'Bydel')]),
@@ -144,9 +162,9 @@ export function mount(root) {
   }
 
   function fades() {
-    for (const row of [chips, districtChips]) {
-      const spare = row.scrollWidth - row.clientWidth;
-      row.toggleAttribute('data-mer', spare > 1 && row.scrollLeft < spare - 1);
+    for (const strip of [chips, districtChips]) {
+      const spare = strip.scrollWidth - strip.clientWidth;
+      strip.toggleAttribute('data-mer', spare > 1 && strip.scrollLeft < spare - 1);
     }
   }
 
@@ -214,7 +232,7 @@ export function mount(root) {
     try {
       cache = await loadPlaces();
       if (alive) fill();
-    } catch (error) {
+    } catch {
       if (!alive) return;
       if (!cache) {
         message.textContent = 'Stederne kunne ikke hentes.';
@@ -234,8 +252,8 @@ export function mount(root) {
     requestAnimationFrame(() => alive && centreOpen());
   };
   window.addEventListener('hashchange', onHash);
-  for (const row of [chips, districtChips])
-    row.addEventListener('scroll', fades, { passive: true });
+  for (const strip of [chips, districtChips])
+    strip.addEventListener('scroll', fades, { passive: true });
   let tabbed = false;
   root.addEventListener('keydown', event => {
     if (event.key === 'Tab') tabbed = true;
@@ -248,26 +266,20 @@ export function mount(root) {
     tabbed = false;
     requestAnimationFrame(() => alive && centreOpen());
   });
-  for (const row of [chips, districtChips]) {
-    row.addEventListener('focusout', event => {
-      if (!tabbed || row.contains(event.relatedTarget)) return;
-      const chip = row.querySelector('.chip[aria-pressed="true"]');
-      const left = chip ? chip.getBoundingClientRect().left - row.getBoundingClientRect().left : 0;
-      row.scrollTo({ left: Math.max(0, row.scrollLeft + left - 8), behavior: 'instant' });
+  for (const strip of [chips, districtChips]) {
+    strip.addEventListener('focusout', event => {
+      if (!tabbed || strip.contains(event.relatedTarget)) return;
+      const chip = strip.querySelector('.chip[aria-pressed="true"]');
+      const left = chip
+        ? chip.getBoundingClientRect().left - strip.getBoundingClientRect().left
+        : 0;
+      strip.scrollTo({ left: Math.max(0, strip.scrollLeft + left - 8), behavior: 'instant' });
     });
   }
   const watcher = new ResizeObserver(fades);
-  for (const row of [chips, districtChips]) watcher.observe(row);
+  for (const strip of [chips, districtChips]) watcher.observe(strip);
 
-  root.append(
-    h('div.liste-kol', top, scroller),
-    h(
-      'div.kort.vaelg-sted',
-      h('img', { src: '/assets/art/bun-3.svg', alt: '', width: 200, height: 142 }),
-      h('h2', 'Vælg et sted'),
-      h('p.sub', 'Tryk på et sted i listen for at rette det.'),
-    ),
-  );
+  root.append(h('div.liste-kol', top, scroller), pickCard());
   if (cache) fill();
   else count.textContent = ' ';
   refresh();
@@ -277,6 +289,6 @@ export function mount(root) {
     window.removeEventListener(CHANGED, onChanged);
     window.removeEventListener('hashchange', onHash);
     watcher.disconnect();
-    udgiv.stop();
+    publish.stop();
   };
 }

@@ -3,7 +3,7 @@ import { number } from '../core/format.js';
 
 const NBSP = ' ';
 
-export function niceMax(value) {
+function niceMax(value) {
   if (value <= 4) return 4;
   const power = 10 ** Math.floor(Math.log10(value));
   for (const step of [1, 2, 2.5, 5, 10]) if (step * power >= value) return step * power;
@@ -19,6 +19,12 @@ export function change(now, before) {
   if (before < 20) return '';
   const diff = Math.round(((now - before) / before) * 100);
   return `${diff > 0 ? '+' : ''}${number(diff)}${NBSP}%`;
+}
+
+export function sameTimeText(weekday, now, before) {
+  return [`Sidste ${weekday} til samme tid: ${number(before)}`, change(now, before)]
+    .filter(Boolean)
+    .join(', ');
 }
 
 function bubble(plot, describe) {

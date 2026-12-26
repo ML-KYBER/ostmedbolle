@@ -1,4 +1,4 @@
-export const CSV = { separator: ',', decimal: '.', byteOrderMark: false };
+const CSV = { separator: ',', decimal: '.', byteOrderMark: false };
 
 const NUMBER_COLUMNS = new Set([
   'Bolle',
@@ -63,5 +63,5 @@ export function formatCsv(text, options = CSV) {
       .join(options.separator),
   );
   const body = `${lines.join('\n')}\n`;
-  return { text: options.byteOrderMark ? `\ufeff${body}` : body, rows };
+  return { text: options.byteOrderMark ? `\uFEFF${body}` : body, rows };
 }

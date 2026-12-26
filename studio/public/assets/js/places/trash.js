@@ -1,4 +1,5 @@
 import { h, icon } from '../core/dom.js';
+import { backToMore, listOrEmpty } from '../core/list-page.js';
 import { ApiError, get } from '../core/api-client.js';
 import { CHANGED, commit, failureText } from './place-data.js';
 import { notify } from '../core/shell.js';
@@ -8,28 +9,13 @@ const SOON_DAYS = 7;
 
 export function mount(root) {
   let alive = true;
-  const list = h('ul.raekker');
-  const card = h('div.kort', list);
-  const emptyText = h('p', { role: 'status' });
-  const empty = h(
-    'div.kort.tom-kort',
-    { hidden: true },
-    h('img', { src: '/assets/art/bun-4.svg', alt: '', width: 200, height: 142 }),
-    emptyText,
-  );
+  const listing = listOrEmpty();
   const message = h('p.besked', { role: 'alert', hidden: true });
   const retry = h(
     'button.btn.lille.papir',
     { type: 'button', hidden: true, onclick: load },
     'Prøv igen',
   );
-
-  function paintEmpty(text) {
-    list.replaceChildren();
-    emptyText.textContent = text;
-    card.hidden = true;
-    empty.hidden = false;
-  }
 
   function item(thing) {
     const button = h(
@@ -78,15 +64,11 @@ export function mount(root) {
     try {
       const { ting } = await get('papirkurv');
       if (!alive) return;
-      if (ting.length === 0) paintEmpty('Papirkurven er tom.');
-      else {
-        list.replaceChildren(...ting.map(item));
-        card.hidden = false;
-        empty.hidden = true;
-      }
-    } catch (error) {
+      if (ting.length === 0) listing.say('Papirkurven er tom.');
+      else listing.show(ting.map(item));
+    } catch {
       if (!alive) return;
-      paintEmpty('Papirkurven kunne ikke hentes.');
+      listing.say('Papirkurven kunne ikke hentes.');
       retry.hidden = false;
     }
   }
@@ -96,13 +78,13 @@ export function mount(root) {
   window.addEventListener(CHANGED, onChanged);
 
   root.append(
-    h('header.top.kun', h('a.rund', { href: '#mere', 'aria-label': 'Tilbage' }, icon('tilbage'))),
+    backToMore(),
     h('header.titel', h('h1', 'Papirkurv'), udgiv.button),
     h('p.sub', 'Slettede ting ligger her i 30 dage. Tallet viser, hvor længe de er her endnu.'),
     h(
       'div.stak.papir-liste',
-      card,
-      empty,
+      listing.card,
+      listing.empty,
       message,
       retry,
       h(

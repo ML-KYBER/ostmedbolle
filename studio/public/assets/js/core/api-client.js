@@ -33,14 +33,15 @@ async function send(action, init, query = {}) {
   } catch {
     throw new ApiError(0, 'net');
   }
-  let body = null;
+  let body;
   try {
     body = await response.json();
   } catch {
     body = null;
   }
   if (response.ok && body?.ok === true) {
-    const { ok, ...rest } = body;
+    const rest = { ...body };
+    delete rest.ok;
     return rest;
   }
   const error = new ApiError(
@@ -52,6 +53,13 @@ async function send(action, init, query = {}) {
     window.dispatchEvent(new CustomEvent('studio-signed-out'));
   }
   throw error;
+}
+
+export function shortFailure(error, otherwise) {
+  if (error instanceof ApiError && error.code === 'net')
+    return 'Der er ingen forbindelse. Prøv igen.';
+  if (error instanceof ApiError && error.status === 429) return 'Prøv igen om lidt.';
+  return otherwise;
 }
 
 function stepUp() {

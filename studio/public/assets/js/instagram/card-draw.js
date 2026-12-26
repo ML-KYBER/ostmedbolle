@@ -130,7 +130,7 @@ function background(ctx, size, photo, placement, bun, layout) {
   ctx.restore();
 }
 
-function logo(ctx, image, u, top) {
+function drawLogo(ctx, image, u, top) {
   const diameter = LOGO_SIZE * u;
   ctx.save();
   ctx.beginPath();
@@ -222,7 +222,7 @@ export function drawCard(canvas, { format, photo, placement, facts, assets: art 
   const layout = cardLayout(format);
   ctx.clearRect(0, 0, size.width, size.height);
   background(ctx, size, photo, placement, art.bun, layout);
-  logo(ctx, art.logo, layout.u, 4 * layout.u + size.safe * layout.u);
+  drawLogo(ctx, art.logo, layout.u, 4 * layout.u + size.safe * layout.u);
   chips(ctx, facts.scores, layout);
   band(ctx, facts, size, layout.u, layout.bandTop);
 }

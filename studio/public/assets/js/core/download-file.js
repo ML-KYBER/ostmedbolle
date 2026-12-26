@@ -1,4 +1,4 @@
-export const REVOKE_AFTER_MS = 10000;
+const REVOKE_AFTER_MS = 10000;
 
 export function saveFile(name, blob) {
   const url = URL.createObjectURL(blob);

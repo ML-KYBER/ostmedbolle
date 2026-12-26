@@ -3,23 +3,9 @@ import { number } from '../core/format.js';
 import { setActionBar } from '../core/shell.js';
 import { bunRating } from './bun-rating.js';
 import { placeCard } from '../places/place-card.js';
-import { bmoScore, kitScore } from './score-rule.js';
-import {
-  basePlace,
-  changed,
-  clearError,
-  loadPlace,
-  nextButton,
-  previewPlace,
-} from './review-flow.js';
-
-const GRADES = [
-  ['bolle', 'Bollen'],
-  ['ost', 'Osten'],
-  ['smor', 'Smørret'],
-  ['kaffe', 'Kaffen'],
-  ['sodt', 'Det søde'],
-];
+import { GRADE_LABELS, scoresOf } from './score-rule.js';
+import { changed, clearError, nextButton } from './review-state.js';
+import { basePlace, loadPlace, previewPlace } from './review-preview.js';
 
 export function gradesStep(ctx) {
   const { draft } = ctx;
@@ -28,13 +14,9 @@ export function gradesStep(ctx) {
   const kit = h('b');
   const paintPreview = () => preview.replaceChildren(placeCard(previewPlace(ctx)));
   const paintScore = () => {
-    const base = ['bolle', 'smor', 'ost'].every(key => typeof draft.karakterer[key] === 'number');
-    const all =
-      base &&
-      typeof draft.karakterer.kaffe === 'number' &&
-      typeof draft.karakterer.sodt === 'number';
-    bmo.textContent = base ? number(bmoScore(draft.karakterer), 1) : '–';
-    kit.textContent = all ? number(kitScore(draft.karakterer), 1) : '–';
+    const scores = scoresOf(draft.karakterer);
+    bmo.textContent = scores.bmo === null ? '–' : number(scores.bmo, 1);
+    kit.textContent = scores.kit === null ? '–' : number(scores.kit, 1);
   };
   const where = h('p.hvor');
   const paintWhere = () => {
@@ -49,7 +31,7 @@ export function gradesStep(ctx) {
       h('a.link', { href: `#ny/${draft.id}/1` }, place.navn ? 'Skift' : 'Vælg'),
     );
   };
-  const rows = GRADES.map(([key, label]) => {
+  const rows = GRADE_LABELS.map(([key, label]) => {
     const row = bunRating({
       label,
       value: draft.karakterer[key],
