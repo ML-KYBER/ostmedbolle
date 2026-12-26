@@ -54,4 +54,4 @@ The Python builders run with Python 3.9 or newer; the glyphs and the reference a
 ## The rest
 
 - `release/` puts the site online, `lint/` holds the project's own lint rule.
-- `loc.py` counts the lines of code, `security-check.js` probes a running copy of the site.
+- `loc.py` counts the lines of code.
