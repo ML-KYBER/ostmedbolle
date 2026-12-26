@@ -21,8 +21,6 @@ export const admin = (args, env = baseEnv) => studioAdmin(env, args);
 
 export const phpRun = (code, args = []) => site.php(code, args);
 
-export const clearLimits = () => sql('DELETE FROM forsoeg');
-
 export const { mint } = site;
 
 export const memberA = mint('Test A');

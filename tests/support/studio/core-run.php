@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli' || getenv('STUDIO_TEST') !== '1' || (string) getenv('STUDIO_DATA') === '') {
-    fwrite(STDERR, "Kun til test: kræver STUDIO_TEST=1 og STUDIO_DATA\n");
+    fwrite(STDERR, "Only for tests: needs STUDIO_TEST=1 and STUDIO_DATA\n");
     exit(2);
 }
 

@@ -148,8 +148,5 @@ export async function postQuantumBoxes() {
     STUDIO_TEST: '',
     STUDIO_DATA: data,
   });
-  check(
-    'studio-session.php refuses without STUDIO_TEST=1',
-    refused.status !== 0 && refused.stdout === '',
-  );
+  check('session.php refuses without STUDIO_TEST=1', refused.status !== 0 && refused.stdout === '');
 }

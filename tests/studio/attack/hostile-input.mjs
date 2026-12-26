@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { clearLimits } from '../../support/studio/server.mjs';
 import {
   A,
   B,
@@ -9,7 +10,6 @@ import {
   box,
   brief,
   check,
-  clearLimits,
   data,
   get,
   invite,
@@ -304,7 +304,7 @@ async function markupIsOnlyText() {
     "db_run('UPDATE invitation SET udloeber = ? WHERE kode_h = ?', [now() - 1, lookup('kode', $argv[1])]); echo '1';",
     [expiredCode],
   );
-  clearLimits();
+  clearLimits(baseEnv);
   const fresh = await post('invit-se', { kode: shared.freshCode }, null);
   check(
     'invite: a live code shows the name',

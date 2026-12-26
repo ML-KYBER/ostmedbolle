@@ -74,6 +74,9 @@ const studioPhp = (env, code, args = []) => {
 export const renewSessions = env =>
   studioPhp(env, "db_run('UPDATE session SET trin = ?', [now()]);");
 
+/** Empties the counters behind the request limits, for a suite that asks more than a person would. */
+export const clearLimits = env => studioPhp(env, "db_run('DELETE FROM forsoeg');");
+
 /** Moves Studio's clock, which only a test build of the router lets happen. */
 export const setClock = (data, seconds) =>
   writeFileSync(path.join(data, 'test-offset'), String(seconds));

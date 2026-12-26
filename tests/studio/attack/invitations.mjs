@@ -2,10 +2,11 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SoftAuthenticator } from '../../support/studio/authenticator.mjs';
+import { clearLimits } from '../../support/studio/server.mjs';
 import {
+  baseEnv,
   brief,
   check,
-  clearLimits,
   data,
   get,
   median,
@@ -20,7 +21,7 @@ import {
 export async function guessedInvites() {
   const headerSets = new Set();
   for (let round = 0; round < 15; round++) {
-    clearLimits();
+    clearLimits(baseEnv);
     for (const kind of round % 2
       ? ['expired', 'used', 'unknown']
       : ['unknown', 'used', 'expired']) {
@@ -50,7 +51,7 @@ export async function guessedInvites() {
     spreadMs < 15,
     medians,
   );
-  clearLimits();
+  clearLimits(baseEnv);
   for (const kode of [
     'x',
     'a'.repeat(1000),
@@ -67,9 +68,9 @@ export async function guessedInvites() {
       r.status === 404 && r.text === '{"ok":false,"fejl":"mangler"}',
       brief(r),
     );
-    if (r.status === 429) clearLimits();
+    if (r.status === 429) clearLimits(baseEnv);
   }
-  clearLimits();
+  clearLimits(baseEnv);
 
   shared.authenticator = new SoftAuthenticator({ alg: -8, origin });
   const forged = crypto.randomBytes(32).toString('base64url');
@@ -108,7 +109,7 @@ export async function guessedInvites() {
 
 export async function stolenAndOldCookies() {
   const loginWith = async (tweak = {}, before) => {
-    clearLimits();
+    clearLimits(baseEnv);
     const start = await post('ind-start', {}, null);
     if (before) before();
     const assertion = shared.authenticator.assert(start.json?.valg, tweak);
@@ -167,7 +168,7 @@ export async function stolenAndOldCookies() {
   );
   if (afterAll.token) await post('ud', {}, afterAll.token);
   if (goodLogin.token) await post('ud', {}, goodLogin.token);
-  clearLimits();
+  clearLimits(baseEnv);
 
   const placeIdx = await post('sted-gem', { sted: { ...shared.base, navn: 'Forsegl en' } });
   const placeIdy = await post('sted-gem', { sted: { ...shared.base, navn: 'Forsegl to' } });

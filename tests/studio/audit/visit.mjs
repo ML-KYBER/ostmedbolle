@@ -1,4 +1,5 @@
 import { installColors } from '../../support/colors.mjs';
+import { clearLimits } from '../../support/studio/server.mjs';
 import { coverProbe, layoutProbe, motionProbe } from './layout-and-cover.mjs';
 import { keyboardProbe, keyboardUpProbe, sheetProbe } from './keyboard-and-sheets.mjs';
 import { fluencyProbe } from './speed.mjs';
@@ -33,8 +34,8 @@ const watch = page => {
   });
   page.on('pageerror', error => note(`pageerror ${error.message.slice(0, 120)}`));
   page.on('requestfailed', request => {
-    if (!/abort|cancel/i.test(request.failure()?.errorText))
-      note(`failed ${request.url().slice(0, 100)}`);
+    const reason = request.failure()?.errorText ?? '';
+    if (!/abort|cancel/i.test(reason)) note(`failed ${request.url().slice(0, 100)} ${reason}`);
   });
   page.on('response', response => {
     if (response.status() < 400 || (seen.unknownId && response.status() === 404)) return;
@@ -201,6 +202,7 @@ export const pass = async (run, state, engine, launcher, sizes) => {
   try {
     for (const size of sizes) {
       for (const theme of ['light', 'dark']) {
+        clearLimits(run.server.env);
         const context = await browser.newContext({
           viewport: { width: size[0], height: size[1] },
           colorScheme: theme,
