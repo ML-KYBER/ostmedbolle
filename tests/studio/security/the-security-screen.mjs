@@ -1,6 +1,6 @@
 import { comesTrue } from '../../support/comes-true.mjs';
+import { addAuthenticator } from '../../support/studio/member-page.mjs';
 import {
-  AUTHENTICATOR,
   LABELS,
   check,
   importPlaces,
@@ -30,9 +30,7 @@ export async function uiShowsEightRows() {
     response =>
       response.status() >= 400 && shared.errors.push(`http ${response.status()} ${response.url()}`),
   );
-  const cdp = await shared.context.newCDPSession(shared.page);
-  await cdp.send('WebAuthn.enable');
-  await cdp.send('WebAuthn.addVirtualAuthenticator', { options: AUTHENTICATOR });
+  await addAuthenticator(shared.page);
   const code = /#invit=([A-Za-z0-9_-]{43})/.exec(shared.site.admin(['inviter', 'Test A']).out)?.[1];
   await shared.page.goto(`${shared.base}/#invit=${code}`);
   await shared.page.waitForSelector('#invit:not([hidden])', { timeout: 15000 });

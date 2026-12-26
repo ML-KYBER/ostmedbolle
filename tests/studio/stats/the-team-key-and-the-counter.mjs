@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { setTimeout as pause } from 'node:timers/promises';
+import { poll } from '../../support/studio/suite.mjs';
 import { PHONE, canon, check, print, shared } from './common.mjs';
 
 export async function theFirstMember() {
@@ -124,15 +125,11 @@ export async function theFirstMember() {
   await shared.t.join(shared.pA, shared.t.inviteCode('Test A'));
   const stateA = await shared.t.waitState(shared.pA, state => state.locked === false);
   check('first member: unlocks', stateA.locked === false, JSON.stringify(stateA));
-  let stored = null;
-  for (let attempt = 0; attempt < 100 && !stored; attempt += 1) {
-    if (fs.existsSync(dbFile)) stored = shared.sql('SELECT hex(pk) AS pk FROM noegle')[0] ?? null;
-    if (!stored) await pause(100);
-  }
   shared.storedKey = () => {
     const row = shared.sql('SELECT hex(pk) AS pk FROM noegle')[0];
     return row ? Buffer.from(row.pk, 'hex').toString('base64url') : null;
   };
+  await poll(() => fs.existsSync(dbFile) && shared.storedKey(), 10000);
   shared.mine = await myKey(shared.pA);
   check(
     'key: Hjem registers the team statistics key by itself',

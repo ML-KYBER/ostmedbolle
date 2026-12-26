@@ -5,7 +5,7 @@ import path from 'node:path';
 import { ROOT } from '../../support/paths.mjs';
 import { startStudio, studioBuild } from '../../support/studio/server.mjs';
 import { createStudioSuite } from '../../support/studio/suite.mjs';
-import { setTimeout as pause } from 'node:timers/promises';
+import { call } from '../../support/studio/member-page.mjs';
 
 export const { check, finish } = createStudioSuite();
 
@@ -14,17 +14,6 @@ export const b64u = bytes => Buffer.from(bytes).toString('base64url');
 export const build = studioBuild();
 
 const NODE = process.execPath;
-
-export const AUTHENTICATOR = {
-  protocol: 'ctap2',
-  ctap2Version: 'ctap2_1',
-  transport: 'internal',
-  hasResidentKey: true,
-  hasUserVerification: true,
-  isUserVerified: true,
-  hasPrf: true,
-  automaticPresenceSimulation: true,
-};
 
 export const sha = (...parts) => crypto.createHash('sha256').update(Buffer.concat(parts)).digest();
 
@@ -58,41 +47,6 @@ export const shared = {};
 export const withOne = size => b64u(Buffer.concat([Buffer.of(1), crypto.randomBytes(size - 1)]));
 
 export const flipHex = text => (text[0] === '0' ? '1' : '0') + text.slice(1);
-
-export const poll = async (read, test, tries = 300) => {
-  let last = null;
-  for (let attempt = 0; attempt < tries; attempt += 1) {
-    last = await read();
-    if (test(last)) return last;
-    await pause(100);
-  }
-  return last;
-};
-
-export const stateOf = page =>
-  page.evaluate(() =>
-    import('/assets/js/core/state.js').then(({ state }) => ({
-      locked: state.locked,
-      reason: state.lockReason ?? null,
-      pending: state.pending,
-    })),
-  );
-
-export const call = (page, h, body) =>
-  page.evaluate(
-    ([action, payload]) =>
-      fetch(
-        `/api.php?h=${action}`,
-        payload === null
-          ? {}
-          : {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-            },
-      ).then(async response => ({ status: response.status, body: await response.json() })),
-    [h, body ?? null],
-  );
 
 export const begin = page =>
   page.evaluate(() =>

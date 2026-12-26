@@ -2,17 +2,6 @@ import { createStudioSuite } from '../../support/studio/suite.mjs';
 
 export const { check, finish } = createStudioSuite();
 
-const AUTHENTICATOR = {
-  protocol: 'ctap2',
-  ctap2Version: 'ctap2_1',
-  transport: 'internal',
-  hasResidentKey: true,
-  hasUserVerification: true,
-  isUserVerified: true,
-  hasPrf: true,
-  automaticPresenceSimulation: true,
-};
-
 export function trackPage(page, record) {
   page.on('request', request => {
     record.bodies.push(`${request.url()}\n${request.postData() ?? ''}`);
@@ -26,15 +15,6 @@ export function trackPage(page, record) {
   page.on('console', message => {
     if (message.type() === 'error') record.console.push(message.text());
   });
-}
-
-export async function addAuthenticator(context, page) {
-  const cdp = await context.newCDPSession(page);
-  await cdp.send('WebAuthn.enable');
-  const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', {
-    options: AUTHENTICATOR,
-  });
-  return { cdp, authenticatorId };
 }
 
 export const shared = {};

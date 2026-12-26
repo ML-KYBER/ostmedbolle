@@ -1,21 +1,18 @@
 import fs from 'node:fs';
 import {
-  AUTHENTICATOR,
   begin,
-  call,
   cancel,
   check,
   confirm,
   edit,
   importPlaces,
   outcome,
-  poll,
   shared,
   sheet,
   startServer,
-  stateOf,
   verify,
 } from './common.mjs';
+import { addAuthenticator, call, join, waitState } from '../../support/studio/member-page.mjs';
 
 export async function firstPublishFromTheScreen() {
   check('ui: import of 119 places', importPlaces(shared.site).code === 0);
@@ -35,25 +32,14 @@ export async function firstPublishFromTheScreen() {
     );
     const page = await context.newPage();
     page.on('pageerror', error => shared.errors.push(`${who}: ${error.message}`));
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('WebAuthn.enable');
-    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: AUTHENTICATOR });
+    await addAuthenticator(page);
     return page;
-  };
-  shared.join = async (page, code) => {
-    await page.goto(`${shared.base}/#invit=${code}`);
-    await page.waitForSelector('#invit:not([hidden])', { timeout: 15000 });
-    await page.click('#invit-knap');
-    await page.waitForSelector('body[data-vis="app"]', { timeout: 30000 });
   };
   shared.fileNr = () => JSON.parse(shared.site.read() ?? '{"nr":0}').nr;
 
   shared.pageA = await shared.open('A');
-  await shared.join(shared.pageA, shared.inviteCode('Test A'));
-  const unlockedA = await poll(
-    () => stateOf(shared.pageA),
-    state => state.locked === false,
-  );
+  await join(shared.pageA, shared.base, shared.inviteCode('Test A'));
+  const unlockedA = await waitState(shared.pageA, state => state.locked === false);
   check(
     'ui: the first device unlocks with the team key',
     unlockedA.locked === false,
@@ -106,10 +92,7 @@ export async function firstPublishFromTheScreen() {
       JSON.stringify(verified.blade) === JSON.stringify(leaves),
     JSON.stringify(verified).slice(0, 200),
   );
-  const pendingAfter = await poll(
-    () => stateOf(shared.pageA),
-    state => state.pending === 0,
-  );
+  const pendingAfter = await waitState(shared.pageA, state => state.pending === 0);
   check(
     'ui: state.pending is 0 after the publish',
     pendingAfter.pending === 0,
@@ -157,10 +140,7 @@ export async function theSheetSaysWhatChanged() {
     cancelled.ok === false && cancelled.code === 'afbrudt' && shared.fileNr() === 2,
     JSON.stringify(cancelled),
   );
-  const waiting = await poll(
-    () => stateOf(shared.pageA),
-    state => state.pending > 0,
-  );
+  const waiting = await waitState(shared.pageA, state => state.pending > 0);
   check(
     'ui: state.pending counts what waits after a cancel',
     waiting.pending === 1,

@@ -17,12 +17,12 @@ export const createStudioSuite = () => {
   return { ...suite, step };
 };
 
-/** Asks again until the answer is true, or gives the last answer when the time is up. */
-export const poll = async (ask, ms = 5000) => {
+/** Asks again until the answer is the right one, or gives the last answer when the time is up. */
+export const poll = async (ask, ms = 5000, isRight = Boolean) => {
   const end = Date.now() + ms;
   for (;;) {
     const answer = await ask();
-    if (answer || Date.now() > end) return answer;
+    if (isRight(answer) || Date.now() > end) return answer;
     await sleep(80);
   }
 };

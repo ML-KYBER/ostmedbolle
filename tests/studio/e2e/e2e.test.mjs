@@ -4,8 +4,14 @@ import path from 'node:path';
 import { chromium } from '../../support/browsers.mjs';
 import * as ref from '../../support/studio/e2e-reference.mjs';
 import { startStudio, studioAdmin, studioCopy } from '../../support/studio/server.mjs';
-import { setTimeout as pause } from 'node:timers/promises';
-import { AUTHENTICATOR, check, finish, shared } from './common.mjs';
+import {
+  addAuthenticator,
+  call,
+  join,
+  stateOf,
+  waitState,
+} from '../../support/studio/member-page.mjs';
+import { check, finish, shared } from './common.mjs';
 import { capture, lookingForLeaks } from './no-secret-leaves-the-browser.mjs';
 import { makingTheTeamKey, savingADraft } from './the-team-key-is-shared.mjs';
 import {
@@ -49,7 +55,7 @@ async function main() {
   };
   const browser = await chromium.launch();
   const contexts = [];
-  const open = async (who, options = AUTHENTICATOR) => {
+  const open = async (who, device) => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     contexts.push(context);
     await context.exposeBinding('__e2eTest', (source, kind, value) => {
@@ -65,48 +71,9 @@ async function main() {
     page.on('pageerror', error =>
       record.errors.push(`${who}: ${error.message} ${error.stack ?? ''}`),
     );
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('WebAuthn.enable');
-    await cdp.send('WebAuthn.addVirtualAuthenticator', { options });
+    await addAuthenticator(page, device);
     return page;
   };
-  const join = async (page, code) => {
-    await page.goto(`${base}/#invit=${code}`);
-    await page.waitForSelector('#invit:not([hidden])', { timeout: 10000 });
-    await page.click('#invit-knap');
-    await page.waitForSelector('body[data-vis="app"]', { timeout: 20000 });
-  };
-  const stateOf = page =>
-    page.evaluate(() =>
-      import('/assets/js/core/state.js').then(({ state }) => ({
-        locked: state.locked,
-        reason: state.lockReason ?? null,
-      })),
-    );
-  const waitState = async (page, test) => {
-    let last = null;
-    for (let attempt = 0; attempt < 150; attempt += 1) {
-      last = await stateOf(page);
-      if (test(last)) return last;
-      await pause(100);
-    }
-    return last;
-  };
-  const call = (page, h, body) =>
-    page.evaluate(
-      ([action, payload]) =>
-        fetch(
-          `/api.php?h=${action}`,
-          payload === null
-            ? {}
-            : {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
-              },
-        ).then(async response => ({ status: response.status, body: await response.json() })),
-      [h, body ?? null],
-    );
   const keys = (page, fn, arg) =>
     page.evaluate(`(async () => {
       const m = window.__e2eModules ?? (window.__e2eModules = {
@@ -131,7 +98,7 @@ async function main() {
     await run({
       ref,
       open,
-      join,
+      join: (page, code) => join(page, base, code),
       cli,
       inviteCode,
       php,

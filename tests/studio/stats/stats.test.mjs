@@ -2,24 +2,13 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { chromium } from '../../support/browsers.mjs';
 import { startStudio, studioCopy } from '../../support/studio/server.mjs';
-import { setTimeout as pause } from 'node:timers/promises';
 import { emptyFolder } from '../../support/server.mjs';
+import { addAuthenticator, call, join, waitState } from '../../support/studio/member-page.mjs';
 import { check, counter, finish, shared } from './common.mjs';
 import { counting, theFirstMember } from './the-team-key-and-the-counter.mjs';
 import { loading, pruning, savingIsRefused } from './days-are-stored-sealed.mjs';
 import { newsletterList } from './the-newsletter-list.mjs';
 import { aWaitingMember, theScreen } from './the-statistics-screen.mjs';
-
-const AUTHENTICATOR = {
-  protocol: 'ctap2',
-  ctap2Version: 'ctap2_1',
-  transport: 'internal',
-  hasResidentKey: true,
-  hasUserVerification: true,
-  isUserVerified: true,
-  hasPrf: true,
-  automaticPresenceSimulation: true,
-};
 
 function watch() {
   document.addEventListener('securitypolicyviolation', event =>
@@ -87,46 +76,9 @@ async function main() {
       record.bodies.push({ who, url: request.url(), body: request.postData() ?? '' }),
     );
     page.on('pageerror', error => record.errors.push(`${who}: ${error.message}`));
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('WebAuthn.enable');
-    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: AUTHENTICATOR });
+    await addAuthenticator(page);
     return page;
   };
-  const join = async (page, code) => {
-    await page.goto(`${base}/#invit=${code}`);
-    await page.waitForSelector('#invit:not([hidden])', { timeout: 10000 });
-    await page.click('#invit-knap');
-    await page.waitForSelector('body[data-vis="app"]', { timeout: 20000 });
-  };
-  const waitState = async (page, test) => {
-    let last = null;
-    for (let attempt = 0; attempt < 150; attempt += 1) {
-      last = await page.evaluate(() =>
-        import('/assets/js/core/state.js').then(({ state }) => ({
-          locked: state.locked,
-          reason: state.lockReason ?? null,
-        })),
-      );
-      if (test(last)) return last;
-      await pause(100);
-    }
-    return last;
-  };
-  const call = (page, h, body, query = '') =>
-    page.evaluate(
-      ([url, payload]) =>
-        fetch(
-          url,
-          payload === null
-            ? {}
-            : {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
-              },
-        ).then(async response => ({ status: response.status, body: await response.json() })),
-      [`/api.php?h=${h}${query}`, body ?? null],
-    );
   const mods = (page, fn, arg) =>
     page.evaluate(`(async () => {
       const m = window.__statsModules ?? (window.__statsModules = {
@@ -166,7 +118,7 @@ async function main() {
       count,
       inviteCode,
       openPage,
-      join,
+      join: (page, code) => join(page, base, code),
       waitState,
       call,
       mods,

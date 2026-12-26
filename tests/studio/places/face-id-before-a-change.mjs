@@ -4,18 +4,8 @@ import { chromium } from '../../support/browsers.mjs';
 import { importPlaces, setClock, startSignedIn } from '../../support/studio/server.mjs';
 import { callAsMember } from '../../support/studio/client.mjs';
 import { poll } from '../../support/studio/suite.mjs';
+import { addAuthenticator } from '../../support/studio/member-page.mjs';
 import { build, byLabel, check, edit, editor, place, ready, step, toast } from './common.mjs';
-
-const AUTHENTICATOR = {
-  protocol: 'ctap2',
-  ctap2Version: 'ctap2_1',
-  transport: 'internal',
-  hasResidentKey: true,
-  hasUserVerification: true,
-  isUserVerified: true,
-  hasPrf: true,
-  automaticPresenceSimulation: true,
-};
 
 export async function faceIdCase() {
   const server = await startSignedIn();
@@ -37,9 +27,7 @@ export async function faceIdCase() {
     page.setDefaultTimeout(10000);
     const problems = [];
     page.on('pageerror', error => problems.push(`pageerror ${error.message}`));
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('WebAuthn.enable');
-    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: AUTHENTICATOR });
+    await addAuthenticator(page);
     await page.goto(`${server.base}/#invit=${code}`);
     await page.waitForSelector('#invit:not([hidden])', { timeout: 10000 });
     await page.click('#invit-knap');

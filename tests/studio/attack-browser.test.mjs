@@ -3,9 +3,9 @@ import path from 'node:path';
 import { chromium, webkit } from '../support/browsers.mjs';
 import { ROOT } from '../support/paths.mjs';
 import { startStudio, studioBuild, studioEnv, portFreed } from '../support/studio/server.mjs';
-import { createStudioSuite } from '../support/studio/suite.mjs';
+import { createStudioSuite, poll } from '../support/studio/suite.mjs';
 import { emptyFolder, freePort } from '../support/server.mjs';
-import { poll } from '../support/studio/suite.mjs';
+import { addAuthenticator } from '../support/studio/member-page.mjs';
 import { setTimeout as pause } from 'node:timers/promises';
 
 const { check, finish } = createStudioSuite();
@@ -14,16 +14,6 @@ const build = studioBuild();
 const appFolder = path.join(build, 'app');
 const port = await freePort();
 const base = `http://localhost:${port}`;
-const AUTHENTICATOR = {
-  protocol: 'ctap2',
-  ctap2Version: 'ctap2_1',
-  transport: 'internal',
-  hasResidentKey: true,
-  hasUserVerification: true,
-  isUserVerified: true,
-  hasPrf: true,
-  automaticPresenceSimulation: true,
-};
 const MARKUP = [
   '<img src=x onerror="window.__xss=1">',
   '<script>window.__xss=2</script>',
@@ -344,9 +334,7 @@ async function chromiumCase(cliEnv) {
     await watch(context);
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('WebAuthn.enable');
-    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: AUTHENTICATOR });
+    await addAuthenticator(page);
     await page.goto(`${base}/#invit=${code}`);
     await page.waitForSelector('#invit:not([hidden])', { timeout: 15000 });
     await page.click('#invit-knap');

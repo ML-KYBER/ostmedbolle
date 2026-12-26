@@ -1,5 +1,6 @@
 import { setTimeout as pause } from 'node:timers/promises';
-import { addAuthenticator, check, shared, trackPage } from './common.mjs';
+import { check, shared, trackPage } from './common.mjs';
+import { addAuthenticator } from '../../support/studio/member-page.mjs';
 
 export async function sessionsEnd() {
   const expired = await shared.page.evaluate(() =>
@@ -90,7 +91,7 @@ export async function sessionsEnd() {
   const bare = await shared.browser.newContext({ viewport: { width: 390, height: 844 } });
   const empty = await bare.newPage();
   trackPage(empty, shared.record);
-  await addAuthenticator(bare, empty);
+  await addAuthenticator(empty);
   await empty.goto(`${shared.base}/`);
   await empty.waitForSelector('body[data-klar]', { timeout: 10000 });
   await empty.click('#ind-knap');
@@ -107,7 +108,7 @@ export async function sessionsEnd() {
   const bad = await shared.browser.newContext({ viewport: { width: 390, height: 844 } });
   const wrong = await bad.newPage();
   trackPage(wrong, shared.record);
-  await addAuthenticator(bad, wrong);
+  await addAuthenticator(wrong);
   await wrong.goto(`${shared.base}/#invit=${shared.code}`);
   await wrong.waitForSelector('body[data-klar]', { timeout: 10000 });
   check(

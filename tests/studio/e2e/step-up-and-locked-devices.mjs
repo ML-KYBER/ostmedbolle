@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { setTimeout as pause } from 'node:timers/promises';
-import { AUTHENTICATOR, check, shared } from './common.mjs';
+import { check, shared } from './common.mjs';
 
 async function badRequestsAreRefused() {
   check('step-up: passes', (await shared.stepped) === true);
@@ -183,7 +183,7 @@ async function unlockingAfterAReload() {
 
 async function aDeviceWithoutPrf() {
   const codeC = shared.t.inviteCode('inviter-enhed', 'Test B');
-  const pC = await shared.t.open('C', { ...AUTHENTICATOR, hasPrf: false });
+  const pC = await shared.t.open('C', { hasPrf: false });
   await shared.t.join(pC, codeC);
   await pC.evaluate(() => {
     const link = document.createElement('a');

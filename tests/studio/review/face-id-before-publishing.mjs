@@ -3,18 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '../../support/browsers.mjs';
 import { importPlaces, startSignedIn } from '../../support/studio/server.mjs';
+import { addAuthenticator } from '../../support/studio/member-page.mjs';
 import { build, check, forward, hashOf, setGrades, skaerm, step, text } from './common.mjs';
-
-const AUTHENTICATOR = {
-  protocol: 'ctap2',
-  ctap2Version: 'ctap2_1',
-  transport: 'internal',
-  hasResidentKey: true,
-  hasUserVerification: true,
-  isUserVerified: true,
-  hasPrf: true,
-  automaticPresenceSimulation: true,
-};
 
 const shared = {};
 
@@ -125,9 +115,7 @@ export async function stepUpCase() {
     const page = await context.newPage();
     const problems = [];
     page.on('pageerror', error => problems.push(`pageerror ${error.message}`));
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('WebAuthn.enable');
-    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: AUTHENTICATOR });
+    await addAuthenticator(page);
     await page.goto(`${server.base}/#invit=${code}`);
     await page.waitForSelector('#invit:not([hidden])', { timeout: 10000 });
     await page.click('#invit-knap');

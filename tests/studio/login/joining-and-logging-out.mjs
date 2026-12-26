@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
-import { addAuthenticator, check, failedOut, shared, trackPage } from './common.mjs';
+import { check, failedOut, shared, trackPage } from './common.mjs';
+import { addAuthenticator } from '../../support/studio/member-page.mjs';
 
 export async function joiningByInvitation() {
   shared.context = await shared.browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -35,7 +36,7 @@ export async function joiningByInvitation() {
   });
   shared.page = await shared.context.newPage();
   trackPage(shared.page, shared.record);
-  await addAuthenticator(shared.context, shared.page);
+  await addAuthenticator(shared.page);
 
   const invite = shared.cli('inviter', 'Test A');
   shared.code = /#invit=([A-Za-z0-9_-]{43})/.exec(invite.out)?.[1];

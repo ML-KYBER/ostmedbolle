@@ -37,17 +37,6 @@ export const LABELS = [
   'Statistik',
 ];
 
-export const AUTHENTICATOR = {
-  protocol: 'ctap2',
-  ctap2Version: 'ctap2_1',
-  transport: 'internal',
-  hasResidentKey: true,
-  hasUserVerification: true,
-  isUserVerified: true,
-  hasPrf: true,
-  automaticPresenceSimulation: true,
-};
-
 export const sha = (...parts) => crypto.createHash('sha256').update(Buffer.concat(parts)).digest();
 
 const iso = unix => new Date(unix * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');

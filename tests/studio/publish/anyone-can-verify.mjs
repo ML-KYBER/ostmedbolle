@@ -1,14 +1,5 @@
-import {
-  begin,
-  check,
-  flipHex,
-  flipSig,
-  outcome,
-  poll,
-  shared,
-  stateOf,
-  verify,
-} from './common.mjs';
+import { begin, check, flipHex, flipSig, outcome, shared, verify } from './common.mjs';
+import { join, waitState } from '../../support/studio/member-page.mjs';
 
 export async function othersVerifyTheFile() {
   shared.cases.push([
@@ -104,11 +95,8 @@ export async function othersVerifyTheFile() {
   }
 
   const pageB = await shared.open('B');
-  await shared.join(pageB, shared.inviteCode('Test B'));
-  const waitingB = await poll(
-    () => stateOf(pageB),
-    state => state.reason === 'venter',
-  );
+  await join(pageB, shared.base, shared.inviteCode('Test B'));
+  const waitingB = await waitState(pageB, state => state.reason === 'venter');
   check(
     'ui: a second device waits for the team key',
     waitingB.reason === 'venter',
