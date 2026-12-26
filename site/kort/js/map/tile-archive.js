@@ -1,4 +1,18 @@
-const archives = {};
+// The public map and Studio's map carry the same copy of this file.
+const archives = new Map();
+
+/** Asks once for everyone who waits, and forgets a request that failed so the next one tries again. */
+const once = (kept, key, load) => {
+  if (!kept.has(key))
+    kept.set(
+      key,
+      load().catch(error => {
+        kept.delete(key);
+        throw error;
+      }),
+    );
+  return kept.get(key);
+};
 
 const gunzip = async bytes =>
   new Uint8Array(
@@ -52,9 +66,8 @@ const parseDirectory = bytes => {
   return { tileIds, runLengths, lengths, offsets };
 };
 
-const openArchive = name =>
-  (archives[name] ??= (async () => {
-    const url = `tiles/${name}.pmtiles?v=1`;
+const openArchive = url =>
+  once(archives, url, async () => {
     const header = await fetchRange(url, 0, 16384);
     const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
     const readNumber = byteOffset => Number(view.getBigUint64(byteOffset, true));
@@ -69,11 +82,17 @@ const openArchive = name =>
       ),
       leafDirectories: new Map(),
     };
-  })().catch(error => {
-    delete archives[name];
-    throw error;
-  }));
+  });
 
+/** Takes no signal: several tiles wait for the same directory, and one of them may give up. */
+const openLeaf = (archive, offset, length) =>
+  once(archive.leafDirectories, offset, async () =>
+    parseDirectory(
+      await gunzip(await fetchRange(archive.url, archive.leafDirectoryOffset + offset, length)),
+    ),
+  );
+
+/** Tiles are numbered level by level along a Hilbert curve. */
 const toTileId = (z, x, y) => {
   let id = (4 ** z - 1) / 3;
   for (let level = z - 1; level >= 0; level--) {
@@ -92,7 +111,7 @@ const toTileId = (z, x, y) => {
   return id;
 };
 
-const findTile = async (archive, tileId, signal) => {
+const findTile = async (archive, tileId) => {
   let directory = archive.rootDirectory;
   for (let depth = 0; depth < 4; depth++) {
     let low = 0;
@@ -104,20 +123,7 @@ const findTile = async (archive, tileId, signal) => {
       else high = middle - 1;
     }
     if (directory.runLengths[low] === 0) {
-      const offset = directory.offsets[low];
-      if (!archive.leafDirectories.has(offset))
-        archive.leafDirectories.set(
-          offset,
-          fetchRange(
-            archive.url,
-            archive.leafDirectoryOffset + offset,
-            directory.lengths[low],
-            signal,
-          )
-            .then(gunzip)
-            .then(parseDirectory),
-        );
-      directory = await archive.leafDirectories.get(offset);
+      directory = await openLeaf(archive, directory.offsets[low], directory.lengths[low]);
       continue;
     }
     return tileId < directory.tileIds[low] + directory.runLengths[low]
@@ -127,10 +133,9 @@ const findTile = async (archive, tileId, signal) => {
   return null;
 };
 
-export const readTile = async (name, z, x, y, signal) => {
-  const archive = await openArchive(name);
-  const tile = await findTile(archive, toTileId(z, x, y), signal);
-  return tile
-    ? gunzip(await fetchRange(archive.url, tile.offset, tile.length, signal))
-    : new Uint8Array(0);
+/** One tile out of a PMTiles file, or no bytes when the file does not have it. */
+export const readTile = async (url, z, x, y, signal) => {
+  const archive = await openArchive(url);
+  const tile = await findTile(archive, toTileId(z, x, y));
+  return tile ? gunzip(await fetchRange(url, tile.offset, tile.length, signal)) : new Uint8Array(0);
 };

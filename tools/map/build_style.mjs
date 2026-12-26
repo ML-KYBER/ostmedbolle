@@ -4,7 +4,9 @@ import { DAY, DRAWN, NIGHT } from './style/colours.mjs';
 import { extraLayers } from './style/layers.mjs';
 import { HAND, NAME, PARTS } from './style/settings.mjs';
 
-const OUT = new URL('../../site/kort/stil.js', import.meta.url);
+const OUT = ['site/kort/stil.js', 'studio/public/assets/map/stil.js'].map(
+  file => new URL(`../../${file}`, import.meta.url),
+);
 
 const HAND_LETTERED = new Set([
   'places_subplace',
@@ -135,7 +137,7 @@ const build = (flavor, colours) => {
 };
 
 const style = { dag: build(DAY, DRAWN.day), nat: build(NIGHT, DRAWN.night) };
-writeFileSync(OUT, `export const lag = ${JSON.stringify(style)};\n`);
+for (const file of OUT) writeFileSync(file, `export const lag = ${JSON.stringify(style)};\n`);
 console.log(
   style.dag.length,
   'layers per theme,',

@@ -1,6 +1,7 @@
 import { readTile } from '../map/tile-archive.js';
 import { decodeEdges } from './shade-edges.js';
 
+const SHADE_TILES = 'tiles/skygge.pmtiles?v=1';
 const ZOOM = 15;
 const MOST_LOADING = 6;
 const MOST_KEPT = 120;
@@ -49,7 +50,7 @@ export const createTileStore = ({ onLoad, onDrop, onFail }) => {
   const load = async tile => {
     tile.request = new AbortController();
     try {
-      const bytes = await readTile('skygge', ZOOM, tile.column, tile.row, tile.request.signal);
+      const bytes = await readTile(SHADE_TILES, ZOOM, tile.column, tile.row, tile.request.signal);
       tile.request = null;
       tile.isReady = true;
       onLoad(tile, decodeEdges(bytes));
