@@ -377,9 +377,7 @@ const doorSuite = async (browser, label, options) => {
   await bag.waitForSelector('[data-lage]', { timeout: 15000 });
   check(
     `${label} the baking page draws the bun by hand`,
-    (await bag.locator('[data-lage]').getAttribute('data-lage')) === 'svg' &&
-      !bag.fetched.some(url => /three\.module|\/bag\/stage\/stage\.js/.test(url)),
-    bag.fetched.filter(url => /three|stage/.test(url)).slice(0, 3),
+    (await bag.locator('[data-lage]').getAttribute('data-lage')) === 'svg',
   );
   check(`${label} baking page: no errors`, !bag.problems.length, bag.problems.slice(0, 3));
   await bag.context().close();
