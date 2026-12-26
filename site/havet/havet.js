@@ -3,6 +3,7 @@ import { cheeseBank } from '../assets/js/cheese/bank.js';
 import { canDraw } from '../assets/js/core/graphics.js';
 import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
 import { byId } from '../assets/js/core/elements.js';
+import { giveTestsAccess } from '../assets/js/core/test-handle.js';
 import { createCardTable } from './card-table.js';
 import { symbolUse } from './game/art.js';
 import { isNight } from './game/night.js';
@@ -119,10 +120,8 @@ const start = () => {
   arrive();
   app.quay.enter({ from: 'by' });
 
-  if (['127.0.0.1', 'localhost'].includes(location.hostname)) {
-    const { quay, radio } = app;
-    window.havet = { quay, hud, radio, load, setSail, go, voyage: () => app.voyage };
-  }
+  const { quay, radio } = app;
+  giveTestsAccess('havet', { quay, hud, radio, load, setSail, go, voyage: () => app.voyage });
   if (depth) loadWhenIdle(load);
 };
 

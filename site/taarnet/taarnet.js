@@ -3,6 +3,7 @@ import { setupConsent } from '../assets/js/privacy/consent.js';
 import { drawOrList } from '../assets/js/core/graphics.js';
 import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
 import { byId } from '../assets/js/core/elements.js';
+import { giveTestsAccess } from '../assets/js/core/test-handle.js';
 import { isCompact } from './compact.js';
 import { hidePlacesUnderMessage, showFallback, showPlacesUnderMessage } from './fallback.js';
 import { linkedNiche } from './guide/deep-link.js';
@@ -93,7 +94,7 @@ const createLock =
     for (const id of CONTROLS) byId(id).inert = on;
   };
 
-const exposeTower = ({
+const letTestsIn = ({
   tower,
   layout,
   stage,
@@ -103,8 +104,8 @@ const exposeTower = ({
   extras,
   traces,
   lockControls,
-}) => {
-  window.bolletaarn = {
+}) =>
+  giveTestsAccess('bolletaarn', {
     tower,
     layout,
     scene: stage,
@@ -122,8 +123,7 @@ const exposeTower = ({
         return sheets.focusIndex;
       },
     },
-  };
-};
+  });
 
 const start = async () => {
   const tower = towerFrom(steder);
@@ -189,7 +189,7 @@ const start = async () => {
 
   wrap.dataset.nicher = String(niches.length);
   wrap.dataset.top = String(layout.topSlot);
-  exposeTower({ tower, layout, stage, walker, sheets, closeView, extras, traces, lockControls });
+  letTestsIn({ tower, layout, stage, walker, sheets, closeView, extras, traces, lockControls });
 
   const linked = linkedNiche(niches);
   if (linked) walker.goTo(layout.slotOf(linked.index), { instant: true });
