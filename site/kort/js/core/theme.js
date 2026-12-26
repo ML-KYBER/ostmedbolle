@@ -1,4 +1,5 @@
 import { storage } from '../../../assets/js/core/storage.js';
+import { shake, turnSky } from '../../../assets/js/core/day-night.js';
 import { make } from '../../../assets/js/core/elements.js';
 import { map } from '../map/map.js';
 import { themeLayers } from '../map/style.js';
@@ -58,119 +59,23 @@ const crossfadeToTheme = async night => {
   snapshot.remove();
 };
 
-const addStars = (sky, centre) => {
-  const width = innerWidth;
-  const height = innerHeight;
-  const stars = Array.from(
-    { length: Math.round(Math.min(Math.max((width * height) / 50000, 10), 26)) },
-    () => [Math.random() * width, Math.random() * height],
-  );
-  const distanceToCentre = ([x, y]) => Math.hypot(x - centre[0], y - centre[1]);
-  stars
-    .sort((a, b) => distanceToCentre(a) - distanceToCentre(b))
-    .forEach(([x, y], i) => {
-      const star = make('i', 'star');
-      star.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
-      star.style.setProperty('--z', `${Math.round(6 + Math.random() * 12)}px`);
-      star.style.animationDelay = `-${(Math.random() * 1.2).toFixed(2)}s`;
-      sky.append(star);
-      star.animate(
-        [
-          { scale: 0, rotate: '-90deg' },
-          { scale: 1.35, rotate: '0deg', offset: 0.4 },
-          { scale: 1, rotate: '0deg' },
-        ],
-        {
-          delay: 900 + (i / stars.length) * 1100 + Math.random() * 150,
-          duration: 650,
-          easing: 'cubic-bezier(.3,.7,.4,1)',
-          fill: 'forwards',
-        },
-      );
-      star.animate(
-        { scale: [1, 0] },
-        {
-          delay: 3000 + i * 15,
-          duration: 450,
-          easing: 'cubic-bezier(.5,0,.75,0)',
-          fill: 'forwards',
-        },
-      );
-    });
-};
-
 const playThemeTransition = async night => {
   transitionRunning = true;
-  const homeLink = query('.hjem');
-  const sky = make('div', night ? 'sky' : 'sky am');
-  const glow = make('i', 'glow');
-  const orb = query(night ? '#maane' : '#sol').content.firstElementChild.cloneNode(true);
-  const startTime = performance.now();
-  const waitUntil = ms =>
-    new Promise(resolve => setTimeout(resolve, ms - (performance.now() - startTime)));
-  const flipLogo = async swap => {
-    const firstHalf = homeLink.animate(
-      {
-        transform: [
-          'perspective(20rem) translateY(0) rotateY(0deg)',
-          'perspective(20rem) translateY(-.5rem) rotateY(90deg)',
-        ],
-      },
-      { duration: 420, easing: 'cubic-bezier(.5,0,.9,.5)', fill: 'forwards', composite: 'add' },
-    );
-    await firstHalf.finished;
-    swap();
-    const secondHalf = homeLink.animate(
-      {
-        transform: [
-          'perspective(20rem) translateY(-.5rem) rotateY(-90deg)',
-          'perspective(20rem) translateY(0) rotateY(0deg)',
-        ],
-      },
-      { duration: 750, easing: 'cubic-bezier(.25,1.6,.45,1)', composite: 'add' },
-    );
-    firstHalf.cancel();
-    await secondHalf.finished;
-  };
   try {
-    const logoBox = homeLink.getBoundingClientRect();
-    const centre = [logoBox.left + logoBox.width / 2, logoBox.top + logoBox.height / 2];
-    const logoPreload = new Image();
-    logoPreload.src = `../assets/bmo-logo${night ? '-night.webp?v=2' : '.webp'}`;
-    sky.setAttribute('aria-hidden', 'true');
-    sky.style.setProperty('--o', `${Math.round(logoBox.width * 4)}px`);
-    glow.style.translate = `${centre[0]}px ${centre[1]}px`;
-    sky.append(glow);
-    document.body.append(sky);
-    rootElement.classList.add(night ? 'dusk' : 'dawn');
-    glow.animate(
-      [
-        { opacity: 0, scale: 0.3, rotate: '0deg' },
-        { opacity: 1, scale: 1, offset: 0.35 },
-        { opacity: 1, offset: 0.7 },
-        { opacity: 0, scale: 1.15, rotate: '50deg' },
-      ],
-      { delay: 350, duration: 2700, easing: 'ease-in-out' },
-    );
-    if (night) addStars(sky, centre);
-    setTimeout(() => rootElement.classList.remove('dusk', 'dawn'), 3000);
-    await flipLogo(() => homeLink.prepend(orb));
-    await waitUntil(1600);
-    const crossfade = crossfadeToTheme(night);
-    await waitUntil(2600);
-    await Promise.race([
-      logoPreload.decode().catch(() => {}),
-      new Promise(resolve => setTimeout(resolve, 250)),
-    ]);
-    await flipLogo(() => orb.remove());
-    await crossfade;
+    await turnSky({
+      dark: night,
+      logo: query('.hjem'),
+      nextLogo: `../assets/bmo-logo${night ? '-night.webp?v=2' : '.webp'}`,
+      orb: query(night ? '#maane' : '#sol').content.firstElementChild.cloneNode(true),
+      lift: '-.5rem',
+      depth: 'perspective(20rem) ',
+      glow: 4,
+      recolor: () => crossfadeToTheme(night),
+    });
   } catch {
     if (isDarkMode() !== night) applyTheme(night);
   } finally {
     query('#kort .foto')?.remove();
-    sky.remove();
-    orb.remove();
-    rootElement.classList.remove('dusk', 'dawn');
     transitionRunning = false;
     syncThemeFromStorage();
   }
@@ -195,10 +100,7 @@ export const setupTheme = () => {
   themeButton.setAttribute('aria-label', isDarkMode() ? 'Skift til dag' : 'Skift til nat');
   themeButton.addEventListener('click', () => {
     if (transitionRunning) {
-      themeButton.animate(
-        { rotate: ['0deg', '-16deg', '13deg', '-8deg', '0deg'] },
-        { duration: 420, easing: 'ease-out' },
-      );
+      shake(themeButton);
       return;
     }
     const night = !isDarkMode();

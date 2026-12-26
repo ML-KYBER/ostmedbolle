@@ -1,3 +1,4 @@
+import { shake } from '../../../assets/js/core/day-night.js';
 import { query, reducedMotion } from '../core/page.js';
 import { actions } from '../core/state.js';
 import { prepareSunLines } from './sun-line.js';
@@ -7,21 +8,13 @@ const button = query('#solside');
 
 const loadMode = () => import('./sun-mode.js');
 
-const shake = () => {
-  if (reducedMotion.matches) return;
-  button.animate(
-    { rotate: ['0deg', '-16deg', '13deg', '-8deg', '0deg'] },
-    { duration: 420, easing: 'ease-out' },
-  );
-};
-
 const openSun = async options => {
   button.classList.add('vent');
   try {
     const { openSun: open } = await loadMode();
     await open(options);
   } catch {
-    shake();
+    if (!reducedMotion.matches) shake(button);
   } finally {
     button.classList.remove('vent');
   }
