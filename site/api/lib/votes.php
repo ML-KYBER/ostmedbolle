@@ -16,17 +16,35 @@ function votes_database(): PDO
 {
     return open_database('stem', 1, function (PDO $db): void {
         $db->exec(
-            'CREATE TABLE IF NOT EXISTS stemme (runde TEXT NOT NULL, ejer TEXT NOT NULL, sted TEXT NOT NULL, tid INTEGER NOT NULL, dag TEXT NOT NULL, PRIMARY KEY (runde, ejer))',
+            'CREATE TABLE IF NOT EXISTS stemme (
+                runde TEXT NOT NULL,
+                ejer TEXT NOT NULL,
+                sted TEXT NOT NULL,
+                tid INTEGER NOT NULL,
+                dag TEXT NOT NULL,
+                PRIMARY KEY (runde, ejer)
+            )',
         );
         $db->exec('CREATE INDEX IF NOT EXISTS stemme_sted ON stemme (runde, sted, dag)');
         $db->exec(
-            'CREATE TABLE IF NOT EXISTS resultat (runde TEXT NOT NULL, sted TEXT NOT NULL, stemmer INTEGER NOT NULL, plads INTEGER NOT NULL, PRIMARY KEY (runde, sted))',
+            'CREATE TABLE IF NOT EXISTS resultat (
+                runde TEXT NOT NULL,
+                sted TEXT NOT NULL,
+                stemmer INTEGER NOT NULL,
+                plads INTEGER NOT NULL,
+                PRIMARY KEY (runde, sted)
+            )',
         );
         $db->exec('CREATE TABLE IF NOT EXISTS brugt (nonce TEXT PRIMARY KEY, t INTEGER NOT NULL)');
         $db->exec('CREATE TABLE IF NOT EXISTS rl (ip TEXT NOT NULL, t INTEGER NOT NULL)');
         $db->exec('CREATE INDEX IF NOT EXISTS rl_ip ON rl (ip, t)');
         $db->exec(
-            'CREATE TABLE IF NOT EXISTS spor (runde TEXT NOT NULL, nogle TEXT NOT NULL, antal INTEGER NOT NULL, PRIMARY KEY (runde, nogle))',
+            'CREATE TABLE IF NOT EXISTS spor (
+                runde TEXT NOT NULL,
+                nogle TEXT NOT NULL,
+                antal INTEGER NOT NULL,
+                PRIMARY KEY (runde, nogle)
+            )',
         );
     });
 }
@@ -148,7 +166,10 @@ function save_vote(string $device, string $place, string $nonce, int $now): arra
         limit_new_votes($db, $round, $place, $before === null, $now);
         query(
             $db,
-            'INSERT INTO stemme (runde, ejer, sted, tid, dag) VALUES (?, ?, ?, ?, ?) ON CONFLICT(runde, ejer) DO UPDATE SET sted = excluded.sted, tid = excluded.tid, dag = excluded.dag',
+            'INSERT INTO stemme (runde, ejer, sted, tid, dag)
+             VALUES (?, ?, ?, ?, ?)
+             ON CONFLICT (runde, ejer) DO UPDATE SET
+                 sted = excluded.sted, tid = excluded.tid, dag = excluded.dag',
             [$round, $owner, $place, $now, date('Y-m-d', $now)],
         );
     });
@@ -194,7 +215,9 @@ function limit_new_votes(PDO $db, string $round, string $place, bool $first, int
     }
     query(
         $db,
-        'INSERT INTO spor (runde, nogle, antal) VALUES (?, ?, 1) ON CONFLICT(runde, nogle) DO UPDATE SET antal = antal + 1',
+        'INSERT INTO spor (runde, nogle, antal)
+         VALUES (?, ?, 1)
+         ON CONFLICT (runde, nogle) DO UPDATE SET antal = antal + 1',
         [$round, $trace],
     );
 }

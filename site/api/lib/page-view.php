@@ -25,7 +25,13 @@ const COUNTED_FEATURES = [
 const FEATURES_AT_ONCE = 20;
 const LONGEST_HOST = 253;
 
-const ROBOTS = '/bot[\/;).]|bot$|\+https?:|crawl|spider|slurp|archiv|headless|lighthouse|pagespeed|python|curl\/|wget|httpclient|okhttp|axios|go-http|java\/|scrapy|phantom|selenium|puppeteer|playwright|bytespider|ahrefs|semrush|yandex|baidu|petal|meta-externalagent|chatgpt-user|oai-searchbot|perplexity-user|claude-user|google-inspectiontool|googleother|uptime|pingdom|statuscake|monitor/';
+const ROBOTS =
+    '/bot[\/;).]|bot$|\+https?:|crawl|spider|slurp|archiv|headless|lighthouse|pagespeed|' .
+    'python|curl\/|wget|httpclient|okhttp|axios|go-http|java\/|scrapy|' .
+    'phantom|selenium|puppeteer|playwright|' .
+    'bytespider|ahrefs|semrush|yandex|baidu|petal|meta-externalagent|' .
+    'chatgpt-user|oai-searchbot|perplexity-user|claude-user|google-inspectiontool|googleother|' .
+    'uptime|pingdom|statuscake|monitor/';
 
 /**
  * @param array<mixed> $request

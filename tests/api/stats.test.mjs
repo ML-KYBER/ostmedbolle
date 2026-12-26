@@ -476,9 +476,7 @@ const limitsANetworkAndADay = async () => {
   const table = consented("SELECT sql FROM sqlite_master WHERE name = 'netvaerk'")[0].sql;
   check(
     'consent: the networks have no time and no order',
-    table.endsWith(
-      '(net TEXT PRIMARY KEY, dag TEXT NOT NULL, antal INTEGER NOT NULL) WITHOUT ROWID',
-    ),
+    columnsOf('netvaerk').join() === 'net,dag,antal' && table.endsWith('WITHOUT ROWID'),
     table,
   );
   let visitors = 0;

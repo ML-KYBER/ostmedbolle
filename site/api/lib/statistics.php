@@ -60,7 +60,9 @@ function add_to_counters(PDO $db, array $counters, int $hour, int $now): void
         }
         query(
             $db,
-            'INSERT INTO taeller (t, felt, vaerdi, n) VALUES (?, ?, ?, 1) ON CONFLICT (t, felt, vaerdi) DO UPDATE SET n = n + 1',
+            'INSERT INTO taeller (t, felt, vaerdi, n)
+             VALUES (?, ?, ?, 1)
+             ON CONFLICT (t, felt, vaerdi) DO UPDATE SET n = n + 1',
             [$hour, $field, $value],
         );
         if ($field === 'side') {

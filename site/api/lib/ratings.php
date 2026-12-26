@@ -17,7 +17,20 @@ function ratings_database(): PDO
 {
     return open_database('bedom', 2, function (PDO $db, int $found): void {
         $db->exec(
-            'CREATE TABLE IF NOT EXISTS bedom (ejer TEXT PRIMARY KEY, sted TEXT NOT NULL, bolle INTEGER NOT NULL, ost INTEGER NOT NULL, smor INTEGER NOT NULL, kaffe INTEGER, sodt INTEGER, pris INTEGER, bmo REAL NOT NULL, kit REAL, dag TEXT NOT NULL, oprettet TEXT NOT NULL)',
+            'CREATE TABLE IF NOT EXISTS bedom (
+                ejer TEXT PRIMARY KEY,
+                sted TEXT NOT NULL,
+                bolle INTEGER NOT NULL,
+                ost INTEGER NOT NULL,
+                smor INTEGER NOT NULL,
+                kaffe INTEGER,
+                sodt INTEGER,
+                pris INTEGER,
+                bmo REAL NOT NULL,
+                kit REAL,
+                dag TEXT NOT NULL,
+                oprettet TEXT NOT NULL
+            )',
         );
         if ($found === 1) {
             $db->exec("ALTER TABLE bedom ADD COLUMN oprettet TEXT NOT NULL DEFAULT ''");
@@ -27,7 +40,11 @@ function ratings_database(): PDO
         $db->exec('CREATE INDEX IF NOT EXISTS bedom_ny ON bedom (oprettet)');
         $db->exec('CREATE TABLE IF NOT EXISTS brugt (nonce TEXT PRIMARY KEY, t INTEGER NOT NULL)');
         $db->exec(
-            'CREATE TABLE IF NOT EXISTS rl (ip TEXT NOT NULL, sted TEXT NOT NULL, t INTEGER NOT NULL)',
+            'CREATE TABLE IF NOT EXISTS rl (
+                ip TEXT NOT NULL,
+                sted TEXT NOT NULL,
+                t INTEGER NOT NULL
+            )',
         );
         $db->exec('CREATE INDEX IF NOT EXISTS rl_ip ON rl (ip, t)');
         $db->exec('CREATE TABLE IF NOT EXISTS spor (nogle TEXT NOT NULL, t INTEGER NOT NULL)');
@@ -121,7 +138,14 @@ function save_rating(
         }
         query(
             $db,
-            'INSERT INTO bedom (ejer, sted, bolle, ost, smor, kaffe, sodt, pris, bmo, kit, dag, oprettet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(ejer) DO UPDATE SET bolle = excluded.bolle, ost = excluded.ost, smor = excluded.smor, kaffe = excluded.kaffe, sodt = excluded.sodt, pris = excluded.pris, bmo = excluded.bmo, kit = excluded.kit, dag = excluded.dag',
+            'INSERT INTO bedom (
+                 ejer, sted, bolle, ost, smor, kaffe, sodt, pris, bmo, kit, dag, oprettet
+             )
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT (ejer) DO UPDATE SET
+                 bolle = excluded.bolle, ost = excluded.ost, smor = excluded.smor,
+                 kaffe = excluded.kaffe, sodt = excluded.sodt, pris = excluded.pris,
+                 bmo = excluded.bmo, kit = excluded.kit, dag = excluded.dag',
             [$owner, $place, ...$row, date('Y-m-d', $now)],
         );
     });

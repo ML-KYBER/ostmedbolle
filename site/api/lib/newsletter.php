@@ -14,7 +14,15 @@ function newsletter_database(): PDO
 {
     return open_database('nyhed', 2, function (PDO $db): void {
         $db->exec(
-            'CREATE TABLE IF NOT EXISTS tilmeldt (noegle TEXT PRIMARY KEY, email TEXT NOT NULL, tid INTEGER NOT NULL, samtykke TEXT NOT NULL, kode TEXT NOT NULL UNIQUE, sendt INTEGER NOT NULL, navn TEXT)',
+            'CREATE TABLE IF NOT EXISTS tilmeldt (
+                noegle TEXT PRIMARY KEY,
+                email TEXT NOT NULL,
+                tid INTEGER NOT NULL,
+                samtykke TEXT NOT NULL,
+                kode TEXT NOT NULL UNIQUE,
+                sendt INTEGER NOT NULL,
+                navn TEXT
+            )',
         );
         $columns = query($db, 'PRAGMA table_info(tilmeldt)')->fetchAll(PDO::FETCH_COLUMN, 1);
         if (!in_array('navn', $columns, true)) {
@@ -38,7 +46,8 @@ function sign_up(PDO $db, string $email, string $name, string $nonce, int $now):
             $code = bin2hex(random_bytes(24));
             query(
                 $db,
-                'INSERT INTO tilmeldt (noegle, email, tid, samtykke, kode, sendt, navn) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                'INSERT INTO tilmeldt (noegle, email, tid, samtykke, kode, sendt, navn)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)',
                 [$key, $email, $now, CONSENT_TEXT, $code, $now, $name],
             );
             return $code;

@@ -75,7 +75,7 @@ function leading_zero_bits(string $hash): int
 
 function spend_challenge(PDO $db, string $nonce, int $now): void
 {
-    $sql = 'INSERT INTO brugt (nonce, t) VALUES (?, ?) ON CONFLICT(nonce) DO NOTHING';
+    $sql = 'INSERT INTO brugt (nonce, t) VALUES (?, ?) ON CONFLICT (nonce) DO NOTHING';
     if (query($db, $sql, [$nonce, $now])->rowCount() === 0) {
         refuse(400, 'token');
     }

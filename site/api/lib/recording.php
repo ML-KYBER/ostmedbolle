@@ -101,7 +101,11 @@ function add_chunk(PDO $db, Chunk $chunk, string $game, string $player): ?string
     query($db, 'INSERT INTO chunks (nonce, seq, body) VALUES (?, ?, ?)', $row);
     query(
         $db,
-        'UPDATE runs SET seq = :seq, tick = :tick, last = :last, lag = :lag, paused = :paused, pauses = :pauses, size = :size, done = :done WHERE nonce = :nonce',
+        'UPDATE runs
+         SET
+             seq = :seq, tick = :tick, last = :last, lag = :lag, paused = :paused, pauses = :pauses,
+             size = :size, done = :done
+         WHERE nonce = :nonce',
         [
             'seq' => $chunk->number,
             'tick' => $chunk->end,

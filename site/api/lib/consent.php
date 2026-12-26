@@ -21,12 +21,21 @@ function consent_database(): PDO
     $db->exec('PRAGMA busy_timeout = 50');
     $db->exec('PRAGMA secure_delete = ON');
     $db->exec(
-        'CREATE TABLE IF NOT EXISTS samtykke (id TEXT NOT NULL, tid INTEGER NOT NULL, valg TEXT NOT NULL, version INTEGER NOT NULL)',
+        'CREATE TABLE IF NOT EXISTS samtykke (
+            id TEXT NOT NULL,
+            tid INTEGER NOT NULL,
+            valg TEXT NOT NULL,
+            version INTEGER NOT NULL
+        )',
     );
     $db->exec('CREATE INDEX IF NOT EXISTS samtykke_tid ON samtykke (tid)');
     $db->exec('CREATE INDEX IF NOT EXISTS samtykke_id ON samtykke (id)');
     $db->exec(
-        'CREATE TABLE IF NOT EXISTS netvaerk (net TEXT PRIMARY KEY, dag TEXT NOT NULL, antal INTEGER NOT NULL) WITHOUT ROWID',
+        'CREATE TABLE IF NOT EXISTS netvaerk (
+            net TEXT PRIMARY KEY,
+            dag TEXT NOT NULL,
+            antal INTEGER NOT NULL
+        ) WITHOUT ROWID',
     );
     return $db;
 }
@@ -65,7 +74,9 @@ function count_consent(PDO $db, string $network, string $today): void
 {
     query(
         $db,
-        'INSERT INTO netvaerk (net, dag, antal) VALUES (?, ?, 1) ON CONFLICT (net) DO UPDATE SET antal = antal + 1',
+        'INSERT INTO netvaerk (net, dag, antal)
+         VALUES (?, ?, 1)
+         ON CONFLICT (net) DO UPDATE SET antal = antal + 1',
         [$network, $today],
     );
 }

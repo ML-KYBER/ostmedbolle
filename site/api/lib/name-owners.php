@@ -17,12 +17,24 @@ function names_database(): PDO
 {
     return open_database('navne', 1, function (PDO $db): void {
         $db->exec(
-            'CREATE TABLE IF NOT EXISTS navne (id INTEGER PRIMARY KEY, fold TEXT NOT NULL UNIQUE, navn TEXT NOT NULL, kode TEXT NOT NULL, oprettet INTEGER NOT NULL, sidst INTEGER NOT NULL)',
+            'CREATE TABLE IF NOT EXISTS navne (
+                id INTEGER PRIMARY KEY,
+                fold TEXT NOT NULL UNIQUE,
+                navn TEXT NOT NULL,
+                kode TEXT NOT NULL,
+                oprettet INTEGER NOT NULL,
+                sidst INTEGER NOT NULL
+            )',
         );
         $db->exec('CREATE INDEX IF NOT EXISTS navne_kode ON navne (kode)');
         $db->exec('CREATE INDEX IF NOT EXISTS navne_sidst ON navne (sidst)');
         $db->exec(
-            'CREATE TABLE IF NOT EXISTS nye (net TEXT NOT NULL, dag TEXT NOT NULL, antal INTEGER NOT NULL, PRIMARY KEY (net, dag))',
+            'CREATE TABLE IF NOT EXISTS nye (
+                net TEXT NOT NULL,
+                dag TEXT NOT NULL,
+                antal INTEGER NOT NULL,
+                PRIMARY KEY (net, dag)
+            )',
         );
         $db->exec('CREATE TABLE IF NOT EXISTS fejl (net TEXT NOT NULL, t INTEGER NOT NULL)');
         $db->exec('CREATE INDEX IF NOT EXISTS fejl_net ON fejl (net, t)');
@@ -111,7 +123,9 @@ function claim_name(PDO $db, string $name, string $owner): void
         ]);
         query(
             $db,
-            'INSERT INTO nye (net, dag, antal) VALUES (?, ?, 1) ON CONFLICT (net, dag) DO UPDATE SET antal = antal + 1',
+            'INSERT INTO nye (net, dag, antal)
+             VALUES (?, ?, 1)
+             ON CONFLICT (net, dag) DO UPDATE SET antal = antal + 1',
             [names_network(), date('Y-m-d')],
         );
     });

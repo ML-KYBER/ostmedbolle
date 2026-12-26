@@ -24,12 +24,33 @@ function runs_database(): PDO
         $db->exec('DROP TABLE IF EXISTS runs');
         $db->exec('DROP TABLE IF EXISTS chunks');
         $db->exec(
-            'CREATE TABLE runs (nonce TEXT PRIMARY KEY, game TEXT NOT NULL, ip TEXT NOT NULL, head TEXT NOT NULL, seq INTEGER NOT NULL, tick INTEGER NOT NULL, last INTEGER NOT NULL, lag REAL NOT NULL, paused INTEGER NOT NULL, pauses INTEGER NOT NULL, size INTEGER NOT NULL, flaw TEXT, done INTEGER NOT NULL, used INTEGER NOT NULL, made INTEGER NOT NULL)',
+            'CREATE TABLE runs (
+                nonce TEXT PRIMARY KEY,
+                game TEXT NOT NULL,
+                ip TEXT NOT NULL,
+                head TEXT NOT NULL,
+                seq INTEGER NOT NULL,
+                tick INTEGER NOT NULL,
+                last INTEGER NOT NULL,
+                lag REAL NOT NULL,
+                paused INTEGER NOT NULL,
+                pauses INTEGER NOT NULL,
+                size INTEGER NOT NULL,
+                flaw TEXT,
+                done INTEGER NOT NULL,
+                used INTEGER NOT NULL,
+                made INTEGER NOT NULL
+            )',
         );
         $db->exec('CREATE INDEX runs_made ON runs (made)');
         $db->exec('CREATE INDEX runs_ip ON runs (ip, made)');
         $db->exec(
-            'CREATE TABLE chunks (nonce TEXT NOT NULL, seq INTEGER NOT NULL, body TEXT NOT NULL, PRIMARY KEY (nonce, seq))',
+            'CREATE TABLE chunks (
+                nonce TEXT NOT NULL,
+                seq INTEGER NOT NULL,
+                body TEXT NOT NULL,
+                PRIMARY KEY (nonce, seq)
+            )',
         );
     });
 }
@@ -125,7 +146,14 @@ function begin_run(
     ];
     query(
         $db,
-        'INSERT INTO runs (nonce, game, ip, head, seq, tick, last, lag, paused, pauses, size, flaw, done, used, made) VALUES (:nonce, :game, :ip, :head, :seq, :tick, :last, :lag, :paused, :pauses, :size, :flaw, :done, :used, :made)',
+        'INSERT INTO runs (
+             nonce, game, ip, head, seq, tick, last, lag, paused, pauses, size, flaw, done, used,
+             made
+         )
+         VALUES (
+             :nonce, :game, :ip, :head, :seq, :tick, :last, :lag, :paused, :pauses, :size, :flaw,
+             :done, :used, :made
+         )',
         $run,
     );
     return $run;
