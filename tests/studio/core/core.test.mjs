@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { theActionsHaveTheRightShape } from './actions.mjs';
 import { check, finish, server, site } from './common.mjs';
 import { httpIsStrict, theSetupAndSchema } from './setup-and-http.mjs';
 import { faultsAreLogged } from './faults.mjs';
@@ -23,16 +24,10 @@ return [
 
 fs.writeFileSync(path.join(site, 'app/actions/zz-test.php'), TEST_ACTIONS);
 
-fs.writeFileSync(path.join(site, 'app/actions/zz-kaputt.php'), "<?php\nreturn ['kaputt' => [\n");
-
-fs.writeFileSync(
-  path.join(site, 'app/actions/zz-forkert.php'),
-  "<?php\nreturn ['forkert' => ['method' => 'GET']];\n",
-);
-
 try {
   await theSetupAndSchema();
   await httpIsStrict();
+  theActionsHaveTheRightShape();
   await faultsAreLogged();
   await sessionsAreSealed();
   await sealingAndLookups();

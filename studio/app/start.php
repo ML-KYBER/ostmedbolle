@@ -17,6 +17,10 @@ require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/limits.php';
 require_once __DIR__ . '/pq.php';
 require_once __DIR__ . '/routes.php';
+require_once __DIR__ . '/webauthn.php';
+require_once __DIR__ . '/data.php';
+require_once __DIR__ . '/merkle.php';
+require_once __DIR__ . '/publish.php';
 
 set_error_handler(static function (int $level, string $message, string $file, int $line): bool {
     if (!(error_reporting() & $level) || $level & (E_DEPRECATED | E_USER_DEPRECATED)) {
@@ -25,98 +29,11 @@ set_error_handler(static function (int $level, string $message, string $file, in
     throw new ErrorException($message, 0, $level, $file, $line);
 });
 
-function load_failure(string $file, Throwable $error): void
-{
-    $name = basename(dirname($file)) . '/' . basename($file);
-    if (PHP_SAPI === 'cli') {
-        fwrite(STDERR, 'Springer over ' . $name . ': ' . get_class($error) . "\n");
-        return;
-    }
-    if (!is_test()) {
-        throw $error;
-    }
-    error_log(
-        'studio: springer over ' . $name . ': ' . get_class($error) . ': ' . $error->getMessage(),
-    );
-}
-
-function load_return(string $file): mixed
-{
-    return (static fn(string $path): mixed => require $path)($file);
-}
-
-function load_libraries(): void
-{
-    foreach (['cbor', 'webauthn', 'data', 'merkle', 'publish'] as $name) {
-        $file = __DIR__ . '/' . $name . '.php';
-        if (!is_file($file)) {
-            continue;
-        }
-        try {
-            require_once $file;
-        } catch (Throwable $error) {
-            load_failure($file, $error);
-        }
-    }
-}
-
-function route_valid(mixed $name, mixed $route): bool
-{
-    if (!is_string($name) || !preg_match('/^[a-z-]{2,24}$/D', $name) || !is_array($route)) {
-        return false;
-    }
-    $keys = array_keys($route);
-    sort($keys);
-    if ($keys !== ['limit', 'method', 'needs', 'run']) {
-        return false;
-    }
-    return in_array($route['method'], ['GET', 'POST'], true) &&
-        in_array($route['needs'], [null, 'session', 'stepup'], true) &&
-        ($route['limit'] === null || limit_valid($route['limit'])) &&
-        is_callable($route['run']);
-}
-
-function limit_valid(mixed $limit): bool
-{
-    if (!is_array($limit) || !array_is_list($limit) || count($limit) !== 3) {
-        return false;
-    }
-    [$name, $requests, $seconds] = $limit;
-    return is_string($name) &&
-        $name !== '' &&
-        is_int($requests) &&
-        $requests > 0 &&
-        is_int($seconds) &&
-        $seconds > 0;
-}
-
 /** @return array<string, Route> */
 function load_routes(): array
 {
-    $routes = [];
     $files = glob(__DIR__ . '/actions/*.php') ?: [];
-    sort($files, SORT_STRING);
-    foreach ($files as $file) {
-        if (!preg_match('/^[a-z0-9][a-z0-9-]*\.php$/D', basename($file))) {
-            continue;
-        }
-        try {
-            $set = load_return($file);
-            if (!is_array($set) || $set === []) {
-                throw new UnexpectedValueException('ruter');
-            }
-            foreach ($set as $name => $route) {
-                if (!route_valid($name, $route) || isset($routes[$name])) {
-                    throw new UnexpectedValueException('ruter');
-                }
-            }
-        } catch (Throwable $error) {
-            load_failure($file, $error);
-            continue;
-        }
-        $routes += $set;
-    }
-    return $routes;
+    return array_merge(...array_map(static fn(string $file): array => require $file, $files));
 }
 
 function handle_request(): never
@@ -171,7 +88,6 @@ function server_error(Throwable $error): never
 }
 
 if (PHP_SAPI === 'cli') {
-    load_libraries();
     return;
 }
 
@@ -195,7 +111,6 @@ register_shutdown_function(static function (): void {
 });
 
 try {
-    load_libraries();
     handle_request();
 } catch (Throwable $error) {
     server_error($error);

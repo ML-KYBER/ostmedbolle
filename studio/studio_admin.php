@@ -11,36 +11,8 @@ require $app . '/start.php';
 /** @return array<string, array{help: string, run: callable(list<string>): int}> */
 function admin_commands(string $app): array
 {
-    $commands = [];
     $files = glob($app . '/cli/*.php') ?: [];
-    sort($files, SORT_STRING);
-    foreach ($files as $file) {
-        if (!preg_match('/^[a-z0-9][a-z0-9-]*\.php$/D', basename($file))) {
-            continue;
-        }
-        try {
-            $set = load_return($file);
-            if (!is_array($set) || $set === []) {
-                throw new UnexpectedValueException('kommandoer');
-            }
-            foreach ($set as $name => $command) {
-                if (
-                    !is_string($name) ||
-                    !preg_match('/^[a-z][a-z-]*( [a-z][a-z-]*)?$/D', $name) ||
-                    isset($commands[$name]) ||
-                    !is_array($command) ||
-                    !is_string($command['help'] ?? null) ||
-                    !is_callable($command['run'] ?? null)
-                ) {
-                    throw new UnexpectedValueException('kommandoer');
-                }
-            }
-        } catch (Throwable $error) {
-            load_failure($file, $error);
-            continue;
-        }
-        $commands += $set;
-    }
+    $commands = array_merge(...array_map(static fn(string $file): array => require $file, $files));
     ksort($commands);
     return $commands;
 }

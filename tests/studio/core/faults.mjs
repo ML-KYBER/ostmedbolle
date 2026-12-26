@@ -45,6 +45,14 @@ async function theServerLogsWhatWentWrong() {
   );
 }
 
+async function aBrokenFileIsAFault() {
+  const site = realStudio();
+  fs.writeFileSync(path.join(site, 'app/actions/zz-test.php'), "<?php\nreturn ['kaputt' => [\n");
+  const { answer, lines } = await answerAndLog(site, 'h=puls');
+  check('faults: a broken file is no missing action', failure(answer, 500, 'server'), answer.text);
+  check('faults: the log names the file', lines[0]?.endsWith('(zz-test.php:3)'), lines);
+}
+
 function aBrokenKeySaysWhatIsWrong() {
   const folder = emptyFolder('studio-core-noegle');
   fs.mkdirSync(path.join(folder, 'noegler'), { mode: 0o700 });
@@ -60,5 +68,6 @@ function aBrokenKeySaysWhatIsWrong() {
 
 export async function faultsAreLogged() {
   await theServerLogsWhatWentWrong();
+  await aBrokenFileIsAFault();
   aBrokenKeySaysWhatIsWrong();
 }

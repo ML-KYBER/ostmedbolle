@@ -12,7 +12,7 @@ require $app . '/start.php';
 require __DIR__ . '/core/fixtures.php';
 
 $ops = [];
-foreach (['crypto', 'logbook', 'rotation', 'schema', 'session', 'team-keys'] as $group) {
+foreach (['actions', 'crypto', 'logbook', 'rotation', 'schema', 'session', 'team-keys'] as $group) {
     $ops += require __DIR__ . "/core/$group.php";
 }
 

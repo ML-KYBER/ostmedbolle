@@ -68,13 +68,7 @@ export async function theSetupAndSchema() {
     modes.every(([file, mode]) => mode === (fs.statSync(file).isDirectory() ? 0o700 : 0o600)),
     modes.map(([f, m]) => [path.relative(data, f), m.toString(8)]),
   );
-  check(
-    'setup: no error in the server log',
-    !/studio:/.test(
-      serverLog.replace(/studio: springer over actions\/zz-(kaputt|forkert)\.php[^\n]*/g, ''),
-    ),
-    serverLog,
-  );
+  check('setup: no error in the server log', !/studio:/.test(serverLog), serverLog);
 
   shared.puls = await call('puls');
 }
@@ -202,8 +196,6 @@ async function bodiesAreChecked() {
     failure(thrown, 500, 'server'),
     thrown.text,
   );
-  check('actions: a broken file is skipped', failure(await call('kaputt'), 404, 'mangler'));
-  check('actions: a wrong shape is skipped', failure(await call('forkert'), 404, 'mangler'));
 
   const made = php(path.join(ROOT, 'tests/support/studio/session.php'), ['--json'], {
     STUDIO_TEST: '1',
