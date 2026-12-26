@@ -14,8 +14,10 @@ import {
   toHouse,
 } from './common.mjs';
 
-// The longest film is 3.9 s. On a busy computer Firefox has needed 5.5 s for it.
-const cardLimit = label => (label.startsWith('firefox') ? 6500 : 5200);
+// The longest film is 3.9 s. On a busy computer Firefox has needed twice that.
+const slow = label => label.startsWith('firefox');
+const cardLimit = label => (slow(label) ? 6500 : 5200);
+const pageLimit = label => (slow(label) ? 8500 : 6500);
 
 const comesUp = (page, house) =>
   page
@@ -30,17 +32,29 @@ const landing = async () => {
   const { art } = await import('/assets/js/doors/scenes/art/indeks.js');
   const middle = node => {
     const box = node.getBoundingClientRect();
-    return [box.left + box.width / 2, box.top + box.height / 2, box.width];
+    return [box.left + box.width / 2, box.top + box.height / 2];
+  };
+  // The tag rests on its goal for 80 ms, which a slow engine can miss. So its flight is set to
+  // the end while it is measured, and set back before anything is drawn.
+  const atItsEnd = (badge, measure) => {
+    const flights = badge
+      .closest('.hus-lag')
+      .getAnimations({ subtree: true })
+      .filter(one => one.effect.target.contains(badge));
+    const times = flights.map(one => one.currentTime);
+    for (const one of flights) one.currentTime = one.effect.getComputedTiming().endTime - 1;
+    const answer = measure(badge);
+    for (const [at, one] of flights.entries()) one.currentTime = times[at];
+    return answer;
   };
   const look = () => {
     const badge = document.querySelector(`.hus-lag svg[viewBox="${art.skilt[0]}"]`);
     const goal = document.querySelector('.sticker');
-    if (badge && goal && Number(getComputedStyle(badge).opacity) > 0.1) {
-      const [here, there] = [middle(badge), middle(goal)];
-      window.__miss = Math.round(Math.hypot(here[0] - there[0], here[1] - there[1]));
-      window.__landed = Math.min(window.__landed ?? Infinity, window.__miss);
+    if (badge && goal) {
+      const [here, there] = [atItsEnd(badge, middle), middle(goal)];
+      window.__landed = Math.round(Math.hypot(here[0] - there[0], here[1] - there[1]));
     }
-    if (badge || !window.__landed) requestAnimationFrame(look);
+    if (badge || window.__landed === undefined) requestAnimationFrame(look);
   };
   look();
 };
@@ -73,7 +87,11 @@ const visitPage = house => async label => {
     film.start,
   );
   check(`${label}: the page does not slide in from the left`, !film.slid);
-  check(`${label}: the page is free in time`, open_ && took > 2300 && took < 6500, `${took} ms`);
+  check(
+    `${label}: the page is free in time`,
+    open_ && took > 2300 && took < pageLimit(label),
+    `${took} ms`,
+  );
   if (house === 'indeks') {
     const missed = await page.evaluate(() => window.__landed);
     check(`${label}: the price tag lands on the page’s own`, missed <= 3, `${missed} px`);
@@ -93,7 +111,11 @@ const visitPage = house => async label => {
   );
   const town = await freed(page);
   const spent = Date.now() - left;
-  check(`${label}: the town is free in time`, town && spent > 1300 && spent < 6500, `${spent} ms`);
+  check(
+    `${label}: the town is free in time`,
+    town && spent > 1300 && spent < pageLimit(label),
+    `${spent} ms`,
+  );
   check(`${label}: the town does not slide in`, !(await page.evaluate(() => window.__film.slid)));
   check(`${label}: you stand at the house again`, await lit(page, house));
   const odd = await rest(page);
