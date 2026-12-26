@@ -1,4 +1,4 @@
-import { STEP } from './core.js';
+import { STEP, nextState, numberFrom } from './core.js';
 import { layLake, layRun } from './flugt-pieces.js';
 import { HALF, SHRINK, batAt, clearance, farEnd, lanternAt, reachOf } from './flugt-shapes.js';
 import { FLY, REACH, RUN, RUNNER, SIZES, ZONES, runAir, speedAt, zoneAt } from './flugt-world.js';
@@ -13,11 +13,10 @@ const TOP_SPEED_TICKS = 120 * 240;
 const SLICE_HALF = SIZES.slice / 2;
 const GROWN = [HALF * 1.2 + SLICE_HALF, (RUNNER.h / 2) * 1.2 + SLICE_HALF];
 
+/** The state lies in the game itself, so a copy of a game meets the same obstacles. */
 function nextRandom(game) {
-  game.rng = (game.rng + 0x6d2b79f5) | 0;
-  let t = Math.imul(game.rng ^ (game.rng >>> 15), 1 | game.rng);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  game.rng = nextState(game.rng);
+  return numberFrom(game.rng);
 }
 
 function copy(value) {
@@ -307,4 +306,5 @@ export function create({ seed }, emit = () => {}) {
   );
 }
 
+/** A copy to play on from here without touching the original. The bots in the tests look ahead with it. */
 export const fork = (game, emit = () => {}) => attach(copy(game), emit);

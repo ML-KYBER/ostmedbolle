@@ -3,13 +3,20 @@ export const STEP = 1 / TICKS_PER_SECOND;
 export const SIM_VERSION = 1;
 const CHUNK_TICKS = TICKS_PER_SECOND;
 
+export const nextState = state => (state + 0x6d2b79f5) | 0;
+
+/** A number from 0 to 1 out of the state of a mulberry32. */
+export const numberFrom = state => {
+  let t = Math.imul(state ^ (state >>> 15), 1 | state);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
 export function createRandom(seed) {
   let state = seed >>> 0;
   const next = () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    state = nextState(state);
+    return numberFrom(state);
   };
   next.between = (min, max) => min + next() * (max - min);
   next.pick = items => items[(next() * items.length) | 0];

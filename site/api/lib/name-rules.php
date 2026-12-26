@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+// Swear words and slurs in Danish and English, spelled out here so that none of them gets on a highscore list.
 const BLOCKED_NAMES = [
     'fuk',
     'fck',

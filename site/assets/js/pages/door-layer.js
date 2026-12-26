@@ -1,4 +1,4 @@
-/* eslint-disable max-lines -- one blocking script: a second one would delay the first paint of every page */
+/* eslint-disable max-lines -- it runs before the first paint, where every file more is a wait more */
 {
   const NS = 'http://www.w3.org/2000/svg';
   const ENTER = 'bmo-dor';
