@@ -1,4 +1,11 @@
-export const state = { member: null, passkey: null, locked: true, pending: 0, checks: null };
+export const state = {
+  member: null,
+  passkey: null,
+  locked: true,
+  lockReason: null,
+  pending: 0,
+  checks: null,
+};
 
 const listeners = new Set();
 

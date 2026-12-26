@@ -58,10 +58,10 @@ const circles = () => {
   return found;
 };
 
-/** Whether a module exports a name itself or passes it on from another. */
-const offers = (file, name) => {
+/** What a module exports itself and what it passes on from others. */
+const offeredBy = file => {
   const { imports, exports } = modules.get(file);
-  return exports.includes(name) || imports.some(({ to, all }) => all && offers(to, name));
+  return [...exports, ...imports.flatMap(({ to, all }) => (all ? offeredBy(to) : []))];
 };
 
 begin('imports');
@@ -69,9 +69,33 @@ for (const { file, imports } of modules.values()) {
   const missing = imports.flatMap(({ to, address, names }) => {
     if (!to) return [];
     if (!existsSync(path.join(ROOT, to))) return address;
-    return modules.has(to) ? names.filter(name => name !== '*' && !offers(to, name)) : [];
+    return modules.has(to)
+      ? names.filter(name => name !== '*' && !offeredBy(to).includes(name))
+      : [];
   });
   check(`${file} imports what is there`, !missing.length, missing.join(', '));
+}
+
+/** The names behind an import: the parts of a whole module, or the fields of an object. */
+const partsOf = (file, name) => {
+  if (name === '*') return offeredBy(file);
+  const { objects, imports } = modules.get(file);
+  const from = imports.find(({ to, all }) => all && offeredBy(to).includes(name));
+  return objects.get(name) ?? (from ? partsOf(from.to, name) : null);
+};
+
+for (const { file, imports, reads } of modules.values()) {
+  const missing = imports.flatMap(({ to, names, locals = [] }) =>
+    locals.flatMap((local, i) => {
+      const parts = modules.has(to) ? partsOf(to, names[i]) : null;
+      if (!parts) return [];
+      return reads
+        .filter(([object, field]) => object === local && !parts.includes(field) && !(field in {}))
+        .map(([object, field]) => `${object}.${field}`);
+    }),
+  );
+  if (reads.length)
+    check(`${file} reads what is there`, !missing.length, [...new Set(missing)].join(', '));
 }
 check('no two modules wait for each other', !circles().length, circles().join('\n'));
 

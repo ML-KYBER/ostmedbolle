@@ -27,6 +27,14 @@ const declaredIn = ({ declaration, specifiers }) => {
   return declaration.declarations.flatMap(({ id }) => namesIn(id));
 };
 
+/** The fields of an object that is written out, or null when they are put in later. */
+const fieldsOf = value => {
+  if (value?.type !== 'ObjectExpression' || !value.properties.length) return null;
+  if (value.properties.some(({ type, computed }) => type === 'SpreadElement' || computed))
+    return null;
+  return value.properties.map(({ key }) => key.name ?? key.value);
+};
+
 const asked = ({ type, imported, local }) => {
   if (type === 'ImportNamespaceSpecifier') return '*';
   return type === 'ImportDefaultSpecifier' ? 'default' : (imported ?? local).name;
@@ -39,9 +47,15 @@ const pathFrom = (file, address) => {
 
 const READ = {
   ImportDeclaration: ({ source, specifiers }, { imports }) =>
-    imports.push({ address: source.value, names: specifiers.map(asked) }),
-  ExportNamedDeclaration: (node, { imports, exports }) => {
+    imports.push({
+      address: source.value,
+      names: specifiers.map(asked),
+      locals: specifiers.map(({ local }) => local.name),
+    }),
+  ExportNamedDeclaration: (node, { imports, exports, objects }) => {
     exports.push(...declaredIn(node));
+    for (const { id, init } of node.declaration?.declarations ?? [])
+      if (fieldsOf(init)) objects.set(id.name, fieldsOf(init));
     if (node.source)
       imports.push({ address: node.source.value, names: node.specifiers.map(asked) });
   },
@@ -51,12 +65,28 @@ const READ = {
   // A star stands for each part of the address that is worked out while the page runs.
   ImportExpression: ({ source: { value, quasis } }, { later }) =>
     later.push({ address: value ?? quasis?.map(part => part.value.cooked).join('*') ?? '' }),
+  MemberExpression: ({ object, property, computed }, { reads }) => {
+    if (object.type === 'Identifier' && !computed) reads.push([object.name, property.name]);
+  },
+  VariableDeclarator: ({ id, init }, { reads }) => {
+    if (id.type !== 'ObjectPattern' || init?.type !== 'Identifier') return;
+    for (const { key } of id.properties) if (key?.name) reads.push([init.name, key.name]);
+  },
   Identifier: ({ name }, { names }) => names.add(name),
 };
 
 const readModule = file => {
   const text = readFileSync(path.join(ROOT, file), 'utf8');
-  const module = { file, text, imports: [], later: [], exports: [], names: new Set() };
+  const module = {
+    file,
+    text,
+    imports: [],
+    later: [],
+    exports: [],
+    objects: new Map(),
+    reads: [],
+    names: new Set(),
+  };
   const tree = parse(text, { ecmaVersion: 'latest', sourceType: 'module', allowHashBang: true });
   visit(tree, node => READ[node.type]?.(node, module));
   for (const entry of [...module.imports, ...module.later])
@@ -64,7 +94,7 @@ const readModule = file => {
   return module;
 };
 
-/** Every module of our own by its path: what it imports, what it exports and the names it uses. */
+/** Every module of our own by its path: what it imports and exports, and what it reads and names. */
 export const readModules = () => {
   const files = globSync(OWN, { cwd: ROOT }).filter(file => !NOT_OWN.test(file));
   return new Map(files.sort().map(file => [file, readModule(file)]));
