@@ -1,5 +1,4 @@
-import { RATING_API } from '../kort/js/community/api.js';
-
+const RATING_API = '/api/bedom.php';
 export const DEFAULT_MIN_RATINGS = 5;
 
 export async function fetchVisitorRatings() {

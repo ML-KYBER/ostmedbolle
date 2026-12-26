@@ -3,6 +3,7 @@ import { setupParticles } from './particles.js';
 import { setupCheese } from './cheese.js';
 import { setupJump } from './jump.js';
 import { setupChip } from '../town/chip.js';
+import { ELSEWHERE, showing } from '../town/elsewhere.js';
 import { setupHints } from './hints.js';
 import { setupRoofs } from './roofs.js';
 import { setupPark } from './park.js';
@@ -12,17 +13,7 @@ import { setupLife } from './life.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(hover: none) and (pointer: coarse)');
-const MAP_CLASSES = [
-  'kort',
-  'playing',
-  'in-space',
-  'privat-ind',
-  'velkomst',
-  'afgrund-ind',
-  'snuppet',
-  'husintro',
-  'fra-hus-ud',
-];
+const AWAY = [...ELSEWHERE, 'fra-hus-ud'];
 
 let started = false;
 
@@ -56,7 +47,6 @@ const createFrame = section => {
 };
 
 const build = (section, undo) => {
-  const root = document.documentElement;
   const frame = createFrame(section);
   undo.push(() => frame.stop());
   let boxOpen = false;
@@ -77,7 +67,7 @@ const build = (section, undo) => {
     boxOpen ||
     askBox() ||
     section.classList.contains('spil-kort') ||
-    MAP_CLASSES.some(name => root.classList.contains(name)) ||
+    AWAY.some(showing) ||
     Boolean(section.closest('[inert]')) ||
     Boolean(document.querySelector('dialog:modal'));
   const walker = section.querySelector('.bollenaut');
@@ -118,8 +108,8 @@ const build = (section, undo) => {
     import('../heist/heist.js')
       .then(heist => heist.startHeist({ ...ctx, jump, particles }))
       .catch(() => {});
-  document.addEventListener('kiosk:tyveri', steal);
-  undo.push(() => document.removeEventListener('kiosk:tyveri', steal));
+  document.addEventListener('kiosk:theft', steal);
+  undo.push(() => document.removeEventListener('kiosk:theft', steal));
   section.classList.add('spil');
   undo.push(() => section.classList.remove('spil'));
 };

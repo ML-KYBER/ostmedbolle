@@ -1,3 +1,4 @@
+import { ELSEWHERE, showing } from '../town/elsewhere.js';
 import { whenStill } from '../town/still.js';
 import { setupAbyss } from './abyss.js';
 import { setupDoors } from './doors.js';
@@ -12,16 +13,6 @@ import { createWalk } from './walk.js';
 import { createWay } from './way.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const ELSEWHERE = [
-  'velkomst',
-  'kort',
-  'playing',
-  'in-space',
-  'privat-ind',
-  'afgrund-ind',
-  'snuppet',
-  'husintro',
-];
 
 let town = null;
 
@@ -41,7 +32,7 @@ const busyTown = section =>
   section.classList.contains('havn-ud') ||
   document.querySelector('.dialogue') ||
   document.querySelector('dialog:modal') ||
-  ELSEWHERE.some(name => document.documentElement.classList.contains(name));
+  ELSEWHERE.some(showing);
 
 const lightRooms = (rooms, calm) => {
   if (calm) {
@@ -94,7 +85,7 @@ const createStreet = (parts, calm, blocked) => {
     calm,
     blocked,
     show,
-    onMouth: () => section.dispatchEvent(new CustomEvent('gade:mund')),
+    onMouth: () => section.dispatchEvent(new CustomEvent('street:mouth')),
   });
 
   const measure = () => {

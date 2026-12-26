@@ -108,7 +108,7 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
     layout(false);
     check();
   };
-  section.addEventListener('gade:skridt', onStep);
+  section.addEventListener('street:step', onStep);
   const figures = new MutationObserver(() => relayout());
   const watchFigures = () => {
     const layerOfFigures = strip.querySelector('.by-figurer');
@@ -139,7 +139,7 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
       tell();
     },
     dispose() {
-      section.removeEventListener('gade:skridt', onStep);
+      section.removeEventListener('street:step', onStep);
       watcher.disconnect();
       figures.disconnect();
       layer.remove();

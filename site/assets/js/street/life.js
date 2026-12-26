@@ -25,10 +25,10 @@ export function setupLife(ctx) {
     const name = event.detail;
     if (TIMED.includes(name) ? world.quiet() : world.live()) things[name]?.show?.();
   };
-  section.addEventListener('gade:liv', onAsk);
+  section.addEventListener('street:life', onAsk);
   return {
     dispose() {
-      section.removeEventListener('gade:liv', onAsk);
+      section.removeEventListener('street:life', onAsk);
       for (const thing of Object.values(things)) thing.dispose();
       world.dispose();
     },

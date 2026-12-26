@@ -1,10 +1,10 @@
 import { clamp } from '../../../assets/js/core/numbers.js';
 import { easeOut } from '../../../assets/js/core/easing.js';
+import { reducedMotion } from '../core/page.js';
 import { CITY } from './sun.js';
 import { VALUES_PER_EDGE } from './shade-edges.js';
 import { createMask, createProgram } from './shade-gl.js';
 import { TILE_EXTENT, TILES_ACROSS, createTileStore, shadowReaches } from './shade-tiles.js';
-import { reducedMotion } from '../core/helpers.js';
 
 const RADIANS = Math.PI / 180;
 const METRES_PER_TILE = (40075017 * Math.cos(CITY.lat * RADIANS)) / TILES_ACROSS;

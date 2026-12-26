@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { verifyPublication } from '../../site/kort/js/places/publication.js';
+import { verifyPublication } from '../../site/assets/js/places/publication.js';
 import { stationer } from '../../site/kort/stationer.js';
 
 const root = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));

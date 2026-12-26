@@ -133,10 +133,10 @@ export function setupCheeseChip({ chip, item, number, sprite, calm, changed }) {
     const { won, x, y } = event.detail || {};
     hop(won, x, y);
   };
-  document.addEventListener('ost:skift', onChange);
-  document.addEventListener('spil:start', onStart);
-  document.addEventListener('spil:forlad', onLeave);
-  document.addEventListener('ost:hjem', onHome);
+  document.addEventListener('cheese:change', onChange);
+  document.addEventListener('game:start', onStart);
+  document.addEventListener('game:leave', onLeave);
+  document.addEventListener('cheese:home', onHome);
   paint();
 
   return {
@@ -146,10 +146,10 @@ export function setupCheeseChip({ chip, item, number, sprite, calm, changed }) {
       clearTimeout(waiting);
       timers.forEach(clearTimeout);
       hops.forEach(mark => mark.remove());
-      document.removeEventListener('ost:skift', onChange);
-      document.removeEventListener('spil:start', onStart);
-      document.removeEventListener('spil:forlad', onLeave);
-      document.removeEventListener('ost:hjem', onHome);
+      document.removeEventListener('cheese:change', onChange);
+      document.removeEventListener('game:start', onStart);
+      document.removeEventListener('game:leave', onLeave);
+      document.removeEventListener('cheese:home', onHome);
     },
   };
 }

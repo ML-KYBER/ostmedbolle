@@ -1,8 +1,8 @@
+import { leaveCard } from '../doors/dive.js';
 import { state } from './state.js';
 import { gamePanel, playButton, root, songButton, songPanel } from './dom.js';
 import { flySign } from './sign.js';
 import { reducedMotion, wideLayout } from './config.js';
-import { leaveCard } from '../doors/dive.js';
 
 export const showPanel = panel => {
   if (panel === state.inlinePanel) return;

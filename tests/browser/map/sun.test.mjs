@@ -295,9 +295,11 @@ const ways = async (label, launch, options) => {
 
   const lit = await page.evaluate(async () => {
     const [{ sunnySlugs }, { shownTime }, { steder }] = await Promise.all(
-      ['sun/door-sun', 'sun/sun-clock', 'places/place-data'].map(
-        name => import(`/kort/js/${name}.js`),
-      ),
+      [
+        '/kort/js/sun/door-sun.js',
+        '/kort/js/sun/sun-clock.js',
+        '/assets/js/places/place-data.js',
+      ].map(address => import(address)),
     );
     return steder.flatMap((place, i) => (sunnySlugs(shownTime()).has(place.slug) ? [i] : []));
   });
@@ -522,8 +524,8 @@ const places = async (label, launch, options) => {
 
   const cards = await page.evaluate(async () => {
     const [{ steder }, { doorOf }, { actions }] = await Promise.all(
-      ['places/place-data', 'sun/door-sun', 'core/state'].map(
-        name => import(`/kort/js/${name}.js`),
+      ['/assets/js/places/place-data.js', '/kort/js/sun/door-sun.js', '/kort/js/core/state.js'].map(
+        address => import(address),
       ),
     );
     const wrong = [],
@@ -559,9 +561,12 @@ const picture = async (label, launch, options) => {
   const tests = await page.evaluate(async () => {
     const [{ steder }, { sunRuns, sunnySlugs, doorOf }, { daylightOn, timeAt }, { map }] =
       await Promise.all(
-        ['places/place-data', 'sun/door-sun', 'sun/sun', 'map/map'].map(
-          name => import(`/kort/js/${name}.js`),
-        ),
+        [
+          '/assets/js/places/place-data.js',
+          '/kort/js/sun/door-sun.js',
+          '/kort/js/sun/sun.js',
+          '/kort/js/map/map.js',
+        ].map(address => import(address)),
       );
     for (const { id, type } of map.getStyle().layers)
       if (type === 'symbol') map.setLayoutProperty(id, 'visibility', 'none');

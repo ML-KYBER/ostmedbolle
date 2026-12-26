@@ -1,10 +1,10 @@
-import { steder } from '../places/place-data.js';
+import { steder } from '../../../assets/js/places/place-data.js';
+import { distanceInMeters } from '../../../assets/js/places/geography.js';
 import { map } from '../map/map.js';
 import { sheet } from '../core/panel.js';
-import { distanceInMeters } from '../places/places.js';
-import { doorOf, rebuiltQuarters } from './door-sun.js';
+import { reducedMotion } from '../core/page.js';
 import { state } from '../core/state.js';
-import { reducedMotion } from '../core/helpers.js';
+import { doorOf, rebuiltQuarters } from './door-sun.js';
 
 const OVERVIEW = 14;
 const CLOSE_UP = 15.3;

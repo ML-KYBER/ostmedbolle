@@ -1,10 +1,11 @@
 import { isPlainClick } from '../../../assets/js/core/clicks.js';
 import { storage, tabStorage } from '../../../assets/js/core/storage.js';
 import { easeOut } from '../../../assets/js/core/easing.js';
+import { make } from '../../../assets/js/core/elements.js';
 import { map, setCreditsOpen, startCreditsTimer } from '../map/map.js';
 import { PLACE_SLUGS } from '../places/places.js';
+import { hasMap, isEmbedded, query, reducedMotion, rootElement } from './page.js';
 import { actions, state } from './state.js';
-import { createElement, hasMap, isEmbedded, query, reducedMotion, rootElement } from './helpers.js';
 
 const SAFE_AREA_PROPERTIES = ['--sat', '--sar', '--sab', '--sal'];
 const FEATURES = {
@@ -181,7 +182,7 @@ export const setupHomePortal = () => {
     }
     const light = compactLayout.matches;
     const dark = storage.get('bmo-mode') === 'dark';
-    const sky = createElement('div', dark ? 'portal mork' : 'portal');
+    const sky = make('div', dark ? 'portal mork' : 'portal');
     document.body.append(sky);
     map.on('error', quiet);
     diveCamera('hiv', light);

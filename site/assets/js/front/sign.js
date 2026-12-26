@@ -1,6 +1,6 @@
+import { clamp } from '../core/numbers.js';
 import { hero } from './dom.js';
 import { reducedMotion } from './config.js';
-import { clamp } from '../core/numbers.js';
 
 const sign = hero.sign;
 const swing = { angle: 0, speed: 0, time: 0, frame: 0 };

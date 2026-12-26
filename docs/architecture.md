@@ -62,7 +62,7 @@ flowchart LR
   parts[parts.js<br>elements] --> way
   walk --> view[view.js<br>writes to the page]
   parts --> view
-  view -- gade:skridt --> rest[cheese, roofs, people,<br>doors, seasons, the chase]
+  view -- street:step --> rest[cheese, roofs, people,<br>doors, seasons, the chase]
 ```
 
 For each step the view sends one event with the place and the nearest building. Everything else in the street listens to it, so something new in town never means a change in the engine. `site/assets/js/street/` is the example the other large features follow, and [CONTRIBUTING.md](../CONTRIBUTING.md) describes the pattern.

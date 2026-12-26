@@ -1,14 +1,10 @@
-import { addDays, dayOf, daylightOn } from './sun.js';
+import { make } from '../../../assets/js/core/elements.js';
+import { createButton, createIcon } from '../core/parts.js';
+import { reducedMotion, rootElement } from '../core/page.js';
 import { createPopupMenu } from '../core/popup-menu.js';
+import { addDays, dayOf, daylightOn } from './sun.js';
 import { createSunPath } from './sun-path.js';
 import { clockText, dateText } from './sun-text.js';
-import {
-  createButton,
-  createElement,
-  createIcon,
-  reducedMotion,
-  rootElement,
-} from '../core/helpers.js';
 
 const PLAY_ICON = 'M8 5.5v13l10.5-6.5z';
 const PAUSE_ICON = 'M8.5 6v12M15.5 6v12';
@@ -37,13 +33,13 @@ const dayChoices = () => {
 const dayName = day => dayChoices().find(choice => choice.day === day)?.name ?? dateText(day);
 
 const createDayMenu = (button, onDay) => {
-  const menu = createElement('div', 'hop solbar-dage');
-  const list = createElement('div');
+  const menu = make('div', 'hop solbar-dage');
+  const list = make('div');
   menu.setAttribute('aria-label', 'Vælg dag');
   menu.append(
-    createElement('p', 'hop-titel', 'Vælg dag'),
+    make('p', 'hop-titel', 'Vælg dag'),
     list,
-    createElement(
+    make(
       'p',
       'fint',
       'Regnet ud fra husene i byens 3D-modeller. Træer, parasoller og skyer er ikke med.',
@@ -64,8 +60,8 @@ const createDayMenu = (button, onDay) => {
           const choice = createButton('hop-valg');
           choice.setAttribute('aria-pressed', String(day === current));
           choice.append(
-            createElement('b', null, name),
-            createElement('small', null, `${clockText(rise)} til ${clockText(set)}`),
+            make('b', null, name),
+            make('small', null, `${clockText(rise)} til ${clockText(set)}`),
           );
           choice.addEventListener('click', () => {
             popup.close();
@@ -87,17 +83,17 @@ const iconButton = (className, label, path, onClick) => {
 };
 
 export const createSunBar = ({ onGrab, onMove, onRelease, onDay, onNow, onPlay, onClose }) => {
-  const bar = createElement('section', 'solbar');
-  const head = createElement('div', 'solbar-top');
-  const foot = createElement('div', 'solbar-bund');
-  const clock = createElement('b', 'solbar-ur');
+  const bar = make('section', 'solbar');
+  const head = make('div', 'solbar-top');
+  const foot = make('div', 'solbar-bund');
+  const clock = make('b', 'solbar-ur');
   const dayButton = createButton('solbar-dag');
-  const dayText = createElement('span');
+  const dayText = make('span');
   const nowButton = createButton('solbar-nu', 'Nu');
   const playButton = iconButton('solbar-spil', 'Afspil dagen', PLAY_ICON, onPlay);
   const closeButton = createButton('solbar-luk', '×');
-  const rise = createElement('span');
-  const set = createElement('span');
+  const rise = make('span');
+  const set = make('span');
   const answer = createButton('solbar-svar');
   const path = createSunPath({ onGrab, onMove, onRelease });
 

@@ -1,10 +1,11 @@
-import { steder } from './place-data.js';
-import { PLACES_BY_SCORE, distanceInMeters } from './places.js';
-import { visiblePlaces } from './place-list.js';
+import { steder } from '../../../assets/js/places/place-data.js';
+import { distanceInMeters } from '../../../assets/js/places/geography.js';
+import { query, reducedMotion } from '../core/page.js';
 import { shownTime, sunClock } from '../sun/sun-clock.js';
 import { sunnySlugs } from '../sun/door-sun.js';
 import { actions, state } from '../core/state.js';
-import { query, reducedMotion } from '../core/helpers.js';
+import { PLACES_BY_SCORE } from './places.js';
+import { visiblePlaces } from './place-list.js';
 
 const NEARBY_METRES = 3000;
 const WELL_RATED = 4.5;

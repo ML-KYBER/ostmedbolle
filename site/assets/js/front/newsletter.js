@@ -1,14 +1,14 @@
-import { finePointer, reducedMotion } from './config.js';
-import { hero, query } from './dom.js';
-import { state } from './state.js';
 import { consentPending } from '../privacy/consent.js';
 import {
   FALLBACK_ERROR,
   postJson,
   startChallenge,
   submitWithProof,
-} from '../../../kort/js/community/api.js';
+} from '../core/proof-of-work.js';
 import { storage, tabStorage } from '../core/storage.js';
+import { finePointer, reducedMotion } from './config.js';
+import { hero, query } from './dom.js';
+import { state } from './state.js';
 
 const API = '/api/nyhedsbrev.php';
 const CALM_MS = 7000;

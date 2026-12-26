@@ -67,9 +67,9 @@ const setupLulu = ({ section, busy }) => {
   };
 
   const onStep = event => {
-    if (pending && event.detail.index !== place) pending.close();
+    if (pending && event.detail.stop !== place) pending.close();
     clearTimeout(timer);
-    if (event.detail.index === index && !storage.get(MET_LULU))
+    if (event.detail.stop === index && !storage.get(MET_LULU))
       timer = setTimeout(() => greet(false), WAIT_MS);
   };
   const onKey = event => {
@@ -82,14 +82,14 @@ const setupLulu = ({ section, busy }) => {
   };
   lulu.addEventListener('mousedown', keepFocus);
   lulu.addEventListener('click', onClick);
-  section.addEventListener('gade:skridt', onStep);
+  section.addEventListener('street:step', onStep);
   document.addEventListener('keydown', onKey, true);
   document.addEventListener('pointerdown', onPointer, true);
   return () => {
     clearTimeout(timer);
     lulu.removeEventListener('mousedown', keepFocus);
     lulu.removeEventListener('click', onClick);
-    section.removeEventListener('gade:skridt', onStep);
+    section.removeEventListener('street:step', onStep);
     document.removeEventListener('keydown', onKey, true);
     document.removeEventListener('pointerdown', onPointer, true);
     pending?.close();
@@ -141,7 +141,7 @@ const setupGuard = ({ section, strip, walker, busy }) => {
   };
 
   const onStep = event => {
-    const p = event.detail.p;
+    const p = event.detail.at;
     const before = last;
     last = p;
     if (pending || storage.get(MET_GUARD) || before === null || chased()) return;
@@ -154,10 +154,10 @@ const setupGuard = ({ section, strip, walker, busy }) => {
   };
   guard.addEventListener('mousedown', keepFocus);
   guard.addEventListener('click', onClick);
-  section.addEventListener('gade:skridt', onStep);
+  section.addEventListener('street:step', onStep);
   addEventListener('resize', forget);
   return () => {
-    section.removeEventListener('gade:skridt', onStep);
+    section.removeEventListener('street:step', onStep);
     removeEventListener('resize', forget);
     guard.removeEventListener('mousedown', keepFocus);
     guard.removeEventListener('click', onClick);

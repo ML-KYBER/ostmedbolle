@@ -109,9 +109,13 @@ export const facts = page =>
   page.evaluate(async () => {
     const [{ sunClock, shownTime }, { sunnySlugs, doorOf }, { map }, { steder }, { state }] =
       await Promise.all(
-        ['sun/sun-clock', 'sun/door-sun', 'map/map', 'places/place-data', 'core/state'].map(
-          name => import(`/kort/js/${name}.js`),
-        ),
+        [
+          '/kort/js/sun/sun-clock.js',
+          '/kort/js/sun/door-sun.js',
+          '/kort/js/map/map.js',
+          '/assets/js/places/place-data.js',
+          '/kort/js/core/state.js',
+        ].map(address => import(address)),
       );
     const sunny = sunnySlugs(shownTime()),
       lit = steder.filter(place => !place.lukket && sunny.has(place.slug));

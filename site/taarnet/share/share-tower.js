@@ -1,4 +1,5 @@
 import { oneDecimal } from '../../assets/js/core/text.js';
+import { copyText, openSheet, shareOrCopy, sharePicture } from '../../assets/js/core/share.js';
 
 const TITLE = 'Bolletårnet';
 const FILE = 'bolletaarnet.png';
@@ -6,23 +7,11 @@ const FILE = 'bolletaarnet.png';
 const towerUrl = () => `${location.origin}/taarnet/`;
 const nicheUrl = niche => `${location.origin}/taarnet/#${niche.slug}`;
 
-const copy = async text => {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-const send = async data => {
-  if (!navigator.share) return null;
-  try {
-    await navigator.share(data);
-    return 'Delt.';
-  } catch (error) {
-    return error?.name === 'AbortError' ? '' : null;
-  }
+const MESSAGES = {
+  shared: 'Delt.',
+  cancelled: '',
+  copied: 'Linket er kopieret.',
+  failed: 'Kopiér linket fra adresselinjen.',
 };
 
 const save = blob => {
@@ -38,11 +27,7 @@ const save = blob => {
 export const shareNiche = async niche => {
   const url = nicheUrl(niche);
   const text = `${niche.name} i Bolletårnet`;
-  const shared = await send({ title: TITLE, text, url });
-  if (shared !== null) return shared;
-  return (await copy(`${text} ${url}`))
-    ? 'Linket er kopieret.'
-    : 'Kopiér linket fra adresselinjen.';
+  return MESSAGES[await shareOrCopy({ title: TITLE, text, url }, `${text} ${url}`)];
 };
 
 export const shareRide = async (seconds, makePicture) => {
@@ -50,14 +35,12 @@ export const shareRide = async (seconds, makePicture) => {
   const text = `Jeg trillede ned fra Bolletårnet på ${oneDecimal(seconds)} sekunder.`;
   const blob = await makePicture();
   const file = new File([blob], FILE, { type: 'image/png' });
-  if (navigator.canShare?.({ files: [file] })) {
-    const shared = await send({ files: [file], title: TITLE, text: `${text} ${url}` });
-    if (shared !== null) return shared;
-  }
-  const shared = await send({ title: TITLE, text, url });
-  if (shared !== null) return shared;
+  const sent = await sharePicture(file, { title: TITLE, text: `${text} ${url}` });
+  if (sent !== 'missing') return MESSAGES[sent];
+  const link = await openSheet({ title: TITLE, text, url });
+  if (link !== 'missing') return MESSAGES[link];
   save(blob);
-  return (await copy(`${text} ${url}`))
+  return (await copyText(`${text} ${url}`))
     ? 'Billedet er gemt, og linket er kopieret.'
     : 'Billedet er gemt.';
 };

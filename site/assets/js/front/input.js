@@ -1,16 +1,16 @@
-import { state } from './state.js';
 import { sound } from '../core/sound.js';
 import { ambientBuns, biteBun, hitsBun } from '../canvas/ambient-buns.js';
-import { root } from './dom.js';
 import { startBreathing } from '../intro/space-intro.js';
 import { closePrivacy } from '../privacy/privacy.js';
-import { dropFocus, showPanel } from './menus.js';
 import { startDisco, warmDisco } from '../disco/disco.js';
 import { setPaused } from '../games/session.js';
 import { releaseKeys } from '../games/run.js';
 import { leaveGame } from '../games/arcade.js';
 import { resize } from '../canvas/frame-loop.js';
 import { toStage } from '../games/stage.js';
+import { state } from './state.js';
+import { root } from './dom.js';
+import { dropFocus, showPanel } from './menus.js';
 
 const GAME_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'a', 'd', 'w', 's', ' '];
 

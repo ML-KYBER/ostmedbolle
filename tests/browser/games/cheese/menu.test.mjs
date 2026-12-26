@@ -127,13 +127,13 @@ const phoneRows = async (full, label) => {
 const freeGame = async (full, label) => {
   await shot(full.page, `menu-${label}-ost-day`);
   await full.page.evaluate(() => document.querySelector('#spil .gm[data-spil="slange"]').click());
-  await full.page.waitForFunction(() => window.__events.some(e => e.name === 'spil:start'), null, {
+  await full.page.waitForFunction(() => window.__events.some(e => e.name === 'game:start'), null, {
     timeout: 8000,
   });
   await full.page.waitForTimeout(500);
   check(
     `${label}: a row press starts a free game`,
-    (await events(full.page, 'spil:start'))[0].detail.id === 'slange',
+    (await events(full.page, 'game:start'))[0].detail.id === 'slange',
   );
   check(`${label}: a free game costs nothing`, (await read(full.page, 'bmo-ostebank')) === '12');
   check(

@@ -809,7 +809,7 @@ const orphans = page =>
         await ground.page.evaluate(() =>
           document
             .querySelector('.gade')
-            .dispatchEvent(new CustomEvent('gade:skridt', { detail: {} })),
+            .dispatchEvent(new CustomEvent('street:step', { detail: {} })),
         );
         const after = await read();
         return JSON.stringify(before) === JSON.stringify(after);
@@ -869,7 +869,7 @@ const orphans = page =>
         ground.page.evaluate(name => {
           document
             .querySelector('.gade')
-            .dispatchEvent(new CustomEvent('gade:liv', { detail: name }));
+            .dispatchEvent(new CustomEvent('street:life', { detail: name }));
         }, name);
       const clear = async () => {
         await ground.page.evaluate(() =>

@@ -1,9 +1,11 @@
-import { median } from '../../../assets/js/core/numbers.js';
+import { mean, median } from '../../../assets/js/core/numbers.js';
 import { easeOut } from '../../../assets/js/core/easing.js';
+import { steder } from '../../../assets/js/places/place-data.js';
+import { monthName } from '../core/words.js';
+import { reducedMotion } from '../core/page.js';
 import { map } from '../map/map.js';
-import { steder, punkter } from '../places/place-data.js';
 import { EMPTY_COLLECTION } from '../map/style.js';
-import { monthName, reducedMotion } from '../core/helpers.js';
+import { placePoints } from '../map/points.js';
 
 const POP_ID = 'tid-pop';
 const POP_MS = 950;
@@ -36,9 +38,6 @@ const latestUntil = (index, month, field) => {
   return null;
 };
 
-const mean = values =>
-  values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : null;
-
 const placesBy = step => {
   const month = FIRST_MONTH + step;
   return firstMonths.flatMap((first, index) => (first <= month ? [index] : []));
@@ -66,8 +65,8 @@ let ringFrame = 0;
 const featuresFor = indices => {
   const wanted = new Set(indices);
   return {
-    ...punkter,
-    features: punkter.features.filter(feature => wanted.has(feature.properties.i)),
+    ...placePoints,
+    features: placePoints.features.filter(feature => wanted.has(feature.properties.i)),
   };
 };
 

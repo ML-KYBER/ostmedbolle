@@ -1,10 +1,10 @@
-import { footer, hero, query, root, soundButton } from './dom.js';
-import { compactLayout, reducedMotion } from './config.js';
 import { isPlainClick } from '../core/clicks.js';
 import { wait } from '../core/timing.js';
+import { track } from '../privacy/consent.js';
+import { footer, hero, query, root, soundButton } from './dom.js';
+import { compactLayout, reducedMotion } from './config.js';
 import { clearPush, createFilm, flyPlane, pushPage, startClouds } from './map-dive.js';
 import { pageTitle } from './tab-title.js';
-import { track } from '../privacy/consent.js';
 
 const mapButton = query('a[href="kort/"]');
 const mapLayer = query('.kortlag');
@@ -188,8 +188,8 @@ const preloadOnPhones = () => {
     !hero.main.inert &&
     !root.classList.contains('velkomst') &&
     document.visibilityState === 'visible';
-  town?.addEventListener('gade:skridt', event => {
-    const here = event.detail.index < castle;
+  town?.addEventListener('street:step', event => {
+    const here = event.detail.stop < castle;
     if (here && !atCastle) atCastle = performance.now();
     if (!here) atCastle = 0;
   });

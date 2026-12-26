@@ -87,7 +87,6 @@ function save_score(PDO $names, string $game, string $name, int $score): array
         $key = score_key($game);
         $scores += ['e' => [], 'rl' => []];
         $scores[$key] ??= [];
-        unset($scores['used']);
         $scores['rl'] = limited_saves($scores['rl'], $now);
         $scores = expire_names($names, $scores, $now);
         $scores[$key] = with_score($scores[$key], $entry);

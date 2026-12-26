@@ -1,6 +1,7 @@
+import { clamp } from '../../assets/js/core/numbers.js';
+
 const LOOK = 0.55;
-const smooth = value => Math.min(1, Math.max(0, value));
-const bump = (value, from, to) => Math.sin(Math.PI * smooth((value - from) / (to - from)));
+const bump = (value, from, to) => Math.sin(Math.PI * clamp((value - from) / (to - from)));
 
 export const moodFor = (index, total) => {
   if (index < 2) return 'shiver';

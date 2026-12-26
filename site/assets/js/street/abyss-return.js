@@ -41,7 +41,7 @@ export function createReturn({ section, walker, sign, flare, walk, curtain, calm
   let unwinding = false;
   let swallow = 0;
 
-  const fall = detail => section.dispatchEvent(new CustomEvent('gade:fald', { detail }));
+  const fall = detail => section.dispatchEvent(new CustomEvent('street:fall', { detail }));
   const focusSign = (byKeyboard, tries) => {
     if (trip) return;
     if (getComputedStyle(sign).visibility === 'visible' || !tries) giveFocus(sign, byKeyboard);
@@ -54,7 +54,7 @@ export function createReturn({ section, walker, sign, flare, walk, curtain, calm
       x: Math.round(box.left + box.width / 2),
       y: Math.round(box.top + box.height / 2),
     };
-    document.dispatchEvent(new CustomEvent('ost:hjem', { detail }));
+    document.dispatchEvent(new CustomEvent('cheese:home', { detail }));
   };
 
   const goHome = ({ byKeyboard, quick }) => {
@@ -69,7 +69,7 @@ export function createReturn({ section, walker, sign, flare, walk, curtain, calm
       if (trip !== me) return;
       trip = null;
       timers.forEach(clearTimeout);
-      section.removeEventListener('gade:landet', landed);
+      section.removeEventListener('street:landed', landed);
       removeEventListener('keydown', skipKey, true);
       removeEventListener('pointerdown', skipTap, true);
       walker.classList.remove('afgrund-vaek', 'slynges');
@@ -123,7 +123,7 @@ export function createReturn({ section, walker, sign, flare, walk, curtain, calm
     addEventListener('pointerdown', skipTap, true);
     requestAnimationFrame(() => requestAnimationFrame(() => trip === me && curtain.lift()));
     walker.classList.add('afgrund-vaek');
-    section.addEventListener('gade:landet', landed);
+    section.addEventListener('street:landed', landed);
     const at = quick ? QUICK_THROW : THROW;
     timers.push(
       setTimeout(() => motions.push(flash(flare)), at - FLARE_LEAD),

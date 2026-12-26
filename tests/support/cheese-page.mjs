@@ -18,7 +18,7 @@ export const bank = n => ({
 
 const noteEvents = () => {
   window.__events = [];
-  for (const name of ['ost:skift', 'spil:start', 'spil:slut', 'spil:forlad'])
+  for (const name of ['cheese:change', 'game:start', 'game:over', 'game:leave'])
     document.addEventListener(name, event =>
       window.__events.push({ name, detail: JSON.parse(JSON.stringify(event.detail || {})) }),
     );

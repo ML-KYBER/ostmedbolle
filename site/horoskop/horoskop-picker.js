@@ -1,10 +1,10 @@
-import { createElement } from '../kort/js/core/helpers.js';
+import { make } from '../assets/js/core/elements.js';
 import { bunBadge } from './horoskop-bun.js';
 import { SIGNS } from './horoskop-data.js';
 
 // On a narrow screen the signs scroll sideways, with a dot for each page.
 const addPageDots = picker => {
-  const dots = createElement('div', 'tegn-prikker');
+  const dots = make('div', 'tegn-prikker');
   dots.setAttribute('aria-hidden', 'true');
   picker.after(dots);
 
@@ -19,7 +19,7 @@ const addPageDots = picker => {
         ? Math.ceil(picker.scrollWidth / picker.clientWidth)
         : 0;
     if (dots.children.length !== pages)
-      dots.replaceChildren(...Array.from({ length: pages }, () => createElement('i')));
+      dots.replaceChildren(...Array.from({ length: pages }, () => make('i')));
     showPage();
   };
 
@@ -30,11 +30,11 @@ const addPageDots = picker => {
 export const createPicker = (picker, onPick) => {
   const buttons = new Map();
   for (const sign of SIGNS) {
-    const button = createElement('button', 'tegn-knap');
+    const button = make('button', 'tegn-knap');
     button.type = 'button';
     button.dataset.tegn = sign.id;
     button.setAttribute('aria-pressed', 'false');
-    button.append(bunBadge(sign.id), createElement('span', 'tegn-navn', sign.name));
+    button.append(bunBadge(sign.id), make('span', 'tegn-navn', sign.name));
     button.addEventListener('click', () => onPick(sign.id));
     buttons.set(sign.id, button);
     picker.append(button);

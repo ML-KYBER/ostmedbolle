@@ -1,18 +1,8 @@
-import { register } from 'node:module';
 import { priser, senesteMaaned } from '../../site/indeks/data.js';
 import { wilsonInterval } from '../../site/indeks/stats.js';
+import { priceVerdict } from '../../site/indeks/visits.js';
 import { steder } from '../../site/kort/steder.js';
 import { createSuite } from '../support/suite.mjs';
-
-const hooks = `data:text/javascript,${encodeURIComponent(`
-const stub = 'data:text/javascript,' + encodeURIComponent('export const DISTRICTS=[];export const COPENHAGEN_CENTRE={lat:0,lon:0};export const distanceInMeters=()=>0;');
-export const resolve = (specifier, context, next) =>
-  specifier.endsWith('/kort/js/places/places.js') ? { url: stub, shortCircuit: true } : next(specifier, context);
-`)}`;
-register(hooks);
-
-// visits.js takes the districts from the map's places module, which needs a page.
-const { priceVerdict } = await import('../../site/indeks/visits.js');
 
 const { check, finish } = createSuite();
 const close = (name, actual, expected, tolerance = 1e-9) =>

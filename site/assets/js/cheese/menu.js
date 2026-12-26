@@ -110,7 +110,7 @@ export function setupMenu() {
     refreshView();
   });
   gamePanel.addEventListener('close', dropPending);
-  document.addEventListener('ost:skift', () => {
+  document.addEventListener('cheese:change', () => {
     if (!gamePanel.open) return;
     refreshBank();
     if (views.is('sats')) refreshView();

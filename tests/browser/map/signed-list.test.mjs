@@ -135,7 +135,7 @@ const stageSite = () => {
     recursive: true,
     filter: file => !/^(\._|\.DS_Store)/.test(path.basename(file)),
   });
-  const keyFile = path.join(site, 'kort/js/places/publication.js');
+  const keyFile = path.join(site, 'assets/js/places/publication.js');
   const source = fs.readFileSync(keyFile, 'utf8');
   const keyLine = /export const TEAM_KEYS = \{ 1: '[A-Za-z0-9_-]+' \};/;
   check('staging: the pinned key line is found once', keyLine.test(source));
@@ -461,7 +461,7 @@ const theAccounts = async ({ page, scenario, say }) => {
 const theIndex = async ({ page, say }) => {
   await readPage(page, '/indeks/');
   const [priced, drawn] = await page.evaluate(async () => {
-    const { steder } = await import('/kort/js/places/place-data.js');
+    const { steder } = await import('/assets/js/places/place-data.js');
     const { pricedVisits } = await import('/indeks/visits.js');
     return [pricedVisits(steder).length, document.querySelectorAll('svg .besog').length];
   });

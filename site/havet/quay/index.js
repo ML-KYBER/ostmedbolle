@@ -143,9 +143,9 @@ export const createQuay = options => {
   const watch = new ResizeObserver(measure);
 
   const news = [
-    ['hav:skift', refresh],
-    ['ost:skift', refresh],
-    ['hat:skift', () => actors.setHat(wornHat())],
+    ['sea:change', refresh],
+    ['cheese:change', refresh],
+    ['hat:change', () => actors.setHat(wornHat())],
   ];
 
   const land = ({ at, facing, from, arc }) => {

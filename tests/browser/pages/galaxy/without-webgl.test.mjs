@@ -14,7 +14,7 @@ const fallbackContent = async (page, label) => {
     (await list.locator('.fald-top a').getAttribute('href')).endsWith('/kort/'),
   );
   const { cards, rings, places } = await page.evaluate(async () => {
-    const { steder } = await import('/kort/js/places/place-data.js');
+    const { steder } = await import('/assets/js/places/place-data.js');
     const link = (card, start) => card.querySelector(`a[href^="${start}"]`)?.getAttribute('href');
     return {
       cards: [...document.querySelectorAll('.fald-kort')].map(card => ({

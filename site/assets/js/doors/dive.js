@@ -1,10 +1,10 @@
 import { compactLayout } from '../front/config.js';
 import { root } from '../front/dom.js';
 import { twoFrames, wait } from '../core/timing.js';
-import { loadScene, sceneOf } from './scenes/index.js';
 import { wornHat } from '../kiosk/hats.js';
-import { hushTown, makeCamera, openDoor, pointOn, pushTown, releaseTown, stepIn } from './town.js';
 import { comeToRest } from '../town/still.js';
+import { loadScene, sceneOf } from './scenes/index.js';
+import { hushTown, makeCamera, openDoor, pointOn, pushTown, releaseTown, stepIn } from './town.js';
 
 const SLOW_PAGE = 6000;
 const DOUBLE_TAP = 450;

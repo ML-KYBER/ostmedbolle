@@ -1,7 +1,8 @@
-import { steder } from '../places/place-data.js';
+import { distanceInMeters } from '../../../assets/js/places/geography.js';
+import { openingStatus } from '../../../assets/js/places/opening-hours.js';
+import { steder } from '../../../assets/js/places/place-data.js';
 import { map } from '../map/map.js';
-import { distanceInMeters, openingStatus } from '../places/places.js';
-import { hasMap } from '../core/helpers.js';
+import { hasMap } from '../core/page.js';
 import { askWorker, locate } from './route-compute.js';
 import { suggest } from './route-plan.js';
 import { canJoin, inArea, route } from './route-state.js';

@@ -815,7 +815,7 @@ const steady = async (browser, options, tag) => {
   for (const id of ['krone', 'nisse', 'fest', 'viking']) await pick(page, id);
   await page.evaluate(() => {
     localStorage.setItem('bmo-ostebank', '34');
-    document.dispatchEvent(new CustomEvent('ost:skift', { detail: { antal: 34 } }));
+    document.dispatchEvent(new CustomEvent('cheese:change', { detail: { antal: 34 } }));
   });
   await page
     .waitForFunction(

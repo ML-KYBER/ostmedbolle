@@ -32,5 +32,5 @@ const sheetFrames = [
   { name: 'drypsten-op', w: 1.4, h: 9, ax: 70, ay: 900, draw: () => dripstone(true) },
   ...flags,
 ];
-export { CAVE, HOT, GOLD, wrap, wave, sample, path, vertical } from './flugt-cave/paint.js';
+export { CAVE, GOLD, wrap, wave, sample, path, vertical } from './flugt-cave/paint.js';
 export { sheetFrames };

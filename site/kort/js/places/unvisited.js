@@ -1,14 +1,15 @@
 import { storage } from '../../../assets/js/core/storage.js';
 import { oneDecimal } from '../../../assets/js/core/text.js';
-import { steder } from './place-data.js';
+import { steder } from '../../../assets/js/places/place-data.js';
+import { COPENHAGEN_CENTRE, distanceInMeters } from '../../../assets/js/places/geography.js';
+import { track } from '../../../assets/js/privacy/consent.js';
+import { normalizeSearchText } from '../core/words.js';
+import { reducedMotion } from '../core/page.js';
 import { map } from '../map/map.js';
 import { UNVISITED_ZOOM } from '../map/style.js';
-import { COPENHAGEN_CENTRE, distanceInMeters } from './places.js';
-import { communityScores, fetchCommunityScores } from '../community/api.js';
+import { communityScores, fetchCommunityScores } from '../community/scores.js';
 import { candidateBunNumber } from '../community/vote-data.js';
 import { actions, state } from '../core/state.js';
-import { normalizeSearchText, reducedMotion } from '../core/helpers.js';
-import { track } from '../../../assets/js/privacy/consent.js';
 
 const STORAGE_KEY = 'bmo-kort-lag';
 const LAYER = 'flere';

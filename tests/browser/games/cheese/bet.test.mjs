@@ -171,12 +171,12 @@ const winTheBet = async (page, label) => {
   await shot(page, `over-${label}-win-day`);
   await page.evaluate(() =>
     document.dispatchEvent(
-      new CustomEvent('spil:slut', { detail: { id: 'fang', score: 500, best: 500, record: true } }),
+      new CustomEvent('game:over', { detail: { id: 'fang', score: 500, best: 500, record: true } }),
     ),
   );
   await page.waitForTimeout(200);
   check(
-    `${label}: a second spil:slut cannot pay twice`,
+    `${label}: a second game:over cannot pay twice`,
     (await read(page, 'bmo-ostebank')) === '56',
     await read(page, 'bmo-ostebank'),
   );
@@ -269,7 +269,7 @@ const leaveMidGame = async (page, label) => {
   check(`${label}: leaving mid-game loses the stake`, (await read(page, 'bmo-ostebank')) === '46');
   await page.evaluate(() =>
     document.dispatchEvent(
-      new CustomEvent('spil:slut', {
+      new CustomEvent('game:over', {
         detail: { id: 'ost', score: 99999, best: 99999, record: true },
       }),
     ),

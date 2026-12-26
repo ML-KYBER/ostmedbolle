@@ -1,26 +1,27 @@
+import { make } from '../../../assets/js/core/elements.js';
+import { createBunImage, createButton } from '../core/parts.js';
 import { visitText } from './route-card.js';
-import { createBunImage, createButton, createElement } from '../core/helpers.js';
 
 export const buildBar = (trip, actions) => {
-  const bar = createElement('section', 'flyv-bar');
+  const bar = make('section', 'flyv-bar');
   bar.setAttribute('aria-label', 'Flyv ruten');
-  const picture = createElement('span', 'flyv-bolle');
+  const picture = make('span', 'flyv-bolle');
   picture.setAttribute('aria-hidden', 'true');
-  const text = createElement('div', 'flyv-tekst');
+  const text = make('div', 'flyv-tekst');
   text.setAttribute('role', 'status');
-  const title = createElement('b');
-  const line = createElement('small');
+  const title = make('b');
+  const line = make('small');
   text.append(title, line);
-  const buttons = createElement('div', 'flyv-knapper');
-  const make = (label, onClick, className = 'ig del alt') => {
+  const buttons = make('div', 'flyv-knapper');
+  const barButton = (label, onClick, className = 'ig del alt') => {
     const button = createButton(className, label);
     button.addEventListener('click', onClick);
     return button;
   };
-  const next = make('Næste', () => actions.skip(trip), 'ig del');
-  const stop = make('Stop', () => actions.end(true));
-  const again = make('Igen', () => actions.begin(trip), 'ig del');
-  const close = make('Luk', () => actions.end(true));
+  const next = barButton('Næste', () => actions.skip(trip), 'ig del');
+  const stop = barButton('Stop', () => actions.end(true));
+  const again = barButton('Igen', () => actions.begin(trip), 'ig del');
+  const close = barButton('Luk', () => actions.end(true));
   again.hidden = close.hidden = true;
   buttons.append(next, stop, again, close);
   bar.append(picture, text, buttons);

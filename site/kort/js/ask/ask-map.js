@@ -1,9 +1,10 @@
-import { punkter, steder } from '../places/place-data.js';
+import { steder } from '../../../assets/js/places/place-data.js';
 import { clearPadding, fitPadding, map } from '../map/map.js';
 import { sheet, sheetContent } from '../core/panel.js';
 import { boundsOf } from '../places/places.js';
 import { state } from '../core/state.js';
-import { narrowScreen, query, reducedMotion } from '../core/helpers.js';
+import { placePoints } from '../map/points.js';
+import { narrowScreen, query, reducedMotion } from '../core/page.js';
 
 let savedPins = null;
 let leaveWatcher = null;
@@ -33,8 +34,8 @@ export const showPins = indices => {
   savedPins ??= source.serialize().data;
   const wanted = new Set(indices);
   source.setData({
-    ...punkter,
-    features: punkter.features.filter(feature => wanted.has(feature.properties.i)),
+    ...placePoints,
+    features: placePoints.features.filter(feature => wanted.has(feature.properties.i)),
   });
   watchLeaving();
 };

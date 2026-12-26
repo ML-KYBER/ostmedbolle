@@ -1,5 +1,5 @@
 import { map } from '../map/map.js';
-import { isDarkMode } from '../core/helpers.js';
+import { isDarkMode } from '../core/page.js';
 
 const BUILDING_LAYERS = ['flyv-huse', 'flyv-huskant'];
 

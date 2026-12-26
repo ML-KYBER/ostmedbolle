@@ -1,4 +1,3 @@
-import { openDialogue } from './dialogue.js';
 import { state } from '../front/state.js';
 import {
   answerConsent,
@@ -8,6 +7,7 @@ import {
   markConsentShown,
   openConsentPolicy,
 } from '../privacy/consent.js';
+import { openDialogue } from './dialogue.js';
 
 const SPEAKER = 'Tælleren';
 const PORTRAIT = 'taeller';

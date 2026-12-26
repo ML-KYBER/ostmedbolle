@@ -1,20 +1,20 @@
-import { createElement } from '../kort/js/core/helpers.js';
+import { make } from '../assets/js/core/elements.js';
 import { bunBadge } from './horoskop-bun.js';
 import { SIGNS } from './horoskop-data.js';
 
 const createSummary = (sign, reading, onPick) => {
-  const item = createElement('li');
-  const button = createElement('button', 'alle-kort');
+  const item = make('li');
+  const button = make('button', 'alle-kort');
   button.type = 'button';
   button.dataset.tegn = sign.id;
-  const badge = createElement('span', 'alle-bun');
+  const badge = make('span', 'alle-bun');
   badge.append(bunBadge(sign.id));
-  const body = createElement('span', 'alle-tekst');
+  const body = make('span', 'alle-tekst');
   body.append(
-    createElement('b', null, sign.name),
-    createElement('span', null, reading.place.navn),
-    createElement('span', null, `Under ${reading.limit} kr.`),
-    createElement('span', null, `Tal ${reading.number}`),
+    make('b', null, sign.name),
+    make('span', null, reading.place.navn),
+    make('span', null, `Under ${reading.limit} kr.`),
+    make('span', null, `Tal ${reading.number}`),
   );
   button.append(badge, body);
   button.addEventListener('click', () => onPick(sign.id));

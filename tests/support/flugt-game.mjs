@@ -84,10 +84,10 @@ export const recordRuns = page =>
   page.evaluate(() => {
     const t = window.__t;
     t.runs = [];
-    document.addEventListener('spil:start', event => {
+    document.addEventListener('game:start', event => {
       if (event.detail.id === 'flugt') t.from = t.bank.cheeseBank();
     });
-    document.addEventListener('spil:slut', event => {
+    document.addEventListener('game:over', event => {
       if (event.detail.id !== 'flugt') return;
       const { score, slices, zone } = t.state.game.game;
       t.runs.push({ score, slices, zone, bank: t.bank.cheeseBank(), from: t.from });

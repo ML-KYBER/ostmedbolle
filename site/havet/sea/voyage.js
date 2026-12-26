@@ -167,8 +167,8 @@ export const createVoyage = async options => {
     cast: ({ first }) => voyage.film.play({ first }),
   });
 
-  document.addEventListener('ost:skift', event => hud.setBank(event.detail.bank));
-  document.addEventListener('hav:skift', event => {
+  document.addEventListener('cheese:change', event => hud.setBank(event.detail.bank));
+  document.addEventListener('sea:change', event => {
     if (BOUGHT.includes(event.detail.what)) voyage.applyState();
   });
   voyage.setCalm(sea().calm);

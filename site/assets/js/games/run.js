@@ -1,7 +1,7 @@
 import { state } from '../front/state.js';
 import { wait } from '../core/timing.js';
-import { SIM_VERSION, STEP, createRecorder } from './sim/core.js';
 import { scoreApi } from '../scores/api.js';
+import { SIM_VERSION, STEP, createRecorder } from './sim/core.js';
 
 const TOKEN_WAIT = 2500;
 const DRAIN_WAIT = 10000;

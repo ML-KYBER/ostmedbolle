@@ -39,9 +39,9 @@ export function dressStreet({ now = new Date(), search = location.search } = {})
 
   const bonfire = sky.querySelector('.kal-baal');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  section.addEventListener('gade:skridt', event => {
+  section.addEventListener('street:step', event => {
     if (bonfire && !still.matches)
-      bonfire.style.translate = `${(-event.detail.p * DRIFT).toFixed(1)}px 0`;
+      bonfire.style.translate = `${(-event.detail.at * DRIFT).toFixed(1)}px 0`;
   });
   let timer = 0;
   new ResizeObserver(() => {

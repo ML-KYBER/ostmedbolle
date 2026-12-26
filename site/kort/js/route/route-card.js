@@ -1,13 +1,13 @@
+import { make } from '../../../assets/js/core/elements.js';
 import { tieLastWord } from '../../../assets/js/core/text.js';
 import {
   SHARE_ICON,
   createBunImage,
   createButton,
-  createElement,
   createExternalLink,
   createIcon,
-  formatDistance,
-} from '../core/helpers.js';
+} from '../core/parts.js';
+import { formatDistance } from '../core/words.js';
 import { settingsBlock, suggestionForm } from './route-forms.js';
 
 const UP_ICON = 'M6 14.5l6-6 6 6';
@@ -22,7 +22,7 @@ const flyButton = (className, handlers) => {
   return button;
 };
 
-export const clockText = minutes => {
+const clockText = minutes => {
   const day = ((minutes % 1440) + 1440) % 1440;
   const hour = Math.floor(day / 60);
   const minute = day % 60;
@@ -64,17 +64,17 @@ const iconButton = (paths, label, onClick, disabled) => {
 
 const stopRow = (visit, position, count, handlers) => {
   const { place, index } = visit.stop;
-  const row = createElement('li', 'rute-stop');
-  const number = createElement('span', 'rute-nr', String(position + 1));
+  const row = make('li', 'rute-stop');
+  const number = make('span', 'rute-nr', String(position + 1));
   number.setAttribute('aria-hidden', 'true');
   const name = createButton('rute-sted');
-  name.append(createElement('b', null, place.navn));
+  name.append(make('b', null, place.navn));
   name.addEventListener('click', e => handlers.openPlace(index, e.detail === 0));
-  const when = createElement('small', `rute-tid ${visit.check.kind}`);
+  const when = make('small', `rute-tid ${visit.check.kind}`);
   when.append(visitText(visit));
-  const text = createElement('div', 'rute-tekst');
+  const text = make('div', 'rute-tekst');
   text.append(name, when);
-  const tools = createElement('div', 'rute-flyt');
+  const tools = make('div', 'rute-flyt');
   tools.append(
     iconButton(UP_ICON, `Flyt ${place.navn} op`, () => handlers.move(index, -1), position === 0),
     iconButton(
@@ -90,8 +90,8 @@ const stopRow = (visit, position, count, handlers) => {
 };
 
 const legRow = (leg, className = 'rute-ben') => {
-  const row = createElement('li', className);
-  row.append(createElement('span', null, legText(leg)));
+  const row = make('li', className);
+  row.append(make('span', null, legText(leg)));
   return row;
 };
 
@@ -102,10 +102,10 @@ export const summaryText = plan =>
 
 const planList = (model, handlers) => {
   const { plan, settings } = model;
-  const list = createElement('ol', 'rute-liste');
+  const list = make('ol', 'rute-liste');
   if (model.startLabel) {
-    const start = createElement('li', 'rute-start');
-    start.append(createElement('span', null, model.startLabel));
+    const start = make('li', 'rute-start');
+    start.append(make('span', null, model.startLabel));
     list.append(start);
   }
   plan.visits.forEach((visit, i) => {
@@ -115,14 +115,14 @@ const planList = (model, handlers) => {
   });
   if (plan.endLeg && model.endLabel) {
     list.append(legRow(plan.endLeg));
-    const end = createElement('li', 'rute-start');
-    end.append(createElement('span', null, model.endLabel));
+    const end = make('li', 'rute-start');
+    end.append(make('span', null, model.endLabel));
     list.append(end);
   }
   if (settings.manual && plan.visits.length > 2) {
     const best = createButton('rute-bedst', 'Find bedste rækkefølge');
     best.addEventListener('click', handlers.bestOrder);
-    const item = createElement('li', 'rute-start');
+    const item = make('li', 'rute-start');
     item.append(best);
     list.append(item);
   }
@@ -130,7 +130,7 @@ const planList = (model, handlers) => {
 };
 
 const actionsBlock = (model, handlers) => {
-  const block = createElement('div', 'mere rute-knapper');
+  const block = make('div', 'mere rute-knapper');
   model.links.forEach((href, i) =>
     block.append(
       createExternalLink(i ? 'ig' : 'ig rute-afsted', i ? 'Fortsæt ruten' : 'Start ruten', href),
@@ -161,18 +161,18 @@ const notes = model => {
   if (model.links.length > 1)
     items.push('Google Maps tager højst fem punkter ad gangen på mobilen, så ruten er delt i to.');
   if (model.message) items.push(model.message);
-  return items.map(text => createElement('p', 'rute-note', tieLastWord(text)));
+  return items.map(text => make('p', 'rute-note', tieLastWord(text)));
 };
 
 export const renderRouteCard = (model, handlers) => {
-  const card = createElement('div', 'rute');
-  const header = createElement('header', 'rute-top');
-  const title = createElement('h2', null, 'Bolleruten');
+  const card = make('div', 'rute');
+  const header = make('header', 'rute-top');
+  const title = make('h2', null, 'Bolleruten');
   title.tabIndex = -1;
   header.append(title);
   if (!model.stops.length) {
     header.append(
-      createElement(
+      make(
         'p',
         'sub',
         tieLastWord(
@@ -184,13 +184,13 @@ export const renderRouteCard = (model, handlers) => {
     return card;
   }
   if (!model.plan) {
-    header.append(createElement('p', 'sub', 'Finder vejen…'));
+    header.append(make('p', 'sub', 'Finder vejen…'));
     card.append(header, ...notes(model));
     return card;
   }
-  header.append(createElement('p', 'sub rute-sum', summaryText(model.plan)));
+  header.append(make('p', 'sub rute-sum', summaryText(model.plan)));
   header.append(
-    createElement(
+    make(
       'p',
       'sub',
       tieLastWord(
@@ -209,31 +209,31 @@ export const renderRouteCard = (model, handlers) => {
 };
 
 export const renderRouteCompact = (model, handlers) => {
-  const card = createElement('div', 'kort rute-kort');
-  const title = createElement('h2', null, 'Bolleruten');
+  const card = make('div', 'kort rute-kort');
+  const title = make('h2', null, 'Bolleruten');
   title.tabIndex = -1;
   card.append(title);
   if (!model.plan) {
-    card.append(createElement('p', 'sub', 'Finder vejen…'));
+    card.append(make('p', 'sub', 'Finder vejen…'));
     return card;
   }
-  card.append(createElement('p', 'sub rute-sum', summaryText(model.plan)));
-  const list = createElement('ol', 'rute-mini');
+  card.append(make('p', 'sub rute-sum', summaryText(model.plan)));
+  const list = make('ol', 'rute-mini');
   model.plan.visits.forEach((visit, i) => {
-    const item = createElement(
+    const item = make(
       'li',
       visit.check.kind === 'lukket' || visit.check.kind === 'lukker' ? 'nej' : null,
     );
     const name = createButton('rute-sted');
-    const number = createElement('span', 'rute-nr', String(i + 1));
+    const number = make('span', 'rute-nr', String(i + 1));
     number.setAttribute('aria-hidden', 'true');
-    name.append(number, createElement('b', null, visit.stop.place.navn));
+    name.append(number, make('b', null, visit.stop.place.navn));
     name.addEventListener('click', e => handlers.openPlace(visit.stop.index, e.detail === 0));
     item.append(name);
     list.append(item);
   });
   card.append(list, ...notes(model).slice(0, 1));
-  const buttons = createElement('div', 'kort-knapper');
+  const buttons = make('div', 'kort-knapper');
   if (model.links[0])
     buttons.append(createExternalLink('ig rute-afsted', 'Start ruten', model.links[0]));
   if (model.canFly) buttons.append(flyButton('ig alt del rute-flyv', handlers));

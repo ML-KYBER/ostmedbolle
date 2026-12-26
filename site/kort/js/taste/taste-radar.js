@@ -1,6 +1,7 @@
+import { make, makeSvg } from '../../../assets/js/core/elements.js';
 import { joinWithAnd, oneDecimal } from '../../../assets/js/core/text.js';
+import { reducedMotion } from '../core/page.js';
 import { AXES, axisValues } from './taste-logic.js';
-import { createElement, createSvgElement, reducedMotion } from '../core/helpers.js';
 
 const ESTIMATE_NOTE = 'Folkets form er et skøn ud fra folkets score.';
 const RADIUS = 88;
@@ -46,7 +47,7 @@ const labelDrop = y => {
 
 const labelFor = (axis, i) => {
   const [x, y] = pointAt(i, 1);
-  const label = createSvgElement('text', {
+  const label = makeSvg('text', {
     class: 'smag-etiket',
     x: (x + Math.sign(x) * LABEL_GAP).toFixed(1),
     y: (y + labelDrop(y)).toFixed(1),
@@ -57,15 +58,15 @@ const labelFor = (axis, i) => {
 };
 
 const buildLegend = series => {
-  const legend = createElement('ul', 'smag-forklaring');
+  const legend = make('ul', 'smag-forklaring');
   for (const { name, className } of series) {
-    const item = createElement('li');
-    const key = createSvgElement('svg', {
+    const item = make('li');
+    const key = makeSvg('svg', {
       viewBox: '0 0 28 12',
       class: 'smag-nogle',
       'aria-hidden': 'true',
     });
-    key.append(createSvgElement('path', { d: 'M3 6h22', class: `smag-streg ${className}` }));
+    key.append(makeSvg('path', { d: 'M3 6h22', class: `smag-streg ${className}` }));
     item.append(key, name);
     legend.append(item);
   }
@@ -73,47 +74,46 @@ const buildLegend = series => {
 };
 
 const buildTable = series => {
-  const details = createElement('details', 'smag-tabel');
-  const table = createElement('table');
-  const head = createElement('tr');
-  head.append(createElement('th', null, 'Akse'));
-  for (const { name } of series) head.append(createElement('th', null, name));
+  const details = make('details', 'smag-tabel');
+  const table = make('table');
+  const head = make('tr');
+  head.append(make('th', null, 'Akse'));
+  for (const { name } of series) head.append(make('th', null, name));
   table.append(head);
   for (const axis of AXES) {
-    const row = createElement('tr');
-    row.append(createElement('th', null, axis.label));
-    for (const { profile } of series)
-      row.append(createElement('td', null, axisText(profile, axis.key)));
+    const row = make('tr');
+    row.append(make('th', null, axis.label));
+    for (const { profile } of series) row.append(make('td', null, axisText(profile, axis.key)));
     table.append(row);
   }
-  details.append(createElement('summary', null, 'Se tallene som tabel'), table);
+  details.append(make('summary', null, 'Se tallene som tabel'), table);
   if (series.some(entry => entry.className === 'smag-folk'))
-    details.append(createElement('p', 'fint', ESTIMATE_NOTE));
+    details.append(make('p', 'fint', ESTIMATE_NOTE));
   return details;
 };
 
 const axisNames = () => joinWithAnd(AXES.map(axis => axis.label.toLowerCase()));
 
 export const buildRadar = series => {
-  const svg = createSvgElement('svg', {
+  const svg = makeSvg('svg', {
     viewBox: '-164 -106 290 198',
     class: 'smag-radar',
     role: 'group',
     'aria-label': `Radardiagram over smagsprofilen med akserne ${axisNames()}. Tallene står i tabellen under.`,
   });
-  const tip = createElement('p', 'smag-tip', 'Tryk på en akse for tallene.');
+  const tip = make('p', 'smag-tip', 'Tryk på en akse for tallene.');
   const shapes = [];
   tip.setAttribute('aria-live', 'polite');
   for (const fraction of RINGS)
     svg.append(
-      createSvgElement('polygon', {
+      makeSvg('polygon', {
         class: 'smag-ring',
         points: pointsOf(AXES.map(() => fraction)),
       }),
     );
   const fractions = series.map(entry => axisValues(entry.profile));
   fractions.forEach((values, s) => {
-    const shape = createSvgElement('polygon', {
+    const shape = makeSvg('polygon', {
       class: `smag-form ${series[s].className}`,
       points: pointsOf(values),
     });
@@ -123,18 +123,18 @@ export const buildRadar = series => {
   const dots = [];
   AXES.forEach((axis, i) => {
     const [x, y] = pointAt(i, 1);
-    const group = createSvgElement('g', { class: 'smag-akse', tabindex: '0', role: 'img' });
+    const group = makeSvg('g', { class: 'smag-akse', tabindex: '0', role: 'img' });
     const summary = `${axis.label}: ${series.map(e => `${e.name === 'BMO' ? e.name : e.name.toLowerCase()} ${axisText(e.profile, axis.key)}`).join(', ')}`;
     group.setAttribute('aria-label', summary);
     group.append(
-      createSvgElement('line', {
+      makeSvg('line', {
         class: 'smag-eger',
         x1: 0,
         y1: 0,
         x2: x.toFixed(1),
         y2: y.toFixed(1),
       }),
-      createSvgElement('line', {
+      makeSvg('line', {
         class: 'smag-hit',
         x1: 0,
         y1: 0,
@@ -146,7 +146,7 @@ export const buildRadar = series => {
     series.forEach((entry, s) => {
       if (fractions[s][i] == null) return;
       const [dx, dy] = pointAt(i, fractions[s][i]);
-      const dot = createSvgElement('circle', {
+      const dot = makeSvg('circle', {
         class: `smag-prik ${entry.className}`,
         cx: dx.toFixed(1),
         cy: dy.toFixed(1),
@@ -163,10 +163,10 @@ export const buildRadar = series => {
     group.addEventListener('click', show);
     svg.append(group);
   });
-  const figure = createElement('figure', 'smag-figur');
+  const figure = make('figure', 'smag-figur');
   figure.append(svg, buildLegend(series));
   if (series.some(entry => entry.className === 'smag-folk'))
-    figure.append(createElement('p', 'fint smag-skoen', ESTIMATE_NOTE));
+    figure.append(make('p', 'fint smag-skoen', ESTIMATE_NOTE));
   figure.append(tip, buildTable(series));
   const animate = () => {
     if (reducedMotion.matches) return;

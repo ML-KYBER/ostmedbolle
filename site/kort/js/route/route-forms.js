@@ -1,11 +1,13 @@
-import { createButton, createElement, hasMap } from '../core/helpers.js';
+import { make } from '../../../assets/js/core/elements.js';
+import { createButton } from '../core/parts.js';
+import { hasMap } from '../core/page.js';
 
 const twoDigits = number => String(number).padStart(2, '0');
 
 const choiceRow = (label, options, current, onPick) => {
-  const row = createElement('div', 'rute-valg');
-  const name = createElement('span', 'rute-navn', label);
-  const chips = createElement('div', 'rute-chips');
+  const row = make('div', 'rute-valg');
+  const name = make('span', 'rute-navn', label);
+  const chips = make('div', 'rute-chips');
   chips.setAttribute('role', 'group');
   chips.setAttribute('aria-label', label);
   for (const [value, text] of options) {
@@ -19,9 +21,9 @@ const choiceRow = (label, options, current, onPick) => {
 };
 
 const departureRows = (settings, handlers) => {
-  const row = createElement('div', 'rute-valg rute-hvornaar');
-  const label = createElement('label', 'rute-navn', 'Klokken');
-  const input = createElement('input', 'rute-klokke');
+  const row = make('div', 'rute-valg rute-hvornaar');
+  const label = make('label', 'rute-navn', 'Klokken');
+  const input = make('input', 'rute-klokke');
   Object.assign(input, { type: 'time', step: 900, id: 'rute-klokke' });
   label.htmlFor = 'rute-klokke';
   const { minutes, days } = settings.when;
@@ -46,7 +48,7 @@ const departureRows = (settings, handlers) => {
 
 export const settingsBlock = (model, handlers) => {
   const { settings } = model;
-  const block = createElement('div', 'rute-indstil');
+  const block = make('div', 'rute-indstil');
   block.append(
     choiceRow(
       'Start',
@@ -94,18 +96,18 @@ const filterRow = (form, handlers) => {
     chip.addEventListener('click', () => handlers.form({ [key]: !form[key] }));
     return chip;
   };
-  const row = createElement('div', 'rute-valg');
-  const chips = createElement('div', 'rute-chips');
+  const row = make('div', 'rute-valg');
+  const chips = make('div', 'rute-chips');
   chips.append(toggle('Kun åbne steder', 'openOnly'), toggle('Score 5+', 'topOnly'));
-  row.append(createElement('span', 'rute-navn', 'Filtre'), chips);
+  row.append(make('span', 'rute-navn', 'Filtre'), chips);
   return row;
 };
 
 export const suggestionForm = (model, handlers) => {
   const { form } = model;
-  const block = createElement('section', 'rute-forslag');
+  const block = make('section', 'rute-forslag');
   block.setAttribute('aria-labelledby', 'rute-forslag-titel');
-  const title = createElement('h3', null, 'Lav en rute for mig');
+  const title = make('h3', null, 'Lav en rute for mig');
   title.id = 'rute-forslag-titel';
   const find = createButton('ig rute-find', model.searching ? 'Finder en rute…' : 'Find en rute');
   find.disabled = model.searching;

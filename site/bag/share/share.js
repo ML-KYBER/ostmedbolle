@@ -1,3 +1,4 @@
+import { shareOrCopy, sharePicture } from '../../assets/js/core/share.js';
 import { shareText } from '../bake/compare.js';
 import { encodeSeed } from '../bake/seed.js';
 
@@ -6,40 +7,20 @@ const FILE = 'bollesimulatoren.png';
 
 const shareUrl = bake => `${location.origin}${location.pathname}#${encodeSeed(bake)}`;
 
-const withFile = async (blob, text) => {
-  const file = new File([blob], FILE, { type: 'image/png' });
-  if (!navigator.canShare?.({ files: [file] })) return null;
-  try {
-    await navigator.share({ files: [file], title: TITLE, text });
-    return 'Delt.';
-  } catch (error) {
-    return error?.name === 'AbortError' ? '' : null;
-  }
-};
-
-const withText = async text => {
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: TITLE, text });
-      return 'Delt.';
-    } catch (error) {
-      if (error?.name === 'AbortError') return '';
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(text);
-    return 'Teksten og linket er kopieret.';
-  } catch {
-    return 'Kopiér linket fra adresselinjen.';
-  }
+const MESSAGES = {
+  shared: 'Delt.',
+  cancelled: '',
+  copied: 'Teksten og linket er kopieret.',
+  failed: 'Kopiér linket fra adresselinjen.',
 };
 
 export const shareResult = async (scores, bake, makePicture) => {
   const text = shareText(scores, shareUrl(bake));
   const blob = await makePicture().catch(() => null);
   if (blob) {
-    const shared = await withFile(blob, text);
-    if (shared !== null) return { message: shared, blob: null };
+    const file = new File([blob], FILE, { type: 'image/png' });
+    const sent = await sharePicture(file, { title: TITLE, text });
+    if (sent !== 'missing') return { message: MESSAGES[sent], blob: null };
   }
-  return { message: await withText(text), blob };
+  return { message: MESSAGES[await shareOrCopy({ title: TITLE, text }, text)], blob };
 };

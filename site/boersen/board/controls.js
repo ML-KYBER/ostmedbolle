@@ -1,5 +1,5 @@
 import { make } from '../../assets/js/core/elements.js';
-import { ABROAD, REST_OF_DENMARK } from '../market.js';
+import { ABROAD, REST_OF_DENMARK } from '../../assets/js/places/geography.js';
 
 const DISTRICT_CHIPS = 8;
 

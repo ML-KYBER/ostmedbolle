@@ -193,7 +193,7 @@ export function setupHighscoreView(views) {
     pickTab(tabs[(next + tabs.length) % tabs.length].key, true);
   });
   gamePanel.addEventListener('close', clearCache);
-  document.addEventListener('spil:start', () => {
+  document.addEventListener('game:start', () => {
     chosen = null;
   });
 }

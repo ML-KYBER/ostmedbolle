@@ -1,7 +1,11 @@
 import { copenhagenDay } from '../../../assets/js/core/day.js';
 import { hashOf } from '../../../assets/js/core/random.js';
 import { oneDecimal } from '../../../assets/js/core/text.js';
-import { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters } from '../places/geography.js';
+import {
+  COPENHAGEN_CENTRE,
+  DISTRICTS,
+  distanceInMeters,
+} from '../../../assets/js/places/geography.js';
 
 export const MAX_GUESSES = 6;
 export const SHARE_URL = 'https://ostmedbolle.dk/kort/#gaet-bollen';

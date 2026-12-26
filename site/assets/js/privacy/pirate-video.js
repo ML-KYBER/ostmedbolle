@@ -11,7 +11,8 @@ const setInert = (parts, on) => {
   for (const part of parts) part.inert = on;
 };
 
-const announce = playing => document.dispatchEvent(new CustomEvent('pirat', { detail: playing }));
+const announce = playing =>
+  document.dispatchEvent(new CustomEvent('pirate:playing', { detail: playing }));
 
 const createDisplay = (layer, video) => {
   const osd = layer.querySelector('.pirat-osd');

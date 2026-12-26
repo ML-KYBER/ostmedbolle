@@ -2,7 +2,7 @@ import { oneDecimal } from '../../../assets/js/core/text.js';
 import { easeOut } from '../../../assets/js/core/easing.js';
 import { fitPadding, map } from '../map/map.js';
 import { EMPTY_COLLECTION } from '../map/style.js';
-import { narrowScreen, query, reducedMotion } from '../core/helpers.js';
+import { narrowScreen, query, reducedMotion } from '../core/page.js';
 
 const DRAW_MS = 1200;
 const PIN_OPACITY = ['case', ['has', 'l'], 0.45, 1];

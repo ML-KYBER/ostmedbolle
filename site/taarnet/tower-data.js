@@ -1,4 +1,5 @@
 import { seedOf } from '../assets/js/core/random.js';
+import { inOrder } from '../assets/js/core/numbers.js';
 
 export const CHEESE_KINDS = ['plain', 'mild', 'vesterhav', 'aged', 'alpine', 'vegan'];
 
@@ -52,11 +53,6 @@ const nicheOf = place => {
     earlier: place.besog.slice(1).map(earlier => ({ date: earlier.dato, total: totalOf(earlier) })),
     sculpture: sculptureOf(place, visit),
   };
-};
-
-const inOrder = (a, b) => {
-  if (a < b) return -1;
-  return a > b ? 1 : 0;
 };
 
 const byTotalThenAge = (a, b) =>

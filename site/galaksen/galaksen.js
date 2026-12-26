@@ -1,4 +1,4 @@
-import { steder } from '../kort/js/places/place-data.js';
+import { steder } from '../assets/js/places/place-data.js';
 import { setupConsent } from '../assets/js/privacy/consent.js';
 import { drawOrList } from '../assets/js/core/graphics.js';
 import { setupSiteMenu } from '../assets/js/pages/site-menu.js';

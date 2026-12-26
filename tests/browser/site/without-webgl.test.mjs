@@ -82,9 +82,11 @@ const viewIs = (page, wanted) =>
 const facts = page =>
   page.evaluate(async () => {
     const [{ steder }, { state }, { PLACES_BY_SCORE }] = await Promise.all(
-      ['places/place-data', 'core/state', 'places/places'].map(
-        name => import(`/kort/js/${name}.js`),
-      ),
+      [
+        '/assets/js/places/place-data.js',
+        '/kort/js/core/state.js',
+        '/kort/js/places/places.js',
+      ].map(address => import(address)),
     );
     const box = selector => {
       const { left, top, right, bottom } = document.querySelector(selector).getBoundingClientRect();

@@ -1,4 +1,5 @@
-import { ABROAD, buildMarket, compareDates, sectorOf } from '../boersen/market.js';
+import { ABROAD, sectorOf } from '../assets/js/places/geography.js';
+import { inOrder } from '../assets/js/core/numbers.js';
 
 export const labelOf = name => (name === ABROAD ? 'Verden' : name);
 
@@ -11,14 +12,8 @@ export const slugOf = name =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-const withPlaceholderPrice = place => ({
-  ...place,
-  besog: place.besog.map(visit => ({ ...visit, pris: visit.pris ?? 0, bmo: visit.bmo ?? 0 })),
-});
-
 const latestWith = (visits, field) =>
-  visits.filter(visit => visit[field] != null).sort((a, b) => compareDates(b.dato, a.dato))[0] ??
-  null;
+  visits.filter(visit => visit[field] != null).sort((a, b) => inOrder(b.dato, a.dato))[0] ?? null;
 
 const toEntry = place => {
   const latestScore = latestWith(place.besog, 'bmo');
@@ -36,12 +31,10 @@ const toEntry = place => {
 };
 
 export function collectDistricts(places) {
-  const tickers = buildMarket(places.map(withPlaceholderPrice)).tickers;
-  const sectorBySlug = new Map(tickers.map(ticker => [ticker.slug, sectorOf(ticker)]));
   const groups = new Map();
   for (const place of places) {
-    const name = sectorBySlug.get(place.slug);
-    if (!name || !place.besog.length) continue;
+    if (!place.besog.length) continue;
+    const name = sectorOf(place);
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(toEntry(place));
   }

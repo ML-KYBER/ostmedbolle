@@ -1,7 +1,6 @@
-import { COPENHAGEN_CENTRE, distanceInMeters } from '../kort/js/places/geography.js';
+import { COPENHAGEN_CENTRE, distanceInMeters } from '../assets/js/places/geography.js';
 import { storage } from '../assets/js/core/storage.js';
-
-export const WEEKDAYS = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'];
+import { WEEKDAYS } from '../assets/js/core/day.js';
 
 const COUNTRY_OF_TOWN = {
   Rom: 'Italien',

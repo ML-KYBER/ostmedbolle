@@ -1,5 +1,5 @@
-import { COPENHAGEN_CENTRE } from '../places/places.js';
-import { query } from '../core/helpers.js';
+import { COPENHAGEN_CENTRE } from '../../../assets/js/places/geography.js';
+import { query } from '../core/page.js';
 
 const ANSWERED = ['load', 'render', 'idle', 'moveend'];
 const ZOOM = 13;

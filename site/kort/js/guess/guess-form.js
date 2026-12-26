@@ -1,5 +1,7 @@
+import { make } from '../../../assets/js/core/elements.js';
+import { createButton } from '../core/parts.js';
+import { normalizeSearchText } from '../core/words.js';
 import { keyboardUsed } from '../core/panel.js';
-import { createButton, createElement, normalizeSearchText } from '../core/helpers.js';
 
 const INPUT_ATTRIBUTES = {
   'aria-label': 'Gæt en bolle',
@@ -10,7 +12,7 @@ const INPUT_ATTRIBUTES = {
 };
 
 const createInput = () => {
-  const input = createElement('input', 'gaet-input');
+  const input = make('input', 'gaet-input');
   Object.assign(input, {
     type: 'text',
     autocomplete: 'off',
@@ -24,7 +26,7 @@ const createInput = () => {
 };
 
 const createList = () => {
-  const list = createElement('ul', 'gaet-forslag');
+  const list = make('ul', 'gaet-forslag');
   list.id = 'gaet-forslag';
   list.setAttribute('role', 'listbox');
   list.setAttribute('aria-label', 'Forslag');
@@ -33,22 +35,22 @@ const createList = () => {
 };
 
 const createOption = (place, i, isActive, onPick) => {
-  const option = createElement('li', 'gaet-valg');
+  const option = make('li', 'gaet-valg');
   option.id = `gaet-valg-${i}`;
   option.setAttribute('role', 'option');
   option.setAttribute('aria-selected', String(isActive));
-  option.append(createElement('b', null, place.navn), createElement('small', null, place.by));
+  option.append(make('b', null, place.navn), make('small', null, place.by));
   option.addEventListener('mousedown', e => e.preventDefault());
   option.addEventListener('click', () => onPick(place, false));
   return option;
 };
 
 export const createGuessForm = ({ suggestionsFor, isPressing, onPick }) => {
-  const element = createElement('form', 'gaet-form');
-  const row = createElement('div', 'gaet-input-raekke');
+  const element = make('form', 'gaet-form');
+  const row = make('div', 'gaet-input-raekke');
   const input = createInput();
   const list = createList();
-  const none = createElement('p', 'gaet-ingen', 'Ingen bolle med det navn');
+  const none = make('p', 'gaet-ingen', 'Ingen bolle med det navn');
   const submit = createButton('ig gaet-send', 'Gæt');
   submit.type = 'submit';
   submit.disabled = true;

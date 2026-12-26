@@ -1,4 +1,4 @@
-import { createElement, createSvgElement } from '../core/helpers.js';
+import { make, makeSvg } from '../../../assets/js/core/elements.js';
 import { sunAt, timeAt } from './sun.js';
 
 const EDGE = 18;
@@ -10,23 +10,23 @@ const GRAB = 26;
 const STEP = 5;
 
 export const createSunPath = ({ onGrab, onMove, onRelease }) => {
-  const track = createElement('div', 'solbar-bane');
-  const svg = createSvgElement('svg', { 'aria-hidden': 'true' });
-  const ground = createSvgElement('path', { class: 'solbar-jord' });
-  const arc = createSvgElement('path', { class: 'solbar-bue' });
-  const runs = createSvgElement('g');
-  const sun = createSvgElement('g', { class: 'solbar-sol' });
-  const slider = createElement('input');
+  const track = make('div', 'solbar-bane');
+  const svg = makeSvg('svg', { 'aria-hidden': 'true' });
+  const ground = makeSvg('path', { class: 'solbar-jord' });
+  const arc = makeSvg('path', { class: 'solbar-bue' });
+  const runs = makeSvg('g');
+  const sun = makeSvg('g', { class: 'solbar-sol' });
+  const slider = make('input');
   let width = 0;
   let day = null;
   let minutes = 0;
   let sunny = [];
   let offset = 0;
 
-  sun.append(createSvgElement('circle', { class: 'solbar-luft', r: 18 }));
+  sun.append(makeSvg('circle', { class: 'solbar-luft', r: 18 }));
   for (let i = 0; i < 8; i++)
-    sun.append(createSvgElement('path', { d: 'M0-13v-3.5', transform: `rotate(${i * 45})` }));
-  sun.append(createSvgElement('circle', { r: 9.5 }));
+    sun.append(makeSvg('path', { d: 'M0-13v-3.5', transform: `rotate(${i * 45})` }));
+  sun.append(makeSvg('circle', { r: 9.5 }));
   svg.append(ground, arc, runs, sun);
   Object.assign(slider, { type: 'range', step: STEP });
   slider.setAttribute('aria-label', 'Tidspunkt');
@@ -63,9 +63,7 @@ export const createSunPath = ({ onGrab, onMove, onRelease }) => {
     runs.replaceChildren(
       ...sunny.flatMap(([from, to]) => {
         const d = curve(Math.max(from, day.rise), Math.min(to, day.set));
-        return ['solbar-kant', 'solbar-lys'].map(name =>
-          createSvgElement('path', { class: name, d }),
-        );
+        return ['solbar-kant', 'solbar-lys'].map(name => makeSvg('path', { class: name, d }));
       }),
     );
     placeSun();

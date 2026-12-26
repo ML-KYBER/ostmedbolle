@@ -12,7 +12,8 @@ const ORDERS = [
   [2, 1, 0],
 ];
 
-const hashOf = text => {
+// Not the shared hash: another one would give every district another flag.
+const flagNumber = text => {
   let hash = 2166136261;
   for (const char of text) {
     hash ^= char.codePointAt(0);
@@ -25,7 +26,7 @@ const hashOf = text => {
 };
 
 export function flagDesign(name) {
-  const hash = hashOf(name);
+  const hash = flagNumber(name);
   const order = ORDERS[Math.floor(hash / 7) % ORDERS.length];
   return {
     pattern: PATTERNS[hash % PATTERNS.length],

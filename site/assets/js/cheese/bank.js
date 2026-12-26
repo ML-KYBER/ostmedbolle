@@ -23,7 +23,7 @@ export function cheeseBank() {
 
 const announce = (change, source) =>
   document.dispatchEvent(
-    new CustomEvent('ost:skift', { detail: { bank: cheeseBank(), change, source } }),
+    new CustomEvent('cheese:change', { detail: { bank: cheeseBank(), change, source } }),
   );
 
 const whole = count => (Number.isInteger(count) && count > 0 ? count : 0);

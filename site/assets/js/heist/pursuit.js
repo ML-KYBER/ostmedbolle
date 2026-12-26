@@ -231,12 +231,12 @@ export const beginPursuit = (ctx, sprite, finish) => {
   };
 
   const followRunner = ({ detail }) => {
-    runner.at = detail.p;
-    runner.scroll = detail.sx;
+    runner.at = detail.at;
+    runner.scroll = detail.scroll;
   };
 
   const listen = () => {
-    section.addEventListener('gade:skridt', followRunner, { signal });
+    section.addEventListener('street:step', followRunner, { signal });
     strip.addEventListener('click', refuseThief, { capture: true, signal });
     cave = watchCave({
       signal,

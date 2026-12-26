@@ -1,4 +1,8 @@
-import { steder, stationer } from '../places/place-data.js';
+import { shareOrCopy } from '../../../assets/js/core/share.js';
+import { make } from '../../../assets/js/core/elements.js';
+import { steder, stationer } from '../../../assets/js/places/place-data.js';
+import { createButton, createIcon, flashCopied } from '../core/parts.js';
+import { finePointer, hasMap, narrowScreen } from '../core/page.js';
 import { map } from '../map/map.js';
 import {
   createReturnButton,
@@ -14,16 +18,6 @@ import {
 import { PLACE_SLUGS } from '../places/places.js';
 import { resetVote } from '../community/vote-data.js';
 import { actions, state } from '../core/state.js';
-import {
-  createButton,
-  createElement,
-  createIcon,
-  finePointer,
-  flashCopied,
-  hasMap,
-  narrowScreen,
-  shareOrCopy,
-} from '../core/helpers.js';
 import { MAX_STOPS, STAY_CHOICES } from './route-plan.js';
 import { renderRouteCard, renderRouteCompact, summaryText } from './route-card.js';
 import { computeRoute } from './route-compute.js';
@@ -103,7 +97,8 @@ const handlers = {
   share: async button => {
     const url = `${location.origin}/kort/${routeHash()}`;
     const text = route.plan ? `${summaryText(route.plan)}. Tag med på Bolleruten.` : 'Bolleruten';
-    if (await shareOrCopy({ title: 'Bolleruten', text, url }, url)) flashCopied(button);
+    if ((await shareOrCopy({ title: 'Bolleruten', text, url }, url)) === 'copied')
+      flashCopied(button);
   },
   clear: () => {
     route.stops = [];
@@ -228,7 +223,7 @@ export const routeToggle = (index, compact) => {
   const button = createButton(compact ? 'del rund rute-plus' : 'ig del rute-plus');
   button.dataset.rute = index;
   button.append(createIcon(...ROUTE_ICON, ...(compact ? PLUS_ICON : [])));
-  if (!compact) button.append(createElement('span'));
+  if (!compact) button.append(make('span'));
   paintToggle(button);
   button.addEventListener('click', () => {
     const own = PLACE_SLUGS[index];
@@ -281,7 +276,7 @@ export const routeViewChanged = () => {
 
 export const setupRoute = () => {
   pill = createButton('rute-pille');
-  pill.append(createIcon(...ROUTE_ICON), createElement('span'));
+  pill.append(createIcon(...ROUTE_ICON), make('span'));
   pill.addEventListener('click', e => openRoute(e.detail === 0));
   document.querySelector('.top').after(pill);
   updatePill();

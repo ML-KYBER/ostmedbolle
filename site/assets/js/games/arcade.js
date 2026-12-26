@@ -15,14 +15,14 @@ import {
 import { ambientBuns, respawnAmbientBun } from '../canvas/ambient-buns.js';
 import { closePanel, openPanel, showPanel } from '../front/menus.js';
 import { storage } from '../core/storage.js';
-import { setPaused, startGame } from './session.js';
-import { loadGame } from './loader.js';
-import { dropRun } from './run.js';
-import { closeStage } from './stage.js';
 import { giveFocus } from '../core/quiet-focus.js';
 import { fadeWhenScrolls } from '../core/scroll-fade.js';
 import { setupBets } from '../cheese/bets.js';
 import { setupMenu } from '../cheese/menu.js';
+import { setPaused, startGame } from './session.js';
+import { loadGame } from './loader.js';
+import { dropRun } from './run.js';
+import { closeStage } from './stage.js';
 import { GAME_TEXTS } from './texts.js';
 
 let refreshBets = () => {};
@@ -30,7 +30,7 @@ let refreshBets = () => {};
 export function leaveGame(byKeyboard = false, quick = false) {
   if (state.mode === 'leaving') return;
   document.dispatchEvent(
-    new CustomEvent('spil:forlad', { detail: { id: state.gameId, mode: state.mode } }),
+    new CustomEvent('game:leave', { detail: { id: state.gameId, mode: state.mode } }),
   );
   const home = Boolean(GAME_TEXTS[state.gameId]?.full);
   if (home && !quick && state.game && state.gameModule?.leave) {
@@ -66,7 +66,7 @@ function takeDown(byKeyboard, home, quick) {
     ambientBuns.forEach(bun => respawnAmbientBun(bun, false));
     if (home)
       document.dispatchEvent(
-        new CustomEvent('spil:hjem', { detail: { id: state.gameId, byKeyboard, quick } }),
+        new CustomEvent('game:home', { detail: { id: state.gameId, byKeyboard, quick } }),
       );
     else openArcade(state.gameId, byKeyboard);
   });

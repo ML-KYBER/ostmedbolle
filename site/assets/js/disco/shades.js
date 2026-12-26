@@ -1,7 +1,7 @@
 import { disco } from '../front/state.js';
 import { INK, reducedMotion } from '../front/config.js';
-import { DISCO_SECONDS } from './settings.js';
 import { makeSvg } from '../core/elements.js';
+import { DISCO_SECONDS } from './settings.js';
 
 const lens = (x, y, width, height) =>
   `M${x},${y}h${width}q1,${height * 0.55} -${width * 0.28},${height}h-${width * 0.44}q-${width * 0.29},-${height * 0.45} -${width * 0.28},-${height}z`;

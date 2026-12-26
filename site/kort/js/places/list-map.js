@@ -1,19 +1,20 @@
-import { punkter, steder } from './place-data.js';
-import { boundsOf } from './places.js';
+import { steder } from '../../../assets/js/places/place-data.js';
+import { placePoints } from '../map/points.js';
+import { narrowScreen, reducedMotion } from '../core/page.js';
 import { clearPadding, fitPadding, map } from '../map/map.js';
 import { sheet } from '../core/panel.js';
 import { state } from '../core/state.js';
-import { narrowScreen, reducedMotion } from '../core/helpers.js';
+import { boundsOf } from './places.js';
 
 const moveMs = () => (reducedMotion.matches ? 0 : 900);
 
 export const drawVisible = visible =>
   map.getSource('steder')?.setData(
     visible.size === steder.length
-      ? punkter
+      ? placePoints
       : {
-          ...punkter,
-          features: punkter.features.filter(feature => visible.has(feature.properties.i)),
+          ...placePoints,
+          features: placePoints.features.filter(feature => visible.has(feature.properties.i)),
         },
   );
 

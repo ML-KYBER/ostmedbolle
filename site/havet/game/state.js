@@ -114,7 +114,7 @@ const load = () => {
 let state = load();
 
 const announce = what =>
-  document.dispatchEvent(new CustomEvent('hav:skift', { detail: { what, state } }));
+  document.dispatchEvent(new CustomEvent('sea:change', { detail: { what, state } }));
 
 const save = (changes, what) => {
   state = { ...state, ...changes };

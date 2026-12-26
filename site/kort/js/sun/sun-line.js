@@ -1,9 +1,11 @@
+import { make } from '../../../assets/js/core/elements.js';
+import { hasMap } from '../core/page.js';
+import { FORWARD_ICON, createButton, createIcon } from '../core/parts.js';
+import { resizeSheetAround } from '../core/panel.js';
+import { actions } from '../core/state.js';
 import { doorOf, loadSkylines, sunnySlugs } from './door-sun.js';
 import { onSunClock, shownTime } from './sun-clock.js';
 import { describeDoorSun } from './sun-text.js';
-import { resizeSheetAround } from '../core/panel.js';
-import { actions } from '../core/state.js';
-import { FORWARD_ICON, createButton, createElement, createIcon, hasMap } from '../core/helpers.js';
 
 const SUN_ICON = [
   'M12 7.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4z',
@@ -49,7 +51,7 @@ export const createSunLine = place => {
   const { slug, lukket } = place;
   if (lukket || (isReady && !doorOf(slug))) return null;
   const button = createButton('pil-linje sol-linje');
-  const text = createElement('span');
+  const text = make('span');
   button.append(createIcon(...SUN_ICON), text, createIcon(FORWARD_ICON));
   button.addEventListener('click', e => actions.openSun({ place, fromKeyboard: e.detail === 0 }));
   const line = { button, text, slug };

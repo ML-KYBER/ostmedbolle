@@ -108,7 +108,7 @@ const chipBehaviour = async browser => {
     { store: bank(10) },
   );
   await loadTown(page, BASE);
-  await fire(page, 'spil:start', { id: 'fang' });
+  await fire(page, 'game:start', { id: 'fang' });
   await changeBank(page, 'spendCheese', 4);
   await changeBank(page, 'addCheese', 1);
   await page.waitForTimeout(800);
@@ -117,7 +117,7 @@ const chipBehaviour = async browser => {
     (await chipNumber(page)) === '10',
     await chipNumber(page),
   );
-  await fire(page, 'spil:forlad', { id: 'fang', mode: 'over' });
+  await fire(page, 'game:leave', { id: 'fang', mode: 'over' });
   await page.waitForTimeout(1200);
   check(
     'chip counts to the new bank when the game is left',
@@ -142,16 +142,16 @@ const changeBank = (page, fn, arg) =>
   );
 
 const chipHops = async page => {
-  await fire(page, 'spil:start', { id: 'flugt' });
+  await fire(page, 'game:start', { id: 'flugt' });
   await changeBank(page, 'addCheese', 3);
-  await fire(page, 'spil:forlad', { id: 'flugt', mode: 'over' });
+  await fire(page, 'game:leave', { id: 'flugt', mode: 'over' });
   await page.waitForTimeout(600);
   check(
     'after Bolleflugten the chip waits for the walk home',
     (await chipNumber(page)) === '27',
     await chipNumber(page),
   );
-  await fire(page, 'ost:hjem', { won: 3, x: 300, y: 700 });
+  await fire(page, 'cheese:home', { won: 3, x: 300, y: 700 });
   await page.waitForTimeout(250);
   const flying = await page.locator('.by-hop').count();
   check('slices hop into the chip', flying >= 1 && flying <= 3, flying);
@@ -164,7 +164,7 @@ const chipHops = async page => {
   check('hop marks are gone', (await page.locator('.by-hop').count()) === 0);
   await changeBank(page, 'addCheese', 40);
   await page.waitForTimeout(1300);
-  await fire(page, 'ost:hjem', { won: 12, x: 200, y: 600 });
+  await fire(page, 'cheese:home', { won: 12, x: 200, y: 600 });
   await page.waitForTimeout(420);
   const many = await page.locator('.by-hop').count();
   check('at most eight slices are drawn', many >= 1 && many <= 8, many);
@@ -188,7 +188,7 @@ const calmChip = async browser => {
   await calm.page.evaluate(async () => {
     const mod = await import('/assets/js/cheese/bank.js');
     mod.addCheese(4, 'flugt');
-    document.dispatchEvent(new CustomEvent('ost:hjem', { detail: { won: 4, x: 200, y: 600 } }));
+    document.dispatchEvent(new CustomEvent('cheese:home', { detail: { won: 4, x: 200, y: 600 } }));
   });
   await calm.page.waitForTimeout(150);
   check('reduced motion: no hopping marks', (await calm.page.locator('.by-hop').count()) === 0);
@@ -217,9 +217,9 @@ const caveLine = async (browser, label, options) => {
   await waitForGame(page);
   await endGame(page, 3);
   await page.waitForTimeout(1300);
-  await fire(page, 'spil:start', { id: 'flugt' });
+  await fire(page, 'game:start', { id: 'flugt' });
   await add(12);
-  await fire(page, 'spil:slut', { id: 'flugt', score: 410, best: 410, record: true });
+  await fire(page, 'game:over', { id: 'flugt', score: 410, best: 410, record: true });
   check(
     `${label}: the cave line for 12`,
     (await line().textContent()) === 'Du samlede 12 oste.' && (await line().isVisible()),
@@ -230,23 +230,23 @@ const caveLine = async (browser, label, options) => {
     `${label}: cheese added right after the end still counts`,
     (await line().textContent()) === 'Du samlede 13 oste.',
   );
-  await fire(page, 'spil:forlad', { id: 'flugt', mode: 'over' });
-  await fire(page, 'spil:start', { id: 'flugt' });
+  await fire(page, 'game:leave', { id: 'flugt', mode: 'over' });
+  await fire(page, 'game:start', { id: 'flugt' });
   check(`${label}: the line is emptied on every start`, await line().isHidden());
   await add(1);
-  await fire(page, 'spil:slut', { id: 'flugt', score: 12, best: 410, record: false });
+  await fire(page, 'game:over', { id: 'flugt', score: 12, best: 410, record: false });
   check(`${label}: the cave line for 1`, (await line().textContent()) === 'Du samlede 1 ost.');
-  await fire(page, 'spil:forlad', { id: 'flugt', mode: 'over' });
-  await fire(page, 'spil:start', { id: 'flugt' });
-  await fire(page, 'spil:slut', { id: 'flugt', score: 3, best: 410, record: false });
+  await fire(page, 'game:leave', { id: 'flugt', mode: 'over' });
+  await fire(page, 'game:start', { id: 'flugt' });
+  await fire(page, 'game:over', { id: 'flugt', score: 3, best: 410, record: false });
   check(`${label}: with none the line stays hidden`, await line().isHidden());
-  await fire(page, 'spil:forlad', { id: 'flugt', mode: 'over' });
-  await fire(page, 'spil:start', { id: 'flugt' });
+  await fire(page, 'game:leave', { id: 'flugt', mode: 'over' });
+  await fire(page, 'game:start', { id: 'flugt' });
   await add(4);
-  await fire(page, 'spil:slut', { id: 'flugt', score: 50, best: 410, record: false });
-  await fire(page, 'spil:forlad', { id: 'flugt', mode: 'over' });
-  await fire(page, 'spil:start', { id: 'fang' });
-  await fire(page, 'spil:slut', { id: 'fang', score: 3, best: 3, record: true });
+  await fire(page, 'game:over', { id: 'flugt', score: 50, best: 410, record: false });
+  await fire(page, 'game:leave', { id: 'flugt', mode: 'over' });
+  await fire(page, 'game:start', { id: 'fang' });
+  await fire(page, 'game:over', { id: 'fang', score: 3, best: 3, record: true });
   check(`${label}: a Kasino game after it shows no leftover`, await line().isHidden());
   check(`${label}: flugt writes no seneste`, (await read(page, 'bmo-flugt-seneste')) === null);
   check(`${label}: cave line no violations`, (await violations(page)).length === 0);

@@ -72,7 +72,7 @@ export function wornHat() {
 
 const announce = () =>
   document.dispatchEvent(
-    new CustomEvent('hat:skift', { detail: { worn: wornHat(), owned: readOwned() } }),
+    new CustomEvent('hat:change', { detail: { worn: wornHat(), owned: readOwned() } }),
   );
 
 export function borrowHat(id) {

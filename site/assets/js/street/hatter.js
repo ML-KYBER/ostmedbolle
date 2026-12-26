@@ -66,7 +66,7 @@ export function setupHatter({ section, layer, busy }) {
     timer = setTimeout(speak, WAIT_MS);
   };
   const onStep = event => {
-    if (event.detail.index === index) {
+    if (event.detail.stop === index) {
       if (bubble.classList.contains('vist')) {
         place();
         fit();
@@ -81,16 +81,16 @@ export function setupHatter({ section, layer, busy }) {
     clearTimeout(timer);
     hide();
   };
-  section.addEventListener('gade:skridt', onStep);
-  document.addEventListener('kiosk:aaben', onOpen);
-  document.addEventListener('kiosk:lukket', onShut);
+  section.addEventListener('street:step', onStep);
+  document.addEventListener('kiosk:open', onOpen);
+  document.addEventListener('kiosk:closed', onShut);
 
   return {
     dispose() {
       clearTimeout(timer);
-      section.removeEventListener('gade:skridt', onStep);
-      document.removeEventListener('kiosk:aaben', onOpen);
-      document.removeEventListener('kiosk:lukket', onShut);
+      section.removeEventListener('street:step', onStep);
+      document.removeEventListener('kiosk:open', onOpen);
+      document.removeEventListener('kiosk:closed', onShut);
       bubble.remove();
     },
   };

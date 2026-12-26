@@ -59,7 +59,7 @@ const ignoreHeldKeyAfterFall = () =>
   );
 
 const showHudInGame = hud =>
-  document.addEventListener('spil:start', ({ detail }) => {
+  document.addEventListener('game:start', ({ detail }) => {
     const mine = detail && detail.id === 'flugt';
     hud.show(mine);
     if (!mine) return;

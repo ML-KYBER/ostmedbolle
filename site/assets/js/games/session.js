@@ -23,12 +23,12 @@ import { board, loadBoard } from '../scores/leaderboard.js';
 import { lastName } from '../scores/name-key.js';
 import { resetNameTools } from '../scores/name-tools.js';
 import { storage } from '../core/storage.js';
-import { advanceRun, beginRun, createRun, dropRun, pauseRun } from './run.js';
 import { stopDisco } from '../disco/disco.js';
 import { finePointer } from '../front/config.js';
-import { GAME_TEXTS } from './texts.js';
 import { trustedHTML } from '../front/trusted-types.js';
 import { giveFocus } from '../core/quiet-focus.js';
+import { advanceRun, beginRun, createRun, dropRun, pauseRun } from './run.js';
+import { GAME_TEXTS } from './texts.js';
 import { setLives, updateCombo } from './hud.js';
 import { openStage, stage, stageTop } from './stage.js';
 
@@ -36,7 +36,7 @@ const HINT_TOPS = { slange: '27%', brud: '60%' };
 
 export function startGame(id) {
   track(`spil-${id}`);
-  document.dispatchEvent(new CustomEvent('spil:start', { detail: { id } }));
+  document.dispatchEvent(new CustomEvent('game:start', { detail: { id } }));
   sound.init();
   if (state.gameModule) state.gameModule.stop();
   dropRun(state.game);
@@ -118,7 +118,7 @@ export function gameOver() {
   const holds = [];
   if (isRecord) storage.set(recordKey, score);
   document.dispatchEvent(
-    new CustomEvent('spil:slut', {
+    new CustomEvent('game:over', {
       detail: {
         id: state.gameId,
         score,

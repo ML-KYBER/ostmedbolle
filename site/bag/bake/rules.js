@@ -1,4 +1,4 @@
-import { clamp } from '../../assets/js/core/numbers.js';
+import { clamp, roundTo } from '../../assets/js/core/numbers.js';
 import { BUTTERS, CHEESES, CUTS, DEFAULTS, DOUGHS, RANGES, TOPPINGS, pick } from './options.js';
 
 const MIN_SCORE = 1;
@@ -68,8 +68,7 @@ const SPECIAL_VERDICTS = {
   hel: 'En hel bolle er svær at smøre og lægge ost på. Skær den over.',
 };
 
-export const round1 = value => Math.round(value * 10) / 10;
-const limit = value => round1(clamp(value, MIN_SCORE, MAX_SCORE));
+const limit = value => roundTo(clamp(value, MIN_SCORE, MAX_SCORE), 1);
 
 const choiceOf = options => ({ min: 0, max: options.length - 1 });
 

@@ -1,4 +1,24 @@
+import { shareOrCopy } from '../../../assets/js/core/share.js';
+import { make } from '../../../assets/js/core/elements.js';
 import { storage } from '../../../assets/js/core/storage.js';
+import {
+  FALLBACK_ERROR,
+  pendingChallenges,
+  postJson,
+  startChallenge,
+  submitWithProof,
+} from '../../../assets/js/core/proof-of-work.js';
+import { formatVoteCount, monthName, nextMonthName } from '../core/words.js';
+import { launchConfetti } from '../core/confetti.js';
+import {
+  SHARE_ICON,
+  createBunImage,
+  createButton,
+  createExternalLink,
+  createIcon,
+  directionsUrl,
+  flashCopied,
+} from '../core/parts.js';
 import {
   createBackButton,
   deselectPlace,
@@ -11,6 +31,9 @@ import {
   sheetContent,
   updateToolbarButtons,
 } from '../core/panel.js';
+import { showPlace } from '../places/places.js';
+import { state } from '../core/state.js';
+import { browserId } from './browser-id.js';
 import {
   KIND_LABELS,
   VOTE_API,
@@ -26,31 +49,6 @@ import {
   voteElements,
 } from './vote-data.js';
 import { renderRace, renderVoteOverview, updateClock } from './vote-overview.js';
-import { showPlace } from '../places/places.js';
-import {
-  FALLBACK_ERROR,
-  browserId,
-  pendingChallenges,
-  postJson,
-  startChallenge,
-  submitWithProof,
-} from './api.js';
-import { state } from '../core/state.js';
-import {
-  SHARE_ICON,
-  createBunImage,
-  createButton,
-  createElement,
-  createExternalLink,
-  createIcon,
-  directionsUrl,
-  flashCopied,
-  formatVoteCount,
-  launchConfetti,
-  monthName,
-  nextMonthName,
-  shareOrCopy,
-} from '../core/helpers.js';
 
 const ERROR_MESSAGES = {
   rate: 'Du har stemt mange gange på kort tid. Prøv igen senere.',
@@ -108,19 +106,22 @@ const shareCandidateButton = candidate => {
   button.addEventListener('click', async () => {
     const url = `${location.origin}/kort/#stem/${candidate.slug}`;
     const text = `Stem på ${candidate.name} som BMO's næste bolle`;
-    if (await shareOrCopy({ title: 'Folkets næste bolle', text, url }, `${text}: ${url}`))
+    if (
+      (await shareOrCopy({ title: 'Folkets næste bolle', text, url }, `${text}: ${url}`)) ===
+      'copied'
+    )
       flashCopied(button);
   });
   return button;
 };
 
 const candidateHeader = (candidate, heading) => {
-  const header = createElement('header');
-  const details = createElement('div');
+  const header = make('header');
+  const details = make('div');
   details.append(
-    createElement('span', 'kandidat-skilt', 'Ikke anmeldt endnu'),
+    make('span', 'kandidat-skilt', 'Ikke anmeldt endnu'),
     heading,
-    createElement(
+    make(
       'p',
       'sub',
       candidate.locationCount > 1
@@ -136,7 +137,7 @@ const voteControls = (candidate, mySlug, status) => {
   if (mySlug === candidate.slug) {
     const withdrawButton = createButton('ryd', 'Fortryd min stemme');
     withdrawButton.addEventListener('click', () => withdrawVote(withdrawButton, status));
-    return [createElement('span', 'din-maerke', 'Din stemme'), withdrawButton];
+    return [make('span', 'din-maerke', 'Din stemme'), withdrawButton];
   }
   const voteButton = createButton(
     'ig stem-knap',
@@ -147,7 +148,7 @@ const voteControls = (candidate, mySlug, status) => {
 };
 
 const candidateButtons = (candidate, mySlug, status) => {
-  const buttons = createElement('div', 'tak-knapper');
+  const buttons = make('div', 'tak-knapper');
   if (vote.data?.aaben) buttons.append(...voteControls(candidate, mySlug, status));
   buttons.append(shareCandidateButton(candidate));
   if (candidate.locationCount === 1)
@@ -174,13 +175,13 @@ const ruleText = (candidate, mySlug) => {
 
 const renderCandidate = (candidate, fromKeyboard, message) => {
   const mySlug = myVote();
-  const section = createElement('section', 'stem kandidat');
-  const heading = createElement('h2', null, candidate.name);
-  const status = createElement('p', 'status', message || '');
+  const section = make('section', 'stem kandidat');
+  const heading = make('h2', null, candidate.name);
+  const status = make('p', 'status', message || '');
   vote.renderedOpen = vote.data?.aaben ?? null;
   heading.tabIndex = -1;
   status.setAttribute('aria-live', 'polite');
-  voteElements.count = createElement('p', 'stem-tal');
+  voteElements.count = make('p', 'stem-tal');
   section.append(
     candidateBackButton(),
     candidateHeader(candidate, heading),
@@ -188,7 +189,7 @@ const renderCandidate = (candidate, fromKeyboard, message) => {
     candidateButtons(candidate, mySlug, status),
     status,
   );
-  if (vote.data) section.append(createElement('p', 'fint', ruleText(candidate, mySlug)));
+  if (vote.data) section.append(make('p', 'fint', ruleText(candidate, mySlug)));
   replaceSheetContent(() => sheetContent.replaceChildren(section));
   updateCandidateCount();
   if (fromKeyboard) heading.focus({ preventScroll: true });

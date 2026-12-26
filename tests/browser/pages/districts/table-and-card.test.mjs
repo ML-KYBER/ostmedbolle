@@ -35,7 +35,7 @@ const overflow = page =>
 const theTable = async (page, label) => {
   const expected = await page.evaluate(async () => {
     const [{ steder }, { collectDistricts }] = await Promise.all([
-      import('/kort/js/places/place-data.js'),
+      import('/assets/js/places/place-data.js'),
       import('/bydel/districts.js'),
     ]);
     return {

@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { DISTRICTS } from '../../site/assets/js/places/geography.js';
 import { buildMarket } from '../../site/boersen/market.js';
 import { collectDistricts } from '../../site/bydel/districts.js';
+import { buildGalaxy } from '../../site/galaksen/planets.js';
+import { pricedVisits } from '../../site/indeks/visits.js';
 import { flere } from '../../site/kort/flere.js';
 import { horisonter, nybyg } from '../../site/kort/horisonter.js';
 import { kandidater } from '../../site/kort/kandidater.js';
@@ -8,15 +11,6 @@ import { stationer } from '../../site/kort/stationer.js';
 import { steder } from '../../site/kort/steder.js';
 import { towerFrom } from '../../site/taarnet/tower-data.js';
 import { createSuite } from '../support/suite.mjs';
-
-Object.assign(globalThis, {
-  window: globalThis,
-  document: { documentElement: {} },
-  matchMedia: () => ({ matches: false }),
-});
-const { buildGalaxy } = await import('../../site/galaksen/planets.js');
-const { pricedVisits } = await import('../../site/indeks/visits.js');
-const { DISTRICTS } = await import('../../site/kort/js/places/places.js');
 
 const SEVEN_FOR_BUTTER = 'jumbo-bakery';
 const NO_DOOR_TO_THE_STREET = ['bisgaard', 'holm-s-bager-frederiksberg-centeret'];

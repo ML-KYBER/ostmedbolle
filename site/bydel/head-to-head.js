@@ -1,7 +1,8 @@
 import { make } from '../assets/js/core/elements.js';
 import { oneDecimal } from '../assets/js/core/text.js';
-import { createComparison, METRICS } from './comparison.js';
+import { shareOrCopy } from '../assets/js/core/share.js';
 import { formatPrice } from '../boersen/format.js';
+import { createComparison, METRICS } from './comparison.js';
 import { sortRows } from './standings.js';
 
 const shareText = (a, b) => {
@@ -43,20 +44,9 @@ const markPicked = (chips, picked) => {
 };
 
 const share = async (text, note) => {
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: 'Bydelskampen', text });
-      return;
-    } catch (error) {
-      if (error?.name === 'AbortError') return;
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(text);
-    note.textContent = 'Kopieret. Nu kan du sætte den ind, hvor du vil.';
-  } catch {
-    note.textContent = `Markér teksten og kopiér selv: ${text}`;
-  }
+  const sent = await shareOrCopy({ title: 'Bydelskampen', text }, text);
+  if (sent === 'copied') note.textContent = 'Kopieret. Nu kan du sætte den ind, hvor du vil.';
+  if (sent === 'failed') note.textContent = `Markér teksten og kopiér selv: ${text}`;
 };
 
 export function createHeadToHead(host, rows) {

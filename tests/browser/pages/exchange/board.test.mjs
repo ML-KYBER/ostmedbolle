@@ -31,7 +31,7 @@ const sorting = async (page, label) => {
   const total = await rowCount(page);
   const tickerCount = await page.evaluate(async () => {
     const [{ steder }, { buildMarket }] = await Promise.all([
-      import('/kort/js/places/place-data.js'),
+      import('/assets/js/places/place-data.js'),
       import('/boersen/market.js'),
     ]);
     return buildMarket(steder).tickers.length;

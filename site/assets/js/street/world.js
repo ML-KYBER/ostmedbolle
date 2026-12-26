@@ -1,4 +1,5 @@
-const root = document.documentElement;
+import { showing } from '../town/elsewhere.js';
+
 const QUIET = ['jagt', 'husintro', 'fra-hus-ud'];
 
 const createSizes = ({ section, strip, list }) => {
@@ -67,7 +68,7 @@ const createHearing = ({ section, list, walker, calm }, live, onStep, onResize) 
   feet.observe(walker, { attributes: true, attributeFilter: ['class'] });
   const eyes = new MutationObserver(wake);
   eyes.observe(section, { attributes: true, attributeFilter: ['class'] });
-  section.addEventListener('gade:skridt', step);
+  section.addEventListener('street:step', step);
   list.addEventListener('click', door, true);
   addEventListener('resize', resize);
   document.addEventListener('visibilitychange', wake);
@@ -83,7 +84,7 @@ const createHearing = ({ section, list, walker, calm }, live, onStep, onResize) 
     dispose() {
       feet.disconnect();
       eyes.disconnect();
-      section.removeEventListener('gade:skridt', step);
+      section.removeEventListener('street:step', step);
       list.removeEventListener('click', door, true);
       removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', wake);
@@ -102,9 +103,9 @@ export const createWorld = ({ section, strip, walker, busy, calm }) => {
   const live = () => section.classList.contains('vaagen') && !document.hidden && !calm.matches;
   const follow = detail => {
     const { home } = sizes.now();
-    left = detail.sx;
-    at = detail.p + home;
-    stop = detail.index;
+    left = detail.scroll;
+    at = detail.at + home;
+    stop = detail.stop;
   };
 
   return {
@@ -116,7 +117,7 @@ export const createWorld = ({ section, strip, walker, busy, calm }) => {
     quiet: () =>
       live() &&
       !busy() &&
-      !QUIET.some(name => root.classList.contains(name)) &&
+      !QUIET.some(showing) &&
       !section.classList.contains('disko') &&
       !list.querySelector(':scope > .ind'),
     width: () => sizes.now().width,

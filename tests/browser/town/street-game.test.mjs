@@ -886,7 +886,7 @@ const run = async (label, engine, options, phone, suffix) => {
     const section = document.querySelector('.gade');
     const slice = document.querySelector(`.skive[data-ost="${key}"]`);
     let done = false;
-    section.addEventListener('gade:skridt', () => {
+    section.addEventListener('street:step', () => {
       if (done || !slice) return;
       const walker = document.querySelector('.bollenaut').getBoundingClientRect();
       const box = slice.getBoundingClientRect();

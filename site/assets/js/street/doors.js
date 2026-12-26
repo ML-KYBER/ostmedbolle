@@ -83,9 +83,9 @@ export function setupDoors({ list, links, houses, blocked, calm, light, goTo, cu
       },
       { passive: true },
     );
-  list.closest('section')?.addEventListener('gade:skridt', event => {
+  list.closest('section')?.addEventListener('street:step', event => {
     clearTimeout(standing);
-    const link = links[event.detail.index];
+    const link = links[event.detail.stop];
     if (!calm) standing = setTimeout(() => prepareDoor(link), STAND);
   });
   addEventListener('pagehide', () => {

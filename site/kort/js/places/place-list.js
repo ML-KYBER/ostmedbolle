@@ -1,5 +1,14 @@
+import { make } from '../../../assets/js/core/elements.js';
+import {
+  copenhagenNow,
+  openingStatus,
+  openingStatusText,
+} from '../../../assets/js/places/opening-hours.js';
+import { distanceInMeters } from '../../../assets/js/places/geography.js';
 import { oneDecimal } from '../../../assets/js/core/text.js';
-import { steder } from './place-data.js';
+import { steder } from '../../../assets/js/places/place-data.js';
+import { formatLongDistance, formatPlaceCount, normalizeSearchText } from '../core/words.js';
+import { SEARCH_ICON, createButton, createIcon } from '../core/parts.js';
 import { hideUserMarker, showUserMarker } from '../map/map.js';
 import {
   deselectPlace,
@@ -11,15 +20,14 @@ import {
   updateAddress,
   updateToolbarButtons,
 } from '../core/panel.js';
-import {
-  PLACES_BY_SCORE,
-  copenhagenNow,
-  distanceInMeters,
-  locationOf,
-  openingStatus,
-  openingStatusText,
-  showPlace,
-} from './places.js';
+import { resetVote } from '../community/vote-data.js';
+import { prepareSunLines } from '../sun/sun-line.js';
+import { describeDoorSun } from '../sun/sun-text.js';
+import { onSunClock, shownTime, sunClock } from '../sun/sun-clock.js';
+import { sunnySlugs } from '../sun/door-sun.js';
+import { sunAt } from '../sun/sun.js';
+import { actions, state } from '../core/state.js';
+import { PLACES_BY_SCORE, locationOf, showPlace } from './places.js';
 import {
   communityScoreOf,
   listUnvisited,
@@ -30,22 +38,6 @@ import {
 import { FILTERS, IN_SUN, NEAR_ME, OPEN_NOW, OPEN_NOW_WORDS } from './list-filters.js';
 import { centreOnUser, drawVisible, framePlaces } from './list-map.js';
 import { createRow } from './list-rows.js';
-import { resetVote } from '../community/vote-data.js';
-import { prepareSunLines } from '../sun/sun-line.js';
-import { describeDoorSun } from '../sun/sun-text.js';
-import { onSunClock, shownTime, sunClock } from '../sun/sun-clock.js';
-import { sunnySlugs } from '../sun/door-sun.js';
-import { sunAt } from '../sun/sun.js';
-import { actions, state } from '../core/state.js';
-import {
-  SEARCH_ICON,
-  createButton,
-  createElement,
-  createIcon,
-  formatLongDistance,
-  formatPlaceCount,
-  normalizeSearchText,
-} from '../core/helpers.js';
 
 const activeFilters = new Set();
 let listElement = null;
@@ -240,13 +232,13 @@ onUnvisitedChange(() => {
 });
 
 const createSearchBar = () => {
-  const searchBar = createElement('div', 'soeg');
+  const searchBar = make('div', 'soeg');
   new ResizeObserver(() => {
     if (searchBar.isConnected)
       sheetContent.style.setProperty('--kop', `${searchBar.offsetHeight}px`);
   }).observe(searchBar);
-  const field = createElement('label', 'felt');
-  searchInput = createElement('input');
+  const field = make('label', 'felt');
+  searchInput = make('input');
   Object.assign(searchInput, {
     type: 'search',
     placeholder: 'Søg sted, bydel eller station',
@@ -270,14 +262,14 @@ const createSearchBar = () => {
     ['Hvor', placeChips],
     ['Filtre', chipButtons.filter(chip => !placeChips.includes(chip))],
   ].map(([label, buttons]) => {
-    const row = createElement('div', 'chips');
+    const row = make('div', 'chips');
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', label);
     row.append(...buttons);
     return row;
   });
-  const statusLine = createElement('div', 'linje');
-  resultCount = createElement('p', 'antal', 'Højeste BMO-score først');
+  const statusLine = make('div', 'linje');
+  resultCount = make('p', 'antal', 'Højeste BMO-score først');
   resultCount.setAttribute('aria-live', 'polite');
   clearFiltersButton = createButton('ryd', 'Ryd filtre');
   clearFiltersButton.hidden = true;
@@ -293,14 +285,11 @@ const createSearchBar = () => {
 };
 
 const buildList = () => {
-  listElement = createElement('div', 'liste');
+  listElement = make('div', 'liste');
   const searchBar = createSearchBar();
-  rowList = createElement('ul', 'alle');
-  unvisitedGroup = createElement('section', 'flere-gruppe');
-  unvisitedGroup.append(
-    createElement('h3', null, 'Ikke besøgt af BMO'),
-    createElement('ul', 'alle'),
-  );
+  rowList = make('ul', 'alle');
+  unvisitedGroup = make('section', 'flere-gruppe');
+  unvisitedGroup.append(make('h3', null, 'Ikke besøgt af BMO'), make('ul', 'alle'));
   unvisitedGroup.hidden = true;
   rows = PLACES_BY_SCORE.map(i => createRow(steder[i]));
   orderedRows = rows;

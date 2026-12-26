@@ -59,7 +59,7 @@ export function setupJump({ section, walker, frame, busy, calm, particles, onJum
     queued = -1;
     if (dropping) {
       dropping = false;
-      section.dispatchEvent(new CustomEvent('gade:landet'));
+      section.dispatchEvent(new CustomEvent('street:landed'));
     }
   };
 
@@ -182,7 +182,7 @@ export function setupJump({ section, walker, frame, busy, calm, particles, onJum
   section.addEventListener('pointermove', move);
   section.addEventListener('pointerup', up);
   section.addEventListener('pointercancel', up);
-  section.addEventListener('gade:fald', fall);
+  section.addEventListener('street:fall', fall);
 
   return {
     height: () => height,
@@ -195,7 +195,7 @@ export function setupJump({ section, walker, frame, busy, calm, particles, onJum
       section.removeEventListener('pointermove', move);
       section.removeEventListener('pointerup', up);
       section.removeEventListener('pointercancel', up);
-      section.removeEventListener('gade:fald', fall);
+      section.removeEventListener('street:fall', fall);
       shadow.remove();
       clear();
     },

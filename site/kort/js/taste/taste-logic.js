@@ -1,5 +1,5 @@
-import { clamp } from '../../../assets/js/core/numbers.js';
-import { COPENHAGEN_CENTRE, angleBetween } from '../places/geography.js';
+import { clamp, mean } from '../../../assets/js/core/numbers.js';
+import { COPENHAGEN_CENTRE, angleBetween } from '../../../assets/js/places/geography.js';
 
 export const AXES = [
   { key: 'bolle', label: 'Bolle' },
@@ -8,7 +8,7 @@ export const AXES = [
   { key: 'pris', label: 'Pris' },
   { key: 'eventyr', label: 'Eventyrlyst' },
 ];
-export const SHARE_URL = 'https://ostmedbolle.dk/kort/#smagsprofil';
+const SHARE_URL = 'https://ostmedbolle.dk/kort/#smagsprofil';
 const RECOMMENDATION_COUNT = 3;
 
 const MAX_KM = 40;
@@ -23,9 +23,6 @@ const MIN_RADIUS_KM = 8;
 const RADIUS_FACTOR = 1.5;
 const TASTE_WEIGHT = 0.3;
 const GRADE_KEYS = ['bolle', 'smor', 'ost'];
-
-const mean = values =>
-  values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : null;
 
 const isGrade = value => typeof value === 'number' && value >= 1 && value <= MAX_GRADE;
 

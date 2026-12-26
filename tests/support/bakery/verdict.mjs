@@ -19,6 +19,6 @@ export const equalsRules = (values, bake) => {
 
 export const places = page =>
   page.evaluate(async () => {
-    const { steder } = await import('/kort/js/places/place-data.js');
+    const { steder } = await import('/assets/js/places/place-data.js');
     return JSON.parse(JSON.stringify(steder));
   });

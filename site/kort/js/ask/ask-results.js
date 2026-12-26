@@ -1,14 +1,11 @@
+import { make } from '../../../assets/js/core/elements.js';
+import { distanceInMeters } from '../../../assets/js/places/geography.js';
+import { openingStatus, openingStatusText } from '../../../assets/js/places/opening-hours.js';
 import { longDate, oneDecimal } from '../../../assets/js/core/text.js';
-import { steder } from '../places/place-data.js';
-import { distanceInMeters, openingStatus, openingStatusText } from '../places/places.js';
+import { steder } from '../../../assets/js/places/place-data.js';
+import { formatLongDistance, formatPrice } from '../core/words.js';
+import { createBunImage, createButton } from '../core/parts.js';
 import { actions } from '../core/state.js';
-import {
-  createBunImage,
-  createButton,
-  createElement,
-  formatLongDistance,
-  formatPrice,
-} from '../core/helpers.js';
 
 const DIMENSION_LABELS = { kaffe: 'kaffe', sodt: 'sødt', smor: 'smør' };
 
@@ -30,18 +27,18 @@ const subtitleFor = (place, query, position) => {
 
 export const createResultRow = (index, query, position) => {
   const place = steder[index];
-  const item = createElement('li');
+  const item = make('li');
   const button = createButton('rad');
-  const name = createElement('span', 'nv');
+  const name = make('span', 'nv');
   const score = place.besog[0].bmo;
   name.append(
-    createElement('b', null, place.navn),
-    createElement('small', null, subtitleFor(place, query, position)),
+    make('b', null, place.navn),
+    make('small', null, subtitleFor(place, query, position)),
   );
   button.append(
     createBunImage(place.bun, 44, 31),
     name,
-    createElement('span', 'pt', score != null ? oneDecimal(score) : '?'),
+    make('span', 'pt', score != null ? oneDecimal(score) : '?'),
   );
   button.addEventListener('click', e => actions.openPlace(index, true, e.detail === 0));
   item.append(button);

@@ -34,7 +34,7 @@ const run = async (browserType, options, label, shot) => {
       import('/boersen/charts.js'),
       import('/boersen/market.js'),
       import('/boersen/cpi.js'),
-      import('/kort/js/places/place-data.js'),
+      import('/assets/js/places/place-data.js'),
     ]);
     const market = buildMarket(steder);
     const section = document.createElement('section');

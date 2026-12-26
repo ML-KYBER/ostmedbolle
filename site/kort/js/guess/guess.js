@@ -1,6 +1,12 @@
+import { make } from '../../../assets/js/core/elements.js';
+import { shareOrCopy } from '../../../assets/js/core/share.js';
 import { storage } from '../../../assets/js/core/storage.js';
 import { oneDecimal } from '../../../assets/js/core/text.js';
-import { steder } from '../places/place-data.js';
+import { steder } from '../../../assets/js/places/place-data.js';
+import { finePointer, reducedMotion } from '../core/page.js';
+import { formatPrice, normalizeSearchText } from '../core/words.js';
+import { createButton, createProgressBar } from '../core/parts.js';
+import { launchConfetti } from '../core/confetti.js';
 import {
   createReturnButton,
   deselectPlace,
@@ -31,17 +37,6 @@ import {
   statsLine,
 } from './guess-logic.js';
 import { createGuessForm } from './guess-form.js';
-import {
-  createButton,
-  createElement,
-  createProgressBar,
-  finePointer,
-  formatPrice,
-  launchConfetti,
-  normalizeSearchText,
-  reducedMotion,
-  shareOrCopy,
-} from '../core/helpers.js';
 
 const STORAGE_KEY = 'bmo-gaet';
 const TITLE = 'Gæt bollen';
@@ -75,17 +70,17 @@ const comparisonsOf = () =>
   game.guesses.map(slug => compareGuess(candidateBySlug.get(slug), answer));
 
 const buildTile = (key, clue, delay, animate) => {
-  const tile = createElement('div', `gaet-felt gaet-${clue.state}`);
+  const tile = make('div', `gaet-felt gaet-${clue.state}`);
   tile.setAttribute('role', 'group');
   tile.setAttribute(
     'aria-label',
     `${CLUE_LABELS[key]}: ${clue.value}, ${clue.word}, ${STATE_TEXT[clue.state]}`,
   );
   tile.append(
-    createElement('small', null, CLUE_LABELS[key]),
-    createElement('b', null, clue.value),
-    createElement('span', 'gaet-ord', clue.arrow ? `${clue.arrow} ${clue.word}` : clue.word),
-    createElement('i', 'gaet-tegn', STATE_MARKS[clue.state]),
+    make('small', null, CLUE_LABELS[key]),
+    make('b', null, clue.value),
+    make('span', 'gaet-ord', clue.arrow ? `${clue.arrow} ${clue.word}` : clue.word),
+    make('i', 'gaet-tegn', STATE_MARKS[clue.state]),
   );
   if (animate && !reducedMotion.matches)
     tile.animate(
@@ -102,17 +97,17 @@ const buildTile = (key, clue, delay, animate) => {
 
 const buildRow = (slug, comparison, animate) => {
   const place = candidateBySlug.get(slug);
-  const row = createElement('li', 'gaet-raekke');
-  const name = createElement('p', 'gaet-navn');
-  const tiles = createElement('div', 'gaet-felter');
-  name.append(createElement('b', null, place.navn), createElement('small', null, place.by));
+  const row = make('li', 'gaet-raekke');
+  const name = make('p', 'gaet-navn');
+  const tiles = make('div', 'gaet-felter');
+  name.append(make('b', null, place.navn), make('small', null, place.by));
   CLUE_KEYS.forEach((key, i) => tiles.append(buildTile(key, comparison[key], i, animate)));
   row.append(name, tiles);
   return row;
 };
 
 const buildBoard = comparisons => {
-  const board = createElement('ol', 'gaet-raekker');
+  const board = make('ol', 'gaet-raekker');
   for (let i = comparisons.length - 1; i >= 0; i--)
     board.append(
       buildRow(game.guesses[i], comparisons[i], justAdded && i === comparisons.length - 1),
@@ -136,22 +131,22 @@ const suggestionsFor = text => {
 const buildAnswer = comparisons => {
   const place = answer;
   const visit = place.besog[0];
-  const card = createElement('section', `gaet-svar${game.won ? ' vundet' : ''}`);
-  const facts = createElement('ul', 'gaet-fakta');
+  const card = make('section', `gaet-svar${game.won ? ' vundet' : ''}`);
+  const facts = make('ul', 'gaet-fakta');
   facts.append(
-    createElement('li', null, `Score ${oneDecimal(visit.bmo)}`),
-    createElement('li', null, `Bolle med ost: ${formatPrice(visit.pris)}`),
+    make('li', null, `Score ${oneDecimal(visit.bmo)}`),
+    make('li', null, `Bolle med ost: ${formatPrice(visit.pris)}`),
   );
-  const buttons = createElement('div', 'tak-knapper');
+  const buttons = make('div', 'tak-knapper');
   const showButton = createButton('ig', 'Se stedet');
   const shareButton = createButton('ig alt', 'Del');
-  const countdown = createElement('p', 'gaet-nedtaelling');
+  const countdown = make('p', 'gaet-nedtaelling');
   showButton.addEventListener('click', e =>
     actions.openPlace(steder.indexOf(place), 'fly', e.detail === 0),
   );
   shareButton.addEventListener('click', async () => {
     const text = shareText(game.day, comparisons, game.won);
-    if (!(await shareOrCopy({ text }, text))) return;
+    if ((await shareOrCopy({ text }, text)) !== 'copied') return;
     shareButton.textContent = 'Kopieret';
     setTimeout(() => {
       shareButton.textContent = 'Del';
@@ -169,9 +164,9 @@ const buildAnswer = comparisons => {
     else updateCountdown();
   }, 20000);
   card.append(
-    createElement('p', 'gaet-kicker', game.won ? 'Rigtigt! Dagens bolle er' : 'Dagens bolle var'),
-    createElement('h3', 'gaet-svar-navn', place.navn),
-    createElement('p', 'sub', place.by),
+    make('p', 'gaet-kicker', game.won ? 'Rigtigt! Dagens bolle er' : 'Dagens bolle var'),
+    make('h3', 'gaet-svar-navn', place.navn),
+    make('p', 'sub', place.by),
     facts,
     buttons,
     countdown,
@@ -199,21 +194,17 @@ const pick = (place, viaKeyboard) => {
 };
 
 const buildHeader = title => {
-  const top = createElement('div', 'q-top');
+  const top = make('div', 'q-top');
   const step = game.done ? `Dag ${game.day}` : `Gæt ${game.guesses.length + 1} af ${MAX_GUESSES}`;
   title.tabIndex = -1;
-  top.append(title, createElement('p', 'q-trin', step));
+  top.append(title, make('p', 'q-trin', step));
   return top;
 };
 
 const buildGuessing = () => {
   form = createGuessForm({ suggestionsFor, isPressing: () => pressing, onPick: pick });
   return [
-    createElement(
-      'p',
-      'gaet-intro',
-      'Dagens bolle gemmer sig et sted i København. Du har seks gæt.',
-    ),
+    make('p', 'gaet-intro', 'Dagens bolle gemmer sig et sted i København. Du har seks gæt.'),
     form.element,
   ];
 };
@@ -236,8 +227,8 @@ const render = (afterGuess = false, fromKeyboard = false) => {
   loadGame();
   form = null;
   const comparisons = comparisonsOf();
-  const section = createElement('section', 'gaet');
-  const title = createElement('h2', null, TITLE);
+  const section = make('section', 'gaet');
+  const title = make('h2', null, TITLE);
   section.append(
     createReturnButton('mere'),
     buildHeader(title),
@@ -247,13 +238,13 @@ const render = (afterGuess = false, fromKeyboard = false) => {
   if (comparisons.length)
     section.append(
       buildBoard(comparisons),
-      createElement(
+      make(
         'p',
         'fint gaet-forklaring',
         'Ordene fortæller, hvordan dagens bolle er i forhold til dit gæt.',
       ),
     );
-  if (game.played) section.append(createElement('p', 'fint gaet-stat', statsLine(game, game.day)));
+  if (game.played) section.append(make('p', 'fint gaet-stat', statsLine(game, game.day)));
   replaceSheetContent(() => sheetContent.replaceChildren(section));
   if (game.done && afterGuess && game.won)
     requestAnimationFrame(() => launchConfetti(section.querySelector('.gaet-svar-navn')));

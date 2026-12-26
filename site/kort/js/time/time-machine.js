@@ -1,4 +1,8 @@
+import { make, makeSvg } from '../../../assets/js/core/elements.js';
 import { oneDecimal } from '../../../assets/js/core/text.js';
+import { formatPlaceCount } from '../core/words.js';
+import { createButton } from '../core/parts.js';
+import { reducedMotion } from '../core/page.js';
 import {
   createReturnButton,
   deselectPlace,
@@ -20,13 +24,6 @@ import {
   showMonthOnMap,
   startMapView,
 } from './time-machine-map.js';
-import {
-  createButton,
-  createElement,
-  createSvgElement,
-  formatPlaceCount,
-  reducedMotion,
-} from '../core/helpers.js';
 
 const TITLE = 'Tidsmaskinen';
 const PLAY_MS = 30000;
@@ -74,21 +71,21 @@ const pathUpTo = (scale, last) => {
 
 const buildChart = () => {
   const scale = chartScale();
-  const wrap = createElement('div', 'tid-spor');
-  const svg = createSvgElement('svg', {
+  const wrap = make('div', 'tid-spor');
+  const svg = makeSvg('svg', {
     viewBox: `0 0 ${CHART.width} ${CHART.height}`,
     role: 'img',
     'aria-label': `Medianprisen fra ${monthLabel(0)} til ${monthLabel(LAST_STEP)}`,
   });
-  const ghost = createSvgElement('path', {
+  const ghost = makeSvg('path', {
     class: 'tid-spor-bagved',
     d: pathUpTo(scale, LAST_STEP),
   });
-  const line = createSvgElement('path', { class: 'tid-spor-linje' });
-  const dot = createSvgElement('circle', { class: 'tid-spor-prik', r: '4.5' });
-  const tip = createElement('p', 'fint tid-spor-tekst');
+  const line = makeSvg('path', { class: 'tid-spor-linje' });
+  const dot = makeSvg('circle', { class: 'tid-spor-prik', r: '4.5' });
+  const tip = make('p', 'fint tid-spor-tekst');
   for (const price of [scale.high, scale.low]) {
-    const label = createSvgElement('text', {
+    const label = makeSvg('text', {
       class: 'tid-spor-tal',
       x: String(CHART.left - 8),
       y: String(scale.y(price) + 4),
@@ -127,28 +124,27 @@ const buildChart = () => {
 };
 
 const buildTable = () => {
-  const details = createElement('details', 'tid-tabel');
-  const box = createElement('div', 'tid-tabel-boks');
-  const table = createElement('table');
-  const head = createElement('tr');
-  const body = createElement('tbody');
+  const details = make('details', 'tid-tabel');
+  const box = make('div', 'tid-tabel-boks');
+  const table = make('table');
+  const head = make('tr');
+  const body = make('tbody');
   table.setAttribute('aria-label', 'Steder, median og score for hver måned');
-  for (const name of ['Måned', 'Steder', 'Median', 'Score'])
-    head.append(createElement('th', null, name));
-  table.append(createElement('thead'), body);
+  for (const name of ['Måned', 'Steder', 'Median', 'Score']) head.append(make('th', null, name));
+  table.append(make('thead'), body);
   table.tHead.append(head);
   stats.forEach((stat, step) => {
-    const row = createElement('tr');
+    const row = make('tr');
     row.append(
-      createElement('th', null, monthLabel(step)),
-      createElement('td', null, String(stat.count)),
-      createElement('td', null, priceText(stat) || '-'),
-      createElement('td', null, stat.score == null ? '-' : oneDecimal(stat.score)),
+      make('th', null, monthLabel(step)),
+      make('td', null, String(stat.count)),
+      make('td', null, priceText(stat) || '-'),
+      make('td', null, stat.score == null ? '-' : oneDecimal(stat.score)),
     );
     body.append(row);
   });
   box.append(table);
-  details.append(createElement('summary', null, 'Se som tabel'), box);
+  details.append(make('summary', null, 'Se som tabel'), box);
   return details;
 };
 
@@ -183,9 +179,9 @@ const play = () => {
 };
 
 const buildControls = () => {
-  const slider = createElement('input', 'tid-slider');
-  const monthText = createElement('p', 'tid-maaned');
-  const buttons = createElement('div', 'tid-knapper');
+  const slider = make('input', 'tid-slider');
+  const monthText = make('p', 'tid-maaned');
+  const buttons = make('div', 'tid-knapper');
   const todayButton = createButton('ig alt', 'I dag');
   Object.assign(slider, { type: 'range', min: '0', max: String(LAST_STEP), step: '1' });
   slider.setAttribute('aria-label', 'Måned');
@@ -209,10 +205,10 @@ const buildControls = () => {
 
 const buildView = () => {
   stats = allStats();
-  const section = createElement('section', 'tid');
-  const top = createElement('div', 'q-top');
-  const title = createElement('h2', null, TITLE);
-  const caption = createElement('p', 'tid-tekst');
+  const section = make('section', 'tid');
+  const top = make('div', 'q-top');
+  const title = make('h2', null, TITLE);
+  const caption = make('p', 'tid-tekst');
   const controls = buildControls();
   const chart = buildChart();
   title.tabIndex = -1;
@@ -222,7 +218,7 @@ const buildView = () => {
   section.append(
     createReturnButton('mere'),
     top,
-    createElement('p', 'tid-intro', 'Fem år med boller, en måned ad gangen.'),
+    make('p', 'tid-intro', 'Fem år med boller, en måned ad gangen.'),
     caption,
     controls.slider,
     controls.monthText,

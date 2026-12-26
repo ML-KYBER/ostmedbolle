@@ -1,26 +1,24 @@
+import { make } from '../../../assets/js/core/elements.js';
 import { storage } from '../../../assets/js/core/storage.js';
 import { oneDecimal } from '../../../assets/js/core/text.js';
-import { createBackButton, replaceSheetContent, sheetContent } from '../core/panel.js';
 import {
   FALLBACK_ERROR,
-  RATING_API,
-  browserId,
-  communityScores,
-  fetchCommunityScores,
   pendingChallenges,
   postJson,
-  rememberCommunityScore,
   startChallenge,
   submitWithProof,
-} from './api.js';
+} from '../../../assets/js/core/proof-of-work.js';
+import { createButton, createPrivacyNote, fullSetScoreParts } from '../core/parts.js';
+import { createBackButton, replaceSheetContent, sheetContent } from '../core/panel.js';
 import { activePlace, showPlace } from '../places/places.js';
 import { actions, state } from '../core/state.js';
+import { browserId } from './browser-id.js';
 import {
-  createButton,
-  createElement,
-  createPrivacyNote,
-  fullSetScoreParts,
-} from '../core/helpers.js';
+  RATING_API,
+  communityScores,
+  fetchCommunityScores,
+  rememberCommunityScore,
+} from './scores.js';
 
 export const RATING_CATEGORIES = [
   ['bolle', 'Bollen'],
@@ -86,12 +84,12 @@ const fullSetScoreFrom = grades => {
 };
 
 const scoreRow = title => {
-  const row = createElement('div', 'score din');
-  const value = createElement('b', null, '–');
-  const label = createElement('span');
-  const caption = createElement('small', null, PICK_PROMPT);
-  label.append(createElement('strong', null, title), caption);
-  const fullSet = createElement('span', 'kit');
+  const row = make('div', 'score din');
+  const value = make('b', null, '–');
+  const label = make('span');
+  const caption = make('small', null, PICK_PROMPT);
+  label.append(make('strong', null, title), caption);
+  const fullSet = make('span', 'kit');
   fullSet.hidden = true;
   row.append(value, label, fullSet);
   return { row, value, caption, fullSet };
@@ -100,17 +98,17 @@ const scoreRow = title => {
 const backToPlaceButton = place => createBackButton(place.navn, () => showPlace(place, false));
 
 const gradeFieldset = (category, label, previous) => {
-  const fieldset = createElement('fieldset', 'karakter');
-  const legend = createElement('legend', null, label);
-  if (!REQUIRED[category]) legend.append(createElement('small', null, ' (valgfri)'));
-  const options = createElement('div', 'tal6');
+  const fieldset = make('fieldset', 'karakter');
+  const legend = make('legend', null, label);
+  if (!REQUIRED[category]) legend.append(make('small', null, ' (valgfri)'));
+  const options = make('div', 'tal6');
   for (const grade of REQUIRED[category] ? [1, 2, 3, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6]) {
-    const option = createElement('label');
-    const input = createElement('input');
+    const option = make('label');
+    const input = make('input');
     Object.assign(input, { type: 'radio', name: category, value: String(grade) });
     if (!grade) input.setAttribute('aria-label', `Ingen karakter for ${label.toLowerCase()}`);
     input.checked = previous?.k?.[category] != null ? previous.k[category] === grade : !grade;
-    option.append(input, createElement('span', null, grade ? String(grade) : '–'));
+    option.append(input, make('span', null, grade ? String(grade) : '–'));
     options.append(option);
   }
   fieldset.append(legend, options);
@@ -120,18 +118,18 @@ const gradeFieldset = (category, label, previous) => {
 const openRatingForm = (place, fromKeyboard) => {
   const previous = myRatings()[place.slug];
   state.view = 'bedom';
-  if (!pendingChallenges[RATING_API]) startChallenge();
-  const heading = createElement('h2', null, 'Bedøm bollen');
+  if (!pendingChallenges[RATING_API]) startChallenge(RATING_API);
+  const heading = make('h2', null, 'Bedøm bollen');
   heading.tabIndex = -1;
-  const form = createElement('form', 'bedom');
+  const form = make('form', 'bedom');
   form.noValidate = true;
   form.setAttribute('aria-label', `Bedøm bollen hos ${place.navn}`);
   const liveScore = scoreRow('Din BMO-score');
   form.append(liveScore.row);
   for (const [category, label] of RATING_CATEGORIES)
     form.append(gradeFieldset(category, label, previous));
-  const priceLabel = createElement('label', 'pris-felt', 'Hvad kostede den?');
-  const priceInput = createElement('input');
+  const priceLabel = make('label', 'pris-felt', 'Hvad kostede den?');
+  const priceInput = make('input');
   Object.assign(priceInput, {
     type: 'number',
     inputMode: 'numeric',
@@ -143,11 +141,11 @@ const openRatingForm = (place, fromKeyboard) => {
   if (previous?.pris) priceInput.value = String(previous.pris);
   priceLabel.append(priceInput);
   const submitLabel = previous ? 'Opdatér bedømmelse' : 'Send bedømmelse';
-  const submitButton = createElement('button', 'ig send', submitLabel);
+  const submitButton = make('button', 'ig send', submitLabel);
   submitButton.type = 'submit';
-  const status = createElement('p', 'status');
+  const status = make('p', 'status');
   status.setAttribute('aria-live', 'polite');
-  const bar = createElement('div', 'send-bar');
+  const bar = make('div', 'send-bar');
   bar.append(status, submitButton);
   form.append(priceLabel, createPrivacyNote(PRIVACY_TEXT), bar);
 
@@ -186,13 +184,16 @@ const openRatingForm = (place, fromKeyboard) => {
     submitButton.textContent = 'Sender…';
     status.textContent = '';
     try {
-      const result = await submitWithProof({
-        action: 'bedom',
-        enhed: browserId(),
-        sted: place.slug,
-        k: grades,
-        pris: price,
-      });
+      const result = await submitWithProof(
+        {
+          action: 'bedom',
+          enhed: browserId(),
+          sted: place.slug,
+          k: grades,
+          pris: price,
+        },
+        RATING_API,
+      );
       const ratings = myRatings();
       ratings[place.slug] = { k: grades, pris: price, bmo: result.bmo, kit: result.kit };
       storage.write('bmo-bedom', ratings);
@@ -209,7 +210,7 @@ const openRatingForm = (place, fromKeyboard) => {
     sheetContent.replaceChildren(
       backToPlaceButton(place),
       heading,
-      createElement('p', 'sub', `${place.navn}, ${place.by}. Giv hver del 1 til 6.`),
+      make('p', 'sub', `${place.navn}, ${place.by}. Giv hver del 1 til 6.`),
       form,
     );
   });
@@ -219,7 +220,7 @@ const openRatingForm = (place, fromKeyboard) => {
 
 const showThanks = (place, result) => {
   const bmoScore = place.besog?.[0].bmo;
-  const heading = createElement('h2', null, 'Tak!');
+  const heading = make('h2', null, 'Tak!');
   heading.tabIndex = -1;
   const score = scoreRow('Din BMO-score');
   score.value.textContent = oneDecimal(result.bmo);
@@ -228,17 +229,16 @@ const showThanks = (place, result) => {
     score.fullSet.hidden = false;
     score.fullSet.append(...fullSetScoreParts(result.kit));
   }
-  const facts = createElement('ul', 'fakta');
-  if (bmoScore != null)
-    facts.append(createElement('li', null, `Bolle med Ost gav ${oneDecimal(bmoScore)}`));
-  facts.append(createElement('li', null, communityScoreText(result.folk, false)));
-  const buttons = createElement('div', 'tak-knapper');
+  const facts = make('ul', 'fakta');
+  if (bmoScore != null) facts.append(make('li', null, `Bolle med Ost gav ${oneDecimal(bmoScore)}`));
+  facts.append(make('li', null, communityScoreText(result.folk, false)));
+  const buttons = make('div', 'tak-knapper');
   if (place.kandidat) {
     const voteButton = createButton('ig stem-knap', 'Stem på stedet');
     voteButton.addEventListener('click', e =>
       actions.openCandidate(place.kandidat, false, e.detail === 0, place),
     );
-    facts.append(createElement('li', null, 'Vil du have BMO forbi?'));
+    facts.append(make('li', null, 'Vil du have BMO forbi?'));
     buttons.append(voteButton);
   }
   const editButton = createButton(place.kandidat ? 'ig alt' : 'ig', 'Ret');
@@ -246,7 +246,7 @@ const showThanks = (place, result) => {
   const backButton = createButton('ig alt', 'Tilbage til stedet');
   backButton.addEventListener('click', () => showPlace(place, false));
   const deleteButton = createButton('ryd', 'Slet min bedømmelse');
-  const status = createElement('p', 'status');
+  const status = make('p', 'status');
   status.setAttribute('aria-live', 'polite');
   deleteButton.addEventListener('click', async () => {
     if (!deleteButton.dataset.sikker) {
@@ -256,7 +256,10 @@ const showThanks = (place, result) => {
     }
     deleteButton.disabled = true;
     try {
-      const deleted = await postJson({ action: 'slet', enhed: browserId(), sted: place.slug });
+      const deleted = await postJson(
+        { action: 'slet', enhed: browserId(), sted: place.slug },
+        RATING_API,
+      );
       const ratings = myRatings();
       delete ratings[place.slug];
       storage.write('bmo-bedom', ratings);

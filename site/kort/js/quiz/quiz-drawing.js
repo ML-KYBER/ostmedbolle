@@ -1,5 +1,6 @@
+import { makeSvg } from '../../../assets/js/core/elements.js';
+import { reducedMotion } from '../core/page.js';
 import { BUN_COLORS, CHEESE_COLORS, quiz } from './quiz-data.js';
-import { createSvgElement, reducedMotion } from '../core/helpers.js';
 
 const BUN_BASE_PATH = 'M64 146C66 174 102 180 150 180C198 180 234 174 236 146Z';
 const BUTTER_HEIGHTS = { tyk: 12, tynd: 5, ingen: 0 };
@@ -48,25 +49,22 @@ const DROP_TIMING = { duration: 560, easing: 'cubic-bezier(.3,.8,.4,1)' };
 
 const outlined = attributes => ({ class: 's', ...attributes });
 
-const path = attributes => createSvgElement('path', attributes);
+const path = attributes => makeSvg('path', attributes);
 
 const layer = (key, ...children) => {
-  const group = createSvgElement('g', { 'data-k': key });
+  const group = makeSvg('g', { 'data-k': key });
   group.append(...children);
   return group;
 };
 
 const label = (x, y, className, text) => {
-  const element = createSvgElement('text', { x, y, class: className, 'text-anchor': 'middle' });
+  const element = makeSvg('text', { x, y, class: className, 'text-anchor': 'middle' });
   element.textContent = text;
   return element;
 };
 
 const shadowLayer = () =>
-  layer(
-    'skygge',
-    createSvgElement('ellipse', { cx: 150, cy: 184, rx: 100, ry: 8, class: 'q-skygge' }),
-  );
+  layer('skygge', makeSvg('ellipse', { cx: 150, cy: 184, rx: 100, ry: 8, class: 'q-skygge' }));
 
 const baseLayer = answer =>
   answer
@@ -103,7 +101,7 @@ const cheeseLayer = (answer, bottom, top) => {
   }
   for (const [cx, dy, r] of CHEESE_DOTS[answer] ?? CRYSTAL_DOTS)
     cheese.append(
-      createSvgElement('circle', {
+      makeSvg('circle', {
         cx,
         cy: top + dy,
         r,
@@ -116,9 +114,8 @@ const cheeseLayer = (answer, bottom, top) => {
 const createSeed = (i, answer, bunBase) => {
   const x = 84 + i * 11 + (i % 2) * 3;
   const y = bunBase - 46 * (1 - ((x - 150) / 90) ** 2) + 7 + (i % 3) * 4;
-  if (answer === 'perfekt')
-    return createSvgElement('circle', { cx: x, cy: y, r: 1.5, class: 'q-birkes' });
-  return createSvgElement('ellipse', {
+  if (answer === 'perfekt') return makeSvg('circle', { cx: x, cy: y, r: 1.5, class: 'q-birkes' });
+  return makeSvg('ellipse', {
     cx: x,
     cy: y,
     rx: 2.8,
@@ -155,7 +152,7 @@ const cupLayer = () =>
 const sweetLayer = () =>
   layer(
     'sodt',
-    createSvgElement('circle', outlined({ cx: 276, cy: 166, r: 17, fill: '#C98A4B' })),
+    makeSvg('circle', outlined({ cx: 276, cy: 166, r: 17, fill: '#C98A4B' })),
     path({
       d: 'M276 166m-3 0a3 3 0 1 1 6 0a6 6 0 1 1-12 0a9 9 0 1 1 18 0a12 12 0 1 1-24 0',
       class: 'q-spiral',
@@ -172,7 +169,7 @@ const priceLayer = (answer, bunBase) =>
         fill: 'var(--paper)',
       }),
     ),
-    createSvgElement('circle', { cx: 248, cy: 47, r: 2.4, class: 'q-oje' }),
+    makeSvg('circle', { cx: 248, cy: 47, r: 2.4, class: 'q-oje' }),
     label(271, 52, 'q-skrift', PRICE_TAGS[answer]),
   );
 

@@ -1,5 +1,12 @@
-import { DISTRICTS, areaOf, openingStatus } from './places.js';
-import { normalizeSearchText } from '../core/helpers.js';
+import {
+  ABROAD,
+  DISTRICTS,
+  REST_OF_COPENHAGEN,
+  REST_OF_DENMARK,
+  areaOf,
+} from '../../../assets/js/places/geography.js';
+import { openingStatus } from '../../../assets/js/places/opening-hours.js';
+import { normalizeSearchText } from '../core/words.js';
 
 export const NEAR_ME = { label: 'Nær mig' };
 export const OPEN_NOW = {
@@ -12,7 +19,7 @@ export const IN_SUN = {
   test: place => !place.lukket && IN_SUN.sunny.has(place.slug),
 };
 export const OPEN_NOW_WORDS = ['abent', 'aben', 'aaben', 'aabent', 'abne', 'aabne'];
-const AREAS = [...DISTRICTS, 'Resten af KBH', 'Aarhus', 'Resten af Danmark', 'Udlandet'];
+const AREAS = [...DISTRICTS, REST_OF_COPENHAGEN, 'Aarhus', REST_OF_DENMARK, ABROAD];
 const CHEESES = [
   ['Vesterhavsost', 'vesterhavsost'],
   ['Gammel knas', 'gammel knas'],

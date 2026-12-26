@@ -1,4 +1,4 @@
-import { TRAIN_ICON } from '../core/helpers.js';
+import { TRAIN_ICON } from '../core/parts.js';
 import { createCanvas } from './canvas.js';
 import { drawHatchTexture, drawPaperTexture } from './textures.js';
 

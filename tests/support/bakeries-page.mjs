@@ -62,9 +62,12 @@ const openWith = async (
 export const facts = page =>
   page.evaluate(async () => {
     const [{ map }, { unvisited }, { steder }, { state }] = await Promise.all(
-      ['map/map', 'places/unvisited', 'places/place-data', 'core/state'].map(
-        name => import(`/kort/js/${name}.js`),
-      ),
+      [
+        '/kort/js/map/map.js',
+        '/kort/js/places/unvisited.js',
+        '/assets/js/places/place-data.js',
+        '/kort/js/core/state.js',
+      ].map(address => import(address)),
     );
     const shown = map.getLayer('flere')
       ? map.queryRenderedFeatures({ layers: ['flere'] }).map(({ properties }) => properties.i)

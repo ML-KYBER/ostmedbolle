@@ -1,6 +1,5 @@
-import { DISTRICTS, areaOf } from '../kort/js/places/places.js';
+import { ABROAD, DISTRICTS, REST_OF_DENMARK, areaOf } from '../assets/js/places/geography.js';
 
-const REST_OF_DENMARK = 'Resten af Danmark';
 const WORLD = 'Verden';
 
 const MIN_RING_RADIUS = 13;
@@ -10,7 +9,7 @@ const TOUR_LENGTH = 10;
 
 const groupOf = place => {
   if (DISTRICTS.includes(place.by)) return place.by;
-  return areaOf(place) === 'Udlandet' ? WORLD : REST_OF_DENMARK;
+  return areaOf(place) === ABROAD ? WORLD : REST_OF_DENMARK;
 };
 
 const priceClassOf = price => {
@@ -22,11 +21,13 @@ const priceClassOf = price => {
 
 const radiusOf = score => 0.4 + ((Math.min(6, Math.max(2, score)) - 2) / 4) * 1.0;
 
-const hashOf = text => [...text].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
+// Not the shared hash: another one would move every planet.
+const planetNumber = text =>
+  [...text].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
 
 const planetOf = (place, ringIndex) => {
   const visit = place.besog[0];
-  const seed = hashOf(place.slug);
+  const seed = planetNumber(place.slug);
   return {
     slug: place.slug,
     name: place.navn,

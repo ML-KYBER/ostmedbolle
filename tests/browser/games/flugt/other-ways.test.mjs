@@ -20,7 +20,7 @@ const safari = await webkit.launch();
 
 const leftTheCard = page =>
   page
-    .waitForFunction(() => window.__t.log.some(entry => entry.name === 'spil:hjem'), null, {
+    .waitForFunction(() => window.__t.log.some(entry => entry.name === 'game:home'), null, {
       timeout: 4000,
     })
     .catch(() => {});

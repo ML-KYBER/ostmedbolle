@@ -1,7 +1,13 @@
 import { easeOut } from '../../../assets/js/core/easing.js';
+import { track } from '../../../assets/js/privacy/consent.js';
+import { query, reducedMotion, rootElement } from '../core/page.js';
+import { formatPlaceCount } from '../core/words.js';
 import { map, setCreditsOpen, startCreditsTimer } from '../map/map.js';
 import { closePanel, keyboardUsed, setAddress } from '../core/panel.js';
 import { activePlace, showPlace } from '../places/places.js';
+import { lightUnvisited, onUnvisitedChange } from '../places/unvisited.js';
+import { keepDaylight } from '../core/theme.js';
+import { actions, state } from '../core/state.js';
 import { doorOf, loadSkylines, sunRuns, sunnySlugs } from './door-sun.js';
 import { hideSunLayers, markDoor, markSelected, markSunny, showSunLayers } from './sun-layers.js';
 import { CITY, addDays, dayOf, daylightOn, minutesInto, sunAt } from './sun.js';
@@ -15,13 +21,8 @@ import {
   moveAbove,
   zoomIn,
 } from './sun-map.js';
-import { lightUnvisited, onUnvisitedChange } from '../places/unvisited.js';
 import { describeDoorSun } from './sun-text.js';
 import { setSunClock, shownTime, sunClock } from './sun-clock.js';
-import { keepDaylight } from '../core/theme.js';
-import { actions, state } from '../core/state.js';
-import { formatPlaceCount, query, reducedMotion, rootElement } from '../core/helpers.js';
-import { track } from '../../../assets/js/privacy/consent.js';
 
 const NOON = 720;
 const LOW_SUN = 2.5;

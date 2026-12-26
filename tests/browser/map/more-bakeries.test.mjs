@@ -131,7 +131,7 @@ const pins = async (label, launch, options) => {
       await jumpTo(page, centre, zoom);
       const found = await page.evaluate(async () => {
         const { map } = await import('/kort/js/map/map.js');
-        const { steder } = await import('/kort/js/places/place-data.js');
+        const { steder } = await import('/assets/js/places/place-data.js');
         const inView = map.getBounds();
         const covered = [];
         for (const place of steder) {
@@ -208,9 +208,11 @@ const cards = async (label, launch, options) => {
     page = await open(browser, options);
   const bad = await page.evaluate(async () => {
     const [{ loadUnvisited, brandOf }, { openUnvisited }, { steder }] = await Promise.all(
-      ['places/unvisited', 'places/unvisited-card', 'places/place-data'].map(
-        name => import(`/kort/js/${name}.js`),
-      ),
+      [
+        '/kort/js/places/unvisited.js',
+        '/kort/js/places/unvisited-card.js',
+        '/assets/js/places/place-data.js',
+      ].map(address => import(address)),
     );
     const places = await loadUnvisited(),
       wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
@@ -446,7 +448,7 @@ const bmoOnly = async (label, launch, options) => {
     picks.map(({ place, unvisited }) => [place, unvisited]),
   );
   const loose = await page.evaluate(async () => {
-    const { steder } = await import('/kort/js/places/place-data.js');
+    const { steder } = await import('/assets/js/places/place-data.js');
     const { unvisited } = await import('/kort/js/places/unvisited.js');
     const names = [
       'quiz/quiz-data',
@@ -529,17 +531,20 @@ const rating = async (label, launch, options) => {
   await page.waitForTimeout(500);
   check(`${label}: the card has the own score`, /Din: 4,2/.test(await line()), await line());
   const refused = await page.evaluate(async () => {
-    const { browserId, submitWithProof, startChallenge } =
-      await import('/kort/js/community/api.js');
-    startChallenge();
+    const { submitWithProof, startChallenge } = await import('/assets/js/core/proof-of-work.js');
+    const { browserId } = await import('/kort/js/community/browser-id.js');
+    startChallenge('/api/bedom.php');
     await new Promise(resolve => setTimeout(resolve, 4600));
-    return submitWithProof({
-      action: 'bedom',
-      enhed: browserId(),
-      sted: 'findes-ikke',
-      k: { bolle: 5, ost: 4, smor: 3, kaffe: null, sodt: null },
-      pris: null,
-    }).then(
+    return submitWithProof(
+      {
+        action: 'bedom',
+        enhed: browserId(),
+        sted: 'findes-ikke',
+        k: { bolle: 5, ost: 4, smor: 3, kaffe: null, sodt: null },
+        pris: null,
+      },
+      '/api/bedom.php',
+    ).then(
       () => 'taken',
       error => error.code || 'refused',
     );
@@ -552,8 +557,9 @@ const rating = async (label, launch, options) => {
   await page.waitForSelector('form.bedom');
   await page.locator('#sted .tilbage').first().click();
   await page.evaluate(async slug => {
-    const { postJson, browserId } = await import('/kort/js/community/api.js');
-    await postJson({ action: 'slet', enhed: browserId(), sted: slug });
+    const { postJson } = await import('/assets/js/core/proof-of-work.js');
+    const { browserId } = await import('/kort/js/community/browser-id.js');
+    await postJson({ action: 'slet', enhed: browserId(), sted: slug }, '/api/bedom.php');
   }, slug);
   const after = await page.evaluate(
     slug =>

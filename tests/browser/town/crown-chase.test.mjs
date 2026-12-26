@@ -38,9 +38,9 @@ const prepare = ({ seed, dark }) => {
     if (!section) return;
     window.__seen = [];
     window.__starts = 0;
-    document.addEventListener('spil:start', () => window.__starts++);
+    document.addEventListener('game:start', () => window.__starts++);
     document.addEventListener('dialogue:open', () => window.__seen.push('dialogue'));
-    section.addEventListener('gade:skridt', e => (window.__p = e.detail.p));
+    section.addEventListener('street:step', e => (window.__p = e.detail.at));
   });
   if (sessionStorage.getItem('__seeded')) return;
   sessionStorage.setItem('__seeded', '1');
@@ -553,7 +553,7 @@ const failures = async (browser, options, tag) => {
       index,
     );
     await page.evaluate(() => {
-      for (let n = 0; n < 3; n++) document.dispatchEvent(new CustomEvent('kiosk:tyveri'));
+      for (let n = 0; n < 3; n++) document.dispatchEvent(new CustomEvent('kiosk:theft'));
     });
     await chasing(page);
     await rate(page, FAST);

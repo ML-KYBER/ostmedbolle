@@ -6,24 +6,24 @@ export function watchCave({ signal, still, voice, siren, caught, gaveUp }) {
   let left = false;
   const mine = event => event.detail?.id === 'flugt';
   const listen = (name, handle) => document.addEventListener(name, handle, { signal });
-  listen('spil:start', event => {
+  listen('game:start', event => {
     if (inside || left || !mine(event)) return;
     inside = true;
     setPolice(true, still);
     siren();
     voice.textContent = 'Politiet følger efter dig ind i hulen.';
   });
-  listen('spil:slut', event => {
+  listen('game:over', event => {
     if (!inside || !mine(event)) return;
     inside = false;
     event.detail.hold?.(caught());
   });
-  listen('spil:forlad', event => {
+  listen('game:leave', event => {
     if (!inside || !mine(event) || event.detail.mode !== 'play') return;
     inside = false;
     left = true;
   });
-  listen('ost:hjem', () => {
+  listen('cheese:home', () => {
     if (!left) return;
     left = false;
     setPolice(false);

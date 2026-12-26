@@ -1,10 +1,10 @@
+import { steder } from '../../../assets/js/places/place-data.js';
 import { map } from '../map/map.js';
-import { steder } from '../places/place-data.js';
 import { EMPTY_COLLECTION } from '../map/style.js';
+import { reducedMotion } from '../core/page.js';
+import { state } from '../core/state.js';
 import { SHADE_ZOOM, createShadeLayer } from './shade-layer.js';
 import { doorOf } from './door-sun.js';
-import { state } from '../core/state.js';
-import { reducedMotion } from '../core/helpers.js';
 
 const FADE = 500;
 const ABOVE = 'rute-kant';

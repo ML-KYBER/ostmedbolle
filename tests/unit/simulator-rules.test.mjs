@@ -1,13 +1,7 @@
+import { roundTo } from '../../site/assets/js/core/numbers.js';
 import { closestPlaces, shareText } from '../../site/bag/bake/compare.js';
 import { DEFAULTS } from '../../site/bag/bake/options.js';
-import {
-  browning,
-  browningBand,
-  normalize,
-  round1,
-  score,
-  verdict,
-} from '../../site/bag/bake/rules.js';
+import { browning, browningBand, normalize, score, verdict } from '../../site/bag/bake/rules.js';
 import { decodeSeed, encodeSeed, hasSeed } from '../../site/bag/bake/seed.js';
 import { steder } from '../../site/kort/steder.js';
 import { createSuite } from '../support/suite.mjs';
@@ -111,7 +105,7 @@ for (let i = 0; i < 4000; i++) {
   });
   for (const key of ['bolle', 'smor', 'ost', 'total']) {
     if (s[key] < 1 || s[key] > 6) inRange = false;
-    if (round1(s[key]) !== s[key]) oneDecimal = false;
+    if (roundTo(s[key], 1) !== s[key]) oneDecimal = false;
   }
 }
 check('every score stays 1 to 6', inRange);
@@ -120,11 +114,12 @@ check('every score has one decimal', oneDecimal);
 const fixture = score(
   make({ dough: 2, proof: 7, temp: 215, minutes: 14, cut: 2, butter: 3, cheese: 1, thickness: 6 }),
 );
-const total = round1(
+const total = roundTo(
   (fixture.ost * 2 + fixture.bolle * 3 + fixture.smor) / 6 -
     (Math.max(fixture.bolle, fixture.smor, fixture.ost) -
       Math.min(fixture.bolle, fixture.smor, fixture.ost)) /
       12,
+  1,
 );
 check(
   'total follows the BMO formula',

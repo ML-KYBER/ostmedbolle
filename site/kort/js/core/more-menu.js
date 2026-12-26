@@ -1,5 +1,9 @@
 import { storage } from '../../../assets/js/core/storage.js';
+import { make } from '../../../assets/js/core/elements.js';
 import { fetchVoteData, resetVote, timeLeft, vote } from '../community/vote-data.js';
+import { hasMap } from './page.js';
+import { FORWARD_ICON, createBunImage, createButton, createIcon } from './parts.js';
+import { monthName } from './words.js';
 import {
   deselectPlace,
   openSheet,
@@ -13,15 +17,6 @@ import {
   updateToolbarButtons,
 } from './panel.js';
 import { actions, state } from './state.js';
-import {
-  FORWARD_ICON,
-  createBunImage,
-  createButton,
-  createElement,
-  createIcon,
-  hasMap,
-  monthName,
-} from './helpers.js';
 
 const TITLE = 'Udforsk BMO';
 
@@ -155,27 +150,27 @@ let voteSubtitle = null;
 
 const createEntry = ({ className, bun, title, subtitle, href, open }) => {
   const classes = `quiz-ind ${className}`;
-  const entry = href ? createElement('a', classes) : createButton(classes);
+  const entry = href ? make('a', classes) : createButton(classes);
   if (href) Object.assign(entry, { href, target: '_top' });
   else entry.addEventListener('click', e => open(e.detail === 0));
-  const text = createElement('span', 'nv');
-  text.append(createElement('b', null, title), createElement('small', null, subtitle));
+  const text = make('span', 'nv');
+  text.append(make('b', null, title), make('small', null, subtitle));
   entry.append(createBunImage(bun, 44, 31), text, createIcon(FORWARD_ICON));
   return entry;
 };
 
 const createGroup = (label, items) => {
-  const entries = createElement('div', 'mere-kort');
+  const entries = make('div', 'mere-kort');
   entries.append(...items.map(createEntry));
-  return [createElement('h3', 'mere-gruppe', label), entries];
+  return [make('h3', 'mere-gruppe', label), entries];
 };
 
 const buildMenu = () => {
-  heading = createElement('h2', null, TITLE);
+  heading = make('h2', null, TITLE);
   heading.tabIndex = -1;
-  const top = createElement('div', 'q-top');
+  const top = make('div', 'q-top');
   top.append(heading);
-  section = createElement('section', 'mere-menu');
+  section = make('section', 'mere-menu');
   section.append(top, ...createGroup('På kortet', FEATURES), ...createGroup('Sider', PAGES));
   const voteEntry = section.querySelector('.stem-ind');
   for (const type of ['pointerenter', 'pointerdown', 'focus'])

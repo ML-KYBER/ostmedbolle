@@ -5,7 +5,7 @@ import { createMapLink, createScoreList } from './score-list.js';
 let loaded = null;
 
 export const loadPlaces = () => {
-  loaded ??= import('../kort/js/places/place-data.js').then(module => module.steder);
+  loaded ??= import('../assets/js/places/place-data.js').then(module => module.steder);
   return loaded;
 };
 

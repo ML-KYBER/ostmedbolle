@@ -1,5 +1,4 @@
-import { compareDates } from '../boersen/market.js';
-import { mean, median } from '../assets/js/core/numbers.js';
+import { inOrder, mean, median, roundTo } from '../assets/js/core/numbers.js';
 import { joinWithAnd, oneDecimal, priceText } from '../assets/js/core/text.js';
 
 const MIN_PLACES = 3;
@@ -7,10 +6,8 @@ const GOOD_SCORE = 4;
 const DISCIPLINES = ['score', 'price', 'count'];
 export const TIERS = ['guld', 'sølv', 'bronze'];
 
-const round1 = value => Math.round(value * 10) / 10;
-
 const byScoreThenRecent = (a, b) =>
-  b.score - a.score || compareDates(b.dato, a.dato) || a.navn.localeCompare(b.navn, 'da');
+  b.score - a.score || inOrder(b.dato, a.dato) || a.navn.localeCompare(b.navn, 'da');
 
 export const rankedPlaces = places =>
   places.filter(place => place.score != null).sort(byScoreThenRecent);
@@ -34,7 +31,7 @@ export function summarise(group) {
     places,
     count: places.length,
     visits: places.reduce((sum, place) => sum + place.visits, 0),
-    score: scored.length ? round1(mean(scored.map(place => place.score))) : null,
+    score: scored.length ? roundTo(mean(scored.map(place => place.score)), 1) : null,
     price: priced.length ? median(priced.map(place => place.pris)) : null,
     best: rankedPlaces(places)[0] ?? null,
     cheapestGood,

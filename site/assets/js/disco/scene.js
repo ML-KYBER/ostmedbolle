@@ -2,6 +2,7 @@ import { disco, state } from '../front/state.js';
 import { reducedMotion } from '../front/config.js';
 import { addStylesheet, makeHtml } from '../core/elements.js';
 import { clamp } from '../core/numbers.js';
+import { smoother } from '../core/easing.js';
 import { DISCO_SECONDS } from './settings.js';
 import { createLights } from './lights.js';
 import { createFloor } from './floor.js';
@@ -10,15 +11,12 @@ import { createConfetti } from './confetti.js';
 import { createDancers } from './dancers.js';
 import { createShades } from './shades.js';
 
-const smooth = value => {
-  const t = clamp(value, 0, 1);
-  return t * t * t * (t * (t * 6 - 15) + 10);
-};
+const soft = value => smoother(clamp(value));
 
 const span = (start, rise, end, fall) =>
   reducedMotion
-    ? smooth(disco.t / 1.2) * smooth((DISCO_SECONDS - disco.t) / 1.2)
-    : smooth((disco.t - start) / rise) * smooth((end - disco.t) / fall);
+    ? soft(disco.t / 1.2) * soft((DISCO_SECONDS - disco.t) / 1.2)
+    : soft((disco.t - start) / rise) * soft((end - disco.t) / fall);
 
 export async function prepareScene() {
   await addStylesheet('assets/css/disco.css');
@@ -105,10 +103,10 @@ function createScene() {
   };
 
   const onStep = event => {
-    view.scroll = event.detail.sx;
+    view.scroll = event.detail.scroll;
     if (dancers) dancers.follow();
   };
-  section.addEventListener('gade:skridt', onStep);
+  section.addEventListener('street:step', onStep);
   fit();
 
   return {
@@ -139,7 +137,7 @@ function createScene() {
       if (!reducedMotion && !ending && beatIndex && beatIndex % 4 === 0) confetti.burst();
     },
     remove() {
-      section.removeEventListener('gade:skridt', onStep);
+      section.removeEventListener('street:step', onStep);
       if (dancers) dancers.remove();
       shades.remove();
       for (const el of layers) el.remove();

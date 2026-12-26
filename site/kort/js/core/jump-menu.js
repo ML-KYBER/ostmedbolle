@@ -1,19 +1,28 @@
-import { steder } from '../places/place-data.js';
+import { steder } from '../../../assets/js/places/place-data.js';
+import {
+  ABROAD,
+  DISTRICTS,
+  REST_OF_COPENHAGEN,
+  areaOf,
+} from '../../../assets/js/places/geography.js';
+import { make } from '../../../assets/js/core/elements.js';
 import { clearPadding, fitPadding, map, showUserMarker } from '../map/map.js';
-import { COPENHAGEN_BOUNDS, DISTRICTS, areaOf, boundsOf } from '../places/places.js';
-import { createPopupMenu } from './popup-menu.js';
+import { COPENHAGEN_BOUNDS, boundsOf } from '../places/places.js';
 import { createUnvisitedSwitch } from '../places/unvisited-switch.js';
+import { query, reducedMotion } from './page.js';
+import { createButton } from './parts.js';
+import { formatPlaceCount } from './words.js';
+import { createPopupMenu } from './popup-menu.js';
 import { actions } from './state.js';
-import { createButton, createElement, formatPlaceCount, query, reducedMotion } from './helpers.js';
 
 const SWITCH_PAUSE = 260;
 
 const button = query('#verden');
-const menu = createElement('div', 'hop');
+const menu = make('div', 'hop');
 let popup = null;
 
-const inCopenhagen = place => [...DISTRICTS, 'Resten af KBH'].includes(areaOf(place));
-const inDenmark = place => areaOf(place) !== 'Udlandet';
+const inCopenhagen = place => [...DISTRICTS, REST_OF_COPENHAGEN].includes(areaOf(place));
+const inDenmark = place => areaOf(place) !== ABROAD;
 const inAarhus = place => areaOf(place) === 'Aarhus';
 
 const DESTINATIONS = [
@@ -25,8 +34,8 @@ const DESTINATIONS = [
 
 const createChoice = (name, note) => {
   const choice = createButton('hop-valg');
-  const text = createElement('small', null, note);
-  choice.append(createElement('b', null, name), text);
+  const text = make('small', null, note);
+  choice.append(make('b', null, name), text);
   menu.append(choice);
   return { choice, text };
 };
@@ -83,9 +92,9 @@ const addUnvisitedSwitch = () => {
 export const setupJumpMenu = () => {
   menu.id = 'hop';
   menu.setAttribute('aria-label', 'Kortet');
-  menu.append(createElement('p', 'hop-titel', 'Vis på kortet'));
+  menu.append(make('p', 'hop-titel', 'Vis på kortet'));
   addUnvisitedSwitch();
-  menu.append(createElement('p', 'hop-titel', 'Hop til'));
+  menu.append(make('p', 'hop-titel', 'Hop til'));
   addNearMe();
   for (const [name, places, bounds] of DESTINATIONS) {
     const { choice } = createChoice(name, formatPlaceCount(places.length));

@@ -178,8 +178,8 @@ export function setupRoofs({ section, calm }) {
     roofs.play(active);
   };
   const onStep = event => {
-    pace.step(event.detail.p);
-    const house = houseAt(event.detail.index);
+    pace.step(event.detail.at);
+    const house = houseAt(event.detail.stop);
     if (house === target) return;
     target = house;
     if (active !== house) leave();
@@ -190,7 +190,7 @@ export function setupRoofs({ section, calm }) {
   const doze = watchClass(section, roofs.doze);
   const lamps = stillLamps(section);
   const movers = watchMovers(section.querySelector('.gade-strip') || list, roofs.passBy);
-  section.addEventListener('gade:skridt', onStep);
+  section.addEventListener('street:step', onStep);
   timer = setTimeout(sync, SETTLE_MS);
 
   return {
@@ -200,7 +200,7 @@ export function setupRoofs({ section, calm }) {
       doze.disconnect();
       movers.dispose();
       lamps.dispose();
-      section.removeEventListener('gade:skridt', onStep);
+      section.removeEventListener('street:step', onStep);
       roofs.dispose();
     },
   };

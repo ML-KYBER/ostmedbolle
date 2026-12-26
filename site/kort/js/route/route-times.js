@@ -1,4 +1,4 @@
-import { copenhagenNow } from '../places/places.js';
+import { copenhagenNow } from '../../../assets/js/places/opening-hours.js';
 
 const DAY = 1440;
 const EARLY = 8 * 60;

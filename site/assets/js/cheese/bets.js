@@ -95,13 +95,13 @@ export function setupBets() {
     },
     true,
   );
-  document.addEventListener('spil:start', event => {
+  document.addEventListener('game:start', event => {
     resultLine.hidden = true;
     begin(event.detail.id);
     cave = event.detail.id === 'flugt' ? { from: cheeseBank(), over: false } : null;
     showLines();
   });
-  document.addEventListener('spil:slut', event => {
+  document.addEventListener('game:over', event => {
     const { id, score } = event.detail;
     if (id === 'flugt' && cave) {
       cave.over = true;
@@ -111,10 +111,10 @@ export function setupBets() {
     settle(id, score);
     rememberScore(id, score);
   });
-  document.addEventListener('ost:skift', () => {
+  document.addEventListener('cheese:change', () => {
     if (cave && cave.over) showCave();
   });
-  document.addEventListener('spil:forlad', () => {
+  document.addEventListener('game:leave', () => {
     bet = null;
     cave = null;
     resultLine.hidden = true;

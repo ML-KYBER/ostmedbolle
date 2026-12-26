@@ -1,5 +1,6 @@
+import { stationer } from '../../../assets/js/places/place-data.js';
 import { lag as baseLayers } from '../../stil.js';
-import { punkter, stationer } from '../places/place-data.js';
+import { placePoints } from './points.js';
 
 export const EMPTY_COLLECTION = { type: 'FeatureCollection', features: [] };
 
@@ -255,7 +256,7 @@ export const buildMapStyle = theme => ({
     detalje: tileSource('detalje', 11, 14),
     steder: {
       type: 'geojson',
-      data: punkter,
+      data: placePoints,
       cluster: true,
       clusterRadius: 42,
       clusterMaxZoom: 13,

@@ -101,7 +101,7 @@ const createFigureControls = ({ figure, look, refresh }) => {
 
 const watchPage = ({ figure, dress, redraw, kick }) => {
   let resizeTimer = 0;
-  document.addEventListener('hat:skift', dress);
+  document.addEventListener('hat:change', dress);
   addEventListener('storage', dress);
   addEventListener('resize', () => {
     clearTimeout(resizeTimer);

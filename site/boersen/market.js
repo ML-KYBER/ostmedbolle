@@ -1,23 +1,8 @@
-import { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters } from '../kort/js/places/geography.js';
-import { mean, median } from '../assets/js/core/numbers.js';
+import { ABROAD, REST_OF_DENMARK, regionOf, sectorOf } from '../assets/js/places/geography.js';
+import { inOrder, mean, median, roundTo } from '../assets/js/core/numbers.js';
 
-const COPENHAGEN_RADIUS = 15000;
-export const REST_OF_DENMARK = 'Resten af Danmark';
-export const ABROAD = 'Udlandet';
 const REGION_FOR_SECTOR = { [REST_OF_DENMARK]: 'dk', [ABROAD]: 'verden' };
 const LETTER_FOLDS = { Æ: 'AE', Ø: 'O', Å: 'A', É: 'E', È: 'E', Ê: 'E', Ü: 'U', Ö: 'O', Ä: 'A' };
-
-const regionOf = place => {
-  if (DISTRICTS.includes(place.by)) return 'kbh';
-  if (distanceInMeters(place, COPENHAGEN_CENTRE) < COPENHAGEN_RADIUS) return 'kbh';
-  const inDenmark = place.lat > 54.5 && place.lat < 57.8 && place.lon > 8 && place.lon < 15.2;
-  return inDenmark ? 'dk' : 'verden';
-};
-
-const round = (value, decimals) => {
-  const factor = 10 ** decimals;
-  return Math.round(value * factor) / factor;
-};
 
 const lettersOf = text =>
   [...text.toUpperCase()]
@@ -60,16 +45,11 @@ const assignSymbols = places => {
   return symbols;
 };
 
-export const compareDates = (a, b) => {
-  if (a < b) return -1;
-  return a > b ? 1 : 0;
-};
-
 const toTicker = (place, symbol) => {
   const series = place.besog
     .filter(visit => visit.pris != null && visit.bmo != null)
     .map(({ dato, pris, bmo }) => ({ dato, pris, bmo }))
-    .sort((a, b) => compareDates(a.dato, b.dato));
+    .sort((a, b) => inOrder(a.dato, b.dato));
   if (!series.length) return null;
   const latest = series.at(-1);
   const previous = series.at(-2);
@@ -80,12 +60,13 @@ const toTicker = (place, symbol) => {
     by: place.by,
     symbol,
     region: regionOf(place),
+    sector: sectorOf(place),
     kurs: latest.bmo,
     pris: latest.pris,
     prisKit: full.prisKit ?? null,
-    valueRatio: round(latest.pris / latest.bmo, 1),
-    change: previous ? round(latest.bmo - previous.bmo, 1) : null,
-    changePris: previous ? round(latest.pris - previous.pris, 1) : null,
+    valueRatio: roundTo(latest.pris / latest.bmo, 1),
+    change: previous ? roundTo(latest.bmo - previous.bmo, 1) : null,
+    changePris: previous ? roundTo(latest.pris - previous.pris, 1) : null,
     visits: series.length,
     latest: {
       dato: latest.dato,
@@ -98,17 +79,11 @@ const toTicker = (place, symbol) => {
   };
 };
 
-export const sectorOf = ticker => {
-  if (ticker.region === 'kbh') return ticker.by;
-  return ticker.region === 'dk' ? REST_OF_DENMARK : ABROAD;
-};
-
 const buildSectors = tickers => {
   const groups = new Map();
   for (const ticker of tickers) {
-    const key = sectorOf(ticker);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(ticker);
+    if (!groups.has(ticker.sector)) groups.set(ticker.sector, []);
+    groups.get(ticker.sector).push(ticker);
   }
   return [...groups]
     .map(([by, members]) => {
@@ -118,8 +93,8 @@ const buildSectors = tickers => {
         region: REGION_FOR_SECTOR[by] ?? 'kbh',
         count: members.length,
         medianPris: median(members.map(ticker => ticker.pris)),
-        meanKurs: round(mean(members.map(ticker => ticker.kurs)), 2),
-        change: changes.length ? round(mean(changes), 2) : null,
+        meanKurs: roundTo(mean(members.map(ticker => ticker.kurs)), 2),
+        change: changes.length ? roundTo(mean(changes), 2) : null,
       };
     })
     .sort((a, b) => b.count - a.count);
@@ -146,7 +121,7 @@ const buildIndex = (visits, now) => {
     if (members.length)
       carried = {
         medianPris: median(members.map(visit => visit.pris)),
-        meanKurs: round(mean(members.map(visit => visit.bmo)), 2),
+        meanKurs: roundTo(mean(members.map(visit => visit.bmo)), 2),
       };
     periods.push({ period, ...carried, count: members.length });
     if (period >= last) break;
@@ -184,7 +159,7 @@ export function buildMarket(steder, now = new Date()) {
     stats: {
       count: tickers.length,
       medianPris: median(tickers.map(ticker => ticker.pris)),
-      meanKurs: round(mean(tickers.map(ticker => ticker.kurs)), 2),
+      meanKurs: roundTo(mean(tickers.map(ticker => ticker.kurs)), 2),
       first: dates[0],
       last: dates.at(-1),
     },

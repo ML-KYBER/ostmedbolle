@@ -1,5 +1,22 @@
+import { make } from '../../../assets/js/core/elements.js';
+import { shareOrCopy } from '../../../assets/js/core/share.js';
+import { ABROAD, areaOf } from '../../../assets/js/places/geography.js';
+import { openingStatus, openingStatusText } from '../../../assets/js/places/opening-hours.js';
 import { joinWithAnd, longDate, oneDecimal, withComma } from '../../../assets/js/core/text.js';
-import { steder, stationer } from './place-data.js';
+import { steder, stationer } from '../../../assets/js/places/place-data.js';
+import {
+  SHARE_ICON,
+  TRAIN_ICON,
+  createBunImage,
+  createButton,
+  createExternalLink,
+  createIcon,
+  directionsUrl,
+  flashCopied,
+  fullSetScoreParts,
+} from '../core/parts.js';
+import { formatDistance, formatPrice, formatVoteCount, monthName } from '../core/words.js';
+import { narrowScreen, reducedMotion } from '../core/page.js';
 import { highlightPlace } from '../map/map.js';
 import {
   createBackButton,
@@ -15,39 +32,20 @@ import {
 import { RATING_CATEGORIES, ratingButton, showCommunityScore } from '../community/ratings.js';
 import { resetVote } from '../community/vote-data.js';
 import { quiz } from '../quiz/quiz-data.js';
-import { areaOf, openingHoursDetails, openingStatus, openingStatusText } from './places.js';
-import { selectUnvisited } from './unvisited.js';
 import { actions, state } from '../core/state.js';
 import { routeToggle } from '../route/route.js';
-import { priceCheck } from './price-check.js';
 import { createSunLine, forgetSunLines } from '../sun/sun-line.js';
-import {
-  SHARE_ICON,
-  TRAIN_ICON,
-  createBunImage,
-  createButton,
-  createElement,
-  createExternalLink,
-  createIcon,
-  directionsUrl,
-  flashCopied,
-  formatDistance,
-  formatPrice,
-  formatVoteCount,
-  fullSetScoreParts,
-  monthName,
-  narrowScreen,
-  reducedMotion,
-  shareOrCopy,
-} from '../core/helpers.js';
+import { openingHoursDetails } from './opening-details.js';
+import { selectUnvisited } from './unvisited.js';
+import { priceCheck } from './price-check.js';
 
 const STATION_TYPES = { M: 'metro', S: 'S-tog', L: 'letbane', T: 'tog' };
 
 const stationSign = types => {
-  const sign = createElement('span', 'skilt');
+  const sign = make('span', 'skilt');
   sign.setAttribute('aria-hidden', 'true');
   for (const type of types) {
-    const badge = createElement('i', null, type === 'T' ? null : type);
+    const badge = make('i', null, type === 'T' ? null : type);
     if (type === 'T') badge.append(createIcon(TRAIN_ICON));
     sign.append(badge);
   }
@@ -56,9 +54,9 @@ const stationSign = types => {
 
 export const stationLine = (station, metres) => {
   const typeNames = joinWithAnd([...station.typer].map(type => STATION_TYPES[type]));
-  const line = createElement('p', 'st');
+  const line = make('p', 'st');
   line.append(
-    createElement('span', 'sr', `Nærmeste station, ${typeNames}: `),
+    make('span', 'sr', `Nærmeste station, ${typeNames}: `),
     stationSign(station.typer),
     `${station.navn}, ${formatDistance(metres)}`,
   );
@@ -67,7 +65,7 @@ export const stationLine = (station, metres) => {
 
 const peoplesChoiceLine = place => {
   const [round, votes] = place.folket;
-  return createElement(
+  return make(
     'p',
     'folket-linje',
     `Folket valgte den i ${monthName(round)} ${round.slice(0, 4)} med ${formatVoteCount(votes)}`,
@@ -75,10 +73,10 @@ const peoplesChoiceLine = place => {
 };
 
 const scoreDots = score => {
-  const dots = createElement('span', 'prikker');
+  const dots = make('span', 'prikker');
   const count = Math.max(6, Math.ceil(score));
   for (let i = 1; i <= count; i++) {
-    const dot = createElement('i');
+    const dot = make('i');
     if (score >= i) dot.className = i > 6 ? 'fuld ekstra' : 'fuld';
     else if (score > i - 1) dot.className = 'halv';
     dots.append(dot);
@@ -87,7 +85,7 @@ const scoreDots = score => {
 };
 
 const priceLine = (tag, className, price, onCheck) => {
-  const line = createElement(tag, className, `Bolle med ost: ${formatPrice(price)}`);
+  const line = make(tag, className, `Bolle med ost: ${formatPrice(price)}`);
   if (!onCheck) return line;
   const button = createButton('tjek-pris', 'Tjek prisen');
   button.addEventListener('click', onCheck);
@@ -110,12 +108,12 @@ const showPriceCheck = check => {
 const visitDate = date => longDate(date).replace(/ /g, '\u00a0');
 
 const visitScore = visit => {
-  const row = createElement('div', 'score');
-  const label = createElement('span');
-  label.append(createElement('strong', null, 'BMO-score'), createElement('small', null, 'ud af 6'));
-  row.append(createElement('b', null, visit.bmo != null ? oneDecimal(visit.bmo) : '?'), label);
+  const row = make('div', 'score');
+  const label = make('span');
+  label.append(make('strong', null, 'BMO-score'), make('small', null, 'ud af 6'));
+  row.append(make('b', null, visit.bmo != null ? oneDecimal(visit.bmo) : '?'), label);
   if (visit.kit != null) {
-    const fullSet = createElement('span', 'kit');
+    const fullSet = make('span', 'kit');
     fullSet.append(...fullSetScoreParts(visit.kit));
     row.append(fullSet);
   }
@@ -123,27 +121,24 @@ const visitScore = visit => {
 };
 
 const visitGrades = visit => {
-  const grades = createElement('dl', 'karakterer');
+  const grades = make('dl', 'karakterer');
   for (const [category, name] of RATING_CATEGORIES) {
     if (visit[category] == null) continue;
-    const row = createElement('div');
-    const value = createElement('dd');
-    value.append(
-      scoreDots(visit[category]),
-      createElement('span', 'v', withComma(visit[category])),
-    );
-    row.append(createElement('dt', null, name), value);
+    const row = make('div');
+    const value = make('dd');
+    value.append(scoreDots(visit[category]), make('span', 'v', withComma(visit[category])));
+    row.append(make('dt', null, name), value);
     grades.append(row);
   }
   return grades;
 };
 
 const visitFacts = visit => {
-  const facts = createElement('ul', 'fakta');
+  const facts = make('ul', 'fakta');
   if (visit.pris != null) facts.append(priceLine('li', null, visit.pris, null));
   if (visit.prisKit != null)
-    facts.append(createElement('li', null, `Med kaffe og sødt: ${formatPrice(visit.prisKit)}`));
-  if (visit.ostetype) facts.append(createElement('li', null, `Osten: ${visit.ostetype}`));
+    facts.append(make('li', null, `Med kaffe og sødt: ${formatPrice(visit.prisKit)}`));
+  if (visit.ostetype) facts.append(make('li', null, `Osten: ${visit.ostetype}`));
   return facts;
 };
 
@@ -153,12 +148,12 @@ const reviewText = (visit, latest, check) => {
 };
 
 const visitSection = (visit, latest, check) => {
-  const section = createElement('section', latest ? 'besog' : 'besog tidl');
-  if (!latest) section.append(createElement('h3', null, `Også besøgt ${visitDate(visit.dato)}`));
+  const section = make('section', latest ? 'besog' : 'besog tidl');
+  if (!latest) section.append(make('h3', null, `Også besøgt ${visitDate(visit.dato)}`));
   section.append(visitScore(visit), visitGrades(visit));
   const facts = visitFacts(visit);
   if (facts.children.length) section.append(facts);
-  const buttons = createElement('div', 'ig-raekke');
+  const buttons = make('div', 'ig-raekke');
   if (visit.link)
     buttons.append(createExternalLink('ig', reviewText(visit, latest, check), visit.link));
   if (check) buttons.append(check.button);
@@ -171,7 +166,7 @@ const sharePlace = async (place, button) => {
   const score = place.besog?.[0].bmo;
   const url = `${location.origin}/kort/#${place.slug}`;
   const text = `${place.navn}, ${place.by}: ${score != null ? `BMO-score ${oneDecimal(score)} på Bollekortet` : 'på Bollekortet'}`;
-  if (await shareOrCopy({ title: place.navn, text, url }, url)) flashCopied(button);
+  if ((await shareOrCopy({ title: place.navn, text, url }, url)) === 'copied') flashCopied(button);
 };
 
 export const shareButton = (place, withText) => {
@@ -184,12 +179,12 @@ export const shareButton = (place, withText) => {
 };
 
 const fullHeader = (place, sunLine) => {
-  const header = createElement('header');
-  const details = createElement('div');
-  if (place.lukket) details.append(createElement('span', 'lukket-skilt', 'Lukket'));
+  const header = make('header');
+  const details = make('div');
+  if (place.lukket) details.append(make('span', 'lukket-skilt', 'Lukket'));
   details.append(
-    createElement('h2', null, place.navn),
-    createElement('p', 'sub', `${place.by}, besøgt ${visitDate(place.besog[0].dato)}`),
+    make('h2', null, place.navn),
+    make('p', 'sub', `${place.by}, besøgt ${visitDate(place.besog[0].dato)}`),
   );
   if (place.st) details.append(stationLine(stationer[place.st[0]], place.st[1]));
   if (place.folket) details.append(peoplesChoiceLine(place));
@@ -201,26 +196,26 @@ const fullHeader = (place, sunLine) => {
 
 const compactCard = (place, index, route, check) => {
   const latestVisit = place.besog[0];
-  const card = createElement('div', 'kort');
-  const top = createElement('div', 'kort-top');
-  const score = createElement('b', 'kort-score');
+  const card = make('div', 'kort');
+  const top = make('div', 'kort-top');
+  const score = make('b', 'kort-score');
   score.append(
-    createElement('span', 'sr', 'BMO-score '),
+    make('span', 'sr', 'BMO-score '),
     latestVisit.bmo != null ? oneDecimal(latestVisit.bmo) : '?',
   );
-  const details = createElement('div');
-  if (place.lukket) details.append(createElement('span', 'lukket-skilt', 'Lukket'));
-  details.append(createElement('h2', null, place.navn), createElement('p', 'sub', place.by));
+  const details = make('div');
+  if (place.lukket) details.append(make('span', 'lukket-skilt', 'Lukket'));
+  details.append(make('h2', null, place.navn), make('p', 'sub', place.by));
   if (place.folket) details.append(peoplesChoiceLine(place));
-  details.append(createElement('p', 'kort-folk'));
+  details.append(make('p', 'kort-folk'));
   top.append(score, details);
   const toggle = routeToggle(index, true);
   if (toggle) top.append(toggle);
   top.append(shareButton(place, false));
-  const info = createElement('div', 'kort-info');
+  const info = make('div', 'kort-info');
   const status = openingStatus(place);
   if (status)
-    info.append(createElement('p', `aab ${status.open ? 'ja' : 'nej'}`, openingStatusText(status)));
+    info.append(make('p', `aab ${status.open ? 'ja' : 'nej'}`, openingStatusText(status)));
   const sunLine = createSunLine(place);
   if (sunLine) info.append(sunLine);
   if (place.st) info.append(stationLine(stationer[place.st[0]], place.st[1]));
@@ -231,13 +226,13 @@ const compactCard = (place, index, route, check) => {
       latestVisit.pris,
       check && (() => showPriceCheck(check)),
     );
-    const sign = createElement('span', 'skilt');
+    const sign = make('span', 'skilt');
     sign.setAttribute('aria-hidden', 'true');
-    sign.append(createElement('i', null, 'kr'));
+    sign.append(make('i', null, 'kr'));
     price.prepend(sign);
     info.append(price);
   }
-  const buttons = createElement('div', 'kort-knapper');
+  const buttons = make('div', 'kort-knapper');
   if (!place.lukket)
     buttons.append(ratingButton(place), createExternalLink('ig alt', 'Vis rute', route));
   else if (latestVisit.link)
@@ -252,7 +247,7 @@ const compactCard = (place, index, route, check) => {
 };
 
 const placeLinks = (place, index, route) => {
-  const links = createElement('div', 'handlinger');
+  const links = make('div', 'handlinger');
   for (const [text, href] of [
     ['Vis rute', route],
     ['Hjemmeside', place.web],
@@ -283,15 +278,15 @@ const backButton = (previousView, index) => {
 
 const buildSections = (place, index, previousView) => {
   const { pris } = place.besog[0];
-  const check = pris != null && areaOf(place) !== 'Udlandet' ? priceCheck(index, pris) : null;
+  const check = pris != null && areaOf(place) !== ABROAD ? priceCheck(index, pris) : null;
   forgetSunLines();
   const sections = [
     fullHeader(place, createSunLine(place)),
     ...place.besog.map((visit, i) => visitSection(visit, i === 0, i === 0 ? check : null)),
   ];
   const route = directionsUrl(place.lat, place.lon);
-  const community = createElement('div', 'folk');
-  community.append(createElement('p', 'folk-linje'));
+  const community = make('div', 'folk');
+  community.append(make('p', 'folk-linje'));
   if (!place.lukket) community.append(ratingButton(place));
   sections[1].append(community, placeLinks(place, index, route));
   sections.unshift(compactCard(place, index, route, check));

@@ -1,8 +1,8 @@
 import { bunSprites } from '../canvas/sprites.js';
-import { BUN_ASPECT, INK } from './config.js';
 import { setPaused } from '../games/session.js';
-import { root } from './dom.js';
 import { makeCanvas } from '../core/pictures.js';
+import { BUN_ASPECT, INK } from './config.js';
+import { root } from './dom.js';
 
 export const pageTitle = document.title;
 const favicon = document.querySelector('link[rel="icon"]');

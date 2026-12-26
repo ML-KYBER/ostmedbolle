@@ -96,19 +96,19 @@ export function setupPark({ section, busy, coarse }) {
     timer = setTimeout(settle, 1200);
   };
   const onStep = event => {
-    const here = event.detail.index === index;
+    const here = event.detail.stop === index;
     if (!here && pending) pending.close();
     clearTimeout(timer);
     if (want || (here && !storage.get(GREETED))) timer = setTimeout(settle, want ? 420 : WAIT_MS);
   };
   friend.addEventListener('click', onClick);
-  section.addEventListener('gade:skridt', onStep);
+  section.addEventListener('street:step', onStep);
 
   return {
     dispose() {
       clearTimeout(timer);
       friend.removeEventListener('click', onClick);
-      section.removeEventListener('gade:skridt', onStep);
+      section.removeEventListener('street:step', onStep);
       bubble.remove();
     },
   };

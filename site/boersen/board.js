@@ -6,10 +6,9 @@ import { sortTickers } from './board/sort.js';
 import { createTable, markSorted } from './board/table.js';
 import { DEFAULT_MIN_RATINGS } from './visitor-ratings.js';
 import { foldText } from './format.js';
-import { sectorOf } from './market.js';
 
 const matches = (ticker, { sector, query }) => {
-  if (sector && sectorOf(ticker) !== sector) return false;
+  if (sector && ticker.sector !== sector) return false;
   if (!query) return true;
   return foldText(`${ticker.navn} ${ticker.symbol} ${ticker.by}`).includes(query);
 };

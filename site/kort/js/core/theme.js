@@ -1,8 +1,9 @@
 import { storage } from '../../../assets/js/core/storage.js';
+import { make } from '../../../assets/js/core/elements.js';
 import { map } from '../map/map.js';
 import { themeLayers } from '../map/style.js';
+import { isDarkMode, query, reducedMotion, rootElement } from './page.js';
 import { actions } from './state.js';
-import { createElement, isDarkMode, query, reducedMotion, rootElement } from './helpers.js';
 
 const themeButton = query('#tema');
 let transitionRunning = false;
@@ -26,7 +27,7 @@ const applyTheme = night => {
 const crossfadeToTheme = async night => {
   if (!rootElement.classList.contains('klar')) return applyTheme(night);
   const mapCanvas = map.getCanvas();
-  const snapshot = createElement('canvas', 'foto');
+  const snapshot = make('canvas', 'foto');
   let captured = false;
   await new Promise(resolve => {
     const capture = () => {
@@ -68,7 +69,7 @@ const addStars = (sky, centre) => {
   stars
     .sort((a, b) => distanceToCentre(a) - distanceToCentre(b))
     .forEach(([x, y], i) => {
-      const star = createElement('i', 'star');
+      const star = make('i', 'star');
       star.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
       star.style.setProperty('--z', `${Math.round(6 + Math.random() * 12)}px`);
       star.style.animationDelay = `-${(Math.random() * 1.2).toFixed(2)}s`;
@@ -101,8 +102,8 @@ const addStars = (sky, centre) => {
 const playThemeTransition = async night => {
   transitionRunning = true;
   const homeLink = query('.hjem');
-  const sky = createElement('div', night ? 'sky' : 'sky am');
-  const glow = createElement('i', 'glow');
+  const sky = make('div', night ? 'sky' : 'sky am');
+  const glow = make('i', 'glow');
   const orb = query(night ? '#maane' : '#sol').content.firstElementChild.cloneNode(true);
   const startTime = performance.now();
   const waitUntil = ms =>

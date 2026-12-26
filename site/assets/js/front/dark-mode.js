@@ -1,9 +1,9 @@
+import { storage } from '../core/storage.js';
+import { clamp } from '../core/numbers.js';
 import { logo, logoImages, modeButton, root, themeMeta } from './dom.js';
 import { state } from './state.js';
 import { trustedHTML } from './trusted-types.js';
 import { reducedMotion } from './config.js';
-import { storage } from '../core/storage.js';
-import { clamp } from '../core/numbers.js';
 
 const logoFor = dark => `assets/bmo-logo${dark ? '-night.webp?v=2' : '.webp'}`;
 

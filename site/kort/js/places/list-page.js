@@ -1,14 +1,15 @@
+import { make } from '../../../assets/js/core/elements.js';
+import { query } from '../core/page.js';
 import { sheet } from '../core/panel.js';
-import { showSunny } from './place-list.js';
 import { prepareSunLines } from '../sun/sun-line.js';
-import { createUnvisitedSwitch } from './unvisited-switch.js';
 import { actions } from '../core/state.js';
-import { createElement, query } from '../core/helpers.js';
+import { showSunny } from './place-list.js';
+import { createUnvisitedSwitch } from './unvisited-switch.js';
 
 const createNote = () => {
-  const note = createElement('p', 'uden-kort-besked');
+  const note = make('p', 'uden-kort-besked');
   note.append(
-    createElement('b', null, 'Kortet kræver WebGL 2'),
+    make('b', null, 'Kortet kræver WebGL 2'),
     'Din browser kan ikke tegne det. Her står alle stederne i stedet.',
   );
   return note;

@@ -123,7 +123,7 @@ const signpost = async () => {
   await before.page.evaluate(() => {
     localStorage.setItem('bmo-flugt-rekord', '412');
     const detail = { id: 'flugt', score: 412, best: 412, record: true };
-    document.dispatchEvent(new CustomEvent('spil:slut', { detail }));
+    document.dispatchEvent(new CustomEvent('game:over', { detail }));
   });
   const line = await recordLine(before.page);
   check('Rekord 412 m after a run', line === 'Rekord 412 m', line);

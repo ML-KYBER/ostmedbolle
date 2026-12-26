@@ -3,17 +3,8 @@ import { fetchVoteData, loadCandidates, resetVote, vote } from '../community/vot
 import { PLACE_SLUGS, activePlace } from '../places/places.js';
 import { selectUnvisited } from '../places/unvisited.js';
 import { actions, state } from './state.js';
-import {
-  BACK_ICON,
-  createButton,
-  createIcon,
-  finePointer,
-  hasMap,
-  isEmbedded,
-  narrowScreen,
-  query,
-  reducedMotion,
-} from './helpers.js';
+import { finePointer, hasMap, isEmbedded, narrowScreen, query, reducedMotion } from './page.js';
+import { BACK_ICON, createButton, createIcon } from './parts.js';
 
 export const sheet = query('#sted');
 export const sheetContent = query('#sted .indhold');

@@ -1,21 +1,21 @@
+import { make } from '../../../assets/js/core/elements.js';
 import { easeOut } from '../../../assets/js/core/easing.js';
+import { steder } from '../../../assets/js/places/place-data.js';
 import { Map as MapLibreMap, Marker } from '../../lib/maplibre-gl.mjs';
-import { steder } from '../places/place-data.js';
-import { buildMapStyle } from './style.js';
-import { PIXEL_RATIO } from './canvas.js';
-import { createMarkerImage } from './images.js';
-import { COPENHAGEN_BOUNDS } from '../places/places.js';
-import { actions } from '../core/state.js';
-import { createStillMap } from './still-map.js';
 import {
-  createElement,
   hasMap,
   isDarkMode,
   narrowScreen,
   query,
   reducedMotion,
   rootElement,
-} from '../core/helpers.js';
+} from '../core/page.js';
+import { COPENHAGEN_BOUNDS } from '../places/places.js';
+import { actions } from '../core/state.js';
+import { buildMapStyle } from './style.js';
+import { PIXEL_RATIO } from './canvas.js';
+import { createMarkerImage } from './images.js';
+import { createStillMap } from './still-map.js';
 
 const credits = query('.kredit');
 const creditsToggle = query('.kredit .info');
@@ -83,7 +83,7 @@ export const clearPadding = () => {
 
 export const showUserMarker = ({ lat, lon }) => {
   if (!hasMap()) return;
-  userMarker ??= new Marker({ element: createElement('div', 'mig') });
+  userMarker ??= new Marker({ element: make('div', 'mig') });
   userMarker.setLngLat([lon, lat]).addTo(map);
 };
 

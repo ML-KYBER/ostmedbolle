@@ -1,5 +1,25 @@
+import { make, makeSvg } from '../../../assets/js/core/elements.js';
+import { shareOrCopy } from '../../../assets/js/core/share.js';
 import { storage } from '../../../assets/js/core/storage.js';
-import { steder } from '../places/place-data.js';
+import { steder } from '../../../assets/js/places/place-data.js';
+import {
+  ABROAD,
+  DISTRICTS,
+  REST_OF_COPENHAGEN,
+  areaOf,
+  distanceInMeters,
+} from '../../../assets/js/places/geography.js';
+import { track } from '../../../assets/js/privacy/consent.js';
+import {
+  BACK_ICON,
+  RESTART_ICON,
+  createButton,
+  createIcon,
+  createProgressBar,
+} from '../core/parts.js';
+import { hasMap, reducedMotion } from '../core/page.js';
+import { formatLongDistance } from '../core/words.js';
+import { launchConfetti } from '../core/confetti.js';
 import {
   deselectPlace,
   openSheet,
@@ -10,32 +30,16 @@ import {
   updateToolbarButtons,
 } from '../core/panel.js';
 import { resetVote } from '../community/vote-data.js';
-import { BUN_TYPES, QUESTIONS, bunTypeFor, quiz, reasonsFor, scorePlace } from './quiz-data.js';
-import { track } from '../../../assets/js/privacy/consent.js';
-import { drawQuizBun } from './quiz-drawing.js';
-import { DISTRICTS, areaOf, distanceInMeters } from '../places/places.js';
 import { actions, state } from '../core/state.js';
-import {
-  BACK_ICON,
-  RESTART_ICON,
-  createButton,
-  createElement,
-  createIcon,
-  createProgressBar,
-  createSvgElement,
-  formatLongDistance,
-  hasMap,
-  launchConfetti,
-  reducedMotion,
-  shareOrCopy,
-} from '../core/helpers.js';
+import { BUN_TYPES, QUESTIONS, bunTypeFor, quiz, reasonsFor, scorePlace } from './quiz-data.js';
+import { drawQuizBun } from './quiz-drawing.js';
 
 const BUTTON_TILTS = [-0.8, 0.6, -0.4, 0.9];
 
 const AREA_TESTS = {
-  kbh: place => DISTRICTS.includes(place.by) || areaOf(place) === 'Resten af KBH',
+  kbh: place => DISTRICTS.includes(place.by) || areaOf(place) === REST_OF_COPENHAGEN,
   aarhus: place => place.by === 'Aarhus',
-  dk: place => areaOf(place) !== 'Udlandet',
+  dk: place => areaOf(place) !== ABROAD,
   her: place => distanceInMeters(quiz.position, place) < 25000,
 };
 
@@ -51,11 +55,8 @@ const showQuizView = () => {
 };
 
 const quizHeader = stepText => {
-  const header = createElement('div', 'q-top');
-  header.append(
-    createElement('h2', null, 'Find din bolle'),
-    createElement('p', 'q-trin', stepText),
-  );
+  const header = make('div', 'q-top');
+  header.append(make('h2', null, 'Find din bolle'), make('p', 'q-trin', stepText));
   return header;
 };
 
@@ -70,8 +71,8 @@ const locateUser = () =>
 
 const renderQuestion = (changedKey, fromKeyboard) => {
   const question = QUESTIONS[quiz.step];
-  const section = createElement('section', 'quiz');
-  const answerButtons = createElement('div', 'q-svar');
+  const section = make('section', 'quiz');
+  const answerButtons = make('div', 'q-svar');
   question.answers.forEach(([value, label], i) => {
     if (value === 'her' && !navigator.geolocation) return;
     const button = createButton('q-knap', label);
@@ -83,7 +84,7 @@ const renderQuestion = (changedKey, fromKeyboard) => {
     quizHeader(`${quiz.step + 1} af ${QUESTIONS.length}`),
     createProgressBar(QUESTIONS.length, quiz.step),
     quiz.scene,
-    createElement('h3', 'q-spm', question.prompt),
+    make('h3', 'q-spm', question.prompt),
     answerButtons,
   );
   if (quiz.step) {
@@ -126,7 +127,7 @@ const findMatches = () => {
   const inArea = AREA_TESTS[quiz.answers.hvor];
   const openPlaces = steder
     .map((_, i) => i)
-    .filter(i => !steder[i].lukket && areaOf(steder[i]) !== 'Udlandet');
+    .filter(i => !steder[i].lukket && areaOf(steder[i]) !== ABROAD);
   let pool = openPlaces.filter(i => inArea(steder[i]));
   if (pool.length < 3) pool = openPlaces;
   quiz.topPicks = pool
@@ -134,11 +135,11 @@ const findMatches = () => {
     .filter(pick => pick.score != null)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
-  const section = createElement('section', 'quiz q-leder');
+  const section = make('section', 'quiz q-leder');
   section.append(
     quizHeader('Et øjeblik'),
     quiz.scene,
-    createElement('h3', 'q-spm', `Vi smager os igennem ${pool.length} boller`),
+    make('h3', 'q-spm', `Vi smager os igennem ${pool.length} boller`),
   );
   replaceSheetContent(() => sheetContent.replaceChildren(section));
   drawQuizBun('hvor');
@@ -165,7 +166,8 @@ const shareResultButton = (typeName, place) => {
   button.addEventListener('click', async () => {
     const text = `Jeg er ${typeName.toLocaleLowerCase('da')}, og min bolle med ost er ${place.navn}. Find din:`;
     const url = `${location.origin}/kort/#find-din-bolle`;
-    if (!(await shareOrCopy({ title: 'Find din bolle', text, url }, `${text} ${url}`))) return;
+    if ((await shareOrCopy({ title: 'Find din bolle', text, url }, `${text} ${url}`)) !== 'copied')
+      return;
     button.textContent = 'Kopieret';
     setTimeout(() => {
       button.textContent = 'Del';
@@ -175,8 +177,8 @@ const shareResultButton = (typeName, place) => {
 };
 
 const createBadge = match => {
-  const badge = createElement('b', 'q-maerke');
-  badge.append(createElement('span', null, `${match} %`), createElement('small', null, 'match'));
+  const badge = make('b', 'q-maerke');
+  badge.append(make('span', null, `${match} %`), make('small', null, 'match'));
   return badge;
 };
 
@@ -191,17 +193,17 @@ const popBadge = badge =>
   );
 
 const reasonList = place => {
-  const reasons = createElement('ul', 'fakta');
-  for (const reason of reasonsFor(place)) reasons.append(createElement('li', null, reason));
+  const reasons = make('ul', 'fakta');
+  for (const reason of reasonsFor(place)) reasons.append(make('li', null, reason));
   return reasons;
 };
 
 const bunTypeCard = (typeName, typeText) => {
-  const type = createElement('div', 'q-type');
+  const type = make('div', 'q-type');
   type.append(
-    createElement('small', null, 'Din bolletype'),
-    createElement('b', null, typeName),
-    createElement('p', null, typeText),
+    make('small', null, 'Din bolletype'),
+    make('b', null, typeName),
+    make('p', null, typeText),
   );
   return type;
 };
@@ -252,11 +254,11 @@ export const showQuizResult = (pickIndex, fromKeyboard) => {
   const place = steder[pick.index];
   const match = Math.max(41, Math.min(99, Math.round(36 + pick.score * 11)));
   const [typeName, typeText] = BUN_TYPES[bunTypeFor(quiz.answers)];
-  const section = createElement('section', 'quiz q-res');
-  const scene = createElement('div', 'q-res-scene');
+  const section = make('section', 'quiz q-res');
+  const scene = make('div', 'q-res-scene');
   const badge = createBadge(match);
-  const name = createElement('h2', 'q-navn', place.navn);
-  const buttons = createElement('div', 'tak-knapper');
+  const name = make('h2', 'q-navn', place.navn);
+  const buttons = make('div', 'tak-knapper');
   const showButton = createShowButton(pick.index);
   scene.append(quiz.scene, badge);
   buttons.append(showButton);
@@ -265,9 +267,9 @@ export const showQuizResult = (pickIndex, fromKeyboard) => {
   section.append(
     quizHeader(pickIndex ? `Bud ${pickIndex + 1} af ${quiz.topPicks.length}` : 'Resultat'),
     scene,
-    createElement('p', 'q-kicker', pickIndex ? 'Et andet godt bud' : 'Din bolle er'),
+    make('p', 'q-kicker', pickIndex ? 'Et andet godt bud' : 'Din bolle er'),
     name,
-    createElement('p', 'sub', placeLine(place)),
+    make('p', 'sub', placeLine(place)),
     reasonList(place),
     bunTypeCard(typeName, typeText),
     buttons,
@@ -288,7 +290,7 @@ export const startQuiz = fromKeyboard => {
   quiz.step = 0;
   quiz.position = null;
   if (!quiz.scene)
-    quiz.scene = createSvgElement('svg', {
+    quiz.scene = makeSvg('svg', {
       viewBox: '0 0 300 196',
       class: 'q-scene',
       'aria-hidden': 'true',

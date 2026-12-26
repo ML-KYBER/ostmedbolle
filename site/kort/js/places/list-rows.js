@@ -1,20 +1,17 @@
+import { make } from '../../../assets/js/core/elements.js';
 import { oneDecimal } from '../../../assets/js/core/text.js';
-import { stationer } from './place-data.js';
+import { stationer } from '../../../assets/js/places/place-data.js';
+import { createBunImage, createButton } from '../core/parts.js';
+import { normalizeSearchText } from '../core/words.js';
 import { locationOf, showPlace } from './places.js';
-import {
-  createBunImage,
-  createButton,
-  createElement,
-  normalizeSearchText,
-} from '../core/helpers.js';
 
 const createScore = place => {
   if (place.besog) {
     const { bmo } = place.besog[0];
-    return createElement('span', 'pt', bmo != null ? oneDecimal(bmo) : '?');
+    return make('span', 'pt', bmo != null ? oneDecimal(bmo) : '?');
   }
-  const score = createElement('span', 'pt folk-pt');
-  score.append(createElement('span', 'sr', 'Folkets score '), createElement('span'));
+  const score = make('span', 'pt folk-pt');
+  score.append(make('span', 'sr', 'Folkets score '), make('span'));
   score.hidden = true;
   return score;
 };
@@ -25,15 +22,11 @@ const rowClass = place => {
 };
 
 export const createRow = place => {
-  const item = createElement('li');
+  const item = make('li');
   const button = createButton(rowClass(place));
-  const name = createElement('span', 'nv');
-  const subtitle = createElement(
-    'small',
-    null,
-    place.lukket ? `${place.by}, lukket` : locationOf(place),
-  );
-  name.append(createElement('b', null, place.navn), subtitle);
+  const name = make('span', 'nv');
+  const subtitle = make('small', null, place.lukket ? `${place.by}, lukket` : locationOf(place));
+  name.append(make('b', null, place.navn), subtitle);
   const score = createScore(place);
   button.append(createBunImage(place.bun, 44, 31), name, score);
   button.addEventListener('click', e => showPlace(place, true, e.detail === 0));

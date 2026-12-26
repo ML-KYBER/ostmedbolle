@@ -1,14 +1,16 @@
+import { make } from '../../../assets/js/core/elements.js';
+import { createButton } from '../core/parts.js';
+import { formatPlaceCount } from '../core/words.js';
 import { loadUnvisited, onUnvisitedChange, showUnvisited, unvisited } from './unvisited.js';
-import { createButton, createElement, formatPlaceCount } from '../core/helpers.js';
 
 export const createUnvisitedSwitch = onChoose => {
   const choice = createButton('hop-valg hop-skift');
-  const text = createElement('span');
-  const note = createElement('small', null, 'Steder uden BMO-score');
-  const track = createElement('i', 'skyder');
+  const text = make('span');
+  const note = make('small', null, 'Steder uden BMO-score');
+  const track = make('i', 'skyder');
   track.setAttribute('aria-hidden', 'true');
   choice.setAttribute('role', 'switch');
-  text.append(createElement('b', null, 'Flere bagerier'), note);
+  text.append(make('b', null, 'Flere bagerier'), note);
   choice.append(text, track);
   const update = () => {
     choice.setAttribute('aria-checked', String(unvisited.on));

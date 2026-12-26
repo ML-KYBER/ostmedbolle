@@ -22,8 +22,8 @@ export function setupGround(section) {
     return seam <= from ? 'klippe' : `${Math.round(seam - from)}px`;
   };
   const show = event => {
-    const sx = event?.detail?.sx ?? strip.scrollLeft;
-    const seam = start + SEAM - sx;
+    const scroll = event?.detail?.scroll ?? strip.scrollLeft;
+    const seam = start + SEAM - scroll;
     const state = stateAt(seam);
     if (state !== shown) {
       shown = state;
@@ -37,7 +37,7 @@ export function setupGround(section) {
       near = close;
       foot.classList.toggle('ved-brud', close);
     }
-    const past = start + ROCK - sx <= 0;
+    const past = start + ROCK - scroll <= 0;
     if (past !== rocky) {
       rocky = past;
       section.classList.toggle('klippegrund', past);
@@ -52,7 +52,7 @@ export function setupGround(section) {
     show();
   });
 
-  section.addEventListener('gade:skridt', show);
+  section.addEventListener('street:step', show);
   addEventListener('resize', measure);
   new ResizeObserver(measure).observe(foot);
   if (document.fonts?.ready) document.fonts.ready.then(measure);

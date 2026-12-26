@@ -7,9 +7,9 @@ const listen = async () => {
     import('/assets/js/cheese/bank.js'),
   ]);
   const t = (window.__t = { state, log: [], entry: null });
-  for (const name of ['spil:start', 'spil:forlad', 'spil:hjem', 'ost:hjem'])
+  for (const name of ['game:start', 'game:leave', 'game:home', 'cheese:home'])
     document.addEventListener(name, event => {
-      if (name === 'spil:start' && t.entry === null) t.entry = bank.cheeseBank();
+      if (name === 'game:start' && t.entry === null) t.entry = bank.cheeseBank();
       t.log.push({ name, at: performance.now(), detail: event.detail, bank: bank.cheeseBank() });
     });
 };
@@ -36,13 +36,13 @@ const filmTheWayHome = () => {
     });
     requestAnimationFrame(follow);
   };
-  document.addEventListener('spil:hjem', () => {
+  document.addEventListener('game:home', () => {
     t.flight = [];
     t.landed = false;
     requestAnimationFrame(follow);
   });
-  document.querySelector('.gade').addEventListener('gade:landet', () => (t.landed = true));
-  document.addEventListener('ost:hjem', () => {
+  document.querySelector('.gade').addEventListener('street:landed', () => (t.landed = true));
+  document.addEventListener('cheese:home', () => {
     t.path = t.flight?.map(({ size, ...frame }) => ({
       ...frame,
       size: size && Math.hypot(size.a, size.b),
@@ -77,7 +77,7 @@ export const crash = page =>
   happens(page, () => window.__t.state.mode === 'over', { timeout: 40000, pause: 700 });
 
 export const homeDone = (page, timeout = 8000) =>
-  happens(page, () => window.__t.log.some(entry => entry.name === 'ost:hjem'), {
+  happens(page, () => window.__t.log.some(entry => entry.name === 'cheese:home'), {
     timeout,
     pause: 600,
   });
@@ -91,8 +91,8 @@ export const home = page =>
       const r = document.querySelector(selector).getBoundingClientRect();
       return r.left + r.width / 2;
     };
-    const homes = t.log.filter(entry => entry.name === 'ost:hjem');
-    const left = t.log.filter(entry => entry.name === 'spil:hjem');
+    const homes = t.log.filter(entry => entry.name === 'cheese:home');
+    const left = t.log.filter(entry => entry.name === 'game:home');
     const sign = document.querySelector('.flugt-skilt');
     const next = document.querySelector('.gade-pil.hoejre');
     const nextBox = next.getBoundingClientRect();
@@ -125,8 +125,8 @@ export const home = page =>
   });
 
 export const checkHome = (check, h, { keyboard = false } = {}) => {
-  check('ost:hjem sent once', h.homes === 1 && h.hjem === 1, h);
-  check('ost:hjem counts the cheese won', h.won === h.expected && h.won >= 0, h);
+  check('cheese:home sent once', h.homes === 1 && h.hjem === 1, h);
+  check('cheese:home counts the cheese won', h.won === h.expected && h.won >= 0, h);
   check('he stands by the signpost', Math.abs(h.walker - h.sign) < 2 && !h.hidden, h);
   check('no game state left', !h.classes.length && !h.hud && !h.game && h.mode === 'idle', h);
   check('chrome back, dark gone', h.logo && !h.dark, h);

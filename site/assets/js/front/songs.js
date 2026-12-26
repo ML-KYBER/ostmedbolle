@@ -1,9 +1,9 @@
+import { stopDiscoMusic } from '../disco/disco.js';
+import { track } from '../privacy/consent.js';
 import { songAudio, songButton, songPanel, songView, trackButtons } from './dom.js';
 import { compactLayout, reducedMotion, wideLayout } from './config.js';
-import { stopDiscoMusic } from '../disco/disco.js';
 import { state } from './state.js';
 import { closePanel, openPanel, showPanel } from './menus.js';
-import { track } from '../privacy/consent.js';
 import {
   animateToList,
   animateToSong,
@@ -148,7 +148,7 @@ const setupAudio = () => {
     if (next) playTrack(next);
   });
   let resumeAfterPirate = false;
-  document.addEventListener('pirat', e => {
+  document.addEventListener('pirate:playing', e => {
     if (e.detail) {
       resumeAfterPirate = !songAudio.paused;
       songAudio.pause();

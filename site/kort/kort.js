@@ -1,3 +1,4 @@
+import { setupConsent } from '../assets/js/privacy/consent.js';
 import { registerPmtilesProtocol } from './js/map/setup.js';
 import { installTrustedTypesPolicy } from './js/map/trusted-types.js';
 import { loadMarkerAssets } from './js/map/images.js';
@@ -34,8 +35,7 @@ import {
   setupStoryTransition,
 } from './js/core/site-links.js';
 import { actions } from './js/core/state.js';
-import { hasMap, isEmbedded } from './js/core/helpers.js';
-import { setupConsent } from '../assets/js/privacy/consent.js';
+import { hasMap, isEmbedded } from './js/core/page.js';
 
 installTrustedTypesPolicy();
 registerPmtilesProtocol();

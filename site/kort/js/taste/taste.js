@@ -1,6 +1,11 @@
+import { make } from '../../../assets/js/core/elements.js';
+import { shareOrCopy } from '../../../assets/js/core/share.js';
 import { storage } from '../../../assets/js/core/storage.js';
 import { oneDecimal } from '../../../assets/js/core/text.js';
-import { steder } from '../places/place-data.js';
+import { steder } from '../../../assets/js/places/place-data.js';
+import { formatPrice } from '../core/words.js';
+import { createBunImage, createButton } from '../core/parts.js';
+import { hasMap } from '../core/page.js';
 import {
   createReturnButton,
   deselectPlace,
@@ -12,11 +17,11 @@ import {
   sheetContent,
   updateToolbarButtons,
 } from '../core/panel.js';
-import { RATING_API } from '../community/api.js';
+import { RATING_API } from '../community/scores.js';
 import { fitRoute } from '../route/route-map.js';
-import { buildRadar } from './taste-radar.js';
 import { resetVote } from '../community/vote-data.js';
 import { actions, state } from '../core/state.js';
+import { buildRadar } from './taste-radar.js';
 import {
   bmoProfile,
   communityProfile,
@@ -25,14 +30,6 @@ import {
   userProfile,
   verdicts,
 } from './taste-logic.js';
-import {
-  createBunImage,
-  createButton,
-  createElement,
-  formatPrice,
-  hasMap,
-  shareOrCopy,
-} from '../core/helpers.js';
 
 const TITLE = 'Din smagsprofil';
 const COMMUNITY_WAIT_MS = 400;
@@ -56,40 +53,33 @@ const waitForCommunity = () =>
   Promise.race([loadCommunity(), new Promise(resolve => setTimeout(resolve, COMMUNITY_WAIT_MS))]);
 
 const buildRecommendations = indices => {
-  const section = createElement('section', 'smag-forslag');
-  const list = createElement('ul', 'alle');
+  const section = make('section', 'smag-forslag');
+  const list = make('ul', 'alle');
   const points = [];
   for (const index of indices) {
     const place = steder[index];
     const visit = place.besog[0];
-    const item = createElement('li');
-    const link = createElement('a', 'rad');
-    const name = createElement('span', 'nv');
+    const item = make('li');
+    const link = make('a', 'rad');
+    const name = make('span', 'nv');
     const facts = [place.by, visit.pris != null ? formatPrice(visit.pris) : null].filter(Boolean);
     link.href = `#${place.slug}`;
-    name.append(
-      createElement('b', null, place.navn),
-      createElement('small', null, facts.join(', ')),
-    );
-    link.append(
-      createBunImage(place.bun, 44, 31),
-      name,
-      createElement('span', 'pt', oneDecimal(visit.bmo)),
-    );
+    name.append(make('b', null, place.navn), make('small', null, facts.join(', ')));
+    link.append(createBunImage(place.bun, 44, 31), name, make('span', 'pt', oneDecimal(visit.bmo)));
     item.append(link);
     list.append(item);
     points.push([place.lon, place.lat]);
   }
   const showButton = createButton('ig alt', 'Vis på kortet');
   showButton.addEventListener('click', () => fitRoute(points));
-  section.append(createElement('h3', 'mere-gruppe', 'Tre boller til dig'), list);
+  section.append(make('h3', 'mere-gruppe', 'Tre boller til dig'), list);
   if (hasMap()) section.append(showButton);
   return section;
 };
 
 const buildVerdicts = lines => {
-  const list = createElement('ul', 'smag-dom');
-  for (const line of lines) list.append(createElement('li', null, line));
+  const list = make('ul', 'smag-dom');
+  for (const line of lines) list.append(make('li', null, line));
   return list;
 };
 
@@ -97,7 +87,7 @@ const buildShareButton = lines => {
   const button = createButton('ig', 'Del din profil');
   const text = shareText(lines);
   button.addEventListener('click', async () => {
-    if (!(await shareOrCopy({ text }, text))) return;
+    if ((await shareOrCopy({ text }, text)) !== 'copied') return;
     button.textContent = 'Kopieret';
     setTimeout(() => {
       button.textContent = 'Del din profil';
@@ -107,7 +97,7 @@ const buildShareButton = lines => {
 };
 
 const buildEmptyActions = () => {
-  const buttons = createElement('div', 'tak-knapper');
+  const buttons = make('div', 'tak-knapper');
   const quizButton = createButton('ig', 'Tag quizzen');
   const rateButton = createButton('ig alt', 'Bedøm en bolle');
   quizButton.addEventListener('click', e => actions.startQuiz(e.detail === 0));
@@ -130,15 +120,15 @@ const render = fromKeyboard => {
   const radar = buildRadar(series);
   const lines = verdicts({ user, bmo, crowd, quiz });
   const picks = recommendations({ user, ratings, steder });
-  const section = createElement('section', 'smag');
-  const top = createElement('div', 'q-top');
-  title = createElement('h2', null, TITLE);
+  const section = make('section', 'smag');
+  const top = make('div', 'q-top');
+  title = make('h2', null, TITLE);
   title.tabIndex = -1;
   top.append(title);
   section.append(
     createReturnButton('mere'),
     top,
-    createElement(
+    make(
       'p',
       'sub',
       user
@@ -147,13 +137,13 @@ const render = fromKeyboard => {
     ),
     radar.figure,
   );
-  if (!crowd && community) section.append(createElement('p', 'fint', MIN_RATINGS_NOTE));
+  if (!crowd && community) section.append(make('p', 'fint', MIN_RATINGS_NOTE));
   if (user) {
     section.append(buildVerdicts(lines));
     if (picks.length) section.append(buildRecommendations(picks));
     section.append(buildShareButton(lines));
   } else section.append(buildEmptyActions());
-  section.append(createElement('p', 'fint', PRIVACY_NOTE));
+  section.append(make('p', 'fint', PRIVACY_NOTE));
   replaceSheetContent(() => sheetContent.replaceChildren(section));
   radar.animate();
   if (fromKeyboard) title.focus({ preventScroll: true });

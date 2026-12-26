@@ -1,5 +1,16 @@
+import { make } from '../../../assets/js/core/elements.js';
 import { oneDecimal } from '../../../assets/js/core/text.js';
-import { stationer } from './place-data.js';
+import { stationer } from '../../../assets/js/places/place-data.js';
+import { openingStatus, openingStatusText } from '../../../assets/js/places/opening-hours.js';
+import {
+  FORWARD_ICON,
+  createBunImage,
+  createButton,
+  createExternalLink,
+  createIcon,
+  directionsUrl,
+} from '../core/parts.js';
+import { narrowScreen } from '../core/page.js';
 import { highlightPlace } from '../map/map.js';
 import {
   createBackButton,
@@ -12,29 +23,14 @@ import {
   sheetContent,
   updateToolbarButtons,
 } from '../core/panel.js';
-import { shareButton, stationLine } from './place-card.js';
 import { ratingButton, showCommunityScore } from '../community/ratings.js';
-import {
-  locationOf,
-  openingHoursDetails,
-  openingStatus,
-  openingStatusText,
-  showPlace,
-} from './places.js';
 import { createSunLine, forgetSunLines } from '../sun/sun-line.js';
-import { brandOf, drawUnvisited, loadUnvisited, selectUnvisited } from './unvisited.js';
 import { resetVote } from '../community/vote-data.js';
 import { actions, state } from '../core/state.js';
-import {
-  FORWARD_ICON,
-  createBunImage,
-  createButton,
-  createElement,
-  createExternalLink,
-  createIcon,
-  directionsUrl,
-  narrowScreen,
-} from '../core/helpers.js';
+import { openingHoursDetails } from './opening-details.js';
+import { shareButton, stationLine } from './place-card.js';
+import { locationOf, showPlace } from './places.js';
+import { brandOf, drawUnvisited, loadUnvisited, selectUnvisited } from './unvisited.js';
 
 const VOTE_ICON = ['M4 12.5h16V20H4z', 'M8 12.5V4.5h8v8', 'M10.2 8.2l1.4 1.4 2.4-2.6'];
 const BUN_ICON = [
@@ -44,7 +40,7 @@ const BUN_ICON = [
 
 const forwardLine = (icon, text, onClick) => {
   const button = createButton('pil-linje');
-  button.append(createIcon(...icon), createElement('span', null, text), createIcon(FORWARD_ICON));
+  button.append(createIcon(...icon), make('span', null, text), createIcon(FORWARD_ICON));
   button.addEventListener('click', onClick);
   return button;
 };
@@ -63,9 +59,9 @@ const nextStepLine = place => {
 };
 
 const titleLines = place => [
-  createElement('span', 'kandidat-skilt', 'Ikke besøgt af BMO'),
-  createElement('h2', null, place.navn),
-  createElement('p', 'sub', locationOf(place)),
+  make('span', 'kandidat-skilt', 'Ikke besøgt af BMO'),
+  make('h2', null, place.navn),
+  make('p', 'sub', locationOf(place)),
 ];
 
 const factLines = place => {
@@ -79,19 +75,19 @@ const factLines = place => {
 };
 
 const compactCard = (place, route) => {
-  const card = createElement('div', 'kort');
-  const top = createElement('div', 'kort-top');
-  const bun = createElement('span', 'kort-score bleg');
-  const details = createElement('div');
-  const info = createElement('div', 'kort-info');
-  const buttons = createElement('div', 'kort-knapper');
+  const card = make('div', 'kort');
+  const top = make('div', 'kort-top');
+  const bun = make('span', 'kort-score bleg');
+  const details = make('div');
+  const info = make('div', 'kort-info');
+  const buttons = make('div', 'kort-knapper');
   const infoButton = createButton('ig alt detaljer', 'Info');
   const status = openingStatus(place);
   bun.append(createBunImage(place.bun, 44, 31));
-  details.append(...titleLines(place), createElement('p', 'kort-folk'));
+  details.append(...titleLines(place), make('p', 'kort-folk'));
   top.append(bun, details, shareButton(place, false));
   if (status)
-    info.append(createElement('p', `aab ${status.open ? 'ja' : 'nej'}`, openingStatusText(status)));
+    info.append(make('p', `aab ${status.open ? 'ja' : 'nej'}`, openingStatusText(status)));
   info.append(...factLines(place));
   infoButton.addEventListener('click', () => setFullCard(true));
   buttons.append(ratingButton(place), createExternalLink('ig alt', 'Vis rute', route), infoButton);
@@ -100,14 +96,14 @@ const compactCard = (place, route) => {
 };
 
 const fullCard = (place, route) => {
-  const section = createElement('section', 'ubesoegt');
-  const header = createElement('header', 'bleg');
-  const details = createElement('div');
-  const community = createElement('div', 'folk');
-  const links = createElement('div', 'handlinger');
+  const section = make('section', 'ubesoegt');
+  const header = make('header', 'bleg');
+  const details = make('div');
+  const community = make('div', 'folk');
+  const links = make('div', 'handlinger');
   details.append(...titleLines(place), openingHoursDetails(place), ...factLines(place));
   header.append(createBunImage(place.bun, 56, 56), details);
-  community.append(createElement('p', 'folk-linje'), ratingButton(place));
+  community.append(make('p', 'folk-linje'), ratingButton(place));
   links.append(createExternalLink('ig', 'Vis rute', route));
   if (place.web) links.append(createExternalLink('ig', 'Hjemmeside', place.web));
   links.append(shareButton(place, true));

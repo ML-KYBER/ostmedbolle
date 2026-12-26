@@ -1,7 +1,7 @@
+import { query, reducedMotion } from '../core/page.js';
+import { actions } from '../core/state.js';
 import { prepareSunLines } from './sun-line.js';
 import { sunClock } from './sun-clock.js';
-import { actions } from '../core/state.js';
-import { query, reducedMotion } from '../core/helpers.js';
 
 const button = query('#solside');
 

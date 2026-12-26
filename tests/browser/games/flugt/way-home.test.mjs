@@ -35,7 +35,7 @@ const playAgain = async (page, phone) => {
     mode: window.__t.state.mode,
     main: getComputedStyle(document.querySelector('main')).visibility,
     classes: document.documentElement.className,
-    hjem: window.__t.log.filter(entry => entry.name === 'spil:hjem').length,
+    hjem: window.__t.log.filter(entry => entry.name === 'game:home').length,
   }));
   check(
     'Spil igen restarts without the street',

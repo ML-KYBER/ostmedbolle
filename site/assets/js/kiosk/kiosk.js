@@ -106,7 +106,7 @@ export function setupKiosk() {
     opener.setAttribute('aria-expanded', 'true');
     query('#kiosk-h').focus({ preventScroll: true });
     track('kiosk');
-    document.dispatchEvent(new CustomEvent('kiosk:aaben'));
+    document.dispatchEvent(new CustomEvent('kiosk:open'));
   };
 
   const close = (instant, film = true) => {
@@ -119,7 +119,7 @@ export function setupKiosk() {
     const finish = () => {
       card.hidden = true;
       card.classList.remove('ud');
-      document.dispatchEvent(new CustomEvent('kiosk:lukket'));
+      document.dispatchEvent(new CustomEvent('kiosk:closed'));
     };
     if (reducedMotion || instant) return finish();
     if (film && leaveCard(opener, finish)) return;
@@ -150,7 +150,7 @@ export function setupKiosk() {
     if (steal.hidden || card.hidden || card.classList.contains('ud')) return;
     keyboardUse = false;
     close(false, false);
-    document.dispatchEvent(new CustomEvent('kiosk:tyveri'));
+    document.dispatchEvent(new CustomEvent('kiosk:theft'));
   };
 
   opener.addEventListener('click', event => {
@@ -177,12 +177,12 @@ export function setupKiosk() {
     },
     true,
   );
-  document.addEventListener('ost:skift', event => {
+  document.addEventListener('cheese:change', event => {
     if (card.hidden) return;
     if (event.detail?.source !== 'hat') bankLine.settle(false);
     render();
   });
-  document.addEventListener('hat:skift', () => {
+  document.addEventListener('hat:change', () => {
     dressStreet();
     if (!card.hidden) render();
   });

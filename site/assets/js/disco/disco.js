@@ -3,8 +3,9 @@ import { disco, state } from '../front/state.js';
 import { sound } from '../core/sound.js';
 import { reducedMotion } from '../front/config.js';
 import { clamp } from '../core/numbers.js';
-import { DISCO_COLORS, DISCO_SECONDS, toRgba } from './settings.js';
 import { track } from '../privacy/consent.js';
+import { showing } from '../town/elsewhere.js';
+import { DISCO_COLORS, DISCO_SECONDS, toRgba } from './settings.js';
 
 const NO_DISCO = ['jagt', 'kort', 'velkomst', 'in-space'];
 
@@ -17,10 +18,7 @@ export const warmDisco = () =>
     .catch(() => (loading = null)));
 
 const mayDance = () =>
-  !disco.on &&
-  state.mode === 'idle' &&
-  !document.hidden &&
-  !NO_DISCO.some(name => root.classList.contains(name));
+  !disco.on && state.mode === 'idle' && !document.hidden && !NO_DISCO.some(showing);
 
 export async function startDisco() {
   if (!mayDance()) return;

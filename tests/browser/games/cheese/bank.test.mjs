@@ -67,7 +67,7 @@ const bankApi = async page => {
   check('module: fresh visitor starts at 0', (await run(bank => bank.cheeseBank())) === 0);
   check('module: the start is stored', (await read(page, 'bmo-ostebank')) === '0');
   check('addCheese: returns the bank', (await run(bank => bank.addCheese(5, 'test'))) === 5);
-  const detail = (await events(page, 'ost:skift')).at(-1).detail;
+  const detail = (await events(page, 'cheese:change')).at(-1).detail;
   check(
     'event: detail',
     detail.bank === 5 && detail.change === 5 && detail.source === 'test',
@@ -83,13 +83,13 @@ const bankApi = async page => {
       return bank.cheeseBank();
     })) === 5,
   );
-  const before = (await events(page, 'ost:skift')).length;
+  const before = (await events(page, 'cheese:change')).length;
   check('spend: refuses an overdraft', (await run(bank => bank.spendCheese(6))) === false);
   check(
     'spend: the bank is unchanged after a refusal',
     (await run(bank => bank.cheeseBank())) === 5,
   );
-  check('spend: no event after a refusal', (await events(page, 'ost:skift')).length === before);
+  check('spend: no event after a refusal', (await events(page, 'cheese:change')).length === before);
   check(
     'spend: refuses zero, fractions, negatives',
     (await run(bank =>
@@ -100,7 +100,7 @@ const bankApi = async page => {
     'spend: takes some',
     (await run(bank => [bank.spendCheese(2), bank.cheeseBank()].join())) === 'true,3',
   );
-  const spendDetail = (await events(page, 'ost:skift')).at(-1).detail;
+  const spendDetail = (await events(page, 'cheese:change')).at(-1).detail;
   check(
     'spend: event says bank 3, change -2',
     spendDetail.bank === 3 && spendDetail.change === -2,
@@ -134,13 +134,13 @@ const bankApi = async page => {
 const secondTab = async (context, page) => {
   const other = await context.newPage();
   await other.goto(`${BASE}/`);
-  const count = (await events(page, 'ost:skift')).length;
+  const count = (await events(page, 'cheese:change')).length;
   await other.evaluate(() => localStorage.setItem('bmo-ostebank', '42'));
   await page.waitForTimeout(400);
-  const last = (await events(page, 'ost:skift')).at(-1);
+  const last = (await events(page, 'cheese:change')).at(-1);
   check(
     'second tab: the first tab hears it',
-    (await events(page, 'ost:skift')).length > count && last.detail.bank === 42,
+    (await events(page, 'cheese:change')).length > count && last.detail.bank === 42,
     JSON.stringify(last),
   );
 };
@@ -189,7 +189,7 @@ const streetSlice = async browser => {
     (await read(street.page, 'bmo-by-ost')) === '["gate"]',
   );
   check('street: the chip shows 1', (await chipNumber(street.page)) === '1');
-  const grew = (await events(street.page, 'ost:skift')).at(-1);
+  const grew = (await events(street.page, 'cheese:change')).at(-1);
   check(
     'street: event source',
     grew.detail.source === 'gade' && grew.detail.change === 1,

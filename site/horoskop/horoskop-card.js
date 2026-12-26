@@ -1,5 +1,5 @@
-import { createElement } from '../kort/js/core/helpers.js';
 import { tieLastWord } from '../assets/js/core/text.js';
+import { make } from '../assets/js/core/elements.js';
 import { bunBadge } from './horoskop-bun.js';
 import { dayLabel, signById } from './horoskop-logic.js';
 
@@ -13,38 +13,37 @@ const PIPS = {
 };
 
 const die = number => {
-  const face = createElement('span', 'terning');
+  const face = make('span', 'terning');
   face.setAttribute('role', 'img');
   face.setAttribute('aria-label', `Terning: ${number}`);
-  for (let i = 0; i < 9; i++)
-    face.append(createElement('i', PIPS[number].includes(i) ? 'pip' : ''));
+  for (let i = 0; i < 9; i++) face.append(make('i', PIPS[number].includes(i) ? 'pip' : ''));
   return face;
 };
 
 const fact = (label, ...content) => {
-  const row = createElement('li', 'fakta');
-  row.append(createElement('small', null, label), ...content);
+  const row = make('li', 'fakta');
+  row.append(make('small', null, label), ...content);
   return row;
 };
 
 const createHead = (sign, day) => {
-  const head = createElement('div', 'horo-top');
-  const badge = createElement('span', 'horo-bun');
+  const head = make('div', 'horo-top');
+  const badge = make('span', 'horo-bun');
   badge.append(bunBadge(sign.id));
-  const title = createElement('div');
+  const title = make('div');
   title.append(
-    createElement('p', 'horo-dag', dayLabel(day)),
-    createElement('h2', 'horo-navn', sign.name),
-    createElement('p', 'horo-motto', tieLastWord(sign.motto)),
+    make('p', 'horo-dag', dayLabel(day)),
+    make('h2', 'horo-navn', sign.name),
+    make('p', 'horo-motto', tieLastWord(sign.motto)),
   );
   head.append(badge, title);
   return head;
 };
 
 const createPlaceLine = reading => {
-  const line = createElement('p', 'horo-linje');
+  const line = make('p', 'horo-linje');
   if (!reading.place) return line;
-  const place = createElement('a', 'horo-sted', reading.place.navn);
+  const place = make('a', 'horo-sted', reading.place.navn);
   place.href = `/kort/#${reading.place.slug}`;
   line.append(`${reading.intro} `, place, `,\u00a0${reading.place.by.replace(/ /g, '\u00a0')}.`);
   return line;
@@ -53,18 +52,13 @@ const createPlaceLine = reading => {
 export const renderCard = (card, reading) => {
   const head = createHead(signById(reading.signId), reading.day);
   const placeLine = createPlaceLine(reading);
-  const facts = createElement('ul', 'fakta-liste');
+  const facts = make('ul', 'fakta-liste');
   facts.append(
-    fact('Pris', createElement('span', null, tieLastWord(reading.price))),
-    fact('Ost', createElement('span', null, tieLastWord(reading.cheese))),
-    fact('Heldig bydel', createElement('b', null, reading.district)),
+    fact('Pris', make('span', null, tieLastWord(reading.price))),
+    fact('Ost', make('span', null, tieLastWord(reading.cheese))),
+    fact('Heldig bydel', make('b', null, reading.district)),
     fact('Heldigt tal', die(reading.number)),
   );
-  card.replaceChildren(
-    head,
-    createElement('p', 'horo-humoer', tieLastWord(reading.mood)),
-    placeLine,
-    facts,
-  );
+  card.replaceChildren(head, make('p', 'horo-humoer', tieLastWord(reading.mood)), placeLine, facts);
   card.dataset.tegn = reading.signId;
 };

@@ -9,7 +9,7 @@
 1. On publishing, the member's browser gets the complete list, one entry per place. It hashes the entries into a Merkle tree and compares it with the tree it signed last time.
 2. A sheet names every place that is added, changed, hidden or removed. The member confirms with Face ID and signs the root of the tree, once with Ed25519 and once with ML-DSA-87.
 3. The server builds the list again from its own data, checks both signatures and writes the file.
-4. `site/api/steder.php` hands the file out. `site/kort/js/places/publication.js` checks the Ed25519 signature and the whole tree against a public key that is part of the site's own code.
+4. `site/api/steder.php` hands the file out. `site/assets/js/places/publication.js` checks the Ed25519 signature and the whole tree against a public key that is part of the site's own code.
 
 An entry that does not match its hash is left out. A wrong root or signature rejects the file, and the page falls back to the list that is built into the site, so there is always a map. The same happens when the file takes more than five seconds.
 

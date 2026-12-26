@@ -30,7 +30,7 @@ const refresh = summary => {
 export function setupOpenNow() {
   requestAnimationFrame(() =>
     setTimeout(() =>
-      import('../../../kort/js/places/places.js')
+      import('../places/opening-hours.js')
         .then(({ openingSummary }) => {
           refresh(openingSummary);
           addEventListener('visibilitychange', () => refresh(openingSummary));

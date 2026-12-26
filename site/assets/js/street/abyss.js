@@ -24,7 +24,7 @@ const keepRecord = sign => {
     record.textContent = metres > 0 ? `Rekord ${metres} m` : '';
   };
   show();
-  document.addEventListener('spil:slut', ({ detail }) => {
+  document.addEventListener('game:over', ({ detail }) => {
     if (detail?.id === 'flugt') show(detail.best);
   });
 };
@@ -69,8 +69,8 @@ export function setupAbyss({ section, walker, sign, walk, way }) {
     walk.runIn();
   });
   followAddress(sign, walk, way);
-  section.addEventListener('gade:skridt', event => {
-    if (event.detail.p > way.anchors[way.last]) preload().catch(() => {});
+  section.addEventListener('street:step', event => {
+    if (event.detail.at > way.anchors[way.last]) preload().catch(() => {});
   });
 
   const curtain = createCurtain(calm);
@@ -112,7 +112,7 @@ export function setupAbyss({ section, walker, sign, walk, way }) {
     loadedGames.flugt.arrive();
     curtain.hide();
   };
-  section.addEventListener('gade:mund', enter);
+  section.addEventListener('street:mouth', enter);
 
   addEventListener('popstate', event => {
     moves++;
@@ -129,7 +129,7 @@ export function setupAbyss({ section, walker, sign, walk, way }) {
     },
     true,
   );
-  document.addEventListener('spil:hjem', event => {
+  document.addEventListener('game:home', event => {
     if (event.detail?.id === 'flugt') home.goHome(event.detail);
   });
 }

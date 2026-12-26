@@ -1,6 +1,17 @@
+import { make } from '../../../assets/js/core/elements.js';
+import {
+  DISTRICTS,
+  REST_OF_COPENHAGEN,
+  areaOf,
+  distanceInMeters,
+} from '../../../assets/js/places/geography.js';
+import { openingStatus } from '../../../assets/js/places/opening-hours.js';
 import { storage } from '../../../assets/js/core/storage.js';
 import { capitalise } from '../../../assets/js/core/text.js';
-import { steder } from '../places/place-data.js';
+import { steder } from '../../../assets/js/places/place-data.js';
+import { formatPlaceCount } from '../core/words.js';
+import { createButton } from '../core/parts.js';
+import { finePointer } from '../core/page.js';
 import { hideUserMarker, showUserMarker } from '../map/map.js';
 import {
   createReturnButton,
@@ -14,7 +25,6 @@ import {
   sheetContent,
   updateToolbarButtons,
 } from '../core/panel.js';
-import { DISTRICTS, areaOf, distanceInMeters, openingStatus } from '../places/places.js';
 import { resetVote } from '../community/vote-data.js';
 import { actions, state } from '../core/state.js';
 import {
@@ -26,12 +36,11 @@ import {
 } from './ask-logic.js';
 import { frameResults, restorePins, showPins, whenLeft } from './ask-map.js';
 import { createResultRow } from './ask-results.js';
-import { createButton, createElement, finePointer, formatPlaceCount } from '../core/helpers.js';
 
 const STORAGE_KEY = 'bmo-spoerg';
 const TITLE = 'Spørg bollen';
 const MAX_QUESTION = 200;
-const COPENHAGEN_AREAS = ['Resten af KBH', ...DISTRICTS];
+const COPENHAGEN_AREAS = [REST_OF_COPENHAGEN, ...DISTRICTS];
 
 const asker = createAsker(steder);
 
@@ -163,9 +172,9 @@ const ask = (text, { fromChip = false, keepHash = false } = {}) => {
 };
 
 const buildForm = () => {
-  const form = createElement('form', 'spoerg-form');
-  const row = createElement('div', 'spoerg-raekke');
-  const input = createElement('input', 'spoerg-input');
+  const form = make('form', 'spoerg-form');
+  const row = make('div', 'spoerg-raekke');
+  const input = make('input', 'spoerg-input');
   const submit = createButton('ig spoerg-send', 'Spørg');
   submit.type = 'submit';
   Object.assign(input, {
@@ -188,7 +197,7 @@ const buildForm = () => {
 };
 
 const buildChipRow = (label, className) => {
-  const row = createElement('div', `spoerg-chips ${className}`);
+  const row = make('div', `spoerg-chips ${className}`);
   row.setAttribute('role', 'group');
   row.setAttribute('aria-label', label);
   return row;
@@ -205,19 +214,19 @@ const buildExamples = () => {
 };
 
 const buildSection = () => {
-  const section = createElement('section', 'spoerg');
-  const top = createElement('div', 'q-top');
-  const title = createElement('h2', null, TITLE);
+  const section = make('section', 'spoerg');
+  const top = make('div', 'q-top');
+  const title = make('h2', null, TITLE);
   const { form, input } = buildForm();
-  const historyLabel = createElement('p', 'fint spoerg-label', 'Dine seneste spørgsmål');
+  const historyLabel = make('p', 'fint spoerg-label', 'Dine seneste spørgsmål');
   const historyRow = buildChipRow('Dine seneste spørgsmål', 'spoerg-historik');
-  const answerLine = createElement('p', 'spoerg-svar');
-  const note = createElement('p', 'fint spoerg-note');
-  const count = createElement('p', 'antal');
-  const results = createElement('ul', 'alle spoerg-resultater');
+  const answerLine = make('p', 'spoerg-svar');
+  const note = make('p', 'fint spoerg-note');
+  const count = make('p', 'antal');
+  const results = make('ul', 'alle spoerg-resultater');
   const clear = createButton('ryd', 'Ryd');
   const locate = createButton('ig alt spoerg-find', 'Brug min placering');
-  const status = createElement('div', 'linje');
+  const status = make('div', 'linje');
   title.tabIndex = -1;
   top.append(title);
   answerLine.setAttribute('aria-live', 'polite');
@@ -229,7 +238,7 @@ const buildSection = () => {
   section.append(
     createReturnButton('mere'),
     top,
-    createElement(
+    make(
       'p',
       'spoerg-intro',
       'Skriv på dansk, for eksempel de 3 billigste åbne boller på Nørrebro.',

@@ -1,6 +1,6 @@
 import { oneDecimal } from '../../../assets/js/core/text.js';
-import { distanceInMeters } from '../places/places.js';
-import { formatLongDistance, formatPrice, normalizeSearchText } from '../core/helpers.js';
+import { distanceInMeters } from '../../../assets/js/places/geography.js';
+import { formatLongDistance, formatPrice, normalizeSearchText } from '../core/words.js';
 
 export const QUESTIONS = [
   {

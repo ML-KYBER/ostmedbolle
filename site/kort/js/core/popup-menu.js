@@ -1,4 +1,4 @@
-import { reducedMotion } from './helpers.js';
+import { reducedMotion } from './page.js';
 
 const MARGIN = 12;
 

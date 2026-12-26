@@ -2,11 +2,11 @@ import { storage } from '../../../assets/js/core/storage.js';
 import { map } from '../map/map.js';
 import { actions, state } from '../core/state.js';
 import { sheet, sheetLeaveMs, updateToolbarButtons } from '../core/panel.js';
+import { narrowScreen, reducedMotion, rootElement } from '../core/page.js';
 import { STEP, buildTrack, turnToward } from './route-fly-track.js';
 import { addBuildings, removeBuildings } from './route-fly-buildings.js';
 import { lineBounds } from './route-map.js';
 import { buildBar, showControls, showEnd, showStop } from './route-fly-bar.js';
-import { narrowScreen, reducedMotion, rootElement } from '../core/helpers.js';
 
 const TEMPO_KEY = 'bmo-flyv-tempo';
 const SPEED = 25;

@@ -125,11 +125,11 @@ export function setupHatGoal({ sprite, icon, busy, memory, say, go }) {
   };
   const onHat = () => refresh(shown);
 
-  document.addEventListener('ost:skift', onCheese);
-  document.addEventListener('kiosk:aaben', onOpen);
-  document.addEventListener('kiosk:lukket', onShut);
-  document.addEventListener('kiosk:tyveri', onSteal);
-  document.addEventListener('hat:skift', onHat);
+  document.addEventListener('cheese:change', onCheese);
+  document.addEventListener('kiosk:open', onOpen);
+  document.addEventListener('kiosk:closed', onShut);
+  document.addEventListener('kiosk:theft', onSteal);
+  document.addEventListener('hat:change', onHat);
 
   return {
     block,
@@ -138,11 +138,11 @@ export function setupHatGoal({ sprite, icon, busy, memory, say, go }) {
     words: () => (dressed ? `, nok til ${named(nextHat())}` : ''),
     dispose() {
       clearTimeout(timer);
-      document.removeEventListener('ost:skift', onCheese);
-      document.removeEventListener('kiosk:aaben', onOpen);
-      document.removeEventListener('kiosk:lukket', onShut);
-      document.removeEventListener('kiosk:tyveri', onSteal);
-      document.removeEventListener('hat:skift', onHat);
+      document.removeEventListener('cheese:change', onCheese);
+      document.removeEventListener('kiosk:open', onOpen);
+      document.removeEventListener('kiosk:closed', onShut);
+      document.removeEventListener('kiosk:theft', onSteal);
+      document.removeEventListener('hat:change', onHat);
       wear(null);
     },
   };

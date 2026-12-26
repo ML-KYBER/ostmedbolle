@@ -108,8 +108,8 @@ const start = () => {
 
   restWhileHidden(app);
   ringOnlyByKey(byId('laerred'));
-  document.addEventListener('ost:skift', event => hud.setBank(event.detail.bank));
-  document.addEventListener('hav:skift', () => hud.setSixes(sixes()));
+  document.addEventListener('cheese:change', event => hud.setBank(event.detail.bank));
+  document.addEventListener('sea:change', () => hud.setSixes(sixes()));
   followNight(app);
 
   hud.setSound(sound.on);

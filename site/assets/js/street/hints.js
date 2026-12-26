@@ -37,7 +37,7 @@ export function setupHints({ section, walker, busy, coarse, calm }) {
   let showing = '';
   let since = 0;
   let moved = performance.now();
-  let lastP = NaN;
+  let lastAt = NaN;
   let travel = 0;
   let timer = 0;
 
@@ -164,11 +164,11 @@ export function setupHints({ section, walker, busy, coarse, calm }) {
   };
 
   const onStep = event => {
-    const { p } = event.detail;
-    if (Number.isNaN(lastP)) lastP = p;
-    const gap = Math.abs(p - lastP);
+    const { at } = event.detail;
+    if (Number.isNaN(lastAt)) lastAt = at;
+    const gap = Math.abs(at - lastAt);
     if (gap <= 0.5) return;
-    lastP = p;
+    lastAt = at;
     travel += gap;
     moved = performance.now();
     if (travel > 40) use('gaa');
@@ -182,14 +182,14 @@ export function setupHints({ section, walker, busy, coarse, calm }) {
     if (event.target.closest('.uk')) use('ind');
   };
 
-  section.addEventListener('gade:skridt', onStep);
+  section.addEventListener('street:step', onStep);
   addEventListener('keydown', onKey);
   section.querySelector('.univers-kort').addEventListener('click', onClick);
   timer = setInterval(() => document.hidden || evaluate(), TICK);
 
   function dispose() {
     clearInterval(timer);
-    section.removeEventListener('gade:skridt', onStep);
+    section.removeEventListener('street:step', onStep);
     removeEventListener('keydown', onKey);
     section.querySelector('.univers-kort')?.removeEventListener('click', onClick);
     bubble.remove();

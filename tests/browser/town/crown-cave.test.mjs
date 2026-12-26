@@ -30,7 +30,7 @@ const prepare = ({ seed, dark }) => {
   );
   document.addEventListener('DOMContentLoaded', () => {
     const section = document.querySelector('section.gade');
-    section?.addEventListener('gade:skridt', e => (window.__p = e.detail.p));
+    section?.addEventListener('street:step', e => (window.__p = e.detail.at));
   });
   if (sessionStorage.getItem('__seeded')) return;
   sessionStorage.setItem('__seeded', '1');

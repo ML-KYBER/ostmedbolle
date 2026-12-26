@@ -1,10 +1,11 @@
-import { steder, stationer } from '../places/place-data.js';
+import { steder, stationer } from '../../../assets/js/places/place-data.js';
+import { openingStatus } from '../../../assets/js/places/opening-hours.js';
 import { showUserMarker } from '../map/map.js';
 import { trustedWorkerUrl } from '../map/trusted-types.js';
 import { setAddress } from '../core/panel.js';
-import { PLACE_SLUGS, openingStatus } from '../places/places.js';
+import { PLACE_SLUGS } from '../places/places.js';
 import { state } from '../core/state.js';
-import { finePointer, isAppleDevice } from '../core/helpers.js';
+import { finePointer, isAppleDevice } from '../core/page.js';
 import { appleSupportsStops, bestOrder, handoffLinks, schedule } from './route-plan.js';
 import { inArea, rememberPlanKey, route, routeHash, saveRoute } from './route-state.js';
 import { startTime } from './route-times.js';

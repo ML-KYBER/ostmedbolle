@@ -60,9 +60,7 @@ export const createView = (parts, way, { calm, follow }) => {
     if (stop === told.stop && Math.abs(at - told.at) <= 0.5) return;
     told.stop = stop;
     told.at = at;
-    section.dispatchEvent(
-      new CustomEvent('gade:skridt', { detail: { index: stop, p: at, sx: scroll } }),
-    );
+    section.dispatchEvent(new CustomEvent('street:step', { detail: { stop, at, scroll } }));
   };
 
   const stride = at => {

@@ -1,25 +1,15 @@
-import { storage } from '../../../assets/js/core/storage.js';
-import { wait } from '../../../assets/js/core/timing.js';
+import { wait } from './timing.js';
 
-export const RATING_API = '/api/bedom.php';
 export const FALLBACK_ERROR = 'Det gik ikke. Prøv igen om lidt.';
 export const pendingChallenges = {};
-export const communityScores = { bySlug: null, fetchedAt: 0, minimumCount: 5 };
+
+// The server turns away an answer that comes within four seconds or after half an hour.
+const YOUNGEST_MS = 4200;
+const OLDEST_MS = 25 * 60000;
 
 const encoder = new TextEncoder();
 
 const apiError = code => Object.assign(new Error(code), { code });
-
-export const browserId = () => {
-  let id = storage.read('bmo-enhed');
-  if (typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id)) {
-    id = [...crypto.getRandomValues(new Uint8Array(32))]
-      .map(byte => byte.toString(16).padStart(2, '0'))
-      .join('');
-    storage.write('bmo-enhed', id);
-  }
-  return id;
-};
 
 const leadingZeroBits = hash => {
   let bits = 0;
@@ -44,7 +34,7 @@ const solveChallenge = async (challenge, bits) => {
   throw apiError('arbejde');
 };
 
-export const postJson = async (body, url = RATING_API) => {
+export const postJson = async (body, url) => {
   let response;
   try {
     response = await fetch(url, {
@@ -60,26 +50,7 @@ export const postJson = async (body, url = RATING_API) => {
   return data;
 };
 
-export const rememberCommunityScore = (slug, entry) => {
-  if (communityScores.bySlug) communityScores.bySlug[slug] = entry;
-};
-
-export const fetchCommunityScores = async () => {
-  if (communityScores.bySlug && Date.now() - communityScores.fetchedAt < 60000)
-    return communityScores.bySlug;
-  try {
-    const response = await fetch(RATING_API, { cache: 'no-store' });
-    if (response.ok) {
-      const data = await response.json();
-      communityScores.bySlug = data.steder || {};
-      communityScores.minimumCount = data.fra || communityScores.minimumCount;
-      communityScores.fetchedAt = Date.now();
-    }
-  } catch {}
-  return communityScores.bySlug || {};
-};
-
-export const startChallenge = (url = RATING_API) => {
+export const startChallenge = url => {
   const task = (pendingChallenges[url] = postJson({ action: 'start' }, url).then(async start => {
     const startedAt = Date.now();
     return { challenge: start.c, nonce: await solveChallenge(start.c, start.bits), startedAt };
@@ -90,16 +61,16 @@ export const startChallenge = (url = RATING_API) => {
   return task;
 };
 
-export const submitWithProof = async (body, url = RATING_API) => {
+export const submitWithProof = async (body, url) => {
   for (let attempt = 0; attempt < 3; attempt++) {
     const task = await (pendingChallenges[url] || startChallenge(url)).catch(() =>
       startChallenge(url),
     );
-    if (Date.now() - task.startedAt > 25 * 60000) {
+    if (Date.now() - task.startedAt > OLDEST_MS) {
       pendingChallenges[url] = null;
       continue;
     }
-    const delay = 4200 - (Date.now() - task.startedAt);
+    const delay = YOUNGEST_MS - (Date.now() - task.startedAt);
     if (delay > 0) await wait(delay);
     try {
       const result = await postJson({ ...body, c: task.challenge, n: task.nonce }, url);
@@ -107,7 +78,7 @@ export const submitWithProof = async (body, url = RATING_API) => {
       return result;
     } catch (error) {
       if (error.code === 'tid') {
-        await wait(4200 - ((Date.now() - task.startedAt) % 4200));
+        await wait(YOUNGEST_MS - ((Date.now() - task.startedAt) % YOUNGEST_MS));
         continue;
       }
       pendingChallenges[url] = null;
