@@ -148,6 +148,14 @@ Each endpoint is one file with one job. Nobody logs in on the public site, so th
 
 An endpoint reads its request, calls the parts it needs and answers. The parts are in `site/api/lib/`, one job a file, and the web server refuses to serve them. `http.php` is the door all requests go through: which methods, who may ask, how large and how deep a request may be, and what a refusal looks like. `database.php` opens the databases, `score-list.php` keeps the scores in a JSON file under a lock, `visitor.php` has the keyed hashes that stand in for addresses, and `proof-of-work.php` the signed challenge.
 
+### One vote, from the button to the database
+
+1. A place opens on the map, and the browser asks `stem.php` for a task right away. It looks for a number whose hash begins with 18 zero bits while the visitor reads (`site/assets/js/core/proof-of-work.js`).
+2. The button sends the place, the number and a code the browser once made up for itself (`site/kort/js/community/vote.js`).
+3. `http.php` lets small requests from our own pages through. `proof-of-work.php` checks that the task is ours, at least four seconds and at most half an hour old, solved, and not used before.
+4. `votes.php` counts what has come from the same network and writes one row per browser and month. The browser's code and the address are kept as keyed hashes only. A new vote in the same month moves the old one.
+5. The answer is the whole standing, and the page draws the count from that.
+
 ## BMO Studio
 
 Studio is one page. `core/shell.js` reads the address after `#`, loads the module for that screen with `import()` and shows it in the frame around it. A screen exports `mount(root, params)` and gives back the function that takes it down again. On a wide screen the list of places stays open beside the place that is being edited.

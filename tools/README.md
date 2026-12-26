@@ -47,7 +47,7 @@ The builders that draw the pictures and write the data files. They are run from 
 | `shadows/build.mjs`                               | the two municipalities' 3D models, kept in `.tmp/skygge/`, the places, `shadows/areas.json`, `shadows/doors.json`                       | `site/kort/tiles/skygge.pmtiles`, `site/kort/horisonter.js`                                |
 | `build_indeks.py`                                 | Danmarks Statistik                                                                                                                      | `site/indeks/data.js`                                                                      |
 | `build_cpi.py`                                    | Danmarks Statistik                                                                                                                      | `site/boersen/cpi.js`                                                                      |
-| `index_reference.py`                              | `site/kort/steder.js`, `site/indeks/data.js`                                                                                            | `tests/fixtures/indeks_reference.json`                                                     |
+| `index_reference.py`                              | `site/kort/steder.js`, `site/indeks/data.js`                                                                                            | `tests/fixtures/price-index-reference.json`                                                |
 
 The index and the exchange each keep a file of their own with official prices: the index has six groups from 2022, the exchange two from 2021, and each page says on which day its numbers were fetched. `statbank.py` asks for both.
 

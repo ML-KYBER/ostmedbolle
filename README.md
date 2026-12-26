@@ -13,11 +13,38 @@ It was built in December 2026 as a side project next to a group project at EK in
   </picture>
 </a>
 
-|                                                                                                                                                                                                                                             |                                                                                                                                                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [![The map of Copenhagen with the shadows of the houses at 13:20](docs/images/sun.webp)](https://ostmedbolle.dk/kort/#sol)<br>**[Bolle i solskin](https://ostmedbolle.dk/kort/#sol)**: where to sit in the sun with a bun, minute by minute | [![A quay with a red boathouse, a captain and a boat made of bread](docs/images/sea.webp)](https://ostmedbolle.dk/havet/)<br>**[Bollehavet](https://ostmedbolle.dk/havet/)**: a sea behind the harbour, sailed in a boat of bread                                 |
-| [![A bakery before sunrise, with a baker at the table](docs/images/bakery.webp)](https://ostmedbolle.dk/bag/)<br>**[Bollesimulatoren](https://ostmedbolle.dk/bag/)**: a morning in the bakery, from dough to verdict                        | [![The same street at night with lit windows](docs/images/night.webp)](https://ostmedbolle.dk)<br>**Bollebyen by night**: the same drawings with other colours                                                                                                    |
-| [![Small planets on rings around a glowing sun in a dark sky](docs/images/galaxy.webp)](https://ostmedbolle.dk/galaksen/)<br>**[Bollegalaksen](https://ostmedbolle.dk/galaksen/)**: every place is a planet, and each ring is a district    | [![The front page of BMO Studio with numbers, a draft and a log](docs/images/studio.webp)](https://studio.ostmedbolle.dk)<br>**[BMO Studio](https://studio.ostmedbolle.dk)**: where the reviews are written, signed and published, shown here with invented names |
+<table>
+  <tr>
+    <td width="50%">
+      <a href="https://ostmedbolle.dk/kort/#sol"><img src="docs/images/sun.webp" alt="The map of Copenhagen with the shadows of the houses at 13:20"></a><br>
+      <b><a href="https://ostmedbolle.dk/kort/#sol">Bolle i solskin</a></b>: where to sit in the sun, by the minute
+    </td>
+    <td width="50%">
+      <a href="https://ostmedbolle.dk/havet/"><img src="docs/images/sea.webp" alt="A quay with a red boathouse, a captain and a boat made of bread"></a><br>
+      <b><a href="https://ostmedbolle.dk/havet/">Bollehavet</a></b>: a sea to sail in a boat of bread
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <a href="https://ostmedbolle.dk/bag/"><img src="docs/images/bakery.webp" alt="A bakery before sunrise, with a baker at the table"></a><br>
+      <b><a href="https://ostmedbolle.dk/bag/">Bollesimulatoren</a></b>: a bun by hand, from dough to verdict
+    </td>
+    <td width="50%">
+      <a href="https://ostmedbolle.dk"><img src="docs/images/night.webp" alt="The same street at night with lit windows"></a><br>
+      <b>Bollebyen by night</b>: the same drawings with other colours
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <a href="https://ostmedbolle.dk/galaksen/"><img src="docs/images/galaxy.webp" alt="Small planets on rings around a glowing sun in a dark sky"></a><br>
+      <b><a href="https://ostmedbolle.dk/galaksen/">Bollegalaksen</a></b>: every place is a planet
+    </td>
+    <td width="50%">
+      <a href="https://studio.ostmedbolle.dk"><img src="docs/images/studio.webp" alt="The front page of BMO Studio with invented names: numbers, a draft and a log"></a><br>
+      <b><a href="https://studio.ostmedbolle.dk">BMO Studio</a></b>: where reviews are written and signed
+    </td>
+  </tr>
+</table>
 
 HTML, CSS and JavaScript as ES modules, sent to the browser the way they are written, with small PHP endpoints on SQLite. Everything a page needs comes from the site's own domain, and the public site sets no cookies.
 
@@ -51,7 +78,7 @@ The endpoints make their own databases in `data/` at the first request.
 
 ## Read more
 
-|                                                                            |                                                             |
+| Document                                                                   | What is in it                                               |
 | -------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | [Architecture](docs/architecture.md)                                       | How it hangs together, and where things are                 |
 | [Decisions](docs/decisions/README.md)                                      | Fourteen choices, why they were made and what they cost     |
@@ -68,4 +95,4 @@ The endpoints make their own databases in `data/` at the first request.
 
 ## Rights
 
-The code is under the [MIT licence](LICENSE): use it, change it, learn from it. The licence does not cover the name Bolle med Ost, the logo, the reviews and the grades, which belong to Bolle med Ost, nor the songs. Libraries, fonts and data by others keep their own licences and are listed in [THIRD-PARTY.md](THIRD-PARTY.md).
+The code is under the [MIT licence](LICENSE): use it, change it, learn from it. That includes the earlier versions in the history, which still carry an older notice. The licence does not cover the name Bolle med Ost, the logo, the reviews and the grades, which belong to Bolle med Ost, nor the songs and the pitch deck. Libraries, fonts and data by others keep their own licences and are listed in [THIRD-PARTY.md](THIRD-PARTY.md).

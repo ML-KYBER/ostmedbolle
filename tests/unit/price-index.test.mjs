@@ -36,7 +36,7 @@ import { createSuite } from '../support/suite.mjs';
 
 const TOLERANCE = 1e-9;
 const fixture = JSON.parse(
-  readFileSync(new URL('../fixtures/indeks_reference.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../fixtures/price-index-reference.json', import.meta.url), 'utf8'),
 );
 
 const { check, finish } = createSuite();

@@ -6,6 +6,10 @@
 
 Eight of the houses began as one drawing with eight different roofs. Side by side they looked like one toy, bought many times. Now each is a kind of building people in Copenhagen know: Bolleindekset is a merchant's warehouse with a hoist, Bollebørsen an exchange with a twisted spire, Bolletårnet a round tower with a ramp, Bollehoroskopet a fortune teller's pavilion.
 
+![The first five houses of the street, twice. Above they share one front and differ in the roof, below each is a building of its own](images/houses.webp)
+
+Above the street on 19 December 2026, below as it has stood since the 22nd. The Christmas calendar had made room for the tower.
+
 The ground floor never changes. Sign, window, door and board have the same place and size on every house, so the street is read the same way all along and the door is where the thumb was last time. Above the sign a house may do what it likes.
 
 ## One hand
@@ -21,7 +25,7 @@ The 3D pages follow the same rules with other means: colours in hard bands, an o
 
 ## Colour
 
-Ten names carry the site. A drawing or a stylesheet asks for the name and never for the value.
+Ten names carry the site. What turns with the night asks for the name. What looks the same day and night, such as the outline of a bun, has the value.
 
 | Name            | Used for                  | Day       | Night     |
 | --------------- | ------------------------- | --------- | --------- |

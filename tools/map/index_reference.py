@@ -11,7 +11,7 @@ import numpy as np
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 PLACES = ROOT / 'site' / 'kort' / 'steder.js'
 DATA = ROOT / 'site' / 'indeks' / 'data.js'
-OUT = ROOT / 'tests' / 'fixtures' / 'indeks_reference.json'
+OUT = ROOT / 'tests' / 'fixtures' / 'price-index-reference.json'
 DISTRICTS = ['Nørrebro', 'Østerbro', 'Indre by', 'Frederiksberg', 'Amager', 'Vesterbro', 'Nordvest']
 CENTRE = (55.676, 12.568)
 Z95 = 1.959963984540054

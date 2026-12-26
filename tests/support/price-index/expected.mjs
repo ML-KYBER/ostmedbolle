@@ -3,7 +3,7 @@ import path from 'node:path';
 import { ROOT } from '../paths.mjs';
 
 export const fixture = JSON.parse(
-  readFileSync(path.join(ROOT, 'tests/fixtures/indeks_reference.json'), 'utf8'),
+  readFileSync(path.join(ROOT, 'tests/fixtures/price-index-reference.json'), 'utf8'),
 );
 
 export const plain = value => JSON.parse(JSON.stringify(value).replaceAll('\u00a0', ' '));
