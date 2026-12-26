@@ -8,6 +8,7 @@ import {
   startChallenge,
   submitWithProof,
 } from '../../../assets/js/core/proof-of-work.js';
+import { bmoScore, kitScore } from '../../../assets/js/places/score-rule.js';
 import { createButton, createPrivacyNote, fullSetScoreParts } from '../core/parts.js';
 import { createBackButton, replaceSheetContent, sheetContent } from '../core/panel.js';
 import { activePlace, showPlace } from '../places/places.js';
@@ -65,22 +66,6 @@ export const showCommunityScore = async place => {
       communityScoreText(entry, line.classList.contains('kort-folk')) +
       (mine ? `. Din: ${oneDecimal(mine.bmo)}` : '');
   }
-};
-
-const bmoScoreFrom = grades => {
-  const core = [grades.bolle, grades.ost, grades.smor];
-  const weighted =
-    2 * (3 * grades.bolle + 2 * grades.ost + grades.smor) - (Math.max(...core) - Math.min(...core));
-  return Math.floor((10 * weighted + 6) / 12) / 10;
-};
-
-const fullSetScoreFrom = grades => {
-  if (grades.kaffe == null || grades.sodt == null) return null;
-  const all = [grades.bolle, grades.ost, grades.smor, grades.kaffe, grades.sodt];
-  const weighted =
-    2 * (3 * grades.bolle + 2 * grades.ost + 2 * grades.sodt + grades.smor + grades.kaffe) -
-    (Math.max(...all) - Math.min(...all));
-  return Math.floor((10 * weighted + 9) / 18) / 10;
 };
 
 const scoreRow = title => {
@@ -162,11 +147,11 @@ const openRatingForm = (place, fromKeyboard) => {
     const grades = readGrades();
     const complete = Boolean(grades.bolle && grades.ost && grades.smor);
     submitButton.disabled = !complete;
-    liveScore.value.textContent = complete ? oneDecimal(bmoScoreFrom(grades)) : '–';
+    liveScore.value.textContent = complete ? oneDecimal(bmoScore(grades)) : '–';
     liveScore.caption.textContent = complete ? 'ud af 6' : PICK_PROMPT;
-    const fullSet = complete ? fullSetScoreFrom(grades) : null;
-    liveScore.fullSet.hidden = fullSet == null;
-    if (fullSet != null) liveScore.fullSet.replaceChildren(...fullSetScoreParts(fullSet));
+    const isFullSet = complete && Boolean(grades.kaffe && grades.sodt);
+    liveScore.fullSet.hidden = !isFullSet;
+    if (isFullSet) liveScore.fullSet.replaceChildren(...fullSetScoreParts(kitScore(grades)));
   };
 
   form.addEventListener('change', updateLiveScore);
@@ -219,7 +204,7 @@ const openRatingForm = (place, fromKeyboard) => {
 };
 
 const showThanks = (place, result) => {
-  const bmoScore = place.besog?.[0].bmo;
+  const official = place.besog?.[0].bmo;
   const heading = make('h2', null, 'Tak!');
   heading.tabIndex = -1;
   const score = scoreRow('Din BMO-score');
@@ -230,7 +215,7 @@ const showThanks = (place, result) => {
     score.fullSet.append(...fullSetScoreParts(result.kit));
   }
   const facts = make('ul', 'fakta');
-  if (bmoScore != null) facts.append(make('li', null, `Bolle med Ost gav ${oneDecimal(bmoScore)}`));
+  if (official != null) facts.append(make('li', null, `Bolle med Ost gav ${oneDecimal(official)}`));
   facts.append(make('li', null, communityScoreText(result.folk, false)));
   const buttons = make('div', 'tak-knapper');
   if (place.kandidat) {

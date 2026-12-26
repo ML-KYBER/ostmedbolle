@@ -1,4 +1,5 @@
 import { clamp, roundTo } from '../../assets/js/core/numbers.js';
+import { weighBun } from '../../assets/js/places/score-rule.js';
 import { BUTTERS, CHEESES, CUTS, DEFAULTS, DOUGHS, RANGES, TOPPINGS, pick } from './options.js';
 
 const MIN_SCORE = 1;
@@ -150,8 +151,7 @@ export const score = choices => {
   const bolle = limit(bolleScore(c, band));
   const smor = limit(butterScore(c, band));
   const ost = limit(cheeseScore(c, band));
-  const spread = Math.max(bolle, smor, ost) - Math.min(bolle, smor, ost);
-  const total = limit((ost * 2 + bolle * 3 + smor) / 6 - spread / 12);
+  const total = limit(weighBun({ bolle, ost, smor }));
   return { bolle, smor, ost, total, browning: amount, band: band.id };
 };
 

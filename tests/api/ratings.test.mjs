@@ -1,6 +1,8 @@
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
+import { bmoScore, kitScore } from '../../site/assets/js/places/score-rule.js';
 import {
   deviceCode,
   isRefused,
@@ -251,6 +253,28 @@ const standsTheRush = async ({ rate, proofs, scores }) => {
   check('31st action -> rate', isRefused(last, 429, 'rate'), last);
 };
 
+const agreesWithThePage = () => {
+  const steps = [1, 2, 3, 4, 5, 6];
+  const pairs = steps.flatMap(a => steps.map(b => [a, b]));
+  const grades = steps.flatMap(bolle =>
+    pairs.flatMap(([ost, smor]) =>
+      pairs.map(([kaffe, sodt]) => ({ bolle, ost, smor, kaffe, sodt })),
+    ),
+  );
+  const work = `require $argv[1];
+    $scores = fn(array $grades) => [bun_score($grades), coffee_score($grades)];
+    echo json_encode(array_map($scores, json_decode(stream_get_contents(STDIN), true)));`;
+  const { stdout, stderr } = spawnSync(
+    'php',
+    ['-r', work, '--', path.join(SITE, 'api/lib/ratings.php')],
+    { input: JSON.stringify(grades), encoding: 'utf8' },
+  );
+  const server = stdout ? JSON.parse(stdout) : [];
+  const apart = grades.filter((one, i) => !same(server[i], [bmoScore(one), kitScore(one)]));
+  check('the page and the server work out the same score', !apart.length, apart[0] ?? stderr);
+};
+
+agreesWithThePage();
 const [site, crowdedSite] = await Promise.all([openSite(), openSite()]);
 await Promise.all([
   (async () => {

@@ -310,7 +310,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ### Community
 
 - Bedøm: anyone can rate a place's bun, cheese and butter (coffee and something sweet optional) from 1 to 6, with an optional price. The form shows your score live, and your rating can be edited or deleted later.
-- Scores use Bolle med Ost's own formula: a weighted mean (bun ×3, cheese ×2, butter ×1) minus a twelfth of the spread between the best and worst grade, rounded half up in integer arithmetic. It reproduces all 121 of their published scores exactly; KIT extends it with coffee and the sweet.
+- Scores use Bolle med Ost's own formula: a weighted mean (bun ×3, cheese ×2, butter ×1) minus a twelfth of the spread between the best and worst grade, rounded half up. It reproduces all 121 of their published scores exactly; KIT extends it with coffee and the sweet.
 - Folkets score appears from 5 ratings, as a trimmed mean that leaves out the top and bottom fifth. Scores are computed on the server, never taken from the browser.
 - Folkets næste bolle: a monthly vote on where Bolle med Ost reviews next, among 671 cafés and bakeries in Copenhagen and Frederiksberg from OpenStreetMap. Chains count as one entry, and places already reviewed are left out.
 - Each round closes on the last day of the month at 20:00 Copenhagen time. A live top 5 race (FLIP-animated bars, polled every 15 s while visible) and pale dashed pins on the map show the leaders; a winner needs at least 10 votes.
