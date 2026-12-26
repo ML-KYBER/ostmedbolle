@@ -4,6 +4,7 @@ import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { SITE } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 
@@ -58,13 +59,9 @@ for (const [engine, type, options] of [
   ['iphone', webkit, devices['iPhone 13']],
 ]) {
   const browser = await type.launch();
-  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
-  await context.addInitScript(() =>
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() })),
-  );
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
+  const { context, page, troubles } = await openVisitor(browser, BASE, {
+    device: { ...options, serviceWorkers: 'block' },
+  });
   await page.goto(`${BASE}/jul/`);
   await page.waitForSelector('#laerred', { timeout: 20000 });
   check(
@@ -76,7 +73,7 @@ for (const [engine, type, options] of [
     `${engine} the tower page is shown`,
     (await page.locator('h1').textContent()) === 'Bolletårnet',
   );
-  check(`${engine} no page errors after the redirect`, errors.length === 0, errors.join(' | '));
+  check(`${engine} no page errors after the redirect`, !troubles.length, troubles);
   await context.close();
   await browser.close();
 }

@@ -1,46 +1,21 @@
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
-import { ROOT } from '../../support/paths.mjs';
+import { visitorPage } from '../../support/visitor-page.mjs';
+import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { steder } from '../../../site/kort/steder.js';
+import { fakeSharing, gotoMap } from '../../support/map-page.mjs';
 
 const BASE = await siteAddress();
-const SHOTS = path.join(ROOT, 'previews/natbyg');
+const SHOTS = path.join(RESULTS, 'taste');
 
 const { check, finish } = createSuite();
 
 const newPage = async (browser, options, { seed = {}, crowd = null, stubShare = false } = {}) => {
-  const context = await browser.newContext(options);
-  await context.addInitScript(
-    ({ seed, stub }) => {
-      localStorage.setItem('bmo-rum', '1');
-      localStorage.setItem('bmo-by', '1');
-      if (!localStorage.getItem('bmo-samtykke'))
-        localStorage.setItem(
-          'bmo-samtykke',
-          JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }),
-        );
-      for (const [key, value] of Object.entries(seed))
-        if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(value));
-      document.addEventListener('securitypolicyviolation', e =>
-        console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`),
-      );
-      if (stub) {
-        window.__shared = [];
-        Object.defineProperty(navigator, 'share', {
-          configurable: true,
-          value: async data => {
-            window.__shared.push(data);
-          },
-        });
-      } else if ('share' in navigator) {
-        Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
-      }
-    },
-    { seed, stub: stubShare },
-  );
-  await context.route('**/api/bedom.php', route =>
+  const page = await visitorPage(browser, BASE, { device: options, store: seed });
+  await page.context().addInitScript(fakeSharing, stubShare);
+  await page.context().route('**/api/bedom.php', route =>
     route.request().method() === 'GET'
       ? route.fulfill({
           contentType: 'application/json',
@@ -48,30 +23,14 @@ const newPage = async (browser, options, { seed = {}, crowd = null, stubShare = 
         })
       : route.continue(),
   );
-  const page = await context.newPage();
-  page.problems = [];
   page.on('request', r => {
     const url = r.url();
     if (/^https?:/.test(url) && new URL(url).hostname !== '127.0.0.1')
       page.problems.push(`request left the origin: ${url}`);
   });
-  page.on('console', m => {
-    if (m.type() === 'error' && !page.shooting) page.problems.push(m.text().slice(0, 200));
-  });
-  page.on('pageerror', e => page.problems.push(e.message.slice(0, 200)));
-  page.on('response', r => {
-    if (r.status() >= 400 && !r.url().includes('/api/steder.php'))
-      page.problems.push(`${r.status()} ${r.url()}`);
-  });
   return page;
 };
 
-const openMap = async (page, hash = '') => {
-  await page.goto(`${BASE}/kort/${hash}`);
-  await page.waitForSelector('html.klar', { timeout: 30000 });
-};
-
-const { steder } = await import(pathToFileURL(path.join(ROOT, 'site/kort/steder.js')));
 const rated = steder.filter(p => !p.lukket && p.besog[0].bmo != null).slice(0, 8);
 const crowd = Object.fromEntries(
   rated.map((p, i) => [p.slug, [6 + i, Math.max(1, p.besog[0].bmo - 0.4)]]),
@@ -106,19 +65,17 @@ for (const [label, engine, options, mobile] of [
   const moreButton = mobile ? '#merek-mobil' : '#merek';
   const view = page => page.locator('#sted .smag');
   const shot = async (page, name) => {
-    page.shooting = true;
     await page.waitForFunction(() =>
       document.getAnimations().every(a => a.playState !== 'running'),
     );
     await page.waitForTimeout(150);
     await page.screenshot({ path: path.join(SHOTS, `smag3-${name}.png`) });
     await page.waitForTimeout(300);
-    page.shooting = false;
   };
   const tag = mobile ? 'iphone' : 'desk';
 
   let page = await newPage(browser, options, { crowd });
-  await openMap(page);
+  await gotoMap(page, BASE);
   await page.click(moreButton);
   await page.waitForSelector('#sted.ind .mere-menu');
   const tile = page.locator('.mere-kort .smag-ind');
@@ -192,7 +149,7 @@ for (const [label, engine, options, mobile] of [
     crowd,
     stubShare: mobile,
   });
-  await openMap(page, '#smagsprofil');
+  await gotoMap(page, BASE, '#smagsprofil');
   await page.waitForSelector('#sted .smag .smag-dom');
   check(
     label + ' deep link opens the panel',
@@ -284,7 +241,7 @@ for (const [label, engine, options, mobile] of [
   await page.context().close();
 
   page = await newPage(browser, options, { seed: { 'bmo-bedom': ratedSeed } });
-  await openMap(page, '#smagsprofil');
+  await gotoMap(page, BASE, '#smagsprofil');
   await page.waitForSelector('#sted .smag .smag-dom');
   check(
     label + ' no crowd: no estimate note',
@@ -321,7 +278,7 @@ for (const [label, engine, options, mobile] of [
     { ...options, reducedMotion: 'reduce' },
     { seed: { 'bmo-bolletype': quizSeed }, crowd },
   );
-  await openMap(page, '#smagsprofil');
+  await gotoMap(page, BASE, '#smagsprofil');
   await page.waitForSelector('#sted .smag .smag-dom');
   check(label + ' quiz only: three shapes', (await page.locator('.smag-form').count()) === 3);
   check(
@@ -343,7 +300,7 @@ for (const [label, engine, options, mobile] of [
       crowd,
     });
     await page.setViewportSize({ width: 320, height: 640 });
-    await openMap(page, '#smagsprofil');
+    await gotoMap(page, BASE, '#smagsprofil');
     await page.waitForSelector('#sted .smag .smag-dom');
     await page.waitForTimeout(900);
     const fit = await page.evaluate(() => {

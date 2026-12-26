@@ -1,6 +1,7 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 
@@ -11,21 +12,7 @@ for (const [label, engine, options] of [
   ['webkit iPhone', webkit, devices['iPhone 13']],
 ]) {
   const browser = await engine.launch();
-  const context = await browser.newContext(options);
-  await context.addInitScript(() => {
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-  });
-  const page = await context.newPage();
-  const errors = [];
-  page.on('console', m => {
-    if (m.type() === 'error') errors.push(m.text().slice(0, 160));
-  });
-  page.on('pageerror', e => errors.push(e.message.slice(0, 160)));
-  page.on('response', r => {
-    if (r.status() >= 400) errors.push(r.status() + ' ' + r.url());
-  });
+  const { page, troubles: errors } = await openVisitor(browser, BASE, { device: options });
   const sheet = page.locator('#sted');
   const content = page.locator('#sted .indhold');
 
@@ -327,23 +314,14 @@ for (const [label, engine, options] of [
     JSON.stringify(embedded.messages),
   );
 
-  console.log(label + ' errors:', errors.length ? errors.join(' | ') : 'none');
-  check(label + ' no errors', errors.length === 0);
+  check(label + ' no errors', errors.length === 0, errors);
   await browser.close();
 }
 {
   const browser = await chromium.launch();
-  const context = await browser.newContext({
-    viewport: { width: 320, height: 640 },
-    isMobile: true,
-    hasTouch: true,
+  const { page } = await openVisitor(browser, BASE, {
+    device: { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true },
   });
-  await context.addInitScript(() => {
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-  });
-  const page = await context.newPage();
   await page.goto(`${BASE}/kort/`);
   await page.waitForSelector('html.klar', { timeout: 20000 });
   await page.waitForTimeout(1500);
@@ -451,18 +429,16 @@ for (const [label, engine, options] of [
 }
 {
   const browser = await webkit.launch();
-  const context = await browser.newContext({ ...devices['iPhone 13'], bypassCSP: true });
+  const { context, page } = await openVisitor(browser, BASE, {
+    device: { ...devices['iPhone 13'], bypassCSP: true },
+  });
   await context.addInitScript(() => {
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
     addEventListener('DOMContentLoaded', () => {
       const style = document.createElement('style');
       style.textContent = 'html{font-size:200% !important}';
       document.head.append(style);
     });
   });
-  const page = await context.newPage();
   await page.goto(`${BASE}/kort/`);
   await page.waitForSelector('html.klar', { timeout: 20000 });
   await page.waitForTimeout(1500);
@@ -503,13 +479,7 @@ for (const [label, engine, options, dockId] of [
   ['webkit iPhone', webkit, devices['iPhone 13'], '#merek-mobil'],
 ]) {
   const browser = await engine.launch();
-  const context = await browser.newContext(options);
-  await context.addInitScript(() => {
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-  });
-  const page = await context.newPage();
+  const { page } = await openVisitor(browser, BASE, { device: options });
   await page.goto(`${BASE}/kort/`);
   await page.waitForSelector('html.klar', { timeout: 20000 });
   const ringless = () =>
@@ -588,13 +558,7 @@ for (const [label, engine, options] of [
   ['chromium 1024x420', chromium, { viewport: { width: 1024, height: 420 } }],
 ]) {
   const browser = await engine.launch();
-  const context = await browser.newContext(options);
-  await context.addInitScript(() => {
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-  });
-  const page = await context.newPage();
+  const { page } = await openVisitor(browser, BASE, { device: options });
   for (const hash of ['', '#gaet-bollen', '#spoerg']) {
     await page.goto(`${BASE}/kort/${hash}`);
     await page.waitForSelector('html.klar', { timeout: 20000 });

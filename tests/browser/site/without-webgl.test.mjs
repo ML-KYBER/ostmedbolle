@@ -2,11 +2,13 @@ import { AXE } from '../../support/axe.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { visitorPage } from '../../support/visitor-page.mjs';
+import { noWebGL } from '../../support/no-webgl.mjs';
 
 const BASE = await siteAddress();
 const ONLY = process.argv[3] || '';
 const AT_ONCE = 3;
-const { defaultBrowserType: _, ...PHONE } = devices['iPhone 13'];
+const PHONE = devices['iPhone 13'];
 const touch = (width, height) => ({
   viewport: { width, height },
   deviceScaleFactor: 2,
@@ -16,7 +18,7 @@ const touch = (width, height) => ({
 const DESK = { viewport: { width: 1440, height: 900 } };
 const ENGINES = {
   Chromium: {
-    launch: () => chromium.launch({ args: ['--headless=new', '--disable-3d-apis'] }),
+    launch: () => chromium.launch({ args: ['--disable-3d-apis'] }),
     flow: DESK,
     sizes: { desk: DESK, 768: { viewport: { width: 768, height: 1024 } } },
   },
@@ -40,38 +42,18 @@ const LINKS = {
 
 const { check, finish } = createSuite();
 
-const seed = answered => {
-  localStorage.setItem('bmo-rum', '1');
-  localStorage.setItem('bmo-by', '1');
-  localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: answered }));
-  document.addEventListener('securitypolicyviolation', e =>
-    console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`),
-  );
-  const { getContext } = HTMLCanvasElement.prototype;
-  HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
-    return /webgl/.test(kind) ? null : getContext.call(this, kind, ...rest);
-  };
-};
-
 const open = async (browser, options, address, { time = null, missing = '' } = {}) => {
-  const context = await browser.newContext({
-    serviceWorkers: 'block',
-    locale: 'da-DK',
-    timezoneId: 'Europe/Copenhagen',
-    ...options,
+  const consent = { v: 1, valg: 'nej', tid: (time ?? new Date()).getTime() };
+  const page = await visitorPage(browser, BASE, {
+    device: { serviceWorkers: 'block', ...options },
+    store: { 'bmo-rum': '1', 'bmo-by': '1', 'bmo-samtykke': consent },
+    first: true,
+    now: time ?? undefined,
   });
-  await context.addInitScript(seed, (time ?? new Date()).getTime());
-  const page = await context.newPage();
+  await page.context().addInitScript(noWebGL);
   page.setDefaultTimeout(10000);
-  page.problems = [];
   page.fetched = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !/apply a stylesheet/.test(m.text()))
-      page.problems.push(m.text().slice(0, 200));
-  });
-  page.on('pageerror', e => page.problems.push(e.message.slice(0, 200)));
   page.on('request', r => page.fetched.push(r.url()));
-  if (time) await page.clock.setFixedTime(time);
   if (missing) await page.route(missing, route => route.abort());
   await page.goto(BASE + address);
   return page;

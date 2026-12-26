@@ -1,63 +1,45 @@
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
-import { ROOT } from '../../support/paths.mjs';
+import { visitorPage } from '../../support/visitor-page.mjs';
+import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { gotoMap } from '../../support/map-page.mjs';
 
 const BASE = await siteAddress();
-const SHOTS = path.join(ROOT, 'previews/natbyg');
+const SHOTS = path.join(RESULTS, 'ask');
 const TUESDAY = new Date('2026-12-15T10:30:00+01:00');
 const HOME = { latitude: 55.6932, longitude: 12.5523 };
 
 const { check, finish } = createSuite();
 
+const countPositionReads = () => {
+  window.__positionReads = 0;
+  const real = navigator.geolocation;
+  if (!real) return;
+  for (const name of ['getCurrentPosition', 'watchPosition']) {
+    const original = real[name].bind(real);
+    real[name] = (...args) => {
+      window.__positionReads++;
+      return original(...args);
+    };
+  }
+};
+
 const newPage = async (browser, options, { geolocation = false } = {}) => {
-  const context = await browser.newContext({
-    ...options,
-    ...(geolocation ? { geolocation: HOME, permissions: ['geolocation'] } : {}),
+  const page = await visitorPage(browser, BASE, {
+    device: {
+      ...options,
+      ...(geolocation ? { geolocation: HOME, permissions: ['geolocation'] } : {}),
+    },
+    now: TUESDAY,
   });
-  await context.addInitScript(() => {
-    window.__positionReads = 0;
-    const real = navigator.geolocation;
-    if (!real) return;
-    for (const name of ['getCurrentPosition', 'watchPosition']) {
-      const original = real[name].bind(real);
-      real[name] = (...args) => {
-        window.__positionReads++;
-        return original(...args);
-      };
-    }
-  });
-  await context.addInitScript(tid => {
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    if (!localStorage.getItem('bmo-samtykke'))
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid }));
-    document.addEventListener('securitypolicyviolation', e =>
-      console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`),
-    );
-  }, TUESDAY.getTime());
-  const page = await context.newPage();
-  page.problems = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !page.shooting) page.problems.push(m.text().slice(0, 200));
-  });
-  page.on('pageerror', e => page.problems.push(e.message.slice(0, 200)));
+  await page.context().addInitScript(countPositionReads);
   page.foreign = [];
   page.on('request', r => {
     if (!r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url())) page.foreign.push(r.url());
   });
-  page.on('response', r => {
-    if (r.status() >= 400 && !r.url().includes('/api/steder.php'))
-      page.problems.push(`${r.status()} ${r.url()}`);
-  });
-  await page.clock.setFixedTime(TUESDAY);
   return page;
-};
-
-const openMap = async (page, hash = '') => {
-  await page.goto(`${BASE}/kort/${hash}`);
-  await page.waitForSelector('html.klar', { timeout: 30000 });
 };
 
 const pinCount = page =>
@@ -67,12 +49,10 @@ const pinCount = page =>
   });
 
 const shot = async (page, name) => {
-  page.shooting = true;
   await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'));
   await page.waitForTimeout(900);
   await page.screenshot({ path: path.join(SHOTS, `spoerg3-${name}.png`) });
   await page.waitForTimeout(300);
-  page.shooting = false;
 };
 
 const ask = async (page, text) => {
@@ -92,7 +72,7 @@ for (const [label, engine, options, mobile] of [
   const suffix = mobile ? 'iphone' : 'desk';
 
   let page = await newPage(browser, options);
-  await openMap(page);
+  await gotoMap(page, BASE);
   check(label + ' pins start full', (await pinCount(page)) > 100);
   await page.waitForFunction(
     () => document.querySelector('.kredit').classList.contains('lukket'),
@@ -387,7 +367,7 @@ for (const [label, engine, options, mobile] of [
 
   page = await newPage(browser, options);
   const question = encodeURIComponent('3 billigste boller på nørrebro');
-  await openMap(page, `#spoerg=${question}`);
+  await gotoMap(page, BASE, `#spoerg=${question}`);
   await page.waitForSelector('#sted .spoerg-resultater .rad', { timeout: 10000 });
   check(
     label + ' shared link opens the answer',
@@ -412,13 +392,13 @@ for (const [label, engine, options, mobile] of [
   await page.context().close();
 
   page = await newPage(browser, options);
-  await openMap(page, '#spoerg');
+  await gotoMap(page, BASE, '#spoerg');
   await page.waitForSelector('#sted .spoerg');
   check(label + ' bare hash opens the empty view', (await rowNames(page)).length === 0);
   await page.context().close();
 
   page = await newPage(browser, options);
-  await openMap(page, '#spoerg=%3Cimg%20src%3Dx%3E');
+  await gotoMap(page, BASE, '#spoerg=%3Cimg%20src%3Dx%3E');
   await page.waitForSelector('#sted .spoerg');
   await page.waitForTimeout(300);
   check(
@@ -440,7 +420,7 @@ for (const [label, engine, options, mobile] of [
   for (const bad of ['"text"', '{"a":1}', '5', 'null', '[1,"ok",{"x":1}]']) {
     page = await newPage(browser, options);
     await page.addInitScript(value => localStorage.setItem('bmo-spoerg', value), bad);
-    await openMap(page, '#spoerg');
+    await gotoMap(page, BASE, '#spoerg');
     await page.waitForSelector('#sted .spoerg');
     await ask(page, 'top 3');
     const chips = await page.locator('.spoerg-historik .chip').allTextContents();
@@ -458,7 +438,7 @@ for (const [label, engine, options, mobile] of [
   }
 
   page = await newPage(browser, options, { geolocation: true });
-  await openMap(page, '#spoerg');
+  await gotoMap(page, BASE, '#spoerg');
   await page.waitForSelector('#sted .spoerg');
   await ask(page, 'tæt på mig');
   check(
@@ -511,7 +491,11 @@ for (const [label, engine, options, mobile] of [
     : null;
   if (small) {
     page = await newPage(browser, small);
-    await openMap(page, `#spoerg=${encodeURIComponent('de 3 billigste åbne boller på nørrebro')}`);
+    await gotoMap(
+      page,
+      BASE,
+      `#spoerg=${encodeURIComponent('de 3 billigste åbne boller på nørrebro')}`,
+    );
     await page.waitForSelector('#sted .spoerg-resultater .rad');
     await page.waitForTimeout(500);
     const overflow = await page

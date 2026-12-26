@@ -1,9 +1,4 @@
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { SITE } from './paths.mjs';
 import { createSuite } from './suite.mjs';
-
-export const site = file => pathToFileURL(path.join(SITE, file)).href;
 
 export const { check, finish } = createSuite();
 export const same = (name, got, want) =>
@@ -19,18 +14,18 @@ globalThis.document = new EventTarget();
 const tabs = [];
 globalThis.addEventListener = (type, listener) => type === 'storage' && tabs.push(listener);
 
-export const { REWARDS, GOODS, HATS_EARNED, PLAIN } = await import(site('havet/game/economy.js'));
-export const { PLACES, MISSIONS, SIXES, SEA, distance, placeOf } = await import(
-  site('havet/game/places.js')
-);
-export const { FACTS } = await import(site('havet/game/facts.js'));
-export const { GOALS } = await import(site('havet/game/lines.js'));
-export const daily = await import(site('havet/game/daily.js'));
-export const bank = await import(site('assets/js/cheese/bank.js'));
-export const hats = await import(site('assets/js/kiosk/hats.js'));
+export const { REWARDS, GOODS, HATS_EARNED, PLAIN } =
+  await import('../../site/havet/game/economy.js');
+export const { PLACES, MISSIONS, SIXES, SEA, distance, placeOf } =
+  await import('../../site/havet/game/places.js');
+export const { FACTS } = await import('../../site/havet/game/facts.js');
+export const { GOALS } = await import('../../site/havet/game/lines.js');
+export const daily = await import('../../site/havet/game/daily.js');
+export const bank = await import('../../site/assets/js/cheese/bank.js');
+export const hats = await import('../../site/assets/js/kiosk/hats.js');
 
-export const state = await import(site('havet/game/state.js'));
-export const goal = await import(site('havet/game/goal.js'));
+export const state = await import('../../site/havet/game/state.js');
+export const goal = await import('../../site/havet/game/goal.js');
 
 export const load = (saved, cheese = 0) => {
   box.clear();

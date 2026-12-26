@@ -1,4 +1,4 @@
-import { check, finish, launch, open, clean, seaTools, words } from './lib.mjs';
+import { check, finish, launch, open, clean, seaTools, lines } from './lib.mjs';
 import { sea, land } from './missions-parts.mjs';
 
 const ONLY = process.argv.slice(2).find(value => !value.startsWith('http'));
@@ -16,7 +16,7 @@ const session = async (browser, name, done, plan) => {
   if (ONLY && !name.startsWith(ONLY)) return;
   const started = Date.now(),
     visit = await open(browser, { size: [1024, 700], store: store(done) }),
-    tools = { ...seaTools(visit.page), page: visit.page, check, name, words: await words() };
+    tools = { ...seaTools(visit.page), page: visit.page, check, name, words: lines };
   try {
     await tools.cast();
     await plan(tools);

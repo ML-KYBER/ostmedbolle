@@ -1,5 +1,17 @@
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
+import {
+  facts,
+  flip,
+  jumpTo,
+  openerFor,
+  openPlace,
+  pinOf,
+  settled,
+  until,
+  visible,
+} from '../../support/bakeries-page.mjs';
+import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
 
@@ -7,159 +19,11 @@ const BASE = await siteAddress();
 const ONLY = process.argv[3] || '';
 const AT_ONCE = 3;
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
-const { defaultBrowserType: _, ...PHONE } = devices['iPhone 14'];
-const OSTERBRO = { latitude: 55.7095, longitude: 12.575 };
-const GPU = { args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu'] };
-const ENGINES = { Chromium: () => chromium.launch(GPU), WebKit: () => webkit.launch() };
-const SCORES = { bisgaard: [7, 4.9], 'hart-osterbro': [12, 5.3], 'bager-bosse': [2, null] };
+const PHONE = devices['iPhone 14'];
+const ENGINES = { Chromium: () => chromium.launch(), WebKit: () => webkit.launch() };
 
 const { check, finish } = createSuite();
-
-const until = async (page, test, arg, timeout = 15000) => {
-  const end = Date.now() + timeout;
-  while (Date.now() < end) {
-    if (await page.evaluate(test, arg).catch(() => false)) return true;
-    await page.waitForTimeout(50);
-  }
-  return false;
-};
-
-const settled = page =>
-  page.evaluate(async () => {
-    const { map } = await import('/kort/js/map/map.js');
-    const wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
-      end = performance.now() + 15000;
-    let calm = 0;
-    while (calm < 4 && performance.now() < end) {
-      calm = map.isMoving() || !map.areTilesLoaded() || !map.loaded() ? 0 : calm + 1;
-      await wait(60);
-    }
-  });
-
-const open = async (
-  browser,
-  options,
-  { hash = '', stored = {}, scores = SCORES, place = OSTERBRO } = {},
-) => {
-  const context = await browser.newContext({
-    serviceWorkers: 'block',
-    locale: 'da-DK',
-    timezoneId: 'Europe/Copenhagen',
-    geolocation: place,
-    permissions: ['geolocation'],
-    ...options,
-  });
-  await context.addInitScript(stored => {
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    if (!sessionStorage.getItem('__seed')) {
-      sessionStorage.setItem('__seed', '1');
-      for (const [key, value] of Object.entries(stored)) localStorage.setItem(key, value);
-    }
-    document.addEventListener('securitypolicyviolation', e =>
-      console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`),
-    );
-  }, stored);
-  const page = await context.newPage();
-  page.problems = [];
-  page.fetched = [];
-  page.on('console', m => {
-    const text = m.text();
-    const isTrouble = m.type() === 'error' || /could not be loaded/.test(text);
-    if (isTrouble && !page.expectsTrouble && !/apply a stylesheet/.test(text))
-      page.problems.push(text.slice(0, 200));
-  });
-  page.on('pageerror', e => page.problems.push(e.message.slice(0, 200)));
-  page.on('request', r => page.fetched.push(r.url()));
-  if (scores)
-    await page.route('**/api/bedom.php', route =>
-      route.request().method() === 'GET'
-        ? route.fulfill({ json: { steder: scores, fra: 5 } })
-        : route.continue(),
-    );
-  await page.goto(`${BASE}/kort/${hash}`);
-  await page.waitForSelector('html.klar', { timeout: 30000 });
-  await settled(page);
-  return page;
-};
-
-const facts = page =>
-  page.evaluate(async () => {
-    const [{ map }, { unvisited }, { steder }, { state }] = await Promise.all(
-      ['map/map', 'places/unvisited', 'places/place-data', 'core/state'].map(
-        name => import(`/kort/js/${name}.js`),
-      ),
-    );
-    const shown = map.getLayer('flere')
-      ? map.queryRenderedFeatures({ layers: ['flere'] }).map(({ properties }) => properties.i)
-      : [];
-    const source = map.getSource('flere')?.serialize().data.features ?? [];
-    return {
-      on: unvisited.on,
-      stored: localStorage.getItem('bmo-kort-lag'),
-      loaded: unvisited.places.length,
-      drawn: source.length,
-      shown: new Set(shown).size,
-      title: document.querySelector('.tal').textContent,
-      reviewed: steder.length,
-      zoom: map.getZoom(),
-      view: state.view,
-      place: state.activePlace,
-      unvisited: state.unvisited?.slug ?? null,
-      hash: location.hash,
-      wide: document.documentElement.scrollWidth > innerWidth,
-    };
-  });
-
-const flip = async (page, isPhone) => {
-  const act = selector => (isPhone ? page.locator(selector).tap() : page.locator(selector).click());
-  await act('#verden');
-  await page.waitForSelector('.hop.ind');
-  await page.waitForTimeout(300);
-  await act('.hop-skift');
-  await page.waitForSelector('.hop', { state: 'hidden' });
-  await settled(page);
-};
-
-const jumpTo = async (page, center, zoom) => {
-  await page.evaluate(
-    async ({ center, zoom }) => {
-      const { map } = await import('/kort/js/map/map.js');
-      map.jumpTo({ center, zoom });
-    },
-    { center, zoom },
-  );
-  await settled(page);
-};
-
-const openPlace = (page, slug) =>
-  page.evaluate(async slug => {
-    const [{ loadUnvisited }, { openUnvisited }] = await Promise.all([
-      import('/kort/js/places/unvisited.js'),
-      import('/kort/js/places/unvisited-card.js'),
-    ]);
-    const places = await loadUnvisited();
-    openUnvisited(
-      places.find(place => place.slug === slug),
-      false,
-    );
-  }, slug);
-
-const pinOf = (page, slug) =>
-  page.evaluate(async slug => {
-    const { map } = await import('/kort/js/map/map.js');
-    const { unvisited } = await import('/kort/js/places/unvisited.js');
-    const place = unvisited.places.find(one => one.slug === slug);
-    const { x, y } = map.project([place.lon, place.lat]);
-    const feature = map
-      .getSource('flere')
-      .serialize()
-      .data.features.find(({ properties }) => properties.i === place.id);
-    return { x, y, score: feature?.properties.s ?? null };
-  }, slug);
-
-const visible = (page, selector) => page.locator(`#sted ${selector}:visible`).first();
+const open = openerFor(BASE);
 
 const theSwitch = async (label, launch, options) => {
   const browser = await launch(),
@@ -659,8 +523,7 @@ const rating = async (label, launch, options) => {
       !thanks.cut,
     thanks,
   );
-  if (process.env.SHOTS)
-    await page.screenshot({ path: path.join(process.env.SHOTS, `tak-${label}.png`) });
+  await page.screenshot({ path: path.join(RESULTS, 'more-bakeries', `thanks-${label}.png`) });
   await page.click('text=Tilbage til stedet');
   await page.waitForSelector('#sted .kandidat-skilt', { state: 'attached' });
   await page.waitForTimeout(500);
@@ -682,7 +545,9 @@ const rating = async (label, launch, options) => {
     );
   });
   check(`${label}: a place nobody knows is refused`, refused !== 'taken', refused);
-  page.problems = page.problems.filter(text => !/status of 4\d\d/.test(text));
+  // The refusal above is the server's own answer, not a fault of the page.
+  const others = page.problems.filter(text => !/status of 4\d\d|^4\d\d /.test(text));
+  page.problems.splice(0, page.problems.length, ...others);
   await visible(page, '.bedom-knap').click();
   await page.waitForSelector('form.bedom');
   await page.locator('#sted .tilbage').first().click();

@@ -1,16 +1,22 @@
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { chromium, webkit } from '../../support/browsers.mjs';
-import { SITE } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
+import * as lines from '../../../site/havet/game/lines.js';
 
 const BASE = await siteAddress();
 const { check, finish } = createSuite();
-const GL = ['--headless=new', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
+const launch = (name = 'chromium') => (name === 'webkit' ? webkit.launch() : chromium.launch());
 
-const launch = (name = 'chromium') =>
-  name === 'webkit' ? webkit.launch() : chromium.launch({ args: GL });
+const withoutWebGL = () => {
+  const real = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+    return /webgl/.test(kind) ? null : real.call(this, kind, ...rest);
+  };
+};
+
+const largeText = size =>
+  addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = size));
 
 const open = async (browser, options = {}) => {
   const {
@@ -23,59 +29,38 @@ const open = async (browser, options = {}) => {
   } = options;
   const [width, height] = size,
     phone = width < 700 || height < 500;
-  const context = await browser.newContext({
-    viewport: { width, height },
-    deviceScaleFactor: 1,
-    hasTouch: phone,
-    isMobile: phone && browser.browserType().name() === 'chromium',
-    colorScheme: night ? 'dark' : 'light',
-    reducedMotion: still ? 'reduce' : 'no-preference',
-  });
-  await context.addInitScript(
-    ([night, store, noGl, big]) => {
-      window.__csp = [];
-      addEventListener('securitypolicyviolation', event =>
-        window.__csp.push(`${event.violatedDirective} ${event.blockedURI} ${event.sourceFile}`),
-      );
-      if (noGl) {
-        const real = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
-          return /webgl/.test(kind) ? null : real.call(this, kind, ...rest);
-        };
-      }
-      if (big)
-        addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = big));
-      if (sessionStorage.getItem('sat')) return;
-      sessionStorage.setItem('sat', '1');
-      localStorage.setItem('bmo-mode', night ? 'dark' : 'light');
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-      for (const [key, value] of Object.entries(store))
-        localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+  const visitor = await openVisitor(browser, BASE, {
+    device: {
+      viewport: { width, height },
+      deviceScaleFactor: 1,
+      hasTouch: phone,
+      isMobile: phone && browser.browserType().name() === 'chromium',
+      colorScheme: night ? 'dark' : 'light',
+      reducedMotion: still ? 'reduce' : 'no-preference',
     },
-    [night, store, noGl, big],
-  );
-  const page = await context.newPage(),
-    errors = [],
-    foreign = [];
+    store: {
+      'bmo-mode': night ? 'dark' : 'light',
+      'bmo-samtykke': { v: 1, valg: 'nej', tid: Date.now() },
+      ...store,
+    },
+    first: true,
+  });
+  const { context, page, troubles: errors, violations } = visitor;
+  if (noGl) await context.addInitScript(withoutWebGL);
+  if (big) await context.addInitScript(largeText, big);
   page.setDefaultTimeout(15000);
-  page.on('pageerror', error => errors.push(String(error.stack ?? error).slice(0, 300)));
-  page.on('console', message => {
-    if (message.type() === 'error') errors.push(message.text().slice(0, 300));
-  });
-  page.on('response', response => {
-    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
-  });
+  const foreign = [];
   page.on('request', request => {
     const url = request.url();
     if (!url.startsWith(BASE) && !url.startsWith('data:')) foreign.push(url);
   });
   await page.goto(`${BASE}/havet/`);
   await page.waitForFunction(() => window.havet);
-  return { context, page, errors, foreign };
+  return { context, page, errors, foreign, violations };
 };
 
-const clean = async (name, { page, errors, foreign }) => {
-  const csp = await page.evaluate(() => window.__csp).catch(() => []);
+const clean = async (name, { errors, foreign, violations }) => {
+  const csp = await violations().catch(() => []);
   check(`${name}: no console errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
   check(`${name}: no other host`, foreign.length === 0, foreign.slice(0, 3).join(' '));
   check(`${name}: no CSP violation`, csp.length === 0, csp.slice(0, 3).join(' | '));
@@ -128,6 +113,4 @@ const seaTools = page => {
   return { run, sim, put, offered, pick, dock, saved, bank, prompt, line, cast };
 };
 
-const words = () => import(pathToFileURL(path.join(SITE, 'havet/game/lines.js')).href);
-
-export { words, BASE, check, finish, launch, open, clean, seaTools };
+export { lines, BASE, check, finish, launch, open, clean, seaTools };

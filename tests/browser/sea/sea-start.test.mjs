@@ -1,6 +1,4 @@
-import { check, finish, launch, open, clean, seaTools, words } from './lib.mjs';
-
-let lines;
+import { check, finish, launch, open, clean, seaTools, lines } from './lib.mjs';
 
 const dayBefore = back => {
   const date = new Date(Date.now() - back * 86400000);
@@ -195,7 +193,7 @@ const sky = browser =>
 
 const quayChart = browser =>
   run(browser, 'chart on the quay', { store: stored({ done: { fyr: {} } }) }, async t => {
-    const { page, run: js, stop } = t;
+    const { page, run: js } = t;
     await page.waitForSelector('.kaj-stop button');
     await page.locator('.stop-tavle').dispatchEvent('click');
     await page.locator('dialog[open] button', { hasText: lines.CHART.title }).click();
@@ -231,7 +229,6 @@ const ending = browser => {
   });
 };
 
-lines = await words();
 const browser = await launch(),
   lane = async list => {
     for (const test of list) await test(browser);

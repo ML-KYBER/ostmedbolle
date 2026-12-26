@@ -1,133 +1,108 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
+import { comesTrue } from '../../support/comes-true.mjs';
+import { openMap } from '../../support/map-visitor.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
-const BASE = await siteAddress();
+const address = await siteAddress();
+const { part, finish } = createSuite();
 
-const { check, finish } = createSuite();
 const CARDS = [
   ['kort/#sol', '#solside[aria-pressed="true"]'],
   ['kort/#gaet-bollen', '#sted .gaet'],
   ['kort/#smagsprofil', '#sted .smag'],
 ];
 
-const open = async (browser, options, { dark = false, reduced = false } = {}) => {
-  const context = await browser.newContext({
-    ...options,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  });
-  await context.addInitScript(dark => {
-    window.__csp = [];
-    document.addEventListener('securitypolicyviolation', e =>
-      window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
-    );
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    if (dark) localStorage.setItem('bmo-mode', 'dark');
-  }, dark);
+// Safari's words for map tiles that were still on their way when the visitor left the map.
+const CUT_OFF = /\.pmtiles\S* due to access control checks/;
 
-  const page = await context.newPage();
-  const errors = [];
-  page.on('console', m => {
-    if (m.type() === 'error') errors.push(m.text().slice(0, 200));
-  });
-  page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
-  return { context, page, errors };
+const MODES = [
+  { name: 'light' },
+  { name: 'dark', dark: true },
+  { name: 'reduced motion', reduced: true },
+];
+
+const whereAmI = page => page.evaluate(() => location.pathname + location.hash);
+
+const flyOut = async (page, check, href, selector) => {
+  await page.locator(`.univers-kort a[href="${href}"]`).click();
+  await page.waitForTimeout(500);
+  const during = {
+    plane: await page.evaluate(() => Boolean(document.querySelector('.dyk .fly'))),
+    address: await whereAmI(page),
+  };
+  check('the plane flies', during.plane, during);
+  check('address', during.address === `/${href}`, during.address);
+  await page.waitForSelector('.kortlag.vis', { timeout: 15_000 });
+  const feature = page.frameLocator('.kortlag iframe').locator(selector).first();
+  check('the feature opens in the layer', await comesTrue(feature.waitFor({ timeout: 15_000 })));
+  check(
+    'the universe is inert under the map',
+    await page.evaluate(() => document.querySelector('main').inert),
+  );
+  await page.waitForTimeout(2600);
+  check('film cleaned up after the dive', (await page.locator('.dyk').count()) === 0);
 };
 
-const frameOf = page => page.frameLocator('.kortlag iframe');
+const flyBack = async (visitor, check) => {
+  const { page } = visitor;
+  await page.goBack();
+  await page.waitForTimeout(600);
+  check('the plane flies back', (await page.locator('.dyk .fly').count()) === 1);
+  await page.waitForFunction(
+    () => !document.querySelector('.kortlag').classList.contains('vis'),
+    null,
+    { timeout: 15_000 },
+  );
+  await page.waitForTimeout(2600);
+  const after = await page.evaluate(() => ({
+    address: location.pathname + location.hash,
+    film: document.querySelectorAll('.dyk').length,
+    inert: document.querySelector('main').inert,
+  }));
+  check('back on the front page', after.address === '/' && after.film === 0 && !after.inert, after);
+  const violations = await visitor.violations();
+  check('no CSP violations', !violations.length, violations);
+  check('no errors', !visitor.troubles.length, visitor.troubles);
+};
 
-const cards = async (browser, label, options, phone) => {
+const cards = async (browser, label, device) => {
   for (const [href, selector] of CARDS) {
-    const { context, page, errors } = await open(browser, options);
-    await page.goto(`${BASE}/`);
+    const check = part(`${label} ${href}`);
+    const visitor = await openVisitor(browser, address, {
+      device: { ...device, reducedMotion: 'no-preference' },
+    });
+    const { page } = visitor;
+    await page.goto(`${address}/`);
     await page.waitForSelector('.gade .uk');
-    await page.waitForTimeout(1500);
-    await page.waitForTimeout(1500);
-    const card = page.locator(`.univers-kort a[href="${href}"]`);
-    await card.click();
-    await page.waitForTimeout(500);
-    const during = await page.evaluate(() => ({
-      plane: !!document.querySelector('.dyk .fly'),
-      address: location.pathname + location.hash,
-    }));
-    check(`${label} ${href}: the plane flies`, during.plane, JSON.stringify(during));
-    check(`${label} ${href}: address`, during.address === '/' + href, during.address);
-    await page.waitForSelector('.kortlag.vis', { timeout: 15000 });
-    let opened = true;
-    await frameOf(page)
-      .locator(selector)
-      .first()
-      .waitFor({ timeout: 15000 })
-      .catch(() => (opened = false));
-    check(`${label} ${href}: the feature opens in the layer`, opened);
-    check(
-      `${label} ${href}: the universe is inert under the map`,
-      await page.evaluate(() => document.querySelector('main').inert),
-    );
-    await page.waitForTimeout(2600);
-    check(
-      `${label} ${href}: film cleaned up after the dive`,
-      (await page.locator('.dyk').count()) === 0,
-    );
-    await page.goBack();
-    await page.waitForTimeout(600);
-    check(
-      `${label} ${href}: the plane flies back`,
-      (await page.locator('.dyk .fly').count()) === 1,
-    );
-    await page.waitForFunction(
-      () => !document.querySelector('.kortlag').classList.contains('vis'),
-      null,
-      { timeout: 15000 },
-    );
-    await page.waitForTimeout(2600);
-    const after = await page.evaluate(() => ({
-      address: location.pathname + location.hash,
-      film: document.querySelectorAll('.dyk').length,
-      inert: document.querySelector('main').inert,
-      csp: window.__csp,
-    }));
-    check(
-      `${label} ${href}: back on the front page`,
-      after.address === '/' && after.film === 0 && !after.inert,
-      JSON.stringify(after),
-    );
-    check(`${label} ${href}: no CSP violations`, after.csp.length === 0, after.csp.join(' | '));
-    check(`${label} ${href}: no errors`, errors.length === 0, errors.join(' | '));
-    await context.close();
+    // The street's own entrance has to be over before a card can be clicked.
+    await page.waitForTimeout(3000);
+    await flyOut(page, check, href, selector);
+    await flyBack(visitor, check);
+    await visitor.close();
   }
 };
 
-const home = async (browser, label, options, mode) => {
-  const { context, page, errors } = await open(browser, options, mode);
-  await page.goto(`${BASE}/kort/`);
-  await page.waitForSelector('html.klar', { timeout: 20000 });
-  await page.waitForTimeout(800);
-  const navigated = page.waitForURL(`${BASE}/`, { timeout: 15000 });
-  await page.locator('.hjem').click();
-  if (!mode.reduced) {
-    await page.waitForTimeout(250);
-    const sky = await page.evaluate(() => {
-      const el = document.querySelector('.portal');
-      return (
-        el && { colour: getComputedStyle(el).backgroundColor, dark: el.classList.contains('mork') }
-      );
-    });
-    const want = mode.dark ? 'rgb(20, 27, 47)' : 'rgb(249, 243, 232)';
-    check(
-      `${label} ${mode.name}: the map lifts into the sky colour`,
-      sky && sky.colour === want && sky.dark === !!mode.dark,
-      JSON.stringify(sky),
+const skyColour = page =>
+  page.evaluate(() => {
+    const portal = document.querySelector('.portal');
+    return (
+      portal && {
+        colour: getComputedStyle(portal).backgroundColor,
+        dark: portal.classList.contains('mork'),
+      }
     );
-  }
-  await navigated;
-  const landing = await page.evaluate(
+  });
+
+// Watches the front page for four seconds, from the first frame it has.
+const watchLanding = page =>
+  page.evaluate(
     () =>
       new Promise(resolve => {
+        const root = document.documentElement;
         const seen = {
-          fraKort: document.documentElement.classList.contains('fra-kort'),
+          fraKort: root.classList.contains('fra-kort'),
           plane: false,
           clouds: 0,
           orange: false,
@@ -135,82 +110,74 @@ const home = async (browser, label, options, mode) => {
         const portal = document.querySelector('.portal');
         const look = () => {
           if (document.querySelector('.dyk .fly')) seen.plane = true;
-          seen.clouds = Math.max(
-            seen.clouds,
-            document.querySelectorAll('.dyk svg:not(.fly)').length,
-          );
-          const bg = getComputedStyle(portal).backgroundImage;
-          if (document.documentElement.classList.contains('fra-kort') && bg && bg !== 'none')
-            seen.orange = true;
+          const clouds = document.querySelectorAll('.dyk svg:not(.fly)').length;
+          seen.clouds = Math.max(seen.clouds, clouds);
+          const image = getComputedStyle(portal).backgroundImage;
+          if (root.classList.contains('fra-kort') && image && image !== 'none') seen.orange = true;
         };
         const timer = setInterval(look, 50);
         setTimeout(() => {
           clearInterval(timer);
           look();
           seen.after = {
-            fraKort: document.documentElement.classList.contains('fra-kort'),
+            fraKort: root.classList.contains('fra-kort'),
             film: document.querySelectorAll('.dyk').length,
             portal: getComputedStyle(portal).display,
             mainOpacity: getComputedStyle(document.querySelector('main')).opacity,
           };
-          seen.csp = window.__csp;
           resolve(seen);
         }, 4000);
       }),
   );
-  if (mode.reduced) {
-    check(
-      `${label} ${mode.name}: no plane under reduced motion`,
-      !landing.plane,
-      JSON.stringify(landing),
-    );
-  } else {
-    check(
-      `${label} ${mode.name}: the landing starts covered`,
-      landing.fraKort,
-      JSON.stringify(landing),
-    );
-    check(
-      `${label} ${mode.name}: the plane flies in on the front page`,
-      landing.plane,
-      JSON.stringify(landing),
-    );
-    check(
-      `${label} ${mode.name}: the clouds close in on the button`,
-      landing.clouds > 0,
-      landing.clouds,
-    );
-    check(`${label} ${mode.name}: no orange portal`, !landing.orange, JSON.stringify(landing));
+
+const landed = (landing, check, reduced) => {
+  if (reduced) check('no plane under reduced motion', !landing.plane, landing);
+  else {
+    check('the landing starts covered', landing.fraKort, landing);
+    check('the plane flies in on the front page', landing.plane, landing);
+    check('the clouds close in on the button', landing.clouds > 0, landing.clouds);
+    check('no orange portal', !landing.orange, landing);
   }
+  const { after } = landing;
   check(
-    `${label} ${mode.name}: the front page is back and clean`,
-    !landing.after.fraKort &&
-      landing.after.film === 0 &&
-      landing.after.portal === 'none' &&
-      landing.after.mainOpacity === '1',
-    JSON.stringify(landing.after),
+    'the front page is back and clean',
+    !after.fraKort && after.film === 0 && after.portal === 'none' && after.mainOpacity === '1',
+    after,
   );
-  check(
-    `${label} ${mode.name}: no CSP violations`,
-    landing.csp.length === 0,
-    landing.csp.join(' | '),
-  );
-  check(`${label} ${mode.name}: no errors`, errors.length === 0, errors.join(' | '));
-  await context.close();
 };
 
-for (const [label, launcher, options, phone] of [
-  ['chromium desktop', chromium, { viewport: { width: 1440, height: 900 } }, false],
-  ['webkit iPhone', webkit, devices['iPhone 13'], true],
+const home = async (browser, label, device, { name, dark = false, reduced = false }) => {
+  const check = part(`${label} ${name}`);
+  const visitor = await openMap(browser, address, {
+    device: { ...device, reducedMotion: reduced ? 'reduce' : 'no-preference' },
+    dark,
+  });
+  const { page } = visitor;
+  await page.waitForTimeout(800);
+  const navigated = page.waitForURL(`${address}/`, { timeout: 15_000 });
+  await page.locator('.hjem').click();
+  if (!reduced) {
+    await page.waitForTimeout(250);
+    const sky = await skyColour(page);
+    const wanted = dark ? 'rgb(20, 27, 47)' : 'rgb(249, 243, 232)';
+    check('the map lifts into the sky colour', sky?.colour === wanted && sky.dark === dark, sky);
+  }
+  await navigated;
+  landed(await watchLanding(page), check, reduced);
+  const violations = await visitor.violations();
+  check('no CSP violations', !violations.length, violations);
+  const errors = visitor.troubles.filter(text => !CUT_OFF.test(text));
+  check('no errors', !errors.length, errors);
+  await visitor.close();
+};
+
+for (const [label, engine, device] of [
+  ['chromium desktop', chromium, { viewport: { width: 1440, height: 900 } }],
+  ['webkit iPhone', webkit, devices['iPhone 13']],
 ]) {
-  const browser = await launcher.launch();
-  await cards(browser, label, options, phone);
-  for (const mode of [
-    { name: 'light' },
-    { name: 'dark', dark: true },
-    { name: 'reduced motion', reduced: true },
-  ])
-    await home(browser, label, options, mode);
+  const browser = await engine.launch();
+  await cards(browser, label, device);
+  for (const mode of MODES) await home(browser, label, device, mode);
   await browser.close();
 }
 finish();

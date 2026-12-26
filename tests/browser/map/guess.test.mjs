@@ -1,12 +1,15 @@
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
-import { ROOT } from '../../support/paths.mjs';
+import { visitorPage } from '../../support/visitor-page.mjs';
+import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import * as logic from '../../../site/kort/js/guess/guess-logic.js';
+import { steder } from '../../../site/kort/steder.js';
+import { fakeSharing, gotoMap } from '../../support/map-page.mjs';
 
 const BASE = await siteAddress();
-const SHOTS = path.join(ROOT, 'previews/natbyg');
+const SHOTS = path.join(RESULTS, 'guess');
 const TODAY = new Date('2026-12-11T10:30:00+01:00');
 const TOMORROW = new Date('2026-12-12T10:30:00+01:00');
 
@@ -14,47 +17,9 @@ const { check, finish } = createSuite();
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const newPage = async (browser, options, time, { stubShare = false } = {}) => {
-  const context = await browser.newContext(options);
-  await context.addInitScript(
-    ({ stub, tid }) => {
-      localStorage.setItem('bmo-rum', '1');
-      localStorage.setItem('bmo-by', '1');
-      if (!localStorage.getItem('bmo-samtykke'))
-        localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid }));
-      document.addEventListener('securitypolicyviolation', e =>
-        console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`),
-      );
-      if (stub) {
-        window.__shared = [];
-        Object.defineProperty(navigator, 'share', {
-          configurable: true,
-          value: async data => {
-            window.__shared.push(data);
-          },
-        });
-      } else if ('share' in navigator) {
-        Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
-      }
-    },
-    { stub: stubShare, tid: time.getTime() },
-  );
-  const page = await context.newPage();
-  page.problems = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !page.shooting) page.problems.push(m.text().slice(0, 200));
-  });
-  page.on('pageerror', e => page.problems.push(e.message.slice(0, 200)));
-  page.on('response', r => {
-    if (r.status() >= 400 && !r.url().includes('/api/steder.php'))
-      page.problems.push(`${r.status()} ${r.url()}`);
-  });
-  await page.clock.setFixedTime(time);
+  const page = await visitorPage(browser, BASE, { device: options, now: time });
+  await page.context().addInitScript(fakeSharing, stubShare);
   return page;
-};
-
-const openMap = async (page, hash = '') => {
-  await page.goto(`${BASE}/kort/${hash}`);
-  await page.waitForSelector('html.klar', { timeout: 30000 });
 };
 
 const guessByName = async (page, name, viaKeyboard = false) => {
@@ -72,8 +37,6 @@ const guessByName = async (page, name, viaKeyboard = false) => {
   } else await option.first().click();
 };
 
-const logic = await import(pathToFileURL(path.join(ROOT, 'site/kort/js/guess/guess-logic.js')));
-const { steder } = await import(pathToFileURL(path.join(ROOT, 'site/kort/steder.js')));
 const day = logic.dayNumber(TODAY);
 const answer = logic.answerFor(day, steder);
 const others = logic
@@ -105,18 +68,16 @@ for (const [label, engine, options, mobile] of [
   const sheet = page => page.locator('#sted');
   const view = page => page.locator('#sted .gaet');
   const shot = async (page, name) => {
-    page.shooting = true;
     await page.waitForFunction(() =>
       document.getAnimations().every(a => a.playState !== 'running'),
     );
     await page.waitForTimeout(150);
     await page.screenshot({ path: path.join(SHOTS, `gaet-${name}.png`) });
     await page.waitForTimeout(400);
-    page.shooting = false;
   };
 
   let page = await newPage(browser, options, TODAY, { stubShare: mobile });
-  await openMap(page);
+  await gotoMap(page, BASE);
   await page.click(moreButton);
   await page.waitForSelector('#sted.ind .mere-menu');
   const cards = await page.locator('.mere-kort .quiz-ind b').allTextContents();
@@ -307,7 +268,7 @@ for (const [label, engine, options, mobile] of [
     (await page.locator('#sted .kort h2').textContent()) === answer.navn,
   );
 
-  await openMap(page, '#gaet-bollen');
+  await gotoMap(page, BASE, '#gaet-bollen');
   await page.waitForSelector('#sted.ind .gaet');
   check(
     label + ' direct link opens the view',
@@ -368,7 +329,7 @@ for (const [label, engine, options, mobile] of [
   );
 
   await page.clock.setFixedTime(TOMORROW);
-  await openMap(page, '#gaet-bollen');
+  await gotoMap(page, BASE, '#gaet-bollen');
   await page.waitForSelector('#sted .gaet-input');
   check(
     label + ' new day resets the board',
@@ -387,7 +348,7 @@ for (const [label, engine, options, mobile] of [
   await page.context().close();
 
   page = await newPage(browser, options, TODAY, { stubShare: mobile });
-  await openMap(page, '#gaet-bollen');
+  await gotoMap(page, BASE, '#gaet-bollen');
   await page.waitForSelector('#sted .gaet-input');
   await guessByName(page, misses[0]);
   await guessByName(page, answer.navn, true);
@@ -439,7 +400,7 @@ for (const [label, engine, options, mobile] of [
     : null;
   if (small) {
     page = await newPage(browser, small, TODAY, { stubShare: true });
-    await openMap(page, '#gaet-bollen');
+    await gotoMap(page, BASE, '#gaet-bollen');
     await page.waitForSelector('#sted .gaet-input');
     for (const name of misses.slice(0, 3)) await guessByName(page, name);
     await page.waitForTimeout(600);
@@ -466,7 +427,7 @@ for (const [label, engine, options, mobile] of [
     await page.context().close();
   }
   page = await newPage(browser, options, TODAY, { stubShare: mobile });
-  await openMap(page, '#gaet-bollen');
+  await gotoMap(page, BASE, '#gaet-bollen');
   await page.waitForSelector('#sted .gaet-input');
   await page.locator('.gaet-input').click();
   await page.keyboard.type('a');
@@ -484,7 +445,7 @@ for (const [label, engine, options, mobile] of [
   );
   await page.context().close();
   page = await newPage(browser, options, TODAY, { stubShare: mobile });
-  await openMap(page, '#gaet-bollen');
+  await gotoMap(page, BASE, '#gaet-bollen');
   await page.waitForSelector('#sted .gaet-input');
   await guessByName(page, misses[0]);
   check(label + ' stale tab has a row', (await page.locator('.gaet-raekke').count()) === 1);

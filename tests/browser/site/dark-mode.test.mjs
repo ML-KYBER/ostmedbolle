@@ -4,6 +4,7 @@ import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 const TAG = process.argv[3] || '';
@@ -121,7 +122,7 @@ const scan = page =>
       if (acc.a < 0.999) acc = over(acc, { r: 255, g: 255, b: 255, a: 1 });
       return { color: acc, image };
     };
-    let opacityOf = el => {
+    const opacityOf = el => {
       let o = 1;
       for (let e = el; e; e = e.parentElement) o *= +getComputedStyle(e).opacity;
       return o;
@@ -187,25 +188,11 @@ const lightParts = page =>
 
 const run = async (engine, device, options, mode, name, def) => {
   const browser = await engine.launch(engine === chromium ? { channel: 'chromium' } : {});
-  const context = await browser.newContext(options);
-  await context.addInitScript(mode => {
-    localStorage.setItem('bmo-mode', mode);
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    sessionStorage.setItem('bmo-nyhed-vist', '1');
-    window.__csp = [];
-    document.addEventListener('securitypolicyviolation', e =>
-      window.__csp.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`),
-    );
-  }, mode);
-
-  const page = await context.newPage();
-  const errors = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !TEARDOWN.test(m.text())) errors.push(m.text().slice(0, 200));
+  const visitor = await openVisitor(browser, BASE, {
+    device: options,
+    store: { 'bmo-mode': mode },
   });
-  page.on('pageerror', e => !TEARDOWN.test(e.message) && errors.push(e.message.slice(0, 200)));
+  const { page } = visitor;
   const states = { ...def.states };
   if (!['404', 'kort'].includes(name)) states.menu = page => click(page, '.sm-knap');
   for (const [state, setup] of Object.entries(states)) {
@@ -218,7 +205,6 @@ const run = async (engine, device, options, mode, name, def) => {
     const info = await page.evaluate(() => ({
       dark: document.documentElement.classList.contains('dark'),
       meta: document.querySelector('meta[name="theme-color"]')?.content.toUpperCase(),
-      csp: window.__csp,
     }));
     if (name === 'kort') {
       const button = await page.evaluate(() => {
@@ -246,13 +232,14 @@ const run = async (engine, device, options, mode, name, def) => {
           JSON.stringify(button),
         );
     }
+    const blocked = await visitor.violations();
     check(`${label} mode class`, info.dark === (mode === 'dark'), JSON.stringify(info));
     check(
       `${label} theme-color`,
       mode === 'dark' ? info.meta === NIGHT : info.meta !== NIGHT,
       info.meta,
     );
-    check(`${label} csp`, info.csp.length === 0, info.csp.join(' | '));
+    check(`${label} csp`, !blocked.length, blocked);
     if (mode === 'dark') {
       const bad = await scan(page);
       check(
@@ -285,7 +272,8 @@ const run = async (engine, device, options, mode, name, def) => {
       await page.screenshot({ path: path.join(SHOTS, `${base}-s${n + 1}.png`) });
     }
   }
-  check(`${name} ${mode} ${device} page errors`, errors.length === 0, errors.join(' | '));
+  const errors = visitor.troubles.filter(text => !TEARDOWN.test(text));
+  check(`${name} ${mode} ${device} page errors`, !errors.length, errors);
   await browser.close();
 };
 

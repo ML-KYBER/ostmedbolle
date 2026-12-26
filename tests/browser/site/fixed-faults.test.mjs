@@ -1,52 +1,35 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { filmOver } from '../../support/house-film.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
-import { LEAVING } from '../../support/visitor.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
+import { press, walkToStop } from '../../support/street-stops.mjs';
 
 const BASE = await siteAddress();
 
 const { check, finish } = createSuite();
+const SEEN = ['bmo-rum', 'bmo-by', 'bmo-herold', 'bmo-holger-hej', 'bmo-lulu', 'bmo-vogter'];
 
-const fresh = async (browser, options, extra = {}) => {
-  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
-  await context.addInitScript(extra => {
-    for (const key of [
-      'bmo-rum',
-      'bmo-by',
-      'bmo-herold',
-      'bmo-holger-hej',
-      'bmo-lulu',
-      'bmo-vogter',
-    ])
-      localStorage.setItem(key, '1');
-    if (!extra.ask)
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    sessionStorage.setItem('bmo-nyhed-vist', '1');
-    if (extra.dark) localStorage.setItem('bmo-mode', 'dark');
-    for (const [game, best] of Object.entries(extra.records ?? {}))
-      localStorage.setItem(`bmo-${game}-rekord`, String(best));
-  }, extra);
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', e => !LEAVING.test(e.message) && errors.push(e.message.slice(0, 200)));
+const consent = () => ({ v: 1, valg: 'nej', tid: Date.now() });
+
+const fresh = async (browser, options, { ask = false, records = {} } = {}) => {
+  const best = Object.entries(records).map(([game, value]) => [
+    `bmo-${game}-rekord`,
+    String(value),
+  ]);
+  const seen = SEEN.map(flag => [flag, '1']);
+  const { context, page } = await openVisitor(browser, BASE, {
+    device: { ...options, serviceWorkers: 'block' },
+    store: Object.fromEntries([...seen, ...best, ...(ask ? [] : [['bmo-samtykke', consent()]])]),
+    session: { 'bmo-nyhed-vist': '1' },
+    first: true,
+  });
   await page.goto(`${BASE}/`);
   await page.waitForSelector('.gade .uk');
   await sleep(1600);
-  page.errors = errors;
   return { context, page };
 };
-
-const press = (page, phone, selector) =>
-  phone ? page.locator(selector).tap() : page.locator(selector).click();
-
-const stand = (page, selector) =>
-  page.evaluate(selector => {
-    const stops = [...document.querySelectorAll('.univers-kort .uk')];
-    return import('/assets/js/street/street.js').then(m =>
-      m.walkTo(stops.indexOf(document.querySelector(selector))),
-    );
-  }, selector);
 
 const landscape = async (browser, engine, width, height) => {
   const tag = `${engine} ${width}x${height}`;
@@ -105,13 +88,11 @@ const landscape = async (browser, engine, width, height) => {
   await context.close();
 };
 
-const filmOver = page =>
-  page.waitForFunction(() => !document.documentElement.classList.contains('husintro'));
 const games = async (browser, options, tag, phone) => {
   const { context, page } = await fresh(browser, options, {
     records: { fang: 3, slange: 12, ost: 40, vende: 8, brud: 120 },
   });
-  await stand(page, '.h-kasino');
+  await walkToStop(page, '.h-kasino');
   await sleep(2400);
   await press(page, phone, 'button[data-gade="#spil"]');
   await filmOver(page);
@@ -345,8 +326,7 @@ const touchTargets = async browser => {
 };
 
 const sizes404 = async (browser, tag, options) => {
-  const context = await browser.newContext({ ...options });
-  const page = await context.newPage();
+  const { context, page } = await openVisitor(browser, BASE, { device: options, first: true });
   await page.goto(`${BASE}/404.html`);
   const info = await page.evaluate(() => {
     const nul = document.querySelector('.nul').getBoundingClientRect();
@@ -370,12 +350,13 @@ const FIRST_SCREENS = {
   '/horoskop/': ['h1', '#tegn', '.saadan'],
 };
 
-const quietPage = async (browser, viewport, blocked) => {
-  const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
-  await context.addInitScript(() =>
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() })),
-  );
-  const page = await context.newPage();
+// Somebody new to the street who has only answered about statistics.
+const quietPage = async (browser, device, blocked) => {
+  const { context, page } = await openVisitor(browser, BASE, {
+    device: { ...device, serviceWorkers: 'block' },
+    store: { 'bmo-samtykke': consent() },
+    first: true,
+  });
   if (blocked) await page.route(blocked, route => route.abort());
   return { context, page };
 };
@@ -391,7 +372,7 @@ const holdsStill = async (browser, engine) => {
       const name = path.replaceAll('/', '');
       const tops = [];
       for (const blocked of [new RegExp(`/${name}/${name}\\.js`), null]) {
-        const { context, page } = await quietPage(browser, viewport, blocked);
+        const { context, page } = await quietPage(browser, { viewport }, blocked);
         await page.goto(`${BASE}${path}`);
         await page.evaluate(() => document.fonts.ready);
         await sleep(blocked ? 500 : 1500);
@@ -426,7 +407,11 @@ const holdsStill = async (browser, engine) => {
       );
     }
   }
-  const galaxy = await quietPage(browser, { width: 390, height: 844 }, /caveat-brush/);
+  const galaxy = await quietPage(
+    browser,
+    { viewport: { width: 390, height: 844 } },
+    /caveat-brush/,
+  );
   await galaxy.page.goto(`${BASE}/galaksen/`);
   await sleep(700);
   const rows = await galaxy.page.evaluate(() =>
@@ -441,7 +426,7 @@ const holdsStill = async (browser, engine) => {
     JSON.stringify(rows),
   );
   await galaxy.context.close();
-  const map = await quietPage(browser, { width: 390, height: 844 });
+  const map = await quietPage(browser, { viewport: { width: 390, height: 844 } });
   await map.page.route(/\/kort\/kort\.js/, () => {});
   await map.page.goto(`${BASE}/kort/`, { waitUntil: 'commit' });
   await sleep(2300);
@@ -487,15 +472,7 @@ const bagShift = async (browser, engine) => {
         engine === 'webkit'
           ? { ...devices['iPhone 13'], viewport: { width, height }, screen: { width, height } }
           : { viewport: { width, height } };
-      const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
-      await context.addInitScript(() =>
-        localStorage.setItem(
-          'bmo-samtykke',
-          JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }),
-        ),
-      );
-      const page = await context.newPage();
-      if (blocked) await page.route(/\/bag\/bag\.js/, route => route.abort());
+      const { context, page } = await quietPage(browser, options, blocked && /\/bag\/bag\.js/);
       await page.goto(`${BASE}/bag/`);
       await page.evaluate(() => document.fonts.ready);
       if (!blocked) {

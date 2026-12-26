@@ -226,7 +226,7 @@ const whole = id => async tools => {
 };
 
 const abandoned = id => async tools => {
-  const { check, run, sim, put, line, saved, prompt, page } = tools;
+  const { check, run, sim, put, line, saved, page } = tools;
   await start[id](tools);
   if (!check(`${id}: starts`, await run(active(id)))) return;
   check(

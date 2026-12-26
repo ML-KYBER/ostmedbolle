@@ -1,42 +1,14 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
+import { faultsOf, openMap } from '../../support/map-visitor.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
 
-const BASE = await siteAddress();
-const SHOTS = path.join(RESULTS, 'natbyg');
+const address = await siteAddress();
+const SHOTS = path.join(RESULTS, 'time-machine');
 
-const { check, finish } = createSuite();
-
-const newPage = async (browser, options) => {
-  const context = await browser.newContext(options);
-  await context.addInitScript(() => {
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    document.addEventListener('securitypolicyviolation', e =>
-      console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`),
-    );
-  });
-  const page = await context.newPage();
-  page.problems = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !page.shooting) page.problems.push(m.text().slice(0, 200));
-  });
-  page.on('pageerror', e => page.problems.push(e.message.slice(0, 200)));
-  page.on('response', r => {
-    if (r.status() >= 400 && !r.url().includes('/api/steder.php'))
-      page.problems.push(`${r.status()} ${r.url()}`);
-  });
-  return page;
-};
-
-const open = async (page, url) => {
-  await page.goto(url);
-  await page.waitForSelector('html.klar', { timeout: 20000 });
-};
+const { check, part, finish } = createSuite();
 
 const mapState = page =>
   page.evaluate(async () => {
@@ -49,292 +21,285 @@ const mapState = page =>
   });
 
 const setStep = (page, value) =>
-  page.evaluate(v => {
+  page.evaluate(step => {
     const slider = document.querySelector('.tid-slider');
-    slider.value = v === 'max' ? slider.max : String(v);
+    slider.value = step === 'max' ? slider.max : String(step);
     slider.dispatchEvent(new Event('input', { bubbles: true }));
   }, value);
 
-const caption = page => page.locator('.tid-tekst').textContent();
-const countOf = text => +/(\d+) sted/.exec(text)[1];
+const text = (page, selector) => page.locator(selector).textContent();
+const month = page => text(page, '.tid-maaned');
+const countOf = caption => +/(\d+) sted/.exec(caption)[1];
 
-const run = async (label, engine, options, shots) => {
-  const browser = await engine.launch();
-  const page = await newPage(browser, options);
-  const phone = label.includes('iPhone');
-  const content = page.locator('#sted .indhold');
-  await open(page, `${BASE}/kort/`);
-  const total = +/^(\d+) steder/.exec(await page.locator('.tal').textContent())[1];
+const setHash = (page, hash) =>
+  page.evaluate(value => {
+    location.hash = value;
+  }, hash);
 
-  await page.click(phone ? '#merek-mobil' : '#merek');
+const openExplore = async ({ page, menu }) => {
+  await page.click(menu);
   await page.waitForSelector('#sted .mere-menu');
-  const cards = content.locator('.mere-kort > *');
-  const names = await cards.locator('b').allTextContents();
-  check(
-    label + ' Udforsk has the card after Gæt bollen',
+};
+
+const waitForSlider = page => page.waitForSelector('#sted .tid .tid-slider');
+
+const waitForList = async page => {
+  await page.click('#liste');
+  await page.waitForSelector('#sted .liste .alle li');
+};
+
+const restored = (map, total) => map.shown === total && !map.layer;
+
+const fromExplore = async run => {
+  const { page, content, check: say } = run;
+  await openExplore(run);
+  const names = await content.locator('.mere-kort > * b').allTextContents();
+  say(
+    'Udforsk has the card after Gæt bollen',
     names.indexOf('Tidsmaskinen') === names.indexOf('Gæt bollen') + 1,
     names.join('|'),
   );
   await content.locator('.tid-ind').click();
-  await page.waitForSelector('#sted .tid .tid-slider');
-  check(label + ' view title', (await content.locator('.tid h2').textContent()) === 'Tidsmaskinen');
-  check(
-    label + ' view line',
+  await waitForSlider(page);
+  say('view title', (await content.locator('.tid h2').textContent()) === 'Tidsmaskinen');
+  say(
+    'view line',
     (await content.locator('.tid-intro').textContent()) ===
       'Fem år med boller, en måned ad gangen.',
   );
-  check(label + ' address', (await page.evaluate(() => location.hash)) === '#tidsmaskinen');
-  check(
-    label + ' back to Udforsk button',
+  say('address', (await page.evaluate(() => location.hash)) === '#tidsmaskinen');
+  say(
+    'back to Udforsk button',
     (await content.locator('.tilbage').textContent()).includes('Udforsk'),
   );
+};
 
-  const last = +(await page.locator('.tid-slider').getAttribute('max'));
-  check(label + ' slider spans the years', last >= 58, last);
-  check(
-    label + ' opens at today',
-    (await page.locator('.tid-slider').inputValue()) === String(last),
+const today = async run => {
+  const { page, total, check: say } = run;
+  const slider = page.locator('.tid-slider');
+  run.last = +(await slider.getAttribute('max'));
+  say('slider spans the years', run.last >= 58, run.last);
+  say('opens at today', (await slider.inputValue()) === String(run.last));
+  const caption = await text(page, '.tid-tekst');
+  say('last month count equals the places', countOf(caption) === total, `${caption} / ${total}`);
+  say(
+    'caption pattern',
+    /^[A-ZÆØÅ][a-zæøå]+ \d{4}: \d+ steder, median \d+ kr\., score \d,\d$/.test(caption),
+    caption,
   );
-  const lastCaption = await caption(page);
-  check(
-    label + ' last month count equals the places',
-    countOf(lastCaption) === total,
-    `${lastCaption} / ${total}`,
-  );
-  check(
-    label + ' caption pattern',
-    /^[A-ZÆØÅ][a-zæøå]+ \d{4}: \d+ steder, median \d+ kr\., score \d,\d$/.test(lastCaption),
-    lastCaption,
-  );
-  let map = await mapState(page);
-  check(
-    label + ' map shows every place at today',
-    map.shown === total && map.layer,
-    JSON.stringify(map),
-  );
+  const map = await mapState(page);
+  say('map shows every place at today', map.shown === total && map.layer, map);
+};
 
+const backInTime = async run => {
+  const { page, total, check: say } = run;
   await setStep(page, 0);
-  const firstCaption = await caption(page);
-  check(
-    label + ' first month caption',
-    /^Februar 2022: \d+ steder?, median \d+ kr\., score \d,\d$/.test(firstCaption),
-    firstCaption,
+  const first = await text(page, '.tid-tekst');
+  say(
+    'first month caption',
+    /^Februar 2022: \d+ steder?, median \d+ kr\., score \d,\d$/.test(first),
+    first,
   );
-  check(
-    label + ' first month count is small',
-    countOf(firstCaption) >= 1 && countOf(firstCaption) <= 8,
-    firstCaption,
-  );
-  check(
-    label + ' month text under the slider',
-    (await page.locator('.tid-maaned').textContent()) === 'Februar 2022',
-  );
+  say('first month count is small', countOf(first) >= 1 && countOf(first) <= 8, first);
+  say('month text under the slider', (await month(page)) === 'Februar 2022');
   await page.waitForTimeout(300);
-  map = await mapState(page);
-  check(
-    label + ' map filtered to the first month',
-    map.shown === countOf(firstCaption),
-    `${map.shown} / ${firstCaption}`,
-  );
+  const map = await mapState(page);
+  say('map filtered to the first month', map.shown === countOf(first), `${map.shown} / ${first}`);
 
   await setStep(page, 11);
-  const yearCaption = await caption(page);
-  check(
-    label + ' January 2023 lower than today',
-    countOf(yearCaption) > countOf(firstCaption) && countOf(yearCaption) < total,
-    yearCaption,
+  const january = await text(page, '.tid-tekst');
+  say(
+    'January 2023 lower than today',
+    countOf(january) > countOf(first) && countOf(january) < total,
+    january,
   );
-  check(
-    label + ' sparkline drawn',
-    ((await page.locator('.tid-spor-linje').getAttribute('d')) || '').startsWith('M'),
-  );
-  check(label + ' table view', (await page.locator('.tid-tabel tbody tr').count()) === last + 1);
+};
+
+const curveAndTable = async ({ page, last, check: say }) => {
+  const line = await page.locator('.tid-spor-linje').getAttribute('d');
+  say('sparkline drawn', (line || '').startsWith('M'));
+  say('table view', (await page.locator('.tid-tabel tbody tr').count()) === last + 1);
   await page.click('.tid-tabel summary');
-  check(
-    label + ' table box fades its bottom edge',
+  say(
+    'table box fades its bottom edge',
     await page.evaluate(() => {
       const style = getComputedStyle(document.querySelector('.tid-tabel-boks'), '::after');
       return style.position === 'sticky' && style.backgroundImage.includes('gradient');
     }),
   );
   await page.click('.tid-tabel summary');
+};
 
-  const before = await page.locator('.tid-maaned').textContent();
+const playing = async ({ page, last, check: say }) => {
+  const before = await month(page);
   await page.click('.tid-afspil');
-  check(
-    label + ' play button says Pause',
-    (await page.locator('.tid-afspil').textContent()) === 'Pause',
+  say('play button says Pause', (await text(page, '.tid-afspil')) === 'Pause');
+  await page.waitForFunction(
+    start => document.querySelector('.tid-maaned').textContent !== start,
+    before,
+    { timeout: 3000 },
   );
-  await page.waitForFunction(b => document.querySelector('.tid-maaned').textContent !== b, before, {
-    timeout: 3000,
-  });
-  check(label + ' play moves the month', true);
+  say('play moves the month', true);
   await page.click('.tid-afspil');
-  const held = await page.locator('.tid-maaned').textContent();
+  const held = await month(page);
+  // Longer than a step of the film, so a film that still ran would show.
   await page.waitForTimeout(1300);
-  check(label + ' pause holds', (await page.locator('.tid-maaned').textContent()) === held);
-  check(
-    label + ' play button back to Afspil',
-    (await page.locator('.tid-afspil').textContent()) === 'Afspil',
-  );
+  say('pause holds', (await month(page)) === held);
+  say('play button back to Afspil', (await text(page, '.tid-afspil')) === 'Afspil');
   await page.click('.tid-knapper .alt');
-  check(
-    label + ' I dag jumps to today',
-    (await page.locator('.tid-slider').inputValue()) === String(last),
-  );
+  say('I dag jumps to today', (await page.locator('.tid-slider').inputValue()) === String(last));
+};
 
-  if (shots) {
-    await setStep(page, 24);
-    await page.waitForTimeout(1500);
-    await page.mouse.move(0, 0);
-    page.shooting = true;
-    await page.screenshot({ path: path.join(SHOTS, shots) });
-    page.shooting = false;
-  }
+const shootAt = async (page, step, file) => {
+  await setStep(page, step);
+  await page.waitForTimeout(1500);
+  await page.mouse.move(0, 0);
+  await page.screenshot({ path: path.join(SHOTS, file) });
+};
 
+const leaveByEscape = async run => {
+  const { page, content, total, check: say } = run;
   await setStep(page, 0);
   await page.keyboard.press('Escape');
   await page.waitForSelector('#sted .mere-menu');
   await page.waitForTimeout(300);
-  check(label + ' Escape returns to Udforsk', (await page.locator('.tid-tekst').count()) === 0);
-  map = await mapState(page);
-  check(
-    label + ' Escape restores the full map',
-    map.shown === total && !map.layer && !map.source,
-    JSON.stringify(map),
-  );
+  say('Escape returns to Udforsk', (await page.locator('.tid-tekst').count()) === 0);
+  const map = await mapState(page);
+  say('Escape restores the full map', restored(map, total) && !map.source, map);
 
-  await page.click('#liste');
-  await page.waitForSelector('#sted .liste .alle li');
+  await waitForList(page);
   await content.locator('.alle li:not([hidden]) button.rad').first().click();
   await page.waitForSelector('#sted .kort h2', { state: 'attached' });
-  check(
-    label + ' a place still opens from the list',
+  say(
+    'a place still opens from the list',
     (await content.locator('.kort h2').textContent()).length > 1,
   );
+};
 
-  await page.evaluate(() => {
-    location.hash = '#tidsmaskinen';
-  });
-  await page.waitForSelector('#sted .tid .tid-slider');
-  check(label + ' hash change opens the view', true);
+const leaveByAddress = async ({ page, total, check: say }) => {
+  await setHash(page, '#tidsmaskinen');
+  await waitForSlider(page);
+  say('hash change opens the view', true);
   await setStep(page, 5);
-  await page.evaluate(() => {
-    location.hash = '#rondo';
-  });
+  await setHash(page, '#rondo');
   await page.waitForSelector('#sted .kort h2', { state: 'attached' });
   await page.waitForTimeout(300);
-  map = await mapState(page);
-  check(
-    label + ' opening a place card ends the view',
-    map.shown === total && !map.layer,
-    JSON.stringify(map),
-  );
+  const map = await mapState(page);
+  say('opening a place card ends the view', restored(map, total), map);
+};
 
-  await open(page, `${BASE}/kort/#tidsmaskinen`);
-  await page.waitForSelector('#sted.ind .tid .tid-slider', { timeout: 20000 });
-  check(
-    label + ' deep link opens the view',
-    (await page.locator('.tid-tekst').textContent()).length > 10,
-  );
+const leaveByPanel = async run => {
+  const { page, total, menu, check: say } = run;
+  await page.goto(`${address}/kort/#tidsmaskinen`);
+  await page.waitForSelector('#sted.ind .tid .tid-slider', { timeout: 20_000 });
+  say('deep link opens the view', (await text(page, '.tid-tekst')).length > 10);
   await setStep(page, 3);
   await page.click('#sted .x');
   await page.waitForTimeout(700);
-  map = await mapState(page);
-  check(
-    label + ' closing the panel restores the map',
-    map.shown === total && !map.layer,
-    JSON.stringify(map),
-  );
+  const closed = await mapState(page);
+  say('closing the panel restores the map', restored(closed, total), closed);
 
-  await page.evaluate(() => {
-    location.hash = '#tidsmaskinen';
-  });
-  await page.waitForSelector('#sted .tid .tid-slider');
+  await setHash(page, '#tidsmaskinen');
+  await waitForSlider(page);
   await setStep(page, 4);
-  await page.click(phone ? '#merek-mobil' : '#merek');
+  await page.click(menu);
   await page.waitForSelector('#sted .mere-menu');
-  await page.click('#liste');
-  await page.waitForSelector('#sted .liste .alle li');
+  await waitForList(page);
   await page.waitForTimeout(300);
-  map = await mapState(page);
-  check(
-    label + ' opening the list restores the map',
-    map.shown === total && !map.layer,
-    JSON.stringify(map),
-  );
+  const listed = await mapState(page);
+  say('opening the list restores the map', restored(listed, total), listed);
+};
 
+const keepsTheFilter = async run => {
+  const { page, content, total, check: say } = run;
   await content.locator('.chip', { hasText: 'Score 5+' }).click();
   await page.waitForTimeout(300);
   const filtered = (await mapState(page)).shown;
-  check(label + ' list filter narrows the map', filtered > 0 && filtered < total, filtered);
-  await page.click(phone ? '#merek-mobil' : '#merek');
-  await page.waitForSelector('#sted .mere-menu');
+  say('list filter narrows the map', filtered > 0 && filtered < total, filtered);
+  await openExplore(run);
   await content.locator('.tid-ind').click();
-  await page.waitForSelector('#sted .tid .tid-slider');
+  await waitForSlider(page);
   await setStep(page, 2);
   await page.keyboard.press('Escape');
   await page.waitForSelector('#sted .mere-menu');
   await page.waitForTimeout(300);
-  check(
-    label + ' leaving keeps the list filter on the map',
-    (await mapState(page)).shown === filtered,
-    `${(await mapState(page)).shown} / ${filtered}`,
-  );
+  const shown = (await mapState(page)).shown;
+  say('leaving keeps the list filter on the map', shown === filtered, `${shown} / ${filtered}`);
+};
 
-  check(
-    label + ' no page errors or violations',
-    page.problems.length === 0,
-    page.problems.join(' | '),
-  );
+const faultless = async (visitor, say, name) => {
+  const faults = (await faultsOf(visitor)).filter(fault => !fault.includes('/api/steder.php'));
+  say(name, !faults.length, faults);
+};
+
+const wholeView = async (label, engine, device, shot) => {
+  const browser = await engine.launch();
+  const visitor = await openMap(browser, address, { device });
+  const { page } = visitor;
+  const run = {
+    page,
+    content: page.locator('#sted .indhold'),
+    menu: label.includes('iPhone') ? '#merek-mobil' : '#merek',
+    total: +/^(\d+) steder/.exec(await text(page, '.tal'))[1],
+    check: part(label),
+  };
+  await fromExplore(run);
+  await today(run);
+  await backInTime(run);
+  await curveAndTable(run);
+  await playing(run);
+  await shootAt(page, 24, shot);
+  await leaveByEscape(run);
+  await leaveByAddress(run);
+  await leaveByPanel(run);
+  await keepsTheFilter(run);
+  await faultless(visitor, run.check, 'no page errors or violations');
   await browser.close();
 };
 
-fs.mkdirSync(SHOTS, { recursive: true });
-await run('chromium desktop', chromium, { viewport: { width: 1440, height: 900 } }, 'tid-desk.png');
-await run('webkit iPhone', webkit, devices['iPhone 13'], 'tid-iphone.png');
+await wholeView(
+  'chromium desktop',
+  chromium,
+  { viewport: { width: 1440, height: 900 } },
+  'computer.png',
+);
+await wholeView('webkit iPhone', webkit, devices['iPhone 13'], 'phone.png');
 
-const browser = await chromium.launch();
-const small = await newPage(browser, { viewport: { width: 320, height: 640 } });
-await open(small, `${BASE}/kort/#tidsmaskinen`);
-await small.waitForSelector('#sted.ind .tid .tid-slider');
-await setStep(small, 24);
-await small.waitForTimeout(1500);
-small.shooting = true;
-await small.screenshot({ path: path.join(SHOTS, 'tid-320.png') });
-small.shooting = false;
-check(
-  '320 wide: nothing overflows sideways',
-  await small.evaluate(() => {
-    const sheet = document.querySelector('#sted .indhold');
-    return sheet.scrollWidth <= sheet.clientWidth + 1;
-  }),
-);
-check(
-  '320 wide: no page errors or violations',
-  small.problems.length === 0,
-  small.problems.join(' | '),
-);
-await browser.close();
+const narrow = async browser => {
+  const visitor = await openMap(browser, address, {
+    device: { viewport: { width: 320, height: 640 } },
+    hash: '#tidsmaskinen',
+  });
+  const { page } = visitor;
+  await page.waitForSelector('#sted.ind .tid .tid-slider');
+  await shootAt(page, 24, 'narrow.png');
+  check(
+    '320 wide: nothing overflows sideways',
+    await page.evaluate(() => {
+      const sheet = document.querySelector('#sted .indhold');
+      return sheet.scrollWidth <= sheet.clientWidth + 1;
+    }),
+  );
+  await faultless(visitor, check, '320 wide: no page errors or violations');
+};
 
-const calm = await chromium.launch();
-const still = await newPage(calm, {
-  viewport: { width: 1440, height: 900 },
-  reducedMotion: 'reduce',
-});
-await open(still, `${BASE}/kort/#tidsmaskinen`);
-await still.waitForSelector('#sted.ind .tid .tid-slider');
-check('reduced motion: no play button', (await still.locator('.tid-afspil').count()) === 0);
-await setStep(still, 3);
-check(
-  'reduced motion: slider still works',
-  /Maj 2022/.test(await still.locator('.tid-maaned').textContent()),
-);
-check(
-  'reduced motion: no page errors or violations',
-  still.problems.length === 0,
-  still.problems.join(' | '),
-);
-await calm.close();
+const calm = async browser => {
+  const visitor = await openMap(browser, address, {
+    device: { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' },
+    hash: '#tidsmaskinen',
+  });
+  const { page } = visitor;
+  await page.waitForSelector('#sted.ind .tid .tid-slider');
+  check('reduced motion: no play button', (await page.locator('.tid-afspil').count()) === 0);
+  await setStep(page, 3);
+  check('reduced motion: slider still works', /Maj 2022/.test(await month(page)));
+  await faultless(visitor, check, 'reduced motion: no page errors or violations');
+};
+
+for (const visit of [narrow, calm]) {
+  const browser = await chromium.launch();
+  await visit(browser);
+  await browser.close();
+}
 
 finish();

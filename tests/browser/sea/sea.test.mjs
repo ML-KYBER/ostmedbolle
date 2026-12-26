@@ -1,8 +1,6 @@
-import { check, finish, launch, open, clean, seaTools, words } from './lib.mjs';
+import { check, finish, launch, open, clean, seaTools, lines } from './lib.mjs';
 import { keyboard, noDepth, strict } from './sea-access.mjs';
 import { calls } from './sea-calls.mjs';
-
-let lines;
 
 const NAME = process.argv.slice(2).includes('webkit') ? 'webkit' : 'chromium';
 const PHONE = [390, 844];
@@ -286,7 +284,6 @@ const atSea = async browser => {
   );
 };
 
-lines = await words();
 const browser = await launch(NAME);
 await Promise.all([
   strict(browser, run),

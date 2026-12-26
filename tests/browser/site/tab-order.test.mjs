@@ -1,6 +1,7 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 const ONLY = process.argv[3] || '';
@@ -8,13 +9,10 @@ const AT_ONCE = 3;
 const MOST_STOPS = 60;
 const LEAST_OPACITY = 0.3;
 const WIDTHS = [320, 390, 641, 768, 1024, 1440];
-const { defaultBrowserType: _, ...PHONE } = devices['iPhone 13'];
+const PHONE = devices['iPhone 13'];
 const ENGINES = {
   Chromium: {
-    launch: () =>
-      chromium.launch({
-        args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu'],
-      }),
+    launch: () => chromium.launch(),
     options: { viewport: { width: 1440, height: 900 } },
     key: 'Tab',
   },
@@ -45,15 +43,17 @@ const LOADING = {
 
 const { check, finish } = createSuite();
 
+const SEEN = ['bmo-rum', 'bmo-by', 'bmo-herold', 'bmo-holger-hej', 'bmo-vogter'];
+
 const open = async (browser, options, prepare) => {
-  const context = await browser.newContext({ serviceWorkers: 'block', ...options });
-  await context.addInitScript(() => {
-    for (const flag of ['bmo-rum', 'bmo-by', 'bmo-herold', 'bmo-holger-hej', 'bmo-vogter'])
-      localStorage.setItem(flag, '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
+  const consent = { v: 1, valg: 'nej', tid: Date.now() };
+  const { context, page } = await openVisitor(browser, BASE, {
+    device: { serviceWorkers: 'block', ...options },
+    store: { ...Object.fromEntries(SEEN.map(flag => [flag, '1'])), 'bmo-samtykke': consent },
+    first: true,
   });
   await prepare?.(context);
-  return context.newPage();
+  return page;
 };
 
 const focused = page =>

@@ -1,4 +1,5 @@
 import { chromium, firefox, webkit } from '../../support/browsers.mjs';
+import { LISTS, PAGES } from '../../support/pages.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
@@ -11,21 +12,13 @@ const SIZES = {
   computer: { viewport: { width: 1280, height: 800 } },
 };
 
-// What stands on each page once it has started. Without WebGL the map and the 3D pages show a list.
-const PAGES = {
-  '/': '.gade.spil .by-chip',
-  '/kort/': '.klar #kort canvas, #sted.ind .liste .rad',
-  '/galaksen/#juno': 'h2:text-is("Juno"):visible, #uden-webgl:not([hidden]) .fald-kort',
-  '/taarnet/#juno': 'h2:text-is("Juno"):visible, #uden-webgl:not([hidden]) .fald-kort',
-  '/bag/': '#spil:not([data-lage=""])',
-  '/havet/': '#kajen:not([hidden])',
-  '/horoskop/': 'h1',
-  '/bydel/': 'table tbody tr',
-  '/boersen/': 'table tbody tr',
-  '/indeks/': '.sticker',
-  '/regnskab/': 'h1',
-  '/404.html': 'h1',
-};
+// Without WebGL the map and the 3D pages show a list, and that counts as standing too.
+const eitherOf = Object.fromEntries(
+  Object.entries(PAGES).map(([route, selector]) => {
+    const list = LISTS[route.split('#')[0]];
+    return [route, list ? `${selector}, ${list}` : selector];
+  }),
+);
 
 const address = await siteAddress();
 const { part, finish } = createSuite();
@@ -35,12 +28,12 @@ const visit = async (browser, engine, size, route) => {
   const visitor = await openVisitor(browser, address, { device: SIZES[size] });
   const { page, troubles } = visitor;
   await page.goto(`${address}${route}`);
-  const shown = page.locator(PAGES[route]).first();
+  const shown = page.locator(eitherOf[route]).first();
   const there = await shown.waitFor({ timeout: 30_000 }).then(
     () => true,
     () => false,
   );
-  check('the page stands', there, PAGES[route]);
+  check('the page stands', there, eitherOf[route]);
   await page.waitForTimeout(2000);
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,

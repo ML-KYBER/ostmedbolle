@@ -18,7 +18,7 @@ const strict = async browser => {
     .then(handle => handle.jsonValue())
     .catch(() => 'nothing');
   check('real CSP of the site: the boat gets to sea', outcome === 'hav', outcome);
-  const csp = await page.evaluate(() => window.__csp);
+  const csp = await session.violations();
   check('real CSP of the site: no violation', !csp.length, csp[0]);
   await session.context.close();
 };

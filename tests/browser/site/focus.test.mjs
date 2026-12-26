@@ -1,33 +1,25 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { filmOver } from '../../support/house-film.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
-import { LEAVING } from '../../support/visitor.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
+import { press, walkToStop } from '../../support/street-stops.mjs';
 
 const BASE = await siteAddress();
 
 const { check, finish } = createSuite();
 
 const fresh = async (browser, options, tag) => {
-  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
-  await context.addInitScript(() => {
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-herold', '1');
-    localStorage.setItem('bmo-holger-hej', '1');
-    localStorage.setItem('bmo-lulu', '1');
-    localStorage.setItem('bmo-vogter', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    sessionStorage.setItem('bmo-nyhed-vist', '1');
+  const { context, page, troubles } = await openVisitor(browser, BASE, {
+    device: { ...options, serviceWorkers: 'block' },
+    store: { 'bmo-herold': '1' },
   });
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', e => !LEAVING.test(e.message) && errors.push(e.message.slice(0, 200)));
   await page.goto(`${BASE}/`);
   await page.waitForSelector('.gade .uk');
   await sleep(1800);
   page.tag = tag;
-  page.errors = errors;
+  page.errors = troubles;
   return { context, page };
 };
 
@@ -49,19 +41,9 @@ const focusedClass = page =>
     return element === document.body ? 'body' : element.className || element.tagName;
   });
 
-const stand = (page, selector) =>
-  page.evaluate(selector => {
-    const stops = [...document.querySelectorAll('.univers-kort .uk')];
-    const index = stops.indexOf(document.querySelector(selector));
-    return import('/assets/js/street/street.js').then(module => module.walkTo(index));
-  }, selector);
-
-const press = (page, phone, selector) =>
-  phone ? page.locator(selector).tap() : page.locator(selector).click();
-
 const holger = async (browser, options, tag, phone) => {
   const { context, page } = await fresh(browser, options, tag);
-  await stand(page, '.park-ven');
+  await walkToStop(page, '.park-ven');
   await sleep(2400);
   await press(page, phone, '.park-ven');
   await page.waitForSelector('.dialogue');
@@ -179,13 +161,9 @@ const walking = async (browser, options, tag) => {
 };
 
 const sideMenu = async (browser, options, tag, phone) => {
-  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
-  await context.addInitScript(() => {
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    sessionStorage.setItem('bmo-nyhed-vist', '1');
+  const { context, page } = await openVisitor(browser, BASE, {
+    device: { ...options, serviceWorkers: 'block' },
   });
-  const page = await context.newPage();
   await page.goto(`${BASE}/indeks/`);
   await page.waitForSelector('.sm-knap');
   await sleep(1200);
@@ -209,11 +187,9 @@ const sideMenu = async (browser, options, tag, phone) => {
   await context.close();
 };
 
-const filmOver = page =>
-  page.waitForFunction(() => !document.documentElement.classList.contains('husintro'));
 const games = async (browser, options, tag, phone) => {
   const { context, page } = await fresh(browser, options, tag);
-  await stand(page, '.h-kasino');
+  await walkToStop(page, '.h-kasino');
   await sleep(2400);
   await press(page, phone, 'button[data-gade="#spil"]');
   await filmOver(page);

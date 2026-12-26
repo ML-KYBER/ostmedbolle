@@ -1,6 +1,7 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 const NIGHT = '2026-12-12T21:00:00+01:00';
@@ -25,26 +26,17 @@ const TEARDOWN =
 const { check, finish } = createSuite();
 
 const open = async (browser, options, { mode = 'light', now = NIGHT } = {}) => {
-  const context = await browser.newContext(options);
-  await context.addInitScript(
-    ({ mode, tid }) => {
-      if (!sessionStorage.getItem('tema-test')) {
-        sessionStorage.setItem('tema-test', '1');
-        localStorage.setItem('bmo-mode', mode);
-      }
-      localStorage.setItem('bmo-rum', '1');
-      localStorage.setItem('bmo-by', '1');
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid }));
-      sessionStorage.setItem('bmo-nyhed-vist', '1');
-      window.__restored = false;
-      addEventListener('pageshow', e => {
-        if (e.persisted) window.__restored = true;
-      });
-    },
-    { mode, tid: new Date(now).getTime() },
-  );
-  const page = await context.newPage();
-  await page.clock.setFixedTime(new Date(now));
+  const { context, page } = await openVisitor(browser, BASE, {
+    device: options,
+    store: { 'bmo-mode': mode },
+    now: new Date(now),
+  });
+  await context.addInitScript(() => {
+    window.__restored = false;
+    addEventListener('pageshow', e => {
+      if (e.persisted) window.__restored = true;
+    });
+  });
   const errors = [];
   const listen = p => {
     p.on('console', m => {

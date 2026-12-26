@@ -1,196 +1,23 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
-import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import * as sun from '../../support/sun-page.mjs';
 
-const BASE = await siteAddress();
+const address = await siteAddress();
 const ONLY = process.argv[3] || '';
-const SHOTS = path.join(RESULTS, 'solsiden');
 const AFTERNOON = new Date('2026-12-20T13:30:00+01:00');
 const EVENING = new Date('2026-12-20T19:00:00+01:00');
 const DUSK = new Date('2026-12-20T15:20:00+01:00');
 const DAWN = new Date('2026-12-20T07:30:00+01:00');
 const SUMMER = new Date('2027-06-21T13:00:00+02:00');
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
-const { defaultBrowserType: _, ...PHONE } = devices['iPhone 14'];
-const GPU = { args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu'] };
-const ENGINES = { Chromium: () => chromium.launch(GPU), WebKit: () => webkit.launch() };
+const PHONE = devices['iPhone 14'];
+const ENGINES = { Chromium: () => chromium.launch(), WebKit: () => webkit.launch() };
 
 const { check, finish } = createSuite();
+const { newPage, open, faultless } = sun.sunVisits(address, check);
 
-const newPage = async (browser, options, time, stored = {}) => {
-  const context = await browser.newContext({ serviceWorkers: 'block', ...options });
-  await context.addInitScript(
-    ({ tid, stored }) => {
-      localStorage.setItem('bmo-rum', '1');
-      localStorage.setItem('bmo-by', '1');
-      localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid }));
-      for (const [key, value] of Object.entries(stored))
-        if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
-      document.addEventListener('securitypolicyviolation', e =>
-        console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`),
-      );
-    },
-    { tid: time.getTime(), stored },
-  );
-  const page = await context.newPage();
-  page.problems = [];
-  page.fetched = [];
-  page.on('console', m => {
-    if (m.type() === 'error' && !page.expectsTrouble && !/apply a stylesheet/.test(m.text()))
-      page.problems.push(m.text().slice(0, 200));
-  });
-  page.on('pageerror', e => page.problems.push(e.message.slice(0, 200)));
-  page.on('request', r => page.fetched.push(r.url()));
-  await page.clock.setFixedTime(time);
-  return page;
-};
-
-const open = async (page, hash = '') => {
-  await page.goto(`${BASE}/kort/${hash}`);
-  await page.waitForSelector('.klar .knapper', { timeout: 30000 });
-};
-
-const settled = page =>
-  page.evaluate(async () => {
-    const [{ map }] = await Promise.all([import('/kort/js/map/map.js')]);
-    const wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
-      end = performance.now() + 15000;
-    let calm = 0;
-    while (calm < 3 && performance.now() < end) {
-      calm = map.isMoving() || !map.areTilesLoaded() ? 0 : calm + 1;
-      await wait(60);
-    }
-  });
-
-const textOf = (page, selector) => page.locator(selector).first().textContent();
-const answer = page => textOf(page, '.solbar-svar');
-const clock = page => textOf(page, '.solbar-ur');
-const isOn = page => page.evaluate(() => document.documentElement.classList.contains('sol-paa'));
-
-const answers = (page, pattern, timeout = 12000) =>
-  page
-    .waitForFunction(
-      source => new RegExp(source).test(document.querySelector('.solbar-svar')?.textContent),
-      pattern.source,
-      { timeout },
-    )
-    .then(
-      () => true,
-      () => false,
-    );
-
-const until = async (page, test, arg, timeout = 12000) => {
-  const end = Date.now() + timeout;
-  while (Date.now() < end) {
-    if (await page.evaluate(test, arg)) return true;
-    await page.waitForTimeout(40);
-  }
-  return false;
-};
-
-const answersIn = (page, timeout) =>
-  Promise.race([
-    page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(true)))),
-    new Promise(resolve => setTimeout(resolve, timeout, false)),
-  ]);
-
-const viewIs = (page, view) =>
-  until(
-    page,
-    name => import('/kort/js/core/state.js').then(({ state }) => state.view === name),
-    view,
-  );
-
-const arrived = page =>
-  until(page, () =>
-    import('/kort/js/sun/sun-clock.js').then(
-      ({ sunClock }) => sunClock.on && (sunClock.live || sunClock.minutes === 720),
-    ),
-  );
-
-const turnOn = async page => {
-  await page.click('#solside');
-  await page.waitForSelector('.solbar.ind', { timeout: 8000 });
-  await answers(page, /steder? i solen|Ingen steder|ikke med/);
-  await settled(page);
-};
-
-const facts = page =>
-  page.evaluate(async () => {
-    const [{ sunClock, shownTime }, { sunnySlugs, doorOf }, { map }, { steder }, { state }] =
-      await Promise.all(
-        ['sun/sun-clock', 'sun/door-sun', 'map/map', 'places/place-data', 'core/state'].map(
-          name => import(`/kort/js/${name}.js`),
-        ),
-      );
-    const sunny = sunnySlugs(shownTime()),
-      lit = steder.filter(place => !place.lukket && sunny.has(place.slug));
-    return {
-      on: sunClock.on,
-      live: sunClock.live,
-      day: sunClock.day,
-      minutes: sunClock.minutes,
-      zoom: map.getZoom(),
-      centre: map.getCenter().toArray(),
-      sunny: lit.length,
-      marked: steder.filter((_, id) => map.getFeatureState({ source: 'steder', id })?.sol === true)
-        .length,
-      doors: steder.filter(place => doorOf(place.slug)).length,
-      view: state.view,
-      place: state.activePlace,
-      hash: location.hash,
-      dark: document.documentElement.classList.contains('dark'),
-      shade: map.getLayer('skygge') ? map.getLayoutProperty('sol-huse', 'visibility') : 'none',
-    };
-  });
-
-const setMinutes = (page, minutes) =>
-  page.evaluate(value => {
-    const slider = document.querySelector('.solbar-bane input');
-    slider.value = value;
-    slider.dispatchEvent(new Event('input', { bubbles: true }));
-  }, minutes);
-
-const chooseDay = async (page, name) => {
-  await page.click('.solbar-dag');
-  await page.waitForSelector('.solbar-dage.ind');
-  await page.locator('.solbar-dage .hop-valg', { hasText: name }).click();
-  await page.waitForSelector('.solbar-dage', { state: 'hidden' });
-};
-
-const dragSun = async (page, share, { release = true } = {}) => {
-  const track = await page.locator('.solbar-bane').boundingBox(),
-    sun = await page.locator('.solbar-sol circle').last().boundingBox(),
-    y = sun.y + sun.height / 2;
-  await page.mouse.move(sun.x + sun.width / 2, y);
-  await page.mouse.down();
-  await page.mouse.move(track.x + track.width * share, y, { steps: 12 });
-  if (release) await page.mouse.up();
-};
-
-const overlaps = (a, b) =>
-  a &&
-  b &&
-  a.x < b.x + b.width &&
-  b.x < a.x + a.width &&
-  a.y < b.y + b.height &&
-  b.y < a.y + a.height;
-
-const shot = async (page, name) => {
-  page.expectsTrouble = true;
-  fs.mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
-  page.expectsTrouble = false;
-};
-
-const basics = async (label, launch, options) => {
-  const browser = await launch(),
-    phone = options === PHONE,
-    page = await newPage(browser, options, AFTERNOON);
-  await open(page);
+const atRest = async (page, label) => {
   const button = page.locator('#solside');
   check(
     `${label}: the button says Bolle i solskin and is off`,
@@ -214,29 +41,34 @@ const basics = async (label, launch, options) => {
     `${label}: nothing of the shadows is fetched before the tap`,
     !page.fetched.some(url => /skygge|sun-mode|shade-layer/.test(url)),
   );
+};
 
+const firstTap = async (page, label, phone) => {
+  const button = page.locator('#solside');
   const started = performance.now();
   await button.click();
   await page.waitForSelector('.solbar.ind', { timeout: 8000 });
   check(`${label}: the bar is there within a second`, performance.now() - started < 1000);
   check(
     `${label}: it counts the places in the sun`,
-    await answers(page, /^\d+ steder? i solen$/),
-    await answer(page),
+    await sun.answers(page, /^\d+ steder? i solen$/),
+    await sun.answer(page),
   );
-  await settled(page);
-  let now = await facts(page);
+  await sun.settled(page);
+  const now = await sun.facts(page);
   check(
     `${label}: it opens at the hour of the day`,
-    (await clock(page)) === '13.30' && now.live,
+    (await sun.clock(page)) === '13.30' && now.live,
     now,
   );
-  check(`${label}: the day is today`, (await textOf(page, '.solbar-dag')) === 'I dag');
+  check(`${label}: the day is today`, (await sun.textOf(page, '.solbar-dag')) === 'I dag');
   check(`${label}: the address is #sol`, now.hash === '#sol');
   check(`${label}: the map comes close enough for shadows`, now.zoom >= 13.7, now.zoom);
   check(
     `${label}: pins and answer agree`,
-    now.sunny > 0 && now.sunny === now.marked && (await answer(page)).startsWith(`${now.sunny} `),
+    now.sunny > 0 &&
+      now.sunny === now.marked &&
+      (await sun.answer(page)).startsWith(`${now.sunny} `),
     now,
   );
   check(
@@ -252,19 +84,21 @@ const basics = async (label, launch, options) => {
   );
   check(
     `${label}: the bar covers neither dock nor credits`,
-    !overlaps(barBox, dockBox) && !overlaps(barBox, creditsBox),
+    !sun.overlaps(barBox, dockBox) && !sun.overlaps(barBox, creditsBox),
     { barBox, dockBox, creditsBox },
   );
   check(
     `${label}: × is for phones only`,
     (await page.locator('.solbar-luk').isVisible()) === phone,
   );
-  await shot(page, `${phone ? 'telefon' : 'computer'}-${label.split(' ')[0].toLowerCase()}`);
+  await sun.shot(page, `${phone ? 'telefon' : 'computer'}-${label.split(' ')[0].toLowerCase()}`);
+};
 
-  await dragSun(page, 0.3, { release: false });
-  const dragged = await facts(page);
+const theSlider = async (page, label) => {
+  await sun.dragSun(page, 0.3, { release: false });
+  const dragged = await sun.facts(page);
   await page.mouse.up();
-  now = await facts(page);
+  let now = await sun.facts(page);
   check(`${label}: the sun follows the finger`, dragged.minutes < 680 && !dragged.live, dragged);
   check(
     `${label}: it lands on five minutes`,
@@ -274,11 +108,18 @@ const basics = async (label, launch, options) => {
   check(`${label}: pins follow the sun`, now.sunny === now.marked, now);
   check(`${label}: Nu comes forward`, await page.locator('.solbar-nu').isVisible());
   await page.click('.solbar-nu');
-  now = await facts(page);
-  check(`${label}: Nu goes back to the clock`, now.live && (await clock(page)) === '13.30', now);
+  now = await sun.facts(page);
+  check(
+    `${label}: Nu goes back to the clock`,
+    now.live && (await sun.clock(page)) === '13.30',
+    now,
+  );
+};
 
-  await chooseDay(page, '21. juni');
-  const june = await facts(page);
+const anotherDay = async (page, label) => {
+  const now = await sun.facts(page);
+  await sun.chooseDay(page, '21. juni');
+  const june = await sun.facts(page);
   check(
     `${label}: 21 June has more sun`,
     june.sunny > now.sunny && june.day === '2027-06-21',
@@ -290,12 +131,12 @@ const basics = async (label, launch, options) => {
     /^4\./.test(rise) && /^21\.5/.test(set),
     [rise, set],
   );
-  await chooseDay(page, 'I dag');
+  await sun.chooseDay(page, 'I dag');
   await page.click('.solbar-nu');
 
   await page.click('.solbar-spil');
   await page.waitForTimeout(700);
-  const playing = await facts(page);
+  const playing = await sun.facts(page);
   check(
     `${label}: the day plays`,
     playing.minutes > now.minutes + 10 &&
@@ -303,11 +144,14 @@ const basics = async (label, launch, options) => {
     playing,
   );
   await page.click('.solbar-spil');
-  const stopped = await facts(page);
+  const stopped = await sun.facts(page);
   await page.waitForTimeout(250);
-  check(`${label}: and stops`, (await facts(page)).minutes === stopped.minutes);
+  check(`${label}: and stops`, (await sun.facts(page)).minutes === stopped.minutes);
   await page.click('.solbar-nu');
+};
 
+const theList = async (page, label, phone) => {
+  const now = await sun.facts(page);
   await page.locator('.solbar-svar').click();
   await page.waitForSelector('#sted.ind .liste');
   const rows = await page.locator('.alle li:not([hidden])').count();
@@ -335,13 +179,16 @@ const basics = async (label, launch, options) => {
     ]);
     check(
       `${label}: the bar stands beside the list`,
-      !overlaps(bar, sheet) && bar.x + bar.width <= 1440,
+      !sun.overlaps(bar, sheet) && bar.x + bar.width <= 1440,
       { bar, sheet },
     );
   }
+};
+
+const theCard = async (page, label, phone) => {
   await page.locator('.alle li:not([hidden]) .rad').first().click();
   await page.waitForSelector(phone ? '#sted.ind .kort' : '#sted.ind .besog');
-  await settled(page);
+  await sun.settled(page);
   const line = page.locator(phone ? '.kort-info .sol-linje' : 'header .sol-linje');
   const lineText = await line.textContent();
   check(
@@ -354,38 +201,40 @@ const basics = async (label, launch, options) => {
       `${label}: the sunny hours lie on the path`,
       (await page.locator('.solbar-lys').count()) > 0,
     );
-    await shot(page, `computer-kort-${label.split(' ')[0].toLowerCase()}`);
+    await sun.shot(page, `computer-kort-${label.split(' ')[0].toLowerCase()}`);
   }
   await line.click();
-  await settled(page);
+  await sun.settled(page);
   await page.waitForTimeout(1300);
-  now = await facts(page);
+  const now = await sun.facts(page);
   if (phone) {
     check(
       `${label}: a tap closes the card and the bar follows the place`,
       now.view === '' &&
-        /: (ingen )?sol /.test(await answer(page)) &&
+        /: (ingen )?sol /.test(await sun.answer(page)) &&
         (await page.locator('.solbar').isVisible()),
-      { now, answer: await answer(page) },
+      { now, answer: await sun.answer(page) },
     );
     check(
       `${label}: with its sunny hours on the path`,
       (await page.locator('.solbar-lys').count()) > 0,
     );
-    await shot(page, 'telefon-sted');
+    await sun.shot(page, 'telefon-sted');
     await page.locator('.solbar-svar').click();
     await page.waitForSelector('#sted.ind .kort');
-    check(`${label}: and the name leads back to the card`, (await facts(page)).view === 'sted');
+    check(`${label}: and the name leads back to the card`, (await sun.facts(page)).view === 'sted');
   } else
     check(`${label}: the card stays beside the bar`, now.view === 'sted' && now.zoom >= 16, now);
+};
 
+const leaving = async (page, label) => {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(100);
-  now = await facts(page);
+  let now = await sun.facts(page);
   check(`${label}: Esc closes the card first`, now.on && now.view === '', now);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(700);
-  now = await facts(page);
+  now = await sun.facts(page);
   check(`${label}: and then Solsiden`, !now.on && now.hash === '' && now.shade === 'none', now);
   check(`${label}: the bar is gone`, await page.locator('.solbar').isHidden());
   check(
@@ -398,9 +247,23 @@ const basics = async (label, launch, options) => {
   );
   check(
     `${label}: the credits are the usual`,
-    !(await textOf(page, '#kilder a[href="kilder.txt"]')).includes('Frederiksberg'),
+    !(await sun.textOf(page, '#kilder a[href="kilder.txt"]')).includes('Frederiksberg'),
   );
-  check(`${label}: no errors`, !page.problems.length, page.problems);
+};
+
+const basics = async (label, launch, options) => {
+  const browser = await launch();
+  const phone = options === PHONE;
+  const page = await newPage(browser, options, AFTERNOON);
+  await open(page);
+  await atRest(page, label);
+  await firstTap(page, label, phone);
+  await theSlider(page, label);
+  await anotherDay(page, label);
+  await theList(page, label, phone);
+  await theCard(page, label, phone);
+  await leaving(page, label);
+  await faultless(page, `${label}: no errors`);
   await browser.close();
 };
 
@@ -410,25 +273,25 @@ const ways = async (label, launch, options) => {
   let page = await newPage(browser, options, AFTERNOON);
   await open(page, '#sol');
   await page.waitForSelector('.solbar.ind', { timeout: 12000 });
-  check(`${label}: #sol opens it`, (await facts(page)).on);
-  await answers(page, /steder? i solen/);
+  check(`${label}: #sol opens it`, (await sun.facts(page)).on);
+  await sun.answers(page, /steder? i solen/);
   if (phone) {
     await page.click('.solbar-luk');
     await page.waitForSelector('.solbar', { state: 'hidden' });
-    check(`${label}: × closes it`, !(await isOn(page)));
+    check(`${label}: × closes it`, !(await sun.isOn(page)));
   } else {
     await page.click('#solside');
     await page.waitForSelector('.solbar', { state: 'hidden' });
-    check(`${label}: the same button closes it`, !(await isOn(page)));
+    check(`${label}: the same button closes it`, !(await sun.isOn(page)));
   }
 
   await page.click(phone ? '#merek-mobil' : '#merek');
   await page.waitForSelector('#sted.ind .mere-menu');
   await page.locator('.sol-ind').click();
   await page.waitForSelector('.solbar.ind');
-  let now = await facts(page);
+  let now = await sun.facts(page);
   check(`${label}: Udforsk opens it and leaves`, now.on && now.view === '', now);
-  await arrived(page);
+  await sun.arrived(page);
 
   const lit = await page.evaluate(async () => {
     const [{ sunnySlugs }, { shownTime }, { steder }] = await Promise.all(
@@ -441,7 +304,7 @@ const ways = async (label, launch, options) => {
   const picks = [];
   for (let i = 0; i < 4; i++) {
     await page.locator('#held').click();
-    await until(
+    await sun.until(
       page,
       last =>
         import('/kort/js/core/state.js').then(
@@ -449,7 +312,7 @@ const ways = async (label, launch, options) => {
         ),
       picks.at(-1) ?? -1,
     );
-    picks.push((await facts(page)).place);
+    picks.push((await sun.facts(page)).place);
   }
   check(
     `${label}: Overrask picks among those in the sun`,
@@ -461,11 +324,11 @@ const ways = async (label, launch, options) => {
   await page.evaluate(() => (location.hash = '#tidsmaskinen'));
   await page.waitForSelector('#sted.ind .tid');
   await page.waitForTimeout(400);
-  now = await facts(page);
+  now = await sun.facts(page);
   check(`${label}: Tidsmaskinen turns it off`, !now.on && now.view === 'tid', now);
   await page.click('#solside');
   await page.waitForSelector('.solbar.ind');
-  now = await facts(page);
+  now = await sun.facts(page);
   check(`${label}: and Solsiden leaves Tidsmaskinen`, now.on && now.view === '', now);
 
   await page.evaluate(() => (location.hash = '#rute/rondo+meyers+hart'));
@@ -473,9 +336,9 @@ const ways = async (label, launch, options) => {
     state: 'attached',
     timeout: 20000,
   });
-  now = await facts(page);
+  now = await sun.facts(page);
   check(`${label}: Bolleruten keeps the sun`, now.on && now.view === 'rute', now);
-  await settled(page);
+  await sun.settled(page);
   const order = await page.evaluate(async () => {
     const { map } = await import('/kort/js/map/map.js');
     return map.getStyle().layers.map(layer => layer.id);
@@ -485,12 +348,12 @@ const ways = async (label, launch, options) => {
     order.indexOf('rute-kant') > order.indexOf('sol-huskant'),
     order.slice(-30),
   );
-  await shot(page, `rute-${phone ? 'telefon' : label.split(' ')[0].toLowerCase()}`);
+  await sun.shot(page, `rute-${phone ? 'telefon' : label.split(' ')[0].toLowerCase()}`);
   await page.locator('.rute-flyv:visible').first().click();
-  await viewIs(page, 'flyv');
-  check(`${label}: flying the route turns it off`, !(await isOn(page)));
-  check(`${label}: and the map keeps moving`, await answersIn(page, 8000));
-  check(`${label}: no errors on the way`, !page.problems.length, page.problems);
+  await sun.viewIs(page, 'flyv');
+  check(`${label}: flying the route turns it off`, !(await sun.isOn(page)));
+  check(`${label}: and the map keeps moving`, await sun.answersIn(page, 8000));
+  await faultless(page, `${label}: no errors on the way`);
   await page.context().close();
 
   page = await newPage(browser, options, AFTERNOON);
@@ -506,8 +369,8 @@ const ways = async (label, launch, options) => {
   );
   await card.click();
   await page.waitForSelector('.solbar.ind');
-  await settled(page);
-  now = await facts(page);
+  await sun.settled(page);
+  now = await sun.facts(page);
   check(`${label}: a tap on it opens Solsiden right there`, now.on && now.zoom >= 16.5, now);
   await page.evaluate(() => {
     import('/kort/js/map/map.js').then(({ map }) => {
@@ -516,17 +379,17 @@ const ways = async (label, launch, options) => {
     });
   });
   await page.waitForTimeout(300);
-  const canTurn = await answersIn(page, 8000);
+  const canTurn = await sun.answersIn(page, 8000);
   check(`${label}: the map can be turned a quarter with the sun on`, canTurn);
   if (!canTurn) return browser.close();
-  await settled(page);
+  await sun.settled(page);
   if (phone)
     check(
       `${label}: with the place in the bar`,
-      /^Hart/.test(await answer(page)),
-      await answer(page),
+      /^Hart/.test(await sun.answer(page)),
+      await sun.answer(page),
     );
-  check(`${label}: no errors from the card`, !page.problems.length, page.problems);
+  await faultless(page, `${label}: no errors from the card`);
   await page.context().close();
   await browser.close();
 };
@@ -543,42 +406,42 @@ const hours = async (label, launch, options) => {
   let page = await at(EVENING);
   check(
     `${label}: after sunset it says so`,
-    (await answer(page)) === 'Solen er gået ned. Her er i morgen.',
-    await answer(page),
+    (await sun.answer(page)) === 'Solen er gået ned. Her er i morgen.',
+    await sun.answer(page),
   );
   await page.waitForTimeout(1300);
-  let now = await facts(page);
+  let now = await sun.facts(page);
   check(
     `${label}: and shows noon tomorrow`,
     now.day === '2026-12-21' &&
       now.minutes === 720 &&
-      (await textOf(page, '.solbar-dag')) === 'I morgen',
+      (await sun.textOf(page, '.solbar-dag')) === 'I morgen',
     now,
   );
   check(`${label}: without Nu, since it is dark now`, await page.locator('.solbar-nu').isHidden());
   check(
     `${label}: and then the count`,
-    await answers(page, /steder? i solen/, 9000),
-    await answer(page),
+    await sun.answers(page, /steder? i solen/, 9000),
+    await sun.answer(page),
   );
   await page.context().close();
 
   page = await at(DUSK);
   check(
     `${label}: just before sunset it says so`,
-    (await answer(page)) === 'Solen er på vej ned. Her er i morgen.',
-    await answer(page),
+    (await sun.answer(page)) === 'Solen er på vej ned. Her er i morgen.',
+    await sun.answer(page),
   );
   await page.context().close();
 
   page = await at(DAWN);
   check(
     `${label}: before sunrise it shows noon today`,
-    /Her er kl\. 12\./.test(await answer(page)),
-    await answer(page),
+    /Her er kl\. 12\./.test(await sun.answer(page)),
+    await sun.answer(page),
   );
   await page.waitForTimeout(1300);
-  now = await facts(page);
+  now = await sun.facts(page);
   check(`${label}: today, that is`, now.day === '2026-12-20' && now.minutes === 720, now);
   await page.context().close();
 
@@ -586,14 +449,14 @@ const hours = async (label, launch, options) => {
   await page.waitForFunction(() => !document.documentElement.classList.contains('dark'), null, {
     timeout: 5000,
   });
-  check(`${label}: night people get daylight`, !(await facts(page)).dark);
+  check(`${label}: night people get daylight`, !(await sun.facts(page)).dark);
   check(
     `${label}: and keep their choice`,
     (await page.evaluate(() => localStorage.getItem('bmo-mode'))) === 'dark',
   );
-  await answers(page, /steder? i solen/);
-  await settled(page);
-  await shot(page, `juni-${options === PHONE ? 'telefon' : 'computer'}`);
+  await sun.answers(page, /steder? i solen/);
+  await sun.settled(page);
+  await sun.shot(page, `juni-${options === PHONE ? 'telefon' : 'computer'}`);
   await page.click('#solside');
   await page.waitForFunction(() => document.documentElement.classList.contains('dark'), null, {
     timeout: 5000,
@@ -602,14 +465,14 @@ const hours = async (label, launch, options) => {
   await page.context().close();
 
   page = await at(SUMMER);
-  await answers(page, /steder? i solen/);
+  await sun.answers(page, /steder? i solen/);
   await page.click('#tema');
   await page.waitForFunction(() => document.documentElement.classList.contains('dark'), null, {
     timeout: 5000,
   });
-  now = await facts(page);
+  now = await sun.facts(page);
   check(`${label}: Nat turns Solsiden off`, !now.on && now.dark, now);
-  check(`${label}: no errors at any hour`, !page.problems.length, page.problems);
+  await faultless(page, `${label}: no errors at any hour`);
   await browser.close();
 };
 
@@ -625,40 +488,40 @@ const places = async (label, launch, options) => {
         [centre, zoom],
       );
   await open(page);
-  await turnOn(page);
+  await sun.turnOn(page);
   await jump([10.2039, 56.1629], 15);
   check(
     `${label}: Aarhus has no shadows and says so`,
-    await answers(page, /^Kun København og Frederiksberg\. Hop dertil$/),
-    await answer(page),
+    await sun.answers(page, /^Kun København og Frederiksberg\. Hop dertil$/),
+    await sun.answer(page),
   );
   await page.locator('.solbar-svar').click();
   check(
     `${label}: and leads to Copenhagen`,
-    await answers(page, /steder? i solen/),
-    await answer(page),
+    await sun.answers(page, /steder? i solen/),
+    await sun.answer(page),
   );
   await jump([12.57, 55.68], 11);
   check(
     `${label}: far out it asks for a closer look`,
-    await answers(page, /^Zoom ind for at se skyggerne$/),
-    await answer(page),
+    await sun.answers(page, /^Zoom ind for at se skyggerne$/),
+    await sun.answer(page),
   );
   await page.locator('.solbar-svar').click();
-  await settled(page);
-  check(`${label}: and goes there`, (await facts(page)).zoom >= 15, await facts(page));
+  await sun.settled(page);
+  check(`${label}: and goes there`, (await sun.facts(page)).zoom >= 15, await sun.facts(page));
   const quarter = await page.evaluate(() =>
     import('/kort/js/sun/door-sun.js').then(({ rebuiltQuarters }) => rebuiltQuarters()[0]),
   );
   await jump([quarter.lon, quarter.lat], 16);
   check(
     `${label}: a rebuilt quarter says the newest houses are missing`,
-    await answers(page, /^De nyeste huse her er ikke med$/),
-    await answer(page),
+    await sun.answers(page, /^De nyeste huse her er ikke med$/),
+    await sun.answer(page),
   );
 
   const cards = await page.evaluate(async () => {
-    const [{ steder }, { doorOf }, { state, actions }] = await Promise.all(
+    const [{ steder }, { doorOf }, { actions }] = await Promise.all(
       ['places/place-data', 'sun/door-sun', 'core/state'].map(
         name => import(`/kort/js/${name}.js`),
       ),
@@ -683,7 +546,7 @@ const places = async (label, launch, options) => {
     return wrong;
   });
   check(`${label}: every place with a skyline has its line, the others none`, !cards.length, cards);
-  check(`${label}: no errors across the map`, !page.problems.length, page.problems);
+  await faultless(page, `${label}: no errors across the map`);
   await browser.close();
 };
 
@@ -691,8 +554,8 @@ const picture = async (label, launch, options) => {
   const browser = await launch(),
     page = await newPage(browser, options, AFTERNOON);
   await open(page);
-  await turnOn(page);
-  await chooseDay(page, '21. marts');
+  await sun.turnOn(page);
+  await sun.chooseDay(page, '21. marts');
   const tests = await page.evaluate(async () => {
     const [{ steder }, { sunRuns, sunnySlugs, doorOf }, { daylightOn, timeAt }, { map }] =
       await Promise.all(
@@ -725,7 +588,7 @@ const picture = async (label, launch, options) => {
     return found;
   });
   const brightness = async ({ door }, minutes) => {
-    await setMinutes(page, minutes);
+    await sun.setMinutes(page, minutes);
     return page.evaluate(
       ({ lon, lat }) =>
         import('/kort/js/map/map.js').then(
@@ -771,7 +634,9 @@ const picture = async (label, launch, options) => {
         ),
       test.door,
     );
-    await until(page, () => import('/kort/js/map/map.js').then(({ map }) => map.areTilesLoaded()));
+    await sun.until(page, () =>
+      import('/kort/js/map/map.js').then(({ map }) => map.areTilesLoaded()),
+    );
     await page.waitForTimeout(700);
     const light = await brightness(test, test.light),
       dark = await brightness(test, test.dark);
@@ -790,33 +655,31 @@ const trouble = async (label, launch, options) => {
   const browser = await launch();
   let page = await newPage(browser, options, AFTERNOON);
   await page.route('**/skygge.pmtiles*', route => route.abort());
-  page.expectsTrouble = true;
   await open(page);
   await page.click('#solside');
   await page.waitForSelector('.solbar.ind');
   check(
     `${label}: missing shadows are said out loud`,
-    await answers(page, /^Skyggerne kunne ikke hentes\. Prøv igen$/, 15000),
-    await answer(page),
+    await sun.answers(page, /^Skyggerne kunne ikke hentes\. Prøv igen$/, 15000),
+    await sun.answer(page),
   );
   await page.unroute('**/skygge.pmtiles*');
   await page.locator('.solbar-svar').click();
   check(
     `${label}: and one tap tries again`,
-    await answers(page, /steder? i solen/, 15000),
-    await answer(page),
+    await sun.answers(page, /steder? i solen/, 15000),
+    await sun.answer(page),
   );
   await page.context().close();
 
   page = await newPage(browser, options, AFTERNOON);
   await page.route('**/horisonter.js*', route => route.abort());
-  page.expectsTrouble = true;
   await open(page);
   await page.click('#solside');
   await page.waitForTimeout(1200);
   check(
     `${label}: without skylines the button stays off and the map works`,
-    !(await isOn(page)) &&
+    !(await sun.isOn(page)) &&
       (await page.locator('#solside').getAttribute('aria-pressed')) === 'false' &&
       !(await page.evaluate(() => document.querySelector('#solside').classList.contains('vent'))),
   );
@@ -831,8 +694,7 @@ const trouble = async (label, launch, options) => {
 
   page = await newPage(browser, options, AFTERNOON);
   await open(page);
-  await turnOn(page);
-  page.expectsTrouble = true;
+  await sun.turnOn(page);
   const restored = await page.evaluate(async () => {
     const { map } = await import('/kort/js/map/map.js');
     const canvas = map.getCanvas(),
@@ -848,7 +710,7 @@ const trouble = async (label, launch, options) => {
     return 'restored';
   });
   await page.waitForTimeout(1500);
-  await settled(page);
+  await sun.settled(page);
   const after = await page.evaluate(async () => {
     const { map } = await import('/kort/js/map/map.js');
     const order = map.getStyle().layers.map(layer => layer.id);
@@ -865,246 +727,11 @@ const trouble = async (label, launch, options) => {
   );
   check(
     `${label}: and with the pins marked`,
-    (await facts(page)).marked === (await facts(page)).sunny,
-    await facts(page),
+    (await sun.facts(page)).marked === (await sun.facts(page)).sunny,
+    await sun.facts(page),
   );
-  await shot(page, 'efter-tabt-grafik');
+  await sun.shot(page, 'efter-tabt-grafik');
   await page.context().close();
-  await browser.close();
-};
-
-const layout = async (label, launch) => {
-  const browser = await launch();
-  for (const [width, height, touch] of [
-    [320, 568, true],
-    [360, 740, true],
-    [390, 844, true],
-    [430, 932, true],
-    [641, 900, true],
-    [700, 900, true],
-    [768, 1024, true],
-    [844, 390, true],
-    [1024, 768, false],
-    [1280, 620, false],
-    [1920, 1080, false],
-  ]) {
-    const page = await newPage(
-        browser,
-        { viewport: { width, height }, hasTouch: touch },
-        AFTERNOON,
-      ),
-      size = `${label} ${width}×${height}`;
-    await open(page);
-    const before = await page.locator('.dok button:visible').evaluateAll(all =>
-      all.map(button => ({
-        id: button.id,
-        width: button.getBoundingClientRect().width,
-        cut: button.scrollWidth > button.clientWidth + 1,
-      })),
-    );
-    if (width <= 640) {
-      check(
-        `${size}: seven buttons, none cut`,
-        before.length === 7 && !before.some(button => button.cut),
-        before,
-      );
-      check(
-        `${size}: each wide enough for a thumb`,
-        before.every(button => button.width >= (width < 352 ? 38 : 44)),
-        before,
-      );
-    }
-    await turnOn(page);
-    const boxes = await page.evaluate(() => {
-      const box = selector => {
-        const element = [...document.querySelectorAll(selector)].find(
-          one => one.getClientRects().length && getComputedStyle(one).visibility !== 'hidden',
-        );
-        if (!element) return null;
-        const { x, y, width, height } = element.getBoundingClientRect();
-        return { x, y, width, height };
-      };
-      const bar = document.querySelector('.solbar');
-      return {
-        bar: box('.solbar'),
-        docks: [...document.querySelectorAll('.dok')]
-          .map(dock => dock.getBoundingClientRect())
-          .map(({ x, y, width, height }) => ({ x, y, width, height })),
-        credits: box('.kredit'),
-        top: box('.top .hjem'),
-        wide: document.documentElement.scrollWidth > innerWidth,
-        cut: [...bar.querySelectorAll('button, b, span')]
-          .filter(one => {
-            if (!one.getClientRects().length) return false;
-            const text = document.createRange();
-            text.selectNodeContents(one);
-            const inner = text.getBoundingClientRect(),
-              outer = one.getBoundingClientRect();
-            return inner.left < outer.left - 1 || inner.right > outer.right + 1;
-          })
-          .map(one => one.className || one.tagName),
-      };
-    });
-    check(
-      `${size}: the bar is whole and inside the screen`,
-      boxes.bar &&
-        boxes.bar.x >= 0 &&
-        boxes.bar.x + boxes.bar.width <= width + 0.5 &&
-        boxes.bar.y >= 0 &&
-        !boxes.wide &&
-        !boxes.cut.length,
-      boxes,
-    );
-    check(
-      `${size}: it covers neither dock, credits nor title`,
-      !boxes.docks.some(dock => dock.width && overlaps(boxes.bar, dock)) &&
-        !overlaps(boxes.bar, boxes.credits) &&
-        !overlaps(boxes.bar, boxes.top),
-      boxes,
-    );
-    await page
-      .waitForFunction(
-        () => {
-          const sources = document.querySelector('#kilder');
-          return (
-            !sources.inert &&
-            sources.scrollWidth <= sources.clientWidth &&
-            getComputedStyle(sources).opacity === '1'
-          );
-        },
-        null,
-        { timeout: 3000 },
-      )
-      .catch(() => {});
-    const sources = await page.evaluate(() => {
-      const text = document.querySelector('#kilder'),
-        box = text.getBoundingClientRect();
-      return {
-        open: !text.inert,
-        cut: text.scrollWidth - text.clientWidth,
-        inside: box.left >= 0 && box.right <= innerWidth,
-        covers: [...document.querySelectorAll('.dok, .solbar, .top .hjem')]
-          .map(one => one.getBoundingClientRect())
-          .some(
-            one =>
-              one.width &&
-              one.left < box.right &&
-              one.right > box.left &&
-              one.top < box.bottom &&
-              one.bottom > box.top,
-          ),
-      };
-    });
-    check(
-      `${size}: the sources are readable in full and cover nothing`,
-      sources.open && sources.cut <= 0 && sources.inside && !sources.covers,
-      sources,
-    );
-    await page.click('.solbar-dag');
-    await page.waitForSelector('.solbar-dage.ind');
-    await page.waitForTimeout(260);
-    const menu = await page.locator('.solbar-dage').boundingBox();
-    check(
-      `${size}: the days are whole on the screen`,
-      menu.x >= 0 && menu.y >= 0 && menu.x + menu.width <= width && menu.y + menu.height <= height,
-      menu,
-    );
-    await page.keyboard.press('Escape');
-    if ([320, 844, 768].includes(width)) await shot(page, `${width}x${height}`);
-    check(`${size}: Esc closes the days, not the sun`, await isOn(page));
-    check(`${size}: no errors`, !page.problems.length, page.problems);
-    await page.context().close();
-  }
-  await browser.close();
-};
-
-const keyboard = async (label, launch) => {
-  const browser = await launch();
-  let page = await newPage(browser, DESKTOP, AFTERNOON);
-  await open(page);
-  await page.focus('#solside');
-  await page.keyboard.press('Enter');
-  await page.waitForSelector('.solbar.ind');
-  await page.waitForTimeout(1500);
-  check(
-    `${label}: from the keyboard the sun has focus`,
-    await page.evaluate(() => document.activeElement.matches('.solbar-bane input')),
-  );
-  const before = await facts(page);
-  await page.keyboard.press('ArrowRight');
-  let now = await facts(page);
-  check(`${label}: an arrow is five minutes`, now.minutes - before.minutes === 5, [
-    before.minutes,
-    now.minutes,
-  ]);
-  check(
-    `${label}: and is read as a time`,
-    (await page.locator('.solbar-bane input').getAttribute('aria-valuetext')) === 'kl. 13.35',
-  );
-  await page.keyboard.press('Home');
-  now = await facts(page);
-  check(`${label}: Home is sunrise`, now.minutes < 530, now.minutes);
-  await page.focus('.solbar-dag');
-  await page.keyboard.press('Enter');
-  await page.waitForSelector('.solbar-dage.ind');
-  check(
-    `${label}: the days open on the chosen one`,
-    await page.evaluate(() => document.activeElement.matches('.solbar-dage [aria-pressed="true"]')),
-  );
-  await page.keyboard.press('Escape');
-  check(
-    `${label}: and give focus back`,
-    await page.evaluate(() => document.activeElement.matches('.solbar-dag')),
-  );
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(100);
-  check(
-    `${label}: Esc leaves and focus goes to the button`,
-    !(await isOn(page)) && (await page.evaluate(() => document.activeElement.id === 'solside')),
-  );
-  await page.context().close();
-
-  page = await newPage(browser, { ...DESKTOP, reducedMotion: 'reduce' }, AFTERNOON);
-  await open(page);
-  await page.click('#solside');
-  await page.waitForSelector('.solbar.ind');
-  now = await facts(page);
-  check(`${label}: calm people get the hour at once`, now.minutes === 810, now.minutes);
-  check(`${label}: and no play button`, await page.locator('.solbar-spil').isHidden());
-  await page.click('#solside');
-  await page.waitForTimeout(60);
-  check(`${label}: and it is off at once`, await page.locator('.solbar').isHidden());
-  check(`${label}: no errors by keyboard`, !page.problems.length, page.problems);
-  await browser.close();
-};
-
-const labels = async (label, launch) => {
-  const browser = await launch(),
-    page = await newPage(browser, DESKTOP, AFTERNOON),
-    shows = (selector, opacity) =>
-      until(
-        page,
-        ([selector, opacity]) =>
-          getComputedStyle(document.querySelector(selector), '::after').opacity === opacity,
-        [selector, opacity],
-      );
-  await open(page);
-  await page.hover('#solside');
-  check(`${label}: the sun button has its label`, await shows('#solside', '1'));
-  await turnOn(page);
-  check(`${label}: pressed, the label is gone`, await shows('#solside', '0'));
-  const [buttons, bar, card] = await page.evaluate(() =>
-    ['.knapper', '.solbar', '#sted'].map(s => +getComputedStyle(document.querySelector(s)).zIndex),
-  );
-  check(
-    `${label}: the other labels lie in front of the bar, behind a card`,
-    buttons > bar && buttons <= card,
-    [buttons, bar, card],
-  );
-  await page.hover('#tema');
-  check(`${label}: and they still show`, await shows('#tema', '1'));
-  await shot(page, 'navne-paa-knapper');
-  check(`${label}: no errors with the labels`, !page.problems.length, page.problems);
   await browser.close();
 };
 
@@ -1123,14 +750,6 @@ const jobs = [
   ['picture iPhone', () => picture('iPhone', WebKit, PHONE)],
   ['trouble Chromium', () => trouble('Chromium', Chromium, DESKTOP)],
   ['trouble iPhone', () => trouble('iPhone', WebKit, PHONE)],
-  ['layout Chromium', () => layout('Chromium', Chromium)],
-  ['keyboard Chromium', () => keyboard('Chromium', Chromium)],
-  ['labels Chromium', () => labels('Chromium', Chromium)],
-  ['labels WebKit', () => labels('WebKit', WebKit)],
 ].filter(([name]) => name.includes(ONLY));
-const next = async () => {
-  for (let job = jobs.shift(); job; job = jobs.shift())
-    await job[1]().catch(error => check(job[0], false, error.message.slice(0, 600)));
-};
-await Promise.all([next(), next(), next()]);
+await sun.inLanes(jobs, check);
 finish();

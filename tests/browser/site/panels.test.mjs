@@ -1,30 +1,23 @@
+import path from 'node:path';
+import { filmOver } from '../../support/house-film.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
+import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
-import { LEAVING } from '../../support/visitor.mjs';
+import { openVisitor } from '../../support/visitor.mjs';
 
 const BASE = await siteAddress();
 
 const { check, finish } = createSuite();
 
 const open = async (browser, options, dark = false) => {
-  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
+  const { context, page, troubles } = await openVisitor(browser, BASE, {
+    device: { ...options, serviceWorkers: 'block' },
+    dark,
+  });
   const sent = [];
-  await context.addInitScript(dark => {
-    localStorage.setItem('bmo-rum', '1');
-    localStorage.setItem('bmo-by', '1');
-    localStorage.setItem('bmo-holger-hej', '1');
-    localStorage.setItem('bmo-lulu', '1');
-    localStorage.setItem('bmo-vogter', '1');
-    localStorage.setItem('bmo-samtykke', JSON.stringify({ v: 1, valg: 'nej', tid: Date.now() }));
-    sessionStorage.setItem('bmo-nyhed-vist', '1');
-    if (dark) localStorage.setItem('bmo-mode', 'dark');
-  }, dark);
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', e => !LEAVING.test(e.message) && errors.push(e.message.slice(0, 200)));
   page.on('request', request => request.url().includes('api/stat.php') && sent.push(request.url()));
-  return { context, page, errors, sent };
+  return { context, page, errors: troubles, sent };
 };
 
 const panelBoxes = (page, id) =>
@@ -46,8 +39,6 @@ const panelBoxes = (page, id) =>
     };
   }, id);
 
-const filmOver = page =>
-  page.waitForFunction(() => !document.documentElement.classList.contains('husintro'));
 const openPanel = async (page, id) => {
   await page.evaluate(
     i => import('/assets/js/street/street.js').then(m => m.walkTo(i)),
@@ -350,7 +341,9 @@ const tellerFade = async (browser, label, options) => {
   check(`${label}: Tælleren asks`, shown);
   if (shown) {
     await page.waitForTimeout(5000);
-    await page.screenshot({ path: `previews/nat4/paneler/teller-${label.replace(/ /g, '')}.png` });
+    await page.screenshot({
+      path: path.join(RESULTS, 'panels', `teller-${label.replace(/ /g, '')}.png`),
+    });
     const state = await page.evaluate(() => {
       const body = document.querySelector('.dialogue-krop');
       const box = document.querySelector('.dialogue').getBoundingClientRect();

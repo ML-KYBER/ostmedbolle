@@ -1,54 +1,39 @@
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { chromium, webkit } from '../../support/browsers.mjs';
-import { SITE } from '../../support/paths.mjs';
+import { faultsOf, openMap } from '../../support/map-visitor.mjs';
+import { siteAddress } from '../../support/server.mjs';
 import { createSuite } from '../../support/suite.mjs';
+import { steder } from '../../../site/kort/steder.js';
 
-const BASE = (process.argv[2] || 'http://127.0.0.1:8791/').replace(/\/?$/, '/');
-const MAP = `${BASE}kort/`;
+const address = await siteAddress();
 const MORNING = new Date('2026-12-10T10:30:00+01:00');
 const EVENING = new Date('2026-12-10T19:30:00+01:00');
 const NORREBRO = { latitude: 55.6905, longitude: 12.5535 };
 
 const { check, finish } = createSuite();
 
-const open = async (browser, { phone, time, hash = '', geo }) => {
-  const context = await browser.newContext({
-    viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 },
-    deviceScaleFactor: phone ? 2 : 1,
-    isMobile:
-      phone &&
-      browser.browserType().name() !== 'firefox' &&
-      browser.browserType().name() !== 'webkit',
-    hasTouch: phone,
-    geolocation: geo,
-    permissions: geo ? ['geolocation'] : [],
+const open = (browser, { phone, time, hash = '', geo }) =>
+  openMap(browser, address, {
+    hash,
+    now: time,
+    device: {
+      viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 },
+      deviceScaleFactor: phone ? 2 : 1,
+      isMobile: phone && browser.browserType().name() === 'chromium',
+      hasTouch: phone,
+      geolocation: geo,
+      permissions: geo ? ['geolocation'] : [],
+    },
   });
-  const page = await context.newPage();
-  page.problems = [];
-  page.on('console', m => {
-    if (m.type() === 'error') page.problems.push(m.text());
-  });
-  page.on('pageerror', e => page.problems.push(e.message));
-  await page.addInitScript(() =>
-    document.addEventListener('securitypolicyviolation', e =>
-      console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`),
-    ),
-  );
-  await page.clock.setFixedTime(time);
-  await page.goto(MAP + hash);
-  await page.waitForSelector('html.klar', { timeout: 30000 });
-  await page
-    .getByRole('button', { name: 'Nej tak' })
-    .click({ timeout: 3000 })
-    .catch(() => {});
-  return page;
+
+const faultless = async (visitor, name) => {
+  const faults = await faultsOf(visitor);
+  check(name, !faults.length, faults);
+  await visitor.close();
 };
 
 const stopNames = page => page.locator('.rute .rute-sted b').allTextContents();
 
-const desktopFlow = async (browser, engine) => {
-  const page = await open(browser, { phone: false, time: MORNING });
+const suggestARoute = async (page, engine) => {
   await page.click('#merek');
   await page.getByRole('button', { name: /^Bolleruten/ }).click();
   await page.waitForSelector('.rute-forslag');
@@ -82,6 +67,10 @@ const desktopFlow = async (browser, engine) => {
     `${engine} desk: kun åbne steder means open on arrival`,
     (await page.locator('.rute .rute-tid.lukket, .rute .rute-tid.lukker').count()) === 0,
   );
+};
+
+const changeTheRoute = async (page, engine) => {
+  const first = await stopNames(page);
   await page.getByRole('button', { name: 'Prøv en anden rute' }).click();
   await page.waitForFunction(
     before =>
@@ -122,6 +111,9 @@ const desktopFlow = async (browser, engine) => {
     b,
   );
   check(`${engine} desk: moving a stop down swaps the order`, (await stopNames(page))[0] === b);
+};
+
+const shareAndClear = async (page, engine) => {
   await page.locator('.rute .rute-sted').first().click();
   await page.waitForSelector('.tilbage >> text=Bolleruten');
   check(`${engine} desk: a stop opens its card with a way back`, true);
@@ -155,6 +147,9 @@ const desktopFlow = async (browser, engine) => {
     `${engine} desk: cleared route is saved`,
     (await page.evaluate(() => JSON.parse(localStorage.getItem('bmo-rute')).stops.length)) === 0,
   );
+};
+
+const byKeyboard = async (page, engine) => {
   await page.keyboard.press('Escape');
   await page.click('#merek');
   const entry = page.getByRole('button', { name: /^Bolleruten/ });
@@ -180,12 +175,21 @@ const desktopFlow = async (browser, engine) => {
       ).length,
   );
   check(`${engine} desk: every control has a name`, unnamed === 0, unnamed);
-  check(`${engine} desk: no console errors`, page.problems.length === 0, page.problems.join(' | '));
-  await page.context().close();
+};
+
+const desktopFlow = async (browser, engine) => {
+  const visitor = await open(browser, { phone: false, time: MORNING });
+  const { page } = visitor;
+  await suggestARoute(page, engine);
+  await changeTheRoute(page, engine);
+  await shareAndClear(page, engine);
+  await byKeyboard(page, engine);
+  await faultless(visitor, `${engine} desk: no console errors`);
 };
 
 const phoneFlow = async (browser, engine) => {
-  const page = await open(browser, { phone: true, time: EVENING, geo: NORREBRO });
+  const visitor = await open(browser, { phone: true, time: EVENING, geo: NORREBRO });
+  const { page } = visitor;
   await page.click('#merek-mobil');
   await page.getByRole('button', { name: /^Bolleruten/ }).click();
   await page.waitForSelector('.rute-forslag');
@@ -231,16 +235,16 @@ const phoneFlow = async (browser, engine) => {
     `${engine} phone: route survives a reload`,
     /^Din rute: 2 boller$/.test(await page.locator('.rute-pille').textContent()),
   );
-  check(
-    `${engine} phone: no console errors`,
-    page.problems.length === 0,
-    page.problems.join(' | '),
-  );
-  await page.context().close();
+  await faultless(visitor, `${engine} phone: no console errors`);
 };
 
 const linkFlow = async (browser, engine, outside) => {
-  const page = await open(browser, { phone: true, time: MORNING, hash: '#rute/rondo+meyers+hart' });
+  const visitor = await open(browser, {
+    phone: true,
+    time: MORNING,
+    hash: '#rute/rondo+meyers+hart',
+  });
+  const { page } = visitor;
   await page.waitForSelector('.rute-kort .rute-sted', { timeout: 20000 });
   check(
     `${engine} link: three stops in the given order`,
@@ -293,11 +297,9 @@ const linkFlow = async (browser, engine, outside) => {
     (await page.locator('.kort-top .rute-plus').count()) === 0,
     outside,
   );
-  check(`${engine} link: no console errors`, page.problems.length === 0, page.problems.join(' | '));
-  await page.context().close();
+  await faultless(visitor, `${engine} link: no console errors`);
 };
 
-const { steder } = await import(pathToFileURL(path.join(SITE, 'kort/steder.js')));
 const outside = steder.find(
   p => !p.lukket && (p.lat > 55.74 || p.lon < 12.45 || p.lon > 12.68 || p.lat < 55.6),
 ).slug;
