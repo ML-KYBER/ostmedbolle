@@ -122,9 +122,8 @@ function rotate_master_key(): array
             }
             throw $error;
         } finally {
-            key_previous(0);
-            key_slot(0);
-            master_keys([]);
+            forget_key_versions();
+            forget_master_keys();
         }
         rotation_step('committed');
         return ['version' => $new, 'vaerdier' => $count, 'udgaaet' => retire_keys($new)];

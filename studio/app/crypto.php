@@ -76,6 +76,12 @@ function master_keys(?array $replace = null): array
     return $keys;
 }
 
+/** Whoever asks next reads the key files again. */
+function forget_master_keys(): void
+{
+    master_keys([]);
+}
+
 /**
  * The version in use. 0 forgets it.
  *
@@ -106,11 +112,18 @@ function key_previous(?int $version = null): ?int
     return $previous;
 }
 
+/** Whoever asks next finds the version in use in the database. */
+function forget_key_versions(): void
+{
+    key_previous(0);
+    key_slot(0);
+}
+
 /** @param int<0, 255> $version */
 function key_use(int $version): void
 {
     if (!isset(master_keys()[$version])) {
-        master_keys([]);
+        forget_master_keys();
     }
     if (!isset(master_keys()[$version])) {
         throw new RuntimeException('there is no master key of version ' . $version);
