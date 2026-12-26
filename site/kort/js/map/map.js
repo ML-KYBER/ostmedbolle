@@ -1,3 +1,4 @@
+import { easeOut } from '../../../assets/js/core/easing.js';
 import { Map as MapLibreMap, Marker } from '../../lib/maplibre-gl.mjs';
 import { steder } from '../places/place-data.js';
 import { buildMapStyle } from './style.js';
@@ -91,14 +92,14 @@ export const hideUserMarker = () => userMarker?.remove();
 let pulseFrame = 0;
 
 const pulseSelected = () => {
-  const begin = performance.now(),
-    length = 1700;
+  const begin = performance.now();
+  const length = 1700;
   const step = now => {
-    const t = Math.min(1, (now - begin) / length),
-      wave = (t * 2) % 1,
-      ease = 1 - (1 - wave) ** 3;
-    map.setPaintProperty('valgt-puls', 'circle-radius', 12 + ease * 30);
-    map.setPaintProperty('valgt-puls', 'circle-stroke-opacity', t < 1 ? 0.9 * (1 - ease) : 0);
+    const t = Math.min(1, (now - begin) / length);
+    const wave = (t * 2) % 1;
+    const grown = easeOut(wave);
+    map.setPaintProperty('valgt-puls', 'circle-radius', 12 + grown * 30);
+    map.setPaintProperty('valgt-puls', 'circle-stroke-opacity', t < 1 ? 0.9 * (1 - grown) : 0);
     if (t < 1) pulseFrame = requestAnimationFrame(step);
   };
   pulseFrame = requestAnimationFrame(step);

@@ -10,34 +10,34 @@ const DEEP = 9;
 const HEAVY = [0.3, 0.25, 0.2];
 
 export default (voyage, desk) => {
-  const { ocean, radio, sound, hud, gull, places } = voyage,
-    { at } = ocean,
-    wreck = places.get('vrag'),
-    easy = desk.easy(),
-    first = Math.random() * Math.PI * 2,
-    spots = [0, 1, 2].map(i => {
-      for (let tries = 0; tries < 24; tries++) {
-        const turn = first + i * 2.25 + tries * 0.26,
-          away = 27 + ((i * 7 + tries * 3) % 13),
-          spot = { x: wreck.x + Math.cos(turn) * away, z: wreck.z + Math.sin(turn) * away };
-        if (ocean.shore.at(spot.x, spot.z) > 8) return spot;
-      }
-      return { x: wreck.x + 34, z: wreck.z };
-    }),
-    hook = buildAfloat('krog'),
-    rope = new THREE.Group();
-  let found = 0,
-    misses = 0,
-    cry = 0,
-    word = null,
-    holding = false,
-    caught = false,
-    pulled = 0,
-    strain = 0,
-    creak = 0,
-    bubbles = 0,
-    load = null,
-    shown = 0;
+  const { ocean, radio, sound, hud, gull, places } = voyage;
+  const { at } = ocean;
+  const wreck = places.get('vrag');
+  const easy = desk.easy();
+  const first = Math.random() * Math.PI * 2;
+  const spots = [0, 1, 2].map(i => {
+    for (let tries = 0; tries < 24; tries++) {
+      const turn = first + i * 2.25 + tries * 0.26;
+      const away = 27 + ((i * 7 + tries * 3) % 13);
+      const spot = { x: wreck.x + Math.cos(turn) * away, z: wreck.z + Math.sin(turn) * away };
+      if (ocean.shore.at(spot.x, spot.z) > 8) return spot;
+    }
+    return { x: wreck.x + 34, z: wreck.z };
+  });
+  const hook = buildAfloat('krog');
+  const rope = new THREE.Group();
+  let found = 0;
+  let misses = 0;
+  let cry = 0;
+  let word = null;
+  let holding = false;
+  let caught = false;
+  let pulled = 0;
+  let strain = 0;
+  let creak = 0;
+  let bubbles = 0;
+  let load = null;
+  let shown = 0;
 
   rope.add(hook.group);
   rope.visible = false;
@@ -101,10 +101,10 @@ export default (voyage, desk) => {
   };
 
   const hangRope = time => {
-    const side = at.heading,
-      x = at.x - Math.cos(side) * 1.75,
-      z = at.z + Math.sin(side) * 1.75,
-      depth = shown > 0 ? -1.35 : DEEP * (1 - pulled) - 0.2;
+    const side = at.heading;
+    const x = at.x - Math.cos(side) * 1.75;
+    const z = at.z + Math.sin(side) * 1.75;
+    const depth = shown > 0 ? -1.35 : DEEP * (1 - pulled) - 0.2;
     rope.position.set(x, ocean.height(x, z) - depth, z);
     rope.rotation.y = side + Math.sin(time * 1.2) * 0.3;
     hook.parts.line.scale.y = Math.max(0.6, 2.6 + depth);

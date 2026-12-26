@@ -27,8 +27,8 @@ export default env => {
   } = env;
 
   const wheel = (() => {
-    const cx = 160,
-      cy = eave - 2;
+    const cx = 160;
+    const cy = eave - 2;
     return (
       ring(cx, cy, 46, CHEESE, 3.2) +
       ring(cx, cy, 41, DEEP, 2.6) +
@@ -52,11 +52,11 @@ export default env => {
   })();
 
   const face = side => {
-    const inner = side < 0 ? 14 : 306,
-      outer = side < 0 ? -38 : 358,
-      x1 = Math.min(inner, outer),
-      x2 = Math.max(inner, outer),
-      cx = (x1 + x2) / 2;
+    const inner = side < 0 ? 14 : 306;
+    const outer = side < 0 ? -38 : 358;
+    const x1 = Math.min(inner, outer);
+    const x2 = Math.max(inner, outer);
+    const cx = (x1 + x2) / 2;
     return (
       shape(box(x1, eave - 2, x2, ground, r, 44, 1.4), wallFill, 3.4) +
       (side > 0 ? tint(rect(x1 + 1.5, eave, x2 - 1.5, ground - 1.5), SHADE, 0.16) : '') +

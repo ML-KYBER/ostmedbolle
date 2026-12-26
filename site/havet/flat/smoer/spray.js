@@ -14,8 +14,8 @@ export const trail = (ride, force) => ({
 });
 
 export const curtain = (ctx, view, k) => {
-  const wide = 46,
-    base = k * (view.h + 160) - 150;
+  const wide = 46;
+  const base = k * (view.h + 160) - 150;
   ctx.beginPath();
   ctx.moveTo(-10, -20);
   ctx.lineTo(-10, base);

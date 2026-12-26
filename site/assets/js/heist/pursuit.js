@@ -13,6 +13,7 @@ import { createView } from './view.js';
 
 const SIREN_GAP = 7;
 const root = document.documentElement;
+
 const statusLine = () => {
   const line = make('p', 'jagt-sagt');
   line.setAttribute('role', 'status');

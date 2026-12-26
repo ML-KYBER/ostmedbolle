@@ -23,6 +23,7 @@ const TOP_SPEED = 1.6;
 
 const toward = (value, goal, most) =>
   value < goal ? Math.min(goal, value + most) : Math.max(goal, value - most);
+
 const ease = (time, from, to) => clamp((time - from) / (to - from), 0, 1);
 
 export function createChase({ low, high, pace, unit, view = [5, 11], still = false }) {

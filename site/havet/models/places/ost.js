@@ -75,12 +75,12 @@ const landing = model => {
 
 const caveGlow = () => {
   const glowing = createModel()
-      .add(cavern(1), '#ffb84a', { at: [-1.5, 0, 0.2], line: 0, lamp: true })
-      .add(cavern(0.74), '#ffd676', { at: [-1.5, 0, 0.35], line: 0, lamp: true })
-      .add(heart(), '#fff0a8', { at: [-1.5, 3.5, 1.6], line: 2, lamp: true })
-      .add(rod(4.2, 4.6, 0.06, 20), '#ffd98a', { at: [-1.5, 1.24, 4.6], line: 0, lamp: true })
-      .build(),
-    shine = halo(17, [-1.5, 3.4, 11.4], 0.85, '#ffc35a');
+    .add(cavern(1), '#ffb84a', { at: [-1.5, 0, 0.2], line: 0, lamp: true })
+    .add(cavern(0.74), '#ffd676', { at: [-1.5, 0, 0.35], line: 0, lamp: true })
+    .add(heart(), '#fff0a8', { at: [-1.5, 3.5, 1.6], line: 2, lamp: true })
+    .add(rod(4.2, 4.6, 0.06, 20), '#ffd98a', { at: [-1.5, 1.24, 4.6], line: 0, lamp: true })
+    .build();
+  const shine = halo(17, [-1.5, 3.4, 11.4], 0.85, '#ffc35a');
   return { glowing, shine };
 };
 
@@ -94,8 +94,8 @@ const falling = () => {
 };
 
 export const buildOst = () => {
-  const model = createModel(),
-    group = new THREE.Group();
+  const model = createModel();
+  const group = new THREE.Group();
   sand(model);
   cheese(model);
   caveMouth(model);
@@ -112,8 +112,8 @@ export const buildOst = () => {
   const { glowing, shine } = caveGlow();
   group.add(glowing, shine);
 
-  const [holeX, holeY, holeRadius] = THROUGH[2],
-    fellow = mouse();
+  const [holeX, holeY, holeRadius] = THROUGH[2];
+  const fellow = mouse();
   fellow.scale.setScalar(1.15);
   fellow.rotation.y = -0.15;
   group.add(fellow);
@@ -128,8 +128,8 @@ export const buildOst = () => {
     dock: { x: 4, z: 24.4 },
     height: 18.9,
     update(t, dt, live) {
-      const on = Boolean(live?.done),
-        peek = Math.min(1, Math.max(0, 1.6 * Math.sin(t * 0.55) + 0.75));
+      const on = Boolean(live?.done);
+      const peek = Math.min(1, Math.max(0, 1.6 * Math.sin(t * 0.55) + 0.75));
       glowing.visible = on;
       shineWhen(shine, on);
       fellow.position.set(holeX, holeY - holeRadius - 1 + 0.95 * peek, 5.5 + 0.4 * peek);

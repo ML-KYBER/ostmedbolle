@@ -19,12 +19,12 @@ const flatDistance = (a, b, cosLat) =>
   Math.hypot((a[0] - b[0]) * METRES_PER_DEGREE, (a[1] - b[1]) * METRES_PER_DEGREE * cosLat);
 
 const projectOnSegment = (a, b, { lat, lon }, cosLat) => {
-  const ax = a[1] * cosLat,
-    ay = a[0],
-    x = lon * cosLat;
-  const dx = b[1] * cosLat - ax,
-    dy = b[0] - ay,
-    span = dx * dx + dy * dy;
+  const ax = a[1] * cosLat;
+  const ay = a[0];
+  const x = lon * cosLat;
+  const dx = b[1] * cosLat - ax;
+  const dy = b[0] - ay;
+  const span = dx * dx + dy * dy;
   const share = span ? Math.max(0, Math.min(1, ((x - ax) * dx + (lat - ay) * dy) / span)) : 0;
   return {
     share,
@@ -44,8 +44,8 @@ const distanceToEdge = (graph, edge, position, cosLat) => {
 };
 
 const edgesWithin = (graph, { lat, lon }, ring) => {
-  const row = cellOf(lat),
-    column = cellOf(lon);
+  const row = cellOf(lat);
+  const column = cellOf(lon);
   const edges = new Set();
   for (let y = row - ring; y <= row + ring; y++)
     for (let x = column - ring; x <= column + ring; x++)
@@ -71,8 +71,8 @@ export const snap = (graph, position) => {
   const nearest = nearestEdge(graph, position, cosLat);
   if (!nearest || nearest.distance > SNAP_LIMIT_M) return null;
   const points = edgePoints(graph, nearest.edge);
-  let walked = 0,
-    best = null;
+  let walked = 0;
+  let best = null;
   for (let i = 0; i < points.length - 1; i++) {
     const length = flatDistance(points[i], points[i + 1], cosLat);
     const hit = projectOnSegment(points[i], points[i + 1], position, cosLat);
@@ -112,8 +112,8 @@ export const partialEdge = (graph, snapped, towardsEnd) => {
 
 export const sameEdgePath = (graph, from, to) => {
   const { points, along } = measuredPoints(graph, from);
-  const low = Math.min(from.shapeOffset, to.shapeOffset),
-    high = Math.max(from.shapeOffset, to.shapeOffset);
+  const low = Math.min(from.shapeOffset, to.shapeOffset);
+  const high = Math.max(from.shapeOffset, to.shapeOffset);
   const between = points.filter((_, i) => along[i] > low && along[i] < high);
   if (to.shapeOffset < from.shapeOffset) between.reverse();
   return [from.point, ...between, to.point];

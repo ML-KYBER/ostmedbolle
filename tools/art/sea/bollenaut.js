@@ -1,10 +1,11 @@
 import * as H from './hand.js';
+
 const { C, INK, ORANGE, seeded, drawn, box, shape, soft, line, dot, curve, facelessBun } = H;
 
-const VIEW = '0 0 140 150',
-  PACK = '#9AA8C8',
-  PACK_LIGHT = '#B8C3DC',
-  PACK_DARK = '#7583A6';
+const VIEW = '0 0 140 150';
+const PACK = '#9AA8C8';
+const PACK_LIGHT = '#B8C3DC';
+const PACK_DARK = '#7583A6';
 
 const back = () => {
   const r = seeded(67);

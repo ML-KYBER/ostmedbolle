@@ -42,8 +42,8 @@ export const createStops = (world, view, { layer, onChoose, onFocus }) => {
   const sign = signpost();
   layer.append(sign);
   view.put(sign, SIGN);
-  const nav = el('nav', { class: 'kaj-stop', 'aria-label': PAGE.quay }),
-    buttons = new Map();
+  const nav = el('nav', { class: 'kaj-stop', 'aria-label': PAGE.quay });
+  const buttons = new Map();
   for (const stop of STOPS) {
     const button = el(
       'button',
@@ -80,7 +80,7 @@ export const createStops = (world, view, { layer, onChoose, onFocus }) => {
 };
 
 export const poseOf = (node, sheet, id) => {
-  const use = node.querySelector('use'),
-    href = symbolUse(sheet, id).querySelector('use').getAttribute('href');
+  const use = node.querySelector('use');
+  const href = symbolUse(sheet, id).querySelector('use').getAttribute('href');
   if (use.getAttribute('href') !== href) use.setAttribute('href', href);
 };

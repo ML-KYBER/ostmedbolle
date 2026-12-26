@@ -5,22 +5,22 @@ import { angleTo } from './motion.js';
 const ARMS = 6;
 
 export const createBeast = ({ ocean }) => {
-  const model = buildPlace('kraken'),
-    [face] = model.group.children,
-    head = { x: 0, z: 0, rise: 0, wanted: 0, mood: 'vred', turn: 0 },
-    arms = Array.from({ length: ARMS }, (_, i) => ({
-      i,
-      x: 0,
-      z: 0,
-      rise: 0,
-      wanted: 0,
-      sweep: 0,
-      curl: 1,
-      turn: 0,
-      aim: { sweep: 0, curl: 1 },
-      pace: 0.3,
-    })),
-    patches = ocean.water.uniforms.uPatch.value;
+  const model = buildPlace('kraken');
+  const [face] = model.group.children;
+  const head = { x: 0, z: 0, rise: 0, wanted: 0, mood: 'vred', turn: 0 };
+  const arms = Array.from({ length: ARMS }, (_, i) => ({
+    i,
+    x: 0,
+    z: 0,
+    rise: 0,
+    wanted: 0,
+    sweep: 0,
+    curl: 1,
+    turn: 0,
+    aim: { sweep: 0, curl: 1 },
+    pace: 0.3,
+  }));
+  const patches = ocean.water.uniforms.uPatch.value;
   ocean.scene.add(model.group);
   model.group.visible = false;
 
@@ -35,10 +35,10 @@ export const createBeast = ({ ocean }) => {
       head.mood = mood;
     },
     drift(spot, pace, dt) {
-      const dx = spot.x - head.x,
-        dz = spot.z - head.z,
-        far = Math.hypot(dx, dz) || 1,
-        by = Math.min(far, pace * dt);
+      const dx = spot.x - head.x;
+      const dz = spot.z - head.z;
+      const far = Math.hypot(dx, dz) || 1;
+      const by = Math.min(far, pace * dt);
       head.x += (dx / far) * by;
       head.z += (dz / far) * by;
     },

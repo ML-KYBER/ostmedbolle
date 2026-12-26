@@ -1,3 +1,4 @@
+import { capitalise } from '../../../assets/js/core/text.js';
 import { steder } from './place-data.js';
 import { actions, state } from '../core/state.js';
 import { createElement } from '../core/helpers.js';
@@ -119,8 +120,8 @@ export const openingStatusText = (status, short) => {
 };
 
 export const openingSummary = (now = copenhagenNow()) => {
-  let open = 0,
-    first = null;
+  let open = 0;
+  let first = null;
   for (const place of steder) {
     const status = openingStatus(place, now);
     if (status?.open) open++;
@@ -138,15 +139,15 @@ export const openingHoursDetails = place => {
   if (!status) return createElement('p', 'aab', 'Åbningstider ukendt');
   const details = createElement('details', 'aab');
   details.append(createElement('summary', status.open ? 'ja' : 'nej', openingStatusText(status)));
-  const list = createElement('ul'),
-    today = copenhagenNow().day;
+  const list = createElement('ul');
+  const today = copenhagenNow().day;
   place.t.forEach((intervals, day) => {
     const item = createElement(
       'li',
       [day === today && 'idag', !intervals.length && 'fri'].filter(Boolean).join(' ') || null,
     );
     item.append(
-      createElement('span', null, DAY_NAMES[day][0].toUpperCase() + DAY_NAMES[day].slice(1)),
+      createElement('span', null, capitalise(DAY_NAMES[day])),
       createElement(
         'span',
         null,

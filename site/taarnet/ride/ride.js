@@ -1,9 +1,11 @@
+import { oneDecimal } from '../../assets/js/core/text.js';
+import { byId } from '../../assets/js/core/elements.js';
 import { createHatFlight } from '../walker/hat-flight.js';
 import { REACH, courseOf } from './ride-course.js';
 import { createHud } from './ride-hud.js';
 import { createRideObstacles } from './ride-obstacles.js';
 import { createRidePhysics } from './ride-physics.js';
-import { keepRecord, secondsText } from './ride-record.js';
+import { keepRecord } from './ride-record.js';
 import { createSteer } from './ride-steer.js';
 import { WALK_RADIUS } from '../scene/measures.js';
 import { readHat } from '../walker/walker-figure.js';
@@ -23,7 +25,7 @@ export const createRide = ({ stage, walker, layout, page, closeView, sound, resu
   const obstacles = createRideObstacles(stage.tower, layout, course);
   const steer = createSteer(canvas);
   const hud = createHud();
-  const status = document.getElementById('status');
+  const status = byId('status');
   const listeners = [];
   let active = false;
   let starting = false;
@@ -154,7 +156,7 @@ export const createRide = ({ stage, walker, layout, page, closeView, sound, resu
     await leave();
     const record = keepRecord(seconds);
     result.show({ seconds, ...record });
-    announce(`Du trillede ned på ${secondsText(seconds)} sekunder.`);
+    announce(`Du trillede ned på ${oneDecimal(seconds)} sekunder.`);
     sound.fanfare();
     walker.figure.pose('jubel');
     if (hat) hat.land('staa', 1).then(() => walker.figure.hat(readHat()));
@@ -208,7 +210,7 @@ export const createRide = ({ stage, walker, layout, page, closeView, sound, resu
     hat?.hide();
     await leave();
     walker.figure.hat(readHat());
-    const back = document.getElementById('tril-ned');
+    const back = byId('tril-ned');
     (back && !back.hidden ? back : canvas).focus({ preventScroll: true });
   };
 

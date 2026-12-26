@@ -9,10 +9,10 @@ const MIDDLE = 62;
 
 const bakeSheet = (image, scale, hat) => {
   const [sheet, ctx] = makeCanvas(
-      Math.ceil(FIGURE.width * scale),
-      Math.ceil(FIGURE.height * scale),
-    ),
-    piece = hats[hat];
+    Math.ceil(FIGURE.width * scale),
+    Math.ceil(FIGURE.height * scale),
+  );
+  const piece = hats[hat];
   ctx.drawImage(image, 0, 0, sheet.width, sheet.height);
   if (!piece) return sheet;
   ctx.scale(scale, scale);
@@ -38,11 +38,15 @@ const bakeSheet = (image, scale, hat) => {
 
 export const createWalker = async (hat, scale) => {
   const text = await fetch(SOURCE).then(response => {
-      if (!response.ok) throw new Error(FIGURE.file);
-      return response.text();
-    }),
-    image = await imageOf(text, Math.ceil(FIGURE.width * scale), Math.ceil(FIGURE.height * scale)),
-    sheet = bakeSheet(image, scale, hat);
+    if (!response.ok) throw new Error(FIGURE.file);
+    return response.text();
+  });
+  const image = await imageOf(
+    text,
+    Math.ceil(FIGURE.width * scale),
+    Math.ceil(FIGURE.height * scale),
+  );
+  const sheet = bakeSheet(image, scale, hat);
 
   return {
     draw: (

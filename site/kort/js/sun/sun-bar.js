@@ -16,15 +16,15 @@ const DOWN_ICON = 'M7 10l5 5 5-5';
 const SATURDAY = 6;
 
 const nextDate = (today, monthAndDay) => {
-  const year = +today.slice(0, 4),
-    date = `${year}-${monthAndDay}`;
+  const year = +today.slice(0, 4);
+  const date = `${year}-${monthAndDay}`;
   return date > today ? date : `${year + 1}-${monthAndDay}`;
 };
 
 const dayChoices = () => {
-  const today = dayOf(Date.now()),
-    weekday = new Date(`${today}T12:00:00Z`).getUTCDay(),
-    toSaturday = SATURDAY - weekday;
+  const today = dayOf(Date.now());
+  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
+  const toSaturday = SATURDAY - weekday;
   return [
     { day: today, name: 'I dag' },
     { day: addDays(today, 1), name: 'I morgen' },
@@ -37,8 +37,8 @@ const dayChoices = () => {
 const dayName = day => dayChoices().find(choice => choice.day === day)?.name ?? dateText(day);
 
 const createDayMenu = (button, onDay) => {
-  const menu = createElement('div', 'hop solbar-dage'),
-    list = createElement('div');
+  const menu = createElement('div', 'hop solbar-dage');
+  const list = createElement('div');
   menu.setAttribute('aria-label', 'Vælg dag');
   menu.append(
     createElement('p', 'hop-titel', 'Vælg dag'),
@@ -54,14 +54,14 @@ const createDayMenu = (button, onDay) => {
   return {
     close: popup.close,
     update(current) {
-      const choices = dayChoices(),
-        state = JSON.stringify([choices, current]);
+      const choices = dayChoices();
+      const state = JSON.stringify([choices, current]);
       if (state === shown) return;
       shown = state;
       list.replaceChildren(
         ...choices.map(({ day, name }) => {
-          const { rise, set } = daylightOn(day),
-            choice = createButton('hop-valg');
+          const { rise, set } = daylightOn(day);
+          const choice = createButton('hop-valg');
           choice.setAttribute('aria-pressed', String(day === current));
           choice.append(
             createElement('b', null, name),
@@ -87,19 +87,19 @@ const iconButton = (className, label, path, onClick) => {
 };
 
 export const createSunBar = ({ onGrab, onMove, onRelease, onDay, onNow, onPlay, onClose }) => {
-  const bar = createElement('section', 'solbar'),
-    head = createElement('div', 'solbar-top'),
-    foot = createElement('div', 'solbar-bund'),
-    clock = createElement('b', 'solbar-ur'),
-    dayButton = createButton('solbar-dag'),
-    dayText = createElement('span'),
-    nowButton = createButton('solbar-nu', 'Nu'),
-    playButton = iconButton('solbar-spil', 'Afspil dagen', PLAY_ICON, onPlay),
-    closeButton = createButton('solbar-luk', '×'),
-    rise = createElement('span'),
-    set = createElement('span'),
-    answer = createButton('solbar-svar'),
-    path = createSunPath({ onGrab, onMove, onRelease });
+  const bar = createElement('section', 'solbar');
+  const head = createElement('div', 'solbar-top');
+  const foot = createElement('div', 'solbar-bund');
+  const clock = createElement('b', 'solbar-ur');
+  const dayButton = createButton('solbar-dag');
+  const dayText = createElement('span');
+  const nowButton = createButton('solbar-nu', 'Nu');
+  const playButton = iconButton('solbar-spil', 'Afspil dagen', PLAY_ICON, onPlay);
+  const closeButton = createButton('solbar-luk', '×');
+  const rise = createElement('span');
+  const set = createElement('span');
+  const answer = createButton('solbar-svar');
+  const path = createSunPath({ onGrab, onMove, onRelease });
 
   bar.hidden = true;
   bar.setAttribute('aria-label', 'Bolle i solskin');

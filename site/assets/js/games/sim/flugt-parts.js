@@ -21,6 +21,7 @@ function flightOf(hold) {
 const FLIGHTS = { tap: flightOf(14), mid: flightOf(29), full: flightOf(120) };
 
 const climbIn = time => Math.max(0, 4.5 * (time - 0.1));
+
 const sinkIn = time =>
   time < 0.5 ? Math.max(0, 15 * time * time - 4 * time) : 1.75 + 11 * (time - 0.5);
 

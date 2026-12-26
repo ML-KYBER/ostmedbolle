@@ -1,6 +1,7 @@
 import { query } from '../core/dom.js';
 import { state } from '../core/state.js';
 import { pushTargets } from '../front/map-dive.js';
+import { smooth } from '../core/easing.js';
 
 const STEPS = 20;
 const FADE_FROM = 0.72;
@@ -8,7 +9,6 @@ const LET_GO = 0.4;
 const BLUR = 5;
 const LIGHT = ['#fff3cf', '#ffd98a'];
 
-export const smooth = u => u * u * (3 - 2 * u);
 export const dive = u => u ** 1.7;
 
 export const pointOn = (item, [x, y]) => {
@@ -20,6 +20,7 @@ export const pointOn = (item, [x, y]) => {
     box.top + ((y - view.y) / view.height) * box.height,
   ];
 };
+
 export const unitOn = item => {
   const facade = item.querySelector('.facade');
   return facade.getBoundingClientRect().width / facade.viewBox.baseVal.width;
@@ -68,6 +69,7 @@ export const pushTown = (camera, compact) => {
     }),
   );
 };
+
 export const releaseTown = push => {
   push?.clear();
   for (const target of pushTargets()) {

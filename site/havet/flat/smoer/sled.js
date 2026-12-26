@@ -22,9 +22,9 @@ const puddle = (ctx, left) => {
 
 const drips = (ctx, width, height, sag, time) => {
   for (const [where, length] of DRIPS) {
-    const x = MIDDLE + width * where,
-      y = BASE - height * 0.72,
-      down = sag * length * (1 + Math.sin(time * 4 + where * 9) * 0.2);
+    const x = MIDDLE + width * where;
+    const y = BASE - height * 0.72;
+    const down = sag * length * (1 + Math.sin(time * 4 + where * 9) * 0.2);
     ctx.beginPath();
     ctx.moveTo(x - 5, y);
     ctx.lineTo(x - 4, y + down);
@@ -39,8 +39,8 @@ const drips = (ctx, width, height, sag, time) => {
 
 const frost = (ctx, width, height, time) => {
   for (let i = 0; i < 3; i++) {
-    const age = (time * 0.7 + i / 3) % 1,
-      x = MIDDLE + (i - 1) * width * 0.4;
+    const age = (time * 0.7 + i / 3) % 1;
+    const x = MIDDLE + (i - 1) * width * 0.4;
     at(ctx, x, BASE - 5 - height - age * 12, { sx: Math.sin(age * Math.PI), turn: age }, () =>
       paint(ctx, 'M-6 0H6M-3-5L3 5M3-5L-3 5', null, 2.4, '#fff'),
     );
@@ -48,16 +48,16 @@ const frost = (ctx, width, height, time) => {
 };
 
 const butter = (ctx, left, time, cold) => {
-  const width = mix(30, 62, left),
-    height = mix(13, 50, left),
-    round = mix(13, 5, left),
-    sag = (1 - left) * 9,
-    edge = MIDDLE - width / 2,
-    top = BASE - height,
-    outline = () => {
-      ctx.beginPath();
-      ctx.roundRect(edge, top, width, height, [round, round * 1.3, 4, 4]);
-    };
+  const width = mix(30, 62, left);
+  const height = mix(13, 50, left);
+  const round = mix(13, 5, left);
+  const sag = (1 - left) * 9;
+  const edge = MIDDLE - width / 2;
+  const top = BASE - height;
+  const outline = () => {
+    ctx.beginPath();
+    ctx.roundRect(edge, top, width, height, [round, round * 1.3, 4, 4]);
+  };
   if (left < 0.75) puddle(ctx, left);
   outline();
   ctx.fillStyle = '#ffe27f';
@@ -88,8 +88,8 @@ const butter = (ctx, left, time, cold) => {
 };
 
 export const drawSled = (ctx, state, crew, time, look) => {
-  const cold = clamp((state.left - 0.35) * 2) * (1 - clamp(state.melting * 1.6)),
-    { tuck, squash } = look;
+  const cold = clamp((state.left - 0.35) * 2) * (1 - clamp(state.melting * 1.6));
+  const { tuck, squash } = look;
   ctx.save();
   ctx.translate(state.x, state.y);
   ctx.rotate(look.turn);

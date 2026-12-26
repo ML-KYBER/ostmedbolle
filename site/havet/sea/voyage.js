@@ -1,4 +1,5 @@
 import { wornHat } from '../../assets/js/kiosk/hats.js';
+import { byId } from '../../assets/js/core/elements.js';
 import { FACTS } from '../game/facts.js';
 import { createGoal } from '../game/goal.js';
 import { createHelp, createTries } from '../game/help.js';
@@ -35,8 +36,8 @@ import { createWildlife } from './wildlife.js';
 const BOUGHT = ['koeb', 'pynt', 'fane'];
 
 const createBumps = ({ radio, sound }) => {
-  let bumps = 0,
-    knocks = 0;
+  let bumps = 0;
+  let knocks = 0;
   return ashore => {
     sound.play('stoed');
     if (radio.talking) return;
@@ -46,10 +47,10 @@ const createBumps = ({ radio, sound }) => {
 };
 
 const launch = async options => {
-  const { canvas, radio, hud, sound, still, onLost, onBack, onStep } = options,
-    used = { horn: false },
-    onBump = createBumps(options),
-    ocean = await createOcean({ canvas, onLost, onBack, onStep, onBump });
+  const { canvas, radio, hud, sound, still, onLost, onBack, onStep } = options;
+  const used = { horn: false };
+  const onBump = createBumps(options);
+  const ocean = await createOcean({ canvas, onLost, onBack, onStep, onBump });
   return {
     ...options,
     ocean,
@@ -96,11 +97,11 @@ const createNudges = voyage =>
 
 // The parts read each other when they are made, so the order must hold.
 const fitOut = voyage => {
-  const { ocean, canvas, hud, radio, sound } = voyage,
-    pickups = createPickups(voyage),
-    controls = createControls(voyage),
-    friend = createFriend(voyage),
-    { act, horn, takeOver, setCourse } = controls;
+  const { ocean, canvas, hud, radio, sound } = voyage;
+  const pickups = createPickups(voyage);
+  const controls = createControls(voyage);
+  const friend = createFriend(voyage);
+  const { act, horn, takeOver, setCourse } = controls;
   Object.assign(voyage, { controls, friend, act, horn, takeOver, setCourse });
   voyage.cheer = pickups.cheer;
   voyage.beast = friend.beast;
@@ -114,7 +115,7 @@ const fitOut = voyage => {
   });
   voyage.steering = createSteering({
     surface: canvas,
-    thumb: document.getElementById('tommel'),
+    thumb: byId('tommel'),
     onAction: act,
   });
   voyage.drift = createDrift({ ocean, onPick: pickups.pick });
@@ -140,8 +141,8 @@ const spotFor = places => current => {
 };
 
 export const createVoyage = async options => {
-  const voyage = await launch(options),
-    { ocean, hud, sound, still } = voyage;
+  const voyage = await launch(options);
+  const { ocean, hud, sound, still } = voyage;
   await voyage.crew.wear(wornHat());
   fitOut(voyage);
   Object.assign(voyage, createTrip(voyage), {

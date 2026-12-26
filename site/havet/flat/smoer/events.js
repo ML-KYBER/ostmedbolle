@@ -3,10 +3,10 @@ import { trail } from './spray.js';
 
 export const createEvents = (stage, pose) => {
   const { camera, particles, dom, lines } = stage;
-  let quiet = 0,
-    drip = 0,
-    warned = 0,
-    crossed = false;
+  let quiet = 0;
+  let drip = 0;
+  let warned = 0;
+  let crossed = false;
 
   const spray = (ride, count, force) => particles.burst(count, () => trail(ride, force));
 

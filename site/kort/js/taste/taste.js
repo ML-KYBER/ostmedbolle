@@ -1,4 +1,5 @@
 import { storage } from '../../../assets/js/core/storage.js';
+import { oneDecimal } from '../../../assets/js/core/text.js';
 import { steder } from '../places/place-data.js';
 import {
   createReturnButton,
@@ -29,7 +30,6 @@ import {
   createButton,
   createElement,
   formatPrice,
-  formatScore,
   hasMap,
   shareOrCopy,
 } from '../core/helpers.js';
@@ -39,9 +39,9 @@ const COMMUNITY_WAIT_MS = 400;
 const MIN_RATINGS_NOTE = 'Folkets form kommer, når et sted har fået fem bedømmelser.';
 const PRIVACY_NOTE = 'Din profil regnes ud her på enheden. Intet af den bliver sendt nogen steder.';
 
-let community = null,
-  title = null,
-  escapeHandlerInstalled = false;
+let community = null;
+let title = null;
+let escapeHandlerInstalled = false;
 
 const loadCommunity = async () => {
   if (community) return community;
@@ -56,16 +56,16 @@ const waitForCommunity = () =>
   Promise.race([loadCommunity(), new Promise(resolve => setTimeout(resolve, COMMUNITY_WAIT_MS))]);
 
 const buildRecommendations = indices => {
-  const section = createElement('section', 'smag-forslag'),
-    list = createElement('ul', 'alle'),
-    points = [];
+  const section = createElement('section', 'smag-forslag');
+  const list = createElement('ul', 'alle');
+  const points = [];
   for (const index of indices) {
-    const place = steder[index],
-      visit = place.besog[0],
-      item = createElement('li'),
-      link = createElement('a', 'rad'),
-      name = createElement('span', 'nv'),
-      facts = [place.by, visit.pris != null ? formatPrice(visit.pris) : null].filter(Boolean);
+    const place = steder[index];
+    const visit = place.besog[0];
+    const item = createElement('li');
+    const link = createElement('a', 'rad');
+    const name = createElement('span', 'nv');
+    const facts = [place.by, visit.pris != null ? formatPrice(visit.pris) : null].filter(Boolean);
     link.href = `#${place.slug}`;
     name.append(
       createElement('b', null, place.navn),
@@ -74,7 +74,7 @@ const buildRecommendations = indices => {
     link.append(
       createBunImage(place.bun, 44, 31),
       name,
-      createElement('span', 'pt', formatScore(visit.bmo)),
+      createElement('span', 'pt', oneDecimal(visit.bmo)),
     );
     item.append(link);
     list.append(item);
@@ -94,8 +94,8 @@ const buildVerdicts = lines => {
 };
 
 const buildShareButton = lines => {
-  const button = createButton('ig', 'Del din profil'),
-    text = shareText(lines);
+  const button = createButton('ig', 'Del din profil');
+  const text = shareText(lines);
   button.addEventListener('click', async () => {
     if (!(await shareOrCopy({ text }, text))) return;
     button.textContent = 'Kopieret';
@@ -107,9 +107,9 @@ const buildShareButton = lines => {
 };
 
 const buildEmptyActions = () => {
-  const buttons = createElement('div', 'tak-knapper'),
-    quizButton = createButton('ig', 'Tag quizzen'),
-    rateButton = createButton('ig alt', 'Bedøm en bolle');
+  const buttons = createElement('div', 'tak-knapper');
+  const quizButton = createButton('ig', 'Tag quizzen');
+  const rateButton = createButton('ig alt', 'Bedøm en bolle');
   quizButton.addEventListener('click', e => actions.startQuiz(e.detail === 0));
   rateButton.addEventListener('click', e => actions.showList(e.detail === 0 ? 'soeg' : null));
   buttons.append(quizButton, rateButton);
@@ -117,21 +117,21 @@ const buildEmptyActions = () => {
 };
 
 const render = fromKeyboard => {
-  const ratings = storage.read('bmo-bedom') || {},
-    quiz = storage.read('bmo-bolletype'),
-    bmo = bmoProfile(steder),
-    user = userProfile({ ratings, quiz }, steder),
-    crowd = communityProfile(community, steder),
-    series = [
-      user && { name: 'Dig', className: 'smag-du', profile: user },
-      { name: 'BMO', className: 'smag-bmo', profile: bmo },
-      crowd && { name: 'Folket', className: 'smag-folk', profile: crowd },
-    ].filter(Boolean),
-    radar = buildRadar(series),
-    lines = verdicts({ user, bmo, crowd, quiz }),
-    picks = recommendations({ user, ratings, steder }),
-    section = createElement('section', 'smag'),
-    top = createElement('div', 'q-top');
+  const ratings = storage.read('bmo-bedom') || {};
+  const quiz = storage.read('bmo-bolletype');
+  const bmo = bmoProfile(steder);
+  const user = userProfile({ ratings, quiz }, steder);
+  const crowd = communityProfile(community, steder);
+  const series = [
+    user && { name: 'Dig', className: 'smag-du', profile: user },
+    { name: 'BMO', className: 'smag-bmo', profile: bmo },
+    crowd && { name: 'Folket', className: 'smag-folk', profile: crowd },
+  ].filter(Boolean);
+  const radar = buildRadar(series);
+  const lines = verdicts({ user, bmo, crowd, quiz });
+  const picks = recommendations({ user, ratings, steder });
+  const section = createElement('section', 'smag');
+  const top = createElement('div', 'q-top');
   title = createElement('h2', null, TITLE);
   title.tabIndex = -1;
   top.append(title);

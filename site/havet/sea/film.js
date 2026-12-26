@@ -13,15 +13,15 @@ const LONG = { hello: 0.3, pull: 0.9, turn: [1.9, 5.1], pace: [1.4, 5.2], bend: 
 const SHORT = { hello: 9, pull: 0.2, turn: [0.35, 2.5], pace: [0.2, 2.4], bend: [0.9, 3], end: 3 };
 
 export const createFilm = ({ voyage, host, sound, still }) => {
-  const { ocean } = voyage,
-    { view, at, motion, places } = ocean,
-    harbour = places.get('havn');
-  let set = null,
-    ready = null,
-    live = null;
+  const { ocean } = voyage;
+  const { view, at, motion, places } = ocean;
+  const harbour = places.get('havn');
+  let set = null;
+  let ready = null;
+  let live = null;
 
-  const aspect = () => innerWidth / innerHeight,
-    tall = () => aspect() < 0.8;
+  const aspect = () => innerWidth / innerHeight;
+  const tall = () => aspect() < 0.8;
 
   const words = (className, text) => {
     const node = document.createElement('p');
@@ -82,8 +82,8 @@ export const createFilm = ({ voyage, host, sound, still }) => {
 
   const helm = () => {
     if (live.skipped) return { throttle: 0, wheel: 0, aim: null };
-    const { age, plan, from, to } = live,
-      share = rampUp(...plan.pace, age);
+    const { age, plan, from, to } = live;
+    const share = rampUp(...plan.pace, age);
     return {
       throttle: 0.78 * share,
       wheel: 0,
@@ -99,10 +99,10 @@ export const createFilm = ({ voyage, host, sound, still }) => {
     skip.addEventListener('click', jump);
     host.append(skip);
     live.hello = words('film-hej', FILM.go);
-    const frame = tall() ? FRAME.tall : FRAME.wide,
-      mouth = CAPTAIN.x + CAPTAIN.width * 0.42,
-      wide = live.hello.offsetWidth,
-      edge = (0.5 + (mouth - frame.x) / (frame.height * aspect())) * innerWidth - wide * 0.6;
+    const frame = tall() ? FRAME.tall : FRAME.wide;
+    const mouth = CAPTAIN.x + CAPTAIN.width * 0.42;
+    const wide = live.hello.offsetWidth;
+    const edge = (0.5 + (mouth - frame.x) / (frame.height * aspect())) * innerWidth - wide * 0.6;
     live.hello.style.left = `${Math.max(12, Math.min(innerWidth - wide - 12, edge)).toFixed(1)}px`;
     live.hello.style.top = `${(((CAPTAIN.y - 6 - frame.middle) / frame.height + 0.5) * 100).toFixed(1)}%`;
     live.title = words('film-titel', FILM.title);
@@ -137,8 +137,8 @@ export const createFilm = ({ voyage, host, sound, still }) => {
     prepare,
     play({ first }) {
       return new Promise(resolve => {
-        const plan = first ? LONG : SHORT,
-          chart = first ? createFilmChart(host, { sound, still }) : null;
+        const plan = first ? LONG : SHORT;
+        const chart = first ? createFilmChart(host, { sound, still }) : null;
         live = {
           plan,
           chart,

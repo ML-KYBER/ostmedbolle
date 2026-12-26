@@ -1,7 +1,7 @@
 import { make, makeSvg } from '../../assets/js/core/elements.js';
+import { joinWithAnd } from '../../assets/js/core/text.js';
 import { animateIn, animated, barColumn, decoration, sentence } from '../elements.js';
 import { WEEKDAYS } from '../facts.js';
-import { joinWithAnd } from '../text.js';
 
 // Second place to the left, the winner in the middle: rank, colour and the order they rise in.
 const PODIUM = [

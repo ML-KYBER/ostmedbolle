@@ -22,8 +22,8 @@ const crack = () =>
   line('M80,28L90,40L84,52M90,40L104,38L112,46M90,40L98,28', 1.6, '#FFFFFF');
 
 export const jetFlame = big => {
-  const tip = big ? 66 : 50,
-    flare = big ? 13 : 10;
+  const tip = big ? 66 : 50;
+  const flare = big ? 13 : 10;
   return (
     shape(
       curve(

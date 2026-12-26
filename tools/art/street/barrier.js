@@ -6,8 +6,8 @@ export const barrierParts = () => {
   const r = seeded(163);
   const diag = (x1, y1, x2, y2, n, a, b) =>
     Array.from({ length: n }, (_, i) => {
-      const w = (x2 - x1) / n,
-        sx = x1 + i * w;
+      const w = (x2 - x1) / n;
+      const sx = x1 + i * w;
       return soft(
         `M${num(sx)},${num(y1)}L${num(sx + w)},${num(y1)}L${num(sx + w + 8)},${num(y2)}L${num(sx + 8)},${num(y2)}Z`,
         i % 2 ? b : a,

@@ -1,5 +1,6 @@
 export const pieces = [];
 let pieceHost = null;
+
 export const piece = (name, content, frame = null) => {
   if (!pieceHost) return content;
   pieces.push({ host: pieceHost, name, content, box: frame });
@@ -14,6 +15,7 @@ export const OPEN = new Set([
   'skygge',
   'h-skyggeborg',
 ]);
+
 export const symbol = (id, w, h, content) =>
   `<symbol id="${id}"${OPEN.has(id) ? ' overflow="visible"' : ''} viewBox="0 0 ${w} ${h}">${content}</symbol>`;
 

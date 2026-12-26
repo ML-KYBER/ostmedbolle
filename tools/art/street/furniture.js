@@ -53,12 +53,12 @@ export const lamp = () => {
 };
 
 export const bike = () => {
-  const r = seeded(19),
-    wheel = (x, y) =>
-      ring(x, y, 28, 'none', 4) + ring(x, y, 20, 'none', 2, { opacity: '.35' }) + dot(x, y, 4, INK),
-    frame =
-      'M40,70L72,32M40,70L80,74M80,74L72,32M72,32L112,30M80,74L112,30M112,30L120,70M112,30L116,20M106,18L126,18',
-    saddle = 'M60,28L82,28';
+  const r = seeded(19);
+  const wheel = (x, y) =>
+    ring(x, y, 28, 'none', 4) + ring(x, y, 20, 'none', 2, { opacity: '.35' }) + dot(x, y, 4, INK);
+  const frame =
+    'M40,70L72,32M40,70L80,74M80,74L72,32M72,32L112,30M80,74L112,30M112,30L120,70M112,30L116,20M106,18L126,18';
+  const saddle = 'M60,28L82,28';
   return (
     wheel(40, 70) +
     wheel(120, 70) +

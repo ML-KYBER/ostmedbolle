@@ -1,5 +1,6 @@
 import { giveFocus, openedByKeyboard } from '../assets/js/core/quiet-focus.js';
 import { twoFrames } from '../assets/js/core/timing.js';
+import { byId } from '../assets/js/core/elements.js';
 import { createBagSound } from './sound/sound.js';
 import { REACTION_LINES, STEP_LINES, reactionFor } from './baker/lines.js';
 import { createVoice } from './baker/voice.js';
@@ -7,7 +8,6 @@ import { DEFAULTS } from './bake/options.js';
 import { normalize } from './bake/rules.js';
 import { PLATE_DAWN, STEP_DAWN, createDawn } from './opening/dawn.js';
 import { describeBun } from './describe.js';
-import { byId } from './dom.js';
 import { createPanel } from './flow-panel.js';
 import { createGestureHolder } from './steps/gesture-holder.js';
 import { STEPS } from './steps/list.js';

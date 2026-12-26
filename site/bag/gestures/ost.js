@@ -1,8 +1,9 @@
+import { easeOut } from '../../assets/js/core/easing.js';
 import { CHEESES } from '../bake/options.js';
 import { createRay } from './board-ray.js';
 import { createCheer } from './cheer.js';
 import { watchControls } from './control-watch.js';
-import { createMotion, outCubic } from './motion.js';
+import { createMotion } from './motion.js';
 import { createChoice } from './cheese-choice.js';
 import { createSlab } from './cheese-slab.js';
 import { createSlicerHand } from './cheese-slicer.js';
@@ -77,7 +78,7 @@ export const mount = ctx => {
         slab.growFrom(from, part);
       },
       {
-        ease: outCubic,
+        ease: easeOut,
         done: () => {
           isBringing = false;
           choice.remove();

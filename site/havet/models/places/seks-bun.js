@@ -5,6 +5,7 @@ import { TAU, land, pairs, within } from './shapes.js';
 
 const square = angle =>
   Math.pow(Math.pow(Math.abs(Math.cos(angle)), 7) + Math.pow(Math.abs(Math.sin(angle)), 7), -1 / 7);
+
 const droop = far => -0.72 * Math.pow(Math.max(0, far - 1.12), 1.7);
 
 const CROWN = pairs([0, 2.39, 0.34, 2.36, 0.72, 2.24, 1.1, 1.98, 1.32, 1.62, 1.4, 1.4]);
@@ -16,19 +17,19 @@ const baseTone = (x, y) => {
 
 const spiral = () => {
   const spot = (i, width) => {
-      const angle = -1.4 + (i / 14) * TAU * 0.92,
-        far = 0.33 * (1 - 0.6 * (i / 14)) - width;
-      return [Math.cos(angle) * far, Math.sin(angle) * far];
-    },
-    points = [];
+    const angle = -1.4 + (i / 14) * TAU * 0.92;
+    const far = 0.33 * (1 - 0.6 * (i / 14)) - width;
+    return [Math.cos(angle) * far, Math.sin(angle) * far];
+  };
+  const points = [];
   for (let i = 0; i <= 14; i++) points.push(spot(i, 0));
   for (let i = 14; i >= 0; i--) points.push(spot(i, 0.11));
   return points;
 };
 
 const slice = model => {
-  const piece = within(model, { at: [0, 1.06, 0], turn: [0, 0.36, 0] }),
-    sizes = [0.6, 1.02, 1.16, 1.3, 1.42];
+  const piece = within(model, { at: [0, 1.06, 0], turn: [0, 0.36, 0] });
+  const sizes = [0.6, 1.02, 1.16, 1.3, 1.42];
   piece.add(
     land(
       [
@@ -125,10 +126,12 @@ const glints = model => {
 
 const seeds = model => {
   for (let i = 0; i < 26; i++) {
-    const angle = i * 2.4,
-      far = 0.16 + 1.09 * Math.pow(i / 25, 0.62),
-      y = interpolate(CROWN, far),
-      tilt = Math.atan((interpolate(CROWN, far - 0.04) - interpolate(CROWN, far + 0.04)) / 0.08);
+    const angle = i * 2.4;
+    const far = 0.16 + 1.09 * Math.pow(i / 25, 0.62);
+    const y = interpolate(CROWN, far);
+    const tilt = Math.atan(
+      (interpolate(CROWN, far - 0.04) - interpolate(CROWN, far + 0.04)) / 0.08,
+    );
     model.add(ball(0.075, 5, 4).scale(0.85, 0.6, 1.5), '#fff6df', {
       at: [Math.cos(angle) * far, y + 0.02, Math.sin(angle) * far],
       turn: [tilt, Math.PI / 2 - angle, 0],

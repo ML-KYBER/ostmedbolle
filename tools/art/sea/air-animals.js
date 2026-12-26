@@ -1,12 +1,13 @@
 import * as H from './hand.js';
+
 const { C, INK, seeded, shape, soft, line, dot, oblong, egg } = H;
 
-const VIEW = '0 0 200 130',
-  WHITE = '#FFFDF7',
-  SHADE = '#DFE3EA',
-  BLACK = '#33303F',
-  BLACK_LIGHT = '#5D5A70',
-  GREY = '#B4BDCC';
+const VIEW = '0 0 200 130';
+const WHITE = '#FFFDF7';
+const SHADE = '#DFE3EA';
+const BLACK = '#33303F';
+const BLACK_LIGHT = '#5D5A70';
+const GREY = '#B4BDCC';
 
 const eider = () =>
   shape('M40,86Q24,72 10,66Q8,76 14,88Q22,98 40,98Z', BLACK, 3) +
@@ -171,8 +172,8 @@ const eagle = () => {
 };
 
 const guineaPig = () => {
-  const r = seeded(7307),
-    whole = 'M54,82Q50,44 82,30Q100,22 120,28Q152,38 150,82Z';
+  const r = seeded(7307);
+  const whole = 'M54,82Q50,44 82,30Q100,22 120,28Q152,38 150,82Z';
   return (
     shape(whole, '#C98347', 3.2) +
     soft(
@@ -214,12 +215,12 @@ const guineaPig = () => {
 };
 
 const flyingSauce = () => {
-  const PALE = '#EFF3EC',
-    DIM = '#C5D3CF',
-    LINE = '#5E7480',
-    SAUCE = '#F8EDB4',
-    ink = (d, color, width = 2.8) =>
-      `<path d="${d}" fill="${color}" stroke="${LINE}" stroke-width="${width}"/>`;
+  const PALE = '#EFF3EC';
+  const DIM = '#C5D3CF';
+  const LINE = '#5E7480';
+  const SAUCE = '#F8EDB4';
+  const ink = (d, color, width = 2.8) =>
+    `<path d="${d}" fill="${color}" stroke="${LINE}" stroke-width="${width}"/>`;
   return (
     line('M96,74V6', 6, LINE) +
     line('M96,72V8', 2.2, DIM) +

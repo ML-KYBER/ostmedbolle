@@ -13,5 +13,3 @@ export const keepRecord = seconds => {
   if (best) storage.set(KEY, String(seconds));
   return { best, before };
 };
-
-export const secondsText = seconds => seconds.toFixed(1).replace('.', ',');

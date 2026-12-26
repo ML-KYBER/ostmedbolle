@@ -2,6 +2,7 @@ import { steder } from '../kort/js/places/place-data.js';
 import { setupConsent } from '../assets/js/privacy/consent.js';
 import { drawOrList } from '../assets/js/core/graphics.js';
 import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
+import { byId } from '../assets/js/core/elements.js';
 import { isCompact } from './compact.js';
 import { hidePlacesUnderMessage, showFallback, showPlacesUnderMessage } from './fallback.js';
 import { linkedNiche } from './guide/deep-link.js';
@@ -20,7 +21,6 @@ import { towerFrom } from './tower-data.js';
 
 const CONTROLS = ['bund', 'sog', 'alle'];
 
-const byId = id => document.getElementById(id);
 const wrap = byId('taarn');
 const canvas = byId('laerred');
 

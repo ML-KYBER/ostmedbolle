@@ -7,6 +7,7 @@ const DUST = [
   [0.17, -0.07, 1.9],
   [0.06, -0.09, 1.3],
 ];
+
 const sway = lean =>
   [0, 9, -6, 3.5, -1.5, 0].map((deg, i, all) => ({
     transform: `rotate(${deg * lean}deg)`,

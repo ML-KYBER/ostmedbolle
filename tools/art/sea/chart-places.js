@@ -1,11 +1,12 @@
 import * as H from './hand.js';
+
 const { C, INK, seeded, box, drawn, shape, soft, line, dot } = H;
 const { word, oblong, egg, turn } = H;
 
-const VIEW = '0 0 120 100',
-  PRINT = '#A98658',
-  PENCIL = '#6E5F50',
-  THIN = 2.4;
+const VIEW = '0 0 120 100';
+const PRINT = '#A98658';
+const PENCIL = '#6E5F50';
+const THIN = 2.4;
 
 const coast = (r, x1, x2, tone = C.sand, height = 11) =>
   line(
@@ -133,15 +134,15 @@ const seals = () => {
 };
 
 const wheat = () => {
-  const r = seeded(7151),
-    sail = angle =>
-      turn(
-        angle,
-        76,
-        27,
-        shape('M75,24V-3H84V20H78Z', C.cream, 2) +
-          line('M75,8H84M75,15H84', 1.4, INK, { opacity: '.5' }),
-      );
+  const r = seeded(7151);
+  const sail = angle =>
+    turn(
+      angle,
+      76,
+      27,
+      shape('M75,24V-3H84V20H78Z', C.cream, 2) +
+        line('M75,8H84M75,15H84', 1.4, INK, { opacity: '.5' }),
+    );
   return (
     line('M4,97q5,-4 10,0M107,97q5,-4 10,0', 1.8, PRINT) +
     shape('M66,64L71,26H81L87,64Z', C.cream, 2.6) +
@@ -212,8 +213,8 @@ const wreck = () => {
 };
 
 const storm = () => {
-  const r = seeded(7177),
-    tooth = points => shape(drawn(points, r, 12, 0.8), '#4A4658', THIN);
+  const r = seeded(7177);
+  const tooth = points => shape(drawn(points, r, 12, 0.8), '#4A4658', THIN);
   return (
     tooth([
       [8, 97],

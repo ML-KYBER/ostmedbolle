@@ -58,8 +58,8 @@ export const lamp = (ctx, x, y, size = 1, lit = true) =>
   });
 
 export const sway = (ctx, moods, time, text) => {
-  const boots = moods.boots,
-    hop = Math.max(0, Math.sin(boots * 9)) * 26 * Math.max(0, 1 - boots / 1.4);
+  const boots = moods.boots;
+  const hop = Math.max(0, Math.sin(boots * 9)) * 26 * Math.max(0, 1 - boots / 1.4);
   for (const [x, lift, tilt] of [
     [88, hop, -1],
     [122, Math.max(0, Math.sin(boots * 9 - 1.4)) * 22 * Math.max(0, 1 - boots / 1.5), 1],
@@ -74,8 +74,8 @@ export const sway = (ctx, moods, time, text) => {
   paint(ctx, `M196-2Q${190 - bow}-120 ${150 - bow}-214`, null, 2, '#d9a066');
   paint(ctx, `M${150 - bow}-214Q${138 + bow}-170 ${146 + bow * 1.4}-150`, null, 1.8);
   paint(ctx, `M${146 + bow * 1.4}-150q8 12 0 16t-6-6`, null, 2.4);
-  const bed = -ROOM,
-    puff = Math.sin(moods.bed * 10) * 10 * Math.max(0, 1 - moods.bed / 1.3);
+  const bed = -ROOM;
+  const puff = Math.sin(moods.bed * 10) * 10 * Math.max(0, 1 - moods.bed / 1.3);
   paint(
     ctx,
     `M-168 ${bed - 34}Q-160 ${bed - 52 - puff} -120 ${bed - 50 - puff}T-68 ${bed - 34}Z`,
@@ -107,9 +107,9 @@ export const sway = (ctx, moods, time, text) => {
     ctx.fillText(`${b} ${c}`, 0, 66);
     ctx.fillText(rest.join(' '), 0, 92);
   });
-  const top = -ROOM * 2 - 74,
-    roll = Math.min(1, moods.pears / 0.9),
-    fall = moods.pears > 0.55 ? Math.min(1, (moods.pears - 0.55) / 0.35) : 0;
+  const top = -ROOM * 2 - 74;
+  const roll = Math.min(1, moods.pears / 0.9);
+  const fall = moods.pears > 0.55 ? Math.min(1, (moods.pears - 0.55) / 0.35) : 0;
   pear(ctx, 104, top - 30, { turn: -0.3 });
   pear(ctx, 134, top - 32, { turn: 0.25, fill: '#d9c04a' });
   pear(ctx, 120, top - 44, {

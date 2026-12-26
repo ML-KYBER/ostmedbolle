@@ -8,18 +8,18 @@ const BLOW = 0.45;
 export const TALL = 42;
 
 export const createHero = ({ input, still, sound, particles }) => {
-  const pace = PACE * (still ? 0.92 : 1),
-    hero = {
-      x: START[0],
-      y: START[1],
-      vx: 0,
-      vy: 0,
-      walked: 0,
-      flip: false,
-      pose: 'staa',
-      turn: 0,
-      horn: 0,
-    };
+  const pace = PACE * (still ? 0.92 : 1);
+  const hero = {
+    x: START[0],
+    y: START[1],
+    vx: 0,
+    vy: 0,
+    walked: 0,
+    flip: false,
+    pose: 'staa',
+    turn: 0,
+    horn: 0,
+  };
 
   const move = dt => {
     const [stickX, stickY] = input.stick;

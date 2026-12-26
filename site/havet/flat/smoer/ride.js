@@ -36,14 +36,14 @@ export const createRide = easy => {
   let events = [];
 
   const land = () => {
-    const slope = slopeAt(ride.x),
-      length = Math.hypot(1, slope),
-      downX = 1 / length,
-      downY = slope / length,
-      along = ride.vx * downX + ride.vy * downY,
-      across = Math.abs(ride.vx * -downY + ride.vy * downX),
-      angle = Math.atan2(across, Math.max(1, along)),
-      long = ride.air > LONG;
+    const slope = slopeAt(ride.x);
+    const length = Math.hypot(1, slope);
+    const downX = 1 / length;
+    const downY = slope / length;
+    const along = ride.vx * downX + ride.vy * downY;
+    const across = Math.abs(ride.vx * -downY + ride.vy * downX);
+    const angle = Math.atan2(across, Math.max(1, along));
+    const long = ride.air > LONG;
     ride.speed = Math.max(CRAWL * 0.8, along);
     if (long && angle < GOOD && slope > 0.06) {
       ride.combo++;
@@ -64,18 +64,18 @@ export const createRide = easy => {
   };
 
   const roll = (dt, hold, pull) => {
-    const slope = slopeAt(ride.x),
-      length = Math.hypot(1, slope),
-      downX = 1 / length,
-      downY = slope / length;
+    const slope = slopeAt(ride.x);
+    const length = Math.hypot(1, slope);
+    const downX = 1 / length;
+    const downY = slope / length;
     ride.speed += (pull * downY - DRAG * ride.speed * ride.speed) * dt;
     if (ride.speed < CRAWL) ride.speed += (CRAWL - ride.speed) * 6 * dt;
     ride.speed = Math.min(FASTEST, ride.speed);
     ride.vx = downX * ride.speed;
     ride.vy = downY * ride.speed;
-    const x = ride.x + ride.vx * dt,
-      fall = ride.y + ride.vy * dt + pull * dt * dt * 0.5,
-      ground = heightAt(x);
+    const x = ride.x + ride.vx * dt;
+    const fall = ride.y + ride.vy * dt + pull * dt * dt * 0.5;
+    const ground = heightAt(x);
     ride.x = x;
     if (fall >= ground - 0.02 || hold) {
       ride.y = ground;

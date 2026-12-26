@@ -1,9 +1,10 @@
-import { make } from '../assets/js/core/elements.js';
-import { byId, fill } from './dom.js';
-import { decimal, direction, kr, listOf, percentChange } from './format.js';
+import { byId, make } from '../assets/js/core/elements.js';
+import { capitalise, joinWithAnd } from '../assets/js/core/text.js';
+import { fill } from './dom.js';
+import { decimal, direction, kr, percentChange } from './format.js';
 import { priser } from './data.js';
 import { SERIES } from './facts.js';
-import { COMPARED, capital, markPending, sideOf } from './wording.js';
+import { COMPARED, markPending, sideOf } from './wording.js';
 
 const MADE_OF = { brod: 'brød', ost: 'ost', smor: 'smør' };
 const NEUTRAL_HEADING = 'Bollen og det, den er lavet af';
@@ -11,9 +12,9 @@ const TRACK = 70;
 // Dearer, about the same and cheaper, in that order.
 const SIDES = ['1', '0', '-1'];
 
-const heading = byId('ing-h'),
-  bars = byId('ing'),
-  verdict = byId('ing-dom');
+const heading = byId('ing-h');
+const bars = byId('ing');
+const verdict = byId('ing-dom');
 
 const nameOf = key => (key === 'alt' ? 'priserne generelt' : priser[key].kort.toLowerCase());
 
@@ -41,15 +42,15 @@ const rowsOf = models => {
 };
 
 const drawBars = models => {
-  const rows = rowsOf(models),
-    highest = Math.max(...rows.map(r => percentChange(r.end ?? r.rate)), 1),
-    position = rate => (Math.max(0, percentChange(rate)) / highest) * TRACK;
+  const rows = rowsOf(models);
+  const highest = Math.max(...rows.map(r => percentChange(r.end ?? r.rate)), 1);
+  const position = rate => (Math.max(0, percentChange(rate)) / highest) * TRACK;
   bars.replaceChildren(
     ...rows.map(row => {
-      const line = make('div', `bj${row.key === 'bolle' ? ' bolle' : ''}`),
-        track = make('div', 'spor'),
-        fillBar = make('i', 'fyld'),
-        label = make('b', null, rateText(row.rate));
+      const line = make('div', `bj${row.key === 'bolle' ? ' bolle' : ''}`);
+      const track = make('div', 'spor');
+      const fillBar = make('i', 'fyld');
+      const label = make('b', null, rateText(row.rate));
       fillBar.style.setProperty('--bredde', `${position(row.rate)}%`);
       label.style.setProperty('--plads', `${position(row.end ?? row.rate)}%`);
       track.append(fillBar);
@@ -82,18 +83,18 @@ const headingFrom = models => {
   const shared = SIDES.find(side => groups[side].length === keys.length);
   if (shared) return `Bollen steg ${COMPARED[shared]} det, den er lavet af`;
   return `Bollen steg ${SIDES.filter(side => groups[side].length)
-    .map(side => `${COMPARED[side]} ${listOf(groups[side].map(key => MADE_OF[key]))}`)
+    .map(side => `${COMPARED[side]} ${joinWithAnd(groups[side].map(key => MADE_OF[key]))}`)
     .join(', ')}`;
 };
 
 const writeVerdict = models => {
-  const groups = groupsOf(models, SERIES),
-    ready = Boolean(models.trend.perYear.bootstrap);
+  const groups = groupsOf(models, SERIES);
+  const ready = Boolean(models.trend.perYear.bootstrap);
   fill(
     verdict,
     ...SIDES.filter(side => groups[side].length).flatMap(side => [
-      ['b', `${capital(COMPARED[side])}`],
-      ` ${listOf(groups[side].map(nameOf))}. `,
+      ['b', `${capitalise(COMPARED[side])}`],
+      ` ${joinWithAnd(groups[side].map(nameOf))}. `,
     ]),
   );
   markPending(verdict, !ready);

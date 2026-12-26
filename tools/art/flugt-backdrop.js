@@ -93,9 +93,9 @@ const roof = () => {
   ]);
   const points = sample(W, edge, 20);
   const teeth = Array.from({ length: 14 }, (_, i) => {
-    const x = 50 + i * 112 + (r() - 0.5) * 40,
-      len = 30 + r() * 70,
-      w = 22 + r() * 20;
+    const x = 50 + i * 112 + (r() - 0.5) * 40;
+    const len = 30 + r() * 70;
+    const w = 22 + r() * 20;
     return shape(
       `M${num(x - w / 2)},${num(edge(x) - 6)}L${num(x + w / 2)},${num(edge(x) - 6)}L${num(x + 2)},${num(edge(x) + len)}Z`,
       CAVE.roof,
@@ -117,9 +117,9 @@ const roof = () => {
 const front = () => {
   const r = seeded(421);
   const mounds = Array.from({ length: 7 }, (_, i) => {
-    const x = 60 + i * 230 + (r() - 0.5) * 80,
-      w = 120 + r() * 120,
-      h = 70 + r() * 120;
+    const x = 60 + i * 230 + (r() - 0.5) * 80;
+    const w = 120 + r() * 120;
+    const h = 70 + r() * 120;
     return { x, w, h };
   });
   const content = mounds

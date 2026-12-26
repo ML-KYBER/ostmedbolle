@@ -31,8 +31,8 @@ export const createShowState = voyage => {
 const createFinish = voyage => {
   const { tries, help, director, crew, reward, radio } = voyage;
   return async (id, { perfect = false, helped = false, cheese: extra = 0 } = {}) => {
-    const { first, cheese, hat } = state.finishMission(id, { perfect, helped }),
-      gain = first ? cheese + extra : 0;
+    const { first, cheese, hat } = state.finishMission(id, { perfect, helped });
+    const gain = first ? cheese + extra : 0;
     if (first && extra) addCheese(extra, 'hav');
     tries.clear(id);
     voyage.applyState();
@@ -62,10 +62,10 @@ const freightToday = () => {
 };
 
 export const createTrip = voyage => {
-  const { at, places, goal, radio, hud, steering, glasses, pilot, docking } = voyage,
-    { roller, reward, missions, shorecraft, drift, crew, story, sixes } = voyage,
-    { motion, view } = voyage.ocean,
-    finish = createFinish(voyage);
+  const { at, places, goal, radio, hud, steering, glasses, pilot, docking } = voyage;
+  const { roller, reward, missions, shorecraft, drift, crew, story, sixes } = voyage;
+  const { motion, view } = voyage.ocean;
+  const finish = createFinish(voyage);
 
   const scene = on => {
     voyage.busy = on;

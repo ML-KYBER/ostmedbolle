@@ -1,17 +1,17 @@
-import { make } from '../../assets/js/core/elements.js';
+import { byId, make } from '../../assets/js/core/elements.js';
 import { PAGE } from '../game/lines.js';
 import { createCounter } from './counter.js';
-import { byId, holdsHorn, onTap } from './elements.js';
+import { holdsHorn, onTap } from './elements.js';
 import { createNotices } from './notices.js';
 import { createPrompt } from './prompt.js';
 
 const CIRCLE = 2 * Math.PI * 46;
 
 const createCompass = () => {
-  const goal = byId('maal'),
-    goalText = byId('maal-tekst'),
-    goalFar = byId('maal-langt'),
-    needle = byId('maal-naal');
+  const goal = byId('maal');
+  const goalText = byId('maal-tekst');
+  const goalFar = byId('maal-langt');
+  const needle = byId('maal-naal');
 
   const nameGoal = () => {
     const words = [goalText.textContent, goalFar.textContent].filter(Boolean).join(' ');
@@ -35,8 +35,8 @@ const createCompass = () => {
 };
 
 const createTags = () => {
-  const tags = byId('flag'),
-    pool = [];
+  const tags = byId('flag');
+  const pool = [];
   return list => {
     while (pool.length < list.length) {
       const tag = make('span', 'flag');
@@ -57,9 +57,9 @@ const createTags = () => {
 };
 
 const createGlasses = ({ root, button }) => {
-  const glass = byId('glas'),
-    ring = byId('glas-ring'),
-    ringLabel = byId('glas-navn');
+  const glass = byId('glas');
+  const ring = byId('glas-ring');
+  const ringLabel = byId('glas-navn');
 
   const setRing = (share, label) => {
     ring.style.strokeDashoffset = String(CIRCLE * (1 - share));
@@ -97,15 +97,15 @@ const wireButtons = ({ goal, chip, buttons, onAction }) => {
 };
 
 export const createHud = ({ onAction }) => {
-  const root = byId('hud'),
-    thumb = byId('vink'),
-    flash = byId('blitz'),
-    buttons = Object.fromEntries(
-      ['kort', 'horn', 'kikkert', 'hjem', 'lyd'].map(id => [id, byId(`knap-${id}`)]),
-    );
+  const root = byId('hud');
+  const thumb = byId('vink');
+  const flash = byId('blitz');
+  const buttons = Object.fromEntries(
+    ['kort', 'horn', 'kikkert', 'hjem', 'lyd'].map(id => [id, byId(`knap-${id}`)]),
+  );
   wireButtons({ goal: byId('maal'), chip: byId('ost-chip'), buttons, onAction });
-  const notices = createNotices(),
-    prompt = createPrompt({ onAction, say: notices.say });
+  const notices = createNotices();
+  const prompt = createPrompt({ onAction, say: notices.say });
 
   return {
     root,

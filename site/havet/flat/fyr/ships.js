@@ -18,23 +18,23 @@ const SLOTS = [
 const SAIL = 330;
 
 export const createShips = stage => {
-  const fill = [1.8, 1.5, 1.25, 1][Math.min(3, stage.easy)],
-    ships = COURSES.map((course, kind) => ({
-      kind,
-      course,
-      x: 0,
-      y: 0,
-      vx: 1,
-      ring: 0,
-      state: kind ? 'venter' : 'væk',
-      toot: 9,
-      joy: 0,
-      clock: 0,
-    }));
+  const fill = [1.8, 1.5, 1.25, 1][Math.min(3, stage.easy)];
+  const ships = COURSES.map((course, kind) => ({
+    kind,
+    course,
+    x: 0,
+    y: 0,
+    vx: 1,
+    ring: 0,
+    state: kind ? 'venter' : 'væk',
+    toot: 9,
+    joy: 0,
+    clock: 0,
+  }));
   let wait = 1.2;
 
-  const lost = () => ships.filter(ship => ship.state === 'væk'),
-    left = () => ships.filter(ship => ship.state === 'væk' || ship.state === 'venter').length;
+  const lost = () => ships.filter(ship => ship.state === 'væk');
+  const left = () => ships.filter(ship => ship.state === 'væk' || ship.state === 'venter').length;
 
   const toot = ship => {
     ship.toot = 0;
@@ -63,9 +63,9 @@ export const createShips = stage => {
   };
 
   const sailHome = (ship, dt) => {
-    const [x, y] = SLOTS[ship.kind],
-      far = Math.hypot(x - ship.x, y - ship.y),
-      move = Math.min(far, SAIL * dt * clamp(far / 90, 0.25, 1));
+    const [x, y] = SLOTS[ship.kind];
+    const far = Math.hypot(x - ship.x, y - ship.y);
+    const move = Math.min(far, SAIL * dt * clamp(far / 90, 0.25, 1));
     if (far < 4) {
       ship.state = 'hjemme';
       return;

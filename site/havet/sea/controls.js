@@ -3,8 +3,8 @@ import { owns } from '../game/state.js';
 const QUIET = { throttle: 0, wheel: 0, aim: null };
 
 export const createControls = voyage => {
-  const { ocean, at, hud, sound, onCard, pilot, docking, gull, used } = voyage,
-    { motion, view } = ocean;
+  const { ocean, at, hud, sound, onCard, pilot, docking, gull, used } = voyage;
+  const { motion, view } = ocean;
 
   const takeOver = () => {
     pilot.stop();

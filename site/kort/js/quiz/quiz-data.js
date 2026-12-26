@@ -1,10 +1,6 @@
+import { oneDecimal } from '../../../assets/js/core/text.js';
 import { distanceInMeters } from '../places/places.js';
-import {
-  formatLongDistance,
-  formatPrice,
-  formatScore,
-  normalizeSearchText,
-} from '../core/helpers.js';
+import { formatLongDistance, formatPrice, normalizeSearchText } from '../core/helpers.js';
 
 export const QUESTIONS = [
   {
@@ -126,16 +122,16 @@ const cheeseBonus = (pattern, cheeses) => {
 };
 
 export const scorePlace = place => {
-  const visit = place.besog[0],
-    answers = quiz.answers;
+  const visit = place.besog[0];
+  const answers = quiz.answers;
   if (visit.bolle == null || visit.ost == null || visit.smor == null) return null;
   const weights = {
     bolle: CATEGORY_WEIGHTS.bolle[answers.bolle],
     smor: CATEGORY_WEIGHTS.smor[answers.smor],
     ost: CATEGORY_WEIGHTS.ost[answers.ost],
   };
-  let sum = weights.bolle * visit.bolle + weights.smor * visit.smor + weights.ost * visit.ost,
-    totalWeight = weights.bolle + weights.smor + weights.ost;
+  let sum = weights.bolle * visit.bolle + weights.smor * visit.smor + weights.ost * visit.ost;
+  let totalWeight = weights.bolle + weights.smor + weights.ost;
   if (answers.kit !== 'nej') {
     sum += 1.2 * (visit.kaffe ?? 3.5);
     totalWeight += 1.2;
@@ -154,19 +150,17 @@ export const scorePlace = place => {
 };
 
 export const reasonsFor = place => {
-  const visit = place.besog[0],
-    answers = quiz.answers,
-    reasons = [`BMO-score ${formatScore(visit.bmo)}`];
-  if (answers.bolle === 'perfekt') reasons.push(`Bollen fik ${formatScore(visit.bolle)} af 6`);
-  if (answers.smor === 'tyk') reasons.push(`Smørret fik ${formatScore(visit.smor)} af 6`);
+  const visit = place.besog[0];
+  const answers = quiz.answers;
+  const reasons = [`BMO-score ${oneDecimal(visit.bmo)}`];
+  if (answers.bolle === 'perfekt') reasons.push(`Bollen fik ${oneDecimal(visit.bolle)} af 6`);
+  if (answers.smor === 'tyk') reasons.push(`Smørret fik ${oneDecimal(visit.smor)} af 6`);
   const cheese = place.besog.find(other => other.ostetype)?.ostetype;
   reasons.push(
-    cheese && answers.ost !== 'meget'
-      ? `Med ${cheese}`
-      : `Osten fik ${formatScore(visit.ost)} af 6`,
+    cheese && answers.ost !== 'meget' ? `Med ${cheese}` : `Osten fik ${oneDecimal(visit.ost)} af 6`,
   );
   if (answers.kit === 'kit' && visit.kit != null)
-    reasons.push(`Hele kittet fik ${formatScore(visit.kit)}`);
+    reasons.push(`Hele kittet fik ${oneDecimal(visit.kit)}`);
   if (visit.pris != null && answers.pris !== 'alt')
     reasons.push(`Koster ${formatPrice(visit.pris)}`);
   if (quiz.position)

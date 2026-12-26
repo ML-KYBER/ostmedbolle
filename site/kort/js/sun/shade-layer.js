@@ -1,4 +1,5 @@
 import { clamp } from '../../../assets/js/core/numbers.js';
+import { easeOut } from '../../../assets/js/core/easing.js';
 import { CITY } from './sun.js';
 import { VALUES_PER_EDGE } from './shade-edges.js';
 import { createMask, createProgram } from './shade-gl.js';
@@ -54,8 +55,8 @@ const NOON = { shade: [0.16, 0.2, 0.42, 0.42], light: [1, 0.86, 0.5, 0.05] };
 const EVENING = { shade: [0.2, 0.17, 0.42, 0.47], light: [1, 0.62, 0.22, 0.22] };
 
 const tonesAt = altitude => {
-  const warmth = clamp((16 - altitude) / 13),
-    glow = clamp((9 - altitude) / 7);
+  const warmth = clamp((16 - altitude) / 13);
+  const glow = clamp((9 - altitude) / 7);
   return {
     shade: mix(NOON.shade, EVENING.shade, warmth),
     light: mix(NOON.light, EVENING.light, glow),
@@ -71,10 +72,10 @@ const viewFrom = matrix => ({
 });
 
 const tileMatrix = (matrix, { column, row }) => {
-  const scale = 1 / (TILES_ACROSS * TILE_EXTENT),
-    x = column / TILES_ACROSS,
-    y = row / TILES_ACROSS,
-    result = new Float32Array(16);
+  const scale = 1 / (TILES_ACROSS * TILE_EXTENT);
+  const x = column / TILES_ACROSS;
+  const y = row / TILES_ACROSS;
+  const result = new Float32Array(16);
   for (let i = 0; i < 4; i++) {
     result[i] = matrix[i] * scale;
     result[4 + i] = matrix[4 + i] * scale;
@@ -85,12 +86,17 @@ const tileMatrix = (matrix, { column, row }) => {
 };
 
 export const createShadeLayer = onChange => {
-  let map, gl, curtains, screen, mask, blank;
-  let sun = { altitude: 30, azimuth: 180 },
-    strength = 0,
-    changes = 0,
-    drawn = '',
-    view = null;
+  let map;
+  let gl;
+  let curtains;
+  let screen;
+  let mask;
+  let blank;
+  let sun = { altitude: 30, azimuth: 180 };
+  let strength = 0;
+  let changes = 0;
+  let drawn = '';
+  let view = null;
 
   const upload = (tile, edges) => {
     tile.count = edges.length / VALUES_PER_EDGE;
@@ -135,14 +141,14 @@ export const createShadeLayer = onChange => {
   };
 
   const sweepFor = ([east, south], height) => {
-    const length = Math.hypot(east, south) * METRES_PER_TILE,
-      reach = Math.min(height, FARTHEST / length);
+    const length = Math.hypot(east, south) * METRES_PER_TILE;
+    const reach = Math.min(height, FARTHEST / length);
     return [east * reach, south * reach];
   };
 
   const drawMask = matrix => {
-    const perMetre = shadowPerMetre(),
-      now = performance.now();
+    const perMetre = shadowPerMetre();
+    const now = performance.now();
     view = viewFrom(matrix);
     store.want(view, sweepFor(perMetre, TALLEST));
     const tiles = store
@@ -152,8 +158,8 @@ export const createShadeLayer = onChange => {
     gl.useProgram(curtains.program);
     let isGrowing = false;
     for (const tile of tiles) {
-      const age = reducedMotion.matches ? 1 : clamp((now - tile.since) / GROWING),
-        size = (1 - (1 - age) ** 3) * (TILE_EXTENT / HEIGHT_UNITS);
+      const age = reducedMotion.matches ? 1 : clamp((now - tile.since) / GROWING);
+      const size = easeOut(age) * (TILE_EXTENT / HEIGHT_UNITS);
       isGrowing ||= age < 1;
       gl.uniformMatrix4fv(curtains.uniforms.matrix, false, tileMatrix(matrix, tile));
       gl.uniform2f(curtains.uniforms.shadow, perMetre[0] * size, perMetre[1] * size);
@@ -193,11 +199,11 @@ export const createShadeLayer = onChange => {
 
     prerender(_, { defaultProjectionData }) {
       if (!visibility()) return;
-      const matrix = defaultProjectionData.mainMatrix,
-        detail = Math.min(1, SHARPEST / map.getPixelRatio()),
-        width = Math.round(gl.drawingBufferWidth * detail),
-        height = Math.round(gl.drawingBufferHeight * detail),
-        state = [...matrix, sun.altitude, sun.azimuth, width, height, changes].join();
+      const matrix = defaultProjectionData.mainMatrix;
+      const detail = Math.min(1, SHARPEST / map.getPixelRatio());
+      const width = Math.round(gl.drawingBufferWidth * detail);
+      const height = Math.round(gl.drawingBufferHeight * detail);
+      const state = [...matrix, sun.altitude, sun.azimuth, width, height, changes].join();
       if (state === drawn) return;
       drawn = state;
       gl.disable(gl.BLEND);

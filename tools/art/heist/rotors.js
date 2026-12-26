@@ -33,10 +33,12 @@ const knife = r =>
   ) +
   line('M160,7L218,6', 2, '#FFFFFF', { opacity: '.8' }) +
   shape(box(124, 5, 152, 15, r, 10, 0.5), WOOD, 2.6);
+
 export const rotor = () => {
   const half = knife(seeded(937));
   return half + `<g transform="rotate(180 120 10)">${half}</g>` + ring(120, 10, 6, CHEESE, 2.6);
 };
+
 export const tailRotor = () => {
   const blade = shape('M18,18L16,5Q20,0 24,5L22,18Z', STEEL, 2.2);
   return (
@@ -44,6 +46,7 @@ export const tailRotor = () => {
     ring(20, 20, 4.2, CHEESE, 2.2)
   );
 };
+
 export const beam = () =>
   Array.from({ length: 9 }, (_, i) => [98 - i * 9, 0.055])
     .map(([h, o]) =>

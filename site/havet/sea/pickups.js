@@ -48,8 +48,8 @@ export const createPickups = voyage => {
       voyage.missions.pick(kind, thing);
     },
     logged(one) {
-      const taken = voyage.missions.seen(one),
-        gain = logAnimal(one.id);
+      const taken = voyage.missions.seen(one);
+      const gain = logAnimal(one.id);
       if (taken && !gain) return;
       sound.play('dyr');
       hud.note(BOOK.new(FACTS[one.id].name), ['ting', `dyr-${one.id}`], gain);

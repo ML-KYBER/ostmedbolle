@@ -1,9 +1,9 @@
 export default (G, C) => {
   const { INK, num, curve, wobble, oval, shape, soft, line } = G;
-  const X0 = -520,
-    X1 = 1220,
-    Y0 = -80,
-    Y1 = 1010;
+  const X0 = -520;
+  const X1 = 1220;
+  const Y0 = -80;
+  const Y1 = 1010;
 
   const rect = (x, y, w, h, fill, extra = '') =>
     `<rect x="${num(x)}" y="${num(y)}" width="${num(w)}" height="${num(h)}" fill="${fill}"${extra}/>`;

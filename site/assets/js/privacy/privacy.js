@@ -13,26 +13,26 @@ import { reducedMotion } from '../core/config.js';
 import { flySign } from '../front/sign.js';
 import { giveFocus } from '../core/quiet-focus.js';
 
-const privacyButton = query('.pol'),
-  privacyPanel = query('#privat'),
-  privacyHeading = query('#privat-h'),
-  town = [hero.main, footer],
-  sheetLayer = document.createElement('div'),
-  wideSheet = matchMedia('(min-width: 48rem)');
+const privacyButton = query('.pol');
+const privacyPanel = query('#privat');
+const privacyHeading = query('#privat-h');
+const town = [hero.main, footer];
+const sheetLayer = document.createElement('div');
+const wideSheet = matchMedia('(min-width: 48rem)');
 
-const RISE_MS = 1100,
-  FALL_MS = 900,
-  FADE_MS = 160,
-  RISE_EASING = 'cubic-bezier(0.4, 0.12, 0.08, 1)',
-  FALL_EASING = 'cubic-bezier(0.4, 0, 0.3, 1)',
-  ITEM_MS = 640,
-  ITEM_STEP_MS = 80,
-  ITEM_DELAY_MS = 300;
+const RISE_MS = 1100;
+const FALL_MS = 900;
+const FADE_MS = 160;
+const RISE_EASING = 'cubic-bezier(0.4, 0.12, 0.08, 1)';
+const FALL_EASING = 'cubic-bezier(0.4, 0, 0.3, 1)';
+const ITEM_MS = 640;
+const ITEM_STEP_MS = 80;
+const ITEM_DELAY_MS = 300;
 
-let privacyTimer = 0,
-  opener = null,
-  townWasInert = [],
-  running = [];
+let privacyTimer = 0;
+let opener = null;
+let townWasInert = [];
+let running = [];
 
 const tabs = [...privacyPanel.querySelectorAll('[role="tab"]')];
 

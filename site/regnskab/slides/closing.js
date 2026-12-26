@@ -1,7 +1,7 @@
 import { make } from '../../assets/js/core/elements.js';
+import { oneDecimal } from '../../assets/js/core/text.js';
 import { animateIn, animated, decoration, linkButton, sentence } from '../elements.js';
 import { summaryRows } from '../summary.js';
-import { oneDecimal } from '../text.js';
 
 const quizResult = type => [
   animated('p', 'tekst', 'Din bolletype er', 1),

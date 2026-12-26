@@ -29,6 +29,7 @@ export const HOT = { lava: '#FF7A3A', deep: '#8A2318', red: '#D63A3A', core: '#F
 
 export const rim = (d, ink) =>
   `<path d="${d}" fill="${HAZARD.rim}" stroke="${HAZARD.rim}" stroke-width="${ink + 7}" stroke-linejoin="round"/>`;
+
 export const GOLD = { light: '#FFD27A', cream: '#FFF3D6' };
 
 export const wrap = (width, content) =>

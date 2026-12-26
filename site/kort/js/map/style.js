@@ -11,6 +11,7 @@ const pinImage = kind => [
   ['get', 's'],
   ['case', ['has', 'f'], '*', ''],
 ];
+
 const PLACE_PIN_IMAGE = pinImage('p');
 const UNVISITED_PIN_IMAGE = [
   'concat',

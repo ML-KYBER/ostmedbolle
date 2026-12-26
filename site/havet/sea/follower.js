@@ -8,10 +8,10 @@ const SPOT = { along: 7.5, side: 3.3 };
 
 export const createFollower = ({ ocean, sound }) => {
   const seal = createCreature(ocean, 'spaettet', { scale: 1.8, range: 40, lift: 0.5 });
-  let rest = 30 + Math.random() * 30,
-    age = 0,
-    side = 1,
-    up = 0;
+  let rest = 30 + Math.random() * 30;
+  let age = 0;
+  let side = 1;
+  let up = 0;
   return {
     all: [seal],
     call() {
@@ -31,9 +31,9 @@ export const createFollower = ({ ocean, sound }) => {
       }
       age -= dt;
       up += ((age > 0 ? 1 : 0) - up) * ease(dt, 0.4);
-      const fx = -Math.sin(boat.heading),
-        fz = -Math.cos(boat.heading),
-        off = side * (SPOT.side + Math.sin(time * 0.5) * 0.5);
+      const fx = -Math.sin(boat.heading);
+      const fz = -Math.cos(boat.heading);
+      const off = side * (SPOT.side + Math.sin(time * 0.5) * 0.5);
       seal.x = boat.x + fx * SPOT.along - fz * off;
       seal.z = boat.z + fz * SPOT.along + fx * off;
       seal.y = ocean.height(seal.x, seal.z) + 0.12 + Math.sin(time * 1.9) * 0.06 - (1 - up) * 1.7;

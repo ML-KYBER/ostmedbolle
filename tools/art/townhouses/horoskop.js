@@ -210,8 +210,8 @@ const draw = (kit, r, top) => {
     shape(box(314, top + 299, 352, top + 307, r, 14, 0.6), CREAM, 2.6);
 
   const easel = (() => {
-    const cx = 340,
-      y = ground;
+    const cx = 340;
+    const y = ground;
     return (
       line(
         `M${cx - 18},${num(y - 1)}L${cx - 13},${num(y - 58)}M${cx + 18},${num(y - 1)}L${cx + 13},${num(y - 58)}`,

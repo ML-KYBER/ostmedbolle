@@ -37,9 +37,9 @@ const CELLS = 32;
 const TEXELS = 512;
 
 const noiseTexture = () => {
-  const spots = new Float32Array(CELLS * CELLS),
-    data = new Uint8Array(TEXELS * TEXELS),
-    per = TEXELS / CELLS;
+  const spots = new Float32Array(CELLS * CELLS);
+  const data = new Uint8Array(TEXELS * TEXELS);
+  const per = TEXELS / CELLS;
   let seed = 77123;
   for (let i = 0; i < spots.length; i++) {
     seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff;
@@ -48,12 +48,12 @@ const noiseTexture = () => {
   const spot = (x, y) => spots[(y % CELLS) * CELLS + (x % CELLS)];
   for (let row = 0; row < TEXELS; row++)
     for (let column = 0; column < TEXELS; column++) {
-      const x = (column + 0.5) / per,
-        y = (row + 0.5) / per,
-        cx = Math.floor(x),
-        cy = Math.floor(y),
-        fx = (x - cx) ** 2 * (3 - 2 * (x - cx)),
-        fy = (y - cy) ** 2 * (3 - 2 * (y - cy));
+      const x = (column + 0.5) / per;
+      const y = (row + 0.5) / per;
+      const cx = Math.floor(x);
+      const cy = Math.floor(y);
+      const fx = (x - cx) ** 2 * (3 - 2 * (x - cx));
+      const fy = (y - cy) ** 2 * (3 - 2 * (y - cy));
       data[row * TEXELS + column] =
         255 *
         ((spot(cx, cy) * (1 - fx) + spot(cx + 1, cy) * fx) * (1 - fy) +
@@ -77,11 +77,11 @@ const noiseTexture = () => {
 };
 
 const discShape = (rings, spokes, reach) => {
-  const position = [0, 0, 0],
-    index = [],
-    even = Math.floor(rings * 0.52),
-    step = 18 / even,
-    at = (ring, spoke) => 1 + ring * spokes + (spoke % spokes);
+  const position = [0, 0, 0];
+  const index = [];
+  const even = Math.floor(rings * 0.52);
+  const step = 18 / even;
+  const at = (ring, spoke) => 1 + ring * spokes + (spoke % spokes);
   for (let ring = 0; ring < rings; ring++) {
     const radius =
       ring < even
@@ -110,45 +110,45 @@ const discShape = (rings, spokes, reach) => {
 };
 
 export const createWater = ({ shore, light = false }) => {
-  const vectors = (count, make) => Array.from({ length: count }, make),
-    away = () => new THREE.Vector4(9999, 9999, 1, 0),
-    uniforms = {
-      uTime: { value: 0 },
-      uCentre: { value: new THREE.Vector2() },
-      uWave: { value: waves.map(({ x, z, k, height }) => new THREE.Vector4(x, z, k, height)) },
-      uSwing: { value: waves.map(({ speed, pinch }) => new THREE.Vector2(speed, pinch)) },
-      uShore: { value: shore.texture },
-      uShoreBox: { value: shore.box },
-      uSea: { value: new THREE.Vector4(SEA.west, SEA.east, SEA.north, SEA.south) },
-      uShelter: { value: new THREE.Vector2(SHELTER.near, SHELTER.reach) },
-      uFlat: { value: FLAT_EDGE },
-      uNoise: { value: noiseTexture() },
-      uTones: { value: vectors(4, () => new THREE.Color()) },
-      uHaze: { value: new THREE.Color() },
-      uLampTone: { value: new THREE.Color() },
-      uSpark: { value: 0 },
-      uSunSide: { value: new THREE.Vector2(0.45, -0.9) },
-      uFog: { value: new THREE.Vector2(110, 460) },
-      uRing: { value: vectors(RINGS, away) },
-      uTrail: { value: vectors(TRAIL, () => new THREE.Vector4(9999, 9999, 0, 0)) },
-      uPatch: { value: vectors(PATCHES, away) },
-      uLamp: { value: new THREE.Vector4(0, 0, 6, 0) },
-      uBeam: { value: new THREE.Vector4(0, 0, 0, -1) },
-      uBeamOn: { value: 0 },
-      uHush: { value: new THREE.Vector4(0, 0, 10, 0) },
-      uGrey: { value: 0 },
-      uRoll: { value: new THREE.Vector4(0, 0, 0, 1) },
-      uRollSize: { value: new THREE.Vector3(0, roller.width, roller.long) },
-      ...Object.fromEntries(COLOURS.map(name => [name, { value: new THREE.Color() }])),
-    },
-    mesh = new THREE.Mesh(
-      discShape(light ? 84 : 112, light ? 104 : 144, 640),
-      new THREE.ShaderMaterial({
-        uniforms,
-        vertexShader: WATER_VERTEX,
-        fragmentShader: WATER_FRAGMENT,
-      }),
-    );
+  const vectors = (count, make) => Array.from({ length: count }, make);
+  const away = () => new THREE.Vector4(9999, 9999, 1, 0);
+  const uniforms = {
+    uTime: { value: 0 },
+    uCentre: { value: new THREE.Vector2() },
+    uWave: { value: waves.map(({ x, z, k, height }) => new THREE.Vector4(x, z, k, height)) },
+    uSwing: { value: waves.map(({ speed, pinch }) => new THREE.Vector2(speed, pinch)) },
+    uShore: { value: shore.texture },
+    uShoreBox: { value: shore.box },
+    uSea: { value: new THREE.Vector4(SEA.west, SEA.east, SEA.north, SEA.south) },
+    uShelter: { value: new THREE.Vector2(SHELTER.near, SHELTER.reach) },
+    uFlat: { value: FLAT_EDGE },
+    uNoise: { value: noiseTexture() },
+    uTones: { value: vectors(4, () => new THREE.Color()) },
+    uHaze: { value: new THREE.Color() },
+    uLampTone: { value: new THREE.Color() },
+    uSpark: { value: 0 },
+    uSunSide: { value: new THREE.Vector2(0.45, -0.9) },
+    uFog: { value: new THREE.Vector2(110, 460) },
+    uRing: { value: vectors(RINGS, away) },
+    uTrail: { value: vectors(TRAIL, () => new THREE.Vector4(9999, 9999, 0, 0)) },
+    uPatch: { value: vectors(PATCHES, away) },
+    uLamp: { value: new THREE.Vector4(0, 0, 6, 0) },
+    uBeam: { value: new THREE.Vector4(0, 0, 0, -1) },
+    uBeamOn: { value: 0 },
+    uHush: { value: new THREE.Vector4(0, 0, 10, 0) },
+    uGrey: { value: 0 },
+    uRoll: { value: new THREE.Vector4(0, 0, 0, 1) },
+    uRollSize: { value: new THREE.Vector3(0, roller.width, roller.long) },
+    ...Object.fromEntries(COLOURS.map(name => [name, { value: new THREE.Color() }])),
+  };
+  const mesh = new THREE.Mesh(
+    discShape(light ? 84 : 112, light ? 104 : 144, 640),
+    new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader: WATER_VERTEX,
+      fragmentShader: WATER_FRAGMENT,
+    }),
+  );
   mesh.frustumCulled = false;
 
   let swell = 1;
@@ -186,8 +186,8 @@ export const createWater = ({ shore, light = false }) => {
 const RING_LIFE = 1.5;
 
 export const createRings = water => {
-  const slots = water.uniforms.uRing.value,
-    live = slots.map(() => null);
+  const slots = water.uniforms.uRing.value;
+  const live = slots.map(() => null);
   let next = 0;
   return {
     add(x, z, { size = 1.6, start = 0.3, strength = 1, life = RING_LIFE, single = false } = {}) {
@@ -219,15 +219,15 @@ const TRAIL_STEP = 1.7;
 const JUMPED = 6;
 
 export const createTrail = water => {
-  const slots = water.uniforms.uTrail.value,
-    path = [];
+  const slots = water.uniforms.uTrail.value;
+  const path = [];
   return {
     update(dt, { x, z, heading, pace, half = 1.5 }) {
-      const sin = -Math.sin(heading),
-        cos = -Math.cos(heading),
-        stern = { x: x - sin * 0.9, z: z - cos * 0.9 },
-        old = path[0],
-        moved = old ? Math.hypot(old.x - stern.x, old.z - stern.z) : 0;
+      const sin = -Math.sin(heading);
+      const cos = -Math.cos(heading);
+      const stern = { x: x - sin * 0.9, z: z - cos * 0.9 };
+      const old = path[0];
+      const moved = old ? Math.hypot(old.x - stern.x, old.z - stern.z) : 0;
       if (moved > JUMPED) path.length = 0;
       const last = path[0];
       for (const point of path) point.pace = Math.max(0, point.pace - dt * 0.16);
@@ -237,8 +237,8 @@ export const createTrail = water => {
       }
       slots[0].set(x + sin * half, z + cos * half, -half, pace);
       slots[1].set(stern.x, stern.z, 0.9, pace);
-      let along = 0.9,
-        from = stern;
+      let along = 0.9;
+      let from = stern;
       for (let i = 2; i < slots.length; i++) {
         const point = path[i - 2];
         if (point) {

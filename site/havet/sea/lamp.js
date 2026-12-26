@@ -6,16 +6,16 @@ const STRONG = 13;
 const HANGS = { ahead: 1.1, up: 2.1 };
 
 export const createLamp = ({ ocean }) => {
-  const pool = ocean.water.uniforms.uLamp.value,
-    light = new THREE.PointLight('#ffcf85', 0, 20, 1.3);
+  const pool = ocean.water.uniforms.uLamp.value;
+  const light = new THREE.PointLight('#ffcf85', 0, 20, 1.3);
   ocean.scene.add(light);
   return {
     update(night) {
-      const { at, time } = ocean,
-        reach = owns('lanterne') ? STRONG : PLAIN,
-        sin = Math.sin(at.heading),
-        cos = Math.cos(at.heading),
-        flicker = 1 + Math.sin(time * 7) * 0.02 + Math.sin(time * 11.3) * 0.015;
+      const { at, time } = ocean;
+      const reach = owns('lanterne') ? STRONG : PLAIN;
+      const sin = Math.sin(at.heading);
+      const cos = Math.cos(at.heading);
+      const flicker = 1 + Math.sin(time * 7) * 0.02 + Math.sin(time * 11.3) * 0.015;
       pool.set(
         at.x - sin * reach * 0.62,
         at.z - cos * reach * 0.62,

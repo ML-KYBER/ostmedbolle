@@ -7,6 +7,7 @@ export const readTaken = () => {
   const list = storage.read(KEY);
   return new Set(Array.isArray(list) ? list.filter(item => typeof item === 'string') : []);
 };
+
 export const saveTaken = taken => storage.write(KEY, [...taken]);
 
 export const shipCame = () => {

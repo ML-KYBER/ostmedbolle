@@ -45,8 +45,8 @@ const draw = (kit, r, top) => {
   const stoneFill = `var(--mur-to, ${STONE})`;
 
   const tallWindow = (cx, life) => {
-    const y1 = top + 72,
-      y2 = top + 224;
+    const y1 = top + 72;
+    const y2 = top + 224;
     return (
       soft(rect(cx - 22, y1 - 6, cx + 22, y2 + 2), stoneFill) +
       shape(rect(cx - 15, y1, cx + 15, y2), GLASS, 3) +
@@ -81,11 +81,11 @@ const draw = (kit, r, top) => {
   };
 
   const wing = side => {
-    const x1 = side < 0 ? -54 : 306,
-      x2 = side < 0 ? 14 : 374,
-      cx = (x1 + x2) / 2,
-      wingTop = top - 22,
-      base = top + 262;
+    const x1 = side < 0 ? -54 : 306;
+    const x2 = side < 0 ? 14 : 374;
+    const cx = (x1 + x2) / 2;
+    const wingTop = top - 22;
+    const base = top + 262;
     return (
       shape(box(x1, wingTop, x2, ground, r, 44, 1.4), wallFill, 3.4) +
       (side > 0 ? tint(rect(x1 + 1.5, wingTop + 12, x2 - 1.5, base), SHADE, 0.12) : '') +
@@ -114,8 +114,8 @@ const draw = (kit, r, top) => {
   };
 
   const vault = (() => {
-    const cx = 340,
-      cy = top + 331;
+    const cx = 340;
+    const cy = top + 331;
     return (
       dot(cx, cy, 29, 'var(--boks-skaer, transparent)', { opacity: '.5' }) +
       ring(cx, cy, 23, stoneFill, 3) +
@@ -128,9 +128,9 @@ const draw = (kit, r, top) => {
   })();
 
   const chest = (() => {
-    const x1 = -58,
-      x2 = -18,
-      y = ground;
+    const x1 = -58;
+    const x2 = -18;
+    const y = ground;
     return (
       shape(
         `M${x1},${num(y - 1)}V${num(y - 24)}Q${x1},${num(y - 38)} ${(x1 + x2) / 2},${num(y - 38)}Q${x2},${num(y - 38)} ${x2},${num(y - 24)}V${num(y - 1)}Z`,
@@ -226,22 +226,22 @@ const draw = (kit, r, top) => {
     capped(198, 290, rail - 5, r);
 
   const scales = (() => {
-    const cx = 160,
-      y = plinth - 5,
-      reach = 34 * SCALE,
-      post = 46 * SCALE,
-      beam = y - post,
-      pan = (x, load) =>
-        line(
-          `M${num(x)},${num(beam)}L${num(x - 12)},${num(beam + 25)}M${num(x)},${num(beam)}L${num(x + 12)},${num(beam + 25)}`,
-          2,
-        ) +
-        load +
-        shape(
-          `M${num(x - 17)},${num(beam + 25)}Q${num(x)},${num(beam + 41)} ${num(x + 17)},${num(beam + 25)}Z`,
-          CHEESE,
-          2.8,
-        );
+    const cx = 160;
+    const y = plinth - 5;
+    const reach = 34 * SCALE;
+    const post = 46 * SCALE;
+    const beam = y - post;
+    const pan = (x, load) =>
+      line(
+        `M${num(x)},${num(beam)}L${num(x - 12)},${num(beam + 25)}M${num(x)},${num(beam)}L${num(x + 12)},${num(beam + 25)}`,
+        2,
+      ) +
+      load +
+      shape(
+        `M${num(x - 17)},${num(beam + 25)}Q${num(x)},${num(beam + 41)} ${num(x + 17)},${num(beam + 25)}Z`,
+        CHEESE,
+        2.8,
+      );
     return (
       piece(
         'stang',
@@ -293,12 +293,12 @@ const draw = (kit, r, top) => {
   })();
 
   const portico = (() => {
-    const beam = top + 152,
-      shaft = x =>
-        shape(box(x, beam + 22, x + 13, ground - 11, r, 40, 0.6), stoneFill, 2.8) +
-        marks(`M${num(x + 9.4)},${num(beam + 26)}V${num(ground - 14)}`, SHADE, 0.3, 2.4) +
-        shape(box(x - 2.5, beam + 14, x + 15.5, beam + 23, r, 10, 0.4), stoneFill, 2.6) +
-        shape(box(x - 2.5, ground - 12, x + 15.5, ground - 0.5, r, 10, 0.4), stoneFill, 2.6);
+    const beam = top + 152;
+    const shaft = x =>
+      shape(box(x, beam + 22, x + 13, ground - 11, r, 40, 0.6), stoneFill, 2.8) +
+      marks(`M${num(x + 9.4)},${num(beam + 26)}V${num(ground - 14)}`, SHADE, 0.3, 2.4) +
+      shape(box(x - 2.5, beam + 14, x + 15.5, beam + 23, r, 10, 0.4), stoneFill, 2.6) +
+      shape(box(x - 2.5, ground - 12, x + 15.5, ground - 0.5, r, 10, 0.4), stoneFill, 2.6);
     return (
       dot(260, beam - 15, 21, 'var(--banklampe-skaer, transparent)', { opacity: '.55' }) +
       shaft(215.5) +

@@ -8,9 +8,9 @@ export const cellKey = (row, column) => row * CELLS_PER_ROW + column;
 const createReader = (bytes, start) => {
   let at = start;
   const unsigned = () => {
-    let value = 0,
-      shift = 0,
-      byte;
+    let value = 0;
+    let shift = 0;
+    let byte;
     do {
       byte = bytes[at++];
       value += (byte & 0x7f) * 2 ** shift;
@@ -28,8 +28,8 @@ const createReader = (bytes, start) => {
 const readNodes = (reader, scale, nodeCount) => {
   const nodeLat = new Float64Array(nodeCount);
   const nodeLon = new Float64Array(nodeCount);
-  let lat = 0,
-    lon = 0;
+  let lat = 0;
+  let lon = 0;
   for (let node = 0; node < nodeCount; node++) {
     lat += reader.signed();
     lon += reader.signed();
@@ -54,8 +54,8 @@ const readEdges = (reader, scale, edgeCount, { nodeLat, nodeLon }) => {
     edgeLength[edge] = reader.unsigned() / 10;
     const pointCount = reader.unsigned();
     shapeStart[edge] = shapeLat.length;
-    let lat = Math.round(nodeLat[from] * scale),
-      lon = Math.round(nodeLon[from] * scale);
+    let lat = Math.round(nodeLat[from] * scale);
+    let lon = Math.round(nodeLon[from] * scale);
     for (let point = 0; point < pointCount; point++) {
       lat += reader.signed();
       lon += reader.signed();
@@ -94,12 +94,12 @@ const buildAdjacency = (nodeCount, { edgeFrom, edgeTo }) => {
 const buildCells = ({ nodeLat, nodeLon }, { edgeFrom, edgeTo }) => {
   const cells = new Map();
   for (let edge = 0; edge < edgeFrom.length; edge++) {
-    const a = edgeFrom[edge],
-      b = edgeTo[edge];
-    const south = cellOf(Math.min(nodeLat[a], nodeLat[b])),
-      north = cellOf(Math.max(nodeLat[a], nodeLat[b])),
-      west = cellOf(Math.min(nodeLon[a], nodeLon[b])),
-      east = cellOf(Math.max(nodeLon[a], nodeLon[b]));
+    const a = edgeFrom[edge];
+    const b = edgeTo[edge];
+    const south = cellOf(Math.min(nodeLat[a], nodeLat[b]));
+    const north = cellOf(Math.max(nodeLat[a], nodeLat[b]));
+    const west = cellOf(Math.min(nodeLon[a], nodeLon[b]));
+    const east = cellOf(Math.max(nodeLon[a], nodeLon[b]));
     for (let row = south; row <= north; row++)
       for (let column = west; column <= east; column++) {
         const key = cellKey(row, column);

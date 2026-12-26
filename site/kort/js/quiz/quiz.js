@@ -69,8 +69,8 @@ const locateUser = () =>
   );
 
 const renderQuestion = (changedKey, fromKeyboard) => {
-  const question = QUESTIONS[quiz.step],
-    section = createElement('section', 'quiz');
+  const question = QUESTIONS[quiz.step];
+  const section = createElement('section', 'quiz');
   const answerButtons = createElement('div', 'q-svar');
   question.answers.forEach(([value, label], i) => {
     if (value === 'her' && !navigator.geolocation) return;
@@ -163,8 +163,8 @@ const findMatches = () => {
 const shareResultButton = (typeName, place) => {
   const button = createButton('ig alt', 'Del');
   button.addEventListener('click', async () => {
-    const text = `Jeg er ${typeName.toLocaleLowerCase('da')}, og min bolle med ost er ${place.navn}. Find din:`,
-      url = `${location.origin}/kort/#find-din-bolle`;
+    const text = `Jeg er ${typeName.toLocaleLowerCase('da')}, og min bolle med ost er ${place.navn}. Find din:`;
+    const url = `${location.origin}/kort/#find-din-bolle`;
     if (!(await shareOrCopy({ title: 'Find din bolle', text, url }, `${text} ${url}`))) return;
     button.textContent = 'Kopieret';
     setTimeout(() => {
@@ -213,8 +213,8 @@ const createShowButton = placeIndex => {
 };
 
 const createNextButton = pickIndex => {
-  const isLast = pickIndex >= quiz.topPicks.length - 1,
-    button = createButton('ig alt', isLast ? 'Første bud' : 'Næste bud');
+  const isLast = pickIndex >= quiz.topPicks.length - 1;
+  const button = createButton('ig alt', isLast ? 'Første bud' : 'Næste bud');
   button.addEventListener('click', e =>
     showQuizResult((pickIndex + 1) % quiz.topPicks.length, e.detail === 0),
   );
@@ -249,15 +249,15 @@ export const showQuizResult = (pickIndex, fromKeyboard) => {
   quiz.shownPick = pickIndex;
   const pick = quiz.topPicks[pickIndex];
   if (!pick) return startQuiz();
-  const place = steder[pick.index],
-    match = Math.max(41, Math.min(99, Math.round(36 + pick.score * 11))),
-    [typeName, typeText] = BUN_TYPES[bunTypeFor(quiz.answers)],
-    section = createElement('section', 'quiz q-res'),
-    scene = createElement('div', 'q-res-scene'),
-    badge = createBadge(match),
-    name = createElement('h2', 'q-navn', place.navn),
-    buttons = createElement('div', 'tak-knapper'),
-    showButton = createShowButton(pick.index);
+  const place = steder[pick.index];
+  const match = Math.max(41, Math.min(99, Math.round(36 + pick.score * 11)));
+  const [typeName, typeText] = BUN_TYPES[bunTypeFor(quiz.answers)];
+  const section = createElement('section', 'quiz q-res');
+  const scene = createElement('div', 'q-res-scene');
+  const badge = createBadge(match);
+  const name = createElement('h2', 'q-navn', place.navn);
+  const buttons = createElement('div', 'tak-knapper');
+  const showButton = createShowButton(pick.index);
   scene.append(quiz.scene, badge);
   buttons.append(showButton);
   if (quiz.topPicks.length > 1) buttons.append(createNextButton(pickIndex));

@@ -1,4 +1,5 @@
 import * as H from './hand.js';
+
 const { C, INK, num, seeded, box, drawn, shape, soft, line, dot } = H;
 const { faint, nail, oblong, egg, rod, turn } = H;
 
@@ -72,12 +73,12 @@ const lamp = () => {
 };
 
 const bench = () => {
-  const r = seeded(6343),
-    slat = (y, h, tone) =>
-      shape(box(6, y, 164, y + h, r, 30, 1.2), tone, 3) +
-      faint(`M22,${y + h / 2}q22,-3 40,0M96,${y + h / 2 + 1}q22,-3 44,0`, 1.6, 0.3) +
-      nail(16, y + h / 2) +
-      nail(154, y + h / 2);
+  const r = seeded(6343);
+  const slat = (y, h, tone) =>
+    shape(box(6, y, 164, y + h, r, 30, 1.2), tone, 3) +
+    faint(`M22,${y + h / 2}q22,-3 40,0M96,${y + h / 2 + 1}q22,-3 44,0`, 1.6, 0.3) +
+    nail(16, y + h / 2) +
+    nail(154, y + h / 2);
   return (
     line('M22,104L26,14M148,104L144,14M34,104L38,70M136,104L132,70', 7) +
     slat(12, 13, C.wood) +
@@ -104,24 +105,24 @@ const bench = () => {
 };
 
 const bunting = () => {
-  const r = seeded(6353),
-    pole = x =>
-      rod(`M${x},220V16`, 5, C.cream) +
-      Array.from({ length: 7 }, (_, i) =>
-        line(`M${x - 2.4},${36 + i * 28}l4.800,-9`, 5, C.orange),
-      ).join('') +
-      dot(x, 12, 6.4, C.cheese, { stroke: INK, 'stroke-width': '2.6' }) +
-      shape(box(x - 12, 208, x + 12, 220, r, 10, 0.6), C.stone, 2.8),
-    dip = t => [16 + 388 * t, 26 + Math.sin(t * Math.PI) * 62],
-    tones = [C.orange, C.cream, C.sky, C.cheese, '#FF9AC8', C.leaf];
+  const r = seeded(6353);
+  const pole = x =>
+    rod(`M${x},220V16`, 5, C.cream) +
+    Array.from({ length: 7 }, (_, i) =>
+      line(`M${x - 2.4},${36 + i * 28}l4.800,-9`, 5, C.orange),
+    ).join('') +
+    dot(x, 12, 6.4, C.cheese, { stroke: INK, 'stroke-width': '2.6' }) +
+    shape(box(x - 12, 208, x + 12, 220, r, 10, 0.6), C.stone, 2.8);
+  const dip = t => [16 + 388 * t, 26 + Math.sin(t * Math.PI) * 62];
+  const tones = [C.orange, C.cream, C.sky, C.cheese, '#FF9AC8', C.leaf];
   const rope = 'M' + Array.from({ length: 21 }, (_, i) => dip(i / 20).map(num)).join('L');
   const flags = Array.from({ length: 13 }, (_, i) => {
-    const t = (i + 0.72) / 13.4,
-      [x1, y1] = dip(t - 0.029),
-      [x2, y2] = dip(t + 0.029),
-      sway = (r() - 0.5) * 6,
-      tone = tones[i % tones.length],
-      tip = [(x1 + x2) / 2 + sway - (y2 - y1) * 0.8, (y1 + y2) / 2 + 30];
+    const t = (i + 0.72) / 13.4;
+    const [x1, y1] = dip(t - 0.029);
+    const [x2, y2] = dip(t + 0.029);
+    const sway = (r() - 0.5) * 6;
+    const tone = tones[i % tones.length];
+    const tip = [(x1 + x2) / 2 + sway - (y2 - y1) * 0.8, (y1 + y2) / 2 + 30];
     const mark =
       i % 4 === 3
         ? dot((x1 + x2) / 2 + sway * 0.3, (y1 + y2) / 2 + 9, 3, C.cheeseShade)

@@ -25,6 +25,7 @@ const runs = [
   [0.24, 0.32],
   [0.31, 0.15],
 ];
+
 const drips = part =>
   runs.reduce((sum, [at, fall]) => sum + fall * Math.exp(-(((part - at) / 0.021) ** 4)), 0.08);
 

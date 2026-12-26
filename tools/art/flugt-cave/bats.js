@@ -14,16 +14,16 @@ import {
 } from './paint.js';
 
 const wingPath = (side, tipY) => {
-  const cx = 55,
-    shoulder = [cx + side * 9, 32],
-    tip = [cx + side * 44, tipY],
-    root = [cx + side * 10, 47],
-    along = t => [tip[0] + (root[0] - tip[0]) * t, tip[1] + (root[1] - tip[1]) * t + 4],
-    b1 = along(0.34),
-    b2 = along(0.67),
-    dip = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 7],
-    arch = [cx + side * 32, Math.min(32, tipY) - 6 + (tipY > 32 ? 4 : 0)],
-    p = ([x, y]) => `${num(x)},${num(y)}`;
+  const cx = 55;
+  const shoulder = [cx + side * 9, 32];
+  const tip = [cx + side * 44, tipY];
+  const root = [cx + side * 10, 47];
+  const along = t => [tip[0] + (root[0] - tip[0]) * t, tip[1] + (root[1] - tip[1]) * t + 4];
+  const b1 = along(0.34);
+  const b2 = along(0.67);
+  const dip = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 7];
+  const arch = [cx + side * 32, Math.min(32, tipY) - 6 + (tipY > 32 ? 4 : 0)];
+  const p = ([x, y]) => `${num(x)},${num(y)}`;
   return `M${p(shoulder)}Q${p(arch)} ${p(tip)}Q${p(dip(tip, b1))} ${p(b1)}Q${p(dip(b1, b2))} ${p(b2)}Q${p(dip(b2, root))} ${p(root)}Z`;
 };
 

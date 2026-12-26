@@ -1,4 +1,5 @@
 import { median } from '../../../assets/js/core/numbers.js';
+import { oneDecimal } from '../../../assets/js/core/text.js';
 import { steder } from './place-data.js';
 import { priceVerdict, pricedVisits } from '../../../indeks/visits.js';
 import { senesteMaaned } from '../../../indeks/data.js';
@@ -13,20 +14,20 @@ import {
   reducedMotion,
 } from '../core/helpers.js';
 
-const LOW = 15,
-  HIGH = 100,
-  WIDTH = 300,
-  HEIGHT = 104,
-  BASE = 84,
-  TOP = 18,
-  NEARBY_METRES = 2000;
+const LOW = 15;
+const HIGH = 100;
+const WIDTH = 300;
+const HEIGHT = 104;
+const BASE = 84;
+const TOP = 18;
+const NEARBY_METRES = 2000;
 
 let visits = null;
 const allVisits = () => (visits ??= pricedVisits(steder));
 
 const shortNumber = value => {
   if (Number.isInteger(value)) return value;
-  return Number.isInteger(value * 2) ? value.toFixed(1).replace('.', ',') : Math.round(value);
+  return Number.isInteger(value * 2) ? oneDecimal(value) : Math.round(value);
 };
 
 const priceText = value => `${shortNumber(value)} kr.`;
@@ -39,8 +40,8 @@ const monthText = month =>
   ).toLocaleDateString('da-DK', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 const summary = result => {
-  const { n, price, below, above, verdictText } = result,
-    line = createElement('p', 'pris-dom');
+  const { n, price, below, above, verdictText } = result;
+  const line = createElement('p', 'pris-dom');
   if (!below || !above)
     line.append(
       'Ingen af de ',
@@ -59,8 +60,8 @@ const summary = result => {
 };
 
 const note = result => {
-  const line = createElement('p', 'pris-dom'),
-    text = [`Tallene er usikre med ± ${result.margin} procentpoint.`];
+  const line = createElement('p', 'pris-dom');
+  const text = [`Tallene er usikre med ± ${result.margin} procentpoint.`];
   if (result.month < senesteMaaned)
     text.push(`Alle priser er regnet om til prisniveauet i ${monthText(result.month)}.`);
   line.append(createElement('small', null, text.join(' ')));
@@ -73,29 +74,29 @@ const sideOf = (value, price) => {
 };
 
 const chart = result => {
-  const { price, prices } = result,
-    slots = HIGH - LOW + 1,
-    slot = WIDTH / slots,
-    counts = new Array(slots).fill(0),
-    x = value => (Math.min(HIGH, Math.max(LOW, value)) - LOW + 0.5) * slot,
-    rounded = Math.round(price);
+  const { price, prices } = result;
+  const slots = HIGH - LOW + 1;
+  const slot = WIDTH / slots;
+  const counts = new Array(slots).fill(0);
+  const x = value => (Math.min(HIGH, Math.max(LOW, value)) - LOW + 0.5) * slot;
+  const rounded = Math.round(price);
   for (const p of prices) counts[Math.min(HIGH, Math.max(LOW, Math.round(p))) - LOW]++;
-  const tallest = Math.max(...counts),
-    barHeight = count => Math.max(2, (count / tallest) * (BASE - TOP - 4)),
-    svg = createSvgElement('svg', {
-      class: 'pris-graf',
-      viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
-      role: 'img',
-      'aria-label': `Alle ${prices.length} priser fra ${priceText(Math.min(...prices))} til ${priceText(Math.max(...prices))}, med ${formatPrice(price)} markeret`,
-    });
+  const tallest = Math.max(...counts);
+  const barHeight = count => Math.max(2, (count / tallest) * (BASE - TOP - 4));
+  const svg = createSvgElement('svg', {
+    class: 'pris-graf',
+    viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
+    role: 'img',
+    'aria-label': `Alle ${prices.length} priser fra ${priceText(Math.min(...prices))} til ${priceText(Math.max(...prices))}, med ${formatPrice(price)} markeret`,
+  });
   counts.forEach((count, i) => {
     if (!count) return;
-    const value = LOW + i,
-      height = barHeight(count),
-      left = i * slot + 0.5,
-      width = slot - 1,
-      top = BASE - height,
-      radius = Math.min(1.2, width / 2);
+    const value = LOW + i;
+    const height = barHeight(count);
+    const left = i * slot + 0.5;
+    const width = slot - 1;
+    const top = BASE - height;
+    const radius = Math.min(1.2, width / 2);
     svg.append(
       createSvgElement('path', {
         class: `soejle ${sideOf(value, rounded)}`,
@@ -114,13 +115,13 @@ const chart = result => {
     label.textContent = `${tick} kr.`;
     svg.append(label);
   }
-  const mark = x(price),
-    label = createSvgElement('text', {
-      class: 'her-tekst',
-      x: Math.min(WIDTH - 22, Math.max(22, mark)),
-      y: 11,
-      'text-anchor': 'middle',
-    });
+  const mark = x(price);
+  const label = createSvgElement('text', {
+    class: 'her-tekst',
+    x: Math.min(WIDTH - 22, Math.max(22, mark)),
+    y: 11,
+    'text-anchor': 'middle',
+  });
   label.textContent = formatPrice(price);
   svg.append(
     createSvgElement('line', {
@@ -188,10 +189,10 @@ const nearbyList = (index, price) => {
   if (!near.length) return [];
   const list = createElement('ul', 'pris-naer');
   for (const item of near) {
-    const row = createElement('li'),
-      left = createElement('div'),
-      right = createElement('div'),
-      name = createButton('pris-sted', item.other.navn);
+    const row = createElement('li');
+    const left = createElement('div');
+    const right = createElement('div');
+    const name = createButton('pris-sted', item.other.navn);
     name.addEventListener('click', e => actions.openPlace(item.i, true, e.detail === 0));
     left.append(name, createElement('small', null, formatDistance(item.metres)));
     right.append(
@@ -205,11 +206,11 @@ const nearbyList = (index, price) => {
 };
 
 const panelContent = (index, price) => {
-  const all = allVisits(),
-    result = priceVerdict(price, all, { month: steder[index].besog[0].dato.slice(0, 7) }),
-    area = areaOf(steder[index]);
-  const overview = createElement('div', 'pris-del'),
-    compare = createElement('div', 'pris-del');
+  const all = allVisits();
+  const result = priceVerdict(price, all, { month: steder[index].besog[0].dato.slice(0, 7) });
+  const area = areaOf(steder[index]);
+  const overview = createElement('div', 'pris-del');
+  const compare = createElement('div', 'pris-del');
   overview.append(summary(result), note(result), chart(result), legend());
   compare.append(...typicalPrices(area, all), ...nearbyList(index, price));
   const more = createElement('a', 'pris-mere', 'Mere i Bolleindekset');
@@ -240,8 +241,8 @@ const slide = (panel, open) => {
 };
 
 export const priceCheck = (index, price) => {
-  const button = createButton('ig alt pris-knap', 'Tjek prisen'),
-    panel = createElement('div', 'pris-tjek');
+  const button = createButton('ig alt pris-knap', 'Tjek prisen');
+  const panel = createElement('div', 'pris-tjek');
   panel.id = 'pris-tjek';
   panel.hidden = true;
   button.setAttribute('aria-expanded', 'false');

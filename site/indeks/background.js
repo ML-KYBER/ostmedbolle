@@ -5,8 +5,8 @@ import { SENSITIVITY_LIMIT, SERIES } from './facts.js';
 const SLICE_MS = 8;
 
 const nextTask = (() => {
-  const channel = new MessageChannel(),
-    queue = [];
+  const channel = new MessageChannel();
+  const queue = [];
   channel.port1.onmessage = () => queue.shift()?.();
   return callback => {
     queue.push(callback);
@@ -28,14 +28,14 @@ export const bootstrapJobs = visits => ({
 });
 
 export const runInSlices = (jobs, done) => {
-  const entries = Object.entries(jobs),
-    results = {};
+  const entries = Object.entries(jobs);
+  const results = {};
   let current = 0;
   const slice = () => {
     const start = performance.now();
     while (current < entries.length && performance.now() - start < SLICE_MS) {
-      const [name, steps] = entries[current],
-        step = steps.next();
+      const [name, steps] = entries[current];
+      const step = steps.next();
       if (step.done) {
         results[name] = step.value;
         current++;

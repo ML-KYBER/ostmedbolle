@@ -1,5 +1,5 @@
 import { make } from '../assets/js/core/elements.js';
-import { placeUrl } from './format.js';
+import { placeUrl } from '../boersen/format.js';
 import { TIERS } from './standings.js';
 
 const classOf = tier => (tier === 'sølv' ? 'soelv' : tier);

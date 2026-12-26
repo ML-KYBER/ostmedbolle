@@ -3,19 +3,19 @@ import { createSurprises } from './surprises.js';
 const QUIET = 17;
 
 export const createDirector = ({ ocean, wildlife, drift, traffic, weather, stall }) => {
-  let quiet = 0,
-    sailed = 0;
+  let quiet = 0;
+  let sailed = 0;
 
   const ideas = createSurprises({
-      ocean,
-      wildlife,
-      drift,
-      traffic,
-      weather,
-      stall,
-      sailed: () => sailed,
-    }),
-    used = new Map();
+    ocean,
+    wildlife,
+    drift,
+    traffic,
+    weather,
+    stall,
+    sailed: () => sailed,
+  });
+  const used = new Map();
 
   return {
     calm() {

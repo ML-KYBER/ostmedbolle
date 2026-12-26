@@ -4,13 +4,13 @@ import { lifebuoy } from './props.js';
 import { hull } from './ship.js';
 import { write } from './letters.js';
 
-const RED = '#d14e32',
-  RED_DARK = '#b23f27',
-  PURPLE = '#4a3d60',
-  DARK = '#3b2a3f',
-  FRONT = 2.7,
-  DEEP = 5.8,
-  MIDDLE = FRONT - DEEP / 2;
+const RED = '#d14e32';
+const RED_DARK = '#b23f27';
+const PURPLE = '#4a3d60';
+const DARK = '#3b2a3f';
+const FRONT = 2.7;
+const DEEP = 5.8;
+const MIDDLE = FRONT - DEEP / 2;
 
 const addWalls = house => {
   const shape = shapeFrom(
@@ -29,9 +29,9 @@ const addWalls = house => {
 
 const addPlanks = house => {
   for (let i = 0; i < 16; i++) {
-    const x = -3.36 + i * 0.44,
-      from = x > -2.6 && x < 2.6 ? 5.3 : 0,
-      to = 7.75 - Math.abs(x) * 0.72;
+    const x = -3.36 + i * 0.44;
+    const from = x > -2.6 && x < 2.6 ? 5.3 : 0;
+    const to = 7.75 - Math.abs(x) * 0.72;
     house.add(new THREE.PlaneGeometry(0.05, to - from), RED_DARK, {
       at: [x, (from + to) / 2, FRONT + 0.02],
       line: 0,
@@ -41,8 +41,8 @@ const addPlanks = house => {
 };
 
 const addRoof = house => {
-  const slope = Math.atan2(3.04, 4.28),
-    long = Math.hypot(3.04, 4.28);
+  const slope = Math.atan2(3.04, 4.28);
+  const long = Math.hypot(3.04, 4.28);
   for (const side of [-1, 1])
     house.add(box(long + 0.2, 0.42, DEEP + 1), PURPLE, {
       at: [side * 2.1, 6.62, MIDDLE],

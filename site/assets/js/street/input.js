@@ -7,6 +7,7 @@ const DIRECTIONS = { ArrowRight: 1, ArrowLeft: -1, d: 1, a: -1 };
 
 const inside = (event, selector) =>
   event.target instanceof Element && event.target.closest(selector);
+
 const keyOf = event => (event.key.length === 1 ? event.key.toLowerCase() : event.key);
 const isNotch = event => event.deltaMode !== 0 || Math.abs(event.deltaY) >= 40;
 

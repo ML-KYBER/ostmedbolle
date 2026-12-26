@@ -59,16 +59,16 @@ const draw = (kit, r, top) => {
     line(d, 1.6, '#FFFFFF', { opacity: '.8' });
 
   const horn = (() => {
-    const mouth = [345, top - 30],
-      along = [0.342, -0.94],
-      across = [-0.94, -0.342],
-      at = (s, k) => [
-        mouth[0] + along[0] * s + across[0] * k,
-        mouth[1] + along[1] * s + across[1] * k,
-      ],
-      p = (s, k) => at(s, k).map(num).join(','),
-      oval = (s, rx, ry, extra) =>
-        `<ellipse cx="${num(at(s, 0)[0])}" cy="${num(at(s, 0)[1])}" rx="${rx}" ry="${ry}" transform="rotate(20 ${num(at(s, 0)[0])} ${num(at(s, 0)[1])})" ${extra}/>`;
+    const mouth = [345, top - 30];
+    const along = [0.342, -0.94];
+    const across = [-0.94, -0.342];
+    const at = (s, k) => [
+      mouth[0] + along[0] * s + across[0] * k,
+      mouth[1] + along[1] * s + across[1] * k,
+    ];
+    const p = (s, k) => at(s, k).map(num).join(',');
+    const oval = (s, rx, ry, extra) =>
+      `<ellipse cx="${num(at(s, 0)[0])}" cy="${num(at(s, 0)[1])}" rx="${rx}" ry="${ry}" transform="rotate(20 ${num(at(s, 0)[0])} ${num(at(s, 0)[1])})" ${extra}/>`;
     return (
       shape(rect(311, pylonTop - 17, 329, pylonTop - 3), CHEESE, 2.8) +
       shape(
@@ -108,10 +108,10 @@ const draw = (kit, r, top) => {
   );
 
   const pylon = side => {
-    const x1 = side < 0 ? -50 : 306,
-      x2 = x1 + 64,
-      cx = x1 + 32,
-      name = side < 0 ? 'v' : 'h';
+    const x1 = side < 0 ? -50 : 306;
+    const x2 = x1 + 64;
+    const cx = x1 + 32;
+    const name = side < 0 ? 'v' : 'h';
     return (
       shape(box(x1, pylonTop, x2, ground, r, 46, 1.4), wallFill, 3.4) +
       (side > 0 ? tint(rect(x2 - 13, pylonTop + 9, x2 - 1.5, ground - 1.5), SHADE, 0.22) : '') +

@@ -1,4 +1,4 @@
-import { secondsText } from '../ride/ride-record.js';
+import { oneDecimal } from '../../assets/js/core/text.js';
 
 const TITLE = 'Bolletårnet';
 const FILE = 'bolletaarnet.png';
@@ -47,7 +47,7 @@ export const shareNiche = async niche => {
 
 export const shareRide = async (seconds, makePicture) => {
   const url = towerUrl();
-  const text = `Jeg trillede ned fra Bolletårnet på ${secondsText(seconds)} sekunder.`;
+  const text = `Jeg trillede ned fra Bolletårnet på ${oneDecimal(seconds)} sekunder.`;
   const blob = await makePicture();
   const file = new File([blob], FILE, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {

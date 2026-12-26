@@ -45,7 +45,7 @@ flowchart LR
 
 The other pages work the same way on a smaller scale: one HTML file, their stylesheets, one entry module and modules with one job each.
 
-What several pages need lies in `site/assets/js/core/`, one subject a module: `elements` and `pictures` make nodes and canvases, `storage` remembers and never throws, `day` knows the date in Copenhagen, `random` holds the seeded rows that give everybody the same puzzle on the same day, `stars` and `textures` are the sky the intro and the galaxy share. `front/` belongs to the front page alone, `pages/` to the pages behind the houses, and the other folders are features: `street/`, `town/`, `games/`, `cheese/`.
+What several pages need lies in `site/assets/js/core/`, one subject a module: `elements` and `pictures` make nodes and canvases, `easing` has the curves a movement follows, `storage` remembers and never throws, `day` knows the date in Copenhagen, `text` writes numbers, prices and dates in Danish, `random` holds the seeded rows that give everybody the same puzzle on the same day, `stars` and `textures` are the sky the intro and the galaxy share. `front/` belongs to the front page alone, `pages/` to the pages behind the houses, and the other folders are features: `street/`, `town/`, `games/`, `cheese/`.
 
 ## The town
 

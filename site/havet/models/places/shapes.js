@@ -9,20 +9,20 @@ export const pairs = numbers =>
 export const within = (model, place) => {
   const api = {
     add(shape, tone, { line, lamp, ...local } = {}) {
-      const matrix = matrixOf(local),
-        back = matrix.clone().invert(),
-        facing = new THREE.Matrix3().setFromMatrix4(matrix).transpose(),
-        spot = new THREE.Vector3(),
-        way = new THREE.Vector3(),
-        moved = shape.clone().applyMatrix4(matrix),
-        paint =
-          typeof tone === 'string'
-            ? tone
-            : (x, y, z, nx, ny, nz) => {
-                spot.set(x, y, z).applyMatrix4(back);
-                way.set(nx, ny, nz).applyMatrix3(facing).normalize();
-                return tone(...spot.toArray(), ...way.toArray());
-              };
+      const matrix = matrixOf(local);
+      const back = matrix.clone().invert();
+      const facing = new THREE.Matrix3().setFromMatrix4(matrix).transpose();
+      const spot = new THREE.Vector3();
+      const way = new THREE.Vector3();
+      const moved = shape.clone().applyMatrix4(matrix);
+      const paint =
+        typeof tone === 'string'
+          ? tone
+          : (x, y, z, nx, ny, nz) => {
+              spot.set(x, y, z).applyMatrix4(back);
+              way.set(nx, ny, nz).applyMatrix3(facing).normalize();
+              return tone(...spot.toArray(), ...way.toArray());
+            };
       model.add(moved, paint, { line, lamp, ...place });
       return api;
     },
@@ -37,10 +37,10 @@ export const facet = shape => {
 };
 
 export const spar = (from, to, start, end = start, sides = 6) => {
-  const tail = new THREE.Vector3(...from),
-    head = new THREE.Vector3(...to),
-    way = head.clone().sub(tail),
-    body = new THREE.CylinderGeometry(end, start, way.length(), sides);
+  const tail = new THREE.Vector3(...from);
+  const head = new THREE.Vector3(...to);
+  const way = head.clone().sub(tail);
+  const body = new THREE.CylinderGeometry(end, start, way.length(), sides);
   body.applyQuaternion(
     new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.clone().normalize()),
   );
@@ -51,13 +51,13 @@ export const spar = (from, to, start, end = start, sides = 6) => {
 const value = (entry, angle) => (typeof entry === 'function' ? entry(angle) : entry);
 
 export const land = (rows, reach = () => 1, spokes = 40) => {
-  const position = [0, value(rows[0][1], 0), 0],
-    index = [],
-    at = (row, spoke) => 1 + row * spokes + (spoke % spokes);
+  const position = [0, value(rows[0][1], 0), 0];
+  const index = [];
+  const at = (row, spoke) => 1 + row * spokes + (spoke % spokes);
   for (const [radius, height] of rows)
     for (let spoke = 0; spoke < spokes; spoke++) {
-      const angle = (spoke / spokes) * TAU,
-        out = value(radius, angle) * reach(angle);
+      const angle = (spoke / spokes) * TAU;
+      const out = value(radius, angle) * reach(angle);
       position.push(Math.cos(angle) * out, value(height, angle), Math.sin(angle) * out);
     }
   for (let spoke = 0; spoke < spokes; spoke++) index.push(0, at(0, spoke + 1), at(0, spoke));
@@ -94,8 +94,8 @@ export const spike = (radius, height, { sides = 6, seed = 0, lean = [0, 0], rows
       angle => height * (1 - part) + 0.05 * height * Math.sin(angle * 2 + seed * 5 + row),
     ]);
   }
-  const body = land(profile, undefined, sides),
-    at = body.attributes.position;
+  const body = land(profile, undefined, sides);
+  const at = body.attributes.position;
   for (let i = 0; i < at.count; i++) {
     const up = Math.pow(Math.max(0, at.getY(i) / height), 1.4);
     at.setX(i, at.getX(i) + lean[0] * up);
@@ -105,8 +105,8 @@ export const spike = (radius, height, { sides = 6, seed = 0, lean = [0, 0], rows
 };
 
 export const bend = (shape, move) => {
-  const at = shape.attributes.position,
-    spot = [0, 0, 0];
+  const at = shape.attributes.position;
+  const spot = [0, 0, 0];
   for (let i = 0; i < at.count; i++) {
     spot[0] = at.getX(i);
     spot[1] = at.getY(i);
@@ -120,15 +120,15 @@ export const bend = (shape, move) => {
 
 export const ribbon = (points, width, steps = 8, closed = false) => {
   const curve = new THREE.CatmullRomCurve3(
-      points.map(([x, y]) => new THREE.Vector3(x, y, 0)),
-      closed,
-    ),
-    position = [],
-    index = [];
+    points.map(([x, y]) => new THREE.Vector3(x, y, 0)),
+    closed,
+  );
+  const position = [];
+  const index = [];
   for (let i = 0; i <= steps; i++) {
-    const spot = curve.getPoint(i / steps),
-      way = curve.getTangent(i / steps),
-      half = (width / 2) * (0.82 + 0.18 * Math.sin((i / steps) * Math.PI));
+    const spot = curve.getPoint(i / steps);
+    const way = curve.getTangent(i / steps);
+    const half = (width / 2) * (0.82 + 0.18 * Math.sin((i / steps) * Math.PI));
     position.push(spot.x - way.y * half, spot.y + way.x * half, 0);
     position.push(spot.x + way.y * half, spot.y - way.x * half, 0);
     if (i < steps) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3);
@@ -142,17 +142,17 @@ export const ribbon = (points, width, steps = 8, closed = false) => {
 
 export const alive = (group, move) => {
   const bodies = group.children.map(mesh => {
-      mesh.frustumCulled = false;
-      return {
-        at: mesh.geometry.attributes.position,
-        rest: mesh.geometry.attributes.position.array.slice(),
-      };
-    }),
-    spot = [0, 0, 0];
+    mesh.frustumCulled = false;
+    return {
+      at: mesh.geometry.attributes.position,
+      rest: mesh.geometry.attributes.position.array.slice(),
+    };
+  });
+  const spot = [0, 0, 0];
   return t => {
     for (let b = 0; b < bodies.length; b++) {
-      const { at, rest } = bodies[b],
-        out = at.array;
+      const { at, rest } = bodies[b];
+      const out = at.array;
       for (let i = 0; i < rest.length; i += 3) {
         spot[0] = rest[i];
         spot[1] = rest[i + 1];

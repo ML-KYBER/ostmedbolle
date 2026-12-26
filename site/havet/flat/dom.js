@@ -1,4 +1,5 @@
 import { make, makeSvg } from '../../assets/js/core/elements.js';
+import { tieLastWord } from '../../assets/js/core/text.js';
 
 const drawing = (box, parts, className) => {
   const paths = parts.map(([d, name]) => makeSvg('path', name ? { d, class: name } : { d }));
@@ -15,16 +16,16 @@ const HAND = [
 ];
 
 export const createDom = (host, labels, still) => {
-  const root = make('div', still ? 'fl fl-rolig' : 'fl'),
-    canvas = make('canvas', 'fl-lærred'),
-    back = make('button', 'fl-tilbage'),
-    status = make('p', 'fl-status'),
-    bubble = make('div', 'fl-boble'),
-    name = make('b', 'fl-navn'),
-    text = make('p'),
-    hint = make('div', 'fl-greb'),
-    hintText = make('span'),
-    choice = make('button', 'fl-valg');
+  const root = make('div', still ? 'fl fl-rolig' : 'fl');
+  const canvas = make('canvas', 'fl-lærred');
+  const back = make('button', 'fl-tilbage');
+  const status = make('p', 'fl-status');
+  const bubble = make('div', 'fl-boble');
+  const name = make('b', 'fl-navn');
+  const text = make('p');
+  const hint = make('div', 'fl-greb');
+  const hintText = make('span');
+  const choice = make('button', 'fl-valg');
   let bubbleTimer = 0;
 
   back.type = choice.type = 'button';
@@ -56,7 +57,7 @@ export const createDom = (host, labels, still) => {
       clearTimeout(bubbleTimer);
       name.textContent = who;
       name.hidden = !who;
-      text.textContent = value.replace(/ (\S+)$/, '\u00a0$1');
+      text.textContent = tieLastWord(value);
       bubble.hidden = true;
       void bubble.offsetWidth;
       bubble.hidden = false;

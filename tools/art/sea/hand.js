@@ -57,32 +57,42 @@ const C = {
 };
 
 const rect = (x1, y1, x2, y2) => `M${num(x1)},${num(y1)}H${num(x2)}V${num(y2)}H${num(x1)}Z`;
+
 const move = (x, y, content, more = '') =>
   `<g transform="translate(${num(x)} ${num(y)})${more ? ` ${more}` : ''}">${content}</g>`;
+
 const turn = (angle, x, y, content) => `<g transform="rotate(${angle} ${x} ${y})">${content}</g>`;
+
 const faint = (d, width, opacity = 0.3, color = INK) =>
   line(d, width, color, { opacity: String(opacity) });
+
 const tint = (d, color, opacity) => soft(d, color, { opacity: String(opacity) });
 
 const fine = points => {
-  const n = points.length,
-    at = ([x, y]) => `${num(x)},${num(y)}`,
-    mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const n = points.length;
+  const at = ([x, y]) => `${num(x)},${num(y)}`;
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   let d = `M${at(mid(points[n - 1], points[0]))}`;
   for (let i = 0; i < n; i++) d += `Q${at(points[i])} ${at(mid(points[i], points[(i + 1) % n]))}`;
   return `${d}Z`;
 };
+
 const egg = (r, cx, cy, rx, ry, amount = 0.8, count = 18) =>
   fine(wobble(oval(cx, cy, rx, ry, count), r, amount));
+
 const lump = (r, points, amount = 1) => fine(wobble(points, r, amount));
 
 const rod = (d, width, color) => line(d, width + 5.6) + line(d, width, color);
 const limb = (d, color = G.CRUST) => line(d, 8.4) + line(d, 4.6, color);
+
 const hand = (x, y, color = G.CRUST, r = 5) =>
   dot(x, y, r, color, { stroke: INK, 'stroke-width': '2.2' });
+
 const nail = (x, y, r = 1.7) => dot(x, y, r, INK, { opacity: '.55' });
+
 const oblong = (x, y, rx, ry, angle, color, width = 0) =>
   `<ellipse cx="${num(x)}" cy="${num(y)}" rx="${num(rx)}" ry="${num(ry)}"${angle ? ` transform="rotate(${angle} ${num(x)} ${num(y)})"` : ''} fill="${color}"${width ? ` stroke="${INK}" stroke-width="${width}"` : ''}/>`;
+
 const hole = (x, y, rx, ry = rx * 0.86, color = C.cheeseShade, width = 2.4) =>
   oblong(x, y, rx, ry, 0, color, width) +
   line(
@@ -92,14 +102,14 @@ const hole = (x, y, rx, ry = rx * 0.86, color = C.cheeseShade, width = 2.4) =>
   );
 
 const planks = (r, x1, y1, x2, y2, step, tone, dark, { top = () => y1, nails = true } = {}) => {
-  let fill = '',
-    seams = '',
-    heads = '';
-  const count = Math.round((x2 - x1) / step),
-    w = (x2 - x1) / count;
+  let fill = '';
+  let seams = '';
+  let heads = '';
+  const count = Math.round((x2 - x1) / step);
+  const w = (x2 - x1) / count;
   for (let i = 0; i < count; i++) {
-    const a = x1 + i * w,
-      b = a + w;
+    const a = x1 + i * w;
+    const b = a + w;
     const striped = i % 3 === 1 || r() < 0.18;
     if (striped && i && i < count - 1)
       fill += soft(
@@ -123,15 +133,17 @@ const planks = (r, x1, y1, x2, y2, step, tone, dark, { top = () => y1, nails = t
 };
 
 const letters = new Map();
+
 const word = (text, cx, cy, maxWidth, maxHeight, color = INK) => {
-  const job = { text, cx, cy, max_w: maxWidth, max_h: maxHeight, steps: 2 },
-    key = JSON.stringify(job);
+  const job = { text, cx, cy, max_w: maxWidth, max_h: maxHeight, steps: 2 };
+  const key = JSON.stringify(job);
   if (!letters.has(key)) letters.set(key, outlines([job])[0]);
   return soft(letters.get(key), color);
 };
 
 const facelessBun = (r, x, y, width, mood = '') =>
   bun(r, x, y, width, mood).replace(/<ellipse[^>]*fill="#FF8FA3"[^>]*\/>/g, '');
+
 const closedEyes = art =>
   art.replace(
     /<ellipse cx="([-\d.]+)" cy="([-\d.]+)" rx="([\d.]+)" ry="[\d.]+" fill="#2B1D14"\/><circle[^>]*\/>/g,
@@ -183,12 +195,12 @@ const symbol = ([id, view, draw, open]) => {
 };
 
 const sheet = list => {
-  const symbols = list.map(symbol),
-    svg = `<svg xmlns="http://www.w3.org/2000/svg">${symbols.map(s => s.svg).join('')}</svg>\n`,
-    bad = svg.match(
-      /NaN|undefined|<text|<script|<use|style=|filter|href|url\(|clip|Gradient|<!--/g,
-    ),
-    twice = symbols.map(s => s.id).filter((id, i, all) => all.indexOf(id) !== i);
+  const symbols = list.map(symbol);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg">${symbols.map(s => s.svg).join('')}</svg>\n`;
+  const bad = svg.match(
+    /NaN|undefined|<text|<script|<use|style=|filter|href|url\(|clip|Gradient|<!--/g,
+  );
+  const twice = symbols.map(s => s.id).filter((id, i, all) => all.indexOf(id) !== i);
   if (bad) throw new Error(`forbidden in the sheet: ${[...new Set(bad)].join()}`);
   if (twice.length) throw new Error(`the id is used twice: ${twice.join()}`);
   return { symbols, svg };

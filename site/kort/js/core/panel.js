@@ -22,9 +22,9 @@ const quizButton = query('#quizk');
 const moreButtons = [query('#merek'), query('#merek-mobil')];
 
 const overlayViews = ['gaet', 'smag', 'spoerg'];
-let lastView = '',
-  opener = null,
-  keyboardUse = false;
+let lastView = '';
+let opener = null;
+let keyboardUse = false;
 
 export const keyboardUsed = () => keyboardUse;
 
@@ -35,9 +35,9 @@ export const returnFocus = from => {
     document.activeElement?.blur();
     return true;
   }
-  const visible = element => element?.isConnected && element.getClientRects().length > 0,
-    dock = moreButtons.find(visible) ?? moreButtons[0],
-    target = visible(opener) ? opener : dock;
+  const visible = element => element?.isConnected && element.getClientRects().length > 0;
+  const dock = moreButtons.find(visible) ?? moreButtons[0];
+  const target = visible(opener) ? opener : dock;
   opener = null;
   target.focus({ preventScroll: true });
   return true;
@@ -69,9 +69,9 @@ export const openSheet = () => {
   requestAnimationFrame(() => sheet.classList.add('ind'));
 };
 
-let resizing = null,
-  shownCard = '',
-  holdingPlaceholder = false;
+let resizing = null;
+let shownCard = '';
+let holdingPlaceholder = false;
 
 const sheetSize = () => [sheet.offsetWidth, sheet.offsetHeight];
 
@@ -97,8 +97,8 @@ const animateSheetSize = ([fromWidth, fromHeight]) => {
 };
 
 export const resizeSheetAround = change => {
-  const animate = sheetIsShown(),
-    before = sheetSize();
+  const animate = sheetIsShown();
+  const before = sheetSize();
   resizing?.cancel();
   resizing = null;
   sheet.classList.toggle('skifter', animate);
@@ -107,9 +107,9 @@ export const resizeSheetAround = change => {
 };
 
 export const replaceSheetContent = (render, { mode = '', placeholder = false } = {}) => {
-  const card = `${state.view} ${state.activePlace} ${state.unvisited?.slug} ${vote.activeSlug}`,
-    animate = sheetIsShown(),
-    fade = animate && (card !== shownCard || holdingPlaceholder);
+  const card = `${state.view} ${state.activePlace} ${state.unvisited?.slug} ${vote.activeSlug}`;
+  const animate = sheetIsShown();
+  const fade = animate && (card !== shownCard || holdingPlaceholder);
   shownCard = card;
   holdingPlaceholder = animate && placeholder;
   resizeSheetAround(([, height]) => {
@@ -176,8 +176,8 @@ export const flyToPlace = (place, mode) => {
 };
 
 const backToList = () => {
-  const from = state.view,
-    byKeyboard = keyboardUse && sheet.contains(document.activeElement);
+  const from = state.view;
+  const byKeyboard = keyboardUse && sheet.contains(document.activeElement);
   if (from === 'liste') return;
   actions.showList(byKeyboard ? activePlace() : null);
   if (returnFocus(from) || !byKeyboard || sheet.contains(document.activeElement)) return;

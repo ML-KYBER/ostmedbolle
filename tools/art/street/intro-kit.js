@@ -33,31 +33,34 @@ const GLYPHS = {
 
 const ADVANCE = { ',': 6, 1: 10 };
 const glyphAdvance = ch => ADVANCE[ch] ?? 14;
+
 export const numeralsWidth = (text, size) =>
   ([...text].reduce((w, ch) => w + glyphAdvance(ch), 0) - 4) * (size / 16);
+
 export const numerals = (text, x, y, size, color, width) => {
   const s = size / 16;
-  let out = '',
-    cx = x;
+  let out = '';
+  let cx = x;
   for (const ch of text) {
     out += `<g transform="translate(${num(cx)} ${num(y)}) scale(${num(s)})">${line(GLYPHS[ch], num(width / s), color)}</g>`;
     cx += glyphAdvance(ch) * s;
   }
   return out;
 };
+
 export const inked = (d, width, color) => line(d, width + 3.4, INK) + line(d, width, color);
 
 export const introArrow = (up, color, seed) => {
-  const r = seeded(seed),
-    points = [
-      [50, 8],
-      [90, 50],
-      [67, 50],
-      [67, 90],
-      [33, 90],
-      [33, 50],
-      [10, 50],
-    ];
+  const r = seeded(seed);
+  const points = [
+    [50, 8],
+    [90, 50],
+    [67, 50],
+    [67, 90],
+    [33, 90],
+    [33, 50],
+    [10, 50],
+  ];
   return (
     plate(drawn(up ? points : points.map(([x, y]) => [x, 100 - y]), r, 14, 1.2), color, r) +
     line(up ? 'M42,58L42,82' : 'M42,18L42,42', 3.4, CREAM, { opacity: '.7' })

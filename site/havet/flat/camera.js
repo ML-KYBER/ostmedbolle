@@ -24,9 +24,9 @@ export const createCamera = still => {
     },
     world: (ctx, view, time) => {
       camera.frame(view);
-      const k = view.dpr * camera.zoom,
-        jx = Math.sin(time * 71) * camera.shake,
-        jy = Math.cos(time * 57) * camera.shake;
+      const k = view.dpr * camera.zoom;
+      const jx = Math.sin(time * 71) * camera.shake;
+      const jy = Math.cos(time * 57) * camera.shake;
       ctx.setTransform(k, 0, 0, k, (jx - camera.left) * k, (jy - camera.top) * k);
     },
     screen: (ctx, view) => ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0),

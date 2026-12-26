@@ -18,8 +18,8 @@ export const drawVisible = visible =>
   );
 
 export const centreOnUser = () => {
-  const { width } = sheet.getBoundingClientRect(),
-    { lon, lat } = state.userPosition;
+  const { width } = sheet.getBoundingClientRect();
+  const { lon, lat } = state.userPosition;
   map.easeTo({
     center: [lon, lat],
     zoom: Math.max(map.getZoom(), 13.5),
@@ -29,8 +29,8 @@ export const centreOnUser = () => {
 };
 
 export const framePlaces = places => {
-  const { width } = sheet.getBoundingClientRect(),
-    padding = fitPadding();
+  const { width } = sheet.getBoundingClientRect();
+  const padding = fitPadding();
   if (!narrowScreen.matches) padding.left = width + 48;
   clearPadding();
   map.fitBounds(boundsOf(places), { padding, maxZoom: 15, duration: moveMs() });

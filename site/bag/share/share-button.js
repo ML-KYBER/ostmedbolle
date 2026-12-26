@@ -1,4 +1,4 @@
-import { byId } from '../dom.js';
+import { byId } from '../../assets/js/core/elements.js';
 import { makeSharePicture } from './share-picture.js';
 import { shareResult } from './share.js';
 

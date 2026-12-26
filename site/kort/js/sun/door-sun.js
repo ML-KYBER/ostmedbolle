@@ -10,8 +10,8 @@ const MOST_COURSES = 12;
 
 const skylines = new Map();
 const courses = new Map();
-let rebuilt = [],
-  loading = null;
+let rebuilt = [];
+let loading = null;
 
 export const loadSkylines = () =>
   (loading ??= import('../../horisonter.js').then(
@@ -36,26 +36,26 @@ export const rebuiltQuarters = () => rebuilt;
 const isLit = ({ levels }, { apparent, azimuth }) => {
   if (apparent < LOWEST_SUN) return false;
   const position = Math.min(
-      levels.length - 1,
-      Math.max(0, (azimuth - SKYLINE.first) / SKYLINE.step),
-    ),
-    before = Math.floor(position),
-    after = Math.min(before + 1, levels.length - 1),
-    level = levels[before] + (levels[after] - levels[before]) * (position - before);
+    levels.length - 1,
+    Math.max(0, (azimuth - SKYLINE.first) / SKYLINE.step),
+  );
+  const before = Math.floor(position);
+  const after = Math.min(before + 1, levels.length - 1);
+  const level = levels[before] + (levels[after] - levels[before]) * (position - before);
   return apparent > level / SKYLINE.unitsPerDegree;
 };
 
 export const sunnySlugs = time => {
-  const sun = sunAt(time),
-    sunny = new Set();
+  const sun = sunAt(time);
+  const sunny = new Set();
   for (const [slug, skyline] of skylines) if (isLit(skyline, sun)) sunny.add(slug);
   return sunny;
 };
 
 const courseOf = day => {
   if (!courses.has(day)) {
-    const { rise, set } = daylightOn(day),
-      course = [];
+    const { rise, set } = daylightOn(day);
+    const course = [];
     for (let minutes = rise; minutes <= set; minutes += SAMPLE)
       course.push({ minutes, sun: sunAt(timeAt(day, minutes)) });
     if (courses.size >= MOST_COURSES) courses.delete(courses.keys().next().value);
@@ -67,8 +67,8 @@ const courseOf = day => {
 const toNearest = minutes => Math.round(minutes / ROUNDING) * ROUNDING;
 
 export const sunRuns = (slug, day) => {
-  const skyline = skylines.get(slug),
-    runs = [];
+  const skyline = skylines.get(slug);
+  const runs = [];
   if (!skyline) return runs;
   for (const { minutes, sun } of courseOf(day)) {
     if (!isLit(skyline, sun)) continue;

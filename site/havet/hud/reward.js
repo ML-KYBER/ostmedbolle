@@ -1,5 +1,5 @@
 import { symbolUse } from '../game/art.js';
-import { make } from '../../assets/js/core/elements.js';
+import { byId, make } from '../../assets/js/core/elements.js';
 import { hatById } from '../../assets/js/kiosk/hats.js';
 import { CHEESE, LAND, MISSION_TITLES } from '../game/lines.js';
 
@@ -7,8 +7,8 @@ const SIX = { ost: 'seks-ost', smoer: 'seks-smor', hvede: 'seks-bolle' };
 const LONG = 6500;
 
 const wearing = hat => {
-  const picture = symbolUse('gade', 'bollenaut', 'praemie-hat'),
-    worn = symbolUse('gade', `hat-${hat}`).firstChild;
+  const picture = symbolUse('gade', 'bollenaut', 'praemie-hat');
+  const worn = symbolUse('gade', `hat-${hat}`).firstChild;
   picture.setAttribute('viewBox', '-2 -58 144 206');
   picture.append(worn);
   for (const [node, y, height] of [
@@ -23,9 +23,9 @@ const wearing = hat => {
 };
 
 export const createReward = ({ sound }) => {
-  const box = document.getElementById('praemie');
-  let timer = 0,
-    settle = null;
+  const box = byId('praemie');
+  let timer = 0;
+  let settle = null;
 
   const close = () => {
     clearTimeout(timer);
@@ -43,8 +43,8 @@ export const createReward = ({ sound }) => {
     close,
     show(id, { cheese, hat, perfect }) {
       close();
-      const prize = hat && hatById(hat),
-        line = make('div', 'praemie-ting');
+      const prize = hat && hatById(hat);
+      const line = make('div', 'praemie-ting');
       if (SIX[id]) line.append(symbolUse('ting', SIX[id], 'praemie-seks'));
       if (prize) {
         line.append(wearing(hat));

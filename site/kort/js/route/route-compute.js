@@ -10,9 +10,9 @@ import { inArea, rememberPlanKey, route, routeHash, saveRoute } from './route-st
 import { startTime } from './route-times.js';
 
 const waiting = new Map();
-let worker = null,
-  nextRequest = 1,
-  latestRun = 0;
+let worker = null;
+let nextRequest = 1;
+let latestRun = 0;
 
 const startWorker = () => {
   const url = trustedWorkerUrl(new URL('./route-worker.js', import.meta.url).href);

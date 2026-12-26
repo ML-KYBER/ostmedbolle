@@ -1,5 +1,5 @@
+import { easeOut } from '../../assets/js/core/easing.js';
 import { createDoughBalls, GAP } from './dough-balls.js';
-import { outCubic } from './motion.js';
 
 const SLIDE_SECONDS = 0.2;
 const NOD_SECONDS = 0.5;
@@ -21,7 +21,7 @@ export const createDoughRow = (stage, motion, start) => {
     stopSlide?.();
     const from = position;
     stopSlide = motion.tween(SLIDE_SECONDS, part => place(from + (target - from) * part), {
-      ease: outCubic,
+      ease: easeOut,
       done,
     });
   };

@@ -9,11 +9,11 @@ const MOODS = {
 };
 
 const buildEye = side => {
-  const hinge = new THREE.Group(),
-    dot = pupil(),
-    cover = lid(),
-    arch = brow(side),
-    tear = drop();
+  const hinge = new THREE.Group();
+  const dot = pupil();
+  const cover = lid();
+  const arch = brow(side);
+  const tear = drop();
   hinge.position.set(side * EYE.x, EYE.y, EYE.z);
   hinge.add(dot, cover);
   return { side, hinge, dot, cover, arch, tear };
@@ -28,8 +28,8 @@ const easeMood = (now, goal, ease) => {
 };
 
 const poseBody = (body, now, goal, t) => {
-  const glad = goal === MOODS.glad,
-    breath = Math.sin(t * 1.5);
+  const glad = goal === MOODS.glad;
+  const breath = Math.sin(t * 1.5);
   body.position.x = now.tremble * Math.sin(t * 31);
   body.rotation.z = (glad ? 0.09 : 0.035) * Math.sin(t * (glad ? 3 : 0.9));
   body.rotation.x = goal === MOODS.trist ? 0.07 : 0;
@@ -58,25 +58,25 @@ const poseMouths = (looks, goal, t) => {
 };
 
 export const buildHead = () => {
-  const group = new THREE.Group(),
-    body = new THREE.Group(),
-    looks = mouths(),
-    eyes = [-1, 1].map(side => {
-      const eye = buildEye(side);
-      body.add(eye.hinge, eye.arch, eye.tear);
-      return eye;
-    }),
-    now = { ...MOODS.vred },
-    glance = { blink: 0, gaze: 0, aside: 0 };
+  const group = new THREE.Group();
+  const body = new THREE.Group();
+  const looks = mouths();
+  const eyes = [-1, 1].map(side => {
+    const eye = buildEye(side);
+    body.add(eye.hinge, eye.arch, eye.tear);
+    return eye;
+  });
+  const now = { ...MOODS.vred };
+  const glance = { blink: 0, gaze: 0, aside: 0 };
   body.add(face(), ...looks);
   for (const mouth of looks) {
     mouth.position.set(0, 1.42, 2.62);
     mouth.rotation.x = -0.1;
   }
   group.add(body);
-  let up = 0,
-    goal = MOODS.vred,
-    fresh = true;
+  let up = 0;
+  let goal = MOODS.vred;
+  let fresh = true;
 
   return {
     group,
@@ -90,8 +90,8 @@ export const buildHead = () => {
         fresh = true;
         return;
       }
-      const ease = fresh ? 1 : Math.min(1, (dt || 0.016) * 7),
-        sad = goal === MOODS.trist;
+      const ease = fresh ? 1 : Math.min(1, (dt || 0.016) * 7);
+      const sad = goal === MOODS.trist;
       fresh = false;
       easeMood(now, goal, ease);
       group.position.y = -6.4 * (1 - up) + 0.1 * Math.sin(t * 1.5) * up;

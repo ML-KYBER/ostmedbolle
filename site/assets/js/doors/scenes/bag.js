@@ -1,4 +1,4 @@
-import { smooth } from '../town.js';
+import { smooth } from '../../core/easing.js';
 import { OUT, SOFT, fade, loop, move, pose } from './kit.js';
 
 const OVEN = [356.4, 528];

@@ -64,9 +64,9 @@ const draw = (kit, r, top) => {
     `<path d="${suitPath(kind, x, y, s)}" fill="${colour}" stroke="none"/>`;
 
   const tower = side => {
-    const x1 = side < 0 ? -48 : 308,
-      x2 = x1 + 60,
-      cx = x1 + 30;
+    const x1 = side < 0 ? -48 : 308;
+    const x2 = x1 + 60;
+    const cx = x1 + 30;
     return (
       line(`M${cx},${num(towerTop - 62)}V${num(towerTop - 76)}`, 3) +
       shape(
@@ -260,13 +260,13 @@ const draw = (kit, r, top) => {
     inked(wedge(189, top + 279, 0.9));
 
   const shopAwning = (() => {
-    const y1 = top + 110,
-      y2 = top + 150,
-      outline = `M22,${num(y1)}H226L230,${num(y2)}H18Z`,
-      band = i =>
-        `M${num(22 + (i * 204) / 7)},${num(y1)}h${num(204 / 7)}L${num(18 + ((i + 1) * 212) / 7)},${num(y2)}h${num(-212 / 7)}Z`,
-      scallop = i =>
-        `M${num(18 + (i * 212) / 7)},${num(y2)}a${num(106 / 7)},9 0 0 0 ${num(212 / 7)},0Z`;
+    const y1 = top + 110;
+    const y2 = top + 150;
+    const outline = `M22,${num(y1)}H226L230,${num(y2)}H18Z`;
+    const band = i =>
+      `M${num(22 + (i * 204) / 7)},${num(y1)}h${num(204 / 7)}L${num(18 + ((i + 1) * 212) / 7)},${num(y2)}h${num(-212 / 7)}Z`;
+    const scallop = i =>
+      `M${num(18 + (i * 212) / 7)},${num(y2)}a${num(106 / 7)},9 0 0 0 ${num(212 / 7)},0Z`;
     return (
       soft(outline, RED) +
       [1, 3, 5].map(i => soft(band(i), CREAM)).join('') +

@@ -24,13 +24,13 @@ export const createProgram = (gl, vertexSource, fragmentSource) => {
 };
 
 export const createMask = gl => {
-  const smooth = gl.createFramebuffer(),
-    flat = gl.createFramebuffer(),
-    samples = gl.createRenderbuffer(),
-    texture = gl.createTexture(),
-    mostSamples = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.R8, gl.SAMPLES)[0] ?? 0;
-  let width = 0,
-    height = 0;
+  const smooth = gl.createFramebuffer();
+  const flat = gl.createFramebuffer();
+  const samples = gl.createRenderbuffer();
+  const texture = gl.createTexture();
+  const mostSamples = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.R8, gl.SAMPLES)[0] ?? 0;
+  let width = 0;
+  let height = 0;
   gl.bindTexture(gl.TEXTURE_2D, texture);
   for (const [name, value] of [
     [gl.TEXTURE_MIN_FILTER, gl.LINEAR],

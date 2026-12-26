@@ -1,6 +1,6 @@
 import { createCamera } from './camera.js';
 import { createDom } from './dom.js';
-import { smooth } from './draw.js';
+import { roundLines } from './draw.js';
 import { createInput } from './input.js';
 import { LINES } from './lines.js';
 import { createParticles } from './particles.js';
@@ -15,18 +15,18 @@ const snap = seconds => {
 };
 
 export const createStage = async (id, options) => {
-  const { host, night = false, still = false, hat = null, sound, onEvent, probe } = options,
-    dom = createDom(host, LINES.fælles, still),
-    ctx = dom.canvas.getContext('2d', { alpha: false }),
-    input = createInput(dom.canvas),
-    camera = createCamera(still),
-    particles = createParticles(still),
-    view = { w: 1, h: 1, dpr: 1 };
-  let mission = null,
-    request = 0,
-    last = 0,
-    rest = 0,
-    gone = false;
+  const { host, night = false, still = false, hat = null, sound, onEvent, probe } = options;
+  const dom = createDom(host, LINES.fælles, still);
+  const ctx = dom.canvas.getContext('2d', { alpha: false });
+  const input = createInput(dom.canvas);
+  const camera = createCamera(still);
+  const particles = createParticles(still);
+  const view = { w: 1, h: 1, dpr: 1 };
+  let mission = null;
+  let request = 0;
+  let last = 0;
+  let rest = 0;
+  let gone = false;
 
   const stage = {
     ctx,
@@ -50,9 +50,9 @@ export const createStage = async (id, options) => {
   };
 
   const measure = () => {
-    const w = Math.max(1, host.clientWidth),
-      h = Math.max(1, host.clientHeight),
-      dpr = Math.min(2, devicePixelRatio || 1);
+    const w = Math.max(1, host.clientWidth);
+    const h = Math.max(1, host.clientHeight);
+    const dpr = Math.min(2, devicePixelRatio || 1);
     if (w === view.w && h === view.h && dpr === view.dpr) return;
     Object.assign(view, { w, h, dpr });
     dom.canvas.width = Math.round(w * dpr);
@@ -63,7 +63,7 @@ export const createStage = async (id, options) => {
 
   const paint = () => {
     camera.screen(ctx, view);
-    smooth(ctx);
+    roundLines(ctx);
     mission.draw(ctx, view);
   };
 

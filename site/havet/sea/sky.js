@@ -29,13 +29,13 @@ const CLOUDS = [
 ];
 
 const stars = () => {
-  const spots = [],
-    shape = new THREE.BufferGeometry();
+  const spots = [];
+  const shape = new THREE.BufferGeometry();
   const random = seededFrom('stjerner');
   for (let i = 0; i < 260; i++) {
-    const turn = random() * Math.PI * 2,
-      up = 0.07 + 0.9 * random() ** 1.3,
-      flat = Math.sqrt(1 - up * up);
+    const turn = random() * Math.PI * 2;
+    const up = 0.07 + 0.9 * random() ** 1.3;
+    const flat = Math.sqrt(1 - up * up);
     spots.push(
       Math.cos(turn) * flat * DOME * 0.94,
       up * DOME * 0.94,
@@ -81,13 +81,13 @@ const createDome = uniforms =>
   );
 
 export const createSky = async ({ scene, water, sunSide }) => {
-  const group = new THREE.Group(),
-    uniforms = Object.fromEntries(NAMES.map(name => [name, { value: new THREE.Color() }])),
-    dome = createDome(uniforms),
-    night = stars(),
-    clouds = [],
-    here = new THREE.Color(),
-    there = new THREE.Color();
+  const group = new THREE.Group();
+  const uniforms = Object.fromEntries(NAMES.map(name => [name, { value: new THREE.Color() }]));
+  const dome = createDome(uniforms);
+  const night = stars();
+  const clouds = [];
+  const here = new THREE.Color();
+  const there = new THREE.Color();
   dome.renderOrder = -30;
   night.renderOrder = -29;
   group.add(dome, night);
@@ -95,19 +95,19 @@ export const createSky = async ({ scene, water, sunSide }) => {
   scene.fog = new THREE.Fog('#c9e9f8', 140, 620);
 
   const images = await Promise.all(
-      ['sky-1', 'sky-2', 'sol', 'maane'].map(id => symbolImage('gade', id, 2)),
-    ),
-    far = (image, width, height, turn, y) => {
-      const thing = card(image, width, height);
-      thing.material.fog = false;
-      thing.position.set(-Math.sin(turn) * FAR, y, -Math.cos(turn) * FAR);
-      thing.rotation.y = turn;
-      group.add(thing);
-      return thing;
-    },
-    side = Math.atan2(-sunSide.x, -sunSide.y),
-    sun = far(images[2], 96, 96, side, 170),
-    moon = far(images[3], 78, 78, side, 178);
+    ['sky-1', 'sky-2', 'sol', 'maane'].map(id => symbolImage('gade', id, 2)),
+  );
+  const far = (image, width, height, turn, y) => {
+    const thing = card(image, width, height);
+    thing.material.fog = false;
+    thing.position.set(-Math.sin(turn) * FAR, y, -Math.cos(turn) * FAR);
+    thing.rotation.y = turn;
+    group.add(thing);
+    return thing;
+  };
+  const side = Math.atan2(-sunSide.x, -sunSide.y);
+  const sun = far(images[2], 96, 96, side, 170);
+  const moon = far(images[3], 78, 78, side, 178);
   sun.renderOrder = moon.renderOrder = -28;
   for (const [turn, y, width, id] of CLOUDS) {
     const thing = far(images[id === 'sky-1' ? 0 : 1], width, width * 0.45, turn, y);
@@ -115,13 +115,13 @@ export const createSky = async ({ scene, water, sunSide }) => {
     clouds.push({ thing, turn });
   }
 
-  let dark = false,
-    grey = 0,
-    fog = 0;
+  let dark = false;
+  let grey = 0;
+  let fog = 0;
   const paint = () => {
-    const tones = TONES[dark ? 'night' : 'day'],
-      dull = GREY[dark ? 'night' : 'day'],
-      veil = Math.max(grey * 0.85, fog);
+    const tones = TONES[dark ? 'night' : 'day'];
+    const dull = GREY[dark ? 'night' : 'day'];
+    const veil = Math.max(grey * 0.85, fog);
     for (const name of NAMES)
       uniforms[name].value.copy(here.set(tones[name]).lerp(there.set(dull[name]), veil));
     if (fog > 0)

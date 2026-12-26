@@ -51,24 +51,24 @@ const litAt = (pings, x, y, time) => {
 };
 
 export const createCave = (view, night, scratched) => {
-  const colors = night ? NIGHT : DAY,
-    solid = solidPath(CAVE),
-    outline = outlinePath(CAVE),
-    chute = solidPath(CHUTE),
-    chuteLine = outlinePath(CHUTE),
-    hill = path(HILL),
-    free = bubbles.filter(
-      ({ x, y, r }) =>
-        !CAVE.concat(CHUTE).some(s => {
-          const t = clamp(
-            ((x - s.x0) * (s.x1 - s.x0) + (y - s.y0) * (s.y1 - s.y0)) /
-              ((s.x1 - s.x0) ** 2 + (s.y1 - s.y0) ** 2 || 1),
-          );
-          return (
-            Math.hypot(x - s.x0 - (s.x1 - s.x0) * t, y - s.y0 - (s.y1 - s.y0) * t) < s.r + r + 12
-          );
-        }),
-    );
+  const colors = night ? NIGHT : DAY;
+  const solid = solidPath(CAVE);
+  const outline = outlinePath(CAVE);
+  const chute = solidPath(CHUTE);
+  const chuteLine = outlinePath(CHUTE);
+  const hill = path(HILL);
+  const free = bubbles.filter(
+    ({ x, y, r }) =>
+      !CAVE.concat(CHUTE).some(s => {
+        const t = clamp(
+          ((x - s.x0) * (s.x1 - s.x0) + (y - s.y0) * (s.y1 - s.y0)) /
+            ((s.x1 - s.x0) ** 2 + (s.y1 - s.y0) ** 2 || 1),
+        );
+        return (
+          Math.hypot(x - s.x0 - (s.x1 - s.x0) * t, y - s.y0 - (s.y1 - s.y0) * t) < s.r + r + 12
+        );
+      }),
+  );
   let backdrop = null;
 
   const resize = () => {
@@ -81,9 +81,9 @@ export const createCave = (view, night, scratched) => {
   };
 
   const outside = (ctx, camera, time) => {
-    const left = camera.left - 10,
-      right = camera.left + camera.width + 10,
-      bottom = camera.top + camera.height + 10;
+    const left = camera.left - 10;
+    const right = camera.left + camera.width + 10;
+    const bottom = camera.top + camera.height + 10;
     cloud(ctx, -330 + Math.sin(time * 0.1) * 20, 1290, 1.1, night ? '#5a6a9c' : '#fff');
     cloud(ctx, 3560 + Math.sin(time * 0.1) * 20, 1360, 1.2, night ? '#5a6a9c' : '#fff');
     if (!night) sun(ctx, 3420, 1180, 1.3, time, { grin: 0.2, night: false });
@@ -151,17 +151,17 @@ export const createCave = (view, night, scratched) => {
 
   const dark = (ctx, camera, { x, y }, radius, power) => {
     if (power <= 0.01) return;
-    const fill = ctx.createRadialGradient(x, y, 0, x, y, radius * 1.3),
-      stops = [
-        [0, 0],
-        [0.6, 0],
-        [0.615, 0.34],
-        [0.76, 0.36],
-        [0.775, 0.68],
-        [0.94, 0.7],
-        [0.955, 0.95],
-        [1, 0.95],
-      ];
+    const fill = ctx.createRadialGradient(x, y, 0, x, y, radius * 1.3);
+    const stops = [
+      [0, 0],
+      [0.6, 0],
+      [0.615, 0.34],
+      [0.76, 0.36],
+      [0.775, 0.68],
+      [0.94, 0.7],
+      [0.955, 0.95],
+      [1, 0.95],
+    ];
     stops.forEach(([where, alpha]) => fill.addColorStop(where, `rgba(28,16,32,${alpha * power})`));
     ctx.save();
     ctx.clip(hill);
@@ -172,12 +172,12 @@ export const createCave = (view, night, scratched) => {
 
   const rings = (ctx, pings, time) => {
     for (const { x, y, at: born, gold } of pings) {
-      const age = time - born,
-        r = age * SPEED,
-        reach = FADE * SPEED;
+      const age = time - born;
+      const r = age * SPEED;
+      const reach = FADE * SPEED;
       if (age < 0 || age > FADE * 1.9) continue;
-      const fill = ctx.createRadialGradient(x, y, Math.max(0, r - reach), x, y, Math.max(1, r)),
-        tone = gold ? '255,216,74' : '255,244,214';
+      const fill = ctx.createRadialGradient(x, y, Math.max(0, r - reach), x, y, Math.max(1, r));
+      const tone = gold ? '255,216,74' : '255,244,214';
       fill.addColorStop(0, `rgba(${tone},0)`);
       fill.addColorStop(0.9, `rgba(${tone},.85)`);
       fill.addColorStop(0.999, `rgba(${tone},1)`);
@@ -189,8 +189,8 @@ export const createCave = (view, night, scratched) => {
       ctx.stroke(outline);
       ctx.restore();
       for (let i = 0; i < 3; i++) {
-        const ring = r - i * 26,
-          alpha = (gold ? 0.75 : 0.6) * clamp(1 - age / 2.4) * (1 - i * 0.3);
+        const ring = r - i * 26;
+        const alpha = (gold ? 0.75 : 0.6) * clamp(1 - age / 2.4) * (1 - i * 0.3);
         if (ring < 8 || alpha <= 0) continue;
         ctx.beginPath();
         ctx.arc(x, y, ring, 0, TAU);

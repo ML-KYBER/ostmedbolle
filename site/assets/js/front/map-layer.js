@@ -6,20 +6,20 @@ import { clearPush, createFilm, flyPlane, pushPage, startClouds } from './map-di
 import { pageTitle } from './tab-title.js';
 import { track } from '../privacy/consent.js';
 
-const mapButton = query('a[href="kort/"]'),
-  mapLayer = query('.kortlag'),
-  portal = query('.portal'),
-  featureCards = [...document.querySelectorAll('.univers-kort a[href^="kort/#"]')];
+const mapButton = query('a[href="kort/"]');
+const mapLayer = query('.kortlag');
+const portal = query('.portal');
+const featureCards = [...document.querySelectorAll('.univers-kort a[href^="kort/#"]')];
 
 const FEATURES = { '#sol': 'sol', '#gaet-bollen': 'gaet', '#smagsprofil': 'smag' };
 
-let mapFrame = null,
-  opener = mapButton,
-  mapOpen = false,
-  resolveMapReady = null,
-  focusButtonOnClose = false,
-  edgeTouchAt = -Infinity,
-  queue = Promise.resolve();
+let mapFrame = null;
+let opener = mapButton;
+let mapOpen = false;
+let resolveMapReady = null;
+let focusButtonOnClose = false;
+let edgeTouchAt = -Infinity;
+let queue = Promise.resolve();
 
 const enqueue = task => {
   queue = queue.then(task).catch(error => console.error(error));
@@ -34,10 +34,10 @@ const tellMap = (value, light) =>
   mapFrame?.contentWindow?.postMessage({ dyk: value, let: light }, location.origin);
 
 const diveIn = async () => {
-  const light = compactLayout.matches,
-    buttonCenter = centerOf(opener),
-    film = createFilm(light),
-    wasReady = mapFrame.contentDocument?.documentElement.classList.contains('klar');
+  const light = compactLayout.matches;
+  const buttonCenter = centerOf(opener);
+  const film = createFilm(light);
+  const wasReady = mapFrame.contentDocument?.documentElement.classList.contains('klar');
   tellMap('op', light);
   if (light) opener.animate({ scale: [1, 0.9, 1.04] }, { duration: 180, easing: 'ease-out' });
   flyPlane(film, true, light);
@@ -61,9 +61,9 @@ const diveIn = async () => {
 };
 
 const diveOut = async () => {
-  const light = compactLayout.matches,
-    buttonCenter = centerOf(opener),
-    film = createFilm(light);
+  const light = compactLayout.matches;
+  const buttonCenter = centerOf(opener);
+  const film = createFilm(light);
   tellMap('hiv', light);
   flyPlane(film, false, light);
   await wait(light ? 200 : 300);
@@ -85,9 +85,9 @@ const diveOut = async () => {
 };
 
 const landFromMap = async () => {
-  const light = compactLayout.matches,
-    buttonCenter = centerOf(mapButton),
-    film = createFilm(light);
+  const light = compactLayout.matches;
+  const buttonCenter = centerOf(mapButton);
+  const film = createFilm(light);
   flyPlane(film, false, light);
   const stop = startClouds(film, buttonCenter, false, light);
   await wait(light ? 250 : 350);

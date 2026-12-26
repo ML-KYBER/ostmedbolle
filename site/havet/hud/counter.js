@@ -1,6 +1,5 @@
-import { make } from '../../assets/js/core/elements.js';
+import { byId, make } from '../../assets/js/core/elements.js';
 import { symbolUse } from '../game/art.js';
-import { byId } from './elements.js';
 
 const SIXES = [
   ['ost', 'seks-ost'],
@@ -9,11 +8,11 @@ const SIXES = [
 ];
 
 export const createCounter = () => {
-  const bank = byId('ost-tal'),
-    chip = byId('ost-chip'),
-    sixes = byId('sekstaller');
-  let shownBank = null,
-    counting = 0;
+  const bank = byId('ost-tal');
+  const chip = byId('ost-chip');
+  const sixes = byId('sekstaller');
+  let shownBank = null;
+  let counting = 0;
 
   const settle = target => {
     cancelAnimationFrame(counting);
@@ -22,9 +21,9 @@ export const createCounter = () => {
       bank.textContent = String(target);
       return;
     }
-    const from = shownBank,
-      start = performance.now(),
-      long = Math.min(900, 220 + Math.abs(target - from) * 26);
+    const from = shownBank;
+    const start = performance.now();
+    const long = Math.min(900, 220 + Math.abs(target - from) * 26);
     const tick = now => {
       const share = Math.min(1, (now - start) / long);
       shownBank = Math.round(from + (target - from) * share);

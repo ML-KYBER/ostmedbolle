@@ -1,14 +1,15 @@
 import * as H from './hand.js';
+
 const { C, INK, num, seeded, box, drawn, shape, soft, line, dot, ring, poly } = H;
 const { faint, tint, nail, oblong, egg, rod, hole, planks, word, turn } = H;
 
-const GROUND = 460,
-  PEAK = 56,
-  EAVE = 208,
-  MID = 220,
-  LEFT = 32,
-  RIGHT = 408,
-  DOOR = { left: 96, right: 346, top: 272 };
+const GROUND = 460;
+const PEAK = 56;
+const EAVE = 208;
+const MID = 220;
+const LEFT = 32;
+const RIGHT = 408;
+const DOOR = { left: 96, right: 346, top: 272 };
 
 const slope = (EAVE - PEAK) / 214;
 const roofAt = (x, drop = 0) => PEAK + drop + Math.abs(x - MID) * slope;
@@ -54,11 +55,11 @@ const walls = r =>
 
 const roof = r => {
   const half = side => {
-    const at = (x, drop) => [MID + side * x, PEAK + drop + x * slope],
-      band = drawn([at(0, -12), at(216, -12), at(216, 14), at(0, 14)], r, 30, 1);
+    const at = (x, drop) => [MID + side * x, PEAK + drop + x * slope];
+    const band = drawn([at(0, -12), at(216, -12), at(216, 14), at(0, 14)], r, 30, 1);
     const tiles = Array.from({ length: 9 }, (_, i) => {
-      const [x, y] = at(22 + i * 23, -11),
-        [x2, y2] = at(22 + i * 23 - 5, 12);
+      const [x, y] = at(22 + i * 23, -11);
+      const [x2, y2] = at(22 + i * 23 - 5, 12);
       return `M${num(x)},${num(y)}L${num(x2)},${num(y2)}`;
     }).join('');
     const glint = [at(30, -5), at(150, -5)];
@@ -216,8 +217,8 @@ const roundWindow = (pane, glint) =>
   (glint ? line('M205,125q4,-7 9,-9', 2.6, '#FFFFFF') : '');
 
 const buoy = r => {
-  const x = 379,
-    y = 344;
+  const x = 379;
+  const y = 344;
   return (
     line(`M${x},${y - 46}L${x - 15},${y - 22}M${x},${y - 46}L${x + 15},${y - 22}`, 2.6) +
     dot(x, y - 46, 3.2, INK) +
@@ -277,9 +278,9 @@ const boatHouse = () => {
 };
 
 const shutHouse = () => {
-  const r = seeded(6113),
-    { left, right, top } = DOOR,
-    middle = (left + right) / 2;
+  const r = seeded(6113);
+  const { left, right, top } = DOOR;
+  const middle = (left + right) / 2;
   const leaf = (x1, x2) =>
     shape(box(x1, top + 1, x2, GROUND - 2, r, 34, 1), C.red, 3.2) +
     planks(r, x1, top + 1, x2, GROUND - 2, 25, C.red, C.redDark, { nails: false }) +

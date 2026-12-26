@@ -1,4 +1,5 @@
 import * as H from './kit.js';
+
 const { C, INK, num, seeded, soft, line, fromTown } = H;
 
 const GROW = 1.9;
@@ -6,13 +7,16 @@ const FIRST = 16;
 const LAST = 1090;
 const TURNS = Math.log(LAST / FIRST) / Math.log(GROW);
 const radius = turns => FIRST * GROW ** turns;
+
 const at = (turns, share) => {
   const r = radius(turns + share);
   const angle = turns * 2 * Math.PI;
   return [r * Math.cos(angle), r * Math.sin(angle)];
 };
+
 const STEP = 1 / 16;
 const bend = Math.log(GROW) / (2 * Math.PI);
+
 const corner = (turns, next, share) => {
   const [[x1, y1], [x2, y2]] = [at(turns, share), at(next, share)];
   const lean = value => {
@@ -23,7 +27,9 @@ const corner = (turns, next, share) => {
   const t = ((x2 - x1) * d - (y2 - y1) * c) / (a * d - b * c);
   return [x1 + a * t, y1 + b * t];
 };
+
 const put = point => point.map(num).join(',');
+
 const sweep = (share, from, to) => {
   let d = '';
   const count = Math.ceil((to - from) / STEP - 1e-6);
@@ -34,7 +40,9 @@ const sweep = (share, from, to) => {
   }
   return d;
 };
+
 const path = (share, from = 0, to = TURNS) => `M${put(at(from, share))}${sweep(share, from, to)}`;
+
 const back = (share, from, to) => {
   let d = `L${put(at(to, share))}`;
   const count = Math.ceil((to - from) / STEP - 1e-6);
@@ -45,6 +53,7 @@ const back = (share, from, to) => {
   }
   return d;
 };
+
 const band = (inner, outer, color) => soft(`${path(inner)}${back(outer, 0, TURNS)}Z`, color);
 const WALL = 0.6;
 

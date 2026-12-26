@@ -1,3 +1,5 @@
+import { capitalise, oneDecimal } from '../../../assets/js/core/text.js';
+
 export const rootElement = document.documentElement;
 export const narrowScreen = matchMedia('(max-width: 40rem)');
 export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -103,27 +105,13 @@ export const createPrivacyNote = text => {
 
 export const formatPrice = amount => `${Math.round(amount)} kr.`;
 
-export const formatScore = score => score.toFixed(1).replace('.', ',');
-
 export const fullSetScoreParts = score => [
-  createElement('strong', null, formatScore(score)),
+  createElement('strong', null, oneDecimal(score)),
   createElement('small', null, 'med kaffe og sødt'),
 ];
 
-export const formatDate = isoDate =>
-  new Date(`${isoDate}T12:00:00`).toLocaleDateString('da-DK', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-
-export const joinWithAnd = items =>
-  items.length > 1 ? `${items.slice(0, -1).join(', ')} og ${items.at(-1)}` : items[0];
-
 export const formatDistance = meters =>
-  meters < 1000
-    ? `${Math.round(meters / 10) * 10}\u00a0m`
-    : `${(meters / 1000).toFixed(1).replace('.', ',')}\u00a0km`;
+  meters < 1000 ? `${Math.round(meters / 10) * 10}\u00a0m` : `${oneDecimal(meters / 1000)}\u00a0km`;
 
 export const formatLongDistance = meters =>
   meters < 100000
@@ -132,7 +120,7 @@ export const formatLongDistance = meters =>
 
 export const monthName = (round, capitalised) => {
   const name = MONTHS[+round.slice(5) - 1];
-  return capitalised ? name[0].toUpperCase() + name.slice(1) : name;
+  return capitalised ? capitalise(name) : name;
 };
 
 export const nextMonthName = round => MONTHS[+round.slice(5) % 12];
@@ -173,8 +161,8 @@ export const flashCopied = button => {
 
 export const launchConfetti = origin => {
   if (reducedMotion.matches) return;
-  const box = origin.getBoundingClientRect(),
-    container = createElement('div', 'konfetti');
+  const box = origin.getBoundingClientRect();
+  const container = createElement('div', 'konfetti');
   document.body.append(container);
   for (let i = 0; i < 48; i++) {
     const piece = createElement('i', i % 3 ? null : 'tri');
@@ -182,8 +170,8 @@ export const launchConfetti = origin => {
     piece.style.left = `${box.left + box.width / 2}px`;
     piece.style.top = `${box.top + box.height / 2}px`;
     container.append(piece);
-    const angle = Math.random() * Math.PI * 2,
-      speed = 110 + Math.random() * 230;
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 110 + Math.random() * 230;
     piece.animate(
       [
         { transform: 'translate(0,0) rotate(0)', opacity: 1 },

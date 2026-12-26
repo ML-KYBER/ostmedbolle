@@ -30,8 +30,8 @@ export const createView = (root, world) => {
     },
 
     measure() {
-      const width = root.clientWidth || 1,
-        height = root.clientHeight || 1;
+      const width = root.clientWidth || 1;
+      const height = root.clientHeight || 1;
       view.tall = width < height * 0.8;
       view.height = view.frame.height;
       view.scale = height / view.height;
@@ -43,8 +43,8 @@ export const createView = (root, world) => {
     },
 
     clamp(x) {
-      const max = view.frame.x,
-        min = Math.min(max, BOUNDS.camera + view.width / 2);
+      const max = view.frame.x;
+      const min = Math.min(max, BOUNDS.camera + view.width / 2);
       return Math.min(max, Math.max(min, x));
     },
 
@@ -53,18 +53,18 @@ export const createView = (root, world) => {
     worldY: py => (py + view.shift) / view.scale + view.top,
 
     draw() {
-      const x = (view.width / 2 - view.x) * view.scale,
-        y = -view.top * view.scale - view.shift;
+      const x = (view.width / 2 - view.x) * view.scale;
+      const y = -view.top * view.scale - view.shift;
       world.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
       hangSky();
     },
   };
 
   const hangSky = () => {
-    const room = (SKY.width / 2) * view.scale + SKY_EDGE,
-      at = view.screenX(SKY.x + SKY.width / 2),
-      seen = Math.max(room, Math.min(view.width * view.scale - room, at)),
-      drift = `${(seen - at).toFixed(2)}px ${view.shift.toFixed(2)}px`;
+    const room = (SKY.width / 2) * view.scale + SKY_EDGE;
+    const at = view.screenX(SKY.x + SKY.width / 2);
+    const seen = Math.max(room, Math.min(view.width * view.scale - room, at));
+    const drift = `${(seen - at).toFixed(2)}px ${view.shift.toFixed(2)}px`;
     for (const { node, box } of things) if (box.sky) node.style.translate = drift;
   };
 

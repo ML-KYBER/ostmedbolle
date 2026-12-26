@@ -1,4 +1,5 @@
-import { linear, smooth } from './motion.js';
+import { smooth } from '../../assets/js/core/easing.js';
+import { linear } from './motion.js';
 import { createPot } from './prop-pot.js';
 
 const REST = { x: -0.98, z: 1.1 };

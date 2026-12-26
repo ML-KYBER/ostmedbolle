@@ -1,7 +1,7 @@
+import { joinWithAnd } from '../../../assets/js/core/text.js';
 import { addDays, dayOf, minutesInto } from './sun.js';
 import { nextSunnyDay, sunRuns } from './door-sun.js';
 import { sunClock } from './sun-clock.js';
-import { joinWithAnd } from '../core/helpers.js';
 
 const DATE = new Intl.DateTimeFormat('da-DK', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
@@ -13,6 +13,7 @@ const shortClockText = minutes => clockText(minutes).replace('.00', '');
 export const dateText = day => DATE.format(new Date(`${day}T12:00:00Z`));
 
 const middleOf = ([from, to]) => (from + to) / 2;
+
 const longest = (runs, count) =>
   [...runs].sort((a, b) => b[1] - b[0] - (a[1] - a[0])).slice(0, count);
 
@@ -44,11 +45,11 @@ const describeNextSun = (slug, day, today) => {
 };
 
 export const describeDoorSun = slug => {
-  const now = Date.now(),
-    today = dayOf(now);
-  let day = sunClock.on ? sunClock.day : today,
-    minutes = sunClock.on ? sunClock.minutes : minutesInto(today, now),
-    runs = sunRuns(slug, day);
+  const now = Date.now();
+  const today = dayOf(now);
+  let day = sunClock.on ? sunClock.day : today;
+  let minutes = sunClock.on ? sunClock.minutes : minutesInto(today, now);
+  let runs = sunRuns(slug, day);
   if (!sunClock.on && runs.length && runs.at(-1)[1] <= minutes) {
     day = addDays(today, 1);
     minutes = 0;
@@ -60,8 +61,8 @@ export const describeDoorSun = slug => {
     const word = day === addDays(today, 1) ? 'i morgen' : dateText(day);
     return describe(true, `${word} ${runsText(runs)}`, best);
   }
-  const current = runs.find(([from, to]) => from <= minutes && minutes < to),
-    left = runs.filter(([from]) => from > minutes);
+  const current = runs.find(([from, to]) => from <= minutes && minutes < to);
+  const left = runs.filter(([from]) => from > minutes);
   if (current) return describe(true, `til kl. ${shortClockText(current[1])}`, { day, minutes });
   if (left.length)
     return describe(true, runsText(left), { day, minutes: middleOf(longest(left, 1)[0]) });

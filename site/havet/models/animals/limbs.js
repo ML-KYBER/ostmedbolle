@@ -28,9 +28,9 @@ export const both = points => [
 
 export const eyes = (model, form, z, angle, size, { white = 0.3, line = 0 } = {}) => {
   for (const turn of [angle, Math.PI - angle]) {
-    const at = form.point(z, turn),
-      normal = form.normal(z, turn),
-      eye = ball(size, 7, 5);
+    const at = form.point(z, turn);
+    const normal = form.normal(z, turn);
+    const eye = ball(size, 7, 5);
     eye.scale(1, 1, 0.55);
     model.add(stick(eye, at, normal), INK, { line });
     if (white)

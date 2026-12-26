@@ -7,9 +7,9 @@ const LIMIT = 740;
 const code = value => clamp(Math.round(value), 0, 1295).toString(36).padStart(2, '0');
 
 export const createRecorder = () => {
-  let text = '',
-    next = 0,
-    last = 0;
+  let text = '';
+  let next = 0;
+  let last = 0;
   return {
     sample: ride => {
       if (ride.time < next || text.length >= LIMIT * 4) return;
@@ -31,12 +31,12 @@ export const createGhost = text => {
     points.push([x, heightAt(x) - parseInt(text.slice(i + 2, i + 4), 36) * 2]);
   }
   return time => {
-    const index = Math.floor(time / EVERY),
-      from = points[index],
-      to = points[index + 1];
+    const index = Math.floor(time / EVERY);
+    const from = points[index];
+    const to = points[index + 1];
     if (!from || !to) return null;
-    const t = time / EVERY - index,
-      px = mix(from[0], to[0], t);
+    const t = time / EVERY - index;
+    const px = mix(from[0], to[0], t);
     return {
       x: px,
       y: Math.min(heightAt(px), mix(from[1], to[1], t)),

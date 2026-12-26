@@ -10,6 +10,7 @@ const stateOf = id => {
   if (isFound(id)) return 'fundet';
   return sea().glimpsed.includes(id) ? 'skimtet' : 'blyant';
 };
+
 const shown = () => PLACES.filter(place => place.id !== 'ukendt' || isFound('ukendt'));
 const nameOf = place => (isFound(place.id) ? place.name : PLACE_TEXT[place.id].teaser);
 const percent = (value, whole) => `${((value / whole) * 100).toFixed(2)}%`;
@@ -21,9 +22,9 @@ const at = (node, point) => {
 };
 
 const drawRoute = (route, from, to) => {
-  const start = spot(from),
-    end = spot(to),
-    lift = Math.min(70, Math.hypot(end.x - start.x, end.y - start.y) / 4);
+  const start = spot(from);
+  const end = spot(to);
+  const lift = Math.min(70, Math.hypot(end.x - start.x, end.y - start.y) / 4);
   route.setAttribute(
     'd',
     `M${start.x},${start.y}Q${(start.x + end.x) / 2 + lift},${(start.y + end.y) / 2} ${end.x},${end.y}`,
@@ -41,16 +42,16 @@ const courseLabel = (place, found) => {
 };
 
 const showChoice = (choice, place, { canCarry, close, onCourse, onCarry }) => {
-  const found = isFound(place.id),
-    go = button(
-      courseLabel(place, found),
-      () => {
-        close();
-        onCourse?.(place);
-      },
-      'kn-ost',
-    ),
-    actions = el('div', { class: 'raekke' }, go);
+  const found = isFound(place.id);
+  const go = button(
+    courseLabel(place, found),
+    () => {
+      close();
+      onCourse?.(place);
+    },
+    'kn-ost',
+  );
+  const actions = el('div', { class: 'raekke' }, go);
   if (canCarry && found)
     actions.append(
       button(CHART.carried, () => {
@@ -105,22 +106,22 @@ const boatMarker = boat => {
 };
 
 export function openChart({ boat = null, goal = null, canCarry = false, onCourse, onCarry } = {}) {
-  const from = boat ?? placeOf('havn'),
-    fresh = shown().filter(
-      place =>
-        !['havn', 'fyr'].includes(place.id) && isFound(place.id) && !isTold(`kort-${place.id}`),
-    );
+  const from = boat ?? placeOf('havn');
+  const fresh = shown().filter(
+    place =>
+      !['havn', 'fyr'].includes(place.id) && isFound(place.id) && !isTold(`kort-${place.id}`),
+  );
   fresh.forEach(place => tell(`kort-${place.id}`));
 
   return openCard({
     title: CHART.title,
     className: 'blad-kort',
     build: (body, close) => {
-      const sheet = paper(),
-        route = makeSvg('path', { class: 'kort-rute' }),
-        map = el('div', { class: 'kort-flade' }),
-        choice = el('div', { class: 'kort-valg', 'aria-live': 'polite', hidden: true }),
-        buttons = new Map();
+      const sheet = paper();
+      const route = makeSvg('path', { class: 'kort-rute' });
+      const map = el('div', { class: 'kort-flade' });
+      const choice = el('div', { class: 'kort-valg', 'aria-live': 'polite', hidden: true });
+      const buttons = new Map();
       sheet.append(route);
 
       const pick = (place, focus) => {
@@ -141,9 +142,9 @@ export function openChart({ boat = null, goal = null, canCarry = false, onCourse
 
       const list = el('ul', { class: 'kort-liste' });
       for (const place of shown()) {
-        const status = stateOf(place.id),
-          point = spot(place),
-          inked = fresh.includes(place) ? ' ny' : '';
+        const status = stateOf(place.id);
+        const point = spot(place);
+        const inked = fresh.includes(place) ? ' ny' : '';
         if (status === 'blyant') sheet.append(pencilRing(point.x, point.y - 4, 40));
         if (fresh.includes(place)) {
           const ring = pencilRing(point.x, point.y - 4, 40);
@@ -162,8 +163,8 @@ export function openChart({ boat = null, goal = null, canCarry = false, onCourse
         );
       }
 
-      const end = el('span', { class: 'kort-slut' }, CHART.end),
-        cartouche = el('span', { class: 'kort-kartouche', 'aria-hidden': 'true' }, FILM.title);
+      const end = el('span', { class: 'kort-slut' }, CHART.end);
+      const cartouche = el('span', { class: 'kort-kartouche', 'aria-hidden': 'true' }, FILM.title);
       map.prepend(sheet);
       map.append(marker, end, cartouche);
       body.append(

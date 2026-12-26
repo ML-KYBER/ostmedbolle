@@ -32,8 +32,8 @@ export function loadStyle() {
   return styled;
 }
 
-const answerButton = (valg, label) =>
-  makeHtml('button', { type: 'button', class: 'samtykke-valg', 'data-valg': valg }, label);
+const answerButton = (answer, label) =>
+  makeHtml('button', { type: 'button', class: 'samtykke-valg', 'data-valg': answer }, label);
 
 export function createConsentCard(page) {
   const card = makeHtml('section', {

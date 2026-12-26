@@ -3,14 +3,14 @@ import { patch } from '../shared/loft.js';
 import { sheet } from '../shared/sheet.js';
 
 export const deckPlate = ({ length, beam }, height, tone, model) => {
-  const stops = Array.from({ length: 9 }, (_, i) => (-1 + i / 4) * 0.95),
-    shape = sheet(
-      shapeFrom([
-        ...stops.map(along => [beam(along) * 0.92, -along * length]),
-        ...stops.toReversed().map(along => [-beam(along) * 0.92, -along * length]),
-      ]),
-      { depth: 0.08 },
-    );
+  const stops = Array.from({ length: 9 }, (_, i) => (-1 + i / 4) * 0.95);
+  const shape = sheet(
+    shapeFrom([
+      ...stops.map(along => [beam(along) * 0.92, -along * length]),
+      ...stops.toReversed().map(along => [-beam(along) * 0.92, -along * length]),
+    ]),
+    { depth: 0.08 },
+  );
   shape.rotateX(-Math.PI / 2);
   model.add(shape, tone, { at: [0, height, 0], line: 1.6 });
 };
@@ -65,9 +65,9 @@ export const buoyRing = (model, at, turn, size = 0.26) =>
 export const railing = (model, { length, beam }, from, to, height, posts = 6) => {
   for (const side of [-1, 1])
     for (let i = 0; i < posts; i++) {
-      const sideAt = z => side * beam(z / length) * 0.93,
-        z = from + ((to - from) * i) / (posts - 1),
-        next = from + ((to - from) * (i + 1)) / (posts - 1);
+      const sideAt = z => side * beam(z / length) * 0.93;
+      const z = from + ((to - from) * i) / (posts - 1);
+      const next = from + ((to - from) * (i + 1)) / (posts - 1);
       model.add(rod(0.025, 0.025, 0.5, 4), INK, { at: [sideAt(z), height + 0.25, z], line: 0 });
       if (i < posts - 1)
         model.add(

@@ -1,8 +1,8 @@
 import { setupConsent } from '../assets/js/privacy/consent.js';
 import { canDraw } from '../assets/js/core/graphics.js';
 import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
+import { byId } from '../assets/js/core/elements.js';
 import { decodeSeed, hasSeed } from './bake/seed.js';
-import { byId } from './dom.js';
 import { createDisplay } from './display.js';
 import { createBlank, createDrawn } from './fallback.js';
 import { createFlow } from './flow.js';
@@ -94,6 +94,7 @@ const again = () => {
   history.replaceState(null, '', `${location.pathname}${location.search}`);
   opening.show();
 };
+
 refs.bagIgen.addEventListener('click', again);
 
 const showShared = () => {

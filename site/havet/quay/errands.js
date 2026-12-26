@@ -7,8 +7,8 @@ const BOARD = 0.6;
 const SETTLE = 450;
 
 export const createErrands = quay => {
-  const { state, root, actors, gull, camera, walking, flight, captain, play, quiet } = quay,
-    { hero } = walking;
+  const { state, root, actors, gull, camera, walking, flight, captain, play, quiet } = quay;
+  const { hero } = walking;
 
   const sailOut = () => {
     actors.aboard(true);

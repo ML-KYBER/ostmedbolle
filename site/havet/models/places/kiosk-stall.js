@@ -92,13 +92,13 @@ export const addStall = model => {
 };
 
 export const hangingGoods = () => {
-  const goods = createModel(),
-    strings = [
-      [-1.15, '#d14e32'],
-      [-0.62, null],
-      [1.15, '#7cc8f2'],
-      [1.62, '#ffb43f'],
-    ];
+  const goods = createModel();
+  const strings = [
+    [-1.15, '#d14e32'],
+    [-0.62, null],
+    [1.15, '#7cc8f2'],
+    [1.62, '#ffb43f'],
+  ];
   for (const [x, tone] of strings) {
     goods.add(spar([x, 0, 0], [x, -0.32, 0], 0.018, 0.018, 3), INK, { line: 0 });
     if (tone) goods.add(ball(0.16, 8, 6).scale(1, 1.25, 1), tone, { at: [x, -0.5, 0], line: 1.4 });

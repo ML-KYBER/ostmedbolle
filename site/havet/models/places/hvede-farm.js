@@ -175,8 +175,8 @@ export const kite = () => {
   ])
     sail.add(slab(shapeFrom(pairs(points)), 0.06), tone, { line: 1.8 });
   for (let i = 0; i < 4; i++) {
-    const x = -0.35 * Math.sin(i * 1.4),
-      y = -2.7 - i * 0.8;
+    const x = -0.35 * Math.sin(i * 1.4);
+    const y = -2.7 - i * 0.8;
     for (const side of [-1, 1])
       sail.add(
         slab(shapeFrom(pairs([0, 0, 0.4 * side, 0.22 * side, 0.4 * side, -0.22 * side])), 0.05),

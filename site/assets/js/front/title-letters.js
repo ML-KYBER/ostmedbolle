@@ -2,9 +2,9 @@ import { hero } from '../core/dom.js';
 import { reducedMotion } from '../core/config.js';
 
 const titleLetters = (() => {
-  const heading = hero.h1,
-    parts = [...heading.childNodes],
-    spans = [];
+  const heading = hero.h1;
+  const parts = [...heading.childNodes];
+  const spans = [];
   heading.setAttribute('aria-label', heading.textContent.replace(/\s+/g, ' ').trim());
   heading.textContent = '';
   for (const part of parts) {

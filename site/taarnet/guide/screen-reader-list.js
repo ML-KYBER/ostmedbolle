@@ -1,7 +1,8 @@
+import { byId } from '../../assets/js/core/elements.js';
 import { summaryOf } from './page-text.js';
 
 export const buildScreenReaderList = (niches, onChoose) => {
-  const section = document.getElementById('alle');
+  const section = byId('alle');
   const list = document.createElement('ol');
   list.append(
     ...niches.map(niche => {
@@ -18,7 +19,7 @@ export const buildScreenReaderList = (niches, onChoose) => {
   section.replaceChildren(list);
   return {
     announce: niche => {
-      document.getElementById('status').textContent = niche ? summaryOf(niche) : '';
+      byId('status').textContent = niche ? summaryOf(niche) : '';
     },
   };
 };

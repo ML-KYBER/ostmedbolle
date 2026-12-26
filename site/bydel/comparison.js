@@ -1,10 +1,11 @@
 import { make, makeSvg } from '../assets/js/core/elements.js';
-import { formatKr, formatKurs } from './format.js';
+import { oneDecimal } from '../assets/js/core/text.js';
+import { formatPrice } from '../boersen/format.js';
 
 export const METRICS = [
   { key: 'count', label: 'Steder', value: row => row.count, text: String, better: 1 },
-  { key: 'score', label: 'Snitscore', value: row => row.score, text: formatKurs, better: 1 },
-  { key: 'price', label: 'Median pris', value: row => row.price, text: formatKr, better: -1 },
+  { key: 'score', label: 'Snitscore', value: row => row.score, text: oneDecimal, better: 1 },
+  { key: 'price', label: 'Median pris', value: row => row.price, text: formatPrice, better: -1 },
   { key: 'visits', label: 'Besøg', value: row => row.visits, text: String, better: 1 },
   { key: 'total', label: 'Medaljer i alt', value: row => row.total, text: String, better: 1 },
   { key: 'gold', label: 'Guldmedaljer', value: row => row.tally.guld, text: String, better: 1 },

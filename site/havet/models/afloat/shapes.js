@@ -238,9 +238,9 @@ export const shapes = {
       { at: [0, 0.03, 0], turn: [Math.PI / 2 - 0.08, 0, 0], line: 2 },
     );
     for (let i = 0; i < 4; i++) {
-      const angle = (i / 4) * Math.PI * 2,
-        next = angle + Math.PI / 2,
-        far = 0.49;
+      const angle = (i / 4) * Math.PI * 2;
+      const next = angle + Math.PI / 2;
+      const far = 0.49;
       model.add(
         tube(
           [

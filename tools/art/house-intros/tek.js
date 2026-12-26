@@ -1,4 +1,5 @@
 import * as H from './kit.js';
+
 const {
   INK,
   CREAM,
@@ -52,6 +53,7 @@ const record = () => {
     H.facelessBun(seeded(41), 300, 342, 112, 'grin')
   );
 };
+
 const sector = (from, to, opacity) => {
   const at = (radius, angle) =>
     `${num(300 + radius * Math.cos((angle * Math.PI) / 180))},${num(300 + radius * Math.sin((angle * Math.PI) / 180))}`;
@@ -61,11 +63,13 @@ const sector = (from, to, opacity) => {
     { opacity },
   );
 };
+
 const shine = () =>
   sector(-66, -44, '.13') +
   sector(-40, -34, '.09') +
   sector(114, 136, '.13') +
   sector(140, 146, '.09');
+
 const arm = () => {
   const r = seeded(13);
   return (

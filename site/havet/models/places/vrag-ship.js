@@ -7,8 +7,8 @@ import { write } from './letters.js';
 const SHIP = { length: 21, beam: 6.4, depth: 6, sheer: 1.3, rake: 2.2 };
 export const LIE = { at: [0.3, 5.4, -1.6], turn: [-0.44, 0.16, 0.13] };
 const HOLES = new Set(['9,2', '10,2', '11,2', '8,3', '9,3', '10,3', '11,3', '10,4', '9,1']);
-const NAVY = '#4a3d60',
-  RUST = '#8f4a35';
+const NAVY = '#4a3d60';
+const RUST = '#8f4a35';
 
 const planking = wreck => {
   wreck.add(
@@ -71,8 +71,8 @@ const cabins = wreck => {
 };
 
 const brokenFunnel = wreck => {
-  const funnel = within(wreck, { at: [-3.9, 3.7, -0.1], turn: [0, 0, 0.1] }),
-    top = within(funnel, { at: [-0.1, 2.3, 0], turn: [0, 0, 0.72] });
+  const funnel = within(wreck, { at: [-3.9, 3.7, -0.1], turn: [0, 0, 0.1] });
+  const top = within(funnel, { at: [-0.1, 2.3, 0], turn: [0, 0, 0.72] });
   funnel.add(rod(1.08, 1, 2.5, 14), '#ff632c', { at: [0, 1.2, 0], line: 2.4 });
   funnel.add(ball(1.09, 12, 6), '#d14e32', { at: [-0.08, 2.4, 0], scale: [1, 0.5, 1], line: 1.8 });
   top.add(rod(1.06, 1.02, 0.95, 14), '#fff9ee', { at: [0, 0.55, 0], line: 2 });

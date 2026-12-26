@@ -146,8 +146,8 @@ export default (G, C) => {
     const { x, y } = C.clock;
     let ticks = '';
     for (let i = 0; i < 12; i++) {
-      const t = (Math.PI * 2 * i) / 12,
-        inner = i % 3 ? 31 : 27;
+      const t = (Math.PI * 2 * i) / 12;
+      const inner = i % 3 ? 31 : 27;
       ticks += `M${num(x + inner * Math.sin(t))},${num(y - inner * Math.cos(t))}L${num(x + 34 * Math.sin(t))},${num(y - 34 * Math.cos(t))}`;
     }
     return (

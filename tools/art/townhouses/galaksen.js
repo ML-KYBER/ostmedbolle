@@ -143,9 +143,9 @@ const draw = (kit, r, top) => {
     shape(box(4, attic - 7, 316, attic + 3, r, 30, 0.8), stoneFill, 2.8);
 
   const wing = side => {
-    const x1 = side < 0 ? -52 : 306,
-      x2 = side < 0 ? 14 : 372,
-      cx = (x1 + x2) / 2;
+    const x1 = side < 0 ? -52 : 306;
+    const x2 = side < 0 ? 14 : 372;
+    const cx = (x1 + x2) / 2;
     return (
       shape(box(x1, wingTop, x2, ground, r, 40, 1.4), wallFill, 3.4) +
       (side > 0 ? tint(rect(x1 + 1.5, wingTop + 10, x2 - 1.5, ground - 26), SHADE, 0.16) : '') +
@@ -172,8 +172,8 @@ const draw = (kit, r, top) => {
   };
 
   const armillary = (() => {
-    const x = 339,
-      y = wingTop - 71;
+    const x = 339;
+    const y = wingTop - 71;
     return (
       line(`M${x},${num(wingTop - 31)}V${num(y + 28)}`, 4.6) +
       line(`M${x - 9},${num(wingTop - 32)}h18`, 3.4) +
@@ -224,8 +224,8 @@ const draw = (kit, r, top) => {
 
   const slit = (() => {
     const edge = (offset, from, count = 9) => {
-      const reach = Math.sqrt(RADIUS * RADIUS - offset * offset),
-        to = Math.acos((offset * Math.tan(SLIT_TURN)) / reach);
+      const reach = Math.sqrt(RADIUS * RADIUS - offset * offset);
+      const to = Math.acos((offset * Math.tan(SLIT_TURN)) / reach);
       return Array.from({ length: count + 1 }, (_, i) => {
         const t = from + ((to - from) * i) / count;
         return [
@@ -234,12 +234,12 @@ const draw = (kit, r, top) => {
         ];
       });
     };
-    const low = (9 * Math.PI) / 180,
-      d = curve([
-        ...edge(SLIT_HALF, low),
-        ...arc(80, 100, RADIUS + 1, 2),
-        ...edge(-SLIT_HALF, low).reverse(),
-      ]);
+    const low = (9 * Math.PI) / 180;
+    const d = curve([
+      ...edge(SLIT_HALF, low),
+      ...arc(80, 100, RADIUS + 1, 2),
+      ...edge(-SLIT_HALF, low).reverse(),
+    ]);
     return (
       line(d, 17, 'var(--spalte-skaer, transparent)', { opacity: '.45' }) +
       soft(d, `var(--spalte, ${DARK})`) +
@@ -254,13 +254,13 @@ const draw = (kit, r, top) => {
 
   const eye = [160 + 16, cy - 54];
   const scope = (() => {
-    const along = [Math.cos(AIM), -Math.sin(AIM)],
-      across = [-Math.sin(AIM), -Math.cos(AIM)],
-      at = (s, k = 0) => [
-        eye[0] + along[0] * s + across[0] * k,
-        eye[1] + along[1] * s + across[1] * k,
-      ],
-      cut = (s, width = 14) => tube(at(s - 1.2), at(s + 1.2), width, INK, 0);
+    const along = [Math.cos(AIM), -Math.sin(AIM)];
+    const across = [-Math.sin(AIM), -Math.cos(AIM)];
+    const at = (s, k = 0) => [
+      eye[0] + along[0] * s + across[0] * k,
+      eye[1] + along[1] * s + across[1] * k,
+    ];
+    const cut = (s, width = 14) => tube(at(s - 1.2), at(s + 1.2), width, INK, 0);
     return (
       dot(...at(-14), 13, 'var(--okular-skaer, transparent)', { opacity: '.55' }) +
       tube(at(-13), at(0), 5.6, CHEESE) +

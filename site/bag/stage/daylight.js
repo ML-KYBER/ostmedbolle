@@ -1,4 +1,5 @@
 import { clamp } from '../../assets/js/core/numbers.js';
+import { smooth } from '../../assets/js/core/easing.js';
 import { hex, mixRgb } from '../bun/colours.js';
 
 const SKY = [
@@ -36,10 +37,7 @@ const colourAt = (stops, level) => {
   return hex(mixRgb(channels(from), channels(to), share));
 };
 
-export const ramp = (level, from, length) => {
-  const share = clamp((level - from) / length, 0, 1);
-  return share * share * (3 - 2 * share);
-};
+export const ramp = (level, from, length) => smooth(clamp((level - from) / length));
 
 export const daylight = level => ({
   himmel: colourAt(SKY, level),

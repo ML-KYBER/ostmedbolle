@@ -1,3 +1,5 @@
+import { capitalise, withComma } from '../../../assets/js/core/text.js';
+
 const ON_PLACES = new Set([
   'Nørrebro',
   'Østerbro',
@@ -64,27 +66,21 @@ const placePhrase = query => {
   return groups.map(group => `${group.preposition} ${joinWith(group.names, 'og')}`).join(' og ');
 };
 
-const numberText = value => String(value).replace('.', ',');
-
 const wherePhrase = query => {
   const parts = [];
   for (const field of ['pris', 'bmo']) {
-    const rules = query.where.filter(rule => rule.field === field),
-      text = FIELD_TEXT[field],
-      from = rules.find(rule => rule.op === '>=' || rule.op === '>'),
-      to = rules.find(rule => rule.op === '<=' || rule.op === '<');
+    const rules = query.where.filter(rule => rule.field === field);
+    const text = FIELD_TEXT[field];
+    const from = rules.find(rule => rule.op === '>=' || rule.op === '>');
+    const to = rules.find(rule => rule.op === '<=' || rule.op === '<');
     if (from?.op === '>=' && to?.op === '<=') {
-      parts.push(
-        `${text.between} ${numberText(from.value)} og ${numberText(to.value)}${text.unit}`,
-      );
+      parts.push(`${text.between} ${withComma(from.value)} og ${withComma(to.value)}${text.unit}`);
       continue;
     }
-    for (const rule of rules) parts.push(`${text[rule.op]} ${numberText(rule.value)}${text.unit}`);
+    for (const rule of rules) parts.push(`${text[rule.op]} ${withComma(rule.value)}${text.unit}`);
   }
   return parts.join(', ');
 };
-
-const capitalise = text => text.charAt(0).toUpperCase() + text.slice(1);
 
 const phrase = (...parts) => capitalise(parts.filter(Boolean).join(' ').replace(/\s+/g, ' '));
 
@@ -108,8 +104,8 @@ const modifiersOf = query =>
     .join(' ');
 
 const superlativePhrase = (query, single, noun, modifiers) => {
-  const adjectives = adjectivesOf(query, false),
-    dimension = DIMENSION_NAMES[query.sort];
+  const adjectives = adjectivesOf(query, false);
+  const dimension = DIMENSION_NAMES[query.sort];
   if (dimension)
     return phrase(
       single ? 'stedet' : `de ${query.limit}`,
@@ -134,12 +130,12 @@ const listPhrase = (query, single, noun, modifiers) => {
 };
 
 export const readback = (query, hasPosition = false) => {
-  const single = query.random || query.limit === 1,
-    noun = single ? 'bolle' : 'boller',
-    modifiers = modifiersOf(query);
+  const single = query.random || query.limit === 1;
+  const noun = single ? 'bolle' : 'boller';
+  const modifiers = modifiersOf(query);
   if (query.random) return phrase('en tilfældig', adjectivesOf(query, single), noun, modifiers);
-  const sort = query.sort === 'naer' && !hasPosition ? 'score' : query.sort,
-    isNamed = DIMENSION_NAMES[query.sort] || (SUPERLATIVES[query.sort] && query.sort === sort);
+  const sort = query.sort === 'naer' && !hasPosition ? 'score' : query.sort;
+  const isNamed = DIMENSION_NAMES[query.sort] || (SUPERLATIVES[query.sort] && query.sort === sort);
   if (query.superlative && isNamed) return superlativePhrase(query, single, noun, modifiers);
   return `${listPhrase(query, single, noun, modifiers)}, ${TAILS[sort]}`;
 };

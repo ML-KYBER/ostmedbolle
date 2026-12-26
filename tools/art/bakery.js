@@ -6,6 +6,7 @@ import { SITE, outputTo } from './paths.js';
 import boardOf from './bakery/board.js';
 import peopleOf from './bakery/people.js';
 import roomOf from './bakery/room.js';
+
 const OUT = outputTo(path.join(SITE, 'bag/bageri.svg'));
 
 const COLOURS = {

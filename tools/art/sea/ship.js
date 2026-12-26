@@ -1,4 +1,5 @@
 import * as H from './hand.js';
+
 const { C, INK, seeded, box, drawn, shape, soft, line, dot, ring } = H;
 const { rect, faint, tint, nail, oblong, egg, rod, word } = H;
 
@@ -154,13 +155,13 @@ const sandwich = r =>
 
 const flagLine = () => {
   const spots = [
-      [112, 96],
-      [138, 107],
-      [164, 116],
-      [190, 124],
-      [216, 131],
-    ],
-    tones = [C.cheese, C.sky, C.orange, C.cream, C.leaf];
+    [112, 96],
+    [138, 107],
+    [164, 116],
+    [190, 124],
+    [216, 131],
+  ];
+  const tones = [C.cheese, C.sky, C.orange, C.cream, C.leaf];
   return (
     line('M94,88Q180,126 256,136', 2.4) +
     spots.map(([x, y], i) => shape(`M${x},${y}l17,6l-12,17Z`, tones[i], 2.2)).join('')

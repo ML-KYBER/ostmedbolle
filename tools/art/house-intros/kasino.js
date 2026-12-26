@@ -1,4 +1,5 @@
 import * as H from './kit.js';
+
 const { CHEESE, seeded, drawn, shape, line, dot, ring, tint, bun, cheese, butter, cup, star } = H;
 
 const heart = () =>
@@ -23,10 +24,12 @@ const heart = () =>
     '#E0403C',
     5,
   ) + line('M28,32Q26,40 30,48', 5, '#FFB0A2');
+
 const lamp = () =>
   ring(20, 20, 14, '#FFF3C4', 4) +
   dot(16, 16, 4, '#FFFFFF') +
   tint('M8,24Q20,40 32,24Z', CHEESE, 0.5);
+
 const burst = () =>
   Array.from({ length: 12 }, (_, i) => {
     const angle = (i * Math.PI) / 6;

@@ -6,6 +6,7 @@ const SWEEP_MS = 1500;
 const QUICK = 1.7;
 const QUICK_MS = 1900;
 const WINDY = /#tp-[a-z]+-(flag|banner|fane|kringle|roeg)/;
+
 const turn = (...steps) =>
   steps.map((deg, i) => ({
     transform: `rotate(${deg}deg)`,

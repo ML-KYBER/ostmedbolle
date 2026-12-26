@@ -1,7 +1,7 @@
 import { make, makeSvg } from '../../assets/js/core/elements.js';
+import { longDate, oneDecimal, wholeNumber } from '../../assets/js/core/text.js';
 import { counter } from '../counters.js';
 import { animateIn, animated, barColumn, bunImage, sentence } from '../elements.js';
-import { longDate, oneDecimal, wholeNumber } from '../text.js';
 
 const winners = best => {
   const list = animateIn(make('div', 'vindere'), 3);

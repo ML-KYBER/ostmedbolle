@@ -2,21 +2,22 @@ import * as H from './hand.js';
 import { small } from './wares.js';
 import { rock, plinth, theSix } from './six-rocks.js';
 import seagulls from './gulls.js';
+
 const { C, INK, num, seeded, drawn, shape, soft, line, dot, move } = H;
 const gulls = new Map(seagulls.map(([id, , draw]) => [id, draw]));
 
 const SUN = [418, 150];
-const FOG = '#FBF8F4',
-  FOG_SHADE = '#DCD9E8',
-  FOG_LINE = '#8F88AE';
+const FOG = '#FBF8F4';
+const FOG_SHADE = '#DCD9E8';
+const FOG_LINE = '#8F88AE';
 
 const sky = () => {
-  const [x, y] = SUN,
-    disc = (a, color) => soft(H.curve(H.oval(x, y, a, a * 0.94, 34)), color);
+  const [x, y] = SUN;
+  const disc = (a, color) => soft(H.curve(H.oval(x, y, a, a * 0.94, 34)), color);
   const rays = Array.from({ length: 18 }, (_, i) => {
-    const a = (i / 18) * Math.PI * 2 + 0.09,
-      w = 0.075,
-      at = (angle, d) => `${num(x + d * Math.cos(angle))},${num(y + d * Math.sin(angle))}`;
+    const a = (i / 18) * Math.PI * 2 + 0.09;
+    const w = 0.075;
+    const at = (angle, d) => `${num(x + d * Math.cos(angle))},${num(y + d * Math.sin(angle))}`;
     return `M${at(a - w * 0.5, 92)}L${at(a - w, 520)}L${at(a + w, 520)}L${at(a + w * 0.5, 92)}Z`;
   }).join('');
   return (

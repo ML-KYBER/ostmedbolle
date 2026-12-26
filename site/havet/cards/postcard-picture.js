@@ -12,12 +12,12 @@ const VIEW = [0, 0, 600, 400];
 const FRAME = { x: 40, y: 40, width: 1120, height: 747 };
 
 const heroParts = hat => {
-  const { x, y } = HERO_AT,
-    part = (id, dx, dy, width, height) => ({
-      sheet: 'gade',
-      id,
-      at: [x + dx, y + dy, width, height],
-    });
+  const { x, y } = HERO_AT;
+  const part = (id, dx, dy, width, height) => ({
+    sheet: 'gade',
+    id,
+    at: [x + dx, y + dy, width, height],
+  });
   return [
     part('ben', 38, 104.5, 33, 48),
     part('ben', 69, 104.5, 33, 48),

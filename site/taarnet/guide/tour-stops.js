@@ -1,4 +1,5 @@
-import { dateText, gradeText, priceText } from './page-text.js';
+import { longDate, priceText } from '../../assets/js/core/text.js';
+import { gradeText } from './page-text.js';
 
 const best = (niches, better) =>
   niches.reduce((top, niche) => (top && !better(niche, top) ? top : niche), null);
@@ -40,13 +41,13 @@ const STOPS = [
     key: 'aeldste',
     label: 'Den ældste anmeldelse',
     pick: niches => best(niches, (a, b) => a.date < b.date),
-    line: niche => `${niche.name} blev anmeldt ${dateText(niche.date)}.`,
+    line: niche => `${niche.name} blev anmeldt ${longDate(niche.date)}.`,
   },
   {
     key: 'nyeste',
     label: 'Den nyeste anmeldelse',
     pick: niches => best(niches, (a, b) => a.date > b.date),
-    line: niche => `${niche.name} blev anmeldt ${dateText(niche.date)}.`,
+    line: niche => `${niche.name} blev anmeldt ${longDate(niche.date)}.`,
   },
   {
     key: 'nummer-et',

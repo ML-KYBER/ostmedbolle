@@ -1,12 +1,12 @@
 import { make } from '../assets/js/core/elements.js';
+import { oneDecimal } from '../assets/js/core/text.js';
 import { createChange } from './dom.js';
-import { formatScore } from './format.js';
 
 const PIXELS_PER_SECOND = 70;
 
 const createItem = ticker => {
   const item = make('li', 'tape-post');
-  item.append(make('b', null, ticker.symbol), make('span', 'tape-kurs', formatScore(ticker.kurs)));
+  item.append(make('b', null, ticker.symbol), make('span', 'tape-kurs', oneDecimal(ticker.kurs)));
   if (ticker.change) item.append(createChange(ticker.change));
   return item;
 };

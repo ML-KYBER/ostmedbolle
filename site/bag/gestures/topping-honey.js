@@ -1,4 +1,4 @@
-import { outCubic } from './motion.js';
+import { easeOut } from '../../assets/js/core/easing.js';
 
 const DIPPER_HEIGHT = 0.05;
 const RUN_SECONDS = 0.9;
@@ -30,7 +30,7 @@ export const createHoney = ({ ctx, stage, motion, face, tools, commit }) => {
         hand.runHoney(WIDTH_FROM + (WIDTH_TO - WIDTH_FROM) * part, DRIP * part);
         stage.wake();
       },
-      { ease: outCubic },
+      { ease: easeOut },
     );
   };
 

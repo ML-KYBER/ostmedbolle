@@ -15,16 +15,16 @@ const LEAVE = { sael: 120, vrag: 100, storm: 155, seks: 112 };
 const FOG_WALL = 74;
 
 export const createMissions = voyage => {
-  const { ocean, radio, tries, goal, hud, glasses } = voyage,
-    { places, at } = ocean,
-    ready = new Map(),
-    asleep = new Set();
-  let live = null,
-    id = null,
-    loading = false,
-    offer = null,
-    coach = null,
-    shutRest = 0;
+  const { ocean, radio, tries, goal, hud, glasses } = voyage;
+  const { places, at } = ocean;
+  const ready = new Map();
+  const asleep = new Set();
+  let live = null;
+  let id = null;
+  let loading = false;
+  let offer = null;
+  let coach = null;
+  let shutRest = 0;
 
   const load = name => {
     if (!ready.has(name))
@@ -110,8 +110,8 @@ export const createMissions = voyage => {
   };
 
   const keepOut = dt => {
-    const fog = places.get('seks'),
-      away = distance(fog, at);
+    const fog = places.get('seks');
+    const away = distance(fog, at);
     shutRest -= dt;
     if (away > FOG_WALL || !away) return;
     const push = (FOG_WALL - away) / away;

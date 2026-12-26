@@ -25,8 +25,8 @@ export const createPose = stage => {
       look.hurt = 0.6;
     },
     step(dt, ride, hold) {
-      const { grounded } = ride,
-        tilt = grounded ? Math.atan(slopeAt(ride.x)) : Math.atan2(ride.vy, ride.vx) * 0.75;
+      const { grounded } = ride;
+      const tilt = grounded ? Math.atan(slopeAt(ride.x)) : Math.atan2(ride.vy, ride.vx) * 0.75;
       look.turn = near(look.turn, tilt, grounded ? TILTS.rolling : TILTS.flying, dt);
       spring += (-look.squash * 260 - spring * 15) * dt;
       look.squash = clamp(look.squash + spring * dt, -0.16, 0.24);

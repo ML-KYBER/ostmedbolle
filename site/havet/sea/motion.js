@@ -37,35 +37,35 @@ export const createMotion = ({ shore, onBump }) => {
     aground: 0,
   };
   const obstacles = [];
-  let hull = HULLS.jolle,
-    buttered = false,
-    quiet = false,
-    limit = 1,
-    settled = false,
-    bumpRest = 0;
+  let hull = HULLS.jolle;
+  let buttered = false;
+  let quiet = false;
+  let limit = 1;
+  let settled = false;
+  let bumpRest = 0;
 
   const blocked = dt => {
     const away = shore.at(boat.x, boat.z) - HULL_GAP;
-    let nx = 0,
-      nz = 0,
-      deep = 0,
-      ashore = true;
+    let nx = 0;
+    let nz = 0;
+    let deep = 0;
+    let ashore = true;
     if (away < 0) {
       nx = shore.at(boat.x + 1, boat.z) - shore.at(boat.x - 1, boat.z);
       nz = shore.at(boat.x, boat.z + 1) - shore.at(boat.x, boat.z - 1);
       deep = -away;
     }
     for (const { ax, az, bx, bz, radius } of obstacles) {
-      const dx = bx - ax,
-        dz = bz - az,
-        t = clamp(
-          ((boat.x - ax) * dx + (boat.z - az) * dz) / Math.max(0.01, dx * dx + dz * dz),
-          0,
-          1,
-        ),
-        ox = boat.x - ax - dx * t,
-        oz = boat.z - az - dz * t,
-        gap = radius + 0.9 - Math.hypot(ox, oz);
+      const dx = bx - ax;
+      const dz = bz - az;
+      const t = clamp(
+        ((boat.x - ax) * dx + (boat.z - az) * dz) / Math.max(0.01, dx * dx + dz * dz),
+        0,
+        1,
+      );
+      const ox = boat.x - ax - dx * t;
+      const oz = boat.z - az - dz * t;
+      const gap = radius + 0.9 - Math.hypot(ox, oz);
       if (gap > deep) {
         nx = ox;
         nz = oz;
@@ -82,9 +82,9 @@ export const createMotion = ({ shore, onBump }) => {
     nz /= size;
     boat.x += nx * deep;
     boat.z += nz * deep;
-    const fx = -Math.sin(boat.heading),
-      fz = -Math.cos(boat.heading),
-      into = -(fx * nx + fz * nz) * boat.speed;
+    const fx = -Math.sin(boat.heading);
+    const fz = -Math.cos(boat.heading);
+    const into = -(fx * nx + fz * nz) * boat.speed;
     if (into > 0) {
       boat.speed *= 1 - 0.8 * clamp(into / Math.max(1, Math.abs(boat.speed)), 0, 1);
       const side = Math.sign(fx * nz - fz * nx) || 1;
@@ -98,18 +98,18 @@ export const createMotion = ({ shore, onBump }) => {
   };
 
   const float = (time, dt) => {
-    const fx = -Math.sin(boat.heading),
-      fz = -Math.cos(boat.heading),
-      level = (along, across) =>
-        heightAt(boat.x + fx * along - fz * across, boat.z + fz * along + fx * across, time),
-      bow = level(1.4, 0),
-      stern = level(-1.4, 0),
-      port = level(0, -0.7),
-      starboard = level(0, 0.7),
-      slope = (bow - stern) / 2.8,
-      soft = hull.calm * (quiet ? 0.45 : 1),
-      follow = settled ? ease(dt, 0.07) : 1,
-      y = (bow + stern + port + starboard) / 4 - 0.02;
+    const fx = -Math.sin(boat.heading);
+    const fz = -Math.cos(boat.heading);
+    const level = (along, across) =>
+      heightAt(boat.x + fx * along - fz * across, boat.z + fz * along + fx * across, time);
+    const bow = level(1.4, 0);
+    const stern = level(-1.4, 0);
+    const port = level(0, -0.7);
+    const starboard = level(0, 0.7);
+    const slope = (bow - stern) / 2.8;
+    const soft = hull.calm * (quiet ? 0.45 : 1);
+    const follow = settled ? ease(dt, 0.07) : 1;
+    const y = (bow + stern + port + starboard) / 4 - 0.02;
     boat.y += (y - boat.y) * (settled ? ease(dt, 0.05) : 1);
     boat.pitch += (Math.atan(slope) * 0.85 * soft + 0.055 * boat.pace - boat.pitch) * follow;
     boat.lean +=
@@ -153,10 +153,10 @@ export const createMotion = ({ shore, onBump }) => {
     },
     update(dt, time, { throttle = 0, wheel = 0, aim = null }) {
       bumpRest -= dt;
-      const share = clamp(Math.abs(boat.speed) / CRUISE, 0, 1),
-        steer = aim === null ? wheel : clamp(-angleTo(boat.heading, aim) * 2.3, -1, 1),
-        push = throttle === 0 && Math.abs(steer) > 0.2 ? 0.16 : throttle,
-        wanted = topSpeed() * push;
+      const share = clamp(Math.abs(boat.speed) / CRUISE, 0, 1);
+      const steer = aim === null ? wheel : clamp(-angleTo(boat.heading, aim) * 2.3, -1, 1);
+      const push = throttle === 0 && Math.abs(steer) > 0.2 ? 0.16 : throttle;
+      const wanted = topSpeed() * push;
       boat.turning +=
         (-steer * turnRate(share) * hull.turn * (boat.speed < -0.2 ? -1 : 1) - boat.turning) *
         ease(dt, 0.15);
@@ -166,14 +166,14 @@ export const createMotion = ({ shore, onBump }) => {
       boat.slip +=
         (clamp(boat.turning * boat.speed * 0.16, -2.6, 2.6) - boat.slip) * ease(dt, 0.28);
 
-      const fx = -Math.sin(boat.heading),
-        fz = -Math.cos(boat.heading);
+      const fx = -Math.sin(boat.heading);
+      const fz = -Math.cos(boat.heading);
       boat.x += (fx * boat.speed - fz * boat.slip) * dt;
       boat.z += (fz * boat.speed + fx * boat.slip) * dt;
       blocked(dt);
 
-      const slope = float(time, dt),
-        fall = clamp(-slope * 3.2, 0, 1) * clamp(boat.speed / CRUISE, 0, 1);
+      const slope = float(time, dt);
+      const fall = clamp(-slope * 3.2, 0, 1) * clamp(boat.speed / CRUISE, 0, 1);
       if (boat.speed > 2) boat.speed += fall * 3.1 * dt * limit;
       boat.surf += (fall - boat.surf) * ease(dt, 0.35);
       boat.pace = clamp(Math.abs(boat.speed) / CRUISE, 0, 1.15);

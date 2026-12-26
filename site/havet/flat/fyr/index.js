@@ -3,10 +3,10 @@ import { createLight } from './light.js';
 
 export const play = (stage, end) => {
   const { dom, lines, particles, camera, view } = stage;
-  let part = null,
-    phase = 'op',
-    veil = 0,
-    clock = 0;
+  let part = null;
+  let phase = 'op';
+  let veil = 0;
+  let clock = 0;
 
   const finish = seconds =>
     end({ done: true, ms: Math.round(clock * 1000), perfect: seconds < 28, cheese: 0 });

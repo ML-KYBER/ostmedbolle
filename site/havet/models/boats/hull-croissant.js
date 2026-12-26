@@ -21,27 +21,27 @@ const folded = {
 const crust = tiers([0.3, 0.7], ['#f0b765', '#dc8f3f', '#b9692b']);
 
 const hornRing = (path, step, steps) => {
-  const span = path.length - 1,
-    read = (at, column) => {
-      const i = Math.min(span - 1, Math.floor(at)),
-        share = at - i,
-        [a, b, c, d] = [i - 1, i, i + 1, i + 2].map(
-          k => path[Math.min(span, Math.max(0, k))][column] ?? 0,
-        );
-      return (
-        b +
-        0.5 * share * (c - a + share * (2 * a - 5 * b + 4 * c - d + share * (3 * (b - c) + d - a)))
-      );
-    },
-    at = (step / steps) * span,
-    [y, z, size, x] = [0, 1, 2, 3].map(column => read(at, column)),
-    dy = read(Math.min(span, at + 0.01), 0) - read(Math.max(0, at - 0.01), 0),
-    dz = read(Math.min(span, at + 0.01), 1) - read(Math.max(0, at - 0.01), 1),
-    length = Math.hypot(dy, dz),
-    radius = size * (1.1 - 0.2 * ((step % 4) / 3));
+  const span = path.length - 1;
+  const read = (at, column) => {
+    const i = Math.min(span - 1, Math.floor(at));
+    const share = at - i;
+    const [a, b, c, d] = [i - 1, i, i + 1, i + 2].map(
+      k => path[Math.min(span, Math.max(0, k))][column] ?? 0,
+    );
+    return (
+      b +
+      0.5 * share * (c - a + share * (2 * a - 5 * b + 4 * c - d + share * (3 * (b - c) + d - a)))
+    );
+  };
+  const at = (step / steps) * span;
+  const [y, z, size, x] = [0, 1, 2, 3].map(column => read(at, column));
+  const dy = read(Math.min(span, at + 0.01), 0) - read(Math.max(0, at - 0.01), 0);
+  const dz = read(Math.min(span, at + 0.01), 1) - read(Math.max(0, at - 0.01), 1);
+  const length = Math.hypot(dy, dz);
+  const radius = size * (1.1 - 0.2 * ((step % 4) / 3));
   return Array.from({ length: 10 }, (_, i) => {
-    const angle = (i / 10) * Math.PI * 2,
-      up = Math.sin(angle) * radius;
+    const angle = (i / 10) * Math.PI * 2;
+    const up = Math.sin(angle) * radius;
     return [x + Math.cos(angle) * radius, y + (up * dz) / length, z - (up * dy) / length];
   });
 };
@@ -52,8 +52,8 @@ const tipTone = rings => {
     ring.reduce((sum, p) => sum + p[2], 0) / ring.length,
   ]);
   return (x, y, z) => {
-    let best = 0,
-      near = 9;
+    let best = 0;
+    let near = 9;
     middles.slice(1).forEach(([middleY, middleZ], i) => {
       const away = Math.hypot((middles[i][0] + middleY) / 2 - y, (middles[i][1] + middleZ) / 2 - z);
       if (away < near) [near, best] = [away, i];
@@ -63,8 +63,8 @@ const tipTone = rings => {
 };
 
 const horn = (model, path) => {
-  const steps = 14,
-    rings = Array.from({ length: steps + 1 }, (_, i) => hornRing(path, i, steps));
+  const steps = 14;
+  const rings = Array.from({ length: steps + 1 }, (_, i) => hornRing(path, i, steps));
   model.add(loft(rings, { caps: true }), tipTone(rings), { line: 2.2 });
 };
 

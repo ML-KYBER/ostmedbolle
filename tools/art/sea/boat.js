@@ -1,4 +1,5 @@
 import * as H from './hand.js';
+
 const { C, INK, seeded, box, shape, soft, line, dot, ring } = H;
 const { faint, oblong, rod } = H;
 
@@ -47,10 +48,10 @@ const rugbroed = () => {
   const r = seeded(6607);
   const body = 'M20,206Q22,284 44,290Q160,298 262,290Q302,284 322,192Q176,232 20,206Z';
   const grains = Array.from({ length: 40 }, (_, i) => {
-    const x = 34 + ((i * 53.7) % 262),
-      low = 286 - Math.max(0, x - 240) * 0.75,
-      top = 232 - Math.max(0, x - 210) * 0.2,
-      y = top + ((i * 29.3) % 100) * 0.01 * (low - top - 6);
+    const x = 34 + ((i * 53.7) % 262);
+    const low = 286 - Math.max(0, x - 240) * 0.75;
+    const top = 232 - Math.max(0, x - 210) * 0.2;
+    const y = top + ((i * 29.3) % 100) * 0.01 * (low - top - 6);
     return oblong(x, y, 3.1, 1.7, (i * 47) % 180, [C.crumb, C.ryeDark, C.ryeLight][i % 3]);
   }).join('');
   const house =
@@ -145,10 +146,12 @@ const mast = () =>
   dot(176, 12, 5.4, C.cheese, { stroke: INK, 'stroke-width': '2.6' });
 
 const PENNANT = 'M180,16Q200,10 214,20T246,26L234,35L247,46Q228,42 212,42T180,44Z';
+
 const redPennant = () =>
   shape(PENNANT, C.red, 2.8) +
   line('M188,22Q200,18 210,25', 2.4, '#F08A6E') +
   line('M180,14V47', 3.4);
+
 const stripedPennant = () =>
   soft(PENNANT, C.cream) +
   soft(

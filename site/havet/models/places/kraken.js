@@ -3,9 +3,9 @@ import { buildArm } from './kraken-arm.js';
 import { buildHead } from './kraken-head.js';
 
 export const buildKraken = () => {
-  const group = new THREE.Group(),
-    head = buildHead(),
-    arms = Array.from({ length: 6 }, (_, i) => buildArm(i));
+  const group = new THREE.Group();
+  const head = buildHead();
+  const arms = Array.from({ length: 6 }, (_, i) => buildArm(i));
   group.add(head.group, ...arms.map(arm => arm.group));
   return {
     group,

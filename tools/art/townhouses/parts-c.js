@@ -27,8 +27,8 @@ export default kit => {
   const bit = (d, fill, width) => `<path d="${d}" fill="${fill}" stroke-width="${width}"/>`;
 
   const vault = (x1, x2, spring, rise, random, count = 16, amount = 1.2) => {
-    const mid = (x1 + x2) / 2,
-      half = (x2 - x1) / 2;
+    const mid = (x1 + x2) / 2;
+    const half = (x2 - x1) / 2;
     return wobble(
       Array.from({ length: count + 1 }, (_, i) => {
         const t = Math.PI - (Math.PI * i) / count;
@@ -69,11 +69,11 @@ export default kit => {
 
   const note = (x, y, s, colour, pair = false, edge = 0) => {
     const head = (hx, hy) =>
-        `M${num(hx - s * 0.36)},${num(hy)}a${num(s * 0.36)},${num(s * 0.28)} -20 1 0 ${num(s * 0.72)},0a${num(s * 0.36)},${num(s * 0.28)} -20 1 0 ${num(-s * 0.72)},0Z`,
-      heads = pair ? head(x - s * 0.5, y) + head(x + s * 0.55, y - s * 0.2) : head(x, y),
-      stems = pair
-        ? `M${num(x - s * 0.16)},${num(y)}V${num(y - s * 1.25)}L${num(x + s * 0.89)},${num(y - s * 1.5)}V${num(y - s * 0.2)}M${num(x - s * 0.16)},${num(y - s * 0.95)}L${num(x + s * 0.89)},${num(y - s * 1.2)}`
-        : `M${num(x + s * 0.34)},${num(y)}V${num(y - s * 1.4)}Q${num(x + s * 0.9)},${num(y - s * 1.2)} ${num(x + s * 0.86)},${num(y - s * 0.62)}`;
+      `M${num(hx - s * 0.36)},${num(hy)}a${num(s * 0.36)},${num(s * 0.28)} -20 1 0 ${num(s * 0.72)},0a${num(s * 0.36)},${num(s * 0.28)} -20 1 0 ${num(-s * 0.72)},0Z`;
+    const heads = pair ? head(x - s * 0.5, y) + head(x + s * 0.55, y - s * 0.2) : head(x, y);
+    const stems = pair
+      ? `M${num(x - s * 0.16)},${num(y)}V${num(y - s * 1.25)}L${num(x + s * 0.89)},${num(y - s * 1.5)}V${num(y - s * 0.2)}M${num(x - s * 0.16)},${num(y - s * 0.95)}L${num(x + s * 0.89)},${num(y - s * 1.2)}`
+      : `M${num(x + s * 0.34)},${num(y)}V${num(y - s * 1.4)}Q${num(x + s * 0.9)},${num(y - s * 1.2)} ${num(x + s * 0.86)},${num(y - s * 0.62)}`;
     return (
       (edge ? line(heads + stems, num(s * 0.2 + edge * 2)) : '') +
       soft(heads, colour) +
@@ -118,8 +118,8 @@ export default kit => {
     );
 
   const die = (x, y, size, turn) => {
-    const h = size / 2,
-      k = h * 0.52;
+    const h = size / 2;
+    const k = h * 0.52;
     return inked(
       bit(rect(x - h, y - h, x + h, y + h), CHEESE, 2.8) +
         bit(

@@ -1,3 +1,4 @@
+import { joinWithAnd, longDate, oneDecimal, withComma } from '../../../assets/js/core/text.js';
 import { steder, stationer } from './place-data.js';
 import { highlightPlace } from '../map/map.js';
 import {
@@ -30,13 +31,10 @@ import {
   createIcon,
   directionsUrl,
   flashCopied,
-  formatDate,
   formatDistance,
   formatPrice,
-  formatScore,
   formatVoteCount,
   fullSetScoreParts,
-  joinWithAnd,
   monthName,
   narrowScreen,
   reducedMotion,
@@ -109,13 +107,13 @@ const showPriceCheck = check => {
   );
 };
 
-const visitDate = date => formatDate(date).replace(/ /g, '\u00a0');
+const visitDate = date => longDate(date).replace(/ /g, '\u00a0');
 
 const visitScore = visit => {
   const row = createElement('div', 'score');
   const label = createElement('span');
   label.append(createElement('strong', null, 'BMO-score'), createElement('small', null, 'ud af 6'));
-  row.append(createElement('b', null, visit.bmo != null ? formatScore(visit.bmo) : '?'), label);
+  row.append(createElement('b', null, visit.bmo != null ? oneDecimal(visit.bmo) : '?'), label);
   if (visit.kit != null) {
     const fullSet = createElement('span', 'kit');
     fullSet.append(...fullSetScoreParts(visit.kit));
@@ -132,7 +130,7 @@ const visitGrades = visit => {
     const value = createElement('dd');
     value.append(
       scoreDots(visit[category]),
-      createElement('span', 'v', String(visit[category]).replace('.', ',')),
+      createElement('span', 'v', withComma(visit[category])),
     );
     row.append(createElement('dt', null, name), value);
     grades.append(row);
@@ -170,9 +168,9 @@ const visitSection = (visit, latest, check) => {
 };
 
 const sharePlace = async (place, button) => {
-  const score = place.besog?.[0].bmo,
-    url = `${location.origin}/kort/#${place.slug}`;
-  const text = `${place.navn}, ${place.by}: ${score != null ? `BMO-score ${formatScore(score)} på Bollekortet` : 'på Bollekortet'}`;
+  const score = place.besog?.[0].bmo;
+  const url = `${location.origin}/kort/#${place.slug}`;
+  const text = `${place.navn}, ${place.by}: ${score != null ? `BMO-score ${oneDecimal(score)} på Bollekortet` : 'på Bollekortet'}`;
   if (await shareOrCopy({ title: place.navn, text, url }, url)) flashCopied(button);
 };
 
@@ -208,7 +206,7 @@ const compactCard = (place, index, route, check) => {
   const score = createElement('b', 'kort-score');
   score.append(
     createElement('span', 'sr', 'BMO-score '),
-    latestVisit.bmo != null ? formatScore(latestVisit.bmo) : '?',
+    latestVisit.bmo != null ? oneDecimal(latestVisit.bmo) : '?',
   );
   const details = createElement('div');
   if (place.lukket) details.append(createElement('span', 'lukket-skilt', 'Lukket'));
@@ -284,8 +282,8 @@ const backButton = (previousView, index) => {
 };
 
 const buildSections = (place, index, previousView) => {
-  const { pris } = place.besog[0],
-    check = pris != null && areaOf(place) !== 'Udlandet' ? priceCheck(index, pris) : null;
+  const { pris } = place.besog[0];
+  const check = pris != null && areaOf(place) !== 'Udlandet' ? priceCheck(index, pris) : null;
   forgetSunLines();
   const sections = [
     fullHeader(place, createSunLine(place)),
@@ -303,8 +301,8 @@ const buildSections = (place, index, previousView) => {
 };
 
 export const openPlace = (index, flight = true, fromKeyboard = false) => {
-  const place = steder[index],
-    previousView = state.view;
+  const place = steder[index];
+  const previousView = state.view;
   if (previousView === 'liste') {
     state.listScrollTop = sheetContent.scrollTop;
     state.cameFromList = true;

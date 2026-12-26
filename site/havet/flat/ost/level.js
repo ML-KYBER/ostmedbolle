@@ -69,12 +69,12 @@ const BODY = 32;
 const circles = Object.values(HOLES).map(([x, y, r]) => ({ x0: x, y0: y, x1: x, y1: y, r }));
 
 const bend = ([ax, ay], [bx, by], off, pieces = 16) => {
-  const long = Math.hypot(bx - ax, by - ay),
-    mx = (ax + bx) / 2 - ((by - ay) / long) * off * 2,
-    my = (ay + by) / 2 + ((bx - ax) / long) * off * 2;
+  const long = Math.hypot(bx - ax, by - ay);
+  const mx = (ax + bx) / 2 - ((by - ay) / long) * off * 2;
+  const my = (ay + by) / 2 + ((bx - ax) / long) * off * 2;
   return Array.from({ length: pieces + 1 }, (_, index) => {
-    const t = index / pieces,
-      s = 1 - t;
+    const t = index / pieces;
+    const s = 1 - t;
     return [s * s * ax + 2 * s * t * mx + t * t * bx, s * s * ay + 2 * s * t * my + t * t * by];
   });
 };
@@ -96,13 +96,13 @@ const OUTSIDE = { x0: -300, y0: 1788, x1: DOOR[0], y1: 1782, r: BODY + 8 };
 const WALK = [...CAVE, OUTSIDE];
 
 const depth = ({ x0, y0, x1, y1, r }, x, y) => {
-  const dx = x1 - x0,
-    dy = y1 - y0,
-    long = dx * dx + dy * dy,
-    t = long ? Math.min(1, Math.max(0, ((x - x0) * dx + (y - y0) * dy) / long)) : 0,
-    cx = x0 + dx * t,
-    cy = y0 + dy * t,
-    away = Math.hypot(x - cx, y - cy);
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const long = dx * dx + dy * dy;
+  const t = long ? Math.min(1, Math.max(0, ((x - x0) * dx + (y - y0) * dy) / long)) : 0;
+  const cx = x0 + dx * t;
+  const cy = y0 + dy * t;
+  const away = Math.hypot(x - cx, y - cy);
   return { room: r - away, cx, cy, away, r };
 };
 
@@ -139,28 +139,28 @@ export const solidPath = shapes => {
 };
 
 const rim = ({ x0, y0, x1, y1, r }) => {
-  const points = [],
-    a = Math.atan2(y1 - y0, x1 - x0),
-    round = (cx, cy, from, to) => {
-      const count = Math.ceil((Math.abs(to - from) * r) / 9);
-      for (let i = 0; i <= count; i++) {
-        const angle = from + ((to - from) * i) / count;
-        points.push([cx + Math.cos(angle) * r, cy + Math.sin(angle) * r]);
-      }
-    };
+  const points = [];
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  const round = (cx, cy, from, to) => {
+    const count = Math.ceil((Math.abs(to - from) * r) / 9);
+    for (let i = 0; i <= count; i++) {
+      const angle = from + ((to - from) * i) / count;
+      points.push([cx + Math.cos(angle) * r, cy + Math.sin(angle) * r]);
+    }
+  };
   if (x0 === x1 && y0 === y1) round(x0, y0, 0, Math.PI * 2);
   else {
-    const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 9),
-      side = (sign, back) => {
-        for (let i = 1; i < steps; i++) {
-          const t = back ? 1 - i / steps : i / steps,
-            angle = a + (sign * Math.PI) / 2;
-          points.push([
-            x0 + (x1 - x0) * t + Math.cos(angle) * r,
-            y0 + (y1 - y0) * t + Math.sin(angle) * r,
-          ]);
-        }
-      };
+    const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 9);
+    const side = (sign, back) => {
+      for (let i = 1; i < steps; i++) {
+        const t = back ? 1 - i / steps : i / steps;
+        const angle = a + (sign * Math.PI) / 2;
+        points.push([
+          x0 + (x1 - x0) * t + Math.cos(angle) * r,
+          y0 + (y1 - y0) * t + Math.sin(angle) * r,
+        ]);
+      }
+    };
     side(-1, false);
     round(x1, y1, a - Math.PI / 2, a + Math.PI / 2);
     side(1, true);
@@ -211,17 +211,17 @@ export const wayFrom = (x, y) => {
     points.forEach(([px, py], index) => {
       const away = Math.hypot(px - x, py - y);
       if (best && away >= best.away) return;
-      const forward = toHeart[to] < toHeart[from],
-        rest = forward ? points.slice(index) : points.slice(0, index + 1).reverse(),
-        next = rest[4] ?? rest.at(-1) ?? (forward ? HOLES[to] : HOLES[from]),
-        goal = forward ? to : from;
+      const forward = toHeart[to] < toHeart[from];
+      const rest = forward ? points.slice(index) : points.slice(0, index + 1).reverse();
+      const next = rest[4] ?? rest.at(-1) ?? (forward ? HOLES[to] : HOLES[from]);
+      const goal = forward ? to : from;
       best = { away, left: lengthOf(rest) + toHeart[goal], next, goal, rest: rest.length };
     });
   if (best.rest < 5 && best.goal !== 'H') {
-    const lines = LINES.filter(({ from, to }) => from === best.goal || to === best.goal),
-      other = ({ from, to }) => (from === best.goal ? to : from),
-      line = lines.sort((a, b) => toHeart[other(a)] - toHeart[other(b)])[0],
-      points = line.from === best.goal ? line.points : [...line.points].reverse();
+    const lines = LINES.filter(({ from, to }) => from === best.goal || to === best.goal);
+    const other = ({ from, to }) => (from === best.goal ? to : from);
+    const line = lines.sort((a, b) => toHeart[other(a)] - toHeart[other(b)])[0];
+    const points = line.from === best.goal ? line.points : [...line.points].reverse();
     best.next = points[5];
   }
   return best;
@@ -232,9 +232,9 @@ const POINTS = LINES.flatMap(({ points }) => points);
 export const openingNear = (x, y, sx, sy) => {
   let best = null;
   for (const [px, py] of POINTS) {
-    const dx = px - x,
-      dy = py - y,
-      away = Math.hypot(dx, dy);
+    const dx = px - x;
+    const dy = py - y;
+    const away = Math.hypot(dx, dy);
     if (away < 12 || away > 135) continue;
     const along = (dx * sx + dy * sy) / away;
     if (along < 0.3) continue;

@@ -1,11 +1,11 @@
+import { oneDecimal } from '../../assets/js/core/text.js';
+
 export const SCORE_LABELS = [
   ['Bolle', 'bolle'],
   ['Smør', 'smor'],
   ['Ost', 'ost'],
   ['I alt', 'total'],
 ];
-
-export const formatScore = value => value.toFixed(1).replace('.', ',');
 
 const latestFullVisit = place =>
   place.besog.find(visit =>
@@ -31,5 +31,5 @@ export const closestPlaces = (mine, places, count = 3) =>
     .slice(0, count);
 
 export const shareText = (scores, url) =>
-  `Min bolle fik ${formatScore(scores.total)} i Bollesimulatoren: bolle ${formatScore(scores.bolle)}, ` +
-  `smør ${formatScore(scores.smor)}, ost ${formatScore(scores.ost)}. Bag din egen: ${url}`;
+  `Min bolle fik ${oneDecimal(scores.total)} i Bollesimulatoren: bolle ${oneDecimal(scores.bolle)}, ` +
+  `smør ${oneDecimal(scores.smor)}, ost ${oneDecimal(scores.ost)}. Bag din egen: ${url}`;

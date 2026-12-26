@@ -1,4 +1,4 @@
-import { smooth } from '../town.js';
+import { smooth } from '../../core/easing.js';
 import { IN, LAND, OUT, SOFT, fade, loop, move, pose } from './kit.js';
 
 const MEDAL = [125, 480];

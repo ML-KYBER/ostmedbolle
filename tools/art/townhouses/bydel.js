@@ -102,8 +102,8 @@ const draw = (kit, r, top) => {
 
   const banners = posts
     .map((x, i) => {
-      const y1 = eave + 30,
-        y2 = top - 16;
+      const y1 = eave + 30;
+      const y2 = top - 16;
       return (
         line(`M${x - 23},${num(y1)}H${x + 23}`, 3.6) +
         dot(x - 23, y1, 3.2, INK) +
@@ -136,11 +136,11 @@ const draw = (kit, r, top) => {
     .join('');
 
   const turret = side => {
-    const cx = side < 0 ? 5 : 315,
-      foot = top + 10,
-      head = eave - 30,
-      step = (k, y) =>
-        shape(box(cx - 27 + 9 * k, y, cx + 27 - 9 * k, y + 15, r, 16, 0.7), stoneFill, 3);
+    const cx = side < 0 ? 5 : 315;
+    const foot = top + 10;
+    const head = eave - 30;
+    const step = (k, y) =>
+      shape(box(cx - 27 + 9 * k, y, cx + 27 - 9 * k, y + 15, r, 16, 0.7), stoneFill, 3);
     return (
       ring(cx, top + 59, 5.5, stoneFill, 2.8) +
       step(2, top + 38) +
@@ -215,8 +215,8 @@ const draw = (kit, r, top) => {
   })();
 
   const target = (() => {
-    const cx = 346,
-      cy = ground - 40;
+    const cx = 346;
+    const cy = ground - 40;
     return (
       line(
         `M${cx - 8},${num(cy + 12)}L${cx - 15},${num(ground - 1)}M${cx + 8},${num(cy + 12)}L${cx + 15},${num(ground - 1)}`,

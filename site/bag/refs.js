@@ -1,4 +1,4 @@
-import { byId } from './dom.js';
+import { byId } from '../assets/js/core/elements.js';
 
 export const findRefs = () => ({
   root: byId('spil'),

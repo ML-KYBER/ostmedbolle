@@ -1,4 +1,6 @@
-import { byId, fill, reducedMotion } from './dom.js';
+import { easeOut } from '../assets/js/core/easing.js';
+import { byId } from '../assets/js/core/elements.js';
+import { fill, reducedMotion } from './dom.js';
 import { kr, kroner } from './format.js';
 
 const countUp = (target, value) => {
@@ -9,7 +11,7 @@ const countUp = (target, value) => {
   const start = performance.now();
   const frame = now => {
     const f = Math.min(1, (now - start) / 1100);
-    target.textContent = f < 1 ? `${Math.round(value * (1 - (1 - f) ** 3))}\u00a0kr.` : kr(value);
+    target.textContent = f < 1 ? `${Math.round(value * easeOut(f))}\u00a0kr.` : kr(value);
     if (f < 1) requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

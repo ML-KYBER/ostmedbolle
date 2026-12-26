@@ -1,5 +1,5 @@
-import { make, makeSvg } from '../assets/js/core/elements.js';
-import { byId, fill } from './dom.js';
+import { byId, make, makeSvg } from '../assets/js/core/elements.js';
+import { fill } from './dom.js';
 
 const tip = byId('tip');
 let pinned = null;

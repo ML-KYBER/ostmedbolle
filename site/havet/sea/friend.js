@@ -5,11 +5,11 @@ import { createBeast } from './beast.js';
 import { createCarry } from './carry.js';
 
 export const createFriend = voyage => {
-  const { ocean, at, places, radio } = voyage,
-    home = places.get('storm'),
-    carry = createCarry(voyage);
-  let beast = null,
-    visiting = false;
+  const { ocean, at, places, radio } = voyage;
+  const home = places.get('storm');
+  const carry = createCarry(voyage);
+  let beast = null;
+  let visiting = false;
 
   const wave = away => {
     if (away < 120) voyage.beast();

@@ -29,13 +29,13 @@ const note = id => {
 };
 
 export function openBoard({ day = dayKey(), sixes, freight, bottles, onBook, onChart } = {}) {
-  const earned = sixes ?? mySixes(),
-    destination =
-      typeof freight === 'string'
-        ? placeOf(freight)
-        : (freight?.x !== undefined && freight) || freightFor(day),
-    taken = Array.isArray(bottles) ? bottles.length : (bottles ?? bottlesTaken(day).length),
-    step = freightStep(day);
+  const earned = sixes ?? mySixes();
+  const destination =
+    typeof freight === 'string'
+      ? placeOf(freight)
+      : (freight?.x !== undefined && freight) || freightFor(day);
+  const taken = Array.isArray(bottles) ? bottles.length : (bottles ?? bottlesTaken(day).length);
+  const step = freightStep(day);
 
   return openCard({
     title: BOARD.title,

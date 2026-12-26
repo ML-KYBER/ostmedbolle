@@ -4,16 +4,16 @@ const NEARER = 30;
 
 export const createGuide = ({ easy, particles, dom, lines }, hero) => {
   const soon = 12 - Math.min(3, easy) * 3;
-  let best = Infinity,
-    lost = 0,
-    calls = 0,
-    crumb = 0;
+  let best = Infinity;
+  let lost = 0;
+  let calls = 0;
+  let crumb = 0;
 
   const dropCrumb = ([nextX, nextY]) => {
-    const dx = nextX - hero.x,
-      dy = nextY - hero.y,
-      far = Math.max(1, Math.hypot(dx, dy)),
-      aside = (Math.random() - 0.5) * 80;
+    const dx = nextX - hero.x;
+    const dy = nextY - hero.y;
+    const far = Math.max(1, Math.hypot(dx, dy));
+    const aside = (Math.random() - 0.5) * 80;
     particles.add({
       kind: 'crumb',
       x: hero.x - (dy / far) * aside,

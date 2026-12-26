@@ -7,15 +7,15 @@ import { START, createWardrobe } from './wardrobe.js';
 const FULL_SAIL = 6;
 
 const createParts = () => {
-  const group = new THREE.Group(),
-    rig = new THREE.Group(),
-    rudder = new THREE.Group(),
-    vane = new THREE.Group(),
-    [seat, bow, stern] = Array.from({ length: 3 }, () => new THREE.Object3D()),
-    lantern = createLantern(),
-    starlight = glow(2.6, '#8fa4ff', 0.5),
-    knife = buildKnife(),
-    sixes = buildSixes();
+  const group = new THREE.Group();
+  const rig = new THREE.Group();
+  const rudder = new THREE.Group();
+  const vane = new THREE.Group();
+  const [seat, bow, stern] = Array.from({ length: 3 }, () => new THREE.Object3D());
+  const lantern = createLantern();
+  const starlight = glow(2.6, '#8fa4ff', 0.5);
+  const knife = buildKnife();
+  const sixes = buildSixes();
 
   seat.position.set(0, FLOOR, 0.78);
   vane.position.set(0, MAST.top - 0.28, MAST.z);
@@ -31,17 +31,17 @@ const createParts = () => {
 const createMotion = ({ rig, rudder, vane, lantern, sixes }, mounted) => {
   let fill = 0.4;
   return (time, dt, live) => {
-    const speed = live?.speed ?? 0,
-      lean = live?.lean ?? 0,
-      goal = live?.goal,
-      wind = Math.min(1, speed / FULL_SAIL + (live?.surf ?? 0) * 0.4);
+    const speed = live?.speed ?? 0;
+    const lean = live?.lean ?? 0;
+    const goal = live?.goal;
+    const wind = Math.min(1, speed / FULL_SAIL + (live?.surf ?? 0) * 0.4);
     fill += (wind - fill) * Math.min(1, dt * 2.4);
     mounted.sail.update(time, fill);
     mounted.pennant.update(time, fill);
     rig.rotation.y = 0.5 - 0.12 * fill + lean * 0.1 + Math.sin(time * 1.3) * 0.03;
     rudder.rotation.y += (lean * 0.7 - rudder.rotation.y) * Math.min(1, dt * 7);
-    const aim = Math.PI / 2 + (Number.isFinite(goal) ? goal : 2.5 + Math.sin(time * 0.7) * 0.2),
-      off = Math.atan2(Math.sin(aim - vane.rotation.y), Math.cos(aim - vane.rotation.y));
+    const aim = Math.PI / 2 + (Number.isFinite(goal) ? goal : 2.5 + Math.sin(time * 0.7) * 0.2);
+    const off = Math.atan2(Math.sin(aim - vane.rotation.y), Math.cos(aim - vane.rotation.y));
     vane.rotation.y += off * Math.min(1, dt * 5);
     lantern.update(time, lean, fill);
     for (let i = 0; i < sixes.length; i++) sixes[i].rotation.y = Math.sin(time * 1.7 + i) * 0.3;
@@ -49,9 +49,9 @@ const createMotion = ({ rig, rudder, vane, lantern, sixes }, mounted) => {
 };
 
 export const buildBoat = () => {
-  const parts = createParts(),
-    { group, rig, rudder, vane, seat, bow, stern, lantern, sixes } = parts,
-    { mounted, dress } = createWardrobe(parts);
+  const parts = createParts();
+  const { group, rig, rudder, vane, seat, bow, stern, lantern, sixes } = parts;
+  const { mounted, dress } = createWardrobe(parts);
 
   dress(START);
   vane.scale.setScalar(1.25);

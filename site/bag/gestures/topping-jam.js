@@ -1,6 +1,7 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { easeOut } from '../../assets/js/core/easing.js';
 import { JAM_COLOUR } from '../bun/colours.js';
-import { inQuad, outCubic } from './motion.js';
+import { inQuad } from './motion.js';
 import { dispose, onTop, solid } from './prop-parts.js';
 
 const SPOON_HEIGHT = 0.18;
@@ -22,7 +23,7 @@ export const createJam = ({ ctx, stage, motion, face, tools, commit }) => {
         const wide = size * (1.5 - 0.5 * part);
         blob.scale.set(wide, size * (0.5 + 0.5 * part), wide);
       },
-      { ease: outCubic },
+      { ease: easeOut },
     );
   };
 

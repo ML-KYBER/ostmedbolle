@@ -4,8 +4,8 @@ import { TAU, spar, within, pairs } from './shapes.js';
 const WOODS = ['#d9a066', '#e3b078', '#cf9459'];
 
 export const jetty = (model, { x = 0, from, to, y = 1.1, width = 2.4, posts = 3 }) => {
-  const count = Math.round((to - from) / 0.88),
-    step = (to - from) / count;
+  const count = Math.round((to - from) / 0.88);
+  const step = (to - from) / count;
   for (let i = 0; i < count; i++)
     model.add(box(width + 0.22 * Math.sin(i * 2.7), 0.16, step * 0.93), WOODS[(i * 2) % 3], {
       at: [x + 0.06 * Math.sin(i * 4), y - 0.08, from + step * (i + 0.5)],
@@ -18,8 +18,8 @@ export const jetty = (model, { x = 0, from, to, y = 1.1, width = 2.4, posts = 3 
       line: 0,
     });
     for (let i = 0; i < posts; i++) {
-      const z = to - 0.4 - (i * (to - from - 0.8)) / Math.max(1, posts - 1),
-        top = y + (i ? 0.25 : 0.85) + 0.1 * side;
+      const z = to - 0.4 - (i * (to - from - 0.8)) / Math.max(1, posts - 1);
+      const top = y + (i ? 0.25 : 0.85) + 0.1 * side;
       model.add(
         rod(0.17, 0.21, top + 1.6, 6),
         (px, py) => (py > (top + 1.6) / 2 - 0.16 ? '#c98f55' : '#a86a3c'),
@@ -74,12 +74,12 @@ export const sack = (model, place, tone = '#f3e6c8') => {
 };
 
 export const lifebuoy = (model, place) => {
-  const buoy = within(model, place),
-    points = Array.from({ length: 12 }, (_, i) => [
-      Math.cos((i / 12) * TAU) * 0.4,
-      Math.sin((i / 12) * TAU) * 0.4,
-      0,
-    ]);
+  const buoy = within(model, place);
+  const points = Array.from({ length: 12 }, (_, i) => [
+    Math.cos((i / 12) * TAU) * 0.4,
+    Math.sin((i / 12) * TAU) * 0.4,
+    0,
+  ]);
   buoy.add(
     tube(points, 0.14, 12, 5, true),
     (x, y) => (Math.abs(Math.sin(Math.atan2(y, x) * 2)) < 0.42 ? '#fff9ee' : '#ff632c'),
@@ -95,10 +95,10 @@ export const lantern = (model, place) => {
 };
 
 export const gull = (model, place, { body = '#fff9ee', wing = '#a9b2c4', tip = INK } = {}) => {
-  const seagull = within(model, place),
-    belly = lathe(pairs([0, -0.62, 0.26, -0.2, 0.28, 0.1, 0.2, 0.32, 0, 0.42]), 8).rotateX(
-      -Math.PI / 2 + 0.12,
-    );
+  const seagull = within(model, place);
+  const belly = lathe(pairs([0, -0.62, 0.26, -0.2, 0.28, 0.1, 0.2, 0.32, 0, 0.42]), 8).rotateX(
+    -Math.PI / 2 + 0.12,
+  );
   seagull.add(belly, body, { at: [0, 0.55, 0], line: 1.8 });
   seagull.add(rod(0.12, 0.17, 0.34, 7), body, { at: [0, 0.78, 0.3], turn: [0.35, 0, 0], line: 0 });
   seagull.add(ball(0.19, 7, 5), body, { at: [0, 1, 0.38], line: 1.8 });
@@ -121,8 +121,8 @@ export const gull = (model, place, { body = '#fff9ee', wing = '#a9b2c4', tip = I
 
 export const tuft = (model, at, size = 1, tone = '#5fa873') => {
   for (let i = 0; i < 3; i++) {
-    const angle = i * 2.2 + at[0],
-      out = 0.32 * size;
+    const angle = i * 2.2 + at[0];
+    const out = 0.32 * size;
     model.add(
       spar(
         at,
@@ -153,11 +153,11 @@ export const pane = (model, { at, width, height, turn = 0, lamp = false, frame =
 };
 
 export const arch = (width, height) => {
-  const half = width / 2,
-    points = [
-      [-half, 0],
-      [half, 0],
-    ];
+  const half = width / 2;
+  const points = [
+    [-half, 0],
+    [half, 0],
+  ];
   for (let i = 0; i <= 8; i++) {
     const angle = (i / 8) * Math.PI;
     points.push([Math.cos(angle) * half, height - half + Math.sin(angle) * half]);
@@ -179,8 +179,8 @@ export const gable = (
   model,
   { at, turn = 0, width, depth, wall, roof, walls, roofs, over = 0.35 },
 ) => {
-  const house = within(model, { at, turn: [0, turn, 0] }),
-    half = width / 2;
+  const house = within(model, { at, turn: [0, turn, 0] });
+  const half = width / 2;
   house.add(
     slab(
       shapeFrom([
@@ -195,9 +195,9 @@ export const gable = (
     walls,
     { line: 2 },
   );
-  const slope = Math.hypot(half, roof),
-    lean = Math.atan2(roof, half),
-    long = slope + over;
+  const slope = Math.hypot(half, roof);
+  const lean = Math.atan2(roof, half);
+  const long = slope + over;
   for (const side of [-1, 1])
     house.add(box(long, 0.22, depth + over * 2), roofs, {
       at: [

@@ -126,8 +126,8 @@ const treasures = model => {
       line: 1.6,
     });
   const star = Array.from({ length: 10 }, (_, i) => {
-    const angle = (i / 10) * TAU,
-      far = i % 2 ? 0.24 : 0.62;
+    const angle = (i / 10) * TAU;
+    const far = i % 2 ? 0.24 : 0.62;
     return [Math.cos(angle) * far, Math.sin(angle) * far];
   });
   model.add(slab(shapeFrom(star), 0.14).rotateX(-Math.PI / 2), '#ff8a5c', {
@@ -144,8 +144,8 @@ const treasures = model => {
 };
 
 export const buildSael = () => {
-  const model = createModel(),
-    group = new THREE.Group();
+  const model = createModel();
+  const group = new THREE.Group();
   model.add(
     land(pairs([12.6, 0.62, 13.8, 0.4, 15, 0, 16.2, -1.3]), reach, 44),
     byHeight(above([0.4, 0], ['#f3dfae', '#e6cd96', '#d8bf85'])),

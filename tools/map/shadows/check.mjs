@@ -36,8 +36,8 @@ const openPoints = heights => {
   return Object.entries(QUARTERS).flatMap(([quarter, [left, bottom]]) => {
     const points = [];
     while (points.length < POINTS) {
-      const x = left + random() * QUARTER_SIZE,
-        y = bottom + random() * QUARTER_SIZE;
+      const x = left + random() * QUARTER_SIZE;
+      const y = bottom + random() * QUARTER_SIZE;
       if (!heightAt(heights, x, y)) points.push({ quarter, x, y });
     }
     return points;
@@ -64,13 +64,13 @@ const edgesInMetres = tiles => {
 const sortIntoCells = edges => {
   const cells = new Map();
   for (let i = 0; i < edges.length; i += 6) {
-    const [ax, ay, , bx, by] = edges.subarray(i, i + 6),
-      steps = Math.ceil(Math.hypot(bx - ax, by - ay) / 3) + 1;
+    const [ax, ay, , bx, by] = edges.subarray(i, i + 6);
+    const steps = Math.ceil(Math.hypot(bx - ax, by - ay) / 3) + 1;
     let previous = -1;
     for (let step = 0; step <= steps; step++) {
-      const column = Math.floor((ax + ((bx - ax) * step) / steps - BOX.x) / CELL),
-        row = Math.floor((ay + ((by - ay) * step) / steps - BOX.y) / CELL),
-        cell = row * COLUMNS + column;
+      const column = Math.floor((ax + ((bx - ax) * step) / steps - BOX.x) / CELL);
+      const row = Math.floor((ay + ((by - ay) * step) / steps - BOX.y) / CELL);
+      const cell = row * COLUMNS + column;
       if (cell === previous) continue;
       previous = cell;
       if (!cells.has(cell)) cells.set(cell, []);
@@ -89,14 +89,14 @@ const isShadedByModel = (heights, { x, y }, east, north, rise) => {
 const isShadedByEdges = (edges, cells, { x, y }, east, north, rise) => {
   const seen = new Set();
   const isHit = i => {
-    const ax = edges[i] - x,
-      ay = edges[i + 1] - y,
-      ux = edges[i + 3] - edges[i],
-      uy = edges[i + 4] - edges[i + 1],
-      across = east * uy - north * ux;
+    const ax = edges[i] - x;
+    const ay = edges[i + 1] - y;
+    const ux = edges[i + 3] - edges[i];
+    const uy = edges[i + 4] - edges[i + 1];
+    const across = east * uy - north * ux;
     if (Math.abs(across) < 1e-9) return false;
-    const distance = (ax * uy - ay * ux) / across,
-      share = (ax * north - ay * east) / across;
+    const distance = (ax * uy - ay * ux) / across;
+    const share = (ax * north - ay * east) / across;
     return (
       distance > 0 &&
       share > -0.02 &&
@@ -105,8 +105,8 @@ const isShadedByEdges = (edges, cells, { x, y }, east, north, rise) => {
     );
   };
   for (let t = 0; t < TALLEST / rise; t += 4) {
-    const column = Math.floor((x + east * t - BOX.x) / CELL),
-      row = Math.floor((y + north * t - BOX.y) / CELL);
+    const column = Math.floor((x + east * t - BOX.x) / CELL);
+    const row = Math.floor((y + north * t - BOX.y) / CELL);
     for (let v = row - 1; v <= row + 1; v++)
       for (let u = column - 1; u <= column + 1; u++) {
         const cell = v * COLUMNS + u;
@@ -119,21 +119,21 @@ const isShadedByEdges = (edges, cells, { x, y }, east, north, rise) => {
 };
 
 export const checkTiles = (tiles, heights) => {
-  const points = openPoints(heights),
-    edges = edgesInMetres(tiles),
-    cells = sortIntoCells(edges),
-    wrongByQuarter = Object.fromEntries(Object.keys(QUARTERS).map(name => [name, 0]));
+  const points = openPoints(heights);
+  const edges = edgesInMetres(tiles);
+  const cells = sortIntoCells(edges);
+  const wrongByQuarter = Object.fromEntries(Object.keys(QUARTERS).map(name => [name, 0]));
   const percent = (wrong, total) => `${(100 - (100 * wrong) / total).toFixed(2)} %`;
   let wrongInAll = 0;
   for (const [name, altitude, azimuth] of SUNS) {
-    const east = Math.sin(azimuth * RADIANS),
-      north = Math.cos(azimuth * RADIANS),
-      rise = Math.tan(altitude * RADIANS);
-    let light = 0,
-      shade = 0;
+    const east = Math.sin(azimuth * RADIANS);
+    const north = Math.cos(azimuth * RADIANS);
+    const rise = Math.tan(altitude * RADIANS);
+    let light = 0;
+    let shade = 0;
     for (const point of points) {
-      const expected = isShadedByModel(heights, point, east, north, rise),
-        drawn = isShadedByEdges(edges, cells, point, east, north, rise);
+      const expected = isShadedByModel(heights, point, east, north, rise);
+      const drawn = isShadedByEdges(edges, cells, point, east, north, rise);
       if (expected === drawn) continue;
       wrongByQuarter[point.quarter]++;
       if (expected) light++;

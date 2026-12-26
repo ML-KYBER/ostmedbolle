@@ -6,8 +6,8 @@ export const createSurprises = ({ ocean, wildlife, drift, traffic, weather, stal
   const ahead = (away, spread = 0.5) => {
     const { x, z, heading } = ocean.at;
     for (let tries = 0; tries < 12; tries++) {
-      const turn = heading + (Math.random() - 0.5) * 2 * spread * (1 + tries * 0.12),
-        spot = { x: x - Math.sin(turn) * away, z: z - Math.cos(turn) * away };
+      const turn = heading + (Math.random() - 0.5) * 2 * spread * (1 + tries * 0.12);
+      const spot = { x: x - Math.sin(turn) * away, z: z - Math.cos(turn) * away };
       if (ocean.shore.at(spot.x, spot.z) > CLEAR && spot.z > -590 && spot.z < -36) return spot;
     }
     return null;

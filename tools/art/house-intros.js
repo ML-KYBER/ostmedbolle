@@ -36,6 +36,7 @@ const tree = svg => {
   if (open.length !== 1) throw new Error('unbalanced drawing');
   return top;
 };
+
 const slim = nodes =>
   nodes.map(([name, props, kids]) => {
     const kept = { ...props };
@@ -43,6 +44,7 @@ const slim = nodes =>
     delete kept['stroke-linejoin'];
     return kids ? [name, kept, slim(kids)] : [name, kept];
   });
+
 const key = name => (/^[a-z]\w*$/i.test(name) ? name : `'${name}'`);
 
 fs.mkdirSync(OUT, { recursive: true });

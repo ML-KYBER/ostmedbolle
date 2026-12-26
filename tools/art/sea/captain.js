@@ -1,13 +1,14 @@
 import * as H from './hand.js';
+
 const { C, INK, seeded, box, shape, soft, line, dot, ring, bun } = H;
 const { faint, oblong, closedEyes, shoes, turn, move } = H;
 
-const VIEW = '0 0 120 160',
-  AGED = [
-    ['#F0AE55', '#DF9A48'],
-    ['#FFE0A6', '#F2C583'],
-    ['#E0AA72', '#CF9660'],
-  ];
+const VIEW = '0 0 120 160';
+const AGED = [
+  ['#F0AE55', '#DF9A48'],
+  ['#FFE0A6', '#F2C583'],
+  ['#E0AA72', '#CF9660'],
+];
 
 const oldBun = (r, mood) =>
   AGED.reduce((art, [from, to]) => art.split(from).join(to), bun(r, 60, 118, 78, mood));
@@ -43,6 +44,7 @@ const cap = (r, tilt = -4) =>
 
 const BEARD =
   'M23,84Q31,90 38,87Q46,83 54,86Q60,89 66,86Q74,83 82,87Q89,90 97,84Q101,96 94,104Q95,113 85,114Q80,123 71,119Q63,128 55,121Q45,125 39,116Q29,117 27,107Q18,99 23,84Z';
+
 const beard = () =>
   move(0, 3, shape(BEARD, C.white, 3)) +
   soft(
@@ -91,6 +93,7 @@ const legs = r =>
     160,
     C.navy,
   );
+
 const sleeve = d => line(d, 9.4) + line(d, 5.4, C.navy);
 const cuff = (x, y) => dot(x, y, 5.4, '#CF9660', { stroke: INK, 'stroke-width': '2.2' });
 

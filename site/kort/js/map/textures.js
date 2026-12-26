@@ -6,15 +6,15 @@ const drawWrapped = (size, draw) => {
 };
 
 export const drawPaperTexture = night => {
-  const size = 256,
-    [canvas, ctx] = createCanvas(size, size),
-    random = lehmerRandom(7);
+  const size = 256;
+  const [canvas, ctx] = createCanvas(size, size);
+  const random = lehmerRandom(7);
   const ink = night ? '237,239,250' : '107,90,76';
   for (let i = 0; i < 7; i++) {
-    const x = random() * size,
-      y = random() * size,
-      radius = 30 + random() * 50,
-      alpha = (night ? 0.012 : 0.022) * (0.5 + random());
+    const x = random() * size;
+    const y = random() * size;
+    const radius = 30 + random() * 50;
+    const alpha = (night ? 0.012 : 0.022) * (0.5 + random());
     drawWrapped(size, (dx, dy) => {
       const gradient = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, radius);
       gradient.addColorStop(0, `rgba(${ink},${alpha})`);
@@ -24,24 +24,24 @@ export const drawPaperTexture = night => {
     });
   }
   for (let i = 0; i < 2600; i++) {
-    const x = random() * size,
-      y = random() * size,
-      w = 0.4 + random() * 0.8,
-      alpha = (night ? 0.025 : 0.04) + random() * (night ? 0.035 : 0.06);
+    const x = random() * size;
+    const y = random() * size;
+    const w = 0.4 + random() * 0.8;
+    const alpha = (night ? 0.025 : 0.04) + random() * (night ? 0.035 : 0.06);
     ctx.fillStyle = `rgba(${ink},${alpha})`;
     drawWrapped(size, (dx, dy) => ctx.fillRect(x + dx, y + dy, w, w));
   }
   ctx.lineCap = 'round';
   ctx.lineWidth = 0.45;
   for (let i = 0; i < 40; i++) {
-    const x = random() * size,
-      y = random() * size,
-      angle = random() * Math.PI,
-      length = 4 + random() * 9,
-      bend = (random() - 0.5) * 4,
-      alpha = (night ? 0.04 : 0.07) * (0.6 + random() * 0.8);
-    const endX = Math.cos(angle) * length,
-      endY = Math.sin(angle) * length;
+    const x = random() * size;
+    const y = random() * size;
+    const angle = random() * Math.PI;
+    const length = 4 + random() * 9;
+    const bend = (random() - 0.5) * 4;
+    const alpha = (night ? 0.04 : 0.07) * (0.6 + random() * 0.8);
+    const endX = Math.cos(angle) * length;
+    const endY = Math.sin(angle) * length;
     ctx.strokeStyle = `rgba(${ink},${alpha})`;
     drawWrapped(size, (dx, dy) => {
       ctx.beginPath();
@@ -59,17 +59,17 @@ export const drawPaperTexture = night => {
 };
 
 export const drawHatchTexture = night => {
-  const size = 48,
-    [canvas, ctx] = createCanvas(size, size),
-    random = lehmerRandom(11);
+  const size = 48;
+  const [canvas, ctx] = createCanvas(size, size);
+  const random = lehmerRandom(11);
   const ink = night ? '157,186,136' : '104,136,64';
   ctx.lineCap = 'round';
   for (let offset = 0; offset < size; offset += 6) {
     let start = random() * 4;
     while (start < size) {
-      const length = 7 + random() * 16,
-        end = Math.min(size, start + length),
-        alpha = (night ? 0.13 : 0.26) + random() * (night ? 0.1 : 0.14);
+      const length = 7 + random() * 16;
+      const end = Math.min(size, start + length);
+      const alpha = (night ? 0.13 : 0.26) + random() * (night ? 0.1 : 0.14);
       ctx.strokeStyle = `rgba(${ink},${alpha})`;
       ctx.lineWidth = 0.7 + random() * 0.35;
       drawWrapped(size, (dx, dy) => {

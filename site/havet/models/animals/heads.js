@@ -10,9 +10,9 @@ export const cone = (radius, length, sides = 7) => {
 
 export const birdEyes = (model, form, { z, angle, size, tone = INK, pupil = 0 }) => {
   for (const turn of [angle, Math.PI - angle]) {
-    const at = form.point(z, turn),
-      normal = form.normal(z, turn),
-      eye = ball(size, 6, 4);
+    const at = form.point(z, turn);
+    const normal = form.normal(z, turn);
+    const eye = ball(size, 6, 4);
     eye.scale(1, 1, 0.5);
     model.add(stick(eye, at, normal), tone, { line: 0 });
     if (pupil) {

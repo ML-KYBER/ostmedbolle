@@ -1,4 +1,5 @@
 import * as H from './kit.js';
+
 const { C, INK, CREAM, CHEESE, ORANGE, num, seeded, curve, drawn, box, shape, line, dot } = H;
 const { tint, word, bun, cheese, butter, cup } = H;
 
@@ -21,6 +22,7 @@ const arrow = () =>
 const big = (d, fill) => shape(d, fill, 3.6) + tint(d, '#FFFFFF', 0.12);
 const up = () => big('M50,18L82,54H64V82H36V54H18Z', GREEN);
 const down = () => big('M50,82L82,46H64V18H36V46H18Z', RED);
+
 const text =
   (value, color = CREAM) =>
   () =>
@@ -60,6 +62,7 @@ const bell = () => {
     line('M46,104H114', 2.6, INK, { opacity: '.35' })
   );
 };
+
 const ring1 = side => {
   const flip = x => (side < 0 ? 100 - x : x);
   return (

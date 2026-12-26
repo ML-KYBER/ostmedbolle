@@ -7,7 +7,9 @@ export const whenStill = act => () => {
   if (moving()) waiting.add(act);
   else act();
 };
+
 export const stillTown = () => new Promise(resolve => whenStill(resolve)());
+
 export const comeToRest = () => {
   const acts = [...waiting];
   waiting.clear();

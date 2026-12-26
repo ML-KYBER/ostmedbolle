@@ -1,4 +1,4 @@
-import { smooth } from '../town.js';
+import { smooth } from '../../core/easing.js';
 import { IN, LAND, OUT, SOFT, fade, loop, mix, move, pose } from './kit.js';
 
 const RECORD = [160, 116];

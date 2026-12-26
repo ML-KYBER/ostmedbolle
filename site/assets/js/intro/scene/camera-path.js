@@ -1,5 +1,7 @@
+import { clamp } from '../../core/numbers.js';
+import { smooth } from '../../core/easing.js';
 import * as THREE from '../../../three/three.module.min.js';
-import { CAMERA_DISTANCE, smooth } from './measures.js';
+import { CAMERA_DISTANCE } from './measures.js';
 
 export const createCameraPath = (camera, still) => {
   const calm = still ? 0.35 : 1;
@@ -10,7 +12,7 @@ export const createCameraPath = (camera, still) => {
     const reach = 0.265 * Math.min(1, camera.aspect) * calm;
     const azimuth = (Math.sin(t * 0.13) * 0.55 + Math.sin(t * 0.071 + 1.0) * 0.28) * reach;
     const elevation = Math.sin(t * 0.09 + 0.5) * 0.08 * calm;
-    const radius = CAMERA_DISTANCE + 4 * (1 - smooth(seconds / 5));
+    const radius = CAMERA_DISTANCE + 4 * (1 - smooth(clamp(seconds / 5)));
     camera.position.set(
       Math.sin(azimuth) * Math.cos(elevation) * radius,
       Math.sin(elevation) * radius,
@@ -37,7 +39,7 @@ export const createCameraPath = (camera, still) => {
       target.lerp(goal.copy(subject).multiplyScalar(0.2), Math.min(1, delta * 1.5));
       camera.lookAt(target);
       if (still) return;
-      camera.rotateX(-0.5 * (1 - smooth(seconds / 4.4)));
+      camera.rotateX(-0.5 * (1 - smooth(clamp(seconds / 4.4))));
       camera.rotateZ(Math.sin(t * 0.23) * 0.012);
     },
     reset: () => target.set(0, 0, 0),

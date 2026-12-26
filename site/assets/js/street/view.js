@@ -1,11 +1,9 @@
-import { clamp } from '../core/numbers.js';
+import { smoothstep } from '../core/easing.js';
 
 const SKYLINE = 0.28;
 const BACK_ROW = 0.6;
 const FRONT = 1.35;
 const STANDS_STILL = 170;
-
-const smooth = share => share * share * (3 - 2 * share);
 
 export const createView = (parts, way, { calm, follow }) => {
   const { section, houses, walker, prev, next, skyline, backRow, front, dusk } = parts;
@@ -28,8 +26,8 @@ export const createView = (parts, way, { calm, follow }) => {
   };
 
   const darken = at => {
-    const evening = smooth(clamp((at - way.duskFrom) / (way.duskTo - way.duskFrom), 0, 1));
-    const night = smooth(clamp((at - way.duskTo) / (way.mouth - way.duskTo), 0, 1));
+    const evening = smoothstep(way.duskFrom, way.duskTo, at);
+    const night = smoothstep(way.duskTo, way.mouth, at);
     const now = evening + night;
     if (now === shade) return;
     if (Math.abs(now - shade) <= 0.004 && !Number.isInteger(now)) return;

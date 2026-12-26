@@ -1,4 +1,5 @@
 import * as H from './kit.js';
+
 const { C, INK, CHEESE, CREAM, seeded, box, drawn, shape, line, rect, ring, dot, faint } = H;
 
 const note = (color, picture) => () => {
@@ -12,6 +13,7 @@ const note = (color, picture) => () => {
     line('M34,176H106M34,192H84', 5, INK, { opacity: '.55' })
   );
 };
+
 const plainBun = (seed, tilt) => () =>
   H.turn(
     tilt,
@@ -19,6 +21,7 @@ const plainBun = (seed, tilt) => () =>
     50,
     H.facelessBun(seeded(seed), 50, 86, 92, ['smile', 'grin', 'look', ''][seed % 4]),
   );
+
 const badge = () =>
   dot(107, 107, 100, `var(--pris-kant, ${INK})`) +
   dot(100, 100, 98.2, `var(--pris-fyld, ${CHEESE})`, {
@@ -27,6 +30,7 @@ const badge = () =>
   }) +
   line('M30,78Q42,40 78,26', 7, '#FFFFFF', { opacity: '.6' }) +
   H.word('? kr.', 100, 102, 146, 84);
+
 const cord = () =>
   line('M30,0V76', 4.4) +
   shape(

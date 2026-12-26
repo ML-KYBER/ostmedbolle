@@ -49,10 +49,10 @@ const CREST = 0.42;
 export const heightAt = x => {
   let index = 1;
   while (index < HILLS.length - 1 && HILLS[index][0] < x) index++;
-  const [x0, y0] = HILLS[index - 1],
-    [x1, y1] = HILLS[index],
-    t = Math.min(1, Math.max(0, (x - x0) / (x1 - x0))),
-    skew = t + (y1 > y0 ? CREST : -CREST) * t * (1 - t);
+  const [x0, y0] = HILLS[index - 1];
+  const [x1, y1] = HILLS[index];
+  const t = Math.min(1, Math.max(0, (x - x0) / (x1 - x0)));
+  const skew = t + (y1 > y0 ? CREST : -CREST) * t * (1 - t);
   return y0 + ((y1 - y0) * (1 - Math.cos(Math.PI * skew))) / 2;
 };
 

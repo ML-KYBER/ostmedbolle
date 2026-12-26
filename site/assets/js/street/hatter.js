@@ -1,3 +1,4 @@
+import { tieLastWord } from '../core/text.js';
 import { currentStop } from './street.js';
 import { ownedHats, wornHat } from '../kiosk/hats.js';
 import { whenStill } from '../town/still.js';
@@ -11,8 +12,6 @@ const HELLO = 'Goddag. Alt er håndsyet. Og spiseligt.';
 const PROVERB = 'Kronen? Der er forskel på kong Salomon og Jørgen Hattemager.';
 const PROVERB_SHORT = 'Kronen? Der er forskel på kong Salomon og en hattemager.';
 const CROWNED = 'Deres Majestæt.';
-
-const tie = text => text.replace(/ (\S+)$/, '\u00a0$1');
 
 const lineFor = room => {
   const owned = ownedHats();
@@ -57,7 +56,7 @@ export function setupHatter({ section, layer, busy }) {
     const text = lineFor(place());
     if (said.has(text)) return;
     said.add(text);
-    bubble.textContent = tie(text);
+    bubble.textContent = tieLastWord(text);
     fit();
     bubble.classList.add('vist');
     timer = setTimeout(hide, STAY_MS);

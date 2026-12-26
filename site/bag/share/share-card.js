@@ -1,4 +1,5 @@
-import { SCORE_LABELS, formatScore } from '../bake/compare.js';
+import { oneDecimal } from '../../assets/js/core/text.js';
+import { SCORE_LABELS } from '../bake/compare.js';
 
 export const WIDTH = 1080;
 export const HEIGHT = 1350;
@@ -43,7 +44,7 @@ const drawTiles = (pen, scores) => {
     pen.translate(side + i * (width + gap) + width / 2, top + height / 2);
     pen.rotate(i % 2 ? tilt : -tilt);
     const fill = key === 'total' ? CHEESE : PAPER;
-    drawTile(pen, { label, score: formatScore(scores[key]), fill, width });
+    drawTile(pen, { label, score: oneDecimal(scores[key]), fill, width });
     pen.restore();
   });
 };

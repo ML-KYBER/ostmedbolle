@@ -1,5 +1,6 @@
+import { joinWithAnd, oneDecimal } from '../../../assets/js/core/text.js';
 import { AXES, axisValues } from './taste-logic.js';
-import { createElement, createSvgElement, formatScore, reducedMotion } from '../core/helpers.js';
+import { createElement, createSvgElement, reducedMotion } from '../core/helpers.js';
 
 const ESTIMATE_NOTE = 'Folkets form er et skøn ud fra folkets score.';
 const RADIUS = 88;
@@ -29,8 +30,8 @@ const pointsOf = fractions =>
 
 const axisText = (profile, key) => {
   if (key === 'pris') return profile.pris == null ? 'ukendt' : `${Math.round(profile.pris)} kr.`;
-  if (key === 'eventyr') return `${formatScore(profile.km)} km`;
-  return profile[key] == null ? 'ukendt' : formatScore(profile[key]);
+  if (key === 'eventyr') return `${oneDecimal(profile.km)} km`;
+  return profile[key] == null ? 'ukendt' : oneDecimal(profile[key]);
 };
 
 const anchorFor = x => {
@@ -44,13 +45,13 @@ const labelDrop = y => {
 };
 
 const labelFor = (axis, i) => {
-  const [x, y] = pointAt(i, 1),
-    label = createSvgElement('text', {
-      class: 'smag-etiket',
-      x: (x + Math.sign(x) * LABEL_GAP).toFixed(1),
-      y: (y + labelDrop(y)).toFixed(1),
-      'text-anchor': anchorFor(x),
-    });
+  const [x, y] = pointAt(i, 1);
+  const label = createSvgElement('text', {
+    class: 'smag-etiket',
+    x: (x + Math.sign(x) * LABEL_GAP).toFixed(1),
+    y: (y + labelDrop(y)).toFixed(1),
+    'text-anchor': anchorFor(x),
+  });
   label.textContent = axis.label;
   return label;
 };
@@ -58,12 +59,12 @@ const labelFor = (axis, i) => {
 const buildLegend = series => {
   const legend = createElement('ul', 'smag-forklaring');
   for (const { name, className } of series) {
-    const item = createElement('li'),
-      key = createSvgElement('svg', {
-        viewBox: '0 0 28 12',
-        class: 'smag-nogle',
-        'aria-hidden': 'true',
-      });
+    const item = createElement('li');
+    const key = createSvgElement('svg', {
+      viewBox: '0 0 28 12',
+      class: 'smag-nogle',
+      'aria-hidden': 'true',
+    });
     key.append(createSvgElement('path', { d: 'M3 6h22', class: `smag-streg ${className}` }));
     item.append(key, name);
     legend.append(item);
@@ -72,9 +73,9 @@ const buildLegend = series => {
 };
 
 const buildTable = series => {
-  const details = createElement('details', 'smag-tabel'),
-    table = createElement('table'),
-    head = createElement('tr');
+  const details = createElement('details', 'smag-tabel');
+  const table = createElement('table');
+  const head = createElement('tr');
   head.append(createElement('th', null, 'Akse'));
   for (const { name } of series) head.append(createElement('th', null, name));
   table.append(head);
@@ -91,20 +92,17 @@ const buildTable = series => {
   return details;
 };
 
-const axisNames = () => {
-  const names = AXES.map(axis => axis.label.toLowerCase());
-  return `${names.slice(0, -1).join(', ')} og ${names.at(-1)}`;
-};
+const axisNames = () => joinWithAnd(AXES.map(axis => axis.label.toLowerCase()));
 
 export const buildRadar = series => {
   const svg = createSvgElement('svg', {
-      viewBox: '-164 -106 290 198',
-      class: 'smag-radar',
-      role: 'group',
-      'aria-label': `Radardiagram over smagsprofilen med akserne ${axisNames()}. Tallene står i tabellen under.`,
-    }),
-    tip = createElement('p', 'smag-tip', 'Tryk på en akse for tallene.'),
-    shapes = [];
+    viewBox: '-164 -106 290 198',
+    class: 'smag-radar',
+    role: 'group',
+    'aria-label': `Radardiagram over smagsprofilen med akserne ${axisNames()}. Tallene står i tabellen under.`,
+  });
+  const tip = createElement('p', 'smag-tip', 'Tryk på en akse for tallene.');
+  const shapes = [];
   tip.setAttribute('aria-live', 'polite');
   for (const fraction of RINGS)
     svg.append(
@@ -124,9 +122,9 @@ export const buildRadar = series => {
   });
   const dots = [];
   AXES.forEach((axis, i) => {
-    const [x, y] = pointAt(i, 1),
-      group = createSvgElement('g', { class: 'smag-akse', tabindex: '0', role: 'img' }),
-      summary = `${axis.label}: ${series.map(e => `${e.name === 'BMO' ? e.name : e.name.toLowerCase()} ${axisText(e.profile, axis.key)}`).join(', ')}`;
+    const [x, y] = pointAt(i, 1);
+    const group = createSvgElement('g', { class: 'smag-akse', tabindex: '0', role: 'img' });
+    const summary = `${axis.label}: ${series.map(e => `${e.name === 'BMO' ? e.name : e.name.toLowerCase()} ${axisText(e.profile, axis.key)}`).join(', ')}`;
     group.setAttribute('aria-label', summary);
     group.append(
       createSvgElement('line', {
@@ -147,13 +145,13 @@ export const buildRadar = series => {
     );
     series.forEach((entry, s) => {
       if (fractions[s][i] == null) return;
-      const [dx, dy] = pointAt(i, fractions[s][i]),
-        dot = createSvgElement('circle', {
-          class: `smag-prik ${entry.className}`,
-          cx: dx.toFixed(1),
-          cy: dy.toFixed(1),
-          r: 3.2,
-        });
+      const [dx, dy] = pointAt(i, fractions[s][i]);
+      const dot = createSvgElement('circle', {
+        class: `smag-prik ${entry.className}`,
+        cx: dx.toFixed(1),
+        cy: dy.toFixed(1),
+        r: 3.2,
+      });
       dots.push(dot);
       group.append(dot);
     });

@@ -173,13 +173,13 @@ const draw = (kit, r, top) => {
     shape(`M${x - 12},${num(ground - 20)}h24l-3,19h-18Z`, stoneFill, 2.6);
 
   const wing = side => {
-    const x1 = side < 0 ? -48 : 306,
-      x2 = side < 0 ? 14 : 368,
-      cx = (x1 + x2) / 2,
-      wingTop = top - 96,
-      eave = side < 0 ? x1 - 8 : x2 + 8,
-      hip = side < 0 ? x1 + 6 : x2 - 6,
-      inner = side < 0 ? x2 : x1;
+    const x1 = side < 0 ? -48 : 306;
+    const x2 = side < 0 ? 14 : 368;
+    const cx = (x1 + x2) / 2;
+    const wingTop = top - 96;
+    const eave = side < 0 ? x1 - 8 : x2 + 8;
+    const hip = side < 0 ? x1 + 6 : x2 - 6;
+    const inner = side < 0 ? x2 : x1;
     return (
       shape(
         drawn(
@@ -264,8 +264,8 @@ const draw = (kit, r, top) => {
   const tickerSigns = (x0, y) =>
     [0, 1, 2, 3, 4, 5, 6, 7]
       .map(i => {
-        const x = x0 + 12 + i * 30.5,
-          up = i % 3 !== 1;
+        const x = x0 + 12 + i * 30.5;
+        const up = i % 3 !== 1;
         return (
           soft(
             up

@@ -1,3 +1,4 @@
+import { joinWithAnd, oneDecimal } from '../../assets/js/core/text.js';
 import { FOG, TASK } from '../game/lines.js';
 import { distance } from '../game/places.js';
 import { findPlace } from '../game/state.js';
@@ -18,36 +19,34 @@ const GRADES = [
   ['ost', 'osten'],
 ];
 
-const shortOf = visit => {
-  const missing = GRADES.filter(([grade]) => visit[grade] < 6).map(
-    ([grade, word]) => `${(6 - visit[grade]).toFixed(1).replace('.', ',')} for ${word}`,
+const shortOf = visit =>
+  joinWithAnd(
+    GRADES.filter(([grade]) => visit[grade] < 6).map(
+      ([grade, word]) => `${oneDecimal(6 - visit[grade])} for ${word}`,
+    ),
   );
-  return missing.length > 1
-    ? `${missing.slice(0, -1).join(', ')} og ${missing.at(-1)}`
-    : (missing[0] ?? '');
-};
 
 export default (voyage, desk) => {
-  const { ocean, radio, sound, hud, crew, gull, weather, places, docking } = voyage,
-    { at } = ocean,
-    rock = places.get('seks'),
-    entry = Math.atan2(at.z - rock.z, at.x - rock.x),
-    stops = ROUTE.map(({ turn, away }) => ({
-      x: rock.x + Math.cos(entry + turn) * away,
-      z: rock.z + Math.sin(entry + turn) * away,
-    })),
-    light = createAnswerLight(ocean),
-    buoys = createSignBuoys({ ocean, stops, words: FOG.signs }),
-    { bun } = rock.parts,
-    rest = bun.position.clone();
-  let next = 0,
-    age = 0,
-    due = 0,
-    answered = -1,
-    outside = 0,
-    lift = 0,
-    helped = false,
-    scene = null;
+  const { ocean, radio, sound, hud, crew, gull, weather, places, docking } = voyage;
+  const { at } = ocean;
+  const rock = places.get('seks');
+  const entry = Math.atan2(at.z - rock.z, at.x - rock.x);
+  const stops = ROUTE.map(({ turn, away }) => ({
+    x: rock.x + Math.cos(entry + turn) * away,
+    z: rock.z + Math.sin(entry + turn) * away,
+  }));
+  const light = createAnswerLight(ocean);
+  const buoys = createSignBuoys({ ocean, stops, words: FOG.signs });
+  const { bun } = rock.parts;
+  const rest = bun.position.clone();
+  let next = 0;
+  let age = 0;
+  let due = 0;
+  let answered = -1;
+  let outside = 0;
+  let lift = 0;
+  let helped = false;
+  let scene = null;
 
   ocean.scene.add(light.sprite);
   desk.task(TASK.seks);
@@ -79,10 +78,10 @@ export default (voyage, desk) => {
     voyage.scene(true);
     desk.progress();
     sound.play('sekseren');
-    const { x, z } = rock,
-      { dock } = rock,
-      out = { x: dock.x - x, z: dock.z - z },
-      long = Math.hypot(out.x, out.z);
+    const { x, z } = rock;
+    const { dock } = rock;
+    const out = { x: dock.x - x, z: dock.z - z };
+    const long = Math.hypot(out.x, out.z);
     ocean.view.setShot({
       eye: [
         x + (out.x / long) * 15 + (out.z / long) * 6,

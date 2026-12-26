@@ -6,8 +6,8 @@ const AHEAD = 25;
 
 export const createAnswerLight = ({ at }) => {
   const sprite = glow(34, '#ffd27a', 0);
-  let left = 0,
-    way = null;
+  let left = 0;
+  let way = null;
   sprite.material.blending = 1;
   sprite.renderOrder = 6;
 
@@ -26,8 +26,8 @@ export const createAnswerLight = ({ at }) => {
       sprite.visible = strength > 0.01;
       sprite.material.opacity = strength * 0.92;
       if (!way || !sprite.visible) return;
-      const far = distance(way, at) || 1,
-        out = Math.min(far, AHEAD);
+      const far = distance(way, at) || 1;
+      const out = Math.min(far, AHEAD);
       sprite.position.set(
         at.x + ((way.x - at.x) / far) * out,
         3.6,

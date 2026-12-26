@@ -1,4 +1,4 @@
-import { smooth } from '../town.js';
+import { smooth } from '../../core/easing.js';
 import { IN, LAND, OUT, move, pose } from './kit.js';
 
 const SHELF = [88, 285];

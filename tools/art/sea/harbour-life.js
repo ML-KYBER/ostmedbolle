@@ -1,12 +1,13 @@
 import * as H from './hand.js';
 import { crate } from './quay-things.js';
+
 const { C, INK, num, seeded, box, drawn, shape, soft, line, dot, ring } = H;
 const { faint, tint, nail, egg, rod, hole, planks, word, turn, move } = H;
 
 const crane = () => {
-  const r = seeded(6401),
-    lattice =
-      'M238,416L262,96M326,416L302,96M244,330H320M250,238H314M256,160H308M244,330L314,238M320,330L250,238M250,238L308,160M314,238L256,160M256,160L302,100M308,160L262,100';
+  const r = seeded(6401);
+  const lattice =
+    'M238,416L262,96M326,416L302,96M244,330H320M250,238H314M256,160H308M244,330L314,238M320,330L250,238M250,238L308,160M314,238L256,160M256,160L302,100M308,160L262,100';
   return (
     line(lattice, 11) +
     line(lattice, 5.4, C.orange) +
@@ -80,16 +81,16 @@ const wheel = (r, x, y, w, h, side, face) =>
   );
 
 const stall = () => {
-  const r = seeded(6421),
-    stripes = 8,
-    w = 232 / stripes;
-  let cloth = '',
-    skirt = '';
+  const r = seeded(6421);
+  const stripes = 8;
+  const w = 232 / stripes;
+  let cloth = '';
+  let skirt = '';
   for (let i = 0; i < stripes; i++) {
-    const a = 14 + i * w,
-      top = x => 30 + ((x - 14) / 232) * 200,
-      tone = i % 2 ? C.cream : C.orange,
-      dark = i % 2 ? C.trimShade : C.orangeDark;
+    const a = 14 + i * w;
+    const top = x => 30 + ((x - 14) / 232) * 200;
+    const tone = i % 2 ? C.cream : C.orange;
+    const dark = i % 2 ? C.trimShade : C.orangeDark;
     cloth += soft(`M${num(top(a))},20L${num(top(a + w))},20L${num(a + w)},66H${num(a)}Z`, tone);
     skirt +=
       shape(
@@ -153,10 +154,10 @@ const stall = () => {
   );
 };
 
-const BRONZE = '#B9793C',
-  BRONZE_LIGHT = '#E0A964',
-  BRONZE_DARK = '#8A5428',
-  PATINA = '#7CC2A6';
+const BRONZE = '#B9793C';
+const BRONZE_LIGHT = '#E0A964';
+const BRONZE_DARK = '#8A5428';
+const PATINA = '#7CC2A6';
 
 const statue = () => {
   const r = seeded(6437);

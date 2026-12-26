@@ -56,11 +56,11 @@ const snowman = ctx => {
 const OWN = { mus: mouse, smoermand: snowman };
 
 export const createFolk = async (id, scale) => {
-  const drawn = await symbolImage('folk', id, scale).catch(() => null),
-    sheet = bake(120, 164, scale, ctx => {
-      if (drawn) ctx.drawImage(drawn, 0, 0, 120, 160);
-      else OWN[id](ctx);
-    });
+  const drawn = await symbolImage('folk', id, scale).catch(() => null);
+  const sheet = bake(120, 164, scale, ctx => {
+    if (drawn) ctx.drawImage(drawn, 0, 0, 120, 160);
+    else OWN[id](ctx);
+  });
   return (ctx, x, y, { size = 0.6, flip = false, turn = 0, sx = 1, sy = 1 } = {}) => {
     ctx.save();
     ctx.translate(x, y);

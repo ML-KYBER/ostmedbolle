@@ -65,8 +65,8 @@ export const buoys = {
       { line: 2 },
     );
     for (let i = 0; i < 4; i++) {
-      const angle = (i / 4 + 0.125) * Math.PI * 2,
-        [x, z] = [Math.cos(angle), Math.sin(angle)];
+      const angle = (i / 4 + 0.125) * Math.PI * 2;
+      const [x, z] = [Math.cos(angle), Math.sin(angle)];
       model.add(
         tube(
           [

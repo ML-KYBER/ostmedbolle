@@ -11,12 +11,12 @@ export const SEATED = {
 };
 
 export const createActors = (layers, view, hat) => {
-  const hero = createHero(hat),
-    walker = el('div', { class: 'ting kaj-helt' }, hero.node),
-    rider = createHero(hat),
-    seat = el('div', { class: 'kaj-saede', hidden: true }, rider.node),
-    boat = el('div', { class: 'kaj-baad' }),
-    captain = el('div', { class: 'ting t-kaptajn' }, symbolUse('folk', 'kaptajn'));
+  const hero = createHero(hat);
+  const walker = el('div', { class: 'ting kaj-helt' }, hero.node);
+  const rider = createHero(hat);
+  const seat = el('div', { class: 'kaj-saede', hidden: true }, rider.node);
+  const boat = el('div', { class: 'kaj-baad' });
+  const captain = el('div', { class: 'ting t-kaptajn' }, symbolUse('folk', 'kaptajn'));
   layers.folk.append(captain, walker);
   layers.baad.append(boat);
   view.put(captain, CAPTAIN);

@@ -10,17 +10,17 @@ import {
 } from '../../../kort/js/community/api.js';
 import { storage, tabStorage } from '../core/storage.js';
 
-const API = '/api/nyhedsbrev.php',
-  CALM_MS = 7000,
-  TICK_MS = 250,
-  SEEN = 'bmo-nyhed-vist',
-  JOINED = 'bmo-nyhed',
-  DECLINED = 'bmo-nyhed-nej',
-  VISITS = 'bmo-besoeg',
-  TRIP = 'bmo-nyhed-tur',
-  WAIT_MS = 30000,
-  DECLINE_MS = 183 * 24 * 3600 * 1000,
-  NAME = /^\p{L}[\p{L}\p{M}'’ .-]{0,49}$/u;
+const API = '/api/nyhedsbrev.php';
+const CALM_MS = 7000;
+const TICK_MS = 250;
+const SEEN = 'bmo-nyhed-vist';
+const JOINED = 'bmo-nyhed';
+const DECLINED = 'bmo-nyhed-nej';
+const VISITS = 'bmo-besoeg';
+const TRIP = 'bmo-nyhed-tur';
+const WAIT_MS = 30000;
+const DECLINE_MS = 183 * 24 * 3600 * 1000;
+const NAME = /^\p{L}[\p{L}\p{M}'’ .-]{0,49}$/u;
 
 const TITLES = {
   form: 'Få bollen i indbakken',
@@ -34,29 +34,29 @@ const ERRORS = {
   rate: 'Det var mange forsøg. Prøv igen om lidt.',
 };
 
-const card = query('#nyhed'),
-  heading = query('#nyhed-h'),
-  form = query('.nyhed-form'),
-  nameInput = query('#nyhed-fornavn'),
-  emailInput = query('#nyhed-mail'),
-  consentInput = query('#nyhed-ja'),
-  formError = query('.nyhed-form .nyhed-fejl'),
-  sendButton = query('.nyhed-send'),
-  answer = query('.nyhed-svar'),
-  answerText = query('.nyhed-svar p'),
-  leaveBox = query('.nyhed-af'),
-  leaveError = query('.nyhed-af .nyhed-fejl'),
-  leaveButton = query('.nyhed-afmeld'),
-  mailButton = query('.brev'),
-  policyButton = query('.nyhed-pol');
+const card = query('#nyhed');
+const heading = query('#nyhed-h');
+const form = query('.nyhed-form');
+const nameInput = query('#nyhed-fornavn');
+const emailInput = query('#nyhed-mail');
+const consentInput = query('#nyhed-ja');
+const formError = query('.nyhed-form .nyhed-fejl');
+const sendButton = query('.nyhed-send');
+const answer = query('.nyhed-svar');
+const answerText = query('.nyhed-svar p');
+const leaveBox = query('.nyhed-af');
+const leaveError = query('.nyhed-af .nyhed-fejl');
+const leaveButton = query('.nyhed-afmeld');
+const mailButton = query('.brev');
+const policyButton = query('.nyhed-pol');
 
-let calmFor = 0,
-  leaveCode = '',
-  closeTimer = 0,
-  autoWanted = false,
-  keyboardUse = false,
-  visit = { visits: 0, since: 0 },
-  returned = false;
+let calmFor = 0;
+let leaveCode = '';
+let closeTimer = 0;
+let autoWanted = false;
+let keyboardUse = false;
+let visit = { visits: 0, since: 0 };
+let returned = false;
 
 const seenThisSession = () => tabStorage.get(SEEN) === '1';
 

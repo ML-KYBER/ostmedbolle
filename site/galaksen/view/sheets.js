@@ -1,5 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { dateText, priceText, scoreText } from '../planets.js';
+import { longDate, oneDecimal, priceText } from '../../assets/js/core/text.js';
 import { cardParts, isCompact, layoutOf, parts } from './parts.js';
 
 const SWIPE_PIXELS = 56;
@@ -12,10 +12,10 @@ const topOf = node => node.getBoundingClientRect().top;
 const fillCard = planet => {
   cardParts.name.textContent = planet.name;
   cardParts.district.textContent = planet.district;
-  cardParts.score.textContent = `BMO-score ${scoreText(planet.score)}`;
+  cardParts.score.textContent = `BMO-score ${oneDecimal(planet.score)}`;
   cardParts.price.textContent = priceText(planet.price);
   cardParts.cheese.textContent = planet.cheese ?? 'ikke oplyst';
-  cardParts.date.textContent = dateText(planet.date);
+  cardParts.date.textContent = longDate(planet.date);
   cardParts.map.href = `/kort/#${planet.slug}`;
   cardParts.review.hidden = !planet.instagram;
   if (planet.instagram) cardParts.review.href = planet.instagram;

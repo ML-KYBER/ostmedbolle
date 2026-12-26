@@ -1,6 +1,7 @@
 import { make } from '../../assets/js/core/elements.js';
 import { wait } from '../../assets/js/core/timing.js';
-import { SCORE_LABELS, formatScore } from './compare.js';
+import { oneDecimal } from '../../assets/js/core/text.js';
+import { SCORE_LABELS } from './compare.js';
 
 const TURN_MS = 220;
 
@@ -18,7 +19,7 @@ export const buildTiles = list => {
 };
 
 export const showScore = ({ tile, face, key }, scores) => {
-  face.textContent = formatScore(scores[key]);
+  face.textContent = oneDecimal(scores[key]);
   face.removeAttribute('aria-hidden');
   tile.classList.remove('vender');
   tile.classList.add('vendt');

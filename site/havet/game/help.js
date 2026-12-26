@@ -4,12 +4,12 @@ const AGAIN = 60;
 const LEFT_ALONE = 180;
 
 export const createHelp = ({ onNudge, onOffer }) => {
-  let best = Infinity,
-    goalId = null,
-    idle = 0,
-    level = 0,
-    rest = 0,
-    paused = false;
+  let best = Infinity;
+  let goalId = null;
+  let idle = 0;
+  let level = 0;
+  let rest = 0;
+  let paused = false;
 
   const calm = () => {
     idle = 0;

@@ -88,17 +88,17 @@ export const playHdrBoom = (x, y) => {
   if (hdrRenderer)
     hdrRenderer.then(renderer => {
       if (!renderer || !state.introPlaying) return;
-      const scale = Math.min(devicePixelRatio || 1, 2) * 0.5,
-        w = Math.max(1, Math.round(innerWidth * scale)),
-        height = Math.max(1, Math.round(innerHeight * scale));
+      const scale = Math.min(devicePixelRatio || 1, 2) * 0.5;
+      const w = Math.max(1, Math.round(innerWidth * scale));
+      const height = Math.max(1, Math.round(innerHeight * scale));
       if (renderer.canvas.width !== w || renderer.canvas.height !== height) {
         renderer.canvas.width = w;
         renderer.canvas.height = height;
       }
       const startTime = performance.now();
       const draw = time => {
-        const t = (time - startTime) / 1000,
-          end = t >= 3;
+        const t = (time - startTime) / 1000;
+        const end = t >= 3;
         renderer.device.queue.writeBuffer(
           renderer.buffer,
           0,

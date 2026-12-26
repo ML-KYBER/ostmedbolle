@@ -82,8 +82,8 @@ export const myVote = () => {
 export const timeLeft = () => {
   const minutes = Math.ceil((vote.data.slut * 1000 - Date.now() - vote.clockSkew) / 60000);
   if (minutes <= 0) return 'Afstemningen er slut';
-  const hours = Math.floor(minutes / 60),
-    days = Math.floor(hours / 24);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
   if (days >= 2) return `${days} dage tilbage`;
   if (hours >= 1) return `${hours} t og ${minutes % 60} min tilbage`;
   return `${minutes} min tilbage`;
@@ -114,9 +114,9 @@ export const updateCandidateMarkers = () => {
     source.setData(EMPTY_COLLECTION);
     return;
   }
-  const standing = currentStanding(),
-    votes = new Map(standing),
-    shown = new Set(standing.slice(0, 5).map(entry => entry[0]));
+  const standing = currentStanding();
+  const votes = new Map(standing);
+  const shown = new Set(standing.slice(0, 5).map(entry => entry[0]));
   if (vote.activeSlug) shown.add(vote.activeSlug);
   source.setData({
     type: 'FeatureCollection',

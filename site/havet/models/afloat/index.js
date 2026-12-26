@@ -17,23 +17,23 @@ const still = () => {};
 const moving = {
   klokke(group) {
     const bell = createModel()
-        .add(
-          lathe(
-            [
-              [0.3, -0.42],
-              [0.25, -0.34],
-              [0.17, -0.12],
-              [0.1, 0],
-              [0, 0.02],
-            ],
-            10,
-          ),
-          (x, y) => (y < -0.33 ? '#dd8a25' : '#ffb43f'),
-          { line: 1.8 },
-        )
-        .add(ball(0.07, 6, 4), INK, { at: [0, -0.46, 0], line: 0 })
-        .build(),
-      halo = glow(1.5, '#ffca6b', 0.7);
+      .add(
+        lathe(
+          [
+            [0.3, -0.42],
+            [0.25, -0.34],
+            [0.17, -0.12],
+            [0.1, 0],
+            [0, 0.02],
+          ],
+          10,
+        ),
+        (x, y) => (y < -0.33 ? '#dd8a25' : '#ffb43f'),
+        { line: 1.8 },
+      )
+      .add(ball(0.07, 6, 4), INK, { at: [0, -0.46, 0], line: 0 })
+      .build();
+    const halo = glow(1.5, '#ffca6b', 0.7);
     bell.position.y = 1.62;
     halo.position.y = 1.9;
     group.add(bell, halo);

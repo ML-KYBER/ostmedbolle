@@ -1,5 +1,6 @@
 import { clamp } from '../../../assets/js/core/numbers.js';
-import { TAU, ease, near } from '../draw.js';
+import { smooth } from '../../../assets/js/core/easing.js';
+import { TAU, near } from '../draw.js';
 import { createView } from './view.js';
 import { GLIMPSES } from './shapes.js';
 import { ROCK, createShips } from './ships.js';
@@ -10,26 +11,26 @@ const STIFF = 27;
 const DAMP = 5.4;
 
 export const createLight = (stage, onDone) => {
-  const { input, particles, view, still, lines, dom, camera } = stage,
-    fleet = createShips(stage),
-    seen = new Map(),
-    state = { x: -60, v: 0, goal: -60, half: HALF + stage.easy * 14, clear: 0, time: 0 };
-  let light = 0,
-    quiet = 0,
-    calls = 0,
-    nudged = 0,
-    ending = 0,
-    done = false,
-    turning = 0,
-    turned = 0;
+  const { input, particles, view, still, lines, dom, camera } = stage;
+  const fleet = createShips(stage);
+  const seen = new Map();
+  const state = { x: -60, v: 0, goal: -60, half: HALF + stage.easy * 14, clear: 0, time: 0 };
+  let light = 0;
+  let quiet = 0;
+  let calls = 0;
+  let nudged = 0;
+  let ending = 0;
+  let done = false;
+  let turning = 0;
+  let turned = 0;
 
   const scene = createView(stage, state, fleet.ships, seen);
   input.takeDrag();
 
   const hit = ship => {
     if (ship.kind === 1 && Math.abs(ship.x - ROCK.x) < 84) return false;
-    const { sx, sy, zoom } = scene.spot(ship.x, ship.y),
-      beam = scene.beamAt(sy);
+    const { sx, sy, zoom } = scene.spot(ship.x, ship.y);
+    const beam = scene.beamAt(sy);
     return Math.abs(sx - beam.x) < beam.half * 0.92 + 14 * zoom;
   };
 
@@ -71,16 +72,16 @@ export const createLight = (stage, onDone) => {
   const glimpse = dt => {
     for (const shape of GLIMPSES) {
       if (seen.has(shape.id) || Math.abs(state.v) >= 1500) continue;
-      const { sx, sy } = scene.spot(shape.x, shape.y - 60),
-        beam = scene.beamAt(sy);
+      const { sx, sy } = scene.spot(shape.x, shape.y - 60);
+      const beam = scene.beamAt(sy);
       if (Math.abs(sx - beam.x) < beam.half * 0.8) sparkle(shape);
     }
     seen.forEach((age, id) => seen.set(id, age + dt));
   };
 
   const steer = dt => {
-    const drag = input.takeDrag() / scene.zoom,
-      [push] = input.keys;
+    const drag = input.takeDrag() / scene.zoom;
+    const [push] = input.keys;
     if (turning && !push) state.goal = state.x + state.v * 0.16;
     turning = push;
     state.goal = clamp(state.goal + drag * 1.3 + push * 620 * dt, -REACH, REACH);
@@ -121,7 +122,7 @@ export const createLight = (stage, onDone) => {
     state.v = 0;
     state.x = near(state.x, Math.sin(angle - 0.4) * REACH, clamp(ending * 3, 0.5, 8), dt);
     state.goal = state.x;
-    state.clear = ease(clamp((ending - 1.2) / 1.5));
+    state.clear = smooth(clamp((ending - 1.2) / 1.5));
     if (before < 1.6 && ending >= 1.6) {
       stage.sound('win');
       particles.burst(26, () => ({

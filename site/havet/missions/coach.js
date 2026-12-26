@@ -3,8 +3,8 @@ const LINE = 25;
 const ROUND = 48;
 
 export const createCoach = ({ picture, line } = {}) => {
-  let idle = 0,
-    step = 0;
+  let idle = 0;
+  let step = 0;
   return {
     progress() {
       idle = 0;

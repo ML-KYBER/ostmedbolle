@@ -4,11 +4,11 @@ import { EMBER, GLOW, bat, deadTree, ember, glowLine } from './shadowland.js';
 import { box, curve, drawn, line, num, ring, seeded, shape, soft, wobble } from './shapes.js';
 import { blob } from './townsfolk.js';
 
-export const ABYSS_ROCK = '#30283F',
-  ABYSS_DEEP = '#221B31',
-  ABYSS_STONE = '#4A3D5C',
-  ABYSS_EDGE = '#5A4B73',
-  FONDUE_HOT = '#F2552C';
+export const ABYSS_ROCK = '#30283F';
+export const ABYSS_DEEP = '#221B31';
+export const ABYSS_STONE = '#4A3D5C';
+export const ABYSS_EDGE = '#5A4B73';
+export const FONDUE_HOT = '#F2552C';
 
 const ABYSS_FAR = '#1C1629';
 const ABYSS_HOLE = '#120E1C';
@@ -78,28 +78,33 @@ const ABYSS_CRACKS = [
 ];
 
 export const fondueJet = (random, cx, base, top, w) => {
-  const h = base - top,
-    side = s =>
-      Array.from({ length: 6 }, (_, i) => {
-        const t = i / 6,
-          sway = Math.sin(t * Math.PI * 2 + 0.6) * w * 0.1;
-        return [cx + s * w * (0.42 + 0.3 * t) + sway, base - (h - w * 0.35) * t];
-      }),
-    crownPoints = [
-      [-1.55, 1.0],
-      [-1.8, 0.45],
-      [-1.4, -0.1],
-      [-0.75, -0.45],
-      [0, -0.6],
-      [0.75, -0.45],
-      [1.4, -0.1],
-      [1.8, 0.45],
-      [1.55, 1.0],
-      [1.0, 0.5],
-    ].map(([dx, dy]) => [cx + dx * w, top + dy * w]),
-    outline = [...side(-1), [cx - 1.0 * w, top + 0.5 * w], ...crownPoints, ...side(1).reverse()],
-    inner = outline.map(([x, y]) => [cx + (x - cx) * 0.62, y + (base - y) * 0.02 + w * 0.12]),
-    core = outline.map(([x, y]) => [cx + (x - cx) * 0.28, y + (base - y) * 0.02 + w * 0.26]);
+  const h = base - top;
+  const side = s =>
+    Array.from({ length: 6 }, (_, i) => {
+      const t = i / 6;
+      const sway = Math.sin(t * Math.PI * 2 + 0.6) * w * 0.1;
+      return [cx + s * w * (0.42 + 0.3 * t) + sway, base - (h - w * 0.35) * t];
+    });
+  const crownPoints = [
+    [-1.55, 1.0],
+    [-1.8, 0.45],
+    [-1.4, -0.1],
+    [-0.75, -0.45],
+    [0, -0.6],
+    [0.75, -0.45],
+    [1.4, -0.1],
+    [1.8, 0.45],
+    [1.55, 1.0],
+    [1.0, 0.5],
+  ].map(([dx, dy]) => [cx + dx * w, top + dy * w]);
+  const outline = [
+    ...side(-1),
+    [cx - 1.0 * w, top + 0.5 * w],
+    ...crownPoints,
+    ...side(1).reverse(),
+  ];
+  const inner = outline.map(([x, y]) => [cx + (x - cx) * 0.62, y + (base - y) * 0.02 + w * 0.12]);
+  const core = outline.map(([x, y]) => [cx + (x - cx) * 0.28, y + (base - y) * 0.02 + w * 0.26]);
   return (
     shape(curve(wobble(outline, random, w * 0.04)), FONDUE_HOT, 3.4) +
     soft(curve(wobble(inner, random, w * 0.03)), EMBER) +

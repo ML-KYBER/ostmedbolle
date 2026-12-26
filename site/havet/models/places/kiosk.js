@@ -43,25 +43,25 @@ const fittings = model => {
 };
 
 export const buildKiosk = () => {
-  const model = createModel(),
-    group = new THREE.Group(),
-    raft = new THREE.Group();
+  const model = createModel();
+  const group = new THREE.Group();
+  const raft = new THREE.Group();
   floats(model);
   planks(model);
   addStall(model);
   fittings(model);
   raft.add(model.build());
 
-  const hanging = hangingGoods(),
-    steam = smoke({
-      at: [-3.05, 2.1, 0.1],
-      count: 3,
-      size: 0.22,
-      rise: 1.5,
-      drift: -1.1,
-      tone: '#e6e9f0',
-    }),
-    shine = halo(3.4, [2.32, FLOOR + 1.8, 1.4], 0.7);
+  const hanging = hangingGoods();
+  const steam = smoke({
+    at: [-3.05, 2.1, 0.1],
+    count: 3,
+    size: 0.22,
+    rise: 1.5,
+    drift: -1.1,
+    tone: '#e6e9f0',
+  });
+  const shine = halo(3.4, [2.32, FLOOR + 1.8, 1.4], 0.7);
   raft.add(hanging, steam.group, shine);
   group.add(raft);
   return {

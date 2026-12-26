@@ -14,8 +14,8 @@ const covers = {
 };
 
 for (const [slug, draw] of Object.entries(covers)) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">${draw()}</svg>\n`,
-    file = path.join(OUT, `omslag-${slug}.svg`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">${draw()}</svg>\n`;
+  const file = path.join(OUT, `omslag-${slug}.svg`);
   fs.writeFileSync(file, svg);
   console.log(path.basename(file), svg.length, 'bytes');
 }

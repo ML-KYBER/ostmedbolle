@@ -49,13 +49,13 @@ const whereabouts = candidate => {
 };
 
 const raceRow = (slug, votes, rank, maxVotes) => {
-  const candidate = vote.candidatesBySlug.get(slug),
-    item = createElement('li'),
-    button = createButton('rad');
+  const candidate = vote.candidatesBySlug.get(slug);
+  const item = createElement('li');
+  const button = createButton('rad');
   item.dataset.s = slug;
-  const name = createElement('span', 'nv'),
-    bar = createElement('i', 'bar'),
-    fill = createElement('i');
+  const name = createElement('span', 'nv');
+  const bar = createElement('i', 'bar');
+  const fill = createElement('i');
   fill.style.width = `${Math.round((votes / maxVotes) * 100)}%`;
   bar.append(fill);
   name.append(
@@ -93,8 +93,8 @@ export const renderRace = (list, standing) => {
   );
   if (reducedMotion.matches) return;
   [...list.children].forEach((item, i) => {
-    const previous = before.get(item.dataset.s),
-      fill = item.querySelector('.bar i');
+    const previous = before.get(item.dataset.s);
+    const fill = item.querySelector('.bar i');
     if (!before.size) {
       fill.animate(
         { width: ['0%', fill.style.width] },
@@ -142,9 +142,9 @@ const winnerBlock = result => {
     );
     return box;
   }
-  const [slug, votes] = result.winner,
-    candidate = vote.candidatesBySlug.get(slug),
-    reviewedIndex = steder.findIndex(place => place.folket?.[0] === result.round);
+  const [slug, votes] = result.winner;
+  const candidate = vote.candidatesBySlug.get(slug);
+  const reviewedIndex = steder.findIndex(place => place.folket?.[0] === result.round);
   box.append(createElement('small', null, title));
   if (reviewedIndex >= 0) {
     const button = createButton('navn-knap', steder[reviewedIndex].navn);
@@ -159,8 +159,8 @@ const winnerBlock = result => {
 };
 
 const candidateRow = candidate => {
-  const item = createElement('li'),
-    button = createButton('rad');
+  const item = createElement('li');
+  const button = createButton('rad');
   const name = createElement('span', 'nv');
   name.append(
     createElement('b', null, candidate.name),
@@ -198,9 +198,9 @@ const matchingCandidates = words =>
 const matchCountText = count => (count ? formatPlaceCount(count) : 'Ingen steder passer');
 
 const searchBlock = () => {
-  const box = createElement('div', 'stem-soeg'),
-    field = createElement('label', 'felt'),
-    input = createElement('input');
+  const box = createElement('div', 'stem-soeg');
+  const field = createElement('label', 'felt');
+  const input = createElement('input');
   Object.assign(input, {
     type: 'search',
     placeholder: 'Søg café eller bageri',
@@ -210,8 +210,8 @@ const searchBlock = () => {
   });
   input.setAttribute('aria-label', 'Søg blandt caféer og bagerier, BMO ikke har anmeldt');
   field.append(createIcon(...SEARCH_ICON), input);
-  const count = createElement('p', 'antal'),
-    results = createElement('ul', 'alle');
+  const count = createElement('p', 'antal');
+  const results = createElement('ul', 'alle');
   count.setAttribute('aria-live', 'polite');
   const showMatches = () => {
     const words = normalizeSearchText(input.value.trim()).split(/\s+/).filter(Boolean);
@@ -244,9 +244,9 @@ const celebrate = origin => {
 };
 
 const myVoteBlock = () => {
-  const slug = myVote(),
-    candidate = slug && vote.candidatesBySlug.get(slug),
-    box = createElement('div', 'din-stemme');
+  const slug = myVote();
+  const candidate = slug && vote.candidatesBySlug.get(slug);
+  const box = createElement('div', 'din-stemme');
   if (!candidate) {
     box.hidden = true;
     return box;
@@ -287,8 +287,8 @@ const introText = data =>
     : `Afstemningen for ${monthName(data.runde)} er slut.`;
 
 const overviewBlocks = (data, result, standing, currentWinner) => {
-  const race = createElement('ol', 'loeb'),
-    blocks = [createElement('p', 'sub', introText(data))];
+  const race = createElement('ol', 'loeb');
+  const blocks = [createElement('p', 'sub', introText(data))];
   race.hidden = !standing.length;
   voteElements.race = race;
   if (data.aaben) {
@@ -314,10 +314,10 @@ const placeholderLine = loading =>
   );
 
 export const renderVoteOverview = (fromKeyboard, loading) => {
-  const { data } = vote,
-    section = createElement('section', 'stem'),
-    heading = createElement('h2', null, 'Folkets næste bolle'),
-    header = createElement('div', 'q-top');
+  const { data } = vote;
+  const section = createElement('section', 'stem');
+  const heading = createElement('h2', null, 'Folkets næste bolle');
+  const header = createElement('div', 'q-top');
   if (vote.cameFrom) section.append(createReturnButton(vote.cameFrom));
   heading.tabIndex = -1;
   header.append(heading, createElement('p', 'q-trin', data ? monthName(data.runde, true) : ''));
@@ -328,9 +328,9 @@ export const renderVoteOverview = (fromKeyboard, loading) => {
     replaceSheetContent(() => sheetContent.replaceChildren(section), { placeholder: loading });
     return;
   }
-  const result = lastResult(),
-    standing = currentStanding().slice(0, 5),
-    currentWinner = result?.current ? winnerBlock(result) : null;
+  const result = lastResult();
+  const standing = currentStanding().slice(0, 5);
+  const currentWinner = result?.current ? winnerBlock(result) : null;
   vote.renderedOpen = data.aaben;
   section.append(...overviewBlocks(data, result, standing, currentWinner));
   replaceSheetContent(() => sheetContent.replaceChildren(section));

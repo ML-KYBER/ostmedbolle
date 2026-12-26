@@ -23,9 +23,9 @@ const fetchRange = async (url, offset, length, signal) => {
 const parseDirectory = bytes => {
   let position = 0;
   const readVarint = () => {
-    let value = 0,
-      factor = 1,
-      byte;
+    let value = 0;
+    let factor = 1;
+    let byte;
     do {
       byte = bytes[position++];
       value += (byte & 0x7f) * factor;
@@ -33,11 +33,11 @@ const parseDirectory = bytes => {
     } while (byte >= 0x80);
     return value;
   };
-  const count = readVarint(),
-    tileIds = [],
-    runLengths = [],
-    lengths = [],
-    offsets = [];
+  const count = readVarint();
+  const tileIds = [];
+  const runLengths = [];
+  const lengths = [];
+  const offsets = [];
   let tileId = 0;
   for (let i = 0; i < count; i++) {
     tileId += readVarint();
@@ -58,8 +58,8 @@ const openArchive = name =>
     const header = await fetchRange(url, 0, 16384);
     const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
     const readNumber = byteOffset => Number(view.getBigUint64(byteOffset, true));
-    const rootOffset = readNumber(8),
-      rootLength = readNumber(16);
+    const rootOffset = readNumber(8);
+    const rootLength = readNumber(16);
     return {
       url,
       leafDirectoryOffset: readNumber(40),
@@ -77,9 +77,9 @@ const openArchive = name =>
 const toTileId = (z, x, y) => {
   let id = (4 ** z - 1) / 3;
   for (let level = z - 1; level >= 0; level--) {
-    const size = 2 ** level,
-      quadrantX = x & size ? 1 : 0,
-      quadrantY = y & size ? 1 : 0;
+    const size = 2 ** level;
+    const quadrantX = x & size ? 1 : 0;
+    const quadrantY = y & size ? 1 : 0;
     id += size * size * ((3 * quadrantX) ^ quadrantY);
     if (quadrantY === 0) {
       if (quadrantX === 1) {
@@ -95,8 +95,8 @@ const toTileId = (z, x, y) => {
 const findTile = async (archive, tileId, signal) => {
   let directory = archive.rootDirectory;
   for (let depth = 0; depth < 4; depth++) {
-    let low = 0,
-      high = directory.tileIds.length - 1;
+    let low = 0;
+    let high = directory.tileIds.length - 1;
     if (high < 0 || tileId < directory.tileIds[0]) return null;
     while (low < high) {
       const middle = (low + high + 1) >> 1;
@@ -128,8 +128,8 @@ const findTile = async (archive, tileId, signal) => {
 };
 
 export const readTile = async (name, z, x, y, signal) => {
-  const archive = await openArchive(name),
-    tile = await findTile(archive, toTileId(z, x, y), signal);
+  const archive = await openArchive(name);
+  const tile = await findTile(archive, toTileId(z, x, y), signal);
   return tile
     ? gunzip(await fetchRange(archive.url, tile.offset, tile.length, signal))
     : new Uint8Array(0);

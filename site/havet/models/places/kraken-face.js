@@ -4,6 +4,7 @@ import { fingers, land, pairs } from './shapes.js';
 export const EYE = { x: 1.08, y: 3.05, z: 1.78, size: 0.98 };
 
 const wobble = angle => 1 + 0.05 * Math.sin(angle * 3 + 1) + 0.03 * Math.sin(angle * 7);
+
 const drip = angle =>
   2 * fingers(angle, 6, 0.4) * (1 - 0.8 * Math.pow(Math.max(0, Math.sin(angle)), 3));
 

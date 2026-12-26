@@ -1,5 +1,5 @@
+import { smooth } from '../../assets/js/core/easing.js';
 import { FLOUR, GOALS } from '../game/lines.js';
-import { smooth } from '../sea/easing.js';
 import { strengthAt } from '../sea/waves.js';
 import { buildAfloat } from '../models/afloat/index.js';
 
@@ -10,26 +10,26 @@ const BROADSIDE = 0.62;
 const GRACE = 4;
 
 export default (voyage, desk) => {
-  const { ocean, radio, sound, drift, roller, places } = voyage,
-    { at, boat } = ocean,
-    easy = desk.easy(),
-    harbour = places.get('havn'),
-    spots = boat.parts.deck,
-    sacks = spots.map((spot, i) => {
-      const model = buildAfloat('saek');
-      model.group.scale.setScalar(SIZE);
-      model.group.visible = false;
-      boat.group.add(model.group);
-      return { i, spot, model, state: 'coming', age: -0.3 - i * 0.26, slide: 0, side: 1 };
-    });
-  let load = 0,
-    lost = 0,
-    next = 6.5,
-    passed = 0,
-    warned = false,
-    grace = 0,
-    over = false,
-    ending = null;
+  const { ocean, radio, sound, drift, roller, places } = voyage;
+  const { at, boat } = ocean;
+  const easy = desk.easy();
+  const harbour = places.get('havn');
+  const spots = boat.parts.deck;
+  const sacks = spots.map((spot, i) => {
+    const model = buildAfloat('saek');
+    model.group.scale.setScalar(SIZE);
+    model.group.visible = false;
+    boat.group.add(model.group);
+    return { i, spot, model, state: 'coming', age: -0.3 - i * 0.26, slide: 0, side: 1 };
+  });
+  let load = 0;
+  let lost = 0;
+  let next = 6.5;
+  let passed = 0;
+  let warned = false;
+  let grace = 0;
+  let over = false;
+  let ending = null;
 
   const aboard = () => sacks.filter(sack => sack.state === 'aboard');
   const grip = () => 0.235 + easy * 0.045 + (spots.length - aboard().length) * 0.03;
@@ -48,10 +48,10 @@ export default (voyage, desk) => {
     sack.model.group.visible = false;
     load = 0;
     grace = GRACE;
-    const { heading } = at,
-      x = at.x + Math.cos(heading) * side * 2.3 + Math.sin(heading) * 1.4,
-      z = at.z - Math.sin(heading) * side * 2.3 + Math.cos(heading) * 1.4,
-      model = buildAfloat('saek');
+    const { heading } = at;
+    const x = at.x + Math.cos(heading) * side * 2.3 + Math.sin(heading) * 1.4;
+    const z = at.z - Math.sin(heading) * side * 2.3 + Math.cos(heading) * 1.4;
+    const model = buildAfloat('saek');
     model.group.scale.setScalar(SIZE);
     drift.add('saek', model, x, z, { rest: 1.4, wet: 0, sack });
     ocean.rings.add(x, z, { size: 3 });
@@ -87,8 +87,8 @@ export default (voyage, desk) => {
     const { spot, model } = sack;
     sack.age += dt / 0.55;
     model.group.visible = sack.age > 0;
-    const share = smooth(Math.min(1, Math.max(0, sack.age))),
-      high = sack.state === 'fished' ? 1.2 : 2.4;
+    const share = smooth(Math.min(1, Math.max(0, sack.age)));
+    const high = sack.state === 'fished' ? 1.2 : 2.4;
     model.group.position.set(
       spot.x - (1 - share) * 3.4,
       spot.y + (1 - share) * 1.1 + Math.sin(share * Math.PI) * high,
@@ -100,9 +100,9 @@ export default (voyage, desk) => {
   };
 
   const slideOnDeck = (sack, dt) => {
-    const { spot, model } = sack,
-      top = aboard().every(other => other.spot.y <= spot.y),
-      shake = top && load > 0.45 ? Math.sin(ocean.time * 23) * 0.03 * load : 0;
+    const { spot, model } = sack;
+    const top = aboard().every(other => other.spot.y <= spot.y);
+    const shake = top && load > 0.45 ? Math.sin(ocean.time * 23) * 0.03 * load : 0;
     sack.slide += ((top ? load * sack.side * 0.34 : 0) - sack.slide) * Math.min(1, dt * 8);
     model.group.position.set(spot.x + sack.slide + shake, spot.y, spot.z);
     model.group.rotation.z = -sack.slide * 0.8;

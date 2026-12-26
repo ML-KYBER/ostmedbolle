@@ -1,5 +1,4 @@
-import { make } from '../assets/js/core/elements.js';
-import { byId } from './dom.js';
+import { byId, make } from '../assets/js/core/elements.js';
 import { kr, kroner, decimal, whole } from './format.js';
 import { maanederPrAar } from './data.js';
 
@@ -39,9 +38,9 @@ export const renderTable = (facts, models) => {
   for (const text of COLUMNS) head.append(make('th', null, text));
   const body = make('tbody');
   for (const year of facts.years) {
-    const row = make('tr'),
-      period = facts.periods.findIndex(p => p.years[0] === year.year),
-      months = maanederPrAar[year.year] ?? 12;
+    const row = make('tr');
+    const period = facts.periods.findIndex(p => p.years[0] === year.year);
+    const months = maanederPrAar[year.year] ?? 12;
     for (const text of [
       String(year.year),
       String(year.n),
@@ -53,8 +52,8 @@ export const renderTable = (facts, models) => {
     ])
       row.append(cell(text));
     if (period >= 0) {
-      const { years } = facts.periods[period],
-        rows = years.length;
+      const { years } = facts.periods[period];
+      const rows = years.length;
       for (const model of [models.index, models.real]) {
         const [value, range] = indexCells(model.periods[period]);
         row.append(

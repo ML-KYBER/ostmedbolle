@@ -70,9 +70,9 @@ export const forgetEvents = () => {
 
 function flush() {
   if (queue.length === 0) return;
-  const brug = queue;
+  const events = queue;
   queue = [];
-  if (consented()) post(STAT, { brug });
+  if (consented()) post(STAT, { brug: events });
 }
 
 export function setupStats(countedPage) {

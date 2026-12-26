@@ -1,3 +1,4 @@
+import { tieLastWord } from '../../../assets/js/core/text.js';
 import {
   SHARE_ICON,
   createBunImage,
@@ -21,12 +22,10 @@ const flyButton = (className, handlers) => {
   return button;
 };
 
-const tie = text => text.replace(/ (\S+)$/, '\u00a0$1');
-
 export const clockText = minutes => {
   const day = ((minutes % 1440) + 1440) % 1440;
-  const hour = Math.floor(day / 60),
-    minute = day % 60;
+  const hour = Math.floor(day / 60);
+  const minute = day % 60;
   return `kl.\u00a0${hour}.${String(minute).padStart(2, '0')}`;
 };
 
@@ -34,8 +33,8 @@ const closingText = minutes =>
   minutes % 60 ? clockText(minutes) : `kl.\u00a0${Math.floor(minutes / 60) % 24}`;
 
 const durationText = minutes => {
-  const hours = Math.floor(minutes / 60),
-    rest = minutes % 60;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
   if (!hours) return `${rest}\u00a0min`;
   return rest ? `${hours}\u00a0t ${rest}\u00a0min` : `${hours}\u00a0t`;
 };
@@ -52,7 +51,7 @@ export const visitText = visit => `${clockText(visit.arrival)}, ${statusText(vis
 const legText = leg =>
   leg.metres == null
     ? 'For langt at gå'
-    : tie(`${leg.minutes}\u00a0min gang, ${formatDistance(leg.metres)}`);
+    : tieLastWord(`${leg.minutes}\u00a0min gang, ${formatDistance(leg.metres)}`);
 
 const iconButton = (paths, label, onClick, disabled) => {
   const button = createButton('rute-ikon');
@@ -97,8 +96,8 @@ const legRow = (leg, className = 'rute-ben') => {
 };
 
 export const summaryText = plan =>
-  tie(
-    `${plan.visits.length} ${plan.visits.length === 1 ? 'bolle' : 'boller'}, ${tie(formatDistance(plan.metres))}, ${plan.walkingMinutes}\u00a0min gang`,
+  tieLastWord(
+    `${plan.visits.length} ${plan.visits.length === 1 ? 'bolle' : 'boller'}, ${tieLastWord(formatDistance(plan.metres))}, ${plan.walkingMinutes}\u00a0min gang`,
   );
 
 const planList = (model, handlers) => {
@@ -162,7 +161,7 @@ const notes = model => {
   if (model.links.length > 1)
     items.push('Google Maps tager højst fem punkter ad gangen på mobilen, så ruten er delt i to.');
   if (model.message) items.push(model.message);
-  return items.map(text => createElement('p', 'rute-note', tie(text)));
+  return items.map(text => createElement('p', 'rute-note', tieLastWord(text)));
 };
 
 export const renderRouteCard = (model, handlers) => {
@@ -176,7 +175,7 @@ export const renderRouteCard = (model, handlers) => {
       createElement(
         'p',
         'sub',
-        tie(
+        tieLastWord(
           'Gå en tur forbi flere boller. Tilføj steder fra deres kort, eller lad kortet finde en rute til dig.',
         ),
       ),
@@ -194,7 +193,7 @@ export const renderRouteCard = (model, handlers) => {
     createElement(
       'p',
       'sub',
-      tie(
+      tieLastWord(
         `Hele turen ca. ${durationText(model.plan.minutes)}, med ${model.settings.stay} min ved hver bolle.`,
       ),
     ),

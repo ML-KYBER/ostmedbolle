@@ -1,6 +1,6 @@
 import { make } from '../../assets/js/core/elements.js';
 import * as THREE from '../../assets/three/three.module.min.js';
-import { priceText } from '../planets.js';
+import { priceText } from '../../assets/js/core/text.js';
 import { parts } from './parts.js';
 
 const NEAR_LABELS = 8;

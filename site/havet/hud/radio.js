@@ -1,3 +1,4 @@
+import { byId } from '../../assets/js/core/elements.js';
 import { symbolUse } from '../game/art.js';
 import { NAMES } from '../game/lines.js';
 
@@ -16,24 +17,24 @@ const SHORTEST = 2600;
 const PER_LETTER = 52;
 
 export const createRadio = ({ sound, still }) => {
-  const box = document.getElementById('radio'),
-    face = document.getElementById('radio-ansigt'),
-    who = document.getElementById('radio-navn'),
-    shown = document.getElementById('radio-sagt'),
-    rest = document.getElementById('radio-rest'),
-    live = document.getElementById('radio-status'),
-    line = [];
-  let now = null,
-    age = 0,
-    quiet = 0,
-    paused = false;
+  const box = byId('radio');
+  const face = byId('radio-ansigt');
+  const who = byId('radio-navn');
+  const shown = byId('radio-sagt');
+  const rest = byId('radio-rest');
+  const live = byId('radio-status');
+  const line = [];
+  let now = null;
+  let age = 0;
+  let quiet = 0;
+  let paused = false;
 
   const show = item => {
     now = item;
     age = 0;
-    const [sheet, id] = FACES[item.who] ?? FACES.kaptajn,
-      person = WHO[item.who] ?? item.who,
-      picture = symbolUse(sheet, id);
+    const [sheet, id] = FACES[item.who] ?? FACES.kaptajn;
+    const person = WHO[item.who] ?? item.who;
+    const picture = symbolUse(sheet, id);
     picture.setAttribute('viewBox', '12 24 96 96');
     picture.firstChild.setAttribute('width', '120');
     picture.firstChild.setAttribute('height', '160');

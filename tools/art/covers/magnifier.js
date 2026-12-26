@@ -17,41 +17,41 @@ import {
 } from './paint.js';
 
 export const magnifier = () => {
-  const random = seeded(23),
-    cx = 84,
-    cy = 80,
-    k = Math.SQRT1_2,
-    axis = (d, o) => [cx + (d - o) * k, cy + (d + o) * k],
-    handle = drawn(
-      [
-        axis(50, -11),
-        axis(116, -12),
-        axis(124, -7),
-        axis(126, 0),
-        axis(124, 7),
-        axis(116, 12),
-        axis(50, 11),
-      ],
-      random,
-      7,
-      1,
-    ),
-    collar = drawn([axis(50, -15), axis(68, -15), axis(68, 15), axis(50, 15)], random, 6, 0.8),
-    rim = curve(wobble(oval(cx, cy, 58, 58, 36), random, 1)),
-    glass = curve(wobble(oval(cx, cy, 45, 45, 30), random, 0.8)),
-    question = curve(
-      [
-        [146, 40],
-        [148, 27],
-        [159, 20],
-        [171, 25],
-        [173, 37],
-        [165, 46],
-        [159, 52],
-        [159, 61],
-      ],
-      false,
-    );
+  const random = seeded(23);
+  const cx = 84;
+  const cy = 80;
+  const k = Math.SQRT1_2;
+  const axis = (d, o) => [cx + (d - o) * k, cy + (d + o) * k];
+  const handle = drawn(
+    [
+      axis(50, -11),
+      axis(116, -12),
+      axis(124, -7),
+      axis(126, 0),
+      axis(124, 7),
+      axis(116, 12),
+      axis(50, 11),
+    ],
+    random,
+    7,
+    1,
+  );
+  const collar = drawn([axis(50, -15), axis(68, -15), axis(68, 15), axis(50, 15)], random, 6, 0.8);
+  const rim = curve(wobble(oval(cx, cy, 58, 58, 36), random, 1));
+  const glass = curve(wobble(oval(cx, cy, 45, 45, 30), random, 0.8));
+  const question = curve(
+    [
+      [146, 40],
+      [148, 27],
+      [159, 20],
+      [171, 25],
+      [173, 37],
+      [165, 46],
+      [159, 52],
+      [159, 61],
+    ],
+    false,
+  );
   return [
     sticker(handle, '#A86B3C'),
     line(`M${axis(80, -5).map(num)}L${axis(110, -6).map(num)}`, 2.4, '#D9A066'),

@@ -7,19 +7,19 @@ import { clamp } from '../core/numbers.js';
 import { hideHdr, initHdr, playHdrBoom } from './space-hdr.js';
 import { squishLogo } from '../front/logo.js';
 
-const space = query('.space'),
-  spaceCanvas = query('.space canvas');
+const space = query('.space');
+const spaceCanvas = query('.space canvas');
 
-let introScene = null,
-  introTimers = [],
-  stopBreathing = () => {},
-  breathing = false,
-  markLanded = () => {};
+let introScene = null;
+let introTimers = [];
+let stopBreathing = () => {};
+let breathing = false;
+let markLanded = () => {};
 
 export const introLanded = new Promise(resolve => (markLanded = resolve));
 
-const speechBox = query('.space-say'),
-  speechText = query('.space-say .typed');
+const speechBox = query('.space-say');
+const speechText = query('.space-say .typed');
 
 const speechChars = [];
 
@@ -131,14 +131,14 @@ const startIntro = () => {
           introTimers.push(
             setTimeout(() => {
               let frames = 0;
-              const startTime = performance.now(),
-                countFrame = () => {
-                  if (!state.introPlaying) return;
-                  frames++;
-                  const elapsed = performance.now() - startTime;
-                  if (elapsed < 1500) requestAnimationFrame(countFrame);
-                  else if (frames < 18 && elapsed < 2500) bailOut();
-                };
+              const startTime = performance.now();
+              const countFrame = () => {
+                if (!state.introPlaying) return;
+                frames++;
+                const elapsed = performance.now() - startTime;
+                if (elapsed < 1500) requestAnimationFrame(countFrame);
+                else if (frames < 18 && elapsed < 2500) bailOut();
+              };
               requestAnimationFrame(countFrame);
             }, 600),
           ),
@@ -170,8 +170,8 @@ const prepareInkMark = () => {
   img.onload = () => {
     const [canvas, inkCtx] = makeCanvas(640, 640);
     inkCtx.drawImage(img, 0, 0, 640, 640);
-    const imageData = inkCtx.getImageData(0, 0, 640, 640),
-      pixels = imageData.data;
+    const imageData = inkCtx.getImageData(0, 0, 640, 640);
+    const pixels = imageData.data;
     for (let i = 0; i < pixels.length; i += 4) {
       const redness = (pixels[i] - (pixels[i + 1] + pixels[i + 2]) / 2) / 255;
       pixels[i + 3] = Math.round(clamp((redness - 0.18) / 0.35, 0, 1) * pixels[i + 3]);
@@ -206,8 +206,8 @@ function explodeIntro(x, y) {
     setTimeout(() => {
       setDeepSpace(false);
       state.introFullscreen = false;
-      const markRect = query('.space-mark').getBoundingClientRect(),
-        logoRect = query('.logo img').getBoundingClientRect();
+      const markRect = query('.space-mark').getBoundingClientRect();
+      const logoRect = query('.logo img').getBoundingClientRect();
       space.style.setProperty(
         '--sx',
         `${Math.round(logoRect.left + logoRect.width / 2 - innerWidth / 2)}px`,

@@ -7,10 +7,10 @@ const STEP = 0.29;
 
 export const createWalking = ({ sound, onArrive }) => {
   const hero = { x: 1180, up: 0, rise: 0, facing: 1, moving: false };
-  let target = null,
-    pace = SPEED,
-    waiting = null,
-    stepIn = 0;
+  let target = null;
+  let pace = SPEED;
+  let waiting = null;
+  let stepIn = 0;
 
   const clamp = x => Math.min(BOUNDS.walkTo, Math.max(BOUNDS.walkFrom, x));
 

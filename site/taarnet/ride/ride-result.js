@@ -1,8 +1,8 @@
-import { make } from '../../assets/js/core/elements.js';
-import { secondsText } from './ride-record.js';
+import { byId, make } from '../../assets/js/core/elements.js';
+import { oneDecimal } from '../../assets/js/core/text.js';
 
 export const createResult = ({ onAgain, onUp, onShare }) => {
-  const box = document.getElementById('resultat');
+  const box = byId('resultat');
   const time = make('p', 'resultat-tid');
   const record = make('p', 'resultat-rekord');
   const note = make('p', 'resultat-besked');
@@ -36,10 +36,10 @@ export const createResult = ({ onAgain, onUp, onShare }) => {
   return {
     show: ({ seconds, best, before }) => {
       note.textContent = '';
-      time.textContent = `Du trillede ned på ${secondsText(seconds)} sekunder.`;
+      time.textContent = `Du trillede ned på ${oneDecimal(seconds)} sekunder.`;
       record.textContent = best
         ? 'Ny rekord!'
-        : `Din bedste tid er ${secondsText(before)} sekunder.`;
+        : `Din bedste tid er ${oneDecimal(before)} sekunder.`;
       box.hidden = false;
       document.body.dataset.resultat = 'ja';
       again.focus({ preventScroll: true });

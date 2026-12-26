@@ -23,8 +23,8 @@ import { box, seeded, shape } from './shapes.js';
 export const castle = () => {
   let pinNo = 0;
   const castlePin = (...args) => piece(`pin-${++pinNo}`, pin(...args));
-  const r = seeded(131),
-    doorsX = [738, 888];
+  const r = seeded(131);
+  const doorsX = [738, 888];
   const back = castleSky();
   const mountains = castleMountains(r);
   const keep = castleKeep(r, castlePin);

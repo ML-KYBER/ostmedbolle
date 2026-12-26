@@ -4,19 +4,20 @@ import { arch, jetty, lantern, pane, sack } from './props.js';
 import { MILL, HILL, groundAt, mill, wings, yard, kite } from './hvede-farm.js';
 
 const reach = angle => 1 + 0.07 * Math.sin(angle * 2 + 1.2) + 0.04 * Math.sin(angle * 5);
+
 const pathHeight = z => {
   if (z < 19) return Math.max(1.98, groundAt(z) + 0.1);
   return z < 22.4 ? 2 : 1.05;
 };
 
 const path = () => {
-  const position = [],
-    index = [];
+  const position = [];
+  const index = [];
   for (let i = 0; i <= 20; i++) {
-    const z = 1 + i * 1.15,
-      x = 1.6 * Math.cos(z * 0.13) + 0.3 * Math.sin(z * 0.9),
-      half = 1.05 + 0.2 * Math.sin(z * 1.7),
-      y = pathHeight(z);
+    const z = 1 + i * 1.15;
+    const x = 1.6 * Math.cos(z * 0.13) + 0.3 * Math.sin(z * 0.9);
+    const half = 1.05 + 0.2 * Math.sin(z * 1.7);
+    const y = pathHeight(z);
     position.push(x - half, y, z, x + half, y, z);
     if (i < 20) index.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
   }
@@ -62,14 +63,14 @@ const straw = (radius, from, to) => (x, y, z) => {
 };
 
 const row = (radius, from, to) => {
-  const count = earsIn(radius, from, to),
-    position = [],
-    index = [];
+  const count = earsIn(radius, from, to);
+  const position = [];
+  const index = [];
   for (let i = 0; i <= count; i++) {
-    const angle = from + ((to - from) * i) / count,
-      tip = i % 2,
-      edge = i === 0 || i === count ? 0.35 : 1,
-      low = groundAt(radius);
+    const angle = from + ((to - from) * i) / count;
+    const tip = i % 2;
+    const edge = i === 0 || i === count ? 0.35 : 1;
+    const low = groundAt(radius);
     for (const [out, up] of [
       [0.62, 0],
       [0.66 + 0.12 * tip, 0.95],
@@ -83,8 +84,8 @@ const row = (radius, from, to) => {
       );
     if (i < count)
       for (let k = 0; k < 3; k++) {
-        const a = i * 4 + k,
-          b = a + 4;
+        const a = i * 4 + k;
+        const b = a + 4;
         index.push(a, a + 1, b, b, a + 1, b + 1);
       }
   }
@@ -109,8 +110,8 @@ const wheat = () => {
 };
 
 export const buildHvede = () => {
-  const model = createModel(),
-    group = new THREE.Group();
+  const model = createModel();
+  const group = new THREE.Group();
   ground(model);
   mill(model);
   yard(model);
@@ -125,14 +126,14 @@ export const buildHvede = () => {
   model.add(rod(0.1, 0.13, 1.5, 6), '#a86a3c', { at: [-19.5, 2.1, 9], line: 1.6 });
   group.add(model.build());
 
-  const field = wheat(),
-    sway = alive(field, (spot, t) => {
-      const up = spot[1] - groundAt(Math.sqrt(spot[0] * spot[0] + spot[2] * spot[2]));
-      if (up < 0.3) return;
-      const push = up * (0.1 + 0.15 * Math.sin(t * 1.5 - spot[0] * 0.32 + spot[2] * 0.2));
-      spot[0] += push;
-      spot[1] -= push * push * 0.3;
-    });
+  const field = wheat();
+  const sway = alive(field, (spot, t) => {
+    const up = spot[1] - groundAt(Math.sqrt(spot[0] * spot[0] + spot[2] * spot[2]));
+    if (up < 0.3) return;
+    const push = up * (0.1 + 0.15 * Math.sin(t * 1.5 - spot[0] * 0.32 + spot[2] * 0.2));
+    spot[0] += push;
+    spot[1] -= push * push * 0.3;
+  });
   group.add(field);
   const sails = wings();
   sails.position.set(MILL[0], MILL[1] + 11.1, MILL[2] + 3.7);
@@ -141,8 +142,8 @@ export const buildHvede = () => {
   flyer.position.set(-19.5, 2.7, 9);
   group.add(flyer);
 
-  const lights = createModel(),
-    house = within(lights, { at: [-7.6, 3.5, 3.4], turn: [0, 0.35, 0] });
+  const lights = createModel();
+  const house = within(lights, { at: [-7.6, 3.5, 3.4], turn: [0, 0.35, 0] });
   pane(house, { at: [0.95, 1.25, 3.05], width: 1.25, height: 1, lamp: true });
   pane(house, { at: [0, 3, 3.05], width: 0.85, height: 0.8, lamp: true });
   for (const [y, z] of [
@@ -154,8 +155,11 @@ export const buildHvede = () => {
       line: 0,
       lamp: true,
     });
-  const windows = lights.build(),
-    shines = [halo(6, [-5.7, 5, 6.6], 0.6), halo(5, [MILL[0], MILL[1] + 6, MILL[2] + 3.4], 0.6)];
+  const windows = lights.build();
+  const shines = [
+    halo(6, [-5.7, 5, 6.6], 0.6),
+    halo(5, [MILL[0], MILL[1] + 6, MILL[2] + 3.4], 0.6),
+  ];
   group.add(windows, ...shines);
 
   let turned = 0.45;

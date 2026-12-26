@@ -1,4 +1,5 @@
 import * as THREE from '../../../three/three.module.min.js';
+import { easeOut } from '../../core/easing.js';
 
 export const RIPPLE_MS = 1100;
 
@@ -63,7 +64,7 @@ export const createRipples = () => {
     shapes[i].set(
       wave.x,
       wave.y,
-      wave.radius * (1 - (1 - Math.max(progress, 0)) ** 3),
+      wave.radius * easeOut(Math.max(progress, 0)),
       isOn ? wave.strength * Math.min(1, progress * 8) * (1 - progress) ** 1.5 : 0,
     );
     glows[i].set(

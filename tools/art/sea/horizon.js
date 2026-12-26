@@ -1,10 +1,11 @@
 import * as H from './hand.js';
+
 const { num, seeded, soft, line, drawn, poly } = H;
 
-const FAR = 'var(--fjernt, #A9C6DE)',
-  PALE = 'var(--fjernt-lys, #C4D9EA)',
-  DEEP = 'var(--fjernt-dyb, #93B5D2)',
-  BASE = 180;
+const FAR = 'var(--fjernt, #A9C6DE)';
+const PALE = 'var(--fjernt-lys, #C4D9EA)';
+const DEEP = 'var(--fjernt-dyb, #93B5D2)';
+const BASE = 180;
 
 const far = () => {
   const r = seeded(6503);
@@ -81,13 +82,13 @@ const far = () => {
 };
 
 const wave = (fill, foam, dark, seedValue, crest, top) => () => {
-  const n = 5,
-    w = 400 / n,
-    lift = [0, 3, -2, 2, -1];
+  const n = 5;
+  const w = 400 / n;
+  const lift = [0, 3, -2, 2, -1];
   let edge = '';
   for (let i = 0; i < n; i++) {
-    const x = i * w,
-      a = crest + lift[i];
+    const x = i * w;
+    const a = crest + lift[i];
     edge += `C${num(x + w * 0.2)},${top + 3} ${num(x + w * 0.3)},${num(top - a)} ${num(x + w * 0.52)},${num(top - a)}C${num(x + w * 0.74)},${num(top - a)} ${num(x + w * 0.8)},${top - 3} ${num(x + w)},${top}`;
   }
   const small = (x, y, s, color, width) =>
@@ -97,8 +98,8 @@ const wave = (fill, foam, dark, seedValue, crest, top) => () => {
       color,
     );
   const curls = Array.from({ length: n }, (_, i) => {
-    const x = i * w + w * 0.52,
-      y = top - crest - lift[i];
+    const x = i * w + w * 0.52;
+    const y = top - crest - lift[i];
     return line(`M${num(x - 6)},${num(y + 9)}q${num(9)},-5 18,1`, 2.6, foam, { opacity: '.8' });
   }).join('');
   return (

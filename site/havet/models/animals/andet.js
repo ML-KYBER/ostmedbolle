@@ -20,21 +20,21 @@ const buildRing = () =>
     .build();
 
 const buildPig = () => {
-  const model = createModel(),
-    form = body(
-      [
-        [-0.56, 0.23, 0.01, 0.01],
-        [-0.54, 0.23, 0.08, 0.075, 0.075],
-        [-0.46, 0.25, 0.135, 0.13, 0.12],
-        [-0.33, 0.27, 0.185, 0.19, 0.17],
-        [-0.17, 0.24, 0.215, 0.21, 0.2],
-        [0.08, 0.2, 0.27, 0.25, 0.22],
-        [0.32, 0.17, 0.23, 0.2, 0.2],
-        [0.47, 0.15, 0.1, 0.09, 0.1],
-        [0.5, 0.15, 0.01, 0.01],
-      ],
-      { sides: 12, parts: 1 },
-    );
+  const model = createModel();
+  const form = body(
+    [
+      [-0.56, 0.23, 0.01, 0.01],
+      [-0.54, 0.23, 0.08, 0.075, 0.075],
+      [-0.46, 0.25, 0.135, 0.13, 0.12],
+      [-0.33, 0.27, 0.185, 0.19, 0.17],
+      [-0.17, 0.24, 0.215, 0.21, 0.2],
+      [0.08, 0.2, 0.27, 0.25, 0.22],
+      [0.32, 0.17, 0.23, 0.2, 0.2],
+      [0.47, 0.15, 0.1, 0.09, 0.1],
+      [0.5, 0.15, 0.01, 0.01],
+    ],
+    { sides: 12, parts: 1 },
+  );
   model.add(
     form.shape,
     (x, y, z) => {
@@ -85,10 +85,10 @@ const buildPig = () => {
 };
 
 export const andet = () => {
-  const { weights, pose } = createPoses(['svoem', 'spring', 'dyk']),
-    group = new THREE.Group(),
-    ring = buildRing(),
-    pig = buildPig();
+  const { weights, pose } = createPoses(['svoem', 'spring', 'dyk']);
+  const group = new THREE.Group();
+  const ring = buildRing();
+  const pig = buildPig();
   group.add(ring, pig);
   const update = t => {
     ring.rotation.set(0.05 * Math.sin(t * 1.5), 0, 0.05 * Math.cos(t * 1.2));

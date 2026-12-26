@@ -1,4 +1,5 @@
 import { storage } from '../../../assets/js/core/storage.js';
+import { oneDecimal } from '../../../assets/js/core/text.js';
 import { createBackButton, replaceSheetContent, sheetContent } from '../core/panel.js';
 import {
   FALLBACK_ERROR,
@@ -18,7 +19,6 @@ import {
   createButton,
   createElement,
   createPrivacyNote,
-  formatScore,
   fullSetScoreParts,
 } from '../core/helpers.js';
 
@@ -52,37 +52,36 @@ const communityScoreText = (entry, short) => {
   if (score == null)
     return `${count} har bedømt. Folkets score vises fra ${communityScores.minimumCount}.`;
   return short
-    ? `Folkets score ${formatScore(score)} (${count})`
-    : `Folkets score ${formatScore(score)} fra ${count} bedømmelser`;
+    ? `Folkets score ${oneDecimal(score)} (${count})`
+    : `Folkets score ${oneDecimal(score)} fra ${count} bedømmelser`;
 };
 
 export const showCommunityScore = async place => {
   const scores = await fetchCommunityScores();
   if (activePlace() !== place) return;
-  const entry = scores[place.slug],
-    mine = myRatings()[place.slug];
+  const entry = scores[place.slug];
+  const mine = myRatings()[place.slug];
   for (const line of sheetContent.querySelectorAll('.kort-folk, .folk-linje')) {
     line.hidden = Boolean(place.lukket && !entry?.[0]);
     line.textContent =
       communityScoreText(entry, line.classList.contains('kort-folk')) +
-      (mine ? `. Din: ${formatScore(mine.bmo)}` : '');
+      (mine ? `. Din: ${oneDecimal(mine.bmo)}` : '');
   }
 };
 
 const bmoScoreFrom = grades => {
-  const core = [grades.bolle, grades.ost, grades.smor],
-    weighted =
-      2 * (3 * grades.bolle + 2 * grades.ost + grades.smor) -
-      (Math.max(...core) - Math.min(...core));
+  const core = [grades.bolle, grades.ost, grades.smor];
+  const weighted =
+    2 * (3 * grades.bolle + 2 * grades.ost + grades.smor) - (Math.max(...core) - Math.min(...core));
   return Math.floor((10 * weighted + 6) / 12) / 10;
 };
 
 const fullSetScoreFrom = grades => {
   if (grades.kaffe == null || grades.sodt == null) return null;
-  const all = [grades.bolle, grades.ost, grades.smor, grades.kaffe, grades.sodt],
-    weighted =
-      2 * (3 * grades.bolle + 2 * grades.ost + 2 * grades.sodt + grades.smor + grades.kaffe) -
-      (Math.max(...all) - Math.min(...all));
+  const all = [grades.bolle, grades.ost, grades.smor, grades.kaffe, grades.sodt];
+  const weighted =
+    2 * (3 * grades.bolle + 2 * grades.ost + 2 * grades.sodt + grades.smor + grades.kaffe) -
+    (Math.max(...all) - Math.min(...all));
   return Math.floor((10 * weighted + 9) / 18) / 10;
 };
 
@@ -162,10 +161,10 @@ const openRatingForm = (place, fromKeyboard) => {
   };
 
   const updateLiveScore = () => {
-    const grades = readGrades(),
-      complete = Boolean(grades.bolle && grades.ost && grades.smor);
+    const grades = readGrades();
+    const complete = Boolean(grades.bolle && grades.ost && grades.smor);
     submitButton.disabled = !complete;
-    liveScore.value.textContent = complete ? formatScore(bmoScoreFrom(grades)) : '–';
+    liveScore.value.textContent = complete ? oneDecimal(bmoScoreFrom(grades)) : '–';
     liveScore.caption.textContent = complete ? 'ud af 6' : PICK_PROMPT;
     const fullSet = complete ? fullSetScoreFrom(grades) : null;
     liveScore.fullSet.hidden = fullSet == null;
@@ -223,7 +222,7 @@ const showThanks = (place, result) => {
   const heading = createElement('h2', null, 'Tak!');
   heading.tabIndex = -1;
   const score = scoreRow('Din BMO-score');
-  score.value.textContent = formatScore(result.bmo);
+  score.value.textContent = oneDecimal(result.bmo);
   score.caption.textContent = 'ud af 6';
   if (result.kit != null) {
     score.fullSet.hidden = false;
@@ -231,7 +230,7 @@ const showThanks = (place, result) => {
   }
   const facts = createElement('ul', 'fakta');
   if (bmoScore != null)
-    facts.append(createElement('li', null, `Bolle med Ost gav ${formatScore(bmoScore)}`));
+    facts.append(createElement('li', null, `Bolle med Ost gav ${oneDecimal(bmoScore)}`));
   facts.append(createElement('li', null, communityScoreText(result.folk, false)));
   const buttons = createElement('div', 'tak-knapper');
   if (place.kandidat) {

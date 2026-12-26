@@ -1,13 +1,14 @@
 import * as H from './hand.js';
+
 const { C, INK, num, seeded, box, drawn, shape, soft, line, dot, ring } = H;
 const { rect, faint, tint, nail, oblong, egg, rod, curve } = H;
 
-const LENGTH = 1480,
-  BOARD = 74,
-  SLAB = 30,
-  BEAM = 48,
-  DEEP = 380,
-  WET = 92;
+const LENGTH = 1480;
+const BOARD = 74;
+const SLAB = 30;
+const BEAM = 48;
+const DEEP = 380;
+const WET = 92;
 const TONES = [C.wood, '#D39859', C.woodLight, C.wood, '#CC9152'];
 
 const level = (r, x1, x2, y, amount) => {
@@ -21,9 +22,9 @@ const level = (r, x1, x2, y, amount) => {
 };
 
 const deck = (r, x1, x2, tones = TONES) => {
-  let boards = '',
-    seams = '',
-    details = '';
+  let boards = '';
+  let seams = '';
+  let details = '';
   for (let x = x1, i = 0; x < x2 - 1; x += BOARD, i++) {
     const end = Math.min(x2, x + BOARD);
     boards += soft(rect(x, 0, end, SLAB), tones[(i * 3) % tones.length]);
@@ -115,9 +116,9 @@ const swag = (x1, x2, y, sag) => {
 };
 
 const dock = () => {
-  const r = seeded(6011),
-    at = [132, 428, 724, 1020, 1316],
-    brace = (x1, x2) => rod(`M${x1 + 26},${BEAM + 14}L${x2 + 6},${WET + 74}`, 9, C.woodDark);
+  const r = seeded(6011);
+  const at = [132, 428, 724, 1020, 1316];
+  const brace = (x1, x2) => rod(`M${x1 + 26},${BEAM + 14}L${x2 + 6},${WET + 74}`, 9, C.woodDark);
   return (
     brace(at[0], at[1]) +
     rod(`M${at[3] + 26},${WET + 74}L${at[4] + 6},${BEAM + 14}`, 9, C.woodDark) +
@@ -162,10 +163,10 @@ const bollard = (r, x) =>
   rod(`M${x + 11},-14Q${x + 24},-8 ${x + 22},8Q${x + 19},22 ${x + 27},26`, 3, C.rope);
 
 const end = () => {
-  const r = seeded(6029),
-    rungs = Array.from({ length: 7 }, (_, i) =>
-      rod(`M104,${-2 + i * 34}H128`, 4.4, C.stoneLight),
-    ).join('');
+  const r = seeded(6029);
+  const rungs = Array.from({ length: 7 }, (_, i) =>
+    rod(`M104,${-2 + i * 34}H128`, 4.4, C.stoneLight),
+  ).join('');
   return (
     post(r, 62, 36) +
     deck(r, 0, 102, ['#CC9152', C.wood]) +

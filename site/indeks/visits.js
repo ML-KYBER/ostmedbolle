@@ -15,9 +15,9 @@ const areaOf = place => {
 const sorted = values => [...values].sort((a, b) => a - b);
 
 export const quartile = (values, p) => {
-  const s = sorted(values),
-    h = p * (s.length + 1),
-    lo = Math.floor(h);
+  const s = sorted(values);
+  const h = p * (s.length + 1);
+  const lo = Math.floor(h);
   if (lo < 1) return s[0];
   if (lo >= s.length) return s[s.length - 1];
   return s[lo - 1] + (h - lo) * (s[lo] - s[lo - 1]);
@@ -51,8 +51,8 @@ export const pricedVisits = places =>
 const TIE_TOLERANCE = 1e-9;
 
 const movedPrice = (price, fromMonth, toMonth, series) => {
-  const from = seriesValueAt(series, fromMonth),
-    to = seriesValueAt(series, toMonth);
+  const from = seriesValueAt(series, fromMonth);
+  const to = seriesValueAt(series, toMonth);
   return from === to ? price : (price * to) / from;
 };
 
@@ -75,18 +75,18 @@ export const priceVerdict = (
   const n = visits.length;
   if (!n) return null;
   const prices = visits.map(visit => movedPrice(visit.pris, visit.dato.slice(0, 7), month, series));
-  let below = 0,
-    equal = 0;
+  let below = 0;
+  let equal = 0;
   for (const p of prices)
     if (Math.abs(p - price) < TIE_TOLERANCE) equal++;
     else if (p < price) below++;
-  const above = n - below - equal,
-    cheaper = below + equal / 2,
-    dearer = above + equal / 2,
-    cheaperInterval = wilsonInterval(cheaper, n),
-    q1 = quartile(prices, 0.25),
-    q3 = quartile(prices, 0.75),
-    cheaperPct = Math.round((cheaper / n) * 100);
+  const above = n - below - equal;
+  const cheaper = below + equal / 2;
+  const dearer = above + equal / 2;
+  const cheaperInterval = wilsonInterval(cheaper, n);
+  const q1 = quartile(prices, 0.25);
+  const q3 = quartile(prices, 0.75);
+  const cheaperPct = Math.round((cheaper / n) * 100);
   return {
     n,
     price,

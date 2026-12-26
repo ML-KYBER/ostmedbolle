@@ -5,11 +5,11 @@ import { sheetFrames } from './flugt-cave.js';
 import { backFrames } from './flugt-backdrop.js';
 import { ASSETS, outputTo } from './paths.js';
 
-const UNIT = 100,
-  GAP = 6,
-  BLEED = 2,
-  OUT = outputTo(ASSETS),
-  ATLAS_OUT = process.argv[2] ? OUT : path.join(ASSETS, 'js', 'flugt');
+const UNIT = 100;
+const GAP = 6;
+const BLEED = 2;
+const OUT = outputTo(ASSETS);
+const ATLAS_OUT = process.argv[2] ? OUT : path.join(ASSETS, 'js', 'flugt');
 
 const SHEETS = [
   {
@@ -36,10 +36,10 @@ const pack = (frames, width, { reserve = null, ordered = false } = {}) => {
     h: Math.round(frame.h * UNIT),
   }));
   const placed = [];
-  let x,
-    y = 0,
-    row = 0,
-    left = GAP;
+  let x;
+  let y = 0;
+  let row = 0;
+  let left = GAP;
   const tall = reserve ? sized.filter(item => item.h >= reserve) : [];
   for (const item of tall) {
     placed.push({ ...item, x: left, y: 0 });

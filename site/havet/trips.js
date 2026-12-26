@@ -1,5 +1,6 @@
 import { addCheese } from '../assets/js/cheese/bank.js';
 import { wornHat } from '../assets/js/kiosk/hats.js';
+import { byId } from '../assets/js/core/elements.js';
 import { dayKey } from './game/daily.js';
 import { PAGE } from './game/lines.js';
 import { isNight } from './game/night.js';
@@ -8,17 +9,16 @@ import { playAshore } from './hud/ashore.js';
 import { sailWithoutDepth } from './hud/no-depth.js';
 import { fadeOut, rooms, showRoom } from './rooms.js';
 
-const byId = id => document.getElementById(id);
-const waiting = byId('venter'),
-  gauge = byId('venter-maaler'),
-  canvas = byId('laerred'),
-  film = byId('filmen'),
-  outage = byId('tabt');
+const waiting = byId('venter');
+const gauge = byId('venter-maaler');
+const canvas = byId('laerred');
+const film = byId('filmen');
+const outage = byId('tabt');
 
 export const createTrips = app => {
   const { hud, radio, sound, still } = app;
-  let loading = null,
-    locked = 0;
+  let loading = null;
+  let locked = 0;
 
   const go = next => {
     app.where = next;
@@ -90,8 +90,8 @@ export const createTrips = app => {
       clearTimeout(slow);
       waiting.hidden = true;
     }
-    const { voyage } = app,
-      first = sea().trips === 0;
+    const { voyage } = app;
+    const first = sea().trips === 0;
     castOff();
     voyage.setNight(isNight());
     await voyage.readyFilm(film);

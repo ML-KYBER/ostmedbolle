@@ -12,12 +12,12 @@ const widthOf = (ctx, text) =>
 
 const arrange = (ctx, names) => {
   const arcs = RINGS.flatMap(r => [
-      { r, top: true, room: r * SPREAD, names: [], used: 0 },
-      { r: r + SIZE * 0.6, top: false, room: r * SPREAD, names: [], used: 0 },
-    ]),
-    sorted = names
-      .map(name => ({ name, width: widthOf(ctx, name) }))
-      .sort((a, b) => b.width - a.width);
+    { r, top: true, room: r * SPREAD, names: [], used: 0 },
+    { r: r + SIZE * 0.6, top: false, room: r * SPREAD, names: [], used: 0 },
+  ]);
+  const sorted = names
+    .map(name => ({ name, width: widthOf(ctx, name) }))
+    .sort((a, b) => b.width - a.width);
   for (const entry of sorted) {
     const arc = arcs.find(({ room, used }) => used + entry.width + GAP <= room);
     if (!arc) continue;
@@ -28,14 +28,14 @@ const arrange = (ctx, names) => {
 };
 
 const writeArc = (ctx, { r, top, names, used, room }, color, dy) => {
-  const space = GAP + (room - used) / names.length,
-    total = names.reduce((sum, { width }) => sum + width + space, 0);
+  const space = GAP + (room - used) / names.length;
+  const total = names.reduce((sum, { width }) => sum + width + space, 0);
   let along = -total / 2 + space / 2;
   ctx.fillStyle = color;
   for (const { name } of names) {
     for (const letter of name) {
-      const w = ctx.measureText(letter).width,
-        angle = ((along + w / 2) / r) * (top ? 1 : -1) + (top ? -Math.PI / 2 : Math.PI / 2);
+      const w = ctx.measureText(letter).width;
+      const angle = ((along + w / 2) / r) * (top ? 1 : -1) + (top ? -Math.PI / 2 : Math.PI / 2);
       ctx.save();
       ctx.translate(Math.cos(angle) * r, Math.sin(angle) * r + dy);
       ctx.rotate(top ? angle + Math.PI / 2 : angle - Math.PI / 2);
@@ -58,21 +58,21 @@ const names = (ctx, list, dark, light) => {
 };
 
 export const createChamber = (sixes, scale) => {
-  const wide = HEART.r * 2,
-    list = [...new Set(sixes.map(({ navn }) => navn))],
-    inside = draw =>
-      bake(wide, wide, scale, ctx => {
-        ctx.translate(HEART.r, HEART.r);
-        draw(ctx);
-      }),
-    wall = inside(ctx => {
-      dot(ctx, 0, 0, HEART.r, HEART.r, '#dd8a25');
-      dot(ctx, 6, 9, HEART.r - 12, HEART.r - 12, '#ffc765');
-      dot(ctx, 0, 0, 150, 150, '#ffe09a');
-      for (const r of [342, 150]) dot(ctx, 0, 0, r, r, null, 2.6, '#c97a12');
-      names(ctx, list, '#6b360a', '#ffe9b8');
-    }),
-    shine = inside(ctx => names(ctx, list, '#fffdf0', null));
+  const wide = HEART.r * 2;
+  const list = [...new Set(sixes.map(({ navn }) => navn))];
+  const inside = draw =>
+    bake(wide, wide, scale, ctx => {
+      ctx.translate(HEART.r, HEART.r);
+      draw(ctx);
+    });
+  const wall = inside(ctx => {
+    dot(ctx, 0, 0, HEART.r, HEART.r, '#dd8a25');
+    dot(ctx, 6, 9, HEART.r - 12, HEART.r - 12, '#ffc765');
+    dot(ctx, 0, 0, 150, 150, '#ffe09a');
+    for (const r of [342, 150]) dot(ctx, 0, 0, r, r, null, 2.6, '#c97a12');
+    names(ctx, list, '#6b360a', '#ffe9b8');
+  });
+  const shine = inside(ctx => names(ctx, list, '#fffdf0', null));
 
   return (ctx, glow, lit) => {
     const { x, y, r } = HEART;

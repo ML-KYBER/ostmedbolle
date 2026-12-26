@@ -1,4 +1,5 @@
 import * as H from './kit.js';
+
 const { C, INK, CREAM, CHEESE, num, seeded, drawn, soft, line, dot, ring, shape, tint, town } = H;
 
 const SIGNS = [
@@ -20,6 +21,7 @@ const GOLD = '#FFD27A';
 
 const circle = (r, cx = 400, cy = 400) =>
   `M${cx - r},${cy}a${r},${r} 0 1 0 ${2 * r},0a${r},${r} 0 1 0 ${-2 * r},0Z`;
+
 const wheel = () => {
   const spokes = SIGNS.map((_, i) => {
     const angle = ((i + 0.5) * Math.PI) / 6;
@@ -45,6 +47,7 @@ const wheel = () => {
     signs
   );
 };
+
 const cat = eyes => () => {
   const r = seeded(3);
   const FUR = '#33272F';
@@ -93,6 +96,7 @@ const cat = eyes => () => {
     H.sparkle(120, 176, 13, CHEESE, 3)
   );
 };
+
 const swirl = () =>
   [0, 120, 240]
     .map(
@@ -110,6 +114,7 @@ const swirl = () =>
         }</g>`,
     )
     .join('');
+
 const glass = () =>
   ring(300, 300, 290, 'none', 14) +
   `<circle cx="300" cy="300" r="276" fill="none" stroke="#E4D6FF" stroke-width="9" opacity=".8"/>` +

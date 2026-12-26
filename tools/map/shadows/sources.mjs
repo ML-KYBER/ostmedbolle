@@ -49,10 +49,10 @@ class Triangles {
 }
 
 const readNumber = (buffer, at, out) => {
-  let position = at,
-    value = 0,
-    scale = 0,
-    byte = buffer[position];
+  let position = at;
+  let value = 0;
+  let scale = 0;
+  let byte = buffer[position];
   const negative = byte === 45;
   if (negative) byte = buffer[++position];
   for (; ; byte = buffer[++position]) {
@@ -96,9 +96,9 @@ const readCopenhagen = async (zip, triangles) => {
   const unzip = spawn('unzip', ['-p', zip], { stdio: ['ignore', 'pipe', 'inherit'] });
   const addPolygon = corners =>
     triangles.addFace(corners.map(([e, n, z]) => [e - ORIGIN.east, n - ORIGIN.north, z]));
-  let parts = [],
-    size = 0,
-    rest = Buffer.alloc(0);
+  let parts = [];
+  let size = 0;
+  let rest = Buffer.alloc(0);
   const read = isLast => {
     const buffer = Buffer.concat([rest, ...parts]);
     rest = Buffer.from(buffer.subarray(readPolygons(buffer, isLast, addPolygon)));
@@ -114,10 +114,10 @@ const readCopenhagen = async (zip, triangles) => {
 };
 
 const fromSystem34 = ([east, north, z]) => {
-  const x = (east - SYSTEM_34.anchor[0]) * SYSTEM_34.scale,
-    y = (north - SYSTEM_34.anchor[1]) * SYSTEM_34.scale,
-    cos = Math.cos(SYSTEM_34.turn),
-    sin = Math.sin(SYSTEM_34.turn);
+  const x = (east - SYSTEM_34.anchor[0]) * SYSTEM_34.scale;
+  const y = (north - SYSTEM_34.anchor[1]) * SYSTEM_34.scale;
+  const cos = Math.cos(SYSTEM_34.turn);
+  const sin = Math.sin(SYSTEM_34.turn);
   return [cos * x - sin * y + SYSTEM_34.local[0], sin * x + cos * y + SYSTEM_34.local[1], z];
 };
 
@@ -127,9 +127,9 @@ const withoutRepeats = corners =>
   );
 
 const readDrawing = async (file, onFace) => {
-  let code = null,
-    entity = null,
-    polyline = null;
+  let code = null;
+  let entity = null;
+  let polyline = null;
   const finish = () => {
     if (!entity) return;
     const { type } = entity;
@@ -186,14 +186,14 @@ export const loadTriangles = async folder => {
   mkdirSync(folder, { recursive: true });
   const cache = `${folder}/triangles.f32`;
   if (existsSync(cache) && statSync(cache).size) return readShared(cache, Float32Array);
-  const zip = `${folder}/soldata3dkoebenhavn.zip`,
-    triangles = new Triangles();
+  const zip = `${folder}/soldata3dkoebenhavn.zip`;
+  const triangles = new Triangles();
   await download(COPENHAGEN, zip);
   await readCopenhagen(zip, triangles);
   console.log('Copenhagen:', triangles.length / 9, 'triangles');
   for (const [name, path] of Object.entries(FREDERIKSBERG)) {
-    const drawing = `${folder}/${name}.dwg`,
-      exchange = `${folder}/${name}.dxf`;
+    const drawing = `${folder}/${name}.dwg`;
+    const exchange = `${folder}/${name}.dxf`;
     await download(`${PORTAL}/0461ae3e-f25e-49df-8fcf-aa10625469b2/resource/${path}`, drawing);
     if (!existsSync(exchange)) execFileSync('dwg2dxf', ['-v0', '-y', '-o', exchange, drawing]);
     await readFrederiksberg(exchange, triangles);

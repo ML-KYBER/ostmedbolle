@@ -47,10 +47,10 @@ export const visitCheck = (status, stay) => {
 export const schedule = ({ order, metres, start, end, startTime, stay, statusAt }) => {
   const legs = [];
   const visits = [];
-  let time = startTime,
-    walked = 0,
-    from = start ?? order[0]?.point,
-    reachable = true;
+  let time = startTime;
+  let walked = 0;
+  let from = start ?? order[0]?.point;
+  let reachable = true;
   const walk = to => {
     if (from === to) return { metres: 0, minutes: 0 };
     const distance = metres[from]?.[to];

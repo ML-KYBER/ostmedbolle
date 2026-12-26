@@ -114,8 +114,8 @@ const cheeseLayer = (answer, bottom, top) => {
 };
 
 const createSeed = (i, answer, bunBase) => {
-  const x = 84 + i * 11 + (i % 2) * 3,
-    y = bunBase - 46 * (1 - ((x - 150) / 90) ** 2) + 7 + (i % 3) * 4;
+  const x = 84 + i * 11 + (i % 2) * 3;
+  const y = bunBase - 46 * (1 - ((x - 150) / 90) ** 2) + 7 + (i % 3) * 4;
   if (answer === 'perfekt')
     return createSvgElement('circle', { cx: x, cy: y, r: 1.5, class: 'q-birkes' });
   return createSvgElement('ellipse', {
@@ -185,8 +185,8 @@ const flagLayer = (answer, bunBase) =>
   );
 
 const layersFor = ({ bolle, smor, ost, kit, pris, hvor }) => {
-  const layers = [shadowLayer(), baseLayer(bolle)],
-    butterHeight = BUTTER_HEIGHTS[smor] ?? 0;
+  const layers = [shadowLayer(), baseLayer(bolle)];
+  const butterHeight = BUTTER_HEIGHTS[smor] ?? 0;
   let stackTop = 146 - butterHeight;
   if (butterHeight) layers.push(butterLayer(stackTop));
   if (ost) {

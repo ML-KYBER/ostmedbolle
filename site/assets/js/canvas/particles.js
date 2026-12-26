@@ -1,12 +1,12 @@
 import { pickRandom, randomBetween } from '../core/random.js';
 
-export const crumbs = [],
-  popups = [];
+export const crumbs = [];
+export const popups = [];
 
 export function burstCrumbs(x, y, count, colors, speed = 1) {
   for (let i = 0; i < count; i++) {
-    const angle = randomBetween(-Math.PI * 0.95, -Math.PI * 0.05),
-      velocity = randomBetween(80, 260) * speed;
+    const angle = randomBetween(-Math.PI * 0.95, -Math.PI * 0.05);
+    const velocity = randomBetween(80, 260) * speed;
     crumbs.push({
       x,
       y,

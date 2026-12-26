@@ -1,4 +1,4 @@
-import { smooth } from '../town.js';
+import { smooth } from '../../core/easing.js';
 import { IN, LAND, OUT, fade, move, pose } from './kit.js';
 
 const WINDOW = [126, 566];

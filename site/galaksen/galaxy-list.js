@@ -1,10 +1,10 @@
-import { make, makeSvg } from '../assets/js/core/elements.js';
+import { byId, make, makeSvg } from '../assets/js/core/elements.js';
 import {
   createPlaceCard,
   showListPage,
   showListUnderMessage,
 } from '../assets/js/pages/place-cards.js';
-import { dateText, priceText, scoreText } from './planets.js';
+import { longDate, oneDecimal, priceText } from '../assets/js/core/text.js';
 
 const COLOURS = {
   floede: '#f1e6cb',
@@ -15,8 +15,6 @@ const COLOURS = {
 };
 const SUN_RADIUS = 7;
 const MARGIN = 4;
-
-const byId = id => document.getElementById(id);
 
 const galaxyDrawing = ({ rings, planets, outer }) => {
   const edge = outer + MARGIN;
@@ -45,10 +43,10 @@ const galaxyDrawing = ({ rings, planets, outer }) => {
 const tie = text => text.replace(/ /g, '\u00a0');
 
 const factsOf = ({ cheese, price, date }) =>
-  `Ost: ${cheese ?? 'ikke oplyst'}. ${tie(`Pris: ${priceText(price).replace(/\.?$/, '.')}`)} Besøgt ${tie(dateText(date))}.`;
+  `Ost: ${cheese ?? 'ikke oplyst'}. ${tie(`Pris: ${priceText(price).replace(/\.?$/, '.')}`)} Besøgt ${tie(longDate(date))}.`;
 
 const whereOf = ({ district, score }, ringName) =>
-  `${district === ringName ? '' : `${district}, `}BMO-score ${scoreText(score)}`;
+  `${district === ringName ? '' : `${district}, `}BMO-score ${oneDecimal(score)}`;
 
 const cardOf = (planet, ringName) =>
   createPlaceCard(

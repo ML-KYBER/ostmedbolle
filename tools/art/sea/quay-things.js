@@ -1,13 +1,14 @@
 import * as H from './hand.js';
+
 const { C, INK, num, seeded, box, drawn, shape, soft, line, dot, ring } = H;
 const { rect, faint, tint, nail, egg, rod, word, turn } = H;
 
 const board = () => {
-  const r = seeded(6301),
-    leg = x =>
-      shape(box(x, 60, x + 12, 240, r, 34, 1), C.woodMid, 3.2) +
-      tint(rect(x + 7, 62, x + 10.5, 238), INK, 0.22) +
-      faint(`M${x + 4},190v30`, 1.7, 0.35);
+  const r = seeded(6301);
+  const leg = x =>
+    shape(box(x, 60, x + 12, 240, r, 34, 1), C.woodMid, 3.2) +
+    tint(rect(x + 7, 62, x + 10.5, 238), INK, 0.22) +
+    faint(`M${x + 4},190v30`, 1.7, 0.35);
   const specks = Array.from({ length: 46 }, () =>
     dot(32 + r() * 160, 62 + r() * 96, 0.9 + r() * 1.2, r() < 0.5 ? C.woodMid : C.crumb, {
       opacity: '.6',
@@ -15,8 +16,8 @@ const board = () => {
   ).join('');
   const tiles = side =>
     Array.from({ length: 5 }, (_, i) => {
-      const x = 112 + side * (18 + i * 18),
-        y = 12 + (18 + i * 18) * 0.31;
+      const x = 112 + side * (18 + i * 18);
+      const y = 12 + (18 + i * 18) * 0.31;
       return `M${num(x)},${num(y + 2)}L${num(x - side * 3)},47`;
     }).join('');
   return (
@@ -101,12 +102,12 @@ const sleepingCat = (x, y) =>
   );
 
 const crates = () => {
-  const r = seeded(6317),
-    cheeseMark =
-      shape('M98,144L130,144L130,122Q114,126 98,144Z', C.cheese, 2.4) +
-      dot(120, 137, 3, C.cheeseShade) +
-      dot(111, 140, 1.8, C.cheeseShade),
-    drum = 'M150,72Q144,120 154,180H214Q224,120 218,72Z';
+  const r = seeded(6317);
+  const cheeseMark =
+    shape('M98,144L130,144L130,122Q114,126 98,144Z', C.cheese, 2.4) +
+    dot(120, 137, 3, C.cheeseShade) +
+    dot(111, 140, 1.8, C.cheeseShade);
+  const drum = 'M150,72Q144,120 154,180H214Q224,120 218,72Z';
   return (
     crate(r, 8, 58, 66, 46, C.woodLight, { gap: 15 }) +
     shape(egg(r, 26, 54, 11, 9), C.butter, 2.6) +
@@ -134,23 +135,23 @@ const crates = () => {
 };
 
 const nets = () => {
-  const r = seeded(6329),
-    COLS = 13,
-    ROWS = 6;
+  const r = seeded(6329);
+  const COLS = 13;
+  const ROWS = 6;
   const at = (u, v) => {
-    const x = 26 + u * 208,
-      sag = Math.sin(u * Math.PI),
-      top = 40 + sag * 16,
-      low = 132 + Math.sin(u * Math.PI * 2 + 0.6) * 12 + sag * 14;
+    const x = 26 + u * 208;
+    const sag = Math.sin(u * Math.PI);
+    const top = 40 + sag * 16;
+    const low = 132 + Math.sin(u * Math.PI * 2 + 0.6) * 12 + sag * 14;
     return [x + Math.sin(v * 3 + u * 5) * 3, top + (low - top) * v];
   };
   let mesh = '';
   for (let j = 0; j < ROWS; j++)
     for (let i = 0; i < COLS; i++) {
-      const a = at(i / COLS, j / ROWS),
-        b = at((i + 1) / COLS, (j + 1) / ROWS),
-        c = at((i + 1) / COLS, j / ROWS),
-        d = at(i / COLS, (j + 1) / ROWS);
+      const a = at(i / COLS, j / ROWS);
+      const b = at((i + 1) / COLS, (j + 1) / ROWS);
+      const c = at((i + 1) / COLS, j / ROWS);
+      const d = at(i / COLS, (j + 1) / ROWS);
       mesh += `M${a.map(num)}L${b.map(num)}M${c.map(num)}L${d.map(num)}`;
     }
   const rim = v => 'M' + Array.from({ length: 15 }, (_, i) => at(i / 14, v).map(num)).join('L');

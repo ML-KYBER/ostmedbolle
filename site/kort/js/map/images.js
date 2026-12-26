@@ -31,8 +31,8 @@ export const loadMarkerAssets = async () => {
 
 const drawLabel = (ctx, text, { font, minWidth, right, top, height, fill, dashed }) => {
   ctx.font = font;
-  const width = Math.max(minWidth, ctx.measureText(text).width + 14),
-    left = right - width;
+  const width = Math.max(minWidth, ctx.measureText(text).width + 14);
+  const left = right - width;
   ctx.fillStyle = INK;
   ctx.beginPath();
   ctx.roundRect(left + 2, top + 2, width, height, height / 2);
@@ -90,8 +90,8 @@ const drawPlacePin = (bunNumber, label, peoplesChoice, selected) => {
     ctx.fillStyle = INK;
     ctx.beginPath();
     for (let i = 0; i < 10; i++) {
-      const radius = i % 2 ? 2.2 : 5,
-        angle = -Math.PI / 2 + (i * Math.PI) / 5;
+      const radius = i % 2 ? 2.2 : 5;
+      const angle = -Math.PI / 2 + (i * Math.PI) / 5;
       ctx.lineTo(9 + radius * Math.cos(angle), 43 + radius * Math.sin(angle));
     }
     ctx.fill();
@@ -204,9 +204,9 @@ const drawSunMark = () => {
 const doughImages = [];
 
 const drawDough = bunNumber => {
-  const [width, height] = [34, 24],
-    [plain, plainCtx] = createCanvas(width, height),
-    [dough, ctx] = createCanvas(width, height);
+  const [width, height] = [34, 24];
+  const [plain, plainCtx] = createCanvas(width, height);
+  const [dough, ctx] = createCanvas(width, height);
   plainCtx.drawImage(bunImages[bunNumber - 1], 1.5, 1, 31, 22);
   plainCtx.globalCompositeOperation = 'source-atop';
   plainCtx.fillStyle = 'rgba(255,244,222,.58)';
@@ -224,8 +224,8 @@ const drawDough = bunNumber => {
 };
 
 const drawUnvisitedPin = (bunNumber, label, { isSunny, isSelected }) => {
-  const dough = (doughImages[bunNumber] ??= drawDough(bunNumber)),
-    [canvas, ctx] = createCanvas(46, isSelected ? 42 : 40);
+  const dough = (doughImages[bunNumber] ??= drawDough(bunNumber));
+  const [canvas, ctx] = createCanvas(46, isSelected ? 42 : 40);
   if (isSelected) {
     ctx.save();
     ctx.translate(2.8, 3.5);
@@ -256,14 +256,14 @@ const drawUnvisitedPin = (bunNumber, label, { isSunny, isSelected }) => {
 };
 
 const drawStationBadge = code => {
-  const selected = code.endsWith('!'),
-    types = selected ? code.slice(0, -1) : code;
-  const radius = 8,
-    spacing = 13;
+  const selected = code.endsWith('!');
+  const types = selected ? code.slice(0, -1) : code;
+  const radius = 8;
+  const spacing = 13;
   const [canvas, ctx] = createCanvas(2 * radius + (types.length - 1) * spacing + 4, 2 * radius + 4);
   for (let i = 0; i < types.length; i++) {
-    const x = 1 + radius + i * spacing,
-      y = 1 + radius;
+    const x = 1 + radius + i * spacing;
+    const y = 1 + radius;
     ctx.fillStyle = INK;
     ctx.beginPath();
     ctx.arc(x + 1.5, y + 1.5, radius - 0.5, 0, 7);

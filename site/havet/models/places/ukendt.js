@@ -38,8 +38,8 @@ const crown = () => {
 };
 
 const chair = model => {
-  const deckchair = within(model, { at: [1.5, 1.15, 0.9], turn: [0, 0.5, 0], scale: 1.12 }),
-    cloth = pairs([-0.85, 1.72, -0.55, 1.08, -0.2, 0.58, 0.25, 0.42, 0.8, 0.62]);
+  const deckchair = within(model, { at: [1.5, 1.15, 0.9], turn: [0, 0.5, 0], scale: 1.12 });
+  const cloth = pairs([-0.85, 1.72, -0.55, 1.08, -0.2, 0.58, 0.25, 0.42, 0.8, 0.62]);
   for (let i = 0; i < cloth.length - 1; i++)
     for (let k = 0; k < 5; k++)
       deckchair.add(
@@ -120,8 +120,8 @@ const song = () => {
 };
 
 export const buildUkendt = () => {
-  const model = createModel(),
-    group = new THREE.Group();
+  const model = createModel();
+  const group = new THREE.Group();
   model.add(
     land(pairs([0.6, 1.3, 2.8, 1.15, 4.4, 0.72, 6, 0, 7, -1.3]), reach, 34),
     byHeight(above([0.72, 0], ['#f8e8c0', '#f3dfae', '#d8bf85'])),
@@ -130,8 +130,8 @@ export const buildUkendt = () => {
   const trunk = [[-0.4, 0.9, -1.4], [-0.15, 2.4, -1.4], [-0.45, 4.2, -1.25], CROWN];
   const curve = new THREE.CatmullRomCurve3(trunk.map(point => new THREE.Vector3(...point)));
   for (let i = 0; i < 9; i++) {
-    const a = curve.getPoint(i / 9),
-      b = curve.getPoint((i + 1) / 9);
+    const a = curve.getPoint(i / 9);
+    const b = curve.getPoint((i + 1) / 9);
     model.add(
       spar(a.toArray(), b.toArray(), 0.27 - 0.012 * i, 0.36 - 0.014 * i, 8),
       i % 2 ? '#b98352' : '#a86a3c',
@@ -153,12 +153,12 @@ export const buildUkendt = () => {
   tuft(model, [0.3, 1, -2.1], 1);
   tuft(model, [-1.3, 1, -1.5], 0.8);
   group.add(model.build());
-  const palm = crown(),
-    blow = alive(palm, (spot, t) => {
-      const out = Math.sqrt(spot[0] * spot[0] + spot[2] * spot[2]);
-      spot[1] += out * out * 0.035 * Math.sin(t * 1.7 + spot[0] * 0.9 + spot[2] * 0.6);
-      spot[0] += out * 0.05 * Math.sin(t * 1.1);
-    });
+  const palm = crown();
+  const blow = alive(palm, (spot, t) => {
+    const out = Math.sqrt(spot[0] * spot[0] + spot[2] * spot[2]);
+    spot[1] += out * out * 0.035 * Math.sin(t * 1.7 + spot[0] * 0.9 + spot[2] * 0.6);
+    spot[0] += out * 0.05 * Math.sin(t * 1.1);
+  });
   palm.position.set(...CROWN);
   const notes = song();
   group.add(palm, notes.group);

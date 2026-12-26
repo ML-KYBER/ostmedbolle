@@ -1,6 +1,6 @@
+import { smooth } from '../../assets/js/core/easing.js';
+
 export const linear = t => t;
-export const smooth = t => t * t * (3 - 2 * t);
-export const outCubic = t => 1 - (1 - t) ** 3;
 export const inQuad = t => t * t;
 
 export const createMotion = (stage, still) => {

@@ -43,8 +43,8 @@ const DRAW = {
     ctx.restore();
   },
   star: (ctx, p, k) => {
-    const long = p.size * k,
-      thin = long * 0.24;
+    const long = p.size * k;
+    const thin = long * 0.24;
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.turn);
@@ -60,8 +60,8 @@ const DRAW = {
   },
   word: (ctx, p, k) => {
     ctx.globalAlpha = Math.min(1, k * 2.5);
-    const grow = Math.min(1, (1 - k) * 9),
-      size = p.size * (grow < 1 ? grow * 1.12 : 1);
+    const grow = Math.min(1, (1 - k) * 9);
+    const size = p.size * (grow < 1 ? grow * 1.12 : 1);
     word(ctx, p.text, p.x, p.y, Math.max(1, size), {
       fill: p.color,
       outline: p.size * 0.22,

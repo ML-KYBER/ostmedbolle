@@ -15,10 +15,10 @@ const HARBOUR = {
 const percent = (value, whole) => `${(value / whole) * 100}%`;
 
 export const createPreview = () => {
-  const boat = el('div', { class: 'butik-baad' }),
-    harbour = el('div', { class: 'butik-kaj' }),
-    node = el('div', { class: 'butik-vindue', 'aria-hidden': 'true' }, boat, harbour),
-    hero = createHero(wornHat());
+  const boat = el('div', { class: 'butik-baad' });
+  const harbour = el('div', { class: 'butik-kaj' });
+  const node = el('div', { class: 'butik-vindue', 'aria-hidden': 'true' }, boat, harbour);
+  const hero = createHero(wornHat());
   Object.assign(hero.node.style, {
     left: percent(SEAT.x, 340),
     top: percent(SEAT.y, 330),

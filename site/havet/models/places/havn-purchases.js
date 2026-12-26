@@ -41,33 +41,33 @@ const bench = model => {
 };
 
 const flags = model => {
-  const tones = ['#ff632c', '#fff9ee', '#ffb43f', '#7cc8f2'],
-    ropes = [
-      [
-        [-13.4, 7.2, -5],
-        [2.6, 10.3, 3.1],
-      ],
-      [
-        [2.6, 10.3, 3.1],
-        [16.2, 8.4, 2.8],
-      ],
-    ];
+  const tones = ['#ff632c', '#fff9ee', '#ffb43f', '#7cc8f2'];
+  const ropes = [
+    [
+      [-13.4, 7.2, -5],
+      [2.6, 10.3, 3.1],
+    ],
+    [
+      [2.6, 10.3, 3.1],
+      [16.2, 8.4, 2.8],
+    ],
+  ];
   model.add(rod(0.08, 0.12, 6.6, 7), '#fff9ee', { at: [16.2, 5.2, 2.8], line: 1.6 });
   model.add(ball(0.18, 7, 5), '#ffb43f', { at: [16.2, 8.6, 2.8], line: 1.4 });
   for (const [a, b] of ropes) {
-    const from = new THREE.Vector3(...a),
-      to = new THREE.Vector3(...b),
-      count = 10,
-      turn = Math.atan2(-(to.z - from.z), to.x - from.x),
-      hang = part => {
-        const spot = from.clone().lerp(to, part);
-        spot.y -= 5.6 * part * (1 - part);
-        return spot;
-      };
+    const from = new THREE.Vector3(...a);
+    const to = new THREE.Vector3(...b);
+    const count = 10;
+    const turn = Math.atan2(-(to.z - from.z), to.x - from.x);
+    const hang = part => {
+      const spot = from.clone().lerp(to, part);
+      spot.y -= 5.6 * part * (1 - part);
+      return spot;
+    };
     for (let i = 0; i < count; i++) {
-      const start = hang(i / count),
-        end = hang((i + 1) / count),
-        middle = start.clone().add(end).multiplyScalar(0.5);
+      const start = hang(i / count);
+      const end = hang((i + 1) / count);
+      const middle = start.clone().add(end).multiplyScalar(0.5);
       model.add(spar(start.toArray(), end.toArray(), 0.03, 0.03, 3), INK, { line: 0 });
       model.add(slab(shapeFrom(pairs([-0.42, 0, 0.42, 0, 0, -0.95])), 0.05), tones[i % 4], {
         at: [middle.x, middle.y, middle.z],
@@ -137,13 +137,13 @@ const statue = model => {
 const THINGS = { lygter: lamps, baenk: bench, flag: flags, ostebod: stall, statue };
 
 export const purchases = () => {
-  const group = new THREE.Group(),
-    shines = LAMPS.map(x => halo(6, [x, 6.3, 2.6], 0.75)),
-    pole = createModel().add(pennant(1.8, 1.1), '#ff632c', { line: 1.8 }).build();
+  const group = new THREE.Group();
+  const shines = LAMPS.map(x => halo(6, [x, 6.3, 2.6], 0.75));
+  const pole = createModel().add(pennant(1.8, 1.1), '#ff632c', { line: 1.8 }).build();
   pole.position.set(16.2, 7.4, 2.8);
   group.add(pole, ...shines);
-  let standing = null,
-    count = -1;
+  let standing = null;
+  let count = -1;
   const arrange = built => {
     if (standing) {
       group.remove(standing);

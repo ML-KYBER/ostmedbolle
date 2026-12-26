@@ -22,11 +22,11 @@ export function storedConsent() {
   return isValid(value) ? value : null;
 }
 
-export function saveConsent(valg, id) {
-  storage.write(KEY, { v: VERSION, valg, tid: Date.now(), id });
+export function saveConsent(answer, id) {
+  storage.write(KEY, { v: VERSION, valg: answer, tid: Date.now(), id });
 }
 
-export const consentRecord = (id, valg) => ({ id, valg, v: VERSION });
+export const consentRecord = (id, answer) => ({ id, valg: answer, v: VERSION });
 
 export const consented = () => !refusedByBrowser() && storedConsent()?.valg === 'ja';
 

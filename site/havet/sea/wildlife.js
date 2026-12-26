@@ -16,24 +16,24 @@ const GULLS = { place: 'ost', count: 3, scale: 1.5, wide: 27, high: 21, pace: 0.
 const EAGLE = { place: 'hvede', count: 1, scale: 1.9, wide: 34, high: 27, pace: 0.22, range: 140 };
 
 const createSeals = ({ ocean, sound }) => {
-  const home = ocean.places.get('sael'),
-    spots = home.parts.spots,
-    all = ['spaettet', 'graasael', 'spaettet'].map((id, i) => {
-      const at = home.out(spots[i]);
-      return Object.assign(
-        createCreature(ocean, id, { scale: 1.5, range: 120, lift: id === 'graasael' ? 0.7 : 0.5 }),
-        {
-          home: { x: at.x, y: spots[i].y, z: at.z },
-          x: at.x,
-          y: spots[i].y,
-          z: at.z,
-          rest: home.turn + Math.PI + (i - 1) * 0.6,
-          heading: home.turn + Math.PI + (i - 1) * 0.6,
-          alert: 0,
-          under: 0,
-        },
-      );
-    });
+  const home = ocean.places.get('sael');
+  const spots = home.parts.spots;
+  const all = ['spaettet', 'graasael', 'spaettet'].map((id, i) => {
+    const at = home.out(spots[i]);
+    return Object.assign(
+      createCreature(ocean, id, { scale: 1.5, range: 120, lift: id === 'graasael' ? 0.7 : 0.5 }),
+      {
+        home: { x: at.x, y: spots[i].y, z: at.z },
+        x: at.x,
+        y: spots[i].y,
+        z: at.z,
+        rest: home.turn + Math.PI + (i - 1) * 0.6,
+        heading: home.turn + Math.PI + (i - 1) * 0.6,
+        alert: 0,
+        under: 0,
+      },
+    );
+  });
   return {
     all,
     dive(one, seconds = 9) {
@@ -69,35 +69,35 @@ const createSeals = ({ ocean, sound }) => {
 };
 
 export const createWildlife = ({ ocean, sound, onSplit }) => {
-  const perch = ocean.places.get('vrag').parts.perch ?? ocean.places.get('vrag').parts.deck,
-    pod = createPod({ ocean, sound }),
-    shoal = createShoal({ ocean, sound }),
-    whale = createWhale({ ocean, sound }),
-    drifter = createDrifter({ ocean }),
-    ghost = createGhost({ ocean, onSplit }),
-    seals = createSeals({ ocean, sound }),
-    follower = createFollower({ ocean, sound }),
-    groups = [
-      pod,
-      shoal,
-      whale,
-      drifter,
-      ghost,
-      seals,
-      follower,
-      createFloaters(ocean, 'svane'),
-      createFloaters(ocean, 'edderfugl'),
-      createJellies(ocean),
-      createCrab(ocean),
-      createPerched(ocean, 'skarv', { place: 'vrag', spot: perch, poses: ['toer', 'toer', 'sid'] }),
-      createSoarers(ocean, 'maage', GULLS),
-      createSoarers(ocean, 'oern', EAGLE),
-    ],
-    all = groups.flatMap(group => group.all);
-  let night = false,
-    open = false,
-    called = 0,
-    podRest = 24;
+  const perch = ocean.places.get('vrag').parts.perch ?? ocean.places.get('vrag').parts.deck;
+  const pod = createPod({ ocean, sound });
+  const shoal = createShoal({ ocean, sound });
+  const whale = createWhale({ ocean, sound });
+  const drifter = createDrifter({ ocean });
+  const ghost = createGhost({ ocean, onSplit });
+  const seals = createSeals({ ocean, sound });
+  const follower = createFollower({ ocean, sound });
+  const groups = [
+    pod,
+    shoal,
+    whale,
+    drifter,
+    ghost,
+    seals,
+    follower,
+    createFloaters(ocean, 'svane'),
+    createFloaters(ocean, 'edderfugl'),
+    createJellies(ocean),
+    createCrab(ocean),
+    createPerched(ocean, 'skarv', { place: 'vrag', spot: perch, poses: ['toer', 'toer', 'sid'] }),
+    createSoarers(ocean, 'maage', GULLS),
+    createSoarers(ocean, 'oern', EAGLE),
+  ];
+  const all = groups.flatMap(group => group.all);
+  let night = false;
+  let open = false;
+  let called = 0;
+  let podRest = 24;
 
   return {
     pod,

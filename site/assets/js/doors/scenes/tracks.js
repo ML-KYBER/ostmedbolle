@@ -8,11 +8,14 @@ const SETTINGS = ['offset', 'easing', 'composite'];
 const JUMP = 1;
 
 const curveOf = ease => CURVES[ease] ?? ease.match(/-?[\d.]+/g).map(Number);
+
 const blossom = (a, b, r, s, t) =>
   a * (r * (1 - s) * (1 - t) + (1 - r) * s * (1 - t) + (1 - r) * (1 - s) * t) +
   b * (r * s * (1 - t) + r * (1 - s) * t + (1 - r) * s * t) +
   r * s * t;
+
 const along = (a, b, s) => blossom(a, b, s, s, s);
+
 const reach = ([, a, , b], level) => {
   if (level >= 1) return 1;
   let [low, high] = [0, 1];
@@ -23,6 +26,7 @@ const reach = ([, a, , b], level) => {
   }
   return high;
 };
+
 const piece = ([x1, y1, x2, y2], s, t) => {
   const part = (a, b) => {
     const [from, to] = [along(a, b, s), along(a, b, t)];
@@ -46,6 +50,7 @@ const spread = offsets => {
     return known[from] + ((known[to] - known[from]) * (i - from)) / (to - from);
   });
 };
+
 const stepsOf = ({ k, ease = 'linear', at, run }, name) => {
   const listed = Array.isArray(k)
     ? k

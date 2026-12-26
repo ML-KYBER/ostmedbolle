@@ -1,4 +1,5 @@
 import { storage } from '../../../assets/js/core/storage.js';
+import { oneDecimal } from '../../../assets/js/core/text.js';
 import { steder } from './place-data.js';
 import { map } from '../map/map.js';
 import { UNVISITED_ZOOM } from '../map/style.js';
@@ -6,7 +7,7 @@ import { COPENHAGEN_CENTRE, distanceInMeters } from './places.js';
 import { communityScores, fetchCommunityScores } from '../community/api.js';
 import { candidateBunNumber } from '../community/vote-data.js';
 import { actions, state } from '../core/state.js';
-import { formatScore, normalizeSearchText, reducedMotion } from '../core/helpers.js';
+import { normalizeSearchText, reducedMotion } from '../core/helpers.js';
 import { track } from '../../../assets/js/privacy/consent.js';
 
 const STORAGE_KEY = 'bmo-kort-lag';
@@ -20,18 +21,18 @@ const CLOSE_UP = 13.3;
 export const unvisited = { on: storage.read(STORAGE_KEY) === LAYER, places: [] };
 
 const listeners = new Set();
-let loading = null,
-  listed = null,
-  lit = new Set(),
-  isSearching = false;
+let loading = null;
+let listed = null;
+let lit = new Set();
+let isSearching = false;
 
 export const onUnvisitedChange = listener => listeners.add(listener);
 
 const isReviewed = place => {
   const name = normalizeSearchText(place.navn);
   return steder.some(other => {
-    const distance = distanceInMeters(place, other),
-      otherName = normalizeSearchText(other.navn);
+    const distance = distanceInMeters(place, other);
+    const otherName = normalizeSearchText(other.navn);
     return (
       other.slug === place.slug ||
       distance < SAME_SPOT ||
@@ -63,13 +64,13 @@ export const loadUnvisited = () =>
 export const communityScoreOf = place => communityScores.bySlug?.[place.slug]?.[1] ?? null;
 
 const featureOf = place => {
-  const score = communityScoreOf(place),
-    properties = {
-      i: place.id,
-      b: place.bun,
-      s: score == null ? '' : formatScore(score),
-      n: score ?? 0,
-    };
+  const score = communityScoreOf(place);
+  const properties = {
+    i: place.id,
+    b: place.bun,
+    s: score == null ? '' : oneDecimal(score),
+    n: score ?? 0,
+  };
   if (lit.has(place.slug)) properties.l = 1;
   return {
     type: 'Feature',
@@ -117,13 +118,13 @@ export const lightUnvisited = sunny => {
 };
 
 const comeClose = () => {
-  const { lng, lat } = map.getCenter(),
-    here = { lon: lng, lat },
-    bounds = map.getBounds(),
-    isVisible = unvisited.places.some(place => bounds.contains([place.lon, place.lat]));
+  const { lng, lat } = map.getCenter();
+  const here = { lon: lng, lat };
+  const bounds = map.getBounds();
+  const isVisible = unvisited.places.some(place => bounds.contains([place.lon, place.lat]));
   if (isVisible && map.getZoom() >= UNVISITED_ZOOM) return;
-  const isNear = unvisited.places.some(place => distanceInMeters(place, here) < NEARBY),
-    centre = isNear ? here : COPENHAGEN_CENTRE;
+  const isNear = unvisited.places.some(place => distanceInMeters(place, here) < NEARBY);
+  const centre = isNear ? here : COPENHAGEN_CENTRE;
   map.flyTo({
     center: [centre.lon, centre.lat],
     zoom: Math.max(isNear ? map.getZoom() : 0, CLOSE_UP),

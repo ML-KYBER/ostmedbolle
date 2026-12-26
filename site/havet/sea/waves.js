@@ -1,5 +1,5 @@
+import { smoothstep } from '../../assets/js/core/easing.js';
 import { SEA } from '../game/places.js';
-import { smoothstep } from './easing.js';
 
 const GRAVITY = 9.8;
 const STEEP = 0.8;
@@ -44,10 +44,10 @@ export const roller = { x: 0, z: 0, dx: 0, dz: 1, height: 0, width: 4.4, long: 3
 
 const rollerAt = (x, z) => {
   if (roller.height < 0.01) return 0;
-  const ox = x - roller.x,
-    oz = z - roller.z,
-    along = (ox * roller.dx + oz * roller.dz) / roller.width,
-    across = (ox * roller.dz - oz * roller.dx) / roller.long;
+  const ox = x - roller.x;
+  const oz = z - roller.z;
+  const along = (ox * roller.dx + oz * roller.dz) / roller.width;
+  const across = (ox * roller.dz - oz * roller.dx) / roller.long;
   return roller.height * Math.exp(-along * along - across * across);
 };
 
@@ -58,6 +58,7 @@ export const strengthAt = (x, z) =>
   (1 - smoothstep(-FLAT_EDGE, 0, edgeOf(x, z)));
 
 const moved = [0, 0, 0];
+
 const push = (x, z, time, strength, away) => {
   moved[0] = moved[1] = moved[2] = 0;
   for (const wave of waves) {
@@ -66,8 +67,8 @@ const push = (x, z, time, strength, away) => {
         ? strength * (1 - smoothstep(wave.span * 5, wave.span * 16, away))
         : strength;
     if (calm <= 0) continue;
-    const phase = wave.k * (wave.x * x + wave.z * z) - wave.speed * time,
-      sway = wave.pinch * wave.height * Math.cos(phase) * calm;
+    const phase = wave.k * (wave.x * x + wave.z * z) - wave.speed * time;
+    const sway = wave.pinch * wave.height * Math.cos(phase) * calm;
     moved[0] += sway * wave.x;
     moved[1] += wave.height * Math.sin(phase) * calm;
     moved[2] += sway * wave.z;
@@ -77,8 +78,8 @@ const push = (x, z, time, strength, away) => {
 
 export const heightAt = (x, z, time, away = 0) => {
   const strength = strengthAt(x, z);
-  let px = x,
-    pz = z;
+  let px = x;
+  let pz = z;
   for (let i = 0; i < 2; i++) {
     const [dx, , dz] = push(px, pz, time, strength, away);
     px = x - dx;

@@ -1,3 +1,4 @@
+import { oneDecimal } from '../../../assets/js/core/text.js';
 import { verifyPublication } from './publication.js';
 import { stationer } from '../../stationer.js';
 
@@ -27,7 +28,7 @@ const loadPublication = async () => {
   }
 };
 
-const scoreText = score => (score == null ? '' : score.toFixed(1).replace('.', ','));
+const scoreText = score => (score == null ? '' : oneDecimal(score));
 
 const pointsFor = places => ({
   type: 'FeatureCollection',

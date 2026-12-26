@@ -1,5 +1,6 @@
 import { clamp } from '../../../assets/js/core/numbers.js';
-import { ease, mix, near } from '../draw.js';
+import { smooth } from '../../../assets/js/core/easing.js';
+import { mix, near } from '../draw.js';
 import { boat } from '../things.js';
 import { BOAT, SEA } from './hills.js';
 import { drawSled } from './sled.js';
@@ -8,18 +9,18 @@ const DECK = 46;
 const SIZE = 1.4;
 
 export const createFinale = (stage, ride, look, crew, done) => {
-  const { camera, particles, view, still, lines, dom } = stage,
-    from = { x: ride.x, y: ride.y },
-    goal = { x: BOAT, y: SEA - DECK * SIZE },
-    flight = 2.1,
-    fast = clamp(ride.speed / 900, 0.35, 1),
-    high = 170 + fast * 210;
-  let flown = 0,
-    landed = 0,
-    dip = 0,
-    dipping = 0,
-    spin = 0,
-    ended = false;
+  const { camera, particles, view, still, lines, dom } = stage;
+  const from = { x: ride.x, y: ride.y };
+  const goal = { x: BOAT, y: SEA - DECK * SIZE };
+  const flight = 2.1;
+  const fast = clamp(ride.speed / 900, 0.35, 1);
+  const high = 170 + fast * 210;
+  let flown = 0;
+  let landed = 0;
+  let dip = 0;
+  let dipping = 0;
+  let spin = 0;
+  let ended = false;
 
   stage.sound('fly', { rate: 1.3 });
 
@@ -48,7 +49,7 @@ export const createFinale = (stage, ride, look, crew, done) => {
     ride.x = mix(from.x, goal.x, share);
     ride.y =
       mix(from.y, goal.y, share * share) - Math.sin(share * Math.PI) * high * (1 - share * 0.35);
-    spin = still || fast < 0.6 ? 0 : ease(clamp((share - 0.2) / 0.6)) * -Math.PI * 2;
+    spin = still || fast < 0.6 ? 0 : smooth(clamp((share - 0.2) / 0.6)) * -Math.PI * 2;
     look.turn = near(look.turn, share < 0.6 ? -0.3 : 0, 5, dt);
     look.tuck = near(look.tuck, 0, 8, dt);
     look.pose = 'jubel';
@@ -102,10 +103,10 @@ export const createFinale = (stage, ride, look, crew, done) => {
   return {
     step,
     draw: (ctx, time) => {
-      const roll = Math.sin(time * 1.4) * 0.025 + dip * 0.0006,
-        y = SEA - 22 + dip + Math.sin(time * 1.8) * 4,
-        sled = () =>
-          drawSled(ctx, { ...ride, x: 0, y: 0 }, crew, time, { ...look, turn: look.turn + spin });
+      const roll = Math.sin(time * 1.4) * 0.025 + dip * 0.0006;
+      const y = SEA - 22 + dip + Math.sin(time * 1.8) * 4;
+      const sled = () =>
+        drawSled(ctx, { ...ride, x: 0, y: 0 }, crew, time, { ...look, turn: look.turn + spin });
       boat(ctx, BOAT, y, { turn: roll, size: SIZE }, () => {
         if (!landed) return;
         ctx.save();

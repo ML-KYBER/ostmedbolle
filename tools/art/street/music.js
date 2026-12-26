@@ -42,21 +42,21 @@ const vinyl = (cx, cy, r, label) =>
   dot(cx, cy, r * 0.07, INK);
 
 export const beam = (x, y, spread, len, angle, color) => {
-  const a = (angle * Math.PI) / 180,
-    dx = Math.sin(a),
-    dy = -Math.cos(a),
-    px = Math.cos(a),
-    py = Math.sin(a),
-    ex = x + dx * len,
-    ey = y + dy * len;
+  const a = (angle * Math.PI) / 180;
+  const dx = Math.sin(a);
+  const dy = -Math.cos(a);
+  const px = Math.cos(a);
+  const py = Math.sin(a);
+  const ex = x + dx * len;
+  const ey = y + dy * len;
   return `<path d="M${num(x)},${num(y)}L${num(ex - px * spread)},${num(ey - py * spread)}L${num(ex + px * spread)},${num(ey + py * spread)}Z" fill="${color}" opacity=".55"/>`;
 };
 
 export const mirrorBall = (cx, cy, r) => {
   const grid =
     Array.from({ length: 5 }, (_, i) => {
-      const y = cy - r + ((i + 1) * 2 * r) / 6,
-        half = Math.sqrt(Math.max(0, r * r - (y - cy) * (y - cy)));
+      const y = cy - r + ((i + 1) * 2 * r) / 6;
+      const half = Math.sqrt(Math.max(0, r * r - (y - cy) * (y - cy)));
       return `M${num(cx - half)},${num(y)}L${num(cx + half)},${num(y)}`;
     }).join('') +
     [-0.55, -0.2, 0.2, 0.55]
@@ -83,8 +83,8 @@ export const mirrorBall = (cx, cy, r) => {
 const eqBars = (top, x1, y) =>
   [0, 1, 2, 3, 4, 5]
     .map(i => {
-      const h = [22, 36, 18, 44, 28, 38][i],
-        colors = [PINK, SKY, CHEESE, PINK, SKY, CHEESE];
+      const h = [22, 36, 18, 44, 28, 38][i];
+      const colors = [PINK, SKY, CHEESE, PINK, SKY, CHEESE];
       return shape(
         `M${x1 + i * 26},${num(y)}L${x1 + i * 26 + 18},${num(y)}L${x1 + i * 26 + 18},${num(y - h)}L${x1 + i * 26},${num(y - h)}Z`,
         colors[i],

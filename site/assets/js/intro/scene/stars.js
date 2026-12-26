@@ -1,6 +1,7 @@
+import { clamp } from '../../core/numbers.js';
+import { smooth } from '../../core/easing.js';
 import * as THREE from '../../../three/three.module.min.js';
 import { createStars } from '../../core/stars.js';
-import { smooth } from './measures.js';
 
 const createDust = count => {
   const positions = new Float32Array(count * 3);
@@ -37,8 +38,8 @@ export const createStardust = () => {
     },
     turn: ({ seconds, delta, drift }) => {
       uTime.value = drift;
-      uFade.value = smooth(seconds / 1.8);
-      dust.material.opacity = 0.45 * smooth(seconds / 2);
+      uFade.value = smooth(clamp(seconds / 1.8));
+      dust.material.opacity = 0.45 * smooth(clamp(seconds / 2));
       dust.rotation.y += delta * 0.012;
       dust.rotation.x += delta * 0.005;
     },

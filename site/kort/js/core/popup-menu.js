@@ -3,8 +3,8 @@ import { reducedMotion } from './helpers.js';
 const MARGIN = 12;
 
 export const createPopupMenu = (button, menu) => {
-  let keyboardUse = false,
-    closeTimer = 0;
+  let keyboardUse = false;
+  let closeTimer = 0;
 
   const isOpen = () => button.getAttribute('aria-expanded') === 'true';
 
@@ -12,8 +12,8 @@ export const createPopupMenu = (button, menu) => {
     clearTimeout(closeTimer);
     keyboardUse = fromKeyboard;
     menu.hidden = false;
-    const box = button.getBoundingClientRect(),
-      highest = Math.max(MARGIN, innerHeight - menu.offsetHeight - MARGIN);
+    const box = button.getBoundingClientRect();
+    const highest = Math.max(MARGIN, innerHeight - menu.offsetHeight - MARGIN);
     menu.style.setProperty('--hop-x', `${box.left + box.width / 2}px`);
     menu.style.setProperty('--hop-y', `${Math.min(innerHeight - box.top + MARGIN, highest)}px`);
     button.setAttribute('aria-expanded', 'true');

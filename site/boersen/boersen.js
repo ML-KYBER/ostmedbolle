@@ -1,6 +1,7 @@
 import { steder } from '../kort/js/places/place-data.js';
 import { setupConsent } from '../assets/js/privacy/consent.js';
 import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
+import { byId } from '../assets/js/core/elements.js';
 import { buildMarket } from './market.js';
 import { cpi } from './cpi.js';
 import { createBoard } from './board.js';
@@ -15,19 +16,18 @@ import { setupHelp } from './help.js';
 setupConsent();
 setupSiteMenu();
 
-const $ = id => document.getElementById(id);
 const market = buildMarket(steder);
 
-setupBell({ bell: $('klokke'), sound: $('lyd') });
-showStatus($('status'));
-renderTicker($('tape'), market.tickers, $('tape-styr'));
-setupHelp($('hjaelp-knap'), $('hjaelp'));
-const board = createBoard($('tavle'), market.tickers, market.sectors);
-renderSectors($('sektorer'), market.sectors);
-renderDeals($('handel'), market);
-renderVisitorDeals($('folk-handel'), market.tickers, new Map());
+setupBell({ bell: byId('klokke'), sound: byId('lyd') });
+showStatus(byId('status'));
+renderTicker(byId('tape'), market.tickers, byId('tape-styr'));
+setupHelp(byId('hjaelp-knap'), byId('hjaelp'));
+const board = createBoard(byId('tavle'), market.tickers, market.sectors);
+renderSectors(byId('sektorer'), market.sectors);
+renderDeals(byId('handel'), market);
+renderVisitorDeals(byId('folk-handel'), market.tickers, new Map());
 
-const curves = $('kurver');
+const curves = byId('kurver');
 const hasBread = cpi.serier?.broed?.length > 0;
 import('./charts.js')
   .then(module => module.renderCharts(curves, market, hasBread ? cpi : { ...cpi, hentet: null }))
@@ -36,6 +36,7 @@ import('./charts.js')
 const showRatings = async () => {
   const entries = await fetchVisitorRatings();
   board.setRatings(entries);
-  renderVisitorDeals($('folk-handel'), market.tickers, entries);
+  renderVisitorDeals(byId('folk-handel'), market.tickers, entries);
 };
+
 requestAnimationFrame(() => setTimeout(showRatings, 0));

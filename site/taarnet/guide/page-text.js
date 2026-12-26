@@ -1,16 +1,8 @@
-const LONG_DATE = new Intl.DateTimeFormat('da-DK', { dateStyle: 'long' });
-
-const dateOf = date => new Date(`${date}T12:00:00`);
+import { oneDecimal } from '../../assets/js/core/text.js';
 
 const NOT_GIVEN = 'ikke oplyst';
 
-export const gradeText = grade =>
-  Number.isFinite(grade) ? grade.toFixed(1).replace('.', ',') : NOT_GIVEN;
-
-export const priceText = price =>
-  price == null ? NOT_GIVEN : `${String(price).replace('.', ',')} kr.`;
-
-export const dateText = date => LONG_DATE.format(dateOf(date));
+export const gradeText = grade => (Number.isFinite(grade) ? oneDecimal(grade) : NOT_GIVEN);
 
 export const cheeseText = niche => niche.cheeseType ?? NOT_GIVEN;
 

@@ -1,5 +1,6 @@
 import { copenhagenDay } from '../../../assets/js/core/day.js';
 import { hashOf } from '../../../assets/js/core/random.js';
+import { oneDecimal } from '../../../assets/js/core/text.js';
 import { COPENHAGEN_CENTRE, DISTRICTS, distanceInMeters } from '../places/geography.js';
 
 export const MAX_GUESSES = 6;
@@ -67,8 +68,8 @@ export const candidatesOf = places =>
     .sort(bySlug);
 
 export const answerFor = (day, places) => {
-  let best = null,
-    bestHash = Infinity;
+  let best = null;
+  let bestHash = Infinity;
   for (const place of candidatesOf(places)) {
     const hash = hashOf(`${SHUFFLE_SEED}:${day}:${place.slug}`);
     if (hash < bestHash) {
@@ -80,14 +81,14 @@ export const answerFor = (day, places) => {
 };
 
 export const bearingIndex = (from, to) => {
-  const north = to.lat - from.lat,
-    east = (to.lon - from.lon) * Math.cos((((from.lat + to.lat) / 2) * Math.PI) / 180);
+  const north = to.lat - from.lat;
+  const east = (to.lon - from.lon) * Math.cos((((from.lat + to.lat) / 2) * Math.PI) / 180);
   return (Math.round(Math.atan2(east, north) / (Math.PI / 4)) + 8) % 8;
 };
 
 const formatMeters = meters => {
   if (meters < 1000) return `${Math.max(10, Math.round(meters / 10) * 10)}${NO_BREAK_SPACE}m`;
-  if (meters < 100000) return `${(meters / 1000).toFixed(1).replace('.', ',')}${NO_BREAK_SPACE}km`;
+  if (meters < 100000) return `${oneDecimal(meters / 1000)}${NO_BREAK_SPACE}km`;
   return `${Math.round(meters / 1000)}${NO_BREAK_SPACE}km`;
 };
 
@@ -103,11 +104,11 @@ const compareNumber = (guessValue, answerValue, closeLimit, [more, less, same]) 
 };
 
 export const compareGuess = (guess, answer) => {
-  const guessVisit = latest(guess),
-    answerVisit = latest(answer),
-    sameSpot = guess.slug === answer.slug,
-    meters = distanceInMeters(guess, answer),
-    direction = bearingIndex(guess, answer);
+  const guessVisit = latest(guess);
+  const answerVisit = latest(answer);
+  const sameSpot = guess.slug === answer.slug;
+  const meters = distanceInMeters(guess, answer);
+  const direction = bearingIndex(guess, answer);
   const distance = sameSpot
     ? { state: STATES.right, value: `0${NO_BREAK_SPACE}m`, word: WORDS.here, arrow: '' }
     : {
@@ -116,8 +117,8 @@ export const compareGuess = (guess, answer) => {
         word: DIRECTION_NAMES[direction],
         arrow: ARROWS[direction],
       };
-  const guessYear = +guessVisit.dato.slice(0, 4),
-    answerYear = +answerVisit.dato.slice(0, 4);
+  const guessYear = +guessVisit.dato.slice(0, 4);
+  const answerYear = +answerVisit.dato.slice(0, 4);
   const cheeseMatch =
     cheeseOf(guess).toLocaleLowerCase('da') === cheeseOf(answer).toLocaleLowerCase('da');
   return {
@@ -136,7 +137,7 @@ export const compareGuess = (guess, answer) => {
         WORDS.lower,
         WORDS.same,
       ]),
-      value: guessVisit.bmo.toFixed(1).replace('.', ','),
+      value: oneDecimal(guessVisit.bmo),
     },
     cheese: {
       state: cheeseMatch ? STATES.right : STATES.wrong,
@@ -171,18 +172,18 @@ const wallClock = date => {
 };
 
 export const secondsToMidnight = (now = new Date()) => {
-  const wall = wallClock(now),
-    nextMidnight = Math.floor(wall / DAY_MS) * DAY_MS + DAY_MS;
+  const wall = wallClock(now);
+  const nextMidnight = Math.floor(wall / DAY_MS) * DAY_MS + DAY_MS;
   let target = now.getTime() + (nextMidnight - wall);
   target += nextMidnight - wallClock(new Date(target));
   return Math.max(0, Math.round((target - now.getTime()) / 1000));
 };
 
 export const formatCountdown = seconds => {
-  const minutes = Math.max(1, Math.ceil(seconds / 60)),
-    hours = Math.floor(minutes / 60),
-    rest = minutes % 60,
-    parts = [];
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  const parts = [];
   if (hours) parts.push(`${hours} t`);
   if (rest || !hours) parts.push(`${rest} min`);
   return `Næste bolle om ${parts.join(' ')}`;

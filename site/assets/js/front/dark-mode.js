@@ -106,9 +106,9 @@ const flipLogo = async swap => {
 
 const turnDayNight = async dark => {
   turning = true;
-  const sky = document.createElement('div'),
-    orb = document.createElement('i'),
-    startTime = performance.now();
+  const sky = document.createElement('div');
+  const orb = document.createElement('i');
+  const startTime = performance.now();
   const waitUntil = ms =>
     new Promise(resolve => setTimeout(resolve, ms - (performance.now() - startTime)));
   try {

@@ -1,4 +1,5 @@
 import { clamp } from '../assets/js/core/numbers.js';
+import { easeOut } from '../assets/js/core/easing.js';
 import { animated } from './elements.js';
 
 const COUNT_MS = 1500;
@@ -22,8 +23,7 @@ const countUp = (element, stillShown) => {
   const frame = now => {
     if (!stillShown()) return;
     const progress = clamp((now - start) / COUNT_MS, 0, 1);
-    element.textContent =
-      progress === 1 ? format(target) : format(target * (1 - (1 - progress) ** 3));
+    element.textContent = progress === 1 ? format(target) : format(target * easeOut(progress));
     if (progress < 1) requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

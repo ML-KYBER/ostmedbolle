@@ -27,13 +27,13 @@ export const BOX = { x: 1900, y: 9100, width: 12700, height: 12950 };
 export const CITY_LATITUDE = 55.68;
 
 export const toLocal = (lon, lat) => {
-  const sine = Math.sin(lat * RADIANS),
-    across = lon * RADIANS - CENTRAL_MERIDIAN,
-    t = Math.sinh(Math.atanh(sine) - ECCENTRICITY * Math.atanh(ECCENTRICITY * sine)),
-    xi = Math.atan2(t, Math.cos(across)),
-    eta = Math.atanh(Math.sin(across) / Math.sqrt(1 + t * t));
-  let north = xi,
-    east = eta;
+  const sine = Math.sin(lat * RADIANS);
+  const across = lon * RADIANS - CENTRAL_MERIDIAN;
+  const t = Math.sinh(Math.atanh(sine) - ECCENTRICITY * Math.atanh(ECCENTRICITY * sine));
+  const xi = Math.atan2(t, Math.cos(across));
+  const eta = Math.atanh(Math.sin(across) / Math.sqrt(1 + t * t));
+  let north = xi;
+  let east = eta;
   FORWARD.forEach((factor, i) => {
     const k = 2 * (i + 1);
     north += factor * Math.sin(k * xi) * Math.cosh(k * eta);
@@ -43,10 +43,10 @@ export const toLocal = (lon, lat) => {
 };
 
 export const toLonLat = (x, y) => {
-  const xi = (y + ORIGIN.north) / (SCALE * RADIUS),
-    eta = (x + ORIGIN.east - FALSE_EAST) / (SCALE * RADIUS);
-  let north = xi,
-    east = eta;
+  const xi = (y + ORIGIN.north) / (SCALE * RADIUS);
+  const eta = (x + ORIGIN.east - FALSE_EAST) / (SCALE * RADIUS);
+  let north = xi;
+  let east = eta;
   INVERSE.forEach((factor, i) => {
     const k = 2 * (i + 1);
     north -= factor * Math.sin(k * xi) * Math.cosh(k * eta);
@@ -74,8 +74,8 @@ export const fromMercator = (x, y) => [
 ];
 
 const northOf = (lon, lat) => {
-  const [x, y] = toLocal(lon, lat),
-    [northX, northY] = toLocal(lon, lat + 0.01);
+  const [x, y] = toLocal(lon, lat);
+  const [northX, northY] = toLocal(lon, lat + 0.01);
   return Math.atan2(northX - x, northY - y) / RADIANS;
 };
 

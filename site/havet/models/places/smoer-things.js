@@ -23,15 +23,15 @@ const wrapperTone = (x, y, z, nx, ny, nz) => {
 };
 
 const spiral = (radius, depth) => {
-  const outer = [],
-    inner = [],
-    turns = 1.45,
-    steps = 20;
+  const outer = [];
+  const inner = [];
+  const turns = 1.45;
+  const steps = 20;
   for (let i = 0; i <= steps; i++) {
-    const part = i / steps,
-      angle = -Math.PI / 2 + part * turns * TAU,
-      far = radius * (1 - 0.66 * part),
-      thick = radius * (0.24 - 0.08 * part);
+    const part = i / steps;
+    const angle = -Math.PI / 2 + part * turns * TAU;
+    const far = radius * (1 - 0.66 * part);
+    const thick = radius * (0.24 - 0.08 * part);
     outer.push([Math.cos(angle) * far, Math.sin(angle) * far]);
     inner.unshift([Math.cos(angle) * (far - thick), Math.sin(angle) * (far - thick)]);
   }
@@ -97,14 +97,15 @@ const blade = butter => {
 };
 
 export const stick = model => {
-  const butter = within(model, { at: [1.6, 3.2, -3.4], turn: [0, 0.32, 0] }),
-    face = shapeFrom(
-      pairs([
-        -2.9, 0, 2.9, 0, 3, 0.5, 3, 4.7, 2.85, 5.05, 2.5, 5.2, -2.5, 5.2, -2.85, 5.05, -3, 4.7, -3,
-        0.5,
-      ]),
-    ),
-    piece = (depth, place) => butter.add(slab(face, depth).rotateY(Math.PI / 2), blockTone, place);
+  const butter = within(model, { at: [1.6, 3.2, -3.4], turn: [0, 0.32, 0] });
+  const face = shapeFrom(
+    pairs([
+      -2.9, 0, 2.9, 0, 3, 0.5, 3, 4.7, 2.85, 5.05, 2.5, 5.2, -2.5, 5.2, -2.85, 5.05, -3, 4.7, -3,
+      0.5,
+    ]),
+  );
+  const piece = (depth, place) =>
+    butter.add(slab(face, depth).rotateY(Math.PI / 2), blockTone, place);
   piece(10.4, { at: [-1.2, 0, 0], line: 2.6 });
   piece(0.95, { at: [5.15, 0, 0.1], turn: [0, 0, -0.16], line: 2.4 });
   piece(0.95, { at: [7.2, -0.1, 0.25], turn: [0, 0.06, -0.52], line: 2.4 });
@@ -170,8 +171,8 @@ export const snowman = model => {
 };
 
 export const beach = model => {
-  const spot = within(model, { at: [7.6, 1.15, 10.4], turn: [0, -0.3, 0] }),
-    shade = within(spot, { at: [0, 0, 0], turn: [-0.14, 0, 0.16] });
+  const spot = within(model, { at: [7.6, 1.15, 10.4], turn: [0, -0.3, 0] });
+  const shade = within(spot, { at: [0, 0, 0], turn: [-0.14, 0, 0.16] });
   shade.add(rod(0.07, 0.09, 4, 6), '#fff9ee', { at: [0, 1.9, 0], line: 1.6 });
   shade.add(
     lathe(pairs([2.5, 3.1, 1.7, 3.75, 0.7, 4.15, 0, 4.25]), 12),

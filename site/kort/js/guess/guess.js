@@ -1,4 +1,5 @@
 import { storage } from '../../../assets/js/core/storage.js';
+import { oneDecimal } from '../../../assets/js/core/text.js';
 import { steder } from '../places/place-data.js';
 import {
   createReturnButton,
@@ -36,7 +37,6 @@ import {
   createProgressBar,
   finePointer,
   formatPrice,
-  formatScore,
   launchConfetti,
   normalizeSearchText,
   reducedMotion,
@@ -49,13 +49,13 @@ const MAX_SUGGESTIONS = 6;
 const STATE_TEXT = { ret: 'rigtigt', taet: 'tæt på', forkert: 'forkert' };
 const STATE_MARKS = { ret: '✓', taet: '≈', forkert: '✕' };
 
-let game = null,
-  answer = null,
-  countdownTimer = 0,
-  justAdded = false,
-  pressing = false,
-  form = null,
-  escapeHandlerInstalled = false;
+let game = null;
+let answer = null;
+let countdownTimer = 0;
+let justAdded = false;
+let pressing = false;
+let form = null;
+let escapeHandlerInstalled = false;
 
 const candidates = candidatesOf(steder);
 const candidateBySlug = new Map(candidates.map(place => [place.slug, place]));
@@ -101,10 +101,10 @@ const buildTile = (key, clue, delay, animate) => {
 };
 
 const buildRow = (slug, comparison, animate) => {
-  const place = candidateBySlug.get(slug),
-    row = createElement('li', 'gaet-raekke'),
-    name = createElement('p', 'gaet-navn'),
-    tiles = createElement('div', 'gaet-felter');
+  const place = candidateBySlug.get(slug);
+  const row = createElement('li', 'gaet-raekke');
+  const name = createElement('p', 'gaet-navn');
+  const tiles = createElement('div', 'gaet-felter');
   name.append(createElement('b', null, place.navn), createElement('small', null, place.by));
   CLUE_KEYS.forEach((key, i) => tiles.append(buildTile(key, comparison[key], i, animate)));
   row.append(name, tiles);
@@ -126,26 +126,26 @@ const suggestionsFor = text => {
   return candidates
     .filter(place => !taken.has(place.slug) && normalizeSearchText(place.navn).includes(text))
     .sort((a, b) => {
-      const aStarts = normalizeSearchText(a.navn).startsWith(text),
-        bStarts = normalizeSearchText(b.navn).startsWith(text);
+      const aStarts = normalizeSearchText(a.navn).startsWith(text);
+      const bStarts = normalizeSearchText(b.navn).startsWith(text);
       return bStarts - aStarts || a.navn.localeCompare(b.navn, 'da');
     })
     .slice(0, MAX_SUGGESTIONS);
 };
 
 const buildAnswer = comparisons => {
-  const place = answer,
-    visit = place.besog[0],
-    card = createElement('section', `gaet-svar${game.won ? ' vundet' : ''}`);
+  const place = answer;
+  const visit = place.besog[0];
+  const card = createElement('section', `gaet-svar${game.won ? ' vundet' : ''}`);
   const facts = createElement('ul', 'gaet-fakta');
   facts.append(
-    createElement('li', null, `Score ${formatScore(visit.bmo)}`),
+    createElement('li', null, `Score ${oneDecimal(visit.bmo)}`),
     createElement('li', null, `Bolle med ost: ${formatPrice(visit.pris)}`),
   );
-  const buttons = createElement('div', 'tak-knapper'),
-    showButton = createButton('ig', 'Se stedet'),
-    shareButton = createButton('ig alt', 'Del'),
-    countdown = createElement('p', 'gaet-nedtaelling');
+  const buttons = createElement('div', 'tak-knapper');
+  const showButton = createButton('ig', 'Se stedet');
+  const shareButton = createButton('ig alt', 'Del');
+  const countdown = createElement('p', 'gaet-nedtaelling');
   showButton.addEventListener('click', e =>
     actions.openPlace(steder.indexOf(place), 'fly', e.detail === 0),
   );
@@ -199,8 +199,8 @@ const pick = (place, viaKeyboard) => {
 };
 
 const buildHeader = title => {
-  const top = createElement('div', 'q-top'),
-    step = game.done ? `Dag ${game.day}` : `Gæt ${game.guesses.length + 1} af ${MAX_GUESSES}`;
+  const top = createElement('div', 'q-top');
+  const step = game.done ? `Dag ${game.day}` : `Gæt ${game.guesses.length + 1} af ${MAX_GUESSES}`;
   title.tabIndex = -1;
   top.append(title, createElement('p', 'q-trin', step));
   return top;
@@ -235,9 +235,9 @@ const focusAfterRender = (section, title, afterGuess, fromKeyboard) => {
 const render = (afterGuess = false, fromKeyboard = false) => {
   loadGame();
   form = null;
-  const comparisons = comparisonsOf(),
-    section = createElement('section', 'gaet'),
-    title = createElement('h2', null, TITLE);
+  const comparisons = comparisonsOf();
+  const section = createElement('section', 'gaet');
+  const title = createElement('h2', null, TITLE);
   section.append(
     createReturnButton('mere'),
     buildHeader(title),

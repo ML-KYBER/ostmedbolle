@@ -5,6 +5,7 @@ const round = (x, y, wide, tall) =>
     x + wide * Math.cos((i / 8) * Math.PI * 2 + 1),
     y + tall * Math.sin((i / 8) * Math.PI * 2 + 1),
   ]);
+
 const SMALL_A = [
   pairs([0.44, 0.44, 0.22, 0.54, 0.02, 0.27, 0.18, 0, 0.42, 0.18, 0.46, 0.5, 0.45, 0.12, 0.55, 0]),
 ];

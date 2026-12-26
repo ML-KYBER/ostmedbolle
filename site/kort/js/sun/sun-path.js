@@ -10,18 +10,18 @@ const GRAB = 26;
 const STEP = 5;
 
 export const createSunPath = ({ onGrab, onMove, onRelease }) => {
-  const track = createElement('div', 'solbar-bane'),
-    svg = createSvgElement('svg', { 'aria-hidden': 'true' }),
-    ground = createSvgElement('path', { class: 'solbar-jord' }),
-    arc = createSvgElement('path', { class: 'solbar-bue' }),
-    runs = createSvgElement('g'),
-    sun = createSvgElement('g', { class: 'solbar-sol' }),
-    slider = createElement('input');
-  let width = 0,
-    day = null,
-    minutes = 0,
-    sunny = [],
-    offset = 0;
+  const track = createElement('div', 'solbar-bane');
+  const svg = createSvgElement('svg', { 'aria-hidden': 'true' });
+  const ground = createSvgElement('path', { class: 'solbar-jord' });
+  const arc = createSvgElement('path', { class: 'solbar-bue' });
+  const runs = createSvgElement('g');
+  const sun = createSvgElement('g', { class: 'solbar-sol' });
+  const slider = createElement('input');
+  let width = 0;
+  let day = null;
+  let minutes = 0;
+  let sunny = [];
+  let offset = 0;
 
   sun.append(createSvgElement('circle', { class: 'solbar-luft', r: 18 }));
   for (let i = 0; i < 8; i++)
@@ -32,13 +32,14 @@ export const createSunPath = ({ onGrab, onMove, onRelease }) => {
   slider.setAttribute('aria-label', 'Tidspunkt');
   track.append(slider, svg);
 
-  const xAt = at => EDGE + ((width - 2 * EDGE) * (at - day.rise)) / (day.set - day.rise),
-    yAt = at => GROUND - (Math.max(0, sunAt(timeAt(day.date, at)).altitude) / HIGHEST_SUN) * HEIGHT,
-    minutesAt = x =>
-      Math.min(
-        day.set,
-        Math.max(day.rise, day.rise + ((x - EDGE) / (width - 2 * EDGE)) * (day.set - day.rise)),
-      );
+  const xAt = at => EDGE + ((width - 2 * EDGE) * (at - day.rise)) / (day.set - day.rise);
+  const yAt = at =>
+    GROUND - (Math.max(0, sunAt(timeAt(day.date, at)).altitude) / HIGHEST_SUN) * HEIGHT;
+  const minutesAt = x =>
+    Math.min(
+      day.set,
+      Math.max(day.rise, day.rise + ((x - EDGE) / (width - 2 * EDGE)) * (day.set - day.rise)),
+    );
 
   const curve = (from, to) => {
     const points = [];
@@ -82,8 +83,8 @@ export const createSunPath = ({ onGrab, onMove, onRelease }) => {
     e.preventDefault();
     track.setPointerCapture(e.pointerId);
     track.classList.add('holder');
-    const x = pointerX(e),
-      distance = xAt(minutes) - x;
+    const x = pointerX(e);
+    const distance = xAt(minutes) - x;
     offset = Math.abs(distance) < GRAB ? distance : 0;
     onGrab();
     if (!offset) onMove(minutesAt(x));

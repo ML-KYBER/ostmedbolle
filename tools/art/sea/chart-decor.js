@@ -1,4 +1,5 @@
 import * as H from './hand.js';
+
 const { C, INK, num, shape, soft, line, dot, ring } = H;
 const { oblong } = H;
 
@@ -27,10 +28,10 @@ const rose = () => {
     80 - d * Math.cos((angle * Math.PI) / 180),
   ];
   const point = (angle, long, half, a, b) => {
-    const tip = at(angle, long),
-      left = at(angle - 45, half),
-      right = at(angle + 45, half),
-      path = p => `M80,80L${p.map(num)}L${tip.map(num)}Z`;
+    const tip = at(angle, long);
+    const left = at(angle - 45, half);
+    const right = at(angle + 45, half);
+    const path = p => `M80,80L${p.map(num)}L${tip.map(num)}Z`;
     return shape(path(left), a, 2.2) + shape(path(right), b, 2.2);
   };
   const ticks = Array.from({ length: 32 }, (_, i) => {
@@ -51,13 +52,13 @@ const rose = () => {
 };
 
 const monster = () => {
-  const arm = d => line(d, 14) + line(d, 9.4, C.cheese),
-    pads = list =>
-      list
-        .map(([x, y]) =>
-          dot(x, y, 1.9, C.cheeseLight, { stroke: C.cheeseShade, 'stroke-width': '1.2' }),
-        )
-        .join('');
+  const arm = d => line(d, 14) + line(d, 9.4, C.cheese);
+  const pads = list =>
+    list
+      .map(([x, y]) =>
+        dot(x, y, 1.9, C.cheeseLight, { stroke: C.cheeseShade, 'stroke-width': '1.2' }),
+      )
+      .join('');
   return (
     arm('M56,82Q30,84 24,58Q22,40 34,38Q43,40 38,50') +
     arm('M104,82Q130,84 136,58Q138,40 126,38Q117,40 122,50') +

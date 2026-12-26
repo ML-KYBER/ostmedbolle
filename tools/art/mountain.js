@@ -2,13 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as G from './street.js';
 import { ASSETS, outputTo } from './paths.js';
+
 const { INK, CHEESE, ABYSS_ROCK, ABYSS_DEEP, ABYSS_STONE, ABYSS_EDGE } = G;
 const { seeded, curve, wobble, oval, drawn, shape, soft, line, glowLine, ember } = G;
 const OUT = outputTo(path.join(ASSETS, 'bjerg.svg'));
-const SLOPE = '#2A2139',
-  SHADE = '#241C33',
-  CHEESE_LIGHT = '#FFD98A',
-  CHEESE_DARK = '#E0902A';
+const SLOPE = '#2A2139';
+const SHADE = '#241C33';
+const CHEESE_LIGHT = '#FFD98A';
+const CHEESE_DARK = '#E0902A';
+
 const hole = (r, x, y, rx, ry) =>
   shape(curve(wobble(oval(x, y, rx, ry, 14), r, 0.6)), CHEESE_DARK, 2.6);
 

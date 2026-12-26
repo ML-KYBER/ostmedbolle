@@ -6,15 +6,16 @@ import { crownMount, figure, hats } from './flugt-runner.js';
 
 const TOWER = path.join(SITE, 'taarnet');
 const OUT = outputTo(TOWER);
-const CELL = 140,
-  HEAD = 40,
-  REGION = CELL + HEAD,
-  GAP = 6,
-  COLUMNS = 7;
+const CELL = 140;
+const HEAD = 40;
+const REGION = CELL + HEAD;
+const GAP = 6;
+const COLUMNS = 7;
 
 const squint =
   /<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="3\.5" ry="4\.6" fill="#2B1D14"\/><circle[^>]*\/>/g;
 const flatMouth = /<path d="M64,77Q70,82 73,79L76,77"/;
+
 const towerBun = (random, x, y, width, mood) => {
   if (mood === 'blink')
     return art
@@ -109,16 +110,17 @@ const placed = poses.map((entry, i) => ({
 const hatTop = GAP + rows * (REGION + GAP);
 let hatLeft = GAP;
 const hatCells = hats.map(hat => {
-  const w = Math.round(hat.w * 100),
-    h = Math.round(hat.h * 100),
-    cell = { hat, x: hatLeft, y: hatTop, w, h };
+  const w = Math.round(hat.w * 100);
+  const h = Math.round(hat.h * 100);
+  const cell = { hat, x: hatLeft, y: hatTop, w, h };
   hatLeft += w + GAP;
   return cell;
 });
-const width = Math.max(GAP + COLUMNS * (CELL + GAP), hatLeft),
-  height = hatTop + Math.max(...hatCells.map(cell => cell.h)) + GAP;
+const width = Math.max(GAP + COLUMNS * (CELL + GAP), hatLeft);
+const height = hatTop + Math.max(...hatCells.map(cell => cell.h)) + GAP;
 
 const clean = svg => svg.replace(/var\(--[\w-]+, ?([^)]+)\)/g, '$1');
+
 const cellSvg = (x, y, w, h, body) =>
   `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden">${body}</svg>`;
 

@@ -2,33 +2,33 @@ export const query = selector => document.querySelector(selector);
 
 export const root = document.documentElement;
 
-export const rainCanvas = query('.rain'),
-  ctx = rainCanvas.getContext('2d');
+export const rainCanvas = query('.rain');
+export const ctx = rainCanvas.getContext('2d');
 
-export const hud = query('.hud'),
-  scoreEl = query('.score'),
-  comboEl = query('.combo'),
-  livesEl = query('.lives'),
-  hintEl = query('.hint'),
-  statEl = query('.stat'),
-  gameStage = query('.stage'),
-  pauseMenu = query('.pause');
+export const hud = query('.hud');
+export const scoreEl = query('.score');
+export const comboEl = query('.combo');
+export const livesEl = query('.lives');
+export const hintEl = query('.hint');
+export const statEl = query('.stat');
+export const gameStage = query('.stage');
+export const pauseMenu = query('.pause');
 
-export const gameOverEl = query('.over'),
-  resultLeadEl = query('.over .lead'),
-  resultEl = query('.res'),
-  bestEl = query('.best'),
-  playButton = query('.play'),
-  logo = query('.logo');
+export const gameOverEl = query('.over');
+export const resultLeadEl = query('.over .lead');
+export const resultEl = query('.res');
+export const bestEl = query('.best');
+export const playButton = query('.play');
+export const logo = query('.logo');
 
-export const scoreForm = query('.save'),
-  nameInput = query('.nm'),
-  saveButton = query('.save button'),
-  savedMessage = query('.saved'),
-  boardList = query('.board ol');
+export const scoreForm = query('.save');
+export const nameInput = query('.nm');
+export const saveButton = query('.save button');
+export const savedMessage = query('.saved');
+export const boardList = query('.board ol');
 
-export const boardTabs = [...document.querySelectorAll('.tab')],
-  soundButton = query('.snd');
+export const boardTabs = [...document.querySelectorAll('.tab')];
+export const soundButton = query('.snd');
 
 export const hero = {
   main: query('main'),
@@ -39,17 +39,17 @@ export const hero = {
   buttons: [...document.querySelectorAll('main .btn')],
 };
 
-export const themeMeta = query('meta[name="theme-color"]'),
-  modeButton = query('.mode'),
-  logoImages = document.querySelectorAll('.logo img');
+export const themeMeta = query('meta[name="theme-color"]');
+export const modeButton = query('.mode');
+export const logoImages = document.querySelectorAll('.logo img');
 
-export const songButton = query('.song'),
-  songPanel = query('#sange'),
-  songView = query('#sang'),
-  trackButtons = [...songPanel.querySelectorAll('.track')],
-  songAudio = new Audio();
+export const songButton = query('.song');
+export const songPanel = query('#sange');
+export const songView = query('#sang');
+export const trackButtons = [...songPanel.querySelectorAll('.track')];
+export const songAudio = new Audio();
 
-export const gamePanel = query('#spil'),
-  gameButtons = [...gamePanel.querySelectorAll('.gm')];
+export const gamePanel = query('#spil');
+export const gameButtons = [...gamePanel.querySelectorAll('.gm')];
 
 export const footer = query('footer');

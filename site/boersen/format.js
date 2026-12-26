@@ -1,9 +1,6 @@
-export const formatDecimal = (value, decimals = 1) => value.toFixed(decimals).replace('.', ',');
+import { oneDecimal } from '../assets/js/core/text.js';
 
-export const formatScore = value => formatDecimal(value, 1);
-
-export const formatPrice = value =>
-  `${Number.isInteger(value) ? value : formatDecimal(value, 1)} kr.`;
+export const formatPrice = value => `${Number.isInteger(value) ? value : oneDecimal(value)} kr.`;
 
 export const formatNumber = (value, decimals = 0) =>
   value.toLocaleString('da-DK', {
@@ -13,8 +10,8 @@ export const formatNumber = (value, decimals = 0) =>
 
 export const changeParts = change => {
   if (change == null) return { direction: 'ingen', text: 'nyt', arrow: '' };
-  if (change > 0) return { direction: 'op', text: formatScore(change), arrow: '▲' };
-  if (change < 0) return { direction: 'ned', text: formatScore(-change), arrow: '▼' };
+  if (change > 0) return { direction: 'op', text: oneDecimal(change), arrow: '▲' };
+  if (change < 0) return { direction: 'ned', text: oneDecimal(-change), arrow: '▼' };
   return { direction: 'lige', text: 'uændret', arrow: '' };
 };
 

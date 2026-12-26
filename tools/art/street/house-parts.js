@@ -17,14 +17,14 @@ import {
 
 export const stripes = (x1, y1, x2, y2, count, a, b) =>
   Array.from({ length: count }, (_, i) => {
-    const w = (x2 - x1) / count,
-      sx = x1 + i * w;
+    const w = (x2 - x1) / count;
+    const sx = x1 + i * w;
     return `<path d="M${num(sx)},${num(y1)}L${num(sx + w)},${num(y1)}L${num(sx + w + 4)},${num(y2)}L${num(sx + 4)},${num(y2)}Z" fill="${i % 2 ? b : a}"/>`;
   }).join('');
 
 export const awning = (random, top, a, b) => {
-  const y1 = top + 110,
-    y2 = top + 150;
+  const y1 = top + 110;
+  const y2 = top + 150;
   return (
     `<g>${stripes(22, y1, 226, y2, 7, a, b)}</g>` +
     line(
@@ -55,8 +55,8 @@ export const cornice = (random, top, color, tone = 'tag') =>
   shape(box(4, top - 8, 316, top + 16, random, 30, 1.2), `var(--${tone}, ${color})`, 3.4);
 
 export const windowFrame = (random, top, props = '', panes = 'transom') => {
-  const y1 = top + 118,
-    y2 = top + 286;
+  const y1 = top + 118;
+  const y2 = top + 286;
   return (
     shape(box(36, y1, 214, y2, random, 28, 1.2), 'var(--glas, #DDEFF8)', 3.4) +
     props +
@@ -72,8 +72,8 @@ export const windowFrame = (random, top, props = '', panes = 'transom') => {
 };
 
 export const door = (random, top, color, fan = true) => {
-  const y1 = top + 200,
-    y2 = top + 400;
+  const y1 = top + 200;
+  const y2 = top + 400;
   return (
     (fan
       ? `<path d="M228,${num(y1)}A32,30 0 0 1 292,${num(y1)}Z" fill="var(--glas, #DDEFF8)" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>` +

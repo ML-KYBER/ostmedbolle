@@ -26,12 +26,12 @@ export const openSpot = (random, { clear = 18, keep = 30, others = [], apart = 4
 };
 
 export const bottlesFor = (day, visits) => {
-  const random = seededFrom(`flaske ${day}`),
-    pool = [...visits],
-    list = [];
+  const random = seededFrom(`flaske ${day}`);
+  const pool = [...visits];
+  const list = [];
   for (let i = 0; i < BOTTLES && pool.length; i++) {
-    const spot = openSpot(random, { others: list, apart: 110 }),
-      [visit] = pool.splice(Math.floor(random() * pool.length), 1);
+    const spot = openSpot(random, { others: list, apart: 110 });
+    const [visit] = pool.splice(Math.floor(random() * pool.length), 1);
     list.push({ ...spot, index: i, visit });
   }
   return list;

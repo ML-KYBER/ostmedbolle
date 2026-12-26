@@ -4,9 +4,9 @@ import { toLocal } from './geo.mjs';
 const { revet, nybyg } = JSON.parse(readFileSync(new URL('areas.json', import.meta.url)));
 
 const tornDown = revet.map(corners => {
-  const points = corners.map(([lon, lat]) => toLocal(lon, lat)),
-    xs = points.map(([x]) => x),
-    ys = points.map(([, y]) => y);
+  const points = corners.map(([lon, lat]) => toLocal(lon, lat));
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
   return {
     points,
     west: Math.min(...xs),
@@ -28,8 +28,8 @@ const isInside = ({ points, west, east, south, north }, x, y) => {
 export const dropTornDown = roofs => {
   let length = 0;
   for (let i = 0; i < roofs.length; i += 9) {
-    const x = (roofs[i] + roofs[i + 3] + roofs[i + 6]) / 3,
-      y = (roofs[i + 1] + roofs[i + 4] + roofs[i + 7]) / 3;
+    const x = (roofs[i] + roofs[i + 3] + roofs[i + 6]) / 3;
+    const y = (roofs[i + 1] + roofs[i + 4] + roofs[i + 7]) / 3;
     if (tornDown.some(area => isInside(area, x, y))) continue;
     if (length !== i) roofs.copyWithin(length, i, i + 9);
     length += 9;

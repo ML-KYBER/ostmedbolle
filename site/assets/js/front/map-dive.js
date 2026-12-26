@@ -26,12 +26,12 @@ export const createFilm = light => {
 };
 
 export const flyPlane = (film, forward, light = false) => {
-  const plane = PLANE_SVG.cloneNode(true),
-    w = innerWidth,
-    h = innerHeight,
-    direction = forward ? 1 : -1,
-    startX = forward ? -200 : w + 200,
-    endX = forward ? w + 200 : -200;
+  const plane = PLANE_SVG.cloneNode(true);
+  const w = innerWidth;
+  const h = innerHeight;
+  const direction = forward ? 1 : -1;
+  const startX = forward ? -200 : w + 200;
+  const endX = forward ? w + 200 : -200;
   const planeFrame = (x, y, angle) => ({
     transform: `translate(${Math.round(x)}px,${Math.round(y)}px) rotate(${angle * direction}deg) scaleX(${direction})`,
   });
@@ -47,11 +47,11 @@ export const flyPlane = (film, forward, light = false) => {
 };
 
 const puffCloud = (film, [x, y], forward, light, delay = 0) => {
-  const cloud = CLOUD_SVG.cloneNode(true),
-    diagonal = Math.hypot(innerWidth, innerHeight),
-    angle = Math.random() * Math.PI * 2,
-    flip = Math.random() < 0.5 ? -1 : 1,
-    endScale = light ? 1.8 + Math.random() * 1.2 : 2.6 + Math.random() * 2;
+  const cloud = CLOUD_SVG.cloneNode(true);
+  const diagonal = Math.hypot(innerWidth, innerHeight);
+  const angle = Math.random() * Math.PI * 2;
+  const flip = Math.random() < 0.5 ? -1 : 1;
+  const endScale = light ? 1.8 + Math.random() * 1.2 : 2.6 + Math.random() * 2;
   const placeAt = (distance, scale) =>
     `translate(${Math.round(x + Math.cos(angle) * distance)}px,${Math.round(y + Math.sin(angle) * distance * 0.8)}px) translate(-50%,-50%) scale(${flip * scale},${scale})`;
   film.prepend(cloud);
@@ -87,8 +87,8 @@ export const startClouds = (film, point, forward, light = false) => {
         if ((animation.currentTime ?? 0) < animation.effect.getTiming().delay) animation.cancel();
     };
   }
-  let count = 0,
-    timer = 0;
+  let count = 0;
+  let timer = 0;
   const tick = () => {
     puffCloud(film, point, forward, false);
     if (count < 8) puffCloud(film, point, forward, false);

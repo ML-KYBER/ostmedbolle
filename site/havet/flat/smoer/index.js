@@ -14,38 +14,38 @@ import { curtain } from './spray.js';
 import { slice } from '../things.js';
 
 export const play = async (stage, end) => {
-  const { camera, particles, input, view, still, lines, dom } = stage,
-    snowman = await createFolk('smoermand', view.dpr),
-    ground = createGround(stage.night, lines.skilte),
-    ghost = createGhost(stage.best?.ghost),
-    pose = createPose(stage),
-    { look } = pose,
-    events = createEvents(stage, pose),
-    crew = { walker: stage.walker, snowman },
-    pace = still ? 0.78 : 1;
-  let easy = stage.easy,
-    run = createRide(Math.min(3, easy)),
-    record = createRecorder(),
-    back = null,
-    phase = 'klar',
-    clock = 0,
-    pop = -1,
-    cover = 0,
-    finale = null,
-    held = false;
+  const { camera, particles, input, view, still, lines, dom } = stage;
+  const snowman = await createFolk('smoermand', view.dpr);
+  const ground = createGround(stage.night, lines.skilte);
+  const ghost = createGhost(stage.best?.ghost);
+  const pose = createPose(stage);
+  const { look } = pose;
+  const events = createEvents(stage, pose);
+  const crew = { walker: stage.walker, snowman };
+  const pace = still ? 0.78 : 1;
+  let easy = stage.easy;
+  let run = createRide(Math.min(3, easy));
+  let record = createRecorder();
+  let back = null;
+  let phase = 'klar';
+  let clock = 0;
+  let pop = -1;
+  let cover = 0;
+  let finale = null;
+  let held = false;
 
   const zoomFor = () => clamp(Math.min(view.w / 640, view.h / 560), 0.42, 1.25);
 
   const aim = (dt, snap) => {
-    const ride = run.state,
-      fast = clamp((ride.speed - 380) / 500),
-      high = clamp((heightAt(ride.x) - ride.y - 60) / 340),
-      zoom = zoomFor() * (1 - fast * 0.1 - high * 0.14),
-      wide = view.w / zoom,
-      ahead = Math.min(wide * 0.24, 420),
-      x = ride.x + ahead,
-      floor = heightAt(ride.x + ahead * 1.2),
-      y = ride.y * 0.62 + floor * 0.38 - (view.h / zoom) * (view.h > view.w ? 0.03 : 0.08);
+    const ride = run.state;
+    const fast = clamp((ride.speed - 380) / 500);
+    const high = clamp((heightAt(ride.x) - ride.y - 60) / 340);
+    const zoom = zoomFor() * (1 - fast * 0.1 - high * 0.14);
+    const wide = view.w / zoom;
+    const ahead = Math.min(wide * 0.24, 420);
+    const x = ride.x + ahead;
+    const floor = heightAt(ride.x + ahead * 1.2);
+    const y = ride.y * 0.62 + floor * 0.38 - (view.h / zoom) * (view.h > view.w ? 0.03 : 0.08);
     camera.zoom = snap ? zoom : near(camera.zoom, zoom, 2.2, dt);
     camera.x = snap ? x : ride.x + near(camera.x - ride.x, ahead, 5, dt);
     camera.y = snap ? y : near(camera.y, y, 5.5, dt);
@@ -92,8 +92,8 @@ export const play = async (stage, end) => {
   };
 
   const slide = (dt, hold) => {
-    const ride = run.state,
-      before = ride.left;
+    const ride = run.state;
+    const before = ride.left;
     events.react(ride, run.step(dt, hold));
     record.sample(ride);
     events.follow(dt, ride, before);
@@ -147,8 +147,8 @@ export const play = async (stage, end) => {
   };
 
   const draw = ctx => {
-    const ride = run.state,
-      time = clock;
+    const ride = run.state;
+    const time = clock;
     camera.frame(view);
     back(ctx, camera, ride, time);
     camera.world(ctx, view, stage.time);

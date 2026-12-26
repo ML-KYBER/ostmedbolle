@@ -2,17 +2,17 @@ export default env => {
   const { GABLE, shape, drawn, base, r, wallFill, snowCap } = env;
 
   const gable = (() => {
-    const step = GABLE / 4,
-      rise = k => base - GABLE + k * step,
-      treads = [
-        [12, 52, 3],
-        [52, 92, 2],
-        [92, 124, 1],
-        [124, 196, 0],
-        [196, 228, 1],
-        [228, 268, 2],
-        [268, 308, 3],
-      ];
+    const step = GABLE / 4;
+    const rise = k => base - GABLE + k * step;
+    const treads = [
+      [12, 52, 3],
+      [52, 92, 2],
+      [92, 124, 1],
+      [124, 196, 0],
+      [196, 228, 1],
+      [228, 268, 2],
+      [268, 308, 3],
+    ];
     return (
       shape(
         drawn(

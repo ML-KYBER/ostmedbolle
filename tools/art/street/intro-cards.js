@@ -42,11 +42,11 @@ import {
 } from './shapes.js';
 
 const arcBetween = (c, rad, from, to, through, steps) => {
-  const angle = p => Math.atan2(p[1] - c[1], p[0] - c[0]),
-    turn = v => ((v % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI),
-    a = angle(from),
-    span = turn(angle(to) - a),
-    total = turn(through - a) < span ? span : span - 2 * Math.PI;
+  const angle = p => Math.atan2(p[1] - c[1], p[0] - c[0]);
+  const turn = v => ((v % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const a = angle(from);
+  const span = turn(angle(to) - a);
+  const total = turn(through - a) < span ? span : span - 2 * Math.PI;
   return Array.from({ length: steps + 1 }, (_, i) => {
     const t = a + (total * i) / steps;
     return [c[0] + rad * Math.cos(t), c[1] + rad * Math.sin(t)];
@@ -54,16 +54,16 @@ const arcBetween = (c, rad, from, to, through, steps) => {
 };
 
 const crescent = (c1, big, c2, small) => {
-  const d = Math.hypot(c2[0] - c1[0], c2[1] - c1[1]),
-    ux = (c2[0] - c1[0]) / d,
-    uy = (c2[1] - c1[1]) / d,
-    a = (big * big - small * small + d * d) / (2 * d),
-    h = Math.sqrt(big * big - a * a),
-    mx = c1[0] + a * ux,
-    my = c1[1] + a * uy,
-    p = [mx - h * uy, my + h * ux],
-    q = [mx + h * uy, my - h * ux],
-    away = Math.atan2(-uy, -ux);
+  const d = Math.hypot(c2[0] - c1[0], c2[1] - c1[1]);
+  const ux = (c2[0] - c1[0]) / d;
+  const uy = (c2[1] - c1[1]) / d;
+  const a = (big * big - small * small + d * d) / (2 * d);
+  const h = Math.sqrt(big * big - a * a);
+  const mx = c1[0] + a * ux;
+  const my = c1[1] + a * uy;
+  const p = [mx - h * uy, my + h * ux];
+  const q = [mx + h * uy, my - h * ux];
+  const away = Math.atan2(-uy, -ux);
   return [
     ...arcBetween(c1, big, p, q, away, 28),
     ...arcBetween(c2, small, q, p, away, 22).slice(1, -1),
@@ -71,8 +71,8 @@ const crescent = (c1, big, c2, small) => {
 };
 
 const horoskopMotif = () => {
-  const r = seeded(811),
-    moonShape = curve(wobble(crescent([112, 124], 84, [152, 110], 74), r, 1.2));
+  const r = seeded(811);
+  const moonShape = curve(wobble(crescent([112, 124], 84, [152, 110], 74), r, 1.2));
   return (
     plate(moonShape, CHEESE, r, 4) +
     line('M46,96Q40,130 54,164', 6, CREAM, { opacity: '.7' }) +

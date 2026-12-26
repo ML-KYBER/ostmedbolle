@@ -14,8 +14,8 @@ const GAIN = 1;
 const ALTITUDES = 8;
 
 const altitudeAt = (azimuth, declination) => {
-  const sine = Math.sin(LATITUDE),
-    cosine = Math.cos(LATITUDE) * Math.cos(azimuth);
+  const sine = Math.sin(LATITUDE);
+  const cosine = Math.cos(LATITUDE) * Math.cos(azimuth);
   return (
     Math.asin(Math.min(1, Math.sin(declination) / Math.hypot(sine, cosine))) -
     Math.atan2(cosine, sine)
@@ -24,9 +24,9 @@ const altitudeAt = (azimuth, declination) => {
 
 const directions = [];
 for (let degrees = 42; degrees <= 318; degrees += 12) {
-  const azimuth = degrees * RADIANS,
-    highest = altitudeAt(azimuth, TILT),
-    lowest = Math.max(LOWEST_SUN, altitudeAt(azimuth, -TILT) || 0);
+  const azimuth = degrees * RADIANS;
+  const highest = altitudeAt(azimuth, TILT);
+  const lowest = Math.max(LOWEST_SUN, altitudeAt(azimuth, -TILT) || 0);
   if (highest <= LOWEST_SUN) continue;
   directions.push({
     east: Math.sin(azimuth),
@@ -55,11 +55,11 @@ const lowestFreeSun = ({ east, north, highest, lowest }, x, y, height) => {
 
 const reachesGround = (x, y, height) =>
   directions.some(direction => {
-    const { east, north, highest } = direction,
-      lowest = lowestFreeSun(direction, x, y, height);
+    const { east, north, highest } = direction;
+    const lowest = lowestFreeSun(direction, x, y, height);
     if (lowest >= highest) return false;
-    let free = Infinity,
-      reached = 0;
+    let free = Infinity;
+    let reached = 0;
     for (let t = 0.75; t < 420; t += stepAt(t)) {
       const slope = height / t;
       if (slope < lowest || free < lowest) return false;
@@ -71,8 +71,8 @@ const reachesGround = (x, y, height) =>
   });
 
 const samplesAlong = (edge, spacing, most, test) => {
-  const [ax, ay, az, bx, by, bz] = edges.subarray(edge * 6, edge * 6 + 6),
-    count = Math.max(1, Math.min(most, Math.round(Math.hypot(bx - ax, by - ay) / spacing)));
+  const [ax, ay, az, bx, by, bz] = edges.subarray(edge * 6, edge * 6 + 6);
+  const count = Math.max(1, Math.min(most, Math.round(Math.hypot(bx - ax, by - ay) / spacing)));
   for (let i = 0; i < count; i++) {
     const share = (i + 0.5) / count;
     if (test(ax + (bx - ax) * share, ay + (by - ay) * share, az + (bz - az) * share)) return true;
@@ -111,11 +111,11 @@ const addsShadow = covered => (x, y, height) =>
   });
 
 const markCovered = (covered, edge) => {
-  const [ax, ay, az, bx, by, bz] = edges.subarray(edge * 6, edge * 6 + 6),
-    steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 0.25));
+  const [ax, ay, az, bx, by, bz] = edges.subarray(edge * 6, edge * 6 + 6);
+  const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 0.25));
   for (let step = 0; step <= steps; step++) {
-    const share = step / steps,
-      cell = cellAt(ax + (bx - ax) * share, ay + (by - ay) * share);
+    const share = step / steps;
+    const cell = cellAt(ax + (bx - ax) * share, ay + (by - ay) * share);
     if (cell >= 0)
       covered[cell] = Math.max(covered[cell], Math.round((az + (bz - az) * share) * 100));
   }
@@ -132,13 +132,13 @@ const tasks = {
     }
   },
   covered() {
-    const { covered, order, starts, blockColumns, phase } = workerData,
-      test = addsShadow(covered);
+    const { covered, order, starts, blockColumns, phase } = workerData;
+    const test = addsShadow(covered);
     for (;;) {
       const block = Atomics.add(turn, 0, 1);
       if (block >= starts.length - 1) return;
-      const column = block % blockColumns,
-        row = Math.floor(block / blockColumns);
+      const column = block % blockColumns;
+      const row = Math.floor(block / blockColumns);
       if ((column & 1) + (row & 1) * 2 !== phase) continue;
       for (let i = starts[block]; i < starts[block + 1]; i++) {
         if (!samplesAlong(order[i], 3, 9, test)) continue;

@@ -33,6 +33,7 @@ const badgeDome = (cx, base, rx, ry, r) =>
 
 export const ovalShape = (cx, cy, rx, ry, r, amount = 0.8) =>
   curve(wobble(oval(cx, cy, rx, ry, 24), r, amount));
+
 const seedDot = (x, y, a, color) =>
   `<ellipse cx="${x}" cy="${y}" rx="2.4" ry="1.3" transform="rotate(${a} ${x} ${y})" fill="${color}"/>`;
 
@@ -53,8 +54,8 @@ export const SIGN_ART = {
   kaiserbollen: r =>
     shape(ovalShape(50, 52, 26, 24, r), '#D9944F', 2.8) +
     Array.from({ length: 5 }, (_, k) => {
-      const a = (2 * Math.PI * k) / 5 - Math.PI / 2,
-        b = a + 0.6;
+      const a = (2 * Math.PI * k) / 5 - Math.PI / 2;
+      const b = a + 0.6;
       return line(
         `M50,52Q${num(50 + 14 * Math.cos(b))},${num(52 + 14 * Math.sin(b))} ${num(50 + 21 * Math.cos(a))},${num(52 + 21 * Math.sin(a))}`,
         2.6,
@@ -195,6 +196,7 @@ export const SIGN_ART = {
 };
 
 const SIGN_GROUNDS = ['#FFB43F', '#F9D7B5', '#FFE9A8', '#F4B9A0', '#E8D3A8', '#FFC9A3'];
+
 export const signBadge = (id, i) => {
   const r = seeded(733 + i * 6);
   return (

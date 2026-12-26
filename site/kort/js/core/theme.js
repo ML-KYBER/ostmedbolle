@@ -5,8 +5,8 @@ import { actions } from './state.js';
 import { createElement, isDarkMode, query, reducedMotion, rootElement } from './helpers.js';
 
 const themeButton = query('#tema');
-let transitionRunning = false,
-  daylightKept = false;
+let transitionRunning = false;
+let daylightKept = false;
 
 const paintLayers = night => {
   for (const layer of themeLayers(night ? 'nat' : 'dag')) {
@@ -25,8 +25,8 @@ const applyTheme = night => {
 
 const crossfadeToTheme = async night => {
   if (!rootElement.classList.contains('klar')) return applyTheme(night);
-  const mapCanvas = map.getCanvas(),
-    snapshot = createElement('canvas', 'foto');
+  const mapCanvas = map.getCanvas();
+  const snapshot = createElement('canvas', 'foto');
   let captured = false;
   await new Promise(resolve => {
     const capture = () => {
@@ -58,8 +58,8 @@ const crossfadeToTheme = async night => {
 };
 
 const addStars = (sky, centre) => {
-  const width = innerWidth,
-    height = innerHeight;
+  const width = innerWidth;
+  const height = innerHeight;
   const stars = Array.from(
     { length: Math.round(Math.min(Math.max((width * height) / 50000, 10), 26)) },
     () => [Math.random() * width, Math.random() * height],
@@ -100,11 +100,11 @@ const addStars = (sky, centre) => {
 
 const playThemeTransition = async night => {
   transitionRunning = true;
-  const homeLink = query('.hjem'),
-    sky = createElement('div', night ? 'sky' : 'sky am'),
-    glow = createElement('i', 'glow'),
-    orb = query(night ? '#maane' : '#sol').content.firstElementChild.cloneNode(true),
-    startTime = performance.now();
+  const homeLink = query('.hjem');
+  const sky = createElement('div', night ? 'sky' : 'sky am');
+  const glow = createElement('i', 'glow');
+  const orb = query(night ? '#maane' : '#sol').content.firstElementChild.cloneNode(true);
+  const startTime = performance.now();
   const waitUntil = ms =>
     new Promise(resolve => setTimeout(resolve, ms - (performance.now() - startTime)));
   const flipLogo = async swap => {
@@ -132,8 +132,8 @@ const playThemeTransition = async night => {
     await secondHalf.finished;
   };
   try {
-    const logoBox = homeLink.getBoundingClientRect(),
-      centre = [logoBox.left + logoBox.width / 2, logoBox.top + logoBox.height / 2];
+    const logoBox = homeLink.getBoundingClientRect();
+    const centre = [logoBox.left + logoBox.width / 2, logoBox.top + logoBox.height / 2];
     const logoPreload = new Image();
     logoPreload.src = `../assets/bmo-logo${night ? '-night.webp?v=2' : '.webp'}`;
     sky.setAttribute('aria-hidden', 'true');

@@ -1,10 +1,11 @@
 import * as THREE from '../../assets/three/three.module.min.js';
 import { makeCanvas } from '../../assets/js/core/pictures.js';
+import { smoothstep } from '../../assets/js/core/easing.js';
 import { symbolImage } from '../game/art.js';
 import { distance } from '../game/places.js';
 import { isDone, owns } from '../game/state.js';
 import { card } from '../models/kit.js';
-import { ease, smoothstep } from './easing.js';
+import { ease } from './easing.js';
 import { createFogBank, plainImage } from './fog-bank.js';
 
 const CLEAR = { near: 150, far: 640 };
@@ -13,22 +14,22 @@ const STORM = { inner: 58, outer: 135 };
 const DROPS = 220;
 
 const createRain = () => {
-  const spots = [],
-    ends = [];
+  const spots = [];
+  const ends = [];
   for (let i = 0; i < DROPS; i++) {
-    const x = (Math.random() - 0.5) * 34,
-      y = Math.random() * 15,
-      z = (Math.random() - 0.5) * 34;
+    const x = (Math.random() - 0.5) * 34;
+    const y = Math.random() * 15;
+    const z = (Math.random() - 0.5) * 34;
     spots.push(x, y, z, x, y, z);
     ends.push(0, 1);
   }
-  const shape = new THREE.BufferGeometry(),
-    uniforms = {
-      uTime: { value: 0 },
-      uCentre: { value: new THREE.Vector3() },
-      uShow: { value: 0 },
-      uTone: { value: new THREE.Color('#e8f3ff') },
-    };
+  const shape = new THREE.BufferGeometry();
+  const uniforms = {
+    uTime: { value: 0 },
+    uCentre: { value: new THREE.Vector3() },
+    uShow: { value: 0 },
+    uTone: { value: new THREE.Color('#e8f3ff') },
+  };
   shape.setAttribute('position', new THREE.Float32BufferAttribute(spots, 3));
   shape.setAttribute('tail', new THREE.Float32BufferAttribute(ends, 1));
   const rain = new THREE.LineSegments(
@@ -78,19 +79,19 @@ const rainbowImage = () => {
 const between = (from, to, share) => from * (to / from) ** share;
 
 export const createWeather = async ({ ocean, sound, still }) => {
-  const { scene, sky, places } = ocean,
-    storm = places.get('storm'),
-    fog = places.get('seks'),
-    { rain, uniforms } = createRain(),
-    image = await symbolImage('gade', 'sky-1', 2),
-    veil = plainImage(image),
-    bow = card(rainbowImage(), 330, 170);
-  let shower = 0,
-    arc = 0,
-    bolt = 4,
-    grey = 0,
-    mist = 0,
-    lifted = 0;
+  const { scene, sky, places } = ocean;
+  const storm = places.get('storm');
+  const fog = places.get('seks');
+  const { rain, uniforms } = createRain();
+  const image = await symbolImage('gade', 'sky-1', 2);
+  const veil = plainImage(image);
+  const bow = card(rainbowImage(), 330, 170);
+  let shower = 0;
+  let arc = 0;
+  let bolt = 4;
+  let grey = 0;
+  let mist = 0;
+  let lifted = 0;
   scene.add(rain, bow);
   bow.material.fog = false;
   bow.visible = false;
@@ -128,12 +129,12 @@ export const createWeather = async ({ ocean, sound, still }) => {
       shower = 14;
     },
     update(dt, time) {
-      const at = ocean.at,
-        toStorm = distance(at, storm),
-        toFog = distance(at, fog),
-        calm = storm.live.calm ?? 0,
-        rough = (1 - smoothstep(STORM.inner, STORM.outer, toStorm)) * (1 - calm),
-        thick = (1 - smoothstep(FOG.inner, FOG.outer, toFog)) * (1 - lifted);
+      const at = ocean.at;
+      const toStorm = distance(at, storm);
+      const toFog = distance(at, fog);
+      const calm = storm.live.calm ?? 0;
+      const rough = (1 - smoothstep(STORM.inner, STORM.outer, toStorm)) * (1 - calm);
+      const thick = (1 - smoothstep(FOG.inner, FOG.outer, toFog)) * (1 - lifted);
       shower = Math.max(0, shower - dt);
       if (shower > 0 && shower <= dt * 2) arc = 26;
       arc = Math.max(0, arc - dt);

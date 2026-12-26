@@ -1,6 +1,7 @@
 import { make } from '../assets/js/core/elements.js';
+import { oneDecimal } from '../assets/js/core/text.js';
 import { DEFAULT_MIN_RATINGS } from './visitor-ratings.js';
-import { changeLabel, formatScore, placeUrl } from './format.js';
+import { changeLabel, placeUrl } from './format.js';
 
 const SHOWN = 5;
 
@@ -32,7 +33,7 @@ const createColumn = (title, intro, items, emptyText) => {
 
 const dealsFor = (tickers, direction) =>
   tickers.map(ticker =>
-    createDeal(ticker, `${changeLabel(ticker.change)} til ${formatScore(ticker.kurs)}`, direction),
+    createDeal(ticker, `${changeLabel(ticker.change)} til ${oneDecimal(ticker.kurs)}`, direction),
   );
 
 export function renderDeals(host, market) {
@@ -61,7 +62,7 @@ export function renderVisitorDeals(host, tickers, entries) {
   const describe = ({ ticker, entry, gap }) =>
     createDeal(
       ticker,
-      `Folket ${formatScore(entry.score)}, BMO ${formatScore(ticker.kurs)} (${gap > 0 ? '▲' : '▼'} ${formatScore(Math.abs(gap))})`,
+      `Folket ${oneDecimal(entry.score)}, BMO ${oneDecimal(ticker.kurs)} (${gap > 0 ? '▲' : '▼'} ${oneDecimal(Math.abs(gap))})`,
       gap > 0 ? 'op' : 'ned',
     );
   const above = gaps

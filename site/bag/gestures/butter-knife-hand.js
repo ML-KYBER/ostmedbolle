@@ -1,4 +1,4 @@
-import { outCubic, smooth } from './motion.js';
+import { easeOut, smooth } from '../../assets/js/core/easing.js';
 import { createKnife } from './prop-knife.js';
 
 export const KNIFE_REST = { x: 0.5, y: 0.05, z: 1.12 };
@@ -20,7 +20,7 @@ export const createButterKnife = ({ stage, motion, ray, frame }) => {
     const at = ray.onPlane(stage.carrier, frame.y + HOLD_HEIGHT, point.x, point.y);
     if (!at) return;
     if (grabbed >= 1) position.copy(at);
-    else position.lerpVectors(from, at, outCubic(grabbed));
+    else position.lerpVectors(from, at, easeOut(grabbed));
     stage.wake();
   };
 

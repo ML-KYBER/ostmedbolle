@@ -11,9 +11,9 @@ const COUNT_MS = 600;
 
 const flight = (from, to) => {
   if (calm() || !from || !to) return;
-  const start = from.getBoundingClientRect(),
-    end = to.getBoundingClientRect(),
-    ghost = from.cloneNode(true);
+  const start = from.getBoundingClientRect();
+  const end = to.getBoundingClientRect();
+  const ghost = from.cloneNode(true);
   ghost.classList.add('butik-flyver');
   Object.assign(ghost.style, {
     left: `${start.left}px`,
@@ -22,8 +22,8 @@ const flight = (from, to) => {
     height: `${start.height}px`,
   });
   from.closest('dialog').append(ghost);
-  const x = end.left + end.width / 2 - start.left - start.width / 2,
-    y = end.top + end.height / 2 - start.top - start.height / 2;
+  const x = end.left + end.width / 2 - start.left - start.width / 2;
+  const y = end.top + end.height / 2 - start.top - start.height / 2;
   ghost.animate(
     [
       { transform: 'translate(0, 0) scale(1)' },
@@ -42,16 +42,16 @@ export function openShop({ stall = false, sound } = {}) {
     onClose: () => cancelAnimationFrame(frame),
     build: body => {
       let shownBank = cheeseBank();
-      const bank = el('p', { class: 'butik-bank' }, SHOP.bank(shownBank)),
-        said = el('p', { class: 'kun-oplaeser', role: 'status' }),
-        preview = createPreview(),
-        shelves = el('div', { class: 'butik-hylder' }),
-        top = el('div', { class: 'butik-top' }, preview.node, bank);
+      const bank = el('p', { class: 'butik-bank' }, SHOP.bank(shownBank));
+      const said = el('p', { class: 'kun-oplaeser', role: 'status' });
+      const preview = createPreview();
+      const shelves = el('div', { class: 'butik-hylder' });
+      const top = el('div', { class: 'butik-top' }, preview.node, bank);
 
       const countTo = target => {
         cancelAnimationFrame(frame);
-        const from = shownBank,
-          start = performance.now();
+        const from = shownBank;
+        const start = performance.now();
         shownBank = target;
         if (calm()) {
           bank.textContent = SHOP.bank(target);
@@ -66,8 +66,8 @@ export function openShop({ stall = false, sound } = {}) {
       };
 
       const act = (good, control) => {
-        const card = control.closest('.vare'),
-          picture = card.querySelector('.tegning');
+        const card = control.closest('.vare');
+        const picture = card.querySelector('.tegning');
         if (!owns(good.id)) {
           if (!buyGood(good.id)) return;
           flight(picture, preview.node);
@@ -92,8 +92,8 @@ export function openShop({ stall = false, sound } = {}) {
         }
         if (!good.wears)
           return el('p', { class: 'vare-din' }, good.group === 'havn' ? SHOP.stands : SHOP.mine);
-        const worn = sea().wear[good.kind] === good.wears,
-          wear = button(worn ? SHOP.off : SHOP.wear, () => act(good, wear));
+        const worn = sea().wear[good.kind] === good.wears;
+        const wear = button(worn ? SHOP.off : SHOP.wear, () => act(good, wear));
         return el(
           'div',
           { class: 'vare-paa' },
@@ -122,21 +122,21 @@ export function openShop({ stall = false, sound } = {}) {
       };
 
       const render = keep => {
-        const next = nextGood(),
-          featured = next
-            ? el(
-                'section',
-                { class: 'butik-naeste' },
-                el(
-                  'h3',
-                  {},
-                  cheeseBank() >= next.price
-                    ? SHOP.enough(SHOP.goods[next.id][0])
-                    : SHOP.next(SHOP.goods[next.id][0], next.price - cheeseBank()),
-                ),
-                item(next, 'div', 'er-naeste '),
-              )
-            : el('p', { class: 'stor' }, SHOP.all);
+        const next = nextGood();
+        const featured = next
+          ? el(
+              'section',
+              { class: 'butik-naeste' },
+              el(
+                'h3',
+                {},
+                cheeseBank() >= next.price
+                  ? SHOP.enough(SHOP.goods[next.id][0])
+                  : SHOP.next(SHOP.goods[next.id][0], next.price - cheeseBank()),
+              ),
+              item(next, 'div', 'er-naeste '),
+            )
+          : el('p', { class: 'stor' }, SHOP.all);
         const shelf = (group, title) =>
           el(
             'section',

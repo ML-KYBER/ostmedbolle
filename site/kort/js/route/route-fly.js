@@ -29,8 +29,8 @@ const BLOCKED = [
   'keyup',
 ];
 
-let flight = null,
-  installed = false;
+let flight = null;
+let installed = false;
 
 const barHeight = () => (narrowScreen.matches ? 190 : 120);
 

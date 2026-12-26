@@ -1,4 +1,4 @@
-import { smooth } from '../town.js';
+import { smooth } from '../../core/easing.js';
 import { IN, OUT, fade, loop, move, pose } from './kit.js';
 
 const SIGN = [158, 66];

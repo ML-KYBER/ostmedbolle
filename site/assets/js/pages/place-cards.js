@@ -1,6 +1,4 @@
-import { make } from '../core/elements.js';
-
-const byId = id => document.getElementById(id);
+import { byId, make } from '../core/elements.js';
 
 const linkTo = ([label, href]) => {
   const link = make('a', 'knap lille', label);
@@ -13,9 +11,9 @@ const linkTo = ([label, href]) => {
 };
 
 export const createPlaceCard = ({ slug, name, where, closed, facts, links }, heading = 'h3') => {
-  const card = make('li', 'fald-kort'),
-    place = make('p', 'fald-sted', where),
-    row = make('p', 'links');
+  const card = make('li', 'fald-kort');
+  const place = make('p', 'fald-sted', where);
+  const row = make('p', 'links');
   card.id = `n-${slug}`;
   card.tabIndex = -1;
   if (closed) place.append(make('span', 'lukket-maerke', 'Lukket'));

@@ -1,7 +1,8 @@
 import { make } from '../../assets/js/core/elements.js';
+import { oneDecimal } from '../../assets/js/core/text.js';
 import { createChange } from '../dom.js';
 import { DEFAULT_MIN_RATINGS } from '../visitor-ratings.js';
-import { formatDecimal, formatPrice, formatScore, placeUrl } from '../format.js';
+import { formatPrice, placeUrl } from '../format.js';
 
 const showNoRatings = (cell, minimum) => {
   const text = `Færre end ${minimum} bedømmelser`;
@@ -16,7 +17,7 @@ export const showRating = (cell, entry, minimum) => {
     showNoRatings(cell, minimum);
     return;
   }
-  cell.append(formatScore(entry.score), ' ', make('small', null, `(${entry.count})`));
+  cell.append(oneDecimal(entry.score), ' ', make('small', null, `(${entry.count})`));
 };
 
 const createCell = (label, className, text) => {
@@ -34,7 +35,7 @@ export const createRow = ticker => {
   link.href = placeUrl(ticker.slug);
   name.append(link);
   const score = createCell('Kurs', 'c-kurs');
-  score.append(make('strong', null, formatScore(ticker.kurs)));
+  score.append(make('strong', null, oneDecimal(ticker.kurs)));
   const folk = createCell('Folket', 'c-folk');
   showNoRatings(folk, DEFAULT_MIN_RATINGS);
   const change = createCell('Ændring', 'c-aendring');
@@ -46,7 +47,7 @@ export const createRow = ticker => {
     score,
     folk,
     createCell('Pris', 'c-pris', formatPrice(ticker.pris)),
-    createCell('Kr pr. point', 'c-point', `${formatDecimal(ticker.valueRatio)} kr.`),
+    createCell('Kr pr. point', 'c-point', `${oneDecimal(ticker.valueRatio)} kr.`),
     change,
   );
   return row;

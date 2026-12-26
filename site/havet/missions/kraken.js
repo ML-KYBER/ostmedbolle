@@ -7,18 +7,18 @@ const SCARES = 3;
 const REACH = 66;
 
 export default (voyage, desk) => {
-  const { ocean, radio, sound, hud, crew, places } = voyage,
-    { at } = ocean,
-    beast = voyage.beast(),
-    { head } = beast,
-    home = places.get('storm'),
-    gift = createGift({ voyage, beast });
+  const { ocean, radio, sound, hud, crew, places } = voyage;
+  const { at } = ocean;
+  const beast = voyage.beast();
+  const { head } = beast;
+  const home = places.get('storm');
+  const gift = createGift({ voyage, beast });
   const count = { scares: 0, touches: 0, misses: 0 };
-  let phase = 'ankomst',
-    age = 0,
-    armRest = 1.2,
-    gust = 0,
-    ripple = 0;
+  let phase = 'ankomst';
+  let age = 0;
+  let armRest = 1.2;
+  let gust = 0;
+  let ripple = 0;
 
   beast.hide();
   beast.busy = true;
@@ -32,8 +32,8 @@ export default (voyage, desk) => {
 
   const spotAhead = (away = 25) => {
     for (let tries = 0; tries < 14; tries++) {
-      const turn = at.heading + (tries % 2 ? 1 : -1) * tries * 0.22,
-        spot = { x: at.x - Math.sin(turn) * away, z: at.z - Math.cos(turn) * away };
+      const turn = at.heading + (tries % 2 ? 1 : -1) * tries * 0.22;
+      const spot = { x: at.x - Math.sin(turn) * away, z: at.z - Math.cos(turn) * away };
       if (ocean.shore.at(spot.x, spot.z) > 6.5 && distance(spot, home) < 74) return spot;
     }
     return { x: home.x + 26, z: home.z + 26 };
@@ -129,9 +129,9 @@ export default (voyage, desk) => {
 
   const blow = dt => {
     gust -= dt;
-    const dx = at.x - head.x,
-      dz = at.z - head.z,
-      far = Math.hypot(dx, dz) || 1;
+    const dx = at.x - head.x;
+    const dz = at.z - head.z;
+    const far = Math.hypot(dx, dz) || 1;
     at.x += (dx / far) * 9 * dt * gust;
     at.z += (dz / far) * 9 * dt * gust;
     if (Math.random() >= dt * 14) return;

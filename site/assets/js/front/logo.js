@@ -8,14 +8,14 @@ import { state } from '../core/state.js';
 import { closePrivacy } from '../privacy/privacy.js';
 import { nudgeSign, swingSign } from './sign.js';
 
-let tapCount = 0,
-  lastTapTime = 0;
+let tapCount = 0;
+let lastTapTime = 0;
 
 const spin = { a: 0, t0: 0, raf: 0 };
 
 const spinStep = time => {
-  const progress = Math.min(Math.max((time - spin.t0) / 3400, 0), 1),
-    eased = progress < 0.25 ? (progress * progress) / 0.25 : 1 - (1 - progress) ** 2 / 0.75;
+  const progress = Math.min(Math.max((time - spin.t0) / 3400, 0), 1);
+  const eased = progress < 0.25 ? (progress * progress) / 0.25 : 1 - (1 - progress) ** 2 / 0.75;
   hero.ring.style.setProperty('--spin', `${((spin.a + 120 * eased) % 360).toFixed(2)}deg`);
   if (progress < 1) spin.raf = requestAnimationFrame(spinStep);
   else {
@@ -32,10 +32,10 @@ const spillLogoCrumbs = (startX, startY, count, spread) => {
     crumb.style.left = `${startX}px`;
     crumb.style.top = `${startY}px`;
     logo.append(crumb);
-    const angle = randomBetween(-Math.PI * 0.95, -Math.PI * 0.05),
-      velocity = randomBetween(50, 120) * spread,
-      dx = Math.cos(angle) * velocity,
-      dy = Math.sin(angle) * velocity;
+    const angle = randomBetween(-Math.PI * 0.95, -Math.PI * 0.05);
+    const velocity = randomBetween(50, 120) * spread;
+    const dx = Math.cos(angle) * velocity;
+    const dy = Math.sin(angle) * velocity;
     crumb.animate(
       [
         { transform: 'translate(-50%,-50%) rotate(0deg)', opacity: 1 },
@@ -63,26 +63,26 @@ export const squishLogo = () => {
 const boomLayer = query('.boom');
 
 function explodeLogo(power) {
-  const logoRect = logo.getBoundingClientRect(),
-    centerX = logoRect.left + logoRect.width / 2,
-    centerY = logoRect.top + logoRect.height / 2;
-  const count = Math.round(6 + 34 * power),
-    gravity = 1600,
-    duration = 1.6,
-    steps = 16;
+  const logoRect = logo.getBoundingClientRect();
+  const centerX = logoRect.left + logoRect.width / 2;
+  const centerY = logoRect.top + logoRect.height / 2;
+  const count = Math.round(6 + 34 * power);
+  const gravity = 1600;
+  const duration = 1.6;
+  const steps = 16;
   for (let i = 0; i < count; i++) {
-    const img = document.createElement('img'),
-      w = randomBetween(40, 90);
+    const img = document.createElement('img');
+    const w = randomBetween(40, 90);
     img.src = `assets/bun-${1 + ((Math.random() * 6) | 0)}.svg`;
     img.alt = '';
     img.style.cssText = `left:${centerX}px;top:${centerY}px;width:${w}px;margin:${(-w * BUN_ASPECT) / 2}px 0 0 ${-w / 2}px`;
     boomLayer.append(img);
-    const angle = randomBetween(-Math.PI, 0) + randomBetween(-0.4, 0.4),
-      speed = randomBetween(400, 700 + 600 * power),
-      vx = Math.cos(angle) * speed,
-      vy = Math.sin(angle) * speed - 150,
-      spinSpeed = randomBetween(-720, 720),
-      flip = Math.random() < 0.5 ? -1 : 1;
+    const angle = randomBetween(-Math.PI, 0) + randomBetween(-0.4, 0.4);
+    const speed = randomBetween(400, 700 + 600 * power);
+    const vx = Math.cos(angle) * speed;
+    const vy = Math.sin(angle) * speed - 150;
+    const spinSpeed = randomBetween(-720, 720);
+    const flip = Math.random() < 0.5 ? -1 : 1;
     const frames = [];
     for (let step = 0; step <= steps; step++) {
       const t = (duration * step) / steps;
@@ -140,9 +140,9 @@ const chargeEnd = fire => {
 export function setupLogo() {
   logo.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || reducedMotion) return;
-    const rect = logo.getBoundingClientRect(),
-      x = (e.clientX - rect.left) / rect.width - 0.5,
-      y = (e.clientY - rect.top) / rect.height - 0.5;
+    const rect = logo.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
     logo.style.setProperty('--ry', `${x * 22}deg`);
     logo.style.setProperty('--rx', `${-y * 22}deg`);
   });

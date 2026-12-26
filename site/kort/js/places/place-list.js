@@ -1,3 +1,4 @@
+import { oneDecimal } from '../../../assets/js/core/text.js';
 import { steder } from './place-data.js';
 import { hideUserMarker, showUserMarker } from '../map/map.js';
 import {
@@ -37,27 +38,26 @@ import { sunnySlugs } from '../sun/door-sun.js';
 import { sunAt } from '../sun/sun.js';
 import { actions, state } from '../core/state.js';
 import {
+  SEARCH_ICON,
   createButton,
   createElement,
   createIcon,
   formatLongDistance,
   formatPlaceCount,
-  formatScore,
   normalizeSearchText,
-  SEARCH_ICON,
 } from '../core/helpers.js';
 
 const activeFilters = new Set();
-let listElement = null,
-  searchInput = null,
-  resultCount = null,
-  clearFiltersButton = null,
-  rowList = null,
-  rows = [],
-  unvisitedRows = [],
-  unvisitedGroup = null,
-  orderedRows = [],
-  chipButtons = [];
+let listElement = null;
+let searchInput = null;
+let resultCount = null;
+let clearFiltersButton = null;
+let rowList = null;
+let rows = [];
+let unvisitedRows = [];
+let unvisitedGroup = null;
+let orderedRows = [];
+let chipButtons = [];
 
 const statusNote = (place, now, showOpening) => {
   if (place.lukket) return 'lukket';
@@ -65,8 +65,8 @@ const statusNote = (place, now, showOpening) => {
 };
 
 const updateRowSubtitles = showOpening => {
-  const now = copenhagenNow(),
-    showSun = activeFilters.has(IN_SUN);
+  const now = copenhagenNow();
+  const showSun = activeFilters.has(IN_SUN);
   for (const row of [...rows, ...unvisitedRows]) {
     const { place } = row;
     row.subtitle.textContent = [
@@ -102,7 +102,7 @@ const updateCommunityScores = () => {
   for (const { place, score } of unvisitedRows) {
     const value = communityScoreOf(place);
     score.hidden = value == null;
-    if (value != null) score.lastChild.textContent = formatScore(value);
+    if (value != null) score.lastChild.textContent = oneDecimal(value);
   }
 };
 
@@ -120,11 +120,11 @@ const filterUnvisited = (matches, filters, words) => {
 };
 
 const readSearch = () => {
-  const allWords = normalizeSearchText(searchInput.value).split(/\s+/).filter(Boolean),
-    wantsOpenNow = allWords.some(word => OPEN_NOW_WORDS.includes(word)),
-    words = allWords.filter(
-      word => !OPEN_NOW_WORDS.includes(word) && !(wantsOpenNow && word === 'nu'),
-    );
+  const allWords = normalizeSearchText(searchInput.value).split(/\s+/).filter(Boolean);
+  const wantsOpenNow = allWords.some(word => OPEN_NOW_WORDS.includes(word));
+  const words = allWords.filter(
+    word => !OPEN_NOW_WORDS.includes(word) && !(wantsOpenNow && word === 'nu'),
+  );
   return { words, wantsOpenNow, isEmpty: !allWords.length };
 };
 
@@ -142,8 +142,8 @@ const applyFilters = (moveMap, keepScroll = false) => {
     row.item.hidden = !matches(row);
     if (!row.item.hidden) visible.add(PLACES_BY_SCORE[i]);
   });
-  const foundUnvisited = filterUnvisited(matches, filters, words),
-    count = visible.size + foundUnvisited.length;
+  const foundUnvisited = filterUnvisited(matches, filters, words);
+  const count = visible.size + foundUnvisited.length;
   updateRowSubtitles(wantsOpenNow || activeFilters.has(OPEN_NOW));
   resultCount.textContent = resultCountText(!isEmpty || filters.length > 0, count);
   clearFiltersButton.hidden = !activeFilters.size;
@@ -224,8 +224,8 @@ const followSun = () => {
     activeFilters.delete(IN_SUN);
     updateChips();
   } else {
-    const next = sunnySlugs(shownTime()),
-      { sunny } = IN_SUN;
+    const next = sunnySlugs(shownTime());
+    const { sunny } = IN_SUN;
     if (next.size === sunny.size && [...next].every(slug => sunny.has(slug))) return;
   }
   applyFilters(false, true);

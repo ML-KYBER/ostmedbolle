@@ -26,8 +26,8 @@ class Heap {
     const { keys, values } = this;
     const top = values[0];
     this.lastKey = keys[0];
-    const key = keys.pop(),
-      value = values.pop();
+    const key = keys.pop();
+    const value = values.pop();
     if (keys.length) this.sink(key, value);
     return top;
   }
@@ -88,8 +88,8 @@ export const search = (graph, source, targets) => {
 
 const bestEnd = ({ edgeFrom, edgeTo, edgeLength }, to, { distance }) => {
   const [start, end] = [edgeFrom[to.edge], edgeTo[to.edge]];
-  const throughStart = distance[start] + to.offset,
-    throughEnd = distance[end] + edgeLength[to.edge] - to.offset;
+  const throughStart = distance[start] + to.offset;
+  const throughEnd = distance[end] + edgeLength[to.edge] - to.offset;
   return throughEnd < throughStart
     ? { node: end, metres: throughEnd, atStart: false }
     : { node: start, metres: throughStart, atStart: true };

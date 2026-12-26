@@ -50,6 +50,7 @@ const followAddress = (sign, walk, way) => {
 };
 
 let loading = null;
+
 const preload = () =>
   (loading ||= loadGame('flugt')
     .then(() => loadedGames.flugt.ready)

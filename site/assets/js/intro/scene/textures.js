@@ -30,10 +30,10 @@ export const skyTexture = () => {
     );
   }
   for (let i = 0; i < 13000; i++) {
-    const x = Math.random() * width,
-      inMilkyWay = Math.random() < 0.86,
-      y = inMilkyWay ? milkyWay(x) + bellCurve() * height * 0.05 : Math.random() * height,
-      dotSize = Math.random() < 0.06 ? 2 : 1;
+    const x = Math.random() * width;
+    const inMilkyWay = Math.random() < 0.86;
+    const y = inMilkyWay ? milkyWay(x) + bellCurve() * height * 0.05 : Math.random() * height;
+    const dotSize = Math.random() < 0.06 ? 2 : 1;
     ctx.fillStyle = `rgba(255,${(235 + Math.random() * 20) | 0},${(215 + Math.random() * 40) | 0},${inMilkyWay ? 0.18 + Math.random() * 0.35 : 0.05 + Math.random() * 0.18})`;
     ctx.fillRect(x, y, dotSize, dotSize);
   }

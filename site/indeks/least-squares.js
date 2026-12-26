@@ -9,10 +9,10 @@ const reflect = (vector, { v, vv }, offset) => {
 };
 
 const householder = X => {
-  const n = X.length,
-    k = X[0].length,
-    columns = Array.from({ length: k }, () => new Float64Array(n)),
-    reflectors = [];
+  const n = X.length;
+  const k = X[0].length;
+  const columns = Array.from({ length: k }, () => new Float64Array(n));
+  const reflectors = [];
   if (n < k) return null;
   for (let i = 0; i < n; i++) for (let c = 0; c < k; c++) columns[c][i] = X[i][c];
   const columnNorms = columns.map(column => Math.sqrt(column.reduce((s, x) => s + x * x, 0)));
@@ -22,8 +22,8 @@ const householder = X => {
     for (let i = j; i < n; i++) tailSquares += pivot[i] * pivot[i];
     const norm = Math.sqrt(tailSquares);
     if (norm <= RANK_TOLERANCE * columnNorms[j]) return null;
-    const alpha = pivot[j] > 0 ? -norm : norm,
-      v = pivot.slice(j);
+    const alpha = pivot[j] > 0 ? -norm : norm;
+    const v = pivot.slice(j);
     v[0] -= alpha;
     let vv = 0;
     for (let i = 0; i < v.length; i++) vv += v[i] * v[i];
@@ -67,13 +67,13 @@ export const olsCoefficients = (X, y) => {
 };
 
 const hc3StandardErrors = (qr, residuals) => {
-  const q = thinQ(qr),
-    variance = Array.from({ length: qr.k }, () => new Float64Array(qr.k)),
-    leverage = q.map(row => row.reduce((s, x) => s + x * x, 0));
+  const q = thinQ(qr);
+  const variance = Array.from({ length: qr.k }, () => new Float64Array(qr.k));
+  const leverage = q.map(row => row.reduce((s, x) => s + x * x, 0));
   if (leverage.some(h => 1 - h < LEVERAGE_LIMIT)) return { leverage, se: null };
   q.forEach((row, i) => {
-    const m = solveUpper(qr.r, row, qr.k),
-      w = (residuals[i] / (1 - leverage[i])) ** 2;
+    const m = solveUpper(qr.r, row, qr.k);
+    const w = (residuals[i] / (1 - leverage[i])) ** 2;
     for (let j = 0; j < qr.k; j++) for (let l = 0; l < qr.k; l++) variance[j][l] += w * m[j] * m[l];
   });
   return { leverage, se: variance.map((row, j) => Math.sqrt(row[j])) };
@@ -82,13 +82,13 @@ const hc3StandardErrors = (qr, residuals) => {
 export const ols = (X, y) => {
   const qr = householder(X);
   if (!qr) return null;
-  const { n, k } = qr,
-    coef = Array.from(solveUpper(qr.r, transposeTimes(qr, y), k)),
-    residuals = y.map((yi, i) => yi - X[i].reduce((s, x, j) => s + x * coef[j], 0)),
-    mean = y.reduce((s, v) => s + v, 0) / n,
-    sse = residuals.reduce((s, e) => s + e * e, 0),
-    sst = y.reduce((s, v) => s + (v - mean) ** 2, 0),
-    { leverage, se } = hc3StandardErrors(qr, residuals);
+  const { n, k } = qr;
+  const coef = Array.from(solveUpper(qr.r, transposeTimes(qr, y), k));
+  const residuals = y.map((yi, i) => yi - X[i].reduce((s, x, j) => s + x * coef[j], 0));
+  const mean = y.reduce((s, v) => s + v, 0) / n;
+  const sse = residuals.reduce((s, e) => s + e * e, 0);
+  const sst = y.reduce((s, v) => s + (v - mean) ** 2, 0);
+  const { leverage, se } = hc3StandardErrors(qr, residuals);
   return {
     n,
     k,

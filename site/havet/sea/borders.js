@@ -11,13 +11,13 @@ export const createBorders = voyage => {
 
   return {
     keepInside(dt) {
-      const out = Math.max(SEA.west - at.x, at.x - SEA.east, SEA.north - at.z, at.z - SEA.south),
-        over = out + INSIDE;
+      const out = Math.max(SEA.west - at.x, at.x - SEA.east, SEA.north - at.z, at.z - SEA.south);
+      const over = out + INSIDE;
       rest -= dt;
       if (over <= 0) return;
-      const x = Math.min(SEA.east - INSIDE, Math.max(SEA.west + INSIDE, at.x)),
-        z = Math.min(SEA.south - INSIDE, Math.max(SEA.north + INSIDE, at.z)),
-        back = Math.min(1, dt * 1.6);
+      const x = Math.min(SEA.east - INSIDE, Math.max(SEA.west + INSIDE, at.x));
+      const z = Math.min(SEA.south - INSIDE, Math.max(SEA.north + INSIDE, at.z));
+      const back = Math.min(1, dt * 1.6);
       at.speed *= Math.exp(-over * 1.32 * dt);
       at.x += (x - at.x) * back;
       at.z += (z - at.z) * back;

@@ -36,10 +36,10 @@ const textBox = el => {
 };
 
 const shift = (from, to) => {
-  const tilt = new DOMMatrix(getComputedStyle(songCard).transform),
-    angle = Math.atan2(-tilt.b, tilt.a),
-    dx = from.left + from.width / 2 - to.left - to.width / 2,
-    dy = from.top + from.height / 2 - to.top - to.height / 2;
+  const tilt = new DOMMatrix(getComputedStyle(songCard).transform);
+  const angle = Math.atan2(-tilt.b, tilt.a);
+  const dx = from.left + from.width / 2 - to.left - to.width / 2;
+  const dy = from.top + from.height / 2 - to.top - to.height / 2;
   return `${dx * Math.cos(angle) - dy * Math.sin(angle)}px ${dx * Math.sin(angle) + dy * Math.cos(angle)}px`;
 };
 
@@ -143,12 +143,12 @@ const showList = () => {
 };
 
 export const animateToList = (trackButton, from) => {
-  const thumb = trackButton.querySelector('i'),
-    title = trackButton.querySelector('b'),
-    song = measureSong(),
-    thumbBox = thumb.getBoundingClientRect(),
-    titleBox = textBox(title),
-    ride = { duration: 560, easing: SMOOTH };
+  const thumb = trackButton.querySelector('i');
+  const title = trackButton.querySelector('b');
+  const song = measureSong();
+  const thumbBox = thumb.getBoundingClientRect();
+  const titleBox = textBox(title);
+  const ride = { duration: 560, easing: SMOOTH };
   run(songView, { visibility: ['visible', 'visible'] }, ride.duration);
   run(
     viewCover,
@@ -183,11 +183,11 @@ const glideOne = (el, from) => {
     );
     return;
   }
-  const scale = from.width / to.width,
-    sized = Math.abs(scale - 1) > 0.02,
-    dx = sized ? from.left + from.width / 2 - to.left - to.width / 2 : from.left - to.left,
-    dy = sized ? from.top + from.height / 2 - to.top - to.height / 2 : from.top - to.top,
-    frames = { translate: [`${dx}px ${dy}px`, '0px 0px'] };
+  const scale = from.width / to.width;
+  const sized = Math.abs(scale - 1) > 0.02;
+  const dx = sized ? from.left + from.width / 2 - to.left - to.width / 2 : from.left - to.left;
+  const dy = sized ? from.top + from.height / 2 - to.top - to.height / 2 : from.top - to.top;
+  const frames = { translate: [`${dx}px ${dy}px`, '0px 0px'] };
   if (sized) frames.scale = [scale, 1];
   if (sized || Math.abs(dx) + Math.abs(dy) > 0.5)
     el.animate(frames, { duration: 750, easing: SMOOTH });

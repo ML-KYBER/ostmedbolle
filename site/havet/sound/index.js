@@ -16,9 +16,9 @@ const syncSite = value =>
     .catch(() => {});
 
 export const createSeaSound = () => {
-  let on = chosen(),
-    context = null,
-    bank = null;
+  let on = chosen();
+  let context = null;
+  let bank = null;
 
   const wake = () => {
     if (!on || document.hidden) return;

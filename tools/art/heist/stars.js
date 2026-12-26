@@ -23,12 +23,14 @@ const starPath = r =>
       0.4,
     ),
   );
+
 export const fullStar = () =>
   shape(starPath(seeded(941)), CHEESE, 3) +
   line('M16,22Q19,20 21,15', 2.6, '#FFE9A8') +
   dot(28, 24, 2.6, '#E0902A') +
   dot(21, 31, 2, '#E0902A') +
   dot(31, 33, 1.6, '#E0902A');
+
 export const emptyStar = () => {
   const d = starPath(seeded(941));
   return (

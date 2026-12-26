@@ -19,12 +19,12 @@ export const curve = (points, closed = true) => {
 };
 
 export const densify = (corners, step, closed = true) => {
-  const points = [],
-    n = corners.length;
+  const points = [];
+  const n = corners.length;
   for (let i = 0; i < (closed ? n : n - 1); i++) {
-    const [x1, y1] = corners[i],
-      [x2, y2] = corners[(i + 1) % n],
-      parts = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / step));
+    const [x1, y1] = corners[i];
+    const [x2, y2] = corners[(i + 1) % n];
+    const parts = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / step));
     for (let j = 0; j < parts; j++)
       points.push([x1 + ((x2 - x1) * j) / parts, y1 + ((y2 - y1) * j) / parts]);
   }
@@ -43,8 +43,8 @@ export const oval = (cx, cy, rx, ry, count = 28) =>
 
 export const star = (cx, cy, outer, inner, tips, turn = 0) =>
   Array.from({ length: tips * 2 }, (_, i) => {
-    const t = turn + (Math.PI * i) / tips - Math.PI / 2,
-      radius = i % 2 ? inner : outer;
+    const t = turn + (Math.PI * i) / tips - Math.PI / 2;
+    const radius = i % 2 ? inner : outer;
     return [cx + radius * Math.cos(t), cy + radius * Math.sin(t)];
   });
 
@@ -71,20 +71,28 @@ const attributes = extra =>
 
 export const shape = (d, color, width = 3.4, extra = {}) =>
   `<path d="${d}" fill="${color}" stroke="${INK}" stroke-width="${width}" stroke-linejoin="round"${attributes(extra)}/>`;
+
 export const soft = (d, color, extra = {}) =>
   `<path d="${d}" fill="${color}"${attributes(extra)}/>`;
+
 export const line = (d, width, color = INK, extra = {}) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${attributes(extra)}/>`;
+
 export const dot = (x, y, r, color, extra = {}) =>
   `<circle cx="${num(x)}" cy="${num(y)}" r="${num(r)}" fill="${color}"${attributes(extra)}/>`;
+
 export const ring = (x, y, r, color, width = 3.4, extra = {}) =>
   `<circle cx="${num(x)}" cy="${num(y)}" r="${num(r)}" fill="${color}" stroke="${INK}" stroke-width="${width}"${attributes(extra)}/>`;
+
 export const sparkle = (x, y, size, color = CREAM, width = 2.2) =>
   shape(curve(star(x, y, size, size * 0.34, 4)), color, width);
+
 export const plate = (d, color, random, width = 3.4) =>
   `<g transform="translate(3 3)">${soft(d, INK)}</g>${shape(d, color, width)}`;
+
 export const snowCap = (points, random) =>
   `<path d="${drawn(points, random, 9, 1.6)}" fill="var(--sne, transparent)" stroke="var(--sne-kant, transparent)" stroke-width="3" stroke-linejoin="round"/>`;
+
 export const bulbs = (points, colors, random) =>
   line(drawn(points, random, 10, 1.2, false), 2.4, 'var(--jul-snor, transparent)') +
   points

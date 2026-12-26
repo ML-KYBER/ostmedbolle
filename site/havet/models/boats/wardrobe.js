@@ -30,8 +30,8 @@ const swap = (parent, before, after) => {
 };
 
 const buildHull = ({ hull, figure, net }) => {
-  const { build, spots, profile } = hulls[hull],
-    model = createModel();
+  const { build, spots, profile } = hulls[hull];
+  const model = createModel();
   build(model);
   addTrim(model, { spots, profile });
   hookFor(model, spots.hook);
@@ -63,8 +63,8 @@ export const createWardrobe = parts => {
   const mounted = { worn: {}, hull: null, lamp: null, sail: null, pennant: null };
 
   const dress = wish => {
-    const next = { ...START, ...mounted.worn, ...wish },
-      changed = (...keys) => keys.some(key => next[key] !== mounted.worn[key]);
+    const next = { ...START, ...mounted.worn, ...wish };
+    const changed = (...keys) => keys.some(key => next[key] !== mounted.worn[key]);
     if (changed('hull', 'figure', 'net')) {
       const before = mounted.hull;
       mounted.hull = buildHull(next);

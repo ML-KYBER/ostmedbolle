@@ -6,19 +6,19 @@ const STARTLE = 0.45;
 const PHOTOS = 3;
 
 export default (voyage, desk) => {
-  const { ocean, radio, sound, hud, glasses, wildlife } = voyage,
-    { at } = ocean,
-    { seals } = wildlife,
-    hush = ocean.water.uniforms.uHush.value,
-    taken = new Set(),
-    before = seals.all.map(one => one.range),
-    startled = new Map();
-  let noise = 6,
-    show = 0,
-    dives = 0,
-    rest = 0,
-    told = false,
-    coming = null;
+  const { ocean, radio, sound, hud, glasses, wildlife } = voyage;
+  const { at } = ocean;
+  const { seals } = wildlife;
+  const hush = ocean.water.uniforms.uHush.value;
+  const taken = new Set();
+  const before = seals.all.map(one => one.range);
+  const startled = new Map();
+  let noise = 6;
+  let show = 0;
+  let dives = 0;
+  let rest = 0;
+  let told = false;
+  let coming = null;
 
   seals.all.forEach(one => (one.range = RANGE));
   const left = () => seals.all.filter(one => !taken.has(one));
@@ -74,8 +74,8 @@ export default (voyage, desk) => {
       hush.set(at.x, at.z, noise, show * 0.9);
       rest -= dt;
       for (const one of ready()) {
-        const close = Math.hypot(one.x - at.x, one.z - at.z) < noise,
-          held = Math.max(0, (startled.get(one) ?? 0) + (close ? dt : -dt * 2));
+        const close = Math.hypot(one.x - at.x, one.z - at.z) < noise;
+        const held = Math.max(0, (startled.get(one) ?? 0) + (close ? dt : -dt * 2));
         startled.set(one, held);
         if (held < STARTLE) continue;
         startled.set(one, 0);

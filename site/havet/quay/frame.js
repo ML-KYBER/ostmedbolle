@@ -6,12 +6,12 @@ const WAVE = 0.55;
 const LIT = ['tavle', 'baadhus'];
 
 export const createFrame = quay => {
-  const { state, root, scene, actors, gull, camera, walking, flight, captain } = quay,
-    { stops, call, input, errands, interrupt, quiet } = quay,
-    { hero } = walking;
-  let frame = 0,
-    last = 0,
-    clock = 0;
+  const { state, root, scene, actors, gull, camera, walking, flight, captain } = quay;
+  const { stops, call, input, errands, interrupt, quiet } = quay;
+  const { hero } = walking;
+  let frame = 0;
+  let last = 0;
+  let clock = 0;
 
   const move = dt => {
     if (flight.on) {
@@ -26,12 +26,12 @@ export const createFrame = quay => {
   };
 
   const lightUp = stop => {
-    const shut = stop?.id === 'baadhus' && !sea().met,
-      shown =
-        state.focused ??
-        STOPS.find(({ id }) => id === state.hovered) ??
-        (captain.talking || shut ? null : stop),
-      lit = shown?.id;
+    const shut = stop?.id === 'baadhus' && !sea().met;
+    const shown =
+      state.focused ??
+      STOPS.find(({ id }) => id === state.hovered) ??
+      (captain.talking || shut ? null : stop);
+    const lit = shown?.id;
     stops.light(shown);
     actors.captain.classList.toggle('naer', lit === 'kaptajn');
     for (const id of LIT)

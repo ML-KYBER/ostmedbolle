@@ -9,14 +9,15 @@ const PALE = '#eafaf3';
 const SAUCE = '#ffe27f';
 
 const lip = u => (u < 0 ? 0.9 * Math.pow(-u, 2.4) : 0.25 * u * u);
+
 const wide = u =>
   1.75 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), u < 0 ? 1.7 : 3.2) * 0.985), 0.62);
 
 const rib = (u, scale, top) =>
   Array.from({ length: 11 }, (_, i) => {
-    const angle = (Math.PI * i) / 10,
-      sin = Math.sin(angle),
-      cos = Math.cos(angle);
+    const angle = (Math.PI * i) / 10;
+    const sin = Math.sin(angle);
+    const cos = Math.cos(angle);
     return [
       wide(u) * Math.sign(cos) * Math.pow(Math.abs(cos), 0.8) * scale,
       top + lip(u) - (top + 0.75) * (1 - 0.45 * u * u) * Math.pow(Math.max(0, sin), 0.85) * scale,
@@ -31,27 +32,27 @@ const bowl = (scale, top) =>
   );
 
 const rimLine = Array.from({ length: 40 }, (_, i) => {
-  const angle = (i / 40) * Math.PI * 2,
-    u = -Math.cos(angle);
+  const angle = (i / 40) * Math.PI * 2;
+  const u = -Math.cos(angle);
   return [(angle < Math.PI ? 1 : -1) * wide(u), 1.55 + lip(u), u * 4.1];
 });
 
 const addBoat = model => {
-  const outline = [-0.86, -0.6, -0.25, 0.1, 0.5, 0.8, 0.93],
-    sauce = sheet(
-      shapeFrom([
-        ...outline.map(u => [wide(u) * 0.93, -u * 4.1]),
-        ...outline.toReversed().map(u => [-wide(u) * 0.93, -u * 4.1]),
-      ]),
-      { depth: 0.1 },
-    );
+  const outline = [-0.86, -0.6, -0.25, 0.1, 0.5, 0.8, 0.93];
+  const sauce = sheet(
+    shapeFrom([
+      ...outline.map(u => [wide(u) * 0.93, -u * 4.1]),
+      ...outline.toReversed().map(u => [-wide(u) * 0.93, -u * 4.1]),
+    ]),
+    { depth: 0.1 },
+  );
   sauce.rotateX(-Math.PI / 2);
   model
     .add(
       bowl(1, 1.55),
       (x, y, z) => {
-        const u = z / 4.1,
-          share = (1.55 + lip(u) - y) / (2.3 * (1 - 0.45 * u * u));
+        const u = z / 4.1;
+        const share = (1.55 + lip(u) - y) / (2.3 * (1 - 0.45 * u * u));
         return share > 0.37 && share < 0.62 ? '#8fd6c8' : PALE;
       },
       { line: 2.6 },
@@ -202,27 +203,27 @@ const buildDrip = () =>
     .build();
 
 export const hollandaise = () => {
-  const { weights, pose } = createPoses(['svoem', 'svind']),
-    group = new THREE.Group(),
-    inner = new THREE.Group(),
-    hull = buildHull(),
-    sail = buildSail(),
-    drip = buildDrip(),
-    halos = [
-      [0, 1.6, 0, 9, 0.42],
-      [0, 4.2, -0.8, 6.5, 0.36],
-      [0, 2.6, -4, 2.2, 0.6],
-    ].map(([x, y, z, size, strength]) => {
-      const halo = glow(size, '#74f2df', strength);
-      halo.position.set(x, y, z);
-      halo.userData.full = strength;
-      return halo;
-    }),
-    fades = [
-      ghostly(hull, { opacity: 0.62, shine: 0.2, ink: '#1f6f74' }),
-      ghostly(sail, { opacity: 0.55, shine: 0.3, ink: '#1f6f74' }),
-      ghostly(drip, { opacity: 0.85, shine: 0.12, ink: '#1f6f74' }),
-    ];
+  const { weights, pose } = createPoses(['svoem', 'svind']);
+  const group = new THREE.Group();
+  const inner = new THREE.Group();
+  const hull = buildHull();
+  const sail = buildSail();
+  const drip = buildDrip();
+  const halos = [
+    [0, 1.6, 0, 9, 0.42],
+    [0, 4.2, -0.8, 6.5, 0.36],
+    [0, 2.6, -4, 2.2, 0.6],
+  ].map(([x, y, z, size, strength]) => {
+    const halo = glow(size, '#74f2df', strength);
+    halo.position.set(x, y, z);
+    halo.userData.full = strength;
+    return halo;
+  });
+  const fades = [
+    ghostly(hull, { opacity: 0.62, shine: 0.2, ink: '#1f6f74' }),
+    ghostly(sail, { opacity: 0.55, shine: 0.3, ink: '#1f6f74' }),
+    ghostly(drip, { opacity: 0.85, shine: 0.12, ink: '#1f6f74' }),
+  ];
   let time = 0;
   const wave = cloth(
     sail,
@@ -236,10 +237,10 @@ export const hollandaise = () => {
   group.add(inner);
   const update = t => {
     time = t;
-    const share = 1 - weights.svind,
-      fall = (t % 3.4) / 3.4,
-      hang = Math.min(1, fall / 0.55),
-      drop = Math.max(0, fall - 0.55) / 0.45;
+    const share = 1 - weights.svind;
+    const fall = (t % 3.4) / 3.4;
+    const hang = Math.min(1, fall / 0.55);
+    const drop = Math.max(0, fall - 0.55) / 0.45;
     wave();
     drip.position.set(0, 2.32 - 0.15 * hang - 2.6 * drop * drop, -4.24);
     drip.scale.set(0.4 + 0.6 * hang, 0.4 + 0.9 * hang, 0.4 + 0.6 * hang);

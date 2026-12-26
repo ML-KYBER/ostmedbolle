@@ -25,12 +25,12 @@ const duck = (model, [x, y, z]) => {
 const STEPS = 12;
 
 const slice = ([x, y, z], step) => {
-  const share = step / STEPS,
-    angle = Math.PI * (0.02 + 0.96 * share),
-    thick = 0.03 + 0.1 * Math.sin(Math.PI * share) * (1.12 - 0.24 * ((step % 3) / 2));
+  const share = step / STEPS;
+  const angle = Math.PI * (0.02 + 0.96 * share);
+  const thick = 0.03 + 0.1 * Math.sin(Math.PI * share) * (1.12 - 0.24 * ((step % 3) / 2));
   return Array.from({ length: 8 }, (_, i) => {
-    const turn = (i / 8) * Math.PI * 2,
-      reach = 0.2 + Math.cos(turn) * thick;
+    const turn = (i / 8) * Math.PI * 2;
+    const reach = 0.2 + Math.cos(turn) * thick;
     return [
       x + Math.cos(angle) * reach,
       y + 0.06 + Math.sin(angle) * reach,

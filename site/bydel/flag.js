@@ -61,14 +61,14 @@ const emblemFor = (design, fill) => {
 };
 
 export function createFlag(name, label) {
-  const design = flagDesign(name),
-    [first, second, third] = design.colours.map(colour => PALETTE[colour]),
-    flag = makeSvg('svg', {
-      class: 'flag',
-      viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
-      role: label ? 'img' : 'presentation',
-      focusable: 'false',
-    });
+  const design = flagDesign(name);
+  const [first, second, third] = design.colours.map(colour => PALETTE[colour]);
+  const flag = makeSvg('svg', {
+    class: 'flag',
+    viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
+    role: label ? 'img' : 'presentation',
+    focusable: 'false',
+  });
   if (label) flag.setAttribute('aria-label', label);
   else flag.setAttribute('aria-hidden', 'true');
   flag.append(

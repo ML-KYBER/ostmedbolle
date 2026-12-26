@@ -2,13 +2,16 @@ import { THREE } from './materials.js';
 
 export const box = (width, height, depth) => new THREE.BoxGeometry(width, height, depth);
 export const ball = (radius, wide = 14, tall = 10) => new THREE.SphereGeometry(radius, wide, tall);
+
 export const rod = (top, bottom, height, sides = 10) =>
   new THREE.CylinderGeometry(top, bottom, height, sides);
+
 export const lathe = (points, spokes = 30) =>
   new THREE.LatheGeometry(
     points.map(([x, y]) => new THREE.Vector2(x, y)),
     spokes,
   );
+
 export const tube = (points, radius, steps = 24, sides = 7, closed = false) =>
   new THREE.TubeGeometry(
     new THREE.CatmullRomCurve3(

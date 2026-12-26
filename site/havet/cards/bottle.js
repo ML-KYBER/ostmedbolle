@@ -1,13 +1,7 @@
+import { longDate } from '../../assets/js/core/text.js';
 import { BOTTLE } from '../game/lines.js';
 import { openCard } from './card.js';
 import { button, drawing, el } from './dom.js';
-
-const day = iso =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString('da-DK', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
 
 const grade = value =>
   typeof value === 'number'
@@ -30,7 +24,7 @@ export function openBottle(visit) {
           el(
             'p',
             { class: 'flaske-tekst' },
-            BOTTLE.text({ navn: visit.navn, by: visit.by, dato: day(visit.dato) }),
+            BOTTLE.text({ navn: visit.navn, by: visit.by, dato: longDate(visit.dato) }),
           ),
           el('dl', {}, ...grades),
           el('a', { class: 'flaske-link', href: `/kort/#${visit.slug}` }, BOTTLE.link),

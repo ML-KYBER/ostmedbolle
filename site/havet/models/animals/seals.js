@@ -1,7 +1,7 @@
+import { smoothstep } from '../../../assets/js/core/easing.js';
 import { THREE, INK, ball } from '../kit.js';
 import { body, patch, stick } from '../shared/loft.js';
 import { eyes, plate } from './limbs.js';
-import { smoothstep } from '../../sea/easing.js';
 import { createSwimmer } from './swimmer.js';
 
 const kinds = {
@@ -51,8 +51,8 @@ const kinds = {
 
 const addSpots = (model, form, { spot, spots, spotSize }) => {
   for (let i = 0; i < spots; i++) {
-    const z = -0.62 + 1.22 * ((i * 0.755 + 0.3) % 1),
-      turn = -0.25 + 3.6 * ((i * 0.57 + 0.15) % 1);
+    const z = -0.62 + 1.22 * ((i * 0.755 + 0.3) % 1);
+    const turn = -0.25 + 3.6 * ((i * 0.57 + 0.15) % 1);
     model.add(
       stick(
         patch(spotSize * (0.7 + 0.6 * ((i * 0.31) % 1)), 6, 0.75),
@@ -115,23 +115,23 @@ const addWhiskers = (model, { x, y, z }, side) => {
 };
 
 const buildSeal = kind => model => {
-  const { back, side: flank, belly, head, cheek, nose, eye } = kind,
-    form = body(
-      [
-        ...head,
-        [-0.3, 0, 0.27, 0.23, 0.24],
-        [0, 0, 0.32, 0.27, 0.27],
-        [0.32, 0, 0.25, 0.22, 0.24],
-        [0.62, 0, 0.13, 0.13, 0.16],
-        [0.8, -0.01, 0.06, 0.06, 0.08],
-      ],
-      { sides: 12 },
-    ),
-    tone = (x, y, z) => {
-      const turn = form.slope(x, y, z);
-      if (turn > 0.5) return back;
-      return turn > -0.52 ? flank : belly;
-    };
+  const { back, side: flank, belly, head, cheek, nose, eye } = kind;
+  const form = body(
+    [
+      ...head,
+      [-0.3, 0, 0.27, 0.23, 0.24],
+      [0, 0, 0.32, 0.27, 0.27],
+      [0.32, 0, 0.25, 0.22, 0.24],
+      [0.62, 0, 0.13, 0.13, 0.16],
+      [0.8, -0.01, 0.06, 0.06, 0.08],
+    ],
+    { sides: 12 },
+  );
+  const tone = (x, y, z) => {
+    const turn = form.slope(x, y, z);
+    if (turn > 0.5) return back;
+    return turn > -0.52 ? flank : belly;
+  };
   model.add(form.shape, tone, { line: 2.2 });
   addSpots(model, form, kind);
   for (const side of [-1, 1]) {
@@ -154,9 +154,9 @@ const buildSeal = kind => model => {
 const motionOf = (weights, frame) => {
   let time = 0;
   frame.angle = s => {
-    const neck = 1 - smoothstep(-0.72, -0.36, s),
-      hind = smoothstep(0.3, 0.75, s),
-      breath = 0.05 * Math.sin(time * 1.5);
+    const neck = 1 - smoothstep(-0.72, -0.36, s);
+    const hind = smoothstep(0.3, 0.75, s);
+    const breath = 0.05 * Math.sin(time * 1.5);
     return (
       weights.lig *
         (-(0.62 + breath) * smoothstep(-0.05, -0.45, s) * (1 - 0.75 * neck) +
@@ -177,16 +177,16 @@ const motionOf = (weights, frame) => {
 };
 
 const seal = id => () => {
-  const kind = kinds[id],
-    animal = createSwimmer({
-      length: id === 'graasael' ? 2.55 : 1.95,
-      poses: ['svoem', 'lig', 'kig'],
-      from: -1.08,
-      to: 1.05,
-      build: buildSeal(kind),
-      motion: motionOf,
-      anchors: { svoem: [-0.75, 0.06, -0.75], lig: [0, 0.255, 0], kig: [-0.75, 0.1, 0] },
-    });
+  const kind = kinds[id];
+  const animal = createSwimmer({
+    length: id === 'graasael' ? 2.55 : 1.95,
+    poses: ['svoem', 'lig', 'kig'],
+    from: -1.08,
+    to: 1.05,
+    build: buildSeal(kind),
+    motion: motionOf,
+    anchors: { svoem: [-0.75, 0.06, -0.75], lig: [0, 0.255, 0], kig: [-0.75, 0.1, 0] },
+  });
   animal.parts.body.parent.children[0].scale.setScalar(kind.size);
   return animal;
 };

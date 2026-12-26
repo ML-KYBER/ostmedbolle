@@ -1,5 +1,6 @@
 import { make, makeSvg } from '../assets/js/core/elements.js';
-import { formatPrice, formatScore } from './format.js';
+import { oneDecimal } from '../assets/js/core/text.js';
+import { formatPrice } from './format.js';
 
 const createBar = percent => {
   const bar = makeSvg('svg', { class: 'sektor-bjaelke', 'aria-hidden': 'true', height: '14' });
@@ -32,7 +33,7 @@ const createCard = (sector, maxMedian) => {
   card.append(
     addFacts([
       ['Steder', String(sector.count)],
-      ['Gennemsnitlig kurs', formatScore(sector.meanKurs)],
+      ['Gennemsnitlig kurs', oneDecimal(sector.meanKurs)],
     ]),
     addFacts([['Typisk pris', formatPrice(sector.medianPris)]]),
     createBar(Math.round((100 * sector.medianPris) / maxMedian)),

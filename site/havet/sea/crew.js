@@ -29,13 +29,13 @@ const portrait = async (hat, back) => {
 };
 
 export const createCrew = ({ ocean }) => {
-  const { scene, camera, boat, motion } = ocean,
-    seat = new THREE.Vector3(),
-    group = new THREE.Group(),
-    shown = { back: null, front: null };
-  let hat,
-    hop = 0,
-    cheer = 0;
+  const { scene, camera, boat, motion } = ocean;
+  const seat = new THREE.Vector3();
+  const group = new THREE.Group();
+  const shown = { back: null, front: null };
+  let hat;
+  let hop = 0;
+  let cheer = 0;
   scene.add(group);
 
   const wear = async id => {
@@ -44,8 +44,8 @@ export const createCrew = ({ ocean }) => {
     const [back, front] = await Promise.all([portrait(id, true), portrait(id, false)]);
     if (id !== hat) return;
     for (const [name, image] of Object.entries({ back, front })) {
-      const old = shown[name],
-        next = card(image, VIEW[2] * SCALE, VIEW[3] * SCALE, { lift: -10 * SCALE });
+      const old = shown[name];
+      const next = card(image, VIEW[2] * SCALE, VIEW[3] * SCALE, { lift: -10 * SCALE });
       next.renderOrder = 3;
       if (old) {
         group.remove(old);
@@ -73,8 +73,8 @@ export const createCrew = ({ ocean }) => {
       if (hop) hop = hop + dt / 0.55 >= 1 ? 0 : hop + dt / 0.55;
       cheer = Math.max(0, cheer - dt);
       const lift =
-          Math.sin(hop * Math.PI) * 0.7 + Math.abs(Math.sin(cheer * 9)) * 0.22 * (cheer > 0),
-        bob = Math.sin(time * 2.1) * 0.012;
+        Math.sin(hop * Math.PI) * 0.7 + Math.abs(Math.sin(cheer * 9)) * 0.22 * (cheer > 0);
+      const bob = Math.sin(time * 2.1) * 0.012;
       group.position.set(seat.x, seat.y + lift, seat.z);
       const yaw = Math.atan2(camera.position.x - seat.x, camera.position.z - seat.z);
       group.rotation.set(0, yaw, at.roll * 0.75 * Math.cos(yaw - at.heading), 'YXZ');

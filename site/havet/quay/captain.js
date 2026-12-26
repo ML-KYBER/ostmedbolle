@@ -14,8 +14,8 @@ const say = (text, choices) =>
   openDialogue({ speaker: NAMES.kaptajn, portrait: PORTRAIT, text, choices });
 
 const shopWithin = () => {
-  const good = nextGood(),
-    bank = cheeseBank();
+  const good = nextGood();
+  const bank = cheeseBank();
   if (!isDone('fyr') || !good || good.price > bank || isTold(`vare-${good.id}`)) return null;
   tell(`vare-${good.id}`);
   return { text: QUAY.shopWithin(SHOP.goods[good.id][0], bank), choices: [GO, STAY] };
@@ -52,9 +52,9 @@ const lineNow = home => {
 };
 
 export const createCaptain = ({ onPose, onSky }) => {
-  let open = null,
-    story = false,
-    turn = 0;
+  let open = null;
+  let story = false;
+  let turn = 0;
 
   const speak = (text, choices, pose) => {
     onPose(pose);
@@ -63,8 +63,8 @@ export const createCaptain = ({ onPose, onSky }) => {
   };
 
   const run = async steps => {
-    const mine = ++turn,
-      answer = await steps(mine);
+    const mine = ++turn;
+    const answer = await steps(mine);
     if (mine !== turn) return null;
     open = null;
     story = false;

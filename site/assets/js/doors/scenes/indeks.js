@@ -1,17 +1,20 @@
-import { smooth } from '../town.js';
+import { smooth } from '../../core/easing.js';
 import { IN, LAND, OUT, SOFT, fade, loop, move, pose } from './kit.js';
 
 const AWNING = [124, 404];
 const AWNING_SIZE = [208, 48];
 const FLAPS = 9;
 const STRIPES = ['#ffb43f', '#fff9ee'];
+
 const lines = (color, thick, gap) =>
   ['90deg, ', ''].map(
     turn =>
       `repeating-linear-gradient(${turn}${color} 0 ${thick}px, ${color}00 ${thick}px ${gap}px)`,
   );
+
 const paper = (major, minor, ground) =>
   [...lines(major, 2, 150), ...lines(minor, 1.5, 30), ground].join(', ');
+
 const PAPER = paper('#8fc7ea', '#cfe6f5', '#fffaf0');
 const NIGHT_PRICE = { '--pris-fyld': '#8fe3c6', '--pris-kant': '#edeffa' };
 const NIGHT_PAPER = paper('#53639f', '#34427a', '#222c58');

@@ -136,7 +136,7 @@ export function dropRun(run) {
   if (run) run.dropped = true;
 }
 
-export async function submitRun(run, name, kode) {
+export async function submitRun(run, name, code) {
   if (!run.token) throw codeError('offline');
   const deadline = Date.now() + DRAIN_WAIT;
   while (run.outbox.length && !run.failed && Date.now() < deadline) {
@@ -145,5 +145,5 @@ export async function submitRun(run, name, kode) {
   }
   if (run.failed) throw codeError(run.failed);
   if (run.outbox.length) throw codeError('unsent');
-  return scoreApi({ action: 'submit', game: run.id, token: run.token, name, kode });
+  return scoreApi({ action: 'submit', game: run.id, token: run.token, name, kode: code });
 }

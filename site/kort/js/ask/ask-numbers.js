@@ -38,14 +38,14 @@ const valuesAt = (tokens, i, count) => {
 const parseComparison = (tokens, i, givenUnit = null) => {
   const operator = operatorAt(tokens, i);
   if (!operator) return null;
-  const { ops } = operator,
-    valuesFrom = i + operator.len,
-    found = valuesAt(tokens, valuesFrom, ops.length);
+  const { ops } = operator;
+  const valuesFrom = i + operator.len;
+  const found = valuesAt(tokens, valuesFrom, ops.length);
   if (!found) return null;
-  const { values } = found,
-    after = unitAfter(tokens, valuesFrom + found.len),
-    guessedUnit = Math.max(...values) >= MIN_PRICE_VALUE ? 'pris' : 'bmo',
-    field = givenUnit ?? operator.unit ?? after.unit ?? guessedUnit;
+  const { values } = found;
+  const after = unitAfter(tokens, valuesFrom + found.len);
+  const guessedUnit = Math.max(...values) >= MIN_PRICE_VALUE ? 'pris' : 'bmo';
+  const field = givenUnit ?? operator.unit ?? after.unit ?? guessedUnit;
   return {
     len: operator.len + found.len + after.len,
     apply: query => ops.forEach((op, k) => query.where.push({ field, op, value: values[k] })),

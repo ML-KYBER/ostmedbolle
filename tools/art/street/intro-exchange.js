@@ -21,17 +21,17 @@ export const tickerChip = () => {
 };
 
 export const tickerTape = () => {
-  const r = seeded(617),
-    wave = x => 4 * Math.sin(x / 40),
-    xs = Array.from({ length: 25 }, (_, i) => 4 + i * 19.6),
-    top = xs.map(x => [x, 12 + wave(x)]),
-    bottom = xs.map(x => [x, 50 + wave(x)]).reverse(),
-    entries = [
-      [16, true, '12,40'],
-      [134, false, '8,15'],
-      [252, true, '3,02'],
-      [370, false, '0,85'],
-    ];
+  const r = seeded(617);
+  const wave = x => 4 * Math.sin(x / 40);
+  const xs = Array.from({ length: 25 }, (_, i) => 4 + i * 19.6);
+  const top = xs.map(x => [x, 12 + wave(x)]);
+  const bottom = xs.map(x => [x, 50 + wave(x)]).reverse();
+  const entries = [
+    [16, true, '12,40'],
+    [134, false, '8,15'],
+    [252, true, '3,02'],
+    [370, false, '0,85'],
+  ];
   return (
     shape(curve(wobble([...top, ...bottom], r, 0.8)), PAPER, 3) +
     xs
@@ -70,10 +70,10 @@ export const tickerTape = () => {
 };
 
 export const boersenMotif = () => {
-  const r = seeded(619),
-    xs = Array.from({ length: 12 }, (_, i) => 14 + i * 19.3),
-    edge = x => 184 + 10 * Math.sin((x - 14) / 34),
-    tape = [...xs.map(x => [x, edge(x)]), ...xs.map(x => [x, edge(x) + 32]).reverse()];
+  const r = seeded(619);
+  const xs = Array.from({ length: 12 }, (_, i) => 14 + i * 19.3);
+  const edge = x => 184 + 10 * Math.sin((x - 14) / 34);
+  const tape = [...xs.map(x => [x, edge(x)]), ...xs.map(x => [x, edge(x) + 32]).reverse()];
   return (
     plate(box(70, 16, 170, 32, r, 18, 1), WOOD, r) +
     line('M120,32L120,46', 6) +

@@ -64,9 +64,9 @@ const ONE_VOTE_RULE =
 
 const updateCandidateCount = () => {
   if (!voteElements.count || !vote.activeSlug) return;
-  const standing = currentStanding(),
-    votes = new Map(standing).get(vote.activeSlug) || 0,
-    rank = standing.findIndex(entry => entry[0] === vote.activeSlug);
+  const standing = currentStanding();
+  const votes = new Map(standing).get(vote.activeSlug) || 0;
+  const rank = standing.findIndex(entry => entry[0] === vote.activeSlug);
   if (!votes) {
     voteElements.count.textContent = 'Ingen stemmer endnu';
     return;
@@ -77,8 +77,8 @@ const updateCandidateCount = () => {
 };
 
 const castVote = async (candidate, button, status) => {
-  const label = button.textContent,
-    hadFocus = document.activeElement === button;
+  const label = button.textContent;
+  const hadFocus = document.activeElement === button;
   button.disabled = true;
   button.textContent = 'Sender…';
   status.textContent = '';
@@ -106,8 +106,8 @@ const shareCandidateButton = candidate => {
   const button = createButton('ig alt del');
   button.append(createIcon(...SHARE_ICON), 'Del');
   button.addEventListener('click', async () => {
-    const url = `${location.origin}/kort/#stem/${candidate.slug}`,
-      text = `Stem på ${candidate.name} som BMO's næste bolle`;
+    const url = `${location.origin}/kort/#stem/${candidate.slug}`;
+    const text = `Stem på ${candidate.name} som BMO's næste bolle`;
     if (await shareOrCopy({ title: 'Folkets næste bolle', text, url }, `${text}: ${url}`))
       flashCopied(button);
   });
@@ -115,8 +115,8 @@ const shareCandidateButton = candidate => {
 };
 
 const candidateHeader = (candidate, heading) => {
-  const header = createElement('header'),
-    details = createElement('div');
+  const header = createElement('header');
+  const details = createElement('div');
   details.append(
     createElement('span', 'kandidat-skilt', 'Ikke anmeldt endnu'),
     heading,
@@ -173,10 +173,10 @@ const ruleText = (candidate, mySlug) => {
 };
 
 const renderCandidate = (candidate, fromKeyboard, message) => {
-  const mySlug = myVote(),
-    section = createElement('section', 'stem kandidat'),
-    heading = createElement('h2', null, candidate.name),
-    status = createElement('p', 'status', message || '');
+  const mySlug = myVote();
+  const section = createElement('section', 'stem kandidat');
+  const heading = createElement('h2', null, candidate.name);
+  const status = createElement('p', 'status', message || '');
   vote.renderedOpen = vote.data?.aaben ?? null;
   heading.tabIndex = -1;
   status.setAttribute('aria-live', 'polite');

@@ -1,3 +1,4 @@
+import { byId } from '../../assets/js/core/elements.js';
 import { createRide } from '../ride/ride.js';
 import { createResult } from '../ride/ride-result.js';
 import { makeSharePicture } from '../share/share-picture.js';
@@ -9,8 +10,6 @@ const STEP_SLOTS = 1 / 3;
 const JUMP_SLOTS = 3;
 const FLASH_MS = 2200;
 const SHORT = { 'Delt.': 'Delt', 'Linket er kopieret.': 'Kopieret' };
-
-const byId = id => document.getElementById(id);
 
 export const createExtras = ({ stage, walker, layout, card, lock, sync, closeView, still }) => {
   const sound = createTowerSound();

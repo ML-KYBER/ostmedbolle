@@ -5,14 +5,14 @@ import { angleTo } from './motion.js';
 const AGROUND = { free: 3.2, mission: 5.5 };
 
 const createHelm = voyage => {
-  const { at, hud, radio, gull, missions, glasses, pilot, help, director } = voyage,
-    { drift, borders, shorecraft, story, tags, ocean } = voyage;
-  let tagsIn = 0,
-    pushedRest = 0;
+  const { at, hud, radio, gull, missions, glasses, pilot, help, director } = voyage;
+  const { drift, borders, shorecraft, story, tags, ocean } = voyage;
+  let tagsIn = 0;
+  let pushedRest = 0;
 
   const followWheel = () => {
-    const wheel = drift.wheel(),
-      away = wheel ? distance(wheel, at) : Infinity;
+    const wheel = drift.wheel();
+    const away = wheel ? distance(wheel, at) : Infinity;
     if (gull.mode === 'foelg' && away < 130 && away > 20) gull.circle(wheel);
     else if (gull.mode === 'kreds' && away > 160) gull.follow();
   };
@@ -46,8 +46,8 @@ const createHelm = voyage => {
 
   return (dt, current, target, way) => {
     borders.discover();
-    const open = !missions.active && !glasses.on,
-      calm = open && !pilot.active;
+    const open = !missions.active && !glasses.on;
+    const calm = open && !pilot.active;
     if (!calm) help.event();
     help.pause(!calm || voyage.offer !== null || radio.talking);
     help.update(dt, target, at);
@@ -64,10 +64,10 @@ const createHelm = voyage => {
 };
 
 export const createFrame = voyage => {
-  const { ocean, at, places, goal, controls, docking, shorecraft, roller, borders } = voyage,
-    { weather, beam, crew, gull, traffic, stall, wildlife, drift, lamp, friend } = voyage,
-    { missions, radio, sound } = voyage,
-    atHelm = createHelm(voyage);
+  const { ocean, at, places, goal, controls, docking, shorecraft, roller, borders } = voyage;
+  const { weather, beam, crew, gull, traffic, stall, wildlife, drift, lamp, friend } = voyage;
+  const { missions, radio, sound } = voyage;
+  const atHelm = createHelm(voyage);
 
   const moveAll = (dt, time, free) => {
     crew.update(dt, time);
@@ -87,11 +87,11 @@ export const createFrame = voyage => {
   };
 
   return dt => {
-    const current = goal.current(at),
-      target = voyage.spotOf(current),
-      way = target.x === null ? 0 : bearing(at, target),
-      free = !voyage.busy && !docking.busy,
-      input = controls.read(dt);
+    const current = goal.current(at);
+    const target = voyage.spotOf(current);
+    const way = target.x === null ? 0 : bearing(at, target);
+    const free = !voyage.busy && !docking.busy;
+    const input = controls.read(dt);
     docking.update(dt);
     shorecraft.swing(dt);
     voyage.film?.update(dt);

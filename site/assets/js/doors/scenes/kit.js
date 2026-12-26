@@ -16,6 +16,7 @@ export const move = (frames, at, run, ease = OUT) => ({
   run: Math.round(run),
   ease,
 });
+
 export const loop = (frames, run, at = 0, ease = 'linear', swing = false) => ({
   k: frames,
   at: Math.round(at),
@@ -24,6 +25,7 @@ export const loop = (frames, run, at = 0, ease = 'linear', swing = false) => ({
   swing,
   loop: true,
 });
+
 export const fade = (from, to, at, run, ease = 'linear') =>
   move({ opacity: [from, to] }, at, run, ease);
 
@@ -34,6 +36,7 @@ export const pace = compact => {
   const slow = compact ? 1 : 1.14;
   return ms => Math.round(ms * slow);
 };
+
 export const mix = (from, to, share) => from + (to - from) * share;
 
 export const createSet = ({ width, height, art, camera, item, hat, seed = 7 }) => {

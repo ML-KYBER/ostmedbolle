@@ -1,6 +1,6 @@
 import { clamp } from '../../assets/js/core/numbers.js';
+import { easeOut } from '../../assets/js/core/easing.js';
 import { CHEESES } from '../bake/options.js';
-import { outCubic } from './motion.js';
 import { ROW } from './cheese-layout.js';
 import { createRow } from './cheese-row.js';
 import { isTap, pointOf } from './pointer-input.js';
@@ -41,7 +41,7 @@ export const createChoice = ({ ctx, stage, space, ray, motion }) => {
         focus = from + (target - from) * part;
         layout();
       },
-      { ease: outCubic },
+      { ease: easeOut },
     );
   };
 

@@ -1,8 +1,8 @@
+import { smooth } from '../../assets/js/core/easing.js';
 import { dayKey } from '../game/daily.js';
 import { FLOUR, LAND, RADIO, STUCK } from '../game/lines.js';
 import { distance } from '../game/places.js';
 import { deliverFreight, isDone, sea, tell } from '../game/state.js';
-import { smooth } from './easing.js';
 
 const CLOSE = 15;
 const SLOW = 7.4;
@@ -12,8 +12,8 @@ const REPLAY = ['sael', 'vrag', 'storm'];
 const PATIENCE = 3;
 
 export const createShorecraft = voyage => {
-  const { ocean, radio, sound, hud, docking, missions, goal, stall, tries } = voyage,
-    { places, at, view } = ocean;
+  const { ocean, radio, sound, hud, docking, missions, goal, stall, tries } = voyage;
+  const { places, at, view } = ocean;
   let swing = null;
 
   const turnTo = (to, seconds, then) => {
@@ -76,8 +76,8 @@ export const createShorecraft = voyage => {
   };
 
   const goAshore = place => {
-    const { id } = place,
-      choices = [{ id: 'land', label: into(id), soft: isDone(id) }];
+    const { id } = place;
+    const choices = [{ id: 'land', label: into(id), soft: isDone(id) }];
     if (!isDone(id) && tries.count(id) >= PATIENCE)
       choices.push({ id: 'krumme', label: STUCK.skipYes, soft: true });
     return {
@@ -94,8 +94,8 @@ export const createShorecraft = voyage => {
   };
 
   const promptAt = place => {
-    const { id, kind } = place,
-      { task } = goal;
+    const { id, kind } = place;
+    const { task } = goal;
     if (task?.id === 'fragt' && task.to === id) return handOver;
     if (distance(place.dock, at) > CLOSE) return null;
     if (missions.active)
@@ -118,8 +118,8 @@ export const createShorecraft = voyage => {
   const atDock = () => {
     if (Math.abs(at.speed) > SLOW) return null;
     for (const place of places.values()) {
-      const far = Math.min(distance(place.dock, at), distance(place, at) - place.shore),
-        prompt = far > CLOSE ? null : promptAt(place);
+      const far = Math.min(distance(place.dock, at), distance(place, at) - place.shore);
+      const prompt = far > CLOSE ? null : promptAt(place);
       if (prompt) return prompt;
     }
     return null;

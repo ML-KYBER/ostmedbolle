@@ -1,7 +1,7 @@
 import { query } from '../core/dom.js';
 
-const line = query('.borg-banner'),
-  fallback = line.textContent.trim();
+const line = query('.borg-banner');
+const fallback = line.textContent.trim();
 
 let timer = 0;
 

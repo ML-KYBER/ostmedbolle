@@ -69,28 +69,28 @@ const moss = model => {
 };
 
 const display = () => {
-  const treasure = bun(),
-    skin = materials.lit.clone(),
-    holder = new THREE.Group(),
-    shine = halo(9.5, [0, 1.2, 0], 0.9, '#ffd27a'),
-    stars = createModel()
-      .add(
-        slab(
-          shapeFrom(
-            pairs([
-              0, 0.34, 0.07, 0.07, 0.34, 0, 0.07, -0.07, 0, -0.34, -0.07, -0.07, -0.34, 0, -0.07,
-              0.07,
-            ]),
-          ),
-          0.04,
+  const treasure = bun();
+  const skin = materials.lit.clone();
+  const holder = new THREE.Group();
+  const shine = halo(9.5, [0, 1.2, 0], 0.9, '#ffd27a');
+  const stars = createModel()
+    .add(
+      slab(
+        shapeFrom(
+          pairs([
+            0, 0.34, 0.07, 0.07, 0.34, 0, 0.07, -0.07, 0, -0.34, -0.07, -0.07, -0.34, 0, -0.07,
+            0.07,
+          ]),
         ),
-        '#fff3b8',
-        {
-          line: 0,
-          lamp: true,
-        },
-      )
-      .instances(5);
+        0.04,
+      ),
+      '#fff3b8',
+      {
+        line: 0,
+        lamp: true,
+      },
+    )
+    .instances(5);
   for (const mesh of treasure.children) if (mesh.material === materials.lit) mesh.material = skin;
   holder.add(treasure, shine, stars.group);
   holder.position.set(0, 3.66, -0.2);
@@ -119,15 +119,15 @@ const leftovers = () => {
 };
 
 export const buildSeks = () => {
-  const model = createModel(),
-    group = new THREE.Group();
+  const model = createModel();
+  const group = new THREE.Group();
   islet(model);
   plinth(model);
   moss(model);
   group.add(model.build());
 
-  const { treasure, skin, holder, shine, stars } = display(),
-    day = new THREE.Color('#ffffff');
+  const { treasure, skin, holder, shine, stars } = display();
+  const day = new THREE.Color('#ffffff');
   group.add(holder);
   const left = leftovers();
   group.add(left);
@@ -147,8 +147,8 @@ export const buildSeks = () => {
       skin.color.copy(materials.lit.color).lerp(day, 0.8);
       treasure.rotation.y = 0.16 * Math.sin(t * 0.5);
       for (let i = 0; i < 5; i++) {
-        const angle = i * 1.257 + t * 0.12,
-          blink = Math.pow(Math.max(0, Math.sin(t * 1.4 + i * 1.9)), 2);
+        const angle = i * 1.257 + t * 0.12;
+        const blink = Math.pow(Math.max(0, Math.sin(t * 1.4 + i * 1.9)), 2);
         stars.set(
           i,
           Math.cos(angle) * 1.95,

@@ -16,8 +16,8 @@ export default kit => {
     `M${num(x1)},${num(y)}Q${num((x1 + x2) / 2)},${num(y - 2 * bow)} ${num(x2)},${num(y)}`;
 
   const bowCourses = (x1, x2, rows, random, keep = 0.5, length = 10, gap = 16) => {
-    const mid = (x1 + x2) / 2,
-      half = (x2 - x1) / 2;
+    const mid = (x1 + x2) / 2;
+    const half = (x2 - x1) / 2;
     return rows
       .map(([y, bow], i) => {
         const at = x => y - bow * (1 - ((x - mid) / half) ** 2);
@@ -34,9 +34,9 @@ export default kit => {
     `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}"/>`;
 
   const tube = (a, b, width, colour, edge = 3.3) => {
-    const length = Math.hypot(b[0] - a[0], b[1] - a[1]),
-      ux = ((b[0] - a[0]) / length) * edge,
-      uy = ((b[1] - a[1]) / length) * edge;
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const ux = ((b[0] - a[0]) / length) * edge;
+    const uy = ((b[1] - a[1]) / length) * edge;
     return (
       flat(
         `M${num(a[0] - ux)},${num(a[1] - uy)}L${num(b[0] + ux)},${num(b[1] + uy)}`,

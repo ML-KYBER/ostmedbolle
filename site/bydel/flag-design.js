@@ -25,8 +25,8 @@ const hashOf = text => {
 };
 
 export function flagDesign(name) {
-  const hash = hashOf(name),
-    order = ORDERS[Math.floor(hash / 7) % ORDERS.length];
+  const hash = hashOf(name);
+  const order = ORDERS[Math.floor(hash / 7) % ORDERS.length];
   return {
     pattern: PATTERNS[hash % PATTERNS.length],
     emblem: EMBLEMS[Math.floor(hash / 41) % EMBLEMS.length],

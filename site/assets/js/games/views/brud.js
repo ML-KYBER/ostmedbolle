@@ -75,6 +75,7 @@ const fitView = () => {
   view.left = (stage.width - game.fw * view.scale) / 2;
   view.top = top + (height - game.fh * view.scale) / 2;
 };
+
 const toScreenX = x => view.left + x * view.scale;
 const toScreenY = y => view.top + y * view.scale;
 const middleOf = brick => [toScreenX(brick.x + brick.w / 2), toScreenY(brick.y + brick.h / 2)];

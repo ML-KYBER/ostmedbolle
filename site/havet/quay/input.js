@@ -47,8 +47,8 @@ export const createInput = (root, view, { onHold, onTap, onRelease, onJump, onUs
 
   const keydown = event => {
     if (busy(event)) return;
-    const key = event.key.toLowerCase(),
-      onControl = event.target.closest?.('button, a');
+    const key = event.key.toLowerCase();
+    const onControl = event.target.closest?.('button, a');
     if (LEFT.includes(key) || RIGHT.includes(key)) {
       event.preventDefault();
       held.add(LEFT.includes(key) ? 'left' : 'right');

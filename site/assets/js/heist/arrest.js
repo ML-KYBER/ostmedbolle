@@ -5,6 +5,7 @@ const SKIP_AFTER = 1200;
 const STAY = 3600;
 const INK = 420;
 const LIFT = 600;
+
 export const verdict = (seconds, hadCheese) => [
   `Du holdt i ${seconds} sekunder.`,
   hadCheese ? 'Kautionen kostede al din ost.' : 'Du havde ingen ost, så de tog kronen.',

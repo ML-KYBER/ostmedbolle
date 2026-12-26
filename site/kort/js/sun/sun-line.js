@@ -10,8 +10,8 @@ const SUN_ICON = [
   'M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4',
 ];
 
-let lines = [],
-  isReady = false;
+let lines = [];
+let isReady = false;
 
 const updateLine = ({ button, text, slug }, sunny) => {
   button.hidden = !doorOf(slug);
@@ -48,8 +48,8 @@ export const forgetSunLines = () => {
 export const createSunLine = place => {
   const { slug, lukket } = place;
   if (lukket || (isReady && !doorOf(slug))) return null;
-  const button = createButton('pil-linje sol-linje'),
-    text = createElement('span');
+  const button = createButton('pil-linje sol-linje');
+  const text = createElement('span');
   button.append(createIcon(...SUN_ICON), text, createIcon(FORWARD_ICON));
   button.addEventListener('click', e => actions.openSun({ place, fromKeyboard: e.detail === 0 }));
   const line = { button, text, slug };

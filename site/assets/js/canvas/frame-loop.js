@@ -11,9 +11,9 @@ import { fitStage, stage } from '../games/stage.js';
 
 const POPUP_SECONDS = 0.8;
 
-let lastTime = 0,
-  ambientAlpha = 1,
-  painted = false;
+let lastTime = 0;
+let ambientAlpha = 1;
+let painted = false;
 
 const wantedAlpha = () => (state.mode === 'idle' ? 1 : 0);
 

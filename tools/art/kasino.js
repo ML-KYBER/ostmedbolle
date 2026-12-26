@@ -2,24 +2,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ASSETS, outputTo } from './paths.js';
 
-const INK = '#2B1D14',
-  OUT = outputTo(path.join(ASSETS, 'kasino.svg'));
+const INK = '#2B1D14';
+const OUT = outputTo(path.join(ASSETS, 'kasino.svg'));
 
-const WALL = 'var(--k-vaeg, #2E7D5B)',
-  PATTERN = 'var(--k-moenster, #3B8C67)',
-  CEILING = 'var(--k-loft, #1F5A41)',
-  WOOD = 'var(--k-trae, #8A5A3A)',
-  PANEL = 'var(--k-panel, #6E4529)',
-  PANEL_LIGHT = 'var(--k-panel-lys, #7E5233)',
-  SKIRTING = 'var(--k-fod, #3A2A20)',
-  CARPET = 'var(--k-gulv, #B3261E)',
-  CARPET_PATTERN = 'var(--k-gulv-moenster, #E0A238)',
-  CURTAIN = 'var(--k-gardin, #D63A3A)',
-  CURTAIN_FOLD = 'var(--k-gardin-fold, #A82A30)',
-  CURTAIN_LIGHT = 'var(--k-gardin-lys, #EC6A5E)',
-  GOLD = 'var(--k-guld, #FFB43F)',
-  SHADE = 'var(--k-skaerm, #FFF3D6)',
-  BULB = 'var(--k-paere, #FFE680)';
+const WALL = 'var(--k-vaeg, #2E7D5B)';
+const PATTERN = 'var(--k-moenster, #3B8C67)';
+const CEILING = 'var(--k-loft, #1F5A41)';
+const WOOD = 'var(--k-trae, #8A5A3A)';
+const PANEL = 'var(--k-panel, #6E4529)';
+const PANEL_LIGHT = 'var(--k-panel-lys, #7E5233)';
+const SKIRTING = 'var(--k-fod, #3A2A20)';
+const CARPET = 'var(--k-gulv, #B3261E)';
+const CARPET_PATTERN = 'var(--k-gulv-moenster, #E0A238)';
+const CURTAIN = 'var(--k-gardin, #D63A3A)';
+const CURTAIN_FOLD = 'var(--k-gardin-fold, #A82A30)';
+const CURTAIN_LIGHT = 'var(--k-gardin-lys, #EC6A5E)';
+const GOLD = 'var(--k-guld, #FFB43F)';
+const SHADE = 'var(--k-skaerm, #FFF3D6)';
+const BULB = 'var(--k-paere, #FFE680)';
 
 const num = v => String(Math.round(v * 10) / 10);
 const seeded = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -39,12 +39,12 @@ const curve = (points, closed = true) => {
 };
 
 const densify = (corners, step, closed = true) => {
-  const points = [],
-    n = corners.length;
+  const points = [];
+  const n = corners.length;
   for (let i = 0; i < (closed ? n : n - 1); i++) {
-    const [x1, y1] = corners[i],
-      [x2, y2] = corners[(i + 1) % n],
-      parts = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / step));
+    const [x1, y1] = corners[i];
+    const [x2, y2] = corners[(i + 1) % n];
+    const parts = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / step));
     for (let j = 0; j < parts; j++)
       points.push([x1 + ((x2 - x1) * j) / parts, y1 + ((y2 - y1) * j) / parts]);
   }
@@ -73,18 +73,22 @@ const box = (x1, y1, x2, y2, random, step = 26, amount = 1.4) =>
 
 const star = (cx, cy, outer, inner, tips) =>
   Array.from({ length: tips * 2 }, (_, i) => {
-    const t = (Math.PI * i) / tips - Math.PI / 2,
-      radius = i % 2 ? inner : outer;
+    const t = (Math.PI * i) / tips - Math.PI / 2;
+    const radius = i % 2 ? inner : outer;
     return [cx + radius * Math.cos(t), cy + radius * Math.sin(t)];
   });
 
 const shape = (d, color, width = 3.4, extra = '') =>
   `<path d="${d}" fill="${color}" stroke="${INK}" stroke-width="${width}" stroke-linejoin="round"${extra}/>`;
+
 const soft = (d, color, extra = '') => `<path d="${d}" fill="${color}"${extra}/>`;
+
 const line = (d, width, color = INK, extra = '') =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
+
 const ring = (x, y, r, color, width = 3) =>
   `<circle cx="${num(x)}" cy="${num(y)}" r="${num(r)}" fill="${color}" stroke="${INK}" stroke-width="${width}"/>`;
+
 const plate = (d, color, width = 3.4, offset = 4) =>
   `<g transform="translate(${offset} ${offset})">${soft(d, INK)}</g>${shape(d, color, width)}`;
 
@@ -93,8 +97,8 @@ function wallpaper(random) {
   const step = 120;
   for (let row = 0; row * step * 0.75 < 780; row++)
     for (let col = -1; col * step < 1920 + step; col++) {
-      const x = col * step + (row % 2 ? step / 2 : 0),
-        y = 96 + row * step * 0.75;
+      const x = col * step + (row % 2 ? step / 2 : 0);
+      const y = 96 + row * step * 0.75;
       marks += soft(curve(wobble(star(x, y, 15, 5, 4), random, 1.5)), PATTERN);
       marks += `<circle cx="${num(x + step / 2)}" cy="${num(y)}" r="3.4" fill="${PATTERN}"/>`;
     }
@@ -230,8 +234,8 @@ function curtain() {
   const keep = ' vector-effect="non-scaling-stroke"';
   let folds = '';
   for (let i = 0; i < 7; i++) {
-    const x = 20 + i * 56,
-      wave = (random() - 0.5) * 8;
+    const x = 20 + i * 56;
+    const wave = (random() - 0.5) * 8;
     folds += soft(
       curve(
         [

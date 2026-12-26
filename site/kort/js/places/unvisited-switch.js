@@ -2,10 +2,10 @@ import { loadUnvisited, onUnvisitedChange, showUnvisited, unvisited } from './un
 import { createButton, createElement, formatPlaceCount } from '../core/helpers.js';
 
 export const createUnvisitedSwitch = onChoose => {
-  const choice = createButton('hop-valg hop-skift'),
-    text = createElement('span'),
-    note = createElement('small', null, 'Steder uden BMO-score'),
-    track = createElement('i', 'skyder');
+  const choice = createButton('hop-valg hop-skift');
+  const text = createElement('span');
+  const note = createElement('small', null, 'Steder uden BMO-score');
+  const track = createElement('i', 'skyder');
   track.setAttribute('aria-hidden', 'true');
   choice.setAttribute('role', 'switch');
   text.append(createElement('b', null, 'Flere bagerier'), note);

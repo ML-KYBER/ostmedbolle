@@ -14,14 +14,14 @@ const MOVE = {
 const PRESS = ['Space', 'Enter'];
 
 export const createInput = surface => {
-  const keys = new Set(),
-    taps = [];
-  let pointer = null,
-    dragX = 0,
-    began = 0,
-    from = [0, 0],
-    here = [0, 0],
-    moved = 0;
+  const keys = new Set();
+  const taps = [];
+  let pointer = null;
+  let dragX = 0;
+  let began = 0;
+  let from = [0, 0];
+  let here = [0, 0];
+  let moved = 0;
 
   const release = () => {
     pointer = null;
@@ -41,13 +41,13 @@ export const createInput = surface => {
 
   const onMove = event => {
     if (event.pointerId !== pointer) return;
-    const x = event.clientX,
-      y = event.clientY;
+    const x = event.clientX;
+    const y = event.clientY;
     dragX += x - here[0];
     here = [x, y];
-    const dx = x - from[0],
-      dy = y - from[1],
-      far = Math.hypot(dx, dy);
+    const dx = x - from[0];
+    const dy = y - from[1];
+    const far = Math.hypot(dx, dy);
     moved = Math.max(moved, far);
     if (far > REACH) from = [x - (dx / far) * REACH, y - (dy / far) * REACH];
   };
@@ -90,8 +90,8 @@ export const createInput = surface => {
       return pointer !== null || PRESS.some(key => keys.has(key));
     },
     get keys() {
-      let x = 0,
-        y = 0;
+      let x = 0;
+      let y = 0;
       for (const key of keys) {
         x += MOVE[key]?.[0] ?? 0;
         y += MOVE[key]?.[1] ?? 0;
@@ -102,9 +102,9 @@ export const createInput = surface => {
       const [kx, ky] = this.keys;
       if (kx || ky) return [kx / Math.hypot(kx, ky), ky / Math.hypot(kx, ky)];
       if (!this.dragging) return [0, 0];
-      const dx = here[0] - from[0],
-        dy = here[1] - from[1],
-        far = Math.hypot(dx, dy);
+      const dx = here[0] - from[0];
+      const dy = here[1] - from[1];
+      const far = Math.hypot(dx, dy);
       if (far < 8) return [0, 0];
       const force = Math.min(1, far / 40);
       return [(dx / far) * force, (dy / far) * force];

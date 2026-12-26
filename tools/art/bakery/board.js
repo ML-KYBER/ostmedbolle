@@ -22,8 +22,8 @@ export default (G, C) => {
     let grain = '';
     const g = seeded(47);
     for (let i = 0; i < 40; i++) {
-      const x = X0 + g() * (X1 - X0),
-        y = oy + Y0 + g() * (Y1 - Y0);
+      const x = X0 + g() * (X1 - X0);
+      const y = oy + Y0 + g() * (Y1 - Y0);
       grain += `M${num(x)},${num(y)}q${num(30 + g() * 40)},${num(g() * 8 - 4)} ${num(80 + g() * 90)},0`;
     }
     let dust = '';

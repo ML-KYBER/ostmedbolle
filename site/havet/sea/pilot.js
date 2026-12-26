@@ -1,5 +1,5 @@
+import { smooth } from '../../assets/js/core/easing.js';
 import { bearing, distance } from '../game/places.js';
-import { smooth } from './easing.js';
 import { angleTo } from './motion.js';
 
 const LOOK = 48;
@@ -11,17 +11,17 @@ const throttleAt = far => {
 };
 
 export const createPilot = ({ ocean }) => {
-  const { shore } = ocean,
-    output = { throttle: 0, wheel: 0, aim: 0, active: true };
-  let goal = null,
-    side = 1,
-    held = null,
-    arrived = null;
+  const { shore } = ocean;
+  const output = { throttle: 0, wheel: 0, aim: 0, active: true };
+  let goal = null;
+  let side = 1;
+  let held = null;
+  let arrived = null;
 
   const free = (turn, reach, room) => {
-    const { x, z } = ocean.at,
-      sin = -Math.sin(turn),
-      cos = -Math.cos(turn);
+    const { x, z } = ocean.at;
+    const sin = -Math.sin(turn);
+    const cos = -Math.cos(turn);
     for (let away = 5; away <= reach; away += 4)
       if (shore.at(x + sin * away, z + cos * away) < room) return false;
     return true;
@@ -41,10 +41,10 @@ export const createPilot = ({ ocean }) => {
       arrived = null;
     },
     steer() {
-      const wanted = bearing(ocean.at, goal),
-        far = distance(ocean.at, goal),
-        room = Math.min(ROOM, Math.max(1.5, shore.at(goal.x, goal.z) - 1.5)),
-        reach = Math.min(LOOK, Math.max(4, far - 3));
+      const wanted = bearing(ocean.at, goal);
+      const far = distance(ocean.at, goal);
+      const room = Math.min(ROOM, Math.max(1.5, shore.at(goal.x, goal.z) - 1.5));
+      const reach = Math.min(LOOK, Math.max(4, far - 3));
       let aim = wanted;
       if (!free(wanted, reach, room)) {
         aim = null;
@@ -86,10 +86,10 @@ export const createDocking = ({ ocean }) => {
     update(dt) {
       if (!plan) return;
       plan.age += dt;
-      const { dock, from, seconds, then } = plan,
-        share = Math.min(1, plan.age / seconds),
-        soft = smooth(share),
-        at = ocean.at;
+      const { dock, from, seconds, then } = plan;
+      const share = Math.min(1, plan.age / seconds);
+      const soft = smooth(share);
+      const at = ocean.at;
       at.x = from.x + (dock.x - from.x) * soft;
       at.z = from.z + (dock.z - from.z) * soft;
       at.heading = from.heading + angleTo(from.heading, dock.heading) * soft;

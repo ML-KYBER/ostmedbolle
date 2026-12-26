@@ -4,6 +4,7 @@ import { barrel, crate, gull, lantern } from './props.js';
 import { LIE, ship } from './vrag-ship.js';
 
 const reach = angle => 1 + 0.12 * Math.sin(angle * 3 + 2) + 0.07 * Math.sin(angle * 7 + 1);
+
 const stackTone = (x, y, z, nx, ny) => {
   if (ny > 0.55) return '#a9b2c4';
   return nx < 0 ? '#8c94ab' : '#6f7892';
@@ -67,8 +68,8 @@ const flag = () => {
 };
 
 export const buildVrag = () => {
-  const model = createModel(),
-    group = new THREE.Group();
+  const model = createModel();
+  const group = new THREE.Group();
   rocks(model);
   ship(model);
   crate(model, { at: [5.6, 0.5, 10.4], turn: [0.1, 0.5, 0.2], scale: 1.2 }, '#e3b078');
@@ -83,12 +84,12 @@ export const buildVrag = () => {
   const lie = new THREE.Object3D();
   lie.position.set(...LIE.at);
   lie.rotation.set(...LIE.turn, 'YXZ');
-  const torn = flag(),
-    blow = alive(torn, (spot, t) => {
-      const part = spot[0] / 3;
-      spot[2] += Math.sin(part * 7 - t * 5.4) * 0.34 * part;
-      spot[1] += Math.sin(part * 4 - t * 3.8) * 0.12 * part - part * part * 0.35;
-    });
+  const torn = flag();
+  const blow = alive(torn, (spot, t) => {
+    const part = spot[0] / 3;
+    spot[2] += Math.sin(part * 7 - t * 5.4) * 0.34 * part;
+    spot[1] += Math.sin(part * 4 - t * 3.8) * 0.12 * part - part * part * 0.35;
+  });
   torn.position.set(4.75, 4.3, 0);
   lie.add(torn);
   const bright = createModel();
@@ -103,8 +104,8 @@ export const buildVrag = () => {
       lamp: true,
     },
   );
-  const shine = halo(10, [0.6, -2, 5], 0.85, '#ffc35a'),
-    light = bright.build();
+  const shine = halo(10, [0.6, -2, 5], 0.85, '#ffc35a');
+  const light = bright.build();
   lie.add(light, shine);
   group.add(lie);
 

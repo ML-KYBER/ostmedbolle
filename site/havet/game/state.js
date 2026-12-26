@@ -31,6 +31,7 @@ const fresh = () => ({
 
 const listOf = (value, allowed) =>
   Array.isArray(value) ? allowed.filter(id => value.includes(id)) : [];
+
 const count = (value, most) => (Number.isInteger(value) && value >= 0 ? Math.min(value, most) : 0);
 const text = (value, pattern) => (typeof value === 'string' && pattern.test(value) ? value : '');
 
@@ -58,8 +59,8 @@ const wearOf = (value, owned) => {
 };
 
 const bestOf = value => {
-  const ms = count(value?.ms, 600000),
-    ghost = text(value?.ghost, /^[\x20-\x7e]{1,4000}$/);
+  const ms = count(value?.ms, 600000);
+  const ghost = text(value?.ghost, /^[\x20-\x7e]{1,4000}$/);
   return ms ? { ms, ghost } : null;
 };
 
@@ -139,10 +140,10 @@ const DATED = /-\d{4}-\d{2}-\d{2}$/;
 
 export const tell = key => {
   if (isTold(key)) return false;
-  const daily = DATED.test(key) ? key.replace(DATED, '') : null,
-    kept = daily
-      ? state.told.filter(old => !DATED.test(old) || old.replace(DATED, '') !== daily)
-      : state.told;
+  const daily = DATED.test(key) ? key.replace(DATED, '') : null;
+  const kept = daily
+    ? state.told.filter(old => !DATED.test(old) || old.replace(DATED, '') !== daily)
+    : state.told;
   save({ told: [...kept, key].slice(-200) }, 'sagt');
   return true;
 };
@@ -172,12 +173,12 @@ const entryOf = (before, { perfect = false, helped = false }) => ({
 
 export const finishMission = (id, how = {}) => {
   if (!MISSIONS.includes(id)) return { first: false, cheese: 0, hat: null };
-  const before = state.done[id],
-    entry = entryOf(before, how);
+  const before = state.done[id];
+  const entry = entryOf(before, how);
   save({ done: { ...state.done, [id]: entry } }, 'mission');
   if (before) return { first: false, cheese: 0, hat: null };
-  const cheese = REWARDS.mission[id],
-    hat = HATS_EARNED[id] ?? null;
+  const cheese = REWARDS.mission[id];
+  const hat = HATS_EARNED[id] ?? null;
   addCheese(cheese, 'hav');
   if (hat) earnHat(hat);
   if (id === 'ost' && !storage.get(STREET_DAY)) storage.set(STREET_DAY, dayKey());
@@ -186,8 +187,8 @@ export const finishMission = (id, how = {}) => {
 
 export const logAnimal = id => {
   if (!ANIMAL_IDS.includes(id) || state.animals.includes(id)) return 0;
-  const animals = [...state.animals, id],
-    cheese = REWARDS.animal + (animals.length === ANIMAL_IDS.length ? REWARDS.book : 0);
+  const animals = [...state.animals, id];
+  const cheese = REWARDS.animal + (animals.length === ANIMAL_IDS.length ? REWARDS.book : 0);
   save({ animals }, 'dyr');
   addCheese(cheese, 'hav');
   return cheese;

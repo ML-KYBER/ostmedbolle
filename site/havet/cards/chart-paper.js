@@ -47,8 +47,8 @@ const tickedEdge = (x1, y1, x2, y2) =>
   makeSvg('line', { x1, y1, x2, y2, class: 'kort-ramme-tern' });
 
 export const pencilRing = (x, y, r) => {
-  const wide = r * 1.08,
-    tall = r * 0.92;
+  const wide = r * 1.08;
+  const tall = r * 0.92;
   return makeSvg('path', {
     class: 'kort-blyant',
     d: `M${x - wide},${y + 4}C${x - wide},${y - tall * 1.15} ${x + wide * 0.9},${y - tall * 1.2} ${x + wide},${y - 4}C${x + wide * 1.08},${y + tall} ${x - wide * 0.7},${y + tall * 1.2} ${x - wide * 0.96},${y - 8}`,
@@ -56,13 +56,13 @@ export const pencilRing = (x, y, r) => {
 };
 
 export const paper = () => {
-  const { width, height } = PAPER,
-    root = makeSvg('svg', {
-      class: 'kort-papir',
-      viewBox: `0 0 ${width} ${height}`,
-      'aria-hidden': 'true',
-      focusable: 'false',
-    });
+  const { width, height } = PAPER;
+  const root = makeSvg('svg', {
+    class: 'kort-papir',
+    viewBox: `0 0 ${width} ${height}`,
+    'aria-hidden': 'true',
+    focusable: 'false',
+  });
   root.append(
     makeSvg('rect', { width, height, class: 'kort-ark' }),
     makeSvg('rect', { x: 22, y: 22, width: width - 44, height: height - 44, class: 'kort-vand' }),

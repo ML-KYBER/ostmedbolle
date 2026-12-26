@@ -1,4 +1,4 @@
-import { smooth } from '../town.js';
+import { smooth } from '../../core/easing.js';
 import { IN, SOFT, fade, loop, move, pose } from './kit.js';
 
 const SLIT = [172, 104];

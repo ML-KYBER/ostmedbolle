@@ -68,7 +68,7 @@ const spotAtGate = (wall, door, unit, calm) => {
     ? wall.find(sweep(door + unit * 0.65, door + unit * 2, door + unit * 0.9), LOW)
     : wall.find(sweep(door - unit * 1.4, door - unit * 0.12, door - unit * 0.7), GATE);
   if (spot) return spot;
-  return calm ? { at: door - unit * -0.9, lift: LOW[0] } : { at: door - unit * 0.7, lift: GATE[0] };
+  return calm ? { at: door + unit * 0.9, lift: LOW[0] } : { at: door - unit * 0.7, lift: GATE[0] };
 };
 
 const spotInGap = (wall, high, [before, after], unit, calm) => {

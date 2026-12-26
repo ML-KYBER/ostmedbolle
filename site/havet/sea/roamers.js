@@ -8,18 +8,18 @@ const TAU = Math.PI * 2;
 
 export const createPod = ({ ocean, sound }) => {
   const all = [0, 1, 2].map(i =>
-      Object.assign(createCreature(ocean, 'marsvin', { scale: 1.2 - i * 0.12, lift: 0.2 }), {
-        phase: i * 0.37,
-        wet: true,
-      }),
-    ),
-    seats = [
-      [4.6, 5],
-      [-4.4, 3.2],
-      [6.4, 1.2],
-    ];
-  let left = 0,
-    fade = 0;
+    Object.assign(createCreature(ocean, 'marsvin', { scale: 1.2 - i * 0.12, lift: 0.2 }), {
+      phase: i * 0.37,
+      wet: true,
+    }),
+  );
+  const seats = [
+    [4.6, 5],
+    [-4.4, 3.2],
+    [6.4, 1.2],
+  ];
+  let left = 0;
+  let fade = 0;
 
   return {
     all,
@@ -41,29 +41,29 @@ export const createPod = ({ ocean, sound }) => {
     update(dt, time) {
       left = Math.max(0, left - dt);
       fade += ((left > 0 ? 1 : 0) - fade) * ease(dt, 0.8);
-      const boat = ocean.at,
-        fx = -Math.sin(boat.heading),
-        fz = -Math.cos(boat.heading);
+      const boat = ocean.at;
+      const fx = -Math.sin(boat.heading);
+      const fz = -Math.cos(boat.heading);
       all.forEach((one, i) => {
         one.shown = fade > 0.03;
         if (!one.shown) return one.place(dt, time);
-        const [side, ahead] = seats[i],
-          bend = Math.sin(time * 0.5 + i * 2) * 0.8,
-          x = boat.x + fx * (ahead + bend) - fz * (side + bend),
-          z = boat.z + fz * (ahead + bend) + fx * (side + bend),
-          dx = x - one.x,
-          dz = z - one.z,
-          pace = Math.min(
-            1,
-            (Math.max(7, boat.speed + 5) * dt) / Math.max(0.01, Math.hypot(dx, dz)),
-          );
+        const [side, ahead] = seats[i];
+        const bend = Math.sin(time * 0.5 + i * 2) * 0.8;
+        const x = boat.x + fx * (ahead + bend) - fz * (side + bend);
+        const z = boat.z + fz * (ahead + bend) + fx * (side + bend);
+        const dx = x - one.x;
+        const dz = z - one.z;
+        const pace = Math.min(
+          1,
+          (Math.max(7, boat.speed + 5) * dt) / Math.max(0.01, Math.hypot(dx, dz)),
+        );
         one.x += dx * Math.min(pace, ease(dt, 0.55));
         one.z += dz * Math.min(pace, ease(dt, 0.55));
         one.turnTo(Math.hypot(dx, dz) > 6 ? Math.atan2(-dx, -dz) : boat.heading, dt, 0.35);
         one.phase = (one.phase + dt / (3.1 + i * 0.5)) % 1;
-        const leaping = one.phase < 0.36 && boat.speed > 3.4,
-          share = one.phase / 0.36,
-          y = ocean.height(one.x, one.z);
+        const leaping = one.phase < 0.36 && boat.speed > 3.4;
+        const share = one.phase / 0.36;
+        const y = ocean.height(one.x, one.z);
         if (leaping) {
           one.y = y - 0.5 + Math.sin(share * Math.PI) * 1.75;
           one.tilt = (0.5 - share) * 1.9;
@@ -87,16 +87,16 @@ export const createPod = ({ ocean, sound }) => {
 };
 
 export const createShoal = ({ ocean, sound }) => {
-  const home = ocean.places.get('hvede'),
-    middle = { x: home.x - 42, z: home.z + 30 },
-    all = Array.from({ length: 5 }, (_, i) =>
-      Object.assign(createCreature(ocean, 'hornfisk', { scale: 1.5, range: 70, lift: 0.3 }), {
-        phase: -i * 0.09,
-      }),
-    );
-  let rest = 1,
-    turn = 0.6,
-    from = { ...middle };
+  const home = ocean.places.get('hvede');
+  const middle = { x: home.x - 42, z: home.z + 30 };
+  const all = Array.from({ length: 5 }, (_, i) =>
+    Object.assign(createCreature(ocean, 'hornfisk', { scale: 1.5, range: 70, lift: 0.3 }), {
+      phase: -i * 0.09,
+    }),
+  );
+  let rest = 1;
+  let turn = 0.6;
+  let from = { ...middle };
 
   const start = spot => {
     from = spot;
@@ -126,8 +126,8 @@ export const createShoal = ({ ocean, sound }) => {
         last = fish.phase;
         fish.shown = fish.phase > 0 && fish.phase < 1;
         if (!fish.shown) return fish.place(dt, time);
-        const along = (fish.phase - 0.5) * 5.4,
-          side = (i - 2) * 0.75;
+        const along = (fish.phase - 0.5) * 5.4;
+        const side = (i - 2) * 0.75;
         fish.x = from.x - Math.sin(turn) * along - Math.cos(turn) * side;
         fish.z = from.z - Math.cos(turn) * along + Math.sin(turn) * side;
         const y = ocean.height(fish.x, fish.z);
@@ -162,10 +162,10 @@ const SCRIPT = [
 
 export const createWhale = ({ ocean, sound }) => {
   const whale = createCreature(ocean, 'pukkelhval', { range: 260, lift: 1.2 });
-  let step = -1,
-    age = 0,
-    rounds = 0,
-    sunk = 1;
+  let step = -1;
+  let age = 0;
+  let rounds = 0;
+  let sunk = 1;
 
   const enter = next => {
     step = next % SCRIPT.length;
@@ -192,11 +192,11 @@ export const createWhale = ({ ocean, sound }) => {
         return whale.place(dt, time);
       }
       age += dt;
-      const [pose, long] = SCRIPT[step],
-        share = Math.min(1, age / long);
+      const [pose, long] = SCRIPT[step];
+      const share = Math.min(1, age / long);
       sunk += ((pose ? 0 : 1) - sunk) * ease(dt, pose ? 0.7 : 0.9);
-      const boat = ocean.at,
-        flee = distance(whale, boat) < 26 ? 1 : 0;
+      const boat = ocean.at;
+      const flee = distance(whale, boat) < 26 ? 1 : 0;
       whale.heading +=
         angleTo(whale.heading, Math.atan2(-(whale.x - boat.x), -(whale.z - boat.z))) *
         flee *
@@ -250,20 +250,20 @@ export const createDrifter = ({ ocean }) => {
 };
 
 export const createGhost = ({ ocean, onSplit }) => {
-  const ship = createCreature(ocean, 'hollandaise', { range: 230, lift: 2.4 }),
-    path = time => ({
-      x: -60 + Math.cos(time * 0.021) * 190,
-      z: -330 + Math.sin(time * 0.021) * 150,
-    });
-  let shown = 0,
-    away = 0,
-    offset = Math.random() * 200;
+  const ship = createCreature(ocean, 'hollandaise', { range: 230, lift: 2.4 });
+  const path = time => ({
+    x: -60 + Math.cos(time * 0.021) * 190,
+    z: -330 + Math.sin(time * 0.021) * 150,
+  });
+  let shown = 0;
+  let away = 0;
+  let offset = Math.random() * 200;
   return {
     all: [ship],
     update(dt, time, night) {
       away = Math.max(0, away - dt);
-      const here = path(time + offset),
-        next = path(time + offset + 2);
+      const here = path(time + offset);
+      const next = path(time + offset + 2);
       ship.x = here.x;
       ship.z = here.z;
       ship.heading = Math.atan2(-(next.x - here.x), -(next.z - here.z));

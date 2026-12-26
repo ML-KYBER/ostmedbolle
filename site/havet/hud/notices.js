@@ -1,17 +1,16 @@
-import { make } from '../../assets/js/core/elements.js';
+import { byId, make } from '../../assets/js/core/elements.js';
 import { symbolUse } from '../game/art.js';
 import { CHEESE } from '../game/lines.js';
-import { byId } from './elements.js';
 
 const NAME_MS = 3600;
 const NOTE_MS = 3000;
 
 export const createNotices = () => {
-  const sign = byId('skilt'),
-    signTitle = byId('skilt-navn'),
-    signSub = byId('skilt-under'),
-    notes = byId('noter'),
-    status = byId('status');
+  const sign = byId('skilt');
+  const signTitle = byId('skilt-navn');
+  const signSub = byId('skilt-under');
+  const notes = byId('noter');
+  const status = byId('status');
   let nameTimer = 0;
 
   const say = text => {

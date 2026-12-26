@@ -42,10 +42,10 @@ export function fillAmbientBuns() {
 }
 
 function toBunSpace(bun, pointX, pointY) {
-  const dx = pointX - bun.x,
-    dy = pointY - bun.y,
-    cos = Math.cos(bun.r),
-    sin = Math.sin(bun.r);
+  const dx = pointX - bun.x;
+  const dy = pointY - bun.y;
+  const cos = Math.cos(bun.r);
+  const sin = Math.sin(bun.r);
   return [(dx * cos + dy * sin) * bun.f, -dx * sin + dy * cos];
 }
 

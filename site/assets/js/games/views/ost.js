@@ -22,6 +22,7 @@ const fitView = () => {
   view.fit = clamp(Math.min(stage.width / 480, (stage.height - stageTop()) / 640), 0.55, 1.6);
   view.base = stage.height - Math.max(130, stage.height * 0.21);
 };
+
 const toScreenX = x => stage.width / 2 + x * view.fit * view.zoom;
 const toScreenY = y => view.base - (y - view.rise) * view.fit * view.zoom;
 
@@ -53,6 +54,7 @@ const riseOf = height => {
   const room = view.base - (stageTop() + (stage.height - stageTop()) * 0.32);
   return Math.max(0, height - room / view.fit);
 };
+
 const zoomOut = height => Math.min(1, (view.base - stageTop() - 50) / ((height + 60) * view.fit));
 
 const update = dt => {

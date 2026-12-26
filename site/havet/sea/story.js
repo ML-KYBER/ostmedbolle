@@ -2,8 +2,8 @@ import { RADIO, STEER } from '../game/lines.js';
 import { isDone, isTold, tell } from '../game/state.js';
 
 export const createStory = ({ radio, hud, used }) => {
-  const now = { time: 0, moved: 0, lit: 0, animal: null },
-    coarse = matchMedia('(pointer: coarse)').matches;
+  const now = { time: 0, moved: 0, lit: 0, animal: null };
+  const coarse = matchMedia('(pointer: coarse)').matches;
 
   const cues = [
     { key: 'radio-foerst', line: RADIO.first, due: () => now.time > 0.8 },

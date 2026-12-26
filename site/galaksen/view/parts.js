@@ -1,7 +1,7 @@
+import { byId } from '../../assets/js/core/elements.js';
+
 const LANDSCAPE_PHONE = '(orientation: landscape) and (max-height: 520px)';
 const PORTRAIT_PHONE = '(max-width: 699px)';
-
-const byId = id => document.getElementById(id);
 
 export const parts = {
   wrap: byId('galakse'),

@@ -4,9 +4,9 @@ import { lifebuoy } from './props.js';
 import { hull, hullTones } from './ship.js';
 import { write } from './letters.js';
 
-const RED = '#d14e32',
-  PURPLE = '#4a3d60',
-  SHIP = { length: 11.6, beam: 3.8, depth: 5.2, sheer: 0.25, rake: 0.9 };
+const RED = '#d14e32';
+const PURPLE = '#4a3d60';
+const SHIP = { length: 11.6, beam: 3.8, depth: 5.2, sheer: 0.25, rake: 0.9 };
 
 const funnelTone = (x, y) => {
   if (y < 0.5) return '#ff632c';
@@ -66,8 +66,8 @@ export const steamer = model => {
 };
 
 export const shipWindows = (model, lit) => {
-  const tone = lit ? '#ffe08a' : '#cfeafa',
-    options = lit ? { lamp: true, line: 0 } : { line: 0 };
+  const tone = lit ? '#ffe08a' : '#cfeafa';
+  const options = lit ? { lamp: true, line: 0 } : { line: 0 };
   for (let i = 0; i < 5; i++)
     model.add(rod(0.28, 0.28, 0.14, 8).rotateX(Math.PI / 2), tone, {
       at: [-10.2 + i * 0.96, 5.2, -4.96 + (lit ? 0.03 : 0)],

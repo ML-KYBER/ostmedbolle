@@ -106,8 +106,8 @@ export const sign = (
   { turn = 0, size = 26, pole = 60, fill = '#fff9ee' } = {},
 ) => {
   ctx.font = `400 ${size}px 'Caveat Brush', sans-serif`;
-  const w = ctx.measureText(text).width + size * 1.2,
-    h = size * 1.6;
+  const w = ctx.measureText(text).width + size * 1.2;
+  const h = size * 1.6;
   at(ctx, x, y, { turn }, () => {
     if (pole) paint(ctx, `M0 0V${-pole - 4}`, null, 7);
     if (pole) paint(ctx, `M0 0V${-pole - 4}`, null, 2.6, '#d9a066');
@@ -134,8 +134,8 @@ export const sun = (ctx, x, y, size, time, { grin, night }) =>
     ctx.strokeStyle = night ? '#ff632c' : INK;
     ctx.beginPath();
     for (let i = 0; i < 10; i++) {
-      const turn = (i / 10) * TAU,
-        far = 64 + (i % 2) * 8 + grin * 8;
+      const turn = (i / 10) * TAU;
+      const far = 64 + (i % 2) * 8 + grin * 8;
       ctx.moveTo(Math.cos(turn) * 50, Math.sin(turn) * 50);
       ctx.lineTo(Math.cos(turn) * far, Math.sin(turn) * far);
     }
@@ -148,8 +148,8 @@ export const sun = (ctx, x, y, size, time, { grin, night }) =>
     dot(ctx, -12 + look * 0.4, -9, 1.3, 1.6, '#fff');
     dot(ctx, 14 + look * 0.4, -9, 1.3, 1.6, '#fff');
     paint(ctx, 'M-21-16L-8-14M21-16L8-14', null, 3);
-    const wide = 12 + grin * 8,
-      deep = 5 + grin * 13;
+    const wide = 12 + grin * 8;
+    const deep = 5 + grin * 13;
     ctx.beginPath();
     ctx.moveTo(-wide, 5);
     ctx.quadraticCurveTo(0, 5 + deep * 2, wide, 5);

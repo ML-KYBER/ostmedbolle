@@ -21,16 +21,16 @@ const signImage = text => {
 };
 
 export const createSignBuoys = ({ ocean, stops, words }) => {
-  const { at } = ocean,
-    buoys = stops.map(({ x, z }, i) => {
-      const buoy = buildAfloat('boeje-roed'),
-        sign = card(signImage(words[i]), 1.9, 1.19);
-      sign.position.y = 2.3;
-      buoy.group.add(sign);
-      buoy.group.position.set(x, 0, z);
-      ocean.scene.add(buoy.group);
-      return { group: buoy.group, sign, x, z };
-    });
+  const { at } = ocean;
+  const buoys = stops.map(({ x, z }, i) => {
+    const buoy = buildAfloat('boeje-roed');
+    const sign = card(signImage(words[i]), 1.9, 1.19);
+    sign.position.y = 2.3;
+    buoy.group.add(sign);
+    buoy.group.position.set(x, 0, z);
+    ocean.scene.add(buoy.group);
+    return { group: buoy.group, sign, x, z };
+  });
 
   return {
     update(time) {

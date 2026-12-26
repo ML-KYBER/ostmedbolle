@@ -14,9 +14,9 @@ import {
 import { above, byHeight } from '../shared/tones.js';
 import { TAU, alive, facet, halo, pairs, shineWhen, spar, spike, within } from './shapes.js';
 
-const BASE = '#38314a',
-  SIDE = '#4c4363',
-  EDGE = '#756b93';
+const BASE = '#38314a';
+const SIDE = '#4c4363';
+const EDGE = '#756b93';
 const TEETH = [
   [-0.16, 10.6, 2.6, 5.2, 0.5],
   [0.22, 11.2, 1.9, 3.4, 0.8],
@@ -36,8 +36,8 @@ const paint = (x, y, z, nx, ny) => {
 
 const teeth = model => {
   TEETH.forEach(([angle, far, radius, height, lean], i) => {
-    const x = Math.cos(angle) * far,
-      z = Math.sin(angle) * far;
+    const x = Math.cos(angle) * far;
+    const z = Math.sin(angle) * far;
     model.add(
       spike(radius, height + 1.4, {
         sides: 6,
@@ -117,13 +117,13 @@ const bell = () => {
   }
   model.add(rod(0.5, 0.56, 0.16, 8), '#4a3d60', { at: [0, 2.95, 0], line: 1.6 });
   model.add(rod(0.16, 0.2, 0.36, 6), '#ffe08a', { at: [0, 3.2, 0], line: 1.6, lamp: true });
-  const buoy = model.build(),
-    clapper = createModel()
-      .add(lathe(pairs([0.42, -0.72, 0.36, -0.6, 0.24, -0.2, 0.12, 0, 0, 0]), 11), '#ffb43f', {
-        line: 1.8,
-      })
-      .add(ball(0.12, 6, 5), INK, { at: [0, -0.78, 0], line: 0 })
-      .build();
+  const buoy = model.build();
+  const clapper = createModel()
+    .add(lathe(pairs([0.42, -0.72, 0.36, -0.6, 0.24, -0.2, 0.12, 0, 0, 0]), 11), '#ffb43f', {
+      line: 1.8,
+    })
+    .add(ball(0.12, 6, 5), INK, { at: [0, -0.78, 0], line: 0 })
+    .build();
   clapper.position.y = 2.75;
   const group = new THREE.Group();
   group.add(buoy, clapper);
@@ -151,18 +151,18 @@ const cloud = () => {
     [8, -1.6, 2.4, 4.4],
   ])
     puff(model, x, y, z, size);
-  const group = model.build(),
-    body = group.children[1];
+  const group = model.build();
+  const body = group.children[1];
   body.material = materials.lit.clone();
   return { group, colour: body.material.color };
 };
 
 const bolt = flip => {
-  const model = createModel(),
-    shape = pairs([
-      0.6, 0, 3, 0, 1.3, -7.6, 3.4, -7.2, 0.6, -15.2, 2.3, -14.9, -1.7, -26, 0, -16.8, -1.7, -17.2,
-      0.3, -9.4, -1.6, -9.8,
-    ]);
+  const model = createModel();
+  const shape = pairs([
+    0.6, 0, 3, 0, 1.3, -7.6, 3.4, -7.2, 0.6, -15.2, 2.3, -14.9, -1.7, -26, 0, -16.8, -1.7, -17.2,
+    0.3, -9.4, -1.6, -9.8,
+  ]);
   model.add(slab(shapeFrom(shape.map(([x, y]) => [x * flip, y])), 0.4), '#ffe27f', {
     line: 3,
     lamp: true,
@@ -173,8 +173,8 @@ const bolt = flip => {
 const rain = () => {
   const model = createModel();
   for (let i = 0; i < 46; i++) {
-    const x = -13 + ((i * 7.7) % 26),
-      z = -4 + ((i * 3.1) % 9);
+    const x = -13 + ((i * 7.7) % 26);
+    const z = -4 + ((i * 3.1) % 9);
     model.add(new THREE.PlaneGeometry(0.09, 1.7), '#cfe3f5', {
       at: [x, 0, z],
       turn: [0, 0, -0.16],
@@ -185,8 +185,8 @@ const rain = () => {
 };
 
 export const buildStorm = () => {
-  const model = createModel(),
-    group = new THREE.Group();
+  const model = createModel();
+  const group = new THREE.Group();
   teeth(model);
   flotsam(model);
   group.add(model.build());
@@ -196,13 +196,13 @@ export const buildStorm = () => {
   buoy.group.add(lamp);
   group.add(buoy.group);
 
-  const sky = new THREE.Group(),
-    mass = cloud(),
-    bolts = [bolt(1), bolt(-1)],
-    flashes = [halo(26, [-7, -12, 2], 0.5, '#fff0a8'), halo(26, [7, -12, 2], 0.5, '#fff0a8')],
-    drops = rain(),
-    storm = new THREE.Color('#5a5478'),
-    white = new THREE.Color('#ffffff');
+  const sky = new THREE.Group();
+  const mass = cloud();
+  const bolts = [bolt(1), bolt(-1)];
+  const flashes = [halo(26, [-7, -12, 2], 0.5, '#fff0a8'), halo(26, [7, -12, 2], 0.5, '#fff0a8')];
+  const drops = rain();
+  const storm = new THREE.Color('#5a5478');
+  const white = new THREE.Color('#ffffff');
   const pour = alive(drops, (spot, t) => {
     const fall = (t * 19 + spot[2] * 40) % 25;
     spot[0] -= 0.16 * fall;
@@ -228,8 +228,8 @@ export const buildStorm = () => {
     dock: { x: 0, z: 14 },
     height: 9.4,
     update(t, dt, live) {
-      const calm = Math.min(1, Math.max(0, live?.calm || 0)),
-        size = 1 - 0.52 * calm;
+      const calm = Math.min(1, Math.max(0, live?.calm || 0));
+      const size = 1 - 0.52 * calm;
       mass.group.scale.set(
         size * (1 + 0.012 * Math.sin(t * 1.3)),
         size * (1 + 0.03 * Math.sin(t * 1.7)),

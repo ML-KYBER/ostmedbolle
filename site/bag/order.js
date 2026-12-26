@@ -1,7 +1,8 @@
 import { make } from '../assets/js/core/elements.js';
 import { copenhagenDay } from '../assets/js/core/day.js';
 import { hashOf } from '../assets/js/core/random.js';
-import { closestPlaces, formatScore } from './bake/compare.js';
+import { oneDecimal } from '../assets/js/core/text.js';
+import { closestPlaces } from './bake/compare.js';
 import { createMapLink, createScoreList } from './score-list.js';
 
 const ORIGIN = { bolle: 0, smor: 0, ost: 0 };
@@ -46,7 +47,7 @@ export const renderOrderResult = (node, order, scores) => {
     make(
       'p',
       'bestilling-resultat',
-      `${closeLine(distance)} Din bolle er ${formatScore(distance)} fra bestillingen.`,
+      `${closeLine(distance)} Din bolle er ${oneDecimal(distance)} fra bestillingen.`,
     ),
     createMapLink(order),
   );

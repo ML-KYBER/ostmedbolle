@@ -2,10 +2,10 @@ import { storage } from './storage.js';
 import { randomBetween } from './random.js';
 
 export const sound = (() => {
-  let audioCtx = null,
-    masterGain = null,
-    noiseBuffer = null,
-    enabled = storage.get('bmo-lyd') !== '0';
+  let audioCtx = null;
+  let masterGain = null;
+  let noiseBuffer = null;
+  let enabled = storage.get('bmo-lyd') !== '0';
   const createContext = () => {
     if (audioCtx) return;
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -41,9 +41,9 @@ export const sound = (() => {
   const canPlay = () => audioCtx && enabled;
   const instrumentsFor = getOutput => ({
     tone(type, startFreq, endFreq, duration, volume, delay = 0) {
-      const t = audioCtx.currentTime + delay,
-        osc = audioCtx.createOscillator(),
-        gain = audioCtx.createGain();
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(startFreq, t);
       osc.frequency.exponentialRampToValueAtTime(endFreq, t + duration);
@@ -56,10 +56,10 @@ export const sound = (() => {
       osc.stop(t + duration + 0.02);
     },
     hiss(duration, freq, quality, volume, delay = 0, type = 'bandpass') {
-      const t = audioCtx.currentTime + delay,
-        source = audioCtx.createBufferSource(),
-        filter = audioCtx.createBiquadFilter(),
-        gain = audioCtx.createGain();
+      const t = audioCtx.currentTime + delay;
+      const source = audioCtx.createBufferSource();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
       source.buffer = noiseBuffer;
       filter.type = type;
       filter.frequency.value = freq;
@@ -132,25 +132,25 @@ export const sound = (() => {
     },
     disco() {
       if (!canPlay()) return null;
-      const bus = audioCtx.createGain(),
-        lead = 0.06,
-        beatLength = 0.5;
-      const roots = [110, 87.31, 130.81, 98, 110],
-        chords = [
-          [440, 523.25, 659.25],
-          [349.23, 440, 523.25],
-          [392, 523.25, 659.25],
-          [392, 493.88, 587.33],
-          [440, 523.25, 659.25],
-        ];
+      const bus = audioCtx.createGain();
+      const lead = 0.06;
+      const beatLength = 0.5;
+      const roots = [110, 87.31, 130.81, 98, 110];
+      const chords = [
+        [440, 523.25, 659.25],
+        [349.23, 440, 523.25],
+        [392, 523.25, 659.25],
+        [392, 493.88, 587.33],
+        [440, 523.25, 659.25],
+      ];
       const band = instrumentsFor(() => bus);
       bus.connect(masterGain);
       band.hiss(1.4, 7000, 0.5, 0.16, lead, 'highpass');
       band.tone('sawtooth', 220, 880, 0.5, 0.035, lead);
       for (let beat = 0; beat < 19; beat++) {
-        const t = lead + beat * beatLength,
-          bar = beat >> 2,
-          rootFreq = roots[bar];
+        const t = lead + beat * beatLength;
+        const bar = beat >> 2;
+        const rootFreq = roots[bar];
         band.tone('sine', 180, 45, 0.3, 0.55, t);
         band.hiss(0.02, 2500, 0.8, 0.12, t, 'bandpass');
         band.hiss(0.09, 9000, 0.7, 0.11, t + beatLength / 2, 'highpass');
@@ -183,9 +183,9 @@ export const sound = (() => {
     },
     breathe() {
       if (!canPlay()) return () => {};
-      const output = audioCtx.createGain(),
-        hum = audioCtx.createOscillator(),
-        humGain = audioCtx.createGain();
+      const output = audioCtx.createGain();
+      const hum = audioCtx.createOscillator();
+      const humGain = audioCtx.createGain();
       output.gain.setValueAtTime(0.0001, audioCtx.currentTime);
       output.gain.setTargetAtTime(1, audioCtx.currentTime, 0.8);
       output.connect(masterGain);
@@ -195,14 +195,14 @@ export const sound = (() => {
       hum.connect(humGain);
       humGain.connect(output);
       hum.start();
-      let alive = true,
-        nextAt = audioCtx.currentTime + 0.5,
-        timer = 0;
+      let alive = true;
+      let nextAt = audioCtx.currentTime + 0.5;
+      let timer = 0;
       const cycle = () => {
         if (!alive) return;
-        const source = audioCtx.createBufferSource(),
-          filter = audioCtx.createBiquadFilter(),
-          envelope = audioCtx.createGain();
+        const source = audioCtx.createBufferSource();
+        const filter = audioCtx.createBiquadFilter();
+        const envelope = audioCtx.createGain();
         source.buffer = noiseBuffer;
         source.loop = true;
         filter.type = 'bandpass';
@@ -297,9 +297,9 @@ export const sound = (() => {
     },
     charge() {
       if (!canPlay()) return () => {};
-      const t = audioCtx.currentTime,
-        osc = audioCtx.createOscillator(),
-        gain = audioCtx.createGain();
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(180, t);
       osc.frequency.exponentialRampToValueAtTime(950, t + 1.5);

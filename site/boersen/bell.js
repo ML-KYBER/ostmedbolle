@@ -1,4 +1,5 @@
 import { storage } from '../assets/js/core/storage.js';
+import { byId } from '../assets/js/core/elements.js';
 
 const STORAGE_KEY = 'bmo-boersen-lyd';
 const PARTIALS = [
@@ -21,8 +22,8 @@ const strike = (when, volume) => {
   master.gain.setValueAtTime(volume, when);
   master.connect(context.destination);
   for (const [ratio, level, decay] of PARTIALS) {
-    const oscillator = context.createOscillator(),
-      gain = context.createGain();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
     oscillator.type = 'sine';
     oscillator.frequency.value = BASE_HZ * ratio;
     gain.gain.setValueAtTime(0.0001, when);
@@ -46,7 +47,7 @@ const ringBell = () => {
 };
 
 const announce = text => {
-  const note = document.getElementById('klokke-besked');
+  const note = byId('klokke-besked');
   if (!note) return;
   note.textContent = '';
   requestAnimationFrame(() => {

@@ -1,5 +1,5 @@
+import { smooth } from '../../assets/js/core/easing.js';
 import { createTrail } from './cut-trail.js';
-import { smooth } from './motion.js';
 import { createBreadKnife } from './prop-bread-knife.js';
 
 const SCALE = 0.85;

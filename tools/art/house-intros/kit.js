@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import * as H from '../sea/hand.js';
 import { STREET_SPRITE } from '../paths.js';
+
 const { C, INK, CREAM, CHEESE, seeded, drawn, box, shape, soft, line, rect, faint, tint } = H;
 
 const TOWN = fs.readFileSync(STREET_SPRITE, 'utf8');
@@ -12,9 +13,11 @@ const town = id => {
   if (!found) throw new Error(`gade.svg has no ${id}`);
   return { view: found[1], art: found[2] };
 };
+
 const fromTown = (name, id, view = town(id).view) => [name, view, () => town(id).art];
 
 const bun = (mood, seed = 41) => H.facelessBun(seeded(seed), 50, 86, 88, mood);
+
 const cheese = () => {
   const r = seeded(17);
   return (
@@ -40,6 +43,7 @@ const cheese = () => {
     H.hole(76, 70, 3.6)
   );
 };
+
 const butter = () => {
   const r = seeded(23);
   return (
@@ -49,6 +53,7 @@ const butter = () => {
     shape(box(12, 70, 88, 78, r, 16, 1), CREAM, 3.2)
   );
 };
+
 const cup = (steam = CREAM) => {
   const r = seeded(29);
   return (
@@ -75,6 +80,7 @@ const cup = (steam = CREAM) => {
     faint('M38,28Q34,22 38,16M52,28Q48,22 52,16', 3.2, 0.9, steam)
   );
 };
+
 const star = (color = CHEESE) =>
   shape(H.curve(H.star(50, 50, 44, 17, 4)), color, 5) +
   tint(H.curve(H.star(47, 45, 24, 9, 4)), '#FFFFFF', 0.35);

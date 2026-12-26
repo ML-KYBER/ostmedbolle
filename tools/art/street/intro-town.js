@@ -57,24 +57,24 @@ export const podiumParticle = () => {
 };
 
 export const bydelMotif = () => {
-  const r = seeded(701),
-    flag = (x, top, color) =>
-      inked(`M${x},${top + 52}L${x},${top}`, 3.4, WOOD) +
-      shape(
-        drawn(
-          [
-            [x + 1, top + 2],
-            [x + 46, top + 18],
-            [x + 1, top + 34],
-          ],
-          r,
-          12,
-          1,
-        ),
-        color,
-        3.4,
-      ) +
-      ring(x, top - 3, 4.5, CHEESE, 2.4);
+  const r = seeded(701);
+  const flag = (x, top, color) =>
+    inked(`M${x},${top + 52}L${x},${top}`, 3.4, WOOD) +
+    shape(
+      drawn(
+        [
+          [x + 1, top + 2],
+          [x + 46, top + 18],
+          [x + 1, top + 34],
+        ],
+        r,
+        12,
+        1,
+      ),
+      color,
+      3.4,
+    ) +
+    ring(x, top - 3, 4.5, CHEESE, 2.4);
   return (
     flag(40, 74, SKY) +
     flag(168, 96, PINK) +

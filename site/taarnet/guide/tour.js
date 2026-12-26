@@ -1,10 +1,9 @@
+import { byId } from '../../assets/js/core/elements.js';
 import { tourStops } from './tour-stops.js';
 
 const WAIT_MS = 5000;
 const GIVE_UP_MS = 25000;
 const NEAR_SLOTS = 0.05;
-
-const byId = id => document.getElementById(id);
 
 export const createTour = ({ walker, niches, layout, still, onStart }) => {
   const button = byId('rundtur');

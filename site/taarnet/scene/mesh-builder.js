@@ -1,12 +1,15 @@
 import * as THREE from '../../assets/three/three.module.min.js';
 
 const subtract = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+
 const cross = (a, b) => [
   a[1] * b[2] - a[2] * b[1],
   a[2] * b[0] - a[0] * b[2],
   a[0] * b[1] - a[1] * b[0],
 ];
+
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
 const unit = v => {
   const length = Math.hypot(v[0], v[1], v[2]) || 1;
   return [v[0] / length, v[1] / length, v[2] / length];

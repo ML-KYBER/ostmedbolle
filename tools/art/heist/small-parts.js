@@ -24,6 +24,7 @@ export const wheel = () =>
   dot(20, 20, 3.2, CHEESE);
 
 export const lamp = () => shape('M5,16L35,16L35,22L5,22Z', SLATE, 2.6) + lampBody(20, 10);
+
 const rings = (cx, cy, list, color) =>
   list
     .map(
@@ -31,6 +32,7 @@ const rings = (cx, cy, list, color) =>
         `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${color}" opacity="${o}"/>`,
     )
     .join('');
+
 export const blink = () =>
   rings(
     60,
@@ -44,6 +46,7 @@ export const blink = () =>
     ],
     LAMP,
   );
+
 export const headlight = () =>
   Array.from({ length: 12 }, (_, i) => [200 - i * 14, 43 - i * 2.9, 0.055])
     .map(([x, h, o]) =>

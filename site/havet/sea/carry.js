@@ -8,10 +8,10 @@ const OUT = 6.1;
 const LIFT = 0.5;
 
 export const createCarry = voyage => {
-  const { ocean } = voyage,
-    { at, motion } = ocean;
-  let beast = null,
-    age = 0;
+  const { ocean } = voyage;
+  const { at, motion } = ocean;
+  let beast = null;
+  let age = 0;
   return {
     get holding() {
       return beast !== null;
@@ -27,11 +27,11 @@ export const createCarry = voyage => {
       age += dt;
       motion.setLimit(1 + (FAST - 1) * Math.min(1, age / 1.4));
       ocean.lift = LIFT * Math.min(1, age / 1.1);
-      const fx = -Math.sin(at.heading),
-        fz = -Math.cos(at.heading);
+      const fx = -Math.sin(at.heading);
+      const fz = -Math.cos(at.heading);
       HOLD.forEach(({ side, along }, i) => {
-        const arm = beast.arms[i],
-          beat = Math.sin(time * 2.4 + i * 1.7);
+        const arm = beast.arms[i];
+        const beat = Math.sin(time * 2.4 + i * 1.7);
         beast.raise(arm, {
           x: at.x + fx * (along + beat * 0.25) - fz * side * OUT,
           z: at.z + fz * (along + beat * 0.25) + fx * side * OUT,

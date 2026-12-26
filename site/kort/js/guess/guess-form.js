@@ -44,18 +44,18 @@ const createOption = (place, i, isActive, onPick) => {
 };
 
 export const createGuessForm = ({ suggestionsFor, isPressing, onPick }) => {
-  const element = createElement('form', 'gaet-form'),
-    row = createElement('div', 'gaet-input-raekke'),
-    input = createInput(),
-    list = createList(),
-    none = createElement('p', 'gaet-ingen', 'Ingen bolle med det navn'),
-    submit = createButton('ig gaet-send', 'Gæt');
+  const element = createElement('form', 'gaet-form');
+  const row = createElement('div', 'gaet-input-raekke');
+  const input = createInput();
+  const list = createList();
+  const none = createElement('p', 'gaet-ingen', 'Ingen bolle med det navn');
+  const submit = createButton('ig gaet-send', 'Gæt');
   submit.type = 'submit';
   submit.disabled = true;
   none.hidden = true;
-  let matches = [],
-    active = -1,
-    enterPressed = false;
+  let matches = [];
+  let active = -1;
+  let enterPressed = false;
 
   const paint = () => {
     list.replaceChildren(

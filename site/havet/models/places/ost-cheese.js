@@ -8,10 +8,12 @@ const LEFT = -21;
 const RIGHT = 20;
 const topAt = x => 4.6 + ((x - LEFT) / (RIGHT - LEFT)) * 13.2;
 const thin = x => 0.42 + 0.58 * Math.min(1, Math.max(0, (x - LEFT) / (RIGHT - LEFT)));
+
 const taper = shape =>
   bend(shape, spot => {
     spot[2] *= thin(spot[0]);
   });
+
 export const reach = angle =>
   (1 / Math.hypot(Math.cos(angle), Math.sin(angle) / 0.66)) *
   (1 + 0.035 * Math.sin(angle * 5) + 0.02 * Math.sin(angle * 9));
@@ -80,8 +82,8 @@ const drips = steps => {
     [LEFT - 0.35, topAt(LEFT) - 0.6],
   ];
   for (let i = 0; i <= steps; i++) {
-    const x = LEFT - 0.35 + ((RIGHT - LEFT + 0.35) * i) / steps,
-      fall = 0.55 + 2.5 * fingers(x * 0.16, 5, 1.3) * (0.65 + 0.35 * Math.sin(x * 0.9));
+    const x = LEFT - 0.35 + ((RIGHT - LEFT + 0.35) * i) / steps;
+    const fall = 0.55 + 2.5 * fingers(x * 0.16, 5, 1.3) * (0.65 + 0.35 * Math.sin(x * 0.9));
     points.push([x, topAt(x) - fall - (i ? 0 : 0.8)]);
   }
   return shapeFrom(points);

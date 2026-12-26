@@ -221,9 +221,9 @@ const draw = (kit, r, top) => {
     );
 
   const kringle = (() => {
-    const cx = -26,
-      cy = top + 99,
-      d = `M${cx - 14},${num(cy + 22)}C${cx - 5},${num(cy + 3)} ${cx + 31},${num(cy + 10)} ${cx + 27},${num(cy - 10)}C${cx + 24},${num(cy - 28)} ${cx + 3},${num(cy - 25)} ${cx},${num(cy - 8)}C${cx - 3},${num(cy - 25)} ${cx - 24},${num(cy - 28)} ${cx - 27},${num(cy - 10)}C${cx - 31},${num(cy + 10)} ${cx + 5},${num(cy + 3)} ${cx + 14},${num(cy + 22)}`;
+    const cx = -26;
+    const cy = top + 99;
+    const d = `M${cx - 14},${num(cy + 22)}C${cx - 5},${num(cy + 3)} ${cx + 31},${num(cy + 10)} ${cx + 27},${num(cy - 10)}C${cx + 24},${num(cy - 28)} ${cx + 3},${num(cy - 25)} ${cx},${num(cy - 8)}C${cx - 3},${num(cy - 25)} ${cx - 24},${num(cy - 28)} ${cx - 27},${num(cy - 10)}C${cx - 31},${num(cy + 10)} ${cx + 5},${num(cy + 3)} ${cx + 14},${num(cy + 22)}`;
     return piece(
       'kringle',
       line(
@@ -275,11 +275,11 @@ const draw = (kit, r, top) => {
     '</g>';
 
   const bike = (() => {
-    const frame = `M14,${num(ground - 17)}L2,${num(ground - 50)}L-5,${num(ground - 19)}ZM-5,${num(ground - 19)}L-22,${num(ground - 27)}M1,${num(ground - 44)}L-19,${num(ground - 38)}M-19,${num(ground - 34)}L-15,${num(ground - 68)}M-24,${num(ground - 67)}L-8,${num(ground - 70)}`,
-      loaf = (x1, y1, x2, y2) => {
-        const d = `M${x1},${num(y1)}L${x2},${num(y2)}`;
-        return line(d, 10) + line(d, 5.6, CRUST);
-      };
+    const frame = `M14,${num(ground - 17)}L2,${num(ground - 50)}L-5,${num(ground - 19)}ZM-5,${num(ground - 19)}L-22,${num(ground - 27)}M1,${num(ground - 44)}L-19,${num(ground - 38)}M-19,${num(ground - 34)}L-15,${num(ground - 68)}M-24,${num(ground - 67)}L-8,${num(ground - 70)}`;
+    const loaf = (x1, y1, x2, y2) => {
+      const d = `M${x1},${num(y1)}L${x2},${num(y2)}`;
+      return line(d, 10) + line(d, 5.6, CRUST);
+    };
     return (
       ring(-43, ground - 13, 12.5, CREAM, 3.4) +
       dot(-43, ground - 13, 3, INK) +

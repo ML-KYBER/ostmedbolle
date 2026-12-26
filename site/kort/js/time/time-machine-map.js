@@ -1,4 +1,5 @@
 import { median } from '../../../assets/js/core/numbers.js';
+import { easeOut } from '../../../assets/js/core/easing.js';
 import { map } from '../map/map.js';
 import { steder, punkter } from '../places/place-data.js';
 import { EMPTY_COLLECTION } from '../map/style.js';
@@ -22,8 +23,8 @@ const LAST_MONTH = Math.max(lastVisitMonth, today.getFullYear() * 12 + today.get
 export const MONTH_COUNT = LAST_MONTH - FIRST_MONTH + 1;
 
 export const monthLabel = step => {
-  const number = FIRST_MONTH + step,
-    month = String((number % 12) + 1).padStart(2, '0');
+  const number = FIRST_MONTH + step;
+  const month = String((number % 12) + 1).padStart(2, '0');
   return `${monthName(`0000-${month}`, true)} ${Math.floor(number / 12)}`;
 };
 
@@ -44,10 +45,10 @@ const placesBy = step => {
 };
 
 const statsFor = step => {
-  const month = FIRST_MONTH + step,
-    indices = placesBy(step),
-    prices = indices.map(i => latestUntil(i, month, 'pris')).filter(v => v != null),
-    scores = indices.map(i => latestUntil(i, month, 'bmo')).filter(v => v != null);
+  const month = FIRST_MONTH + step;
+  const indices = placesBy(step);
+  const prices = indices.map(i => latestUntil(i, month, 'pris')).filter(v => v != null);
+  const scores = indices.map(i => latestUntil(i, month, 'bmo')).filter(v => v != null);
   return {
     count: indices.length,
     price: prices.length ? median(prices) : null,
@@ -57,10 +58,10 @@ const statsFor = step => {
 
 export const allStats = () => Array.from({ length: MONTH_COUNT }, (_, step) => statsFor(step));
 
-let savedData = null,
-  active = false,
-  rings = [],
-  ringFrame = 0;
+let savedData = null;
+let active = false;
+let rings = [];
+let ringFrame = 0;
 
 const featuresFor = indices => {
   const wanted = new Set(indices);
@@ -77,12 +78,12 @@ const drawRings = now => {
   source.setData({
     type: 'FeatureCollection',
     features: rings.map(ring => {
-      const t = (now - ring.start) / POP_MS,
-        ease = 1 - (1 - t) ** 3;
+      const t = (now - ring.start) / POP_MS;
+      const grown = easeOut(t);
       return {
         type: 'Feature',
         geometry: { type: 'Point', coordinates: ring.coordinates },
-        properties: { r: 6 + ease * 34, o: 0.95 * (1 - t) },
+        properties: { r: 6 + grown * 34, o: 0.95 * (1 - t) },
       };
     }),
   });

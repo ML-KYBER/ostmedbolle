@@ -22,8 +22,8 @@ const placesWithDoor = () => steder.filter(({ slug }) => doorOf(slug));
 const nearestDoor = point => {
   let nearest = null;
   for (const { slug } of placesWithDoor()) {
-    const door = doorOf(slug),
-      distance = distanceInMeters(point, door);
+    const door = doorOf(slug);
+    const distance = distanceInMeters(point, door);
     if (!nearest || distance < nearest.distance) nearest = { ...door, distance };
   }
   return nearest;
@@ -47,9 +47,9 @@ export const goToCity = (bar, city) => moveAbove(bar, nearestDoor(city));
 export const zoomIn = bar => moveAbove(bar, isFarAway() ? nearestDoor(mapCentre()) : mapCentre());
 
 export const comeClose = bar => {
-  const nearest = nearestDoor(mapCentre()),
-    bounds = map.getBounds(),
-    isNear = nearest.distance < NEARBY;
+  const nearest = nearestDoor(mapCentre());
+  const bounds = map.getBounds();
+  const isNear = nearest.distance < NEARBY;
   if (isNear && map.getZoom() >= OVERVIEW) return;
   if (isNear || placesWithDoor().some(({ lon, lat }) => bounds.contains([lon, lat])))
     moveAbove(bar, nearest);

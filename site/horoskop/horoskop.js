@@ -3,6 +3,7 @@ import { setupConsent } from '../assets/js/privacy/consent.js';
 import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
 import { copenhagenDay } from '../assets/js/core/day.js';
 import { storage } from '../assets/js/core/storage.js';
+import { byId } from '../assets/js/core/elements.js';
 import { renderCard } from './horoskop-card.js';
 import { SIGNS, TYPE_TO_SIGN } from './horoskop-data.js';
 import { horoscope, signById } from './horoskop-logic.js';
@@ -16,7 +17,6 @@ setupSiteMenu();
 const SIGN_KEY = 'bmo-horoskop-tegn';
 const QUIZ_KEY = 'bmo-bolletype';
 
-const byId = id => document.getElementById(id);
 const card = byId('horo');
 const message = byId('besked');
 

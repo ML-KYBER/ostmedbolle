@@ -9,8 +9,8 @@ import { skyline, townLights } from './skyline.js';
 const DECK = 2;
 
 const quay = (model, from, to, posts) => {
-  const count = Math.round((to - from) / 1.48),
-    step = (to - from) / count;
+  const count = Math.round((to - from) / 1.48);
+  const step = (to - from) / count;
   for (let i = 0; i < count; i++)
     model.add(box(step * 0.985, 0.3, 7.4), ['#d9a066', '#e0ab72', '#d19a5e'][(i * 2) % 3], {
       at: [from + step * (i + 0.5), DECK - 0.15, 0],
@@ -76,8 +76,8 @@ const cat = (model, at) => {
 };
 
 export const buildHavn = () => {
-  const model = createModel(),
-    group = new THREE.Group();
+  const model = createModel();
+  const group = new THREE.Group();
   quay(model, -23.2, 8.4, [-21.3, -15.9, -10.5, -5.1, 0.3, 5.7, 8.05]);
   quay(model, 14.8, 23.2, [15.3, 18.9, 22.8]);
   skyline(model);
@@ -101,8 +101,8 @@ export const buildHavn = () => {
       });
   group.add(model.build());
 
-  const load = createModel(),
-    hanging = within(load, { at: [0, -3.4, 0] });
+  const load = createModel();
+  const hanging = within(load, { at: [0, -3.4, 0] });
   load.add(spar([0, 0, 0], [0, -2.1, 0], 0.03, 0.03, 4), INK, { line: 0 });
   crate(hanging, { scale: 1.3 }, '#c98f55');
   for (const side of [-1, 1])
@@ -119,10 +119,10 @@ export const buildHavn = () => {
     lamp: true,
   });
   townLights(lights);
-  const awake = lights.build(),
-    shines = [halo(5, [2.6, 8.3, 3.2], 0.65), halo(7, [-8.2, 5.6, -4.4], 0.5)],
-    steam = smoke({ at: [-8.05, 8.9, -6.4], size: 0.6, rise: 4.6, drift: 1.4 }),
-    shop = purchases();
+  const awake = lights.build();
+  const shines = [halo(5, [2.6, 8.3, 3.2], 0.65), halo(7, [-8.2, 5.6, -4.4], 0.5)];
+  const steam = smoke({ at: [-8.05, 8.9, -6.4], size: 0.6, rise: 4.6, drift: 1.4 });
+  const shop = purchases();
   group.add(awake, ...shines, steam.group, shop.group);
 
   return {

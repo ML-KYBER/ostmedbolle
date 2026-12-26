@@ -14,26 +14,26 @@ const BOX = {
 };
 
 export const createShoreMap = places => {
-  const field = new Float32Array(SIZE * SIZE).fill(REACH),
-    stepX = BOX.width / SIZE,
-    stepZ = BOX.depth / SIZE;
+  const field = new Float32Array(SIZE * SIZE).fill(REACH);
+  const stepX = BOX.width / SIZE;
+  const stepZ = BOX.depth / SIZE;
 
   for (const { x, z, turn, shape, reach } of places) {
-    const far = reach + REACH,
-      left = clamp(Math.floor((x - far - BOX.x) / stepX), 0, SIZE - 1),
-      right = clamp(Math.ceil((x + far - BOX.x) / stepX), 0, SIZE - 1),
-      top = clamp(Math.floor((z - far - BOX.z) / stepZ), 0, SIZE - 1),
-      bottom = clamp(Math.ceil((z + far - BOX.z) / stepZ), 0, SIZE - 1),
-      cos = Math.cos(turn),
-      sin = Math.sin(turn);
+    const far = reach + REACH;
+    const left = clamp(Math.floor((x - far - BOX.x) / stepX), 0, SIZE - 1);
+    const right = clamp(Math.ceil((x + far - BOX.x) / stepX), 0, SIZE - 1);
+    const top = clamp(Math.floor((z - far - BOX.z) / stepZ), 0, SIZE - 1);
+    const bottom = clamp(Math.ceil((z + far - BOX.z) / stepZ), 0, SIZE - 1);
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
     for (let row = top; row <= bottom; row++)
       for (let column = left; column <= right; column++) {
-        const dx = BOX.x + (column + 0.5) * stepX - x,
-          dz = BOX.z + (row + 0.5) * stepZ - z,
-          inX = dx * cos - dz * sin,
-          inZ = dx * sin + dz * cos,
-          away = Math.hypot(inX, inZ) - shape(Math.atan2(inZ, inX)),
-          spot = row * SIZE + column;
+        const dx = BOX.x + (column + 0.5) * stepX - x;
+        const dz = BOX.z + (row + 0.5) * stepZ - z;
+        const inX = dx * cos - dz * sin;
+        const inZ = dx * sin + dz * cos;
+        const away = Math.hypot(inX, inZ) - shape(Math.atan2(inZ, inX));
+        const spot = row * SIZE + column;
         if (away < field[spot]) field[spot] = away;
       }
   }
@@ -55,13 +55,13 @@ export const createShoreMap = places => {
   texture.needsUpdate = true;
 
   const at = (x, z) => {
-    const column = clamp((x - BOX.x) / stepX - 0.5, 0, SIZE - 1.001),
-      row = clamp((z - BOX.z) / stepZ - 0.5, 0, SIZE - 1.001),
-      c = Math.floor(column),
-      r = Math.floor(row),
-      fc = column - c,
-      fr = row - r,
-      i = r * SIZE + c;
+    const column = clamp((x - BOX.x) / stepX - 0.5, 0, SIZE - 1.001);
+    const row = clamp((z - BOX.z) / stepZ - 0.5, 0, SIZE - 1.001);
+    const c = Math.floor(column);
+    const r = Math.floor(row);
+    const fc = column - c;
+    const fr = row - r;
+    const i = r * SIZE + c;
     return (
       (field[i] * (1 - fc) + field[i + 1] * fc) * (1 - fr) +
       (field[i + SIZE] * (1 - fc) + field[i + SIZE + 1] * fc) * fr

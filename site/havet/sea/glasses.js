@@ -10,22 +10,22 @@ const HOLD = 1.05;
 const ASIDE = 1.3;
 
 export const createGlasses = ({ ocean, steering, hud, sound, animals, onLogged }) => {
-  const { view, camera } = ocean,
-    spot = new THREE.Vector3(),
-    eye = { x: 0, y: 0, z: 0 };
-  let on = false,
-    held = 0,
-    target = null,
-    extra = null,
-    opened = 0,
-    hands = 0;
+  const { view, camera } = ocean;
+  const spot = new THREE.Vector3();
+  const eye = { x: 0, y: 0, z: 0 };
+  let on = false;
+  let held = 0;
+  let target = null;
+  let extra = null;
+  let opened = 0;
+  let hands = 0;
 
   const known = id => sea().animals.includes(id);
   const waysTo = one => {
-    const dx = one.x - eye.x,
-      dy = one.y + (one.lift ?? 0.4) - eye.y,
-      dz = one.z - eye.z,
-      far = Math.hypot(dx, dz);
+    const dx = one.x - eye.x;
+    const dy = one.y + (one.lift ?? 0.4) - eye.y;
+    const dz = one.z - eye.z;
+    const far = Math.hypot(dx, dz);
     return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, far), far };
   };
   const inSight = one => one.shown !== false && one.away < (one.range ?? 120);
@@ -40,10 +40,10 @@ export const createGlasses = ({ ocean, steering, hud, sound, animals, onLogged }
   const best = () => {
     let found = null;
     for (const one of candidates()) {
-      const ways = waysTo(one),
-        aside = angleTo(view.glass.yaw, ways.yaw),
-        rise = ways.pitch - view.glass.pitch,
-        off = Math.hypot(aside, rise);
+      const ways = waysTo(one);
+      const aside = angleTo(view.glass.yaw, ways.yaw);
+      const rise = ways.pitch - view.glass.pitch;
+      const off = Math.hypot(aside, rise);
       if (off < PULL && (!found || off < found.off)) found = { one, turn: aside, rise, off };
     }
     return found;
@@ -52,8 +52,8 @@ export const createGlasses = ({ ocean, steering, hud, sound, animals, onLogged }
   const beside = () => {
     let found = null;
     for (const one of candidates()) {
-      const ways = waysTo(one),
-        aside = angleTo(view.glass.yaw, ways.yaw);
+      const ways = waysTo(one);
+      const aside = angleTo(view.glass.yaw, ways.yaw);
       if (Math.abs(aside) < ASIDE && (!found || Math.abs(aside) < Math.abs(found.turn)))
         found = { turn: aside, rise: ways.pitch - view.glass.pitch };
     }
@@ -89,8 +89,8 @@ export const createGlasses = ({ ocean, steering, hud, sound, animals, onLogged }
   };
 
   const steer = (dt, input) => {
-    const drag = steering.takeDrag(),
-      span = (camera.fov * Math.PI) / 180 / ocean.stage.size().height;
+    const drag = steering.takeDrag();
+    const span = (camera.fov * Math.PI) / 180 / ocean.stage.size().height;
     view.aimGlass(
       drag.x * span * 1.15 - input.lookX * dt * 0.5,
       drag.y * span * 1.15 + input.lookY * dt * 0.35,
@@ -116,9 +116,9 @@ export const createGlasses = ({ ocean, steering, hud, sound, animals, onLogged }
       target = seen.one;
       held = 0;
     }
-    const steady = seen.off < RADIUS * 0.6 && opened > 0.35,
-      { id } = seen.one,
-      name = FACTS[id]?.name ?? '';
+    const steady = seen.off < RADIUS * 0.6 && opened > 0.35;
+    const { id } = seen.one;
+    const name = FACTS[id]?.name ?? '';
     if (known(id) && !extra) {
       hud.setRing(0, name);
       return;

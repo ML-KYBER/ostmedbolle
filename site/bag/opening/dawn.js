@@ -1,7 +1,7 @@
+import { smooth } from '../../assets/js/core/easing.js';
+
 export const STEP_DAWN = [0, 0.14, 0.3, 0.46, 0.6, 0.72, 0.84];
 export const PLATE_DAWN = 1;
-
-const ease = t => t * t * (3 - 2 * t);
 
 export const createDawn = (apply, still) => {
   let value = 0;
@@ -20,7 +20,7 @@ export const createDawn = (apply, still) => {
     const start = performance.now();
     const tick = now => {
       const part = Math.min(1, (now - start) / ms);
-      value = from + (target - from) * ease(part);
+      value = from + (target - from) * smooth(part);
       apply(value);
       if (part < 1) frame = requestAnimationFrame(tick);
     };

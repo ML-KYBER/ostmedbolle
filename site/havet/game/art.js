@@ -15,8 +15,8 @@ const SHEETS = {
 
 const fetchSheet = address =>
   new Promise((resolve, reject) => {
-    const request = new XMLHttpRequest(),
-      fail = () => reject(new Error(`sheet ${address}`));
+    const request = new XMLHttpRequest();
+    const fail = () => reject(new Error(`sheet ${address}`));
     request.open('GET', address);
     request.responseType = 'document';
     request.overrideMimeType('image/svg+xml');
@@ -44,8 +44,8 @@ export const drawingImage = async (parts, [x, y, width, height], scale = 2) => {
       if (!symbol) throw new Error(`symbol ${sheet}#${id}`);
       const copy = symbol.cloneNode(true);
       for (const query of hide) copy.querySelectorAll(query).forEach(node => node.remove());
-      const [bx, by, bw, bh] = boxOf(symbol),
-        [px, py, pw, ph] = at ?? [bx, by, bw, bh];
+      const [bx, by, bw, bh] = boxOf(symbol);
+      const [px, py, pw, ph] = at ?? [bx, by, bw, bh];
       return `<svg x="${px}" y="${py}" width="${pw}" height="${ph}" viewBox="${bx} ${by} ${bw} ${bh}" overflow="visible">${copy.innerHTML}</svg>`;
     }),
   );

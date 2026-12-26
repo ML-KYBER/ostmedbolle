@@ -18,9 +18,9 @@ export const periodsOf = (visits, minimum = 10) => {
   const periods = [];
   let pooling = false;
   for (const year of [...counts.keys()].sort((a, b) => a - b)) {
-    const n = counts.get(year),
-      small = n < minimum,
-      last = periods[periods.length - 1];
+    const n = counts.get(year);
+    const small = n < minimum;
+    const last = periods[periods.length - 1];
     if (small && pooling) {
       last.years.push(year);
       last.n += n;
@@ -58,12 +58,12 @@ export const hedonicDesign = (
     deflator = null,
   } = {},
 ) => {
-  const rows = usableVisits(visits, trend ? null : periods, withScore),
-    areas = [...new Set(rows.map(v => v.omr))].sort(),
-    base = areas.includes(baseArea) ? baseArea : areas[0],
-    meanScore = withScore ? rows.reduce((s, v) => s + v.bmo, 0) / rows.length : 0,
-    origin = rows.reduce((first, v) => Math.min(first, yearOf(v.dato)), Infinity),
-    columns = [{ kind: 'constant' }];
+  const rows = usableVisits(visits, trend ? null : periods, withScore);
+  const areas = [...new Set(rows.map(v => v.omr))].sort();
+  const base = areas.includes(baseArea) ? baseArea : areas[0];
+  const meanScore = withScore ? rows.reduce((s, v) => s + v.bmo, 0) / rows.length : 0;
+  const origin = rows.reduce((first, v) => Math.min(first, yearOf(v.dato)), Infinity);
+  const columns = [{ kind: 'constant' }];
   if (trend) columns.push({ kind: 'trend' });
   else periods.slice(1).forEach(period => columns.push({ kind: 'period', years: period.years }));
   if (withArea) areas.filter(a => a !== base).forEach(area => columns.push({ kind: 'area', area }));
@@ -113,8 +113,8 @@ function* fitModelSteps(design, { replicates = BOOTSTRAP_REPLICATES, seed = BOOT
 }
 
 const modelSummary = (design, model) => {
-  const countIn = area => design.rows.filter(v => v.omr === area).length,
-    scoreColumn = design.columns.findIndex(c => c.kind === 'score');
+  const countIn = area => design.rows.filter(v => v.omr === area).length;
+  const scoreColumn = design.columns.findIndex(c => c.kind === 'score');
   return {
     n: design.rows.length,
     areas: design.baseArea
@@ -140,9 +140,9 @@ const modelSummary = (design, model) => {
 };
 
 export function* timeDummyIndexSteps(visits, options = {}) {
-  const periods = options.periods ?? periodsOf(visits),
-    design = hedonicDesign(visits, { ...options, periods, trend: false }),
-    model = yield* fitModelSteps(design, options);
+  const periods = options.periods ?? periodsOf(visits);
+  const design = hedonicDesign(visits, { ...options, periods, trend: false });
+  const model = yield* fitModelSteps(design, options);
   if (!model) return null;
   return {
     periods: periods.map((period, t) => ({
@@ -159,8 +159,8 @@ export function* timeDummyIndexSteps(visits, options = {}) {
 export const timeDummyIndex = (visits, options) => drain(timeDummyIndexSteps(visits, options));
 
 export function* trendGrowthSteps(visits, options = {}) {
-  const design = hedonicDesign(visits, { ...options, trend: true }),
-    model = yield* fitModelSteps(design, options);
+  const design = hedonicDesign(visits, { ...options, trend: true });
+  const model = yield* fitModelSteps(design, options);
   return model && { perYear: model.effect(1), ...modelSummary(design, model) };
 }
 

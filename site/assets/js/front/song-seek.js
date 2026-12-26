@@ -14,8 +14,8 @@ const KEY_STEPS = {
 let scrubbing = null;
 
 const createSeek = () => {
-  const bar = document.createElement('div'),
-    labels = document.createElement('div');
+  const bar = document.createElement('div');
+  const labels = document.createElement('div');
   bar.className = 'seek';
   bar.tabIndex = 0;
   bar.setAttribute('role', 'slider');
@@ -45,8 +45,8 @@ const formatTime = seconds =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
 export const showTime = () => {
-  const duration = songAudio.duration || 0,
-    current = Math.min(duration, scrubbing ? scrubbing.t : songAudio.currentTime || 0);
+  const duration = songAudio.duration || 0;
+  const current = Math.min(duration, scrubbing ? scrubbing.t : songAudio.currentTime || 0);
   for (const { bar, labels } of seeks) {
     bar.style.setProperty('--t', duration ? current / duration : 0);
     labels.firstChild.textContent = formatTime(current);

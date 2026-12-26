@@ -14,21 +14,22 @@ const ACTIONS = { Space: 'horn', KeyM: 'chart', KeyK: 'look', KeyB: 'look', Ente
 
 const typing = target =>
   target instanceof Element && target.closest('input, textarea, select, dialog, [role="dialog"]');
+
 const onControl = target => target instanceof Element && target.closest('button, a');
 
 export const createSteering = ({ surface, thumb, onAction }) => {
-  const held = new Set(),
-    drag = { id: null, x: 0, y: 0, dx: 0, dy: 0, moved: 0 };
-  let live = false,
-    looking = false,
-    used = null;
+  const held = new Set();
+  const drag = { id: null, x: 0, y: 0, dx: 0, dy: 0, moved: 0 };
+  let live = false;
+  let looking = false;
+  let used = null;
 
   const showThumb = () => {
     if (!thumb) return;
     thumb.hidden = drag.id === null || looking || drag.moved < DEAD;
     if (thumb.hidden) return;
-    const size = Math.hypot(drag.dx, drag.dy) || 1,
-      share = Math.min(1, size / FULL);
+    const size = Math.hypot(drag.dx, drag.dy) || 1;
+    const share = Math.min(1, size / FULL);
     thumb.style.transform = `translate(${drag.x}px, ${drag.y}px)`;
     thumb.style.setProperty('--x', `${((drag.dx / size) * share * 34).toFixed(1)}px`);
     thumb.style.setProperty('--y', `${((drag.dy / size) * share * 34).toFixed(1)}px`);
@@ -130,8 +131,8 @@ export const createSteering = ({ surface, thumb, onAction }) => {
       return by;
     },
     read(viewHeading) {
-      const left = held.has('left'),
-        right = held.has('right');
+      const left = held.has('left');
+      const right = held.has('right');
       output.wheel = (right ? 1 : 0) - (left ? 1 : 0);
       output.throttle = keyThrottle();
       output.aim = null;

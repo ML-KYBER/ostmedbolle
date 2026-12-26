@@ -1,7 +1,6 @@
+import { byId } from '../../assets/js/core/elements.js';
 import { isCompact } from '../compact.js';
 import { searchNiches } from '../guide/page-text.js';
-
-const byId = id => document.getElementById(id);
 
 export const createSearch = ({ niches, onChoose }) => {
   const topbar = byId('topbar');

@@ -1,3 +1,4 @@
+import { easeOut } from '../../../assets/js/core/easing.js';
 import { map, setCreditsOpen, startCreditsTimer } from '../map/map.js';
 import { closePanel, keyboardUsed, setAddress } from '../core/panel.js';
 import { activePlace, showPlace } from '../places/places.js';
@@ -36,16 +37,16 @@ const button = query('#solside');
 const sourceLink = query('#kilder a[href="kilder.txt"]');
 const usualSources = sourceLink.textContent;
 
-let bar = null,
-  shade = null,
-  followed = null,
-  motion = 0,
-  ticking = 0,
-  hiding = 0,
-  greeting = '',
-  greetingTimer = 0,
-  sunnyCount = 0,
-  doorShown = '';
+let bar = null;
+let shade = null;
+let followed = null;
+let motion = 0;
+let ticking = 0;
+let hiding = 0;
+let greeting = '';
+let greetingTimer = 0;
+let sunnyCount = 0;
+let doorShown = '';
 
 const updateAnswer = () => {
   if (!sunClock.on) return;
@@ -71,11 +72,11 @@ const updateAnswer = () => {
 };
 
 const refresh = () => {
-  const time = shownTime(),
-    { apparent, azimuth } = sunAt(time),
-    sunny = sunnySlugs(time),
-    slug = (activePlace() ?? followed)?.slug ?? null,
-    door = `${slug} ${sunny.has(slug)}`;
+  const time = shownTime();
+  const { apparent, azimuth } = sunAt(time);
+  const sunny = sunnySlugs(time);
+  const slug = (activePlace() ?? followed)?.slug ?? null;
+  const door = `${slug} ${sunny.has(slug)}`;
   shade.setSun({ altitude: apparent, azimuth });
   sunnyCount = markSunny(sunny) + lightUnvisited(sunny);
   bar.setTime(sunClock.minutes);
@@ -87,10 +88,10 @@ const refresh = () => {
 };
 
 const isDaylight = () => {
-  const now = Date.now(),
-    today = dayOf(now),
-    { rise, set } = daylightOn(today),
-    minutes = minutesInto(today, now);
+  const now = Date.now();
+  const today = dayOf(now);
+  const { rise, set } = daylightOn(today);
+  const minutes = minutesInto(today, now);
   return minutes > rise && minutes < set;
 };
 
@@ -125,8 +126,8 @@ const moveSun = (from, to, duration, ease, then) => {
 const play = () => {
   if (motion) return stopMotion();
   clearGreeting();
-  const { rise, set } = daylightOn(sunClock.day),
-    from = sunClock.minutes > set - 20 ? rise : sunClock.minutes;
+  const { rise, set } = daylightOn(sunClock.day);
+  const from = sunClock.minutes > set - 20 ? rise : sunClock.minutes;
   moveSun(from, set, (PLAY_DURATION * (set - from)) / (set - rise), share => share);
   bar.setPlaying(true);
 };
@@ -146,8 +147,8 @@ const greet = text => {
 };
 
 const timeNow = () => {
-  const now = Date.now(),
-    day = dayOf(now);
+  const now = Date.now();
+  const day = dayOf(now);
   return { day, minutes: minutesInto(day, now), live: true };
 };
 
@@ -170,13 +171,7 @@ const arrive = ({ day, minutes, live }) => {
   const from = Math.max(daylightOn(day).rise, minutes - INTRO.minutes);
   if (reducedMotion.matches || from >= minutes) return setTime({ day, minutes, live });
   setTime({ day, minutes: from, live: false });
-  moveSun(
-    from,
-    minutes,
-    INTRO.duration,
-    share => 1 - (1 - share) ** 3,
-    () => setTime({ live }),
-  );
+  moveSun(from, minutes, INTRO.duration, easeOut, () => setTime({ live }));
 };
 
 const tick = () => {
@@ -193,8 +188,8 @@ const chooseDay = day => {
 
 const settle = () => {
   bar.setBusy(false);
-  const { rise, set } = daylightOn(sunClock.day),
-    minutes = Math.round(sunClock.minutes / STEP) * STEP;
+  const { rise, set } = daylightOn(sunClock.day);
+  const minutes = Math.round(sunClock.minutes / STEP) * STEP;
   if (!sunClock.live) setTime({ minutes: Math.min(set, Math.max(rise, minutes)) });
 };
 
@@ -264,9 +259,9 @@ const showSources = () => {
 };
 
 const showAt = place => {
-  const { best } = describeDoorSun(place.slug),
-    now = timeNow(),
-    isNow = best.day === now.day && Math.abs(best.minutes - now.minutes) < 1;
+  const { best } = describeDoorSun(place.slug);
+  const now = timeNow();
+  const isNow = best.day === now.day && Math.abs(best.minutes - now.minutes) < 1;
   clearGreeting();
   stopMotion();
   if (barGivesWay.matches) {

@@ -17,14 +17,14 @@ export default env => {
   } = env;
 
   const spire = (() => {
-    const y0 = ridge - 14,
-      y1 = y0 - 92,
-      bands = 7,
-      step = (y0 - y1) / bands,
-      level = i => y0 - Math.min(i, bands) * step,
-      half = i => 2.2 + 15.6 * Math.pow(1 - Math.min(i, bands) / bands, 0.85),
-      left = [],
-      right = [];
+    const y0 = ridge - 14;
+    const y1 = y0 - 92;
+    const bands = 7;
+    const step = (y0 - y1) / bands;
+    const level = i => y0 - Math.min(i, bands) * step;
+    const half = i => 2.2 + 15.6 * Math.pow(1 - Math.min(i, bands) / bands, 0.85);
+    const left = [];
+    const right = [];
     for (let i = 0; i <= bands; i++) {
       left.push([160 - half(i), level(i)]);
       right.unshift([160 + half(i), level(i)]);

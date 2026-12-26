@@ -1,4 +1,5 @@
 import * as THREE from '../../assets/three/three.module.min.js';
+import { smooth } from '../../assets/js/core/easing.js';
 import { sliceHeight } from './cheese.js';
 import { bunForm, faceOf } from './shape.js';
 
@@ -7,8 +8,6 @@ const DOWN = new THREE.Vector3(0, -1, 0);
 const CLOSED = new THREE.Quaternion();
 const LEANING = new THREE.Quaternion().setFromUnitVectors(DOWN, LID_NORMAL);
 const LID_REACH = Math.sqrt(1 - LID_NORMAL.y ** 2);
-
-const smooth = t => t * t * (3 - 2 * t);
 
 const placeLid = ({ lidPivot, lidShadow }, face, open) => {
   const ease = smooth(open);

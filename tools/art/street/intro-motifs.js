@@ -47,15 +47,15 @@ export const galaksenRing = () =>
   ring(124, 36, 7, PINK, 2.6);
 
 export const galaksenMotif = () => {
-  const r = seeded(631),
-    band = (from, to) =>
-      curve(
-        Array.from({ length: 17 }, (_, i) => {
-          const t = from + ((to - from) * i) / 16;
-          return [120 + 108 * Math.cos(t), 128 + 30 * Math.sin(t)];
-        }),
-        false,
-      );
+  const r = seeded(631);
+  const band = (from, to) =>
+    curve(
+      Array.from({ length: 17 }, (_, i) => {
+        const t = from + ((to - from) * i) / 16;
+        return [120 + 108 * Math.cos(t), 128 + 30 * Math.sin(t)];
+      }),
+      false,
+    );
   return (
     `<g transform="rotate(-16 120 128)">${inked(band(Math.PI, 2 * Math.PI), 12, PAPER)}</g>` +
     plate(curve(wobble(oval(120, 120, 66, 66, 30), r, 1.6)), PINK, r, 4) +
@@ -99,15 +99,15 @@ export const indeksTag = () => {
 };
 
 export const indeksMotif = () => {
-  const r = seeded(659),
-    points = [
-      [44, 186],
-      [84, 152],
-      [112, 166],
-      [150, 114],
-      [176, 126],
-      [200, 76],
-    ];
+  const r = seeded(659);
+  const points = [
+    [44, 186],
+    [84, 152],
+    [112, 166],
+    [150, 114],
+    [176, 126],
+    [200, 76],
+  ];
   return (
     line('M36,24L36,206L218,206', 5) +
     [70, 108, 146, 184].map(x => line(`M${x},206L${x},214`, 3.4)).join('') +
@@ -121,9 +121,10 @@ export const indeksMotif = () => {
 };
 
 export const receipt = () => {
-  const r = seeded(661),
-    zig = (y, dir) => Array.from({ length: 8 }, (_, i) => [8 + i * 8, y + (i % 2 ? dir * 5 : 0)]),
-    outline = [...zig(8, 1), [64, 8], [64, 104], ...zig(104, -1).reverse()];
+  const r = seeded(661);
+  const zig = (y, dir) =>
+    Array.from({ length: 8 }, (_, i) => [8 + i * 8, y + (i % 2 ? dir * 5 : 0)]);
+  const outline = [...zig(8, 1), [64, 8], [64, 104], ...zig(104, -1).reverse()];
   return (
     shape(curve(wobble(outline, r, 0.6)), CREAM, 2.8) +
     [
@@ -167,24 +168,24 @@ export const tenCoin = () => {
 };
 
 export const regnskabMotif = () => {
-  const r = seeded(677),
-    scalePan = x =>
-      line(`M${x},74L${x - 22},130M${x},74L${x + 22},130`, 3, INTRO.gold) +
-      shape(
-        drawn(
-          [
-            [x - 28, 130],
-            [x + 28, 130],
-            [x + 18, 150],
-            [x - 18, 150],
-          ],
-          r,
-          12,
-          1,
-        ),
-        INTRO.gold,
-        3.4,
-      );
+  const r = seeded(677);
+  const scalePan = x =>
+    line(`M${x},74L${x - 22},130M${x},74L${x + 22},130`, 3, INTRO.gold) +
+    shape(
+      drawn(
+        [
+          [x - 28, 130],
+          [x + 28, 130],
+          [x + 18, 150],
+          [x - 18, 150],
+        ],
+        r,
+        12,
+        1,
+      ),
+      INTRO.gold,
+      3.4,
+    );
   return (
     shape(
       drawn(

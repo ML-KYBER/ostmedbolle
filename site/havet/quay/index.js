@@ -26,8 +26,8 @@ const CARD_KEYS = { k: 'kort', b: 'bog' };
 const stopOf = id => STOPS.find(stop => stop.id === id);
 
 const wireHands = quay => {
-  const { state, root, world, view, scene, walking, captain, errands, play } = quay,
-    { hero } = walking;
+  const { state, root, world, view, scene, walking, captain, errands, play } = quay;
+  const { hero } = walking;
   quay.stops = createStops(world, view, {
     layer: scene.layers.bag,
     onChoose: errands.choose,
@@ -71,44 +71,44 @@ const wireHands = quay => {
 };
 
 const build = options => {
-  const { host, night, still, sound } = options,
-    play = (name, detail) => sound.play(name, detail),
-    world = el('div', { class: 'kaj-verden' }),
-    root = el('div', { class: `kaj${night ? ' nat' : ''}`, hidden: true }, world);
+  const { host, night, still, sound } = options;
+  const play = (name, detail) => sound.play(name, detail);
+  const world = el('div', { class: 'kaj-verden' });
+  const root = el('div', { class: `kaj${night ? ' nat' : ''}`, hidden: true }, world);
   host.append(root);
-  const view = createView(root, world),
-    scene = createScene(world, view),
-    actors = createActors(scene.layers, view, wornHat()),
-    quay = {
-      ...options,
-      play,
-      quiet: () => still || calm(),
-      world,
-      root,
-      view,
-      scene,
-      actors,
-      gull: createGull(scene.layers.folk, view, play),
-      smoke: createSmoke(scene.layers.skib, view),
-      camera: createCamera(view),
-      walking: createWalking({ sound: play, onArrive: id => quay.errands.visit(id) }),
-      captain: createCaptain({
-        onPose(pose) {
-          actors.pose(pose);
-          if (pose !== 'kaptajn') play('tale', { who: 'kaptajn' });
-        },
-        onSky: () => quay.sky.call(),
-      }),
-      state: {
-        active: false,
-        casting: false,
-        greeted: false,
-        home: false,
-        focused: null,
-        hovered: null,
-        night,
+  const view = createView(root, world);
+  const scene = createScene(world, view);
+  const actors = createActors(scene.layers, view, wornHat());
+  const quay = {
+    ...options,
+    play,
+    quiet: () => still || calm(),
+    world,
+    root,
+    view,
+    scene,
+    actors,
+    gull: createGull(scene.layers.folk, view, play),
+    smoke: createSmoke(scene.layers.skib, view),
+    camera: createCamera(view),
+    walking: createWalking({ sound: play, onArrive: id => quay.errands.visit(id) }),
+    captain: createCaptain({
+      onPose(pose) {
+        actors.pose(pose);
+        if (pose !== 'kaptajn') play('tale', { who: 'kaptajn' });
       },
-    };
+      onSky: () => quay.sky.call(),
+    }),
+    state: {
+      active: false,
+      casting: false,
+      greeted: false,
+      home: false,
+      focused: null,
+      hovered: null,
+      night,
+    },
+  };
   quay.flight = createFlight(quay.walking.hero);
   quay.errands = createErrands(quay);
   wireHands(quay);
@@ -117,10 +117,10 @@ const build = options => {
 };
 
 export const createQuay = options => {
-  const quay = build(options),
-    { state, root, view, scene, actors, gull, smoke, camera, walking, flight, captain } = quay,
-    { errands, sky, call, input, frame, play, quiet } = quay,
-    { hero } = walking;
+  const quay = build(options);
+  const { state, root, view, scene, actors, gull, smoke, camera, walking, flight, captain } = quay;
+  const { errands, sky, call, input, frame, play, quiet } = quay;
+  const { hero } = walking;
 
   const refresh = () => {
     if (!state.active) return;

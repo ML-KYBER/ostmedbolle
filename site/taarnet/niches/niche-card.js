@@ -1,6 +1,6 @@
-import { cheeseText, dateText, gradeText, priceText } from '../guide/page-text.js';
-
-const byId = id => document.getElementById(id);
+import { longDate, priceText } from '../../assets/js/core/text.js';
+import { byId } from '../../assets/js/core/elements.js';
+import { cheeseText, gradeText } from '../guide/page-text.js';
 
 export const createCard = () => {
   const card = byId('sted');
@@ -19,11 +19,11 @@ export const createCard = () => {
     byId('k-ostkarakter').textContent = gradeText(niche.cheese);
     byId('k-ost').textContent = cheeseText(niche);
     byId('k-pris').textContent = priceText(niche.price);
-    byId('k-dato').textContent = dateText(niche.date);
+    byId('k-dato').textContent = longDate(niche.date);
     earlier.replaceChildren(
       ...niche.earlier.map(visit => {
         const item = document.createElement('li');
-        item.textContent = `Tidligere besøg: ${gradeText(visit.total)} den ${dateText(visit.date)}`;
+        item.textContent = `Tidligere besøg: ${gradeText(visit.total)} den ${longDate(visit.date)}`;
         return item;
       }),
     );

@@ -1,4 +1,4 @@
-const byId = id => document.getElementById(id);
+import { byId } from '../assets/js/core/elements.js';
 
 export const createStepButtons = ({ stage, walker, layout, still }) => {
   const down = byId('trin-ned');

@@ -5,15 +5,17 @@ export const TAU = Math.PI * 2;
 export const HAND = "'Caveat Brush', 'DM Sans', cursive";
 
 export const mix = (a, b, t) => a + (b - a) * t;
-export const ease = t => t * t * (3 - 2 * t);
+
 export const near = (current, target, rate, dt) =>
   target + (current - target) * Math.exp(-rate * dt);
+
 export const chance = seed => {
   const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
   return value - Math.floor(value);
 };
 
 const paths = new Map();
+
 export const path = text => {
   if (!paths.has(text)) paths.set(text, new Path2D(text));
   return paths.get(text);
@@ -78,7 +80,7 @@ export const word = (ctx, text, x, y, size, { fill = INK, outline = 0 } = {}) =>
   ctx.fillText(text, x, y);
 };
 
-export const smooth = ctx => {
+export const roundLines = ctx => {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 };
@@ -89,7 +91,7 @@ export const bake = (width, height, scale, draw) => {
     Math.max(1, Math.ceil(height * scale)),
   );
   ctx.scale(scale, scale);
-  smooth(ctx);
+  roundLines(ctx);
   draw(ctx);
   return canvas;
 };

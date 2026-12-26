@@ -1,4 +1,5 @@
 import * as H from './hand.js';
+
 const { C, INK, seeded, box, drawn, shape, soft, line, dot, ring, egg, oblong, turn, faint } = H;
 
 const SIX = 'M42,12Q23,19 18,40M17,41a14,14 0 1 0 28,0a14,14 0 1 0 -28,0';
@@ -18,10 +19,12 @@ const cheeseSign = () =>
   shape('M37,60H60V44Q46,46 37,60Z', C.cheeseLight, 2.4) +
   dot(54, 53, 2.4, C.cheeseShade) +
   dot(47, 56, 1.6, C.cheeseShade);
+
 const butterSign = () =>
   shape('M38,47H58L61,51V61H41L38,57Z', C.butterLight, 2.4) +
   soft('M42,53H60V60H42Z', C.butterShade) +
   line('M38.500,47.500L41.500,52H60', 1.8);
+
 const bunSign = () =>
   shape('M39,56H60V58Q60,62 56,62H43Q39,62 39,58Z', C.crumb, 2.2) +
   shape('M37,55Q37,43 49.500,43Q62,43 62,55Z', C.crustLight, 2.4) +

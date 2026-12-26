@@ -39,10 +39,10 @@ export const hatFest = () => {
   const edge = (from, t) => [from[0] + (apex[0] - from[0]) * t, from[1] + (apex[1] - from[1]) * t];
   const canvasStripes = [0.2, 0.52]
     .map(t => {
-      const a = edge(base[0], t),
-        b = edge(base[base.length - 1], t),
-        c = edge(base[base.length - 1], t + 0.15),
-        d = edge(base[0], t + 0.15);
+      const a = edge(base[0], t);
+      const b = edge(base[base.length - 1], t);
+      const c = edge(base[base.length - 1], t + 0.15);
+      const d = edge(base[0], t + 0.15);
       return soft(poly([a, b, c, d]), CREAM);
     })
     .join('');
@@ -90,8 +90,8 @@ export const hatBager = () => {
 
 export const hatNisse = () => {
   const r = seeded(463);
-  const trimBottom = brim(34, 0, 8),
-    trimTop = brim(32, 14, 8);
+  const trimBottom = brim(34, 0, 8);
+  const trimTop = brim(32, 14, 8);
   const body = drawn(
     [
       [40, 22],
@@ -185,8 +185,8 @@ export const hatOst = () => {
 };
 
 export const hatKrone = () => {
-  const bottom = brim(37, 0, 10),
-    top = brim(36, 24, 10);
+  const bottom = brim(37, 0, 10);
+  const top = brim(36, 24, 10);
   const tips = [
     [34, -14],
     [52, -24],

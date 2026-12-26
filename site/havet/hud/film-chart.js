@@ -31,14 +31,14 @@ const div = (className, ...children) => {
 };
 
 const filmSheet = () => {
-  const sheet = paper(),
-    home = spot({ x: 0, z: -4 }),
-    fog = spot(placeOf('seks')),
-    isles = ISLES.map(([id]) => spot(placeOf(id))),
-    route = makeSvg('path', { class: 'film-rute' }),
-    [ost, smoer, hvede] = isles,
-    asked = makeSvg('text', { x: fog.x, y: fog.y + 18, class: 'film-spoerg' }),
-    shadow = symbolUse('ting', 'kort-krakost', 'film-skygge');
+  const sheet = paper();
+  const home = spot({ x: 0, z: -4 });
+  const fog = spot(placeOf('seks'));
+  const isles = ISLES.map(([id]) => spot(placeOf(id)));
+  const route = makeSvg('path', { class: 'film-rute' });
+  const [ost, smoer, hvede] = isles;
+  const asked = makeSvg('text', { x: fog.x, y: fog.y + 18, class: 'film-spoerg' });
+  const shadow = symbolUse('ting', 'kort-krakost', 'film-skygge');
   asked.textContent = '6,0?';
   route.setAttribute(
     'd',
@@ -60,17 +60,17 @@ const filmSheet = () => {
 };
 
 export const createFilmChart = (host, { sound, still }) => {
-  const sheet = filmSheet(),
-    face = symbolUse('folk', 'kaptajn-peger'),
-    words = document.createElement('span'),
-    who = document.createElement('b'),
-    line = div('film-linje', div('film-ansigt', face), div('film-ord', who, words)),
-    roll = div(
-      'film-kort',
-      div('film-ark', sheet),
-      div('film-rulle venstre'),
-      div('film-rulle hoejre'),
-    );
+  const sheet = filmSheet();
+  const face = symbolUse('folk', 'kaptajn-peger');
+  const words = document.createElement('span');
+  const who = document.createElement('b');
+  const line = div('film-linje', div('film-ansigt', face), div('film-ord', who, words));
+  const roll = div(
+    'film-kort',
+    div('film-ark', sheet),
+    div('film-rulle venstre'),
+    div('film-rulle hoejre'),
+  );
   who.textContent = NAMES.kaptajn;
   face.setAttribute('viewBox', '12 24 96 96');
   face.firstChild.setAttribute('width', '120');

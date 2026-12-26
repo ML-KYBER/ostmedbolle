@@ -1,5 +1,6 @@
 import * as THREE from '../../assets/three/three.module.min.js';
-import { ease, smooth } from './easing.js';
+import { smooth } from '../../assets/js/core/easing.js';
+import { ease } from './easing.js';
 import { angleTo } from './motion.js';
 
 const { clamp, degToRad: radians, lerp } = THREE.MathUtils;
@@ -9,26 +10,26 @@ export const LENS = { flat: 8.5, wide: 46, tall: 60, glass: 15 };
 const zoom = (from, to, share) => Math.exp(lerp(Math.log(from), Math.log(to), share));
 
 export const createView = camera => {
-  const eye = new THREE.Vector3(),
-    aim = new THREE.Vector3(),
-    glass = { on: 0, wanted: false, yaw: 0, pitch: 0 },
-    free = { yaw: 0, wanted: 0, rest: 0 },
-    middle = { x: 0, z: 0 },
-    spot = new THREE.Vector3(),
-    shot = {
-      on: 0,
-      wanted: false,
-      eye: new THREE.Vector3(),
-      aim: new THREE.Vector3(),
-      lens: 40,
-      pace: 0.6,
-    };
-  let heading = 0,
-    swing = 1,
-    boost = 0,
-    height = 0,
-    settled = false,
-    calm = false;
+  const eye = new THREE.Vector3();
+  const aim = new THREE.Vector3();
+  const glass = { on: 0, wanted: false, yaw: 0, pitch: 0 };
+  const free = { yaw: 0, wanted: 0, rest: 0 };
+  const middle = { x: 0, z: 0 };
+  const spot = new THREE.Vector3();
+  const shot = {
+    on: 0,
+    wanted: false,
+    eye: new THREE.Vector3(),
+    aim: new THREE.Vector3(),
+    lens: 40,
+    pace: 0.6,
+  };
+  let heading = 0;
+  let swing = 1;
+  let boost = 0;
+  let height = 0;
+  let settled = false;
+  let calm = false;
 
   const tall = () => camera.aspect < 0.8;
   const eyeHeight = upright => {
@@ -37,19 +38,19 @@ export const createView = camera => {
   };
 
   const chase = (boat, share) => {
-    const upright = tall(),
-      wide = upright ? LENS.tall : LENS.wide,
-      back = (upright ? 9.6 : 8.4) + (calm ? 0.8 : 0) + boost * 0.9,
-      up = eyeHeight(upright),
-      lens = zoom(LENS.flat, wide, share),
-      half = lerp(upright ? 5.3 : 4.5, back * Math.tan(radians(wide / 2)), share),
-      reach = half / Math.tan(radians(lens / 2)),
-      side = ((1 - share) * Math.PI) / 2,
-      turn = heading + free.yaw * share,
-      fx = -Math.sin(turn),
-      fz = -Math.cos(turn),
-      along = -Math.cos(side) * reach - (1 - share) * (upright ? 0.25 : 3),
-      across = Math.sin(side) * reach + 0.5 * share;
+    const upright = tall();
+    const wide = upright ? LENS.tall : LENS.wide;
+    const back = (upright ? 9.6 : 8.4) + (calm ? 0.8 : 0) + boost * 0.9;
+    const up = eyeHeight(upright);
+    const lens = zoom(LENS.flat, wide, share);
+    const half = lerp(upright ? 5.3 : 4.5, back * Math.tan(radians(wide / 2)), share);
+    const reach = half / Math.tan(radians(lens / 2));
+    const side = ((1 - share) * Math.PI) / 2;
+    const turn = heading + free.yaw * share;
+    const fx = -Math.sin(turn);
+    const fz = -Math.cos(turn);
+    const along = -Math.cos(side) * reach - (1 - share) * (upright ? 0.25 : 3);
+    const across = Math.sin(side) * reach + 0.5 * share;
     eye.set(
       boat.x + fx * along - fz * across,
       lerp(2.4, up + height, share),
@@ -65,11 +66,11 @@ export const createView = camera => {
   };
 
   const throughGlass = (boat, lens) => {
-    const share = smooth(glass.on),
-      flat = Math.cos(glass.pitch),
-      fx = -Math.sin(glass.yaw) * flat,
-      fz = -Math.cos(glass.yaw) * flat,
-      y = 2.5 + height;
+    const share = smooth(glass.on);
+    const flat = Math.cos(glass.pitch);
+    const fx = -Math.sin(glass.yaw) * flat;
+    const fz = -Math.cos(glass.yaw) * flat;
+    const y = 2.5 + height;
     eye.lerp(spot.set(boat.x + fx * 1.2, y, boat.z + fz * 1.2), share);
     spot.set(boat.x + fx * 60, y + Math.sin(glass.pitch) * 60, boat.z + fz * 60);
     aim.lerp(spot, share);
@@ -91,10 +92,10 @@ export const createView = camera => {
     },
     inWay(x, z) {
       if (swing > 0.85) return false;
-      const dx = middle.x - eye.x,
-        dz = middle.z - eye.z,
-        long = Math.hypot(dx, dz) || 1,
-        along = ((x - eye.x) * dx + (z - eye.z) * dz) / long;
+      const dx = middle.x - eye.x;
+      const dz = middle.z - eye.z;
+      const long = Math.hypot(dx, dz) || 1;
+      const along = ((x - eye.x) * dx + (z - eye.z) * dz) / long;
       return along > -20 && along < long - 2.4;
     },
     glass,

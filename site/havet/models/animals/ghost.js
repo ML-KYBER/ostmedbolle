@@ -4,16 +4,16 @@ export const ghostly = (
   group,
   { opacity = 0.6, glow = '#74f2df', shine = 0.25, ink = null } = {},
 ) => {
-  const parts = [...group.children],
-    body = materials.lit.clone(),
-    line = materials.ink.clone(),
-    mask = new THREE.MeshBasicMaterial({
-      colorWrite: false,
-      transparent: true,
-      polygonOffset: true,
-      polygonOffsetFactor: 1,
-      polygonOffsetUnits: 2,
-    });
+  const parts = [...group.children];
+  const body = materials.lit.clone();
+  const line = materials.ink.clone();
+  const mask = new THREE.MeshBasicMaterial({
+    colorWrite: false,
+    transparent: true,
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 2,
+  });
   body.transparent = true;
   body.opacity = opacity;
   body.color.set('#ffffff');

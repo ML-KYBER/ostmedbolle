@@ -1,4 +1,5 @@
 import * as H from './kit.js';
+
 const { C, INK, CREAM, CHEESE, num, seeded, box, drawn, shape, soft, line, rect, egg, tint } = H;
 
 const BRICKS = ['#D2683F', '#C85C36', '#DB7A4E', '#BF5230'];
@@ -10,6 +11,7 @@ const GLOWS = [
   [530, 0.28],
   [585, 0.1],
 ];
+
 const wall = () => {
   const r = seeded(23);
   const clear = (top, bottom) => {
@@ -53,6 +55,7 @@ const wall = () => {
   }
   return rings.map((bricks, i) => `<g opacity="${GLOWS[i][1]}">${bricks}</g>`).join('');
 };
+
 const stoneColour = i => {
   if (i === 5) return C.trim;
   return i % 2 ? '#F0C39A' : '#E5AE80';
@@ -93,6 +96,7 @@ const arch = () => {
     soft(rect(CX - HALF - 122, FLOOR + 40, CX + HALF + 122, FLOOR + 58), C.stoneDark)
   );
 };
+
 const flame = (seed, tall) => () => {
   const r = seeded(seed);
   const wave = () => (r() - 0.5) * 12;
@@ -108,6 +112,7 @@ const flame = (seed, tall) => () => {
     tongue(soft, 12, tall * 0.28, '#FFF0A8', 0)
   );
 };
+
 const peel = () => {
   const r = seeded(9);
   return (
@@ -138,6 +143,7 @@ const peel = () => {
     line('M74,76Q100,50 150,44H300', 9, C.woodLight)
   );
 };
+
 const dough = () => {
   const r = seeded(15);
   return (
@@ -149,6 +155,7 @@ const dough = () => {
     `<ellipse cx="26" cy="64" rx="5.4" ry="3.2" fill="#FF8FA3" opacity=".5"/><ellipse cx="74" cy="64" rx="5.4" ry="3.2" fill="#FF8FA3" opacity=".5"/>`
   );
 };
+
 const zzz = () => line('M20,24H52L20,62H52', 12) + line('M20,24H52L20,62H52', 5.4, CREAM);
 
 export default [

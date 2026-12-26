@@ -1,5 +1,6 @@
 import { isPlainClick } from '../../../assets/js/core/clicks.js';
 import { storage, tabStorage } from '../../../assets/js/core/storage.js';
+import { easeOut } from '../../../assets/js/core/easing.js';
 import { map, setCreditsOpen, startCreditsTimer } from '../map/map.js';
 import { PLACE_SLUGS } from '../places/places.js';
 import { actions, state } from './state.js';
@@ -65,8 +66,8 @@ const cameBackFromStory = () => {
 };
 
 const openFirstView = backFromStory => {
-  const index = placeIndexFromHash(),
-    page = PAGES[location.hash];
+  const index = placeIndexFromHash();
+  const page = PAGES[location.hash];
   if (index >= 0) actions.openPlace(index, 'fly');
   else if (page) actions[page.action]();
   else if (
@@ -80,8 +81,8 @@ const openFirstView = backFromStory => {
 };
 
 const followHash = () => {
-  const { hash } = location,
-    page = PAGES[hash];
+  const { hash } = location;
+  const page = PAGES[hash];
   if (page) {
     if (state.view !== page.view) actions[page.action]();
     return;
@@ -110,8 +111,7 @@ export const setupDeepLinks = () => {
 
 const diveCamera = (direction, light) => {
   if (direction === 'ned') {
-    if (savedCamera)
-      map.easeTo({ ...savedCamera, duration: light ? 1400 : 1900, easing: t => 1 - (1 - t) ** 3 });
+    if (savedCamera) map.easeTo({ ...savedCamera, duration: light ? 1400 : 1900, easing: easeOut });
     savedCamera = null;
     return;
   }

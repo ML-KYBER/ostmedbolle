@@ -1,6 +1,7 @@
 /** The part of the security check that opens every game and plays a little of it. */
 export const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 export const isVisible = (page, selector) => page.locator(selector).first().isVisible();
+
 export const closePanel = async (page, panel, button) =>
   page.click((await isVisible(page, `${panel} .shut`)) ? `${panel} .shut` : button);
 

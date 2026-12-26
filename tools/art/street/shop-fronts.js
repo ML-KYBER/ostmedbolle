@@ -5,8 +5,8 @@ import { box, curve, dot, drawn, line, num, ring, shape, soft, sparkle } from '.
 export const chart = top =>
   [60, 84, 108, 132, 156]
     .map((x, i) => {
-      const hgt = 28 + i * 18,
-        y = top + 276 - hgt;
+      const hgt = 28 + i * 18;
+      const y = top + 276 - hgt;
       return shape(
         `M${x},${num(y)}L${x + 18},${num(y)}L${x + 18},${num(top + 276)}L${x},${num(top + 276)}Z`,
         i % 2 ? CHEESE : ORANGE,

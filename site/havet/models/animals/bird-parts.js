@@ -23,21 +23,21 @@ const WEBBED = [
 ];
 
 export const buildTorso = torso => {
-  const model = createModel(),
-    form = body(torso.stops, { sides: torso.sides ?? 10, parts: torso.parts ?? 2 });
+  const model = createModel();
+  const form = body(torso.stops, { sides: torso.sides ?? 10, parts: torso.parts ?? 2 });
   model.add(form.shape, (x, y, z) => torso.tone(form.slope(x, y, z), z, x, y), { line: 2 });
   torso.more?.(model, form);
   return model.build();
 };
 
 export const buildNeck = neck => {
-  const model = createModel(),
-    form = body(neck.stops, { sides: 9, parts: neck.parts ?? 2 });
+  const model = createModel();
+  const form = body(neck.stops, { sides: 9, parts: neck.parts ?? 2 });
   model.add(form.shape, (x, y, z) => neck.tone(form.slope(x, y, z), z, x, y), { line: 1.8 });
   neck.more?.(model, form);
-  const group = model.build(),
-    reach = neck.stops[0][0],
-    bend = bender(group, { along: 'z', from: reach, to: 0.02, pivot: 0.02, steps: 20 });
+  const group = model.build();
+  const reach = neck.stops[0][0];
+  const bend = bender(group, { along: 'z', from: reach, to: 0.02, pivot: 0.02, steps: 20 });
   group.position.set(0, neck.at[0], neck.at[1]);
   return { group, reach, bend };
 };
@@ -50,9 +50,9 @@ export const buildWings = wing => {
       (x, y, z, nx, ny) => wing.tone(Math.abs(x), z, ny),
       { line: 1.8 },
     );
-  const group = model.build(),
-    span = Math.max(...wing.outline.map(([x]) => x)),
-    bend = bender(group, { along: 'x', from: wing.root, to: span, steps: 20, mirror: true });
+  const group = model.build();
+  const span = Math.max(...wing.outline.map(([x]) => x));
+  const bend = bender(group, { along: 'x', from: wing.root, to: span, steps: 20, mirror: true });
   group.position.set(0, wing.at[0], wing.at[1]);
   return { group, span, bend };
 };
@@ -71,8 +71,8 @@ export const buildFolded = fold => {
 };
 
 export const buildFeet = ({ foot, height, wide, claws, size = 1 }) => {
-  const model = createModel(),
-    toes = claws ? CLAWS : WEBBED;
+  const model = createModel();
+  const toes = claws ? CLAWS : WEBBED;
   for (const side of [-1, 1]) {
     model.add(rod(0.022 * size, 0.018 * size, height, 5), foot, {
       at: [side * wide, height / 2, 0],

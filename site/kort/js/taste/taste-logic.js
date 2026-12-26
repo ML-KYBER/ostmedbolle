@@ -46,8 +46,8 @@ const blend = samples => {
   if (!samples.length) return null;
   const result = { count: samples.length, maxKm: Math.max(...samples.map(s => s.km)) };
   for (const key of [...GRADE_KEYS, 'pris', 'km']) {
-    const used = samples.filter(s => s[key] != null && s.weight > 0),
-      total = used.reduce((sum, s) => sum + s.weight, 0);
+    const used = samples.filter(s => s[key] != null && s.weight > 0);
+    const total = used.reduce((sum, s) => sum + s.weight, 0);
     result[key] = total ? used.reduce((sum, s) => sum + s[key] * s.weight, 0) / total : null;
   }
   return result;
@@ -60,11 +60,11 @@ export const bmoProfile = steder => {
 };
 
 export const userProfile = ({ ratings, quiz }, steder) => {
-  const bySlug = new Map(steder.map(place => [place.slug, place])),
-    samples = [];
+  const bySlug = new Map(steder.map(place => [place.slug, place]));
+  const samples = [];
   for (const [slug, rating] of Object.entries(ratings || {})) {
-    const place = bySlug.get(slug),
-      grades = rating?.k;
+    const place = bySlug.get(slug);
+    const grades = rating?.k;
     if (!place || !grades || !GRADE_KEYS.every(key => isGrade(grades[key]))) continue;
     samples.push({
       bolle: grades.bolle,
@@ -82,8 +82,8 @@ export const userProfile = ({ ratings, quiz }, steder) => {
 
 export const communityProfile = (community, steder) => {
   const samples = [];
-  let crowdScore = 0,
-    bmoScore = 0;
+  let crowdScore = 0;
+  let bmoScore = 0;
   for (const place of steder) {
     const entry = community?.[place.slug];
     if (!Array.isArray(entry) || entry[1] == null || !(entry[0] > 0)) continue;
@@ -94,8 +94,8 @@ export const communityProfile = (community, steder) => {
     samples.push(sampleOf(place, visit, entry[0]));
   }
   if (!samples.length) return null;
-  const level = crowdScore / bmoScore,
-    profile = blend(samples);
+  const level = crowdScore / bmoScore;
+  const profile = blend(samples);
   for (const key of GRADE_KEYS)
     if (profile[key] != null) profile[key] = Math.min(MAX_GRADE, profile[key] * level);
   return profile;
@@ -150,13 +150,13 @@ export const verdicts = ({ user, bmo, crowd, quiz }) => {
 
 export const recommendations = ({ user, ratings, steder, limit = RECOMMENDATION_COUNT }) => {
   if (!user) return [];
-  const rated = new Set(Object.keys(ratings || {})),
-    radius = Math.max(MIN_RADIUS_KM, RADIUS_FACTOR * user.maxKm),
-    known = GRADE_KEYS.filter(key => user[key] != null),
-    overall = mean(known.map(key => user[key])),
-    candidates = steder
-      .map((place, index) => ({ place, index, visit: place.besog[0] }))
-      .filter(c => !c.place.lukket && !rated.has(c.place.slug) && c.visit.bmo != null);
+  const rated = new Set(Object.keys(ratings || {}));
+  const radius = Math.max(MIN_RADIUS_KM, RADIUS_FACTOR * user.maxKm);
+  const known = GRADE_KEYS.filter(key => user[key] != null);
+  const overall = mean(known.map(key => user[key]));
+  const candidates = steder
+    .map((place, index) => ({ place, index, visit: place.besog[0] }))
+    .filter(c => !c.place.lukket && !rated.has(c.place.slug) && c.visit.bmo != null);
   const rank = c => {
     const grades = GRADE_KEYS.map(key => c.visit[key]);
     if (grades.some(g => g == null)) return c.visit.bmo;

@@ -1,4 +1,4 @@
-import { smooth } from '../town.js';
+import { smooth } from '../../core/easing.js';
 import { IN, LAND, OUT, SOFT, fade, flash, loop, move, pose } from './kit.js';
 
 const BALL = [125, 456];

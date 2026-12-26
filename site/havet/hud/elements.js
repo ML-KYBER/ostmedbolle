@@ -1,5 +1,3 @@
-export const byId = id => document.getElementById(id);
-
 export const onTap = (target, action) => {
   let tapped = -1000;
   target.addEventListener('pointerup', event => {

@@ -42,14 +42,14 @@ export const partyHat = () => {
 
 export const burstA = () => {
   const rays = Array.from({ length: 14 }, (_, i) => {
-    const t = (Math.PI * 2 * i) / 14,
-      a = i % 2 ? 40 : 52,
-      b = i % 2 ? 58 : 76;
+    const t = (Math.PI * 2 * i) / 14;
+    const a = i % 2 ? 40 : 52;
+    const b = i % 2 ? 58 : 76;
     return `M${num(80 + a * Math.cos(t))},${num(80 + a * Math.sin(t))}L${num(80 + b * Math.cos(t))},${num(80 + b * Math.sin(t))}`;
   }).join('');
   const tips = Array.from({ length: 14 }, (_, i) => {
-    const t = (Math.PI * 2 * i) / 14,
-      b = i % 2 ? 66 : 80;
+    const t = (Math.PI * 2 * i) / 14;
+    const b = i % 2 ? 66 : 80;
     return dot(80 + b * Math.cos(t), 80 + b * Math.sin(t), 3.2, i % 2 ? '#FFFFFF' : KAL_A(CHEESE));
   }).join('');
   return line(rays, 4.4, KAL_A(CHEESE)) + tips + dot(80, 80, 5, '#FFFFFF');

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as H from './hand.js';
 import { SITE } from '../paths.js';
+
 const { C, INK, num, seeded, shape, soft, line, dot, ring, bun } = H;
 const { oblong, limb, hand, shoes, turn, egg, hole } = H;
 
@@ -87,10 +88,10 @@ const miller = () => {
   );
 };
 
-const FUR = '#B7ABB8',
-  FUR_DARK = '#948799',
-  FUR_LIGHT = '#E3DAE2',
-  EAR = '#FFB3C0';
+const FUR = '#B7ABB8';
+const FUR_DARK = '#948799';
+const FUR_LIGHT = '#E3DAE2';
+const EAR = '#FFB3C0';
 
 const mouse = () => {
   const r = seeded(6911);
@@ -195,13 +196,13 @@ const butterMan = () => {
 };
 
 const master = () => {
-  const r = seeded(6947),
-    source = fs.readFileSync(path.join(SITE, 'bag/bageri.svg'), 'utf8'),
-    from = source.indexOf('<g id="bager-idle">'),
-    to = source.indexOf('<g id="bager-point"'),
-    figure = source
-      .slice(from, to)
-      .replace('<g id="bager-idle">', '<g transform="translate(10.8 21) scale(.82)">');
+  const r = seeded(6947);
+  const source = fs.readFileSync(path.join(SITE, 'bag/bageri.svg'), 'utf8');
+  const from = source.indexOf('<g id="bager-idle">');
+  const to = source.indexOf('<g id="bager-point"');
+  const figure = source
+    .slice(from, to)
+    .replace('<g id="bager-idle">', '<g transform="translate(10.8 21) scale(.82)">');
   return (
     shoes(
       r,

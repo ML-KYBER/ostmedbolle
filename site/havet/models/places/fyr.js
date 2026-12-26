@@ -17,6 +17,7 @@ import { island, reach } from './fyr-island.js';
 import { TOWER, lighthouse } from './fyr-tower.js';
 
 const LAMP = 18.75;
+
 const hut = model => {
   const cottage = gable(model, {
     at: [5, 2.7, 1.2],
@@ -43,12 +44,12 @@ const hut = model => {
 };
 
 const wash = () => {
-  const model = createModel(),
-    hang = (points, x, tone) =>
-      model.add(slab(shapeFrom(points), 0.06), tone, {
-        at: [x, 0, 0],
-        line: 1.5,
-      });
+  const model = createModel();
+  const hang = (points, x, tone) =>
+    model.add(slab(shapeFrom(points), 0.06), tone, {
+      at: [x, 0, 0],
+      line: 1.5,
+    });
   hang(
     pairs([
       -0.3, 0, 0.3, 0, 0.72, -0.35, 0.52, -0.62, 0.32, -0.45, 0.34, -1.35, -0.34, -1.35, -0.32,
@@ -117,11 +118,11 @@ const yard = model => {
 };
 
 const washingLine = () => {
-  const clothes = wash(),
-    blow = alive(clothes, (spot, t) => {
-      const down = -spot[1];
-      spot[2] += down * (0.16 + 0.17 * Math.sin(t * 2.4 + spot[0] * 1.6));
-    });
+  const clothes = wash();
+  const blow = alive(clothes, (spot, t) => {
+    const down = -spot[1];
+    spot[2] += down * (0.16 + 0.17 * Math.sin(t * 2.4 + spot[0] * 1.6));
+  });
   clothes.position.set(-6.3, 5.42, 2.2);
   clothes.rotation.y = 0.295;
   return { clothes, blow };
@@ -129,32 +130,32 @@ const washingLine = () => {
 
 const beacon = () => {
   const glass = createModel()
-      .add(rod(1.45, 1.45, 2.16, 16), '#ffe27f', {
-        at: [TOWER[0], TOWER[1] + 15.75, TOWER[2]],
-        line: 0,
-        lamp: true,
-      })
-      .add(rod(0.5, 0.5, 1.2, 8), '#fffdf0', {
-        at: [TOWER[0], TOWER[1] + 15.75, TOWER[2]],
-        line: 0,
-        lamp: true,
-      })
-      .build(),
-    shine = halo(13, [TOWER[0], LAMP + 0.5, TOWER[2]], 0.85, '#ffd98a'),
-    beam = new THREE.Group(),
-    rays = [0, Math.PI].map(turn => {
-      const light = ray(64, 0.5, 6.5);
-      light.rotation.y = turn;
-      beam.add(light);
-      return light;
-    });
+    .add(rod(1.45, 1.45, 2.16, 16), '#ffe27f', {
+      at: [TOWER[0], TOWER[1] + 15.75, TOWER[2]],
+      line: 0,
+      lamp: true,
+    })
+    .add(rod(0.5, 0.5, 1.2, 8), '#fffdf0', {
+      at: [TOWER[0], TOWER[1] + 15.75, TOWER[2]],
+      line: 0,
+      lamp: true,
+    })
+    .build();
+  const shine = halo(13, [TOWER[0], LAMP + 0.5, TOWER[2]], 0.85, '#ffd98a');
+  const beam = new THREE.Group();
+  const rays = [0, Math.PI].map(turn => {
+    const light = ray(64, 0.5, 6.5);
+    light.rotation.y = turn;
+    beam.add(light);
+    return light;
+  });
   beam.position.set(TOWER[0], TOWER[1] + 15.75, TOWER[2]);
   return { glass, shine, beam, rays };
 };
 
 export const buildFyr = () => {
-  const model = createModel(),
-    group = new THREE.Group();
+  const model = createModel();
+  const group = new THREE.Group();
   island(model);
   lighthouse(model);
   hut(model);

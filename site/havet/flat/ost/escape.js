@@ -1,5 +1,6 @@
 import { clamp } from '../../../assets/js/core/numbers.js';
-import { ease, mix, near, paint } from '../draw.js';
+import { smooth } from '../../../assets/js/core/easing.js';
+import { mix, near, paint } from '../draw.js';
 import { FLOOR, HEART, SLIDE } from './level.js';
 import { goldenSix } from './chamber.js';
 
@@ -10,18 +11,18 @@ const FLIGHT = 0.95;
 const spline = points => {
   const fine = [];
   for (let i = 0; i < points.length - 1; i++) {
-    const a = points[Math.max(0, i - 1)],
-      b = points[i],
-      c = points[i + 1],
-      d = points[Math.min(points.length - 1, i + 2)];
+    const a = points[Math.max(0, i - 1)];
+    const b = points[i];
+    const c = points[i + 1];
+    const d = points[Math.min(points.length - 1, i + 2)];
     for (let k = 0; k < 14; k++) {
-      const t = k / 14,
-        curve = axis =>
-          0.5 *
-          (2 * b[axis] +
-            (c[axis] - a[axis]) * t +
-            (2 * a[axis] - 5 * b[axis] + 4 * c[axis] - d[axis]) * t * t +
-            (3 * b[axis] - a[axis] - 3 * c[axis] + d[axis]) * t * t * t);
+      const t = k / 14;
+      const curve = axis =>
+        0.5 *
+        (2 * b[axis] +
+          (c[axis] - a[axis]) * t +
+          (2 * a[axis] - 5 * b[axis] + 4 * c[axis] - d[axis]) * t * t +
+          (3 * b[axis] - a[axis] - 3 * c[axis] + d[axis]) * t * t * t);
       fine.push([curve(0), curve(1)]);
     }
   }
@@ -47,19 +48,19 @@ const door = (ctx, x) => {
 };
 
 export const createEscape = (stage, man, mouse, done) => {
-  const { camera, particles, walker, view, still, lines, dom } = stage,
-    track = spline(SLIDE);
-  let phase = 'tager',
-    age = 0,
-    along = 0,
-    speed = 180,
-    spin = 0,
-    fade = 0,
-    from = [0, 0],
-    size = 0,
-    squash = 0,
-    spring = 0,
-    finished = false;
+  const { camera, particles, walker, view, still, lines, dom } = stage;
+  const track = spline(SLIDE);
+  let phase = 'tager';
+  let age = 0;
+  let along = 0;
+  let speed = 180;
+  let spin = 0;
+  let fade = 0;
+  let from = [0, 0];
+  let size = 0;
+  let squash = 0;
+  let spring = 0;
+  let finished = false;
   const start = [man.x, man.y];
 
   stage.sound('six');
@@ -111,16 +112,16 @@ export const createEscape = (stage, man, mouse, done) => {
   const slide = dt => {
     speed = Math.min(980, speed + 620 * dt);
     if (along < track.length - 1) {
-      const [ax, ay] = track[Math.floor(along)],
-        [bx, by] = track[Math.floor(along) + 1];
+      const [ax, ay] = track[Math.floor(along)];
+      const [bx, by] = track[Math.floor(along) + 1];
       along += (speed * dt) / (Math.hypot(bx - ax, by - ay) || 1);
     }
     if (along >= track.length - 1) {
       leap();
       return;
     }
-    const i = Math.floor(along),
-      share = along - i;
+    const i = Math.floor(along);
+    const share = along - i;
     man.x = mix(track[i][0], track[i + 1][0], share);
     man.y = mix(track[i][1], track[i + 1][1], share);
     spin += (speed / 46) * dt;
@@ -142,7 +143,7 @@ export const createEscape = (stage, man, mouse, done) => {
 
   const holdUp = dt => {
     size = near(size, 1, 5, dt);
-    const share = ease(clamp(age / 0.6));
+    const share = smooth(clamp(age / 0.6));
     man.x = mix(start[0], HEART.x, share);
     man.y = mix(start[1], HEART.y + 30, share);
     if (age > 1.7) camera.bump(5);
@@ -178,13 +179,13 @@ export const createEscape = (stage, man, mouse, done) => {
   const steps = { tager: holdUp, rutsjer: slide, mørkt: goDark, luft: fly, ude: celebrate };
 
   const follow = dt => {
-    const sliding = phase === 'rutsjer',
-      out = phase === 'ude',
-      room = Math.min(view.w / 660, view.h / 520);
+    const sliding = phase === 'rutsjer';
+    const out = phase === 'ude';
+    const room = Math.min(view.w / 660, view.h / 520);
     camera.zoom = near(camera.zoom, clamp(sliding ? room * 0.94 : room, 0.5, 1.25), 2.4, dt);
-    const x = out ? LAND - 30 : man.x + (sliding ? 70 : 0),
-      y = out ? FLOOR - 40 - (view.h / camera.zoom) * 0.17 : man.y,
-      jump = out && fade > 0.95;
+    const x = out ? LAND - 30 : man.x + (sliding ? 70 : 0);
+    const y = out ? FLOOR - 40 - (view.h / camera.zoom) * 0.17 : man.y;
+    const jump = out && fade > 0.95;
     camera.x = jump ? x : near(camera.x, x, 7, dt);
     camera.y = jump ? y : near(camera.y, y, 7, dt);
   };
@@ -222,7 +223,7 @@ export const createEscape = (stage, man, mouse, done) => {
           sx: 1 + squash * 0.6,
           sy: 1 - squash,
         });
-        const high = phase === 'tager' ? mix(20, 106, ease(clamp(age / 0.9))) : 106 + hop;
+        const high = phase === 'tager' ? mix(20, 106, smooth(clamp(age / 0.9))) : 106 + hop;
         goldenSix(
           ctx,
           man.x,

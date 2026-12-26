@@ -21,10 +21,10 @@ export const hookFor = (model, [x, y, z]) =>
 export const lampAt = ([x, y, z]) => [x + 0.27, y + 0.66, z - 0.22];
 
 export const createLantern = () => {
-  const swing = new THREE.Group(),
-    halo = glow(1.9, '#ffca6b', 0.75),
-    heart = glow(0.7, '#fff3c4', 0.7),
-    light = ray(36, 0.3, 9);
+  const swing = new THREE.Group();
+  const halo = glow(1.9, '#ffca6b', 0.75);
+  const heart = glow(0.7, '#fff3c4', 0.7);
+  const light = ray(36, 0.3, 9);
   light.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
   light.renderOrder = 2;
   let strong = false;
@@ -33,8 +33,8 @@ export const createLantern = () => {
     light,
     build(level) {
       strong = level === 2;
-      const size = strong ? 1.55 : 1,
-        model = createModel();
+      const size = strong ? 1.55 : 1;
+      const model = createModel();
       model
         .add(rod(0.09, 0.11, 0.18, 8), '#ffe9a8', { at: [0, -0.2, 0], line: 1.6, lamp: true })
         .add(new THREE.ConeGeometry(0.15, 0.12, 8), strong ? '#ffb43f' : '#ff632c', {

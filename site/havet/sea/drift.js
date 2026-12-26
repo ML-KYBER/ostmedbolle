@@ -31,26 +31,26 @@ const BUOYS = [
 const DUCK = { x: -292, z: -552 };
 
 const lane = (from, to, random, count, share) => {
-  const dx = to.x - from.x,
-    dz = to.z - from.z,
-    long = Math.hypot(dx, dz),
-    bend = (random() - 0.5) * 26,
-    start = share - (count * 4.4) / long / 2;
+  const dx = to.x - from.x;
+  const dz = to.z - from.z;
+  const long = Math.hypot(dx, dz);
+  const bend = (random() - 0.5) * 26;
+  const start = share - (count * 4.4) / long / 2;
   return Array.from({ length: count }, (_, i) => {
-    const at = start + (i * 4.4) / long,
-      off = Math.sin((i / (count - 1)) * Math.PI) * bend * 0.35 + bend * 0.5;
+    const at = start + (i * 4.4) / long;
+    const off = Math.sin((i / (count - 1)) * Math.PI) * bend * 0.35 + bend * 0.5;
     return { x: from.x + dx * at - (dz / long) * off, z: from.z + dz * at + (dx / long) * off };
   });
 };
 
 export const createDrift = ({ ocean, onPick }) => {
-  const { scene, places, shore } = ocean,
-    slices = poolAfloat('skive', SLICES),
-    spots = [],
-    things = [],
-    flying = [];
-  let net = false,
-    today = '';
+  const { scene, places, shore } = ocean;
+  const slices = poolAfloat('skive', SLICES);
+  const spots = [];
+  const things = [];
+  const flying = [];
+  let net = false;
+  let today = '';
   scene.add(slices.group);
 
   const add = (kind, model, x, z, extra = {}) => {
@@ -69,9 +69,9 @@ export const createDrift = ({ ocean, onPick }) => {
   add('and', buildAfloat('and'), DUCK.x, DUCK.z);
 
   const scatter = () => {
-    const random = seededFrom(`ost ${sea().trips} ${dayKey()}`),
-      at = id => places.get(id),
-      lanes = LANES.map(ids => ({ ids, order: random() })).sort((a, b) => a.order - b.order);
+    const random = seededFrom(`ost ${sea().trips} ${dayKey()}`);
+    const at = id => places.get(id);
+    const lanes = LANES.map(ids => ({ ids, order: random() })).sort((a, b) => a.order - b.order);
     spots.length = 0;
     if (!isDone('fyr')) spots.push(...lane({ x: 0, z: -34 }, at('fyr').dock, random, 7, 0.44));
     for (const { ids } of lanes) {
@@ -108,10 +108,10 @@ export const createDrift = ({ ocean, onPick }) => {
     const at = ocean.at;
     for (const item of [...flying]) {
       item.age += dt / 0.42;
-      const share = Math.min(1, item.age),
-        x = item.from.x + (at.x - item.from.x) * share,
-        z = item.from.z + (at.z - item.from.z) * share,
-        y = item.from.y + (at.y + 1.5 - item.from.y) * share + Math.sin(share * Math.PI) * 2.2;
+      const share = Math.min(1, item.age);
+      const x = item.from.x + (at.x - item.from.x) * share;
+      const z = item.from.z + (at.z - item.from.z) * share;
+      const y = item.from.y + (at.y + 1.5 - item.from.y) * share + Math.sin(share * Math.PI) * 2.2;
       if (item.kind === 'skive')
         slices.set(item.model, x, y, z, item.age * 9, 0.5, 1.1 - share * 0.75);
       else {
@@ -127,10 +127,10 @@ export const createDrift = ({ ocean, onPick }) => {
   };
 
   const drift = (thing, time, dt) => {
-    const { model } = thing,
-      y = ocean.height(thing.x, thing.z),
-      slopeX = y - ocean.height(thing.x + 0.6, thing.z),
-      slopeZ = ocean.height(thing.x, thing.z + 0.6) - y;
+    const { model } = thing;
+    const y = ocean.height(thing.x, thing.z);
+    const slopeX = y - ocean.height(thing.x + 0.6, thing.z);
+    const slopeZ = ocean.height(thing.x, thing.z + 0.6) - y;
     thing.knock *= Math.exp(-dt / 0.9);
     model.group.position.set(thing.x, y, thing.z);
     model.group.rotation.set(
@@ -153,8 +153,8 @@ export const createDrift = ({ ocean, onPick }) => {
     add,
     remove,
     update(dt, time) {
-      const at = ocean.at,
-        reach = net ? REACH.net : REACH.skive;
+      const at = ocean.at;
+      const reach = net ? REACH.net : REACH.skive;
       spots.forEach((spot, i) => {
         if (spot.gone) return;
         const away = Math.hypot(spot.x - at.x, spot.z - at.z);

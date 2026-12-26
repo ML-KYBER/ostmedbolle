@@ -1,5 +1,6 @@
 import { clamp } from '../../../assets/js/core/numbers.js';
-import { INK, TAU, at, bake, chance, dot, ease } from '../draw.js';
+import { smooth } from '../../../assets/js/core/easing.js';
+import { INK, TAU, at, bake, chance, dot } from '../draw.js';
 import { waves } from '../things.js';
 import { createBalcony } from './balcony.js';
 import { GLIMPSES, harbour, rock, ship as drawShip } from './shapes.js';
@@ -29,21 +30,21 @@ const NIGHT = {
 };
 
 export const createView = (stage, state, ships, seen) => {
-  const { view, night, particles, camera } = stage,
-    colors = night ? NIGHT : DAY,
-    balcony = createBalcony(stage, state);
-  let zoom = 1,
-    horizon = 0,
-    lampY = 0,
-    unit = 1,
-    center = 0,
-    mist = null;
+  const { view, night, particles, camera } = stage;
+  const colors = night ? NIGHT : DAY;
+  const balcony = createBalcony(stage, state);
+  let zoom = 1;
+  let horizon = 0;
+  let lampY = 0;
+  let unit = 1;
+  let center = 0;
+  let mist = null;
 
   const spot = (x, y) => ({ sx: view.w / 2 + (x - center) * zoom, sy: horizon + y * zoom, zoom });
 
   const beamAt = sy => {
-    const { sx } = spot(state.x, 0),
-      share = (lampY - sy) / (lampY - horizon - AIM * zoom);
+    const { sx } = spot(state.x, 0);
+    const share = (lampY - sy) / (lampY - horizon - AIM * zoom);
     return {
       x: view.w / 2 + (sx - view.w / 2) * share,
       half: 12 * unit + (state.half * zoom - 12 * unit) * share,
@@ -69,9 +70,9 @@ export const createView = (stage, state, ships, seen) => {
       ctx.fillStyle = colors.mist;
       for (let row = 0; row < 3; row++)
         for (let i = 0; i < 6; i++) {
-          const x = ((i * 150 + row * 60 + chance(i + row * 9) * 60) % 760) + 70,
-            y = 60 + row * 60,
-            w = 52 + chance(i * 3 + row) * 34;
+          const x = ((i * 150 + row * 60 + chance(i + row * 9) * 60) % 760) + 70;
+          const y = 60 + row * 60;
+          const w = 52 + chance(i * 3 + row) * 34;
           ctx.beginPath();
           ctx.roundRect(x - w, y - 15, w * 2, 30, 15);
           ctx.roundRect(x - w * 0.5, y - 32, w * 1.1, 34, 17);
@@ -82,10 +83,10 @@ export const createView = (stage, state, ships, seen) => {
   };
 
   const cone = (ctx, wide, high) => {
-    const top = horizon - high * zoom,
-      far = beamAt(top),
-      half = far.half * wide,
-      foot = 12 * unit * wide;
+    const top = horizon - high * zoom;
+    const far = beamAt(top);
+    const half = far.half * wide;
+    const foot = 12 * unit * wide;
     ctx.beginPath();
     ctx.moveTo(view.w / 2 - foot, lampY);
     ctx.lineTo(far.x - half, top);
@@ -102,9 +103,9 @@ export const createView = (stage, state, ships, seen) => {
 
   const shapes = (ctx, lit) => {
     for (const shape of GLIMPSES) {
-      const age = seen.get(shape.id),
-        pop = age === undefined ? 1 : 1 + 0.16 * Math.exp(-age * 4) * Math.cos(age * 14),
-        alpha = lit ? 1 : Math.max(state.clear, age === undefined ? 0.07 : 0.3);
+      const age = seen.get(shape.id);
+      const pop = age === undefined ? 1 : 1 + 0.16 * Math.exp(-age * 4) * Math.cos(age * 14);
+      const alpha = lit ? 1 : Math.max(state.clear, age === undefined ? 0.07 : 0.3);
       put(ctx, shape.x, shape.y, shape.size * pop, () => shape.draw(ctx, state.time), { alpha });
     }
   };
@@ -113,10 +114,10 @@ export const createView = (stage, state, ships, seen) => {
     for (const boat of ships) {
       if (boat.state === 'venter') continue;
       if ((boat.kind === 1 && boat.state === 'væk') !== behind) continue;
-      const home = boat.state !== 'væk',
-        alpha = lit || home ? 1 : Math.max(0.16, state.clear),
-        bob = Math.sin(state.time * 1.7 + boat.kind) * 0.04,
-        hop = boat.joy > 0 ? Math.abs(Math.sin(boat.joy * 9)) * 14 : 0;
+      const home = boat.state !== 'væk';
+      const alpha = lit || home ? 1 : Math.max(0.16, state.clear);
+      const bob = Math.sin(state.time * 1.7 + boat.kind) * 0.04;
+      const hop = boat.joy > 0 ? Math.abs(Math.sin(boat.joy * 9)) * 14 : 0;
       const draw = () => {
         ctx.rotate(bob);
         drawShip(ctx, boat.kind, { lit: home, time: state.time });
@@ -126,8 +127,8 @@ export const createView = (stage, state, ships, seen) => {
         flip: boat.vx < 0 ? -1 : 1,
       });
       if (lit || home) continue;
-      const { sx, sy } = spot(boat.x, boat.y - 40),
-        glow = 0.6 + 0.4 * Math.sin(state.time * 2.6 + boat.kind * 2);
+      const { sx, sy } = spot(boat.x, boat.y - 40);
+      const glow = 0.6 + 0.4 * Math.sin(state.time * 2.6 + boat.kind * 2);
       if (boat.kind === 1 && Math.abs(boat.x - ROCK.x) < 84) continue;
       dot(ctx, sx, sy, (13 + glow * 5) * zoom, (13 + glow * 5) * zoom, 'rgba(255,200,110,.32)');
       dot(ctx, sx, sy, 5.4 * zoom + 0.8, 5.4 * zoom + 0.8, '#ffd27a');
@@ -142,8 +143,8 @@ export const createView = (stage, state, ships, seen) => {
     ctx.save();
     ctx.translate(view.w / 2 - center * zoom, horizon);
     ctx.scale(zoom, zoom);
-    const left = center - view.w / zoom / 2 - 60,
-      right = center + view.w / zoom / 2 + 20;
+    const left = center - view.w / zoom / 2 - 60;
+    const right = center + view.w / zoom / 2 + 20;
     waves(ctx, left, right, 34, state.time, { color: wave, gap: 170 });
     waves(ctx, left, right, 176, -state.time, { color: wave, width: 3.4, gap: 230 });
     waves(ctx, left, right, 270, state.time, { color: wave, width: 3.8, gap: 260 });
@@ -172,12 +173,12 @@ export const createView = (stage, state, ships, seen) => {
   const calls = ctx => {
     for (const boat of ships) {
       if (boat.toot > 1.5) continue;
-      const { sx, sy } = spot(boat.x, boat.y - 74),
-        x = clamp(sx, 26, view.w - 26),
-        out = x !== sx,
-        share = boat.toot / 1.5,
-        face = tootsTowards(sx, x),
-        big = (boat.loud ? 1.7 : 1) * (out ? 1.25 : 1);
+      const { sx, sy } = spot(boat.x, boat.y - 74);
+      const x = clamp(sx, 26, view.w - 26);
+      const out = x !== sx;
+      const share = boat.toot / 1.5;
+      const face = tootsTowards(sx, x);
+      const big = (boat.loud ? 1.7 : 1) * (out ? 1.25 : 1);
       ctx.strokeStyle = night ? '#ffe27f' : '#fff9ee';
       for (let i = 0; i < 3; i++) {
         const radius = (12 + i * 15 + share * 18) * Math.max(0.7, zoom) * big;
@@ -194,8 +195,8 @@ export const createView = (stage, state, ships, seen) => {
   const rings = ctx => {
     for (const boat of ships) {
       if (boat.state !== 'væk' || boat.ring < 0.02) continue;
-      const { sx, sy } = spot(boat.x, boat.y - 40),
-        r = Math.max(40, 78 * zoom);
+      const { sx, sy } = spot(boat.x, boat.y - 40);
+      const r = Math.max(40, 78 * zoom);
       ctx.beginPath();
       ctx.arc(sx, sy, r, 0, TAU);
       ctx.lineWidth = 11;
@@ -228,7 +229,7 @@ export const createView = (stage, state, ships, seen) => {
     const glow = Math.sin(clamp((state.ending - 1.4) / 2.4) * Math.PI);
     if (glow <= 0) return;
     ctx.fillStyle = `rgba(255,236,170,${glow * 0.85})`;
-    ctx.fillRect(-20, horizon - 260 * zoom * ease(glow), view.w + 40, 260 * zoom * ease(glow));
+    ctx.fillRect(-20, horizon - 260 * zoom * smooth(glow), view.w + 40, 260 * zoom * smooth(glow));
   };
 
   const halo = ctx => {

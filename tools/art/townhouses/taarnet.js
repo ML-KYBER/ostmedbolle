@@ -90,9 +90,9 @@ const draw = (kit, r, top) => {
   };
 
   const rampWindow = (turn, lap) => {
-    const [x, y] = rampAt(turn, lap),
-      w = 30 * Math.cos(rad(turn)),
-      x1 = x - w / 2;
+    const [x, y] = rampAt(turn, lap);
+    const w = 30 * Math.cos(rad(turn));
+    const x1 = x - w / 2;
     return (
       soft(arch(x1 - 7, y - 22, w + 14, 40), 'var(--rampe-skaer, transparent)', {
         opacity: '.4',
@@ -179,11 +179,11 @@ const draw = (kit, r, top) => {
     );
 
   const rail = (() => {
-    const foot = x => deck - 16 - 8 * (1 - ((x - 160) / 158) ** 2),
-      cross = Array.from({ length: 12 }, (_, i) => {
-        const x = 10 + i * 25;
-        return `M${x},${num(foot(x))}L${x + 25},${num(foot(x + 25) - 27)}M${x},${num(foot(x) - 27)}L${x + 25},${num(foot(x + 25))}`;
-      }).join('');
+    const foot = x => deck - 16 - 8 * (1 - ((x - 160) / 158) ** 2);
+    const cross = Array.from({ length: 12 }, (_, i) => {
+      const x = 10 + i * 25;
+      return `M${x},${num(foot(x))}L${x + 25},${num(foot(x + 25) - 27)}M${x},${num(foot(x) - 27)}L${x + 25},${num(foot(x + 25))}`;
+    }).join('');
     return (
       shape(bowBand(2, 318, deck - 16, deck, 8, r, 0.9), stoneFill, 3.2) +
       marks(
@@ -215,8 +215,8 @@ const draw = (kit, r, top) => {
   })();
 
   const model = (() => {
-    const x = 125,
-      base = top + 284;
+    const x = 125;
+    const base = top + 284;
     return (
       shape(box(x - 24, base - 96, x + 24, base, r, 20, 0.8), WALL, 2.8) +
       [0, 1, 2]

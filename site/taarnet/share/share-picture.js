@@ -1,5 +1,5 @@
 import { lettersReady, makeCanvas, pngOf } from '../../assets/js/core/pictures.js';
-import { secondsText } from '../ride/ride-record.js';
+import { oneDecimal } from '../../assets/js/core/text.js';
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
@@ -62,7 +62,7 @@ const drawTime = (g, seconds) => {
   g.font = '700 40px "DM Sans"';
   g.fillText('Jeg trillede ned på', 0, -80);
   g.font = '400 190px "Caveat Brush"';
-  g.fillText(`${secondsText(seconds)} s`, 0, 70);
+  g.fillText(`${oneDecimal(seconds)} s`, 0, 70);
   g.font = '700 34px "DM Sans"';
   g.fillText('ostmedbolle.dk/taarnet', 0, 135);
   g.restore();

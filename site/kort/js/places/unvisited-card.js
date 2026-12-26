@@ -1,3 +1,4 @@
+import { oneDecimal } from '../../../assets/js/core/text.js';
 import { stationer } from './place-data.js';
 import { highlightPlace } from '../map/map.js';
 import {
@@ -32,7 +33,6 @@ import {
   createExternalLink,
   createIcon,
   directionsUrl,
-  formatScore,
   narrowScreen,
 } from '../core/helpers.js';
 
@@ -50,10 +50,10 @@ const forwardLine = (icon, text, onClick) => {
 };
 
 const nextStepLine = place => {
-  const brand = brandOf(place),
-    score = brand?.besog[0].bmo;
+  const brand = brandOf(place);
+  const score = brand?.besog[0].bmo;
   if (score != null)
-    return forwardLine(BUN_ICON, `BMO gav en anden ${brand.navn} ${formatScore(score)}`, e =>
+    return forwardLine(BUN_ICON, `BMO gav en anden ${brand.navn} ${oneDecimal(score)}`, e =>
       showPlace(brand, 'fly', e.detail === 0),
     );
   if (!place.kandidat) return null;
@@ -79,14 +79,14 @@ const factLines = place => {
 };
 
 const compactCard = (place, route) => {
-  const card = createElement('div', 'kort'),
-    top = createElement('div', 'kort-top'),
-    bun = createElement('span', 'kort-score bleg'),
-    details = createElement('div'),
-    info = createElement('div', 'kort-info'),
-    buttons = createElement('div', 'kort-knapper'),
-    infoButton = createButton('ig alt detaljer', 'Info'),
-    status = openingStatus(place);
+  const card = createElement('div', 'kort');
+  const top = createElement('div', 'kort-top');
+  const bun = createElement('span', 'kort-score bleg');
+  const details = createElement('div');
+  const info = createElement('div', 'kort-info');
+  const buttons = createElement('div', 'kort-knapper');
+  const infoButton = createButton('ig alt detaljer', 'Info');
+  const status = openingStatus(place);
   bun.append(createBunImage(place.bun, 44, 31));
   details.append(...titleLines(place), createElement('p', 'kort-folk'));
   top.append(bun, details, shareButton(place, false));
@@ -100,11 +100,11 @@ const compactCard = (place, route) => {
 };
 
 const fullCard = (place, route) => {
-  const section = createElement('section', 'ubesoegt'),
-    header = createElement('header', 'bleg'),
-    details = createElement('div'),
-    community = createElement('div', 'folk'),
-    links = createElement('div', 'handlinger');
+  const section = createElement('section', 'ubesoegt');
+  const header = createElement('header', 'bleg');
+  const details = createElement('div');
+  const community = createElement('div', 'folk');
+  const links = createElement('div', 'handlinger');
   details.append(...titleLines(place), openingHoursDetails(place), ...factLines(place));
   header.append(createBunImage(place.bun, 56, 56), details);
   community.append(createElement('p', 'folk-linje'), ratingButton(place));
@@ -130,8 +130,8 @@ export const openUnvisited = (place, flight = true, fromKeyboard = false) => {
   resetVote();
   updateToolbarButtons();
   forgetSunLines();
-  const route = directionsUrl(place.lat, place.lon),
-    sections = [compactCard(place, route), fullCard(place, route)];
+  const route = directionsUrl(place.lat, place.lon);
+  const sections = [compactCard(place, route), fullCard(place, route)];
   if (state.cameFromList)
     sections.unshift(
       createBackButton('Liste', e => actions.showList(e.detail === 0 ? place : null)),
@@ -148,7 +148,7 @@ export const openUnvisited = (place, flight = true, fromKeyboard = false) => {
 };
 
 export const openUnvisitedLink = async slug => {
-  const places = await loadUnvisited().catch(() => []),
-    place = places.find(candidate => candidate.slug === slug);
+  const places = await loadUnvisited().catch(() => []);
+  const place = places.find(candidate => candidate.slug === slug);
   if (place) openUnvisited(place, 'fly');
 };

@@ -33,8 +33,8 @@ const crumbTile = colors =>
     ctx.fillStyle = colors.rye;
     ctx.fillRect(0, 0, 360, 360);
     for (let i = 0; i < 46; i++) {
-      const x = 14 + chance(i) * 332,
-        y = 14 + chance(i + 60) * 332;
+      const x = 14 + chance(i) * 332;
+      const y = 14 + chance(i + 60) * 332;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(chance(i + 7) * 3);
@@ -45,10 +45,10 @@ const crumbTile = colors =>
   });
 
 const plant = (ctx, x, index, time) => {
-  const y = heightAt(x) + 3,
-    kind = chance(index * 3.3),
-    lean = Math.atan(slopeAt(x)) * 0.5,
-    sway = Math.sin(time * 1.6 + index) * 3;
+  const y = heightAt(x) + 3;
+  const kind = chance(index * 3.3);
+  const lean = Math.atan(slopeAt(x)) * 0.5;
+  const sway = Math.sin(time * 1.6 + index) * 3;
   at(ctx, x, y, { turn: lean, sx: 0.8 + chance(index) * 0.4 }, () => {
     if (kind < 0.56) {
       const stems = `M-9 4Q-13-20 ${-20 + sway}-34M0 4Q0-26 ${3 + sway}-48M8 4Q12-18 ${20 + sway}-28`;
@@ -73,15 +73,15 @@ const plant = (ctx, x, index, time) => {
 const plants = (ctx, from, to, time) => {
   const [bridgeFrom, bridgeTo] = BRIDGE;
   for (let i = Math.floor(from / 170); i < to / 170; i++) {
-    const x = i * 170 + chance(i) * 110,
-      onBridge = x >= bridgeFrom - 170 && x <= bridgeTo + 140;
+    const x = i * 170 + chance(i) * 110;
+    const onBridge = x >= bridgeFrom - 170 && x <= bridgeTo + 140;
     if (chance(i + 0.5) < 0.62 && !onBridge && x < LIP - 60) plant(ctx, x, i, time);
   }
 };
 
 const knife = (ctx, time) => {
-  const [from, to] = BRIDGE,
-    y = heightAt(from) + 1;
+  const [from, to] = BRIDGE;
+  const y = heightAt(from) + 1;
   paint(
     ctx,
     `M${from - 110} ${y}H${to - 260}V${y + 40}H${from + 60}Q${from - 70} ${y + 40} ${from - 110} ${y}Z`,
@@ -124,8 +124,8 @@ const surface = (ctx, left, right, drop) => {
 
 const chevrons = (ctx, x, strong, time) => {
   for (let i = 0; i < 4; i++) {
-    const px = x + 210 + i * 74,
-      blink = 0.35 + 0.65 * Math.max(0, Math.sin(time * 5 - i * 0.9));
+    const px = x + 210 + i * 74;
+    const blink = 0.35 + 0.65 * Math.max(0, Math.sin(time * 5 - i * 0.9));
     at(ctx, px, heightAt(px) + 30, { turn: Math.atan(slopeAt(px)), alpha: strong * blink }, () =>
       paint(ctx, 'M-12-12L6 0L-12 12', null, 9, '#ff632c'),
     );
@@ -133,8 +133,8 @@ const chevrons = (ctx, x, strong, time) => {
 };
 
 export const createGround = (night, signs) => {
-  const colors = night ? NIGHT : DAY,
-    tile = crumbTile(colors);
+  const colors = night ? NIGHT : DAY;
+  const tile = crumbTile(colors);
   let pattern = null;
 
   const slab = (ctx, left, right, bottom) => {
@@ -181,11 +181,11 @@ export const createGround = (night, signs) => {
   };
 
   const gorge = (ctx, a, b, bottom, time) => {
-    const y = heightAt(a),
-      level = y + 300,
-      back = new Path2D(
-        `M${a - 4} ${bottom}V${y + 96}C${a + 120} ${y + 70} ${a + 190} ${y + 180} ${a + 330} ${y + 186}S${b - 260} ${y + 120} ${b - 170} ${y + 104}S${b - 40} ${y + 60} ${b + 4} ${y + 74}V${bottom}Z`,
-      );
+    const y = heightAt(a);
+    const level = y + 300;
+    const back = new Path2D(
+      `M${a - 4} ${bottom}V${y + 96}C${a + 120} ${y + 70} ${a + 190} ${y + 180} ${a + 330} ${y + 186}S${b - 260} ${y + 120} ${b - 170} ${y + 104}S${b - 40} ${y + 60} ${b + 4} ${y + 74}V${bottom}Z`,
+    );
     paint(ctx, back, colors.ryeDark, 3);
     paint(
       ctx,
@@ -221,10 +221,10 @@ export const createGround = (night, signs) => {
     },
     draw: (ctx, { left, top, width, height }, time, { pop, help, hold }) => {
       pattern ??= ctx.createPattern(tile, 'repeat');
-      const from = Math.floor(left / STEP) * STEP - STEP,
-        to = Math.min(LIP, left + width + STEP * 2),
-        bottom = top + height + 30,
-        [a, b] = BRIDGE;
+      const from = Math.floor(left / STEP) * STEP - STEP;
+      const to = Math.min(LIP, left + width + STEP * 2);
+      const bottom = top + height + 30;
+      const [a, b] = BRIDGE;
       plants(ctx, from, to, time);
       for (const [i, x] of SIGNS.entries())
         if (x > from - 200 && x < to + 200)

@@ -19,8 +19,8 @@ export const blob = (cx, cy, rx, ry, bumps, random, amount = 1.6) =>
   curve(
     wobble(
       Array.from({ length: 30 }, (_, i) => {
-        const t = (Math.PI * 2 * i) / 30,
-          k = 1 + 0.08 * Math.sin(t * bumps);
+        const t = (Math.PI * 2 * i) / 30;
+        const k = 1 + 0.08 * Math.sin(t * bumps);
         return [cx + rx * k * Math.cos(t), cy + ry * k * Math.sin(t)];
       }),
       random,

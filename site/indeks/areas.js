@@ -1,6 +1,7 @@
-import { make, makeSvg } from '../assets/js/core/elements.js';
-import { byId, fill } from './dom.js';
-import { date, decimal, kr, kroner, listOf, percentChange, whole } from './format.js';
+import { byId, make, makeSvg } from '../assets/js/core/elements.js';
+import { joinWithAnd } from '../assets/js/core/text.js';
+import { fill } from './dom.js';
+import { date, decimal, kr, kroner, percentChange, whole } from './format.js';
 import { FEW_IN_AREA } from './facts.js';
 import { holm } from './stats.js';
 import { addHit } from './tooltip.js';
@@ -10,10 +11,10 @@ const NEUTRAL_HEADING = 'Prisen område for område';
 const CEILING = 60;
 const LEVEL = 0.05;
 
-const box = byId('omr'),
-  heading = byId('omr-h'),
-  modelLine = byId('omr-model'),
-  table = byId('omr-tabel');
+const box = byId('omr');
+const heading = byId('omr-h');
+const modelLine = byId('omr-model');
+const table = byId('omr-tabel');
 
 const effectOf = (models, name) => models.index.areas.find(area => area.area === name);
 
@@ -24,7 +25,7 @@ const testedAreas = models => {
 };
 
 const headingFor = (named, dearer, cheaper, base) => {
-  const names = areas => listOf(areas.map(area => area.area));
+  const names = areas => joinWithAnd(areas.map(area => area.area));
   if (!named.length) return 'Ingen områder skiller sig tydeligt ud';
   if (dearer.length && cheaper.length)
     return `${names(dearer)} er dyrere og ${names(cheaper)} billigere end ${base}`;
@@ -55,7 +56,7 @@ const writeHeading = (facts, models) => {
   const details = named.map(describeArea);
   modelLine.textContent = `Når år og BMO-score holdes fast, er ${
     details.length
-      ? `${listOf(details)} end ${base}. Forskellen holder, også når alle ${tested.length} områder prøves på én gang.`
+      ? `${joinWithAnd(details)} end ${base}. Forskellen holder, også når alle ${tested.length} områder prøves på én gang.`
       : `ingen af de ${tested.length} områder tydeligt dyrere eller billigere end ${base}.`
   }`;
   markPending(modelLine, false);

@@ -1,5 +1,6 @@
 import { clamp } from '../../../assets/js/core/numbers.js';
-import { bake, chance, dot, ease, mix, near } from '../draw.js';
+import { smooth } from '../../../assets/js/core/easing.js';
+import { bake, chance, dot, mix, near } from '../draw.js';
 import { cloud, gull, sky, waves } from '../things.js';
 import { walkFrame } from '../walker.js';
 import { feather, holder, lamp, sway } from './props.js';
@@ -36,9 +37,9 @@ const placeAt = along => {
   let rest = along;
   for (let i = 0; i < LEGS.length; i++) {
     if (rest <= LEGS[i] || i === LEGS.length - 1) {
-      const share = clamp(rest / LEGS[i]),
-        [ax, ay] = STEPS[i],
-        [bx, by] = STEPS[i + 1];
+      const share = clamp(rest / LEGS[i]);
+      const [ax, ay] = STEPS[i];
+      const [bx, by] = STEPS[i + 1];
       return { x: mix(ax, bx, share), y: mix(ay, by, share), flip: bx < ax, stair: ay !== by };
     }
     rest -= LEGS[i];
@@ -47,18 +48,18 @@ const placeAt = along => {
 };
 
 export const createClimb = (stage, onDone) => {
-  const { camera, input, particles, view, walker, lines, dom, night } = stage,
-    moods = { boots: 9, bed: 9, pears: 0 },
-    tower = createTower(Math.min(2.2, view.dpr * 1.15), night),
-    colors = night ? NIGHT : DAY;
-  let along = 0,
-    speed = 0,
-    time = 0,
-    top = 0,
-    flash = 0,
-    backdrop = null,
-    walked = 0,
-    done = false;
+  const { camera, input, particles, view, walker, lines, dom, night } = stage;
+  const moods = { boots: 9, bed: 9, pears: 0 };
+  const tower = createTower(Math.min(2.2, view.dpr * 1.15), night);
+  const colors = night ? NIGHT : DAY;
+  let along = 0;
+  let speed = 0;
+  let time = 0;
+  let top = 0;
+  let flash = 0;
+  let backdrop = null;
+  let walked = 0;
+  let done = false;
 
   const zoomFor = () => clamp(Math.min(view.w / 540, view.h / 560), 0.6, 1.5);
 
@@ -91,9 +92,9 @@ export const createClimb = (stage, onDone) => {
 
   const step = dt => {
     time += dt;
-    const [sideways, upwards] = input.keys,
-      climbing = input.press || upwards < 0 || sideways > 0 || along > WHOLE - 130,
-      want = along < WHOLE && climbing ? PACE : 0;
+    const [sideways, upwards] = input.keys;
+    const climbing = input.press || upwards < 0 || sideways > 0 || along > WHOLE - 130;
+    const want = along < WHOLE && climbing ? PACE : 0;
     speed = near(speed, want, 9, dt);
     const before = along;
     along = Math.min(WHOLE, along + speed * dt);
@@ -105,18 +106,18 @@ export const createClimb = (stage, onDone) => {
       if (moods[name] && moods[name] < 9) moods[name] += dt;
     }
     if (along >= WHOLE) crown(dt);
-    const at = placeAt(along),
-      zoom = zoomFor() * (1 + ease(clamp(top / 2)) * 0.25);
+    const at = placeAt(along);
+    const zoom = zoomFor() * (1 + smooth(clamp(top / 2)) * 0.25);
     camera.zoom = near(camera.zoom, zoom, 3, dt);
     camera.x = near(camera.x, at.x * 0.18, 4, dt);
     camera.y = near(camera.y, at.y - (top ? 96 : 120), 5, dt);
   };
 
   const drawSea = ctx => {
-    const left = camera.left - 10,
-      right = left + camera.width + 20,
-      bottom = camera.top + camera.height + 10,
-      [water, foam] = colors.sea;
+    const left = camera.left - 10;
+    const right = left + camera.width + 20;
+    const bottom = camera.top + camera.height + 10;
+    const [water, foam] = colors.sea;
     for (let i = 0; i < 6; i++)
       cloud(
         ctx,
@@ -156,9 +157,9 @@ export const createClimb = (stage, onDone) => {
   };
 
   const drawHero = ctx => {
-    const at = placeAt(along),
-      flown = ease(clamp((top - 0.95) / 0.75)),
-      hand = at.x + (at.flip ? -34 : 34);
+    const at = placeAt(along);
+    const flown = smooth(clamp((top - 0.95) / 0.75));
+    const hand = at.x + (at.flip ? -34 : 34);
     walker.draw(ctx, pose(), at.x, at.y + (at.stair ? 4 : 0), { size: 0.74, flip: at.flip });
     lamp(
       ctx,

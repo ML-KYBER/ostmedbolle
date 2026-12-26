@@ -22,14 +22,6 @@ const priceClassOf = price => {
 
 const radiusOf = score => 0.4 + ((Math.min(6, Math.max(2, score)) - 2) / 4) * 1.0;
 
-export const scoreText = score => score.toFixed(1).replace('.', ',');
-
-export const priceText = price =>
-  price == null ? 'ikke oplyst' : `${String(price).replace('.', ',')} kr.`;
-
-export const dateText = date =>
-  new Intl.DateTimeFormat('da-DK', { dateStyle: 'long' }).format(new Date(`${date}T12:00:00`));
-
 const hashOf = text => [...text].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
 
 const planetOf = (place, ringIndex) => {

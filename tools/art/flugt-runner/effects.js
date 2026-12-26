@@ -21,8 +21,8 @@ import {
 } from './paint.js';
 
 const puff = (size, fade) => {
-  const c = 40,
-    s = size;
+  const c = 40;
+  const s = size;
   return (
     `<g opacity="${fade}">` +
     ring(c - s * 0.45, c + s * 0.25, s * 0.5, SMOKE, 2.4) +
@@ -37,9 +37,9 @@ const puff = (size, fade) => {
 
 const dust = step => {
   const r = seeded(281 + step);
-  const spread = 12 + step * 9,
-    size = 8 + step * 2.5,
-    fade = [0.95, 0.7, 0.4][step];
+  const spread = 12 + step * 9;
+  const size = 8 + step * 2.5;
+  const fade = [0.95, 0.7, 0.4][step];
   return (
     `<g opacity="${fade}">` +
     [-1, 1]

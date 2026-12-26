@@ -1,5 +1,6 @@
 const themeMeta = document.querySelector('meta[name="theme-color"]');
 const lightColor = themeMeta ? themeMeta.content : '';
+
 function followTheme() {
   let dark = false;
   try {
@@ -8,6 +9,7 @@ function followTheme() {
   document.documentElement.classList.toggle('dark', dark);
   if (themeMeta) themeMeta.content = dark ? '#141B2F' : lightColor;
 }
+
 followTheme();
 if (location.pathname.indexOf('/kort') !== 0) {
   addEventListener('storage', function (e) {
@@ -23,6 +25,7 @@ if (location.pathname.indexOf('/kort') !== 0) {
   addEventListener('error', offerRetry, true);
   addEventListener('unhandledrejection', offerRetry);
 }
+
 function offerRetry(e) {
   const line = document.querySelector('.tal');
   const isScript = e.target === window || e.target.tagName === 'SCRIPT';
@@ -37,6 +40,7 @@ function offerRetry(e) {
   line.replaceChildren('Kunne ikke hentes. ', button);
   document.documentElement.classList.add('venter');
 }
+
 addEventListener('pagereveal', function (e) {
   if (!e.viewTransition) return;
   const act = window.navigation && navigation.activation;

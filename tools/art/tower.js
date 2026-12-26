@@ -103,14 +103,14 @@ const ROOFS = {
 const ROOF_ORDER = ['gable', 'flat', 'stepped', 'gable', 'spire', 'flat', 'dome', 'gable', 'stack'];
 
 const farBuildings = () => {
-  const random = seeded(47),
-    buildings = [];
-  let x = 0,
-    turn = 0;
+  const random = seeded(47);
+  const buildings = [];
+  let x = 0;
+  let turn = 0;
   while (x < SHEET - 150) {
-    const width = 70 + Math.round(random() * 80),
-      roof = ROOF_ORDER[turn++ % ROOF_ORDER.length],
-      tall = roof === 'spire' || roof === 'stack' || roof === 'dome';
+    const width = 70 + Math.round(random() * 80);
+    const roof = ROOF_ORDER[turn++ % ROOF_ORDER.length];
+    const tall = roof === 'spire' || roof === 'stack' || roof === 'dome';
     buildings.push({
       x,
       width,
@@ -133,11 +133,11 @@ const windowRow = (x, width, wy, random) => {
 };
 
 const farLayer = colours => {
-  const buildings = farBuildings(),
-    outline = buildings.flatMap(({ x, width, roof, top }) => ROOFS[roof](x, width, top)),
-    line = outline.map(([x, y]) => `${round(x)},${round(y)}`).join('L'),
-    random = seeded(9),
-    windows = [];
+  const buildings = farBuildings();
+  const outline = buildings.flatMap(({ x, width, roof, top }) => ROOFS[roof](x, width, top));
+  const line = outline.map(([x, y]) => `${round(x)},${round(y)}`).join('L');
+  const random = seeded(9);
+  const windows = [];
   if (colours.window)
     for (const { x, width, top } of buildings)
       for (let wy = top + 16; wy < FAR.height - 20; wy += 26)
@@ -162,17 +162,17 @@ const outlineOf = body => {
 const inside = (points, x, y) => {
   let within = false;
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-    const [ax, ay] = points[i],
-      [bx, by] = points[j];
+    const [ax, ay] = points[i];
+    const [bx, by] = points[j];
     if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) within = !within;
   }
   return within;
 };
 
 const nearWindows = (body, colour) => {
-  const points = outlineOf(body),
-    random = seeded(23),
-    windows = [];
+  const points = outlineOf(body);
+  const random = seeded(23);
+  const windows = [];
   for (let y = 150; y < 300; y += 24)
     for (let x = 14; x < 1590; x += 22) {
       const fits = [
@@ -187,10 +187,10 @@ const nearWindows = (body, colour) => {
 };
 
 const half = (colours, night) => {
-  const skyline = symbol('skyline'),
-    cloud = id => resolve(symbol(id), colours),
-    disc = night ? symbol('maane') : symbol('sol'),
-    discScale = night ? 2.6 : 2.2;
+  const skyline = symbol('skyline');
+  const cloud = id => resolve(symbol(id), colours);
+  const disc = night ? symbol('maane') : symbol('sol');
+  const discScale = night ? 2.6 : 2.2;
   return (
     `<g transform="translate(0,${NEAR.y}) scale(${NEAR.scale})">${resolve(skyline, colours)}${
       night ? nearWindows(skyline, colours.window) : ''

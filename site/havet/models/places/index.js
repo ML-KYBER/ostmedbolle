@@ -10,6 +10,7 @@ import { buildSmoer } from './smoer.js';
 import { buildStorm } from './storm.js';
 import { buildUkendt } from './ukendt.js';
 import { buildVrag } from './vrag.js';
+
 const builders = {
   havn: buildHavn,
   fyr: buildFyr,

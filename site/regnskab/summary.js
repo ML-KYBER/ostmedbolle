@@ -1,5 +1,5 @@
+import { capitalise, joinWithAnd, oneDecimal, wholeNumber } from '../assets/js/core/text.js';
 import { WEEKDAYS } from './facts.js';
-import { capitalise, joinWithAnd, oneDecimal, wholeNumber } from './text.js';
 
 // Each row is a label, a value and whether it takes the whole width of the card.
 export const summaryRows = facts => [

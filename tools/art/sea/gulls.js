@@ -1,15 +1,16 @@
 import * as H from './hand.js';
+
 const { C, INK, seeded, shape, soft, line, dot } = H;
 const { oblong, move, sparkle } = H;
 
-const VIEW = '0 0 120 160',
-  BODY = '#FFFDF7',
-  SHADE = '#DFE3EA',
-  WING = '#B4BDCC',
-  WING_DARK = '#97A1B6',
-  TIP = '#3A3340',
-  LEG = '#FFA9A0',
-  BEAK = C.cheese;
+const VIEW = '0 0 120 160';
+const BODY = '#FFFDF7';
+const SHADE = '#DFE3EA';
+const WING = '#B4BDCC';
+const WING_DARK = '#97A1B6';
+const TIP = '#3A3340';
+const LEG = '#FFA9A0';
+const BEAK = C.cheese;
 
 const foot = x =>
   line(`M${x},128V152`, 6) +
@@ -96,6 +97,7 @@ const flyBody = () =>
   ) +
   line('M60,111L44,116M66,110L52,117', 5) +
   line('M60,111L44,116M66,110L52,117', 2.2, LEG);
+
 const flyHead = () =>
   shape('M106,79L117,82Q121,86 116,91L105,90Z', BEAK, 2.4) +
   line('M107,85.500L116,86.500', 1.6) +
@@ -117,6 +119,7 @@ const wingUp = (tone, dx, far) =>
         : line('M33,58Q46,66 60,82M42,74Q50,78 55,86', 2, INK, { opacity: '.35' }) +
           line('M40,46Q56,60 64,76', 2.6, '#D3DAE4')),
   );
+
 const wingDown = (tone, far) =>
   shape('M40,86Q38,112 24,130Q18,140 24,146Q38,142 50,126Q66,108 72,86Q56,78 40,86Z', tone, 2.8) +
   soft('M24,146Q38,142 47,130L33,119Q29,124 24,130Q18,140 24,146Z', TIP) +
@@ -125,6 +128,7 @@ const wingDown = (tone, far) =>
   (far ? '' : line('M42,110Q52,104 60,92M40,98Q48,96 54,88', 2, INK, { opacity: '.35' }));
 
 const flyingUp = () => wingUp('#D3DAE4', 26, true) + flyBody() + flyHead() + wingUp(WING, 0, false);
+
 const flyingDown = () =>
   `<g transform="translate(20 -8)">${wingDown('#D3DAE4', true)}</g>` +
   move(0, -8, flyBody() + flyHead() + wingDown(WING, false));

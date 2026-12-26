@@ -14,9 +14,9 @@ import {
 } from './paint.js';
 
 export const officer = (r, x, y, w, tash, uniform) => {
-  const s = w / 100,
-    at = (a, b) => [x + a * s, y + b * s],
-    ink = Math.max(2.2, 3 * s);
+  const s = w / 100;
+  const at = (a, b) => [x + a * s, y + b * s];
+  const ink = Math.max(2.2, 3 * s);
   const p = list => list.map(([a, b]) => at(a, b));
   const L = (a, b) => `${num(x + a * s)},${num(y + b * s)}`;
   let body = bun(r, x, y, w, 'look');
@@ -96,6 +96,7 @@ export const officer = (r, x, y, w, tash, uniform) => {
     shape(`M${L(-8, -76)}L${L(8, -76)}L${L(6, -89)}Z`, CHEESE, ink * 0.7)
   );
 };
+
 export const lampBody = (x, y) =>
   shape(
     `M${x - 13},${y + 7}Q${x - 13},${y - 8} ${x},${y - 8}Q${x + 13},${y - 8} ${x + 13},${y + 7}Z`,

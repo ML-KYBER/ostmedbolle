@@ -102,9 +102,9 @@ const buildCheeseSets = places => {
 const nearestWord = (word, vocabulary) => {
   const limit = fuzzyLimit(word);
   if (!limit) return null;
-  let best = null,
-    bestDistance = limit + 1,
-    tied = false;
+  let best = null;
+  let bestDistance = limit + 1;
+  let tied = false;
   for (const candidate of vocabulary) {
     if (Math.abs(candidate.length - word.length) > limit) continue;
     const distance = editDistance(word, candidate);
@@ -169,24 +169,26 @@ const limitOf = query => {
 const byScore = (a, b) => (b.bmo ?? -1) - (a.bmo ?? -1) || a.index - b.index;
 
 const orderBy = kind => (a, b) => {
-  const field = SORT_FIELDS[kind],
-    aMissing = a[field] == null,
-    bMissing = b[field] == null;
+  const field = SORT_FIELDS[kind];
+  const aMissing = a[field] == null;
+  const bMissing = b[field] == null;
   if (aMissing !== bMissing) return aMissing ? 1 : -1;
   return aMissing ? byScore(a, b) : SORTS[kind](a, b) || byScore(a, b);
 };
 
 export const createAsker = places => {
-  const phrases = buildPhrases(places),
-    cheeseSets = buildCheeseSets(places),
-    ignored = new Set([...STOPWORDS, ...SINGULAR_WORDS, ...PLURAL_WORDS]),
-    vocabulary = [...new Set([...phrases.keys(), ...ignored])].filter(word => !word.includes(' ')),
-    longest = Math.max(...[...phrases.keys()].map(key => key.split(' ').length));
+  const phrases = buildPhrases(places);
+  const cheeseSets = buildCheeseSets(places);
+  const ignored = new Set([...STOPWORDS, ...SINGULAR_WORDS, ...PLURAL_WORDS]);
+  const vocabulary = [...new Set([...phrases.keys(), ...ignored])].filter(
+    word => !word.includes(' '),
+  );
+  const longest = Math.max(...[...phrases.keys()].map(key => key.split(' ').length));
 
   const matchPhrase = (tokens, i) => {
     for (let len = Math.min(longest, tokens.length - i); len >= 1; len--) {
-      const words = tokens.slice(i, i + len).map(token => token.word),
-        apply = phrases.get(words.join(' '));
+      const words = tokens.slice(i, i + len).map(token => token.word);
+      const apply = phrases.get(words.join(' '));
       if (apply) return { len, apply };
     }
     return null;
@@ -206,8 +208,8 @@ export const createAsker = places => {
   };
 
   const parse = text => {
-    const query = emptyQuery(),
-      tokens = tokenise(text);
+    const query = emptyQuery();
+    const tokens = tokenise(text);
     query.empty = tokens.length === 0;
     for (let i = 0; i < tokens.length; i++) {
       const match = matchNumber(tokens, i) ?? matchPhrase(tokens, i);
@@ -236,9 +238,9 @@ export const createAsker = places => {
     });
 
   const answer = (query, context) => {
-    const hasPosition = Boolean(context.distance),
-      useDistance = query.near && hasPosition,
-      found = [];
+    const hasPosition = Boolean(context.distance);
+    const useDistance = query.near && hasPosition;
+    const found = [];
     let unknownHours = 0;
     places.forEach((place, index) => {
       if (!isWanted(query, place, index, context)) return;

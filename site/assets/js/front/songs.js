@@ -167,8 +167,8 @@ const setupPanel = () => {
   });
   songPanel.addEventListener('pointerup', e => {
     if (!swipe || swipe.id !== e.pointerId) return;
-    const dx = e.clientX - swipe.x,
-      dy = e.clientY - swipe.y;
+    const dx = e.clientX - swipe.x;
+    const dy = e.clientY - swipe.y;
     swipe = null;
     if (dx < 60 || dx < Math.abs(dy) * 1.5) return;
     swiped = true;

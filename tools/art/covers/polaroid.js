@@ -16,57 +16,57 @@ import {
 } from './paint.js';
 
 export const polaroid = () => {
-  const random = seeded(37),
-    frame = drawn(
-      [
-        [38, 26],
-        [162, 26],
-        [162, 174],
-        [38, 174],
-      ],
-      random,
-      9,
-      1.3,
-    ),
-    photo = drawn(
-      [
-        [50, 38],
-        [150, 38],
-        [150, 138],
-        [50, 138],
-      ],
-      random,
-      10,
-      0.8,
-    ),
-    tape = drawn(
-      [
-        [78, 17],
-        [124, 20],
-        [122, 35],
-        [76, 32],
-      ],
-      random,
-      8,
-      0.8,
-    ),
-    heart = curve([
-      [140, 152],
-      [146, 147],
-      [151, 152],
-      [140, 164],
-      [129, 152],
-      [134, 147],
-    ]),
-    confetti = [
-      [62, 52, PINK],
-      [72, 70, CHEESE],
-      [140, 96, SKY],
-      [60, 104, '#9BD88F'],
-      [96, 50, CREAM],
-    ]
-      .map(([x, y, color]) => dot(x, y, 3, color))
-      .join('');
+  const random = seeded(37);
+  const frame = drawn(
+    [
+      [38, 26],
+      [162, 26],
+      [162, 174],
+      [38, 174],
+    ],
+    random,
+    9,
+    1.3,
+  );
+  const photo = drawn(
+    [
+      [50, 38],
+      [150, 38],
+      [150, 138],
+      [50, 138],
+    ],
+    random,
+    10,
+    0.8,
+  );
+  const tape = drawn(
+    [
+      [78, 17],
+      [124, 20],
+      [122, 35],
+      [76, 32],
+    ],
+    random,
+    8,
+    0.8,
+  );
+  const heart = curve([
+    [140, 152],
+    [146, 147],
+    [151, 152],
+    [140, 164],
+    [129, 152],
+    [134, 147],
+  ]);
+  const confetti = [
+    [62, 52, PINK],
+    [72, 70, CHEESE],
+    [140, 96, SKY],
+    [60, 104, '#9BD88F'],
+    [96, 50, CREAM],
+  ]
+    .map(([x, y, color]) => dot(x, y, 3, color))
+    .join('');
   return `<g transform="rotate(-7 100 100)">${[
     sticker(frame, CREAM),
     `<clipPath id="foto"><path d="${photo}"/></clipPath>`,

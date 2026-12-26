@@ -21,8 +21,8 @@ import {
 } from './paint.js';
 
 export const car = () => {
-  const r = seeded(907),
-    glass = p => shape(loose(p, r, 0.8), GLASS, 2.8);
+  const r = seeded(907);
+  const glass = p => shape(loose(p, r, 0.8), GLASS, 2.8);
   return (
     shape(box(2, 99, 24, 109, r, 10, 0.6), SLATE, 2.8) +
     shape(box(196, 99, 218, 109, r, 10, 0.6), SLATE, 2.8) +

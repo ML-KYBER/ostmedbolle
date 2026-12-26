@@ -1,5 +1,6 @@
 const themeMeta = document.querySelector('meta[name="theme-color"]');
 const lightColor = themeMeta ? themeMeta.content : '';
+
 const followTheme = () => {
   let dark = false;
   try {
@@ -8,6 +9,7 @@ const followTheme = () => {
   document.documentElement.classList.toggle('dark', dark);
   if (themeMeta) themeMeta.content = dark ? '#141B2F' : lightColor;
 };
+
 followTheme();
 addEventListener('storage', e => {
   if (e.key === 'bmo-mode' || e.key === null) followTheme();

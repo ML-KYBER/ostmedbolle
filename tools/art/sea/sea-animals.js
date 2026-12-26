@@ -1,4 +1,5 @@
 import * as H from './hand.js';
+
 const { C, INK, num, shape, soft, line, dot, oblong, turn } = H;
 
 const VIEW = '0 0 200 130';
@@ -191,8 +192,8 @@ const crab = () => {
 
 const jellyfish = () => {
   const frill = Array.from({ length: 21 }, (_, i) => {
-    const x = 34 + i * 6.6,
-      y = 72 + 8 * Math.sin((i / 20) * Math.PI);
+    const x = 34 + i * 6.6;
+    const y = 72 + 8 * Math.sin((i / 20) * Math.PI);
     return `M${num(x)},${num(y)}q${i % 2 ? 3 : -3},8 0,15`;
   }).join('');
   const horse = (x, y, a) =>

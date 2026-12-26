@@ -17,6 +17,7 @@ const CREDIT =
   'Soldata 3D København, Københavns Kommune; 3D bymodel, Frederiksberg Kommune; CC BY 4.0; ændret';
 
 const started = performance.now();
+
 const report = (...parts) =>
   console.log(`${((performance.now() - started) / 1000).toFixed(0).padStart(4)} s`, ...parts);
 
@@ -42,8 +43,8 @@ edges = await dropCovered(edges, heights);
 report(edges.length / 6, 'add shadow of their own');
 writeArray(`${WORK}/edges.f64`, edges);
 
-const tiles = encodeTiles(edges),
-  size = writeArchive(ARCHIVE, tiles, { name: 'skygge', attribution: CREDIT });
+const tiles = encodeTiles(edges);
+const size = writeArchive(ARCHIVE, tiles, { name: 'skygge', attribution: CREDIT });
 report(
   `${tiles.length} tiles, ${(size / 1e6).toFixed(2)} MB, at most ${Math.max(...tiles.map(tile => tile.count))} edges in one`,
 );

@@ -25,11 +25,11 @@ export const cloud = seed => {
 
 export const sun = () =>
   Array.from({ length: 8 }, (_, i) => {
-    const t = (Math.PI * i) / 4,
-      x1 = 60 + 46 * Math.cos(t),
-      y1 = 60 + 46 * Math.sin(t),
-      x2 = 60 + 58 * Math.cos(t),
-      y2 = 60 + 58 * Math.sin(t);
+    const t = (Math.PI * i) / 4;
+    const x1 = 60 + 46 * Math.cos(t);
+    const y1 = 60 + 46 * Math.sin(t);
+    const x2 = 60 + 58 * Math.cos(t);
+    const y2 = 60 + 58 * Math.sin(t);
     return line(`M${num(x1)},${num(y1)}L${num(x2)},${num(y2)}`, 4.4);
   }).join('') + ring(60, 60, 36, CHEESE, 3.4);
 
@@ -40,8 +40,8 @@ export const moon = () =>
   dot(38, 76, 3, '#E8DCC2');
 
 export const skyline = () => {
-  const r = seeded(59),
-    pts = [[0, 320]];
+  const r = seeded(59);
+  const pts = [[0, 320]];
   const push = (...p) => pts.push(...p);
   push(
     [0, 240],

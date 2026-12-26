@@ -23,8 +23,8 @@ const createPool = () => {
     if (nearby.length) pool = nearby;
   }
   if (sunClock.on) {
-    const lit = sunnySlugs(shownTime()),
-      inSun = pool.filter(i => lit.has(steder[i].slug));
+    const lit = sunnySlugs(shownTime());
+    const inSun = pool.filter(i => lit.has(steder[i].slug));
     if (inSun.length) pool = inSun;
   }
   const wellRated = pool.filter(i => steder[i].besog[0].bmo >= WELL_RATED);

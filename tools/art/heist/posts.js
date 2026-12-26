@@ -64,8 +64,8 @@ export const barrier = () => {
     line(`M${x},40L${x - 13},104M${x},40L${x + 13},104`, 9.4) +
     line(`M${x},40L${x - 13},103M${x},40L${x + 13},103`, 5, WOOD);
   const plank = (y, h, n) => {
-    const d = box(6, y, 154, y + h, r, 22, 1),
-      step = 144 / n;
+    const d = box(6, y, 154, y + h, r, 22, 1);
+    const step = 144 / n;
     return (
       shape(d, CREAM, 3.4) +
       Array.from({ length: n / 2 }, (_, i) => {

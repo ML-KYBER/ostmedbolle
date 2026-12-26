@@ -1,15 +1,14 @@
-import { makeSvg } from '../assets/js/core/elements.js';
+import { byId, makeSvg } from '../assets/js/core/elements.js';
 import {
   createPlaceCard,
   showListPage,
   showListUnderMessage,
 } from '../assets/js/pages/place-cards.js';
+import { longDate, priceText } from '../assets/js/core/text.js';
 import { linkedNiche } from './guide/deep-link.js';
-import { cheeseText, dateText, gradeText, priceText } from './guide/page-text.js';
+import { cheeseText, gradeText } from './guide/page-text.js';
 
 const INK = '#2b1d14';
-
-const byId = id => document.getElementById(id);
 
 const towerDrawing = niches => {
   const lined = { stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' };
@@ -59,7 +58,7 @@ const towerDrawing = niches => {
 
 const factsOf = niche => {
   const price = priceText(niche.price).replace(/\.?$/, '.');
-  return `Bolle ${gradeText(niche.bun)}, smør ${gradeText(niche.butter)}, ost ${gradeText(niche.cheese)}. Ost: ${cheeseText(niche)}. Pris: ${price} Besøgt ${dateText(niche.date)}.`;
+  return `Bolle ${gradeText(niche.bun)}, smør ${gradeText(niche.butter)}, ost ${gradeText(niche.cheese)}. Ost: ${cheeseText(niche)}. Pris: ${price} Besøgt ${longDate(niche.date)}.`;
 };
 
 const cardOf = niche =>

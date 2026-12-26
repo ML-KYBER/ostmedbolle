@@ -8,14 +8,14 @@ const LIGHT = '#e8955a';
 const DEEP = '#9c4a28';
 
 const edge = Array.from({ length: 28 }, (_, i) => {
-  const angle = (i / 28) * Math.PI * 2,
-    crimp = 1 + (Math.sin(angle) > -0.35 ? 0.055 * (i % 2 ? 1 : -1) : 0);
+  const angle = (i / 28) * Math.PI * 2;
+  const crimp = 1 + (Math.sin(angle) > -0.35 ? 0.055 * (i % 2 ? 1 : -1) : 0);
   return [Math.cos(angle) * 0.34 * crimp, Math.sin(angle) * 0.215 * crimp];
 });
 
 const buildShell = () => {
-  const model = createModel(),
-    rim = sheet(shapeFrom(edge), { depth: 0.06 });
+  const model = createModel();
+  const rim = sheet(shapeFrom(edge), { depth: 0.06 });
   rim.rotateX(-Math.PI / 2);
   model
     .add(rim, LIGHT, { at: [0, 0.15, 0], line: 1.8 })
@@ -79,11 +79,11 @@ const buildLegs = odd => {
 };
 
 const buildClaw = side => {
-  const model = createModel(),
-    place = shape => {
-      shape.translate(0, 0, -0.17);
-      return shape;
-    };
+  const model = createModel();
+  const place = shape => {
+    shape.translate(0, 0, -0.17);
+    return shape;
+  };
   model
     .add(
       tube(
@@ -133,16 +133,16 @@ const buildClaw = side => {
 };
 
 export const krabbe = () => {
-  const { weights, pose } = createPoses(['sid', 'gaa', 'vink']),
-    group = new THREE.Group(),
-    inner = new THREE.Group(),
-    shell = buildShell(),
-    legs = [buildLegs(0), buildLegs(1)],
-    claws = [-1, 1].map(side => {
-      const claw = buildClaw(side);
-      claw.position.set(side * 0.2, 0.15, -0.13);
-      return claw;
-    });
+  const { weights, pose } = createPoses(['sid', 'gaa', 'vink']);
+  const group = new THREE.Group();
+  const inner = new THREE.Group();
+  const shell = buildShell();
+  const legs = [buildLegs(0), buildLegs(1)];
+  const claws = [-1, 1].map(side => {
+    const claw = buildClaw(side);
+    claw.position.set(side * 0.2, 0.15, -0.13);
+    return claw;
+  });
   inner.add(shell, ...claws);
   group.add(inner, ...legs);
   const update = t => {
@@ -152,9 +152,9 @@ export const krabbe = () => {
     inner.position.y = 0.012 * Math.sin(t * 1.8) + 0.03 * weights.vink + 0.015 * Math.abs(pace);
     inner.rotation.z = 0.05 * pace;
     for (let i = 0; i < 2; i++) {
-      const claw = claws[i],
-        side = i ? 1 : -1,
-        wave = weights.vink * (i ? 0.25 * Math.sin(t * 7) : 0.08 * Math.sin(t * 3));
+      const claw = claws[i];
+      const side = i ? 1 : -1;
+      const wave = weights.vink * (i ? 0.25 * Math.sin(t * 7) : 0.08 * Math.sin(t * 3));
       claw.rotation.set(
         0.15 + 0.85 * weights.vink,
         -side * (0.25 - 0.1 * weights.vink),

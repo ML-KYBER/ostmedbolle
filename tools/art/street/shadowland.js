@@ -5,13 +5,13 @@ import { curve, dot, drawn, line, num, oval, ring, seeded, shape, soft, wobble }
 import { blob } from './townsfolk.js';
 
 const DUSK_ROCK = '#3B3049';
-export const DUSK_DEEP = '#2B2340',
-  DUSK_WALL = '#4A3D60',
-  DUSK_WALL_LIGHT = '#5A4B73',
-  DUSK_WALL_DARK = '#382E4B',
-  DUSK_ROOF = '#241D36',
-  EMBER = '#FF8A3D',
-  GLOW = 'var(--glod, #FFC25A)';
+export const DUSK_DEEP = '#2B2340';
+export const DUSK_WALL = '#4A3D60';
+export const DUSK_WALL_LIGHT = '#5A4B73';
+export const DUSK_WALL_DARK = '#382E4B';
+export const DUSK_ROOF = '#241D36';
+export const EMBER = '#FF8A3D';
+export const GLOW = 'var(--glod, #FFC25A)';
 
 export const glowLine = (d, width = 2.6) =>
   line(d, width * 3, EMBER, { opacity: '.28' }) + line(d, width, GLOW);

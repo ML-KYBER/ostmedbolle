@@ -15,8 +15,8 @@ const paint = tiers([0.38, 0.654], ['#fff0a8', '#3f9b6b', '#d14e32']);
 
 const curl = model => {
   const points = Array.from({ length: 12 }, (_, i) => {
-    const angle = (i / 11) * Math.PI * 2.7,
-      reach = 0.5 - i * 0.036;
+    const angle = (i / 11) * Math.PI * 2.7;
+    const reach = 0.5 - i * 0.036;
     return [Math.cos(angle) * reach, 1.98 + Math.sin(angle) * reach, -0.35];
   });
   model.add(tube(points, 0.12, 22, 6), '#fff0a8', { line: 1.8 });

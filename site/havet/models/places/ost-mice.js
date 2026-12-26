@@ -2,10 +2,10 @@ import { THREE, INK, ball, box, createModel, lathe, rod, shapeFrom, slab } from 
 import { pairs, spar, within } from './shapes.js';
 import { arch, lantern, pane } from './props.js';
 
-export const CHEESE = '#ffb43f',
-  LIGHT = '#ffd27a',
-  SHADE = '#dd8a25',
-  DEEP = '#c97a12';
+export const CHEESE = '#ffb43f';
+export const LIGHT = '#ffd27a';
+export const SHADE = '#dd8a25';
+export const DEEP = '#c97a12';
 const FRONT = 10.1;
 
 const frontDoor = model => {
@@ -73,8 +73,8 @@ export const home = (model, hole) => {
 };
 
 export const mouse = () => {
-  const model = createModel(),
-    grey = '#c3cad8';
+  const model = createModel();
+  const grey = '#c3cad8';
   model.add(lathe(pairs([0, -0.5, 0.45, -0.45, 0.42, 0.1, 0.3, 0.45, 0, 0.58]), 9), grey, {
     line: 1.8,
   });

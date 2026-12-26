@@ -1,7 +1,8 @@
+import { clamp } from '../../core/numbers.js';
+import { smooth } from '../../core/easing.js';
 import * as THREE from '../../../three/three.module.min.js';
 import { GLTFLoader } from '../../../three/GLTFLoader.js';
 import { FOREARM, HEAD, LEFTARM, LEFTLEG, RIGHTLEG, UPPERARM } from './figure-parts.js';
-import { smooth } from './measures.js';
 
 const JOINTS = {
   shoulder: [0.06, 0.25, 0.19],
@@ -129,7 +130,7 @@ export const createFigure = () => {
         );
       }),
     appear: now => {
-      if (bornAt > 0 && !isSolid) setOpacity(smooth((now - bornAt) / 1400));
+      if (bornAt > 0 && !isSolid) setOpacity(smooth(clamp((now - bornAt) / 1400)));
     },
   };
 };

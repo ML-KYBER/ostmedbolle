@@ -2,12 +2,12 @@ import { hero } from '../core/dom.js';
 import { reducedMotion } from '../core/config.js';
 import { clamp } from '../core/numbers.js';
 
-const sign = hero.sign,
-  swing = { angle: 0, speed: 0, time: 0, frame: 0 };
+const sign = hero.sign;
+const swing = { angle: 0, speed: 0, time: 0, frame: 0 };
 
-let flight = null,
-  landing = 0,
-  away = false;
+let flight = null;
+let landing = 0;
+let away = false;
 
 const LEAVE = [
   {

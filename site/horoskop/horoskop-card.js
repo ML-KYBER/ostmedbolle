@@ -1,4 +1,5 @@
 import { createElement } from '../kort/js/core/helpers.js';
+import { tieLastWord } from '../assets/js/core/text.js';
 import { bunBadge } from './horoskop-bun.js';
 import { dayLabel, signById } from './horoskop-logic.js';
 
@@ -12,7 +13,6 @@ const PIPS = {
 };
 
 // Keeps the last two words on one line.
-const tied = text => text.replace(/ (\S+)$/, '\u00a0$1');
 
 const die = number => {
   const face = createElement('span', 'terning');
@@ -37,7 +37,7 @@ const createHead = (sign, day) => {
   title.append(
     createElement('p', 'horo-dag', dayLabel(day)),
     createElement('h2', 'horo-navn', sign.name),
-    createElement('p', 'horo-motto', tied(sign.motto)),
+    createElement('p', 'horo-motto', tieLastWord(sign.motto)),
   );
   head.append(badge, title);
   return head;
@@ -57,14 +57,14 @@ export const renderCard = (card, reading) => {
   const placeLine = createPlaceLine(reading);
   const facts = createElement('ul', 'fakta-liste');
   facts.append(
-    fact('Pris', createElement('span', null, tied(reading.price))),
-    fact('Ost', createElement('span', null, tied(reading.cheese))),
+    fact('Pris', createElement('span', null, tieLastWord(reading.price))),
+    fact('Ost', createElement('span', null, tieLastWord(reading.cheese))),
     fact('Heldig bydel', createElement('b', null, reading.district)),
     fact('Heldigt tal', die(reading.number)),
   );
   card.replaceChildren(
     head,
-    createElement('p', 'horo-humoer', tied(reading.mood)),
+    createElement('p', 'horo-humoer', tieLastWord(reading.mood)),
     placeLine,
     facts,
   );

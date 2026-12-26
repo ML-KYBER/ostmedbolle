@@ -26,9 +26,9 @@ setupSiteMenu();
 setupPageTransitions();
 document.documentElement.classList.add('js');
 
-const visits = pricedVisits(steder),
-  facts = describe(visits, steder, place => areaOf(place) !== 'Udlandet'),
-  drawCheck = setupCheck(visits);
+const visits = pricedVisits(steder);
+const facts = describe(visits, steder, place => areaOf(place) !== 'Udlandet');
+const drawCheck = setupCheck(visits);
 
 const renderModels = models => [
   () => renderIngredients(facts, models),
@@ -60,8 +60,9 @@ const redraw = () => {
   redrawIndexChart();
   drawAreas(facts);
 };
-let frame = 0,
-  width = innerWidth;
+
+let frame = 0;
+let width = innerWidth;
 new ResizeObserver(() => {
   if (Math.abs(innerWidth - width) < 2) return;
   width = innerWidth;

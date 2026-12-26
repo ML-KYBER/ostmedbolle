@@ -36,8 +36,8 @@ const foamRow = ([, size, offset]) => {
 };
 
 const crest = () => {
-  const root = makeSvg('svg', { viewBox: '0 0 336 48', preserveAspectRatio: 'none' }),
-    line = 'M6,14q18,-11 36,0t36,0 36,0 36,0 36,0 36,0 36,0 36,0 36,0';
+  const root = makeSvg('svg', { viewBox: '0 0 336 48', preserveAspectRatio: 'none' });
+  const line = 'M6,14q18,-11 36,0t36,0 36,0 36,0 36,0 36,0 36,0 36,0 36,0';
   root.append(
     makeSvg('path', { class: 'vand', d: `${line}Q250,52 168,44T6,14Z` }),
     makeSvg('path', { class: 'skum', d: line }),
@@ -89,8 +89,8 @@ export const createScene = (world, view) => {
   let papers = [];
 
   const make = entry => {
-    const name = `ting t-${entry.id}${entry.glows ? ' lyser' : ''}${entry.flip ? ' vendt' : ''}`,
-      node = el('div', { class: name }, symbolUse(entry.sheet, entry.id));
+    const name = `ting t-${entry.id}${entry.glows ? ' lyser' : ''}${entry.flip ? ' vendt' : ''}`;
+    const node = el('div', { class: name }, symbolUse(entry.sheet, entry.id));
     const after = [...things.values()].filter(
       thing => thing.entry.layer === entry.layer && thing.order > entry.order,
     );
@@ -102,8 +102,8 @@ export const createScene = (world, view) => {
   const keyOf = entry => `${entry.id}:${entry.x}`;
 
   const refresh = state => {
-    const flags = flagsFor(state),
-      wanted = setFor(flags).filter(entry => entry.id !== 'kaptajn');
+    const flags = flagsFor(state);
+    const wanted = setFor(flags).filter(entry => entry.id !== 'kaptajn');
     const keys = new Set(wanted.map(keyOf));
     for (const [key, thing] of things)
       if (!keys.has(key)) {
@@ -113,9 +113,9 @@ export const createScene = (world, view) => {
     for (const entry of wanted) {
       const key = keyOf(entry);
       if (things.has(key)) continue;
-      const order = SET.indexOf(entry),
-        node = make({ ...entry, order }),
-        placed = view.put(node, entry);
+      const order = SET.indexOf(entry);
+      const node = make({ ...entry, order });
+      const placed = view.put(node, entry);
       things.set(key, { entry, node, placed, order });
     }
     papers.forEach(view.drop);

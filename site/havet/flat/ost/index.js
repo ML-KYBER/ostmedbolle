@@ -18,23 +18,23 @@ const sideOf = (dx, dy) => {
 };
 
 export const play = async (stage, end) => {
-  const { camera, particles, input, view, lines, dom, walker } = stage,
-    mouse = await createFolk('mus', view.dpr),
-    cave = createCave(view, stage.night, lines.ridset),
-    chamber = createChamber(stage.sixes, Math.min(2, view.dpr * 1.1)),
-    man = createHero(stage),
-    guide = createGuide(stage, man),
-    taken = new Set(),
-    pings = [],
-    light = { glow: 0, dark: 0, radius: 250, shift: 0 };
-  let phase = 'leder',
-    clock = 0,
-    ready = 0,
-    horns = 0,
-    sung = 0,
-    seen = false,
-    answer = -9,
-    escape = null;
+  const { camera, particles, input, view, lines, dom, walker } = stage;
+  const mouse = await createFolk('mus', view.dpr);
+  const cave = createCave(view, stage.night, lines.ridset);
+  const chamber = createChamber(stage.sixes, Math.min(2, view.dpr * 1.1));
+  const man = createHero(stage);
+  const guide = createGuide(stage, man);
+  const taken = new Set();
+  const pings = [];
+  const light = { glow: 0, dark: 0, radius: 250, shift: 0 };
+  let phase = 'leder';
+  let clock = 0;
+  let ready = 0;
+  let horns = 0;
+  let sung = 0;
+  let seen = false;
+  let answer = -9;
+  let escape = null;
 
   const zoomFor = () => clamp(Math.min(view.w / 540, view.h / 470), 0.56, 1.3);
 
@@ -51,10 +51,10 @@ export const play = async (stage, end) => {
     ping(man.x, man.y - 20, false);
     camera.bump(4);
     stage.sound('horn');
-    const dx = HEART.x - man.x,
-      dy = HEART.y - man.y,
-      away = Math.hypot(dx, dy),
-      wait = 0.35 + away / 2600;
+    const dx = HEART.x - man.x;
+    const dy = HEART.y - man.y;
+    const away = Math.hypot(dx, dy);
+    const wait = 0.35 + away / 2600;
     if (away < HEART.r || man.x < 40) return;
     ping(HEART.x, HEART.y, true, wait);
     answer = clock + wait + Math.max(0.1, away / 1500);
@@ -131,8 +131,8 @@ export const play = async (stage, end) => {
     light.dark = near(light.dark, inside, 6, dt);
     light.radius = near(light.radius, 236 + room * 236 + Math.sin(clock * 7) * 3, 4, dt);
     light.shift = near(light.shift, room, 5, dt);
-    const zoom = zoomFor(),
-      lift = view.h > view.w ? 0.05 : 0;
+    const zoom = zoomFor();
+    const lift = view.h > view.w ? 0.05 : 0;
     camera.zoom = near(camera.zoom, zoom, 3, dt);
     camera.x = near(camera.x, man.x + man.vx * 0.34 + (man.x < 0 ? 90 : 0), 5, dt);
     camera.y = near(camera.y, man.y + man.vy * 0.3 - (view.h / zoom) * lift, 5, dt);
@@ -147,8 +147,8 @@ export const play = async (stage, end) => {
 
   const step = dt => {
     clock += dt;
-    const inside = clamp((man.x + 20) / 330),
-      room = clamp((HEART.r + 260 - cave.heartAway(man.x, man.y)) / 330);
+    const inside = clamp((man.x + 20) / 330);
+    const room = clamp((HEART.r + 260 - cave.heartAway(man.x, man.y)) / 330);
     steps[phase](dt);
     if (escape) lightEscape(dt);
     else follow(dt, inside, room);
@@ -170,8 +170,8 @@ export const play = async (stage, end) => {
   };
 
   const draw = ctx => {
-    const { glow, dark, radius, shift } = light,
-      reach = radius * 0.8;
+    const { glow, dark, radius, shift } = light;
+    const reach = radius * 0.8;
     cave.draw(ctx, camera, clock, escape?.open);
     if (cave.heartAway(camera.x, camera.y) < camera.width + HEART.r) {
       chamber(ctx, glow, escape ? 1 : 0);

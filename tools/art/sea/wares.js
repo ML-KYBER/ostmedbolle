@@ -3,6 +3,7 @@ import boatDrawings from './boat.js';
 import sailDrawings from './sail.js';
 import harbourDrawings from './harbour-life.js';
 import quayDrawings from './quay-decor.js';
+
 const { C, INK, num, shape, soft, line, dot, ring, oblong, rod } = H;
 
 const VIEW = '0 0 120 100';
@@ -12,8 +13,10 @@ const parts = new Map(
     draw,
   ]),
 );
+
 const bolder = (art, by) =>
   art.replace(/stroke-width="([\d.]+)"/g, (all, w) => `stroke-width="${num(w * by)}"`);
+
 const small = (id, x, y, scale, by) =>
   `<g transform="translate(${x} ${y}) scale(${scale})">${bolder(parts.get(id)(), by)}</g>`;
 
@@ -111,8 +114,8 @@ const flags = () => {
       .join('') +
     tones
       .map((tone, i) => {
-        const a = sag(i * 0.19 + 0.05),
-          b = sag(i * 0.19 + 0.2);
+        const a = sag(i * 0.19 + 0.05);
+        const b = sag(i * 0.19 + 0.2);
         return shape(
           `M${a.map(num)}L${b.map(num)}L${num((a[0] + b[0]) / 2 - (b[1] - a[1]) * 0.6)},${num((a[1] + b[1]) / 2 + 24)}Z`,
           tone,

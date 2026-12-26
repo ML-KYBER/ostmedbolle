@@ -1,17 +1,17 @@
+import { oneDecimal } from '../../../assets/js/core/text.js';
 import { stationer } from './place-data.js';
 import { locationOf, showPlace } from './places.js';
 import {
   createBunImage,
   createButton,
   createElement,
-  formatScore,
   normalizeSearchText,
 } from '../core/helpers.js';
 
 const createScore = place => {
   if (place.besog) {
     const { bmo } = place.besog[0];
-    return createElement('span', 'pt', bmo != null ? formatScore(bmo) : '?');
+    return createElement('span', 'pt', bmo != null ? oneDecimal(bmo) : '?');
   }
   const score = createElement('span', 'pt folk-pt');
   score.append(createElement('span', 'sr', 'Folkets score '), createElement('span'));

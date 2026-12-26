@@ -1,4 +1,4 @@
-import { smooth } from '../town.js';
+import { smooth } from '../../core/easing.js';
 import { SOFT, fade, flash, move, pose } from './kit.js';
 
 const WINDOW = [117, 392];
@@ -8,8 +8,10 @@ const STEPS = [0.18, 0.32, 0.46, 0.6, 0.74];
 const COLORS = ['#ff632c', '#ffb43f'];
 const MARGIN =
   'linear-gradient(90deg, #ff632c00 0 8%, #ff632c88 8% 8.3%, #ff632c00 8.3% 8.9%, #ff632c88 8.9% 9.2%, #ff632c00 9.2%)';
+
 const paper = (rule, ground) =>
   `${MARGIN}, repeating-linear-gradient(${rule}00 0 42px, ${rule} 42px 44px), ${ground}`;
+
 const LEDGER = paper('#8fc7ea', 'linear-gradient(#e9f5fc, #fffaf0 70%)');
 const NIGHT_LEDGER = paper('#4a5996', 'linear-gradient(#1c2550, #2c3870 70%)');
 

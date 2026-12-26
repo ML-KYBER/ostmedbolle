@@ -1,5 +1,6 @@
 import { makeSymbol } from '../core/elements.js';
 import { randomBetween } from '../core/random.js';
+import { smoothstep } from '../core/easing.js';
 
 const EVERY = { cykel: [55, 75], maage: [40, 65] };
 const FIRST = { cykel: [16, 26], maage: [7, 13] };
@@ -36,8 +37,7 @@ export function setupPassers(world, sprite) {
     const [left, wide] = world.park();
     const across = (at - left) / wide;
     const side = Math.min(across, 1 - across);
-    const t = Math.max(0, Math.min(1, (side - low) / (high - low)));
-    return t * t * (3 - 2 * t);
+    return smoothstep(low, high, side);
   };
   const route = (from, to, size) => {
     const [left, wide] = world.park();

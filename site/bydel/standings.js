@@ -1,6 +1,6 @@
 import { compareDates } from '../boersen/market.js';
 import { mean, median } from '../assets/js/core/numbers.js';
-import { formatKurs } from './format.js';
+import { joinWithAnd, oneDecimal, priceText } from '../assets/js/core/text.js';
 
 const MIN_PLACES = 3;
 const GOOD_SCORE = 4;
@@ -8,6 +8,7 @@ const DISCIPLINES = ['score', 'price', 'count'];
 export const TIERS = ['guld', 'sølv', 'bronze'];
 
 const round1 = value => Math.round(value * 10) / 10;
+
 const byScoreThenRecent = (a, b) =>
   b.score - a.score || compareDates(b.dato, a.dato) || a.navn.localeCompare(b.navn, 'da');
 
@@ -43,9 +44,9 @@ export function summarise(group) {
 }
 
 const awardDiscipline = (rows, valueOf, direction) => {
-  const contenders = rows.filter(row => valueOf(row) != null),
-    distinct = [...new Set(contenders.map(valueOf))].sort((a, b) => direction * (b - a)),
-    medals = new Map();
+  const contenders = rows.filter(row => valueOf(row) != null);
+  const distinct = [...new Set(contenders.map(valueOf))].sort((a, b) => direction * (b - a));
+  const medals = new Map();
   for (const row of contenders) {
     const tier = distinct.indexOf(valueOf(row));
     if (tier < TIERS.length) medals.set(row.name, TIERS[tier]);
@@ -54,17 +55,17 @@ const awardDiscipline = (rows, valueOf, direction) => {
 };
 
 export function awardMedals(summaries) {
-  const eligible = summaries.filter(row => row.eligible),
-    awards = {
-      score: awardDiscipline(eligible, row => row.score, 1),
-      price: awardDiscipline(eligible, row => row.price, -1),
-      count: awardDiscipline(summaries, row => row.count, 1),
-    };
+  const eligible = summaries.filter(row => row.eligible);
+  const awards = {
+    score: awardDiscipline(eligible, row => row.score, 1),
+    price: awardDiscipline(eligible, row => row.price, -1),
+    count: awardDiscipline(summaries, row => row.count, 1),
+  };
   return summaries.map(row => {
     const medals = Object.fromEntries(
-        DISCIPLINES.map(key => [key, awards[key].get(row.name) ?? null]),
-      ),
-      tally = { guld: 0, sølv: 0, bronze: 0 };
+      DISCIPLINES.map(key => [key, awards[key].get(row.name) ?? null]),
+    );
+    const tally = { guld: 0, sølv: 0, bronze: 0 };
     for (const tier of Object.values(medals)) if (tier) tally[tier] += 1;
     return { ...row, medals, tally, total: tally.guld + tally.sølv + tally.bronze };
   });
@@ -102,13 +103,13 @@ const compareValues = (left, right) => {
 };
 
 export function sortRows(rows, key, direction = SORT_KEYS[key].direction) {
-  const { value } = SORT_KEYS[key],
-    flip = direction === SORT_KEYS[key].direction ? 1 : -1;
+  const { value } = SORT_KEYS[key];
+  const flip = direction === SORT_KEYS[key].direction ? 1 : -1;
   const tieBreak = (a, b) => medalOrder(a, b) || a.label.localeCompare(b.label, 'da');
   return [...rows].sort((a, b) => {
     if (key === 'total') return flip * medalOrder(a, b) || a.label.localeCompare(b.label, 'da');
-    const left = value(a),
-      right = value(b);
+    const left = value(a);
+    const right = value(b);
     if (left == null && right == null) return tieBreak(a, b);
     if (left == null) return 1;
     if (right == null) return -1;
@@ -122,9 +123,7 @@ const monthText = new Intl.DateTimeFormat('da-DK', {
   year: 'numeric',
   timeZone: 'UTC',
 });
-const monthOf = dato => monthText.format(new Date(`${dato}T12:00:00Z`));
-
-const krText = value => `${Number.isInteger(value) ? value : String(value).replace('.', ',')} kr.`;
+const monthOf = date => monthText.format(new Date(`${date}T12:00:00Z`));
 
 // What the whole field is measured against.
 const recordsOf = rows => {
@@ -144,11 +143,11 @@ const recordsOf = rows => {
 
 const eligibleVerdict = (row, records) => {
   if (row.score === records.highestScore)
-    return { id: 'highest', text: `Højest score: ${formatKurs(row.score)} i snit.` };
+    return { id: 'highest', text: `Højest score: ${oneDecimal(row.score)} i snit.` };
   if (row.price === records.lowestPrice)
-    return { id: 'cheapest', text: `Billigst: typisk ${krText(row.price)} for en bolle.` };
+    return { id: 'cheapest', text: `Billigst: typisk ${priceText(row.price)} for en bolle.` };
   if (row.price === records.highestPrice)
-    return { id: 'dearest', text: `Dyrest: typisk ${krText(row.price)} for en bolle.` };
+    return { id: 'dearest', text: `Dyrest: typisk ${priceText(row.price)} for en bolle.` };
   return null;
 };
 
@@ -164,7 +163,7 @@ const otherVerdict = (row, records) => {
     };
   return {
     id: 'middle',
-    text: `Midt i feltet: ${formatKurs(row.score)} i snit og ${krText(row.price)} i typisk pris.`,
+    text: `Midt i feltet: ${oneDecimal(row.score)} i snit og ${priceText(row.price)} i typisk pris.`,
   };
 };
 
@@ -180,9 +179,6 @@ export function pickVerdicts(rows) {
 
 const DISCIPLINE_WORDS = { score: 'højeste score', price: 'laveste pris', count: 'flest steder' };
 
-const joinWords = words =>
-  words.length > 1 ? `${words.slice(0, -1).join(', ')} og ${words.at(-1)}` : words[0];
-
 export function leaderText(rows) {
   const leader = sortRows(rows, 'total')[0];
   const tier = TIERS.find(name => leader.tally[name] > 0);
@@ -190,5 +186,5 @@ export function leaderText(rows) {
   const won = DISCIPLINES.filter(key => leader.medals[key] === tier).map(
     key => DISCIPLINE_WORDS[key],
   );
-  return `${leader.label} fører bydelskampen lige nu: ${tier} for ${joinWords(won)}.`;
+  return `${leader.label} fører bydelskampen lige nu: ${tier} for ${joinWithAnd(won)}.`;
 }

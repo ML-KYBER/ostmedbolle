@@ -149,13 +149,13 @@ const PAGES = [
   },
 ];
 
-let section = null,
-  heading = null,
-  voteSubtitle = null;
+let section = null;
+let heading = null;
+let voteSubtitle = null;
 
 const createEntry = ({ className, bun, title, subtitle, href, open }) => {
-  const classes = `quiz-ind ${className}`,
-    entry = href ? createElement('a', classes) : createButton(classes);
+  const classes = `quiz-ind ${className}`;
+  const entry = href ? createElement('a', classes) : createButton(classes);
   if (href) Object.assign(entry, { href, target: '_top' });
   else entry.addEventListener('click', e => open(e.detail === 0));
   const text = createElement('span', 'nv');

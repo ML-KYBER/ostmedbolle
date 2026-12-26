@@ -7,13 +7,13 @@ const beamAt = (share, beam) =>
   (beam / 2) * Math.pow(1 - Math.pow(Math.abs(2 * share - 1), share > 0.5 ? 2.4 : 4), 0.7) + 0.05;
 
 const planks = ({ length, beam, depth, sheer, rake, rows, levels, inset }) => {
-  const position = [],
-    lows = [...levels, ...levels.slice(0, -1).reverse()],
-    keel = levels.length - 1;
+  const position = [];
+  const lows = [...levels, ...levels.slice(0, -1).reverse()];
+  const keel = levels.length - 1;
   for (let i = 0; i <= rows; i++) {
-    const share = i / rows,
-      ends = Math.pow(Math.abs(2 * share - 1), 2),
-      top = sheerAt(share, sheer);
+    const share = i / rows;
+    const ends = Math.pow(Math.abs(2 * share - 1), 2);
+    const top = sheerAt(share, sheer);
     lows.forEach((low, j) => {
       const side = Math.sign(keel - j);
       position.push(
@@ -31,8 +31,8 @@ const skin = (rows, columns, { hole, inside }) => {
   for (let i = 0; i < rows; i++)
     for (let j = 0; j < columns; j++) {
       if (hole?.(i, j)) continue;
-      const a = i * (columns + 1) + j,
-        b = (i + 1) * (columns + 1) + j;
+      const a = i * (columns + 1) + j;
+      const b = (i + 1) * (columns + 1) + j;
       if (inside) index.push(a, b, a + 1, b, b + 1, a + 1);
       else index.push(a, a + 1, b, b, a + 1, b + 1);
     }
@@ -62,9 +62,9 @@ export const hull = ({
   inside = false,
   inset = 1,
 }) => {
-  const columns = 2 * levels.length - 2,
-    position = planks({ length, beam, depth, sheer, rake, rows, levels, inset }),
-    index = skin(rows, columns, { hole, inside });
+  const columns = 2 * levels.length - 2;
+  const position = planks({ length, beam, depth, sheer, rake, rows, levels, inset });
+  const index = skin(rows, columns, { hole, inside });
   if (!inside) addGunwales(position, index, rows, columns);
   const body = new THREE.BufferGeometry();
   body.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));

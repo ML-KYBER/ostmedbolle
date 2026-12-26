@@ -7,9 +7,9 @@ const FETCH = 3.6;
 
 export const createCall = (layer, view, { onShout, onFetch }) => {
   const bubble = el('div', { class: 'kaj-raab', hidden: true }, el('span', {}, QUAY.call));
-  let still = 0,
-    shouted = false,
-    touched = false;
+  let still = 0;
+  let shouted = false;
+  let touched = false;
   layer.append(bubble);
   view.put(bubble, { x: CAPTAIN.x + CAPTAIN.width / 2, y: CAPTAIN.y - 16 });
 

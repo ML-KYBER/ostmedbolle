@@ -87,8 +87,8 @@ export default kit => {
         [x, hub],
         [x + dx, hub + dy],
       ]);
-      const nx = -dy * 0.13,
-        ny = dx * 0.13;
+      const nx = -dy * 0.13;
+      const ny = dx * 0.13;
       stroke(
         'thin',
         [
@@ -170,8 +170,8 @@ export default kit => {
     );
     for (let i = 0; i < 12; i++) {
       const t = (Math.PI * 2 * i) / 12 + 0.26;
-      const px = x + radius * Math.cos(t),
-        ph = h + radius * Math.sin(t);
+      const px = x + radius * Math.cos(t);
+      const ph = h + radius * Math.sin(t);
       stroke('thin', [
         [x, h],
         [px, ph],

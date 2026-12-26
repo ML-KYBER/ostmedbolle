@@ -13,8 +13,8 @@ export const createFlight = hero => {
     },
     update(dt) {
       leap.age = Math.min(leap.seconds, leap.age + dt);
-      const share = leap.age / leap.seconds,
-        { from, to, arc, then } = leap;
+      const share = leap.age / leap.seconds;
+      const { from, to, arc, then } = leap;
       hero.x = from.x + (to.x - from.x) * share;
       hero.up = from.up + (to.up - from.up) * share + Math.sin(Math.PI * share) * arc;
       hero.moving = false;

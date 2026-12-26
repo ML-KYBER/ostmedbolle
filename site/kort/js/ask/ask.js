@@ -1,4 +1,5 @@
 import { storage } from '../../../assets/js/core/storage.js';
+import { capitalise } from '../../../assets/js/core/text.js';
 import { steder } from '../places/place-data.js';
 import { hideUserMarker, showUserMarker } from '../map/map.js';
 import {
@@ -34,10 +35,10 @@ const COPENHAGEN_AREAS = ['Resten af KBH', ...DISTRICTS];
 
 const asker = createAsker(steder);
 
-let ownPosition = null,
-  ownMarker = false,
-  history = [],
-  parts = null;
+let ownPosition = null;
+let ownMarker = false;
+let history = [];
+let parts = null;
 
 const currentPosition = () => state.userPosition ?? ownPosition;
 
@@ -114,7 +115,7 @@ const renderHistory = () => {
   const { historyRow, historyLabel } = parts;
   historyRow.replaceChildren(
     ...history.map(text => {
-      const chip = createButton('chip', text.charAt(0).toUpperCase() + text.slice(1));
+      const chip = createButton('chip', capitalise(text));
       chip.addEventListener('click', () => ask(text, { fromChip: true }));
       return chip;
     }),
@@ -143,9 +144,9 @@ const ask = (text, { fromChip = false, keepHash = false } = {}) => {
   if (!clean) return;
   parts.input.value = clean;
   state.askQuestion = clean;
-  const query = asker.parse(clean),
-    position = currentPosition(),
-    answer = asker.answer(query, contextFor(position));
+  const query = asker.parse(clean);
+  const position = currentPosition();
+  const answer = asker.answer(query, contextFor(position));
   if (!keepHash) {
     history = addToHistory(history, clean);
     storage.write(STORAGE_KEY, history);
@@ -162,10 +163,10 @@ const ask = (text, { fromChip = false, keepHash = false } = {}) => {
 };
 
 const buildForm = () => {
-  const form = createElement('form', 'spoerg-form'),
-    row = createElement('div', 'spoerg-raekke'),
-    input = createElement('input', 'spoerg-input'),
-    submit = createButton('ig spoerg-send', 'Spørg');
+  const form = createElement('form', 'spoerg-form');
+  const row = createElement('div', 'spoerg-raekke');
+  const input = createElement('input', 'spoerg-input');
+  const submit = createButton('ig spoerg-send', 'Spørg');
   submit.type = 'submit';
   Object.assign(input, {
     type: 'text',
@@ -204,19 +205,19 @@ const buildExamples = () => {
 };
 
 const buildSection = () => {
-  const section = createElement('section', 'spoerg'),
-    top = createElement('div', 'q-top'),
-    title = createElement('h2', null, TITLE),
-    { form, input } = buildForm(),
-    historyLabel = createElement('p', 'fint spoerg-label', 'Dine seneste spørgsmål'),
-    historyRow = buildChipRow('Dine seneste spørgsmål', 'spoerg-historik'),
-    answerLine = createElement('p', 'spoerg-svar'),
-    note = createElement('p', 'fint spoerg-note'),
-    count = createElement('p', 'antal'),
-    results = createElement('ul', 'alle spoerg-resultater'),
-    clear = createButton('ryd', 'Ryd'),
-    locate = createButton('ig alt spoerg-find', 'Brug min placering'),
-    status = createElement('div', 'linje');
+  const section = createElement('section', 'spoerg');
+  const top = createElement('div', 'q-top');
+  const title = createElement('h2', null, TITLE);
+  const { form, input } = buildForm();
+  const historyLabel = createElement('p', 'fint spoerg-label', 'Dine seneste spørgsmål');
+  const historyRow = buildChipRow('Dine seneste spørgsmål', 'spoerg-historik');
+  const answerLine = createElement('p', 'spoerg-svar');
+  const note = createElement('p', 'fint spoerg-note');
+  const count = createElement('p', 'antal');
+  const results = createElement('ul', 'alle spoerg-resultater');
+  const clear = createButton('ryd', 'Ryd');
+  const locate = createButton('ig alt spoerg-find', 'Brug min placering');
+  const status = createElement('div', 'linje');
   title.tabIndex = -1;
   top.append(title);
   answerLine.setAttribute('aria-live', 'polite');

@@ -1,47 +1,47 @@
 import { word, C } from '../sea/hand.js';
 import harbourCraft from './harbour-craft.js';
 
-const GROUND = 860,
-  HORIZON = 672,
-  SHORE = 742,
-  END = 960,
-  LAMP = [196, 432];
+const GROUND = 860;
+const HORIZON = 672;
+const SHORE = 742;
+const END = 960;
+const LAMP = [196, 432];
 const KERB = [
-    [4, 670],
-    [200, 674],
-    [420, 680],
-    [600, 686],
-    [SHORE, 691],
-  ],
-  TIDE = [
-    [4, 706],
-    [200, 712],
-    [420, 721],
-    [600, 731],
-    [SHORE, 742],
-  ];
-const EDGE = 'var(--havn-streg, #5B4E78)',
-  WALL = 'var(--bag-mur, #B3BACB)',
-  ROOF = 'var(--bag-tag, #8D98B1)',
-  PANE = 'var(--bag-rude, #D3DBE6)',
-  LIT = 'var(--bag-lys, #D3DBE6)',
-  FAR = 'var(--havn-fjern, #A9C6DE)',
-  WATER = [
-    'var(--havn-vand-1, #9AD5F3)',
-    'var(--havn-vand-2, #74C3EF)',
-    'var(--havn-vand-3, #53ABDF)',
-  ],
-  FOAM = 'var(--havn-skum, #F4FBFE)',
-  RED = 'var(--havn-roed, #EE7B5C)',
-  PALE = 'var(--havn-lys, #FFF6E2)',
-  CHEESE = 'var(--havn-ost, #FFC25E)',
-  CHEESE_DARK = 'var(--havn-ost-moerk, #E3A047)',
-  BREAD = 'var(--havn-broed, #E0A464)',
-  BREAD_DARK = 'var(--havn-broed-moerk, #C98A50)',
-  TIMBER = 'var(--havn-trae, #C49A78)',
-  TIMBER_DARK = 'var(--havn-trae-moerk, #A67F66)',
-  STONE = 'var(--havn-sten, #A89BC0)',
-  GLOW = 'var(--havn-straale, #FFF3C4)';
+  [4, 670],
+  [200, 674],
+  [420, 680],
+  [600, 686],
+  [SHORE, 691],
+];
+const TIDE = [
+  [4, 706],
+  [200, 712],
+  [420, 721],
+  [600, 731],
+  [SHORE, 742],
+];
+const EDGE = 'var(--havn-streg, #5B4E78)';
+const WALL = 'var(--bag-mur, #B3BACB)';
+const ROOF = 'var(--bag-tag, #8D98B1)';
+const PANE = 'var(--bag-rude, #D3DBE6)';
+const LIT = 'var(--bag-lys, #D3DBE6)';
+const FAR = 'var(--havn-fjern, #A9C6DE)';
+const WATER = [
+  'var(--havn-vand-1, #9AD5F3)',
+  'var(--havn-vand-2, #74C3EF)',
+  'var(--havn-vand-3, #53ABDF)',
+];
+const FOAM = 'var(--havn-skum, #F4FBFE)';
+const RED = 'var(--havn-roed, #EE7B5C)';
+const PALE = 'var(--havn-lys, #FFF6E2)';
+const CHEESE = 'var(--havn-ost, #FFC25E)';
+const CHEESE_DARK = 'var(--havn-ost-moerk, #E3A047)';
+const BREAD = 'var(--havn-broed, #E0A464)';
+const BREAD_DARK = 'var(--havn-broed-moerk, #C98A50)';
+const TIMBER = 'var(--havn-trae, #C49A78)';
+const TIMBER_DARK = 'var(--havn-trae-moerk, #A67F66)';
+const STONE = 'var(--havn-sten, #A89BC0)';
+const GLOW = 'var(--havn-straale, #FFF3C4)';
 
 export default kit => {
   const {

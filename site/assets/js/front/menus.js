@@ -43,8 +43,8 @@ export const showPanel = panel => {
 };
 
 const aimPanel = (panel, button) => {
-  const rect = button ? button.getBoundingClientRect() : null,
-    hasRect = rect && rect.width;
+  const rect = button ? button.getBoundingClientRect() : null;
+  const hasRect = rect && rect.width;
   panel.style.setProperty(
     '--fx',
     `${hasRect ? Math.round(rect.left + rect.width / 2 - innerWidth / 2) : 0}px`,

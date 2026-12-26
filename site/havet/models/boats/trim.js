@@ -25,8 +25,8 @@ const deckOf = (profile, from, to) => {
 };
 
 const inside = ({ beam, rim, deep, length, round = 0.72 }, z, y) => {
-  const u = z / length,
-    share = Math.min(1, Math.max(0, (rim(u) - y) / deep(u))) ** 1.25;
+  const u = z / length;
+  const share = Math.min(1, Math.max(0, (rim(u) - y) / deep(u))) ** 1.25;
   return beam(u) * (1 - share * share) ** (round / 2) * 0.9;
 };
 
@@ -41,8 +41,8 @@ const ROPE = '#e6cd96';
 
 const floor = (model, profile) => {
   for (const x of [-0.46, -0.23, 0, 0.23, 0.46]) {
-    const back = plankEnd(profile, x, 0.2, 0.05),
-      ahead = Math.max(-0.62, plankEnd(profile, x, 0, -0.05));
+    const back = plankEnd(profile, x, 0.2, 0.05);
+    const ahead = Math.max(-0.62, plankEnd(profile, x, 0, -0.05));
     model.add(box(0.21, 0.05, back - ahead), x === 0.23 || x === -0.46 ? '#c98f52' : '#d9a066', {
       at: [x, FLOOR - 0.025, (back + ahead) / 2],
       line: 1.4,

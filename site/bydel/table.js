@@ -1,7 +1,8 @@
 import { make } from '../assets/js/core/elements.js';
+import { oneDecimal } from '../assets/js/core/text.js';
 import { SORT_KEYS, sortRows } from './standings.js';
 import { createFlag } from './flag.js';
-import { formatKr, formatKurs } from './format.js';
+import { formatPrice } from '../boersen/format.js';
 import { createMedal, createPlaceLink, createTally } from './medals-view.js';
 
 const COLUMNS = [
@@ -48,12 +49,12 @@ const createRow = (row, onOpen) => {
   tr.append(
     createNameCell(row, onOpen),
     cell('c-steder', 'Steder', text(String(row.count))),
-    cell('c-score', 'Snitscore', text(row.score == null ? 'Ingen' : formatKurs(row.score))),
-    cell('c-pris', 'Median pris', text(row.price == null ? 'Ingen' : formatKr(row.price))),
+    cell('c-score', 'Snitscore', text(row.score == null ? 'Ingen' : oneDecimal(row.score))),
+    cell('c-pris', 'Median pris', text(row.price == null ? 'Ingen' : formatPrice(row.price))),
     cell(
       'c-bedste',
       'Bedste sted',
-      row.best ? createPlaceLink(row.best, formatKurs(row.best.score)) : text('Ingen'),
+      row.best ? createPlaceLink(row.best, oneDecimal(row.best.score)) : text('Ingen'),
     ),
     cell(
       'c-billig',
@@ -61,7 +62,7 @@ const createRow = (row, onOpen) => {
       row.cheapestGood
         ? createPlaceLink(
             row.cheapestGood,
-            `${formatKr(row.cheapestGood.pris)}, score ${formatKurs(row.cheapestGood.score)}`,
+            `${formatPrice(row.cheapestGood.pris)}, score ${oneDecimal(row.cheapestGood.score)}`,
           )
         : text('Ingen'),
     ),

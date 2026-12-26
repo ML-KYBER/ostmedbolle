@@ -31,8 +31,8 @@ export const buildTrack = (coordinates, marks) => {
   };
   const bearing = d => {
     const [a, b] = [at(d), at(Math.min(length, d + LOOK))];
-    const dx = (b[0] - a[0]) * cosLat,
-      dy = b[1] - a[1];
+    const dx = (b[0] - a[0]) * cosLat;
+    const dy = b[1] - a[1];
     return Math.hypot(dx, dy) * METRES < 5 ? null : (Math.atan2(dx, dy) * 180) / Math.PI;
   };
   return { at, bearing, length, stops: marks.map(mark => along[mark]) };

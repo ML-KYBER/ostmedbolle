@@ -1,3 +1,4 @@
+import { oneDecimal } from '../../../assets/js/core/text.js';
 import {
   createReturnButton,
   deselectPlace,
@@ -24,7 +25,6 @@ import {
   createElement,
   createSvgElement,
   formatPlaceCount,
-  formatScore,
   reducedMotion,
 } from '../core/helpers.js';
 
@@ -34,26 +34,26 @@ const LAST_STEP = MONTH_COUNT - 1;
 const MAX_POP_JUMP = 3;
 const CHART = { width: 320, height: 84, left: 44, right: 10, top: 12, bottom: 10 };
 
-let view = null,
-  stats = null,
-  escapeHandlerInstalled = false,
-  hookInstalled = false;
+let view = null;
+let stats = null;
+let escapeHandlerInstalled = false;
+let hookInstalled = false;
 
 const priceText = stat => (stat.price == null ? '' : `${Math.round(stat.price)} kr.`);
 
 const captionFor = step => {
-  const stat = stats[step],
-    parts = [formatPlaceCount(stat.count)];
+  const stat = stats[step];
+  const parts = [formatPlaceCount(stat.count)];
   if (stat.price != null) parts.push(`median ${priceText(stat)}`);
-  if (stat.score != null) parts.push(`score ${formatScore(stat.score)}`);
+  if (stat.score != null) parts.push(`score ${oneDecimal(stat.score)}`);
   return `${monthLabel(step)}: ${parts.join(', ')}`;
 };
 
 const chartScale = () => {
-  const prices = stats.map(stat => stat.price).filter(price => price != null),
-    low = Math.min(...prices),
-    high = Math.max(...prices),
-    inner = CHART.width - CHART.left - CHART.right;
+  const prices = stats.map(stat => stat.price).filter(price => price != null);
+  const low = Math.min(...prices);
+  const high = Math.max(...prices);
+  const inner = CHART.width - CHART.left - CHART.right;
   return {
     low,
     high,
@@ -73,17 +73,20 @@ const pathUpTo = (scale, last) => {
 };
 
 const buildChart = () => {
-  const scale = chartScale(),
-    wrap = createElement('div', 'tid-spor'),
-    svg = createSvgElement('svg', {
-      viewBox: `0 0 ${CHART.width} ${CHART.height}`,
-      role: 'img',
-      'aria-label': `Medianprisen fra ${monthLabel(0)} til ${monthLabel(LAST_STEP)}`,
-    }),
-    ghost = createSvgElement('path', { class: 'tid-spor-bagved', d: pathUpTo(scale, LAST_STEP) }),
-    line = createSvgElement('path', { class: 'tid-spor-linje' }),
-    dot = createSvgElement('circle', { class: 'tid-spor-prik', r: '4.5' }),
-    tip = createElement('p', 'fint tid-spor-tekst');
+  const scale = chartScale();
+  const wrap = createElement('div', 'tid-spor');
+  const svg = createSvgElement('svg', {
+    viewBox: `0 0 ${CHART.width} ${CHART.height}`,
+    role: 'img',
+    'aria-label': `Medianprisen fra ${monthLabel(0)} til ${monthLabel(LAST_STEP)}`,
+  });
+  const ghost = createSvgElement('path', {
+    class: 'tid-spor-bagved',
+    d: pathUpTo(scale, LAST_STEP),
+  });
+  const line = createSvgElement('path', { class: 'tid-spor-linje' });
+  const dot = createSvgElement('circle', { class: 'tid-spor-prik', r: '4.5' });
+  const tip = createElement('p', 'fint tid-spor-tekst');
   for (const price of [scale.high, scale.low]) {
     const label = createSvgElement('text', {
       class: 'tid-spor-tal',
@@ -101,10 +104,10 @@ const buildChart = () => {
     else tip.textContent = withMonth ? `${monthLabel(step)}: median ${price}` : `Median ${price}`;
   };
   const hover = e => {
-    const box = svg.getBoundingClientRect(),
-      inner = CHART.width - CHART.left - CHART.right,
-      x = ((e.clientX - box.left) / box.width) * CHART.width,
-      step = Math.round(((x - CHART.left) / inner) * LAST_STEP);
+    const box = svg.getBoundingClientRect();
+    const inner = CHART.width - CHART.left - CHART.right;
+    const x = ((e.clientX - box.left) / box.width) * CHART.width;
+    const step = Math.round(((x - CHART.left) / inner) * LAST_STEP);
     showTip(Math.min(LAST_STEP, Math.max(0, step)), true);
   };
   svg.addEventListener('pointermove', hover);
@@ -124,11 +127,11 @@ const buildChart = () => {
 };
 
 const buildTable = () => {
-  const details = createElement('details', 'tid-tabel'),
-    box = createElement('div', 'tid-tabel-boks'),
-    table = createElement('table'),
-    head = createElement('tr'),
-    body = createElement('tbody');
+  const details = createElement('details', 'tid-tabel');
+  const box = createElement('div', 'tid-tabel-boks');
+  const table = createElement('table');
+  const head = createElement('tr');
+  const body = createElement('tbody');
   table.setAttribute('aria-label', 'Steder, median og score for hver måned');
   for (const name of ['Måned', 'Steder', 'Median', 'Score'])
     head.append(createElement('th', null, name));
@@ -140,7 +143,7 @@ const buildTable = () => {
       createElement('th', null, monthLabel(step)),
       createElement('td', null, String(stat.count)),
       createElement('td', null, priceText(stat) || '-'),
-      createElement('td', null, stat.score == null ? '-' : formatScore(stat.score)),
+      createElement('td', null, stat.score == null ? '-' : oneDecimal(stat.score)),
     );
     body.append(row);
   });
@@ -158,8 +161,8 @@ const pause = () => {
 };
 
 const setStep = step => {
-  const previous = view.step,
-    jump = step - previous;
+  const previous = view.step;
+  const jump = step - previous;
   view.step = step;
   view.slider.value = String(step);
   view.slider.setAttribute('aria-valuetext', monthLabel(step));
@@ -180,10 +183,10 @@ const play = () => {
 };
 
 const buildControls = () => {
-  const slider = createElement('input', 'tid-slider'),
-    monthText = createElement('p', 'tid-maaned'),
-    buttons = createElement('div', 'tid-knapper'),
-    todayButton = createButton('ig alt', 'I dag');
+  const slider = createElement('input', 'tid-slider');
+  const monthText = createElement('p', 'tid-maaned');
+  const buttons = createElement('div', 'tid-knapper');
+  const todayButton = createButton('ig alt', 'I dag');
   Object.assign(slider, { type: 'range', min: '0', max: String(LAST_STEP), step: '1' });
   slider.setAttribute('aria-label', 'Måned');
   slider.addEventListener('input', () => {
@@ -206,12 +209,12 @@ const buildControls = () => {
 
 const buildView = () => {
   stats = allStats();
-  const section = createElement('section', 'tid'),
-    top = createElement('div', 'q-top'),
-    title = createElement('h2', null, TITLE),
-    caption = createElement('p', 'tid-tekst'),
-    controls = buildControls(),
-    chart = buildChart();
+  const section = createElement('section', 'tid');
+  const top = createElement('div', 'q-top');
+  const title = createElement('h2', null, TITLE);
+  const caption = createElement('p', 'tid-tekst');
+  const controls = buildControls();
+  const chart = buildChart();
   title.tabIndex = -1;
   top.append(title);
   caption.setAttribute('role', 'status');

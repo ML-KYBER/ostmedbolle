@@ -25,8 +25,8 @@ export const storyGoal = from => {
 };
 
 export const createGoal = () => {
-  let course = null,
-    task = null;
+  let course = null;
+  let task = null;
 
   const current = from => {
     if (task) return task;

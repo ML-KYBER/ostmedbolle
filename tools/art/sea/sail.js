@@ -1,24 +1,27 @@
 import * as H from './hand.js';
+
 const { C, INK, num, shape, soft, line, dot, star, fine } = H;
 const { oblong, rod } = H;
 
 const VIEW = '0 0 340 330';
 
-const LUFF = 170,
-  TOP = 26,
-  FOOT = 192;
+const LUFF = 170;
+const TOP = 26;
+const FOOT = 192;
+
 const leech = t => {
   const p = [
-      [LUFF - 4, TOP],
-      [106, 96],
-      [42, 182],
-    ],
-    u = 1 - t;
+    [LUFF - 4, TOP],
+    [106, 96],
+    [42, 182],
+  ];
+  const u = 1 - t;
   return [0, 1].map(k => u * u * p[0][k] + 2 * u * t * p[1][k] + t * t * p[2][k]);
 };
+
 const leechAt = y => {
-  let lo = 0,
-    hi = 1;
+  let lo = 0;
+  let hi = 1;
   for (let i = 0; i < 24; i++) {
     const m = (lo + hi) / 2;
     if (leech(m)[1] < y) lo = m;
@@ -26,14 +29,19 @@ const leechAt = y => {
   }
   return leech(lo)[0];
 };
+
 const SAIL = `M${LUFF},${TOP + 2}Q${LUFF},${TOP - 5} ${LUFF - 5},${TOP}Q106,96 42,180Q37,188 47,190L160,${FOOT + 9}Q${LUFF},${FOOT + 10} ${LUFF},${FOOT}Z`;
+
 const boom = () =>
   rod('M178,207L40,194', 4.6, C.wood) + line('M52,195v6M108,200v6M160,205v5', 3.4, C.rope);
+
 const luffRings = () =>
   [48, 82, 118, 154, 188]
     .map(y => line(`M${LUFF - 3},${y}Q${LUFF + 8},${y - 3} ${LUFF + 14},${y + 1}`, 2.4))
     .join('');
+
 const rim = `<path d="${SAIL}" fill="none" stroke="${INK}" stroke-width="3.4"/>`;
+
 const shadeBand = (color, opacity = 1) =>
   soft(
     `M49,180Q104,182 ${LUFF - 2},172V${FOOT}Q${LUFF - 2},${FOOT + 8} 160,${FOOT + 7.4}L47,188.400Q41,187 46,180Z`,
@@ -42,6 +50,7 @@ const shadeBand = (color, opacity = 1) =>
       opacity: String(opacity),
     },
   );
+
 const seams = (color = INK, opacity = 0.2) => {
   const at = y =>
     `M${num(leechAt(y) + 3)},${y}Q${num((leechAt(y) + LUFF) / 2)},${y + 7} ${LUFF - 3},${y - 2}`;
@@ -50,16 +59,16 @@ const seams = (color = INK, opacity = 0.2) => {
 
 const cheeseSail = () => {
   const holes = [
-      [136, 164, 14],
-      [92, 168, 10.5],
-      [146, 116, 11],
-      [112, 134, 7],
-      [154, 74, 7],
-      [68, 178, 5],
-    ],
-    cut = holes
-      .map(([x, y, a]) => `M${x - a},${y}a${a},${a} 0 1 0 ${a * 2},0a${a},${a} 0 1 0 ${-a * 2},0Z`)
-      .join('');
+    [136, 164, 14],
+    [92, 168, 10.5],
+    [146, 116, 11],
+    [112, 134, 7],
+    [154, 74, 7],
+    [68, 178, 5],
+  ];
+  const cut = holes
+    .map(([x, y, a]) => `M${x - a},${y}a${a},${a} 0 1 0 ${a * 2},0a${a},${a} 0 1 0 ${-a * 2},0Z`)
+    .join('');
   return (
     boom() +
     `<path d="${SAIL}${cut}" fill="${C.cheese}" fill-rule="evenodd"/>` +
@@ -87,9 +96,9 @@ const cheeseSail = () => {
 
 const ryeSail = () => {
   const spots = Array.from({ length: 46 }, (_, i) => {
-    const y = 48 + ((i * 41.3) % 142),
-      left = leechAt(Math.min(y, 180)) + 15,
-      x = left + (((i * 67.7) % 100) / 100) * Math.max(0, 158 - left);
+    const y = 48 + ((i * 41.3) % 142);
+    const left = leechAt(Math.min(y, 180)) + 15;
+    const x = left + (((i * 67.7) % 100) / 100) * Math.max(0, 158 - left);
     return left < 158 && y < 186
       ? oblong(x, y, 3.2, 1.8, (i * 53) % 180, [C.crumb, C.ryeDark, C.cheeseDeep][i % 3])
       : '';
@@ -109,8 +118,8 @@ const stripedSail = () => {
   const cuts = [26, 52, 78, 104, 130, 156, 184];
   let bands = '';
   for (let i = 0; i < cuts.length - 1; i++) {
-    const a = cuts[i],
-      b = cuts[i + 1];
+    const a = cuts[i];
+    const b = cuts[i + 1];
     bands += soft(
       `M${num(leechAt(a) + 0.6)},${a}L${LUFF - 1},${a}V${b + 1}H${num(leechAt(b) + 0.6)}Z`,
       i % 2 ? C.cream : C.orange,
@@ -129,8 +138,8 @@ const stripedSail = () => {
 };
 
 const flagSail = () => {
-  const a = 118,
-    b = 142;
+  const a = 118;
+  const b = 142;
   return (
     boom() +
     soft(SAIL, '#D9303A') +

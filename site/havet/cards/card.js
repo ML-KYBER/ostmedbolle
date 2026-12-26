@@ -11,21 +11,29 @@ export const cardOpen = () => Boolean(current);
 
 export function openCard({ title, className = '', build, onClose }) {
   current?.close(true);
-  const opener = document.activeElement,
-    byKeyboard = openedByKeyboard(opener),
-    titleId = `hav-kort-${++count}`;
+  const opener = document.activeElement;
+  const byKeyboard = openedByKeyboard(opener);
+  const titleId = `hav-kort-${++count}`;
   let done = false;
 
-  const body = el('div', { class: 'blad-krop' }),
-    shut = el('button', { type: 'button', class: 'blad-luk', 'aria-label': PAGE.close }, '\u00d7'),
-    heading = el('h2', { id: titleId, class: 'blad-titel', tabindex: '-1' }, title),
-    sheet = el(
-      'div',
-      { class: 'blad-ark' },
-      el('header', { class: 'blad-top' }, heading, shut),
-      body,
-    ),
-    dialog = el('dialog', { class: `blad ${className}`.trim(), 'aria-labelledby': titleId }, sheet);
+  const body = el('div', { class: 'blad-krop' });
+  const shut = el(
+    'button',
+    { type: 'button', class: 'blad-luk', 'aria-label': PAGE.close },
+    '\u00d7',
+  );
+  const heading = el('h2', { id: titleId, class: 'blad-titel', tabindex: '-1' }, title);
+  const sheet = el(
+    'div',
+    { class: 'blad-ark' },
+    el('header', { class: 'blad-top' }, heading, shut),
+    body,
+  );
+  const dialog = el(
+    'dialog',
+    { class: `blad ${className}`.trim(), 'aria-labelledby': titleId },
+    sheet,
+  );
 
   const finish = () => {
     dialog.close();

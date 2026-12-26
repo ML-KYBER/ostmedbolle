@@ -161,6 +161,7 @@ const pieces = house =>
 const UNSEEN =
   /<(?:path|circle|ellipse|rect|polygon)\b(?=[^>]*\bfill="(?:transparent|none)")(?![^>]*\bstroke="(?!transparent|none)[^"]*")[^>]*\/>/g;
 const ROUND = ' stroke-linejoin="round"';
+
 const lean = body =>
   body
     .replace(UNSEEN, '')
@@ -176,6 +177,7 @@ const write = (name, viewBox, body) => {
 };
 
 fs.mkdirSync(OUT, { recursive: true });
+
 const build = async (id, name, both, house) => {
   const match = symbols.find(([, symbol]) => symbol === id);
   if (!match) throw new Error(`${id} missing in gade.svg`);

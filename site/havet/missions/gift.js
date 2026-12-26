@@ -15,19 +15,19 @@ const bunModel = () => {
 };
 
 export const createGift = ({ voyage, beast }) => {
-  const { ocean, at, radio, sound, crew } = voyage,
-    { head, arms } = beast,
-    home = ocean.places.get('storm');
-  let bun = null,
-    age = 0,
-    thanked = false;
+  const { ocean, at, radio, sound, crew } = voyage;
+  const { head, arms } = beast;
+  const home = ocean.places.get('storm');
+  let bun = null;
+  let age = 0;
+  let thanked = false;
 
   const watchFromAside = () => {
-    const dx = head.x - at.x,
-      dz = head.z - at.z,
-      far = Math.hypot(dx, dz) || 1,
-      asideX = -dz / far,
-      asideZ = dx / far;
+    const dx = head.x - at.x;
+    const dz = head.z - at.z;
+    const far = Math.hypot(dx, dz) || 1;
+    const asideX = -dz / far;
+    const asideZ = dx / far;
     ocean.view.setShot({
       eye: [at.x + dx * 0.25 + asideX * 15, 5.2, at.z + dz * 0.25 + asideZ * 15],
       aim: [at.x + dx * 0.62, 2.4, at.z + dz * 0.62],
@@ -42,8 +42,8 @@ export const createGift = ({ voyage, beast }) => {
     beast.show(null, 1, 'glad');
     radio.say(KRAKEN.thanks, { who: 'krakost', urgent: true });
     arms.slice(0, 2).forEach((arm, i) => {
-      const side = i ? 1 : -1,
-        { turn } = head;
+      const side = i ? 1 : -1;
+      const { turn } = head;
       beast.raise(arm, {
         x: head.x + Math.cos(turn) * side * 5.4,
         z: head.z - Math.sin(turn) * side * 5.4,
@@ -67,8 +67,8 @@ export const createGift = ({ voyage, beast }) => {
     },
     update(dt) {
       age += dt / 1.1;
-      const share = Math.min(1, age),
-        y = 1.8 + share * 0.4 + Math.sin(share * Math.PI) * 4;
+      const share = Math.min(1, age);
+      const y = 1.8 + share * 0.4 + Math.sin(share * Math.PI) * 4;
       bun.position.set(at.x + (head.x - at.x) * share, y, at.z + (head.z - at.z) * share);
       bun.rotation.x += dt * 5;
       bun.visible = share < 0.97;

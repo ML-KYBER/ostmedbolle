@@ -12,11 +12,11 @@ export function openPostcard({ hat = wornHat() } = {}) {
     title: CARD.title,
     className: 'blad-postkort',
     build: body => {
-      const picture = el('img', { class: 'postkort-billede', alt: CARD.title }),
-        said = el('p', { class: 'postkort-sagt', role: 'status' }),
-        address = new URL(PATH, location.origin).href;
-      let file = null,
-        url = '';
+      const picture = el('img', { class: 'postkort-billede', alt: CARD.title });
+      const said = el('p', { class: 'postkort-sagt', role: 'status' });
+      const address = new URL(PATH, location.origin).href;
+      let file = null;
+      let url = '';
 
       const share = button(
         CARD.share,

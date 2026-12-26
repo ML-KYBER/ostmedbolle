@@ -65,8 +65,8 @@ const farTile = (ctx, colors) => {
 const nearTile = (ctx, colors, night) => {
   ridge(ctx, 250, 78, 2, colors[0]);
   for (let i = 0; i < 9; i++) {
-    const x = 90 + i * 186,
-      y = 330 + chance(i) * 70;
+    const x = 90 + i * 186;
+    const y = 330 + chance(i) * 70;
     paint(ctx, `M${x} ${y}q30-14 60 0t60 0`, null, 5, colors[1]);
   }
   paint(
@@ -79,24 +79,24 @@ const nearTile = (ctx, colors, night) => {
 };
 
 export const createBack = (view, night) => {
-  const colors = night ? NIGHT : DAY,
-    scale = Math.min(1.5, view.dpr * Math.max(0.6, Math.min(1.2, view.h / 760))),
-    backdrop = bake(view.w, view.h, 1, ctx => {
-      sky(ctx, view.w, view.h, colors.sky);
-      if (night)
-        for (let i = 0; i < 70; i++)
-          dot(
-            ctx,
-            chance(i) * view.w,
-            chance(i + 90) * view.h * 0.5,
-            0.8 + chance(i + 40),
-            0.8 + chance(i + 40),
-            '#fff9ee',
-          );
-    }),
-    far = bake(TILE, TALL, scale, ctx => farTile(ctx, colors.far)),
-    near = bake(TILE, TALL, scale, ctx => nearTile(ctx, colors.near, night)),
-    unit = Math.max(0.6, Math.min(1.2, view.h / 760));
+  const colors = night ? NIGHT : DAY;
+  const scale = Math.min(1.5, view.dpr * Math.max(0.6, Math.min(1.2, view.h / 760)));
+  const backdrop = bake(view.w, view.h, 1, ctx => {
+    sky(ctx, view.w, view.h, colors.sky);
+    if (night)
+      for (let i = 0; i < 70; i++)
+        dot(
+          ctx,
+          chance(i) * view.w,
+          chance(i + 90) * view.h * 0.5,
+          0.8 + chance(i + 40),
+          0.8 + chance(i + 40),
+          '#fff9ee',
+        );
+  });
+  const far = bake(TILE, TALL, scale, ctx => farTile(ctx, colors.far));
+  const near = bake(TILE, TALL, scale, ctx => nearTile(ctx, colors.near, night));
+  const unit = Math.max(0.6, Math.min(1.2, view.h / 760));
 
   const tile = (ctx, image, shift, y) => {
     const wide = TILE * unit;
@@ -105,9 +105,9 @@ export const createBack = (view, night) => {
   };
 
   return (ctx, camera, ride, time) => {
-    const drift = camera.y - (Math.min(ride.x, LIP) / LIP) * 2400,
-      warm = 1 - ride.left,
-      size = (Math.min(view.w, view.h) / 520) * (0.8 + warm * 0.55);
+    const drift = camera.y - (Math.min(ride.x, LIP) / LIP) * 2400;
+    const warm = 1 - ride.left;
+    const size = (Math.min(view.w, view.h) / 520) * (0.8 + warm * 0.55);
     ctx.drawImage(backdrop, 0, 0, view.w, view.h);
     if (night)
       sun(ctx, view.w * 0.74, view.h * (0.56 - warm * 0.26), size, time, {
@@ -120,8 +120,8 @@ export const createBack = (view, night) => {
         night: false,
       });
     for (let i = 0; i < 4; i++) {
-      const span = view.w + 320,
-        x = ((((i * 0.31 + 0.1) * span - camera.x * 0.05 - time * 6) % span) + span) % span;
+      const span = view.w + 320;
+      const x = ((((i * 0.31 + 0.1) * span - camera.x * 0.05 - time * 6) % span) + span) % span;
       cloud(
         ctx,
         x - 160,

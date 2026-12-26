@@ -1,6 +1,5 @@
+import { byId } from '../../assets/js/core/elements.js';
 import { LEGEND, legendArt } from './legend-art.js';
-
-const byId = id => document.getElementById(id);
 
 export const createLegend = ({ onChange }) => {
   const panel = byId('forklaring');

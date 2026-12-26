@@ -23,14 +23,14 @@ const noteImage = ({ width, height, fill }) => {
 };
 
 export const buildPaperSet = async ({ night, tall }) => {
-  const frame = tall ? FRAME.tall : FRAME.wide,
-    reach = frame.height / 200 / Math.tan((LENS.flat * Math.PI) / 360),
-    centre = (BOAT - frame.x) / 100,
-    group = new THREE.Group(),
-    leaving = [],
-    flags = flagsFor({ night, built: built(), done: sea().done }),
-    images = new Map(),
-    edge = (frame.height * (tall ? 0.6 : 2.2)) / 2;
+  const frame = tall ? FRAME.tall : FRAME.wide;
+  const reach = frame.height / 200 / Math.tan((LENS.flat * Math.PI) / 360);
+  const centre = (BOAT - frame.x) / 100;
+  const group = new THREE.Group();
+  const leaving = [];
+  const flags = flagsFor({ night, built: built(), done: sea().done });
+  const images = new Map();
+  const edge = (frame.height * (tall ? 0.6 : 2.2)) / 2;
 
   const picture = (sheet, id, scale) => {
     const key = `${sheet}#${id}`;
@@ -44,14 +44,14 @@ export const buildPaperSet = async ({ night, tall }) => {
   );
   await Promise.all(
     entries.map(async entry => {
-      const { layer: drawn, x, y, width, height, id, flip } = entry,
-        layer = id === 'kaptajn' ? 'folk' : drawn,
-        away = AWAY[layer],
-        grow = (reach + away) / reach,
-        image = await picture(entry.sheet, id, SHARP[layer]),
-        mesh = card(image, (width / 100) * grow, (height / 100) * grow),
-        foot = (WATERLINE - y - height) / 100,
-        along = (BOAT - x - width / 2) / 100;
+      const { layer: drawn, x, y, width, height, id, flip } = entry;
+      const layer = id === 'kaptajn' ? 'folk' : drawn;
+      const away = AWAY[layer];
+      const grow = (reach + away) / reach;
+      const image = await picture(entry.sheet, id, SHARP[layer]);
+      const mesh = card(image, (width / 100) * grow, (height / 100) * grow);
+      const foot = (WATERLINE - y - height) / 100;
+      const along = (BOAT - x - width / 2) / 100;
       mesh.rotation.y = Math.PI / 2;
       mesh.position.set(-away, EYE + (foot - EYE) * grow, centre + (along - centre) * grow);
       if (flip) mesh.scale.x = -1;
@@ -69,11 +69,11 @@ export const buildPaperSet = async ({ night, tall }) => {
   );
 
   for (const note of papersFor(flags)) {
-    const { x, y, width, height, turn } = note,
-      away = AWAY.bag - 0.12,
-      grow = (reach + away) / reach,
-      mesh = card(noteImage(note), (width / 100) * grow, (height / 100) * grow),
-      along = (BOAT - x - width / 2) / 100;
+    const { x, y, width, height, turn } = note;
+    const away = AWAY.bag - 0.12;
+    const grow = (reach + away) / reach;
+    const mesh = card(noteImage(note), (width / 100) * grow, (height / 100) * grow);
+    const along = (BOAT - x - width / 2) / 100;
     mesh.rotation.set(0, Math.PI / 2, (-turn * Math.PI) / 180, 'YXZ');
     mesh.position.set(
       -away,

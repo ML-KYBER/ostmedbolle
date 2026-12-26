@@ -51,8 +51,8 @@ const handlers = {
   openPlace: (index, fromKeyboard) => actions.openPlace(index, 'fly', fromKeyboard),
   move: (index, direction) => {
     const slug = PLACE_SLUGS[index];
-    const from = route.stops.indexOf(slug),
-      to = from + direction;
+    const from = route.stops.indexOf(slug);
+    const to = from + direction;
     if (from < 0 || to < 0 || to >= route.stops.length) return;
     route.stops.splice(from, 1);
     route.stops.splice(to, 0, slug);

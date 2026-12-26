@@ -142,6 +142,7 @@ const createPace = () => {
 };
 
 const ready = () => !WAITING.some(name => root.classList.contains(name));
+
 const watchClass = (node, act) => {
   const watch = new MutationObserver(act);
   watch.observe(node, { attributes: true, attributeFilter: ['class'] });

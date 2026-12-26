@@ -5,8 +5,8 @@ import { boundsOf } from '../places/places.js';
 import { state } from '../core/state.js';
 import { narrowScreen, query, reducedMotion } from '../core/helpers.js';
 
-let savedPins = null,
-  leaveWatcher = null;
+let savedPins = null;
+let leaveWatcher = null;
 
 const pinSource = () => map.getSource('steder');
 

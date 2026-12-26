@@ -1,7 +1,7 @@
 import { make } from '../../assets/js/core/elements.js';
+import { longDate, oneDecimal, wholeNumber } from '../../assets/js/core/text.js';
 import { counter } from '../counters.js';
 import { animateIn, animated, decoration, sentence } from '../elements.js';
-import { longDate, oneDecimal, wholeNumber } from '../text.js';
 
 const start = (facts, actions) => {
   const button = make('button', 'start-knap', 'Tryk for at starte');

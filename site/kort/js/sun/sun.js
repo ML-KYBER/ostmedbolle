@@ -34,28 +34,28 @@ const refraction = altitude =>
   altitude < -1 ? 0 : 0.017 / Math.tan((altitude + 10.3 / (altitude + 5.11)) * RADIANS);
 
 export const sunAt = (time, { lat, lon } = CITY) => {
-  const days = (time - YEAR_2000) / (DAY_MINUTES * MINUTE),
-    anomaly = (357.529 + 0.98560028 * days) * RADIANS,
-    longitude =
-      (280.459 + 0.98564736 * days + 1.915 * Math.sin(anomaly) + 0.02 * Math.sin(2 * anomaly)) *
-      RADIANS,
-    tilt = (23.439 - 0.00000036 * days) * RADIANS,
-    declination = Math.asin(Math.sin(tilt) * Math.sin(longitude)),
-    ascension = Math.atan2(Math.cos(tilt) * Math.sin(longitude), Math.cos(longitude)),
-    hourAngle = (280.46062 + 360.98564737 * days + lon) * RADIANS - ascension,
-    latitude = lat * RADIANS,
-    altitude =
-      Math.asin(
-        Math.sin(latitude) * Math.sin(declination) +
-          Math.cos(latitude) * Math.cos(declination) * Math.cos(hourAngle),
-      ) / RADIANS,
-    azimuth =
-      Math.atan2(
-        Math.sin(hourAngle),
-        Math.cos(hourAngle) * Math.sin(latitude) - Math.tan(declination) * Math.cos(latitude),
-      ) /
-        RADIANS +
-      180;
+  const days = (time - YEAR_2000) / (DAY_MINUTES * MINUTE);
+  const anomaly = (357.529 + 0.98560028 * days) * RADIANS;
+  const longitude =
+    (280.459 + 0.98564736 * days + 1.915 * Math.sin(anomaly) + 0.02 * Math.sin(2 * anomaly)) *
+    RADIANS;
+  const tilt = (23.439 - 0.00000036 * days) * RADIANS;
+  const declination = Math.asin(Math.sin(tilt) * Math.sin(longitude));
+  const ascension = Math.atan2(Math.cos(tilt) * Math.sin(longitude), Math.cos(longitude));
+  const hourAngle = (280.46062 + 360.98564737 * days + lon) * RADIANS - ascension;
+  const latitude = lat * RADIANS;
+  const altitude =
+    Math.asin(
+      Math.sin(latitude) * Math.sin(declination) +
+        Math.cos(latitude) * Math.cos(declination) * Math.cos(hourAngle),
+    ) / RADIANS;
+  const azimuth =
+    Math.atan2(
+      Math.sin(hourAngle),
+      Math.cos(hourAngle) * Math.sin(latitude) - Math.tan(declination) * Math.cos(latitude),
+    ) /
+      RADIANS +
+    180;
   return { altitude, apparent: altitude + refraction(altitude), azimuth };
 };
 

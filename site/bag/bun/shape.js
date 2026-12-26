@@ -1,4 +1,5 @@
 import { clamp } from '../../assets/js/core/numbers.js';
+import { smooth } from '../../assets/js/core/easing.js';
 
 export const MM = 0.05;
 export const BUTTER_HEIGHT = { nej: 0, tyndt: 0.03, tykt: 0.1, smeltet: 0.035 };
@@ -19,7 +20,6 @@ const TALL = { hvede: 1, fuldkorn: 0.95, surdej: 1, brioche: 1.08 };
 const LUMP = { hvede: 0.02, fuldkorn: 0.034, surdej: 0.05, brioche: 0.012 };
 
 const mix = (a, b, t) => a + (b - a) * t;
-const smooth = t => t * t * (3 - 2 * t);
 
 const riseOf = (proof, [low, high]) => ({
   swell: smooth(clamp(proof / Math.max(1, low))) + 0.14 * clamp((proof - low) / (high - low)),

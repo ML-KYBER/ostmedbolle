@@ -57,6 +57,7 @@ const makeClock = from => {
     },
   };
 };
+
 export function prepareDoor(link) {
   const id = sceneOf(link);
   if (!id) return;
@@ -97,6 +98,7 @@ const openCard = async run => {
   finish(run);
   shown = run;
 };
+
 const go = run => {
   if (run.phase !== 'in') return;
   run.phase = 'gone';
@@ -117,11 +119,13 @@ const skip = run => {
   }
   for (const part of [run.layer, run.push, run.doorway]) part?.rush(RUSH);
 };
+
 const wind = (run, from, rate) => {
   run.push?.backward(from, rate);
   run.doorway.backward(from, rate);
   return run.layer ? run.layer.rewind(from, rate) : wait(from / rate);
 };
+
 const cancel = async run => {
   if (run.phase !== 'in') return;
   run.phase = 'out';
@@ -141,11 +145,14 @@ const onKey = event => {
   if (event.key === 'Escape' && trip.phase === 'in') cancel(trip);
   else skip(trip);
 };
+
 const onPointer = () => trip && skip(trip);
+
 const listen = () => {
   addEventListener('keydown', onKey, true);
   addEventListener('pointerdown', onPointer, true);
 };
+
 const stopListening = () => {
   removeEventListener('keydown', onKey, true);
   removeEventListener('pointerdown', onPointer, true);
@@ -200,6 +207,7 @@ const stage = async (run, { scene, art, kit }) => {
   if (run.show) run.clock.when(run.scene.open, () => openCard(run));
   else run.clock.when(run.scene.cut, () => go(run));
 };
+
 const skipFilm = run => {
   if (run.phase !== 'in') return;
   finish(run);
@@ -214,6 +222,7 @@ const leaveStreet = run => {
   run.doorway = door().player([...leaf.moves, ...walk.moves]);
   run.undo.push(leaf.undo, walk.undo, hushTown(run.item));
 };
+
 const newRun = (item, link, options) => ({
   item,
   link,
@@ -239,6 +248,7 @@ const forget = run => {
   if (!run.show) door().drop(door().LEAVE);
   if (document.activeElement === run.link && !run.link.matches(':focus-visible')) run.link.blur();
 };
+
 const hold = run => {
   run.layer.hold();
   for (const part of [run.push, run.doorway]) {
@@ -246,6 +256,7 @@ const hold = run => {
     part.pause();
   }
 };
+
 const comeHome = async run => {
   clearTimeout(run.slow);
   run.clock?.stop();
@@ -256,6 +267,7 @@ const comeHome = async run => {
   finish(run);
   if (run.keyboard) run.link.focus({ preventScroll: true });
 };
+
 export function comeOutOfDoor() {
   if (!trip || trip.phase === 'out') return;
   trip.phase = 'out';
@@ -269,6 +281,7 @@ const standInside = run => {
   run.push = pushTown(run.scene.camera, compactLayout.matches);
   hold(run);
 };
+
 export function returnFromHouse(item, link, options = {}) {
   const layer = door().back;
   if (trip || !layer) return comeOutOfDoor();

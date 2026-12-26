@@ -12,20 +12,20 @@ export const TILE_EXTENT = 4096;
 
 const sweepShare = (low, high, from, to, shift) => {
   if (!shift) return low <= to && high >= from ? [0, 1] : [1, 0];
-  const enter = (from - high) / shift,
-    leave = (to - low) / shift;
+  const enter = (from - high) / shift;
+  const leave = (to - low) / shift;
   return [Math.max(0, Math.min(enter, leave)), Math.min(1, Math.max(enter, leave))];
 };
 
 export const shadowReaches = ({ column, row }, view, [east, south]) => {
-  const across = sweepShare(column - OVERHANG, column + 1 + OVERHANG, view.west, view.east, east),
-    down = sweepShare(row - OVERHANG, row + 1 + OVERHANG, view.north, view.south, south);
+  const across = sweepShare(column - OVERHANG, column + 1 + OVERHANG, view.west, view.east, east);
+  const down = sweepShare(row - OVERHANG, row + 1 + OVERHANG, view.north, view.south, south);
   return Math.max(across[0], down[0]) <= Math.min(across[1], down[1]);
 };
 
 const tilesReaching = (view, sweep) => {
-  const [east, south] = sweep,
-    found = [];
+  const [east, south] = sweep;
+  const found = [];
   for (
     let row = Math.floor(view.north - Math.max(0, south) - OVERHANG);
     row <= Math.floor(view.south - Math.min(0, south) + OVERHANG);
@@ -82,15 +82,15 @@ export const createTileStore = ({ onLoad, onDrop, onFail }) => {
 
   return {
     want(view, sweep) {
-      const x = (view.west + view.east) / 2 - 0.5,
-        y = (view.north + view.south) / 2 - 0.5,
-        distance = tile => Math.hypot(tile.column - x, tile.row - y);
+      const x = (view.west + view.east) / 2 - 0.5;
+      const y = (view.north + view.south) / 2 - 0.5;
+      const distance = tile => Math.hypot(tile.column - x, tile.row - y);
       const keys = new Set();
       wanted = tilesReaching(view, sweep)
         .sort((a, b) => distance(a) - distance(b))
         .map(({ column, row }) => {
-          const key = keyOf({ column, row }),
-            tile = tiles.get(key) ?? { column, row };
+          const key = keyOf({ column, row });
+          const tile = tiles.get(key) ?? { column, row };
           keys.add(key);
           tiles.delete(key);
           tiles.set(key, tile);

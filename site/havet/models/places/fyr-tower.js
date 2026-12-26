@@ -7,12 +7,12 @@ export const TOWER = [-1.6, 3.5, -1.6];
 const STRIPES = ['#f0532d', '#fffaf0'];
 
 const shaft = tower => {
-  const rings = 6,
-    radius = part => 2.75 - 0.95 * part + 0.35 * Math.pow(1 - part, 6),
-    walls = Array.from({ length: rings + 1 }, (_, i) => [
-      radius(i / rings),
-      0.5 + (i / rings) * 12.8,
-    ]);
+  const rings = 6;
+  const radius = part => 2.75 - 0.95 * part + 0.35 * Math.pow(1 - part, 6);
+  const walls = Array.from({ length: rings + 1 }, (_, i) => [
+    radius(i / rings),
+    0.5 + (i / rings) * 12.8,
+  ]);
   tower.add(lathe(pairs([3.5, -0.4, 3.5, 0.3, 3.2, 0.5, 3, 0.5]), 20), '#c3cad8');
   tower.add(lathe(walls, 22), (x, y) => STRIPES[Math.floor(((y - 0.5) / 12.8) * rings) % 2], {
     line: 2.6,

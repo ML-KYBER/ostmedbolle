@@ -17,10 +17,10 @@ const PIN_SIZE = ['interpolate', ['linear'], ['zoom'], 3, 0.7, 12, 0.9, 16, 1.05
 const IS_SUNNY = ['case', ['boolean', ['feature-state', 'sol'], false], 1, 0];
 const NONE = ['==', ['get', 'i'], -1];
 
-let layer = null,
-  sunny = new Set(),
-  visible = false,
-  fading = 0;
+let layer = null;
+let sunny = new Set();
+let visible = false;
+let fading = 0;
 
 const whenClose = opacity => [
   'interpolate',

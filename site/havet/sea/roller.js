@@ -1,4 +1,5 @@
-import { ease, smoothstep } from './easing.js';
+import { smoothstep } from '../../assets/js/core/easing.js';
+import { ease } from './easing.js';
 import { angleTo } from './motion.js';
 import { roller } from './waves.js';
 
@@ -12,8 +13,8 @@ export const createRoller = ({ ocean, sound }) => {
       return live && !live.hit ? { x: roller.x, z: roller.z } : null;
     },
     send({ from, away = 50, pace = 8.4, height = 1.25, onHit }) {
-      const at = ocean.at,
-        turn = at.heading + from;
+      const at = ocean.at;
+      const turn = at.heading + from;
       Object.assign(roller, {
         dx: Math.sin(turn),
         dz: Math.cos(turn),
@@ -32,11 +33,11 @@ export const createRoller = ({ ocean, sound }) => {
       live.age += dt;
       roller.x += roller.dx * live.pace * dt;
       roller.z += roller.dz * live.pace * dt;
-      const ox = at.x - roller.x,
-        oz = at.z - roller.z,
-        ahead = ox * roller.dx + oz * roller.dz,
-        across = ox * roller.dz - oz * roller.dx,
-        follow = across * ease(dt, 0.7);
+      const ox = at.x - roller.x;
+      const oz = at.z - roller.z;
+      const ahead = ox * roller.dx + oz * roller.dz;
+      const across = ox * roller.dz - oz * roller.dx;
+      const follow = across * ease(dt, 0.7);
       roller.x += roller.dz * follow;
       roller.z -= roller.dx * follow;
       if (!live.hit && ahead < 1) {

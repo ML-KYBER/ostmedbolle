@@ -1,7 +1,8 @@
+import { easeOut } from '../../assets/js/core/easing.js';
 import { RANGES, proofText } from '../bake/options.js';
 import { UNIT } from '../stage/set-plan.js';
 import { createCloth } from './cloth.js';
-import { createMotion, outCubic } from './motion.js';
+import { createMotion } from './motion.js';
 import { pointOf, watchPointer } from './pointer-input.js';
 import { createPulse } from './pulse.js';
 import { createReadout } from './readout.js';
@@ -146,7 +147,7 @@ export const mount = ctx => {
   cloth.follow(bun.userData.form);
   if (!still)
     motion.tween(DROP_SECONDS, part => (cloth.group.position.y = DROP_HEIGHT * (1 - part)), {
-      ease: outCubic,
+      ease: easeOut,
     });
   const top = topOfCloth();
   pulse.show(top.x, top.y + 20, 78);

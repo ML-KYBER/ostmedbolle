@@ -1,9 +1,11 @@
 import * as H from './hand.js';
+
 const { SEA_HATS, INK, HAT, HATS, SEA, seeded, curve, wobble, oval, drawn, box } = H;
 const { shape, soft, line, dot, ring } = H;
 
 const VIEW = '0 -70 140 220';
 const domeY = x => 76 - 52 * Math.sqrt(Math.max(0, 1 - ((x - 70) / 58) ** 2));
+
 const brim = (half, lift = 0, count = 8) =>
   Array.from({ length: count + 1 }, (_, i) => {
     const x = 70 - half + (2 * half * i) / count;

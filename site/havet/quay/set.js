@@ -22,8 +22,10 @@ const item = (layer, sheet, id, [x, y, width, height], extra = {}) => ({
 
 const kaj = (layer, id, box, extra) => item(layer, 'kaj', id, box, extra);
 const gade = (layer, id, box, extra) => item(layer, 'gade', id, box, extra);
+
 const onPlanks = (layer, id, [x, width, height], extra) =>
   kaj(layer, id, [x, GROUND - height, width, height], extra);
+
 const lamp = x => kaj('bag', 'lygter-1', [x, 458, 90, 266], { when: 'lygter', glows: true });
 
 export const SET = [

@@ -1,8 +1,11 @@
 export const pct = (value, size) => `${((value / size) * 100).toFixed(3)}%`;
+
 export const soft = frames =>
   frames.map((frame, i) => (i < frames.length - 1 ? { ...frame, easing: 'ease-in-out' } : frame));
+
 export const turn = (...steps) => soft(steps.map(deg => ({ transform: `rotate(${deg}deg)` })));
 export const circle = [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }];
+
 export const lift =
   (...steps) =>
   box =>
@@ -13,6 +16,7 @@ export const twinkle = soft([
   { transform: 'scale(0.35) rotate(45deg)', opacity: 0.45 },
   { transform: 'none', opacity: 1 },
 ]);
+
 export const drift = box => [
   { opacity: 1, transform: 'none', easing: 'ease-in' },
   { opacity: 0, transform: `translateY(${pct(-30, box.height)}) scale(1.4)`, offset: 0.62 },
@@ -24,18 +28,21 @@ export const drift = box => [
   },
   { opacity: 1, transform: 'none' },
 ];
+
 export const wave = soft([
   { transform: 'none' },
   { transform: 'skewY(-6deg) scaleX(0.9)', offset: 0.35 },
   { transform: 'skewY(4deg) scaleX(0.97)', offset: 0.7 },
   { transform: 'none' },
 ]);
+
 export const hop = box => [
   { transform: 'none', easing: 'ease-out' },
   { transform: `translateY(${pct(-7, box.height)})`, offset: 0.12, easing: 'ease-in' },
   { transform: 'none', offset: 0.24 },
   { transform: 'none' },
 ];
+
 export const thump = [
   { transform: 'none' },
   { transform: 'scale(1.12)', offset: 0.16 },
@@ -49,17 +56,20 @@ export const flicker = soft([
   { opacity: 0.6, offset: 0.7 },
   { opacity: 1 },
 ]);
+
 export const pop = box => [
   { opacity: 0, transform: `translateY(${pct(4, box.height)}) scale(0.4)` },
   { opacity: 1, transform: 'none', offset: 0.35 },
   { opacity: 0, transform: `translateY(${pct(-16, box.height)}) scale(1.3)` },
 ];
+
 export const flap = box =>
   soft([
     { transform: 'none' },
     { transform: `translateY(${pct(-6, box.height)}) scaleX(0.62)` },
     { transform: 'none' },
   ]);
+
 export const notch = soft([
   { transform: 'none' },
   { transform: 'none', offset: 0.35 },
@@ -69,6 +79,7 @@ export const notch = soft([
   { transform: 'rotate(-4deg)', offset: 0.86 },
   { transform: 'none' },
 ]);
+
 export const hoist = box =>
   soft([
     { transform: 'none' },
@@ -77,6 +88,7 @@ export const hoist = box =>
     { transform: `translateY(${pct(-60, box.height)})`, offset: 0.75 },
     { transform: 'none' },
   ]);
+
 export const slide = shift =>
   soft([
     { transform: 'none' },
@@ -86,6 +98,7 @@ export const slide = shift =>
     { transform: 'none', offset: 0.9 },
     { transform: 'none' },
   ]);
+
 export const flip = [
   { transform: 'none' },
   { transform: 'none', offset: 0.44 },

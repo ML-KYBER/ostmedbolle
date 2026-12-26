@@ -11,12 +11,12 @@ const poseOf = (state, walked) => {
 
 export const createBalcony = (stage, state) => {
   const { view, walker } = stage;
-  let side = -1,
-    walked = 0;
+  let side = -1;
+  let walked = 0;
 
   const draw = (ctx, { unit, reach, rise }) => {
-    const w = view.w / unit,
-      h = view.h / unit;
+    const w = view.w / unit;
+    const h = view.h / unit;
     ctx.save();
     ctx.scale(unit, unit);
     const rails = new Path2D(`M-10 ${h - 96}H${w + 10}M-10 ${h - 62}H${w + 10}`);
@@ -47,8 +47,8 @@ export const createBalcony = (stage, state) => {
   return {
     draw,
     step: dt => {
-      const moving = Math.abs(state.v) > 60 && !state.ending,
-        toLeft = moving ? state.v > 0 : side < 0;
+      const moving = Math.abs(state.v) > 60 && !state.ending;
+      const toLeft = moving ? state.v > 0 : side < 0;
       walked += Math.abs(state.v) * dt * 0.16;
       side = near(side, toLeft ? -1 : 1, 7, dt);
     },

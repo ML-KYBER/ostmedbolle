@@ -38,17 +38,17 @@ const pickKept = (edges, kept) => {
 const newTurn = () => new Int32Array(new SharedArrayBuffer(4));
 
 export const keepReaching = async (edges, heights) => {
-  const shared = share(edges),
-    kept = new Uint8Array(new SharedArrayBuffer(edges.length / 6));
+  const shared = share(edges);
+  const kept = new Uint8Array(new SharedArrayBuffer(edges.length / 6));
   await runWorkers({ task: 'reaching', edges: shared, heights, kept, turn: newTurn() });
   return pickKept(edges, kept);
 };
 
 const sortIntoBlocks = edges => {
-  const count = edges.length / 6,
-    blocks = new Uint32Array(count),
-    lengths = new Float32Array(count),
-    starts = new Uint32Array(BLOCKS + 1);
+  const count = edges.length / 6;
+  const blocks = new Uint32Array(count);
+  const lengths = new Float32Array(count);
+  const starts = new Uint32Array(BLOCKS + 1);
   for (let i = 0; i < count; i++) {
     const [ax, ay, , bx, by] = edges.subarray(i * 6, i * 6 + 5);
     lengths[i] = Math.hypot(bx - ax, by - ay);
@@ -64,10 +64,10 @@ const sortIntoBlocks = edges => {
 };
 
 export const dropCovered = async (edges, heights) => {
-  const shared = share(edges),
-    kept = new Uint8Array(new SharedArrayBuffer(edges.length / 6)),
-    covered = new Uint16Array(new SharedArrayBuffer(heights.byteLength)),
-    { order, starts } = sortIntoBlocks(edges);
+  const shared = share(edges);
+  const kept = new Uint8Array(new SharedArrayBuffer(edges.length / 6));
+  const covered = new Uint16Array(new SharedArrayBuffer(heights.byteLength));
+  const { order, starts } = sortIntoBlocks(edges);
   for (const phase of [0, 1, 2, 3])
     await runWorkers({
       task: 'covered',

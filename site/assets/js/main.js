@@ -19,7 +19,7 @@ import { setupKiosk } from './kiosk/kiosk.js';
 import { openConsent, setupConsent } from './privacy/consent.js';
 import { setupSign } from './front/sign.js';
 import { setupOpenNow } from './front/open-now.js';
-import { setupUnivers } from './town/universe.js';
+import { setupUniverse } from './town/universe.js';
 import { hero, query, root } from './core/dom.js';
 import { state } from './core/state.js';
 import { stillTown } from './town/still.js';
@@ -27,7 +27,7 @@ import { stillTown } from './town/still.js';
 setupTitleLetters();
 setupSign();
 setupOpenNow();
-setupUnivers();
+setupUniverse();
 setupDarkMode();
 setupLeaderboard();
 setupSoundButton();
@@ -86,4 +86,5 @@ const startTown = async () => {
     dressStreet();
   } catch {}
 };
+
 startTown();

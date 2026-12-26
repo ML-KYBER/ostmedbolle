@@ -1,17 +1,18 @@
-import { make } from '../assets/js/core/elements.js';
-import { byId, fill } from './dom.js';
+import { byId, make } from '../assets/js/core/elements.js';
+import { capitalise } from '../assets/js/core/text.js';
+import { fill } from './dom.js';
 import { decimal, percentChange, whole } from './format.js';
 import { SENSITIVITY_LIMIT } from './facts.js';
 import { chartData, drawIndexChart } from './index-chart.js';
-import { COMPARED, capital, markPending, sideOf } from './wording.js';
+import { COMPARED, markPending, sideOf } from './wording.js';
 
-const headline = byId('tid-tal'),
-  comparison = byId('tid-sammen'),
-  sensitivity = [byId('foelsom'), byId('metode-foelsom')],
-  toggles = [...document.querySelectorAll('[data-visning]')],
-  box = byId('tid-graf');
-let real = false,
-  current = null;
+const headline = byId('tid-tal');
+const comparison = byId('tid-sammen');
+const sensitivity = [byId('foelsom'), byId('metode-foelsom')];
+const toggles = [...document.querySelectorAll('[data-visning]')];
+const box = byId('tid-graf');
+let real = false;
+let current = null;
 
 const latestOf = (facts, model) =>
   model.periods.find(p => p.years.join() === facts.latest.years.join());
@@ -22,16 +23,16 @@ const yearly = effect => {
 };
 
 const writeHeadline = (facts, models) => {
-  const latest = latestOf(facts, models.index),
-    change = percentChange(latest.ratio),
-    { lower, upper } = latest.bootstrap ?? latest.hc3,
-    side = sideOf({ lower, upper }),
-    until = facts.latest.years.at(-1),
-    pending = make(
-      'span',
-      null,
-      ` Med 95\u00a0% sikkerhed mellem ${whole(percentChange(lower))} og ${whole(percentChange(upper))}\u00a0%.`,
-    );
+  const latest = latestOf(facts, models.index);
+  const change = percentChange(latest.ratio);
+  const { lower, upper } = latest.bootstrap ?? latest.hc3;
+  const side = sideOf({ lower, upper });
+  const until = facts.latest.years.at(-1);
+  const pending = make(
+    'span',
+    null,
+    ` Med 95\u00a0% sikkerhed mellem ${whole(percentChange(lower))} og ${whole(percentChange(upper))}\u00a0%.`,
+  );
   markPending(pending, !latest.bootstrap);
   if (side)
     fill(
@@ -54,12 +55,12 @@ const writeHeadline = (facts, models) => {
 const RATE_WORDS = { 1: 'steg bollen', 0: 'ændrede bollen sig', '-1': 'faldt bollen' };
 
 const writeComparison = (facts, models) => {
-  const { trend, trendBy } = models,
-    bySide = effect => sideOf(effect.bootstrap ?? effect.hc3),
-    words = [
-      [trendBy.alt.perYear, 'priserne generelt'],
-      [trendBy.brod.perYear, 'brød og bagværk'],
-    ].map(([effect, name]) => `${capital(COMPARED[bySide(effect)])} ${name}.`);
+  const { trend, trendBy } = models;
+  const bySide = effect => sideOf(effect.bootstrap ?? effect.hc3);
+  const words = [
+    [trendBy.alt.perYear, 'priserne generelt'],
+    [trendBy.brod.perYear, 'brød og bagværk'],
+  ].map(([effect, name]) => `${capitalise(COMPARED[bySide(effect)])} ${name}.`);
   fill(
     comparison,
     ['b', words.join(' ')],

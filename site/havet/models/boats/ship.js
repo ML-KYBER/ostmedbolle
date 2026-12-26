@@ -44,11 +44,11 @@ const flagOf = tones => {
 };
 
 export const buildShip = id => {
-  const { build, flag: flagAt, tones, length, funnel } = ships[id],
-    model = createModel(),
-    group = new THREE.Group(),
-    flag = flagOf(tones),
-    smoke = new THREE.Object3D();
+  const { build, flag: flagAt, tones, length, funnel } = ships[id];
+  const model = createModel();
+  const group = new THREE.Group();
+  const flag = flagOf(tones);
+  const smoke = new THREE.Object3D();
   build(model);
   flag.group.position.set(...flagAt);
   flag.group.rotation.y = -1.1;

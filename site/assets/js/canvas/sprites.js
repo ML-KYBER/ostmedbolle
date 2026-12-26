@@ -2,9 +2,9 @@ import { BUN_ASPECT, SPRITE_HEIGHT, SPRITE_WIDTH } from '../core/config.js';
 import { ctx } from '../core/dom.js';
 import { makeCanvas } from '../core/pictures.js';
 
-export const bunSprites = [],
-  burntSprites = [],
-  goldenSprites = [];
+export const bunSprites = [];
+export const burntSprites = [];
+export const goldenSprites = [];
 
 export function bakeSprite(img, tint) {
   const [canvas, spriteCtx] = makeCanvas(SPRITE_WIDTH, SPRITE_HEIGHT);

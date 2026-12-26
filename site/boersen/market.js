@@ -45,8 +45,8 @@ const symbolCandidates = name => {
 };
 
 const assignSymbols = places => {
-  const taken = new Set(),
-    symbols = new Map();
+  const taken = new Set();
+  const symbols = new Map();
   for (const place of places) {
     const symbol =
       symbolCandidates(place.navn).find(candidate => !taken.has(candidate)) ??
@@ -71,9 +71,9 @@ const toTicker = (place, symbol) => {
     .map(({ dato, pris, bmo }) => ({ dato, pris, bmo }))
     .sort((a, b) => compareDates(a.dato, b.dato));
   if (!series.length) return null;
-  const latest = series.at(-1),
-    previous = series.at(-2),
-    full = place.besog.find(visit => visit.dato === latest.dato);
+  const latest = series.at(-1);
+  const previous = series.at(-2);
+  const full = place.besog.find(visit => visit.dato === latest.dato);
   return {
     slug: place.slug,
     navn: place.navn,
@@ -128,21 +128,21 @@ const buildSectors = tickers => {
 const halfYearOf = dato => `${dato.slice(0, 4)} H${Number(dato.slice(5, 7)) <= 6 ? 1 : 2}`;
 
 const buildIndex = (visits, now) => {
-  const periods = [],
-    last = `${now.getFullYear()} H${now.getMonth() < 6 ? 1 : 2}`,
-    byPeriod = new Map();
+  const periods = [];
+  const last = `${now.getFullYear()} H${now.getMonth() < 6 ? 1 : 2}`;
+  const byPeriod = new Map();
   for (const visit of visits) {
     const period = halfYearOf(visit.dato);
     if (!byPeriod.has(period)) byPeriod.set(period, []);
     byPeriod.get(period).push(visit);
   }
   const first = visits.reduce((min, visit) => (visit.dato < min ? visit.dato : min), '9999');
-  let year = Number(first.slice(0, 4)),
-    half = Number(first.slice(5, 7)) <= 6 ? 1 : 2,
-    carried = { medianPris: null, meanKurs: null };
+  let year = Number(first.slice(0, 4));
+  let half = Number(first.slice(5, 7)) <= 6 ? 1 : 2;
+  let carried = { medianPris: null, meanKurs: null };
   for (;;) {
-    const period = `${year} H${half}`,
-      members = byPeriod.get(period) ?? [];
+    const period = `${year} H${half}`;
+    const members = byPeriod.get(period) ?? [];
     if (members.length)
       carried = {
         medianPris: median(members.map(visit => visit.pris)),

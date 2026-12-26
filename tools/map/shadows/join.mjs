@@ -59,9 +59,9 @@ class LineIndex {
 }
 
 const longestFirst = edges => {
-  const count = edges.length / 6,
-    lengths = new Float32Array(count),
-    order = new Uint32Array(count);
+  const count = edges.length / 6;
+  const lengths = new Float32Array(count);
+  const order = new Uint32Array(count);
   for (let i = 0; i < count; i++) {
     order[i] = i;
     lengths[i] = Math.hypot(edges[i * 6 + 3] - edges[i * 6], edges[i * 6 + 4] - edges[i * 6 + 1]);
@@ -70,19 +70,19 @@ const longestFirst = edges => {
 };
 
 const joinOnce = edges => {
-  const joined = new Float64Array(edges.length),
-    index = new LineIndex(edges.length / 6);
+  const joined = new Float64Array(edges.length);
+  const index = new LineIndex(edges.length / 6);
   let count = 0;
 
   const absorb = (line, p, q) => {
-    const at = line * 6,
-      ax = joined[at],
-      ay = joined[at + 1],
-      az = joined[at + 2],
-      length = Math.hypot(joined[at + 3] - ax, joined[at + 4] - ay),
-      ux = (joined[at + 3] - ax) / length,
-      uy = (joined[at + 4] - ay) / length,
-      slope = (joined[at + 5] - az) / length;
+    const at = line * 6;
+    const ax = joined[at];
+    const ay = joined[at + 1];
+    const az = joined[at + 2];
+    const length = Math.hypot(joined[at + 3] - ax, joined[at + 4] - ay);
+    const ux = (joined[at + 3] - ax) / length;
+    const uy = (joined[at + 4] - ay) / length;
+    const slope = (joined[at + 5] - az) / length;
     const distanceAlong = ([x, y, z]) => {
       const along = (x - ax) * ux + (y - ay) * uy;
       return Math.abs((x - ax) * uy - (y - ay) * ux) > SIDEWAYS ||
@@ -90,8 +90,8 @@ const joinOnce = edges => {
         ? NaN
         : along;
     };
-    const start = distanceAlong(p),
-      end = distanceAlong(q);
+    const start = distanceAlong(p);
+    const end = distanceAlong(q);
     if (!(Math.min(start, end) <= length + GAP && Math.max(start, end) >= -GAP)) return false;
     const [low, high] = start < end ? [p, q] : [q, p];
     if (Math.min(start, end) < -0.01) {
@@ -106,8 +106,8 @@ const joinOnce = edges => {
   };
 
   for (const edge of longestFirst(edges)) {
-    const p = edges.slice(edge * 6, edge * 6 + 3),
-      q = edges.slice(edge * 6 + 3, edge * 6 + 6);
+    const p = edges.slice(edge * 6, edge * 6 + 3);
+    const q = edges.slice(edge * 6 + 3, edge * 6 + 6);
     if (index.near(p, q).some(line => absorb(line, p, q))) continue;
     joined.set(p, count * 6);
     joined.set(q, count * 6 + 3);

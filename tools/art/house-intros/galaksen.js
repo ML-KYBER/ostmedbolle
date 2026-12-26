@@ -1,11 +1,14 @@
 import * as H from './kit.js';
+
 const { C, INK, CREAM, CHEESE, num, seeded, dot, line, soft, ring, fromTown } = H;
 
 const polar = (cx, cy, radius, angle) => [
   cx + radius * Math.cos(angle),
   cy + radius * Math.sin(angle),
 ];
+
 const circle = r => `M${300 - r},300a${r},${r} 0 1 0 ${2 * r},0a${r},${r} 0 1 0 ${-2 * r},0Z`;
+
 const donut = (outer, inner, color) =>
   soft(circle(outer) + circle(inner), color, { 'fill-rule': 'evenodd' });
 
@@ -25,6 +28,7 @@ const tube = () => {
     rivets
   );
 };
+
 const streaks = () => {
   const r = seeded(19);
   const colors = [CREAM, CREAM, '#CFEAFA', '#FFD98A', '#FF9AC8'];
@@ -40,6 +44,7 @@ const streaks = () => {
     );
   }).join('');
 };
+
 const stars = () => {
   const r = seeded(53);
   return (
@@ -53,6 +58,7 @@ const stars = () => {
     ).join('')
   );
 };
+
 const cheeseWorld = () => {
   const r = seeded(37);
   return (
@@ -68,6 +74,7 @@ const cheeseWorld = () => {
     H.sparkle(214 + r(), 60, 9, CREAM, 2)
   );
 };
+
 const bunWorld = () => {
   const half = front =>
     `<path d="M-124,0A124,38 0 0 ${front ? 0 : 1} 124,0" fill="none" stroke="${INK}" stroke-width="19"/>` +

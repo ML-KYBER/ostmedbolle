@@ -12,10 +12,10 @@ const faceMiddle = (list, get, i) => (list[get](i) + list[get](i + 1) + list[get
 const AXES = ['getX', 'getY', 'getZ'];
 
 const tonesFor = (shape, tone) => {
-  const at = shape.attributes.position,
-    facing = shape.attributes.normal,
-    out = new Float32Array(at.count * 3),
-    colour = new THREE.Color();
+  const at = shape.attributes.position;
+  const facing = shape.attributes.normal;
+  const out = new Float32Array(at.count * 3);
+  const colour = new THREE.Color();
   if (typeof tone === 'string') colour.set(tone);
   for (let i = 0; i < at.count; i += 3) {
     if (typeof tone === 'function')
@@ -40,12 +40,12 @@ const weld = shape => {
 };
 
 const join = parts => {
-  const count = parts.reduce((sum, part) => sum + part.position.length / 3, 0),
-    geometry = new THREE.BufferGeometry();
+  const count = parts.reduce((sum, part) => sum + part.position.length / 3, 0);
+  const geometry = new THREE.BufferGeometry();
   for (const name of Object.keys(parts[0])) {
     if (name === 'index') continue;
-    const size = name === 'line' ? 1 : 3,
-      all = new Float32Array(count * size);
+    const size = name === 'line' ? 1 : 3;
+    const all = new Float32Array(count * size);
     let from = 0;
     for (const part of parts) {
       all.set(part[name], from);
@@ -66,16 +66,16 @@ const join = parts => {
 };
 
 const createPool = (geometries, count) => {
-  const group = new THREE.Group(),
-    meshes = Object.entries(geometries)
-      .filter(([, geometry]) => geometry)
-      .map(([name, geometry]) => new THREE.InstancedMesh(geometry, materials[name], count)),
-    matrix = new THREE.Matrix4(),
-    gone = new THREE.Matrix4().makeScale(0, 0, 0),
-    turning = new THREE.Quaternion(),
-    angles = new THREE.Euler(0, 0, 0, 'YXZ'),
-    spot = new THREE.Vector3(),
-    size = new THREE.Vector3();
+  const group = new THREE.Group();
+  const meshes = Object.entries(geometries)
+    .filter(([, geometry]) => geometry)
+    .map(([name, geometry]) => new THREE.InstancedMesh(geometry, materials[name], count));
+  const matrix = new THREE.Matrix4();
+  const gone = new THREE.Matrix4().makeScale(0, 0, 0);
+  const turning = new THREE.Quaternion();
+  const angles = new THREE.Euler(0, 0, 0, 'YXZ');
+  const spot = new THREE.Vector3();
+  const size = new THREE.Vector3();
   for (const mesh of meshes) {
     mesh.frustumCulled = false;
     for (let i = 0; i < count; i++) mesh.setMatrixAt(i, gone);
@@ -105,13 +105,13 @@ const createPool = (geometries, count) => {
 };
 
 export const createModel = () => {
-  const lit = [],
-    lamp = [],
-    ink = [];
+  const lit = [];
+  const lamp = [];
+  const ink = [];
 
   const add = (shape, tone, { line = 2, lamp: glowing = false, ...place } = {}) => {
-    const matrix = matrixOf(place),
-      open = shape.index ? shape.toNonIndexed() : shape.clone();
+    const matrix = matrixOf(place);
+    const open = shape.index ? shape.toNonIndexed() : shape.clone();
     if (!open.attributes.normal) open.computeVertexNormals();
     const colour = tonesFor(open, tone);
     open.applyMatrix4(matrix);

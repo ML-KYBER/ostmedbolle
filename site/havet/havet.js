@@ -2,6 +2,7 @@ import { setupConsent } from '../assets/js/privacy/consent.js';
 import { cheeseBank } from '../assets/js/cheese/bank.js';
 import { canDraw } from '../assets/js/core/graphics.js';
 import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
+import { byId } from '../assets/js/core/elements.js';
 import { createCardTable } from './card-table.js';
 import { symbolUse } from './game/art.js';
 import { isNight } from './game/night.js';
@@ -82,9 +83,9 @@ const start = () => {
   };
   app.known.then(found => (app.sixes = found));
 
-  const { sound, depth } = app,
-    act = createActions(app),
-    hud = (app.hud = createHud({ onAction: act }));
+  const { sound, depth } = app;
+  const act = createActions(app);
+  const hud = (app.hud = createHud({ onAction: act }));
   app.radio = createRadio({ sound, still });
   for (const button of document.querySelectorAll('[data-ikon]'))
     button.append(symbolUse('ting', button.dataset.ikon));
@@ -106,7 +107,7 @@ const start = () => {
   });
 
   restWhileHidden(app);
-  ringOnlyByKey(document.getElementById('laerred'));
+  ringOnlyByKey(byId('laerred'));
   document.addEventListener('ost:skift', event => hud.setBank(event.detail.bank));
   document.addEventListener('hav:skift', () => hud.setSixes(sixes()));
   followNight(app);
@@ -127,6 +128,6 @@ const start = () => {
 
 setupConsent();
 setupSiteMenu();
-document.getElementById('genindlaes').addEventListener('click', () => location.reload());
+byId('genindlaes').addEventListener('click', () => location.reload());
 addEventListener('pageshow', event => event.persisted && location.reload());
 start();

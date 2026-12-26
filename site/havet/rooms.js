@@ -1,4 +1,4 @@
-const byId = id => document.getElementById(id);
+import { byId } from '../assets/js/core/elements.js';
 
 export const rooms = { kaj: byId('kajen'), hav: byId('soen'), land: byId('land') };
 

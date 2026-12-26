@@ -8,23 +8,23 @@ const SAMPLE = 80;
 const LONGEST = 0.05;
 
 export const createStage = ({ canvas, onLost, onBack }) => {
-  const phone = matchMedia('(pointer: coarse)').matches || innerWidth < 700,
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: !phone || devicePixelRatio < 2,
-      powerPreference: 'high-performance',
-    }),
-    scene = new THREE.Scene(),
-    camera = new THREE.PerspectiveCamera(46, 1, 0.3, 1100),
-    lights = addLights(scene);
-  let width = 0,
-    height = 0,
-    step = 0,
-    frame = 0,
-    last = 0,
-    tick = null,
-    spent = 0,
-    counted = 0;
+  const phone = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: !phone || devicePixelRatio < 2,
+    powerPreference: 'high-performance',
+  });
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(46, 1, 0.3, 1100);
+  const lights = addLights(scene);
+  let width = 0;
+  let height = 0;
+  let step = 0;
+  let frame = 0;
+  let last = 0;
+  let tick = null;
+  let spent = 0;
+  let counted = 0;
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.info.autoReset = true;
@@ -32,9 +32,9 @@ export const createStage = ({ canvas, onLost, onBack }) => {
   const ratio = () => Math.min(devicePixelRatio || 1, RATIOS[step]);
 
   const resize = () => {
-    const box = canvas.parentElement.getBoundingClientRect(),
-      nextWidth = Math.max(1, Math.round(box.width)),
-      nextHeight = Math.max(1, Math.round(box.height));
+    const box = canvas.parentElement.getBoundingClientRect();
+    const nextWidth = Math.max(1, Math.round(box.width));
+    const nextHeight = Math.max(1, Math.round(box.height));
     if (nextWidth === width && nextHeight === height) return;
     width = nextWidth;
     height = nextHeight;

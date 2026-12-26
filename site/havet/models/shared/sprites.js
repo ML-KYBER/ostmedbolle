@@ -4,14 +4,15 @@ import { THREE, cards, glows, isNight, tintCard } from './materials.js';
 
 const HALO = 64;
 let haloMap = null;
+
 const softDisc = () => {
   if (haloMap) return haloMap;
   const data = new Uint8Array(HALO * HALO * 4).fill(255);
   for (let row = 0; row < HALO; row++)
     for (let column = 0; column < HALO; column++) {
-      const away = Math.hypot(column + 0.5 - HALO / 2, row + 0.5 - HALO / 2) / (HALO / 2),
-        light =
-          away < 0.35 ? 1 - (away / 0.35) * 0.58 : 0.42 * Math.max(0, 1 - (away - 0.35) / 0.65);
+      const away = Math.hypot(column + 0.5 - HALO / 2, row + 0.5 - HALO / 2) / (HALO / 2);
+      const light =
+        away < 0.35 ? 1 - (away / 0.35) * 0.58 : 0.42 * Math.max(0, 1 - (away - 0.35) / 0.65);
       data[(row * HALO + column) * 4 + 3] = 255 * light;
     }
   haloMap = new THREE.DataTexture(data, HALO, HALO);
@@ -39,14 +40,14 @@ export const glow = (size, tone = '#ffca6b', strength = 0.75) => {
 };
 
 export const ray = (length, near, far) => {
-  const shape = new THREE.BufferGeometry(),
-    points = [],
-    tones = [],
-    order = [],
-    parts = 12;
+  const shape = new THREE.BufferGeometry();
+  const points = [];
+  const tones = [];
+  const order = [];
+  const parts = 12;
   for (let i = 0; i <= parts; i++) {
-    const at = i / parts,
-      half = near + (far - near) * at;
+    const at = i / parts;
+    const half = near + (far - near) * at;
     for (const [edge, share] of [
       [-1, 0],
       [0, 1],

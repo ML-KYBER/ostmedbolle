@@ -30,17 +30,17 @@ const slice = [
 const inset = (points, by) => {
   const middle = [0, 1].map(k => points.reduce((sum, p) => sum + p[k] / points.length, 0));
   return points.map(p => {
-    const dx = p[0] - middle[0],
-      dy = p[1] - middle[1],
-      size = Math.hypot(dx, dy);
+    const dx = p[0] - middle[0];
+    const dy = p[1] - middle[1];
+    const size = Math.hypot(dx, dy);
     return [p[0] - (dx / size) * by, p[1] - (dy / size) * by];
   });
 };
 
 const star = (x, y, size, turn = 0) =>
   Array.from({ length: 10 }, (_, i) => {
-    const angle = turn + (i / 10) * Math.PI * 2,
-      reach = i % 2 ? size * 0.45 : size;
+    const angle = turn + (i / 10) * Math.PI * 2;
+    const reach = i % 2 ? size * 0.45 : size;
     return [x + Math.sin(angle) * reach, y + Math.cos(angle) * reach];
   });
 
@@ -63,27 +63,27 @@ const patterns = {
     );
   },
   rugbroed(model) {
-    const crumb = inset(slice, 0.12),
-      edges = crumb.map(([x, y], i) => {
-        const [x2, y2] = crumb[(i + 1) % crumb.length];
-        return [y2 - y, x - x2, (y2 - y) * x + (x - x2) * y];
-      }),
-      inside = (x, y) => {
-        let hit = false;
-        crumb.forEach(([ax, ay], i) => {
-          const [bx, by] = crumb[(i + 1) % crumb.length];
-          if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit;
-        });
-        return hit;
-      };
+    const crumb = inset(slice, 0.12);
+    const edges = crumb.map(([x, y], i) => {
+      const [x2, y2] = crumb[(i + 1) % crumb.length];
+      return [y2 - y, x - x2, (y2 - y) * x + (x - x2) * y];
+    });
+    const inside = (x, y) => {
+      let hit = false;
+      crumb.forEach(([ax, ay], i) => {
+        const [bx, by] = crumb[(i + 1) % crumb.length];
+        if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit;
+      });
+      return hit;
+    };
     model.add(
       sheet(shapeFrom(slice), { reach: REACH, depth: 0.1, cuts: edges }),
       both((x, y) => (inside(x, y) ? '#b07a48' : '#5c3a22'), '#472b18'),
       { line: 2.4 },
     );
     for (let i = 0; i < 20; i++) {
-      const x = -0.2 - 1.25 * ((i * 0.755 + 0.2) % 1),
-        y = 0.2 + 1.85 * ((i * 0.57 + 0.1) % 1);
+      const x = -0.2 - 1.25 * ((i * 0.755 + 0.2) % 1);
+      const y = 0.2 + 1.85 * ((i * 0.57 + 0.1) % 1);
       if (y > 1.9 + x * 0.35) continue;
       const long = 0.06 + 0.02 * (i % 3);
       model.add(
@@ -161,8 +161,8 @@ const patterns = {
 };
 
 export const createSail = id => {
-  const model = createModel(),
-    state = { fill: 0.4, time: 0 };
+  const model = createModel();
+  const state = { fill: 0.4, time: 0 };
   patterns[id](model);
   model
     .add(rod(0.036, 0.036, 1.92, 7), '#8a5a3a', {
@@ -177,21 +177,21 @@ export const createSail = id => {
       turn: [Math.PI / 2, 0, 0],
       line: 1,
     });
-  const group = model.build(),
-    push = (x, y) => {
-      if (y <= 0.03 || x >= -0.02) return 0;
-      const across = Math.min(1, -x / WIDE),
-        up = Math.min(1, y / TALL),
-        belly = Math.sin(Math.PI * Math.min(1, across * (1 + up * 1.1)) ** 0.85),
-        body = Math.min(1, up * 5) * (1 - 0.45 * up),
-        flap = (1 - state.fill) * 0.13 * across * Math.min(1, up * 6);
-      return (
-        -(0.1 + 0.46 * state.fill) * belly * body +
-        flap * Math.sin(x * 5 + y * 2.2 + state.time * 8) +
-        0.012 * across * state.fill * Math.sin(y * 9 + state.time * 17)
-      );
-    },
-    bend = cloth(group, push);
+  const group = model.build();
+  const push = (x, y) => {
+    if (y <= 0.03 || x >= -0.02) return 0;
+    const across = Math.min(1, -x / WIDE);
+    const up = Math.min(1, y / TALL);
+    const belly = Math.sin(Math.PI * Math.min(1, across * (1 + up * 1.1)) ** 0.85);
+    const body = Math.min(1, up * 5) * (1 - 0.45 * up);
+    const flap = (1 - state.fill) * 0.13 * across * Math.min(1, up * 6);
+    return (
+      -(0.1 + 0.46 * state.fill) * belly * body +
+      flap * Math.sin(x * 5 + y * 2.2 + state.time * 8) +
+      0.012 * across * state.fill * Math.sin(y * 9 + state.time * 17)
+    );
+  };
+  const bend = cloth(group, push);
   return {
     group,
     glows: id === 'stjerner',

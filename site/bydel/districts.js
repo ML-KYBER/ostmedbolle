@@ -21,9 +21,9 @@ const latestWith = (visits, field) =>
   null;
 
 const toEntry = place => {
-  const latestScore = latestWith(place.besog, 'bmo'),
-    latestPrice = latestWith(place.besog, 'pris'),
-    dates = place.besog.map(visit => visit.dato).sort();
+  const latestScore = latestWith(place.besog, 'bmo');
+  const latestPrice = latestWith(place.besog, 'pris');
+  const dates = place.besog.map(visit => visit.dato).sort();
   return {
     slug: place.slug,
     navn: place.navn,

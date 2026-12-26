@@ -1,6 +1,6 @@
+import { smoothstep } from '../../../assets/js/core/easing.js';
 import { body } from '../shared/loft.js';
 import { both, eyes, fin, plate } from './limbs.js';
-import { smoothstep } from '../../sea/easing.js';
 import { createSwimmer } from './swimmer.js';
 
 const DARK = '#4d5d7b';

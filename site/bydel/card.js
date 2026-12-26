@@ -1,6 +1,7 @@
 import { make } from '../assets/js/core/elements.js';
+import { oneDecimal } from '../assets/js/core/text.js';
 import { createFlag } from './flag.js';
-import { formatKr, formatKurs } from './format.js';
+import { formatPrice } from '../boersen/format.js';
 import { createPlaceLink, createTally } from './medals-view.js';
 import { rankedPlaces } from './standings.js';
 
@@ -19,8 +20,8 @@ const facts = rows => {
 };
 
 export function createCard(dialog) {
-  let opener = null,
-    keyboard = false;
+  let opener = null;
+  let keyboard = false;
   dialog.tabIndex = -1;
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
@@ -44,7 +45,7 @@ export function createCard(dialog) {
     const places = make('ul', 'kort-steder');
     for (const place of best) {
       const item = make('li');
-      item.append(createPlaceLink(place, `score ${formatKurs(place.score)}`));
+      item.append(createPlaceLink(place, `score ${oneDecimal(place.score)}`));
       places.append(item);
     }
     const head = make('div', 'kort-hoved');
@@ -56,8 +57,8 @@ export function createCard(dialog) {
       facts([
         ['Steder', String(row.count)],
         ['Besøg', String(row.visits)],
-        ['Snitscore', row.score == null ? 'Ingen' : formatKurs(row.score)],
-        ['Median pris', row.price == null ? 'Ingen' : formatKr(row.price)],
+        ['Snitscore', row.score == null ? 'Ingen' : oneDecimal(row.score)],
+        ['Median pris', row.price == null ? 'Ingen' : formatPrice(row.price)],
         ['Medaljer', createTally(row)],
       ]),
       make('h4', null, best.length === 1 ? 'Stedet med højest score' : 'De højest scorede steder'),

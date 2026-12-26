@@ -6,18 +6,18 @@ const GONE = 3.4;
 const TOUCH = 2.3;
 
 export const createTentacles = ({ voyage, beast, easy, onHurt }) => {
-  const { ocean, sound } = voyage,
-    { at } = ocean,
-    { head, arms } = beast,
-    plans = new Map();
+  const { ocean, sound } = voyage;
+  const { at } = ocean;
+  const { head, arms } = beast;
+  const plans = new Map();
   let safe = 0;
 
   const hurt = arm => {
     if (safe > 0) return;
     safe = 2.2;
-    const dx = at.x - arm.x,
-      dz = at.z - arm.z,
-      far = Math.hypot(dx, dz) || 1;
+    const dx = at.x - arm.x;
+    const dz = at.z - arm.z;
+    const far = Math.hypot(dx, dz) || 1;
     at.x += (dx / far) * 1.6;
     at.z += (dz / far) * 1.6;
     at.speed *= -0.45;
@@ -37,8 +37,8 @@ export const createTentacles = ({ voyage, beast, easy, onHurt }) => {
 
   const move = (arm, plan, warn, dt) => {
     plan.age += dt;
-    const past = plan.over || plan.age > warn + DOWN,
-      wanted = plan.over || plan.age > warn + GONE ? 0 : 0.62;
+    const past = plan.over || plan.age > warn + DOWN;
+    const wanted = plan.over || plan.age > warn + GONE ? 0 : 0.62;
     plan.dark += (wanted - plan.dark) * Math.min(1, dt * 4);
     beast.darken(arm.i, plan.x, plan.z, 1.6 + Math.min(1, plan.age / warn) * 2.6, plan.dark);
     if (!plan.up && !plan.over && plan.age > warn) strike(arm, plan);
@@ -58,11 +58,11 @@ export const createTentacles = ({ voyage, beast, easy, onHurt }) => {
     lash() {
       const arm = arms.find(one => one.rise < 0.04 && !plans.has(one));
       if (!arm) return;
-      const lead = WARN * (0.75 + Math.random() * 0.4),
-        off = 1 + Math.random() * 3.4,
-        way = Math.random() * Math.PI * 2,
-        x = at.x - Math.sin(at.heading) * at.speed * lead + Math.cos(way) * off,
-        z = at.z - Math.cos(at.heading) * at.speed * lead + Math.sin(way) * off;
+      const lead = WARN * (0.75 + Math.random() * 0.4);
+      const off = 1 + Math.random() * 3.4;
+      const way = Math.random() * Math.PI * 2;
+      const x = at.x - Math.sin(at.heading) * at.speed * lead + Math.cos(way) * off;
+      const z = at.z - Math.cos(at.heading) * at.speed * lead + Math.sin(way) * off;
       if (ocean.shore.at(x, z) < 2.6 || distance({ x, z }, head) < 5) return;
       plans.set(arm, { x, z, age: 0, up: false, over: false, dark: 0 });
     },

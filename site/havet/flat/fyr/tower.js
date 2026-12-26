@@ -20,9 +20,9 @@ export const STEPS = [
 ];
 
 const stair = (ctx, [ax, ay], [bx, by]) => {
-  const count = 11,
-    dx = (bx - ax) / count,
-    dy = (by - ay) / count;
+  const count = 11;
+  const dx = (bx - ax) / count;
+  const dy = (by - ay) / count;
   ctx.beginPath();
   ctx.moveTo(ax, ay);
   for (let i = 0; i < count; i++) {
@@ -94,8 +94,8 @@ const shell = (ctx, night) => {
   ctx.fillStyle = inner[1];
   ctx.fillRect(WALL - 70, TOP, 70, ROOM * 3);
   for (let i = 0; i < 34; i++) {
-    const x = -190 + chance(i) * 350,
-      y = -20 - chance(i + 40) * (ROOM * 3 - 40);
+    const x = -190 + chance(i) * 350;
+    const y = -20 - chance(i + 40) * (ROOM * 3 - 40);
     paint(ctx, `M${x} ${y}h24v11`, null, 2.2, inner[1] === '#f0dcb8' ? '#e2c89c' : '#a98c6a');
   }
   for (let i = 0; i < 6; i++) {

@@ -11,6 +11,7 @@ import { stage, stageTop } from '../stage.js';
 
 const svgIcon = paths =>
   `<svg viewBox="0 0 64 64" fill="none" stroke="#2B1D14" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${paths}</svg>`;
+
 const SHAPES = {
   cheese:
     '<path d="M8 50h48V16Z" fill="#FFD54A" stroke="none"/><path d="M8 50h48v-7H17.9Z" fill="#FFB43F" stroke="none"/><circle cx="42" cy="37" r="4" fill="#E8B53A" stroke="none"/><circle cx="30" cy="44" r="3" fill="#E8B53A" stroke="none"/><circle cx="48" cy="27" r="3" fill="#E8B53A" stroke="none"/><path d="M8 50h48V16Z"/>',

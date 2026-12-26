@@ -2,19 +2,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as G from './street.js';
 import { ASSETS, STREET_SPRITE, outputTo } from './paths.js';
+
 const { CREAM, ORANGE, WOOD } = G;
 const { num, seeded, box, drawn, shape, soft, line } = G;
 const OUT = outputTo(path.join(ASSETS, 'sperre.svg'));
-const SLATE = '#5A4A42',
-  LAMP = '#4DA8FF',
-  CONE_DARK = '#E0902A';
+const SLATE = '#5A4A42';
+const LAMP = '#4DA8FF';
+const CONE_DARK = '#E0902A';
 const tone = (name, day) => `var(--sperre-${name}, ${day})`;
-const PLANK = tone('planke', CREAM),
-  STRIPE = tone('stribe', ORANGE),
-  LEG = tone('ben', WOOD),
-  BASE = tone('fod', SLATE),
-  CONE = tone('kegle', ORANGE),
-  CONE_SHADE = tone('kegle-skygge', CONE_DARK);
+const PLANK = tone('planke', CREAM);
+const STRIPE = tone('stribe', ORANGE);
+const LEG = tone('ben', WOOD);
+const BASE = tone('fod', SLATE);
+const CONE = tone('kegle', ORANGE);
+const CONE_SHADE = tone('kegle-skygge', CONE_DARK);
 
 const barricade = () => {
   const r = seeded(977);
@@ -22,8 +23,8 @@ const barricade = () => {
     line(`M${x},46L${x - 17},146M${x},46L${x + 17},146`, 11) +
     line(`M${x},46L${x - 17},145M${x},46L${x + 17},145`, 6, LEG);
   const plank = (x1, x2, y, h, n) => {
-    const d = box(x1, y, x2, y + h, r, 22, 1),
-      step = (x2 - x1 - 10) / n;
+    const d = box(x1, y, x2, y + h, r, 22, 1);
+    const step = (x2 - x1 - 10) / n;
     return (
       shape(d, PLANK, 3.6) +
       Array.from({ length: Math.ceil(n / 2) }, (_, i) => {

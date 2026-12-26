@@ -1,13 +1,15 @@
+import { oneDecimal } from '../../../assets/js/core/text.js';
+import { easeOut } from '../../../assets/js/core/easing.js';
 import { fitPadding, map } from '../map/map.js';
 import { EMPTY_COLLECTION } from '../map/style.js';
-import { formatScore, narrowScreen, query, reducedMotion } from '../core/helpers.js';
+import { narrowScreen, query, reducedMotion } from '../core/helpers.js';
 
 const DRAW_MS = 1200;
 const PIN_OPACITY = ['case', ['has', 'l'], 0.45, 1];
 
-let drawing = 0,
-  shownLine = null,
-  dimmed = false;
+let drawing = 0;
+let shownLine = null;
+let dimmed = false;
 
 const lineFeature = coordinates => ({
   type: 'Feature',
@@ -54,7 +56,7 @@ const drawLine = coordinates => {
   const frame = now => {
     if (run !== drawing) return;
     const share = Math.min(1, (now - started) / DRAW_MS);
-    const eased = 1 - (1 - share) ** 3;
+    const eased = easeOut(share);
     source.setData(
       lineFeature(share < 1 ? partOfLine(coordinates, steps, total, eased) : coordinates),
     );
@@ -84,7 +86,7 @@ export const showRouteOnMap = ({ coordinates, stops, selected }, animate) => {
         i: stop.index,
         n: String(i + 1),
         b: stop.place.bun,
-        s: stop.place.besog[0]?.bmo != null ? formatScore(stop.place.besog[0].bmo) : '',
+        s: stop.place.besog[0]?.bmo != null ? oneDecimal(stop.place.besog[0].bmo) : '',
       },
       geometry: { type: 'Point', coordinates: [stop.place.lon, stop.place.lat] },
     })),
@@ -119,8 +121,8 @@ export const hideRouteOnMap = () => {
 };
 
 export const lineBounds = points => {
-  const lons = points.map(point => point[0]),
-    lats = points.map(point => point[1]);
+  const lons = points.map(point => point[0]);
+  const lats = points.map(point => point[1]);
   return [
     [Math.min(...lons), Math.min(...lats)],
     [Math.max(...lons), Math.max(...lats)],

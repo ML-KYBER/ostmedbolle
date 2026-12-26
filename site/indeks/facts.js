@@ -35,9 +35,9 @@ const yearsOf = (visits, cpi) =>
   [...new Set(visits.map(v => yearOf(v.dato)))]
     .sort((a, b) => a - b)
     .map(year => {
-      const inYear = visits.filter(v => yearOf(v.dato) === year),
-        prices = inYear.map(v => v.pris),
-        kits = inYear.map(v => v.prisKit).filter(x => x != null);
+      const inYear = visits.filter(v => yearOf(v.dato) === year);
+      const prices = inYear.map(v => v.pris);
+      const kits = inYear.map(v => v.prisKit).filter(x => x != null);
       return {
         year,
         n: inYear.length,
@@ -67,19 +67,19 @@ const areasOf = visits =>
     .sort((a, b) => a.median - b.median || b.n - a.n);
 
 const bandsOf = visits => {
-  const scored = visits.filter(v => v.bmo != null),
-    bands = BANDS.map(([label, phrase, from, to]) => {
-      const members = scored.filter(v => v.pris >= from && v.pris < to),
-        good = members.filter(v => v.bmo >= 5).length;
-      return {
-        label,
-        phrase,
-        to,
-        n: members.length,
-        good,
-        wilson: wilsonInterval(good, members.length),
-      };
-    }).filter(band => band.n);
+  const scored = visits.filter(v => v.bmo != null);
+  const bands = BANDS.map(([label, phrase, from, to]) => {
+    const members = scored.filter(v => v.pris >= from && v.pris < to);
+    const good = members.filter(v => v.bmo >= 5).length;
+    return {
+      label,
+      phrase,
+      to,
+      n: members.length,
+      good,
+      wilson: wilsonInterval(good, members.length),
+    };
+  }).filter(band => band.n);
   const best = bands.reduce((a, b) => (b.good / b.n > a.good / a.n ? b : a));
   for (const band of bands)
     band.versusBest = band === best ? null : newcombeInterval(best.good, best.n, band.good, band.n);
@@ -87,8 +87,8 @@ const bandsOf = visits => {
 };
 
 export const pointModels = visits => {
-  const periods = periodsOf(visits),
-    quick = { replicates: 0 };
+  const periods = periodsOf(visits);
+  const quick = { replicates: 0 };
   return {
     index: timeDummyIndex(visits, quick),
     real: timeDummyIndex(visits, { ...quick, deflator: priser.alt.data }),
@@ -104,11 +104,11 @@ export const pointModels = visits => {
 };
 
 export const describe = (visits, places, isDanish) => {
-  const prices = visits.map(v => v.pris),
-    years = yearsOf(visits, priser.alt.data),
-    periods = periodsOf(visits),
-    danish = places.filter(isDanish),
-    counted = prices.filter(p => p === median(prices)).length;
+  const prices = visits.map(v => v.pris);
+  const years = yearsOf(visits, priser.alt.data);
+  const periods = periodsOf(visits);
+  const danish = places.filter(isDanish);
+  const counted = prices.filter(p => p === median(prices)).length;
   return {
     visits,
     prices,

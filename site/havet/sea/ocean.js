@@ -24,10 +24,10 @@ const breathe = () =>
 const raisePlaces = async (scene, places, step) => {
   for (const spot of PLACES) {
     await breathe();
-    const model = buildPlace(spot.id),
-      cos = Math.cos(spot.turn),
-      sin = Math.sin(spot.turn),
-      out = ({ x, z }) => ({ x: spot.x + x * cos + z * sin, z: spot.z - x * sin + z * cos });
+    const model = buildPlace(spot.id);
+    const cos = Math.cos(spot.turn);
+    const sin = Math.sin(spot.turn);
+    const out = ({ x, z }) => ({ x: spot.x + x * cos + z * sin, z: spot.z - x * sin + z * cos });
     model.group.position.set(spot.x, 0, spot.z);
     model.group.rotation.y = spot.turn;
     scene.add(model.group);
@@ -57,9 +57,9 @@ const mapShores = places =>
   );
 
 export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) => {
-  const stage = createStage({ canvas, onLost, onBack }),
-    { scene, camera } = stage,
-    places = new Map();
+  const stage = createStage({ canvas, onLost, onBack });
+  const { scene, camera } = stage;
+  const places = new Map();
   let done = 0;
   const step = () => onStep?.((done += 1) / (PLACES.length + 3));
   await raisePlaces(scene, places, step);
@@ -67,22 +67,22 @@ export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) =>
   useShore(shore.at);
   await breathe();
 
-  const water = createWater({ shore, light: stage.phone }),
-    rings = createRings(water),
-    trail = createTrail(water),
-    motion = createMotion({ shore, onBump }),
-    view = createView(camera),
-    boat = buildBoat();
+  const water = createWater({ shore, light: stage.phone });
+  const rings = createRings(water);
+  const trail = createTrail(water);
+  const motion = createMotion({ shore, onBump });
+  const view = createView(camera);
+  const boat = buildBoat();
   scene.add(water.mesh, boat.group);
   step();
   const sky = await createSky({ scene, water, sunSide: SUN });
   sky.setReach(CLEAR.near, CLEAR.far);
   step();
 
-  let time = 0,
-    calm = false,
-    wantedSwell = 1,
-    raised = 0;
+  let time = 0;
+  let calm = false;
+  let wantedSwell = 1;
+  let raised = 0;
 
   const ocean = {
     stage,

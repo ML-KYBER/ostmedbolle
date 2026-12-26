@@ -7,15 +7,15 @@ const PACE = { dyk: 17, sid: 12 };
 const PLAIN_PACE = 11.5;
 
 export const createGull = ({ ocean, sound }) => {
-  const bird = buildAnimal('maage'),
-    at = { x: 0, y: 8, z: 0, heading: 0, bank: 0 },
-    want = { x: 0, y: 8, z: 0 };
-  let mode = 'foelg',
-    target = null,
-    age = 0,
-    rest = 0,
-    sit = 0,
-    phase = 0;
+  const bird = buildAnimal('maage');
+  const at = { x: 0, y: 8, z: 0, heading: 0, bank: 0 };
+  const want = { x: 0, y: 8, z: 0 };
+  let mode = 'foelg';
+  let target = null;
+  let age = 0;
+  let rest = 0;
+  let sit = 0;
+  let phase = 0;
   bird.group.scale.setScalar(1.35);
   ocean.scene.add(bird.group);
 
@@ -26,9 +26,9 @@ export const createGull = ({ ocean, sound }) => {
   };
 
   const mast = () => {
-    const boat = ocean.at,
-      sin = Math.sin(boat.heading),
-      cos = Math.cos(boat.heading);
+    const boat = ocean.at;
+    const sin = Math.sin(boat.heading);
+    const cos = Math.cos(boat.heading);
     return {
       x: boat.x - sin * MAST.back,
       y: boat.y + MAST.up,
@@ -38,9 +38,9 @@ export const createGull = ({ ocean, sound }) => {
 
   const plans = {
     foelg() {
-      const boat = ocean.at,
-        turn = boat.heading + 0.78 + Math.sin(phase * 0.23) * 0.38,
-        away = 9 + Math.sin(phase * 0.37) * 3.5;
+      const boat = ocean.at;
+      const turn = boat.heading + 0.78 + Math.sin(phase * 0.23) * 0.38;
+      const away = 9 + Math.sin(phase * 0.37) * 3.5;
       want.x = boat.x - Math.sin(turn) * away;
       want.z = boat.z - Math.cos(turn) * away;
       want.y = 6.4 + Math.sin(phase * 0.5) * 1.5;
@@ -51,11 +51,11 @@ export const createGull = ({ ocean, sound }) => {
       if (age > 16 + (phase % 9)) set('foelg');
     },
     vis() {
-      const boat = ocean.at,
-        dx = target.x - boat.x,
-        dz = target.z - boat.z,
-        far = Math.hypot(dx, dz) || 1,
-        reach = Math.min(far, 8 + 26 * Math.abs(Math.sin(age * 0.55)));
+      const boat = ocean.at;
+      const dx = target.x - boat.x;
+      const dz = target.z - boat.z;
+      const far = Math.hypot(dx, dz) || 1;
+      const reach = Math.min(far, 8 + 26 * Math.abs(Math.sin(age * 0.55)));
       want.x = boat.x + (dx / far) * reach;
       want.z = boat.z + (dz / far) * reach;
       want.y = 5.2 + Math.sin(age * 1.8) * 0.8;
@@ -66,8 +66,8 @@ export const createGull = ({ ocean, sound }) => {
       if (age > 12) set('foelg');
     },
     kreds() {
-      const turn = phase * 1.5,
-        wide = target.radius ?? 5;
+      const turn = phase * 1.5;
+      const wide = target.radius ?? 5;
       want.x = target.x + Math.cos(turn) * wide;
       want.z = target.z + Math.sin(turn) * wide;
       want.y = (target.height ?? 5) + Math.sin(phase * 1.1) * 0.7;
@@ -98,12 +98,12 @@ export const createGull = ({ ocean, sound }) => {
   };
 
   const fly = dt => {
-    const dx = want.x - at.x,
-      dy = want.y - at.y,
-      dz = want.z - at.z,
-      pace = PACE[mode] ?? PLAIN_PACE,
-      reach = Math.min(1, (pace * dt) / Math.max(0.001, Math.hypot(dx, dy, dz))),
-      share = Math.min(reach, ease(dt, 0.42));
+    const dx = want.x - at.x;
+    const dy = want.y - at.y;
+    const dz = want.z - at.z;
+    const pace = PACE[mode] ?? PLAIN_PACE;
+    const reach = Math.min(1, (pace * dt) / Math.max(0.001, Math.hypot(dx, dy, dz)));
+    const share = Math.min(reach, ease(dt, 0.42));
     sit += (0 - sit) * ease(dt, 0.25);
     at.x += dx * share;
     at.z += dz * share;

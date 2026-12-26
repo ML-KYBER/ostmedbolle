@@ -1,6 +1,7 @@
 import { make } from '../assets/js/core/elements.js';
+import { oneDecimal } from '../assets/js/core/text.js';
 import { createComparison, METRICS } from './comparison.js';
-import { formatKr, formatKurs } from './format.js';
+import { formatPrice } from '../boersen/format.js';
 import { sortRows } from './standings.js';
 
 const shareText = (a, b) => {
@@ -8,7 +9,7 @@ const shareText = (a, b) => {
   const [count, score, price, , total] = METRICS;
   return (
     `${a.label} mod ${b.label} i Bydelskampen: ` +
-    `snitscore ${pair(score, formatKurs)}, typisk pris ${pair(price, formatKr)}, ` +
+    `snitscore ${pair(score, oneDecimal)}, typisk pris ${pair(price, formatPrice)}, ` +
     `${pair(count, String)} steder og ${pair(total, String)} medaljer. ` +
     `${location.origin}/bydel/`
   );

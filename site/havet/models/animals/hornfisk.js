@@ -1,7 +1,7 @@
+import { smoothstep } from '../../../assets/js/core/easing.js';
 import { rod } from '../kit.js';
 import { body } from '../shared/loft.js';
 import { eyes, fin } from './limbs.js';
-import { smoothstep } from '../../sea/easing.js';
 import { createSwimmer } from './swimmer.js';
 
 const build = model => {

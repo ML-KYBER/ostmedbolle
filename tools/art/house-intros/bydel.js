@@ -1,5 +1,6 @@
 import * as H from './kit.js';
 import { star } from '../street.js';
+
 const { C, CREAM, CHEESE, ORANGE, num, seeded, box, drawn, curve, shape, line, ring, dot, tint } =
   H;
 
@@ -31,6 +32,7 @@ const fighter = (color, dark, seed, flip) => () => {
     line(`M${at(-46, 100)}L${at(-14, 111)}M${at(46, 100)}L${at(14, 111)}`, 8)
   );
 };
+
 const medal = () => {
   const r = seeded(7);
   return (
@@ -73,6 +75,7 @@ const medal = () => {
     shape(curve(star(175, 250, 66, 25, 4)), CREAM, 7)
   );
 };
+
 const burst = () =>
   shape(
     `M${star(200, 200, 192, 128, 15)
@@ -84,6 +87,7 @@ const burst = () =>
     CREAM,
     8,
   );
+
 const dots = () => {
   let all = '';
   for (let row = 0; row < 9; row++)
@@ -91,7 +95,9 @@ const dots = () => {
       all += dot(20 + column * 45 + (row % 2) * 22, 20 + row * 45, 4 + row * 1.35, '#FFFFFF');
   return `<g opacity=".28">${all}</g>`;
 };
+
 const strip = color => () => shape(box(6, 6, 54, 34, seeded(3), 14, 2), color, 5);
+
 const curl = color => () =>
   line('M8,30Q18,6 28,24Q38,42 50,14', 13) + line('M8,30Q18,6 28,24Q38,42 50,14', 7, color);
 

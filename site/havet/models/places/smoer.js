@@ -7,8 +7,8 @@ import { BUTTER, LIGHT, SHADE, curl, stick, snowman, beach } from './smoer-thing
 const reach = angle => 1 + 0.06 * Math.sin(angle * 3 + 0.4) + 0.03 * Math.sin(angle * 5);
 
 const pat = (model, { at, radius, top, base, count, seed, spokes = 54, fall = 1.5 }) => {
-  const shape = angle => 1 + 0.07 * Math.sin(angle * 2 + seed) + 0.04 * Math.sin(angle * 5 + seed),
-    place = { at: [at[0], 0, at[1]] };
+  const shape = angle => 1 + 0.07 * Math.sin(angle * 2 + seed) + 0.04 * Math.sin(angle * 5 + seed);
+  const place = { at: [at[0], 0, at[1]] };
   model.add(
     land(
       [
@@ -135,12 +135,12 @@ const dock = model => {
 };
 
 const dripping = edge => {
-  const spots = tips(edge),
-    drops = createModel()
-      .add(lathe(pairs([0, -0.4, 0.24, -0.28, 0.3, -0.02, 0.2, 0.4, 0, 0.9]), 9), LIGHT, {
-        line: 1.8,
-      })
-      .instances(spots.length);
+  const spots = tips(edge);
+  const drops = createModel()
+    .add(lathe(pairs([0, -0.4, 0.24, -0.28, 0.3, -0.02, 0.2, 0.4, 0, 0.9]), 9), LIGHT, {
+      line: 1.8,
+    })
+    .instances(spots.length);
   return { spots, drops };
 };
 
@@ -154,16 +154,16 @@ const flagpole = () => {
   const top = within(cloth, { at: [0, -1.05, 0] });
   top.add(rod(0.05, 0.05, 2.4, 5), '#8a5a3a', { at: [0, 0.6, 0], line: 1.4 });
   top.add(ball(0.13, 6, 5), '#ffb43f', { at: [0, 1.85, 0], line: 1.2 });
-  const banner = cloth.build(),
-    blow = waving(banner, 2.4, { reach: 0.12 });
+  const banner = cloth.build();
+  const blow = waving(banner, 2.4, { reach: 0.12 });
   banner.position.set(2.75, 15.45, -3.2);
   return { banner, blow };
 };
 
 export const buildSmoer = () => {
-  const model = createModel(),
-    group = new THREE.Group(),
-    edge = mainland(model);
+  const model = createModel();
+  const group = new THREE.Group();
+  const edge = mainland(model);
   stick(model);
   snowman(model);
   beach(model);
@@ -176,8 +176,8 @@ export const buildSmoer = () => {
 
   const { spots, drops } = dripping(edge);
   group.add(drops.group);
-  const { banner, blow } = flagpole(),
-    shine = halo(7, [3.35, 15.2, -3.2], 0.5);
+  const { banner, blow } = flagpole();
+  const shine = halo(7, [3.35, 15.2, -3.2], 0.5);
   group.add(banner, shine);
   return {
     group,
@@ -192,8 +192,8 @@ export const buildSmoer = () => {
       shineWhen(shine, on);
       if (on) blow(t);
       for (let i = 0; i < spots.length; i++) {
-        const part = (t * 0.06 + i * 0.31) % 1,
-          slide = Math.max(0, part - 0.55) / 0.45;
+        const part = (t * 0.06 + i * 0.31) % 1;
+        const slide = Math.max(0, part - 0.55) / 0.45;
         drops.set(
           i,
           spots[i].x,

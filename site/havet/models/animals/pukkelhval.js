@@ -1,7 +1,7 @@
+import { smoothstep } from '../../../assets/js/core/easing.js';
 import { THREE, ball, createModel } from '../kit.js';
 import { body, patch, stick } from '../shared/loft.js';
 import { both, eyes, fin, plate } from './limbs.js';
-import { smoothstep } from '../../sea/easing.js';
 import { createSwimmer } from './swimmer.js';
 
 const DARK = '#3f4a63';
@@ -152,8 +152,8 @@ const build = model => {
 };
 
 const spout = weights => {
-  const group = new THREE.Group(),
-    model = createModel();
+  const group = new THREE.Group();
+  const model = createModel();
   for (const [x, y, z, size] of [
     [0, 0.5, 0, 0.17],
     [0.05, 1.05, 0.05, 0.26],
@@ -175,9 +175,9 @@ const spout = weights => {
     group,
     parts: { spout: group },
     update(t) {
-      const cycle = (t % 5) / 5,
-        burst = smoothstep(0, 0.12, cycle) * (1 - smoothstep(0.42, 0.62, cycle)),
-        size = weights.blaas * burst;
+      const cycle = (t % 5) / 5;
+      const burst = smoothstep(0, 0.12, cycle) * (1 - smoothstep(0.42, 0.62, cycle));
+      const size = weights.blaas * burst;
       plume.visible = size > 0.03;
       plume.scale.set(0.5 + size * 0.7, size, 0.5 + size * 0.7);
     },
