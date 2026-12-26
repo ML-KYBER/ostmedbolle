@@ -4,11 +4,11 @@ import { chromium, webkit } from '../../support/browsers.mjs';
 import { ROOT } from '../../support/paths.mjs';
 import { importPlaces, startSignedIn } from '../../support/studio/server.mjs';
 import { wanted } from '../../support/suite.mjs';
-import { pickerSuite } from './picking-a-point.mjs';
+import { pickerSuite } from './point.mjs';
 import { motionSuite } from './reduced-motion.mjs';
-import { previewSuite } from './the-preview-map.mjs';
-import { wiredSuite } from './wired-into-the-editor.mjs';
-import { frameSuite } from './the-frame-around-the-map.mjs';
+import { previewSuite } from './preview.mjs';
+import { wiredSuite } from './editor.mjs';
+import { frameSuite } from './frame.mjs';
 import { check, finish } from './common.mjs';
 
 async function engineRun(name, launcher, places) {

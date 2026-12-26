@@ -5,10 +5,10 @@ import { startStudio, studioCopy } from '../../support/studio/server.mjs';
 import { emptyFolder } from '../../support/server.mjs';
 import { addAuthenticator, call, join, waitState } from '../../support/studio/member-page.mjs';
 import { check, counter, finish, shared } from './common.mjs';
-import { counting, theFirstMember } from './the-team-key-and-the-counter.mjs';
-import { loading, pruning, savingIsRefused } from './days-are-stored-sealed.mjs';
-import { newsletterList } from './the-newsletter-list.mjs';
-import { aWaitingMember, theScreen } from './the-statistics-screen.mjs';
+import { counting, theFirstMember } from './team-key.mjs';
+import { loading, pruning, savingIsRefused } from './sealed-days.mjs';
+import { newsletterList } from './newsletter.mjs';
+import { aWaitingMember, theScreen } from './screen.mjs';
 
 function watch() {
   document.addEventListener('securitypolicyviolation', event =>

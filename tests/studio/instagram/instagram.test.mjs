@@ -2,9 +2,9 @@ import { chromium } from '../../support/browsers.mjs';
 import { importPlaces, startSignedIn } from '../../support/studio/server.mjs';
 import { answerAsMember } from '../../support/studio/client.mjs';
 import { check, finish, jpegInfo, makeJpeg, withExif } from './common.mjs';
-import { mainSuite } from './making-and-sharing-the-card.mjs';
-import { touchSuite } from './by-touch.mjs';
-import { nightSuite } from './at-night.mjs';
+import { mainSuite } from './card.mjs';
+import { touchSuite } from './touch.mjs';
+import { nightSuite } from './night.mjs';
 
 async function run() {
   const server = await startSignedIn();

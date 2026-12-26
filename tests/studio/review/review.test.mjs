@@ -1,14 +1,9 @@
 import { startSignedIn } from '../../support/studio/server.mjs';
 import { check, finish, shared } from './common.mjs';
-import { firstSteps, lastSteps, seedAndOpen } from './writing-a-review.mjs';
-import { newPlace, startFromAPlace } from './from-a-place-or-a-new-one.mjs';
-import {
-  auditAddresses,
-  computerStayedClean,
-  previewStaysPut,
-  sameHeight,
-} from './the-card-stays-put.mjs';
-import { onAPhone } from './on-a-phone.mjs';
+import { firstSteps, lastSteps, seedAndOpen } from './steps.mjs';
+import { newPlace, startFromAPlace } from './place.mjs';
+import { auditAddresses, computerStayedClean, previewStaysPut, sameHeight } from './card.mjs';
+import { onAPhone } from './phone.mjs';
 
 async function run() {
   shared.server = await startSignedIn();

@@ -13,13 +13,8 @@ import {
   pixel,
   step,
 } from './common.mjs';
-import { heightsCheck } from './the-card-fits.mjs';
-import {
-  networkClean,
-  noExtraRequests,
-  outputs,
-  shareAndCopy,
-} from './making-and-sharing-the-card.mjs';
+import { heightsCheck } from './card-size.mjs';
+import { networkClean, noExtraRequests, outputs, shareAndCopy } from './card.mjs';
 
 export async function touchSuite(engine, server, visit, red) {
   const browser = await (engine === 'chromium' ? chromium : webkit).launch();

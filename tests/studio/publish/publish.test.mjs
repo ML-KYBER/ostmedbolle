@@ -4,16 +4,16 @@ import { freePort } from '../../support/server.mjs';
 import { createStudioClient } from '../../support/studio/client.mjs';
 import { createStudioSite } from '../../support/studio/site.mjs';
 import { check, finish, shared } from './common.mjs';
-import { apiKeepsCount, apiPublishes, apiSetsUp } from './a-signed-publication.mjs';
-import { commandLineCatchesTampering } from './the-command-line-catches-changes.mjs';
-import { apiAfterARotation, apiCountsWhatWaits, apiRefuses } from './what-is-refused.mjs';
+import { apiKeepsCount, apiPublishes, apiSetsUp } from './publication.mjs';
+import { commandLineCatchesTampering } from './command-line.mjs';
+import { apiAfterARotation, apiCountsWhatWaits, apiRefuses } from './refusals.mjs';
 import {
   faceIdBeforePublishing,
   firstPublishFromTheScreen,
   theSheetSaysWhatChanged,
-} from './publishing-from-the-screen.mjs';
-import { aWaitingDevice, othersVerifyTheFile } from './anyone-can-verify.mjs';
-import { resumeIn } from './an-interrupted-publish.mjs';
+} from './screen.mjs';
+import { aWaitingDevice, othersVerifyTheFile } from './verification.mjs';
+import { resumeIn } from './interruption.mjs';
 
 async function runApi(port) {
   shared.port = port;

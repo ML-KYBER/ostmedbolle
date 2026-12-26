@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { chromium, webkit } from '../../support/browsers.mjs';
 import { check, sha256 } from './common.mjs';
-import { firstRound, laterRound, merge, pageRound } from './three-engines-agree.mjs';
+import { firstRound, laterRound, merge, pageRound } from './engines.mjs';
 
 const leafHash = text => sha256(Buffer.concat([Buffer.from([0]), Buffer.from(text, 'utf8')]));
 

@@ -1,10 +1,10 @@
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { startSignedIn } from '../../support/studio/server.mjs';
-import { checkPair, checkWords } from './both-windows-and-the-words.mjs';
-import { checkFlow } from './walking-through-the-scenes.mjs';
-import { checkCalm } from './calm-and-trouble.mjs';
-import { checkProtection } from './nothing-leaks.mjs';
-import { checkEdges } from './edges-of-a-phone.mjs';
+import { checkPair, checkWords } from './windows.mjs';
+import { checkFlow } from './scenes.mjs';
+import { checkCalm } from './states.mjs';
+import { checkProtection } from './leaks.mjs';
+import { checkEdges } from './phone.mjs';
 import { check, finish } from './common.mjs';
 
 async function run() {

@@ -21,8 +21,8 @@ import {
   step,
   withExif,
 } from './common.mjs';
-import { heightsCheck, pillsCheck } from './the-card-fits.mjs';
-import { exportSuite } from './exporting-the-data.mjs';
+import { heightsCheck, pillsCheck } from './card-size.mjs';
+import { exportSuite } from './export.mjs';
 
 export async function outputs(label, page) {
   const feed = await downloadOf(page, 'Hent billede');

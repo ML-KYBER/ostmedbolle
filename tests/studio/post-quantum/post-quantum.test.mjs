@@ -3,15 +3,9 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { ROOT } from '../../support/paths.mjs';
 import { startStudio, studioCopy, studioEnv } from '../../support/studio/server.mjs';
-import { checkImportMap, checkVendorCopy } from './the-libraries-are-pinned.mjs';
-import {
-  checkAgreement,
-  firstRound,
-  laterRound,
-  merge,
-  nodeRound,
-} from './three-engines-agree.mjs';
-import { chromiumRun, webkitFirst, webkitSecond } from './publishing-in-webkit-and-chromium.mjs';
+import { checkImportMap, checkVendorCopy } from './libraries.mjs';
+import { checkAgreement, firstRound, laterRound, merge, nodeRound } from './engines.mjs';
+import { chromiumRun, webkitFirst, webkitSecond } from './publishing.mjs';
 import { check, finish } from './common.mjs';
 
 async function startServer() {

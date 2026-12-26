@@ -1,5 +1,5 @@
 import { check, newPage, open, setGrades, shared, skaerm, step, value } from './common.mjs';
-import { stepUpCase } from './face-id-before-publishing.mjs';
+import { stepUpCase } from './face-id.mjs';
 
 export async function onAPhone() {
   const phone = await newPage(shared.webkitBrowser, shared.server, {

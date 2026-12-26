@@ -3,10 +3,10 @@ import path from 'node:path';
 import { chromium } from '../../support/browsers.mjs';
 import { startStudio, studioAdmin, studioCopy } from '../../support/studio/server.mjs';
 import { check, finish, shared } from './common.mjs';
-import { joiningByInvitation, loggingOut } from './joining-and-logging-out.mjs';
+import { joiningByInvitation, loggingOut } from './joining.mjs';
 import { steppingUp } from './step-up.mjs';
-import { sessionsEnd } from './sessions-end.mjs';
-import { nothingLeaks } from './nothing-leaks.mjs';
+import { sessionsEnd } from './sessions.mjs';
+import { nothingLeaks } from './leaks.mjs';
 
 const TEST_ACTIONS = `<?php
 declare(strict_types=1);

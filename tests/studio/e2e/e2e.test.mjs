@@ -12,14 +12,14 @@ import {
   waitState,
 } from '../../support/studio/member-page.mjs';
 import { check, finish, shared } from './common.mjs';
-import { capture, lookingForLeaks } from './no-secret-leaves-the-browser.mjs';
-import { makingTheTeamKey, savingADraft } from './the-team-key-is-shared.mjs';
+import { capture, lookingForLeaks } from './leaks.mjs';
+import { makingTheTeamKey, savingADraft } from './team-key.mjs';
 import {
   changingBytes,
   readingItInNode,
   signingPostQuantum,
   wrappingKeys,
-} from './another-implementation-agrees.mjs';
+} from './second-implementation.mjs';
 import { reloadingAndNoPrf, steppingUp } from './step-up-and-locked-devices.mjs';
 
 async function main() {

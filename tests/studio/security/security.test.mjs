@@ -4,11 +4,11 @@ import { freePort } from '../../support/server.mjs';
 import { createStudioClient } from '../../support/studio/client.mjs';
 import { createStudioSite } from '../../support/studio/site.mjs';
 import { check, finish, shared } from './common.mjs';
-import { apiAsksWho, apiStaysGreen, apiTurnsGreen } from './the-checks-answer.mjs';
-import { apiShowsTheLog, apiTellsNoSecrets } from './nothing-secret-in-the-answers.mjs';
-import { uiExplainsEachRow, uiShowsEightRows } from './the-security-screen.mjs';
-import { uiHelps, uiShowsTheLog, uiWarns } from './the-logbook-on-screen.mjs';
-import { runSmall } from './a-small-database.mjs';
+import { apiAsksWho, apiStaysGreen, apiTurnsGreen } from './checks.mjs';
+import { apiShowsTheLog, apiTellsNoSecrets } from './leaks.mjs';
+import { uiExplainsEachRow, uiShowsEightRows } from './screen.mjs';
+import { uiHelps, uiShowsTheLog, uiWarns } from './logbook.mjs';
+import { runSmall } from './small-database.mjs';
 
 async function runApi(port) {
   shared.port = port;

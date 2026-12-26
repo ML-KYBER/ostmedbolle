@@ -13,10 +13,10 @@ import {
   scratch,
   serverLog,
 } from './common.mjs';
-import { readingPlaces, thePublicLeaves, whoMayRead } from './what-is-read.mjs';
-import { changingPlaces, changingVisits } from './changing-places-and-visits.mjs';
-import { draftsAndHiding, theBinAndUndo } from './hiding-the-bin-and-undo.mjs';
-import { purgingAndExporting, staleFaceId } from './purge-export-and-step-up.mjs';
+import { readingPlaces, thePublicLeaves, whoMayRead } from './reading.mjs';
+import { changingPlaces, changingVisits } from './changes.mjs';
+import { draftsAndHiding, theBinAndUndo } from './bin.mjs';
+import { purgingAndExporting, staleFaceId } from './purge-and-export.mjs';
 
 fs.writeFileSync(importFile, importText);
 

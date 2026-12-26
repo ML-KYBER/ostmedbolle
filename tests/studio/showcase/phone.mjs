@@ -1,4 +1,4 @@
-import { trouble } from './calm-and-trouble.mjs';
+import { trouble } from './states.mjs';
 import { SCENES, check, openByClick, openPage } from './common.mjs';
 
 export async function checkEdges(phone, base, iphone, token) {

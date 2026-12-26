@@ -2,10 +2,10 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { ROOT } from '../../support/paths.mjs';
 import { cases, expectations, finish, record, same } from './common.mjs';
-import { registrationCases } from './what-a-new-passkey-must-prove.mjs';
-import { signInCases } from './what-a-sign-in-must-prove.mjs';
-import { cborCases } from './bytes-that-are-not-cbor.mjs';
-import { librarySourceCases } from './the-library-does-nothing-else.mjs';
+import { registrationCases } from './new-passkey.mjs';
+import { signInCases } from './sign-in.mjs';
+import { cborCases } from './cbor.mjs';
+import { librarySourceCases } from './library.mjs';
 
 const runner = join(ROOT, 'tests/support/studio/webauthn-run.php');
 

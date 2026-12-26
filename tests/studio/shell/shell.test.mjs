@@ -1,9 +1,9 @@
 import { chromium, webkit } from '../../support/browsers.mjs';
 import { startSignedIn } from '../../support/studio/server.mjs';
 import { report, shared, step } from './common.mjs';
-import { signingIn, theChecksLoad } from './signing-in-and-home.mjs';
-import { publishingNow } from './publishing-from-the-shell.mjs';
-import { focusAndTheme, movingBetweenScreens } from './moving-between-screens.mjs';
+import { signingIn, theChecksLoad } from './home.mjs';
+import { publishingNow } from './publishing.mjs';
+import { focusAndTheme, movingBetweenScreens } from './navigation.mjs';
 import { sheetsAndBars, toastsAndShortcuts } from './toasts-sheets-and-bars.mjs';
 import {
   besideTheNotch,

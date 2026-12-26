@@ -16,10 +16,10 @@ import {
   serverLog,
   site,
 } from './common.mjs';
-import { expiredAndReusedInvites, invitingAndRegistering } from './joining-by-invitation.mjs';
-import { loggingIn, sessionsEnd, steppingUp } from './logging-in-and-staying-in.mjs';
-import { limitingAttempts } from './attempts-are-limited.mjs';
-import { devicesAndRemoval, rotatingTheKeys } from './devices-and-key-rotation.mjs';
+import { expiredAndReusedInvites, invitingAndRegistering } from './invitations.mjs';
+import { loggingIn, sessionsEnd, steppingUp } from './sessions.mjs';
+import { limitingAttempts } from './rate-limits.mjs';
+import { devicesAndRemoval, rotatingTheKeys } from './devices.mjs';
 
 const TEST_ACTIONS = `<?php
 declare(strict_types=1);

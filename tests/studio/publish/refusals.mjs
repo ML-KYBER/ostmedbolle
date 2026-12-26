@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { publicationMessage, rootHex } from '../../support/studio/team.mjs';
 import { b64u, check, iso, refused, shared, startServer } from './common.mjs';
-import { publishWith } from './a-signed-publication.mjs';
+import { publishWith } from './publication.mjs';
 
 export async function apiRefuses() {
   const badBodies = [

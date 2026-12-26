@@ -3,14 +3,14 @@ import { importPlaces, startSignedIn } from '../../support/studio/server.mjs';
 import { callAsMember } from '../../support/studio/client.mjs';
 import { wanted } from '../../support/suite.mjs';
 import { check, finish, newPage } from './common.mjs';
-import { listSuite } from './the-list-of-places.mjs';
-import { polishSuite } from './small-things-that-hold.mjs';
-import { fieldsSuite } from './editing-is-checked-and-saved.mjs';
+import { listSuite } from './list.mjs';
+import { polishSuite } from './details.mjs';
+import { fieldsSuite } from './editor.mjs';
 import { hoursSuite } from './opening-hours.mjs';
-import { visitsSuite } from './visits-of-a-place.mjs';
-import { scriptSuite } from './typed-text-is-never-run.mjs';
-import { binSuite, deleteSuite } from './deleting-and-the-bin.mjs';
-import { faceIdCase } from './face-id-before-a-change.mjs';
+import { visitsSuite } from './visits.mjs';
+import { scriptSuite } from './typed-text.mjs';
+import { binSuite, deleteSuite } from './bin.mjs';
+import { faceIdCase } from './face-id.mjs';
 
 async function engineRun(name, launcher) {
   const server = await startSignedIn();

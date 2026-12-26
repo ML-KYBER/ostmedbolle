@@ -17,15 +17,11 @@ import {
   site,
   sql,
 } from './common.mjs';
-import { wrongMethodAndOrigin, wrongPathAndFormat } from './wrong-method-origin-or-path.mjs';
-import {
-  extraAndDoubledFields,
-  injectedText,
-  strangeParameters,
-} from './input-that-tries-to-get-in.mjs';
-import { guessedInvites, stolenAndOldCookies } from './invites-and-cookies.mjs';
-import { changedSealedValues, forgedPublications } from './changed-data-is-noticed.mjs';
-import { whatLeaks } from './nothing-leaks.mjs';
+import { wrongMethodAndOrigin, wrongPathAndFormat } from './wrong-requests.mjs';
+import { extraAndDoubledFields, injectedText, strangeParameters } from './hostile-input.mjs';
+import { guessedInvites, stolenAndOldCookies } from './invitations.mjs';
+import { changedSealedValues, forgedPublications } from './changed-data.mjs';
+import { whatLeaks } from './leaks.mjs';
 
 const build = studioBuild();
 
