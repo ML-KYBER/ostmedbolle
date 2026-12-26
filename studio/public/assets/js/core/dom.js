@@ -133,20 +133,3 @@ export function leave(node, look) {
   setTimeout(drop, 700);
   node.after(ghost);
 }
-
-export function trapKeys(sheet, close) {
-  return event => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      close(false);
-    } else if (event.key === 'Tab') {
-      event.preventDefault();
-      event.stopPropagation();
-      const items = [...sheet.querySelectorAll('button:not([disabled])')];
-      const index = items.indexOf(document.activeElement);
-      const step = event.shiftKey ? -1 : 1;
-      items[(index + step + items.length) % items.length]?.focus();
-    }
-  };
-}

@@ -234,13 +234,11 @@ function removal(ctx) {
     const sure = await confirmSheet({
       title: `Slet ${ctx.place.navn}?`,
       text: `Stedet og ${count === 1 ? 'dets anmeldelse' : `dets ${count} anmeldelser`} ligger i papirkurven i 30 dage. Det kræver Face ID.`,
-      action: {
-        label: 'Slet',
-        run: async () => {
-          await ctx.queue;
-          const body = { type: 'sted', id: ctx.place.id, rev: ctx.place.rev };
-          await commit('slet', body, 'Lagt i papirkurven');
-        },
+      label: 'Slet',
+      run: async () => {
+        await ctx.queue;
+        const body = { type: 'sted', id: ctx.place.id, rev: ctx.place.rev };
+        await commit('slet', body, 'Lagt i papirkurven');
       },
     });
     if (sure && ctx.alive) navigate('#steder');

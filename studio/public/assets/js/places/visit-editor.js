@@ -156,13 +156,11 @@ function visitActions(ctx, visit) {
     const sure = await confirmSheet({
       title: 'Slet anmeldelsen?',
       text: `Anmeldelsen fra ${fullDate(visit.dato)} ligger i papirkurven i 30 dage. Det kræver Face ID.`,
-      action: {
-        label: 'Slet',
-        run: async () => {
-          await ctx.queue;
-          const body = { type: 'besoeg', id: visit.id, rev: visit.rev };
-          await commit('slet', body, 'Anmeldelsen ligger i papirkurven', () => ctx.reload());
-        },
+      label: 'Slet',
+      run: async () => {
+        await ctx.queue;
+        const body = { type: 'besoeg', id: visit.id, rev: visit.rev };
+        await commit('slet', body, 'Anmeldelsen ligger i papirkurven', () => ctx.reload());
       },
     });
     if (sure && ctx.alive) await ctx.reload();

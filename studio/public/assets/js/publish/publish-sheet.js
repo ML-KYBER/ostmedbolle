@@ -1,4 +1,5 @@
-import { h, icon, leave, trapKeys } from '../core/dom.js';
+import { byId, h, icon } from '../core/dom.js';
+import { openSheet } from '../core/sheet.js';
 
 const LABELS = {
   ny: ['Ny på kortet', 'tag.groen'],
@@ -34,61 +35,34 @@ function sorted(changes) {
 }
 
 export function confirmPublish({ changes, count, first, problem }) {
-  return new Promise(resolve => {
-    const opener = document.activeElement;
-    const behind = [document.getElementById('app')].filter(Boolean);
-    const before = behind.map(node => node.inert);
-    let settled = false;
-    const close = result => {
-      if (settled) return;
-      settled = true;
-      window.removeEventListener('keydown', onKey, true);
-      behind.forEach((node, index) => {
-        node.inert = before[index];
-      });
-      leave(dim);
-      leave(sheet, 'ark-vaek');
-      dim.remove();
-      sheet.remove();
-      if (opener instanceof HTMLElement && opener.isConnected) {
-        opener.focus({ preventScroll: true });
-      }
-      resolve(result);
-    };
-    const go = h(
-      'button.btn',
-      { type: 'button', onclick: () => close(true) },
-      icon('face'),
-      'Signer og udgiv',
-    );
-    const list =
-      changes.length > 0
-        ? h(
-            'ul.raekker.udgiv-liste',
-            { style: { 'max-height': '40vh', overflow: 'auto' } },
-            sorted(changes).map(row),
-          )
-        : null;
-    const dim = h('div.daemper', { onclick: () => close(false) });
-    const sheet = h(
-      'div.ark.udgiv-ark',
-      { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'udgiv-titel' },
-      h('h2#udgiv-titel', 'Udgiv på kortet'),
+  const cancel = h('button.btn.papir', { type: 'button', onclick: () => close(false) }, 'Annuller');
+  const go = h(
+    'button.btn',
+    { type: 'button', onclick: () => close(true) },
+    icon('face'),
+    'Signer og udgiv',
+  );
+  const list =
+    changes.length > 0
+      ? h(
+          'ul.raekker.udgiv-liste',
+          { style: { 'max-height': '40vh', overflow: 'auto' } },
+          sorted(changes).map(row),
+        )
+      : null;
+  const { close, closed } = openSheet({
+    look: '.udgiv-ark',
+    titleId: 'udgiv-titel',
+    title: 'Udgiv på kortet',
+    content: [
       h('p.sub', summary(changes, count, first)),
       problem ? h('p.besked', { role: 'alert' }, PROBLEMS[problem] ?? PROBLEMS.fejl) : null,
       list,
-      h(
-        'div.knapper',
-        h('button.btn.papir', { type: 'button', onclick: () => close(false) }, 'Annuller'),
-        go,
-      ),
-    );
-    const onKey = trapKeys(sheet, close);
-    behind.forEach(node => {
-      node.inert = true;
-    });
-    document.body.append(dim, sheet);
-    window.addEventListener('keydown', onKey, true);
-    go.focus();
+      h('div.knapper', cancel, go),
+    ],
+    first: go,
+    behind: [byId('app')],
+    focusBack: true,
   });
+  return closed;
 }

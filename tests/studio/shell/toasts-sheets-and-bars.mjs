@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { check, current, finish, open, screenIs, shared, step } from './common.mjs';
 
 export async function toastsAndShortcuts() {
@@ -144,6 +145,7 @@ export async function sheetsAndBars() {
     await page.evaluate(async () => {
       const { confirmSheet } = await import('/assets/js/core/shell.js');
       const { openStepUpSheet } = await import('/assets/js/keys/step-up-sheet.js');
+      const question = { title: 'Slet?', text: 'Den kan hentes igen.', label: 'Slet' };
       const add = (id, run) => {
         const button = document.createElement('button');
         button.id = id;
@@ -151,7 +153,7 @@ export async function sheetsAndBars() {
         button.addEventListener('click', run);
         document.querySelector('#indhold > [data-skaerm]').prepend(button);
       };
-      add('proev-slet', () => confirmSheet({ title: 'Slet?', action: 'Slet' }));
+      add('proev-slet', () => confirmSheet({ ...question, run: async () => {} }));
       add('proev-face', () => openStepUpSheet(async () => true));
     });
     for (const id of ['proev-slet', 'proev-face']) {
@@ -183,7 +185,8 @@ export async function sheetsAndBars() {
           .confirmSheet({
             title: 'Slet Rondo?',
             text: 'Den ligger 30 dage i Papirkurv.',
-            action: 'Slet',
+            label: 'Slet',
+            run: async () => {},
           })
           .then(value => {
             window.sheetResult = value;
@@ -238,9 +241,11 @@ export async function sheetsAndBars() {
     await page.evaluate(() => {
       window.sheetResult = undefined;
       import('/assets/js/core/shell.js').then(shell => {
-        shell.confirmSheet({ title: 'Slet?', action: 'Slet' }).then(value => {
-          window.sheetResult = value;
-        });
+        shell
+          .confirmSheet({ title: 'Slet?', text: 'Igen', label: 'Slet', run: async () => {} })
+          .then(value => {
+            window.sheetResult = value;
+          });
       });
     });
     await page.waitForSelector('.ark');
@@ -257,7 +262,9 @@ export async function sheetsAndBars() {
         shell
           .confirmSheet({
             title: 'Slet?',
-            action: async () => {
+            text: 'Igen',
+            label: 'Slet',
+            run: async () => {
               window.attempts += 1;
               if (window.attempts === 1) throw new Error('nej');
             },
@@ -283,9 +290,11 @@ export async function sheetsAndBars() {
     await page.evaluate(() => {
       window.sheetResult = undefined;
       import('/assets/js/core/shell.js').then(shell => {
-        shell.confirmSheet({ title: 'Slet?', action: 'Slet' }).then(value => {
-          window.sheetResult = value;
-        });
+        shell
+          .confirmSheet({ title: 'Slet?', text: 'Igen', label: 'Slet', run: async () => {} })
+          .then(value => {
+            window.sheetResult = value;
+          });
       });
     });
     await page.waitForSelector('.ark');
@@ -296,6 +305,49 @@ export async function sheetsAndBars() {
     );
     await page.keyboard.press('Escape');
     await finish(`${shared.label} sheet`, handle);
+  });
+
+  await step(`${shared.label}: a sheet on a sheet`, async () => {
+    const handle = await open(shared.browser, shared.server, {
+      viewport: shared.viewport,
+      table: shared.table,
+    });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.evaluate(async () => {
+      const { confirmSheet } = await import('/assets/js/core/shell.js');
+      const { openStepUpSheet } = await import('/assets/js/keys/step-up-sheet.js');
+      const run = async () => {
+        if (!(await openStepUpSheet(async () => true))) throw new Error('trin');
+      };
+      confirmSheet({ title: 'Slet?', text: 'Det kræver Face ID.', label: 'Slet', run });
+    });
+    await page.locator('.ark .btn.fare').click();
+    await page.waitForSelector('.trin-ark');
+    const now = () =>
+      page.evaluate(() => ({
+        sheets: document.querySelectorAll('.ark[role="dialog"]').length,
+        app: document.getElementById('app').inert,
+        page: document.getElementById('indhold').inert,
+      }));
+    check(
+      `${shared.label}: Face ID lies on top of the question`,
+      isDeepStrictEqual(await now(), { sheets: 2, app: true, page: true }),
+      await now(),
+    );
+    await page.keyboard.press('Escape');
+    check(
+      `${shared.label}: Escape closes the one on top`,
+      isDeepStrictEqual(await now(), { sheets: 1, app: false, page: true }),
+      await now(),
+    );
+    await page.keyboard.press('Escape');
+    check(
+      `${shared.label}: Escape again closes the question`,
+      isDeepStrictEqual(await now(), { sheets: 0, app: false, page: false }),
+      await now(),
+    );
+    await finish(`${shared.label} sheet on a sheet`, handle);
   });
 
   await step(`${shared.label}: action bar`, async () => {
