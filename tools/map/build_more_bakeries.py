@@ -76,7 +76,7 @@ def street(text: str) -> tuple:
 
 
 def register() -> dict:
-    if '--hent' in sys.argv or not REGISTER.exists():
+    if '--fetch' in sys.argv or not REGISTER.exists():
         urllib.request.urlretrieve(REGISTER_URL, REGISTER)
     companies = collections.defaultdict(list)
     for _, e in ET.iterparse(REGISTER, events=('end',)):

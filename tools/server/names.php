@@ -10,7 +10,7 @@ if (!is_dir($folder)) {
 }
 putenv("BMO_DATA=$folder");
 
-$here = __DIR__ . '/../site/api';
+$here = __DIR__ . '/../../site/api';
 $api = getenv('BMO_API') ?: (is_file("$here/score.php") ? $here : "$home/public_html/api");
 require $api . '/lib/name-owners.php';
 
@@ -25,7 +25,7 @@ match (true) {
     $command === 'rename' && count($words) === 3 => rename_name($names, $words[1], $words[2]),
     $command === 'expire' => expire_all($names),
     default => stop(
-        "brug: navne.php list | remove NAVN | free NAVN | rename NAVN NYT | expire\nPå serveren: ssh ostmedbolle php -- list < tools/navne.php",
+        "brug: names.php list | remove NAVN | free NAVN | rename NAVN NYT | expire\nPå serveren: ssh ostmedbolle php -- list < tools/server/names.php",
     ),
 };
 

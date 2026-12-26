@@ -65,7 +65,7 @@ const age = name => {
 const tool = (...args) => {
   const { status, stdout, stderr } = spawnSync(
     'php',
-    [path.join(ROOT, 'tools/navne.php'), ...args],
+    [path.join(ROOT, 'tools/server/names.php'), ...args],
     {
       env: { ...process.env, BMO_DATA: data },
       encoding: 'utf8',

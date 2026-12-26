@@ -319,7 +319,7 @@ def check_districts(reviewed: list, anchors: list, names: set) -> None:
 
 
 def main() -> None:
-    if '--hent' in sys.argv or not RAW.exists():
+    if '--fetch' in sys.argv or not RAW.exists():
         download()
     raw = json.loads(RAW.read_text(encoding='utf-8'))
     unlabelled = sorted(
