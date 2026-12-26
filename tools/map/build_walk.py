@@ -10,7 +10,28 @@ CACHE = ROOT / '.tmp' / 'Copenhagen.osm.gz'
 SOURCE = 'https://download.bbbike.org/osm/bbbike/Copenhagen/Copenhagen.osm.gz'
 OUT = ROOT / 'site' / 'kort' / 'gang.bin'
 BOX = (55.60, 12.45, 55.74, 12.68)
-WALKABLE = ('footway', 'path', 'pedestrian', 'steps', 'living_street', 'residential', 'service', 'unclassified', 'tertiary', 'tertiary_link', 'secondary', 'secondary_link', 'primary', 'primary_link', 'track', 'corridor', 'cycleway', 'trunk', 'trunk_link', 'bridleway')
+WALKABLE = (
+    'footway',
+    'path',
+    'pedestrian',
+    'steps',
+    'living_street',
+    'residential',
+    'service',
+    'unclassified',
+    'tertiary',
+    'tertiary_link',
+    'secondary',
+    'secondary_link',
+    'primary',
+    'primary_link',
+    'track',
+    'corridor',
+    'cycleway',
+    'trunk',
+    'trunk_link',
+    'bridleway',
+)
 FOOT_OK = ('yes', 'designated', 'permissive', 'destination')
 SCALE = 100000
 TOLERANCE_M = 1.5
@@ -18,15 +39,15 @@ MAGIC = b'BMOG'
 VERSION = 1
 
 
-def download():
+def download() -> None:
     CACHE.parent.mkdir(exist_ok=True)
     req = urllib.request.Request(SOURCE, headers={'User-Agent': 'bollekort-build/1.0'})
-    with urllib.request.urlopen(req, timeout=900) as response, open(CACHE, 'wb') as out:
+    with urllib.request.urlopen(req, timeout=900) as response, CACHE.open('wb') as out:
         while chunk := response.read(1 << 20):
             out.write(chunk)
 
 
-def read_osm():
+def read_osm() -> tuple:
     wanted = {}
     with gzip.open(CACHE) as stream:
         for _, element in ET.iterparse(stream):
@@ -48,12 +69,17 @@ def read_osm():
                 element.clear()
             elif element.tag == 'way':
                 element.clear()
-    inside = lambda c: BOX[0] <= c[0] <= BOX[2] and BOX[1] <= c[1] <= BOX[3]
-    ways = [refs for refs in wanted.values() if any(n in coords and inside(coords[n]) for n in refs)]
+
+    def inside(c: tuple) -> bool:
+        return BOX[0] <= c[0] <= BOX[2] and BOX[1] <= c[1] <= BOX[3]
+
+    ways = [
+        refs for refs in wanted.values() if any(n in coords and inside(coords[n]) for n in refs)
+    ]
     return coords, ways
 
 
-def walkable(tags):
+def walkable(tags: dict) -> bool:
     kind = tags.get('highway')
     foot = tags.get('foot')
     access = tags.get('access')
@@ -71,12 +97,12 @@ def walkable(tags):
     return True
 
 
-def metres(a, b):
+def metres(a: tuple, b: tuple) -> float:
     lat = math.radians((a[0] + b[0]) / 2)
     return math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * math.cos(lat))
 
 
-def simplify(points):
+def simplify(points: list) -> list:
     if len(points) < 3:
         return points
     keep = [False] * len(points)
@@ -106,7 +132,7 @@ def simplify(points):
     return [p for p, k in zip(points, keep) if k]
 
 
-def graph(coords, ways):
+def graph(coords: dict, ways: list) -> tuple:
     uses = {}
     for refs in ways:
         for i, n in enumerate(refs):
@@ -119,7 +145,7 @@ def graph(coords, ways):
         start = 0
         for i in range(1, len(refs)):
             if i == len(refs) - 1 or uses[refs[i]] > 1:
-                part = refs[start:i + 1]
+                part = refs[start : i + 1]
                 if part[0] != part[-1] or len(part) > 2:
                     points = [coords[n] for n in part]
                     length = sum(metres(points[j], points[j + 1]) for j in range(len(points) - 1))
@@ -129,10 +155,10 @@ def graph(coords, ways):
     return coords, edges
 
 
-def largest(edges):
+def largest(edges: list) -> tuple:
     parent = {}
 
-    def find(x):
+    def find(x: int) -> int:
         while parent.setdefault(x, x) != x:
             parent[x] = parent[parent[x]]
             x = parent[x]
@@ -152,22 +178,28 @@ def largest(edges):
     return kept, size[best], total
 
 
-def varint(out, value):
+def varint(out: bytearray, value: int) -> None:
     while value >= 0x80:
         out.append((value & 0x7F) | 0x80)
         value >>= 7
     out.append(value)
 
 
-def signed(out, value):
+def signed(out: bytearray, value: int) -> None:
     varint(out, (value << 1) ^ (value >> 63) if value < 0 else value << 1)
 
 
-def encode(coords, edges):
-    used = sorted({n for a, b, _, _ in edges for n in (a, b)}, key=lambda n: (round(coords[n][0] * 200), coords[n][1]))
+def encode(coords: dict, edges: list) -> tuple:
+    used = sorted(
+        {n for a, b, _, _ in edges for n in (a, b)},
+        key=lambda n: (round(coords[n][0] * 200), coords[n][1]),
+    )
     index = {n: i for i, n in enumerate(used)}
     fixed = [(round(coords[n][0] * SCALE), round(coords[n][1] * SCALE)) for n in used]
-    rows = sorted(((index[a], index[b], length, shape) for a, b, length, shape in edges), key=lambda e: (e[0], e[1]))
+    rows = sorted(
+        ((index[a], index[b], length, shape) for a, b, length, shape in edges),
+        key=lambda e: (e[0], e[1]),
+    )
     out = bytearray(MAGIC)
     for value in (VERSION, SCALE, len(fixed), len(rows)):
         varint(out, value)
@@ -192,14 +224,17 @@ def encode(coords, edges):
     return bytes(out), len(fixed), len(rows)
 
 
-def main():
+def main() -> None:
     if not CACHE.exists() or '--fetch' in sys.argv:
         download()
     coords, edges = graph(*read_osm())
     kept, nodes, total = largest(edges)
     blob, n, e = encode(coords, kept)
     OUT.write_bytes(blob)
-    print(f'{n} nodes, {e} edges, largest part {nodes / total:.1%} of {total} nodes, {len(blob) / 1e6:.2f} MB')
+    print(
+        f'{n} nodes, {e} edges, largest part '
+        f'{nodes / total:.1%} of {total} nodes, {len(blob) / 1e6:.2f} MB'
+    )
 
 
 if __name__ == '__main__':

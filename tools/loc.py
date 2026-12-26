@@ -13,15 +13,20 @@ HASH = {'.py', '.sh'}
 SLASH = {'.js', '.mjs', '.cjs', '.css', '.php'}
 
 
-def files(root):
-    def run(*args):
-        out = subprocess.run(['git', '-C', str(root), 'ls-files', '-z', *args], capture_output=True, text=True, check=True)
+def files(root: pathlib.Path) -> list:
+    def run(*args: str) -> list:
+        out = subprocess.run(
+            ['git', '-C', str(root), 'ls-files', '-z', *args],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
         return out.stdout.split('\0')
 
     return sorted({f for f in run() + run('--others', '--exclude-standard') if f})
 
 
-def lines(path):
+def lines(path: pathlib.Path) -> int:
     count, block = 0, ''
     for raw in path.read_text(encoding='utf-8', errors='replace').split('\n'):
         s = raw.strip()
@@ -43,9 +48,11 @@ def lines(path):
     return count
 
 
-def main():
+def main() -> None:
     root = pathlib.Path(__file__).resolve().parent.parent
-    paths = [root / f for f in files(root) if pathlib.Path(f).suffix in CODE and not f.startswith(SKIP)]
+    paths = [
+        root / f for f in files(root) if pathlib.Path(f).suffix in CODE and not f.startswith(SKIP)
+    ]
     print(f'{sum(lines(p) for p in paths if p.is_file()):,}')
 
 

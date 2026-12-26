@@ -46,6 +46,7 @@ npm test               # logic and API
 npm run test:browser   # everything in real browsers
 composer install       # once, for the next line
 npm run lint:php       # types in the server code
+npm run lint:python    # the Python, with ruff through uv
 node --test "tests/browser/map/*.test.mjs"   # one area
 ```
 

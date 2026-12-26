@@ -1,5 +1,6 @@
 import json
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 from fontTools.pens.basePen import BasePen
@@ -7,58 +8,58 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-FONT = Path(__file__).resolve().parents[2] / "site/assets/caveat-brush-400.woff2"
+FONT = Path(__file__).resolve().parents[2] / 'site/assets/caveat-brush-400.woff2'
 STEPS = 1
 
 
-def set_steps(n):
+def set_steps(n: int) -> None:
     global STEPS
     STEPS = n
 
 
-def number(v):
-    text = ("%.1f" % (v / STEPS)).rstrip("0").rstrip(".")
-    return "0" if text in ("", "-0") else text
+def number(v: int) -> str:
+    text = ('%.1f' % (v / STEPS)).rstrip('0').rstrip('.')
+    return '0' if text in ('', '-0') else text
 
 
 class RelativePen(BasePen):
-    def __init__(self, glyphs):
+    def __init__(self, glyphs: Mapping) -> None:
         super().__init__(glyphs)
         self.parts = []
         self.cx = self.cy = self.sx = self.sy = 0
 
-    def rel(self, points):
+    def rel(self, points: list) -> str:
         ox, oy = self.cx, self.cy
-        text = ""
+        text = ''
         for x, y in points:
             a = number(round(x * STEPS) - ox)
             b = number(round(y * STEPS) - oy)
-            text += (" " if text and not a.startswith("-") else "") + a + "," + b
+            text += (' ' if text and not a.startswith('-') else '') + a + ',' + b
         last = points[-1]
         self.cx, self.cy = round(last[0] * STEPS), round(last[1] * STEPS)
         return text
 
-    def _moveTo(self, p):
-        self.parts.append("m" + self.rel([p]))
+    def _moveTo(self, p: tuple) -> None:
+        self.parts.append('m' + self.rel([p]))
         self.sx, self.sy = self.cx, self.cy
 
-    def _lineTo(self, p):
-        self.parts.append("l" + self.rel([p]))
+    def _lineTo(self, p: tuple) -> None:
+        self.parts.append('l' + self.rel([p]))
 
-    def _curveToOne(self, a, b, c):
-        self.parts.append("c" + self.rel([a, b, c]))
+    def _curveToOne(self, a: tuple, b: tuple, c: tuple) -> None:
+        self.parts.append('c' + self.rel([a, b, c]))
 
-    def _qCurveToOne(self, a, b):
-        self.parts.append("q" + self.rel([a, b]))
+    def _qCurveToOne(self, a: tuple, b: tuple) -> None:
+        self.parts.append('q' + self.rel([a, b]))
 
-    def _closePath(self):
-        self.parts.append("z")
+    def _closePath(self) -> None:
+        self.parts.append('z')
         self.cx, self.cy = self.sx, self.sy
 
     _endPath = _closePath
 
 
-def outline(text, cx, cy, max_w, max_h, steps=1):
+def outline(text: str, cx: float, cy: float, max_w: int, max_h: int, steps: int = 1) -> str:
     set_steps(steps)
     font = TTFont(FONT)
     glyphs = font.getGlyphSet()
@@ -82,9 +83,9 @@ def outline(text, cx, cy, max_w, max_h, steps=1):
     for name, off in runs:
         t = (scale, 0, 0, -scale, left + off * scale, cy + mid * scale)
         glyphs[name].draw(TransformPen(pen, t))
-    return "".join(pen.parts)
+    return ''.join(pen.parts)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     jobs = json.load(sys.stdin)
     print(json.dumps([outline(**j) for j in jobs]))

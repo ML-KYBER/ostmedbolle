@@ -22,7 +22,7 @@ SERIES = {
 }
 
 
-def fetch():
+def fetch() -> list:
     body = {
         'table': TABLE,
         'format': 'BULK',
@@ -34,14 +34,21 @@ def fetch():
             {'code': 'Tid', 'values': ['>=2022M01']},
         ],
     }
-    r = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={'User-Agent': 'bollekort-build/1.0', 'Content-Type': 'application/json'})
+    r = urllib.request.Request(
+        URL,
+        data=json.dumps(body).encode(),
+        headers={'User-Agent': 'bollekort-build/1.0', 'Content-Type': 'application/json'},
+    )
     text = urllib.request.urlopen(r, timeout=60).read().decode('utf-8-sig')
     return list(csv.reader(io.StringIO(text), delimiter=';'))[1:]
 
 
-def build(rows):
+def build(rows: list) -> dict:
     key_of = {v[0]: k for k, v in SERIES.items()}
-    out = {k: {'navn': None, 'kort': v[1], 'kode': v[0], 'ecoicop': None, 'data': {}} for k, v in SERIES.items()}
+    out = {
+        k: {'navn': None, 'kort': v[1], 'kode': v[0], 'ecoicop': None, 'data': {}}
+        for k, v in SERIES.items()
+    }
     for group, _, period, value in rows:
         m = re.match(r'(\S+) (\S+) (.+)$', group)
         k = key_of[m.group(1)]
@@ -56,11 +63,11 @@ def build(rows):
     return out
 
 
-def compact(value) -> str:
+def compact(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 
 
-def main():
+def main() -> None:
     series = build(fetch())
     months = sorted(series['alt']['data'])
     for k, v in series.items():
@@ -79,7 +86,9 @@ def main():
         'kilde': SOURCE,
     }
     OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(''.join(f'export const {k} = {compact(v)};\n' for k, v in exports.items()), encoding='utf-8')
+    OUT.write_text(
+        ''.join(f'export const {k} = {compact(v)};\n' for k, v in exports.items()), encoding='utf-8'
+    )
     print(months[-1], per_year, {k: v['navn'] for k, v in series.items()})
 
 

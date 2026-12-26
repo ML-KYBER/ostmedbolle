@@ -28,10 +28,12 @@ jobs:
           php-version: '8.5'
           extensions: curl, intl, sodium, sqlite3
           coverage: none
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: npm ci
       - run: composer install --no-interaction --no-progress
       - run: npm run lint
       - run: npm run lint:php
+      - run: npm run lint:python
       - run: npm test
 
   pages:

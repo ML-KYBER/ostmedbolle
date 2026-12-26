@@ -1,0 +1,13 @@
+line-length = 100
+target-version = "py39"
+extend-exclude = ["site", "vendor"]
+
+[format]
+quote-style = "single"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RET", "PTH", "N", "ANN"]
+
+[lint.per-file-ignores]
+# fontTools calls the pen methods by these names.
+"tools/art/lettering.py" = ["N802", "N815"]

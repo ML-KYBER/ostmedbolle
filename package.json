@@ -21,7 +21,8 @@
     "lint:css": "stylelint \"{site,studio/public,pitch}/**/*.css\"",
     "lint:html": "html-validate \"site/**/*.html\" \"studio/public/*.html\"",
     "lint:format": "prettier --check .",
-    "lint:php": "vendor/bin/phpstan analyse --memory-limit=1G"
+    "lint:php": "vendor/bin/phpstan analyse --memory-limit=1G",
+    "lint:python": "uvx ruff@0.17.8 check . && uvx ruff@0.17.8 format --check ."
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

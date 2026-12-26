@@ -21,7 +21,7 @@ CUTOFF = 0.25
 TOP = 25
 
 
-def varint(v):
+def varint(v: int) -> bytes:
     out = bytearray()
     while True:
         b = v & 0x7F
@@ -33,23 +33,23 @@ def varint(v):
             return bytes(out)
 
 
-def key(field, wire):
+def key(field: int, wire: int) -> bytes:
     return varint(field << 3 | wire)
 
 
-def zz(v):
+def zz(v: int) -> int:
     return (v << 1) ^ (v >> 31)
 
 
-def msg(field, data):
+def msg(field: int, data: bytes) -> bytes:
     return key(field, 2) + varint(len(data)) + data
 
 
-def uint(field, v):
+def uint(field: int, v: int) -> bytes:
     return key(field, 0) + varint(v)
 
 
-def read_varint(b, i):
+def read_varint(b: bytes, i: int) -> tuple:
     r = s = 0
     while True:
         x = b[i]
@@ -60,7 +60,7 @@ def read_varint(b, i):
             return r, i
 
 
-def fields(b):
+def fields(b: bytes) -> list:
     i, out = 0, []
     while i < len(b):
         k, i = read_varint(b, i)
@@ -69,19 +69,19 @@ def fields(b):
             v, i = read_varint(b, i)
         elif t == 2:
             n, i = read_varint(b, i)
-            v = b[i:i + n]
+            v = b[i : i + n]
             i += n
         elif t == 5:
-            v = b[i:i + 4]
+            v = b[i : i + 4]
             i += 4
         else:
-            v = b[i:i + 8]
+            v = b[i : i + 8]
             i += 8
         out.append((f, v))
     return out
 
 
-def fallback_glyphs(path):
+def fallback_glyphs(path: Path) -> dict:
     glyphs = {}
     if not path.exists():
         return glyphs
@@ -94,7 +94,7 @@ def fallback_glyphs(path):
     return glyphs
 
 
-def sdf(mask, w, h):
+def sdf(mask: np.ndarray, w: int, h: int) -> bytes:
     inside = mask >= 0.5
     edge = np.zeros_like(inside)
     edge[1:, :] |= inside[1:, :] != inside[:-1, :]
@@ -102,45 +102,67 @@ def sdf(mask, w, h):
     edge[:, 1:] |= inside[:, 1:] != inside[:, :-1]
     edge[:, :-1] |= inside[:, 1:] != inside[:, :-1]
     ey, ex = np.nonzero(edge)
-    W, H = w + 2 * BUF, h + 2 * BUF
-    cy, cx = np.mgrid[0:H, 0:W]
+    width, height = w + 2 * BUF, h + 2 * BUF
+    cy, cx = np.mgrid[0:height, 0:width]
     px = ((cx + 0.5) * SS).ravel()
     py = ((cy + 0.5) * SS).ravel()
     if len(ex):
         pts = np.stack([ex + 0.5, ey + 0.5], 1).astype(np.float32)
         best = np.full(px.shape, np.inf, dtype=np.float32)
         for a in range(0, len(pts), 2048):
-            p = pts[a:a + 2048]
+            p = pts[a : a + 2048]
             d = (px[:, None] - p[None, :, 0]) ** 2 + (py[:, None] - p[None, :, 1]) ** 2
             best = np.minimum(best, d.min(1))
         dist = np.sqrt(best) / SS
     else:
         dist = np.full(px.shape, RADIUS * 2.0)
-    block = mask[:H * SS, :W * SS].reshape(H, SS, W, SS).mean(axis=(1, 3)).ravel()
+    block = (
+        mask[: height * SS, : width * SS].reshape(height, SS, width, SS).mean(axis=(1, 3)).ravel()
+    )
     signed = np.where(block >= 0.5, -dist, dist)
     val = np.clip(np.round(255 - 255 * (signed / RADIUS + CUTOFF)), 0, 255).astype(np.uint8)
     return val.tobytes()
 
 
-def glyph(font, cp):
+def glyph(font: ImageFont.FreeTypeFont, cp: int) -> bytes:
     ch = chr(cp)
     adv = round(font.getlength(ch) / SS)
     box = font.getbbox(ch, anchor='ls')
     if box[2] <= box[0] or box[3] <= box[1]:
-        return uint(1, cp) + uint(3, 0) + uint(4, 0) + key(5, 0) + varint(0) + key(6, 0) + varint(zz(-TOP)) + uint(7, adv)
+        return (
+            uint(1, cp)
+            + uint(3, 0)
+            + uint(4, 0)
+            + key(5, 0)
+            + varint(0)
+            + key(6, 0)
+            + varint(zz(-TOP))
+            + uint(7, adv)
+        )
     x0, x1 = box[0] / SS, box[2] / SS
     ytop, ybot = -box[1] / SS, -box[3] / SS
-    L, R = math.floor(x0), math.ceil(x1)
-    T, B = math.ceil(ytop), math.floor(ybot)
-    w, h = R - L, T - B
+    left, right = math.floor(x0), math.ceil(x1)
+    top, bottom = math.ceil(ytop), math.floor(ybot)
+    w, h = right - left, top - bottom
     img = Image.new('L', ((w + 2 * BUF) * SS, (h + 2 * BUF) * SS), 0)
-    ImageDraw.Draw(img).text(((BUF - L) * SS, (T + BUF) * SS), ch, font=font, fill=255, anchor='ls')
+    ImageDraw.Draw(img).text(
+        ((BUF - left) * SS, (top + BUF) * SS), ch, font=font, fill=255, anchor='ls'
+    )
     mask = np.asarray(img, dtype=np.float32) / 255
-    return (uint(1, cp) + msg(2, sdf(mask, w, h)) + uint(3, w) + uint(4, h)
-            + key(5, 0) + varint(zz(L)) + key(6, 0) + varint(zz(T - TOP)) + uint(7, adv))
+    return (
+        uint(1, cp)
+        + msg(2, sdf(mask, w, h))
+        + uint(3, w)
+        + uint(4, h)
+        + key(5, 0)
+        + varint(zz(left))
+        + key(6, 0)
+        + varint(zz(top - TOP))
+        + uint(7, adv)
+    )
 
 
-def main():
+def main() -> None:
     tt = TTFont(SRC)
     tt.flavor = None
     buf = io.BytesIO()
@@ -162,7 +184,11 @@ def main():
             continue
         merged = fallback_glyphs(src)
         merged.update(own[r])
-        body = msg(1, NAME.encode()) + msg(2, rng.encode()) + b''.join(msg(3, merged[c]) for c in sorted(merged))
+        body = (
+            msg(1, NAME.encode())
+            + msg(2, rng.encode())
+            + b''.join(msg(3, merged[c]) for c in sorted(merged))
+        )
         (OUT / f'{rng}.pbf').write_bytes(msg(1, body))
     print(len(cmap), 'glyphs in', len(own), 'ranges ->', OUT)
 

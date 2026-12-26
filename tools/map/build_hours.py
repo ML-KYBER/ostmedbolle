@@ -7,25 +7,38 @@ import time
 import unicodedata
 import urllib.parse
 import urllib.request
+from typing import Optional
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 PLACES = ROOT / 'site' / 'kort' / 'steder.js'
 CACHE = pathlib.Path(__file__).resolve().parent / 'opening-hours.json'
-SERVERS = ['https://overpass-api.de/api/interpreter', 'https://lz4.overpass-api.de/api/interpreter', 'https://z.overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter']
+SERVERS = [
+    'https://overpass-api.de/api/interpreter',
+    'https://lz4.overpass-api.de/api/interpreter',
+    'https://z.overpass-api.de/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter',
+]
 DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 DAY = r'(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)'
 MONTH = r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|easter|\d{4}|week)'
 
 
 def normalise(t: str) -> str:
-    t = unicodedata.normalize('NFKD', t.lower().replace('æ', 'ae').replace('ø', 'o').replace('å', 'aa'))
+    t = unicodedata.normalize(
+        'NFKD', t.lower().replace('æ', 'ae').replace('ø', 'o').replace('å', 'aa')
+    )
     t = ''.join(c for c in t if not unicodedata.combining(c))
-    t = re.sub(r'\b(bageri|bakery|cafe|kaffe|coffee|og|the|aps|bager|bageriet|patisserie)\b', ' ', t)
+    t = re.sub(
+        r'\b(bageri|bakery|cafe|kaffe|coffee|og|the|aps|bager|bageriet|patisserie)\b', ' ', t
+    )
     return re.sub(r'[^a-z0-9]+', '', t)
 
 
 def metres(a: dict, b: dict) -> float:
-    return math.hypot((a['lat'] - b['lat']) * 111000, (a['lon'] - b['lon']) * 111000 * math.cos(math.radians(a['lat'])))
+    return math.hypot(
+        (a['lat'] - b['lat']) * 111000,
+        (a['lon'] - b['lon']) * 111000 * math.cos(math.radians(a['lat'])),
+    )
 
 
 def in_denmark(p: dict) -> bool:
@@ -45,7 +58,7 @@ def days_of(spec: str) -> set:
     return chosen
 
 
-def intervals(rest: str):
+def intervals(rest: str) -> Optional[list]:
     if rest in ('off', 'closed'):
         return []
     out = []
@@ -60,7 +73,7 @@ def intervals(rest: str):
     return out
 
 
-def parse(oh: str):
+def parse(oh: str) -> Optional[list]:
     oh = oh.strip()
     if oh == '24/7':
         return [[[0, 1440]] for _ in range(7)]
@@ -86,12 +99,23 @@ def parse(oh: str):
     return [d or [] for d in week]
 
 
-def ask_overpass(places: list):
-    q = '[out:json][timeout:90];(' + ''.join(f'nwr(around:120,{p["lat"]},{p["lon"]})["name"]["amenity"];nwr(around:120,{p["lat"]},{p["lon"]})["name"]["shop"];' for p in places) + ');out tags center;'
+def ask_overpass(places: list) -> list:
+    q = (
+        '[out:json][timeout:90];('
+        + ''.join(
+            f'nwr(around:120,{p["lat"]},{p["lon"]})["name"]["amenity"];nwr(around:120,{p["lat"]},{p["lon"]})["name"]["shop"];'
+            for p in places
+        )
+        + ');out tags center;'
+    )
     for attempt in range(8):
         url = SERVERS[attempt % len(SERVERS)]
         try:
-            r = urllib.request.Request(url, data=urllib.parse.urlencode({'data': q}).encode(), headers={'User-Agent': 'bollekort-build/1.0'})
+            r = urllib.request.Request(
+                url,
+                data=urllib.parse.urlencode({'data': q}).encode(),
+                headers={'User-Agent': 'bollekort-build/1.0'},
+            )
             return json.load(urllib.request.urlopen(r, timeout=120))['elements']
         except Exception as e:
             print('  retry', attempt + 1, url.split('/')[2], str(e)[:60])
@@ -119,7 +143,12 @@ def entry(place: dict, elements: list) -> dict:
         return {'osm': None}
     e = best[1]
     oh = e['tags'].get('opening_hours')
-    return {'osm': f'{e["type"]}/{e["id"]}', 'navn': e['tags']['name'], 'oh': oh, 'uge': parse(oh) if oh else None}
+    return {
+        'osm': f'{e["type"]}/{e["id"]}',
+        'navn': e['tags']['name'],
+        'oh': oh,
+        'uge': parse(oh) if oh else None,
+    }
 
 
 def save(cache: dict) -> None:
@@ -129,7 +158,7 @@ def save(cache: dict) -> None:
 def look_up(places: list, cache: dict) -> None:
     missing = [p for p in places if p['slug'] not in cache]
     for i in range(0, len(missing), 20):
-        batch = missing[i:i + 20]
+        batch = missing[i : i + 20]
         elements = ask_overpass(batch)
         if elements is None:
             print('batch failed, run again later:', [p['slug'] for p in batch])
@@ -140,9 +169,9 @@ def look_up(places: list, cache: dict) -> None:
         time.sleep(3)
 
 
-def main():
+def main() -> None:
     s = PLACES.read_text(encoding='utf-8')
-    places, _ = json.JSONDecoder().raw_decode(s[s.index('['):])
+    places, _ = json.JSONDecoder().raw_decode(s[s.index('[') :])
     places = [p for p in places if in_denmark(p) and not p.get('lukket')]
     cache = json.loads(CACHE.read_text(encoding='utf-8')) if CACHE.exists() else {}
     look_up(places, cache)
@@ -151,7 +180,11 @@ def main():
             v['uge'] = parse(v['oh'])
     save(cache)
     usable = sum(1 for p in places if cache.get(p['slug'], {}).get('uge'))
-    print(f'{len(places)} places in Denmark, {sum(1 for p in places if p["slug"] in cache)} looked up, {usable} with usable hours')
+    print(
+        f'{len(places)} places in Denmark, '
+        f'{sum(1 for p in places if p["slug"] in cache)} looked up, '
+        f'{usable} with usable hours'
+    )
     for slug, v in cache.items():
         if v.get('oh') and not v.get('uge'):
             print('  not parsed:', slug, v['oh'])

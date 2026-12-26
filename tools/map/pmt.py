@@ -1,24 +1,26 @@
 import gzip
 import hashlib
 import math
+import pathlib
 import struct
 import sys
 import urllib.request
+from typing import Optional
 
 SRC = 'https://build.protomaps.com/20261202.pmtiles'
 UA = {'User-Agent': 'map-build-script/1.0'}
 
 
-def get(url, a, n):
+def get(url: str, a: int, n: int) -> bytes:
     r = urllib.request.Request(url, headers={**UA, 'Range': f'bytes={a}-{a + n - 1}'})
     with urllib.request.urlopen(r, timeout=300) as f:
         b = f.read()
     if len(b) != n:
-        raise IOError(f'range {a}+{n} gave {len(b)}')
+        raise OSError(f'range {a}+{n} gave {len(b)}')
     return b
 
 
-def read_varint(b, i):
+def read_varint(b: bytes, i: int) -> tuple:
     v = s = 0
     while True:
         c = b[i]
@@ -29,14 +31,14 @@ def read_varint(b, i):
             return v, i
 
 
-def write_varint(out, v):
+def write_varint(out: bytearray, v: int) -> None:
     while v >= 0x80:
         out.append((v & 0x7F) | 0x80)
         v >>= 7
     out.append(v)
 
 
-def rotate(n, x, y, rx, ry):
+def rotate(n: int, x: int, y: int, rx: int, ry: int) -> tuple:
     if ry == 0:
         if rx != 0:
             x = n - 1 - x
@@ -45,7 +47,7 @@ def rotate(n, x, y, rx, ry):
     return x, y
 
 
-def tile_id(z, x, y):
+def tile_id(z: int, x: int, y: int) -> int:
     acc = ((1 << (z * 2)) - 1) // 3
     a = z - 1
     while a >= 0:
@@ -58,15 +60,29 @@ def tile_id(z, x, y):
     return acc
 
 
-def header(b):
+def header(b: bytes) -> dict:
     q = struct.unpack_from('<QQQQQQQQQQQ', b, 8)
-    k = ['root_off', 'root_len', 'meta_off', 'meta_len', 'leaf_off', 'leaf_len', 'data_off', 'data_len', 'n_addr', 'n_entries', 'n_contents']
+    k = [
+        'root_off',
+        'root_len',
+        'meta_off',
+        'meta_len',
+        'leaf_off',
+        'leaf_len',
+        'data_off',
+        'data_len',
+        'n_addr',
+        'n_entries',
+        'n_contents',
+    ]
     h = dict(zip(k, q))
-    h['clustered'], h['icomp'], h['tcomp'], h['ttype'], h['minz'], h['maxz'] = struct.unpack_from('<BBBBBB', b, 96)
+    h['clustered'], h['icomp'], h['tcomp'], h['ttype'], h['minz'], h['maxz'] = struct.unpack_from(
+        '<BBBBBB', b, 96
+    )
     return h
 
 
-def read_directory(b):
+def read_directory(b: bytes) -> list:
     b = gzip.decompress(b)
     n, i = read_varint(b, 0)
     ids, runs, lens, offs = [], [], [], []
@@ -87,7 +103,7 @@ def read_directory(b):
     return list(zip(ids, runs, lens, offs))
 
 
-def write_directory(entries):
+def write_directory(entries: list) -> bytes:
     out = bytearray()
     write_varint(out, len(entries))
     last = 0
@@ -103,25 +119,29 @@ def write_directory(entries):
             write_varint(out, 0)
         else:
             write_varint(out, e[3] + 1)
-    return gzip.compress(bytes(out), 9, mtime=0) if sys.version_info >= (3, 8) else gzip.compress(bytes(out))
+    return (
+        gzip.compress(bytes(out), 9, mtime=0)
+        if sys.version_info >= (3, 8)
+        else gzip.compress(bytes(out))
+    )
 
 
 class Reader:
-    def __init__(self, url=SRC):
+    def __init__(self, url: str = SRC) -> None:
         self.url = url
         b = get(url, 0, 16384)
         self.h = header(b)
         h = self.h
-        self.root = read_directory(b[h['root_off']:h['root_off'] + h['root_len']])
+        self.root = read_directory(b[h['root_off'] : h['root_off'] + h['root_len']])
         self.leaves = {}
         self.meta = gzip.decompress(get(url, h['meta_off'], h['meta_len']))
 
-    def leaf(self, off, n):
+    def leaf(self, off: int, n: int) -> list:
         if off not in self.leaves:
             self.leaves[off] = read_directory(get(self.url, self.h['leaf_off'] + off, n))
         return self.leaves[off]
 
-    def find(self, t):
+    def find(self, t: int) -> Optional[tuple]:
         d = self.root
         for _ in range(4):
             lo, hi = 0, len(d) - 1
@@ -143,16 +163,16 @@ class Reader:
         return None
 
 
-def lon2x(lon, z):
+def lon2x(lon: float, z: int) -> int:
     return int((lon + 180) / 360 * (1 << z))
 
 
-def lat2y(lat, z):
+def lat2y(lat: float, z: int) -> int:
     r = math.radians(lat)
     return int((1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2 * (1 << z))
 
 
-def cover(boxes, z0, z1):
+def cover(boxes: list, z0: int, z1: int) -> set:
     out = set()
     for z in range(z0, z1 + 1):
         n = 1 << z
@@ -163,7 +183,7 @@ def cover(boxes, z0, z1):
     return out
 
 
-def plan(rd, tiles):
+def plan(rd: Reader, tiles: set) -> dict:
     locs = {}
     for z, x, y in tiles:
         f = rd.find(tile_id(z, x, y))
@@ -172,7 +192,7 @@ def plan(rd, tiles):
     return locs
 
 
-def fetch(rd, locs, gap=256 * 1024):
+def fetch(rd: Reader, locs: dict, gap: int = 256 * 1024) -> dict:
     spans = sorted(set(locs.values()))
     data, i = {}, 0
     while i < len(spans):
@@ -184,12 +204,12 @@ def fetch(rd, locs, gap=256 * 1024):
             j += 1
         blob = get(rd.url, a, end - a)
         for o, n in spans[i:j]:
-            data[(o, n)] = blob[o - a:o - a + n]
+            data[(o, n)] = blob[o - a : o - a + n]
         i = j
     return {k: data[v] for k, v in locs.items()}
 
 
-def directory(tiles):
+def directory(tiles: dict) -> tuple:
     by_id = sorted((tile_id(*k), v) for k, v in tiles.items())
     blobs, seen, entries, off = [], {}, [], 0
     for t, b in by_id:
@@ -208,7 +228,7 @@ def directory(tiles):
     return len(by_id), entries, blobs
 
 
-def split_directory(entries):
+def split_directory(entries: list) -> tuple:
     leafsize = 4096
     while True:
         if len(entries) <= leafsize:
@@ -216,7 +236,7 @@ def split_directory(entries):
         else:
             parts, pointers, lo = [], [], 0
             for k in range(0, len(entries), leafsize):
-                chunk = write_directory(entries[k:k + leafsize])
+                chunk = write_directory(entries[k : k + leafsize])
                 pointers.append([entries[k][0], 0, len(chunk), lo])
                 parts.append(chunk)
                 lo += len(chunk)
@@ -226,21 +246,36 @@ def split_directory(entries):
         leafsize *= 2
 
 
-def write(path, tiles, meta, minz, maxz, bounds, center):
+def write(
+    path: str, tiles: dict, meta: bytes, minz: int, maxz: int, bounds: tuple, center: tuple
+) -> int:
     addressed, entries, blobs = directory(tiles)
     data = b''.join(blobs)
     root, leaves = split_directory(entries)
-    packed_meta = gzip.compress(meta)
+    packed_meta = gzip.compress(meta, mtime=0)
     root_at = 127
     meta_at = root_at + len(root)
     leaves_at = meta_at + len(packed_meta)
     data_at = leaves_at + len(leaves)
     head = bytearray(b'PMTiles\x03')
-    head += struct.pack('<QQQQQQQQQQQ', root_at, len(root), meta_at, len(packed_meta), leaves_at, len(leaves), data_at, len(data), addressed, len(entries), len(blobs))
+    head += struct.pack(
+        '<QQQQQQQQQQQ',
+        root_at,
+        len(root),
+        meta_at,
+        len(packed_meta),
+        leaves_at,
+        len(leaves),
+        data_at,
+        len(data),
+        addressed,
+        len(entries),
+        len(blobs),
+    )
     head += struct.pack('<BBBBBB', 1, 2, 2, 1, minz, maxz)
     head += struct.pack('<iiii', *[round(v * 1e7) for v in bounds])
     head += struct.pack('<Bii', center[2], round(center[0] * 1e7), round(center[1] * 1e7))
     assert len(head) == 127
-    with open(path, 'wb') as f:
+    with pathlib.Path(path).open('wb') as f:
         f.write(bytes(head) + root + packed_meta + leaves + data)
     return len(head) + len(root) + len(packed_meta) + len(leaves) + len(data)
