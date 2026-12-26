@@ -1,5 +1,5 @@
 import shared from './parts.js';
-import own from './parts-b.js';
+import battlements from './battlements.js';
 
 const WALL = '#FFB43F';
 const TRIM = '#E09A28';
@@ -33,9 +33,12 @@ const draw = (kit, r, top) => {
     sign,
     lights,
     chart,
+    GLASS,
+    rect,
+    tint,
   } = kit;
-  const { GLASS, rect, tint, marks, tonedBox, curtain, lamp } = shared(kit);
-  const { tube, capped } = own(kit);
+  const { marks, tonedBox, curtain, lamp } = shared(kit);
+  const { tube, capped } = battlements(kit);
   const ground = top + 400;
   const attic = top - 8 - ATTIC;
   const deck = attic - 12;

@@ -40,9 +40,11 @@ const draw = (kit, r, top) => {
     lights,
     awning,
     shelves,
+    rect,
+    arch,
+    tint,
   } = kit;
-  const { rect, arch, tint, marks, tonedBox, brickCourses, tileRows, curtain, upperWindow } =
-    shared(kit);
+  const { marks, tonedBox, brickCourses, tileRows, curtain, upperWindow } = shared(kit);
   const ground = top + 400;
   const wallFill = `var(--mur, ${WALL})`;
   const roofFill = `var(--tag, ${ROOF})`;

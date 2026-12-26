@@ -3,7 +3,7 @@ import { FELT, FELT_DARK, RED, poly, shade, spire } from './castle-kit.js';
 import { hatBager, hatFest, hatKrone, hatNisse, hatOst, hatViking } from './hats.js';
 import { piece } from './host.js';
 import { stripes } from './house-parts.js';
-import { CHEESE, CREAM, INK, ORANGE, PAPER, PINK, PLUM, SKY, WOOD } from './paint.js';
+import { CHEESE, CREAM, GLASS, INK, ORANGE, PAPER, PINK, PLUM, SILL, SKY, WOOD } from './paint.js';
 import { box, bulbs, line, num, seeded, shape, snowCap, soft } from './shapes.js';
 
 const resized = (art, x, y, scale, weight) =>
@@ -94,10 +94,10 @@ export const kiosk = () => {
       { opacity: '.45' },
     ) +
     shape(box(24, 156, 216, 200, r, 30, 1), PAPER, 3.2) +
-    shape(box(24, 206, 150, 350, r, 30, 1), 'var(--glas, #DDEFF8)', 3.4) +
+    shape(box(24, 206, 150, 350, r, 30, 1), GLASS, 3.4) +
     kioskShelves() +
     line('M34,214L34,240', 3, '#FFFFFF', { opacity: '.6' }) +
-    shape(box(18, 350, 156, 362, r, 20, 0.8), `var(--karm, #F3E2C6)`, 3) +
+    shape(box(18, 350, 156, 362, r, 20, 0.8), SILL, 3) +
     shape(box(24, 368, 150, 412, r, 30, 1), CREAM, 3) +
     line('M160,214H230V302H160Z', 12, 'var(--luge-skaer, transparent)', { opacity: '.45' }) +
     kioskHatch(r) +

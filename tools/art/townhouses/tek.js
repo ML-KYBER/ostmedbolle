@@ -1,4 +1,4 @@
-import own from './parts-c.js';
+import cardsAndMusic from './cards-and-music.js';
 
 const WALL = '#5B4B8A';
 const TRIM = '#8F6BBF';
@@ -41,9 +41,13 @@ const draw = (kit, r, top) => {
     tekWindow,
     vinylDisc,
     beam,
+    GLASS,
+    SILL,
+    rect,
+    arch,
+    tint,
   } = kit;
-  const { GLASS, SILL, rect, arch, disc, tint, marks, inked, bit, vault, vaultPath, snow, note } =
-    own(kit);
+  const { disc, marks, inked, bit, vault, vaultPath, snow, note } = cardsAndMusic(kit);
   const ground = top + 400;
   const spring = top - SPRING;
   const pylonTop = top + PYLON;

@@ -1,5 +1,5 @@
 import shared from './parts.js';
-import own from './parts-b.js';
+import battlements from './battlements.js';
 import horoskopWheel from './horoskop-wheel.js';
 
 const WALL = '#7CC8F2';
@@ -53,9 +53,13 @@ const draw = (kit, r, top) => {
     board,
     sign,
     lights,
+    GLASS,
+    rect,
+    arch,
+    tint,
   } = kit;
-  const { GLASS, rect, arch, tint, marks } = shared(kit);
-  const { swoop } = own(kit);
+  const { marks } = shared(kit);
+  const { swoop } = battlements(kit);
   const ground = top + 400;
   const eave = top - EAVE;
   const peak = top - PEAK;

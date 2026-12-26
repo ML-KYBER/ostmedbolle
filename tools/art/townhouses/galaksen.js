@@ -1,5 +1,5 @@
 import shared from './parts.js';
-import own from './parts-a.js';
+import round from './round-walls.js';
 
 const WALL = '#2A3765';
 const DOME = '#1B2446';
@@ -44,9 +44,13 @@ const draw = (kit, r, top) => {
     lights,
     planet,
     facadeStars,
+    GLASS,
+    rect,
+    arch,
+    tint,
   } = kit;
-  const { GLASS, rect, arch, tint, marks, upperWindow } = shared(kit);
-  const { bowBand, tube, hoop, pane } = own(kit);
+  const { marks, upperWindow } = shared(kit);
+  const { bowBand, tube, hoop, pane } = round(kit);
   const ground = top + 400;
   const attic = top - 32;
   const drumTop = top - 96;

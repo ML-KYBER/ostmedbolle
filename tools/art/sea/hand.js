@@ -56,8 +56,6 @@ const C = {
   white: '#FFFDF7',
 };
 
-const rect = (x1, y1, x2, y2) => `M${num(x1)},${num(y1)}H${num(x2)}V${num(y2)}H${num(x1)}Z`;
-
 const move = (x, y, content, more = '') =>
   `<g transform="translate(${num(x)} ${num(y)})${more ? ` ${more}` : ''}">${content}</g>`;
 
@@ -65,8 +63,6 @@ const turn = (angle, x, y, content) => `<g transform="rotate(${angle} ${x} ${y})
 
 const faint = (d, width, opacity = 0.3, color = INK) =>
   line(d, width, color, { opacity: String(opacity) });
-
-const tint = (d, color, opacity) => soft(d, color, { opacity: String(opacity) });
 
 const fine = points => {
   const n = points.length;
@@ -209,11 +205,9 @@ const sheet = list => {
 export * from '../street.js';
 export {
   C,
-  rect,
   move,
   turn,
   faint,
-  tint,
   fine,
   egg,
   lump,

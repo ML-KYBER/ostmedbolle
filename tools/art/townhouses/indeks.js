@@ -47,8 +47,10 @@ const draw = (kit, r, top) => {
     lights,
     awning,
     tags,
+    rect,
+    tint,
   } = kit;
-  const { rect, tint, marks, tonedBox, plant, lamp, upperWindow } = shared(kit);
+  const { marks, tonedBox, plant, lamp, upperWindow } = shared(kit);
   const ground = top + 400;
   const base = top - STOREY * 2;
   const peak = base - GABLE;

@@ -1,8 +1,8 @@
 import shared from './parts.js';
 
 export default kit => {
-  const { INK, WOOD, CHEESE, ORANGE, seeded, box, drawn, shape, dot, sparkle } = kit;
-  const { LEAF, TILE, SHADE, SKY, PINK, rect, tint, marks, shadow, snow } = shared(kit);
+  const { INK, WOOD, CHEESE, ORANGE, seeded, box, drawn, shape, dot, sparkle, rect, tint } = kit;
+  const { LEAF, TILE, SHADE, SKY, PINK, marks, shadow, snow } = shared(kit);
   const NEEDLE = `var(--ting-gran, ${LEAF})`;
   const TUB = `var(--ting-krukke, ${TILE})`;
   const TIERS = [

@@ -137,7 +137,8 @@ if (/<text|<script|<filter|filter=|href=|url\((?!#)|var\(/.test(svg))
 const mountOf = pose => (pose.turn || pose.name === 'kugle' ? null : crownMount(pose));
 const frameLines = placed.map(({ name, x, y, pose }) => {
   const mount = mountOf(pose) || crownMount({ ...pose, turn: 0 });
-  return `    '${name}': { x: ${x}, y: ${y}, mount: [${mount.x}, ${Math.round((mount.y + HEAD) * 10) / 10}, ${mount.r}] },`;
+  const key = name.includes('-') ? `'${name}'` : name;
+  return `    ${key}: { x: ${x}, y: ${y}, mount: [${mount.x}, ${Math.round((mount.y + HEAD) * 10) / 10}, ${mount.r}] },`;
 });
 const hatLines = hatCells.map(
   ({ hat, x, y, w, h }) =>

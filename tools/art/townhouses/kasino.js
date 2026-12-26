@@ -1,4 +1,4 @@
-import own from './parts-c.js';
+import cardsAndMusic from './cards-and-music.js';
 
 const WALL = '#2E7D5B';
 const ROOF = '#1F5A41';
@@ -34,25 +34,13 @@ const draw = (kit, r, top) => {
     board,
     sign,
     lights,
-  } = kit;
-  const {
     GLASS,
     rect,
     arch,
-    disc,
     tint,
-    marks,
-    inked,
-    bit,
-    snow,
-    suitPath,
-    suit,
-    bulbs,
-    wedge,
-    smallBun,
-    card,
-    die,
-  } = own(kit);
+  } = kit;
+  const { disc, marks, inked, bit, snow, suitPath, suit, bulbs, wedge, smallBun, card, die } =
+    cardsAndMusic(kit);
   const ground = top + 400;
   const upper = top - STOREY;
   const towerTop = top - TOWER;

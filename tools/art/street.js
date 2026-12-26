@@ -189,6 +189,7 @@ export {
   BARK,
   WOOD,
   CRUST,
+  GLASS,
 } from './street/paint.js';
 export { RED, poly } from './street/castle-kit.js';
 export { EMBER, GLOW, glowLine, ember } from './street/shadowland.js';
@@ -209,8 +210,11 @@ export {
   star,
   drawn,
   box,
+  rect,
+  arch,
   shape,
   soft,
+  tint,
   line,
   dot,
   ring,

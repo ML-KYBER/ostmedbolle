@@ -1,8 +1,8 @@
 import shared from './parts.js';
 
 export default kit => {
-  const { INK, WOOD, seeded, box, shape, soft, line, blob } = kit;
-  const { LEAF_MID, LEAF_LIGHT, SHADE, rect, tint, marks, shadow } = shared(kit);
+  const { INK, WOOD, seeded, box, shape, soft, line, blob, rect, tint } = kit;
+  const { LEAF_MID, LEAF_LIGHT, SHADE, marks, shadow } = shared(kit);
   const CROWN = `var(--ting-krone, ${LEAF_MID})`;
   const LIGHT = `var(--ting-krone-lys, ${LEAF_LIGHT})`;
   const TIMBER = `var(--ting-trae, ${WOOD})`;

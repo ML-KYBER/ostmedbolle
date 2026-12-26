@@ -9,7 +9,7 @@ import {
   spire,
   streets,
 } from './castle-kit.js';
-import { CHEESE, INK, LEAF, ORANGE, ORANGE_DARK, PLUM, SKY } from './paint.js';
+import { CHEESE, GLASS, INK, LEAF, ORANGE, ORANGE_DARK, PLUM, SKY } from './paint.js';
 import { box, line, ring, shape } from './shapes.js';
 
 export const castleKeep = (r, castlePin) =>
@@ -21,7 +21,7 @@ export const castleKeep = (r, castlePin) =>
   patch(r, 762, 470, 14, 22, SKY, 0.5) +
   archWin(r, 696, 270, 34, 68) +
   archWin(r, 752, 270, 34, 68) +
-  ring(724, 410, 24, 'var(--glas, #DDEFF8)', 3.4) +
+  ring(724, 410, 24, GLASS, 3.4) +
   line('M724,386L724,434M700,410L748,410', 2.2) +
   shape(box(658, 222, 790, 240, r, 30, 1), `var(--tag, ${PARCH_DARK})`, 3.4) +
   spire(r, 724, 224, 78, 112, ORANGE_DARK) +

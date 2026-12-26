@@ -1,12 +1,11 @@
 import shared from './parts.js';
 
 export default kit => {
-  const { INK, seeded, box, drawn, shape, soft, line, dot, blob } = kit;
-  const { STONE, STONE_DARK, SHADE, LEAF_DEEP, rect, arch, tint, marks, snow } = shared(kit);
+  const { INK, seeded, box, drawn, shape, soft, line, dot, blob, GLASS, rect, arch, tint } = kit;
+  const { STONE, STONE_DARK, SHADE, LEAF_DEEP, marks, snow } = shared(kit);
   const WALL = `var(--ting-mur, ${STONE})`;
   const TRIM = `var(--ting-sten, ${STONE_DARK})`;
   const YARD = 'var(--ting-gaard, #F3E2C6)';
-  const GLASS = 'var(--glas, #DDEFF8)';
 
   const draw = () => {
     const r = seeded(823);

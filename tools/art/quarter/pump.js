@@ -1,8 +1,8 @@
 import shared from './parts.js';
 
 export default kit => {
-  const { INK, CHEESE, seeded, box, shape, line, dot } = kit;
-  const { COPPER, STONE_DARK, SHADE, rect, tint, shadow, snow } = shared(kit);
+  const { INK, CHEESE, seeded, box, shape, line, dot, rect, tint } = kit;
+  const { COPPER, STONE_DARK, SHADE, shadow, snow } = shared(kit);
   const METAL = `var(--ting-kobber, ${COPPER})`;
   const BASE = `var(--ting-sten, ${STONE_DARK})`;
 

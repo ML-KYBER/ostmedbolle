@@ -1,5 +1,5 @@
 import shared from './parts.js';
-import own from './parts-b.js';
+import battlements from './battlements.js';
 
 const WALL = '#3A2A20';
 const TRIM = '#5A4032';
@@ -12,6 +12,7 @@ const FLAGS = 78;
 
 const draw = (kit, r, top) => {
   const {
+    GLASS,
     INK,
     CREAM,
     CHEESE,
@@ -34,9 +35,11 @@ const draw = (kit, r, top) => {
     board,
     sign,
     lights,
+    rect,
+    tint,
   } = kit;
-  const { rect, tint, marks, brickCourses, lamp, upperWindow } = shared(kit);
-  const { capped, battlement, torch } = own(kit);
+  const { marks, brickCourses, lamp, upperWindow } = shared(kit);
+  const { capped, battlement, torch } = battlements(kit);
   const ground = top + 400;
   const eave = top - HALL;
   const crest = eave - 30;
@@ -94,11 +97,7 @@ const draw = (kit, r, top) => {
     line(`M${num(x)},${num(y - 9)}v6M${num(x - 6)},${num(y - 2)}h12`, 3);
 
   const slit = (x, y) =>
-    shape(
-      `M${num(x - 5)},${num(y + 52)}V${num(y + 5)}a5,5 0 0 1 10,0V${num(y + 52)}Z`,
-      'var(--glas, #DDEFF8)',
-      2.6,
-    );
+    shape(`M${num(x - 5)},${num(y + 52)}V${num(y + 5)}a5,5 0 0 1 10,0V${num(y + 52)}Z`, GLASS, 2.6);
 
   const banners = posts
     .map((x, i) => {

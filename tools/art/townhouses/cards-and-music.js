@@ -1,22 +1,11 @@
 export default kit => {
-  const { INK, CREAM, CHEESE, ORANGE, CRUST, num, wobble, curve, soft, line } = kit;
+  const { INK, CREAM, CHEESE, ORANGE, CRUST, num, wobble, curve, soft, line, rect } = kit;
 
-  const GLASS = 'var(--glas, #DDEFF8)';
-  const SILL = 'var(--karm, #F3E2C6)';
   const RIND = '#E89A1E';
   const BUN = '#F0AE55';
 
-  const rect = (x1, y1, x2, y2) => `M${num(x1)},${num(y1)}H${num(x2)}V${num(y2)}H${num(x1)}Z`;
-
-  const arch = (x, y, w, h) => {
-    const r = w / 2;
-    return `M${num(x)},${num(y + h)}V${num(y + r)}A${num(r)},${num(r)} 0 0 1 ${num(x + w)},${num(y + r)}V${num(y + h)}Z`;
-  };
-
   const disc = (cx, cy, r) =>
     `M${num(cx - r)},${num(cy)}a${num(r)},${num(r)} 0 1 0 ${num(r * 2)},0a${num(r)},${num(r)} 0 1 0 ${num(-r * 2)},0Z`;
-
-  const tint = (d, tone, opacity) => soft(d, tone, { opacity: String(opacity) });
 
   const marks = (d, tone, opacity, width = 2.2) =>
     line(d, width, tone, { opacity: String(opacity) });
@@ -140,13 +129,8 @@ export default kit => {
   };
 
   return {
-    GLASS,
-    SILL,
     RIND,
-    rect,
-    arch,
     disc,
-    tint,
     marks,
     inked,
     bit,

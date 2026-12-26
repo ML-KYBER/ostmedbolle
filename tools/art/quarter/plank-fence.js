@@ -1,8 +1,8 @@
 import shared from './parts.js';
 
 export default kit => {
-  const { CREAM, ORANGE, CRUST, seeded, drawn, shape, line } = kit;
-  const { SHADE, rect, tint, marks, snow } = shared(kit);
+  const { CREAM, ORANGE, CRUST, seeded, drawn, shape, line, rect, tint } = kit;
+  const { SHADE, marks, snow } = shared(kit);
   const BOARD = `var(--ting-planke, ${CRUST})`;
   const PAPER = `var(--ting-papir, ${CREAM})`;
 

@@ -1,5 +1,5 @@
 import { piece } from './host.js';
-import { CHEESE, CREAM, INK, ORANGE, SKY } from './paint.js';
+import { CHEESE, CREAM, GLASS, INK, ORANGE, SKY } from './paint.js';
 import {
   box,
   curve,
@@ -153,7 +153,7 @@ export const streets = (random, x1, y1, x2, y2, opacity = 0.16) => {
 };
 
 export const archWin = (random, cx, y, w, h, extra = '') =>
-  `<path d="M${num(cx - w / 2)},${num(y + h)}L${num(cx - w / 2)},${num(y + w / 2)}A${num(w / 2)},${num(w / 2)} 0 0 1 ${num(cx + w / 2)},${num(y + w / 2)}L${num(cx + w / 2)},${num(y + h)}Z" fill="var(--glas, #DDEFF8)" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>` +
+  `<path d="M${num(cx - w / 2)},${num(y + h)}L${num(cx - w / 2)},${num(y + w / 2)}A${num(w / 2)},${num(w / 2)} 0 0 1 ${num(cx + w / 2)},${num(y + w / 2)}L${num(cx + w / 2)},${num(y + h)}Z" fill="${GLASS}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>` +
   line(
     `M${num(cx)},${num(y + 4)}L${num(cx)},${num(y + h)}M${num(cx - w / 2)},${num(y + h * 0.55)}L${num(cx + w / 2)},${num(y + h * 0.55)}`,
     2.4,
@@ -177,7 +177,7 @@ export const compass = (cx, cy, r) => {
   return (
     ring(cx, cy, r + 13, PARCH_DARK, 3.6) +
     ring(cx, cy, r + 3, 'none', 2.4) +
-    ring(cx, cy, r, 'var(--glas, #DDEFF8)', 3.6) +
+    ring(cx, cy, r, GLASS, 3.6) +
     line(ticks, 2, INK, { opacity: '.55' }) +
     piece(
       'kompas',
@@ -215,7 +215,7 @@ export const sundial = (cx, cy, r) => {
   const long = r * 1.02;
   return (
     ring(cx, cy, r + 9, PARCH_DARK, 3.4) +
-    ring(cx, cy, r, 'var(--glas, #DDEFF8)', 3.2) +
+    ring(cx, cy, r, GLASS, 3.2) +
     line(hours, 2.4, INK, { opacity: '.7' }) +
     piece(
       'solur',

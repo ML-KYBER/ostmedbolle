@@ -1,4 +1,4 @@
-import { CREAM, INK, PAPER } from './paint.js';
+import { CREAM, GLASS, INK, PAPER, SILL } from './paint.js';
 import {
   box,
   curve,
@@ -58,7 +58,7 @@ export const windowFrame = (random, top, props = '', panes = 'transom') => {
   const y1 = top + 118;
   const y2 = top + 286;
   return (
-    shape(box(36, y1, 214, y2, random, 28, 1.2), 'var(--glas, #DDEFF8)', 3.4) +
+    shape(box(36, y1, 214, y2, random, 28, 1.2), GLASS, 3.4) +
     props +
     (panes === 'grid'
       ? line(
@@ -67,7 +67,7 @@ export const windowFrame = (random, top, props = '', panes = 'transom') => {
         )
       : line(`M36,${num(top + 152)}L214,${num(top + 152)}`, 3)) +
     line(`M48,${num(y1 + 10)}L48,${num(top + 144)}`, 3, '#FFFFFF', { opacity: '.6' }) +
-    shape(box(28, y2, 222, y2 + 12, random, 30, 1), 'var(--karm, #F3E2C6)', 3)
+    shape(box(28, y2, 222, y2 + 12, random, 30, 1), SILL, 3)
   );
 };
 
@@ -76,7 +76,7 @@ export const door = (random, top, color, fan = true) => {
   const y2 = top + 400;
   return (
     (fan
-      ? `<path d="M228,${num(y1)}A32,30 0 0 1 292,${num(y1)}Z" fill="var(--glas, #DDEFF8)" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>` +
+      ? `<path d="M228,${num(y1)}A32,30 0 0 1 292,${num(y1)}Z" fill="${GLASS}" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>` +
         line(
           `M260,${num(y1)}L260,${num(y1 - 26)}M240,${num(y1)}L248,${num(y1 - 20)}M280,${num(y1)}L272,${num(y1 - 20)}`,
           2.4,

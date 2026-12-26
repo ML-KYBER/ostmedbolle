@@ -15,3 +15,5 @@ export const PLUM = '#5B4B8A';
 export const LILAC = '#8F6BBF';
 export const LEAF = '#7FBB8A';
 export const CRUST = '#E0AA72';
+export const GLASS = 'var(--glas, #DDEFF8)';
+export const SILL = 'var(--karm, #F3E2C6)';

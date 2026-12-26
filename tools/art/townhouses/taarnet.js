@@ -1,5 +1,5 @@
 import shared from './parts.js';
-import own from './parts-a.js';
+import round from './round-walls.js';
 
 const WALL = '#B9583A';
 const STONE = '#F3E2C6';
@@ -41,9 +41,13 @@ const draw = (kit, r, top) => {
     board,
     sign,
     lights,
+    GLASS,
+    rect,
+    arch,
+    tint,
   } = kit;
-  const { GLASS, rect, arch, tint, marks } = shared(kit);
-  const { bowBand, bowLine, bowCourses } = own(kit);
+  const { marks } = shared(kit);
+  const { bowBand, bowLine, bowCourses } = round(kit);
   const ground = top + 400;
   const deck = top - 244;
   const capTop = deck - 72;

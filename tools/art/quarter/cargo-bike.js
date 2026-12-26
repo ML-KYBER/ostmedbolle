@@ -2,8 +2,8 @@ import shared from './parts.js';
 
 export default kit => {
   const { INK, CREAM, ORANGE, CRUST, num, seeded, drawn, curve, wobble, oval } = kit;
-  const { shape, soft, line, dot, ring, bun } = kit;
-  const { SKY, SHADE, tint } = shared(kit);
+  const { shape, soft, line, dot, ring, bun, tint } = kit;
+  const { SKY, SHADE } = shared(kit);
   const FRAME = `var(--liv-stel, ${SKY})`;
   const BOX = `var(--liv-kasse, ${CREAM})`;
   const BAND = `var(--liv-baand, ${ORANGE})`;

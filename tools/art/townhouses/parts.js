@@ -1,18 +1,23 @@
 export default kit => {
-  const { CREAM, LEAF, ORANGE_DARK, CHEESE, num, box, curve, wobble, oval, shape, soft, line } =
-    kit;
-
-  const GLASS = 'var(--glas, #DDEFF8)';
-  const SILL = 'var(--karm, #F3E2C6)';
-
-  const rect = (x1, y1, x2, y2) => `M${num(x1)},${num(y1)}H${num(x2)}V${num(y2)}H${num(x1)}Z`;
-
-  const arch = (x, y, w, h) => {
-    const r = w / 2;
-    return `M${num(x)},${num(y + h)}V${num(y + r)}A${num(r)},${num(r)} 0 0 1 ${num(x + w)},${num(y + r)}V${num(y + h)}Z`;
-  };
-
-  const tint = (d, tone, opacity) => soft(d, tone, { opacity: String(opacity) });
+  const {
+    CREAM,
+    LEAF,
+    ORANGE_DARK,
+    CHEESE,
+    num,
+    box,
+    curve,
+    wobble,
+    oval,
+    shape,
+    soft,
+    line,
+    GLASS,
+    SILL,
+    rect,
+    arch,
+    tint,
+  } = kit;
 
   const marks = (d, tone, opacity, width = 2) => line(d, width, tone, { opacity: String(opacity) });
 
@@ -112,11 +117,6 @@ export default kit => {
   };
 
   return {
-    GLASS,
-    SILL,
-    rect,
-    arch,
-    tint,
     marks,
     tonedBox,
     brickCourses,

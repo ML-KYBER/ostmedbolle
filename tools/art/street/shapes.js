@@ -64,6 +64,13 @@ export const box = (x1, y1, x2, y2, random, step = 26, amount = 1.4) =>
     amount,
   );
 
+export const rect = (x1, y1, x2, y2) => `M${num(x1)},${num(y1)}H${num(x2)}V${num(y2)}H${num(x1)}Z`;
+
+export const arch = (x, y, w, h) => {
+  const r = w / 2;
+  return `M${num(x)},${num(y + h)}V${num(y + r)}A${num(r)},${num(r)} 0 0 1 ${num(x + w)},${num(y + r)}V${num(y + h)}Z`;
+};
+
 const attributes = extra =>
   Object.entries(extra)
     .map(([key, value]) => ` ${key}="${value}"`)
@@ -74,6 +81,8 @@ export const shape = (d, color, width = 3.4, extra = {}) =>
 
 export const soft = (d, color, extra = {}) =>
   `<path d="${d}" fill="${color}"${attributes(extra)}/>`;
+
+export const tint = (d, color, opacity) => soft(d, color, { opacity: String(opacity) });
 
 export const line = (d, width, color = INK, extra = {}) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${attributes(extra)}/>`;

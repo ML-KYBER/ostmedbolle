@@ -1,8 +1,8 @@
 import shared from './parts.js';
 
 export default kit => {
-  const { seeded, drawn, shape, line } = kit;
-  const { FELT, SHADE, marks, tint, snow } = shared(kit);
+  const { seeded, drawn, shape, line, tint } = kit;
+  const { FELT, SHADE, marks, snow } = shared(kit);
   const IRON = `var(--ting-jern, ${FELT})`;
 
   const draw = () => {

@@ -39,9 +39,12 @@ const draw = (kit, r, top) => {
     sign,
     lights,
     ticker,
+    GLASS,
+    rect,
+    arch,
+    tint,
   } = kit;
-  const { GLASS, rect, arch, tint, marks, tonedBox, curtain, plant, lamp, upperWindow } =
-    shared(kit);
+  const { marks, tonedBox, curtain, plant, lamp, upperWindow } = shared(kit);
   const ground = top + 400;
   const upper = top - STOREY;
   const parapet = upper - 36;
