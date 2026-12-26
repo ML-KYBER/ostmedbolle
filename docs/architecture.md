@@ -162,7 +162,7 @@ Studio is one page. `core/shell.js` reads the address after `#`, loads the modul
 
 The screens lie in folders by subject: `review/`, `places/`, `publish/`, `instagram/`, `stats/`, `security/`, `pages/` and `showcase/`. The last one is a tour for people who are not members. It draws the screens again with invented places and never asks the server, so nothing real can slip into it. `core/` holds what they share. `keys/` holds the passkey, the team's key, the signatures and the Merkle tree over the signed list.
 
-Studio loads nothing from any address but its own, so it carries copies of the map's code and of the pictures and fonts it shares with the site. `tests/unit/studio-copies.test.mjs` fails as soon as one of them is changed on one side only.
+Studio loads nothing from any address but its own, so it carries copies of what it shares with the site: the map's code, the rule for the scores, the pictures and the fonts. `tests/unit/studio-copies.test.mjs` fails as soon as one of them is changed on one side only.
 
 Studio's server has one address, `api.php`, with the name of the action in it. `studio/app/start.php` checks the request and finds the action in `studio/app/actions/`, where each one says who may use it: anybody, a member, or a member who has just shown the passkey again (`routes.php`). The work is done in the files beside it: `data*.php` for places and visits, `publish*.php` for the signed list, `team-keys.php` and `drafts.php` for what only the members' devices can open, `stats*.php` for the totals and `security-*.php` for what the security page checks. `database.php` and `crypto.php` store and seal it, and `cli/` has the commands for the shell.
 

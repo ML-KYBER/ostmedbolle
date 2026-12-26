@@ -15,6 +15,7 @@ A page here is a game, a map or a street that moves, so most of what can break o
 npm test                                           # rules and endpoints
 npm run test:pages                                 # opens every page in three browsers
 npm run test:browser                               # everything in browsers
+npm run test:studio                                # BMO Studio, on the server and on the screen
 npm run test:balance                               # 250 long runs of Bolleflugten
 node tests/browser/map/route.test.mjs              # one suite
 VERBOSE=1 node tests/browser/map/route.test.mjs    # with the checks that passed
