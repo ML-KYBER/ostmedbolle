@@ -475,7 +475,7 @@ try {
         count === `${expected[0]} steder, ${expected[1]} anmeldelser`,
         count,
       );
-      const usedFallback = requests.some(line => line.includes('/kort/steder.js?v=7'));
+      const usedFallback = requests.some(line => line.includes('/kort/steder.js'));
       check(
         `${tag} ${scenario.fallback ? 'falls back to the built-in list' : 'uses the publication'}`,
         usedFallback === scenario.fallback,

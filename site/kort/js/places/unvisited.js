@@ -43,7 +43,7 @@ const isReviewed = place => {
 export const brandOf = place => steder.find(({ slug }) => slug === place.maerke) ?? null;
 
 export const loadUnvisited = () =>
-  (loading ??= import('../../flere.js?v=1').then(
+  (loading ??= import('../../flere.js').then(
     ({ flere }) => {
       unvisited.places = flere
         .filter(place => !isReviewed(place))

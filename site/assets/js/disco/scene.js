@@ -1,5 +1,5 @@
 import { disco, state } from '../core/state.js';
-import { ASSET_VERSION, reducedMotion } from '../core/config.js';
+import { reducedMotion } from '../core/config.js';
 import { addStylesheet, makeHtml } from '../core/elements.js';
 import { DISCO_SECONDS } from './settings.js';
 import { clamp } from '../core/utils.js';
@@ -21,7 +21,7 @@ const span = (start, rise, end, fall) =>
     : smooth((disco.t - start) / rise) * smooth((end - disco.t) / fall);
 
 export async function prepareScene() {
-  await addStylesheet(`assets/css/disco.css?v=${ASSET_VERSION}`);
+  await addStylesheet('assets/css/disco.css');
   return createScene;
 }
 

@@ -909,8 +909,7 @@ const phoneSuite = async (browser, label, options, chromiumTouch, shot) => {
 
 const expected = async page =>
   page.evaluate(
-    async () =>
-      (await import('/kort/steder.js?v=7')).steder.filter(p => p.besog[0].bmo != null).length,
+    async () => (await import('/kort/steder.js')).steder.filter(p => p.besog[0].bmo != null).length,
   );
 
 for (const [label, engine, options, launch] of [

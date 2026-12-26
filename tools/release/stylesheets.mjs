@@ -1,9 +1,8 @@
-import { createHash } from 'node:crypto';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path/posix';
 import { filesIn, rewrite } from './files.mjs';
 
-const LINK = /<link rel="stylesheet" href="([^"?]+)(?:\?[^"]*)?">/g;
+const LINK = /<link rel="stylesheet" href="([^"]+)">/g;
 const NEIGHBOURS = new RegExp(`${LINK.source}(?:\\s*${LINK.source})+`, 'g');
 const RELATIVE_URL = /url\((["']?)(?!["']?(?:data:|#|\/|https?:))([^"')]+)\1\)/g;
 const BY_OTHERS = /(^|\/)lib\//;
@@ -47,9 +46,8 @@ export const joinStylesheets = site => {
     if (/@(import|charset)\b/.test(css)) throw new Error(`${page}: an @import or @charset is lost`);
     for (const sheet of sheets) rmSync(path.join(site, sheet));
     writeFileSync(path.join(site, folder, name), css);
-    const version = createHash('sha256').update(css).digest('hex').slice(0, 8);
     const address = path.join(path.relative(path.dirname(page), folder), name);
-    return `<link rel="stylesheet" href="${address}?v=${version}">`;
+    return `<link rel="stylesheet" href="${address}">`;
   };
 
   for (const page of pages) {

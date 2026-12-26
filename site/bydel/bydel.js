@@ -1,6 +1,6 @@
 import { steder } from '../kort/js/places/place-data.js';
 import { setupConsent } from '../assets/js/privacy/consent.js';
-import { setupSiteMenu } from '../assets/js/page/site-menu.js?v=2';
+import { setupSiteMenu } from '../assets/js/page/site-menu.js';
 import { collectDistricts } from './districts.js';
 import { awardMedals, leaderText, pickVerdicts, summarise } from './standings.js';
 import { createTable } from './table.js';

@@ -28,7 +28,7 @@ function cookieIcon() {
 }
 
 export function loadStyle() {
-  styled ??= addStylesheet('/assets/css/consent.css?v=1').catch(() => {});
+  styled ??= addStylesheet('/assets/css/consent.css').catch(() => {});
   return styled;
 }
 

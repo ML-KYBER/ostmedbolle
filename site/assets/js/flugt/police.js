@@ -1,8 +1,7 @@
-import { ASSET_VERSION } from '../core/config.js';
+import { HEIST_SHEET } from '../core/config.js';
 import { loadImage, makeCanvas, svgAddress } from '../core/pictures.js';
 import { camera, screenX, screenY } from './camera.js';
 
-const SPRITE = `assets/heist.svg?v=${ASSET_VERSION}`;
 const TALL = 1.42;
 const BODY = [140, 190];
 const FEET = 186;
@@ -73,7 +72,7 @@ const bake = () => {
   if (unit === pictures.unit || unit === baking || performance.now() - failedAt < RETRY_MS) return;
   baking = unit;
   const wide = Math.round(((TALL * unit) / BODY[1]) * BODY[0]);
-  (source ||= fetch(SPRITE).then(answer => (answer.ok ? answer.text() : Promise.reject())))
+  (source ||= fetch(HEIST_SHEET).then(answer => (answer.ok ? answer.text() : Promise.reject())))
     .then(text =>
       Promise.all([
         raster(symbol(text, 'betjent', BODY, wide)),

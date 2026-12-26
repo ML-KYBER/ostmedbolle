@@ -1,4 +1,4 @@
-import { ASSET_VERSION, reducedMotion } from '../core/config.js';
+import { reducedMotion } from '../core/config.js';
 import { ctx, hintEl, root } from '../core/dom.js';
 import { addStylesheet } from '../core/elements.js';
 import { sound } from '../core/sound.js';
@@ -74,7 +74,7 @@ const fetchBestToday = async () => {
 };
 
 function createView() {
-  addStylesheet(`assets/css/flugt.css?v=${ASSET_VERSION}`).catch(() => {});
+  addStylesheet('assets/css/flugt.css').catch(() => {});
   const hud = createHud();
   const play = createPlay(hud);
   const stats = { far: -99, ahead: 0, shake: 0, pixels: 0, flights: 0, zoneName: false };

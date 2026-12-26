@@ -11,7 +11,8 @@ export const BREAD_COLORS = ['#D9A066', '#C98443', '#F3D9A4', '#FFB43F'],
   ASH_COLORS = ['#3B2A20', '#5A4636', '#7A6A5C'],
   GOLD_COLORS = ['#FFD54A', '#FFB43F', '#FFF1B8', '#E8A21A'];
 
-export const ASSET_VERSION = '117';
+/** The drawings of the crown's theft; the chase borrows the police from them. */
+export const HEIST_SHEET = 'assets/heist.svg?v=117';
 
 export const wideLayout = matchMedia('(min-width: 64rem) and (hover: hover) and (pointer: fine)');
 

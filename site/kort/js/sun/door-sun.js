@@ -14,7 +14,7 @@ let rebuilt = [],
   loading = null;
 
 export const loadSkylines = () =>
-  (loading ??= import('../../horisonter.js?v=1').then(
+  (loading ??= import('../../horisonter.js').then(
     ({ horisonter, nybyg }) => {
       for (const [slug, [lon, lat, levels]] of Object.entries(horisonter))
         skylines.set(slug, {

@@ -1,4 +1,4 @@
-import { lag as baseLayers } from '../../stil.js?v=2';
+import { lag as baseLayers } from '../../stil.js';
 import { punkter, stationer } from '../places/place-data.js';
 
 export const EMPTY_COLLECTION = { type: 'FeatureCollection', features: [] };

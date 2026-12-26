@@ -1,5 +1,5 @@
 import { verifyPublication } from './publication.js';
-import { stationer } from '../../stationer.js?v=1';
+import { stationer } from '../../stationer.js';
 
 const PUBLICATION_URL = '/api/steder.php';
 const WAIT_MS = 5000;
@@ -52,6 +52,6 @@ const pointsFor = places => ({
 
 const publication = await loadPublication();
 
-export const steder = publication?.places ?? (await import('../../steder.js?v=7')).steder;
+export const steder = publication?.places ?? (await import('../../steder.js')).steder;
 export const punkter = pointsFor(steder);
 export { stationer };

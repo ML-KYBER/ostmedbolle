@@ -80,7 +80,7 @@ const folder = mkdtempSync(path.join(tmpdir(), 'release-test-'));
 process.on('exit', () => rmSync(folder, { recursive: true, force: true }));
 
 begin('stylesheets');
-const link = file => `<link rel="stylesheet" href="${file}?v=1">`;
+const link = file => `<link rel="stylesheet" href="${file}">`;
 const small = path.join(folder, 'small');
 const SMALL = {
   'map/index.html': [link('bar.css'), link('css/dock.css'), link('/shared.css'), link('a.css')],
@@ -100,7 +100,7 @@ for (const [file, lines] of Object.entries(SMALL)) {
 }
 joinStylesheets(small);
 const smallFile = file => readFileSync(path.join(small, file), 'utf8');
-const addresses = file => [...smallFile(file).matchAll(/href="([^"?]+)/g)].map(([, href]) => href);
+const addresses = file => [...smallFile(file).matchAll(/href="([^"]+)/g)].map(([, href]) => href);
 check(
   'neighbours become one file, a shared one stays',
   addresses('map/index.html').join() === 'page.css,/shared.css,a.css',

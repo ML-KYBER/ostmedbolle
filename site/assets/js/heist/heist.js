@@ -1,9 +1,8 @@
-import { ASSET_VERSION } from '../core/config.js';
+import { HEIST_SHEET } from '../core/config.js';
 import { wait } from '../core/utils.js';
 import { beginPursuit } from './pursuit.js';
 
-const SPRITE = `assets/heist.svg?v=${ASSET_VERSION}`;
-const STYLE = `assets/css/heist.css?v=${ASSET_VERSION}`;
+const STYLE = 'assets/css/heist.css';
 const LOAD_MS = 6000;
 const CARD_MS = 340;
 let running = false;
@@ -30,7 +29,7 @@ const loadStyle = () =>
   });
 
 const loadSprite = async () => {
-  const answer = await fetch(SPRITE, { signal: AbortSignal.timeout(LOAD_MS) });
+  const answer = await fetch(HEIST_SHEET, { signal: AbortSignal.timeout(LOAD_MS) });
   if (!answer.ok || !(await answer.text()).includes('id="politibil"')) throw new Error('sprite');
 };
 
@@ -41,7 +40,7 @@ export async function startHeist(ctx) {
   try {
     const [link] = await Promise.all([style, loadSprite(), wait(CARD_MS)]);
     if (ctx.busy() || !document.querySelector('#kiosk').hidden) throw new Error('busy');
-    beginPursuit(ctx, SPRITE, () => {
+    beginPursuit(ctx, HEIST_SHEET, () => {
       link.remove();
       running = false;
     });

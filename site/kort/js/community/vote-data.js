@@ -40,7 +40,7 @@ export const candidateBunNumber = slug => {
 
 export const loadCandidates = async () => {
   if (!vote.candidates) {
-    const { kandidater } = await import('../../kandidater.js?v=1');
+    const { kandidater } = await import('../../kandidater.js');
     const all = kandidater.map(([slug, name, city, kind, lat, lon, locationCount]) => ({
       slug,
       name,

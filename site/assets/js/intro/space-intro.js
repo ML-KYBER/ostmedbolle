@@ -1,5 +1,5 @@
 import { footer, hero, query, root, themeMeta } from '../core/dom.js';
-import { ASSET_VERSION, reducedMotion } from '../core/config.js';
+import { reducedMotion } from '../core/config.js';
 import { makeCanvas } from '../core/pictures.js';
 import { state } from '../core/state.js';
 import { sound } from '../core/sound.js';
@@ -111,7 +111,7 @@ const startIntro = () => {
     }
   };
   introTimers.push(setTimeout(bailOut, 45000));
-  import(new URL(`assets/js/intro/bollenaut.js?v=${ASSET_VERSION}`, location.href).href)
+  import('./bollenaut.js')
     .then(bollenaut => {
       if (!state.introPlaying) return;
       introScene = bollenaut.create(
