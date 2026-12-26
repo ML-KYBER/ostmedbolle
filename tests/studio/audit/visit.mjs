@@ -31,7 +31,10 @@ const watch = page => {
     note(`console ${message.text().slice(0, 120)}`);
   });
   page.on('pageerror', error => note(`pageerror ${error.message.slice(0, 120)}`));
-  page.on('requestfailed', request => note(`failed ${request.url().slice(0, 100)}`));
+  page.on('requestfailed', request => {
+    if (!/abort|cancel/i.test(request.failure()?.errorText))
+      note(`failed ${request.url().slice(0, 100)}`);
+  });
   page.on('response', response => {
     if (response.status() < 400 || (seen.unknownId && response.status() === 404)) return;
     note(`http ${response.status()} ${response.url().slice(0, 100)}`);
@@ -156,13 +159,12 @@ const probeSpeed = async (visit, target, hash, report, at) => {
   };
   const fluent = await fluencyProbe(context, page, hash);
   const where = { screen, engine, size: label, state, theme };
-  report.record(where, 'paint', fluent.paint);
   at('shift', fluent.shift > 0 ? [`layout shift ${fluent.shift}`] : []);
   at(
     'task',
     Array.from({ length: fluent.task }, (_, n) => `long task ${n + 1}`),
   );
-  if (fluent.paint >= 100) report.slowPaint(where, fluent.paint);
+  report.recordPaint(where, fluent.paint);
 };
 
 const visitScreen = async (visit, target, { report, shots, ids }) => {

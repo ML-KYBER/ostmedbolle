@@ -2,8 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
-import { screens } from './common.mjs';
-import { MAP_VIEWS } from './screens-and-sizes.mjs';
+import { MAP_VIEWS, SCREENS } from './screens-and-sizes.mjs';
 
 const sheetFolder = path.join(RESULTS, 'studio-audit');
 
@@ -12,7 +11,7 @@ export async function writeSheets(shots) {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
-    for (const screen of screens) {
+    for (const screen of SCREENS) {
       const cells = [
         ['phone', 'light'],
         ['phone', 'dark'],

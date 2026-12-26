@@ -20,11 +20,13 @@ export const createReport = () => {
     for (const text of texts) describe(id, `[${where.state} ${where.theme}] ${key}: ${text}`);
   };
 
-  const slowPaint = (where, paint) =>
-    describe(
-      `${where.screen}|${where.engine}|${where.size}`,
-      `[${where.state} ${where.theme}] paint: ${paint} ms at 4x slowdown`,
-    );
+  const recordPaint = (where, paint) => {
+    const id = `${where.screen}|${where.engine}|${where.size}`;
+    const row = rows.get(id);
+    row.paint = Math.max(row.paint ?? 0, paint);
+    if (paint >= 100)
+      describe(id, `[${where.state} ${where.theme}] paint: ${paint} ms at 4x slowdown`);
+  };
 
   const conclude = (screens, notes) => {
     const order = [...rows.values()].sort(
@@ -41,5 +43,5 @@ export const createReport = () => {
     for (const note of notes) console.log(`note: ${note}`);
   };
 
-  return { record, slowPaint, conclude, finish };
+  return { record, recordPaint, conclude, finish };
 };

@@ -1,4 +1,5 @@
 import { callAsMember } from '../../support/studio/client.mjs';
+import { wanted } from '../../support/suite.mjs';
 
 export const NO_ID = '0123456789abcdef';
 
@@ -60,6 +61,8 @@ export const ROUTES = {
   eksport: () => '#eksport',
   kort: ids => `#sted/${ids.place}`,
 };
+
+export const SCREENS = Object.keys(ROUTES).filter(name => wanted(name));
 
 export const MAP_VIEWS = {
   kort: [

@@ -106,6 +106,11 @@ const lifeInTheStreet = async (view, page) => {
   check(
     label + ' life: a forced bike runs while the street is quiet',
     await page.evaluate(() => !!document.querySelector('.liv-cykel.koerer')),
+    await page.evaluate(() =>
+      ['html', '.gade', '.liv-cykel', '.liv-maage'].map(
+        name => `${name}: ${document.querySelector(name)?.getAttribute('class')}`,
+      ),
+    ),
   );
   await clear();
   await page.evaluate(() => document.documentElement.classList.add('jagt'));
