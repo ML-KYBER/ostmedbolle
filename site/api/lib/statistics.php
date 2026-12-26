@@ -108,8 +108,8 @@ function seal_past_hours(PDO $db, string $publicKey, int $hour): void
             }
             query($db, 'DELETE FROM taeller WHERE t < ?', [$hour]);
         });
-    } catch (Throwable) {
-        error_log('bmo-stat: segl');
+    } catch (Throwable $error) {
+        log_failure($error);
     }
 }
 
@@ -145,7 +145,7 @@ function seal_hour(string $publicKey, int $hour, array $counts): string
     );
     sodium_memzero($key);
     if ($box === false) {
-        throw new RuntimeException('seal');
+        throw new RuntimeException('an hour could not be sealed');
     }
     return chr(STATISTICS_VERSION) . $ephemeral . $iv . $box . $tag;
 }

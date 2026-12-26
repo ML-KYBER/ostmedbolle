@@ -557,6 +557,10 @@ await forgetsInTime();
 await limitsANetworkAndADay();
 keepsNoTrace();
 await failsQuietly();
-const errors = existsSync(log) ? readFileSync(log, 'utf8').trim() : '';
-check('no PHP errors', errors === '', errors.slice(-400));
+const errors = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : [];
+check(
+  'the log holds the busy database and nothing else',
+  errors.length === 1 && errors[0].includes('database is locked'),
+  errors.slice(-3),
+);
 finish();

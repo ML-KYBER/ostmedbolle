@@ -11,8 +11,9 @@ serve(
         $view = page_view(read_request()) ?? refuse(400, 'input');
         try {
             count_page_view($view);
-        } catch (Throwable) {
+        } catch (Throwable $error) {
             // The page asks for nothing in return, so a failure stays here.
+            log_failure($error);
         }
         return no_content();
     },

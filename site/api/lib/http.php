@@ -19,6 +19,13 @@ function refuse(int $status, string $error): never
     throw new Refusal($status, $error);
 }
 
+/** One line for whoever keeps the site running, with nothing in it about the visitor. */
+function log_failure(Throwable $error): void
+{
+    $place = basename($error->getFile()) . ':' . $error->getLine();
+    error_log('ostmedbolle: ' . $error::class . " in $place: " . $error->getMessage());
+}
+
 function server_value(string $name): string
 {
     return (string) ($_SERVER[$name] ?? '');
@@ -27,7 +34,7 @@ function server_value(string $name): string
 /**
  * @param list<string> $methods
  * @param callable(string): (array<string, mixed>|string|null) $work gets the method; null is an answer without a body
- * @param string|null $failure the code for an unexpected failure; null leaves it to PHP, a bare 500
+ * @param string|null $failure the code for an unexpected failure; null is a bare 500
  */
 function serve(
     array $methods,
@@ -53,11 +60,9 @@ function serve(
         http_response_code($refusal->status);
         echo json_text(['error' => $refusal->error]);
     } catch (Throwable $error) {
-        if ($failure === null) {
-            throw $error;
-        }
+        log_failure($error);
         http_response_code(500);
-        echo json_text(['error' => $failure]);
+        echo $failure === null ? '' : json_text(['error' => $failure]);
     }
 }
 

@@ -11,8 +11,9 @@ serve(
         [$id, $choice, $version] = consent_answer(read_request());
         try {
             log_consent($id, $choice, $version);
-        } catch (Throwable) {
+        } catch (Throwable $error) {
             // The choice holds in the browser, logged or not.
+            log_failure($error);
         }
         return no_content();
     },

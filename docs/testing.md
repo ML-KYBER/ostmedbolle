@@ -2,14 +2,14 @@
 
 A page here is a game, a map or a street that moves, so most of what can break only breaks in a browser. The tests open the real site, do what a visitor does and look at what came of it.
 
-| Folder           | What it covers                                                                                                                  | Needs           |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `tests/unit/`    | Rules without a page: the games, the routes, the question box, the prices, the baking, the chase. How the modules hang together | Node            |
-| `tests/balance/` | Whether Bolleflugten is fair: bots play it to 1,500 metres, and every crash has to have been avoidable                          | Node            |
-| `tests/api/`     | The endpoints against an empty data folder: every limit, wrong origins, a clock that is moved, a mail server that is a stand-in | PHP             |
-| `tests/studio/`  | BMO Studio: login, encryption, signatures, publishing, and the attacks on them                                                  | PHP, Playwright |
-| `tests/browser/` | The site as a visitor meets it, by area: `town`, `games`, `map`, `pages`, `sea`, `site`                                         | PHP, Playwright |
-| `tests/support/` | The shared parts: the server, the visitor, the count, the browsers, the players for the games                                   |                 |
+| Folder           | What it covers                                                                                                                   | Needs           |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `tests/unit/`    | Rules without a page: the games, the routes, the question box, the prices, the baking, the chase. How the modules hang together  | Node            |
+| `tests/balance/` | Whether Bolleflugten is fair: bots play it to 1,500 metres, and every crash has to have been avoidable                           | Node            |
+| `tests/api/`     | The endpoints against an empty data folder: every limit, wrong origins, a broken database, a moved clock, a stand-in mail server | PHP             |
+| `tests/studio/`  | BMO Studio: login, encryption, signatures, publishing, and the attacks on them                                                   | PHP, Playwright |
+| `tests/browser/` | The site as a visitor meets it, by area: `town`, `games`, `map`, `pages`, `sea`, `site`                                          | PHP, Playwright |
+| `tests/support/` | The shared parts: the server, the visitor, the count, the browsers, the players for the games                                    |                 |
 
 ```sh
 npm test                                           # rules and endpoints
