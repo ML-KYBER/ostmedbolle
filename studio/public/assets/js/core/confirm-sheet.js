@@ -1,12 +1,6 @@
 import { h, byId } from './dom.js';
 import { openSheet } from './sheet.js';
 
-let asking = false;
-
-export function sheetIsOpen() {
-  return asking;
-}
-
 /** Asks before something is taken away. It stays open with a message when `run` fails. */
 export function confirmSheet({ title, text, label, run }) {
   const message = h('p.besked', { role: 'alert', hidden: true });
@@ -43,8 +37,5 @@ export function confirmSheet({ title, text, label, run }) {
     ],
     into: app,
   });
-  asking = true;
-  return closed.finally(() => {
-    asking = false;
-  });
+  return closed;
 }

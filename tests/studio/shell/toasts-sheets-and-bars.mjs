@@ -350,6 +350,49 @@ export async function sheetsAndBars() {
     await finish(`${shared.label} sheet on a sheet`, handle);
   });
 
+  await step(`${shared.label}: the keys behind a sheet`, async () => {
+    const handle = await open(shared.browser, shared.server, {
+      viewport: shared.viewport,
+      table: shared.table,
+    });
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    const sheets = {
+      '.udgiv-ark': async () => {
+        const { confirmPublish } = await import('/assets/js/publish/publish-sheet.js');
+        confirmPublish({ changes: [], count: 3 });
+      },
+      '.trin-ark': async () => {
+        const { openStepUpSheet } = await import('/assets/js/keys/step-up-sheet.js');
+        openStepUpSheet(async () => true);
+      },
+    };
+    for (const [sheet, show] of Object.entries(sheets)) {
+      await page.evaluate(show);
+      await page.waitForSelector(sheet);
+      for (const key of ['n', '/']) {
+        const before = (await current(page)).hash;
+        await page.keyboard.press(key);
+        await page.waitForTimeout(200);
+        const after = (await current(page)).hash;
+        check(
+          `${shared.label}: ${key} leaves the page alone behind ${sheet}`,
+          after === before && (await page.locator(sheet).count()) === 1,
+          after,
+        );
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(selector => !document.querySelector(selector), sheet);
+    }
+    await page.keyboard.press('n');
+    await page.waitForFunction(() => location.hash.startsWith('#ny'));
+    check(
+      `${shared.label}: N works again when the sheets are gone`,
+      (await current(page)).hash.startsWith('#ny'),
+    );
+    await finish(`${shared.label} keys behind a sheet`, handle);
+  });
+
   await step(`${shared.label}: action bar`, async () => {
     const handle = await open(shared.browser, shared.server, {
       viewport: shared.viewport,

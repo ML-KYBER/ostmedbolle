@@ -2,6 +2,8 @@ import { h, leave } from './dom.js';
 
 const open = [];
 
+export const sheetIsOpen = () => open.length > 0;
+
 function following(index, step, count) {
   if (index >= 0) return (index + step + count) % count;
   return step > 0 ? 0 : count - 1;

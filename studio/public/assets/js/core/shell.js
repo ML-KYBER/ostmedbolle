@@ -1,7 +1,8 @@
 import { h, icon, byId, clear } from './dom.js';
 import { state, subscribe } from './state.js';
 import { notify } from './toast.js';
-import { confirmSheet, sheetIsOpen } from './confirm-sheet.js';
+import { confirmSheet } from './confirm-sheet.js';
+import { sheetIsOpen } from './sheet.js';
 
 const ROWS = [
   ['hjem', 'pages/home', 'hjem', 'hjem', 'hjem', 'Hjem'],
