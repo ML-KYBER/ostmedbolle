@@ -101,7 +101,7 @@ export const HOME = {
   ],
 };
 
-function mocks(page, table) {
+function answerWith(page, table) {
   return page.route(
     url => url.pathname === '/api.php' && table[url.searchParams.get('h')] !== undefined,
     route => {
@@ -121,7 +121,7 @@ function mocks(page, table) {
 
 export async function open(browser, server, options = {}) {
   const context = await browser.newContext({ viewport: options.viewport, colorScheme: 'light' });
-  if (options.real || options.table) {
+  if (options.signedIn || options.table) {
     await context.addCookies([{ name: 'studio', value: server.token, url: server.base }]);
   }
   const page = await context.newPage();
@@ -176,7 +176,7 @@ export async function open(browser, server, options = {}) {
       window.violations.push(`${event.violatedDirective} ${event.blockedURI}`);
     });
   });
-  if (options.table) await mocks(page, options.table);
+  if (options.table) await answerWith(page, options.table);
   if (options.setup) await options.setup(context, page);
   await page.goto(`${server.base}/${options.hash || ''}`, { waitUntil: 'load' });
   return { context, page, issues, idle };

@@ -405,44 +405,44 @@ export async function screensThatFail() {
     );
     await handle.context.close();
   });
+}
 
-  if (shared.real) {
-    await step(`${shared.label}: real routes`, async () => {
-      const handle = await open(shared.browser, shared.server, {
-        viewport: shared.viewport,
-        real: true,
-      });
-      const { page } = handle;
-      await screenIs(page, 'hjem');
-      await page.waitForSelector('[data-skaerm="hjem"] h1');
-      check(
-        `${shared.label}: real mig and session show the app`,
-        (await page.evaluate(() => document.body.dataset.vis)) === 'app',
-      );
-      check(
-        `${shared.label}: real greeting`,
-        (await page.locator('[data-skaerm="hjem"] h1').innerText()) === 'Hej Test A',
-      );
-      await page
-        .waitForSelector('[data-skaerm="hjem"] .tal, [data-skaerm="hjem"] .kort', { timeout: 5000 })
-        .catch(() => null);
-      await handle.idle();
-      await page.reload();
-      await screenIs(page, 'hjem');
-      check(
-        `${shared.label}: real session survives a reload`,
-        (await page.evaluate(() => document.body.dataset.vis)) === 'app',
-      );
-      await finish(`${shared.label} real`, handle);
-      const out = await open(shared.browser, shared.server, { viewport: shared.viewport });
-      await out.page.waitForSelector('body[data-klar]');
-      check(
-        `${shared.label}: real mig without a cookie shows login`,
-        (await out.page.evaluate(() => document.body.dataset.vis)) === 'login',
-      );
-      await finish(`${shared.label} real logged out`, out);
+export async function theServersOwnAnswers() {
+  await step(`${shared.label}: the server's own answers`, async () => {
+    const handle = await open(shared.browser, shared.server, {
+      viewport: shared.viewport,
+      signedIn: true,
     });
-  }
+    const { page } = handle;
+    await screenIs(page, 'hjem');
+    await page.waitForSelector('[data-skaerm="hjem"] h1');
+    check(
+      `${shared.label}: the server's own session opens the app`,
+      (await page.evaluate(() => document.body.dataset.vis)) === 'app',
+    );
+    check(
+      `${shared.label}: the server's own name is in the greeting`,
+      (await page.locator('[data-skaerm="hjem"] h1').innerText()) === 'Hej Test A',
+    );
+    await page
+      .waitForSelector('[data-skaerm="hjem"] .tal, [data-skaerm="hjem"] .kort', { timeout: 5000 })
+      .catch(() => null);
+    await handle.idle();
+    await page.reload();
+    await screenIs(page, 'hjem');
+    check(
+      `${shared.label}: the server's own session survives a reload`,
+      (await page.evaluate(() => document.body.dataset.vis)) === 'app',
+    );
+    await finish(`${shared.label} the server's own answers`, handle);
+    const out = await open(shared.browser, shared.server, { viewport: shared.viewport });
+    await out.page.waitForSelector('body[data-klar]');
+    check(
+      `${shared.label}: without a cookie the server's answer shows login`,
+      (await out.page.evaluate(() => document.body.dataset.vis)) === 'login',
+    );
+    await finish(`${shared.label} logged out on the server`, out);
+  });
 }
 
 export async function besideTheNotch(browser, server) {
