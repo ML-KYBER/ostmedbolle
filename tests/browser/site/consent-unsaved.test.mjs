@@ -83,7 +83,10 @@ const whatItSays = async (page, say, line) => {
   const said = await status.innerText();
   say('the policy says how it is', line.test(said), said);
   await page.screenshot({ path: path.join(SHOTS, `${say.label.replaceAll(' ', '-')}.png`) });
-  if (line.test('Du sagde nej den')) return;
+  if (said.startsWith('Du sagde')) {
+    const isWhole = / den \d+\.\u00a0\p{L}+\u00a0\d{4}\.$/u.test(said);
+    say('the date cannot be split over two lines', isWhole, said);
+  }
   const wide = page.viewportSize();
   for (const width of [wide.width, 390, 320]) {
     await page.setViewportSize({ width, height: wide.height });
@@ -165,6 +168,16 @@ const aNoWhenItBreaksLater = async ({ browser, name, device }, state) => {
   await page.waitForTimeout(500);
   await whatItSays(page, say, NO_NOT_SAVED);
   await nothingIsCounted(visitor, null, say);
+  await context.close();
+};
+
+const aSavedYes = async ({ browser, name, device }) => {
+  const label = `${name} saved yes`;
+  if (!wanted(label)) return;
+  const say = Object.assign(part(label), { label });
+  const { context, page } = await openWithOldYes(browser, device);
+  await openPolicy(page);
+  await whatItSays(page, say, /^Du sagde ja den/);
   await context.close();
 };
 
@@ -354,6 +367,7 @@ const small = { ...devices['iPhone 13'], viewport: { width: 320, height: 568 } }
 const STEPS = [
   ...['gone', 'tab', 'page'].map(state => run => aNoInABrokenBrowser(run, state)),
   ...['tab', 'page'].map(state => run => aNoWhenItBreaksLater(run, state)),
+  aSavedYes,
   noAnswerAtAll,
   aBrowserThatWorks,
   aNoInAnotherTab,

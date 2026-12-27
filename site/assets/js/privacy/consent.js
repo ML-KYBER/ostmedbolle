@@ -104,7 +104,8 @@ function describe() {
   if (isOldYesLeft()) return { valg: 'nej', blocked: false, line: NO_NOT_SAVED };
   if (value?.valg === 'ja' && !consented())
     return { valg: null, blocked: false, line: YES_NOT_USED };
-  const line = value ? `Du sagde ${value.valg} den ${dateText.format(value.tid)}.` : '';
+  const date = value && dateText.format(value.tid).replaceAll(' ', '\u00a0');
+  const line = value ? `Du sagde ${value.valg} den ${date}.` : '';
   return { valg: value?.valg, blocked: false, line };
 }
 
