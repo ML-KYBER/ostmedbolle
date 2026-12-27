@@ -1,8 +1,9 @@
 import { roundTo } from '../../site/assets/js/core/numbers.js';
 import { closestPlaces, shareText } from '../../site/bag/bake/compare.js';
-import { DEFAULTS } from '../../site/bag/bake/options.js';
+import { DEFAULTS, RANGES } from '../../site/bag/bake/options.js';
 import { browning, browningBand, normalize, score, verdict } from '../../site/bag/bake/rules.js';
 import { decodeSeed, encodeSeed, hasSeed } from '../../site/bag/bake/seed.js';
+import { provingDawn, stepDawn } from '../../site/bag/opening/dawn.js';
 import { steder } from '../../site/kort/steder.js';
 import { createSuite } from '../support/suite.mjs';
 
@@ -248,5 +249,19 @@ check(
   'share text has no em dash',
   !DASH.test(shareText({ bolle: 4.5, smor: 3, ost: 5.2, total: 4.4 }, 'u')),
 );
+
+const PROVING = 1;
+for (let hours = 0; hours <= RANGES.proof.max; hours++) {
+  const light = [1, 2, 3, 4, 5, 6].map(step => stepDawn(step, hours));
+  check(
+    `the morning never gets darker again after ${hours} hours`,
+    light.every((value, i) => i === 0 || value >= light[i - 1]),
+    light,
+  );
+  check(
+    `${hours} hours look the same under the cloth and after a reload`,
+    light[PROVING - 1] === provingDawn(hours / RANGES.proof.max),
+  );
+}
 
 finish();

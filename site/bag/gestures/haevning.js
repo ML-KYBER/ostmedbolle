@@ -1,5 +1,6 @@
 import { easeOut } from '../../assets/js/core/easing.js';
 import { RANGES, proofText } from '../bake/options.js';
+import { provingDawn } from '../opening/dawn.js';
 import { UNIT } from '../stage/set-plan.js';
 import { createCloth } from './cloth.js';
 import { createMotion } from './motion.js';
@@ -10,8 +11,6 @@ import { createSpace, grow, inside } from './space.js';
 
 const HOLD_SECONDS = 6;
 const LONGEST = RANGES.proof.max;
-const DAWN_END = 0.46;
-const DAWN_DELAY = 950;
 const GRAB = 36;
 const LINGER = 1200;
 const SETTLE = 0.45;
@@ -66,7 +65,7 @@ export const mount = ctx => {
     linger = setTimeout(readout.hide, LINGER);
   };
 
-  const light = () => stage.set.dawn((DAWN_END * ctx.bake.proof) / LONGEST);
+  const light = () => ctx.dawn.jump(provingDawn(share()));
 
   const follow = () => {
     if (isFollowing) return;
@@ -89,7 +88,7 @@ export const mount = ctx => {
     holding.clock = Math.min(HOLD_SECONDS, holding.clock + dt);
     const passed = progress(holding.clock);
     const hours = Math.round(passed * LONGEST);
-    stage.set.dawn(DAWN_END * passed);
+    ctx.dawn.jump(provingDawn(passed));
     if (hours !== ctx.bake.proof) {
       ctx.set({ proof: hours });
       ctx.cue('proof-tick', share());
@@ -143,7 +142,6 @@ export const mount = ctx => {
   addEventListener('resize', readout.place);
 
   ctx.hint('Hold på klædet, så går tiden. Slip, når dejen er hævet nok.');
-  const dawnTimer = setTimeout(light, still ? 0 : DAWN_DELAY);
   cloth.follow(bun.userData.form);
   if (!still)
     motion.tween(DROP_SECONDS, part => (cloth.group.position.y = DROP_HEIGHT * (1 - part)), {
@@ -160,7 +158,6 @@ export const mount = ctx => {
     ctx.panel.removeEventListener('input', onInput);
     removeEventListener('resize', readout.place);
     clearTimeout(linger);
-    clearTimeout(dawnTimer);
     ctx.people?.apprentice('idle');
     motion.dispose();
     pulse.dispose();

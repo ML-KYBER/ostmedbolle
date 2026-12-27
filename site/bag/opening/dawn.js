@@ -1,7 +1,17 @@
 import { smooth } from '../../assets/js/core/easing.js';
+import { RANGES } from '../bake/options.js';
 
-export const STEP_DAWN = [0, 0.14, 0.3, 0.46, 0.6, 0.72, 0.84];
+const DOUGH = 0;
+const STEP_DAWN = [0, 0, 0.3, 0.46, 0.6, 0.72, 0.84];
+const PROVED_LONGEST = 0.46;
 export const PLATE_DAWN = 1;
+
+/** The night passes while the dough proves: `share` is the part of the longest time. */
+export const provingDawn = share => PROVED_LONGEST * share;
+
+/** How light it is at a step. After a long proving it does not get darker again. */
+export const stepDawn = (index, hours) =>
+  index === DOUGH ? 0 : Math.max(STEP_DAWN[index], provingDawn(hours / RANGES.proof.max));
 
 export const createDawn = (apply, still) => {
   let value = 0;

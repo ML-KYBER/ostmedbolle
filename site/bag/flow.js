@@ -6,7 +6,7 @@ import { REACTION_LINES, STEP_LINES, reactionFor } from './baker/lines.js';
 import { createVoice } from './baker/voice.js';
 import { DEFAULTS } from './bake/options.js';
 import { normalize } from './bake/rules.js';
-import { PLATE_DAWN, STEP_DAWN, createDawn } from './opening/dawn.js';
+import { PLATE_DAWN, createDawn, stepDawn } from './opening/dawn.js';
 import { describeBun } from './describe.js';
 import { createPanel } from './flow-panel.js';
 import { createGestureHolder } from './steps/gesture-holder.js';
@@ -30,6 +30,7 @@ const createContext = ({ state, step, refs, panel, display, sound, voice, label,
     },
     people: room.people,
     still: room.still,
+    dawn: room.dawn,
     panel: refs.krop,
     picked: state.picked,
     get bake() {
@@ -109,7 +110,7 @@ export const createFlow = ({ refs, display, stage, people, still }) => {
     panel.title(index);
     display.show(state.bake, step.made);
     look(step.view, isOpening);
-    dawn.to(STEP_DAWN[index]);
+    dawn.to(stepDawn(index, state.bake.proof));
     label(step.made);
     const ctx = createContext({
       state,
@@ -122,6 +123,7 @@ export const createFlow = ({ refs, display, stage, people, still }) => {
       label,
       people,
       still,
+      dawn,
     });
     state.sync = step.controls(ctx) ?? null;
     panel.mark(index, state.completed);

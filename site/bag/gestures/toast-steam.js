@@ -10,15 +10,15 @@ export const createToastSteam = (stage, motion) => {
   const [overBun, overPan] = [carrier, anchors.pan].map(parent => {
     const steam = createSteam(kit, PUFFS);
     parent.add(kit.layer(steam.mesh, LAYERS.puff));
-    return steam;
+    return { steam, stop: null };
   });
-  let stop = null;
 
-  const rise = (steam, y) => {
+  const rise = (cloud, y) => {
+    const { steam } = cloud;
     let clock = 0;
     let gap = 0;
-    stop?.();
-    stop = motion.run(dt => {
+    cloud.stop?.();
+    cloud.stop = motion.run(dt => {
       clock += dt;
       gap -= dt;
       const isRising = clock < STEAM_SECONDS;
@@ -38,8 +38,8 @@ export const createToastSteam = (stage, motion) => {
       rise(overPan, 0.2);
     },
     dispose: () => {
-      overBun.dispose();
-      overPan.dispose();
+      overBun.steam.dispose();
+      overPan.steam.dispose();
     },
   };
 };

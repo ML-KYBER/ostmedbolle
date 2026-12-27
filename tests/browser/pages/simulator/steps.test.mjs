@@ -243,7 +243,7 @@ const slotSuite = async (browser, label, contextOptions) => {
   check(`${label}: gesture module mounts for dej`, first.id === 'dej');
   check(
     `${label}: ctx holds the contract`,
-    first.keys === 'bake,cue,done,hint,panel,people,picked,say,set,stage,still',
+    first.keys === 'bake,cue,dawn,done,hint,panel,people,picked,say,set,stage,still',
     first.keys,
   );
   await page.click('.chip[data-value="1"]');

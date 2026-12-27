@@ -4,6 +4,18 @@ import { screen, chipState, sceneHas, cancelPointer, PROBE, budget, quietAfter }
 import { stepIs } from './steps.mjs';
 import { picture, tag } from './visit.mjs';
 
+/** What steams: a puff that is over lies far below the floor. */
+const steaming = page =>
+  page.evaluate(() => {
+    const from = [];
+    window.__stage.three.scene.traverse(item => {
+      if (item.name !== 'steam') return;
+      const heights = item.instanceMatrix.array.filter((_, i) => i % 16 === 13);
+      if (heights.some(height => height > -900)) from.push(item.parent.name);
+    });
+    return from;
+  });
+
 export const skaeringSteps = async (check, page, label, still) => {
   await stepIs(page, 'skaering');
   await sleep(1400);
@@ -60,6 +72,13 @@ export const skaeringSteps = async (check, page, label, still) => {
   await page.mouse.click(pan.x, pan.y);
   await sleep(500);
   check(`${label}: pan tap toasts`, (await chipState(page))[2]);
+  const clouds = await steaming(page);
+  if (!still)
+    check(
+      `${label}: the pan and the bun both steam`,
+      clouds.includes('pan') && clouds.includes('carrier'),
+      clouds.join(),
+    );
   if (!still) await budget(check, page, `${label}: skaering toast`, 500);
   await picture(page, `test-ristet-${tag(label)}`);
   await page.mouse.click(pan.x, pan.y);

@@ -65,6 +65,7 @@ export const mount = ctx => {
 
   const takeKnife = point => {
     held = 'knife';
+    last = point;
     stopInviting();
     knife.grab(point, () => last);
     ctx.cue('knife-up', 1);
@@ -119,7 +120,6 @@ export const mount = ctx => {
     down: event => {
       if (pour.isPouring) return false;
       const point = pointOf(event);
-      last = point;
       if (gap(point, pour.onScreen()) <= POT_GRAB) {
         held = 'pot';
         pulse.hide();
