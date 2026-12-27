@@ -43,7 +43,7 @@ export function createConsentCard(page) {
     tabindex: '-1',
     hidden: '',
   });
-  const status = makeHtml('p', { class: 'samtykke-status', hidden: '' });
+  const status = makeHtml('p', { class: 'samtykke-status', role: 'status', hidden: '' });
   const buttons = makeHtml('div', { class: 'samtykke-knapper' });
   buttons.append(answerButton('ja', consentWords.yes), answerButton('nej', consentWords.no));
   const more = makeHtml(

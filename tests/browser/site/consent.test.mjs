@@ -2,6 +2,7 @@ import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { comesTrue } from '../../support/comes-true.mjs';
 import { overlaps, rectOf } from '../../support/geometry.mjs';
+import { lonelyLastWords } from '../../support/last-line.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { serveCounting } from '../../support/site/stats-store.mjs';
 import { createSuite } from '../../support/suite.mjs';
@@ -375,6 +376,80 @@ const aYes = async (browser, { say, device, phone }) => {
   await context.close();
 };
 
+const saveNothing = alsoKeep => {
+  const refuse = () => {
+    throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+  };
+  Storage.prototype.setItem = refuse;
+  if (alsoKeep) Storage.prototype.removeItem = refuse;
+};
+
+const leftOverYes = async (page, say, keepsYes) => {
+  const status = await page.locator('#cookies-valg .valg-status').innerText();
+  const told = /browser kan ikke gemme dit nej/.test(status);
+  const yesLeft = await page.evaluate(() => localStorage.getItem('bmo-samtykke') !== null);
+  say('the older yes is gone unless the browser holds on to it', yesLeft === keepsYes);
+  say('the visitor hears it when the yes is still there', told === keepsYes, status);
+};
+
+const aNoThatCannotBeSaved = async (browser, { say, device, phone }) => {
+  for (const keepsYes of [false, true]) {
+    server.reset();
+    const { context, page, troubles } = await newPage(browser, device);
+    await page.goto(`${base}/#cookies`);
+    await page.waitForSelector('#privat:not([hidden])', { timeout: 4000 });
+    await page.waitForTimeout(1500);
+    await answer(choice(page), 'Ja tak').click();
+    await page.waitForTimeout(800);
+    await page.evaluate(saveNothing, keepsYes);
+    await answer(choice(page), 'Nej tak').click();
+    await page.waitForTimeout(800);
+    const pressed = await answer(choice(page), 'Nej tak').getAttribute('aria-pressed');
+    say('a no that cannot be saved is shown as the answer', pressed === 'true');
+    say('and is recorded', server.records().join() === 'ja|1,nej|1', server.records());
+    await leftOverYes(page, say, keepsYes);
+    await shot(page, `${say.label}-ikke-gemt-${keepsYes ? 'ja-bliver' : 'ja-vaek'}`);
+    const before = JSON.stringify(server.counts());
+    await page.keyboard.press('Escape');
+    await comesTrue(page.waitForSelector('#privat', { state: 'hidden', timeout: 3000 }));
+    if (!phone) await page.keyboard.type('bmo');
+    await page.waitForTimeout(400);
+    await page.goto(`${base}/404.html`);
+    await page.waitForTimeout(1500);
+    const after = JSON.stringify(server.counts());
+    say('nothing more is counted after it', after === before, after);
+    say('no page errors after it', !troubles.length, troubles);
+    await context.close();
+  }
+};
+
+const theWarningInTheCard = async (browser, { say, device, phone }) => {
+  server.reset();
+  const { context, page } = await newPage(browser, {
+    ...device,
+    ...(phone ? { viewport: { width: 320, height: 568 } } : {}),
+  });
+  await page.goto(`${base}/indeks/`);
+  await page.locator('[data-samtykke]').click();
+  await waitCard(page);
+  await answer(card(page), 'Ja tak').click();
+  await page.waitForTimeout(800);
+  await page.evaluate(saveNothing, true);
+  await page.locator('[data-samtykke]').click();
+  await waitCard(page);
+  await answer(card(page), 'Nej tak').click();
+  await page.waitForTimeout(600);
+  const said = (await cardShows(page)) ? await card(page).innerText() : '';
+  say('the card stays and tells it', /browser kan ikke gemme dit nej/.test(said), said);
+  const lone = await lonelyLastWords(page, '.samtykke-status');
+  say('no word of it stands alone on a line', !lone.length, lone);
+  await shot(page, `${say.label}-ikke-gemt-kort`);
+  await card(page).locator('.samtykke-luk').click();
+  await page.waitForTimeout(600);
+  say('and closes on the cross', !(await cardShows(page)));
+  await context.close();
+};
+
 const theBrowsersSignal = async (browser, { say, device }) => {
   server.reset();
   const { context, page, sent } = await newPage(browser, { ...device, gpc: true });
@@ -508,7 +583,15 @@ const suite = async (engine, label, phone) => {
     : {};
   const run = { say, device, phone };
   server.reset();
-  const steps = [asking, aNo, aYes, theBrowsersSignal, onTheMap];
+  const steps = [
+    asking,
+    aNo,
+    aYes,
+    aNoThatCannotBeSaved,
+    theWarningInTheCard,
+    theBrowsersSignal,
+    onTheMap,
+  ];
   if (!phone) steps.push(theMapInTheStreet);
   steps.push(atNight);
   try {

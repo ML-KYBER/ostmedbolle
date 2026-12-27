@@ -3,6 +3,7 @@ import { forgetEvents, post, sendFirstView, sendView, setupStats, track } from '
 import {
   consented,
   consentRecord,
+  isOldYesLeft,
   markConsentShown,
   refusedByBrowser,
   saveConsent,
@@ -12,6 +13,9 @@ import {
 
 const RECORD = '/api/samtykke.php';
 const LOOK_AGAIN_MS = 500;
+
+const NOT_KEPT =
+  'Din browser kan ikke gemme dit nej, så det gælder kun på denne side. Slet data fra ostmedbolle.dk i browseren, så tæller vi dig ikke.';
 
 const settings = {
   page: null,
@@ -94,6 +98,7 @@ function describe() {
       line: 'Din browser beder om ikke at blive talt med, så vi tæller dig ikke med.',
     };
   const value = storedConsent();
+  if (isOldYesLeft()) return { valg: 'nej', blocked: false, line: NOT_KEPT };
   const line = value ? `Du sagde ${value.valg} den ${dateText.format(value.tid)}.` : '';
   return { valg: value?.valg, blocked: false, line };
 }
@@ -179,7 +184,7 @@ function agree(before) {
 
 function decline(before) {
   if (before?.valg === 'ja' && before.id) post(RECORD, consentRecord(before.id, 'nej'));
-  if (before?.valg !== 'nej') saveConsent('nej');
+  if (before?.valg !== 'nej' || isOldYesLeft()) saveConsent('nej');
   forgetEvents();
 }
 
@@ -187,7 +192,8 @@ function choose(valg, keyboard = false) {
   const before = storedConsent();
   if (valg === 'ja') agree(before);
   else decline(before);
-  hide(keyboard);
+  if (parts && isOldYesLeft()) refresh();
+  else hide(keyboard);
   refreshChoice();
 }
 

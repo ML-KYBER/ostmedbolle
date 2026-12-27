@@ -17,14 +17,26 @@ const isValid = value => {
   return age >= -DAY_MS && age < VALID_MS;
 };
 
-export function storedConsent() {
+let unsavedNo = null;
+
+const savedConsent = () => {
   const value = storage.read(KEY);
   return isValid(value) ? value : null;
+};
+
+export const storedConsent = () => unsavedNo ?? savedConsent();
+
+/** A no holds on this page even when it cannot be saved, and then an older yes is taken away. */
+export function saveConsent(answer, id) {
+  const value = { v: VERSION, valg: answer, tid: Date.now(), id };
+  storage.write(KEY, value);
+  const isSaved = storage.read(KEY)?.tid === value.tid;
+  unsavedNo = answer === 'nej' && !isSaved ? value : null;
+  if (unsavedNo) storage.remove(KEY);
 }
 
-export function saveConsent(answer, id) {
-  storage.write(KEY, { v: VERSION, valg: answer, tid: Date.now(), id });
-}
+/** True when the browser neither saves the no nor lets go of the yes before it. */
+export const isOldYesLeft = () => Boolean(unsavedNo) && savedConsent()?.valg === 'ja';
 
 export const consentRecord = (id, answer) => ({ id, valg: answer, v: VERSION });
 

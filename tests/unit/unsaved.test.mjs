@@ -58,4 +58,30 @@ pageStorage?.write('sted', 'c');
 saved.set('sted', '"d"');
 check('gives way when saving works again', pageStorage?.read('sted') === 'd');
 
+begin('the answer about statistics');
+const { consented, isOldYesLeft, saveConsent, storedConsent } =
+  await import('../../site/assets/js/privacy/consent-store.js');
+const yes = { v: 1, valg: 'ja', tid: Date.now() - 1000, id: 'x' };
+start({}, { 'bmo-samtykke': yes });
+check('an older yes counts', consented());
+saveConsent('nej');
+const stored = JSON.parse(saved.get('bmo-samtykke'));
+check('a no is saved as before', stored.valg === 'nej' && stored.v === 1 && !consented());
+start({ set: true }, { 'bmo-samtykke': yes });
+saveConsent('nej');
+check('a no that cannot be saved holds', !consented() && storedConsent()?.valg === 'nej');
+check('and takes the older yes away', !saved.has('bmo-samtykke') && !isOldYesLeft?.());
+start({ set: true, remove: true }, { 'bmo-samtykke': yes });
+saveConsent('nej');
+check('it holds when the yes cannot be taken away', !consented() && isOldYesLeft?.());
+start({ set: true, get: true, remove: true });
+saveConsent('nej');
+check('it holds when storage is blocked', !consented() && !isOldYesLeft?.());
+start();
+saveConsent('ja', 'y');
+check('a new yes is saved and counts', consented() && saved.get('bmo-samtykke').includes('"y"'));
+start({ set: true });
+saveConsent('ja', 'z');
+check('a yes that cannot be saved does not count', !consented());
+
 finish();
