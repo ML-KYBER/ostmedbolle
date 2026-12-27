@@ -321,10 +321,12 @@ const rateNow = async (page, slug) => {
   return page.textContent('.fakta');
 };
 
+// On a site of its own: one network may send thirty ratings an hour.
 const savingAgain = async () => {
   const check = part('saving works again');
+  const site = await siteAddress();
   const browser = await chromium.launch();
-  const visitor = await openUnsavedMap(browser, address, '#benji', { viewport: WIDE });
+  const visitor = await openUnsavedMap(browser, site, '#benji', { viewport: WIDE });
   const { page } = visitor;
   await page.waitForSelector('#sted.ind', { timeout: 20_000 });
   await rateNow(page, 'benji');
@@ -333,7 +335,7 @@ const savingAgain = async () => {
   check('the thanks have no warning', !kept.includes('kan ikke huske'), kept);
   for (const place of ['hart', 'benji']) {
     await page.goto('about:blank');
-    await page.goto(`${address}/kort/#${place}`);
+    await page.goto(`${site}/kort/#${place}`);
     await page.waitForSelector('#sted.ind', { timeout: 20_000 });
     const again = await rateNow(page, place);
     check(`after a reload ${place} still has one visitor`, again.includes('1 har bedømt'), again);
