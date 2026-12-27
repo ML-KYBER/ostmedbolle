@@ -88,7 +88,7 @@ const candidateLeaf = JSON.stringify({
   besog: [visit('2026-12-04', 4.2, 32.0)],
   bun: 5,
 });
-const chainSlug = 'reinh-van-hauen';
+const chainSlug = 'bake-my-day';
 const chainLeaf = candidateLeaf.replace(`"slug":"${candidateSlug}"`, `"slug":"${chainSlug}"`);
 const badBunLeaf = testLeaf.replace('"bun":3', '"bun":9');
 
@@ -559,9 +559,25 @@ const aReviewedCandidate = async (browser, label, device) => {
   say('the last winner is told as reviewed', winner.includes('BMO har anmeldt den.'), winner);
   await sheet.locator('.loeb button').first().click();
   say("its row in the race opens the place's card", await isOpened());
+  const back = sheet.locator('.tilbage');
+  const backText = (await back.count()) ? await back.textContent() : 'no button';
+  say('the card has a way back to the vote', backText === 'Folkets næste bolle', backText);
+  if (backText !== 'no button') {
+    await back.click();
+    say(
+      'and it leads there',
+      await sheet
+        .locator('.vinder')
+        .waitFor({ timeout: 5000 })
+        .then(
+          () => true,
+          () => false,
+        ),
+    );
+  }
   say(
     'another shop in the chain offers no vote, a chain without a review does',
-    (await voteButtons(`${chainSlug}-osterbro`)) === 0 &&
+    (await voteButtons(`${chainSlug}-amager`)) === 0 &&
       (await voteButtons('bagerdygtigt-valby')) === 1,
   );
   say('no errors', !visitor.troubles.length, visitor.troubles.slice(0, 4));

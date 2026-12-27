@@ -271,6 +271,7 @@ const BACK_TO = {
   smag: ['Smagsprofilen', fromKeyboard => actions.openTaste(fromKeyboard)],
   spoerg: ['Spørg bollen', fromKeyboard => actions.openAsk(fromKeyboard, state.askQuestion)],
   rute: ['Bolleruten', fromKeyboard => actions.openRoute(fromKeyboard)],
+  stem: ['Folkets næste bolle', fromKeyboard => actions.openVote(fromKeyboard)],
 };
 
 const backButton = (previousView, index) => {
