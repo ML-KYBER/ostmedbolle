@@ -189,6 +189,7 @@ const byPointer = async (label, visit, house) => {
   check(`${label}: nothing behind it is blurred`, state.blur === 'none', state.blur);
   check(`${label}: focus is in the card`, state.inside, state);
   check(`${label}: a press leaves no ring`, !state.ring, state);
+  await page.waitForTimeout(450);
   const shut = page.locator(`${CARDS[house]} .shut`).first();
   await (touch ? shut.tap() : shut.click());
   check(`${label}: it closes at once`, await closed(page, house));

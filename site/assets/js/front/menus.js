@@ -41,6 +41,53 @@ export const showPanel = panel => {
   else state.panelTimer = setTimeout(closeOthers, 580);
 };
 
+const SHIELD_MS = 400;
+const shields = new Map();
+
+/**
+ * Keeps the rest of a double press, or a held Enter, from doing anything in the card it opened.
+ * Returns what to call each time the card opens.
+ */
+export const createShield = card => {
+  let until = 0;
+  let early = false;
+  let ownKey = false;
+  const stop = event => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const fresh = () => performance.now() >= until;
+  card.addEventListener(
+    'pointerdown',
+    event => {
+      early = !fresh();
+      if (early) stop(event);
+    },
+    true,
+  );
+  card.addEventListener(
+    'click',
+    event => {
+      if (event.isTrusted && (!fresh() || (early && event.detail))) stop(event);
+    },
+    true,
+  );
+  card.addEventListener(
+    'keydown',
+    event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      if (!fresh() || (event.repeat && !ownKey)) return stop(event);
+      ownKey ||= !event.repeat;
+    },
+    true,
+  );
+  return () => {
+    until = performance.now() + SHIELD_MS;
+    early = false;
+    ownKey = false;
+  };
+};
+
 export const openPanel = panel => {
   if (panel.open) return;
   panel.classList.remove('closing', 'going');
@@ -48,6 +95,7 @@ export const openPanel = panel => {
   // Focusable for a press only: a keyboard goes to the first button, as a dialog does by itself.
   heading.removeAttribute('tabindex');
   panel.showModal();
+  shields.get(panel)?.();
   if (state.keyboardUsed) return;
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
@@ -85,6 +133,7 @@ export const closePanel = (panel, button, leaving) => {
 };
 
 export function setupMenus() {
+  for (const panel of [songPanel, gamePanel]) shields.set(panel, createShield(panel));
   wideLayout.addEventListener('change', () => {
     if (state.inlinePanel && !wideLayout.matches) showPanel(null);
   });

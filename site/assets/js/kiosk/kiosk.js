@@ -1,3 +1,4 @@
+import { createShield } from '../front/menus.js';
 import { cheeseBank } from '../cheese/bank.js';
 import { cheeses } from '../cheese/words.js';
 import { reducedMotion } from '../front/config.js';
@@ -72,6 +73,7 @@ export function setupKiosk() {
   let picked = HATS[0].id;
   let keyboardUse = false;
   let closeTimer = 0;
+  const shield = createShield(card);
 
   const render = () => {
     shelves.stockSea();
@@ -102,6 +104,7 @@ export function setupKiosk() {
     said.textContent = '';
     card.classList.remove('ud');
     card.hidden = false;
+    shield();
     opener.setAttribute('aria-expanded', 'true');
     query('#kiosk-h').focus({ preventScroll: true });
     track('kiosk');
