@@ -328,6 +328,7 @@ const welcome = async (browser, kind, size) => {
 
 /** Whether he stands at the barrier, and has not set off for the boats. */
 const atBarrier = async page => {
+  if (page.url().includes('/havet')) return false;
   await standStill(page);
   return page.evaluate(async street => {
     const [floor] = (await import(street)).streetEnds();
@@ -462,7 +463,9 @@ const closed = async (browser, kind, size) => {
   await wait(page, 1200);
   await page.keyboard.up('ArrowLeft');
   check(`${tag} the barrier says the harbour is closed`, /lukket/.test(line), line);
-  check(`${tag} the barrier holds`, (await atBarrier(page)) && !page.url().includes('/havet'));
+  const held = await atBarrier(page);
+  check(`${tag} the barrier holds`, held, page.url());
+  if (!held) return context.close();
   await page.keyboard.press('ArrowLeft');
   await wait(page, 2200);
   check(`${tag} it holds the second time too`, !page.url().includes('/havet'), page.url());
@@ -475,7 +478,9 @@ const goesBack = async (browser, kind, size, options) => {
   await page.keyboard.press('ArrowLeft');
   await atBarrier(page);
   await page.keyboard.press('ArrowLeft');
-  check(`${tag} he is at sea`, await sails(page), page.url());
+  const away = await sails(page);
+  check(`${tag} he is at sea`, away, page.url());
+  if (!away) return context.close();
   await wait(page, 1200);
   await page.goBack();
   await page.waitForSelector('.gade.spil .by-chip');
