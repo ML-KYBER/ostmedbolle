@@ -22,6 +22,38 @@ const focusStaysBehind = async ({ label, phone, browser, options }) => {
   await context.close();
 };
 
+/** Thumb on the arrow, another finger on the street. Only Chromium takes real fingers from a test. */
+const secondFinger = async ({ label, browser }) => {
+  const device = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+  const { context, page } = await open(browser, device, DAY);
+  await load(page);
+  await toStreet(page);
+  const at = () => page.evaluate(() => document.querySelector('.gade-strip').scrollLeft);
+  const box = await page.locator('.gade-pil.hoejre').boundingBox();
+  const thumb = { id: 1, x: box.x + 20, y: box.y + 20 };
+  const other = { id: 2, x: 200, y: 300 };
+  const client = await context.newCDPSession(page);
+  const touch = (type, ...touchPoints) =>
+    client.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await touch('touchStart', thumb);
+  await page.waitForTimeout(250);
+  await touch('touchStart', thumb, other);
+  for (let i = 1; i <= 8; i++) {
+    await touch('touchMove', thumb, { ...other, x: other.x - i * 6, y: other.y - i * 6 });
+    await page.waitForTimeout(16);
+  }
+  const before = await at();
+  await page.waitForTimeout(500);
+  const after = await at();
+  await touch('touchEnd');
+  check(`${label} arrow: a second finger leaves the held arrow alone`, after > before + 150, [
+    before,
+    after,
+  ]);
+  await context.close();
+};
+
 export const roundArrows = async view => {
   await focusStaysBehind(view);
+  if (!view.phone) await secondFinger(view);
 };

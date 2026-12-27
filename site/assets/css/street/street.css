@@ -189,6 +189,7 @@
   border-radius: 50%;
   box-shadow: 3px 3px 0 var(--blaek);
   cursor: pointer;
+  touch-action: none;
   -webkit-tap-highlight-color: transparent;
   transition:
     opacity 0.3s,
