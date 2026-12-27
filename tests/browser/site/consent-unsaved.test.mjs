@@ -11,6 +11,7 @@ const SHOTS = path.join(RESULTS, 'consent-unsaved');
 const CHROME =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
 const KEY = 'bmo-samtykke';
+const TRIAL = 'bmo-samtykke-proeve';
 const NO_NOT_SAVED = /kan ikke gemme dit nej\. Så længe den ikke kan gemme, tæller vi dig ikke med/;
 const YES_NOT_USED = /^Vi tæller dig ikke med, for din browser kan ikke gemme/;
 
@@ -30,6 +31,27 @@ const refuse = state => {
     };
   }
 };
+
+/** Notes in the tab every write and removal of a consent key, also while a page is left. */
+const noteWrites = () => {
+  const { getItem, setItem, removeItem } = Storage.prototype;
+  const note = (box, act, key) => {
+    if (box !== localStorage || !key.startsWith('bmo-samtykke')) return;
+    const soFar = getItem.call(sessionStorage, 'writes') ?? '';
+    setItem.call(sessionStorage, 'writes', `${soFar}${act} ${key},`);
+  };
+  Storage.prototype.setItem = function (key, value) {
+    note(this, 'set', key);
+    return setItem.call(this, key, value);
+  };
+  Storage.prototype.removeItem = function (key) {
+    note(this, 'remove', key);
+    return removeItem.call(this, key);
+  };
+};
+
+const writesIn = page =>
+  page.evaluate(() => (sessionStorage.getItem('writes') ?? '').split(',').filter(Boolean));
 
 const openWithOldYes = async (browser, device) => {
   server.reset();
@@ -167,12 +189,13 @@ const aBrowserThatWorks = async ({ browser, name, device }) => {
   if (!wanted(label)) return;
   const say = part(label);
   const { context, page } = await openWithOldYes(browser, device);
+  await context.addInitScript(noteWrites);
   const listener = await context.newPage();
   await listener.goto(`${base}/404.html`);
-  await listener.evaluate(key => {
+  await listener.evaluate(() => {
     window.heard = [];
-    addEventListener('storage', event => event.key === key && window.heard.push(event.newValue));
-  }, KEY);
+    addEventListener('storage', event => window.heard.push(event.key));
+  });
   const stored = tab =>
     tab.evaluate(
       key => [
@@ -186,7 +209,8 @@ const aBrowserThatWorks = async ({ browser, name, device }) => {
   const hear = async act => {
     await listener.evaluate(() => (window.heard = []));
     await act();
-    return listener.evaluate(() => window.heard.length);
+    const heard = await listener.evaluate(() => window.heard);
+    return heard.filter(key => key.startsWith(KEY)).join();
   };
   for (const [where, times] of [
     ['/indeks/', 2],
@@ -198,7 +222,8 @@ const aBrowserThatWorks = async ({ browser, name, device }) => {
       await page.waitForTimeout(3500);
     });
     say(`${where} leaves the answer as it was`, JSON.stringify(await stored(page)) === before);
-    say(`${where} is heard ${times} times in another tab`, heard === times, heard);
+    const trial = Array(times).fill(TRIAL).join();
+    say(`${where} is heard ${times} times in another tab`, heard === trial, heard);
   }
   const leaving = await hear(async () => {
     await page.keyboard.type('bmo');
@@ -206,8 +231,16 @@ const aBrowserThatWorks = async ({ browser, name, device }) => {
     await page.goto(`${base}/404.html`);
     await page.waitForTimeout(1500);
   });
-  say('leaving it after something was used is heard twice', leaving === 2, leaving);
+  say(
+    'leaving it after something was used is heard twice',
+    leaving === `${TRIAL},${TRIAL}`,
+    leaving,
+  );
   say('and what was used is counted', server.counts()['brug:disco'] === 1, counted());
+  const writes = await writesIn(page);
+  const touched = writes.filter(one => one.endsWith(` ${KEY}`));
+  say('no trial writes the answer itself', writes.length === 6 && !touched.length, writes);
+  say('and none is left behind', writes.at(-1) === `remove ${TRIAL}`, writes);
   const { 'side:indeks': index, 'side:forside': front } = server.counts();
   say('and the pages are counted', index === 1 && front === 1, counted());
   await context.close();
@@ -240,27 +273,43 @@ const aNoInAnotherTab = async ({ browser, name, device }) => {
   await context.close();
 };
 
-/** Two tabs write at the same moment: the older yes of one lands on top of the no of the other. */
-const twoTabsAtOnce = async ({ browser, name, device }) => {
-  const label = `${name} two tabs`;
+/** A tab can still see the older yes for a moment after the no in another, and tries to save then. */
+const seeTheOldYes = ([key, yes]) => {
+  const { getItem } = Storage.prototype;
+  Storage.prototype.getItem = function (name) {
+    return this === localStorage && name === key ? yes : getItem.call(this, name);
+  };
+};
+
+/** One tab tries to save, before or after the no in the other, which is closed right after it. */
+const twoTabsAtOnce = async ({ browser, name, device }, order) => {
+  const label = `${name} two tabs, trial ${order}`;
   if (!wanted(label)) return;
   const say = part(label);
   const { context, page } = await openWithOldYes(browser, device);
-  const other = await context.newPage();
-  await other.goto(`${base}/indeks/`);
-  const yes = await other.evaluate(key => localStorage.getItem(key), KEY);
+  await context.addInitScript(noteWrites);
+  const older = await context.newPage();
+  await older.goto(`${base}/`);
+  await older.waitForTimeout(3500);
+  const yes = await older.evaluate(key => localStorage.getItem(key), KEY);
+  await older.keyboard.type('bmo');
+  await older.waitForTimeout(600);
   await openPolicy(page);
-  await page.locator('#cookies-valg').getByRole('button', { name: 'Nej tak' }).click();
-  await other.evaluate(
-    ([key, text]) => {
-      localStorage.setItem(key, `${text} `);
-      localStorage.setItem(key, text);
-    },
-    [KEY, yes],
-  );
-  await page.waitForTimeout(800);
-  const kept = await other.evaluate(key => JSON.parse(localStorage.getItem(key)).valg, KEY);
+  await older.evaluate(seeTheOldYes, [KEY, yes]);
+  const triesSoFar = (await writesIn(older)).length;
+  const sayNo = async () => {
+    await page.locator('#cookies-valg').getByRole('button', { name: 'Nej tak' }).click();
+    await page.close();
+  };
+  const leave = () => older.goto(`${base}/404.html`);
+  for (const act of order === 'first' ? [leave, sayNo] : [sayNo, leave]) await act();
+  await older.waitForTimeout(800);
+  const tries = (await writesIn(older)).slice(triesSoFar);
+  say('the older tab tried to save', tries.length === 2, tries);
+  const kept = await older.evaluate(key => JSON.parse(localStorage.getItem(key))?.valg, KEY);
   say('the no is what is left', kept === 'nej', kept);
+  const trial = await older.evaluate(key => localStorage.getItem(key), TRIAL);
+  say('and nothing of the trial', trial === null, trial);
   await context.close();
 };
 
@@ -308,7 +357,7 @@ const STEPS = [
   noAnswerAtAll,
   aBrowserThatWorks,
   aNoInAnotherTab,
-  twoTabsAtOnce,
+  ...['first', 'last'].map(order => run => twoTabsAtOnce(run, order)),
   ...['tab', 'page'].map(state => run => theCard(run, state)),
 ];
 for (const [engine, name, cardDevice] of [
