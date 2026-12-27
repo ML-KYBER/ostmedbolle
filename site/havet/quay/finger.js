@@ -1,3 +1,5 @@
+import { leaveStop } from './input.js';
+
 const SLOP = 6;
 
 const speedOf = (samples, event) => {
@@ -8,7 +10,7 @@ const speedOf = (samples, event) => {
 };
 
 /** A drag moves the quay, also when it begins on a thing. A tap without a drag goes to `onTap`. */
-export const followFinger = (root, view, { walking, blocked, quiet, onTap }) => {
+export const followFinger = (root, view, { nav, walking, blocked, quiet, onTap }) => {
   let hand = null;
   let swallowUntil = 0;
 
@@ -48,6 +50,7 @@ export const followFinger = (root, view, { walking, blocked, quiet, onTap }) => 
         return;
       }
       hand.engaged = true;
+      leaveStop(nav);
       root.setPointerCapture?.(event.pointerId);
     }
     const { samples } = hand;

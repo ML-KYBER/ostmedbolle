@@ -381,28 +381,31 @@ const touchActionOf = (page, selector) =>
 const zoom = page => page.evaluate(() => visualViewport.scale);
 
 /** The events of a finger, for WebKit, which takes no real ones from a test. */
-const playFinger = page =>
-  page.locator('.kaj').evaluate(async quay => {
-    const capture = quay.setPointerCapture;
-    quay.setPointerCapture = () => {};
-    const send = (type, clientX) => {
-      const clientY = 300;
-      const pointer = { pointerId: 5, pointerType: 'touch', isPrimary: true, clientX, clientY };
-      const all = { bubbles: true, cancelable: true };
-      quay.dispatchEvent(new PointerEvent(`pointer${type}`, { ...all, ...pointer }));
-      if (type !== 'move') return true;
-      return !quay.dispatchEvent(new Event('touchmove', all));
-    };
-    send('down', 300);
-    const held = [];
-    for (let x = 290; x >= 100; x -= 10) {
-      held.push(send('move', x));
-      await new Promise(requestAnimationFrame);
-    }
-    send('up', 100);
-    quay.setPointerCapture = capture;
-    return held.every(Boolean) && scrollX === 0 && scrollY === 0;
-  });
+export const playFinger = (page, from = 300, to = 100) =>
+  page.locator('.kaj').evaluate(
+    async (quay, [from, to]) => {
+      const capture = quay.setPointerCapture;
+      quay.setPointerCapture = () => {};
+      const send = (type, clientX) => {
+        const clientY = 300;
+        const pointer = { pointerId: 5, pointerType: 'touch', isPrimary: true, clientX, clientY };
+        const all = { bubbles: true, cancelable: true };
+        quay.dispatchEvent(new PointerEvent(`pointer${type}`, { ...all, ...pointer }));
+        if (type !== 'move') return true;
+        return !quay.dispatchEvent(new Event('touchmove', all));
+      };
+      send('down', from);
+      const held = [];
+      for (let i = 1; i <= 20; i++) {
+        held.push(send('move', from + ((to - from) * i) / 20));
+        await new Promise(requestAnimationFrame);
+      }
+      send('up', to);
+      quay.setPointerCapture = capture;
+      return held.every(Boolean) && scrollX === 0 && scrollY === 0;
+    },
+    [from, to],
+  );
 
 /** Two fingers zoom and one finger walks, on the quay as in the street. */
 export const pinch = async (page, name) => {

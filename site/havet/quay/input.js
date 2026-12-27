@@ -76,7 +76,7 @@ export const followKeys = (nav, { walking, quiet, blocked, onUse, onKey }) => {
 const isNotch = event => event.deltaMode !== 0 || Math.abs(event.deltaY) >= 40;
 
 /** `awake` counts the milliseconds in which the page could hear a push. */
-export const followWheel = (root, view, { walking, blocked, awake }) => {
+export const followWheel = (root, view, { nav, walking, blocked, awake }) => {
   let steppedAt = 0;
   let pushedAt = 0;
   let heardAt = 0;
@@ -107,6 +107,7 @@ export const followWheel = (root, view, { walking, blocked, awake }) => {
       heardAt = performance.now();
       pushed = delta;
       if (rolling) return;
+      if (fresh) leaveStop(nav);
       if (!sideways && isNotch(event)) {
         if (now - steppedAt < NOTCH_REST) return;
         steppedAt = now;
