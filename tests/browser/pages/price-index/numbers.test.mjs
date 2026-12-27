@@ -40,13 +40,13 @@ const nothingJumps = async (page, tag, { engineName, height }) => {
           'main h1, main h2, main #spaend, main #tjek-dom, main #ing-forklar, main #ing',
         ),
       ].map(e => {
-        let top = 0;
-        for (let node = e; node; node = node.offsetParent) top += node.offsetTop;
+        let top = e.offsetTop;
+        // Only a card that slides in is an offset parent, and offsetTop starts inside its border.
+        for (let node = e.offsetParent; node; node = node.offsetParent)
+          top += node.offsetTop + node.clientTop;
         return top;
       }),
     );
-  // The font that stands in until the page's own arrives is 2 px lower.
-  await page.evaluate(() => document.fonts.ready);
   const before = await tops();
   await settled(page);
   const after = await tops();
