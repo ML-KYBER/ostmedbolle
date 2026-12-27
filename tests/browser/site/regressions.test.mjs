@@ -339,6 +339,21 @@ const sizes404 = async (browser, tag, options) => {
     info.nul >= info.four * 0.6,
     JSON.stringify(info),
   );
+  const pushed = await page.evaluate(async () => {
+    const bun = document.querySelector('.nul');
+    bun.style.animation = 'none';
+    bun.getBoundingClientRect();
+    bun.style.animation = '';
+    let furthest = 0;
+    const end = performance.now() + 800;
+    while (performance.now() < end) {
+      await new Promise(requestAnimationFrame);
+      scrollTo(500, 0);
+      furthest = Math.max(furthest, scrollX);
+    }
+    return furthest;
+  });
+  check(`${tag} 404: it stays put while the bun rolls in`, pushed === 0, pushed);
   await context.close();
 };
 
