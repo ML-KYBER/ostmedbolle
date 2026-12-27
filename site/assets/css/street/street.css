@@ -286,6 +286,11 @@ html.velkomst .gade-strip,
     height: 1.1rem;
   }
 }
+@media (min-width: 48rem) and (max-height: 43rem) {
+  .gade {
+    --w: clamp(168px, calc((100svh - var(--jord) - 5rem) * 0.4), 200px);
+  }
+}
 @media (max-height: 28rem) {
   .gade {
     --krone: 7.5rem;

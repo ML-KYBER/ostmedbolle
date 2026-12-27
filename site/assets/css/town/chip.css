@@ -336,6 +336,29 @@
     visibility: hidden;
   }
 }
+@media (min-width: 30rem) and (max-height: 43rem) {
+  .by-chip-vaerk {
+    top: calc(var(--kant-top) + var(--logo) / 2 - 1.1rem);
+    right: auto;
+    left: calc(50% + var(--logo) / 2 + 0.75rem - var(--logo-skub));
+  }
+  .by-fest {
+    left: 0;
+    max-width: calc(50vw - 1rem);
+    translate: 0 -4px;
+  }
+  .by-fest.vist {
+    translate: 0 0;
+  }
+  .by-kort {
+    top: calc(100% + 0.95rem);
+  }
+}
+@media (min-width: 30rem) and (max-height: 28rem) {
+  .by-kort {
+    max-height: calc(100svh - var(--kant-top) - 5.2rem - env(safe-area-inset-bottom));
+  }
+}
 @media (max-width: 24.37rem) {
   .by-chip,
   .by-chip:active {

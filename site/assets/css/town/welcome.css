@@ -41,6 +41,28 @@ html.velkomst {
     --velk-s: 1.39;
   }
 }
+@media (min-width: 48rem) and (max-height: 47.99rem) {
+  html.velkomst {
+    --velk-logo: 5.5rem;
+    --velk-s: 2.24;
+  }
+}
+@media (min-width: 30rem) and (max-height: 43rem) {
+  html.velkomst {
+    --velk-logo: 4rem;
+    --velk-s: 3.08;
+  }
+}
+@media (min-width: 30rem) and (max-height: 40.5rem) {
+  html.velkomst {
+    --velk-s: 2.66;
+  }
+}
+@media (min-width: 30rem) and (max-height: 28rem) {
+  html.velkomst {
+    --velk-s: 2;
+  }
+}
 #velkomst {
   display: none;
   position: fixed;
@@ -271,7 +293,7 @@ html.velkomst.velk-hoej main > .logo {
   opacity: 0;
 }
 html.velkomst:not(.velk-port) main > .logo {
-  translate: 0
+  translate: var(--logo-skub, 0rem)
     calc(
       var(--velk-pad, 1rem) + var(--velk-gap, 1rem) + var(--merke) / 2 - var(--kant-top, 0.75rem) -
         var(--velk-logo) / 2

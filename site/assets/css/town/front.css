@@ -13,6 +13,7 @@ html:not(.privat-ind) {
 }
 main {
   --logo: 8.5rem;
+  --logo-skub: 0rem;
   position: fixed;
   inset: 0;
   z-index: 1;
@@ -28,7 +29,7 @@ main::before {
 main > .logo {
   position: absolute;
   top: var(--kant-top);
-  left: 50%;
+  left: calc(50% - var(--logo-skub));
   z-index: 7;
   margin-left: calc(var(--logo) / -2);
 }
@@ -95,9 +96,26 @@ footer {
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
 }
+@media (min-width: 48rem) and (max-height: 47.99rem) {
+  main {
+    --logo: 5.5rem;
+  }
+  main .logo .fan {
+    font-size: 0.8rem;
+  }
+}
 @media (max-height: 28rem) {
   main {
     --logo: 4rem;
+  }
+  main .logo .fan {
+    font-size: 0.7rem;
+  }
+}
+@media (min-width: 30rem) and (max-height: 43rem) {
+  main {
+    --logo: 4rem;
+    --logo-skub: 4.5rem;
   }
   main .logo .fan {
     font-size: 0.7rem;

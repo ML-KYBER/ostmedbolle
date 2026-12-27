@@ -558,6 +558,70 @@ const mapOnASlowLine = async browser => {
   line.close();
 };
 
+const crown = async (browser, tag, options) => {
+  const { context, page } = await fresh(browser, options);
+  await page.waitForSelector('.by-chip');
+  const at = await page.evaluate(() => {
+    const { offsetTop, offsetHeight, offsetLeft, offsetWidth } =
+      document.querySelector('main > .logo');
+    const chip = document.querySelector('.by-chip').getBoundingClientRect();
+    const roofs = [...document.querySelectorAll('.univers-kort > li > .hus .facade use')].map(
+      use => {
+        const drawn = use.getBBox();
+        const screen = use.getScreenCTM();
+        return screen.d * drawn.y + screen.f;
+      },
+    );
+    const texts = [...document.querySelectorAll('.gade .hus span')];
+    return {
+      logo: [offsetTop, offsetTop + offsetHeight].map(Math.round),
+      middle: Math.round(offsetLeft + offsetWidth / 2 - innerWidth / 2),
+      chip: [chip.top, chip.bottom].map(Math.round),
+      roofs: roofs.length,
+      roof: Math.round(Math.min(...roofs)),
+      cut: texts.filter(text => text.scrollHeight > text.clientHeight + 1).length,
+    };
+  });
+  await context.close();
+  return { tag, at, low: Math.max(at.logo[1], at.chip[1]) };
+};
+
+const crownClear = async (browser, engine) => {
+  for (const [width, height] of [
+    [1313, 616],
+    [1024, 600],
+    [1366, 650],
+  ]) {
+    const { tag, at, low } = await crown(browser, `${engine} ${width}x${height}`, {
+      viewport: { width, height },
+    });
+    check(
+      `${tag}: the logo and the chip clear every roof`,
+      at.roofs >= 11 && low <= at.roof,
+      JSON.stringify(at),
+    );
+    check(`${tag}: the texts fit in the windows of the houses`, at.cut === 0, at.cut);
+  }
+  const { tag, at, low } = await crown(browser, `${engine} 1280x720`, {
+    viewport: { width: 1280, height: 720 },
+  });
+  check(
+    `${tag}: only the top of Bolletårnet reaches up to the chip`,
+    at.roofs >= 11 && low - at.roof <= 45,
+    JSON.stringify(at),
+  );
+};
+
+const crownStays = async (browser, tag, options, logo, chip) => {
+  const { at } = await crown(browser, tag, options);
+  const near = (a, b) => a.every((value, i) => Math.abs(value - b[i]) <= 1);
+  check(
+    `${tag}: the logo and the chip hang in the middle, where they always have`,
+    near(at.logo, logo) && near(at.chip, chip) && Math.abs(at.middle) <= 1,
+    JSON.stringify(at),
+  );
+};
+
 const phone = { ...devices['iPhone 13'] };
 const desktop = { viewport: { width: 1440, height: 900 } };
 const inChrome = async () => {
@@ -572,6 +636,8 @@ const inChrome = async () => {
   await holdsStill(chrome, 'chromium');
   await bagShift(chrome, 'chromium');
   await mapOnASlowLine(chrome);
+  await crownClear(chrome, 'chromium');
+  await crownStays(chrome, 'chromium 1440x900', desktop, [13, 158], [174, 213]);
   await chrome.close();
 };
 
@@ -586,6 +652,8 @@ const inSafari = async () => {
   await thanks(safari, phone, 'webkit iphone', true);
   await scrollFade(safari, phone, 'webkit iphone', true);
   await touchTargets(safari);
+  const upright = { ...phone, viewport: { width: 390, height: 844 } };
+  await crownStays(safari, 'webkit 390x844', upright, [10, 108], [122, 166]);
   await sizes404(safari, 'webkit iphone', phone);
   await holdsStill(safari, 'webkit');
   await bagShift(safari, 'webkit');
