@@ -80,15 +80,15 @@ const followWheel = ({ section, calm, blocked, walk, way }) => {
   addEventListener('pageshow', pushes.letRoll);
 };
 
+const leaveStop = strip => {
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement && focused !== strip && strip.contains(focused))
+    focused.blur();
+};
+
 const followKeys = ({ strip, calm, blocked, walk, way, stepIn }) => {
   let held = 0;
   let pressedAt = 0;
-
-  const leaveStop = () => {
-    const focused = document.activeElement;
-    if (focused instanceof HTMLElement && focused !== strip && strip.contains(focused))
-      focused.blur();
-  };
   const letKey = tap => {
     const direction = held;
     held = 0;
@@ -97,7 +97,7 @@ const followKeys = ({ strip, calm, blocked, walk, way, stepIn }) => {
   };
   const pressDirection = (event, direction) => {
     event.preventDefault();
-    leaveStop();
+    leaveStop(strip);
     if (event.repeat) return;
     if (calm) {
       walk.stepHouse(direction);
@@ -118,7 +118,7 @@ const followKeys = ({ strip, calm, blocked, walk, way, stepIn }) => {
       pressDirection(event, DIRECTIONS[key]);
     } else if (key === 'Home' || key === 'End') {
       event.preventDefault();
-      leaveStop();
+      leaveStop(strip);
       walk.goTo(key === 'Home' ? 0 : way.last);
     } else if (key === 'ArrowDown' || (key === 'Enter' && !inside(event, 'a, button, summary'))) {
       event.preventDefault();
@@ -131,7 +131,7 @@ const followKeys = ({ strip, calm, blocked, walk, way, stepIn }) => {
   addEventListener('blur', () => held && letKey(false));
 };
 
-const followArrow = (button, direction, { calm, blocked, walk }) => {
+const followArrow = (button, direction, { strip, calm, blocked, walk }) => {
   let pointer = null;
   let downAt = 0;
   const up = event => {
@@ -150,8 +150,11 @@ const followArrow = (button, direction, { calm, blocked, walk }) => {
   button.addEventListener('pointerup', up);
   button.addEventListener('pointercancel', up);
   button.addEventListener('lostpointercapture', up);
-  // As in Safari a click leaves the focus alone, so Enter still goes in where he stands.
-  button.addEventListener('mousedown', event => event.preventDefault());
+  // A click leaves no focus behind, on the arrow or on a house, so Enter goes in where he stands.
+  button.addEventListener('mousedown', event => {
+    event.preventDefault();
+    leaveStop(strip);
+  });
   button.addEventListener('contextmenu', event => event.preventDefault());
   button.addEventListener('click', event => {
     if ((calm || event.detail === 0) && !blocked()) walk.stepHouse(direction);

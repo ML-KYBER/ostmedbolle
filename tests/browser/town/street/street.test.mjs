@@ -1,4 +1,5 @@
 import { chromium, webkit, devices } from '../../../support/browsers.mjs';
+import { roundArrows } from './arrows.mjs';
 import { ground } from './ground.mjs';
 import {
   check,
@@ -671,6 +672,7 @@ for (const [label, engine, options] of [
   if (phone) await tinyScreen(view);
   else await lowLaptop(view);
   await ground(view);
+  await roundArrows(view);
   await browser.close();
 }
 finish();
