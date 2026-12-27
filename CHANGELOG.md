@@ -6,12 +6,22 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 
 - The code is in one repository with its documentation: smaller modules, rules apart from pictures everywhere, linters, and one way to test. The site looks and behaves as before.
 - Most pages stand sooner on a slow phone line: one stylesheet each, and the scripts a page starts with are named in its head.
+- A rating on Bollekortet can be deleted straight from its form, and also when the place has closed. Keyboard focus then goes to the name of the place.
+- A high score name is no longer lost when the first save fails or its answer never arrives, and a slow answer from one game no longer lands on the card of the next.
 - The castle gate opens the map on a slow line too. In Chrome the dive could stop before the map's page had begun, and the map stayed away.
+- In Folkets næste bolle a candidate that is on the map by now opens its place card, with a way back to the vote. As last winner it says that BMO has reviewed it.
+- Bolleruten with "Kun åbne steder" no longer suggests a place whose opening hours are not known.
 - Two quick taps on a cheese no longer stop Bollesimulatoren, and a screen reader says how many lives are left in the games.
+- A place that is open one day a week says when it opens next, also after it has closed that day.
+- Bolleindekset no longer stops at a year with a single visit, and claims no rise or fall when its basis year has fewer than 10. A year that Statistics Denmark has no figure for says "intet tal", not 0,0.
+- Bollebørsen no longer mixes two visits from the same day, and a score of zero says "ingen" for the price per point.
 - The old address of the Christmas calendar leads to Bolletårnet, which took its place.
+- BMO Studio: a publish that fails leaves the public map, the ratings and the vote as they were.
+- BMO Studio: a map without a single place cannot be published, and Studio says why.
 - BMO Studio: on a screen about as wide as a tablet the preview no longer covers the button that publishes.
 - BMO Studio: drafts, and a device that waits for access, show on the home screen as soon as it is unlocked. A review that is reloaded halfway asks for Face ID and goes on, where it showed an empty form before.
 - BMO Studio: a score that ends in 5 is rounded up, as on the site. The map comes back after a request that failed, and the keys N and / leave the page alone behind an open sheet.
+- BMO Studio: the latest date a visit can have is tomorrow, also on the nights when the clock changes.
 
 ## 25 December 2026
 
