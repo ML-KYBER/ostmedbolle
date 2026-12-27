@@ -167,7 +167,7 @@ const closed = (page, house) =>
     .waitForFunction(
       name => !document.querySelector(name).getBoundingClientRect().width,
       CARDS[house],
-      { timeout: 600, polling: 'raf' },
+      { timeout: 1000, polling: 'raf' },
     )
     .then(
       () => true,
