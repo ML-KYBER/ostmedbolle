@@ -3,19 +3,23 @@ import { forgetEvents, post, sendFirstView, sendView, setupStats, track } from '
 import {
   consented,
   consentRecord,
-  isOldYesLeft,
   markConsentShown,
   refusedByBrowser,
   saveConsent,
   shownThisSession,
   storedConsent,
+  whereNoHolds,
 } from './consent-store.js';
 
 const RECORD = '/api/samtykke.php';
 const LOOK_AGAIN_MS = 500;
 
-const NOT_KEPT =
-  'Din browser kan ikke gemme dit nej, så det gælder kun på denne side. Slet data fra ostmedbolle.dk i browseren, så tæller vi dig ikke.';
+const HOW_IT_STOPS =
+  'Vil du stoppe det, så slet data fra ostmedbolle.dk i browserens indstillinger. Dine navne og rekorder her forsvinder\u00a0også.';
+const NOT_KEPT = {
+  tab: `Din browser kan ikke gemme dit nej, så det gælder kun i denne fane. I andre faner og ved dit næste besøg tæller vi dig stadig med. ${HOW_IT_STOPS}`,
+  page: `Din browser kan ikke gemme dit nej, så det gælder kun på den side, du er på nu. Åbner du noget andet på ostmedbolle.dk, tæller vi dig stadig med, også i andre faner og ved dit næste besøg. ${HOW_IT_STOPS}`,
+};
 
 const settings = {
   page: null,
@@ -98,7 +102,8 @@ function describe() {
       line: 'Din browser beder om ikke at blive talt med, så vi tæller dig ikke med.',
     };
   const value = storedConsent();
-  if (isOldYesLeft()) return { valg: 'nej', blocked: false, line: NOT_KEPT };
+  const where = whereNoHolds();
+  if (where) return { valg: 'nej', blocked: false, line: NOT_KEPT[where] };
   const line = value ? `Du sagde ${value.valg} den ${dateText.format(value.tid)}.` : '';
   return { valg: value?.valg, blocked: false, line };
 }
@@ -184,7 +189,7 @@ function agree(before) {
 
 function decline(before) {
   if (before?.valg === 'ja' && before.id) post(RECORD, consentRecord(before.id, 'nej'));
-  if (before?.valg !== 'nej' || isOldYesLeft()) saveConsent('nej');
+  if (before?.valg !== 'nej' || whereNoHolds()) saveConsent('nej');
   forgetEvents();
 }
 
@@ -192,8 +197,10 @@ function choose(valg, keyboard = false) {
   const before = storedConsent();
   if (valg === 'ja') agree(before);
   else decline(before);
-  if (parts && isOldYesLeft()) refresh();
-  else hide(keyboard);
+  if (parts && whereNoHolds()) {
+    asking = false;
+    refresh();
+  } else hide(keyboard);
   refreshChoice();
 }
 

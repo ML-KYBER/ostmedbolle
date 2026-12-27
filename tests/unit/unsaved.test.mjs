@@ -2,31 +2,39 @@ import { createSuite } from '../support/suite.mjs';
 
 const { check, begin, finish } = createSuite();
 
-const saved = new Map();
-const refusing = { set: false, remove: false, get: false };
-const refuse = what => {
-  if (refusing[what]) throw new DOMException('no', 'QuotaExceededError');
+const boxOf = () => {
+  const saved = new Map();
+  const refusing = {};
+  const refuse = what => {
+    if (refusing[what]) throw new DOMException('no', 'QuotaExceededError');
+  };
+  const storage = {
+    getItem: key => {
+      refuse('get');
+      return saved.get(key) ?? null;
+    },
+    setItem: (key, value) => {
+      refuse('set');
+      saved.set(key, String(value));
+    },
+    removeItem: key => {
+      refuse('remove');
+      saved.delete(key);
+    },
+  };
+  const start = (refusals = {}, store = {}) => {
+    Object.assign(refusing, { set: false, remove: false, get: false }, refusals);
+    saved.clear();
+    for (const [key, value] of Object.entries(store)) saved.set(key, JSON.stringify(value));
+  };
+  return { saved, storage, start };
 };
-globalThis.window = globalThis;
-globalThis.localStorage = {
-  getItem: key => {
-    refuse('get');
-    return saved.get(key) ?? null;
-  },
-  setItem: (key, value) => {
-    refuse('set');
-    saved.set(key, String(value));
-  },
-  removeItem: key => {
-    refuse('remove');
-    saved.delete(key);
-  },
-};
-const start = (refusals = {}, store = {}) => {
-  Object.assign(refusing, { set: false, remove: false, get: false }, refusals);
-  saved.clear();
-  for (const [key, value] of Object.entries(store)) saved.set(key, JSON.stringify(value));
-};
+
+const { saved, storage: localStorage, start } = boxOf();
+const tab = boxOf();
+Object.assign(globalThis, { window: globalThis });
+for (const [name, value] of Object.entries({ localStorage, sessionStorage: tab.storage }))
+  Object.defineProperty(globalThis, name, { value, configurable: true });
 
 const { browserId, ownMarks } = await import('../../site/kort/js/community/browser-id.js');
 const ID = /^[0-9a-f]{64}$/;
@@ -65,29 +73,59 @@ ownMarks.write(RATINGS, { juno: 1 });
 check('says so when only the list cannot be saved', !ownMarks.isKept(RATINGS));
 
 begin('the answer about statistics');
-const { consented, isOldYesLeft, saveConsent, storedConsent } =
+const { consented, saveConsent, storedConsent, whereNoHolds } =
   await import('../../site/assets/js/privacy/consent-store.js');
+const CONSENT = 'bmo-samtykke';
 const yes = { v: 1, valg: 'ja', tid: Date.now() - 1000, id: 'x' };
-start({}, { 'bmo-samtykke': yes });
+const OLD_YES = { [CONSENT]: yes };
+const isNo = () => !consented() && storedConsent()?.valg === 'nej';
+const NOTHING_WORKS = { set: true, get: true, remove: true };
+
+start({}, OLD_YES);
+tab.start();
 check('an older yes counts', consented());
 saveConsent('nej');
-const stored = JSON.parse(saved.get('bmo-samtykke'));
-check('a no is saved as before', stored.valg === 'nej' && stored.v === 1 && !consented());
-start({ set: true }, { 'bmo-samtykke': yes });
+const kept = JSON.parse(saved.get(CONSENT));
+check('a no is saved as before', kept.valg === 'nej' && kept.v === 1 && isNo());
+check('and the tab holds nothing', !tab.saved.size && whereNoHolds?.() === null);
+
+start({ set: true }, OLD_YES);
 saveConsent('nej');
-check('a no that cannot be saved holds', !consented() && storedConsent()?.valg === 'nej');
-check('and takes the older yes away', !saved.has('bmo-samtykke') && !isOldYesLeft?.());
-start({ set: true, remove: true }, { 'bmo-samtykke': yes });
+check('a no that cannot be saved holds', isNo());
+check('and takes the older yes away', !saved.has(CONSENT) && whereNoHolds?.() === null);
+
+start({ set: true, remove: true }, OLD_YES);
+tab.start();
 saveConsent('nej');
-check('it holds when the yes cannot be taken away', !consented() && isOldYesLeft?.());
-start({ set: true, get: true, remove: true });
+check('it holds in the tab when the yes cannot go', isNo() && whereNoHolds?.() === 'tab');
+const { v, valg, tid } = JSON.parse(tab.saved.get(CONSENT) ?? '{}');
+check('in the format of the browser', v === 1 && valg === 'nej' && Number.isFinite(tid));
+start({}, OLD_YES);
 saveConsent('nej');
-check('it holds when storage is blocked', !consented() && !isOldYesLeft?.());
+check('a later no is saved and leaves the tab', isNo() && !tab.saved.size && saved.has(CONSENT));
+
+start({}, OLD_YES);
+tab.start({}, { [CONSENT]: { v: 1, valg: 'nej', tid: Date.now() - 366 * 86400000 } });
+check('a no in the tab is forgotten after a year too', consented());
+tab.start({}, { [CONSENT]: yes });
 start();
+check('a yes in the tab is no answer', storedConsent() === null);
+
+start({ set: true, remove: true }, OLD_YES);
+tab.start(NOTHING_WORKS);
+saveConsent('nej');
+check('it holds on the page when the tab refuses too', isNo() && whereNoHolds?.() === 'page');
+start(NOTHING_WORKS);
+saveConsent('nej');
+check('it holds when everything is blocked', isNo() && whereNoHolds?.() === null);
+
+start();
+tab.start({}, { [CONSENT]: { v: 1, valg: 'nej', tid: Date.now() } });
 saveConsent('ja', 'y');
-check('a new yes is saved and counts', consented() && saved.get('bmo-samtykke').includes('"y"'));
+check('a new yes is saved and counts', consented() && saved.get(CONSENT).includes('"y"'));
+check('and the no is out of the tab', !tab.saved.size);
 start({ set: true });
 saveConsent('ja', 'z');
-check('a yes that cannot be saved does not count', !consented());
+check('a yes that cannot be saved does not count', !consented() && !tab.saved.size);
 
 finish();

@@ -24,19 +24,35 @@ const savedConsent = () => {
   return isValid(value) ? value : null;
 };
 
-export const storedConsent = () => unsavedNo ?? savedConsent();
+const noInTab = () => {
+  const value = tabStorage.read(KEY);
+  return isValid(value) && value.valg === 'nej' ? value : null;
+};
 
-/** A no holds on this page even when it cannot be saved, and then an older yes is taken away. */
+export const storedConsent = () => unsavedNo ?? noInTab() ?? savedConsent();
+
+/** A no that cannot be saved takes an older yes away, and holds in this tab or at least on this page. */
 export function saveConsent(answer, id) {
   const value = { v: VERSION, valg: answer, tid: Date.now(), id };
+  const isIn = box => {
+    const found = box.read(KEY);
+    return found?.valg === answer && found.tid === value.tid;
+  };
+  unsavedNo = null;
+  tabStorage.remove(KEY);
   storage.write(KEY, value);
-  const isSaved = storage.read(KEY)?.tid === value.tid;
-  unsavedNo = answer === 'nej' && !isSaved ? value : null;
-  if (unsavedNo) storage.remove(KEY);
+  if (answer === 'ja' || isIn(storage)) return;
+  storage.remove(KEY);
+  tabStorage.write(KEY, value);
+  if (!isIn(tabStorage)) unsavedNo = value;
 }
 
-/** True when the browser neither saves the no nor lets go of the yes before it. */
-export const isOldYesLeft = () => Boolean(unsavedNo) && savedConsent()?.valg === 'ja';
+/** Where a no holds when the browser neither saves it nor lets go of the yes before it. */
+export const whereNoHolds = () => {
+  if (savedConsent()?.valg !== 'ja') return null;
+  if (unsavedNo) return 'page';
+  return noInTab() ? 'tab' : null;
+};
 
 export const consentRecord = (id, answer) => ({ id, valg: answer, v: VERSION });
 
