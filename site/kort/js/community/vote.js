@@ -1,6 +1,6 @@
 import { shareOrCopy } from '../../../assets/js/core/share.js';
 import { make } from '../../../assets/js/core/elements.js';
-import { storage } from '../../../assets/js/core/storage.js';
+import { pageStorage } from '../../../assets/js/core/storage.js';
 import {
   FALLBACK_ERROR,
   pendingChallenges,
@@ -33,7 +33,7 @@ import {
 } from '../core/panel.js';
 import { PLACE_SLUGS, showPlace } from '../places/places.js';
 import { actions, state } from '../core/state.js';
-import { browserId } from './browser-id.js';
+import { browserId, isIdKept } from './browser-id.js';
 import {
   KIND_LABELS,
   VOTE_API,
@@ -59,6 +59,9 @@ const ERROR_MESSAGES = {
 
 const ONE_VOTE_RULE =
   'Én stemme pr. browser om måneden, og du kan flytte den, indtil afstemningen slutter.';
+
+const NOT_KEPT =
+  'Din browser kan ikke huske din stemme. Du kan flytte eller fortryde den, så længe kortet er åbent.';
 
 const isVoteFor = slug => answer => Array.isArray(answer.stemmer) && answer.din === slug;
 
@@ -89,7 +92,7 @@ const castVote = async (candidate, button, status) => {
       isVoteFor(candidate.slug),
     );
     setVoteData(result);
-    storage.write('bmo-stem', { runde: result.runde, sted: result.din });
+    pageStorage.write('bmo-stem', { runde: result.runde, sted: result.din });
     if (state.view === 'kandidat' && vote.activeSlug === candidate.slug) {
       renderCandidate(candidate, false, `Tak! Din stemme på ${candidate.name} er talt med.`);
       if (voteElements.count) launchConfetti(voteElements.count);
@@ -172,6 +175,7 @@ const ruleText = (candidate, mySlug) => {
   const { aaben, runde } = vote.data;
   if (!aaben)
     return `Afstemningen for ${monthName(runde)} er slut. Næste starter 1. ${nextMonthName(runde)}.`;
+  if (mySlug && !isIdKept()) return NOT_KEPT;
   const myCandidate = mySlug && mySlug !== candidate.slug && vote.candidatesBySlug.get(mySlug);
   return myCandidate ? `Du har stemt på ${myCandidate.name}. ${ONE_VOTE_RULE}` : ONE_VOTE_RULE;
 };
@@ -208,7 +212,7 @@ export const withdrawVote = async (button, status) => {
   try {
     const withdrawal = { action: 'fortryd', enhed: browserId() };
     setVoteData(await postJson(withdrawal, VOTE_API, isVoteFor(null)));
-    storage.write('bmo-stem', null);
+    pageStorage.write('bmo-stem', null);
     if (state.view === 'kandidat' && vote.candidatesBySlug.get(vote.activeSlug))
       renderCandidate(
         vote.candidatesBySlug.get(vote.activeSlug),

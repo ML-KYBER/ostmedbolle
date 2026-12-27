@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
+import { openUnsavedMap } from '../../support/map/unsaved.mjs';
 import { faultsOf, openMap } from '../../support/map/visit.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
@@ -259,6 +260,51 @@ const otherPages = async (page, check) => {
   );
 };
 
+const withoutStorage = async () => {
+  const check = part('nothing is saved');
+  const browser = await webkit.launch();
+  const phone = devices['iPhone 13'];
+  const visitor = await openUnsavedMap(browser, address, '#lille-bakery', phone);
+  const { page } = visitor;
+  await page.waitForSelector('#sted.ind', { timeout: 20_000 });
+  await page.waitForTimeout(900);
+  const before = await folkLine(page);
+  await openForm(page);
+  await rate(page, [
+    ['bolle', 5],
+    ['ost', 4],
+    ['smor', 3],
+  ]);
+  await page.waitForTimeout(4600);
+  await send(page);
+  const facts = await page.textContent('.fakta');
+  check('the thanks say so', facts.includes('Din browser kan ikke huske din bedømmelse'), facts);
+  await page.screenshot({ path: path.join(SHOTS, 'thanks-unsaved.png') });
+  await page.click('text=Tilbage til stedet');
+  await page.waitForTimeout(700);
+  const own = await folkLine(page);
+  check('the card knows the own score', own.includes('Din: 4,2'), own);
+  await openForm(page);
+  await rate(page, [
+    ['bolle', 6],
+    ['ost', 4],
+    ['smor', 3],
+  ]);
+  await page.waitForTimeout(4600);
+  await send(page);
+  const again = await page.textContent('.fakta');
+  check('a second rating replaces the first', again.includes('1 har bedømt'), again);
+  await page.click('text=Slet min bedømmelse');
+  await page.click('text=Tryk igen for at slette');
+  await page.locator('#sted .bedom-knap:visible').first().waitFor({ timeout: 8000 });
+  await page.waitForTimeout(700);
+  const gone = await folkLine(page);
+  check('the rating is really deleted', gone === before, [before, gone]);
+  const faults = await faultsOf(visitor);
+  check('no console errors', !faults.length, faults);
+  await browser.close();
+};
+
 for (const [label, engine, device] of [
   ['chromium desktop', chromium, { viewport: { width: 1440, height: 900 } }],
   ['webkit iPhone', webkit, devices['iPhone 13']],
@@ -285,4 +331,5 @@ const small = { ...devices['iPhone 13'], viewport: { width: 320, height: 568 } }
 const browser = await webkit.launch();
 await comeBack(browser, small, part('webkit 320 again'), 'webkit-320');
 await browser.close();
+await withoutStorage();
 finish();

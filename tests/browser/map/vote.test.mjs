@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
+import { openUnsavedMap } from '../../support/map/unsaved.mjs';
 import { faultsOf, openMap } from '../../support/map/visit.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
@@ -159,6 +160,34 @@ const deepLinks = async ({ page, sheet, check }) => {
   check('place links still work', (await textOf(page.locator('#sted h2').first())) === 'Rondo');
 };
 
+const withoutStorage = async () => {
+  const check = part('nothing is saved');
+  const browser = await webkit.launch();
+  const visitor = await openUnsavedMap(browser, address, '#stem', devices['iPhone 13']);
+  const { page } = visitor;
+  const sheet = page.locator('#sted .indhold');
+  await page.waitForSelector('#sted .stem-soeg input', { timeout: 20_000 });
+  await openFirstHit(page, sheet, 'bager');
+  await vote(page, sheet);
+  const rule = await textOf(sheet.locator('.fint'));
+  check('the card says so', rule.startsWith('Din browser kan ikke huske din stemme.'), rule);
+  await page.screenshot({ path: path.join(SHOTS, 'unsaved.png') });
+  await backToRace(page, sheet);
+  const moved = await openFirstHit(page, sheet, 'kaffe');
+  await vote(page, sheet);
+  await backToRace(page, sheet);
+  const race = await sheet.locator('.loeb li b').allTextContents();
+  check('a second vote moves the first', race.join() === moved, race);
+  const withdraw = sheet.locator('.din-stemme .ryd');
+  await withdraw.click();
+  await withdraw.click();
+  await page.waitForSelector('#sted .stem-tom:not([hidden])', { timeout: 8000 });
+  check('the vote is really withdrawn', (await sheet.locator('.loeb li').count()) === 0);
+  const faults = await faultsOf(visitor);
+  check('no console errors', !faults.length, faults);
+  await browser.close();
+};
+
 for (const [label, engine, device] of [
   ['chromium desktop', chromium, { viewport: { width: 1440, height: 900 } }],
   ['webkit iPhone', webkit, devices['iPhone 13']],
@@ -183,4 +212,5 @@ for (const [label, engine, device] of [
   run.check('no console errors', !faults.length, faults);
   await browser.close();
 }
+await withoutStorage();
 finish();

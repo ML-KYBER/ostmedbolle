@@ -1,4 +1,4 @@
-import { storage } from '../../../assets/js/core/storage.js';
+import { pageStorage } from '../../../assets/js/core/storage.js';
 import { map } from '../map/map.js';
 import { EMPTY_COLLECTION } from '../map/style.js';
 import { state } from '../core/state.js';
@@ -75,7 +75,7 @@ export const fetchVoteData = async fresh => {
 };
 
 export const myVote = () => {
-  const stored = storage.read('bmo-stem');
+  const stored = pageStorage.read('bmo-stem');
   return stored && vote.data && stored.runde === vote.data.runde ? stored.sted : null;
 };
 

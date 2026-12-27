@@ -1,5 +1,5 @@
 import { make } from '../../../assets/js/core/elements.js';
-import { storage } from '../../../assets/js/core/storage.js';
+import { pageStorage } from '../../../assets/js/core/storage.js';
 import { oneDecimal } from '../../../assets/js/core/text.js';
 import {
   FALLBACK_ERROR,
@@ -13,7 +13,7 @@ import { createButton, createPrivacyNote, fullSetScoreParts } from '../core/part
 import { createBackButton, replaceSheetContent, sheetContent } from '../core/panel.js';
 import { activePlace, showPlace } from '../places/places.js';
 import { actions, state } from '../core/state.js';
-import { browserId } from './browser-id.js';
+import { browserId, isIdKept } from './browser-id.js';
 import {
   RATING_API,
   communityScores,
@@ -41,12 +41,15 @@ const ERROR_MESSAGES = {
 const PRIVACY_TEXT =
   'Anonymt: intet navn, intet login og ingen cookies. Vi tjekker ikke, om du har købt bollen. Hver browser tæller én gang pr. sted, en ny bedømmelse erstatter den gamle, og der kan kun komme få nye fra samme netværk. En lille regneopgave i din browser holder robotter ude. ';
 
+const NOT_KEPT =
+  'Din browser kan ikke huske din bedømmelse. Du kan rette eller slette den, så længe kortet er åbent.';
+
 const PICK_PROMPT = 'Vælg bolle, ost og smør';
 
 const isRated = answer => Number.isFinite(answer.bmo) && Array.isArray(answer.folk);
 const isTakenBack = answer => Array.isArray(answer.folk);
 
-const myRatings = () => storage.read('bmo-bedom') || {};
+const myRatings = () => pageStorage.read('bmo-bedom') || {};
 
 const communityScoreText = (entry, short) => {
   if (!entry || !entry[0]) return 'Ikke bedømt af community';
@@ -137,7 +140,7 @@ const deleteButton = (place, status, hold = () => {}) => {
       const deleted = await inTurn(place, () => postJson(request, RATING_API, isTakenBack));
       const ratings = myRatings();
       delete ratings[place.slug];
-      storage.write('bmo-bedom', ratings);
+      pageStorage.write('bmo-bedom', ratings);
       rememberCommunityScore(place.slug, deleted.folk);
       if (activePlace() !== place || !button.isConnected) return showCommunityScore(place);
       showPlace(place, false);
@@ -235,7 +238,7 @@ const openRatingForm = (place, fromKeyboard) => {
       const result = await turn;
       const ratings = myRatings();
       ratings[place.slug] = { ...rating, bmo: result.bmo, kit: result.kit };
-      storage.write('bmo-bedom', ratings);
+      pageStorage.write('bmo-bedom', ratings);
       rememberCommunityScore(place.slug, result.folk);
       const isLast = lastRequest[place.slug] === turn;
       if (isLast && state.view === 'bedom' && activePlace() === place) showThanks(place, result);
@@ -273,6 +276,7 @@ const showThanks = (place, result) => {
   const facts = make('ul', 'fakta');
   if (official != null) facts.append(make('li', null, `Bolle med Ost gav ${oneDecimal(official)}`));
   facts.append(make('li', null, communityScoreText(result.folk, false)));
+  if (!isIdKept()) facts.append(make('li', null, NOT_KEPT));
   const buttons = make('div', 'tak-knapper');
   if (place.kandidat) {
     const voteButton = createButton('ig stem-knap', 'Stem på stedet');
