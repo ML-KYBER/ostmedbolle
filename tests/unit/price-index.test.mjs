@@ -162,17 +162,16 @@ check(
   ) === null,
 );
 check('ols returns null for fewer rows than columns', ols([[1, 2]], [1]) === null);
-check(
-  'HC3 is undefined when one row has leverage 1',
-  ols(
-    [
-      [1, 0],
-      [1, 0],
-      [1, 1],
-    ],
-    [1, 2, 3],
-  ).se === null,
+const loneRow = ols(
+  [
+    [1, 0],
+    [1, 0],
+    [1, 1],
+  ],
+  [1, 2, 3],
 );
+check('HC3 is undefined for what hangs on one row', loneRow.se[1] === null, String(loneRow.se));
+close('HC3 of the rest stands beside a row with leverage 1', loneRow.se[0], Math.sqrt(0.5));
 
 same(
   'periods pool a run of small years',

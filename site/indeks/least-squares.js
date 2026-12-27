@@ -1,5 +1,6 @@
 const RANK_TOLERANCE = 1e-10;
 const LEVERAGE_LIMIT = 1e-10;
+const WEIGHT_TOLERANCE = 1e-8;
 
 const reflect = (vector, { v, vv }, offset) => {
   let s = 0;
@@ -70,13 +71,18 @@ const hc3StandardErrors = (qr, residuals) => {
   const q = thinQ(qr);
   const variance = Array.from({ length: qr.k }, () => new Float64Array(qr.k));
   const leverage = q.map(row => row.reduce((s, x) => s + x * x, 0));
-  if (leverage.some(h => 1 - h < LEVERAGE_LIMIT)) return { leverage, se: null };
+  const unknown = new Set();
   q.forEach((row, i) => {
     const m = solveUpper(qr.r, row, qr.k);
+    // A row that is fitted exactly says nothing about the spread of what hangs on it.
+    if (1 - leverage[i] < LEVERAGE_LIMIT) {
+      m.forEach((x, j) => Math.abs(x) > WEIGHT_TOLERANCE && unknown.add(j));
+      return;
+    }
     const w = (residuals[i] / (1 - leverage[i])) ** 2;
     for (let j = 0; j < qr.k; j++) for (let l = 0; l < qr.k; l++) variance[j][l] += w * m[j] * m[l];
   });
-  return { leverage, se: variance.map((row, j) => Math.sqrt(row[j])) };
+  return { leverage, se: variance.map((row, j) => (unknown.has(j) ? null : Math.sqrt(row[j]))) };
 };
 
 export const ols = (X, y) => {

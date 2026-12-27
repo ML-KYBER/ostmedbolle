@@ -20,9 +20,10 @@ export const renderMethod = (facts, models) => {
   const range = ({ lower, upper }) =>
     `${whole(percentChange(lower))} til ${whole(percentChange(upper))}\u00a0%`;
   const hc3 = byId('metode-hc3');
-  hc3.textContent = latest.bootstrap
-    ? `For ${facts.latest.years.at(-1)} giver den ${range(latest.hc3)}, bootstrap giver ${range(latest.bootstrap)}.`
-    : '';
+  hc3.textContent =
+    latest.bootstrap && latest.hc3
+      ? `For ${facts.latest.years.at(-1)} giver den ${range(latest.hc3)}, bootstrap giver ${range(latest.bootstrap)}.`
+      : '';
   byId('kilde-tal').textContent =
     `Tabel ${tabel}, månedstal fra ${date(foersteMaaned)} til ${date(senesteMaaned)}, hentet ${date(hentet)}.`;
   const { ratio, bootstrap, hc3: scoreHc3 } = models.index.score;

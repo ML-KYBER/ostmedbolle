@@ -20,9 +20,10 @@ const ratioSeries = (top, bottom) =>
 const referenceLines = (real, baseYear) => {
   const cpi = priser.alt.data;
   const lines = { alt: cpi, brod: priser.brod.data };
-  return Object.entries(lines).map(([key, series]) => {
+  return Object.entries(lines).flatMap(([key, series]) => {
     const used = real ? ratioSeries(series, cpi) : series;
     const base = meanOver(used, String(baseYear));
+    if (!Number.isFinite(base)) return [];
     return {
       key,
       name: priser[key].kort,

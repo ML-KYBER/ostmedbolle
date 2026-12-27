@@ -99,12 +99,13 @@ function* fitModelSteps(design, { replicates = BOOTSTRAP_REPLICATES, seed = BOOT
     const column = draws ? draws.samples.map(s => s[j]) : null;
     return {
       ratio: Math.exp(fit.coef[j]),
-      hc3: fit.se
-        ? exponentiated({
-            lower: fit.coef[j] - Z95 * fit.se[j],
-            upper: fit.coef[j] + Z95 * fit.se[j],
-          })
-        : null,
+      hc3:
+        fit.se[j] != null
+          ? exponentiated({
+              lower: fit.coef[j] - Z95 * fit.se[j],
+              upper: fit.coef[j] + Z95 * fit.se[j],
+            })
+          : null,
       bootstrap: column ? exponentiated(percentileInterval(column)) : null,
       p: column ? bootstrapPValue(column) : null,
     };

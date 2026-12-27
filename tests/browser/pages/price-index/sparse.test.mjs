@@ -1,0 +1,71 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { chromium } from '../../../support/browsers.mjs';
+import { ROOT } from '../../../support/paths.mjs';
+import { openIndex, settled } from '../../../support/price-index/page.mjs';
+import { siteAddress } from '../../../support/server.mjs';
+import { createSuite } from '../../../support/suite.mjs';
+
+const BASE = await siteAddress();
+const PLACES = readFileSync(path.join(ROOT, 'site/kort/steder.js'), 'utf8');
+
+const { check, finish } = createSuite();
+
+// The list as the site would have it after one more visit is published.
+const withVisit = async (browser, visit) => {
+  const visitor = await openIndex(browser, BASE, { width: 390, height: 844, reduced: true });
+  await visitor.page.route('**/kort/steder.js', route =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `${PLACES}\nsteder[0].besog.push(${JSON.stringify(visit)});\n`,
+    }),
+  );
+  await visitor.page.goto(`${BASE}/indeks/`);
+  return visitor;
+};
+
+const rows = page =>
+  page.$$eval('#tabel tbody tr', list =>
+    list.map(row => [...row.cells].map(cell => cell.textContent)),
+  );
+
+const shown = async (page, tag) => {
+  const sections = await page.evaluate(() => ({
+    headline: document.querySelector('#tid-tal').textContent,
+    chart: document.querySelector('#tid-graf').innerHTML,
+    areas: document.querySelectorAll('#omr-tabel tbody tr').length,
+    method: document.querySelector('#kilde-tal').textContent,
+  }));
+  check(
+    `${tag}: the headline is written`,
+    /indeks|bolle/i.test(sections.headline),
+    sections.headline,
+  );
+  check(
+    `${tag}: the chart is drawn without gaps`,
+    /<svg/.test(sections.chart) && !/NaN/.test(sections.chart),
+  );
+  check(`${tag}: the sections after it are filled`, sections.areas > 5 && sections.method !== '');
+};
+
+const oneOldVisit = async browser => {
+  const visitor = await withVisit(browser, { dato: '2021-12-01', pris: 60, bmo: 4 });
+  const { page, troubles } = visitor;
+  try {
+    await settled(page);
+    await shown(page, 'one visit in 2021');
+    const base = (await rows(page))[0];
+    check('one visit in 2021: its year is the basis', base.includes('basis'), base.join(' | '));
+    const others = (await rows(page)).slice(1, -1).flat();
+    check('one visit in 2021: no other year calls itself the basis', !others.includes('basis'));
+  } catch (error) {
+    check('one visit in 2021: the page finishes', false, error.message.split('\n')[0]);
+  }
+  check('one visit in 2021: no errors', !troubles.length, troubles);
+  await visitor.close();
+};
+
+const browser = await chromium.launch();
+await oneOldVisit(browser);
+await browser.close();
+finish();

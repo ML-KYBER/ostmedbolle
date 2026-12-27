@@ -25,13 +25,14 @@ const yearly = effect => {
 const writeHeadline = (facts, models) => {
   const latest = latestOf(facts, models.index);
   const change = percentChange(latest.ratio);
-  const { lower, upper } = latest.bootstrap ?? latest.hc3;
-  const side = sideOf({ lower, upper });
+  const interval = latest.bootstrap ?? latest.hc3;
+  const side = sideOf(interval);
   const until = facts.latest.years.at(-1);
   const pending = make(
     'span',
     null,
-    ` Med 95\u00a0% sikkerhed mellem ${whole(percentChange(lower))} og ${whole(percentChange(upper))}\u00a0%.`,
+    interval &&
+      ` Med 95\u00a0% sikkerhed mellem ${whole(percentChange(interval.lower))} og ${whole(percentChange(interval.upper))}\u00a0%.`,
   );
   markPending(pending, !latest.bootstrap);
   if (side)
@@ -70,9 +71,11 @@ const writeComparison = (facts, models) => {
 };
 
 const writeSensitivity = (facts, models) => {
-  const latest = latestOf(facts, models.upTo);
+  const latest = models.upTo && latestOf(facts, models.upTo);
   for (const node of sensitivity)
-    node.textContent = `Uden de dyreste boller (over ${SENSITIVITY_LIMIT}\u00a0kr.) bliver indekset ${whole(100 * latest.ratio)}.`;
+    node.textContent = latest
+      ? `Uden de dyreste boller (over ${SENSITIVITY_LIMIT}\u00a0kr.) bliver indekset ${whole(100 * latest.ratio)}.`
+      : '';
 };
 
 const draw = () => {

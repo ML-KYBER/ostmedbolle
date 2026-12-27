@@ -19,13 +19,14 @@ const COLUMNS = [
 
 const interval = value => (value ? `${kroner(value.lower)} til ${kr(value.upper)}` : 'for få');
 
-const rangeText = effect => {
+const rangeText = (effect, isBase) => {
+  if (isBase) return 'basis';
   if (effect.bootstrap)
     return `${whole(100 * effect.bootstrap.lower)} til ${whole(100 * effect.bootstrap.upper)}`;
-  return effect.hc3 ? '' : 'basis';
+  return '';
 };
 
-const indexCells = effect => [whole(100 * effect.ratio), rangeText(effect)];
+const indexCells = (effect, isBase) => [whole(100 * effect.ratio), rangeText(effect, isBase)];
 
 const cell = (text, rows = 1) => {
   const node = make('td', null, text);
@@ -55,7 +56,7 @@ export const renderTable = (facts, models) => {
       const { years } = facts.periods[period];
       const rows = years.length;
       for (const model of [models.index, models.real]) {
-        const [value, range] = indexCells(model.periods[period]);
+        const [value, range] = indexCells(model.periods[period], period === 0);
         row.append(
           cell(rows > 1 ? `${value} (${years[0]} til ${years.at(-1)})` : value, rows),
           cell(range, rows),

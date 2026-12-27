@@ -160,8 +160,8 @@ const signOf = change => {
   return change < 0 ? '−' : '';
 };
 
-const effectText = effect => {
-  if (!effect.hc3) return 'basis';
+const effectText = (effect, base) => {
+  if (effect.area === base) return 'basis';
   const change = percentChange(effect.ratio);
   return `${signOf(change)}${whole(Math.abs(change))}\u00a0%`;
 };
@@ -186,7 +186,7 @@ const writeTable = (facts, models) => {
       String(area.n),
       kr(area.median),
       area.interval ? `${kroner(area.interval.lower)} til ${kr(area.interval.upper)}` : 'for få',
-      effectText(effect),
+      effectText(effect, models.index.areas[0].area),
       effect.bootstrap
         ? `${whole(percentChange(effect.bootstrap.lower))} til ${whole(percentChange(effect.bootstrap.upper))}\u00a0%`
         : '',
