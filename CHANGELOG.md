@@ -9,7 +9,7 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 - A rating on Bollekortet can be deleted straight from its form, and also when the place has closed. Keyboard focus then goes to the name of the place.
 - A high score name is no longer lost when the first save fails or its answer never arrives, and a slow answer from one game no longer lands on the card of the next.
 - The castle gate opens the map on a slow line too. In Chrome the dive could stop before the map's page had begun, and the map stayed away.
-- In Folkets næste bolle a candidate that is on the map by now opens its place card, with a way back to the vote. As last winner it says that BMO has reviewed it.
+- In Folkets næste bolle a candidate that is on the map by now opens its place card, with a way back to the vote, and no bakery card offers a vote for it. As last winner it says that BMO has reviewed it.
 - Bolleruten with "Kun åbne steder" no longer suggests a place whose opening hours are not known.
 - Two quick taps on a cheese no longer stop Bollesimulatoren, and a screen reader says how many lives are left in the games.
 - A place that is open one day a week says when it opens next, also after it has closed that day.
