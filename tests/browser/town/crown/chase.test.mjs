@@ -75,6 +75,8 @@ const openShop = async page => {
       .getAnimations()
       .every(a => a.playState === 'finished'),
   );
+  // A card holds back presses for a moment after it opens.
+  await page.waitForTimeout(450);
 };
 
 const pick = (page, id) => page.click(`.kiosk-hat[data-hat="${id}"]`);

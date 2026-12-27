@@ -218,7 +218,8 @@ const firstVisit = async (browser, options, tag, { phone = false, calm = false }
     document.querySelectorAll('.by-hat').length,
   ]);
   check('the card opens on Festhat, ready to buy', shop.join() === 'Køb for 10 oste,fest,0', shop);
-  await page.waitForTimeout(calm ? 100 : 700);
+  // A card holds back presses for a moment after it opens.
+  await page.waitForTimeout(calm ? 500 : 700);
   await press('.kiosk-knap');
   await until(page, () => localStorage.getItem('bmo-hat') === 'fest');
   await press('#kiosk .shut');
@@ -285,6 +286,7 @@ const keyboard = async (browser, options, tag) => {
   await page.keyboard.press('Enter');
   await page.waitForSelector('#kiosk:not([hidden])', { timeout: 4000 }).catch(() => {});
   check('Enter at the door opens Kiosken', await page.locator('#kiosk').isVisible());
+  await page.waitForTimeout(500);
   await page.locator('.kiosk-knap').focus();
   await page.keyboard.press('Enter');
   await until(page, () => localStorage.getItem('bmo-hat') === 'fest');

@@ -80,6 +80,8 @@ const steal = async page => {
       .getAnimations()
       .every(a => a.playState === 'finished'),
   );
+  // A card holds back presses for a moment after it opens.
+  await page.waitForTimeout(450);
   await page.click('.kiosk-hat[data-hat="krone"]');
   await page.click('.kiosk-stjael');
   await page.waitForSelector('.jagt-lag', { state: 'attached', timeout: 9000 });
