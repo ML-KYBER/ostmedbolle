@@ -172,7 +172,8 @@
     display: none;
   }
   .flow .top,
-  .flow .trin {
+  .flow .trin,
+  .kladde {
     max-width: 34rem;
   }
   .flow > :is(.sp, .soeg, .valg, .gruppe, .nyt, .felter, .hvor, .stak) {

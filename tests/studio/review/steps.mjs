@@ -211,8 +211,8 @@ export async function firstSteps() {
     );
     check(
       'step 1: a quiet line says the draft is not saved while locked',
-      (await text(shared.page, '.flow > .gemt')).includes('låst op'),
-      await text(shared.page, '.flow > .gemt'),
+      (await text(shared.page, '.kladde .gemt')).includes('låst op'),
+      await text(shared.page, '.kladde .gemt'),
     );
     check(
       'step 1: the action bar holds the main button',
@@ -342,7 +342,7 @@ export async function lastSteps() {
     check('step 3: no room is kept under the link before one is typed', gap < 20, gap);
     check(
       'step 3: the lock is said once, in the note box',
-      (await shared.page.locator('.flow > .gemt').isHidden()) &&
+      (await shared.page.locator('.kladde .gemt').isHidden()) &&
         (await text(shared.page, '.hemmelig .laast')).startsWith('Lås telefonen op'),
     );
     await date.fill('');

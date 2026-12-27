@@ -96,6 +96,47 @@ async function cancellingKeepsTheDraft() {
   check('publish: the second visit is saved', again?.besog?.length === 2, again?.besog?.length);
 }
 
+async function aDraftCanBeDeleted() {
+  const { page, call, advance } = shared;
+  const onServer = async () => ((await call('kladder')).kladder ?? []).length;
+  const line = page.locator('.kladde');
+  const remove = line.getByRole('button', { name: 'Slet kladden' });
+  const sheet = page.locator('[role="dialog"]').filter({ hasText: 'Slet kladden?' });
+  const before = await onServer();
+  await page.goto(`${shared.base}/#ny`);
+  await skaerm(page, 'ny-sted');
+  check('delete: nothing to delete before the first save', await remove.isHidden());
+  await page.getByRole('button', { name: 'Nyt sted' }).click();
+  await page.fill('#f-navn', 'Slette Bageri');
+  await page.fill('#f-by', 'Valby');
+  await page.fill('#f-lat', '55.66');
+  await page.fill('#f-lon', '12.51');
+  const height = (await line.boundingBox()).height;
+  await remove.waitFor({ timeout: 6000 });
+  check('delete: the link moves nothing', (await line.boundingBox()).height === height);
+  check('delete: the draft is on the server', (await onServer()) === before + 1);
+
+  advance(900);
+  await remove.click();
+  await sheet.getByRole('button', { name: 'Slet' }).click();
+  await page.waitForSelector('.trin-ark', { timeout: 5000 });
+  await page.locator('.trin-ark').getByRole('button', { name: 'Annuller' }).click();
+  await sheet.getByText('Det lykkedes ikke. Prøv igen.').waitFor({ timeout: 5000 });
+  check('delete: a cancelled Face ID keeps the draft', (await onServer()) === before + 1);
+
+  await sheet.getByRole('button', { name: 'Slet' }).click();
+  await page.getByRole('button', { name: 'Brug Face ID' }).click();
+  await skaerm(page, 'hjem');
+  check('delete: back at Hjem', (await hashOf(page)) === '#hjem', await hashOf(page));
+  check('delete: it says so', (await text(page, '#toast')).includes('Kladden er slettet'));
+  await page.waitForTimeout(1200);
+  check('delete: gone from the server, for good', (await onServer()) === before);
+  check(
+    'delete: gone from the list',
+    !(await text(page, '[data-skaerm="hjem"]')).includes('Slette Bageri'),
+  );
+}
+
 export async function stepUpCase() {
   const server = await startSignedIn();
   const browser = await chromium.launch();
@@ -159,8 +200,8 @@ export async function stepUpCase() {
       );
       check(
         'step-up: the quiet line says the draft is saved',
-        (await text(page, '.flow > .gemt')).startsWith('Krypteret kladde, gemt'),
-        await text(page, '.flow > .gemt'),
+        (await text(page, '.kladde .gemt')).startsWith('Krypteret kladde, gemt'),
+        await text(page, '.kladde .gemt'),
       );
       await forward(page).click({ force: true });
       await skaerm(page, 'ny-udgiv');
@@ -231,17 +272,17 @@ export async function stepUpCase() {
       await page.waitForSelector('#f-note', { timeout: 10000 });
       await page.fill('#f-note', 'Skal ikke kunne gemmes');
       await page.waitForFunction(
-        () => document.querySelector('.flow > .gemt')?.textContent.startsWith('Du har 100 kladder'),
+        () => document.querySelector('.kladde .gemt')?.textContent.startsWith('Du har 100 kladder'),
         null,
         { timeout: 6000 },
       );
       check(
         'full: a refused save shows the 100 drafts line in the quiet line',
-        (await text(page, '.flow > .gemt')) ===
-          'Du har 100 kladder. Slet en, før du starter en ny.',
-        await text(page, '.flow > .gemt'),
+        (await text(page, '.kladde .gemt')) ===
+          'Du har 100 kladder. Åbn en gammel fra Hjem, og slet den.',
+        await text(page, '.kladde .gemt'),
       );
-      check('full: the quiet line stays visible', await page.locator('.flow > .gemt').isVisible());
+      check('full: the quiet line stays visible', await page.locator('.kladde .gemt').isVisible());
       await forward(page).click({ force: true });
       await skaerm(page, 'ny-udgiv');
       check(
@@ -250,6 +291,10 @@ export async function stepUpCase() {
         await hashOf(page),
       );
       await page.unroute(matches, full);
+    });
+    await step('a draft can be deleted', async () => {
+      Object.assign(shared, { page, call, advance, base: server.base });
+      await aDraftCanBeDeleted();
     });
     check('step-up: no page errors', problems.length === 0, problems.join(' | '));
     await context.close();

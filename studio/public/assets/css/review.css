@@ -1,12 +1,21 @@
 :is(.flow, #handling) .besked {
   color: color-mix(in srgb, var(--orange-dark) 62%, var(--ink));
 }
-.flow > .gemt {
+.kladde {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
   margin: -0.3rem 0 0.9rem;
 }
-.flow > .gemt.stille {
+.kladde .gemt.stille {
   visibility: hidden;
+}
+.kladde .link {
+  justify-content: flex-end;
+  margin-block: -0.8rem;
+  font-size: 0.8rem;
+  color: var(--fejl);
 }
 #handling .btn .ik {
   width: 1.25rem;

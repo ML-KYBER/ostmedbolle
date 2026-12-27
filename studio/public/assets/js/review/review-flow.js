@@ -2,10 +2,11 @@ import { h, icon, clear } from '../core/dom.js';
 import { get } from '../core/api-client.js';
 import { state, subscribe } from '../core/state.js';
 import { clock } from '../core/format.js';
-import { navigate } from '../core/shell.js';
+import { confirmSheet, navigate, notify } from '../core/shell.js';
 import { lockedCard } from '../keys/locked-card.js';
 import { validateStep } from './review-rules.js';
 import {
+  deleteDraft,
   draftFull,
   draftStatus,
   emptyDraft,
@@ -59,14 +60,41 @@ function trail(ctx) {
 }
 
 function statusText(id, saved) {
-  if (draftFull(id)) return 'Du har 100 kladder. Slet en, før du starter en ny.';
+  if (draftFull(id)) return 'Du har 100 kladder. Åbn en gammel fra Hjem, og slet den.';
   if (saved) return `Krypteret kladde, gemt ${clock(saved)}`;
   if (state.locked) return 'Kladden gemmes først, når telefonen er låst op.';
   return 'Kladden gemmes automatisk.';
 }
 
+async function askToDelete(ctx) {
+  const sure = await confirmSheet({
+    title: 'Slet kladden?',
+    text: 'En kladde kommer ikke i papirkurven og kan ikke hentes igen. Det kræver Face ID.',
+    label: 'Slet',
+    run: async () => {
+      await deleteDraft(ctx.draft.id);
+      ctx.done = true;
+      clearTimeout(ctx.timer);
+      ctx.timer = 0;
+    },
+  });
+  if (!sure) return;
+  notify('Kladden er slettet');
+  if (ctx.alive) navigate('#hjem');
+}
+
 function statusLine(ctx) {
   const line = h('p.gemt', { role: 'status' });
+  const remove = h(
+    'button.link',
+    {
+      type: 'button',
+      'aria-label': 'Slet kladden',
+      'aria-haspopup': 'dialog',
+      onclick: () => askToDelete(ctx),
+    },
+    'Slet',
+  );
   ctx.paintStatus = () => {
     const saved = draftStatus(ctx.draft.id);
     const text = statusText(ctx.draft.id, saved);
@@ -75,10 +103,11 @@ function statusLine(ctx) {
       !saved && state.locked && ctx.step === 3 && !draftFull(ctx.draft.id),
     );
     clear(line).append(icon('laas', 's'), text);
+    remove.hidden = !saved;
   };
   ctx.paintStatus();
   ctx.stops.push(subscribe(() => ctx.paintStatus()));
-  return line;
+  return h('div.kladde', line, remove);
 }
 
 async function placeFor(id) {

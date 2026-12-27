@@ -146,6 +146,13 @@ export async function listDrafts() {
     .map(({ id, trin, sted, aendret }) => ({ id, trin, sted, aendret }));
 }
 
+/** Deletes a draft for good. A save that is under way goes first, so it cannot bring the draft back. */
+export async function deleteDraft(id) {
+  await queue;
+  await post('kladde-slet', { id });
+  forgetDraft(id);
+}
+
 export function forgetDraft(id) {
   full.delete(id);
   memory.delete(id);
