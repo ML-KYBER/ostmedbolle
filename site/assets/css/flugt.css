@@ -121,7 +121,7 @@
   .flugt .over .card {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-rows: repeat(5, auto) 1fr;
     column-gap: 1.25rem;
     align-content: start;
     max-width: min(40rem, 100%);
@@ -152,12 +152,12 @@
   }
   .flugt .over .card > :is(.save, .saved) {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 5;
     margin: 0;
   }
   .flugt .over .card > .board {
     grid-column: 2;
-    grid-row: 3 / span 3;
+    grid-row: 6;
     margin: 0.6rem 0 0;
   }
 }

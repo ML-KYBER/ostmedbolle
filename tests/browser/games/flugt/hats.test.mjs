@@ -22,6 +22,7 @@ const POSES = [
 const SIDEWAYS = [
   [844, 390],
   [667, 375],
+  [568, 320],
 ];
 
 const { check, begin, finish } = createSuite();
@@ -151,17 +152,6 @@ const onThePhone = async (safari, hat) => {
   return score;
 };
 
-/** True when a thumb can scroll the card: something around the button scrolls up and down. */
-const scrollable = button => {
-  for (let box = button.parentElement; box; box = box.parentElement)
-    if (
-      box.scrollHeight > box.clientHeight &&
-      ['auto', 'scroll'].includes(getComputedStyle(box).overflowY)
-    )
-      return true;
-  return false;
-};
-
 const inView = locator =>
   locator.evaluate(element => {
     const box = element.getBoundingClientRect();
@@ -177,15 +167,11 @@ const sideways = async (safari, [width, height]) => {
   await page.waitForTimeout(1200);
   await page.screenshot({ path: path.join(SHOTS, `over-${width}x${height}.png`) });
   const again = await inView(page.locator('.over .again'));
-  const back = page.locator('.over .back');
-  const reachable = (await inView(back)) || (await back.evaluate(scrollable));
-  await back.scrollIntoViewIfNeeded();
-  const after = await inView(back);
-  check(
-    `${width}x${height}: Spil igen in view, the card scrolls to Hjem til byen`,
-    again && reachable && after,
-    { again, reachable, after },
-  );
+  const back = await inView(page.locator('.over .back'));
+  check(`${width}x${height}: Spil igen and Hjem til byen are in view`, again && back, {
+    again,
+    back,
+  });
   await close();
 };
 
