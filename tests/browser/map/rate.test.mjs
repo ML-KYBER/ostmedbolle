@@ -104,6 +104,24 @@ const takeItBack = async (page, check) => {
 
 const OLD_RATING = { k: { bolle: 5, ost: 4, smor: 3 }, pris: null, bmo: 4.2, kit: null };
 
+/** How large an area answers for a button, and how far the nearest other button is from it. */
+const tapArea = button => {
+  const { left, right, top, bottom } = button.getBoundingClientRect();
+  const [x, y] = [(left + right) / 2, (top + bottom) / 2];
+  const reach = (dx, dy) => {
+    let steps = 0;
+    const isHit = far => document.elementFromPoint(x + dx * far, y + dy * far) === button;
+    while (isHit(steps + 0.25)) steps += 0.25;
+    return steps;
+  };
+  const [up, down] = [reach(0, -1), reach(0, 1)];
+  const others = [...document.querySelectorAll('#sted :is(button, a)')]
+    .filter(other => other !== button && other.getClientRects().length)
+    .map(other => other.getBoundingClientRect())
+    .map(box => Math.max(box.top - (y + down), y - up - box.bottom));
+  return { wide: reach(-1, 0) + reach(1, 0), high: up + down, apart: Math.min(...others) };
+};
+
 /** Somebody who rated these places on an earlier visit: one is open, one has closed since. */
 const comeBack = async (browser, device, check, name) => {
   const visitor = await openMap(browser, address, {
@@ -133,12 +151,18 @@ const comeBack = async (browser, device, check, name) => {
     });
     check(`focus goes to the name of ${placeName}`, focused === `H2 ${placeName}`, focused);
   };
+  const isEasyToHit = async where => {
+    const tap = await deleteButton.evaluate(tapArea);
+    check(`${where}: the tap area is 44 px`, tap.wide >= 44 && tap.high >= 44, tap);
+    check(`${where}: and keeps away from other buttons`, tap.apart >= 8, tap);
+  };
 
   await page.waitForSelector('#sted.ind', { timeout: 20_000 });
   await page.waitForTimeout(900);
   await openForm(page);
   await deleteButton.scrollIntoViewIfNeeded();
   await page.screenshot({ path: path.join(SHOTS, `again-${name}.png`) });
+  await isEasyToHit('in the form');
   await twice('Juno');
   check('an old rating is deleted from its form', (await kept()).join() === 'il-buco');
 
@@ -151,6 +175,7 @@ const comeBack = async (browser, device, check, name) => {
   await page.waitForTimeout(700);
   await deleteButton.scrollIntoViewIfNeeded();
   await page.screenshot({ path: path.join(SHOTS, `closed-${name}.png`) });
+  await isEasyToHit('on a closed place');
   await twice('Il Buco');
   check('and one of a closed place from its card', !(await kept()).length, await kept());
   const asked = sent.filter(body => body.action === 'slet').map(body => body.sted);
