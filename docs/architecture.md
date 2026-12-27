@@ -81,7 +81,7 @@ Around the walk lie the features, a folder each in `site/assets/js/`:
 | `intro/`            | The flight through space that opens a first visit, and every fourth one after it                                                                |
 | `town/`             | The welcome, the gate, the people who speak and the card with the visitor's cheese                                                              |
 | `street/`           | The walk itself and what stands along it, from the harbour to the abyss                                                                         |
-| `doors/`            | The film into a house. One timeline plays a scene per house, and the house's own page draws the last picture before its first paint and goes on |
+| `doors/`            | The film into a house with a page. One timeline plays a scene for each, and that page draws the last picture before its first paint and goes on |
 | `games/`, `scores/` | The games: rules in `sim/`, drawings in `views/`, one frame around them all. The high scores and the names on them                              |
 | `flugt/`            | What Bolleflugten looks like: its rules lie with the other games'                                                                               |
 | `cheese/`, `kiosk/` | The purse and the bets, and the shop where cheese becomes a hat                                                                                 |

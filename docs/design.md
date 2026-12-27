@@ -54,7 +54,7 @@ Two typefaces. Caveat Brush is the hand that paints signs, headings and names. D
 
 ## Movement
 
-- **It says where something lies.** A game or a card rises from below, a page comes in from the side, and going back is the same way in reverse. A house in the town has a film of its own that starts on the house's front and ends on its page.
+- **It says where something lies.** A game or a card rises from below, a page comes in from the side, and going back is the same way in reverse. A house with a page of its own has a film that starts on the house's front and ends on its page. A house that only has a card opens it at once, where it lies.
 - **Depth is speed.** There is no perspective in the street. The skyline moves at 28 percent of the street, the back row at 60, the nearest things at 135.
 - **One thing at a time.** The houses stand still while the visitor walks. Clocks, flags and smoke start when they stop.
 - **It can be hurried.** A second tap plays a film three times as fast, and Escape turns around.
@@ -68,7 +68,7 @@ The phone is not the computer made smaller. The map's features sit in a dock at 
 
 - **A front page with a sign and three buttons.** It fitted on one screen, and the pages behind it had no door. In the town each has a house.
 - **A bun simulator that was a form.** It opened on a finished bun with the grade already showing. Now the bun is made by hand, one step at a time, and the grade comes when it has been tasted.
-- **The same slide into every house.** A page came in from the side whether it was a stock exchange or a crystal ball. Eleven films took its place.
+- **The same slide into every house.** A page came in from the side whether it was a stock exchange or a crystal ball. A film for each house with a page of its own took its place.
 - **The median of each year** as a price index. That one is [a decision of its own](decisions/price-index.md).
 
 And two ideas that stayed ideas. Houses in 3D on the map would hide the pavement, and the pavement is where one sits in the sun. The 577 cafés we have on a list would drown the bakeries.
