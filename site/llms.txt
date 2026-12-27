@@ -439,7 +439,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - One shell that stays put while screens swap without page loads; motion runs on transform and opacity only. Installable as an app, with safe areas handled.
 - Passkeys only (Face ID, Touch ID, fingerprint). No passwords anywhere. Members join with a one-time invite link: 256-bit token, stored only as a hash, valid 24 hours.
 - A review is written in four steps: place, grades, details, preview. Grades are set on a row of buns in half steps, and the BMO and KIT totals update live by Bolle med Ost's rule.
-- Details: date, cheese, prices, an Instagram link checked to be a post or reel, and a private note. Each step saves as a draft encrypted in the browser.
+- Details: date, cheese, prices, an Instagram link checked to be a post or reel, and a private note. Each step saves as a draft encrypted in the browser. An open draft can be deleted for good, with Face ID.
 - Steder: every place in a searchable, filterable list. The place editor covers name, district, position (drag the pin on a small map in the site's own style, or use the arrow keys), bun art, opening hours per weekday, website, menu link, closed, and every visit.
 - Reviews and places can be hidden at once, or deleted to a 30-day Papirkurv and restored. An undo bar follows every change.
 - Publishing is an explicit step on a sheet that lists every change, confirmed with Face ID.
@@ -584,7 +584,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## How it is tested
 
-- The size of it: 135 test files for the browser, 35 for the rules and the endpoints, and 25 for Studio. The full run for this release went through about 35,000 checks for the site; Studio has about 4,700 of its own.
+- The size of it: 135 test files for the browser, 36 for the rules and the endpoints, and 25 for Studio. The full run for this release went through about 35,000 checks for the site; Studio has about 4,700 of its own.
 - Rules without a browser: the games, the walking route, the question box, the guessing game, the taste profile, the price statistics, the exchange, the districts, the horoscope, the baking rules, the tower's order and landings and the crown chase are tested in Node as pure functions. The route planner alone has 1,695 checks on real streets.
 - The same run everywhere: recorded games are played again in Chromium, WebKit, Firefox and Node, and must end on the same score.
 - Checked against something else: the shadows against a separate method that follows rays through the full models, the price index against a second program in another language, and the scores against all 121 of Bolle med Ost's own.
