@@ -15,6 +15,23 @@ export const land = {
     notes(kit, out, [vary(988, 0.02)], { step: 0, length: 0.22, gain: 0.09 });
     return 0.23;
   },
+  duck: (kit, out) => {
+    const pitch = vary(680);
+    for (const [at, length, top] of [
+      [0, 0.16, 1.7],
+      [0.2, 0.13, 1.5],
+    ])
+      kit.tone(out, {
+        at,
+        length,
+        freq: [pitch, pitch * top, pitch * 1.1],
+        overtones: [1, 0.3, 0.1],
+        gain: 0.15,
+        attack: 0.025,
+        hold: length * 0.5,
+      });
+    return 0.33;
+  },
   place: (kit, out) => {
     notes(kit, out, [523, 784], { step: 0.13, length: 0.4, gain: 0.18, type: 'sine' });
     return 0.53;

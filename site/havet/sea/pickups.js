@@ -32,6 +32,7 @@ export const createPickups = voyage => {
       onCard('flaske', bottle.visit);
     },
     and() {
+      sound.play('duck');
       if (tell('and')) radio.say(RADIO.duck);
       voyage.help.event();
     },

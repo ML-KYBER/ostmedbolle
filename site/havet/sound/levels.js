@@ -27,6 +27,7 @@ export const TRIMS = {
   'the-six': 0.646,
   thief: 1.901,
   cheese: 0.697,
+  duck: 0.68,
   place: 1.046,
   'place-done': 1.303,
   buy: 1.021,
