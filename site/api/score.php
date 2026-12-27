@@ -63,11 +63,13 @@ function submit_score(array $request, string $game): array
         refuse(400, 'nul');
     }
     try {
-        claim_name($names, $name, $owner);
-        $scores = save_score($names, $game, $name, $score);
-    } catch (Refusal $refusal) {
+        $scores = transaction($names, function () use ($names, $game, $name, $owner, $score): array {
+            claim_name($names, $name, $owner);
+            return save_score($names, $game, $name, $score);
+        });
+    } catch (Throwable $failure) {
         release_run($runs, $nonce);
-        throw $refusal;
+        throw $failure;
     }
     clear_run($runs, $nonce);
     $today = boards($scores[score_key($game)], date('Y-m-d'))['day'];

@@ -100,7 +100,8 @@ function expire_all(PDO $names): void
 {
     $count = 'SELECT COUNT(*) FROM navne';
     $before = query_int($names, $count);
-    change_or_stop(fn(array $scores): array => expire_names_now($names, $scores, time()));
+    $expire = fn(array $scores): array => expire_names_now($names, $scores, time());
+    transaction($names, fn() => change_or_stop($expire));
     echo 'expired: ' . ($before - query_int($names, $count)) . " names\n";
 }
 

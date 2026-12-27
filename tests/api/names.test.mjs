@@ -271,6 +271,34 @@ const letsTheOwnerDelete = async keys => {
   check('the key then owns nothing', error(await namesOf(b)) === 'kode');
 };
 
+const keepsNoNameWithoutAScore = async (run, keys) => {
+  const [, , , , , , , h, i] = keys;
+  const counted = () => sql('SELECT SUM(antal) AS n FROM nye')[0].n;
+  const file = scoreFile(data);
+  const kept = readFileSync(file, 'utf8');
+  const before = counted();
+  writeFileSync(file, '{"e_ost": [');
+  const failed = await save(run, 'Uheld', h);
+  writeFileSync(file, kept);
+  check('a score that could not be written is an error', failed.status === 500, failed);
+  check(
+    'the new name is then not taken, and not counted',
+    !exists('uheld') && counted() === before,
+    { before, after: counted() },
+  );
+
+  sql("CREATE TRIGGER uheld BEFORE INSERT ON nye BEGIN SELECT RAISE(ABORT, 'full'); END");
+  const broken = await save(run, 'Uheld', h);
+  sql('DROP TRIGGER uheld');
+  check('a database that gives up is an error', broken.status === 500, broken);
+  const saved = await save(run, 'Uheld', i);
+  check(
+    'the game can still be saved after both, also from another browser',
+    saved.status === 200 && saved.data.score === run.score,
+    saved,
+  );
+};
+
 const settlesARace = async (runs, keys) => {
   const [, , , , e, f] = keys;
   const rivals = [
@@ -441,14 +469,15 @@ const givesTheTeamATool = async () => {
   check('the tool refuses an unknown name', tool('remove', 'Ingen').status === 1);
 };
 
-const keys = Array.from({ length: 7 }, newKey);
+const keys = Array.from({ length: 9 }, newKey);
 await refusesNamesAndKeys();
-const runs = await finishedRuns(12);
+const runs = await finishedRuns(13);
 await givesANameToOneKey(runs, keys);
 await handsOverOldNames(runs, keys);
 await findsNamesAgain(keys);
 await answersWhereANameStands();
 await letsTheOwnerDelete(keys);
+await keepsNoNameWithoutAScore(runs[12], keys);
 await settlesARace(runs, keys);
 await slowsDownTheGreedy(runs, keys);
 await forgetsIdleNames(runs, keys);

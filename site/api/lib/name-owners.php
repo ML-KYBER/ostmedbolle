@@ -104,31 +104,30 @@ function check_name(PDO $db, string $name, string $owner): void
     }
 }
 
+/** Belongs in one transaction with the score the name is claimed for. */
 function claim_name(PDO $db, string $name, string $owner): void
 {
-    transaction($db, function () use ($db, $name, $owner): void {
-        check_name($db, $name, $owner);
-        $fold = name_fold($name);
-        $now = time();
-        if (name_owner($db, $fold) !== null) {
-            query($db, 'UPDATE navne SET navn = ?, sidst = ? WHERE fold = ?', [$name, $now, $fold]);
-            return;
-        }
-        query($db, 'INSERT INTO navne (fold, navn, kode, oprettet, sidst) VALUES (?, ?, ?, ?, ?)', [
-            $fold,
-            $name,
-            $owner,
-            $now,
-            $now,
-        ]);
-        query(
-            $db,
-            'INSERT INTO nye (net, dag, antal)
-             VALUES (?, ?, 1)
-             ON CONFLICT (net, dag) DO UPDATE SET antal = antal + 1',
-            [names_network(), date('Y-m-d')],
-        );
-    });
+    check_name($db, $name, $owner);
+    $fold = name_fold($name);
+    $now = time();
+    if (name_owner($db, $fold) !== null) {
+        query($db, 'UPDATE navne SET navn = ?, sidst = ? WHERE fold = ?', [$name, $now, $fold]);
+        return;
+    }
+    query($db, 'INSERT INTO navne (fold, navn, kode, oprettet, sidst) VALUES (?, ?, ?, ?, ?)', [
+        $fold,
+        $name,
+        $owner,
+        $now,
+        $now,
+    ]);
+    query(
+        $db,
+        'INSERT INTO nye (net, dag, antal)
+         VALUES (?, ?, 1)
+         ON CONFLICT (net, dag) DO UPDATE SET antal = antal + 1',
+        [names_network(), date('Y-m-d')],
+    );
 }
 
 function names_network(): string
