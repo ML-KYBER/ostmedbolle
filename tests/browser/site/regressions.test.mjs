@@ -1,3 +1,4 @@
+import http from 'node:http';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { filmOver } from '../../support/town/house-film.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
@@ -520,6 +521,43 @@ const bagShift = async (browser, engine) => {
   }
 };
 
+/** The site through a slow line: the map's page answers at once, and its text comes 1.5 s later. */
+const slowMap = async () => {
+  const { hostname, port } = new URL(BASE);
+  const line = http.createServer((request, response) => {
+    const { url, method, headers } = request;
+    const ask = http.request({ hostname, port, path: url, method, headers }, answer => {
+      response.writeHead(answer.statusCode, answer.headers);
+      response.flushHeaders();
+      setTimeout(() => answer.pipe(response), url === '/kort/' ? 1500 : 0);
+    });
+    request.pipe(ask);
+  });
+  await new Promise(done => line.listen(0, '127.0.0.1', done));
+  return { address: `http://127.0.0.1:${line.address().port}`, line };
+};
+
+const mapOnASlowLine = async browser => {
+  const { address, line } = await slowMap();
+  const visitor = await openVisitor(browser, address, {
+    device: desktop,
+    store: Object.fromEntries(SEEN.map(flag => [flag, '1'])),
+  });
+  const { page, troubles } = visitor;
+  await page.goto(`${address}/`);
+  await page.waitForSelector('.gade.spil .by-chip');
+  await sleep(1500);
+  await page.locator('.univers-kort .borg .uk').first().click();
+  const opened = await page.waitForSelector('.kortlag.vis', { timeout: 9000 }).then(
+    () => true,
+    () => false,
+  );
+  check('chromium: the gate opens a map whose page is slow to come', opened, troubles);
+  await visitor.close();
+  line.closeAllConnections();
+  line.close();
+};
+
 const phone = { ...devices['iPhone 13'] };
 const desktop = { viewport: { width: 1440, height: 900 } };
 const chrome = await chromium.launch();
@@ -532,6 +570,7 @@ await privacyFade(chrome);
 await sizes404(chrome, 'chromium', desktop);
 await holdsStill(chrome, 'chromium');
 await bagShift(chrome, 'chromium');
+await mapOnASlowLine(chrome);
 await chrome.close();
 const safari = await webkit.launch();
 for (const [width, height] of [

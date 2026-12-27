@@ -33,11 +33,15 @@ const centerOf = el => {
 const tellMap = (value, light) =>
   mapFrame?.contentWindow?.postMessage({ dyk: value, let: light }, location.origin);
 
+// While the map's page is on its way, its document can be there without a root element.
+const mapIsReady = () =>
+  Boolean(mapFrame.contentDocument?.documentElement?.classList.contains('klar'));
+
 const diveIn = async () => {
   const light = compactLayout.matches;
   const buttonCenter = centerOf(opener);
   const film = createFilm(light);
-  const wasReady = mapFrame.contentDocument?.documentElement.classList.contains('klar');
+  const wasReady = mapIsReady();
   tellMap('op', light);
   if (light) opener.animate({ scale: [1, 0.9, 1.04] }, { duration: 180, easing: 'ease-out' });
   flyPlane(film, true, light);
@@ -133,7 +137,7 @@ const sendMapInsets = () => {
 
 const waitForMap = () =>
   new Promise(resolve => {
-    if (mapFrame.contentDocument?.documentElement.classList.contains('klar')) return resolve();
+    if (mapIsReady()) return resolve();
     resolveMapReady = resolve;
     setTimeout(resolve, 6000);
   });
