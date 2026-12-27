@@ -560,30 +560,37 @@ const mapOnASlowLine = async browser => {
 
 const phone = { ...devices['iPhone 13'] };
 const desktop = { viewport: { width: 1440, height: 900 } };
-const chrome = await chromium.launch();
-await games(chrome, desktop, 'chromium 1440', false);
-await scrollFade(chrome, { viewport: { width: 1440, height: 600 } }, 'chromium 1440', false);
-await cheeseTotal(chrome);
-await footerHidden(chrome);
-await tooltip(chrome);
-await privacyFade(chrome);
-await sizes404(chrome, 'chromium', desktop);
-await holdsStill(chrome, 'chromium');
-await bagShift(chrome, 'chromium');
-await mapOnASlowLine(chrome);
-await chrome.close();
-const safari = await webkit.launch();
-for (const [width, height] of [
-  [667, 331],
-  [844, 340],
-  [932, 378],
-])
-  await landscape(safari, 'webkit', width, height);
-await thanks(safari, phone, 'webkit iphone', true);
-await scrollFade(safari, phone, 'webkit iphone', true);
-await touchTargets(safari);
-await sizes404(safari, 'webkit iphone', phone);
-await holdsStill(safari, 'webkit');
-await bagShift(safari, 'webkit');
-await safari.close();
+const inChrome = async () => {
+  const chrome = await chromium.launch();
+  await games(chrome, desktop, 'chromium 1440', false);
+  await scrollFade(chrome, { viewport: { width: 1440, height: 600 } }, 'chromium 1440', false);
+  await cheeseTotal(chrome);
+  await footerHidden(chrome);
+  await tooltip(chrome);
+  await privacyFade(chrome);
+  await sizes404(chrome, 'chromium', desktop);
+  await holdsStill(chrome, 'chromium');
+  await bagShift(chrome, 'chromium');
+  await mapOnASlowLine(chrome);
+  await chrome.close();
+};
+
+const inSafari = async () => {
+  const safari = await webkit.launch();
+  for (const [width, height] of [
+    [667, 331],
+    [844, 340],
+    [932, 378],
+  ])
+    await landscape(safari, 'webkit', width, height);
+  await thanks(safari, phone, 'webkit iphone', true);
+  await scrollFade(safari, phone, 'webkit iphone', true);
+  await touchTargets(safari);
+  await sizes404(safari, 'webkit iphone', phone);
+  await holdsStill(safari, 'webkit');
+  await bagShift(safari, 'webkit');
+  await safari.close();
+};
+
+await Promise.all([inChrome(), inSafari()]);
 finish();
