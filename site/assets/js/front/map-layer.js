@@ -191,7 +191,15 @@ const preloadOnPhones = () => {
   const calm = () =>
     !hero.main.inert &&
     !root.classList.contains('velkomst') &&
+    !town?.classList.contains('havn-ud') &&
     document.visibilityState === 'visible';
+  // WebKit holds the next page back for as long as the map is still on its way.
+  town?.addEventListener('street:leave', () => {
+    if (!mapFrame || mapOpen || mapIsReady()) return;
+    mapFrame.remove();
+    mapFrame = null;
+    setTimeout(check, 500);
+  });
   town?.addEventListener('street:step', event => {
     const here = event.detail.stop < castle;
     if (here && !atCastle) atCastle = performance.now();
