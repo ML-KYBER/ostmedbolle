@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
-import { openUnsavedMap } from '../../support/map/unsaved.mjs';
+import { openUnsavedMap, saveAgain } from '../../support/map/unsaved.mjs';
 import { faultsOf, openMap } from '../../support/map/visit.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
@@ -9,6 +9,7 @@ import { createSuite } from '../../support/suite.mjs';
 const address = await siteAddress();
 const SHOTS = path.join(RESULTS, 'rate');
 const PLACE = 'rondo';
+const WIDE = { width: 1440, height: 900 };
 const FOLK = '#sted .kort-folk:visible, #sted .folk-linje:visible';
 
 const { part, finish } = createSuite();
@@ -305,8 +306,43 @@ const withoutStorage = async () => {
   await browser.close();
 };
 
+const rateNow = async (page, slug) => {
+  await page.evaluate(place => (location.hash = `#${place}`), slug);
+  await page.locator('#sted h2:visible', { hasText: new RegExp(slug, 'i') }).waitFor();
+  await page.waitForTimeout(900);
+  await openForm(page);
+  await rate(page, [
+    ['bolle', 5],
+    ['ost', 4],
+    ['smor', 3],
+  ]);
+  await page.waitForTimeout(4600);
+  await send(page);
+  return page.textContent('.fakta');
+};
+
+const savingAgain = async () => {
+  const check = part('saving works again');
+  const browser = await chromium.launch();
+  const visitor = await openUnsavedMap(browser, address, '#benji', { viewport: WIDE });
+  const { page } = visitor;
+  await page.waitForSelector('#sted.ind', { timeout: 20_000 });
+  await rateNow(page, 'benji');
+  await saveAgain(page);
+  const kept = await rateNow(page, 'hart');
+  check('the thanks have no warning', !kept.includes('kan ikke huske'), kept);
+  for (const place of ['hart', 'benji']) {
+    await page.goto('about:blank');
+    await page.goto(`${address}/kort/#${place}`);
+    await page.waitForSelector('#sted.ind', { timeout: 20_000 });
+    const again = await rateNow(page, place);
+    check(`after a reload ${place} still has one visitor`, again.includes('1 har bedømt'), again);
+  }
+  await browser.close();
+};
+
 for (const [label, engine, device] of [
-  ['chromium desktop', chromium, { viewport: { width: 1440, height: 900 } }],
+  ['chromium desktop', chromium, { viewport: WIDE }],
   ['webkit iPhone', webkit, devices['iPhone 13']],
 ]) {
   const check = part(label);
@@ -332,4 +368,5 @@ const browser = await webkit.launch();
 await comeBack(browser, small, part('webkit 320 again'), 'webkit-320');
 await browser.close();
 await withoutStorage();
+await savingAgain();
 finish();

@@ -1,9 +1,9 @@
-import { pageStorage } from '../../../assets/js/core/storage.js';
 import { map } from '../map/map.js';
 import { EMPTY_COLLECTION } from '../map/style.js';
 import { state } from '../core/state.js';
 import { PLACE_SLUGS } from '../places/places.js';
 import { normalizeSearchText } from '../core/words.js';
+import { ownMarks } from './browser-id.js';
 
 export const VOTE_API = '/api/stem.php';
 export const KIND_LABELS = { c: 'Café', b: 'Bageri', k: 'Konditori', r: 'Kaffebar' };
@@ -75,7 +75,7 @@ export const fetchVoteData = async fresh => {
 };
 
 export const myVote = () => {
-  const stored = pageStorage.read('bmo-stem');
+  const stored = ownMarks.read('bmo-stem');
   return stored && vote.data && stored.runde === vote.data.runde ? stored.sted : null;
 };
 

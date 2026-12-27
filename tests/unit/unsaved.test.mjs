@@ -28,35 +28,41 @@ const start = (refusals = {}, store = {}) => {
   for (const [key, value] of Object.entries(store)) saved.set(key, JSON.stringify(value));
 };
 
-begin('the code for ratings and votes');
-const { browserId, isIdKept } = await import('../../site/kort/js/community/browser-id.js');
+const { browserId, ownMarks } = await import('../../site/kort/js/community/browser-id.js');
 const ID = /^[0-9a-f]{64}$/;
-for (const [name, refusals] of [
-  ['full', { set: true }],
-  ['blocked', { set: true, get: true, remove: true }],
-]) {
-  start(refusals);
-  const [first, second] = [browserId(), browserId()];
-  check(`stays the same while storage is ${name}`, ID.test(first) && first === second);
-  check(`says that it is not kept while storage is ${name}`, isIdKept?.() === false);
-}
+const RATINGS = 'bmo-bedom';
 const older = 'a'.repeat(64);
-const { pageStorage } = await import('../../site/assets/js/core/storage.js');
-start();
-pageStorage?.write('bmo-enhed', older);
-check('is saved as before', saved.get('bmo-enhed') === `"${older}"`);
-check('is read back', browserId() === older && isIdKept?.());
+const saveCode = () => JSON.parse(saved.get('bmo-enhed') ?? 'null');
+const saveRatings = () => Object.keys(JSON.parse(saved.get(RATINGS) ?? '{}')).join();
 
-begin('what could not be saved');
-start({ set: true }, { sted: 'a' });
-pageStorage?.write('sted', 'b');
-check('is read instead of the old value', pageStorage?.read('sted') === 'b');
-pageStorage?.remove('sted');
-check('can be removed', pageStorage?.read('sted') === null);
+begin('the code for ratings and votes');
+start({}, { 'bmo-enhed': older });
+check('is read back', browserId() === older);
 start();
-pageStorage?.write('sted', 'c');
-saved.set('sted', '"d"');
-check('gives way when saving works again', pageStorage?.read('sted') === 'd');
+const made = browserId();
+check('is saved when it is made', ID.test(made) && saveCode() === made && browserId() === made);
+start({ set: true });
+const standIn = browserId();
+check('stays the same while storage is full', ID.test(standIn) && browserId() === standIn);
+start({ set: true, get: true, remove: true });
+check('stays the same while storage is blocked', browserId() === standIn);
+
+begin('what the visitor has rated');
+start({ set: true });
+ownMarks.write(RATINGS, { juno: 1 });
+check('is read although it is not saved', ownMarks.read(RATINGS)?.juno === 1);
+check('and says so', !ownMarks.isKept(RATINGS));
+start({}, { 'bmo-enhed': older });
+ownMarks.write(RATINGS, { juno: 1, hart: 1 });
+check('is not saved beside the code of another tab', !saved.has(RATINGS) && saveCode() === older);
+check('and keeps its own code', browserId() === standIn && !ownMarks.isKept(RATINGS));
+start();
+ownMarks.write(RATINGS, { juno: 1, hart: 1 });
+check('is saved with its code when saving works again', saveRatings() === 'juno,hart');
+check('and the code is the one that was sent', saveCode() === standIn && ownMarks.isKept(RATINGS));
+start({ set: true }, { 'bmo-enhed': older });
+ownMarks.write(RATINGS, { juno: 1 });
+check('says so when only the list cannot be saved', !ownMarks.isKept(RATINGS));
 
 begin('the answer about statistics');
 const { consented, isOldYesLeft, saveConsent, storedConsent } =

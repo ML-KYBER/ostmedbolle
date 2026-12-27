@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
-import { openUnsavedMap } from '../../support/map/unsaved.mjs';
+import { openUnsavedMap, saveAgain } from '../../support/map/unsaved.mjs';
 import { faultsOf, openMap } from '../../support/map/visit.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
@@ -188,6 +188,33 @@ const withoutStorage = async () => {
   await browser.close();
 };
 
+// Other places than above: one network has only a few votes for each.
+const savingAgain = async () => {
+  const check = part('saving works again');
+  const browser = await chromium.launch();
+  const device = { viewport: { width: 1440, height: 900 } };
+  const { page } = await openUnsavedMap(browser, address, '#stem', device);
+  const sheet = page.locator('#sted .indhold');
+  await page.waitForSelector('#sted .stem-soeg input', { timeout: 20_000 });
+  await openFirstHit(page, sheet, 'brød');
+  await vote(page, sheet);
+  await backToRace(page, sheet);
+  await saveAgain(page);
+  const moved = await openFirstHit(page, sheet, 'coffee');
+  await vote(page, sheet);
+  await page.goto('about:blank');
+  await page.goto(`${address}/kort/#stem`);
+  await page.waitForSelector('#sted .din-stemme:not([hidden]) .ryd', { timeout: 20_000 });
+  const own = await textOf(sheet.locator('.din-stemme .navn-knap'));
+  check('after a reload the vote is known', own === moved, own);
+  const last = await openFirstHit(page, sheet, 'konditori');
+  await vote(page, sheet);
+  await backToRace(page, sheet);
+  const race = await sheet.locator('.loeb li b').allTextContents();
+  check('and it can still be moved', race.join() === last, race);
+  await browser.close();
+};
+
 for (const [label, engine, device] of [
   ['chromium desktop', chromium, { viewport: { width: 1440, height: 900 } }],
   ['webkit iPhone', webkit, devices['iPhone 13']],
@@ -213,4 +240,5 @@ for (const [label, engine, device] of [
   await browser.close();
 }
 await withoutStorage();
+await savingAgain();
 finish();

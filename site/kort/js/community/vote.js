@@ -1,6 +1,5 @@
 import { shareOrCopy } from '../../../assets/js/core/share.js';
 import { make } from '../../../assets/js/core/elements.js';
-import { pageStorage } from '../../../assets/js/core/storage.js';
 import {
   FALLBACK_ERROR,
   pendingChallenges,
@@ -33,7 +32,7 @@ import {
 } from '../core/panel.js';
 import { PLACE_SLUGS, showPlace } from '../places/places.js';
 import { actions, state } from '../core/state.js';
-import { browserId, isIdKept } from './browser-id.js';
+import { browserId, ownMarks } from './browser-id.js';
 import {
   KIND_LABELS,
   VOTE_API,
@@ -92,7 +91,7 @@ const castVote = async (candidate, button, status) => {
       isVoteFor(candidate.slug),
     );
     setVoteData(result);
-    pageStorage.write('bmo-stem', { runde: result.runde, sted: result.din });
+    ownMarks.write('bmo-stem', { runde: result.runde, sted: result.din });
     if (state.view === 'kandidat' && vote.activeSlug === candidate.slug) {
       renderCandidate(candidate, false, `Tak! Din stemme på ${candidate.name} er talt med.`);
       if (voteElements.count) launchConfetti(voteElements.count);
@@ -175,7 +174,7 @@ const ruleText = (candidate, mySlug) => {
   const { aaben, runde } = vote.data;
   if (!aaben)
     return `Afstemningen for ${monthName(runde)} er slut. Næste starter 1. ${nextMonthName(runde)}.`;
-  if (mySlug && !isIdKept()) return NOT_KEPT;
+  if (mySlug && !ownMarks.isKept('bmo-stem')) return NOT_KEPT;
   const myCandidate = mySlug && mySlug !== candidate.slug && vote.candidatesBySlug.get(mySlug);
   return myCandidate ? `Du har stemt på ${myCandidate.name}. ${ONE_VOTE_RULE}` : ONE_VOTE_RULE;
 };
@@ -212,7 +211,7 @@ export const withdrawVote = async (button, status) => {
   try {
     const withdrawal = { action: 'fortryd', enhed: browserId() };
     setVoteData(await postJson(withdrawal, VOTE_API, isVoteFor(null)));
-    pageStorage.write('bmo-stem', null);
+    ownMarks.write('bmo-stem', null);
     if (state.view === 'kandidat' && vote.candidatesBySlug.get(vote.activeSlug))
       renderCandidate(
         vote.candidatesBySlug.get(vote.activeSlug),

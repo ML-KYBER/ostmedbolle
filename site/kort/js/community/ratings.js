@@ -1,5 +1,4 @@
 import { make } from '../../../assets/js/core/elements.js';
-import { pageStorage } from '../../../assets/js/core/storage.js';
 import { oneDecimal } from '../../../assets/js/core/text.js';
 import {
   FALLBACK_ERROR,
@@ -13,7 +12,7 @@ import { createButton, createPrivacyNote, fullSetScoreParts } from '../core/part
 import { createBackButton, replaceSheetContent, sheetContent } from '../core/panel.js';
 import { activePlace, showPlace } from '../places/places.js';
 import { actions, state } from '../core/state.js';
-import { browserId, isIdKept } from './browser-id.js';
+import { browserId, ownMarks } from './browser-id.js';
 import {
   RATING_API,
   communityScores,
@@ -49,7 +48,7 @@ const PICK_PROMPT = 'Vælg bolle, ost og smør';
 const isRated = answer => Number.isFinite(answer.bmo) && Array.isArray(answer.folk);
 const isTakenBack = answer => Array.isArray(answer.folk);
 
-const myRatings = () => pageStorage.read('bmo-bedom') || {};
+const myRatings = () => ownMarks.read('bmo-bedom') || {};
 
 const communityScoreText = (entry, short) => {
   if (!entry || !entry[0]) return 'Ikke bedømt af community';
@@ -140,7 +139,7 @@ const deleteButton = (place, status, hold = () => {}) => {
       const deleted = await inTurn(place, () => postJson(request, RATING_API, isTakenBack));
       const ratings = myRatings();
       delete ratings[place.slug];
-      pageStorage.write('bmo-bedom', ratings);
+      ownMarks.write('bmo-bedom', ratings);
       rememberCommunityScore(place.slug, deleted.folk);
       if (activePlace() !== place || !button.isConnected) return showCommunityScore(place);
       showPlace(place, false);
@@ -238,7 +237,7 @@ const openRatingForm = (place, fromKeyboard) => {
       const result = await turn;
       const ratings = myRatings();
       ratings[place.slug] = { ...rating, bmo: result.bmo, kit: result.kit };
-      pageStorage.write('bmo-bedom', ratings);
+      ownMarks.write('bmo-bedom', ratings);
       rememberCommunityScore(place.slug, result.folk);
       const isLast = lastRequest[place.slug] === turn;
       if (isLast && state.view === 'bedom' && activePlace() === place) showThanks(place, result);
@@ -276,7 +275,7 @@ const showThanks = (place, result) => {
   const facts = make('ul', 'fakta');
   if (official != null) facts.append(make('li', null, `Bolle med Ost gav ${oneDecimal(official)}`));
   facts.append(make('li', null, communityScoreText(result.folk, false)));
-  if (!isIdKept()) facts.append(make('li', null, NOT_KEPT));
+  if (!ownMarks.isKept('bmo-bedom')) facts.append(make('li', null, NOT_KEPT));
   const buttons = make('div', 'tak-knapper');
   if (place.kandidat) {
     const voteButton = createButton('ig stem-knap', 'Stem på stedet');
