@@ -23,7 +23,7 @@ import { createWalking } from './walking.js';
 const HOP = 0.8;
 const LANDINGS = {
   by: { at: 1240, facing: 1, from: { x: 1000, up: 430 }, arc: 90 },
-  hav: { at: 1430, facing: -1, from: SEATED, arc: 130 },
+  hav: { at: 1392, facing: 1, from: SEATED, arc: 130 },
 };
 const CARD_KEYS = { k: 'kort', m: 'kort', b: 'bog' };
 

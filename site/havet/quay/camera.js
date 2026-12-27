@@ -37,7 +37,7 @@ export const createCamera = view => {
   document.addEventListener('dialogue:close', () => (box = null));
 
   const lift = () => {
-    if (!box?.isConnected || !dialogueOpen()) return 0;
+    if (!box?.isConnected || !dialogueOpen()) return view.shift;
     const roof = box.offsetTop - 40;
     const water = (WATERLINE - view.top) * view.scale;
     const head = (560 - view.top) * view.scale;

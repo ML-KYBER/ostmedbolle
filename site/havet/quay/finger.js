@@ -8,7 +8,7 @@ const speedOf = (samples, event) => {
 };
 
 /** A drag moves the quay, also when it begins on a thing. A tap without a drag goes to `onTap`. */
-export const followFinger = (root, view, { walking, blocked, onTap }) => {
+export const followFinger = (root, view, { walking, blocked, quiet, onTap }) => {
   let hand = null;
   let swallowUntil = 0;
 
@@ -55,7 +55,7 @@ export const followFinger = (root, view, { walking, blocked, onTap }) => {
     if (hand?.id !== event.pointerId) return;
     const { engaged, caught, onThing, samples } = hand;
     hand = null;
-    walking.letGo(engaged ? speedOf(samples, event) / view.scale : 0);
+    walking.letGo(engaged && !quiet() ? speedOf(samples, event) / view.scale : 0);
     if (engaged || caught) swallowUntil = performance.now() + 500;
     else if (!onThing && event.type === 'pointerup') onTap(event);
   };

@@ -40,9 +40,9 @@ export const createWalking = ({ sound, onArrive, onExit }) => {
 
   const settle = () => {
     if (stride.target === stride.at) return false;
-    const out = stride.target <= exit;
-    stride.put(stride.target);
-    return out;
+    stride.at = stride.target;
+    stride.speed = 0;
+    return stride.at <= exit;
   };
 
   const pushed =

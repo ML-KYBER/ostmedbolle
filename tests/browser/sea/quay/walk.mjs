@@ -66,6 +66,28 @@ export const arrows = async (page, name) => {
   );
 };
 
+/** A real finger, on the boathouse. */
+export const finger = async (page, name) => {
+  if (page.context().browser().browserType().name() !== 'chromium') return;
+  await landed(page);
+  const client = await page.context().newCDPSession(page);
+  const touch = (type, ...points) =>
+    client.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: points.map(x => ({ x, y: 480 })),
+    });
+  await touch('touchStart', 120);
+  for (let x = 130; x <= 300; x += 10) {
+    await touch('touchMove', x);
+    await page.waitForTimeout(12);
+  }
+  await touch('touchEnd');
+  await page.waitForTimeout(900);
+  const { x } = await place(page);
+  check(`${name}: moves the quay and coasts`, x < STOPS.boathouse - 260, x);
+  check(`${name}: and opens nothing`, (await cards(page)) === 0);
+};
+
 /** Between the ends the quay moves and he does not. */
 export const steady = async (page, name) => {
   await page.keyboard.press('Home');
@@ -128,6 +150,13 @@ export const keys = async (page, name) => {
 };
 
 export const calm = async (page, name) => {
+  await landed(page);
+  await drag(page, 100);
+  const pulled = STOPS.boathouse - (await place(page)).x;
+  check(`${name}: a finger still moves the quay`, Math.abs(pulled - 125.6) < 4, pulled);
+  await page.keyboard.press('End');
+  await restsAt(page, STOPS.boat);
+  for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   await page.waitForTimeout(100);
   const board = await place(page);

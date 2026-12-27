@@ -34,6 +34,7 @@ const visits = [
   ['news 320', { hav: FREIGHT, size: [320, 568] }, news],
   ['back from the sea', {}, home],
   ['drag', {}, walk.drags],
+  ['finger', {}, walk.finger],
   ['arrows', {}, walk.arrows],
   ['steady phone', {}, walk.steady],
   ['steady computer', { size: COMPUTER }, walk.steady],
