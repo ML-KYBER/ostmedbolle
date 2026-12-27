@@ -25,6 +25,19 @@ const pitchOf = who => {
   return 130 + (sum % 9) * 14;
 };
 
+const BELOW = 0.8;
+const ABOVE = 0.55;
+const CHEST = 0.3;
+const HIGHEST = 2600;
+
+/** A round vowel: strongest around `middle`, and falling gently to both sides of it. */
+const mouthOf = (pitch, middle) =>
+  Array.from({ length: Math.floor(HIGHEST / pitch) }, (_, i) => {
+    const octaves = Math.log2((pitch * (i + 1)) / middle);
+    const away = octaves / (octaves < 0 ? BELOW : ABOVE);
+    return Math.max(i ? 0 : CHEST, Math.exp(-0.5 * away * away));
+  });
+
 export const animals = {
   gull: (kit, out) => {
     const pitch = vary(880, 0.08);
@@ -96,23 +109,16 @@ export const animals = {
       const last = i === count - 1;
       const length = randomBetween(0.13, 0.18) * (last ? 1.5 : 1);
       const pitch = base * (1.1 - 0.06 * i) * randomBetween(0.95, 1.05);
-      const melody = [pitch * 0.97, pitch * 1.04, pitch * (last ? 0.74 : 0.92)];
-      const shape = {
+      kit.tone(out, {
         at,
         length,
+        overtones: mouthOf(pitch, randomBetween(400, 540)),
+        freq: [pitch * 0.97, pitch * 1.04, pitch * (last ? 0.74 : 0.92)],
+        gain: 0.2,
         attack: 0.045,
         hold: length * 0.3,
         vibrato: [5.5, pitch * 0.012],
-      };
-      kit.tone(out, {
-        ...shape,
-        type: 'triangle',
-        freq: melody,
-        gain: 0.16,
-        low: randomBetween(480, 860),
-        q: 0.5,
       });
-      kit.tone(out, { ...shape, freq: melody.map(tone => tone * 2), gain: 0.09 });
       at += length * 0.88;
     }
     return at + 0.1;

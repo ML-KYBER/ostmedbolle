@@ -55,6 +55,18 @@ export const createKit = context => {
       param.exponentialRampToValueAtTime(points[i], start + (length * i) / (points.length - 1));
   };
 
+  /** One wave from the strength of each overtone. The phases are spread, so it has no sharp peaks. */
+  const waveOf = strengths => {
+    const real = new Float32Array(strengths.length + 1);
+    const imag = new Float32Array(strengths.length + 1);
+    strengths.forEach((strength, i) => {
+      const phase = (Math.PI * i * (i + 1)) / strengths.length;
+      real[i + 1] = strength * Math.sin(phase);
+      imag[i + 1] = strength * Math.cos(phase);
+    });
+    return context.createPeriodicWave(real, imag);
+  };
+
   const tone = (
     out,
     {
@@ -62,6 +74,7 @@ export const createKit = context => {
       length = 0.2,
       freq = 440,
       type = 'sine',
+      overtones,
       gain = 0.2,
       attack = 0.008,
       hold = 0,
@@ -74,7 +87,8 @@ export const createKit = context => {
     const start = context.currentTime + LEAD + at;
     const osc = context.createOscillator();
     const env = envelope(out, start, length, gain, attack, hold);
-    osc.type = type;
+    if (overtones) osc.setPeriodicWave(waveOf(overtones));
+    else osc.type = type;
     sweep(osc.frequency, [].concat(freq), start, length);
     if (vibrato) lfo(osc.frequency, vibrato[0], vibrato[1], start, start + length);
     let tail = env;
