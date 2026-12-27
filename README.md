@@ -82,7 +82,7 @@ The endpoints make their own databases in `data/` at the first request. The invi
 | Document                                                                   | What is in it                                               |
 | -------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | [Architecture](docs/architecture.md)                                       | How it hangs together, and where things are                 |
-| [Decisions](docs/decisions/README.md)                                      | Fourteen choices, why they were made and what they cost     |
+| [Decisions](docs/decisions/README.md)                                      | Fifteen choices, why they were made and what they cost      |
 | [Design](docs/design.md)                                                   | Why a list became a town, and the rules the drawings follow |
 | [Security](docs/security.md)                                               | What is guarded against what, and where it stops            |
 | [Performance](docs/performance.md), [accessibility](docs/accessibility.md) | The habits and the measurements                             |
