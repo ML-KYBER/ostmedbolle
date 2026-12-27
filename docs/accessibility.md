@@ -17,6 +17,6 @@ The town is a list first. Everything the street shows is a link in an HTML list,
 
 - Two coloured words on Bolleindekset have a contrast of 3.75 to 1, where 4.5 is asked for.
 - The two source links on the map are 17 px high, where 24 is asked for.
-- On a phone the smallest labels in the town and on the map are 10.6 px.
+- On a phone the smallest labels are 10 px in the town, held sideways, and 10.6 px on the map.
 
 Lighthouse gives 100 on every page but Bolleindekset and the map, which get 96.
