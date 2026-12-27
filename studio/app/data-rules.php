@@ -135,6 +135,12 @@ function clean_link(mixed $value): ?string
     return 'https://www.instagram.com/' . $match[1] . '/' . $match[2] . '/';
 }
 
+// A calendar day, not 86400 seconds: the night the clock changes is shorter or longer.
+function day_after(int $time): string
+{
+    return date('Y-m-d', strtotime('+1 day', $time));
+}
+
 function clean_date(mixed $value): string
 {
     if (
@@ -144,7 +150,7 @@ function clean_date(mixed $value): string
     ) {
         invalid_field('dato');
     }
-    if ($value < '2015-01-01' || $value > date('Y-m-d', now() + 86400)) {
+    if ($value < '2015-01-01' || $value > day_after(now())) {
         invalid_field('dato');
     }
     return $value;

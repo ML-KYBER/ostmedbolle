@@ -1,4 +1,3 @@
-const DAY_MS = 86400000;
 const COPENHAGEN = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Copenhagen' });
 const NUMBER = '(-?\\d{1,3}(?:\\.\\d+)?)';
 const POSITIONS = [
@@ -19,12 +18,13 @@ const COMMA_POSITION = /^\s*(-?\d{1,3},\d+)\s*[;\s]\s*(-?\d{1,3},\d+)\s*$/;
 const INSTAGRAM =
   /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/(?:[A-Za-z0-9._]+\/)?(p|reel)\/([A-Za-z0-9_-]{5,30})(?:[/?#].*)?$/i;
 
-export function today() {
-  return COPENHAGEN.format(new Date());
+export function today(now = new Date()) {
+  return COPENHAGEN.format(now);
 }
 
-export function tomorrow() {
-  return COPENHAGEN.format(new Date(Date.now() + DAY_MS));
+export function tomorrow(now = new Date()) {
+  const [year, month, day] = today(now).split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
 }
 
 export function parseDecimal(text) {

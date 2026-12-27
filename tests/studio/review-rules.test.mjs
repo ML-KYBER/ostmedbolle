@@ -1,5 +1,8 @@
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 import * as draftRules from '../../studio/public/assets/js/review/review-rules.js';
 import * as typed from '../../studio/public/assets/js/review/typed-values.js';
+import { ROOT } from '../support/paths.mjs';
 import { createStudioSuite } from '../support/studio/suite.mjs';
 
 const { check, finish } = createStudioSuite();
@@ -166,5 +169,30 @@ check(
     bun: 4,
   }),
 );
+
+// The nights the clock changes in Copenhagen: one day has 23 hours, another 25.
+const RULES = path.join(ROOT, 'studio/app/data-rules.php');
+const serverTomorrow = time =>
+  execFileSync(
+    'php',
+    [
+      '-r',
+      'date_default_timezone_set("Europe/Copenhagen"); require $argv[1]; echo day_after((int) $argv[2]);',
+      '--',
+      RULES,
+      String(time / 1000),
+    ],
+    { encoding: 'utf8' },
+  );
+for (const [moment, next] of [
+  ['2026-03-28T23:30:00+01:00', '2026-03-29'],
+  ['2026-10-25T00:30:00+02:00', '2026-10-26'],
+  ['2026-12-31T23:30:00+01:00', '2027-01-01'],
+]) {
+  const inBrowser = typed.tomorrow(new Date(moment));
+  const onServer = serverTomorrow(Date.parse(moment));
+  check(`date: tomorrow seen from ${moment}`, inBrowser === next, inBrowser);
+  check(`date: the server agrees from ${moment}`, onServer === next, onServer);
+}
 
 finish();
