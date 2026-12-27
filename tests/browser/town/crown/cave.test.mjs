@@ -491,10 +491,8 @@ const barricade = async (browser, options, tag, { calm = false, dark = false } =
     await page.evaluate(() => (document.querySelector('.gade-strip').scrollLeft = 0));
     await sleep(500);
   } else {
-    await page.keyboard.down('ArrowLeft');
-    await sleep(3500);
-    await page.keyboard.up('ArrowLeft');
-    await sleep(900);
+    await page.keyboard.press('ArrowLeft');
+    await sleep(2500);
   }
   const end = await look();
   check('the barricade is seen whole', end.barLeft >= 0 && end.barRight < end.width, end);
@@ -506,13 +504,17 @@ const barricade = async (browser, options, tag, { calm = false, dark = false } =
   );
   check('the barricade is clear of Bolleborgen', end.barRight <= end.castle + 2, end);
   if (!calm) {
+    const chased = on =>
+      page.evaluate(on => document.documentElement.classList.toggle('jagt', on), on);
+    await chased(true);
     await page.keyboard.down('ArrowLeft');
     await sleep(900);
     await page.keyboard.up('ArrowLeft');
     await sleep(500);
     const again = await look();
+    await chased(false);
     check(
-      'he cannot go further',
+      'he cannot go further while he is chased',
       Math.abs(again.p - end.p) < 1 && again.walkerLeft === end.walkerLeft,
       [end, again],
     );
