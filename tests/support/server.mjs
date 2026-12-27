@@ -63,8 +63,13 @@ export const serve = async ({
   if (onError) server.stderr.on('data', onError);
   // PHP's workers live on when their parent stops, so the whole group goes.
   const stop = () => {
-    if (server.exitCode === null && !server.killed) process.kill(-server.pid);
+    if (server.exitCode !== null || server.killed) return;
     server.killed = true;
+    try {
+      process.kill(-server.pid);
+    } catch {
+      // Whoever stopped the suite has stopped the server too.
+    }
   };
   process.on('exit', stop);
   const address = `http://127.0.0.1:${own}`;
