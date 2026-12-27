@@ -31,8 +31,8 @@ import {
   sheetContent,
   updateToolbarButtons,
 } from '../core/panel.js';
-import { showPlace } from '../places/places.js';
-import { state } from '../core/state.js';
+import { PLACE_SLUGS, showPlace } from '../places/places.js';
+import { actions, state } from '../core/state.js';
 import { browserId } from './browser-id.js';
 import {
   KIND_LABELS,
@@ -290,6 +290,11 @@ export const openCandidate = async (
   fromKeyboard = false,
   returnTo = null,
 ) => {
+  const reviewed = PLACE_SLUGS.indexOf(slug);
+  if (reviewed >= 0) {
+    actions.openPlace(reviewed, flight, fromKeyboard);
+    return;
+  }
   await loadCandidates().catch(() => {});
   const candidate = vote.candidatesBySlug?.get(slug);
   if (!candidate) {

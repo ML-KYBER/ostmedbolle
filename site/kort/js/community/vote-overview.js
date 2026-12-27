@@ -146,7 +146,9 @@ const winnerBlock = result => {
   }
   const [slug, votes] = result.winner;
   const candidate = vote.candidatesBySlug.get(slug);
-  const reviewedIndex = steder.findIndex(place => place.folket?.[0] === result.round);
+  const reviewedIndex = steder.findIndex(
+    place => place.slug === slug || place.folket?.[0] === result.round,
+  );
   box.append(make('small', null, title));
   if (reviewedIndex >= 0) {
     const button = createButton('navn-knap', steder[reviewedIndex].navn);

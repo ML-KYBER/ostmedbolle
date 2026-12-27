@@ -88,6 +88,8 @@ const candidateLeaf = JSON.stringify({
   besog: [visit('2026-12-04', 4.2, 32.0)],
   bun: 5,
 });
+const chainSlug = 'reinh-van-hauen';
+const chainLeaf = candidateLeaf.replace(`"slug":"${candidateSlug}"`, `"slug":"${chainSlug}"`);
 const badBunLeaf = testLeaf.replace('"bun":3', '"bun":9');
 
 const team = signed.createTeam();
@@ -515,6 +517,57 @@ const scenarioRun = async (browser, label, device, scenario) => {
   await opened.visitor.close();
 };
 
+const votesWithTheReviewed = now => ({
+  runde: '2026-12',
+  slut: now + 86400,
+  aaben: true,
+  nu: now,
+  stemmer: [
+    [chainSlug, 3],
+    [candidateSlug, 1],
+  ],
+  min: 10,
+  forrige: { runde: '2026-11', top: [[chainSlug, 12]] },
+});
+
+const aReviewedCandidate = async (browser, label, device) => {
+  const say = part(`${label}, a reviewed candidate`);
+  const file = team.publish([...leaves, chainLeaf]);
+  const { visitor, page } = await openScenario(browser, device, { file });
+  const answer = votesWithTheReviewed(Math.floor(Date.now() / 1000));
+  await page.route('**/api/stem.php', route => route.fulfill({ json: answer }));
+  const sheet = page.locator('#sted .indhold');
+  const opensItsCard = async () => {
+    await page.waitForFunction(slug => location.hash === `#${slug}`, chainSlug, { timeout: 5000 });
+    const name = await sheet.locator('h2').first().textContent();
+    return name === 'Kandidatbageriet' && (await sheet.locator('.stem-knap').count()) === 0;
+  };
+  const isOpened = () => opensItsCard().catch(() => false);
+  const voteButtons = async slug => {
+    await page.goto(`${address}/kort/#${slug}`);
+    await page.reload();
+    const card = sheet.locator('.ubesoegt');
+    await card.waitFor({ state: 'attached', timeout: 20_000 });
+    return card.locator('button', { hasText: 'Stem på' }).count();
+  };
+
+  await page.goto(`${address}/kort/#stem/${chainSlug}`);
+  say("a shared link to it opens the place's card", await isOpened());
+  await page.goto(`${address}/kort/#stem`);
+  await sheet.locator('.vinder').waitFor({ timeout: 10_000 });
+  const winner = await sheet.locator('.vinder').textContent();
+  say('the last winner is told as reviewed', winner.includes('BMO har anmeldt den.'), winner);
+  await sheet.locator('.loeb button').first().click();
+  say("its row in the race opens the place's card", await isOpened());
+  say(
+    'another shop in the chain offers no vote, a chain without a review does',
+    (await voteButtons(`${chainSlug}-osterbro`)) === 0 &&
+      (await voteButtons('bagerdygtigt-valby')) === 1,
+  );
+  say('no errors', !visitor.troubles.length, visitor.troubles.slice(0, 4));
+  await visitor.close();
+};
+
 await servedAsIs().then(otherRequests);
 await studiosListsRule();
 for (const [label, engine, device, names] of [
@@ -525,6 +578,7 @@ for (const [label, engine, device, names] of [
   for (const scenario of SCENARIOS)
     if (!names || names.includes(scenario.name))
       await scenarioRun(browser, label, device, scenario);
+  await aReviewedCandidate(browser, label, device);
   await browser.close();
 }
 finish();

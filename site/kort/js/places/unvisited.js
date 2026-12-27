@@ -9,6 +9,7 @@ import { map } from '../map/map.js';
 import { UNVISITED_ZOOM } from '../map/style.js';
 import { communityScores, fetchCommunityScores } from '../community/scores.js';
 import { candidateBunNumber } from '../community/vote-data.js';
+import { PLACE_SLUGS } from './places.js';
 import { actions, state } from '../core/state.js';
 
 const STORAGE_KEY = 'bmo-kort-lag';
@@ -52,6 +53,7 @@ export const loadUnvisited = () =>
         .map((place, id) => ({
           ...place,
           id,
+          kandidat: PLACE_SLUGS.includes(place.kandidat) ? null : place.kandidat,
           bun: brandOf(place)?.bun ?? candidateBunNumber(place.kandidat ?? place.slug),
         }));
       return unvisited.places;
