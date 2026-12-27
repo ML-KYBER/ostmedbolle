@@ -31,7 +31,7 @@ const badgeDome = (cx, base, rx, ry, r) =>
     ),
   );
 
-export const ovalShape = (cx, cy, rx, ry, r, amount = 0.8) =>
+const ovalShape = (cx, cy, rx, ry, r, amount = 0.8) =>
   curve(wobble(oval(cx, cy, rx, ry, 24), r, amount));
 
 const seedDot = (x, y, a, color) =>
