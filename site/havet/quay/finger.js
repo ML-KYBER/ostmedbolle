@@ -22,7 +22,7 @@ export const followFinger = (root, view, { walking, blocked, quiet, onTap }) => 
       drop();
       return;
     }
-    if (event.button || blocked()) return;
+    if (event.button || !event.isPrimary || blocked()) return;
     hand = {
       id: event.pointerId,
       x: event.clientX,
@@ -35,6 +35,10 @@ export const followFinger = (root, view, { walking, blocked, quiet, onTap }) => 
   };
   const move = event => {
     if (hand?.id !== event.pointerId) return;
+    if (event.pointerType === 'mouse' && !event.buttons) {
+      drop();
+      return;
+    }
     const dx = event.clientX - hand.x;
     const dy = event.clientY - hand.y;
     if (!hand.engaged) {

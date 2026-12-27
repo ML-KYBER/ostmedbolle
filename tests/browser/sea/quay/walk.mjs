@@ -253,3 +253,55 @@ export const rollsIn = async (page, name) => {
     check(`${name}: and a new push moves him, from ${from}`, x < spot - 60, x);
   }
 };
+
+const enterWithButtonDown = page =>
+  page.evaluate(() => {
+    window.havet.quay.leave();
+    window.havet.quay.enter({ from: 'by' });
+  });
+
+export const mouseUpElsewhere = async (page, name) => {
+  await landed(page);
+  const { width, height } = page.viewportSize();
+  const button = await page.locator('#knap-hjem').boundingBox();
+  const beside = [button.x + button.width + 3, button.y + button.height / 2];
+  await page.mouse.move(...beside);
+  await page.mouse.down();
+  await page.mouse.move(beside[0] - 5, beside[1]);
+  await page
+    .locator('#knap-hjem')
+    .evaluate(node =>
+      node.addEventListener('click', event => event.stopImmediatePropagation(), true),
+    );
+  await page.mouse.up();
+  await page.mouse.move(width * 0.8, height * WATER, { steps: 8 });
+  check(`${name}: the quay lets go of the mouse`, await restsAt(page, STOPS.boathouse));
+  await page.mouse.move(width * 0.3, height * WATER);
+  await page.mouse.down();
+  await enterWithButtonDown(page);
+  await page.mouse.move(width * 0.8, height * WATER, { steps: 8 });
+  check(`${name}: a button held on arrival moves nothing`, await landed(page));
+  await page.mouse.up();
+  check(`${name}: nor does letting go`, await landed(page));
+};
+
+/** Thumb on the arrow, another finger on the water. */
+export const twoFingers = async (page, name) => {
+  if (page.context().browser().browserType().name() !== 'chromium') return;
+  await landed(page);
+  const box = await page.locator('.gade-pil.venstre').boundingBox();
+  const thumb = { id: 1, x: box.x + 20, y: box.y + 20 };
+  const other = { id: 2, x: 250, y: 300 };
+  const client = await page.context().newCDPSession(page);
+  const touch = (type, ...touchPoints) =>
+    client.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await touch('touchStart', thumb);
+  await page.waitForTimeout(250);
+  await touch('touchStart', thumb, other);
+  await page.waitForTimeout(150);
+  const before = await place(page);
+  await page.waitForTimeout(350);
+  const after = await place(page);
+  await touch('touchEnd');
+  check(`${name}: the held arrow walks on`, after.x < before.x - 150, `${before.x} -> ${after.x}`);
+};
