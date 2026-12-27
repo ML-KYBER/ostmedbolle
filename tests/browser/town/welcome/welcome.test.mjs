@@ -393,6 +393,35 @@ const reducedMotion = async browser => {
   await done(page);
 };
 
+/** The yes could not be saved: the herald waits until the visitor has closed what Tælleren says. */
+const heraldWaitsForTheCounter = async browser => {
+  const page = await open(browser, { viewport: { width: 390, height: 844 } }, { reduced: true });
+  await visit(page);
+  await page.evaluate(() => {
+    const { setItem } = Storage.prototype;
+    Storage.prototype.setItem = function (...given) {
+      if (this === localStorage) throw new DOMException('no', 'QuotaExceededError');
+      return setItem.apply(this, given);
+    };
+  });
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.dialogue-knap', { timeout: 4000 });
+  await sleep(400);
+  await choose(page, 'ja');
+  await sleep(6000);
+  const said = await page.locator('.dialogue').innerText();
+  check(
+    'lost yes: Tælleren is not cut off',
+    /^Tælleren\s+Jeg tæller dig ikke med/.test(said),
+    said,
+  );
+  await shoot(page, 'lost-yes');
+  await choose(page, 'luk').catch(() => {});
+  const isHeard = await comesTrue(heraldSpeaks(page, 6000));
+  check('lost yes: and then the herald speaks', isHeard);
+  await done(page);
+};
+
 const PHONE_SIZES = [
   ['iphone-390', 390, 664],
   ['iphone-375', 375, 667],
@@ -566,6 +595,7 @@ await townAtOnce(desktop);
 await fromASectionPage(desktop);
 await secondVisit(desktop);
 await reducedMotion(desktop);
+await heraldWaitsForTheCounter(desktop);
 await desktop.close();
 
 const safari = await webkit.launch();

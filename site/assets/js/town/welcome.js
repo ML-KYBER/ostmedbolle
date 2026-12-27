@@ -1,5 +1,6 @@
 import { make } from '../core/elements.js';
 import { wait } from '../core/timing.js';
+import { counterIsHeard } from './counter.js';
 import { reduced } from './figures.js';
 import { playGate, standByGate } from './gate.js';
 import { enterTown, playReveal } from './reveal.js';
@@ -142,5 +143,6 @@ export async function runWelcome() {
   } finally {
     finish();
   }
+  await counterIsHeard();
   await askAtCastle().catch(() => null);
 }

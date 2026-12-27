@@ -202,17 +202,33 @@ async function yesThatIsNotSaved(label, browser, server, opts) {
     });
     await openBox(page, server.address);
     await box(page).getByRole('button', { name: 'Ja tak' }).click();
-    await page.waitForTimeout(3500);
+    await page.waitForTimeout(700);
+    const heard = await page.evaluate(() => {
+      const now = document.activeElement;
+      const text = document.getElementById(now.getAttribute('aria-describedby'))?.textContent;
+      return `${now.getAttribute('role')} ${text}`;
+    });
+    const isTrue = /^dialog Jeg tæller dig ikke med, for din browser kan ikke gemme dit\svalg\.$/;
+    check(
+      `${label} ${width}: a screen reader gets the whole line at once`,
+      isTrue.test(heard),
+      heard,
+    );
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(8500);
     const said = (await box(page).count()) ? await box(page).innerText() : '';
-    const isTrue = /Jeg tæller dig ikke med, for din browser kan ikke gemme dit\svalg\./.test(said);
-    check(`${label} ${width}: Tælleren says that a lost yes is not counted`, isTrue, said);
+    const isStill = /Jeg tæller dig ikke med, for din browser kan ikke gemme dit\svalg\./.test(
+      said,
+    );
+    check(`${label} ${width}: it stays after a key and 9 seconds`, isStill, said);
     const lone = await lonelyLastWords(page, '.dialogue-tekst');
     check(`${label} ${width}: and leaves no word alone on a line`, !lone.length, lone);
     await page.screenshot({ path: path.join(shots, `${label}-lost-yes-${width}.png`) });
     const views = sent.filter(line => line.includes('stat.php'));
     check(`${label} ${width}: and nothing is counted`, !views.length, views.join());
-    await page.waitForTimeout(3500);
-    check(`${label} ${width}: and the box closes by itself`, (await boxes(page)) === 0);
+    if (isStill) await box(page).getByRole('button', { name: 'Luk' }).click();
+    await page.waitForTimeout(600);
+    check(`${label} ${width}: and Luk closes it`, isStill && (await boxes(page)) === 0);
     await context.close();
   }
 }
