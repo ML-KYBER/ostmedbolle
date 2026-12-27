@@ -63,7 +63,13 @@ function submit_score(array $request, string $game): array
         refuse(400, 'nul');
     }
     try {
-        $scores = transaction($names, function () use ($names, $game, $name, $owner, $score): array {
+        $scores = transaction($names, function () use (
+            $names,
+            $game,
+            $name,
+            $owner,
+            $score,
+        ): array {
             claim_name($names, $name, $owner);
             return save_score($names, $game, $name, $score);
         });

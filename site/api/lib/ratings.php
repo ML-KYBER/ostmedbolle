@@ -101,6 +101,12 @@ function rating_owner(string $device, string $place): string
     return keyed_hash("bedom-ejer|$device|$place");
 }
 
+function has_rated(string $device, string $place): bool
+{
+    $sql = 'SELECT 1 FROM bedom WHERE ejer = ?';
+    return query_row(ratings_database(), $sql, [rating_owner($device, $place)]) !== null;
+}
+
 /** @return array{slettet: bool, folk: array{int, float|null}} */
 function remove_rating(string $device, string $place, int $now): array
 {

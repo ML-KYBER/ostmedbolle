@@ -42,13 +42,19 @@ function rate(array $request, int $now): array
 }
 
 /**
+ * Whoever has rated a place may take it back, also when the place is no longer on the list.
+ *
  * @param array<mixed> $request
  * @return array<string, mixed>
  */
 function take_back(array $request, int $now): array
 {
-    $places = rated_places();
-    return remove_rating(device_code($request), known_place($request, $places), $now);
+    $device = device_code($request);
+    $place = $request['sted'] ?? null;
+    if (!is_string($place) || !has_rated($device, $place)) {
+        $place = known_place($request, rated_places());
+    }
+    return remove_rating($device, $place, $now);
 }
 
 /**

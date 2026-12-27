@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual as same } from 'node:util';
 import { bmoScore, kitScore } from '../../site/assets/js/places/score-rule.js';
@@ -77,7 +77,17 @@ const openSite = async () => {
 
   const tool = createTool('ratings', data);
 
-  return { client, rate, remove, challenge, proofs, scores, seed, seedActions, rowsToday, tool };
+  /** What Studio writes when it publishes: each place that is shown, 1 open or 0 closed. */
+  const publish = list => {
+    const folder = path.join(data, 'studio/afledt');
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(path.join(folder, 'steder.json'), JSON.stringify(list));
+  };
+
+  return {
+    ...{ client, rate, remove, challenge, proofs, scores, seed, seedActions, rowsToday, tool },
+    publish,
+  };
 };
 
 const refusesBadRequests = async ({ client }) => {
@@ -284,6 +294,31 @@ const givesTheTeamATool = async ({ client, seed, tool, rowsToday }) => {
   );
 };
 
+const letsGoOfOldPlaces = async ({ rate, remove, proofs, publish, rowsToday }) => {
+  const [one, two, three, four] = await proofs(4);
+  await rate(one, 1, { sted: 'hart' });
+  await rate(two, 1, { sted: 'rondo' });
+  publish({ hart: 0, juno: 1 });
+  check(
+    'a closed place takes no new grades',
+    isRefused(await rate(three, 1, { sted: 'hart' }), 400, 'lukket'),
+  );
+  const closed = await remove(1, 'hart');
+  check('its rating can be taken back', closed.data.slettet === true, closed);
+  check(
+    'a place off the list takes no new grades',
+    isRefused(await rate(four, 1, { sted: 'rondo' }), 400, 'input'),
+  );
+  check('and says nothing to others', isRefused(await remove(2, 'rondo'), 400, 'input'));
+  const gone = await remove(1, 'rondo');
+  check(
+    'but whoever rated it can take the rating back',
+    same(gone, { status: 200, data: { slettet: true, folk: [0, null] } }) && rowsToday() === 0,
+    gone,
+  );
+  check('once', isRefused(await remove(1, 'rondo'), 400, 'input'));
+};
+
 const agreesWithThePage = () => {
   const steps = [1, 2, 3, 4, 5, 6];
   const pairs = steps.flatMap(a => steps.map(b => [a, b]));
@@ -306,7 +341,9 @@ const agreesWithThePage = () => {
 };
 
 agreesWithThePage();
-const [site, crowdedSite, seededSite] = await Promise.all([openSite(), openSite(), openSite()]);
+const [site, crowdedSite, seededSite, changedSite] = await Promise.all(
+  Array.from({ length: 4 }, openSite),
+);
 await Promise.all([
   (async () => {
     await refusesBadRequests(site);
@@ -318,5 +355,6 @@ await Promise.all([
   })(),
   standsTheRush(crowdedSite),
   givesTheTeamATool(seededSite),
+  letsGoOfOldPlaces(changedSite),
 ]);
 finish();
