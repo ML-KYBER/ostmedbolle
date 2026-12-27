@@ -9,6 +9,9 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 - You walk into the harbour as into Bolleflugten: stop at the barricade and push once more, or hold left and go straight in. The back button from the sea leaves you at the barricade.
 - Bolleteket, Kasinoet and Kiosken open at once, without a film, and a double press presses nothing inside the card. The films are for the houses with a page of their own.
 - The Bollebyen sign stands on phones too, with a board under it that points to Havnen.
+- It no longer snows in Skyggelandet or past it.
+- A signpost at Skyggeborgen shows the way on to Bolleflugten.
+- In a low window the logo is small with the counter beside it, clear of the roofs, and the names on the houses keep clear of their frames. On a phone held sideways the counter no longer covers those names, and the welcome's arrow stays off the footer.
 - The quay at Bollehavet is walked like the street, on a phone too: a finger, two round arrows, the keys or the wheel, and two fingers zoom. Walking on past the signpost leads back to Bollebyen.
 - Kaptajn Krumme starts talking by himself only at the first meeting. After that he waits for you, with a bubble over his head when he has news.
 - His story is three short pages whose buttons say what they do, and on a phone you stay in the picture while he talks.
