@@ -135,9 +135,11 @@ export function refreshChoice() {
   mark(choice, valg);
 }
 
+const isPolicyOpen = () => settings.choice?.closest('[hidden]') === null;
+
 function showNewAnswer() {
   if (parts && !parts.card.hidden && !asking) refresh();
-  refreshChoice();
+  if (isPolicyOpen()) refreshChoice();
 }
 
 async function show(ask, from = null) {
@@ -237,7 +239,7 @@ export function setupConsent(options = {}) {
   watchNo(showNewAnswer);
   for (const button of choice?.querySelectorAll('[data-valg]') ?? [])
     button.addEventListener('click', () => choose(button.dataset.valg));
-  if (choice && !choice.closest('[hidden]')) refreshChoice();
+  if (isPolicyOpen()) refreshChoice();
   for (const control of document.querySelectorAll('[data-samtykke]'))
     control.addEventListener('click', event => {
       event.preventDefault();
