@@ -20,6 +20,8 @@ export const QUAY = {
     triple
       ? `Hos ${triple} skete det: 6 for bollen, 6 for smørret og 6 for osten, på samme bolle. Der er en til, og den hedder Sekseren. Jeg så den ude i tågen, lige før lyset\u00a0gik.`
       : `${steder(bolle)} har fået 6 for bollen, ${smor} for smørret og ${ost} for osten. Aldrig alle tre på samme bolle. Men den findes, og den hedder Sekseren. Jeg så den ude i tågen, lige før lyset\u00a0gik.`,
+  legendWithoutNumbers:
+    'Mange steder har fået 6 for bollen, for smørret eller for osten. Alle tre på samme bolle er næsten ikke til at finde. Men den findes, og den hedder Sekseren. Jeg så den ude i tågen, lige før lyset\u00a0gik.',
   whatNow: 'Hvad gør vi?',
   call: 'Herovre!',
   offer:

@@ -86,6 +86,10 @@ const wireHands = quay => {
     },
     onKey: key => CARD_KEYS[key] && quay.onOpen(CARD_KEYS[key]),
   });
+  addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (quay.captain.talking && !dialogueOpen()) errands.interrupt();
+  });
 };
 
 const build = options => {

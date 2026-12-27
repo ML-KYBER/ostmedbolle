@@ -87,12 +87,16 @@ export const createErrands = quay => {
     if (!state.casting) visits[id]();
   };
 
+  const interrupt = () => {
+    captain.drop();
+    actors.pose('kaptajn');
+  };
+
   const choose = stop => {
     if (state.casting || state.telling) return;
     if (captain.talking) {
       if (stop.id === 'kaptajn') return;
-      captain.drop();
-      actors.pose('kaptajn');
+      interrupt();
     }
     if (stop.id === 'by') {
       walking.leave();
@@ -103,5 +107,5 @@ export const createErrands = quay => {
     else walking.go(stop.at, stop.id);
   };
 
-  return { talk, visit, choose };
+  return { talk, visit, choose, interrupt };
 };

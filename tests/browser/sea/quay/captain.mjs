@@ -1,5 +1,6 @@
+import { comesTrue } from '../../../support/comes-true.mjs';
 import { check, lines } from '../common.mjs';
-import { STOPS, landed, restsAt, talking } from './place.mjs';
+import { STOPS, landed, place, restsAt, talking } from './place.mjs';
 
 const { QUAY } = lines;
 
@@ -170,4 +171,59 @@ export const slowStory = async (page, name) => {
   await nextPage(page);
   const legend = await readPage(page);
   check(`${name}: and goes on when they are here`, /Sekseren/.test(legend.text), legend.text);
+};
+
+const NUMBERS = '**/places/place-data.js*';
+
+const startOver = async page => {
+  await page.evaluate(() => localStorage.removeItem('bmo-hav'));
+  await page.reload({ waitUntil: 'commit' });
+  await page.waitForSelector('.kaj-stop button');
+  await landed(page);
+  await page.locator('.stop-kaptajn').dispatchEvent('click');
+  await page.locator('.dialogue:not(.ud) .dialogue-knap').click();
+};
+
+const walksAway = async page => {
+  await page.keyboard.press('ArrowLeft');
+  return restsAt(page, STOPS.boathouse);
+};
+
+/** He tells it without the numbers, and the quay answers afterwards. */
+const toldWithoutNumbers = async (page, name) => {
+  await startOver(page);
+  const told = page.waitForFunction(
+    text => document.querySelector('.dialogue:not(.ud) .dialogue-tekst')?.textContent === text,
+    QUAY.legendWithoutNumbers,
+    { timeout: 4500 },
+  );
+  const inTime = await comesTrue(told);
+  check(`${name}: he goes on without the numbers`, inTime);
+  if (inTime) {
+    await nextPage(page);
+    const { rows, scrolls } = await readPage(page);
+    const fits = !scrolls && rows.every(words => words > 1);
+    check(`${name}: no word alone on a line, and nothing to scroll`, fits, rows.join());
+    await page.locator('.dialogue:not(.ud) .dialogue-knap').click();
+    await page.locator('.dialogue:not(.ud) [data-valg="omkring"]').click();
+  }
+  check(`${name}: and then he can walk`, await walksAway(page), (await place(page)).x);
+};
+
+export const numbersHang = async (page, name) => {
+  await page.route(NUMBERS, () => new Promise(() => {}));
+  await toldWithoutNumbers(page, name);
+  await startOver(page);
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Escape');
+  check(`${name}: Escape ends the wait`, await walksAway(page), (await place(page)).x);
+  await page.waitForTimeout(3000);
+  check(`${name}: and the story with it`, (await talking(page)) === 0);
+};
+
+export const numbersFail = async (page, name, { errors }) => {
+  await page.route(NUMBERS, route => route.abort());
+  await toldWithoutNumbers(page, name);
+  const others = errors.filter(text => !text.includes('net::ERR_FAILED'));
+  errors.splice(0, errors.length, ...others);
 };

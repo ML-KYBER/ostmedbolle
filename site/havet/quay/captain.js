@@ -6,6 +6,7 @@ import { isNight } from '../game/night.js';
 import { freightStep, isDone, isTold, nextGood, sea, tell } from '../game/state.js';
 import { loadSixes } from '../game/sixes.js';
 
+const PATIENCE = 3000;
 const PORTRAIT = { sheet: '/havet/art/folk.svg', id: 'kaptajn' };
 const GO = { id: 'los', label: QUAY.castOff };
 const STAY = { id: 'omkring', label: QUAY.lookAround };
@@ -55,16 +56,20 @@ const plainLine = () => ({
 /** The few words above his head when he has something to tell. */
 export const newsFor = home => (sea().met ? (newsNow(home)?.short ?? '') : '');
 
-const countsOf = ({ lists, triple }) => ({
-  bolle: lists.bolle.length,
-  smor: lists.smor.length,
-  ost: lists.ost.length,
-  triple: triple?.navn ?? null,
-});
+const legendOf = ({ visits, lists, triple }) =>
+  visits.length
+    ? QUAY.legend({
+        bolle: lists.bolle.length,
+        smor: lists.smor.length,
+        ost: lists.ost.length,
+        triple: triple?.navn ?? null,
+      })
+    : QUAY.legendWithoutNumbers;
 
 export const createCaptain = ({ onPose, onSpeak, onSky }) => {
   let open = null;
   let turn = 0;
+  let stopWaiting = null;
 
   const speak = (text, choices, pose) => {
     onPose(pose);
@@ -89,13 +94,17 @@ export const createCaptain = ({ onPose, onSpeak, onSky }) => {
 
     tellStory() {
       return run(async mine => {
-        const known = loadSixes();
+        const legend = loadSixes().then(legendOf);
+        const patience = new Promise(resolve =>
+          setTimeout(resolve, PATIENCE, QUAY.legendWithoutNumbers),
+        );
+        const dropped = new Promise(resolve => (stopWaiting = resolve));
         const turnsPage = async (text, pose, label) =>
           (await speak(text, [{ id: 'videre', label }], pose)) === 'videre' && mine === turn;
         if (!(await turnsPage(QUAY.hello, 'kaptajn', QUAY.whatHappened))) return 'omkring';
-        const legend = QUAY.legend(countsOf(await known));
+        const text = await Promise.race([legend, patience, dropped]);
         if (mine !== turn) return null;
-        if (!(await turnsPage(legend, 'kaptajn-roert', QUAY.whatNow))) return 'omkring';
+        if (!(await turnsPage(text, 'kaptajn-roert', QUAY.whatNow))) return 'omkring';
         return (await speak(QUAY.offer, [GO, STAY], 'kaptajn-peger')) ?? 'omkring';
       });
     },
@@ -115,6 +124,7 @@ export const createCaptain = ({ onPose, onSpeak, onSky }) => {
       turn++;
       open?.close();
       open = null;
+      stopWaiting?.();
     },
   };
 };

@@ -1,6 +1,6 @@
 import { wanted } from '../../support/suite.mjs';
 import { begin, check, clean, finish, launch, open } from './common.mjs';
-import { home, later, news, slowStory, story, storyFirst } from './quay/captain.mjs';
+import * as captain from './quay/captain.mjs';
 import { voice } from './quay/voice.mjs';
 import * as walk from './quay/walk.mjs';
 
@@ -14,7 +14,7 @@ const run = async (browser, name, options, plan) => {
   const session = await open(browser, { size: PHONE, store, ...rest });
   try {
     await session.page.waitForSelector('.kaj-stop button');
-    await plan(session.page, name);
+    await plan(session.page, name, session);
     await clean(name, session);
   } catch (error) {
     check(`${name}: ran to the end`, false, error.message.split('\n').slice(0, 3).join(' / '));
@@ -27,15 +27,18 @@ const FREIGHT = { ...MET, done: { fyr: {}, hvede: {} } };
 
 const visits = [
   ['voice', {}, voice],
-  ['story', { hav: null }, story],
-  ['story 320', { hav: null, size: [320, 568] }, story],
-  ['story first', { hav: null, size: COMPUTER }, storyFirst],
-  ['story first, reduced motion', { hav: null, still: true }, storyFirst],
-  ['story on a slow line', { hav: null }, slowStory],
-  ['later visit', {}, later],
-  ['news', { hav: FREIGHT }, news],
-  ['news 320', { hav: FREIGHT, size: [320, 568] }, news],
-  ['back from the sea', {}, home],
+  ['story', { hav: null }, captain.story],
+  ['story 320', { hav: null, size: [320, 568] }, captain.story],
+  ['story first', { hav: null, size: COMPUTER }, captain.storyFirst],
+  ['story first, reduced motion', { hav: null, still: true }, captain.storyFirst],
+  ['story on a slow line', { hav: null }, captain.slowStory],
+  ['numbers hang', { hav: null }, captain.numbersHang],
+  ['numbers hang 320', { hav: null, size: [320, 568] }, captain.numbersHang],
+  ['numbers fail', { hav: null, size: COMPUTER }, captain.numbersFail],
+  ['later visit', {}, captain.later],
+  ['news', { hav: FREIGHT }, captain.news],
+  ['news 320', { hav: FREIGHT, size: [320, 568] }, captain.news],
+  ['back from the sea', {}, captain.home],
   ['drag', {}, walk.drags],
   ['finger', {}, walk.finger],
   ['arrows', {}, walk.arrows],
