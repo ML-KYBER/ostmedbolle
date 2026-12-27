@@ -90,13 +90,17 @@ const lifeInTheStreet = async (view, page) => {
         .querySelector('.gade')
         .dispatchEvent(new CustomEvent('street:life', { detail: name }));
     }, name);
-  const clear = async () => {
-    await page.evaluate(() =>
+  const cancel = () =>
+    page.evaluate(() =>
       document
         .querySelectorAll('.liv-cykel, .liv-maage')
         .forEach(el => el.getAnimations().forEach(run => run.cancel())),
     );
+  // The street's own gull may set off while we wait, and only one thing passes at a time.
+  const clear = async () => {
+    await cancel();
     await page.waitForTimeout(400);
+    await cancel();
   };
   await clear();
   await ask('cykel');
