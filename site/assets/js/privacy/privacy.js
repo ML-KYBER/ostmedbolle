@@ -12,6 +12,7 @@ import { state } from '../front/state.js';
 import { reducedMotion } from '../front/config.js';
 import { flySign } from '../front/sign.js';
 import { giveFocus } from '../core/quiet-focus.js';
+import { refreshChoice } from './consent.js';
 
 const privacyButton = query('.pol');
 const privacyPanel = query('#privat');
@@ -109,6 +110,7 @@ const openPrivacy = (tab = 'privatliv') => {
       ? active
       : privacyButton;
   selectTab(tab);
+  refreshChoice();
   state.privacyOpen = true;
   const previous = state.inlinePanel;
   if (previous) {

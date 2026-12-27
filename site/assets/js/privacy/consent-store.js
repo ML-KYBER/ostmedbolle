@@ -19,7 +19,6 @@ const isValid = value => {
 
 let unsavedNo = null;
 let latestNo = null;
-let isSaving = null;
 
 const savedConsent = () => {
   const value = storage.read(KEY);
@@ -40,9 +39,7 @@ const isIn = (box, value) => {
 
 const save = value => {
   storage.write(KEY, value);
-  const isSaved = isIn(storage, value);
-  isSaving = isSaved || null;
-  return isSaved;
+  return isIn(storage, value);
 };
 
 /** A no that cannot be saved takes an older yes away, and holds in this tab or at least on this page. */
@@ -78,9 +75,6 @@ const keepNo = () => {
 export function watchNo() {
   keepNo();
   addEventListener('pagehide', keepNo);
-  addEventListener('pageshow', event => {
-    if (event.persisted) isSaving = null;
-  });
   addEventListener('storage', event => {
     if (event.key === KEY) keepNo();
   });
@@ -100,9 +94,10 @@ export const isOldYesLeft = () => storedConsent()?.valg === 'nej' && savedConsen
 
 export const consentRecord = (id, answer) => ({ id, valg: answer, v: VERSION });
 
-/** A yes counts only in a browser that could also save a no. It is tried once each time a page is shown. */
-export const consented = () =>
-  !refusedByBrowser() && storedConsent()?.valg === 'ja' && (isSaving ??= canSave());
+export const saidYes = () => !refusedByBrowser() && storedConsent()?.valg === 'ja';
+
+/** A yes counts only in a browser that could also save a no, so that is tried each time something is sent. */
+export const consented = () => saidYes() && canSave();
 
 export const markConsentShown = () => tabStorage.set(SHOWN, '1');
 

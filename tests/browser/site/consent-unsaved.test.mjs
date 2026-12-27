@@ -183,16 +183,60 @@ const aBrowserThatWorks = async ({ browser, name, device }) => {
       KEY,
     );
   const before = JSON.stringify(await stored(listener));
-  for (const where of ['/indeks/', '/taarnet/', '/']) {
+  const hear = async act => {
     await listener.evaluate(() => (window.heard = []));
-    await page.goto(`${base}${where}`);
-    await page.waitForTimeout(3500);
-    const heard = await listener.evaluate(() => window.heard.length);
+    await act();
+    return listener.evaluate(() => window.heard.length);
+  };
+  for (const [where, times] of [
+    ['/indeks/', 2],
+    ['/taarnet/', 0],
+    ['/', 2],
+  ]) {
+    const heard = await hear(async () => {
+      await page.goto(`${base}${where}`);
+      await page.waitForTimeout(3500);
+    });
     say(`${where} leaves the answer as it was`, JSON.stringify(await stored(page)) === before);
-    say(`${where} is heard twice in another tab`, heard === 2, heard);
+    say(`${where} is heard ${times} times in another tab`, heard === times, heard);
   }
+  const leaving = await hear(async () => {
+    await page.keyboard.type('bmo');
+    await page.waitForTimeout(600);
+    await page.goto(`${base}/404.html`);
+    await page.waitForTimeout(1500);
+  });
+  say('leaving it after something was used is heard twice', leaving === 2, leaving);
+  say('and what was used is counted', server.counts()['brug:disco'] === 1, counted());
   const { 'side:indeks': index, 'side:forside': front } = server.counts();
   say('and the pages are counted', index === 1 && front === 1, counted());
+  await context.close();
+};
+
+/** The tab was opened while saving worked, and is still open when the no is given in another. */
+const aNoInAnotherTab = async ({ browser, name, device }) => {
+  const label = `${name} older tab`;
+  if (!wanted(label)) return;
+  const say = part(label);
+  const { context, page: older, sent } = await openWithOldYes(browser, device);
+  await older.goto(`${base}/`);
+  await older.waitForTimeout(3500);
+  say('the older tab counted before', server.counts()['side:forside'] === 1, counted());
+  await older.keyboard.type('bmo');
+  await older.waitForTimeout(600);
+  const page = await context.newPage();
+  await openPolicy(page);
+  await context.addInitScript(refuse, 'tab');
+  for (const tab of [older, page]) await tab.evaluate(refuse, 'tab');
+  await page.locator('#cookies-valg').getByRole('button', { name: 'Nej tak' }).click();
+  await page.waitForTimeout(500);
+  const [before, start] = [counted(), sent.length];
+  await older.bringToFront();
+  await useTheMapInItsFrame(older, say);
+  await older.goto(`${base}/404.html`);
+  await older.waitForTimeout(1500);
+  const isQuiet = counted() === before && sent.length === start;
+  say('it sends nothing after the no', isQuiet, [sent.slice(start), counted()]);
   await context.close();
 };
 
@@ -263,6 +307,7 @@ const STEPS = [
   ...['tab', 'page'].map(state => run => aNoWhenItBreaksLater(run, state)),
   noAnswerAtAll,
   aBrowserThatWorks,
+  aNoInAnotherTab,
   twoTabsAtOnce,
   ...['tab', 'page'].map(state => run => theCard(run, state)),
 ];

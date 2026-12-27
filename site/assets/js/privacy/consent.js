@@ -6,6 +6,7 @@ import {
   isOldYesLeft,
   markConsentShown,
   refusedByBrowser,
+  saidYes,
   saveConsent,
   shownThisSession,
   storedConsent,
@@ -122,7 +123,7 @@ function refresh() {
   mark(buttons, asking ? null : valg);
 }
 
-function refreshChoice() {
+export function refreshChoice() {
   const { choice } = settings;
   if (!choice) return;
   const { valg, blocked, line } = describe();
@@ -229,7 +230,7 @@ export function setupConsent(options = {}) {
   watchNo();
   for (const button of choice?.querySelectorAll('[data-valg]') ?? [])
     button.addEventListener('click', () => choose(button.dataset.valg));
-  refreshChoice();
+  if (choice && !choice.closest('[hidden]')) refreshChoice();
   for (const control of document.querySelectorAll('[data-samtykke]'))
     control.addEventListener('click', event => {
       event.preventDefault();
@@ -238,6 +239,6 @@ export function setupConsent(options = {}) {
     });
   setupStats(framed ? null : page);
   if (framed) return;
-  if (consented()) whenIdle(() => sendView());
+  if (saidYes()) whenIdle(() => sendView());
   else if (!isAnswered()) whenIdle(askWhenCalm);
 }

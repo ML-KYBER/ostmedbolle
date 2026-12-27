@@ -1,4 +1,4 @@
-import { consented } from './consent-store.js';
+import { consented, saidYes } from './consent-store.js';
 
 const STAT = '/api/stat.php';
 const EVENTS = [
@@ -60,7 +60,7 @@ export const sendFirstView = () => {
 };
 
 export function track(name) {
-  if (!EVENTS.includes(name) || queue.length >= MAX_QUEUE || !consented()) return;
+  if (!EVENTS.includes(name) || queue.length >= MAX_QUEUE || !saidYes()) return;
   queue.push(name);
 }
 

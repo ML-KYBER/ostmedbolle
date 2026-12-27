@@ -97,14 +97,14 @@ localStorage.setItem = (key, value) => {
 };
 let page = await openPage();
 const text = saved.get(CONSENT);
-check('counts where a no could be saved', page.consented() && page.consented());
+check('counts where a no could be saved', page.consented());
 check('is as it was afterwards', saved.get(CONSENT) === text && saved.size === 1);
-check('is tried once on a page', written.join() === `${CONSENT},${CONSENT}`, written);
-start({ set: true }, OLD_YES);
-page.watchNo?.();
-check('is not tried again on the same page', page.consented());
-listeners.pageshow?.({ persisted: true });
-check('is tried again on a page that comes back', !page.consented());
+check('is tried with two writes', written.join() === `${CONSENT},${CONSENT}`, written);
+check('is known without a write', page.saidYes?.() && written.length === 2);
+start({ set: true, remove: true }, OLD_YES);
+check('stops counting when saving stops working', !page.consented());
+start({}, OLD_YES);
+check('and counts when it works again', page.consented());
 for (const refusals of [{ set: true }, { set: true, remove: true }, NOTHING_WORKS]) {
   start(refusals, OLD_YES);
   page = await openPage();
