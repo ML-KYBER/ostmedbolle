@@ -276,13 +276,21 @@ export const mouseUpElsewhere = async (page, name) => {
   await page.mouse.up();
   await page.mouse.move(width * 0.8, height * WATER, { steps: 8 });
   check(`${name}: the quay lets go of the mouse`, await restsAt(page, STOPS.boathouse));
-  await page.mouse.move(width * 0.3, height * WATER);
-  await page.mouse.down();
-  await enterWithButtonDown(page);
-  await page.mouse.move(width * 0.8, height * WATER, { steps: 8 });
-  check(`${name}: a button held on arrival moves nothing`, await landed(page));
-  await page.mouse.up();
-  check(`${name}: nor does letting go`, await landed(page));
+  for (const [act, x] of [
+    ['let go', 0.3],
+    ['dragged', 0.8],
+  ]) {
+    await page.mouse.move(width * 0.3, height * WATER);
+    await page.mouse.down();
+    await enterWithButtonDown(page);
+    await landed(page);
+    await page.mouse.move(width * x, height * WATER, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(700);
+    const at = (await place(page)).x;
+    const stands = Math.abs(at - STOPS.boathouse) < 3;
+    check(`${name}: a button held on arrival and then ${act} moves nothing`, stands, at);
+  }
 };
 
 /** Thumb on the arrow, another finger on the water. */
