@@ -73,7 +73,7 @@ const wireHands = quay => {
       else walking.go(x);
     },
   });
-  const letWheelRoll = followWheel(root, view, hands);
+  const letWheelRoll = followWheel(root, view, { ...hands, awake: () => quay.frame.awake() });
   quay.forgetHands = () => {
     forgetFinger();
     letWheelRoll();

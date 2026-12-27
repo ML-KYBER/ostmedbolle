@@ -254,6 +254,40 @@ export const rollsIn = async (page, name) => {
   }
 };
 
+/** The page is busy for a moment, and the wheel rolls on with all it gathered. */
+const rollWhileBusy = (page, gathered) =>
+  page.evaluate(async times => {
+    const next = () => new Promise(requestAnimationFrame);
+    const push = deltaX => {
+      const how = { deltaX, bubbles: true, cancelable: true };
+      document.querySelector('.kaj').dispatchEvent(new WheelEvent('wheel', how));
+    };
+    window.havet.quay.leave();
+    window.havet.quay.enter({ from: 'by' });
+    const from = performance.now();
+    while (performance.now() - from < 1500) {
+      push(-30);
+      await next();
+    }
+    const busyFrom = performance.now();
+    while (performance.now() - busyFrom < 400);
+    push(-30 * times);
+    for (let i = 0; i < 30; i++) {
+      await next();
+      push(-30 * 0.95 ** i);
+    }
+  }, gathered);
+
+export const rollsInBusy = async (page, name) => {
+  for (const [what, gathered] of [
+    ['a busy page is not a rest', 1],
+    ['nor what the wheel gathered in it a push', 8],
+  ]) {
+    await rollWhileBusy(page, gathered);
+    check(`${name}: ${what}`, await restsAt(page, STOPS.boathouse), (await place(page)).x);
+  }
+};
+
 const enterWithButtonDown = page =>
   page.evaluate(() => {
     window.havet.quay.leave();

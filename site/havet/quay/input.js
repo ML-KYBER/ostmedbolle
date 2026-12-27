@@ -3,6 +3,7 @@ const NEW_PUSH = 250;
 const NOTCH_REST = 380;
 const LINE = 33;
 const LANDING_REST = 1000;
+const BUSY = 100;
 const DIRECTIONS = { arrowright: 1, arrowleft: -1, d: 1, a: -1 };
 const PRESSES = ['enter', ' '];
 
@@ -74,16 +75,21 @@ export const followKeys = (nav, { walking, quiet, blocked, onUse, onKey }) => {
 
 const isNotch = event => event.deltaMode !== 0 || Math.abs(event.deltaY) >= 40;
 
-export const followWheel = (root, view, { walking, blocked }) => {
+/** `awake` counts the milliseconds in which the page could hear a push. */
+export const followWheel = (root, view, { walking, blocked, awake }) => {
   let steppedAt = 0;
   let pushedAt = 0;
+  let heardAt = 0;
   let pushed = 0;
   let free = false;
   let landedAt = 0;
   let rolling = false;
 
-  const isNewPush = (delta, now) =>
-    now - pushedAt > NEW_PUSH || Math.abs(delta) > Math.abs(pushed) * 1.6 + 4;
+  const isNewPush = (delta, now) => {
+    const rest = now - pushedAt;
+    const wasBusy = performance.now() - heardAt - rest > BUSY;
+    return rest > NEW_PUSH || (!wasBusy && Math.abs(delta) > Math.abs(pushed) * 1.6 + 4);
+  };
 
   root.addEventListener(
     'wheel',
@@ -93,11 +99,12 @@ export const followWheel = (root, view, { walking, blocked }) => {
       const delta = sideways ? event.deltaX : event.deltaY;
       if (!delta) return;
       event.preventDefault();
-      const now = performance.now();
+      const now = awake();
       const fresh = isNewPush(delta, now);
       if (fresh) free = walking.atSign();
       rolling &&= !fresh || now - landedAt < LANDING_REST;
       pushedAt = now;
+      heardAt = performance.now();
       pushed = delta;
       if (rolling) return;
       if (!sideways && isNotch(event)) {
@@ -113,7 +120,7 @@ export const followWheel = (root, view, { walking, blocked }) => {
 
   /** A wheel that still rolls when he lands is not a push. */
   return () => {
-    landedAt = performance.now();
+    landedAt = awake();
     rolling = true;
   };
 };

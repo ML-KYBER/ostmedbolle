@@ -81,5 +81,6 @@ export const createFrame = quay => {
       frame = requestAnimationFrame(tick);
     },
     stop: () => cancelAnimationFrame(frame),
+    awake: () => clock * 1000,
   };
 };

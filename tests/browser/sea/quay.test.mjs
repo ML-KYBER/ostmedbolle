@@ -49,6 +49,7 @@ const visits = [
   ['wheel', { size: COMPUTER }, walk.wheel],
   ['keys', { size: COMPUTER }, walk.keys],
   ['rolls in', { size: COMPUTER }, walk.rollsIn],
+  ['rolls in, busy page', { size: COMPUTER }, walk.rollsInBusy],
   ['mouse let go elsewhere', { size: COMPUTER }, walk.mouseUpElsewhere],
   ['two fingers', {}, walk.twoFingers],
   ['pinch', {}, walk.pinch],
