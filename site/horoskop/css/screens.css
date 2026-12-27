@@ -57,11 +57,21 @@
     grid-column: 1 / -1;
   }
 }
-@media (max-width: 24rem) {
+/* By the list's own width in rem, so larger text stacks the rows as a narrow phone does. */
+@container (max-width: 19.5rem) {
   .fakta {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.2rem;
   }
+}
+@container (max-width: 11rem) {
+  .fakta span,
+  .fakta b {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+  }
+}
+@media (max-width: 24rem) {
   .horo-bun svg {
     width: 3.4rem;
     height: 3.4rem;

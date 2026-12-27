@@ -12,6 +12,7 @@ import {
   openPage,
 } from '../../../support/section-pages/pages.mjs';
 import { comesTrue } from '../../../support/comes-true.mjs';
+import { CHEESES, DISTRICTS, PRICE_LINES } from '../../../../site/horoskop/horoskop-data.js';
 
 const BASE = await siteAddress();
 const { check, finish } = createSuite();
@@ -72,6 +73,30 @@ const tallBlock = async browser => {
   await context.close();
 };
 
+/** Every line the horoscope can show, not only today's: how far the worst one reaches past its card or the screen. */
+const longestFacts = page =>
+  page.evaluate(
+    lists => {
+      const values = document.querySelectorAll('.fakta > :not(small)');
+      const past = value => {
+        const range = document.createRange();
+        range.selectNodeContents(value);
+        const card = value.parentElement.getBoundingClientRect();
+        return range.getBoundingClientRect().right - card.right;
+      };
+      let worst = -Infinity;
+      lists.forEach((lines, row) => {
+        for (const line of lines) {
+          values[row].textContent = line;
+          const sideways = document.documentElement.scrollWidth - innerWidth;
+          worst = Math.max(worst, past(values[row]), sideways);
+        }
+      });
+      return Math.round(worst);
+    },
+    [PRICE_LINES.map(line => line.replace('{n}', '70')), CHEESES, DISTRICTS],
+  );
+
 const doubleText = async browser => {
   const device = { ...devices['iPhone 13'], bypassCSP: true };
   const { context, page: first } = await openPage(browser, BASE, device);
@@ -111,6 +136,14 @@ const doubleText = async browser => {
       check(`iphone13 text 200% ${name} title fits`, result.headingFits);
     }
     check(`iphone13 text 200% ${name} Menu button is on screen`, result.menuReachable);
+    if (name === 'horoskop') {
+      const worst = await longestFacts(page);
+      check(
+        'iphone13 text 200% horoskop every line it can show stays in its card',
+        worst <= 0,
+        worst,
+      );
+    }
     await page.close();
   }
   await context.close();
