@@ -6,6 +6,7 @@ import { createStudioSite } from '../../support/studio/site.mjs';
 import { check, finish, shared } from './common.mjs';
 import { apiKeepsCount, apiPublishes, apiSetsUp } from './publication.mjs';
 import { commandLineCatchesTampering } from './command-line.mjs';
+import { failedPublications } from './failures.mjs';
 import { apiAfterARotation, apiCountsWhatWaits, apiRefuses } from './refusals.mjs';
 import {
   faceIdBeforePublishing,
@@ -65,6 +66,11 @@ async function main() {
     fromApi = await runApi(port);
   } catch (error) {
     check('api: no exception', false, error?.stack ?? error);
+  }
+  try {
+    await failedPublications(port);
+  } catch (error) {
+    check('failures: no exception', false, error?.stack ?? error);
   }
   try {
     await runBrowser(port, fromApi);

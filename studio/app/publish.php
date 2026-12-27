@@ -154,14 +154,23 @@ function publish_finish(array $input, string $member): array
         'ed' => $ed,
         'ml' => $ml,
     ];
-    return tx(static fn(): array => publish_commit($candidate['id'], $edition, $member));
+    $staged = [];
+    try {
+        tx(static function () use ($candidate, $edition, $member, &$staged): void {
+            $staged = publish_stage(publish_commit($candidate['id'], $edition, $member));
+        });
+        publish_switch($staged);
+    } finally {
+        publish_unstage($staged);
+    }
+    return ['nr' => $nr, 'tid' => $candidate['time']];
 }
 
 /**
  * Publishes only if nothing has changed since the browser signed.
  *
  * @param Edition $edition
- * @return array{nr: int, tid: int}
+ * @return array<string, string> the public files, text by path
  */
 function publish_commit(string $candidate, array $edition, string $member): array
 {
@@ -196,9 +205,9 @@ function publish_commit(string $candidate, array $edition, string $member): arra
         'antal' => count($leaves),
         'rod' => $edition['root'],
     ]);
-    publish_derived($leaves);
-    publish_write(publish_path(), publish_snapshot($edition, $hashes, $leaves));
-    return ['nr' => $edition['nr'], 'tid' => $edition['time']];
+    return publish_derived($leaves) + [
+        publish_path() => publish_snapshot($edition, $hashes, $leaves),
+    ];
 }
 
 /** @param list<string> $leaves */

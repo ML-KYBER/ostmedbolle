@@ -27,21 +27,70 @@ function publish_file(): mixed
     return $text === null ? null : json_decode($text, true, 64);
 }
 
-function publish_write(string $path, string $text): void
+/**
+ * Writes the new files beside the old ones. Nobody reads them yet.
+ *
+ * @param array<string, string> $files text by path
+ * @return array<string, string> the waiting file by path
+ */
+function publish_stage(array $files): array
 {
-    $temp = $path . '.ny-' . bin2hex(random_bytes(6));
+    $staged = [];
     try {
-        if (
-            file_put_contents($temp, $text, LOCK_EX) !== strlen($text) ||
-            !chmod($temp, 0600) ||
-            !rename($temp, $path)
-        ) {
-            throw new RuntimeException('skriv');
+        foreach ($files as $path => $text) {
+            $temp = $path . '.ny-' . bin2hex(random_bytes(6));
+            $staged[$path] = $temp;
+            if (file_put_contents($temp, $text, LOCK_EX) !== strlen($text) || !chmod($temp, 0600)) {
+                throw new RuntimeException('skriv');
+            }
         }
-    } finally {
+    } catch (Throwable $error) {
+        publish_unstage($staged);
+        throw $error;
+    }
+    return $staged;
+}
+
+/** @param array<string, string> $staged */
+function publish_unstage(array $staged): void
+{
+    foreach ($staged as $temp) {
         if (is_file($temp)) {
             unlink($temp);
         }
+    }
+}
+
+/**
+ * Puts the waiting files in place, all of them or none.
+ *
+ * @param array<string, string> $staged
+ */
+function publish_switch(array $staged): void
+{
+    $replaced = [];
+    try {
+        foreach ($staged as $path => $temp) {
+            $old = is_file($path) ? file_get_contents($path) : null;
+            if ($old === false || !rename($temp, $path)) {
+                throw new RuntimeException('skriv');
+            }
+            $replaced[$path] = $old;
+        }
+    } catch (Throwable $error) {
+        publish_put_back($replaced);
+        throw $error;
+    }
+}
+
+/** @param array<string, string|null> $replaced the old text by path, null where there was no file */
+function publish_put_back(array $replaced): void
+{
+    foreach (publish_stage(array_filter($replaced, is_string(...))) as $path => $temp) {
+        rename($temp, $path);
+    }
+    foreach (array_keys($replaced, null, true) as $path) {
+        unlink($path);
     }
 }
 
@@ -134,8 +183,9 @@ function publish_snapshot(array $edition, array $hashes, array $leaves): string
  * Two small lists for the public site: which places are open, and which are reviewed.
  *
  * @param list<string> $leaves
+ * @return array<string, string> text by path
  */
-function publish_derived(array $leaves): void
+function publish_derived(array $leaves): array
 {
     $dir = data_dir_ready() . '/afledt';
     if (!is_dir($dir) && !mkdir($dir, 0700) && !is_dir($dir)) {
@@ -148,6 +198,8 @@ function publish_derived(array $leaves): void
         $open[$leaf['slug']] = empty($leaf['lukket']) ? 1 : 0;
         $reviewed[$leaf['slug']] = 1;
     }
-    publish_write($dir . '/steder.json', json_exact((object) $open));
-    publish_write($dir . '/anmeldt.json', json_exact((object) $reviewed));
+    return [
+        $dir . '/steder.json' => json_exact((object) $open),
+        $dir . '/anmeldt.json' => json_exact((object) $reviewed),
+    ];
 }
