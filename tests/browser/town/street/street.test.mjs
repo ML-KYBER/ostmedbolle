@@ -1,6 +1,7 @@
 import { chromium, webkit, devices } from '../../../support/browsers.mjs';
 import { roundArrows } from './arrows.mjs';
 import { ground } from './ground.mjs';
+import { walksOn } from './left-behind.mjs';
 import {
   check,
   finish,
@@ -673,6 +674,7 @@ for (const [label, engine, options] of [
   else await lowLaptop(view);
   await ground(view);
   await roundArrows(view);
+  await walksOn(view);
   await browser.close();
 }
 finish();

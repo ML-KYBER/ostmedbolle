@@ -13,7 +13,13 @@ const inside = (event, selector) =>
 const keyOf = event => (event.key.length === 1 ? event.key.toLowerCase() : event.key);
 const isNotch = event => event.deltaMode !== 0 || Math.abs(event.deltaY) >= 40;
 
-const createPushes = ({ walk, way }) => {
+const leaveStop = strip => {
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement && focused !== strip && strip.contains(focused))
+    focused.blur();
+};
+
+const createPushes = ({ strip, walk, way }) => {
   let pushedAt = 0;
   let pushed = 0;
   let pulled = 0;
@@ -27,6 +33,7 @@ const createPushes = ({ walk, way }) => {
     if (now >= wakesAt && isNew(delta, now)) {
       from = { barrier: way.atBarrier(walk.at), sign: walk.at >= way.sign - 2 };
       pulled = 0;
+      leaveStop(strip);
     }
     pushedAt = now;
     pushed = delta;
@@ -47,8 +54,8 @@ const createPushes = ({ walk, way }) => {
   return { follow, pull, letRoll };
 };
 
-const followWheel = ({ section, calm, blocked, walk, way }) => {
-  const pushes = createPushes({ walk, way });
+const followWheel = ({ section, strip, calm, blocked, walk, way }) => {
+  const pushes = createPushes({ strip, walk, way });
   let steppedAt = 0;
 
   const deaf = event =>
@@ -78,12 +85,6 @@ const followWheel = ({ section, calm, blocked, walk, way }) => {
     { passive: false },
   );
   addEventListener('pageshow', pushes.letRoll);
-};
-
-const leaveStop = strip => {
-  const focused = document.activeElement;
-  if (focused instanceof HTMLElement && focused !== strip && strip.contains(focused))
-    focused.blur();
 };
 
 const followKeys = ({ strip, calm, blocked, walk, way, stepIn }) => {
@@ -202,6 +203,7 @@ const followTouch = ({ strip, blocked, walk }) => {
       if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
       if (Math.abs(dy) > Math.abs(dx)) return drop();
       touch.engaged = true;
+      leaveStop(strip);
     }
     if (event.cancelable) event.preventDefault();
     const { samples } = touch;
