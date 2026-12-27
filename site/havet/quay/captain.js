@@ -55,6 +55,13 @@ const plainLine = () => ({
 /** The few words above his head when he has something to tell. */
 export const newsFor = home => (sea().met ? (newsNow(home)?.short ?? '') : '');
 
+const countsOf = ({ lists, triple }) => ({
+  bolle: lists.bolle.length,
+  smor: lists.smor.length,
+  ost: lists.ost.length,
+  triple: triple?.navn ?? null,
+});
+
 export const createCaptain = ({ onPose, onSpeak, onSky }) => {
   let open = null;
   let turn = 0;
@@ -82,25 +89,14 @@ export const createCaptain = ({ onPose, onSpeak, onSky }) => {
 
     tellStory() {
       return run(async mine => {
-        const { lists, triple } = await loadSixes();
+        const known = loadSixes();
+        const turnsPage = async (text, pose, label) =>
+          (await speak(text, [{ id: 'videre', label }], pose)) === 'videre' && mine === turn;
+        if (!(await turnsPage(QUAY.hello, 'kaptajn', QUAY.whatHappened))) return 'omkring';
+        const legend = QUAY.legend(countsOf(await known));
         if (mine !== turn) return null;
-        const legend = QUAY.legend({
-          bolle: lists.bolle.length,
-          smor: lists.smor.length,
-          ost: lists.ost.length,
-          triple: triple?.navn ?? null,
-        });
-        const pages = [
-          [QUAY.hello, 'kaptajn', [{ id: 'videre', label: QUAY.whatHappened }]],
-          [legend, 'kaptajn-roert', [{ id: 'videre', label: QUAY.whatNow }]],
-          [QUAY.offer, 'kaptajn-peger', [GO, STAY]],
-        ];
-        let answer = 'videre';
-        for (const [text, pose, choices] of pages) {
-          if (answer !== 'videre' || mine !== turn) break;
-          answer = await speak(text, choices, pose);
-        }
-        return answer ?? 'omkring';
+        if (!(await turnsPage(legend, 'kaptajn-roert', QUAY.whatNow))) return 'omkring';
+        return (await speak(QUAY.offer, [GO, STAY], 'kaptajn-peger')) ?? 'omkring';
       });
     },
 

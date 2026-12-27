@@ -104,3 +104,70 @@ export const home = async (page, name) => {
   await page.waitForTimeout(2500);
   check(`${name}: without a dialogue`, (await talking(page)) === 0);
 };
+
+const toldNow = async page => {
+  await nextPage(page);
+  const { text } = await readPage(page);
+  const where = await page.evaluate(() => document.body.dataset.sted);
+  return text === QUAY.hello && where === 'kaj';
+};
+
+const forget = page =>
+  page.evaluate(() => localStorage.removeItem('bmo-hav')).then(() => page.reload());
+
+const ways = {
+  'a tap on the boat': page => page.locator('.stop-jolle').dispatchEvent('click'),
+  async 'End and Enter'(page) {
+    await page.keyboard.press('End');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Enter');
+  },
+  async 'Tab to the boat'(page) {
+    const isSafari = page.context().browser().browserType().name() === 'webkit';
+    for (let i = 0; i < 12; i++) {
+      if (await page.evaluate(() => document.activeElement.matches('.stop-jolle'))) break;
+      if (await talking(page)) return;
+      await page.keyboard.press(isSafari ? 'Alt+Tab' : 'Tab');
+    }
+    await page.keyboard.press('Enter');
+  },
+};
+
+/** No way to the boat goes round the story. */
+export const storyFirst = async (page, name) => {
+  for (const [way, go] of Object.entries(ways)) {
+    await page.waitForSelector('.kaj-stop button');
+    await landed(page);
+    await go(page);
+    const told = await toldNow(page).catch(() => false);
+    check(`${name}: ${way} tells the story first`, told);
+    await page.locator('.stop-jolle').dispatchEvent('click');
+    await page.waitForTimeout(700);
+    check(`${name}: ${way}: and it is told to the end`, await toldNow(page).catch(() => false));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('.dialogue'));
+    await forget(page);
+  }
+};
+
+/** The numbers come late: a second tap on him must not skip the story. */
+export const slowStory = async (page, name) => {
+  await page.route('**/places/place-data.js*', async route => {
+    await new Promise(resolve => setTimeout(resolve, 5000));
+    await route.continue().catch(() => {});
+  });
+  await page.reload();
+  await page.waitForSelector('.kaj-stop button');
+  await landed(page);
+  for (let i = 0; i < 2; i++) {
+    await page.locator('.stop-kaptajn').dispatchEvent('click');
+    await page.waitForTimeout(900);
+  }
+  check(`${name}: the story is told anyway`, await toldNow(page));
+  await page.locator('.dialogue:not(.ud) .dialogue-knap').click();
+  await page.waitForTimeout(500);
+  await page.locator('.stop-kaptajn').dispatchEvent('click');
+  await nextPage(page);
+  const legend = await readPage(page);
+  check(`${name}: and goes on when they are here`, /Sekseren/.test(legend.text), legend.text);
+};

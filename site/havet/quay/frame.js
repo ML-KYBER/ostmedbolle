@@ -38,6 +38,7 @@ export const createFrame = quay => {
 
   const meet = stop => {
     if (sea().met || state.greeted || blocked() || stop?.id !== 'kaptajn') return;
+    if (walking.waiting === stop.id) return;
     walking.halt();
     errands.talk();
   };

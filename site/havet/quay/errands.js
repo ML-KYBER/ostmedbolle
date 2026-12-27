@@ -2,9 +2,11 @@ import { dayKey } from '../game/daily.js';
 import { QUAY } from '../game/lines.js';
 import { isDone, loadFreight, meetCaptain, sea } from '../game/state.js';
 import { SEATED } from './actors.js';
+import { STOPS } from './stops.js';
 
 const BOARD = 0.6;
 const SETTLE = 450;
+const CAPTAIN = STOPS.find(stop => stop.id === 'kaptajn');
 
 export const createErrands = quay => {
   const { state, root, actors, gull, camera, walking, flight, captain, play, quiet } = quay;
@@ -47,10 +49,12 @@ export const createErrands = quay => {
   const talk = async () => {
     const kind = sea().met ? 'greet' : 'tellStory';
     state.greeted = true;
-    if (kind === 'tellStory') meetCaptain();
+    state.telling = kind === 'tellStory';
+    if (state.telling) meetCaptain();
     const { home } = state;
     state.home = false;
     const answer = await captain[kind]({ home });
+    state.telling = false;
     if (answer === 'fragt') loadFreight(dayKey());
     if (answer === 'los' || answer === 'fragt') castOff();
   };
@@ -73,7 +77,10 @@ export const createErrands = quay => {
       hero.facing = 1;
       talk();
     },
-    jolle: castOff,
+    jolle() {
+      if (sea().met) castOff();
+      else choose(CAPTAIN);
+    },
   };
 
   const visit = id => {
@@ -81,7 +88,7 @@ export const createErrands = quay => {
   };
 
   const choose = stop => {
-    if (state.casting) return;
+    if (state.casting || state.telling) return;
     if (captain.talking) {
       if (stop.id === 'kaptajn') return;
       captain.drop();

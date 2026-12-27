@@ -60,6 +60,9 @@ export const createWalking = ({ sound, onArrive, onExit }) => {
   });
 
   return {
+    get waiting() {
+      return waiting;
+    },
     hero,
     put,
     hold: pushed(stride.hold),

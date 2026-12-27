@@ -1,6 +1,6 @@
 import { wanted } from '../../support/suite.mjs';
 import { begin, check, clean, finish, launch, open } from './common.mjs';
-import { home, later, news, story } from './quay/captain.mjs';
+import { home, later, news, slowStory, story, storyFirst } from './quay/captain.mjs';
 import { voice } from './quay/voice.mjs';
 import * as walk from './quay/walk.mjs';
 
@@ -29,6 +29,9 @@ const visits = [
   ['voice', {}, voice],
   ['story', { hav: null }, story],
   ['story 320', { hav: null, size: [320, 568] }, story],
+  ['story first', { hav: null, size: COMPUTER }, storyFirst],
+  ['story first, reduced motion', { hav: null, still: true }, storyFirst],
+  ['story on a slow line', { hav: null }, slowStory],
   ['later visit', {}, later],
   ['news', { hav: FREIGHT }, news],
   ['news 320', { hav: FREIGHT, size: [320, 568] }, news],

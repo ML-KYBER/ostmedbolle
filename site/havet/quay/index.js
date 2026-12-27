@@ -126,6 +126,7 @@ const build = options => {
       active: false,
       casting: false,
       greeted: false,
+      telling: false,
       home: false,
       focused: null,
       hovered: null,
@@ -210,6 +211,7 @@ export const createQuay = options => {
         active: true,
         casting: false,
         greeted: silent,
+        telling: false,
         home: from === 'hav',
         focused: null,
       });
