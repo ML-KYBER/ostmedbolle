@@ -19,6 +19,9 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 - On the quay nothing walks or sails behind an open card, and M opens the chart there as it does at sea.
 - A rating on Bollekortet can be deleted straight from its form, and also when the place has closed. Keyboard focus then goes to the name of the place.
 - A high score name is no longer lost when the first save fails or its answer never arrives, and a slow answer from one game no longer lands on the card of the next.
+- A no to statistics holds at once, also when the browser cannot save it. A yes counts only in a browser that can also save a no, and the site says so when a yes does not count.
+- Ratings and votes keep their owner when the browser cannot save anything. They can be changed or taken back while the map is open, and the visitor is told.
+- A reply from the server that cannot be read counts as a failure, so a signup or a high score name is only reported as deleted when the server says it is.
 - The castle gate opens the map on a slow line too. In Chrome the dive could stop before the map's page had begun, and the map stayed away.
 - In Folkets næste bolle a candidate that is on the map by now opens its place card, with a way back to the vote, and no bakery card offers a vote for it. As last winner it says that BMO has reviewed it.
 - Bolleruten with "Kun åbne steder" no longer suggests a place whose opening hours are not known.
