@@ -224,3 +224,32 @@ export const behindTalk = async (page, name) => {
   await page.mouse.wheel(0, -120);
   check(`${name}: nothing walks while he talks`, await stays(page, 1500));
 };
+
+const roll = async (page, { pushes, every = 40, size = 60 }) => {
+  for (let i = 0; i < pushes; i++) {
+    await page.mouse.wheel(-Math.max(2, size * 0.95 ** i), 0);
+    await page.waitForTimeout(every);
+  }
+};
+
+/** The swipe that led here goes on rolling, on the way in from the town and from the sea. */
+export const rollsIn = async (page, name) => {
+  const { width, height } = page.viewportSize();
+  await page.mouse.move(width / 2, height * WATER);
+  for (const [from, spot] of [
+    ['by', STOPS.boathouse],
+    ['hav', STOPS.captain],
+  ]) {
+    await page.evaluate(side => {
+      window.havet.quay.leave();
+      window.havet.quay.enter({ from: side });
+    }, from);
+    await roll(page, { pushes: 50 });
+    check(`${name}: he stays where he landed, from ${from}`, await restsAt(page, spot));
+    await page.waitForTimeout(400);
+    await roll(page, { pushes: 6 });
+    await page.waitForTimeout(600);
+    const { x } = await place(page);
+    check(`${name}: and a new push moves him, from ${from}`, x < spot - 60, x);
+  }
+};

@@ -71,4 +71,7 @@ export const followFinger = (root, view, { walking, blocked, quiet, onTap }) => 
   root.addEventListener('pointerup', up);
   root.addEventListener('pointercancel', up);
   root.addEventListener('click', swallow, true);
+
+  /** A finger from the last visit is not a new one. */
+  return () => (hand = null);
 };

@@ -62,7 +62,7 @@ const wireHands = quay => {
   const { hero } = walking;
   const hands = { walking, blocked, quiet };
   quay.arrows = createArrows(root, hands);
-  followFinger(root, view, {
+  const forgetFinger = followFinger(root, view, {
     ...hands,
     onTap(event) {
       const box = root.getBoundingClientRect();
@@ -73,7 +73,11 @@ const wireHands = quay => {
       else walking.go(x);
     },
   });
-  followWheel(root, view, hands);
+  const letWheelRoll = followWheel(root, view, hands);
+  quay.forgetHands = () => {
+    forgetFinger();
+    letWheelRoll();
+  };
   followKeys(quay.stops.nav, {
     ...hands,
     onUse() {
@@ -146,7 +150,7 @@ const build = options => {
 export const createQuay = options => {
   const quay = build(options);
   const { state, root, view, scene, actors, gull, smoke, camera, walking, flight, captain } = quay;
-  const { errands, sky, call, frame, play, quiet } = quay;
+  const { errands, sky, call, frame, forgetHands, play, quiet } = quay;
   const { hero } = walking;
 
   const refresh = () => {
@@ -195,6 +199,7 @@ export const createQuay = options => {
     enter({ from, silent = false }) {
       if (state.active) return;
       call.reset();
+      forgetHands();
       flight.stop();
       Object.assign(state, {
         active: true,

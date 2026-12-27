@@ -2,6 +2,7 @@ const TAP = 200;
 const NEW_PUSH = 250;
 const NOTCH_REST = 380;
 const LINE = 33;
+const LANDING_REST = 1000;
 const DIRECTIONS = { arrowright: 1, arrowleft: -1, d: 1, a: -1 };
 const PRESSES = ['enter', ' '];
 
@@ -78,6 +79,8 @@ export const followWheel = (root, view, { walking, blocked }) => {
   let pushedAt = 0;
   let pushed = 0;
   let free = false;
+  let landedAt = 0;
+  let rolling = false;
 
   const isNewPush = (delta, now) =>
     now - pushedAt > NEW_PUSH || Math.abs(delta) > Math.abs(pushed) * 1.6 + 4;
@@ -91,9 +94,12 @@ export const followWheel = (root, view, { walking, blocked }) => {
       if (!delta) return;
       event.preventDefault();
       const now = performance.now();
-      if (isNewPush(delta, now)) free = walking.atSign();
+      const fresh = isNewPush(delta, now);
+      if (fresh) free = walking.atSign();
+      rolling &&= !fresh || now - landedAt < LANDING_REST;
       pushedAt = now;
       pushed = delta;
+      if (rolling) return;
       if (!sideways && isNotch(event)) {
         if (now - steppedAt < NOTCH_REST) return;
         steppedAt = now;
@@ -104,4 +110,10 @@ export const followWheel = (root, view, { walking, blocked }) => {
     },
     { passive: false },
   );
+
+  /** A wheel that still rolls when he lands is not a push. */
+  return () => {
+    landedAt = performance.now();
+    rolling = true;
+  };
 };

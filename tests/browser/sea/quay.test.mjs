@@ -42,6 +42,7 @@ const visits = [
   ['leaving in two', { size: COMPUTER }, walk.leavesInTwo],
   ['wheel', { size: COMPUTER }, walk.wheel],
   ['keys', { size: COMPUTER }, walk.keys],
+  ['rolls in', { size: COMPUTER }, walk.rollsIn],
   ['behind a card', { size: COMPUTER }, walk.behindCards],
   ['behind the talk', { size: COMPUTER }, walk.behindTalk],
   ['reduced motion', { still: true }, walk.calm],
