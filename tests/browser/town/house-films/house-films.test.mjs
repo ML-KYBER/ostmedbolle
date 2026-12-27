@@ -162,12 +162,15 @@ const opened = (page, house) =>
     .waitForFunction(() => window.__card?.last, null, { timeout: 4000 })
     .then(() => cardState(page, house));
 
-const closed = (page, house) =>
+// The card closes by its own timer, which a busy Firefox is late for.
+const closeLimit = label => (label.startsWith('firefox') ? 1000 : 600);
+
+const closed = (page, house, label) =>
   page
     .waitForFunction(
       name => !document.querySelector(name).getBoundingClientRect().width,
       CARDS[house],
-      { timeout: 1000, polling: 'raf' },
+      { timeout: closeLimit(label), polling: 'raf' },
     )
     .then(
       () => true,
@@ -192,7 +195,7 @@ const byPointer = async (label, visit, house) => {
   await page.waitForTimeout(450);
   const shut = page.locator(`${CARDS[house]} .shut`).first();
   await (touch ? shut.tap() : shut.click());
-  check(`${label}: it closes at once`, await closed(page, house));
+  check(`${label}: it closes at once`, await closed(page, house, label));
   const after = await cardState(page, house);
   check(`${label}: no focus is left behind after a press`, after.nowhere || after.atHouse, after);
 };
@@ -216,7 +219,7 @@ const byKeys = async (label, visit, house, from) => {
     state,
   );
   await page.keyboard.press('Escape');
-  check(`${label}, Enter from ${from}: Esc closes at once`, await closed(page, house));
+  check(`${label}, Enter from ${from}: Esc closes at once`, await closed(page, house, label));
   await page.waitForTimeout(100);
   const after = await cardState(page, house);
   check(`${label}, Enter from ${from}: the house gets focus`, after.atHouse, after);
