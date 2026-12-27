@@ -18,7 +18,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Security: a content policy that starts from nothing allowed, Trusted Types, high scores played again on the server, reviews signed on the reviewer's phone, and no passwords in Studio.
 - Privacy: no cookies on the public site, no tracking, and nothing counted before a yes.
 - Speed: in the last Lighthouse measurement eight of the eleven pages get 95 to 100 for performance on a phone, Bolletårnet 90, the front page 78 to 87 and Bollesimulatoren 73. On a computer every page gets 97 to 100. Best practices is 100 everywhere and accessibility 96 to 100.
-- Tests: about 190 test files, and more than 37,000 checks in the last full run before a release, in Chromium, WebKit and Firefox.
+- Tests: about 195 test files, and more than 39,000 checks in the last full run before a release, in Chromium, WebKit and Firefox.
 
 ## Contents
 
@@ -584,13 +584,13 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## How it is tested
 
-- The size of it: 130 test files for the browser, 32 for the rules and the endpoints, and 25 for Studio. The full run for this release went through about 33,000 checks for the site; Studio has about 4,700 of its own.
-- Rules without a browser: the games, the walking route, the question box, the guessing game, the taste profile, the price statistics, the exchange, the districts, the horoscope, the baking rules, the tower's order and landings and the crown chase are tested in Node as pure functions. The route planner alone has 1,692 checks on real streets.
+- The size of it: 135 test files for the browser, 35 for the rules and the endpoints, and 25 for Studio. The full run for this release went through about 35,000 checks for the site; Studio has about 4,700 of its own.
+- Rules without a browser: the games, the walking route, the question box, the guessing game, the taste profile, the price statistics, the exchange, the districts, the horoscope, the baking rules, the tower's order and landings and the crown chase are tested in Node as pure functions. The route planner alone has 1,695 checks on real streets.
 - The same run everywhere: recorded games are played again in Chromium, WebKit, Firefox and Node, and must end on the same score.
 - Checked against something else: the shadows against a separate method that follows rays through the full models, the price index against a second program in another language, and the scores against all 121 of Bolle med Ost's own.
 - One source, compared: a test reads the list of places and holds the map, the galaxy, the tower, the exchange, the districts, the server's own lists and the numbers in the texts up against it.
 - Keyboard: a test walks every page with Tab, also while it loads, and fails if a stop is invisible, covered or outside the screen.
-- Browser tests in Playwright, in Chromium and WebKit with desktop and iPhone profiles, for the town and everything in it, the games and their lists, the crown chase, dark mode across every page, the map with the sun, the routes, the ratings and the vote, each of the nine other pages, the newsletter and every Studio screen. Firefox opens every page in two sizes, with and without WebGL, and plays every film. Before a release the whole set runs on an exact copy of what goes to the server.
+- Browser tests in Playwright, in Chromium and WebKit with desktop and iPhone profiles, for the town and everything in it, the games and their lists, the crown chase, dark mode across every page, the map with the sun, the routes, the ratings and the vote, each of the nine other pages, the newsletter and every Studio screen. Firefox opens every page in two sizes, with and without WebGL, and plays every film. Before a release the whole set runs, and every page is opened once more from the finished package in all three engines.
 - API test suites run against a local server with an empty data folder: every limit, a shifted clock for closing vote rounds, and a fake SMTP server with a test certificate.
 - A security check loads the site, walks the welcome, plays the songs, games, disco and intro, and fails on any CSP or Trusted Types violation or page error.
 - Phone sizes: iPhone SE (320 px), iPhone at 375 and 390 px, Pro Max (430 px), Pixel 7 and landscape, checked for text under 13 px, contrast, tap targets under 44 px and overflow.

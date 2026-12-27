@@ -2,7 +2,7 @@
 
 What a visitor or a reader of the code would notice, newest first. The commits hold the rest.
 
-## Unreleased
+## 27 December 2026
 
 - The code is in one repository with its documentation: smaller modules, rules apart from pictures everywhere, linters, and one way to test. The site looks and behaves as before.
 - Most pages stand sooner on a slow phone line: one stylesheet each, and the scripts a page starts with are named in its head.
@@ -31,6 +31,7 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 - A second finger no longer stops the walk while a round arrow is held, and after a click on an arrow Enter opens the house you stand at.
 - Enter opens what you stand at, in the street and on the quay, also when you walked there with the wheel, a finger or a round arrow.
 - A short tap on a round arrow or a key moves you one stop, also while the page is busy loading the map.
+- Bollehoroskopet with large text: the facts stack, and a long word no longer reaches out of its card.
 - Two quick taps on a cheese no longer stop Bollesimulatoren, and a screen reader says how many lives are left in the games.
 - A place that is open one day a week says when it opens next, also after it has closed that day.
 - Bolleindekset no longer stops at a year with a single visit, and claims no rise or fall when its basis year has fewer than 10. A year that Statistics Denmark has no figure for says "intet tal", not 0,0.
