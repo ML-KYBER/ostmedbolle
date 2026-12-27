@@ -331,6 +331,40 @@ const aNoInAnotherTab = async ({ browser, name, device }) => {
   await context.close();
 };
 
+/** Another tab finds out that saving works again, and the tab with the no saves it then. */
+const savingWorksAgain = async ({ browser, name, device }) => {
+  const label = `${name} works again`;
+  if (!wanted(label)) return;
+  const say = part(label);
+  const { context, page: older } = await openWithOldYes(browser, device);
+  await older.goto(`${base}/`);
+  await older.waitForTimeout(3500);
+  await older.keyboard.type('bmo');
+  await older.waitForTimeout(600);
+  const page = await context.newPage();
+  await openPolicy(page);
+  for (const tab of [older, page]) await tab.evaluate(refuse, 'tab');
+  await answer(page, 'Nej tak');
+  const saved = () => older.evaluate(key => JSON.parse(localStorage.getItem(key)).valg, KEY);
+  say('the older yes is stuck', (await saved()) === 'ja');
+  for (const tab of [older, page]) await tab.evaluate(() => window.heal());
+  await older.bringToFront();
+  await older.goto(`${base}/404.html`);
+  await older.waitForTimeout(1000);
+  const now = await saved();
+  say('the no is saved after a trial in the older tab', now === 'nej', now);
+  const status = await page.locator('#cookies-valg .valg-status').innerText();
+  say('and the policy says so', /^Du sagde nej den/.test(status), status);
+  const before = counted();
+  const later = await context.newPage();
+  for (const tab of [older, later]) {
+    await tab.goto(`${base}/indeks/`);
+    await tab.waitForTimeout(3500);
+  }
+  say('the next page and a new tab count nothing', counted() === before, [before, counted()]);
+  await context.close();
+};
+
 /** A tab can still see the older yes for a moment after the no in another, and tries to save then. */
 const seeTheOldYes = ([key, yes]) => {
   const { getItem } = Storage.prototype;
@@ -418,6 +452,7 @@ const STEPS = [
   noAnswerAtAll,
   aBrowserThatWorks,
   aNoInAnotherTab,
+  savingWorksAgain,
   ...['first', 'last'].map(order => run => twoTabsAtOnce(run, order)),
   ...['tab', 'page'].map(state => run => theCard(run, state)),
 ];

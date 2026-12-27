@@ -78,15 +78,19 @@ const keepNo = () => {
   else saveNo(no);
 };
 
-/** Saves a no that only the tab or the page holds as soon as the browser takes it, unless a newer answer is saved. */
+/**
+ * Saves a no that only the tab or the page holds as soon as the browser takes it, unless a newer answer is saved.
+ * Any storage event can mean that saving works again, such as the trial of another tab.
+ */
 export function watchNo(onChange) {
-  keepNo();
-  addEventListener('pagehide', keepNo);
-  addEventListener('storage', event => {
-    if (event.key !== KEY) return;
+  const keep = event => {
+    const wasHeld = Boolean(heldNo());
     keepNo();
-    onChange();
-  });
+    if (event.key === KEY || (wasHeld && !heldNo())) onChange();
+  };
+  keepNo();
+  for (const type of ['storage', 'visibilitychange', 'pageshow', 'pagehide'])
+    addEventListener(type, keep);
 }
 
 // A key of its own, so a tab with an old copy cannot write over an answer. New text each time, so one left behind proves nothing.

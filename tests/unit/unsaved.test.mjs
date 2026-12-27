@@ -178,7 +178,7 @@ page.saveConsent('nej');
 check('holds on the page when the tab refuses too', isNo(page) && page.isOldYesLeft?.());
 check('and the next page counts nothing', !(await openPage()).consented());
 start({}, OLD_YES);
-listeners.pagehide();
+listeners.pagehide({});
 check('is saved when the page is left and saving works', inStore().valg === 'nej');
 
 start({}, OLD_YES);
@@ -197,7 +197,7 @@ page = await openPage();
 page.watchNo(() => {});
 page.saveConsent('nej');
 saved.clear();
-listeners.pagehide();
+listeners.pagehide({});
 check('is not written again when the browser is cleared', !saved.size);
 
 const ahead = { ...yes, tid: Date.now() + 3600000 };
@@ -228,6 +228,25 @@ page = await openPage();
 page.watchNo(() => {});
 check('from the tab is not written over a newer yes', saved.get(CONSENT) === newer);
 check('and is gone from the tab', !tab.saved.size && page.consented());
+
+for (const [type, event] of [
+  ['storage', { key: TRIAL }],
+  ['visibilitychange', {}],
+  ['pageshow', {}],
+]) {
+  start({ set: true, remove: true }, OLD_YES);
+  tab.start();
+  page = await openPage();
+  let told = 0;
+  page.watchNo(() => told++);
+  page.saveConsent('nej');
+  listeners[type]?.(event);
+  check(`stays in the tab at ${type} while nothing can be saved`, isNo(page) && !told);
+  start({}, OLD_YES);
+  listeners[type]?.(event);
+  check(`is saved at ${type} when saving works`, inStore().valg === 'nej' && !tab.saved.size);
+  check('and the page is told once', told === 1, told);
+}
 
 start({}, OLD_YES);
 tab.start({}, { [CONSENT]: { v: 1, valg: 'nej', tid: Date.now() - 366 * 86400000 } });
