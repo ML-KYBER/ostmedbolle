@@ -197,7 +197,7 @@ const byPointer = async (label, visit, house) => {
   await (touch ? shut.tap() : shut.click());
   check(`${label}: it closes at once`, await closed(page, house, label));
   const after = await cardState(page, house);
-  check(`${label}: no focus is left behind after a press`, after.nowhere || after.atHouse, after);
+  check(`${label}: no focus is left behind after a press`, after.nowhere, after);
 };
 
 const byKeys = async (label, visit, house, from) => {
