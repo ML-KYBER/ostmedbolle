@@ -22,6 +22,8 @@ import {
 // The clock is stopped and the whole ten seconds are stepped through, a picture every 50 ms.
 const BASE = await siteAddress();
 const FRAMES = 208;
+/** Confetti flies from frame 40, on the ball's own canvas, and makes the ball look wider. */
+const BEFORE_CONFETTI = 36;
 const BALL = { pc: 80, iphone: 50, se: 38 };
 const { check, begin, finish } = createSuite();
 
@@ -50,11 +52,11 @@ const playThrough = async (page, read, boxes, areas) => {
     await page.evaluate(() => window.__frem(50));
     const picture = await shoot(page);
     seen.light.push(await read(picture, cells));
+    if (frame === BEFORE_CONFETTI) seen.ball = await ballOf(page);
     if (frame === 64) {
       const party = await colorsOf(read, picture, areas);
       seen.moved = {};
       for (const name of Object.keys(areas)) seen.moved[name] = distance(calm[name], party[name]);
-      seen.ball = await ballOf(page);
     }
     if (frame > 30 && frame < 180 && frame % 10 === 0)
       await readContrast(read, picture, boxes, seen.contrast);
