@@ -390,8 +390,10 @@ const drag = (page, distance) =>
     fire('touchend', x + distance);
   }, distance);
 
+/** Stops when he sets off: Chromium never answers a wheel that turns while the page goes away. */
 const roll = async (page, distance) => {
   for (let i = 0; i < 30; i++) {
+    if (await page.$('.gade.havn-ud')) return;
     await page.mouse.wheel(distance / 30, 0);
     await wait(page, 16);
   }
