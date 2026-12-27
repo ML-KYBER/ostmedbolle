@@ -166,3 +166,61 @@ export const calm = async (page, name) => {
   await page.keyboard.press('ArrowLeft');
   check(`${name}: three steps to the town`, await inTown(page));
 };
+
+const stays = async (page, wait = 2500) => {
+  await page.waitForTimeout(1000);
+  const before = await place(page);
+  await page.waitForTimeout(wait);
+  const after = await place(page);
+  const still = Math.abs(after.x - before.x) < 1;
+  return still && (await page.evaluate(() => document.body.dataset.sted)) === 'kaj';
+};
+
+const shutCard = async page => {
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog[open]', { state: 'detached' });
+};
+
+/** An errand that was on its way is given up when a card opens. */
+export const behindCards = async (page, name) => {
+  await landed(page);
+  for (const [stop, key] of [
+    ['by', 'm'],
+    ['jolle', 'k'],
+    ['tavle', 'b'],
+  ]) {
+    await page.locator(`.stop-${stop}`).dispatchEvent('click');
+    await page.waitForTimeout(120);
+    await page.keyboard.press(key);
+    await page.waitForSelector('dialog[open]');
+    const held = await stays(page);
+    check(`${name}: on the way to ${stop}, ${key} stops him`, held, (await place(page)).x);
+    check(`${name}: and only that card is open`, (await cards(page)) === 1);
+    await shutCard(page);
+    check(`${name}: and he stays when it is shut`, await stays(page, 900));
+  }
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForTimeout(200);
+  await page.keyboard.press('m');
+  await page.waitForSelector('dialog[open]');
+  const heldKey = await stays(page);
+  check(`${name}: a held arrow stops too`, heldKey, (await place(page)).x);
+  await page.keyboard.up('ArrowLeft');
+  await shutCard(page);
+  await page.keyboard.press('End');
+  await restsAt(page, STOPS.boat);
+  await page.keyboard.press('Enter');
+  await page.locator('#ost-chip').dispatchEvent('click');
+  check(`${name}: no card over the boat that casts off`, (await cards(page)) === 0);
+};
+
+export const behindTalk = async (page, name) => {
+  await landed(page);
+  await page.locator('.stop-kaptajn').dispatchEvent('click');
+  await page.waitForSelector('.dialogue:not(.ud) .dialogue-knap');
+  await page.keyboard.press('ArrowLeft');
+  const { width, height } = page.viewportSize();
+  await page.mouse.click(width * 0.1, height * 0.2);
+  await page.mouse.wheel(0, -120);
+  check(`${name}: nothing walks while he talks`, await stays(page, 1500));
+};

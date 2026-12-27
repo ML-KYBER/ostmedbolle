@@ -44,15 +44,10 @@ export const createErrands = quay => {
     flight.start({ from, to: SEATED, seconds: BOARD, arc: 120, then: sailOut });
   };
 
-  const comeCloser = () => {
-    if (hero.x > 1400) walking.go(1385);
-  };
-
   const talk = async () => {
     const kind = sea().met ? 'greet' : 'tellStory';
     state.greeted = true;
     if (kind === 'tellStory') meetCaptain();
-    comeCloser();
     const { home } = state;
     state.home = false;
     const answer = await captain[kind]({ home });
@@ -68,7 +63,6 @@ export const createErrands = quay => {
     },
     baadhus() {
       if (!isDone('fyr')) {
-        comeCloser();
         captain.remark(QUAY.shut);
         return;
       }

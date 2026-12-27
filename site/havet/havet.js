@@ -28,7 +28,7 @@ const createActions = app => (name, detail) => {
     if (where === 'kaj') backToTown();
     else if (where === 'hav') app.toQuay('hav');
   } else if (where === 'hav' && voyage) voyage.act(name, detail);
-  else app.openCard(name, detail);
+  else if (where !== 'kaj' || !app.quay.casting) app.openCard(name, detail);
 };
 
 const restWhileHidden = app => {

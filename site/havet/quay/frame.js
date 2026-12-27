@@ -1,4 +1,3 @@
-import { cardOpen } from '../cards/card.js';
 import { sea } from '../game/state.js';
 import { STOPS, nearStop } from './stops.js';
 
@@ -19,7 +18,7 @@ export const createFrame = quay => {
       return;
     }
     if (state.casting) return;
-    if (blocked()) walking.release();
+    if (blocked()) walking.halt();
     walking.update(dt, quiet());
   };
 
@@ -38,13 +37,12 @@ export const createFrame = quay => {
   };
 
   const meet = stop => {
-    if (sea().met || state.greeted || captain.talking || stop?.id !== 'kaptajn') return;
+    if (sea().met || state.greeted || blocked() || stop?.id !== 'kaptajn') return;
     walking.halt();
     errands.talk();
   };
 
-  const waitsForVisitor = () =>
-    !sea().met && !captain.talking && !state.casting && !flight.on && !cardOpen();
+  const waitsForVisitor = () => !sea().met && !flight.on && !blocked();
   const newsToShow = () => (state.greeted || captain.talking || state.casting ? '' : state.news);
 
   const tick = now => {

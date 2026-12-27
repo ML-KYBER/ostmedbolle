@@ -78,7 +78,7 @@ const wireHands = quay => {
     ...hands,
     onUse() {
       const stop = nearStop(hero.x);
-      if (stop) errands.visit(stop.id);
+      if (stop) errands.choose(stop);
     },
     onKey: key => CARD_KEYS[key] && quay.onOpen(CARD_KEYS[key]),
   });
@@ -231,5 +231,9 @@ export const createQuay = options => {
     },
 
     sail: () => errands.choose(stopOf('jolle')),
+
+    get casting() {
+      return state.casting;
+    },
   };
 };
