@@ -110,6 +110,10 @@ export const bestOrder = ({ stops, ...rest }) => {
   return best;
 };
 
+const sureToBeOpen = plan => plan.visits.every(visit => visit.check.kind === 'aaben');
+
+export const mayBeSuggested = (place, openOnly) => !openOnly || Boolean(place.t);
+
 export const suggest = ({
   pool,
   size,
@@ -130,7 +134,7 @@ export const suggest = ({
       .join('+');
     if (skip.includes(key)) continue;
     const plan = bestOrder({ stops: combo, metres, start, end: null, startTime, stay, statusAt });
-    if (!plan.reachable || (openOnly && plan.problems)) continue;
+    if (!plan.reachable || (openOnly && !sureToBeOpen(plan))) continue;
     const value =
       combo.reduce((sum, stop) => sum + stop.score, 0) -
       plan.walkingMinutes / minutesPerPoint -

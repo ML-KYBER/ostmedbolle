@@ -4,7 +4,7 @@ import { steder } from '../../../assets/js/places/place-data.js';
 import { map } from '../map/map.js';
 import { hasMap } from '../core/page.js';
 import { askWorker, locate } from './route-compute.js';
-import { suggest } from './route-plan.js';
+import { mayBeSuggested, suggest } from './route-plan.js';
 import { canJoin, inArea, route } from './route-state.js';
 import { morningWhen, startTime } from './route-times.js';
 
@@ -31,6 +31,7 @@ const poolAround = origin =>
     .filter(
       stop =>
         canJoin(stop.place) &&
+        mayBeSuggested(stop.place, route.form.openOnly) &&
         stop.score != null &&
         (!route.form.topOnly || stop.score >= TOP_SCORE) &&
         stop.distance <= RADIUS[route.form.size],

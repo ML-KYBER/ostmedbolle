@@ -255,6 +255,35 @@ const closedPool = plan.suggest({
 });
 check('open only leaves out closed places', closedPool === null);
 
+const unsure = { slug: 'u', score: 7, place: unknown, point: 2 };
+const withUnsure = openOnly =>
+  plan.suggest({
+    pool: [unsure, pool[0], pool[2]],
+    size: 2,
+    metres,
+    start: 0,
+    startTime: 1440 + 600,
+    stay: 15,
+    statusAt,
+    openOnly,
+  });
+check(
+  'open only leaves out places with unknown hours',
+  withUnsure(true).key === 'a+c',
+  withUnsure(true).key,
+);
+check(
+  'without open only unknown hours may join',
+  withUnsure(false).key === 'c+u',
+  withUnsure(false).key,
+);
+check(
+  'places with unknown hours do not fill up the candidates',
+  !plan.mayBeSuggested(unknown, true) &&
+    plan.mayBeSuggested(unknown, false) &&
+    plan.mayBeSuggested(late, true),
+);
+
 const P = (lat, lon) => ({ lat, lon });
 const five = [P(55.1, 12.1), P(55.2, 12.2), P(55.3, 12.3), P(55.4, 12.4), P(55.5, 12.5)];
 const sixPoints = [...five, P(55.6, 12.6)];

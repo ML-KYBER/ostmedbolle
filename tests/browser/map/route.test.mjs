@@ -64,9 +64,11 @@ const suggestARoute = async (page, engine) => {
     links.length >= 1 && links.every(href => /mode=walking|travelmode=walking/.test(href)),
     links.join(' '),
   );
+  const times = await page.locator('.rute .rute-tid').allTextContents();
   check(
     `${engine} desk: kun åbne steder means open on arrival`,
-    (await page.locator('.rute .rute-tid.lukket, .rute .rute-tid.lukker').count()) === 0,
+    times.length === 2 && times.every(text => /åbent\stil/.test(text)),
+    times.join(),
   );
 };
 
