@@ -22,6 +22,8 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 - A no to statistics holds at once, also when the browser cannot save it. A yes counts only in a browser that can also save a no, and the site says so when a yes does not count.
 - Ratings and votes keep their owner when the browser cannot save anything. They can be changed or taken back while the map is open, and the visitor is told.
 - A reply from the server that cannot be read counts as a failure, so a signup or a high score name is only reported as deleted when the server says it is.
+- A full day at the newsletter turns nobody away: past 300 confirmations a signup is still taken, and the card says that the mail did not go out.
+- The record of each yes to statistics has a daily limit per network. Privatliv og cookies says what is kept for it: a code made from the IP address, removed at the first stored answer the day after.
 - The castle gate opens the map on a slow line too. In Chrome the dive could stop before the map's page had begun, and the map stayed away.
 - In Folkets næste bolle a candidate that is on the map by now opens its place card, with a way back to the vote, and no bakery card offers a vote for it. As last winner it says that BMO has reviewed it.
 - Bolleruten with "Kun åbne steder" no longer suggests a place whose opening hours are not known.
