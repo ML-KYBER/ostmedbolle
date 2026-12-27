@@ -11,21 +11,22 @@ const createParts = () => {
   const rig = new THREE.Group();
   const rudder = new THREE.Group();
   const vane = new THREE.Group();
-  const [seat, bow, stern] = Array.from({ length: 3 }, () => new THREE.Object3D());
+  const [seat, perch, bow, stern] = Array.from({ length: 4 }, () => new THREE.Object3D());
   const lantern = createLantern();
   const starlight = glow(2.6, '#8fa4ff', 0.5);
   const knife = buildKnife();
   const sixes = buildSixes();
 
   seat.position.set(0, FLOOR, 0.78);
+  perch.position.set(0, MAST.top + 0.12, MAST.z);
   vane.position.set(0, MAST.top - 0.28, MAST.z);
   vane.rotation.order = 'YXZ';
   starlight.position.set(-0.6, 1, 0.1);
   knife.rotation.set(0.3, 0.7, -0.24, 'YXZ');
   rudder.add(knife);
   rig.add(starlight);
-  group.add(rig, rudder, vane, seat, bow, stern, lantern.swing, lantern.light, ...sixes);
-  return { group, rig, rudder, vane, seat, bow, stern, lantern, starlight, sixes };
+  group.add(rig, rudder, vane, seat, perch, bow, stern, lantern.swing, lantern.light, ...sixes);
+  return { group, rig, rudder, vane, seat, perch, bow, stern, lantern, starlight, sixes };
 };
 
 const createMotion = ({ rig, rudder, vane, lantern, sixes }, mounted) => {
@@ -50,7 +51,7 @@ const createMotion = ({ rig, rudder, vane, lantern, sixes }, mounted) => {
 
 export const buildBoat = () => {
   const parts = createParts();
-  const { group, rig, rudder, vane, seat, bow, stern, lantern, sixes } = parts;
+  const { group, rig, rudder, vane, seat, perch, bow, stern, lantern, sixes } = parts;
   const { mounted, dress } = createWardrobe(parts);
 
   dress(START);
@@ -62,6 +63,7 @@ export const buildBoat = () => {
     dress,
     parts: {
       seat,
+      perch,
       pennant: vane,
       deck: sackSpots(),
       flags: flagSpots,

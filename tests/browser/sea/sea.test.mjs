@@ -3,6 +3,7 @@ import { wanted } from '../../support/suite.mjs';
 import { begin, check, finish, launch, open, clean, seaTools, lines } from './common.mjs';
 import { keyboard, noDepth, strict } from './access.mjs';
 import { calls } from './calls.mjs';
+import { gullOnMast } from './gull.mjs';
 
 const PHONE = [390, 844];
 
@@ -308,6 +309,7 @@ for (const engine of ['chromium', 'webkit']) {
   ]);
   if (engine === 'chromium') await Promise.all([keyboard(browser, run), noDepth(browser, run)]);
   await calls(browser);
+  await run(browser, 'gull on the mast', { size: PHONE, store: stored({}) }, gullOnMast);
   await browser.close();
 }
 finish();
