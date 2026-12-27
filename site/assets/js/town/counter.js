@@ -2,6 +2,7 @@ import { state } from '../front/state.js';
 import {
   answerConsent,
   consentChoice,
+  consented,
   consentWords,
   holdConsent,
   markConsentShown,
@@ -13,6 +14,8 @@ const SPEAKER = 'Tælleren';
 const PORTRAIT = 'taeller';
 const THANKS = { ja: 'Tak. Så tæller jeg dig med.', nej: 'Helt i orden. Du bliver ikke talt.' };
 const THANKS_MS = 1600;
+const NOT_COUNTED = 'Jeg tæller dig ikke med, for din browser kan ikke gemme dit\u00a0valg.';
+const NOT_COUNTED_MS = 4000;
 const POLICY_POLL_MS = 400;
 
 let asking = null;
@@ -52,11 +55,12 @@ async function ask() {
   holdConsent(false);
   if (answer !== 'ja' && answer !== 'nej') return null;
   answerConsent(answer);
+  const isLost = answer === 'ja' && !consented();
   openDialogue({
     speaker: SPEAKER,
     portrait: PORTRAIT,
-    text: THANKS[answer],
-    autoClose: THANKS_MS,
+    text: isLost ? NOT_COUNTED : THANKS[answer],
+    autoClose: isLost ? NOT_COUNTED_MS : THANKS_MS,
   });
   return answer;
 }

@@ -44,7 +44,7 @@ const dateText = new Intl.DateTimeFormat('da-DK', {
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export { consentWords, markConsentShown, track };
+export { consented, consentWords, markConsentShown, track };
 
 export const consentPending = () => held || Boolean(parts && asking && !parts.card.hidden);
 

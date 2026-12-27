@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { chromium, webkit, devices } from '../../../support/browsers.mjs';
+import { lonelyLastWords } from '../../../support/last-line.mjs';
 import { serveCounting } from '../../../support/site/stats-store.mjs';
 import {
   check,
@@ -186,6 +187,36 @@ async function answeredYes(label, browser, server, opts) {
   return { tellerSent, tellerStored };
 }
 
+/** The browser takes nothing in, so the yes is lost, and Tælleren may not say that it counts. */
+async function yesThatIsNotSaved(label, browser, server, opts) {
+  for (const width of [opts.viewport?.width ?? 1440, 320]) {
+    server.reset();
+    const small = { viewport: { width, height: 700 }, screen: { width, height: 700 } };
+    const { context, page, sent } = await newPage(browser, server.address, { ...opts, ...small });
+    await context.addInitScript(() => {
+      const { setItem } = Storage.prototype;
+      Storage.prototype.setItem = function (...given) {
+        if (this === localStorage) throw new DOMException('no', 'QuotaExceededError');
+        return setItem.apply(this, given);
+      };
+    });
+    await openBox(page, server.address);
+    await box(page).getByRole('button', { name: 'Ja tak' }).click();
+    await page.waitForTimeout(3500);
+    const said = (await box(page).count()) ? await box(page).innerText() : '';
+    const isTrue = /Jeg tæller dig ikke med, for din browser kan ikke gemme dit\svalg\./.test(said);
+    check(`${label} ${width}: Tælleren says that a lost yes is not counted`, isTrue, said);
+    const lone = await lonelyLastWords(page, '.dialogue-tekst');
+    check(`${label} ${width}: and leaves no word alone on a line`, !lone.length, lone);
+    await page.screenshot({ path: path.join(shots, `${label}-lost-yes-${width}.png`) });
+    const views = sent.filter(line => line.includes('stat.php'));
+    check(`${label} ${width}: and nothing is counted`, !views.length, views.join());
+    await page.waitForTimeout(3500);
+    check(`${label} ${width}: and the box closes by itself`, (await boxes(page)) === 0);
+    await context.close();
+  }
+}
+
 async function sameAsTheCardYes(label, browser, server, opts, { tellerSent, tellerStored }) {
   server.reset();
   const { context, page, sent } = await newPage(browser, server.address, { ...opts, quiet: false });
@@ -277,6 +308,7 @@ async function tapFinishes(label, browser, server, opts) {
 async function behaviour(label, browser, server, opts, phone) {
   await firstPage(label, browser, server, opts, phone);
   const teller = await answeredYes(label, browser, server, opts);
+  await yesThatIsNotSaved(label, browser, server, opts);
   await sameAsTheCardYes(label, browser, server, opts, teller);
   const cardNo = await cardAnswersNo(label, browser, server, opts);
   await sameAsTheCardNo(label, browser, server, opts, cardNo);
