@@ -297,9 +297,14 @@ html.dark:not(.dawn)
 }
 @media (max-height: 28rem), (min-width: 48rem) and (max-height: 43rem) {
   .gade .hus span {
+    font-size: 10px;
+    letter-spacing: -0.015em;
     padding-block: 0.04em;
     padding-inline: 0.2em;
     line-height: 1.04;
+  }
+  .gade .hus.h-kiosk span {
+    padding: 0.14em 0.8em 0;
   }
 }
 @media (max-width: 23.75rem) {

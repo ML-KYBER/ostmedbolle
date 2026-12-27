@@ -605,6 +605,78 @@ const crownClear = async (browser, engine) => {
   }
 };
 
+const boardAir = page =>
+  page.evaluate(() => {
+    const pen = document.createElement('canvas').getContext('2d');
+    const rowsOf = board => {
+      const rows = new Map();
+      const texts = document.createTreeWalker(board, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode())
+        [...texts.currentNode.data].forEach((letter, i) => {
+          const range = document.createRange();
+          range.setStart(texts.currentNode, i);
+          range.setEnd(texts.currentNode, i + 1);
+          const box = range.getBoundingClientRect();
+          if (!box.width) return;
+          const top = Math.round(box.top);
+          const row = rows.get(top) ?? { text: '', top: box.top, left: box.left, right: 0 };
+          row.text += letter;
+          if (letter.trim()) row.right = box.right;
+          rows.set(top, row);
+        });
+      return [...rows.values()];
+    };
+    return [...document.querySelectorAll('.gade .hus span')].map(board => {
+      const { fontWeight, fontSize, fontFamily } = getComputedStyle(board);
+      pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+      const box = board.getBoundingClientRect();
+      const rows = rowsOf(board);
+      const ink = rows.map(row => {
+        const { fontBoundingBoxAscent, actualBoundingBoxAscent, actualBoundingBoxDescent } =
+          pen.measureText(row.text);
+        const line = row.top + fontBoundingBoxAscent;
+        return [line - actualBoundingBoxAscent, line + actualBoundingBoxDescent];
+      });
+      const above = Math.min(...ink.map(([top]) => top)) - box.top;
+      const below = box.bottom - Math.max(...ink.map(([, bottom]) => bottom));
+      const beside = Math.min(...rows.flatMap(row => [row.left - box.left, box.right - row.right]));
+      return {
+        text: board.textContent.trim().slice(0, 12),
+        rows: rows.length,
+        air: +Math.min(above, below).toFixed(1),
+        share: +(Math.min(above, below) / box.height).toFixed(3),
+        beside: +beside.toFixed(1),
+      };
+    });
+  });
+
+const boards = async (browser, engine) => {
+  const { context, page } = await fresh(browser, desktop);
+  await page.evaluate(() => document.fonts.ready);
+  const high = await boardAir(page);
+  const usual = Math.min(...high.map(board => board.share));
+  for (const [width, height] of [
+    [1366, 650],
+    [1313, 616],
+    [1024, 600],
+    [844, 390],
+    [667, 375],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await sleep(400);
+    const low = await boardAir(page);
+    const tight = low.filter(
+      ({ rows, share, air, beside }) => rows > 3 || air < 4 || beside < 3 || share < usual * 0.7,
+    );
+    check(
+      `${engine} ${width}x${height}: every text on a house has air on its board`,
+      low.length === high.length && !tight.length,
+      JSON.stringify([usual, tight]),
+    );
+  }
+  await context.close();
+};
+
 const crownResized = async (browser, engine) => {
   const { context, page } = await fresh(browser, desktop);
   await page.waitForSelector('.by-chip');
@@ -669,6 +741,7 @@ const inChrome = async () => {
   await mapOnASlowLine(chrome);
   await crownClear(chrome, 'chromium');
   await crownResized(chrome, 'chromium');
+  await boards(chrome, 'chromium');
   await crownStays(chrome, 'chromium 1440x900', desktop, [13, 158], [174, 213]);
   await chrome.close();
 };
@@ -684,6 +757,7 @@ const inSafari = async () => {
   await thanks(safari, phone, 'webkit iphone', true);
   await scrollFade(safari, phone, 'webkit iphone', true);
   await touchTargets(safari);
+  await boards(safari, 'webkit');
   const upright = { ...phone, viewport: { width: 390, height: 844 } };
   await crownStays(safari, 'webkit 390x844', upright, [10, 108], [122, 166]);
   await sizes404(safari, 'webkit iphone', phone);

@@ -289,12 +289,14 @@ html.velkomst .gade-strip,
 @media (min-width: 48rem) and (max-height: 43rem) {
   .gade {
     --w: clamp(168px, calc((100svh - var(--jord) - 5rem) * 0.4), 200px);
+    --wk: 150px;
   }
 }
 @media (max-height: 28rem) {
   .gade {
     --krone: 7.5rem;
     --w: max(168px, calc((100svh - var(--jord) - var(--krone)) * 0.4324));
+    --wk: 150px;
     --tw: var(--w);
     --bw: max(
       min(calc(var(--w) * 3.6), calc((100svh - var(--jord) - var(--krone)) / 0.7917)),
