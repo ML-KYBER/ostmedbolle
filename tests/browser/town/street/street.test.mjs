@@ -72,7 +72,7 @@ const shapeOfTheStreet = async (view, page) => {
   );
   check(
     label + ' arrows are labelled',
-    JSON.stringify(structure.arrows) === JSON.stringify(['Forrige hus', 'Næste hus']),
+    JSON.stringify(structure.arrows) === JSON.stringify(['Gå til Havnen', 'Næste hus']),
     structure.arrows.join(),
   );
   check(
@@ -98,8 +98,8 @@ const firstHouse = async (view, page, troubles) => {
     JSON.stringify(s),
   );
   check(
-    label + ' start: back arrow hidden, next arrow waving',
-    s.prevHidden && !s.nextHidden && s.vink,
+    label + ' start: both arrows there, next arrow waving',
+    !s.prevHidden && !s.nextHidden && s.vink,
   );
   const hit = await page.evaluate(() => {
     const r = document.querySelector('.gade-pil.hoejre').getBoundingClientRect();
@@ -218,7 +218,7 @@ const keysWalk = async (view, page, troubles) => {
   s = await state(page);
   check(
     label + ' Home: first house again',
-    s.cur === 0 && atDoor(s) && s.prevHidden,
+    s.cur === 0 && atDoor(s) && !s.prevHidden,
     JSON.stringify(s),
   );
 };
@@ -265,11 +265,12 @@ const wheelWalks = async (view, page) => {
   await settled(page, 1600);
   s = await state(page);
   check(
-    label + ' wheel up at the first house glides the page back to the top',
-    s.pageY < 40,
-    s.pageY,
+    label + ' wheel up at the first house walks to the barrier and keeps the page in place',
+    s.cur === 0 && s.walkerX < s.doorX - 100 && s.pageY === pageY,
+    JSON.stringify(s),
   );
-  await toStreet(page);
+  await page.keyboard.press('Home');
+  await settled(page, 1400);
   s = await state(page);
   check(
     label + ' back on the street: first house, walker at the door',
@@ -346,8 +347,8 @@ const swipeWalks = async (view, page, troubles) => {
   await settled(page, 1200);
   s = await state(page);
   check(
-    label + ' swiped home: first house lit, back arrow gone',
-    s.cur === 0 && s.lit === 1 && s.prevHidden,
+    label + ' swiped home: first house lit, back arrow stays',
+    s.cur === 0 && s.lit === 1 && !s.prevHidden,
     JSON.stringify(s),
   );
 };

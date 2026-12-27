@@ -1,7 +1,9 @@
-const TAP = 200;
+import { PULL, TAP } from './walk.js';
+
 const SLOP = 6;
 const NEW_PUSH = 250;
 const NOTCH_REST = 380;
+const HOME_REST = 1000;
 const LINE = 33;
 const DIRECTIONS = { ArrowRight: 1, ArrowLeft: -1, d: 1, a: -1 };
 
@@ -11,42 +13,70 @@ const inside = (event, selector) =>
 const keyOf = event => (event.key.length === 1 ? event.key.toLowerCase() : event.key);
 const isNotch = event => event.deltaMode !== 0 || Math.abs(event.deltaY) >= 40;
 
-const followWheel = ({ section, calm, blocked, walk, way }) => {
-  let steppedAt = 0;
+const createPushes = ({ walk, way }) => {
   let pushedAt = 0;
   let pushed = 0;
-  let free = false;
+  let pulled = 0;
+  let from = {};
 
-  const atEnd = delta =>
-    (delta < 0 && walk.at <= way.floor + 1) || (delta > 0 && walk.at >= way.mouth - 1);
-  const isNewPush = (delta, now) =>
+  const isNew = (delta, now) =>
     now - pushedAt > NEW_PUSH || Math.abs(delta) > Math.abs(pushed) * 1.6 + 4;
+  /** Says whether this push may go on past the end of the street, because it began there. */
+  const follow = (delta, now) => {
+    if (isNew(delta, now)) {
+      from = { barrier: way.atBarrier(walk.at), sign: walk.at >= way.sign - 2 };
+      pulled = 0;
+    }
+    pushedAt = now;
+    pushed = delta;
+    return delta > 0 ? from.sign : from.barrier;
+  };
+  const pull = distance => {
+    pulled += distance;
+    if (pulled < PULL) return;
+    from.barrier = false;
+    walk.goOut();
+  };
+  // A swipe back in the history may still be rolling when the town returns.
+  const letRoll = () => {
+    pushed = Infinity;
+    pushedAt = performance.now() + HOME_REST - NEW_PUSH;
+  };
+  return { follow, pull, letRoll };
+};
+
+const followWheel = ({ section, calm, blocked, walk, way }) => {
+  const pushes = createPushes({ walk, way });
+  let steppedAt = 0;
+
+  const deaf = event =>
+    calm || event.ctrlKey || event.target.closest('dialog, .nyhed, .privat') || blocked();
 
   section.addEventListener(
     'wheel',
     event => {
-      if (calm || event.ctrlKey) return;
-      if (event.target.closest('dialog, .nyhed, .privat')) return;
-      if (blocked()) return;
+      if (deaf(event)) return;
       const sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
       const delta = sideways ? event.deltaX : event.deltaY;
-      if (!delta || atEnd(delta)) return;
+      if (!delta || (delta > 0 && walk.at >= way.mouth - 1)) return;
       event.preventDefault();
       event.stopPropagation();
       const now = performance.now();
-      if (isNewPush(delta, now)) free = walk.at >= way.sign - 2;
-      pushedAt = now;
-      pushed = delta;
+      const free = pushes.follow(delta, now);
       if (!sideways && isNotch(event)) {
         if (now - steppedAt < NOTCH_REST) return;
         steppedAt = now;
         walk.stepHouse(Math.sign(delta), true, free);
         return;
       }
-      walk.nudge(delta * (event.deltaMode === 1 ? LINE : 1.1), free);
+      const distance = delta * (event.deltaMode === 1 ? LINE : 1.1);
+      if (free && distance < 0 && way.atBarrier(walk.at)) pushes.pull(-distance);
+      else walk.nudge(distance, free);
     },
     { passive: false },
   );
+  addEventListener('pageshow', pushes.letRoll);
+  pushes.letRoll();
 };
 
 const followKeys = ({ strip, calm, blocked, walk, way, stepIn }) => {
@@ -119,6 +149,8 @@ const followArrow = (button, direction, { calm, blocked, walk }) => {
   button.addEventListener('pointerup', up);
   button.addEventListener('pointercancel', up);
   button.addEventListener('lostpointercapture', up);
+  // As in Safari a click leaves the focus alone, so Enter still goes in where he stands.
+  button.addEventListener('mousedown', event => event.preventDefault());
   button.addEventListener('contextmenu', event => event.preventDefault());
   button.addEventListener('click', event => {
     if ((calm || event.detail === 0) && !blocked()) walk.stepHouse(direction);

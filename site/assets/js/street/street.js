@@ -85,7 +85,7 @@ const createStreet = (parts, calm, blocked) => {
     calm,
     blocked,
     show,
-    onMouth: () => section.dispatchEvent(new CustomEvent('street:mouth')),
+    onEnd: name => section.dispatchEvent(new CustomEvent(`street:${name}`)),
   });
 
   const measure = () => {

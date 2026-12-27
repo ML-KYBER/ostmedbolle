@@ -47,7 +47,7 @@ export const createView = (parts, way, { calm, follow }) => {
   const arriveAt = stop => {
     light(stop);
     section.dataset.stop = String(stop);
-    prev.classList.toggle('skjult', stop === 0);
+    prev.setAttribute('aria-label', stop === 0 ? 'Gå til Havnen' : 'Forrige hus');
     next.setAttribute('aria-label', stop === way.last ? 'Gå videre' : 'Næste hus');
   };
   const showEnd = ended => {

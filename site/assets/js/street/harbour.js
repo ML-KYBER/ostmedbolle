@@ -1,7 +1,7 @@
 import { isPlainClick } from '../core/clicks.js';
-import { tabStorage } from '../core/storage.js';
 import { clamp } from '../core/numbers.js';
 import { CLOSED, createHarbourHint } from './harbour-hint.js';
+import { comesFromSea, rememberBarrier } from './harbour-return.js';
 import { createHarbourScene } from './harbour-scene.js';
 import { setupWalkOut } from './harbour-walk.js';
 
@@ -11,16 +11,9 @@ const END = 960;
 const BOAT = [420, 760];
 const OPEN = 'Havnen. Sejl ud på Bollehavet';
 const SAID = 4200;
-const FROM_SEA = 'bmo-fra-havet';
 const root = document.documentElement;
 
 const shut = () => root.classList.contains('jagt') || root.classList.contains('snuppet');
-
-const comesFromSea = () => {
-  const value = tabStorage.get(FROM_SEA);
-  tabStorage.remove(FROM_SEA);
-  return value === '1';
-};
 
 const opensHarbour = event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return false;
@@ -123,17 +116,21 @@ export function setupHarbour({ section, strip, walker, calm, blocked, walk, way 
     hint();
   };
 
-  link.addEventListener('click', event => {
-    if (shut()) {
-      event.preventDefault();
-      return refuse();
-    }
-    if (blocked() || out.leaving()) return event.preventDefault();
-    if (calm || !isPlainClick(event)) return;
-    event.preventDefault();
+  const goOut = () => {
+    if (shut()) return refuse();
+    if (blocked() || out.leaving()) return;
+    rememberBarrier();
+    if (calm) return location.assign(link.href);
     out.leave();
     hint();
+  };
+
+  link.addEventListener('click', event => {
+    if (!shut() && !blocked() && !isPlainClick(event)) return;
+    event.preventDefault();
+    goOut();
   });
+  section.addEventListener('street:barrier', goOut);
   link.addEventListener('auxclick', event => shut() && event.preventDefault());
   link.addEventListener('focus', () => {
     if (!link.matches(':focus-visible') || out.leaving() || blocked()) return;
@@ -154,7 +151,7 @@ export function setupHarbour({ section, strip, walker, calm, blocked, walk, way 
   addEventListener('pageshow', event => {
     if (!event.persisted) return;
     const was = out.settle();
-    if (comesFromSea() || was) walk.jumpTo(way.floor);
+    if (comesFromSea(true) || was) walk.jumpTo(way.floor);
     hangLamps();
   });
   label();

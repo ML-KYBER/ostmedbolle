@@ -168,9 +168,8 @@ const stroll = async (browser, kind, size) => {
     };
     step();
   });
-  await page.keyboard.down('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
   const hint = await page.waitForSelector('.havn-vink.vist', { timeout: 9000 }).catch(() => null);
-  await page.keyboard.up('ArrowLeft');
   check(`${tag} the harbour hint shows at the barrier`, hint);
   const steps = await page.evaluate(() => window.__walk);
   const gaps = steps.map(([, gap]) => gap);
@@ -327,6 +326,186 @@ const welcome = async (browser, kind, size) => {
   await context.close();
 };
 
+/** Whether he stands at the barrier, and has not set off for the boats. */
+const atBarrier = async page => {
+  await standStill(page);
+  return page.evaluate(async street => {
+    const [floor] = (await import(street)).streetEnds();
+    const gade = document.querySelector('.gade');
+    return Math.abs(window.__at - floor) < 3 && !gade.matches('.havn-ud');
+  }, '/assets/js/street/street.js');
+};
+
+const onFoot = async (browser, size, options) => {
+  const visit = await open(browser, size, options);
+  const { page } = visit;
+  await ready(page);
+  await page.evaluate(() =>
+    document
+      .querySelector('.gade')
+      .addEventListener('street:step', ({ detail }) => (window.__at = detail.at)),
+  );
+  return visit;
+};
+
+const sails = page =>
+  page.waitForURL(/\/havet\/?$/, { timeout: 9000 }).then(
+    () => true,
+    () => false,
+  );
+
+/**
+ * A finger that lands in the middle of the street and pulls it `distance` to the side.
+ * WebKit on a computer cannot make touch events, so these are plain ones with the same parts.
+ */
+const drag = (page, distance) =>
+  page.evaluate(async distance => {
+    const strip = document.querySelector('.gade-strip');
+    const y = innerHeight * 0.45;
+    const x = innerWidth * 0.4;
+    const fire = (type, clientX) => {
+      const touch = { identifier: 1, clientX, clientY: y };
+      const touches = type === 'touchend' ? [] : [touch];
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      strip.dispatchEvent(Object.assign(event, { touches, changedTouches: [touch] }));
+    };
+    fire('touchstart', x);
+    for (let i = 1; i <= 12; i++) {
+      await new Promise(requestAnimationFrame);
+      fire('touchmove', x + (distance * i) / 12);
+    }
+    await new Promise(resolve => setTimeout(resolve, 120));
+    fire('touchend', x + distance);
+  }, distance);
+
+const roll = async (page, distance) => {
+  for (let i = 0; i < 30; i++) {
+    await page.mouse.wheel(distance / 30, 0);
+    await wait(page, 16);
+  }
+};
+
+/** The first push stops at the barrier, the next one goes down to the boats. */
+const twoPushes = async (browser, tag, size, push) => {
+  const { page, context } = await onFoot(browser, size);
+  await wait(page, 600);
+  await push(page);
+  check(`${tag} stops at the barrier`, await atBarrier(page), page.url());
+  await push(page);
+  check(`${tag} goes to the sea the second time`, await sails(page), page.url());
+  await context.close();
+};
+
+const pushes = async (browser, kind, size) => {
+  const tag = `${kind} ${size.join('x')} walking in,`;
+  const key = page => page.keyboard.press('ArrowLeft', { delay: 60 });
+  await twoPushes(browser, `${tag} a tap on the key`, size, key);
+  if (small(size)) {
+    const arrow = page => page.locator('.gade-pil.venstre').tap();
+    await twoPushes(browser, `${tag} the round arrow`, size, arrow);
+    await twoPushes(browser, `${tag} a drag`, size, page => drag(page, 380));
+    return;
+  }
+  const over = async page => page.mouse.move(size[0] / 2, size[1] / 2);
+  const notch = page => over(page).then(() => page.mouse.wheel(0, -120));
+  await twoPushes(browser, `${tag} a notch of the wheel`, size, notch);
+  const swipe = page => over(page).then(() => roll(page, -900));
+  await twoPushes(browser, `${tag} two fingers`, size, swipe);
+};
+
+const smallMoves = async (browser, kind, size) => {
+  const tag = `${kind} ${size.join('x')} at the barrier,`;
+  const { page, context } = await onFoot(browser, size);
+  await page.keyboard.press('ArrowLeft');
+  await atBarrier(page);
+  if (small(size)) {
+    await drag(page, 20);
+    check(`${tag} a twitch of the finger leaves him there`, await atBarrier(page));
+    await drag(page, -160);
+    check(`${tag} a drag the other way walks back to town`, !(await atBarrier(page)));
+  } else {
+    await page.mouse.move(size[0] / 2, size[1] / 2);
+    await page.mouse.wheel(-20, 0);
+    check(`${tag} a twitch of the wheel leaves him there`, await atBarrier(page));
+    await page.keyboard.press('ArrowRight');
+    check(`${tag} the other way walks back to town`, !(await atBarrier(page)));
+  }
+  await context.close();
+};
+
+const pressed = async page => {
+  const box = await page.locator('.gade-pil.venstre').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+};
+
+const holding = async (browser, kind, size) => {
+  const tag = `${kind} ${size.join('x')}`;
+  const holds = { 'the key': page => page.keyboard.down('ArrowLeft'), 'the round arrow': pressed };
+  for (const [name, hold] of Object.entries(holds)) {
+    const { page, context } = await onFoot(browser, size);
+    await hold(page);
+    check(`${tag} holding ${name} walks straight in`, await sails(page), page.url());
+    await context.close();
+  }
+};
+
+const closed = async (browser, kind, size) => {
+  const tag = `${kind} ${size.join('x')} during the chase,`;
+  const { page, context } = await onFoot(browser, size);
+  await page.evaluate(() => document.documentElement.classList.add('jagt'));
+  await page.keyboard.down('ArrowLeft');
+  const line = await page.waitForSelector('.havn-vink.vist.lukket', { timeout: 9000 }).then(
+    tag => tag.textContent(),
+    () => '',
+  );
+  await wait(page, 1200);
+  await page.keyboard.up('ArrowLeft');
+  check(`${tag} the barrier says the harbour is closed`, /lukket/.test(line), line);
+  check(`${tag} the barrier holds`, (await atBarrier(page)) && !page.url().includes('/havet'));
+  await page.keyboard.press('ArrowLeft');
+  await wait(page, 2200);
+  check(`${tag} it holds the second time too`, !page.url().includes('/havet'), page.url());
+  await context.close();
+};
+
+const goesBack = async (browser, kind, size, options) => {
+  const tag = `${kind} ${size.join('x')}${options?.calm ? ' reduced motion' : ''} back button,`;
+  const { page, context } = await onFoot(browser, size, options);
+  await page.keyboard.press('ArrowLeft');
+  await atBarrier(page);
+  await page.keyboard.press('ArrowLeft');
+  check(`${tag} he is at sea`, await sails(page), page.url());
+  await wait(page, 1200);
+  await page.goBack();
+  await page.waitForSelector('.gade.spil .by-chip');
+  await wait(page, 2500);
+  const here = await page.evaluate(async street => {
+    const [floor] = (await import(street)).streetEnds();
+    const [strip, walker] = ['.gade-strip', '.bollenaut'].map(s => document.querySelector(s));
+    const home = parseFloat(getComputedStyle(strip.parentElement).getPropertyValue('--gaa')) / 100;
+    const box = walker.getBoundingClientRect();
+    return box.left + box.width / 2 + strip.scrollLeft - innerWidth * home - floor;
+  }, '/assets/js/street/street.js');
+  check(`${tag} he stands at the barrier`, Math.abs(here) < 4, here);
+  check(`${tag} and stays there`, new URL(page.url()).pathname === '/', page.url());
+  await page.reload();
+  await ready(page);
+  check(`${tag} the mark is used once`, !(await page.evaluate(() => history.state?.harbour)));
+  await context.close();
+};
+
+const calmWay = async (browser, kind, size) => {
+  const tag = `${kind} ${size.join('x')} reduced motion,`;
+  const { page, context } = await onFoot(browser, size, { calm: true });
+  const arrow = page.locator('.gade-pil.venstre');
+  await arrow.click();
+  check(`${tag} the arrow goes to the barrier at once`, await atBarrier(page));
+  await arrow.click();
+  check(`${tag} the next press opens the harbour`, await sails(page), page.url());
+  await context.close();
+};
+
 const board = async (browser, kind, size) => {
   const tag = `${kind} ${size.join('x')} the board,`;
   const { page, context } = await open(browser, size);
@@ -380,6 +559,15 @@ await Promise.all(
       () => click(browser, kind, phone, false),
       () => click(browser, kind, [844, 390], true),
       () => chase(browser, kind, phone),
+      ...[desk, phone].flatMap(size => [
+        () => pushes(browser, kind, size),
+        () => smallMoves(browser, kind, size),
+        () => closed(browser, kind, size),
+        () => goesBack(browser, kind, size),
+        () => goesBack(browser, kind, size, { calm: true }),
+        () => calmWay(browser, kind, size),
+      ]),
+      () => holding(browser, kind, desk),
       ...[[320, 568], phone, [844, 390], [1313, 616], desk].map(
         size => () => board(browser, kind, size),
       ),

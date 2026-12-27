@@ -89,6 +89,9 @@ export const createWay = (parts, calm) => {
     ];
   };
 
+  const within = (spot, end = way.mouth) => clamp(spot, way.floor, end);
+  const atBarrier = spot => spot <= way.floor + 2;
+
   const lean = spot => {
     const [start] = way.anchors;
     if (spot >= start) return Math.max(spot, start + way.rest);
@@ -123,6 +126,8 @@ export const createWay = (parts, calm) => {
     measureStops,
     measureEnds,
     measureGuests,
+    within,
+    atBarrier,
     scrollAt,
     nearest,
     nextStop,

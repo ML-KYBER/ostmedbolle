@@ -79,7 +79,7 @@ const promised = (size, stop) => {
     walker: [left, walker.top, ...walker.size],
     dusk: stop === GATE ? '0.82' : '0',
     skyline: stop === GATE ? '0.15' : '1',
-    prev: stop === 0 ? 'gade-pil venstre skjult' : 'gade-pil venstre',
+    prev: 'gade-pil venstre',
     // The first stop waves at the visitor. At the gate the arrow has a check of its own.
     next: stop === 0 ? 'gade-pil hoejre vink' : 'gade-pil hoejre',
   };
