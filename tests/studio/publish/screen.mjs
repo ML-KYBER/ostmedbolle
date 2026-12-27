@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { setTimeout as pause } from 'node:timers/promises';
 import {
   begin,
   cancel,
@@ -250,19 +251,33 @@ export async function faceIdBeforePublishing() {
   };
 }
 
+/** Hides the last visible place with its own button and publishes while "Fortryd" still stands. */
 export async function nothingLeftToPublish() {
+  const page = shared.pageA;
   const before = shared.site.read();
-  await shared.pageA.waitForSelector('#toast', { state: 'attached' });
-  shared.site.sql('UPDATE sted SET skjult = 1');
-  const run = await begin(shared.pageA);
-  const done = await outcome(shared.pageA, run);
-  const text = await shared.pageA.locator('#toast').textContent();
+  const last = shared.placeS;
+  shared.site.sql('UPDATE sted SET skjult = 1 WHERE id <> ?', [last.id]);
+  await page.evaluate(id => {
+    location.hash = `#sted/${id}`;
+  }, last.id);
+  const card = page.locator('.kort', { hasText: 'Fjern fra kortet' }).last();
+  await card.getByRole('button', { name: 'Skjul', exact: true }).click();
+  const undo = page.locator('#toast button', { hasText: 'Fortryd' });
+  const couldUndo = await undo.waitFor({ timeout: 10000 }).then(
+    () => true,
+    () => false,
+  );
+  const run = await begin(page);
+  const done = await Promise.race([outcome(page, run), pause(15000, { code: 'no answer' })]);
+  const text = await page.locator('#toast').textContent();
   check(
-    'ui: a map without places is not published, and the screen says why',
-    done.ok === false &&
-      done.code === 'tom' &&
-      text.includes('Kortet skal have mindst ét sted. Intet er udgivet.') &&
-      shared.site.read() === before,
-    JSON.stringify([done, text]),
+    'ui: a map without places is not published',
+    done.ok === false && done.code === 'tom' && shared.site.read() === before,
+    JSON.stringify(done),
+  );
+  check(
+    'ui: and the screen says why, also while the last place can still be undone',
+    couldUndo && text === 'Kortet skal have mindst ét sted. Intet er udgivet.',
+    JSON.stringify([couldUndo, text]),
   );
 }

@@ -287,7 +287,7 @@ async function refreshPending() {
 }
 
 function say(error) {
-  if (document.querySelector('#toast button')) return;
+  if (error.code !== 'tom' && document.querySelector('#toast button')) return;
   if (error instanceof LockedError)
     notify(`Ændringerne venter på at blive udgivet. ${error.message}`);
   else if (error instanceof PublishStopped && error.code !== 'afbrudt') notify(error.message);
