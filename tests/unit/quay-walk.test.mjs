@@ -52,6 +52,16 @@ walk(dragged, 0.3);
 dragged.letGo(900);
 check('and a new one goes on', walk(dragged, 2) === 1, dragged.at);
 
+const gripped = strideAt(900);
+gripped.grab();
+gripped.dragBy(100);
+walk(gripped, 0.2);
+check('the quay is close behind a finger', gripped.at < 815 && gripped.at > 805, gripped.at);
+gripped.put(900);
+gripped.dragBy(100);
+walk(gripped, 1);
+check('put down, he is out of the hand', gripped.at === 900, gripped.at);
+
 const thrown = strideAt(900);
 thrown.grab();
 thrown.dragBy(100);

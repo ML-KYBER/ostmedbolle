@@ -310,6 +310,10 @@ export const mouseUpElsewhere = async (page, name) => {
   await page.mouse.up();
   await page.mouse.move(width * 0.8, height * WATER, { steps: 8 });
   check(`${name}: the quay lets go of the mouse`, await restsAt(page, STOPS.boathouse));
+  await page.locator('.kaj').evaluate(quay => {
+    window.grips = 0;
+    quay.addEventListener('gotpointercapture', () => window.grips++);
+  });
   for (const [act, x] of [
     ['let go', 0.3],
     ['dragged', 0.8],
@@ -325,6 +329,8 @@ export const mouseUpElsewhere = async (page, name) => {
     const stands = Math.abs(at - STOPS.boathouse) < 3;
     check(`${name}: a button held on arrival and then ${act} moves nothing`, stands, at);
   }
+  const grips = await page.evaluate(() => window.grips);
+  check(`${name}: and the quay never takes hold of that mouse`, grips === 0, grips);
 };
 
 /** Thumb on the arrow, another finger on the water. */

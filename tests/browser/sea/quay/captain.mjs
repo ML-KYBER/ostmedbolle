@@ -151,28 +151,6 @@ export const storyFirst = async (page, name) => {
   }
 };
 
-/** The numbers come late: a second tap on him must not skip the story. */
-export const slowStory = async (page, name) => {
-  await page.route('**/places/place-data.js*', async route => {
-    await new Promise(resolve => setTimeout(resolve, 5000));
-    await route.continue().catch(() => {});
-  });
-  await page.reload();
-  await page.waitForSelector('.kaj-stop button');
-  await landed(page);
-  for (let i = 0; i < 2; i++) {
-    await page.locator('.stop-kaptajn').dispatchEvent('click');
-    await page.waitForTimeout(900);
-  }
-  check(`${name}: the story is told anyway`, await toldNow(page));
-  await page.locator('.dialogue:not(.ud) .dialogue-knap').click();
-  await page.waitForTimeout(500);
-  await page.locator('.stop-kaptajn').dispatchEvent('click');
-  await nextPage(page);
-  const legend = await readPage(page);
-  check(`${name}: and goes on when they are here`, /Sekseren/.test(legend.text), legend.text);
-};
-
 const NUMBERS = '**/places/place-data.js*';
 
 const startOver = async page => {
@@ -226,4 +204,25 @@ export const numbersFail = async (page, name, { errors }) => {
   await toldWithoutNumbers(page, name);
   const others = errors.filter(text => !text.includes('net::ERR_FAILED'));
   errors.splice(0, errors.length, ...others);
+};
+
+/** The numbers come late: the first page does not wait, and a second tap on him skips nothing. */
+export const slowStory = async (page, name) => {
+  let arrive;
+  let asked = false;
+  const line = new Promise(resolve => (arrive = resolve));
+  await page.route(NUMBERS, async route => {
+    asked = true;
+    await line;
+    await route.continue().catch(() => {});
+  });
+  const begun = await comesTrue(startOver(page));
+  check(`${name}: the first page is there before the numbers`, begun && asked, `asked ${asked}`);
+  await page.locator('.stop-kaptajn').dispatchEvent('click');
+  await page.waitForTimeout(300);
+  check(`${name}: he waits for them`, (await talking(page)) === 0);
+  arrive();
+  await nextPage(page);
+  const { text } = await readPage(page);
+  check(`${name}: and goes on when they are here`, /^\d+ steder.*Sekseren/.test(text), text);
 };
