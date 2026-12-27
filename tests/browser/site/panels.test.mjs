@@ -163,6 +163,21 @@ const rowText = async (browser, label, width, height) => {
     check(`${name}: the close button can be reached`, lay.reached);
     await page.locator(`#${id} .shut`).click();
     await page.waitForTimeout(400);
+    await page.evaluate(door => document.querySelector(door).focus({ preventScroll: true }), door);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(600);
+    const focus = await page.evaluate(() => {
+      const at = document.activeElement;
+      return {
+        at: `${at.tagName} ${at.className}`,
+        ring: getComputedStyle(at).outlineStyle,
+        button: at.matches('.card :is(button, a.btn)'),
+      };
+    });
+    check(`${name}: by keyboard the first button has the focus`, focus.button, focus);
+    check(`${name}: no ring of the browser's own`, !['auto', 'none'].includes(focus.ring), focus);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
   }
   check(`${label} ${width}x${height}: row text no page errors`, errors.length === 0, errors);
   await context.close();

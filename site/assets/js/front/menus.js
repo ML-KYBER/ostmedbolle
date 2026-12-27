@@ -91,14 +91,13 @@ export const createShield = card => {
 export const openPanel = panel => {
   if (panel.open) return;
   panel.classList.remove('closing', 'going');
-  const heading = panel.querySelector('h2');
-  // Focusable for a press only: a keyboard goes to the first button, as a dialog does by itself.
-  heading.removeAttribute('tabindex');
   panel.showModal();
   shields.get(panel)?.();
-  if (state.keyboardUsed) return;
-  heading.tabIndex = -1;
-  heading.focus({ preventScroll: true });
+  const byKeys = state.keyboardUsed;
+  // A keyboard is sent to the first button: left to itself, a tall card takes the focus.
+  const aim = panel.querySelector(byKeys ? '.card :is(button, a.btn)' : 'h2');
+  if (!byKeys) aim.tabIndex = -1;
+  aim.focus({ preventScroll: true, focusVisible: byKeys });
 };
 
 export const dropFocus = () => {
