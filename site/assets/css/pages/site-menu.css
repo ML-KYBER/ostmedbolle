@@ -106,6 +106,12 @@
   text-decoration: none;
   border-radius: 0.7rem;
 }
+button.sm-punkt {
+  width: 100%;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
 .sm-punkt small {
   font-size: 0.75rem;
   font-weight: 700;
@@ -115,11 +121,11 @@
   background: var(--sm-tint);
 }
 @media (hover: hover) {
-  a.sm-punkt:hover {
+  :is(a, button).sm-punkt:hover {
     background: color-mix(in srgb, var(--sm-tint) 35%, transparent);
   }
 }
-a.sm-punkt:active {
+:is(a, button).sm-punkt:active {
   background: color-mix(in srgb, var(--sm-tint) 55%, transparent);
 }
 @keyframes sm-ind {

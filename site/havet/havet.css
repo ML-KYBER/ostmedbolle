@@ -129,33 +129,6 @@ html {
   transform-origin: left;
   transition: transform 0.25s;
 }
-.fod {
-  position: fixed;
-  right: var(--kant-hoejre);
-  bottom: calc(env(safe-area-inset-bottom) * 0.6 + 0.2rem);
-  z-index: 2;
-  color: var(--cream);
-  font-size: calc(var(--h) * 0.85);
-  font-weight: 600;
-}
-.fod p {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0 var(--h);
-}
-.fod a {
-  display: inline-flex;
-  align-items: center;
-  min-height: calc(var(--h) * 2.75);
-  text-shadow:
-    0 0 5px rgb(20 40 80 / 0.8),
-    0 0 2px rgb(20 40 80 / 0.8);
-  white-space: nowrap;
-}
-body:not([data-sted='kaj']) .fod {
-  display: none;
-}
 .besked {
   position: fixed;
   inset: 0;
@@ -173,13 +146,4 @@ body:not([data-sted='kaj']) .fod {
     400 2rem/1.1 'Caveat Brush',
     cursive;
   text-wrap: balance;
-}
-@media (max-width: 480px) {
-  .fod {
-    right: 0;
-    left: 0;
-  }
-  .fod p {
-    justify-content: center;
-  }
 }

@@ -1,4 +1,4 @@
-import { setupConsent } from '../assets/js/privacy/consent.js';
+import { openConsent, setupConsent } from '../assets/js/privacy/consent.js';
 import { cheeseBank } from '../assets/js/cheese/bank.js';
 import { canDraw } from '../assets/js/core/graphics.js';
 import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
@@ -126,7 +126,7 @@ const start = () => {
 };
 
 setupConsent();
-setupSiteMenu();
+setupSiteMenu([['Cookies og statistik', openConsent]]);
 byId('genindlaes').addEventListener('click', () => location.reload());
 addEventListener('pageshow', event => event.persisted && location.reload());
 start();

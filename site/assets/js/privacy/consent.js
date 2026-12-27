@@ -213,7 +213,8 @@ function choose(valg, keyboard = false) {
   refreshChoice();
 }
 
-export function openConsent(from = null) {
+export function openConsent(from = null, byKeyboard = false) {
+  keyboardUse = byKeyboard;
   show(false, from);
 }
 
@@ -243,8 +244,7 @@ export function setupConsent(options = {}) {
   for (const control of document.querySelectorAll('[data-samtykke]'))
     control.addEventListener('click', event => {
       event.preventDefault();
-      keyboardUse = event.detail === 0;
-      openConsent(control);
+      openConsent(control, event.detail === 0);
     });
   setupStats(framed ? null : page);
   if (framed) return;

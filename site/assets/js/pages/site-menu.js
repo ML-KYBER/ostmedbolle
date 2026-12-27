@@ -42,7 +42,8 @@ const buildCard = () => {
   return card;
 };
 
-export const setupSiteMenu = () => {
+/** `actions` are lines under the pages, for what a page without a footer has to offer itself. */
+export const setupSiteMenu = (actions = []) => {
   const root = document.querySelector('.sm');
   const button = root?.querySelector('.sm-knap');
   if (!button) return;
@@ -62,6 +63,17 @@ export const setupSiteMenu = () => {
     button.setAttribute('aria-expanded', 'true');
     if (byKeyboard) card.querySelector('a')?.focus();
   };
+  for (const [label, act] of actions) {
+    const line = make('button', 'sm-punkt', label);
+    line.type = 'button';
+    line.addEventListener('click', e => {
+      close(false);
+      act(button, e.detail === 0);
+    });
+    const item = make('li');
+    item.append(line);
+    card.firstChild.append(item);
+  }
   button.addEventListener('click', e => (isOpen() ? close(true) : open(e.detail === 0)));
   document.addEventListener('keydown', e => {
     if (e.key === 'Tab' && isOpen()) usedKeyboard = true;
