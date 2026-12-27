@@ -23,6 +23,9 @@ const piece = (id, { x, y }, size, className) => {
   return node;
 };
 
+/** In a group of its own, as browsers disagree on the middle of a picture that is moved by x and y. */
+const popUp = (className, picture) => makeSvg('g', { class: className }, picture);
+
 const div = (className, ...children) => {
   const node = document.createElement('div');
   node.className = className;
@@ -50,8 +53,8 @@ const filmSheet = () => {
   ISLES.forEach(([id, six], i) => {
     const at = isles[i];
     sheet.append(
-      piece(`kort-${id}`, at, 124, `film-oe film-oe-${i}`),
-      piece(six, { x: at.x + 34, y: at.y - 52 }, 64, `film-seks film-oe-${i}`),
+      popUp(`film-oe film-oe-${i}`, piece(`kort-${id}`, at, 124)),
+      popUp(`film-seks film-oe-${i}`, piece(six, { x: at.x + 34, y: at.y - 52 }, 64)),
     );
   });
   sheet.append(shadow);

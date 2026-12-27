@@ -3,6 +3,7 @@ import { wanted } from '../../support/suite.mjs';
 import { begin, check, finish, launch, open, clean, seaTools, lines } from './common.mjs';
 import { keyboard, noDepth, strict } from './access.mjs';
 import { calls } from './calls.mjs';
+import { islandsPopUp } from './film.mjs';
 import { gullOnMast } from './gull.mjs';
 
 const PHONE = [390, 844];
@@ -170,6 +171,7 @@ const firstTrip = async browser => {
         'film: can be skipped',
         await comesTrue(page.waitForSelector('.film-spring', { timeout: 30000 })),
       );
+      await islandsPopUp(page);
       await page.locator('.film-spring').dispatchEvent('click');
       await page.waitForSelector('body[data-sted="hav"]', { timeout: 30000 });
       await sim(1);
