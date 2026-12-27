@@ -278,6 +278,7 @@ html.dark:not(.dawn) .gade .sol-port .port-lys {
   height: calc(var(--w) * 1.3125);
 }
 .gade .univers-kort > li.skyggeborg {
+  z-index: 1;
   width: var(--bw);
   height: calc(var(--bw) * 0.7917);
 }
@@ -322,7 +323,7 @@ html.dark:not(.dawn) .gade .sol-port .port-lys {
     cursive;
   white-space: nowrap;
 }
-@media (min-width: 48rem) {
+@media (min-width: 30rem) {
   .gade .vejskilt {
     left: max(57.5%, calc(50% + 2.9rem));
   }
