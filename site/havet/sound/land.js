@@ -74,6 +74,17 @@ export const land = {
     kit.noise(out, { length: 0.05, freq: vary(1300, 0.15), gain: 0.08 });
     return 0.08;
   },
+  hop: (kit, out) => {
+    kit.tone(out, { length: 0.13, freq: [300, 560], gain: 0.09 });
+    kit.tone(out, { at: 0.05, length: 0.07, type: 'triangle', freq: [560, 760], gain: 0.04 });
+    return 0.13;
+  },
+  land: (kit, out) => {
+    kit.tone(out, { length: 0.11, freq: [vary(150), 62], gain: 0.18 });
+    kit.tone(out, { length: 0.08, type: 'triangle', freq: [vary(520), 330], gain: 0.1 });
+    kit.noise(out, { length: 0.06, freq: vary(1100, 0.12), gain: 0.08 });
+    return 0.11;
+  },
   crumb: (kit, out) => {
     const pitch = vary(1100, 0.15);
     kit.tone(out, { length: 0.07, type: 'triangle', freq: [pitch, pitch * 1.5], gain: 0.18 });

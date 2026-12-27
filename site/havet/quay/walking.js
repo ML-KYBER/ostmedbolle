@@ -7,6 +7,7 @@ const SLOWEST = 610;
 const JUMP = 620;
 const GRAVITY = 1900;
 const STEP = 0.23;
+const STANDS_STILL = 0.17;
 
 export const createWalking = ({ sound, onArrive, onExit }) => {
   const stops = STOPS.map(stop => stop.at);
@@ -16,12 +17,30 @@ export const createWalking = ({ sound, onArrive, onExit }) => {
   const hero = { x: walkTo, up: 0, rise: 0, facing: 1, moving: false };
   let waiting = null;
   let stepIn = 0;
+  let told = walkTo;
+  let still = STANDS_STILL;
 
   const fall = dt => {
     if (!hero.rise && hero.up <= 0) return;
     hero.rise -= GRAVITY * dt;
     hero.up = Math.max(0, hero.up + hero.rise * dt);
-    if (hero.up === 0) hero.rise = 0;
+    if (hero.up > 0) return;
+    hero.rise = 0;
+    stepIn = STEP;
+    sound('land');
+  };
+
+  /** As in the street, his legs go on for a moment, so they do not stutter behind a slow finger. */
+  const pace = (dt, quiet) => {
+    hero.x = stride.at;
+    still += dt;
+    const step = hero.x - told;
+    if (Math.abs(step) > 0.2) {
+      told = hero.x;
+      still = 0;
+      hero.facing = Math.sign(step);
+    }
+    hero.moving = !quiet && still < STANDS_STILL;
   };
 
   const tread = dt => {
@@ -56,6 +75,8 @@ export const createWalking = ({ sound, onArrive, onExit }) => {
 
   const put = pushed(x => {
     stride.put(x);
+    told = stride.at;
+    still = STANDS_STILL;
     Object.assign(hero, { x: stride.at, up: 0, rise: 0, moving: false });
   });
 
@@ -87,16 +108,14 @@ export const createWalking = ({ sound, onArrive, onExit }) => {
     },
 
     jump() {
-      if (hero.up <= 0) hero.rise = JUMP;
+      if (hero.up > 0) return;
+      hero.rise = JUMP;
+      sound('hop');
     },
 
     update(dt, quiet) {
-      const before = hero.x;
       const out = quiet ? settle() : stride.update(dt);
-      hero.x = stride.at;
-      hero.moving = Math.abs(hero.x - before) > 0.2;
-      if (hero.moving) hero.facing = Math.sign(hero.x - before);
-      if (quiet) hero.moving = false;
+      pace(dt, quiet);
       fall(dt);
       tread(dt);
       if (out) onExit();

@@ -1,4 +1,5 @@
 import { createStride } from '../../site/havet/quay/stride.js';
+import { createWalking } from '../../site/havet/quay/walking.js';
 import { cameraAt } from '../../site/havet/quay/camera.js';
 import { BOUNDS, FRAME } from '../../site/havet/quay/set.js';
 import { createSuite } from '../support/suite.mjs';
@@ -74,6 +75,30 @@ const right = strideAt(1240);
 right.hold(1);
 walk(right, 2);
 check('the other end is a wall', way.end - right.at < 0.5, right.at);
+
+const slow = createWalking({ sound() {}, onArrive() {}, onExit() {} });
+slow.put(900);
+slow.grab();
+let changes = 0;
+for (let i = 1; i <= 180; i++) {
+  const { moving } = slow.hero;
+  slow.dragBy(Math.round(-i / 4));
+  slow.update(FRAME_TIME, false);
+  if (slow.hero.moving !== moving) changes++;
+}
+check('his legs do not stutter behind a slow finger', changes === 1, changes);
+slow.letGo(0);
+for (let i = 0; i < 90; i++) slow.update(FRAME_TIME, false);
+check('and they stand when he does', !slow.hero.moving && slow.hero.facing === 1, slow.hero.facing);
+
+const heard = [];
+const jumper = createWalking({ sound: name => heard.push(name), onArrive() {}, onExit() {} });
+jumper.put(900);
+for (const frames of [20, 60]) {
+  jumper.jump();
+  for (let i = 0; i < frames; i++) jumper.update(FRAME_TIME, false);
+}
+check('a jump is heard going up and coming down', heard.join() === 'hop,land', heard.join());
 
 const sizes = [
   ['phone', { width: 490, tall: true, frame: FRAME.tall }],

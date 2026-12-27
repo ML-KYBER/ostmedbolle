@@ -56,7 +56,7 @@
     animation-delay: -0.23s;
   }
   .kaj:not(.ro) .kaj-helt.gaar .bolle-krop {
-    animation: kaj-hop 0.46s ease-in-out infinite;
+    animation: kaj-trin 0.46s ease-in-out infinite;
   }
   .kaj:not(.ro) .baad-sejl {
     transition: transform 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
@@ -129,6 +129,11 @@
 @keyframes kaj-hop {
   50% {
     translate: 0 -4px;
+  }
+}
+@keyframes kaj-trin {
+  50% {
+    translate: 0 -6px;
   }
 }
 @keyframes kaj-gang {

@@ -193,9 +193,12 @@
 .bolle {
   overflow: visible;
 }
-.bolle-ben {
-  transform-box: fill-box;
-  transform-origin: 50% 8%;
+/* The hips, in the figure's own measure: a fill-box forgets where a <use> is placed. */
+.bolle-ben.v {
+  transform-origin: 54.6px 113.5px;
+}
+.bolle-ben.h {
+  transform-origin: 85.4px 113.5px;
 }
 .kaj-roeg > svg {
   position: absolute;

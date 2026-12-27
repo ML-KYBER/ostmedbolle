@@ -35,6 +35,8 @@ export const TRIMS = {
   toot: 0.836,
   'ring-full': 1.699,
   step: 0.742,
+  hop: 0.75,
+  land: 0.75,
   crumb: 0.967,
   'land-good': 1.216,
   'land-bad': 1.056,

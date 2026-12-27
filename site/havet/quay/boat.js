@@ -2,7 +2,7 @@ import { symbolUse } from '../game/art.js';
 import { PLAIN } from '../game/economy.js';
 
 export const BOAT_BOX = { x: 1530, y: 506, width: 340, height: 330 };
-export const SEAT = { x: 82, y: 120, width: 108, height: 116 };
+export const SEAT = { x: 82, y: 120, width: 108, height: 121.4 };
 
 const boatIds = (wear = PLAIN) => ({
   back: ['mast', `sejl-${wear.sail}`, `vimpel-${wear.pennant}`],

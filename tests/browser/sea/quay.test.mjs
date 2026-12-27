@@ -2,6 +2,7 @@ import { wanted } from '../../support/suite.mjs';
 import { begin, check, clean, finish, launch, open } from './common.mjs';
 import * as captain from './quay/captain.mjs';
 import * as left from './quay/left-behind.mjs';
+import { legs } from './quay/legs.mjs';
 import { voice } from './quay/voice.mjs';
 import * as walk from './quay/walk.mjs';
 
@@ -47,6 +48,8 @@ const visits = [
   ['Enter after the wheel', { size: COMPUTER }, left.enterAfterWheel],
   ['Enter after a finger', {}, left.enterAfterFinger],
   ['busy tap', {}, left.busyTap],
+  ['legs', {}, legs],
+  ['legs on a computer', { size: COMPUTER }, legs],
   ['steady phone', {}, walk.steady],
   ['steady computer', { size: COMPUTER }, walk.steady],
   ['leaving', {}, walk.leaves],

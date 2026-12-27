@@ -199,7 +199,7 @@ export const createQuay = options => {
     resize();
     camera.jump(at);
     if (!quiet()) {
-      const then = () => play('splash', { size: 0.1 });
+      const then = () => play('land');
       flight.start({ from, to: { x: at, up: 0 }, seconds: HOP, arc, then });
       Object.assign(hero, from);
     }
