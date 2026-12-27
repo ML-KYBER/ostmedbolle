@@ -511,6 +511,44 @@ const calmWay = async (browser, kind, size) => {
   await context.close();
 };
 
+/** Turns a mouse wheel up twice in the first second the town is back. */
+const rollOnReturn = () =>
+  addEventListener('pageshow', () => {
+    const shown = performance.now();
+    window.__rolls = 0;
+    const roll = () => {
+      if (performance.now() - shown > 900) return;
+      const event = new WheelEvent('wheel', { deltaY: -120, bubbles: true, cancelable: true });
+      document.querySelector('.gade').dispatchEvent(event);
+      window.__rolls++;
+    };
+    const start = () => {
+      if (!document.querySelector('.gade-strip.styret')) return requestAnimationFrame(start);
+      roll();
+      setTimeout(roll, 450);
+    };
+    requestAnimationFrame(start);
+  });
+
+const stillRolling = async (browser, kind, size) => {
+  const tag = `${kind} ${size.join('x')} back button with a rolling wheel,`;
+  const { page, context } = await onFoot(browser, size);
+  await page.keyboard.press('ArrowLeft');
+  await atBarrier(page);
+  await page.evaluate(rollOnReturn);
+  await context.addInitScript(rollOnReturn);
+  await page.keyboard.press('ArrowLeft');
+  check(`${tag} he is at sea`, await sails(page), page.url());
+  await wait(page, 1200);
+  await page.goBack();
+  await page.waitForFunction(() => window.__rolls);
+  await wait(page, 2500);
+  const home = new URL(page.url()).pathname === '/';
+  const stands = home && !(await page.$('.gade.havn-ud'));
+  check(`${tag} he stays in town`, stands, page.url());
+  await context.close();
+};
+
 const mapOnItsWay = async (browser, kind, size) => {
   const tag = `${kind} ${size.join('x')} while the map is loading,`;
   const { page, context } = await onFoot(browser, size);
@@ -589,6 +627,7 @@ await Promise.all(
         () => calmWay(browser, kind, size),
       ]),
       () => holding(browser, kind, desk),
+      () => stillRolling(browser, kind, desk),
       () => mapOnItsWay(browser, kind, phone),
       ...[[320, 568], phone, [844, 390], [1313, 616], desk].map(
         size => () => board(browser, kind, size),

@@ -17,13 +17,14 @@ const createPushes = ({ walk, way }) => {
   let pushedAt = 0;
   let pushed = 0;
   let pulled = 0;
-  let from = {};
+  let wakesAt = 0;
+  let from;
 
   const isNew = (delta, now) =>
     now - pushedAt > NEW_PUSH || Math.abs(delta) > Math.abs(pushed) * 1.6 + 4;
   /** Says whether this push may go on past the end of the street, because it began there. */
   const follow = (delta, now) => {
-    if (isNew(delta, now)) {
+    if (now >= wakesAt && isNew(delta, now)) {
       from = { barrier: way.atBarrier(walk.at), sign: walk.at >= way.sign - 2 };
       pulled = 0;
     }
@@ -37,11 +38,12 @@ const createPushes = ({ walk, way }) => {
     from.barrier = false;
     walk.goOut();
   };
-  // A swipe back in the history may still be rolling when the town returns.
+  // The wheel or the swipe that led home may still be rolling when the town returns.
   const letRoll = () => {
-    pushed = Infinity;
-    pushedAt = performance.now() + HOME_REST - NEW_PUSH;
+    from = { barrier: false, sign: false };
+    wakesAt = performance.now() + HOME_REST;
   };
+  letRoll();
   return { follow, pull, letRoll };
 };
 
@@ -76,7 +78,6 @@ const followWheel = ({ section, calm, blocked, walk, way }) => {
     { passive: false },
   );
   addEventListener('pageshow', pushes.letRoll);
-  pushes.letRoll();
 };
 
 const followKeys = ({ strip, calm, blocked, walk, way, stepIn }) => {
