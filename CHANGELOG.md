@@ -6,6 +6,7 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 
 - The code is in one repository with its documentation: smaller modules, rules apart from pictures everywhere, linters, and one way to test. The site looks and behaves as before.
 - Most pages stand sooner on a slow phone line: one stylesheet each, and the scripts a page starts with are named in its head.
+- The castle gate opens the map on a slow line too. In Chrome the dive could stop before the map's page had begun, and the map stayed away.
 - Two quick taps on a cheese no longer stop Bollesimulatoren, and a screen reader says how many lives are left in the games.
 - The old address of the Christmas calendar leads to Bolletårnet, which took its place.
 - BMO Studio: on a screen about as wide as a tablet the preview no longer covers the button that publishes.
