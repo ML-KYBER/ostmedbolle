@@ -70,6 +70,11 @@ export const followFinger = (root, view, { walking, blocked, quiet, onTap }) => 
     event.stopPropagation();
   };
 
+  const holdPage = event => {
+    if (hand?.engaged && event.cancelable) event.preventDefault();
+  };
+
+  root.addEventListener('touchmove', holdPage, { passive: false });
   root.addEventListener('pointerdown', down);
   root.addEventListener('pointermove', move);
   root.addEventListener('pointerup', up);

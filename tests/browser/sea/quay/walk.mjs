@@ -306,12 +306,88 @@ export const twoFingers = async (page, name) => {
   await touch('touchStart', thumb);
   await page.waitForTimeout(250);
   await touch('touchStart', thumb, other);
-  await page.waitForTimeout(150);
+  for (let i = 1; i <= 8; i++) {
+    await touch('touchMove', thumb, { ...other, x: other.x - i * 6, y: other.y - i * 6 });
+    await page.waitForTimeout(16);
+  }
   const before = await place(page);
   await page.waitForTimeout(350);
   const after = await place(page);
   await touch('touchEnd');
   check(`${name}: the held arrow walks on`, after.x < before.x - 150, `${before.x} -> ${after.x}`);
+};
+
+const touchActionOf = (page, selector) =>
+  page.locator(selector).evaluate(node => getComputedStyle(node).touchAction);
+
+const zoom = page => page.evaluate(() => visualViewport.scale);
+
+/** The events of a finger, for WebKit, which takes no real ones from a test. */
+const playFinger = page =>
+  page.locator('.kaj').evaluate(async quay => {
+    const capture = quay.setPointerCapture;
+    quay.setPointerCapture = () => {};
+    const send = (type, clientX) => {
+      const clientY = 300;
+      const pointer = { pointerId: 5, pointerType: 'touch', isPrimary: true, clientX, clientY };
+      const all = { bubbles: true, cancelable: true };
+      quay.dispatchEvent(new PointerEvent(`pointer${type}`, { ...all, ...pointer }));
+      if (type !== 'move') return true;
+      return !quay.dispatchEvent(new Event('touchmove', all));
+    };
+    send('down', 300);
+    const held = [];
+    for (let x = 290; x >= 100; x -= 10) {
+      held.push(send('move', x));
+      await new Promise(requestAnimationFrame);
+    }
+    send('up', 100);
+    quay.setPointerCapture = capture;
+    return held.every(Boolean) && scrollX === 0 && scrollY === 0;
+  });
+
+/** Two fingers zoom and one finger walks, on the quay as in the street. */
+export const pinch = async (page, name) => {
+  await landed(page);
+  const quay = await touchActionOf(page, '.kaj');
+  await page.keyboard.press('Home');
+  await restsAt(page, STOPS.sign);
+  check(`${name}: the page is held while a finger drags`, await playFinger(page));
+  await page.waitForTimeout(900);
+  const { x: dragged } = await place(page);
+  check(`${name}: and the quay goes along and coasts`, dragged > STOPS.sign + 260, dragged);
+  if (page.context().browser().browserType().name() === 'chromium') {
+    const client = await page.context().newCDPSession(page);
+    const fingers = (type, ...spots) =>
+      client.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: spots.map((x, id) => ({ id, x, y: 300 })),
+      });
+    await fingers('touchStart', 300);
+    for (let x = 290; x >= 100; x -= 10) {
+      await fingers('touchMove', x);
+      await page.waitForTimeout(12);
+    }
+    const { offsetLeft, pageTop, scrolled } = await page.evaluate(() => ({
+      offsetLeft: visualViewport.offsetLeft,
+      pageTop: visualViewport.pageTop,
+      scrolled: [scrollX, scrollY],
+    }));
+    await fingers('touchEnd');
+    const still = [offsetLeft, pageTop, ...scrolled].every(part => part === 0);
+    check(`${name}: one finger moves the quay and not the page`, still && (await zoom(page)) === 1);
+    await fingers('touchStart', 180, 210);
+    for (let i = 1; i <= 12; i++) {
+      await fingers('touchMove', 180 - i * 10, 210 + i * 10);
+      await page.waitForTimeout(16);
+    }
+    await fingers('touchEnd');
+    check(`${name}: two fingers zoom`, (await zoom(page)) > 1.3, await zoom(page));
+  }
+  await page.goto(new URL('/', page.url()).href);
+  await page.waitForFunction(() => document.querySelector('.gade-strip')?.style.touchAction);
+  const street = await touchActionOf(page, '.gade-strip');
+  check(`${name}: the same as the street`, quay === street, `${quay} and ${street}`);
 };
 
 const STREET = { slowest: 602, fastest: 891 };
