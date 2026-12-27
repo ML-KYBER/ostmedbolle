@@ -72,60 +72,118 @@ start({ set: true }, { 'bmo-enhed': older });
 ownMarks.write(RATINGS, { juno: 1 });
 check('says so when only the list cannot be saved', !ownMarks.isKept(RATINGS));
 
-begin('the answer about statistics');
-const { consented, saveConsent, storedConsent, whereNoHolds } =
-  await import('../../site/assets/js/privacy/consent-store.js');
 const CONSENT = 'bmo-samtykke';
 const yes = { v: 1, valg: 'ja', tid: Date.now() - 1000, id: 'x' };
 const OLD_YES = { [CONSENT]: yes };
-const isNo = () => !consented() && storedConsent()?.valg === 'nej';
 const NOTHING_WORKS = { set: true, get: true, remove: true };
+const listeners = {};
+globalThis.addEventListener = (type, act) => {
+  listeners[type] = act;
+};
+let pages = 0;
+/** The module as a page gets it that has just been opened. */
+const openPage = () => import(`../../site/assets/js/privacy/consent-store.js?page=${++pages}`);
+const isNo = page => !page.consented() && page.storedConsent()?.valg === 'nej';
+const inStore = () => JSON.parse(saved.get(CONSENT) ?? 'null');
 
+begin('a yes');
 start({}, OLD_YES);
 tab.start();
-check('an older yes counts', consented());
-saveConsent('nej');
-const kept = JSON.parse(saved.get(CONSENT));
-check('a no is saved as before', kept.valg === 'nej' && kept.v === 1 && isNo());
-check('and the tab holds nothing', !tab.saved.size && whereNoHolds?.() === null);
+const written = [];
+const { setItem } = localStorage;
+localStorage.setItem = (key, value) => {
+  written.push(key);
+  setItem(key, value);
+};
+let page = await openPage();
+const text = saved.get(CONSENT);
+check('counts where a no could be saved', page.consented() && page.consented());
+check('is as it was afterwards', saved.get(CONSENT) === text && saved.size === 1);
+check('is tried once on a page', written.join() === `${CONSENT},${CONSENT}`, written);
+start({ set: true }, OLD_YES);
+page.watchNo?.();
+check('is not tried again on the same page', page.consented());
+listeners.pageshow?.({ persisted: true });
+check('is tried again on a page that comes back', !page.consented());
+for (const refusals of [{ set: true }, { set: true, remove: true }, NOTHING_WORKS]) {
+  start(refusals, OLD_YES);
+  page = await openPage();
+  check(`does not count when ${Object.keys(refusals)} is refused`, !page.consented());
+  check('and stays as it was', saved.get(CONSENT) === text);
+}
+start({}, OLD_YES);
+localStorage.setItem = () => {};
+page = await openPage();
+check('does not count when a write is lost in silence', !page.consented());
+localStorage.setItem = setItem;
+page = await openPage();
+page.saveConsent('ja', 'y');
+check('a new one is saved and counts', page.consented() && inStore().id === 'y');
+start({ set: true });
+page.saveConsent('ja', 'z');
+check('one that cannot be saved does not count', !page.consented() && !tab.saved.size);
+
+begin('a no');
+start({}, OLD_YES);
+page = await openPage();
+page.saveConsent('nej');
+check('is saved as before', inStore().valg === 'nej' && inStore().v === 1 && isNo(page));
+check('and the tab holds nothing', !tab.saved.size && !page.isOldYesLeft?.());
 
 start({ set: true }, OLD_YES);
-saveConsent('nej');
-check('a no that cannot be saved holds', isNo());
-check('and takes the older yes away', !saved.has(CONSENT) && whereNoHolds?.() === null);
+page = await openPage();
+page.saveConsent('nej');
+check('takes the older yes away when it cannot be saved', isNo(page) && !saved.has(CONSENT));
 
 start({ set: true, remove: true }, OLD_YES);
 tab.start();
-saveConsent('nej');
-check('it holds in the tab when the yes cannot go', isNo() && whereNoHolds?.() === 'tab');
+page = await openPage();
+page.saveConsent('nej');
+check('holds in the tab when the yes cannot go', isNo(page) && page.isOldYesLeft?.());
 const { v, valg, tid } = JSON.parse(tab.saved.get(CONSENT) ?? '{}');
 check('in the format of the browser', v === 1 && valg === 'nej' && Number.isFinite(tid));
+check('and on the next page', isNo(await openPage()));
 start({}, OLD_YES);
-saveConsent('nej');
-check('a later no is saved and leaves the tab', isNo() && !tab.saved.size && saved.has(CONSENT));
-
-start({}, OLD_YES);
-tab.start({}, { [CONSENT]: { v: 1, valg: 'nej', tid: Date.now() - 366 * 86400000 } });
-check('a no in the tab is forgotten after a year too', consented());
-tab.start({}, { [CONSENT]: yes });
-start();
-check('a yes in the tab is no answer', storedConsent() === null);
+page = await openPage();
+page.watchNo?.();
+check('is saved on the next page when saving works', inStore().tid === tid && !tab.saved.size);
 
 start({ set: true, remove: true }, OLD_YES);
 tab.start(NOTHING_WORKS);
-saveConsent('nej');
-check('it holds on the page when the tab refuses too', isNo() && whereNoHolds?.() === 'page');
-start(NOTHING_WORKS);
-saveConsent('nej');
-check('it holds when everything is blocked', isNo() && whereNoHolds?.() === null);
+page = await openPage();
+page.watchNo?.();
+page.saveConsent('nej');
+check('holds on the page when the tab refuses too', isNo(page) && page.isOldYesLeft?.());
+check('and the next page counts nothing', !(await openPage()).consented());
+start({}, OLD_YES);
+listeners.pagehide?.();
+check('is saved when the page is left and saving works', inStore().valg === 'nej');
 
+start({}, OLD_YES);
+tab.start();
+page = await openPage();
+page.watchNo?.();
+page.saveConsent('nej');
+saved.set(CONSENT, JSON.stringify(yes));
+listeners.storage?.({ key: CONSENT });
+check('comes back when another tab writes its older yes over it', inStore().valg === 'nej');
+const newer = { ...yes, tid: Date.now() + 5 };
+saved.set(CONSENT, JSON.stringify(newer));
+listeners.storage?.({ key: CONSENT });
+check('gives way to a newer yes', inStore().valg === 'ja' && page.consented());
+saved.clear();
+listeners.storage?.({ key: CONSENT });
+check('is not written again when the browser is cleared', !saved.size);
+
+start({}, OLD_YES);
+tab.start({}, { [CONSENT]: { v: 1, valg: 'nej', tid: Date.now() - 366 * 86400000 } });
+check('in the tab is forgotten after a year too', (await openPage()).consented());
+tab.start({}, OLD_YES);
 start();
+check('a yes in the tab is no answer', (await openPage()).storedConsent() === null);
 tab.start({}, { [CONSENT]: { v: 1, valg: 'nej', tid: Date.now() } });
-saveConsent('ja', 'y');
-check('a new yes is saved and counts', consented() && saved.get(CONSENT).includes('"y"'));
-check('and the no is out of the tab', !tab.saved.size);
-start({ set: true });
-saveConsent('ja', 'z');
-check('a yes that cannot be saved does not count', !consented() && !tab.saved.size);
+page = await openPage();
+page.saveConsent('ja', 'y');
+check('leaves the tab with a new yes', page.consented() && !tab.saved.size);
 
 finish();

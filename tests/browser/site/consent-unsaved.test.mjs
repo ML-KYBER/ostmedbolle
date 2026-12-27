@@ -10,9 +10,9 @@ import { openVisitor } from '../../support/visitor.mjs';
 const SHOTS = path.join(RESULTS, 'consent-unsaved');
 const CHROME =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
-const IN_TAB = /gælder kun i denne fane/;
-const ON_PAGE = /gælder kun på den side, du er på nu/;
-const HOW_TO_STOP = /slet data fra ostmedbolle\.dk i browserens indstillinger/;
+const KEY = 'bmo-samtykke';
+const NO_NOT_SAVED = /kan ikke gemme dit nej\. Så længe den ikke kan gemme, tæller vi dig ikke med/;
+const YES_NOT_USED = /^Vi tæller dig ikke med, for din browser kan ikke gemme/;
 
 const { part, finish } = createSuite();
 const server = await serveCounting();
@@ -31,15 +31,18 @@ const refuse = state => {
   }
 };
 
-const openWithOldYes = async (browser, device, state) => {
+const openWithOldYes = async (browser, device) => {
   server.reset();
   const id = 'AAAAAAAAAAAAAAAAAAAAAA';
   const visitor = await openVisitor(browser, base, {
     device,
-    store: { 'bmo-samtykke': { v: 1, valg: 'ja', tid: Date.now() - 1000, id } },
+    store: { [KEY]: { v: 1, valg: 'ja', tid: Date.now() - 1000, id } },
   });
-  await visitor.context.addInitScript(refuse, state);
-  return visitor;
+  const sent = [];
+  visitor.context.on('request', request => {
+    if (request.url().endsWith('/api/stat.php')) sent.push(request.postData());
+  });
+  return { ...visitor, sent };
 };
 
 const counted = () => JSON.stringify(server.counts());
@@ -47,27 +50,18 @@ const counted = () => JSON.stringify(server.counts());
 const mapFrame = page =>
   page.frames().find(frame => frame.url().includes('/kort/') && frame !== page.mainFrame());
 
-const sayNo = async page => {
+const openPolicy = async page => {
   await page.goto(`${base}/#cookies`);
   await page.waitForSelector('#privat:not([hidden])', { timeout: 5000 });
   await page.waitForTimeout(3500);
-  const before = counted();
-  await page.locator('#cookies-valg').getByRole('button', { name: 'Nej tak' }).click();
-  await page.waitForTimeout(500);
-  return before;
 };
 
-const whatItSays = async (page, say, state) => {
-  const line = page.locator('#cookies-valg .valg-status');
-  const said = await line.innerText();
-  const right = {
-    gone: /^Du sagde nej den/.test(said),
-    tab: IN_TAB.test(said) && HOW_TO_STOP.test(said),
-    page: ON_PAGE.test(said) && HOW_TO_STOP.test(said),
-  };
-  say('the policy says how far the no reaches', right[state], said);
-  await page.screenshot({ path: path.join(SHOTS, `${say.label}.png`) });
-  if (state === 'gone') return;
+const whatItSays = async (page, say, line) => {
+  const status = page.locator('#cookies-valg .valg-status');
+  const said = await status.innerText();
+  say('the policy says how it is', line.test(said), said);
+  await page.screenshot({ path: path.join(SHOTS, `${say.label.replaceAll(' ', '-')}.png`) });
+  if (line.test('Du sagde nej den')) return;
   const wide = page.viewportSize();
   for (const width of [wide.width, 390, 320]) {
     await page.setViewportSize({ width, height: wide.height });
@@ -90,48 +84,164 @@ const useTheMapInItsFrame = async (page, say) => {
   say('the sun is on in the frame of the map', isOn);
 };
 
-const aNo = async (browser, engine, device, state) => {
-  const label = `${engine} ${state}`;
-  if (!wanted(label)) return;
-  const say = Object.assign(part(label), { label });
-  const { context, page, troubles } = await openWithOldYes(browser, device, state);
-  const before = await sayNo(page);
-  say('the page counted before the no', JSON.parse(before)['side:forside'] === 1, before);
-  await whatItSays(page, say, state);
+/** The page, the map in its frame, the next page in the tab, and another tab. */
+const nothingIsCounted = async (visitor, otherTab, say) => {
+  const { context, page, sent } = visitor;
+  const [before, start] = [counted(), sent.length];
+  const isQuiet = () => counted() === before && sent.length === start;
   await page.keyboard.press('Escape');
   await comesTrue(page.waitForSelector('#privat', { state: 'hidden', timeout: 3000 }));
   await page.keyboard.type('bmo');
   await page.waitForTimeout(600);
-  if (state !== 'page') await useTheMapInItsFrame(page, say);
+  await useTheMapInItsFrame(page, say);
   await page.goto(`${base}/404.html`);
   await page.waitForTimeout(1500);
-  say('the page and the map in it count nothing more', counted() === before, counted());
-  if (state !== 'page') {
-    await page.goto(`${base}/indeks/`);
-    await page.waitForTimeout(3500);
-    say('the next page in the tab counts nothing', counted() === before, counted());
-    const card = page.locator('section.samtykke');
-    say('and does not ask again', !(await card.count()) || !(await card.isVisible()));
+  say('the page and the map in it count nothing', isQuiet(), sent.slice(start));
+  await page.goto(`${base}/indeks/`);
+  await page.waitForTimeout(3500);
+  say('the next page in the tab counts nothing', isQuiet(), sent.slice(start));
+  const other = otherTab ?? (await context.newPage());
+  if (otherTab) {
+    await other.keyboard.type('bmo');
+    await other.waitForTimeout(600);
   }
+  await other.goto(`${base}/indeks/`);
+  await other.waitForTimeout(3500);
+  say('another tab counts nothing', isQuiet(), sent.slice(start));
+};
+
+const aNoInABrokenBrowser = async ({ browser, name, device }, state) => {
+  const label = `${name} ${state}`;
+  if (!wanted(label)) return;
+  const say = Object.assign(part(label), { label });
+  const visitor = await openWithOldYes(browser, device);
+  const { context, page, troubles, sent } = visitor;
+  await context.addInitScript(refuse, state);
+  const other = await context.newPage();
+  await other.goto(`${base}/`);
+  await openPolicy(page);
+  await page.locator('#cookies-valg').getByRole('button', { name: 'Nej tak' }).click();
+  await page.waitForTimeout(500);
+  await whatItSays(page, say, state === 'gone' ? /^Du sagde nej den/ : NO_NOT_SAVED);
+  await nothingIsCounted(visitor, other, say);
+  say('nothing at all was counted', counted() === '{}' && !sent.length, sent);
   say('no page errors', !troubles.length, troubles);
   await context.close();
 };
 
-const theCard = async (browser, engine, device, state) => {
-  const label = `${engine} ${state} card`;
+const aNoWhenItBreaksLater = async ({ browser, name, device }, state) => {
+  const label = `${name} later ${state}`;
+  if (!wanted(label)) return;
+  const say = Object.assign(part(label), { label });
+  const visitor = await openWithOldYes(browser, device);
+  const { context, page } = visitor;
+  await openPolicy(page);
+  say('the page counted before', server.counts()['side:forside'] === 1, counted());
+  await context.addInitScript(refuse, state);
+  await page.evaluate(refuse, state);
+  await page.locator('#cookies-valg').getByRole('button', { name: 'Nej tak' }).click();
+  await page.waitForTimeout(500);
+  await whatItSays(page, say, NO_NOT_SAVED);
+  await nothingIsCounted(visitor, null, say);
+  await context.close();
+};
+
+const noAnswerAtAll = async ({ browser, name, device }) => {
+  const label = `${name} no press`;
+  if (!wanted(label)) return;
+  const say = Object.assign(part(label), { label });
+  const visitor = await openWithOldYes(browser, device);
+  const { context, page, sent } = visitor;
+  await context.addInitScript(refuse, 'page');
+  await openPolicy(page);
+  await whatItSays(page, say, YES_NOT_USED);
+  const pressed = page.locator('#cookies-valg [aria-pressed="true"]');
+  say('and marks no answer', (await pressed.count()) === 0);
+  await nothingIsCounted(visitor, null, say);
+  say('nothing at all was counted', counted() === '{}' && !sent.length, sent);
+  await context.close();
+};
+
+const aBrowserThatWorks = async ({ browser, name, device }) => {
+  const label = `${name} works`;
   if (!wanted(label)) return;
   const say = part(label);
-  const { context, page } = await openWithOldYes(browser, device, state);
+  const { context, page } = await openWithOldYes(browser, device);
+  const listener = await context.newPage();
+  await listener.goto(`${base}/404.html`);
+  await listener.evaluate(key => {
+    window.heard = [];
+    addEventListener('storage', event => event.key === key && window.heard.push(event.newValue));
+  }, KEY);
+  const stored = tab =>
+    tab.evaluate(
+      key => [
+        localStorage.getItem(key),
+        Object.keys(localStorage).filter(one => one.includes('samtykke')).length,
+        sessionStorage.getItem(key),
+      ],
+      KEY,
+    );
+  const before = JSON.stringify(await stored(listener));
+  for (const where of ['/indeks/', '/taarnet/', '/']) {
+    await listener.evaluate(() => (window.heard = []));
+    await page.goto(`${base}${where}`);
+    await page.waitForTimeout(3500);
+    const heard = await listener.evaluate(() => window.heard.length);
+    say(`${where} leaves the answer as it was`, JSON.stringify(await stored(page)) === before);
+    say(`${where} is heard twice in another tab`, heard === 2, heard);
+  }
+  const { 'side:indeks': index, 'side:forside': front } = server.counts();
+  say('and the pages are counted', index === 1 && front === 1, counted());
+  await context.close();
+};
+
+/** Two tabs write at the same moment: the older yes of one lands on top of the no of the other. */
+const twoTabsAtOnce = async ({ browser, name, device }) => {
+  const label = `${name} two tabs`;
+  if (!wanted(label)) return;
+  const say = part(label);
+  const { context, page } = await openWithOldYes(browser, device);
+  const other = await context.newPage();
+  await other.goto(`${base}/indeks/`);
+  const yes = await other.evaluate(key => localStorage.getItem(key), KEY);
+  await openPolicy(page);
+  await page.locator('#cookies-valg').getByRole('button', { name: 'Nej tak' }).click();
+  await other.evaluate(
+    ([key, text]) => {
+      localStorage.setItem(key, `${text} `);
+      localStorage.setItem(key, text);
+    },
+    [KEY, yes],
+  );
+  await page.waitForTimeout(800);
+  const kept = await other.evaluate(key => JSON.parse(localStorage.getItem(key)).valg, KEY);
+  say('the no is what is left', kept === 'nej', kept);
+  await context.close();
+};
+
+const theCard = async ({ browser, name, cardDevice }, state) => {
+  const label = `${name} ${state} card`;
+  if (!wanted(label)) return;
+  const say = part(label);
+  const { context, page } = await openWithOldYes(browser, cardDevice);
+  await context.addInitScript(refuse, state);
   await page.goto(`${base}/indeks/`);
   await page.locator('[data-samtykke]').click();
   const card = page.locator('section.samtykke');
   await card.waitFor();
   await page.waitForTimeout(800);
+  const status = card.locator('.samtykke-status');
+  const aloneIn = () => lonelyLastWords(page, '.samtykke-status');
+  const first = await status.innerText();
+  const lone = await aloneIn();
+  say('the card says that the yes is not used', YES_NOT_USED.test(first), first);
+  await page.screenshot({ path: path.join(SHOTS, `${label.replaceAll(' ', '-')}-yes.png`) });
   await card.getByRole('button', { name: 'Nej tak' }).click();
   await page.waitForTimeout(700);
-  const said = (await card.isVisible()) ? await card.innerText() : '';
-  say('the card stays and tells it', (state === 'tab' ? IN_TAB : ON_PAGE).test(said), said);
-  const lone = await lonelyLastWords(page, '.samtykke-status');
+  const said = (await card.isVisible()) ? await status.innerText() : '';
+  say('the card stays and tells about the no', NO_NOT_SAVED.test(said), said);
+  lone.push(...(await aloneIn()));
   say('no word of it stands alone on a line', !lone.length, lone);
   const reach = await card.locator('.samtykke-knapper').evaluate(buttons => {
     buttons.scrollIntoView();
@@ -146,20 +256,29 @@ const theCard = async (browser, engine, device, state) => {
   await context.close();
 };
 
+const wide = { viewport: { width: 1280, height: 800 }, userAgent: CHROME };
 const small = { ...devices['iPhone 13'], viewport: { width: 320, height: 568 } };
-for (const [engine, name, device, cardDevice] of [
-  [chromium, 'chromium', { viewport: { width: 1280, height: 800 }, userAgent: CHROME }],
-  [webkit, 'webkit', { viewport: { width: 1280, height: 800 }, userAgent: CHROME }, small],
+const STEPS = [
+  ...['gone', 'tab', 'page'].map(state => run => aNoInABrokenBrowser(run, state)),
+  ...['tab', 'page'].map(state => run => aNoWhenItBreaksLater(run, state)),
+  noAnswerAtAll,
+  aBrowserThatWorks,
+  twoTabsAtOnce,
+  ...['tab', 'page'].map(state => run => theCard(run, state)),
+];
+for (const [engine, name, cardDevice] of [
+  [chromium, 'chromium', wide],
+  [webkit, 'webkit', small],
 ]) {
   // What Chromium sends while a page is left carries the name of the browser, not of the page.
   const args = name === 'chromium' ? [`--user-agent=${CHROME}`] : [];
   const browser = await engine.launch({ args });
-  try {
-    for (const state of ['gone', 'tab', 'page']) await aNo(browser, name, device, state);
-    for (const state of ['tab', 'page']) await theCard(browser, name, cardDevice ?? device, state);
-  } catch (error) {
-    part(name)('no exception', false, error.stack);
-  }
+  for (const step of STEPS)
+    try {
+      await step({ browser, name, device: wide, cardDevice });
+    } catch (error) {
+      part(name)('no exception', false, error.stack);
+    }
   await browser.close();
 }
 finish();
