@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { DISTRICTS } from '../../site/assets/js/places/geography.js';
+import { openingStatus, openingStatusText } from '../../site/assets/js/places/opening-hours.js';
 import { buildMarket } from '../../site/boersen/market.js';
 import { collectDistricts } from '../../site/bydel/districts.js';
 import { buildGalaxy } from '../../site/galaksen/planets.js';
@@ -313,4 +314,17 @@ const writtenSuite = () => {
 };
 
 for (const suite of [listSuite, mapSuite, serverSuite, pageSuite, writtenSuite]) suite();
+const mondays = { t: [[[480, 900]], [], [], [], [], [], []] };
+const afterMonday = openingStatus(mondays, { day: 0, minutes: 960 });
+check(
+  'open one day a week: the next opening is a week ahead',
+  afterMonday.daysAhead === 7 && afterMonday.opens === 480,
+  JSON.stringify(afterMonday),
+);
+check(
+  'open one day a week: the text says which day',
+  openingStatusText(afterMonday) === 'Lukket, åbner mandag kl. 8',
+  openingStatusText(afterMonday),
+);
+
 finish();

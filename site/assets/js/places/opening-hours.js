@@ -31,7 +31,7 @@ export const openingStatus = (place, now = copenhagenNow()) => {
     for (const [opens, closes] of place.t[day])
       if (now.minutes + shift >= opens && now.minutes + shift < closes)
         return { open: true, closes };
-  for (let daysAhead = 0; daysAhead < 7; daysAhead++) {
+  for (let daysAhead = 0; daysAhead <= 7; daysAhead++) {
     const opens = place.t[(now.day + daysAhead) % 7]
       .map(interval => interval[0])
       .filter(start => daysAhead || start > now.minutes)
