@@ -124,6 +124,14 @@ const failedSave = async (open, check) => {
   await visit.close();
 };
 
+const namesWithoutKey = async (open, check) => {
+  const visit = await open(makeSlowStub(), { store: { 'bmo-navne': '["Kaj"]' } });
+  await openOver(visit.page);
+  const text = await save(visit.page, 'Kaj');
+  check('a new key is shown, also beside an old name', text.startsWith(FIRST_SAVE), text);
+  await visit.close();
+};
+
 const lateBoard = async (open, check) => {
   const stub = makeSlowStub();
   const visit = await open(stub);
@@ -202,11 +210,12 @@ for (const [label, engine, device] of [
   ['webkit 390', webkit, devices['iPhone 13']],
 ]) {
   const browser = await engine.launch();
-  const open = stub => openCard(browser, BASE, device, stub);
+  const open = (stub, more) => openCard(browser, BASE, device, stub, more);
   for (const [name, run] of Object.entries({
     lostAnswer,
     lostAnswerAndReload,
     failedSave,
+    namesWithoutKey,
     lateBoard,
     lateSave,
   }))

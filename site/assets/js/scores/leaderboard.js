@@ -196,7 +196,8 @@ function submitScore() {
   if (!state.run) return;
   const run = state.run;
   const kept = storedKey();
-  const save = { name, key: kept, fresh: !kept, known: ownNames().length > 0 && !codeUnseen };
+  const known = Boolean(kept) && ownNames().length > 0 && !codeUnseen;
+  const save = { name, key: kept, fresh: !kept, known };
   try {
     save.key ??= makeKey();
   } catch {

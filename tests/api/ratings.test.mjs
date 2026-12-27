@@ -84,10 +84,8 @@ const openSite = async () => {
     writeFileSync(path.join(folder, 'steder.json'), JSON.stringify(list));
   };
 
-  return {
-    ...{ client, rate, remove, challenge, proofs, scores, seed, seedActions, rowsToday, tool },
-    publish,
-  };
+  const visitor = { client, rate, remove, challenge, proofs };
+  return { ...visitor, scores, seed, seedActions, rowsToday, tool, publish };
 };
 
 const refusesBadRequests = async ({ client }) => {
