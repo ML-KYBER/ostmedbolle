@@ -22,6 +22,7 @@ export const findParts = section => {
     skyline: section.querySelector('.gade-skyline'),
     backRow: section.querySelector('.gade-bagby'),
     front: section.querySelector('.gade-forgrund'),
+    snow: section.querySelector('.gade-snefald'),
     dusk: section.querySelector('.skumring'),
     capsule: document.querySelector('footer .mini'),
     motto: document.querySelector('footer .motto'),

@@ -2,7 +2,7 @@ import path from 'node:path';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { currentStop, welcomeOver } from '../../support/town/walk.mjs';
+import { currentStop, standStill, walkTo, welcomeOver } from '../../support/town/walk.mjs';
 import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
@@ -14,10 +14,11 @@ const { check, finish } = createSuite();
 
 const STUDIO_STAND_IN = '<!doctype html><title>BMO Studio</title><p>Studio</p>';
 
-const open = async (browser, options, { dark = false, calm = false } = {}) => {
+const open = async (browser, options, { dark = false, calm = false, now } = {}) => {
   const visitor = await openVisitor(browser, BASE, {
     device: { ...options, reducedMotion: calm ? 'reduce' : 'no-preference' },
     dark,
+    now,
   });
   await visitor.context.route(/\/api\/(stat|samtykke)\.php/, route =>
     route.fulfill({ status: 204, body: '' }),
@@ -325,6 +326,70 @@ const run = async (browser, label, options, { dark = false, calm = false, phone 
   await context.close();
 };
 
+const snowfall = page =>
+  page.evaluate(() => {
+    const layer = document.querySelector('.gade-snefald');
+    const box = layer.getBoundingClientRect();
+    const flakes = [...layer.children].filter(flake => {
+      const { display, opacity } = getComputedStyle(flake);
+      return display !== 'none' && opacity > 0;
+    });
+    return {
+      layers: flakes.length,
+      light: +getComputedStyle(layer).opacity,
+      right: box.right,
+      land: document.querySelector('.univers-kort > li.skygge').getBoundingClientRect().left,
+      vw: innerWidth,
+      writes: window.__snowWrites,
+    };
+  });
+
+const winter = async (browser, label, options) => {
+  const now = new Date('2026-12-12T12:00:00');
+  const { context, page } = await open(browser, options, { now });
+  await load(page);
+  await walkTo(page, 0, true);
+  await page.waitForTimeout(1200);
+  const falls = at => at.layers === 2 && at.light === 1 && Math.abs(at.right - at.vw) <= 1;
+  const home = await snowfall(page);
+  check(`${label}: snow falls at Bolleborgen in December`, falls(home), JSON.stringify(home));
+
+  await page.evaluate(() => {
+    window.__snowWrites = 0;
+    new MutationObserver(list => {
+      window.__snowWrites += list.length;
+    }).observe(document.querySelector('.gade-snefald'), { attributeFilter: ['style'] });
+  });
+  await walkTo(page, 3);
+  await standStill(page);
+  const walked = await snowfall(page);
+  check(
+    `${label}: a walk in the town writes nothing to the snow`,
+    falls(walked) && walked.writes === 0,
+    JSON.stringify(walked),
+  );
+
+  await walkTo(page, 15, true);
+  await page.waitForTimeout(600);
+  const kiosk = await snowfall(page);
+  check(
+    `${label}: at Kiosken the snow stops where Skyggelandet begins`,
+    kiosk.light === 1 && kiosk.land < kiosk.vw && Math.abs(kiosk.right - kiosk.land) <= 1,
+    JSON.stringify(kiosk),
+  );
+
+  await page.keyboard.press('End');
+  await standStill(page);
+  const gate = await snowfall(page);
+  check(`${label}: no snow at Skyggeborgen`, gate.light === 0, JSON.stringify(gate));
+
+  await page.keyboard.press('Home');
+  await standStill(page, { limit: 20_000 });
+  const back = await snowfall(page);
+  check(`${label}: the snow is back at Bolleborgen`, falls(back), JSON.stringify(back));
+  await context.close();
+};
+
 const chrome = await chromium.launch();
 const safari = await webkit.launch();
 
@@ -342,6 +407,9 @@ await pick(chrome, 'desk calm', { viewport: { width: 1440, height: 900 } }, { ca
 await pick(safari, 'iPhone 13', devices['iPhone 13'], { phone: true });
 await pick(safari, 'iPhone SE dark', devices['iPhone SE (3rd gen)'], { phone: true, dark: true });
 await pick(safari, 'iPhone calm', devices['iPhone 13'], { phone: true, calm: true });
+if (wanted('winter desk'))
+  await winter(chrome, 'winter desk', { viewport: { width: 1440, height: 900 } });
+if (wanted('winter iPhone')) await winter(safari, 'winter iPhone', devices['iPhone 13']);
 await chrome.close();
 await safari.close();
 finish();

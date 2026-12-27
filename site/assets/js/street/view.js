@@ -1,4 +1,5 @@
 import { smoothstep } from '../core/easing.js';
+import { createSnow } from './snow.js';
 
 const SKYLINE = 0.28;
 const BACK_ROW = 0.6;
@@ -9,6 +10,7 @@ export const createView = (parts, way, { calm, follow }) => {
   const { section, houses, walker, prev, next, skyline, backRow, front, dusk } = parts;
   const told = { stop: -1, at: NaN };
   const view = { stop: -1 };
+  const snow = createSnow(parts, way);
   let shade = -1;
   let atEnd = null;
   let before = null;
@@ -87,6 +89,7 @@ export const createView = (parts, way, { calm, follow }) => {
     if (!calm) slideLayers(scroll);
     follow(scroll);
     darken(at);
+    snow.render(scroll, at);
     if (Math.abs(offset) < 0.5) walker.style.removeProperty('left');
     else walker.style.left = `calc(var(--gaa) + ${offset.toFixed(1)}px)`;
     const stop = way.nearest(at);
@@ -96,9 +99,10 @@ export const createView = (parts, way, { calm, follow }) => {
     stride(at);
   };
 
-  const forgetShade = () => {
+  const measure = () => {
     shade = -1;
+    snow.measure();
   };
 
-  return Object.assign(view, { render, light, forgetShade });
+  return Object.assign(view, { render, light, measure });
 };

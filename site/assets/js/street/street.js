@@ -94,7 +94,7 @@ const createStreet = (parts, calm, blocked) => {
     street.harbour?.measure();
     frame.scroll = strip.scrollLeft;
     way.measureGuests();
-    view.forgetShade();
+    view.measure();
     placeProps(parts, way, calm);
   };
   const remeasure = () => {

@@ -134,6 +134,11 @@ html.dusk:not(.dark) .gade .stjerner {
 html.dark:not(.dawn) .gade .gade-sky {
   opacity: 0.55;
 }
+.gade-snefald {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .gade-sne {
   display: none;
   position: absolute;
