@@ -96,14 +96,6 @@ footer {
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
 }
-@media (min-width: 48rem) and (max-height: 47.99rem) {
-  main {
-    --logo: 5.5rem;
-  }
-  main .logo .fan {
-    font-size: 0.8rem;
-  }
-}
 @media (max-height: 28rem) {
   main {
     --logo: 4rem;
@@ -112,7 +104,7 @@ footer {
     font-size: 0.7rem;
   }
 }
-@media (min-width: 30rem) and (max-height: 43rem) {
+@media (min-width: 30rem) and (max-height: 43rem), (min-width: 48rem) and (max-height: 47.99rem) {
   main {
     --logo: 4rem;
     --logo-skub: 4.5rem;

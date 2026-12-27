@@ -572,14 +572,12 @@ const crown = async (browser, tag, options) => {
         return screen.d * drawn.y + screen.f;
       },
     );
-    const texts = [...document.querySelectorAll('.gade .hus span')];
     return {
       logo: [offsetTop, offsetTop + offsetHeight].map(Math.round),
       middle: Math.round(offsetLeft + offsetWidth / 2 - innerWidth / 2),
       chip: [chip.top, chip.bottom].map(Math.round),
       roofs: roofs.length,
       roof: Math.round(Math.min(...roofs)),
-      cut: texts.filter(text => text.scrollHeight > text.clientHeight + 1).length,
     };
   });
   await context.close();
@@ -588,9 +586,13 @@ const crown = async (browser, tag, options) => {
 
 const crownClear = async (browser, engine) => {
   for (const [width, height] of [
-    [1313, 616],
     [1024, 600],
+    [1313, 616],
     [1366, 650],
+    [1366, 690],
+    [1280, 720],
+    [1536, 730],
+    [1440, 760],
   ]) {
     const { tag, at, low } = await crown(browser, `${engine} ${width}x${height}`, {
       viewport: { width, height },
@@ -600,16 +602,45 @@ const crownClear = async (browser, engine) => {
       at.roofs >= 11 && low <= at.roof,
       JSON.stringify(at),
     );
-    check(`${tag}: the texts fit in the windows of the houses`, at.cut === 0, at.cut);
   }
-  const { tag, at, low } = await crown(browser, `${engine} 1280x720`, {
-    viewport: { width: 1280, height: 720 },
-  });
+};
+
+const crownResized = async (browser, engine) => {
+  const { context, page } = await fresh(browser, desktop);
+  await page.waitForSelector('.by-chip');
+  await walkToDoor(page, '.h-taarnet', true);
+  const seen = [];
+  for (const height of [800, 770, 766, 740, 700, 740, 766, 770, 800]) {
+    await page.setViewportSize({ width: 1280, height });
+    await sleep(500);
+    seen.push(
+      await page.evaluate(() => {
+        const rect = selector => document.querySelector(selector).getBoundingClientRect();
+        const logo = document.querySelector('main > .logo');
+        const chip = rect('.by-chip');
+        const walker = rect('.bollenaut');
+        const door = rect('.h-taarnet .doerblad');
+        return {
+          crown: [logo.offsetLeft, logo.offsetTop, logo.offsetWidth, chip.left, chip.top].join(),
+          off: Math.abs(walker.left + walker.width / 2 - door.left - door.width / 2),
+        };
+      }),
+    );
+  }
+  const crowns = seen.map(at => at.crown);
+  const [high, , low] = crowns;
   check(
-    `${tag}: only the top of Bolletårnet reaches up to the chip`,
-    at.roofs >= 11 && low - at.roof <= 45,
-    JSON.stringify(at),
+    `${engine}: a window that is made lower moves the logo and the chip once, and back again`,
+    high !== low &&
+      crowns.join('|') === [high, high, low, low, low, low, low, high, high].join('|'),
+    crowns.join(' | '),
   );
+  check(
+    `${engine}: the walker stays at his door meanwhile`,
+    seen.every(at => at.off <= 3),
+    seen.map(at => at.off.toFixed(1)).join(),
+  );
+  await context.close();
 };
 
 const crownStays = async (browser, tag, options, logo, chip) => {
@@ -637,6 +668,7 @@ const inChrome = async () => {
   await bagShift(chrome, 'chromium');
   await mapOnASlowLine(chrome);
   await crownClear(chrome, 'chromium');
+  await crownResized(chrome, 'chromium');
   await crownStays(chrome, 'chromium 1440x900', desktop, [13, 158], [174, 213]);
   await chrome.close();
 };

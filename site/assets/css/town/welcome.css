@@ -41,13 +41,7 @@ html.velkomst {
     --velk-s: 1.39;
   }
 }
-@media (min-width: 48rem) and (max-height: 47.99rem) {
-  html.velkomst {
-    --velk-logo: 5.5rem;
-    --velk-s: 2.24;
-  }
-}
-@media (min-width: 30rem) and (max-height: 43rem) {
+@media (min-width: 30rem) and (max-height: 43rem), (min-width: 48rem) and (max-height: 47.99rem) {
   html.velkomst {
     --velk-logo: 4rem;
     --velk-s: 3.08;
