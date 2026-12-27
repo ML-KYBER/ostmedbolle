@@ -1,6 +1,4 @@
 .plist {
-  --fx: 0px;
-  --fy: 40px;
   width: min(22rem, 100% - 2.5rem);
   max-width: none;
   max-height: none;
@@ -16,57 +14,53 @@
 }
 .plist::backdrop {
   background: rgba(249, 243, 232, 0.6);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
 }
 :root:has(.plist:modal) {
   overflow: hidden;
 }
 .plist:modal {
   overscroll-behavior: contain;
-  animation:
-    pl-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) both,
-    pl-fade 0.3s ease-out both;
+  animation: kort-frem 0.22s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 .plist:modal::backdrop {
-  animation: pl-bd 0.6s ease-out both;
-}
-.plist:modal .card {
-  animation: pl-land 0.8s 0.14s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.plist:modal h2 {
-  animation: pl-write 0.75s 0.3s cubic-bezier(0.33, 1, 0.68, 1) backwards;
+  animation: kort-dug 0.22s ease-out backwards;
 }
 .plist:modal li {
   position: relative;
   isolation: isolate;
-  animation: pl-row 0.65s calc(0.4s + var(--n, 0) * 75ms) cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.plist:modal .shut {
-  animation: pl-x 0.6s 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .plist.closing {
-  animation:
-    pl-out 0.55s cubic-bezier(0.64, 0, 0.78, 0) both,
-    pl-fade-out 0.55s ease-in both;
+  animation: kort-vaek 0.14s ease-in forwards;
 }
-.plist.closing .card {
-  animation: pl-lift 0.3s ease-in both;
-}
-.plist.closing::backdrop,
-.plist.going::backdrop {
-  animation: pl-bd-out 0.5s ease-in both;
+.plist.closing::backdrop {
+  animation: kort-dug-vaek 0.14s ease-in forwards;
 }
 .plist.going {
   animation: pl-go 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
-@keyframes pl-in {
+.plist.going::backdrop {
+  animation: kort-dug-vaek 0.45s ease-in both;
+}
+@keyframes kort-frem {
   from {
-    transform: translate(var(--fx), var(--fy)) scale(0.22) rotate(-10deg);
+    opacity: 0;
+    translate: 0 0.75rem;
+    scale: 0.96;
   }
 }
-@keyframes pl-fade {
+@keyframes kort-vaek {
+  to {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+@keyframes kort-dug {
   from {
+    opacity: 0;
+  }
+}
+@keyframes kort-dug-vaek {
+  to {
     opacity: 0;
   }
 }
@@ -90,53 +84,6 @@
     clip-path: inset(-25% -5% -25% -5%);
   }
 }
-@keyframes pl-row {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-@keyframes pl-x {
-  from {
-    opacity: 0;
-    transform: scale(0.4) rotate(-60deg);
-  }
-}
-@keyframes pl-bd {
-  from {
-    background-color: rgba(249, 243, 232, 0);
-    -webkit-backdrop-filter: blur(0);
-    backdrop-filter: blur(0);
-  }
-}
-@keyframes pl-out {
-  to {
-    transform: translate(var(--fx), var(--fy)) scale(0.22) rotate(-10deg);
-  }
-}
-@keyframes pl-fade-out {
-  0%,
-  55% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes pl-lift {
-  to {
-    box-shadow:
-      0 26px 50px -18px rgba(43, 29, 20, 0.45),
-      0 0 0 var(--ink);
-  }
-}
-@keyframes pl-bd-out {
-  to {
-    background-color: rgba(249, 243, 232, 0);
-    -webkit-backdrop-filter: blur(0);
-    backdrop-filter: blur(0);
-  }
-}
 @keyframes pl-go {
   to {
     opacity: 0;
@@ -145,6 +92,9 @@
 }
 .plist .card {
   padding: 1.35rem 1.25rem 1.1rem;
+}
+.plist h2:focus {
+  outline: none;
 }
 .plist h2 {
   overflow-wrap: anywhere;

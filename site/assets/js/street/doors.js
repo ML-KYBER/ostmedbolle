@@ -1,13 +1,7 @@
 import { isPlainClick } from '../core/clicks.js';
 import { twoFrames, wait } from '../core/timing.js';
 import { markVisited, saveSpot, stopKey, visitedKeys } from './memory.js';
-import {
-  comeOutOfDoor,
-  diveIntoDoor,
-  prepareDoor,
-  returnFromHouse,
-  sceneOf,
-} from '../doors/dive.js';
+import { comeOutOfDoor, diveIntoDoor, prepareDoor, returnFromHouse } from '../doors/dive.js';
 
 const STAND = 350;
 const SETTLE = 300;
@@ -26,34 +20,17 @@ export function setupDoors({ list, links, houses, blocked, calm, light, goTo, cu
   };
   let entered = -1;
   let standing = 0;
-  let passing = false;
   const remember = i => {
     markVisited(links[i]);
     saveSpot(i);
     stamp();
   };
-  const passOn = (link, detail) => {
-    passing = true;
-    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail }));
-    passing = false;
-  };
   list.addEventListener(
     'click',
     event => {
-      const link = event.target.closest('.uk');
-      if (!link || passing) return;
-      const stopped = event.isTrusted && blocked();
-      const card = link.tagName === 'BUTTON' && sceneOf(link) && !calm;
-      if (!stopped && !card) return;
+      if (!event.isTrusted || !event.target.closest('.uk') || !blocked()) return;
       event.preventDefault();
       event.stopPropagation();
-      if (stopped) return;
-      const { detail } = event;
-      light(links.indexOf(link));
-      diveIntoDoor(houses[links.indexOf(link)], link, {
-        keyboard: detail === 0,
-        show: () => passOn(link, detail),
-      });
     },
     true,
   );

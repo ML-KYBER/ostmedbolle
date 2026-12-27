@@ -3,7 +3,6 @@ import { cheeses } from '../cheese/words.js';
 import { reducedMotion } from '../front/config.js';
 import { query } from '../front/dom.js';
 import { make } from '../core/elements.js';
-import { leaveCard } from '../doors/dive.js';
 import { track } from '../privacy/consent.js';
 import { createBankLine } from './bank-line.js';
 import { createFigure, dressStreet } from './figure.js';
@@ -20,7 +19,7 @@ import {
 } from './hats.js';
 import { createShelves } from './shelves.js';
 
-const CLOSE_MS = 320;
+const CLOSE_MS = 150;
 const STEALABLE = 'krone';
 
 const owned = () => [...ownedHats(), ...earnedHats()];
@@ -109,7 +108,7 @@ export function setupKiosk() {
     document.dispatchEvent(new CustomEvent('kiosk:open'));
   };
 
-  const close = (instant, film = true) => {
+  const close = instant => {
     if (card.hidden || card.classList.contains('ud')) return;
     opener.setAttribute('aria-expanded', 'false');
     if (card.contains(document.activeElement) && !instant) {
@@ -122,7 +121,6 @@ export function setupKiosk() {
       document.dispatchEvent(new CustomEvent('kiosk:closed'));
     };
     if (reducedMotion || instant) return finish();
-    if (film && leaveCard(opener, finish)) return;
     card.classList.add('ud');
     closeTimer = setTimeout(finish, CLOSE_MS);
   };
@@ -149,7 +147,7 @@ export function setupKiosk() {
   const takeCrown = () => {
     if (steal.hidden || card.hidden || card.classList.contains('ud')) return;
     keyboardUse = false;
-    close(false, false);
+    close(false);
     document.dispatchEvent(new CustomEvent('kiosk:theft'));
   };
 

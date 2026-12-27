@@ -10,8 +10,6 @@ export const INTRO = {
   gold: '#E8A93A',
   goldDark: '#9A6A1A',
   tray: '#5E6573',
-  vinyl: '#2A2233',
-  groove: '#4A3D5C',
 };
 
 const GLYPHS = {

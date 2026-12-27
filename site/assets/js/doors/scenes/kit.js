@@ -37,8 +37,6 @@ export const pace = compact => {
   return ms => Math.round(ms * slow);
 };
 
-export const mix = (from, to, share) => from + (to - from) * share;
-
 export const createSet = ({ width, height, art, camera, item, hat, seed = 7 }) => {
   const used = {};
   const take = name => {
@@ -63,7 +61,7 @@ export const createSet = ({ width, height, art, camera, item, hat, seed = 7 }) =
     const high = h ?? (wide * vh) / vw;
     return thing({ art: name, box: [cx - wide / 2, cy - high / 2, wide, high], ...rest });
   };
-  const naut = ({ cx, cy, w, run = false, bare = false, moves, css }) => {
+  const naut = ({ cx, cy, w, run = false, moves, css }) => {
     const s = w / 140;
     const leg = (x, late) =>
       picture('ben', {
@@ -80,7 +78,7 @@ export const createSet = ({ width, height, art, camera, item, hat, seed = 7 }) =
       leg(68.6, 105),
       picture('naut', { cx: 70 * s, cy: 75 * s, w: 140 * s }),
     ];
-    if (!bare && hat && art[`hat-${hat}`])
+    if (hat && art[`hat-${hat}`])
       parts.push(picture(`hat-${hat}`, { cx: 70 * s, cy: 40 * s, w: 140 * s }));
     return thing({ box: [cx - w / 2, cy - 80 * s, w, 160 * s], moves, css, parts });
   };

@@ -261,6 +261,24 @@
       background-color 0.2s;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .nyhed.kiosk {
+    animation: kort-frem 0.22s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
+  .nyhed.kiosk::before {
+    animation: kort-dug 0.22s ease-out backwards;
+  }
+  .nyhed.kiosk .shut {
+    animation: none;
+  }
+  .nyhed.kiosk.ud {
+    animation: kort-vaek 0.14s ease-in forwards;
+  }
+}
+.nyhed.kiosk::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 @keyframes kiosk-hat {
   from {
     translate: 0 -46px;

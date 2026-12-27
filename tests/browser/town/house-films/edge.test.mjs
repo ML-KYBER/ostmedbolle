@@ -1,6 +1,5 @@
 import {
   BASE,
-  CARDS,
   GPU,
   PAGES,
   check,
@@ -66,11 +65,6 @@ const cancel = (house, ms) => async label => {
   const free = await freed(page, 3000);
   await wait(page, 2500);
   check(`${label}: you stay in the town`, free && (await at(page)) === '/');
-  const open_ = await page.evaluate(name => {
-    const card = document.querySelector(name);
-    return !!card && card.getBoundingClientRect().width > 0;
-  }, CARDS[house] ?? '#findes-ikke');
-  check(`${label}: the card does not come`, !open_);
   await enter(visit, house);
   check(`${label}: you can go in afterwards`, await started(page));
   await wait(page, 300);
@@ -192,25 +186,6 @@ const seen = (page, house) =>
     );
   }, `.uk.h-${house}`);
 
-const turnCard = async label => {
-  const visit = await stand(PHONE, 'kasino');
-  const { page } = visit;
-  await enter(visit, 'kasino');
-  await started(page);
-  await wait(page, 700);
-  await page.setViewportSize({ width: 844, height: 390 });
-  check(`${label}: the card comes up`, await freed(page));
-  check(
-    `${label}: the card is open`,
-    await page.evaluate(() => document.querySelector('#spil').open),
-  );
-  await page.keyboard.press('Escape');
-  await freed(page);
-  await wait(page, 700);
-  check(`${label}: you still stand at the house`, await seen(page, 'kasino'));
-  await home(label, visit);
-};
-
 const weak = async label => {
   const visit = await open(PHONE);
   const { page, context } = visit;
@@ -232,22 +207,17 @@ const weak = async label => {
 const calm = house => async label => {
   const visit = await stand(DESK, house, { reducedMotion: 'reduce' });
   const { page } = visit;
-  await page.evaluate(() => sessionStorage.setItem('__seen', '0'));
   await enter(visit, house);
-  if (PAGES[house]) check(`${label}: the page opens at once`, await arrive(page, house, 1500));
-  else await wait(page, 700);
-  const seen = await page.evaluate(() => window.__film.seen);
-  check(`${label}: no film`, seen === 0);
-  if (PAGES[house]) {
-    await wait(page, 500);
-    await page.locator('a[href="/"]:visible').first().click();
-    await page.waitForURL(`${BASE}/`, { waitUntil: 'commit' });
-    await wait(page, 1200);
-    check(
-      `${label}: none on the way home either`,
-      (await page.evaluate(() => window.__film.seen)) === 0,
-    );
-  }
+  check(`${label}: the page opens at once`, await arrive(page, house, 1500));
+  check(`${label}: no film`, (await page.evaluate(() => window.__film.seen)) === 0);
+  await wait(page, 500);
+  await page.locator('a[href="/"]:visible').first().click();
+  await page.waitForURL(`${BASE}/`, { waitUntil: 'commit' });
+  await wait(page, 1200);
+  check(
+    `${label}: none on the way home either`,
+    (await page.evaluate(() => window.__film.seen)) === 0,
+  );
   await home(label, visit);
 };
 
@@ -289,30 +259,10 @@ const missing = house => async label => {
   await context.route(`**/doors/scenes/${house}.js`, route => route.abort());
   await toHouse(page, house);
   await enter(visit, house);
-  if (PAGES[house]) check(`${label}: the page opens anyway`, await arrive(page, house, 3000));
-  else {
-    await wait(page, 900);
-    const shown = await page.evaluate(name => document.querySelector(name).open, CARDS[house]);
-    check(`${label}: the card opens anyway`, shown);
-  }
+  check(`${label}: the page opens anyway`, await arrive(page, house, 3000));
   await freed(page);
   await clean(label, visit);
   await context.close();
-};
-
-const midway = async label => {
-  const visit = await stand(DESK, 'kasino');
-  const { page } = visit;
-  await enter(visit, 'kasino');
-  await page.waitForFunction(() => document.querySelector('#spil').open, null, { timeout: 6000 });
-  await wait(page, 120);
-  await page.keyboard.press('Escape');
-  check(`${label}: the town is free`, await freed(page));
-  check(
-    `${label}: the card is closed`,
-    !(await page.evaluate(() => document.querySelector('#spil').open)),
-  );
-  await home(label, visit);
 };
 
 const cached = async label => {
@@ -345,21 +295,16 @@ run([
   ['a key on the way, computer', hurry(DESK)],
   ['Esc right after the click', cancel('boers', 150)],
   ['Esc in the middle of the film', cancel('taarnet', 900)],
-  ['Esc in the middle of a film to a card', cancel('kasino', 1200)],
   ['double click', twice],
   ['a tap while the page is covered', blind],
   ['the page takes four seconds', slow(4000, false)],
   ['the page takes twelve seconds', slow(12000, true)],
-  ['the phone turns on the way, page', turn],
-  ['the phone turns on the way, card', turnCard],
+  ['the phone turns on the way', turn],
   ['a slow phone', weak],
-  ['reduced motion, page', calm('boers')],
-  ['reduced motion, card', calm('kasino')],
+  ['reduced motion', calm('boers')],
   ['keyboard', keys],
   ['the browser’s back in the middle of the film', browserBack(400)],
   ['the browser’s back right after', browserBack(1500)],
-  ['the scene cannot be fetched, page', missing('boers')],
-  ['the scene cannot be fetched, card', missing('kasino')],
-  ['Esc while the card is coming', midway],
+  ['the scene cannot be fetched', missing('boers')],
   ['the town is kept', cached],
 ]);

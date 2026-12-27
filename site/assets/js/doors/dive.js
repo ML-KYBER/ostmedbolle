@@ -12,15 +12,11 @@ const LEAD = 60;
 const RUSH = 3;
 const HOME = 1.5;
 const CANCEL = 2.2;
-const CLOSE = 1.6;
 const PASS_KEYS = ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock'];
 const door = () => window.bmoDoor;
 
 let trip = null;
-let shown = null;
 const fetched = new Set();
-
-export { sceneOf };
 
 const makeClock = from => {
   const waits = new Set();
@@ -84,21 +80,6 @@ const finish = run => {
   comeToRest();
 };
 
-const openCard = async run => {
-  run.phase = 'gone';
-  stopListening();
-  releaseTown(run.push);
-  run.push = null;
-  run.show();
-  if (run.layer.node.showPopover) {
-    run.layer.node.hidePopover();
-    run.layer.node.showPopover();
-  }
-  if (!(await run.layer.open())) return;
-  finish(run);
-  shown = run;
-};
-
 const go = run => {
   if (run.phase !== 'in') return;
   run.phase = 'gone';
@@ -158,13 +139,6 @@ const stopListening = () => {
   removeEventListener('pointerdown', onPointer, true);
 };
 
-const place = (run, layer) => {
-  document.body.append(layer.node);
-  if (!run.show || !layer.node.showPopover) return;
-  layer.node.popover = 'manual';
-  layer.node.showPopover();
-};
-
 const stage = async (run, { scene, art, kit }) => {
   const view = {
     width: innerWidth,
@@ -200,19 +174,17 @@ const stage = async (run, { scene, art, kit }) => {
   if (run.phase !== 'in') return;
   run.layer = door().mount(run.scene);
   run.push = pushTown(camera, view.compact);
-  place(run, run.layer);
+  document.body.append(run.layer.node);
   run.clock = makeClock(-LEAD);
   run.push.forward(-LEAD);
   run.layer.start(-LEAD);
-  if (run.show) run.clock.when(run.scene.open, () => openCard(run));
-  else run.clock.when(run.scene.cut, () => go(run));
+  run.clock.when(run.scene.cut, () => go(run));
 };
 
 const skipFilm = run => {
   if (run.phase !== 'in') return;
   finish(run);
-  if (run.show) run.show();
-  else location.assign(run.link.href);
+  location.assign(run.link.href);
 };
 
 const leaveStreet = run => {
@@ -245,7 +217,7 @@ export function diveIntoDoor(item, link, options = {}) {
 }
 
 const forget = run => {
-  if (!run.show) door().drop(door().LEAVE);
+  door().drop(door().LEAVE);
   if (document.activeElement === run.link && !run.link.matches(':focus-visible')) run.link.blur();
 };
 
@@ -263,7 +235,7 @@ const comeHome = async run => {
   if (!run.layer || !door().fits(run.scene)) return finish(run);
   hold(run);
   await twoFrames();
-  await wind(run, run.scene.open, run.show ? CLOSE : HOME);
+  await wind(run, run.scene.open, HOME);
   finish(run);
   if (run.keyboard) run.link.focus({ preventScroll: true });
 };
@@ -292,35 +264,10 @@ export function returnFromHouse(item, link, options = {}) {
   twoFrames().then(comeOutOfDoor);
 }
 
-export function leaveCard(link, shut) {
-  if (trip?.leaving) return true;
-  const halfway = trip?.show && trip.phase === 'gone';
-  const last = trip ? halfway && trip : shown;
-  if (!last || last.link !== link || !door().fits(last.scene)) return false;
-  shown = null;
-  const run = halfway ? trip : newRun(last.item, link, { scene: last.scene });
-  Object.assign(run, { phase: 'close', leaving: true, rushed: false, show: shut });
-  if (!halfway) {
-    trip = run;
-    root.classList.add('husintro');
-    run.layer = door().mount(run.scene);
-    run.layer.start(run.scene.open);
-    place(run, run.layer);
-  }
-  listen();
-  run.layer.cover(CLOSE).then(() => {
-    shut();
-    standInside(run);
-    run.rushed = false;
-    comeOutOfDoor();
-  });
-  return true;
-}
-
 addEventListener(
   'click',
   event => {
-    if (!trip || !event.isTrusted || (trip.show && trip.phase === 'gone')) return;
+    if (!trip || !event.isTrusted) return;
     event.preventDefault();
     event.stopPropagation();
   },

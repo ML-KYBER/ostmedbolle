@@ -1,5 +1,6 @@
-import { BASE, HOUSES, check, clean, open, run } from './common.mjs';
+import { BASE, PAGES, check, clean, open, run } from './common.mjs';
 
+const HOUSES = Object.keys(PAGES);
 const SIZES = {
   'small phone': [320, 568],
   phone: [390, 844],

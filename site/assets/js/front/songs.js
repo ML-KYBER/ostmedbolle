@@ -208,6 +208,6 @@ export function setupSongs() {
   songButton.addEventListener('click', e => {
     state.keyboardUsed = !e.detail;
     if (state.inlinePanel === songPanel) showPanel(null);
-    else openPanel(songPanel, songButton);
+    else openPanel(songPanel);
   });
 }

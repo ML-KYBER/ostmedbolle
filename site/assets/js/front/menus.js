@@ -1,4 +1,3 @@
-import { leaveCard } from '../doors/dive.js';
 import { state } from './state.js';
 import { gamePanel, playButton, root, songButton, songPanel } from './dom.js';
 import { flySign } from './sign.js';
@@ -42,25 +41,16 @@ export const showPanel = panel => {
   else state.panelTimer = setTimeout(closeOthers, 580);
 };
 
-const aimPanel = (panel, button) => {
-  const rect = button ? button.getBoundingClientRect() : null;
-  const hasRect = rect && rect.width;
-  panel.style.setProperty(
-    '--fx',
-    `${hasRect ? Math.round(rect.left + rect.width / 2 - innerWidth / 2) : 0}px`,
-  );
-  panel.style.setProperty(
-    '--fy',
-    `${hasRect ? Math.round(rect.top + rect.height / 2 - innerHeight / 2) : 40}px`,
-  );
-};
-
-export const openPanel = (panel, button) => {
+export const openPanel = panel => {
   if (panel.open) return;
   panel.classList.remove('closing', 'going');
-  aimPanel(panel, button);
+  const heading = panel.querySelector('h2');
+  // Focusable for a press only: a keyboard goes to the first button, as a dialog does by itself.
+  heading.removeAttribute('tabindex');
   panel.showModal();
-  if (!state.keyboardUsed && panel.contains(document.activeElement)) document.activeElement.blur();
+  if (state.keyboardUsed) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 };
 
 export const dropFocus = () => {
@@ -77,21 +67,20 @@ export const closePanel = (panel, button, leaving) => {
   const shut = () => {
     panel.close();
     dropFocus();
+    if (state.keyboardUsed && !leaving) button?.focus({ preventScroll: true });
   };
   dropFocus();
   if (reducedMotion) {
     shut();
     return;
   }
-  if (!leaving && leaveCard(button, shut)) return;
-  aimPanel(panel, button);
   panel.classList.add(leaving ? 'going' : 'closing');
   setTimeout(
     () => {
       panel.classList.remove('closing', 'going');
       shut();
     },
-    leaving ? 470 : 570,
+    leaving ? 470 : 150,
   );
 };
 

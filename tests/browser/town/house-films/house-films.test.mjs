@@ -15,18 +15,7 @@ import {
 } from './common.mjs';
 
 // The longest film is 3.9 s. On a busy computer Firefox has needed twice that.
-const slow = label => label.startsWith('firefox');
-const cardLimit = label => (slow(label) ? 6500 : 5200);
-const pageLimit = label => (slow(label) ? 8500 : 6500);
-
-const comesUp = (page, house) =>
-  page
-    .waitForFunction(
-      name => getComputedStyle(document.querySelector(name)).opacity === '1',
-      CARDS[house],
-      { timeout: 1000 },
-    )
-    .catch(() => {});
+const pageLimit = label => (label.startsWith('firefox') ? 8500 : 6500);
 
 const landing = async () => {
   const { art } = await import('/assets/js/doors/scenes/art/indeks.js');
@@ -124,44 +113,125 @@ const visitPage = house => async label => {
   await visit.context.close();
 };
 
-const shown = (page, house) =>
+/** Watches the card from inside the page, so the times do not carry the way to the test. */
+const watch = (page, house) =>
   page.evaluate(name => {
     const card = document.querySelector(name);
-    const box = card.getBoundingClientRect();
-    return box.width > 200 && box.height > 200 && getComputedStyle(card).opacity === '1';
+    const seen = (window.__card = {});
+    const middle = box => [box.left + box.width / 2, box.top + box.height / 2];
+    const look = () => {
+      const box = card.getBoundingClientRect();
+      if (box.width) {
+        seen.first ??= middle(box);
+        if (getComputedStyle(card).opacity === '1') {
+          seen.took = Math.round(performance.now() - seen.at);
+          seen.last = middle(box);
+          return;
+        }
+      }
+      requestAnimationFrame(look);
+    };
+    const begin = () => {
+      seen.at = performance.now();
+      look();
+    };
+    addEventListener('click', begin, { capture: true, once: true });
   }, CARDS[house]);
 
-const visitCard = house => async label => {
-  const visit = await open(label.split(', ')[0]);
+const cardState = (page, house) =>
+  page.evaluate(
+    ([name, link]) => {
+      const card = document.querySelector(name);
+      const behind = getComputedStyle(card, card.tagName === 'DIALOG' ? '::backdrop' : '::before');
+      const active = document.activeElement;
+      return {
+        open: card.getBoundingClientRect().width > 200,
+        inside: card.contains(active),
+        atHouse: active === document.querySelector(link),
+        nowhere: active === document.body,
+        ring: getComputedStyle(active).outlineStyle !== 'none',
+        onButton: active.tagName === 'BUTTON',
+        blur: behind.backdropFilter || behind.webkitBackdropFilter || 'none',
+      };
+    },
+    [CARDS[house], `.uk.h-${house}`],
+  );
+
+const opened = (page, house) =>
+  page
+    .waitForFunction(() => window.__card?.last, null, { timeout: 4000 })
+    .then(() => cardState(page, house));
+
+const closed = (page, house) =>
+  page
+    .waitForFunction(
+      name => !document.querySelector(name).getBoundingClientRect().width,
+      CARDS[house],
+      { timeout: 600, polling: 'raf' },
+    )
+    .then(
+      () => true,
+      () => false,
+    );
+
+const byPointer = async (label, visit, house) => {
   const { page, touch } = visit;
-  await toHouse(page, house);
-  const clicked = Date.now();
+  await watch(page, house);
   await enter(visit, house);
-  check(`${label}: the film starts at the click`, await started(page));
-  check(`${label}: the card waits for the film`, !(await shown(page, house)));
-  const open_ = await freed(page);
-  const took = Date.now() - clicked;
+  const state = await opened(page, house);
+  const { took, first, last } = await page.evaluate(() => window.__card);
+  check(`${label}: the card is up at once`, state.open && took < 600, `${took} ms`);
   check(
-    `${label}: the card is up in time`,
-    open_ && took > 2300 && took < cardLimit(label),
-    `${took} ms`,
+    `${label}: it comes up where it lies`,
+    Math.abs(first[0] - last[0]) <= 2 && Math.abs(first[1] - last[1]) <= 20,
+    { first, last },
   );
-  await comesUp(page, house);
-  check(`${label}: the card can be seen`, await shown(page, house));
+  check(`${label}: nothing behind it is blurred`, state.blur === 'none', state.blur);
+  check(`${label}: focus is in the card`, state.inside, state);
+  check(`${label}: a press leaves no ring`, !state.ring, state);
   const shut = page.locator(`${CARDS[house]} .shut`).first();
-  const left = Date.now();
   await (touch ? shut.tap() : shut.click());
-  await page.waitForTimeout(120);
-  check(`${label}: the film also plays on the way out`, await started(page));
-  const town = await freed(page);
-  const spent = Date.now() - left;
-  check(
-    `${label}: the town is free in time`,
-    town && spent > 1300 && spent < cardLimit(label),
-    `${spent} ms`,
+  check(`${label}: it closes at once`, await closed(page, house));
+  const after = await cardState(page, house);
+  check(`${label}: no focus is left behind after a press`, after.nowhere || after.atHouse, after);
+};
+
+const byKeys = async (label, visit, house, from) => {
+  const { page } = visit;
+  await page.evaluate(
+    ([name, focus]) =>
+      focus
+        ? document.querySelector(name).focus({ preventScroll: true })
+        : document.activeElement.blur(),
+    [`.uk.h-${house}`, from === 'the house'],
   );
-  check(`${label}: the card is closed`, !(await shown(page, house)));
-  check(`${label}: you stand at the house again`, await lit(page, house));
+  await watch(page, house);
+  await page.keyboard.press('Enter');
+  const state = await opened(page, house);
+  check(`${label}, Enter from ${from}: focus is in the card`, state.open && state.inside, state);
+  check(
+    `${label}, Enter from ${from}: a card with buttons focuses one`,
+    house === 'kiosk' || state.onButton,
+    state,
+  );
+  await page.keyboard.press('Escape');
+  check(`${label}, Enter from ${from}: Esc closes at once`, await closed(page, house));
+  await page.waitForTimeout(100);
+  const after = await cardState(page, house);
+  check(`${label}, Enter from ${from}: the house gets focus`, after.atHouse, after);
+};
+
+const visitCard = (house, calm) => async label => {
+  const extra = calm ? { reducedMotion: 'reduce' } : {};
+  const visit = await open(label.split(', ')[0], extra);
+  const { page } = visit;
+  await toHouse(page, house);
+  await byPointer(label, visit, house);
+  await page.waitForTimeout(600);
+  check(`${label}: you stand at the house`, await lit(page, house));
+  for (const from of ['the house', 'the street']) await byKeys(label, visit, house, from);
+  const film = await page.evaluate(() => window.__film.seen);
+  check(`${label}: no film`, film === 0, film);
   const odd = await rest(page);
   check(`${label}: nothing is left stuck in the town`, odd.length === 0, odd);
   await clean(label, visit);
@@ -172,5 +242,6 @@ run(
   Object.keys(PROFILES).flatMap(name => [
     ...Object.keys(PAGES).map(house => [`${name}, ${house}`, visitPage(house)]),
     ...Object.keys(CARDS).map(house => [`${name}, ${house}`, visitCard(house)]),
+    ...Object.keys(CARDS).map(house => [`${name}, ${house}, calm`, visitCard(house, true)]),
   ]),
 );

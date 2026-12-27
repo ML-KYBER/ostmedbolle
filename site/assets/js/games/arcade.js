@@ -78,7 +78,7 @@ function openArcade(id, byKeyboard = false) {
     button.querySelector('span').textContent = best ? `Rekord ${best}` : '';
   }
   refreshBets();
-  openPanel(gamePanel, playButton);
+  openPanel(gamePanel);
   const row = gameButtons.find(button => button.dataset.spil === id);
   if (row) giveFocus(row, byKeyboard);
 }

@@ -16,7 +16,6 @@ const PAGES = {
   bag: '/bag/',
 };
 const CARDS = { tek: '#sange', kasino: '#spil', kiosk: '#kiosk' };
-const HOUSES = [...Object.keys(PAGES), ...Object.keys(CARDS)];
 const phone = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 const PROFILES = {
   'chromium computer': { engine: 'chromium', viewport: { width: 1440, height: 900 } },
@@ -172,7 +171,6 @@ export {
   BASE,
   CARDS,
   GPU,
-  HOUSES,
   PAGES,
   PROFILES,
   check,

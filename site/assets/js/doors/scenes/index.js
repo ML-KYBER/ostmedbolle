@@ -1,16 +1,4 @@
-const HOUSES = [
-  'boers',
-  'tek',
-  'kasino',
-  'kiosk',
-  'galaksen',
-  'taarnet',
-  'horoskop',
-  'indeks',
-  'regnskab',
-  'bydel',
-  'bag',
-];
+const HOUSES = ['boers', 'galaksen', 'taarnet', 'horoskop', 'indeks', 'regnskab', 'bydel', 'bag'];
 const loaded = new Map();
 
 export const sceneOf = link => HOUSES.find(house => link.classList.contains(`h-${house}`)) || '';
