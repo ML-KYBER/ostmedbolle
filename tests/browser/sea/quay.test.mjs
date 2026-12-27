@@ -46,6 +46,7 @@ const visits = [
   ['Enter after an arrow', { size: COMPUTER }, walk.enterAfterArrow],
   ['Enter after the wheel', { size: COMPUTER }, left.enterAfterWheel],
   ['Enter after a finger', {}, left.enterAfterFinger],
+  ['busy tap', {}, left.busyTap],
   ['steady phone', {}, walk.steady],
   ['steady computer', { size: COMPUTER }, walk.steady],
   ['leaving', {}, walk.leaves],

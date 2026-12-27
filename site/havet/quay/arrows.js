@@ -19,13 +19,13 @@ const follow = (button, direction, { nav, quiet, blocked, walking }) => {
   const up = event => {
     if (event.pointerId !== pointer) return;
     pointer = null;
-    if (event.type === 'pointerup' && performance.now() - downAt < TAP) walking.step(direction);
+    if (event.type === 'pointerup' && event.timeStamp - downAt < TAP) walking.step(direction);
     else walking.release();
   };
   button.addEventListener('pointerdown', event => {
     if (quiet() || event.button !== 0 || blocked()) return;
     pointer = event.pointerId;
-    downAt = performance.now();
+    downAt = event.timeStamp;
     button.setPointerCapture(pointer);
     walking.hold(direction);
   });

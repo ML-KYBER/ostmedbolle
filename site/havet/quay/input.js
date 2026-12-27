@@ -21,7 +21,7 @@ export const followKeys = (nav, { walking, quiet, blocked, onUse, onKey }) => {
   const letKey = tap => {
     const direction = held;
     held = 0;
-    if (tap && performance.now() - pressedAt < TAP) walking.step(direction);
+    if (tap) walking.step(direction);
     else walking.release();
   };
   const pressDirection = (event, direction) => {
@@ -32,7 +32,7 @@ export const followKeys = (nav, { walking, quiet, blocked, onUse, onKey }) => {
       return;
     }
     held = direction;
-    pressedAt = performance.now();
+    pressedAt = event.timeStamp;
     walking.hold(direction);
   };
   const goTo = spot => {
@@ -68,7 +68,8 @@ export const followKeys = (nav, { walking, quiet, blocked, onUse, onKey }) => {
     } else if (!event.repeat) onKey(key);
   });
   addEventListener('keyup', event => {
-    if (held && DIRECTIONS[event.key.toLowerCase()] === held) letKey(true);
+    if (held && DIRECTIONS[event.key.toLowerCase()] === held)
+      letKey(event.timeStamp - pressedAt < TAP);
   });
   addEventListener('blur', () => held && letKey(false));
 };
