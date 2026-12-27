@@ -102,11 +102,65 @@ const takeItBack = async (page, check) => {
   );
 };
 
+const OLD_RATING = { k: { bolle: 5, ost: 4, smor: 3 }, pris: null, bmo: 4.2, kit: null };
+
+/** Somebody who rated these places on an earlier visit: one is open, one has closed since. */
+const comeBack = async (browser, device, check, name) => {
+  const visitor = await openMap(browser, address, {
+    device,
+    hash: '#juno',
+    store: { 'bmo-bedom': JSON.stringify({ juno: OLD_RATING, 'il-buco': OLD_RATING }) },
+  });
+  const { page } = visitor;
+  const sent = [];
+  page.on('request', request => {
+    if (request.method() === 'POST' && request.url().endsWith('/api/bedom.php'))
+      sent.push(request.postDataJSON());
+  });
+  const kept = () => page.evaluate(() => Object.keys(JSON.parse(localStorage['bmo-bedom'])));
+  const deleteButton = page.locator('#sted .ryd:visible');
+  const press = async label => {
+    check(`the button says ${label}`, (await deleteButton.textContent()) === label);
+    await deleteButton.click();
+  };
+  const twice = async () => {
+    await press('Slet min bedømmelse');
+    await press('Tryk igen for at slette');
+    await deleteButton.waitFor({ state: 'detached', timeout: 8000 });
+  };
+
+  await page.waitForSelector('#sted.ind', { timeout: 20_000 });
+  await page.waitForTimeout(900);
+  await openForm(page);
+  await deleteButton.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(SHOTS, `again-${name}.png`) });
+  await twice();
+  check('an old rating is deleted from its form', (await kept()).join() === 'il-buco');
+
+  await page.goto(`${address}/kort/#il-buco`);
+  await page.reload();
+  await page.waitForSelector('#sted.ind', { timeout: 20_000 });
+  await page.waitForTimeout(900);
+  const more = page.locator('#sted .detaljer:visible');
+  if (await more.count()) await more.first().click();
+  await page.waitForTimeout(700);
+  await deleteButton.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(SHOTS, `closed-${name}.png`) });
+  await twice();
+  check('and one of a closed place from its card', !(await kept()).length, await kept());
+  const asked = sent.filter(body => body.action === 'slet').map(body => body.sted);
+  check('the server is asked for both', asked.join() === 'juno,il-buco', asked);
+  const faults = await faultsOf(visitor);
+  check('no errors on the way', !faults.length, faults);
+  await visitor.context.close();
+};
+
 const otherPages = async (page, check) => {
   await page.goto(`${address}/kort/#il-buco`);
   await page.waitForSelector('#sted.ind', { timeout: 20_000 });
   await page.waitForTimeout(500);
   check('closed place has no Bedøm', (await page.$$('#sted .bedom-knap')).length === 0);
+  check('and nothing to delete', (await page.$$('#sted .ryd')).length === 0);
   await page.goto(`${address}/#privatliv`);
   await page.waitForTimeout(2500);
   check(
@@ -134,6 +188,7 @@ for (const [label, engine, device] of [
   await otherPages(page, check);
   const faults = await faultsOf(visitor);
   check('no console errors', !faults.length, faults);
+  await comeBack(browser, device, part(`${label} again`), name);
   await browser.close();
 }
 finish();

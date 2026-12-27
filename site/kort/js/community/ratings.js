@@ -100,6 +100,33 @@ const gradeFieldset = (category, label, previous) => {
   return fieldset;
 };
 
+const deleteButton = (place, status) => {
+  const button = createButton('ryd', 'Slet min bedømmelse');
+  button.addEventListener('click', async () => {
+    if (!button.dataset.sikker) {
+      button.dataset.sikker = '1';
+      button.textContent = 'Tryk igen for at slette';
+      return;
+    }
+    button.disabled = true;
+    try {
+      const deleted = await postJson(
+        { action: 'slet', enhed: browserId(), sted: place.slug },
+        RATING_API,
+      );
+      const ratings = myRatings();
+      delete ratings[place.slug];
+      storage.write('bmo-bedom', ratings);
+      rememberCommunityScore(place.slug, deleted.folk);
+      if (activePlace() === place) showPlace(place, false);
+    } catch (error) {
+      status.textContent = ERROR_MESSAGES[error.code] || FALLBACK_ERROR;
+      button.disabled = false;
+    }
+  });
+  return button;
+};
+
 const openRatingForm = (place, fromKeyboard) => {
   const previous = myRatings()[place.slug];
   state.view = 'bedom';
@@ -132,7 +159,9 @@ const openRatingForm = (place, fromKeyboard) => {
   status.setAttribute('aria-live', 'polite');
   const bar = make('div', 'send-bar');
   bar.append(status, submitButton);
-  form.append(priceLabel, createPrivacyNote(PRIVACY_TEXT), bar);
+  form.append(priceLabel, createPrivacyNote(PRIVACY_TEXT));
+  if (previous) form.append(deleteButton(place, status));
+  form.append(bar);
 
   const readGrades = () => {
     const grades = {};
@@ -230,32 +259,9 @@ const showThanks = (place, result) => {
   editButton.addEventListener('click', e => openRatingForm(place, e.detail === 0));
   const backButton = createButton('ig alt', 'Tilbage til stedet');
   backButton.addEventListener('click', () => showPlace(place, false));
-  const deleteButton = createButton('ryd', 'Slet min bedømmelse');
   const status = make('p', 'status');
   status.setAttribute('aria-live', 'polite');
-  deleteButton.addEventListener('click', async () => {
-    if (!deleteButton.dataset.sikker) {
-      deleteButton.dataset.sikker = '1';
-      deleteButton.textContent = 'Tryk igen for at slette';
-      return;
-    }
-    deleteButton.disabled = true;
-    try {
-      const deleted = await postJson(
-        { action: 'slet', enhed: browserId(), sted: place.slug },
-        RATING_API,
-      );
-      const ratings = myRatings();
-      delete ratings[place.slug];
-      storage.write('bmo-bedom', ratings);
-      rememberCommunityScore(place.slug, deleted.folk);
-      showPlace(place, false);
-    } catch (error) {
-      status.textContent = ERROR_MESSAGES[error.code] || FALLBACK_ERROR;
-      deleteButton.disabled = false;
-    }
-  });
-  buttons.append(editButton, backButton, deleteButton);
+  buttons.append(editButton, backButton, deleteButton(place, status));
   replaceSheetContent(() =>
     sheetContent.replaceChildren(
       backToPlaceButton(place),
@@ -273,4 +279,12 @@ export const ratingButton = place => {
   const button = createButton('ig bedom-knap', 'Bedøm');
   button.addEventListener('click', e => openRatingForm(place, e.detail === 0));
   return button;
+};
+
+/** A closed place takes no new grades, and the visitor's own can still be deleted. */
+export const ownRatingControls = place => {
+  if (!myRatings()[place.slug]) return [];
+  const status = make('p', 'status');
+  status.setAttribute('aria-live', 'polite');
+  return [deleteButton(place, status), status];
 };

@@ -29,7 +29,12 @@ import {
   updateAddress,
   updateToolbarButtons,
 } from '../core/panel.js';
-import { RATING_CATEGORIES, ratingButton, showCommunityScore } from '../community/ratings.js';
+import {
+  RATING_CATEGORIES,
+  ownRatingControls,
+  ratingButton,
+  showCommunityScore,
+} from '../community/ratings.js';
 import { resetVote } from '../community/vote-data.js';
 import { quiz } from '../quiz/quiz-data.js';
 import { actions, state } from '../core/state.js';
@@ -287,7 +292,7 @@ const buildSections = (place, index, previousView) => {
   const route = directionsUrl(place.lat, place.lon);
   const community = make('div', 'folk');
   community.append(make('p', 'folk-linje'));
-  if (!place.lukket) community.append(ratingButton(place));
+  community.append(...(place.lukket ? ownRatingControls(place) : [ratingButton(place)]));
   sections[1].append(community, placeLinks(place, index, route));
   sections.unshift(compactCard(place, index, route, check));
   const back = backButton(previousView, index);
