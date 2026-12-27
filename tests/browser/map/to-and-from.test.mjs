@@ -14,8 +14,9 @@ const CARDS = [
   ['kort/#smagsprofil', '#sted .smag'],
 ];
 
-// Safari's words for map tiles that were still on their way when the visitor left the map.
-const CUT_OFF = /\.pmtiles\S* due to access control checks/;
+// Safari's words for map tiles, and the pictures the map makes of them, that were still on their
+// way when the visitor left the map.
+const CUT_OFF = /(\.pmtiles\S*|\/[0-9a-f-]{36}) due to access control checks/;
 
 const MODES = [
   { name: 'light' },
