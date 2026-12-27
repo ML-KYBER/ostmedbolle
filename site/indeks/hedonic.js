@@ -12,7 +12,9 @@ import {
   yearOf,
 } from './stats.js';
 
-export const periodsOf = (visits, minimum = 10) => {
+const SMALL_PERIOD = 10;
+
+export const periodsOf = (visits, minimum = SMALL_PERIOD) => {
   const counts = new Map();
   for (const v of visits) counts.set(yearOf(v.dato), (counts.get(yearOf(v.dato)) ?? 0) + 1);
   const periods = [];
@@ -145,13 +147,19 @@ export function* timeDummyIndexSteps(visits, options = {}) {
   const design = hedonicDesign(visits, { ...options, periods, trend: false });
   const model = yield* fitModelSteps(design, options);
   if (!model) return null;
+  // One lone early visit moves every figure, and resampling around it looks surer than it is.
+  const thinBase = periods[0].n < SMALL_PERIOD;
+  const effectOf = column => {
+    const effect = model.effect(column);
+    return thinBase ? { ...effect, hc3: null, bootstrap: null, p: null } : effect;
+  };
   return {
     periods: periods.map((period, t) => ({
       years: period.years,
       n: design.rows.filter(v => period.years.includes(yearOf(v.dato))).length,
       ...(t === 0
         ? { ratio: 1, hc3: null, bootstrap: null, p: null }
-        : model.effect(design.columns.findIndex(c => c.years === period.years))),
+        : effectOf(design.columns.findIndex(c => c.years === period.years))),
     })),
     ...modelSummary(design, model),
   };

@@ -26,13 +26,17 @@ const writeHeadline = (facts, models) => {
   const latest = latestOf(facts, models.index);
   const change = percentChange(latest.ratio);
   const interval = latest.bootstrap ?? latest.hc3;
+  if (!interval) {
+    headline.textContent = `Der er for få besøg i ${facts.base.years[0]} til at sige, om bollen er steget eller faldet\u00a0siden.`;
+    return;
+  }
+  const { lower, upper } = interval;
   const side = sideOf(interval);
   const until = facts.latest.years.at(-1);
   const pending = make(
     'span',
     null,
-    interval &&
-      ` Med 95\u00a0% sikkerhed mellem ${whole(percentChange(interval.lower))} og ${whole(percentChange(interval.upper))}\u00a0%.`,
+    ` Med 95\u00a0% sikkerhed mellem ${whole(percentChange(lower))} og ${whole(percentChange(upper))}\u00a0%.`,
   );
   markPending(pending, !latest.bootstrap);
   if (side)
@@ -72,8 +76,9 @@ const writeComparison = (facts, models) => {
 
 const writeSensitivity = (facts, models) => {
   const latest = models.upTo && latestOf(facts, models.upTo);
+  const sure = latest && (latest.bootstrap ?? latest.hc3);
   for (const node of sensitivity)
-    node.textContent = latest
+    node.textContent = sure
       ? `Uden de dyreste boller (over ${SENSITIVITY_LIMIT}\u00a0kr.) bliver indekset ${whole(100 * latest.ratio)}.`
       : '';
 };

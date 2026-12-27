@@ -54,6 +54,27 @@ const oneOldVisit = async browser => {
   try {
     await settled(page);
     await shown(page, 'one visit in 2021');
+    const said = await page.evaluate(() =>
+      ['tid-tal', 'foelsom', 'metode-foelsom', 'metode-hc3'].map(
+        id => document.getElementById(id).textContent,
+      ),
+    );
+    check(
+      'one visit in 2021: the headline says there are too few to tell',
+      said[0].startsWith('Der er for få besøg i 2021 til at sige'),
+      said[0],
+    );
+    check(
+      'one visit in 2021: nothing else measures from it',
+      said.slice(1).every(text => text === ''),
+      said.slice(1),
+    );
+    const ranges = (await rows(page)).slice(1, -1).flatMap(row => row.slice(7, -1));
+    check(
+      'one visit in 2021: the table gives no margin around a figure measured from it',
+      !ranges.some(text => /^\d+ til \d+$/.test(text)),
+      ranges.join(' | '),
+    );
     const base = (await rows(page))[0];
     check('one visit in 2021: its year is the basis', base.includes('basis'), base.join(' | '));
     const others = (await rows(page)).slice(1, -1).flat();
