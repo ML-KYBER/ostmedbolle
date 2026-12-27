@@ -6,6 +6,11 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 
 - The code is in one repository with its documentation: smaller modules, rules apart from pictures everywhere, linters, and one way to test. The site looks and behaves as before.
 - Most pages stand sooner on a slow phone line: one stylesheet each, and the scripts a page starts with are named in its head.
+- The quay at Bollehavet is walked like the street, on a phone too: a finger, two round arrows, the keys or the wheel, and two fingers zoom. Walking on past the signpost leads back to Bollebyen.
+- Kaptajn Krumme starts talking by himself only at the first meeting. After that he waits for you, with a bubble over his head when he has news.
+- His story is three short pages whose buttons say what they do, and on a phone you stay in the picture while he talks.
+- Everyone who talks in Bollehavet has a softer voice.
+- On the quay nothing walks or sails behind an open card, and M opens the chart there as it does at sea.
 - A rating on Bollekortet can be deleted straight from its form, and also when the place has closed. Keyboard focus then goes to the name of the place.
 - A high score name is no longer lost when the first save fails or its answer never arrives, and a slow answer from one game no longer lands on the card of the next.
 - The castle gate opens the map on a slow line too. In Chrome the dive could stop before the map's page had begun, and the map stayed away.
