@@ -1,6 +1,7 @@
 import { makeSvg } from '../../assets/js/core/elements.js';
 import { el } from '../cards/dom.js';
 import { PAGE, QUAY } from '../game/lines.js';
+import { leaveStop } from './input.js';
 import { BOUNDS } from './set.js';
 
 const TAP = 200;
@@ -12,7 +13,7 @@ const arrow = (side, path) =>
     makeSvg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, makeSvg('path', { d: path })),
   );
 
-const follow = (button, direction, { quiet, blocked, walking }) => {
+const follow = (button, direction, { nav, quiet, blocked, walking }) => {
   let pointer = null;
   let downAt = 0;
   const up = event => {
@@ -30,6 +31,11 @@ const follow = (button, direction, { quiet, blocked, walking }) => {
   });
   for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture'])
     button.addEventListener(kind, up);
+  // A click leaves no focus behind, on the arrow or on a stop, so Enter goes in where he stands.
+  button.addEventListener('mousedown', event => {
+    event.preventDefault();
+    leaveStop(nav);
+  });
   button.addEventListener('contextmenu', event => event.preventDefault());
   button.addEventListener('click', event => {
     if ((quiet() || event.detail === 0) && !blocked()) walking.step(direction);

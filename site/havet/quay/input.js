@@ -10,14 +10,14 @@ const PRESSES = ['enter', ' '];
 const inside = (event, selector) =>
   event.target instanceof Element && event.target.closest(selector);
 
+export const leaveStop = nav => {
+  const focused = document.activeElement;
+  if (nav.contains(focused)) focused.blur();
+};
+
 export const followKeys = (nav, { walking, quiet, blocked, onUse, onKey }) => {
   let held = 0;
   let pressedAt = 0;
-
-  const leaveStop = () => {
-    const focused = document.activeElement;
-    if (nav.contains(focused)) focused.blur();
-  };
   const letKey = tap => {
     const direction = held;
     held = 0;
@@ -25,7 +25,7 @@ export const followKeys = (nav, { walking, quiet, blocked, onUse, onKey }) => {
     else walking.release();
   };
   const pressDirection = (event, direction) => {
-    leaveStop();
+    leaveStop(nav);
     if (event.repeat) return;
     if (quiet()) {
       walking.step(direction);
@@ -36,7 +36,7 @@ export const followKeys = (nav, { walking, quiet, blocked, onUse, onKey }) => {
     walking.hold(direction);
   };
   const goTo = spot => {
-    leaveStop();
+    leaveStop(nav);
     walking.go(spot);
   };
   const actions = {

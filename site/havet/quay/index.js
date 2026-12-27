@@ -61,7 +61,7 @@ const wireHands = quay => {
   const { root, view, walking, errands, blocked, quiet } = quay;
   const { hero } = walking;
   const hands = { walking, blocked, quiet };
-  quay.arrows = createArrows(root, hands);
+  quay.arrows = createArrows(root, { ...hands, nav: quay.stops.nav });
   const forgetFinger = followFinger(root, view, {
     ...hands,
     onTap(event) {

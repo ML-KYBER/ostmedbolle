@@ -149,6 +149,24 @@ export const keys = async (page, name) => {
   );
 };
 
+/** Enter belongs to the stop where he stands, not to the arrow or to the stop he left. */
+export const enterAfterArrow = async (page, name) => {
+  await landed(page);
+  await page.keyboard.press('Tab');
+  await page.locator('.stop-kaptajn').focus();
+  await restsAt(page, STOPS.captain);
+  for (const stop of [STOPS.boathouse, STOPS.board]) {
+    await page.locator('.gade-pil.venstre').click();
+    await restsAt(page, stop);
+  }
+  const focused = await page.evaluate(() => document.activeElement.className);
+  check(`${name}: a click on the arrow leaves no focus behind`, !focused, focused);
+  await page.keyboard.press('Enter');
+  const opened = await comesTrue(page.waitForSelector('dialog[open] h2'));
+  check(`${name}: Enter opens the board he stands at`, opened);
+  check(`${name}: and he stays there`, await restsAt(page, STOPS.board), (await place(page)).x);
+};
+
 export const calm = async (page, name) => {
   await landed(page);
   await drag(page, 100);
