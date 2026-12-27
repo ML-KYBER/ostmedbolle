@@ -235,6 +235,8 @@
   }
   #sange:modal .track b {
     font-size: 1.9rem;
+    white-space: normal;
+    text-wrap: balance;
   }
   #sange:modal .track span {
     font-size: 0.95rem;

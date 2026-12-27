@@ -1,6 +1,7 @@
 import path from 'node:path';
+import { bank } from '../../support/games/cheese-page.mjs';
 import { filmOver } from '../../support/town/house-film.mjs';
-import { walkTo } from '../../support/town/walk.mjs';
+import { walkTo, walkToDoor } from '../../support/town/walk.mjs';
 import { chromium, webkit, devices } from '../../support/browsers.mjs';
 import { RESULTS } from '../../support/paths.mjs';
 import { siteAddress } from '../../support/server.mjs';
@@ -11,10 +12,11 @@ const BASE = await siteAddress();
 
 const { check, finish } = createSuite();
 
-const open = async (browser, options, dark = false) => {
+const open = async (browser, options, dark = false, store = {}) => {
   const { context, page, troubles } = await openVisitor(browser, BASE, {
     device: { ...options, serviceWorkers: 'block' },
     dark,
+    store,
   });
   const sent = [];
   page.on('request', request => request.url().includes('api/stat.php') && sent.push(request.url()));
@@ -48,25 +50,123 @@ const openPanel = async (page, id) => {
   await page.waitForTimeout(1600);
 };
 
-const lastLines = (page, id) =>
-  page.evaluate(id => {
-    const out = [];
-    for (const small of document.querySelectorAll(`#${id} .gm small`)) {
-      const words = [];
-      const walker = document.createTreeWalker(small, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        for (const match of node.data.matchAll(/\S+/g)) {
-          const range = document.createRange();
-          range.setStart(node, match.index);
-          range.setEnd(node, match.index + match[0].length);
-          words.push(Math.round(range.getBoundingClientRect().top));
+const lastLines = (page, id, texts = '.gm small') =>
+  page.evaluate(
+    ([id, texts]) => {
+      const out = [];
+      for (const text of document.querySelectorAll(`#${id} :is(${texts})`)) {
+        const words = [];
+        const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          for (const match of node.data.matchAll(/\S+/g)) {
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            words.push(Math.round(range.getBoundingClientRect().top));
+          }
         }
+        const last = Math.max(...words);
+        out.push([words.length, words.filter(top => Math.abs(top - last) < 9).length]);
       }
-      const last = Math.max(...words);
-      out.push([words.length, words.filter(top => Math.abs(top - last) < 9).length]);
+      return out;
+    },
+    [id, texts],
+  );
+
+const RECORDS = {
+  'bmo-fang-rekord': '9999',
+  'bmo-slange-rekord': '999',
+  'bmo-ost-rekord': '99',
+  'bmo-vende-rekord': '999',
+  'bmo-brud-rekord': '9999',
+};
+
+const rowLayout = (page, id) =>
+  page.evaluate(id => {
+    const dialog = document.getElementById(id);
+    const meets = (a, b) =>
+      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const rows = [...dialog.querySelectorAll('ol > li')];
+    const under = [];
+    const cut = [];
+    for (const row of rows) {
+      const button = row.querySelector(':scope > .sats:not([hidden])')?.getBoundingClientRect();
+      for (const text of row.querySelectorAll(':is(.gm, .track) > :is(b, small, span)')) {
+        if (!text.textContent) continue;
+        const box = text.getBoundingClientRect();
+        const name = `${text.tagName} ${text.textContent}`;
+        if (button && meets(box, button)) under.push(name);
+        if (text.scrollWidth > text.clientWidth) cut.push(name);
+      }
     }
-    return out;
+    const card = dialog.querySelector('.card').getBoundingClientRect();
+    const shut = dialog.querySelector('.shut');
+    const spot = shut.getBoundingClientRect();
+    return {
+      under,
+      cut,
+      sats: dialog.querySelectorAll('.sats:not([hidden])').length,
+      pairs: [0, 2].map(n => [rows[n].offsetHeight, rows[n + 1].offsetHeight]),
+      columns: rows[1].offsetLeft > rows[0].offsetLeft,
+      inside:
+        card.left >= 0 && card.top >= 0 && card.right <= innerWidth && card.bottom <= innerHeight,
+      reached: shut.contains(
+        document.elementFromPoint(spot.x + spot.width / 2, spot.y + spot.height / 2),
+      ),
+    };
   }, id);
+
+/** Every word of both cards can be read on a computer, with the Sats buttons and records shown. */
+const rowText = async (browser, label, width, height) => {
+  const store = { ...bank(12), ...RECORDS };
+  const { context, page, errors } = await open(
+    browser,
+    { viewport: { width, height } },
+    false,
+    store,
+  );
+  await page.goto(`${BASE}/`);
+  await page.waitForSelector('.gade.spil .by-chip', { timeout: 20000 });
+  for (const [id, door] of [
+    ['spil', '.h-kasino'],
+    ['sange', '.h-tek'],
+  ]) {
+    const name = `${label} ${width}x${height} ${id}`;
+    await walkToDoor(page, door, true);
+    await page.waitForTimeout(600);
+    await page.locator(door).click();
+    await page.waitForFunction(
+      id => getComputedStyle(document.getElementById(id)).opacity === '1',
+      id,
+    );
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(400);
+    const lay = await rowLayout(page, id);
+    if (id === 'spil') check(`${name}: the Sats buttons are there`, lay.sats === 5, lay.sats);
+    check(`${name}: no text under a button`, lay.under.length === 0, lay.under);
+    check(`${name}: no text cut off`, lay.cut.length === 0, lay.cut);
+    const lines = await lastLines(page, id, '.gm small, .gm b, .track b');
+    check(
+      `${name}: no word alone on a line`,
+      lines.every(([count, tail]) => count < 2 || tail >= 2),
+      lines,
+    );
+    if (width >= 1024) {
+      check(`${name}: two columns`, lay.columns);
+      check(
+        `${name}: the two rows of a pair are equally high`,
+        lay.pairs.every(([a, b]) => a === b),
+        lay.pairs,
+      );
+    }
+    check(`${name}: the card lies inside the window`, lay.inside);
+    check(`${name}: the close button can be reached`, lay.reached);
+    await page.locator(`#${id} .shut`).click();
+    await page.waitForTimeout(400);
+  }
+  check(`${label} ${width}x${height}: row text no page errors`, errors.length === 0, errors);
+  await context.close();
+};
 
 const desktop = async (browser, label, width, height, dark) => {
   const { context, page, errors } = await open(browser, { viewport: { width, height } }, dark);
@@ -395,7 +495,15 @@ const legend = async (browser, label, device) => {
   await context.close();
 };
 
+const COMPUTERS = [
+  [900, 700],
+  [1024, 768],
+  [1313, 616],
+  [1440, 900],
+  [1920, 1080],
+];
 const chrome = await chromium.launch();
+for (const [width, height] of COMPUTERS) await rowText(chrome, 'chromium', width, height);
 for (const [width, height] of [
   [1280, 720],
   [1517, 784],
@@ -414,6 +522,7 @@ for (const [width, height] of [
 await consentCard(chrome, 'chromium 1517', { viewport: { width: 1517, height: 784 } });
 await chrome.close();
 const safari = await webkit.launch();
+for (const [width, height] of COMPUTERS) await rowText(safari, 'webkit', width, height);
 for (const device of ['iPhone 13', 'iPhone SE']) {
   await phone(safari, device, device);
   await consentCard(safari, device, devices[device]);
