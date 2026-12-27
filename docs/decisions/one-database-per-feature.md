@@ -6,7 +6,7 @@
 
 **How.** `open_database()` in `site/api/lib/database.php` creates a file's tables at the first request, under a lock and with a version number, so a new server needs no installation and a new version upgrades itself. Two are different: consent makes its two tables when it writes, and Studio makes the database for the statistics, because it has the key they are sealed with.
 
-The high scores are read as a whole and written as a whole, a list per game, so there is nothing for a database to look up. `score-list.php` changes the file under a lock.
+The high scores are read as a whole and written as a whole, a list per game, so there is nothing for a database to look up. `score-list.php` changes the file under a lock. A save holds the write lock of the names while it changes `scores.json`, so a save that fails takes no name. Whatever needs both locks takes the names first.
 
 **What it costs.**
 

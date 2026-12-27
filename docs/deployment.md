@@ -8,6 +8,8 @@ npm run release -- site --go     # sends it
 npm run release -- studio --go   # the same for BMO Studio
 ```
 
+Before a release, run `node tools/map/build_fallback.mjs`, so the list of places that travels with the site equals the live publication. The release tool does not run it.
+
 `tools/release/release.mjs` goes through the same steps every time:
 
 1. **Copy.** It works on a copy in a temporary folder, so nothing half done can be sent.
