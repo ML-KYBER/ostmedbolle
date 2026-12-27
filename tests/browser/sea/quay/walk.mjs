@@ -305,3 +305,36 @@ export const twoFingers = async (page, name) => {
   await touch('touchEnd');
   check(`${name}: the held arrow walks on`, after.x < before.x - 150, `${before.x} -> ${after.x}`);
 };
+
+const STREET = { slowest: 602, fastest: 891 };
+
+/** The street walks 602 to 890 pixels a second on these screens. */
+export const pace = async (page, name) => {
+  await landed(page);
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+    [1440, 900],
+    [1313, 616],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(300);
+    await page.keyboard.press('End');
+    await restsAt(page, STOPS.boat);
+    await page.keyboard.down('ArrowLeft');
+    await page.waitForTimeout(380);
+    const speed = await page.evaluate(async () => {
+      const hero = document.querySelector('.kaj-helt');
+      const across = () => new DOMMatrix(hero.style.transform).e;
+      const next = () => new Promise(requestAnimationFrame);
+      const [from, since] = [await next(), across()];
+      let now = from;
+      while (now - from < 250) now = await next();
+      return ((since - across()) / (now - from)) * 1000;
+    });
+    await page.keyboard.up('ArrowLeft');
+    const fits = speed > STREET.slowest * 0.97 && speed < STREET.fastest * 1.03;
+    check(`${name}: ${width}x${height} is as fast as the street`, fits, Math.round(speed));
+  }
+};

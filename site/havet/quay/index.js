@@ -165,9 +165,14 @@ export const createQuay = options => {
     view.draw();
   };
 
+  const resize = () => {
+    view.measure();
+    walking.keepPace(view.scale);
+  };
+
   const measure = () => {
     if (!state.active) return;
-    view.measure();
+    resize();
     call.measure();
     if (state.casting) camera.cut();
     actors.paint(hero);
@@ -185,7 +190,7 @@ export const createQuay = options => {
     walking.put(at);
     hero.facing = facing;
     refresh();
-    view.measure();
+    resize();
     camera.jump(at);
     if (!quiet()) {
       const then = () => play('splash', { size: 0.1 });

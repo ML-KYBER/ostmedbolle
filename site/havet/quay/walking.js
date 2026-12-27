@@ -2,7 +2,8 @@ import { BOUNDS } from './set.js';
 import { STOPS } from './stops.js';
 import { createStride } from './stride.js';
 
-const SPEED = 900;
+const SPEED = 890;
+const SLOWEST = 610;
 const JUMP = 620;
 const GRAVITY = 1900;
 const STEP = 0.23;
@@ -10,7 +11,8 @@ const STEP = 0.23;
 export const createWalking = ({ sound, onArrive, onExit }) => {
   const stops = STOPS.map(stop => stop.at);
   const { exit, sign, walkTo } = BOUNDS;
-  const stride = createStride({ exit, sign, end: walkTo, stops, speed: SPEED });
+  const way = { exit, sign, end: walkTo, stops, speed: SPEED };
+  const stride = createStride(way);
   const hero = { x: walkTo, up: 0, rise: 0, facing: 1, moving: false };
   let waiting = null;
   let stepIn = 0;
@@ -70,6 +72,11 @@ export const createWalking = ({ sound, onArrive, onExit }) => {
     halt: pushed(stride.halt),
     leave: pushed(stride.leave),
     atSign: () => stride.atSign(),
+
+    /** On a low screen the quay is small, and he walks as many pixels a second as in the street. */
+    keepPace(scale) {
+      way.speed = Math.max(SPEED, SLOWEST / scale);
+    },
 
     go(x, then = null) {
       stride.go(x);
