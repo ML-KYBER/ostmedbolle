@@ -25,13 +25,6 @@ const pitchOf = who => {
   return 130 + (sum % 9) * 14;
 };
 
-const VOWELS = [
-  [620, 1050],
-  [420, 850],
-  [340, 1500],
-  [500, 1200],
-];
-
 export const animals = {
   gull: (kit, out) => {
     const pitch = vary(880, 0.08);
@@ -100,22 +93,28 @@ export const animals = {
     const count = Math.random() < 0.5 ? 3 : 4;
     let at = 0;
     for (let i = 0; i < count; i++) {
-      const length = randomBetween(0.1, 0.17);
-      const pitch = base * randomBetween(0.88, 1.18) * (i === count - 1 ? 0.88 : 1);
-      for (const [j, formant] of VOWELS[Math.floor(Math.random() * VOWELS.length)].entries())
-        kit.tone(out, {
-          at,
-          length,
-          type: 'sawtooth',
-          freq: [pitch * 0.94, pitch * 1.05, pitch * 0.95],
-          gain: j ? 0.09 : 0.2,
-          attack: 0.025,
-          hold: length * 0.4,
-          band: formant,
-          q: 3.5,
-        });
-      at += length + randomBetween(0.015, 0.05);
+      const last = i === count - 1;
+      const length = randomBetween(0.13, 0.18) * (last ? 1.5 : 1);
+      const pitch = base * (1.1 - 0.06 * i) * randomBetween(0.95, 1.05);
+      const melody = [pitch * 0.97, pitch * 1.04, pitch * (last ? 0.74 : 0.92)];
+      const shape = {
+        at,
+        length,
+        attack: 0.045,
+        hold: length * 0.3,
+        vibrato: [5.5, pitch * 0.012],
+      };
+      kit.tone(out, {
+        ...shape,
+        type: 'triangle',
+        freq: melody,
+        gain: 0.16,
+        low: randomBetween(480, 860),
+        q: 0.5,
+      });
+      kit.tone(out, { ...shape, freq: melody.map(tone => tone * 2), gain: 0.09 });
+      at += length * 0.88;
     }
-    return at;
+    return at + 0.1;
   },
 };

@@ -18,7 +18,7 @@ export const TRIMS = {
   animal: 1.21,
   puff: 1.333,
   seal: 2.567,
-  talk: 2.286,
+  talk: 0.55,
   kraken: 0.858,
   breath: 1.431,
   startle: 1.183,
