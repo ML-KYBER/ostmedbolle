@@ -90,10 +90,10 @@ const followWheel = ({ section, strip, calm, blocked, walk, way }) => {
 const followKeys = ({ strip, calm, blocked, walk, way, stepIn }) => {
   let held = 0;
   let pressedAt = 0;
-  const letKey = tap => {
+  const letKey = event => {
     const direction = held;
     held = 0;
-    if (tap && performance.now() - pressedAt < TAP) walk.stepHouse(direction);
+    if (event.type === 'keyup' && event.timeStamp - pressedAt < TAP) walk.stepHouse(direction);
     else walk.release();
   };
   const pressDirection = (event, direction) => {
@@ -105,7 +105,8 @@ const followKeys = ({ strip, calm, blocked, walk, way, stepIn }) => {
       return;
     }
     held = direction;
-    pressedAt = performance.now();
+    // The time of the press itself: a busy page hears of it late.
+    pressedAt = event.timeStamp;
     walk.hold(direction);
   };
 
@@ -127,9 +128,9 @@ const followKeys = ({ strip, calm, blocked, walk, way, stepIn }) => {
     }
   });
   addEventListener('keyup', event => {
-    if (held && DIRECTIONS[keyOf(event)] === held) letKey(true);
+    if (held && DIRECTIONS[keyOf(event)] === held) letKey(event);
   });
-  addEventListener('blur', () => held && letKey(false));
+  addEventListener('blur', event => held && letKey(event));
 };
 
 const followArrow = (button, direction, { strip, calm, blocked, walk }) => {
@@ -138,13 +139,13 @@ const followArrow = (button, direction, { strip, calm, blocked, walk }) => {
   const up = event => {
     if (event.pointerId !== pointer) return;
     pointer = null;
-    if (event.type === 'pointerup' && performance.now() - downAt < TAP) walk.stepHouse(direction);
+    if (event.type === 'pointerup' && event.timeStamp - downAt < TAP) walk.stepHouse(direction);
     else walk.release();
   };
   button.addEventListener('pointerdown', event => {
     if (calm || event.button !== 0 || blocked()) return;
     pointer = event.pointerId;
-    downAt = performance.now();
+    downAt = event.timeStamp;
     button.setPointerCapture(pointer);
     walk.hold(direction);
   });

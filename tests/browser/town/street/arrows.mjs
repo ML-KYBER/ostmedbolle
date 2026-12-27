@@ -53,7 +53,33 @@ const secondFinger = async ({ label, browser }) => {
   await context.close();
 };
 
+/**
+ * The town fetches the map in the middle of a tap. Only WebKit lets a test press on meanwhile, and
+ * only with the clock running: a set clock gives every event the time it was heard.
+ */
+const busyTap = async ({ label, browser, options }) => {
+  const { context, page } = await open(browser, options);
+  await load(page);
+  await toStreet(page);
+  await page.evaluate(() => {
+    const work = () => {
+      const from = performance.now();
+      while (performance.now() - from < 400);
+    };
+    for (const kind of ['keydown', 'pointerdown']) addEventListener(kind, () => setTimeout(work));
+  });
+  await page.keyboard.press('ArrowRight', { delay: 60 });
+  await settled(page, 1500);
+  const byKey = (await state(page)).cur;
+  check(`${label} arrow: a tap on the key while the page is busy is a tap`, byKey === 1, byKey);
+  await page.locator('.gade-pil.hoejre').click({ delay: 60, force: true });
+  await settled(page, 1500);
+  const byArrow = (await state(page)).cur;
+  check(`${label} arrow: and so is one on the round arrow`, byArrow === 2, byArrow);
+  await context.close();
+};
+
 export const roundArrows = async view => {
   await focusStaysBehind(view);
-  if (!view.phone) await secondFinger(view);
+  await (view.phone ? busyTap : secondFinger)(view);
 };
