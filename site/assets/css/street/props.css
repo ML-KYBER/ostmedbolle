@@ -341,6 +341,29 @@ html.dark:not(.dawn) .gade-sperre {
   border-radius: 0.4em;
   box-shadow: 2px 2px 0 var(--blaek);
 }
+.gadeskilt .mod-havnen {
+  top: 0.55rem;
+  bottom: auto;
+  left: -0.4rem;
+  padding: 0.24em 0.55em 0.14em 0.4em;
+  font-size: 1rem;
+}
+.mod-havnen svg {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.25em;
+  vertical-align: -0.12em;
+  overflow: visible;
+  fill: none;
+  stroke: #ff632c;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mod-havnen path:first-child {
+  stroke: var(--blaek);
+  stroke-width: 9;
+}
 .gade-forgrund {
   visibility: hidden;
   position: absolute;
@@ -385,12 +408,19 @@ html.dark:not(.dawn) .gade-sperre {
 }
 @media (max-width: 47.99rem) {
   .gadeskilt {
-    display: none;
+    left: calc(var(--padl) - 2.6rem);
+  }
+  .gadeskilt b,
+  .gadeskilt .mod-havnen {
+    right: -0.5rem;
+    left: auto;
+    translate: none;
   }
 }
 @media (max-height: 28rem) {
   .gadeskilt {
     left: calc(var(--padl) - 4.5rem);
+    height: calc(var(--w) * 0.67);
   }
 }
 .gade-forgrund.placeret {

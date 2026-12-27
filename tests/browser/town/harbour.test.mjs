@@ -1,6 +1,6 @@
 import { chromium, webkit } from '../../support/browsers.mjs';
 import { siteAddress } from '../../support/server.mjs';
-import { walkTo } from '../../support/town/walk.mjs';
+import { standStill, walkTo } from '../../support/town/walk.mjs';
 import { createSuite, wanted } from '../../support/suite.mjs';
 import { openVisitor } from '../../support/visitor.mjs';
 
@@ -327,6 +327,42 @@ const welcome = async (browser, kind, size) => {
   await context.close();
 };
 
+const board = async (browser, kind, size) => {
+  const tag = `${kind} ${size.join('x')} the board,`;
+  const { page, context } = await open(browser, size);
+  await ready(page);
+  const there = await page.$('.gadeskilt .mod-havnen');
+  check(`${tag} it is there`, there);
+  if (!there) return context.close();
+  const read = () =>
+    page.evaluate(() => {
+      const [town, harbour] = [...document.querySelectorAll('.gadeskilt b')].map(b => {
+        const { left, right, top, bottom } = b.getBoundingClientRect();
+        return { left, right, top, bottom, size: parseFloat(getComputedStyle(b).fontSize) };
+      });
+      return { town, harbour, text: document.querySelector('.mod-havnen').textContent };
+    });
+  const start = await read();
+  const cut = [start.town, start.harbour].some(b => b.right > 20 && b.left < 0);
+  check(`${tag} it is whole or out of the picture at the castle`, !cut, JSON.stringify(start));
+  await scroll(page, 0);
+  await walkTo(page, 0, true);
+  await page.keyboard.press('ArrowLeft');
+  await standStill(page);
+  const { town, harbour, text } = await read();
+  check(`${tag} it says Havnen`, text === 'Havnen', text);
+  check(
+    `${tag} it hangs under Bollebyen`,
+    harbour.top >= town.bottom && harbour.top < town.bottom + 24,
+  );
+  check(
+    `${tag} it is in the picture at the barrier, large enough to read`,
+    harbour.left >= 0 && harbour.right <= size[0] && harbour.size >= 16 && harbour.size < town.size,
+    JSON.stringify(harbour),
+  );
+  await context.close();
+};
+
 const kinds = [
   ['Chromium', chromium],
   ['WebKit', webkit],
@@ -344,6 +380,9 @@ await Promise.all(
       () => click(browser, kind, phone, false),
       () => click(browser, kind, [844, 390], true),
       () => chase(browser, kind, phone),
+      ...[[320, 568], phone, [844, 390], [1313, 616], desk].map(
+        size => () => board(browser, kind, size),
+      ),
       ...[desk, phone, [844, 390], [1024, 768]].map(size => () => calm(browser, kind, size)),
       () => dusk(browser, kind, desk),
       () => welcome(browser, kind, desk),
