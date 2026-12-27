@@ -194,4 +194,24 @@ if (cpi.hentet) {
   }
 }
 
+const [somewhere] = steder;
+const tickerOf = besog => buildMarket([{ ...somewhere, besog }], now).tickers[0];
+// The list is newest first, also for two visits on one day.
+const sameDay = tickerOf([
+  { dato: '2026-05-01', pris: 51, prisKit: 100, bmo: 5, ostetype: 'Ny', link: null },
+  { dato: '2026-05-01', pris: 41, prisKit: 95, bmo: 4, ostetype: 'Gammel', link: null },
+]);
+check(
+  'two visits on one day: every field comes from the latest one',
+  sameDay.pris === 51 && sameDay.kurs === 5 && sameDay.prisKit === 100,
+  `${sameDay.pris} ${sameDay.kurs} ${sameDay.prisKit}`,
+);
+check(
+  'two visits on one day: the card shows the latest one',
+  sameDay.latest.ostetype === 'Ny' && sameDay.series.at(-1).pris === 51,
+);
+check('two visits on one day: the change is from the older one', sameDay.change === 1);
+const pointless = tickerOf([{ dato: '2026-05-01', pris: 40, bmo: 0 }]);
+check('a score of zero gives no price per point', pointless.valueRatio === null);
+
 finish();

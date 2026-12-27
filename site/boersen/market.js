@@ -46,14 +46,14 @@ const assignSymbols = places => {
 };
 
 const toTicker = (place, symbol) => {
-  const series = place.besog
+  // The list is newest first, so reversed the later of two visits on one day stays last.
+  const visits = place.besog
     .filter(visit => visit.pris != null && visit.bmo != null)
-    .map(({ dato, pris, bmo }) => ({ dato, pris, bmo }))
+    .reverse()
     .sort((a, b) => inOrder(a.dato, b.dato));
-  if (!series.length) return null;
-  const latest = series.at(-1);
-  const previous = series.at(-2);
-  const full = place.besog.find(visit => visit.dato === latest.dato);
+  if (!visits.length) return null;
+  const latest = visits.at(-1);
+  const previous = visits.at(-2);
   return {
     slug: place.slug,
     navn: place.navn,
@@ -63,19 +63,19 @@ const toTicker = (place, symbol) => {
     sector: sectorOf(place),
     kurs: latest.bmo,
     pris: latest.pris,
-    prisKit: full.prisKit ?? null,
-    valueRatio: roundTo(latest.pris / latest.bmo, 1),
+    prisKit: latest.prisKit ?? null,
+    valueRatio: latest.bmo ? roundTo(latest.pris / latest.bmo, 1) : null,
     change: previous ? roundTo(latest.bmo - previous.bmo, 1) : null,
     changePris: previous ? roundTo(latest.pris - previous.pris, 1) : null,
-    visits: series.length,
+    visits: visits.length,
     latest: {
       dato: latest.dato,
       bmo: latest.bmo,
       pris: latest.pris,
-      ostetype: full.ostetype ?? null,
-      link: full.link ?? null,
+      ostetype: latest.ostetype ?? null,
+      link: latest.link ?? null,
     },
-    series,
+    series: visits.map(({ dato, pris, bmo }) => ({ dato, pris, bmo })),
   };
 };
 

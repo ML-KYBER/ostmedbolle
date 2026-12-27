@@ -191,6 +191,25 @@ const bellAndStatus = async (page, label, troubles) => {
   );
 };
 
+// Studio allows a score of zero, and then there is no price per point.
+const scoreOfZero = async (browser, label, device) => {
+  const { context, page, troubles } = await open(browser, device);
+  await context.route('**/kort/steder.js', async route => {
+    const response = await route.fetch();
+    const visit = `{ dato: '2026-12-01', pris: 40, bmo: 0 }`;
+    await route.fulfill({
+      response,
+      body: `${await response.text()}\nsteder[0].besog.unshift(${visit});\n`,
+    });
+  });
+  await load(page);
+  const cells = await page.locator('#tavle tbody .c-point').allTextContents();
+  check(label + ' a score of zero: the board is drawn', cells.length > 50, cells.length);
+  check(label + ' a score of zero: says ingen', cells.includes('uden\u00a0point'), cells.at(-1));
+  check(label + ' a score of zero: no errors', troubles.length === 0, troubles.join(' | '));
+  await context.close();
+};
+
 await onBothScreens(async (browser, label, device) => {
   const { context, page, troubles, violations } = await open(browser, device);
   await load(page);
@@ -203,5 +222,6 @@ await onBothScreens(async (browser, label, device) => {
   check(label + ' 0 content policy violations', broken.length === 0, broken.join(' | '));
   check(label + ' 0 page and console errors', troubles.length === 0, troubles.join(' | '));
   await context.close();
+  await scoreOfZero(browser, label, device);
 });
 finish();

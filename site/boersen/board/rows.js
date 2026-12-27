@@ -26,6 +26,8 @@ const createCell = (label, className, text) => {
   return cell;
 };
 
+const perPointText = ratio => (ratio == null ? 'ingen' : `${oneDecimal(ratio)} kr.`);
+
 export const createRow = ticker => {
   const row = make('tr', 'raekke');
   const symbol = createCell('Symbol', 'c-symbol');
@@ -47,7 +49,7 @@ export const createRow = ticker => {
     score,
     folk,
     createCell('Pris', 'c-pris', formatPrice(ticker.pris)),
-    createCell('Kr pr. point', 'c-point', `${oneDecimal(ticker.valueRatio)} kr.`),
+    createCell('Kr pr. point', 'c-point', perPointText(ticker.valueRatio)),
     change,
   );
   return row;
