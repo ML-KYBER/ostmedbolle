@@ -60,6 +60,8 @@ const ERROR_MESSAGES = {
 const ONE_VOTE_RULE =
   'Én stemme pr. browser om måneden, og du kan flytte den, indtil afstemningen slutter.';
 
+const isVoteFor = slug => answer => Array.isArray(answer.stemmer) && answer.din === slug;
+
 const updateCandidateCount = () => {
   if (!voteElements.count || !vote.activeSlug) return;
   const standing = currentStanding();
@@ -84,6 +86,7 @@ const castVote = async (candidate, button, status) => {
     const result = await submitWithProof(
       { action: 'stem', enhed: browserId(), sted: candidate.slug },
       VOTE_API,
+      isVoteFor(candidate.slug),
     );
     setVoteData(result);
     storage.write('bmo-stem', { runde: result.runde, sted: result.din });
@@ -203,7 +206,8 @@ export const withdrawVote = async (button, status) => {
   }
   button.disabled = true;
   try {
-    setVoteData(await postJson({ action: 'fortryd', enhed: browserId() }, VOTE_API));
+    const withdrawal = { action: 'fortryd', enhed: browserId() };
+    setVoteData(await postJson(withdrawal, VOTE_API, isVoteFor(null)));
     storage.write('bmo-stem', null);
     if (state.view === 'kandidat' && vote.candidatesBySlug.get(vote.activeSlug))
       renderCandidate(

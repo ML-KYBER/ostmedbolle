@@ -20,6 +20,7 @@ const VISITS = 'bmo-besoeg';
 const TRIP = 'bmo-nyhed-tur';
 const WAIT_MS = 30000;
 const DECLINE_MS = 183 * 24 * 3600 * 1000;
+const isDone = answer => answer.ok === true;
 const NAME = /^\p{L}[\p{L}\p{M}'’ .-]{0,49}$/u;
 
 const TITLES = {
@@ -197,7 +198,11 @@ const signUp = async () => {
   sendButton.disabled = true;
   sendButton.textContent = 'Et øjeblik';
   try {
-    const result = await submitWithProof({ action: 'tilmeld', navn: name, email, ja: true }, API);
+    const result = await submitWithProof(
+      { action: 'tilmeld', navn: name, email, ja: true },
+      API,
+      isDone,
+    );
     storage.set(JOINED, '1');
     if (result.post === false)
       answerText.textContent =
@@ -217,7 +222,7 @@ const leave = async () => {
   leaveError.hidden = true;
   leaveButton.disabled = true;
   try {
-    await postJson({ action: 'afmeld', kode: leaveCode }, API);
+    await postJson({ action: 'afmeld', kode: leaveCode }, API, isDone);
     storage.set(JOINED, '');
     answerText.textContent =
       'Dit navn og din mailadresse er slettet. Du kan altid skrive dig op igen.';

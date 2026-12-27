@@ -278,6 +278,39 @@ const namesKept = async (browser, label, options) => {
   }
 };
 
+const NOT_ANSWERS = [
+  ['a page about maintenance', { contentType: 'text/html', body: '<h1>Vi er straks tilbage</h1>' }],
+  ['an empty object', { json: {} }],
+];
+
+const namesWithoutAnAnswer = async (browser, label, options) => {
+  begin(label);
+  for (const [name, answer] of NOT_ANSWERS) {
+    const { context, page } = await openPlayer(browser, BASE, options, {
+      fixture: true,
+      store: OWN_KEY,
+      handle: body => (['slip', 'navne'].includes(body.action) ? answer : placeOf(body)),
+    });
+    await openTop(page, BASE);
+    const kept = async () =>
+      (await texts(page, '.top-mit')).join('|') === 'Kaj|Kajsa' &&
+      (await page.evaluate(() => localStorage.getItem('bmo-navnekode'))) === KEY;
+    const slip = page.locator('.top-mine .nm-slip').first();
+    await slip.click();
+    await slip.click();
+    await page.locator('.top-status:not([hidden])').waitFor();
+    const said = await page.locator('.top-status').textContent();
+    check(`${name} releases no name`, said === 'Det lykkedes ikke. Prøv igen.', said);
+    check(`${name} leaves names and code after a release`, await kept());
+    await page.locator('.top-har summary').click();
+    await page.locator('.top-felt').fill(OTHER);
+    await page.locator('.top-hent').click();
+    await page.locator('.top-har .top-fund:not([hidden])').waitFor();
+    check(`${name} leaves names and code after a recovery`, await kept());
+    await context.close();
+  }
+};
+
 const namesKeyboard = async (browser, label, options) => {
   begin(label);
   const r = await openPlayer(browser, BASE, options, { fixture: true, store: OWN_KEY });
@@ -336,6 +369,7 @@ for (const [size, options] of CASES) {
 }
 await namesFlow(desktop, 'chromium w390 names flow', phone);
 for (const [label, options] of CASES) await namesKept(desktop, `${label} names kept`, options);
+await namesWithoutAnAnswer(desktop, 'chromium w390 no answer', phone);
 await namesKeyboard(desktop, 'chromium w1440 names keyboard', wide);
 await desktop.close();
 const safari = await webkit.launch();

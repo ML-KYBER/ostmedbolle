@@ -1,3 +1,4 @@
+import { readAnswer } from './answer.js';
 import { wait } from './timing.js';
 
 export const FALLBACK_ERROR = 'Det gik ikke. Prøv igen om lidt.';
@@ -34,7 +35,8 @@ const solveChallenge = async (challenge, bits) => {
   throw apiError('arbejde');
 };
 
-export const postJson = async (body, url) => {
+/** `fits` says whether an answer holds what was asked for. One that does not counts as no answer. */
+export const postJson = async (body, url, fits = () => true) => {
   let response;
   try {
     response = await fetch(url, {
@@ -45,13 +47,16 @@ export const postJson = async (body, url) => {
   } catch {
     throw apiError('net');
   }
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw apiError(data.error || 'net');
+  const data = await readAnswer(response);
+  if (!response.ok || !data || !fits(data)) throw apiError(data?.error || 'net');
   return data;
 };
 
+const isChallenge = start => typeof start.c === 'string' && Number.isInteger(start.bits);
+
 export const startChallenge = url => {
-  const task = (pendingChallenges[url] = postJson({ action: 'start' }, url).then(async start => {
+  const asked = postJson({ action: 'start' }, url, isChallenge);
+  const task = (pendingChallenges[url] = asked.then(async start => {
     const startedAt = Date.now();
     return { challenge: start.c, nonce: await solveChallenge(start.c, start.bits), startedAt };
   }));
@@ -61,7 +66,7 @@ export const startChallenge = url => {
   return task;
 };
 
-export const submitWithProof = async (body, url) => {
+export const submitWithProof = async (body, url, fits) => {
   for (let attempt = 0; attempt < 3; attempt++) {
     const task = await (pendingChallenges[url] || startChallenge(url)).catch(() =>
       startChallenge(url),
@@ -73,7 +78,7 @@ export const submitWithProof = async (body, url) => {
     const delay = YOUNGEST_MS - (Date.now() - task.startedAt);
     if (delay > 0) await wait(delay);
     try {
-      const result = await postJson({ ...body, c: task.challenge, n: task.nonce }, url);
+      const result = await postJson({ ...body, c: task.challenge, n: task.nonce }, url, fits);
       pendingChallenges[url] = null;
       return result;
     } catch (error) {

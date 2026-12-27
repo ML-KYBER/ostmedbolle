@@ -43,6 +43,9 @@ const PRIVACY_TEXT =
 
 const PICK_PROMPT = 'Vælg bolle, ost og smør';
 
+const isRated = answer => Number.isFinite(answer.bmo) && Array.isArray(answer.folk);
+const isTakenBack = answer => Array.isArray(answer.folk);
+
 const myRatings = () => storage.read('bmo-bedom') || {};
 
 const communityScoreText = (entry, short) => {
@@ -131,7 +134,7 @@ const deleteButton = (place, status, hold = () => {}) => {
     hold(true);
     try {
       const request = { action: 'slet', enhed: browserId(), sted: place.slug };
-      const deleted = await inTurn(place, () => postJson(request, RATING_API));
+      const deleted = await inTurn(place, () => postJson(request, RATING_API, isTakenBack));
       const ratings = myRatings();
       delete ratings[place.slug];
       storage.write('bmo-bedom', ratings);
@@ -228,7 +231,7 @@ const openRatingForm = (place, fromKeyboard) => {
     try {
       const rating = { k: grades, pris: price };
       const request = { action: 'bedom', enhed: browserId(), sted: place.slug, ...rating };
-      const turn = inTurn(place, () => submitWithProof(request, RATING_API));
+      const turn = inTurn(place, () => submitWithProof(request, RATING_API, isRated));
       const result = await turn;
       const ratings = myRatings();
       ratings[place.slug] = { ...rating, bmo: result.bmo, kit: result.kit };

@@ -270,6 +270,24 @@ const inTheDark = async browser => {
   await visitor.close();
 };
 
+const closedForMaintenance = async page => {
+  await page.route('**/api/nyhedsbrev.php', route =>
+    route.fulfill({ contentType: 'text/html', body: '<h1>Vi er straks tilbage</h1>' }),
+  );
+  await page.evaluate(() => localStorage.setItem('bmo-nyhed', '1'));
+  await page.locator('.nyhed-afmeld').click();
+  await page.waitForTimeout(500);
+  const said = await page.locator('.nyhed-af .nyhed-fejl').innerText();
+  check(
+    'unsubscribe: a page about maintenance is not a goodbye',
+    said === 'Det gik ikke. Prøv igen om lidt.' &&
+      (await page.locator('#nyhed-h').innerText()) === 'Afmeld nyhedsbrevet' &&
+      (await page.evaluate(() => localStorage.getItem('bmo-nyhed'))) === '1',
+    said,
+  );
+  await page.unroute('**/api/nyhedsbrev.php');
+};
+
 const unsubscribing = async browser => {
   const { kode } = signedUp()[0];
   const visitor = await newPage(browser);
@@ -284,6 +302,7 @@ const unsubscribing = async browser => {
   check('unsubscribe: nothing is removed before the click', signedUp().length === 1);
   await page.waitForTimeout(1000);
   await shot(page, 'desktop-8-afmeld');
+  await closedForMaintenance(page);
   await page.locator('.nyhed-afmeld').click();
   await waitHeading(page, 'Du er afmeldt', 5000);
   check('unsubscribe: the address is gone from the server', signedUp().length === 0);

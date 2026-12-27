@@ -30,7 +30,7 @@ export const makeStub = () => {
       case 'start':
         return ok({ token: `t${++stub.count}`, seed: stub.count });
       case 'chunk':
-        return ok();
+        return ok({ ok: true });
       case 'submit': {
         if (!valid(body.name)) return fail(400, 'name');
         if (!KEY_SHAPE.test(String(body.kode || ''))) return fail(400, 'kode');
