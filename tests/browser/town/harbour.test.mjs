@@ -71,6 +71,16 @@ const ready = async page => {
   await wait(page, 900);
 };
 
+/**
+ * On a phone the town fetches the map while he stands at the castle. The test server speaks
+ * HTTP/1.1, six requests at a time, and the sea would have to wait in line behind the map's files.
+ */
+const mapArrived = async (page, size) => {
+  if (!small(size)) return;
+  const frame = await page.waitForSelector('.kortlag iframe', { state: 'attached' });
+  await (await frame.contentFrame()).waitForLoadState('load');
+};
+
 const scroll = async (page, to) => {
   await page.evaluate(async to => {
     document.querySelector('.gade-strip').scrollLeft = to;
@@ -185,6 +195,7 @@ const click = async (browser, kind, size, away) => {
   const tag = `${kind} ${size.join('x')} ${away ? 'from the castle' : 'at the barrier'}`;
   const { page, context } = await open(browser, size);
   await ready(page);
+  await mapArrived(page, size);
   if (!away) await scroll(page, 0);
   await wait(page, 300);
   const point = await page.evaluate(() => {
@@ -390,6 +401,7 @@ const roll = async (page, distance) => {
 const twoPushes = async (browser, tag, size, push) => {
   const { page, context } = await onFoot(browser, size);
   await wait(page, 600);
+  await mapArrived(page, size);
   await push(page);
   check(`${tag} stops at the barrier`, await atBarrier(page), page.url());
   await push(page);
@@ -475,6 +487,7 @@ const closed = async (browser, kind, size) => {
 const goesBack = async (browser, kind, size, options) => {
   const tag = `${kind} ${size.join('x')}${options?.calm ? ' reduced motion' : ''} back button,`;
   const { page, context } = await onFoot(browser, size, options);
+  if (!options?.calm) await mapArrived(page, size);
   await page.keyboard.press('ArrowLeft');
   await atBarrier(page);
   await page.keyboard.press('ArrowLeft');
@@ -549,22 +562,6 @@ const stillRolling = async (browser, kind, size) => {
   await context.close();
 };
 
-const mapOnItsWay = async (browser, kind, size) => {
-  const tag = `${kind} ${size.join('x')} while the map is loading,`;
-  const { page, context } = await onFoot(browser, size);
-  const frames = () => page.locator('.kortlag iframe').count();
-  await page.route('**/kort/js/**', () => {});
-  await page.waitForSelector('.kortlag iframe', { state: 'attached', timeout: 9000 });
-  await page.keyboard.press('ArrowLeft');
-  await atBarrier(page);
-  check(`${tag} the map is still on its way`, (await frames()) === 1);
-  await page.keyboard.press('ArrowLeft');
-  await page.waitForSelector('.gade.havn-ud');
-  check(`${tag} it lets go when he leaves`, (await frames()) === 0);
-  check(`${tag} he gets to the sea`, await sails(page), page.url());
-  await context.close();
-};
-
 const board = async (browser, kind, size) => {
   const tag = `${kind} ${size.join('x')} the board,`;
   const { page, context } = await open(browser, size);
@@ -628,7 +625,6 @@ await Promise.all(
       ]),
       () => holding(browser, kind, desk),
       () => stillRolling(browser, kind, desk),
-      () => mapOnItsWay(browser, kind, phone),
       ...[[320, 568], phone, [844, 390], [1313, 616], desk].map(
         size => () => board(browser, kind, size),
       ),

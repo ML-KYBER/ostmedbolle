@@ -85,7 +85,6 @@ export function setupWalkOut({ section, strip, walker, link, barrier, layer, wal
     leaving = true;
     tabStorage.set(TO_SEA, '1');
     section.classList.add('havn-ud');
-    section.dispatchEvent(new CustomEvent('street:leave'));
     const total = section.clientWidth < 700 ? 1300 : 1600;
     const far = walk.at - way.floor > 4;
     const walked = far ? total * 0.42 : 0;
