@@ -11,6 +11,7 @@ import { apiAfterARotation, apiCountsWhatWaits, apiRefuses } from './refusals.mj
 import {
   faceIdBeforePublishing,
   firstPublishFromTheScreen,
+  nothingLeftToPublish,
   theSheetSaysWhatChanged,
 } from './screen.mjs';
 import { aWaitingDevice, othersVerifyTheFile } from './verification.mjs';
@@ -51,6 +52,7 @@ async function runBrowser(port, fromApi) {
     await faceIdBeforePublishing();
     await othersVerifyTheFile();
     await aWaitingDevice();
+    await nothingLeftToPublish();
   } finally {
     for (const context of shared.contexts) await context.close().catch(() => {});
     await shared.browser.close();

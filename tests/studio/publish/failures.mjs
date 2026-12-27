@@ -108,6 +108,18 @@ const thenItWorks = async (studio, slug) => {
   );
 };
 
+const aMapWithoutPlaces = async studio => {
+  const before = publicFiles(studio);
+  studio.site.sql('UPDATE sted SET skjult = 1');
+  const start = await studio.api.post('udgiv-start', {}, studio.cookie);
+  check('failures: a map without places is refused', refused(start, 409, 'tom'), start.status);
+  check(
+    'failures: and the last publication stays',
+    (await studio.publish()) === null &&
+      JSON.stringify(publicFiles(studio)) === JSON.stringify(before),
+  );
+};
+
 export async function failedPublications(port) {
   const studio = await setUp(port);
   try {
@@ -117,6 +129,7 @@ export async function failedPublications(port) {
     await aFileThatCannotBeReplaced(studio, 'udgivet.json');
     await aCommitThatFails(studio);
     await thenItWorks(studio, hidden);
+    await aMapWithoutPlaces(studio);
   } finally {
     await studio.stop();
     fs.rmSync(studio.site.data, { recursive: true, force: true });

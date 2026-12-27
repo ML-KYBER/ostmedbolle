@@ -36,6 +36,9 @@ function publish_start(): array
         $time = now();
         db_run('DELETE FROM kandidat WHERE udloeber < ?', [$time]);
         $leaves = public_leaves();
+        if ($leaves === []) {
+            fail(409, 'tom');
+        }
         $root = bin2hex(merkle_root(array_map(merkle_leaf_hash(...), $leaves)));
         $nr = publish_last_nr() + 1;
         $log = log_open_head();

@@ -249,3 +249,20 @@ export async function faceIdBeforePublishing() {
     return JSON.stringify(file);
   };
 }
+
+export async function nothingLeftToPublish() {
+  const before = shared.site.read();
+  await shared.pageA.waitForSelector('#toast', { state: 'attached' });
+  shared.site.sql('UPDATE sted SET skjult = 1');
+  const run = await begin(shared.pageA);
+  const done = await outcome(shared.pageA, run);
+  const text = await shared.pageA.locator('#toast').textContent();
+  check(
+    'ui: a map without places is not published, and the screen says why',
+    done.ok === false &&
+      done.code === 'tom' &&
+      text.includes('Kortet skal have mindst ét sted. Intet er udgivet.') &&
+      shared.site.read() === before,
+    JSON.stringify([done, text]),
+  );
+}

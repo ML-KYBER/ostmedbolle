@@ -224,7 +224,11 @@ async function startCandidate() {
   try {
     return await post('udgiv-start');
   } catch (error) {
-    if (error instanceof ApiError && error.code === 'laast') throw new LockedError('venter');
+    if (!(error instanceof ApiError)) throw error;
+    if (error.code === 'laast') throw new LockedError('venter');
+    if (error.code === 'tom') {
+      throw new PublishStopped('tom', 'Kortet skal have mindst ét sted. Intet er udgivet.');
+    }
     throw error;
   }
 }
