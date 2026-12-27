@@ -21,6 +21,8 @@ const base = server.address;
 
 /** What the browser refuses from the first page on: `gone`, the old yes can go; `tab`; `page`. */
 const refuse = state => {
+  const { setItem, removeItem } = Storage.prototype;
+  window.heal = () => Object.assign(Storage.prototype, { setItem, removeItem });
   const refused = (box, act) =>
     box === localStorage ? act === 'setItem' || state !== 'gone' : state === 'page';
   for (const act of ['setItem', 'removeItem']) {
@@ -177,6 +179,49 @@ const aSavedYes = async ({ browser, name, device }) => {
   const say = Object.assign(part(label), { label });
   const { context, page } = await openWithOldYes(browser, device);
   await openPolicy(page);
+  await whatItSays(page, say, /^Du sagde ja den/);
+  await context.close();
+};
+
+const answer = async (page, words) => {
+  await page.locator('#cookies-valg').getByRole('button', { name: words }).click();
+  await page.waitForTimeout(500);
+};
+
+/** A first yes that the browser does not take: the policy may not say that nobody has answered. */
+const aLostYes = async ({ browser, name, device }) => {
+  const label = `${name} lost yes`;
+  if (!wanted(label)) return;
+  const say = Object.assign(part(label), { label });
+  server.reset();
+  const { context, page } = await openVisitor(browser, base, { device, first: true });
+  await context.addInitScript(refuse, 'tab');
+  await openPolicy(page);
+  await answer(page, 'Ja tak');
+  await whatItSays(page, say, YES_NOT_USED);
+  say('nothing is counted', counted() === '{}', counted());
+  await context.close();
+};
+
+/** The no could not be saved here, and then the visitor says yes in another tab that can save. */
+const aNewerYesInAnotherTab = async ({ browser, name, device }) => {
+  const label = `${name} newer yes`;
+  if (!wanted(label)) return;
+  const say = Object.assign(part(label), { label });
+  const { context, page } = await openWithOldYes(browser, device);
+  const other = await context.newPage();
+  for (const tab of [page, other]) {
+    await openPolicy(tab);
+    await tab.evaluate(refuse, 'tab');
+  }
+  await answer(page, 'Nej tak');
+  const status = await page.locator('#cookies-valg .valg-status').innerText();
+  say('the no could not be saved', NO_NOT_SAVED.test(status), status);
+  for (const tab of [page, other]) await tab.evaluate(() => window.heal());
+  await answer(other, 'Nej tak');
+  await answer(other, 'Ja tak');
+  await page.bringToFront();
+  await page.waitForTimeout(500);
   await whatItSays(page, say, /^Du sagde ja den/);
   await context.close();
 };
@@ -368,6 +413,8 @@ const STEPS = [
   ...['gone', 'tab', 'page'].map(state => run => aNoInABrokenBrowser(run, state)),
   ...['tab', 'page'].map(state => run => aNoWhenItBreaksLater(run, state)),
   aSavedYes,
+  aLostYes,
+  aNewerYesInAnotherTab,
   noAnswerAtAll,
   aBrowserThatWorks,
   aNoInAnotherTab,

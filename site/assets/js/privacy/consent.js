@@ -4,6 +4,7 @@ import {
   consented,
   consentRecord,
   isOldYesLeft,
+  isYesForgotten,
   markConsentShown,
   refusedByBrowser,
   saidYes,
@@ -102,7 +103,7 @@ function describe() {
     };
   const value = storedConsent();
   if (isOldYesLeft()) return { valg: 'nej', blocked: false, line: NO_NOT_SAVED };
-  if (value?.valg === 'ja' && !consented())
+  if (isYesForgotten() || (value?.valg === 'ja' && !consented()))
     return { valg: null, blocked: false, line: YES_NOT_USED };
   const date = value && dateText.format(value.tid).replaceAll(' ', '\u00a0');
   const line = value ? `Du sagde ${value.valg} den ${date}.` : '';
@@ -132,6 +133,11 @@ export function refreshChoice() {
     line || 'Du har ikke svaret endnu, så vi tæller dig ikke med.';
   choice.querySelector('.valg-knapper').hidden = blocked;
   mark(choice, valg);
+}
+
+function showNewAnswer() {
+  if (parts && !parts.card.hidden && !asking) refresh();
+  refreshChoice();
 }
 
 async function show(ask, from = null) {
@@ -228,7 +234,7 @@ function askWhenCalm() {
 export function setupConsent(options = {}) {
   Object.assign(settings, options);
   const { page, framed, choice } = settings;
-  watchNo();
+  watchNo(showNewAnswer);
   for (const button of choice?.querySelectorAll('[data-valg]') ?? [])
     button.addEventListener('click', () => choose(button.dataset.valg));
   if (choice && !choice.closest('[hidden]')) refreshChoice();

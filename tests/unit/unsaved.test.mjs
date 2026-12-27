@@ -137,6 +137,13 @@ check('a new one is saved and counts', page.consented() && inStore().id === 'y')
 start({ set: true });
 page.saveConsent('ja', 'z');
 check('one that cannot be saved does not count', !page.consented() && !tab.saved.size);
+start({ set: true });
+page = await openPage();
+check('is not forgotten before it is given', !page.isYesForgotten());
+page.saveConsent('ja', 'z');
+check('is forgotten when nothing was saved', page.isYesForgotten());
+start({}, OLD_YES);
+check('but not when another tab has saved an answer', !page.isYesForgotten());
 
 begin('a no');
 start({}, OLD_YES);
@@ -160,18 +167,18 @@ check('in the format of the browser', v === 1 && valg === 'nej' && Number.isFini
 check('and on the next page', isNo(await openPage()));
 start({}, OLD_YES);
 page = await openPage();
-page.watchNo?.();
+page.watchNo(() => {});
 check('is saved on the next page when saving works', inStore().tid === tid && !tab.saved.size);
 
 start({ set: true, remove: true }, OLD_YES);
 tab.start(NOTHING_WORKS);
 page = await openPage();
-page.watchNo?.();
+page.watchNo(() => {});
 page.saveConsent('nej');
 check('holds on the page when the tab refuses too', isNo(page) && page.isOldYesLeft?.());
 check('and the next page counts nothing', !(await openPage()).consented());
 start({}, OLD_YES);
-listeners.pagehide?.();
+listeners.pagehide();
 check('is saved when the page is left and saving works', inStore().valg === 'nej');
 
 start({}, OLD_YES);
@@ -187,11 +194,31 @@ check('from another tab stays when this one still sees the yes', saved.get(CONSE
 
 start({}, OLD_YES);
 page = await openPage();
-page.watchNo();
+page.watchNo(() => {});
 page.saveConsent('nej');
 saved.clear();
 listeners.pagehide();
 check('is not written again when the browser is cleared', !saved.size);
+
+const ahead = { ...yes, tid: Date.now() + 3600000 };
+start({ set: true, remove: true }, { [CONSENT]: ahead });
+tab.start();
+page = await openPage();
+page.saveConsent('nej');
+start({}, { [CONSENT]: ahead });
+page.watchNo(() => {});
+check('is newer than a yes from before the clock was set back', inStore().valg === 'nej');
+
+start({ set: true, remove: true }, OLD_YES);
+tab.start();
+page = await openPage();
+let changes = 0;
+page.watchNo(() => changes++);
+page.saveConsent('nej');
+start({}, { [CONSENT]: { ...yes, tid: Date.now() + 5 } });
+listeners.storage({ key: CONSENT });
+check('gives way to a newer yes from another tab', page.consented() && !tab.saved.size);
+check('and the page is told', changes === 1, changes);
 
 start({}, OLD_YES);
 tab.start({}, { [CONSENT]: { v: 1, valg: 'nej', tid: Date.now() - 366 * 86400000 } });

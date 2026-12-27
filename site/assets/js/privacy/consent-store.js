@@ -19,6 +19,7 @@ const isValid = value => {
 };
 
 let unsavedNo = null;
+let isYesLost = false;
 
 const savedConsent = () => {
   const value = storage.read(KEY);
@@ -30,7 +31,9 @@ const noInTab = () => {
   return isValid(value) && value.valg === 'nej' ? value : null;
 };
 
-export const storedConsent = () => unsavedNo ?? noInTab() ?? savedConsent();
+const heldNo = () => unsavedNo ?? noInTab();
+
+export const storedConsent = () => heldNo() ?? savedConsent();
 
 const isIn = (box, value) => {
   const found = box.read(KEY);
@@ -42,35 +45,48 @@ const save = value => {
   return isIn(storage, value);
 };
 
+const letGoOfNo = () => {
+  unsavedNo = null;
+  tabStorage.remove(KEY);
+};
+
 /** A no that cannot be saved takes an older yes away, and holds in this tab or at least on this page. */
 const saveNo = no => {
-  if (save(no)) {
-    unsavedNo = null;
-    tabStorage.remove(KEY);
-    return;
-  }
+  if (save(no)) return letGoOfNo();
   storage.remove(KEY);
   tabStorage.write(KEY, no);
   unsavedNo = isIn(tabStorage, no) ? null : no;
 };
 
 export function saveConsent(answer, id) {
-  const value = { v: VERSION, valg: answer, tid: Date.now(), id };
+  // Later than the answer before it, also when the clock has been set back.
+  const tid = Math.max(Date.now(), (storedConsent()?.tid ?? 0) + 1);
+  const value = { v: VERSION, valg: answer, tid, id };
+  isYesLost = false;
   if (answer === 'nej') return saveNo(value);
-  unsavedNo = null;
-  tabStorage.remove(KEY);
-  save(value);
+  letGoOfNo();
+  isYesLost = !save(value);
 }
 
+/** True when the visitor said yes on this page and the browser saved nothing. */
+export const isYesForgotten = () => isYesLost && !storedConsent();
+
 const keepNo = () => {
-  const no = unsavedNo ?? noInTab();
-  if (no && !(savedConsent()?.tid >= no.tid)) saveNo(no);
+  const no = heldNo();
+  if (!no) return;
+  if (savedConsent()?.tid > no.tid) letGoOfNo();
+  else saveNo(no);
 };
 
-/** Saves a no that only the tab or the page holds as soon as the browser takes it. */
-export function watchNo() {
+/** Saves a no that only the tab or the page holds as soon as the browser takes it, unless a newer answer is saved. */
+export function watchNo(onChange) {
   keepNo();
   addEventListener('pagehide', keepNo);
+  addEventListener('storage', event => {
+    if (event.key !== KEY) return;
+    keepNo();
+    onChange();
+  });
 }
 
 // A key of its own, so a tab with an old copy cannot write over an answer. New text each time, so one left behind proves nothing.
