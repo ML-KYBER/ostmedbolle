@@ -6,7 +6,7 @@ import { createStudioSite } from '../../support/studio/site.mjs';
 import { check, finish, shared } from './common.mjs';
 import { apiKeepsCount, apiPublishes, apiSetsUp } from './publication.mjs';
 import { commandLineCatchesTampering } from './command-line.mjs';
-import { failedPublications } from './failures.mjs';
+import { failedPublications, overlappingPublications } from './failures.mjs';
 import { apiAfterARotation, apiCountsWhatWaits, apiRefuses } from './refusals.mjs';
 import {
   faceIdBeforePublishing,
@@ -71,6 +71,7 @@ async function main() {
   }
   try {
     await failedPublications(port);
+    await overlappingPublications(port);
   } catch (error) {
     check('failures: no exception', false, error?.stack ?? error);
   }

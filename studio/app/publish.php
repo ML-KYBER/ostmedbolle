@@ -162,7 +162,12 @@ function publish_finish(array $input, string $member): array
         tx(static function () use ($candidate, $edition, $member, &$staged): void {
             $staged = publish_stage(publish_commit($candidate['id'], $edition, $member));
         });
-        publish_switch($staged);
+        // The lock was open for a moment, so a newer edition may already be out.
+        tx(static function () use ($staged, $nr): void {
+            if (publish_last_nr() === $nr) {
+                publish_switch($staged);
+            }
+        });
     } finally {
         publish_unstage($staged);
     }

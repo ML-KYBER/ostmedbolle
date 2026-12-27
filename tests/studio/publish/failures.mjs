@@ -2,32 +2,49 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createStudioClient } from '../../support/studio/client.mjs';
+import { startStudio, studioCopy } from '../../support/studio/server.mjs';
 import { createStudioSite } from '../../support/studio/site.mjs';
 import { makeTeam } from '../../support/studio/team.mjs';
 import { b64u, check, importPlaces, refused, startServer, withOne } from './common.mjs';
 import { publishWith } from './publication.mjs';
+import { poll } from '../../support/studio/suite.mjs';
 
 const FILES = ['afledt/steder.json', 'afledt/anmeldt.json', 'udgivet.json'];
 
-const setUp = async port => {
-  const site = createStudioSite('studio-publish-failures');
-  check('failures: import of 119 places', importPlaces(site).code === 0);
-  const stop = await startServer(port, site);
-  const api = createStudioClient(port);
-  const { cookie } = site.mint('Test A');
-  const team = makeTeam(crypto.randomBytes(32));
-  await api.post(
+const saveDeviceKeys = (api, cookie) =>
+  api.post(
     'noegler-gem',
     { x: b64u(crypto.randomBytes(32)), k: b64u(crypto.randomBytes(1568)), sk: withOne(125) },
     cookie,
   );
+
+const setUp = async (port, part, start = startServer) => {
+  const site = createStudioSite(`studio-publish-${part}`);
+  check(`${part}: import of 119 places`, importPlaces(site).code === 0);
+  const stop = await start(port, site);
+  const api = createStudioClient(port);
+  const { cookie } = site.mint('Test A');
+  const team = makeTeam(crypto.randomBytes(32));
+  await saveDeviceKeys(api, cookie);
   await api.post(
     'hold-opret',
     { hold: withOne(1661), ed: team.edPublic, ml: team.mlPublic },
     cookie,
   );
   const publish = async () => (await publishWith(api, cookie, team)).finish;
-  return { site, stop, api, cookie, publish };
+  return { site, stop, api, cookie, team, publish };
+};
+
+const aSecondEditor = async ({ site, api, cookie, team }) => {
+  const second = site.mint('Test B');
+  await saveDeviceKeys(api, second.cookie);
+  await api.post(
+    'hold-pak',
+    { hold_nr: 1, pakker: [{ passkey: second.passkey, hold: withOne(1661) }] },
+    cookie,
+  );
+  const publish = async () => (await publishWith(api, second.cookie, team)).finish;
+  return { site, api, cookie: second.cookie, publish };
 };
 
 const visiblePlace = async ({ api, cookie }) =>
@@ -121,7 +138,7 @@ const aMapWithoutPlaces = async studio => {
 };
 
 export async function failedPublications(port) {
-  const studio = await setUp(port);
+  const studio = await setUp(port, 'failures');
   try {
     check('failures: a first publish', (await studio.publish())?.status === 200);
     const hidden = await hidePlace(studio);
@@ -133,5 +150,67 @@ export async function failedPublications(port) {
   } finally {
     await studio.stop();
     fs.rmSync(studio.site.data, { recursive: true, force: true });
+  }
+}
+
+// Whoever commits edition 2 waits right after the commit until the file `held` is gone.
+const HOLD_EDITION_TWO = `
+        $hold = data_dir_ready() . '/hold';
+        if (is_file($hold) && db_int('SELECT MAX(nr) FROM udgivelse') === 2 && @rename($hold, $hold . 't')) {
+            for ($i = 0; $i < 600 && is_file($hold . 't'); $i++) {
+                usleep(50000);
+                clearstatcache();
+            }
+        }`;
+
+const startWithAHold = async (port, site) => {
+  const build = studioCopy();
+  const file = path.join(build, 'app/database.php');
+  const [before, after, ...more] = fs.readFileSync(file, 'utf8').split("$pdo->exec('COMMIT');");
+  check('overlap: the place for the hold is found once', after !== undefined && !more.length);
+  fs.writeFileSync(file, `${before}$pdo->exec('COMMIT');${HOLD_EDITION_TWO}${after}`);
+  const env = { STUDIO_TEST: '1', STUDIO_NODE: process.execPath };
+  return (await startStudio({ build, port, data: site.data, env })).close;
+};
+
+export async function overlappingPublications(port) {
+  const first = await setUp(port, 'overlap', startWithAHold);
+  try {
+    const second = await aSecondEditor(first);
+    check('overlap: a first publish', (await first.publish())?.status === 200);
+    const hold = path.join(first.site.data, 'hold');
+    const slugs = [await hidePlace(first)];
+    fs.writeFileSync(hold, '');
+    const slow = first.publish();
+    const isHeld = await poll(() => fs.existsSync(`${hold}t`), 20000);
+    slugs.push(await hidePlace(second));
+    const quick = await second.publish();
+    const wasHeld = fs.existsSync(`${hold}t`);
+    fs.rmSync(`${hold}t`, { force: true });
+    const late = await slow;
+    check(
+      'overlap: edition 3 goes out while edition 2 waits after its commit',
+      isHeld && wasHeld && quick?.json?.nr === 3 && late?.json?.nr === 2,
+      [isHeld, wasHeld, quick?.text, late?.text],
+    );
+    const [open, reviewed, signed] = publicFiles(first).map(text => JSON.parse(text));
+    check(
+      'overlap: the older edition does not replace the newer one',
+      signed.nr === 3 &&
+        editions(first) === 3 &&
+        signed.blade.length === 117 &&
+        slugs.every(slug => !(slug in open) && !(slug in reviewed)),
+      [signed.nr, signed.blade.length],
+    );
+    check(
+      'overlap: nothing waits, nothing is left behind and udgivet tjek accepts the file',
+      (await first.api.get('hjem', first.cookie)).json?.venter === 0 &&
+        !leftovers(first).length &&
+        first.site.admin(['udgivet', 'tjek']).code === 0,
+      leftovers(first),
+    );
+  } finally {
+    await first.stop();
+    fs.rmSync(first.site.data, { recursive: true, force: true });
   }
 }
