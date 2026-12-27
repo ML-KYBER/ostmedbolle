@@ -220,6 +220,15 @@ listeners.storage({ key: CONSENT });
 check('gives way to a newer yes from another tab', page.consented() && !tab.saved.size);
 check('and the page is told', changes === 1, changes);
 
+const newer = JSON.stringify({ ...yes, tid: Date.now() + 5 });
+start();
+saved.set(CONSENT, newer);
+tab.start({}, { [CONSENT]: { v: 1, valg: 'nej', tid: Date.now() } });
+page = await openPage();
+page.watchNo(() => {});
+check('from the tab is not written over a newer yes', saved.get(CONSENT) === newer);
+check('and is gone from the tab', !tab.saved.size && page.consented());
+
 start({}, OLD_YES);
 tab.start({}, { [CONSENT]: { v: 1, valg: 'nej', tid: Date.now() - 366 * 86400000 } });
 check('in the tab is forgotten after a year too', (await openPage()).consented());
