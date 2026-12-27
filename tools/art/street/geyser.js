@@ -17,13 +17,13 @@ import {
 } from './shapes.js';
 import { blob } from './townsfolk.js';
 
-export const abyssSign = () => {
+export const abyssSign = (ground = 214) => {
   const r = seeded(257);
   return (
-    shape(blob(70, 214, 34, 9, 3, r), ABYSS_STONE, 2.6) +
-    line('M70,212L70,40', 10) +
-    line('M70,212L70,40', 5.6, WOOD) +
-    line('M67,200L66,60', 1.6, BARK, { opacity: '.5' }) +
+    shape(blob(70, ground, 34, 9, 3, r), ABYSS_STONE, 2.6) +
+    line(`M70,${ground - 2}L70,40`, 10) +
+    line(`M70,${ground - 2}L70,40`, 5.6, WOOD) +
+    line(`M67,${ground - 14}L66,60`, 1.6, BARK, { opacity: '.5' }) +
     plate(
       drawn(
         [

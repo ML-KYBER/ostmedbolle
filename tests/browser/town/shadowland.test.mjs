@@ -57,6 +57,10 @@ const look = page =>
       tag: box('.skygge-port b'),
       label: box('.skygge-port span'),
       walker: box('.bollenaut'),
+      guard: box('.vogter'),
+      post: box('.vejskilt'),
+      board: box('.vejskilt b'),
+      word: document.querySelector('.vejskilt b').scrollWidth,
       castle: running('.skyggeborg .tp'),
       land: running('.skygge .tp'),
       vw: innerWidth,
@@ -198,6 +202,16 @@ const atTheGate = async (page, { label, calm }) => {
     `${label}: the Bollenaut stands at the gate`,
     middle >= at.gate.l && middle <= at.gate.r,
     JSON.stringify([middle, at.gate]),
+  );
+  check(
+    `${label}: a signpost past the gate points on to Bolleflugten`,
+    at.post.l >= at.gate.r && at.post.r <= at.vw && at.word <= at.board.w + 1,
+    JSON.stringify([at.gate, at.post, at.word, at.board.w, at.vw]),
+  );
+  check(
+    `${label}: the signpost leaves Vogteren and the name of the castle free`,
+    at.guard.r <= at.post.l && at.tag.b <= at.post.t + at.post.h * 0.16,
+    JSON.stringify([at.guard, at.tag, at.post]),
   );
   if (calm)
     check(
