@@ -10,10 +10,23 @@ import {
 import { submitRun } from '../games/run.js';
 import { scoreApi } from './api.js';
 import { keepNameCharacters, sameName, typedName, validName } from './name-rules.js';
-import { makeKey, rememberName, showKey, storedKey } from './name-key.js';
+import {
+  dropUnusedKey,
+  keepKey,
+  makeKey,
+  ownNames,
+  rememberName,
+  showKey,
+  storedKey,
+} from './name-key.js';
 import { NAME_TEXT, renderNameTools, setupNameTools } from './name-tools.js';
 
 export const board = { tab: 'day', data: null, err: false, mine: null };
+
+let codeUnseen = false;
+
+/** An answer that comes after the next game has begun belongs to a card that is gone. */
+const stillShown = run => state.run === run;
 
 const emptyText = rows => {
   if (rows) return 'Ingen på listen endnu. Bliv den første.';
@@ -52,16 +65,18 @@ function renderBoard() {
 }
 
 export function loadBoard() {
+  const { run } = state;
   board.err = false;
   renderBoard();
   scoreApi()
     .then(data => {
-      if (!board.mine) {
+      if (!board.mine && stillShown(run)) {
         board.data = data;
         renderBoard();
       }
     })
     .catch(() => {
+      if (!stillShown(run)) return;
       board.err = true;
       renderBoard();
     });
@@ -133,6 +148,11 @@ const scoreSaved = (data, run, { name, key, known }) => {
   const shown = validName(data.navn) ? data.navn : name;
   rememberName(key, shown);
   run.token = null;
+  if (!stillShown(run)) {
+    codeUnseen = !known;
+    return;
+  }
+  codeUnseen = false;
   board.mine = { n: shown, s: data.score };
   board.data = data;
   board.tab = 'day';
@@ -150,24 +170,45 @@ const scoreRefused = ({ code }) => {
   showSaved(SAVE_PROBLEMS[code] || NOT_SAVED);
 };
 
+/** A first save whose answer was lost has used the game up, and the name is there under our key. */
+async function findLostSave(run, { name, key }) {
+  const { navne } = await scoreApi({ action: 'navne', game: run.id, kode: key });
+  if (!navne.some(own => sameName(own, name))) throw new Error('fejl');
+  const boards = await scoreApi();
+  return { ...boards, score: run.game.score };
+}
+
+function saveFailed(error, run, save) {
+  if (error.code && save.fresh) dropUnusedKey();
+  if (error.code !== 'token' || save.known || save.fresh) {
+    if (stillShown(run)) scoreRefused(error);
+    return;
+  }
+  return findLostSave(run, save).then(
+    data => scoreSaved(data, run, save),
+    () => stillShown(run) && scoreRefused(error),
+  );
+}
+
 function submitScore() {
   const name = typedName(nameInput.value);
   if (!validName(name)) return nameFailed(NAME_TEXT.format);
   if (!state.run) return;
   const run = state.run;
-  const known = storedKey();
-  let key;
+  const kept = storedKey();
+  const save = { name, key: kept, fresh: !kept, known: ownNames().length > 0 && !codeUnseen };
   try {
-    key = known || makeKey();
+    save.key ??= makeKey();
   } catch {
     return showSaved(NOT_SAVED);
   }
+  if (save.fresh) keepKey(save.key);
   saveButton.disabled = true;
-  submitRun(run, name, key)
-    .then(data => scoreSaved(data, run, { name, key, known }))
-    .catch(scoreRefused)
+  submitRun(run, name, save.key)
+    .then(data => scoreSaved(data, run, save))
+    .catch(error => saveFailed(error, run, save))
     .finally(() => {
-      saveButton.disabled = false;
+      if (stillShown(run)) saveButton.disabled = false;
     });
 }
 

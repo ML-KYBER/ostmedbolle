@@ -61,6 +61,16 @@ function persist(key, names) {
   }
 }
 
+/** Kept before it is sent: when the answer is lost, the name may be ours under this key. */
+export function keepKey(key) {
+  memory.key = key;
+  storage.set(KEY_ITEM, key);
+}
+
+export function dropUnusedKey() {
+  if (!ownNames().length) persist(null, []);
+}
+
 export function rememberName(key, name) {
   const names = ownNames();
   if (!names.some(own => sameName(own, name))) names.push(name);

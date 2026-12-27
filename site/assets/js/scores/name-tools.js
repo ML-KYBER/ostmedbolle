@@ -71,7 +71,7 @@ export function createNameTools(config) {
 
   const render = () => {
     const names = ownNames();
-    if (note) note.hidden = Boolean(storedKey());
+    if (note) note.hidden = names.length > 0;
     own.hidden = !names.length;
     if (heading) heading.hidden = !names.length;
     own.replaceChildren(

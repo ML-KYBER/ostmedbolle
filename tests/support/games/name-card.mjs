@@ -99,6 +99,9 @@ const refuseStorage = () => {
   };
 };
 
+/** What the stand-in answers when the connection goes before the answer is there. */
+export const LOST = Symbol('lost');
+
 /** A browser of its own, on the town, with the stand-in for the score endpoint. */
 export const openCard = async (browser, base, device, stub, { store: kept, refuse } = {}) => {
   const visit = await openVisitor(browser, base, {
@@ -108,10 +111,12 @@ export const openCard = async (browser, base, device, stub, { store: kept, refus
   });
   const { context, page } = visit;
   if (refuse) await context.addInitScript(refuseStorage);
-  await context.route('**/api/score.php*', route => {
+  await context.route('**/api/score.php*', async route => {
     const request = route.request();
     const body = request.method() === 'POST' ? JSON.parse(request.postData() || '{}') : null;
-    const [status, data] = stub.handle(request.method(), body);
+    const answer = await stub.handle(request.method(), body);
+    if (answer === LOST) return route.abort();
+    const [status, data] = answer;
     route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) });
   });
   await page.goto(`${base}/`, { referer: `${base}/pitch/` });

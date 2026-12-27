@@ -11,6 +11,7 @@ import {
   resultEl,
   resultLeadEl,
   root,
+  saveButton,
   savedMessage,
   scoreEl,
   scoreForm,
@@ -134,6 +135,7 @@ export function gameOver() {
   bestEl.textContent =
     isRecord && score > 0 ? 'Ny rekord!' : `Din rekord: ${Math.max(best, score)}`;
   scoreForm.hidden = score < 1;
+  saveButton.disabled = false;
   savedMessage.hidden = true;
   nameInput.value = lastName();
   nameInput.removeAttribute('aria-invalid');
