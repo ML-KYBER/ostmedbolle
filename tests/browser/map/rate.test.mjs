@@ -123,10 +123,15 @@ const comeBack = async (browser, device, check, name) => {
     check(`the button says ${label}`, (await deleteButton.textContent()) === label);
     await deleteButton.click();
   };
-  const twice = async () => {
+  const twice = async placeName => {
     await press('Slet min bedømmelse');
     await press('Tryk igen for at slette');
     await deleteButton.waitFor({ state: 'detached', timeout: 8000 });
+    const focused = await page.evaluate(() => {
+      const { tagName, textContent } = document.activeElement;
+      return `${tagName} ${textContent}`;
+    });
+    check(`focus goes to the name of ${placeName}`, focused === `H2 ${placeName}`, focused);
   };
 
   await page.waitForSelector('#sted.ind', { timeout: 20_000 });
@@ -134,7 +139,7 @@ const comeBack = async (browser, device, check, name) => {
   await openForm(page);
   await deleteButton.scrollIntoViewIfNeeded();
   await page.screenshot({ path: path.join(SHOTS, `again-${name}.png`) });
-  await twice();
+  await twice('Juno');
   check('an old rating is deleted from its form', (await kept()).join() === 'il-buco');
 
   await page.goto(`${address}/kort/#il-buco`);
@@ -146,7 +151,7 @@ const comeBack = async (browser, device, check, name) => {
   await page.waitForTimeout(700);
   await deleteButton.scrollIntoViewIfNeeded();
   await page.screenshot({ path: path.join(SHOTS, `closed-${name}.png`) });
-  await twice();
+  await twice('Il Buco');
   check('and one of a closed place from its card', !(await kept()).length, await kept());
   const asked = sent.filter(body => body.action === 'slet').map(body => body.sted);
   check('the server is asked for both', asked.join() === 'juno,il-buco', asked);
@@ -250,4 +255,9 @@ for (const [label, engine, device] of [
   await secondThoughtsWhileSending(browser, device, part(`${label} while sending`));
   await browser.close();
 }
+
+const small = { ...devices['iPhone 13'], viewport: { width: 320, height: 568 } };
+const browser = await webkit.launch();
+await comeBack(browser, small, part('webkit 320 again'), 'webkit-320');
+await browser.close();
 finish();

@@ -110,6 +110,14 @@ const inTurn = (place, work) => {
   return turn;
 };
 
+const focusPlaceName = () => {
+  const names = [...sheetContent.querySelectorAll('h2')];
+  const shown = names.find(name => name.getClientRects().length);
+  if (!shown) return;
+  shown.tabIndex = -1;
+  shown.focus({ preventScroll: true });
+};
+
 /** `hold` gets true while the deletion is on its way, and false if it failed. */
 const deleteButton = (place, status, hold = () => {}) => {
   const button = createButton('ryd', 'Slet min bedømmelse');
@@ -128,8 +136,9 @@ const deleteButton = (place, status, hold = () => {}) => {
       delete ratings[place.slug];
       storage.write('bmo-bedom', ratings);
       rememberCommunityScore(place.slug, deleted.folk);
-      if (activePlace() === place && button.isConnected) showPlace(place, false);
-      else showCommunityScore(place);
+      if (activePlace() !== place || !button.isConnected) return showCommunityScore(place);
+      showPlace(place, false);
+      focusPlaceName();
     } catch (error) {
       status.textContent = ERROR_MESSAGES[error.code] || FALLBACK_ERROR;
       button.disabled = false;
