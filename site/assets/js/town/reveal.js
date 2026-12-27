@@ -10,7 +10,14 @@ const CASTLE_MS = 900;
 const MIN_UP_AT = 1300;
 const WALK_SPEED = 0.32;
 const SETTLE_PX = 3;
-const LAST_UP = ['.gade-mellem', '.gade-pynt', '.gade-forgrund', '.gade > p', '.gade-pil'];
+const LAST_UP = [
+  '.gade-mellem',
+  '.gade-pynt',
+  '.gade-forgrund',
+  '.gade > p',
+  '.gade-pil.venstre',
+  '.gade-pil.hoejre',
+];
 const MODIFIERS = ['Shift', 'Control', 'Alt', 'Meta'];
 
 const root = document.documentElement;

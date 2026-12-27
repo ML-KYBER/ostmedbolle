@@ -143,6 +143,16 @@ const giveAnswer = async (page, tag, outcome, phone) => {
       page.stat.length === 0 && (await stored(page, 'bmo-samtykke')) === null,
     );
   await waitCls(page, 'velk-rejs');
+  const arrows = await page.evaluate(() =>
+    [...document.querySelectorAll('.gade-pil')].map(arrow =>
+      Math.max(0, ...arrow.getAnimations().map(({ effect }) => effect.getTiming().delay)),
+    ),
+  );
+  check(
+    `${tag} both arrows come up together`,
+    arrows.length === 2 && arrows[0] === arrows[1],
+    arrows.join(),
+  );
   await sleep(1100);
 };
 
