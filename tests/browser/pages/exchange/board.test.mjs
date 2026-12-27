@@ -205,7 +205,7 @@ const scoreOfZero = async (browser, label, device) => {
   await load(page);
   const cells = await page.locator('#tavle tbody .c-point').allTextContents();
   check(label + ' a score of zero: the board is drawn', cells.length > 50, cells.length);
-  check(label + ' a score of zero: says ingen', cells.includes('uden\u00a0point'), cells.at(-1));
+  check(label + ' a score of zero: says ingen', cells.includes('ingen'), cells.at(-1));
   check(label + ' a score of zero: no errors', troubles.length === 0, troubles.join(' | '));
   await context.close();
 };
