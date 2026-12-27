@@ -1,7 +1,7 @@
 import { openDialogue } from '../../assets/js/town/dialogue.js';
 import { cheeseBank } from '../../assets/js/cheese/bank.js';
 import { dayKey, freightFor } from '../game/daily.js';
-import { NAMES, PAGE, QUAY, SHOP } from '../game/lines.js';
+import { NAMES, QUAY, SHOP } from '../game/lines.js';
 import { isNight } from '../game/night.js';
 import { freightStep, isDone, isTold, nextGood, sea, tell } from '../game/state.js';
 import { loadSixes } from '../game/sixes.js';
@@ -17,47 +17,51 @@ const shopWithin = () => {
   const good = nextGood();
   const bank = cheeseBank();
   if (!isDone('fyr') || !good || good.price > bank || isTold(`vare-${good.id}`)) return null;
-  tell(`vare-${good.id}`);
-  return { text: QUAY.shopWithin(SHOP.goods[good.id][0], bank), choices: [GO, STAY] };
+  const text = QUAY.shopWithin(SHOP.goods[good.id][0], bank);
+  return { once: `vare-${good.id}`, short: QUAY.news.shop, text, choices: [GO, STAY] };
 };
 
-const freightWaiting = today =>
-  isDone('hvede') && !freightStep(today)
-    ? {
-        text: QUAY.freight(freightFor(today).name),
-        choices: [{ id: 'fragt', label: QUAY.freightLoad }, STAY],
-      }
-    : null;
+const freightWaiting = today => {
+  if (!isDone('hvede') || freightStep(today)) return null;
+  const load = { id: 'fragt', label: QUAY.freightLoad };
+  const text = QUAY.freight(freightFor(today).name);
+  return { short: QUAY.news.freight, text, choices: [load, STAY] };
+};
 
-const dailyCheese = today =>
-  isDone('ost') && sea().done.ost.day !== today && tell(`ost-${today}`)
-    ? { text: QUAY.dailyCheese, choices: [GO, STAY] }
-    : null;
+const dailyCheese = today => {
+  const once = `ost-${today}`;
+  if (!isDone('ost') || sea().done.ost.day === today || isTold(once)) return null;
+  return { once, short: QUAY.news.cheese, text: QUAY.dailyCheese, choices: [GO, STAY] };
+};
 
 const nightTip = () =>
-  sea().trips > 1 && !isNight() && tell('nat')
-    ? { text: QUAY.nightTip, choices: [GO, STAY], sky: true }
+  sea().trips > 1 && !isNight() && !isTold('nat')
+    ? { once: 'nat', short: QUAY.news.night, text: QUAY.nightTip, choices: [GO, STAY], sky: true }
     : null;
 
-const plainLine = home => {
-  if (isDone('seks')) return { text: QUAY.afterStory, choices: [GO, STAY] };
-  return { text: home ? QUAY.home : QUAY.again, choices: [GO, STAY] };
-};
+const welcome = home =>
+  home && !isDone('seks') ? { short: QUAY.news.home, text: QUAY.home, choices: [GO, STAY] } : null;
 
-const lineNow = home => {
+const newsNow = home => {
   const today = dayKey();
-  return (
-    shopWithin() ?? freightWaiting(today) ?? dailyCheese(today) ?? nightTip() ?? plainLine(home)
-  );
+  return shopWithin() ?? freightWaiting(today) ?? dailyCheese(today) ?? nightTip() ?? welcome(home);
 };
 
-export const createCaptain = ({ onPose, onSky }) => {
+const plainLine = () => ({
+  text: isDone('seks') ? QUAY.afterStory : QUAY.again,
+  choices: [GO, STAY],
+});
+
+/** The few words above his head when he has something to tell. */
+export const newsFor = home => (sea().met ? (newsNow(home)?.short ?? '') : '');
+
+export const createCaptain = ({ onPose, onSpeak, onSky }) => {
   let open = null;
-  let story = false;
   let turn = 0;
 
   const speak = (text, choices, pose) => {
     onPose(pose);
+    onSpeak();
     open = say(text, choices);
     return open;
   };
@@ -67,7 +71,6 @@ export const createCaptain = ({ onPose, onSky }) => {
     const answer = await steps(mine);
     if (mine !== turn) return null;
     open = null;
-    story = false;
     onPose('kaptajn');
     return answer;
   };
@@ -76,12 +79,8 @@ export const createCaptain = ({ onPose, onSky }) => {
     get talking() {
       return Boolean(open);
     },
-    get telling() {
-      return story;
-    },
 
     tellStory() {
-      story = true;
       return run(async mine => {
         const { lists, triple } = await loadSixes();
         if (mine !== turn) return null;
@@ -91,20 +90,23 @@ export const createCaptain = ({ onPose, onSky }) => {
           ost: lists.ost.length,
           triple: triple?.navn ?? null,
         });
-        const first = await speak(
-          `${QUAY.hello[0]} ${legend[0]}`,
-          [{ id: 'videre', label: PAGE.tellMe }],
-          'kaptajn',
-        );
-        if (first !== 'videre' || mine !== turn) return 'omkring';
-        return (
-          (await speak(`${legend[1]} ${QUAY.offer}`, [GO, STAY], 'kaptajn-roert')) ?? 'omkring'
-        );
+        const pages = [
+          [QUAY.hello, 'kaptajn', [{ id: 'videre', label: QUAY.whatHappened }]],
+          [legend, 'kaptajn-roert', [{ id: 'videre', label: QUAY.whatNow }]],
+          [QUAY.offer, 'kaptajn-peger', [GO, STAY]],
+        ];
+        let answer = 'videre';
+        for (const [text, pose, choices] of pages) {
+          if (answer !== 'videre' || mine !== turn) break;
+          answer = await speak(text, choices, pose);
+        }
+        return answer ?? 'omkring';
       });
     },
 
     greet({ home }) {
-      const { text, choices, sky } = lineNow(home);
+      const { text, choices, sky, once } = newsNow(home) ?? plainLine();
+      if (once) tell(once);
       if (sky) onSky?.();
       return run(async () => (await speak(text, choices, 'kaptajn-peger')) ?? 'omkring');
     },
@@ -113,15 +115,10 @@ export const createCaptain = ({ onPose, onSky }) => {
       return run(async () => (await speak(text, [STAY], 'kaptajn-daase')) ?? 'omkring');
     },
 
-    hush() {
-      open?.close('omkring');
-    },
-
     drop() {
       turn++;
       open?.close();
       open = null;
-      story = false;
     },
   };
 };

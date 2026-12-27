@@ -50,6 +50,7 @@
   left: 0;
   width: 0;
   height: 0;
+  will-change: transform;
 }
 .kaj .lag {
   position: absolute;
@@ -256,8 +257,13 @@
   opacity: 1;
   visibility: visible;
 }
+.kaj .stop-kaptajn {
+  z-index: 1;
+}
 .kaj-raab {
   position: absolute;
+  bottom: calc(100% + 8 * var(--s));
+  left: 50%;
 }
 .kaj-raab span {
   position: absolute;
@@ -273,7 +279,7 @@
   border: 2px solid #2b1d14;
   border-radius: 1.2em;
   box-shadow: 2px 2px 0 #2b1d14;
-  translate: -50% 0;
+  translate: calc(var(--skub, 0px) - 50%) 0;
   transform-origin: 50% 100%;
 }
 .kaj .kaj-himmellys {

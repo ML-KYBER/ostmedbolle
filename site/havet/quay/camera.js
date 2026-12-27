@@ -1,10 +1,33 @@
 import { dialogueOpen } from '../../assets/js/town/dialogue.js';
-import { smooth } from '../../assets/js/core/easing.js';
-import { WATERLINE } from './set.js';
+import { smooth, smoothstep } from '../../assets/js/core/easing.js';
+import { BOUNDS, WATERLINE } from './set.js';
 
 const EASE = 5;
-const LEAD = 0.31;
-const TALK_X = 1640;
+const PLACE = { mid: 0.5, ahead: 0.3 };
+const TURN = { from: 960, to: 1340 };
+const KNEE = 120;
+
+/** Stops at the limit like a foot on a brake: `side` is 1 for an upper limit, -1 for a lower one. */
+const softly = (value, limit, side, knee) => {
+  const over = (value - limit) * side + knee;
+  if (over <= 0) return value;
+  if (over >= 2 * knee) return limit;
+  return value - (side * over * over) / (4 * knee);
+};
+
+/**
+ * Where the camera is when the hero is at `x`. He keeps his place on the screen: in the middle on
+ * a phone, and further to the left as he nears the boat, so there is room for it.
+ */
+export const cameraAt = (x, { width, tall, frame }) => {
+  const near = tall ? smoothstep(TURN.from, TURN.to, x) : 1;
+  const place = PLACE.mid + (PLACE.ahead - PLACE.mid) * near;
+  const most = frame.x;
+  const least = Math.min(most, BOUNDS.camera + width / 2);
+  const knee = Math.min(KNEE, (most - least) / 2);
+  const wanted = x + (0.5 - place) * width;
+  return softly(softly(wanted, least, -1, knee / 2), most, 1, knee);
+};
 
 export const createCamera = view => {
   let glide = null;
@@ -12,8 +35,6 @@ export const createCamera = view => {
 
   document.addEventListener('dialogue:open', event => (box = event.detail.element));
   document.addEventListener('dialogue:close', () => (box = null));
-
-  const follow = hero => view.clamp(hero.x + hero.facing * Math.min(240, view.width * LEAD));
 
   const lift = () => {
     if (!box?.isConnected || !dialogueOpen()) return 0;
@@ -23,11 +44,19 @@ export const createCamera = view => {
     return Math.max(0, Math.min(water - roof, head - 8));
   };
 
+  const glideOn = dt => {
+    glide.time = Math.min(glide.length, glide.time + dt);
+    const eased = smooth(glide.time / glide.length);
+    view.x = glide.x + (view.frame.x - glide.x) * eased;
+    view.shift = glide.shift * (1 - eased);
+    view.draw();
+  };
+
   return {
-    jump(hero) {
+    jump(x) {
       glide = null;
       view.shift = 0;
-      view.x = follow(hero);
+      view.x = cameraAt(x, view);
       view.draw();
     },
 
@@ -43,28 +72,14 @@ export const createCamera = view => {
       view.draw();
     },
 
-    update(dt, { hero, talking, focus, locked, quiet }) {
-      let x;
-      let shift;
+    update(dt, { x, talking, locked, quiet }) {
       if (locked) {
-        if (!glide) return;
-        glide.time = Math.min(glide.length, glide.time + dt);
-        const t = glide.time / glide.length;
-        const eased = smooth(t);
-        view.x = glide.x + (view.frame.x - glide.x) * eased;
-        view.shift = glide.shift * (1 - eased);
-        view.draw();
+        if (glide) glideOn(dt);
         return;
       }
-      if (talking) {
-        x = view.width < 900 ? view.clamp(TALK_X) : view.frame.x;
-        shift = lift();
-      } else {
-        x = focus ? view.clamp(focus.x + focus.width / 2) : follow(hero);
-        shift = 0;
-      }
+      const nextX = cameraAt(x, view);
+      const shift = talking ? lift() : 0;
       const part = quiet ? 1 : 1 - Math.exp(-dt * EASE);
-      const nextX = view.x + (x - view.x) * part;
       const nextShift = view.shift + (shift - view.shift) * part;
       if (Math.abs(nextX - view.x) < 0.02 && Math.abs(nextShift - view.shift) < 0.02) return;
       view.x = nextX;

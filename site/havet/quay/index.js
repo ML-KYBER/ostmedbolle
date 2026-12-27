@@ -1,14 +1,18 @@
 import { wornHat } from '../../assets/js/kiosk/hats.js';
 import { built, isDone, sea } from '../game/state.js';
 import { el, calm } from '../cards/dom.js';
+import { cardOpen } from '../cards/card.js';
+import { dialogueOpen } from '../../assets/js/town/dialogue.js';
 import { SEATED, createActors } from './actors.js';
+import { createArrows } from './arrows.js';
 import { createCall } from './call.js';
-import { createCaptain } from './captain.js';
+import { createCaptain, newsFor } from './captain.js';
 import { createCamera } from './camera.js';
 import { createErrands } from './errands.js';
+import { followFinger } from './finger.js';
 import { createFlight } from './flight.js';
 import { createFrame } from './frame.js';
-import { createInput } from './input.js';
+import { followKeys, followWheel } from './input.js';
 import { createGull, createSmoke } from './life.js';
 import { createScene } from './scene.js';
 import { createSkyButton } from './sky-button.js';
@@ -18,55 +22,65 @@ import { createWalking } from './walking.js';
 
 const HOP = 0.8;
 const LANDINGS = {
-  by: { at: 1180, facing: 1, from: { x: 940, up: 430 }, arc: 90 },
+  by: { at: 1240, facing: 1, from: { x: 1000, up: 430 }, arc: 90 },
   hav: { at: 1430, facing: -1, from: SEATED, arc: 130 },
 };
-const CARD_KEYS = { k: 'kort', b: 'bog' };
+const CARD_KEYS = { k: 'kort', m: 'kort', b: 'bog' };
 
 const stopOf = id => STOPS.find(stop => stop.id === id);
 
-const wireHands = quay => {
-  const { state, root, world, view, scene, walking, captain, errands, play } = quay;
-  const { hero } = walking;
+const walkWithFocus = ({ state, walking, blocked }) => ({
+  onFocus(stop) {
+    state.focused = stop;
+    if (stop && !blocked()) walking.go(stop.at);
+  },
+});
+
+const wireThings = quay => {
+  const { state, view, world, scene, errands, play, quiet } = quay;
   quay.stops = createStops(world, view, {
     layer: scene.layers.bag,
     onChoose: errands.choose,
-    onFocus: stop => (state.focused = stop),
+    ...walkWithFocus(quay),
   });
-  quay.sky = createSkyButton(quay.stops.nav, view);
-  quay.call = createCall(scene.layers.folk, view, {
+  const { buttons, nav } = quay.stops;
+  quay.sky = createSkyButton(nav, view);
+  quay.call = createCall(buttons.get('kaptajn'), view, {
     onShout: () => play('talk', { who: 'kaptajn' }),
-    onFetch: () => !quay.quiet() && errands.choose(stopOf('kaptajn')),
+    onFetch: () => !quiet() && errands.choose(stopOf('kaptajn')),
   });
-  for (const [id, button] of quay.stops.buttons) {
+  for (const [id, button] of buttons) {
     button.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse') state.hovered = id;
     });
     button.addEventListener('pointerleave', () => (state.hovered = null));
   }
-  quay.interrupt = () => {
-    if (captain.talking && !captain.telling) captain.hush();
-    return !captain.talking;
-  };
-  quay.input = createInput(root, view, {
-    onHold(x) {
-      if (!state.casting && quay.interrupt()) walking.go(x);
-    },
-    onTap(x, y) {
-      if (state.casting || captain.talking) return;
+};
+
+const wireHands = quay => {
+  const { root, view, walking, errands, blocked, quiet } = quay;
+  const { hero } = walking;
+  const hands = { walking, blocked, quiet };
+  quay.arrows = createArrows(root, hands);
+  followFinger(root, view, {
+    ...hands,
+    onTap(event) {
+      const box = root.getBoundingClientRect();
+      const x = view.worldX(event.clientX - box.left);
+      const y = view.worldY(event.clientY - box.top);
       const onHero = Math.abs(x - hero.x) < 62 && y > 560 - hero.up && y < 730 - hero.up;
       if (onHero) walking.jump();
       else walking.go(x);
     },
-    onRelease: () => walking.stop(),
-    onJump: () => !state.casting && walking.jump(),
+  });
+  followWheel(root, view, hands);
+  followKeys(quay.stops.nav, {
+    ...hands,
     onUse() {
       const stop = nearStop(hero.x);
       if (stop) errands.visit(stop.id);
     },
-    onKey(key) {
-      if (!state.casting && CARD_KEYS[key]) quay.onOpen(CARD_KEYS[key]);
-    },
+    onKey: key => CARD_KEYS[key] && quay.onOpen(CARD_KEYS[key]),
   });
 };
 
@@ -91,12 +105,17 @@ const build = options => {
     gull: createGull(scene.layers.folk, view, play),
     smoke: createSmoke(scene.layers.skib, view),
     camera: createCamera(view),
-    walking: createWalking({ sound: play, onArrive: id => quay.errands.visit(id) }),
-    captain: createCaptain({
-      onPose(pose) {
-        actors.pose(pose);
-        if (pose !== 'kaptajn') play('talk', { who: 'kaptajn' });
+    walking: createWalking({
+      sound: play,
+      onArrive: id => quay.errands.visit(id),
+      onExit() {
+        play('paper');
+        quay.onLeave();
       },
+    }),
+    captain: createCaptain({
+      onPose: actors.pose,
+      onSpeak: () => play('talk', { who: 'kaptajn' }),
       onSky: () => quay.sky.call(),
     }),
     state: {
@@ -106,11 +125,19 @@ const build = options => {
       home: false,
       focused: null,
       hovered: null,
+      news: '',
       night,
     },
   };
   quay.flight = createFlight(quay.walking.hero);
+  quay.blocked = () =>
+    !quay.state.active ||
+    quay.state.casting ||
+    quay.captain.talking ||
+    cardOpen() ||
+    dialogueOpen();
   quay.errands = createErrands(quay);
+  wireThings(quay);
   wireHands(quay);
   quay.frame = createFrame(quay);
   return quay;
@@ -119,7 +146,7 @@ const build = options => {
 export const createQuay = options => {
   const quay = build(options);
   const { state, root, view, scene, actors, gull, smoke, camera, walking, flight, captain } = quay;
-  const { errands, sky, call, input, frame, play, quiet } = quay;
+  const { errands, sky, call, frame, play, quiet } = quay;
   const { hero } = walking;
 
   const refresh = () => {
@@ -130,12 +157,14 @@ export const createQuay = options => {
     root.classList.toggle('vaagen', isDone('fyr'));
     root.classList.toggle('sover', !isDone('fyr'));
     sky.refresh();
+    state.news = newsFor(state.home);
     view.draw();
   };
 
   const measure = () => {
     if (!state.active) return;
     view.measure();
+    call.measure();
     if (state.casting) camera.cut();
     actors.paint(hero);
     gull.paint();
@@ -153,7 +182,7 @@ export const createQuay = options => {
     hero.facing = facing;
     refresh();
     view.measure();
-    camera.jump(hero);
+    camera.jump(at);
     if (!quiet()) {
       const then = () => play('splash', { size: 0.1 });
       flight.start({ from, to: { x: at, up: 0 }, seconds: HOP, arc, then });
@@ -181,7 +210,6 @@ export const createQuay = options => {
       actors.pose('kaptajn');
       gull.show(true);
       land(LANDINGS[from]);
-      input.listen();
       watch.observe(root);
       for (const [type, listener] of news) document.addEventListener(type, listener);
       frame.start();
@@ -191,7 +219,6 @@ export const createQuay = options => {
       state.active = false;
       frame.stop();
       captain.drop();
-      input.silence();
       watch.disconnect();
       for (const [type, listener] of news) document.removeEventListener(type, listener);
       root.hidden = true;

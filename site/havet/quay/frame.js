@@ -7,7 +7,7 @@ const LIT = ['tavle', 'baadhus'];
 
 export const createFrame = quay => {
   const { state, root, scene, actors, gull, camera, walking, flight, captain } = quay;
-  const { stops, call, input, errands, interrupt, quiet } = quay;
+  const { stops, call, arrows, errands, blocked, quiet } = quay;
   const { hero } = walking;
   let frame = 0;
   let last = 0;
@@ -19,10 +19,8 @@ export const createFrame = quay => {
       return;
     }
     if (state.casting) return;
-    const holding = input.holdingAt;
-    if (holding !== null && !captain.talking) walking.go(holding);
-    const { push } = input;
-    walking.update(dt, push && !interrupt() ? 0 : push);
+    if (blocked()) walking.release();
+    walking.update(dt, quiet());
   };
 
   const lightUp = stop => {
@@ -40,16 +38,14 @@ export const createFrame = quay => {
   };
 
   const meet = stop => {
-    if (state.greeted || captain.talking || stop?.id !== 'kaptajn') return;
-    if (!sea().met) {
-      walking.stop();
-      input.release();
-      errands.talk('tellStory');
-      return;
-    }
-    const passing = walking.waiting && walking.waiting !== 'kaptajn';
-    if (!passing && !hero.moving) errands.talk('greet');
+    if (sea().met || state.greeted || captain.talking || stop?.id !== 'kaptajn') return;
+    walking.halt();
+    errands.talk();
   };
+
+  const waitsForVisitor = () =>
+    !sea().met && !captain.talking && !state.casting && !flight.on && !cardOpen();
+  const newsToShow = () => (state.greeted || captain.talking || state.casting ? '' : state.news);
 
   const tick = now => {
     if (!state.active) return;
@@ -63,21 +59,21 @@ export const createFrame = quay => {
       lightUp(stop);
       meet(stop);
     }
-    const alone = !sea().met && !captain.talking && !state.casting && !flight.on && !cardOpen();
-    call.update(dt, alone && !hero.moving);
+    const alone = waitsForVisitor();
+    call.update(dt, { alone: alone && !hero.moving, news: newsToShow() });
     if (!state.casting) {
       gull.update(dt, hero.x, quiet());
       if (alone)
         actors.pose(!quiet() && Math.floor(clock / WAVE) % 3 ? 'kaptajn-peger' : 'kaptajn');
     }
     camera.update(dt, {
-      hero,
+      x: flight.goal ?? hero.x,
       talking: captain.talking,
-      focus: state.focused,
       locked: state.casting,
       quiet: quiet(),
     });
     actors.paint(hero);
+    arrows(hero.x);
   };
 
   return {

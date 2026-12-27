@@ -2,18 +2,19 @@ import { symbolUse } from '../game/art.js';
 import { PAGE, QUAY } from '../game/lines.js';
 import { makeSvg } from '../../assets/js/core/elements.js';
 import { el } from '../cards/dom.js';
-import { SIGN } from './set.js';
+import { BOUNDS, SIGN } from './set.js';
 
 export const STOPS = [
-  { id: 'by', at: -190, x: SIGN.x, y: SIGN.y, width: SIGN.width, height: SIGN.height },
+  { id: 'by', at: BOUNDS.sign, x: SIGN.x, y: SIGN.y, width: SIGN.width, height: SIGN.height },
   { id: 'tavle', at: 940, x: 828, y: 484, width: 224, height: 240 },
   { id: 'baadhus', at: 1240, x: 1085, y: 300, width: 350, height: 424 },
   { id: 'kaptajn', at: 1392, x: 1436, y: 560, width: 128, height: 164 },
-  { id: 'jolle', at: 1540, x: 1575, y: 520, width: 265, height: 270 },
+  { id: 'jolle', at: BOUNDS.walkTo, x: 1575, y: 520, width: 265, height: 270 },
 ];
 
 const NEAR = 85;
 const TAG_AT = 750;
+const TAG_ABOVE = 496;
 
 export const nearStop = x =>
   STOPS.map(stop => ({ stop, away: Math.abs(x - stop.at) }))
@@ -57,7 +58,8 @@ export const createStops = (world, view, { layer, onChoose, onFocus }) => {
       },
       el('span', { class: 'kaj-maerke' }, QUAY.stops[stop.id]),
     );
-    button.querySelector('.kaj-maerke').style.top = `calc(${TAG_AT - stop.y} * var(--s))`;
+    const tag = stop.id === 'by' ? TAG_ABOVE : TAG_AT;
+    button.querySelector('.kaj-maerke').style.top = `calc(${tag - stop.y} * var(--s))`;
     buttons.set(stop.id, button);
     nav.append(button);
     view.put(button, stop);

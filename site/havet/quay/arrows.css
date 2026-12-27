@@ -1,0 +1,86 @@
+.kaj .gade-pil {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) * 0.6 + var(--h) * 3.35);
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  translate: 0 0;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s,
+    translate 0.2s;
+}
+.gade-pil svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gade-pil.venstre {
+  left: max(0.9rem, env(safe-area-inset-left));
+}
+.gade-pil.hoejre {
+  right: max(0.9rem, env(safe-area-inset-right));
+}
+.kaj .gade-pil:hover {
+  translate: 0 -2px;
+}
+.kaj .gade-pil:active {
+  translate: 1px 1px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.kaj .gade-pil:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.kaj .gade-pil.skjult,
+.kaj.sejler .gade-pil {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (min-width: 481px) {
+  .kaj .gade-pil {
+    bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  body[data-sted='kaj'] .fod {
+    right: calc(var(--kant-hoejre) + 3.9rem);
+  }
+}
+@media (max-width: 47.99rem) {
+  .kaj .gade-pil {
+    width: 3rem;
+    height: 3rem;
+  }
+  .gade-pil.venstre {
+    left: max(0.6rem, env(safe-area-inset-left));
+  }
+  .gade-pil.hoejre {
+    right: max(0.6rem, env(safe-area-inset-right));
+  }
+  .kaj .gade-pil:hover {
+    translate: 0 0;
+  }
+  .gade-pil svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kaj .gade-pil {
+    transition: none;
+  }
+}

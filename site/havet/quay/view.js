@@ -1,4 +1,4 @@
-import { BOUNDS, FRAME, SKY } from './set.js';
+import { FRAME, SKY } from './set.js';
 
 const SKY_EDGE = 14;
 
@@ -40,12 +40,6 @@ export const createView = (root, world) => {
       root.style.setProperty('--s', `${view.scale}px`);
       things.forEach(place);
       view.draw();
-    },
-
-    clamp(x) {
-      const max = view.frame.x;
-      const min = Math.min(max, BOUNDS.camera + view.width / 2);
-      return Math.min(max, Math.max(min, x));
     },
 
     screenX: x => (x - view.x + view.width / 2) * view.scale,

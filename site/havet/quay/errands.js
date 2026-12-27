@@ -30,8 +30,7 @@ export const createErrands = quay => {
     if (state.casting) return;
     state.casting = true;
     captain.drop();
-    walking.stop();
-    quay.input.release();
+    walking.halt();
     quay.stops.light(null);
     quay.onCastOff();
     camera.toFrame(quiet() ? 0 : BOARD);
@@ -49,7 +48,8 @@ export const createErrands = quay => {
     if (hero.x > 1400) walking.go(1385);
   };
 
-  const talk = async (kind = sea().met ? 'greet' : 'tellStory') => {
+  const talk = async () => {
+    const kind = sea().met ? 'greet' : 'tellStory';
     state.greeted = true;
     if (kind === 'tellStory') meetCaptain();
     comeCloser();
@@ -61,10 +61,7 @@ export const createErrands = quay => {
   };
 
   const visits = {
-    by() {
-      play('paper');
-      quay.onLeave();
-    },
+    by: walking.leave,
     tavle() {
       play('paper');
       quay.onOpen('tavle');
@@ -95,6 +92,10 @@ export const createErrands = quay => {
       if (stop.id === 'kaptajn') return;
       captain.drop();
       actors.pose('kaptajn');
+    }
+    if (stop.id === 'by') {
+      walking.leave();
+      return;
     }
     if (quiet()) walking.put(stop.at);
     if (Math.abs(hero.x - stop.at) < 8) visit(stop.id);

@@ -5,6 +5,9 @@ export const createFlight = hero => {
     get on() {
       return leap !== null;
     },
+    get goal() {
+      return leap?.to.x;
+    },
     start({ from, to, seconds, arc, then }) {
       leap = { from, to, seconds, arc, then, age: 0 };
     },

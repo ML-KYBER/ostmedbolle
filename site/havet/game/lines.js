@@ -13,19 +13,17 @@ export const NAMES = {
 const steder = count => `${count} ${count === 1 ? 'sted' : 'steder'}`;
 
 export const QUAY = {
-  hello: ['Nå, en gæst. Dem får vi ikke mange af, siden fyret gik ud.'],
+  hello:
+    'Nå, en gæst. Jeg er Krumme, kaptajn her i havnen. Her er stille, for fyret er gået ud, og så kan skibene ikke finde\u00a0hjem.',
+  whatHappened: 'Hvad skete der?',
   legend: ({ bolle, smor, ost, triple }) =>
     triple
-      ? [
-          `Hos ${triple} skete det: 6 for bollen, 6 for smørret og 6 for osten. På samme bolle.`,
-          'Jeg har set den anden. Ude i tågen, før lyset gik.',
-        ]
-      : [
-          `${steder(bolle)} har fået 6 for bollen, ${smor} for smørret og ${ost} for osten. Aldrig alle tre på samme bolle.`,
-          'Men jeg har set den. Tre sekstaller. Ude i tågen, før lyset gik. Der er ingen, der tror på mig.',
-        ],
+      ? `Hos ${triple} skete det: 6 for bollen, 6 for smørret og 6 for osten, på samme bolle. Der er en til, og den hedder Sekseren. Jeg så den ude i tågen, lige før lyset\u00a0gik.`
+      : `${steder(bolle)} har fået 6 for bollen, ${smor} for smørret og ${ost} for osten. Aldrig alle tre på samme bolle. Men den findes, og den hedder Sekseren. Jeg så den ude i tågen, lige før lyset\u00a0gik.`,
+  whatNow: 'Hvad gør vi?',
   call: 'Herovre!',
-  offer: 'Tag min jolle. Den er af brød, så prøv at holde den tør.',
+  offer:
+    'Tag min jolle, og få lys i fyret. Så leder vi efter Sekseren bagefter. Tryk på Kast los, så sejler du. Tryk på Se dig om, så bliver du på\u00a0kajen.',
   castOff: 'Kast los',
   lookAround: 'Se dig om',
   again: 'Klar til en tur mere?',
@@ -40,6 +38,15 @@ export const QUAY = {
   toNight: 'Gør det til nat',
   toDay: 'Gør det til dag',
   dailyCheese: 'Osteskibet var her i nat. Der hænger ny ost i gaden.',
+  news: {
+    shop: 'Du har råd til noget',
+    freight: 'Der er fragt til dig',
+    cheese: 'Der er ny ost i gaden',
+    night: 'Jeg har et tip',
+    home: 'Velkommen hjem!',
+  },
+  back: 'Forrige sted',
+  onwards: 'Næste sted',
   stops: {
     by: 'Til Bollebyen',
     tavle: 'Opslagstavlen',

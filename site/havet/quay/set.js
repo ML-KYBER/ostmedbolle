@@ -7,7 +7,7 @@ export const FRAME = {
   tall: { x: 1675, middle: 484, height: 1060 },
 };
 
-export const BOUNDS = { camera: -460, walkFrom: -190, walkTo: 1545 };
+export const BOUNDS = { camera: -480, exit: -560, sign: -210, walkTo: 1540 };
 
 const item = (layer, sheet, id, [x, y, width, height], extra = {}) => ({
   id,

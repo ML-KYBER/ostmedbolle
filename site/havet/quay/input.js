@@ -1,106 +1,107 @@
-import { dialogueOpen } from '../../assets/js/town/dialogue.js';
-import { cardOpen } from '../cards/card.js';
+const TAP = 200;
+const NEW_PUSH = 250;
+const NOTCH_REST = 380;
+const LINE = 33;
+const DIRECTIONS = { arrowright: 1, arrowleft: -1, d: 1, a: -1 };
+const PRESSES = ['enter', ' '];
 
-const TAP_MS = 260;
-const TAP_PX = 12;
-const LEFT = ['arrowleft', 'a'];
-const RIGHT = ['arrowright', 'd'];
-const UP = ['arrowup', 'w', ' '];
+const inside = (event, selector) =>
+  event.target instanceof Element && event.target.closest(selector);
 
-export const createInput = (root, view, { onHold, onTap, onRelease, onJump, onUse, onKey }) => {
-  const held = new Set();
-  let pointer = null;
+export const followKeys = (nav, { walking, quiet, blocked, onUse, onKey }) => {
+  let held = 0;
+  let pressedAt = 0;
 
-  const at = event => {
-    const box = root.getBoundingClientRect();
-    return { px: event.clientX - box.left, py: event.clientY - box.top };
+  const leaveStop = () => {
+    const focused = document.activeElement;
+    if (nav.contains(focused)) focused.blur();
   };
-
-  const down = event => {
-    if (event.button || pointer || event.target.closest('button')) return;
-    const spot = at(event);
-    pointer = { id: event.pointerId, ...spot, from: spot, since: performance.now() };
-    root.setPointerCapture?.(event.pointerId);
-    onHold(view.worldX(spot.px));
+  const letKey = tap => {
+    const direction = held;
+    held = 0;
+    if (tap && performance.now() - pressedAt < TAP) walking.step(direction);
+    else walking.release();
   };
-
-  const move = event => {
-    if (pointer?.id === event.pointerId) Object.assign(pointer, at(event));
+  const pressDirection = (event, direction) => {
+    leaveStop();
+    if (event.repeat) return;
+    if (quiet()) {
+      walking.step(direction);
+      return;
+    }
+    held = direction;
+    pressedAt = performance.now();
+    walking.hold(direction);
   };
-
-  const up = event => {
-    if (pointer?.id !== event.pointerId) return;
-    const { px, py, from, since } = pointer;
-    pointer = null;
-    const tap =
-      performance.now() - since < TAP_MS && Math.hypot(px - from.px, py - from.py) < TAP_PX;
-    if (tap && event.type === 'pointerup') onTap(view.worldX(px), view.worldY(py));
-    else onRelease();
+  const goTo = spot => {
+    leaveStop();
+    walking.go(spot);
   };
-
-  const busy = event =>
-    cardOpen() ||
+  const actions = {
+    arrowup: walking.jump,
+    w: walking.jump,
+    ' ': walking.jump,
+    enter: onUse,
+    arrowdown: onUse,
+    home: () => goTo(-Infinity),
+    end: () => goTo(Infinity),
+  };
+  const forOthers = (event, key) =>
+    event.defaultPrevented ||
     event.altKey ||
     event.ctrlKey ||
     event.metaKey ||
-    event.target.closest?.('input, textarea, select, dialog');
+    inside(event, 'input, textarea, select, dialog') ||
+    (PRESSES.includes(key) && inside(event, 'button, a'));
 
-  const keydown = event => {
-    if (busy(event)) return;
+  addEventListener('keydown', event => {
     const key = event.key.toLowerCase();
-    const onControl = event.target.closest?.('button, a');
-    if (LEFT.includes(key) || RIGHT.includes(key)) {
+    if (blocked() || forOthers(event, key)) return;
+    if (DIRECTIONS[key]) {
       event.preventDefault();
-      held.add(LEFT.includes(key) ? 'left' : 'right');
-      return;
-    }
-    if (dialogueOpen()) return;
-    if (UP.includes(key) && !(key === ' ' && onControl)) {
+      pressDirection(event, DIRECTIONS[key]);
+    } else if (actions[key]) {
       event.preventDefault();
-      if (!event.repeat) onJump();
-    } else if (key === 'enter' && !onControl) {
-      event.preventDefault();
-      if (!event.repeat) onUse();
+      if (!event.repeat) actions[key]();
     } else if (!event.repeat) onKey(key);
-  };
+  });
+  addEventListener('keyup', event => {
+    if (held && DIRECTIONS[event.key.toLowerCase()] === held) letKey(true);
+  });
+  addEventListener('blur', () => held && letKey(false));
+};
 
-  const keyup = event => {
-    const key = event.key.toLowerCase();
-    if (LEFT.includes(key)) held.delete('left');
-    if (RIGHT.includes(key)) held.delete('right');
-  };
+const isNotch = event => event.deltaMode !== 0 || Math.abs(event.deltaY) >= 40;
 
-  const release = () => {
-    held.clear();
-    pointer = null;
-  };
+export const followWheel = (root, view, { walking, blocked }) => {
+  let steppedAt = 0;
+  let pushedAt = 0;
+  let pushed = 0;
+  let free = false;
 
-  const wiring = [
-    [root, 'pointerdown', down],
-    [root, 'pointermove', move],
-    [root, 'pointerup', up],
-    [root, 'pointercancel', up],
-    [window, 'keydown', keydown],
-    [window, 'keyup', keyup],
-    [window, 'blur', release],
-  ];
+  const isNewPush = (delta, now) =>
+    now - pushedAt > NEW_PUSH || Math.abs(delta) > Math.abs(pushed) * 1.6 + 4;
 
-  return {
-    listen() {
-      wiring.forEach(([target, type, listener]) => target.addEventListener(type, listener));
+  root.addEventListener(
+    'wheel',
+    event => {
+      if (event.ctrlKey || blocked()) return;
+      const sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      const delta = sideways ? event.deltaX : event.deltaY;
+      if (!delta) return;
+      event.preventDefault();
+      const now = performance.now();
+      if (isNewPush(delta, now)) free = walking.atSign();
+      pushedAt = now;
+      pushed = delta;
+      if (!sideways && isNotch(event)) {
+        if (now - steppedAt < NOTCH_REST) return;
+        steppedAt = now;
+        walking.step(Math.sign(delta), free);
+        return;
+      }
+      walking.nudge((delta * (event.deltaMode === 1 ? LINE : 1.1)) / view.scale, free);
     },
-    silence() {
-      wiring.forEach(([target, type, listener]) => target.removeEventListener(type, listener));
-      release();
-    },
-    release,
-    get push() {
-      return (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0);
-    },
-    get holdingAt() {
-      return pointer && performance.now() - pointer.since >= TAP_MS
-        ? view.worldX(pointer.px)
-        : null;
-    },
-  };
+    { passive: false },
+  );
 };

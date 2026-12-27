@@ -1,6 +1,8 @@
 import { wanted } from '../../support/suite.mjs';
 import { begin, check, clean, finish, launch, open } from './common.mjs';
+import { home, later, news, story } from './quay/captain.mjs';
 import { voice } from './quay/voice.mjs';
+import * as walk from './quay/walk.mjs';
 
 const PHONE = [390, 844];
 const MET = { trips: 2, met: true, told: ['nat'], done: { fyr: {} } };
@@ -20,10 +22,40 @@ const run = async (browser, name, options, plan) => {
   await session.context.close();
 };
 
+const COMPUTER = [1440, 900];
+const FREIGHT = { ...MET, done: { fyr: {}, hvede: {} } };
+
+const visits = [
+  ['voice', {}, voice],
+  ['story', { hav: null }, story],
+  ['story 320', { hav: null, size: [320, 568] }, story],
+  ['later visit', {}, later],
+  ['news', { hav: FREIGHT }, news],
+  ['news 320', { hav: FREIGHT, size: [320, 568] }, news],
+  ['back from the sea', {}, home],
+  ['drag', {}, walk.drags],
+  ['arrows', {}, walk.arrows],
+  ['steady phone', {}, walk.steady],
+  ['steady computer', { size: COMPUTER }, walk.steady],
+  ['leaving', {}, walk.leaves],
+  ['leaving in two', { size: COMPUTER }, walk.leavesInTwo],
+  ['wheel', { size: COMPUTER }, walk.wheel],
+  ['keys', { size: COMPUTER }, walk.keys],
+  ['reduced motion', { still: true }, walk.calm],
+];
+
+const inLanes = async (browser, count = 3) => {
+  const queue = [...visits];
+  const lane = async () => {
+    while (queue.length) await run(browser, ...queue.shift());
+  };
+  await Promise.all(Array.from({ length: count }, lane));
+};
+
 for (const engine of ['chromium', 'webkit']) {
   begin(engine);
   const browser = await launch(engine);
-  await run(browser, 'voice', {}, voice);
+  await inLanes(browser, Number(process.env.LANES) || 3);
   await browser.close();
 }
 finish();

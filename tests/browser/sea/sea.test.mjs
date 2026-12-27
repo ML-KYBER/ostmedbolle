@@ -46,7 +46,7 @@ const run = async (browser, name, options, plan) => {
 
 const captain = async browser => {
   const cases = [
-    ['a new visitor', {}, lines.QUAY.hello[0], { met: false }],
+    ['a new visitor', {}, lines.QUAY.hello, { met: false }],
     [
       'cheese for the shop',
       { done: { fyr: {} } },
@@ -162,7 +162,8 @@ const firstTrip = async browser => {
     { size: PHONE, store: {} },
     async ({ page, stop, run: js, sim }) => {
       await stop('kaptajn');
-      await page.locator('.dialogue-knap[data-valg="videre"]').click();
+      for (const answer of [lines.QUAY.whatHappened, lines.QUAY.whatNow])
+        await page.locator('.dialogue:not(.ud) .dialogue-knap', { hasText: answer }).click();
       await page.locator('.dialogue-knap[data-valg="los"]').click();
       check(
         'film: can be skipped',

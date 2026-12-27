@@ -1,0 +1,139 @@
+import { comesTrue } from '../../../support/comes-true.mjs';
+import { check, lines } from '../common.mjs';
+import { STOPS, landed, place, restsAt } from './place.mjs';
+
+const WATER = 0.32;
+
+const drag = async (page, distance, { y = WATER, from = 0.5 } = {}) => {
+  const { width, height } = page.viewportSize();
+  const start = width * from - distance / 2;
+  await page.mouse.move(start, height * y);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) {
+    await page.mouse.move(start + (distance * i) / 8, height * y);
+    await page.waitForTimeout(16);
+  }
+  await page.mouse.up();
+};
+
+const cards = page => page.locator('dialog[open]').count();
+
+export const drags = async (page, name) => {
+  await landed(page);
+  const before = await place(page);
+  await drag(page, 160, { y: 0.55, from: 0.4 });
+  const released = await place(page);
+  await page.waitForTimeout(700);
+  const after = await place(page);
+  check(
+    `${name}: the quay follows the finger, also from a house`,
+    released.x < before.x - 60,
+    `${before.x} -> ${released.x}`,
+  );
+  check(`${name}: and coasts`, after.x < released.x - 20, `${released.x} -> ${after.x}`);
+  check(`${name}: and opens nothing`, (await cards(page)) === 0);
+  for (let i = 0; i < 9; i++) {
+    await drag(page, 260);
+    await page.waitForTimeout(250);
+    if ((await place(page)).x < STOPS.sign + 3) break;
+  }
+  check(`${name}: stops at the sign`, await restsAt(page, STOPS.sign), (await place(page)).x);
+};
+
+export const arrows = async (page, name) => {
+  await landed(page);
+  const [back, onwards] = [page.locator('.gade-pil.venstre'), page.locator('.gade-pil.hoejre')];
+  await back.click();
+  check(`${name}: a tap steps to the board`, await restsAt(page, STOPS.board));
+  const box = await onwards.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(450);
+  const held = await place(page);
+  await page.mouse.up();
+  check(`${name}: held, he walks`, held.x > STOPS.board + 100, held.x);
+  await page.keyboard.press('End');
+  check(`${name}: End goes to the boat`, await restsAt(page, STOPS.boat));
+  check(
+    `${name}: no arrow where the quay ends`,
+    await comesTrue(onwards.waitFor({ state: 'hidden' })),
+  );
+  await page.keyboard.press('Home');
+  check(`${name}: Home goes to the sign`, await restsAt(page, STOPS.sign));
+  check(
+    `${name}: and the arrow there says where it leads`,
+    (await back.getAttribute('aria-label')) === lines.PAGE.back,
+  );
+};
+
+/** Between the ends the quay moves and he does not. */
+export const steady = async (page, name) => {
+  await page.keyboard.press('Home');
+  await restsAt(page, STOPS.sign);
+  const seen = [];
+  await page.keyboard.down('ArrowRight');
+  for (let i = 0; i < 30; i++) {
+    seen.push(await place(page));
+    await page.waitForTimeout(40);
+  }
+  await page.keyboard.up('ArrowRight');
+  const mid = seen.filter(({ x }) => x > 200 && x < 850).map(({ screen }) => screen);
+  const spread = Math.max(...mid) - Math.min(...mid);
+  check(`${name}: he keeps his place on the screen`, mid.length > 4 && spread < 4, spread);
+};
+
+const inTown = page => comesTrue(page.waitForURL(url => url.pathname === '/', { timeout: 15000 }));
+
+export const leaves = async (page, name) => {
+  await landed(page);
+  await page.keyboard.down('ArrowLeft');
+  check(`${name}: on past the signpost is the town`, await inTown(page));
+  await page.keyboard.up('ArrowLeft');
+  check(
+    `${name}: and he stands at its barrier`,
+    await comesTrue(page.waitForSelector('.havn-vink.vist', { timeout: 15000 })),
+  );
+};
+
+export const leavesInTwo = async (page, name) => {
+  await page.keyboard.press('Home');
+  await restsAt(page, STOPS.sign);
+  await page.waitForTimeout(500);
+  check(`${name}: the sign lets him stand`, new URL(page.url()).pathname === '/havet/');
+  await page.locator('.gade-pil.venstre').click();
+  check(`${name}: and a new push goes on`, await inTown(page));
+};
+
+export const wheel = async (page, name) => {
+  await landed(page);
+  const { width, height } = page.viewportSize();
+  await page.mouse.move(width / 2, height * WATER);
+  await page.mouse.wheel(0, -120);
+  check(`${name}: a notch steps to the board`, await restsAt(page, STOPS.board));
+};
+
+export const keys = async (page, name) => {
+  await landed(page);
+  await page.keyboard.press('a');
+  await restsAt(page, STOPS.board);
+  await page.keyboard.press('ArrowDown');
+  check(`${name}: arrow down goes in`, await comesTrue(page.waitForSelector('dialog[open] h2')));
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog[open]', { state: 'detached' });
+  await page.keyboard.press('m');
+  check(
+    `${name}: M opens the chart, as at sea`,
+    await comesTrue(page.waitForSelector('.kort-raekke')),
+  );
+};
+
+export const calm = async (page, name) => {
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForTimeout(100);
+  const board = await place(page);
+  check(`${name}: a step takes no time`, Math.abs(board.x - STOPS.board) < 3, board.x);
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForTimeout(100);
+  await page.keyboard.press('ArrowLeft');
+  check(`${name}: three steps to the town`, await inTown(page));
+};

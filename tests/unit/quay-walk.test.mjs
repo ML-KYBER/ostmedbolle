@@ -1,0 +1,84 @@
+import { createStride } from '../../site/havet/quay/stride.js';
+import { cameraAt } from '../../site/havet/quay/camera.js';
+import { BOUNDS, FRAME } from '../../site/havet/quay/set.js';
+import { createSuite } from '../support/suite.mjs';
+
+const { check, finish } = createSuite();
+const FRAME_TIME = 1 / 60;
+
+const way = { exit: -560, sign: -210, end: 1540, stops: [-210, 940, 1240, 1392, 1540], speed: 900 };
+
+const strideAt = spot => {
+  const stride = createStride(way);
+  stride.put(spot);
+  return stride;
+};
+const walk = (stride, seconds) => {
+  let out = 0;
+  for (let i = 0; i < seconds / FRAME_TIME; i++) out += stride.update(FRAME_TIME) ? 1 : 0;
+  return out;
+};
+
+const tapped = strideAt(1240);
+tapped.step(-1);
+walk(tapped, 2);
+check('a tap steps to the next stop', tapped.arrived() && tapped.target === 940, tapped.at);
+tapped.step(-1);
+walk(tapped, 3);
+check('and the next to the sign', tapped.target === way.sign, tapped.at);
+tapped.step(-1);
+check('a push from the sign leads out, once', walk(tapped, 3) === 1, tapped.at);
+tapped.step(1);
+walk(tapped, 3);
+check('and he can come back in', tapped.at > way.sign - 1, tapped.at);
+
+const held = strideAt(1240);
+held.hold(-1);
+check('held, he walks straight out', walk(held, 4) === 1, held.at);
+
+const dragged = strideAt(100);
+dragged.grab();
+dragged.dragBy(900);
+const outByDrag = walk(dragged, 1);
+dragged.letGo(2000);
+check(
+  'a drag stops at the sign',
+  outByDrag + walk(dragged, 2) === 0 && Math.abs(dragged.at - way.sign) < 1,
+  dragged.at,
+);
+dragged.grab();
+dragged.dragBy(250);
+walk(dragged, 0.3);
+dragged.letGo(900);
+check('and a new one goes on', walk(dragged, 2) === 1, dragged.at);
+
+const thrown = strideAt(900);
+thrown.grab();
+thrown.dragBy(100);
+walk(thrown, 0.3);
+thrown.letGo(600);
+walk(thrown, 2);
+check('a throw coasts on', thrown.at < 600 && thrown.at > 500, thrown.at);
+
+const right = strideAt(1240);
+right.hold(1);
+walk(right, 2);
+check('the other end is a wall', way.end - right.at < 0.5, right.at);
+
+const sizes = [
+  ['phone', { width: 490, tall: true, frame: FRAME.tall }],
+  ['computer', { width: 1440, tall: false, frame: FRAME.wide }],
+  ['low window', { width: 1918, tall: false, frame: FRAME.wide }],
+];
+for (const [name, view] of sizes) {
+  const steps = [];
+  for (let x = BOUNDS.exit; x < BOUNDS.walkTo; x += 5)
+    steps.push((cameraAt(x + 5, view) - cameraAt(x, view)) / 5);
+  const turns = steps.slice(1).map((step, i) => Math.abs(step - steps[i]));
+  check(`${name}: the camera never goes back`, Math.min(...steps) >= 0, Math.min(...steps));
+  check(`${name}: and has no jolt`, Math.max(...turns) < 0.05, Math.max(...turns));
+  const gone = BOUNDS.exit + 70 - (cameraAt(BOUNDS.exit, view) - view.width / 2);
+  check(`${name}: he is out of the picture when he leaves`, gone < 0, gone);
+}
+
+finish();
