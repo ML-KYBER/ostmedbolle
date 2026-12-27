@@ -34,6 +34,12 @@ const cell = (text, rows = 1) => {
   return node;
 };
 
+const yearIndexText = ({ year, cpi }) => {
+  if (cpi == null) return 'intet\u00a0tal';
+  const months = maanederPrAar[year];
+  return `${decimal(cpi)}${months < 12 ? ` (${months} mdr.)` : ''}`;
+};
+
 export const renderTable = (facts, models) => {
   const head = make('tr');
   for (const text of COLUMNS) head.append(make('th', null, text));
@@ -41,7 +47,6 @@ export const renderTable = (facts, models) => {
   for (const year of facts.years) {
     const row = make('tr');
     const period = facts.periods.findIndex(p => p.years[0] === year.year);
-    const months = maanederPrAar[year.year] ?? 12;
     for (const text of [
       String(year.year),
       String(year.n),
@@ -63,7 +68,7 @@ export const renderTable = (facts, models) => {
         );
       }
     }
-    row.append(cell(`${decimal(year.cpi)}${months < 12 ? ` (${months} mdr.)` : ''}`));
+    row.append(cell(yearIndexText(year)));
     body.append(row);
   }
   const total = make('tr');

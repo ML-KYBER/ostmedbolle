@@ -65,7 +65,28 @@ const oneOldVisit = async browser => {
   await visitor.close();
 };
 
+// Statistics Denmark's figures always come a little after the visits.
+const oneNewerVisit = async browser => {
+  const visitor = await withVisit(browser, { dato: '2031-01-05', pris: 45, bmo: 4 });
+  const { page, troubles } = visitor;
+  try {
+    await settled(page);
+    await shown(page, 'a visit past the series');
+    const newest = (await rows(page)).at(-2);
+    check(
+      'a visit past the series: its year says intet tal, not 0,0',
+      newest[0] === '2031' && newest.at(-1) === 'intet\u00a0tal',
+      newest.join(' | '),
+    );
+  } catch (error) {
+    check('a visit past the series: the page finishes', false, error.message.split('\n')[0]);
+  }
+  check('a visit past the series: no errors', !troubles.length, troubles);
+  await visitor.close();
+};
+
 const browser = await chromium.launch();
 await oneOldVisit(browser);
+await oneNewerVisit(browser);
 await browser.close();
 finish();
