@@ -2,6 +2,19 @@
 
 What a visitor or a reader of the code would notice, newest first. The commits hold the rest.
 
+## Unreleased
+
+- On the quay at Bollehavet the bun walks on the same legs as in the town. They swung from the wrong place and stood still behind a slow finger.
+- The gull lands on the mast while the boat sails, stays there when it rolls, and leans with it. It used to float beside the mast.
+- The quay has no row of links over the water. Menu leads to the other pages, and Cookies og statistik is its last line.
+- A jump on the quay sounds as in the town and lands on the planks, and the rubber duck squeaks.
+- On the captain's chart the islands pop up where they lie. In Chrome they slid in from the side.
+- Bolleflugten on a phone held sideways: Spil igen and Hjem til byen are both in view when the flight is over.
+- Bollesimulatoren: a toasted bun steams as well as the pan, and it never gets darker again after a long proving.
+- The page for a wrong address no longer moves sideways while its bun rolls.
+- At the first visit both arrows at the edges come up together with the town.
+- BMO Studio: a draft can be deleted while it is open. That takes Face ID, and it does not go to the bin.
+
 ## 27 December 2026
 
 - The code is in one repository with its documentation: smaller modules, rules apart from pictures everywhere, linters, and one way to test. The site looks and behaves as before.
