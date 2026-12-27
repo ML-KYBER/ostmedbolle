@@ -100,7 +100,18 @@ const gradeFieldset = (category, label, previous) => {
   return fieldset;
 };
 
-const deleteButton = (place, status) => {
+const lastRequest = {};
+
+/** One request at a time for a place: what the visitor asked for last is what stands. */
+const inTurn = (place, work) => {
+  const next = () => work();
+  const turn = (lastRequest[place.slug] ?? Promise.resolve()).then(next, next);
+  lastRequest[place.slug] = turn;
+  return turn;
+};
+
+/** `hold` gets true while the deletion is on its way, and false if it failed. */
+const deleteButton = (place, status, hold = () => {}) => {
   const button = createButton('ryd', 'Slet min bedømmelse');
   button.addEventListener('click', async () => {
     if (!button.dataset.sikker) {
@@ -109,19 +120,20 @@ const deleteButton = (place, status) => {
       return;
     }
     button.disabled = true;
+    hold(true);
     try {
-      const deleted = await postJson(
-        { action: 'slet', enhed: browserId(), sted: place.slug },
-        RATING_API,
-      );
+      const request = { action: 'slet', enhed: browserId(), sted: place.slug };
+      const deleted = await inTurn(place, () => postJson(request, RATING_API));
       const ratings = myRatings();
       delete ratings[place.slug];
       storage.write('bmo-bedom', ratings);
       rememberCommunityScore(place.slug, deleted.folk);
-      if (activePlace() === place) showPlace(place, false);
+      if (activePlace() === place && button.isConnected) showPlace(place, false);
+      else showCommunityScore(place);
     } catch (error) {
       status.textContent = ERROR_MESSAGES[error.code] || FALLBACK_ERROR;
       button.disabled = false;
+      hold(false);
     }
   });
   return button;
@@ -160,7 +172,14 @@ const openRatingForm = (place, fromKeyboard) => {
   const bar = make('div', 'send-bar');
   bar.append(status, submitButton);
   form.append(priceLabel, createPrivacyNote(PRIVACY_TEXT));
-  if (previous) form.append(deleteButton(place, status));
+  let working = false;
+  const hold = on => {
+    working = on;
+    if (removeButton) removeButton.disabled = on;
+    updateLiveScore();
+  };
+  const removeButton = previous && deleteButton(place, status, hold);
+  if (removeButton) form.append(removeButton);
   form.append(bar);
 
   const readGrades = () => {
@@ -175,7 +194,7 @@ const openRatingForm = (place, fromKeyboard) => {
   const updateLiveScore = () => {
     const grades = readGrades();
     const complete = Boolean(grades.bolle && grades.ost && grades.smor);
-    submitButton.disabled = !complete;
+    submitButton.disabled = working || !complete;
     liveScore.value.textContent = complete ? oneDecimal(bmoScore(grades)) : '–';
     liveScore.caption.textContent = complete ? 'ud af 6' : PICK_PROMPT;
     const isFullSet = complete && Boolean(grades.kaffe && grades.sodt);
@@ -194,29 +213,25 @@ const openRatingForm = (place, fromKeyboard) => {
       priceInput.focus();
       return;
     }
-    submitButton.disabled = true;
+    hold(true);
     submitButton.textContent = 'Sender…';
     status.textContent = '';
     try {
-      const result = await submitWithProof(
-        {
-          action: 'bedom',
-          enhed: browserId(),
-          sted: place.slug,
-          k: grades,
-          pris: price,
-        },
-        RATING_API,
-      );
+      const rating = { k: grades, pris: price };
+      const request = { action: 'bedom', enhed: browserId(), sted: place.slug, ...rating };
+      const turn = inTurn(place, () => submitWithProof(request, RATING_API));
+      const result = await turn;
       const ratings = myRatings();
-      ratings[place.slug] = { k: grades, pris: price, bmo: result.bmo, kit: result.kit };
+      ratings[place.slug] = { ...rating, bmo: result.bmo, kit: result.kit };
       storage.write('bmo-bedom', ratings);
       rememberCommunityScore(place.slug, result.folk);
-      if (state.view === 'bedom' && activePlace() === place) showThanks(place, result);
+      const isLast = lastRequest[place.slug] === turn;
+      if (isLast && state.view === 'bedom' && activePlace() === place) showThanks(place, result);
+      else showCommunityScore(place);
     } catch (error) {
       status.textContent = ERROR_MESSAGES[error.code] || FALLBACK_ERROR;
       submitButton.textContent = submitLabel;
-      submitButton.disabled = false;
+      hold(false);
     }
   });
 

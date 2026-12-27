@@ -155,6 +155,64 @@ const comeBack = async (browser, device, check, name) => {
   await visitor.context.close();
 };
 
+/** Holds the answers back until told, and keeps the order the server was asked in. */
+const slowServer = async page => {
+  const asked = [];
+  const gates = [];
+  await page.route('**/api/bedom.php', async route => {
+    const action = route.request().postDataJSON()?.action;
+    if (action !== 'bedom' && action !== 'slet') return route.continue();
+    asked.push(action);
+    await new Promise(resolve => gates.push(resolve));
+    await route.continue();
+  });
+  const answer = async () => {
+    for (let i = 0; i < 100 && !gates.length; i++) await page.waitForTimeout(100);
+    gates.shift()?.();
+  };
+  return { asked, answer };
+};
+
+const secondThoughtsWhileSending = async (browser, device, check) => {
+  const visitor = await openMap(browser, address, {
+    device,
+    hash: '#hart',
+    store: { 'bmo-bedom': JSON.stringify({ hart: OLD_RATING }) },
+  });
+  const { page } = visitor;
+  const server = await slowServer(page);
+  const deleteButton = page.locator('#sted .ryd:visible');
+  const standing = () =>
+    page.evaluate(async () => {
+      const { steder } = await (await fetch('/api/bedom.php')).json();
+      return [steder.hart?.[0] ?? 0, JSON.parse(localStorage['bmo-bedom']).hart ? 1 : 0].join();
+    });
+  await page.waitForSelector('#sted.ind', { timeout: 20_000 });
+  await page.waitForTimeout(900);
+
+  await openForm(page);
+  await page.click('.send');
+  check('nothing can be deleted while the rating is sent', await deleteButton.isDisabled());
+  await page.check('input[name=bolle][value="2"]');
+  check('and nothing sent twice', await page.isDisabled('.send'));
+
+  await page.click('#sted .tilbage');
+  await page.waitForTimeout(500);
+  await openForm(page);
+  await deleteButton.click();
+  await deleteButton.click();
+  check('nothing can be sent while the rating is deleted', await page.isDisabled('.send'));
+  await server.answer();
+  await server.answer();
+  await deleteButton.waitFor({ state: 'detached', timeout: 15_000 });
+  await page.waitForTimeout(700);
+  const line = await folkLine(page);
+  check('the server is asked in turn', server.asked.join() === 'bedom,slet', server.asked);
+  check('sent, then deleted: nothing stands', (await standing()) === '0,0', await standing());
+  check('and the card says so', line.includes('Ikke bedømt af community'), line);
+  await visitor.context.close();
+};
+
 const otherPages = async (page, check) => {
   await page.goto(`${address}/kort/#il-buco`);
   await page.waitForSelector('#sted.ind', { timeout: 20_000 });
@@ -189,6 +247,7 @@ for (const [label, engine, device] of [
   const faults = await faultsOf(visitor);
   check('no console errors', !faults.length, faults);
   await comeBack(browser, device, part(`${label} again`), name);
+  await secondThoughtsWhileSending(browser, device, part(`${label} while sending`));
   await browser.close();
 }
 finish();
