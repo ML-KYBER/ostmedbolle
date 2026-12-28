@@ -97,6 +97,7 @@ const measure = page =>
       document.querySelector('.borg-banner')?.getAttribute('role'),
       document.querySelector('.borg-banner')?.textContent,
     ],
+    bannerText: parseFloat(getComputedStyle(document.querySelector('.borg-banner')).fontSize),
     motto: getComputedStyle(document.querySelector('footer .motto')).opacity,
     jord: document.querySelector('.gade-jord').getBoundingClientRect().top,
     footer: document.querySelector('footer').getBoundingClientRect().top,
@@ -135,6 +136,8 @@ const theTownFits = async (label, page, info, phone) => {
     info.banner[0] === 'status' && /åbent|kort/.test(info.banner[1] || ''),
     info.banner.join(),
   );
+  if (phone)
+    check(label + ': the castle banner is readable', info.bannerText >= 13.6, info.bannerText);
   check(label + ': the motto shows', info.motto === '1', info.motto);
   check(
     label + ': motto and capsule sit in the pavement',

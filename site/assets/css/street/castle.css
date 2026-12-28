@@ -73,6 +73,27 @@ html.dark:not(.dawn) .gade .borg::after {
   opacity: 0;
   animation: borg-banner-ind 0.4s 4s forwards;
 }
+/* The castle is small on a phone, so there the line hangs on a sign of its own over the drawn one. */
+@media (max-width: 47.99rem) {
+  .gade .borg-banner {
+    left: 31.25%;
+    top: 23.03%;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 25%;
+    max-width: calc(100vw - 2rem);
+    height: auto;
+    min-height: 6.58%;
+    padding: 0.2em 0.6em;
+    translate: -50% -50%;
+    font-size: clamp(0.85rem, calc(var(--bw) * 0.0172), 0.95rem);
+    white-space: normal;
+    background: var(--papir);
+    border: 2px solid var(--blaek);
+    border-radius: 0.4rem;
+    box-shadow: 3px 3px 0 var(--blaek);
+  }
+}
 @keyframes borg-banner-ind {
   to {
     opacity: 1;
