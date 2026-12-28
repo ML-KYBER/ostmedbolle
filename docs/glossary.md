@@ -32,7 +32,7 @@ What a visitor can meet is Danish, and the code is English ([why](decisions/two-
 | Kiosken      | The hat shop                                                                  |
 | Tælleren     | "The counter", the figure at the gate who asks whether he may count the visit |
 | Vogteren     | The guard of the dark castle                                                  |
-| Holger       | The dog in the park                                                           |
+| Holger       | The old bun on the bench in the park                                          |
 
 ## On the map
 
@@ -51,21 +51,21 @@ What a visitor can meet is Danish, and the code is English ([why](decisions/two-
 
 ## In the markup and in stored data
 
-| Word                                 | English                                                          |
-| ------------------------------------ | ---------------------------------------------------------------- |
-| `gade`                               | street                                                           |
-| `by`, `bydel`                        | town, district                                                   |
-| `hus`, `sal`, `port`, `uk`           | house, room, gate, "out of the corner": a stop on the street     |
-| `havn`, `kaj`, `oe`                  | harbour, quay, island                                            |
-| `sted`, `steder`                     | place, places                                                    |
-| `bolle`, `ost`, `smoer`              | bun, cheese, butter                                              |
-| `dej`, `haevning`, `ovn`, `skaering` | dough, rising, oven, slicing                                     |
-| `knap`, `kort`, `luk`                | button, map or card, close                                       |
-| `spil`, `topliste`, `navn`           | game, high scores, name                                          |
-| `velkomst`, `privat`, `samtykke`     | welcome, privacy, consent                                        |
-| `slange`, `vende`, `brud`, `fang`    | snake, memory, breakout, catch                                   |
-| `nat`, `dag`, `skygge`, `sol`        | night, day, shadow, sun                                          |
-| `BMO`, `KIT`                         | Bolle med Ost's grade, and the grade of the team's second taster |
+| Word                                 | English                                                             |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| `gade`                               | street                                                              |
+| `by`, `bydel`                        | town, district                                                      |
+| `hus`, `sal`, `port`, `uk`           | house, room, gate, "out of the corner": a stop on the street        |
+| `havn`, `kaj`, `oe`                  | harbour, quay, island                                               |
+| `sted`, `steder`                     | place, places                                                       |
+| `bolle`, `ost`, `smoer`              | bun, cheese, butter                                                 |
+| `dej`, `haevning`, `ovn`, `skaering` | dough, rising, oven, slicing                                        |
+| `knap`, `kort`, `luk`                | button, map or card, close                                          |
+| `spil`, `topliste`, `navn`           | game, high scores, name                                             |
+| `velkomst`, `privat`, `samtykke`     | welcome, privacy, consent                                           |
+| `slange`, `vende`, `brud`, `fang`    | snake, memory, breakout, catch                                      |
+| `nat`, `dag`, `skygge`, `sol`        | night, day, shadow, sun                                             |
+| `BMO`, `KIT`                         | Bolle med Ost's grade, and the same with coffee and something sweet |
 
 ## From the trade
 

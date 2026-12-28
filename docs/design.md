@@ -75,4 +75,4 @@ And two ideas that stayed ideas. Houses in 3D on the map would hide the pavement
 
 ## Cheese
 
-The town pays in cheese, and it was important that this stays a game. It is found on the way, it can be spent on a hat or lost in a cave, and it is never bought, sold or exchanged for anything outside. It lives in the visitor's own browser. The house called Kasinoet has six games, no money and nobody who asks for any.
+The town pays in cheese, and it was important that this stays a game. It is found on the way, it can be spent on a hat or lost in a cave, and it is never bought, sold or exchanged for anything outside. It lives in the visitor's own browser. The house called Kasinoet has five games, no money and nobody who asks for any.
