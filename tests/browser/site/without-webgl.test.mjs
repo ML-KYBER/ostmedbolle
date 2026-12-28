@@ -295,7 +295,8 @@ const toolSuite = async (browser, label, options) => {
 
 const linkSuite = async (browser, label, options) => {
   for (const [hash, heading] of Object.entries(LINKS)) {
-    const page = await openMap(browser, options, hash);
+    // The route changes its order after the opening hours, so the clock stands still.
+    const page = await openMap(browser, options, hash, SUMMER_NOON);
     const now = await facts(page);
     check(
       `${label} ${hash} opens`,
