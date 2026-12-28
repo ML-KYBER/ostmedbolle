@@ -46,7 +46,7 @@ It was built in December 2026 as a side project next to a group project at EK in
   </tr>
 </table>
 
-HTML, CSS and JavaScript as ES modules, sent to the browser the way they are written, with small PHP endpoints on SQLite. Everything a page needs comes from the site's own domain, and the public site sets no cookies.
+HTML, CSS and JavaScript as ES modules, sent to the browser almost the way they are written, with small PHP endpoints on SQLite. Everything a page needs comes from the site's own domain, and the public site sets no cookies.
 
 ## Ten minutes
 

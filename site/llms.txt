@@ -118,7 +118,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Why it is built this way
 
-- No framework and no bundler: the site is also there to be read. Served as written, every module opens in the browser's developer tools as the file it is, with one job and a name that says it. HTTP/2 sends the small files over one connection.
+- No framework and no bundler: the site is also there to be read. Served almost as written, every module opens in the browser's developer tools as the file it is, with one job and a name that says it. HTTP/2 sends the small files over one connection.
 - Static pages: the site runs on ordinary web hosting in Denmark with few PHP workers. A page that needs none of them cannot be slowed down by the ones that do.
 - Everything from its own domain: no company besides the web host sees who visits, a strict content policy becomes possible, and nothing breaks when somebody else's server does.
 - One SQLite file per feature: the data are small counts and lists with few writes. A database server would be one more login to protect and one more thing to run.
