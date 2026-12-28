@@ -158,6 +158,56 @@ const judgesLateParts = async () => {
   );
 };
 
+/** A script can wait, work out a perfect game from the seed and send it all at once. */
+const refusesAGamePlannedAhead = async () => {
+  let seq;
+  let end;
+  let token;
+  const send = more => sendPart('ost', token, seq++, { end, ev: [] }, more);
+  const playAtOnce = async seconds => {
+    let answer;
+    for (const last = end + seconds * TICKS_PER_SECOND; end < last;) {
+      end += 2 * TICKS_PER_SECOND;
+      answer = await send();
+      if (answer.status !== 200) break;
+    }
+    return answer;
+  };
+  const wait = seconds => {
+    token = later(token, 'ost', seconds * 1000);
+  };
+  const begin = async () => {
+    [seq, end] = [0, 0];
+    ({ token } = await start('ost'));
+    await send({ p: 1 });
+    wait(120);
+    await send();
+  };
+
+  await begin();
+  const planned = await playAtOnce(60);
+  check(
+    'a minute of play sent in one go after a pause refused',
+    refusedAs(planned, 'hurtig') && end === 32 * TICKS_PER_SECOND,
+    { planned, end },
+  );
+
+  await begin();
+  const caughtUp = await playAtOnce(20);
+  await send({ p: 1 });
+  wait(20);
+  await send();
+  const again = await playAtOnce(20);
+  check(
+    'two starts after a pause that the server heard of 20 s late accepted',
+    caughtUp.status === 200 && again.status === 200,
+    { caughtUp, again },
+  );
+  await send({ p: 1 });
+  await send();
+  check('a pause without rest gives no new lead', refusedAs(await playAtOnce(20), 'hurtig'));
+};
+
 const limitsWhatIsStored = async () => {
   const { token } = await start('fang');
   const part = { end: 0, ev: Array(4000).fill([0, 'u']) };
@@ -342,6 +392,7 @@ await savesAGameOfFlugt();
 await refusesAGameFasterThanTheClock();
 await forgivesAShortSleep();
 await judgesLateParts();
+await refusesAGamePlannedAhead();
 await limitsWhatIsStored();
 await keepsTheScoreFileSafe();
 await keepsNoEmptyGames();

@@ -8,7 +8,7 @@ const TICKS_PER_SECOND = 240;
 const CHUNK_TICKS = 480;
 const CHUNK_EVENTS = 4000;
 const LAST_CHUNK = 100000;
-const LAST_TICK = 2000000;
+const LAST_TICK = RUN_SECONDS * TICKS_PER_SECOND;
 const MAX_LAG_MS = 30000;
 const MAX_LEAD_MS = 2000;
 const BURST_MS = 900;
@@ -83,6 +83,7 @@ function add_chunk(PDO $db, Chunk $chunk, string $game, string $player): ?string
     $lag = (float) $run['lag'];
     if ((int) $run['paused'] === 1) {
         $flaw = $span !== 0 || $events ? 'pause' : null;
+        $lag = rested($lag, $now - (int) $run['last']);
     } else {
         [$flaw, $lag] = pace($chunk, $span, $lag, $now - (int) $run['last']);
     }
@@ -131,8 +132,15 @@ function first_chunk(PDO $db, Chunk $chunk, string $game, string $player): array
     return begin_run($db, $chunk->nonce, $game, $player, $field, $chunk->started);
 }
 
+/** A game goes on before the server hears of it, so the time of a pause pays for a lead. */
+function rested(float $lag, int $gap): float
+{
+    return $lag < 0 ? min(0.0, $lag + $gap) : $lag;
+}
+
 /**
- * Parts the network held up arrive in a burst and catch up. Only a run that stays behind is refused.
+ * Parts the network held up arrive in a burst and catch up. Only a run that stays behind is refused,
+ * or one that is further ahead of the clock than the network can have held it up.
  *
  * @return array{string|null, float} the flaw, and how many milliseconds the run is behind
  */
@@ -144,7 +152,8 @@ function pace(Chunk $chunk, int $span, float $lag, int $gap): array
         $lag = min($lag, 0.0);
     }
     $endsLate = $chunk->done && $lag > MAX_LAG_MS;
-    return [$late || $endsLate ? 'sen' : null, $lag];
+    $flaw = $late || $endsLate ? 'sen' : null;
+    return [$lag < -MAX_LAG_MS ? 'hurtig' : $flaw, $lag];
 }
 
 /** @phpstan-assert-if-true int $value */
