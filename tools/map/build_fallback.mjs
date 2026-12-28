@@ -30,9 +30,13 @@ fs.writeFileSync(
   `export const steder = ${json(result.places)};\n`,
 );
 fs.writeFileSync(
+  path.join(root, 'site/kort/udgivelse.js'),
+  `export const udgivelse = ${result.nr};\n`,
+);
+fs.writeFileSync(
   path.join(root, 'site/api/steder.json'),
   `${json(Object.fromEntries(result.places.map(place => [place.slug, place.lukket ? 0 : 1])))}\n`,
 );
 console.log(
-  `Publication ${result.nr} from ${result.tid}: ${result.places.length} places written to site/kort/steder.js and site/api/steder.json.`,
+  `Publication ${result.nr} from ${result.tid}: ${result.places.length} places written to site/kort/steder.js and site/api/steder.json, its number to site/kort/udgivelse.js.`,
 );
