@@ -7,8 +7,6 @@ require_once __DIR__ . '/lib/name-owners.php';
 require_once __DIR__ . '/lib/replay.php';
 
 const GAME_REQUEST_BYTES = 65536;
-const SAVES_PER_ADDRESS = 120;
-const SAVES_WINDOW_SECONDS = 600;
 
 // A game sends a part again after a failure without a code, and gives up after one with a code.
 serve(
@@ -57,8 +55,11 @@ function submit_score(array $request, string $game): array
     $owner = key_hash($key);
     $names = names_database();
     check_name($names, $name, $owner);
+    limited_saves(read_scores()['rl'] ?? [], time());
     $runs = runs_database();
+    $slot = replay_slot();
     $score = replayed_score($runs, claim_run($runs, $nonce, $game));
+    fclose($slot);
     if ($score < 1) {
         refuse(400, 'nul');
     }
@@ -74,7 +75,9 @@ function submit_score(array $request, string $game): array
             return save_score($names, $game, $name, $score);
         });
     } catch (Throwable $failure) {
-        release_run($runs, $nonce);
+        if (!($failure instanceof Refusal) || $failure->status >= 500) {
+            release_run($runs, $nonce);
+        }
         throw $failure;
     }
     clear_run($runs, $nonce);

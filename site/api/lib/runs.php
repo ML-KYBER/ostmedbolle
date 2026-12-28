@@ -9,6 +9,8 @@ const RUN_SECONDS = 7200;
 const RUN_GRACE_SECONDS = 600;
 const RUNS_PER_ADDRESS = 300;
 const RUNS_WINDOW_SECONDS = 600;
+const SAVES_PER_ADDRESS = 120;
+const SAVES_WINDOW_SECONDS = 600;
 const RUN_BYTES = 6000000;
 const ADDRESS_BYTES = 100000000;
 const ALL_BYTES = 400000000;
@@ -181,11 +183,15 @@ function release_run(PDO $db, string $nonce): void
     query($db, 'UPDATE runs SET used = 0 WHERE nonce = ?', [$nonce]);
 }
 
-/** @return array<string, mixed> */
+/**
+ * A claimed run holds the time it was claimed, so those that are refused after the replay count too.
+ *
+ * @return array<string, mixed>
+ */
 function claim_run(PDO $db, string $nonce, string $game): array
 {
     $run = find_run($db, $nonce);
-    if ($run === null || $run['game'] !== $game || (int) $run['used'] === 1) {
+    if ($run === null || $run['game'] !== $game || (int) $run['used'] !== 0) {
         refuse(400, 'token');
     }
     if ($run['flaw'] !== null) {
@@ -194,7 +200,13 @@ function claim_run(PDO $db, string $nonce, string $game): array
     if ((int) $run['done'] === 0) {
         refuse(400, 'unfinished');
     }
-    $claimed = query($db, 'UPDATE runs SET used = 1 WHERE nonce = ? AND used = 0', [$nonce]);
+    $now = time();
+    $recent = 'SELECT COUNT(*) FROM runs WHERE ip = ? AND used > ?';
+    if (query_int($db, $recent, [$run['ip'], $now - SAVES_WINDOW_SECONDS]) >= SAVES_PER_ADDRESS) {
+        refuse(429, 'rate');
+    }
+    $claim = 'UPDATE runs SET used = ? WHERE nonce = ? AND used = 0';
+    $claimed = query($db, $claim, [$now, $nonce]);
     if ($claimed->rowCount() !== 1) {
         refuse(400, 'token');
     }

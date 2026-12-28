@@ -128,6 +128,12 @@ export function create({ seed }, emit = () => {}) {
     }
   };
 
+  /** The lower layers came to rest before the upper ones, so a tall tower costs no more than a low one. */
+  const settle = () => {
+    for (let i = game.layers.length - 1; game.layers[i].sq; i--)
+      game.layers[i].sq = Math.max(0, game.layers[i].sq - STEP * 6);
+  };
+
   const tumble = piece => {
     piece.t += STEP;
     piece.vy -= 1100 * STEP;
@@ -141,7 +147,7 @@ export function create({ seed }, emit = () => {}) {
   game.step = () => {
     game.lock -= STEP;
     if (game.act) slide(game.act);
-    for (const layer of game.layers) if (layer.sq) layer.sq = Math.max(0, layer.sq - STEP * 6);
+    settle();
     game.fall.forEach(tumble);
     game.fall = game.fall.filter(piece => piece.t < 3);
     if (!game.dead) return;

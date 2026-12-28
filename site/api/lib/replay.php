@@ -3,7 +3,30 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/recording.php';
 
-const REPLAY_SECONDS = 30;
+const REPLAY_SECONDS = 10;
+const REPLAYS_AT_ONCE = 4;
+const REPLAY_WAIT_SECONDS = 5;
+
+/**
+ * A place among the replays that run at the same time, held until it is closed.
+ *
+ * @return resource
+ */
+function replay_slot()
+{
+    $deadline = microtime(true) + REPLAY_WAIT_SECONDS;
+    do {
+        for ($i = 0; $i < REPLAYS_AT_ONCE; $i++) {
+            $slot = open_file(data_folder() . "/replay-$i.lock", 'c');
+            if (flock($slot, LOCK_EX | LOCK_NB)) {
+                return $slot;
+            }
+            fclose($slot);
+        }
+        usleep(50000);
+    } while (microtime(true) < $deadline);
+    refuse(503, 'server');
+}
 
 /** @param array<string, mixed> $run */
 function replayed_score(PDO $db, array $run): int
@@ -30,7 +53,11 @@ function replayed_score(PDO $db, array $run): int
     return $score;
 }
 
-/** @return array<mixed>|null null when the replay itself could not run */
+/**
+ * A replay that takes too long would do so again, so its run is not given back.
+ *
+ * @return array<mixed>|null null when the replay itself could not run
+ */
 function replay(string $job): ?array
 {
     $node = node_binary();
@@ -54,7 +81,10 @@ function replay(string $job): ?array
         proc_terminate($process, 9);
     }
     proc_close($process);
-    $result = json_decode((string) $output, true);
+    if ($output === null) {
+        refuse(400, 'lang');
+    }
+    $result = json_decode($output, true);
     return is_array($result) && ($result['error'] ?? '') !== 'server' ? $result : null;
 }
 

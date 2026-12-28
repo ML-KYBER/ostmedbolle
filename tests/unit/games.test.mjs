@@ -77,6 +77,23 @@ for (const [id, sim] of Object.entries(GAMES)) {
   check(`${id}: ${RUNS} games were played to the end`, ended === RUNS, ended);
 }
 
+/** An hour of cheese without a mistake: ten seconds of work while every layer was touched each step. */
+const stacksForAnHour = async () => {
+  const drop = (game, recorder) => {
+    const top = game.layers.at(-1);
+    if (game.act && game.lock <= 0 && Math.abs(game.act.x - top.x) < 4) recorder.queue('d');
+  };
+  const tower = await play('ost', 7, { maxTicks: 3600 * 240, policy: drop });
+  const started = performance.now();
+  check(
+    'a replay that stops halfway is refused',
+    throws(() => replay(ost, tower.head, tower.chunks)),
+  );
+  const took = performance.now() - started;
+  check(`the replay of ${tower.score} points is quick`, tower.score > 20000 && took < 2000, took);
+};
+await stacksForAnHour();
+
 const one = fixtures.find(f => f.id === 'brud');
 const job = { game: 'brud', v: 1, head: one.head, chunks: one.chunks };
 const out = spawnSync('node', [verifier], { input: JSON.stringify(job) });
