@@ -144,7 +144,10 @@ for (const file of globSync(RULES, { cwd: ROOT }).sort()) {
 }
 
 begin('three.js comes later');
-for (const file of STARTS_LIGHT)
+// The front page fetches each of its parts for itself, and they all belong to its start.
+const TOWN = modules.get('site/assets/js/main.js').later.map(({ to }) => to);
+check('the front page has parts', TOWN.length > 20);
+for (const file of new Set([...STARTS_LIGHT, ...TOWN]))
   check(file, modules.has(file) && ![...startOf(file)].some(part => THREE.test(part)));
 
 finish();
