@@ -3,6 +3,7 @@ import { waterline, setNight as setModelNight } from '../models/kit.js';
 import { buildBoat } from '../models/boats/index.js';
 import { buildPlace } from '../models/places/index.js';
 import { ease } from './easing.js';
+import { awayFrom } from './hull.js';
 import { createMotion } from './motion.js';
 import { createShoreMap } from './shore-map.js';
 import { createSky } from './sky.js';
@@ -28,6 +29,10 @@ const raisePlaces = async (scene, places, step) => {
     const cos = Math.cos(spot.turn);
     const sin = Math.sin(spot.turn);
     const out = ({ x, z }) => ({ x: spot.x + x * cos + z * sin, z: spot.z - x * sin + z * cos });
+    const into = ({ x, z }) => ({
+      x: (x - spot.x) * cos - (z - spot.z) * sin,
+      z: (x - spot.x) * sin + (z - spot.z) * cos,
+    });
     model.group.position.set(spot.x, 0, spot.z);
     model.group.rotation.y = spot.turn;
     scene.add(model.group);
@@ -37,6 +42,8 @@ const raisePlaces = async (scene, places, step) => {
       parts: model.parts ?? {},
       live: {},
       out,
+      into,
+      jetty: model.jetty ?? null,
       dock: { ...out(model.dock), heading: spot.turn - Math.PI / 2 },
       shore: model.shore ?? spot.shore,
       shape: model.shape ?? (angle => spot.shore * waterline(angle)),
@@ -56,6 +63,18 @@ const mapShores = places =>
     })),
   );
 
+const PLANK_ENDS = 0.3;
+
+/** A jetty stands in the water: its line, from the shore to its end, with room for the posts. */
+const jettiesOf = places =>
+  [...places.values()].flatMap(({ jetty, out }) => {
+    if (!jetty) return [];
+    const { x, from, to, width } = jetty;
+    const a = out({ x, z: from });
+    const b = out({ x, z: to - width / 2 + PLANK_ENDS });
+    return [{ ax: a.x, az: a.z, bx: b.x, bz: b.z, radius: width / 2 + PLANK_ENDS, kind: 'jetty' }];
+  });
+
 export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) => {
   const stage = createStage({ canvas, onLost, onBack });
   const { scene, camera } = stage;
@@ -71,6 +90,8 @@ export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) =>
   const rings = createRings(water);
   const trail = createTrail(water);
   const motion = createMotion({ shore, onBump });
+  const jetties = jettiesOf(places);
+  motion.obstacles.push(...jetties);
   const view = createView(camera);
   const boat = buildBoat();
   scene.add(water.mesh, boat.group);
@@ -90,6 +111,7 @@ export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) =>
     camera,
     places,
     shore,
+    roomAt: (x, z) => Math.min(shore.at(x, z), ...jetties.map(jetty => awayFrom(jetty, x, z).away)),
     water,
     rings,
     trail,

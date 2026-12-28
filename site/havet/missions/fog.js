@@ -92,13 +92,14 @@ export default (voyage, desk) => {
       lens: 40,
       pace: 1.4,
     });
-    docking.to(dock, Math.max(2.5, distance(at, dock) / 5.5), () => {
+    const arrive = () => {
       scene = { step: 'ready', age: 0 };
       desk.task(TASK.fund);
       hud.setGoal(TASK.fund);
       hud.setNeedle(null, null);
       hud.ask([{ id: 'tag', label: FOG.land }], take);
-    });
+    };
+    docking.to(dock, arrive, Math.max(2.5, distance(at, dock) / 5.5));
   };
 
   const take = () => {

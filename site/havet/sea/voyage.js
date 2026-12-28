@@ -11,6 +11,7 @@ import { createBorders } from './borders.js';
 import { createControls } from './controls.js';
 import { createCrew } from './crew.js';
 import { createDirector } from './director.js';
+import { createDocking } from './docking.js';
 import { createDrift } from './drift.js';
 import { createFilm } from './film.js';
 import { createFrame } from './frame.js';
@@ -21,7 +22,7 @@ import { createLamp } from './lamp.js';
 import { createMissions } from './mission-desk.js';
 import { createOcean } from './ocean.js';
 import { createPickups } from './pickups.js';
-import { createDocking, createPilot } from './pilot.js';
+import { createPilot } from './pilot.js';
 import { createRoller } from './roller.js';
 import { createShorecraft } from './shorecraft.js';
 import { createStall } from './stall.js';
@@ -35,14 +36,14 @@ import { createWildlife } from './wildlife.js';
 
 const BOUGHT = ['koeb', 'pynt', 'fane'];
 
+const BUMPS = { land: RADIO.bump, jetty: RADIO.bump.slice(1), afloat: RADIO.knock };
+
 const createBumps = ({ radio, sound }) => {
-  let bumps = 0;
-  let knocks = 0;
-  return ashore => {
+  const told = { land: 0, jetty: 0, afloat: 0 };
+  return kind => {
     sound.play('bump');
     if (radio.talking) return;
-    if (ashore) radio.say(RADIO.bump[bumps++ % RADIO.bump.length]);
-    else radio.say(RADIO.knock[knocks++ % RADIO.knock.length]);
+    radio.say(BUMPS[kind][told[kind]++ % BUMPS[kind].length]);
   };
 };
 

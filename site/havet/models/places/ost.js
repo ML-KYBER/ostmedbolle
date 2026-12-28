@@ -38,8 +38,10 @@ const rocks = model => {
   }
 };
 
+const JETTY = { x: 4, from: 14.8, to: 21.4, y: 1.2, width: 2.8 };
+
 const landing = model => {
-  jetty(model, { x: 4, from: 14.8, to: 21.4, y: 1.2, width: 2.8 });
+  jetty(model, JETTY);
   crate(model, { at: [3.2, 1.2, 17], turn: [0, 0.2, 0] });
   model.add(rod(0.62, 0.62, 0.5, 11), (x, y, z, nx, ny) => (ny > 0.5 ? LIGHT : '#d14e32'), {
     at: [4.95, 1.45, 18.2],
@@ -126,6 +128,7 @@ export const buildOst = () => {
     shore: 26,
     shape: angle => 26 * reach(angle),
     dock: { x: 4, z: 24.4 },
+    jetty: JETTY,
     height: 18.9,
     update(t, dt, live) {
       const on = Boolean(live?.done);

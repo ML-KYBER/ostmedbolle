@@ -1,6 +1,7 @@
 import { clamp } from '../../assets/js/core/numbers.js';
 import { BUTTERED, HULLS } from '../game/economy.js';
 import { ease } from './easing.js';
+import { awayFrom, reachOf } from './hull.js';
 import { heightAt } from './waves.js';
 
 const CRUISE = 9;
@@ -44,57 +45,48 @@ export const createMotion = ({ shore, onBump }) => {
   let settled = false;
   let bumpRest = 0;
 
-  const blocked = dt => {
-    const away = shore.at(boat.x, boat.z) - HULL_GAP;
-    let nx = 0;
-    let nz = 0;
-    let deep = 0;
-    let ashore = true;
-    if (away < 0) {
-      nx = shore.at(boat.x + 1, boat.z) - shore.at(boat.x - 1, boat.z);
-      nz = shore.at(boat.x, boat.z + 1) - shore.at(boat.x, boat.z - 1);
-      deep = -away;
-    }
-    for (const { ax, az, bx, bz, radius } of obstacles) {
-      const dx = bx - ax;
-      const dz = bz - az;
-      const t = clamp(
-        ((boat.x - ax) * dx + (boat.z - az) * dz) / Math.max(0.01, dx * dx + dz * dz),
-        0,
-        1,
-      );
-      const ox = boat.x - ax - dx * t;
-      const oz = boat.z - az - dz * t;
-      const gap = radius + 0.9 - Math.hypot(ox, oz);
-      if (gap > deep) {
-        nx = ox;
-        nz = oz;
-        deep = gap;
-        ashore = false;
-      }
-    }
-    if (!deep) {
-      boat.aground = Math.max(0, boat.aground - dt);
-      return;
-    }
+  const onShore = () => {
+    const deep = HULL_GAP - shore.at(boat.x, boat.z);
+    if (deep <= 0) return null;
+    const nx = shore.at(boat.x + 1, boat.z) - shore.at(boat.x - 1, boat.z);
+    const nz = shore.at(boat.x, boat.z + 1) - shore.at(boat.x, boat.z - 1);
     const size = Math.hypot(nx, nz) || 1;
-    nx /= size;
-    nz /= size;
-    boat.x += nx * deep;
-    boat.z += nz * deep;
+    return { nx: nx / size, nz: nz / size, deep, kind: 'land' };
+  };
+
+  const onObstacle = obstacle => {
+    const { nx, nz, away } = awayFrom(obstacle, boat.x, boat.z);
+    const deep = reachOf(boat.heading, nx, nz) - away;
+    return deep > 0 ? { nx, nz, deep, kind: obstacle.kind ?? 'afloat' } : null;
+  };
+
+  const strike = ({ nx, nz, kind }, dt) => {
     const fx = -Math.sin(boat.heading);
     const fz = -Math.cos(boat.heading);
     const into = -(fx * nx + fz * nz) * boat.speed;
-    if (into > 0) {
-      boat.speed *= 1 - 0.8 * clamp(into / Math.max(1, Math.abs(boat.speed)), 0, 1);
-      const side = Math.sign(fx * nz - fz * nx) || 1;
-      boat.heading += side * clamp(into, 0, 6) * dt * 0.42;
-      boat.aground += dt;
-      if (into > 3.4 && bumpRest <= 0) {
-        bumpRest = 2.5;
-        onBump?.(ashore);
-      }
-    }
+    if (into <= 0) return;
+    boat.speed *= 1 - 0.8 * clamp(into / Math.max(1, Math.abs(boat.speed)), 0, 1);
+    const side = Math.sign(fx * nz - fz * nx) || 1;
+    boat.heading += side * clamp(into, 0, 6) * dt * 0.42;
+    boat.aground += dt;
+    if (into <= 3.4 || bumpRest > 0) return;
+    bumpRest = 2.5;
+    onBump?.(kind);
+  };
+
+  /** Pushed out of one thing at a time, so it does not slip through a corner between two. */
+  const blocked = dt => {
+    let worst = null;
+    const pushOut = hit => {
+      if (!hit) return;
+      boat.x += hit.nx * hit.deep;
+      boat.z += hit.nz * hit.deep;
+      if (!worst || hit.deep > worst.deep) worst = hit;
+    };
+    pushOut(onShore());
+    for (const obstacle of obstacles) pushOut(onObstacle(obstacle));
+    if (worst) strike(worst, dt);
+    else boat.aground = Math.max(0, boat.aground - dt);
   };
 
   const float = (time, dt) => {

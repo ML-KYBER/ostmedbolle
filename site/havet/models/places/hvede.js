@@ -109,13 +109,15 @@ const wheat = () => {
   return model.build();
 };
 
+const JETTY = { x: 0.4, from: 26, to: 32.6, y: 1.25, width: 3 };
+
 export const buildHvede = () => {
   const model = createModel();
   const group = new THREE.Group();
   ground(model);
   mill(model);
   yard(model);
-  jetty(model, { x: 0.4, from: 26, to: 32.6, y: 1.25, width: 3 });
+  jetty(model, JETTY);
   for (const [x, y, z, turn, tilt] of [
     [1.2, 1.25, 28.2, 0.2, 0],
     [0, 1.25, 28.9, 0.9, 0.05],
@@ -169,6 +171,7 @@ export const buildHvede = () => {
     shore: 28,
     shape: angle => 28 * reach(angle),
     dock: { x: 0.4, z: 35.6 },
+    jetty: JETTY,
     height: 22,
     update(t, dt, live) {
       const on = Boolean(live?.done);

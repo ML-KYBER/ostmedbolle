@@ -122,8 +122,10 @@ const pennants = model => {
   }
 };
 
+const JETTY = { x: 0.6, from: 18.4, to: 25, y: 1.2, width: 2.8 };
+
 const dock = model => {
-  jetty(model, { x: 0.6, from: 18.4, to: 25, y: 1.2, width: 2.8 });
+  jetty(model, JETTY);
   crate(model, { at: [1.3, 1.2, 20.2], turn: [0, 0.2, 0] }, '#f3dfae');
   model.add(box(0.75, 0.42, 0.42), BUTTER, { at: [1.2, 2.22, 20.2], turn: [0, 0.5, 0], line: 1.6 });
   model.add(box(0.75, 0.42, 0.42), LIGHT, {
@@ -185,6 +187,7 @@ export const buildSmoer = () => {
     shore: 20,
     shape: angle => (18.7 + 1.5 * fingers(angle, 8, 2)) * reach(angle),
     dock: { x: 0.6, z: 28 },
+    jetty: JETTY,
     height: 16,
     update(t, dt, live) {
       const on = Boolean(live?.done);

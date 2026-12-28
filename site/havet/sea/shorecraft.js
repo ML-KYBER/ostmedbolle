@@ -6,7 +6,7 @@ import { deliverFreight, isDone, sea, tell } from '../game/state.js';
 
 const CLOSE = 15;
 const SLOW = 7.4;
-const ASHORE = 1.15;
+const SETTLE = 0.35;
 const AWAY = 1.3;
 const REPLAY = ['sael', 'vrag', 'storm'];
 const PATIENCE = 3;
@@ -23,20 +23,18 @@ export const createShorecraft = voyage => {
   const moor = (place, then) => {
     voyage.hold();
     sound.play('rope');
-    docking.to(place.dock, ASHORE, () => {
+    return docking.into(place, () => {
       sound.play('bump');
-      then();
+      then?.();
     });
   };
 
   const land = place => {
-    moor(place, () => {});
-    turnTo(0, ASHORE + 0.35, () => voyage.onLand(place.id));
+    turnTo(0, moor(place) + SETTLE, () => voyage.onLand(place.id));
   };
 
   const home = () => {
-    moor(places.get('havn'), () => {});
-    turnTo(0, ASHORE + 0.35, () => voyage.onHome());
+    turnTo(0, moor(places.get('havn')) + SETTLE, () => voyage.onHome());
   };
 
   const visitMiller = place => {

@@ -72,8 +72,10 @@ const wash = () => {
   return model.build();
 };
 
+const JETTY = { x: 0, from: 9.4, to: 14.6, y: 1.15, width: 2.6 };
+
 const landing = model => {
-  jetty(model, { from: 9.4, to: 14.6, y: 1.15, width: 2.6 });
+  jetty(model, JETTY);
   for (let i = 0; i < 6; i++)
     model.add(box(2.1 - 0.06 * i, 0.7, 0.75), i % 2 ? '#c3cad8' : '#d5dbe6', {
       at: [0.1 - 0.1 * i, 1.05 + i * 0.43, 9.2 - i * 0.56],
@@ -174,6 +176,7 @@ export const buildFyr = () => {
     shore: 11,
     shape: angle => 11 * reach(angle),
     dock: { x: 0, z: 17.6 },
+    jetty: JETTY,
     height: 24.5,
     update(t, dt, live) {
       const on = Boolean(live?.lit);
