@@ -25,9 +25,9 @@ LANES=2 node tests/browser/site/firefox.test.mjs    # Firefox and the house film
 
 `npm test` needs Node 24 and PHP with `mbstring` on the path, and no settings, build or browser. The suites in browsers need `npx playwright install` once; those for Studio build it themselves. `tests/browser/sea/pages.test.mjs` needs `ffmpeg` too. No test can send a mail: without mail settings the development server writes each one into the data folder, and the suite of the newsletter talks to a mail server of its own on this computer.
 
-A game, a vote and a signup all take time on the real site. The suites move the server's clock instead of waiting. What only Apache does with `.htaccess` is in `tests/api/server-rules.test.mjs`, which runs where Apache is installed the way macOS has it and says that it is skipped elsewhere.
+A game, a vote and a signup all take time on the real site. The suites move the server's clock instead of waiting. What only Apache does with `.htaccess` is in `tests/api/server-rules.test.mjs`, which runs where Apache is installed the way macOS or Debian and Ubuntu have it, and says that it is skipped elsewhere.
 
-On a push to `main` and on every pull request GitHub runs the linters, `npm test` and `npm run test:pages` ([checks.yml](../.github/workflows/checks.yml)). The whole set runs before a release.
+On a push to `main` and on every pull request GitHub runs the linters, `npm test` with Apache at hand, `npm run test:balance`, part of Studio's suites and `npm run test:pages` ([checks.yml](../.github/workflows/checks.yml)). The whole set runs before a release.
 
 ## Measurements
 

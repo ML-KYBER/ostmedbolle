@@ -8,7 +8,7 @@ npm run release -- site --go     # sends it
 npm run release -- studio --go   # the same for BMO Studio
 ```
 
-Before a release, run `node tools/map/build_fallback.mjs`, so the list of places that travels with the site equals the live publication. The release tool does not run it.
+Before a release, run `node tools/map/build_fallback.mjs`, so the list of places that travels with the site equals the live publication. It also writes the publication's number to `site/kort/udgivelse.js`, and a browser refuses a live list with a lower one. The release tool does not run it. If BMO Studio is put back from an older backup, the live list's number can be lower than the built-in one, and browsers then keep the built-in list: publish until the number has caught up, or run the tool and release the site.
 
 `tools/release/release.mjs` goes through the same steps every time:
 

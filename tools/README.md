@@ -34,7 +34,7 @@ The builders that draw the pictures and write the data files. They are run from 
 | Builder                                           | Reads                                                                                                                                   | Writes                                                                                     |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `build_places.py`                                 | `source/bmo-reviews.csv`, `places.json`, `stations.json`, `web.json`, `opening-hours.json`, `peoples-choice.json`                       | `site/kort/steder.js`, `site/kort/stationer.js`, `site/api/steder.json`                    |
-| `build_fallback.mjs`                              | the signed list of places the site publishes                                                                                            | `site/kort/steder.js`, `site/api/steder.json`                                              |
+| `build_fallback.mjs`                              | the signed list of places the site publishes                                                                                            | `site/kort/steder.js`, `site/kort/udgivelse.js`, `site/api/steder.json`                    |
 | `build_stations.py`                               | `places.json`, OpenStreetMap                                                                                                            | `stations.json`                                                                            |
 | `build_web.py`                                    | `places.json`, OpenStreetMap                                                                                                            | `web.json`                                                                                 |
 | `build_hours.py`                                  | `site/kort/steder.js`, OpenStreetMap                                                                                                    | `opening-hours.json`                                                                       |
@@ -52,7 +52,7 @@ The builders that draw the pictures and write the data files. They are run from 
 
 The index and the exchange each keep a file of their own with official prices: the index has six groups from 2022, the exchange two from 2021, and each page says on which day its numbers were fetched. `statbank.py` asks for both.
 
-The Python builders run with Python 3.9 or newer; the glyphs and the reference also need NumPy, and the glyphs fontTools and Pillow.
+The Python builders run with Python 3.9 or newer; the glyphs and the reference also need NumPy, and the glyphs fontTools and Pillow. [requirements.txt](../requirements.txt) lists these packages, each at one version.
 
 ## On the server (`server/`)
 
