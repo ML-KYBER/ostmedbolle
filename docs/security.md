@@ -27,7 +27,7 @@ High scores are [played again on the server](decisions/scores-are-played-again.m
 
 ## BMO Studio
 
-- [Passkeys only](decisions/passkeys-only.md), checked by our own code, with Face ID asked for again before anything is published, deleted or given access.
+- [Passkeys only](decisions/passkeys-only.md), checked by our own code, with Face ID asked for again before anyone is given access, and before anything is published or deleted if the last time was more than a few minutes ago.
 - Sessions in a `__Host-` cookie, half an hour idle, twelve hours at most. Only the hash is stored.
 - Every content field is sealed on its own with XChaCha20-Poly1305. The associated data binds a value to its table, column, row and key version, so values cannot be swapped.
 - Drafts and private notes are encrypted in the browser with a key from the passkey. The server cannot open them.

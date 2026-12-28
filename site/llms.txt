@@ -456,7 +456,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 - WebAuthn is verified by hand in PHP, CBOR included: one-use challenges valid for 2 minutes, exact origin, rpId hash, user-present and user-verified flags, ES256 and RS256 through OpenSSL, EdDSA through libsodium, and the signature counter checked against cloned keys.
 - Sessions: a `__Host-` cookie (Secure, HttpOnly, SameSite=Strict) with 256 random bits, only its hash stored, 30 minutes idle and 12 hours at most. Logout sends Clear-Site-Data.
-- Step-up: publishing, deleting and key changes ask for Face ID again, and every content write asks once the last check is 5 minutes old.
+- Step-up: publishing, deleting, key changes and every other content write ask for Face ID again once the last check is a few minutes old, five at most. Giving a device access always asks.
 - At rest, every content field is sealed on its own with XChaCha20-Poly1305. The associated data binds each value to its table, column, row and key version, so values can't be swapped between rows; lookups use keyed BLAKE2b hashes.
 - End to end: drafts and private notes are encrypted in the browser with a key derived from the passkey (WebAuthn PRF, HKDF, AES-256-GCM), so the server stores only ciphertext it can't open.
 - The team key is wrapped for each device with hybrid post-quantum encryption: ML-KEM-1024 plus X25519, both secrets combined through HKDF-SHA-512. A new device gets it only after a member approves it by name with Face ID.

@@ -6,7 +6,7 @@
 
 A subdomain is an origin of its own. A mistake on a public page cannot reach Studio's session, and Studio can have a stricter policy than a playful site needs.
 
-**How.** `studio/app/webauthn.php` checks the answer from the browser step by step: a challenge that works once and for two minutes, the exact origin, the hash of the domain, the flags for presence and verification, the signature and the counter. `studio/app/cbor.php` reads the format it arrives in. Members join with a link that works once and for a day. Publishing, deleting and changes to keys ask for Face ID again.
+**How.** `studio/app/webauthn.php` checks the answer from the browser step by step: a challenge that works once and for two minutes, the exact origin, the hash of the domain, the flags for presence and verification, the signature and the counter. `studio/app/cbor.php` reads the format it arrives in. Members join with a link that works once and for a day. Publishing, deleting and changes to keys ask for Face ID again, unless it was shown in the last few minutes. Giving a device access always asks.
 
 **Why by hand.** The check is 350 lines and the reader 280, with a specification behind both. A library would have brought a package manager to the server and more code than it replaced. The tests in `tests/studio/attack/` try the known ways around it.
 
