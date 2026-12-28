@@ -126,6 +126,7 @@ export function setupCheese({ section, strip, walker, particles, calm, sprite, h
   const watcher = new ResizeObserver(relayout);
   watcher.observe(section);
   figures.observe(strip, { childList: true });
+  figures.observe(walker.querySelector('.krop'), { childList: true });
   watchFigures();
   layout(true);
 

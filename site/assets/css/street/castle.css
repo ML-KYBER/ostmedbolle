@@ -1,4 +1,5 @@
 .gade .borg {
+  container-type: inline-size;
   width: var(--bw);
   height: calc(var(--bw) * 0.7917);
 }
@@ -248,8 +249,8 @@ html.dark:not(.dawn) .gade .sol-port .port-lys {
 .gade .sal b {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--bw) * 0.125 + 0.4rem);
-  translate: -50% 0.4rem;
+  bottom: max(calc(var(--bw) * 0.125 + 0.1rem), calc(var(--w) * 0.37));
+  translate: -50% 0;
   padding: 0.16em 0.5em 0.08em;
   font:
     400 clamp(0.8rem, calc(var(--bw) * 0.022), 1.2rem) / 1 'Caveat Brush',
@@ -262,21 +263,37 @@ html.dark:not(.dawn) .gade .sol-port .port-lys {
   box-shadow: 2px 2px 0 var(--blaek);
   opacity: 0;
   pointer-events: none;
-  transition:
-    opacity 0.35s ease,
-    translate 0.35s ease;
-}
-.gade .s2 b {
-  bottom: calc(var(--bw) * 0.125 + 2.1rem);
+  transition: opacity 0.35s ease;
 }
 .gade .sal:is(.taendt, .vist, :hover, :focus-visible) b {
   opacity: 1;
-  translate: -50% 0;
+}
+@container (min-width: 35rem) {
+  .gade:has(.bollenaut .hat) .sal b {
+    bottom: calc(var(--w) * 0.5);
+  }
+}
+@container (max-width: 31rem) {
+  .gade:has(.bollenaut .hat) .sal b {
+    bottom: calc(var(--w) * 0.44);
+  }
+  .gade .sal:not(.taendt) b,
+  .gade .borg:has(.sal.taendt) .sol-port b {
+    opacity: 0;
+  }
+  @media (hover: hover) {
+    .gade .borg:has(:is(.sal, .sol-port):hover) :is(.sal, .sol-port) b {
+      opacity: 0;
+    }
+    .gade .borg:has(:is(.sal, .sol-port):hover) :is(.sal, .sol-port):hover b {
+      opacity: 1;
+    }
+  }
 }
 .gade .sal.besoegt::after {
   content: '';
   position: absolute;
-  top: calc(100% - var(--bw) * 0.125 - 0.45rem);
+  top: calc(100% - var(--bw) * 0.125 + 0.1rem);
   right: -0.2rem;
   width: 0.7rem;
   height: 0.7rem;
@@ -312,7 +329,7 @@ html.dark:not(.dawn) .gade .skyggeborg:has(.taendt) .lag {
   .gade .borg-banner {
     display: none;
   }
-  .gade .sol-port b {
+  .gade :is(.sal, .sol-port) b {
     translate: 12% 0;
     opacity: 0;
     transition: opacity 0.35s ease;

@@ -152,12 +152,9 @@
   filter: drop-shadow(4px 4px 0 var(--blaek));
 }
 .gade .lulu {
-  left: calc(100% - var(--w) * 0.0075);
+  left: calc(var(--w) * -0.01);
   bottom: 0;
   width: calc(var(--w) * 0.31);
-}
-.gade .univers-kort > li:has(> .h-tek) {
-  z-index: 1;
 }
 .gade .pynt.cykel.n2 {
   display: none;
