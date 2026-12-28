@@ -126,8 +126,10 @@ export const leavesInTwo = async (page, name) => {
   check(`${name}: and a new push goes on`, await inTown(page));
 };
 
+/** In the first second after he lands the wheel still belongs to the way in. */
 export const wheel = async (page, name) => {
   await landed(page);
+  await page.waitForTimeout(600);
   const { width, height } = page.viewportSize();
   await page.mouse.move(width / 2, height * WATER);
   await page.mouse.wheel(0, -120);
