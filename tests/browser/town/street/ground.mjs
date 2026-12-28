@@ -4,6 +4,11 @@ import { check, open, load, toStreet, LAST } from './common.mjs';
 const footerOnTheRocks = async (view, page) => {
   const { label, phone } = view;
   await toStreet(page);
+  await page.evaluate(() =>
+    document
+      .querySelector('.gade')
+      .addEventListener('street:step', event => (window.__step = event.detail)),
+  );
   const read = () =>
     page.evaluate(() => {
       const foot = document.querySelector('footer');
@@ -23,7 +28,9 @@ const footerOnTheRocks = async (view, page) => {
   const recount = async () => {
     const before = await read();
     await page.evaluate(() =>
-      document.querySelector('.gade').dispatchEvent(new CustomEvent('street:step', { detail: {} })),
+      document
+        .querySelector('.gade')
+        .dispatchEvent(new CustomEvent('street:step', { detail: window.__step })),
     );
     const after = await read();
     return JSON.stringify(before) === JSON.stringify(after);

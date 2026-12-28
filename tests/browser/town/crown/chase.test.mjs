@@ -471,6 +471,10 @@ const pauses = async (browser, options, tag) => {
       { timeout: 5000 },
     )
     .catch(() => {});
+  // The cars move to their new places in the frame after the one that shows them again.
+  await page.evaluate(
+    () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
   const turned = await look();
   check(
     'turned: the street is measured again',
