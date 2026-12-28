@@ -72,6 +72,6 @@ writeFileSync(lastExpiry, '0');
 const lists = await createClient(address, 'steder.php').get();
 check('does not trouble the visitor', lists.status === 204, lists);
 const tried = await written();
-check('tries every file and logs each', tried.length === 4, tried);
+check('tries every file and logs each', tried.length === 5, tried);
 
 finish();

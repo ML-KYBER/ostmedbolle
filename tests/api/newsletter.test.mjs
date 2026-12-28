@@ -82,7 +82,7 @@ const waiting = () =>
   rowsOf(data, 'nyhed', 'SELECT * FROM venter ORDER BY tid, rowid').map(row => ({ ...row }));
 const waitsFor = email => waiting().filter(row => row.email === email).length === 1;
 const version = () => rowsOf(data, 'nyhed', 'PRAGMA user_version')[0].user_version;
-const untouched = () => version() === 1 && listed().length === 0;
+const untouched = () => listed().length === 0 && waiting().length === 0;
 
 const mails = () => {
   const folder = path.join(data, 'post');
