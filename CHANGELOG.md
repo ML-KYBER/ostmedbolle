@@ -2,7 +2,7 @@
 
 What a visitor or a reader of the code would notice, newest first. The commits hold the rest.
 
-## Unreleased
+## 28 December 2026
 
 - On the quay at Bollehavet the bun walks on the same legs as in the town. They swung from the wrong place and stood still behind a slow finger.
 - The gull lands on the mast while the boat sails, stays there when it rolls, and leans with it. It used to float beside the mast.
