@@ -69,9 +69,6 @@
     justify-content: center;
     padding-inline: 0.7rem;
   }
-  main .actions .kortknap {
-    grid-column: 1 / -1;
-  }
   footer {
     padding-top: 0.2rem;
   }
@@ -101,9 +98,6 @@
   }
   main .actions .btn {
     padding-block: 0.7rem;
-  }
-  main .actions .kortknap {
-    padding-block: 0.85rem;
   }
 }
 @media (min-width: 48rem) {
