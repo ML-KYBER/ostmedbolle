@@ -27,7 +27,8 @@ const visit = async (browser, engine, size, route) => {
   const check = part(`${engine} ${size} ${route}`);
   const visitor = await openVisitor(browser, address, { device: SIZES[size] });
   const { page, troubles } = visitor;
-  await page.goto(`${address}${route}`);
+  // A 3D page can need more than half a minute on a small machine without a graphics chip.
+  await page.goto(`${address}${route}`, { timeout: 60_000 });
   const shown = page.locator(eitherOf[route]).first();
   const there = await shown.waitFor({ timeout: 30_000 }).then(
     () => true,
