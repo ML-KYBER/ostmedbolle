@@ -1,6 +1,5 @@
 import { smooth } from '../../assets/js/core/easing.js';
 import { distance } from '../game/places.js';
-import { shotOf } from './paper-set.js';
 
 const NEAR = 60;
 const TURN = 2.1;
@@ -39,14 +38,15 @@ export const createHomecoming = voyage => {
         return;
       }
       voyage.onFilm();
+      ocean.setLull(true);
       const next = { age: 0, turned: view.swing, folded: 0, set: false, done };
       const seconds = docking.into(harbour, () => sound.play('bump'));
       next.turn = Math.max(TURN, seconds);
       sound.play('rope');
       live = next;
       try {
-        const { frame } = await paper.prepare(voyage.night);
-        view.setSideOn(shotOf(frame), harbour.dock);
+        await paper.prepare(voyage.night);
+        view.setSideOn(paper.shot, harbour.dock);
         next.set = true;
       } catch {
         if (live) finish();
@@ -60,7 +60,9 @@ export const createHomecoming = voyage => {
       live.age += dt;
       const share = Math.min(1, live.age / live.turn);
       view.setSwing(live.turned * (1 - smooth(share)));
-      if (share < 1 || !live.set) return;
+      if (!live.set) return;
+      paper.refit(voyage.night);
+      if (share < 1) return;
       if (!live.folded) voyage.gull.leave(-harbour.dock.heading);
       live.folded += dt;
       paper.fold(Math.min(1, live.folded / FOLD));

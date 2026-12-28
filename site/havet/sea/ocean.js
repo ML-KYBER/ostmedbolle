@@ -75,6 +75,19 @@ const jettiesOf = places =>
     return [{ ax: a.x, az: a.z, bx: b.x, bz: b.z, radius: width / 2 + PLANK_ENDS, kind: 'jetty' }];
   });
 
+/** The waves are as high as the weather has them, but half of it for a visitor who wants it calm. */
+const createSwell = water => {
+  const swell = { weather: 1, calm: false, lull: false };
+  const wanted = () => swell.weather * (swell.calm ? 0.5 : 1) * (swell.lull ? 0.3 : 1);
+  return Object.assign(swell, {
+    settle: () => water.setSwell(wanted()),
+    update(dt) {
+      const by = wanted() - water.swell;
+      if (Math.abs(by) > 0.002) water.setSwell(water.swell + by * ease(dt, 1.6));
+    },
+  });
+};
+
 export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) => {
   const stage = createStage({ canvas, onLost, onBack });
   const { scene, camera } = stage;
@@ -87,6 +100,7 @@ export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) =>
   await breathe();
 
   const water = createWater({ shore, light: stage.phone });
+  const swell = createSwell(water);
   const rings = createRings(water);
   const trail = createTrail(water);
   const motion = createMotion({ shore, onBump });
@@ -101,8 +115,6 @@ export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) =>
   step();
 
   let time = 0;
-  let calm = false;
-  let wantedSwell = 1;
   let raised = 0;
 
   const ocean = {
@@ -132,12 +144,17 @@ export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) =>
       sky.setNight(on);
     },
     setCalm(on) {
-      calm = on;
+      swell.calm = on;
       motion.setQuiet(on);
       view.setCalm(on);
     },
     setSwell(share) {
-      wantedSwell = share;
+      swell.weather = share;
+    },
+    /** While the drawn harbour takes over, the water lies almost as still as on the quay. */
+    setLull(on, { atOnce = false } = {}) {
+      swell.lull = on;
+      if (atOnce) swell.settle();
     },
     dress(wear, { lantern, net }) {
       boat.dress({ ...wear, lantern: lantern ? 2 : 1, net });
@@ -145,9 +162,7 @@ export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) =>
     },
     update(dt, input, { goal = 0 } = {}) {
       time += dt;
-      const wanted = wantedSwell * (calm ? 0.5 : 1);
-      if (Math.abs(wanted - water.swell) > 0.002)
-        water.setSwell(water.swell + (wanted - water.swell) * ease(dt, 1.6));
+      swell.update(dt);
       motion.update(dt, time, input);
       const at = motion.boat;
       raised += (ocean.lift - raised) * ease(dt, 0.35);

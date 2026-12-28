@@ -3,9 +3,13 @@ import { begin, check, clean, finish, launch, open, seaTools } from './common.mj
 import { clearOfLand, landing } from './harbour/camera.mjs';
 import { castOff, comeHome } from './harbour/films.mjs';
 import { alongside, findsWay, solid } from './harbour/jetties.mjs';
+import { turnedHome, turnedOut } from './harbour/turned.mjs';
 
 const PHONE = [390, 844];
+const FLAT = [844, 390];
 const SEEN = { trips: 3, met: true, told: ['nat', 'styr'], done: { fyr: {}, ost: {} } };
+const TO_THE_EAST = { 'bmo-hav': { ...SEEN, done: { fyr: {} } } };
+const FIRST = { 'bmo-hav': { ...SEEN, trips: 0, done: {} } };
 
 const run = async (browser, name, options, plan) => {
   if (!wanted(name)) return;
@@ -29,16 +33,20 @@ for (const engine of ['chromium', 'webkit']) {
   const browser = await launch(engine);
   await Promise.all([
     run(browser, 'casting off', {}, castOff),
-    run(browser, 'casting off on a phone', { size: PHONE }, castOff),
+    run(browser, 'casting off on a phone', { size: PHONE, store: TO_THE_EAST }, castOff),
     run(browser, 'home', {}, comeHome),
     run(browser, 'home on a phone at night', { size: PHONE, night: true }, comeHome),
+  ]);
+  await Promise.all([
+    run(browser, 'phone turned on the way out', { size: PHONE, store: FIRST }, turnedOut),
+    run(browser, 'phone turned on the way home', { size: FLAT }, turnedHome),
+    run(browser, 'ashore', {}, atSea(landing)),
   ]);
   await Promise.all([
     run(browser, 'jetties', {}, atSea(solid)),
     run(browser, 'landings', {}, atSea(alongside)),
     run(browser, 'autopilot', {}, atSea(findsWay)),
     run(browser, 'camera', {}, atSea(clearOfLand)),
-    run(browser, 'ashore', {}, atSea(landing)),
   ]);
   await browser.close();
 }

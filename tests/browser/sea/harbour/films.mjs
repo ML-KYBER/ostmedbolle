@@ -9,14 +9,14 @@ const SPOTS = [
   ['with the bow to the sea', [3, -9, 0.4, 1]],
 ];
 
-const houseOnQuay = page =>
+export const houseOnQuay = page =>
   page.locator('.t-baadhus').evaluate(node => {
     const { left, top, right, bottom } = node.getBoundingClientRect();
     return [left, top, right, bottom];
   });
 
 /** Casts off as a visitor does, and gives the boathouse's place in the quay's last picture. */
-const goAboard = async page => {
+export const goAboard = async page => {
   await page.keyboard.press('End');
   await restsAt(page, STOPS.boat);
   await page.evaluate(() => {
@@ -35,59 +35,74 @@ const goAboard = async page => {
   return page.evaluate(() => window.lastHouse);
 };
 
-/** The same house among the cards at sea, as the camera there sees it. */
-const houseAtSea = page =>
-  page.evaluate(() => {
+/** Something of the quay among the cards at sea, as the camera there sees it. */
+export const cardAtSea = (page, name) =>
+  page.evaluate(id => {
     const { scene, camera } = window.havet.voyage().ocean;
-    const card = scene.getObjectByName('baadhus');
+    const card = scene.getObjectByName(id);
     const { width, height } = card.geometry.parameters;
     const corner = (x, y) => {
       const spot = card.localToWorld(camera.position.clone().set(x, y, 0)).project(camera);
       return [((spot.x + 1) / 2) * innerWidth, ((1 - spot.y) / 2) * innerHeight];
     };
     return [...corner(-width / 2, height), ...corner(width / 2, 0)];
-  });
+  }, name);
 
-const samePlace = (name, [quay, sea]) => {
+export const samePlace = (name, [quay, sea]) => {
   const off = Math.max(...quay.map((edge, i) => Math.abs(edge - sea[i])));
   check(`${name}: the drawn harbour lies exactly on the quay`, off < 3, `${off.toFixed(1)} px`);
 };
 
 /** Runs a film one frame at a time and says what was seen in each, until the page shows `where`. */
-const watch = (page, where) =>
-  page.evaluate(async ending => {
-    const voyage = window.havet.voyage();
-    const { at, camera, places, shore } = voyage.ocean;
-    const { x, z, heading } = places.get('havn').dock;
-    const seen = [];
-    for (let i = 0; i < 1500 && document.body.dataset.sted !== ending; i++) {
-      voyage.step(1 / 60);
-      seen.push({
-        swing: voyage.ocean.view.swing,
-        off: Math.hypot(at.x - x, at.z - z),
-        turned: Math.abs(Math.sin((at.heading - heading) / 2)),
-        paper: voyage.paper.standing,
-        model: places.get('havn').model.group.scale.y,
-        depth: shore.at(camera.position.x, camera.position.z),
-      });
-      if (i % 4 === 0) await new Promise(resolve => setTimeout(resolve));
-    }
-    return seen;
-  }, where);
+export const watch = (page, where, frames = 1500) =>
+  page.evaluate(
+    async ([ending, most]) => {
+      const voyage = window.havet.voyage();
+      const { at, camera, places, shore, view, water } = voyage.ocean;
+      const { x, z, heading } = places.get('havn').dock;
+      const seen = [];
+      for (let i = 0; i < most && document.body.dataset.sted !== ending; i++) {
+        voyage.step(1 / 60);
+        seen.push({
+          swing: view.swing,
+          behind: Math.abs(Math.sin((view.heading - at.heading) / 2)),
+          swell: water.swell,
+          off: Math.hypot(at.x - x, at.z - z),
+          turned: Math.abs(Math.sin((at.heading - heading) / 2)),
+          paper: voyage.paper.standing,
+          model: places.get('havn').model.group.scale.y,
+          depth: shore.at(camera.position.x, camera.position.z),
+        });
+        if (i % 4 === 0) await new Promise(resolve => setTimeout(resolve));
+      }
+      return seen;
+    },
+    [where, frames],
+  );
 
 const overWater = (name, seen) => {
   const least = Math.min(...seen.map(({ depth }) => depth));
   check(`${name}: the camera stays over the water`, least > 1, least);
 };
 
-export const castOff = async (page, name) => {
+/** He gets the boat out at sea, with the camera behind it, and nothing asks him to turn back. */
+const atTheHelm = async (name, { off, behind }, { offered, sim, run }) => {
+  check(`${name}: he takes over out at sea`, off > 16, `${off} m from the quay`);
+  check(`${name}: with the camera behind the boat`, behind < 0.08, behind);
+  check(`${name}: and is not asked home again`, !(await offered('hjem', 3)));
+  await sim(3);
+  const swell = await run('o.water.swell');
+  check(`${name}: the waves are as high as ever`, swell > 0.9, swell);
+};
+
+export const castOff = async (page, name, tools) => {
   await page.evaluate(() => window.havet.load().then(() => 1));
   const quay = await goAboard(page);
   await page.evaluate(() => {
     const voyage = window.havet.voyage();
     voyage.ocean.view.update(0, voyage.at);
   });
-  samePlace(name, [quay, await houseAtSea(page)]);
+  samePlace(name, [quay, await cardAtSea(page, 'baadhus')]);
   const seen = await watch(page, 'hav');
   const before = seen.filter(({ swing }) => swing < 0.02);
   const drift = Math.max(...before.map(({ off }) => off));
@@ -99,6 +114,7 @@ export const castOff = async (page, name) => {
     turned.filter(({ paper }) => paper).length,
   );
   overWater(name, seen);
+  await atTheHelm(name, seen.at(-1), tools);
 };
 
 /** Notes where he is on the screen in every frame, while the sea fades out over the quay. */
@@ -124,7 +140,7 @@ export const comeHome = async (page, name, { put, pick, cast }) => {
     check(`${label}: is offered`, await pick('hjem'));
     await noteLanding(page);
     const seen = await watch(page, 'kaj');
-    samePlace(label, [await houseOnQuay(page), await houseAtSea(page)]);
+    samePlace(label, [await houseOnQuay(page), await cardAtSea(page, 'baadhus')]);
     const there = seen.filter(({ swing }) => swing === 0);
     const [off, turned] = ['off', 'turned'].map(key => Math.max(...there.map(one => one[key])));
     check(
@@ -133,6 +149,8 @@ export const comeHome = async (page, name, { put, pick, cast }) => {
       `${there.length} frames, ${off} m`,
     );
     overWater(label, seen);
+    const { swell } = seen.at(-1);
+    check(`${label}: in water as still as at the quay`, swell < 0.4, swell);
     check(`${label}: he goes ashore to the captain`, await restsAt(page, STOPS.captain));
     const seat = await page.evaluate(() => window.seat);
     check(

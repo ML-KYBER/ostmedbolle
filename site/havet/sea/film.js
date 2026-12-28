@@ -1,9 +1,9 @@
 import { clamp } from '../../assets/js/core/numbers.js';
 import { FILM } from '../game/lines.js';
-import { bearing, placeOf } from '../game/places.js';
+import { bearing, distance, placeOf } from '../game/places.js';
 import { createFilmChart } from '../hud/film-chart.js';
 import { CAPTAIN, NAME_ENDS } from '../quay/set.js';
-import { shotOf } from './paper-set.js';
+import { angleTo } from './motion.js';
 
 const rampUp = (from, to, at) => {
   const share = clamp((at - from) / (to - from), 0, 1);
@@ -20,14 +20,15 @@ const LONG = {
 };
 const SHORT = {
   hello: 9,
-  fold: 0.15,
-  turn: [0.7, 2.8],
-  pace: [0.4, 2.7],
-  bend: [1.2, 3.3],
-  end: 3.3,
+  fold: 0.1,
+  turn: [0.5, 2.3],
+  pace: [0.1, 1.4],
+  bend: [0.9, 2.6],
+  end: 2.8,
 };
 const FOLD = 0.9;
 const CLEAR = 8;
+const OUT = { room: 17, aside: 0.12, latest: 3 };
 
 export const createFilm = ({ voyage, host, sound, still }) => {
   const { ocean, paper } = voyage;
@@ -47,6 +48,7 @@ export const createFilm = ({ voyage, host, sound, still }) => {
 
   const finish = () => {
     paper.fold(0);
+    ocean.setLull(false);
     voyage.helm = null;
     view.setSwing(1);
     view.setSideOn(null);
@@ -70,6 +72,14 @@ export const createFilm = ({ voyage, host, sound, still }) => {
     }, 260);
   };
 
+  /** He takes over when the harbour lies behind him and the camera is back behind the boat. */
+  const outAtSea = () => {
+    const { age, plan } = live;
+    if (age > plan.end + OUT.latest) return true;
+    const aside = Math.abs(angleTo(at.heading, view.heading));
+    return age > plan.end && aside < OUT.aside && distance(harbour.dock, at) > OUT.room;
+  };
+
   const helm = () => {
     if (live.skipped) return { throttle: 0, wheel: 0, aim: null };
     const { age, plan, from, to } = live;
@@ -89,14 +99,20 @@ export const createFilm = ({ voyage, host, sound, still }) => {
     skip.addEventListener('click', jump);
     host.append(skip);
     live.hello = words('film-hej', FILM.go);
+    live.title = words('film-titel', FILM.title);
+  };
+
+  /** The captain's words stand over his mouth, also in a harbour that was drawn anew. */
+  const putHello = () => {
+    const { hello } = live;
     const { x, top, scale, width } = paper.frame;
     const mouth = CAPTAIN.x + CAPTAIN.width * 0.42;
-    const wide = live.hello.offsetWidth;
+    const wide = hello.offsetWidth;
     const across = spot => (spot - x + width / 2) * scale;
     const edge = Math.max(across(NAME_ENDS) + CLEAR, across(mouth) - wide * 0.6);
-    live.hello.style.left = `${Math.max(12, Math.min(innerWidth - wide - 12, edge)).toFixed(1)}px`;
-    live.hello.style.top = `${((CAPTAIN.y - 6 - top) * scale).toFixed(1)}px`;
-    live.title = words('film-titel', FILM.title);
+    hello.style.left = `${Math.max(12, Math.min(innerWidth - wide - 12, edge)).toFixed(1)}px`;
+    hello.style.top = `${((CAPTAIN.y - 6 - top) * scale).toFixed(1)}px`;
+    live.frame = paper.frame;
   };
 
   const playSounds = () => {
@@ -118,6 +134,7 @@ export const createFilm = ({ voyage, host, sound, still }) => {
 
   const showWords = () => {
     const { age, hello, title } = live;
+    if (live.frame !== paper.frame) putHello();
     hello.style.opacity = String(rampUp(0.2, 0.45, age) * (1 - rampUp(1.7, 2, age)));
     title.style.opacity = (rampUp(4.2, 4.9, age) * (1 - rampUp(7.4, 8.1, age))).toFixed(3);
     const rise = rampUp(4.2, 5, age);
@@ -142,7 +159,8 @@ export const createFilm = ({ voyage, host, sound, still }) => {
         };
         host.hidden = false;
         paper.fold(1);
-        view.setSideOn(shotOf(paper.frame));
+        ocean.setLull(true, { atOnce: true });
+        view.setSideOn(paper.shot);
         view.setSwing(0);
         voyage.helm = helm;
         if (first) openingWords();
@@ -152,6 +170,7 @@ export const createFilm = ({ voyage, host, sound, still }) => {
     },
     update(dt) {
       if (!live || live.skipped) return;
+      if (paper.standing) paper.refit(voyage.night);
       if (live.wait > 0) {
         live.wait -= dt;
         live.chart.update(live.chart.length - live.wait);
@@ -166,9 +185,10 @@ export const createFilm = ({ voyage, host, sound, still }) => {
       const { age, plan } = live;
       playSounds();
       if (paper.standing) paper.fold(clamp(1 - (age - plan.fold) / FOLD, 0, 1));
+      else ocean.setLull(false);
       view.setSwing(rampUp(...plan.turn, age));
       if (live.title) showWords();
-      if (age > plan.end) finish();
+      if (outAtSea()) finish();
     },
   };
 };
