@@ -13,12 +13,12 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Two sites: ostmedbolle.dk, open to everyone, and studio.ostmedbolle.dk, the private app where Bolle med Ost's reviews are written, signed and published. One signed file connects them.
 - Eleven pages: a town to walk through, a map of every reviewed place, a small sea to sail, and eight pages that each turn the same 121 reviews into something else: a price index, a story, a stock exchange, a galaxy, a tower to climb, a contest between districts, a bun simulator and a horoscope.
 - Around them: six games, four original songs, a walking route planner, a map of the sun, ratings, a monthly vote, a newsletter and a handful of easter eggs, one of them a police chase.
-- Code: about 900 JavaScript modules of the site's own in 93,000 lines, half of them 82 lines or shorter. With Studio, the build scripts and the tests the project is about 245,000 lines, libraries not counted.
+- Code: about 900 JavaScript modules of the site's own in 94,000 lines, half of them 82 lines or shorter. With Studio, the build scripts and the tests the project is about 250,000 lines, libraries not counted.
 - Server: static files, seven small PHP endpoints and seven SQLite files.
 - Security: a content policy that starts from nothing allowed, Trusted Types, high scores played again on the server, reviews signed on the reviewer's phone, and no passwords in Studio.
 - Privacy: no cookies on the public site, no tracking, and nothing counted before a yes.
 - Speed: in the last Lighthouse measurement eight of the eleven pages get 95 to 100 for performance on a phone, Bolletårnet 90, the front page 78 to 87 and Bollesimulatoren 73. On a computer every page gets 97 to 100. Best practices is 100 everywhere and accessibility 96 to 100.
-- Tests: about 200 test files, and more than 40,000 checks in the last full run before a release, in Chromium, WebKit and Firefox.
+- Tests: more than 200 test files, and more than 40,000 checks in the last full run before a release, in Chromium, WebKit and Firefox.
 
 ## Contents
 
@@ -433,7 +433,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The same answer in every case, and the mail goes out after the answer, so the form cannot be used to find out who is on the list. An address on the list gets no mail, and a waiting one at most one a day, with `+` addresses counted as the same mailbox, so it cannot be used to fill somebody's inbox.
 - Signups need the same proof of work as ratings and votes, with limits of 10 an hour and 30 a day per network. Everybody together gets at most 300 signups in 24 hours, which is the most mail the site can be made to send. Past that everybody is refused until there is room again, whether on the list or not.
 - Sending: authenticated SMTP with STARTTLS and certificate checking, through a server that signs the mail. The domain's DMARC policy is p=reject, so receivers turn away mail in its name that is not signed. Without working mail settings nobody gets on the list: the form still answers ok, and the log gets a line.
-- Tested with 98 checks on the endpoint, the stored row, the limits and the whole mail conversation against a mail server of the test's own, and about 40 in Chromium and WebKit for the timing, the form and unsubscribing.
+- Tested with 165 checks on the endpoint, the stored rows, the limits and the whole mail conversation against a mail server of the test's own, 14 on the upgrade of an older list, and about 80 in Chromium and WebKit for the timing, the form, the page behind the link and unsubscribing.
 
 ## BMO Studio
 
@@ -586,7 +586,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## How it is tested
 
-- The size of it: 137 test files for the browser, 36 for the rules and the endpoints, and 25 for Studio. The full run for this release went through about 35,000 checks for the site; Studio has about 4,700 of its own.
+- The size of it: 139 test files for the browser, 42 for the rules and the endpoints, and 26 for Studio. The full run for this release went through about 35,000 checks for the site; Studio has about 4,700 of its own.
 - Rules without a browser: the games, the walking route, the question box, the guessing game, the taste profile, the price statistics, the exchange, the districts, the horoscope, the baking rules, the tower's order and landings and the crown chase are tested in Node as pure functions. The route planner alone has 1,695 checks on real streets.
 - The same run everywhere: recorded games are played again in Chromium, WebKit, Firefox and Node, and must end on the same score.
 - Checked against something else: the shadows against a separate method that follows rays through the full models, the price index against a second program in another language, and the scores against all 121 of Bolle med Ost's own.

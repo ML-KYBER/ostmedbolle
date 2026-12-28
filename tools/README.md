@@ -52,7 +52,7 @@ The builders that draw the pictures and write the data files. They are run from 
 
 The index and the exchange each keep a file of their own with official prices: the index has six groups from 2022, the exchange two from 2021, and each page says on which day its numbers were fetched. `statbank.py` asks for both.
 
-The Python builders run with Python 3.9 or newer; the glyphs and the reference also need NumPy, and the glyphs fontTools and Pillow. [requirements.txt](../requirements.txt) lists these packages, each at one version.
+The Python builders run with Python 3.9 or newer; the glyphs and the reference also need NumPy, and the glyphs fontTools and Pillow. [requirements.txt](../requirements.txt) lists these packages and Brotli, each at one version.
 
 ## On the server (`server/`)
 
