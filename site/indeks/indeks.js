@@ -1,4 +1,3 @@
-import { steder } from '../assets/js/places/place-data.js';
 import { setupConsent } from '../assets/js/privacy/consent.js';
 import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
 import { ABROAD, areaOf } from '../assets/js/places/geography.js';
@@ -26,6 +25,7 @@ setupSiteMenu();
 setupPageTransitions();
 document.documentElement.classList.add('js');
 
+const { steder } = await import('../assets/js/places/place-data.js');
 const visits = pricedVisits(steder);
 const facts = describe(visits, steder, place => areaOf(place) !== ABROAD);
 const drawCheck = setupCheck(visits);

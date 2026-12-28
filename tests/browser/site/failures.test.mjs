@@ -98,7 +98,49 @@ const brokenIntro = async (browser, check, device) => {
   }
 };
 
-const PARTS = { brokenAddress, brokenPart, brokenIntro };
+/** The pages of numbers, and what stands on each once it has its list of places. */
+const NUMBER_PAGES = {
+  '/indeks/': '#spaend b',
+  '/boersen/': '#tavle tbody tr',
+  '/regnskab/': 'main h1, main h2',
+  '/bydel/': '#tavle tbody tr',
+  '/horoskop/': '#horo > *',
+};
+
+const hangingList = async (browser, check, device) => {
+  for (const [address, content] of Object.entries(NUMBER_PAGES)) {
+    const { context, page, troubles, close } = await openVisitor(browser, BASE, { device });
+    const asked = Promise.withResolvers();
+    const held = Promise.withResolvers();
+    await context.route('**/api/steder.php', async route => {
+      asked.resolve();
+      await held.promise;
+      await route.abort().catch(() => {});
+    });
+    await page.goto(BASE + address, { waitUntil: 'commit' });
+    await asked.promise;
+    const shown = comesTrue(
+      page.locator(content).first().waitFor({ state: 'attached', timeout: 3000 }),
+    );
+    if (await page.locator('.sm-knap').count())
+      check(
+        `${address} the menu works before the list is there`,
+        await page.evaluate(selector => {
+          document.querySelector('.sm-knap').click();
+          return (
+            document.querySelector('#sidemenu')?.hidden === false &&
+            !document.querySelector(selector)
+          );
+        }, content),
+      );
+    check(`${address} opens with the list it has`, await shown);
+    check(`${address} breaks nothing`, !troubles.length, troubles);
+    held.resolve();
+    await close();
+  }
+};
+
+const PARTS = { brokenAddress, brokenPart, brokenIntro, hangingList };
 const ENGINES = {
   chromium: [chromium, DESK],
   webkit: [webkit, devices['iPhone 13']],

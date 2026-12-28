@@ -1,4 +1,3 @@
-import { steder } from '../assets/js/places/place-data.js';
 import { setupConsent } from '../assets/js/privacy/consent.js';
 import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
 import { byId } from '../assets/js/core/elements.js';
@@ -9,19 +8,22 @@ import { renderTicker } from './ticker.js';
 import { renderSectors } from './sectors.js';
 import { renderDeals, renderVisitorDeals } from './deals.js';
 import { setupBell } from './bell.js';
-import { showStatus } from './status.js';
 import { fetchVisitorRatings } from './visitor-ratings.js';
 import { setupHelp } from './help.js';
 
 setupConsent();
 setupSiteMenu();
+setupBell({ bell: byId('klokke'), sound: byId('lyd') });
+setupHelp(byId('hjaelp-knap'), byId('hjaelp'));
 
+const [{ steder }, { showStatus }] = await Promise.all([
+  import('../assets/js/places/place-data.js'),
+  import('./status.js'),
+]);
 const market = buildMarket(steder);
 
-setupBell({ bell: byId('klokke'), sound: byId('lyd') });
 showStatus(byId('status'));
 renderTicker(byId('tape'), market.tickers, byId('tape-styr'));
-setupHelp(byId('hjaelp-knap'), byId('hjaelp'));
 const board = createBoard(byId('tavle'), market.tickers, market.sectors);
 renderSectors(byId('sektorer'), market.sectors);
 renderDeals(byId('handel'), market);

@@ -1,4 +1,3 @@
-import { steder } from '../assets/js/places/place-data.js';
 import { setupConsent } from '../assets/js/privacy/consent.js';
 import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
 import { copenhagenDay } from '../assets/js/core/day.js';
@@ -13,6 +12,8 @@ import { setupShare } from './horoskop-share.js';
 
 setupConsent();
 setupSiteMenu();
+
+const { steder } = await import('../assets/js/places/place-data.js');
 
 const SIGN_KEY = 'bmo-horoskop-tegn';
 const QUIZ_KEY = 'bmo-bolletype';

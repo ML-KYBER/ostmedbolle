@@ -1,4 +1,3 @@
-import { steder } from '../assets/js/places/place-data.js';
 import { setupConsent } from '../assets/js/privacy/consent.js';
 import { setupSiteMenu } from '../assets/js/pages/site-menu.js';
 import { byId } from '../assets/js/core/elements.js';
@@ -11,6 +10,7 @@ import { createHeadToHead } from './head-to-head.js';
 setupConsent();
 setupSiteMenu();
 
+const { steder } = await import('../assets/js/places/place-data.js');
 const rows = awardMedals(collectDistricts(steder).map(summarise));
 const verdicts = pickVerdicts(rows);
 const openCard = createCard(byId('bydelskort'));

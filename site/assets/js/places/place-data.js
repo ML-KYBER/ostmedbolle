@@ -2,15 +2,20 @@ import { stationer } from '../../../kort/stationer.js';
 import { verifyPublication } from './publication.js';
 
 const PUBLICATION_URL = '/api/steder.php';
-const WAIT_MS = 5000;
+const ANSWER_MS = 1000;
+const READ_MS = 4000;
 
 const loadPublication = async () => {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), WAIT_MS);
+  const giveUp = () => controller.abort();
+  let timer = setTimeout(giveUp, ANSWER_MS);
   let text;
   try {
     const response = await fetch(PUBLICATION_URL, { signal: controller.signal });
     if (response.status !== 200) return null;
+    // From here on it is the visitor's line that takes the time, and a slow one may.
+    clearTimeout(timer);
+    timer = setTimeout(giveUp, READ_MS);
     text = await response.text();
   } catch {
     return null;
