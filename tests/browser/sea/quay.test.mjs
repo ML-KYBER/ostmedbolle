@@ -5,6 +5,7 @@ import * as left from './quay/left-behind.mjs';
 import { legs } from './quay/legs.mjs';
 import { menu, menuByKeys } from './quay/menu.mjs';
 import { asFast, asLarge } from './quay/size.mjs';
+import { tapTheSun } from './quay/sun.mjs';
 import { voice } from './quay/voice.mjs';
 import * as walk from './quay/walk.mjs';
 
@@ -27,6 +28,7 @@ const run = async (browser, name, options, plan) => {
 };
 
 const COMPUTER = [1440, 900];
+const NEW_TIP = { ...MET, told: [] };
 const FREIGHT = { ...MET, done: { fyr: {}, hvede: {} } };
 
 const visits = [
@@ -46,6 +48,9 @@ const visits = [
   ['his call on a computer', { hav: FREIGHT, size: COMPUTER }, captain.clearOfName],
   ['his call on a phone held sideways', { hav: FREIGHT, size: [844, 390] }, captain.clearOfName],
   ['back from the sea', {}, captain.home],
+  ['sun', { hav: NEW_TIP }, tapTheSun],
+  ['sun on a phone held sideways', { hav: NEW_TIP, size: [844, 390] }, tapTheSun],
+  ['sun on a small phone held sideways', { hav: NEW_TIP, size: [568, 320] }, tapTheSun],
   ['drag', {}, walk.drags],
   ['finger', {}, walk.finger],
   ['arrows', {}, walk.arrows],

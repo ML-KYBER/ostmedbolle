@@ -14,14 +14,23 @@ export const createSkyButton = (nav, view) => {
       setNight(!isNight());
     },
   });
-  const settle = () => setTimeout(() => button.classList.remove('kald'), CALL);
+  let spokenOf = false;
+  const settle = () => {
+    spokenOf = false;
+    setTimeout(() => button.classList.remove('kald'), CALL);
+  };
   nav.append(button);
   view.put(button, SKY);
   return {
+    /** While the captain speaks of it, it has to be in the picture. */
+    get spokenOf() {
+      return spokenOf;
+    },
     refresh() {
       button.setAttribute('aria-label', isNight() ? QUAY.toDay : QUAY.toNight);
     },
     call() {
+      spokenOf = true;
       button.classList.add('kald');
       document.addEventListener('dialogue:close', settle, { once: true });
     },

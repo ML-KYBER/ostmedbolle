@@ -1,6 +1,7 @@
 import { dialogueOpen } from '../../assets/js/town/dialogue.js';
 import { smooth, smoothstep } from '../../assets/js/core/easing.js';
-import { BOUNDS, WATERLINE } from './set.js';
+import { topOf } from './framing.js';
+import { BOUNDS, HORIZON, SKY, WATERLINE } from './set.js';
 
 const EASE = 5;
 const PLACE = { mid: 0.5, ahead: 0.3 };
@@ -36,12 +37,14 @@ export const createCamera = view => {
   document.addEventListener('dialogue:open', event => (box = event.detail.element));
   document.addEventListener('dialogue:close', () => (box = null));
 
-  const lift = () => {
+  /** How far the quay has to rise over the captain's words, and stay under the sun he speaks of. */
+  const lift = skyward => {
     if (!box?.isConnected || !dialogueOpen()) return view.shift;
     const roof = box.offsetTop - 40;
     const water = (WATERLINE - view.top) * view.scale;
     const head = (560 - view.top) * view.scale;
-    return Math.max(0, Math.min(water - roof, head - 8));
+    const under = (HORIZON - topOf(SKY, view) - SKY.height) * view.scale;
+    return Math.max(0, Math.min(water - roof, head - 8, skyward ? under - 8 : Infinity));
   };
 
   const glideOn = dt => {
@@ -79,7 +82,7 @@ export const createCamera = view => {
       view.draw();
     },
 
-    update(dt, { x, talking, locked, quiet }) {
+    update(dt, { x, talking, skyward, locked, quiet }) {
       if (glide) {
         glideOn(dt);
         if (!locked && glide.time === glide.length) glide = null;
@@ -87,7 +90,7 @@ export const createCamera = view => {
       }
       if (locked) return;
       const nextX = cameraAt(x, view);
-      const shift = talking ? lift() : 0;
+      const shift = talking ? lift(skyward) : 0;
       const part = quiet ? 1 : 1 - Math.exp(-dt * EASE);
       const nextShift = view.shift + (shift - view.shift) * part;
       if (Math.abs(nextX - view.x) < 0.02 && Math.abs(nextShift - view.shift) < 0.02) return;

@@ -31,8 +31,8 @@ const planks = x => kaj('kaj', 'dok', [x - 1.5, GROUND, 1483, 380.8]);
 const lamp = x => kaj('bag', 'lygter-1', [x, 458, 90, 266], { when: 'lygter', glows: true });
 
 export const SET = [
-  inSky('sol', [1725, 0.1, 150, 150], { when: 'day', glows: true, sky: true }),
-  inSky('maane', [1732, 0.1, 136, 136], { when: 'night', glows: true, sky: true }),
+  inSky('sol', [1655, 0.1, 150, 150], { when: 'day', glows: true, sky: true }),
+  inSky('maane', [1662, 0.1, 136, 136], { when: 'night', glows: true, sky: true }),
   inSky('sky-2', [-1500, 0.14, 225, 102]),
   inSky('sky-1', [-980, 0.34, 300, 135]),
   inSky('sky-2', [-560, 0.09, 225, 102]),
@@ -40,7 +40,7 @@ export const SET = [
   inSky('sky-2', [330, 0.09, 225, 102]),
   inSky('sky-1', [690, 0.37, 300, 135]),
   inSky('sky-1', [1060, 0.08, 300, 135]),
-  inSky('sky-2', [1470, 0.34, 225, 102]),
+  inSky('sky-2', [1410, 0.34, 225, 102]),
   inSky('sky-1', [2060, 0.2, 300, 135]),
   inSky('sky-2', [2520, 0.06, 225, 102]),
   inSky('sky-1', [2860, 0.32, 300, 135]),
@@ -80,7 +80,7 @@ export const STRIPS = [
   { id: 'boelge-1', y: 1030, layer: 'foran' },
 ];
 
-export const SKY = { x: 1717, high: 0.1, width: 166, height: 166, sky: true };
+export const SKY = { x: 1647, high: 0.1, width: 166, height: 166, sky: true };
 
 /** Where the name on the boathouse ends, and there is room for what the captain calls. */
 export const NAME_ENDS = 1388;
