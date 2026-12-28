@@ -34,7 +34,46 @@ jobs:
       - run: npm run lint
       - run: npm run lint:php
       - run: npm run lint:python
+      - name: Apache, for the rules in site/.htaccess
+        run: test -x /usr/sbin/apache2 || { sudo apt-get update && sudo apt-get install -y apache2; }
       - run: npm test
+      - run: npm run test:balance
+
+  studio:
+    name: BMO Studio, its rules and attacks on them
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.5'
+          extensions: curl, intl, mbstring, sodium, sqlite3
+          coverage: none
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: On the server
+        run: >-
+          node --test
+          tests/studio/access/access.test.mjs
+          tests/studio/attack/attack.test.mjs
+          tests/studio/backup.test.mjs
+          tests/studio/core/core.test.mjs
+          tests/studio/data/data.test.mjs
+          tests/studio/headers.test.mjs
+          tests/studio/merkle.test.mjs
+          tests/studio/review-rules.test.mjs
+          tests/studio/webauthn/webauthn.test.mjs
+      - name: Passkeys and encryption in Chromium
+        run: >-
+          node --test
+          tests/studio/e2e/e2e.test.mjs
+          tests/studio/login/login.test.mjs
+          tests/studio/start.test.mjs
 
   pages:
     name: Every page in ${{ matrix.engine }}
