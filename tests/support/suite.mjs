@@ -24,6 +24,13 @@ const watchTheEnd = () => {
   });
 };
 
+/** For a suite that cannot run here: `node --test` then counts it as skipped, not as passed. */
+export const skip = async (name, reason) => {
+  ended = true;
+  const { test } = await import('node:test');
+  await test(name, { skip: reason }, () => {});
+};
+
 /** Counts the checks of one suite, prints the ones that fail and ends with the exit code. */
 export const createSuite = () => {
   watchTheEnd();

@@ -10,11 +10,12 @@ const HARNESS = pathToFileURL(path.join(TESTS, 'support/suite.mjs')).href;
 
 /** Runs a few lines as a suite of their own. */
 const run = lines => {
-  const script = `const { createSuite } = await import('${HARNESS}');
+  const script = `const { createSuite, skip } = await import('${HARNESS}');
     const { check, finish } = createSuite();
     ${lines}`;
   const { status, stdout } = spawnSync('node', ['--input-type=module', '-e', script], {
     encoding: 'utf8',
+    env: { ...process.env, NODE_TEST_CONTEXT: undefined },
   });
   return { status, stdout };
 };
@@ -37,5 +38,14 @@ for (const [name, lines, wanted] of ends) {
 }
 const { stdout } = run("check('a', true);");
 check('and says why', stdout.includes('FAIL the suite ended before finish()'), stdout);
+
+const skipped = run("await skip('rules', 'needs Apache');");
+check(
+  'a skipped suite is reported as skipped, with its reason',
+  skipped.status === 0 &&
+    skipped.stdout.includes('needs Apache') &&
+    /skipped 1/.test(skipped.stdout),
+  skipped,
+);
 
 finish();
