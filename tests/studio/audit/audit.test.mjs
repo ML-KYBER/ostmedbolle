@@ -7,15 +7,6 @@ import { pass } from './visit.mjs';
 
 const LANES = Number(process.env.LANES || 4);
 
-const seed = server => {
-  try {
-    importPlaces(server.env);
-    return null;
-  } catch (error) {
-    return error.message;
-  }
-};
-
 const report = createReport();
 const shots = new Map();
 const notes = new Set();
@@ -31,8 +22,7 @@ const visitSize = async (state, [engine, launcher, size]) => {
     ids: { place: NO_ID, visit: NO_ID, longest: '' },
   };
   if (state === 'filled') {
-    const failed = seed(server);
-    if (failed) return notes.add(`filled state skipped: ${failed}`);
+    importPlaces(server.env);
     run.screens = SCREENS.filter(name => name !== 'login');
     run.ids = await findIds(server);
     const { longest } = run.ids;
