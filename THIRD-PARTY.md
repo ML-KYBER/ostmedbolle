@@ -48,7 +48,7 @@ Files made from OpenStreetMap data are available under the ODbL as well:
 | `site/kort/gang.bin`                                                            | the paths to walk on                                                                                                            |
 | `site/kort/tiles/`: `verden`, `region` and `detalje`                            | the map itself                                                                                                                  |
 | `site/kort/steder.js`                                                           | opening hours, stations, web addresses, menu links and most positions. The reviews, grades and prices in it are Bolle med Ost's |
-| `tools/map/places.json`                                                         | the positions marked `osm` or `nominatim`                                                                                       |
+| `tools/map/places.json`                                                         | the positions marked `osm`, `nominatim` or `adresse` (an address found in OpenStreetMap)                                        |
 | `tools/map/opening-hours.json`, `tools/map/web.json`                            | opening hours, web addresses and menu links                                                                                     |
 
 ## Not in the repository
