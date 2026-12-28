@@ -59,7 +59,7 @@ function db(): PDO
     if (!schema_ready($conn)) {
         setup_lock(static function () use ($conn): void {
             if (!schema_ready($conn)) {
-                schema_version($conn) === 1 ? schema_upgrade($conn) : schema_create($conn);
+                schema_version($conn) === null ? schema_create($conn) : schema_upgrade($conn);
             }
         });
     }

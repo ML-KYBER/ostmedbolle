@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 const SCHEMA = [
     'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v BLOB NOT NULL)',
@@ -223,7 +223,7 @@ function schema_version(PDO $conn): mixed
 function schema_ready(PDO $conn): bool
 {
     $version = schema_version($conn);
-    if ($version === null || $version === 1) {
+    if ($version === null || $version === 1 || $version === 2) {
         return false;
     }
     if ($version !== SCHEMA_VERSION) {
@@ -241,32 +241,14 @@ function schema_key_version(mixed $blob): int
     return ord($blob[1]);
 }
 
-/** Version 2 gives every line of the logbook a second link, which can be checked without a key. */
 function schema_upgrade(PDO $conn): void
 {
     $conn->exec('BEGIN IMMEDIATE');
     try {
-        foreach (SCHEMA_UPGRADE as $statement) {
-            $conn->exec($statement);
+        if (schema_version($conn) === 1) {
+            schema_add_open_links($conn);
         }
-        $previous = str_repeat("\0", 32);
-        $rows = pdo_run($conn, 'SELECT nr, tid, medlem, art, tekst FROM logbog ORDER BY nr');
-        foreach ($rows->fetchAll() as $row) {
-            $text = open_sealed('logbog', 'tekst', (string) $row['nr'], $row['tekst']);
-            if (!is_string($text)) {
-                throw new RuntimeException('skema');
-            }
-            $open = log_open_link(
-                $previous,
-                (int) $row['nr'],
-                (int) $row['tid'],
-                $row['medlem'],
-                (string) $row['art'],
-                $text,
-            );
-            pdo_run($conn, 'UPDATE logbog SET aaben = ? WHERE nr = ?', [$open, $row['nr']]);
-            $previous = sodium_hex2bin($open);
-        }
+        schema_drop_open_links($conn);
         pdo_run($conn, "UPDATE meta SET v = ? WHERE k = 'schema'", [
             seal('meta', 'v', 'schema', SCHEMA_VERSION),
         ]);
@@ -274,6 +256,45 @@ function schema_upgrade(PDO $conn): void
     } catch (Throwable $error) {
         $conn->exec('ROLLBACK');
         throw $error;
+    }
+}
+
+/**
+ * Until version 3 the open links were made without a salt. Only those a signed list or the next
+ * line refers to stay.
+ */
+function schema_drop_open_links(PDO $conn): void
+{
+    $conn->exec(
+        "UPDATE logbog SET aaben = NULL
+         WHERE nr < (SELECT MAX(nr) FROM logbog)
+             AND nr + 1 NOT IN (SELECT nr FROM logbog WHERE art = 'udgiv')",
+    );
+}
+
+/** Version 2 gives every line of the logbook a second link, which can be checked without a key. */
+function schema_add_open_links(PDO $conn): void
+{
+    foreach (SCHEMA_UPGRADE as $statement) {
+        $conn->exec($statement);
+    }
+    $previous = str_repeat("\0", 32);
+    $rows = pdo_run($conn, 'SELECT nr, tid, medlem, art, tekst FROM logbog ORDER BY nr');
+    foreach ($rows->fetchAll() as $row) {
+        $text = open_sealed('logbog', 'tekst', (string) $row['nr'], $row['tekst']);
+        if (!is_string($text)) {
+            throw new RuntimeException('skema');
+        }
+        $open = log_open_link(
+            $previous,
+            (int) $row['nr'],
+            (int) $row['tid'],
+            $row['medlem'],
+            (string) $row['art'],
+            $text,
+        );
+        pdo_run($conn, 'UPDATE logbog SET aaben = ? WHERE nr = ?', [$open, $row['nr']]);
+        $previous = sodium_hex2bin($open);
     }
 }
 

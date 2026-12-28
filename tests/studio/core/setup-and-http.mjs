@@ -17,6 +17,75 @@ import {
   site,
 } from './common.mjs';
 
+/** The log as version 2 kept it: nothing but the text in each line, and an open link beside it. */
+const VERSION_2_LOG = `
+  tx(static function (): void {
+    foreach (['ret', 'invit', 'ret', 'udgiv', 'ret', 'ret'] as $i => $kind) {
+      log_append($kind, null, $kind === 'invit' ? ['navn' => 'Magnus Holm'] : ['nr' => $i]);
+    }
+    $previous = str_repeat("\\0", 32);
+    foreach (db_rows('SELECT * FROM logbog ORDER BY nr') as $row) {
+      $text = json_exact(log_detail($row));
+      $open = log_open_link($previous, $row['nr'], $row['tid'], $row['medlem'], $row['art'], $text);
+      $sealed = seal('logbog', 'tekst', (string) $row['nr'], $text);
+      db_run('UPDATE logbog SET tekst = ?, aaben = ? WHERE nr = ?', [$sealed, $open, $row['nr']]);
+      $previous = hex2bin($open);
+    }
+    log_rechain();
+    meta_write('schema', 2);
+  });`;
+
+/** Tries a name against every line, with nothing but what lies open in the database. */
+const GUESS = `
+  $lines = array_column($rows, null, 'nr');
+  $found = [];
+  foreach ($lines as $nr => $row) {
+    $before = $nr === 1 ? str_repeat('0', 64) : $lines[$nr - 1]['aaben'];
+    if ($before === null || $row['aaben'] === null) continue;
+    $line = [$nr, $row['tid'], $row['medlem'], $row['art'], json_exact(['navn' => 'Magnus Holm'])];
+    if (log_open_link(hex2bin($before), ...$line) === $row['aaben']) $found[] = $nr;
+  }`;
+
+function hidesTheLogFromGuesses() {
+  const folder = emptyFolder('studio-core-guess-');
+  const run = code => {
+    const { stdout, stderr } = php('-r', [`require getenv('STUDIO_APP') . '/start.php'; ${code}`], {
+      STUDIO_TEST: '1',
+      STUDIO_DATA: folder,
+      STUDIO_APP: path.join(site, 'app'),
+    });
+    return stdout ? JSON.parse(stdout) : stderr;
+  };
+  const rows = "$rows = db_rows('SELECT * FROM logbog ORDER BY nr');";
+  const before = run(`${VERSION_2_LOG} ${rows} ${GUESS} echo json_encode($found);`);
+  check('log: the open links of version 2 gave a guessed name away', before[0] === 2, before);
+  const after = run(`${rows} ${GUESS}
+    echo json_encode([
+      'found' => $found,
+      'kept' => array_column(array_filter($rows, fn($row) => $row['aaben'] !== null), 'nr'),
+      'whole' => log_verify()['hel'],
+      'name' => log_detail($rows[1])['navn'],
+    ]);`);
+  check('log: version 3 gives nothing away', after.found?.length === 0, after);
+  check(
+    'log: the links a signed list or the next line needs stay',
+    `${after.kept}` === '3,6',
+    after,
+  );
+  check('log: the lines from before still verify and read', after.whole && after.name, after);
+  const added = run(`
+    tx(static fn() => log_append('invit', null, ['navn' => 'Magnus Holm']));
+    ${rows} ${GUESS}
+    echo json_encode(['found' => $found, 'last' => log_detail(end($rows)), 'hel' => log_verify()['hel']]);`);
+  check(
+    'log: a new line has its link, whole and not to be guessed',
+    added.found?.length === 0 &&
+      added.hel &&
+      JSON.stringify(added.last) === '{"navn":"Magnus Holm"}',
+    added,
+  );
+}
+
 export async function theSetupAndSchema() {
   const first = await Promise.all(Array.from({ length: 8 }, () => call('puls')));
   check(
@@ -43,16 +112,17 @@ export async function theSetupAndSchema() {
   const downgraded = driver(oldData, 'skema-1');
   const upgraded = driver(oldData, 'skema-op');
   check(
-    'schema: a version 1 database is brought to version 2 in one step, both chains whole',
+    'schema: a version 1 database is brought to version 3 in one step, the chains whole',
     downgraded.ok === true &&
-      upgraded.skema === 2 &&
+      upgraded.skema === 3 &&
       upgraded.kolonner === true &&
-      upgraded.aabne === 3 &&
+      upgraded.aabne === 1 &&
       upgraded.hel === true &&
       upgraded.ny === 4 &&
       upgraded.stadig === true,
     { downgraded, upgraded },
   );
+  hidesTheLogFromGuesses();
   const modes = [];
   const walk = dir => {
     modes.push([dir, fs.statSync(dir).mode & 0o777]);

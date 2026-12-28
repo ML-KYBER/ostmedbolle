@@ -98,7 +98,8 @@ function log_append(string $kind, ?string $member, array $detail): int
             $detail = ['grund' => 'loft', 'loft' => LOG_REFUSALS_PER_HOUR];
         }
     }
-    $text = json_exact($detail);
+    // The open link has no key, so without the salt a guess at the text could be tried against it.
+    $text = json_exact($detail + ['salt' => b64u(random_bytes(16))]);
     $last = db_row('SELECT nr, kaede, aaben FROM logbog ORDER BY nr DESC LIMIT 1');
     $nr = $last === null ? 1 : $last['nr'] + 1;
     $previous = $last === null ? str_repeat("\0", 32) : sodium_hex2bin($last['kaede']);
@@ -153,7 +154,7 @@ function log_detail(array $row): ?array
 {
     $text = log_text($row);
     $detail = $text === null ? null : json_decode($text, true, 64);
-    return is_array($detail) ? $detail : null;
+    return is_array($detail) ? array_diff_key($detail, ['salt' => true]) : null;
 }
 
 /** @return array{hel: bool, antal: int, brud: int|null} */
@@ -175,13 +176,14 @@ function log_first_break(): ?int
         as $row
     ) {
         $text = $row['nr'] === $expected ? log_text($row) : null;
-        if ($text === null || !is_string($row['kaede']) || !is_string($row['aaben'])) {
+        if ($text === null || !is_string($row['kaede'])) {
             return $expected;
         }
         $line = [$row['nr'], (int) $row['tid'], $row['medlem'], (string) $row['art'], $text];
         $chain = log_link($previous, ...$line);
         $open = log_open_link($previousOpen, ...$line);
-        if (!hash_equals($chain, $row['kaede']) || !hash_equals($open, $row['aaben'])) {
+        $openFits = $row['aaben'] === null || hash_equals($open, $row['aaben']);
+        if (!hash_equals($chain, $row['kaede']) || !$openFits) {
             return $expected;
         }
         $previous = sodium_hex2bin($chain);
