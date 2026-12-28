@@ -15,7 +15,7 @@ const RATING_TRACE_DAYS = 30;
 
 function ratings_database(): PDO
 {
-    return open_database('bedom', 2, function (PDO $db, int $found): void {
+    return open_database('bedom', 3, function (PDO $db, int $found): void {
         $db->exec(
             'CREATE TABLE IF NOT EXISTS bedom (
                 ejer TEXT PRIMARY KEY,
@@ -47,9 +47,77 @@ function ratings_database(): PDO
             )',
         );
         $db->exec('CREATE INDEX IF NOT EXISTS rl_ip ON rl (ip, t)');
-        $db->exec('CREATE TABLE IF NOT EXISTS spor (nogle TEXT NOT NULL, t INTEGER NOT NULL)');
-        $db->exec('CREATE INDEX IF NOT EXISTS spor_nogle ON spor (nogle, t)');
+        hide_trace_times($db);
     });
+}
+
+/** Until version 3 a trace lay beside its rating: the next row, with the time to the second. */
+function hide_trace_times(PDO $db): void
+{
+    transaction($db, function () use ($db): void {
+        $columns = query($db, 'PRAGMA table_info(spor)')->fetchAll(PDO::FETCH_COLUMN, 1);
+        $traces = [];
+        if (in_array('t', $columns, true)) {
+            foreach (query($db, 'SELECT nogle, t FROM spor')->fetchAll(PDO::FETCH_NUM) as $row) {
+                $traces[] = [$row[0], trace_day($row[0], day_number((int) $row[1]))];
+            }
+            $db->exec('DROP TABLE spor');
+        }
+        $db->exec('CREATE TABLE IF NOT EXISTS spor (nogle TEXT NOT NULL, dag INTEGER NOT NULL)');
+        if ($traces) {
+            write_traces($db, $traces);
+        }
+    });
+}
+
+function day_number(int $time): int
+{
+    return (int) date('Ymd', $time);
+}
+
+/**
+ * Hides a day, or finds it again. On a day with one new rating the date alone would tell which
+ * rating a trace came with, so it can only be read with the key of the server.
+ */
+function trace_day(string $code, int $day): int
+{
+    return $day ^ (int) hexdec(substr(keyed_hash("bedom-spor-dag|$code"), 0, 8));
+}
+
+/** @return list<array{string, int}> code and hidden day */
+function current_traces(PDO $db, int $now): array
+{
+    $over = day_number($now - RATING_TRACE_DAYS * DAY);
+    $traces = [];
+    foreach (query($db, 'SELECT nogle, dag FROM spor')->fetchAll(PDO::FETCH_NUM) as [$code, $day]) {
+        if (trace_day($code, (int) $day) > $over) {
+            $traces[] = [$code, (int) $day];
+        }
+    }
+    return $traces;
+}
+
+/**
+ * All of them each time and in the order of the codes, so the file does not show which came last.
+ *
+ * @param list<array{string, int}> $traces
+ */
+function write_traces(PDO $db, array $traces): void
+{
+    sort($traces);
+    $db->exec('DELETE FROM spor');
+    $insert = $db->prepare('INSERT INTO spor (nogle, dag) VALUES (?, ?)');
+    foreach ($traces as $trace) {
+        $insert->execute($trace);
+    }
+}
+
+function forget_traces(PDO $db, int $now): void
+{
+    $current = current_traces($db, $now);
+    if (count($current) < query_int($db, 'SELECT COUNT(*) FROM spor')) {
+        write_traces($db, $current);
+    }
 }
 
 /** @return array<mixed> */
@@ -187,7 +255,7 @@ function expire_ratings(int $now): void
     transaction($db, function () use ($db, $now): void {
         forget_spent_challenges($db, $now);
         forget_requests($db, $now - DAY);
-        query($db, 'DELETE FROM spor WHERE t < ?', [$now - RATING_TRACE_DAYS * DAY]);
+        forget_traces($db, $now);
     });
 }
 
@@ -195,7 +263,6 @@ function limit_ratings(PDO $db, string $place, int $now): void
 {
     $codes = network_codes('bedom', $now);
     forget_spent_challenges($db, $now);
-    query($db, 'DELETE FROM spor WHERE t < ?', [$now - RATING_TRACE_DAYS * DAY]);
     limit_network($db, $codes, $now, RATINGS_PER_HOUR, RATINGS_PER_DAY);
     $here = query_int($db, 'SELECT COUNT(*) FROM rl WHERE ip IN (?, ?) AND sted = ? AND t > ?', [
         ...$codes,
@@ -220,11 +287,10 @@ function limit_new_ratings(PDO $db, string $place, int $now): void
         refuse(429, 'travlt');
     }
     $trace = substr(keyed_hash('bedom-spor|' . client_network() . "|$place"), 0, 32);
-    if (
-        query_int($db, 'SELECT COUNT(*) FROM spor WHERE nogle = ?', [$trace]) >=
-        NEW_RATINGS_PER_NETWORK
-    ) {
+    $traces = current_traces($db, $now);
+    $before = array_filter($traces, fn(array $other): bool => $other[0] === $trace);
+    if (count($before) >= NEW_RATINGS_PER_NETWORK) {
         refuse(429, 'igen');
     }
-    query($db, 'INSERT INTO spor (nogle, t) VALUES (?, ?)', [$trace, $now]);
+    write_traces($db, [...$traces, [$trace, trace_day($trace, day_number($now))]]);
 }

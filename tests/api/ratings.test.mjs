@@ -13,7 +13,7 @@ import {
   serveAt,
   solve,
 } from '../support/api/endpoint.mjs';
-import { inDatabase } from '../support/database.mjs';
+import { inDatabase, rowsOf } from '../support/database.mjs';
 import { SITE } from '../support/paths.mjs';
 import { emptyFolder } from '../support/server.mjs';
 import { createSuite } from '../support/suite.mjs';
@@ -85,7 +85,7 @@ const openSite = async () => {
   };
 
   const visitor = { client, rate, remove, challenge, proofs };
-  return { ...visitor, scores, seed, seedActions, rowsToday, tool, publish };
+  return { data, ...visitor, scores, seed, seedActions, rowsToday, tool, publish };
 };
 
 const refusesBadRequests = async ({ client }) => {
@@ -317,6 +317,44 @@ const letsGoOfOldPlaces = async ({ rate, remove, proofs, publish, rowsToday }) =
   check('once', isRefused(await remove(1, 'rondo'), 400, 'input'));
 };
 
+/** The trace of a network must not say which rating it came with, whoever has the database. */
+const keepsTheNetworkApart = async ({ data, client, rate, proofs }) => {
+  const stored = sql => rowsOf(data, 'bedom', sql);
+  const codes = () => stored('SELECT nogle FROM spor ORDER BY rowid').map(({ nogle }) => nogle);
+  const ready = await proofs(9);
+  for (const [i, proof] of ready.slice(0, 8).entries()) await rate(proof, i, { sted: places[i] });
+  const columns = stored('SELECT * FROM spor').map(row => Object.keys(row).join());
+  check('a trace is a code and a day', columns.length === 8 && new Set(columns).size === 1);
+  check('in no other order than their own', same(codes(), codes().toSorted()), codes());
+  const days = stored('SELECT dag FROM spor').map(({ dag }) => dag);
+  const date = Number(today.replaceAll('-', ''));
+  check('the day is hidden', new Set(days).size === 8 && !days.includes(date), days);
+
+  // The database as version 2 left it: one row for each rating, in step with it, and the time.
+  const [recent, old] = [29, 31].map(age => Math.floor(Date.now() / 1000) - age * 86400);
+  const [first, second, ...others] = codes().toReversed();
+  inDatabase(data, 'bedom', db => {
+    db.exec('PRAGMA secure_delete = OFF; DROP TABLE spor; PRAGMA application_id = 0');
+    db.exec('CREATE TABLE spor (nogle TEXT NOT NULL, t INTEGER NOT NULL)');
+    db.exec('CREATE INDEX spor_nogle ON spor (nogle, t); PRAGMA user_version = 2');
+    const insert = db.prepare('INSERT INTO spor VALUES (?, ?)');
+    for (const code of others) insert.run(code, recent);
+    for (const code of [first, first, second]) insert.run(code, old);
+  });
+  const twenty = Array.from({ length: 20 }, () => client.get());
+  const answers = await Promise.all(twenty);
+  check(
+    'traces from before are moved while 20 ask',
+    answers.every(({ status }) => status === 200),
+  );
+  const moved = codes();
+  check('all of them, in order', moved.length === 9 && same(moved, moved.toSorted()), moved);
+  check('and the ratings are untouched', stored('SELECT * FROM bedom').length === 8);
+  const again = await rate(ready[8], 20, { sted: places[0] });
+  check('rating goes on', again.status === 200, again);
+  check('those over 30 days are deleted', codes().length === 7, codes());
+};
+
 const agreesWithThePage = () => {
   const steps = [1, 2, 3, 4, 5, 6];
   const pairs = steps.flatMap(a => steps.map(b => [a, b]));
@@ -339,8 +377,8 @@ const agreesWithThePage = () => {
 };
 
 agreesWithThePage();
-const [site, crowdedSite, seededSite, changedSite] = await Promise.all(
-  Array.from({ length: 4 }, openSite),
+const [site, crowdedSite, seededSite, changedSite, apartSite] = await Promise.all(
+  Array.from({ length: 5 }, openSite),
 );
 await Promise.all([
   (async () => {
@@ -354,5 +392,6 @@ await Promise.all([
   standsTheRush(crowdedSite),
   givesTheTeamATool(seededSite),
   letsGoOfOldPlaces(changedSite),
+  keepsTheNetworkApart(apartSite),
 ]);
 finish();
