@@ -58,8 +58,19 @@ export const watch = (page, where, frames = 1500) =>
   page.evaluate(
     async ([ending, most]) => {
       const voyage = window.havet.voyage();
-      const { at, camera, places, shore, view, water } = voyage.ocean;
+      const { at, camera, places, scene, shore, view, water } = voyage.ocean;
       const { x, z, heading } = places.get('havn').dock;
+      const skyFills = () => {
+        const sky = scene.getObjectByName('luft');
+        if (!voyage.paper.standing || !sky.visible) return true;
+        const { width, height } = sky.geometry.parameters;
+        const [left, right] = [-1, 1].map(side =>
+          sky
+            .localToWorld(camera.position.clone().set((side * width) / 2, height, 0))
+            .project(camera),
+        );
+        return left.x < -1 && right.x > 1 && Math.min(left.y, right.y) > 1;
+      };
       const seen = [];
       for (let i = 0; i < most && document.body.dataset.sted !== ending; i++) {
         voyage.step(1 / 60);
@@ -67,6 +78,7 @@ export const watch = (page, where, frames = 1500) =>
           swing: view.swing,
           behind: Math.abs(Math.sin((view.heading - at.heading) / 2)),
           swell: water.swell,
+          sky: skyFills(),
           off: Math.hypot(at.x - x, at.z - z),
           turned: Math.abs(Math.sin((at.heading - heading) / 2)),
           paper: voyage.paper.standing,
@@ -113,6 +125,8 @@ export const castOff = async (page, name, tools) => {
     turned.length > 30 && turned.every(({ paper, model }) => !paper && model === 1),
     turned.filter(({ paper }) => paper).length,
   );
+  const seams = seen.filter(({ sky }) => !sky).length;
+  check(`${name}: the drawn sky fills the picture until it is gone`, !seams, `${seams} frames`);
   overWater(name, seen);
   await atTheHelm(name, seen.at(-1), tools);
 };

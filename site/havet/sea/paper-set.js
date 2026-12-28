@@ -12,7 +12,8 @@ import { LENS } from './view.js';
 const EYE = 2.4;
 const BOAT = 1700;
 const TURNS = 420;
-const SPARE = 12;
+/** The sky goes on beside and over the picture, for the camera turns before it has faded. */
+const SKY = { beside: 3000, over: 400 };
 const AWAY = { luft: 440, himmel: 430, fjern: 330, skib: 7.5, bag: 2.5, kaj: 1.25, folk: 1.5 };
 const ORDER = { luft: -8, himmel: -7, fjern: -6 };
 const RISES = { luft: 0.1, himmel: 0.1, fjern: 0.1, kaj: 0.12, skib: 0.24, bag: 0.32, folk: 0.55 };
@@ -37,21 +38,22 @@ const noteImage = ({ width, height, fill }) => {
   return canvas;
 };
 
-const skyImage = paints => {
+const skyImage = (paints, { height }) => {
   const [canvas, pen] = makeCanvas(4, 512);
+  const whole = height + SKY.over;
   const fall = pen.createLinearGradient(0, 0, 0, canvas.height);
-  fall.addColorStop(0, paints.get('--hoej'));
-  fall.addColorStop(0.6, paints.get('--lav'));
+  fall.addColorStop(SKY.over / whole, paints.get('--hoej'));
+  fall.addColorStop((SKY.over + height * 0.6) / whole, paints.get('--lav'));
   pen.fillStyle = fall;
   pen.fillRect(0, 0, canvas.width, canvas.height);
   return canvas;
 };
 
 const skyOver = ({ x, top, width, height }) => ({
-  x: x - width / 2 - SPARE,
-  y: top - SPARE,
-  width: width + 2 * SPARE,
-  height: height + SPARE,
+  x: x - width / 2 - SKY.beside,
+  y: top - SKY.over,
+  width: width + 2 * SKY.beside,
+  height: height + SKY.over,
 });
 
 /** What the quay shows, for the camera at sea: in metres, seen from the boat. */
@@ -122,7 +124,9 @@ export const buildPaperSet = async ({ night, frame }) => {
     group.add(mesh);
   };
 
-  stand(place(skyImage(paints), skyOver(frame), AWAY.luft, LIT), 'luft');
+  const sky = place(skyImage(paints, frame), skyOver(frame), AWAY.luft, LIT);
+  sky.name = 'luft';
+  stand(sky, 'luft');
   await Promise.all(
     setFor(flags)
       .filter(inSight(frame))
