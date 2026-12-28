@@ -10,6 +10,8 @@ export const NAMES = {
   krakost: 'Krakosten',
 };
 
+const lastTwoTogether = text => text.replace(/ (?=\S+$)/, '\u00a0');
+
 const steder = count => `${count} ${count === 1 ? 'sted' : 'steder'}`;
 
 export const QUAY = {
@@ -29,17 +31,17 @@ export const QUAY = {
   castOff: 'Kast los',
   lookAround: 'Se dig om',
   again: 'Klar til en tur mere?',
-  afterStory: 'Du har set den. Jeg har set den. Så er vi to. Tag jollen, når du vil.',
-  shut: 'Fyret først. Når skibene kan finde hjem, åbner jeg Bådhuset.',
+  afterStory: 'Du har set den. Jeg har set den. Så er vi to. Tag jollen, når du\u00a0vil.',
+  shut: 'Fyret først. Når skibene kan finde hjem, åbner jeg\u00a0Bådhuset.',
   shopWithin: (name, bank) =>
-    `Du har ${cheeses(bank)}. Der ligger noget til dig i Bådhuset: ${name}.`,
-  freight: place => `Skorpe har boller til ${place}. Han betaler i ost.`,
+    lastTwoTogether(`Du har ${cheeses(bank)}. Der ligger noget til dig i Bådhuset: ${name}.`),
+  freight: place => `Skorpe har boller til ${place}. Han betaler i\u00a0ost.`,
   freightLoad: 'Tag dem med',
-  home: 'Velkommen hjem. Tør skoene af. Klar til en tur mere?',
-  nightTip: 'Tryk på solen, så bliver det nat. Der er skibe, der kun sejler i mørke.',
+  home: 'Velkommen hjem. Tør skoene af. Klar til en tur\u00a0mere?',
+  nightTip: 'Tryk på solen, så bliver det nat. Der er skibe, der kun sejler i\u00a0mørke.',
   toNight: 'Gør det til nat',
   toDay: 'Gør det til dag',
-  dailyCheese: 'Osteskibet var her i nat. Der hænger ny ost i gaden.',
+  dailyCheese: 'Osteskibet var her i nat. Der hænger ny ost i\u00a0gaden.',
   news: {
     shop: 'Du har råd til noget',
     freight: 'Der er fragt til dig',

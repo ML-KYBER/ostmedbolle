@@ -61,6 +61,25 @@ export const story = async (page, name) => {
   check(`${name}: is told once`, (await talking(page)) === 0);
 };
 
+/** Whatever he has to say, no word is left alone on the last line. */
+export const allHisLines = async (page, name) => {
+  await landed(page);
+  await page.locator('.stop-kaptajn').dispatchEvent('click');
+  await nextPage(page);
+  const { again, afterStory, shut, home: welcome, nightTip, dailyCheese } = QUAY;
+  const names = [QUAY.freight('Møllen'), QUAY.shopWithin('En bænk på kajen', 240)];
+  const texts = [again, afterStory, shut, welcome, nightTip, dailyCheese, ...names];
+  const lonely = [];
+  for (const text of texts) {
+    await page.evaluate(line => {
+      document.querySelector('.dialogue:not(.ud) .dialogue-skrevet').firstChild.data = line;
+    }, text);
+    const { rows } = await readPage(page);
+    if (rows.length > 1 && rows.at(-1) === 1) lonely.push(text);
+  }
+  check(`${name}: no word alone on the last line`, lonely.length === 0, lonely.join(' / '));
+};
+
 export const later = async (page, name) => {
   await landed(page);
   await page.keyboard.press('ArrowRight');
