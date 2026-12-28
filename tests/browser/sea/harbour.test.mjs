@@ -1,6 +1,6 @@
 import { wanted } from '../../support/suite.mjs';
 import { begin, check, clean, finish, launch, open, seaTools } from './common.mjs';
-import { clearOfLand } from './harbour/camera.mjs';
+import { clearOfLand, landing } from './harbour/camera.mjs';
 import { castOff, comeHome } from './harbour/films.mjs';
 import { alongside, findsWay, solid } from './harbour/jetties.mjs';
 
@@ -38,6 +38,7 @@ for (const engine of ['chromium', 'webkit']) {
     run(browser, 'landings', {}, atSea(alongside)),
     run(browser, 'autopilot', {}, atSea(findsWay)),
     run(browser, 'camera', {}, atSea(clearOfLand)),
+    run(browser, 'ashore', {}, atSea(landing)),
   ]);
   await browser.close();
 }

@@ -108,3 +108,51 @@ export const clearOfLand = async page => {
     check(`${id}: sailing past, it stays behind the boat`, past.aside < 0.25, past.aside);
   }
 };
+
+/** Goes ashore with the bow in all directions, and out again. How near to land does the camera come? */
+const goAshore = (page, id) =>
+  page.evaluate(async name => {
+    const voyage = window.havet.voyage();
+    const { motion, view, camera, shore, places, at } = voyage.ocean;
+    const place = places.get(name);
+    const { x, z } = place.into(place.dock);
+    const seen = { landings: 0, ashore: 0, least: 40 };
+    const button = () => document.querySelector('#tilbud:not([hidden]) [data-valg="land"]');
+    const until = async (isDone, note) => {
+      for (let i = 0; i < 400 && !isDone(); i++) {
+        voyage.step(1 / 60);
+        if (i % 60 === 0) await new Promise(resolve => setTimeout(resolve));
+        if (!note) continue;
+        const depth = shore.at(camera.position.x, camera.position.z);
+        seen.least = Math.min(seen.least, depth);
+        seen.ashore += depth < 1 ? 1 : 0;
+      }
+    };
+    voyage.stop();
+    for (let turn = 0; turn < 12; turn++) {
+      const spot = place.out({ x: x + 2, z: z + 7 });
+      let there = false;
+      let out = false;
+      voyage.onLand = () => (there = true);
+      motion.place(spot.x, spot.z, (turn * Math.PI) / 6, 0);
+      view.setSwing(1);
+      view.snap(at);
+      voyage.ready();
+      await until(button);
+      button()?.click();
+      await until(() => there, true);
+      seen.landings += there ? 1 : 0;
+      voyage.moorAt(name);
+      voyage.comeBack(() => (out = true));
+      await until(() => out, true);
+    }
+    return seen;
+  }, id);
+
+export const landing = async page => {
+  for (const id of ['fyr', 'ost', 'smoer']) {
+    const { landings, ashore, least } = await goAshore(page, id);
+    check(`${id}: every way in ends ashore`, landings === 12, landings);
+    check(`${id}: and the camera goes round by the sea`, !ashore, `${ashore} frames, ${least} m`);
+  }
+};

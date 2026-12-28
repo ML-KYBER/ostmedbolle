@@ -3,6 +3,7 @@ import { smooth } from '../../assets/js/core/easing.js';
 import { createAside } from './aside.js';
 import { ease } from './easing.js';
 import { angleTo } from './motion.js';
+import { waysRound } from './ways-round.js';
 
 const { clamp, degToRad: radians, lerp } = THREE.MathUtils;
 
@@ -35,6 +36,7 @@ export const createView = (camera, shore) => {
   let heading = 0;
   let swing = 1;
   let sideOn = null;
+  let round = null;
   let boost = 0;
   let height = 0;
   let settled = false;
@@ -58,7 +60,8 @@ export const createView = (camera, shore) => {
     const half = lerp(from.half, back * Math.tan(radians(wide / 2)), share);
     const reach = half / Math.tan(radians(lens / 2));
     const side = (1 - share) * QUARTER;
-    const turn = from.turn?.(share) ?? heading + (free.yaw + aside.off) * share;
+    const own = heading + (free.yaw + aside.off) * share;
+    const turn = round && share < 1 ? round(share) : own;
     const fx = -Math.sin(turn);
     const fz = -Math.cos(turn);
     const along = -Math.cos(side) * reach + (1 - share) * from.ahead;
@@ -75,6 +78,17 @@ export const createView = (camera, shore) => {
       boat.z + fz * ahead,
     );
     return lens;
+  };
+
+  /** How often the camera stands on land when it swings to a berth this way round. */
+  const ashore = (way, berth) => {
+    round = way;
+    let count = 0;
+    for (let share = 0.05; share < 1; share += 0.05) {
+      chase({ x: lerp(berth.x, middle.x, share), z: lerp(berth.z, middle.z, share) }, share);
+      if (shore.at(eye.x, eye.z) < 1) count++;
+    }
+    return count;
   };
 
   const throughGlass = (boat, lens) => {
@@ -116,17 +130,13 @@ export const createView = (camera, shore) => {
       swing = share;
     },
     /**
-     * What it shows from the side: the quay's own picture, or that of an island. Given a heading,
-     * it swings the shortest way to that side from where it is, whichever way the boat turns, and
-     * goes round first when it is behind the boat as seen from the sea.
+     * What it shows from the side: the quay's own picture, or that of an island. With a berth it
+     * swings there from where it stands, whichever way the boat turns on its way in.
      */
-    setSideOn(next) {
-      sideOn = next;
-      if (next?.heading === undefined) return;
-      const way = angleTo(next.heading + QUARTER, heading + free.yaw + aside.off);
-      const early = 1 + 1.4 * Math.max(0, Math.abs(way) / QUARTER - 1);
-      const turn = share => next.heading + way * share ** early + QUARTER * share;
-      sideOn = { ...next, turn };
+    setSideOn(picture, berth) {
+      sideOn = picture;
+      const [near, far] = berth ? waysRound(berth, heading + free.yaw + aside.off) : [];
+      round = berth && ashore(far, berth) < ashore(near, berth) ? far : near;
     },
     setCalm(on) {
       calm = on;

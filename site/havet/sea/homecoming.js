@@ -46,7 +46,7 @@ export const createHomecoming = voyage => {
       live = next;
       try {
         const { frame } = await paper.prepare(voyage.night);
-        view.setSideOn({ ...shotOf(frame), heading: harbour.dock.heading });
+        view.setSideOn(shotOf(frame), harbour.dock);
         next.set = true;
       } catch {
         if (live) finish();

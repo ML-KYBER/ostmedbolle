@@ -30,6 +30,7 @@ export const createShorecraft = voyage => {
   };
 
   const land = place => {
+    view.setSideOn(null, place.dock);
     turnTo(0, moor(place) + SETTLE, () => voyage.onLand(place.id));
   };
 
@@ -186,6 +187,7 @@ export const createShorecraft = voyage => {
       then?.();
     },
     comeBack(then) {
+      view.setSideOn(null);
       view.setSwing(0);
       turnTo(1, AWAY, then);
     },
