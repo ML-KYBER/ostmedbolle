@@ -176,7 +176,7 @@ A drawing of an architecture is soon out of date, so the rules are a test. `test
 - a module with rules, or anything it imports, reaches for the page,
 - the start of the town, the map, the galaxy, the sea or the bakery would bring three.js along.
 
-The documents are held to the same standard: `tests/unit/docs.test.mjs` fails when one of them names a file that is not there.
+The Markdown documents are held to the same standard: `tests/unit/docs.test.mjs` fails when a link or a path from the root in one of them leads nowhere.
 
 ## Where things are
 
