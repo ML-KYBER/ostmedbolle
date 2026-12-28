@@ -243,13 +243,13 @@ async function playGame(page, id, touchMode, name) {
   await page.click('.back');
 }
 
-// Somebody who comes from the pitch page, so that no welcome is in the way.
+// Somebody who comes from the map, so that no welcome is in the way.
 const newcomer = async (browser, viewport) => {
   const visit = await openVisitor(browser, BASE, {
     device: { viewport },
     session: { 'by-klar': '1' },
   });
-  await visit.page.goto(`${BASE}/`, { referer: `${BASE}/pitch/` });
+  await visit.page.goto(`${BASE}/`, { referer: `${BASE}/kort/` });
   await visit.page.waitForSelector('.gade .uk', { timeout: 45000 });
   return visit;
 };

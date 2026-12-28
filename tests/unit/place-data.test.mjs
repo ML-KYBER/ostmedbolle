@@ -220,56 +220,10 @@ const pageSuite = () => {
   );
 };
 
-const monthName = new Intl.DateTimeFormat('da-DK', { dateStyle: 'long', timeZone: 'UTC' });
-const longDate = date => monthName.format(new Date(`${date}T12:00:00Z`));
-const danish = number => String(number).replace('.', ',');
-
 const writtenSuite = () => {
-  const dates = visits.map(({ dato }) => dato).sort();
-  const areas = new Set(steder.map(({ by }) => by)).size;
-  const withPrice = visits.filter(({ pris }) => pris != null);
   const places = steder.length;
   const reviews = visits.length;
-  const prices = withPrice.map(({ pris }) => pris);
-  const yearTag = year => {
-    const paid = withPrice.filter(({ dato }) => dato.startsWith(year)).map(({ pris }) => pris);
-    const average = paid.reduce((sum, price) => sum + price, 0) / paid.length;
-    return `${danish(average.toFixed(1))} kr.</b><span>snit, n = ${paid.length}`;
-  };
   const written = {
-    'pitch/index.html': [
-      ['places in the solution', /Alle (\d+) steder/, places],
-      ['places in the goal', /20 &times; (\d+) steder/, places],
-      [
-        'ratings in the goal',
-        /&times; \d+ steder<\/b><em>([\d.]+)</,
-        (20 * places).toLocaleString('da-DK'),
-      ],
-      ['posts on Instagram', /<span>(\d+) opslag, nyeste først/, reviews],
-      ['reviews by the team', /(\d+) anmeldelser i \d+ byer/, reviews],
-      ['areas by the team', /anmeldelser i (\d+) byer og bydele/, areas],
-      ['reviews in the source', /(\d+) anmeldelser af \d+ steder/, reviews],
-      ['places in the source', /anmeldelser af (\d+) steder/, places],
-      [
-        'first and last date',
-        /af \d+ steder, ([^<]+?)\.<\/li>/,
-        `${longDate(dates[0])} til ${longDate(dates.at(-1))}`,
-      ],
-      ['scores that were computed again', /Alle (\d+) BMO- og KIT-scorer/, reviews],
-      ['reviews with a price', /r = [\d,]+, n = (\d+)\)/, withPrice.length],
-      ['average price in 2022', /<small>2022<\/small><b>(.*?)<\/span>/, yearTag('2022')],
-      ['average price in 2024', /<small>2024<\/small><b>(.*?)<\/span>/, yearTag('2024')],
-      [
-        'cheapest and dearest bun',
-        /går fra (\d+ til \d+) kr\./,
-        `${Math.min(...prices)} til ${Math.max(...prices)}`,
-      ],
-      [
-        'reviews in August 2024',
-        /Datasættet har (\d+) til og med 21\. august 2024/,
-        dates.filter(date => date <= '2024-08-21').length,
-      ],
-    ],
     'regnskab/index.html': [
       ['reviews in the description', /name="description" content="Fem år, (\d+) boller/, reviews],
       ['reviews in the share text', /og:description" content="Fem år, (\d+) boller/, reviews],
@@ -298,19 +252,6 @@ const writtenSuite = () => {
       check(`${path}: ${name}`, found === String(wanted), `${found}, the data says ${wanted}`);
     }
   }
-  const pitch = read('pitch/index.html');
-  const row = ({ place, pris, bmo }) =>
-    `${place.navn}|${place.by}|${danish(pris)}|${danish(bmo.toFixed(1))}`;
-  const plain = text => text.replaceAll('&amp;', '&').replaceAll('&#39;', "'");
-  const table = [
-    ...pitch.matchAll(/<tr><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g),
-  ].map(cells => cells.slice(1).map(plain).join('|'));
-  const rows = table.filter(cells => withPrice.some(visit => row(visit) === cells));
-  same(
-    'pitch: the table of prices holds every review with a price',
-    rows.sort(),
-    withPrice.map(row).sort(),
-  );
 };
 
 for (const suite of [listSuite, mapSuite, serverSuite, pageSuite, writtenSuite]) suite();

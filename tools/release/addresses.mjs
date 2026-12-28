@@ -44,7 +44,7 @@ const askedFor = (folder, page) => {
 
 /** Asks the live site for its pages and what they load, and holds the answers up against what was sent. */
 export const checkSite = async (folder, files) => {
-  const pages = files.filter(file => /(^|\/)index\.html$/.test(file) && !file.startsWith('pitch/'));
+  const pages = files.filter(file => /(^|\/)index\.html$/.test(file));
   const parts = [...new Set(pages.flatMap(page => askedFor(folder, page)))];
   const results = await Promise.all([
     ...ANSWERS.map(checkAnswer),

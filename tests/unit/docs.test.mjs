@@ -6,7 +6,7 @@ import { createSuite } from '../support/suite.mjs';
 const { check, finish } = createSuite();
 
 const PAGES = globSync(['*.md', 'docs/**/*.md', 'tools/*.md'], { cwd: ROOT });
-const FOLDERS = ['site', 'studio', 'tools', 'tests', 'docs', 'pitch'];
+const FOLDERS = ['site', 'studio', 'tools', 'tests', 'docs'];
 // Made by a build or by the first request, or kept out of the repository on purpose.
 const NOT_THERE = /^(tools\/map\/\.cache|studio\/dist|data)\//;
 

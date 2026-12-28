@@ -119,7 +119,7 @@ export const openCard = async (browser, base, device, stub, { store: kept, refus
     const [status, data] = answer;
     route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) });
   });
-  await page.goto(`${base}/`, { referer: `${base}/pitch/` });
+  await page.goto(`${base}/`, { referer: `${base}/kort/` });
   await page.waitForSelector('.gade .uk', { timeout: 45000 });
   const problems = async () => [
     ...visit.troubles.filter(text => !REFUSALS.test(text)),

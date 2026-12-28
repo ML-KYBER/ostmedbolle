@@ -7,7 +7,6 @@ SKIP = (
     'site/kort/lib/',
     'studio/public/assets/vendor/',
     'studio/public/assets/map/maplibre-gl',
-    'site/pitch/index.html',
 )
 HASH = {'.py', '.sh'}
 SLASH = {'.js', '.mjs', '.cjs', '.css', '.php'}

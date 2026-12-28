@@ -180,18 +180,17 @@ The documents are held to the same standard: `tests/unit/docs.test.mjs` fails wh
 
 ## Where things are
 
-| Folder                                                         | What is in it                                                                                                |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `site/`                                                        | The public site, as it is served                                                                             |
-| `site/assets/js/`                                              | The front page and what the pages share                                                                      |
-| `site/kort/`                                                   | Bollekortet, the map                                                                                         |
-| `site/havet/`, `taarnet/`, `galaksen/`, `bag/`                 | The sea, the tower, the galaxy, the bakery                                                                   |
-| `site/indeks/`, `boersen/`, `bydel/`, `horoskop/`, `regnskab/` | The pages made of numbers                                                                                    |
-| `site/api/`                                                    | The endpoints                                                                                                |
-| `site/llms.txt`                                                | The whole site told in one text, page by page                                                                |
-| `studio/public/`, `studio/app/`                                | BMO Studio in the browser and on the server                                                                  |
-| `tools/`                                                       | Builders for the map data and the drawings, and the deploy                                                   |
-| `tests/`                                                       | See [testing.md](testing.md)                                                                                 |
-| `pitch/`, `site/pitch/`                                        | The deck that presented the site: its builder and the finished page. The address now leads to the front page |
+| Folder                                                         | What is in it                                              |
+| -------------------------------------------------------------- | ---------------------------------------------------------- |
+| `site/`                                                        | The public site, as it is served                           |
+| `site/assets/js/`                                              | The front page and what the pages share                    |
+| `site/kort/`                                                   | Bollekortet, the map                                       |
+| `site/havet/`, `taarnet/`, `galaksen/`, `bag/`                 | The sea, the tower, the galaxy, the bakery                 |
+| `site/indeks/`, `boersen/`, `bydel/`, `horoskop/`, `regnskab/` | The pages made of numbers                                  |
+| `site/api/`                                                    | The endpoints                                              |
+| `site/llms.txt`                                                | The whole site told in one text, page by page              |
+| `studio/public/`, `studio/app/`                                | BMO Studio in the browser and on the server                |
+| `tools/`                                                       | Builders for the map data and the drawings, and the deploy |
+| `tests/`                                                       | See [testing.md](testing.md)                               |
 
 The Danish names are explained in the [glossary](glossary.md).

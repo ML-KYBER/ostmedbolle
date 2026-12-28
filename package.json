@@ -18,7 +18,7 @@
     "release": "node tools/release/release.mjs",
     "lint": "npm run lint:js && npm run lint:css && npm run lint:html && npm run lint:format",
     "lint:js": "eslint .",
-    "lint:css": "stylelint \"{site,studio/public,pitch}/**/*.css\"",
+    "lint:css": "stylelint \"{site,studio/public}/**/*.css\"",
     "lint:html": "html-validate \"site/**/*.html\" \"studio/public/*.html\"",
     "lint:format": "prettier --check .",
     "lint:php": "vendor/bin/phpstan analyse --memory-limit=1G",
