@@ -45,7 +45,7 @@ On a push to `main` and on every pull request GitHub runs the linters, `npm test
 
 ## A suite
 
-A suite is a plain script. It starts the site on a port of its own, so suites can run side by side, and it ends with the number of checks. Give it an address and it looks at that site instead.
+A suite is a plain script. It starts the site on a port of its own, so suites can run side by side, and it ends with the number of checks. Give it an address and it looks at that site instead. The suites in `sea/` and `pages/tower/` need a local address: they reach into the drawn scene through a handle that the site only gives on `localhost` and `127.0.0.1`.
 
 What one suite is made of lies beside it, in a folder with its name. What several share lies in `tests/support/`, by subject.
 
