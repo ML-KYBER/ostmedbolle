@@ -151,7 +151,8 @@ const keepsThePromises = async () => {
   writeFileSync(scores, JSON.stringify({ e_ost: list, rl: {} }));
 
   site.isDueAgain();
-  const lists = await site.lists(NOON);
+  // A few seconds past noon, so the rounding of the server's clock cannot fall before it.
+  const lists = await site.lists(NOON + 5);
   const { status } = await lists.get();
   check('the list of places answers as before', status === 204, status);
   for (const [promise, file, , sql] of PROMISES) {
@@ -172,7 +173,7 @@ const keepsThePromises = async () => {
   const isLeft = again();
   await lists.get();
   check('it is not looked at twice in five minutes', isLeft());
-  await (await site.lists(NOON + 301)).get();
+  await (await site.lists(NOON + 306)).get();
   check('but after them', !isLeft());
 };
 

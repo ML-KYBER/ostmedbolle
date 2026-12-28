@@ -75,9 +75,7 @@ function submit_score(array $request, string $game): array
             return save_score($names, $game, $name, $score);
         });
     } catch (Throwable $failure) {
-        if (!($failure instanceof Refusal) || $failure->status >= 500) {
-            release_run($runs, $nonce);
-        }
+        release_run($runs, $nonce);
         throw $failure;
     }
     clear_run($runs, $nonce);
