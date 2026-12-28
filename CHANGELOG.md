@@ -4,6 +4,23 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 
 ## 28 December 2026
 
+- The newsletter asks for a second yes. After a sign-up a mail comes with a link, and only the button behind it puts you on the list. A sign-up nobody confirms is deleted after 48 hours.
+- What has run out of time is deleted the next time the site fetches or sends anything: the traces behind ratings and votes, old statistics, yesterday's scores outside the best 200, and sign-ups nobody confirmed. Each of them used to wait until somebody did the same thing again.
+- Rows deleted from the databases are wiped from their files, and each file is cleaned once of what was deleted before.
+- With less motion asked for, the front page opens on the town without the flight through space.
+- The line on Bolleborgen about how many places are open right now can be read on a phone.
+- A part of the front page that cannot be fetched no longer takes the others with it. A game that cannot be fetched says so and tries again at a click.
+- The menus on Bolleindekset, Bollebørsen and the other pages of numbers come at once. They used to wait for the list of places.
+- In a paused or finished game Tab stays inside the card, and a screen reader hears each slide of Bolleregnskabet.
+- The sea is sharp again after a slow spell, and it is drawn anew when the window changes size.
+- A link with a stray % in its address opens Bollekortet and Bollegalaksen like any other.
+- Scores: a run can be saved for two hours after it began, the server plays at most four again at a time, and the cheese game is played again in milliseconds where it took seconds.
+- Bollekortet refuses a signed list of places that is older than the one built into the site.
+- The privacy text names every key the browser keeps, says what the server keeps with each code and when it deletes, and says that the code is free under the MIT licence.
+- BMO Studio: a draft that was changed on another device meanwhile is kept as a draft of its own. It used to be overwritten. Deleting a draft is in the logbook.
+- The pitch deck has left the repository. Its address leads to the front page.
+- `NOTICE` says what the MIT licence covers, `.github/SECURITY.md` says where to report a hole, and the documents were held against the code line by line.
+- GitHub's checks also run BMO Studio's tests, the server's rules under Apache and the balance of the games.
 - On the quay at Bollehavet the bun walks on the same legs as in the town. They swung from the wrong place and stood still behind a slow finger.
 - The gull lands on the mast while the boat sails, stays there when it rolls, and leans with it. It used to float beside the mast.
 - The quay has no row of links over the water. Menu leads to the other pages, and Cookies og statistik is its last line.
