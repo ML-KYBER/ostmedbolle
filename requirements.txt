@@ -1,0 +1,4 @@
+brotli==1.2.0  # fontTools reads the woff2 font with it
+fonttools==4.60.2
+numpy==2.0.2
+pillow==11.3.0
