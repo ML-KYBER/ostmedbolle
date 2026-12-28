@@ -25,6 +25,8 @@ To take a release back, copy its folder in place again. For Studio that is `stud
 ssh ostmedbolle 'cp -a rollback/2026-12-25-17-45/public_html/. public_html/'
 ```
 
+In December 2026 the databases of the ratings, the newsletter and Studio went to schema 3, and they change the first time the new code opens them. A release from before that cannot be put back by its code alone: fix forward. The databases of the game runs, the names, the ratings, the votes and the newsletter are also cleaned once (`VACUUM`), which needs free disk space about the size of each file. When that fails, the log gets a line and a later request tries again.
+
 A test builds both releases and compares every script, and every rule a page gets, with the source, so the finishing never changes what the code does (`tests/unit/release.test.mjs`).
 
 ## What is not in the repository
@@ -35,7 +37,7 @@ A test builds both releases and compares every script, and every rule a page get
 
 ## The data folder
 
-`data/` lies beside the web root and is `0700`: nobody but the account of the site can open it. The first request that finds no folder makes it so (`data_folder()` in `site/api/lib/storage.php`). Studio does the same for its own folder inside it, and puts the rights back if they have changed (`data_dir_ready()` in `studio/app/database.php`). The databases, the keys and `smtp.json` are `0600` on top of that.
+`data/` lies beside the web root and is `0700`: nobody but the account of the site can open it. The first request that finds no folder makes it so (`data_folder()` in `site/api/lib/storage.php`). Studio does the same for its own folder inside it, and puts the rights back if they have changed (`data_dir_ready()` in `studio/app/database.php`). The databases, the keys and `smtp.json` are `0600` on top of that. Beside them lie `expiry.last`, the time of the last clean-up, and `replay-0.lock` to `replay-3.lock`, one for each replay that may run at once.
 
 The site does not change a folder that is already there. One that was made by hand or copied back needs it once:
 

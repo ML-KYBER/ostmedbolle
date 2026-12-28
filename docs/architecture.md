@@ -32,7 +32,7 @@ flowchart LR
 
 **The browser does the work.** Routes, questions, the quiz, the price statistics, the daily games and the position of the sun are worked out on the visitor's own device. It keeps the server small, and where somebody is or what they like never has to leave the browser.
 
-**The server believes nothing.** Scores are found by playing the game again. The list of places is checked by signature. Every endpoint checks where a request comes from, how large it is and how often it comes.
+**The server believes nothing.** Scores are found by playing the game again. The list of places is checked by signature. A request that changes something shows where it comes from, or carries the token of a mailed link, and is held to a size. Most are also limited in how often they may come; starting a run and plain reads are not.
 
 **A failure stays where it happens.** The parts of a page start on their own. If the map's archive does not load, if there is no WebGL or if an endpoint is down, that part shows something simpler and the rest goes on.
 

@@ -15,5 +15,5 @@ An entry that does not match its hash is left out. A wrong root or signature rej
 
 **What it costs.**
 
-- A new team key means a release of the public site, since the key is in its code.
+- A new team key would mean a release of the public site, since the key is in its code, and there is no way yet to replace it.
 - The check is only as good as the code that makes it. Whoever controls the web server controls that code too. [security.md](../security.md) says what that means.
