@@ -15,7 +15,7 @@ The test server reads its headers from the same `.htaccess` as production. A pag
 
 Every endpoint goes through the same door, [http.php](../site/api/lib/http.php):
 
-- `POST` only as JSON, from our own origin, checked by `Origin` and `Sec-Fetch-Site`. That stops other pages. A script can send any header it likes, and is what the rest of the list is for.
+- `POST` only as JSON, from our own origin, checked by `Origin` and `Sec-Fetch-Site`. That stops other pages. A script can send any header it likes, and is what the rest of the list is for. One exception: the button behind the link in the confirmation mail is a plain form, and the token in the link is its proof.
 - At most 4 KB (64 KB for the inputs of a game, 1 KB for a consent or a count) and four levels deep.
 - A rating, a vote and a signup need a signed challenge and a small proof of work, solved while the form is filled in.
 - Limits per network and per day. An address is only kept as a keyed hash, and for the limits the key changes every day. Two things have to be known for longer, so there the key stays the same: that a network has rated or voted for one place before (30 days for a rating, until the round is over for a vote), and how much an address has played (a little over two hours).

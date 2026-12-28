@@ -141,7 +141,7 @@ Each endpoint is one file with one job. Nobody logs in on the public site, so th
 | `score.php`      | Start tokens, inputs while a game is played, the replay, the lists and the names on them |
 | `bedom.php`      | The visitors' ratings, one per browser and place                                         |
 | `stem.php`       | The monthly vote on where to go next, one per browser and round                          |
-| `nyhedsbrev.php` | Signup, the confirmation mail, unsubscribing                                             |
+| `nyhedsbrev.php` | Signup, the confirmation mail and the page behind its link, unsubscribing                |
 | `samtykke.php`   | A record of each yes and each withdrawal                                                 |
 | `stat.php`       | Totals per hour, after a yes                                                             |
 | `steder.php`     | The signed list of places, read only                                                     |

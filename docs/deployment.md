@@ -30,7 +30,7 @@ A test builds both releases and compares every script, and every rule a page get
 ## What is not in the repository
 
 - Keys and settings. They live in the data folder on the server, outside the web root.
-- The mail account. `tools/server/mail-account.sh` takes the host, the user and the password from `.env` ([.env.example](../.env.example) has the names), writes them to `smtp.json` in the data folder and tries the login. Without that file, or without a host in it, signups are stored and no confirmation is sent.
+- The mail account. `tools/server/mail-account.sh` takes the host, the user and the password from `.env` ([.env.example](../.env.example) has the names), writes them to `smtp.json` in the data folder and tries the login. Without that file, or without a host in it, nobody gets on the newsletter list: the form still answers ok, no mail leaves, and the log gets the line `a confirmation mail was not sent`.
 - Two media files that come from elsewhere: a short video in the privacy policy and the 3D figure in the space intro. The code runs without them.
 
 ## The data folder
