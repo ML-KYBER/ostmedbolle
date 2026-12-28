@@ -1,6 +1,7 @@
 import { ApiError, get, post } from '../core/api-client.js';
 import { state } from '../core/state.js';
 import { openDraft, sealDraft } from '../keys/e2e-keys.js';
+import { notify } from '../core/shell.js';
 import { hex } from '../keys/bytes.js';
 import { today } from './typed-values.js';
 
@@ -8,6 +9,8 @@ const memory = new Map();
 const revisions = new Map();
 const savedAt = new Map();
 const full = new Set();
+const unsaved = new Map();
+const sent = new Map();
 let queue = Promise.resolve();
 
 const unix = () => Math.floor(Date.now() / 1000);
@@ -41,38 +44,56 @@ function complete(raw, id) {
 
 const savedRows = async () => (await get('kladder')).kladder ?? [];
 
-async function learnRevision(id) {
-  revisions.set(id, (await savedRows()).find(row => row.id === id)?.rev ?? 0);
-}
+const contentOf = ({ sted, karakterer, detaljer }) => JSON.stringify([sted, karakterer, detaljer]);
 
-async function write(id, box) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      const reply = await post('kladde-gem', { id, rev: revisions.get(id) ?? 0, boks: box });
-      revisions.set(id, reply.rev);
-      return;
-    } catch (error) {
-      if (
-        attempt > 0 ||
-        !(error instanceof ApiError) ||
-        error.status !== 409 ||
-        error.code === 'fuld'
-      )
-        throw error;
-      await learnRevision(id);
-    }
+/** Another device saved the draft in the meantime. What it wrote becomes a draft of its own. */
+async function keepOther(row, draft) {
+  const other = complete(await openDraft(row.id, row.boks), row.id);
+  if (contentOf(other) !== contentOf(draft)) {
+    const id = newDraftId();
+    await post('kladde-gem', { id, rev: 0, boks: await sealDraft(id, { ...other, id }) });
+    notify('En anden enhed har også ændret kladden. Den udgave ligger nu for sig selv på Hjem.');
   }
 }
 
-async function persist(draft) {
-  if (state.locked) return 'hukommelse';
+async function send(id, box) {
+  if (!sent.has(id)) sent.set(id, new Set());
+  sent.get(id).add(box);
+  const reply = await post('kladde-gem', { id, rev: revisions.get(id) ?? 0, boks: box });
+  revisions.set(id, reply.rev);
+  sent.delete(id);
+}
+
+async function write(draft, box) {
+  const { id } = draft;
+  try {
+    await send(id, box);
+  } catch (error) {
+    const isGone = error instanceof ApiError && error.code === 'mangler';
+    if (!isGone && !(error instanceof ApiError && error.code === 'rev')) throw error;
+    const row = (await savedRows()).find(item => item.id === id);
+    // A save can arrive although its answer got lost. Then the newer text is this device's own.
+    if (row && !sent.get(id).has(row.boks)) await keepOther(row, draft);
+    revisions.set(id, row?.rev ?? 0);
+    await send(id, box);
+  }
+}
+
+async function persist(draft, change) {
+  if (state.locked) {
+    savedAt.delete(draft.id);
+    return 'hukommelse';
+  }
   try {
     const when = draft.aendret;
-    await write(draft.id, await sealDraft(draft.id, draft));
+    const box = await sealDraft(draft.id, draft);
+    await write(draft, box);
     savedAt.set(draft.id, when);
     full.delete(draft.id);
+    if (unsaved.get(draft.id) === change) unsaved.delete(draft.id);
     return 'gemt';
   } catch (error) {
+    savedAt.delete(draft.id);
     if (error instanceof ApiError && error.status === 409 && error.code === 'fuld') {
       full.add(draft.id);
       return 'fuld';
@@ -84,7 +105,9 @@ async function persist(draft) {
 export function saveDraft(draft) {
   draft.aendret = unix();
   memory.set(draft.id, draft);
-  const job = queue.then(() => persist(draft));
+  const change = Symbol('change');
+  unsaved.set(draft.id, change);
+  const job = queue.then(() => persist(draft, change));
   queue = job.catch(() => null);
   return job;
 }
@@ -107,19 +130,23 @@ export async function isLockedAway(id) {
   }
 }
 
+/** Whether the server has a text that this device has not seen and has nothing newer than. */
+const isNews = ({ id, rev }) =>
+  !memory.has(id) || (!unsaved.has(id) && rev > (revisions.get(id) ?? 0));
+
 export async function loadDraft(id) {
-  if (memory.has(id)) return memory.get(id);
-  if (state.locked) return null;
+  const own = memory.get(id) ?? null;
+  if (state.locked || unsaved.has(id)) return own;
   try {
     const row = (await savedRows()).find(item => item.id === id);
-    if (!row) return null;
-    revisions.set(id, row.rev);
+    if (!row || !isNews(row)) return own;
     const draft = complete(await openDraft(id, row.boks), id);
+    revisions.set(id, row.rev);
     memory.set(id, draft);
     savedAt.set(id, row.aendret);
     return draft;
   } catch {
-    return null;
+    return own;
   }
 }
 
@@ -127,9 +154,7 @@ export async function listDrafts() {
   const found = new Map(memory);
   if (!state.locked) {
     try {
-      for (const row of await savedRows()) {
-        revisions.set(row.id, row.rev);
-        if (found.has(row.id)) continue;
+      for (const row of (await savedRows()).filter(isNews)) {
         try {
           found.set(row.id, complete(await openDraft(row.id, row.boks), row.id));
         } catch {
@@ -158,4 +183,6 @@ export function forgetDraft(id) {
   memory.delete(id);
   revisions.delete(id);
   savedAt.delete(id);
+  unsaved.delete(id);
+  sent.delete(id);
 }
