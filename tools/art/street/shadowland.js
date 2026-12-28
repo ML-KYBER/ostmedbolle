@@ -1,6 +1,6 @@
 import { poly } from './castle-kit.js';
 import { piece } from './host.js';
-import { CREAM, INK, LILAC, PINK, PLUM, WOOD } from './paint.js';
+import { CREAM, INK, LILAC, PINK, PLUM } from './paint.js';
 import { curve, dot, drawn, line, num, oval, ring, seeded, shape, soft, wobble } from './shapes.js';
 import { blob } from './townsfolk.js';
 
@@ -148,14 +148,14 @@ export const netherScene = () => {
     soft(blob(150, 392, 70, 14, 4, r), DUSK_DEEP, { opacity: '.45' }) +
     soft(blob(700, 396, 90, 12, 4, r), DUSK_DEEP, { opacity: '.45' }) +
     line(
-      'M96,372L118,380L110,394L128,404M612,368L636,376L628,390L650,398M790,372L806,384L798,396',
+      'M166,372L188,380L180,394L198,404M612,368L636,376L628,390L650,398M790,372L806,384L798,396',
       2.2,
       INK,
       { opacity: '.55' },
     ) +
     piece(
       'glod',
-      glowLine('M96,372L118,380L110,394L128,404') +
+      glowLine('M166,372L188,380L180,394L198,404') +
         glowLine('M612,368L636,376L628,390L650,398') +
         glowLine('M790,372L806,384L798,396', 2.2),
     ) +
@@ -258,21 +258,6 @@ export const netherScene = () => {
     shard(596, 352, 22, 52, PLUM, 4) +
     shard(618, 350, 16, 36, LILAC, -3) +
     shard(578, 354, 12, 26, LILAC, 2) +
-    line('M44,350L44,282', 5) +
-    line('M44,350L44,282', 2.4, WOOD) +
-    shape(
-      poly([
-        [14, 288],
-        [72, 284],
-        [86, 298],
-        [72, 312],
-        [14, 310],
-      ]),
-      WOOD,
-      2.8,
-    ) +
-    line('M24,298L66,296', 2.4, CREAM, { opacity: '.85' }) +
-    line('M58,290L68,296L58,302', 2.4, CREAM, { opacity: '.85' }) +
     piece('glod-1', ember(330, 300, 2.6) + ember(352, 262, 2) + ember(318, 228, 1.6)) +
     piece('glod-2', ember(520, 310, 2.4) + ember(546, 270, 2) + ember(500, 236, 1.6)) +
     piece('glod-3', ember(720, 300, 2.2) + ember(706, 256, 1.8) + ember(736, 214, 1.4)) +

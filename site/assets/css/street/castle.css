@@ -305,40 +305,6 @@ html.dark:not(.dawn) .gade .sol-port .port-lys {
 .gade .skygge-port:focus-visible {
   outline-color: var(--papir);
 }
-.gade .vejskilt {
-  position: absolute;
-  left: 57.5%;
-  bottom: 0;
-  width: max(5.2rem, 11.5%);
-  aspect-ratio: 140 / 152;
-  color: #fff9ee;
-  pointer-events: none;
-}
-.gade .vejskilt svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(3px 3px 0 var(--blaek));
-}
-.gade .vejskilt b {
-  position: absolute;
-  top: 29%;
-  left: 8%;
-  display: grid;
-  place-items: center;
-  width: 76%;
-  height: 29%;
-  font:
-    400 max(0.8rem, calc(var(--bw) * 0.019)) / 1 'Caveat Brush',
-    cursive;
-  white-space: nowrap;
-}
-@media (min-width: 30rem) {
-  .gade .vejskilt {
-    left: max(57.5%, calc(50% + 2.9rem));
-  }
-}
 html.dark:not(.dawn) .gade .skyggeborg:has(.taendt) .lag {
   filter: drop-shadow(0 0 28px rgba(255, 138, 61, 0.42));
 }

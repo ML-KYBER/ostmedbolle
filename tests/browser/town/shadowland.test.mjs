@@ -57,10 +57,6 @@ const look = page =>
       tag: box('.skygge-port b'),
       label: box('.skygge-port span'),
       walker: box('.bollenaut'),
-      guard: box('.vogter'),
-      post: box('.vejskilt'),
-      board: box('.vejskilt b'),
-      word: document.querySelector('.vejskilt b').scrollWidth,
       castle: running('.skyggeborg .tp'),
       land: running('.skygge .tp'),
       vw: innerWidth,
@@ -202,16 +198,6 @@ const atTheGate = async (page, { label, calm }) => {
     `${label}: the Bollenaut stands at the gate`,
     middle >= at.gate.l && middle <= at.gate.r,
     JSON.stringify([middle, at.gate]),
-  );
-  check(
-    `${label}: a signpost past the gate points on to Bolleflugten`,
-    at.post.l >= at.gate.r && at.post.r <= at.vw && at.word <= at.board.w + 1,
-    JSON.stringify([at.gate, at.post, at.word, at.board.w, at.vw]),
-  );
-  check(
-    `${label}: the signpost leaves Vogteren and the name of the castle free`,
-    at.guard.r <= at.post.l && at.tag.b <= at.post.t + at.post.h * 0.16,
-    JSON.stringify([at.guard, at.tag, at.post]),
   );
   if (calm)
     check(
@@ -404,44 +390,6 @@ const winter = async (browser, label, options) => {
   await context.close();
 };
 
-const lyingDown = async browser => {
-  for (const [width, height] of [
-    [667, 375],
-    [844, 390],
-    [932, 430],
-  ]) {
-    const size = { width, height };
-    const { context, page } = await open(browser, {
-      ...devices['iPhone 13'],
-      viewport: size,
-      screen: size,
-    });
-    await load(page);
-    await walkTo(page, 16, true);
-    await page.waitForTimeout(900);
-    const at = await page.evaluate(() => {
-      const words = selector => {
-        const range = document.createRange();
-        range.selectNodeContents(document.querySelector(selector));
-        return range.getBoundingClientRect();
-      };
-      return {
-        post: document.querySelector('.vejskilt').getBoundingClientRect().left,
-        name: words('.skygge-port b').right,
-        studio: words('.skygge-port span').right,
-        word: words('.vejskilt b').right,
-        edge: innerWidth,
-      };
-    });
-    check(
-      `phone lying down ${width}x${height}: the signpost leaves both names of the castle to be read`,
-      at.name <= at.post + 6 && at.studio <= at.post + 6 && at.word <= at.edge,
-      JSON.stringify(at),
-    );
-    await context.close();
-  }
-};
-
 const chrome = await chromium.launch();
 const safari = await webkit.launch();
 
@@ -462,7 +410,6 @@ await pick(safari, 'iPhone calm', devices['iPhone 13'], { phone: true, calm: tru
 if (wanted('winter desk'))
   await winter(chrome, 'winter desk', { viewport: { width: 1440, height: 900 } });
 if (wanted('winter iPhone')) await winter(safari, 'winter iPhone', devices['iPhone 13']);
-if (wanted('phone lying down')) await lyingDown(safari);
 await chrome.close();
 await safari.close();
 finish();

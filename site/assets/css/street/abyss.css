@@ -41,7 +41,8 @@
   text-decoration: none;
   border-radius: 0.5rem;
 }
-.gade .flugt-skilt svg {
+.gade .flugt-skilt svg,
+.gade .vejskilt svg {
   position: absolute;
   inset: 0;
   display: block;
@@ -96,6 +97,31 @@
 .gade .flugt-skilt:focus-visible {
   outline: 3px solid var(--papir);
   outline-offset: 4px;
+}
+.gade .vejskilt {
+  position: absolute;
+  right: 85.6%;
+  bottom: 1%;
+  width: max(4.7rem, calc(var(--w) * 0.45));
+  aspect-ratio: 150 / 120;
+  font:
+    400 max(0.8rem, calc(var(--w) * 0.073)) / 1 'Caveat Brush',
+    cursive;
+  color: #fff9ee;
+  pointer-events: none;
+}
+.gade .vejskilt b {
+  position: absolute;
+  top: 24%;
+  left: 46%;
+  translate: -50% -50%;
+  rotate: -1.2deg;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.gade .vejskilt b + b {
+  top: 59%;
+  rotate: 0.8deg;
 }
 .bollenaut.loeber .krop {
   rotate: 9deg;
