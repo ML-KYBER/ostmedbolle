@@ -44,6 +44,17 @@ export async function newsletterList() {
     1764900000,
     'Frida',
   ]);
+  shared.list(
+    'CREATE TABLE venter (postkasse TEXT PRIMARY KEY, email TEXT NOT NULL, navn TEXT NOT NULL, tid INTEGER NOT NULL, samtykke TEXT NOT NULL, bevis TEXT NOT NULL)',
+  );
+  shared.list('INSERT INTO venter VALUES (?, ?, ?, ?, ?, ?)', [
+    'venter@example.dk',
+    'venter@example.dk',
+    'Venter',
+    1764990001,
+    '2026-12-28',
+    'a'.repeat(64),
+  ]);
   shared.reply = await shared.call(shared.pA, 'nyhedsbrev', null);
   const expectedList = [
     { tid: 1764990000, navn: '<img src=x onerror=alert(1)>', email: 'ny@example.dk' },
@@ -51,7 +62,7 @@ export async function newsletterList() {
     { tid: 1764800000, navn: null, email: 'Gammel@Example.dk' },
   ];
   check(
-    'nyhedsbrev: newest first, with time, name and address only',
+    'nyhedsbrev: only who has confirmed, newest first, with time, name and address',
     shared.reply.status === 200 &&
       canon(shared.reply.body) === canon({ ok: true, tilmeldte: expectedList }),
     JSON.stringify(shared.reply.body),
@@ -59,6 +70,13 @@ export async function newsletterList() {
   check(
     'nyhedsbrev: never the unsubscribe codes or the consent field',
     !/c{48}|d{48}|e{48}|kode|samtykke|noegle/.test(JSON.stringify(shared.reply.body)),
+  );
+  const { body } = await shared.call(shared.pA, 'statistik', null, '&dage=800');
+  const counted = Object.values(body.handlinger).map(day => day.tilmeldinger ?? 0);
+  check(
+    'statistik: counts only who has confirmed',
+    counted.reduce((sum, count) => sum + count, 0) === expectedList.length,
+    JSON.stringify(body.handlinger),
   );
   const anonymousList = await fetch(`${shared.base}/api.php?h=nyhedsbrev`, {
     headers: { 'Sec-Fetch-Site': 'same-origin' },

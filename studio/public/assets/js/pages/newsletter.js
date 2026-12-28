@@ -3,7 +3,7 @@ import { backToMore, listOrEmpty } from '../core/list-page.js';
 import { get } from '../core/api-client.js';
 import { clock, date, number } from '../core/format.js';
 
-const INTRO = 'Dem, der har skrevet sig op på ostmedbolle.dk.';
+const INTRO = 'Dem, der har skrevet sig op på ostmedbolle.dk og bekræftet det.';
 
 function item(person) {
   const when = new Date(person.tid * 1000);
@@ -47,7 +47,7 @@ export function mount(root) {
       const { tilmeldte } = await get('nyhedsbrev');
       if (!alive) return;
       count.textContent = countText(tilmeldte.length);
-      if (tilmeldte.length === 0) listing.say('Ingen har skrevet sig op endnu.');
+      if (tilmeldte.length === 0) listing.say('Ingen har bekræftet endnu.');
       else listing.show(tilmeldte.map(item));
     } catch {
       if (!alive) return;
