@@ -182,7 +182,7 @@ return [
     ): array {
         require_team_key($session);
         $id = $draftId($body);
-        tx(static fn() => db_run('DELETE FROM kladde WHERE id = ?', [$id]));
+        tx(static fn() => draft_delete($id, $session['medlem']));
         return [];
     }),
 ];

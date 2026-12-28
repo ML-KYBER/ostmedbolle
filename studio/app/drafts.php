@@ -69,3 +69,18 @@ function draft_create(string $id, string $box, string $member, int $time): int|s
     ]);
     return 1;
 }
+
+/** The place lies sealed in the draft itself, so the log says whose it was. */
+function draft_delete(string $id, string $member): void
+{
+    $owner = db_value('SELECT medlem FROM kladde WHERE id = ?', [$id]);
+    if (!is_string($owner)) {
+        return;
+    }
+    db_run('DELETE FROM kladde WHERE id = ?', [$id]);
+    log_append('slet', $member, [
+        'tabel' => 'kladde',
+        'raekke' => $id,
+        'navn' => $owner === $member ? 'en kladde' : 'en kladde fra ' . member_names()[$owner],
+    ]);
+}

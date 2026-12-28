@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto';
 import { setTimeout as pause } from 'node:timers/promises';
 import { check, shared } from './common.mjs';
 
+const lastLine = () => JSON.parse(shared.t.php('echo json_encode(log_lines(null, 1)[0]);'));
+
 async function badRequestsAreRefused() {
   check('step-up: passes', (await shared.stepped) === true);
   await shared.t.waitState(shared.pA, state => state.locked === false);
@@ -91,6 +93,15 @@ async function badRequestsAreRefused() {
   await shared.call(shared.pA, 'kladde-gem', { id: scratch, rev: 0, boks: shared.saved.boks });
   const removed = await shared.call(shared.pA, 'kladde-slet', { id: scratch });
   const listed = (await shared.call(shared.pB, 'kladder')).body.kladder ?? [];
+  const line = lastLine();
+  check(
+    'kladde-slet: is a line in the log',
+    line.art === 'slet' &&
+      line.medlem === shared.meA.medlem.id &&
+      line.tekst.tabel === 'kladde' &&
+      line.tekst.navn === 'en kladde',
+    line,
+  );
   check(
     'kladde-slet: removes the draft',
     removed.status === 200 &&
@@ -533,6 +544,19 @@ async function draftsOfOtherMembers() {
     freed.status === 200 && afterFree.status === 200,
     JSON.stringify(afterFree),
   );
+  const foreign = randomBytes(16).toString('hex');
+  await shared.call(shared.pA, 'kladde-gem', { id: foreign, rev: 0, boks: shared.saved.boks });
+  await shared.call(shared.pB, 'kladde-slet', { id: foreign });
+  const line = lastLine();
+  check(
+    "drafts: deleting another member's draft is a line in the log that says whose it was",
+    line.tekst.raekke === foreign &&
+      line.medlem === memberB &&
+      /^en kladde fra ./.test(line.tekst.navn),
+    line,
+  );
+  await shared.call(shared.pB, 'kladde-slet', { id: foreign });
+  check('drafts: deleting nothing writes no line', lastLine().nr === line.nr);
   const overFresh = await shared.call(shared.pB, 'kladde-gem', {
     id: shared.draftId,
     rev: shared.draftRev,
