@@ -13,6 +13,17 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 - Bollesimulatoren: a toasted bun steams as well as the pan, and it never gets darker again after a long proving.
 - The page for a wrong address no longer moves sideways while its bun rolls.
 - At the first visit both arrows at the edges come up together with the town.
+- The quay is seen from as far away as the town. The bun is the same size in both, and he walks just as fast.
+- "Læg til i havnen" lays the boat at a berth by the quay. It is the film of casting off played backwards: the camera swings out to the side, the drawn harbour folds up around him, and he hops ashore.
+- The jetties at sea are solid. The boat sailed through them, and so did its way in to land.
+- Close to land the camera stays over the water. With the bow to the sea it used to end up inside houses and rocks, and on the way in to an island it could sweep right through it.
+- The autopilot finds its way out from behind the quay, where it went round in circles.
+- A phone turned in the middle of a film at the quay gets a harbour that fits its new shape.
+- On a phone held sideways the sun stays in view while Kaptajn Krumme asks for a tap on it.
+- The moat at Bolleborgen reads as one: water inside a stone edge, a drawbridge in its chains, and the sea serpent swimming in it. Skyggeborgen has the same moat, with lava.
+- One signpost where Skyggelandet begins shows the way to both Skyggeborgen and Bolleflugten. The sign beside Skyggeborgen's gate is gone.
+- Lulu stands at Bolleteket's own wall, out of the crowded gap beside it.
+- The names over the doors of Bolleborgen hang at one height and never touch, on a phone held sideways too.
 - BMO Studio: a draft can be deleted while it is open. That takes Face ID, and it does not go to the bin.
 
 ## 27 December 2026
