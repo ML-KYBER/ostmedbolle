@@ -78,6 +78,7 @@ finish();
 - **The attacks are written down.** Replayed and expired challenges, wrong origins, a changed line in the log, swapped ciphertext, a script that tries to run: each is a check in `tests/studio/`.
 - **One visit answers many questions.** A page takes seconds to open, so a suite looks at everything on the way instead of starting over for each check, and Studio's suites are told in order: a member joins, writes, publishes. For that `node --test` stops too soon. `createSuite` is some forty lines that count, print what failed and go on.
 - **Some waits are by the clock.** A walk, a film and a fade have a length, and there is nothing else to wait for. On a very busy computer such a check can come too early, so a red one is run again by itself before it is believed.
+- **Now and then no answer comes.** PHP's own server closes the connection after every file. With many pages open at once WebKit sometimes waits for an answer that never arrives, and the suite stops with a timeout on `goto` or `goBack`. It is run again. A server that keeps its connections, as the live one does, never showed it.
 - **Nothing makes a sound.** `tests/support/browsers.mjs` turns the volume to zero behind the page's back, so the page still believes it plays.
 
 ## What a test cannot tell
