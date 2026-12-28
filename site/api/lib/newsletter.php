@@ -52,6 +52,17 @@ function forget_unconfirmed(PDO $db, int $now): void
     query($db, 'DELETE FROM venter WHERE tid <= ?', [$now - CONFIRM_WITHIN]);
 }
 
+/** With a request of any kind, so an address nobody confirmed does not wait for the next sign-up. */
+function expire_signups(int $now): void
+{
+    $db = newsletter_database();
+    transaction($db, function () use ($db, $now): void {
+        forget_unconfirmed($db, $now);
+        forget_spent_challenges($db, $now);
+        forget_requests($db, $now - DAY);
+    });
+}
+
 /** @return string|null what the link in the mail has to carry, when a mail is due */
 function sign_up(PDO $db, string $email, string $name, string $nonce, int $now): ?string
 {

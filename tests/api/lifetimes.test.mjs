@@ -72,6 +72,8 @@ const CLOSED = seconds(2027, 0, 31, 19, 1);
 const STATISTICS =
   'require "studio/app/config.php"; require "studio/app/stats.php"; stats_db(true);';
 
+const NEWSLETTER = 'require "site/api/lib/newsletter.php"; newsletter_database();';
+
 const score = (n, s, d) => ({ n, s, d, t: 1 });
 const CONSENT = { id: 'visitor_visitor_visito', valg: 'ja', v: 1 };
 
@@ -79,7 +81,8 @@ const CONSENT = { id: 'visitor_visitor_visito', valg: 'ja', v: 1 };
 const openSiteAt = async (name, moment) => {
   const data = emptyFolder(name);
   const env = { ...process.env, BMO_DATA: data };
-  execFileSync('php', ['-r', STATISTICS], { cwd: ROOT, env });
+  for (const made of [STATISTICS, NEWSLETTER])
+    execFileSync('php', ['-r', made], { cwd: ROOT, env });
   const at = (endpoint, time) => serveAt(data, endpoint, time - Date.now() / 1000);
   for (const endpoint of ['bedom.php', 'stem.php']) await (await at(endpoint, moment)).get();
   await (await at('samtykke.php', moment)).post(CONSENT);
@@ -118,6 +121,19 @@ const PROMISES = [
     'stem',
     "INSERT INTO spor VALUES ('2026-11', 'old', 1), ('2027-01', 'new', 1)",
     'SELECT nogle FROM spor',
+  ],
+  [
+    'the network of a sign-up, after a day',
+    'nyhed',
+    `INSERT INTO rl VALUES ('old', ${NOON - DAY - 1}), ('new', ${NOON - DAY + 60})`,
+    'SELECT ip FROM rl',
+  ],
+  [
+    'a sign-up nobody confirmed, after 48 hours',
+    'nyhed',
+    `INSERT INTO venter VALUES ('old', 'gone@example.com', 'x', ${NOON - 2 * DAY}, 'x', 'old'),
+       ('new', 'kept@example.com', 'x', ${NOON - 2 * DAY + 60}, 'x', 'new')`,
+    'SELECT postkasse FROM venter',
   ],
   [
     'an answer about statistics, after 25 months',
@@ -165,6 +181,11 @@ const keepsThePromises = async () => {
     shown().slice(-3),
   );
   check('and cannot be read in the file', !canBeRead(site.data, 'bedom', 'old'));
+  check(
+    'nor can the address nobody confirmed',
+    !canBeRead(site.data, 'nyhed', 'gone@example.com') &&
+      canBeRead(site.data, 'nyhed', 'kept@example.com'),
+  );
 
   const again = () => {
     site.write('stem', `INSERT INTO rl VALUES ('late', ${NOON - 2 * DAY})`);

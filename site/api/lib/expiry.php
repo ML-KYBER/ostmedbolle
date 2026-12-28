@@ -19,11 +19,13 @@ function expiry_steps(): array
     require_once __DIR__ . '/consent.php';
     require_once __DIR__ . '/statistics.php';
     require_once __DIR__ . '/score-list.php';
+    require_once __DIR__ . '/newsletter.php';
     return [
         'bedom.sqlite' => expire_ratings(...),
         'stem.sqlite' => expire_votes(...),
         'samtykke.sqlite' => expire_consents(...),
         'stat.sqlite' => expire_statistics(...),
+        'nyhed.sqlite' => expire_signups(...),
         'scores.json' => expire_scores(...),
     ];
 }
