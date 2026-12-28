@@ -18,6 +18,8 @@ import { createFrame } from './frame.js';
 import { createFriend } from './friend.js';
 import { createGlasses } from './glasses.js';
 import { createGull } from './gull.js';
+import { createHarbourSet } from './harbour-set.js';
+import { createHomecoming } from './homecoming.js';
 import { createLamp } from './lamp.js';
 import { createMissions } from './mission-desk.js';
 import { createOcean } from './ocean.js';
@@ -132,6 +134,8 @@ const fitOut = voyage => {
   voyage.help = createNudges(voyage);
   voyage.missions = createMissions(voyage);
   voyage.borders = createBorders(voyage);
+  voyage.paper = createHarbourSet(voyage);
+  voyage.homecoming = createHomecoming(voyage);
   voyage.shorecraft = createShorecraft(voyage);
   voyage.tags = createTags(voyage);
 };
@@ -163,7 +167,7 @@ export const createVoyage = async options => {
     setCalm: on => ocean.setCalm(on || still),
     async readyFilm(host) {
       voyage.film ??= createFilm({ voyage, host, sound, still });
-      await voyage.film.prepare(voyage.night);
+      await voyage.paper.prepare(voyage.night);
     },
     cast: ({ first }) => voyage.film.play({ first }),
   });

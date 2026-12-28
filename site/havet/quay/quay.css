@@ -268,6 +268,9 @@
   bottom: calc(100% + 8 * var(--s));
   left: 50%;
 }
+.kaj-raab.udenfor {
+  visibility: hidden;
+}
 .kaj-raab span {
   position: absolute;
   bottom: 0;
@@ -354,7 +357,7 @@
   right: calc(8 * var(--s));
   left: calc(34 * var(--s));
   font:
-    400 calc(31 * var(--s)) / 1 'Caveat Brush',
+    400 max(0.8rem, calc(31 * var(--s))) / 1 'Caveat Brush',
     cursive;
   text-align: center;
   color: #2b1d14;

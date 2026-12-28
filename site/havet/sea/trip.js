@@ -15,7 +15,8 @@ export const createShowState = voyage => {
     drift.setNet(owns('net'));
     ocean.motion.setButtered(isDone('smoer'));
     SIXES.forEach((id, i) => ocean.boat.parts.six(i, isDone(id)));
-    Object.assign(places.get('havn').live, { built: state.built(), awake: isDone('ost') });
+    const { live } = places.get('havn');
+    Object.assign(live, { built: state.built(), awake: isDone('ost'), open: isDone('fyr') });
     places.get('fyr').live.lit = isDone('fyr');
     for (const id of [...SIXES, 'vrag']) places.get(id).live.done = isDone(id);
     places.get('storm').live.calm = isDone('storm') ? 1 : 0;

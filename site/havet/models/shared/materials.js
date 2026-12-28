@@ -69,7 +69,8 @@ let night = false;
 
 export const isNight = () => night;
 
-export const tintCard = card => card.material.color.set(night ? CARD_NIGHT : '#ffffff');
+export const tintCard = ({ material, userData }) =>
+  material.color.set(night ? (userData.night ?? CARD_NIGHT) : '#ffffff');
 
 export const setNight = on => {
   night = on;

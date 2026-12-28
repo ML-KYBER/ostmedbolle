@@ -5,7 +5,7 @@ import { HORIZON, SET, SPLASH, STRIPS, flagsFor, papersFor, setFor } from './set
 
 const LAYERS = ['himmel', 'fjern', 'vand', 'skib', 'bag', 'kaj', 'folk', 'baad', 'foran'];
 
-const SPAN = { x: -1800, width: 5600 };
+const SPAN = { x: -2200, width: 7000 };
 const BANDS = [
   ['b1', HORIZON, 32],
   ['b2', 564, 66],
@@ -64,7 +64,7 @@ export const createScene = (world, view) => {
 
   const beam = el('div', { class: 'kaj-straale' });
   layers.fjern.append(beam);
-  view.put(beam, { x: 885, y: 385, width: 190, height: 70 });
+  view.put(beam, { x: 757, y: 340, width: 247, height: 91 });
 
   const depth = el('div', { class: 'kaj-hav for' });
   layers.foran.append(depth);
@@ -77,7 +77,7 @@ export const createScene = (world, view) => {
   for (const strip of STRIPS) {
     const drift = el('div', { class: `kaj-drift ${strip.id}` });
     layers[strip.layer].append(drift);
-    for (let x = -1800; x < 3800; x += 400) {
+    for (let x = SPAN.x; x < SPAN.x + SPAN.width; x += 400) {
       const piece = el('div', { class: 'kaj-strimmel' }, symbolUse('kaj', strip.id));
       drift.append(piece);
       view.put(piece, { x, y: strip.y, width: 402, height: 120.6 });

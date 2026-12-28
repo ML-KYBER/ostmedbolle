@@ -1,6 +1,6 @@
-import { openVisitor } from '../../../support/visitor.mjs';
-import { BASE, check } from '../common.mjs';
+import { check } from '../common.mjs';
 import { landed } from './place.mjs';
+import { openStreet } from './street.mjs';
 
 const MOMENTS = [0, 115, 230, 345];
 const STREET = { walker: '.bollenaut', legs: '.ben use', body: '.krop use' };
@@ -35,12 +35,7 @@ const stepOf = (page, figure) =>
   );
 
 const inStreet = async page => {
-  const street = await openVisitor(page.context().browser(), BASE, {
-    device: { viewport: page.viewportSize() },
-  });
-  await street.page.goto(BASE);
-  await street.page.waitForSelector('.gade .bollenaut');
-  await street.page.waitForTimeout(600);
+  const street = await openStreet(page);
   const step = await stepOf(street.page, STREET);
   await street.close();
   return step;

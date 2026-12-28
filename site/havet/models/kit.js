@@ -2,4 +2,4 @@ export { THREE, INK, materials, isNight, setNight, setInkSize } from './shared/m
 export { createModel } from './shared/model.js';
 export { box, ball, rod, lathe, tube, shapeFrom, slab } from './shared/solids.js';
 export { rock, waterline } from './shared/terrain.js';
-export { glow, ray, card } from './shared/sprites.js';
+export { glow, ray, card, discard } from './shared/sprites.js';

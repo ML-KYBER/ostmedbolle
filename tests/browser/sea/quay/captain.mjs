@@ -74,6 +74,33 @@ export const later = async (page, name) => {
 
 const bubble = page => page.locator('.kaj-raab span');
 
+/** Where the name on the boathouse ends on the screen. */
+const nameEnds = async page => {
+  const { NAME_ENDS } = await page.evaluate(() => import('/havet/quay/set.js'));
+  const { world, scale } = await place(page);
+  return world + NAME_ENDS * scale;
+};
+
+/** What he calls stays off the name of the house, and is only seen when he is. */
+export const clearOfName = async (page, name) => {
+  await bubble(page).waitFor();
+  for (const [key, stop] of [
+    ['End', STOPS.boat],
+    ['ArrowLeft', STOPS.captain],
+    ['ArrowLeft', STOPS.boathouse],
+  ]) {
+    await page.keyboard.press(key);
+    await restsAt(page, stop);
+    const [{ x }, end] = [await bubble(page).boundingBox(), await nameEnds(page)];
+    check(`${name}: clear of the name, from ${stop}`, x > end, `${x} and ${end}`);
+  }
+  await page.keyboard.press('Home');
+  await restsAt(page, STOPS.sign);
+  const captain = await page.locator('.t-kaptajn').boundingBox();
+  const seen = captain.x + captain.width / 2 < page.viewportSize().width;
+  check(`${name}: and gone when he is`, (await bubble(page).isVisible()) === seen, captain.x);
+};
+
 export const news = async (page, name) => {
   await bubble(page).waitFor();
   await page.waitForTimeout(500);

@@ -1,0 +1,47 @@
+.gade,
+.maalestok {
+  --krone: 11rem;
+  --jord: 100px;
+  --figur: 0.36;
+  --w: min(
+    clamp(230px, max(24vw, 30vh), 400px),
+    max(200px, calc((100svh - var(--jord) - var(--krone)) * 0.4))
+  );
+}
+/* As wide as the figure in the street, so the quay is seen from the same distance. */
+.maalestok {
+  position: absolute;
+  width: calc(var(--w) * var(--figur));
+  visibility: hidden;
+}
+@media (max-width: 47.99rem) {
+  .gade,
+  .maalestok {
+    --krone: 8.75rem;
+    --tagrum: 12.75rem;
+    --jord: calc(5rem + max(0.75rem, env(safe-area-inset-bottom)));
+    --figur: 0.33;
+    --w: min(
+      72vw,
+      300px,
+      max(
+        168px,
+        min(190px, calc((100svh - var(--jord) - var(--krone)) * 0.4324)),
+        calc((100svh - var(--jord) - var(--tagrum)) * 0.4)
+      )
+    );
+  }
+}
+@media (min-width: 48rem) and (max-height: 43rem) {
+  .gade,
+  .maalestok {
+    --w: clamp(168px, calc((100svh - var(--jord) - 5rem) * 0.4), 200px);
+  }
+}
+@media (max-height: 28rem) {
+  .gade,
+  .maalestok {
+    --krone: 7.5rem;
+    --w: max(168px, calc((100svh - var(--jord) - var(--krone)) * 0.4324));
+  }
+}

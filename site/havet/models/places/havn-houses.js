@@ -1,4 +1,4 @@
-import { INK, THREE, ball, box, rod, shapeFrom, slab } from '../kit.js';
+import { INK, THREE, ball, box, createModel, rod, shapeFrom, slab } from '../kit.js';
 import { pairs, within } from './shapes.js';
 import { lifebuoy } from './props.js';
 import { hull } from './ship.js';
@@ -11,6 +11,7 @@ const DARK = '#3b2a3f';
 const FRONT = 2.7;
 const DEEP = 5.8;
 const MIDDLE = FRONT - DEEP / 2;
+const STANDS = [2.6, 2, 0];
 
 const addWalls = house => {
   const shape = shapeFrom(
@@ -120,7 +121,7 @@ const addDecorations = house => {
 };
 
 export const boathouse = model => {
-  const house = within(model, { at: [2.6, 2, 0] });
+  const house = within(model, { at: STANDS });
   addWalls(house);
   addPlanks(house);
   addRoof(house);
@@ -129,6 +130,21 @@ export const boathouse = model => {
   addSail(house);
   addDinghy(house);
   addDecorations(house);
+};
+
+/** The doors and the plank across them, as they are until the captain opens. */
+export const shutDoors = () => {
+  const model = createModel();
+  const house = within(model, { at: STANDS });
+  for (const x of [-1.24, 1.28]) {
+    house.add(box(2.48, 3.72, 0.14), RED, { at: [x, 1.87, FRONT], line: 1.8 });
+    for (const y of [0.42, 3.32])
+      house.add(box(2.12, 0.36, 0.1), '#e0654a', { at: [x, y, FRONT + 0.1], line: 1.4 });
+  }
+  const plank = within(house, { at: [0, 1.9, FRONT + 0.22], turn: [0, 0, 0.1] });
+  plank.add(box(5.9, 0.58, 0.12), '#c98f55', { line: 2 });
+  for (const x of [-2.72, 2.72]) plank.add(ball(0.08, 5, 4), INK, { at: [x, 0, 0.07], line: 0 });
+  return model.build();
 };
 
 export const noticeBoard = model => {

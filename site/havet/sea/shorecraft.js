@@ -33,10 +33,6 @@ export const createShorecraft = voyage => {
     turnTo(0, moor(place) + SETTLE, () => voyage.onLand(place.id));
   };
 
-  const home = () => {
-    turnTo(0, moor(places.get('havn')) + SETTLE, () => voyage.onHome());
-  };
-
   const visitMiller = place => {
     if (missions.active) return;
     moor(place, () => {
@@ -91,6 +87,8 @@ export const createShorecraft = voyage => {
     };
   };
 
+  const goHome = () => voyage.homecoming.start(voyage.onHome);
+
   const promptAt = place => {
     const { id, kind } = place;
     const { task } = goal;
@@ -104,7 +102,7 @@ export const createShorecraft = voyage => {
           }
         : null;
     if (kind === 'havn')
-      return { choices: [{ id: 'hjem', label: moorHere(id), soft: true }], action: home };
+      return { choices: [{ id: 'hjem', label: moorHere(id), soft: true }], action: goHome };
     if (kind === 'land') return goAshore(place);
     if (id !== 'hvede') return null;
     return {

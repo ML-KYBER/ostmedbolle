@@ -6,7 +6,7 @@ export const place = page =>
     const across = selector => new DOMMatrix(quay.querySelector(selector).style.transform).e;
     const world = across('.kaj-verden');
     const hero = across('.kaj-helt');
-    return { x: hero / scale + 70, screen: hero + world + 70 * scale, world };
+    return { x: hero / scale + 70, screen: hero + world + 70 * scale, world, scale };
   });
 
 export const talking = page => page.locator('.dialogue:not(.ud)').count();

@@ -4,6 +4,7 @@ import * as captain from './quay/captain.mjs';
 import * as left from './quay/left-behind.mjs';
 import { legs } from './quay/legs.mjs';
 import { menu, menuByKeys } from './quay/menu.mjs';
+import { asFast, asLarge } from './quay/size.mjs';
 import { voice } from './quay/voice.mjs';
 import * as walk from './quay/walk.mjs';
 
@@ -41,6 +42,9 @@ const visits = [
   ['later visit', {}, captain.later],
   ['news', { hav: FREIGHT }, captain.news],
   ['news 320', { hav: FREIGHT, size: [320, 568] }, captain.news],
+  ['his call', { hav: FREIGHT }, captain.clearOfName],
+  ['his call on a computer', { hav: FREIGHT, size: COMPUTER }, captain.clearOfName],
+  ['his call on a phone held sideways', { hav: FREIGHT, size: [844, 390] }, captain.clearOfName],
   ['back from the sea', {}, captain.home],
   ['drag', {}, walk.drags],
   ['finger', {}, walk.finger],
@@ -64,7 +68,8 @@ const visits = [
   ['mouse let go elsewhere', { size: COMPUTER }, walk.mouseUpElsewhere],
   ['two fingers', {}, walk.twoFingers],
   ['pinch', {}, walk.pinch],
-  ['pace', { size: COMPUTER }, walk.pace],
+  ['his size', { size: COMPUTER }, asLarge],
+  ['his pace', { size: COMPUTER }, asFast],
   ['behind a card', { size: COMPUTER }, walk.behindCards],
   ['behind the talk', { size: COMPUTER }, walk.behindTalk],
   ['reduced motion', { still: true }, walk.calm],

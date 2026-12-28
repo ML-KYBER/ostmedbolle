@@ -37,7 +37,11 @@ const loadSheet = name => {
 
 const boxOf = node => (node.getAttribute('viewBox') || '0 0 100 100').split(/[\s,]+/).map(Number);
 
-export const drawingImage = async (parts, [x, y, width, height], scale = 2) => {
+/** Fills in the colours a stylesheet would give a drawing; without one it keeps its own. */
+const painted = (drawing, paints) =>
+  drawing.replace(/var\((--[a-z-]+)[^)]*\)/g, (own, name) => paints.get(name) || own);
+
+export const drawingImage = async (parts, [x, y, width, height], scale = 2, paints = null) => {
   const inside = await Promise.all(
     parts.map(async ({ sheet, id, at, hide = [] }) => {
       const symbol = (await loadSheet(sheet)).getElementById(id);
@@ -46,7 +50,8 @@ export const drawingImage = async (parts, [x, y, width, height], scale = 2) => {
       for (const query of hide) copy.querySelectorAll(query).forEach(node => node.remove());
       const [bx, by, bw, bh] = boxOf(symbol);
       const [px, py, pw, ph] = at ?? [bx, by, bw, bh];
-      return `<svg x="${px}" y="${py}" width="${pw}" height="${ph}" viewBox="${bx} ${by} ${bw} ${bh}" overflow="visible">${copy.innerHTML}</svg>`;
+      const drawing = paints ? painted(copy.innerHTML, paints) : copy.innerHTML;
+      return `<svg x="${px}" y="${py}" width="${pw}" height="${ph}" viewBox="${bx} ${by} ${bw} ${bh}" overflow="visible">${drawing}</svg>`;
     }),
   );
   return loadImage(
@@ -56,10 +61,10 @@ export const drawingImage = async (parts, [x, y, width, height], scale = 2) => {
   );
 };
 
-export const symbolImage = async (sheet, id, scale = 2) => {
+export const symbolImage = async (sheet, id, scale = 2, paints = null) => {
   const symbol = (await loadSheet(sheet)).getElementById(id);
   if (!symbol) throw new Error(`symbol ${sheet}#${id}`);
-  return drawingImage([{ sheet, id }], boxOf(symbol), scale);
+  return drawingImage([{ sheet, id }], boxOf(symbol), scale, paints);
 };
 
 export const symbolUse = (sheet, id, className) => {

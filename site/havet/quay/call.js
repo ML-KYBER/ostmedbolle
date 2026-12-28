@@ -1,7 +1,7 @@
 import { el } from '../cards/dom.js';
 import { clamp } from '../../assets/js/core/numbers.js';
 import { QUAY } from '../game/lines.js';
-import { CAPTAIN } from './set.js';
+import { CAPTAIN, NAME_ENDS } from './set.js';
 
 const SHOUT = 0.9;
 const FETCH = 3.6;
@@ -33,11 +33,14 @@ export const createCall = (button, view, { onShout, onFetch }) => {
     measure();
   };
 
-  const stayInside = () => {
+  const findRoom = () => {
     const at = view.screenX(CAPTAIN.x + CAPTAIN.width / 2);
+    const wide = view.width * view.scale;
+    bubble.classList.toggle('udenfor', at < 0 || at > wide);
     const room = half + MARGIN;
+    const free = Math.max(at, view.screenX(NAME_ENDS) + room);
     const most = Math.max(0, half - HOLDS_ON);
-    const wanted = clamp(at, room, Math.max(room, view.width * view.scale - room)) - at;
+    const wanted = clamp(free, room, Math.max(room, wide - room)) - at;
     const push = Math.round(clamp(wanted, -most, most));
     if (push === pushed) return;
     pushed = push;
@@ -59,7 +62,7 @@ export const createCall = (button, view, { onShout, onFetch }) => {
       const words = alone ? QUAY.call : news;
       write(age < SHOUT ? '' : words);
       if (bubble.hidden) return;
-      stayInside();
+      findRoom();
       if (!alone) return;
       if (!shouted) {
         shouted = true;

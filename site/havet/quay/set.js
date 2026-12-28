@@ -2,12 +2,7 @@ export const GROUND = 724;
 export const WATERLINE = 774;
 export const HORIZON = 534;
 
-export const FRAME = {
-  wide: { x: 1400, middle: 450, height: 900 },
-  tall: { x: 1675, middle: 484, height: 1060 },
-};
-
-export const BOUNDS = { camera: -480, exit: -560, sign: -210, walkTo: 1540 };
+export const BOUNDS = { camera: -520, exit: -600, sign: -210, walkTo: 1540 };
 
 const item = (layer, sheet, id, [x, y, width, height], extra = {}) => ({
   id,
@@ -21,25 +16,38 @@ const item = (layer, sheet, id, [x, y, width, height], extra = {}) => ({
 });
 
 const kaj = (layer, id, box, extra) => item(layer, 'kaj', id, box, extra);
-const gade = (layer, id, box, extra) => item(layer, 'gade', id, box, extra);
+
+const inSky = (id, [x, high, width, height], extra) => ({
+  ...item('himmel', 'gade', id, [x, 0, width, height], extra),
+  high,
+});
 
 const onPlanks = (layer, id, [x, width, height], extra) =>
   kaj(layer, id, [x, GROUND - height, width, height], extra);
 
+/** A little wider than its place, so no water shows between two pieces. */
+const planks = x => kaj('kaj', 'dok', [x - 1.5, GROUND, 1483, 380.8]);
+
 const lamp = x => kaj('bag', 'lygter-1', [x, 458, 90, 266], { when: 'lygter', glows: true });
 
 export const SET = [
-  gade('himmel', 'sol', [1745, 74, 110, 110], { when: 'day', glows: true, sky: true }),
-  gade('himmel', 'maane', [1750, 79, 100, 100], { when: 'night', glows: true, sky: true }),
-  gade('himmel', 'sky-1', [-380, 110, 190, 86]),
-  gade('himmel', 'sky-2', [190, 190, 150, 68]),
-  gade('himmel', 'sky-1', [700, 100, 200, 90]),
-  gade('himmel', 'sky-2', [1105, 140, 150, 68]),
-  gade('himmel', 'sky-1', [1490, 176, 160, 72]),
-  gade('himmel', 'sky-2', [2150, 90, 170, 76]),
-  kaj('fjern', 'fjernt', [-940, 356, 1600, 180]),
-  kaj('fjern', 'fjernt', [660, 356, 1600, 180]),
-  kaj('fjern', 'fjernt', [2260, 356, 1600, 180]),
+  inSky('sol', [1725, 0.1, 150, 150], { when: 'day', glows: true, sky: true }),
+  inSky('maane', [1732, 0.1, 136, 136], { when: 'night', glows: true, sky: true }),
+  inSky('sky-2', [-1500, 0.14, 225, 102]),
+  inSky('sky-1', [-980, 0.34, 300, 135]),
+  inSky('sky-2', [-560, 0.09, 225, 102]),
+  inSky('sky-1', [-160, 0.27, 300, 135]),
+  inSky('sky-2', [330, 0.09, 225, 102]),
+  inSky('sky-1', [690, 0.37, 300, 135]),
+  inSky('sky-1', [1060, 0.08, 300, 135]),
+  inSky('sky-2', [1470, 0.34, 225, 102]),
+  inSky('sky-1', [2060, 0.2, 300, 135]),
+  inSky('sky-2', [2520, 0.06, 225, 102]),
+  inSky('sky-1', [2860, 0.32, 300, 135]),
+  inSky('sky-2', [3500, 0.14, 225, 102]),
+  kaj('fjern', 'fjernt', [-1615, 302, 2080, 234]),
+  kaj('fjern', 'fjernt', [465, 302, 2080, 234]),
+  kaj('fjern', 'fjernt', [2545, 302, 2080, 234]),
   kaj('skib', 'skib', [80, 406, 640, 384]),
   onPlanks('bag', 'garn', [-275, 260, 181]),
   lamp(-110),
@@ -55,11 +63,13 @@ export const SET = [
   onPlanks('bag', 'baenk-hav', [650, 174, 97], { when: 'baenk' }),
   item('bag', 'folk', 'skorpe', [285, GROUND - 156, 120, 160], { when: 'bagt' }),
   onPlanks('bag', 'kran', [2010, 406, 416]),
-  kaj('kaj', 'dok', [-1520, GROUND, 1480, 380]),
-  kaj('kaj', 'dok', [-40, GROUND, 1480, 380]),
+  planks(-3000),
+  planks(-1520),
+  planks(-40),
   kaj('kaj', 'dok-ende', [1440, GROUND - 60, 140, 440]),
   kaj('kaj', 'dok-ende', [1868, GROUND - 60, 140, 440], { flip: true }),
-  kaj('kaj', 'dok', [2005, GROUND, 1480, 380]),
+  planks(2005),
+  planks(3485),
 ];
 
 export const CAPTAIN = item('kaj', 'folk', 'kaptajn', [1440, GROUND - 156, 120, 160]);
@@ -67,9 +77,13 @@ export const CAPTAIN = item('kaj', 'folk', 'kaptajn', [1440, GROUND - 156, 120, 
 export const STRIPS = [
   { id: 'boelge-2', y: 752, layer: 'skib' },
   { id: 'boelge-1', y: 884, layer: 'foran' },
+  { id: 'boelge-1', y: 1030, layer: 'foran' },
 ];
 
-export const SKY = { x: 1733, y: 62, width: 134, height: 134, sky: true };
+export const SKY = { x: 1717, high: 0.1, width: 166, height: 166, sky: true };
+
+/** Where the name on the boathouse ends, and there is room for what the captain calls. */
+export const NAME_ENDS = 1388;
 
 export const SPLASH = { x: 1532, y: 774, width: 336, height: 48 };
 

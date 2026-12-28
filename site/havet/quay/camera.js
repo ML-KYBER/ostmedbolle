@@ -47,10 +47,13 @@ export const createCamera = view => {
   const glideOn = dt => {
     glide.time = Math.min(glide.length, glide.time + dt);
     const eased = smooth(glide.time / glide.length);
-    view.x = glide.x + (view.frame.x - glide.x) * eased;
+    view.x = glide.x + (glide.to() - glide.x) * eased;
     view.shift = glide.shift * (1 - eased);
     view.draw();
   };
+
+  const glideTo = (to, seconds) =>
+    (glide = { time: 0, length: seconds, x: view.x, shift: view.shift, to });
 
   return {
     jump(x) {
@@ -62,7 +65,11 @@ export const createCamera = view => {
 
     toFrame(seconds) {
       if (!seconds) return this.cut();
-      glide = { time: 0, length: seconds, x: view.x, shift: view.shift };
+      glideTo(() => view.frame.x, seconds);
+    },
+
+    toHero(x, seconds) {
+      glideTo(() => cameraAt(x, view), seconds);
     },
 
     cut() {
@@ -73,10 +80,12 @@ export const createCamera = view => {
     },
 
     update(dt, { x, talking, locked, quiet }) {
-      if (locked) {
-        if (glide) glideOn(dt);
+      if (glide) {
+        glideOn(dt);
+        if (!locked && glide.time === glide.length) glide = null;
         return;
       }
+      if (locked) return;
       const nextX = cameraAt(x, view);
       const shift = talking ? lift() : 0;
       const part = quiet ? 1 : 1 - Math.exp(-dt * EASE);

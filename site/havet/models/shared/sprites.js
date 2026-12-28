@@ -82,7 +82,8 @@ export const ray = (length, near, far) => {
   );
 };
 
-export const card = (image, width, height, { lift = 0 } = {}) => {
+/** A flat picture that stands. `night` is its tint in the dark. */
+export const card = (image, width, height, { lift = 0, night } = {}) => {
   const [canvas, pen] = makeCanvas(image.width, image.height);
   pen.drawImage(image, 0, 0, canvas.width, canvas.height);
   const texture = textureOf(canvas);
@@ -99,7 +100,17 @@ export const card = (image, width, height, { lift = 0 } = {}) => {
       side: THREE.DoubleSide,
     }),
   );
+  mesh.userData.night = night;
   tintCard(mesh);
   cards.add(mesh);
   return mesh;
+};
+
+/** Takes a card away for good. */
+export const discard = mesh => {
+  cards.delete(mesh);
+  mesh.geometry.dispose();
+  mesh.material.map.dispose();
+  mesh.material.dispose();
+  mesh.removeFromParent();
 };

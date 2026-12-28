@@ -1,7 +1,7 @@
 import { INK, THREE, ball, box, createModel, rod, shapeFrom, slab } from '../kit.js';
 import { halo, pairs, shineWhen, smoke, spar, within } from './shapes.js';
 import { barrel, bollard, crate } from './props.js';
-import { boathouse, noticeBoard } from './havn-houses.js';
+import { boathouse, noticeBoard, shutDoors } from './havn-houses.js';
 import { purchases } from './havn-purchases.js';
 import { shipWindows, steamer } from './havn-steamer.js';
 import { skyline, townLights } from './skyline.js';
@@ -75,6 +75,19 @@ const cat = (model, at) => {
   barrelTop.add(ball(0.05, 4, 3), '#ff7f9a', { at: [0, 1.82, 0.47], line: 0 });
 };
 
+/** The crate that swings from the crane. */
+const hangingLoad = () => {
+  const load = createModel();
+  const hanging = within(load, { at: [0, -3.4, 0] });
+  load.add(spar([0, 0, 0], [0, -2.1, 0], 0.03, 0.03, 4), INK, { line: 0 });
+  crate(hanging, { scale: 1.3 }, '#c98f55');
+  for (const side of [-1, 1])
+    load.add(spar([0, -2.1, 0], [side * 0.62, -2.4, 0], 0.03, 0.03, 4), INK, { line: 0 });
+  const swing = load.build();
+  swing.position.set(12.92, 10.2, 0);
+  return swing;
+};
+
 export const buildHavn = () => {
   const model = createModel();
   const group = new THREE.Group();
@@ -101,16 +114,6 @@ export const buildHavn = () => {
       });
   group.add(model.build());
 
-  const load = createModel();
-  const hanging = within(load, { at: [0, -3.4, 0] });
-  load.add(spar([0, 0, 0], [0, -2.1, 0], 0.03, 0.03, 4), INK, { line: 0 });
-  crate(hanging, { scale: 1.3 }, '#c98f55');
-  for (const side of [-1, 1])
-    load.add(spar([0, -2.1, 0], [side * 0.62, -2.4, 0], 0.03, 0.03, 4), INK, { line: 0 });
-  const swing = load.build();
-  swing.position.set(12.92, 10.2, 0);
-  group.add(swing);
-
   const lights = createModel();
   shipWindows(lights, true);
   lights.add(rod(0.5, 0.5, 0.2, 16).rotateX(Math.PI / 2), '#ffe08a', {
@@ -123,7 +126,9 @@ export const buildHavn = () => {
   const shines = [halo(5, [2.6, 8.3, 3.2], 0.65), halo(7, [-8.2, 5.6, -4.4], 0.5)];
   const steam = smoke({ at: [-8.05, 8.9, -6.4], size: 0.6, rise: 4.6, drift: 1.4 });
   const shop = purchases();
-  group.add(awake, ...shines, steam.group, shop.group);
+  const swing = hangingLoad();
+  const doors = shutDoors();
+  group.add(swing, awake, ...shines, steam.group, shop.group, doors);
 
   return {
     group,
@@ -134,11 +139,12 @@ export const buildHavn = () => {
         23.6 / Math.max(0.01, Math.abs(Math.cos(angle))),
         (Math.sin(angle) > 0 ? 4 : 9) / Math.max(0.01, Math.abs(Math.sin(angle))),
       ),
-    dock: { x: 11.6, z: 2 },
+    dock: { x: 11.6, z: 5.6 },
     height: 21,
     update(t, dt, live) {
       const on = Boolean(live?.awake);
       awake.visible = steam.group.visible = on;
+      doors.visible = !live?.open;
       for (let i = 0; i < shines.length; i++) shineWhen(shines[i], on);
       if (on) steam.update(t);
       shop.update(t, live?.built);

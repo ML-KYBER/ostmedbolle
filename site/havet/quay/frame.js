@@ -68,7 +68,7 @@ export const createFrame = quay => {
     camera.update(dt, {
       x: flight.goal ?? hero.x,
       talking: captain.talking,
-      locked: state.casting,
+      locked: state.casting || flight.waiting,
       quiet: quiet(),
     });
     actors.paint(hero);

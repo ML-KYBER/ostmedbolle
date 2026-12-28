@@ -6,6 +6,12 @@ import { angleTo } from './motion.js';
 const { clamp, degToRad: radians, lerp } = THREE.MathUtils;
 
 export const LENS = { flat: 8.5, wide: 46, tall: 60, glass: 15 };
+const ISLAND = {
+  wide: { half: 4.5, ahead: -3, aim: 3.24 },
+  tall: { half: 5.3, ahead: -0.25, aim: 2.9 },
+};
+
+const QUARTER = Math.PI / 2;
 
 const zoom = (from, to, share) => Math.exp(lerp(Math.log(from), Math.log(to), share));
 
@@ -26,6 +32,7 @@ export const createView = camera => {
   };
   let heading = 0;
   let swing = 1;
+  let sideOn = null;
   let boost = 0;
   let height = 0;
   let settled = false;
@@ -39,27 +46,28 @@ export const createView = camera => {
 
   const chase = (boat, share) => {
     const upright = tall();
+    const from = sideOn ?? ISLAND[upright ? 'tall' : 'wide'];
     const wide = upright ? LENS.tall : LENS.wide;
     const back = (upright ? 9.6 : 8.4) + (calm ? 0.8 : 0) + boost * 0.9;
     const up = eyeHeight(upright);
     const lens = zoom(LENS.flat, wide, share);
-    const half = lerp(upright ? 5.3 : 4.5, back * Math.tan(radians(wide / 2)), share);
+    const half = lerp(from.half, back * Math.tan(radians(wide / 2)), share);
     const reach = half / Math.tan(radians(lens / 2));
-    const side = ((1 - share) * Math.PI) / 2;
-    const turn = heading + free.yaw * share;
+    const side = (1 - share) * QUARTER;
+    const turn = from.turn?.(share) ?? heading + free.yaw * share;
     const fx = -Math.sin(turn);
     const fz = -Math.cos(turn);
-    const along = -Math.cos(side) * reach - (1 - share) * (upright ? 0.25 : 3);
+    const along = -Math.cos(side) * reach + (1 - share) * from.ahead;
     const across = Math.sin(side) * reach + 0.5 * share;
     eye.set(
       boat.x + fx * along - fz * across,
       lerp(2.4, up + height, share),
       boat.z + fz * along + fx * across,
     );
-    const ahead = lerp(upright ? -0.25 : -3, upright ? 5.5 : 7, upright ? share ** 3 : share);
+    const ahead = lerp(from.ahead, upright ? 5.5 : 7, upright ? share ** 3 : share);
     aim.set(
       boat.x + fx * ahead,
-      lerp(upright ? 2.9 : 3.24, (upright ? 1 : 1.75) + height, share),
+      lerp(from.aim, (upright ? 1 : 1.75) + height, share),
       boat.z + fz * ahead,
     );
     return lens;
@@ -101,6 +109,19 @@ export const createView = camera => {
     glass,
     setSwing(share) {
       swing = share;
+    },
+    /**
+     * What it shows from the side: the quay's own picture, or that of an island. Given a heading,
+     * it swings the shortest way to that side from where it is, whichever way the boat turns, and
+     * goes round first when it is behind the boat as seen from the sea.
+     */
+    setSideOn(next) {
+      sideOn = next;
+      if (next?.heading === undefined) return;
+      const way = angleTo(next.heading + QUARTER, heading + free.yaw);
+      const early = 1 + 1.4 * Math.max(0, Math.abs(way) / QUARTER - 1);
+      const turn = share => next.heading + way * share ** early + QUARTER * share;
+      sideOn = { ...next, turn };
     },
     setCalm(on) {
       calm = on;

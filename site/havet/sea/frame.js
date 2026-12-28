@@ -66,7 +66,7 @@ const createHelm = voyage => {
 export const createFrame = voyage => {
   const { ocean, at, places, goal, controls, docking, shorecraft, roller, borders } = voyage;
   const { weather, beam, crew, gull, traffic, stall, wildlife, drift, lamp, friend } = voyage;
-  const { missions, radio, sound } = voyage;
+  const { missions, radio, sound, homecoming } = voyage;
   const atHelm = createHelm(voyage);
 
   const moveAll = (dt, time, free) => {
@@ -95,6 +95,7 @@ export const createFrame = voyage => {
     docking.update(dt);
     shorecraft.swing(dt);
     voyage.film?.update(dt);
+    homecoming.update(dt);
     roller.update(dt);
     ocean.update(dt, input, { goal: angleTo(at.heading, way) });
     const { time } = ocean;

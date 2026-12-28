@@ -1,4 +1,5 @@
-import { FRAME, SKY } from './set.js';
+import { frameOf, topOf } from './framing.js';
+import { SKY } from './set.js';
 
 const SKY_EDGE = 14;
 
@@ -9,13 +10,11 @@ export const createView = (root, world) => {
     width: 1440,
     height: 900,
     top: 0,
+    roof: 0,
     tall: false,
-    x: FRAME.wide.x,
+    frame: null,
+    x: 0,
     shift: 0,
-
-    get frame() {
-      return view.tall ? FRAME.tall : FRAME.wide;
-    },
 
     put(node, box) {
       const entry = { node, box };
@@ -30,13 +29,9 @@ export const createView = (root, world) => {
     },
 
     measure() {
-      const width = root.clientWidth || 1;
-      const height = root.clientHeight || 1;
-      view.tall = width < height * 0.8;
-      view.height = view.frame.height;
-      view.scale = height / view.height;
-      view.width = width / view.scale;
-      view.top = view.frame.middle - view.height / 2;
+      view.frame = frameOf({ width: root.clientWidth || 1, height: root.clientHeight || 1 });
+      const { scale, width, height, top, roof, tall } = view.frame;
+      Object.assign(view, { scale, width, height, top, roof, tall });
       root.style.setProperty('--s', `${view.scale}px`);
       things.forEach(place);
       view.draw();
@@ -65,7 +60,7 @@ export const createView = (root, world) => {
   const place = ({ node, box }) => {
     const s = view.scale;
     node.style.left = `${box.x * s}px`;
-    node.style.top = `${box.y * s}px`;
+    node.style.top = `${topOf(box, view) * s}px`;
     if (box.width !== undefined) node.style.width = `${box.width * s}px`;
     if (box.height !== undefined) node.style.height = `${box.height * s}px`;
   };

@@ -23,7 +23,7 @@ import { createWalking } from './walking.js';
 const HOP = 0.8;
 const LANDINGS = {
   by: { at: 1240, facing: 1, from: { x: 1000, up: 430 }, arc: 90 },
-  hav: { at: 1392, facing: 1, from: SEATED, arc: 130 },
+  hav: { at: 1392, facing: 1, from: SEATED, arc: 130, sits: 0.5 },
 };
 const CARD_KEYS = { k: 'kort', m: 'kort', b: 'bog' };
 
@@ -171,14 +171,9 @@ export const createQuay = options => {
     view.draw();
   };
 
-  const resize = () => {
-    view.measure();
-    walking.keepPace(view.scale);
-  };
-
   const measure = () => {
     if (!state.active) return;
-    resize();
+    view.measure();
     call.measure();
     if (state.casting) camera.cut();
     actors.paint(hero);
@@ -192,15 +187,25 @@ export const createQuay = options => {
     ['hat:change', () => actors.setHat(wornHat())],
   ];
 
-  const land = ({ at, facing, from, arc }) => {
+  /** From the sea he sits in the boat until the picture has faded over, and then hops ashore. */
+  const land = ({ at, facing, from, arc, sits = 0 }) => {
     walking.put(at);
     hero.facing = facing;
     refresh();
-    resize();
+    view.measure();
     camera.jump(at);
     if (!quiet()) {
+      if (sits) {
+        actors.aboard(true);
+        camera.cut();
+      }
+      const off = () => {
+        actors.aboard(false);
+        camera.toHero(at, HOP);
+        play('hop');
+      };
       const then = () => play('land');
-      flight.start({ from, to: { x: at, up: 0 }, seconds: HOP, arc, then });
+      flight.start({ from, to: { x: at, up: 0 }, seconds: HOP, arc, wait: sits, off, then });
       Object.assign(hero, from);
     }
     actors.paint(hero);

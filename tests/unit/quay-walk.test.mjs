@@ -1,13 +1,14 @@
 import { createStride } from '../../site/havet/quay/stride.js';
 import { createWalking } from '../../site/havet/quay/walking.js';
 import { cameraAt } from '../../site/havet/quay/camera.js';
-import { BOUNDS, FRAME } from '../../site/havet/quay/set.js';
+import { frameOf } from '../../site/havet/quay/framing.js';
+import { BOUNDS } from '../../site/havet/quay/set.js';
 import { createSuite } from '../support/suite.mjs';
 
 const { check, finish } = createSuite();
 const FRAME_TIME = 1 / 60;
 
-const way = { exit: -560, sign: -210, end: 1540, stops: [-210, 940, 1240, 1392, 1540], speed: 900 };
+const way = { exit: -600, sign: -210, end: 1540, stops: [-210, 940, 1240, 1392, 1540], speed: 900 };
 
 const strideAt = spot => {
   const stride = createStride(way);
@@ -100,12 +101,17 @@ for (const frames of [20, 60]) {
 }
 check('a jump is heard going up and coming down', heard.join() === 'hop,land', heard.join());
 
+// A window, and how wide the figure is in the street there.
 const sizes = [
-  ['phone', { width: 490, tall: true, frame: FRAME.tall }],
-  ['computer', { width: 1440, tall: false, frame: FRAME.wide }],
-  ['low window', { width: 1918, tall: false, frame: FRAME.wide }],
+  ['phone', { width: 390, height: 844 }, 69.9],
+  ['small phone', { width: 320, height: 568 }, 55.4],
+  ['phone held sideways', { width: 844, height: 390 }, 60.5],
+  ['computer', { width: 1440, height: 900 }, 88.3],
+  ['wide screen', { width: 3440, height: 1440 }, 144],
 ];
-for (const [name, view] of sizes) {
+for (const [name, size, figure] of sizes) {
+  const frame = frameOf(size, figure);
+  const view = { width: frame.width, tall: frame.tall, frame };
   const steps = [];
   for (let x = BOUNDS.exit; x < BOUNDS.walkTo; x += 5)
     steps.push((cameraAt(x + 5, view) - cameraAt(x, view)) / 5);

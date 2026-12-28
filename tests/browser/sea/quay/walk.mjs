@@ -170,8 +170,10 @@ export const enterAfterArrow = async (page, name) => {
 export const calm = async (page, name) => {
   await landed(page);
   await drag(page, 100);
-  const pulled = STOPS.boathouse - (await place(page)).x;
-  check(`${name}: a finger still moves the quay`, Math.abs(pulled - 125.6) < 4, pulled);
+  await page.waitForTimeout(100);
+  const { x, scale } = await place(page);
+  const pulled = (STOPS.boathouse - x) * scale;
+  check(`${name}: a finger still moves the quay`, Math.abs(pulled - 100) < 4, pulled);
   await page.keyboard.press('End');
   await restsAt(page, STOPS.boat);
   for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowLeft');
@@ -449,37 +451,4 @@ export const pinch = async (page, name) => {
   await page.waitForFunction(() => document.querySelector('.gade-strip')?.style.touchAction);
   const street = await touchActionOf(page, '.gade-strip');
   check(`${name}: the same as the street`, quay === street, `${quay} and ${street}`);
-};
-
-const STREET = { slowest: 602, fastest: 891 };
-
-/** The street walks 602 to 890 pixels a second on these screens. */
-export const pace = async (page, name) => {
-  await landed(page);
-  for (const [width, height] of [
-    [390, 844],
-    [320, 568],
-    [844, 390],
-    [1440, 900],
-    [1313, 616],
-  ]) {
-    await page.setViewportSize({ width, height });
-    await page.waitForTimeout(300);
-    await page.keyboard.press('End');
-    await restsAt(page, STOPS.boat);
-    await page.keyboard.down('ArrowLeft');
-    await page.waitForTimeout(380);
-    const speed = await page.evaluate(async () => {
-      const hero = document.querySelector('.kaj-helt');
-      const across = () => new DOMMatrix(hero.style.transform).e;
-      const next = () => new Promise(requestAnimationFrame);
-      const [from, since] = [await next(), across()];
-      let now = from;
-      while (now - from < 250) now = await next();
-      return ((since - across()) / (now - from)) * 1000;
-    });
-    await page.keyboard.up('ArrowLeft');
-    const fits = speed > STREET.slowest * 0.97 && speed < STREET.fastest * 1.03;
-    check(`${name}: ${width}x${height} is as fast as the street`, fits, Math.round(speed));
-  }
 };

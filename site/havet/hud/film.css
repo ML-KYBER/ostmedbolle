@@ -185,6 +185,7 @@
   font-size: var(--t);
   font-weight: 600;
   line-height: 1.25;
+  text-wrap: balance;
 }
 .film-ord b {
   color: #b23a0c;

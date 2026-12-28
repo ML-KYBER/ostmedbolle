@@ -41,6 +41,7 @@ export const createTrips = app => {
           onCard: app.openCard,
           onLand: ashore,
           onHome: () => toQuay('hav'),
+          onFilm: () => go('film'),
           onLost: () => {
             app.lost = true;
             if (atSea()) outage.hidden = false;

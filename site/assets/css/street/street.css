@@ -1,16 +1,10 @@
 .gade {
-  --krone: 11rem;
-  --w: min(
-    clamp(230px, max(24vw, 30vh), 400px),
-    max(200px, calc((100svh - var(--jord) - var(--krone)) * 0.4))
-  );
   --bw: min(calc(var(--w) * 3.6), calc((100svh - var(--jord) - var(--krone)) / 0.7917));
   --grund: var(--w);
   --pw: calc(var(--w) * 1.875);
   --wk: calc(var(--w) * 0.75);
   --tw: var(--w);
   --gab: calc(var(--w) * 0.14);
-  --jord: 100px;
   --gaa: 30%;
   --sperre: calc(var(--w) * 0.52);
   --sperre-rum: calc(var(--sperre) + 6.25rem);
@@ -84,7 +78,7 @@
   z-index: 4;
   left: var(--gaa);
   bottom: calc(var(--jord) - var(--w) * 0.027);
-  width: calc(var(--w) * 0.36);
+  width: calc(var(--w) * var(--figur));
   translate: -50% 0;
   pointer-events: none;
 }
@@ -239,30 +233,15 @@ html.velkomst .gade-strip,
 }
 @media (max-width: 47.99rem) {
   .gade {
-    --krone: 8.75rem;
-    --tagrum: 12.75rem;
-    --w: min(
-      72vw,
-      300px,
-      max(
-        168px,
-        min(190px, calc((100svh - var(--jord) - var(--krone)) * 0.4324)),
-        calc((100svh - var(--jord) - var(--tagrum)) * 0.4)
-      )
-    );
     --tw: max(
       min(150px, var(--w)),
       min(var(--w), calc((100svh - var(--jord) - var(--tagrum)) * 0.4))
     );
     --gab: calc(var(--w) * 0.12);
-    --jord: calc(5rem + max(0.75rem, env(safe-area-inset-bottom)));
     --gaa: 62%;
     --sperre-rum: calc(var(--sperre) + 1.5rem);
     --mere: 130px;
     --port: calc(max(50%, var(--sperre-rum) + var(--bw) * 0.3125) + var(--mere));
-  }
-  .bollenaut {
-    width: calc(var(--w) * 0.33);
   }
   .gade > p {
     font-size: 0.82rem;
@@ -288,14 +267,11 @@ html.velkomst .gade-strip,
 }
 @media (min-width: 48rem) and (max-height: 43rem) {
   .gade {
-    --w: clamp(168px, calc((100svh - var(--jord) - 5rem) * 0.4), 200px);
     --wk: 150px;
   }
 }
 @media (max-height: 28rem) {
   .gade {
-    --krone: 7.5rem;
-    --w: max(168px, calc((100svh - var(--jord) - var(--krone)) * 0.4324));
     --wk: 150px;
     --tw: var(--w);
     --bw: max(
