@@ -34,7 +34,7 @@ const createReflections = renderer => {
   return texture;
 };
 
-const createClock = still => {
+const createClock = () => {
   const time = { now: 0, delta: 0, seconds: 0, drift: 0 };
   let startedAt = null;
   let lastAt = null;
@@ -45,7 +45,7 @@ const createClock = still => {
       time.now = now;
       time.delta = lastAt === null ? 0.016 : Math.min(0.05, (now - lastAt) / 1000);
       time.seconds = (now - startedAt) / 1000;
-      time.drift = time.seconds * (still ? 0.4 : 1) + 7;
+      time.drift = time.seconds + 7;
       lastAt = now;
     },
     reset: () => {
@@ -55,7 +55,7 @@ const createClock = still => {
   };
 };
 
-export function create(canvas, still, source, hooks = {}) {
+export function create(canvas, source, hooks = {}) {
   const renderer = createRenderer(canvas);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 300);
@@ -72,17 +72,17 @@ export function create(canvas, still, source, hooks = {}) {
   const { holder } = figure;
   for (const { parts } of [backdrop, sun, figure, stardust, meteor, explosion]) scene.add(...parts);
 
-  const clock = createClock(still);
+  const clock = createClock();
   const { time } = clock;
   const knocks = createKnocks();
-  const motion = createFigureMotion(figure, knocks, camera, still);
-  const cameraPath = createCameraPath(camera, still);
+  const motion = createFigureMotion(figure, knocks, camera);
+  const cameraPath = createCameraPath(camera);
   const story = createStory({ camera, sun, meteor, explosion, knocks, figure, hooks });
   const aim = createAim(canvas, camera);
   const pointer = listenForPointer(canvas, {
     isOverFigure: (x, y) => figure.isBorn && aim(x, y).intersectObject(holder, true).length > 0,
     turn: motion.turn,
-    tap: createShock({ camera, holder, aim, ripples, knocks, still }),
+    tap: createShock({ camera, holder, aim, ripples, knocks }),
   });
   let animationFrame = 0;
 

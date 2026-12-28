@@ -117,7 +117,7 @@ else
     const n = +localStorage.getItem('bmo-rum') || 0;
     localStorage.setItem('bmo-rum', String(n + 1));
     let gpu = false;
-    if (!(n % 4))
+    if (!(n % 4) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       try {
         const g = document
           .createElement('canvas')

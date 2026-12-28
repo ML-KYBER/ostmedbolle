@@ -1,4 +1,3 @@
-import { reducedMotion } from '../front/config.js';
 import { query } from '../front/dom.js';
 import { state } from '../front/state.js';
 
@@ -28,13 +27,7 @@ const HDR_WGSL = `struct U { c: vec2f, res: vec2f, t: f32, a: f32, b: f32, d: f3
 let hdrRenderer = null;
 
 export const initHdr = () => {
-  if (
-    hdrRenderer ||
-    reducedMotion ||
-    !navigator.gpu ||
-    !matchMedia('(dynamic-range: high)').matches
-  )
-    return;
+  if (hdrRenderer || !navigator.gpu || !matchMedia('(dynamic-range: high)').matches) return;
   hdrRenderer = (async () => {
     const adapter = await navigator.gpu.requestAdapter();
     if (!adapter) return null;

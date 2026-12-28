@@ -5,8 +5,7 @@ import { moveLimbs, swimStrength } from './swim.js';
 
 const FACING_US = 3.83;
 
-export const createFigureMotion = ({ holder, limbs }, knocks, camera, still) => {
-  const calm = still ? 0.35 : 1;
+export const createFigureMotion = ({ holder, limbs }, knocks, camera) => {
   const velocity = new THREE.Vector3();
   const previous = new THREE.Vector3();
   const step = new THREE.Vector3();
@@ -15,9 +14,9 @@ export const createFigureMotion = ({ holder, limbs }, knocks, camera, still) => 
 
   const float = (t, span, delta) => {
     holder.position.set(
-      (Math.sin(t * 0.21) * 0.75 + Math.sin(t * 0.13 + 1.2) * 0.25) * span * 0.55 * calm,
-      (Math.sin(t * 0.17 + 0.8) * 0.7 + Math.sin(t * 0.09) * 0.3) * 0.75 * calm,
-      (Math.sin(t * 0.11 + 2.0) * 1.1 - 0.4) * calm,
+      (Math.sin(t * 0.21) * 0.75 + Math.sin(t * 0.13 + 1.2) * 0.25) * span * 0.55,
+      (Math.sin(t * 0.17 + 0.8) * 0.7 + Math.sin(t * 0.09) * 0.3) * 0.75,
+      Math.sin(t * 0.11 + 2.0) * 1.1 - 0.4,
     );
     if (hasPrevious)
       velocity.lerp(
@@ -56,8 +55,7 @@ export const createFigureMotion = ({ holder, limbs }, knocks, camera, still) => 
       }
       rotate(t);
       holder.scale.setScalar(0.78 * Math.min(1, 0.62 + camera.aspect * 0.45));
-      if (limbs.shoulder)
-        moveLimbs(limbs, t, swimStrength(velocity.length(), knocks.shoveSpeed()) * calm);
+      if (limbs.shoulder) moveLimbs(limbs, t, swimStrength(velocity.length(), knocks.shoveSpeed()));
     },
     turn: (dx, dy) => {
       turned.yaw += dx * 0.006;

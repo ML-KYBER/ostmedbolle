@@ -284,19 +284,6 @@
   h1 .ch.hop {
     animation: none;
   }
-  .space,
-  .space canvas,
-  .space-fire,
-  .space-mark,
-  .space-say,
-  .space-say .who,
-  .pre.enter :is(.btn, footer, .rain) {
-    transition: none;
-  }
-  .space-fire::before,
-  .space-say .typed span.on {
-    animation: none;
-  }
 }
 .no-space .space {
   display: none;

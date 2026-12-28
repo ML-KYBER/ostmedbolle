@@ -2,7 +2,7 @@ import * as THREE from '../../../three/three.module.min.js';
 import { TAN_HALF_VIEW, visibleSpan } from './measures.js';
 import { RIPPLE_MS } from './ripples.js';
 
-export const createShock = ({ camera, holder, aim, ripples, knocks, still }) => {
+export const createShock = ({ camera, holder, aim, ripples, knocks }) => {
   const forward = new THREE.Vector3();
   const away = new THREE.Vector3();
   const spot = new THREE.Vector3();
@@ -21,14 +21,14 @@ export const createShock = ({ camera, holder, aim, ripples, knocks, still }) => 
         x: x / innerWidth,
         y: 1 - y / innerHeight,
         radius: radius * (1 - i * 0.3),
-        strength: (still ? 0.5 : 1) * (1 - i * 0.55),
+        strength: 1 - i * 0.55,
       });
   };
 
   const hitFigure = (reach, span, now) => {
     away.copy(holder.position).sub(spot);
     const distance = away.length();
-    const force = (still ? 0.4 : 1) * Math.max(0.3, 1 - distance / (reach * 1.4));
+    const force = Math.max(0.3, 1 - distance / (reach * 1.4));
     if (distance > 0.25) away.divideScalar(distance);
     else away.set(0, 0, 0);
     away.addScaledVector(forward, 0.5).normalize();

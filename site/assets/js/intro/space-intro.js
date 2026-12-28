@@ -1,5 +1,4 @@
 import { footer, hero, query, root, themeMeta } from '../front/dom.js';
-import { reducedMotion } from '../front/config.js';
 import { makeCanvas } from '../core/pictures.js';
 import { state } from '../front/state.js';
 import { sound } from '../core/sound.js';
@@ -38,11 +37,6 @@ const resetSpeech = () => {
 
 const typeSpeech = () => {
   resetSpeech();
-  if (reducedMotion) {
-    for (const letter of speechChars) letter.classList.add('on');
-    speechBox.classList.add('done');
-    return;
-  }
   let i = 0;
   const typeNext = () => {
     if (!state.introPlaying) return;
@@ -88,7 +82,7 @@ const landHome = () => {
   footer.inert = false;
   if (document.activeElement && document.activeElement !== document.body)
     document.activeElement.blur();
-  if (!reducedMotion) squishLogo();
+  squishLogo();
   markLanded();
 };
 
@@ -116,7 +110,6 @@ const startIntro = () => {
       if (!state.introPlaying) return;
       introScene = bollenaut.create(
         spaceCanvas,
-        reducedMotion,
         (window.bmoGlb || Promise.resolve(null)).then(buffer => buffer || 'assets/bollenaut.glb'),
         {
           boom: explodeIntro,
@@ -146,7 +139,7 @@ const startIntro = () => {
       );
       introScene.start();
       space.classList.add('ready');
-      introTimers.push(setTimeout(typeSpeech, reducedMotion ? 0 : 2650));
+      introTimers.push(setTimeout(typeSpeech, 2650));
       startBreathing();
     })
     .catch(bailOut);
@@ -187,14 +180,6 @@ const prepareInkMark = () => {
 
 function explodeIntro(x, y) {
   if (!state.introPlaying) return;
-  if (reducedMotion) {
-    setDeepSpace(false);
-    state.introFullscreen = false;
-    root.classList.remove('pre', 'veil');
-    space.classList.add('fade');
-    introTimers = [setTimeout(landHome, 850)];
-    return;
-  }
   sound.boom(1);
   space.style.setProperty('--bx', `${Math.round(x)}px`);
   space.style.setProperty('--by', `${Math.round(y)}px`);
