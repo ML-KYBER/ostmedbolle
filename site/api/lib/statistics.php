@@ -7,6 +7,8 @@ require_once __DIR__ . '/page-view.php';
 
 const STATISTICS_VERSION = 1;
 const VIEWS_PER_HOUR = 20000;
+const VIEWS_PER_MINUTE = 400;
+const FEATURES_PER_HOUR = 20000;
 const OTHER_HOSTS_PER_HOUR = 20;
 const HOURS_KEPT_SECONDS = 400 * DAY;
 const DAYS_KEPT_MONTHS = 25;
@@ -33,8 +35,8 @@ function count_page_view(array $view): void
     $now = clock();
     $hour = intdiv($now, HOUR) * HOUR;
     transaction($db, function () use ($db, $counters, $hour, $now): void {
-        $views = "SELECT COALESCE(SUM(n), 0) FROM taeller WHERE t = ? AND felt = 'side'";
-        if (query_int($db, $views, [$hour]) < VIEWS_PER_HOUR) {
+        $isView = in_array('side', array_column($counters, 0), true);
+        if ($isView ? has_room_for_view($db, $hour, $now) : has_room_for_features($db, $hour)) {
             add_to_counters($db, $counters, $hour, $now);
         }
         forget_old_statistics($db, $hour, $now);
@@ -84,6 +86,25 @@ function add_to_counters(PDO $db, array $counters, int $hour, int $now): void
             query($db, $minute, [intdiv($now, 60)]);
         }
     }
+}
+
+/** Only the numbers that are kept anyway are looked at, so nothing more is known about a visitor. */
+function has_room_for_view(PDO $db, int $hour, int $now): bool
+{
+    $minute = 'SELECT n FROM minut WHERE m = ?';
+    return counted_in_hour($db, 'side', $hour) < VIEWS_PER_HOUR &&
+        query_int($db, $minute, [intdiv($now, 60)]) < VIEWS_PER_MINUTE;
+}
+
+function has_room_for_features(PDO $db, int $hour): bool
+{
+    return counted_in_hour($db, 'brug', $hour) < FEATURES_PER_HOUR;
+}
+
+function counted_in_hour(PDO $db, string $field, int $hour): int
+{
+    $sql = 'SELECT COALESCE(SUM(n), 0) FROM taeller WHERE t = ? AND felt = ?';
+    return query_int($db, $sql, [$hour, $field]);
 }
 
 function has_room_for_host(PDO $db, string $host, int $hour): bool

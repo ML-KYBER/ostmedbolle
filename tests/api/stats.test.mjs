@@ -277,6 +277,27 @@ const holdsTheCeilings = async () => {
   await beacon({ brug: ['kort'] });
   const events = stat('SELECT COUNT(*) AS n FROM minut')[0].n;
   check('events do not add minute counts', events === 0, events);
+  // The next minute or two as well, in case the clock moves on between the lines.
+  const minute = Math.floor(Date.now() / 60000);
+  const fill = n =>
+    [0, 1, 2].forEach(i => stat('INSERT OR REPLACE INTO minut VALUES (?, ?)', minute + i, n));
+  reset();
+  fill(399);
+  await beacon(view('kort', { ny: false }));
+  fill(400);
+  await beacon(view('kort', { ny: false }));
+  check('at most 400 views a minute', same(counts(), { 'side:kort': 1 }), counts());
+  await beacon({ brug: ['sang'] });
+  check('a full minute leaves room for features', counts()['brug:sang'] === 1, counts());
+  reset();
+  stat("INSERT INTO taeller VALUES (?, 'brug', 'sang', 20000)", hour);
+  await beacon({ brug: ['sang'] });
+  await beacon(view('kort', { ny: false }));
+  check(
+    'at most 20,000 features an hour, and views are counted on',
+    same(counts(), { 'brug:sang': 20000, 'side:kort': 1 }),
+    counts(),
+  );
 };
 
 /** Opens a sealed hour the way Studio does, with the team's private key. */
