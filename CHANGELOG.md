@@ -20,7 +20,7 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 - BMO Studio: a draft that was changed on another device meanwhile is kept as a draft of its own. It used to be overwritten. Deleting a draft is in the logbook.
 - The pitch deck has left the repository. Its address leads to the front page.
 - `NOTICE` says what the MIT licence covers, `.github/SECURITY.md` says where to report a hole, and the documents were held against the code line by line.
-- GitHub's checks also run BMO Studio's tests, the server's rules under Apache and the balance of the games.
+- GitHub's checks also run BMO Studio's tests and the server's rules under Apache.
 - On the quay at Bollehavet the bun walks on the same legs as in the town. They swung from the wrong place and stood still behind a slow finger.
 - The gull lands on the mast while the boat sails, stays there when it rolls, and leans with it. It used to float beside the mast.
 - The quay has no row of links over the water. Menu leads to the other pages, and Cookies og statistik is its last line.

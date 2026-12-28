@@ -27,7 +27,7 @@ LANES=2 node tests/browser/site/firefox.test.mjs    # Firefox and the house film
 
 A game, a vote and a signup all take time on the real site. The suites move the server's clock instead of waiting. What only Apache does with `.htaccess` is in `tests/api/server-rules.test.mjs`, which runs where Apache is installed the way macOS or Debian and Ubuntu have it, and says that it is skipped elsewhere.
 
-On a push to `main` and on every pull request GitHub runs the linters, `npm test` with Apache at hand, `npm run test:balance`, part of Studio's suites and `npm run test:pages` ([checks.yml](../.github/workflows/checks.yml)). The whole set runs before a release.
+On a push to `main` and on every pull request GitHub runs the linters, `npm test` with Apache at hand, part of Studio's suites and `npm run test:pages` ([checks.yml](../.github/workflows/checks.yml)). The whole set runs before a release, on a computer of our own: the balance runs alone take a quarter of an hour of processor time, more than GitHub's machines have for a push.
 
 ## Measurements
 
