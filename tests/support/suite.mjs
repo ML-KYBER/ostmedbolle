@@ -10,8 +10,23 @@ const explain = detail => {
   return `: ${text.slice(0, LONGEST)}`;
 };
 
+let watching = false;
+let ended = false;
+
+// A promise that never settles lets Node leave with 0, and the checks after it are lost.
+const watchTheEnd = () => {
+  if (watching) return;
+  watching = true;
+  process.once('exit', code => {
+    if (ended || code) return;
+    console.log('FAIL the suite ended before finish()');
+    process.exitCode = 1;
+  });
+};
+
 /** Counts the checks of one suite, prints the ones that fail and ends with the exit code. */
 export const createSuite = () => {
+  watchTheEnd();
   let passed = 0;
   let failed = 0;
   let title = '';
@@ -35,6 +50,7 @@ export const createSuite = () => {
   const finish = () => {
     if (!passed && !failed) check('something was checked', false, ONLY);
     console.log(`${passed} passed, ${failed} failed`);
+    ended = true;
     process.exit(failed ? 1 : 0);
   };
 
