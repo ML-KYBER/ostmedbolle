@@ -1,4 +1,4 @@
-# Routes stay in the browser
+# Routes are worked out in the browser
 
 **Decision.** Bolleruten finds the best walk between up to five bakeries on the visitor's own device.
 

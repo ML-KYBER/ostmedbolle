@@ -61,7 +61,7 @@ HTML, CSS and JavaScript as ES modules, sent to the browser the way they are wri
 - **High scores nobody can type in.** The browser sends what was pressed, and the server plays the game again with the same code. See [how it works](docs/decisions/scores-are-played-again.md) and [the games' rules](site/assets/js/games/sim).
 - **A list signed on a phone.** The reviews are published as one list with two signatures over a Merkle tree, and each visitor's browser checks it before it draws a pin. See [how it works](docs/decisions/reviews-are-signed.md) and [the check](site/assets/js/places/publication.js).
 - **Shadows from the real houses.** The city's 3D models become edges on the graphics chip, and only the sun moves. See [how it works](docs/decisions/shadows-on-the-gpu.md) and [the layer](site/kort/js/sun).
-- **Walking routes that never leave the phone.** 88,515 junctions in a file of 0.86 MB, searched in a worker. See [how it works](docs/decisions/routes-in-the-browser.md) and [the search](site/kort/js/route).
+- **Walking routes worked out on the phone.** 88,515 junctions in a file of 0.86 MB, searched in a worker. See [how it works](docs/decisions/routes-in-the-browser.md) and [the search](site/kort/js/route).
 - **A street that is one number.** Keys, wheel, swipe and clicks only say where to go, and a spring takes the walker there. See [how it works](docs/architecture.md#the-town) and [the street](site/assets/js/street).
 
 ## Run it
