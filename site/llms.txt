@@ -507,7 +507,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The disco never flashes more than twice a second.
 - Keyboard: every game, the town, the tower and the bakery's steps work with keys, the seek bar is a slider, Escape closes every menu, and focus returns to the button that opened a panel after keyboard use. A tap or click leaves no stray focus ring, and a button that cannot be seen cannot be reached.
 - Screen readers: the page keeps its heading for screen readers, split letters are hidden behind the whole word, the dialogue boxes are labelled dialogs whose full text is in the page at once (the typing is only how it looks), icon buttons are labelled, toggles use `aria-pressed` and `aria-expanded`, results are announced through live regions, and memory cards name their motif. Every page sets its language.
-- Phones: page text is at least 13.6 px, buttons are about 44 px high, filter chips 32 px, and Studio's fields use 16 px text so iOS doesn't zoom. The audits check text contrast, and Studio's in both themes.
+- Phones: the text of the pages is 13.6 px or more, while labels and small print can be smaller, down to 7 px for the line on the castle at 320 px wide. Buttons are about 44 px high, filter chips 32 px, and Studio's fields use 16 px text so iOS doesn't zoom. The audits check text contrast, and Studio's in both themes.
 - Larger text: sizes follow the reader's own text size, and the pages are tested with text at 200%.
 - Not by colour alone: charts have a table view, the scores on the pins are written as numbers, and closed places say "Lukket".
 
@@ -522,7 +522,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The server: a visitor who said yes to being counted sends at most two small requests per page, after the page has gone quiet.
 - Drawing: menus move with transform, opacity and filter only, and night is colour values, never a filter. Everything that moves rests once it is half a screen out of view, and a house starts its motions only when he has stopped. At night the town holds 60 frames a second at every stop in iPhone WebKit, with a 95th percentile frame of 18 ms on a walk.
 - No jumps: what a script fills in has its height reserved from the start. A test compares a page's first screen with scripts blocked to the finished page.
-- Phones: the dive into the map has no blur, less zoom and 14 clouds that are handed to the compositor up front, so a busy main thread cannot make them stutter. Canvases never use more than two pixels per point, also on screens that have three. Opened seven times in a row in iPhone WebKit, the 3D pages leave no memory behind.
+- Phones: the dive into the map has no blur, less zoom and 14 clouds that are handed to the compositor up front, so a busy main thread cannot make them stutter. Apart from the map and the Bollenaut in the tower, canvases never use more than two pixels per point, also on screens that have three. Opened seven times in a row in iPhone WebKit, the 3D pages leave no memory behind.
 - Sound: the audio engine is created silently at load and resumed on the first tap, which avoids a stall when the first sound plays.
 
 ## Lighthouse

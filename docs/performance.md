@@ -8,7 +8,7 @@
 - **Read, then write.** A frame reads all its measures before it writes. Sizes are kept and read again on a resize, not in every frame.
 - **Move on the compositor.** Menus and cards move with transform, opacity and filter. Night is other colour values, never a filter over the page.
 - **Rest.** What has left the screen stops. A house starts its motions when the walker has stopped.
-- **Phones get their own cut.** The dive into the map has fewer clouds, less zoom and no blur. A canvas never uses more than two pixels per point.
+- **Phones get their own cut.** The dive into the map has fewer clouds, less zoom and no blur. Apart from the map and the Bollenaut in the tower, a canvas never uses more than two pixels per point.
 
 ## Measured
 
