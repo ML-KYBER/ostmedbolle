@@ -4,6 +4,13 @@
 }
 .gade .univers-kort > li.borg {
   margin-right: var(--grund);
+  transition:
+    --havn-vand-3 1.4s cubic-bezier(0.45, 0, 0.55, 1),
+    --havn-skum 1.4s cubic-bezier(0.45, 0, 0.55, 1);
+}
+html.dark:not(.dawn) .gade .borg {
+  --havn-vand-3: #2a3c78;
+  --havn-skum: #41589c;
 }
 .gade .borg-have {
   position: absolute;
@@ -27,8 +34,8 @@ html.dark:not(.dawn) .gade .borg::after {
   left: 23.4%;
   top: 72.4%;
   width: 15.6%;
-  bottom: 0;
-  border-radius: 50% 50% 0 0 / 22% 22% 0 0;
+  bottom: 7.4%;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
   background:
     radial-gradient(ellipse 70% 60% at 50% 100%, rgba(255, 244, 190, 0.9), transparent 75%),
     linear-gradient(
@@ -96,10 +103,13 @@ html.dark:not(.dawn) .gade .borg::after {
   height: 27.63%;
   border-radius: 50% 50% 0 0 / 34% 34% 0 0;
 }
+.gade .port.kortknap {
+  background: linear-gradient(#ffb43f 73%, transparent 73%);
+}
 .gade .port-lys {
   position: absolute;
-  inset: 5% 6% 0;
-  border-radius: inherit;
+  inset: 5% 6% calc(var(--bw) * 0.058);
+  border-radius: 50% 50% 0 0;
   background: radial-gradient(
     ellipse 70% 80% at 50% 92%,
     #ffe7ad,
@@ -167,6 +177,7 @@ html.dark:not(.dawn) .gade .borg::after {
 }
 .gade .sol-port .port-lys {
   inset: 0;
+  border-radius: inherit;
   background: radial-gradient(
     ellipse 90% 62% at 50% 100%,
     #fffbe6,

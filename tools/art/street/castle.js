@@ -16,7 +16,7 @@ import { castleHall, castleKeep, castleRightTower, castleTurret } from './castle
 import { PARCH, PARCH_LIGHT, parapet, pennant, pin } from './castle-kit.js';
 import { sunGate } from './castle-sun.js';
 import { piece } from './host.js';
-import { bridgeAndMoat, drawbridge } from './moat.js';
+import { drawbridge, moat, serpent } from './moat.js';
 import { CHEESE, LEAF, ORANGE, SKY } from './paint.js';
 import { box, seeded, shape } from './shapes.js';
 
@@ -59,8 +59,9 @@ export const castle = () => {
     pennants +
     garland +
     ground +
-    bridgeAndMoat(r) +
-    drawbridge(r) +
+    moat() +
+    drawbridge(300, 70, 72, 574) +
+    serpent() +
     shape(box(508, 747, 664, 760, seeded(953), 24, 1), PARCH_LIGHT, 3.2) +
     banner
   );

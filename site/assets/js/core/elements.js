@@ -45,4 +45,4 @@ export const addStylesheet = href =>
 /** The sheet with the town's drawings, under the number the page itself asks for it by. */
 export const townSheet = () =>
   document.querySelector('use[href*="gade.svg"]')?.getAttribute('href').split('#')[0] ??
-  '/assets/gade.svg?v=12';
+  '/assets/gade.svg?v=13';

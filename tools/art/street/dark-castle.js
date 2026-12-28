@@ -1,6 +1,7 @@
 import { crease, parapet, pennant, poly, shade, spire } from './castle-kit.js';
 import { piece } from './host.js';
-import { CHEESE, CREAM, INK, LILAC, ORANGE, PAPER, WOOD } from './paint.js';
+import { WALL, bend, drawbridge, stoneEdge } from './moat.js';
+import { CHEESE, CREAM, INK, LILAC, ORANGE, PAPER } from './paint.js';
 import {
   DUSK_DEEP,
   DUSK_ROOF,
@@ -19,6 +20,7 @@ import {
   line,
   num,
   oval,
+  rect,
   ring,
   seeded,
   shape,
@@ -122,6 +124,23 @@ const page = (x, y, w, h, turn) =>
   ) +
   '</g>';
 
+const lavaMoat = gateX => {
+  const r = seeded(401);
+  const stones = [DUSK_WALL_LIGHT, DUSK_WALL];
+  return (
+    bend(0, 1, DUSK_WALL_LIGHT, EMBER) +
+    bend(960, -1, DUSK_WALL_LIGHT, EMBER) +
+    soft(rect(38, WALL, 922, 746), EMBER) +
+    soft(`M62,${WALL}H898L888,713H72Z`, GLOW, { opacity: '.6' }) +
+    line(`M62,${WALL}L898,${WALL}`, 3.4) +
+    line('M44,726q14,-6 28,0M176,731q14,-6 28,0M300,722q14,-6 28,0', 2.6, GLOW) +
+    line('M618,729q14,-6 28,0M742,721q14,-6 28,0M872,730q14,-6 28,0', 2.6, GLOW) +
+    stoneEdge(r, 0, gateX - 80, stones) +
+    stoneEdge(r, gateX + 80, 960, stones) +
+    drawbridge(gateX, 50, 60, 640)
+  );
+};
+
 export const darkCastle = () => {
   const r = seeded(223);
   const peaks = [
@@ -212,16 +231,7 @@ export const darkCastle = () => {
       )
       .join('') +
     line(`M${gateX - 50},650L${gateX + 50},650M${gateX - 50},690L${gateX + 50},690`, 3, INK) +
-    soft('M0,738Q240,726 480,736Q720,746 960,734L960,760L0,760Z', EMBER) +
-    line('M0,738Q240,726 480,736Q720,746 960,734', 3.4) +
-    line('M60,748q14,-5 28,0M250,744q14,-5 28,0M660,748q14,-5 28,0M850,744q14,-5 28,0', 2, GLOW) +
-    shape(box(gateX - 46, 712, gateX + 46, 760, r, 18, 0.8), WOOD, 3.2) +
-    line(`M${gateX - 46},728L${gateX + 46},728M${gateX - 46},744L${gateX + 46},744`, 2, INK, {
-      opacity: '.5',
-    }) +
-    line(`M${gateX - 60},640L${gateX - 44},716M${gateX + 60},640L${gateX + 44},716`, 2.4, INK, {
-      'stroke-dasharray': '5 3',
-    }) +
+    lavaMoat(gateX) +
     piece('flag-1', pennant(386, 236, 110, LILAC, r)) +
     piece('flag-2', pennant(574, 236, 110, LILAC, r)) +
     piece(
@@ -231,7 +241,7 @@ export const darkCastle = () => {
     piece('pen', sparkle(480, 6, 10, CREAM, 2.4)) +
     piece(
       'glod',
-      ember(220, 720, 2.4) + ember(300, 700, 1.8) + ember(660, 716, 2.2) + ember(740, 698, 1.6),
+      ember(220, 686, 2.4) + ember(300, 666, 1.8) + ember(660, 682, 2.2) + ember(740, 664, 1.6),
     )
   );
 };

@@ -5,7 +5,7 @@ const sheets = new Map();
 const SVG = 'http://www.w3.org/2000/svg';
 
 const SHEETS = {
-  gade: '/assets/gade.svg?v=12',
+  gade: '/assets/gade.svg?v=13',
   kvarter: '/assets/kvarter.svg?v=3',
   kaj: '/havet/art/kaj.svg',
   folk: '/havet/art/folk.svg',

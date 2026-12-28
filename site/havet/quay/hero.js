@@ -4,7 +4,7 @@ import { makeSvg } from '../../assets/js/core/elements.js';
 export const FIGURE = { width: 140, height: 157.4 };
 
 const part = (id, attributes) =>
-  makeSvg('use', { href: `/assets/gade.svg?v=12#${id}`, ...attributes });
+  makeSvg('use', { href: `/assets/gade.svg?v=13#${id}`, ...attributes });
 
 export const createHero = hat => {
   const leg = (x, side) =>
