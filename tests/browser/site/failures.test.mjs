@@ -140,7 +140,57 @@ const hangingList = async (browser, check, device) => {
   }
 };
 
-const PARTS = { brokenAddress, brokenPart, brokenIntro, hangingList };
+const brokenGame = async (browser, check, device) => {
+  const { context, page, close } = await openVisitor(browser, BASE, { device });
+  const view = '**/assets/js/games/views/slange.js';
+  const line = page.locator('.gm[data-spil="slange"] small');
+  const choose = () => page.click('.gm[data-spil="slange"]');
+  const says = words =>
+    comesTrue(
+      page.waitForFunction(
+        text => document.querySelector('.gm[data-spil="slange"] small').textContent === text,
+        words,
+        { timeout: 5000 },
+      ),
+    );
+  await context.route(view, route => route.abort());
+  await page.goto(`${BASE}/`);
+  await page.waitForSelector('.gade.spil', { timeout: 20_000 });
+  await page.evaluate(() => document.querySelector('.h-kasino').click());
+  await page.waitForSelector('#spil .shut', { timeout: 8000 });
+  await page.waitForTimeout(1500);
+  const about = await line.textContent();
+  await choose();
+  check('the row says so', await says('Kunne ikke hentes. Prøv igen'));
+  check(
+    'and has the focus, so it is read aloud',
+    await page.evaluate(() => document.activeElement.dataset.spil === 'slange'),
+  );
+  await choose();
+  check('a second time as well', await says('Kunne ikke hentes. Genindlæs siden'));
+  await Promise.all([page.waitForEvent('load'), choose()]);
+  await context.unroute(view);
+  await context.route(view, route => route.abort(), { times: 1 });
+  await page.reload();
+  await page.waitForSelector('.gade.spil', { timeout: 20_000 });
+  await page.evaluate(() => document.querySelector('.h-kasino').click());
+  await page.waitForSelector('#spil .shut', { timeout: 8000 });
+  await page.waitForTimeout(1500);
+  await choose();
+  await says('Kunne ikke hentes. Prøv igen');
+  // Safari keeps the answer it got, see arcade.js.
+  if (browser.browserType().name() === 'chromium') {
+    await choose();
+    check(
+      'a new try starts the game',
+      await comesTrue(page.waitForSelector('html.playing .hud:not([hidden])', { timeout: 8000 })),
+    );
+    check('and the row has its own words again', (await line.textContent()) === about);
+  }
+  await close();
+};
+
+const PARTS = { brokenAddress, brokenPart, brokenIntro, hangingList, brokenGame };
 const ENGINES = {
   chromium: [chromium, DESK],
   webkit: [webkit, devices['iPhone 13']],

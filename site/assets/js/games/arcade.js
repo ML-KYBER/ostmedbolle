@@ -83,6 +83,32 @@ function openArcade(id, byKeyboard = false) {
   if (row) giveFocus(row, byKeyboard);
 }
 
+function setupGameChoice(button) {
+  const line = button.querySelector('small');
+  const about = line.textContent;
+  let failures = 0;
+  button.addEventListener('click', async () => {
+    if (button.disabled) return;
+    // Safari never asks again for a module it could not get, so in the end the page starts over.
+    if (failures > 1) return location.reload();
+    button.disabled = true;
+    try {
+      await loadGame(button.dataset.spil);
+      failures = 0;
+      line.textContent = about;
+      closePanel(gamePanel, playButton, true);
+      startGame(button.dataset.spil);
+    } catch (error) {
+      reportError(error);
+      failures += 1;
+      line.textContent =
+        failures > 1 ? 'Kunne ikke hentes. Genindlæs siden' : 'Kunne ikke hentes. Prøv igen';
+    }
+    button.disabled = false;
+    if (failures && gamePanel.open) giveFocus(button, state.keyboardUsed);
+  });
+}
+
 export function setupArcade() {
   refreshBets = setupMenu();
   setupBets();
@@ -96,21 +122,7 @@ export function setupArcade() {
     e.preventDefault();
     closePanel(gamePanel, playButton);
   });
-  gameButtons.forEach(button =>
-    button.addEventListener('click', () => {
-      if (button.disabled) return;
-      button.disabled = true;
-      loadGame(button.dataset.spil)
-        .then(() => {
-          closePanel(gamePanel, playButton, true);
-          startGame(button.dataset.spil);
-        })
-        .catch(() => {})
-        .finally(() => {
-          button.disabled = false;
-        });
-    }),
-  );
+  gameButtons.forEach(setupGameChoice);
   playButton.addEventListener('click', e => {
     state.keyboardUsed = !e.detail;
     if (state.inlinePanel === gamePanel) showPanel(null);

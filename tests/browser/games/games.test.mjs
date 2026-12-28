@@ -250,7 +250,7 @@ const newcomer = async (browser, viewport) => {
     session: { 'by-klar': '1' },
   });
   await visit.page.goto(`${BASE}/`, { referer: `${BASE}/kort/` });
-  await visit.page.waitForSelector('.gade .uk', { timeout: 45000 });
+  await visit.page.waitForSelector('html.by-klar .gade .uk', { timeout: 45000 });
   return visit;
 };
 
