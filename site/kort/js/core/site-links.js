@@ -25,8 +25,15 @@ const PAGES = {
 const compactLayout = matchMedia('(max-width: 40rem), (max-height: 30rem) and (pointer: coarse)');
 let savedCamera = null;
 
-const placeIndexFromHash = () =>
-  PLACE_SLUGS.indexOf(decodeURIComponent(location.hash.slice(1)).toLowerCase());
+const readable = text => {
+  try {
+    return decodeURIComponent(text).toLowerCase();
+  } catch {
+    return '';
+  }
+};
+
+const placeIndexFromHash = () => PLACE_SLUGS.indexOf(readable(location.hash.slice(1)));
 
 const openUnvisitedFromHash = () => {
   if (!/^#[a-z0-9-]+$/.test(location.hash)) return false;
@@ -43,7 +50,7 @@ const openAskFromHash = () => {
 const openVoteFromHash = () => {
   const match = /^#stem(?:\/([^/]+))?$/.exec(location.hash);
   if (!match) return false;
-  if (match[1]) actions.openCandidate(decodeURIComponent(match[1]).toLowerCase(), 'fly');
+  if (match[1]) actions.openCandidate(readable(match[1]), 'fly');
   else if (state.view !== 'stem') actions.openVote();
   return true;
 };
@@ -51,9 +58,7 @@ const openVoteFromHash = () => {
 const openRouteFromHash = () => {
   const match = /^#rute(?:\/([^/]*))?$/.exec(location.hash);
   if (!match) return false;
-  const slugs = match[1]
-    ? decodeURIComponent(match[1]).toLowerCase().split('+').filter(Boolean)
-    : null;
+  const slugs = match[1] ? readable(match[1]).split('+').filter(Boolean) : null;
   actions.openRoute(false, slugs);
   return true;
 };

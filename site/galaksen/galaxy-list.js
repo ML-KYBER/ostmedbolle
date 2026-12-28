@@ -80,7 +80,7 @@ const fill = galaxy => {
   byId('fald-ringe').append(...galaxy.rings.map(ring => ringSection(ring, galaxy.planets)));
 };
 
-const linkedSlug = ({ planets }) => {
+export const linkedSlug = ({ planets }) => {
   try {
     const slug = decodeURIComponent(location.hash.slice(1)).toLowerCase();
     return planets.find(planet => planet.slug === slug)?.slug;

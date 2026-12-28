@@ -1,4 +1,4 @@
-import { hidePlacesUnderMessage, showPlacesUnderMessage } from '../galaxy-list.js';
+import { hidePlacesUnderMessage, linkedSlug, showPlacesUnderMessage } from '../galaxy-list.js';
 import { tourOrder } from '../planets.js';
 import { createCameraControls } from '../scene/camera.js';
 import { createScene } from '../scene/scene.js';
@@ -38,11 +38,6 @@ const planetAt = (screen, x, y) => {
     }
   });
   return best;
-};
-
-const linkedPlanet = planets => {
-  const slug = decodeURIComponent(location.hash.slice(1)).toLowerCase();
-  return planets.findIndex(planet => planet.slug === slug);
 };
 
 const watchContext = ({ galaxy, loop, resize }) => {
@@ -193,7 +188,7 @@ export const start = galaxy => {
   controls.start(overviewDistance(galaxy.outer, size), isPortrait(size));
   sheets.updateShift();
   wrap.dataset.planeter = String(planets.length);
-  const linked = linkedPlanet(planets);
-  if (linked >= 0) sheets.select(linked);
+  const linked = linkedSlug(galaxy);
+  if (linked) sheets.select(planets.findIndex(({ slug }) => slug === linked));
   loop.run();
 };
