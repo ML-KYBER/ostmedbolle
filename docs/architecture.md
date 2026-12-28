@@ -38,16 +38,16 @@ flowchart LR
 
 ## How a page starts
 
-1. A few lines of inline script, allowed by their hash, run before the first paint. They set dark mode and decide whether the visit opens on the space intro, the welcome or the town.
+1. A few lines of inline script, allowed by their hash, run before the first paint. They set dark mode and decide whether the visit opens on the space intro, the welcome or the town. With reduced motion the intro does not play.
 2. The first picture is HTML and CSS, so it stands before any module has arrived.
-3. `site/assets/js/main.js` is a table of contents. It calls one setup function per part.
+3. `site/assets/js/main.js` is a table of contents. It calls one setup function per part. The parts are fetched and started each on its own, so one that fails takes no other with it.
 4. What is heavy or rare comes later through `import()`: the games when one is chosen, three.js when the intro plays, the people of the town when the street is still.
 
 The other pages work the same way on a smaller scale: one HTML file, their stylesheets, one entry module and modules with one job each.
 
 What several pages need lies in two folders of `site/assets/js/`:
 
-- `core/`, one subject a module. `elements` and `pictures` make nodes and canvases, `easing` has the curves a movement follows, `storage` remembers and never throws, `day` knows the date in Copenhagen, `text` writes numbers, prices and dates in Danish, `random` holds the seeded rows that give everybody the same puzzle on the same day, `proof-of-work` solves the small task a form asks for, `day-night` turns the sky on the front page and on the map.
+- `core/`, one subject a module. `elements` and `pictures` make nodes and canvases, `easing` has the curves a movement follows, `storage` remembers and never throws, `day` knows the date in Copenhagen, `text` writes numbers, prices and dates in Danish, `random` holds the seeded rows that give everybody the same puzzle on the same day, `proof-of-work` solves the small task a form asks for, `day-night` turns the sky on the front page and on the map, `keep-tab` holds Tab inside a card that is open over the page.
 - `places/`, the list of bakeries: where it is fetched and checked, the districts, and what is open now.
 
 `front/` belongs to the front page alone and `pages/` to the pages behind the houses. The other folders are features, such as `street/`, `town/`, `doors/`, `games/` and `cheese/`.
@@ -78,7 +78,7 @@ Around the walk lie the features, a folder each in `site/assets/js/`:
 
 | Folder              | What is in it                                                                                                                                   |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `intro/`            | The flight through space that opens a first visit, and every fourth one after it                                                                |
+| `intro/`            | The flight through space that opens a first visit, and every fourth one after it, unless reduced motion is asked for                            |
 | `town/`             | The welcome, the gate, the people who speak and the card with the visitor's cheese                                                              |
 | `street/`           | The walk itself and what stands along it, from the harbour to the abyss                                                                         |
 | `doors/`            | The film into a house with a page. One timeline plays a scene for each, and that page draws the last picture before its first paint and goes on |
@@ -120,7 +120,7 @@ sequenceDiagram
   V->>V: check signature and tree, then draw
 ```
 
-If the file is missing, late or wrong, the page uses the list that is built into the site. A browser too old to check an Ed25519 signature still checks the tree.
+If the file is missing, late, wrong or older than the built-in one, the page uses the list that is built into the site. A browser too old to check an Ed25519 signature still checks the tree.
 
 ## Rules apart from pictures
 

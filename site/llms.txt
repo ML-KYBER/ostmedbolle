@@ -71,7 +71,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The head script: a few lines of inline code, allowed by their hash in the content policy, run before the first paint. They apply dark mode, decide whether the visit opens on the space intro, the welcome or the town, and on an intro load start fetching three.js and the 3D model at once, before any module has been read.
 - The first picture needs nothing more: the welcome and the town are HTML and CSS, so they stand on the screen before the modules arrive.
 - The entry module is a table of contents. It imports one setup function per part (dark mode, menus, songs, games, the map layer, the newsletter, the counting question and so on) and calls them in order. About 100 small modules load at the start, some 30 more bring the town to life right after, and the rest come through `import()` when they are needed.
-- Guards: the welcome, the counting question, the town's game and the decorations of the season each load on their own, so a fault in one leaves the others standing. If the town has not started after 9 seconds, the head script takes the welcome away and shows the town as it is.
+- Guards: the parts of the front page are fetched and started each on its own, so one that fails takes no other with it. If the town has not started after 9 seconds, the head script takes the welcome away and shows the town as it is.
 - When a browser cannot draw 3D: one small module asks whether WebGL works, before any 3D code runs, and the head script asks for the space intro. If not, there is no intro, the map, the galaxy and the tower show the same places as lists, the bakery draws its bun by hand, and Bollehavet stays on the quay.
 - The other pages are built the same way on a smaller scale: one HTML file, one stylesheet, one entry module, and modules with one job each in the same folder. They share the palette, the fonts and the map's list of places, and most of them one page frame and the Menu button.
 
@@ -101,7 +101,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - The server builds the list again from its own data, checks both signatures and writes one file. In the same step it updates which places can be rated and which can be voted for, and finds the nearest station to a new place. The signed file and those two lists change together: if one of them cannot be written or put in place, all stay as they were. A list without a single place is not published.
 - The public endpoint hands that file out unchanged, with an ETag, so a visitor who already has it gets a short "not modified".
 - Every page checks the Ed25519 signature and the whole tree before it shows a place, against a public key that is part of the site's own code. An entry that does not match its hash is left out; a wrong root or signature rejects the file. A browser too old for Ed25519 checks the tree alone.
-- The site also carries a list of its own. If the signed file is rejected, fails to load or takes more than 5 seconds, the pages use that one, so there is always a map.
+- The site also carries a list of its own. If the signed file is rejected, has a lower number than that list, gives no answer within a second or is not read within four more, the pages use that one, so there is always a map.
 
 ### Endpoints and storage
 

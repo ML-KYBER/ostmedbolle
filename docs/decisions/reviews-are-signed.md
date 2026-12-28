@@ -11,7 +11,7 @@
 3. The server builds the list again from its own data, checks both signatures and writes the file.
 4. `site/api/steder.php` hands the file out. `site/assets/js/places/publication.js` checks the Ed25519 signature and the whole tree against a public key that is part of the site's own code. A browser that does not know Ed25519 checks the tree alone.
 
-An entry that does not match its hash is left out. A wrong root or signature rejects the file, and the page falls back to the list that is built into the site, so there is always a map. The same happens when the file takes more than five seconds.
+An entry that does not match its hash is left out. A wrong root or signature rejects the file, and so does a number lower than that of the list built into the site (`site/kort/udgivelse.js`). The page then falls back to the built-in list, so there is always a map. The same happens when there is no answer within a second, or the file is not read within four more.
 
 **What it costs.**
 
