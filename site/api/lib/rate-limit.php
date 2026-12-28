@@ -21,13 +21,18 @@ function network_codes(string $purpose, int $now): array
 /** @param array{string, string} $codes */
 function limit_network(PDO $db, array $codes, int $now, int $perHour, int $perDay): void
 {
-    query($db, 'DELETE FROM rl WHERE t < ?', [$now - DAY]);
+    forget_requests($db, $now - DAY);
     if (
         requests_since($db, $codes, $now - HOUR) >= $perHour ||
         requests_since($db, $codes, $now - DAY) >= $perDay
     ) {
         refuse(429, 'rate');
     }
+}
+
+function forget_requests(PDO $db, int $before): void
+{
+    query($db, 'DELETE FROM rl WHERE t < ?', [$before]);
 }
 
 /** @param array{string, string} $codes */

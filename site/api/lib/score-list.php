@@ -96,14 +96,37 @@ function scores_without(array $scores, callable $drop): array
  */
 function with_score(array $list, array $score): array
 {
-    $list[] = $score;
+    return kept_scores([...$list, $score], $score['d']);
+}
+
+/**
+ * @param list<Score> $list
+ * @return list<Score> the best of all time, and everything from today
+ */
+function kept_scores(array $list, string $today): array
+{
     usort($list, best_first(...));
     $kept = array_filter(
         $list,
-        fn(array $row, int $i): bool => $i < SCORES_KEPT || $row['d'] === $score['d'],
+        fn(array $row, int $i): bool => $i < SCORES_KEPT || $row['d'] === $today,
         ARRAY_FILTER_USE_BOTH,
     );
     return array_slice(array_values($kept), 0, SCORES_KEPT_TODAY);
+}
+
+function expire_scores(int $now): void
+{
+    $today = date('Y-m-d', $now);
+    $expire = function (array $scores) use ($today): array {
+        foreach (score_keys($scores) as $key) {
+            $scores[$key] = kept_scores($scores[$key], $today);
+        }
+        return $scores;
+    };
+    $scores = read_scores();
+    if ($expire($scores) !== $scores) {
+        change_scores($expire);
+    }
 }
 
 /**

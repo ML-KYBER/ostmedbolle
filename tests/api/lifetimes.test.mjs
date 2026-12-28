@@ -1,7 +1,9 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { createClient, needs } from '../support/api/endpoint.mjs';
+import { createClient, needs, serveAt } from '../support/api/endpoint.mjs';
 import { inDatabase, rowsOf } from '../support/database.mjs';
+import { ROOT } from '../support/paths.mjs';
 import { emptyFolder, serve } from '../support/server.mjs';
 import { createSuite } from '../support/suite.mjs';
 
@@ -61,5 +63,144 @@ const cleansTheFileOnce = async () => {
   );
 };
 
+const DAY = 86400;
+const seconds = (...moment) => Date.UTC(...moment) / 1000;
+/** Noon in the middle of a month, and a moment after the vote of that month has closed. */
+const NOON = seconds(2027, 0, 15, 11);
+const CLOSED = seconds(2027, 0, 31, 19, 1);
+
+const STATISTICS =
+  'require "studio/app/config.php"; require "studio/app/stats.php"; stats_db(true);';
+
+const score = (n, s, d) => ({ n, s, d, t: 1 });
+const CONSENT = { id: 'visitor_visitor_visito', valg: 'ja', v: 1 };
+
+/** The site at a moment, with its files made by the endpoints and Studio themselves. */
+const openSiteAt = async (name, moment) => {
+  const data = emptyFolder(name);
+  const env = { ...process.env, BMO_DATA: data };
+  execFileSync('php', ['-r', STATISTICS], { cwd: ROOT, env });
+  const at = (endpoint, time) => serveAt(data, endpoint, time - Date.now() / 1000);
+  for (const endpoint of ['bedom.php', 'stem.php']) await (await at(endpoint, moment)).get();
+  await (await at('samtykke.php', moment)).post(CONSENT);
+  return {
+    data,
+    lists: time => at('steder.php', time),
+    write: (file, sql) => inDatabase(data, file, db => db.exec(sql)),
+    left: (file, sql) => rowsOf(data, file, sql).map(row => String(Object.values(row)[0])),
+    isDueAgain: () => writeFileSync(path.join(data, 'expiry.last'), '0'),
+  };
+};
+
+/** For each promise in the privacy text: what is stored, one row too old and one that is not. */
+const PROMISES = [
+  [
+    'the network of a rating, after a day',
+    'bedom',
+    `INSERT INTO rl VALUES ('old', 'x', ${NOON - DAY - 1}), ('new', 'x', ${NOON - DAY + 60})`,
+    'SELECT ip FROM rl',
+  ],
+  [
+    'the network of a vote, after a day',
+    'stem',
+    `INSERT INTO rl VALUES ('old', ${NOON - DAY - 1}), ('new', ${NOON - DAY + 60})`,
+    'SELECT ip FROM rl',
+  ],
+  [
+    'the votes of a month that is over',
+    'stem',
+    `INSERT INTO stemme VALUES ('2026-12', 'old', 'x', 1, '2026-12-31'),
+       ('2027-01', 'new', 'x', 1, '2027-01-02')`,
+    'SELECT ejer FROM stemme',
+  ],
+  [
+    'the traces of a month whose votes were all taken back',
+    'stem',
+    "INSERT INTO spor VALUES ('2026-11', 'old', 1), ('2027-01', 'new', 1)",
+    'SELECT nogle FROM spor',
+  ],
+  [
+    'an answer about statistics, after 25 months',
+    'samtykke',
+    `INSERT INTO samtykke VALUES ('old', ${seconds(2024, 11, 15, 10)}, 'ja', 1),
+       ('new', ${seconds(2024, 11, 16)}, 'ja', 1)`,
+    "SELECT id FROM samtykke WHERE id IN ('old', 'new')",
+  ],
+  [
+    'the views of a minute, after an hour',
+    'stat',
+    `INSERT INTO minut VALUES (${NOON / 60 - 61}, 1), (${NOON / 60 - 59}, 2)`,
+    `SELECT CASE n WHEN 1 THEN 'old' ELSE 'new' END FROM minut`,
+  ],
+  [
+    'a day of statistics, after 25 months',
+    'stat',
+    "INSERT INTO dag VALUES ('2024-12-14', 'old', 1, 1), ('2024-12-16', 'new', 1, 1)",
+    'SELECT boks FROM dag',
+  ],
+];
+
+const keepsThePromises = async () => {
+  begin('when the time is up');
+  const site = await openSiteAt('lifetimes', NOON);
+  const scores = path.join(site.data, 'scores.json');
+  const shown = () => JSON.parse(readFileSync(scores, 'utf8')).e_ost.map(({ n }) => n);
+  for (const [, file, sql] of PROMISES) site.write(file, sql);
+  const best = many(200, i => score('best', 300 - i, '2027-01-14'));
+  const list = [...best, score('old', 2, '2027-01-14'), score('new', 1, '2027-01-15')];
+  writeFileSync(scores, JSON.stringify({ e_ost: list, rl: {} }));
+
+  site.isDueAgain();
+  const lists = await site.lists(NOON);
+  const { status } = await lists.get();
+  check('the list of places answers as before', status === 204, status);
+  for (const [promise, file, , sql] of PROMISES) {
+    const left = site.left(file, sql);
+    check(`${promise} is gone and nothing else`, left.join() === 'new', left);
+  }
+  check(
+    'a score of yesterday outside the 200 best is gone and nothing else',
+    shown().length === 201 && shown().at(-1) === 'new',
+    shown().slice(-3),
+  );
+  check('and cannot be read in the file', !canBeRead(site.data, 'bedom', 'old'));
+
+  const again = () => {
+    site.write('stem', `INSERT INTO rl VALUES ('late', ${NOON - 2 * DAY})`);
+    return () => site.left('stem', 'SELECT ip FROM rl').includes('late');
+  };
+  const isLeft = again();
+  await lists.get();
+  check('it is not looked at twice in five minutes', isLeft());
+  await (await site.lists(NOON + 301)).get();
+  check('but after them', !isLeft());
+};
+
+const closesTheVote = async () => {
+  begin('when the vote has closed');
+  const site = await openSiteAt('lifetimes-vote', CLOSED - 3600);
+  site.write(
+    'stem',
+    `INSERT INTO stemme VALUES ('2027-01', 'a', 'x', 1, '2027-01-31');
+     INSERT INTO spor VALUES ('2027-01', 'a', 1);
+     INSERT INTO rl VALUES ('a', ${CLOSED - 120})`,
+  );
+  await (await site.lists(CLOSED)).get();
+  const left = ['stemme', 'spor', 'rl'].map(table => site.left('stem', `SELECT * FROM ${table}`));
+  check('every code is gone, with nobody back to vote', left.flat().length === 0, left);
+  check('the count is kept', site.left('stem', 'SELECT sted FROM resultat').join() === 'x');
+};
+
+const startsFromNothing = async () => {
+  begin('a site without data');
+  const { data, ask, failures } = await openSite('lifetimes-empty');
+  await ask('steder.php');
+  check('makes no database for it', !existsSync(path.join(data, 'bedom.sqlite')));
+  check('and has nothing to complain about', failures().length === 0, failures());
+};
+
 await cleansTheFileOnce();
+await keepsThePromises();
+await closesTheVote();
+await startsFromNothing();
 finish();

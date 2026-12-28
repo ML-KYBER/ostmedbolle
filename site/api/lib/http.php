@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/expiry.php';
+
 ini_set('display_errors', '0');
 
 const REQUEST_BYTES = 4096;
@@ -64,6 +66,7 @@ function serve(
         http_response_code(500);
         echo $failure === null ? '' : json_text(['error' => $failure]);
     }
+    delete_expired();
 }
 
 /** @param array<string, mixed> $body */

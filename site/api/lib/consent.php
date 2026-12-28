@@ -45,8 +45,7 @@ function log_consent(string $id, string $choice, int $version): void
     $db = consent_database();
     $now = clock();
     transaction($db, function () use ($db, $id, $choice, $version, $now): void {
-        $oldest = (int) strtotime('-' . CONSENT_KEPT_MONTHS . ' months', $now);
-        query($db, 'DELETE FROM samtykke WHERE tid < ?', [$oldest]);
+        forget_consents($db, $now);
         $today = date('Y-m-d', $now);
         $network = network_code('samtykke', $today);
         query($db, 'DELETE FROM netvaerk WHERE dag <> ?', [$today]);
@@ -57,6 +56,17 @@ function log_consent(string $id, string $choice, int $version): void
         query($db, $sql, [$id, $now, $choice, $version]);
         count_consent($db, $network, $today);
     });
+}
+
+function expire_consents(int $now): void
+{
+    forget_consents(consent_database(), $now);
+}
+
+function forget_consents(PDO $db, int $now): void
+{
+    $oldest = (int) strtotime('-' . CONSENT_KEPT_MONTHS . ' months', $now);
+    query($db, 'DELETE FROM samtykke WHERE tid < ?', [$oldest]);
 }
 
 function has_room_for_consent(PDO $db, string $id, string $network, int $now): bool

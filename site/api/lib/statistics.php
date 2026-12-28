@@ -25,7 +25,7 @@ function count_page_view(array $view): void
     if (!is_file($file) || $counters === []) {
         return;
     }
-    $db = connect($file, ['busy_timeout = 50', 'secure_delete = ON']);
+    $db = open_statistics($file);
     $publicKey = statistics_key($db);
     if ($publicKey === null) {
         return;
@@ -40,6 +40,19 @@ function count_page_view(array $view): void
         forget_old_statistics($db, $hour, $now);
     });
     seal_past_hours($db, $publicKey, $hour);
+}
+
+function open_statistics(string $file): PDO
+{
+    return connect($file, ['busy_timeout = 50', 'secure_delete = ON']);
+}
+
+function expire_statistics(int $now): void
+{
+    $db = open_statistics(data_folder() . '/stat.sqlite');
+    if (database_version($db) === STATISTICS_VERSION) {
+        forget_old_statistics($db, intdiv($now, HOUR) * HOUR, $now);
+    }
 }
 
 function statistics_key(PDO $db): ?string

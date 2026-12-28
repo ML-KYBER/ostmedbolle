@@ -93,6 +93,21 @@ function close_rounds(PDO $db, int $now): void
     }
 }
 
+/** After the closing time every code goes, also when nobody has a vote left to count. */
+function expire_votes(int $now): void
+{
+    $db = votes_database();
+    close_rounds($db, $now);
+    [$round, $end] = vote_round($now);
+    $isOpen = $now < $end;
+    $firstDay = (int) strtotime("$round-01");
+    transaction($db, function () use ($db, $now, $round, $isOpen, $firstDay): void {
+        forget_spent_challenges($db, $now);
+        forget_requests($db, $isOpen ? max($now - DAY, $firstDay) : $now + 1);
+        query($db, 'DELETE FROM spor WHERE runde <> ?', [$isOpen ? $round : '']);
+    });
+}
+
 /** @return list<array{string, int}> */
 function count_votes(PDO $db, string $round): array
 {

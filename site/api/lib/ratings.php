@@ -181,6 +181,16 @@ function coffee_score(array $grades): float|int|null
     return intdiv(10 * $points + 9, 18) / 10;
 }
 
+function expire_ratings(int $now): void
+{
+    $db = ratings_database();
+    transaction($db, function () use ($db, $now): void {
+        forget_spent_challenges($db, $now);
+        forget_requests($db, $now - DAY);
+        query($db, 'DELETE FROM spor WHERE t < ?', [$now - RATING_TRACE_DAYS * DAY]);
+    });
+}
+
 function limit_ratings(PDO $db, string $place, int $now): void
 {
     $codes = network_codes('bedom', $now);
