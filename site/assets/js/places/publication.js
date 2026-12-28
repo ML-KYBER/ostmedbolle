@@ -155,10 +155,11 @@ const checkSignature = async (subtle, key, signature, message) => {
 
 export const verifyPublication = async (
   text,
-  { keys = TEAM_KEYS, stationCount = Infinity, subtle = globalThis.crypto.subtle } = {},
+  { keys = TEAM_KEYS, oldest = 1, stationCount = Infinity, subtle = globalThis.crypto.subtle } = {},
 ) => {
   const file = JSON.parse(text);
   if (!validShape(file)) throw new Error('form');
+  if (file.nr < oldest) throw new Error('gammel');
   const key = isText(keys[file.noegle]) ? fromBase64Url(keys[file.noegle]) : null;
   if (!key) throw new Error('noegle');
   const signature = fromBase64Url(file.sig.ed25519);

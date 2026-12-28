@@ -92,11 +92,14 @@ const chainSlug = 'bake-my-day';
 const chainLeaf = candidateLeaf.replace(`"slug":"${candidateSlug}"`, `"slug":"${chainSlug}"`);
 const badBunLeaf = testLeaf.replace('"bun":3', '"bun":9');
 
+// The number of the list that the copied site is built with, and of the ones it is offered.
+const BUILT_IN = 7;
 const team = signed.createTeam();
+const publish = (blade, options) => team.publish(blade, { nr: BUILT_IN, ...options });
 const rondoIndex = leaves.findIndex(leaf => JSON.parse(leaf).slug === 'rondo');
 const goodBlade = [...leaves, testLeaf, candidateLeaf];
 const keptBlade = goodBlade.filter((_, i) => i !== rondoIndex);
-const good = team.publish(goodBlade);
+const good = publish(goodBlade);
 const tamperedFile = signed.tampered(good, rondoIndex, '"bmo":5.3', '"bmo":6.9');
 const badSignatureFile = signed.badlySigned(good);
 
@@ -148,6 +151,7 @@ const stageSite = () => {
     keyFile,
     source.replace(keyLine, `export const TEAM_KEYS = { 1: '${team.edPublic}' };`),
   );
+  fs.writeFileSync(path.join(site, 'kort/udgivelse.js'), `export const udgivelse = ${BUILT_IN};\n`);
   return keyFile;
 };
 
@@ -318,20 +322,27 @@ const SCENARIOS = [
   { name: 'no publication', file: null, fallback: true, pages: true },
   { name: 'signed publication', file: good, blade: goodBlade, pages: true },
   { name: 'a tampered leaf', file: tamperedFile, blade: keptBlade },
-  { name: 'an invalid place', file: team.publish([...leaves, badBunLeaf]), blade: leaves },
+  { name: 'an invalid place', file: publish([...leaves, badBunLeaf]), blade: leaves },
   { name: 'a bad signature', file: badSignatureFile, fallback: true, reason: 'ed25519' },
   {
     name: 'an unknown key',
-    file: team.publish(goodBlade, { noegle: 2 }),
+    file: publish(goodBlade, { noegle: 2 }),
     fallback: true,
     reason: 'noegle',
   },
   {
     name: 'a wrong root',
-    file: team.publish(goodBlade, { rod: signed.rootOfReversed(goodBlade) }),
+    file: publish(goodBlade, { rod: signed.rootOfReversed(goodBlade) }),
     fallback: true,
     reason: 'rod',
   },
+  {
+    name: 'an older list',
+    file: publish(goodBlade, { nr: BUILT_IN - 1 }),
+    fallback: true,
+    reason: 'gammel',
+  },
+  { name: 'a newer list', file: publish(goodBlade, { nr: BUILT_IN + 1 }), blade: goodBlade },
   { name: 'a broken file', file: 'ikke json', fallback: true, reason: 'JSON' },
   { name: 'no Ed25519, signed', file: good, blade: goodBlade, noEd: true },
   { name: 'no Ed25519, bad signature', file: badSignatureFile, blade: goodBlade, noEd: true },
@@ -532,7 +543,7 @@ const votesWithTheReviewed = now => ({
 
 const aReviewedCandidate = async (browser, label, device) => {
   const say = part(`${label}, a reviewed candidate`);
-  const file = team.publish([...leaves, chainLeaf]);
+  const file = publish([...leaves, chainLeaf]);
   const { visitor, page } = await openScenario(browser, device, { file });
   const answer = votesWithTheReviewed(Math.floor(Date.now() / 1000));
   await page.route('**/api/stem.php', route => route.fulfill({ json: answer }));

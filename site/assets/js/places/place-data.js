@@ -1,4 +1,5 @@
 import { stationer } from '../../../kort/stationer.js';
+import { udgivelse } from '../../../kort/udgivelse.js';
 import { verifyPublication } from './publication.js';
 
 const PUBLICATION_URL = '/api/steder.php';
@@ -23,7 +24,10 @@ const loadPublication = async () => {
     clearTimeout(timer);
   }
   try {
-    return await verifyPublication(text, { stationCount: stationer.length });
+    return await verifyPublication(text, {
+      oldest: udgivelse,
+      stationCount: stationer.length,
+    });
   } catch (error) {
     console.warn(
       `Bollekortet bruger sin indbyggede liste: udgivelsen blev afvist (${error.message}).`,
