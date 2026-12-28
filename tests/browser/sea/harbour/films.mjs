@@ -57,7 +57,7 @@ const samePlace = (name, [quay, sea]) => {
 const watch = (page, where) =>
   page.evaluate(async ending => {
     const voyage = window.havet.voyage();
-    const { at, places } = voyage.ocean;
+    const { at, camera, places, shore } = voyage.ocean;
     const { x, z, heading } = places.get('havn').dock;
     const seen = [];
     for (let i = 0; i < 1500 && document.body.dataset.sted !== ending; i++) {
@@ -68,11 +68,17 @@ const watch = (page, where) =>
         turned: Math.abs(Math.sin((at.heading - heading) / 2)),
         paper: voyage.paper.standing,
         model: places.get('havn').model.group.scale.y,
+        depth: shore.at(camera.position.x, camera.position.z),
       });
       if (i % 4 === 0) await new Promise(resolve => setTimeout(resolve));
     }
     return seen;
   }, where);
+
+const overWater = (name, seen) => {
+  const least = Math.min(...seen.map(({ depth }) => depth));
+  check(`${name}: the camera stays over the water`, least > 1, least);
+};
 
 export const castOff = async (page, name) => {
   await page.evaluate(() => window.havet.load().then(() => 1));
@@ -92,6 +98,7 @@ export const castOff = async (page, name) => {
     turned.length > 30 && turned.every(({ paper, model }) => !paper && model === 1),
     turned.filter(({ paper }) => paper).length,
   );
+  overWater(name, seen);
 };
 
 /** Notes where he is on the screen in every frame, while the sea fades out over the quay. */
@@ -125,6 +132,7 @@ export const comeHome = async (page, name, { put, pick, cast }) => {
       there.length > 30 && off < 0.05 && turned < 0.02,
       `${there.length} frames, ${off} m`,
     );
+    overWater(label, seen);
     check(`${label}: he goes ashore to the captain`, await restsAt(page, STOPS.captain));
     const seat = await page.evaluate(() => window.seat);
     check(

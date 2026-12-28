@@ -1,5 +1,6 @@
 import * as THREE from '../../assets/three/three.module.min.js';
 import { smooth } from '../../assets/js/core/easing.js';
+import { createAside } from './aside.js';
 import { ease } from './easing.js';
 import { angleTo } from './motion.js';
 
@@ -15,7 +16,7 @@ const QUARTER = Math.PI / 2;
 
 const zoom = (from, to, share) => Math.exp(lerp(Math.log(from), Math.log(to), share));
 
-export const createView = camera => {
+export const createView = (camera, shore) => {
   const eye = new THREE.Vector3();
   const aim = new THREE.Vector3();
   const glass = { on: 0, wanted: false, yaw: 0, pitch: 0 };
@@ -30,6 +31,7 @@ export const createView = camera => {
     lens: 40,
     pace: 0.6,
   };
+  const aside = createAside(shore);
   let heading = 0;
   let swing = 1;
   let sideOn = null;
@@ -44,17 +46,19 @@ export const createView = camera => {
     return camera.aspect > 1.9 ? 3.5 : 3.9;
   };
 
+  const reachBack = () => (tall() ? 9.6 : 8.4) + (calm ? 0.8 : 0) + boost * 0.9;
+
   const chase = (boat, share) => {
     const upright = tall();
     const from = sideOn ?? ISLAND[upright ? 'tall' : 'wide'];
     const wide = upright ? LENS.tall : LENS.wide;
-    const back = (upright ? 9.6 : 8.4) + (calm ? 0.8 : 0) + boost * 0.9;
+    const back = reachBack();
     const up = eyeHeight(upright);
     const lens = zoom(LENS.flat, wide, share);
     const half = lerp(from.half, back * Math.tan(radians(wide / 2)), share);
     const reach = half / Math.tan(radians(lens / 2));
     const side = (1 - share) * QUARTER;
-    const turn = from.turn?.(share) ?? heading + free.yaw * share;
+    const turn = from.turn?.(share) ?? heading + (free.yaw + aside.off) * share;
     const fx = -Math.sin(turn);
     const fz = -Math.cos(turn);
     const along = -Math.cos(side) * reach + (1 - share) * from.ahead;
@@ -92,8 +96,9 @@ export const createView = camera => {
   };
 
   return {
+    /** The way it looks, which is where the boat heads unless it has to stand aside. */
     get heading() {
-      return heading;
+      return heading + aside.off;
     },
     get swing() {
       return swing;
@@ -118,7 +123,7 @@ export const createView = camera => {
     setSideOn(next) {
       sideOn = next;
       if (next?.heading === undefined) return;
-      const way = angleTo(next.heading + QUARTER, heading + free.yaw);
+      const way = angleTo(next.heading + QUARTER, heading + free.yaw + aside.off);
       const early = 1 + 1.4 * Math.max(0, Math.abs(way) / QUARTER - 1);
       const turn = share => next.heading + way * share ** early + QUARTER * share;
       sideOn = { ...next, turn };
@@ -148,7 +153,7 @@ export const createView = camera => {
     lookThrough(on, yaw) {
       glass.wanted = on;
       if (!on) return;
-      glass.yaw = yaw ?? heading;
+      glass.yaw = yaw ?? heading + aside.off;
       glass.pitch = -0.02;
     },
     aimGlass(yaw, pitch) {
@@ -161,6 +166,7 @@ export const createView = camera => {
       heading += angleTo(heading, boat.heading) * (settled ? ease(dt, 0.5) : 1);
       boost += ((calm ? 0 : boat.surf) - boost) * ease(dt, 0.5);
       height += (boat.y * (calm ? 0.1 : 0.35) - height) * (settled ? ease(dt, 0.45) : 1);
+      aside.update(settled ? dt : Infinity, boat, heading + free.yaw, reachBack());
       settled = true;
       free.rest -= dt;
       if (free.rest <= 0 && boat.speed > 1) free.wanted *= 1 - ease(dt, 0.9);

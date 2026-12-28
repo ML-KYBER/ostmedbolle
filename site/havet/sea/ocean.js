@@ -92,7 +92,7 @@ export const createOcean = async ({ canvas, onBump, onLost, onBack, onStep }) =>
   const motion = createMotion({ shore, onBump });
   const jetties = jettiesOf(places);
   motion.obstacles.push(...jetties);
-  const view = createView(camera);
+  const view = createView(camera, shore);
   const boat = buildBoat();
   scene.add(water.mesh, boat.group);
   step();
