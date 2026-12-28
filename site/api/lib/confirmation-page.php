@@ -65,7 +65,7 @@ function confirmation_page(string $heading, array $parts): string
         '<head>',
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
-        "<title>$heading: Bolle med Ost</title>",
+        '<title>' . rtrim($heading, '?') . ': Bolle med Ost</title>',
         '<meta name="robots" content="noindex">',
         '<meta name="color-scheme" content="light dark">',
         '<meta name="theme-color" content="#F9F3E8" media="(prefers-color-scheme: light)">',
