@@ -207,7 +207,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## Bollenaut (space intro)
 
 - A WebGL intro on the first visit and every fourth front-page load after that: the site opens in space with a 3D bun astronaut and lands after about 19 seconds: in the welcome on a first visit, otherwise in the town.
-- Before it plays, the head script makes a test WebGL2 context and reads the renderer name. No WebGL2 or a software renderer skips the intro, and the scene fades out if it draws under about 12 frames a second in its first 1.5 s.
+- Before it plays, the head script makes a test WebGL2 context and reads the renderer name. No WebGL2, a software renderer or reduced motion skips the intro, and the scene fades out if it draws under about 12 frames a second in its first 1.5 s.
 - The astronaut is a glTF model recoloured to the brand in code. The Milky Way, a banded gas giant lit from behind and the environment map that turns the visor into a mirror are all generated in code; near dust gives parallax as the camera drifts.
 - Drag the astronaut to turn him (a raycast decides whether the drag started on him). A click sends a refraction shockwave: the frame is copied to a texture and redrawn through a distortion shader only while the wave runs.
 - A Niels Bohr quote types out, then an asteroid hits an orange sun, which explodes with a flash, debris and camera shake, and fire floods the screen.
@@ -503,7 +503,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Accessibility
 
-- Reduced motion is honoured everywhere: the space intro ends in a plain fade, the town skips its welcome walk and reveal, the Bollenaut walks without a jump arc, the roofs stand still, menus open at once, the disco keeps still lights, the crown chase has no driving and no helicopter, the map jumps instead of flying, Bolletårnet and the bakery step and cut instead of gliding (see their sections), and confetti stays off.
+- Reduced motion is honoured everywhere: the space intro is left out altogether, the town skips its welcome walk and reveal, the Bollenaut walks without a jump arc, the roofs stand still, menus open at once, the disco keeps still lights, the crown chase has no driving and no helicopter, the map jumps instead of flying, Bolletårnet and the bakery step and cut instead of gliding (see their sections), and confetti stays off.
 - The disco never flashes more than twice a second.
 - Keyboard: every game, the town, the tower and the bakery's steps work with keys, the seek bar is a slider, Escape closes every menu, and focus returns to the button that opened a panel after keyboard use. A tap or click leaves no stray focus ring, and a button that cannot be seen cannot be reached.
 - Screen readers: the page keeps its heading for screen readers, split letters are hidden behind the whole word, the dialogue boxes are labelled dialogs whose full text is in the page at once (the typing is only how it looks), icon buttons are labelled, toggles use `aria-pressed` and `aria-expanded`, results are announced through live regions, and memory cards name their motif. Every page sets its language.

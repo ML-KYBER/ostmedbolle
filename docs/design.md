@@ -57,8 +57,8 @@ Two typefaces. Caveat Brush is the hand that paints signs, headings and names. D
 - **It says where something lies.** A game or a card rises from below, a page comes in from the side, and going back is the same way in reverse. A house with a page of its own has a film that starts on the house's front and ends on its page. A house that only has a card opens it at once, where it lies.
 - **Depth is speed.** There is no perspective in the street. The skyline moves at 28 percent of the street, the back row at 60, the nearest things at 135.
 - **One thing at a time.** The houses stand still while the visitor walks. Clocks, flags and smoke start when they stop.
-- **It can be hurried.** A second tap plays a film three times as fast, and Escape turns around.
-- **It can be left out.** With `prefers-reduced-motion` there are no films, a walk is a step, and the map jumps.
+- **It can be hurried.** A second tap plays a film three times as fast, and Escape turns around. The flight through space is the one film that cannot be hurried.
+- **It can be left out.** With `prefers-reduced-motion` there are no films, the flight through space is left out altogether, a walk is a step, and the map jumps.
 
 ## On a phone
 
