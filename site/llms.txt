@@ -586,7 +586,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## How it is tested
 
-- The size of it: 139 test files for the browser, 42 for the rules and the endpoints, and 26 for Studio. The full run for this release went through about 35,000 checks for the site; Studio has about 4,700 of its own.
+- The size of it: 139 test files for the browser, 42 for the rules and the endpoints, and 26 for Studio. The full run for this release went through about 36,000 checks for the site; Studio has about 4,750 of its own.
 - Rules without a browser: the games, the walking route, the question box, the guessing game, the taste profile, the price statistics, the exchange, the districts, the horoscope, the baking rules, the tower's order and landings and the crown chase are tested in Node as pure functions. The route planner alone has 1,695 checks on real streets.
 - The same run everywhere: recorded games are played again in Chromium, WebKit, Firefox and Node, and must end on the same score.
 - Checked against something else: the shadows against a separate method that follows rays through the full models, the price index against a second program in another language, and the scores against all 121 of Bolle med Ost's own.
