@@ -1,9 +1,8 @@
 import * as THREE from '../../assets/three/three.module.min.js';
 import { addLights } from '../../taarnet/scene/toon-kit.js';
 import { setInkSize } from '../models/kit.js';
+import { createSharpness, RATIOS } from './sharpness.js';
 
-const RATIOS = [2, 1.7, 1.4, 1.15, 1];
-const SLOW_MS = 21;
 const SAMPLE = 80;
 const LONGEST = 0.05;
 
@@ -19,17 +18,18 @@ export const createStage = ({ canvas, onLost, onBack }) => {
   const lights = addLights(scene);
   let width = 0;
   let height = 0;
-  let step = 0;
+  let sharpest = RATIOS[0];
   let frame = 0;
   let last = 0;
   let tick = null;
   let spent = 0;
   let counted = 0;
+  const sharpness = createSharpness();
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.info.autoReset = true;
 
-  const ratio = () => Math.min(devicePixelRatio || 1, RATIOS[step]);
+  const ratio = () => Math.min(devicePixelRatio || 1, sharpest);
 
   const resize = () => {
     const box = canvas.parentElement.getBoundingClientRect();
@@ -43,6 +43,8 @@ export const createStage = ({ canvas, onLost, onBack }) => {
     setInkSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    // A new size empties the canvas, and a loop that rests behind a card does not fill it.
+    if (tick && !frame) renderer.render(scene, camera);
   };
 
   const watchPace = ms => {
@@ -50,10 +52,10 @@ export const createStage = ({ canvas, onLost, onBack }) => {
     spent += ms;
     counted += 1;
     if (counted < SAMPLE) return;
-    const mean = spent / counted;
+    const next = sharpness(spent / counted);
     spent = counted = 0;
-    if (mean < SLOW_MS || step === RATIOS.length - 1) return;
-    step += 1;
+    if (next === sharpest) return;
+    sharpest = next;
     renderer.setPixelRatio(ratio());
     renderer.setSize(width, height, false);
   };

@@ -267,6 +267,19 @@ const atSea = async browser => {
     await js(`(v.onCard('postkort'), 1)`);
     await card();
     check('postcard: opens with buttons', (await page.locator('dialog[open] button').count()) > 1);
+    const drawn = () => js('v.ocean.stage.renderer.info.render.frame');
+    await page.waitForTimeout(300);
+    const before = await drawn();
+    await page.waitForTimeout(300);
+    const resting = await drawn();
+    await page.setViewportSize({ width: 1000, height: 700 });
+    await page.waitForTimeout(300);
+    const after = await drawn();
+    check(
+      'behind a card the sea rests, and is drawn once more in a new size',
+      before === resting && after > resting,
+      { before, resting, after },
+    );
     await shut();
     await page.click('#knap-hjem');
     await page.waitForSelector('body[data-sted="kaj"]');
