@@ -49,7 +49,7 @@ High scores are [played again on the server](decisions/scores-are-played-again.m
 | Stuffed ballots                            | One vote per browser, proof of work, limits per network, a mean without the top and bottom fifth |
 | Forged reviews                             | A signature checked by every page, in every browser that knows Ed25519                           |
 | Forged mail                                | SPF, DKIM and DMARC set to reject                                                                |
-| A stolen database                          | Hashes instead of codes, sealed fields, no addresses where they are not needed                   |
+| A stolen database                          | Hashes instead of codes, Studio's content fields sealed, no addresses where they are not needed  |
 
 ## The limits
 

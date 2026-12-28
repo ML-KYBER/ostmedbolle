@@ -26,4 +26,4 @@ The two licences behind the map do not mix: OpenStreetMap is under ODbL, the cit
 
 ## What the site keeps
 
-In the browser: settings, records, the buns on a route, the cheese in the town. On the server: ratings and votes per browser as keyed hashes, high scores with a chosen name, newsletter signups, and totals per hour from visitors who said yes. The whole text is on the site under "Privatliv og cookies".
+In the browser: settings, records, the buns on a route, the cheese in the town. On the server: ratings and votes per browser as keyed hashes, high scores with a chosen name, newsletter signups, a record of each yes and withdrawal for statistics, keyed hashes of networks for the limits, and totals per hour from visitors who said yes. The whole text is on the site under "Privatliv og cookies".
