@@ -6,6 +6,7 @@ export const parts = {
   story: byId('story'),
   slides: byId('slides'),
   bars: byId('bars'),
+  spoken: byId('oplaest'),
   music: byId('musik'),
   soundButton: byId('lyd'),
   pauseButton: byId('pause'),

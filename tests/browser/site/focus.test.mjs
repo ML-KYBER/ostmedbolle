@@ -208,16 +208,53 @@ const games = async (browser, options, tag, phone) => {
   await context.close();
 };
 
+const tabInPause = async (browser, options, tag, phone) => {
+  const { context, page } = await fresh(browser, options, tag);
+  await walkToDoor(page, '.h-kasino');
+  await sleep(2400);
+  await press(page, phone, 'button[data-gade="#spil"]');
+  await filmOver(page);
+  await sleep(1600);
+  await press(page, phone, '.gm[data-spil="slange"]');
+  await sleep(2500);
+  await press(page, phone, '.x');
+  await sleep(300);
+  const seen = [];
+  for (const key of ['Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key);
+    seen.push(
+      await page.evaluate(() =>
+        document.activeElement.closest('.pause') ? document.activeElement.textContent : 'outside',
+      ),
+    );
+  }
+  check(
+    `${tag} pause: Tab goes round inside the card`,
+    seen.join() === 'Afslut,Fortsæt,Afslut,Fortsæt,Afslut,Fortsæt',
+    seen.join(),
+  );
+  await context.close();
+};
+
 const chosen = runs => runs.filter(run => wanted(run.name));
 
 const phone = { ...devices['iPhone 13'] };
 const desktop = { viewport: { width: 1440, height: 900 } };
 const chrome = await chromium.launch();
-for (const run of chosen([holger, placesChip, newsletter, pirate, games, walking, sideMenu]))
+for (const run of chosen([
+  holger,
+  placesChip,
+  newsletter,
+  pirate,
+  games,
+  tabInPause,
+  walking,
+  sideMenu,
+]))
   await run(chrome, desktop, 'chromium 1440', false);
 await chrome.close();
 const safari = await webkit.launch();
-for (const run of chosen([holger, placesChip, newsletter, pirate, games, sideMenu])) {
+for (const run of chosen([holger, placesChip, newsletter, pirate, games, tabInPause, sideMenu])) {
   await run(safari, desktop, 'webkit 1440', false);
   await run(safari, phone, 'webkit iphone', true);
 }

@@ -10,15 +10,21 @@ const { check, finish } = createSuite();
 const browser = await chromium.launch();
 const run = await openReport(browser, BASE, SIZES[0][2]);
 const p = run.page;
+const spoken = () => p.locator('[role="status"]#oplaest').innerText();
 check('start slide', (await active(p)) === 0);
+check('nothing is read aloud before the start', (await spoken()) === '');
 await p.keyboard.press('Space');
 await p.waitForTimeout(400);
 check('space starts', (await active(p)) === 1);
+const first = await spoken();
+check('the slide is read aloud', first.startsWith('Det hele startede'), first);
 for (let k = 2; k < 14; k++) {
   await p.keyboard.press('ArrowRight');
   await p.waitForTimeout(120);
 }
 check('forward to 14', (await active(p)) === 13);
+const last = await spoken();
+check('and so is each one after it', /Bolleregnskabet/.test(last) && !/startede/.test(last), last);
 await p.keyboard.press('ArrowLeft');
 await p.waitForTimeout(150);
 check('back one', (await active(p)) === 12);

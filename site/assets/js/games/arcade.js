@@ -16,6 +16,7 @@ import { ambientBuns, respawnAmbientBun } from '../canvas/ambient-buns.js';
 import { closePanel, openPanel, showPanel } from '../front/menus.js';
 import { storage } from '../core/storage.js';
 import { giveFocus } from '../core/quiet-focus.js';
+import { keepTabIn } from '../core/keep-tab.js';
 import { fadeWhenScrolls } from '../core/scroll-fade.js';
 import { setupBets } from '../cheese/bets.js';
 import { setupMenu } from '../cheese/menu.js';
@@ -131,6 +132,8 @@ export function setupArcade() {
 }
 
 export function setupGameButtons() {
+  keepTabIn(pauseMenu);
+  keepTabIn(gameOverEl);
   query('.again').addEventListener('click', () => startGame(state.gameId));
   query('.back').addEventListener('click', e => leaveGame(e.detail === 0));
   query('.x').addEventListener('click', () => setPaused(true));

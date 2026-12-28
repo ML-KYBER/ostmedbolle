@@ -46,6 +46,13 @@ const paint = ({ background, colour }) => {
   parts.themeColour.content = background;
 };
 
+const SPOKEN = 'p, h1, small, b';
+
+const textsOf = node =>
+  [...node.querySelectorAll(SPOKEN)]
+    .filter(part => !part.parentElement.closest(`${SPOKEN}, [aria-hidden="true"]`))
+    .map(part => part.textContent);
+
 // A button on the slide being left must not keep the focus.
 const dropFocus = node => {
   const focused = document.activeElement;
@@ -61,6 +68,8 @@ const reveal = (nodes, index) =>
 export const createStory = (slides, facts, actions) => {
   const state = { index: -1, paused: false, held: false, started: false };
   const nodes = slides.map(slide => buildSlide(slide, facts, actions));
+  // Read before the numbers begin to count.
+  const texts = nodes.map(textsOf);
   const bars = slides.slice(1).map((_, position) =>
     buildBar(position + 1, index => {
       if (state.index === index) step(1);
@@ -76,6 +85,8 @@ export const createStory = (slides, facts, actions) => {
     reveal(nodes, index);
     updateBars(bars, index, slide.duration);
     startCounters(nodes[index], () => state.index === index);
+    if (state.started)
+      parts.spoken.replaceChildren(...texts[index].map(text => make('p', null, text)));
     if (slide.confetti)
       setTimeout(() => {
         if (state.index === index) burstConfetti(parts.story);
