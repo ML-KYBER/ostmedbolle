@@ -1,6 +1,6 @@
 # ostmedbolle.dk
 
-> A fan site for Bolle med Ost, the Instagram account that reviews Danish cheese buns. Built in December 2026 as a side project next to a group project at EK, to see how far a fan site can go. It is not the group's exam delivery and not Bolle med Ost's official site, which is bollemedost.dk. The name, reviews and grades belong to Bolle med Ost. The site is theirs too: after the group's presentation it is handed over to them with every right we hold, to keep, change or close.
+> A fan site for Bolle med Ost, the Instagram account that reviews Danish cheese buns. Built in December 2026 as a side project next to a group project at EK, to see how far a fan site can go. It is not the group's exam delivery and not Bolle med Ost's official site, which is bollemedost.dk. The name, the logo, the reviews and the grades are Bolle med Ost's. After the group's presentation the running site is handed over to them with every right its makers have in it, to keep, change or close, and the code stays free under the MIT licence.
 
 The group's graded work is handed in separately. Every page here is noindex on purpose.
 

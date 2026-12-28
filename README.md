@@ -96,4 +96,4 @@ The endpoints make their own databases in `data/` at the first request. The invi
 
 ## Rights
 
-The code is under the [MIT licence](LICENSE): use it, change it, learn from it. That includes the earlier versions in the history, which still carry an older notice. The licence does not cover the name Bolle med Ost, the logo, the reviews and the grades, which belong to Bolle med Ost, nor the songs and the pitch deck. Libraries, fonts and data by others keep their own licences and are listed in [THIRD-PARTY.md](THIRD-PARTY.md).
+The code is free under the [MIT licence](LICENSE): use it, change it, learn from it. That includes the earlier versions in the history, which still carry an older notice. The licence does not cover the name Bolle med Ost, the logo, the reviews and the grades, which are Bolle med Ost's, nor the songs, all rights reserved. The running site at ostmedbolle.dk will be handed to Bolle med Ost after the presentation, with every right its makers have in it, and the code stays free under MIT. Libraries, fonts and data by others keep their own licences and are listed in [THIRD-PARTY.md](THIRD-PARTY.md).
