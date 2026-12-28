@@ -83,7 +83,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Everything else listens: for each step the engine sends one event with the place and the nearest building. The cheese, the roofs, the townspeople, the park, the hatter, the doors, the decorations, the disco, the map's preparation and the crown chase all listen to it, so something new in town never means a change in the engine.
 - Drawings: one SVG sprite with 207 symbols for the buildings and the figures, and a second with 37 for the back row, the kerb, the things between the houses, the rock and the street's life, all coloured by CSS variables. Day, dusk walls at night, lit windows, snow on the roofs and Christmas lights are the same drawings with other values in the variables, never a second set.
 - One drawing loop: the floating buns, the games and the disco share one loop on canvas, which rests while the intro or the map covers the page.
-- Rules apart from pictures: each game and the crown chase has one module that holds the rules and knows nothing about the screen, and others that draw it. The rules advance in fixed steps, so the same input gives the same result at 60 and 120 frames a second, they can be tested without a browser, and the server can run the same file.
+- Rules apart from pictures: each game and the crown chase has one module that holds the rules and knows nothing about the screen, and others that draw it. The rules advance in fixed steps, so the same input gives the same result at 60 and 120 frames a second, they can be tested without a browser, and for the games the server can run the same file.
 
 ### The map
 

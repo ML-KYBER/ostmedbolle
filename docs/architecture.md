@@ -124,7 +124,7 @@ If the file is missing, late or wrong, the page uses the list that is built into
 
 ## Rules apart from pictures
 
-Every game, the chase after the crown, the ride down the tower, the baking and the sailing have modules that hold the rules and know nothing about the screen. They are told what was pressed and how much time has passed, and answer with where everything is now. That is why they can be tested in Node, why they run the same at 60 and 120 frames a second, and why the server can [play a run again](decisions/scores-are-played-again.md).
+Every game, the chase after the crown, the ride down the tower, the baking and the sailing have modules that hold the rules and know nothing about the screen. They are told what was pressed and how much time has passed, and answer with where everything is now. That is why they can be tested in Node. The games and the chase also count in fixed steps, so they run the same at 60 and 120 frames a second, and the server can [play a game again](decisions/scores-are-played-again.md).
 
 ## 3D
 
