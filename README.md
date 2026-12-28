@@ -66,7 +66,7 @@ HTML, CSS and JavaScript as ES modules, sent to the browser the way they are wri
 
 ## Run it
 
-You need PHP 8.5 or newer with SQLite and sodium, and Node 24.
+You need PHP 8.5 or newer with SQLite, sodium and mbstring, and Node 24.
 
 ```sh
 npm install
