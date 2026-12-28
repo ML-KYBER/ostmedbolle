@@ -1,5 +1,6 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { AXE } from '../../support/axe.mjs';
 import { chromium, webkit } from '../../support/browsers.mjs';
 import { rowsOf } from '../../support/database.mjs';
 import { RESULTS } from '../../support/paths.mjs';
@@ -13,14 +14,24 @@ const { check, finish } = createSuite();
 const data = emptyFolder('newsletter');
 const { address } = await serve({ env: { BMO_DATA: data } });
 
-const signedUp = () =>
+const rowsIn = (table, columns) =>
   existsSync(path.join(data, 'nyhed.sqlite'))
-    ? rowsOf(data, 'nyhed', 'SELECT noegle, kode, navn FROM tilmeldt ORDER BY tid')
+    ? rowsOf(data, 'nyhed', `SELECT ${columns} FROM ${table}`)
     : [];
+const signedUp = () => rowsIn('tilmeldt', 'noegle, kode, navn');
+const waiting = () => rowsIn('venter', 'email, navn');
 
 const mails = () => {
   const folder = path.join(data, 'post');
-  return existsSync(folder) ? readdirSync(folder).filter(name => name.endsWith('.eml')) : [];
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder).map(name => readFileSync(path.join(folder, name), 'utf8'));
+};
+
+/** The address in the mail, on the server of this suite. */
+const linkInMail = () => {
+  const text = mails()[0].split('\r\n\r\n')[2];
+  const [link] = /https:\S+bekraeft=\S+/.exec(Buffer.from(text, 'base64').toString());
+  return link.replace('https://ostmedbolle.dk', address);
 };
 
 // The third visit, half a minute into it, is when the card may come by itself.
@@ -124,7 +135,7 @@ const theForm = async page => {
     'desktop: without the tick it asks for it',
     'Sæt flueben, hvis du vil have nyhedsbrevet.',
   );
-  check('desktop: nothing is stored yet', signedUp().length === 0);
+  check('desktop: nothing is stored yet', waiting().length === 0);
   await page.locator('.nyhed-ja').click({ position: { x: 12, y: 12 } });
   check('desktop: the label ticks the box', await page.locator('#nyhed-ja').isChecked());
   await shot(page, 'desktop-3-udfyldt');
@@ -169,19 +180,20 @@ const waitHeading = (page, text, timeout) =>
 
 const signingUp = async page => {
   await page.locator('.nyhed-send').click();
-  await waitHeading(page, 'Du står på listen', 40_000);
+  await waitHeading(page, 'Tjek din indbakke', 40_000);
   const answer = await page.locator('.nyhed-svar').innerText();
   check(
-    'signup: the answer names the address and says it is not connected yet',
-    answer.includes('bmo-test-a@example.dk') && answer.includes('ikke koblet til endnu'),
+    'signup: the answer names the address and what is left to do',
+    answer.includes('bmo-test-a@example.dk') && answer.includes('tryk på knappen'),
     answer,
   );
-  const rows = signedUp();
+  const rows = waiting();
   check(
-    'signup: the server has the trimmed name and the address and wrote one mail',
+    'signup: the trimmed name and the address wait, off the list, and one mail is written',
     rows.length === 1 &&
-      rows[0].noegle === 'bmo-test-a@example.dk' &&
+      rows[0].email === 'bmo-test-a@example.dk' &&
       rows[0].navn === 'Anne-Sofie' &&
+      signedUp().length === 0 &&
       mails().length === 1,
     rows,
   );
@@ -210,6 +222,86 @@ const fromSignupOn = async browser => {
   await signingUp(page);
   check('desktop: no console errors', !troubles.length, troubles);
   await visitor.close();
+};
+
+const PHONE = { width: 320, height: 568 };
+
+/** The page behind the link under the policy that ships, which the test server gives to pages only. */
+const linkPage = async (browser, options) => {
+  const policy = (await fetch(`${address}/404.html`)).headers.get('content-security-policy');
+  const context = await browser.newContext({ locale: 'da-DK', viewport: PHONE, ...options });
+  const page = await context.newPage();
+  const refused = [];
+  page.on('console', message => {
+    if (/Content.Security.Policy/i.test(message.text())) refused.push(message.text());
+  });
+  await page.route('**/api/nyhedsbrev.php?*', async route => {
+    const response = await route.fetch();
+    const headers = { ...response.headers(), 'content-security-policy': policy };
+    await route.fulfill({ response, headers });
+  });
+  return { page, refused, close: () => context.close() };
+};
+
+const looksRight = (engine, state) => async browser => {
+  for (const colorScheme of ['light', 'dark']) {
+    const name = `${engine} ${state} ${colorScheme}`;
+    const { page, refused, close } = await linkPage(browser, { colorScheme });
+    await page.goto(linkInMail(), { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    const { sideways, background, font } = await page.evaluate(() => ({
+      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      background: getComputedStyle(document.documentElement).backgroundColor,
+      font: document.fonts.check("1rem 'Caveat Brush'"),
+    }));
+    check(`${name}: no sideways scroll at 320`, sideways <= 0, sideways);
+    const wanted = colorScheme === 'dark' ? 'rgb(20, 27, 47)' : 'rgb(249, 243, 232)';
+    check(`${name}: the colours of the site`, background === wanted && font, background);
+    await page.evaluate(AXE);
+    const faults = await page.evaluate(() =>
+      window.axe
+        .run()
+        .then(({ violations }) => violations.map(({ id, nodes }) => [id, nodes[0].html])),
+    );
+    check(`${name}: no faults for a screen reader`, faults.length === 0, faults);
+    check(`${name}: nothing is refused by the policy`, refused.length === 0, refused);
+    // Last: Playwright takes a picture in WebKit with a stylesheet that the policy refuses.
+    await shot(page, `link-${name.replaceAll(' ', '-')}`);
+    await close();
+  }
+};
+
+const confirming = async browser => {
+  const { page, refused, close } = await linkPage(browser, { javaScriptEnabled: false });
+  await page.goto(linkInMail());
+  check('confirm: opening the link does not sign up', signedUp().length === 0);
+  const button = page.getByRole('button', { name: 'Ja, skriv mig op' });
+  const box = await button.boundingBox();
+  check('confirm: the button is a touch target', box.height >= 44, box);
+  await button.click();
+  await page.getByRole('heading', { name: 'Du står på listen' }).waitFor({ timeout: 5000 });
+  const [row] = signedUp();
+  check(
+    'confirm: the button does, without a script',
+    row?.noegle === 'bmo-test-a@example.dk' && row.navn === 'Anne-Sofie' && !waiting().length,
+    row,
+  );
+  const leaving = await page.getByRole('link', { name: 'afmelde dig her' }).getAttribute('href');
+  check('confirm: the page has the way off again', leaving === `/#afmeld=${row.kode}`, leaving);
+  check('confirm: the policy lets the form through', refused.length === 0, refused);
+  await shot(page, 'link-done');
+  await close();
+};
+
+const anOldLink = async browser => {
+  const { page, close } = await linkPage(browser, {});
+  await page.goto(linkInMail());
+  check(
+    'an old link says that it no longer works',
+    await page.getByRole('heading', { name: 'Linket virker ikke længere' }).isVisible(),
+  );
+  await shot(page, 'link-old');
+  await close();
 };
 
 const dismissing = async page => {
@@ -357,8 +449,9 @@ const onAPhone = async browser => {
 };
 
 for (const [engine, visits] of [
-  [chromium, [fromSignupOn, inTheDark, unsubscribing]],
-  [webkit, [onAPhone]],
+  [chromium, [fromSignupOn, inTheDark, looksRight('chromium', 'question')]],
+  [webkit, [looksRight('webkit', 'question'), confirming, looksRight('webkit', 'used'), onAPhone]],
+  [chromium, [looksRight('chromium', 'used'), unsubscribing, anOldLink]],
 ]) {
   const browser = await engine.launch();
   try {

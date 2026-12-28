@@ -55,6 +55,12 @@ for (const [endpoint, , ask, status, answer] of ENDPOINTS) {
   );
 }
 
+begin('the link in a mail');
+const link = await fetch(`${address}/api/nyhedsbrev.php?bekraeft=${CODE}`);
+const page = await link.text();
+check('answers with a page', link.status === 500 && page.includes('<h1>Det gik ikke</h1>'), page);
+check('and one line in the log', (await written()).length === 1);
+
 begin('a refusal');
 const refused = await createClient(address, 'bedom.php').post({ action: 'something' });
 check('is not a failure', refused.status === 400 && !(await written()).length, refused);

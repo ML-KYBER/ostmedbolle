@@ -8,9 +8,9 @@ require_once __DIR__ . '/storage.php';
 const CONNECT_SECONDS = 10;
 const ANSWER_SECONDS = 15;
 
-function send_confirmation(string $to, string $code): bool
+function send_confirmation(string $to, #[SensitiveParameter] string $token): bool
 {
-    $message = confirmation_message($to, $code);
+    $message = confirmation_message($to, $token);
     $local = PHP_SAPI === 'cli-server';
     $test = $local ? (string) getenv('BMO_SMTP_TEST') : '';
     if ($local && $test === '') {
@@ -61,7 +61,7 @@ function put_in_folder(string $message): bool
     return file_put_contents($file, $message) !== false;
 }
 
-function confirmation_message(string $to, string $code): string
+function confirmation_message(string $to, string $token): string
 {
     $boundary = 'bmo-' . bin2hex(random_bytes(12));
     return implode("\r\n", [
@@ -72,8 +72,8 @@ function confirmation_message(string $to, string $code): string
         'MIME-Version: 1.0',
         "Content-Type: multipart/alternative; boundary=\"$boundary\"",
         '',
-        mail_part($boundary, 'text/plain', confirmation_text($code)) .
-        mail_part($boundary, 'text/html', confirmation_html($code)) .
+        mail_part($boundary, 'text/plain', confirmation_text($token)) .
+        mail_part($boundary, 'text/html', confirmation_html($token)) .
         "--$boundary--",
         '',
     ]);

@@ -25,7 +25,7 @@ const NAME = /^\p{L}[\p{L}\p{M}'’ .-]{0,49}$/u;
 
 const TITLES = {
   form: 'Få bollen i indbakken',
-  tak: 'Du står på listen',
+  tak: 'Tjek din indbakke',
   af: 'Afmeld nyhedsbrevet',
   vaek: 'Du er afmeldt',
 };
@@ -33,6 +33,7 @@ const TITLES = {
 const ERRORS = {
   input: 'Tjek dit fornavn og din mailadresse en gang til.',
   rate: 'Det var mange forsøg. Prøv igen om lidt.',
+  post: 'Vi kan ikke sende flere mails i dag. Prøv igen i morgen.',
 };
 
 const card = query('#nyhed');
@@ -173,14 +174,14 @@ const findMistake = (name, email) => {
   return null;
 };
 
-const confirmAddress = email => {
+const askToConfirm = email => {
   const address = document.createElement('span');
   address.className = 'nyhed-adresse';
-  address.textContent = `${email}.`;
+  address.textContent = email;
   answerText.replaceChildren(
-    'Vi har sendt en bekræftelse til ',
+    'Står ',
     address,
-    ' Nyhedsbrevet er ikke koblet til endnu, så der kommer først mere, når det er klar.',
+    ' ikke på listen endnu, får du en mail med et link. Åbn det inden 48 timer, og tryk på knappen, så er du med. Vi sender højst én mail i døgnet. Kommer den ikke, så kig i spam, eller prøv igen i morgen.',
   );
 };
 
@@ -198,16 +199,9 @@ const signUp = async () => {
   sendButton.disabled = true;
   sendButton.textContent = 'Et øjeblik';
   try {
-    const result = await submitWithProof(
-      { action: 'tilmeld', navn: name, email, ja: true },
-      API,
-      isDone,
-    );
+    await submitWithProof({ action: 'tilmeld', navn: name, email, ja: true }, API, isDone);
     storage.set(JOINED, '1');
-    if (result.post === false)
-      answerText.textContent =
-        'Vi kunne ikke sende bekræftelsen lige nu, men du er skrevet op. Du behøver ikke gøre mere.';
-    else confirmAddress(email);
+    askToConfirm(email);
     form.reset();
     show('tak');
     heading.focus({ preventScroll: true });

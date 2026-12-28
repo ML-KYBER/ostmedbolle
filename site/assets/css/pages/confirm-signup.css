@@ -1,0 +1,109 @@
+/* The server writes this page, so the release does not join core/fonts.css and core/day.css into it. */
+@font-face {
+  font-family: 'Caveat Brush';
+  src: url(../../caveat-brush-400.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans';
+  src: url(../../dm-sans.woff2) format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root {
+  --orange: #ff632c;
+  --orange-dark: #e0501d;
+  --cream: #f9f3e8;
+  --paper: #fff9ee;
+  --ink: #2b1d14;
+  --ink-soft: #6b5a4c;
+  --on: #2b1d14;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --orange: #8c8cff;
+    --orange-dark: #b8aeff;
+    --cream: #141b2f;
+    --paper: #1e2843;
+    --ink: #edeffa;
+    --ink-soft: #a3abcf;
+    --on: #141b2f;
+  }
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: var(--cream);
+  color: var(--ink);
+  font:
+    400 1.0625rem/1.55 'DM Sans',
+    system-ui,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+main {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem 1.5rem calc(2rem + env(safe-area-inset-bottom));
+  text-align: center;
+}
+img {
+  width: 8rem;
+  height: auto;
+}
+h1 {
+  font:
+    400 clamp(2.4rem, 10vw, 4rem)/0.95 'Caveat Brush',
+    cursive;
+  color: var(--orange-dark);
+  text-wrap: balance;
+}
+p {
+  max-width: 26rem;
+  text-wrap: balance;
+  color: var(--ink-soft);
+}
+.lille {
+  font-size: 0.92rem;
+}
+a {
+  color: var(--ink);
+}
+.btn {
+  display: inline-block;
+  margin: 0.5rem 0;
+  padding: 0.85rem 1.4rem;
+  background: var(--orange);
+  color: var(--on);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+}
+.btn.alt {
+  background: var(--paper);
+  color: var(--ink);
+}
+.btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+:is(a, .btn):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
