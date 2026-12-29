@@ -2,6 +2,10 @@
 
 What a visitor or a reader of the code would notice, newest first. The commits hold the rest.
 
+## 29 December 2026
+
+- The privacy text and the README say in four short sentences what the site is and who made it.
+
 ## 28 December 2026
 
 - The newsletter asks for a second yes. After a sign-up a mail comes with a link, and only the button behind it puts you on the list. A sign-up nobody confirms is deleted after 48 hours.
