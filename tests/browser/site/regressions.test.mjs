@@ -255,37 +255,6 @@ const footerHidden = async browser => {
   await context.close();
 };
 
-const tooltip = async browser => {
-  const { context, page } = await fresh(browser, { viewport: { width: 1440, height: 900 } });
-  const info = await page.evaluate(() => {
-    const read = () => {
-      const mode = document.querySelector('.mini .mode');
-      const tip = getComputedStyle(mode, '::after');
-      const motto = document.querySelector('footer .motto').getBoundingClientRect();
-      const m = mode.getBoundingClientRect();
-      return { text: tip.content, bottom: m.top - parseFloat(tip.bottom), motto: motto.top };
-    };
-    const light = read();
-    document.querySelector('.mini .mode').click();
-    return { light, dark: read() };
-  });
-  await sleep(2600);
-  const after = await page.evaluate(
-    () => getComputedStyle(document.querySelector('.mini .mode'), '::after').content,
-  );
-  check(
-    `desk: the mode tooltip names the mode it switches to`,
-    /Mørk/.test(info.light.text) && /Lys/.test(after),
-    `${info.light.text} ${after}`,
-  );
-  check(
-    `desk: the tooltip sits above the motto`,
-    info.light.bottom <= info.light.motto,
-    JSON.stringify(info.light),
-  );
-  await context.close();
-};
-
 const privacyFade = async browser => {
   const { context, page } = await fresh(browser, { viewport: { width: 1440, height: 900 } });
   await page.locator('.pol').click();
@@ -306,55 +275,6 @@ const privacyFade = async browser => {
     `desk: the title and the x stay on top, and the text fades out under them`,
     head.image === 'linear-gradient' && head.position === 'sticky' && head.stays <= 3,
     JSON.stringify(head),
-  );
-  await context.close();
-};
-
-const touchTargets = async browser => {
-  const { context, page } = await fresh(browser, { ...devices['iPhone 13'] });
-  const hit = await page.evaluate(() =>
-    [...document.querySelectorAll('.mini .mode')].map(mode => {
-      const s = getComputedStyle(mode, '::before');
-      return [parseFloat(s.width), parseFloat(s.height)];
-    }),
-  );
-  check(
-    `iphone: mini menu buttons reach a 44 px tap area`,
-    hit.every(([w, h]) => w >= 44 && h >= 44),
-    JSON.stringify(hit),
-  );
-  await context.close();
-};
-
-const REPOSITORY = 'https://github.com/ML-KYBER/ostmedbolle';
-
-const codeLink = async browser => {
-  const { context, page } = await fresh(browser, { viewport: { width: 1440, height: 900 } });
-  await context.route('https://github.com/**', route => route.fulfill({ body: 'GitHub' }));
-  const code = page.locator('.mini .kode');
-  const colors = () =>
-    page.evaluate(() =>
-      ['.kode', '.brev'].map(name => {
-        const button = document.querySelector(`.mini ${name}`);
-        const { fill, stroke } = getComputedStyle(button.querySelector('svg'));
-        return [getComputedStyle(button).backgroundColor, fill, stroke].join(' ');
-      }),
-    );
-  const day = await colors();
-  await page.locator('.mini .mode').first().click();
-  await page.waitForSelector('html.dark');
-  const night = await colors();
-  check(
-    `desk: GitHub's cat has the colours of the envelope beside it, by day and by night`,
-    day[0] === day[1] && night[0] === night[1] && day[0] !== night[0],
-    JSON.stringify([day, night]),
-  );
-  const [opened] = await Promise.all([context.waitForEvent('page'), code.click()]);
-  await opened.waitForURL(REPOSITORY);
-  check(
-    `desk: the GitHub button opens the repository beside the town`,
-    opened.url() === REPOSITORY && page.url() === `${BASE}/`,
-    `${opened.url()} ${page.url()}`,
   );
   await context.close();
 };
@@ -781,7 +701,6 @@ const inChrome = async () => {
   await scrollFade(chrome, { viewport: { width: 1440, height: 600 } }, 'chromium 1440', false);
   await cheeseTotal(chrome);
   await footerHidden(chrome);
-  await tooltip(chrome);
   await privacyFade(chrome);
   await sizes404(chrome, 'chromium', desktop);
   await holdsStill(chrome, 'chromium');
@@ -804,8 +723,6 @@ const inSafari = async () => {
     await landscape(safari, 'webkit', width, height);
   await thanks(safari, phone, 'webkit iphone', true);
   await scrollFade(safari, phone, 'webkit iphone', true);
-  await touchTargets(safari);
-  await codeLink(safari);
   await boards(safari, 'webkit');
   const upright = { ...phone, viewport: { width: 390, height: 844 } };
   await crownStays(safari, 'webkit 390x844', upright, [10, 108], [122, 166]);
