@@ -15,6 +15,7 @@ The builders that draw the pictures and write the data files. They are run from 
 | `mountain.js`     | `assets/bjerg.svg`                                                     |                              |
 | `barrier.js`      | `assets/sperre.svg`                                                    | the street sprite            |
 | `signpost.js`     | `assets/vejskilt.svg`                                                  |                              |
+| `arrival.js`      | `assets/ankomst.svg`, the way in on a first visit                      | the gull of `sea.js`         |
 | `heist.js`        | `assets/heist.svg`                                                     | the street sprite            |
 | `kasino.js`       | `assets/kasino.svg`                                                    |                              |
 | `covers.js`       | `assets/omslag-*.svg`                                                  |                              |
