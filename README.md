@@ -1,6 +1,6 @@
 # ostmedbolle.dk
 
-One developer. One month. 121 cheese bun reviews. An experiment in deliberate overengineering to see how far a simple premise can be pushed, technically and creatively.
+One IT-Architect. One month. 121 cheese bun reviews. An experiment in deliberate overengineering to see how far a simple premise can be pushed, technically and creatively.
 
 The result is a whole digital universe. There is a town to walk through, with a shadow land past its last house and a sea behind its harbour. There is a map of every reviewed place that knows where the sun falls, minute by minute. There are six games, a tower to climb, a galaxy, four original songs and a police chase.
 
