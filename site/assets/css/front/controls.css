@@ -192,16 +192,6 @@ footer {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* GitHub lets its mark be black or white and nothing else, so the button takes the colour. */
-.mode.kode {
-  background: var(--cheese);
-}
-.mode.kode svg {
-  width: 1.1rem;
-  height: 1.1rem;
-  fill: #000;
-  stroke: none;
-}
 .mode .sun,
 .mode .moon {
   transform-origin: 12px 12px;

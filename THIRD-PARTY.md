@@ -11,7 +11,7 @@ Everything here is served from our own domain. The full licence texts lie beside
 | [Protomaps basemaps](https://github.com/protomaps/basemaps)        | 5.7.2               | BSD-3-Clause, design CC0                                                  | the layers behind `site/kort/stil.js`         |
 | [PMTiles](https://github.com/protomaps/PMTiles)                    |                     | BSD-3-Clause                                                              | the tile id functions in `tools/map/pmt.py`   |
 | [noble curves, hashes, post-quantum](https://paulmillr.com/noble/) | 2.4.0, 2.4.0, 0.7.1 | MIT                                                                       | `studio/public/assets/vendor/noble/`          |
-| [GitHub's mark](https://github.com/logos)                          | Octicons 19.44.0    | A trademark of GitHub, used as its rules allow: to link to the repository | the link in `site/index.html`                 |
+| [GitHub's mark](https://github.com/logos)                          | Octicons 19.44.0    | A trademark of GitHub, used to link to the repository, in our own colours | the link in `site/index.html`                 |
 
 In three.js and MapLibre only the import paths are changed, so they load from our own files.
 

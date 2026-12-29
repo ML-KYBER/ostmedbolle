@@ -333,19 +333,20 @@ const codeLink = async browser => {
   await context.route('https://github.com/**', route => route.fulfill({ body: 'GitHub' }));
   const code = page.locator('.mini .kode');
   const colors = () =>
-    code.evaluate(button => ({
-      mark: getComputedStyle(button.querySelector('svg')).fill,
-      button: getComputedStyle(button).backgroundColor,
-      envelope: getComputedStyle(document.querySelector('.mini .brev svg')).fill,
-    }));
+    page.evaluate(() =>
+      ['.kode', '.brev'].map(name => {
+        const button = document.querySelector(`.mini ${name}`);
+        const { fill, stroke } = getComputedStyle(button.querySelector('svg'));
+        return [getComputedStyle(button).backgroundColor, fill, stroke].join(' ');
+      }),
+    );
   const day = await colors();
   await page.locator('.mini .mode').first().click();
   await page.waitForSelector('html.dark');
   const night = await colors();
   check(
-    `desk: GitHub's mark stays black on a button in the colour of the other icons`,
-    [day, night].every(at => at.mark === 'rgb(0, 0, 0)' && at.button === at.envelope) &&
-      day.button !== night.button,
+    `desk: GitHub's cat has the colours of the envelope beside it, by day and by night`,
+    day[0] === day[1] && night[0] === night[1] && day[0] !== night[0],
     JSON.stringify([day, night]),
   );
   const [opened] = await Promise.all([context.waitForEvent('page'), code.click()]);
