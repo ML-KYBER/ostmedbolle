@@ -2,7 +2,9 @@
 
 One developer. One month. 121 cheese bun reviews. An experiment in deliberate overengineering to see how far a simple premise can be pushed, technically and creatively.
 
-The result is a town, a map and a small sea.
+The result is a whole digital universe. There is a town to walk through, with a shadow land past its last house and a sea behind its harbour. There is a map of every reviewed place that knows where the sun falls, minute by minute. There are six games, a tower to climb, a galaxy, four original songs and a police chase.
+
+It even has an economy, and it runs on cheese: earned in the street, in the cave and at sea, spent on hats, boats and bail, and never worth a krone.
 
 [Bolle med Ost](https://bollemedost.dk), BMO for short, eats its way through Denmark's bakeries and grades the bun, the butter and the cheese. This is a fan site, live on **[ostmedbolle.dk](https://ostmedbolle.dk)**.
 
