@@ -6,14 +6,9 @@ const onPage = (page, work, value) => page.evaluate(work, { ...value, street: ST
 /** Waits until the welcome has given way to the town, or gives up after a quarter of a minute. */
 export const welcomeOver = page =>
   page
-    .waitForFunction(
-      () =>
-        !['velkomst', 'velk-port', 'velk-rejs'].some(name =>
-          document.documentElement.classList.contains(name),
-        ),
-      null,
-      { timeout: 15_000 },
-    )
+    .waitForFunction(() => !document.documentElement.classList.contains('velkomst'), null, {
+      timeout: 15_000,
+    })
     .catch(() => {});
 
 /** Brings the town to the top of the window at once, without the page's glide. */

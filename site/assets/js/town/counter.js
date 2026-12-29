@@ -8,7 +8,7 @@ import {
   markConsentShown,
   openConsentPolicy,
 } from '../privacy/consent.js';
-import { openDialogue } from './dialogue.js';
+import { openDialogue, roomForDialogue } from './dialogue.js';
 
 const SPEAKER = 'Tælleren';
 const PORTRAIT = 'taeller';
@@ -40,19 +40,25 @@ const tellNotCounted = () =>
     choices: [{ id: 'luk', label: 'Luk' }],
   });
 
+const question = () => ({
+  speaker: SPEAKER,
+  portrait: PORTRAIT,
+  title: consentWords.heading,
+  text: consentWords.body,
+  choices: [
+    { id: 'ja', label: consentWords.yes },
+    { id: 'nej', label: consentWords.no },
+  ],
+  more: { label: consentWords.more, href: consentWords.href },
+});
+
+export const roomForQuestion = () => roomForDialogue(question());
+
 async function ask() {
   holdConsent(true);
   markConsentShown();
   const box = openDialogue({
-    speaker: SPEAKER,
-    portrait: PORTRAIT,
-    title: consentWords.heading,
-    text: consentWords.body,
-    choices: [
-      { id: 'ja', label: consentWords.yes },
-      { id: 'nej', label: consentWords.no },
-    ],
-    more: { label: consentWords.more, href: consentWords.href },
+    ...question(),
     onMore(event) {
       if (!openConsentPolicy()) return;
       event.preventDefault();

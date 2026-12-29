@@ -70,7 +70,6 @@ main .logo .fan {
   pointer-events: none;
   transition: opacity 0.7s ease 0.4s;
 }
-html.velkomst:not(.velk-rejs) main .logo .fan,
 html.pre:not(.enter) main .logo .fan {
   opacity: 0;
 }
@@ -112,9 +111,6 @@ footer {
   main .logo .fan {
     font-size: 0.7rem;
   }
-}
-body > .velkomst {
-  display: none;
 }
 @media (max-width: 22.5rem) {
   footer .motto {

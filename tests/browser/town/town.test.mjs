@@ -437,10 +437,10 @@ const theFirstVisit = async (browser, options, { label }) => {
   const first = await page.evaluate(() => ({
     on: document.documentElement.classList.contains('velkomst'),
     calm: document.documentElement.classList.contains('no-space'),
-    shown: getComputedStyle(document.querySelector('#velkomst')).display !== 'none',
+    quay: Boolean(document.querySelector('.velk-kaj')),
     stop: document.querySelector('.gade').dataset.stop,
   }));
-  check(label + ' first visit: the welcome shows', first.on && first.calm && first.shown);
+  check(label + ' first visit: he comes in along the quay', first.on && first.calm && first.quay);
   await page.keyboard.press('d');
   await page.waitForTimeout(1500);
   check(
@@ -467,7 +467,7 @@ const firstVisitFromAPage = async (browser, options, { label }) => {
     await page.evaluate(
       () =>
         !document.documentElement.classList.contains('velkomst') &&
-        getComputedStyle(document.querySelector('#velkomst')).display === 'none',
+        !document.querySelector('.velk-kaj'),
     ),
   );
   await clean(label + ' from another page', visit);

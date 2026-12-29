@@ -4,7 +4,6 @@ import { pct } from './roof-frames.js';
 import { MOTIONS } from './roof-motions.js';
 
 const root = document.documentElement;
-const WAITING = ['velkomst', 'velk-port', 'velk-rejs'];
 const SETTLE_MS = 240;
 const PASSING_PX_MS = 0.15;
 const RECHECK_MS = 80;
@@ -141,7 +140,7 @@ const createPace = () => {
   };
 };
 
-const ready = () => !WAITING.some(name => root.classList.contains(name));
+const ready = () => !root.classList.contains('velkomst');
 
 const watchClass = (node, act) => {
   const watch = new MutationObserver(act);

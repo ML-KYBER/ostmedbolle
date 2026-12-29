@@ -300,30 +300,31 @@ const welcome = async (browser, kind, size) => {
       const style = getComputedStyle(layer);
       return [style.visibility, Number(style.opacity)];
     });
-  check(`${tag} the harbour waits behind the clouds`, (await state())[0] === 'hidden');
-  await wait(page, 1500);
-  await (small(size) ? page.tap('.velkomst-vink') : page.click('.velkomst-vink'));
-  await page.waitForSelector('.dialogue-knap');
-  await wait(page, 2600);
+  await page.waitForSelector('.dialogue-knap', { timeout: 15_000 });
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => document.documentElement.classList.contains('velk-rejs'));
-  const apart = await page.evaluate(
+  await page.waitForSelector('.bollenaut.gaar');
+  const together = await page.evaluate(
     () =>
       new Promise(resolve => {
         const [harbour, houses] = ['.gade-havn', '.gade-bagby'].map(s => document.querySelector(s));
         const from = performance.now();
-        let most = 0;
+        const seen = { apart: 0, moves: new Set() };
+        const placeOf = node => parseFloat(getComputedStyle(node).translate) || 0;
         const step = () => {
-          const gap =
-            Number(getComputedStyle(harbour).opacity) - Number(getComputedStyle(houses).opacity);
-          most = Math.max(most, Math.abs(gap));
-          if (performance.now() - from < 2500) requestAnimationFrame(step);
-          else resolve(most);
+          const [water, wall] = [harbour, houses].map(placeOf);
+          seen.apart = Math.max(seen.apart, Math.abs(water - wall));
+          seen.moves.add(water);
+          if (performance.now() - from < 1500) requestAnimationFrame(step);
+          else resolve({ apart: seen.apart, moves: seen.moves.size });
         };
         step();
       }),
   );
-  check(`${tag} harbour and houses appear together`, apart < 0.05, apart.toFixed(2));
+  check(
+    `${tag} harbour and houses come as one`,
+    together.apart < 0.5 && together.moves > 10,
+    together,
+  );
   await page.waitForFunction(() => !document.documentElement.classList.contains('velkomst'), null, {
     timeout: 15000,
   });

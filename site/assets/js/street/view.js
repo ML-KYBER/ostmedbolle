@@ -1,9 +1,8 @@
 import { smoothstep } from '../core/easing.js';
 import { createSnow } from './snow.js';
 
-const SKYLINE = 0.28;
-const BACK_ROW = 0.6;
-const FRONT = 1.35;
+/** How far a layer moves when the street moves one. */
+export const DEPTHS = { skyline: 0.28, backRow: 0.6, front: 1.35 };
 const STANDS_STILL = 170;
 
 export const createView = (parts, way, { calm, follow }) => {
@@ -22,9 +21,9 @@ export const createView = (parts, way, { calm, follow }) => {
   };
   const slideLayers = scroll => {
     const gone = scroll - way.added;
-    slide(skyline, -gone * SKYLINE);
-    slide(backRow, -gone * BACK_ROW);
-    slide(front, -gone * FRONT);
+    slide(skyline, -gone * DEPTHS.skyline);
+    slide(backRow, -gone * DEPTHS.backRow);
+    slide(front, -gone * DEPTHS.front);
   };
 
   const darken = at => {

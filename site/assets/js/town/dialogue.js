@@ -248,6 +248,23 @@ function close(dialogue, value) {
   dialogue.settle(value);
 }
 
+/** How much of the screen's lower edge the box will take, for whoever has to make room for it. */
+export async function roomForDialogue(options) {
+  await loadStyle();
+  const dialogue = { options };
+  const box = build(dialogue);
+  dialogue.shown.textContent = dialogue.text;
+  box.style.visibility = 'hidden';
+  box.inert = true;
+  document.body.append(box);
+  fitLine(dialogue.body);
+  fitChoices(box);
+  const name = box.querySelector('.dialogue-navn');
+  const room = innerHeight - box.offsetTop - Math.min(0, name.offsetTop);
+  box.remove();
+  return room;
+}
+
 export const dialogueOpen = () => Boolean(current?.box);
 
 export function openDialogue(options) {

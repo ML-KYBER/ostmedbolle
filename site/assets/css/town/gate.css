@@ -1,26 +1,4 @@
-.velk-scene {
-  z-index: 3;
-}
-.velk-skyer {
-  z-index: 3;
-}
-.velk-scene .vp-bom,
-.velk-scene .vp-taeller {
-  position: absolute;
-  bottom: calc(var(--jord) - 4px);
-  height: var(--tk);
-}
-.vp-bom {
-  left: var(--bx);
-  width: calc(var(--tk) * 1.5);
-}
-.vp-taeller {
-  left: var(--tx);
-  width: calc(var(--tk) * 0.75);
-  transform-origin: 50% 100%;
-}
-.vp-bom svg,
-.vp-taeller svg,
+.by-bom svg,
 .by-figurer svg {
   position: absolute;
   inset: 0;
@@ -29,122 +7,9 @@
   height: 100%;
   overflow: visible;
 }
-.bom-arm {
-  transform-origin: 10.83% 30.6%;
-  transition: rotate 0.9s cubic-bezier(0.3, 1.3, 0.5, 1);
-}
-.vp-bom.oppe .bom-arm,
 .by-bom .bom-arm {
   rotate: -60deg;
-}
-.velk-sky {
-  position: absolute;
-  left: var(--l);
-  bottom: calc(var(--jord) + var(--b));
-  width: var(--sw);
-  height: auto;
-  opacity: 0.97;
-  animation: velk-drift 7s ease-in-out var(--f, 0s) infinite alternate;
-}
-.velk-sky.k1 {
-  --l: -4%;
-  --b: 0px;
-  --sw: 24vw;
-}
-.velk-sky.k2 {
-  --l: 18%;
-  --b: 1svh;
-  --sw: 28vw;
-  --f: -2s;
-}
-.velk-sky.k3 {
-  --l: 40%;
-  --b: 0px;
-  --sw: 24vw;
-  --f: -4s;
-}
-.velk-sky.k4 {
-  --l: 62%;
-  --b: 2svh;
-  --sw: 28vw;
-  --f: -1s;
-}
-.velk-sky.k5 {
-  --l: 82%;
-  --b: 0px;
-  --sw: 24vw;
-  --f: -3s;
-}
-.velk-sky.k6 {
-  --l: 4%;
-  --b: 13svh;
-  --sw: 22vw;
-  --f: -5s;
-}
-.velk-sky.k7 {
-  --l: 30%;
-  --b: 15svh;
-  --sw: 26vw;
-  --f: -6s;
-}
-.velk-sky.k8 {
-  --l: 56%;
-  --b: 13svh;
-  --sw: 22vw;
-  --f: -2s;
-}
-.velk-sky.k9 {
-  --l: 76%;
-  --b: 16svh;
-  --sw: 26vw;
-  --f: -4s;
-}
-@keyframes velk-drift {
-  from {
-    translate: -14px 0;
-  }
-  to {
-    translate: 14px 0;
-  }
-}
-.velk-plads {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 80svh;
-  background: var(--fortov);
-  pointer-events: none;
-}
-html.velk-port .gade-jord,
-html.velk-port .velk-scene,
-html.velk-port .velk-skyer,
-html.velk-port .velk-plads {
-  translate: 0 calc(var(--velk-lift, 0px) * -1);
-  transition: translate 0.8s cubic-bezier(0.5, 0, 0.2, 1);
-}
-html.velkomst.velk-port .gade-jord {
-  transition:
-    translate 0.8s cubic-bezier(0.5, 0, 0.2, 1),
-    opacity 0.9s ease 0.15s;
-}
-html.velk-port .dialogue .dialogue-medalje {
-  display: none;
-}
-html.velk-port .dialogue.med-portraet .dialogue-navn {
-  left: 1.2rem;
-  max-width: calc(100% - 2.4rem);
-}
-.velk-glut {
-  position: absolute;
-  inset: 8% -6% 0;
-  display: none;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(60% 50% at 50% 55%, rgba(255, 196, 80, 0.5), transparent 72%);
-}
-html.dark:not(.dawn) .velk-glut {
-  display: block;
+  transform-origin: 10.83% 30.6%;
 }
 .by-figurer {
   position: absolute;
@@ -236,40 +101,12 @@ html.dark:not(.dawn) .velk-glut {
   }
 }
 @media (max-width: 47.99rem) {
-  .velk-boller img:nth-child(n + 5) {
-    display: none;
-  }
-  .velk-sky {
-    scale: 1.7;
-    transform-origin: 0 100%;
-  }
   .by-herold {
     left: calc(var(--port) + var(--w) * 0.17);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #velkomst,
-  #velkomst *,
-  .velk-sky,
   .taeller-boble {
-    animation: none !important;
-    transition: none !important;
-  }
-  .velkomst-hej strong,
-  .velkomst-vink,
-  .velk-b {
-    opacity: 1;
-  }
-  html.velk-port .gade-jord,
-  html.velk-port .velk-scene,
-  html.velk-port .velk-skyer,
-  html.velk-port .velk-plads,
-  html.velkomst main > .logo,
-  html.velkomst main > .slot,
-  html.velkomst .gade-jord,
-  html.velkomst .bollenaut,
-  .bom-arm {
-    transition: none;
     animation: none;
   }
 }

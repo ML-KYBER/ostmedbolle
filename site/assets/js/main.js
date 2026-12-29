@@ -65,8 +65,9 @@ const startTown = async () => {
   root.classList.add('by-klar');
   if (root.classList.contains('velkomst'))
     try {
-      if (state.introPlaying) await (await import('./intro/space-intro.js')).introLanded;
-      await (await import('./town/welcome.js')).runWelcome();
+      const { runWelcome } = await import('./town/welcome.js');
+      const landed = state.introPlaying && (await import('./intro/space-intro.js')).introLanded;
+      await runWelcome(landed);
     } catch {
       root.classList.remove('velkomst');
     }
