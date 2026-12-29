@@ -232,7 +232,7 @@ const writtenSuite = () => {
       ['reviews in the overview', /turn the same (\d+) reviews/, reviews],
       ['places on the map', /(\d+) places from Bolle med Ost's \d+ reviews/, places],
       ['reviews on the map', /places from Bolle med Ost's (\d+) reviews/, reviews],
-      ['unvisited places', /adds (\d+) other bakeries/, flere.length],
+      ['unvisited places', /Flere bagerier: (\d+) other bakeries/, flere.length],
       ['places on the ballot', /among (\d+) cafés and bakeries/, kandidater.length],
       [
         'places on the exchange',

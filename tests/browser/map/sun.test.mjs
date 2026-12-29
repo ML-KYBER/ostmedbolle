@@ -68,8 +68,9 @@ const firstTap = async (page, label, phone) => {
   check(
     `${label}: pins and answer agree`,
     now.sunny > 0 &&
+      now.others > 0 &&
       now.sunny === now.marked &&
-      (await sun.answer(page)).startsWith(`${now.sunny} `),
+      (await sun.answer(page)).startsWith(`${now.sunny + now.others} `),
     now,
   );
   check(
@@ -156,7 +157,10 @@ const theList = async (page, label, phone) => {
   await page.locator('.solbar-svar').click();
   await page.waitForSelector('#sted.ind .liste');
   const rows = await page.locator('.alle li:not([hidden])').count();
-  check(`${label}: the answer opens the list of them`, rows === now.sunny, { rows, now });
+  check(`${label}: the answer opens the list of them`, rows === now.sunny + now.others, {
+    rows,
+    now,
+  });
   check(
     `${label}: with the filter on`,
     (await page.locator('.chip', { hasText: 'I solen' }).getAttribute('aria-pressed')) === 'true',

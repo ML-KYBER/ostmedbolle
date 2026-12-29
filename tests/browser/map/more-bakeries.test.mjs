@@ -19,6 +19,7 @@ const BASE = await siteAddress();
 const AT_ONCE = 3;
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
 const PHONE = devices['iPhone 14'];
+const OFF = { 'bmo-kort-lag': '"kun-bmo"' };
 const ENGINES = { Chromium: () => chromium.launch(), WebKit: () => webkit.launch() };
 
 const { check, finish } = createSuite();
@@ -28,13 +29,14 @@ const theSwitch = async (label, launch, options) => {
   const browser = await launch();
   const isPhone = options === PHONE;
   const page = await open(browser, options);
+  const isLoaded = async () =>
+    (await import('/kort/js/places/unvisited.js')).unvisited.places.length > 0;
+  await until(page, isLoaded);
+  await settled(page);
   const before = await facts(page);
   check(
-    `${label}: off from the start, and nothing is fetched`,
-    !before.on &&
-      !before.drawn &&
-      !before.stored &&
-      !page.fetched.some(url => /\/flere\.js/.test(url)),
+    `${label}: on from the start, and nothing is stored`,
+    before.on && before.loaded > 50 && before.drawn === before.loaded && !before.stored,
     before,
   );
   await (isPhone ? page.locator('#verden').tap() : page.locator('#verden').click());
@@ -50,54 +52,54 @@ const theSwitch = async (label, launch, options) => {
       titles: [...document.querySelectorAll('.hop-titel')].map(one => one.textContent),
     };
   });
-  const { loaded } = await facts(page);
   check(
-    `${label}: the globe menu starts with the switch, off`,
+    `${label}: the globe menu starts with the switch, on`,
     menu.role === 'switch' &&
-      menu.checked === 'false' &&
+      menu.checked === 'true' &&
       menu.first &&
-      menu.text === `Flere bagerier${loaded} steder uden BMO-score` &&
+      menu.text === `Flere bagerier${before.loaded} steder uden BMO-score` &&
       menu.titles.join() === 'Vis på kortet,Hop til',
     menu,
   );
   await page.keyboard.press('Escape');
   await page.waitForSelector('.hop', { state: 'hidden' });
   await flip(page, isPhone);
-  await until(page, async () => {
-    const { map } = await import('/kort/js/map/map.js');
-    return map.queryRenderedFeatures({ layers: ['flere'] }).length > 0;
-  });
   let now = await facts(page);
   check(
-    `${label}: on, the pale buns are there and close enough to see`,
-    now.on && now.drawn === now.loaded && now.shown > 0 && now.zoom >= 12.5,
+    `${label}: off, they are gone and the map has not moved`,
+    !now.on && !now.drawn && now.zoom === before.zoom,
     now,
   );
-  check(`${label}: remembered under one key`, now.stored === '"flere"', now.stored);
+  check(`${label}: off is remembered under one key`, now.stored === '"kun-bmo"', now.stored);
   check(
     `${label}: BMO's own numbers have not moved`,
     now.title === before.title && now.reviewed === before.reviewed,
     [before.title, now.title],
   );
+  page.fetched.length = 0;
   await page.reload();
   await page.waitForSelector('html.klar', { timeout: 30000 });
-  await until(
-    page,
-    async () => (await import('/kort/js/places/unvisited.js')).unvisited.places.length,
-  );
   await settled(page);
   now = await facts(page);
-  check(`${label}: still on after a reload`, now.on && now.drawn === now.loaded, now);
+  check(
+    `${label}: still off after a reload, and nothing is fetched`,
+    !now.on && !now.drawn && !page.fetched.some(url => /\/flere\.js/.test(url)),
+    now,
+  );
   check(
     `${label}: no bar of its own and nothing wider than the screen`,
     !now.wide && !now.view,
     now,
   );
   await flip(page, isPhone);
+  await until(page, async () => {
+    const { map } = await import('/kort/js/map/map.js');
+    return map.queryRenderedFeatures({ layers: ['flere'] }).length > 0;
+  });
   now = await facts(page);
   check(
-    `${label}: off again, and nothing is left behind`,
-    !now.on && !now.drawn && now.stored === null,
+    `${label}: on again, close enough to see, and nothing is left behind`,
+    now.on && now.drawn === now.loaded && now.shown > 0 && now.zoom >= 12.5 && now.stored === null,
     now,
   );
   check(`${label}: no errors`, !page.problems.length, page.problems);
@@ -106,7 +108,7 @@ const theSwitch = async (label, launch, options) => {
 
 const pins = async (label, launch, options) => {
   const browser = await launch();
-  const page = await open(browser, options, { stored: { 'bmo-kort-lag': '"flere"' } });
+  const page = await open(browser, options);
   await until(
     page,
     async () => (await import('/kort/js/places/unvisited.js')).unvisited.places.length,
@@ -204,7 +206,7 @@ const pins = async (label, launch, options) => {
 
 const cards = async (label, launch, options) => {
   const browser = await launch();
-  const page = await open(browser, options);
+  const page = await open(browser, options, { stored: OFF });
   const bad = await page.evaluate(async () => {
     const [{ loadUnvisited, brandOf }, { openUnvisited }, { steder }] = await Promise.all(
       [
@@ -300,7 +302,7 @@ const cards = async (label, launch, options) => {
   check(`${label}: no errors`, !page.problems.length, page.problems);
   await page.context().close();
 
-  const linked = await open(browser, options, { hash: '#hart-osterbro' });
+  const linked = await open(browser, options, { hash: '#hart-osterbro', stored: OFF });
   check(
     `${label}: a link opens the card with the switch off`,
     (await until(linked, () => document.querySelector('#sted.ind h2')?.textContent === 'Hart')) &&
@@ -320,7 +322,7 @@ const cards = async (label, launch, options) => {
 const list = async (label, launch, options) => {
   const browser = await launch();
   const isPhone = options === PHONE;
-  const page = await open(browser, options);
+  const page = await open(browser, options, { stored: OFF });
   const act = selector =>
     isPhone ? page.locator(selector).first().tap() : page.locator(selector).first().click();
   await act('#liste');
@@ -430,7 +432,7 @@ const list = async (label, launch, options) => {
 
 const bmoOnly = async (label, launch, options) => {
   const browser = await launch();
-  const page = await open(browser, options, { stored: { 'bmo-kort-lag': '"flere"' } });
+  const page = await open(browser, options);
   await until(
     page,
     async () => (await import('/kort/js/places/unvisited.js')).unvisited.places.length,
@@ -590,11 +592,11 @@ const keyboard = async (label, launch) => {
     await focused(),
   ]);
   await page.keyboard.press('Space');
-  await until(page, async () => (await import('/kort/js/places/unvisited.js')).unvisited.on);
+  await until(page, async () => !(await import('/kort/js/places/unvisited.js')).unvisited.on);
   await page.waitForTimeout(500);
   check(
-    `${label}: Space turns it on and the menu stays, so one can hear it`,
-    (await page.locator('.hop-skift').getAttribute('aria-checked')) === 'true' &&
+    `${label}: Space turns it off and the menu stays, so one can hear it`,
+    (await page.locator('.hop-skift').getAttribute('aria-checked')) === 'false' &&
       (await page.locator('.hop').isVisible()),
   );
   await page.keyboard.press('Escape');
@@ -647,7 +649,7 @@ const sizes = async (label, launch) => {
         { viewport: { width, height }, hasTouch: touch },
         {
           hash: '#thunbergs-kreative-hjorne',
-          stored: { 'bmo-kort-lag': '"flere"', ...(dark ? { 'bmo-mode': 'dark' } : {}) },
+          stored: dark ? { 'bmo-mode': 'dark' } : {},
         },
       );
       await until(page, () => document.querySelector('#sted.ind h2'));

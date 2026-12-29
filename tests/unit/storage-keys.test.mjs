@@ -59,7 +59,7 @@ const TOLD = {
   'bmo-nyhed-nej': 'Vis ikke igen',
   'bmo-rute': 'hvilke steder du har lagt på Bolleruten',
   'bmo-flyv-tempo': 'hvor hurtigt du flyver den',
-  'bmo-kort-lag': 'om Flere bagerier er slået til',
+  'bmo-kort-lag': 'om du har slået Flere bagerier fra',
   'bmo-samtykke': 'Dit svar på, om vi må tælle med',
   'bmo-samtykke-vist': 'at du er blevet spurgt',
 };

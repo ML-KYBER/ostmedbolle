@@ -99,16 +99,23 @@ export const turnOn = async page => {
 
 export const facts = page =>
   page.evaluate(async () => {
-    const [{ sunClock, shownTime }, { sunnySlugs, doorOf }, { map }, { steder }, { state }] =
-      await Promise.all(
-        [
-          '/kort/js/sun/sun-clock.js',
-          '/kort/js/sun/door-sun.js',
-          '/kort/js/map/map.js',
-          '/assets/js/places/place-data.js',
-          '/kort/js/core/state.js',
-        ].map(address => import(address)),
-      );
+    const [
+      { sunClock, shownTime },
+      { sunnySlugs, doorOf },
+      { map },
+      { steder },
+      { state },
+      { unvisited },
+    ] = await Promise.all(
+      [
+        '/kort/js/sun/sun-clock.js',
+        '/kort/js/sun/door-sun.js',
+        '/kort/js/map/map.js',
+        '/assets/js/places/place-data.js',
+        '/kort/js/core/state.js',
+        '/kort/js/places/unvisited.js',
+      ].map(address => import(address)),
+    );
     const sunny = sunnySlugs(shownTime());
     const lit = steder.filter(place => !place.lukket && sunny.has(place.slug));
     return {
@@ -119,6 +126,7 @@ export const facts = page =>
       zoom: map.getZoom(),
       centre: map.getCenter().toArray(),
       sunny: lit.length,
+      others: unvisited.places.filter(place => sunny.has(place.slug)).length,
       marked: steder.filter((_, id) => map.getFeatureState({ source: 'steder', id })?.sol === true)
         .length,
       doors: steder.filter(place => doorOf(place.slug)).length,

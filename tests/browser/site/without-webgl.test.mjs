@@ -138,7 +138,7 @@ const listSuite = async (browser, label, options) => {
   );
   check(
     `${label} every place has a row, the best first`,
-    now.places > 100 && now.names.join('|') === now.expected.join('|'),
+    now.places > 100 && now.names.slice(0, now.places).join('|') === now.expected.join('|'),
     `${now.names.length} of ${now.places}`,
   );
   check(`${label} no buttons that need the map`, !now.buttons.length, now.buttons.join());
@@ -213,7 +213,7 @@ const keySuite = async (browser, label, options) => {
   const again = await facts(page);
   check(
     `${label} the list button keeps the list open`,
-    again.view === 'liste' && again.names.length === again.places,
+    again.view === 'liste' && again.names.length > again.places,
     again.view,
   );
   await page.locator('.soeg input').fill('østerbro');
@@ -240,7 +240,6 @@ const keySuite = async (browser, label, options) => {
 const toolSuite = async (browser, label, options) => {
   const page = await openMap(browser, options, '', SUMMER_NOON);
   const change = page.locator('.liste [role="switch"]');
-  await change.click();
   await page.waitForFunction(
     () => document.querySelectorAll('.flere-gruppe .rad').length > 20,
     null,
@@ -248,17 +247,16 @@ const toolSuite = async (browser, label, options) => {
   );
   const more = await facts(page);
   check(
-    `${label} the switch adds the places without a score`,
-    more.names.length > more.places + 20 &&
-      (await change.getAttribute('aria-checked')) === 'true' &&
-      (await page.evaluate(() => localStorage.getItem('bmo-kort-lag'))) === '"flere"',
+    `${label} the places without a score are there from the start`,
+    more.names.length > more.places + 20 && (await change.getAttribute('aria-checked')) === 'true',
     more.names.length,
   );
   await change.click();
   await page.waitForTimeout(300);
   check(
-    `${label} the switch takes them away again`,
-    (await facts(page)).names.length === more.places,
+    `${label} the switch takes them away, and that is remembered`,
+    (await facts(page)).names.length === more.places &&
+      (await page.evaluate(() => localStorage.getItem('bmo-kort-lag'))) === '"kun-bmo"',
   );
   await page.locator('#merek:visible, #merek-mobil:visible').first().click();
   await page.locator('.sol-ind').click();

@@ -13,7 +13,6 @@ const EVENTS = [
   'spil-brud',
   'spil-flugt',
   'sol',
-  'flere',
   'kiosk',
 ];
 const MAX_QUEUE = 20;

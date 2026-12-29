@@ -2,7 +2,6 @@ import { storage } from '../../../assets/js/core/storage.js';
 import { oneDecimal } from '../../../assets/js/core/text.js';
 import { steder } from '../../../assets/js/places/place-data.js';
 import { COPENHAGEN_CENTRE, distanceInMeters } from '../../../assets/js/places/geography.js';
-import { track } from '../../../assets/js/privacy/consent.js';
 import { normalizeSearchText } from '../core/words.js';
 import { reducedMotion } from '../core/page.js';
 import { map } from '../map/map.js';
@@ -14,13 +13,14 @@ import { actions, state } from '../core/state.js';
 
 const STORAGE_KEY = 'bmo-kort-lag';
 const LAYER = 'flere';
+const TURNED_OFF = 'kun-bmo';
 const OWN_MAP_VIEWS = ['tid', 'flyv', 'spoerg'];
 const SAME_SPOT = 15;
 const SAME_STREET = 90;
 const NEARBY = 4000;
 const CLOSE_UP = 13.3;
 
-export const unvisited = { on: storage.read(STORAGE_KEY) === LAYER, places: [] };
+export const unvisited = { on: storage.read(STORAGE_KEY) !== TURNED_OFF, places: [] };
 
 const listeners = new Set();
 let loading = null;
@@ -150,12 +150,11 @@ const loadAndShow = async () => {
 export const showUnvisited = async on => {
   unvisited.on = on;
   if (!on) {
-    storage.remove(STORAGE_KEY);
+    storage.write(STORAGE_KEY, TURNED_OFF);
     return refresh();
   }
   await loadUnvisited();
-  storage.write(STORAGE_KEY, LAYER);
-  track('flere');
+  storage.remove(STORAGE_KEY);
   comeClose();
   await loadAndShow();
 };
