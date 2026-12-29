@@ -57,7 +57,8 @@ Two typefaces. Caveat Brush is the hand that paints signs, headings and names. D
 - **It says where something lies.** A game or a card rises from below, a page comes in from the side, and going back is the same way in reverse. A house with a page of its own has a film that starts on the house's front and ends on its page. A house that only has a card opens it at once, where it lies.
 - **Depth is speed.** There is no perspective in the street. The skyline moves at 28 percent of the street, the back row at 60, the nearest things at 135.
 - **One thing at a time.** The houses stand still while the visitor walks. Clocks, flags and smoke start when they stop.
-- **It can be hurried.** A second tap plays a film three times as fast, and Escape turns around. The flight through space is the one film that cannot be hurried.
+- **The first visit is a walk.** The bun comes in from the left past the capsule he landed in, along the harbour and up to the town gate. Nothing has to be pressed on the way, and the one question the site has is asked where one would expect to be stopped.
+- **It can be hurried.** A second tap plays a film three times as fast, and Escape turns around. On the way in from the quay a key or a tap makes him run, and the next one puts him there. The flight through space is the one film that cannot be hurried.
 - **It can be left out.** With `prefers-reduced-motion` there are no films, the flight through space is left out altogether, a walk is a step, and the map jumps.
 
 ## On a phone
@@ -68,6 +69,7 @@ The phone is not the computer made smaller. The map's features sit in a dock at 
 
 - **A front page with a sign and three buttons.** It fitted on one screen, and the pages behind it had no door. In the town each has a house.
 - **A bun simulator that was a form.** It opened on a finished bun with the grade already showing. Now the bun is made by hand, one step at a time, and the grade comes when it has been tasted.
+- **A title screen.** A first visit opened on the town's name, a hint to scroll and a button. It was a still picture between a flight through space and a town that moves, and all it said was that one could go on. Now one does.
 - **The same slide into every house.** A page came in from the side whether it was a stock exchange or a crystal ball. A film for each house with a page of its own took its place.
 - **The median of each year** as a price index. That one is [a decision of its own](decisions/price-index.md).
 

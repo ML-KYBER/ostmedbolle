@@ -38,7 +38,7 @@ flowchart LR
 
 ## How a page starts
 
-1. A few lines of inline script, allowed by their hash, run before the first paint. They set dark mode and decide whether the visit opens on the space intro, the welcome or the town. With reduced motion the intro does not play.
+1. A few lines of inline script, allowed by their hash, run before the first paint. They set dark mode and decide whether the visit opens on the space intro, the way in along the quay or the town. With reduced motion the intro does not play.
 2. The first picture is HTML and CSS, so it stands before any module has arrived.
 3. `site/assets/js/main.js` is a table of contents. It calls one setup function per part. The parts are fetched and started each on its own, so one that fails takes no other with it.
 4. What is heavy or rare comes later through `import()`: the games when one is chosen, three.js when the intro plays, the people of the town when the street is still.
@@ -79,7 +79,7 @@ Around the walk lie the features, a folder each in `site/assets/js/`:
 | Folder              | What is in it                                                                                                                                   |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `intro/`            | The flight through space that opens a first visit, and every fourth one after it, unless reduced motion is asked for                            |
-| `town/`             | The welcome, the gate, the people who speak and the card with the visitor's cheese                                                              |
+| `town/`             | The way in on a first visit (`arrival/`), the gate, the people who speak and the card with the visitor's cheese                                 |
 | `street/`           | The walk itself and what stands along it, from the harbour to the abyss                                                                         |
 | `doors/`            | The film into a house with a page. One timeline plays a scene for each, and that page draws the last picture before its first paint and goes on |
 | `games/`, `scores/` | The games: rules in `sim/`, drawings in `views/`, one frame around them all. The high scores and the names on them                              |

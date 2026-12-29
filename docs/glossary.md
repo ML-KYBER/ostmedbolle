@@ -63,6 +63,7 @@ What a visitor can meet is Danish, and the code is English ([why](decisions/two-
 | `knap`, `kort`, `luk`                | button, map or card, close                                          |
 | `spil`, `topliste`, `navn`           | game, high scores, name                                             |
 | `velkomst`, `privat`, `samtykke`     | welcome, privacy, consent                                           |
+| `ankomst`, `velk-`                   | arrival, and what stands along it on a first visit                  |
 | `slange`, `vende`, `brud`, `fang`    | snake, memory, breakout, catch                                      |
 | `nat`, `dag`, `skygge`, `sol`        | night, day, shadow, sun                                             |
 | `BMO`, `KIT`                         | Bolle med Ost's grade, and the same with coffee and something sweet |

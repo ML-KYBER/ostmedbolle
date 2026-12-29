@@ -68,10 +68,10 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ### How a page starts
 
-- The head script: a few lines of inline code, allowed by their hash in the content policy, run before the first paint. They apply dark mode, decide whether the visit opens on the space intro, the welcome or the town, and on an intro load start fetching three.js and the 3D model at once, before any module has been read.
-- The first picture needs nothing more: the welcome and the town are HTML and CSS, so they stand on the screen before the modules arrive.
+- The head script: a few lines of inline code, allowed by their hash in the content policy, run before the first paint. They apply dark mode, decide whether the visit opens on the space intro, the way in along the quay or the town, and on an intro load start fetching three.js and the 3D model at once, before any module has been read.
+- The first picture needs nothing more: the sky, the crest and the town are HTML and CSS, so they stand on the screen before the modules arrive.
 - The entry module is a table of contents. It imports one setup function per part (dark mode, menus, songs, games, the map layer, the newsletter, the counting question and so on) and calls them in order. About 100 small modules load at the start, some 30 more bring the town to life right after, and the rest come through `import()` when they are needed.
-- Guards: the parts of the front page are fetched and started each on its own, so one that fails takes no other with it. If the town has not started after 9 seconds, the head script takes the welcome away and shows the town as it is.
+- Guards: the parts of the front page are fetched and started each on its own, so one that fails takes no other with it. If the town has not started after 9 seconds, the head script stops waiting for the walk in and shows the town as it is. The walk itself is never waited for more than 5 seconds: if a drawing is missing or slow, the visitor stands in the town at once and is asked there.
 - When a browser cannot draw 3D: one small module asks whether WebGL works, before any 3D code runs, and the head script asks for the space intro. If not, there is no intro, the map, the galaxy and the tower show the same places as lists, the bakery draws its bun by hand, and Bollehavet stays on the quay.
 - The other pages are built the same way on a smaller scale: one HTML file, one stylesheet, one entry module, and modules with one job each in the same folder. They share the palette, the fonts and the map's list of places, and most of them one page frame and the Menu button.
 
@@ -170,7 +170,9 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## Bollebyen: the front page
 
 - The front page is a town in one screen, walked sideways. The visitor plays the Bollenaut, a bun astronaut, and every building is a stop: Bolleborgen stands first, Kiosken is the last house in town, Skyggeborgen ends the town, and past its gate Afgrunden leads to a cave. At the far left a police barricade closes the street, and behind it lies the harbour (see Bollehavet). A board under the town sign points to it, and he walks into it as into the cave: the first walk stops at the barricade, the next push goes over it, and holding left goes straight in.
-- A first visit opens on the welcome: the round logo large in the sky, "Bollebyen" under it with its letters bobbing, and a hint to scroll or swipe. The logo lifts into the town's crest, the Bollenaut walks in to a striped barrier, and Tælleren, a bun with a clipboard, asks the counting question in a game dialogue box (see Visitor statistics). The barrier lifts, and he walks on to the castle gate while the town rises behind him.
+- A first visit is walked in from the harbour, with nothing to press. The Bollenaut comes in from the left past the capsule he landed in, still with its parachute, along the quay with the boathouse, a ship, a sleeping cat and a gull, and up on a paved square to the town gate with "Bollebyen" over it. There Tælleren, a bun with a clipboard, asks the counting question in a game dialogue box beside a lowered barrier (see Visitor statistics). The barrier lifts whatever the answer is, and he walks through the gate to the castle.
+- The way in takes five seconds and the way on under three. A key, a tap or a scroll makes him run, and the next one puts him there. Whoever has answered before, or whose browser sends a privacy signal, finds the barrier open and walks right through.
+- The whole way is one picture in five depths, moved by a camera that follows him. The sea lies open under the quay, and the picture rises as he nears the gate so that the question has room below him. The gate stands in the middle on every screen from 320 to 2560 points wide, and its sign hangs lower on its ropes where the screen is short.
 - At the gate the herald asks once: into the map, or see the town first ("Til kortet" or "Se byen"). "Se byen" lights the castle's second gate and its two room doors one by one.
 - A returning visitor skips all of this and stands where they left, and so does a visitor coming from another page of the site.
 - Every house with a page of its own has a film, in and out: Bolletårnet climbs its spiral stairs into the clouds, the bakery bakes six buns. It runs across two pages: the next one draws the same picture before its first paint, so the cut never shows. Coming back puts the Bollenaut in front of the house he went into, and a house he has visited wears a stamp.
@@ -206,13 +208,13 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Bollenaut (space intro)
 
-- A WebGL intro on the first visit and every fourth front-page load after that: the site opens in space with a 3D bun astronaut and lands after about 19 seconds: in the welcome on a first visit, otherwise in the town.
+- A WebGL intro on the first visit and every fourth front-page load after that: the site opens in space with a 3D bun astronaut and lands after about 19 seconds: at the quay on a first visit, otherwise in the town.
 - Before it plays, the head script makes a test WebGL2 context and reads the renderer name. No WebGL2, a software renderer or reduced motion skips the intro, and the scene fades out if it draws under about 12 frames a second in its first 1.5 s.
 - The astronaut is a glTF model recoloured to the brand in code. The Milky Way, a banded gas giant lit from behind and the environment map that turns the visor into a mirror are all generated in code; near dust gives parallax as the camera drifts.
 - Drag the astronaut to turn him (a raycast decides whether the drag started on him). A click sends a refraction shockwave: the frame is copied to a texture and redrawn through a distortion shader only while the wave runs.
 - A Niels Bohr quote types out, then an asteroid hits an orange sun, which explodes with a flash, debris and camera shake, and fire floods the screen.
 - On HDR screens with WebGPU the fire is a float16 canvas with extended tone mapping: a white-hot core brighter than white that cools into the normal fire colours over about 2 seconds.
-- The BMO lettering is cut out of the logo in a canvas and flies onto the live page's logo (the welcome's big logo on a first visit), so the page takes over without a cut.
+- The BMO lettering is cut out of the logo in a canvas and flies onto the live page's logo, so the page takes over without a cut.
 - three.js and the 925 KB model load only on intro loads. A watchdog falls back to the front page if anything fails.
 
 ## Games
@@ -504,7 +506,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## Accessibility
 
-- Reduced motion is honoured everywhere: the space intro is left out altogether, the town skips its welcome walk and reveal, the Bollenaut walks without a jump arc, the roofs stand still, menus open at once, the disco keeps still lights, the crown chase has no driving and no helicopter, the map jumps instead of flying, Bolletårnet and the bakery step and cut instead of gliding (see their sections), and confetti stays off.
+- Reduced motion is honoured everywhere: the space intro is left out altogether, a first visit starts at the town gate and not on the quay, the Bollenaut walks without a jump arc, the roofs stand still, menus open at once, the disco keeps still lights, the crown chase has no driving and no helicopter, the map jumps instead of flying, Bolletårnet and the bakery step and cut instead of gliding (see their sections), and confetti stays off.
 - The disco never flashes more than twice a second.
 - Keyboard: every game, the town, the tower and the bakery's steps work with keys, the seek bar is a slider, Escape closes every menu, and focus returns to the button that opened a panel after keyboard use. A tap or click leaves no stray focus ring, and a button that cannot be seen cannot be reached.
 - Screen readers: the page keeps its heading for screen readers, split letters are hidden behind the whole word, the dialogue boxes are labelled dialogs whose full text is in the page at once (the typing is only how it looks), icon buttons are labelled, toggles use `aria-pressed` and `aria-expanded`, results are announced through live regions, and memory cards name their motif. Every page sets its language.
@@ -594,7 +596,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Keyboard: a test walks every page with Tab, also while it loads, and fails if a stop is invisible, covered or outside the screen.
 - Browser tests in Playwright, in Chromium and WebKit with desktop and iPhone profiles, for the town and everything in it, the games and their lists, the crown chase, dark mode across every page, the map with the sun, the routes, the ratings and the vote, each of the nine other pages, the newsletter and every Studio screen. Firefox opens every page in two sizes, with and without WebGL, and plays every film. Before a release the whole set runs, and every page is opened once more from the finished package in all three engines.
 - API test suites run against a local server with an empty data folder: every limit, a shifted clock for closing vote rounds, and a fake SMTP server with a test certificate.
-- A security check loads the site, walks the welcome, plays the songs, games, disco and intro, and fails on any CSP or Trusted Types violation or page error.
+- A security check loads the site, walks in from the quay, plays the songs, games, disco and intro, and fails on any CSP or Trusted Types violation or page error.
 - Phone sizes: iPhone SE (320 px), iPhone at 375 and 390 px, Pro Max (430 px), Pixel 7 and landscape, checked for text under 13 px, contrast, tap targets under 44 px and overflow.
 - Studio's layout probe opens every screen in every state, light and dark, at eleven sizes from 320 × 568 to 2560 × 1305. It fails on sideways scroll, clipped text, small targets or fields, low contrast, motion under reduced motion and policy violations, and measures layout shifts and long tasks with the CPU slowed four times.
 - Studio's attack tests try replayed and expired challenges, wrong origins, missing user verification, a counter going back, session fixation, cross-site requests, tampered ciphertext, swapped associated data, a changed Logbog line and blocked paths and methods.

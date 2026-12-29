@@ -4,6 +4,8 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 
 ## 29 December 2026
 
+- A first visit walks into the town. The title screen with its button is gone: the bun comes in along the quay at Bollehavet, past the capsule he landed in, and up to a town gate where Tælleren asks the counting question. The barrier lifts and he walks on to the castle. A key, a tap or a scroll hurries him.
+- On a phone held sideways the whole counting question can be read without scrolling.
 - Bollekortet shows the bakeries BMO has not reviewed from the start, as small pale buns under BMO's own. The switch in the globe menu takes them away, and that is remembered.
 - A fourth button in the menu at the bottom of the front page leads to the code on GitHub. The name of a button comes up in place of the line above the menu, close to the button it belongs to.
 - The privacy text and the README say in four short sentences what the site is and who made it.
