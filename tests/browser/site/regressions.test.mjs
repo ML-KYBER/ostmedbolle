@@ -326,6 +326,32 @@ const touchTargets = async browser => {
   await context.close();
 };
 
+const REPOSITORY = 'https://github.com/ML-KYBER/ostmedbolle';
+
+const codeLink = async browser => {
+  const { context, page } = await fresh(browser, { viewport: { width: 1440, height: 900 } });
+  await context.route('https://github.com/**', route => route.fulfill({ body: 'GitHub' }));
+  const code = page.locator('.mini .kode');
+  const color = () => code.locator('svg').evaluate(svg => getComputedStyle(svg).fill);
+  const day = await color();
+  await page.locator('.mini .mode').first().click();
+  await page.waitForSelector('html.dark');
+  const night = await color();
+  check(
+    `desk: GitHub's mark is black by day and white by night`,
+    day === 'rgb(0, 0, 0)' && night === 'rgb(255, 255, 255)',
+    `${day} ${night}`,
+  );
+  const [opened] = await Promise.all([context.waitForEvent('page'), code.click()]);
+  await opened.waitForURL(REPOSITORY);
+  check(
+    `desk: the GitHub button opens the repository beside the town`,
+    opened.url() === REPOSITORY && page.url() === `${BASE}/`,
+    `${opened.url()} ${page.url()}`,
+  );
+  await context.close();
+};
+
 const sizes404 = async (browser, tag, options) => {
   const { context, page } = await openVisitor(browser, BASE, { device: options, first: true });
   await page.goto(`${BASE}/404.html`);
@@ -772,6 +798,7 @@ const inSafari = async () => {
   await thanks(safari, phone, 'webkit iphone', true);
   await scrollFade(safari, phone, 'webkit iphone', true);
   await touchTargets(safari);
+  await codeLink(safari);
   await boards(safari, 'webkit');
   const upright = { ...phone, viewport: { width: 390, height: 844 } };
   await crownStays(safari, 'webkit 390x844', upright, [10, 108], [122, 166]);

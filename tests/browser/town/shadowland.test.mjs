@@ -151,8 +151,8 @@ const landAndCastle = async (page, { label }) => {
     JSON.stringify([shape.kiosk, shape.land, shape.shadow]),
   );
   check(
-    `${label}: the dock has three buttons and no studio key`,
-    shape.dock === 3 && shape.studioInFooter === 0,
+    `${label}: the dock has four buttons and no studio key`,
+    shape.dock === 4 && shape.studioInFooter === 0,
     `${shape.dock} ${shape.studioInFooter}`,
   );
   check(`${label}: the chip still counts 12 places`, /^\d+\/12$/.test(shape.chip), shape.chip);

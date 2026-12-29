@@ -1,6 +1,6 @@
 # ostmedbolle.dk
 
-> A fan site for Bolle med Ost, the Instagram account that reviews Danish cheese buns. Built in December 2026 as a side project next to a group project at EK, to see how far a fan site can go. It is not the group's exam delivery and not Bolle med Ost's official site, which is bollemedost.dk. The name, the logo, the reviews and the grades are Bolle med Ost's. The code is free under the MIT licence.
+> A fan site for Bolle med Ost, the Instagram account that reviews Danish cheese buns. Built in December 2026 as a side project next to a group project at EK, to see how far a fan site can go. It is not the group's exam delivery and not Bolle med Ost's official site, which is bollemedost.dk. The name, the logo, the reviews and the grades are Bolle med Ost's. The code is free under the MIT licence, on [GitHub](https://github.com/ML-KYBER/ostmedbolle).
 
 The group's graded work is handed in separately. Every page here is noindex on purpose.
 
@@ -191,7 +191,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - There the paving breaks into dark rock with glowing cracks, which runs on into Bolleflugten's own. The glow breathes but does not rise with the dusk, which would repaint a large layer every frame.
 - The dark mode switch turns the street from day to night: the sun sets, the moon rises, walls and roofs go to dusk tones, and the windows and lamps light up. The house he stands at keeps its full day colours and a glow, so the eye knows where he is, and each house lights a sign of its own, such as the bakery's oven or the tower's ramp windows. Snow falls over the town from December to February and stops where Skyggelandet begins, December adds Christmas lights, and the street dresses up for New Year's Eve, fastelavn, Easter and Sankt Hans.
 - The logo keeps its effects as the crest: it tilts towards the mouse, its text ring turns once on hover, a tap squishes it with crumbs, and a small "Fanside" label sits across its bottom edge.
-- A dock of sticker buttons at the bottom holds dark mode, the newsletter, and privacy and cookies (a shield).
+- A dock of sticker buttons at the bottom holds dark mode, the newsletter, privacy and cookies (a shield), and a link to the code on GitHub.
 - Dark mode is a 4-second sequence: the logo flips like a coin into a cheese moon, the palette runs through a sunset and stars pop in. Going light shows a sesame-bun sun at dawn.
 - The palette colours are registered with `@property` so they interpolate. The saved choice is applied before the first paint and follows the visitor to the map, the other pages and every open tab. Bollegalaksen and Bolleregnskabet keep a look of their own.
 - The map opens as a layer over the page, prepared while the visitor stands at the castle. The address bar shows /kort/ through the History API, and back and forward behave like page changes.
