@@ -1,4 +1,4 @@
-import { addDays, daylightOn, sunAt, timeAt } from './sun.js';
+import { addDays, dayOf, daylightOn, minutesInto, sunAt, timeAt } from './sun.js';
 
 const SKYLINE = { first: 40, step: 2, unitsPerDegree: 4 };
 const LOWEST_SUN = 2.5;
@@ -12,6 +12,7 @@ const skylines = new Map();
 const courses = new Map();
 let rebuilt = [];
 let loading = null;
+let shown = { day: '', runs: [] };
 
 export const loadSkylines = () =>
   (loading ??= import('../../horisonter.js').then(
@@ -45,13 +46,6 @@ const isLit = ({ levels }, { apparent, azimuth }) => {
   return apparent > level / SKYLINE.unitsPerDegree;
 };
 
-export const sunnySlugs = time => {
-  const sun = sunAt(time);
-  const sunny = new Set();
-  for (const [slug, skyline] of skylines) if (isLit(skyline, sun)) sunny.add(slug);
-  return sunny;
-};
-
 const courseOf = day => {
   if (!courses.has(day)) {
     const { rise, set } = daylightOn(day);
@@ -79,6 +73,23 @@ export const sunRuns = (slug, day) => {
   return runs
     .filter(([from, to]) => to - from >= SHORTEST_RUN)
     .map(([from, to]) => [toNearest(from), toNearest(to)]);
+};
+
+const runsOn = day => {
+  if (shown.day !== day || shown.runs.length !== skylines.size)
+    shown = { day, runs: [...skylines.keys()].map(slug => [slug, sunRuns(slug, day)]) };
+  return shown.runs;
+};
+
+export const sunnySlugs = time => {
+  const day = dayOf(time);
+  const now = minutesInto(day, time);
+  const isSunny = ([, runs]) => runs.some(([from, to]) => now >= from && now < to);
+  return new Set(
+    runsOn(day)
+      .filter(isSunny)
+      .map(([slug]) => slug),
+  );
 };
 
 export const nextSunnyDay = (slug, day) => {
