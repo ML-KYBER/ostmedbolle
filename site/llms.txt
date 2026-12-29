@@ -11,8 +11,9 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 ## At a glance
 
 - Two sites: ostmedbolle.dk, open to everyone, and studio.ostmedbolle.dk, the private app where Bolle med Ost's reviews are written, signed and published. One signed file connects them.
-- Eleven pages: a town to walk through, a map of every reviewed place, a small sea to sail, and eight pages that each turn the same 121 reviews into something else: a price index, a story, a stock exchange, a galaxy, a tower to climb, a contest between districts, a bun simulator and a horoscope.
+- Eleven pages: a town to walk through, a map of every reviewed place, a sea to sail, and eight pages that each turn the same 121 reviews into something else: a price index, a story, a stock exchange, a galaxy, a tower to climb, a contest between districts, a bun simulator and a horoscope.
 - Around them: six games, four original songs, a walking route planner, a map of the sun, ratings, a monthly vote, a newsletter and a handful of easter eggs, one of them a police chase.
+- One universe: the same Bollenaut walks the town, runs through the cave, climbs the tower and sails the sea, in the hat he wore last. One economy runs through it, on cheese: earned in the street, in the cave, on won bets and at sea, and spent on hats, boats, the harbour and bail. Cheese is points, never money.
 - Code: about 900 JavaScript modules of the site's own in 94,000 lines, half of them 82 lines or shorter. With Studio, the build scripts and the tests the project is about 250,000 lines, libraries not counted.
 - Server: static files, seven small PHP endpoints and seven SQLite files.
 - Security: a content policy that starts from nothing allowed, Trusted Types, high scores played again on the server, reviews signed on the reviewer's phone, and no passwords in Studio.
@@ -44,7 +45,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - [Bolleflugten](https://ostmedbolle.dk/#bolleflugten): the runner game in the cave past Skyggeborgen; the link puts you at its signpost
 - [Gæt bollen](https://ostmedbolle.dk/kort/#gaet-bollen): the map's daily guessing game, opened directly
 - [Bolletårnet](https://ostmedbolle.dk/taarnet/): every reviewed place as a bun in a round tower, walked up by the visitor's own Bollenaut and rolled down against the clock. `/taarnet/#name` opens one niche.
-- [Bollehavet](https://ostmedbolle.dk/havet/): a small sea behind the town's harbour, sailed in a boat made of bread, with eight missions
+- [Bollehavet](https://ostmedbolle.dk/havet/): a sea behind the town's harbour with ten places and eight missions, sailed in a boat made of bread
 - [Bydelskampen](https://ostmedbolle.dk/bydel/): Copenhagen's districts compete for medals on score, price and number of places
 - [Bollesimulatoren](https://ostmedbolle.dk/bag/): a morning in a drawn bakery: bake a bun by hand in seven steps and wait for the verdict
 - [Bollehoroskopet](https://ostmedbolle.dk/horoskop/): twelve bun signs and a new horoscope every day
