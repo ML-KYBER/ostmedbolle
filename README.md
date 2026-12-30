@@ -79,7 +79,7 @@ npm run start:studio   # BMO Studio on port 8001, with an invitation for you
 npm test               # rules and endpoints
 ```
 
-The endpoints make their own databases in `data/` at the first request. The invitation to Studio asks for a passkey, so it takes a computer with a fingerprint reader or a phone beside it. The tests in browsers need those browsers once: `npx playwright install`.
+The endpoints make their own databases in `data/` at the first request. The invitation to Studio asks for a passkey, so it takes a computer with a fingerprint reader or a phone beside it. The browser tests need their browsers installed once: `npx playwright install`.
 
 ## Read more
 
