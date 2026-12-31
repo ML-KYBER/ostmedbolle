@@ -164,7 +164,7 @@ The screens lie in folders by subject: `review/`, `places/`, `publish/`, `instag
 
 Studio loads nothing from any address but its own, so it carries copies of what it shares with the site: the map's code, the rule for the scores, the pictures and the fonts. `tests/unit/studio-copies.test.mjs` fails as soon as one of them is changed on one side only.
 
-Studio's server has one address, `api.php`, with the name of the action in it. `studio/app/start.php` checks the request and finds the action in `studio/app/actions/`, where each one says who may use it: anybody, a member, or a member who has just shown the passkey again (`routes.php`). The work is done in the files beside it: `data*.php` for places and visits, `publish*.php` for the signed list, `team-keys.php` and `drafts.php` for what only the members' devices can open, `stats*.php` for the totals and `security-*.php` for what the security page checks. `database.php` and `crypto.php` store and seal it, and `cli/` has the commands for the shell.
+Studio's server has one address, `api.php`, with the name of the action in it. `studio/app/start.php` checks the request and finds the action in `studio/app/actions/`, where each one says who may use it: anybody, a member, or a member who has just shown the passkey again for that kind of action (`routes.php`). The work is done in the files beside it: `data*.php` for places and visits, `publish*.php` for the signed list, `team-keys.php`, `team-rotation.php` and `drafts.php` for what only the members' devices can open, `stats*.php` for the totals and `security-*.php` for what the security page checks. `database.php` and `crypto.php` store and seal it, and `cli/` has the commands for the shell.
 
 ## What keeps it this way
 

@@ -12,6 +12,7 @@ Short records of the choices that shaped the code: what was decided, why, and wh
 | [Scores are played again](scores-are-played-again.md)            | The server runs the visitor's inputs through the same game                   |
 | [Reviews are signed on the phone](reviews-are-signed.md)         | The browser checks a signature and a Merkle tree before it shows a place     |
 | [Passkeys only](passkeys-only.md)                                | Studio has its own origin and no passwords                                   |
+| [One key for the team](team-key.md)                              | The server never has it, two people compare it, and it can be changed        |
 | [New cryptography beside the old](post-quantum-in-pairs.md)      | Post-quantum algorithms never stand alone                                    |
 | [Routes are worked out in the browser](routes-in-the-browser.md) | A walking network of our own and a worker instead of a route service         |
 | [Shadows on the graphics chip](shadows-on-the-gpu.md)            | The houses are sent once, only the sun moves                                 |

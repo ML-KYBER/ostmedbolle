@@ -25,9 +25,17 @@ To take a release back, copy its folder in place again. For Studio that is `stud
 ssh ostmedbolle 'cp -a rollback/2026-12-25-17-45/public_html/. public_html/'
 ```
 
-In December 2026 the databases of the ratings, the newsletter and Studio went to schema 3, and they change the first time the new code opens them. A release from before that cannot be put back by its code alone: fix forward. The databases of the game runs, the names, the ratings, the votes and the newsletter are also cleaned once (`VACUUM`), which needs free disk space about the size of each file. When that fails, the log gets a line and a later request tries again.
+In December 2026 the databases of the ratings and the newsletter went to schema 3 and Studio's went to 4, and they change the first time the new code opens them. A release from before that cannot be put back by its code alone: fix forward. The databases of the game runs, the names, the ratings, the votes and the newsletter are also cleaned once (`VACUUM`), which needs free disk space about the size of each file. When that fails, the log gets a line and a later request tries again.
 
 A test builds both releases and compares every script, and every rule a page gets, with the source, so the finishing never changes what the code does (`tests/unit/release.test.mjs`).
+
+## When the team has a new key
+
+A member [changes the team's key](decisions/team-key.md) in Studio, under Sikkerhed. The public site has the key in its code, so Studio then refuses to publish until the site has been released with the new one:
+
+1. `ssh ostmedbolle php studio-app/studio_admin.php udgivet noegle` prints the finished `TEAM_KEYS` line. The new key stands in it, and beside it the old one with the root of the list it signed last, so that list and no other still counts.
+2. Put the line in `site/assets/js/places/publication.js` and release the site.
+3. Publish from Studio. The old key can leave the line at the release after that.
 
 ## Updating three.js
 
@@ -72,4 +80,4 @@ ssh ostmedbolle php -- report < tools/server/votes.php
 
 ## A new server
 
-There is nothing to install, and the mail account is the only thing to set. The host has to allow `Options`, rewrite rules and headers in `.htaccess`: where it refuses one of them, every page answers 500, so try the file in a folder of its own first. Every endpoint creates its own database at the first request, and the first key is made the same way. `studio/app/cli/selftest.php` says what is missing.
+There is nothing to install, and the mail account is the only thing to set. Both the site and Studio are in production unless they are told otherwise: `BMO_MODE=test` and `STUDIO_MODE=test` only work on PHP's built-in server, and any other mode, or a PHP older than 8.5, gets the answer 500 and a line in the log. The host has to allow `Options`, rewrite rules and headers in `.htaccess`: where it refuses one of them, every page answers 500, so try the file in a folder of its own first. Every endpoint creates its own database at the first request, and the first key is made the same way. `studio/app/cli/selftest.php` says what is missing.

@@ -66,6 +66,7 @@ What a visitor can meet is Danish, and the code is English ([why](decisions/two-
 | `ankomst`, `velk-`                   | arrival, and what stands along it on a first visit                  |
 | `slange`, `vende`, `brud`, `fang`    | snake, memory, breakout, catch                                      |
 | `nat`, `dag`, `skygge`, `sol`        | night, day, shadow, sun                                             |
+| `hold`, `aftryk`, `skift`, `boks`    | team, fingerprint, change, something sealed                         |
 | `BMO`, `KIT`                         | Bolle med Ost's grade, and the same with coffee and something sweet |
 
 ## From the trade
@@ -79,6 +80,7 @@ What a visitor can meet is Danish, and the code is English ([why](decisions/two-
 | Byte range     | A request for one piece of a file. The map reads single tiles out of an archive that way                                 |
 | ETag           | A short name for the version of a file. The browser sends it back and hears whether anything has changed                 |
 | Passkey        | A key that belongs to one address and stays on the device, opened with a face or a finger instead of a password          |
+| Fingerprint    | A short print of a key. Two people read it to each other, and know that they look at the same key                        |
 | Proof of work  | A small calculation that has to come with a form. One visitor does not notice it, somebody who sends thousands does      |
 | Merkle tree    | Hashes of hashes, up to a single one at the top. Whoever signs that one has signed every line below it                   |
 | HKDF           | Makes several keys out of one secret, each good for one thing only                                                       |
