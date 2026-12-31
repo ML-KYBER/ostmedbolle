@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/clock.php';
 require_once __DIR__ . '/confirmation-mail.php';
+require_once __DIR__ . '/mode.php';
 require_once __DIR__ . '/storage.php';
 
 const CONNECT_SECONDS = 10;
@@ -11,7 +12,7 @@ const ANSWER_SECONDS = 15;
 function send_confirmation(string $to, #[SensitiveParameter] string $token): bool
 {
     $message = confirmation_message($to, $token);
-    $local = PHP_SAPI === 'cli-server';
+    $local = is_test_mode();
     $test = $local ? (string) getenv('BMO_SMTP_TEST') : '';
     if ($local && $test === '') {
         return getenv('BMO_POST_NEDE') !== '1' && put_in_folder($message);

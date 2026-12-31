@@ -146,7 +146,7 @@ Each endpoint is one file with one job. Nobody logs in on the public site, so th
 | `stat.php`       | Totals per hour, after a yes                                                             |
 | `steder.php`     | The signed list of places, read only                                                     |
 
-An endpoint reads its request, calls the parts it needs and answers. The parts are in `site/api/lib/`, one job a file, and the web server refuses to serve them. `http.php` is the door all requests go through: which methods, who may ask, how large and how deep a request may be, and what a refusal looks like. `database.php` opens the databases, `score-list.php` keeps the scores in a JSON file under a lock, `visitor.php` has the keyed hashes that stand in for addresses, and `proof-of-work.php` the signed challenge.
+An endpoint reads its request, calls the parts it needs and answers. The parts are in `site/api/lib/`, one job a file, and the web server refuses to serve them. Every endpoint first requires `guard.php`, which answers 500 on a PHP older than 8.5 and on a `BMO_MODE` that does not fit the server: only PHP's built-in server with `BMO_MODE=test` is a test (`mode.php`). `http.php` is the door all requests go through: which methods, who may ask, how large and how deep a request may be, and what a refusal looks like. `database.php` opens the databases, `score-list.php` keeps the scores in a JSON file under a lock, `visitor.php` has the keyed hashes that stand in for addresses, and `proof-of-work.php` the signed challenge.
 
 ### One vote, from the button to the database
 

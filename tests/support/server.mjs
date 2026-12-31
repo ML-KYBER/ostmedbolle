@@ -56,7 +56,12 @@ export const serve = async ({
 } = {}) => {
   const own = port ?? (await freePort());
   const server = spawn('php', ['-S', `127.0.0.1:${own}`, '-t', root, router], {
-    env: { ...process.env, PHP_CLI_SERVER_WORKERS: String(workers), ...env },
+    env: {
+      ...process.env,
+      BMO_MODE: 'test',
+      PHP_CLI_SERVER_WORKERS: String(workers),
+      ...env,
+    },
     stdio: onError ? ['ignore', 'ignore', 'pipe'] : 'ignore',
     detached: true,
   });
