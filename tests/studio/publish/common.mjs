@@ -115,7 +115,7 @@ declare(strict_types=1);
 return [
     'test-trin' => ['method' => 'POST', 'needs' => 'session', 'limit' => null, 'run' => static function (array $b, ?array $s): array {
         tx(static function () use ($s): void {
-            stepup_mark();
+            stepup_mark('udgiv');
             log_append('trin', $s['medlem'], ['passkey' => $s['passkey']]);
         });
         return [];

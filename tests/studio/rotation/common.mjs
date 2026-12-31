@@ -11,6 +11,7 @@ import { capture } from '../e2e/leaks.mjs';
 export const { check, finish, step } = createStudioSuite();
 export { call, ref, waitState };
 
+export const HOME = '[data-skaerm="hjem"]';
 export const PRINT = /^([0-9a-f]{4} ){7}[0-9a-f]{4}$/;
 export const fromText = text => Buffer.from(text, 'base64url');
 
@@ -73,7 +74,8 @@ export async function setUp() {
   };
   const cli = (...args) => studioAdmin(studio.env, args).stdout;
   // At noon the day has hours behind it, whatever time the test runs.
-  setClock(studio.data, php("echo strtotime('today 12:20') - time();"));
+  const offset = Number(php("echo strtotime('today 12:20') - time();"));
+  setClock(studio.data, offset);
   const browser = await chromium.launch();
   const errors = [];
   const prf = {};
@@ -108,7 +110,7 @@ export async function setUp() {
     await browser.close();
     await studio.close();
   };
-  return { studio, php, cli, open, joinAs, stored, secretOf, errors, close };
+  return { studio, offset, php, cli, open, joinAs, stored, secretOf, errors, close };
 }
 
 /** Presses the button of the sheet that asks for Face ID, and gives what it asked for. */
@@ -134,6 +136,10 @@ export const shownPrint = async (page, within) =>
 export const go = (page, hash) =>
   page.evaluate(to => import('/assets/js/core/shell.js').then(shell => shell.navigate(to)), hash);
 
+/** A button on Hjem, which stays behind when a sheet is open. */
+export const button = (page, text) => page.locator(`${HOME} button:has-text("${text}")`);
+export const inSheet = (page, text) => page.locator(`.ark button:has-text("${text}")`);
+
 /** Runs code in the page with Studio's own modules at hand. */
 export const inPage = (page, fn, arg) =>
   page.evaluate(`(async () => {
@@ -145,5 +151,16 @@ export const inPage = (page, fn, arg) =>
     ]);
     return (${fn.toString()})({ keys, api, stats, state: state.state }, ${JSON.stringify(arg ?? null)});
   })()`);
+
+/** What a draft says on one member's phone. */
+export const readDraft = (page, id) =>
+  inPage(
+    page,
+    async ({ keys, api }, which) => {
+      const { kladder } = await api.get('kladder');
+      return (await keys.openDraft(which, kladder.find(row => row.id === which).boks)).navn;
+    },
+    id,
+  );
 
 export const shared = {};

@@ -8,13 +8,15 @@
   gap: 0.8rem;
   margin: -0.3rem 0 0.9rem;
 }
-.kladde .gemt.stille {
-  visibility: hidden;
+.kladde .gemt {
+  margin-right: auto;
 }
 .kladde .link {
   justify-content: flex-end;
   margin-block: -0.8rem;
   font-size: 0.8rem;
+}
+.kladde .link:last-child {
   color: var(--fejl);
 }
 #handling .btn .ik {

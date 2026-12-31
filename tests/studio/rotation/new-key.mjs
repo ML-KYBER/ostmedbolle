@@ -7,15 +7,16 @@ import {
   fromText,
   go,
   inPage,
+  inSheet,
   ref,
   shared,
   shownPrint,
 } from './common.mjs';
 
-const TEXT = { draft: 'Kladde fra Test A', other: 'Kladde fra Test B' };
-const NOTES = { before: 'Noten, før den blev rettet', after: 'Noten, som den er nu' };
+export const TEXT = { draft: 'Kladde fra Test A', other: 'Kladde fra Test B' };
+export const NOTES = { before: 'Noten, før den blev rettet', after: 'Noten, som den er nu' };
 
-const newId = () => randomBytes(16).toString('hex');
+export const newId = () => randomBytes(16).toString('hex');
 
 /** Counted page views in hours that have closed: two today, and three on earlier days. */
 const COUNTED = `
@@ -39,7 +40,7 @@ const saveDraft = (page, id, navn) =>
     { id, navn },
   );
 
-const loadNumbers = page =>
+export const loadNumbers = page =>
   inPage(page, async ({ stats }) => {
     const { ready, failed, days } = await stats.loadStats({ days: 0 });
     return { ready, failed, days: [...(days ?? [])] };
@@ -59,7 +60,7 @@ async function saveNoteTwice(page, uid) {
 }
 
 /** Everything sealed with the team's secret, and what one secret makes of it. */
-function openedWith(secret, stored) {
+export function openedWith(secret, stored) {
   const { draftKey } = ref.teamKeys(secret);
   const attempt = open => {
     try {
@@ -92,20 +93,21 @@ function openedWith(secret, stored) {
   };
 }
 
-const everythingOpens = opened =>
+export const everythingOpens = (opened, note = NOTES.after) =>
   JSON.stringify(opened) ===
   JSON.stringify({
     drafts: [TEXT.draft, TEXT.other],
-    notes: [NOTES.after],
+    notes: [note],
     undo: [NOTES.before],
     days: [11, 4],
     hours: [2, 3],
   });
 
-const nothingOpens = opened => Object.values(opened).every(list => list.every(x => x === null));
+export const nothingOpens = opened =>
+  Object.values(opened).every(list => list.every(x => x === null));
 
 /** What is stored, with the draft of A before the one of B. */
-function storedInOrder() {
+export function storedInOrder() {
   const stored = shared.t.stored();
   const own = row => (row.id === shared.draftA ? 0 : 1);
   return { ...stored, kladde: [...stored.kladde].sort((a, b) => own(a) - own(b)) };
@@ -147,12 +149,12 @@ export async function theKeyIsChanged() {
   const { t, pA } = shared;
   await pA.click('[data-skaerm="hjem"] .kort.advarsel button');
   await pA.waitForSelector('#skift-titel');
-  await pA.click('.ark button:has-text("Skift nøglen")');
+  await inSheet(pA, 'Skift nøglen').click();
   const asked = await faceId(pA);
   check('change: Face ID says what it is for', asked.includes('holdets nøgle'), asked);
-  await pA.waitForSelector('.ark button:has-text("Færdig"):visible', { timeout: 30000 });
+  await inSheet(pA, 'Færdig').waitFor({ timeout: 30000 });
   const print = await shownPrint(pA, '.ark');
-  await pA.click('.ark button:has-text("Færdig")');
+  await inSheet(pA, 'Færdig').click();
   await pA.waitForSelector('#skift-titel', { state: 'detached' });
   check('change: the team has a new print', print !== shared.teamPrint, print);
   shared.teamPrint = print;

@@ -1,6 +1,6 @@
 import { h, icon, clear } from '../core/dom.js';
 import { get } from '../core/api-client.js';
-import { state } from '../core/state.js';
+import { state, subscribe } from '../core/state.js';
 import { setActionBar } from '../core/shell.js';
 import { namesByCount } from '../core/format.js';
 import { normaliseLink, today, tomorrow } from './typed-values.js';
@@ -94,17 +94,14 @@ function linkField(ctx, details) {
   return { link, hint };
 }
 
-function noteField(ctx, details) {
-  if (state.locked) {
-    return h(
-      'div.felt.hemmelig',
-      h('span', icon('laas', 's'), 'Privat note'),
-      h(
-        'div.laast',
-        'Lås telefonen op for at skrive en privat note. Kladden gemmes først, når telefonen er låst op.',
-      ),
-    );
-  }
+const lockedNote = () =>
+  h(
+    'div.felt.hemmelig',
+    h('span', icon('laas', 's'), 'Privat note'),
+    h('div.laast', 'Lås telefonen op for at se og skrive den private note.'),
+  );
+
+function openNote(ctx, details) {
   const area = h('textarea', { rows: 2, maxlength: 1500, value: details.note });
   area.addEventListener('input', () => {
     details.note = area.value;
@@ -116,6 +113,22 @@ function noteField(ctx, details) {
   });
   note.classList.add('hemmelig');
   return note;
+}
+
+/** The note leaves the screen when Studio locks itself, and is back when it is unlocked. */
+function noteField(ctx, details) {
+  let isLocked = null;
+  let field = null;
+  const paint = () => {
+    if (isLocked === state.locked) return;
+    isLocked = state.locked;
+    const next = isLocked ? lockedNote() : openNote(ctx, details);
+    field?.replaceWith(next);
+    field = next;
+  };
+  paint();
+  ctx.stops.push(subscribe(paint));
+  return field;
 }
 
 export function detailsStep(ctx) {

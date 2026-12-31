@@ -3,12 +3,15 @@ import { get } from '../core/api-client.js';
 import { state, subscribe } from '../core/state.js';
 import { clock } from '../core/format.js';
 import { confirmSheet, navigate, notify } from '../core/shell.js';
+import { canUnlock } from '../keys/lock-reasons.js';
 import { lockedCard } from '../keys/locked-card.js';
+import { stepUp } from '../keys/step-up.js';
 import { validateStep } from './review-rules.js';
 import {
   deleteDraft,
   draftFull,
   draftStatus,
+  draftsSaved,
   emptyDraft,
   isLockedAway,
   loadDraft,
@@ -85,6 +88,7 @@ async function askToDelete(ctx) {
 
 function statusLine(ctx) {
   const line = h('p.gemt', { role: 'status' });
+  const open = h('button.link', { type: 'button', onclick: () => stepUp('laas-op') }, 'Lås op');
   const remove = h(
     'button.link',
     {
@@ -97,17 +101,18 @@ function statusLine(ctx) {
   );
   ctx.paintStatus = () => {
     const saved = draftStatus(ctx.draft.id);
-    const text = statusText(ctx.draft.id, saved);
-    line.classList.toggle(
-      'stille',
-      !saved && state.locked && ctx.step === 3 && !draftFull(ctx.draft.id),
-    );
-    clear(line).append(icon('laas', 's'), text);
+    clear(line).append(icon('laas', 's'), statusText(ctx.draft.id, saved));
+    open.hidden = !state.locked || !canUnlock();
     remove.hidden = !saved;
   };
   ctx.paintStatus();
-  ctx.stops.push(subscribe(() => ctx.paintStatus()));
-  return h('div.kladde', line, remove);
+  ctx.stops.push(
+    subscribe(() => {
+      ctx.paintStatus();
+      draftsSaved().then(() => ctx.alive && ctx.paintStatus());
+    }),
+  );
+  return h('div.kladde', line, open, remove);
 }
 
 async function placeFor(id) {

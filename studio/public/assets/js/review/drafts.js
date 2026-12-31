@@ -1,5 +1,5 @@
 import { ApiError, get, post } from '../core/api-client.js';
-import { state } from '../core/state.js';
+import { state, subscribe } from '../core/state.js';
 import { openDraft, sealDraft } from '../keys/e2e-keys.js';
 import { notify } from '../core/shell.js';
 import { hex } from '../keys/bytes.js';
@@ -111,6 +111,14 @@ export function saveDraft(draft) {
   queue = job.catch(() => null);
   return job;
 }
+
+/** What was written while the device was locked is saved as soon as it is unlocked. */
+subscribe((current, patch) => {
+  if (!('locked' in patch) || state.locked) return;
+  for (const id of unsaved.keys()) saveDraft(memory.get(id));
+});
+
+export const draftsSaved = () => queue;
 
 export function draftFull(id) {
   return full.has(id);

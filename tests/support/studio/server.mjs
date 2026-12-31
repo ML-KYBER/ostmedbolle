@@ -70,9 +70,9 @@ const studioPhp = (env, code, args = []) => {
   return run.stdout.trim();
 };
 
-/** Marks every session as just confirmed, so that a change does not ask for the passkey. */
-export const renewSessions = env =>
-  studioPhp(env, "db_run('UPDATE session SET trin = ?', [now()]);");
+/** Marks every session as just confirmed for one kind of action, so that it does not ask again. */
+export const renewSessions = (env, kind = 'ret') =>
+  studioPhp(env, "db_run('UPDATE session SET trin = ?, handling = ?', [now(), $argv[1]]);", [kind]);
 
 /** Empties the counters behind the request limits, for a suite that asks more than a person would. */
 export const clearLimits = env => studioPhp(env, "db_run('DELETE FROM forsoeg');");

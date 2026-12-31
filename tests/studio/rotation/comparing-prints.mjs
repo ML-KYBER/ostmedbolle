@@ -1,19 +1,18 @@
 import {
+  HOME,
   PRINT,
+  button,
   call,
   check,
   faceId,
   fromText,
   go,
+  inSheet,
   printOf,
   shared,
   shownPrint,
   waitState,
 } from './common.mjs';
-
-const HOME = '[data-skaerm="hjem"]';
-const button = (page, text) => page.locator(`${HOME} button:has-text("${text}")`);
-const inSheet = (page, text) => page.locator(`.ark button:has-text("${text}")`);
 
 /** The first member makes the key, so there is nobody to compare it with. */
 export async function theFirstMember() {
@@ -48,7 +47,8 @@ async function theyDiffer() {
   return ownPrint;
 }
 
-async function theyAreTheSame(ownPrint) {
+/** A compares the print of B's phone and gives it the key, and B's phone takes it. */
+export async function theyAreTheSame(ownPrint) {
   const { pA, pB } = shared;
   await button(pA, 'Giv adgang').click();
   await pA.waitForSelector('#adgang-titel');
