@@ -31,11 +31,17 @@ A test builds both releases and compares every script, and every rule a page get
 
 ## When the team has a new key
 
-A member [changes the team's key](decisions/team-key.md) in Studio, under Sikkerhed. The public site has the key in its code, so Studio then refuses to publish until the site has been released with the new one:
+A member [changes the team's key](decisions/team-key.md) in Studio, under Sikkerhed. The public site has the key in its code, so Studio then refuses to publish until the site has been released with the new one. It looks in the `public_html/` beside it, and where there is none it does not ask.
 
-1. `ssh ostmedbolle php studio-app/studio_admin.php udgivet noegle` prints the finished `TEAM_KEYS` line. The new key stands in it, and beside it the old one with the root of the list it signed last, so that list and no other still counts.
+1. `ssh ostmedbolle php studio-app/studio_admin.php udgivet noegle` prints the finished `TEAM_KEYS` line. The new key stands in it, and beside it the old one with the root of the list it signed last, so that list and no other still counts. If the published list is not in order, the old key is left out, and the command says why.
 2. Put the line in `site/assets/js/places/publication.js` and release the site.
 3. Publish from Studio. The old key can leave the line at the release after that.
+
+## Putting a backup back
+
+Keep the `studio.sqlite` in use before an older one takes its place. If the team's key was changed after the backup, the newer file has the only copy of the newer key, and that key is what opens the statistics: they are not part of a backup, since the hour that is still open lies there in the clear.
+
+The phones notice that the key is an older one and ask before they use it. The statistics then say that the key does not fit. The button there gives them the older key and deletes the hours it cannot open, so press it only when the newer database is not coming back.
 
 ## Updating three.js
 

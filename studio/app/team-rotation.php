@@ -4,7 +4,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/stats.php';
 require_once __DIR__ . '/team-keys.php';
 
-const TEAM_KEYS_MAX = 255;
 const BOXES_PER_SAVE = 200;
 
 /**
@@ -84,6 +83,16 @@ function team_key_leaves(string $column, string $value): bool
          )',
         [now(), $value],
     )->rowCount() === 1;
+}
+
+/**
+ * @param 'id'|'medlem' $column
+ * @return bool whether nobody would have the team's key once these passkeys are gone
+ */
+function team_key_would_be_lost(string $column, string $value): bool
+{
+    $holders = array_column(team_key_holders(), $column);
+    return $holders !== [] && array_unique($holders) === [$value];
 }
 
 /** @return bool whether somebody who held the team's key has lost their access since it was made */
@@ -186,7 +195,7 @@ function boxes_message(int $nr, array $items): string
 function boxes_replace(array $items): int
 {
     $conn = stats_db();
-    return tx(static function () use ($conn, $items): int {
+    $replace = static function () use ($conn, $items): int {
         $count = 0;
         foreach ($items as ['slags' => $kind, 'id' => $id, 'foer' => $before, 'boks' => $box]) {
             $place = match ($kind) {
@@ -201,7 +210,8 @@ function boxes_replace(array $items): int
             }
         }
         return $count;
-    });
+    };
+    return tx($conn === null ? $replace : static fn(): int => stats_tx($conn, $replace));
 }
 
 /** @return array{string, Closure(string): void}|null the box, and how to put another in its place */
@@ -265,12 +275,13 @@ function box_of_stats(PDO $conn, string $kind, string|int $id): ?array
 
 /**
  * Lets go of the old key. The browser says how many boxes it could not open, and has to be right.
+ * About the hours only the browser can tell, since they have no number in them.
  *
  * @return 'rev'|null why not
  */
-function team_rotation_end(int $nr, int $lost, string $member): ?string
+function team_rotation_end(int $nr, int $lost, int $hours, string $member): ?string
 {
-    return tx(static function () use ($lost, $member, $nr): ?string {
+    return tx(static function () use ($hours, $lost, $member, $nr): ?string {
         if (team_key_before($nr) === null) {
             return null;
         }
@@ -278,7 +289,11 @@ function team_rotation_end(int $nr, int $lost, string $member): ?string
             return 'rev';
         }
         db_run('UPDATE hold SET forrige = NULL WHERE nr = ?', [$nr]);
-        log_append('noegle', $member, ['hold' => $nr, 'omlagt' => true, 'tabt' => $lost]);
+        log_append('noegle', $member, [
+            'hold' => $nr,
+            'omlagt' => true,
+            'tabt' => $lost + $hours,
+        ]);
         return null;
     });
 }

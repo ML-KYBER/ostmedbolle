@@ -9,6 +9,8 @@ const TEXT = {
   venter:
     'Denne enhed venter på adgang. Bed et andet medlem om at give den adgang på Hjem. I skal begge se det samme fingeraftryk.',
   bekraeft: 'Holdets fingeraftryk skal sammenlignes på Hjem, før denne enhed kan låse op.',
+  aeldre:
+    'Serveren er gået tilbage til en ældre nøgle. Holdets fingeraftryk skal sammenlignes på Hjem, før denne enhed kan låse op.',
   motor: 'Denne browser kan ikke låse op endnu.',
   fejl: 'Det lykkedes ikke at låse op. Prøv igen.',
   falsk:
@@ -16,7 +18,8 @@ const TEXT = {
   aftryk:
     'Holdets nøgler på serveren passer ikke med dem, denne enhed kender. Enheden bliver låst. Sig det til de andre.',
 };
-const FACE_ID_IS_NO_HELP = new Set(['uden-prf', 'bekraeft', 'motor', 'aftryk']);
+const QUESTIONS = new Set(['bekraeft', 'aeldre']);
+const FACE_ID_IS_NO_HELP = new Set([...QUESTIONS, 'uden-prf', 'motor', 'aftryk']);
 
 export class LockedError extends Error {
   constructor(reason) {
@@ -30,5 +33,8 @@ export class LockedError extends Error {
 export const lockReason = () => state.lockReason ?? 'laast';
 
 export const lockMessage = () => (state.locked ? TEXT[lockReason()] : '');
+
+/** The key is here, and waits for the member to compare its print. */
+export const isAsking = () => state.locked && QUESTIONS.has(lockReason());
 
 export const canUnlock = () => state.locked && !FACE_ID_IS_NO_HELP.has(lockReason());

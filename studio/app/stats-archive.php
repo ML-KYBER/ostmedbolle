@@ -88,13 +88,17 @@ function stats_is_open_day(mixed $day, int $now): bool
 }
 
 /**
+ * @param int $nr the key the days are sealed with, which can have been changed since they were read
  * @param array<string, array{rev: int, box: string}> $days
  * @param list<int> $hours
- * @return 'optaget'|'ugyldig'|null why not
+ * @return 'laast'|'optaget'|'ugyldig'|null why not
  */
-function stats_save(PDO $conn, array $days, array $hours, int $now): ?string
+function stats_save(PDO $conn, int $nr, array $days, array $hours, int $now): ?string
 {
-    return stats_tx($conn, static function () use ($conn, $days, $hours, $now): ?string {
+    return stats_tx($conn, static function () use ($conn, $days, $hours, $now, $nr): ?string {
+        if (team_key_now() !== $nr) {
+            return 'laast';
+        }
         $fault = stats_hours_fault($conn, $days, $hours);
         if ($fault !== null) {
             return $fault;

@@ -3,7 +3,7 @@ import { notify } from '../core/shell.js';
 import { state } from '../core/state.js';
 import { confirmTeam } from '../keys/e2e-keys.js';
 import { openGrantSheet } from '../keys/grant-sheet.js';
-import { canUnlock, lockMessage, lockReason } from '../keys/lock-reasons.js';
+import { canUnlock, isAsking, lockMessage, lockReason } from '../keys/lock-reasons.js';
 import { printBlock } from '../keys/print.js';
 import { stepUp } from '../keys/step-up.js';
 import { openRotationSheet } from '../security/rotation-sheet.js';
@@ -24,13 +24,17 @@ function pressed(run) {
 const headOf = title =>
   h('div.kort-hoved', h('h2', title), h('span.tag.jam', icon('laas', 's'), 'Låst'));
 
+const QUESTION = {
+  bekraeft:
+    'Et medlem med adgang kan se holdets fingeraftryk under Sikkerhed. Er det præcis det samme som her?',
+  aeldre:
+    'Serveren er gået tilbage til en ældre nøgle, end denne enhed brugte sidst. Det må kun ske, når I selv har lagt en sikkerhedskopi tilbage. Har I det, og er fingeraftrykket det samme hos de andre?',
+};
+
 function confirmParts() {
   return [
     headOf('Er det holdets nøgle?'),
-    h(
-      'p.sub',
-      'Et medlem med adgang kan se holdets fingeraftryk under Sikkerhed. Er det præcis det samme som her?',
-    ),
+    h('p.sub', QUESTION[lockReason()]),
     printBlock(state.print),
     h(
       'div.knapper',
@@ -71,7 +75,7 @@ export function lockedCard() {
     const now = `${state.locked} ${lockReason()} ${state.print}`;
     if (now === shown) return;
     shown = now;
-    const parts = lockReason() === 'bekraeft' ? confirmParts() : lockedParts();
+    const parts = isAsking() ? confirmParts() : lockedParts();
     card.replaceChildren(...parts.filter(Boolean));
   };
   return { card, paint };

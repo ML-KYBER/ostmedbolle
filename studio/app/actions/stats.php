@@ -21,6 +21,7 @@ return [
         require_team_key($session);
         $days = param_int('dage', 70, 0, 800, 4);
         $scope = param('timer') ?? 'alle';
+        $since = param_int('fra', 0, 0, 9999999999, 10);
         if ($scope !== 'alle' && $scope !== 'i-dag') {
             invalid_field('timer');
         }
@@ -47,7 +48,7 @@ return [
             return $out;
         }
         [$out['nu'], $out['minutter']] = stats_current($conn, $now);
-        $hours = stats_hours($conn, $scope === 'i-dag' ? (int) strtotime('today', $now) : 0);
+        $hours = stats_hours($conn, $scope === 'i-dag' ? (int) strtotime('today', $now) : $since);
         $out['klar'] = true;
         $out['noegle'] = b64u($pk);
         $out['timer'] = array_slice($hours, 0, STATS_HOURS_PER_LOAD);
@@ -80,12 +81,12 @@ return [
             fail(409, 'ingen-noegle');
         }
         $hours = array_values(array_unique($ids));
-        $refused = stats_save($conn, $days, $hours, $now);
+        $refused = stats_save($conn, $nr, $days, $hours, $now);
         if ($refused === 'ugyldig') {
             invalid_field('timer');
         }
         if ($refused !== null) {
-            fail(409, $refused);
+            fail($refused === 'laast' ? 403 : 409, $refused);
         }
         return ['dage' => count($days), 'timer' => count($hours)];
     }),

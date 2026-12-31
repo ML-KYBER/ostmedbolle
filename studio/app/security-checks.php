@@ -60,6 +60,14 @@ function security_e2e(array $session): array
     if (team_key_of($session['passkey']) !== (int) $current) {
         return security_row('e2e', null, 'Denne enhed har ikke holdnøglen endnu');
     }
+    $newest = team_key_logged();
+    if ($newest > (int) $current) {
+        return security_row(
+            'e2e',
+            false,
+            'Holdnøglen er version ' . (int) $current . ', men logbogen har version ' . $newest,
+        );
+    }
     if (team_key_is_exposed()) {
         return security_row(
             'e2e',
@@ -67,7 +75,8 @@ function security_e2e(array $session): array
             'En enhed, der havde holdnøglen, er fjernet. Skift nøglen',
         );
     }
-    return security_row('e2e', true, 'Holdnøgle version ' . (int) $current);
+    $alone = count(team_key_holders()) === 1 ? '. Kun denne enhed har den' : '';
+    return security_row('e2e', true, 'Holdnøgle version ' . (int) $current . $alone);
 }
 
 /** @return Row */

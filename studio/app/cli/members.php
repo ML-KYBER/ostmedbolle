@@ -50,10 +50,26 @@ $showMember = static function (array $member) use ($stamp): void {
 };
 
 $askForNewTeamKey = static function (bool $hadTeamKey): void {
-    if ($hadTeamKey) {
+    if ($hadTeamKey && team_key_is_lost()) {
+        echo "Ingen enhed har holdets nøgle mere. Den næste, der låser op, laver en ny.\n";
+    } elseif ($hadTeamKey) {
         echo "Holdets nøgle skal skiftes nu. Det gør et medlem i Studio under Sikkerhed.\n";
     }
 };
+
+$keepLastTeamKey = static function (bool $isLast, bool $isSure): bool {
+    if ($isSure || !$isLast) {
+        return false;
+    }
+    echo "Her ligger den eneste kopi af holdets nøgle. Uden den kan ingen læse kladder, private noter og statistik igen.\n";
+    echo "Giv først en anden enhed adgang på Hjem i Studio. Er enheden væk for altid, så skriv --alligevel til sidst.\n";
+    return true;
+};
+
+/** @return array{list<string>, bool} the arguments, and whether the last one is --alligevel */
+$readSure = static fn(array $args): array => end($args) === '--alligevel'
+    ? [array_slice($args, 0, -1), true]
+    : [$args, false];
 
 return [
     'inviter' => [
@@ -134,7 +150,14 @@ return [
     'fjern' => [
         'help' =>
             'Fjerner et medlem, dets passkeys, sessioner og ventende invitationer: fjern "Navn"',
-        'run' => static function (array $args) use ($askForNewTeamKey, $cleanName, $usage): int {
+        'run' => static function (array $args) use (
+            $askForNewTeamKey,
+            $cleanName,
+            $keepLastTeamKey,
+            $readSure,
+            $usage,
+        ): int {
+            [$args, $isSure] = $readSure($args);
             $name = $cleanName($args);
             if ($name === null) {
                 return $usage('fjern "Navn"');
@@ -161,6 +184,9 @@ return [
                         " er slettet. Linkene virker ikke længere.\n";
                 return 0;
             }
+            if ($keepLastTeamKey(team_key_would_be_lost('medlem', $member['id']), $isSure)) {
+                return 1;
+            }
             $display = $member['navn'];
             $invitations = [...invitations_of($member['id']), ...$invitations];
             [
@@ -185,10 +211,19 @@ return [
     ],
     'fjern-passkey' => [
         'help' => 'Fjerner én passkey og dens sessioner: fjern-passkey <id>',
-        'run' => static function (array $args) use ($askForNewTeamKey, $usage): int {
+        'run' => static function (array $args) use (
+            $askForNewTeamKey,
+            $keepLastTeamKey,
+            $readSure,
+            $usage,
+        ): int {
+            [$args, $isSure] = $readSure($args);
             $id = $args[0] ?? '';
             if (count($args) !== 1 || !preg_match('/^[0-9a-f]{16}$/D', $id)) {
                 return $usage('fjern-passkey <id> (16 tegn, se medlemmer)');
+            }
+            if ($keepLastTeamKey(team_key_would_be_lost('id', $id), $isSure)) {
+                return 1;
             }
             $removed = passkey_remove($id);
             if ($removed === null) {

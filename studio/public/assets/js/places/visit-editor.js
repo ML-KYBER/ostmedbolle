@@ -1,15 +1,12 @@
 import { h, icon } from '../core/dom.js';
 import { fullDate, number, price } from '../core/format.js';
-import { confirmSheet, notify } from '../core/shell.js';
-import { state } from '../core/state.js';
+import { confirmSheet } from '../core/shell.js';
 import { bunRating } from '../review/bun-rating.js';
 import { GRADE_LABELS } from '../review/grades.js';
 import { bmoScore, kitScore } from '../review/score-rule.js';
 import { tomorrow } from '../review/typed-values.js';
-import { openNote, sealNote } from '../keys/e2e-keys.js';
-import { canUnlock, lockMessage, lockReason } from '../keys/lock-reasons.js';
-import { stepUp } from '../keys/step-up.js';
-import { commit, failureText } from './place-data.js';
+import { commit } from './place-data.js';
+import { noteBlock } from './private-note.js';
 import {
   comma,
   enqueue,
@@ -23,66 +20,6 @@ import {
 } from './editor-fields.js';
 
 const one = value => number(value, 1);
-
-function noteBlock(ctx, visit) {
-  const box = h('div.felt.hemmelig');
-  let shown = null;
-  const paint = async () => {
-    const now = state.locked ? lockReason() : 'aaben';
-    if (shown === now) return;
-    shown = now;
-    if (state.locked) {
-      box.replaceChildren(
-        h('span', icon('laas', 's'), 'Privat note'),
-        h('div.laast', `Låst. ${lockMessage()}`),
-        canUnlock()
-          ? h(
-              'button.btn.lille.papir',
-              { type: 'button', onclick: () => stepUp('laas-op') },
-              'Lås op',
-            )
-          : '',
-      );
-      return;
-    }
-    const area = h('textarea', {
-      rows: 3,
-      maxlength: 1500,
-      disabled: true,
-      placeholder: 'Åbner noten',
-      'aria-label': 'Privat note',
-    });
-    const message = h('small.fejl', { role: 'alert', hidden: true });
-    let opened = '';
-    box.replaceChildren(h('span', icon('laas', 's'), 'Privat note'), area, message);
-    try {
-      opened = (await openNote(visit.uid, visit.note)) ?? '';
-      area.value = opened;
-      area.disabled = false;
-      area.placeholder = '';
-    } catch {
-      message.textContent = 'Noten kan ikke åbnes på denne enhed.';
-      message.hidden = false;
-      return;
-    }
-    area.addEventListener('change', async () => {
-      try {
-        const sealed = await sealNote(visit.uid, area.value.trim());
-        if (sealed !== visit.note && !(await saveVisit(ctx, visit, { note: sealed }, 'Noten'))) {
-          area.value = opened;
-          return;
-        }
-        opened = area.value.trim();
-      } catch (error) {
-        notify(error?.code === 'laast' ? error.message : failureText(error));
-        area.value = opened;
-      }
-    });
-  };
-  ctx.notes.add(paint);
-  paint();
-  return box;
-}
 
 function visitForm(ctx, visit, rebuild) {
   const reset = ok => ok || rebuild();

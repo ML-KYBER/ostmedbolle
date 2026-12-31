@@ -27,11 +27,11 @@ High scores are [played again on the server](decisions/scores-are-played-again.m
 
 ## BMO Studio
 
-- [Passkeys only](decisions/passkeys-only.md), checked by our own code. Before a change Face ID is asked for again if the last time is more than five minutes ago. Publishing, giving a device access and changing a key each ask for their own, which is good for that one action, once.
+- [Passkeys only](decisions/passkeys-only.md), checked by our own code. Before a change Face ID is asked for again if the last time is more than five minutes ago. Publishing, giving a device access and changing a key each ask for their own, which is good for that action once. For the rest of its five minutes it counts for changes to places and reviews, like any other.
 - Sessions in a `__Host-` cookie, half an hour idle, twelve hours at most. Only the hash is stored.
 - A phone nobody has touched for five minutes forgets the keys, and Face ID brings them back. What is being written stays, but a private note leaves the screen meanwhile.
 - Every content field is sealed on its own with XChaCha20-Poly1305. The associated data binds a value to its table, column, row and key version, so values cannot be swapped.
-- Drafts and private notes are encrypted in the browser with a key only the members' devices have. The server cannot open them. [That key](decisions/team-key.md) goes from phone to phone after two people have compared a fingerprint, and it is changed when somebody who had it leaves.
+- Drafts and private notes are encrypted in the browser with a key only the members' devices have. The server cannot open them. A draft is saved without asking for Face ID, but signed with the team's key, so a stolen login cannot write over it. [That key](decisions/team-key.md) goes from phone to phone after two people have compared a fingerprint, and it is changed when somebody who had it leaves.
 - What a device says about itself decides nothing on the server. Whether a passkey can open the key shows when it does.
 - The server's own master key can be changed too. A retired one can be deleted for good on the server with `noegler slet <number>`. It is refused while any value in the database is still sealed with it, and earlier backups carry their own copy of the key.
 - [Publishing is signed twice](decisions/reviews-are-signed.md) on the member's phone, with [new cryptography beside the old](decisions/post-quantum-in-pairs.md).
@@ -53,7 +53,8 @@ High scores are [played again on the server](decisions/scores-are-played-again.m
 | Forged reviews                             | A signature checked by every page, in every browser that knows Ed25519                           |
 | A former member with a copy of the key     | The team's key is changed, and everything is sealed again with the new one                       |
 | A key slipped in by the server             | Two people compare the fingerprint of every new device, and of the team's key                    |
-| A phone left open                          | The keys are forgotten after five minutes, and what cannot be taken back asks for Face ID        |
+| A phone left open                          | The keys are forgotten after five minutes, and so is the last Face ID                            |
+| A stolen login                             | It opens no draft and no note, and every change needs Face ID or the team's key                  |
 | Forged mail                                | SPF, DKIM and DMARC set to reject                                                                |
 | A stolen database                          | Hashes instead of codes, Studio's content fields sealed, no addresses where they are not needed  |
 

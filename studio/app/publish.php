@@ -26,14 +26,19 @@ function publish_last_nr(): int
 }
 
 /**
- * The map only believes the keys written in its own code, so a new one has to be there first.
+ * The map only believes the keys written in its own code, so a new one has to be there first. A key
+ * in brackets counts for one list that is out already, and not for the next.
  *
  * @param Team $team
  */
 function publish_map_knows(array $team): bool
 {
     $file = dirname(app_dir()) . '/public_html/assets/js/places/publication.js';
-    return !is_file($file) || str_contains((string) file_get_contents($file), b64u($team['ed']));
+    if (!is_file($file)) {
+        return true;
+    }
+    $key = '/\b' . $team['nr'] . ':\s*[\'"]' . preg_quote(b64u($team['ed']), '/') . '[\'"]/';
+    return preg_match($key, (string) file_get_contents($file)) === 1;
 }
 
 /** @return Row what the browser signs */

@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+const TEAM_KEYS_MAX = 255;
+
 /** @return Team|null the key in use, or an older one by its number */
 function team_keys(?int $nr = null): ?array
 {
@@ -32,6 +34,41 @@ function require_team_key(array $session): int
         fail(403, 'laast');
     }
     return (int) $current;
+}
+
+/** @return int the number of the key in use, 0 before the first one */
+function team_key_now(): int
+{
+    return (int) db_value('SELECT MAX(nr) FROM hold');
+}
+
+/** @return int the highest number in the logbook. A lower one in use means that somebody went back */
+function team_key_logged(): int
+{
+    $numbers = array_map(
+        static fn(array $row): mixed => log_detail($row)['hold'] ?? null,
+        db_rows("SELECT nr, tekst FROM logbog WHERE art = 'noegle'"),
+    );
+    return max([0, ...array_filter($numbers, is_int(...))]);
+}
+
+/** @return list<Row> the devices that can open the team's key, with their members */
+function team_key_holders(): array
+{
+    return array_values(
+        db_rows(
+            'SELECT p.id, p.medlem
+             FROM e2e e
+             JOIN passkey p ON p.id = e.passkey
+             WHERE e.hold IS NOT NULL AND e.hold_nr = (SELECT MAX(nr) FROM hold)',
+        ),
+    );
+}
+
+/** @return bool whether there is a key that no device has any more, so that a new one is needed */
+function team_key_is_lost(): bool
+{
+    return team_key_now() > 0 && team_key_holders() === [];
 }
 
 function team_key_of(string $passkey): ?int
@@ -81,7 +118,8 @@ function device_keys(string $passkey): ?array
         'k' => open_e2e($row, 'k', $passkey),
         'sk' => open_e2e($row, 'sk', $passkey),
         'hold' => open_e2e($row, 'hold', $passkey),
-        'hold_nr' => $row['hold_nr'] === null ? null : (int) $row['hold_nr'],
+        // The number stays after the key is handed back, for the day the device is removed.
+        'hold_nr' => $row['hold'] === null ? null : (int) $row['hold_nr'],
         'aftryk' => open_e2e($row, 'aftryk', $passkey),
     ];
 }
@@ -143,33 +181,40 @@ function device_keys_save(array $session, array $keys): bool
 }
 
 /**
+ * The first key of the team, or the next one when no device has the last one any more. What lies
+ * under a lost key stays where it is, in case a device turns up again.
+ *
  * @param Session $session
  * @param array{hold: string, ed: string, ml: string} $keys
- * @return 'laast'|'optaget'|null why not
+ * @return int|'laast'|'optaget' the number of the new key, or why not
  */
-function team_create(array $session, array $keys): ?string
+function team_create(array $session, array $keys): int|string
 {
     $self = $session['passkey'];
     $time = now();
-    return tx(static function () use ($keys, $self, $session, $time): ?string {
-        if (db_exists('SELECT 1 FROM hold')) {
+    return tx(static function () use ($keys, $self, $session, $time): int|string {
+        $nr = team_key_now() + 1;
+        if (($nr > 1 && !team_key_is_lost()) || $nr > TEAM_KEYS_MAX) {
             return 'optaget';
         }
         if (!db_exists('SELECT 1 FROM e2e WHERE passkey = ?', [$self])) {
             return 'laast';
         }
-        db_run('INSERT INTO hold (nr, ed, ml, medlem, oprettet) VALUES (1, ?, ?, ?, ?)', [
-            seal('hold', 'ed', '1', $keys['ed']),
-            seal('hold', 'ml', '1', $keys['ml']),
+        db_run('INSERT INTO hold (nr, ed, ml, medlem, oprettet) VALUES (?, ?, ?, ?, ?)', [
+            $nr,
+            seal('hold', 'ed', (string) $nr, $keys['ed']),
+            seal('hold', 'ml', (string) $nr, $keys['ml']),
             $session['medlem'],
             $time,
         ]);
-        db_run('UPDATE e2e SET hold = ?, hold_nr = 1 WHERE passkey = ?', [
+        db_run('UPDATE e2e SET hold = NULL, hold_nr = NULL, aftryk = NULL');
+        db_run('UPDATE e2e SET hold = ?, hold_nr = ? WHERE passkey = ?', [
             seal('e2e', 'hold', $self, $keys['hold']),
+            $nr,
             $self,
         ]);
-        log_append('noegle', $session['medlem'], ['hold' => 1, 'passkey' => $self]);
-        return null;
+        log_append('noegle', $session['medlem'], ['hold' => $nr, 'passkey' => $self]);
+        return $nr;
     });
 }
 
@@ -249,7 +294,7 @@ function team_key_return(array $session, int $nr): ?string
         if (!$another) {
             return 'optaget';
         }
-        db_run('UPDATE e2e SET hold = NULL, hold_nr = NULL WHERE passkey = ?', [$self]);
+        db_run('UPDATE e2e SET hold = NULL WHERE passkey = ?', [$self]);
         log_append('noegle', $session['medlem'], [
             'hold' => $nr,
             'passkey' => $self,

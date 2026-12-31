@@ -12,6 +12,7 @@ import {
   teamFromWrap,
 } from './device-keys.js';
 import { wrap, x25519Private, x25519Public } from './hybrid-wrap.js';
+import { lastKey, rememberKey } from './last-key.js';
 import { LockedError, lockReason } from './lock-reasons.js';
 import { dsaSign, engine } from './post-quantum.js';
 import {
@@ -57,6 +58,7 @@ function hold(ticket, team, patch) {
   if (asked !== team) letGo(asked);
   held = patch.locked ? null : team;
   asked = patch.locked ? team : null;
+  if (held) rememberKey(held.holdNr);
   update({ lockReason: null, print: null, ...patch });
   return !patch.locked;
 }
@@ -71,8 +73,8 @@ const refuse = (ticket, reason, print) =>
   });
 
 /** The key is kept aside until the member has compared its print with somebody who has it. */
-const ask = (ticket, team) =>
-  hold(ticket, team, { locked: true, lockReason: 'bekraeft', print: shownPrint(team.print) });
+const ask = (ticket, team, reason) =>
+  hold(ticket, team, { locked: true, lockReason: reason, print: shownPrint(team.print) });
 
 const savePin = async team =>
   post('aftryk-gem', { aftryk: await sealPin(team.device, team.print) }).catch(() => {});
@@ -83,12 +85,22 @@ async function olderTeam(team, envelope) {
   return teamKeys(await openBytes(key, 1, olderAad(before, team.holdNr), decode(envelope)), before);
 }
 
+/** Takes a key this device knows or has made itself. The member is asked about any other. */
+async function admit(ticket, team, isKnown, isMade) {
+  if (team.holdNr < lastKey()) return ask(ticket, team, 'aeldre');
+  if (isKnown) return finish(ticket, team);
+  if (!isMade) return ask(ticket, team, 'bekraeft');
+  await savePin(team);
+  return finish(ticket, team);
+}
+
 async function open(prf, ticket) {
   let device = null;
   try {
     await engine();
     device = await openDevice(prf);
-    const made = device.keys.hold_nr === 0 ? await createTeam(device) : null;
+    const { hold_nr: last, mistet } = device.keys;
+    const made = last === 0 || mistet ? await createTeam(device) : null;
     const { min: mine, hold_nr: nr, signatur, forrige } = device.keys;
     if (!mine?.hold || mine.hold_nr !== nr) return refuse(ticket, 'venter', device.print);
     const print = await printOf(decode(signatur.ed), decode(signatur.ml));
@@ -101,10 +113,8 @@ async function open(prf, ticket) {
     const { passkey, pinKey } = device;
     Object.assign(team, { print, device: { passkey, pinKey, print: device.print } });
     if (forrige) team.older = await olderTeam(team, forrige);
-    if (mine.aftryk) return finish(ticket, team);
-    if (!made || !sameBytes(made, print)) return ask(ticket, team);
-    await savePin(team);
-    return finish(ticket, team);
+    const isMade = made !== null && sameBytes(made, print);
+    return await admit(ticket, team, Boolean(mine.aftryk), isMade);
   } catch (error) {
     return refuse(ticket, error?.code === 'motor' ? 'motor' : 'fejl');
   } finally {
@@ -165,6 +175,17 @@ async function openValue(label, id, envelope) {
   if (!ID.test(String(id)) || !draftKey) throw new Error('boks');
   const plain = await openBytes(draftKey, 2, `bmo-studio/v1/${label}|${id}|${box[1]}`, box);
   return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(plain));
+}
+
+/** The same bytes under the new key, so nothing that is written in a box can stop a change. */
+export async function moveBox(label, id, envelope) {
+  const team = need();
+  const box = decode(envelope);
+  if (!team.older || box[1] !== team.older.holdNr) throw new Error('boks');
+  const aad = nr => `bmo-studio/v1/${label}|${id}|${nr}`;
+  const plain = await openBytes(team.older.draftKey, 2, aad(box[1]), box);
+  const head = [VERSION, team.holdNr];
+  return encode(await sealBytes(team.draftKey, head, aad(team.holdNr), plain));
 }
 
 export function sealDraft(id, value) {

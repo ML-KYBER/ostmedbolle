@@ -2,6 +2,7 @@ import { ApiError, get, onStepUp, post } from '../core/api-client.js';
 import { lock, unlock } from './e2e-keys.js';
 import { guarded } from './guarded.js';
 import { startIdleLock } from './idle-lock.js';
+import { lastKey, rememberKey } from './last-key.js';
 import { authenticate, register, supported } from './passkey.js';
 import { failure, message, refusal } from './sign-in-messages.js';
 import { stepUp } from './step-up.js';
@@ -150,8 +151,11 @@ async function signIn() {
 }
 
 async function endSession() {
+  const nr = lastKey();
   try {
     await post('ud');
+    // The answer empties the browser's storage, and this is no secret.
+    rememberKey(nr);
     return true;
   } catch (error) {
     return error instanceof ApiError && error.status === 401;

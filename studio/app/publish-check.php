@@ -107,14 +107,33 @@ function publish_heads(?array $file): ?int
 /** @return array<int, int> the logbook's line for each publish */
 function publish_log_lines(): array
 {
-    $lines = [];
+    return array_column(publish_logged(), 'line', 'nr');
+}
+
+/** @return list<array{nr: int, line: int, root: string|null}> what the logbook has on each publish */
+function publish_logged(): array
+{
+    $found = [];
     foreach (db_rows("SELECT nr, tekst FROM logbog WHERE art = 'udgiv' ORDER BY nr") as $row) {
-        $nr = log_detail($row)['nr'] ?? null;
-        if (is_int($nr) && !isset($lines[$nr])) {
-            $lines[$nr] = (int) $row['nr'];
+        $detail = log_detail($row);
+        $nr = $detail['nr'] ?? null;
+        if (is_int($nr) && !isset($found[$nr])) {
+            $root = $detail['rod'] ?? null;
+            $line = (int) $row['nr'];
+            $found[$nr] = ['nr' => $nr, 'line' => $line, 'root' => is_string($root) ? $root : null];
         }
     }
-    return $lines;
+    return array_values($found);
+}
+
+/** The table has the root in the clear, so the sealed line in the logbook has to say the same. */
+function publish_root_fits(int $nr, string $root): bool
+{
+    $stored = db_value('SELECT rod FROM udgivelse WHERE nr = ?', [$nr]);
+    $logged = array_column(publish_logged(), 'root', 'nr')[$nr] ?? null;
+    return is_string($stored) &&
+        hash_equals($stored, $root) &&
+        hash_equals($logged ?? $stored, $root);
 }
 
 function publish_head_before(int $line): ?string
@@ -173,7 +192,6 @@ function publish_status(): array
         $status['brokenHead'] = publish_heads($file);
     }
     $status['isOlder'] = $file['nr'] < $status['latest'];
-    $root = db_value('SELECT rod FROM udgivelse WHERE nr = ?', [$file['nr']]);
-    $status['rootFits'] = is_string($root) && hash_equals($root, $file['rod']);
+    $status['rootFits'] = publish_root_fits($file['nr'], $file['rod']);
     return $status;
 }

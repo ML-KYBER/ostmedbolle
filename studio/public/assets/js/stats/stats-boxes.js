@@ -93,13 +93,13 @@ export async function openHours(keys, rows) {
 
 const dayAad = (dag, nr) => `bmo-studio/v1/statistik-dag|${dag}|${nr}`;
 
-export async function sealDay(keys, value) {
+async function sealDayBytes(keys, dag, plain) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const sealed = new Uint8Array(
     await subtle().encrypt(
-      { name: 'AES-GCM', iv, additionalData: utf8(dayAad(value.dag, keys.nr)) },
+      { name: 'AES-GCM', iv, additionalData: utf8(dayAad(dag, keys.nr)) },
       keys.dayKey,
-      padded(value),
+      plain,
     ),
   );
   const box = new Uint8Array(14 + sealed.length);
@@ -110,7 +110,9 @@ export async function sealDay(keys, value) {
   return encode(box);
 }
 
-async function openDay(keys, row) {
+export const sealDay = (keys, value) => sealDayBytes(keys, value.dag, padded(value));
+
+async function openDayBytes(keys, row) {
   const box = decode(row.boks);
   if (box.length < 30 || box[0] !== VERSION || box[1] !== keys.nr) throw new Error('boks');
   const plain = await subtle().decrypt(
@@ -118,7 +120,15 @@ async function openDay(keys, row) {
     keys.dayKey,
     box.subarray(14),
   );
-  const value = JSON.parse(readText(new Uint8Array(plain)));
+  return new Uint8Array(plain);
+}
+
+/** The same bytes under the new key, whatever is in them. */
+export const moveDay = async (before, keys, row) =>
+  sealDayBytes(keys, row.dag, await openDayBytes(before, row));
+
+async function openDay(keys, row) {
+  const value = JSON.parse(readText(await openDayBytes(keys, row)));
   const hours = value?.timer;
   if (
     value?.v !== VERSION ||

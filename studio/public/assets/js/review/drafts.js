@@ -1,6 +1,7 @@
 import { ApiError, get, post } from '../core/api-client.js';
+import { encode } from '../core/base64url.js';
 import { state, subscribe } from '../core/state.js';
-import { openDraft, sealDraft } from '../keys/e2e-keys.js';
+import { openDraft, sealDraft, signers } from '../keys/e2e-keys.js';
 import { notify } from '../core/shell.js';
 import { hex } from '../keys/bytes.js';
 import { today } from './typed-values.js';
@@ -46,12 +47,19 @@ const savedRows = async () => (await get('kladder')).kladder ?? [];
 
 const contentOf = ({ sted, karakterer, detaljer }) => JSON.stringify([sted, karakterer, detaljer]);
 
+/** Signed with the team's key, so a login alone can't write over what somebody has written. */
+async function put(id, rev, boks) {
+  const { key, ed } = signers();
+  const sig = encode(await ed(`bmo-studio/v1/kladde|${key}|${id}|${rev}|${boks}`));
+  return post('kladde-gem', { id, rev, boks, sig });
+}
+
 /** Another device saved the draft in the meantime. What it wrote becomes a draft of its own. */
 async function keepOther(row, draft) {
   const other = complete(await openDraft(row.id, row.boks), row.id);
   if (contentOf(other) !== contentOf(draft)) {
     const id = newDraftId();
-    await post('kladde-gem', { id, rev: 0, boks: await sealDraft(id, { ...other, id }) });
+    await put(id, 0, await sealDraft(id, { ...other, id }));
     notify('En anden enhed har også ændret kladden. Den udgave ligger nu for sig selv på Hjem.');
   }
 }
@@ -59,7 +67,7 @@ async function keepOther(row, draft) {
 async function send(id, box) {
   if (!sent.has(id)) sent.set(id, new Set());
   sent.get(id).add(box);
-  const reply = await post('kladde-gem', { id, rev: revisions.get(id) ?? 0, boks: box });
+  const reply = await put(id, revisions.get(id) ?? 0, box);
   revisions.set(id, reply.rev);
   sent.delete(id);
 }

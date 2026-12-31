@@ -1,5 +1,6 @@
 import { state, subscribe } from '../core/state.js';
 import { lock } from './e2e-keys.js';
+import { isAsking } from './lock-reasons.js';
 
 const IDLE_MS = 5 * 60 * 1000;
 const SIGNS_OF_LIFE = ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove'];
@@ -7,7 +8,7 @@ const SIGNS_OF_LIFE = ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove'];
 let last = 0;
 let timer = null;
 
-const holdsKeys = () => !state.locked || state.lockReason === 'bekraeft';
+const holdsKeys = () => !state.locked || isAsking();
 
 function check() {
   clearTimeout(timer);

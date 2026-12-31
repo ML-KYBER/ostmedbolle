@@ -59,6 +59,14 @@ $boxesByPasskey = static function (mixed $list, string $self) use ($sizes, $seal
     return $boxes;
 };
 
+$countOf = static function (array $body, string $field): int {
+    $count = $body[$field] ?? null;
+    if (!is_int($count) || $count < 0) {
+        invalid_field($field);
+    }
+    return $count;
+};
+
 $draftId = static function (array $body): string {
     $id = $body['id'] ?? null;
     if (!is_string($id) || preg_match('/^[0-9a-f]{32}$/D', $id) !== 1) {
@@ -80,6 +88,7 @@ return [
                 $team === null
                     ? null
                     : ['nr' => $nr, 'ed' => b64u($team['ed']), 'ml' => b64u($team['ml'])],
+            'mistet' => team_key_is_lost(),
             'mangler' => devices_waiting($nr, $self),
             'skift' => team_key_is_exposed(),
             'forrige' => ($mine['hold_nr'] ?? null) === $nr ? team_key_before($nr) : null,
@@ -99,15 +108,15 @@ return [
         array $body,
         array $session,
     ) use ($key): array {
-        $refused = team_create($session, [
+        $made = team_create($session, [
             'hold' => $key($body, 'hold'),
             'ed' => $key($body, 'ed'),
             'ml' => $key($body, 'ml'),
         ]);
-        if ($refused !== null) {
-            fail($refused === 'laast' ? 403 : 409, $refused);
+        if (is_string($made)) {
+            fail($made === 'laast' ? 403 : 409, $made);
         }
-        return ['hold_nr' => 1];
+        return ['hold_nr' => $made];
     }),
     'hold-pak' => stepup_route(['adgang'], null, static function (array $body, array $session) use (
         $teamKeyNumber,
@@ -173,15 +182,13 @@ return [
     'skift-slut' => member_route('POST', ['skift-slut', 60, 600], static function (
         array $body,
         array $session,
-    ) use ($key): array {
+    ) use ($countOf, $key): array {
         $nr = require_team_key($session);
-        $lost = $body['tabt'] ?? null;
-        if (!is_int($lost) || $lost < 0) {
-            invalid_field('tabt');
-        }
-        $signature = b64u_decode($key($body, 'sig'));
-        require_team_signature($nr, 'bmo-studio/v1/skift-slut|' . $nr . '|' . $lost, $signature);
-        $refused = team_rotation_end($nr, $lost, $session['medlem']);
+        $lost = $countOf($body, 'tabt');
+        $hours = $countOf($body, 'timer');
+        $message = 'bmo-studio/v1/skift-slut|' . $nr . '|' . $lost . '|' . $hours;
+        require_team_signature($nr, $message, b64u_decode($key($body, 'sig')));
+        $refused = team_rotation_end($nr, $lost, $hours, $session['medlem']);
         if ($refused !== null) {
             fail(409, $refused);
         }
@@ -220,22 +227,24 @@ return [
         return ['kladder' => draft_list()];
     }),
     'kladde-gem' => member_route('POST', null, static function (array $body, array $session) use (
+        $countOf,
         $draftId,
+        $key,
         $sealedBytes,
     ): array {
         $nr = require_team_key($session);
         $id = $draftId($body);
-        $rev = $body['rev'] ?? null;
-        if (!is_int($rev) || $rev < 0) {
-            invalid_field('rev');
-        }
+        $rev = $countOf($body, 'rev');
         $box = $sealedBytes($body['boks'] ?? null, 'boks', 31, 32768);
         require_box_key($box, $nr);
-        $saved = draft_save($id, $rev, b64u($box), $session);
+        $message = implode('|', ['bmo-studio/v1/kladde', $nr, $id, $rev, b64u($box)]);
+        require_team_signature($nr, $message, b64u_decode($key($body, 'sig')));
+        $saved = draft_save($id, $rev, $box, $session);
+        if ($saved === 'trin') {
+            fail(403, 'trin', ['handling' => STEPUP_CONTENT[0]]);
+        }
         if (is_string($saved)) {
-            fail(['mangler' => 404, 'trin' => 403][$saved] ?? 409, $saved, [
-                'handling' => STEPUP_CONTENT[0],
-            ]);
+            fail(['laast' => 403, 'mangler' => 404][$saved] ?? 409, $saved);
         }
         return ['rev' => $saved];
     }),

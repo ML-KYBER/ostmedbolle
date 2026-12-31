@@ -6,8 +6,9 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 
 - BMO Studio: the team's key can be changed. When a device that had it is removed, Studio says so, and one member makes a new key with Face ID. Every draft, private note and closed hour of statistics is sealed again with the new one, also when the phone loses its connection on the way.
 - BMO Studio: a new phone gets the key once two people have compared a fingerprint, and a phone that sees the team's key for the first time asks its owner before it uses it.
-- BMO Studio: a Face ID counts for one kind of action. Publishing, giving access and changing a key each ask for their own. After five minutes without a touch the phone forgets its keys, and what was being written is still there.
+- BMO Studio: a Face ID counts for one kind of action. Publishing, giving access and changing a key each ask for their own. After five minutes without a touch the phone forgets its keys, and what was being written is still there. A draft is signed when it is saved, so a stolen login cannot write over it.
 - BMO Studio: the server no longer believes what a phone says about its own passkey.
+- BMO Studio: a phone notices when the server goes back to an older key, the commands do not take the last copy of the key away by accident, and when the last phone is lost the next one makes a new key.
 - BMO Studio: a master key that has been replaced can be deleted from the server for good.
 - High scores and the games count per network. With IPv6 one line used to have as many addresses as it liked.
 - The site and Studio say whether they run as a test, and neither starts on a PHP older than 8.5.

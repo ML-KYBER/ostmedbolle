@@ -64,12 +64,13 @@ export async function openDevice(prf) {
 
 /** Gives the print of the key it made, or null when another device was first. */
 export async function createTeam(device) {
+  const nr = device.keys.hold_nr + 1;
   const secret = randomBytes(32);
   let print = null;
   try {
-    const team = await teamKeys(secret, 1, true);
+    const team = await teamKeys(secret, nr, true);
     const { ed, ml } = team.publics;
-    const hold = await wrap(secret, device.own, holdAad(1, device.passkey));
+    const hold = await wrap(secret, device.own, holdAad(nr, device.passkey));
     forget(team);
     await post('hold-opret', { hold: encode(hold), ed: encode(ed), ml: encode(ml) });
     print = await printOf(ed, ml);

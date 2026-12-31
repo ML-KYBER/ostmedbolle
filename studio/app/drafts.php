@@ -20,13 +20,18 @@ function draft_list(): array
 }
 
 /**
+ * The team's key can have been changed since the box was read, so its number is looked at again.
+ *
  * @param Session $session
- * @return int|'fuld'|'mangler'|'optaget'|'rev'|'trin' the new revision, or why not
+ * @return int|'fuld'|'laast'|'mangler'|'optaget'|'rev'|'trin' the new revision, or why not
  */
 function draft_save(string $id, int $rev, string $box, array $session): int|string
 {
     $time = now();
     return tx(static function () use ($id, $rev, $box, $session, $time): int|string {
+        if (box_key($box) !== team_key_now()) {
+            return 'laast';
+        }
         if (db_exists('SELECT 1 FROM besoeg WHERE uid = ?', [$id])) {
             return 'optaget';
         }
@@ -45,7 +50,7 @@ function draft_save(string $id, int $rev, string $box, array $session): int|stri
             return 'trin';
         }
         db_run('UPDATE kladde SET boks = ?, rev = ?, aendret = ? WHERE id = ? AND rev = ?', [
-            seal('kladde', 'boks', $id, $box),
+            seal('kladde', 'boks', $id, b64u($box)),
             $rev + 1,
             $time,
             $id,
@@ -64,7 +69,7 @@ function draft_create(string $id, string $box, string $member, int $time): int|s
     db_run('INSERT INTO kladde (id, medlem, boks, rev, aendret) VALUES (?, ?, ?, 1, ?)', [
         $id,
         $member,
-        seal('kladde', 'boks', $id, $box),
+        seal('kladde', 'boks', $id, b64u($box)),
         $time,
     ]);
     return 1;
