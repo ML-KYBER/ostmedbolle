@@ -118,6 +118,10 @@ export async function loggingOut() {
     'logout: after a failed ud the session is still there, as the message said',
     (await shared.page.getAttribute('body', 'data-vis')) === 'app',
   );
+  await shared.page.evaluate(() => {
+    localStorage.setItem('studio-holdnoegle', '7');
+    localStorage.setItem('andet', 'x');
+  });
   const navigation = shared.page.waitForNavigation({ timeout: 15000 });
   await clickLogout();
   await navigation;
@@ -139,6 +143,12 @@ export async function loggingOut() {
     ),
   );
   check('ready: no message', (await shared.page.textContent('#ind-besked')) === '');
+  const left = await shared.page.evaluate(() => JSON.stringify({ ...localStorage }));
+  check(
+    'logout: only the number of the team key is left on the phone',
+    left === '{"studio-holdnoegle":"7"}',
+    left,
+  );
 
   const before = shared.record.gets;
   await shared.page.click('#ind-knap');

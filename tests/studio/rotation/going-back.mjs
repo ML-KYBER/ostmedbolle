@@ -13,6 +13,7 @@ import {
   shownPrint,
   waitState,
 } from './common.mjs';
+import { fits } from './layout.mjs';
 
 const COPY = `db_run('VACUUM INTO ?', [$argv[1]]);`;
 
@@ -49,6 +50,7 @@ export async function theServerGoesBack() {
   check('going back: it shows the print of the key it got', shown === print, shown);
   const text = await pA.locator(`${HOME} .kort:has(.aftryk-felt) .sub`).textContent();
   check('going back: it says what has happened', text.includes('ældre nøgle'), text);
+  await fits(pA, 'the question about an older key', `${HOME} .kort:has(.aftryk-felt)`);
   const { tjek } = (await call(pA, 'sikkerhed')).body;
   const row = tjek.find(({ id }) => id === 'e2e');
   check('going back: Sikkerhed is red', row.ok === false && row.stat.includes('version 4'), row);

@@ -1,6 +1,7 @@
 import { setClock } from '../../support/studio/server.mjs';
 import { poll } from '../../support/studio/suite.mjs';
 import { check, confirmFor, faceId, go, inPage, shared, waitState } from './common.mjs';
+import { fits } from './layout.mjs';
 import { newId, openedWith, saveNoteTwice, storedInOrder } from './new-key.mjs';
 
 const ALMOST = '04:50';
@@ -73,6 +74,7 @@ export async function aNoteWithoutAnAnswer() {
   await theVisit().getByText('Noten er ikke gemt endnu.').waitFor();
   const kept = await theNote().inputValue();
   check('no answer: it comes back with the keys, and says that it is not saved', kept === SECOND);
+  await fits(pA, 'a note that is not saved', '.besog-liste > li:has(textarea)');
 
   await theNote().fill(THIRD);
   await pA.unroute('**/api.php?h=besoeg-gem');

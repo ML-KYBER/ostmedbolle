@@ -29,7 +29,10 @@ function theCommandsAskFirst() {
   const folder = emptyFolder('studio-core-fjern');
   driver(folder, 'hold-aeldre');
   const command = (...args) =>
-    php(path.join(site, 'app/studio_admin.php'), args, { STUDIO_MODE: 'test', STUDIO_DATA: folder });
+    php(path.join(site, 'app/studio_admin.php'), args, {
+      STUDIO_MODE: 'test',
+      STUDIO_DATA: folder,
+    });
   const members = () => command('medlemmer').stdout;
   const id = /^ {2}([0-9a-f]{16}) /m.exec(members())?.[1];
   for (const args of [
