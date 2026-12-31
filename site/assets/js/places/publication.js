@@ -1,3 +1,4 @@
+// A key the team has replaced stands as [key, root] and counts for the list with that root only.
 export const TEAM_KEYS = { 1: 'qMCbWFh7cmuM2Lwp71o5DHisQX3AaxRijOxZ88D0XMw' };
 
 const HASH = /^[0-9a-f]{64}$/;
@@ -140,6 +141,11 @@ const validPlace = (place, stationCount) =>
   place.bun <= 6 &&
   validExtras(place, stationCount);
 
+const keyFor = ({ noegle, rod }, keys) => {
+  const [key, root] = [keys[noegle]].flat();
+  return isText(key) && (root === undefined || root === rod) ? fromBase64Url(key) : null;
+};
+
 const checkSignature = async (subtle, key, signature, message) => {
   let publicKey;
   try {
@@ -160,7 +166,7 @@ export const verifyPublication = async (
   const file = JSON.parse(text);
   if (!validShape(file)) throw new Error('form');
   if (file.nr < oldest) throw new Error('gammel');
-  const key = isText(keys[file.noegle]) ? fromBase64Url(keys[file.noegle]) : null;
+  const key = keyFor(file, keys);
   if (!key) throw new Error('noegle');
   const signature = fromBase64Url(file.sig.ed25519);
   if (signature.length !== 64) throw new Error('ed25519');

@@ -182,6 +182,16 @@ const theBrowsersVerifier = async keyFile => {
     local.signed && local.places.length === 121 && local.dropped === 0,
     { signed: local.signed, places: local.places.length },
   );
+  const { rod } = JSON.parse(good);
+  const replaced = { 1: [team.edPublic, rod], 2: signed.createTeam().edPublic };
+  const kept = await verifyPublication(good, { stationCount: 50, keys: replaced });
+  check('node: a replaced key still counts for the list it is kept for', kept.signed);
+  const later = publish(keptBlade);
+  const refused = await verifyPublication(later, { stationCount: 50, keys: replaced }).then(
+    () => null,
+    error => error.message,
+  );
+  check('node: and for no other list, although the signature is right', refused === 'noegle');
   for (const [name, list, hex] of MERKLE_VECTORS) {
     const hashes = await Promise.all(list.map(text => leafHash(crypto.webcrypto.subtle, text)));
     const root = await merkleRoot(crypto.webcrypto.subtle, hashes);
