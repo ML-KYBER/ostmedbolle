@@ -8,6 +8,7 @@ import { theModeIsStated } from './mode.mjs';
 import { sessionsAreSealed } from './sessions.mjs';
 import { keysRotate, sealingAndLookups, theLogbookIsAChain } from './sealing.mjs';
 import { postQuantumBoxes } from './post-quantum-boxes.mjs';
+import { theTeamsKey } from './team-key.mjs';
 
 const TEST_ACTIONS = `<?php
 declare(strict_types=1);
@@ -37,6 +38,7 @@ try {
   await theLogbookIsAChain();
   await keysRotate();
   await postQuantumBoxes();
+  theTeamsKey();
 } catch (error) {
   check('no crash', false, String(error?.stack ?? error));
 } finally {

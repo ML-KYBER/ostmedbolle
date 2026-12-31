@@ -19,6 +19,14 @@ export async function theOldKeyIsWorthless() {
 
   const id = newId();
   await refused('no draft', 'kladde-gem', { id, rev: 0, boks: sealed('kladde', id) }, '403 laast');
+  const boks = b64u(Buffer.concat([Buffer.of(1, 2), randomBytes(60)]));
+  const sig = old.ed(`bmo-studio/v1/kladde|2|${id}|0|${boks}`);
+  const [draft, signed] = [
+    { id, rev: 0, boks },
+    { id, rev: 0, boks, sig },
+  ];
+  await refused('no draft without a signature', 'kladde-gem', draft, '422 ugyldig sig');
+  await refused('no draft with its signature', 'kladde-gem', signed, '422 ugyldig sig');
   await confirmFor(pA, 'ret');
   const { sted } = shared.visit;
   const { besog } = (await call(pA, 'sted', null, `&id=${sted}`)).body.sted;

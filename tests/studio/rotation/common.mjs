@@ -61,7 +61,8 @@ echo json_encode($out);`;
 /** Studio with a browser that opens a page for each member, on a phone of their own. */
 export async function setUp() {
   const data = emptyFolder('studio-data');
-  const studio = await startStudio({ data, env: { BMO_DATA: data } });
+  const env = { BMO_DATA: data, STUDIO_NODE: process.execPath };
+  const studio = await startStudio({ data, env });
   importPlaces(studio.env);
   const php = (code, ...args) => {
     const run = spawnSync(

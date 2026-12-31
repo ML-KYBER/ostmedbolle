@@ -31,12 +31,15 @@ foreach (['9:00', '10:00', '14:00 -1 day', '10:00 -3 days', '21:00 -3 days'] as 
     }
 }`;
 
-const saveDraft = (page, id, navn) =>
+export const saveDraft = (page, id, navn) =>
   inPage(
     page,
     async ({ keys, api }, draft) => {
       const boks = await keys.sealDraft(draft.id, draft);
-      return api.post('kladde-gem', { id: draft.id, rev: 0, boks });
+      const { key, ed } = keys.signers();
+      const signed = await ed(`bmo-studio/v1/kladde|${key}|${draft.id}|0|${boks}`);
+      const sig = signed.toBase64({ alphabet: 'base64url', omitPadding: true });
+      return api.post('kladde-gem', { id: draft.id, rev: 0, boks, sig });
     },
     { id, navn },
   );
@@ -48,7 +51,7 @@ export const loadNumbers = page =>
   });
 
 /** One visit whose note is written, and then corrected, so the old one is kept for "undo". */
-async function saveNoteTwice(page, uid) {
+export async function saveNoteTwice(page, uid) {
   await confirmFor(page, 'ret');
   const place = (await call(page, 'steder')).body.steder[0];
   const grades = { bolle: 4, smor: 4, ost: 4, kaffe: 4, sodt: 4 };

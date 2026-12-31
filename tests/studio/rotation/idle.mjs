@@ -1,11 +1,13 @@
 import { setClock } from '../../support/studio/server.mjs';
 import { poll } from '../../support/studio/suite.mjs';
 import { check, confirmFor, faceId, go, inPage, shared, waitState } from './common.mjs';
-import { openedWith, storedInOrder } from './new-key.mjs';
+import { newId, openedWith, saveNoteTwice, storedInOrder } from './new-key.mjs';
 
 const ALMOST = '04:50';
 const FIVE_MINUTES = '05:01';
 const NOTE = 'En note, som ingen gik fra';
+const SECOND = 'En note uden forbindelse';
+const THIRD = 'En note, der blev gemt til sidst';
 
 /** Lets time pass for the page, and for the server too. */
 async function wait(time) {
@@ -14,6 +16,10 @@ async function wait(time) {
   t.offset += minutes * 60 + seconds;
   setClock(t.studio.data, t.offset);
   await pA.clock.fastForward(time);
+}
+
+export async function aReviewWithANote() {
+  shared.visit = await saveNoteTwice(shared.pA, newId());
 }
 
 export async function aTouchKeepsItOpen() {
@@ -30,22 +36,51 @@ export async function aTouchKeepsItOpen() {
   check('idle: a touch within five minutes keeps Studio open', !state.locked, state.reason);
 }
 
+const theVisit = () =>
+  shared.pA.locator('[data-skaerm="sted"] .besog-liste > li', { hasText: '1. november' });
+
+const theNote = () => theVisit().getByLabel('Privat note', { exact: true });
+
+const isStored = note =>
+  poll(() =>
+    openedWith(shared.t.secretOf('A', shared.passkeyA), storedInOrder()).notes.includes(note),
+  );
+
 export async function aNoteThatNobodyLeft() {
-  const { t, pA } = shared;
+  const { pA } = shared;
   await go(pA, `#sted/${shared.visit.sted}`);
-  const page = pA.locator('[data-skaerm="sted"]');
-  const visit = page.locator('.besog-liste > li', { hasText: '1. november' });
-  await visit.locator('button.rad').click();
-  const area = visit.getByLabel('Privat note', { exact: true });
-  await area.fill(NOTE);
+  await theVisit().locator('button.rad').click();
+  await theNote().fill(NOTE);
   await wait(FIVE_MINUTES);
   const idle = await waitState(pA, now => now.locked);
   check('idle: after five minutes the keys are gone', idle.reason === 'stille', idle.reason);
   await faceId(pA);
-  const isSaved = await poll(() =>
-    openedWith(t.secretOf('A', shared.passkeyA), storedInOrder()).notes.includes(NOTE),
-  );
-  check('idle: the note in the open field is saved all the same', isSaved);
+  check('idle: the note in the open field is saved all the same', await isStored(NOTE));
+}
+
+/** The phone wakes up without a connection, so the note cannot be saved before it locks. */
+export async function aNoteWithoutAnAnswer() {
+  const { pA } = shared;
+  await waitState(pA, now => !now.locked);
+  await theNote().waitFor();
+  await pA.route('**/api.php?h=besoeg-gem', route => route.abort());
+  await theNote().fill(SECOND);
+  await wait(FIVE_MINUTES);
+  await waitState(pA, now => now.locked);
+  check('no answer: the note is off the screen', (await theNote().count()) === 0);
+  await theVisit().getByRole('button', { name: 'Lås op' }).click();
+  await faceId(pA);
+  await theVisit().getByText('Noten er ikke gemt endnu.').waitFor();
+  const kept = await theNote().inputValue();
+  check('no answer: it comes back with the keys, and says that it is not saved', kept === SECOND);
+
+  await theNote().fill(THIRD);
+  await pA.unroute('**/api.php?h=besoeg-gem');
+  await theVisit().getByRole('button', { name: 'Gem noten' }).click();
+  check('no answer: and it is saved when there is a connection', await isStored(THIRD));
+  const message = theVisit().getByText('Noten er ikke gemt endnu.');
+  await message.waitFor({ state: 'hidden' });
+  check('no answer: then the message is gone', !(await message.isVisible()));
 }
 
 export async function aDraftOnTheScreen() {

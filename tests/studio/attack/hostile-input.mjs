@@ -11,6 +11,7 @@ import {
   brief,
   check,
   data,
+  ed,
   finishPublish,
   get,
   invite,
@@ -383,13 +384,28 @@ export async function strangeParameters() {
     (many.json?.linjer ?? []).length,
   );
 
-  const otherDraft = await post('kladde-gem', { id: draftId, rev: 0, boks: box() }, B);
+  const signedDraft = (rev, key = ed.privateKey) => {
+    const boks = box();
+    const message = Buffer.from(`bmo-studio/v1/kladde|1|${draftId}|${rev}|${boks}`);
+    return { id: draftId, rev, boks, sig: crypto.sign(null, message, key).toString('base64url') };
+  };
+  const otherDraft = await post('kladde-gem', signedDraft(0), B);
   if (otherDraft.status === 200) {
-    const overwrite = await post(
-      'kladde-gem',
-      { id: draftId, rev: otherDraft.json.rev, boks: box() },
-      stale,
-    );
+    const { rev } = otherDraft.json;
+    const stranger = crypto.generateKeyPairSync('ed25519').privateKey;
+    for (const [label, body] of [
+      ['no signature', { ...signedDraft(rev), sig: undefined }],
+      ["a stranger's signature", signedDraft(rev, stranger)],
+      ['the signature of another box', { ...signedDraft(rev), boks: box() }],
+    ]) {
+      const r = await post('kladde-gem', body, B);
+      check(
+        `draft: a stolen session with ${label} can't write over a draft`,
+        refused(r, 422, 'ugyldig', 'sig'),
+        brief(r),
+      );
+    }
+    const overwrite = await post('kladde-gem', signedDraft(rev), stale);
     check(
       "draft: saving over another member's draft with a stale Face ID is 403 trin",
       refused(overwrite, 403, 'trin'),
