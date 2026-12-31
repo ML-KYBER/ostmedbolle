@@ -107,11 +107,12 @@ export async function setUp() {
     const bundle = ref.openSk(ref.deviceKey(prf[who]), passkey, fromText(row.sk));
     return ref.unwrap(fromText(row.hold), bundle, hold(row.hold_nr, passkey));
   };
+  const prfOf = who => [...prf[who]];
   const close = async () => {
     await browser.close();
     await studio.close();
   };
-  return { studio, offset, php, cli, open, joinAs, stored, secretOf, errors, close };
+  return { studio, offset, php, cli, open, joinAs, stored, secretOf, prfOf, errors, close };
 }
 
 /** Presses the button of the sheet that asks for Face ID, and gives what it asked for. */

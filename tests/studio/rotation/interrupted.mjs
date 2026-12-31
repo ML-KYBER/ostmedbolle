@@ -71,13 +71,37 @@ export async function theConnectionIsLost() {
   await pA.unroute('**/api.php?h=bokse-gem');
 }
 
+/** Twice the phone gets its keys anew just as this draft is being moved. */
+const swapKeysUnder = (page, draft, prf) =>
+  inPage(
+    page,
+    ({ keys }, [id, bytes]) => {
+      const { subtle } = crypto;
+      const decrypt = subtle.decrypt.bind(subtle);
+      window.swaps = 0;
+      subtle.decrypt = async (how, key, box) => {
+        const plain = await decrypt(how, key, box);
+        const label = new TextDecoder().decode(how.additionalData);
+        if (window.swaps < 2 && label.includes(`/kladde|${id}|`)) {
+          window.swaps += 1;
+          await keys.unlock(Uint8Array.from(bytes));
+        }
+        return plain;
+      };
+    },
+    [draft, prf],
+  );
+
 export async function itGoesOnByItself() {
   const { t, pA } = shared;
   await pA.reload();
   await waitState(pA, now => now.locked);
+  await swapKeysUnder(pA, shared.draftA, t.prfOf('A'));
   await confirmFor(pA, 'laas-op');
   const done = await poll(async () => (await call(pA, 'noegler')).body.forrige === null, 20000);
   check('resumed: unlocking is enough to finish it', done);
+  const swaps = await pA.evaluate(() => window.swaps);
+  check('resumed: also when the keys are swapped under a box, twice', swaps === 2, swaps);
   const secret = t.secretOf('A', shared.passkeyA);
   const stored = storedInOrder();
   const opened = openedWith(secret, stored);

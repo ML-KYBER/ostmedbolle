@@ -37,12 +37,12 @@ export async function aTouchKeepsItOpen() {
   check('idle: a touch within five minutes keeps Studio open', !state.locked, state.reason);
 }
 
-const theVisit = () =>
+export const theVisit = () =>
   shared.pA.locator('[data-skaerm="sted"] .besog-liste > li', { hasText: '1. november' });
 
-const theNote = () => theVisit().getByLabel('Privat note', { exact: true });
+export const theNote = () => theVisit().getByLabel('Privat note', { exact: true });
 
-const isStored = note =>
+export const isStored = note =>
   poll(() =>
     openedWith(shared.t.secretOf('A', shared.passkeyA), storedInOrder()).notes.includes(note),
   );
