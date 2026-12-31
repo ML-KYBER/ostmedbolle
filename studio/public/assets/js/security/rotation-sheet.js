@@ -6,7 +6,7 @@ import { rotateTeamKey } from '../keys/team-rotation.js';
 
 const FAILED = {
   flytning:
-    'Nøglen er skiftet, men ikke alt er låst om endnu. Det fortsætter, næste gang du låser op.',
+    'Nøglen er skiftet, men ikke alt er flyttet over på den endnu. Det fortsætter, næste gang du låser op.',
   optaget: 'Det sidste skift er ikke færdigt endnu. Lås Studio op igen, og prøv bagefter.',
 };
 

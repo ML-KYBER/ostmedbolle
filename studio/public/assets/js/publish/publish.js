@@ -232,7 +232,7 @@ async function startCandidate() {
     if (error.code === 'kort') {
       throw new PublishStopped(
         'kort',
-        'Kortet kender ikke holdets nye nøgle endnu. Siden skal lægges op med den først.',
+        'Ostmedbolle.dk kender ikke holdets nye nøgle endnu. Siden skal lægges op med den, før kortet kan udgives.',
       );
     }
     if (error.code === 'tom') {

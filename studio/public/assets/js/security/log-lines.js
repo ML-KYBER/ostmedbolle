@@ -59,7 +59,7 @@ function teamKey(who, detail) {
     return [`${who} skiftede holdets nøgle til version ${detail.hold}`];
   if (!detail.omlagt) return [`${who} lavede holdets nøgle`];
   const lost = detail.tabt > 0 ? `, men ${number(detail.tabt)} kunne ikke åbnes` : '';
-  return [`Kladder, noter og statistik blev låst om til holdets nye nøgle${lost}`];
+  return [`Kladder, noter og statistik er nu låst med holdets nye nøgle${lost}`];
 }
 
 const LINES = {

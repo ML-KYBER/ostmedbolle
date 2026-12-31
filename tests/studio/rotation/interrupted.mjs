@@ -50,7 +50,7 @@ export async function theConnectionIsLost() {
   await pA.locator('[data-skaerm="sikkerhed"] button:has-text("Skift nøglen")').click();
   await inSheet(pA, 'Skift nøglen').click();
   await faceId(pA);
-  const message = pA.locator('.ark .besked:not([hidden])', { hasText: 'låst om' });
+  const message = pA.locator('.ark .besked:not([hidden])', { hasText: 'flyttet over' });
   await message.waitFor({ timeout: 30000 });
   const { hold_nr: nr, forrige } = (await call(pA, 'noegler')).body;
   check('halfway: the new key is there, and so is the old one', nr === 3 && forrige !== null);

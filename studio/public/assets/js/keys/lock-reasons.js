@@ -2,7 +2,7 @@ import { state } from '../core/state.js';
 
 const TEXT = {
   laast: 'Lås op med Face ID først.',
-  stille: 'Studio har ligget stille i fem minutter og er låst. Lås op med Face ID.',
+  stille: 'Studio låste sig selv efter fem minutter uden brug. Lås op med Face ID.',
   skiftet: 'Holdets nøgle er skiftet. Lås op igen med Face ID.',
   'uden-prf':
     'Denne enhed kan ikke låse op. Kladder og private noter kræver en telefon med Face ID.',
