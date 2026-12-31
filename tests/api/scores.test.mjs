@@ -2,6 +2,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { rowsOf } from '../support/database.mjs';
 import { openScores, playGame } from '../support/api/score-runs.mjs';
+import { createClient } from '../support/api/endpoint.mjs';
+import { TESTS } from '../support/paths.mjs';
+import { serve } from '../support/server.mjs';
 import { createSuite } from '../support/suite.mjs';
 
 const { check, finish } = createSuite();
@@ -252,6 +255,34 @@ const limitsWhatIsStored = async () => {
   spil('UPDATE runs SET size = 0 WHERE nonce = ?', nonce(stored));
 };
 
+const countsAnIpv6LineAsOne = async () => {
+  const { address } = await serve({
+    env: { BMO_DATA: data, BMO_NODE: process.execPath },
+    router: path.join(TESTS, 'support/api/from-address.php'),
+  });
+  const client = createClient(address, 'score.php');
+  const head = { v: 1, w: 390, h: 844, top: 64 };
+  const play = (from, token) =>
+    client.post(
+      { action: 'chunk', game: 'fang', token, seq: 0, end: 1, ev: [], head },
+      { 'X-Test-Address': from },
+    );
+  const pairs = [
+    ['2001:db8:1:1::1', '2001:db8:1:1:ffff::2', '2001:db8:1:2::1'],
+    ['192.0.2.1', '192.0.2.1', '192.0.2.2'],
+  ];
+  for (const [first, same, other] of pairs) {
+    const { token } = await start('fang');
+    await play(first, token);
+    spil('UPDATE runs SET size = 100000001 WHERE nonce = ?', nonce(token));
+    const heavy = await play(same, (await start('fang')).token);
+    check(`${same} shares the play of ${first}`, heavy.status === 429, heavy);
+    const free = await play(other, (await start('fang')).token);
+    check(`${other} does not`, free.status === 200, free);
+    spil('UPDATE runs SET size = 0 WHERE nonce = ?', nonce(token));
+  }
+};
+
 const keepsTheScoreFileSafe = async () => {
   const file = path.join(data, 'scores.json');
   const { token, run } = await newRun();
@@ -394,6 +425,7 @@ await forgivesAShortSleep();
 await judgesLateParts();
 await refusesAGamePlannedAhead();
 await limitsWhatIsStored();
+await countsAnIpv6LineAsOne();
 await keepsTheScoreFileSafe();
 await keepsNoEmptyGames();
 await refusesPlayingThroughPauses();

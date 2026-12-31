@@ -55,7 +55,7 @@ High scores are [played again on the server](decisions/scores-are-played-again.m
 
 - A program that plays a game in real time looks like a person who does. One can also work a run out ahead from the seed and send it once that time has passed.
 - Ratings are not checked against receipts. The form says so.
-- The games count per address. A line with IPv6 has many of those, so there the limit is weak and the replay is what holds.
+- The games count per network, and for IPv6 that is a /64. A line that is given a shorter prefix has many of those, so there the limit is weak and the replay is what holds.
 - A browser that does not know Ed25519 checks the Merkle tree alone. That finds a damaged list, not a forged one.
 - Whoever takes over the web server controls the code it sends, and could read the hour of statistics that is still open. A stolen copy of the files is another matter: it opens neither the drafts nor the closed hours, and the key that signs reviews lies in it locked. The whole data folder does hold the server's own keys, `secret.key` and Studio's master key, and with them what the server itself seals.
 - Removing a member ends the sessions and deletes the passkeys, but the team key stays the same: there is no way yet to replace it. Somebody who copied it out of the browser before leaving could still open old drafts and closed hours of statistics with a copy of the database, or sign a list that counts if they can also write to the server.

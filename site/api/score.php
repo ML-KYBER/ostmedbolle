@@ -5,6 +5,7 @@ require_once __DIR__ . '/lib/http.php';
 require_once __DIR__ . '/lib/boards.php';
 require_once __DIR__ . '/lib/name-owners.php';
 require_once __DIR__ . '/lib/replay.php';
+require_once __DIR__ . '/lib/visitor.php';
 
 const GAME_REQUEST_BYTES = 65536;
 
@@ -34,7 +35,7 @@ serve(
 
 function player_address(): string
 {
-    return substr(keyed_hash(server_value('REMOTE_ADDR')), 0, 16);
+    return substr(keyed_hash(client_network()), 0, 16);
 }
 
 /**
