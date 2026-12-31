@@ -22,8 +22,8 @@
   background: var(--orange);
 }
 .aftryk {
+  display: inline-block;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 .aftryk-felt {
   display: grid;
