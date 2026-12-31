@@ -3,8 +3,9 @@ import { spawnSync } from 'node:child_process';
 import { chromium } from '../../support/browsers.mjs';
 import * as ref from '../../support/studio/e2e-reference.mjs';
 import { addAuthenticator, call, join, waitState } from '../../support/studio/member-page.mjs';
-import { importPlaces, startStudio, studioAdmin } from '../../support/studio/server.mjs';
+import { importPlaces, setClock, startStudio, studioAdmin } from '../../support/studio/server.mjs';
 import { createStudioSuite } from '../../support/studio/suite.mjs';
+import { emptyFolder } from '../../support/server.mjs';
 import { capture } from '../e2e/leaks.mjs';
 
 export const { check, finish, step } = createStudioSuite();
@@ -58,7 +59,8 @@ echo json_encode($out);`;
 
 /** Studio with a browser that opens a page for each member, on a phone of their own. */
 export async function setUp() {
-  const studio = await startStudio();
+  const data = emptyFolder('studio-data');
+  const studio = await startStudio({ data, env: { BMO_DATA: data } });
   importPlaces(studio.env);
   const php = (code, ...args) => {
     const run = spawnSync(
@@ -70,6 +72,8 @@ export async function setUp() {
     return run.stdout;
   };
   const cli = (...args) => studioAdmin(studio.env, args).stdout;
+  // At noon the day has hours behind it, whatever time the test runs.
+  setClock(studio.data, php("echo strtotime('today 12:20') - time();"));
   const browser = await chromium.launch();
   const errors = [];
   const prf = {};
@@ -114,6 +118,14 @@ export async function faceId(page) {
   await page.click('.trin-ark .knapper .btn:not(.papir)');
   await page.waitForSelector('.trin-ark', { state: 'detached', timeout: 15000 });
   return text;
+}
+
+/** Confirms one kind of action, as the page itself does when the server asks for it. */
+export async function confirmFor(page, kind) {
+  await page.evaluate(which => {
+    import('/assets/js/keys/step-up.js').then(({ stepUp }) => stepUp(which));
+  }, kind);
+  return faceId(page);
 }
 
 export const shownPrint = async (page, within) =>

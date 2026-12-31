@@ -212,6 +212,27 @@ export function openValue(label, draftKey, id, envelope) {
   );
 }
 
+const statsSeed = secret => hkdf('sha256', secret, 'bmo-studio/v1/statistik');
+
+export const statsPublic = secret => x25519Public(statsSeed(secret));
+
+/** An hour of the statistics, which the server sealed to the team's public key. */
+export function openHour(secret, t, envelope) {
+  const box = bytes(envelope);
+  const epk = box.subarray(1, 33);
+  const salt = Buffer.concat([epk, statsPublic(secret)]);
+  const key = crypto.hkdfSync('sha256', x25519(statsSeed(secret), epk), salt, 'bmo-stat/v1', 32);
+  const plain = gcmOpen(key, box.subarray(33, 45), `bmo-stat/v1|${t}`, box.subarray(45));
+  return JSON.parse(plain.toString('utf8'));
+}
+
+export function openDay(secret, dag, envelope) {
+  const box = bytes(envelope);
+  const key = hkdf('sha256', secret, 'bmo-studio/v1/statistik-dag');
+  const additional = `bmo-studio/v1/statistik-dag|${dag}|${box[1]}`;
+  return JSON.parse(gcmOpen(key, box.subarray(2, 14), additional, box.subarray(14)).toString());
+}
+
 export function edSign(seed, message) {
   return crypto.sign(null, text(message), edPrivate(seed));
 }
