@@ -305,7 +305,7 @@ const fromAnAddress = async (browser, { label, device, phone }, hash) => {
   const { page, troubles } = visitor;
   await page.goto(`${address}/${hash}`);
   await page.waitForSelector('#privat:not([hidden])', { timeout: 5000 });
-  await page.waitForTimeout(1200);
+  await sheets.standing(page);
   const deep = await page.evaluate(() => ({
     cookies: document.querySelector('#fane-cookies').getAttribute('aria-selected'),
     policy: document.querySelector('#fane-privatliv').getAttribute('aria-selected'),

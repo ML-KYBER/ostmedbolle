@@ -42,6 +42,13 @@ export const snapshot = page =>
     };
   });
 
+/** Waits until the sheet has stopped moving, however long the computer takes over it. */
+export const standing = page =>
+  page.evaluate(() => {
+    const moves = document.querySelector('#privat').getAnimations();
+    return Promise.allSettled(moves.map(({ finished }) => finished)).then(() => {});
+  });
+
 const watchSheet = page =>
   page.evaluate(() => {
     const sheet = document.querySelector('#privat');

@@ -255,7 +255,10 @@ const rigs = [
 for (const [label, engine, options, suffix] of rigs.filter(([label]) => wanted(label))) {
   const browser = await engine.launch();
   {
-    const { context, page } = await open(browser, options, { query: '?dag=foo' });
+    const { context, page } = await open(browser, options, {
+      now: '2027-05-10T12:00:00+02:00',
+      query: '?dag=foo',
+    });
     check(`${label} unknown ?dag= gives nothing`, (await dayClass(page)) === '');
     await context.close();
   }
