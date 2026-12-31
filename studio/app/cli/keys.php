@@ -48,8 +48,36 @@ return [
                 echo 'De gamle nøglefiler ligger nu i noegler/udgaaet/: ' .
                     implode(', ', $result['udgaaet']) .
                     ".\n";
-                echo "Studio bruger dem ikke mere, men en backup fra før skiftet kan kun åbnes med dem.\n";
+                echo "Studio bruger dem ikke mere, og en backup fra før skiftet har sin egen nøgle med.\n";
+                echo "Slet dem for altid med: php studio_admin.php noegler slet <nummer>\n";
             }
+            return 0;
+        },
+    ],
+    'noegler slet' => [
+        'help' => 'Sletter en udgået nøgle for altid: noegler slet <nummer>',
+        'run' => static function (array $args): int {
+            if (count($args) !== 1 || !preg_match('/^[1-9][0-9]{0,2}$/D', $args[0])) {
+                echo "Brug: php studio_admin.php noegler slet <nummer>\n";
+                return 2;
+            }
+            $version = (int) $args[0];
+            $result = delete_retired_key($version);
+            $refusal = match ($result['afvist']) {
+                'ibrug' => 'Nøgle ' . $version . ' er i brug og kan ikke slettes.',
+                'mangler' => 'Der ligger ingen udgået nøgle ' . $version . ' i noegler/udgaaet/.',
+                'forseglet' => 'Nøgle ' .
+                    $version .
+                    ' slettes ikke. Værdier forseglet med den i databasen: ' .
+                    $result['vaerdier'] .
+                    '.',
+                null => null,
+            };
+            if ($refusal !== null) {
+                echo $refusal . "\n";
+                return 1;
+            }
+            echo 'Nøgle ' . $version . " er slettet for altid.\n";
             return 0;
         },
     ],

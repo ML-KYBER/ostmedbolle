@@ -79,6 +79,73 @@ function retire_keys(int $current): array
     return $moved;
 }
 
+function sealed_with(int $version): int
+{
+    $count = 0;
+    foreach (SEALED_COLUMNS as $table => [, $columns]) {
+        foreach (db_rows(sprintf('SELECT * FROM "%s"', $table)) as $row) {
+            foreach ($columns as $column) {
+                $blob = (string) $row[$column];
+                $count += strlen($blob) > 1 && ord($blob[1]) === $version ? 1 : 0;
+            }
+        }
+    }
+    return $count;
+}
+
+/** @return list<string> the retired key files of a version, a second one has a suffix */
+function retired_key_files(int $version): array
+{
+    $dir = keys_dir() . '/udgaaet';
+    $pattern = '/^master-' . $version . '\.key(\.[0-9a-f]{8})?$/D';
+    $names = is_dir($dir) ? preg_grep($pattern, scandir($dir) ?: []) : [];
+    return array_values(
+        array_map(static fn(string $name): string => $dir . '/' . $name, $names ?: []),
+    );
+}
+
+/** Writes over the key before the name goes, so the old bytes are not left on the disk. */
+function destroy_key_file(string $file): void
+{
+    clearstatcache();
+    $size = (int) filesize($file);
+    $handle = fopen($file, 'r+b');
+    if (
+        $handle === false ||
+        fwrite($handle, $size > 0 ? random_bytes($size) : '') !== $size ||
+        !fflush($handle) ||
+        !fsync($handle) ||
+        !fclose($handle) ||
+        !unlink($file)
+    ) {
+        throw new RuntimeException(basename($file) . ' cannot be deleted');
+    }
+}
+
+/** @return array{afvist: 'ibrug'|'mangler'|'forseglet'|null, vaerdier: int} */
+function delete_retired_key(int $version): array
+{
+    return setup_lock(static function () use ($version): array {
+        key_sync();
+        if ($version === key_version()) {
+            return ['afvist' => 'ibrug', 'vaerdier' => 0];
+        }
+        $files = retired_key_files($version);
+        if ($files === []) {
+            return ['afvist' => 'mangler', 'vaerdier' => 0];
+        }
+        return tx(static function () use ($version, $files): array {
+            $sealed = sealed_with($version);
+            if ($sealed > 0) {
+                return ['afvist' => 'forseglet', 'vaerdier' => $sealed];
+            }
+            array_map('destroy_key_file', $files);
+            log_append('noegle', null, ['udgaaet' => $version]);
+            return ['afvist' => null, 'vaerdier' => 0];
+        });
+    });
+}
+
 /**
  * The new key gets its real name as the last thing in the transaction. Whenever the run stops,
  * the database and the key it needs are both there.

@@ -15,6 +15,7 @@ const LOG_VIEW_FIELDS = [
     'enhed',
     'version',
     'foer',
+    'udgaaet',
     'hold',
     'retur',
     'aftryk',

@@ -395,6 +395,21 @@ try {
     oldMember.out,
   );
 
+  const deleted = cli('noegler', 'slet', '1');
+  const afterDelete = opens(firstFile, 'slettet', keyFile);
+  const keptMember = phpIn(
+    afterDelete.out,
+    "$r = db_run('SELECT id, navn FROM medlem')->fetch(); echo open_sealed('medlem', 'navn', $r['id'], $r['navn']);",
+  );
+  check(
+    'the backup from before the rotation still opens after the retired key is deleted',
+    deleted.code === 0 &&
+      !fs.existsSync(path.join(data, 'noegler/udgaaet/master-1.key')) &&
+      afterDelete.code === 0 &&
+      keptMember.out === 'Test A',
+    `${deleted.out} ${keptMember.out}`,
+  );
+
   const lines = cli('logbog', 'vis', '20');
   check(
     'each backup is a line in the Logbog',

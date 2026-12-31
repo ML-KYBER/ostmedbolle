@@ -74,6 +74,8 @@ const LINES = {
     `${number(detail.steder ?? 0)} steder og ${number(detail.besoeg ?? 0)} anmeldelser blev hentet ind`,
   ],
   noegle: (who, detail, line) => {
+    if (detail.udgaaet !== undefined)
+      return [`Den udgåede nøgle i version ${detail.udgaaet} blev slettet for altid`];
     if (detail.version !== undefined)
       return [`Nøglen til data blev skiftet til version ${detail.version}`];
     if (detail.retur) return returnedKey(detail, detail.navn ?? line.navn);

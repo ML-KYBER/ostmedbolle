@@ -243,6 +243,75 @@ export async function theLogbookIsAChain() {
   await rotationClearsSessions();
 }
 
+function retiredKeysAreDeleted() {
+  const retired = path.join(shared.turn, 'noegler/udgaaet');
+  const first = path.join(retired, 'master-1.key');
+  const second = `${first}.0a1b2c3d`;
+  fs.copyFileSync(first, second);
+  const remove = (...args) => admin(shared.turn, ['noegler', 'slet', ...args]);
+  const kept = () => fs.existsSync(first) && fs.existsSync(second);
+  const refused = (run, text) => run.status === 1 && text.test(run.stdout) && kept();
+
+  const bare = remove();
+  check('delete key: no number is usage and 2', bare.status === 2 && /Brug:/.test(bare.stdout), [
+    bare.status,
+    bare.stdout,
+  ]);
+
+  const stray = path.join(retired, 'master-2.key');
+  fs.copyFileSync(path.join(shared.turn, 'noegler/master-2.key'), stray);
+  const current = remove('2');
+  check(
+    'delete key: the key in use is refused',
+    refused(current, /er i brug/) && fs.existsSync(stray),
+    current.stdout + current.stderr,
+  );
+  fs.unlinkSync(stray);
+
+  const missing = remove('7');
+  check(
+    'delete key: a version that is not retired is refused',
+    refused(missing, /ingen udgået nøgle 7/),
+    missing.stdout + missing.stderr,
+  );
+
+  driver(shared.turn, 'sql', {
+    sql: "INSERT INTO meta (k, v) VALUES ('proeve', X'01010000')",
+  });
+  const named = remove('1');
+  check(
+    'delete key: a version that a sealed value still names is refused',
+    refused(named, /forseglet med den i databasen: 1\./),
+    named.stdout + named.stderr,
+  );
+  driver(shared.turn, 'sql', { sql: "DELETE FROM meta WHERE k = 'proeve'" });
+
+  const link = path.join(shared.turn, 'spor');
+  fs.linkSync(first, link);
+  const old = fs.readFileSync(first);
+  const done = remove('1');
+  check(
+    'delete key: every file of the version is gone',
+    done.status === 0 && fs.readdirSync(retired).length === 0,
+    [done.stdout + done.stderr, fs.readdirSync(retired)],
+  );
+  const left = fs.readFileSync(link);
+  check(
+    'delete key: the bytes are written over',
+    left.length === old.length && !left.equals(old),
+    left.length,
+  );
+  const listed = admin(shared.turn, ['noegler', 'vis']).stdout;
+  check('delete key: noegler vis no longer lists it', !/Nøgle 1 /.test(listed), listed);
+  const line = admin(shared.turn, ['logbog', 'vis', '1']).stdout;
+  const whole = admin(shared.turn, ['logbog', 'tjek']);
+  check(
+    'delete key: the logbook has the line and the chain is whole',
+    /noegle .*"udgaaet":1/.test(line) && whole.status === 0,
+    line + whole.stdout,
+  );
+}
+
 export async function keysRotate() {
   check(
     'rotation: the old key file moves to noegler/udgaaet/ and is kept',
@@ -273,6 +342,8 @@ export async function keysRotate() {
       /Nøgle 1 {2}master-1\.key {2}lavet [^\n]*udgået/.test(shown),
     shown,
   );
+
+  retiredKeysAreDeleted();
 
   const held = emptyFolder('studio-core-held-');
   const flags = emptyFolder('studio-core-flags-');
