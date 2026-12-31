@@ -39,6 +39,16 @@ const cliIn = (dir, ...args) => run('php', [path.join(site, 'app/studio_admin.ph
 const phpIn = (dir, code) =>
   run('php', ['-r', `require getenv('STUDIO_APP') . '/start.php'; ${code}`], dir);
 
+/** Fills a table, empties it again and says how many pages that left free. */
+const DELETED = `
+tx(static function (): void {
+    for ($n = 0; $n < 500; $n++) {
+        db_run('INSERT INTO forsoeg (n, vindue, antal) VALUES (?, 1, 1)', [hash('sha256', "$n")]);
+    }
+    db_run('DELETE FROM forsoeg');
+});
+echo db_int('PRAGMA freelist_count');`;
+
 const tool = (file, ...args) => run(process.execPath, [file, ...args]);
 const mode = file => fs.statSync(file).mode & 0o777;
 
@@ -245,6 +255,8 @@ try {
     shown.out,
   );
 
+  const room = phpIn(data, DELETED);
+  check('deleted rows leave free pages behind', Number(room.out) > 0, room.out);
   const first = cli('backup');
   const [firstName] = backups();
   const firstFile = path.join(data, 'backup', firstName ?? 'mangler');
@@ -314,6 +326,8 @@ try {
   );
   const journal = phpIn(opened.out, "echo db()->query('PRAGMA journal_mode')->fetchColumn();");
   check('the copy is ready to use as a data folder', journal.out === 'wal', journal.out);
+  const left = phpIn(opened.out, "echo db_int('PRAGMA freelist_count');");
+  check('the pages of the deleted rows are not in the copy', left.out === '0', left.out);
 
   for (const [index, [label, bytes]] of variants(firstFile).entries()) {
     const file = path.join(home, `aendret-${index}.bmo`);

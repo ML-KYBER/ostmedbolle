@@ -15,7 +15,7 @@ import {
 } from './common.mjs';
 import { fits } from './layout.mjs';
 
-const COPY = `db_run('VACUUM INTO ?', [$argv[1]]);`;
+const COPY = `require_once getenv('STUDIO_APP') . '/backup.php'; backup_copy($argv[1]);`;
 
 /** What one can do with a copy of the database and a way to write in it. */
 const PUT_BACK = `

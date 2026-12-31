@@ -80,11 +80,27 @@ function backup_free_name(string $dir): string
     return $name;
 }
 
+/** Page by page: the statement that copies a database needs SQLite 3.27, and a host can be older. */
+function backup_copy(string $copy): void
+{
+    db();
+    $from = new SQLite3(data_dir() . '/studio.sqlite', SQLITE3_OPEN_READONLY);
+    $from->enableExceptions(true);
+    $from->busyTimeout(5000);
+    $to = new SQLite3($copy);
+    $to->enableExceptions(true);
+    chmod($copy, 0600);
+    $from->backup($to);
+    $from->close();
+    // The pages of deleted rows came along.
+    $to->exec('VACUUM');
+    $to->close();
+}
+
 /** @return array{nr: int, kaede: string, aaben: string} the last line of the logbook in the copy */
 function backup_snapshot(string $copy): array
 {
-    db_run('VACUUM INTO ?', [$copy]);
-    chmod($copy, 0600);
+    backup_copy($copy);
     $conn = new PDO('sqlite:' . $copy, null, null, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

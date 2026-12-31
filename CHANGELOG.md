@@ -10,6 +10,7 @@ What a visitor or a reader of the code would notice, newest first. The commits h
 - BMO Studio: the server no longer believes what a phone says about its own passkey.
 - BMO Studio: a phone notices when the server goes back to an older key, the commands do not take the last copy of the key away by accident, and when the last phone is lost the next one makes a new key.
 - BMO Studio: a master key that has been replaced can be deleted from the server for good.
+- BMO Studio: a backup can also be made where SQLite is older than 2019. The command failed there.
 - High scores and the games count per network. With IPv6 one line used to have as many addresses as it liked.
 - The site and Studio say whether they run as a test, and neither starts on a PHP older than 8.5.
 - three.js is copied from its npm package by a script, and a test holds the copies against it.

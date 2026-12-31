@@ -24,6 +24,7 @@ return [
             $checks = [
                 'moduler' => static fn(): bool => extension_loaded('sodium') &&
                     extension_loaded('pdo_sqlite') &&
+                    extension_loaded('sqlite3') &&
                     extension_loaded('openssl'),
                 'datamappe' => static fn(): bool => (fileperms(data_dir_ready()) & 0777) === 0700 &&
                     $private(data_dir_ready()),

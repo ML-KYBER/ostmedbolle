@@ -205,6 +205,19 @@ const checkScripts = (source, built, byOthers) => {
   check('no script carries our comments', !chatty.length, chatty);
 };
 
+// What came to SQLite after 3.26, the oldest it has to run on. Computers people test on have newer.
+const NEWER_SQL =
+  /\b(VACUUM INTO|RETURNING|DROP COLUMN|STRICT|MATERIALIZED|NULLS (FIRST|LAST)|IS (NOT )?DISTINCT FROM|(RIGHT|FULL) JOIN)\b|->>|\b(iif|unixepoch|concat_ws)\(/;
+
+const checkQueries = built => {
+  const endpoints = filesIn(built).filter(file => file.endsWith('.php'));
+  const newer = endpoints.filter(file =>
+    NEWER_SQL.test(readFileSync(path.join(built, file), 'utf8')),
+  );
+  check('there are endpoints in it', endpoints.length > 0);
+  check('no query asks for more than SQLite 3.26 has', !newer.length, newer);
+};
+
 /** Every rule a page gets, in the order it gets them, with addresses from the root of the site. */
 const rulesOf = (site, page) => {
   const pageHtml = readFileSync(path.join(site, page), 'utf8');
@@ -232,11 +245,13 @@ const dressedAnew = sitePages.filter(
   file => rulesOf(ownSite, file).join('\n') !== rulesOf(builtSite, file).join('\n'),
 );
 check('every page gets the same rules in the same order', !dressedAnew.length, dressedAnew);
+checkQueries(builtSite);
 
 begin('studio');
 buildStudio(path.join(folder, 'studio'));
 const pages = path.join(folder, 'studio/public');
 checkScripts(path.join(ROOT, 'studio/public'), pages, /^assets\/(vendor\/|map\/maplibre-gl)/);
+checkQueries(path.join(folder, 'studio/app'));
 const html = readFileSync(path.join(pages, 'index.html'), 'utf8');
 const parts = html.match(/<(script|link rel="stylesheet")[^>]*"\/assets\/[^>]*>/g);
 check(
