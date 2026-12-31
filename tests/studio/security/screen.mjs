@@ -59,6 +59,12 @@ export async function uiShowsEightRows() {
   await shared.page.waitForSelector('.udgiv-ark', { timeout: 30000 });
   await shared.page.click('.udgiv-ark .knapper .btn:not(.papir)');
   await shared.page.waitForSelector('.udgiv-ark', { state: 'detached', timeout: 30000 });
+  await shared.page.waitForSelector('.trin-ark', { timeout: 10000 });
+  check(
+    'ui: signing asks for a Face ID of its own',
+    (await shared.page.textContent('.trin-ark .sub')).startsWith('Du signerer kortet'),
+  );
+  await shared.page.click('.trin-ark .knapper .btn:not(.papir)');
   await shared.page.waitForFunction(
     () => document.getElementById('toast')?.textContent.includes('Udgivet'),
     null,
@@ -110,31 +116,36 @@ export async function uiShowsEightRows() {
   );
 }
 
-async function theRowsExplainThemselves() {
-  check(
-    'ui: the Ende til ende text ends with the team fingerprint in four groups',
-    /åbnet på denne enhed\. Holdets fingeraftryk: ([0-9a-f]{4} ){3}[0-9a-f]{4}$/.test(
-      shared.by['Ende til ende'].stat,
-    ),
-    shared.by['Ende til ende'].stat,
-  );
-  const printStyle = await shared.page.evaluate(() => {
-    const mark = document.querySelector('[data-skaerm="sikkerhed"] li.tjek:nth-child(4) .aftryk');
-    if (!mark) return null;
-    const own = getComputedStyle(mark);
-    const around = getComputedStyle(mark.closest('.stat'));
+const PRINT_BLOCK = '[data-skaerm="sikkerhed"] li.tjek:nth-child(4) .aftryk-felt';
+
+const printLayout = () =>
+  shared.page.evaluate(selector => {
+    const block = document.querySelector(selector);
+    const groups = [...(block?.querySelectorAll('span') ?? [])];
+    const boxes = groups.map(group => group.getBoundingClientRect());
     return {
-      nowrap: own.whiteSpace === 'nowrap',
-      sameFont: own.fontFamily === around.fontFamily && own.fontSize === around.fontSize,
-      sameColor: own.color === around.color,
-      sameWeight: own.fontWeight === around.fontWeight,
-      oneLine: mark.getClientRects().length === 1,
+      rows: new Set(boxes.map(box => Math.round(box.top))).size,
+      columns: new Set(boxes.map(box => Math.round(box.left))).size,
+      whole: groups.length === 8 && groups.every(group => group.getClientRects().length === 1),
+      tabular: block ? getComputedStyle(block).fontVariantNumeric === 'tabular-nums' : false,
+      right: block?.getBoundingClientRect().right ?? 0,
+      width: innerWidth,
     };
-  });
+  }, PRINT_BLOCK);
+
+async function theRowsExplainThemselves() {
+  const teamPrint = (await shared.page.textContent(PRINT_BLOCK)).trim();
   check(
-    'ui: the fingerprint stays on one line, in the row type and colour (desktop)',
-    printStyle !== null && Object.values(printStyle).every(Boolean),
-    JSON.stringify(printStyle),
+    'ui: Ende til ende shows the team fingerprint in eight groups of four',
+    /åbnet på denne enhed/.test(shared.by['Ende til ende'].stat) &&
+      /^([0-9a-f]{4} ){7}[0-9a-f]{4}$/.test(teamPrint),
+    JSON.stringify([shared.by['Ende til ende'].stat, teamPrint]),
+  );
+  const wide = await printLayout();
+  check(
+    'ui: the fingerprint stands in two rows of four whole groups (desktop)',
+    wide.rows === 2 && wide.columns === 4 && wide.whole && wide.tabular,
+    JSON.stringify(wide),
   );
   shared.inState = await shared.page.evaluate(() =>
     import('/assets/js/core/state.js').then(({ state }) => state.checks),
@@ -194,14 +205,13 @@ async function theProofCanBeSeen() {
     }
     return { side: document.documentElement.scrollWidth - innerWidth, wide: wide.slice(0, 5) };
   });
-  const narrowPrint = await shared.page.evaluate(() => {
-    const mark = document.querySelector('[data-skaerm="sikkerhed"] li.tjek:nth-child(4) .aftryk');
-    const boxes = mark ? [...mark.getClientRects()] : [];
-    return { lines: boxes.length, right: boxes[0]?.right ?? 0, width: innerWidth };
-  });
+  const narrowPrint = await printLayout();
   check(
-    'ui: at 320 px the fingerprint stays on one line inside the screen',
-    narrowPrint.lines === 1 && narrowPrint.right <= narrowPrint.width,
+    'ui: at 320 px the fingerprint keeps its two rows inside the screen',
+    narrowPrint.rows === 2 &&
+      narrowPrint.columns === 4 &&
+      narrowPrint.whole &&
+      narrowPrint.right <= narrowPrint.width,
     JSON.stringify(narrowPrint),
   );
   check(

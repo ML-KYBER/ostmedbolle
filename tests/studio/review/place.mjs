@@ -1,6 +1,18 @@
 import { callAsMember } from '../../support/studio/client.mjs';
 import { bmoScore, kitScore } from '../../../studio/public/assets/js/review/score-rule.js';
-import { check, forward, hashOf, open, setGrades, shared, skaerm, step, text } from './common.mjs';
+import {
+  check,
+  forward,
+  hashOf,
+  open,
+  setGrades,
+  shared,
+  skaerm,
+  step,
+  text,
+  fakeFaceId,
+  pressFaceId,
+} from './common.mjs';
 
 export async function startFromAPlace() {
   await step('existing place: started from a place', async () => {
@@ -105,7 +117,11 @@ async function thePinAndAddressAreSet() {
   );
   shared.draftId = (await hashOf(shared.page)).split('/')[1];
   shared.sentToApi.length = 0;
+  await fakeFaceId(shared.page);
   await forward(shared.page).click({ force: true });
+  await shared.page.waitForSelector('.trin-ark', { timeout: 8000 });
+  check('new place: Face ID is asked before anything is saved', shared.sentToApi.length === 0);
+  await pressFaceId(shared.page);
   await shared.page.waitForSelector('.faerdig', { timeout: 8000 });
   const order = shared.sentToApi.map(item => item.url.split('h=')[1]?.split('&')[0]);
   check(

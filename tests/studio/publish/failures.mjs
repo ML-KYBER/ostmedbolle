@@ -31,19 +31,21 @@ const setUp = async (port, part, start = startServer) => {
     { hold: withOne(1661), ed: team.edPublic, ml: team.mlPublic },
     cookie,
   );
-  const publish = async () => (await publishWith(api, cookie, team)).finish;
+  const publish = async () => (await publishWith(api, cookie, team, { site })).finish;
   return { site, stop, api, cookie, team, publish };
 };
 
 const aSecondEditor = async ({ site, api, cookie, team }) => {
   const second = site.mint('Test B');
   await saveDeviceKeys(api, second.cookie);
-  await api.post(
+  site.sql("UPDATE session SET handling = 'adgang'");
+  const given = await api.post(
     'hold-pak',
     { hold_nr: 1, pakker: [{ passkey: second.passkey, hold: withOne(1661) }] },
     cookie,
   );
-  const publish = async () => (await publishWith(api, second.cookie, team)).finish;
+  check('overlap: the second editor gets the team key', given.status === 200, given.text);
+  const publish = async () => (await publishWith(api, second.cookie, team, { site })).finish;
   return { site, api, cookie: second.cookie, publish };
 };
 

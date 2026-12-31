@@ -151,11 +151,6 @@ async function eachBadFieldIsRefused() {
       'dag',
     ],
     [
-      'another team key',
-      { dage: [{ dag: shared.D(1), rev: shared.r1, boks: dummy(2) }], timer: [] },
-      'boks',
-    ],
-    [
       'a short box',
       { dage: [{ dag: shared.D(1), rev: shared.r1, boks: dummy(1, 10) }], timer: [] },
       'boks',
@@ -177,6 +172,15 @@ async function eachBadFieldIsRefused() {
       JSON.stringify(shared.reply),
     );
   }
+  shared.reply = await shared.gem(shared.pA, {
+    dage: [{ dag: shared.D(1), rev: shared.r1, boks: dummy(2) }],
+    timer: [],
+  });
+  check(
+    'gem: another team key is 403 laast',
+    shared.reply.status === 403 && shared.reply.body.fejl === 'laast',
+    JSON.stringify(shared.reply),
+  );
 }
 
 async function aBadSignatureIsRefused() {

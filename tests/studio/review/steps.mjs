@@ -17,6 +17,8 @@ import {
   step,
   text,
   value,
+  fakeFaceId,
+  pressFaceId,
 } from './common.mjs';
 
 export async function seedAndOpen() {
@@ -341,9 +343,12 @@ export async function lastSteps() {
     );
     check('step 3: no room is kept under the link before one is typed', gap < 20, gap);
     check(
-      'step 3: the lock is said once, in the note box',
-      (await shared.page.locator('.kladde .gemt').isHidden()) &&
-        (await text(shared.page, '.hemmelig .laast')).startsWith('Lås telefonen op'),
+      'step 3: the status line offers Lås op and the note box says what is locked',
+      (await shared.page.locator('.kladde').getByRole('button', { name: 'Lås op' }).isVisible()) &&
+        (await text(shared.page, '.kladde .gemt')) ===
+          'Kladden gemmes først, når telefonen er låst op.' &&
+        (await text(shared.page, '.hemmelig .laast')) ===
+          'Lås telefonen op for at se og skrive den private note.',
     );
     await date.fill('');
     await forward(shared.page).click({ force: true });
@@ -440,7 +445,14 @@ export async function lastSteps() {
     );
     const draftId = (await hashOf(shared.page)).split('/')[1];
     shared.sentToApi.length = 0;
+    await fakeFaceId(shared.page);
     await forward(shared.page).click({ force: true });
+    await shared.page.waitForSelector('.trin-ark', { timeout: 8000 });
+    check(
+      'publish: Face ID is asked before anything is saved',
+      !shared.sentToApi.some(item => item.url.includes('h=besoeg-gem')),
+    );
+    await pressFaceId(shared.page);
     await shared.page.waitForSelector('.faerdig', { timeout: 8000 });
     const title = await text(shared.page, '.faerdig h2');
     check(
@@ -450,7 +462,8 @@ export async function lastSteps() {
     );
     check(
       'publish: a locked device is told why in the locked message',
-      (await text(shared.page, '.faerdig .sub')) === 'Lås op med Face ID først.',
+      (await text(shared.page, '.faerdig .sub')) ===
+        'Denne enhed kan ikke låse op. Kladder og private noter kræver en telefon med Face ID.',
       await text(shared.page, '.faerdig .sub'),
     );
     const saved = shared.sentToApi.find(item => item.url.includes('h=besoeg-gem'));

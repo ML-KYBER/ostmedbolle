@@ -28,6 +28,7 @@ function inApp(page, fn, arg) {
       pq: await import('/assets/js/keys/post-quantum.js'),
       b64: await import('/assets/js/core/base64url.js'),
       state: await import('/assets/js/core/state.js'),
+      reasons: await import('/assets/js/keys/lock-reasons.js'),
     });
     return (${fn.toString()})(m, ${JSON.stringify(arg ?? null)});
   })()`);
@@ -64,7 +65,7 @@ async function openApp(browser, server, token, problems, vendor) {
 }
 
 async function unlock(page, server, prf) {
-  server.renew();
+  server.renew('laas-op');
   return inApp(page, (m, bytes) => m.keys.unlock(Uint8Array.from(bytes)), [...prf]);
 }
 
@@ -133,7 +134,7 @@ async function publish(page, server) {
     },
     message,
   );
-  server.renew();
+  server.renew('udgiv');
   const slut = await call(page, 'udgiv-slut', { nr, rod, ed: signed.ed, ml: signed.ml });
   return {
     slut,
@@ -176,10 +177,12 @@ export async function webkitFirst(server, results, report) {
       async (m, id) => {
         const value = { navn: 'Test sted', tekst: 'Smør, ost og æøå' };
         const boks = await m.keys.sealDraft(id, value);
+        const { key, ed } = m.keys.signers();
+        const sig = m.b64.encode(await ed(`bmo-studio/v1/kladde|${key}|${id}|0|${boks}`));
         const send = { method: 'POST', headers: { 'Content-Type': 'application/json' } };
         const saved = await fetch('/api.php?h=kladde-gem', {
           ...send,
-          body: JSON.stringify({ id, rev: 0, boks }),
+          body: JSON.stringify({ id, rev: 0, boks, sig }),
         });
         const list = await (await fetch('/api.php?h=kladder')).json();
         const item = list.kladder.find(entry => entry.id === id);
@@ -235,7 +238,7 @@ export async function webkitFirst(server, results, report) {
       async (m, bytes) => ({
         unlocked: await m.keys.unlock(Uint8Array.from(bytes)),
         reason: m.state.state.lockReason,
-        text: m.keys.lockMessage(),
+        text: m.reasons.lockMessage(),
       }),
       [...report.prf],
     );

@@ -50,7 +50,9 @@ export async function savingADraft() {
     shared.pA,
     async (m, input) => {
       const boks = await m.keys.sealDraft(input.id, input.value);
-      const reply = await m.api.post('kladde-gem', { id: input.id, rev: 0, boks });
+      const { key, ed } = m.keys.signers();
+      const sig = m.b64.encode(await ed(`bmo-studio/v1/kladde|${key}|${input.id}|0|${boks}`));
+      const reply = await m.api.post('kladde-gem', { id: input.id, rev: 0, boks, sig });
       return { boks, rev: reply.rev };
     },
     { id: shared.draftId, value: shared.draftValue },
@@ -87,7 +89,7 @@ export async function savingADraft() {
     lockedSeal,
   );
 
-  const pending = await shared.keys(shared.pA, m => m.keys.pendingGrants());
+  const { waiting: pending } = await shared.keys(shared.pA, m => m.grant.teamStatus());
   check(
     'mangler: the second device shows up',
     pending.length === 1 && pending[0].passkey === shared.passkeyB && pending[0].navn === 'Test B',
@@ -97,6 +99,10 @@ export async function savingADraft() {
     'mangler: carries the public halves',
     (await shared.call(shared.pA, 'noegler')).body.mangler?.[0]?.k?.length === 2091,
   );
+  await givingAccess(pending);
+}
+
+async function givingAccess(pending) {
   await shared.pA.evaluate(() =>
     import('/assets/js/core/shell.js').then(shell => shell.navigate('#hjem')),
   );
@@ -111,6 +117,14 @@ export async function savingADraft() {
   const getsBefore = shared.record.gets.A;
   const packsBefore = shared.sent('A', 'hold-pak').length;
   await grantButton.click();
+  await shared.pA.waitForSelector('#adgang-titel', { timeout: 10000 });
+  const shownForB = (await shared.pA.locator('.ark .aftryk-felt').textContent()).trim();
+  check(
+    'grant: the sheet first shows the print of the waiting device',
+    shownForB === pending[0]?.print && (await shared.pA.locator('.trin-ark').count()) === 0,
+    shownForB,
+  );
+  await shared.pA.click('.ark button:has-text("Ja, de er ens")');
   await shared.pA.waitForSelector('.trin-ark', { timeout: 10000 });
   check(
     'grant: asks for Face ID before anything is sent',
@@ -134,6 +148,9 @@ export async function savingADraft() {
     'grant: the step-up comes before the wrap',
     order.lastIndexOf('trin-slut') < order.lastIndexOf('hold-pak'),
   );
+  await shared.pA.waitForSelector('.ark:has-text("har fået adgang")', { timeout: 10000 });
+  const teamShown = (await shared.pA.locator('.ark .aftryk-felt').textContent()).trim();
+  await shared.pA.click('.ark button:has-text("Færdig")');
   await shared.pA
     .waitForSelector('#toast:has-text("Test B har fået adgang")', { timeout: 5000 })
     .catch(() => {});
@@ -148,9 +165,19 @@ export async function savingADraft() {
 
   await shared.pB.locator('button:has-text("Lås op")').click();
   await shared.faceId(shared.pB);
+  const askingB = await shared.t.waitState(shared.pB, state => state.reason === 'bekraeft');
+  const printB = (
+    await shared.pB.locator('[data-skaerm="hjem"] .aftryk-felt').textContent()
+  ).trim();
+  check(
+    'second device: stays locked until the print of the team is compared',
+    askingB.locked === true && askingB.reason === 'bekraeft' && printB === teamShown,
+    JSON.stringify({ askingB, printB, teamShown }),
+  );
+  await shared.pB.click('[data-skaerm="hjem"] button:has-text("Ja, de er ens")');
   const openedB = await shared.t.waitState(shared.pB, state => state.locked === false);
   check(
-    'second device: one Face ID unlocks it after the grant',
+    'second device: one Face ID and the compared print unlock it after the grant',
     openedB.locked === false,
     JSON.stringify(openedB),
   );

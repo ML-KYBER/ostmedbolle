@@ -2,10 +2,12 @@ import fs from 'node:fs';
 import { setTimeout as pause } from 'node:timers/promises';
 import {
   begin,
+  approve,
   cancel,
   check,
   confirm,
   edit,
+  faceId,
   importPlaces,
   outcome,
   shared,
@@ -64,7 +66,15 @@ export async function firstPublishFromTheScreen() {
       firstSheet.items.every(item => item.startsWith('Ny på kortet')),
     firstSheet.items.length,
   );
-  await confirm(shared.pageA);
+  await shared.pageA.click('.udgiv-ark .knapper .btn:not(.papir)');
+  await shared.pageA.waitForSelector('.trin-ark', { timeout: 30000 });
+  check('ui: approving the sheet publishes nothing before Face ID', shared.fileNr() === 0);
+  const purpose = await faceId(shared.pageA);
+  check(
+    'ui: then Face ID says it signs and publishes',
+    purpose.startsWith('Du signerer kortet og udgiver det.'),
+    purpose,
+  );
   await shared.pageA.waitForFunction(
     () => document.getElementById('toast')?.textContent.includes('Udgivet'),
     null,
@@ -199,11 +209,13 @@ export async function theSheetSaysWhatChanged() {
     sheetRetry.items.some(item => item.includes(shared.placeR.navn)),
     JSON.stringify(sheetRetry.items),
   );
-  await confirm(shared.pageA);
+  await approve(shared.pageA);
   const doneRetry = await outcome(shared.pageA, runRetry);
   check(
-    'ui: the retried publish succeeds',
-    doneRetry.ok && doneRetry.value.nr === 4,
+    'ui: the retried publish succeeds on the Face ID already given',
+    doneRetry.ok &&
+      doneRetry.value.nr === 4 &&
+      (await shared.pageA.locator('.trin-ark').count()) === 0,
     JSON.stringify(doneRetry),
   );
   shared.fileFour = shared.site.read();
@@ -218,8 +230,7 @@ export async function theSheetSaysWhatChanged() {
 }
 
 export async function faceIdBeforePublishing() {
-  check('ui: with a stale Face ID the Face ID sheet comes first', shared.faceFirst);
-  if (shared.faceFirst) await shared.pageA.click('.trin-ark .knapper .btn:not(.papir)');
+  check('ui: with a stale Face ID the approval sheet still comes first', !shared.faceFirst);
   await sheet(shared.pageA);
   await confirm(shared.pageA);
   const doneStale = await outcome(shared.pageA, shared.runStale);

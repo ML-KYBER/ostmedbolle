@@ -5,7 +5,7 @@ export async function publishingNow() {
     `${shared.label}: Udgiv nu handles locked, stopped, failed, unchanged and done`,
     async () => {
       const stub = `
-import { LockedError } from '../keys/e2e-keys.js';
+import { LockedError } from '../keys/lock-reasons.js';
 export async function publishNow() {
   window.calls = (window.calls || 0) + 1;
   const mode = window.mode;

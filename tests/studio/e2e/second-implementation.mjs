@@ -301,6 +301,7 @@ export async function signingPostQuantum() {
   );
   check('post-quantum: a Node ML-DSA-87 signature verifies in the browser', pq.nodeSigned === true);
 
+  shared.t.renew('laas-op');
   const again = await shared.call(shared.pA, 'noegler-gem', shared.noeglerA);
   check(
     'noegler-gem twice is 409 optaget',
@@ -317,11 +318,11 @@ export async function signingPostQuantum() {
   const stale = await shared.call(shared.pA, 'hold-pak', shared.grantBody);
   check(
     'hold-pak with a stale Face ID is 403 trin',
-    stale.status === 403 && stale.body.fejl === 'trin',
+    stale.status === 403 && stale.body.fejl === 'trin' && stale.body.handling === 'adgang',
     JSON.stringify(stale),
   );
   shared.stepped = shared.pA.evaluate(() =>
-    import('/assets/js/keys/step-up.js').then(keys => keys.stepUp()),
+    import('/assets/js/keys/step-up.js').then(keys => keys.stepUp('adgang')),
   );
   await shared.faceId(shared.pA);
 }

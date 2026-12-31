@@ -67,7 +67,13 @@ export async function sessionsEnd() {
   await shared.page.waitForSelector('body[data-klar]', { timeout: 10000 });
   await shared.page.click('#ind-knap');
   await shared.page.waitForSelector('body[data-vis="app"]', { timeout: 15000 });
-  const removed = shared.cli('fjern', 'Test A');
+  const refusedRemoval = shared.cli('fjern', 'Test A');
+  check(
+    'fjern: the only copy of the team key is not removed by accident',
+    refusedRemoval.code === 1 && refusedRemoval.out.includes('den eneste kopi af holdets nøgle'),
+    refusedRemoval.out,
+  );
+  const removed = shared.cli('fjern', 'Test A', '--alligevel');
   const afterRemove = await shared.page.evaluate(() =>
     import('/assets/js/core/api-client.js').then(api =>
       api.post('trin-start').then(

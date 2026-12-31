@@ -9,7 +9,7 @@ export const ME = {
   ok: true,
   inde: true,
   medlem: { id: 'm1', navn: 'Test A' },
-  passkey: { id: 'p1', prf: true },
+  passkey: { id: 'p1' },
   trin: 5,
   udloeber: NOW + 3600,
 };

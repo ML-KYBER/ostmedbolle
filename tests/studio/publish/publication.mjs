@@ -5,6 +5,7 @@ import { makeTeam, publicationMessage, rootHex } from '../../support/studio/team
 import {
   b64u,
   check,
+  confirmedForPublishing,
   importPlaces,
   iso,
   refused,
@@ -28,6 +29,7 @@ export async function publishWith(api, cookie, team, tweak = {}) {
     ml: (tweak.mlBy ?? team).ml(text),
   };
   if (tweak.before) await tweak.before();
+  confirmedForPublishing(tweak.site);
   const finish = await api.post('udgiv-slut', body, cookie);
   return { start, finish, rod, leaves, body };
 }
@@ -185,6 +187,13 @@ export async function apiKeepsCount() {
     udgivText?.nr === 1 && udgivText.antal === 119 && udgivText.rod === shared.first.rod,
     JSON.stringify(udgivText),
   );
+  const spent = await shared.api.post('udgiv-slut', shared.first.body, shared.A);
+  check(
+    'api: a Face ID is good for one udgiv-slut only',
+    refused(spent, 403, 'trin') && spent.json.handling === 'udgiv',
+    spent.text,
+  );
+  confirmedForPublishing();
   const replay = await shared.api.post('udgiv-slut', shared.first.body, shared.A);
   check(
     'api: the same udgiv-slut again is 409 rev (one use)',

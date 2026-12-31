@@ -27,10 +27,12 @@ async function startServer() {
         member,
         passkey,
       ]),
-    renew: () =>
+    renew: (kind = 'ret') =>
       php([
         '-r',
-        "require getenv('STUDIO_APP') . '/start.php'; db_run('UPDATE session SET trin = ?', [now()]);",
+        "require getenv('STUDIO_APP') . '/start.php'; db_run('UPDATE session SET trin = ?, handling = ?', [now(), $argv[1]]);",
+        '--',
+        kind,
       ]),
     cli: (...args) =>
       spawnSync('php', [path.join(site, 'app/studio_admin.php'), ...args], {

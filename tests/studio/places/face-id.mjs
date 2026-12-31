@@ -115,12 +115,7 @@ export async function faceIdCase() {
       const ark = page.locator('.udgiv-ark');
       check(
         'face id: Udgiv opens the signing sheet',
-        await poll(async () => {
-          if (await sheet.count()) {
-            await sheet.getByRole('button', { name: 'Brug Face ID' }).click();
-          }
-          return (await ark.count()) > 0;
-        }, 15000),
+        (await poll(async () => (await ark.count()) > 0, 15000)) && (await sheet.count()) === 0,
       );
       check(
         'face id: the sheet names Rondo',
@@ -128,6 +123,13 @@ export async function faceIdCase() {
         await ark.innerText(),
       );
       await ark.getByRole('button', { name: 'Signer og udgiv' }).click();
+      await sheet.waitFor();
+      check(
+        'face id: signing then asks for a Face ID of its own',
+        (await sheet.innerText()).includes('Du signerer kortet og udgiver det.') &&
+          (await callAsMember(server, 'hjem')).udgivet === null,
+      );
+      await sheet.getByRole('button', { name: 'Brug Face ID' }).click();
       check(
         'face id: Signer og udgiv publishes',
         await poll(async () => (await callAsMember(server, 'hjem')).udgivet !== null, 15000),

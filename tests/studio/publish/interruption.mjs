@@ -20,10 +20,31 @@ const begin = page =>
     }),
   );
 
+// Stands in for Face ID, which a session given by cookie has no passkey for.
+const fakeFaceId = () => {
+  const bytes = new Uint8Array(32).fill(7).buffer;
+  window.CredentialsContainer.prototype.get = async () => {
+    await fetch('/api.php?h=test-trin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    return {
+      id: 'AA',
+      rawId: bytes,
+      type: 'public-key',
+      response: { clientDataJSON: bytes, authenticatorData: bytes, signature: bytes },
+      getClientExtensionResults: () => ({ prf: { results: { first: bytes } } }),
+    };
+  };
+};
+
 const confirmSheet = async page => {
   await page.waitForSelector('.udgiv-ark', { timeout: 30000 });
   await page.click('.udgiv-ark .knapper .btn:not(.papir)');
   await page.waitForSelector('.udgiv-ark', { state: 'detached', timeout: 30000 });
+  await page.click('.trin-ark .knapper .btn:not(.papir)');
+  await page.waitForSelector('.trin-ark', { state: 'detached', timeout: 30000 });
 };
 
 const settle = async (page, index) => {
@@ -33,7 +54,6 @@ const settle = async (page, index) => {
         done: window.__done[at],
         sheet: Boolean(document.querySelector('.udgiv-ark')),
         sheets: window.__sheets,
-        steps: window.__steps,
       }),
       index,
     );
@@ -65,17 +85,16 @@ export async function resumeIn(engine, launcher, port) {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    const kinds = [];
+    page.on('request', request => {
+      if (request.url().endsWith('h=trin-start')) kinds.push(request.postDataJSON().handling);
+    });
+    await page.addInitScript(fakeFaceId);
+    await page.route('**/api.php?h=trin-slut', route => route.fulfill({ json: { ok: true } }));
     await page.goto(`${base}/`);
     await page.waitForSelector('body[data-vis="app"]', { timeout: 20000 });
     const unlocked = await page.evaluate(async () => {
       const keys = await import('/assets/js/keys/e2e-keys.js');
-      const apiClient = await import('/assets/js/core/api-client.js');
-      window.__steps = 0;
-      apiClient.onStepUp(async () => {
-        await apiClient.post('test-trin');
-        window.__steps += 1;
-        return true;
-      });
       window.__sheets = 0;
       new MutationObserver(records => {
         for (const record of records) {
@@ -110,36 +129,41 @@ export async function resumeIn(engine, launcher, port) {
 
     const editA = await edit(places[0], 'https://example.com/a');
     const sheetsA = await page.evaluate(() => window.__sheets);
+    const stepsA = kinds.length;
     const runA = await begin(page);
     await page.waitForSelector('.udgiv-ark', { timeout: 30000 });
     site.advance(301);
     await page.click('.udgiv-ark .knapper .btn:not(.papir)');
+    await page.click('.trin-ark .knapper .btn:not(.papir)');
     const doneA = await settle(page, runA);
     check(
-      `resume ${engine}: start, sheet, Face ID stale at the tap, step-up, slut: published with one tap`,
+      `resume ${engine}: start, sheet, old Face ID at the tap, step-up, slut: one tap and one Face ID`,
       editA.status === 200 &&
         doneA.done?.ok === true &&
         doneA.done.value?.nr === 2 &&
         doneA.sheets - sheetsA === 1 &&
-        doneA.steps === 1 &&
+        String(kinds.slice(stepsA)) === 'udgiv' &&
         JSON.parse(site.read() ?? '{}').nr === 2,
       JSON.stringify({ edit: editA.status, ...doneA, sheetsA }),
     );
 
     const editB = await edit(places[1], 'https://example.com/b');
     const sheetsB = await page.evaluate(() => window.__sheets);
+    const stepsB = kinds.length;
     const runB = await begin(page);
     await page.waitForSelector('.udgiv-ark', { timeout: 30000 });
     const lineB = await api.post('ud', {}, other.cookie);
     await page.click('.udgiv-ark .knapper .btn:not(.papir)');
+    await page.click('.trin-ark .knapper .btn:not(.papir)');
     const doneB = await settle(page, runB);
     check(
-      `resume ${engine}: a Logbog line from another session while the sheet is open: published with one tap`,
+      `resume ${engine}: a Logbog line from another session while the sheet is open: one tap and one Face ID`,
       editB.status === 200 &&
         lineB.status === 200 &&
         doneB.done?.ok === true &&
         doneB.done.value?.nr === 3 &&
         doneB.sheets - sheetsB === 1 &&
+        String(kinds.slice(stepsB)) === 'udgiv' &&
         site.admin(['udgivet', 'tjek']).code === 0,
       JSON.stringify({ edit: editB.status, line: lineB.status, ...doneB, sheetsB }),
     );

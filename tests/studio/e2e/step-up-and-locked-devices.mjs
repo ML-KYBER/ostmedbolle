@@ -4,6 +4,22 @@ import { check, shared } from './common.mjs';
 
 const lastLine = () => JSON.parse(shared.t.php('echo json_encode(log_lines(null, 1)[0]);'));
 
+/** A draft save as the page sends it, signed with the team's first key. */
+function signed(id, rev, boks) {
+  const message = `bmo-studio/v1/kladde|1|${id}|${rev}|${boks}`;
+  const sig = shared.ref.edSign(shared.team.edSeed, message).toString('base64url');
+  return { id, rev, boks, sig };
+}
+
+async function confirm(page, kind) {
+  const answer = page.evaluate(
+    which => import('/assets/js/keys/step-up.js').then(m => m.stepUp(which)),
+    kind,
+  );
+  await shared.faceId(page);
+  return answer;
+}
+
 async function badRequestsAreRefused() {
   check('step-up: passes', (await shared.stepped) === true);
   await shared.t.waitState(shared.pA, state => state.locked === false);
@@ -13,17 +29,26 @@ async function badRequestsAreRefused() {
     wrongNr.status === 409 && wrongNr.body.fejl === 'rev',
     JSON.stringify(wrongNr),
   );
+  const spent = await shared.call(shared.pA, 'hold-pak', shared.grantBody);
+  check(
+    'a Face ID for access is good for one hold-pak only',
+    spent.status === 403 && spent.body.fejl === 'trin' && spent.body.handling === 'adgang',
+    JSON.stringify(spent),
+  );
+  shared.t.renew('adgang');
   const twice = await shared.call(shared.pA, 'hold-pak', shared.grantBody);
   check(
     'hold-pak for a device that has the key is 409 optaget',
     twice.status === 409 && twice.body.fejl === 'optaget',
     JSON.stringify(twice),
   );
+  shared.t.renew('adgang');
   const unknown = await shared.call(shared.pA, 'hold-pak', {
     hold_nr: 1,
     pakker: [{ passkey: 'f'.repeat(16), hold: shared.grantBody.pakker[0].hold }],
   });
   check('hold-pak for an unknown passkey is 404', unknown.status === 404, JSON.stringify(unknown));
+  shared.t.renew('adgang');
   const shortWrap = await shared.call(shared.pA, 'hold-pak', {
     hold_nr: 1,
     pakker: [{ passkey: shared.passkeyB, hold: shared.saved.boks }],
@@ -33,6 +58,7 @@ async function badRequestsAreRefused() {
     shortWrap.status === 422 && shortWrap.body.felt === 'pakker',
     JSON.stringify(shortWrap),
   );
+  shared.t.renew('laas-op');
   const badShape = await shared.call(shared.pA, 'noegler-gem', {
     x: shared.noeglerA.x,
     k: shared.noeglerA.x,
@@ -44,39 +70,39 @@ async function badRequestsAreRefused() {
     JSON.stringify(badShape),
   );
 
-  const createTwice = await shared.call(shared.pA, 'kladde-gem', {
-    id: shared.draftId,
-    rev: 0,
-    boks: shared.saved.boks,
-  });
+  const createTwice = await shared.call(
+    shared.pA,
+    'kladde-gem',
+    signed(shared.draftId, 0, shared.saved.boks),
+  );
   check(
     'kladde-gem: rev 0 on an existing draft is 409 rev',
     createTwice.status === 409 && createTwice.body.fejl === 'rev',
   );
-  const updated = await shared.call(shared.pA, 'kladde-gem', {
-    id: shared.draftId,
-    rev: 1,
-    boks: shared.saved.boks,
-  });
+  const updated = await shared.call(
+    shared.pA,
+    'kladde-gem',
+    signed(shared.draftId, 1, shared.saved.boks),
+  );
   check(
     'kladde-gem: an update gives the next rev',
     updated.status === 200 && updated.body.rev === 2,
     JSON.stringify(updated),
   );
-  const staleRev = await shared.call(shared.pA, 'kladde-gem', {
-    id: shared.draftId,
-    rev: 1,
-    boks: shared.saved.boks,
-  });
+  const staleRev = await shared.call(
+    shared.pA,
+    'kladde-gem',
+    signed(shared.draftId, 1, shared.saved.boks),
+  );
   check(
     'kladde-gem: a stale rev is 409 rev',
     staleRev.status === 409 && staleRev.body.fejl === 'rev',
   );
-  const missing = await shared.call(shared.pA, 'kladde-gem', {
-    id: shared.otherId,
-    rev: 4,
-    boks: shared.saved.boks,
-  });
+  const missing = await shared.call(
+    shared.pA,
+    'kladde-gem',
+    signed(shared.otherId, 4, shared.saved.boks),
+  );
   check('kladde-gem: an unknown draft is 404', missing.status === 404);
   const oldKey = shared.buf(shared.saved.boks);
   oldKey[1] = 2;
@@ -86,11 +112,11 @@ async function badRequestsAreRefused() {
     boks: oldKey.toString('base64url'),
   });
   check(
-    'kladde-gem: a box under another hold_nr is 422',
-    wrongKey.status === 422 && wrongKey.body.felt === 'boks',
+    'kladde-gem: a box under another hold_nr is 403 laast',
+    wrongKey.status === 403 && wrongKey.body.fejl === 'laast',
   );
   const scratch = randomBytes(16).toString('hex');
-  await shared.call(shared.pA, 'kladde-gem', { id: scratch, rev: 0, boks: shared.saved.boks });
+  await shared.call(shared.pA, 'kladde-gem', signed(scratch, 0, shared.saved.boks));
   const removed = await shared.call(shared.pA, 'kladde-slet', { id: scratch });
   const listed = (await shared.call(shared.pB, 'kladder')).body.kladder ?? [];
   const line = lastLine();
@@ -132,13 +158,23 @@ async function aStaleFaceId() {
       ),
     JSON.stringify(staleDelete),
   );
-  const staleSave = await shared.call(shared.pA, 'kladde-gem', {
+  const unsigned = await shared.call(shared.pA, 'kladde-gem', {
     id: shared.draftId,
     rev: 2,
     boks: shared.saved.boks,
   });
   check(
-    'kladde-gem works on a session alone',
+    "kladde-gem without the team's signature is refused",
+    unsigned.status === 422 && unsigned.body.felt === 'sig',
+    JSON.stringify(unsigned),
+  );
+  const staleSave = await shared.call(
+    shared.pA,
+    'kladde-gem',
+    signed(shared.draftId, 2, shared.saved.boks),
+  );
+  check(
+    "kladde-gem needs no fresh Face ID for an own draft, with the team's signature",
     staleSave.status === 200 && staleSave.body.rev === 3,
     JSON.stringify(staleSave),
   );
@@ -258,7 +294,7 @@ async function aDeviceWithoutPrf() {
   await pC.click('#ind-knap');
   await pC.waitForSelector('body[data-vis="app"]', { timeout: 20000 });
   const meC = (await shared.call(pC, 'mig')).body;
-  check('no PRF: logs in', meC.inde === true && meC.passkey?.prf === false, JSON.stringify(meC));
+  check('no PRF: logs in', meC.inde === true && !('prf' in meC.passkey), JSON.stringify(meC));
   const draftsC = await shared.call(pC, 'kladder');
   check('no PRF: kladder is 403 laast', draftsC.status === 403 && draftsC.body.fejl === 'laast');
   const saveC = await shared.call(pC, 'kladde-gem', {
@@ -267,15 +303,13 @@ async function aDeviceWithoutPrf() {
     boks: shared.saved.boks,
   });
   check('no PRF: kladde-gem is 403 laast', saveC.status === 403 && saveC.body.fejl === 'laast');
-  const storeC = await shared.call(pC, 'noegler-gem', shared.noeglerB);
-  check('no PRF: noegler-gem is 403 laast', storeC.status === 403 && storeC.body.fejl === 'laast');
   const plainC = await shared.keys(pC, async m => ({
     seal: await m.keys.sealDraft('0'.repeat(32), {}).then(
       () => 'sealed',
       error => `${error.code} ${error.reason}`,
     ),
-    text: m.keys.lockMessage(),
-    grants: await m.keys.pendingGrants(),
+    text: m.reasons.lockMessage(),
+    grants: (await m.grant.teamStatus()).waiting,
   }));
   check(
     'no PRF: a plain "this device can not unlock" state',
@@ -288,6 +322,16 @@ async function aDeviceWithoutPrf() {
     'no PRF: never in mangler',
     (await shared.call(shared.pA, 'noegler')).body.mangler?.length === 0,
   );
+  const storeC = await shared.call(pC, 'noegler-gem', shared.noeglerB);
+  check(
+    'no PRF: the flag alone does not refuse noegler-gem',
+    storeC.status === 200,
+    JSON.stringify(storeC),
+  );
+  shared.t.php(
+    'tx(static fn () => db_run("DELETE FROM e2e WHERE passkey = ?", [$argv[1]]));',
+    meC.passkey.id,
+  );
 }
 
 async function aFalseTeamKeyIsRefused() {
@@ -297,11 +341,7 @@ async function aFalseTeamKeyIsRefused() {
   const waitingD = await shared.t.waitState(shared.pD, state => state.reason === 'venter');
   check('attack a: a new device waits', waitingD.reason === 'venter', JSON.stringify(waitingD));
   const passkeyD = (await shared.call(shared.pD, 'mig')).body.passkey?.id;
-  const thiefStep = shared.pA.evaluate(() =>
-    import('/assets/js/keys/step-up.js').then(m => m.stepUp()),
-  );
-  await shared.faceId(shared.pA);
-  await thiefStep;
+  await confirm(shared.pA, 'adgang');
   const targetD = (await shared.call(shared.pA, 'noegler')).body.mangler?.find(
     item => item.passkey === passkeyD,
   );
@@ -316,11 +356,7 @@ async function aFalseTeamKeyIsRefused() {
     pakker: [{ passkey: passkeyD, hold: thiefWrap.toString('base64url') }],
   });
   check('attack a: the thief grants a secret of his own', thiefGrant.status === 200);
-  const fooling = shared.pD.evaluate(() =>
-    import('/assets/js/keys/step-up.js').then(m => m.stepUp()),
-  );
-  await shared.faceId(shared.pD);
-  await fooling;
+  await confirm(shared.pD, 'laas-op');
   const fooledD = await shared.t.waitState(
     shared.pD,
     state => state.reason === 'falsk' || state.locked === false,
@@ -362,20 +398,26 @@ async function aFalseTeamKeyIsRefused() {
     'attack a: the hand-back is a noegle line',
     /noegle/.test(shared.t.cli('logbog', 'vis', '3').out),
   );
-  const regrant = shared.pA.evaluate(
-    id => import('/assets/js/keys/grant.js').then(m => m.grant(id)),
+  const regrant = shared.keys(
+    shared.pA,
+    async (m, id) => {
+      const { waiting } = await m.grant.teamStatus();
+      await m.grant.grant(waiting.find(item => item.passkey === id));
+      return 'given';
+    },
     passkeyD,
   );
   await shared.faceId(shared.pA);
+  const regranted = await regrant.catch(error => error.message);
+  check('attack a: the device can be granted again', regranted === 'given', regranted);
+  await confirm(shared.pD, 'laas-op');
+  const askingD = await shared.t.waitState(shared.pD, state => state.reason === 'bekraeft');
   check(
-    'attack a: the device can be granted again',
-    (await regrant.catch(error => error.message)) === true,
+    'attack a: the true key waits for the print to be compared',
+    askingD.locked === true && shared.sent('D', 'aftryk-gem').length === 0,
+    JSON.stringify(askingD),
   );
-  const unlockD = shared.pD.evaluate(() =>
-    import('/assets/js/keys/step-up.js').then(m => m.stepUp()),
-  );
-  await shared.faceId(shared.pD);
-  await unlockD;
+  await shared.keys(shared.pD, m => m.keys.confirmTeam(true));
   const openedD = await shared.t.waitState(shared.pD, state => state.locked === false);
   check('attack a: after a true grant the device opens', openedD.locked === false);
   const readByD = await shared
@@ -400,11 +442,11 @@ async function aFalseTeamKeyIsRefused() {
   const signaturD = (await shared.call(shared.pD, 'noegler')).body.signatur;
   const printD = shared.ref
     .teamPrint(shared.buf(signaturD.ed), shared.buf(signaturD.ml))
-    .subarray(0, 8)
+    .subarray(0, 16)
     .toString('hex');
   const shownD = await shared.keys(shared.pD, m => m.keys.pinnedKeys?.()?.aftryk ?? null);
   check(
-    'pin: 16 hex characters in groups of four, from the public keys',
+    'pin: 32 hex characters in groups of four, from the public keys',
     shownD === printD.replace(/(.{4})(?=.)/g, '$1 '),
     shownD,
   );
@@ -464,11 +506,7 @@ async function aSwappedKeyRowIsRefused() {
   );
   await shared.pD.reload();
   await shared.pD.waitForSelector('body[data-klar]', { timeout: 10000 });
-  const swapUnlock = shared.pD.evaluate(() =>
-    import('/assets/js/keys/step-up.js').then(m => m.stepUp()),
-  );
-  await shared.faceId(shared.pD);
-  await swapUnlock;
+  await confirm(shared.pD, 'laas-op');
   const swappedD = await shared.t.waitState(
     shared.pD,
     state => state.reason === 'aftryk' || state.locked === false,
@@ -491,11 +529,11 @@ async function aSwappedKeyRowIsRefused() {
 }
 
 async function draftsOfOtherMembers() {
-  const overOther = await shared.call(shared.pB, 'kladde-gem', {
-    id: shared.draftId,
-    rev: shared.draftRev,
-    boks: shared.saved.boks,
-  });
+  const overOther = await shared.call(
+    shared.pB,
+    'kladde-gem',
+    signed(shared.draftId, shared.draftRev, shared.saved.boks),
+  );
   check(
     "drafts: saving over another member's draft with a stale Face ID is 403 trin",
     overOther.status === 403 && overOther.body.fejl === 'trin',
@@ -509,43 +547,39 @@ async function draftsOfOtherMembers() {
     randomBytes(16).toString('hex'),
   );
   const capReplies = await shared.pB.evaluate(
-    async ([ids, boks]) => {
+    async bodies => {
       const out = [];
-      for (const id of ids) {
+      for (const body of bodies) {
         const reply = await fetch('/api.php?h=kladde-gem', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, rev: 0, boks }),
+          body: JSON.stringify(body),
         });
         out.push(`${reply.status} ${(await reply.json()).fejl ?? ''}`.trim());
       }
       return out;
     },
-    [capIds, shared.saved.boks],
+    capIds.map(id => signed(id, 0, shared.saved.boks)),
   );
   check(
     'drafts: 100 per member, the next save is 409 fuld',
     capReplies.slice(0, -1).every(item => item === '200') && capReplies.at(-1) === '409 fuld',
     capReplies.slice(-3).join(','),
   );
-  const freshB = shared.pB.evaluate(() =>
-    import('/assets/js/keys/step-up.js').then(m => m.stepUp()),
-  );
-  await shared.faceId(shared.pB);
-  await freshB;
+  await confirm(shared.pB, 'ret');
   const freed = await shared.call(shared.pB, 'kladde-slet', { id: capIds[0] });
-  const afterFree = await shared.call(shared.pB, 'kladde-gem', {
-    id: capIds.at(-1),
-    rev: 0,
-    boks: shared.saved.boks,
-  });
+  const afterFree = await shared.call(
+    shared.pB,
+    'kladde-gem',
+    signed(capIds.at(-1), 0, shared.saved.boks),
+  );
   check(
     'drafts: a deleted draft frees its place under the cap',
     freed.status === 200 && afterFree.status === 200,
     JSON.stringify(afterFree),
   );
   const foreign = randomBytes(16).toString('hex');
-  await shared.call(shared.pA, 'kladde-gem', { id: foreign, rev: 0, boks: shared.saved.boks });
+  await shared.call(shared.pA, 'kladde-gem', signed(foreign, 0, shared.saved.boks));
   await shared.call(shared.pB, 'kladde-slet', { id: foreign });
   const line = lastLine();
   check(
@@ -557,11 +591,11 @@ async function draftsOfOtherMembers() {
   );
   await shared.call(shared.pB, 'kladde-slet', { id: foreign });
   check('drafts: deleting nothing writes no line', lastLine().nr === line.nr);
-  const overFresh = await shared.call(shared.pB, 'kladde-gem', {
-    id: shared.draftId,
-    rev: shared.draftRev,
-    boks: shared.saved.boks,
-  });
+  const overFresh = await shared.call(
+    shared.pB,
+    'kladde-gem',
+    signed(shared.draftId, shared.draftRev, shared.saved.boks),
+  );
   check(
     "drafts: with a fresh Face ID another member's draft can be saved",
     overFresh.status === 200,

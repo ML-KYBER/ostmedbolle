@@ -22,6 +22,12 @@ export async function steppingUp() {
     stepped.tal === 2 && trinRequests() === sentBefore + 2,
     trinRequests() - sentBefore,
   );
+  const stepUpBodies = shared.record.bodies.filter(body => body.includes('h=trin-start'));
+  check(
+    'step-up: asks for the kind the server named',
+    stepUpBodies.at(-1)?.includes('"handling":"ret"'),
+    stepUpBodies.at(-1),
+  );
   check(
     'step-up: the sheet closes',
     (await shared.page.locator('.trin-ark').count()) === 0 &&
@@ -49,7 +55,9 @@ export async function steppingUp() {
   const staleTrin = (await trinOf()).trin;
   const getsBefore = shared.record.gets;
   const both = shared.page.evaluate(() =>
-    import('/assets/js/keys/step-up.js').then(keys => Promise.all([keys.stepUp(), keys.stepUp()])),
+    import('/assets/js/keys/step-up.js').then(keys =>
+      Promise.all([keys.stepUp('ret'), keys.stepUp('ret')]),
+    ),
   );
   await shared.page.waitForSelector('.trin-ark', { timeout: 10000 });
   check(
@@ -62,13 +70,14 @@ export async function steppingUp() {
   check(
     'stepUp(): after a reload one assertion makes trin fresh',
     JSON.stringify(results) === '[true,true]' &&
+      (await trinOf()).handling === 'ret' &&
       shared.record.gets === getsBefore + 1 &&
       staleTrin >= 301 &&
       freshTrin <= 2,
     JSON.stringify({ results, gets: shared.record.gets - getsBefore, staleTrin, freshTrin }),
   );
   const declined = shared.page.evaluate(() =>
-    import('/assets/js/keys/step-up.js').then(keys => keys.stepUp()),
+    import('/assets/js/keys/step-up.js').then(keys => keys.stepUp('ret')),
   );
   await shared.page.waitForSelector('.trin-ark', { timeout: 10000 });
   await shared.page.click('.trin-ark .btn.papir');
@@ -102,7 +111,7 @@ export async function steppingUp() {
   const lateSlutBefore = shared.record.bodies.filter(body => body.includes('h=trin-slut')).length;
   const lateTrinBefore = (await trinOf()).trin;
   const late = shared.page.evaluate(() =>
-    import('/assets/js/keys/step-up.js').then(keys => keys.stepUp()),
+    import('/assets/js/keys/step-up.js').then(keys => keys.stepUp('ret')),
   );
   await shared.page.waitForSelector('.trin-ark', { timeout: 10000 });
   await shared.page.click('.trin-ark .knapper .btn:not(.papir)');

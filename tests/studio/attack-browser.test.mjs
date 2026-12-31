@@ -354,12 +354,16 @@ async function chromiumCase(cliEnv) {
     const readable = await page.evaluate(() => document.cookie);
     check('chromium cookie: script cannot read the session cookie', !/studio=/.test(readable));
     const stored = await page.evaluate(() => [
-      ...Object.keys(localStorage),
-      ...Object.keys(sessionStorage),
+      ...Object.entries(localStorage),
+      ...Object.entries(sessionStorage),
     ]);
+    // The one entry about keys holds only the number of the newest team key this browser has seen.
+    const isKeyNumber = ([name, value]) => name === 'studio-holdnoegle' && /^\d{1,3}$/.test(value);
     check(
       'chromium storage: no session or key in web storage',
-      !stored.some(k => /studio|session|key|noegle|prf|secret/i.test(k)),
+      !stored
+        .filter(entry => !isKeyNumber(entry))
+        .some(([name]) => /studio|session|key|noegle|prf|secret/i.test(name)),
       stored,
     );
     const ids = await seedMarkup(page);

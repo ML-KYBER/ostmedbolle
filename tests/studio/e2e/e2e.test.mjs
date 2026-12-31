@@ -3,7 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '../../support/browsers.mjs';
 import * as ref from '../../support/studio/e2e-reference.mjs';
-import { startStudio, studioAdmin, studioCopy } from '../../support/studio/server.mjs';
+import {
+  renewSessions,
+  startStudio,
+  studioAdmin,
+  studioCopy,
+} from '../../support/studio/server.mjs';
 import {
   addAuthenticator,
   call,
@@ -82,6 +87,8 @@ async function main() {
         pq: await import('/assets/js/keys/post-quantum.js'),
         b64: await import('/assets/js/core/base64url.js'),
         api: await import('/assets/js/core/api-client.js'),
+        grant: await import('/assets/js/keys/grant.js'),
+        reasons: await import('/assets/js/keys/lock-reasons.js'),
       });
       return (${fn.toString()})(m, ${JSON.stringify(arg ?? null)});
     })()`);
@@ -102,6 +109,7 @@ async function main() {
       cli,
       inviteCode,
       php,
+      renew: kind => renewSessions(studio.env, kind),
       advance,
       stateOf,
       waitState,

@@ -50,6 +50,10 @@ async function cancellingKeepsTheDraft() {
   await shared.page.getByRole('button', { name: 'Signer og udgiv' }).click();
   await shared.page.waitForSelector('.faerdig', { timeout: 20000 });
   check(
+    'publish: the Face ID given first is the only one',
+    (await shared.page.locator('.trin-ark').count()) === 0,
+  );
+  check(
     'publish: a signed publish says it is live',
     (await text(shared.page, '.faerdig h2')) === 'Udgivet. Nu er den på kortet.',
     await text(shared.page, '.faerdig h2'),
@@ -80,6 +84,8 @@ async function cancellingKeepsTheDraft() {
   await forward(shared.page).click({ force: true });
   await skaerm(shared.page, 'ny-udgiv');
   await forward(shared.page).click({ force: true });
+  await shared.page.waitForSelector('.trin-ark', { timeout: 5000 });
+  await shared.page.getByRole('button', { name: 'Brug Face ID' }).click();
   await shared.page.waitForSelector('.udgiv-ark', { timeout: 15000 });
   await shared.page.locator('.udgiv-ark').getByRole('button', { name: 'Annuller' }).click();
   await shared.page.waitForSelector('.faerdig', { timeout: 10000 });
@@ -98,7 +104,8 @@ async function cancellingKeepsTheDraft() {
 
 async function aDraftCanBeDeleted() {
   const { page, call, advance } = shared;
-  const onServer = async () => ((await call('kladder')).kladder ?? []).length;
+  const ids = async () => ((await call('kladder')).kladder ?? []).map(row => row.id);
+  const onServer = async () => (await ids()).length;
   const line = page.locator('.kladde');
   const remove = line.getByRole('button', { name: 'Slet kladden' });
   const sheet = page.locator('[role="dialog"]').filter({ hasText: 'Slet kladden?' });
@@ -115,6 +122,7 @@ async function aDraftCanBeDeleted() {
   await remove.waitFor({ timeout: 6000 });
   check('delete: the link moves nothing', (await line.boundingBox()).height === height);
   check('delete: the draft is on the server', (await onServer()) === before + 1);
+  const doomed = (await hashOf(page)).split('/')[1];
 
   advance(900);
   await remove.click();
@@ -130,7 +138,13 @@ async function aDraftCanBeDeleted() {
   check('delete: back at Hjem', (await hashOf(page)) === '#hjem', await hashOf(page));
   check('delete: it says so', (await text(page, '#toast')).includes('Kladden er slettet'));
   await page.waitForTimeout(1200);
-  check('delete: gone from the server, for good', (await onServer()) === before);
+  const left = await ids();
+  check('delete: gone from the server, for good', !left.includes(doomed), left.join(','));
+  check(
+    'delete: the draft the full shelf refused saved itself on the unlock',
+    left.length === before + 1,
+    `${left.length} after ${before}`,
+  );
   check(
     'delete: gone from the list',
     !(await text(page, '[data-skaerm="hjem"]')).includes('Slette Bageri'),

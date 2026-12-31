@@ -76,4 +76,23 @@ export async function walkSteps(view, server, placeId, measure) {
   return seen;
 }
 
+/** Answers Face ID for a session given by cookie, which has no passkey that could open the key. */
+export async function fakeFaceId(page) {
+  await page.route('**/api.php?h=trin-slut', route => route.fulfill({ json: { ok: true } }));
+  await page.evaluate(() => {
+    const bytes = new Uint8Array(32).buffer;
+    window.CredentialsContainer.prototype.get = async () => ({
+      id: 'AA',
+      rawId: bytes,
+      type: 'public-key',
+      response: { clientDataJSON: bytes, authenticatorData: bytes, signature: bytes },
+      getClientExtensionResults: () => ({}),
+    });
+  });
+}
+
+export async function pressFaceId(page) {
+  await page.locator('.trin-ark').getByRole('button', { name: 'Brug Face ID' }).click();
+}
+
 export const shared = {};

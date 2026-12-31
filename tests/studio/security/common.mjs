@@ -72,6 +72,7 @@ export async function publishWith(api, cookie, team) {
     rod,
     start.json.log,
   );
+  shared.site.sql("UPDATE session SET handling = 'udgiv'");
   const finish = await api.post(
     'udgiv-slut',
     { nr: start.json.nr, rod, ed: team.ed(text), ml: team.ml(text) },

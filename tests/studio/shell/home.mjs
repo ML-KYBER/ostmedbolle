@@ -200,13 +200,14 @@ async function theLockedCardFollows() {
     ['fejl', null, 'Det lykkedes ikke at låse op. Prøv igen.', true],
     ['falsk', null, 'er ikke holdets', true],
     ['aftryk', null, 'passer ikke med dem, denne enhed kender', false],
-    ['laast', { id: 'p1', prf: false }, 'kræver en telefon med Face ID', false],
+    ['uden-prf', null, 'kræver en telefon med Face ID', false],
+    ['laast', { id: 'p1', prf: false }, 'Lås op med Face ID først.', true],
   ];
   for (const [reason, passkey, text, button] of reasons) {
     await shared.page.evaluate(
       async ([lockReason, key]) => {
         const { update, state } = await import('/assets/js/core/state.js');
-        update({ locked: true, lockReason, passkey: key ?? { id: 'p1', prf: true } });
+        update({ locked: true, lockReason, passkey: key ?? { id: 'p1' } });
         return state.locked;
       },
       [reason, passkey],
@@ -218,23 +219,23 @@ async function theLockedCardFollows() {
       const action = node.querySelector(':scope > .btn');
       return {
         text: node.querySelector(':scope > p').textContent,
-        shown: action.getClientRects().length > 0,
+        shown: (action?.getClientRects().length ?? 0) > 0,
       };
     });
     check(
-      `${shared.label}: locked card for ${reason}${passkey ? ' without PRF' : ''} says its reason`,
+      `${shared.label}: locked card for ${reason}${passkey ? ' with the PRF flag off' : ''} says its reason`,
       card.text.includes(text),
       card.text,
     );
     check(
-      `${shared.label}: locked card for ${reason}${passkey ? ' without PRF' : ''} ${button ? 'offers' : 'hides'} Lås op`,
+      `${shared.label}: locked card for ${reason}${passkey ? ' with the PRF flag off' : ''} ${button ? 'offers' : 'hides'} Lås op`,
       card.shown === (button && shared.stepUpExported),
       JSON.stringify(card),
     );
   }
   await shared.page.evaluate(async () => {
     const { update } = await import('/assets/js/core/state.js');
-    update({ lockReason: null, passkey: { id: 'p1', prf: true } });
+    update({ lockReason: null, passkey: { id: 'p1' } });
   });
   await finish(`${shared.label} Hjem`, shared.handle);
 

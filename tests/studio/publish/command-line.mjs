@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { publicationMessage } from '../../support/studio/team.mjs';
-import { check, flipHex, iso, refused, shared } from './common.mjs';
+import { check, flipHex, iso, refused, shared, confirmedForPublishing } from './common.mjs';
 import { publishWith } from './publication.mjs';
 
 export async function commandLineCatchesTampering() {
@@ -106,6 +106,7 @@ export async function commandLineCatchesTampering() {
   );
   shared.A = shared.site.renew(shared.memberA);
   const unknownText = publicationMessage(4, iso(1), 1, 'ab'.repeat(32), '0'.repeat(64));
+  confirmedForPublishing();
   const unknown = await shared.api.post(
     'udgiv-slut',
     {

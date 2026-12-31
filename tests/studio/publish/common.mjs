@@ -44,6 +44,10 @@ export const refused = (reply, status, code, field) =>
 
 export const shared = {};
 
+/** Marks the sessions as confirmed for publishing, which one udgiv-slut uses up. */
+export const confirmedForPublishing = (site = shared.site) =>
+  site.sql("UPDATE session SET handling = 'udgiv'");
+
 export const withOne = size => b64u(Buffer.concat([Buffer.of(1), crypto.randomBytes(size - 1)]));
 
 export const flipHex = text => (text[0] === '0' ? '1' : '0') + text.slice(1);
@@ -80,9 +84,24 @@ export const sheet = async page => {
 export const settle = page =>
   page.waitForSelector('.udgiv-ark', { state: 'detached', timeout: 30000 });
 
-export const confirm = async page => {
+/** Presses the button of the Face ID sheet and gives what it asked for. */
+export const faceId = async page => {
+  await page.waitForSelector('.trin-ark', { timeout: 30000 });
+  const text = await page.textContent('.trin-ark .sub');
+  await page.click('.trin-ark .knapper .btn:not(.papir)');
+  await page.waitForSelector('.trin-ark', { state: 'detached', timeout: 30000 });
+  return text;
+};
+
+export const approve = async page => {
   await page.click('.udgiv-ark .knapper .btn:not(.papir)');
   await settle(page);
+};
+
+/** Approves the sheet and confirms with Face ID, which every publish asks for. */
+export const confirm = async page => {
+  await approve(page);
+  return faceId(page);
 };
 
 export const cancel = async page => {

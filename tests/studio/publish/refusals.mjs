@@ -1,6 +1,14 @@
 import crypto from 'node:crypto';
 import { publicationMessage, rootHex } from '../../support/studio/team.mjs';
-import { b64u, check, iso, refused, shared, startServer } from './common.mjs';
+import {
+  b64u,
+  check,
+  confirmedForPublishing,
+  iso,
+  refused,
+  shared,
+  startServer,
+} from './common.mjs';
 import { publishWith } from './publication.mjs';
 
 export async function apiRefuses() {
@@ -14,12 +22,14 @@ export async function apiRefuses() {
     ],
   ];
   for (const [body, field] of badBodies) {
+    confirmedForPublishing();
     check(
       `refused: a bad ${field} is 422`,
       refused(await shared.api.post('udgiv-slut', body, shared.A), 422, 'ugyldig', field),
     );
   }
   const staleStart = await shared.api.post('udgiv-start', {}, shared.A);
+  confirmedForPublishing();
   shared.site.advance(301);
   const staleText = publicationMessage(
     staleStart.json.nr,
@@ -45,6 +55,7 @@ export async function apiRefuses() {
     'refused: a device without the team key gets 403 laast at start',
     refused(await shared.api.post('udgiv-start', {}, memberB.cookie), 403, 'laast'),
   );
+  confirmedForPublishing();
   const lockedFinish = await shared.api.post(
     'udgiv-slut',
     { nr: 3, rod: 'ab'.repeat(32), ed: b64u(Buffer.alloc(64)), ml: b64u(Buffer.alloc(4627)) },
@@ -56,10 +67,8 @@ export async function apiRefuses() {
     lockedFinish.text,
   );
   shared.site.sql('UPDATE passkey SET prf = 0 WHERE id = ?', [shared.memberA.passkey]);
-  check(
-    'refused: a passkey without PRF gets 403 laast',
-    refused(await shared.api.post('udgiv-start', {}, shared.A), 403, 'laast'),
-  );
+  const noPrf = await shared.api.post('udgiv-start', {}, shared.A);
+  check('refused: the PRF flag alone refuses nothing', noPrf.status === 200, noPrf.text);
   shared.site.sql('UPDATE passkey SET prf = 1 WHERE id = ?', [shared.memberA.passkey]);
   check(
     'refused: none of the refusals wrote a file or a row',
@@ -171,9 +180,11 @@ export async function apiCountsWhatWaits() {
     ed: shared.team.ed(twinText),
     ml: shared.team.ml(twinText),
   };
+  confirmedForPublishing();
   const twinFirst = await shared.api.post('udgiv-slut', twinBody, shared.A);
   const refusalsBefore = shared.site.sql("SELECT COUNT(*) AS n FROM logbog WHERE art = 'afvist'")[0]
     .n;
+  confirmedForPublishing();
   const repeated = await shared.api.post('udgiv-slut', twinBody, shared.A);
   check(
     'repeat: two candidates with one nr, the first publish goes through',
