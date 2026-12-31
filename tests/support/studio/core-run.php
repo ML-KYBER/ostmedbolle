@@ -1,8 +1,12 @@
 <?php
 declare(strict_types=1);
 
-if (PHP_SAPI !== 'cli' || getenv('STUDIO_TEST') !== '1' || (string) getenv('STUDIO_DATA') === '') {
-    fwrite(STDERR, "Only for tests: needs STUDIO_TEST=1 and STUDIO_DATA\n");
+if (
+    PHP_SAPI !== 'cli' ||
+    getenv('STUDIO_MODE') !== 'test' ||
+    (string) getenv('STUDIO_DATA') === ''
+) {
+    fwrite(STDERR, "Only for tests: needs STUDIO_MODE=test and STUDIO_DATA\n");
     exit(2);
 }
 

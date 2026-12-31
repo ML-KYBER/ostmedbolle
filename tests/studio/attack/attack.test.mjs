@@ -51,7 +51,7 @@ const logServer = chunk => {
 const server = await startStudio({
   port,
   data,
-  env: { STUDIO_TEST: '1', STUDIO_NODE: process.execPath },
+  env: { STUDIO_MODE: 'test', STUDIO_NODE: process.execPath },
   onError: logServer,
 });
 

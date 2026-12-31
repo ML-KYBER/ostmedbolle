@@ -399,12 +399,12 @@ export async function strangeParameters() {
   }
 
   const rotateEnv = { ...baseEnv, STUDIO_TEST_STOP: 'locked' };
-  delete rotateEnv.STUDIO_TEST;
+  delete rotateEnv.STUDIO_MODE;
   const keyBefore = phpRun('echo json_encode(key_version());');
   const rotation = admin(['noegler', 'roter'], rotateEnv);
   const keyAfter = phpRun('echo json_encode(key_version());');
   check(
-    'hook: STUDIO_TEST_STOP does nothing without STUDIO_TEST=1',
+    'hook: STUDIO_TEST_STOP does nothing without STUDIO_MODE=test',
     rotation.status === 0 && keyAfter === keyBefore + 1,
     [rotation.status, keyBefore, keyAfter, rotation.stderr.slice(0, 200)],
   );

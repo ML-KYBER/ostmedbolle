@@ -169,7 +169,7 @@ const startWithAHold = async (port, site) => {
   const [before, after, ...more] = fs.readFileSync(file, 'utf8').split("$pdo->exec('COMMIT');");
   check('overlap: the place for the hold is found once', after !== undefined && !more.length);
   fs.writeFileSync(file, `${before}$pdo->exec('COMMIT');${HOLD_EDITION_TWO}${after}`);
-  const env = { STUDIO_TEST: '1', STUDIO_NODE: process.execPath };
+  const env = { STUDIO_MODE: 'test', STUDIO_NODE: process.execPath };
   return (await startStudio({ build, port, data: site.data, env })).close;
 };
 

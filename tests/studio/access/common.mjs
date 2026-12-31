@@ -56,7 +56,7 @@ export function cliWith(env, ...args) {
   const run = spawnSync('php', [path.join(site, 'app/studio_admin.php'), ...args], {
     encoding: 'utf8',
     timeout: 30000,
-    env: { ...process.env, STUDIO_DATA: data, STUDIO_TEST: '1', ...env },
+    env: { ...process.env, STUDIO_DATA: data, STUDIO_MODE: 'test', ...env },
   });
   return { code: run.status, signal: run.signal, out: run.stdout ?? '', err: run.stderr ?? '' };
 }

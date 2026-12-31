@@ -52,7 +52,7 @@ export async function resumeIn(engine, launcher, port) {
   const copy = studioCopy();
   fs.writeFileSync(path.join(copy, 'app/actions/zz-test.php'), RESUME_ACTIONS);
   check(`resume ${engine}: import of 119 places`, importPlaces(site).code === 0);
-  const env = { STUDIO_TEST: '1', STUDIO_NODE: process.execPath };
+  const env = { STUDIO_MODE: 'test', STUDIO_NODE: process.execPath };
   const server = await startStudio({ build: copy, data: site.data, port, env });
   const { base } = server;
   const api = createStudioClient(port);

@@ -3,12 +3,12 @@ declare(strict_types=1);
 
 function is_test(): bool
 {
-    return PHP_SAPI === 'cli-server';
+    return PHP_SAPI === 'cli-server' && getenv('STUDIO_MODE') === 'test';
 }
 
 function is_cli_test(): bool
 {
-    return PHP_SAPI === 'cli' && getenv('STUDIO_TEST') === '1';
+    return PHP_SAPI === 'cli' && getenv('STUDIO_MODE') === 'test';
 }
 
 function app_dir(): string

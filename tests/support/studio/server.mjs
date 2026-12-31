@@ -38,7 +38,7 @@ export const studioCopy = () => {
 /** What Studio's own PHP needs to work on a data folder from the command line. */
 export const studioEnv = (data, app = path.join(studioBuild(), 'app'), extra = {}) => ({
   ...process.env,
-  STUDIO_TEST: '1',
+  STUDIO_MODE: 'test',
   STUDIO_DATA: data,
   STUDIO_APP: app,
   ...extra,
@@ -124,7 +124,12 @@ export const startStudio = async (options = {}) => {
     router: ROUTER,
     port,
     workers: options.workers,
-    env: { STUDIO_DATA: data, STUDIO_PORT: String(port), ...options.env },
+    env: {
+      STUDIO_MODE: 'test',
+      STUDIO_DATA: data,
+      STUDIO_PORT: String(port),
+      ...options.env,
+    },
     onError: options.onError,
   });
   const env = studioEnv(data, path.join(build, 'app'), options.env);

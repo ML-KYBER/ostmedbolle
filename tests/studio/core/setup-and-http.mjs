@@ -50,7 +50,7 @@ function hidesTheLogFromGuesses() {
   const folder = emptyFolder('studio-core-guess-');
   const run = code => {
     const { stdout, stderr } = php('-r', [`require getenv('STUDIO_APP') . '/start.php'; ${code}`], {
-      STUDIO_TEST: '1',
+      STUDIO_MODE: 'test',
       STUDIO_DATA: folder,
       STUDIO_APP: path.join(site, 'app'),
     });
@@ -268,7 +268,7 @@ async function bodiesAreChecked() {
   );
 
   const made = php(path.join(ROOT, 'tests/support/studio/session.php'), ['--json'], {
-    STUDIO_TEST: '1',
+    STUDIO_MODE: 'test',
     STUDIO_DATA: data,
     STUDIO_APP: path.join(site, 'app'),
   });

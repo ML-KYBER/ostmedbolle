@@ -49,6 +49,7 @@ const otherServer = spawn(
   {
     env: {
       ...process.env,
+      STUDIO_MODE: 'test',
       STUDIO_DATA: data,
       STUDIO_PORT: String(port),
       PHP_CLI_SERVER_WORKERS: '2',

@@ -54,7 +54,7 @@ export function importPlaces(site) {
 }
 
 export const startServer = async (port, site) => {
-  const env = { STUDIO_TEST: '1', STUDIO_NODE: process.execPath };
+  const env = { STUDIO_MODE: 'test', STUDIO_NODE: process.execPath };
   return (await startStudio({ port, data: site.data, env })).close;
 };
 

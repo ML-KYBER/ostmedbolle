@@ -4,6 +4,10 @@ declare(strict_types=1);
 ini_set('display_errors', '0');
 ini_set('html_errors', '0');
 error_reporting(E_ALL);
+
+require_once __DIR__ . '/guard.php';
+refuse_start(mode_refusal(getenv('STUDIO_MODE'), PHP_SAPI));
+
 $previousUmask = umask(0077);
 register_shutdown_function(static fn() => umask($previousUmask));
 date_default_timezone_set('Europe/Copenhagen');

@@ -40,7 +40,7 @@ export const driver = (folder, op, extra = {}, env = {}) => {
   const result = php(
     path.join(ROOT, 'tests/support/studio/core-run.php'),
     [],
-    { STUDIO_TEST: '1', STUDIO_DATA: folder, STUDIO_APP: path.join(site, 'app'), ...env },
+    { STUDIO_MODE: 'test', STUDIO_DATA: folder, STUDIO_APP: path.join(site, 'app'), ...env },
     JSON.stringify({ op, ...extra }),
   );
   try {
@@ -56,7 +56,7 @@ export const driverLater = (folder, op, extra = {}) =>
       env: {
         ...process.env,
         STUDIO_NODE: process.execPath,
-        STUDIO_TEST: '1',
+        STUDIO_MODE: 'test',
         STUDIO_DATA: folder,
         STUDIO_APP: path.join(site, 'app'),
       },
@@ -90,7 +90,7 @@ export const nest = levels => '{"a":'.repeat(levels - 1) + '{}' + '}'.repeat(lev
 export const fresh = () =>
   JSON.parse(
     php(path.join(ROOT, 'tests/support/studio/session.php'), ['--json'], {
-      STUDIO_TEST: '1',
+      STUDIO_MODE: 'test',
       STUDIO_DATA: data,
       STUDIO_APP: path.join(site, 'app'),
     }).stdout,

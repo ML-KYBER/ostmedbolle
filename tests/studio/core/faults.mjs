@@ -17,7 +17,10 @@ function realStudio() {
   const site = studioCopy();
   const config = path.join(site, 'app/config.php');
   const text = fs.readFileSync(config, 'utf8');
-  const real = text.replace("return PHP_SAPI === 'cli-server';", 'return false;');
+  const real = text.replace(
+    "return PHP_SAPI === 'cli-server' && getenv('STUDIO_MODE') === 'test';",
+    'return false;',
+  );
   check('faults: the copy is no test any more', real !== text);
   fs.writeFileSync(config, real);
   return site;

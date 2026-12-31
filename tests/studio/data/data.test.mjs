@@ -86,7 +86,7 @@ check(
 const server = await startStudio({
   port,
   data,
-  env: { STUDIO_TEST: '1' },
+  env: { STUDIO_MODE: 'test' },
   onError: chunk => serverLog.push(String(chunk)),
 });
 

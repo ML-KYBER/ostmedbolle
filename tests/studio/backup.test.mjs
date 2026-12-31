@@ -22,7 +22,7 @@ const home = emptyFolder('studio-backup-home');
 const env = (dir = data) => ({
   ...process.env,
   BMO_BACKUP_PASSPHRASE: PHRASE,
-  STUDIO_TEST: '1',
+  STUDIO_MODE: 'test',
   STUDIO_DATA: dir,
   STUDIO_NODE: process.execPath,
   STUDIO_APP: path.join(site, 'app'),

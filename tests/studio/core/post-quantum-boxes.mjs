@@ -145,8 +145,11 @@ export async function postQuantumBoxes() {
     help.stdout,
   );
   const refused = php(path.join(ROOT, 'tests/support/studio/session.php'), [], {
-    STUDIO_TEST: '',
+    STUDIO_MODE: 'production',
     STUDIO_DATA: data,
   });
-  check('session.php refuses without STUDIO_TEST=1', refused.status !== 0 && refused.stdout === '');
+  check(
+    'session.php refuses without STUDIO_MODE=test',
+    refused.status !== 0 && refused.stdout === '',
+  );
 }

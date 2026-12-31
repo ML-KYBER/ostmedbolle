@@ -4,6 +4,7 @@ import { theActionsHaveTheRightShape } from './actions.mjs';
 import { check, finish, server, site } from './common.mjs';
 import { httpIsStrict, theSetupAndSchema } from './setup-and-http.mjs';
 import { faultsAreLogged } from './faults.mjs';
+import { theModeIsStated } from './mode.mjs';
 import { sessionsAreSealed } from './sessions.mjs';
 import { keysRotate, sealingAndLookups, theLogbookIsAChain } from './sealing.mjs';
 import { postQuantumBoxes } from './post-quantum-boxes.mjs';
@@ -29,6 +30,7 @@ try {
   await httpIsStrict();
   theActionsHaveTheRightShape();
   await faultsAreLogged();
+  await theModeIsStated();
   await sessionsAreSealed();
   await sealingAndLookups();
   await theLogbookIsAChain();
