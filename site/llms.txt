@@ -453,17 +453,20 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - Statistik: the site's visitor numbers from visitors who said yes, decrypted on the team's own devices (see Visitor statistics).
 - Nyhedsbrev: the list of those who have confirmed (time, first name, address), read-only and behind the same login. The unsubscribe codes never leave the server.
 - Sikkerhed: eight protections, each with a live check that turns green, grey or red, and the full Logbog with filters. The login page lists the same eight rows.
-- An admin CLI over SSH handles invites, members and passkeys, key rotation, the data import, sealed backups, a self-test and checks of the Logbog and the published file.
+- An admin CLI over SSH handles invites, members and passkeys, key rotation and the deletion of retired keys, the data import, sealed backups, a self-test and checks of the Logbog and the published file. It refuses to remove the last device that has the team's key, unless it is told twice.
 - The login page shows the portal to visitors who can't sign in: "Se, hvad Studio kan" opens thirteen screens drawn with the app's own components and invented data, from the first step of a review to the export, with keys, swipe, dots and a list to get around. It loads on click, never calls the server, and says where to write for a demo of the real one.
 
 ### Security engineering
 
 - WebAuthn is verified by hand in PHP, CBOR included: one-use challenges valid for 2 minutes, exact origin, rpId hash, user-present and user-verified flags, ES256 and RS256 through OpenSSL, EdDSA through libsodium, and the signature counter checked against cloned keys.
 - Sessions: a `__Host-` cookie (Secure, HttpOnly, SameSite=Strict) with 256 random bits, only its hash stored, 30 minutes idle and 12 hours at most. Logout sends Clear-Site-Data.
-- Step-up: publishing, deleting, key changes and every other content write ask for Face ID again once the last check is a few minutes old, five at most. Giving a device access always asks.
+- Step-up: a Face ID counts for one kind of action. Content writes and deletions ask again once the last check is a few minutes old, five at most. Publishing, giving a device access, changing the team key and changing the statistics key each ask for a Face ID of their own, and it is used up by that one action.
+- Idle lock: after five minutes without a touch the keys leave the page's memory. What was being written stays, and is saved when the device is unlocked.
 - At rest, every content field is sealed on its own with XChaCha20-Poly1305. The associated data binds each value to its table, column, row and key version, so values can't be swapped between rows; lookups use keyed BLAKE2b hashes.
 - End to end: drafts and private notes are encrypted in the browser with a key derived from the passkey (WebAuthn PRF, HKDF, AES-256-GCM), so the server stores only ciphertext it can't open.
-- The team key is wrapped for each device with hybrid post-quantum encryption: ML-KEM-1024 plus X25519, both secrets combined through HKDF-SHA-512. A new device gets it only after a member approves it by name with Face ID.
+- The team key is wrapped for each device with hybrid post-quantum encryption: ML-KEM-1024 plus X25519, both secrets combined through HKDF-SHA-512. A new device gets it only after a member has compared its fingerprint with the person who holds it, 32 hex characters, and confirmed with Face ID. The first time a device sees the team key, it shows the key's fingerprint and waits for its owner to compare that too.
+- The team key can be changed in the app, and Studio asks for it when a device that had the key is removed. The member's phone makes a new secret, seals every draft, private note and closed hour of statistics again with it, and goes on where it stopped if the connection is lost. Every other device has to be let in again. A box under an old key number is refused.
+- The server is not trusted with the key either: a device pins the team's public keys, notices when the server goes back to an older one, and signs a draft when it saves it, so a stolen session can't write over what somebody has written. What a passkey says about its own abilities decides nothing.
 - Publishing signs the complete public dataset twice on the member's phone (see From a review to the map), and the Logbog's head is part of the signed message.
 - Post-quantum steps use the browser's native WebCrypto where it has ML-KEM and ML-DSA, and otherwise a pinned, self-hosted library loaded only when needed. On the server a Node helper with OpenSSL 3.5 does them, and a publish fails closed if it can't run.
 - Logbog: every login, change, publish and key event, saving a draft aside, is appended to a hash chain (keyed BLAKE2b), checked on every load.
@@ -589,7 +592,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 
 ## How it is tested
 
-- The size of it: 139 test files for the browser, 42 for the rules and the endpoints, and 26 for Studio. The full run for this release went through about 36,000 checks for the site; Studio has about 4,750 of its own.
+- The size of it: 143 test files for the browser, 45 for the rules and the endpoints, and 28 for Studio. The last full run before a release went through about 36,000 checks for the site; Studio has about 5,000 of its own.
 - Rules without a browser: the games, the walking route, the question box, the guessing game, the taste profile, the price statistics, the exchange, the districts, the horoscope, the baking rules, the tower's order and landings and the crown chase are tested in Node as pure functions. The route planner alone has 1,695 checks on real streets.
 - The same run everywhere: recorded games are played again in Chromium, WebKit, Firefox and Node, and must end on the same score.
 - Checked against something else: the shadows against a separate method that follows rays through the full models, the price index against a second program in another language, and the scores against all 121 of Bolle med Ost's own.
@@ -600,7 +603,7 @@ Everything is served from the site's own domain: fonts, map tiles, map glyphs, l
 - A security check loads the site, walks in from the quay, plays the songs, games, disco and intro, and fails on any CSP or Trusted Types violation or page error.
 - Phone sizes: iPhone SE (320 px), iPhone at 375 and 390 px, Pro Max (430 px), Pixel 7 and landscape, checked for text under 13 px, contrast, tap targets under 44 px and overflow.
 - Studio's layout probe opens every screen in every state, light and dark, at eleven sizes from 320 × 568 to 2560 × 1305. It fails on sideways scroll, clipped text, small targets or fields, low contrast, motion under reduced motion and policy violations, and measures layout shifts and long tasks with the CPU slowed four times.
-- Studio's attack tests try replayed and expired challenges, wrong origins, missing user verification, a counter going back, session fixation, cross-site requests, tampered ciphertext, swapped associated data, a changed Logbog line and blocked paths and methods.
+- Studio's attack tests try replayed and expired challenges, wrong origins, missing user verification, a counter going back, session fixation, cross-site requests, tampered ciphertext, swapped associated data, a changed Logbog line and blocked paths and methods. Another suite changes the team key with two phones: it cuts the connection halfway, puts an old database back, removes the last phone, and tries the old key on everything afterwards.
 - Passkeys are tested with Chromium's virtual authenticator (PRF included) and a software authenticator in Node; the native and library post-quantum code are checked against each other in both directions.
 
 ## Data
