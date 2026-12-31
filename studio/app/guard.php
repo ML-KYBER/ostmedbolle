@@ -3,6 +3,11 @@ declare(strict_types=1);
 
 // Only syntax that PHP 7.4 can parse, so that an old PHP can still say that it is too old.
 
+function php_refusal(int $id, string $found): ?string
+{
+    return $id >= 80500 ? null : 'PHP 8.5 or newer is needed, found ' . $found;
+}
+
 /** @param string|false $mode what STUDIO_MODE holds, false when it is not set */
 function mode_refusal($mode, string $sapi): ?string
 {

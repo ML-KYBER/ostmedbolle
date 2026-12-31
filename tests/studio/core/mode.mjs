@@ -65,11 +65,20 @@ function productionIsTheDefault() {
 function theRulesTakeAVersionAndAServer() {
   const code = `require $argv[1] . '/guard.php';
     echo json_encode([
+      'old' => [php_refusal(70400, '7.4.33'), php_refusal(80499, '8.4.99')],
+      'new' => [php_refusal(80500, '8.5.0'), php_refusal(80600, '8.6.0')],
       'web' => mode_refusal('test', 'fpm-fcgi'),
       'live' => [mode_refusal(false, 'fpm-fcgi'), mode_refusal('production', 'apache2handler')],
     ]);`;
   const said = JSON.parse(
     php('-r', [code, '--', path.join(studioCopy(), 'app')], {}).stdout || '{}',
+  );
+  check(
+    'php: below 8.5 is refused, with both versions named',
+    said.old?.[0] === 'PHP 8.5 or newer is needed, found 7.4.33' &&
+      said.old[1]?.endsWith('found 8.4.99') &&
+      said.new?.every(answer => answer === null),
+    said,
   );
   check(
     'mode: the test mode is refused on any other web server',

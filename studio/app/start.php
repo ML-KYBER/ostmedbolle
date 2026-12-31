@@ -6,6 +6,7 @@ ini_set('html_errors', '0');
 error_reporting(E_ALL);
 
 require_once __DIR__ . '/guard.php';
+refuse_start(php_refusal(PHP_VERSION_ID, PHP_VERSION));
 refuse_start(mode_refusal(getenv('STUDIO_MODE'), PHP_SAPI));
 
 $previousUmask = umask(0077);
