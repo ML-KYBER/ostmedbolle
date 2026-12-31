@@ -25,7 +25,7 @@ const TEST_ACTIONS = `<?php
 declare(strict_types=1);
 return [
     'test-ind' => ['method' => 'GET', 'needs' => 'session', 'limit' => null, 'run' => static fn (array $b, ?array $s): array => ['medlem' => $s['medlem'], 'passkey' => $s['passkey']]],
-    'test-trin' => ['method' => 'POST', 'needs' => 'stepup', 'limit' => null, 'run' => static fn (array $b, ?array $s): array => ['tal' => $b['tal'] ?? null]],
+    'test-trin' => ['method' => 'POST', 'needs' => STEPUP_CONTENT, 'limit' => null, 'run' => static fn (array $b, ?array $s): array => ['tal' => $b['tal'] ?? null]],
 ];
 `;
 

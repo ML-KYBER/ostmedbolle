@@ -11,11 +11,18 @@ const isLimit = limit =>
     /^[a-z0-9-]+$/.test(limit[0]) &&
     limit.slice(1).every(isCount));
 
+const KINDS = ['laas-op', 'ret', 'adgang', 'skift', 'udgiv', 'statistik'];
+
+const isNeed = needs =>
+  needs === null ||
+  needs === 'session' ||
+  (Array.isArray(needs) && needs.length > 0 && needs.every(kind => KINDS.includes(kind)));
+
 const isAction = ({ navn, felter }) =>
   /^[a-z-]{2,24}$/.test(navn) &&
   isDeepStrictEqual(Object.keys(felter).sort(), ['limit', 'method', 'needs', 'run']) &&
   ['GET', 'POST'].includes(felter.method) &&
-  [null, 'session', 'stepup'].includes(felter.needs) &&
+  isNeed(felter.needs) &&
   isLimit(felter.limit) &&
   felter.run === true;
 

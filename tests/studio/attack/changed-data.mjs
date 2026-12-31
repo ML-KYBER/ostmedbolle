@@ -6,6 +6,7 @@ import {
   brief,
   check,
   data,
+  finishPublish,
   get,
   iso,
   leafHash,
@@ -67,7 +68,7 @@ async function forgedSignaturesAreRefused() {
     brief(first.slut),
   );
   const refusalsBefore = sql("SELECT COUNT(*) AS n FROM logbog WHERE art = 'afvist'")[0].n;
-  const repeat = await post('udgiv-slut', first.body);
+  const repeat = await finishPublish(first.body);
   check('publish: a repeated udgiv-slut is 409 rev', refused(repeat, 409, 'rev'), brief(repeat));
   check(
     'publish: and writes no refusal line',
@@ -87,7 +88,7 @@ async function forgedSignaturesAreRefused() {
     ].join('\n'),
   );
   const otherEd = crypto.generateKeyPairSync('ed25519');
-  const wrongKey = await post('udgiv-slut', {
+  const wrongKey = await finishPublish({
     nr: flipNr,
     rod: flipRoot,
     ed: crypto.sign(null, flipMessage, otherEd.privateKey).toString('base64url'),

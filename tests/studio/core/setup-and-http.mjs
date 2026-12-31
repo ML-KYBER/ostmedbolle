@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { ROOT } from '../../support/paths.mjs';
 import { emptyFolder } from '../../support/server.mjs';
 import {
@@ -19,6 +20,9 @@ import {
 
 /** The log as version 2 kept it: nothing but the text in each line, and an open link beside it. */
 const VERSION_2_LOG = `
+  foreach (['session DROP COLUMN handling', 'hold DROP COLUMN skift', 'hold DROP COLUMN forrige'] as $change) {
+    db()->exec('ALTER TABLE ' . $change);
+  }
   tx(static function (): void {
     foreach (['ret', 'invit', 'ret', 'udgiv', 'ret', 'ret'] as $i => $kind) {
       log_append($kind, null, $kind === 'invit' ? ['navn' => 'Magnus Holm'] : ['nr' => $i]);
@@ -86,6 +90,22 @@ function hidesTheLogFromGuesses() {
   );
 }
 
+function upgradeFrom(version) {
+  const folder = emptyFolder('studio-core-skema-');
+  const before = driver(folder, 'skema-ned', { til: version });
+  const after = driver(folder, 'skema-op');
+  check(
+    `schema: a version ${version} database is brought to version 4 in one step, the chains whole`,
+    after.skema === 4 &&
+      isDeepStrictEqual(after.mangler, []) &&
+      after.hel === true &&
+      after.ny === 4 &&
+      after.stadig === true,
+    { before, after },
+  );
+  return [before, after];
+}
+
 export async function theSetupAndSchema() {
   const first = await Promise.all(Array.from({ length: 8 }, () => call('puls')));
   check(
@@ -108,19 +128,17 @@ export async function theSetupAndSchema() {
     schema.raekker?.[0]?.s === 1 && schema.raekker?.[0]?.t === 16,
     schema,
   );
-  const oldData = emptyFolder('studio-core-skema-');
-  const downgraded = driver(oldData, 'skema-1');
-  const upgraded = driver(oldData, 'skema-op');
+  const [, first1] = upgradeFrom(1);
   check(
-    'schema: a version 1 database is brought to version 3 in one step, the chains whole',
-    downgraded.ok === true &&
-      upgraded.skema === 3 &&
-      upgraded.kolonner === true &&
-      upgraded.aabne === 1 &&
-      upgraded.hel === true &&
-      upgraded.ny === 4 &&
-      upgraded.stadig === true,
-    { downgraded, upgraded },
+    'schema: version 1 keeps the one open link the next line needs',
+    first1.aabne === 1,
+    first1,
+  );
+  const [before3, after3] = upgradeFrom(3);
+  check(
+    'schema: version 3 keeps its open links as they are',
+    isDeepStrictEqual(before3.links, after3.links.slice(0, 3)),
+    { before3, after3 },
   );
   hidesTheLogFromGuesses();
   const modes = [];

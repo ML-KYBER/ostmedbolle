@@ -59,10 +59,12 @@ for (const file of fs
   .readdirSync(path.join(appFolder, 'actions'))
   .filter(f => f.endsWith('.php'))) {
   const source = fs.readFileSync(path.join(appFolder, 'actions', file), 'utf8');
-  const pattern = /^ {4}'([a-z-]{2,24})' => (open|member|stepup)_route\(\s*'(GET|POST)'/gm;
+  // A step-up route names its kinds where the others name their method, and is always a POST.
+  const pattern =
+    /^ {4}'([a-z-]{2,24})' => (open|member|stepup)_route\(\s*(?:'(GET|POST)'|STEPUP_CONTENT|\[)/gm;
   const needs = { open: null, member: 'session', stepup: 'stepup' };
   for (const m of source.matchAll(pattern))
-    routes.push({ h: m[1], method: m[3], needs: needs[m[2]], file });
+    routes.push({ h: m[1], method: m[3] ?? 'POST', needs: needs[m[2]], file });
 }
 
 try {

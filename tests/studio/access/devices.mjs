@@ -40,7 +40,7 @@ async function anotherDeviceIsInvited() {
     createdA2.status === 200 &&
       createdA2.json.medlem.id === shared.me.medlem.id &&
       createdA2.json.passkey.id !== shared.me.passkey.id &&
-      createdA2.json.passkey.prf === false,
+      !('prf' in createdA2.json.passkey),
     createdA2.text,
   );
   const loginA2 = await login(authA2);
@@ -131,7 +131,7 @@ async function aMemberIsRemoved() {
     verify.code === 0 && verify.out.startsWith('Logbogen er hel'),
     verify.out,
   );
-  const lines = cli('logbog', 'vis', '500').out;
+  const lines = shared.logBeforeLimits + cli('logbog', 'vis', '100').out;
   const kinds = new Set([...lines.matchAll(/^\s*\d+\s+\S+ \S+\s+(\S+)/gm)].map(match => match[1]));
   for (const kind of ['invit', 'opret', 'ind', 'trin', 'ud', 'afvist', 'fjern']) {
     check(`logbog: has ${kind} lines`, kinds.has(kind), [...kinds]);

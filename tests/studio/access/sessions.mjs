@@ -121,10 +121,11 @@ export async function loggingIn() {
 export async function steppingUp() {
   check(
     'step-up: older than 5 minutes needs Face ID',
-    failure(shared.stale, 403, 'trin'),
+    failure(shared.stale, 403, 'trin', { handling: 'ret' }),
     shared.stale.text,
   );
-  const trinStart = await request('trin-start', { cookie: shared.cookieA2 });
+  const forEditing = { cookie: shared.cookieA2, body: { handling: 'ret' } };
+  const trinStart = await request('trin-start', forEditing);
   const allowed = trinStart.json?.valg?.allowCredentials ?? [];
   check(
     'trin-start: allowCredentials are the passkeys of the member',
@@ -135,14 +136,32 @@ export async function steppingUp() {
   );
   const crossSession = await request('trin-slut', {
     cookie: shared.cookieA3,
-    body: { svar: strip(shared.authA.assert(trinStart.json.valg)) },
+    body: { svar: strip(shared.authA.assert(trinStart.json.valg)), handling: 'ret' },
   });
   check(
     'trin-slut: a challenge from another session is refused',
     failure(crossSession, 422, 'ugyldig'),
     crossSession.text,
   );
-  const asLogin = await request('trin-start', { cookie: shared.cookieA2 });
+  for (const handling of [undefined, 'alt', ['ret']]) {
+    const unknown = await request('trin-start', { cookie: shared.cookieA2, body: { handling } });
+    check(
+      `trin-start: ${handling} is no kind of action`,
+      failure(unknown, 422, 'ugyldig', { felt: 'handling' }),
+      unknown.text,
+    );
+  }
+  const swapped = await request('trin-start', forEditing);
+  const asAnother = await request('trin-slut', {
+    cookie: shared.cookieA2,
+    body: { svar: strip(shared.authA.assert(swapped.json.valg)), handling: 'skift' },
+  });
+  check(
+    'trin-slut: a challenge for one kind is no good for another',
+    failure(asAnother, 422, 'ugyldig'),
+    asAnother.text,
+  );
+  const asLogin = await request('trin-start', forEditing);
   const loginWithTrin = await request('ind-slut', {
     body: { svar: strip(shared.authA.assert(asLogin.json.valg)) },
   });
@@ -221,6 +240,7 @@ export async function sessionsEnd() {
     limits[10].text,
   );
   freshWindow();
-  shared.perPasskey = [];
-  for (let i = 0; i < 6; i++) shared.perPasskey.push(await login(shared.authA));
+  const session = await login(shared.authA);
+  shared.perPasskey = [session];
+  for (let i = 0; i < 20; i++) shared.perPasskey.push(await stepUp(shared.authA, session.cookie));
 }

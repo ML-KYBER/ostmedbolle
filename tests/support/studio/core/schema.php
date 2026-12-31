@@ -1,37 +1,40 @@
 <?php
 declare(strict_types=1);
 
+/** What each version added, by the version before it. */
+const SCHEMA_ADDED = [
+    1 => ['logbog' => ['aaben'], 'e2e' => ['aftryk'], 'udgivelse' => ['log']],
+    3 => ['session' => ['handling'], 'hold' => ['skift', 'forrige']],
+];
+
 return [
-    'skema-1' => static function (array $in): array {
+    'skema-ned' => static function (array $in): array {
         tx(static function (): void {
             for ($i = 1; $i <= 3; $i++) {
                 log_append('ret', null, ['nr' => $i]);
             }
         });
-        foreach (
-            [
-                'ALTER TABLE logbog DROP COLUMN aaben',
-                'ALTER TABLE e2e DROP COLUMN aftryk',
-                'ALTER TABLE udgivelse DROP COLUMN log',
-            ]
-            as $statement
-        ) {
-            db()->exec($statement);
+        $links = db_rows('SELECT nr, aaben FROM logbog');
+        foreach (SCHEMA_ADDED as $before => $tables) {
+            foreach ($before >= $in['til'] ? $tables : [] as $table => $columns) {
+                foreach ($columns as $column) {
+                    db()->exec('ALTER TABLE ' . $table . ' DROP COLUMN ' . $column);
+                }
+            }
         }
-        tx(static fn() => meta_write('schema', 1));
-        return ['ok' => true];
+        tx(static fn() => meta_write('schema', $in['til']));
+        return ['links' => $links];
     },
     'skema-op' => static function (array $in): array {
-        $columns = static fn(string $table): array => array_column(
-            db_rows('PRAGMA table_info(' . $table . ')'),
-            'name',
-        );
+        $missing = [];
+        foreach (array_merge_recursive(...SCHEMA_ADDED) as $table => $columns) {
+            $there = array_column(db_rows('PRAGMA table_info(' . $table . ')'), 'name');
+            array_push($missing, ...array_diff($columns, $there));
+        }
         return [
             'skema' => meta_read('schema'),
-            'kolonner' =>
-                in_array('aaben', $columns('logbog'), true) &&
-                in_array('aftryk', $columns('e2e'), true) &&
-                in_array('log', $columns('udgivelse'), true),
+            'mangler' => $missing,
+            'links' => db_rows('SELECT nr, aaben FROM logbog'),
             'aabne' => db_int('SELECT COUNT(*) FROM logbog WHERE aaben IS NOT NULL'),
             'hel' => log_verify()['hel'],
             'ny' => tx(static fn() => log_append('ret', null, ['nr' => 4])),

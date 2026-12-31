@@ -13,8 +13,9 @@ const TEST_ACTIONS = `<?php
 declare(strict_types=1);
 return [
     'test-ind' => ['method' => 'GET', 'needs' => 'session', 'limit' => null, 'run' => static fn (array $b, ?array $s): array => ['session' => $s]],
-    'test-trin' => ['method' => 'GET', 'needs' => 'stepup', 'limit' => null, 'run' => static fn (array $b, ?array $s): array => []],
-    'test-mark' => ['method' => 'POST', 'needs' => 'session', 'limit' => null, 'run' => static function (array $b, ?array $s): array { stepup_mark(); return []; }],
+    'test-trin' => ['method' => 'GET', 'needs' => STEPUP_CONTENT, 'limit' => null, 'run' => static fn (array $b, ?array $s): array => []],
+    'test-mark' => ['method' => 'POST', 'needs' => 'session', 'limit' => null, 'run' => static function (array $b, ?array $s): array { stepup_mark($b['handling']); return []; }],
+    'test-en-gang' => ['method' => 'POST', 'needs' => ['skift'], 'limit' => null, 'run' => static fn (array $b, ?array $s): array => []],
     'test-begin' => ['method' => 'POST', 'needs' => null, 'limit' => null, 'run' => static function (array $b, ?array $s): array { session_begin($b['medlem'], $b['passkey']); return []; }],
     'test-end' => ['method' => 'POST', 'needs' => 'session', 'limit' => null, 'run' => static function (array $b, ?array $s): array { session_end(); return []; }],
     'test-graense' => ['method' => 'GET', 'needs' => null, 'limit' => ['test', 3, 60], 'run' => static fn (array $b, ?array $s): array => []],

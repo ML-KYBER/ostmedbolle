@@ -16,7 +16,7 @@ export async function whatLeaks() {
       !keys ||
       r.json.ok !== false ||
       typeof r.json.fejl !== 'string' ||
-      keys.some(k => !['ok', 'fejl', 'felt', 'vent'].includes(k))
+      keys.some(k => !['ok', 'fejl', 'felt', 'vent', 'handling'].includes(k))
     );
   });
   check(

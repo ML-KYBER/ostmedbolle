@@ -145,6 +145,12 @@ export const merkle = hashes => {
 
 export const iso = t => new Date(t * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
 
+/** Sends a finished publish, as after a Face ID for just that. */
+export const finishPublish = body => {
+  sql("UPDATE session SET handling = 'udgiv' WHERE medlem = ?", [memberA.medlem]);
+  return post('udgiv-slut', body);
+};
+
 export const publish = async () => {
   const start = await post('udgiv-start', {});
   const { nr, tid, noegle, log, blade } = start.json ?? {};
@@ -156,7 +162,7 @@ export const publish = async () => {
     ed: crypto.sign(null, message, ed.privateKey).toString('base64url'),
     ml: crypto.sign(null, message, ml.privateKey).toString('base64url'),
   };
-  return { start, body, slut: await post('udgiv-slut', body), message };
+  return { start, body, slut: await finishPublish(body), message };
 };
 
 export const box = () =>

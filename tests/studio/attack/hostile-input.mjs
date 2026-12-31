@@ -4,13 +4,14 @@ import path from 'node:path';
 import { clearLimits } from '../../support/studio/server.mjs';
 import {
   A,
-  B,
   admin,
+  B,
   baseEnv,
   box,
   brief,
   check,
   data,
+  finishPublish,
   get,
   invite,
   memberA,
@@ -201,7 +202,7 @@ async function wrongTypesAreRefused() {
     skjulString.status === 422,
     brief(skjulString),
   );
-  const slutString = await post('udgiv-slut', { nr: '1', rod: '0'.repeat(64), ed: 'x', ml: 'x' });
+  const slutString = await finishPublish({ nr: '1', rod: '0'.repeat(64), ed: 'x', ml: 'x' });
   check(
     'string-number: udgiv-slut with nr as text is 422',
     slutString.status === 422,

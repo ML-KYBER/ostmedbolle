@@ -76,11 +76,17 @@ async function sessionsAndStepUpExpire() {
   setOffset(301);
   check(
     'stepup: over 300 seconds is 403 trin',
-    failure(await call('test-trin', { cookie: session.cookie }), 403, 'trin'),
+    failure(await call('test-trin', { cookie: session.cookie }), 403, 'trin', { handling: 'ret' }),
   );
   check(
     'stepup: mark',
-    (await call('test-mark', { method: 'POST', body: {}, cookie: session.cookie })).status === 200,
+    (
+      await call('test-mark', {
+        method: 'POST',
+        body: { handling: 'ret' },
+        cookie: session.cookie,
+      })
+    ).status === 200,
   );
   check(
     'stepup: passes after mark',
@@ -97,6 +103,34 @@ async function sessionsAndStepUpExpire() {
       shared.line === `studio=${shared.token}; Max-Age=43200; Path=/; HttpOnly; SameSite=Strict`,
     shared.line,
   );
+}
+
+/** A Face ID counts for what it was asked for, and once only for what cannot be taken back. */
+async function aConfirmationIsForOneThing() {
+  const { cookie } = fresh();
+  const mark = handling => call('test-mark', { method: 'POST', body: { handling }, cookie });
+  const editing = async () => (await call('test-trin', { cookie })).status;
+  const once = () => call('test-en-gang', { method: 'POST', body: {}, cookie });
+  const isAsked = reply => failure(reply, 403, 'trin', { handling: 'skift' });
+
+  check('stepup: a fresh login is not enough for a one-time action', isAsked(await once()));
+  await mark('ret');
+  check('stepup: nor is one for editing', isAsked(await once()));
+  await mark('adgang');
+  check('stepup: nor is one for another one-time action', isAsked(await once()));
+  check('stepup: and that one is not good for editing', (await editing()) === 403);
+  await mark('skift');
+  const both = await Promise.all([once(), once()]);
+  check(
+    'stepup: the right one is good for one request',
+    both
+      .map(reply => reply.status)
+      .sort()
+      .join() === '200,403',
+  );
+  check('stepup: editing may go on after it', (await editing()) === 200);
+  driver(data, 'sql', { sql: 'UPDATE session SET handling = NULL' });
+  check('stepup: a session from before the kinds has to confirm', (await editing()) === 403);
 }
 
 async function cookiesAndTokensAreStrict() {
@@ -199,4 +233,5 @@ async function cookiesAndTokensAreStrict() {
 export async function sessionsAreSealed() {
   await sessionsAndStepUpExpire();
   await cookiesAndTokensAreStrict();
+  await aConfirmationIsForOneThing();
 }

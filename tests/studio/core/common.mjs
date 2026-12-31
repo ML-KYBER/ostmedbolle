@@ -24,8 +24,10 @@ export const { request } = createStudioClient(port);
 
 export const call = (h, options) => request(`h=${h}`, options);
 
-export const failure = (response, status, code) =>
-  response.status === status && response.text === JSON.stringify({ ok: false, fejl: code });
+/** Whether the answer says this and nothing more. */
+export const failure = (response, status, code, extra = {}) =>
+  response.status === status &&
+  response.text === JSON.stringify({ ok: false, fejl: code, ...extra });
 
 export function php(script, args, env, input) {
   return spawnSync('php', [script, ...args], {

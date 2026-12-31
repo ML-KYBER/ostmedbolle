@@ -132,8 +132,9 @@ async function theFirstPasskeyIsRegistered() {
       shared.me.inde === true &&
       shared.me.medlem.navn === 'Test A' &&
       /^[0-9a-f]{16}$/.test(shared.me.passkey.id) &&
-      shared.me.passkey.prf === true &&
+      !('prf' in shared.me.passkey) &&
       shared.me.trin <= 1 &&
+      shared.me.handling === 'laas-op' &&
       created.cookie?.length === 43,
     created.text,
   );

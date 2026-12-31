@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { b64u } from '../../support/studio/authenticator.mjs';
 import {
   check,
+  cli,
   failure,
   freshWindow,
   invite,
@@ -15,11 +16,13 @@ import {
 } from './common.mjs';
 
 async function loginAndStepUpAreLimited() {
+  // The command shows a hundred lines, and the loops here write more than that.
+  shared.logBeforeLimits = cli('logbog', 'vis', '100').out;
   check(
-    'ind-slut: 5 per 10 minutes per passkey',
-    shared.perPasskey.slice(0, 5).every(item => item.status === 200) &&
-      shared.perPasskey[5].status === 429 &&
-      shared.perPasskey[5].json.fejl === 'ofte',
+    'passkey limit: 20 per 10 minutes, a login and its step-ups together',
+    shared.perPasskey.slice(0, 20).every(item => item.status === 200) &&
+      shared.perPasskey[20].status === 429 &&
+      shared.perPasskey[20].json.fejl === 'ofte',
     shared.perPasskey.map(item => item.status),
   );
   const otherKey = await login(shared.authB);
@@ -27,7 +30,7 @@ async function loginAndStepUpAreLimited() {
 
   freshWindow();
   const junk = [];
-  for (let i = 0; i < 6; i++)
+  for (let i = 0; i < 11; i++)
     junk.push(
       await request('ind-slut', {
         body: { svar: { rawId: b64u(shared.authA.credentialId) } },
@@ -35,8 +38,8 @@ async function loginAndStepUpAreLimited() {
       }),
     );
   check(
-    'passkey limit: credential-id junk from another address is counted there',
-    junk.slice(0, 5).every(item => failure(item, 422, 'ugyldig')) && junk[5].status === 429,
+    'ind-slut: credential-id junk from another address is stopped there after 10',
+    junk.slice(0, 10).every(item => failure(item, 422, 'ugyldig')) && junk[10].status === 429,
     junk.map(item => item.status),
   );
   const despiteJunk = await login(shared.authA);
@@ -57,17 +60,17 @@ async function loginAndStepUpAreLimited() {
     anonymousStarts.map(item => item.status),
   );
   const ownStarts = [];
-  for (let i = 0; i < 11; i++)
-    ownStarts.push(await request('trin-start', { cookie: despiteJunk.cookie }));
+  const body = { handling: 'ret' };
+  for (let i = 0; i < 31; i++)
+    ownStarts.push(await request('trin-start', { cookie: despiteJunk.cookie, body }));
   check(
-    'trin-start: 10 per 10 minutes per session, not per address',
-    ownStarts.slice(0, 9).every(item => item.status === 200) &&
-      ownStarts[9].status === 429 &&
-      ownStarts[10].status === 429,
+    'trin-start: 30 per 10 minutes per session, not per address',
+    ownStarts.slice(0, 29).every(item => item.status === 200) &&
+      ownStarts.slice(29).every(item => item.status === 429),
     ownStarts.map(item => item.status),
   );
   const secondSession = await login(shared.authB);
-  const secondStart = await request('trin-start', { cookie: secondSession.cookie });
+  const secondStart = await request('trin-start', { cookie: secondSession.cookie, body });
   check(
     'trin-start: another session on the same address still starts',
     secondStart.status === 200,
@@ -77,23 +80,23 @@ async function loginAndStepUpAreLimited() {
   const junkSession = await login(shared.authA);
   const linesBefore = refusalLines();
   const junkSteps = [];
-  for (let i = 0; i < 12; i++)
+  for (let i = 0; i < 32; i++)
     junkSteps.push(
       await request('trin-slut', {
         cookie: junkSession.cookie,
-        body: { svar: { rawId: b64u(randomBytes(16)) } },
+        body: { svar: { rawId: b64u(randomBytes(16)) }, handling: 'ret' },
       }),
     );
   const linesAfter = refusalLines();
   check(
-    'trin-slut: 10 per 10 minutes per session',
-    junkSteps.slice(0, 10).every(item => failure(item, 422, 'ugyldig')) &&
-      junkSteps.slice(10).every(item => item.status === 429),
+    'trin-slut: 30 per 10 minutes per session',
+    junkSteps.slice(0, 30).every(item => failure(item, 422, 'ugyldig')) &&
+      junkSteps.slice(30).every(item => item.status === 429),
     junkSteps.map(item => item.status),
   );
   check(
-    'trin-slut: junk posts write at most 10 Logbog lines',
-    linesAfter - linesBefore === 10,
+    'trin-slut: junk posts write at most 30 Logbog lines',
+    linesAfter - linesBefore === 30,
     linesAfter - linesBefore,
   );
   shared.writer = await login(shared.authB);

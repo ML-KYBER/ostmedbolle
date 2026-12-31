@@ -34,8 +34,10 @@ export const request = (h, { method = 'POST', body, ...options } = {}) =>
 
 export const getRoute = (h, cookie, headers) => request(h, { method: 'GET', cookie, headers });
 
-export const failure = (response, status, code) =>
-  response.status === status && response.text === JSON.stringify({ ok: false, fejl: code });
+/** Whether the answer says this and nothing more. */
+export const failure = (response, status, code, extra = {}) =>
+  response.status === status &&
+  response.text === JSON.stringify({ ok: false, fejl: code, ...extra });
 
 let offset = 0;
 
@@ -123,11 +125,11 @@ export async function login(authenticator, tweak = {}, cookie) {
   return remember(await request('ind-slut', { body: { svar: strip(answer) }, cookie }));
 }
 
-export async function stepUp(authenticator, cookie, tweak = {}) {
-  const start = await request('trin-start', { cookie });
+export async function stepUp(authenticator, cookie, tweak = {}, handling = 'ret') {
+  const start = await request('trin-start', { cookie, body: { handling } });
   secrets.add(start.json.valg.challenge);
   const answer = authenticator.assert(start.json.valg, tweak);
-  return request('trin-slut', { body: { svar: strip(answer) }, cookie });
+  return request('trin-slut', { body: { svar: strip(answer), handling }, cookie });
 }
 
 export const shared = {};
