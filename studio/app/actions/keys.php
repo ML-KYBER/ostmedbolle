@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/drafts.php';
 require_once dirname(__DIR__) . '/team-keys.php';
+require_once dirname(__DIR__) . '/team-rotation.php';
 
 $sizes = [
     'x' => 32,
@@ -12,6 +13,8 @@ $sizes = [
     'ed' => 32,
     'ml' => 2592,
     'aftryk' => 61,
+    'forrige' => 61,
+    'sig' => 64,
 ];
 
 $sealedBytes = static function (mixed $value, string $field, int $min, int $max): string {
@@ -26,7 +29,7 @@ $key = static function (array $body, string $field) use ($sizes, $sealedBytes): 
     $value = $body[$field] ?? null;
     $size = $sizes[$field];
     return b64u(
-        in_array($field, ['sk', 'hold', 'aftryk'], true)
+        in_array($field, ['sk', 'hold', 'aftryk', 'forrige'], true)
             ? $sealedBytes($value, $field, $size, $size)
             : body_bytes($value, $field, $size, $size),
     );
@@ -67,36 +70,35 @@ $draftId = static function (array $body): string {
 return [
     'noegler' => member_route('GET', null, static function (array $body, array $session): array {
         $self = $session['passkey'];
-        $team = db_row('SELECT nr, ed, ml FROM hold ORDER BY nr DESC LIMIT 1');
-        $nr = (int) ($team['nr'] ?? 0);
+        $team = team_keys();
+        $nr = $team['nr'] ?? 0;
+        $mine = device_keys($self);
         return [
-            'min' => device_keys($self),
+            'min' => $mine,
             'hold_nr' => $nr,
             'signatur' =>
                 $team === null
                     ? null
-                    : [
-                        'nr' => $nr,
-                        'ed' => open_sealed('hold', 'ed', (string) $nr, $team['ed']),
-                        'ml' => open_sealed('hold', 'ml', (string) $nr, $team['ml']),
-                    ],
+                    : ['nr' => $nr, 'ed' => b64u($team['ed']), 'ml' => b64u($team['ml'])],
             'mangler' => devices_waiting($nr, $self),
+            'skift' => team_key_is_exposed(),
+            'forrige' => ($mine['hold_nr'] ?? null) === $nr ? team_key_before($nr) : null,
         ];
     }),
-    'noegler-gem' => stepup_route('POST', null, static function (array $body, array $session) use (
-        $key,
-    ): array {
-        require_prf($session);
+    'noegler-gem' => stepup_route(['laas-op'], null, static function (
+        array $body,
+        array $session,
+    ) use ($key): array {
         $keys = ['x' => $key($body, 'x'), 'k' => $key($body, 'k'), 'sk' => $key($body, 'sk')];
         if (!device_keys_save($session, $keys)) {
             fail(409, 'optaget');
         }
         return [];
     }),
-    'hold-opret' => stepup_route('POST', null, static function (array $body, array $session) use (
-        $key,
-    ): array {
-        require_prf($session);
+    'hold-opret' => stepup_route(['laas-op'], null, static function (
+        array $body,
+        array $session,
+    ) use ($key): array {
         $refused = team_create($session, [
             'hold' => $key($body, 'hold'),
             'ed' => $key($body, 'ed'),
@@ -107,7 +109,7 @@ return [
         }
         return ['hold_nr' => 1];
     }),
-    'hold-pak' => stepup_route('POST', null, static function (array $body, array $session) use (
+    'hold-pak' => stepup_route(['adgang'], null, static function (array $body, array $session) use (
         $teamKeyNumber,
         $boxesByPasskey,
     ): array {
@@ -122,19 +124,83 @@ return [
         }
         return [];
     }),
-    'hold-retur' => stepup_route('POST', null, static function (array $body, array $session) use (
-        $teamKeyNumber,
+    'hold-skift' => stepup_route(['skift'], null, static function (
+        array $body,
+        array $session,
+    ) use ($teamKeyNumber, $key): array {
+        $current = require_team_key($session);
+        $nr = $teamKeyNumber($body);
+        if ($nr !== $current + 1) {
+            fail(409, 'rev');
+        }
+        if ($nr > TEAM_KEYS_MAX) {
+            invalid_field('hold_nr');
+        }
+        $keys = [
+            'hold' => $key($body, 'hold'),
+            'ed' => $key($body, 'ed'),
+            'ml' => $key($body, 'ml'),
+            'aftryk' => $key($body, 'aftryk'),
+            'forrige' => $key($body, 'forrige'),
+        ];
+        $message = 'bmo-studio/v1/holdskifte|' . $nr . '|' . $keys['ed'] . '|' . $keys['ml'];
+        require_team_signature($current, $message, b64u_decode($key($body, 'sig')));
+        $refused = team_rotate($session, $nr, $keys);
+        if ($refused !== null) {
+            fail(409, $refused);
+        }
+        return ['hold_nr' => $nr];
+    }),
+    'bokse' => member_route('GET', ['bokse', 60, 600], static function (
+        array $body,
+        array $session,
     ): array {
-        require_prf($session);
+        return ['bokse' => boxes_left(require_team_key($session))];
+    }),
+    'bokse-gem' => member_route('POST', ['bokse-gem', 600, 600], static function (
+        array $body,
+        array $session,
+    ) use ($key): array {
+        $nr = require_team_key($session);
+        if (team_key_before($nr) === null) {
+            fail(409, 'rev');
+        }
+        $items = boxes_read($body['bokse'] ?? null, $nr);
+        $signature = b64u_decode($key($body, 'sig'));
+        require_team_signature($nr, boxes_message($nr, $items), $signature);
+        return ['antal' => boxes_replace($items)];
+    }),
+    'skift-slut' => member_route('POST', ['skift-slut', 60, 600], static function (
+        array $body,
+        array $session,
+    ) use ($key): array {
+        $nr = require_team_key($session);
+        $lost = $body['tabt'] ?? null;
+        if (!is_int($lost) || $lost < 0) {
+            invalid_field('tabt');
+        }
+        $signature = b64u_decode($key($body, 'sig'));
+        require_team_signature($nr, 'bmo-studio/v1/skift-slut|' . $nr . '|' . $lost, $signature);
+        $refused = team_rotation_end($nr, $lost, $session['medlem']);
+        if ($refused !== null) {
+            fail(409, $refused);
+        }
+        return [];
+    }),
+    'hold-retur' => stepup_route(['laas-op'], null, static function (
+        array $body,
+        array $session,
+    ) use ($teamKeyNumber): array {
         $refused = team_key_return($session, $teamKeyNumber($body));
         if ($refused !== null) {
             fail(409, $refused);
         }
         return [];
     }),
-    'aftryk-gem' => stepup_route('POST', null, static function (array $body, array $session) use (
-        $key,
-    ): array {
+    'aftryk-gem' => stepup_route(['laas-op'], null, static function (
+        array $body,
+        array $session,
+    ) use ($key): array {
         require_team_key($session);
         $print = $key($body, 'aftryk');
         $self = $session['passkey'];
@@ -164,22 +230,19 @@ return [
             invalid_field('rev');
         }
         $box = $sealedBytes($body['boks'] ?? null, 'boks', 31, 32768);
-        if (ord($box[1]) !== $nr) {
-            invalid_field('boks');
-        }
-        $owner = db_value('SELECT medlem FROM kladde WHERE id = ?', [$id]);
-        if ($owner !== false && $owner !== $session['medlem']) {
-            stepup_require();
-        }
+        require_box_key($box, $nr);
         $saved = draft_save($id, $rev, b64u($box), $session);
         if (is_string($saved)) {
-            fail(['mangler' => 404, 'trin' => 403][$saved] ?? 409, $saved);
+            fail(['mangler' => 404, 'trin' => 403][$saved] ?? 409, $saved, [
+                'handling' => STEPUP_CONTENT[0],
+            ]);
         }
         return ['rev' => $saved];
     }),
-    'kladde-slet' => stepup_route('POST', null, static function (array $body, array $session) use (
-        $draftId,
-    ): array {
+    'kladde-slet' => stepup_route(STEPUP_CONTENT, null, static function (
+        array $body,
+        array $session,
+    ) use ($draftId): array {
         require_team_key($session);
         $id = $draftId($body);
         tx(static fn() => draft_delete($id, $session['medlem']));

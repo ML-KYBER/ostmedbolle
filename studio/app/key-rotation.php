@@ -104,7 +104,7 @@ function retired_key_files(int $version): array
     );
 }
 
-/** Writes over the key before the name goes, so the old bytes are not left on the disk. */
+/** Writes over the key before the name goes. An SSD or a snapshot can still have the old bytes. */
 function destroy_key_file(string $file): void
 {
     clearstatcache();

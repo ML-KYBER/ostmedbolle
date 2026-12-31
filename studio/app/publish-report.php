@@ -39,6 +39,9 @@ function publish_report(): array
     $lines[] = 'ML-DSA-87: passer.';
     $lines[] = 'Roden passer med listen af hashes.';
     $lines[] = count($check['leaves']) . " af $count steder passer med deres hash.";
+    if ($status['isOldKey']) {
+        $lines[] = 'Filen er signeret, før holdet skiftede nøgle. Udgiv kortet igen.';
+    }
     $faults = publish_faults($file['nr'], $check['dropped'], $status);
     $lines = [...$lines, ...$faults];
     $lines[] = $faults === [] ? 'Alt passer.' : 'Filen er ikke i orden.';

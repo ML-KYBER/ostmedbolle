@@ -5,6 +5,11 @@ const SESSION_IDLE = 1800;
 const SESSION_MAX = 43200;
 const SESSION_TOUCH = 60;
 const STEPUP_MAX = 300;
+/** Each of these is good for one thing only, and after that no more than a change of content. */
+const STEPUP_ONCE = ['adgang', 'skift', 'udgiv', 'statistik'];
+const STEPUP_KINDS = ['laas-op', 'ret', ...STEPUP_ONCE];
+/** Content can be taken back and nobody outside sees it before it is published. */
+const STEPUP_CONTENT = ['ret', 'laas-op', 'udgiv'];
 const SESSION_WRITES = 300;
 const SESSION_WRITES_WINDOW = 300;
 
@@ -32,9 +37,18 @@ function session_create(string $member, string $passkey): string
     $time = now();
     tx(
         static fn() => db_run(
-            'INSERT INTO session (id, h, medlem, passkey, oprettet, "set", trin)
-             VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [random_id(), lookup('session', $token), $member, $passkey, $time, $time, $time],
+            'INSERT INTO session (id, h, medlem, passkey, oprettet, "set", trin, handling)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                random_id(),
+                lookup('session', $token),
+                $member,
+                $passkey,
+                $time,
+                $time,
+                $time,
+                'laas-op',
+            ],
         ),
     );
     return $token;
@@ -61,7 +75,7 @@ function session_current(): ?array
         return null;
     }
     $row = db_row(
-        'SELECT s.id, s.medlem, s.passkey, s.oprettet, s."set" AS sidst, s.trin
+        'SELECT s.id, s.medlem, s.passkey, s.oprettet, s."set" AS sidst, s.trin, s.handling
          FROM session s
          JOIN medlem m ON m.id = s.medlem
          JOIN passkey p ON p.id = s.passkey AND p.medlem = s.medlem
@@ -87,6 +101,7 @@ function session_current(): ?array
         'oprettet' => $row['oprettet'],
         'set' => $row['sidst'],
         'trin' => $row['trin'],
+        'handling' => $row['handling'],
         'udloeber' => min($row['sidst'] + SESSION_IDLE, $row['oprettet'] + SESSION_MAX),
     ];
 }
@@ -101,18 +116,52 @@ function session_require(): array
     return $session;
 }
 
-function stepup_mark(): void
+function stepup_mark(string $kind): void
 {
     $session = session_require();
-    tx(static fn() => db_run('UPDATE session SET trin = ? WHERE id = ?', [now(), $session['id']]));
+    tx(
+        static fn() => db_run('UPDATE session SET trin = ?, handling = ? WHERE id = ?', [
+            now(),
+            $kind,
+            $session['id'],
+        ]),
+    );
 }
 
-function stepup_require(): void
+/**
+ * @param Session $session
+ * @param non-empty-list<string> $kinds
+ */
+function stepup_covers(array $session, array $kinds): bool
+{
+    return now() - $session['trin'] <= STEPUP_MAX && in_array($session['handling'], $kinds, true);
+}
+
+/** @param non-empty-list<string> $kinds what a confirmation may have been for, first the one to ask for */
+function stepup_require(array $kinds): void
 {
     $session = session_require();
-    if (now() - $session['trin'] > STEPUP_MAX) {
-        fail(403, 'trin');
+    $passed = stepup_covers($session, $kinds);
+    if ($passed && $session['handling'] === $kinds[0] && in_array($kinds[0], STEPUP_ONCE, true)) {
+        $passed = stepup_spend($session);
     }
+    if (!$passed) {
+        fail(403, 'trin', ['handling' => $kinds[0]]);
+    }
+}
+
+/**
+ * @param Session $session
+ * @return bool false when another request was faster
+ */
+function stepup_spend(array $session): bool
+{
+    return tx(
+        static fn(): bool => db_run(
+            "UPDATE session SET handling = 'ret' WHERE id = ? AND handling = ? AND trin = ?",
+            [$session['id'], $session['handling'], $session['trin']],
+        )->rowCount() === 1,
+    );
 }
 
 function session_end(): void

@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/team-rotation.php';
+
 const INVITATION_SECONDS = 86400;
 
 function fold_name(string $name): string
@@ -146,11 +148,12 @@ function invitations_delete(array $invitations): int
 
 /**
  * @param list<Invitation> $invitations
- * @return array{int, int} how many passkeys and invitations are gone
+ * @return array{passkeys: int, invitations: int, hadTeamKey: bool} what is gone
  */
 function member_remove(string $member, string $name, array $invitations): array
 {
     return tx(static function () use ($member, $name, $invitations): array {
+        $hadTeamKey = team_key_leaves('medlem', $member);
         $dropped = invitations_delete($invitations);
         db_run('UPDATE medlem SET fjernet = ? WHERE id = ? AND fjernet IS NULL', [now(), $member]);
         $sessions = db_run('DELETE FROM session WHERE medlem = ?', [$member])->rowCount();
@@ -162,7 +165,11 @@ function member_remove(string $member, string $name, array $invitations): array
             'sessioner' => $sessions,
             'invitationer' => $dropped,
         ]);
-        return [$passkeys, $dropped];
+        return [
+            'passkeys' => $passkeys,
+            'invitations' => $dropped,
+            'hadTeamKey' => $hadTeamKey,
+        ];
     });
 }
 
@@ -176,7 +183,7 @@ function invitations_withdraw(string $name, array $invitations): int
     });
 }
 
-/** @return array{name: string, device: string, left: int}|null */
+/** @return array{name: string, device: string, left: int, hadTeamKey: bool}|null */
 function passkey_remove(string $id): ?array
 {
     $row = db_row(
@@ -188,11 +195,13 @@ function passkey_remove(string $id): ?array
     }
     $name = open_sealed('medlem', 'navn', $row['medlem'], $row['navn']);
     $device = open_sealed('passkey', 'enhed', $id, $row['enhed']);
-    $left = tx(static function () use ($id, $row, $name, $device): int {
+    $hadTeamKey = false;
+    $left = tx(static function () use ($id, $row, $name, $device, &$hadTeamKey): int {
+        $hadTeamKey = team_key_leaves('id', $id);
         db_run('DELETE FROM session WHERE passkey = ?', [$id]);
         db_run('DELETE FROM passkey WHERE id = ?', [$id]);
         log_append('fjern', null, ['navn' => $name, 'passkey' => $id, 'enhed' => $device]);
         return db_int('SELECT COUNT(*) FROM passkey WHERE medlem = ?', [$row['medlem']]);
     });
-    return ['name' => $name, 'device' => $device, 'left' => $left];
+    return ['name' => $name, 'device' => $device, 'left' => $left, 'hadTeamKey' => $hadTeamKey];
 }

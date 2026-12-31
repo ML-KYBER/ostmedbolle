@@ -126,13 +126,27 @@ function publish_head_before(int $line): ?string
     return is_string($open) ? $open : null;
 }
 
-/** @return array{latest: int, hasFile: bool, check: SignedCheck|null, isOlder: bool, rootFits: bool, brokenHead: int|null} */
+/**
+ * After a change of the team's key the list stays as the old key signed it, until the next publish.
+ *
+ * @param SignedCheck $check
+ * @return array{SignedCheck, bool} and whether an older key of the team fits
+ */
+function publish_verify_old_key(string $text, array $check): array
+{
+    $older = team_keys($check['file']['noegle'] ?? 0);
+    $again = $older === null ? $check : publish_verify($text, $older);
+    return $again['fault'] === null ? [$again, true] : [$check, false];
+}
+
+/** @return array{latest: int, hasFile: bool, check: SignedCheck|null, isOldKey: bool, isOlder: bool, rootFits: bool, brokenHead: int|null} */
 function publish_status(): array
 {
     $status = [
         'latest' => publish_last_nr(),
         'hasFile' => false,
         'check' => null,
+        'isOldKey' => false,
         'isOlder' => false,
         'rootFits' => true,
         'brokenHead' => publish_heads(null),
@@ -147,6 +161,9 @@ function publish_status(): array
         return $status;
     }
     $check = publish_verify($text, $team);
+    if ($check['fault'] === 'noegle') {
+        [$check, $status['isOldKey']] = publish_verify_old_key($text, $check);
+    }
     $status['check'] = $check;
     $file = $check['file'];
     if ($file === null) {

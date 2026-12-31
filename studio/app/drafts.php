@@ -41,7 +41,7 @@ function draft_save(string $id, int $rev, string $box, array $session): int|stri
             return 'rev';
         }
         $isOwn = $current['medlem'] === $session['medlem'];
-        if (!$isOwn && $session['trin'] < now() - STEPUP_MAX) {
+        if (!$isOwn && !stepup_covers($session, STEPUP_CONTENT)) {
             return 'trin';
         }
         db_run('UPDATE kladde SET boks = ?, rev = ?, aendret = ? WHERE id = ? AND rev = ?', [

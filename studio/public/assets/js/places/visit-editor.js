@@ -6,7 +6,8 @@ import { bunRating } from '../review/bun-rating.js';
 import { GRADE_LABELS } from '../review/grades.js';
 import { bmoScore, kitScore } from '../review/score-rule.js';
 import { tomorrow } from '../review/typed-values.js';
-import { lockMessage, openNote, sealNote } from '../keys/e2e-keys.js';
+import { openNote, sealNote } from '../keys/e2e-keys.js';
+import { canUnlock, lockMessage, lockReason } from '../keys/lock-reasons.js';
 import { stepUp } from '../keys/step-up.js';
 import { commit, failureText } from './place-data.js';
 import {
@@ -27,13 +28,20 @@ function noteBlock(ctx, visit) {
   const box = h('div.felt.hemmelig');
   let shown = null;
   const paint = async () => {
-    if (shown === state.locked) return;
-    shown = state.locked;
+    const now = state.locked ? lockReason() : 'aaben';
+    if (shown === now) return;
+    shown = now;
     if (state.locked) {
       box.replaceChildren(
         h('span', icon('laas', 's'), 'Privat note'),
         h('div.laast', `Låst. ${lockMessage()}`),
-        h('button.btn.lille.papir', { type: 'button', onclick: () => stepUp() }, 'Lås op'),
+        canUnlock()
+          ? h(
+              'button.btn.lille.papir',
+              { type: 'button', onclick: () => stepUp('laas-op') },
+              'Lås op',
+            )
+          : '',
       );
       return;
     }

@@ -116,7 +116,11 @@ export function mount(root) {
   }
 
   const stop = subscribe((current, patch) => {
-    if (patch && 'locked' in patch && alive && !state.locked && model?.locked) load();
+    if (!patch || !('locked' in patch) || !alive || !model) return;
+    if (state.locked && (model.ready || model.locked)) {
+      model = { locked: true };
+      paint();
+    } else if (!state.locked && model.locked) load();
   });
   async function tick() {
     if (document.visibilityState !== 'visible' || !model?.ready || !nowNode) return;

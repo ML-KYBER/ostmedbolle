@@ -148,6 +148,7 @@ export async function loadStats({ days = 100, scope = 'alle' } = {}) {
   };
 }
 
+/** Puts the team's key back on the server. What only another key opens is gone. */
 export async function replaceKey() {
   const keys = await statsKeys();
   const reply = await get('statistik', { dage: 0, timer: 'alle' });

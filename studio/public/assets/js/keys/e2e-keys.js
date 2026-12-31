@@ -1,8 +1,19 @@
 import { get, post } from '../core/api-client.js';
 import { decode, encode } from '../core/base64url.js';
-import { concat, hex, randomBytes, sameBytes, utf8, wipe } from './bytes.js';
-import { unwrap, wrap, x25519Private, x25519Public } from './hybrid-wrap.js';
-import { dsaSign, engine, kemPublicKey } from './post-quantum.js';
+import { randomBytes, sameBytes, utf8, wipe } from './bytes.js';
+import {
+  createTeam,
+  holdAad,
+  openDevice,
+  pinMatches,
+  printOf,
+  sealPin,
+  shownPrint,
+  teamFromWrap,
+} from './device-keys.js';
+import { wrap, x25519Private, x25519Public } from './hybrid-wrap.js';
+import { LockedError, lockReason } from './lock-reasons.js';
+import { dsaSign, engine } from './post-quantum.js';
 import {
   VERSION,
   aesKey,
@@ -13,192 +24,130 @@ import {
   seed,
   teamKeys,
 } from './team-key.js';
-import { state, update } from '../core/state.js';
+import { update } from '../core/state.js';
 
 const ID = /^[0-9a-f]{32}$/;
-const PASSKEY = /^[0-9a-f]{16}$/;
-const TEXT = {
-  laast: 'Lås op med Face ID først.',
-  'uden-prf':
-    'Denne enhed kan ikke låse op. Kladder og private noter kræver en telefon med Face ID.',
-  venter: 'Denne enhed venter på adgang. Bed et andet medlem om at give den adgang på Hjem.',
-  motor: 'Denne browser kan ikke låse op endnu.',
-  fejl: 'Det lykkedes ikke at låse op. Prøv igen.',
-  falsk:
-    'Den nøgle, denne enhed fik, er ikke holdets. Bed et andet medlem om at give den adgang igen på Hjem.',
-  aftryk:
-    'Holdets nøgler på serveren passer ikke med dem, denne enhed kender. Enheden bliver låst. Sig det til de andre.',
-};
-
-export class LockedError extends Error {
-  constructor(reason) {
-    super(TEXT[reason] ?? TEXT.laast);
-    this.name = 'LockedError';
-    this.code = 'laast';
-    this.reason = reason;
-  }
-}
 
 let held = null;
+let asked = null;
 let generation = 0;
 let queue = Promise.resolve(false);
 
 const subtle = () => globalThis.crypto.subtle;
-const skAad = passkey => `bmo-studio/v1/enhed-sk|${passkey}`;
-const holdAad = (nr, passkey) => `bmo-studio/v1/hold|${nr}|${passkey}`;
-const pinAad = passkey => `bmo-studio/v1/aftryk|${passkey}`;
-
-export function lockReason() {
-  if (state.passkey?.prf === false) return 'uden-prf';
-  return state.lockReason ?? 'laast';
-}
-
-export function lockMessage() {
-  return held ? '' : TEXT[lockReason()];
-}
+const olderAad = (before, nr) => `bmo-studio/v1/forrige|${before}|${nr}`;
 
 function need(team = held) {
   if (!team || team !== held) throw new LockedError(lockReason());
   return team;
 }
 
-async function ownPublic(bundle) {
-  const x = await x25519Public(await x25519Private(bundle.subarray(0, 32)));
-  return { x, k: await kemPublicKey(bundle.subarray(32)) };
-}
-
-async function ownPasskey() {
-  if (PASSKEY.test(state.passkey?.id ?? '')) return state.passkey.id;
-  const me = await get('mig');
-  if (!me.inde) throw new Error('ind');
-  return me.passkey.id;
-}
-
-async function deviceBundle(key, passkey) {
-  const keys = await get('noegler');
-  if (keys.min) {
-    return { keys, bundle: await openBytes(key, 1, skAad(passkey), decode(keys.min.sk)) };
-  }
-  const bundle = randomBytes(96);
-  const { x, k } = await ownPublic(bundle);
-  const sk = await sealBytes(key, [VERSION], skAad(passkey), bundle);
-  try {
-    await post('noegler-gem', { x: encode(x), k: encode(k), sk: encode(sk) });
-  } catch (error) {
-    wipe(bundle);
-    if (error?.code !== 'optaget') throw error;
-    return deviceBundle(key, passkey);
-  }
-  return { keys: await get('noegler'), bundle };
-}
-
-async function createTeam(bundle, passkey) {
-  const secret = randomBytes(32);
-  try {
-    const team = await teamKeys(secret, 1, true);
-    const hold = await wrap(secret, await ownPublic(bundle), holdAad(1, passkey));
-    const { publics } = team;
+function letGo(...teams) {
+  for (const team of teams) {
+    forget(team?.older);
     forget(team);
-    await post('hold-opret', {
-      hold: encode(hold),
-      ed: encode(publics.ed),
-      ml: encode(publics.ml),
-    });
-  } catch (error) {
-    if (error?.code !== 'optaget') throw error;
-  } finally {
-    wipe(secret);
-  }
-  return get('noegler');
-}
-
-async function teamPrint(ed, ml) {
-  return new Uint8Array(await subtle().digest('SHA-256', concat(ed, ml)));
-}
-
-async function pinMatches(pinKey, passkey, mine, print) {
-  if (!mine.aftryk) return true;
-  try {
-    return sameBytes(await openBytes(pinKey, 1, pinAad(passkey), decode(mine.aftryk)), print);
-  } catch {
-    return false;
   }
 }
 
-async function teamFromWrap(mine, bundle, nr, passkey, served) {
-  let secret;
-  try {
-    secret = await unwrap(decode(mine.hold), bundle, holdAad(nr, passkey));
-  } catch (error) {
-    if (error?.code === 'motor') throw error;
-    return null;
-  }
-  const team = await teamKeys(secret, nr, true);
-  if (sameBytes(team.publics.ed, served.ed) && sameBytes(team.publics.ml, served.ml)) return team;
-  forget(team);
-  return null;
-}
-
-function finish(ticket, team, why) {
+function hold(ticket, team, patch) {
   if (ticket !== generation) {
-    forget(team);
+    letGo(team);
     return false;
   }
-  forget(held);
-  held = team;
-  update({ locked: !team, lockReason: team ? null : why });
-  return Boolean(team);
+  if (held !== team) letGo(held);
+  if (asked !== team) letGo(asked);
+  held = patch.locked ? null : team;
+  asked = patch.locked ? team : null;
+  update({ lockReason: null, print: null, ...patch });
+  return !patch.locked;
+}
+
+const finish = (ticket, team) => hold(ticket, team, { locked: false });
+
+const refuse = (ticket, reason, print) =>
+  hold(ticket, null, {
+    locked: true,
+    lockReason: reason,
+    print: print ? shownPrint(print) : null,
+  });
+
+/** The key is kept aside until the member has compared its print with somebody who has it. */
+const ask = (ticket, team) =>
+  hold(ticket, team, { locked: true, lockReason: 'bekraeft', print: shownPrint(team.print) });
+
+const savePin = async team =>
+  post('aftryk-gem', { aftryk: await sealPin(team.device, team.print) }).catch(() => {});
+
+async function olderTeam(team, envelope) {
+  const before = team.holdNr - 1;
+  const key = await aesKey(await hkdfBase(team.secret), 'forrige');
+  return teamKeys(await openBytes(key, 1, olderAad(before, team.holdNr), decode(envelope)), before);
 }
 
 async function open(prf, ticket) {
-  let bundle = null;
+  let device = null;
   try {
     await engine();
-    const passkey = await ownPasskey();
-    const base = await hkdfBase(prf);
-    wipe(prf);
-    const pinKey = await aesKey(base, 'enhed-aftryk');
-    let keys;
-    ({ keys, bundle } = await deviceBundle(await aesKey(base, 'enhed'), passkey));
-    if (keys.hold_nr === 0) keys = await createTeam(bundle, passkey);
-    const mine = keys.min;
-    if (!mine?.hold || mine.hold_nr !== keys.hold_nr) return finish(ticket, null, 'venter');
-    const served = { ed: decode(keys.signatur.ed), ml: decode(keys.signatur.ml) };
-    const print = await teamPrint(served.ed, served.ml);
-    if (!(await pinMatches(pinKey, passkey, mine, print))) return finish(ticket, null, 'aftryk');
-    const team = await teamFromWrap(mine, bundle, keys.hold_nr, passkey, served);
+    device = await openDevice(prf);
+    const made = device.keys.hold_nr === 0 ? await createTeam(device) : null;
+    const { min: mine, hold_nr: nr, signatur, forrige } = device.keys;
+    if (!mine?.hold || mine.hold_nr !== nr) return refuse(ticket, 'venter', device.print);
+    const print = await printOf(decode(signatur.ed), decode(signatur.ml));
+    if (!(await pinMatches(device, print))) return refuse(ticket, 'aftryk');
+    const team = await teamFromWrap(device);
     if (!team) {
-      await post('hold-retur', { hold_nr: keys.hold_nr }).catch(() => {});
-      return finish(ticket, null, 'falsk');
+      await post('hold-retur', { hold_nr: nr }).catch(() => {});
+      return refuse(ticket, 'falsk');
     }
-    team.print = print;
-    if (!mine.aftryk) {
-      const sealed = await sealBytes(pinKey, [VERSION], pinAad(passkey), print);
-      await post('aftryk-gem', { aftryk: encode(sealed) }).catch(() => {});
-    }
-    return finish(ticket, team, null);
+    const { passkey, pinKey } = device;
+    Object.assign(team, { print, device: { passkey, pinKey, print: device.print } });
+    if (forrige) team.older = await olderTeam(team, forrige);
+    if (mine.aftryk) return finish(ticket, team);
+    if (!made || !sameBytes(made, print)) return ask(ticket, team);
+    await savePin(team);
+    return finish(ticket, team);
   } catch (error) {
-    const why = { motor: 'motor', laast: 'uden-prf' }[error?.code] ?? 'fejl';
-    return finish(ticket, null, why);
+    return refuse(ticket, error?.code === 'motor' ? 'motor' : 'fejl');
   } finally {
-    wipe(prf, bundle);
+    wipe(prf, device?.bundle);
   }
 }
 
-export function unlock(prf) {
-  const copy = prf ? new Uint8Array(prf) : null;
-  if (!(copy?.length >= 16)) return Promise.resolve(Boolean(held));
-  const ticket = generation;
-  const run = queue.then(() => open(copy, ticket));
-  queue = run.catch(() => false);
-  return run;
+function inTurn(run) {
+  const done = queue.then(() => run(generation));
+  queue = done.catch(() => false);
+  return done;
 }
 
-export function lock() {
+export const settled = () => queue;
+
+export function unlock(prf) {
+  const copy = prf ? new Uint8Array(prf) : null;
+  const ticket = generation;
+  if (copy?.length >= 16) return inTurn(() => open(copy, ticket));
+  if (!held && !asked) update({ locked: true, lockReason: 'uden-prf', print: null });
+  return Promise.resolve(Boolean(held));
+}
+
+export function lock(reason = null) {
   generation += 1;
-  forget(held);
+  letGo(held, asked);
   held = null;
-  update({ locked: true, lockReason: null });
+  asked = null;
+  update({ locked: true, lockReason: reason, print: null });
+}
+
+/** The answer to whether the print of a key this device has not seen before is the team's. */
+export function confirmTeam(isSame) {
+  return inTurn(async ticket => {
+    const team = asked;
+    if (!team) return false;
+    if (isSame) {
+      await savePin(team);
+      return finish(ticket, team);
+    }
+    await post('hold-retur', { hold_nr: team.holdNr }).catch(() => {});
+    return refuse(ticket, 'falsk');
+  });
 }
 
 async function sealValue(label, id, value) {
@@ -212,8 +161,9 @@ async function sealValue(label, id, value) {
 async function openValue(label, id, envelope) {
   const team = need();
   const box = typeof envelope === 'string' ? decode(envelope) : new Uint8Array(envelope);
-  if (!ID.test(String(id)) || box[1] !== team.holdNr) throw new Error('boks');
-  const plain = await openBytes(team.draftKey, 2, `bmo-studio/v1/${label}|${id}|${box[1]}`, box);
+  const { draftKey } = [team, team.older].find(item => item?.holdNr === box[1]) ?? {};
+  if (!ID.test(String(id)) || !draftKey) throw new Error('boks');
+  const plain = await openBytes(draftKey, 2, `bmo-studio/v1/${label}|${id}|${box[1]}`, box);
   return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(plain));
 }
 
@@ -238,12 +188,12 @@ export async function openNote(uid, envelope) {
 }
 
 export function pinnedKeys() {
-  if (!held?.publics || !held.print) return null;
+  if (!held) return null;
   return {
     nr: held.holdNr,
     ed: encode(held.publics.ed),
     ml: encode(held.publics.ml),
-    aftryk: hex(held.print.subarray(0, 8)).replace(/(.{4})(?=.)/g, '$1 '),
+    aftryk: shownPrint(held.print),
   };
 }
 
@@ -266,45 +216,82 @@ export function signers() {
   };
 }
 
-export async function statsKeys() {
+/** The keys to the statistics, or the ones from before a change that is not through yet. */
+export async function statsKeys({ older = false } = {}) {
   await queue;
   const team = need();
-  const base = await hkdfBase(team.secret);
+  const { secret, holdNr } = older ? team.older : team;
+  const base = await hkdfBase(secret);
   const raw = await seed(base, 'statistik');
   try {
     const privateKey = await x25519Private(raw);
     const publicKey = await x25519Public(privateKey);
     const dayKey = await aesKey(base, 'statistik-dag');
     need(team);
-    return { nr: team.holdNr, privateKey, publicKey, dayKey };
+    return { nr: holdNr, privateKey, publicKey, dayKey };
   } finally {
     wipe(raw);
   }
 }
 
-export async function pendingGrants() {
-  await queue;
-  if (!held) return [];
-  const keys = await get('noegler');
-  if (!keys.min?.hold || keys.min.hold_nr !== keys.hold_nr) return [];
-  return keys.mangler.map(({ passkey, navn, enhed }) => ({ passkey, navn, enhed }));
-}
-
-export async function giveTeamKey(passkeyId) {
+/** The only way the team's secret leaves this device: in a box that one other device can open. */
+export async function wrapFor(passkey, recipient) {
   await queue;
   const team = need();
-  const keys = await get('noegler');
-  const target = keys.mangler.find(item => item.passkey === passkeyId);
-  if (keys.hold_nr !== team.holdNr || !target) throw new Error('mangler');
-  const secret = need(team).secret.slice();
+  const secret = team.secret.slice();
   try {
-    const recipient = { x: decode(target.x), k: decode(target.k) };
-    const hold = await wrap(secret, recipient, holdAad(team.holdNr, passkeyId));
+    const box = await wrap(secret, recipient, holdAad(team.holdNr, passkey));
     need(team);
-    const packages = [{ passkey: passkeyId, hold: encode(hold) }];
-    await post('hold-pak', { hold_nr: team.holdNr, pakker: packages });
+    return { nr: team.holdNr, box: encode(box) };
   } finally {
     wipe(secret);
   }
-  return true;
+}
+
+async function newTeam(old) {
+  const nr = old.holdNr + 1;
+  const { passkey, print } = old.device;
+  const { min: mine } = await get('noegler');
+  const own = { x: decode(mine.x), k: decode(mine.k) };
+  if (!sameBytes(await printOf(own.x, own.k), print)) throw new Error('aftryk');
+  const team = await teamKeys(randomBytes(32), nr, true);
+  const { ed, ml } = team.publics;
+  Object.assign(team, { print: await printOf(ed, ml), device: old.device, older: old });
+  const olderKey = await aesKey(await hkdfBase(team.secret), 'forrige');
+  const message = `bmo-studio/v1/holdskifte|${nr}|${encode(ed)}|${encode(ml)}`;
+  const body = {
+    hold_nr: nr,
+    hold: encode(await wrap(team.secret, own, holdAad(nr, passkey))),
+    ed: encode(ed),
+    ml: encode(ml),
+    aftryk: await sealPin(old.device, team.print),
+    forrige: encode(await sealBytes(olderKey, [VERSION], olderAad(nr - 1, nr), old.secret)),
+    sig: encode(new Uint8Array(await subtle().sign('Ed25519', old.edKey, utf8(message)))),
+  };
+  return { team, body };
+}
+
+/** Afterwards only this device has the team's key, and the old one until its boxes are moved. */
+export function changeTeamKey() {
+  return inTurn(async ticket => {
+    const old = need();
+    const { team, body } = await newTeam(old);
+    try {
+      await post('hold-skift', body);
+    } catch (error) {
+      forget(team);
+      // Without an answer the change may be made after all, and then only the server can tell.
+      if (!(error?.status >= 400 && error.status < 500)) lock('fejl');
+      throw error;
+    }
+    held = null;
+    return finish(ticket, team);
+  });
+}
+
+export const hasOlderKey = () => Boolean(held?.older);
+
+export function dropOlderKey() {
+  forget(held?.older);
+  if (held) held.older = null;
 }

@@ -3,6 +3,7 @@ export const state = {
   passkey: null,
   locked: true,
   lockReason: null,
+  print: null,
   pending: 0,
   checks: null,
 };

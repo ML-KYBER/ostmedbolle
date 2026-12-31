@@ -4,10 +4,10 @@ import { state, subscribe, update } from '../core/state.js';
 import { clock, date, longDate, number, since } from '../core/format.js';
 import { listDrafts } from '../review/drafts.js';
 import { lineParts } from '../security/log-lines.js';
-import { LockedError, lockMessage, lockReason, pendingGrants } from '../keys/e2e-keys.js';
-import { grant } from '../keys/grant.js';
+import { teamStatus } from '../keys/grant.js';
+import { LockedError } from '../keys/lock-reasons.js';
+import { exposedCard, grantsCard, lockedCard } from './home-keys.js';
 import { publishNow } from '../publish/publish.js';
-import { stepUp } from '../keys/step-up.js';
 import { navigate, notify } from '../core/shell.js';
 import { statsCard } from '../stats/stats-card.js';
 
@@ -121,50 +121,6 @@ function draftsCard(drafts, names) {
   );
 }
 
-function grantRow(item) {
-  const button = h(
-    'button.btn.lille.ost',
-    {
-      type: 'button',
-      onclick: async () => {
-        button.disabled = true;
-        try {
-          await grant(item.passkey ?? item.id);
-          row.remove();
-          notify(`${item.navn} har fået adgang`);
-        } catch {
-          button.disabled = false;
-          notify('Det lykkedes ikke. Prøv igen.');
-        }
-      },
-    },
-    'Giv adgang',
-  );
-  const row = h(
-    'li',
-    h(
-      'div.rad',
-      h('span.ikon.jam', icon('hold')),
-      h(
-        'span.tekst',
-        h('span.navn', item.navn),
-        h('span.sub', `${item.enhed ?? 'Ny enhed'} venter`),
-      ),
-      button,
-    ),
-  );
-  return row;
-}
-
-function grantsCard(list) {
-  if (!list?.length) return null;
-  return h(
-    'div.kort',
-    h('div.kort-hoved', h('h2', 'Giv adgang'), h('span.tag.jam', icon('laas', 's'), 'Ny enhed')),
-    h('ul.raekker', list.map(grantRow)),
-  );
-}
-
 function pendingCard(count, published) {
   if (count > 0) {
     const note = h('p.sub.mangler', {
@@ -220,38 +176,6 @@ function pendingCard(count, published) {
   return { card: h('div.kort', h('p.hel', h('span.ok.mini', icon('tjek')), text)), paint() {} };
 }
 
-function lockedCard() {
-  const button = h(
-    'button.btn.fuld.ost',
-    {
-      type: 'button',
-      onclick: async () => {
-        button.disabled = true;
-        try {
-          await stepUp();
-        } finally {
-          button.disabled = false;
-        }
-      },
-    },
-    icon('face'),
-    'Lås op',
-  );
-  const message = h('p.sub');
-  const card = h(
-    'div.kort',
-    h('div.kort-hoved', h('h2', 'Telefonen er låst'), h('span.tag.jam', icon('laas', 's'), 'Låst')),
-    message,
-    button,
-  );
-  const paint = () => {
-    card.hidden = !state.locked;
-    message.textContent = lockMessage();
-    button.hidden = ['uden-prf', 'motor', 'aftryk'].includes(lockReason());
-  };
-  return { card, paint };
-}
-
 function logCard(lines) {
   const items = (lines ?? []).map(line => {
     const stamp = new Date(line.tid * 1000);
@@ -282,10 +206,14 @@ async function placeNames(drafts) {
   return names;
 }
 
-/** What only an unlocked device can read: the devices that wait for the team key, and the drafts. */
+/** What only an unlocked device can read: the state of the team's key, and the drafts. */
 async function sealedCards() {
-  const [grants, drafts] = await Promise.all([quiet(pendingGrants), quiet(listDrafts)]);
-  return [grantsCard(grants), draftsCard(drafts, await placeNames(drafts))];
+  const [team, drafts] = await Promise.all([quiet(teamStatus), quiet(listDrafts)]);
+  return {
+    exposed: exposedCard(team?.exposed),
+    grants: grantsCard(team?.waiting),
+    drafts: draftsCard(drafts, await placeNames(drafts)),
+  };
 }
 
 async function load(root, alive, stops) {
@@ -298,7 +226,7 @@ async function load(root, alive, stops) {
     return;
   }
   let locked = state.locked;
-  let [grants, drafts] = await sealedCards();
+  let sealed = await sealedCards();
   if (!alive()) return;
   update({ pending: data.venter ?? 0 });
   const lock = lockedCard();
@@ -308,9 +236,10 @@ async function load(root, alive, stops) {
   const arrange = () => {
     lock.paint();
     pending.paint(state.locked);
+    const { exposed, grants, drafts } = sealed;
     const order = state.locked
-      ? [lock.card, pending.card, grants, drafts]
-      : [pending.card, stats.card, grants, lock.card, drafts];
+      ? [lock.card, pending.card, drafts]
+      : [exposed, pending.card, stats.card, grants, lock.card, drafts];
     stats.refresh();
     const nodes = order.filter(Boolean);
     if (nodes.every((node, index) => stack.children[index] === node)) return;
@@ -321,9 +250,10 @@ async function load(root, alive, stops) {
   const readAgain = async () => {
     if (state.locked === locked) return;
     locked = state.locked;
-    if (locked) return;
-    [grants, drafts] = await sealedCards();
-    if (alive()) arrange();
+    const read = await sealedCards();
+    if (!alive()) return;
+    sealed = read;
+    arrange();
   };
   arrange();
   stops.push(subscribe(arrange), subscribe(readAgain));

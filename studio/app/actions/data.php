@@ -66,7 +66,7 @@ return [
     }),
     'ostetyper' => member_route('GET', null, static fn(): array => ['navne' => cheese_names()]),
     'sted-gem' => stepup_route(
-        'POST',
+        STEPUP_CONTENT,
         null,
         static fn(array $body, array $session): array => place_save(
             $bodyObject($body, 'sted'),
@@ -74,7 +74,7 @@ return [
         ),
     ),
     'besoeg-gem' => stepup_route(
-        'POST',
+        STEPUP_CONTENT,
         null,
         static fn(array $body, array $session): array => visit_save(
             $bodyId($body, 'sted'),
@@ -82,11 +82,10 @@ return [
             $session['medlem'],
         ),
     ),
-    'skjul' => stepup_route('POST', null, static function (array $body, array $session) use (
-        $bodyType,
-        $bodyId,
-        $bodyRevision,
-    ): array {
+    'skjul' => stepup_route(STEPUP_CONTENT, null, static function (
+        array $body,
+        array $session,
+    ) use ($bodyType, $bodyId, $bodyRevision): array {
         return set_hidden(
             $bodyType($body),
             $bodyId($body, 'id'),
@@ -95,7 +94,7 @@ return [
             $session['medlem'],
         );
     }),
-    'slet' => stepup_route('POST', null, static function (array $body, array $session) use (
+    'slet' => stepup_route(STEPUP_CONTENT, null, static function (array $body, array $session) use (
         $bodyType,
         $bodyId,
         $bodyRevision,
@@ -109,7 +108,7 @@ return [
         return ['aendring' => $change['aendring']];
     }),
     'gendan' => stepup_route(
-        'POST',
+        STEPUP_CONTENT,
         null,
         static fn(array $body, array $session): array => restore(
             $bodyType($body),
@@ -118,9 +117,10 @@ return [
         ),
     ),
     'papirkurv' => member_route('GET', null, static fn(): array => ['ting' => bin_list()]),
-    'fortryd' => stepup_route('POST', null, static function (array $body, array $session) use (
-        $bodyId,
-    ): array {
+    'fortryd' => stepup_route(STEPUP_CONTENT, null, static function (
+        array $body,
+        array $session,
+    ) use ($bodyId): array {
         undo($bodyId($body, 'aendring'), $session['medlem']);
         return [];
     }),

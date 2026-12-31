@@ -44,10 +44,28 @@ function givenAccess(who, detail) {
   ];
 }
 
+const CONFIRMED = {
+  'laas-op': 'låste op med Face ID',
+  ret: 'bekræftede en rettelse med Face ID',
+  adgang: 'bekræftede med Face ID, at en enhed får adgang',
+  skift: 'bekræftede med Face ID, at holdets nøgle skiftes',
+  udgiv: 'bekræftede med Face ID, at kortet udgives',
+  statistik: 'bekræftede med Face ID, at nøglen til statistikken skiftes',
+};
+
+function teamKey(who, detail) {
+  if (detail.hold === undefined) return ['En nøgle blev ændret'];
+  if (detail.foer !== undefined)
+    return [`${who} skiftede holdets nøgle til version ${detail.hold}`];
+  if (!detail.omlagt) return [`${who} lavede holdets nøgle`];
+  const lost = detail.tabt > 0 ? `, men ${number(detail.tabt)} kunne ikke åbnes` : '';
+  return [`Kladder, noter og statistik blev låst om til holdets nye nøgle${lost}`];
+}
+
 const LINES = {
   ind: who => [`${who} loggede ind med Face ID`],
   ud: who => [`${who} loggede ud`],
-  trin: who => [`${who} bekræftede med Face ID`],
+  trin: (who, detail) => [`${who} ${CONFIRMED[detail.handling] ?? 'bekræftede med Face ID'}`],
   opret: (who, detail) => [`${who} oprettede adgang${detail.enhed ? ` (${detail.enhed})` : ''}`],
   invit: (who, detail) => ['Invitation lavet til ', bold(detail)],
   fjern: (who, detail) =>
@@ -82,7 +100,7 @@ const LINES = {
     if (detail.statistik) return statsKey(who, detail);
     if (detail.aftryk) return [`${who} fik en ny enhedsnøgle, fingeraftryk `, print(detail.aftryk)];
     if (detail.navn || detail.enhed) return givenAccess(who, detail);
-    return detail.hold === undefined ? ['En nøgle blev ændret'] : [`${who} lavede holdets nøgle`];
+    return teamKey(who, detail);
   },
   backup: (who, detail) => [
     detail.noegle

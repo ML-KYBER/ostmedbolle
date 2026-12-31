@@ -10,6 +10,17 @@ $placeName = static function (string $leaf): string {
         : '(kan ikke læses)';
 };
 
+/** The key before counts for the one list it has signed, so the map works until the next publish. */
+$mapKeys = static function (array $team): string {
+    $file = publish_file_shaped();
+    $older = $file === null ? null : team_keys($file['noegle']);
+    $keys =
+        $older === null || $older['nr'] === $team['nr']
+            ? ''
+            : $older['nr'] . ": ['" . b64u($older['ed']) . "', '" . $file['rod'] . "'], ";
+    return 'export const TEAM_KEYS = { ' . $keys . $team['nr'] . ": '" . b64u($team['ed']) . "' };";
+};
+
 return [
     'udgivet tjek' => [
         'help' => 'Tjekker den udgivne fil: begge signaturer, roden og hvert sted',
@@ -57,7 +68,7 @@ return [
     'udgivet noegle' => [
         'help' =>
             'Viser holdets offentlige nøgler, som kortet på ostmedbolle.dk tjekker udgivelsen med',
-        'run' => static function (): int {
+        'run' => static function () use ($mapKeys): int {
             $team = team_keys();
             if ($team === null) {
                 echo "Holdet har ingen nøgle endnu.\n";
@@ -73,9 +84,10 @@ return [
             echo 'Fingeraftryk: ' .
                 implode(
                     ' ',
-                    str_split(substr(hash('sha256', $team['ed'] . $team['ml']), 0, 16), 4),
+                    str_split(substr(hash('sha256', $team['ed'] . $team['ml']), 0, 32), 4),
                 ) .
                 "\n";
+            echo "Linjen i site/assets/js/places/publication.js:\n" . $mapKeys($team) . "\n";
             return 0;
         },
     ],

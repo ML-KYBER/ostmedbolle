@@ -61,8 +61,8 @@ function handle_request(): never
         request_body(read_json_body());
     }
     $session = $route['needs'] === null ? null : session_require();
-    if ($route['needs'] === 'stepup') {
-        stepup_require();
+    if (is_array($route['needs'])) {
+        stepup_require($route['needs']);
     }
     $key = $session === null ? client_key() : 'session|' . $session['id'];
     if ($route['limit'] !== null) {

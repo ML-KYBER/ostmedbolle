@@ -9,7 +9,7 @@ return [
         require_team_key($session);
         return publish_start();
     }),
-    'udgiv-slut' => stepup_route('POST', ['udgiv', 30, 600], static function (
+    'udgiv-slut' => stepup_route(['udgiv'], ['udgiv', 30, 600], static function (
         array $body,
         array $session,
     ): array {

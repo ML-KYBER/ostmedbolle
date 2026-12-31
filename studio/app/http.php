@@ -51,6 +51,9 @@ function fail(int $status, string $code, array $extra = []): never
     if ($status === 429 && is_int($extra['vent'] ?? null)) {
         $body['vent'] = $extra['vent'];
     }
+    if ($status === 403 && is_string($extra['handling'] ?? null)) {
+        $body['handling'] = $extra['handling'];
+    }
     reply($status, $body);
 }
 

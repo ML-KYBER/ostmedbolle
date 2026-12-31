@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/stats.php';
+require_once __DIR__ . '/team-keys.php';
 
 const STATS_HOURS_PER_LOAD = 2400;
 
@@ -67,9 +68,10 @@ function stats_read_days(mixed $list, int $nr, int $now): array
             invalid_field('rev');
         }
         $box = body_bytes($item['boks'] ?? null, 'boks', 31, 16384);
-        if ($box[0] !== "\x01" || ord($box[1]) !== $nr) {
+        if ($box[0] !== "\x01") {
             invalid_field('boks');
         }
+        require_box_key($box, $nr);
         $days[$day] = ['rev' => $rev, 'box' => $box];
     }
     return $days;
@@ -149,12 +151,12 @@ function stats_hours_fault(PDO $conn, array $days, array $hours): ?string
 /**
  * With a new key in place of an old one, the hours the new key cannot open are deleted.
  *
- * @param list<int> $keep the hours the browser could open
+ * @param list<int>|null $keep the hours the browser could open, or null to keep them all
  * @return int how many hours are gone
  */
-function stats_key_set(PDO $conn, string $pk, bool $isFirst, array $keep, int $now): int
+function stats_key_set(PDO $conn, string $pk, ?array $keep, int $now): int
 {
-    return stats_tx($conn, static function () use ($conn, $pk, $isFirst, $keep, $now): int {
+    return stats_tx($conn, static function () use ($conn, $pk, $keep, $now): int {
         $set = $conn->prepare(
             'INSERT INTO noegle (id, pk, sat)
              VALUES (1, ?, ?)
@@ -163,7 +165,7 @@ function stats_key_set(PDO $conn, string $pk, bool $isFirst, array $keep, int $n
         $set->bindValue(1, $pk, PDO::PARAM_LOB);
         $set->bindValue(2, $now, PDO::PARAM_INT);
         $set->execute();
-        if ($isFirst) {
+        if ($keep === null) {
             return 0;
         }
         $sql = $keep === [] ? '' : ' WHERE id NOT IN (' . placeholders($keep) . ')';

@@ -1,6 +1,7 @@
 import { ApiError, get, post } from '../core/api-client.js';
 import { decode, encode } from '../core/base64url.js';
-import { LockedError, lockReason, pendingGrants, pinnedKeys, signers } from '../keys/e2e-keys.js';
+import { pinnedKeys, settled, signers } from '../keys/e2e-keys.js';
+import { LockedError, lockReason } from '../keys/lock-reasons.js';
 import { leafHash, treeRoot } from '../keys/merkle.js';
 import { dsaVerify } from '../keys/post-quantum.js';
 import { fromHex, hex, utf8 } from '../keys/bytes.js';
@@ -170,6 +171,7 @@ async function lastSnapshot(pinned, nextNr) {
   const fallback = problem => ({ problem, blade: verified?.blade ?? [], first: false });
   if (fil === null) return nextNr === 1 ? { blade: [], first: true } : fallback('mangler');
   const check = await verifySnapshot(fil, pinned);
+  if (check.fejl === 'noegle' && check.noegle < pinned.nr) return fallback('skiftet');
   if (!check.ok) return fallback('fejl');
   if (check.nr + 1 < nextNr || (verified && check.nr < verified.nr)) return fallback('aeldre');
   verified = { nr: check.nr, blade: check.blade };
@@ -195,18 +197,19 @@ function nextUnlock() {
 
 async function faceId() {
   const unlock = nextUnlock();
-  if (!(await stepUp())) {
+  if (!(await stepUp('udgiv'))) {
     unlock.cancel();
     throw stopped();
   }
   return unlock.done;
 }
 
-async function ready() {
-  if (state.locked) await pendingGrants().catch(() => []);
-  if (state.locked) throw new LockedError(lockReason());
+/** Every publish has a Face ID of its own, right before the signing. */
+async function confirmed() {
   const me = await get('mig');
-  if (me.inde && me.trin > STEP_UP_MARGIN) await faceId();
+  if (!me.inde || (me.handling === 'udgiv' && me.trin <= STEP_UP_MARGIN)) return true;
+  await faceId();
+  return false;
 }
 
 async function signBoth(message) {
@@ -225,7 +228,13 @@ async function startCandidate() {
     return await post('udgiv-start');
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
-    if (error.code === 'laast') throw new LockedError('venter');
+    if (error.code === 'laast') throw new LockedError('skiftet');
+    if (error.code === 'kort') {
+      throw new PublishStopped(
+        'kort',
+        'Kortet kender ikke holdets nye nøgle endnu. Siden skal lægges op med den først.',
+      );
+    }
     if (error.code === 'tom') {
       throw new PublishStopped('tom', 'Kortet skal have mindst ét sted. Intet er udgivet.');
     }
@@ -266,6 +275,8 @@ async function attemptPublish(approved) {
     if (unchanged) return unchanged;
     Object.assign(approved, { rod, nr: start.nr });
   }
+  // A Face ID writes a line in the logbook, and the signature covers the logbook up to its end.
+  if (!(await confirmed())) return attemptPublish(approved);
   const message = messageOf(start.nr, isoTime(start.tid), start.noegle, rod, start.log);
   const { key: signedWith, ed, ml } = await signBoth(message);
   if (signedWith !== start.noegle) {
@@ -295,7 +306,8 @@ function say(error) {
 
 async function publishRun() {
   try {
-    await ready();
+    if (state.locked) await settled();
+    if (state.locked) throw new LockedError(lockReason());
     const approved = {};
     for (let attempt = 0; ; attempt += 1) {
       try {

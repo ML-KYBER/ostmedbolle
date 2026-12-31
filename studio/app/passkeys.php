@@ -185,7 +185,7 @@ function passkey_check(array $answer, string $kind, ?array $session): array
     $rawId = $answer['rawId'] ?? null;
     $kid = is_string($rawId) && preg_match('/^[A-Za-z0-9_-]{22,1364}$/D', $rawId) ? $rawId : null;
     if ($kid !== null) {
-        limit('passkey', lookup('kid', $kid) . '|' . client_key(), 5, 600);
+        limit('passkey', lookup('kid', $kid) . '|' . client_key(), 20, 600);
     }
     $member = $session['medlem'] ?? null;
     $challenge =

@@ -1,7 +1,9 @@
 import { h, icon } from '../core/dom.js';
 import { ApiError, post, shortFailure } from '../core/api-client.js';
 import { notify, setActionBar } from '../core/shell.js';
-import { LockedError, sealNote } from '../keys/e2e-keys.js';
+import { sealNote, settled } from '../keys/e2e-keys.js';
+import { LockedError } from '../keys/lock-reasons.js';
+import { stepUp } from '../keys/step-up.js';
 import { publishNow } from '../publish/publish.js';
 import { placeBody, visitBody } from './review-rules.js';
 import { forgetDraft, saveDraft } from './drafts.js';
@@ -32,11 +34,11 @@ function confetti() {
   setTimeout(() => layer.remove(), 2300);
 }
 
+const NOT_CONFIRMED = 'Face ID blev ikke bekræftet. Det, du har skrevet, er gemt. Prøv igen.';
+
 function failureText(error) {
-  if (error?.code === 'laast') return error.message;
-  if (error instanceof ApiError && error.code === 'trin') {
-    return 'Face ID blev ikke bekræftet. Det, du har skrevet, er gemt. Prøv igen.';
-  }
+  if (error instanceof LockedError) return error.message;
+  if (error instanceof ApiError && error.code === 'trin') return NOT_CONFIRMED;
   return shortFailure(error, 'Det lykkedes ikke. Tjek felterne og prøv igen.');
 }
 
@@ -79,6 +81,8 @@ async function publish(ctx, button, message) {
   message.hidden = true;
   const { draft } = ctx;
   try {
+    if (!(await stepUp('udgiv'))) throw new ApiError(403, 'trin');
+    await settled();
     if (!draft.sted.id) {
       const { sted } = await post('sted-gem', { sted: placeBody(draft.sted.ny) });
       draft.sted = { id: sted.id, navn: sted.navn, by: sted.by };

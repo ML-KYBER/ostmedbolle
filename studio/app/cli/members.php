@@ -49,6 +49,12 @@ $showMember = static function (array $member) use ($stamp): void {
     }
 };
 
+$askForNewTeamKey = static function (bool $hadTeamKey): void {
+    if ($hadTeamKey) {
+        echo "Holdets nøgle skal skiftes nu. Det gør et medlem i Studio under Sikkerhed.\n";
+    }
+};
+
 return [
     'inviter' => [
         'help' => 'Inviterer et nyt medlem: inviter "Navn"',
@@ -128,7 +134,7 @@ return [
     'fjern' => [
         'help' =>
             'Fjerner et medlem, dets passkeys, sessioner og ventende invitationer: fjern "Navn"',
-        'run' => static function (array $args) use ($cleanName, $usage): int {
+        'run' => static function (array $args) use ($askForNewTeamKey, $cleanName, $usage): int {
             $name = $cleanName($args);
             if ($name === null) {
                 return $usage('fjern "Navn"');
@@ -157,7 +163,11 @@ return [
             }
             $display = $member['navn'];
             $invitations = [...invitations_of($member['id']), ...$invitations];
-            [$passkeys, $dropped] = member_remove($member['id'], $display, $invitations);
+            [
+                'passkeys' => $passkeys,
+                'invitations' => $dropped,
+                'hadTeamKey' => $hadTeamKey,
+            ] = member_remove($member['id'], $display, $invitations);
             echo $display .
                 ' er fjernet med ' .
                 $passkeys .
@@ -169,12 +179,13 @@ return [
                     ? 'Den ventende invitation til ' . $display . " er også slettet.\n"
                     : $dropped . ' ventende invitationer til ' . $display . " er også slettet.\n";
             }
+            $askForNewTeamKey($hadTeamKey);
             return 0;
         },
     ],
     'fjern-passkey' => [
         'help' => 'Fjerner én passkey og dens sessioner: fjern-passkey <id>',
-        'run' => static function (array $args) use ($usage): int {
+        'run' => static function (array $args) use ($askForNewTeamKey, $usage): int {
             $id = $args[0] ?? '';
             if (count($args) !== 1 || !preg_match('/^[0-9a-f]{16}$/D', $id)) {
                 return $usage('fjern-passkey <id> (16 tegn, se medlemmer)');
@@ -184,7 +195,12 @@ return [
                 echo 'Ingen passkey med id ' . $id . ".\n";
                 return 1;
             }
-            ['name' => $name, 'device' => $device, 'left' => $left] = $removed;
+            [
+                'name' => $name,
+                'device' => $device,
+                'left' => $left,
+                'hadTeamKey' => $hadTeamKey,
+            ] = $removed;
             echo 'Passkey ' .
                 $id .
                 ' (' .
@@ -198,6 +214,7 @@ return [
                     $name .
                     "\" for at give adgang igen.\n";
             }
+            $askForNewTeamKey($hadTeamKey);
             return 0;
         },
     ],

@@ -26,24 +26,30 @@ $me = static function (): array {
         return ['inde' => false];
     }
     $name = db_value('SELECT navn FROM medlem WHERE id = ?', [$session['medlem']]);
-    $prf = db_int('SELECT prf FROM passkey WHERE id = ?', [$session['passkey']]);
     return [
         'inde' => true,
         'medlem' => [
             'id' => $session['medlem'],
             'navn' => open_sealed('medlem', 'navn', $session['medlem'], $name),
         ],
-        'passkey' => ['id' => $session['passkey'], 'prf' => $prf === 1],
+        'passkey' => ['id' => $session['passkey']],
         'trin' => max(0, now() - $session['trin']),
+        'handling' => $session['handling'],
         'udloeber' => $session['udloeber'],
     ];
 };
 
-$logPasskey = static function (string $kind, array $passkey): void {
-    log_append($kind, $passkey['member'], [
-        'passkey' => $passkey['id'],
-        'enhed' => $passkey['device'],
-    ]);
+$logPasskey = static function (string $kind, array $passkey, array $more = []): void {
+    log_append(
+        $kind,
+        $passkey['member'],
+        ['passkey' => $passkey['id'], 'enhed' => $passkey['device']] + $more,
+    );
+};
+
+$confirms = static function (array $body): string {
+    $kind = $body['handling'] ?? null;
+    return in_array($kind, STEPUP_KINDS, true) ? $kind : invalid_field('handling');
 };
 
 return [
@@ -122,24 +128,25 @@ return [
     }),
     'trin-start' => member_route(
         'POST',
-        ['trin-start', 10, 600],
+        ['trin-start', 30, 600],
         static fn(array $body, array $session): array => [
             'valg' => passkey_request(
-                challenge_new('trin', $session['id'], null),
+                challenge_new('trin:' . $confirms($body), $session['id'], null),
                 passkey_descriptors($session['medlem']),
             ),
         ],
     ),
-    'trin-slut' => member_route('POST', ['trin-slut', 10, 600], static function (
+    'trin-slut' => member_route('POST', ['trin-slut', 30, 600], static function (
         array $body,
         array $session,
-    ) use ($answer, $logPasskey): array {
-        $passkey = passkey_check($answer($body), 'trin', $session);
-        passkey_use($passkey, static function () use ($passkey, $logPasskey): void {
-            stepup_mark();
-            $logPasskey('trin', $passkey);
+    ) use ($answer, $confirms, $logPasskey): array {
+        $kind = $confirms($body);
+        $passkey = passkey_check($answer($body), 'trin:' . $kind, $session);
+        passkey_use($passkey, static function () use ($kind, $passkey, $logPasskey): void {
+            stepup_mark($kind);
+            $logPasskey('trin', $passkey, ['handling' => $kind]);
         });
-        return ['trin' => 0];
+        return ['trin' => 0, 'handling' => $kind];
     }),
     'ud' => member_route('POST', null, static function (array $body, array $session): array {
         tx(static function () use ($session): void {

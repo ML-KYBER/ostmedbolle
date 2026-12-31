@@ -57,15 +57,15 @@ function security_e2e(array $session): array
     if ($current === null) {
         return security_row('e2e', false, 'Der er ingen holdnøgle endnu');
     }
-    if (!has_prf($session)) {
-        return security_row(
-            'e2e',
-            null,
-            'Denne enhed kan ikke bruge holdnøglen og kan ikke tjekkes her',
-        );
-    }
     if (team_key_of($session['passkey']) !== (int) $current) {
         return security_row('e2e', null, 'Denne enhed har ikke holdnøglen endnu');
+    }
+    if (team_key_is_exposed()) {
+        return security_row(
+            'e2e',
+            false,
+            'En enhed, der havde holdnøglen, er fjernet. Skift nøglen',
+        );
     }
     return security_row('e2e', true, 'Holdnøgle version ' . (int) $current);
 }

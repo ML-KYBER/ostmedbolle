@@ -4,7 +4,9 @@ import { shortFailure } from '../core/api-client.js';
 import { clock } from '../core/format.js';
 import { logCard } from './log-view.js';
 import { ROWS, loadChecks } from './security-checks.js';
+import { openRotationSheet } from './rotation-sheet.js';
 import { proofCard } from './security-proof.js';
+import { printBlock } from '../keys/print.js';
 import { stepUp } from '../keys/step-up.js';
 import { subscribe } from '../core/state.js';
 
@@ -12,13 +14,6 @@ function mark(ok) {
   if (ok === true) return h('span.ok', { role: 'img', 'aria-label': 'Grøn' }, icon('tjek', 's'));
   if (ok === false) return h('span.ok.roed', { role: 'img', 'aria-label': 'Rød' }, '!');
   return h('span.ok.graa', { role: 'img', 'aria-label': 'Grå' }, '?');
-}
-
-const PRINT = /^(.*?)((?:[0-9a-f]{4} ){3}[0-9a-f]{4})$/;
-
-function statNodes(text) {
-  const found = PRINT.exec(text);
-  return found ? [found[1], h('span.aftryk', found[2])] : text;
 }
 
 const TONES = new Map([
@@ -65,20 +60,14 @@ export function mount(root, params) {
     banner.replaceChildren(mark(passed), h('div', h('b', title), h('span', sub)));
   }
 
+  const rowButton = (label, onclick) =>
+    h('button.btn.lille.papir', { type: 'button', onclick }, icon('face'), label);
+
+  async function changeKey() {
+    if (await openRotationSheet()) refresh();
+  }
+
   function rowItem(row, checked) {
-    const unlock = row.unlock
-      ? h(
-          'button.btn.lille.papir',
-          {
-            type: 'button',
-            onclick: async () => {
-              await stepUp();
-            },
-          },
-          icon('face'),
-          'Lås op',
-        )
-      : null;
     return h(
       'li.tjek',
       checked ? mark(row.ok) : h('span.ok.graa', { 'aria-hidden': 'true' }, '…'),
@@ -86,8 +75,10 @@ export function mount(root, params) {
         'div',
         h('b', row.label),
         h('p.algo', row.algo),
-        h('p.stat', checked ? statNodes(row.stat) : 'Tjekker nu'),
-        unlock,
+        h('p.stat', checked ? row.stat : 'Tjekker nu'),
+        row.print ? [h('p.stat', 'Holdets fingeraftryk'), printBlock(row.print)] : null,
+        row.unlock ? rowButton('Lås op', () => stepUp('laas-op')) : null,
+        row.rotate ? rowButton('Skift nøglen', changeKey) : null,
       ),
     );
   }

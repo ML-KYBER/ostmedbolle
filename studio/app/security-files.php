@@ -101,6 +101,13 @@ function security_published(): array
     if ($why !== null) {
         return security_row('udgivelser', false, $why);
     }
+    if ($status['isOldKey']) {
+        return security_row(
+            'udgivelser',
+            null,
+            'Kortet er underskrevet, før holdet skiftede nøgle. Udgiv det igen',
+        );
+    }
     $places = security_count(count($file['blade']), 'sted', 'steder');
     return security_row(
         'udgivelser',

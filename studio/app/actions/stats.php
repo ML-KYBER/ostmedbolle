@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/stats-archive.php';
 require_once dirname(__DIR__) . '/stats-days.php';
 require_once dirname(__DIR__) . '/team-keys.php';
+require_once dirname(__DIR__) . '/team-rotation.php';
 
 $signature = static fn(array $body): string => body_bytes(
     $body['sig'] ?? null,
@@ -112,10 +113,12 @@ return [
         if ($current !== null && hash_equals($current, $pk)) {
             return ['sat' => false];
         }
-        if ($current !== null) {
-            stepup_require();
+        // A new team key brings this one with it: one Face ID for both, and every hour is moved.
+        $isReset = $current !== null && team_key_before($nr) === null;
+        if ($isReset) {
+            stepup_require(['statistik']);
         }
-        $dropped = stats_key_set($conn, $pk, $current === null, $keep, now());
+        $dropped = stats_key_set($conn, $pk, $isReset ? $keep : null, now());
         $detail = [
             'statistik' => $current === null ? 'sat' : 'skiftet',
             'aftryk' => substr(hash('sha256', $pk), 0, 16),

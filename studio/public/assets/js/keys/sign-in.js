@@ -1,11 +1,13 @@
 import { ApiError, get, onStepUp, post } from '../core/api-client.js';
 import { lock, unlock } from './e2e-keys.js';
 import { guarded } from './guarded.js';
+import { startIdleLock } from './idle-lock.js';
 import { authenticate, register, supported } from './passkey.js';
 import { failure, message, refusal } from './sign-in-messages.js';
 import { stepUp } from './step-up.js';
+import { watchRotation } from './team-rotation.js';
 import { startShell } from '../core/shell.js';
-import { update } from '../core/state.js';
+import { state, update } from '../core/state.js';
 
 const INVITE = /^#invit=([A-Za-z0-9_-]*)$/;
 
@@ -42,8 +44,9 @@ function showLogin(key) {
   show(key);
 }
 
+/** Without a Face ID just now, `prf` is left out. Null is an authenticator that gave no secret. */
 function enterApp(me, prf) {
-  if (prf) guarded(unlock, prf);
+  if (prf !== undefined) guarded(unlock, prf);
   guarded(update, { member: me.medlem, passkey: me.passkey });
   const showcase = find('fremvis');
   if (showcase?.open) showcase.close();
@@ -82,12 +85,12 @@ async function openInvite(code) {
 
 async function prfFromStepUp() {
   try {
-    const { valg } = await post('trin-start');
+    const { valg } = await post('trin-start', { handling: 'laas-op' });
     const result = await authenticate(valg);
-    await post('trin-slut', { svar: result.response });
+    await post('trin-slut', { svar: result.response, handling: 'laas-op' });
     return result.prf;
   } catch {
-    return null;
+    return undefined;
   }
 }
 
@@ -176,6 +179,11 @@ function onSignedOut() {
   find('ind-knap').focus();
 }
 
+/** The server no longer counts this device among those with the team's key. */
+function onKeyRefused() {
+  if (!state.locked) guarded(lock, 'skiftet');
+}
+
 function onLogoutClick(event) {
   const link = event.target instanceof Element ? event.target.closest('a[href="#login"]') : null;
   if (!link) return;
@@ -208,7 +216,7 @@ async function boot() {
   try {
     const me = await get('mig');
     if (me.inde) {
-      enterApp(me, null);
+      enterApp(me);
       return;
     }
     showLogin(supported() ? 'klar' : 'ustoettet');
@@ -220,11 +228,14 @@ async function boot() {
 export function startSignIn() {
   if (started) return started;
   onStepUp(stepUp);
+  startIdleLock();
+  watchRotation();
   find('ind-knap').addEventListener('click', signIn);
   find('invit-knap').addEventListener('click', acceptInvite);
   document.addEventListener('click', onLogoutClick, true);
   window.addEventListener('hashchange', onHashChange);
   window.addEventListener('studio-signed-out', onSignedOut);
+  window.addEventListener('studio-key-refused', onKeyRefused);
   document.addEventListener('visibilitychange', onVisible);
   started = boot();
   return started;

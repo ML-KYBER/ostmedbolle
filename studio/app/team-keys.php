@@ -1,10 +1,13 @@
 <?php
 declare(strict_types=1);
 
-/** @return Team|null */
-function team_keys(): ?array
+/** @return Team|null the key in use, or an older one by its number */
+function team_keys(?int $nr = null): ?array
 {
-    $row = db_row('SELECT nr, ed, ml FROM hold ORDER BY nr DESC LIMIT 1');
+    $row =
+        $nr === null
+            ? db_row('SELECT nr, ed, ml FROM hold ORDER BY nr DESC LIMIT 1')
+            : db_row('SELECT nr, ed, ml FROM hold WHERE nr = ?', [$nr]);
     if ($row === null) {
         return null;
     }
@@ -16,27 +19,14 @@ function team_keys(): ?array
     ];
 }
 
-/** @param Session $session */
-function has_prf(array $session): bool
-{
-    return db_int('SELECT prf FROM passkey WHERE id = ?', [$session['passkey']]) === 1;
-}
-
-/** @param Session $session */
-function require_prf(array $session): void
-{
-    if (!has_prf($session)) {
-        fail(403, 'laast');
-    }
-}
-
 /**
+ * Another member gave this device the key. What the browser says about itself counts for nothing.
+ *
  * @param Session $session
  * @return int the number of the team's key, when this passkey holds it
  */
 function require_team_key(array $session): int
 {
-    require_prf($session);
     $current = db_value('SELECT MAX(nr) FROM hold');
     if ($current === null || team_key_of($session['passkey']) !== (int) $current) {
         fail(403, 'laast');
@@ -56,6 +46,20 @@ function require_team_signature(int $nr, string $message, string $signature): vo
     $key = $sealed === false ? null : open_sealed('hold', 'ed', (string) $nr, $sealed);
     if (!is_string($key) || !ed25519_valid($signature, $message, b64u_decode($key))) {
         invalid_field('sig');
+    }
+}
+
+/** The byte after the version is the number of the team key that sealed the box. */
+function box_key(string $box): int
+{
+    return ord($box[1] ?? "\0");
+}
+
+/** A device that still has an older key is locked, and gets the new one when it is unlocked. */
+function require_box_key(string $box, int $nr): void
+{
+    if (box_key($box) !== $nr) {
+        fail(403, 'laast');
     }
 }
 

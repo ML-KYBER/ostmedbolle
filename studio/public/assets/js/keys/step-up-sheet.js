@@ -2,8 +2,16 @@ import { byId, h } from '../core/dom.js';
 import { openSheet } from '../core/sheet.js';
 
 const WAITING = 'Venter på Face ID.';
+const PURPOSE = {
+  'laas-op': 'Du låser kladder, private noter og statistik op.',
+  ret: 'Du retter i det, holdet har skrevet.',
+  adgang: 'Du giver en ny enhed holdets nøgle.',
+  skift: 'Du skifter holdets nøgle.',
+  udgiv: 'Du signerer kortet og udgiver det.',
+  statistik: 'Du skifter nøglen til statistikken.',
+};
 
-export function openStepUpSheet(attempt) {
+export function openStepUpSheet(kind, attempt) {
   let controller = null;
   const note = h('p.besked', { role: 'status' });
   const cancel = h('button.btn.papir', { type: 'button', onclick: () => close(false) }, 'Annuller');
@@ -29,7 +37,7 @@ export function openStepUpSheet(attempt) {
     titleId: 'trin-titel',
     title: 'Bekræft med Face ID',
     content: [
-      h('p.sub', 'Det her kræver, at du lige viser, at det er dig.'),
+      h('p.sub', `${PURPOSE[kind]} Det kræver, at du lige viser, at det er dig.`),
       note,
       h('div.knapper', cancel, go),
     ],

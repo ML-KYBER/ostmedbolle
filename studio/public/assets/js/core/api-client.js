@@ -6,13 +6,15 @@ export class ApiError extends Error {
     this.code = code;
     this.wait = Number.isInteger(extra.vent) ? extra.vent : null;
     this.field = extra.felt ?? null;
+    this.asksFor = typeof extra.handling === 'string' ? extra.handling : null;
   }
 }
+
+const EVENTS = { '401 ind': 'studio-signed-out', '403 laast': 'studio-key-refused' };
 
 export const OFFLINE = 'Der er ingen forbindelse.';
 
 let stepUpHandler = null;
-let stepUpRunning = null;
 
 export function onStepUp(fn) {
   stepUpHandler = typeof fn === 'function' ? fn : null;
@@ -51,9 +53,8 @@ async function send(action, init, query = {}) {
     typeof body?.fejl === 'string' ? body.fejl : 'server',
     body ?? {},
   );
-  if (error.status === 401 && error.code === 'ind') {
-    window.dispatchEvent(new CustomEvent('studio-signed-out'));
-  }
+  const event = EVENTS[`${error.status} ${error.code}`];
+  if (event) window.dispatchEvent(new CustomEvent(event));
   throw error;
 }
 
@@ -63,32 +64,12 @@ export function shortFailure(error, otherwise) {
   return otherwise;
 }
 
-function stepUp() {
-  stepUpRunning ??= Promise.resolve()
-    .then(() => stepUpHandler())
-    .then(
-      passed => passed === true,
-      () => false,
-    )
-    .finally(() => {
-      stepUpRunning = null;
-    });
-  return stepUpRunning;
-}
-
 async function request(action, init, query) {
   try {
     return await send(action, init, query);
   } catch (error) {
-    if (
-      !(error instanceof ApiError) ||
-      error.status !== 403 ||
-      error.code !== 'trin' ||
-      !stepUpHandler
-    ) {
-      throw error;
-    }
-    if (!(await stepUp())) throw error;
+    const asks = error instanceof ApiError && error.status === 403 && error.code === 'trin';
+    if (!asks || (await stepUpHandler?.(error.asksFor)) !== true) throw error;
     return send(action, init, query);
   }
 }

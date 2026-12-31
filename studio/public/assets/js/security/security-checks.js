@@ -1,15 +1,8 @@
 import { get } from '../core/api-client.js';
 import { encode } from '../core/base64url.js';
 import { hex } from '../keys/bytes.js';
-import {
-  LockedError,
-  lockReason,
-  openDraft,
-  pinnedKeys,
-  sealDraft,
-  signers,
-  statsKeys,
-} from '../keys/e2e-keys.js';
+import { openDraft, pinnedKeys, sealDraft, signers, statsKeys } from '../keys/e2e-keys.js';
+import { LockedError, canUnlock } from '../keys/lock-reasons.js';
 import { verifySnapshot } from '../publish/publish.js';
 import { state, update } from '../core/state.js';
 import { registerKey } from '../stats/stats-data.js';
@@ -25,7 +18,6 @@ export const ROWS = [
   ['statistik', 'Statistik', 'X25519, HKDF-SHA-256 og AES-256-GCM'],
 ].map(([id, label, algo]) => ({ id, label, algo }));
 
-const UNLOCKABLE = new Set(['laast', 'fejl']);
 const NO_SNAPSHOT = {
   format: 'Browseren kan ikke læse den underskrevne fil',
   noegle: 'Filen er underskrevet med en anden holdnøgle end den, browseren kender',
@@ -34,16 +26,16 @@ const NO_SNAPSHOT = {
   rod: 'Browseren regner en anden rod ud end den underskrevne',
 };
 
+const lockedRow = row => ({
+  ...row,
+  ok: null,
+  stat: 'Denne enhed er låst, så den kan ikke tjekkes endnu',
+  unlock: canUnlock(),
+});
+
 async function deviceHalf(row, nr) {
-  if (row.ok !== true) return row;
-  if (state.locked) {
-    return {
-      ...row,
-      ok: null,
-      stat: 'Denne enhed er låst, så den kan ikke tjekkes endnu',
-      unlock: UNLOCKABLE.has(lockReason()),
-    };
-  }
+  if (row.ok === null) return row;
+  if (state.locked) return row.ok ? lockedRow(row) : row;
   try {
     const id = hex(crypto.getRandomValues(new Uint8Array(16)));
     const proof = { probe: hex(crypto.getRandomValues(new Uint8Array(8))) };
@@ -51,34 +43,20 @@ async function deviceHalf(row, nr) {
     if (back?.probe !== proof.probe || (nr !== null && signers().key !== nr))
       throw new Error('nøgle');
   } catch (error) {
-    if (error instanceof LockedError) {
-      return {
-        ...row,
-        ok: null,
-        stat: 'Denne enhed er låst, så den kan ikke tjekkes endnu',
-        unlock: UNLOCKABLE.has(lockReason()),
-      };
-    }
+    if (error instanceof LockedError) return lockedRow(row);
     return { ...row, ok: false, stat: 'Holdnøglen virker ikke på denne enhed' };
   }
-  const pinned = pinnedKeys();
-  const print = pinned ? `. Holdets fingeraftryk: ${pinned.aftryk}` : '';
   return {
     ...row,
-    stat: `${row.stat}, åbnet på denne enhed${print}`,
-    aftryk: pinned?.aftryk ?? null,
+    stat: row.ok ? `${row.stat}, åbnet på denne enhed` : row.stat,
+    print: pinnedKeys()?.aftryk ?? null,
+    rotate: true,
   };
 }
 
 async function statsHalf(row) {
   if (row.ok !== true && !row.mangler) return row;
-  const locked = {
-    ...row,
-    ok: null,
-    stat: 'Denne enhed er låst, så den kan ikke tjekkes endnu',
-    unlock: UNLOCKABLE.has(lockReason()),
-  };
-  if (state.locked) return row.mangler ? row : locked;
+  if (state.locked) return row.mangler ? row : lockedRow(row);
   try {
     const keys = await statsKeys();
     const mine = encode(keys.publicKey);
@@ -99,7 +77,7 @@ async function statsHalf(row) {
     }
     return { ...row, stat: `${row.stat}, og nøglen passer med den, denne enhed regner ud` };
   } catch (error) {
-    if (error instanceof LockedError) return row.mangler ? row : locked;
+    if (error instanceof LockedError) return row.mangler ? row : lockedRow(row);
     return { ...row, ok: null, stat: 'Kunne ikke tjekkes på denne enhed' };
   }
 }

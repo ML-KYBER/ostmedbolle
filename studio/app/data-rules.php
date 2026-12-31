@@ -156,18 +156,22 @@ function clean_date(mixed $value): string
     return $value;
 }
 
-function clean_note(mixed $value): ?string
+/** A device that still has the team's old key may not leave a note behind under it. */
+function clean_note(mixed $value, ?string $stored): ?string
 {
-    if ($value === null) {
-        return null;
+    if ($value === null || $value === $stored) {
+        return $value;
     }
     try {
-        $size = is_string($value) ? strlen(b64u_decode($value)) : 0;
+        $box = is_string($value) ? b64u_decode($value) : '';
     } catch (InvalidArgumentException) {
-        $size = 0;
+        $box = '';
     }
-    if ($size < 1 || $size > 4096) {
+    if ($box === '' || strlen($box) > 4096) {
         invalid_field('note');
+    }
+    if ($box[0] === "\x01" && box_key($box) < (team_keys()['nr'] ?? 0)) {
+        fail(403, 'laast');
     }
     return $value;
 }
@@ -248,7 +252,10 @@ function visit_clean(array $input, ?array $current): array
             'pris' => static fn(mixed $value): ?float => clean_price($value, 'pris'),
             'prisKit' => static fn(mixed $value): ?float => clean_price($value, 'prisKit'),
             'link' => static fn(mixed $value): ?string => clean_link($value),
-            'note' => static fn(mixed $value): ?string => clean_note($value),
+            'note' => static fn(mixed $value): ?string => clean_note(
+                $value,
+                $current['note'] ?? null,
+            ),
         ],
         $input,
         $current,

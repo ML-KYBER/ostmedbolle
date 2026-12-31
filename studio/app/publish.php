@@ -25,12 +25,26 @@ function publish_last_nr(): int
     return db_int('SELECT COALESCE(MAX(nr), 0) FROM udgivelse');
 }
 
+/**
+ * The map only believes the keys written in its own code, so a new one has to be there first.
+ *
+ * @param Team $team
+ */
+function publish_map_knows(array $team): bool
+{
+    $file = dirname(app_dir()) . '/public_html/assets/js/places/publication.js';
+    return !is_file($file) || str_contains((string) file_get_contents($file), b64u($team['ed']));
+}
+
 /** @return Row what the browser signs */
 function publish_start(): array
 {
     $team = team_keys();
     if ($team === null) {
         fail(403, 'laast');
+    }
+    if (!publish_map_knows($team)) {
+        fail(409, 'kort');
     }
     return tx(static function () use ($team): array {
         $time = now();

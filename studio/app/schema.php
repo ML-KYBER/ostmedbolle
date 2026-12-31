@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 const SCHEMA = [
     'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v BLOB NOT NULL)',
@@ -43,7 +43,8 @@ const SCHEMA = [
         passkey TEXT NOT NULL REFERENCES passkey (id) ON DELETE CASCADE,
         oprettet INTEGER NOT NULL,
         "set" INTEGER NOT NULL,
-        trin INTEGER NOT NULL
+        trin INTEGER NOT NULL,
+        handling TEXT
     )',
     'CREATE INDEX IF NOT EXISTS session_medlem ON session (medlem)',
     'CREATE INDEX IF NOT EXISTS session_passkey ON session (passkey)',
@@ -125,7 +126,9 @@ const SCHEMA = [
         ed BLOB NOT NULL,
         ml BLOB NOT NULL,
         medlem TEXT NOT NULL REFERENCES medlem (id),
-        oprettet INTEGER NOT NULL
+        oprettet INTEGER NOT NULL,
+        skift INTEGER,
+        forrige BLOB
     )',
     'CREATE TABLE IF NOT EXISTS aendring (
         id TEXT PRIMARY KEY,
@@ -171,6 +174,12 @@ const SCHEMA_UPGRADE = [
     'ALTER TABLE logbog ADD COLUMN aaben TEXT',
 ];
 
+const SCHEMA_ROTATION = [
+    'ALTER TABLE session ADD COLUMN handling TEXT',
+    'ALTER TABLE hold ADD COLUMN skift INTEGER',
+    'ALTER TABLE hold ADD COLUMN forrige BLOB',
+];
+
 const SEALED_COLUMNS = [
     'meta' => ['k', ['v']],
     'medlem' => ['id', ['navn', 'haandtag']],
@@ -195,7 +204,7 @@ const SEALED_COLUMNS = [
     ],
     'kladde' => ['id', ['boks']],
     'e2e' => ['passkey', ['x', 'k', 'sk', 'hold', 'aftryk']],
-    'hold' => ['nr', ['ed', 'ml']],
+    'hold' => ['nr', ['ed', 'ml', 'forrige']],
     'aendring' => ['id', ['foer']],
     'logbog' => ['nr', ['tekst']],
 ];
@@ -223,7 +232,7 @@ function schema_version(PDO $conn): mixed
 function schema_ready(PDO $conn): bool
 {
     $version = schema_version($conn);
-    if ($version === null || $version === 1 || $version === 2) {
+    if ($version === null || in_array($version, range(1, SCHEMA_VERSION - 1), true)) {
         return false;
     }
     if ($version !== SCHEMA_VERSION) {
@@ -245,10 +254,16 @@ function schema_upgrade(PDO $conn): void
 {
     $conn->exec('BEGIN IMMEDIATE');
     try {
-        if (schema_version($conn) === 1) {
+        $version = schema_version($conn);
+        if ($version === 1) {
             schema_add_open_links($conn);
         }
-        schema_drop_open_links($conn);
+        if ($version < 3) {
+            schema_drop_open_links($conn);
+        }
+        foreach (SCHEMA_ROTATION as $statement) {
+            $conn->exec($statement);
+        }
         pdo_run($conn, "UPDATE meta SET v = ? WHERE k = 'schema'", [
             seal('meta', 'v', 'schema', SCHEMA_VERSION),
         ]);

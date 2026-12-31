@@ -13,6 +13,8 @@ const PROBLEMS = {
     'Filen på serveren er ældre end den seneste udgivelse. Listen viser alt, der kommer på kortet.',
   mangler: 'Den sidste udgivelse mangler på serveren. Listen viser alt, der kommer på kortet.',
   fejl: 'Den sidste udgivelse kunne ikke bekræftes. Listen viser alt, der kommer på kortet.',
+  skiftet:
+    'Holdet har skiftet nøgle siden den sidste udgivelse. Listen viser alt, der kommer på kortet.',
 };
 
 function summary(changes, count, first) {
