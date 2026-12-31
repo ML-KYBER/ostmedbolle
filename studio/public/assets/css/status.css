@@ -27,6 +27,9 @@
   font-size: 0.85rem;
   font-weight: 700;
 }
+.tjekliste {
+  container-type: inline-size;
+}
 .tjek {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -43,6 +46,16 @@
 .tjek .stat {
   font-size: 0.82rem;
   font-weight: 700;
+}
+@container (min-width: 26rem) {
+  .tjek > div {
+    display: grid;
+    grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
+    gap: 0.1rem 1rem;
+  }
+  .tjek :is(.stat, .aftryk-felt) {
+    grid-column: 2;
+  }
 }
 .lag > div {
   display: grid;

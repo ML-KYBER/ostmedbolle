@@ -37,9 +37,21 @@
   border: 2px solid var(--ink);
   border-radius: 1rem;
 }
+.kort > .aftryk-felt {
+  margin-top: 0.8rem;
+}
 .tjek .aftryk-felt {
+  gap: 0.2rem 0.6rem;
   justify-self: start;
+  width: fit-content;
   margin-top: 0.3rem;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.95rem;
+}
+@container (max-width: 13rem) {
+  .tjek .aftryk-felt {
+    grid-template-columns: repeat(2, auto);
+  }
 }
 .tjek .btn {
   grid-column: 2;

@@ -12,6 +12,7 @@ import {
   shared,
   shownPrint,
 } from './common.mjs';
+import { fits } from './layout.mjs';
 
 export const TEXT = { draft: 'Kladde fra Test A', other: 'Kladde fra Test B' };
 export const NOTES = { before: 'Noten, før den blev rettet', after: 'Noten, som den er nu' };
@@ -140,6 +141,7 @@ export async function aMemberIsRemoved() {
   await row.waitFor();
   const mark = await row.locator('.ok').getAttribute('aria-label');
   check('removed: a red row on Sikkerhed', mark === 'Rød', mark);
+  await fits(pA, 'the row on Sikkerhed', '[data-skaerm="sikkerhed"] li.tjek:has(.aftryk-felt)');
   await go(pA, '#hjem');
   await pA.waitForSelector('[data-skaerm="hjem"] .kort.advarsel button');
   check('removed: a card on Hjem', true);
@@ -149,11 +151,15 @@ export async function theKeyIsChanged() {
   const { t, pA } = shared;
   await pA.click('[data-skaerm="hjem"] .kort.advarsel button');
   await pA.waitForSelector('#skift-titel');
+  await fits(pA, 'the sheet for a new key', '.ark');
   await inSheet(pA, 'Skift nøglen').click();
+  await pA.waitForSelector('.trin-ark');
+  await fits(pA, 'the sheet for Face ID', '.trin-ark');
   const asked = await faceId(pA);
   check('change: Face ID says what it is for', asked.includes('holdets nøgle'), asked);
   await inSheet(pA, 'Færdig').waitFor({ timeout: 30000 });
   const print = await shownPrint(pA, '.ark');
+  await fits(pA, 'the sheet with the new print', '.ark');
   await inSheet(pA, 'Færdig').click();
   await pA.waitForSelector('#skift-titel', { state: 'detached' });
   check('change: the team has a new print', print !== shared.teamPrint, print);

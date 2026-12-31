@@ -64,6 +64,15 @@ body[data-handling]::after {
 :is(.ark, .ark-vaek) .knapper {
   margin-top: 0.3rem;
 }
+:is(.ark .knapper, .ark-vaek .knapper, .aftryk-felt + .knapper) {
+  display: flex;
+  flex-wrap: wrap;
+}
+:is(.ark .knapper, .ark-vaek .knapper, .aftryk-felt + .knapper) > .btn {
+  flex: 1 1 0;
+  min-width: fit-content;
+  white-space: normal;
+}
 @keyframes toast-ind {
   from {
     transform: translateY(1.2rem);

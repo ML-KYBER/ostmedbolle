@@ -13,6 +13,9 @@ import {
   shownPrint,
   waitState,
 } from './common.mjs';
+import { fits } from './layout.mjs';
+
+const LOCKED = `${HOME} .kort:has(.aftryk-felt)`;
 
 /** The first member makes the key, so there is nobody to compare it with. */
 export async function theFirstMember() {
@@ -33,6 +36,8 @@ async function theyDiffer() {
   const { pA, pB } = shared;
   await button(pA, 'Giv adgang').click();
   await pA.waitForSelector('#adgang-titel');
+  await fits(pA, 'the sheet for comparing', '.ark');
+  await fits(pB, 'the phone that waits', LOCKED);
   await inSheet(pA, 'Nej, det er noget andet').click();
   await pA.waitForSelector('#adgang-titel', { state: 'detached' });
   const { mangler } = (await call(pA, 'noegler')).body;
@@ -86,6 +91,7 @@ export async function theSecondMember() {
   const seen = await shownPrint(pB, HOME);
   check('first unlock: it shows the print of the team', seen === shared.teamPrint, seen);
   check('first unlock: no print is kept before the answer', (await pinOf('B')) === null);
+  await fits(pB, 'the question at the first unlock', LOCKED);
 
   await button(pB, 'Nej, det er noget andet').click();
   const refused = await waitState(pB, now => now.reason === 'falsk');
