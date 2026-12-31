@@ -142,7 +142,7 @@ export async function aSwappedKey() {
   await pA.waitForSelector('.ark .besked:not([hidden])');
   const said = await pA.textContent('.ark .besked');
   check('swap: other keys than the compared ones get nothing', said.includes('nye nøgler'), said);
-  await pA.unroute('**/api.php?h=noegler');
+  await pA.unrouteAll({ behavior: 'wait' });
   await inSheet(pA, 'Nej, det er noget andet').click();
   const passkey = (await call(shared.pC, 'mig')).body.passkey.id;
   const row = t.stored().e2e.find(item => item.passkey === passkey);
