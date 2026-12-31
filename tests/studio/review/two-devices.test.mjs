@@ -4,6 +4,7 @@ import { chromium } from '../../support/browsers.mjs';
 import { comesTrue } from '../../support/comes-true.mjs';
 import { startSignedIn } from '../../support/studio/server.mjs';
 import { addAuthenticator, join } from '../../support/studio/member-page.mjs';
+import { poll } from '../../support/studio/suite.mjs';
 import { build, check, finish, hashOf, skaerm, step, text } from './common.mjs';
 
 const server = await startSignedIn();
@@ -114,15 +115,18 @@ try {
   });
 
   await step('an answer that gets lost is no other device', async () => {
-    await phone.route(isSave, async route => {
-      await route.fetch();
-      await route.abort();
+    const lost = new Promise(resolve => {
+      phone.route(isSave, async route => {
+        await route.fetch();
+        await route.abort();
+        resolve();
+      });
     });
     await phone.fill('#f-by', 'Rødovre');
-    await phone.waitForTimeout(2000);
+    await lost;
     check(
       'a save without an answer is not called saved',
-      !(await status(phone)).includes('gemt '),
+      await poll(async () => !(await status(phone)).includes('gemt ')),
       await status(phone),
     );
     await phone.unroute(isSave);
