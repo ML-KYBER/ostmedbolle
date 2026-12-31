@@ -54,12 +54,13 @@ High scores are [played again on the server](decisions/scores-are-played-again.m
 | A former member with a copy of the key     | The team's key is changed, and everything is sealed again with the new one                       |
 | A key slipped in by the server             | Two people compare the fingerprint of every new device, and of the team's key                    |
 | A phone left open                          | The keys are forgotten after five minutes, and so is the last Face ID                            |
-| A stolen login                             | It opens no draft and no note, and every change needs Face ID or the team's key                  |
+| A stolen login                             | It opens no draft and no note. It can edit reviews for five minutes after its owner's Face ID    |
 | Forged mail                                | SPF, DKIM and DMARC set to reject                                                                |
 | A stolen database                          | Hashes instead of codes, Studio's content fields sealed, no addresses where they are not needed  |
 
 ## The limits
 
+- A phone knows an older team key by a number in the browser's own storage. A new browser, or one that has been emptied, takes the key the server has, once its owner has said yes to that key before.
 - A program that plays a game in real time looks like a person who does. One can also work a run out ahead from the seed and send it once that time has passed.
 - Ratings are not checked against receipts. The form says so.
 - The games count per network, and for IPv6 that is a /64. A line that is given a shorter prefix has many of those, so there the limit is weak and the replay is what holds.
