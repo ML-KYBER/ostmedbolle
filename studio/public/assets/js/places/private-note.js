@@ -23,6 +23,7 @@ const lockedParts = () => [
 /** Saves when the field is left. Without an answer from the server the text stays where it is. */
 function noteField(ctx, visit) {
   let opened = '';
+  let before = '';
   let saving = null;
   const area = h('textarea', {
     rows: 3,
@@ -58,14 +59,18 @@ function noteField(ctx, visit) {
       return;
     }
     opened = text;
-    if (unsaved.get(visit.uid)?.text.trim() === text) unsaved.delete(visit.uid);
+    before = text;
+    const kept = unsaved.get(visit.uid);
+    if (kept?.text.trim() === text) unsaved.delete(visit.uid);
+    else if (kept) kept.before = text;
     say('');
   };
-  const save = () => {
-    saving ??= run().finally(() => {
-      saving = null;
-    });
-    return saving;
+  /** Starts at once, since the lock can come next. What is written during a save gets the next one. */
+  const save = async () => {
+    const turn = saving ? saving.then(run) : run();
+    saving = turn;
+    await turn;
+    if (saving === turn) saving = null;
   };
   const load = async () => {
     try {
@@ -76,17 +81,19 @@ function noteField(ctx, visit) {
       return;
     }
     const kept = unsaved.get(visit.uid);
+    before = kept?.before ?? opened;
     area.value = kept?.text ?? opened;
     area.disabled = false;
     area.placeholder = '';
     if (!kept) return;
-    if (kept.before === opened || kept.text.trim() === opened) await save();
+    if (before === opened || kept.text.trim() === opened) await save();
     else say('Noten er ændret et andet sted imens. Den her er ikke gemt.', true);
   };
-  area.addEventListener('input', () =>
-    unsaved.set(visit.uid, { text: area.value, before: opened }),
-  );
-  area.addEventListener('blur', save);
+  area.addEventListener('input', () => unsaved.set(visit.uid, { text: area.value, before }));
+  // When the note was changed somewhere else, only the button puts this one in its place.
+  area.addEventListener('blur', () => {
+    if (before === opened) save();
+  });
   return { parts: [title(), area, message, again], load };
 }
 

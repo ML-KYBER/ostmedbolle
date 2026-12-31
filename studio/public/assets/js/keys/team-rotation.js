@@ -161,9 +161,15 @@ export async function rotateTeamKey() {
   return true;
 }
 
+/** A run from before the lock stops at its next box. Then this one takes over. */
+async function goOn() {
+  await moving?.catch(() => {});
+  if (hasOlderKey()) await moveBoxes();
+}
+
 /** A change that was interrupted goes on the next time this device is unlocked. */
 export function watchRotation() {
   subscribe((current, patch) => {
-    if ('locked' in patch && !state.locked && hasOlderKey()) moveBoxes().catch(() => {});
+    if ('locked' in patch && !state.locked && hasOlderKey()) goOn().catch(() => {});
   });
 }

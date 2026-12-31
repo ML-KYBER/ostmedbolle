@@ -184,6 +184,7 @@ export async function moveBox(label, id, envelope) {
   if (!team.older || box[1] !== team.older.holdNr) throw new Error('boks');
   const aad = nr => `bmo-studio/v1/${label}|${id}|${nr}`;
   const plain = await openBytes(team.older.draftKey, 2, aad(box[1]), box);
+  need(team);
   const head = [VERSION, team.holdNr];
   return encode(await sealBytes(team.draftKey, head, aad(team.holdNr), plain));
 }
