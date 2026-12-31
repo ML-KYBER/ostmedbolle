@@ -29,6 +29,23 @@ In December 2026 the databases of the ratings, the newsletter and Studio went to
 
 A test builds both releases and compares every script, and every rule a page gets, with the source, so the finishing never changes what the code does (`tests/unit/release.test.mjs`).
 
+## Updating three.js
+
+The files in `site/assets/three/` are copied out of the npm package by `tools/vendor/three.mjs`, which changes only the import paths. The exact version in `package.json` and the checksum in `package-lock.json` are the pin, and `tests/unit/three-copies.test.mjs` fails when a file is edited by hand.
+
+```sh
+npm install --save-dev --save-exact three@<version>
+npm run vendor:three
+npm test
+node --test "tests/browser/pages/tower/*.test.mjs"
+node --test "tests/browser/pages/galaxy/*.test.mjs"
+node --test "tests/browser/pages/simulator/*.test.mjs"
+node --test "tests/browser/sea/*.test.mjs"
+node --test "tests/browser/town/welcome/*.test.mjs"
+```
+
+A new release also means its number in `THIRD-PARTY.md`. A release can split or rename its files (0.188.0 has no minified build), and then the imports in `site/` and the preload list in `site/index.html` follow what the script wrote. The browser suites do not judge a picture, so somebody looks at the tower, the galaxy, the bakery, the sea and the way into the town.
+
 ## What is not in the repository
 
 - Keys and settings. They live in the data folder on the server, outside the web root.

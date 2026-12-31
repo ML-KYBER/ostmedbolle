@@ -15,6 +15,7 @@
     "test:balance": "node --test \"tests/balance/*.test.mjs\"",
     "test:studio": "node --test --test-concurrency=4 \"tests/studio/**/*.test.mjs\"",
     "test:browser": "node --test --test-concurrency=4 \"tests/browser/**/*.test.mjs\"",
+    "vendor:three": "node tools/vendor/three.mjs",
     "release": "node tools/release/release.mjs",
     "lint": "npm run lint:js && npm run lint:css && npm run lint:html && npm run lint:format",
     "lint:js": "eslint .",
@@ -36,6 +37,7 @@
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
     "stylelint": "^18.3.0",
-    "stylelint-config-standard": "^41.1.0"
+    "stylelint-config-standard": "^41.1.0",
+    "three": "0.160.0"
   }
 }
